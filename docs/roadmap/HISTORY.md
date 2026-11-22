@@ -7,6 +7,10 @@ Split out of `ROADMAP.md`. Kept, not deleted, for one reason: **three sessions
 have independently rebuilt something that already existed.** This is the file
 that answers "has this been done?" before anyone starts.
 
+## Moved from the plans, 2026-11-22 (L695 decided by the owner)
+
+- **L695 (from BACKLOG):** a custom domain for the site, and the diagram dive that only Fable may run. Owner decided 2026-11-22: the Fable diagram dive is dropped; the custom domain is a go to explore, now its own open row L-world-class-893 (OPEN O54), worked after the weekly reset (2026-11-28).
+
 ## Moved from the plans, 2026-11-22 (BACKLOG size cap)
 
 - **Documents device checks (moved from LEDGER 2026-11-14; each needs the named device or person, everything that runs headless is built and swept):**
