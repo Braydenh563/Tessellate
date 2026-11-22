@@ -60,7 +60,7 @@ def _seal_if_private(db: DbSession, row: Recording, dest) -> None:  # noqa: ANN0
         if sealed_files.wanted(db, row.workspace_id):
             sealed_files.seal(dest)
     except sealed_files.SealedError:
-        pass
+        pass  # Locked now: the file stays plain and the next unlock seals it.
 
 
 def _keep_audio(session: captions.Session, db: DbSession, entry_id: int, stamp: str) -> int | None:
