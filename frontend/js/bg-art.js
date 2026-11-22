@@ -127,6 +127,26 @@
     return (a + b) * 0.5;
   }
 
+  // `bgFlow` for a run of points: out[i] = bgFlow(xs[i] + add, t), the same
+  // arithmetic with the loop inside one function. Called a point at a time
+  // from a frame loop, each call boxed its two arguments and its result into
+  // heap numbers (a style's whole 2 ms budget was 20 to 30 KB of that a
+  // frame); here nothing leaves the function but a store into `out`.
+  function bgFlowFill(out, xs, n, add, t) {
+    for (let k = 0; k < n; k++) {
+      const x = xs[k] + add;
+      const u = x + t, v = x * 1.13 - t * 0.71 + 311;
+      let i = Math.floor(u), f = u - i;
+      f = f * f * (3 - 2 * f);
+      const a = BG_FLOW[i & 1023] + (BG_FLOW[(i + 1) & 1023] - BG_FLOW[i & 1023]) * f;
+      i = Math.floor(v);
+      f = v - i;
+      f = f * f * (3 - 2 * f);
+      const b = BG_FLOW[i & 1023] + (BG_FLOW[(i + 1) & 1023] - BG_FLOW[i & 1023]) * f;
+      out[k] = (a + b) * 0.5;
+    }
+  }
+
   // Drift's noise (INBOX 1436, from the owner's wallpaper renderer): value noise
   // on a hashed lattice with a smoothstep blend, three octaves. `bgHash2` is an
   // integer hash of a lattice point and a seed, 0..1.
@@ -277,6 +297,16 @@
       g.fillStyle = grad;
       g.fillRect(0, 0, w, w);
     });
+  }
+
+  // The same numbers in an array that holds them as heap numbers, boxed once.
+  // An array of doubles hands back a fresh box on every read that goes to a
+  // canvas call; one that holds objects (the `null` first element makes it
+  // so) hands back the box already there, and the call allocates nothing.
+  function bgBoxed(values) {
+    const out = [null];
+    for (let i = 0; i < values.length; i++) out[i] = values[i];
+    return out;
   }
 
   function bgClamp(v, lo, hi) {
@@ -611,12 +641,21 @@
       // the middle of each quarter of the swing, times the layer's base
       // strength (0.5 + 0.5z), times 0.8 because a hard square of a given
       // alpha reads brighter than a soft dot of the same.
-      const FAR_ALPHA = [0.335, 0.525, 0.715, 0.905].map((a) => a * 0.675 * 0.8);
+      const FAR_ALPHA = bgBoxed([0.335, 0.525, 0.715, 0.905].map((a) => a * 0.675 * 0.8));
+      // Alpha and line ends come from tables of numbers boxed once (see
+      // bgBoxed): a fractional number passed to a canvas call from a frame
+      // loop was a fresh heap number each time (10 KB of a frame's 12, at 4x
+      // CPU throttle, measured). Alpha in 1/128 steps and line ends in 1/8 of a
+      // pixel, both far under what the 8-bit canvas shows.
+      const ALPHA_Q = 128, POS_Q = 8, POS_PAD = 10;
+      const ALPHAS = bgBoxed(Array.from({ length: ALPHA_Q + 1 }, (_, i) => i / ALPHA_Q));
+      let POS = null;
       let farFill = "", farStep = null;
+      const bStart = new Int32Array(BUCKETS + 1), bFill = new Int32Array(BUCKETS);
       let W = 0, H = 0, n = 0;
       let sx, sy, sjx, sjy, ssize, sph, stw, shue;
-      const lFrom = [], lTo = [], grids = [], strokes = [], dots = [];
-      let seg, segB, segMax = 0, halo = null, nebula = null, tail = null;
+      const lFrom = [], lTo = [], grids = [], strokes = [], strokeAlphas = [], dots = [];
+      let seg, segB, segAt, segMax = 0, halo = null, nebula = null, tail = null;
       let driftX = 0, driftY = 0;
       const meteor = { on: false, x: 0, y: 0, vx: 0, vy: 0, life: 0 };
       let nextMeteor = 0;
@@ -629,6 +668,9 @@
         fps: 15,
         init() {
           W = p.width; H = p.height;
+          // Stars wrap at 10 pixels past the edge, so a line end is in
+          // -10..max(W, H) + 10; two spare pixels cover the rounding.
+          POS = bgBoxed(Array.from({ length: (Math.max(W, H) + 2 * POS_PAD + 2) * POS_Q + 1 }, (_, i) => i / POS_Q - POS_PAD));
           // One star per 8000 square pixels (162 at 1440x900): at 6000 the dark
           // frame measured 2.02ms of CPU, over the 2ms every style keeps under.
           n = bgClamp(Math.round((W * H) / 8000 * ctx.density), 40, 260);
@@ -661,9 +703,11 @@
             // between the two.
             const cap = bgLumCap;
             if (cap) bgLumCap = 0.2;
-            const row = [];
-            for (let k = 0; k < BUCKETS; k++) row.push(bgHsla(ctx.baseHue, 55, L.light, L.alpha * ((k + 1) / BUCKETS)));
-            strokes.push(row);
+            // One opaque colour a layer and the strength of each bucket as
+            // the canvas's alpha (the same blend as a colour carrying it):
+            // twelve colour strings parsed a frame became three.
+            strokes.push(bgHsla(ctx.baseHue, 55, L.light, 1));
+            strokeAlphas.push(bgBoxed(Array.from({ length: BUCKETS }, (_, k) => L.alpha * ((k + 1) / BUCKETS))));
             if (cap) bgLumCap = 0.4;
             // Two sizes per hue, each painted at the size it is drawn (three
             // star radii), so a frame copies it unscaled: 216 scaled copies a
@@ -681,8 +725,9 @@
           }
           farStep = new Uint8Array(n);
           segMax = n * 10;
-          seg = new Float32Array(segMax * 4);
+          seg = new Int32Array(segMax * 4);
           segB = new Uint8Array(segMax);
+          segAt = new Int32Array(segMax);
           if (bgLumCap) bgLumCap = 0.4;
           halo = bgGlowSprite(ctx.baseHue, 70, ctx.dark ? 80 : 55, ctx.dark ? 0.5 : 0.28,
             Math.round(LAYERS[2].size * STAR_SIZES[1] * 9));
@@ -760,28 +805,35 @@
                     const d2 = dx * dx + dy * dy;
                     if (d2 >= reach2 || ns >= segMax) continue;
                     const o = ns * 4;
-                    seg[o] = sx[i]; seg[o + 1] = sy[i]; seg[o + 2] = sx[j]; seg[o + 3] = sy[j];
+                    seg[o] = ((sx[i] + POS_PAD) * POS_Q + 0.5) | 0; seg[o + 1] = ((sy[i] + POS_PAD) * POS_Q + 0.5) | 0;
+                    seg[o + 2] = ((sx[j] + POS_PAD) * POS_Q + 0.5) | 0; seg[o + 3] = ((sy[j] + POS_PAD) * POS_Q + 0.5) | 0;
                     segB[ns] = Math.min(BUCKETS - 1, Math.floor((1 - Math.sqrt(d2) / L.link) * BUCKETS));
                     ns++;
                   }
                 }
               }
             }
+            // The segments by strength: counted, then placed, so each bucket
+            // is one path over its own run and not a pass over them all.
+            bStart.fill(0);
+            for (let s = 0; s < ns; s++) bStart[segB[s] + 1]++;
+            for (let b = 0; b < BUCKETS; b++) bStart[b + 1] += bStart[b];
+            for (let b = 0; b < BUCKETS; b++) bFill[b] = bStart[b];
+            for (let s = 0; s < ns; s++) segAt[bFill[segB[s]]++] = s;
             g.lineWidth = L.width;
+            g.strokeStyle = strokes[li];
             for (let b = 0; b < BUCKETS; b++) {
+              if (bStart[b] === bStart[b + 1]) continue;
               g.beginPath();
-              let any = false;
-              for (let s = 0; s < ns; s++) {
-                if (segB[s] !== b) continue;
-                const o = s * 4;
-                g.moveTo(seg[o], seg[o + 1]);
-                g.lineTo(seg[o + 2], seg[o + 3]);
-                any = true;
+              for (let r = bStart[b]; r < bStart[b + 1]; r++) {
+                const o = segAt[r] * 4;
+                g.moveTo(POS[seg[o]], POS[seg[o + 1]]);
+                g.lineTo(POS[seg[o + 2]], POS[seg[o + 3]]);
               }
-              if (!any) continue;
-              g.strokeStyle = strokes[li][b];
+              g.globalAlpha = strokeAlphas[li][b];
               g.stroke();
             }
+            g.globalAlpha = 1;
           }
           // Stars, far to near. The far layer, the most numerous and each
           // under two pixels across, is squares in one path per twinkle step
@@ -813,10 +865,10 @@
               // is resampled, and a star drifting a fifth of a pixel a frame
               // shows no step.
               if (li === 2 && big) {
-                g.globalAlpha = tw * 0.8;
+                g.globalAlpha = ALPHAS[(tw * 0.8 * ALPHA_Q + 0.5) | 0];
                 g.drawImage(halo, (sx[i] - hh) | 0, (sy[i] - hh) | 0);
               }
-              g.globalAlpha = base * tw;
+              g.globalAlpha = ALPHAS[(base * tw * ALPHA_Q + 0.5) | 0];
               const spr = sprites[shue[i] * 2 + big];
               g.drawImage(spr, (sx[i] - spr.width / 2) | 0, (sy[i] - spr.width / 2) | 0);
             }
@@ -1129,6 +1181,7 @@
       const AQN = new Int32Array(5 * 5); // bodies per species per opacity quarter
       let nMotes = 0, mx, my, mz, ms, moteFill = "";
       const blob = new Float32Array(16); // the amoeba's outline, reused
+      const ACC = new Float64Array(8); // one organism's neighbour sums, reused, reused
       const ink = ctx.dark ? 74 : 40;
       const fillL = ctx.dark ? 58 : 60;
 
@@ -1332,18 +1385,29 @@
 
       const step = () => {
         frameNo++;
-        for (const sp of species) {
-          sp.cx = W * (0.12 + 0.76 * bgFlow(sp.seed, frameNo * 0.0015));
-          sp.cy = H * (0.12 + 0.76 * bgFlow(sp.seed + 91, frameNo * 0.0015));
+        const ns = species.length, tc = frameNo * 0.0015;
+        bgFlowFill(flowA, spSeed, ns, 0, tc);
+        bgFlowFill(flowB, spSeed, ns, 91, tc);
+        for (let si = 0; si < ns; si++) {
+          species[si].cx = W * (0.12 + 0.76 * flowA[si]);
+          species[si].cy = H * (0.12 + 0.76 * flowB[si]);
         }
+        // Per-organism noise for the species that read it, one pass each.
+        if (anyColony) {
+          bgFlowFill(flowA, SEED, n, 0, frameNo * 0.01);
+          bgFlowFill(flowB, SEED, n, 7, frameNo * 0.01);
+        }
+        if (anyDrift) bgFlowFill(flowC, SEED, n, 0, frameNo * 0.004);
         grid.build(X, Y, 0, n);
         const cols = grid.cols, st = grid.start, items = grid.items;
         const count = n;
         for (let i = 0; i < count; i++) {
           const sp = species[SP[i]];
           const x = X[i], y = Y[i];
-          let dx = 0, dy = 0;
-          let sepX = 0, sepY = 0, aliX = 0, aliY = 0, cohX = 0, cohY = 0, mates = 0;
+          // The neighbour sums live in one typed array: a double that is
+          // accumulated across a loop and a branch was boxed into a fresh
+          // heap number on every pass (measured, 320 KB/s at 4x).
+          ACC.fill(0);
           const c = grid.cellAt(x, y);
           const cx = c % cols, cy = (c - cx) / cols;
           for (let oy = -1; oy <= 1; oy++) {
@@ -1361,15 +1425,17 @@
                 const room = (sp.size + species[SP[o]].size) * 2.2;
                 if (d2 > 0 && d2 < room * room) {
                   const d = Math.sqrt(d2);
-                  sepX += (ex / d) * (room - d) / room;
-                  sepY += (ey / d) * (room - d) / room;
+                  ACC[0] += (ex / d) * (room - d) / room;
+                  ACC[1] += (ey / d) * (room - d) / room;
                 }
                 if (SP[o] === SP[i] && d2 < 5625) {
-                  aliX += VX[o]; aliY += VY[o]; cohX += X[o]; cohY += Y[o]; mates++;
+                  ACC[2] += VX[o]; ACC[3] += VY[o]; ACC[4] += X[o]; ACC[5] += Y[o]; ACC[6]++;
                 }
               }
             }
           }
+          const sepX = ACC[0], sepY = ACC[1], aliX = ACC[2], aliY = ACC[3], cohX = ACC[4], cohY = ACC[5], mates = ACC[6];
+          let dx = 0, dy = 0;
           switch (sp.move) {
             case "flock": {
               if (mates) {
@@ -1395,12 +1461,12 @@
             case "colony": {
               dx = (sp.cx + Math.cos(OFF[i]) * ORBR[i] * 0.5 - x) * 0.004;
               dy = (sp.cy + Math.sin(OFF[i]) * ORBR[i] * 0.5 - y) * 0.004;
-              dx += (bgFlow(SEED[i], frameNo * 0.01) - 0.5) * sp.speed;
-              dy += (bgFlow(SEED[i] + 7, frameNo * 0.01) - 0.5) * sp.speed;
+              dx += (flowA[i] - 0.5) * sp.speed;
+              dy += (flowB[i] - 0.5) * sp.speed;
               break;
             }
             default: { // drift
-              const head = bgFlow(SEED[i], frameNo * 0.004) * Math.PI * 4;
+              const head = flowC[i] * Math.PI * 4;
               dx = Math.cos(head) * sp.speed;
               dy = Math.sin(head) * sp.speed;
             }
@@ -1460,9 +1526,11 @@
             if (i !== n) copySlot(i, n);
           }
         }
+        bgFlowFill(flowA, ms, nMotes, 0, frameNo * 0.003);
+        bgFlowFill(flowB, ms, nMotes, 5, frameNo * 0.003);
         for (let i = 0; i < nMotes; i++) {
-          mx[i] += (bgFlow(ms[i], frameNo * 0.003) - 0.5) * 0.5 * mz[i];
-          my[i] += (bgFlow(ms[i] + 5, frameNo * 0.003) - 0.5) * 0.5 * mz[i] - 0.05;
+          mx[i] += (flowA[i] - 0.5) * 0.5 * mz[i];
+          my[i] += (flowB[i] - 0.5) * 0.5 * mz[i] - 0.05;
           if (my[i] < -3) my[i] = H + 3;
           if (mx[i] < -3) mx[i] = W + 3; else if (mx[i] > W + 3) mx[i] = -3;
         }
@@ -1524,6 +1592,11 @@
           ORBD = new Float32Array(cap); SP = new Uint8Array(cap);
           HN = new Uint8Array(cap); HH = new Uint8Array(cap); AQ = new Uint8Array(cap);
           HX = new Float32Array(cap * HL); HY = new Float32Array(cap * HL);
+          const flowN = Math.max(cap, Math.round(40 * ctx.density), species.length);
+          flowA = new Float64Array(flowN); flowB = new Float64Array(flowN); flowC = new Float64Array(flowN);
+          spSeed = Float64Array.from(species, (sp) => sp.seed);
+          anyColony = species.some((sp) => sp.move === "colony");
+          anyDrift = species.some((sp) => sp.move === "drift");
           FIELDS = [X, Y, VX, VY, ANG, SPIN, AGE, NEXT, LIFE, DIV, BORN, DYING, SEED, OFF, ORBR, ORBD, SP, HN, HH];
           grid = bgGrid(W, H, CELL, cap);
           n = Math.round(cap * 0.7);
@@ -1599,6 +1672,9 @@
           // an upright image is the cheap kind), each at its organism's own
           // strength, pulsing for a pulsing species.
           AQN.fill(0);
+          // Set once for the pass, not for each organism: a composite
+          // operation is parsed from its name on every assignment.
+          if (ctx.dark) g.globalCompositeOperation = "lighter";
           for (let i = 0; i < n; i++) {
             const a = BORN[i] * (1 - Math.min(1, DYING[i]));
             // Opacity in quarters, for batching the bodies below.
@@ -1608,7 +1684,6 @@
             if (sp.glow === "none" || a <= 0.01) continue;
             const pulse = sp.glow === "pulse" ? 0.55 + 0.45 * Math.sin(frameNo * 0.06 + OFF[i]) : 0.8;
             g.globalAlpha = pulse * a;
-            if (ctx.dark) g.globalCompositeOperation = "lighter";
             // At its own size and on whole pixels, the plain copy: no
             // resampling and no boxed coordinates.
             g.drawImage(sp.glowSprite, (X[i] - sp.glowHalf) | 0, (Y[i] - sp.glowHalf) | 0);
@@ -1621,12 +1696,15 @@
           // CPU canvas), and a body crawling under a pixel a frame shows no
           // step.
           const TAU = Math.PI * 2;
+          let lastA = -1;
           for (let i = 0; i < n; i++) {
             const sp = species[SP[i]];
             const at = sp.atlas;
             const a = BORN[i] * (1 - Math.min(1, DYING[i]));
             if (a <= 0.01) continue;
-            g.globalAlpha = a;
+            // Most organisms are fully formed and alive: the same strength as
+            // the one before, which the canvas need not be told again.
+            if (a !== lastA) { g.globalAlpha = a; lastA = a; }
             let turn = ANG[i] % TAU;
             if (turn < 0) turn += TAU;
             const col = Math.round((turn / TAU) * at.angles) % at.angles;

@@ -2,9 +2,9 @@
 
 Generated 2026-11-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9110, frontend ids 2858, CSS sections 531, backend routes 751, backend modules 11644, test files 3052, tests 23991, plan headings 691, app scripts 29, boot scripts 38, script files 420.
+Counts: frontend functions 9112, frontend ids 2858, CSS sections 531, backend routes 751, backend modules 11644, test files 3052, tests 23994, plan headings 691, app scripts 29, boot scripts 38, script files 420.
 
-## Frontend functions (9110)
+## Frontend functions (9112)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2543,48 +2543,50 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `spaceDeleteNeedsName` | frontend/js/batch-space.js:95 |
 | `spaceDeleteSubmit` | frontend/js/batch-space.js:153 |
 
-### frontend/js/bg-art.js (38)
+### frontend/js/bg-art.js (40)
 
 | Name | File:line |
 |---|---|
-| `bgArtApplyPause` | frontend/js/bg-art.js:2363 |
-| `bgArtCalm` | frontend/js/bg-art.js:2320 |
-| `bgArtCovered` | frontend/js/bg-art.js:2438 |
-| `bgArtFrameRate` | frontend/js/bg-art.js:2324 |
-| `bgArtFreeze` | frontend/js/bg-art.js:2388 |
-| `bgArtGenome` | frontend/js/bg-art.js:340 |
-| `bgArtHalt` | frontend/js/bg-art.js:2486 |
-| `bgArtMountStill` | frontend/js/bg-art.js:2532 |
-| `bgArtPreview` | frontend/js/bg-art.js:2742 |
-| `bgArtRetire` | frontend/js/bg-art.js:2476 |
-| `bgArtRun` | frontend/js/bg-art.js:2548 |
-| `bgArtSeedOf` | frontend/js/bg-art.js:364 |
-| `bgArtSeedStale` | frontend/js/bg-art.js:2268 |
-| `bgArtSeedText` | frontend/js/bg-art.js:401 |
-| `bgArtShouldFreeze` | frontend/js/bg-art.js:2298 |
-| `bgArtSpeciesName` | frontend/js/bg-art.js:389 |
-| `bgArtStrainCount` | frontend/js/bg-art.js:395 |
-| `bgArtStrains` | frontend/js/bg-art.js:373 |
-| `bgArtSurface` | frontend/js/bg-art.js:2341 |
-| `bgArtThaw` | frontend/js/bg-art.js:2423 |
-| `bgArtTier` | frontend/js/bg-art.js:2731 |
-| `bgArtWatch` | frontend/js/bg-art.js:2458 |
+| `bgArtApplyPause` | frontend/js/bg-art.js:2441 |
+| `bgArtCalm` | frontend/js/bg-art.js:2398 |
+| `bgArtCovered` | frontend/js/bg-art.js:2516 |
+| `bgArtFrameRate` | frontend/js/bg-art.js:2402 |
+| `bgArtFreeze` | frontend/js/bg-art.js:2466 |
+| `bgArtGenome` | frontend/js/bg-art.js:370 |
+| `bgArtHalt` | frontend/js/bg-art.js:2564 |
+| `bgArtMountStill` | frontend/js/bg-art.js:2610 |
+| `bgArtPreview` | frontend/js/bg-art.js:2820 |
+| `bgArtRetire` | frontend/js/bg-art.js:2554 |
+| `bgArtRun` | frontend/js/bg-art.js:2626 |
+| `bgArtSeedOf` | frontend/js/bg-art.js:394 |
+| `bgArtSeedStale` | frontend/js/bg-art.js:2346 |
+| `bgArtSeedText` | frontend/js/bg-art.js:431 |
+| `bgArtShouldFreeze` | frontend/js/bg-art.js:2376 |
+| `bgArtSpeciesName` | frontend/js/bg-art.js:419 |
+| `bgArtStrainCount` | frontend/js/bg-art.js:425 |
+| `bgArtStrains` | frontend/js/bg-art.js:403 |
+| `bgArtSurface` | frontend/js/bg-art.js:2419 |
+| `bgArtThaw` | frontend/js/bg-art.js:2501 |
+| `bgArtTier` | frontend/js/bg-art.js:2809 |
+| `bgArtWatch` | frontend/js/bg-art.js:2536 |
+| `bgBoxed` | frontend/js/bg-art.js:306 |
 | `bgCapRgb` | frontend/js/bg-art.js:75 |
-| `bgClamp` | frontend/js/bg-art.js:282 |
-| `bgColourHue` | frontend/js/bg-art.js:230 |
-| `bgFbmRow` | frontend/js/bg-art.js:154 |
+| `bgClamp` | frontend/js/bg-art.js:312 |
+| `bgColourHue` | frontend/js/bg-art.js:250 |
+| `bgFbmRow` | frontend/js/bg-art.js:174 |
 | `bgFlow` | frontend/js/bg-art.js:118 |
-| `bgGlowSprite` | frontend/js/bg-art.js:270 |
-| `bgGrid` | frontend/js/bg-art.js:301 |
-| `bgHash2` | frontend/js/bg-art.js:133 |
-| `bgHslToRgb` | frontend/js/bg-art.js:209 |
+| `bgFlowFill` | frontend/js/bg-art.js:135 |
+| `bgGlowSprite` | frontend/js/bg-art.js:290 |
+| `bgGrid` | frontend/js/bg-art.js:331 |
+| `bgHash2` | frontend/js/bg-art.js:153 |
+| `bgHslToRgb` | frontend/js/bg-art.js:229 |
 | `bgHsla` | frontend/js/bg-art.js:98 |
-| `bgLattice` | frontend/js/bg-art.js:142 |
-| `bgP5Rgba` | frontend/js/bg-art.js:189 |
-| `bgRand` | frontend/js/bg-art.js:179 |
-| `bgRandom` | frontend/js/bg-art.js:287 |
-| `bgSprite` | frontend/js/bg-art.js:257 |
-| `bgTurnBack` | frontend/js/bg-art.js:174 |
+| `bgLattice` | frontend/js/bg-art.js:162 |
+| `bgP5Rgba` | frontend/js/bg-art.js:209 |
+| `bgRand` | frontend/js/bg-art.js:199 |
+| `bgRandom` | frontend/js/bg-art.js:317 |
+| `bgSprite` | frontend/js/bg-art.js:277 |
+| `bgTurnBack` | frontend/js/bg-art.js:194 |
 
 ### frontend/js/board-embed.js (1)
 
@@ -30437,7 +30439,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (23991)
+## Tests (23994)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -30629,7 +30631,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_before_setting_q25.py | 5 |
 | tests/test_bench_spec.py | 7 |
 | tests/test_bg_art_1436.py | 8 |
-| tests/test_bg_art_styles.py | 25 |
+| tests/test_bg_art_styles.py | 28 |
 | tests/test_bgtasks.py | 23 |
 | tests/test_bidi_controls_n20.py | 2 |
 | tests/test_bin_documents_reminders_row30.py | 6 |
