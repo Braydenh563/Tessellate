@@ -656,13 +656,17 @@ MORE_TOPICS: list[dict] = [
             "health", "is my notebook ok", "integrity", "integrity check", "corrupt",
             "corruption", "last backup", "last error", "data folder size", "how big",
             "is it healthy", "check the database",
+            "speed budgets", "how fast", "budgets", "too slow",
         ),
         "body": (
             "Settings, About, Health says how the notebook is, each line dated: "
             "the last backup and when it was taken, the data folder's size, Files on disk (a bar of the notebook, attached files, pictures, backups and optional features), what "
             "is running now, the last error in the log, and Integrity, whose "
             "Check now has the database check itself and counts the search index "
-            "beside your notes. The palette's Health goes straight there. The "
+            "beside your notes. Speed budgets lists the six waits the app is held to "
+            "(boot, first interaction, Notes list, search, opening a board, opening a "
+            "document) with the figure measured and its cap; Time this notebook, on "
+            "this computer only, times the server's share against your own notes. The palette's Health goes straight there. The "
             "app also gives the notebook file a quick check each time it starts, "
             "and if that fails it says so and points to the newest backup in "
             "Settings, Import & export."

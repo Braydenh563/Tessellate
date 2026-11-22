@@ -221,6 +221,34 @@
         search.textContent = `${kinds.length ? kinds.join(" \u00b7 ") : "nothing indexed yet"} \u00b7 ${vectors}`;
       }
     }
+    //: The six interaction budgets (routes_bench.py BUDGETS): measured and cap
+    //: at once, this notebook's server share on the button (this computer only).
+    const budgetsEl = $("health-budgets");
+    if (budgetsEl) {
+      const ms = (n) => `${Math.round(n)} ms`;
+      const paintBudgets = (rows, live) => {
+        budgetsEl.replaceChildren();
+        for (const b of rows) {
+          const line = document.createElement("div");
+          let text = `${b.label}: ${ms(b.measured_ms)} measured, cap ${ms(b.cap_ms)}`;
+          if (b.server_cap_ms) text += `; server ${live && b.live_ms != null ? `${ms(b.live_ms)} here` : "cap " + ms(b.server_cap_ms)}${live && b.live_within === false ? " (over)" : ""}`;
+          line.textContent = text;
+          budgetsEl.append(line);
+        }
+      };
+      const base = await apiJson("/models/bench/budgets", { silent: true }).catch(() => null);
+      if (base) paintBudgets(base.budgets, false);
+      const timeBtn = $("health-budgets-time");
+      timeBtn.onclick = async () => {
+        timeBtn.disabled = true;
+        timeBtn.textContent = "Timing…";
+        const live = await apiJson("/models/bench/budgets?live=true", { silent: true }).catch(() => null);
+        timeBtn.disabled = false;
+        timeBtn.textContent = "Time this notebook";
+        if (live) paintBudgets(live.budgets, true);
+        else toast("Timing works from the computer running Tessellate only.", "info");
+      };
+    }
     if (latency) {
       const secs = (ms) => `${(ms / 1000).toFixed(ms >= 10000 ? 0 : 1)}s`;
       const rows = Object.entries(health.latency_ms_by_kind || {})
