@@ -228,6 +228,11 @@
         .map(([kind, stat]) => `${kind}: ${secs(stat.p50_ms)} typical, ${secs(stat.p95_ms)} slow (${stat.count})`);
       latency.textContent = rows.length ? rows.join(" · ") : "No timed jobs yet";
     }
+    const timeIt = $("health-budgets-run");
+    if (timeIt && !timeIt.dataset.wired) {
+      timeIt.dataset.wired = "1";
+      timeIt.addEventListener("click", () => timeBudgets(timeIt));
+    }
   }
 
   // Dragging a slider fires `input` on every pixel. Saved on a trailing
@@ -420,6 +425,24 @@
       row.append(head, help, controls);
       host.appendChild(row);
     }
+  }
+
+  //: Settings, About, Speed budgets (L603): each interaction's server share timed
+  //: against this notebook (`GET /models/bench/budgets?live=true`, five runs of
+  //: each route over loopback), beside the cap the fixture is held to in CI.
+  async function timeBudgets(button) {
+    const out = $("health-budgets");
+    setLabel(button, "ph:spin Timing");
+    try {
+      const data = await apiJson("/models/bench/budgets?live=true", { timeoutMs: 120000 });
+      const rows = (data.budgets || []).filter((row) => row.live_ms != null);
+      out.textContent = rows.length
+        ? rows.map((row) => `${row.label}: ${Math.round(row.live_ms)} ms of ${row.server_cap_ms}${row.live_within ? "" : ", over"}`).join(" · ")
+        : "Nothing to time yet";
+    } catch (e) {
+      toast(`The budgets could not be timed: ${e.message}`, true, { action: ["Try again", () => button.click()] });
+    }
+    setLabel(button, "Time it");
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
