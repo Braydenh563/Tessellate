@@ -286,21 +286,20 @@ def find_duplicates(
         return node
 
     prepared = [_prepare(entry.content) for entry in entries]
-    best: dict[tuple[int, int], float] = {}
+    # Each group's strongest pair, kept on its root as the pairs arrive and
+    # carried over on every union: holding the pairs themselves cost 1.3 GB on
+    # 5,000 notes over one vocabulary, where nearly every pair matches
+    # (L-world-class-410).
+    top: dict[int, float] = {}
     for i, j, score in _scan(prepared, threshold):
-        best[(entries[i].id, entries[j].id)] = score
-        parent[root(entries[i].id)] = root(entries[j].id)
+        ra, rb = root(entries[i].id), root(entries[j].id)
+        strongest = max(score, top.pop(ra, 0.0), top.get(rb, 0.0))
+        parent[ra] = rb
+        top[rb] = strongest
 
     grouped: dict[int, list[Entry]] = {}
     for entry in entries:
         grouped.setdefault(root(entry.id), []).append(entry)
-    # The strongest pair in each group, read off the pairs once, rather than
-    # every group scanning every pair.
-    top: dict[int, float] = {}
-    for (a_id, _b_id), score in best.items():
-        group = root(a_id)
-        if score > top.get(group, 0.0):
-            top[group] = score
 
     groups = []
     for group, members in grouped.items():
