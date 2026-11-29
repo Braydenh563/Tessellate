@@ -2,9 +2,9 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9124, frontend ids 2860, CSS sections 531, backend routes 754, backend modules 11688, test files 3083, tests 24142, plan headings 692, app scripts 30, boot scripts 39, script files 421.
+Counts: frontend functions 9127, frontend ids 2860, CSS sections 531, backend routes 754, backend modules 11688, test files 3085, tests 24145, plan headings 692, app scripts 30, boot scripts 39, script files 421.
 
-## Frontend functions (9124)
+## Frontend functions (9127)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2556,49 +2556,51 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `spaceDeleteNeedsName` | frontend/js/batch-space.js:107 |
 | `spaceDeleteSubmit` | frontend/js/batch-space.js:165 |
 
-### frontend/js/bg-art.js (40)
+### frontend/js/bg-art.js (42)
 
 | Name | File:line |
 |---|---|
-| `bgArtApplyPause` | frontend/js/bg-art.js:2441 |
-| `bgArtCalm` | frontend/js/bg-art.js:2398 |
-| `bgArtCovered` | frontend/js/bg-art.js:2516 |
-| `bgArtFrameRate` | frontend/js/bg-art.js:2402 |
-| `bgArtFreeze` | frontend/js/bg-art.js:2466 |
-| `bgArtGenome` | frontend/js/bg-art.js:370 |
-| `bgArtHalt` | frontend/js/bg-art.js:2564 |
-| `bgArtMountStill` | frontend/js/bg-art.js:2610 |
-| `bgArtPreview` | frontend/js/bg-art.js:2820 |
-| `bgArtRetire` | frontend/js/bg-art.js:2554 |
-| `bgArtRun` | frontend/js/bg-art.js:2626 |
-| `bgArtSeedOf` | frontend/js/bg-art.js:394 |
-| `bgArtSeedStale` | frontend/js/bg-art.js:2346 |
-| `bgArtSeedText` | frontend/js/bg-art.js:431 |
-| `bgArtShouldFreeze` | frontend/js/bg-art.js:2376 |
-| `bgArtSpeciesName` | frontend/js/bg-art.js:419 |
-| `bgArtStrainCount` | frontend/js/bg-art.js:425 |
-| `bgArtStrains` | frontend/js/bg-art.js:403 |
-| `bgArtSurface` | frontend/js/bg-art.js:2419 |
-| `bgArtThaw` | frontend/js/bg-art.js:2501 |
-| `bgArtTier` | frontend/js/bg-art.js:2809 |
-| `bgArtWatch` | frontend/js/bg-art.js:2536 |
-| `bgBoxed` | frontend/js/bg-art.js:306 |
+| `bgArtApplyPause` | frontend/js/bg-art.js:2452 |
+| `bgArtCalm` | frontend/js/bg-art.js:2409 |
+| `bgArtCovered` | frontend/js/bg-art.js:2527 |
+| `bgArtFrameRate` | frontend/js/bg-art.js:2413 |
+| `bgArtFreeze` | frontend/js/bg-art.js:2477 |
+| `bgArtGenome` | frontend/js/bg-art.js:433 |
+| `bgArtHalt` | frontend/js/bg-art.js:2575 |
+| `bgArtMountStill` | frontend/js/bg-art.js:2621 |
+| `bgArtPreview` | frontend/js/bg-art.js:2831 |
+| `bgArtRetire` | frontend/js/bg-art.js:2565 |
+| `bgArtRun` | frontend/js/bg-art.js:2637 |
+| `bgArtSeedOf` | frontend/js/bg-art.js:457 |
+| `bgArtSeedStale` | frontend/js/bg-art.js:2357 |
+| `bgArtSeedText` | frontend/js/bg-art.js:494 |
+| `bgArtShouldFreeze` | frontend/js/bg-art.js:2387 |
+| `bgArtSpeciesName` | frontend/js/bg-art.js:482 |
+| `bgArtStrainCount` | frontend/js/bg-art.js:488 |
+| `bgArtStrains` | frontend/js/bg-art.js:466 |
+| `bgArtSurface` | frontend/js/bg-art.js:2430 |
+| `bgArtThaw` | frontend/js/bg-art.js:2512 |
+| `bgArtTier` | frontend/js/bg-art.js:2820 |
+| `bgArtWatch` | frontend/js/bg-art.js:2547 |
+| `bgBoxed` | frontend/js/bg-art.js:307 |
 | `bgCapRgb` | frontend/js/bg-art.js:75 |
-| `bgClamp` | frontend/js/bg-art.js:312 |
+| `bgClamp` | frontend/js/bg-art.js:375 |
 | `bgColourHue` | frontend/js/bg-art.js:250 |
 | `bgFbmRow` | frontend/js/bg-art.js:174 |
 | `bgFlow` | frontend/js/bg-art.js:118 |
 | `bgFlowFill` | frontend/js/bg-art.js:135 |
 | `bgGlowSprite` | frontend/js/bg-art.js:290 |
-| `bgGrid` | frontend/js/bg-art.js:331 |
+| `bgGrid` | frontend/js/bg-art.js:394 |
 | `bgHash2` | frontend/js/bg-art.js:153 |
 | `bgHslToRgb` | frontend/js/bg-art.js:229 |
 | `bgHsla` | frontend/js/bg-art.js:98 |
 | `bgLattice` | frontend/js/bg-art.js:162 |
+| `bgNeighbourSums` | frontend/js/bg-art.js:318 |
 | `bgP5Rgba` | frontend/js/bg-art.js:209 |
 | `bgRand` | frontend/js/bg-art.js:199 |
-| `bgRandom` | frontend/js/bg-art.js:317 |
+| `bgRandom` | frontend/js/bg-art.js:380 |
 | `bgSprite` | frontend/js/bg-art.js:277 |
+| `bgStrokeLinks` | frontend/js/bg-art.js:354 |
 | `bgTurnBack` | frontend/js/bg-art.js:194 |
 
 ### frontend/js/board-embed.js (1)
@@ -8067,14 +8069,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `settingsNavFollow` | frontend/js/settings-find.js:469 |
 | `settingsPaneTitleHead` | frontend/js/settings-find.js:419 |
 
-### frontend/js/settings-health.js (4)
+### frontend/js/settings-health.js (5)
 
 | Name | File:line |
 |---|---|
 | `renderHealthBlock` | frontend/js/settings-health.js:4 |
-| `renderSamplingRows` | frontend/js/settings-health.js:259 |
-| `scheduleSamplingSave` | frontend/js/settings-health.js:241 |
-| `timeBudgets` | frontend/js/settings-health.js:433 |
+| `renderLatencyAndBudgets` | frontend/js/settings-health.js:229 |
+| `renderSamplingRows` | frontend/js/settings-health.js:265 |
+| `scheduleSamplingSave` | frontend/js/settings-health.js:247 |
+| `timeBudgets` | frontend/js/settings-health.js:439 |
 
 ### frontend/js/settings-models.js (34)
 
@@ -14309,7 +14312,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | appearance settings: grouped, scannable rows | frontend/css/04-chat-dock-appearance.css:1981 |
 | assistant message layout | frontend/css/05-sidebars-themes.css:4284 |
 | attaching notes to a chat message | frontend/css/04-chat-dock-appearance.css:2876 |
-| audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:11172 |
+| audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:11175 |
 | back / forward through pages | frontend/css/00-tokens-shell.css:4130 |
 | back-to-top button | frontend/css/04-chat-dock-appearance.css:2696 |
 | band 2 (820 to 1200): the tabs keep their names, set small | frontend/css/10-responsive.css:85 |
@@ -14321,7 +14324,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | band 4: below 600, the phone | frontend/css/07-whiteboard-misc.css:8451 |
 | band 4: five columns, and the fifth is a sheet | frontend/css/10-responsive.css:677 |
 | band 4: the settings sheet's head may wrap, but not be squashed | frontend/css/10-responsive.css:1038 |
-| board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:12889 |
+| board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:12892 |
 | boot splash | frontend/css/00-tokens-shell.css:4152 |
 | callouts ("specialised boxes and frames") | frontend/css/05-sidebars-themes.css:1248 |
 | category rename / delete | frontend/css/04-chat-dock-appearance.css:2764 |
@@ -14343,7 +14346,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | document formatting toolbar | frontend/css/05-sidebars-themes.css:1994 |
 | documents tab | frontend/css/library-lazy.css:992 |
 | documents: outline, live stats, and where the file actually is | frontend/css/05-sidebars-themes.css:2851 |
-| documents: the comments panel (DOCUMENTS_PLAN Phase 5 item 1) | frontend/css/library-lazy.css:11277 |
+| documents: the comments panel (DOCUMENTS_PLAN Phase 5 item 1) | frontend/css/library-lazy.css:11280 |
 | drag to delete (INBOX 660) | frontend/css/library-lazy.css:6038 |
 | duplicate tidy-up | frontend/css/05-sidebars-themes.css:1740 |
 | editing a question in place | frontend/css/05-sidebars-themes.css:313 |
@@ -14389,15 +14392,15 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | motion: a note's hover card fades in (INBOX 1462) | frontend/css/graph-lazy.css:446 |
 | motion: a page arrives (INBOX 459 (2), 580) | frontend/css/08-consistency.css:6416 |
 | motion: a panel or bar that a click shows fades in (INBOX 1565) | frontend/css/ui-reveal-lazy.css:8 |
-| motion: a plus becomes a minus (INBOX 1506 B; the vocabulary is in | frontend/css/library-lazy.css:10790 |
+| motion: a plus becomes a minus (INBOX 1506 B; the vocabulary is in | frontend/css/library-lazy.css:10793 |
 | motion: a popup arrives, and leaves the way it came (INBOX 580, 2026-10-05) | frontend/css/08-consistency.css:6527 |
 | motion: a sidebar's contents arrive from its edge (INBOX 459 (2)) | frontend/css/08-consistency.css:6346 |
-| motion: an Insert menu's chevron turns open, as a select's does | frontend/css/library-lazy.css:10785 |
+| motion: an Insert menu's chevron turns open, as a select's does | frontend/css/library-lazy.css:10788 |
 | motion: one sliding indicator for every strip (INBOX 459 (2), 2026-10-05) | frontend/css/08-consistency.css:6166 |
 | motion: one vocabulary for what opens and folds (INBOX 1506 B) | frontend/css/08-consistency.css:6569 |
 | motion: the floating panels join the menu's recipe (INBOX 1415) | frontend/css/10-responsive.css:354 |
 | motion: the opening curtain lifts (INBOX 577) | frontend/css/08-consistency.css:6591 |
-| moved from 07-whiteboard-misc.css (L-world-class-71): the OCR workspace's own rules, in their old order. Every selector names | frontend/css/library-lazy.css:11996 |
+| moved from 07-whiteboard-misc.css (L-world-class-71): the OCR workspace's own rules, in their old order. Every selector names | frontend/css/library-lazy.css:11999 |
 | moved from 07-whiteboard-misc.css (boot CSS cap, 2026-10-17): the OCR workspace's own rules, whose selectors name only ocr-* classes and ids that no boot rule | frontend/css/library-lazy.css:9192 |
 | moved from 07-whiteboard-misc.css (canvasui, the boot CSS budget): board-only rules whose class names no boot file draws and no later boot rule competes with, in their old order | frontend/css/library-lazy.css:7648 |
 | moved from the boot sheets (Brief 101a, room under the boot CSS cap): rules whose selectors name only the Library | frontend/css/library-lazy.css:2114 |
@@ -14446,7 +14449,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | space switcher (top bar) | frontend/css/07-whiteboard-misc.css:1707 |
 | spacious density (third option alongside comfortable/compact) | frontend/css/04-chat-dock-appearance.css:1979 |
 | status and foot | frontend/css/sketch-pad.css:519 |
-| sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:12753 |
+| sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:12756 |
 | tab navigation (Wave A; pill style inside the top bar in Wave L) | frontend/css/00-tokens-shell.css:3553 |
 | text inputs (§36B) | frontend/css/01-forms-settings.css:225 |
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:842 |
@@ -14458,7 +14461,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the Ask box reads as one composer | frontend/css/07-whiteboard-misc.css:2407 |
 | the Connections dialog (REDESIGN.md §R7.3) | frontend/css/connections-lazy.css:4 |
 | the Dashboard's dock on a phone (INBOX 436) | frontend/css/10-responsive.css:2561 |
-| the Documents dock is one row on a phone (audit 1102 DX13) | frontend/css/library-lazy.css:11106 |
+| the Documents dock is one row on a phone (audit 1102 DX13) | frontend/css/library-lazy.css:11109 |
 | the Documents editor on a phone (INBOX 430) | frontend/css/10-responsive.css:2384 |
 | the Documents editor on a small laptop (INBOX 430's re-scope) | frontend/css/10-responsive.css:2487 |
 | the Graph dock's second row, and the nine pixels that cause it | frontend/css/08-consistency.css:2428 |
@@ -14469,7 +14472,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the Library's Activity rows (library.js, `library-${item.kind}`) | frontend/css/library-lazy.css:5716 |
 | the Library, de-vibecoded (the owner: "devibecode all the ui") | frontend/css/08-consistency.css:2985 |
 | the Library, second pass: cards in reading order, one anatomy | frontend/css/library-lazy.css:2417 |
-| the OCR rail's own switch | frontend/css/library-lazy.css:12359 |
+| the OCR rail's own switch | frontend/css/library-lazy.css:12362 |
 | the Shape libraries dialog (WHITEBOARD_PLAN, "More shapes") | frontend/css/board-lazy.css:44 |
 | the Skills dropdown | frontend/css/04-chat-dock-appearance.css:1159 |
 | the Skills tab, moved from 07-whiteboard-misc.css and 08-consistency.css (L-world-class-232): the | frontend/css/library-lazy.css:708 |
@@ -14545,8 +14548,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:4854 |
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:5491 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:7318 |
-| the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:12393 |
-| the node radial, moved from 07-whiteboard-misc.css (L-world-class-364): it draws only on a map, which arrives | frontend/css/library-lazy.css:12390 |
+| the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:12396 |
+| the node radial, moved from 07-whiteboard-misc.css (L-world-class-364): it draws only on a map, which arrives | frontend/css/library-lazy.css:12393 |
 | the note card's metadata, ordered (§36B) | frontend/css/06-timeline-dialogs.css:1578 |
 | the notifications centre (§36E) | frontend/css/06-timeline-dialogs.css:1737 |
 | the one control in a dock that was not the dock's height | frontend/css/10-responsive.css:429 |
@@ -14622,7 +14625,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | File | Lines |
 |---|---|
 | frontend/css/00-tokens-shell.css | 4338 |
-| frontend/css/01-forms-settings.css | 6361 |
+| frontend/css/01-forms-settings.css | 6368 |
 | frontend/css/02-chat-graph.css | 5314 |
 | frontend/css/03-dashboard-widgets.css | 4950 |
 | frontend/css/04-chat-dock-appearance.css | 6466 |
@@ -14668,7 +14671,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/inbox-lazy.css | 319 |
 | frontend/css/key-grid-lazy.css | 55 |
 | frontend/css/lan-lazy.css | 131 |
-| frontend/css/library-lazy.css | 12897 |
+| frontend/css/library-lazy.css | 12900 |
 | frontend/css/lightbox-lazy.css | 449 |
 | frontend/css/manual-lazy.css | 177 |
 | frontend/css/math-editor-lazy.css | 173 |
@@ -19475,8 +19478,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:2754 |
-| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:2906 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:2752 |
+| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:2904 |
 
 ### src/tessellate/ai/help_words.py (3)
 
@@ -30515,7 +30518,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24142)
+## Tests (24145)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -31356,6 +31359,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_desk_wave_visible.py | 2 |
 | tests/test_desktop_fullscreen.py | 5 |
 | tests/test_desktop_launcher.py | 17 |
+| tests/test_devibe_help_targets.py | 1 |
 | tests/test_device_sizes.py | 11 |
 | tests/test_diag_report.py | 14 |
 | tests/test_diagnostics_1430.py | 9 |
@@ -31507,6 +31511,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_math.py | 3 |
 | tests/test_doc_native_selection.py | 4 |
 | tests/test_doc_new_draft_1110.py | 5 |
+| tests/test_doc_new_glyph.py | 2 |
 | tests/test_doc_open_layout_1530.py | 6 |
 | tests/test_doc_open_waterfall_l40.py | 2 |
 | tests/test_doc_outline_reuse.py | 2 |
@@ -34022,14 +34027,14 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/DOCUMENTS_PLAN.md:1231 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4474 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4324 |
-| Needs hardware | docs/roadmap/LEDGER.md:468 |
+| Needs hardware | docs/roadmap/LEDGER.md:469 |
 | Next PR, first (the owner, 2026-10-05: "maybe push these to next pr at the top of the roadmap") | docs/ROADMAP.md:212 |
 | Next up, ranked by what it unlocks | docs/ROADMAP.md:341 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:511 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1297 |
-| Owner calls | docs/roadmap/LEDGER.md:461 |
+| Owner calls | docs/roadmap/LEDGER.md:460 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4197 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
 | Phase 10: the Liquid Glass adoptions (½ session) | docs/roadmap/UI_MODERNISATION_PLAN.md:516 |
@@ -34209,7 +34214,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1867 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3156 |
-| Plan session briefs | docs/roadmap/LEDGER.md:558 |
+| Plan session briefs | docs/roadmap/LEDGER.md:559 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2581 |
 | Rules for the whole plan | docs/roadmap/UI_MODERNISATION_PLAN.md:50 |
@@ -34268,25 +34273,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:574 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:658 |
+| chat | docs/roadmap/LEDGER.md:575 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:659 |
 | documents | docs/roadmap/LEDGER.md:283 |
-| documents | docs/roadmap/LEDGER.md:598 |
-| general | docs/roadmap/LEDGER.md:433 |
+| documents | docs/roadmap/LEDGER.md:599 |
+| general | docs/roadmap/LEDGER.md:432 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:562 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:670 |
+| graph | docs/roadmap/LEDGER.md:563 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:671 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4333 |
 | mindmap | docs/roadmap/LEDGER.md:286 |
-| mindmap | docs/roadmap/LEDGER.md:610 |
+| mindmap | docs/roadmap/LEDGER.md:611 |
 | timeline | docs/roadmap/LEDGER.md:404 |
-| timeline | docs/roadmap/LEDGER.md:634 |
+| timeline | docs/roadmap/LEDGER.md:635 |
 | ui-modernisation | docs/roadmap/LEDGER.md:288 |
-| ui-modernisation | docs/roadmap/LEDGER.md:622 |
+| ui-modernisation | docs/roadmap/LEDGER.md:623 |
 | whiteboard | docs/roadmap/LEDGER.md:280 |
-| whiteboard | docs/roadmap/LEDGER.md:586 |
+| whiteboard | docs/roadmap/LEDGER.md:587 |
 | world-class | docs/roadmap/LEDGER.md:406 |
-| world-class | docs/roadmap/LEDGER.md:646 |
+| world-class | docs/roadmap/LEDGER.md:647 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2749 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2800 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2907 |

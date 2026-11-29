@@ -10765,6 +10765,9 @@ input[type="color"].wb-mixed {
 .menu-item .doc-type-check {
   margin-inline-start: auto;
 }
+/* New keeps its plus glyph at every width: it used to hide it so the 240px head did not squeeze
+   "Recent", but the word itself now goes under 16rem of sidebar (04-chat-dock-appearance.css), and
+   hiding both drew an empty blue block (25x32 at 1366x768, devibecode documents pass). */
 /* Board grips on a touch screen (audit 1031 BD6): drawn at 10px, grabbed at 24+. */
 @media (pointer: coarse) {
   .wb-resize-handle,

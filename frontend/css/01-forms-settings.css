@@ -6340,6 +6340,13 @@ select {
   gap: var(--space-1) var(--space-3);
   min-width: 0;
 }
+/* The library name is a block link 22px tall (and "D3" 20px wide) at 1366x768; the floor makes it a target. */
+.credits-rows > li > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  min-width: var(--target-min);
+}
 
 /* A Settings section fades in when its nav button shows it (ledger 1420): the
    section is shown by dropping `.hidden`, so the animation restarts each time.
