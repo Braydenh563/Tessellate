@@ -107,7 +107,8 @@ TOP_LEVEL_LETS_CAP = 699
 #: whiteboard-commands.js wrapped whole, 18 exports (WB_COMMANDS and the help sheet's table stay inside). Measured 6,517.
 #: whiteboard-format.js wrapped whole, 46 exports. Measured 6,451.
 #: settings-data.js wrapped whole, 16 exports. Measured 6,401.
-GLOBAL_NAMES_CAP = 6401
+#: whiteboard-interchange.js wrapped whole, 19 exports. Measured 6,362.
+GLOBAL_NAMES_CAP = 6362
 
 
 @functools.lru_cache(maxsize=None)

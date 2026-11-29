@@ -158,5 +158,5 @@ def test_decision_e2_and_e3_ends_and_the_end_size():
     assert "startCapSize" in caps and "endCapSize" in caps
     # Every link path (straight, curved, bent, elbow, through points) passes the size.
     assert SOURCE.count("caps?.endSize") >= 6 and SOURCE.count("caps?.startSize") >= 6
-    inter = (ROOT / "frontend" / "js" / "whiteboard-interchange.js").read_text(encoding="utf-8")
+    inter = frontend_text("whiteboard-interchange.js")
     assert 'cross: "cross"' in inter and 'openAsync: "half-arrow"' in inter

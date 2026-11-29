@@ -17,7 +17,7 @@ import pytest
 from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parents[1]
-INTERCHANGE = (ROOT / "frontend" / "js" / "whiteboard-interchange.js").read_text(encoding="utf-8")
+INTERCHANGE = frontend_text("whiteboard-interchange.js")
 
 
 def app_js_text() -> str:

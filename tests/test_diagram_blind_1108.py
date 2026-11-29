@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 LIB = (JS / "diagram-library.js").read_text(encoding="utf-8")
@@ -17,7 +19,7 @@ CANVAS = (JS / "diagram-canvas.js").read_text(encoding="utf-8")
 POINTER = (JS / "diagram-pointer.js").read_text(encoding="utf-8")
 EMBED = (JS / "diagram-embed.js").read_text(encoding="utf-8")
 MERMAID = (JS / "documents-mermaid.js").read_text(encoding="utf-8")
-WB = (JS / "whiteboard-interchange.js").read_text(encoding="utf-8")
+WB = frontend_text("whiteboard-interchange.js")
 CSS = (ROOT / "frontend" / "css" / "diagram-lazy.css").read_text(encoding="utf-8")
 
 

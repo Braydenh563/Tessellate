@@ -25,7 +25,7 @@ JS = ROOT / "frontend" / "js"
 MERMAID = (JS / "documents-mermaid.js").read_text(encoding="utf-8")
 EMBED = (JS / "diagram-embed.js").read_text(encoding="utf-8")
 DRAW = (JS / "mermaid-draw.js").read_text(encoding="utf-8")
-INTER = (JS / "whiteboard-interchange.js").read_text(encoding="utf-8")
+INTER = frontend_text("whiteboard-interchange.js")
 BUILDER = (JS / "diagram-builder.js").read_text(encoding="utf-8")
 HTML = index_html_text()
 
