@@ -173,7 +173,7 @@ def link_mention(entry_id: int, body: MentionLinkIn, session: Session = Depends(
     entry = routes_entries._existing_entry(session, entry_id)
     names = {name.casefold() for name in note_names(entry)}
     if body.kind == "note":
-        source = session.get(Entry, body.id)
+        source = notes_repo.find(session, body.id)
         if source is None or source.is_deleted:
             raise HTTPException(status_code=404, detail="That note could not be found.")
         if source.is_private or source.id == entry.id:
