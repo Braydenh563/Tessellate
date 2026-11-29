@@ -95,7 +95,8 @@ const fail = (m) => { fails.push(m); console.log('FAIL', m); };
     await page.click('#notif-btn');
     await page.waitForTimeout(600);
     const rowGeom = (hoverIndex) => page.evaluate((hoverIndex) => {
-      const rows = [...document.querySelectorAll('#notif-list > li.notif-row')];
+      //: The first-steps row (first-run.js, `.notif-start`) has no row controls: measure the notifications.
+      const rows = [...document.querySelectorAll('#notif-list > li.notif-row:not(.notif-start)')];
       return rows.map((row, i) => {
         const r = row.getBoundingClientRect();
         const title = row.querySelector('.notif-title');
@@ -120,6 +121,8 @@ const fail = (m) => { fails.push(m); console.log('FAIL', m); };
           titleMid: Math.round((first.top + first.height / 2) * 10) / 10,
           iconMid: mid(icon), dotMid: dot && visible(dot) ? mid(dot) : null,
           actsMid: visible(acts) ? mid(acts) : null,
+          rowMid: Math.round((r.top + r.height / 2) * 10) / 10,
+          footMid: mid(row.querySelector('.notif-foot')),
           timeMid: visible(row.querySelector('.notif-time')) ? mid(row.querySelector('.notif-time')) : null,
           overlap: visible(acts) && ab.left < body.right - 0.5 && ab.right > body.left && ab.top < body.bottom && ab.bottom > body.top,
           padTop: cs.paddingTop, padBottom: cs.paddingBottom, padLeft: cs.paddingLeft, padRight: cs.paddingRight,
@@ -129,7 +132,7 @@ const fail = (m) => { fails.push(m); console.log('FAIL', m); };
         };
       });
     }, hoverIndex);
-    const first = await page.$('#notif-list > li.notif-row');
+    const first = await page.$('#notif-list > li.notif-row:not(.notif-start)');
     if (!phone) await first.hover();
     await page.waitForTimeout(300);
     const rows = await rowGeom(phone ? -1 : 0);
@@ -138,9 +141,14 @@ const fail = (m) => { fails.push(m); console.log('FAIL', m); };
       // On touch the controls always show and the time sits under them, by
       // design (06-timeline-dialogs.css): there it must be below, not level.
       if (phone && row.timeMid !== null && row.timeMid <= row.actsMid) fail(`row ${row.i}: time not under the controls on touch`);
-      for (const k of ['iconMid', 'dotMid', 'actsMid', ...(phone ? [] : ['timeMid'])]) {
+      //: The icon and dot sit on the title's line; the two controls are the
+      //: row's third column, centred on the row (INBOX 874); the time leads
+      //: the meta line (`.notif-foot`, INBOX 811).
+      for (const k of ['iconMid', 'dotMid']) {
         if (row[k] !== null && Math.abs(row[k] - row.titleMid) > 1) fail(`row ${row.i} ${k} ${row[k]} vs title ${row.titleMid}`);
       }
+      if (row.actsMid !== null && Math.abs(row.actsMid - row.rowMid) > 1) fail(`row ${row.i} actsMid ${row.actsMid} vs row ${row.rowMid}`);
+      if (!phone && row.timeMid !== null && Math.abs(row.timeMid - row.footMid) > 1) fail(`row ${row.i} timeMid ${row.timeMid} vs meta line ${row.footMid}`);
       if (row.overlap) fail(`row ${row.i}: controls overlap the text`);
       if (row.textOver) fail(`row ${row.i}: text runs into the side column`);
       if (row.actsMid !== null && !row.toggleShown) fail(`row ${row.i}: read toggle hidden while the controls show`);
@@ -201,12 +209,13 @@ const fail = (m) => { fails.push(m); console.log('FAIL', m); };
     if (after.hits.undo !== 1) fail(`kept: Undo from the bell ran ${after.hits.undo} times`);
     if (after.hits.offer !== 1) fail(`kept: offer from the bell ran ${after.hits.offer} times`);
     if (after.onStack) fail('kept: the Undo is still on the app stack after the bell ran it');
-    // Pressed once: now disabled and says so.
+    // Pressed once: its reason shows as text where the button was.
     await page.evaluate(() => { if (document.getElementById('notif-panel').classList.contains('hidden')) document.getElementById('notif-btn').click(); });
     await page.waitForTimeout(400);
     const spent = await page.evaluate(() => [...document.querySelectorAll('#notif-list .notif-row')].filter((r) => /Sweep (moved|offer)/.test(r.textContent)).map((r) => ({ t: r.querySelector('.notif-title').textContent, d: r.querySelector('.notif-cta')?.disabled, s: r.querySelector('.notif-cta-state')?.textContent })));
     say({ check: 'spent', W, spent });
-    if (spent.some((s) => !s.d)) fail('kept: a spent one-shot action is still enabled');
+    //: A spent action is its reason as text, never a disabled button (notifications.js).
+    if (spent.some((s) => !s.s)) fail('kept: a spent one-shot action is still enabled');
     await press('Sweep saved.');
     const noteOpen = await page.evaluate((id) => ({ tab: document.querySelector('#tab-notes:not(.hidden)') ? 'notes' : 'other', card: !!document.querySelector(`#entry-list li[data-id="${id}"]`) }), kept);
     say({ check: 'opener', W, ...noteOpen });
@@ -237,7 +246,7 @@ const fail = (m) => { fails.push(m); console.log('FAIL', m); };
     for (const r of reloaded) {
       const opener = /saved|finished|settings/.test(r.t);
       if (opener && r.d) fail(`reload: opener ${r.t} disabled`);
-      if (!opener && (!r.d || !r.s)) fail(`reload: one-shot ${r.t} not shown as spent or expired`);
+      if (!opener && !r.s) fail(`reload: one-shot ${r.t} not shown as spent or expired`);
     }
     await page.locator('#notif-list .notif-row', { hasText: 'Sweep saved.' }).locator('.notif-cta').click();
     await page.waitForTimeout(1200);

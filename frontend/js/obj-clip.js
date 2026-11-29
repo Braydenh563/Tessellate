@@ -172,5 +172,7 @@
     { label: "Move down", icon: "arrow-down", moves: true, show: (card) => Boolean(objSurfaceAt(card)), run: (ref, card) => objReorderStep(objSurfaceAt(card), 1, false) },
   ];
 
+  //: Sweeps read and fill the in-app clipboard (scratchpad/ui-sweeps/objmove.js) through the entry point.
+  objKebabRows.sweep = { clip: () => objClip, objClipPut };
   Object.assign(window, { OBJ_MENU_ROWS, objKebabRows, objPasteAt });
 })();

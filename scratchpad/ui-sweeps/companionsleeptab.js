@@ -4,7 +4,8 @@
 // lying down if there is room), switches tab, stays for it to follow, and
 // comes back, sampling every animation frame: it must be asleep (its sleep
 // class or a nap or lie act), its eyes shut, never walking, and must come
-// in by the sleeping fade ("asleep"). Then pokes it three times, 1.5s
+// in by the sleeping fade ("asleep") if it comes in at all (since INBOX 1673 a
+// tab switch does not send it out). Then pokes it three times, 1.5s
 // apart: a slow wake, a pout, then not yet grumpy (that takes five, INBOX
 // 1402), and reports what each poke gave.
 // Env: KIND (atlas), BASE. Exits 1 on any awake frame across the switches
@@ -44,6 +45,9 @@ const { boot } = require('./lib.js');
     };
     requestAnimationFrame(look);
   });
+  //: A tab switch no longer sends it out and back (avatars.js `nameMarkBuddyAppear`, INBOX 1673): an entry
+  //: is a sentinel set before the switches, and any entry the switches cause must be the sleeping fade.
+  await page.evaluate(() => { nmb.enteredBy = 'none'; });
   await page.click('[data-tab="notes"]');
   await page.waitForTimeout(3800);
   const how = await page.evaluate(() => nmb.enteredBy);
@@ -53,7 +57,8 @@ const { boot } = require('./lib.js');
   const frames = await page.evaluate(() => window.__frames);
   const awake = frames.filter((f) => f.shown && (!f.asleep || f.open > 0.2 || f.walking || f.startle));
   console.log(`tab switches: ${frames.length} frames, ${awake.length} shown awake, walking or startled; entered by ${how}, then ${how2}`, awake[0] ? JSON.stringify(awake[0]) : '');
-  let bad = awake.length > 0 || how !== 'asleep' || how2 !== 'asleep';
+  const quiet = (h) => h === 'none' || h === 'asleep';
+  let bad = awake.length > 0 || !quiet(how) || !quiet(how2);
   // The pokes.
   const got = [];
   for (let i = 0; i < 3; i += 1) {

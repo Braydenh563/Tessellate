@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- Fixes from the sweep pass (L-world-class-399 to 402): the companion's curious-mood pupil stays inside the eye white while it watches; the Writing room's help button is the 28px dock control (was 32); the Equation pane no longer scrolls 4px sideways; the quick sketch title row has its 16px gap. 34 stale sweeps reach their names, selectors and seeds again through `.sweep` hooks, not new globals.
 - Requirements: FastAPI is pinned at 0.165 or later (was 0.162): the chunked-upload tests past 16 MB need its multipart limits, so an older install failed them.
 - Board folder export: an SVG saved with a byte-order mark, a leading comment or a DOCTYPE exports instead of being refused, and the linked notes are written straight into the folder's zip on disk (a 24 MB set of notes peaked at 50.6 MB, now 34.4).
 - CI: the CodeQL and release actions, which run with write access, are pinned to commit SHAs with the tag in a comment; a lint keeps every third-party action in a write-scoped workflow pinned. Uploads past 16 MB, sent chunked, are tested through import and the board folder export on FastAPI 0.165 and python-multipart 0.0.34, whose new default limits sit above the app's own caps.

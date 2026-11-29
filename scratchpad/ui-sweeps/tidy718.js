@@ -6,7 +6,7 @@
 //   BASE=http://127.0.0.1:8863 SCRATCH=<scratch> node scratchpad/ui-sweeps/tidy718.js
 //   (THEME=dark for dark, WIDTH=390 for a phone)
 //
-// Measures, never looks: the overview has nine rows (icon, name, finds line,
+// Measures, never looks: the overview has eleven rows (icon, name, finds line,
 // count) with the empty ones last and every count equal to /tidy; a row opens
 // its review and Back returns with the focus on the row; no button says
 // Name; the Apply automatically switch is the Settings switch within 1px and
@@ -56,7 +56,8 @@ const PHONE = WIDTH < 600;
     height: Math.round(r.getBoundingClientRect().height),
     empty: r.classList.contains('is-empty'),
   })));
-  check('overview has nine rows, each with icon, name, finds and count', ov.length === 9 && ov.every((r) => r.icon && r.name && r.finds && r.count), { rows: ov.length });
+  //: Eleven reviews since similar-categories, category-names, short-notes and stale-reminders (tidy.js TIDY_APPLY).
+  check('overview has eleven rows, each with icon, name, finds and count', ov.length === 11 && ov.every((r) => r.icon && r.name && r.finds && r.count), { rows: ov.length });
   const serverCounts = Object.fromEntries(summary.reviews.map((r) => [r.key, r.count]));
   check('every row count equals /tidy', ov.every((r) => (serverCounts[r.key] ? String(serverCounts[r.key]) === r.count : r.count === 'Nothing')), { shown: ov.map((r) => `${r.key}:${r.count}`) });
   const firstEmpty = ov.findIndex((r) => r.empty);
@@ -101,7 +102,7 @@ const PHONE = WIDTH < 600;
   await page.evaluate(() => { document.getElementById("tidy-history").open = false; });
   await page.waitForTimeout(150);
   const fit = await page.evaluate(() => { const o = document.getElementById("tidy-overview"); return { scrollH: o.scrollHeight, clientH: o.clientHeight }; });
-  check('all nine overview rows fit without scrolling (a phone sheet may scroll)', PHONE || fit.scrollH <= fit.clientH + 1, fit);
+  check('all eleven overview rows fit without scrolling (a phone sheet may scroll)', PHONE || fit.scrollH <= fit.clientH + 1, fit);
   await page.screenshot({ path: `${OUT}/tidy718-overview-${WIDTH}-${theme}.png` });
 
   //: --- open one review and come back
@@ -136,14 +137,17 @@ const PHONE = WIDTH < 600;
       bg: !!document.getElementById('tidy-background'),
     }));
     check(`${review.key}: rows drawn`, d.rows === Math.min(review.count, 300), { drawn: d.rows, server: review.count });
-    const verb = { 'link-reasons': 'Add reasons', 'weak-links': 'Remove links', 'auto-tags': 'Remove tags', 'rare-tags': 'Remove tags', 'lookalike-tags': 'Merge tags', uncategorised: 'Move notes', duplicates: 'Merge notes', 'short-notes': 'Move to bin', 'stale-reminders': 'Mark done' }[review.key];
+    const verb = { 'link-reasons': 'Add reasons', 'weak-links': 'Remove links', 'auto-tags': 'Remove tags', 'rare-tags': 'Remove tags', 'lookalike-tags': 'Merge tags', uncategorised: 'Move notes', duplicates: 'Merge notes', 'similar-categories': 'Merge categories', 'category-names': 'Rename', 'short-notes': 'Move to bin', 'stale-reminders': 'Mark done' }[review.key];
     const apply = d.buttons[d.buttons.length - 1];
-    check(`${review.key}: the description names what the button does`, d.about.includes(verb) && apply.startsWith(verb.split(' ')[0]), { about: d.about.slice(0, 90), apply });
+    //: An empty review (count 0) has nothing to act on, so no footer buttons: nothing to name.
+    if (review.count) check(`${review.key}: the description names what the button does`, d.about.includes(verb) && apply.startsWith(verb.split(' ')[0]), { about: d.about.slice(0, 90), apply });
+    else check(`${review.key}: an empty review offers no action`, !d.buttons.length, { buttons: d.buttons });
     const rg = await gaps();
     check(`${review.key}: no gap under --space-3`, rg.out.every((x) => x.gap >= rg.space3 - 0.1), rg);
     check(`${review.key}: no sideways scroll`, !d.overflowX);
     if (review.key === 'link-reasons') {
-      check('link reasons background button is plain', d.buttons.includes('Add reasons to all in the background'), { buttons: d.buttons });
+      //: With no links to explain the review has no footer, so no background button.
+      if (review.count) check('link reasons background button is plain', d.buttons.includes('Add reasons to all in the background'), { buttons: d.buttons });
       //: The switch, against Settings' own.
       const sw = await page.evaluate(() => {
         const box = (e) => { const r = e.getBoundingClientRect(); return { w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 }; };

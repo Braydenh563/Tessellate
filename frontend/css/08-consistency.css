@@ -2656,6 +2656,13 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   height: var(--control-h-lg);
   padding: 0;
 }
+/* The Writing room's head is a `.dock` now (DESIGN.md dock recipe): there the
+   '?' is the dock's own control height, 28px beside the More button, not the
+   old head's 32 (dockgrammar621.js measured 32x32 against 28x28). */
+#writing-room .dock .graph-help-toggle {
+  width: var(--control-h);
+  height: var(--control-h);
+}
 /* --- a card that opens does not inflate the six beside it -----------------
    UI_MODERNISATION_PLAN.md Phase 11 (the INBOX 164 block's leftover), measured
    at 1440 on a row of seven seeded picture cards: at rest every card is 240.7px
@@ -7081,6 +7088,8 @@ body .chip.item-label,
    the mood's own pupil placement (`--atl-px`) is kept and this adds to it. */
 #nm-buddy .nm-atlas .atl-iris { transition: translate var(--motion-fast) var(--ease-out), opacity calc(var(--motion-base) * 3) var(--ease-in-out); }
 #nm-buddy:is(.nmb-attend, .nmb-watch) .nm-atlas .atl-iris { translate: calc(var(--nmb-ex) * 1.2px) calc(var(--nmb-ey) * 0.75px); transition: translate var(--motion-base) var(--ease-out), opacity calc(var(--motion-base) * 3) var(--ease-in-out); }
+/* Curious's larger pupil (1.1) and its tilt leave less room: the up-and-across look left 2 of 16 rim points outside the white (companioneyes.js, 0.13). */
+#nm-buddy:is(.nmb-attend, .nmb-watch) .nm-atlas[data-atlas-mood="curious"] .atl-iris { translate: calc(var(--nmb-ex) * 1px) calc(var(--nmb-ey) * 0.6px); }
 #nm-buddy .nm-atlas .atl-iris { transition-duration: calc(var(--motion-slow) * 3), calc(var(--motion-base) * 3); }
 /* **The pupils stay in the eyes** (INBOX 497, the owner: "when I have my
    cursor to the top right of the companion or atlas, the pupils basically

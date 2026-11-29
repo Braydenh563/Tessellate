@@ -71,7 +71,8 @@ const { boot, OUT } = require("./lib.js");
   check("the topic draws its five marks before the label, inside its box, and says them",
     drawn.shown && drawn.marks === 5 && drawn.label === "Priority 2, 50% done, flagged, star, warning" && drawn.inside && drawn.beforeText,
     JSON.stringify(drawn));
-  check("the popover shows what is set", drawn.pressed === "2,50%,On,Star,Warning", drawn.pressed);
+  //: The pressed chips are named "<group> <value>" (whiteboard-map-marks.js), so a "2" says which 2.
+  check("the popover shows what is set", drawn.pressed === "Priority 2,Progress 50%,Flag on,Star,Warning", drawn.pressed);
   const saved = await page.evaluate(async (id) => {
     const state = await apiJson(`/whiteboard/?board_id=${window.currentBoardId}`);
     const o = state.objects.find((x) => x.id === id);
@@ -87,17 +88,18 @@ const { boot, OUT } = require("./lib.js");
     open: Boolean(document.getElementById("wb-map-markers")),
   }), menuRow.id);
   check("Escape closes it, and Ctrl+Z takes back the last mark", !undone.open && JSON.stringify(undone.markers) === '["star"]', JSON.stringify(undone));
-  // The filter.
+  // The filter: a popover of toggle chips (wbMapChooseMarkerFilter), not a menu.
   await page.evaluate(() => wbMapChooseMarkerFilter());
   await page.waitForTimeout(400);
-  const items = await page.evaluate(() => [...document.querySelectorAll(".pointer-menu-host [role=menuitem], .action-menu:not(.hidden) [role=menuitem]")].map((b) => b.textContent.trim()));
+  const items = await page.evaluate(() => [...document.querySelectorAll(".wb-map-filter-pop button[aria-pressed]")].map((b) => b.textContent.trim()));
   check("Filter by marker lists the markers in use, with counts", items.includes("Priority 2 (1)") && items.includes("Flagged (1)") && items.includes("Star (1)"), JSON.stringify(items));
-  await page.evaluate(() => [...document.querySelectorAll(".pointer-menu-host [role=menuitem], .action-menu:not(.hidden) [role=menuitem]")].find((b) => /Flagged/.test(b.textContent)).click());
+  await page.evaluate(() => [...document.querySelectorAll(".wb-map-filter-pop button[aria-pressed]")].find((b) => /Flagged/.test(b.textContent)).click());
   await page.waitForTimeout(500);
   const filtered = await page.evaluate((id) => {
-    const out = [...document.querySelectorAll(".wb-map-filtered-out")].length;
+    //: Lines into a dimmed topic dim too (whiteboard-map-marks.js): count the topics.
+    const out = [...document.querySelectorAll(".wb-object.wb-map-filtered-out")].length;
     const lit = document.querySelector(`.wb-object[data-id="${id}"]`);
-    const dim = document.querySelector(".wb-map-filtered-out");
+    const dim = document.querySelector(".wb-object.wb-map-filtered-out");
     const bar = document.getElementById("wb-map-filter");
     return {
       out, total: wbMapIndex().nodes.length, litOpacity: getComputedStyle(lit).opacity, dimOpacity: dim ? getComputedStyle(dim).opacity : null,

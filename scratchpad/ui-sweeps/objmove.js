@@ -104,7 +104,7 @@ async function chatCounts(page) {
   }));
 }
 async function clipState(page) {
-  return page.evaluate(() => (objClip ? { key: objKey(objClip.ref), title: objClip.ref.title, text: objClip.text } : null));
+  return page.evaluate(() => { const c = objKebabRows.sweep.clip(); return c ? { key: objKey(c.ref), title: c.ref.title, text: c.text } : null; });
 }
 async function clearChat(page) {
   await page.evaluate(() => { attachedNoteIds.length = 0; attachedDocuments.length = 0; renderAttachments(); renderDocumentAttachments(); });
@@ -125,12 +125,12 @@ async function copy(page) {
   await page.waitForTimeout(500);
   say('paste note in chat: staged', await chatCounts(page));
   say('paste note in chat: composer text', await page.inputValue('#chat-input'));
-  // a document through the card menu's Copy
+  // a document through the card menu's "Copy card" (obj-clip.js OBJ_MENU_ROWS, under "Copy and arrange")
   await SURFACES.docs.tab(page); await page.waitForTimeout(2200);
   await page.evaluate(() => { const c = document.querySelector('#library-docs-list > li'); c.querySelector('.kebab-opener').click(); });
   await page.waitForTimeout(300);
   say('card menu rows', await page.evaluate(() => [...document.querySelectorAll('.action-menu:not(.hidden) .menu-item, .action-menu-card .menu-item')].map((e) => e.textContent.trim())));
-  await page.evaluate(() => [...document.querySelectorAll('.action-menu:not(.hidden) .menu-item, .action-menu-card .menu-item')].find((e) => e.textContent.trim() === 'Copy').click());
+  await page.evaluate(() => [...document.querySelectorAll('.action-menu:not(.hidden) .menu-item, .action-menu-card .menu-item')].find((e) => e.textContent.trim() === 'Copy card').click());
   await page.waitForTimeout(300);
   say('copy document via menu: in-app clipboard', await clipState(page));
   await page.evaluate(() => switchTab('chat')); await page.waitForTimeout(900);
@@ -169,7 +169,7 @@ async function copy(page) {
   say('paste note on board: items after', b1);
   // a document on a board: a text box with its link
   await page.evaluate(() => { document.activeElement?.blur(); });
-  await page.evaluate(() => objClipPut(objRef('document', 1, 'Pasted doc'), null));
+  await page.evaluate(() => objKebabRows.sweep.objClipPut(objRef('document', 1, 'Pasted doc'), null));
   await page.mouse.click(760, 520);
   await page.keyboard.press('Control+V');
   await page.waitForTimeout(1500);
@@ -264,7 +264,8 @@ async function carry(page) {
   const before = (await trayState(page)).held;
   await page.click('#obj-tray .obj-tray-item button:not(.obj-tray-use)'); await page.waitForTimeout(300);
   say('remove one: held before/after', [before, (await trayState(page)).held]);
-  await page.click('#obj-tray .obj-tray-head button'); await page.waitForTimeout(300);
+  // The head is `popoverHead` now (obj-tray.js), not .obj-tray-head.
+  await page.click('#obj-tray .popover-head button:text-is("Clear all")'); await page.waitForTimeout(300);
   say('clear all: held, stored', await trayState(page));
 }
 async function board(page) {

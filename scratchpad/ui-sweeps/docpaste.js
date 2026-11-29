@@ -125,17 +125,18 @@ async function dog3d(page, ev, width) {
     r.ctxEscape = { open: (await rows()).length, focusInEditor: await ev(() => !!document.activeElement.closest('.cm-editor')) };
     const clip = (t) => ev((t) => Object.defineProperty(navigator, 'clipboard', { value: { readText: async () => t, writeText: async () => {} }, configurable: true }), t);
     const pick = async (label) => { await ctx(false); await page.waitForTimeout(300); await ev((label) => { const items = [...document.querySelectorAll('.action-menu:not(.hidden) .menu-item')]; const b = items.find((x) => x.textContent.trim() === label); if (!b) throw new Error(`no menu row "${label}" in: ${items.map((x) => x.textContent.trim()).join(' | ')}`); b.click(); }, label); await page.waitForTimeout(300); };
+    //: The paste variants moved under "Paste as" (a submenu): its rows are picked by their own labels.
     await clip('one\ntwo');
     const tail = async () => (await text()).split('\n\nsecond')[0];
     await pick('Paste'); r.pastePlain = await tail();
     await ev(() => docUndoBreak()); await page.keyboard.press('Control+z'); await page.waitForTimeout(200);
     r.pasteUndoOneStep = await tail();
-    await pick('Paste as a quote'); r.pasteQuote = (await text()).includes('> one\n> two');
+    await pick('Quote'); r.pasteQuote = (await text()).includes('> one\n> two');
     await ev(() => docUndoBreak()); await page.keyboard.press('Control+z'); await page.waitForTimeout(200);
     await clip('# Head **x**');
-    await pick('Paste as Markdown source, no conversion'); r.pasteSource = (await text()).includes('# Head **x**');
+    await pick('Markdown source, no conversion'); r.pasteSource = (await text()).includes('# Head **x**');
     await ev(() => docUndoBreak()); await page.keyboard.press('Control+z'); await page.waitForTimeout(200);
-    await pick('Paste matching the surrounding text'); r.pasteMatch = (await text()).length > 26;
+    await pick('Matching the surrounding text'); r.pasteMatch = (await text()).length > 26;
     await ev(() => docUndoBreak()); await page.keyboard.press('Control+z'); await page.waitForTimeout(200);
     await pick('Select all'); r.selectAll = await ev(() => { const s = docSurface().view.state; return s.selection.main.to === s.doc.length && s.selection.main.from === 0; });
     await pick('Turn into'); r.turnIntoRows = (await rows()).length; await page.keyboard.press('Escape');

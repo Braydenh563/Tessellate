@@ -112,7 +112,8 @@ const W = +(process.env.W || 1440);
         return c.tagName === 'BUTTON' || c.matches('.dock-menu-primary');
       };
       const filled = ctrls.filter(filledOf);
-      const lastCtrl = ctrls[ctrls.length - 1];
+      //: A split button's arrow (its `.split-button-slot`) ends the same one action, so the last control is its main half.
+      const lastCtrl = ctrls.filter((c) => !c.closest('.split-button-slot')).at(-1);
       // On a phone the filled action floats out as the FAB (FAB_IDS); then the
       // rule is simply that none is left mid-row.
       const filledLast = filled.length === 0 || filled[filled.length - 1] === lastCtrl;
