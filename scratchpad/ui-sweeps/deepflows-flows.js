@@ -661,6 +661,8 @@ async function clickSwitch(env, sw) {
 }
 
 //: Press back every switch the run pressed (`toggled`: { section, i, id, label, was }).
+const putBackMisses = [];
+const putBackSkips = [];
 async function putBack(env, sections, toggled) {
   for (const section of sections) {
     const mine = toggled.filter((t) => t.section === section);
@@ -675,7 +677,15 @@ async function putBack(env, sections, toggled) {
         if (!sw) { await clearToasts(env); await env.wait(250); }
       }
       if (!sw) throw new Error(`cannot find "${t.label.slice(0, 40)}" in ${section} to put it back; in ${section} now: ${JSON.stringify((await switchesHere(env)).map((x) => x.label.slice(0, 25)))}; pressed here: ${JSON.stringify(mine.map((x) => x.label.slice(0, 25)))}`);
-      if (sw.on !== t.was) { await clickSwitch(env, sw); await env.wait(120); }
+      if (sw.on !== t.was) {
+        await clickSwitch(env, sw);
+        await env.wait(120);
+        //: What the press did to the box, as the press left it: a miss names itself in the failure line (L-general-74).
+        const after = await env.js((id) => (id ? { box: document.getElementById(id)?.checked, at: Math.round(performance.now()) } : null), t.id || null);
+        if (after && after.box !== t.was) putBackMisses.push(`${t.label.slice(0, 20)} pressed from ${sw.on} to ${after.box}@${after.at}`);
+      } else {
+        putBackSkips.push(`${t.label.slice(0, 20)} read ${sw.on}`);
+      }
     }
   }
 }
@@ -796,14 +806,16 @@ async function settingsBody(env, toggled) {
         await env.wait(1500);
         const later = findSw(await switchesHere(env), t);
         //: The two that failed this way (CI, 390 dark) are kept on this device: what the box and the store say.
-        const kept = await env.js((id) => ({ box: id ? document.getElementById(id)?.checked : null, suggest: localStorage.getItem('searchSuggest'), keepAudio: localStorage.getItem('captionsKeepAudio'), micEcho: localStorage.getItem('micEcho'), writes: JSON.parse(sessionStorage.getItem('__prefLog') || '[]').filter((w) => w.startsWith('mic') || w.startsWith('captions') || w.startsWith('searchSuggest=')).slice(-8) }), t.id || null);
+        const kept = await env.js((id) => { const key = id ? id.split('-').pop() : ''; return ({ box: id ? document.getElementById(id)?.checked : null, suggest: localStorage.getItem('searchSuggest'), keepAudio: localStorage.getItem('captionsKeepAudio'), micEcho: localStorage.getItem('micEcho'), writes: JSON.parse(sessionStorage.getItem('__prefLog') || '[]').filter((w) => w.startsWith(key + '=')).slice(-6) }); }, t.id || null);
         //: A late match still fails: a late draw is a bug a user sees, named so (Hub 2026-11-29).
         const late = later && later.on === t.was ? ' drew late' : '';
-        stuck.push(`${section}: "${t.label.slice(0, 40)}"${sw ? '' : ' (not found)'}${late} (was ${t.was}, read ${sw && sw.on}, 1.5 s later ${later && later.on}, ${JSON.stringify(kept)})`);
+        stuck.push(`${section}: "${t.label.slice(0, 40)}"${sw ? '' : ' (not found)'}${late} (was ${t.was}, read ${sw && sw.on}, 1.5 s later ${later && later.on}, ${JSON.stringify(kept)}, put back: ${JSON.stringify(putBackMisses.concat(putBackSkips.filter((x) => x.startsWith(t.label.slice(0, 20)))))})`);
       }
     }
   }
   env.info(`settings: ${toggled.length} switches pressed, ${skipped.length} left alone (${skipped.slice(0, 8).join('; ')})`);
+  //: The failure line is cut at 240 characters; this info line is not, and it is where the diagnostic reads in CI.
+  if (stuck.length) env.info(`stuck, in full: ${stuck.join(' || ')}`);
   if (lost.length || stuck.length) {
     throw new Error(`${lost.length} did not persist: ${lost.slice(0, 30).join(' | ')}${stuck.length ? `; ${stuck.length} would not go back: ${stuck.slice(0, 4).join(' | ')}` : ''}`);
   }
