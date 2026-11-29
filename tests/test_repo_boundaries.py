@@ -62,8 +62,8 @@ CROSS_RESOURCE = {"routes_spaces.py"}
 #: (the finders, item and library writes, marks, library delete and restore,
 #: the placement adds) to repo/board_library.py (L-world-class-907): 253; the board history's entry reads and restore adds
 #: and deletes to repo/whiteboard.py: 246; the files routes' note reads, attachment
-#: and media adds, deletes and restores to repo/uploads.py: 237; the map suggest routes' note and topic reads and branch adds to repo/whiteboard.py: 229; the chat routes' adds and deletes to repo/conversations.py: 223; the spaces routes' add and delete (and a comment that named the call) to repo/spaces.py: 218; the note types' find, add and delete to repo/properties.py: 214; the map-from-notes routes' board adds and note read to repo/whiteboard.py: 210; the Ask history's deletes and restore to repo/ask_history.py: 206.
-ORM_CALLS_CAP = 206
+#: and media adds, deletes and restores to repo/uploads.py: 237; the map suggest routes' note and topic reads and branch adds to repo/whiteboard.py: 229; the chat routes' adds and deletes to repo/conversations.py: 223; the spaces routes' add and delete (and a comment that named the call) to repo/spaces.py: 218; the note types' find, add and delete to repo/properties.py: 214; the map-from-notes routes' board adds and note read to repo/whiteboard.py: 210; the Ask history's deletes and restore to repo/ask_history.py: 206; the tension routes' audit delete and note reads to repo/audit.py and repo/notes.py: 202.
+ORM_CALLS_CAP = 202
 
 #: L625 (ARCHITECTURE.md section 2, principle 8): the plain query verbs in the
 #: route modules alone, the count the repository layer's progress is read by.

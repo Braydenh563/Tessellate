@@ -15,6 +15,11 @@ from sqlalchemy.orm import Session
 from tessellate.core.database import LIKE_ESCAPE, Entry
 
 
+def find(session: Session, entry_id: int) -> Entry | None:
+    """One note by id, binned and private ones included, or None."""
+    return session.get(Entry, entry_id)
+
+
 def by_ids(session: Session, ids: Iterable[int]) -> list[Entry]:
     """The notes with these ids, binned and private ones included."""
     return list(session.scalars(select(Entry).where(Entry.id.in_(list(ids)))).all())

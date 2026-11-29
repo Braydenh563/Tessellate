@@ -27,6 +27,15 @@ def delete_corrections(session: Session, ids: list[int]) -> None:
         session.delete(row)
 
 
+def delete_event(session: Session, event_id: int) -> bool:
+    """Delete one audit row by id (a reopened tension's own correction); False when it is gone."""
+    row = session.get(AuditLog, event_id)
+    if row is None:
+        return False
+    session.delete(row)
+    return True
+
+
 def not_private(query):  # noqa: ANN001, ANN201
     """Drop every event about a private note, and the vault's own.
 

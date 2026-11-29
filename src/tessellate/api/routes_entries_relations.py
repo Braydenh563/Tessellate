@@ -22,16 +22,14 @@ from tessellate.api.schemas import (
     EntryOut,
 )
 from tessellate.core import deps, jobruns
-from tessellate.core.database import (
-    AuditLog,
-    Entry,
-)
 from tessellate.core.deps import get_session
 from tessellate.entry import duplicates, link_facts, manager
 from tessellate.entry import manager_links
 from tessellate.entry import manager_text
+from tessellate.repo import audit as audit_repo
 from tessellate.repo import bookmarks as bookmark_repo
 from tessellate.repo import entities as entities_repo
+from tessellate.repo import notes as notes_repo
 from tessellate.repo import relations as relations_repo
 from tessellate.repo.content import NOTES
 from tessellate.search import engine as search_engine
@@ -488,9 +486,7 @@ def reopen_tension(body: TensionReopen, session: Session = Depends(get_session))
     for kind in ("accept_tension", "dismiss_tension"):
         for item in reversed(learning.corrections(session, kind=kind)):
             if {item.subject.get("a"), item.subject.get("b")} == pair:
-                row = session.get(AuditLog, item.id)
-                if row is not None:
-                    session.delete(row)
+                audit_repo.delete_event(session, item.id)
                 break
     tensions_module.record_event(session, tensions_module.REOPENED, body.earlier_id, body.later_id)
     session.commit()
@@ -533,8 +529,8 @@ def link_suggestion_reasons(
     reasons = []
     ai_unavailable = False
     for pair in body.pairs[:12]:  # same cap link_suggestions() itself uses
-        source = session.get(Entry, pair.source_id)
-        target = session.get(Entry, pair.target_id)
+        source = notes_repo.find(session, pair.source_id)
+        target = notes_repo.find(session, pair.target_id)
         if not source or not target or source.is_private or target.is_private:
             continue
         try:
