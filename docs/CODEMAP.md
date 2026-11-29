@@ -2,9 +2,9 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9311, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12436, test files 3366, tests 25445, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9317, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12436, test files 3367, tests 25447, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
-## Frontend functions (9311)
+## Frontend functions (9317)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4054,17 +4054,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docCmTheme` | frontend/js/documents-cm-theme.js:262 |
 | `docCmThemeKept` | frontend/js/documents-cm-theme.js:257 |
 
-### frontend/js/documents-cm.js (10)
+### frontend/js/documents-cm.js (16)
 
 | Name | File:line |
 |---|---|
+| `docLiveBuild` | frontend/js/documents-cm.js:1758 |
 | `docLiveFrontmatterPass` | frontend/js/documents-cm.js:1713 |
+| `docLiveIsHeading` | frontend/js/documents-cm.js:1882 |
 | `docLiveMarkScans` | frontend/js/documents-cm.js:1210 |
-| `docLivePlugin` | frontend/js/documents-cm.js:1762 |
+| `docLiveMousedown` | frontend/js/documents-cm.js:1962 |
+| `docLivePatchLeaf` | frontend/js/documents-cm.js:1886 |
+| `docLivePatchRegion` | frontend/js/documents-cm.js:1906 |
+| `docLivePlugin` | frontend/js/documents-cm.js:2014 |
 | `docLiveRhythmPass` | frontend/js/documents-cm.js:1635 |
 | `docLiveScanPass` | frontend/js/documents-cm.js:1236 |
 | `docLiveTablesPass` | frontend/js/documents-cm.js:1484 |
 | `docLiveTreePass` | frontend/js/documents-cm.js:766 |
+| `docLiveVisibleOf` | frontend/js/documents-cm.js:1959 |
 | `docLiveWidgets` | frontend/js/documents-cm.js:59 |
 | `docRunWidget` | frontend/js/documents-cm.js:1191 |
 | `sameOrigin` | frontend/js/documents-cm.js:34 |
@@ -32016,7 +32022,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25445)
+## Tests (25447)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -33132,6 +33138,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_link_chord_1559.py | 5 |
 | tests/test_doc_link_modkey_66.py | 2 |
 | tests/test_doc_lists_1696.py | 10 |
+| tests/test_doc_live_plugin_split_121.py | 2 |
 | tests/test_doc_long.py | 5 |
 | tests/test_doc_math.py | 3 |
 | tests/test_doc_native_selection.py | 4 |
