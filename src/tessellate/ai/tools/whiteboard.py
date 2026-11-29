@@ -944,22 +944,8 @@ def _map_from_note(session: Session, args: dict) -> dict:
     }
 
 
-def _add_map_node(session: Session, args: dict) -> dict:
-    """One node, under one parent, per call.
-
-    The single-step shape on purpose (AGENT_SKILLS_REFORM Phase B): a bulk
-    "here is my whole tree" call already exists as `generate_diagram`, and
-    it exists precisely because the *card* version of this needed the model
-    to invent x/y across many chained calls. Here the model never sees a
-    coordinate at all, the server places the node beside its parent, so
-    the only thing it has to get right is which node is the parent.
-    """
-    from tessellate.api.routes_whiteboard import (
-        MAP_REFERENCE_KINDS,
-        MAP_TOPIC_KIND,
-        _next_position,
-    )
-    from tessellate.core.database import WhiteboardObject
+def _map_node_board_and_kind(session: Session, args: dict) -> tuple[int, str]:
+    from tessellate.api.routes_whiteboard import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
 
     raw_board_id = args.get("board_id")
     if raw_board_id in (None, ""):
@@ -974,6 +960,11 @@ def _add_map_node(session: Session, args: dict) -> dict:
         raise ToolError(
             f"Unknown node kind '{kind}', use 'topic' for text, or 'note' to put an existing note on the map."
         )
+    return board_id, kind
+
+
+def _map_node_text_and_ref(session: Session, args: dict, kind: str) -> tuple[str, int | None]:
+    from tessellate.api.routes_whiteboard import MAP_REFERENCE_KINDS
 
     text = str(args.get("text") or "").strip()
     ref_id = None
@@ -993,16 +984,37 @@ def _add_map_node(session: Session, args: dict) -> dict:
         ref_id = int(raw_ref)
     elif not text:
         raise ToolError("text is required for a topic node.")
+    return text, ref_id
 
-    parent = None
+
+def _map_node_parent(session: Session, args: dict, board_id: int):  # noqa: ANN202
+    from tessellate.core.database import WhiteboardObject
+
     raw_parent = args.get("parent_id")
-    if raw_parent not in (None, ""):
-        parent = session.get(WhiteboardObject, int(raw_parent))
-        if parent is None or parent.board_id != board_id:
-            raise ToolError(
-                f"No node with id {raw_parent} on board {board_id}: call read_mindmap for the ids."
-            )
+    if raw_parent in (None, ""):
+        return None
+    parent = session.get(WhiteboardObject, int(raw_parent))
+    if parent is None or parent.board_id != board_id:
+        raise ToolError(f"No node with id {raw_parent} on board {board_id}: call read_mindmap for the ids.")
+    return parent
 
+
+def _add_map_node(session: Session, args: dict) -> dict:
+    """One node, under one parent, per call.
+
+    The single-step shape on purpose (AGENT_SKILLS_REFORM Phase B): a bulk
+    "here is my whole tree" call already exists as `generate_diagram`, and
+    it exists precisely because the *card* version of this needed the model
+    to invent x/y across many chained calls. Here the model never sees a
+    coordinate at all, the server places the node beside its parent, so
+    the only thing it has to get right is which node is the parent.
+    """
+    from tessellate.api.routes_whiteboard import _next_position
+    from tessellate.core.database import WhiteboardObject
+
+    board_id, kind = _map_node_board_and_kind(session, args)
+    text, ref_id = _map_node_text_and_ref(session, args, kind)
+    parent = _map_node_parent(session, args, board_id)
     x, y = _next_position(session, board_id, parent)
     data = {"content": text}
     if ref_id is not None:

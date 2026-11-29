@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12622, test files 3401, tests 25643, plan headings 697, app scripts 33, boot scripts 42, script files 438.
+Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12628, test files 3405, tests 25685, plan headings 697, app scripts 33, boot scripts 42, script files 438.
 
 ## Frontend functions (9322)
 
@@ -15677,12 +15677,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{bookmark_id}/icon` | GET | `bookmark_icon` | src/tessellate/api/routes_bookmarks.py:253 |
 | `/{bookmark_id}/refresh` | POST | `refresh_bookmark` | src/tessellate/api/routes_bookmarks.py:231 |
 | `/{bookmark_id}/text` | GET | `bookmark_text` | src/tessellate/api/routes_bookmarks.py:283 |
-| `/{category_id}` | DELETE | `delete_category` | src/tessellate/api/routes_categories.py:345 |
-| `/{category_id}` | PUT | `rename_category` | src/tessellate/api/routes_categories.py:334 |
-| `/{category_id}/colour` | PUT | `set_category_colour` | src/tessellate/api/routes_categories.py:323 |
+| `/{category_id}` | DELETE | `delete_category` | src/tessellate/api/routes_categories.py:351 |
+| `/{category_id}` | PUT | `rename_category` | src/tessellate/api/routes_categories.py:340 |
+| `/{category_id}/colour` | PUT | `set_category_colour` | src/tessellate/api/routes_categories.py:329 |
 | `/{category_id}/merge` | POST | `merge_category` | src/tessellate/api/routes_categories.py:166 |
 | `/{category_id}/split` | POST | `split_category` | src/tessellate/api/routes_categories.py:180 |
-| `/{category_id}/split/propose` | POST | `propose_split` | src/tessellate/api/routes_categories.py:277 |
+| `/{category_id}/split/propose` | POST | `propose_split` | src/tessellate/api/routes_categories.py:293 |
 | `/{conversation_id}` | DELETE | `delete_conversation` | src/tessellate/api/routes_conversations.py:1281 |
 | `/{conversation_id}` | GET | `get_conversation` | src/tessellate/api/routes_conversations.py:764 |
 | `/{conversation_id}` | PUT | `rename_conversation` | src/tessellate/api/routes_conversations.py:1252 |
@@ -15807,7 +15807,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12622)
+## Backend modules (12628)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -22116,45 +22116,46 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `run` | src/tessellate/ai/skill_scan.py:96 |
 | `unnamed_line` | src/tessellate/ai/skill_scan.py:123 |
 
-### src/tessellate/ai/skills.py (35)
+### src/tessellate/ai/skills.py (36)
 
 | Name | File:line |
 |---|---|
 | `SkillError` | src/tessellate/ai/skills.py:171 |
-| `_check_placeholders` | src/tessellate/ai/skills.py:578 |
-| `_checked_folder_skill` | src/tessellate/ai/skills.py:2075 |
-| `_clean_inputs` | src/tessellate/ai/skills.py:552 |
-| `_clean_tools` | src/tessellate/ai/skills.py:524 |
-| `_declared_blocks` | src/tessellate/ai/skills.py:649 |
+| `_check_placeholders` | src/tessellate/ai/skills.py:583 |
+| `_checked_folder_skill` | src/tessellate/ai/skills.py:2080 |
+| `_clean_inputs` | src/tessellate/ai/skills.py:557 |
+| `_clean_tools` | src/tessellate/ai/skills.py:529 |
+| `_declared_blocks` | src/tessellate/ai/skills.py:654 |
 | `_one_step_spec` | src/tessellate/ai/skills.py:251 |
 | `_scan_cues` | src/tessellate/ai/skills.py:286 |
-| `_step` | src/tessellate/ai/skills.py:920 |
+| `_step` | src/tessellate/ai/skills.py:925 |
 | `_step_specs` | src/tessellate/ai/skills.py:190 |
 | `_step_tools` | src/tessellate/ai/skills.py:228 |
 | `_text` | src/tessellate/ai/skills.py:183 |
-| `_verify_args` | src/tessellate/ai/skills.py:364 |
-| `ad_hoc_plan` | src/tessellate/ai/skills.py:689 |
-| `budget_caps` | src/tessellate/ai/skills.py:662 |
-| `builtins` | src/tessellate/ai/skills.py:2038 |
-| `catalog` | src/tessellate/ai/skills.py:2050 |
-| `contract_nudge` | src/tessellate/ai/skills.py:434 |
-| `fill` | src/tessellate/ai/skills.py:724 |
-| `find` | src/tessellate/ai/skills.py:2113 |
-| `folder_skills` | src/tessellate/ai/skills.py:2083 |
-| `held_back_reason` | src/tessellate/ai/skills.py:2029 |
-| `input_values` | src/tessellate/ai/skills.py:751 |
-| `is_action` | src/tessellate/ai/skills.py:684 |
-| `larger_model_reason` | src/tessellate/ai/skills.py:1995 |
-| `measured_rates` | src/tessellate/ai/skills.py:1986 |
-| `missing_inputs` | src/tessellate/ai/skills.py:740 |
-| `normalise` | src/tessellate/ai/skills.py:593 |
-| `run_instruction` | src/tessellate/ai/skills.py:762 |
-| `small_class` | src/tessellate/ai/skills.py:2012 |
-| `state_line` | src/tessellate/ai/skills.py:488 |
-| `step_instruction` | src/tessellate/ai/skills.py:809 |
-| `step_specs` | src/tessellate/ai/skills.py:407 |
-| `stored` | src/tessellate/ai/skills.py:2045 |
-| `verify_spec` | src/tessellate/ai/skills.py:299 |
+| `_verify_args` | src/tessellate/ai/skills.py:369 |
+| `_verify_checks` | src/tessellate/ai/skills.py:299 |
+| `ad_hoc_plan` | src/tessellate/ai/skills.py:694 |
+| `budget_caps` | src/tessellate/ai/skills.py:667 |
+| `builtins` | src/tessellate/ai/skills.py:2043 |
+| `catalog` | src/tessellate/ai/skills.py:2055 |
+| `contract_nudge` | src/tessellate/ai/skills.py:439 |
+| `fill` | src/tessellate/ai/skills.py:729 |
+| `find` | src/tessellate/ai/skills.py:2118 |
+| `folder_skills` | src/tessellate/ai/skills.py:2088 |
+| `held_back_reason` | src/tessellate/ai/skills.py:2034 |
+| `input_values` | src/tessellate/ai/skills.py:756 |
+| `is_action` | src/tessellate/ai/skills.py:689 |
+| `larger_model_reason` | src/tessellate/ai/skills.py:2000 |
+| `measured_rates` | src/tessellate/ai/skills.py:1991 |
+| `missing_inputs` | src/tessellate/ai/skills.py:745 |
+| `normalise` | src/tessellate/ai/skills.py:598 |
+| `run_instruction` | src/tessellate/ai/skills.py:767 |
+| `small_class` | src/tessellate/ai/skills.py:2017 |
+| `state_line` | src/tessellate/ai/skills.py:493 |
+| `step_instruction` | src/tessellate/ai/skills.py:814 |
+| `step_specs` | src/tessellate/ai/skills.py:412 |
+| `stored` | src/tessellate/ai/skills.py:2050 |
+| `verify_spec` | src/tessellate/ai/skills.py:321 |
 
 ### src/tessellate/ai/slash.py (15)
 
@@ -22965,14 +22966,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `postcondition` | src/tessellate/ai/tools/contracts.py:381 |
 | `precondition` | src/tessellate/ai/tools/contracts.py:367 |
 
-### src/tessellate/ai/tools/documents.py (5)
+### src/tessellate/ai/tools/documents.py (6)
 
 | Name | File:line |
 |---|---|
+| `_best_snippets` | src/tessellate/ai/tools/documents.py:91 |
 | `_create_document` | src/tessellate/ai/tools/documents.py:171 |
 | `_delete_document` | src/tessellate/ai/tools/documents.py:221 |
 | `_edit_document` | src/tessellate/ai/tools/documents.py:241 |
-| `_get_document` | src/tessellate/ai/tools/documents.py:91 |
+| `_get_document` | src/tessellate/ai/tools/documents.py:115 |
 | `_list_documents` | src/tessellate/ai/tools/documents.py:28 |
 
 ### src/tessellate/ai/tools/files.py (6)
@@ -23321,11 +23323,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `check` | src/tessellate/ai/tools/verify.py:316 |
 | `has_verifier` | src/tessellate/ai/tools/verify.py:311 |
 
-### src/tessellate/ai/tools/whiteboard.py (30)
+### src/tessellate/ai/tools/whiteboard.py (33)
 
 | Name | File:line |
 |---|---|
-| `_add_map_node` | src/tessellate/ai/tools/whiteboard.py:947 |
+| `_add_map_node` | src/tessellate/ai/tools/whiteboard.py:1002 |
 | `_add_whiteboard_card` | src/tessellate/ai/tools/whiteboard.py:392 |
 | `_add_whiteboard_link` | src/tessellate/ai/tools/whiteboard.py:433 |
 | `_board_title` | src/tessellate/ai/tools/whiteboard.py:253 |
@@ -23341,9 +23343,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_draw_link` | src/tessellate/ai/tools/whiteboard.py:95 |
 | `_generate_diagram` | src/tessellate/ai/tools/whiteboard.py:697 |
 | `_inside` | src/tessellate/ai/tools/whiteboard.py:153 |
-| `_link_map_nodes` | src/tessellate/ai/tools/whiteboard.py:1034 |
+| `_link_map_nodes` | src/tessellate/ai/tools/whiteboard.py:1046 |
 | `_links_and_shapes` | src/tessellate/ai/tools/whiteboard.py:203 |
 | `_map_from_note` | src/tessellate/ai/tools/whiteboard.py:917 |
+| `_map_node_board_and_kind` | src/tessellate/ai/tools/whiteboard.py:947 |
+| `_map_node_parent` | src/tessellate/ai/tools/whiteboard.py:990 |
+| `_map_node_text_and_ref` | src/tessellate/ai/tools/whiteboard.py:966 |
 | `_new_board` | src/tessellate/ai/tools/whiteboard.py:132 |
 | `_object_summary` | src/tessellate/ai/tools/whiteboard.py:228 |
 | `_outline_extras` | src/tessellate/ai/tools/whiteboard.py:188 |
@@ -24646,7 +24651,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `start` | src/tessellate/api/routes_captions.py:108 |
 | `stop` | src/tessellate/api/routes_captions.py:152 |
 
-### src/tessellate/api/routes_categories.py (22)
+### src/tessellate/api/routes_categories.py (23)
 
 | Name | File:line |
 |---|---|
@@ -24663,14 +24668,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_move` | src/tessellate/api/routes_categories.py:125 |
 | `_same_space` | src/tessellate/api/routes_categories.py:110 |
 | `_split_json` | src/tessellate/api/routes_categories.py:230 |
+| `_tag_groups` | src/tessellate/api/routes_categories.py:277 |
 | `create_category` | src/tessellate/api/routes_categories.py:149 |
-| `delete_category` | src/tessellate/api/routes_categories.py:346 |
+| `delete_category` | src/tessellate/api/routes_categories.py:352 |
 | `list_categories` | src/tessellate/api/routes_categories.py:137 |
 | `merge_category` | src/tessellate/api/routes_categories.py:167 |
 | `move_notes` | src/tessellate/api/routes_categories.py:159 |
-| `propose_split` | src/tessellate/api/routes_categories.py:278 |
-| `rename_category` | src/tessellate/api/routes_categories.py:335 |
-| `set_category_colour` | src/tessellate/api/routes_categories.py:324 |
+| `propose_split` | src/tessellate/api/routes_categories.py:294 |
+| `rename_category` | src/tessellate/api/routes_categories.py:341 |
+| `set_category_colour` | src/tessellate/api/routes_categories.py:330 |
 | `split_category` | src/tessellate/api/routes_categories.py:181 |
 
 ### src/tessellate/api/routes_chat.py (3)
@@ -32128,7 +32134,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25643)
+## Tests (25685)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32478,6 +32484,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_changed_today_1569.py | 4 |
 | tests/test_changed_why_1569.py | 2 |
 | tests/test_changelog.py | 3 |
+| tests/test_char_add_map_node.py | 13 |
 | tests/test_char_board_edit_item.py | 6 |
 | tests/test_char_board_events.py | 6 |
 | tests/test_char_caption_media_errors.py | 5 |
@@ -32488,13 +32495,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_char_execute_tool.py | 11 |
 | tests/test_char_extras_frozen_remove.py | 6 |
 | tests/test_char_facts_run.py | 7 |
+| tests/test_char_get_document.py | 10 |
 | tests/test_char_import_directory_files.py | 7 |
 | tests/test_char_jobstore_resume.py | 7 |
 | tests/test_char_map_candidates.py | 7 |
 | tests/test_char_mentions_routes.py | 11 |
+| tests/test_char_propose_split.py | 9 |
 | tests/test_char_run_skill_validate.py | 6 |
 | tests/test_char_searxng_start_from_source.py | 10 |
 | tests/test_char_skill_absorb.py | 7 |
+| tests/test_char_skills_verify_spec.py | 10 |
 | tests/test_char_static_precompressed.py | 5 |
 | tests/test_char_tidy_proposals.py | 6 |
 | tests/test_char_tidy_similar_categories.py | 5 |

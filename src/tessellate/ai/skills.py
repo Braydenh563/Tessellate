@@ -296,6 +296,28 @@ def _scan_cues(raw) -> list[str]:
     return cues[:MAX_SCAN_CUES]
 
 
+def _verify_checks(expect) -> dict:  # noqa: ANN001
+    """A verify block's `expect` as predicate to whole number (`unchanged` as a bool), or a refusal."""
+    if not isinstance(expect, dict) or not expect:
+        raise SkillError("A verify block needs an expect, for example {\"min\": 1}.")
+    unknown = sorted(set(expect) - set(VERIFY_PREDICATES))
+    if unknown:
+        listed = ", ".join(f"“{name}”" for name in unknown)
+        raise SkillError(
+            f"A verify block can't expect {listed}. Use one of {', '.join(VERIFY_PREDICATES)}."
+        )
+    checks: dict = {}
+    for name, value in expect.items():
+        if name == "unchanged":
+            checks[name] = bool(value)
+            continue
+        try:
+            checks[name] = int(value)
+        except (TypeError, ValueError):
+            raise SkillError(f"“{name}” in a verify block wants a whole number.") from None
+    return checks
+
+
 def verify_spec(raw: dict, known_tools: set[str] | None, declared: list[str]) -> dict | None:
     """One skill's `verify` block in canonical form, or None if it has none.
 
@@ -327,24 +349,7 @@ def verify_spec(raw: dict, known_tools: set[str] | None, declared: list[str]) ->
             f"This skill verifies with “{tool}”, which it does not declare in "
             "its tools."
         )
-    expect = block.get("expect")
-    if not isinstance(expect, dict) or not expect:
-        raise SkillError("A verify block needs an expect, for example {\"min\": 1}.")
-    unknown = sorted(set(expect) - set(VERIFY_PREDICATES))
-    if unknown:
-        listed = ", ".join(f"“{name}”" for name in unknown)
-        raise SkillError(
-            f"A verify block can't expect {listed}. Use one of {', '.join(VERIFY_PREDICATES)}."
-        )
-    checks: dict = {}
-    for name, value in expect.items():
-        if name == "unchanged":
-            checks[name] = bool(value)
-            continue
-        try:
-            checks[name] = int(value)
-        except (TypeError, ValueError):
-            raise SkillError(f"“{name}” in a verify block wants a whole number.") from None
+    checks = _verify_checks(block.get("expect"))
     field = str(block.get("field") or "").strip()
     spec = {"tool": tool, "field": field or None, "expect": checks}
     arguments = _verify_args(block.get("args"))

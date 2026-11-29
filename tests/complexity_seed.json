@@ -1,8 +1,4 @@
 {
- "src/tessellate/ai/skills.py::verify_spec": 19,
- "src/tessellate/ai/tools/documents.py::_get_document": 19,
- "src/tessellate/ai/tools/whiteboard.py::_add_map_node": 19,
- "src/tessellate/api/routes_categories.py::propose_split": 19,
  "src/tessellate/api/routes_documents.py::ai_edit": 16,
  "src/tessellate/api/routes_entries.py::list_entries": 17,
  "src/tessellate/api/routes_entries_refs.py::_board_reference_rows_batch": 19,
