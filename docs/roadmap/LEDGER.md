@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 0 | 0 | 0 | 0 | 0 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
-| mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
+| mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 113 | 4 | 0 | 17 | 213 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 168 | 55 | 0 | 69 | 353 |
 | general | 0 | 1 | 0 | 0 | 5 | 1 |
-| all | 226 | 283 | 59 | 0 | 91 | 568 |
+| all | 226 | 282 | 59 | 0 | 91 | 567 |
 
 ## graph
 
@@ -31,7 +31,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 
 ## mindmap
-- [ ] **L-mindmap-20** `mindmap` open, M: Map branch drop: the release of a large branch drag redraws every inside line and link from scratch; draw them as a translation of what is on screen, or spread the redraw. From L-mindmap-18 (agent). Evidence: mapperf.js fresh runs: branch drag worst frame is the drop (dragWorstAt 1), 487 to 704ms at 500 topics; profile of a 200-topic drop: wbMapDragLayer.close 96 to 108ms, of it wbMapRibbonD 65ms over every inside line and wbMapCrossLinkLook 44ms over 300 inside links. The links-ratio check (links do not double the worst frame) now sits close at 50 and 200 because the plain drop got cheaper: failed in three of seven fresh runs (50: 37 vs 97 before the size fix; 200: 91.6 vs 193.3 after it), passed in the last two. Tried 2026-11-29, three holds, none landed (worst frame ms, baseline on the wrapped-topic fixture: 200 pick-up 46/43, drop 61/66; 500 pick-up 42-55, drop 56-107): (1) inside lines in one translated group: 500 plain drop 62 to 87 (reparenting 499 wraps); (2) `stay` mode left translated and settled atomically at the next press or idle: drop 25-37 but the settle lands in the next press, pick-up 87-155 (65 to 100ms moved, not removed); (3) a `transform` on each inside wrap, drawn a line at a time at idle (as the held links): drop 53-61, pick-up 51 and 130 in two runs, so not clearly better than baseline. Next: the drop's cost is browser restyle of the held translate writes (499 setAttribute, about 25ms), so a win needs fewer writes, not a later redraw; or accept the drop as is.
 
 ## ui-modernisation
 
