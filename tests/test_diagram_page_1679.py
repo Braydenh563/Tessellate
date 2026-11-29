@@ -99,6 +99,7 @@ def test_the_library_document_list_offers_new_diagram_in_its_head_and_on_an_empt
 
 
 def test_the_new_diagram_button_is_wired_by_the_code_that_makes_it():
+    """Source text: which of two lazy files adds the listener is a load-order fact; diagram-escape.js templates presses the button in a browser."""
     # The button is made while documents-file-kind.js loads, which is after documents-templates.js (app.js's list), so a
     # `$("doc-new-diagram")?.addEventListener` in the templates file found nothing and the button did nothing (found by
     # scratchpad/ui-sweeps/diagram-escape.js templates: no dialog after the press). The maker wires it.

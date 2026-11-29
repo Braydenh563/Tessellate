@@ -14,6 +14,7 @@ SELECTOR = ".skill-card .skill-card-facts > :is(.chip, button).skill-fact > .ph-
 
 
 def test_the_fact_words_line_box_is_taller_than_the_glyphs():
+    """Source text: a line-height value in the stylesheet; the clip itself is measured by the clip685 sweep."""
     block = re.search(re.escape(SELECTOR) + r"\s*\{([^}]*)\}", CSS)
     assert block, "the skill fact words lost their own line-height rule"
     line = re.search(r"line-height:\s*([\d.]+)\s*;", block.group(1))

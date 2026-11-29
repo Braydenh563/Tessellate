@@ -19,6 +19,7 @@ def _block(text: str, selector: str) -> str:
 
 
 def test_the_row_pads_the_reach_of_the_swatch_ring():
+    """Source text: ring reach is outline plus offset in the cascade; the clip685 sweep measures the ring in a browser."""
     ring = _block((CSS_DIR / "04-chat-dock-appearance.css").read_text(encoding="utf-8"), ".swatch-option:focus-visible")
     offset = re.search(r"outline-offset:\s*calc\(var\(--space-1\) \+ (\d+)px\)", ring)
     width = re.search(r"outline:\s*(\d+)px solid", ring)

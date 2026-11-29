@@ -12,6 +12,7 @@ CSS = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "library-lazy.
 
 
 def test_the_zoom_level_field_takes_the_target_floor_on_a_coarse_pointer():
+    """Source text: a coarse-pointer media rule needs touch emulation; the phonechrome sweep measures the 44px target."""
     at = CSS.index(".whiteboard-floating-panel .wb-zoom-level .value-field-input {")
     after = CSS[at : at + 900]
     block = re.search(

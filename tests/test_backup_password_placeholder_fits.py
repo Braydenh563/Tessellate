@@ -11,6 +11,7 @@ HTML = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_te
 
 
 def test_the_backup_password_placeholder_fits_the_floor_field():
+    """Source text: the placeholder's length is the input; whether it fits the 44px floor field is measured by the qa1005-polish sweep."""
     field = re.search(r'<input id="export-backup-password"[^>]*?placeholder="([^"]*)"', HTML)
     assert field, "the backup password field lost its placeholder"
     assert len(field.group(1)) < 27, field.group(1)
