@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 0 | 0 | 0 | 0 | 0 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
-| mindmap | 0 | 3 | 0 | 0 | 0 | 3 |
+| mindmap | 0 | 2 | 0 | 0 | 0 | 2 |
 | ui-modernisation | 96 | 113 | 4 | 0 | 17 | 213 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 168 | 55 | 0 | 69 | 353 |
 | general | 0 | 1 | 0 | 0 | 5 | 1 |
-| all | 226 | 285 | 59 | 0 | 91 | 570 |
+| all | 226 | 284 | 59 | 0 | 91 | 569 |
 
 ## graph
 
@@ -33,7 +33,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 - [ ] **L-mindmap-20** `mindmap` open, M: Map branch drop: the release of a large branch drag redraws every inside line and link from scratch; draw them as a translation of what is on screen, or spread the redraw. From L-mindmap-18 (agent). Evidence: mapperf.js fresh runs: branch drag worst frame is the drop (dragWorstAt 1), 487 to 704ms at 500 topics; profile of a 200-topic drop: wbMapDragLayer.close 96 to 108ms, of it wbMapRibbonD 65ms over every inside line and wbMapCrossLinkLook 44ms over 300 inside links. The links-ratio check (links do not double the worst frame) now sits close at 50 and 200 because the plain drop got cheaper: failed in three of seven fresh runs (50: 37 vs 97 before the size fix; 200: 91.6 vs 193.3 after it), passed in the last two. Tried 2026-11-29 (not landed): the inside tree lines held on the drop's translate in one group (`wbMapDragLayer.holdEdges`, redrawn idle per line) measured against the same-machine baseline: 200 topics plain 42.9 to 39.5, linked 70.5 to 50-54; 500 plain 61.9 to 87 (worse: reparenting 499 wraps costs what the redraw did), linked 104 to 97. Mapperf branches are the whole map, so `stay` mode applies and the wraps are all inside the translated edge group; a keep-in-place hold needs an atomic settle or a per-line move into the `edges` group at idle.
 - [ ] **L-mindmap-21** `mindmap` open, S: Map branch pick-up for a branch about half the board: still lifts every member; measure a mid-size branch in mapperf and pick the cheaper side by element count. From L-mindmap-18 (agent). Evidence: wbMapDragLayer.open stays only when the branch has 32 topics or more and is more than half the board layer; a branch of about half a 500-topic board still lifts every member (about 50us an element of style recalc, so about 12ms per 250 topics), unmeasured by mapperf, whose branches are the whole map. Not started 2026-11-29: mapperf has no mid-size branch case (its branches are the whole map); add one (about 250 of 500) before choosing a side.
-- [ ] **L-mindmap-28** `mindmap` open, S: Map cross-links drawn by a drag or drop end up to 9 units from where a render draws them (topic height read differently inside the render). From L-mindmap-25 drop probe 2026-11-22. Evidence: mapperf 500/300: after a render, wbUpdateLinkedSketches over all 300 links draws 298 differently from the render; link 16003 to 16018 ends at y 3029 (topic 3007 plus half of 44) against the render's 3038 (half of 62): wbMapNodeSize answers a different height inside renderWhiteboard Not reproduced 2026-11-29: mapperf now checks every link after a render against `wbUpdateLinkedSketches` over every topic (cache cleared; after the branch drags; zoomed to 100% with stored heights reset to 120): 0 of 300 links differ at 200 and 500 topics. The original probe's taller topics (62 vs 44) are not in the imported outline; reproduce with multi-line topics before changing `wbMapNodeSize`.
 
 ## ui-modernisation
 
