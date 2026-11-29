@@ -4035,8 +4035,11 @@ button.is-on {
    strip (`--notes-sticky-top`, the strip's measured height), a layer below
    it, bare at rest and on the opaque ground once notes pass under it, the
    sticky-bar rule (DESIGN.md: never a tint alone). Not on a phone: there the
-   dock wraps to 114px and, with the strip, would hold 234 of 844px. */
-@media (min-width: 600px) {
+   dock wraps to 114px and, with the strip, would hold 234 of 844px. Nor on
+   a short window: at 640x400 (a 1280x800 window at 200 %) it wrapped to
+   108px under the strip and left the list 27px, so a Tab into the capture
+   card scrolled it in under the dock (zoom.js, WCAG 2.4.11). */
+@media (min-width: 600px) and (min-height: 480px) {
   #tab-notes .dock[data-dock-name="notes"] {
     position: sticky;
     top: var(--notes-sticky-top);

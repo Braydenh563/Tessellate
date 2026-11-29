@@ -2057,12 +2057,16 @@ button:not(.ghost) > .spinner {
    suggested downloads' own recipe (UI_MODERNISATION_PLAN 444, decision 10;
    op4-1005): the row list's fixed columns went with the rows. */
 /* --- lock screen (Phase 4) ------------------------------------------------- */
+/* A card taller than the window scrolls, its top kept (`safe`): at 320x256
+   (1280x1024 at 400 %) the first-run card was 494px, centred with no scroll,
+   so its head was cut and "Set password & start" could not be reached. */
 .lock-overlay {
   position: fixed;
   inset: 0;
   display: flex;
-  align-items: center;
+  align-items: safe center;
   justify-content: center;
+  overflow-y: auto;
   z-index: 50;
   background:
     radial-gradient(600px 400px at 15% 8%, var(--blob-a), transparent 70%),
