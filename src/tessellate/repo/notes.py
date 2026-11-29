@@ -12,12 +12,17 @@ from collections.abc import Iterable
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import LIKE_ESCAPE, Entry
+from tessellate.core.database import LIKE_ESCAPE, Entry, EntryRevision
 
 
 def find(session: Session, entry_id: int) -> Entry | None:
     """One note by id, binned and private ones included, or None."""
     return session.get(Entry, entry_id)
+
+
+def revision(session: Session, revision_id: int) -> EntryRevision | None:
+    """One saved per-edit snapshot by id, or None."""
+    return session.get(EntryRevision, revision_id)
 
 
 def by_ids(session: Session, ids: Iterable[int]) -> list[Entry]:

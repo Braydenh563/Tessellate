@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from tessellate.core.database import AuditLog, Entry
+from tessellate.core.database import AuditLog, Entry, EntryRevision
 from tessellate.repo import audit, notes
 
 
@@ -23,3 +23,26 @@ def test_notes_find_is_the_row_or_none_binned_and_private_included(session):
     session.flush()
     assert notes.find(session, note.id) is note
     assert notes.find(session, note.id + 999) is None
+
+
+def test_audit_find_and_delete_leave_the_commit_to_the_caller(session):
+    row = AuditLog(action="correction", entity_type="tension", entity_id=2)
+    session.add(row)
+    session.commit()
+    row_id = row.id
+    assert audit.find(session, row_id) is row
+    assert audit.find(session, row_id + 999) is None
+    audit.delete(session, row)
+    session.rollback()
+    assert audit.find(session, row_id) is not None, "delete must not have committed"
+
+
+def test_notes_revision_is_the_snapshot_or_none(session):
+    note = Entry(content="n")
+    session.add(note)
+    session.flush()
+    snap = EntryRevision(entry_id=note.id, content="before")
+    session.add(snap)
+    session.flush()
+    assert notes.revision(session, snap.id) is snap
+    assert notes.revision(session, snap.id + 999) is None
