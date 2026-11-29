@@ -2,9 +2,9 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9314, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12520, test files 3378, tests 25487, plan headings 697, app scripts 33, boot scripts 42, script files 438.
+Counts: frontend functions 9315, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12520, test files 3379, tests 25493, plan headings 697, app scripts 33, boot scripts 42, script files 438.
 
-## Frontend functions (9314)
+## Frontend functions (9315)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -232,17 +232,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `syncSelectionPopup` | frontend/js/selection.js:749 |
 | `wrapFieldSelection` | frontend/js/selection.js:484 |
 
-### frontend/js/row-window.js (7)
+### frontend/js/row-window.js (8)
 
 | Name | File:line |
 |---|---|
-| `rowWindowCarry` | frontend/js/row-window.js:33 |
-| `rowWindowFarRows` | frontend/js/row-window.js:69 |
-| `rowWindowFoldGroups` | frontend/js/row-window.js:90 |
-| `rowWindowRunEl` | frontend/js/row-window.js:54 |
-| `rowWindowShellEl` | frontend/js/row-window.js:42 |
-| `rowWindowSpacers` | frontend/js/row-window.js:82 |
-| `windowRows` | frontend/js/row-window.js:115 |
+| `rowWindowCarry` | frontend/js/row-window.js:42 |
+| `rowWindowFarRows` | frontend/js/row-window.js:82 |
+| `rowWindowFoldGroups` | frontend/js/row-window.js:103 |
+| `rowWindowRunEl` | frontend/js/row-window.js:63 |
+| `rowWindowRunStyle` | frontend/js/row-window.js:73 |
+| `rowWindowShellEl` | frontend/js/row-window.js:51 |
+| `rowWindowSpacers` | frontend/js/row-window.js:95 |
+| `windowRows` | frontend/js/row-window.js:127 |
 
 ### frontend/js/notes-list.js (114)
 
@@ -2889,21 +2890,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chatPrivateStart` | frontend/js/chat-private.js:39 |
 | `chatPrivateToggle` | frontend/js/chat-private.js:49 |
 
-### frontend/js/chat-tasks.js (11)
+### frontend/js/chat-tasks.js (8)
 
 | Name | File:line |
 |---|---|
 | `followTaskLines` | frontend/js/chat-tasks.js:123 |
 | `paintLiveRunLines` | frontend/js/chat-tasks.js:162 |
-| `renderTaskHistory` | frontend/js/chat-tasks.js:185 |
+| `renderTaskHistory` | frontend/js/chat-tasks.js:169 |
 | `renderTasks` | frontend/js/chat-tasks.js:19 |
-| `settleStartedNotification` | frontend/js/chat-tasks.js:300 |
-| `taskEndingIsAppsOwn` | frontend/js/chat-tasks.js:181 |
-| `taskEndingIsUpkeep` | frontend/js/chat-tasks.js:173 |
-| `taskHistoryRow` | frontend/js/chat-tasks.js:260 |
+| `taskHistoryRow` | frontend/js/chat-tasks.js:218 |
 | `taskLinesWanted` | frontend/js/chat-tasks.js:119 |
 | `taskOriginWords` | frontend/js/chat-tasks.js:115 |
-| `taskRepeatsFolded` | frontend/js/chat-tasks.js:243 |
+| `taskRepeatsFolded` | frontend/js/chat-tasks.js:201 |
 
 ### frontend/js/chat-time.js (5)
 
@@ -8659,11 +8657,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `renderSettings` | frontend/js/status-settings.js:6 |
 
-### frontend/js/status-tasks.js (1)
+### frontend/js/status-tasks.js (4)
 
 | Name | File:line |
 |---|---|
 | `noticeTaskTransitions` | frontend/js/status-tasks.js:43 |
+| `settleStartedNotification` | frontend/js/status-tasks.js:158 |
+| `taskEndingIsAppsOwn` | frontend/js/status-tasks.js:151 |
+| `taskEndingIsUpkeep` | frontend/js/status-tasks.js:143 |
 
 ### frontend/js/studio.js (4)
 
@@ -32008,7 +32009,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25487)
+## Tests (25493)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -33786,6 +33787,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_launcher_update_settings.py | 27 |
 | tests/test_layout_reads_1111.py | 8 |
 | tests/test_lazy_boards_split.py | 6 |
+| tests/test_lazy_boot_844.py | 3 |
 | tests/test_lazy_bundle_calls.py | 12 |
 | tests/test_lazy_css.py | 3 |
 | tests/test_lazy_heavy_imports.py | 4 |
@@ -34909,7 +34911,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_tags89.py | 9 |
 | tests/test_target_min_small_1111.py | 2 |
 | tests/test_task_checkbox.py | 3 |
-| tests/test_task_lanes_1031.py | 6 |
+| tests/test_task_lanes_1031.py | 7 |
 | tests/test_task_progress.py | 7 |
 | tests/test_tasks.py | 28 |
 | tests/test_taxonomy_context.py | 3 |
@@ -35352,7 +35354,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wiki_picker_ranking.py | 4 |
 | tests/test_window_followup_251.py | 1 |
 | tests/test_window_report.py | 10 |
-| tests/test_window_rows.py | 6 |
+| tests/test_window_rows.py | 8 |
 | tests/test_window_state_reopen.py | 6 |
 | tests/test_window_teardown_117.py | 6 |
 | tests/test_windowed_streams.py | 4 |
