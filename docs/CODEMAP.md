@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9124, frontend ids 2860, CSS sections 531, backend routes 754, backend modules 11662, test files 3067, tests 24055, plan headings 692, app scripts 30, boot scripts 39, script files 421.
+Counts: frontend functions 9124, frontend ids 2860, CSS sections 531, backend routes 754, backend modules 11664, test files 3067, tests 24057, plan headings 692, app scripts 30, boot scripts 39, script files 421.
 
 ## Frontend functions (9124)
 
@@ -15468,7 +15468,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (11662)
+## Backend modules (11664)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26026,44 +26026,44 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `MultipleWorkersError` | src/tessellate/core/deps.py:44 |
-| `_RequestGate` | src/tessellate/core/deps.py:511 |
-| `_counted_session` | src/tessellate/core/deps.py:581 |
-| `_embedding_model_in_use` | src/tessellate/core/deps.py:389 |
+| `_RequestGate` | src/tessellate/core/deps.py:516 |
+| `_counted_session` | src/tessellate/core/deps.py:586 |
+| `_embedding_model_in_use` | src/tessellate/core/deps.py:394 |
 | `_init_app_state` | src/tessellate/core/deps.py:182 |
-| `_on_space_row_change` | src/tessellate/core/deps.py:413 |
-| `_open_session` | src/tessellate/core/deps.py:598 |
-| `_refuse_unknown_space` | src/tessellate/core/deps.py:500 |
+| `_on_space_row_change` | src/tessellate/core/deps.py:418 |
+| `_open_session` | src/tessellate/core/deps.py:603 |
+| `_refuse_unknown_space` | src/tessellate/core/deps.py:505 |
 | `_requested_worker_count` | src/tessellate/core/deps.py:48 |
 | `_reset_app_state` | src/tessellate/core/deps.py:275 |
-| `_seal_private_spaces` | src/tessellate/core/deps.py:471 |
-| `_space_known` | src/tessellate/core/deps.py:430 |
-| `_still_sealed` | src/tessellate/core/deps.py:450 |
-| `_watch_spaces` | src/tessellate/core/deps.py:417 |
-| `brief_session` | src/tessellate/core/deps.py:587 |
+| `_seal_private_spaces` | src/tessellate/core/deps.py:476 |
+| `_space_known` | src/tessellate/core/deps.py:435 |
+| `_still_sealed` | src/tessellate/core/deps.py:455 |
+| `_watch_spaces` | src/tessellate/core/deps.py:422 |
+| `brief_session` | src/tessellate/core/deps.py:592 |
 | `build_llm_client` | src/tessellate/core/deps.py:118 |
-| `clear_index_stale` | src/tessellate/core/deps.py:732 |
-| `forget_space_ids` | src/tessellate/core/deps.py:409 |
+| `clear_index_stale` | src/tessellate/core/deps.py:737 |
+| `forget_space_ids` | src/tessellate/core/deps.py:414 |
 | `get_config` | src/tessellate/core/deps.py:328 |
-| `get_db` | src/tessellate/core/deps.py:339 |
-| `get_embeddings` | src/tessellate/core/deps.py:383 |
-| `get_model_manager` | src/tessellate/core/deps.py:377 |
-| `get_ollama` | src/tessellate/core/deps.py:366 |
-| `get_or_404` | src/tessellate/core/deps.py:633 |
-| `get_session` | src/tessellate/core/deps.py:575 |
-| `index_stale_notes` | src/tessellate/core/deps.py:737 |
+| `get_db` | src/tessellate/core/deps.py:344 |
+| `get_embeddings` | src/tessellate/core/deps.py:388 |
+| `get_model_manager` | src/tessellate/core/deps.py:382 |
+| `get_ollama` | src/tessellate/core/deps.py:371 |
+| `get_or_404` | src/tessellate/core/deps.py:638 |
+| `get_session` | src/tessellate/core/deps.py:580 |
+| `index_stale_notes` | src/tessellate/core/deps.py:742 |
 | `init_app_state` | src/tessellate/core/deps.py:176 |
-| `mark_index_stale` | src/tessellate/core/deps.py:710 |
+| `mark_index_stale` | src/tessellate/core/deps.py:715 |
 | `override_ai` | src/tessellate/core/deps.py:316 |
-| `peek_config` | src/tessellate/core/deps.py:356 |
-| `peek_db` | src/tessellate/core/deps.py:345 |
+| `peek_config` | src/tessellate/core/deps.py:361 |
+| `peek_db` | src/tessellate/core/deps.py:350 |
 | `refuse_multiple_workers` | src/tessellate/core/deps.py:86 |
 | `register_cache_reset` | src/tessellate/core/deps.py:263 |
 | `reload_db` | src/tessellate/core/deps.py:239 |
 | `reload_llm_client` | src/tessellate/core/deps.py:291 |
-| `requests_in_flight` | src/tessellate/core/deps.py:571 |
+| `requests_in_flight` | src/tessellate/core/deps.py:576 |
 | `reset_app_state` | src/tessellate/core/deps.py:269 |
-| `store_quietly` | src/tessellate/core/deps.py:659 |
-| `store_quietly_many` | src/tessellate/core/deps.py:686 |
+| `store_quietly` | src/tessellate/core/deps.py:664 |
+| `store_quietly_many` | src/tessellate/core/deps.py:691 |
 
 ### src/tessellate/core/desk_companion.py (47)
 
@@ -28057,54 +28057,56 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `prune_now` | src/tessellate/core/running_copies.py:169 |
 | `shutdown` | src/tessellate/core/running_copies.py:196 |
 
-### src/tessellate/core/sealed_files.py (44)
+### src/tessellate/core/sealed_files.py (46)
 
 | Name | File:line |
 |---|---|
-| `LooksSealed` | src/tessellate/core/sealed_files.py:79 |
-| `SealedChanged` | src/tessellate/core/sealed_files.py:75 |
-| `SealedDamaged` | src/tessellate/core/sealed_files.py:71 |
-| `SealedError` | src/tessellate/core/sealed_files.py:63 |
-| `SealedLocked` | src/tessellate/core/sealed_files.py:67 |
-| `_aad` | src/tessellate/core/sealed_files.py:129 |
-| `_append_sealed` | src/tessellate/core/sealed_files.py:338 |
-| `_encrypt` | src/tessellate/core/sealed_files.py:176 |
-| `_frames` | src/tessellate/core/sealed_files.py:133 |
-| `_fsync_folder` | src/tessellate/core/sealed_files.py:379 |
-| `_key` | src/tessellate/core/sealed_files.py:102 |
-| `_last_body` | src/tessellate/core/sealed_files.py:333 |
-| `_layout` | src/tessellate/core/sealed_files.py:158 |
-| `_lock_for` | src/tessellate/core/sealed_files.py:95 |
-| `_open_frame` | src/tessellate/core/sealed_files.py:188 |
-| `_open_snapshot_last` | src/tessellate/core/sealed_files.py:231 |
-| `_remember` | src/tessellate/core/sealed_files.py:171 |
-| `_replace` | src/tessellate/core/sealed_files.py:399 |
-| `_reseal_not_final` | src/tessellate/core/sealed_files.py:369 |
-| `_rewrite` | src/tessellate/core/sealed_files.py:410 |
-| `_size` | src/tessellate/core/sealed_files.py:310 |
-| `_stamp` | src/tessellate/core/sealed_files.py:463 |
-| `_stream` | src/tessellate/core/sealed_files.py:243 |
-| `_tmp_root` | src/tessellate/core/sealed_files.py:457 |
-| `_unset_data_dir` | src/tessellate/core/sealed_files.py:448 |
-| `_wait` | src/tessellate/core/sealed_files.py:502 |
-| `_watch` | src/tessellate/core/sealed_files.py:511 |
-| `_whole` | src/tessellate/core/sealed_files.py:147 |
-| `_write_new_sealed` | src/tessellate/core/sealed_files.py:320 |
-| `append` | src/tessellate/core/sealed_files.py:287 |
-| `for_background` | src/tessellate/core/sealed_files.py:526 |
-| `is_sealed` | src/tessellate/core/sealed_files.py:111 |
-| `iter_plain` | src/tessellate/core/sealed_files.py:226 |
-| `open_plain` | src/tessellate/core/sealed_files.py:206 |
-| `plain_file` | src/tessellate/core/sealed_files.py:124 |
-| `plain_size` | src/tessellate/core/sealed_files.py:268 |
-| `read` | src/tessellate/core/sealed_files.py:259 |
-| `read_range` | src/tessellate/core/sealed_files.py:276 |
-| `readable` | src/tessellate/core/sealed_files.py:469 |
-| `seal` | src/tessellate/core/sealed_files.py:426 |
-| `seal_bytes` | src/tessellate/core/sealed_files.py:201 |
-| `sweep_leftovers` | src/tessellate/core/sealed_files.py:561 |
-| `unseal` | src/tessellate/core/sealed_files.py:436 |
-| `wanted` | src/tessellate/core/sealed_files.py:576 |
+| `LooksSealed` | src/tessellate/core/sealed_files.py:82 |
+| `SealedChanged` | src/tessellate/core/sealed_files.py:78 |
+| `SealedDamaged` | src/tessellate/core/sealed_files.py:74 |
+| `SealedError` | src/tessellate/core/sealed_files.py:66 |
+| `SealedLocked` | src/tessellate/core/sealed_files.py:70 |
+| `_aad` | src/tessellate/core/sealed_files.py:132 |
+| `_append_sealed` | src/tessellate/core/sealed_files.py:341 |
+| `_encrypt` | src/tessellate/core/sealed_files.py:179 |
+| `_frames` | src/tessellate/core/sealed_files.py:136 |
+| `_fsync_folder` | src/tessellate/core/sealed_files.py:382 |
+| `_key` | src/tessellate/core/sealed_files.py:105 |
+| `_last_body` | src/tessellate/core/sealed_files.py:336 |
+| `_layout` | src/tessellate/core/sealed_files.py:161 |
+| `_lock_for` | src/tessellate/core/sealed_files.py:98 |
+| `_open_frame` | src/tessellate/core/sealed_files.py:191 |
+| `_open_snapshot_last` | src/tessellate/core/sealed_files.py:234 |
+| `_remember` | src/tessellate/core/sealed_files.py:174 |
+| `_replace` | src/tessellate/core/sealed_files.py:402 |
+| `_reseal_not_final` | src/tessellate/core/sealed_files.py:372 |
+| `_rewrite` | src/tessellate/core/sealed_files.py:413 |
+| `_size` | src/tessellate/core/sealed_files.py:313 |
+| `_stamp` | src/tessellate/core/sealed_files.py:466 |
+| `_stream` | src/tessellate/core/sealed_files.py:246 |
+| `_tmp_root` | src/tessellate/core/sealed_files.py:460 |
+| `_unset_data_dir` | src/tessellate/core/sealed_files.py:451 |
+| `_wait` | src/tessellate/core/sealed_files.py:505 |
+| `_watch` | src/tessellate/core/sealed_files.py:547 |
+| `_whole` | src/tessellate/core/sealed_files.py:150 |
+| `_write_new_sealed` | src/tessellate/core/sealed_files.py:323 |
+| `append` | src/tessellate/core/sealed_files.py:290 |
+| `end_readers` | src/tessellate/core/sealed_files.py:523 |
+| `end_readers_now` | src/tessellate/core/sealed_files.py:542 |
+| `for_background` | src/tessellate/core/sealed_files.py:562 |
+| `is_sealed` | src/tessellate/core/sealed_files.py:114 |
+| `iter_plain` | src/tessellate/core/sealed_files.py:229 |
+| `open_plain` | src/tessellate/core/sealed_files.py:209 |
+| `plain_file` | src/tessellate/core/sealed_files.py:127 |
+| `plain_size` | src/tessellate/core/sealed_files.py:271 |
+| `read` | src/tessellate/core/sealed_files.py:262 |
+| `read_range` | src/tessellate/core/sealed_files.py:279 |
+| `readable` | src/tessellate/core/sealed_files.py:472 |
+| `seal` | src/tessellate/core/sealed_files.py:429 |
+| `seal_bytes` | src/tessellate/core/sealed_files.py:204 |
+| `sweep_leftovers` | src/tessellate/core/sealed_files.py:604 |
+| `unseal` | src/tessellate/core/sealed_files.py:439 |
+| `wanted` | src/tessellate/core/sealed_files.py:619 |
 
 ### src/tessellate/core/secrets_store.py (6)
 
@@ -28175,8 +28177,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `_now` | src/tessellate/core/spacelock.py:38 |
 | `_told_shut` | src/tessellate/core/spacelock.py:99 |
-| `close_all` | src/tessellate/core/spacelock.py:114 |
-| `close_for` | src/tessellate/core/spacelock.py:107 |
+| `close_all` | src/tessellate/core/spacelock.py:120 |
+| `close_for` | src/tessellate/core/spacelock.py:113 |
 | `idle_minutes` | src/tessellate/core/spacelock.py:43 |
 | `is_open` | src/tessellate/core/spacelock.py:67 |
 | `open_for` | src/tessellate/core/spacelock.py:52 |
@@ -30484,7 +30486,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24055)
+## Tests (24057)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32875,7 +32877,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_scroll_edge_owner.py | 2 |
 | tests/test_scroll_keys.py | 3 |
 | tests/test_scroll_listener_cost.py | 7 |
-| tests/test_sealed_background_381.py | 24 |
+| tests/test_sealed_background_381.py | 26 |
 | tests/test_sealed_files_format.py | 18 |
 | tests/test_sealed_readers.py | 3 |
 | tests/test_sealed_title_cache_1111.py | 2 |

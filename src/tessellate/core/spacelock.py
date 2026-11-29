@@ -104,10 +104,16 @@ def _told_shut(tokens: list[str]) -> None:
             hook(tokens)
 
 
+#: Told only of an explicit shut (lock, a password change, a restore), never of
+#: the idle timeout, which `is_open` can find inside any request: these may wait
+#: for background work to let go of a plain copy before the lock answers (T28).
+lock_hooks: list[Callable[[list[str] | None], None]] = []
+
+
 def close_for(token: str | None) -> None:
     with _lock:
         _opened.pop(token or "", None)
-    for hook in shut_hooks:
+    for hook in shut_hooks + lock_hooks:
         hook([token] if token else [])
 
 
@@ -115,5 +121,5 @@ def close_all() -> None:
     """Lock, a password change, a restore: every private space shuts."""
     with _lock:
         _opened.clear()
-    for hook in shut_hooks:
+    for hook in shut_hooks + lock_hooks:
         hook(None)
