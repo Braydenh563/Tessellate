@@ -15,6 +15,7 @@
 //   BASE=http://127.0.0.1:8794 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //     node scratchpad/ui-sweeps/graphtouch.js
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { quietFirstRun } = require('./lib.js');
 const PW = 'testpassword123';
 const BASE = process.env.BASE || 'http://127.0.0.1:8781';
 const WIDTH = Number(process.env.WIDTH || 390);
@@ -44,6 +45,8 @@ async function touch(cdp, type, points) {
       localStorage.setItem('onboardingDone', '1');
     } catch (e) {}
   }, process.env.THEME || 'light');
+  //: The update question sat over the map, so no point on it was the canvas (2026-11-29).
+  await quietFirstRun(ctx);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));

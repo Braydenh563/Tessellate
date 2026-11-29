@@ -61,7 +61,7 @@ const { boot, OUT } = require('./lib');
     await page.click('#backup-now');
     await page.waitForTimeout(2500);
     m = await line('backup');
-    check(m && /succeeded · saved memorymap-.*\.db/.test(m.text), 'backup line says succeeded and the file', m && m.text);
+    check(m && /succeeded · saved tessellate-.*\.db/.test(m.text), 'backup line says succeeded and the file', m && m.text);
     const status = await page.evaluate(() => getComputedStyle(document.getElementById('backup-status')).color);
     check(m && m.color === status, 'the quiet line is the status colour', `${m && m.color} vs ${status}`);
     await page.screenshot({ path: path.join(OUT, `joblines-backup-${width}.png`) });

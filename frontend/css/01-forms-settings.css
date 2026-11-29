@@ -3055,6 +3055,16 @@ li.link-source {
      the strip beside a narrow toast does not eat clicks meant for the page. */
   pointer-events: none;
 }
+/* **Not over the lock screen.** The toast box sits above every dialog (2150,
+   2700 on phones) and the lock overlay is at 50, so a notebook's notice (the
+   search-by-meaning offer) was drawn over the lock card and, at 390, took the
+   click meant for "Set new password" (forgotpw.js, 2026-11-29). Locked, the
+   notebook says nothing; its errors are inline (#lock-error, #lock-forgot-error).
+   The password prompt over an open app keeps its toasts, as Atlas does
+   (atlasHiddenSync). The toasts wait and show on unlock. */
+body:has(#lock-overlay:not(.hidden):not([data-mode="prompt"])) #toast-box {
+  visibility: hidden;
+}
 #toast-box > .toast {
   pointer-events: auto;
 }

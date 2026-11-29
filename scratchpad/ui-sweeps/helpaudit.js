@@ -116,14 +116,18 @@ async function corpus(page, rootSel) {
   for (const [tab, labels] of Object.entries(TAB_CLAIMS)) {
     await page.evaluate((t) => { location.hash = `#/${t}`; }, tab);
     await page.waitForTimeout(1200);
-    const pool = norm(await corpus(page, `#tab-${tab}`));
+    const raw = (await corpus(page, `#tab-${tab}`)).replace(/[’]/g, "'").replace(/\s+/g, ' ');
+    const pool = norm(raw);
     for (const label of labels) {
       if (!pool.includes(norm(label))) { console.log(`CLAIM tab ${tab}: "${label}" is not on the tab`); tabMiss++; }
     }
     // A check that cannot fail proves nothing: a label no tab has must be missed,
     // and the old names this audit corrected must still be missed.
     for (const gone of ['Whiteboards sub-tab', 'Writing Room', 'Files & Images gallery', 'Extract notes now']) {
-      if (pool.includes(norm(gone))) { console.log(`FAIL control: "${gone}" is found on ${tab}, so a name the UI dropped is back or the check is too loose`); fails++; }
+      //: A retired name that differs from a live claim only in case ("Writing Room", the Title Case the copy rule
+      //: retired, against the tab's "Writing room") is read as written; lowercased it could never pass (2026-11-29).
+      const caseOnly = labels.some((label) => norm(label) === norm(gone));
+      if (caseOnly ? raw.includes(gone) : pool.includes(norm(gone))) { console.log(`FAIL control: "${gone}" is found on ${tab}, so a name the UI dropped is back or the check is too loose`); fails++; }
     }
   }
   console.log(`tab claims: ${tabMiss} not found`);

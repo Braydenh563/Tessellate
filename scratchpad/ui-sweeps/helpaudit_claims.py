@@ -24,9 +24,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "src"), str(ROOT / "tests")]  # tests/ files import `tests._repo_files`
 
-#: The suite's conftest reads index.html's lazy surfaces (`<script type="text/x-surface">`) as the templates they were;
-#: outside pytest the lint below saw no Settings section at all, so every group read as missing (2026-11-29).
-import conftest  # noqa: E402, F401
+#: The suite's conftest reads index.html's lazy surfaces (`<script type="text/x-surface">`) as the templates they were
+#: (tests/conftest.py `_SURFACE_SCRIPT`); outside pytest, and without pytest in this venv, the lint below saw no
+#: Settings section at all, so every group read as missing (2026-11-29). The same rewrite, for index.html only.
+_INDEX = ROOT / "frontend" / "index.html"
+_SURFACE = re.compile(r'<script type="text/x-surface"([^>]*)>(.*?)</script>', re.S)
+_read_text = Path.read_text
+Path.read_text = lambda self, *a, **k: (
+    _SURFACE.sub(r"<template\1>\2</template>", _read_text(self, *a, **k)) if self.resolve() == _INDEX else _read_text(self, *a, **k)
+)
 import test_help_settings_paths as lint  # noqa: E402
 from tessellate.ai import help_chat  # noqa: E402
 

@@ -678,7 +678,9 @@
   }
 
   //: The file's surface: what other files call.
-  Object.assign(window, { docGutterPref, setDocGutter, docGutterWanted, applyDocGutter, docToolbarCollapsed, applyDocToolbarCollapsed, setDocToolbarCollapsed, docSyncFormatShow, toggleDocToolbar, mountDocToolbarControlsFor, applyDocToolbarLayoutButtons });
+  //: Sweeps set the gutter as the button does (scratchpad/ui-sweeps/gutter.js); no other file calls it.
+  docGutterPref.sweep = { setDocGutter };
+  Object.assign(window, { docGutterPref, docGutterWanted, applyDocGutter, docToolbarCollapsed, applyDocToolbarCollapsed, setDocToolbarCollapsed, docSyncFormatShow, toggleDocToolbar, mountDocToolbarControlsFor, applyDocToolbarLayoutButtons });
 
   //: Applied on load as well as on click: the toolbar exists before a document
   //: is opened, and a remembered mode that only took effect after the next

@@ -214,17 +214,24 @@ const GEOMETRY = () => {
     check('a starter sends its question and gets an answer', sent.user === 1 && sent.answer >= 1, JSON.stringify(sent));
     await page.evaluate(() => helpChatNewChat());
 
-    // --- the '?' popover must not outlive the panel (`openSheet` takes Escape
-    // in the capture phase, so the popover's own handler never sees it)
-    await page.evaluate(() => document.querySelector('[data-sheet="guide"] [data-help-for="help-chat-help"]').click());
+    // --- the '?' popover must not outlive the panel. One Escape is the popover's alone (menus.js, dashcls-1031: an
+    // Escape in Settings' '?' had closed all of Settings) and the next closes the panel, with nothing left behind.
+    //: A real press: the Guide is modeless above 600 and takes an Escape only from inside it (`openSheet`), and a
+    //: scripted .click() leaves the focus where it was, so the Escape went to the page (2026-11-29).
+    await page.click('[data-sheet="guide"] [data-help-for="help-chat-help"]');
     await page.waitForTimeout(200);
+    const layers = async () => page.evaluate(() => {
+      const body = document.getElementById('help-chat-help');
+      return { gone: !document.querySelector('[data-sheet="guide"]:not(.sheet-leaving)'), visible: body ? !body.classList.contains('hidden') : null };
+    });
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
-    const orphan = await page.evaluate(() => {
-      const body = document.getElementById('help-chat-help');
-      return { gone: !document.querySelector('[data-sheet="guide"]'), visible: body ? !body.classList.contains('hidden') : null };
-    });
-    check('Escape closes the panel and its \'?\' popover with it', orphan.gone && !orphan.visible, JSON.stringify(orphan));
+    const first = await layers();
+    check('the first Escape closes the \'?\' popover and leaves the panel', !first.gone && !first.visible, JSON.stringify(first));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    const orphan = await layers();
+    check('the second Escape closes the panel, and its \'?\' popover is not left behind', orphan.gone && !orphan.visible, JSON.stringify(orphan));
     await page.evaluate(() => openHelpChat());
     await page.waitForTimeout(400);
     await page.mouse.click(10, phone ? 200 : 10);
