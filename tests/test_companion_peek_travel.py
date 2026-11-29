@@ -72,6 +72,8 @@ def test_the_tuck_waits_for_the_figure_to_let_go_of_its_translate():
 def test_a_tuck_under_a_moving_figure_adds_its_own_eased_sink():
     # Chrome starts no transition on `translate` while an animation moves it
     # (the settle-in's added bob at arrival), so the sink went in one frame.
+    # It replaces, never adds: an added animation is never composited and takes the whole
+    # figure off the compositor (tests/test_atlas_composite_1101.py).
     js = "const nmb = { edgeLine: 72 };\nclass CSSTransition {}\n" + _fn("nameMarkBuddyTuck") + (
         "const runs = (moving) => { const played = []; const char = {"
         " getAnimations: () => moving ? [{ effect: { getKeyframes: () => [{ translate: '0 1px' }] } }] : [new CSSTransition()],"
@@ -82,7 +84,7 @@ def test_a_tuck_under_a_moving_figure_adds_its_own_eased_sink():
     )
     out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == [
-        ["peek", [["0px -38px", "0px 0px", 240, "add"]]],
+        ["peek", [["0px 0px", "0px 38px", 240, None]]],
         ["peek", []],
         "",
     ]

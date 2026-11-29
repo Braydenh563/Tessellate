@@ -6386,13 +6386,14 @@
 
   //: A peek tucks in on arrival, never on the way (INBOX 1300 C01).
   //: A peek's sink is a transition on `translate`, and none starts while an animation moves that property
-  //: (the settle-in's added bob at arrival): it went 38px in one frame (companionentry). Then it is added here,
-  //: from where it was to nothing over the transition's own 240ms ease-out.
+  //: (the settle-in's added bob at arrival): it went 38px in one frame (companionentry). Then it is played here,
+  //: from the top to the tuck over the transition's own 240ms ease-out, replacing (the bob is held under it for
+  //: those 240ms): an added animation is never composited and takes the whole figure off the compositor.
   function nameMarkBuddyTuck(buddy, char, legs) {
     buddy.dataset.legs = legs;
     if (legs !== "peek" || !char?.getAnimations) return;
     const moving = char.getAnimations().some((a) => !(typeof CSSTransition === "function" && a instanceof CSSTransition) && a.effect?.getKeyframes?.().some((k) => "translate" in k));
-    if (moving) char.animate([{ translate: `0px ${34 - nmb.edgeLine}px` }, { translate: "0px 0px" }], { duration: 240, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", composite: "add" });
+    if (moving) char.animate([{ translate: "0px 0px" }, { translate: `0px ${nmb.edgeLine - 34}px` }], { duration: 240, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
   }
 
   function nameMarkBuddyLegsNow(spot, travels) {
