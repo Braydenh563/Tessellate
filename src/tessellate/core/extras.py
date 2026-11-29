@@ -77,12 +77,7 @@ _logger = logging.getLogger("tessellate.extras")
 # taking the last line unconditionally would report that instead of the
 # actual failure. Same list, same reasoning, as
 # `search/searxng_manager._NOT_A_REASON`.
-_NOT_A_REASON = (
-    "[notice]",
-    "to update, run",
-    "you should consider upgrading",
-    "warning: you are using pip version",
-)
+_NOT_A_REASON = ("[notice]", "to update, run", "you should consider upgrading", "warning: you are using pip version")
 
 
 #: What pip (through urllib3 and the resolver) prints when it cannot reach
@@ -346,12 +341,7 @@ _CAPTIONS_NO_BUILD = (
 )
 #: The sentence for an `Extra.platforms` miss, by extra id.
 _VOICE_NO_BUILD = "No Piper build for this computer yet. Your browser's own voices keep reading aloud."
-NO_BUILD_REASON = {
-    "captions": _CAPTIONS_NO_BUILD,
-    "captionmodel": _CAPTIONS_NO_BUILD,
-    "naturalvoice": _VOICE_NO_BUILD,
-    "naturalvoice-voice": _VOICE_NO_BUILD,
-}
+NO_BUILD_REASON = {"captions": _CAPTIONS_NO_BUILD, "captionmodel": _CAPTIONS_NO_BUILD, "naturalvoice": _VOICE_NO_BUILD, "naturalvoice-voice": _VOICE_NO_BUILD}
 #: The wheels `piper-tts` 1.8.0 publishes (abi3: any CPython 3.9 or later).
 _VOICE_PLATFORMS = ("windows-x86_64", "linux-x86_64", "linux-aarch64", "macos-arm64", "macos-x86_64")
 #: The voice, from rhasspy/piper-voices at a commit (never `main`); both files are kept as named.
@@ -1851,12 +1841,7 @@ def _run_uninstall(extra: Extra) -> None:
             _state.outcome = "cancelled"
             _state.step = "Stopped before it finished."
         if _state.outcome == "failed":
-            _logger.error(
-                "Removing %s failed: %s\n%s",
-                extra.label,
-                _state.step,
-                "\n".join(_state.log[-40:]),
-            )
+            _logger.error("Removing %s failed: %s\n%s", extra.label, _state.step, "\n".join(_state.log[-40:]))
         else:
             _logger.info("Removed %s.", extra.label)
 

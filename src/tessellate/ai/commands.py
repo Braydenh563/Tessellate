@@ -166,16 +166,9 @@ def _split_last(text: str, separators: tuple[str, ...]) -> tuple[str, str] | Non
     return text[:at].strip(), text[at + len(sep):].strip()
 
 
-_THESE = {
-    "these notes": False, "these": False, "those notes": False, "those": False,
-    "them": False, "these ones": False, "the notes": False,
-    "this note": True, "this": True, "it": True, "that note": True,
-}
+_THESE = {"these notes": False, "these": False, "those notes": False, "those": False, "them": False, "these ones": False, "the notes": False, "this note": True, "this": True, "it": True, "that note": True}
 _ABOUT_WORDS = ("about ", "on ", "for ", "mentioning ", "that mention ", "called ", "named ", "titled ")
-_NOTE_HEADS = lazy_compile(
-    r"^(?:all )?(?:of )?(?:my |the |all |any |every )?(notes?|everything|anything|entries|entry) ",
-    re.IGNORECASE,
-)
+_NOTE_HEADS = lazy_compile(r"^(?:all )?(?:of )?(?:my |the |all |any |every )?(notes?|everything|anything|entries|entry) ", re.IGNORECASE)
 
 
 #: A note by its number (OPEN 1522: "pin note 12", as "open note 12" already
@@ -456,20 +449,12 @@ def _reminder(text: str, now: datetime, locale: str | None = None) -> dict | Non
     words = _cap(words)
     if not words:
         return None
-    return {
-        "intent": "reminder", "text": words[:500], "said": said_words[:500], "due_at": due, "time_given": said and _ahead(due, now),
-        "clock_unsaid": bool(parsed and parsed.get("clock_unsaid")),
-        **_repeat_of(parsed),
-    }
+    return {"intent": "reminder", "text": words[:500], "said": said_words[:500], "due_at": due, "time_given": said and _ahead(due, now), "clock_unsaid": bool(parsed and parsed.get("clock_unsaid")), **_repeat_of(parsed)}
 
 
 _MONTH_NAMES = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
 _MONTH_DAYS = (31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
-_DAY_MONTH = lazy_compile(
-    r"\b(?:(?P<d1>\d{1,2})(?:st|nd|rd|th)?(?: of)? (?P<m1>%s)|(?P<m2>%s) (?P<d2>\d{1,2})(?:st|nd|rd|th)?)\b"
-    % ("|".join(_MONTH_NAMES), "|".join(_MONTH_NAMES)),
-    re.I,
-)
+_DAY_MONTH = lazy_compile(r"\b(?:(?P<d1>\d{1,2})(?:st|nd|rd|th)?(?: of)? (?P<m1>%s)|(?P<m2>%s) (?P<d2>\d{1,2})(?:st|nd|rd|th)?)\b" % ("|".join(_MONTH_NAMES), "|".join(_MONTH_NAMES)), re.I)
 
 
 def _impossible_day(text: str) -> str:
@@ -1544,13 +1529,7 @@ def parse(text: str, now: datetime) -> Command | None:
         return None
     intent = found["intent"]
     obj = _object_of(found, intent)
-    return Command(
-        verb=_VERB_OF[intent],
-        object=obj,
-        when=found.get("due_at"),
-        confirm=intent in CONFIRM_INTENTS,
-        args=found,
-    )
+    return Command(verb=_VERB_OF[intent], object=obj, when=found.get("due_at"), confirm=intent in CONFIRM_INTENTS, args=found)
 
 
 # --- plan ----------------------------------------------------------------------
@@ -1815,9 +1794,7 @@ def _plan_reminder(session: Session, parsed: dict, note_ids: list[int] | None) -
     if parsed.get("no_subject"):
         #: Only a time was said: the words are asked, not stored as "5pm".
         return {"line": f"What should I remind you about {when_said}?"}
-    when_said += (
-        "" if parsed.get("time_given") else " (no time was said)"
-    )
+    when_said += ("" if parsed.get("time_given") else " (no time was said)")
     said = parsed.get("said") or parsed["text"]
     again = _REPEAT_WORDS.get(parsed.get("recurring") or "")
     label = f"{'Add a task due' if parsed.get('task') else 'Remind you'} {when_said}{f', then {again}' if again else ''}: {said}"
@@ -1898,10 +1875,7 @@ def _plan_tag_or_move(session: Session, parsed: dict, note_ids: list[int] | None
         label = f"Move {count} {which} to {category}" + ("" if existing else " (a new category)")
     if not ok:
         return {"line": summarise_done([], skipped)}
-    return {
-        "line": _confirm(label) + (f" {not_done(skipped)}" if skipped else ""),
-        "card": _card(label, steps, skipped, items),
-    }
+    return {"line": _confirm(label) + (f" {not_done(skipped)}" if skipped else ""), "card": _card(label, steps, skipped, items)}
 
 
 def _plan_new_note(session: Session, parsed: dict) -> dict:
@@ -1927,10 +1901,7 @@ def _plan_meeting(parsed: dict) -> dict:
     title = parsed.get("title") or ""
     steps = [{"name": "start_meeting", "arguments": {"title": title}}]
     named = f" “{title}”" if title else ""
-    return {
-        "line": f"Start a meeting{named}.",
-        "card": _card(f"Start a meeting{named}", steps),
-    }
+    return {"line": f"Start a meeting{named}.", "card": _card(f"Start a meeting{named}", steps)}
 
 
 def _plan_untag(session: Session, parsed: dict, note_ids: list[int] | None) -> dict:
@@ -2361,15 +2332,7 @@ def _plan_read(session: Session, parsed: dict) -> dict:
             if parsed["intent"] == "open"
             else f"{said['lead']}\n\n{said['body']}"
         )
-    event = {
-        "type": "tool",
-        "name": name,
-        "arguments": args,
-        "label": result.get("label") or name,
-        "ok": True,
-        "touched": agent_policy._touched_items(result),
-        "cards": cards.result_cards(name, result),
-    }
+    event = {"type": "tool", "name": name, "arguments": args, "label": result.get("label") or name, "ok": True, "touched": agent_policy._touched_items(result), "cards": cards.result_cards(name, result)}
     return {"line": line, "tool": event}
 
 
@@ -2383,12 +2346,7 @@ def _start_meeting(session: Session, args: dict) -> dict:
 
     now = user_now(deps.get_config())
     out = create_meeting(MeetingCreate(title=str(args.get("title") or "")[:200], when=now.strftime("%Y-%m-%dT%H:%M")), session)
-    return {
-        "id": out.id,
-        "title": str(args.get("title") or ""),
-        "open": {"kind": "meeting", "id": out.id},
-        "undo": {"tool": "delete_note", "arguments": {"note_id": out.id}},
-    }
+    return {"id": out.id, "title": str(args.get("title") or ""), "open": {"kind": "meeting", "id": out.id}, "undo": {"tool": "delete_note", "arguments": {"note_id": out.id}}}
 
 
 def _bin_reminder(session: Session, args: dict) -> dict:
@@ -2482,12 +2440,7 @@ def run(session: Session, steps: list[dict], skipped: list[dict] | None = None, 
         opened = result.get("open") or opened
     summary = summarise_done([str(r.get("label") or n.replace("_", " ")) for n, _a, r in done], failed, say)
     summary = library_acts.with_readbacks(session, summary, done)
-    out = {
-        "ok": bool(done),
-        "summary": summary,
-        "label": summary,
-        "undo": [{"name": u["tool"], "arguments": u.get("arguments") or {}} for u in undo if u.get("tool")],
-    }
+    out = {"ok": bool(done), "summary": summary, "label": summary, "undo": [{"name": u["tool"], "arguments": u.get("arguments") or {}} for u in undo if u.get("tool")]}
     if opened:
         out["open"] = opened
     return out

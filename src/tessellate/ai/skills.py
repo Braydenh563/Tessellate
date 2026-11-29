@@ -240,10 +240,7 @@ def _step_tools(text: str, step: dict, known_tools: set[str] | None, declared: l
             # offered. Caught here rather than at run time because the run
             # would otherwise re-prompt for a tool the allowlist refuses, twice,
             # and then stall: a contract nothing could ever meet.
-            raise SkillError(
-                f"Step “{text[:40]}” expects “{tool}”, which this skill does "
-                "not declare in its tools."
-            )
+            raise SkillError(f"Step “{text[:40]}” expects “{tool}”, which this skill does " "not declare in its tools.")
         tools.append(tool)
     return tools
 
@@ -264,12 +261,7 @@ def _one_step_spec(
         retries = int(retries)
     except (TypeError, ValueError):
         retries = DEFAULT_STEP_RETRIES
-    spec = {
-        "text": text,
-        "expects": expects,
-        "tools": tools,
-        "retries": max(0, min(retries, MAX_STEP_RETRIES)),
-    }
+    spec = {"text": text, "expects": expects, "tools": tools, "retries": max(0, min(retries, MAX_STEP_RETRIES))}
     scan = _scan_cues(step.get("scan"))
     if scan:
         spec["scan"] = scan
@@ -768,11 +760,7 @@ def run_instruction(skill: dict, values: dict | None = None) -> str:
     the tools and did not know it was meant to act.
     """
     values = input_values(skill, values)
-    parts = [
-        "Carry out the job you planned."
-        if skill.get("kind") == "plan"
-        else f"Run my saved skill “{skill['name']}”."
-    ]
+    parts = ["Carry out the job you planned." if skill.get("kind") == "plan" else f"Run my saved skill “{skill['name']}”."]
     if skill.get("description"):
         parts.append(fill(skill["description"], values))
     # A skill may say what it does in its prompt, in its steps, or in both
@@ -866,11 +854,7 @@ def step_instruction(
     # not sent will call it and get refused, burning the round.
     named = list(only_tools) if only_tools is not None else list(skill.get("tools") or [])
     if named:
-        parts.append(
-            "Tools for this step: "
-            + ", ".join(named)
-            + ". Use them rather than answering from memory."
-        )
+        parts.append("Tools for this step: " + ", ".join(named) + ". Use them rather than answering from memory.")
     if example:
         # Small models copy structure far more reliably than they follow a
         # description of it, so one worked call, built from the tool's own
@@ -2098,12 +2082,7 @@ def folder_skills(
     runnable = []
     for skill in found:
         if skill["name"] in taken:
-            problems.append(
-                {
-                    "file": skill["file"],
-                    "message": f"names “{skill['name']}”, which another skill already has",
-                }
-            )
+            problems.append({"file": skill["file"], "message": f"names “{skill['name']}”, which another skill already has"})
             continue
         taken = taken | {skill["name"]}
         runnable.append({**skill, "builtin": False})
