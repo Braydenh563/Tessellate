@@ -5,7 +5,6 @@
  "src/tessellate/ai/tools/tool_read.py::_count_notes": 20,
  "src/tessellate/ai/tools/tool_run.py::execute_tool": 21,
  "src/tessellate/ai/tools/whiteboard.py::_add_map_node": 19,
- "src/tessellate/api/app.py::RevalidatedStatic._precompressed": 21,
  "src/tessellate/api/routes_board_history.py::_board_events": 20,
  "src/tessellate/api/routes_board_library.py::transform_path": 20,
  "src/tessellate/api/routes_categories.py::propose_split": 19,
