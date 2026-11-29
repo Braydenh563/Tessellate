@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A batch import opens one staged file at a time and closes it even when the read stops part way (CodeQL alert 2405; a 5,000-file vault had every file open at once).
 - CodeQL Analyze (python) timed out at 20 minutes on every head since 2f0e1c598: the T28 test's two lambdas that used `append`'s and `close_for`'s None are named functions, the shape the implicit-None query stalled on before (26ec627ce).
 - Dashboard first run (L-world-class-903): from 820px, with the steps card up and Quick capture the only widget, the two sit as two equal columns under Quick access instead of the steps full width over a capture card a third wide. Measured at 1366x768 (steps 1334 wide, capture 321 wide, capture 43 px shorter to steps 659 and capture 659, tops 328 and bottoms 485 equal) and 1093x614 (528 and 528, tops 221, bottoms 484 equal); at 390 the page stays one column, scrollWidth 390. A second widget or hidden steps give the regular dashboard.
 - Sub-tabs (L-world-class-902): the 4.5rem floor moves from the Notes and Library tab boxes to their underline, so the gaps between words are equal. Label gaps at 1366x768, Notes 29.6/29.6/40.5/40.5 to 29.6 all (spread 10.9 to 0), Library spread 14.9 to 0; 1093x614 Notes 22.6 to 36.3 to 22.2 all (spread 13.7 to 0), Library 18.1 to 0. The first tab's line grows toward the next tab, since the strip clips at its start.

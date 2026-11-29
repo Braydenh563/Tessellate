@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9128, frontend ids 2861, CSS sections 531, backend routes 754, backend modules 11664, test files 3073, tests 24070, plan headings 692, app scripts 30, boot scripts 39, script files 421.
+Counts: frontend functions 9128, frontend ids 2861, CSS sections 531, backend routes 754, backend modules 11665, test files 3073, tests 24071, plan headings 692, app scripts 30, boot scripts 39, script files 421.
 
 ## Frontend functions (9128)
 
@@ -14916,7 +14916,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/export/backup` | GET | `export_backup` | src/tessellate/api/routes_settings_transfer.py:54 |
 | `/export/board-folder` | POST | `export_board_folder` | src/tessellate/api/routes_settings_transfer.py:321 |
 | `/export/csv` | GET | `export_csv` | src/tessellate/api/routes_settings_transfer.py:830 |
-| `/export/folder` | GET | `export_notebook_folder` | src/tessellate/api/routes_import.py:282 |
+| `/export/folder` | GET | `export_notebook_folder` | src/tessellate/api/routes_import.py:290 |
 | `/export/json` | GET | `export_json` | src/tessellate/api/routes_settings_transfer.py:78 |
 | `/export/markdown` | GET | `export_markdown` | src/tessellate/api/routes_settings_transfer.py:215 |
 | `/extract/commit` | POST | `extract_commit` | src/tessellate/api/routes_entries.py:1103 |
@@ -15004,14 +15004,14 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/import` | POST | `import_bookmarks` | src/tessellate/api/routes_bookmarks.py:126 |
 | `/import` | POST | `import_document` | src/tessellate/api/routes_documents.py:659 |
 | `/import.ics` | POST | `import_ics` | src/tessellate/api/routes_reminders.py:488 |
-| `/import/app` | POST | `import_app` | src/tessellate/api/routes_import.py:193 |
-| `/import/app/batches` | POST | `open_batch` | src/tessellate/api/routes_import.py:104 |
-| `/import/app/batches/{batch_id}` | DELETE | `drop_batch` | src/tessellate/api/routes_import.py:141 |
-| `/import/app/batches/{batch_id}` | POST | `add_to_batch` | src/tessellate/api/routes_import.py:119 |
+| `/import/app` | POST | `import_app` | src/tessellate/api/routes_import.py:192 |
+| `/import/app/batches` | POST | `open_batch` | src/tessellate/api/routes_import.py:103 |
+| `/import/app/batches/{batch_id}` | DELETE | `drop_batch` | src/tessellate/api/routes_import.py:140 |
+| `/import/app/batches/{batch_id}` | POST | `add_to_batch` | src/tessellate/api/routes_import.py:118 |
 | `/import/directory` | POST | `import_directory` | src/tessellate/api/routes_settings_transfer.py:596 |
 | `/import/document` | POST | `import_document` | src/tessellate/api/routes_settings_transfer.py:723 |
 | `/import/markdown` | POST | `import_markdown` | src/tessellate/api/routes_settings_transfer.py:616 |
-| `/import/reports/{report_id}` | GET | `import_report_page` | src/tessellate/api/routes_import.py:273 |
+| `/import/reports/{report_id}` | GET | `import_report_page` | src/tessellate/api/routes_import.py:281 |
 | `/improve` | POST | `improve_writing` | src/tessellate/api/routes_entries.py:359 |
 | `/inspect` | POST | `inspect_model` | src/tessellate/api/routes_models.py:1047 |
 | `/instance` | GET | `instance` | src/tessellate/api/app.py:1725 |
@@ -15473,7 +15473,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (11664)
+## Backend modules (11665)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -24203,25 +24203,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `sample_notebook_state` | src/tessellate/api/routes_help.py:134 |
 | `topics` | src/tessellate/api/routes_help.py:63 |
 
-### src/tessellate/api/routes_import.py (15)
+### src/tessellate/api/routes_import.py (16)
 
 | Name | File:line |
 |---|---|
-| `_ManyFilesRoute` | src/tessellate/api/routes_import.py:51 |
-| `_batch` | src/tessellate/api/routes_import.py:89 |
-| `_batch_list` | src/tessellate/api/routes_import.py:100 |
-| `_excluded` | src/tessellate/api/routes_import.py:165 |
-| `_import` | src/tessellate/api/routes_import.py:225 |
-| `_progress` | src/tessellate/api/routes_import.py:148 |
-| `_received` | src/tessellate/api/routes_import.py:73 |
-| `_refuse_open_private_while_locked` | src/tessellate/api/routes_import.py:179 |
-| `_summary` | src/tessellate/api/routes_import.py:159 |
-| `add_to_batch` | src/tessellate/api/routes_import.py:120 |
-| `drop_batch` | src/tessellate/api/routes_import.py:142 |
-| `export_notebook_folder` | src/tessellate/api/routes_import.py:283 |
-| `import_app` | src/tessellate/api/routes_import.py:194 |
-| `import_report_page` | src/tessellate/api/routes_import.py:274 |
-| `open_batch` | src/tessellate/api/routes_import.py:105 |
+| `_ManyFilesRoute` | src/tessellate/api/routes_import.py:50 |
+| `_batch` | src/tessellate/api/routes_import.py:88 |
+| `_batch_list` | src/tessellate/api/routes_import.py:99 |
+| `_excluded` | src/tessellate/api/routes_import.py:164 |
+| `_import` | src/tessellate/api/routes_import.py:233 |
+| `_progress` | src/tessellate/api/routes_import.py:147 |
+| `_received` | src/tessellate/api/routes_import.py:72 |
+| `_refuse_open_private_while_locked` | src/tessellate/api/routes_import.py:178 |
+| `_staged_files` | src/tessellate/api/routes_import.py:225 |
+| `_summary` | src/tessellate/api/routes_import.py:158 |
+| `add_to_batch` | src/tessellate/api/routes_import.py:119 |
+| `drop_batch` | src/tessellate/api/routes_import.py:141 |
+| `export_notebook_folder` | src/tessellate/api/routes_import.py:291 |
+| `import_app` | src/tessellate/api/routes_import.py:193 |
+| `import_report_page` | src/tessellate/api/routes_import.py:282 |
+| `open_batch` | src/tessellate/api/routes_import.py:104 |
 
 ### src/tessellate/api/routes_inbox.py (28)
 
@@ -30491,7 +30492,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24070)
+## Tests (24071)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -31975,7 +31976,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_idle_style_1103.py | 3 |
 | tests/test_image_layout.py | 10 |
 | tests/test_image_read_once.py | 8 |
-| tests/test_import_batches_891.py | 5 |
+| tests/test_import_batches_891.py | 6 |
 | tests/test_import_bin_clock.py | 2 |
 | tests/test_import_commit_batches.py | 3 |
 | tests/test_import_dates.py | 4 |
