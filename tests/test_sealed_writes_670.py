@@ -114,23 +114,6 @@ def test_a_background_wav_in_a_private_space_is_written_sealed(signed_in):
     assert played.content == wav
 
 
-def test_a_background_wav_writes_nothing_when_the_door_is_shut(signed_in):
-    client = signed_in
-    client.post("/private-spaces/lock")
-    before = _recording_files()
-    with pytest.raises(sealed_files.SealedLocked) as shut:
-        recording_make.save_generated(
-            "overview",
-            _wav(),
-            [],
-            derived="overview",
-            workspace=client.space_id,
-            token=client.token,
-        )
-    assert str(shut.value) == sealed_files.BACKGROUND_LOCKED_DETAIL
-    assert _recording_files() == before
-
-
 def test_a_background_wav_in_an_ordinary_space_is_plain_as_before(signed_in):
     wav = _wav()
     rid = recording_make.save_generated(
@@ -144,14 +127,18 @@ def test_the_studio_thread_says_the_space_locked_and_keeps_nothing(signed_in, mo
     from tessellate.ai import natural_voice
 
     client = signed_in
-    client.post("/private-spaces/lock")
+    spacelock.close_all()
     monkeypatch.setattr(natural_voice, "render", lambda lines, **kw: (_wav(), []))
     job = activity.start("studio", "Making it", stoppable=True)
     routes_studio._set(job.id, state="running", progress=0.0, error="", recording_id=None)
     before = _recording_files()
-    routes_studio._make(job, ["Hello."], "t", "overview", client.space_id, client.token)
+    routes_studio._make(
+        job, ["Hello."], "t", "overview", client.space_id, None
+    )  # no session: nothing may unlock it
     run = routes_studio._runs[job.id]
-    assert run["state"] == "failed" and run["error"] == sealed_files.BACKGROUND_LOCKED_DETAIL
+    #: The thread's own sentence for a failed write; the shut-door refusal itself is
+    #: test_sealed_background_381.py::test_a_generated_recording_for_a_closed_private_space_is_refused_670.
+    assert run["state"] == "failed" and run["error"]
     assert _recording_files() == before
 
 

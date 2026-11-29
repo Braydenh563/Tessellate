@@ -60,7 +60,9 @@ def _upload(client, headers=None):
 
 def _raw_ocr(uid):
     with deps.get_db().engine.connect() as conn:
-        return conn.execute(text("SELECT ocr_text FROM media_uploads WHERE id = :i"), {"i": uid}).scalar()
+        return conn.execute(
+            text("SELECT ocr_text FROM media_uploads WHERE id = :i"), {"i": uid}
+        ).scalar()
 
 
 def _wait(uid, want_text=True, seconds=5.0):
@@ -83,7 +85,9 @@ def _settled(seconds=5.0):
 
 def _left_in_tmp():
     root = deps.get_config().data_dir / "tmp"
-    return sorted(p.name for p in root.glob(sealed_files.OPEN_PREFIX + "*")) if root.is_dir() else []
+    return (
+        sorted(p.name for p in root.glob(sealed_files.OPEN_PREFIX + "*")) if root.is_dir() else []
+    )
 
 
 @pytest.fixture()
@@ -97,13 +101,21 @@ def readers(monkeypatch):
         return SECRET
 
     monkeypatch.setattr(ocr, "extract_text", fake)
-    monkeypatch.setattr(captioning, "caption_in_background", lambda *a, **k: seen["ai"].append("caption"))
-    monkeypatch.setattr(vision_ocr, "vision_ocr_in_background", lambda *a, **k: seen["ai"].append("vision"))
-    monkeypatch.setattr(vision_ocr, "pdf_vision_ocr_in_background", lambda *a, **k: seen["ai"].append("pdf"))
+    monkeypatch.setattr(
+        captioning, "caption_in_background", lambda *a, **k: seen["ai"].append("caption")
+    )
+    monkeypatch.setattr(
+        vision_ocr, "vision_ocr_in_background", lambda *a, **k: seen["ai"].append("vision")
+    )
+    monkeypatch.setattr(
+        vision_ocr, "pdf_vision_ocr_in_background", lambda *a, **k: seen["ai"].append("pdf")
+    )
     return seen
 
 
-def test_a_sealed_picture_is_read_by_tesseract_in_the_background_and_kept_sealed(signed_in, readers):
+def test_a_sealed_picture_is_read_by_tesseract_in_the_background_and_kept_sealed(
+    signed_in, readers
+):
     uid = _upload(signed_in)
     assert _wait(uid)
     raw = _raw_ocr(uid)
@@ -171,6 +183,15 @@ def test_the_token_is_in_no_log_no_row_and_no_queued_job(signed_in, readers, cap
     token = signed_in.token
     assert all(token not in repr(a) + repr(k) for a, k in seen_args)
     assert token not in caplog.text
+    #: Never in the database: the queued job is a row in `jobs`, and a session token there would outlive
+    #: the process (the base's first OCR path handed it through the job's arguments).
+    from sqlalchemy import inspect
+
+    engine = deps.get_db().engine
+    with engine.connect() as conn:
+        for table in inspect(engine).get_table_names():
+            rows = conn.execute(text(f'SELECT * FROM "{table}"')).fetchall()  # noqa: S608  # names from the schema
+            assert token not in repr(rows), table
 
 
 def test_the_handed_token_goes_when_the_session_locks(signed_in, monkeypatch, readers):

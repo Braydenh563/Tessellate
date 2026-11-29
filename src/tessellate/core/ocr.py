@@ -195,14 +195,35 @@ _LANGUAGE_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9_]{1,19}(\+[A-Za-z][A-Za-z0-
 #: What each common code is called, so the picker says "German" and not
 #: `deu`. A code not listed is shown as itself.
 LANGUAGE_NAMES = {
-    "eng": "English", "deu": "German", "fra": "French", "spa": "Spanish",
-    "ita": "Italian", "por": "Portuguese", "nld": "Dutch", "swe": "Swedish",
-    "nor": "Norwegian", "dan": "Danish", "fin": "Finnish", "pol": "Polish",
-    "ces": "Czech", "hun": "Hungarian", "ron": "Romanian", "tur": "Turkish",
-    "ell": "Greek", "rus": "Russian", "ukr": "Ukrainian", "heb": "Hebrew",
-    "ara": "Arabic", "hin": "Hindi", "tha": "Thai", "vie": "Vietnamese",
-    "jpn": "Japanese", "kor": "Korean", "chi_sim": "Chinese (simplified)",
-    "chi_tra": "Chinese (traditional)", "lat": "Latin",
+    "eng": "English",
+    "deu": "German",
+    "fra": "French",
+    "spa": "Spanish",
+    "ita": "Italian",
+    "por": "Portuguese",
+    "nld": "Dutch",
+    "swe": "Swedish",
+    "nor": "Norwegian",
+    "dan": "Danish",
+    "fin": "Finnish",
+    "pol": "Polish",
+    "ces": "Czech",
+    "hun": "Hungarian",
+    "ron": "Romanian",
+    "tur": "Turkish",
+    "ell": "Greek",
+    "rus": "Russian",
+    "ukr": "Ukrainian",
+    "heb": "Hebrew",
+    "ara": "Arabic",
+    "hin": "Hindi",
+    "tha": "Thai",
+    "vie": "Vietnamese",
+    "jpn": "Japanese",
+    "kor": "Korean",
+    "chi_sim": "Chinese (simplified)",
+    "chi_tra": "Chinese (traditional)",
+    "lat": "Latin",
 }
 
 #: The list of installed languages is asked of the program, which is a process
@@ -484,7 +505,9 @@ def _image_size(image_path: Path, lines: list[tuple[list, str, float]]) -> tuple
         try:
             head = image_path.read_bytes()[:24]
             if head[:8] == b"\x89PNG\r\n\x1a\n" and head[12:16] == b"IHDR":
-                return float(int.from_bytes(head[16:20], "big")), float(int.from_bytes(head[20:24], "big"))
+                return float(int.from_bytes(head[16:20], "big")), float(
+                    int.from_bytes(head[20:24], "big")
+                )
         except OSError:
             pass  # unreadable here too: the boxes below are what is left
         xs = [x for corners, _, _ in lines for x, _ in corners] or [0.0]
@@ -497,7 +520,16 @@ def _line_boxes(lines) -> list[dict]:  # noqa: ANN001
     for corners, text, score in lines:
         xs = [x for x, _ in corners]
         ys = [y for _, y in corners]
-        boxes.append({"x0": min(xs), "y0": min(ys), "x1": max(xs), "y1": max(ys), "text": text, "score": score})
+        boxes.append(
+            {
+                "x0": min(xs),
+                "y0": min(ys),
+                "x1": max(xs),
+                "y1": max(ys),
+                "text": text,
+                "score": score,
+            }
+        )
     return boxes
 
 
@@ -514,17 +546,27 @@ def _join_line_blocks(boxes: list[dict], width, height) -> list[dict]:  # noqa: 
         )
         if joins:
             last["lines"].append(b["text"])
-            last["words"] += _line_words(b["text"], b["x0"], b["y0"], b["x1"], b["y1"], width, height)
+            last["words"] += _line_words(
+                b["text"], b["x0"], b["y0"], b["x1"], b["y1"], width, height
+            )
             last["scores"].append(b["score"])
             last["heights"].append(line_h)
             last["x0"], last["y0"] = min(last["x0"], b["x0"]), min(last["y0"], b["y0"])
             last["x1"], last["y1"] = max(last["x1"], b["x1"]), max(last["y1"], b["y1"])
             last["line_h"] = line_h
         else:
-            blocks.append({
-                **b, "lines": [b["text"]], "scores": [b["score"]], "heights": [line_h], "line_h": line_h,
-                "words": _line_words(b["text"], b["x0"], b["y0"], b["x1"], b["y1"], width, height),
-            })
+            blocks.append(
+                {
+                    **b,
+                    "lines": [b["text"]],
+                    "scores": [b["score"]],
+                    "heights": [line_h],
+                    "line_h": line_h,
+                    "words": _line_words(
+                        b["text"], b["x0"], b["y0"], b["x1"], b["y1"], width, height
+                    ),
+                }
+            )
     return blocks
 
 
@@ -533,7 +575,11 @@ def _block_regions(blocks: list[dict], median_height, width, height) -> list[dic
     for block in blocks:
         block_heights = sorted(block["heights"])
         block_median = block_heights[len(block_heights) // 2]
-        kind = "heading" if median_height and block_median >= median_height * REGION_HEADING_RATIO else "text"
+        kind = (
+            "heading"
+            if median_height and block_median >= median_height * REGION_HEADING_RATIO
+            else "text"
+        )
         regions.append(
             {
                 "index": len(regions),
@@ -611,9 +657,7 @@ def engine_status() -> dict:
         "binary": binary,
         "package": package,
         "version": tesseract_version() if binary else "",
-        "languages": [
-            {"code": code, "name": LANGUAGE_NAMES.get(code, code)} for code in languages
-        ],
+        "languages": [{"code": code, "name": LANGUAGE_NAMES.get(code, code)} for code in languages],
         "language": chosen,
         "language_note": note,
         "reason": reason,
@@ -906,8 +950,17 @@ def extract_regions(image_path: Path, choice: str = "") -> dict | None:
         heights.append(word_h)
         block = blocks.setdefault(
             key,
-            {"words": [], "confidences": [], "x0": left, "y0": top, "x1": left, "y1": top,
-             "line": int(data["line_num"][i]), "heights": [], "boxes": []},
+            {
+                "words": [],
+                "confidences": [],
+                "x0": left,
+                "y0": top,
+                "x1": left,
+                "y1": top,
+                "line": int(data["line_num"][i]),
+                "heights": [],
+                "boxes": [],
+            },
         )
         #: A newline where Tesseract says the line changed, so a paragraph
         #: comes back as a paragraph. Joining every word with a space turned
@@ -957,7 +1010,9 @@ def extract_regions(image_path: Path, choice: str = "") -> dict | None:
     return {"width": width, "height": height, "regions": regions, "source": "tesseract"}
 
 
-def _word_box(text: str, left: float, top: float, w: float, h: float, width: float, height: float) -> dict:
+def _word_box(
+    text: str, left: float, top: float, w: float, h: float, width: float, height: float
+) -> dict:
     """One word where it sits, normalised like a region's box: what the
     workspace's Live Text layer positions over the page (WORLD_CLASS_PLAN 28.4
     row 7), so a drag across the picture selects the words themselves."""
@@ -970,7 +1025,9 @@ def _word_box(text: str, left: float, top: float, w: float, h: float, width: flo
     }
 
 
-def _line_words(text: str, x0: float, y0: float, x1: float, y1: float, width: float, height: float) -> list[dict]:
+def _line_words(
+    text: str, x0: float, y0: float, x1: float, y1: float, width: float, height: float
+) -> list[dict]:
     """RapidOCR boxes lines, not words: each word gets the slice of its line
     its characters take, which is close for the proportional text of a page
     and keeps a selection in reading order."""
@@ -997,7 +1054,7 @@ def regions_from_reading(text: str) -> list[dict]:
     """Split a page's *reading* into typed blocks, with no image involved.
 
     **Why this exists: "the regions dont work without tesseract but surely
-    there's a better way."** They did not, and the fallback said so honestly, 
+    there's a better way."** They did not, and the fallback said so honestly,
     one region covering the whole page and a message telling you to go install
     a binary. That is a correct answer to the wrong question. This app's
     primary reader is a vision model, not Tesseract (see `read_page`), so on
@@ -1043,9 +1100,7 @@ def regions_from_reading(text: str) -> list[dict]:
 
 def _mostly_bullets(lines: list[str]) -> bool:
     """Bullets, numbers, or checkboxes on the majority of lines."""
-    bulleted = sum(
-        bool(re.match(r"^\s*(?:[-*+\u2022]|\d+[.)])\s+", line)) for line in lines
-    )
+    bulleted = sum(bool(re.match(r"^\s*(?:[-*+\u2022]|\d+[.)])\s+", line)) for line in lines)
     return bool(lines) and bulleted >= max(2, len(lines) - 1)
 
 
@@ -1067,7 +1122,7 @@ def _reading_block_kind(body: str) -> str:
     lines = [line for line in body.splitlines() if line.strip()]
     first = lines[0].strip() if lines else ""
 
-    #: A fenced block, or a run of lines that are all indented four spaces, 
+    #: A fenced block, or a run of lines that are all indented four spaces,
     #: the two ways every markdown reader writes code.
     if first.startswith("```") or all(line.startswith("    ") for line in lines):
         return "code"
@@ -1106,43 +1161,7 @@ def _hand_set_count(upload_id: int) -> int:
         return _hand_sets.get(upload_id, 0)
 
 
-def _extract_private(upload_id: int, image_path: Path, handed: tuple[str, str] | None) -> None:
-    """Tesseract's read of a private space's picture (L-world-class-671): as the
-    session that handed it over, only while that session has the space open
-    (`sealed_files.for_background`), written through the ORM so the sealing
-    hook encrypts it. Only Tesseract borrows the session: a vision model never
-    reads a private space but from a chat inside it (SECURITY.md T10)."""
-    deps = importlib.import_module("tessellate.core.deps")
-    from tessellate.core import sealed_files
-    from tessellate.core.database import MediaUpload
-
-    token, space = handed or (None, None)
-    if token is None:
-        return  # no session: the viewer reads it
-    try:
-        with sealed_files.for_background(image_path, token) as (copy, check):
-            with deps.get_db().session() as session:
-                upload = session.get(MediaUpload, upload_id)
-                if upload is None or upload.ocr_text or upload.workspace_id != space:
-                    return
-            text = extract_text(copy)
-            if not text:
-                return
-            check()
-            with deps.get_db().session() as session:
-                upload = session.get(MediaUpload, upload_id)
-                if upload is None or upload.ocr_text:
-                    return
-                upload.ocr_text = text
-                check()  # immediately before the commit
-                session.commit()
-    except sealed_files.SealedError:
-        logger.info("a private space's picture was left unread: the space closed")
-
-
-def extract_and_store(
-    upload_id: int, image_path: Path, queued_at: int | None = None, handed: tuple[str, str] | None = None
-) -> None:
+def extract_and_store(upload_id: int, image_path: Path, queued_at: int | None = None) -> None:
     """Runs OCR synchronously and writes the result onto the `MediaUpload`
     row if any text was found. Split out from `extract_in_background` below
     so tests can call this directly without waiting on a real thread.
@@ -1156,11 +1175,8 @@ def extract_and_store(
     commit), so the picture is read once, by the better reader available.
     """
     deps = importlib.import_module("tessellate.core.deps")
-    from tessellate.core import sealed_files
     from tessellate.core.database import MediaUpload
 
-    if sealed_files.is_sealed(image_path):
-        return _extract_private(upload_id, image_path, handed)
     with deps.get_db().session() as session:
         upload = session.get(MediaUpload, upload_id)
         if upload is None or upload.ocr_text:
@@ -1169,7 +1185,9 @@ def extract_and_store(
         if deps.get_model_manager().resolve_vision_model(deps.get_ollama()):
             return
     except Exception:  # noqa: BLE001  # no backend reachable: Tesseract is the reader
-        logger.debug("extract_and_store: no backend reachable: Tesseract is the reader", exc_info=True)
+        logger.debug(
+            "extract_and_store: no backend reachable: Tesseract is the reader", exc_info=True
+        )
         pass
     text = extract_text(image_path)
     if not text:
@@ -1181,7 +1199,7 @@ def extract_and_store(
     # exists on PATH.
     #
     # `deps` specifically goes through `importlib` rather than an `import`
-    # statement, because a statement is what CodeQL py/cyclic-import counts, 
+    # statement, because a statement is what CodeQL py/cyclic-import counts,
     # deferring it into the function body does not clear the finding, only
     # dropping the statement does (`entry/manager.py` records the same). The
     # cycle here is `ai.embeddings -> core.extras -> core.ocr -> core.deps ->
@@ -1201,15 +1219,20 @@ def extract_and_store(
         session.commit()
 
 
-def extract_in_background(upload_id: int, image_path: Path, handed: tuple[str, str] | None = None) -> None:
+def extract_in_background(upload_id: int, image_path: Path) -> None:
     """Fire-and-forget: never blocks the `POST /media/upload` response.
     Tesseract can take a second or two per image, and the upload itself is
     already done by the time this runs, the same "don't make the caller
     wait for something that isn't the point of the request" reasoning as
     `ai/embeddings.py`'s background reinstall-and-retry."""
     jobs.enqueue(
-        "ocr", extract_and_store, upload_id, image_path, _hand_set_count(upload_id), handed,
-        name=image_path.name, dedupe_key=("ocr", upload_id),
+        "ocr",
+        extract_and_store,
+        upload_id,
+        image_path,
+        _hand_set_count(upload_id),
+        name=image_path.name,
+        dedupe_key=("ocr", upload_id),
     )
 
 
@@ -1234,7 +1257,9 @@ vault.ended_hooks.append(forget_sessions)
 spacelock.shut_hooks.append(forget_sessions)
 
 
-def extract_private_in_background(upload_id: int, image_path: Path, workspace_id: str | None) -> bool:
+def extract_private_in_background(
+    upload_id: int, image_path: Path, workspace_id: str | None
+) -> bool:
     """Queue a sealed picture's Tesseract read as the requesting session.
     False (nothing queued, nothing remembered) when this request holds no
     granted session: the picture then waits as it always did."""
@@ -1243,7 +1268,12 @@ def extract_private_in_background(upload_id: int, image_path: Path, workspace_id
         return False
     _HANDED[upload_id] = (token, workspace_id)
     jobs.enqueue(
-        "ocr", extract_private_and_store, upload_id, image_path, name=image_path.name, dedupe_key=("ocr", upload_id)
+        "ocr",
+        extract_private_and_store,
+        upload_id,
+        image_path,
+        name=image_path.name,
+        dedupe_key=("ocr", upload_id),
     )
     return True
 
@@ -1312,7 +1342,9 @@ _BINARY_INSTALL_COMMANDS: dict[str, list[tuple[str, list[str]]]] = {
 BINARY_INSTALL_TIMEOUT = 90
 
 
-def _binary_install_attempt(attempt: list[str], timeout: int, manager_name: str) -> tuple[bool, str]:
+def _binary_install_attempt(
+    attempt: list[str], timeout: int, manager_name: str
+) -> tuple[bool, str]:
     """One try at the install command: (installed, the error to remember or "")."""
     try:
         result = subprocess.run(  # noqa: S603  # fixed args from the table above, no shell
@@ -1367,7 +1399,7 @@ def attempt_binary_install(timeout: int = BINARY_INSTALL_TIMEOUT) -> tuple[bool,
             "INSTALL.md)."
         )
 
-    # Linux package managers need root. Tried as-is first (already root: 
+    # Linux package managers need root. Tried as-is first (already root:
     # common inside a container) and, only if that's not the case, once
     # more through `sudo -n`, which fails immediately rather than prompting
     # for a password this non-interactive process has no way to answer,

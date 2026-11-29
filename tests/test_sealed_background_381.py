@@ -43,10 +43,15 @@ def signed_in(client):
 
 
 def _recording(client):
-    made = client.post("/recordings", json={"title": "standup", "mime": "audio/webm"}, headers=client.space)
+    made = client.post(
+        "/recordings", json={"title": "standup", "mime": "audio/webm"}, headers=client.space
+    )
     rid = made.json()["id"]
     got = client.post(
-        f"/recordings/{rid}/chunk", files={"file": ("c", WEBM + SECRET, "audio/webm")}, data={"at": "0"}, headers=client.space
+        f"/recordings/{rid}/chunk",
+        files={"file": ("c", WEBM + SECRET, "audio/webm")},
+        data={"at": "0"},
+        headers=client.space,
     )
     assert got.status_code == 200, got.text
     client.post(f"/recordings/{rid}/finish", json={"duration_ms": 9000}, headers=client.space)
@@ -57,15 +62,21 @@ def _raw_segments(rid):
     from sqlalchemy import text
 
     with deps.get_db().engine.connect() as conn:
-        return conn.execute(text("SELECT segments FROM recordings WHERE id = :i"), {"i": rid}).scalar()
+        return conn.execute(
+            text("SELECT segments FROM recordings WHERE id = :i"), {"i": rid}
+        ).scalar()
 
 
 def _left_in_tmp():
     root = deps.get_config().data_dir / "tmp"
-    return sorted(p.name for p in root.glob(sealed_files.OPEN_PREFIX + "*")) if root.is_dir() else []
+    return (
+        sorted(p.name for p in root.glob(sealed_files.OPEN_PREFIX + "*")) if root.is_dir() else []
+    )
 
 
-def test_a_sealed_recording_is_transcribed_in_the_background_and_kept_sealed(signed_in, monkeypatch):
+def test_a_sealed_recording_is_transcribed_in_the_background_and_kept_sealed(
+    signed_in, monkeypatch
+):
     client = signed_in
     heard = []
 
@@ -89,7 +100,9 @@ def test_a_sealed_recording_is_transcribed_in_the_background_and_kept_sealed(sig
     assert _left_in_tmp() == []
 
 
-def test_locking_the_space_mid_run_stops_it_keeps_nothing_and_removes_the_copy(signed_in, monkeypatch):
+def test_locking_the_space_mid_run_stops_it_keeps_nothing_and_removes_the_copy(
+    signed_in, monkeypatch
+):
     client = signed_in
     first_out, go_on = threading.Event(), threading.Event()
 
@@ -110,7 +123,9 @@ def test_locking_the_space_mid_run_stops_it_keeps_nothing_and_removes_the_copy(s
     assert locked.status_code == 200, locked.text
     go_on.set()
     assert recordings.wait_transcription(rid, 5)
-    run = client.get(f"/recordings/{rid}").json().get("transcription") or recordings.transcription_of(rid)
+    run = client.get(f"/recordings/{rid}").json().get(
+        "transcription"
+    ) or recordings.transcription_of(rid)
     assert run["state"] == "failed"
     assert run.get("error") == sealed_files.BACKGROUND_LOCKED_DETAIL
     assert _raw_segments(rid) in (None, "", "[]")
@@ -155,7 +170,9 @@ def _attach_held(client, monkeypatch):
     monkeypatch.setattr(docreader.jobs, "enqueue", lambda *a, **k: 0)
     note = client.post("/entries", json={"content": "host note"}, headers=client.space).json()
     made = client.post(
-        f"/entries/{note['id']}/files", files={"file": ("plan.txt", SECRET, "text/plain")}, headers=client.space
+        f"/entries/{note['id']}/files",
+        files={"file": ("plan.txt", SECRET, "text/plain")},
+        headers=client.space,
     )
     assert made.status_code == 201, made.text
     return made.json()["attachments"][-1]["id"]
@@ -167,7 +184,9 @@ def _ocr_of(aid, token=None):
     from tessellate.core.database import Attachment, impersonate_workspace
 
     with deps.get_db().engine.connect() as conn:
-        raw = conn.execute(text("SELECT ocr_text FROM attachments WHERE id = :i"), {"i": aid}).scalar()
+        raw = conn.execute(
+            text("SELECT ocr_text FROM attachments WHERE id = :i"), {"i": aid}
+        ).scalar()
     if token is None:
         return raw, None
     session = deps.get_db().session()
@@ -186,7 +205,9 @@ def _off_request(fn, *args):
     return out
 
 
-def test_a_sealed_attachment_is_read_in_the_background_and_its_text_kept_sealed(signed_in, monkeypatch):
+def test_a_sealed_attachment_is_read_in_the_background_and_its_text_kept_sealed(
+    signed_in, monkeypatch
+):
     from tessellate.ai import docreader
 
     client = signed_in
@@ -265,7 +286,9 @@ def test_a_lock_at_the_last_step_before_the_write_keeps_nothing(signed_in, monke
     _failed_closed(_start(client, rid), rid)
 
 
-def test_a_private_run_is_never_named_by_the_model_nor_reads_the_meeting_note(signed_in, monkeypatch):
+def test_a_private_run_is_never_named_by_the_model_nor_reads_the_meeting_note(
+    signed_in, monkeypatch
+):
     """Finding 2 (SECURITY.md T28, T10): the utility model never reads a
     private transcript in the background; an ordinary space's still is."""
     from tessellate.api import routes_recordings
@@ -279,13 +302,17 @@ def test_a_private_run_is_never_named_by_the_model_nor_reads_the_meeting_note(si
 
     _whisper(monkeypatch)
     monkeypatch.setattr(routes_recordings.deps, "get_ollama", lambda: Running())
-    monkeypatch.setattr(routes_recordings.speakers, "label", lambda segs, *a, **k: named.append(len(segs)) or segs)
+    monkeypatch.setattr(
+        routes_recordings.speakers, "label", lambda segs, *a, **k: named.append(len(segs)) or segs
+    )
     monkeypatch.setattr(routes_recordings, "_people_at", lambda *a: read.append(1) or [])
     rid = _recording(client)
     assert _start(client, rid)["state"] == "done"
     assert named == [] and read == []
     ordinary = client.post("/recordings", json={"title": "open", "mime": "audio/webm"}).json()["id"]
-    client.post(f"/recordings/{ordinary}/chunk", files={"file": ("c", WEBM, "audio/webm")}, data={"at": "0"})
+    client.post(
+        f"/recordings/{ordinary}/chunk", files={"file": ("c", WEBM, "audio/webm")}, data={"at": "0"}
+    )
     client.post(f"/recordings/{ordinary}/finish", json={"duration_ms": 9000})
     got = client.post(f"/recordings/{ordinary}/transcribe/start")
     assert got.status_code == 202, got.text
@@ -408,7 +435,10 @@ def test_a_sealed_recording_outside_a_private_space_is_refused_up_front(signed_i
     monkeypatch.setattr(voice, "whisper_available", lambda: True)
     rid = _recording(client)
     with deps.get_db().engine.begin() as conn:
-        conn.execute(text("UPDATE spaces SET is_private = 0 WHERE id = :s"), {"s": client.space["X-Workspace-ID"]})
+        conn.execute(
+            text("UPDATE spaces SET is_private = 0 WHERE id = :s"),
+            {"s": client.space["X-Workspace-ID"]},
+        )
     got = client.post(f"/recordings/{rid}/transcribe/start", headers=client.space)
     assert got.status_code == 409, got.text
     assert got.json()["detail"] == routes_recordings.SEALED_OUTSIDE_PRIVATE
@@ -558,13 +588,18 @@ def test_a_job_handed_for_space_a_does_not_read_a_file_now_in_space_b(signed_in,
     assert other.status_code == 200, other.text
     aid = _attach_held(client, monkeypatch)
     with deps.get_db().engine.begin() as conn:
-        conn.execute(text("UPDATE attachments SET workspace_id = :s WHERE id = :i"), {"s": other.json()["id"], "i": aid})
+        conn.execute(
+            text("UPDATE attachments SET workspace_id = :s WHERE id = :i"),
+            {"s": other.json()["id"], "i": aid},
+        )
     _off_request(docreader.read_document_and_store, aid)
     assert _ocr_of(aid)[0] is None
     assert aid not in docreader._HANDED
 
 
-def test_a_handed_token_is_dropped_when_the_read_fails_and_on_lock_and_sign_out(signed_in, monkeypatch):
+def test_a_handed_token_is_dropped_when_the_read_fails_and_on_lock_and_sign_out(
+    signed_in, monkeypatch
+):
     """Finding 5: a handed token never outlives its read, its door or its session."""
     from tessellate.ai import docreader
 
@@ -622,7 +657,9 @@ def test_a_lock_between_the_voices_and_the_commit_writes_no_labels(signed_in, mo
     assert _left_in_tmp() == []
 
 
-def test_a_step_that_fails_after_the_watcher_removed_the_copy_shows_the_locked_line(signed_in, monkeypatch):
+def test_a_step_that_fails_after_the_watcher_removed_the_copy_shows_the_locked_line(
+    signed_in, monkeypatch
+):
     """The door shut, the watcher removed the plain copy, and the step then
     died of the missing file: the person reads the locked sentence, not the
     step's own error."""
@@ -654,7 +691,9 @@ def test_a_step_that_fails_after_the_watcher_removed_the_copy_shows_the_locked_l
     _failed_closed(run, rid)
 
 
-def test_any_other_runtime_error_is_a_fixed_sentence_and_only_logged(signed_in, monkeypatch, caplog):
+def test_any_other_runtime_error_is_a_fixed_sentence_and_only_logged(
+    signed_in, monkeypatch, caplog
+):
     """A RuntimeError from the model (not this module's, nor the speech
     module's own sentence) never reaches the person: a fixed line, the text
     in the log."""
@@ -741,7 +780,9 @@ def test_a_generated_recording_in_a_private_space_is_written_sealed_670(signed_i
     with vault.request_scope(token):
         who = vault.requester()
     assert who == token
-    rid = recording_make.save_generated("brief", wav, [], derived="brief", workspace=space, token=who)
+    rid = recording_make.save_generated(
+        "brief", wav, [], derived="brief", workspace=space, token=who
+    )
     with deps.get_db().session() as db:
         row = db.get(Recording, rid)
         path = recordings.path_of(row)
@@ -758,7 +799,9 @@ def test_a_generated_recording_for_a_closed_private_space_is_refused_670(signed_
     spacelock.close_all()
     before = sorted(p.name for p in recordings.directory().glob("*"))
     with pytest.raises(sealed_files.SealedLocked):
-        recording_make.save_generated("brief", _wav(), [], derived="brief", workspace=space, token=None)
+        recording_make.save_generated(
+            "brief", _wav(), [], derived="brief", workspace=space, token=None
+        )
     assert sorted(p.name for p in recordings.directory().glob("*")) == before
 
 
@@ -771,7 +814,9 @@ def test_an_imported_attachment_for_a_private_space_is_written_sealed_670(signed
     space = client.space["X-Workspace-ID"]
     token = client.headers["X-Auth-Token"]
     uploads = deps.get_config().uploads_dir
-    note = SimpleNamespace(record={"attachments": [{"file": "a.txt", "filename": "a.txt"}]}, files={"a.txt": SECRET})
+    note = SimpleNamespace(
+        record={"attachments": [{"file": "a.txt", "filename": "a.txt"}]}, files={"a.txt": SECRET}
+    )
     entry = SimpleNamespace(id=1, workspace_id=space)
     with vault.request_scope(token), deps.get_db().session() as db:
         export_folder._write_attachments(db, entry, note, uploads)
@@ -829,10 +874,21 @@ def _private_picture(client, monkeypatch):
     from tessellate.core import ocr
 
     seen = []
-    monkeypatch.setattr(ocr, "extract_text", lambda path, choice="": (seen.append(Path(path).read_bytes()), "locker 4715")[1])
+    monkeypatch.setattr(
+        ocr,
+        "extract_text",
+        lambda path, choice="": (seen.append(Path(path).read_bytes()), "locker 4715")[1],
+    )
     queued = []
-    monkeypatch.setattr(ocr, "extract_in_background", lambda uid, path, handed=None: queued.append((uid, path, handed)))
-    made = client.post("/media/upload", files={"file": ("p.png", PNG, "image/png")}, data={"direct": "true"}, headers=client.space)
+    monkeypatch.setattr(
+        ocr.jobs, "enqueue", lambda kind, fn, *args, **kw: queued.append((kind, fn, args)) or 0
+    )
+    made = client.post(
+        "/media/upload",
+        files={"file": ("p.png", PNG, "image/png")},
+        data={"direct": "true"},
+        headers=client.space,
+    )
     assert made.status_code == 200, made.text
     return made.json()["id"], seen, queued
 
@@ -843,10 +899,13 @@ def test_a_private_space_picture_is_read_by_tesseract_as_the_session_671(signed_
 
     client = signed_in
     uid, seen, queued = _private_picture(client, monkeypatch)
-    assert len(queued) == 1 and queued[0][2][0] == client.headers["X-Auth-Token"]
-    _uid, path, handed = queued[0]
+    #: The hand-over is in memory (ocr._HANDED): the queued job carries the upload id and the
+    #: path and never the session, so no jobs row can hold a token (L-world-class-671, T28).
+    assert len(queued) == 1 and client.headers["X-Auth-Token"] not in repr(queued)
+    assert uid in ocr._HANDED
+    _kind, fn, (_uid, path) = queued[0]
     assert sealed_files.is_sealed(path)
-    ocr.extract_and_store(uid, path, None, handed)
+    fn(uid, path)
     assert seen == [PNG]  # Tesseract saw the plain bytes, from a temp copy
     assert _left_in_tmp() == []
     with deps.get_db().session() as db:
@@ -856,14 +915,13 @@ def test_a_private_space_picture_is_read_by_tesseract_as_the_session_671(signed_
 
 
 def test_a_private_space_picture_is_not_read_once_the_door_shuts_671(signed_in, monkeypatch):
-    from tessellate.core import ocr
     from tessellate.core.database import MediaUpload
 
     client = signed_in
     uid, seen, queued = _private_picture(client, monkeypatch)
-    _uid, path, handed = queued[0]
+    _kind, fn, (_uid, path) = queued[0]
     spacelock.close_all()
-    ocr.extract_and_store(uid, path, None, handed)
+    fn(uid, path)
     assert seen == []
     assert _left_in_tmp() == []
     client.post("/private-spaces/unlock", json={"secret": PASSWORD})
