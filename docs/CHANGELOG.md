@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Board library, board history and file routes hold no ORM calls: their queries, adds and deletes moved to `repo/board_library.py`, `repo/whiteboard.py` and `repo/uploads.py` (routes_*.py 109 to 64, api/*.py 282 to 237, cap lowered to 237; L-world-class-907).
 - Architecture lints (L-world-class-905, 906, 909, 910, 911): no function under `src` is over 150 lines (the seed is empty; was K25); schema DDL (`create_all`, CREATE, ALTER, DROP) is written only by `core/database.py`, `database_manager.py`, `database_indexes.py` and `search/index.py`, so the L794 keep-both rule cannot grow a third path; a thread, pool or timer starts only in `core/jobs.py` and seven named exceptions; the composer never imports the api and its edge (60 outside importers, 63 modules reached, 63 dependencies) may only fall; file-size caps sit 2 percent over each length instead of a tenth (20,143 lines of slack to 4,465).
 - Frontend scope cap lowered to the measured 6,659 names (L-world-class-908; 32 of slack).
 - Chat: a sentence the model cites by its `[Sn]` id that the similarity pass also grounded keeps the cited mark, instead of being dropped as a duplicate
