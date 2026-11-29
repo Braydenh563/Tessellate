@@ -525,6 +525,29 @@ def test_a_thumb_bar_rides_the_keyboard_inset_it_did_not_measure() -> None:
         )
 
 
+def test_the_phone_format_bar_fits_a_360_wide_phone() -> None:
+    """Eight 44px targets are 352px; the bar's gaps and padding took it to 393.
+
+    Measured at 360 by `doctoolbarfit.js`: "Insert something" ended at 386, 26px
+    past the edge. The 44px floor stays, so the bar drops the gaps and the side
+    padding (`justify-content: space-around` spreads what is left).
+    """
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    start = html.index('id="doc-phone-bar"')
+    bar = html[start : html.index("</div>", start)]
+    buttons = [b for b in re.findall(r"<button[^>]*>", bar) if "doc-code-key" not in b]
+    buttons = len(buttons)
+    assert buttons * 44 <= 360, f"{buttons} targets of 44px cannot fit a 360px bar"
+    rule = next(
+        body for path in [ROOT / "frontend" / "css" / "09-editor.css"]
+        for selector, body in _rules(path.read_text(encoding="utf-8"))
+        if _leading_name(selector) == ".thumb-bar" and "position: fixed" in body
+    )
+    assert re.search(r"gap:\s*0\b", rule) and "padding: var(--space-1) 0;" in rule, (
+        "the thumb bar keeps a gap or side padding the 44px targets have no room for"
+    )
+
+
 def test_no_inline_style_attributes_in_the_page() -> None:
     """The CSP rejects them silently (CLAUDE.md, section 6, shape 4)."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")

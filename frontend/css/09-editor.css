@@ -686,10 +686,14 @@
   right: 0;
   bottom: 0;
   z-index: 60;
-  gap: var(--space-1);
+  /* No gap and no side padding: eight 44px targets are 352px, and the old
+     4px gaps plus 6px sides made the bar 393, so at 360 "Insert something"
+     ended 26px past the edge (doctoolbarfit.js). `space-around` spreads what
+     is left, so a wider phone looks as it did. */
+  gap: 0;
   justify-content: space-around;
   align-items: center;
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-1) 0;
   padding-bottom: max(
     var(--space-1),
     env(keyboard-inset-height, 0px),
