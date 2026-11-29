@@ -171,8 +171,17 @@ def with_cited(answer: str, grounding: list[dict], scrubber, allowed: set[int]) 
     """The rows the model's own `[Sn]` marks name, beside the similarity rows,
     in answer order; a mark is the model's word for which sentence it used,
     so it counts even where the words drifted."""
-    have = {(row["sentence"], row["note_id"]) for row in grounding}
-    cited = [row for row in rows(answer, scrubber) if row["note_id"] in allowed and (row["sentence"], row["note_id"]) not in have]
+    have = {(row["sentence"], row["note_id"]): row for row in grounding}
+    cited: list[dict] = []
+    for row in rows(answer, scrubber):
+        if row["note_id"] not in allowed:
+            continue
+        same = have.get((row["sentence"], row["note_id"]))
+        if same is not None:
+            #: The similarity pass found it too; the row still says the model cited it.
+            same["cited"] = row["cited"]
+        else:
+            cited.append(row)
     if not cited:
         return grounding
     return sorted([*grounding, *cited], key=lambda row: answer.find(row["sentence"]))
