@@ -120,27 +120,39 @@ def _board_events(db: Session, board_id: int | None, current: dict[str, object])
     #: (a compacted row names nothing: before any board is named, it waits for
     #: the first one that is).
     for key, rows in list(out.items()):
-        kept, where, waiting = [], None, []
-        for row in rows:
-            payload = row.payload or {}
-            named = False
-            for side in ("after", "before"):
-                value = payload.get(side)
-                if isinstance(value, dict) and "board_id" in value:
-                    where, named = value["board_id"], True
-                    break
-            if not named and where is None and not kept:
-                waiting.append(row)
-                continue
-            if where == board_id:
-                kept.extend(waiting)
-                kept.append(row)
-            waiting = []
+        kept = _on_this_board(rows, board_id)
         if kept:
             out[key] = kept
         else:
             del out[key]
     return out
+
+
+def _named_board(row: AuditLog) -> tuple[bool, object]:
+    """(whether the event's payload names a board, which): the after side first, then the before."""
+    payload = row.payload or {}
+    for side in ("after", "before"):
+        value = payload.get(side)
+        if isinstance(value, dict) and "board_id" in value:
+            return True, value["board_id"]
+    return False, None
+
+
+def _on_this_board(rows: list[AuditLog], board_id: int | None) -> list[AuditLog]:
+    """The events of one item's log that belong to this board."""
+    kept, where, waiting = [], None, []
+    for row in rows:
+        named, found = _named_board(row)
+        if named:
+            where = found
+        if not named and where is None and not kept:
+            waiting.append(row)
+            continue
+        if where == board_id:
+            kept.extend(waiting)
+            kept.append(row)
+        waiting = []
+    return kept
 
 
 def _begins(row: AuditLog) -> bool:

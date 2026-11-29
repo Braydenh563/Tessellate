@@ -846,6 +846,31 @@ _PATH_TOKEN = re.compile(r"[MmLlCcQqTtSsHhVvAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE
 _ARGS = {"M": 2, "L": 2, "T": 2, "C": 6, "S": 4, "Q": 4, "H": 1, "V": 1, "A": 7, "Z": 0}
 
 
+def _path_num(v: float) -> str:
+    text = f"{v:.2f}".rstrip("0").rstrip(".")
+    return text if text not in ("-0", "") else "0"
+
+
+def _map_path_args(cmd: str, args: list[float], sx: float, sy: float, dx: float, dy: float) -> list[str]:
+    """One command's numbers, scaled and (when absolute) moved; arc radii scale, flags stay."""
+    num = _path_num
+    rel = cmd.islower()
+    up = cmd.upper()
+    if up == "A":
+        rx, ry, rot, large, sweep, x, y = args
+        px, py = (x * sx, y * sy) if rel else (x * sx + dx, y * sy + dy)
+        return [num(abs(rx * sx)), num(abs(ry * sy)), num(rot), str(int(large)), str(int(sweep)), num(px), num(py)]
+    if up == "H":
+        return [num(args[0] * sx if rel else args[0] * sx + dx)]
+    if up == "V":
+        return [num(args[0] * sy if rel else args[0] * sy + dy)]
+    out: list[str] = []
+    for k in range(0, len(args), 2):
+        x, y = args[k], args[k + 1]
+        out += [num(x * sx), num(y * sy)] if rel else [num(x * sx + dx), num(y * sy + dy)]
+    return out
+
+
 def transform_path(d: str, sx: float = 1.0, sy: float = 1.0, dx: float = 0.0, dy: float = 0.0) -> str:
     """A path scaled about the origin then moved: absolute points map, relative
     ones scale, arc radii scale. The board's grammar (whiteboard.js's
@@ -854,10 +879,6 @@ def transform_path(d: str, sx: float = 1.0, sy: float = 1.0, dx: float = 0.0, dy
     out: list[str] = []
     i = 0
     cmd = None
-
-    def num(v: float) -> str:
-        text = f"{v:.2f}".rstrip("0").rstrip(".")
-        return text if text not in ("-0", "") else "0"
 
     while i < len(tokens):
         tok = tokens[i]
@@ -878,20 +899,7 @@ def transform_path(d: str, sx: float = 1.0, sy: float = 1.0, dx: float = 0.0, dy
             i += 1
         if len(args) < n:
             break
-        rel = cmd.islower()
-        up = cmd.upper()
-        if up == "A":
-            rx, ry, rot, large, sweep, x, y = args
-            px, py = (x * sx, y * sy) if rel else (x * sx + dx, y * sy + dy)
-            out += [num(abs(rx * sx)), num(abs(ry * sy)), num(rot), str(int(large)), str(int(sweep)), num(px), num(py)]
-        elif up == "H":
-            out.append(num(args[0] * sx if rel else args[0] * sx + dx))
-        elif up == "V":
-            out.append(num(args[0] * sy if rel else args[0] * sy + dy))
-        else:
-            for k in range(0, n, 2):
-                x, y = args[k], args[k + 1]
-                out += [num(x * sx), num(y * sy)] if rel else [num(x * sx + dx), num(y * sy + dy)]
+        out += _map_path_args(cmd, args, sx, sy, dx, dy)
         # A repeated pair after M is an implicit L.
         if cmd == "M":
             cmd = "L"
