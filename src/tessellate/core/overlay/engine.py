@@ -105,6 +105,7 @@ from .engine_frames import FramesMixin
 from .engine_input import InputMixin
 from .engine_nap import NapMixin
 from .engine_roam import RoamMixin
+from .engine_spells import SpellsMixin
 from .engine_touch import TouchMixin
 
 #: Not touched for this long: sits, then sleeps. Ten and twenty minutes (the owner's
@@ -114,7 +115,7 @@ IDLE_SIT = 600.0
 IDLE_SLEEP = 1200.0
 
 
-class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMixin, DeskActsMixin, TouchMixin):
+class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMixin, DeskActsMixin, SpellsMixin, TouchMixin):
     def __init__(
         self,
         size: tuple[int, int],
@@ -226,6 +227,7 @@ class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMix
         self.squash_at = -math.inf  # when a thrown floater last came to rest
         self.shift_at = -math.inf  # when a sit or a sleep last shifted its weight (A4)
         self.kick = 0.0  # the change of turn rate a contact has still to pay out (`_spin`)
+        self.bounce_k = BOUNCE_DAMP  # this throw's wall and ceiling give (`_start_fly` draws it)
         self.omega = 0.0  # a thrown figure's turn rate, rad/s
         self.right_t = 0.0  # seconds it has been righting itself
         self.grounded = False  # a walker's tumble that has reached the floor
@@ -1167,6 +1169,8 @@ class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMix
     def _begin_spell(self, now: float) -> None:
         """Choose the next spell by the hour and the mood and go to its spot (a seen move, never a long walk), or start
         it where it is when that is spot enough."""
+        if self._perch_spell(now):  # on a window top: a spell up there at its edge spot (engine_spells.py)
+            return
         used = pr.used_by_kind(self.spells, now)  # INBOX 1834: each kind held to its share of a while
         name = pr.pick_spell(self.rng, self.hour, self.mind.mood(now, self.hour), [s[0] for s in self.spells[-2:]], used)
         length = min(pr.length_of(self.rng, name), pr.left_of(name, used))
@@ -1406,7 +1410,7 @@ class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMix
         if act == "hang" and self._dest_repeats("hang"):
             return True
         if act == "spell":
-            return up or self._spell_shut(now)
+            return self._spell_blocked(up) or self._spell_shut(now)
         return act == "stroll" and up
 
     def _no_spell(self) -> bool:
@@ -1438,22 +1442,13 @@ class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMix
         if act != "spell":
             self.spell = None
         self.spell_gap = act == "spell"  # the next thing is a short act at the spell's spot (`_spell_gap_act`)
-        if act == "spell":
-            self._begin_spell(now)
-        elif act == "stroll":
-            self._stroll(now)
-        elif act == "trip":
-            self._start_trip(now)
-        elif act == "hang":
-            self._hang(now)
-        elif act == "peek":
-            self._peek(now)
-        elif act == "climb":
-            self._climb(now)
+        moves = {"spell": self._begin_spell, "stroll": self._stroll, "trip": self._start_trip, "hang": self._hang, "peek": self._peek, "climb": self._climb}
+        if act in moves:
+            moves[act](now)
         elif act == "sleep":
             self._enter("sleep", now)
         else:
-            self._start_act(self.mind.pick(self.rng, now, self.gait, self.hour, "perch" if rested else ""), now)
+            self._start_act(self.mind.pick(self.rng, now, self.gait, self.hour, "perch" if rested else ("gap" if act == "gap" else "")), now)
 
     # --- asked from the menu (INBOX 1670, row C) ----------------------------------------------
 
@@ -1998,13 +1993,14 @@ class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMix
         k = self._scale()
         frame = self._frame(now)
         x, y, _clip = self._display(frame)
-        left, top, right, bottom = self._box(frame, self.facing < 0)
+        boxes = [self._box(frame, False), self._box(frame, True)]  # both facings: a turn to leave (L173's trails) stays clear
         if frame.startswith("idle"):
             # the idle cycle sways through the stand's reach at its wrap and leaves on a trip from the stand: a figure an idle
             # frame keeps 1 px clear was over the caret's margin as it set off (L-ui-modernisation-152, the pose-arranged
             # idle sways 9 px at 96 dpi)
-            s_left, s_top, s_right, s_bottom = self._box("stand", self.facing < 0)
-            left, top, right, bottom = min(left, s_left), min(top, s_top), max(right, s_right), max(bottom, s_bottom)
+            boxes += [self._box("stand", False), self._box("stand", True)]
+        left, top = min(b[0] for b in boxes), min(b[1] for b in boxes)
+        right, bottom = max(b[2] for b in boxes), max(b[3] for b in boxes)
         room = SPELL_ROOM * self.size[1] if self.state == "act" and extras.props.spec_of(self.act) is not None else 0.0
         keep = tv.padded(self.caret, tv.CARET_MARGIN * k + room)
         if not tv.overlaps((x + left, y + top, x + right, y + bottom), keep):

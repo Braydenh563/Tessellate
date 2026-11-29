@@ -37,6 +37,22 @@ jobs:
       - name: Lint
         run: ruff check .
 
+  dockerfile:
+    # L-general-5: the Dockerfile is never built in CI (no image is published),
+    # so this is the check a first real build would otherwise be. The official
+    # action, at its default threshold.
+    name: Lint (hadolint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+
+      - uses: hadolint/hadolint-action@54c9adbab1582c2ef04b2016b760714a4bfde3cf  # v3.1.0
+        with:
+          dockerfile: docker/Dockerfile
+
   test:
     # Two legs per Python version, split by test file (tests/_shard.py: heaviest file to the lightest leg, the ratchets
     # together in leg 1): one leg of the 48,000 tests took 44 to 50 minutes on 3.11 and 3.12 (W24).
@@ -265,9 +281,14 @@ jobs:
     # `gate.sh --sweeps`; the steady ones and deepflows.js now run on every
     # push against fresh notebooks (L-general-20). The list is in
     # scripts/ci_sweeps.sh; a repaired sweep joins it (L-ui-modernisation-75).
-    name: UI sweeps (Playwright)
+    name: UI sweeps (Playwright, leg ${{ matrix.shard }} of 2)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # Two legs at once: one job ran 28 min of sweeps against this limit.
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
@@ -297,6 +318,8 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Run the sweeps and deepflows
+        env:
+          SHARD: ${{ matrix.shard }}
         run: |
           export VENV="$(python -c 'import sys; print(sys.prefix)')"
           export NODE_PATH="$PWD/tests-e2e/node_modules"

@@ -293,6 +293,8 @@ YIELD_TO_SIT = frozenset({"meditate", "lounge", "rest_head"})
 IDLE_NAMES = tuple(ACTIVITIES)
 #: How much likelier a perch-only act is on a window's top than its catalogue weight says (it is the only place it can happen).
 PERCH_ACT_BOOST = 5.0
+#: L177: on a window top, peering down over its edge and corner is what a visitor does first: `peek_down` is this much likelier there.
+PERCH_PEER_BOOST = 4.0
 #: Base chance of each, before need, mood and repeat shape it. Quiet things are common.
 BASE_WEIGHT = {
     "breathe": 9, "shift_weight": 8, "look_around": 8, "slow_blink": 8, "tail_flick": 7, "nod": 3, "shrug": 3,
@@ -469,6 +471,13 @@ def utility(considerations: list[float]) -> float:
     return out
 
 
+def _perch_boost(name: str, act: Activity, where: str) -> float:
+    """How much likelier an act is on a window top than its catalogue weight says: a perch-only one, and the peer down over the edge."""
+    if act.where == "perch":
+        return PERCH_ACT_BOOST
+    return PERCH_PEER_BOOST if where == "perch" and name == "peek_down" else 1.0
+
+
 class Mind:
     """Needs, mood and what it did lately."""
 
@@ -534,6 +543,10 @@ class Mind:
         for name, act in ACTIVITIES.items():
             if act.gait not in ("any", gait) or (act.where and act.where != where):
                 continue
+            #: The act between two spells is on its feet: a seated one after a seated spell put the walker's sit frame over
+            #: 40% of a seeded while (L-ui-modernisation-99: 0.47 at seed 3 once #230's acts merged).
+            if where == "gap" and act.frame == "sit":
+                continue
             if name in FIDGETS and (now < self.fidget_ready or tired):
                 continue  # a fidget is a rare, chosen act; a tired one does not
             if self.recent and name == self.recent[-1]:
@@ -541,7 +554,7 @@ class Mind:
             if now - self.done.get(name, -1e9) < NO_REPEAT and name not in MICRO:
                 continue  # quiet micro things may recur (not back to back); the rest wait their turn
             #: on a window top the perch-only acts (legs over its edge) are the point of being there: a visit is short
-            out.append((name, self._weight(name, act, mood, hour, now) * (PERCH_ACT_BOOST if act.where == "perch" else 1.0)))
+            out.append((name, self._weight(name, act, mood, hour, now) * _perch_boost(name, act, where)))
         return out
 
     def _when(self, name: str, hour: int) -> float:
@@ -751,15 +764,16 @@ FLOW_POSE_EASE = 0.8
 #: `ATLAS_LOWER_STATES`, decision 7 of the UI modernisation plan), by the start of the frame's name, longest first;
 #: and the most px a strand's tip leans toward it (its middle 0.7 of that), what is left of `FLOW_LEAN` on that family's
 #: pictures with the largest rise, whole eighths (`FLOW_Q`) so the rounding never passes it, to 3.77 to 3.95 degrees
-#: in all (tests/test_flow_baked_shear_l_ui_150.py, the pose-arranged frames of 2026-11-21). A clamp, not a
+#: in all (tests/test_flow_baked_shear_l_ui_150.py; the tips refitted 2026-11-29 on the base's redrawn frames of
+#: 2026-11-21 with `sprites.FLOW_LOOK_GAIN`, merge of #230). A clamp, not a
 #: scale: the ordinary sway keeps its range and only a throw or a gust stops short (L-ui-modernisation-150: the two
 #: added to 4.22 degrees).
 FLOW_BAKED = (
-    ("hang_sloth", -3.2, 1.125), ("back_float", -3.92, 0.0), ("meditate", 1.6, 2.375), ("tumble", 3.2, 0.875),
-    ("dangle", -1.8, 3.25), ("sleep", -3.2, 0.75), ("stand", 1.8, 2.375), ("blink", 1.8, 2.375), ("look", 1.8, 2.375),
-    ("idle", 1.8, 2.375), ("walk", 1.8, 2.375), ("hop", 1.8, 2.875), ("land", 1.8, 2.5), ("card", 1.8, 2.375),
-    ("sit", -2.4, 1.625), ("held", -1.4, 3.625), ("fall", 3.2, 1.125), ("kick", -1.8, 3.0), ("hang", -1.4, 3.0),
-    ("lean", 1.6, 3.375), ("wave", 1.8, 2.375),
+    ("hang_sloth", -3.2, 0.875), ("back_float", -3.92, 0.0), ("meditate", 1.6, 2.375), ("tumble", 3.2, 0.875),
+    ("dangle", -1.8, 2.5), ("sleep", -3.2, 0.75), ("stand", 1.8, 2.375), ("blink", 1.8, 2.375), ("look", 1.8, 2.375),
+    ("idle", 1.8, 2.375), ("walk", 1.8, 2.375), ("hop", 1.8, 2.5), ("land", 1.8, 2.5), ("card", 1.8, 2.375),
+    ("sit", -2.4, 1.5), ("held", -1.4, 3.375), ("fall", 3.2, 1.125), ("kick", -1.8, 2.375), ("hang", -1.4, 3.0),
+    ("lean", 1.6, 3.0), ("wave", 1.8, 2.375),
 )
 #: A side with no baked lean: further than any strand reaches (the follow-through's cap and the posed worst).
 FLOW_FREE = 16.0
@@ -787,6 +801,8 @@ FLOW_LOWER = {
     "billow": (1.0, 1.9, 0.9, 0.9), "coil": (0.6, 0.7, 0.3, -0.3), "ripple_calm": (0.8, 0.5, 0.0, 0.2),
     "flutter": (0.9, 2.0, 0.0, 0.5), "pool": (0.5, 0.5, 0.6, -0.6), "hem_kick": (1.0, 1.8, 0.7, 0.8),
     "spiral": (1.0, 1.6, 0.8, 0.0), "heavy": (0.4, 0.4, 0.0, -0.8),
+    # L173 (the owner's call): a float, hovering, trails a longer, narrower hem on a slow drift than a standing idle.
+    "float": (0.9, 0.6, 0.3, 0.4),
 }
 #: A sit this long is a lounge (the lower body spreads and slackens).
 LOUNGE_AFTER = 6.0
@@ -804,6 +820,13 @@ POOL_AFTER = 40.0
 RIPPLE_EVERY, RIPPLE_AT, RIPPLE_FOR = 40.0, 24.0, 8.0
 FLUTTER_FOR = 4.0
 BILLOW_SPEED = 1.2  # times the walking speed
+
+
+def lower_moving(state: str, gait: str, speed: float, walk: float) -> str:
+    """The lower body on the move: a slow hover (L173) has its own longer, narrower trail; a fast one, or a walk, glides."""
+    if state == "drift" and gait == "float" and speed < BILLOW_SPEED * walk:
+        return "float"
+    return "glide" if state in ("walk", "drift") else ""
 
 
 #: The tail as a layer (atlascat-1108 C1, INBOX 1696 w: "the tail is framed in that it isnt a smooth animation"): the idle

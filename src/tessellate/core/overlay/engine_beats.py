@@ -62,7 +62,7 @@ class BeatsMixin:
         if self._away():
             self.spell_gap = False
             return False
-        self._perform("idle", now)
+        self._perform("gap", now)  # an act on its feet: a seated one there drew on the spell's sitting (`Mind.weights`)
         return True
 
     def _in_spell_act(self) -> bool:

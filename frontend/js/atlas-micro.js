@@ -39,10 +39,13 @@
 const atlasMicroState = { timer: 0, last: "", sinceMood: 9, castAt: 0, rareAt: {} };
 const ATLAS_MICRO_BASE = {
   glance: 4, tilt: 2.2, shift: 2.5, ear: 1.5, blink: 2,
-  curious: 0.9, focus: 0.4, pleased: 0.7, sleepy: 0.2, surprised: 0.15, cast: 1.1,
+  curious: 2.1, focus: 0.8, pleased: 1.7, sleepy: 0.45, surprised: 0.35, cast: 1.1,
   around: 0.35, hum: 0.3, settle: 0.4, double: 0.3,
 };
 
+//: (Inlined in `atlasMicroDo`, no new global.) **How often a face changes at rest** (L180, owner 2026-11-14: at least 3 a minute with nothing happening; it was 2, one
+//: passing expression behind 3 ticks and 8 s of calm): a passing expression needs a calm face, two ticks since the last
+//: one and 3 s since the face last changed; `tests/test_atlas_draw_rows.py` simulates the minute.
 const ATLAS_MICRO_MOOD = { curious: "curious", focus: "determined", pleased: "happy", sleepy: "sleepy", surprised: "surprised" };
 function atlasMicroGap() {
   //: Skewed short: a quarter of the gaps are over six seconds.
@@ -99,7 +102,7 @@ function atlasMicroMay(box) {
 //: Plays `frames` on `el`, in place of whatever else moves that property
 //: (never added to it: `composite: "add"` is not the compositor's).
 function atlasMicroPlay(el, frames, ms) {
-  return el?.animate?.(frames, { duration: ms, easing: "ease-in-out" });
+  return el?.animate?.(frames, { duration: ms, easing: NMB_CURVE.inOut });
 }
 //: A function property, not a global: the shared scope has a cap on names (`tests/test_global_scope_ratchet.py`).
 //: The pointer a look may take: none with Faces follow the pointer off (round 5: a pointer merely passing is not
@@ -166,7 +169,7 @@ function atlasMicroCast(only) {
         live -= 1;
         if (!live) box.atlasCasting = false;
       };
-      const anim = star.animate?.(frames, { duration: ms, delay: i * 260, easing: "ease-out", fill: "backwards" });
+      const anim = star.animate?.(frames, { duration: ms, delay: i * 260, easing: NMB_CURVE.out, fill: "backwards" });
       if (anim?.finished) {
         box.atlasCastAnims.push(anim);
         anim.finished.then(done, done);
@@ -205,7 +208,7 @@ atlasMicroDo.rare = function (kind, box, sign) {
   } else if (kind === "hum") {
     const nod = (deg) => ({ transform: `rotate(${(sign * deg).toFixed(2)}deg)` });
     const frames = [nod(0), { ...nod(1.4), offset: 0.17 }, { ...nod(-0.6), offset: 0.33 }, { ...nod(1.2), offset: 0.5 }, { ...nod(-0.5), offset: 0.67 }, { ...nod(1), offset: 0.83 }, nod(0)];
-    for (const head of box.atlasRig?.heads || []) atlasMicroPlay(head, frames, 1800 + Math.random() * 400);
+    atlasMicroDo.turnHead(box, frames, 1800 + Math.random() * 400);
   } else {
     const sink = (y) => ({ translate: `0px ${y}px` });
     atlasMicroPlay(box.querySelector(".atl-lw-body"), [sink(0), { ...sink(0.9), offset: 0.45 }, { ...sink(0.9), offset: 0.6 }, sink(0)], 2200 + Math.random() * 600);
@@ -218,6 +221,16 @@ atlasMicroDo.exhale = function (box) {
   const sink = (y) => ({ translate: `0px ${y}px` });
   atlasMicroPlay(box.querySelector(".atl-lw-body"), [sink(0), { ...sink(2), offset: 0.4 }, { ...sink(2), offset: 0.55 }, sink(0)], 1500);
 };
+//: **A tilt or a hum turns the head's box and the hair's** (L-ui-modernisation-201): HTML boxes, so a `transform`
+//: Web Animation on them is the compositor's; on the SVG head groups it was the main thread's, every frame of its
+//: two to four seconds. Both turn about the neck; the hair's box pivots at its crown, so its turn carries the
+//: offset, and it swings a third further, its follow-through (the rig's head lag has the same 1.3).
+atlasMicroDo.turnHead = function (box, frames, ms) {
+  const deg = (f) => +/rotate\((-?[\d.]+)deg\)/.exec(f.transform)[1];
+  atlasMicroPlay(box.querySelector(".atl-lw-head"), frames, ms);
+  const hair = frames.map((f) => ({ ...f, transform: `translate(-1px, 22px) rotate(${(deg(f) * 1.3).toFixed(2)}deg) translate(1px, -22px)` }));
+  atlasMicroPlay(box.querySelector(".atl-lw-hair"), hair, ms);
+};
 function atlasMicroDo(kind, box) {
   const sign = Math.random() < 0.5 ? -1 : 1;
   if (kind === "glance") return atlasMicroDo.glance(box);
@@ -226,14 +239,8 @@ function atlasMicroDo(kind, box) {
   if (kind === "tilt") {
     const d = sign * (1.8 + Math.random() * 2.4);
     const ms = 1700 + Math.random() * 1900;
-    (box.atlasRig?.heads || []).forEach((head, k) => {
-      //: The head's own `rotate` is the rig's (written every wake), and an
-      //: svg part's individual `rotate` is the main thread's whatever the
-      //: composite; `transform` on it is the compositor's, and the head has
-      //: none of its own, so the tilt replaces it (audit 1031 row 17).
-      const a = `rotate(${(d * (k ? 1.3 : 1)).toFixed(2)}deg)`;
-      atlasMicroPlay(head, [{ transform: "none" }, { transform: a, offset: 0.3 }, { transform: a, offset: 0.72 }, { transform: "none" }], ms);
-    });
+    const a = { transform: `rotate(${d.toFixed(2)}deg)` };
+    atlasMicroDo.turnHead(box, [{ transform: "rotate(0deg)" }, { ...a, offset: 0.3 }, { ...a, offset: 0.72 }, { transform: "rotate(0deg)" }], ms);
     return;
   }
   if (kind === "shift") {
@@ -289,7 +296,7 @@ function atlasMicroDo(kind, box) {
   }
   //: A passing expression, only over a calm face, and not twice in a row
   //: of ticks: it lasts 1.4 to 3.4 seconds and eases back.
-  if (atlasMoodNow !== "calm" || atlasMicroState.sinceMood < 3 || Date.now() - atlasDriftState.changedAt < 8000) return;
+  if (atlasMoodNow !== "calm" || atlasMicroState.sinceMood < 2 || Date.now() - atlasDriftState.changedAt < 3000) return;
   atlasMicroState.sinceMood = 0;
   setAtlasMood(ATLAS_MICRO_MOOD[kind], kind === "surprised" ? 1400 : 1800 + Math.random() * 1600, { quiet: true, backEaseMs: 900 });
 }

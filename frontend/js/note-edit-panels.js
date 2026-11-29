@@ -612,8 +612,8 @@ ${textarea.value}`));
   //: drawn: the owner's "the first time I try editing a note after a restart,
   //: the notes page goes blank". The mount is awaited so the strip exists
   //: when the pressed state is set.
-  //: The same wait mounts the margin reader (the bundle holds it; margin-reader.js).
-  Promise.resolve(mountGutterFor(textarea)).then(() => requestAnimationFrame(() => { applyDocGutter(); document.dispatchEvent(new CustomEvent("note-margin-mount", { detail: { textarea, host: marginHost, button: marginBtn, entryId: entry.id } })); }));
+  //: The same wait mounts the margin reader (the bundle holds it; margin-reader.js). Mid-load it waits for the whole bundle, not just mountGutterFor's file.
+  (ensureModule.ready.has("library") ? Promise.resolve(mountGutterFor(textarea)) : ensureModule("library").then(() => mountGutterFor(textarea))).then(() => requestAnimationFrame(() => { applyDocGutter(); document.dispatchEvent(new CustomEvent("note-margin-mount", { detail: { textarea, host: marginHost, button: marginBtn, entryId: entry.id } })); }));
   renderEntryAttachmentChips(textarea, chipsHost);
   textarea.addEventListener("input", () => renderEntryAttachmentChips(textarea, chipsHost, { paced: true }));
   renderRelatedWhileEditing(li, entry);
@@ -630,7 +630,7 @@ async function holdNoteEdit(id, body) {
   noteFormDirty = false;
   noteFormDraft = null;
   forgetNoteEditLocally();
-  toast("Saved on this device. The change goes into your notebook as soon as the server answers.");
+  toast(voiceLine("done", "Saved on this device. The change goes into your notebook as soon as the server answers"));
   await renderEntries();
   focusNoteRow(id);
   return true;

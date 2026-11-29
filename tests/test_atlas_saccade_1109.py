@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._js_scope import unwrapped, unwrapped_copy
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -25,7 +26,7 @@ const buddy = { classList: { contains: (c) => c === "nmb-attend" && attend }, qu
 const ctx = {
   Math: Object.assign(Object.create(Math), { random: rnd }), Number,
   nmb: { ex: 0.4, ey: -0.2 }, document: { hidden: false, getElementById: () => buddy },
-  atlasMotionOK: () => true, atlasBlink: () => {},
+  atlasMotionOK: () => true, atlasBlink: () => {}, atlasRigFrame: { held: false },
   setTimeout: (fn, ms) => { queue.push([clock + ms, fn]); return queue.length; },
 };
 vm.createContext(ctx);
@@ -43,7 +44,7 @@ console.log(JSON.stringify({ n: ts.length, first: ts[0], maxGap: Math.max(...gap
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 @pytest.mark.parametrize("seed", [1, 7, 42])
 def test_a_held_gaze_has_a_step_of_the_eyes_every_point_six_to_one_point_eight_seconds(seed: int) -> None:
-    out = subprocess.run(["node", "-e", HARNESS, str(JS / "atlas-motion.js"), str(seed)], capture_output=True, text=True, timeout=60, check=True).stdout
+    out = subprocess.run(["node", "-e", HARNESS, str(unwrapped_copy(JS / "atlas-motion.js")), str(seed)], capture_output=True, text=True, timeout=60, check=True).stdout
     r = json.loads(out)
     # 60 s held: a step about every 1.2 s (33 to 100), none more than 1.8 s apart, so no eye is still over 2 s
     assert 33 <= r["n"] <= 100 and r["maxGap"] <= 1800 and r["minGap"] >= 600 and r["first"] <= 1800
@@ -55,7 +56,7 @@ def test_the_aim_arms_the_saccade_and_nothing_runs_without_a_look() -> None:
     avatars = (JS / "avatars.js").read_text(encoding="utf-8")
     i = avatars.index('buddy.classList.add("nmb-attend");')
     assert "atlasBlink.saccade?.()" in avatars[i : i + 200]
-    motion = (JS / "atlas-motion.js").read_text(encoding="utf-8")
+    motion = unwrapped((JS / "atlas-motion.js").read_text(encoding="utf-8"))
     assert "if (!buddy?.classList.contains(\"nmb-attend\")) return false;" in motion  # released: the loop ends
 
 
@@ -110,7 +111,7 @@ console.log(JSON.stringify(out));
 def test_a_companion_saccade_steps_with_the_dress_tick_not_every_frame() -> None:
     """L-ui-modernisation-201: the iris is an SVG group, so its eased step ran on the main thread at 60 fps (11 frames a
     second idle, traced); on the companion it is held and set to its own time on each 100 ms morph tick instead."""
-    out = subprocess.run(["node", "-e", PACE, str(JS / "atlas-motion.js")], capture_output=True, text=True, timeout=60, check=True).stdout
+    out = subprocess.run(["node", "-e", PACE, str(unwrapped_copy(JS / "atlas-motion.js"))], capture_output=True, text=True, timeout=60, check=True).stdout
     r = json.loads(out)
     assert r["free"] == "running"  # no tick to step it: the CSS eases it as before
     assert r["held"] == ["paused", "running"]  # only the look's translate, never the fade
@@ -123,6 +124,6 @@ def test_the_morph_tick_paces_the_saccade_on_the_companion_only() -> None:
     i = life.index("atlasRigLower.morph.run = (rig, buddy) => {")
     body = life[i : life.index("atlasTailCalm.rest.wake.add(m.wake);", i)]
     assert body.count("atlasBlink.saccade.pace") >= 3  # live, not live, at rest
-    motion = (JS / "atlas-motion.js").read_text(encoding="utf-8")
+    motion = unwrapped((JS / "atlas-motion.js").read_text(encoding="utf-8"))  # one scope since the merge of #230
     j = motion.index("atlasBlink.saccade.step = ")
     assert "atlasBlink.saccade.hold(irises)" in motion[j : motion.index("\n};", j)]

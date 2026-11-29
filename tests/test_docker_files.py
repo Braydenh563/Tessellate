@@ -46,17 +46,45 @@ def test_the_proxy_host_variable_is_offered_in_compose():
     assert "TESSELLATE_ALLOWED_HOSTS" in COMPOSE
 
 
-def test_the_image_checks_its_own_health_and_ignores_what_it_does_not_need():
-    """A container that started but whose app died should show as unhealthy;
-    and the build context must not carry `.git`, the venv or the data folder
-    into the image (L-general-5; hadolint runs in workflow-lint.yml)."""
-    assert re.search(r"^HEALTHCHECK .*\\\n\s+CMD .*127\.0\.0\.1:8000/health", DOCKERFILE, re.M)
-    ignore = (ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines()
-    for entry in (".git", ".venv", "data", "scratchpad"):
-        assert entry in ignore, entry
-    # A COPY source the ignore file drops would build an empty folder.
+def test_the_image_reports_its_own_health():
+    """L-general-5: an orchestrator could not tell a container whose app had died from a live one.
+    The slim image has no curl, so the check is the interpreter asking /health on the served port."""
+    match = re.search(r"^HEALTHCHECK\b(.*?)CMD (\[.*\])$", DOCKERFILE.replace("\\\n", " "), re.M)
+    assert match, "no HEALTHCHECK"
+    assert "--interval=" in match.group(1) and "--start-period=" in match.group(1)
+    cmd = match.group(2)
+    assert cmd.startswith('["python"') and "/health" in cmd and "TESSELLATE_PORT" in cmd
+    assert re.search(r"TESSELLATE_PORT=8000", DOCKERFILE)
+
+
+def test_the_build_context_never_carries_the_notebook_or_a_venv():
+    """The whole context goes to the daemon before any COPY runs."""
+    ignore = (ROOT / ".dockerignore").read_text(encoding="utf-8")
+    entries = {line.strip() for line in ignore.splitlines() if line.strip() and not line.startswith("#")}
+    for private in ("data", ".venv", ".git", "*.db"):
+        assert private in entries, private
+    import fnmatch
+
     for line in DOCKERFILE.splitlines():
-        if line.startswith("COPY ") and "--from=" not in line:
-            for source in line.split()[1:-1]:
-                assert source.split("/")[0] not in ignore or source.startswith("docs/"), source
-    assert "!docs/THIRD_PARTY.md" in ignore
+        if not line.startswith("COPY ") or "--from=" in line:
+            continue
+        for source in line.split()[1:-1]:
+            top = source.rstrip("/").split("/")[0]
+            assert not any(fnmatch.fnmatch(top, e) or fnmatch.fnmatch(source, e) for e in entries), source
+
+
+def test_the_licence_and_notices_ship_in_the_image():
+    """L-general-3, the Docker part: AGPL-3.0 travels with every copy of the program."""
+    assert re.search(r"^COPY [^\n]*\bLICENSE\b", DOCKERFILE, re.M)
+    assert re.search(r"^COPY [^\n]*docs/THIRD_PARTY\.md", DOCKERFILE, re.M)
+    assert "COPY --from=build /app /app" in DOCKERFILE
+
+
+def test_ci_lints_the_dockerfile_with_hadolint():
+    """L-general-5: the official action reads docker/Dockerfile on every pull request."""
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    job = re.search(r"\n  dockerfile:\n(.*?)(?=\n  \w[\w-]*:\n)", ci, re.S)
+    assert job, "no hadolint job in ci.yml"
+    assert "uses: hadolint/hadolint-action@" in job.group(1)
+    assert "dockerfile: docker/Dockerfile" in job.group(1)
+    assert "failure-threshold" not in job.group(1), "the default threshold is the check"

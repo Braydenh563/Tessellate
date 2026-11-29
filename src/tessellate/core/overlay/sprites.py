@@ -88,9 +88,11 @@ SPUN_KEEP = 6
 #: The sat figure with its eyes shut (INBOX 1670, 16:40Z: a sit had no blink). Not a shipped file: derived at
 #: load from `sit` with closed lids drawn over its eyes, so the frame set and its byte budget do not move.
 #: Asleep the eyes are already shut. `LID_EYES` is each look's two eyes as one box in shipped px on `stand`;
-#: the sit is a few px off it, found by matching the box (re-found on the pose-arranged stand, L-ui-modernisation-152).
+#: the sit is a few px off it, found by matching the box. Re-registered on each desk re-render (L173 and L742, 2026-11-21:
+#: the old boxes matched on the new stand, eyes widened 10 px, at (0, 0) masculine (err 4.6) and (+2, +1) feminine
+#: (err 12.0); her standing family was captured twice, the first take under load having swung its tail).
 LID_FRAME = "sitblink"
-LID_EYES = {"masculine": (107, 110, 152, 126), "feminine": (108, 110, 153, 126)}
+LID_EYES = {"masculine": (111, 109, 156, 125), "feminine": (113, 109, 158, 125)}
 LID_REACH = 6
 LID_INK = (44, 42, 112)
 DERIVED_FRAMES = (*SPIN_FRAMES, LID_FRAME)
@@ -230,11 +232,12 @@ def premultiplied_bgra(image: Any) -> bytes:
 #: INBOX 1724 (the feminine desk companion "very purple or pink compared to the in-app one"): the desk capture leaves out
 #: the app's blue aura and rings, so beside the app the figure tilted violet (the translucent stream 4.4 degrees in the
 #: light theme and 10.3 in the dark, the body bands 0.7 to 3.1). A look's grade is the hue turn, toward blue, of a solid
-#: pixel and of a translucent one, in Pillow's 1/256 of a turn (1.41 degrees). Saturation is left alone: it was already
-#: within 8 points of the app in every band, and lowering it pushed the highlights out of that. Measured by band in
+#: pixel and of a translucent one, in Pillow's 1/256 of a turn (1.41 degrees). The re-rendered frames' highlights sat 8.1 points under the app's,
+#: so solid highlights take a 1.1 saturation gain (-2.5 and 2.0 after). Measured by band in
 #: `tests/test_overlay_palette_1724.py`. Colour only: alpha is never touched.
 GRADE = {"feminine": (1, 5)}
 GLOW_BELOW = 200
+LIGHT_FROM, LIGHT_GAIN = 209, 1.1
 
 
 def graded(image: Any, look: str) -> Any:
@@ -248,6 +251,12 @@ def graded(image: Any, look: str) -> Any:
     alpha = image.getchannel("A")
     hue, sa, val = image.convert("RGB").convert("HSV").split()
     hue = ImageChops.subtract(hue, alpha.point(lambda a: glow if a < GLOW_BELOW else solid))
+    # The desk frames' highlights (lightness 0.82 and up, solid) read paler than the app's: a gain on their saturation.
+    lit = ImageChops.multiply(
+        image.convert("L").point(lambda v: 255 if v >= LIGHT_FROM else 0),
+        alpha.point(lambda a: 255 if a >= GLOW_BELOW else 0),
+    )
+    sa = Image.composite(sa.point(lambda v: min(255, round(v * LIGHT_GAIN))), sa, lit)
     out = Image.merge("HSV", (hue, sa, val)).convert("RGB").convert("RGBA")
     out.putalpha(alpha)
     return out
@@ -491,6 +500,10 @@ class SpriteSet:
         clear = clear_faint_alpha(warped)
         return Frame(w, h, premultiplied_bgra(clear), box=_drawn_box(clear))
 
+    def flow_scale(self, width: float) -> float:
+        """Picture px per flow px for a frame `width` wide: the stand's own size, times the look's `FLOW_LOOK_GAIN`."""
+        return width / self._load("stand").size[0] * FLOW_LOOK_GAIN.get(self.look, 1.0)
+
     def _flowed(self, base: Frame, image: Any, sx: float, sy: float, lean: float, drag: float, flow: tuple[int, ...]) -> Frame:
         """`_warp` with the wisps and streams moving (INBOX 1683 c): the same strips cut into one column per
         strand across the drawn box, every corner moved by `flow_offsets` (the lower body from the waist down
@@ -499,7 +512,7 @@ class SpriteSet:
         from PIL import Image
 
         w, h = image.size
-        scale = w / (self._load("stand").size[0])
+        scale = self.flow_scale(w)
         left, top, right, bottom = base.box if base.box[2] else (0, 0, w, h)
         feet = bottom or h
         mid = (left + right) / 2
@@ -791,6 +804,12 @@ FLOW_GLINT = 0.30
 def _smooth(x: float) -> float:
     x = max(0.0, min(1.0, x))
     return x * x * (3 - 2 * x)
+
+
+#: A look's sway gain on the shared flow (px at the stand's own size): the base redrew the feminine stand on a taller
+#: canvas (285 by 316, merge of #230), so the same `FLOW_TIP` leaned her hem 2.10 degrees, under L-ui-modernisation-100's
+#: 2.2 floor (masculine 2.58). Measured on the shipped stand, not a guess; `FLOW_TIP` stays 3.5 for both.
+FLOW_LOOK_GAIN = {"feminine": 1.06}
 
 
 def flow_offsets(flow: tuple[int, ...], edges: list[float], rows: list[int], box: tuple[int, int, int, int], scale: float, room: tuple[float, float, float] | None = None) -> list[list[tuple[float, float]]]:

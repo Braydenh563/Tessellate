@@ -982,8 +982,8 @@
   },
   {
    "path": "wordlist/build.sh",
-   "sha256": "3042484f19a833d7bcfbce2a5f7d760dc7bd3c43c7aa849ca54a27ee7de7c0dc",
-   "size": 2650,
+   "sha256": "d60b955c16a216c76d22e30af467a4d8797be13e75aceb3027fdb62c5c9cb21d",
+   "size": 2926,
    "library": "English word list",
    "version": "built by `wordlist/build.sh`",
    "upstream": "https://wordlist.aspell.net",
@@ -994,6 +994,16 @@
    "path": "wordlist/en.txt",
    "sha256": "d1be997337455e8aed72a3ee42c49a7671c87c6d6915be36b4807b07acb5fe7d",
    "size": 871173,
+   "library": "English word list",
+   "version": "built by `wordlist/build.sh`",
+   "upstream": "https://wordlist.aspell.net",
+   "licence": "the English Speller Database licence",
+   "notice": "wordlist/LICENSE"
+  },
+  {
+   "path": "wordlist/en4.txt",
+   "sha256": "a47587b90b97910f5ae36617e6000d2c9f7cf1d0dba0bfe21a913ae625ab02e3",
+   "size": 864024,
    "library": "English word list",
    "version": "built by `wordlist/build.sh`",
    "upstream": "https://wordlist.aspell.net",

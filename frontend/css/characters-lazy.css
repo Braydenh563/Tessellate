@@ -1259,19 +1259,24 @@
    root and the lids' (atlas.js, INBOX 540): the lids breathe with the face. */
 .atl-lw-breathe { position: absolute; left: 0; top: 0; width: 64px; height: 92px; transform-origin: 31px 90px; will-change: transform; }
 
-/* The chest swells about the hips (INBOX 687, `atlasBreathFrame`). */
-.atl-layer-body .nmb-torso { transform-origin: 31px 60px; }
+/* The chest swells about the hips (INBOX 687, `atlasBreathFrame`): the torso's own box, so it is the compositor's. */
+.atl-lw-torso { transform-origin: 31px 60px; will-change: transform; }
 
 /* The hair's own layer (INBOX 554, 564), in the breathing box under the
    body's root; its box sways it about the crown, a beat behind the body. */
-.atl-lw-breathe > .atl-lw-hair { position: absolute; left: 0; top: 0; width: 64px; height: 92px; transform-origin: 32px 15px; will-change: rotate; }
+.atl-lw-breathe > .atl-lw-hair,
+.atl-lw-breathe > .atl-lw-torso,
+.atl-lw-breathe > .atl-lw-head { position: absolute; left: 0; top: 0; width: 64px; height: 92px; }
+.atl-lw-breathe > .atl-lw-hair { transform-origin: 32px 15px; will-change: rotate, transform; }
+
+/* The head and its lids, tilted and nodded about the neck (`atlasMicroDo`, INBOX 564's neck). */
+.atl-lw-breathe > .atl-lw-head { transform-origin: 31px 37px; will-change: transform; }
 
 .atl-lw-tail { transform-origin: 34px 60px; will-change: rotate; }
 
 /* Her tail's tip half (atlas.js, `tailWave`, INBOX 554): a box in the
    tail's box, turned about the joint (its origin is set from the tail). */
 .atl-lw-pose > .atl-lw-tip { position: absolute; left: 0; top: 0; width: 64px; height: 92px; will-change: rotate; }
-.atl-lw-pose > .atl-lw-drift { position: absolute; inset: 0; }
 
 /* The lower body's and the tail's pose for what it is doing (atlas.js,
    `atlasLowerState`, INBOX 575): set by the rig, on the compositor. */
@@ -1334,11 +1339,11 @@
    classes, and comes later). */
 :root #nm-buddy.nmb-act-hide .nm-atlas.atl-figure .name-mark .nm-eyes { animation: none; }
 
-#nm-buddy.nmb-act-hide .atl-layer-lids { animation: atl-lids-hide 2.4s ease-in-out; }
+#nm-buddy.nmb-act-hide .atl-layer-lids { animation: atl-lids-hide 3.6s ease-in-out; }
 
 @keyframes atl-lids-hide {
   0%, 100% { opacity: 0; }
-  18%, 82% { opacity: 1; }
+  33%, 67% { opacity: 1; }
 }
 
 #nm-buddy:is(.nmb-attend, .nmb-watch) .atl-layer-lids { rotate: calc(var(--nmb-hx) * 5deg); }
@@ -2868,11 +2873,13 @@
    the nebula lifts and settles. They are `rotate` and `translate`, which
    Chromium runs on the compositor for a box and never for an `<svg>` root,
    where each restyled the page every frame (companiondepth2.js companioncost). The same
-   gates as the figure's other loops; the happy tail's wag has none. */
+   gates as the figure's other loops; the happy tail's wag has none. Under the
+   system's hint they run too while the calm loops are on (L741, `data-atlas-calm`). */
 @media all {
   :is(
     :root:not([data-avatar-motion="off"]):not([data-motion="reduced"]) .nm-live,
-    :root[data-buddy-motion="full"]:not([data-avatar-motion="off"]) #nm-buddy .nm-live
+    :root[data-buddy-motion="full"]:not([data-avatar-motion="off"]) #nm-buddy .nm-live,
+    :root[data-atlas-calm="on"]:not([data-avatar-motion="off"]) .nm-live
   ) {
     & .atl-lw-body[data-atlas-look="masculine"] { animation: atl-idle-sway 7.2s ease-in-out infinite alternate; }
     & .atl-lw-body[data-atlas-look="feminine"] { animation: atl-idle-sway-soft 9.4s ease-in-out infinite alternate; }
@@ -2937,10 +2944,15 @@
   }
 }
 
-/* The system's reduced-motion hint: every loop stops and Atlas keeps its
-   pose (Brief 34 decision 7, INBOX 772: slowed to 9s, the loops were 1,579
-   style recalcs a minute at rest). The app's own Reduce setting is out of
-   every loop's gate above (`:not([data-motion="reduced"])`).
+/* The reduced-motion hint: the loops stop and Atlas keeps its pose (Brief 34
+   decision 7, INBOX 772: slowed to 9s, the loops were 1,579 style recalcs a
+   minute at rest). **Except the calm ones under the system's own hint**
+   (ledger L741, the owner's call): the idle sway, the breath, the hair, tail
+   and nebula flow and the glints stay on when `data-atlas-calm="on"`
+   (avatars.js, `nameMarkBuddyMotionApply`), 102 restyles a minute at rest
+   against 120 with all stopped and 1,485 with all going. The hop, the
+   giggle, the doze and the rig stay stopped. The app's own Reduce setting
+   stops them all (it is out of every loop's gate above).
    `!important` because the loops are declared under the motion gates
    above, whose selectors out-rank this one. */
 @media all {
@@ -2965,32 +2977,32 @@
 }
 
 /* The layered figure's loops (atlas.js, `atlasDrawFigure`) stop the same way. */
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .atl-lw-body[data-atlas-look="masculine"] { animation: none !important; }
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"], [data-atlas-calm="on"])) .atl-lw-body[data-atlas-look="masculine"] { animation: none !important; }
 
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .atl-lw-body[data-atlas-look="feminine"] { animation: none !important; }
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"], [data-atlas-calm="on"])) .atl-lw-body[data-atlas-look="feminine"] { animation: none !important; }
 
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .atl-lw-breathe { animation: none !important; }
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"], [data-atlas-calm="on"])) .atl-lw-breathe { animation: none !important; }
 
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .atl-lw-hair[data-atlas-look="masculine"],
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .atl-lw-hair[data-atlas-look="feminine"],
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .atl-lw-tip { animation: none !important; }
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"], [data-atlas-calm="on"])) .atl-lw-hair[data-atlas-look="masculine"],
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"], [data-atlas-calm="on"])) .atl-lw-hair[data-atlas-look="feminine"],
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"], [data-atlas-calm="on"])) .atl-lw-tip { animation: none !important; }
 
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .atl-lw-tail { animation: none !important; }
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"], [data-atlas-calm="on"])) .atl-lw-tail { animation: none !important; }
 
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .atl-lw-neb,
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .atl-lw-neb-front,
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .atl-lw-wisps { animation: none !important; }
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"], [data-atlas-calm="on"])) .atl-lw-neb,
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"], [data-atlas-calm="on"])) .atl-lw-neb-front,
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"], [data-atlas-calm="on"])) .atl-lw-wisps { animation: none !important; }
 
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .atl-lw-glint-a,
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .atl-lw-glint-b,
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .atl-lw-wisps-back,
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .nm-atlas:is(.atl-layer-glint-a, .atl-layer-glint-b) { animation: none !important; }
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"], [data-atlas-calm="on"])) .atl-lw-glint-a,
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"], [data-atlas-calm="on"])) .atl-lw-glint-b,
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"], [data-atlas-calm="on"])) .atl-lw-wisps-back,
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"], [data-atlas-calm="on"])) .nm-atlas:is(.atl-layer-glint-a, .atl-layer-glint-b) { animation: none !important; }
 
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .atl-lw-lower[data-atlas-look="feminine"],
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .atl-lw-lower[data-atlas-look="masculine"],
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"], [data-atlas-calm="on"])) .atl-lw-lower[data-atlas-look="feminine"],
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"], [data-atlas-calm="on"])) .atl-lw-lower[data-atlas-look="masculine"],
 :where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .atl-lw-root { animation: none !important; }
 
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .nm-live {
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"], [data-atlas-calm="on"])) .nm-live {
   &.atl-figure-box[data-atlas-look="feminine"]:not([data-atlas-mood="delighted"], [data-atlas-mood="laughing"], [data-atlas-mood="sleepy"], [data-atlas-mood="love"], [data-atlas-mood="confused"]) { animation: none !important; }
 }
 

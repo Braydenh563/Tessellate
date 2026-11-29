@@ -12,6 +12,7 @@ companion. It uses Web Animations and timers only: no frame loop.
 
 from __future__ import annotations
 
+from tests._js_scope import nmb_curve_js
 import json
 import shutil
 import subprocess
@@ -20,7 +21,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-MICRO = (ROOT / "frontend" / "js" / "atlas-micro.js").read_text(encoding="utf-8")
+MICRO = nmb_curve_js() + (ROOT / "frontend" / "js" / "atlas-micro.js").read_text(encoding="utf-8")
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 HARNESS = r"""
@@ -39,7 +40,8 @@ const buddy = { id: "nm-buddy", dataset: { pose: "stand" }, classList: { contain
 const box = {
   isConnected: true, dataset: { atlasMood: "calm", atlasLook: "feminine" }, atlasRig: { heads, arms: [{ side: "r", hand, geo: { segs: [[0, 0, 0, 0, 0, 0, 40, 30], [0, 0, 0, 0, 0, 0, 46, 38]] } }, { side: "l", hand: null, geo: { segs: [[0, 0, 0, 0, 0, 0, 20, 30], [0, 0, 0, 0, 0, 0, 14, 38]] } }] }, classList: { contains: () => false },
   closest: () => buddy,
-  querySelector: (s) => (s.includes("atl-lw-body") ? body : null),
+  //: The tilt and the hum turn the head's and the hair's HTML boxes (L-ui-modernisation-201).
+  querySelector: (s) => (s.includes("atl-lw-body") ? body : s.includes("atl-lw-head") ? heads[0] : s.includes("atl-lw-hair") ? heads[1] : null),
   querySelectorAll: (s) => (s.includes("atl-ear") ? ears : []),
 };
 let ok = true;
