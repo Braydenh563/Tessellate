@@ -20130,9 +20130,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:2849 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:2843 |
-| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:3006 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:2686 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:2680 |
+| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:2843 |
 
 ### src/tessellate/ai/help_words.py (6)
 
