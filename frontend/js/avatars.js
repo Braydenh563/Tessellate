@@ -6103,8 +6103,16 @@
     }
     return true;
   };
+  //: The pacer's side of `atlasTailCalm.rest.pacer` (atlas-life.js cannot see this file's names): input after a rest runs the
+  //: next beat now, not up to a second later. The waker read `nmbTempo` from there and never ran (L-general-61).
+  function nameMarkBuddyKick() {
+    if (!nmbTempo.timer) return;
+    clearTimeout(nmbTempo.timer);
+    nameMarkBuddyTempo();
+  }
   function nameMarkBuddyTempo() {
     nmbTempo.timer = 0;
+    if (globalThis.atlasTailCalm && !atlasTailCalm.rest.pacer) atlasTailCalm.rest.pacer = nameMarkBuddyKick;
     const buddy = document.getElementById("nm-buddy");
     if (!buddy || typeof buddy.getAnimations !== "function") {
       nmbTempo.anims = [];
