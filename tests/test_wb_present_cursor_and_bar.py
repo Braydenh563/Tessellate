@@ -54,3 +54,15 @@ def test_the_paging_keys_are_named_where_a_person_looks():
     assert 'event.key === "Home") wbPresentShow(0)' in JS and 'event.key === "End")' in JS
     assert "Left arrow or Page Up; Home for the first" in HTML
     assert "Right arrow, Space or Page Down; End for the last" in HTML
+
+
+def test_the_fold_and_the_handle_name_the_bar_they_show_and_hide():
+    # Review on 65d2969: a screen reader hears the bar's state, not just "button".
+    # Each button shows only in one state, so its aria-expanded is fixed.
+    assert 'id="wb-present-fold"' in HTML and 'aria-label="Hide the bar" aria-controls="wb-present-bar" aria-expanded="true"' in HTML
+    assert 'aria-label="Show the presentation bar" aria-controls="wb-present-bar" aria-expanded="false"' in HTML
+
+
+def test_the_letter_keys_leave_ctrl_cmd_and_alt_to_the_browser():
+    head = JS[JS.index('window.addEventListener("keydown", (event) => {'):]
+    assert head.index("if (event.ctrlKey || event.metaKey || event.altKey) return;") < head.index('event.key === "h"')
