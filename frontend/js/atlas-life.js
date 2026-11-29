@@ -1026,7 +1026,7 @@
     const [sx, sy] = ATLAS_BREATH_SWELL;
     const frames = [{ transform: "scale(1, 1)" }, { transform: `scale(${1 + sx}, ${1 + sy})` }, { transform: "scale(1, 1)" }];
     const anims = box.atlasTorsos.map((el) => {
-      const anim = el.animate(frames, { duration: period, iterations: Infinity, easing: "cubic-bezier(0.37, 0, 0.63, 1)", id: "atl-breath" });
+      const anim = el.animate(frames, { duration: period, iterations: Infinity, easing: NMB_CURVE.inOut, id: "atl-breath" });
       if (going && rise.startTime !== null) anim.startTime = rise.startTime;
       else if (going) anim.currentTime = rise.currentTime;
       return anim;

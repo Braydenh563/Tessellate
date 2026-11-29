@@ -24,7 +24,7 @@ const fs = require("fs"), vm = require("vm");
 const src = fs.readFileSync(process.argv[1], "utf8");
 const timers = [];
 const ctx = { console, Math, Map, Set, Object, Array, Number, Float32Array, Promise, window: {},
-  document: { hidden: false, documentElement: { hasAttribute: () => false } },
+  document: { hidden: false, documentElement: { hasAttribute: () => false }, body: { classList: { contains: () => false } } },
   performance: { now: () => 5000 }, setTimeout: (f, ms) => (timers.push([f, ms]), timers.length), clearTimeout: () => {},
   atlasMotionOK: () => true, atlasBlink: { saccade: { pace() {} } }, atlasFix: (v) => v };
 vm.createContext(ctx);

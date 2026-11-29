@@ -12,6 +12,7 @@ plays back exactly the ones the hold paused. Fixed clock, fakes.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -197,7 +198,7 @@ def test_the_morph_draws_nothing_while_the_page_scrolls() -> None:
 def test_the_tail_and_the_rig_frames_stop_while_the_companion_is_held() -> None:
     tail = _block(LIFE, "function atlasTailFrame(", "if (live) atlasFrameBudget(now);")
     assert 'atlasTailCalm.scroll.on && box.closest("#nm-buddy")' in tail and "tail.at = 0;" in tail
-    motion = (ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8")
+    motion = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))  # one scope since #230
     rig = _block(motion, "function atlasRigFrame(", "const live = atlasMotionOK(box)")
     assert 'atlasRigFrame.held && rig.host?.id === "nm-buddy"' in rig and "rig.dirty = true" in rig
     hold = _block(LIFE, "atlasTailCalm.scroll = {", "//: End of the scroll hold.")
@@ -212,16 +213,19 @@ def test_nothing_new_starts_on_the_companion_while_the_page_scrolls() -> None:
     loops it found, but the lower body's idle-variant timer re-posed the boxes and started five new endless flow loops,
     the saccade stepped the irises, a blink, a micro act (head lag, crest) and a one-off play (the nod, on the SVG
     head: each frame re-laid out the head's skin, edge, catch and hair paths) all started mid-hold. Each waits now."""
-    motion = (ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8")
+    motion = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))  # one scope since #230
     micro = (ROOT / "frontend" / "js" / "atlas-micro.js").read_text(encoding="utf-8")
     atlas = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
     # The idle variant waits out the hold and tries again; it never re-poses mid-scroll.
     nxt = _block(LIFE, "const next = () => {", "};")
     assert "atlasTailCalm.scroll.on" in nxt and "setTimeout(next" in nxt[nxt.index("atlasTailCalm.scroll.on") :]
     step = _block(motion, "atlasBlink.saccade.step = ", "atlasBlink.saccade.hold(irises);")
-    assert "atlasRigFrame?.held" in step[: step.index("setProperty")]
+    # Mechanism moved, intent kept (merge of #230): atlas-motion.js is one scope that defines `atlasRigFrame`, so its
+    # own gates read `atlasRigFrame.held` without the `?.`; the gate itself is still required before any write.
+    held = re.compile(r"atlasRigFrame\??\.held")
+    assert held.search(step[: step.index("setProperty")])
     may = _block(motion, "function atlasBlinkMay(", "\n}\n")
-    assert "atlasRigFrame?.held" in may
+    assert held.search(may)
     assert "atlasTailCalm?.scroll.on" in _block(micro, "function atlasMicroMay(", "\n}\n")
     play = _block(atlas, "function atlasPlay(", "\n}\n")
     assert "atlasRigFrame?.held" in play and "setTimeout(() => atlasPlay(name, ms)" in play

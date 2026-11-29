@@ -2873,11 +2873,13 @@
    the nebula lifts and settles. They are `rotate` and `translate`, which
    Chromium runs on the compositor for a box and never for an `<svg>` root,
    where each restyled the page every frame (companiondepth2.js companioncost). The same
-   gates as the figure's other loops; the happy tail's wag has none. */
+   gates as the figure's other loops; the happy tail's wag has none. Under the
+   system's hint they run too while the calm loops are on (L741, `data-atlas-calm`). */
 @media all {
   :is(
     :root:not([data-avatar-motion="off"]):not([data-motion="reduced"]) .nm-live,
-    :root[data-buddy-motion="full"]:not([data-avatar-motion="off"]) #nm-buddy .nm-live
+    :root[data-buddy-motion="full"]:not([data-avatar-motion="off"]) #nm-buddy .nm-live,
+    :root[data-atlas-calm="on"]:not([data-avatar-motion="off"]) .nm-live
   ) {
     & .atl-lw-body[data-atlas-look="masculine"] { animation: atl-idle-sway 7.2s ease-in-out infinite alternate; }
     & .atl-lw-body[data-atlas-look="feminine"] { animation: atl-idle-sway-soft 9.4s ease-in-out infinite alternate; }

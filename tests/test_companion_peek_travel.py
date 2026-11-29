@@ -74,7 +74,7 @@ def test_a_tuck_under_a_moving_figure_adds_its_own_eased_sink():
     # (the settle-in's added bob at arrival), so the sink went in one frame.
     # It replaces, never adds: an added animation is never composited and takes the whole
     # figure off the compositor (tests/test_atlas_composite_1101.py).
-    js = "const nmb = { edgeLine: 72 };\nclass CSSTransition {}\n" + _fn("nameMarkBuddyTuck") + (
+    js = "const nmb = { edgeLine: 72 };\nconst NMB_CURVE = { launch: 'ease-out' };\nclass CSSTransition {}\n" + _fn("nameMarkBuddyTuck") + (
         "const runs = (moving) => { const played = []; const char = {"
         " getAnimations: () => moving ? [{ effect: { getKeyframes: () => [{ translate: '0 1px' }] } }] : [new CSSTransition()],"
         " animate: (f, o) => played.push([f[0].translate, f[1].translate, o.duration, o.composite]) };"

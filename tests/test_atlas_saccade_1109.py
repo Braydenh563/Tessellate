@@ -26,7 +26,7 @@ const buddy = { classList: { contains: (c) => c === "nmb-attend" && attend }, qu
 const ctx = {
   Math: Object.assign(Object.create(Math), { random: rnd }), Number,
   nmb: { ex: 0.4, ey: -0.2 }, document: { hidden: false, getElementById: () => buddy },
-  atlasMotionOK: () => true, atlasBlink: () => {},
+  atlasMotionOK: () => true, atlasBlink: () => {}, atlasRigFrame: { held: false },
   setTimeout: (fn, ms) => { queue.push([clock + ms, fn]); return queue.length; },
 };
 vm.createContext(ctx);
@@ -111,7 +111,7 @@ console.log(JSON.stringify(out));
 def test_a_companion_saccade_steps_with_the_dress_tick_not_every_frame() -> None:
     """L-ui-modernisation-201: the iris is an SVG group, so its eased step ran on the main thread at 60 fps (11 frames a
     second idle, traced); on the companion it is held and set to its own time on each 100 ms morph tick instead."""
-    out = subprocess.run(["node", "-e", PACE, str(JS / "atlas-motion.js")], capture_output=True, text=True, timeout=60, check=True).stdout
+    out = subprocess.run(["node", "-e", PACE, str(unwrapped_copy(JS / "atlas-motion.js"))], capture_output=True, text=True, timeout=60, check=True).stdout
     r = json.loads(out)
     assert r["free"] == "running"  # no tick to step it: the CSS eases it as before
     assert r["held"] == ["paused", "running"]  # only the look's translate, never the fade
@@ -124,6 +124,6 @@ def test_the_morph_tick_paces_the_saccade_on_the_companion_only() -> None:
     i = life.index("atlasRigLower.morph.run = (rig, buddy) => {")
     body = life[i : life.index("atlasTailCalm.rest.wake.add(m.wake);", i)]
     assert body.count("atlasBlink.saccade.pace") >= 3  # live, not live, at rest
-    motion = (JS / "atlas-motion.js").read_text(encoding="utf-8")
+    motion = unwrapped((JS / "atlas-motion.js").read_text(encoding="utf-8"))  # one scope since the merge of #230
     j = motion.index("atlasBlink.saccade.step = ")
     assert "atlasBlink.saccade.hold(irises)" in motion[j : motion.index("\n};", j)]

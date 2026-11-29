@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9169, frontend ids 2880, CSS sections 546, backend routes 743, backend modules 11731, test files 3250, tests 24686, plan headings 697, app scripts 32, boot scripts 41, script files 415.
+Counts: frontend functions 9169, frontend ids 2880, CSS sections 546, backend routes 743, backend modules 11732, test files 3250, tests 24686, plan headings 697, app scripts 32, boot scripts 41, script files 415.
 
 ## Frontend functions (9169)
 
@@ -14694,7 +14694,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/board-lazy.css | 89 |
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 207 |
-| frontend/css/characters-lazy.css | 3203 |
+| frontend/css/characters-lazy.css | 3205 |
 | frontend/css/chat-order-lazy.css | 20 |
 | frontend/css/chat-private-lazy.css | 18 |
 | frontend/css/chip-bar-lazy.css | 22 |
@@ -15511,7 +15511,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (11731)
+## Backend modules (11732)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19861,9 +19861,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:2850 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:2844 |
-| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:3008 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:2847 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:2841 |
+| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:3005 |
 
 ### src/tessellate/ai/help_words.py (6)
 
@@ -27870,26 +27870,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `Activity` | src/tessellate/core/overlay/behaviour.py:179 |
 | `Chain` | src/tessellate/core/overlay/behaviour.py:427 |
-| `Flow` | src/tessellate/core/overlay/behaviour.py:957 |
+| `Flow` | src/tessellate/core/overlay/behaviour.py:962 |
 | `Mind` | src/tessellate/core/overlay/behaviour.py:481 |
 | `Pose` | src/tessellate/core/overlay/behaviour.py:53 |
 | `SecondOrder` | src/tessellate/core/overlay/behaviour.py:64 |
-| `TailLayer` | src/tessellate/core/overlay/behaviour.py:888 |
-| `Trail` | src/tessellate/core/overlay/behaviour.py:634 |
+| `TailLayer` | src/tessellate/core/overlay/behaviour.py:893 |
+| `Trail` | src/tessellate/core/overlay/behaviour.py:638 |
 | `Variation` | src/tessellate/core/overlay/behaviour.py:134 |
-| `_amplitude` | src/tessellate/core/overlay/behaviour.py:699 |
-| `_arr_pick` | src/tessellate/core/overlay/behaviour.py:950 |
-| `_frac` | src/tessellate/core/overlay/behaviour.py:944 |
+| `_amplitude` | src/tessellate/core/overlay/behaviour.py:703 |
+| `_arr_pick` | src/tessellate/core/overlay/behaviour.py:955 |
+| `_frac` | src/tessellate/core/overlay/behaviour.py:949 |
 | `_from_catalogue` | src/tessellate/core/overlay/behaviour.py:315 |
 | `_k` | src/tessellate/core/overlay/behaviour.py:196 |
 | `_perch_boost` | src/tessellate/core/overlay/behaviour.py:474 |
-| `activity_frame` | src/tessellate/core/overlay/behaviour.py:621 |
+| `activity_frame` | src/tessellate/core/overlay/behaviour.py:625 |
 | `catalogue_factor` | src/tessellate/core/overlay/behaviour.py:348 |
 | `cell` | src/tessellate/core/overlay/behaviour.py:103 |
 | `curve` | src/tessellate/core/overlay/behaviour.py:457 |
-| `flow_baked` | src/tessellate/core/overlay/behaviour.py:779 |
+| `flow_baked` | src/tessellate/core/overlay/behaviour.py:784 |
 | `idle_tier` | src/tessellate/core/overlay/behaviour.py:413 |
-| `lower_moving` | src/tessellate/core/overlay/behaviour.py:820 |
+| `lower_moving` | src/tessellate/core/overlay/behaviour.py:825 |
 | `mood_of` | src/tessellate/core/overlay/behaviour.py:380 |
 | `phase_of` | src/tessellate/core/overlay/behaviour.py:340 |
 | `quantise` | src/tessellate/core/overlay/behaviour.py:92 |
@@ -27901,8 +27901,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `sine_ease` | src/tessellate/core/overlay/behaviour.py:124 |
 | `smooth` | src/tessellate/core/overlay/behaviour.py:114 |
 | `smoother` | src/tessellate/core/overlay/behaviour.py:119 |
-| `tail_bend` | src/tessellate/core/overlay/behaviour.py:867 |
-| `tail_points` | src/tessellate/core/overlay/behaviour.py:875 |
+| `tail_bend` | src/tessellate/core/overlay/behaviour.py:872 |
+| `tail_points` | src/tessellate/core/overlay/behaviour.py:880 |
 | `tier_factor` | src/tessellate/core/overlay/behaviour.py:418 |
 | `utility` | src/tessellate/core/overlay/behaviour.py:463 |
 | `vary` | src/tessellate/core/overlay/behaviour.py:142 |
@@ -28110,45 +28110,46 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `spells_for` | src/tessellate/core/overlay/presence.py:48 |
 | `used_by_kind` | src/tessellate/core/overlay/presence.py:64 |
 
-### src/tessellate/core/overlay/props.py (39)
+### src/tessellate/core/overlay/props.py (40)
 
 | Name | File:line |
 |---|---|
 | `Spec` | src/tessellate/core/overlay/props.py:38 |
 | `_act` | src/tessellate/core/overlay/props.py:49 |
 | `_add` | src/tessellate/core/overlay/props.py:250 |
-| `_baton` | src/tessellate/core/overlay/props.py:628 |
-| `_beanbag` | src/tessellate/core/overlay/props.py:393 |
-| `_blanket` | src/tessellate/core/overlay/props.py:487 |
-| `_book` | src/tessellate/core/overlay/props.py:345 |
-| `_bowl` | src/tessellate/core/overlay/props.py:513 |
+| `_baton` | src/tessellate/core/overlay/props.py:638 |
+| `_beanbag` | src/tessellate/core/overlay/props.py:403 |
+| `_blanket` | src/tessellate/core/overlay/props.py:497 |
+| `_book` | src/tessellate/core/overlay/props.py:355 |
+| `_bowl` | src/tessellate/core/overlay/props.py:523 |
 | `_breath` | src/tessellate/core/overlay/props.py:53 |
-| `_bubble` | src/tessellate/core/overlay/props.py:381 |
-| `_chair` | src/tessellate/core/overlay/props.py:677 |
-| `_cloud` | src/tessellate/core/overlay/props.py:604 |
-| `_cup` | src/tessellate/core/overlay/props.py:460 |
-| `_dumbbell` | src/tessellate/core/overlay/props.py:453 |
-| `_eddy` | src/tessellate/core/overlay/props.py:592 |
+| `_bubble` | src/tessellate/core/overlay/props.py:391 |
+| `_chair` | src/tessellate/core/overlay/props.py:687 |
+| `_cloud` | src/tessellate/core/overlay/props.py:614 |
+| `_cup` | src/tessellate/core/overlay/props.py:470 |
+| `_dumbbell` | src/tessellate/core/overlay/props.py:463 |
+| `_eddy` | src/tessellate/core/overlay/props.py:602 |
 | `_fetch` | src/tessellate/core/overlay/props.py:263 |
-| `_glasses` | src/tessellate/core/overlay/props.py:359 |
-| `_gust` | src/tessellate/core/overlay/props.py:567 |
-| `_hands` | src/tessellate/core/overlay/props.py:369 |
-| `_journal` | src/tessellate/core/overlay/props.py:469 |
-| `_knit` | src/tessellate/core/overlay/props.py:550 |
-| `_lantern` | src/tessellate/core/overlay/props.py:444 |
-| `_ledge` | src/tessellate/core/overlay/props.py:668 |
-| `_map` | src/tessellate/core/overlay/props.py:433 |
-| `_mat` | src/tessellate/core/overlay/props.py:427 |
-| `_notecard` | src/tessellate/core/overlay/props.py:403 |
-| `_plane` | src/tessellate/core/overlay/props.py:614 |
-| `_plant` | src/tessellate/core/overlay/props.py:497 |
-| `_rod` | src/tessellate/core/overlay/props.py:416 |
-| `_sketch` | src/tessellate/core/overlay/props.py:639 |
-| `_speck` | src/tessellate/core/overlay/props.py:655 |
-| `_spiral` | src/tessellate/core/overlay/props.py:579 |
-| `_stars` | src/tessellate/core/overlay/props.py:477 |
-| `_wand` | src/tessellate/core/overlay/props.py:530 |
-| `draw` | src/tessellate/core/overlay/props.py:302 |
+| `_glasses` | src/tessellate/core/overlay/props.py:369 |
+| `_gust` | src/tessellate/core/overlay/props.py:577 |
+| `_hands` | src/tessellate/core/overlay/props.py:379 |
+| `_journal` | src/tessellate/core/overlay/props.py:479 |
+| `_knit` | src/tessellate/core/overlay/props.py:560 |
+| `_lantern` | src/tessellate/core/overlay/props.py:454 |
+| `_ledge` | src/tessellate/core/overlay/props.py:678 |
+| `_map` | src/tessellate/core/overlay/props.py:443 |
+| `_mat` | src/tessellate/core/overlay/props.py:437 |
+| `_notecard` | src/tessellate/core/overlay/props.py:413 |
+| `_plane` | src/tessellate/core/overlay/props.py:624 |
+| `_plant` | src/tessellate/core/overlay/props.py:507 |
+| `_rod` | src/tessellate/core/overlay/props.py:426 |
+| `_sketch` | src/tessellate/core/overlay/props.py:649 |
+| `_spec_of` | src/tessellate/core/overlay/props.py:302 |
+| `_speck` | src/tessellate/core/overlay/props.py:665 |
+| `_spiral` | src/tessellate/core/overlay/props.py:589 |
+| `_stars` | src/tessellate/core/overlay/props.py:487 |
+| `_wand` | src/tessellate/core/overlay/props.py:540 |
+| `draw` | src/tessellate/core/overlay/props.py:312 |
 | `next_step` | src/tessellate/core/overlay/props.py:279 |
 | `register` | src/tessellate/core/overlay/props.py:234 |
 | `spec_of` | src/tessellate/core/overlay/props.py:257 |
@@ -28191,28 +28192,28 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `Frame` | src/tessellate/core/overlay/sprites.py:115 |
 | `SpriteSet` | src/tessellate/core/overlay/sprites.py:265 |
-| `_draw_fx` | src/tessellate/core/overlay/sprites.py:960 |
+| `_draw_fx` | src/tessellate/core/overlay/sprites.py:970 |
 | `_drawn_box` | src/tessellate/core/overlay/sprites.py:221 |
-| `_feather_mask` | src/tessellate/core/overlay/sprites.py:889 |
-| `_glint` | src/tessellate/core/overlay/sprites.py:848 |
-| `_glint_tables` | src/tessellate/core/overlay/sprites.py:837 |
-| `_smooth` | src/tessellate/core/overlay/sprites.py:800 |
-| `_star` | src/tessellate/core/overlay/sprites.py:954 |
-| `_tail_shift` | src/tessellate/core/overlay/sprites.py:908 |
+| `_feather_mask` | src/tessellate/core/overlay/sprites.py:899 |
+| `_glint` | src/tessellate/core/overlay/sprites.py:858 |
+| `_glint_tables` | src/tessellate/core/overlay/sprites.py:847 |
+| `_smooth` | src/tessellate/core/overlay/sprites.py:804 |
+| `_star` | src/tessellate/core/overlay/sprites.py:964 |
+| `_tail_shift` | src/tessellate/core/overlay/sprites.py:918 |
 | `capped_pose` | src/tessellate/core/overlay/sprites.py:149 |
 | `captured_root` | src/tessellate/core/overlay/sprites.py:186 |
 | `clear_faint_alpha` | src/tessellate/core/overlay/sprites.py:210 |
 | `clipped` | src/tessellate/core/overlay/sprites.py:130 |
-| `effect` | src/tessellate/core/overlay/sprites.py:1027 |
-| `flow_offsets` | src/tessellate/core/overlay/sprites.py:805 |
+| `effect` | src/tessellate/core/overlay/sprites.py:1037 |
+| `flow_offsets` | src/tessellate/core/overlay/sprites.py:815 |
 | `frames_dir` | src/tessellate/core/overlay/sprites.py:194 |
-| `fx_margin` | src/tessellate/core/overlay/sprites.py:947 |
+| `fx_margin` | src/tessellate/core/overlay/sprites.py:957 |
 | `graded` | src/tessellate/core/overlay/sprites.py:243 |
 | `look_for` | src/tessellate/core/overlay/sprites.py:201 |
-| `mix` | src/tessellate/core/overlay/sprites.py:928 |
+| `mix` | src/tessellate/core/overlay/sprites.py:938 |
 | `premultiplied_bgra` | src/tessellate/core/overlay/sprites.py:227 |
-| `squashed` | src/tessellate/core/overlay/sprites.py:1004 |
-| `tail_source` | src/tessellate/core/overlay/sprites.py:884 |
+| `squashed` | src/tessellate/core/overlay/sprites.py:1014 |
+| `tail_source` | src/tessellate/core/overlay/sprites.py:894 |
 | `tapered` | src/tessellate/core/overlay/sprites.py:165 |
 
 ### src/tessellate/core/overlay/standing.py (1)
@@ -28678,12 +28679,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_session_is_live` | src/tessellate/core/security.py:314 |
 | `_signed_in_limit` | src/tessellate/core/security.py:293 |
 | `_too_large` | src/tessellate/core/security.py:273 |
-| `assert_public_url` | src/tessellate/core/security.py:996 |
+| `assert_public_url` | src/tessellate/core/security.py:997 |
 | `build_csp` | src/tessellate/core/security.py:468 |
 | `check_backend_url` | src/tessellate/core/security.py:826 |
 | `inline_script_hashes` | src/tessellate/core/security.py:444 |
 | `is_internal_address` | src/tessellate/core/security.py:936 |
-| `public_addresses` | src/tessellate/core/security.py:963 |
+| `public_addresses` | src/tessellate/core/security.py:964 |
 | `register_auth` | src/tessellate/core/security.py:309 |
 | `without_userinfo` | src/tessellate/core/security.py:89 |
 
@@ -34289,13 +34290,13 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:4321 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4430 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4275 |
-| Needs hardware | docs/roadmap/LEDGER.md:279 |
+| Needs hardware | docs/roadmap/LEDGER.md:281 |
 | Next up: retired queues, now the ledger and HANDOVER | docs/ROADMAP.md:214 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:528 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1366 |
-| Owner calls | docs/roadmap/LEDGER.md:275 |
+| Owner calls | docs/roadmap/LEDGER.md:277 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4164 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
 | Phase 10: the Liquid Glass adoptions (½ session) | docs/roadmap/UI_MODERNISATION_PLAN.md:533 |
@@ -34471,7 +34472,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1850 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:4177 |
-| Plan session briefs | docs/roadmap/LEDGER.md:354 |
+| Plan session briefs | docs/roadmap/LEDGER.md:356 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:663 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2606 |
@@ -34531,25 +34532,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:28 |
-| chat | docs/roadmap/LEDGER.md:370 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:454 |
+| chat | docs/roadmap/LEDGER.md:372 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:456 |
 | documents | docs/roadmap/LEDGER.md:35 |
-| documents | docs/roadmap/LEDGER.md:394 |
-| general | docs/roadmap/LEDGER.md:272 |
+| documents | docs/roadmap/LEDGER.md:396 |
+| general | docs/roadmap/LEDGER.md:274 |
 | graph | docs/roadmap/LEDGER.md:26 |
-| graph | docs/roadmap/LEDGER.md:358 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:466 |
+| graph | docs/roadmap/LEDGER.md:360 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:468 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4292 |
 | mindmap | docs/roadmap/LEDGER.md:38 |
-| mindmap | docs/roadmap/LEDGER.md:406 |
-| timeline | docs/roadmap/LEDGER.md:43 |
-| timeline | docs/roadmap/LEDGER.md:430 |
+| mindmap | docs/roadmap/LEDGER.md:408 |
+| timeline | docs/roadmap/LEDGER.md:45 |
+| timeline | docs/roadmap/LEDGER.md:432 |
 | ui-modernisation | docs/roadmap/LEDGER.md:40 |
-| ui-modernisation | docs/roadmap/LEDGER.md:418 |
+| ui-modernisation | docs/roadmap/LEDGER.md:420 |
 | whiteboard | docs/roadmap/LEDGER.md:32 |
-| whiteboard | docs/roadmap/LEDGER.md:382 |
-| world-class | docs/roadmap/LEDGER.md:45 |
-| world-class | docs/roadmap/LEDGER.md:442 |
+| whiteboard | docs/roadmap/LEDGER.md:384 |
+| world-class | docs/roadmap/LEDGER.md:47 |
+| world-class | docs/roadmap/LEDGER.md:444 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2776 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2827 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2934 |

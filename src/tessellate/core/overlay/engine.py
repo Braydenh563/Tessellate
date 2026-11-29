@@ -1442,18 +1442,9 @@ class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMix
         if act != "spell":
             self.spell = None
         self.spell_gap = act == "spell"  # the next thing is a short act at the spell's spot (`_spell_gap_act`)
-        if act == "spell":
-            self._begin_spell(now)
-        elif act == "stroll":
-            self._stroll(now)
-        elif act == "trip":
-            self._start_trip(now)
-        elif act == "hang":
-            self._hang(now)
-        elif act == "peek":
-            self._peek(now)
-        elif act == "climb":
-            self._climb(now)
+        moves = {"spell": self._begin_spell, "stroll": self._stroll, "trip": self._start_trip, "hang": self._hang, "peek": self._peek, "climb": self._climb}
+        if act in moves:
+            moves[act](now)
         elif act == "sleep":
             self._enter("sleep", now)
         else:
