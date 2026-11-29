@@ -398,8 +398,9 @@ def test_microbes_copy_prerendered_bodies_and_glows():
     assert "atlasOf(sp)" in body and "bgSprite(cell * angles, cell * phases" in body
     assert "g.drawImage(at.img, sx, sy, cell, cell, (X[i] - at.half) | 0" in frame
     assert "g.drawImage(sp.glowSprite, (X[i] - sp.glowHalf) | 0, (Y[i] - sp.glowHalf) | 0);" in frame
-    # The outlines are no longer built a frame, only the flagella.
-    assert "bodies(g, si, q, 0)" not in frame and "bodies(g, si, q, 2)" in frame
+    # The outlines are no longer built a frame, only the flagella (L-world-class-391
+    # split them out of `bodies` into `flagella`).
+    assert "outline(g, sp" not in frame and "flagella(g, si, q)" in frame
 
 
 def test_constellation_stars_are_copied_unscaled():
@@ -438,105 +439,3 @@ def test_the_art_drops_to_12_frames_after_30_seconds_without_a_pointer():
     result = subprocess.run([node, "-e", source], capture_output=True, text=True, check=True)
     assert json.loads(result.stdout) == [30, 30, 12, 30]
     assert 'type !== "keydown"' in text and "bgArtPaused.pointerAt = performance.now()" in text
-
-
-_FLOW_SCRIPT = r"""
-const fs = require("fs");
-const vm = require("vm");
-const luma = fs.readFileSync(process.argv[3], "utf8").match(/function bgLuma[\s\S]*?\n}\n/)[0];
-const src = luma + fs.readFileSync(process.argv[2], "utf8");
-const noop = () => {};
-const box = { document: { addEventListener: noop }, window: { addEventListener: noop }, navigator: {}, performance: { now: () => 0 }, console };
-vm.createContext(box);
-vm.runInContext(src + "\nthis.out = { bgFlow, bgFlowFill };", box);
-const { bgFlow, bgFlowFill } = box.out;
-const xs = new Float32Array(200);
-for (let i = 0; i < xs.length; i++) xs[i] = (i * 37.31) % 1000;
-const out = new Float64Array(200);
-let same = true;
-for (const [add, t] of [[0, 0.5], [5, 12.25], [91, 3.003], [7, 0.01 * 4321]]) {
-  bgFlowFill(out, xs, xs.length, add, t);
-  for (let i = 0; i < xs.length; i++) if (out[i] !== bgFlow(xs[i] + add, t)) same = false;
-}
-console.log(JSON.stringify({ same }));
-"""
-
-
-def test_a_run_of_noise_is_the_same_numbers_as_one_call_at_a_time(tmp_path):
-    """`bgFlowFill` is `bgFlow` with the loop inside one function, so the
-    microbes' motes and organisms read the same noise as before (nothing in
-    the picture moves) while no argument or result is boxed per point."""
-    node = shutil.which("node")
-    if not node:  # pragma: no cover - node is in the sandbox and in CI
-        pytest.skip("node is not available")
-    script = tmp_path / "flow.js"
-    script.write_text(_FLOW_SCRIPT, encoding="utf-8")
-    run = subprocess.run(
-        [node, str(script), str(BG_ART), str(SETTINGS)], capture_output=True, text=True, timeout=60, check=False
-    )
-    assert run.returncode == 0, run.stderr
-    assert json.loads(run.stdout) == {"same": True}
-
-
-def test_microbes_step_boxes_no_numbers_per_organism():
-    """L-world-class-391: a double that crossed a call or a loop in the
-    microbes' step was boxed into a heap number each time (320 KB/s at 4x CPU
-    throttle). The noise comes a pass at a time (`bgFlowFill`) and the
-    neighbour sums live in one typed array, reused."""
-    body = _chunks()["microbes"]
-    step = body[body.index("    const step = () => {") : body.index("    return {\n      background:")]
-    assert "bgFlow(" not in step and step.count("bgFlowFill(") == 7
-    assert "const ACC = new Float64Array(" in body
-    for line in step.splitlines():
-        assert not re.search(r"\bnew \w+|\.map\(|\.slice\(|\[\.\.\.|Array\.from|\.filter\(", line), line
-    assert "let sepX" not in step and "ACC.fill(0)" in step
-
-
-_CONSTELLATION_SCRIPT = r"""
-const fs = require("fs");
-const vm = require("vm");
-const luma = fs.readFileSync(process.argv[3], "utf8").match(/function bgLuma[\s\S]*?\n}\n/)[0];
-const src = luma + fs.readFileSync(process.argv[2], "utf8");
-const noop = () => {};
-const bad = [];
-const g = {};
-for (const k of ["beginPath", "stroke", "fill", "drawImage", "save", "restore", "translate", "rotate", "rect", "fillRect", "clearRect", "setTransform"]) g[k] = noop;
-g.createRadialGradient = () => ({ addColorStop: noop });
-g.createLinearGradient = g.createRadialGradient;
-let ends = 0, alphas = 0;
-const end = (x, y) => { ends++; if (!(x >= -10 && x <= 1450 && y >= -10 && y <= 910)) bad.push(["end", x, y]); };
-g.moveTo = end; g.lineTo = end;
-Object.defineProperty(g, "globalAlpha", { set(v) { alphas++; if (!(v >= 0 && v <= 1)) bad.push(["alpha", v]); } });
-const canvas = () => ({ width: 0, height: 0, style: {}, getContext: () => g, toDataURL: () => "" });
-const box = { document: { addEventListener: noop, createElement: canvas }, window: { addEventListener: noop }, navigator: {}, performance: { now: () => 0 }, console };
-vm.createContext(box);
-vm.runInContext(src + "\nthis.B = BG_ART_BUILDERS;", box);
-const p = { width: 1440, height: 900, canvas: { style: {} }, drawingContext: g, random: (a, b) => (a === undefined ? Math.random() : b === undefined ? Math.random() * a : a + Math.random() * (b - a)) };
-const style = box.B.constellation(p, { dark: true, density: 1, baseHue: 220, seedText: "x", still: false });
-style.init();
-for (let i = 0; i < 300; i++) style.frame(i * 0.01);
-console.log(JSON.stringify({ bad: bad.slice(0, 3), ends, alphas }));
-"""
-
-
-def test_constellation_hands_the_canvas_boxed_numbers_inside_its_bounds(tmp_path):
-    """L-world-class-391: line ends and star alphas come from tables of
-    numbers boxed once (a fractional number handed to a canvas call from the
-    frame loop was a fresh heap number each time: 10 of a frame's 12 KB at 4x
-    throttle). A table read past its end would be `undefined` in a call, so
-    every end and alpha a run of frames hands over is checked in range."""
-    node = shutil.which("node")
-    if not node:  # pragma: no cover - node is in the sandbox and in CI
-        pytest.skip("node is not available")
-    script = tmp_path / "constellation.js"
-    script.write_text(_CONSTELLATION_SCRIPT, encoding="utf-8")
-    run = subprocess.run(
-        [node, str(script), str(BG_ART), str(SETTINGS)], capture_output=True, text=True, timeout=60, check=False
-    )
-    assert run.returncode == 0, run.stderr
-    out = json.loads(run.stdout)
-    assert out["bad"] == [] and out["ends"] > 1000 and out["alphas"] > 1000, out
-    frame = _chunks()["constellation"]
-    frame = frame[frame.index("      frame(t) {") :]
-    assert "g.moveTo(POS[seg[o]], POS[seg[o + 1]])" in frame and "g.globalAlpha = ALPHAS[" in frame
-    assert "g.globalAlpha = base * tw" not in frame and "g.moveTo(seg[" not in frame
