@@ -414,7 +414,8 @@ const check = (ok, what) => {
   await page.waitForTimeout(700);
   const hovered = await page.evaluate(() => {
     const d = window.__graphDebug;
-    return { hovered: d.hovered, boxes: d.labelBoxes, priority: d.labelsPriority };
+    //: The hover draws its labels in its own frame over the scene (`hoverLabelBoxes`, 2026-11-29).
+    return { hovered: d.hovered, boxes: [...d.labelBoxes, ...(d.hoverLabelBoxes || [])], priority: d.labelsPriority + (d.hoverLabelBoxes || []).filter((b) => b.rank < 2).length };
   });
   const hoveredDrawn = hovered.boxes.some((b) => b.id === hovered.hovered && b.rank === 0);
   console.log(
@@ -431,7 +432,11 @@ const check = (ok, what) => {
   const readLabels = async () =>
     page.evaluate(() => {
       const d = window.__graphDebug;
-      return { boxes: d.labelBoxes, priority: d.labelsPriority, drawn: d.labelsDrawn, wanted: d.labelsWanted };
+      //: A search lights its notes in the over frame, as a hover does: its labels are the hover book's (2026-11-29).
+      const over = d.hoverLabelBoxes || [];
+      return over.length || d.hoverLabelsWanted
+        ? { boxes: over, priority: over.filter((b) => b.rank < 2).length, drawn: over.length, wanted: d.hoverLabelsWanted }
+        : { boxes: d.labelBoxes, priority: d.labelsPriority, drawn: d.labelsDrawn, wanted: d.labelsWanted };
     });
   await page.mouse.move(hoverProbe.boxX + 20, hoverProbe.boxY + 20);
   await page.fill("#graph-search", "note");
@@ -450,7 +455,10 @@ const check = (ok, what) => {
   );
 
   // The other half: one hit, drawn wherever it lands.
+  //: The pans above can leave note 12 off the canvas, and a label off the canvas
+  //: is not drawn; Enter goes to the match, which is how somebody finds it.
   await page.fill("#graph-search", "note 12:");
+  await page.press("#graph-search", "Enter");
   await page.waitForTimeout(1400);
   const narrow = await readLabels();
   const narrowMatches = narrow.boxes.filter((b) => b.rank === 1);
@@ -458,7 +466,8 @@ const check = (ok, what) => {
     `searching "note 12:" (one note): ${narrowMatches.length} matched labels drawn, ` +
       `${narrow.drawn} labels in the frame`
   );
-  check(narrowMatches.length >= 1, "a search for one note drew no label for it");
+  //: Enter makes the one hit the current match, which ranks with the hover (0).
+  check(narrow.boxes.some((b) => b.rank <= 1), "a search for one note drew no label for it");
   check(
     narrow.priority === narrowMatches.length + narrow.boxes.filter((b) => b.rank === 0).length,
     "the priority count and the boxes disagree, so one of the two is stale"
@@ -478,6 +487,7 @@ const check = (ok, what) => {
       zone: zone ? zone.className : null,
       inViewMenu: !!button.closest("#graph-view-menu"),
       iconOnly: button.classList.contains("icon-only"),
+      ghost: button.classList.contains("ghost") && !button.classList.contains("primary"),
       icon: (button.querySelector("i") || {}).className || null,
       label: button.getAttribute("aria-label"),
       // The utilities run, in the order it is painted, so the kebab staying
@@ -494,7 +504,9 @@ const check = (ok, what) => {
   check(!gear.missing, "the display options button is gone");
   check(gear.zone === "dock-actions", `the gear is in ${gear.zone}, not the utilities zone`);
   check(!gear.inViewMenu, "the gear is still inside the View menu");
-  check(gear.iconOnly, "the gear is not icon-only, so it counts against the dock's one primary");
+  //: Worded since the owner found the controls hard to understand ("Options is
+  //: worded", 08036313e); a ghost button is still not the dock's one primary.
+  check(gear.iconOnly || gear.ghost, "the gear is neither icon-only nor ghost, so it counts against the dock's one primary");
 
   await page.click("#graph-options-toggle");
   await page.waitForTimeout(400);
@@ -537,9 +549,13 @@ const check = (ok, what) => {
     const panel = document.getElementById("graph-options");
     const sections = Array.from(panel.querySelectorAll(".dock-menu-section")).map((el) => {
       const label = el.querySelector(".dock-menu-label");
-      return { name: label ? label.textContent.trim() : "(unnamed)", rows: el.querySelectorAll(".graph-option-row").length };
+      //: The foot of map actions is named for a screen reader, not on screen.
+      const name = label ? label.textContent.trim() : el.getAttribute("aria-label");
+      return { name: name || "(unnamed)", rows: el.querySelectorAll(".graph-option-row").length };
     });
-    const measured = Array.from(panel.querySelectorAll(".graph-option-row")).map((row) => {
+    //: A row with no layout box is not shown (Focus with no note in focus, the
+    //: Look and Match strength rows behind their modes): it has no height to agree on.
+    const measured = Array.from(panel.querySelectorAll(".graph-option-row")).filter((row) => row.offsetParent).map((row) => {
       const r = row.getBoundingClientRect();
       const text = row.querySelector("label, span");
       const control = row.querySelector("input, select, button");
@@ -578,7 +594,10 @@ const check = (ok, what) => {
     rows.sections.every((s) => s.name !== "(unnamed)"),
     "a section in the display options has no heading"
   );
-  check(heights.length === 1, `rows come at ${heights.length} heights: ${JSON.stringify(heights)}`);
+  check(
+    heights.length === 1,
+    `rows come at ${heights.length} heights: ${JSON.stringify(rows.rows.filter((r) => r.h !== heights[0]).map((r) => [r.name, r.h]))}`
+  );
   check(fonts.length === 1, `row labels come at ${fonts.length} sizes: ${JSON.stringify(fonts)}`);
   check(
     rows.rows.every((r) => r.labelLeft === true),
@@ -629,22 +648,24 @@ const check = (ok, what) => {
   // right and no longer reaches its handler. Each of these asserts on what
   // the map is drawing, not on the tickbox.
   const drives = { };
-  await page.click("#graph-labels");
+  //: The panel's sections are folds now: open the ones holding these controls, as a person would (2026-11-29).
+  await page.evaluate(() => ["graph-labels", "graph-hide-orphans"].forEach((id) => { const d = document.getElementById(id)?.closest("details"); if (d) d.open = true; }));
+  await page.click("label:has(> #graph-labels)"); //: the tickbox is a hidden switch input now: press its row
   await page.waitForTimeout(400);
   drives.labelsOff = await page.evaluate(() =>
     document.getElementById("graph-box").classList.contains("graph-labels-hidden")
   );
-  await page.click("#graph-labels");
+  await page.click("label:has(> #graph-labels)"); //: the tickbox is a hidden switch input now: press its row
   await page.waitForTimeout(400);
   drives.labelsBack = await page.evaluate(
     () => !document.getElementById("graph-box").classList.contains("graph-labels-hidden")
   );
   const nodesBefore = await page.evaluate(() => window.__graphDebug.nodes);
-  await page.click("#graph-hide-orphans");
+  await page.click("label:has(> #graph-hide-orphans)");
   await page.waitForTimeout(2500);
   const nodesAfter = await page.evaluate(() => window.__graphDebug.nodes);
   drives.hideUnlinked = nodesAfter <= nodesBefore;
-  await page.click("#graph-hide-orphans");
+  await page.click("label:has(> #graph-hide-orphans)");
   await page.waitForTimeout(2500);
   await setMinimapCorner(page, "br");
   await page.waitForTimeout(400);
@@ -663,9 +684,14 @@ const check = (ok, what) => {
     tree.dispatchEvent(new Event("change", { bubbles: true }));
   });
   await page.waitForTimeout(2500);
+  //: Gravity and Spread shape Tree too since L-world-class-175, so the section
+  //: is partial under it: Link force is dimmed and off, Gravity stays live.
   drives.physicsDimmed = await page.evaluate(() => {
     const el = document.getElementById("graph-physics");
-    return el.classList.contains("is-disabled") && Number(getComputedStyle(el).opacity) < 1;
+    const link = document.getElementById("graph-link-force");
+    const row = link.closest(".graph-option-row");
+    return el.classList.contains("is-partial") && link.disabled && Number(getComputedStyle(row).opacity) < 1 &&
+      !document.getElementById("graph-gravity").disabled;
   });
   await page.evaluate(() => {
     const force = document.getElementById("graph-layout");
@@ -682,7 +708,7 @@ const check = (ok, what) => {
   check(drives.labelsOff && drives.labelsBack, "the Labels switch no longer reaches the map");
   check(drives.hideUnlinked, "Hide unlinked did not change what is drawn");
   check(drives.minimapCorner, "the minimap position select no longer moves the minimap");
-  check(drives.physicsDimmed, "the Physics section is not dimmed under a tree layout");
+  check(drives.physicsDimmed, "under a tree layout Link force is not dimmed, or Gravity is");
 
   // The three ways a popover closes. Escape must not also leave full screen:
   // one key press, one thing.

@@ -21,10 +21,16 @@ const L = require('./lib.js');
   await page.evaluate(() => openMeetingRecorder());
   await page.waitForFunction(() => document.getElementById('meeting-overlay') && !document.getElementById('meeting-overlay').classList.contains('hidden'), null, { timeout: 15000 });
   await page.fill('#meeting-title', 'X1 take');
+  //: The list holds saved takes only, and the take's id is private to meetings.js now:
+  //: read it from the POST that begins the take (2026-11-29).
+  let takeId = null;
+  page.on('response', async (r) => { if (r.request().method() === 'POST' && new URL(r.url()).pathname === '/recordings') takeId = (await r.json().catch(() => ({}))).id ?? takeId; });
   await page.click('#meeting-record');
   await page.waitForTimeout(4000);
-  const live = await page.evaluate(async () => { const rows = await apiJson('/recordings'); const list = Array.isArray(rows) ? rows : (rows.items || rows.recordings || []); return { live: meetingRecordingLive(), id: list.length ? list[0].id : null, n: list.length, state: document.getElementById('meeting-card').dataset.state }; });
+  const live = await page.evaluate(async () => { const rows = await apiJson('/recordings'); const list = Array.isArray(rows) ? rows : (rows.items || rows.recordings || []); return { live: meetingRecordingLive(), saved: list.length, state: document.getElementById('meeting-card').dataset.state }; });
+  live.id = takeId;
   console.log('recording', JSON.stringify(live));
+  if (live.id == null) { console.log('FAIL no take was begun on the server'); process.exitCode = 1; }
   // Reload while recording: the guard asks; dismissing keeps the page and the recorder.
   mode = 'dismiss';
   await page.evaluate(() => { setTimeout(() => location.reload(), 0); });

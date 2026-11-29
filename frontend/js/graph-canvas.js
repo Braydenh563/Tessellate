@@ -3833,8 +3833,9 @@
   function gcSeatLabels(f, labelled, drawn) {
     const { s, ctx, k, t, over, curvedLinks } = f;
     // --- labels -------------------------------------------------------------
-    //: What the debug surface and the fit balance read is the scene's labels.
-    const book = over ? {} : s;
+    //: What the debug surface and the fit balance read is the scene's labels; the
+    //: last hover frame's are kept apart (`hoverLabelBoxes`) so the fit never reads them.
+    const book = over ? (s.hoverBook = {}) : s;
     book.labelsWanted = 0;
     book.labelsDrawn = 0;
     book.labelsPriority = 0;
@@ -7418,6 +7419,8 @@
         // Capped: this is a debug read on every frame's worth of geometry, and
         // a 2,000-label frame would put a megabyte through the getter.
         labelBoxes: gcTab.labelBoxes.slice(0, 300).map((b) => Object.freeze({ ...b })),
+        hoverLabelsWanted: gcTab.hoverBook?.labelsWanted || 0,
+        hoverLabelBoxes: (gcTab.hoverBook?.labelBoxes || []).slice(0, 300).map((b) => Object.freeze({ ...b })),
         firstFrameMs: gcTab.timing.firstFrame,
         lastFrameMs: gcTab.timing.lastFrame,
         frames: gcTab.timing.frames,

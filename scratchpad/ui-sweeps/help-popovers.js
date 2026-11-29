@@ -33,6 +33,9 @@ const { boot } = require('./lib.js');
       }, name);
       for (const id of ids) {
         const trigger = `#settings-${name} [data-help-for="${id}"]`;
+        //: A '?' inside a closed fold keeps a layout box in Chromium (::details-content) but takes no click:
+        //: open the folds above it, as a person would, so its popover is measured too (2026-11-29).
+        await page.evaluate((t) => { for (let d = document.querySelector(t)?.closest("details"); d; d = d.parentElement?.closest("details")) d.open = true; }, trigger);
         await page.locator(trigger).first().scrollIntoViewIfNeeded().catch(() => {});
         const clicked = await page.locator(trigger).first().click({ timeout: 3000 }).then(() => true).catch(() => false);
         await page.waitForTimeout(250);

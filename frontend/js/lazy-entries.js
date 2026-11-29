@@ -381,7 +381,12 @@ function onDomReady(fn) {
 function warmLibraryAfterInput() {
   if (navigator.connection?.saveData || (navigator.hardwareConcurrency || 2) < 4) return;
   let calmAt = 0;
-  const files = [...LAZY_MODULES.graph, ...LAZY_MODULES.library].filter((f) => f[1] > "c");
+  //: Stylesheets stay out (library-lazy.css restyled the Dashboard), all but a script's own: value-field.js upgrades every
+  //: slider as it runs, and without value-field.css the graph options' readouts grew their rows to 51px (2026-11-29).
+  const all = [...LAZY_MODULES.graph, ...LAZY_MODULES.library];
+  const stem = (f) => f.slice(f.lastIndexOf("/") + 1).replace(/\.\w+$/, "");
+  const scripts = new Set(all.filter((f) => f[1] > "c").map(stem));
+  const files = all.filter((f) => f[1] > "c" || scripts.has(stem(f)));
   const warmNext = () =>
     Date.now() < calmAt ? setTimeout(warmNext, 600) : files[0] && lazyScript(files.shift()).then(() => setTimeout(warmNext, 600));
   const warm = (event) => {
