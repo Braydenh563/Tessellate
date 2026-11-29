@@ -17,11 +17,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 13 | 0 | 0 | 0 | 13 |
+| ui-modernisation | 0 | 5 | 0 | 0 | 0 | 5 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 169 | 55 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 184 | 59 | 0 | 70 | 373 |
+| all | 130 | 176 | 59 | 0 | 70 | 365 |
 
 ## graph
 
@@ -40,15 +40,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## ui-modernisation
 - [ ] **L-ui-modernisation-202** `ui-modernisation` open, M: Re-render the desk frames from the merged code: the 122 PNGs are the base's, ours' 8 added frames kept; re-shoot so both sides' poses come from one renderer. From merge #230 into #224. Owner decided 2026-11-29: the sprite cap (test_overlay_sprites) goes to 1.6 MB for the merged set of 1,553,110 bytes; the re-render should bring it back under 1.5 MB.
 - [ ] **L-ui-modernisation-205** `ui-modernisation` open, S: test_companion_live_1114 follow windows run unpinned: glue the figure on a real panel edge (spot.edge top/under/side) and save it as the user's spot, as a drag does, then drop the nmb.pinned lines. From hub 2026-11-29, live_1114 pin question. Evidence: unpinned at a harness mid-panel point saved via nameMarkBuddyKeepSpots: perched False, throws reads 328; nameMarkBuddySpotFor saves an edge-less spot as open air (no sel), so no glue
-- [ ] **L-ui-modernisation-208** `ui-modernisation` open, M: Backdrop click walks the router back and re-opens the Dashboard. From UI_MODERNISATION_PLAN.md:1300 (W34 gap5, 1620). Evidence: router.js onpopstate 223 ms then renderDashboard via goToTabHistory (navigation.js:1094); no guard for the entry already on screen found 2026-11-29
-- [ ] **L-ui-modernisation-209** `ui-modernisation` open, M: Meeting recorder wired at load: move behind onSurface(meeting). From UI_MODERNISATION_PLAN.md:1301 (W34 gap5, row21-1109:43). Evidence: grep onSurface("meeting") in meetings.js is 0; recorder still wired at bundle load
-- [ ] **L-ui-modernisation-210** `ui-modernisation` open, M: Graph options panel built on first need, not read at boot. From UI_MODERNISATION_PLAN.md:1302 (W34 gap5, row21-1109:44). Evidence: grep graphOptionsReady in frontend/js is 0; #graph-options read at boot
-- [ ] **L-ui-modernisation-211** `ui-modernisation` open, L: Lazy-bundle call lint: block-scope tracking in reads. From UI_MODERNISATION_PLAN.md:1304 (W34 gap5, lzc-1101). Evidence: tests/test_lazy_bundle_calls.py reads (:850) block scope; brace tracking exists at :799 but the widening of _top_level_bindings is not recorded as done
-- [ ] **L-ui-modernisation-212** `ui-modernisation` open, M: Perf probe step that opens a 300-item board. From UI_MODERNISATION_PLAN.md:1305 (W34 gap5, 1667 f). Evidence: perf2-1005-libsplit.js opens a boards sub-tab but no 300-item board step; needs seed-boards.js
 - [ ] **L-ui-modernisation-213** `ui-modernisation` open, L: 13a the stylesheet grammar: layer scale, shadows to tokens, important, circles, colour literals. From UI_MODERNISATION_PLAN.md:1102 (13a). Evidence: 115 layer literals, 7 shadow one-offs, 96 important, 6 CIRCLES_LEFT, 198 colour literals ratcheted
-- [ ] **L-ui-modernisation-214** `ui-modernisation` open, S: Selection ticks: a smaller drawn box inside the 44px target. From UI_MODERNISATION_PLAN.md:701 (Phase 11 Open). Evidence: Library cards and reminder rows draw a 44px tick box at rest; L-ui-modernisation-24 kept it open, no build record
-- [ ] **L-ui-modernisation-215** `ui-modernisation` open, S: Settings sideways scroll at 768 in two sections. From UI_MODERNISATION_PLAN.md:703 (Phase 11 Open). Evidence: Settings scrolls sideways in two sections at 768; list in phone.md (git history)
-- [ ] **L-ui-modernisation-216** `ui-modernisation` open, S: Sideways phone tab strip wraps by 4.1 px (header 108 of 390); door dialog repeat as a question. From L466 Built note (HISTORY.md:56689). Evidence: 844x390 tab strip needs 413.8 px, room 409.7 after the tabRowSpace fix; header 108 of 390; the 'split to a new row' never got an id
 - [ ] **L-ui-modernisation-217** `ui-modernisation` open, M: Atlas idle CPU: what flips the process into the ~310 ms/s mode. From hub 2026-11-29, #224 companion_idle_cpu. Evidence: Atlas idle main-thread CPU is bimodal in one state: about 100 to 150 ms/s or about 310 ms/s over off (12 samples trace off: 86 to 169; 20 a side A/B: IQR 115 to 290). Not explained: playState is steady (44 running, 64 paused saccade holds), no rest, scroll or lite hold, layouts 10 a second either way. Root-cause with a long-task and style-recalc-source trace in each mode; if CI's E2E still hits it with trace off, this is that work. Options measured in INBOX 2026-11-29.
 - [ ] **L-ui-modernisation-218** `ui-modernisation` open, L: Settings body as per-pane templates: wire each pane from its own onSurface first, then split settings-body into one template per pane. From L-ui-modernisation-206 step 2. Evidence: settings-controls.js runs 539 $("id") lookups at load (:30 surfaceBuild), settings-wiring.js 150, settings.js 156: a per-pane surface is built whole by them
 
