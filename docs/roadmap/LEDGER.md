@@ -17,11 +17,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 6 | 0 | 0 | 0 | 6 |
+| ui-modernisation | 0 | 5 | 0 | 0 | 0 | 5 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 169 | 55 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 177 | 59 | 0 | 70 | 366 |
+| all | 130 | 176 | 59 | 0 | 70 | 365 |
 
 ## graph
 
@@ -39,7 +39,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-202** `ui-modernisation` open, M: Re-render the desk frames from the merged code: the 122 PNGs are the base's, ours' 8 added frames kept; re-shoot so both sides' poses come from one renderer. From merge #230 into #224. Owner decided 2026-11-29: the sprite cap (test_overlay_sprites) goes to 1.6 MB for the merged set of 1,553,110 bytes; the re-render should bring it back under 1.5 MB.
-- [ ] **L-ui-modernisation-205** `ui-modernisation` open, S: test_companion_live_1114 follow windows run unpinned: glue the figure on a real panel edge (spot.edge top/under/side) and save it as the user's spot, as a drag does, then drop the nmb.pinned lines. From hub 2026-11-29, live_1114 pin question. Evidence: unpinned at a harness mid-panel point saved via nameMarkBuddyKeepSpots: perched False, throws reads 328; nameMarkBuddySpotFor saves an edge-less spot as open air (no sel), so no glue
 - [ ] **L-ui-modernisation-206** `ui-modernisation` open, L: Settings body as per-pane templates. From UI_MODERNISATION_PLAN.md:1298 (W34 gap5, perfset-1108). Evidence: settings-body.js is one template of 2,700 nodes; settings-models.js:327,440 attach 96 listeners per open; not verified built 2026-11-29
 - [ ] **L-ui-modernisation-207** `ui-modernisation` open, L: Style cost of the 3.5 MB sheet on tab clicks. From UI_MODERNISATION_PLAN.md:1299 (W34 gap5). Evidence: Tab clicks 32 to 112 ms of script in 142 to 551 ms frames against 678 :has( selectors; not re-measured 2026-11-29
 - [ ] **L-ui-modernisation-213** `ui-modernisation` open, L: 13a the stylesheet grammar: layer scale, shadows to tokens, important, circles, colour literals. From UI_MODERNISATION_PLAN.md:1102 (13a). Evidence: 115 layer literals, 7 shadow one-offs, 96 important, 6 CIRCLES_LEFT, 198 colour literals ratcheted
