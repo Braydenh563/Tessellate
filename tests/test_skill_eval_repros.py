@@ -157,6 +157,28 @@ def test_the_loose_ends_write_up_sees_every_candidate(small_fake):
     assert len(reads) <= 2400
 
 
+def test_a_later_step_sees_an_earlier_steps_list_whole(small_fake):
+    """Step 1's scan list reached step 3 cut to 600 characters
+    (`librarian.MAX_HISTORY_ANSWER_CHARS`, a rule for old chat answers): the
+    runner already bounds a step's answer, so a step's own history keeps it."""
+    client, ids = _client(FIXTURE["notes"])
+    events = _stream(client, "Find loose ends")
+    rounds = _rounds_of_step(small_fake, 2)
+    said = [str(m.get("content")) for m in small_fake.tool_rounds[rounds[0]] if m.get("role") == "assistant"]
+    scan = next(e for e in events if e.get("type") == "step" and e.get("index") == 0 and e.get("state") == "done")
+    assert len(said) >= 2 and len(said[-2]) > 600, [len(text) for text in said]
+    planted = [ids[n["id"]] for n in FIXTURE["notes"] if n["loose_end"]]
+    assert all(f"#{note_id}" in said[-2] for note_id in planted), said[-2]
+    assert scan
+
+
+def test_an_old_chat_answer_is_still_clipped():
+    from tessellate.ai import librarian
+
+    turns = [{"question": "q1", "answer": "a" * 2000}, {"question": "q2", "answer": "b" * 10}]
+    assert len(librarian.history_messages(turns)[1]["content"]) == librarian.MAX_HISTORY_ANSWER_CHARS
+
+
 def _three_notes():
     return _client(
         [
@@ -363,3 +385,4 @@ def test_an_explain_fixture_offers_to_save_and_saves_nothing(small_fake, case_id
     assert all(_step_state(events, n) == "done" for n in range(len(plan["steps"])))
     offer = _rounds_of_step(small_fake, len(plan["steps"]) - 1)
     assert offer and all(small_fake.offered[n] == [] for n in offer), small_fake.offered
+

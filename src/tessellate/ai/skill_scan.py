@@ -130,7 +130,7 @@ def run(setup, run, st) -> Iterator[dict]:
     else:
         answer = yield from _reads(setup, run)
     yield run.kit.done_event(st, [], set(st.spec.get("tools") or []))
-    run.step_history.append({"question": st.step, "answer": run.kit.step_answer(answer, [], st.truncated, ANSWER_CHARS)})
+    run.step_history.append({"question": st.step, "answer": run.kit.step_answer(answer, [], st.truncated, ANSWER_CHARS), "whole": True})
     st.outcome = "done"
 
 

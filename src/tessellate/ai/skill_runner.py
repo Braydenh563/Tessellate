@@ -1203,7 +1203,7 @@ def _judge_turn(run: _RunState, st: _StepState, seen: _Seen) -> Iterator[dict]:
         st.truncated = _truncation_note(run)
     if seen.handed_over or _contract_met(st.spec, seen.called, step_changes, answer):
         yield _done_event(st, step_changes, seen.called)
-        run.step_history.append({"question": st.step, "answer": _step_answer(answer, step_changes, st.truncated)})
+        run.step_history.append({"question": st.step, "answer": _step_answer(answer, step_changes, st.truncated), "whole": True})
         st.outcome = "done"
         return
     if st.attempt < st.attempts:
