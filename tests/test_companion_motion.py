@@ -1909,13 +1909,17 @@ def test_atlas_loops_hold_still_after_twenty_seconds_without_input_ux3() -> None
     css = sheets(*FORMER_08)
     # L-world-class-126 moved the class from <html> to each figure (a whole-page restyle at
     # rest); the intent, the same loops held after the same 20 s, is unchanged.
-    rule = css[css.index(".atl-figure-box.is-calm") :]
-    rule = rule[: rule.index("{")]
+    # L-world-class-390 moved it again, onto each held part (`atl-calm`): the class on the figure
+    # restyled the whole figure, 85 ms at 4x CPU. The parts are the same list, now in avatars.js.
+    parts = AV[AV.index("NMB_CALM_PARTS = ") :]
+    parts = parts[: parts.index(";")]
     # The nebula's drift runs on its root's box since L-ui-modernisation-201.
-    assert ".atl-orbits *" in rule and ".atl-lw-tail" in rule and ".atl-lw-root" in rule
-    assert "animation-play-state: paused" in css[css.index(".atl-figure-box.is-calm") :]
+    assert ".atl-orbit-arm, .atl-orbiter, .atl-ring-drift, .atl-ring-glint" in parts and ".atl-lw-tail" in parts and ".atl-lw-root" in parts and ".atl-lw-pose > svg" in parts
+    rule = css[css.index("\n.atl-calm ") :]
+    assert rule[: rule.index("}")].strip() == ".atl-calm { animation-play-state: paused !important;"
+    assert ".atl-figure-box.is-calm" not in css and '"is-calm"' not in AV
     assert "setTimeout(nmbClock.setCalm, 20000, true)" in AV
-    assert 'querySelectorAll(".atl-figure-box")) box.classList.toggle("is-calm", on)' in AV
+    assert 'querySelectorAll(NMB_CALM_PARTS)) el.classList.toggle("atl-calm", on)' in AV
     assert 'document.documentElement.classList.toggle("is-calm"' not in AV
     assert '"pointermove"' in AV
 

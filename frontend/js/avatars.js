@@ -7612,11 +7612,16 @@
   //: 26 to 41 ms at 1x and 130 to 250 ms at 4x CPU, once every calm; on the
   //: figure it restyles the figure alone. The DOM is touched only when the
   //: state changes, so a pointermove that finds it awake costs a timer.
+  //: **On each held part, not the figure** (L-world-class-390): a class on the
+  //: figure restyled all of its 835 elements, an 85 ms task at 4x CPU (108.8
+  //: against 23.9 with no toggle); on the parts that loop it is about 3 ms (37.4 against 34.6). A part drawn
+  //: while calm plays until the next calm.
+  const NMB_CALM_PARTS = ".atl-figure-box :is(.atl-orbits :is(.atl-orbit-arm, .atl-orbiter, .atl-ring-drift, .atl-ring-glint), .atl-lw-hair, .atl-lw-tail, .atl-lw-lower, .atl-lw-body, .atl-lw-breathe, .atl-lw-neb, .atl-lw-neb-front, .atl-lw-root, .atl-lw-pose, .atl-lw-pose > svg)";
   nmbClock.setCalm = (on) => {
     clearTimeout(nmbClock.calm);
     if (on !== nmbClock.isCalm) {
       nmbClock.isCalm = on;
-      for (const box of document.querySelectorAll(".atl-figure-box")) box.classList.toggle("is-calm", on);
+      for (const el of document.querySelectorAll(NMB_CALM_PARTS)) el.classList.toggle("atl-calm", on);
     }
     if (!on) nmbClock.calm = setTimeout(nmbClock.setCalm, 20000, true);
   };
