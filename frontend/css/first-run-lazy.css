@@ -153,7 +153,7 @@
     align-content: start;
     column-gap: var(--space-6);
   }
-  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > * {
+  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > :is(.dash-head, .dash-dock, .dash-quicklinks, .dash-editbar) {
     grid-column: 1 / -1;
     align-self: start;
   }
@@ -162,7 +162,7 @@
     /* The two cards end on one line: neither leaves its own margin in the row. */
     margin-bottom: 0;
   }
-  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-first-steps > .card {
+  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-first-steps > .first-steps {
     margin-bottom: 0;
   }
   #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > #dash-grid {

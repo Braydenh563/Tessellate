@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 - CI: the CodeQL and release actions, which run with write access, are pinned to commit SHAs with the tag in a comment; a lint keeps every third-party action in a write-scoped workflow pinned. Uploads past 16 MB, sent chunked, are tested through import and the board folder export on FastAPI 0.165 and python-multipart 0.0.34, whose new default limits sit above the app's own caps.
 ## [Unreleased]
 
+- The first-run two-column dashboard names the page's children instead of `> *` and keys the steps card on `.first-steps`, not `.card`: both `:has()` lints were red on CI.
 - A batch import opens one staged file at a time and closes it even when the read stops part way (CodeQL alert 2405; a 5,000-file vault had every file open at once).
 - CodeQL Analyze (python) timed out at 20 minutes on every head since 2f0e1c598: the T28 test's two lambdas that used `append`'s and `close_for`'s None are named functions, the shape the implicit-None query stalled on before (26ec627ce).
 - Dashboard first run (L-world-class-903): from 820px, with the steps card up and Quick capture the only widget, the two sit as two equal columns under Quick access instead of the steps full width over a capture card a third wide. Measured at 1366x768 (steps 1334 wide, capture 321 wide, capture 43 px shorter to steps 659 and capture 659, tops 328 and bottoms 485 equal) and 1093x614 (528 and 528, tops 221, bottoms 484 equal); at 390 the page stays one column, scrollWidth 390. A second widget or hidden steps give the regular dashboard.
