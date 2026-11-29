@@ -9,7 +9,6 @@
  "src/tessellate/ai/composer_read.py::_read_note_fresh": 18,
  "src/tessellate/ai/composer_select.py::select": 18,
  "src/tessellate/ai/docreader.py::_read_and_store": 19,
- "src/tessellate/ai/entities.py::undo_merge": 21,
  "src/tessellate/ai/facts.py::run": 17,
  "src/tessellate/ai/inbox.py::type_candidates": 21,
  "src/tessellate/ai/janitor.py::_knn_match": 20,
