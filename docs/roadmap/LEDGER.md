@@ -13,13 +13,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 0 | 2 | 0 | 0 | 2 |
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
-| documents | 0 | 1 | 0 | 0 | 0 | 1 |
+| documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 9 | 0 | 0 | 0 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 169 | 55 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 179 | 58 | 0 | 70 | 367 |
+| all | 130 | 178 | 58 | 0 | 70 | 366 |
 
 ## graph
 
@@ -31,13 +31,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-whiteboard-78** `whiteboard` partly, M: A JS function-size ratchet (the Python complexity cap has no JS twin), seeded with today's sizes, then the five board closures over 900 lines split by job. From L634 close, 2026-11-22. Evidence: acorn sizes: wbInitPointer 1,273, wbInitPan 990, wbInitMenus 978, renderWhiteboard 957, renderWbObjects 901 lines; ruff C901 covers Python only Progress 2026-11-22: the ratchet is built (tests/test_js_function_size.py, 146 bodies seeded over 150 lines). Left: the five closures, split so every new piece is under 150 lines (about 40 carves; tool: scratchpad carve2/extract.js with SRC and HOST).
 
 ## documents
-- [ ] **L-documents-121** `documents` open, M: Jupyter notebook in the document editor (owner's OneNote list B39). From INBOX 904 B39 (HISTORY.md:55084). Evidence: HISTORY says placed in DOCUMENTS_PLAN; git grep -i jupyter finds no plan, LEDGER or BACKLOG line; only a '# %%' Notebook template (documents-templates.js:287)
+
 
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-202** `ui-modernisation` open, M: Re-render the desk frames from the merged code: the 122 PNGs are the base's, ours' 8 added frames kept; re-shoot so both sides' poses come from one renderer. From merge #230 into #224. Owner decided 2026-11-29: the sprite cap (test_overlay_sprites) goes to 1.6 MB for the merged set of 1,553,110 bytes; the re-render should bring it back under 1.5 MB.
-- [ ] **L-ui-modernisation-217** `ui-modernisation` open, M: Atlas idle CPU: what flips the process into the ~310 ms/s mode. From hub 2026-11-29, #224 companion_idle_cpu. Evidence: Atlas idle main-thread CPU is bimodal in one state: about 100 to 150 ms/s or about 310 ms/s over off (12 samples trace off: 86 to 169; 20 a side A/B: IQR 115 to 290). Not explained: playState is steady (44 running, 64 paused saccade holds), no rest, scroll or lite hold, layouts 10 a second either way. Root-cause with a long-task and style-recalc-source trace in each mode; if CI's E2E still hits it with trace off, this is that work. Options measured in INBOX 2026-11-29.
 - [ ] **L-ui-modernisation-218** `ui-modernisation` open, L: Settings body as per-pane templates: wire each pane from its own onSurface first, then split settings-body into one template per pane. From L-ui-modernisation-206 step 2. Evidence: settings-controls.js runs 539 $("id") lookups at load (:30 surfaceBuild), settings-wiring.js 150, settings.js 156: a per-pane surface is built whole by them
 - [ ] **L-ui-modernisation-224** `ui-modernisation` open, L: 13a stage B1: order-preserving root-context layer remap onto --layer-sticky..over-modal (one commit, A0 diff empty). From /tmp/213-design.md. Evidence: design section 3 B1 table; 02:2327 .skip-link 100 to 1042 tour: root-context values 19 to 1042, 14 left over; Z_LITERALS_LEFT 105
 - [ ] **L-ui-modernisation-225** `ui-modernisation` open, L: 13a stage B2: six deliberate layer changes, each its own INBOX entry (order 3), sweep and test. From /tmp/213-design.md. Evidence: design section 3 B2 items 1 to 6: toast 01:2973 2150 and 07:19009 2700; modal band 07:613 2000, 01:3292 2100; table full view 05:2773 2400; laser library:14359; lock 01:2182 50; phone-shell.js:1443 layer >= 1010
@@ -45,6 +43,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-227** `ui-modernisation` open, M: 13a colour literals: 134 left; mechanical where a literal equals an existing token in both themes, rest one row per file. From /tmp/213-design.md. Evidence: tests/test_style_scale.py COLOUR_LITERALS_LEFT sums to 134; characters-lazy 28 to face tokens in 05; lightbox-lazy 1 white page allowlisted; design section 5
 - [ ] **L-ui-modernisation-228** `ui-modernisation` open, S: 13c board circles and the last drop shadows: round tool buttons decision; lightbox shadow to --shadow-lg; allowlist the two drawn glows. From /tmp/213-design.md. Evidence: tests/test_style_scale.py CIRCLES_LEFT 1: .wb-tool-group button; DROP_SHADOWS_LEFT 3: .lightbox img 02:3124 (to --shadow-lg, pngpixel delta), library:9555 and :14374 (DRAWN_GLOWS allowlist)
 - [ ] **L-ui-modernisation-229** `ui-modernisation` open, S: 13a stage A remainder: fold the board chrome (20, 22) and declare the seven other --layer-* steps with their first reader. From /tmp/213-design.md. Evidence: A0: wb-format 25, wb-search-bar 26, wb-context 22, wb-map-strip 22, topbar 20 sit in the root context beside radial 23; board five (06:2528, 06:3011, 07:7018, 07:7322, 07:8749, whiteboard-map.js:6449) left literal; --layer-dock .. --layer-lock undeclared until read
+- [ ] **L-ui-modernisation-240** `ui-modernisation` open, M: Atlas idle CPU: what flips the process into the ~310 ms/s mode. From hub 2026-11-29, #224 companion_idle_cpu. Evidence: Atlas idle main-thread CPU is bimodal in one state: about 100 to 150 ms/s or about 310 ms/s over off (12 samples trace off: 86 to 169; 20 a side A/B: IQR 115 to 290). Not explained: playState is steady (44 running, 64 paused saccade holds), no rest, scroll or lite hold, layouts 10 a second either way. Root-cause with a long-task and style-recalc-source trace in each mode; if CI's E2E still hits it with trace off, this is that work. Options measured in INBOX 2026-11-29. Bounded try 2026-11-29 (trace, UpdateLayoutTree elementCount, #nm-buddy atlas, 10 s idle): one mood write on the figure box restyles 485 elements, 12.4 ms (four writes, four 485s; box 926 elements in 26 layer svgs, rules rooted at .atl-figure-box and .nm-atlas), which is already the smallest ancestor that holds every rule that reads it; custom properties on it would invalidate the same subtree (inherited). Idle itself: 8.3 recalcs/s, 473 elements/s, 15.1 ms/s total, median recalc 40 elements (a second run 2.6/s, 35 elements/s, 2.0 ms/s), so the 100 to 310 ms/s is not style recalc and a mood restyle is not it. No code change, so no pixel-diff or A/B run. Next: a CPU profile (Profiler or long-task attribution) of the 310 ms/s mode, not recalc counting. Left open.
+- [ ] **L-ui-modernisation-241** `ui-modernisation` open, M: Companion act cut: seeded 50-cut pin fails on slow acts (stretch). From companionblend red, #224. Evidence: Under CPU load the sweep's red was (1) the empty atl-arm-probe group read as a part (18px a frame at a cut, never drawn) and (2) performance.now() gaps instead of the rAF timestamp; both fixed in companionblend.js. Left: CUTS=50 SEED=2/3 (seeded, 20 to 95 percent of the act) still BAD with no load: stretch cut at 0.47 moves the drawn arm 3px/frame (cut 0.185 vs run 0.068) and stretch at 0.35 reads 0.447 on the cut frame itself; the rig is capped at 200 deg/s so it is cap-speed return, not a pose reset, but the ratio rule cannot tell; needs an acceleration or velocity-continuity check. Default CUTS=0 until then.
 
 ## timeline
 
