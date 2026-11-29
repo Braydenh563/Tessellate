@@ -1,6 +1,5 @@
 - [ ] **L-chat-276** `chat` partly, M: Show a before-and-after comparison for every agent edit, accepted as a suggestion in chat and documents. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: the confirm card exists for destructive changes; no before-and-after comparison per edit. Verify in code first.
 - [ ] **L-chat-277** `chat` partly, M: Choose the model by task complexity, not only by caller. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: routing is by caller. Verify in code first.
-- [ ] **L-chat-278** `chat` partly, M: Add a research mode that plans several web searches. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: web_search and read_url exist, with SearXNG. Checked 2026-11-29: both are agent tools (tool_say.py), no built-in skill uses them (skills.py has none), so a planned research skill is new and needs a design call: its behaviour with web search off (L-chat-184 gating) and its cap on searches and pages read.
 # LEDGER: every open item outside the plans and BACKLOG
 
 The one place for open work (INBOX 1784). Plans hold their own open phases and design; BACKLOG holds the not-now list; everything else open is a row here. An agent or session that finds new open work appends a row to its plan's section (next free L number, plan tag, status, size, source, evidence); a row built is ticked and moved to HISTORY at that step boundary (`tests/test_ledger.py`).
@@ -12,7 +11,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 0 | 3 | 0 | 0 | 3 |
+| chat | 0 | 0 | 2 | 0 | 0 | 2 |
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -20,7 +19,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 169 | 55 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 179 | 59 | 0 | 70 | 368 |
+| all | 130 | 179 | 58 | 0 | 70 | 367 |
 
 ## graph
 
