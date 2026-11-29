@@ -715,3 +715,108 @@ def test_the_idle_timeout_drops_the_tokens_a_read_was_handed(signed_in, monkeypa
     clock[0] += spacelock.idle_minutes() * 60 + 1
     spacelock.open_for("another-session")
     assert docreader._HANDED == {}
+
+
+def _wav() -> bytes:
+    import io
+    import wave
+
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(8000)
+        out.writeframes(SECRET * 40)
+    return buf.getvalue()
+
+
+def test_a_generated_recording_in_a_private_space_is_written_sealed_670(signed_in):
+    from tessellate.core import recording_make
+    from tessellate.core.database import Recording
+
+    client = signed_in
+    wav = _wav()
+    space = client.space["X-Workspace-ID"]
+    token = client.headers["X-Auth-Token"]
+    with vault.request_scope(token):
+        who = vault.requester()
+    assert who == token
+    rid = recording_make.save_generated("brief", wav, [], derived="brief", workspace=space, token=who)
+    with deps.get_db().session() as db:
+        row = db.get(Recording, rid)
+        path = recordings.path_of(row)
+    assert sealed_files.is_sealed(path)
+    assert SECRET * 40 not in path.read_bytes()
+    with vault.request_scope(token):
+        assert sealed_files.read(path) == wav
+
+
+def test_a_generated_recording_for_a_closed_private_space_is_refused_670(signed_in):
+    from tessellate.core import recording_make
+
+    space = signed_in.space["X-Workspace-ID"]
+    spacelock.close_all()
+    before = sorted(p.name for p in recordings.directory().glob("*"))
+    with pytest.raises(sealed_files.SealedLocked):
+        recording_make.save_generated("brief", _wav(), [], derived="brief", workspace=space, token=None)
+    assert sorted(p.name for p in recordings.directory().glob("*")) == before
+
+
+def test_an_imported_attachment_for_a_private_space_is_written_sealed_670(signed_in):
+    from types import SimpleNamespace
+
+    from tessellate.entry import export_folder
+
+    client = signed_in
+    space = client.space["X-Workspace-ID"]
+    token = client.headers["X-Auth-Token"]
+    uploads = deps.get_config().uploads_dir
+    note = SimpleNamespace(record={"attachments": [{"file": "a.txt", "filename": "a.txt"}]}, files={"a.txt": SECRET})
+    entry = SimpleNamespace(id=1, workspace_id=space)
+    with vault.request_scope(token), deps.get_db().session() as db:
+        export_folder._write_attachments(db, entry, note, uploads)
+        db.rollback()
+        stored = [p for p in uploads.iterdir() if p.is_file() and sealed_files.is_sealed(p)]
+        assert len(stored) == 1
+        assert SECRET not in stored[0].read_bytes()
+        assert sealed_files.read(stored[0]) == SECRET
+    spacelock.close_all()
+    again = SimpleNamespace(record=note.record, files=note.files)
+    with deps.get_db().session() as db, pytest.raises(sealed_files.SealedLocked):
+        export_folder._write_attachments(db, entry, again, uploads)
+
+
+def test_a_private_space_live_caption_spool_is_sealed_and_still_becomes_a_wav_670(signed_in):
+    import wave
+
+    from tessellate.ai import captions
+
+    client = signed_in
+    token = client.headers["X-Auth-Token"]
+    pcm = (b"\x10\x27" * 800) + SECRET
+    pcm = pcm[: len(pcm) // 2 * 2]
+    spool = recordings.directory() / "captions-670.pcm"
+    session = captions.Session(keep_audio=True, sealed=True, spool=spool)
+    with vault.request_scope(token):
+        session._hear(pcm)
+        session._hear(pcm)
+        assert sealed_files.is_sealed(spool)
+        assert SECRET not in spool.read_bytes()
+        dest = recordings.directory() / "captions-670.wav"
+        size, _peaks = session.write_wav(dest)
+        with wave.open(str(dest), "rb") as got:
+            assert got.readframes(got.getnframes()) == pcm + pcm
+    session.discard_audio()
+    dest.unlink(missing_ok=True)
+    assert not spool.exists()
+
+
+def test_a_shut_door_drops_the_caption_audio_instead_of_writing_it_plain_670(signed_in):
+    from tessellate.ai import captions
+
+    spool = recordings.directory() / "captions-670b.pcm"
+    session = captions.Session(keep_audio=True, sealed=True, spool=spool)
+    spacelock.close_all()
+    session._hear(b"\x10\x27" * 400)
+    assert session.spool is None and not session.keep_audio
+    assert not spool.exists()

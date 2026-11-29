@@ -11,7 +11,7 @@ import array
 import io
 import wave
 
-from tessellate.core import deps, recordings, transcript
+from tessellate.core import deps, recordings, sealed_files, transcript, vault
 from tessellate.core.database import Recording
 from tessellate.entry.manager import log_action
 
@@ -39,10 +39,19 @@ def duration_ms(wav: bytes) -> int:
 
 
 def save_generated(
-    title: str, wav: bytes, segments: list[dict], *, derived: str, workspace: str | None = None
+    title: str,
+    wav: bytes,
+    segments: list[dict],
+    *,
+    derived: str,
+    workspace: str | None = None,
+    token: str | None = None,
 ) -> int:
     """Store a wav and its lines as a finished recording; its id. Opens its own session,
-    so a background thread can call it (the request's session is long closed)."""
+    so a background thread can call it (the request's session is long closed).
+    `token` is the session that started the job (`vault.requester`): a private
+    space's wav is written sealed as that session, and `SealedLocked` stops the
+    save when its door has shut, so no plain copy lands (L-world-class-670)."""
     mime = "audio/wav"
     row = Recording(
         title=title.strip()[:200],
@@ -58,12 +67,21 @@ def save_generated(
     session = deps.get_db().session()
     if workspace:
         session.info["workspace_id"] = workspace
+    path = recordings.path_of(row)
     try:
-        recordings.path_of(row).write_bytes(wav)
-        session.add(row)
-        session.flush()
-        log_action(session, "created", "recording", row.id, detail=derived)
-        session.commit()
+        with vault.acting_for(token):
+            sealed = sealed_files.wanted(session, workspace)
+            if sealed and vault.key() is None:  # a shut door: no byte lands plain
+                raise sealed_files.SealedLocked(sealed_files.LOCKED_DETAIL)
+            sealed_files.append(path, wav, sealed=sealed)
+            try:
+                session.add(row)
+                session.flush()
+                log_action(session, "created", "recording", row.id, detail=derived)
+                session.commit()
+            except Exception:
+                path.unlink(missing_ok=True)  # no row: no orphan file
+                raise
         return row.id
     finally:
         session.close()

@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 - CI: the CodeQL and release actions, which run with write access, are pinned to commit SHAs with the tag in a comment; a lint keeps every third-party action in a write-scoped workflow pinned. Uploads past 16 MB, sent chunked, are tested through import and the board folder export on FastAPI 0.165 and python-multipart 0.0.34, whose new default limits sit above the app's own caps.
 ## [Unreleased]
 
+- A private space's files are sealed as they are written by a background thread, an import and the live-caption spool: a generated recording (`recording_make.save_generated`, run as the session that started the job, refused when its door has shut), an imported folder's attachments and the kept-audio caption spool no longer wait plain for the next unlock (L-world-class-670).
 - The first-run two-column dashboard names the page's children instead of `> *` and keys the steps card on `.first-steps`, not `.card`: both `:has()` lints were red on CI.
 - A batch import opens one staged file at a time and closes it even when the read stops part way (CodeQL alert 2405; a 5,000-file vault had every file open at once).
 - CodeQL Analyze (python) timed out at 20 minutes on every head since 2f0e1c598: the T28 test's two lambdas that used `append`'s and `close_for`'s None are named functions, the shape the implicit-None query stalled on before (26ec627ce).
