@@ -12589,7 +12589,7 @@ sub-items (35A–35L) and worked through. All resolved:
   enforcing it against drift.
 
 Full detail, including what verification could and could not cover: git log
-for this range, and [CHANGELOG.md](../CHANGELOG.md).
+for this range, and [CHANGELOG.md](../../CHANGELOG.md).
 
 ## 36. UI layout and surfaces, the reported list, done
 
@@ -12601,7 +12601,7 @@ the Library, the graph and Timeline, the chat dock, each converted to the
 token scale rather than to whatever looked right that day, per §35L's own
 warned-against failure mode.
 
-Full detail: git log for this range, and [CHANGELOG.md](../CHANGELOG.md).
+Full detail: git log for this range, and [CHANGELOG.md](../../CHANGELOG.md).
 
 ## 37. Reported in one session, the second big batch, done
 
@@ -12611,7 +12611,7 @@ erasing reveals the photo rather than punching a white hole), a document
 importer via `markitdown`, compress-as-a-tool, and an emoji audit. 37H
 (llama.cpp) was deferred deliberately and is Tier 3 in ROADMAP.md.
 
-Full detail: git log for this range, and [CHANGELOG.md](../CHANGELOG.md).
+Full detail: git log for this range, and [CHANGELOG.md](../../CHANGELOG.md).
 
 ## 38. The backlog audit: done
 
@@ -57080,6 +57080,10 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-documents-121** `documents` open, M: Split docLivePlugin by responsibility (build, patch, widgets). From DOCUMENTS_PLAN.md audit 160 D23. Evidence: docLivePlugin is still one 375-line function in documents-cm.js (tests/js_size_seed.json); the plan's 1,720 was stale Built: docLivePlugin 375 to 127 lines; docLiveBuild, docLivePatchRegion, docLiveMousedown split out; tests/test_doc_live_plugin_split_121.py; browser check 0 page errors (aedfc8cd0)
+- [x] **L787** `world-class` open, S: Decide docs/CHANGELOG, CONTRIBUTING, SECURITY mirrors nothing reads. From OPEN.md:739. Evidence: Mirrors identical to root (diff clean); tests/test_brand_name.py:78 and scripts/gate.sh:153 still use them; keep or retire is a decision Owner decided 2026-11-12: Retire the copies. Build: Delete docs/CHANGELOG.md, docs/CONTRIBUTING.md, docs/SECURITY.md; update tests/test_brand_name.py:78-82, test_docs_site.py mirror check, scripts/gate.sh:153, scripts/rebrand.py:49, scratchpad/changelog_union.py, database.py:193 comment. Built: Deleted docs/CHANGELOG.md, CONTRIBUTING.md, SECURITY.md; tests assert they stay gone (commit b4de7a7c)
+- [x] **L787** `world-class` open, S: Decide docs/CHANGELOG, CONTRIBUTING, SECURITY mirrors nothing reads. From OPEN.md:739. Evidence: Mirrors identical to root (diff clean); tests/test_brand_name.py:78 and scripts/gate.sh:153 still use them; keep or retire is a decision Owner decided 2026-11-12: Retire the copies. Build: Delete docs/CHANGELOG.md, docs/CONTRIBUTING.md, docs/SECURITY.md; update tests/test_brand_name.py:78-82, test_docs_site.py mirror check, scripts/gate.sh:153, scripts/rebrand.py:49, scratchpad/changelog_union.py, database.py:193 comment. Built: docs/ mirrors deleted; tests/test_docs_site.py, test_brand_name, gate.sh, rebrand.py, RELEASING, CONTRIBUTING updated; 67 targeted tests pass
+- [x] **L-whiteboard-78** `whiteboard` partly, M: A JS function-size ratchet (the Python complexity cap has no JS twin), seeded with today's sizes, then the five board closures over 900 lines split by job. From L634 close, 2026-11-22. Evidence: acorn sizes: wbInitPointer 1,273, wbInitPan 990, wbInitMenus 978, renderWhiteboard 957, renderWbObjects 901 lines; ruff C901 covers Python only Progress 2026-11-22: the ratchet is built (tests/test_js_function_size.py, 146 bodies seeded over 150 lines). Left: the five closures, split so every new piece is under 150 lines (about 40 carves; tool: scratchpad carve2/extract.js with SRC and HOST). Built: five closures carved under 150 lines (carve_js.js); seed rows removed; board tests and boardundo (39 PASS) and boardticks sweeps pass
 - [x] **L-world-class-691** `world-class` open, M: Install each pip extra from a hashed lock (--require-hashes), without moving a base package. From SECURITY.md, Threat model T23 (L-world-class-320). Evidence: core/extras.py _run_install hands pip names plus EXTRA_BOUNDS constraints, no --require-hashes. A hash lock needs every transitive dependency pinned per platform and Python (uv pip compile --universal --generate-hashes against requirements.txt's constraints), and pinning base packages that requirements.txt only ranges would let an extra install move numpy or tokenizers under the running app. Check: a lock per extra whose base-package pins equal the installed versions, pip install --require-hashes --no-deps from it in a scratch venv and in the frozen --target build. Worker 2026-11-29: needs a hashed lock per extra per platform (Windows, macOS, Linux; torch builds differ) and a frozen --target run, which this Linux container cannot verify; left open. Built: hashed locks in requirements/extras (scripts/lock_extras.py), _run_install passes --require-hashes --no-deps -r; tests/test_extras_locks_691.py; real install from three locks and a --target build, tampered hash refused
 - [x] **L-world-class-185** `world-class` open, M: Streamline, enhance and optimise the backend and every AI interaction (ongoing). From IDEAS.md:129. Evidence: IDEAS.md 'Still open' list, 2026-11-14 Built: an ongoing aim with no deliverable of its own: each measured step was its own row (the ledger-closed perf, repo and service rows); nothing left to build under this id
 - [x] **L-world-class-770** `chat` open, L: Split chat.js (1,661 lines) into pieces by job, as Brief 59 asks. From L639 and L698 (hub split 2026-11-21). Evidence: frontend/js/chat.js still one file; no HISTORY block Built: built by the chat plan (#230): chat.js is 523 lines, with chat-agent, chat-attach, chat-docs, chat-edit, chat-ghost, chat-groups, chat-turn and others beside it; verified 2026-11-29

@@ -293,7 +293,6 @@ def test_a_composed_answers_next_questions_are_drawn_as_its_chips():
     """The composed answer's `next` rides on its grounding event and is drawn
     by the next-step strips that already exist, in Ask and in Chat, with no
     model call for them."""
-    from pathlib import Path
 
     ask_js = with_pieces("capture-ask.js")
     assert "composedNext = Array.isArray(event.next) ? event.next : [];" in ask_js
@@ -301,7 +300,7 @@ def test_a_composed_answers_next_questions_are_drawn_as_its_chips():
     chat_js = with_pieces("chat-attach.js")
     assert "composedNext = Array.isArray(event.next) ? event.next : [];" in chat_js
     assert "offerFollowups(bubble, question, answerRaw, t.meta?.composed ? t.composedNext : null);" in chat_js
-    routes = Path("src/tessellate/api/chat_service.py").read_text(encoding="utf-8")
+    routes = __import__("tests._chat_service_src", fromlist=["x"]).chat_service_text()
     assert '"next": result["next"],' in routes
 
 

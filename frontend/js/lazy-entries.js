@@ -35,9 +35,11 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-map-more.js", //: After whiteboard-map.js: the Gantt view and the audio note, calling its date words and style writer at run time only.
     "/js/whiteboard-map-stamps.js", //: After whiteboard-map-more.js: joins its `wbMapLazy` table (stamps, stickers, affinity, boundary).
     "/js/whiteboard.js",
+    "/js/whiteboard-render-more.js", //: After whiteboard.js: card node enter and update passes, plain functions called by renderWhiteboard at run time.
     "/js/whiteboard-boards.js", //: After whiteboard.js: the board list, loading, renaming and new boards; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-handles.js", //: After whiteboard.js: path transforms, end caps and the selection grips; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-items.js", //: After whiteboard.js: painting, fitting, saving and deleting items; wrapped, names whiteboard.js at run time only.
+    "/js/whiteboard-items-drag.js", //: After whiteboard-items.js: item drag, resize and rotate handlers; wrapped, called through renderWbObjects.
     "/js/whiteboard-drag.js", //: After whiteboard.js: the link index and dragging; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-guides.js", //: After whiteboard.js: alignment guides, spacing and grid; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-paint.js", //: After whiteboard.js: background, cursors, highlighter, votes and timer; wrapped, names whiteboard.js at run time only.
@@ -48,8 +50,11 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-gesture.js", //: After whiteboard.js: gestures, the bin target and drag finishing; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-clipboard.js", //: After whiteboard.js: copy, paste and the item grips; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-pointer.js", //: After whiteboard.js: drawing, erasing, marquee and lasso select; wrapped, initWhiteboard calls it once.
+    "/js/whiteboard-pointer-more.js", //: After whiteboard-pointer.js: lasso select and picture paste, two sections of its init; wrapped, initWhiteboard calls them through wbInitPointer.
     "/js/whiteboard-pan.js", //: After whiteboard.js: pan, zoom and the board settings controls; wrapped, initWhiteboard calls it once.
+    "/js/whiteboard-pan-more.js", //: After whiteboard-pan.js: the map radial ring and node controls, two sections of its init; wrapped, called through wbInitPan.
     "/js/whiteboard-menus.js", //: After whiteboard.js: the board menus and keyboard shortcuts; wrapped, initWhiteboard calls it once.
+    "/js/whiteboard-menus-keys.js", //: After whiteboard-menus.js: the second half of the keydown handler; wrapped, called through wbInitMenus.
     "/js/whiteboard-toolsheet.js", //: After whiteboard.js: the phone tools sheet and docked tool menus; wrapped, initWhiteboard calls it once.
     "/js/whiteboard-strokes.js", //: After whiteboard.js: the pen stroke handlers; wrapped, initWhiteboard calls it once.
     "/js/whiteboard-instances.js", //: After whiteboard.js: board state per instance (an embed's own state, selection, undo and zoom); wrapped, reads whiteboard.js's `wbZoom` at load.

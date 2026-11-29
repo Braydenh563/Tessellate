@@ -345,7 +345,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_sync.py", "sync_pull.BUSY"): "a constant in entry/sync_pull.py (one sync at a time), checked in SOURCES",
     ("routes_sync.py", "sync_segments.SAME_ID"): "a constant in entry/sync_segments.py (a copied notebook folder, INBOX 1783), checked in SOURCES",
     ("routes_chat_meta.py", "str(exc)"): "ToolError from summarise_turns (the side routes split from routes_chat, L624)",
-    ("chat_service.py", "str(exc)"): "ToolError from validate_make_plan (moved out of routes_chat.py, same text)",
+    ("chat_service_retrieve.py", "str(exc)"): "ToolError from validate_make_plan (moved out of routes_chat.py, same text)",
     ("routes_documents.py", "str(error)"): "ValueError from core/syntaxcheck.py check",
     ("routes_documents.py", "viewed.message or 'There was no readable text in that file.'"): "ViewedFile.message in core/docview.py",
     ("routes_entries.py", "str(exc)"): "ValueError from ai/extractor.py build_extraction",
