@@ -1665,6 +1665,7 @@ const LAZY_MODULES = {
     "/js/documents-columns.js",
     "/js/autocorrect.js",
     "/js/documents-view.js", //: Before documents.js, which calls into it at load.
+    "/js/documents-line-clip.js",
     //: Wrapped pieces of documents.js (L335), before it: each only declares, and documents.js calls them (at load too).
     "/js/documents-complete.js",
     "/js/documents-prose-check.js",
@@ -1723,14 +1724,14 @@ let assetStampMap = null;
 function lazyAssetStamp(file) {
   if (assetStampMap === null) {
     assetStampMap = {};
-    const listed = document.querySelector('meta[name="asset-stamps"]')?.getAttribute("content") || "";
+    const listed = document.querySelector('meta[name="asset-stamps"]')?.content || "";
     for (const [, name, stamp] of listed.matchAll(/([^,=]+)=([^,]*)/g)) assetStampMap[name] = stamp;
   }
   const own = file && assetStampMap[file];
   if (own) return `?v=${own}`;
   //: Not in the map (a file the server did not list, or a page served
   //: without the map): app.js's stamp, the closest thing the page has.
-  const src = document.querySelector('script[src*="/js/app.js?"]')?.getAttribute("src") || "";
+  const src = document.querySelector('script[src*="/js/app.js?"]')?.src || "";
   return src.match(/\?.*/)?.[0] ?? "";
 }
 

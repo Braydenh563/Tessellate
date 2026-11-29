@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9282, frontend ids 2887, CSS sections 531, backend routes 775, backend modules 12300, test files 3322, tests 25232, plan headings 697, app scripts 35, boot scripts 44, script files 438.
+Counts: frontend functions 9282, frontend ids 2887, CSS sections 531, backend routes 775, backend modules 12300, test files 3322, tests 25232, plan headings 697, app scripts 35, boot scripts 44, script files 439.
 
 ## Frontend functions (9282)
 
@@ -47,18 +47,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearApiCache` | frontend/js/app.js:559 |
 | `confirmDialog` | frontend/js/app.js:1264 |
 | `confirmVerb` | frontend/js/app.js:1255 |
-| `ensureModule` | frontend/js/app.js:1762 |
+| `ensureModule` | frontend/js/app.js:1763 |
 | `enterWithoutPassword` | frontend/js/app.js:638 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:845 |
 | `initAuth` | frontend/js/app.js:858 |
-| `installStandIns` | frontend/js/app.js:1940 |
-| `lazyAssetStamp` | frontend/js/app.js:1723 |
-| `lazyScript` | frontend/js/app.js:1741 |
+| `installStandIns` | frontend/js/app.js:1941 |
+| `lazyAssetStamp` | frontend/js/app.js:1724 |
+| `lazyScript` | frontend/js/app.js:1742 |
 | `lockFieldForPin` | frontend/js/app.js:754 |
 | `lockNow` | frontend/js/app.js:817 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1786 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1787 |
 | `promptDialog` | frontend/js/app.js:1367 |
 | `purgeLockedContent` | frontend/js/app.js:796 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
@@ -78,7 +78,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:907 |
 | `startWithoutPassword` | frontend/js/app.js:623 |
-| `whenScriptsLoaded` | frontend/js/app.js:1704 |
+| `whenScriptsLoaded` | frontend/js/app.js:1705 |
 | `wireBackdropClose` | frontend/js/app.js:1483 |
 
 ### frontend/js/prefs.js (8)
@@ -4767,6 +4767,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `paragraphs` | frontend/js/documents-languagetool.js:39 |
 | `touchedAt` | frontend/js/documents-languagetool.js:70 |
 
+### frontend/js/documents-line-clip.js (4)
+
+| Name | File:line |
+|---|---|
+| `docLineClipboardEvent` | frontend/js/documents-line-clip.js:29 |
+| `docLineClipboardExtension` | frontend/js/documents-line-clip.js:56 |
+| `docLineClipboardRange` | frontend/js/documents-line-clip.js:17 |
+| `docLinePasteEvent` | frontend/js/documents-line-clip.js:42 |
+
 ### frontend/js/documents-links-panels.js (5)
 
 | Name | File:line |
@@ -5494,7 +5503,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docUndoBreak` | frontend/js/documents-undo.js:57 |
 | `docUndoDiffRange` | frontend/js/documents-undo.js:35 |
 
-### frontend/js/documents-view.js (30)
+### frontend/js/documents-view.js (26)
 
 | Name | File:line |
 |---|---|
@@ -5516,10 +5525,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docFindingsPlugin` | frontend/js/documents-view.js:611 |
 | `docGuardGlobalShortcuts` | frontend/js/documents-view.js:763 |
 | `docIdeCall` | frontend/js/documents-view.js:335 |
-| `docLineClipboardEvent` | frontend/js/documents-view.js:971 |
-| `docLineClipboardExtension` | frontend/js/documents-view.js:998 |
-| `docLineClipboardRange` | frontend/js/documents-view.js:959 |
-| `docLinePasteEvent` | frontend/js/documents-view.js:984 |
 | `docProseChord` | frontend/js/documents-view.js:166 |
 | `docRedoChord` | frontend/js/documents-view.js:127 |
 | `docTableCellClick` | frontend/js/documents-view.js:297 |
@@ -5527,7 +5532,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docWatchAppearance` | frontend/js/documents-view.js:781 |
 | `ensureDocEditor` | frontend/js/documents-view.js:722 |
 | `mountDocEditor` | frontend/js/documents-view.js:691 |
-| `noteSurfaceGutter` | frontend/js/documents-view.js:1014 |
+| `noteSurfaceGutter` | frontend/js/documents-view.js:954 |
 
 ### frontend/js/documents-warm.js (2)
 
