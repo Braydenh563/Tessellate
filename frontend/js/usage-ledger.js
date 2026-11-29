@@ -85,8 +85,8 @@
     SURFACES.wire("capture-command-copy", "click", async () => {
       //: Through the shared helper, which falls back where the clipboard API
       //: is not allowed (tests/test_log_console.py).
-      if (await copyToClipboard($("capture-command").textContent)) toast("Copied. Paste it as the command your shortcut runs.");
-      else toast(voiceLine("failed", { what: "copy here", why: "select the command and copy it" }), "info");
+      if (await copyToClipboard($("capture-command").textContent)) toast(voiceLine("done", "Copied. Paste it as the command your shortcut runs"));
+      else toast(voiceLine("failed", "copy here", "select the command and copy it"), "info");
     });
 
     SURFACES.wire("pref-simple-mode", "change", (event) => applySimpleMode(event.target.checked));
@@ -98,7 +98,7 @@
         prefs.remove("palette-picks");
         toast("Every count is cleared.");
       } catch (error) {
-        toast(error.message || voiceLine("failed", { what: "clear the counts" }), true);
+        toast(error.message || voiceLine("failed", "clear the counts"), true);
       }
       renderUsage();
     });
@@ -114,6 +114,8 @@
     const parts = stats.composition || {};
     $("chat-context-pop-total").textContent = `${compactTokens(used)} of ${compactTokens(window)} tokens (${pct}%)`;
     $("chat-context-pop-fill").style.width = `${pct}%`;
+    //: The window's reason; older turns keep the static sentence (L-chat-179).
+    if (stats.context_reason) $("chat-context-pop-why").textContent = stats.context_reason;
     $("chat-context-pop-rows").textContent = [["notes", "Your notes and the question"], ["history", "Earlier turns"], ["tool_schemas", "Tools"], ["system", "Instructions"]]
       .filter(([key]) => parts[key])
       .map(([key, label]) => `${label}: about ${compactTokens(parts[key])}`)

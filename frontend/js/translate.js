@@ -164,7 +164,7 @@
         replace?.addEventListener("click", () => {
           close();
           translateReplace(caught, latest);
-          toast("Replaced the selection with its translation. Ctrl+Z puts it back.");
+          toast(voiceLine("done", "Replaced the selection with its translation. Ctrl+Z puts it back"));
         });
         let asked = 0;
         const run = (chosen) => {

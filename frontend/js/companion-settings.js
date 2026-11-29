@@ -262,14 +262,14 @@ function nameMarkBuddyLeave(buddy, then) {
   }
   //: Less motion is a fade, never a cut.
   if (nameMarkBuddyNoTravel()) {
-    buddy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: "ease-in", fill: "forwards" });
+    buddy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: NMB_CURVE.in, fill: "forwards" });
     setTimeout(then, 280);
     return;
   }
   const char = buddy.querySelector(".nm-buddy-char");
   nmb.anim?.cancel();
   nameMarkBuddyBurst(buddy, 0, 0, 120);
-  char?.animate([{ scale: "1", opacity: 1 }, { scale: "1.05", opacity: 1, offset: 0.25 }, { scale: "0.45", opacity: 0 }], { duration: 380, easing: "ease-in", fill: "forwards" });
+  char?.animate([{ scale: "1", opacity: 1 }, { scale: "1.05", opacity: 1, offset: 0.25 }, { scale: "0.45", opacity: 0 }], { duration: 380, easing: NMB_CURVE.in, fill: "forwards" });
   setTimeout(then, 400);
 }
 
@@ -381,9 +381,9 @@ function nameMarkBuddyToggle() {
   } catch (e) {
     // Shown for this session at least.
   }
-  //: The same steps as the Appearance select's change, run here: that
-  //: listener is wired only when Settings first opens (settings-controls.js),
-  //: and the select can exist before then (built for the palette's labels).
+  //: The select's change listener lives in the lazy Settings bundle (settingsControls), which is not
+  //: loaded until Settings opens, so the toggle does that listener's work itself: the hotkey on a fresh
+  //: page showed nothing (tests-e2e/specs/shell.spec.js:45).
   const select = document.getElementById("avatar-buddy");
   if (select) select.value = back;
   mountBuddyCustom();

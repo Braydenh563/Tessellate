@@ -1102,7 +1102,7 @@ function libraryActions(item) {
         if (back && item.subtype !== "reading") {
           pushBinPairUndo(`Restored “${item.title}” from the bin`, bin.bin, bin.restore, true, () => Promise.all([loadLibrary(), bin.reload()]));
         }
-        toast("Restored.");
+        toast(voiceLine("done", "Restored"));
         reload();
         bin.reload();
       }),
@@ -1137,7 +1137,7 @@ function libraryActions(item) {
             const archive = target.url.replace(/unarchive$/, "archive");
             pushRoutePairUndo(`Unarchived a ${target.noun}`, [archive, target.method], [target.url, target.method], () => Promise.all([loadLibrary(), target.reload()]));
           }
-          toast("Unarchived.");
+          toast(voiceLine("done", "Unarchived"));
           reload();
           target.reload();
         }
@@ -1174,7 +1174,7 @@ function libraryActions(item) {
         if (archived !== undefined) {
           pushRoutePairUndo("Archived a note", [`/entries/${item.id}/unarchive`, "POST"], [`/entries/${item.id}/archive`, "POST"], () => Promise.all([loadLibrary(), refreshEntries([item.id])]));
         }
-        toast("Archived.");
+        toast(voiceLine("done", `Archived “${item.title}”`));
         reload();
         loadEntries();
       }),
@@ -1261,7 +1261,7 @@ function libraryActions(item) {
         if (!(await confirmDialog(`Delete "${item.title}"?\n\nIt moves out of the Library; Undo brings it back.`))) return;
         const gone = await apiJson(`/files/${item.id}`, { method: "DELETE" }).catch((e) => toast(e.message, true));
         if (gone) pushTokenUndo(`Deleted “${item.title}”`, [{ del: [`/files/${item.id}`, "DELETE"], restore: "/files/restore", token: gone.undo_token }], reload);
-        toast("Deleted.");
+        toast(voiceLine("done", `Deleted “${item.title}”`));
         reload();
       }),
     ];
@@ -1354,7 +1354,7 @@ async function linkNoteFromLibrary(item) {
     toast(error.message, true);
     return;
   }
-  toast("Linked.");
+  toast(voiceLine("done", "Linked"));
   loadEntries();
 }
 
@@ -1858,7 +1858,7 @@ function openLibraryItem(item) {
     openDocumentFromNote(item.id); // the Documents page, on this document
   } else if (item.kind === "chat") {
     switchTab("chat");
-    openConversation(item.id);
+    openConversation(item.id, item.turn);
   } else if (item.kind === "file") {
     // The note, not the raw file: a download is one click further and the note
     // is the thing that says why the file was kept.
@@ -1983,9 +1983,9 @@ onSurface("library", () => {
     try {
       await apiJson(`/entries/${id}/restore`, { method: "POST" });
       pushBinPairUndo("Restored a note from the bin", `/entries/${id}`, `/entries/${id}/restore`, true, () => Promise.all([refreshEntries([id]), loadLibrary()]));
-      toast("Restored.");
+      toast(voiceLine("done", "Restored"));
     } catch (error) {
-      toast(voiceLine("failed", { what: "restore that note", why: error.message }), true);
+      toast(voiceLine("failed", "restore that note", error.message), true);
       return;
     }
     closeBinnedReader();
@@ -2004,9 +2004,9 @@ onSurface("library", () => {
     try {
       await apiJson(`/entries/${id}/purge`, { method: "DELETE" });
       undoStoreClear.purged("note", id);
-      toast("Deleted for good.");
+      toast(voiceLine("done", "Deleted for good"));
     } catch (error) {
-      toast(voiceLine("failed", { what: "delete that note", why: error.message }), true);
+      toast(voiceLine("failed", "delete that note", error.message), true);
       return;
     }
     closeBinnedReader();
@@ -2170,17 +2170,20 @@ onSurface("library", () => {
     renderLibrary();
   });
 });
-for (const button of document.querySelectorAll("#library-view button, #library-boards-view button")) {
-  button.addEventListener("click", () => {
-    prefs.set(LIBRARY_VIEW_KEY, button.dataset.libraryView);
-    renderLibraryView();
-    renderLibrary();
-    //: The boards gallery lives in whiteboard.js and renders from its own
-    //: fetch; re-rendering it here is what makes the switch take effect on
-    //: the sub-tab you pressed it on rather than on your next visit.
-    window.redrawLibraryBoardsGallery?.();
-  });
-}
+//: `onSurface`: at load this ran over the unbuilt Library page and bound nothing (the lint in test_surface_templates).
+onSurface("library", () => {
+  for (const button of document.querySelectorAll("#library-view button, #library-boards-view button")) {
+    button.addEventListener("click", () => {
+      prefs.set(LIBRARY_VIEW_KEY, button.dataset.libraryView);
+      renderLibraryView();
+      renderLibrary();
+      //: The boards gallery lives in whiteboard.js and renders from its own
+      //: fetch; re-rendering it here is what makes the switch take effect on
+      //: the sub-tab you pressed it on rather than on your next visit.
+      window.redrawLibraryBoardsGallery?.();
+    });
+  }
+});
 // The bin's own control, on the bin's own screen.
 onSurface("library", () => {
   $("library-bin-empty").addEventListener("click", async () => {
@@ -2925,7 +2928,7 @@ async function duplicateSkill(skill) {
     toast(error.message, true);
     return;
   }
-  toast(`Saved “${name}” under Yours. Edit it from its card.`);
+  toast(voiceLine("done", `Saved “${name}” under Yours. Edit it from its card`));
   skillKindFilter = "all";
   renderSkillsDashboard();
 }
@@ -2953,7 +2956,7 @@ async function deleteSkillWithUndo(skill) {
   toastAction(`Deleted “${skill.name}”.`, "Undo", async () => {
     settleUndoFromToast(action);
     await restore();
-    toast(`Restored “${skill.name}”.`);
+    toast(voiceLine("done", `Restored “${skill.name}”`));
   });
 }
 
@@ -3556,7 +3559,7 @@ async function importLibraryDocuments(files) {
         });
       made.push(document_);
     } catch (error) {
-      toast(voiceLine("failed", { what: `import “${file.name}”`, why: error.message || "the file could not be read" }), true);
+      toast(voiceLine("failed", `import “${file.name}”`, error.message || "the file could not be read"), true);
     }
   }
   if (!made.length) return;
@@ -3642,7 +3645,7 @@ function libraryDocsNewMount() {
         const template = DOC_TEMPLATES.find((t) => t.id === "daily");
         const day = window.docTemplateFill(template).title;
         //: A failed look-up must not start a second copy.
-        const found = await apiJson(`/documents?q=${encodeURIComponent(day)}&limit=50`).catch((e) => toast(voiceLine("failed", { what: "look for today's document", why: e.message }), true));
+        const found = await apiJson(`/documents?q=${encodeURIComponent(day)}&limit=50`).catch((e) => toast(voiceLine("failed", "look for today's document", e.message), true));
         if (!found) return;
         const doc = found.find((d) => (d.title || "").trim() === day);
         switchTab("documents");
@@ -3807,7 +3810,7 @@ libraryDocsScroll.item = function (doc) {
           try {
             full = await apiJson(`/documents/${doc.id}`);
           } catch (error) {
-            toast(error.message || voiceLine("failed", { what: "open that document" }), true);
+            toast(error.message || voiceLine("failed", "open that document"), true);
             return;
           }
           openLightbox([{
@@ -4706,7 +4709,7 @@ function ocrRenderOtherReadings(body, stored) {
       try {
         await ocrCleanLoops(image);
       } catch (error) {
-        toast(error.message || voiceLine("failed", { what: "clean up that reading" }), true);
+        toast(error.message || voiceLine("failed", "clean up that reading"), true);
       } finally {
         button.disabled = false;
       }
@@ -4729,7 +4732,7 @@ function ocrRenderOtherReadings(body, stored) {
         ocrOfferBinUndo(image, `Delete a reading (${reading.label})`, "Reading moved to the bin.", binnedId, again);
         await ocrLoadPage(image, ocrWorkspacePage);
       } catch (error) {
-        toast(error.message || voiceLine("failed", { what: "delete that reading" }), true);
+        toast(error.message || voiceLine("failed", "delete that reading"), true);
       } finally {
         button.disabled = false;
       }
@@ -5223,7 +5226,7 @@ function ocrRenderRegions(body) {
           await ocrLoadPage(image, ocrWorkspacePage);
         } catch (error) {
           remove.disabled = false;
-          toast(error.message || voiceLine("failed", { what: "delete that reading" }), true);
+          toast(error.message || voiceLine("failed", "delete that reading"), true);
         }
       });
       head.appendChild(remove);
@@ -8569,7 +8572,7 @@ onSurface("ocr", () => {
       //: same gap; one `catch` now covers both.)
       $("ocr-message").textContent = error.message || "Couldn't describe that.";
       $("ocr-message").classList.remove("hidden");
-      toast(error.message || voiceLine("failed", { what: "describe that" }), true);
+      toast(error.message || voiceLine("failed", "describe that"), true);
     } finally {
       button.disabled = false;
     }
@@ -8613,7 +8616,7 @@ onSurface("ocr", () => {
       ocrOfferBinUndo(image, `Delete the reading of ${what}`, "Reading moved to the bin.", binnedId, remove);
       await ocrLoadPage(image, ocrWorkspacePage);
     } catch (error) {
-      toast(error.message || voiceLine("failed", { what: "delete that reading" }), true);
+      toast(error.message || voiceLine("failed", "delete that reading"), true);
     } finally {
       button.disabled = false;
     }
@@ -8633,7 +8636,7 @@ onSurface("ocr", () => {
     try {
       await ocrCleanLoops(image);
     } catch (error) {
-      toast(error.message || voiceLine("failed", { what: "clean up that reading" }), true);
+      toast(error.message || voiceLine("failed", "clean up that reading"), true);
     } finally {
       button.disabled = false;
     }
@@ -8741,7 +8744,7 @@ onSurface("ocr", () => {
       ocrOfferTextUndo(image, kind, "Edit the reading", "Saved your changes.", before, after, true);
       await ocrLoadPage(image, ocrWorkspacePage);
     } catch (error) {
-      toast(error.message || voiceLine("failed", { what: "save that" }), true);
+      toast(error.message || voiceLine("failed", "save that"), true);
     } finally {
       setBusy(button, false);
     }
@@ -8781,7 +8784,7 @@ onSurface("ocr", () => {
       announceSavedNote(created, "", { message: "Saved as a note.", undoLabel: "Saved a picture's text as a note" });
       flashEntry(created.id);
     } catch (error) {
-      toast(error.message || voiceLine("failed", { what: "save that note" }), true);
+      toast(error.message || voiceLine("failed", "save that note"), true);
     }
   });
 });
@@ -9998,7 +10001,7 @@ function filterLibraryImagesGallery() {
           });
         } catch (error) {
           setCaptionState(image.caption);
-          toast(error.message || voiceLine("failed", { what: "save that caption" }), true);
+          toast(error.message || voiceLine("failed", "save that caption"), true);
         }
       };
       box.addEventListener("keydown", (keyEvent) => {
@@ -10063,7 +10066,7 @@ function filterLibraryImagesGallery() {
       } catch (error) {
         captionText.textContent = previousCaptionText;
         syncProvenance();
-        toast(error.message || voiceLine("failed", { what: "generate a caption" }), true);
+        toast(error.message || voiceLine("failed", "generate a caption"), true);
       } finally {
         captionBtn.disabled = false;
       }
@@ -10160,7 +10163,7 @@ function filterLibraryImagesGallery() {
           setOcrState(updated.ocr_text);
         } catch (error) {
           setOcrState(image.ocr_text);
-          toast(error.message || voiceLine("failed", { what: "save that text" }), true);
+          toast(error.message || voiceLine("failed", "save that text"), true);
         }
       };
       box.addEventListener("keydown", (keyEvent) => {
@@ -10203,7 +10206,7 @@ function filterLibraryImagesGallery() {
         setOcrState(updated.ocr_text);
       } catch (error) {
         ocrText.textContent = previousOcrText;
-        toast(error.message || voiceLine("failed", { what: "read the text in that image" }), true);
+        toast(error.message || voiceLine("failed", "read the text in that image"), true);
       } finally {
         ocrBtn.disabled = modelStatus && modelStatus.tesseract_available === false;
       }
@@ -10353,7 +10356,7 @@ function filterLibraryImagesGallery() {
           setVisionOcrState(updated.vision_ocr_text, updated.vision_ocr_model);
         } catch (error) {
           setVisionOcrState(previousText, previousModel);
-          toast(error.message || voiceLine("failed", { what: "save that text" }), true);
+          toast(error.message || voiceLine("failed", "save that text"), true);
         }
       };
       box.addEventListener("keydown", (keyEvent) => {
@@ -10391,7 +10394,7 @@ function filterLibraryImagesGallery() {
         // re-hiding the box if this was the first-ever attempt and it
         // failed, rather than leaving an empty line visible forever.
         setVisionOcrState(image.vision_ocr_text, image.vision_ocr_model);
-        toast(error.message || voiceLine("failed", { what: "read the text in that image" }), true);
+        toast(error.message || voiceLine("failed", "read the text in that image"), true);
       } finally {
         visionOcrBtn.disabled = false;
       }
@@ -11326,7 +11329,7 @@ onDomReady(() => onSurface("library", () => {
         );
       }
       if (created.duplicate_of) {
-        toast(`Saved: you already had this bookmark (${created.title || created.url}).`);
+        toast(voiceLine("done", `Saved: you already had this bookmark (${created.title || created.url})`));
       }
       renderBookmarks();
       LinkShelf.afterSave();
@@ -11789,7 +11792,7 @@ renderBookmarks.file = {
       if (!response.ok) throw new Error(`The server answered ${response.status}`);
       await saveFile("tessellate-bookmarks.html", await response.blob());
     } catch (e) {
-      toast(voiceLine("failed", { what: "export your bookmarks", why: e.message }), true, { action: ["Try again", () => renderBookmarks.file.save()] });
+      toast(voiceLine("failed", "export your bookmarks", e.message), true, { action: ["Try again", () => renderBookmarks.file.save()] });
     }
   },
 };
@@ -11963,7 +11966,7 @@ async function renameBookmarkGroup(from, to) {
       written.push({ id: bookmark.id, before: { group_name: from }, after: { group_name: to } });
       moved++;
     } catch (error) {
-      toast(error.message || voiceLine("failed", { what: "move that bookmark" }), true);
+      toast(error.message || voiceLine("failed", "move that bookmark"), true);
     }
   }
   const empties = emptyBookmarkGroups().filter((g) => g !== from);
@@ -12579,7 +12582,7 @@ function bookmarkRow(bookmark) {
         if (url !== bookmark.url) LinkShelf.afterSave();
       } catch (error) {
         save.disabled = false;
-        toast(error.message || voiceLine("failed", { what: "save that bookmark" }), true);
+        toast(error.message || voiceLine("failed", "save that bookmark"), true);
       }
     });
 

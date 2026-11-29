@@ -167,17 +167,10 @@ function authToken() {
   return localStorage.getItem("token") || "";
 }
 
-// `/media/...` and `/files/...` are the two routes a plain `<img src>` (or a
-// note's own inline `![]()` markdown, rendered straight into an `<img>` tag)
-// points at directly: a declarative resource load never attaches the
-// X-Auth-Token header the way `apiJson`/`fetch` calls here do, so every such
-// image was a silent 401 (an empty/broken image, nothing thrown, nothing
-// logged, `isRenderableUrl` already having confirmed it same-origin) on any
-// notebook with a password set, which is the normal case. The backend's
-// `require_unlock_media` accepts the media cookie for exactly these two
-// prefixes; every other endpoint stays header-only. `mediaSrc` is still the
-// one door every such URL goes through (it resolves staged pictures), so
-// every call site keeps using it unconditionally.
+// `/media/...` and `/files/...` are what a plain `<img src>` points at, and a
+// resource load never sends X-Auth-Token, so each was a silent 401 on a locked
+// notebook. `require_unlock_media` takes the media cookie for those two prefixes
+// only; `mediaSrc` stays the one door every such URL goes through.
 //: **Declared up here, and the reason is the `SPACE_ALL` story below.** A
 //: `const` is in the temporal dead zone until its own line runs, and
 //: `mediaSrc` is called during boot, long before the capture composer's own
@@ -939,44 +932,35 @@ function startApp() {
     })
     .catch(() => {});
 
-  // A failed load must be visible, not a silently empty page, and one
-  // broken endpoint must never stop the rest of the app from coming up.
-  // Every bootstrap step is isolated so a single rejection surfaces a toast
-  // instead of leaving the user staring at a half-loaded (or blank) app.
+  // A failed load must be visible, and one broken endpoint must never stop the
+  // rest: each bootstrap step is isolated, so a rejection surfaces a toast.
   const step = (label, fn) => {
     try {
       const result = fn();
       if (result && typeof result.catch === "function") {
         return result.catch((error) => {
-          // The lock screen already said what happened; a toast under it
-          // repeating "Couldn't X: Locked" for every parallel step is noise
-          // about one state dressed up as several failures.
-          if (!error.isLockout) toast(voiceLine("failed", { what: label, why: error.message }), true);
+          // The lock screen already said it: one toast per parallel step is noise.
+          if (!error.isLockout) toast(voiceLine("failed", label, error.message), true);
         });
       }
       return Promise.resolve(result);
     } catch (error) {
-      if (!error.isLockout) toast(voiceLine("failed", { what: label, why: error.message }), true);
+      if (!error.isLockout) toast(voiceLine("failed", label, error.message), true);
       return Promise.resolve();
     }
   };
 
-  // Before anything reads a stored setting: bring back whatever this browser
-  // has lost. A shell that does not keep localStorage, the desktop window is
-  // the reported one (§35E): starts every launch with the default theme and
-  // an onboarding tour it has already been through, because both live there
-  // and nowhere else. The server's copy fills the gaps, then the look is
-  // re-applied so the app settles into the remembered theme rather than
-  // staying on the default it painted a moment ago.
+  // Before anything reads a stored setting, bring back what this browser lost: a
+  // shell without localStorage (the desktop window, §35E) starts every launch
+  // with the default theme and a finished tour. The server's copy fills the
+  // gaps, then the look is re-applied so the remembered theme wins.
   const looksReady = step("restore your settings", async () => {
     if (!prefsCache) {
       await loadPreferences().catch(() => null);
     }
     const restored = prefsCache ? seedUiStateFromServer(prefsCache.ui_state) : false;
-    //: The server has had its say, whether it had anything to say or not, so
-    //: mirrored writes may be saved from here on (A2). Set before the repaint
-    //: below rather than after it, so a throw in any of those five calls cannot
-    //: leave the session unable to back up a setting.
+    //: The server has had its say, so mirrored writes may be saved from here on (A2);
+    //: set before the repaint, so a throw there cannot stop backing up a setting.
     uiStateSeeded = true;
     // The same repaint a second window does when it pulls a newer look.
     if (restored) applyRestoredLook();
@@ -1290,7 +1274,6 @@ function confirmDialog(message, options = {}) {
     overlay.className = "modal-overlay confirm-overlay";
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
-
     const card = document.createElement("div");
     card.className = "card modal-card confirm-card";
     const text = document.createElement("p");
@@ -1545,16 +1528,23 @@ const LAZY_MODULES = {
   //: Groups of notes gathered by hand, and a note's further categories: see note-groups.js.
   noteGroups: ["/js/note-groups.js"],
   noteHistory: ["/js/note-history.js"],
+  //: The chart maker (ask-chart.js).
+  chartMaker: ["/css/utilities-lazy.css", "/js/ask-chart.js"],
   askHistory: ["/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/ask-history.js", "/js/ask-chart.js"],
   //: The Ask box's Use AI switch (ask-compose.js), preloaded below.
   wikiPeek: ["/js/citation-peek.js", "/js/wiki-peek.js"],
-  askCompose: ["/css/ask-compose-lazy.css", "/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/ask-compose.js"],
+  askCompose: ["/css/ask-compose-lazy.css", "/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/ask-compose.js", "/js/ask-browser.js"],
   //: Notes, Questions (questions-view.js), behind two stand-ins.
   questionsView: ["/css/questions-lazy.css", "/js/questions-view.js"],
+  //: Notes, Goals (goals-view.js).
+  goalsView: ["/css/goals-lazy.css", "/js/goals-view.js"],
   settingsData: ["/js/settings-data.js"],
   settingsUi: ["/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],
   tagSuggest: ["/js/tag-suggest.js"],
-  searchSuggest: ["/js/search-suggest.js"],
+  //: The NDJSON stream reader (L170), for streamed answers only.
+  ndjson: ["/js/ndjson-read.js"],
+  //: meaning.js first: suggestions use its words (L199).
+  searchSuggest: ["/js/meaning.js", "/js/search-suggest.js"],
   //: The writing desk's model passes (compose, title, save as note); see writing-desk.js.
   writingDesk: ["/css/writing-desk-lazy.css", "/js/writing-desk.js"],
   //: An attachment card's click (INBOX 440 (2)): attachment-actions.js.
@@ -1564,7 +1554,7 @@ const LAZY_MODULES = {
   //: The "needs an optional package" notice (INBOX 1748): extra-notice.js.
   extraNotice: ["/js/extra-notice.js"],
   //: Quick note and the note outbox (INBOX 434): see quick-note.js. router-overlays.js rides with the quick note: Back closes an open overlay first, and Settings' close settles the address. Both preloaded below; boot code is at its cap.
-  quickNote: ["/js/quick-note.js", "/js/router-overlays.js"],
+  quickNote: ["/js/quick-note.js", "/js/router-overlays.js", "/js/chat-ghost.js", "/js/composer-lint.js"],
   fieldClear: ["/js/field-clear.js"],
   //: A date or time field's panel (Phase 12): see date-field.js.
   dateField: ["/js/date-field.js"],
@@ -1624,8 +1614,6 @@ const LAZY_MODULES = {
   undoKit: ["/js/undo-kit.js"],
   //: Settings, Tasks (chat-tasks.js's header).
   sharedIntake: ["/js/shared-intake.js"],
-  //: Settings, Packages: the extras, their bundles and bulk actions (INBOX 595).
-  packages: ["/js/settings-packages.js"],
   //: Settings, Search and index's embedding models (INBOX 700, embed-choices.js).
   embedChoices: ["/js/embed-choices.js"],
   //: The panel the "m" chord opens: chord-guide.js says why it is preloaded.

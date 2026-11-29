@@ -218,7 +218,7 @@
         body: JSON.stringify({ blocks: blocks.slice(0, 2500) }),
       });
     } catch (error) {
-      toast(error.message || voiceLine("failed", { what: "analyse this page" }));
+      toast(error.message || voiceLine("failed", "analyse this page"));
       return;
     }
     if (webReaderPage !== page) return;

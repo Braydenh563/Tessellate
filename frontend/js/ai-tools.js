@@ -366,7 +366,7 @@ async function applyFeatureModel(key, name) {
     );
     refreshModelStatus();
   } catch (error) {
-    toast(error.message || voiceLine("failed", { what: "set that model" }), true);
+    toast(error.message || voiceLine("failed", "set that model"), true);
     refreshModelStatus();
   }
 }
