@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 0 | 0 | 0 | 0 | 0 |
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
-| documents | 0 | 1 | 0 | 0 | 0 | 1 |
+| documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 110 | 4 | 0 | 16 | 210 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 6 | 0 | 0 | 0 | 6 |
 | general | 0 | 17 | 2 | 0 | 8 | 19 |
-| all | 96 | 134 | 7 | 0 | 24 | 237 |
+| all | 96 | 133 | 7 | 0 | 24 | 236 |
 
 ## graph
 
@@ -27,7 +27,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-whiteboard-78** `whiteboard` partly, M: A JS function-size ratchet (the Python complexity cap has no JS twin), seeded with today's sizes, then the five board closures over 900 lines split by job. From L634 close, 2026-11-22. Evidence: acorn sizes: wbInitPointer 1,273, wbInitPan 990, wbInitMenus 978, renderWhiteboard 957, renderWbObjects 901 lines; ruff C901 covers Python only Progress 2026-11-22: the ratchet is built (tests/test_js_function_size.py, 146 bodies seeded over 150 lines). Left: the five closures, split so every new piece is under 150 lines (about 40 carves; tool: scratchpad carve2/extract.js with SRC and HOST).
 
 ## documents
-- [ ] **L-documents-121** `documents` open, M: Split docLivePlugin by responsibility (build, patch, widgets). From DOCUMENTS_PLAN.md audit 160 D23. Evidence: docLivePlugin is still one 375-line function in documents-cm.js (tests/js_size_seed.json); the plan's 1,720 was stale
 
 ## mindmap
 
