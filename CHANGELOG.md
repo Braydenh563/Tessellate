@@ -5,6 +5,13 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Evals: each tool row carries its round and the name called, and a skill fixture's report lists what every round of every step called (a refused call marked), beside failed_step.
+- Skills: a later step sees an earlier step's answer whole (it is bounded where it is made), so Find loose ends' write-up gets the full list rather than its first 600 characters; old chat answers are still clipped.
+- Skills: a step that has its result and then only repeats a call or reaches for a tool it was not offered is asked for its answer with the tools withdrawn; at the round limit such a read step is done if it answers, and a write step still stalls.
+- Skills: a step's state line names the notes it touched most recently, and the runner's own scan and reads give each candidate its share of the space, so Find loose ends' write-up sees all eight candidates rather than the first page of list_notes.
+- Skills: in small-model mode a write-up step is offered only the tools it names, plus asking the person, so "List each loose end" answers from what the scan read and "Offer to save the explanation" can no longer write a note.
+- Skills: the plan card and every step event show a step with its inputs filled in ("notes on photosynthesis", not "notes on {{concept}}"); the model's prompt was already filled.
+- Skill evals: the harness reads each skill's inputs as the route does, so the six built-ins whose inputs leave `required` out get a value instead of a 422 (the owner's run stopped at "Brainstorm ideas"); Monthly look back's month may be left blank, as its label says.
 - Board folder export: an SVG saved with a byte-order mark, a leading comment or a DOCTYPE exports instead of being refused, and the linked notes are written straight into the folder's zip on disk (a 24 MB set of notes peaked at 50.6 MB, now 34.4).
 - CI: the CodeQL and release actions, which run with write access, are pinned to commit SHAs with the tag in a comment; a lint keeps every third-party action in a write-scoped workflow pinned. Uploads past 16 MB, sent chunked, are tested through import and the board folder export on FastAPI 0.165 and python-multipart 0.0.34, whose new default limits sit above the app's own caps.
 ## [Unreleased]
