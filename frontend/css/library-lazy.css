@@ -1477,6 +1477,11 @@ textarea.has-gutter {
 .skill-card .skill-card-facts > :is(.chip, button).skill-fact > .ph-lead {
   margin-inline-end: 0;
 }
+/* The chip is 1.5rem with `line-height: 1`, and its words clip for the ellipsis: a 12px line cut the descender of the g in
+   "Changes notes" by a pixel row. A taller line box, kept level by the chip's own centring (K29's fix for Ask's chips). */
+.skill-card .skill-card-facts > :is(.chip, button).skill-fact > .ph-text {
+  line-height: 1.4;
+}
 
 .skill-card .skill-card-facts > button.skill-fact-toggle {
   cursor: pointer;
