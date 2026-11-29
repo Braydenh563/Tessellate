@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Map task box and note mark (17px and 16px) carry a 24px transparent hit area on `::after` (L-world-class-899): it reaches 4px past each side, under the 6px cap and 4px short of the topic's text; measured elementFromPoint hits the mark 4px beyond its edge (task 17x17, note 16x16 before: 3px beyond hit the body), and a double click on the topic text just right of the task box still starts editing without touching the task.
 - Map collapse, add and ref buttons stay 24px on screen at a zoomed-out fit (L-world-class-898): already counter-scaled by `--wb-inv-zoom` (U5, INBOX 1450); re-measured 24px at 50%, 28px at 100%, 35px at 200% in four layouts, tests/test_wb_board_1028.py guards it; the 13px report did not reproduce, and the far-zoom (under 50%) add stays 20px by design (L360).
 - CI red on PR 227: the constellation's link strokes and the microbes' neighbour sums move to top-level helpers (`bgStrokeLinks`, `bgNeighbourSums`), Settings' latency row to its own function, so no JS function passes its seed; help_topics_more back under its cap.
 - CodeQL's first full run on PR 227 (20 threads): an import batch folder is the one listed on disk, never built from the request's id; batch files close through one ExitStack; unused imports and globals gone; the PDF test's RC4 key is named `opener`.
