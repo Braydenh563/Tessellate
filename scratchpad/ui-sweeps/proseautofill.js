@@ -156,7 +156,8 @@ const ok = (n, c, d) => {
   await page.keyboard.press("Enter");
   await settle();
   s = await state();
-  ok("Enter on an empty item ends the list", s.text === "- [ ] Buy milk\n", J(s.text));
+  // Ending a list leaves the blank line after it (docListExitText, dog2 item 6), so a heading typed next is not flush.
+  ok("Enter on an empty item ends the list", s.text === "- [ ] Buy milk\n\n", J(s.text));
   await clear();
   await page.keyboard.type("- one");
   await page.keyboard.press("Enter");

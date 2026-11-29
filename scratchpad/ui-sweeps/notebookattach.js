@@ -62,7 +62,8 @@ const { boot } = require('./lib.js');
     check(`${width} the long name ends in an ellipsis, the card is not clipped`, staged.cards[0].cut && staged.cards[0].openOverflow <= 1, staged.cards[0]);
     check(`${width} a title-less note is named`, staged.cards[2].name === 'Untitled note', staged.cards[2].name);
     check(`${width} markdown is words`, staged.cards[1].name === 'Weekly review' && staged.cards[3].name.startsWith('Ice Breakers'), staged.cards.map((c) => c.name));
-    check(`${width} facts name the kind`, staged.cards.every((c) => /^Note/.test(c.facts)), staged.cards.map((c) => c.facts));
+    // A staged chip is a pill that names the kind in brackets, `[Note]` (INBOX 1476); the size line is for a sent card.
+    check(`${width} facts name the kind`, staged.cards.every((c) => /^\[Note\]$/.test(c.facts)), staged.cards.map((c) => c.facts));
     console.log('     staged heights', staged.cards.map((c) => Math.round(c.h)), 'widths', staged.cards.map((c) => Math.round(c.w)));
 
     // A staged file card, for the same-height comparison.

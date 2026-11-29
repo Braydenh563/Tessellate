@@ -36,8 +36,10 @@ function check(label, ok, detail) {
   await page.waitForTimeout(800);
 
   // --- create a map through the real dialog (item 2) -------------------------
-  await page.evaluate(() => document.getElementById("wb-boards-new").click());
-  await page.waitForTimeout(700);
+  // New's main press makes a blank board at once (INBOX 1520); the dialog is the arrow's "From a template" row.
+  await page.click("#wb-boards-new-more");
+  await page.click("#wb-boards-new-template");
+  await page.waitForSelector("#wb-template-name", { state: "visible", timeout: 10000 });
   const seg = await page.$("#wb-template-kind");
   check("the New board dialog carries a type segmented control", Boolean(seg));
   await page.fill("#wb-template-name", "Verification map");
@@ -46,7 +48,7 @@ function check(label, ok, detail) {
   await page.waitForTimeout(150);
   const segActive = await page.$eval(
     '#wb-template-kind button[data-value="map"]',
-    (b) => b.classList.contains("active")
+    (b) => b.getAttribute("aria-selected") === "true"
   );
   check("choosing Mind map marks that segment active", segActive);
   await page.click("#wb-template-create");
@@ -272,6 +274,12 @@ function check(label, ok, detail) {
   // Export lives behind the top bar's "Board" menu, not loose in the bar.
   await page.click('[aria-controls="wb-board-menu"]');
   await page.waitForTimeout(500);
+  // Export sits in the Board menu's "Share and save" submenu (INBOX 1627): open that group first.
+  await page.evaluate(() => {
+    const group = [...document.querySelectorAll("#wb-board-menu button")].find((b) => /Share and save/.test(b.textContent));
+    if (group) group.click();
+  });
+  await page.waitForTimeout(400);
   await page.click("#wb-export");
   await page.waitForTimeout(500);
   // The export is a dialog, not a popover, and has been since WHITEBOARD_PLAN
