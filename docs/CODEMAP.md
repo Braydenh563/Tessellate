@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-11-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9124, frontend ids 2860, CSS sections 531, backend routes 754, backend modules 11661, test files 3067, tests 24053, plan headings 692, app scripts 30, boot scripts 39, script files 421.
+Counts: frontend functions 9124, frontend ids 2860, CSS sections 531, backend routes 754, backend modules 11662, test files 3067, tests 24055, plan headings 692, app scripts 30, boot scripts 39, script files 421.
 
 ## Frontend functions (9124)
 
@@ -15468,7 +15468,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (11661)
+## Backend modules (11662)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -25824,18 +25824,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `is_sealed` | src/tessellate/core/backup_bundle.py:131 |
 | `restore_zip` | src/tessellate/core/backup_bundle.py:279 |
 
-### src/tessellate/core/board_thumbs.py (8)
+### src/tessellate/core/board_thumbs.py (9)
 
 | Name | File:line |
 |---|---|
-| `find` | src/tessellate/core/board_thumbs.py:62 |
-| `fingerprint_hash` | src/tessellate/core/board_thumbs.py:32 |
-| `forget` | src/tessellate/core/board_thumbs.py:77 |
-| `save` | src/tessellate/core/board_thumbs.py:50 |
-| `sniff` | src/tessellate/core/board_thumbs.py:41 |
-| `stored_fp` | src/tessellate/core/board_thumbs.py:72 |
-| `thumb_dir` | src/tessellate/core/board_thumbs.py:28 |
-| `valid_fp` | src/tessellate/core/board_thumbs.py:37 |
+| `_unset_data_dir` | src/tessellate/core/board_thumbs.py:24 |
+| `find` | src/tessellate/core/board_thumbs.py:67 |
+| `fingerprint_hash` | src/tessellate/core/board_thumbs.py:37 |
+| `forget` | src/tessellate/core/board_thumbs.py:82 |
+| `save` | src/tessellate/core/board_thumbs.py:55 |
+| `sniff` | src/tessellate/core/board_thumbs.py:46 |
+| `stored_fp` | src/tessellate/core/board_thumbs.py:77 |
+| `thumb_dir` | src/tessellate/core/board_thumbs.py:33 |
+| `valid_fp` | src/tessellate/core/board_thumbs.py:42 |
 
 ### src/tessellate/core/cjk.py (2)
 
@@ -30483,7 +30484,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24053)
+## Tests (24055)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -30721,7 +30722,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_board_suggest_title.py | 6 |
 | tests/test_board_swimlanes.py | 2 |
 | tests/test_board_templates_715.py | 12 |
-| tests/test_board_thumbnail.py | 9 |
+| tests/test_board_thumbnail.py | 11 |
 | tests/test_board_view_kept.py | 2 |
 | tests/test_boardfill2_1031.py | 15 |
 | tests/test_boardfill_1031.py | 13 |

@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- Security: board thumbnails refuse to write before the data folder is set (they fell back to the working folder), and SECURITY.md T28 states the plain-copy bound as the end of the current step (PR 227 review).
 Background art allocates far less per frame: microbes' step and constellation's frame hand the canvas boxed numbers from preboxed tables (one fill loop per noise run, quantised positions and alphas), and the microbes frame sets its composite once. Measured at 4x, dark: constellation frame allocation 90 to under 1 KB/s and microbes step 128 to 16 KB/s steady; ms per frame stays near 2 (drawImage is the floor), so L-world-class-391 stays open for that.
 - Internal: windowRows moves to row-window.js and the folder import spaces to entry/import_spaces.py, so notes-list.js and export_folder.py stay under their size caps; no change to what the app does.
 - Palette: Activity, Agent runs and Activity, History open those tabs directly; they were four presses deep (L-world-class-780).
