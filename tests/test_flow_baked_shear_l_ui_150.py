@@ -36,22 +36,36 @@ FRAMES = tuple(n for n in (*sprites.FRAME_NAMES, *sprites.EXTRA_FRAMES) if not n
 
 
 def _row(state: str, k: int = 0) -> list[float]:
-    m = re.search(rf"\b{state}: \{{ ms: \d+, ease: \"[^\"]+\", v: \[(\[[^\]]+\](?:, \[[^\]]+\])*)\]", LIFE)
+    return _spec(state)[1][k]
+
+
+def _spec(state: str) -> tuple[float, list[list[float]]]:
+    """A lower state's shear gain (its `dress`, else 0.4) and rows."""
+    m = re.search(rf"\b{state}: \{{ ms: \d+, ease: \"[^\"]+\",(?: dress: \[([^\]]+)\],)? v: \[(\[[^\]]+\](?:, \[[^\]]+\])*)\]", LIFE)
     assert m, state
-    rows = re.findall(r"\[([^\]]+)\]", m.group(1))
-    return [float(x) for x in rows[k].split(",")]
+    gain = float(m.group(1).split(",")[0]) if m.group(1) else 0.4
+    return gain, [[float(x) for x in r.split(",")] for r in re.findall(r"\[([^\]]+)\]", m.group(2))]
+
+
+#: Intent moved (merge of #230): the base gave the lean state the owner's L173 sweep (`dress: [1, 0.5]`, 15 degrees),
+#: and the shipped `lean` frame was captured before it, on the row [3, 1.02, 0.96, 7, 14] at 0.4. The table holds
+#: what the picture bakes; L-ui-modernisation-202 re-renders it, and the sweep then needs its own bound.
+CAPTURED = {"lean": 0.4 * (7 - 3)}
 
 
 def test_source_text_the_table_is_the_apps_first_row() -> None:
-    """Source text: the shear is the app's own (`skewX((skew - rot) * way * 0.4)` on the lower boxes), row 0 of the
-    frame's state (the drift act's own variant for back_float), so a retuned row in atlas-life.js has to move the table
-    with it, sign included."""
-    assert "go(el, `skewX(${atlasFix((skew - rot) * way * 0.4)}deg)" in LIFE
+    """Source text: the shear is the app's own (`skewX((skew - rot) * way * shear)` on the lower boxes, `shear` the state's
+    `dress` gain, else 0.4), row 0 of the frame's state (the drift act's own variant for back_float), so a retuned row
+    in atlas-life.js has to move the table with it, sign included."""
+    assert "go(el, `skewX(${atlasFix((skew - rot) * way * shear)}deg)" in LIFE
+    assert "const [shear, stretch] = spec.dress || [0.4, 0.5];" in LIFE
     table = {r[0]: r[1] for r in bh.FLOW_BAKED}
     assert set(table) == set(STATE)
     for prefix, state in STATE.items():
-        rot, _sx, _sy, skew, _tail = _row(state, ROW.get(prefix, 0))
-        assert table[prefix] == pytest.approx(0.4 * (skew - rot), abs=0.01), prefix
+        gain, rows = _spec(state)
+        rot, _sx, _sy, skew, _tail = rows[ROW.get(prefix, 0)]
+        want = CAPTURED.get(prefix, gain * (skew - rot))
+        assert table[prefix] == pytest.approx(want, abs=0.01), prefix
 
 
 def test_every_shipped_frame_has_a_row_and_the_longest_prefix_names_it() -> None:
