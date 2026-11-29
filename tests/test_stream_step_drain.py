@@ -46,7 +46,7 @@ def test_the_engine_is_not_disposed_under_a_running_stream_step(app_state, monke
         try:
             await task
         except asyncio.CancelledError:
-            pass
+            pass  # the cancel is the client going; what matters is the order below
         await asyncio.to_thread(deps.reset_app_state)
 
     asyncio.run(go())

@@ -4,16 +4,19 @@ notebook is inside the times the app is held to. The row is built in
 settings-health.js (lazy), not shipped in index.html, because the boot page
 is at its element cap."""
 
+from pathlib import Path
+
 from tests._app_js import frontend_text
 from tessellate.ai import help_topics_more
 
 JS = frontend_text("settings-health.js")
+INDEX = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text(encoding="utf-8")
 
 
 def test_row_is_built_after_integrity_and_not_in_boot_html():
     assert "function speedRow()" in JS
     assert 'id: "health-speed-run"' in JS
-    assert 'id="health-speed' not in open("frontend/index.html", encoding="utf-8").read()
+    assert 'id="health-speed' not in INDEX
 
 
 def test_check_reads_the_live_budgets_and_this_page_paint():
