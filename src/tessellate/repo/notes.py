@@ -90,3 +90,15 @@ def mentioning(
 def created_span(session: Session, filters) -> tuple:  # noqa: ANN001
     """(the oldest, the newest) `created_at` among the notes the filters keep; None for an empty notebook."""
     return session.query(func.min(Entry.created_at), func.max(Entry.created_at)).filter(*filters).one()
+
+
+def newest_boards(session: Session, limit: int) -> list[Entry]:
+    """The newest live, non-private boards."""
+    return list(
+        session.scalars(
+            select(Entry)
+            .where(Entry.is_board.is_(True), Entry.is_deleted.is_(False), Entry.is_private.is_(False))
+            .order_by(Entry.created_at.desc())
+            .limit(limit)
+        )
+    )

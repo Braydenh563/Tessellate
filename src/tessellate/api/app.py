@@ -1340,12 +1340,11 @@ def _has_password() -> bool:
     """Whether this notebook has a password to give (a lock screen to wait
     for). An unreadable database answers no: the work then runs at launch."""
     try:
-        from sqlalchemy import select
 
-        from tessellate.core.database import User
+        from tessellate.repo import chat_pool as chat_pool_repo
 
         with deps.get_db().session() as session:
-            return session.scalar(select(User.id)) is not None
+            return chat_pool_repo.has_user(session)
     except Exception:  # noqa: BLE001  # nothing to wait for is the old behaviour
         logging.getLogger(__name__).debug("_has_password: nothing to wait for is the old behaviour", exc_info=True)
         return False

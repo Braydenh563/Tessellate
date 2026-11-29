@@ -20,7 +20,6 @@ from datetime import date
 from fastapi import HTTPException
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
@@ -29,8 +28,11 @@ from tessellate.api import bounds
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
 from tessellate.api.schemas import EntryOut, TurnFrame
 from tessellate.core import activity, deps, sealed_files
-from tessellate.core.database import Category, Entry, like_escape, LIKE_ESCAPE, MediaUpload
+from tessellate.core.database import MediaUpload
 from tessellate.repo import categories as categories_repo
+from tessellate.repo import chat_pool as chat_pool_repo
+from tessellate.repo import notes as notes_repo
+from tessellate.repo import uploads as uploads_repo
 from tessellate.search import query as search_query
 
 
@@ -343,7 +345,7 @@ def _check_refs(session: Session, body: ChatRequest) -> None:
     if body.mode and body.mode not in presets.MODES:
         wrong.append(("mode", f"That mode is not one of {', '.join(presets.MODES)}."))
     if body.note_ids:
-        have = set(session.scalars(select(Entry.id).where(Entry.id.in_(body.note_ids))))
+        have = chat_pool_repo.existing_ids(session, body.note_ids)
         if not have.issuperset(body.note_ids):
             wrong.append(("note_ids", "One of the attached notes does not exist."))
     if wrong:
@@ -370,14 +372,7 @@ OPEN_CATEGORY_NOTES = 24
 
 
 def _category_note_ids(session: Session, name: str) -> list[int]:
-    rows = session.execute(
-        select(Entry.id)
-        .join(Category, Entry.category_id == Category.id)
-        .where(Entry.is_deleted == False, Entry.is_private == False, func.lower(Category.name) == name.lower())  # noqa: E712
-        .order_by(Entry.created_at.desc())
-        .limit(OPEN_CATEGORY_NOTES)
-    ).scalars()
-    return list(rows)
+    return chat_pool_repo.category_note_ids(session, name, OPEN_CATEGORY_NOTES)
 
 
 def _first_more_is_this(body: ChatRequest) -> None:
@@ -467,10 +462,7 @@ def _titled_note(session: Session, body: ChatRequest, name: str) -> bool:
     """Bind the one note titled `name`."""
     if not name or name.lower() in _NOT_A_NAME:
         return False
-    rows = session.execute(
-        select(Entry).where(Entry.is_deleted == False, Entry.is_private == False, Entry.content.ilike(f"%{like_escape(name)}%", escape=LIKE_ESCAPE))  # noqa: E712
-        .order_by(Entry.created_at.desc()).limit(80)
-    ).scalars()
+    rows = chat_pool_repo.containing_text(session, name, 80)
     titled = [e for e in rows if composer_frame.note_title(e.content or "").strip().lower() == name.lower()]
     if len(titled) != 1:
         return False
@@ -616,7 +608,7 @@ def _resolve_chat_images(session: Session, media_ids: list[int]) -> list[tuple[M
     media_dir = deps.get_config().data_dir / "media"
     images = []
     for media_id in media_ids:
-        upload = session.get(MediaUpload, media_id)
+        upload = uploads_repo.get(session, media_id)
         if upload is None:
             continue
         try:
@@ -993,7 +985,7 @@ def _with_hunks_skipped(session: Session, body: ToolExecuteBody) -> dict:
         raise HTTPException(status_code=400, detail="Only a suggested edit on its card can skip changes.")
     try:
         target_id = int(body.arguments.get(key) or 0)
-        target = documents_repo.find(session, target_id) if body.name == "edit_document" else session.get(Entry, target_id)
+        target = documents_repo.find(session, target_id) if body.name == "edit_document" else notes_repo.find(session, target_id)
     except (TypeError, ValueError):
         target = None
     if target is None:

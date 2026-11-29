@@ -122,3 +122,32 @@ def restore_upload(session: Session, row: dict) -> MediaUpload:
     session.add(upload)
     session.flush()
     return upload
+
+
+def by_filenames(session: Session, filenames: Iterable[str]) -> list[MediaUpload]:
+    """The Library uploads stored under these names."""
+    return list(session.scalars(select(MediaUpload).where(MediaUpload.filename.in_(list(filenames)))))
+
+
+def attachment(session: Session, attachment_id: int) -> Attachment | None:
+    """One note attachment by id, or None."""
+    return session.get(Attachment, attachment_id)
+
+
+def attachment_names(session: Session, entry_ids: Iterable[int]) -> list[tuple[int, str, str | None]]:
+    """(note id, filename, caption) of these notes' attachments, oldest first."""
+    return [
+        tuple(row)
+        for row in session.execute(
+            select(Attachment.entry_id, Attachment.filename, Attachment.caption)
+            .where(Attachment.entry_id.in_(list(entry_ids)))
+            .order_by(Attachment.id)
+        )
+    ]
+
+
+def attachments_of(session: Session, entry_id: int, limit: int) -> list[Attachment]:
+    """A note's first attachments, oldest first."""
+    return list(
+        session.scalars(select(Attachment).where(Attachment.entry_id == entry_id).order_by(Attachment.id).limit(limit))
+    )
