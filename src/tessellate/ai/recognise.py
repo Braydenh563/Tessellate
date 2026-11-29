@@ -1367,6 +1367,34 @@ def _clock_after(low: str, end: int, evening: bool) -> tuple[time, int] | None:
     return None
 
 
+def _named_unit_rule(unit: str, interval: int) -> tuple[list[str], str] | None:
+    """The rule and the unit's words for a weekday name, "weekday", "weekend"
+    or a part of the day; None for a plain day, week, month or year."""
+    if unit in _WEEKDAYS:
+        rule = ["FREQ=WEEKLY"] + ([f"INTERVAL={interval}"] if interval > 1 else []) + [f"BYDAY={_WEEKDAY_CODES[_WEEKDAYS[unit]]}"]
+        return rule, _WEEKDAY_NAMES[_WEEKDAYS[unit]]
+    if unit in ("weekday", "weekend"):
+        return ["FREQ=WEEKLY", "BYDAY=" + ("MO,TU,WE,TH,FR" if unit == "weekday" else "SA,SU")], unit
+    if unit in _PARTS:
+        return ["FREQ=DAILY", f"BYHOUR={_PARTS[unit]}", "BYMINUTE=0"], unit
+    return None
+
+
+def _every_rule(other: str | None, count: str | None, unit: str, monthday: str | None) -> tuple[list[str], str]:
+    """The rule and the words for one "every ..." match."""
+    interval = 2 if other else (int(count) if count and count.isdigit() else _WORD_COUNTS.get(count or "", 1))
+    words = "every " + ("other " if other else f"{count} " if count else "")
+    named = _named_unit_rule(unit, interval)
+    if named is not None:
+        return named[0], words + named[1]
+    freq = {"day": "DAILY", "week": "WEEKLY", "fortnight": "WEEKLY", "month": "MONTHLY", "year": "YEARLY"}[unit]
+    interval *= 2 if unit == "fortnight" else 1
+    rule = [f"FREQ={freq}"] + ([f"INTERVAL={interval}"] if interval > 1 else [])
+    if monthday:
+        rule.append(f"BYMONTHDAY={int(monthday)}")
+    return rule, words + unit + ("s" if interval > 1 and not other else "")
+
+
 def _recurrence_cands(low: str) -> list[tuple]:
     out = []
 
@@ -1381,25 +1409,7 @@ def _recurrence_cands(low: str) -> list[tuple]:
         out.append((start, end, "recurrence", ";".join(rule), words, 0))
 
     for found in _rx("every").finditer(low):
-        other, count, unit, monthday = found.groups()
-        interval = 2 if other else (int(count) if count and count.isdigit() else _WORD_COUNTS.get(count or "", 1))
-        rule, words = [], "every " + ("other " if other else f"{count} " if count else "")
-        if unit in _WEEKDAYS:
-            rule = ["FREQ=WEEKLY"] + ([f"INTERVAL={interval}"] if interval > 1 else []) + [f"BYDAY={_WEEKDAY_CODES[_WEEKDAYS[unit]]}"]
-            words += _WEEKDAY_NAMES[_WEEKDAYS[unit]]
-        elif unit in ("weekday", "weekend"):
-            rule = ["FREQ=WEEKLY", "BYDAY=" + ("MO,TU,WE,TH,FR" if unit == "weekday" else "SA,SU")]
-            words += unit
-        elif unit in _PARTS:
-            rule = ["FREQ=DAILY", f"BYHOUR={_PARTS[unit]}", "BYMINUTE=0"]
-            words += unit
-        else:
-            freq = {"day": "DAILY", "week": "WEEKLY", "fortnight": "WEEKLY", "month": "MONTHLY", "year": "YEARLY"}[unit]
-            interval *= 2 if unit == "fortnight" else 1
-            rule = [f"FREQ={freq}"] + ([f"INTERVAL={interval}"] if interval > 1 else [])
-            if monthday:
-                rule.append(f"BYMONTHDAY={int(monthday)}")
-            words += unit + ("s" if interval > 1 and not other else "")
+        rule, words = _every_rule(*found.groups())
         add(found.start(), found.end(), rule, words)
     #: "weekly review every friday": with an "every ..." said, "weekly" is
     #: the thing's name, not a second repeat (Brief 66's sweep).
@@ -1505,19 +1515,8 @@ def _count_cands(raw: str, low: str) -> list[tuple]:
     return out
 
 
-def _measure_cands(raw: str, low: str, locale: str | None) -> list[tuple]:
-    out = []
-    us = (locale or "").lower() in _FAHRENHEIT
-    for found in _rx("money_pre").finditer(low):
-        amount = _figure(found.group(2))
-        scale = {"k": 1000, "m": 1_000_000, "bn": 1_000_000_000}.get((found.group(3) or "").strip(), 1)
-        out.append((found.start(), found.end(), "money", (amount * scale, CURRENCY_NAMES[found.group(1)]), "", 0))
-    out.extend((f.start(), f.end(), "money", (_figure(f.group(2)), CURRENCY_NAMES[f.group(1)]), "", 0)
-               for f in _rx("money_code").finditer(low))
-    for found in _rx("money_post").finditer(low):
-        name = found.group(2)
-        both = name in UNITS  # "5 pounds": money or weight, by where the person is
-        out.append((found.start(), found.end(), "money", (_figure(found.group(1)), CURRENCY_NAMES[name]), "", 1 if both and us else 0))
+def _quantity_cands(raw: str, low: str, us: bool) -> list[tuple]:
+    out: list[tuple] = []
     for found in _rx("quantity").finditer(low):
         name, glued = found.group(3), not found.group(2)
         written = raw[found.start(3):found.end(3)]
@@ -1532,12 +1531,43 @@ def _measure_cands(raw: str, low: str, locale: str | None) -> list[tuple]:
         else:
             rank = (0 if us else 1) if name in CURRENCY_NAMES else 0
             out.append((found.start(), found.end(), "quantity", (amount, said, dimension), "", rank))
+    return out
+
+
+def _measure_cands(raw: str, low: str, locale: str | None) -> list[tuple]:
+    out = []
+    us = (locale or "").lower() in _FAHRENHEIT
+    for found in _rx("money_pre").finditer(low):
+        amount = _figure(found.group(2))
+        scale = {"k": 1000, "m": 1_000_000, "bn": 1_000_000_000}.get((found.group(3) or "").strip(), 1)
+        out.append((found.start(), found.end(), "money", (amount * scale, CURRENCY_NAMES[found.group(1)]), "", 0))
+    out.extend((f.start(), f.end(), "money", (_figure(f.group(2)), CURRENCY_NAMES[f.group(1)]), "", 0)
+               for f in _rx("money_code").finditer(low))
+    for found in _rx("money_post").finditer(low):
+        name = found.group(2)
+        both = name in UNITS  # "5 pounds": money or weight, by where the person is
+        out.append((found.start(), found.end(), "money", (_figure(found.group(1)), CURRENCY_NAMES[name]), "", 1 if both and us else 0))
+    out += _quantity_cands(raw, low, us)
     for found in _rx("degrees").finditer(low):
         amount = _figure(found.group(1))
         if low[max(0, found.start() - 3):found.start()] == "at ":
             out.append((found.start(), found.end(), "quantity", (amount, "degrees", "angle"), "", 0))
         else:
             out.append((found.start(), found.end(), "temperature", (amount, "°F" if us else "°C"), "", 0))
+    return out
+
+
+def _phone_cands(low: str) -> list[tuple]:
+    out: list[tuple] = []
+    for found in _rx("phone").finditer(low):
+        text = found.group(0)
+        digits = re.sub(r"\D", "", text.replace("(0)", ""))  # "+44 (0)20": the (0) is dialled at home only
+        lead = text[:1]
+        if not 7 <= len(digits) <= 15 or not (lead in "+(0" or len(digits) >= 10):
+            continue
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+            continue
+        out.append((found.start(), found.end(), "phone", ("+" if lead == "+" else "") + digits, "", 0))
     return out
 
 
@@ -1550,34 +1580,32 @@ def _contact_cands(raw: str, low: str) -> list[tuple]:
         text = raw[found.start():found.end()].rstrip(".,;:!?")
         value = text if "://" in text else "https://" + text
         out.append((found.start(), found.start() + len(text), "url", value, "", 0))
-    for found in _rx("phone").finditer(low):
-        text = found.group(0)
-        digits = re.sub(r"\D", "", text.replace("(0)", ""))  # "+44 (0)20": the (0) is dialled at home only
-        lead = text[:1]
-        if not 7 <= len(digits) <= 15 or not (lead in "+(0" or len(digits) >= 10):
-            continue
-        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
-            continue
-        out.append((found.start(), found.end(), "phone", ("+" if lead == "+" else "") + digits, "", 0))
+    out += _phone_cands(low)
     out.extend((f.start(), f.end(), "tag", raw[f.start(1):f.end(1)].lower(), "", 0) for f in _rx("tag").finditer(low))
     out.extend((f.start(), f.end(), "person", raw[f.start(1):f.end(1)], "", 0) for f in _rx("at_person").finditer(low))
     for kind in ("person", "place"):
-        for found in _rx(kind).finditer(raw):
-            name = found.group(1)
-            words = name.split(" ")
-            while words and words[-1] in _NAME_STOP:
-                words.pop()
-            if not words or words[0] in _NAME_STOP:
-                continue
-            name = " ".join(words)
-            end = found.start(1) + len(name)
-            out.append((found.start(1), end, kind, name, "", 0))
-            while kind == "person":
-                more = re.match(r"(?:,| and| &|, and) ([A-Z][a-z]+)\b", raw[end:end + 40])
-                if more is None or more.group(1) in _NAME_STOP:
-                    break
-                out.append((end + more.start(1), end + more.end(1), "person", more.group(1), "", 0))
-                end += more.end()
+        out += _name_cands(raw, kind)
+    return out
+
+
+def _name_cands(raw: str, kind: str) -> list[tuple]:
+    out: list[tuple] = []
+    for found in _rx(kind).finditer(raw):
+        name = found.group(1)
+        words = name.split(" ")
+        while words and words[-1] in _NAME_STOP:
+            words.pop()
+        if not words or words[0] in _NAME_STOP:
+            continue
+        name = " ".join(words)
+        end = found.start(1) + len(name)
+        out.append((found.start(1), end, kind, name, "", 0))
+        while kind == "person":
+            more = re.match(r"(?:,| and| &|, and) ([A-Z][a-z]+)\b", raw[end:end + 40])
+            if more is None or more.group(1) in _NAME_STOP:
+                break
+            out.append((end + more.start(1), end + more.end(1), "person", more.group(1), "", 0))
+            end += more.end()
     return out
 
 
