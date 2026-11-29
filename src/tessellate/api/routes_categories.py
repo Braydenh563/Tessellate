@@ -208,18 +208,8 @@ SPLIT_MAX_NOTES = 60
 logger = logging.getLogger("tessellate.categories")
 
 
-def _ai_groups(source, entries: list) -> list[dict] | None:
-    """The utility model's split, or None when it is off or answers nonsense.
-
-    Only note ids that are really in the category survive, each note in one
-    group, a group needs two notes, and a name is trimmed to what a category
-    name may be. Anything else falls back to the tags, which never need the
-    model.
-    """
-    ollama = deps.get_ollama()
-    if not ollama.is_running() or not entries:
-        return None
-    shown = entries[:SPLIT_MAX_NOTES]
+def _ask_split(ollama, source, shown: list) -> str | None:
+    """The model's raw answer to the split prompt, or None when the call fails."""
     lines = "\n".join(
         f"{e.id}: {' '.join((manager_text.readable_content(e) or '').split())[:SPLIT_NOTE_CHARS]}" for e in shown
     )
@@ -234,18 +224,26 @@ def _ai_groups(source, entries: list) -> list[dict] | None:
     except Exception:  # noqa: BLE001  # any model failure falls back to tags
         logger.warning("the AI split proposal failed", exc_info=True)
         return None
-    text = reply.get("content", "") if isinstance(reply, dict) else ""
-    found = re.search(r"\{.*\}", text or "", re.S)
+    return (reply.get("content", "") if isinstance(reply, dict) else "") or ""
+
+
+def _split_json(text: str) -> list | None:
+    """The `groups` list inside the model's text, or None when it is not there."""
+    found = re.search(r"\{.*\}", text, re.S)
     try:
         raw = json.loads(found.group(0)) if found else None
     except ValueError:
         raw = None
     if not isinstance(raw, dict) or not isinstance(raw.get("groups"), list):
         return None
-    valid = {e.id for e in shown}
+    return raw["groups"]
+
+
+def _clean_groups(raw_groups: list, valid: set[int]) -> list[dict]:
+    """Keep real ids, each note in one group, a group of two or more, a trimmed name."""
     used: set[int] = set()
     groups = []
-    for group in raw["groups"]:
+    for group in raw_groups:
         if not isinstance(group, dict):
             continue
         name = " ".join(str(group.get("name") or "").split())[:100]
@@ -254,7 +252,26 @@ def _ai_groups(source, entries: list) -> list[dict] | None:
         if name and len(ids) >= SPLIT_MIN_GROUP:
             used.update(ids)
             groups.append({"name": name, "entry_ids": ids})
-    return groups or None
+    return groups
+
+
+def _ai_groups(source, entries: list) -> list[dict] | None:
+    """The utility model's split, or None when it is off or answers nonsense.
+
+    Only note ids that are really in the category survive, each note in one
+    group, a group needs two notes, and a name is trimmed to what a category
+    name may be. Anything else falls back to the tags, which never need the
+    model.
+    """
+    ollama = deps.get_ollama()
+    if not ollama.is_running() or not entries:
+        return None
+    shown = entries[:SPLIT_MAX_NOTES]
+    text = _ask_split(ollama, source, shown)
+    raw_groups = _split_json(text) if text is not None else None
+    if raw_groups is None:
+        return None
+    return _clean_groups(raw_groups, {e.id for e in shown}) or None
 
 
 @router.post("/{category_id}/split/propose")

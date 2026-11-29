@@ -475,24 +475,39 @@ def _absorb(state: dict, event: dict) -> None:
     """
     if event.get("type") != "tool":
         return
-    for item in event.get("touched") or []:
-        if not isinstance(item, dict) or not isinstance(item.get("id"), int):
-            continue
-        if item.get("kind") == "document":
-            _remember(state, "document_ids", item["id"])
-        else:
-            _remember(state, "note_ids", item["id"])
-    arguments = event.get("arguments")
-    if isinstance(arguments, dict):
-        for key in _tag_arguments(event):
-            value = arguments.get(key)
-            for tag in value if isinstance(value, list) else [value]:
-                if isinstance(tag, str) and tag.strip():
-                    _remember(state, "tags", tag.strip())
+    _absorb_touched(state, event.get("touched"))
+    _absorb_tags(state, event)
     if not event.get("ok"):
         # A failed call touched nothing and read nothing. Recording it as
         # "last tool run" would tell the next step a lie in one word.
         return
+    _absorb_seen(state, event.get("seen"))
+    if event.get("tool"):
+        state["last_tool"] = event["tool"]
+    summary = event.get("result_summary")
+    if isinstance(summary, str) and summary.strip():
+        state["last_tool_result"] = summary[:STATE_RESULT_CHARS]
+
+
+def _absorb_touched(state: dict, touched) -> None:  # noqa: ANN001
+    for item in touched or []:
+        if not isinstance(item, dict) or not isinstance(item.get("id"), int):
+            continue
+        _remember(state, "document_ids" if item.get("kind") == "document" else "note_ids", item["id"])
+
+
+def _absorb_tags(state: dict, event: dict) -> None:
+    arguments = event.get("arguments")
+    if not isinstance(arguments, dict):
+        return
+    for key in _tag_arguments(event):
+        value = arguments.get(key)
+        for tag in value if isinstance(value, list) else [value]:
+            if isinstance(tag, str) and tag.strip():
+                _remember(state, "tags", tag.strip())
+
+
+def _absorb_seen(state: dict, seen) -> None:  # noqa: ANN001
     # Every note this read returned, uncapped by the chip limit: the ledger a
     # paging step is judged against (`_pages_left`), and the one number the
     # state line carries so the model can tell page one from the whole
@@ -504,17 +519,12 @@ def _absorb(state: dict, event: dict) -> None:
     # a run that did everything right. Order is also what makes the ledger
     # readable. Two thousand ints against a page of twenty is nothing.
     ledger = state.setdefault("seen_ids", [])
-    for note_id in event.get("seen") or []:
+    for note_id in seen or []:
         if not isinstance(note_id, int) or note_id in ledger:
             continue
         if len(ledger) >= MAX_SEEN_TRACKED:
             break
         ledger.append(note_id)
-    if event.get("tool"):
-        state["last_tool"] = event["tool"]
-    summary = event.get("result_summary")
-    if isinstance(summary, str) and summary.strip():
-        state["last_tool_result"] = summary[:STATE_RESULT_CHARS]
 
 
 def _absorb_change(state: dict, change: dict) -> None:

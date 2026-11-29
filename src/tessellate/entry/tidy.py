@@ -479,16 +479,10 @@ def _top_topics(profile: dict[str, float], other: dict[str, float] | None = None
     return sorted(keys, key=lambda t: -(profile[t] * (other or {}).get(t, 1.0)))[:n]
 
 
-def _rows_similar_categories(session, _level: str) -> list[dict]:  # noqa: ANN001
-    """One row per group of categories that overlap: pairs that clear both
-    measures join into a group (Gym, Fitness and Misc together, not three
-    rows that undo one another), kept under its largest category."""
+def _similar_pairs(names: list[str], profiles: dict, centroids) -> tuple[dict, dict]:  # noqa: ANN001
+    """The pairs of categories that clear both measures, and the union-find `group` joining them."""
     from tessellate.ai import lexical_filing
 
-    profiles = lexical_filing.category_profiles(session)
-    ids = _category_ids(session)
-    centroids = _meaning_centroids(session)
-    names = sorted(profiles, key=str.casefold)
     group: dict[str, str] = {name: name for name in names}
 
     def root(name: str) -> str:
@@ -514,19 +508,33 @@ def _rows_similar_categories(session, _level: str) -> list[dict]:  # noqa: ANN00
     members: dict[str, list[str]] = {}
     for name in names:
         members.setdefault(root(name), []).append(name)
+    return measures, members
+
+
+def _merge_measure(pairs: list) -> str:
+    overlap = min(m[0] for m in pairs)
+    distances = [m[1] for m in pairs if m[1] is not None]
+    if distances and len(distances) == len(pairs):
+        return f"topics overlap {overlap:.2f}, {max(distances):.2f} apart in meaning"
+    return f"topics overlap {overlap:.2f} (by topics alone: the search model is off)"
+
+
+def _rows_similar_categories(session, _level: str) -> list[dict]:  # noqa: ANN001
+    """One row per group of categories that overlap: pairs that clear both
+    measures join into a group (Gym, Fitness and Misc together, not three
+    rows that undo one another), kept under its largest category."""
+    from tessellate.ai import lexical_filing
+
+    profiles = lexical_filing.category_profiles(session)
+    ids = _category_ids(session)
+    names = sorted(profiles, key=str.casefold)
+    measures, members = _similar_pairs(names, profiles, _meaning_centroids(session))
     rows = []
     for together in members.values():
         if len(together) < 2:
             continue
         keep, *folds = sorted(together, key=lambda n: (-profiles[n][0], n.casefold()))
-        pairs = [m for pair, m in measures.items() if pair <= set(together)]
-        overlap = min(m[0] for m in pairs)
-        distances = [m[1] for m in pairs if m[1] is not None]
-        measure = (
-            f"topics overlap {overlap:.2f}, {max(distances):.2f} apart in meaning"
-            if distances and len(distances) == len(pairs)
-            else f"topics overlap {overlap:.2f} (by topics alone: the search model is off)"
-        )
+        measure = _merge_measure([m for pair, m in measures.items() if pair <= set(together)])
         shared = ", ".join(_top_topics(profiles[keep][1], profiles[folds[0]][1]))
         folded = " and ".join(folds)
         counts = ", ".join(str(profiles[n][0]) for n in (keep, *folds))

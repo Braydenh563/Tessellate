@@ -2051,6 +2051,63 @@ def save_media_to_library(upload_id: int, session: Session = Depends(get_session
     )
 
 
+def _set_caption_by_hand(session: Session, upload, body: CaptionBody) -> None:  # noqa: ANN001
+    # A hand-typed caption needs no model at all, set it and return,
+    # skipping every Ollama/vision-model check.
+    stripped = body.text.strip() or None
+    upload.caption = stripped
+    if stripped and body.source == "app":
+        upload.caption_model = APP_CAPTION_AUTHOR
+        upload.caption_edited = False
+    elif stripped:
+        # `caption_model` is left as-is: if this text started as one
+        # model's caption, the badge can still credit it alongside
+        # "edited" instead of losing that history the moment someone
+        # fixes a typo (see MediaUpload.caption_edited's docstring).
+        upload.caption_edited = True
+    else:
+        # Cleared back to "no caption", a full reset, not a caption
+        # with nothing to show for whichever model or person last wrote one.
+        upload.caption_model = None
+        upload.caption_edited = False
+    session.commit()
+
+
+def _describe_media_document(session: Session, upload) -> None:  # noqa: ANN001
+    """The same document describer the attachment route uses, for the
+    rows that arrived through `/media/upload` rather than as a note's
+    attachment: both kinds land in the same Files sub-tab, and a
+    button that works on one of them and 415s on the other would be
+    the same report again from the other side."""
+    if not deps.get_ollama().is_running():
+        raise HTTPException(status_code=409, detail="The AI model isn't running.")
+    media_dir = deps.get_config().data_dir / "media"
+    path = _within(media_dir, upload.filename)
+    readable = (upload.ocr_text or "").strip() or _extracted_text(path)
+    if not readable:
+        raise HTTPException(status_code=415, detail="There is no readable text in this file to describe.")
+    models = deps.get_model_manager()
+    described = captioning.describe_document(readable, models, deps.get_ollama())
+    upload.caption = described or None
+    upload.caption_model = models.utility_model() if described else None
+    upload.caption_edited = False
+    session.commit()
+
+
+def _caption_picture(session: Session, upload, force: bool) -> None:  # noqa: ANN001
+    if not deps.get_ollama().is_running():
+        raise HTTPException(status_code=409, detail="The AI model isn't running.")
+    if not deps.get_model_manager().resolve_vision_model(deps.get_ollama()):
+        raise HTTPException(
+            status_code=409,
+            detail="No installed model can read images. Install or pick one in Settings, Models.",
+        )
+    media_dir = deps.get_config().data_dir / "media"
+    with unsealed(media_dir / upload.filename) as plain:
+        captioning.caption_and_store(upload.id, plain, force=force)
+    session.refresh(upload)
+
+
 @router.post("/media/{upload_id}/caption", response_model=MediaUploadOut)
 def caption_media(
     upload_id: int, body: CaptionBody = CaptionBody(), session: Session = Depends(get_session)
@@ -2068,64 +2125,12 @@ def caption_media(
     upload = _existing_upload(session, upload_id)
     is_picture = Path(upload.filename).suffix.lower() in captioning.CAPTION_SUFFIXES
     if body.text is not None:
-        # A hand-typed caption needs no model at all, set it and return,
-        # skipping every Ollama/vision-model check below.
-        stripped = body.text.strip() or None
-        upload.caption = stripped
-        if stripped and body.source == "app":
-            upload.caption_model = APP_CAPTION_AUTHOR
-            upload.caption_edited = False
-        elif stripped:
-            # `caption_model` is left as-is: if this text started as one
-            # model's caption, the badge can still credit it alongside
-            # "edited" instead of losing that history the moment someone
-            # fixes a typo (see MediaUpload.caption_edited's docstring).
-            upload.caption_edited = True
-        else:
-            # Cleared back to "no caption", a full reset, not a caption
-            # with nothing to show for whichever model or person last wrote one.
-            upload.caption_model = None
-            upload.caption_edited = False
-        session.commit()
+        _set_caption_by_hand(session, upload, body)
     elif not is_picture:
-        #: The same document describer the attachment route uses, for the
-        #: rows that arrived through `/media/upload` rather than as a note's
-        #: attachment: both kinds land in the same Files sub-tab, and a
-        #: button that works on one of them and 415s on the other would be
-        #: the same report again from the other side.
-        if upload.caption and not body.force:
-            pass
-        else:
-            if not deps.get_ollama().is_running():
-                raise HTTPException(status_code=409, detail="The AI model isn't running.")
-            media_dir = deps.get_config().data_dir / "media"
-            path = _within(media_dir, upload.filename)
-            readable = (upload.ocr_text or "").strip() or _extracted_text(path)
-            if not readable:
-                raise HTTPException(
-                    status_code=415,
-                    detail="There is no readable text in this file to describe.",
-                )
-            models = deps.get_model_manager()
-            described = captioning.describe_document(readable, models, deps.get_ollama())
-            upload.caption = described or None
-            upload.caption_model = models.utility_model() if described else None
-            upload.caption_edited = False
-            session.commit()
+        if not (upload.caption and not body.force):
+            _describe_media_document(session, upload)
     else:
-        if not deps.get_ollama().is_running():
-            raise HTTPException(status_code=409, detail="The AI model isn't running.")
-        model = deps.get_model_manager().resolve_vision_model(deps.get_ollama())
-        if not model:
-            raise HTTPException(
-                status_code=409,
-                detail="No installed model can read images. Install or "
-                "pick one in Settings, Models.",
-            )
-        media_dir = deps.get_config().data_dir / "media"
-        with unsealed(media_dir / upload.filename) as plain:
-            captioning.caption_and_store(upload.id, plain, force=body.force)
-        session.refresh(upload)
+        _caption_picture(session, upload, body.force)
     return MediaUploadOut(
         id=upload.id,
         url=f"/media/{upload.filename}",

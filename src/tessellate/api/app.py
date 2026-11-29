@@ -420,21 +420,29 @@ class RevalidatedStatic(StaticFiles):
             or (path.startswith("surfaces/") and path.endswith(".html"))
         )
 
-    async def _precompressed(self, response, scope, strip: bool = False):
+    def _gzip_candidate(self, response, scope, strip: bool):
+        """(stat, wants_gzip) when this response should be re-served from the gzip cache, else None."""
         if not isinstance(response, FileResponse) or response.status_code != 200:
-            return response
+            return None
         if scope["method"] not in ("GET", "HEAD"):
-            return response
+            return None
         request_headers = Headers(scope=scope)
         wants_gzip = "gzip" in request_headers.get("accept-encoding", "")
         if not strip and (scope["method"] != "GET" or not wants_gzip or "range" in request_headers):
-            return response
+            return None
         media_type = (response.media_type or "").lower()
         if not strip and not media_type.startswith(self._GZIP_TYPES):
-            return response
+            return None
         stat = response.stat_result
         if stat is None or (not strip and stat.st_size < 500):
+            return None
+        return stat, wants_gzip
+
+    async def _precompressed(self, response, scope, strip: bool = False):
+        candidate = self._gzip_candidate(response, scope, strip)
+        if candidate is None:
             return response
+        stat, wants_gzip = candidate
         key = str(response.path)
         cached = self._gzip_cache.get(key)
         if cached and cached[0] == stat.st_mtime_ns and cached[1] == stat.st_size:
