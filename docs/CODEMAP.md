@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-11-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9142, frontend ids 2862, CSS sections 532, backend routes 764, backend modules 11759, test files 3103, tests 24221, plan headings 692, app scripts 30, boot scripts 39, script files 425.
+Counts: frontend functions 9142, frontend ids 2862, CSS sections 532, backend routes 764, backend modules 11760, test files 3103, tests 24226, plan headings 692, app scripts 30, boot scripts 39, script files 425.
 
 ## Frontend functions (9142)
 
@@ -15514,7 +15514,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (11759)
+## Backend modules (11760)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -25946,18 +25946,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `is_sealed` | src/tessellate/core/backup_bundle.py:131 |
 | `restore_zip` | src/tessellate/core/backup_bundle.py:279 |
 
-### src/tessellate/core/board_thumbs.py (8)
+### src/tessellate/core/board_thumbs.py (9)
 
 | Name | File:line |
 |---|---|
-| `find` | src/tessellate/core/board_thumbs.py:62 |
-| `fingerprint_hash` | src/tessellate/core/board_thumbs.py:32 |
-| `forget` | src/tessellate/core/board_thumbs.py:77 |
-| `save` | src/tessellate/core/board_thumbs.py:50 |
-| `sniff` | src/tessellate/core/board_thumbs.py:41 |
-| `stored_fp` | src/tessellate/core/board_thumbs.py:72 |
-| `thumb_dir` | src/tessellate/core/board_thumbs.py:28 |
-| `valid_fp` | src/tessellate/core/board_thumbs.py:37 |
+| `_unset_data_dir` | src/tessellate/core/board_thumbs.py:24 |
+| `find` | src/tessellate/core/board_thumbs.py:67 |
+| `fingerprint_hash` | src/tessellate/core/board_thumbs.py:37 |
+| `forget` | src/tessellate/core/board_thumbs.py:82 |
+| `save` | src/tessellate/core/board_thumbs.py:55 |
+| `sniff` | src/tessellate/core/board_thumbs.py:46 |
+| `stored_fp` | src/tessellate/core/board_thumbs.py:77 |
+| `thumb_dir` | src/tessellate/core/board_thumbs.py:33 |
+| `valid_fp` | src/tessellate/core/board_thumbs.py:42 |
 
 ### src/tessellate/core/cjk.py (2)
 
@@ -30677,7 +30678,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24221)
+## Tests (24226)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -30873,7 +30874,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_bench_spec.py | 7 |
 | tests/test_bg_art_1436.py | 8 |
 | tests/test_bg_art_garbage_391.py | 4 |
-| tests/test_bg_art_styles.py | 25 |
+| tests/test_bg_art_styles.py | 27 |
 | tests/test_bgtasks.py | 23 |
 | tests/test_bidi_controls_n20.py | 2 |
 | tests/test_bin_documents_reminders_row30.py | 6 |
@@ -30919,7 +30920,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_board_suggest_title.py | 6 |
 | tests/test_board_swimlanes.py | 2 |
 | tests/test_board_templates_715.py | 12 |
-| tests/test_board_thumbnail.py | 9 |
+| tests/test_board_thumbnail.py | 11 |
 | tests/test_board_view_kept.py | 2 |
 | tests/test_boardfill2_1031.py | 15 |
 | tests/test_boardfill_1031.py | 13 |
@@ -31790,7 +31791,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_duplicates.py | 15 |
 | tests/test_duplicates_blocks_872.py | 4 |
 | tests/test_duplicates_memory_410.py | 2 |
-| tests/test_duplicates_scan_speed.py | 9 |
+| tests/test_duplicates_scan_speed.py | 10 |
 | tests/test_e2e_tab_ids.py | 1 |
 | tests/test_edit_authorship.py | 3 |
 | tests/test_edit_conflicts.py | 7 |
@@ -34204,14 +34205,14 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/DOCUMENTS_PLAN.md:1231 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4446 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4295 |
-| Needs hardware | docs/roadmap/LEDGER.md:476 |
+| Needs hardware | docs/roadmap/LEDGER.md:474 |
 | Next PR, first (the owner, 2026-10-05: "maybe push these to next pr at the top of the roadmap") | docs/ROADMAP.md:212 |
 | Next up, ranked by what it unlocks | docs/ROADMAP.md:341 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:511 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:469 |
+| Owner calls | docs/roadmap/LEDGER.md:467 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4168 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
 | Phase 10: the Liquid Glass adoptions (½ session) | docs/roadmap/UI_MODERNISATION_PLAN.md:516 |
@@ -34402,8 +34403,8 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Steps | docs/roadmap/UI_MODERNISATION_PLAN.md:767 |
 | Steps | docs/roadmap/WORLD_CLASS_PLAN.md:1463 |
 | Still open: the upload split, and what it collides with | docs/roadmap/BACKLOG.md:2700 |
-| Sweeps still failing after two measured runs, L-world-class-413, 2026-11-22 | docs/roadmap/BACKLOG.md:4462 |
-| Sweeps triaged as real but not fixed, L-world-class-413, 2026-11-21 | docs/roadmap/BACKLOG.md:4454 |
+| Sweeps still failing after two measured runs, L-world-class-413, 2026-11-22 | docs/roadmap/BACKLOG.md:4464 |
+| Sweeps triaged as real but not fixed, L-world-class-413, 2026-11-21 | docs/roadmap/BACKLOG.md:4456 |
 | The 2026-10-12 sweep: everything said and not done, so nothing is missed | docs/roadmap/BACKLOG.md:4136 |
 | The assistant catalogue, 2026-10-10 | docs/roadmap/CHAT_PLAN.md:912 |
 | The asymmetry these exploit | docs/roadmap/WORLD_CLASS_PLAN.md:998 |
@@ -34454,7 +34455,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:669 |
 | documents | docs/roadmap/LEDGER.md:286 |
 | documents | docs/roadmap/LEDGER.md:609 |
-| general | docs/roadmap/LEDGER.md:436 |
+| general | docs/roadmap/LEDGER.md:437 |
 | graph | docs/roadmap/LEDGER.md:22 |
 | graph | docs/roadmap/LEDGER.md:573 |
 | hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:681 |

@@ -212,3 +212,31 @@ def test_millions_of_alike_pairs_group_in_seconds():
     groups = _grouped(prepared, 0.4)
     assert time.perf_counter() - started < 10.0
     assert sum(len(g) for g, _s in groups) > 2000
+
+
+def test_a_notebook_where_every_note_matches_holds_no_pair_list():
+    """L-world-class-410: 5,000 templated notes (one shared vocabulary, so nearly
+    every pair is a match) took the server from 339 MB to 1,685 MB during one
+    `GET /tidy`, because `find_duplicates` kept every one of the 12 million
+    pairs only to read each group's strongest. The group's best is now kept as
+    the pairs arrive; the pairs never pile up."""
+    import tracemalloc
+
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+
+    from tessellate.core.database import Base, Entry
+
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    rng = random.Random(11)
+    words = "garden dentist budget recipe travel project meeting reading health idea invoice plan".split()
+    with Session(engine) as session:
+        session.add_all(Entry(content=f"Note {i}: " + " ".join(rng.choice(words) for _ in range(30))) for i in range(1200))
+        session.commit()
+        tracemalloc.start()
+        groups = duplicates.find_duplicates(session)
+        _cur, peak = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+    assert len(groups) == 1 and len(groups[0]["entries"]) > 1150
+    assert peak < 40e6, f"{peak / 1e6:.0f} MB"
