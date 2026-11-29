@@ -972,3 +972,7 @@ def catching_up(question: str) -> bool:
     text = CATCH_LEAD.sub("", (question or "").strip().lower().replace("\u2019", "'"))
     text = " ".join(re.sub(r"[^a-z' ]", " ", text).replace("'s", "s").replace("'", "").split())
     return bool(text) and len(text) <= 60 and bool(_CATCH_UP.match(text))
+
+
+#: Names other modules and tests read through this one (a re-export is not an unused import).
+__all__ = ['EMBED_FLOOR', 'EXAMPLES', 'MARGIN', 'TRIGRAM_FLOOR', '_EMBED_CACHE', '_EXAMPLE_GRAMS', '_cosine', '_example_grams', '_trigrams', '_vector_cosine', 'guess_kind', 'distance']

@@ -939,3 +939,7 @@ def say(tool: str, result: object, args: dict | None = None, today: date | None 
         lead = "Done." if not body.strip() else lead
     text = "\n\n".join(part for part in (lead, body, chips) if part)
     return {"text": text, "lead": lead, "body": body, "chips": chips, "links": re.findall(r"\]\((#/[^)]+|https?://[^)]+)\)", text)}
+
+
+#: Names other modules and tests read through this one (a re-export is not an unused import).
+__all__ = ['BOARDS', 'CHATS', 'DOCUMENTS', 'FILES', 'GOALS', 'GRAPH', 'NOTES', 'REMINDERS', 'SKILLS', '_chips', '_gist', '_name', '_note_row', '_number', '_plain', '_quoted', '_sentence', '_table', '_when', 'board_at', 'document_at', 'link', 'note_at', 'settings_at']

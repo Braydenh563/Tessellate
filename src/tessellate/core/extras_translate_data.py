@@ -84,3 +84,7 @@ TRANSLATE_PAIR_EXTRA: dict[str, str] = {
     "en-es": "translate",
     **{pair: f"translate-{lang}" for lang, _n, pairs in _TRANSLATE_LANGUAGES for pair in pairs},
 }
+
+
+#: Names other modules and tests read through this one (a re-export is not an unused import).
+__all__ = ['_TRANSLATE_BASE', '_TRANSLATE_PAIRS']

@@ -383,3 +383,7 @@ _AUDIT_SKILLS: list[dict] = [
         "tools": [*_READING_TOOLS, "related_notes", "link_notes"],
     },
 ]
+
+
+#: Names other modules and tests read through this one (a re-export is not an unused import).
+__all__ = ['_AUDIT_SKILLS']

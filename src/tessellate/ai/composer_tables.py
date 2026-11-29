@@ -381,3 +381,10 @@ def concepts(terms: list[str], vocabulary: set[str], stem) -> list[str]:
         return next((w for m in CONCEPTS.get(term, ()) for w in (m, stem(m)) if w in vocabulary), "")
 
     return [member(t) or t for t in terms]
+
+
+#: Names other modules and tests read through this one (a re-export is not an unused import).
+__all__ = []
+
+#: Re-exported for tests and callers that read these through this module.
+__all__ = ["INSIGHT_HEDGES", "INSIGHT_SLOTS", "INSIGHT_TEMPLATES"]

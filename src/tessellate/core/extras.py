@@ -2627,3 +2627,7 @@ def download_ready(extra_id: str) -> Path | None:
     if extra is None or extra.kind != "download" or not extra_downloads.is_installed(extra):
         return None
     return extra_downloads.folder(extra)
+
+
+#: Names other modules and tests read through this one (a re-export is not an unused import).
+__all__ = ['_TRANSLATE_BASE', '_TRANSLATE_LANGUAGES', '_TRANSLATE_PAIRS', 'TRANSLATE_PAIR_EXTRA']

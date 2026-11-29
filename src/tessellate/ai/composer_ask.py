@@ -707,3 +707,7 @@ def asks_time(question: str | None) -> bool:
 
 def asks_written_when(question: str) -> bool:
     return bool(_WRITTEN_WHEN.search(question or "")) and not _NOT_ONE_NOTE.search(question or "")
+
+
+#: Names other modules and tests read through this one (a re-export is not an unused import).
+__all__ = ['IRREGULAR_PAST', '_NOT_PLURAL', '_stem', '_stem_plain', '_unaccented']

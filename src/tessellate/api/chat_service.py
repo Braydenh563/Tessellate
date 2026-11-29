@@ -20,9 +20,7 @@ from itertools import chain
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import verdicts, vocative
-from tessellate.ai import composer_intent, composer_talk
-from tessellate.ai import composer_digest  # noqa: F401  (tests patch it through this module)
+from tessellate.ai import verdicts, vocative, composer_intent, composer_talk, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
 from tessellate.ai import cite_marks, consent, recognise, timetravel
 from tessellate.ai import (
     acts,
@@ -681,3 +679,5 @@ def _skill_lines(req: _StreamRequest) -> Iterator[str]:
         yield from _composed_lines(req, said)
     else:
         yield from _composed_lines(req, [{"type": "answer", "delta": skill_composer.REPORTS[run[1]](req.session)}])
+
+__all__ = ['composer_digest', '_resolve_plan', '_worked_out', '_from_records', '_activity', '_computed_answer', '_recall_window', '_search_notes', '_retrieve_for', '_rewind_as_of', '_placed', '_context_note', '_context_notes', '_retrieve_ranked', '_answer_voice', '_chat_voice', '_composer_voice', '_meaning_off', '_composer_embed', '_assist', 'WEB_PAGES_DEADLINE', '_web_pages', '_web_answer', '_web_events', '_notes_answer_due', '_reminder_window_args', '_tool_read_events', '_capability_response', '_welcome', '_hello_reply', '_social_reply', '_repair_reply', '_call_events', '_app_said', '_stats_events', '_exact_events', '_fact_events', '_no_notes_line', '_with_older', '_changed_line', '_with_lapsed', '_small_talk_events', '_conversational_messages', '_personal_unsearched', '_unplaced_events', '_no_notes_events', '_no_notes_answer', '_digest_for', '_told_sources', '_earlier_rows', '_compose_for', '_compose_over', '_composed_result', '_composed_grounding_event', '_with_next_step', '_composed_events', '_world_reply', '_composed_text', '_missed_events', '_asked_back_events', '_web_events_or_down', '_early_events', '_no_model_events', '_plain_events', '_pre_answer_events', '_act_events', '_act_planned_events', '_forced_notes', '_BULK_DELETE', '_this_note_said', '_extra_events', '_this_note_events', '_app_first_events', '_first_events', '_starter_events', '_spoken_act', '_exact_note_events', '_note_tool_read', '_follow_up', '_tools_provider']
