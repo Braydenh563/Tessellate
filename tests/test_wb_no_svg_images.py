@@ -69,7 +69,7 @@ def test_a_stray_svg_in_the_media_folder_is_not_served(ai_client):
 
 def test_paste_and_drop_place_only_what_the_upload_returned():
     #: initWhiteboard and its pointer section, carved out of it (L634).
-    src = _js("whiteboard.js") + _js("whiteboard-pointer.js")
+    src = _js("whiteboard.js") + _js("whiteboard-pointer.js") + _js("whiteboard-pointer-more.js")
     place = _between(src, "async function wbPlaceUploadedImage", "async function wbPlacePastedAddress")
     assert '"/media/upload"' in place and "wbPlaceImageUrl(uploaded.url" in place
     # A pasted data: picture becomes a File for that upload; it is never an object's address.

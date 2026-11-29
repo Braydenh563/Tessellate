@@ -1,0 +1,176 @@
+"""The Guide's gaps from the engine probe, the status bar's networks entry and their
+menu titles. Moved out of `help_topics_more.py` whole (a pure move, text and order
+unchanged); `help_topics_more` extends `MORE_TOPICS` and `TOPIC_META` from here at
+the point this block used to sit. Data only: no behaviour."""
+
+from __future__ import annotations
+
+GAPS_TOPICS: list[dict] = []
+GAPS_META: dict[str, dict] = {}
+
+#: The acts Chat does from a sentence: generated from the act registry
+#: (`ai/act_registry.py`, CHAT_PLAN decision 53), so a new act is in the Guide the
+#: moment it is in the registry, and a renamed one cannot drift.
+#: The Guide's gaps from the engine probe (CHAT_PLAN section 2, the help
+#: row; `archive/agent-remaining/engine-probe-1010.md`): the phone, two computers,
+#: encryption, deleting your data and sharing a note had no topic of their
+#: own. `tests/test_guide_gaps.py` holds the probe's table at 1.0.
+GAPS_TOPICS.extend([
+    {
+        "id": "address-names",
+        "keywords": ("custom domain", "domain name", "localhost", "tessellate.localhost", "short name", "reverse proxy",
+                     "caddy", "nginx", "traefik", "my own domain", "address names", "allowed hosts", "rename localhost"),
+        "body": (
+            "Settings, Account & security, Address names. The short name opens the app at name.localhost on "
+            "this computer (no DNS or hosts file; browsers answer every .localhost name themselves). The app "
+            "accepts only that one, and only from this computer. It is a new address, so you sign in once and "
+            "per-browser settings start fresh; the window and tray use it from the next launch. A domain "
+            "name is for a reverse proxy (Caddy, nginx, Traefik) that ends https and forwards to the app: "
+            "list the name the proxy serves, such as notes.example.com, and the app accepts it. The app does "
+            "not get a certificate or open your router; the proxy does that. Adding a domain asks for your "
+            "password; removing one does not. TESSELLATE_LOCAL_NAME and TESSELLATE_ALLOWED_HOSTS still work "
+            "and win over the saved values."
+        ),
+        "badge": {"label": "Account & security", "section": "account"},
+    },
+    {
+        "id": "phone",
+        "keywords": ("phone", "on my phone", "mobile", "iphone", "android", "tablet", "ipad", "use it on my phone",
+                     "open it on my phone", "install on my phone", "phone storage", "runs on my phone",
+                     "public wifi", "public network", "allow a device", "new device"),
+        "body": (
+            (
+                "Your phone opens this computer's notebook over your own network: turn on Allow other "
+                "devices on this network (Settings, Account & security, Other devices), then open the "
+                "large address it shows (Copy is beside it, and QR code opens it, Phone setup QR code "
+                "installs the certificate; Other addresses folds the rest) on the phone and sign in with your password. On "
+                "an iPhone, press Install the certificate on the lock screen, then, in the iPhone's own "
+                "Settings app, General, VPN and Device Management to install it and About, Certificate "
+                "Trust Settings to trust it; its ? has the steps. The phone's first sign-in waits until "
+                "you choose Allow on this computer (a notice with Allow and Deny); allowed devices are "
+                "listed with Remove. On a network you have not trusted (a cafe, an airport) nothing can "
+                "reach the notebook until you trust it: the wifi icon in the status bar (Alt+L) says "
+                "open, closed or off, and its panel has the switch, the address and the trusted and "
+                "untrusted networks. A phone's hotspot works too, with no restart. If the phone cannot "
+                "connect, both must be on the same Wi-Fi (not a guest one), this computer's firewall must"
+                " let the app in (on Windows, Other devices shows the one line to paste into an "
+                "administrator Command Prompt, for private networks only), and on an iPhone the browser "
+                "needs Local Network on (the iPhone's Settings app, Privacy & Security, Local Network) "
+                "with any VPN or ad-blocking app (AdGuard's local VPN) paused. The phone reads and writes"
+                " the same notebook, and a note changed on one shows on the other within seconds; nothing"
+                " goes through the internet, so the computer has to be on. A phone never makes this "
+                "computer act: installing, downloading a model, restoring a backup, quitting, opening a "
+                "folder and the settings that point this computer elsewhere say Not available on this "
+                "device, and an export downloads to the phone itself."
+            )
+        ),
+        "badge": {"label": "Account & security", "section": "account"},
+    },
+    {
+        "id": "two-computers",
+        "keywords": ("two computers", "another computer", "second computer", "sync", "syncing", "laptop and desktop",
+                     "move to a new computer", "new computer", "other computer", "use it on two"),
+        "body": (
+            "One notebook lives on one computer, in its data folder (Settings, Import "
+            "& export shows where). To move to a new computer, save a full backup and "
+            "restore it there, or copy the data folder while the app is closed. To use "
+            "one notebook from a second computer, open it over your network: Settings, "
+            "Account & security, Other devices. To keep two notebooks level, Sync "
+            "between computers (Settings, Import & export) has two ways in with one "
+            "result. Sync over the home network: turn on other devices on the other "
+            "computer, type its address and password here and press Pair, check that "
+            "the certificate it names matches Other devices there and press Pair again "
+            "(the password is sent only then), Allow this computer there, and press Sync now. Sync through a folder, for "
+            "computers not on the same network: see Sync through a folder. Notes, "
+            "documents, boards and attached files come over; a change made on both "
+            "keeps the later one and the other words go to History. Pairing while both "
+            "notebooks are unlocked lets each open the other's private notes, which "
+            "stay encrypted on both, and the paired notebook keeps your key: Remove in "
+            "Other devices ends its pass but cannot take the key back. Private notes never go into a folder."
+        ),
+        "badge": {"label": "Import & export", "section": "data"},
+    },
+    {
+        "id": "encryption",
+        "keywords": ("encrypted", "encryption", "is my data encrypted", "encrypt my notes", "is it secure", "secure",
+                     "who can read my notes"),
+        "body": (
+            "Private notes are encrypted at rest with a key made from your unlock "
+            "password; without it their words cannot be read from the data folder. "
+            "Other notes are stored as they are written, in the data folder on your "
+            "computer, so your disk's own encryption is what keeps them. A full "
+            "backup can be sealed with a password (Settings, Import & export). A "
+            "recovery key (Settings, Account & security) opens private notes if the "
+            "password is forgotten, and Re-encrypt private notes makes a new key."
+        ),
+        "badge": {"label": "Account & security", "section": "account"},
+    },
+    {
+        "id": "delete-data",
+        "keywords": ("delete my data", "delete everything", "erase my data", "remove my data", "wipe", "uninstall",
+                     "start over", "delete all my notes"),
+        "body": (
+            "A deleted note, document or reminder goes to the bin first: Undo or the "
+            "bin's Restore brings it back, and the bin clears itself after the time "
+            "set in Settings, General, Bin (or Empty the bin at once). Everything "
+            "else is in the data folder (Settings, Import & export shows where): to "
+            "erase the notebook, save a backup if you want one, close the app and "
+            "delete that folder, then uninstall. Nothing is kept anywhere else."
+        ),
+        "badge": {"label": "General", "section": "general"},
+    },
+    {
+        "id": "share-note",
+        "keywords": ("share a note", "share this note", "send a note", "share", "sharing", "give someone a note",
+                     "email a note", "export one note", "export a note", "export this note", "export a single note",
+                     "download a note", "download this note", "download .md", "save a note as markdown"),
+        "body": (
+            "Three ways, none through a server: the note's menu, Download .md, "
+            "saves it as a Markdown file to send; copy its "
+            "address (every view has one) for anyone opening this notebook with "
+            "you; or let them open the notebook from their phone or computer on "
+            "your network (Settings, Account & security, Other devices)."
+        ),
+        "badge": {"label": "Import & export", "section": "data"},
+    },
+])
+#: INBOX 896, 900: the status bar's Other devices icon and its networks,
+#: a topic of its own so "lock" stays under the reply budget.
+GAPS_TOPICS.append({
+    "id": "lan-networks",
+    "keywords": ("wifi icon", "lan icon", "lan mode", "trusted network", "untrusted network",
+                 "trust a network", "trust this network", "stop trusting", "forget a network",
+                 "turn off other devices", "other devices off", "lan off"),
+    "body": (
+        "The wifi icon in the status bar, on this computer only, says whether other "
+        "devices on your network can open the app: green open, amber closed on this "
+        "network (one you have not trusted, or no network at all), plain off. Press "
+        "it, or Alt+L, for its panel (a sheet on a phone-sized window): the switch, "
+        "the address to type, Trust this network, and two lists, one row per "
+        "network, named by its Wi-Fi name where this computer can read it, its "
+        "address range under it. Trusted networks have Stop trusting and Forget; "
+        "Untrusted networks, every network the app saw and stayed closed on, have "
+        "Trust (asks your password) and Forget, always on the row. The "
+        "switch applies at once, with no restart: off closes the port and signs "
+        "every other device out, and when the wifi drops or you join a network you "
+        "have not trusted the port closes by itself. Left on and unused for 14 days, "
+        "it turns itself off and says so in the bell. Each time a phone opens the "
+        "app, the privacy receipt lists it as a connection coming in, with its "
+        "address only. A phone can never turn it on, trust a network or loosen a "
+        "setting: those say Not available on this device."
+    ),
+    "badge": {"label": "Account & security", "section": "account"},
+})
+GAPS_META.update({
+    "searxng": {"title": "SearXNG", "path": "Settings, Web search, SearXNG"},
+    "sign-in": {"title": "Signing in", "path": "Settings, Account & security, Signing in"},
+    "address-names": {"title": "A name instead of localhost", "path": "Settings, Account & security, Address names"},
+    "lan-networks": {"title": "Other devices and networks", "path": "The wifi icon in the status bar, or Settings, Account & security, Other devices"},
+    "phone": {"title": "On your phone", "path": "Settings, Account & security, Other devices"},
+    "two-computers": {"title": "Two computers", "path": "Settings, Import & export", "target": "sync-group"},
+    "settings-reset": {"title": "Resetting and moving your settings", "path": "Settings, Import & export, Your settings", "target": "settings-file-group"},
+    "encryption": {"title": "What is encrypted", "path": "Settings, Account & security"},
+    "delete-data": {"title": "Deleting your data", "path": "Settings, General, Bin"},
+    "share-note": {"title": "Sharing a note", "path": "A note's menu, Download .md"},
+})
+

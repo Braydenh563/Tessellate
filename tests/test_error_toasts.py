@@ -373,7 +373,7 @@ FAULTS = {
     'whiteboard-boards.js': {
         'voiceLine("failed", "add that note to the board", why)': 'creating the node on the server failed',
     },
-    'whiteboard-items.js': {
+    'whiteboard-items-drag.js': {
         'voiceLine("failed", "save the move", "the item went back where it was")': "the move's save request failed (offline or the item is gone); it offers Reload the board",
     },
     'whiteboard-drag.js': {

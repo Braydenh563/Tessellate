@@ -105,8 +105,8 @@ def test_more_button_keeps_focus():
     """(a) Pressing Show more must not focus a folded line (the label took a ring); the button toggles."""
     from pathlib import Path
 
-    text = Path("frontend/js/ask-compose.js").read_text(encoding="utf-8")
-    more = text[text.index("function digestMore"):text.index("//: The digest's one offer")]
+    text = Path("frontend/js/ask-digest.js").read_text(encoding="utf-8")
+    more = text[text.index("function digestMore"):]
     assert ".focus(" not in more and "button.remove()" not in more and "tabIndex" not in more
     assert "Show fewer" in more
 

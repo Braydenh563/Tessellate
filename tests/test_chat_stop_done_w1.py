@@ -42,7 +42,10 @@ def test_every_answer_stream_asks_for_the_stopped_line():
     from pathlib import Path
 
     api = Path(activity.__file__).parents[1] / "api"
-    for name in ("chat_service.py", "routes_help.py", "routes_documents.py", "routes_drafts.py"):
+    from tests._chat_service_src import chat_service_text
+
+    assert "stopped_line=activity.STOPPED_DONE" in chat_service_text(), "chat_service"
+    for name in ("routes_help.py", "routes_documents.py", "routes_drafts.py"):
         assert "stopped_line=activity.STOPPED_DONE" in (api / name).read_text(encoding="utf-8"), name
 
 
