@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Perf: the Tasks pane's code (about 30 KB) no longer loads at start-up, only when the pane opens (boot 97 to 93 scripts), and the notes list builds two cards a frame from the nearest, learning real row heights instead of a 132 px guess, so a fast flick at 4x slows to 183 to 233 ms a frame down and 200 to 367 up instead of 300 to 667 (L-world-class-844, PF4, N4).
 - Internal: the companion's tempo code is split so `nameMarkBuddyTempo` is back under its size seed (158 lines against 172); behaviour is unchanged (L-world-class-919).
 - Internal: no route module calls the database directly any more; 64 more calls moved behind the repository layer (spaces, properties, conversations, ask history, audit, auth, night runs, resurface and others), so the ORM-call cap falls from 237 to 173; behaviour is unchanged (L-world-class-844).
 - Complexity: 31 of the 71 seeded over-limit functions are split into private steps (composer, recognise, taxonomy, help chat, clients and others), so the seed holds 40 rows with a combined score of 807 instead of 1,465; behaviour is unchanged (L-world-class-912).
