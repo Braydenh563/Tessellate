@@ -117,6 +117,124 @@
     return groups;
   }
 
+  //: The mean of every height learned so far (`o.heights` may already hold some from an earlier draw):
+  //: `learn(key, height)` records one, `guess()` is the mean once three are known and `o.guess` before.
+  function rowWindowHeights(o) {
+    const tally = { sum: 0, n: 0 };
+    for (const h of o.heights.values()) { tally.sum += h; tally.n++; }
+    const learn = (key, height) => {
+      const old = o.heights.get(key);
+      if (old) { tally.sum -= old; tally.n--; }
+      o.heights.set(key, height);
+      tally.sum += height;
+      tally.n++;
+    };
+    return { learn, guess: () => (tally.n >= 3 ? Math.round(tally.sum / tally.n) : o.guess), n: () => tally.n };
+  }
+
+  //: The first rows drawn tell the height of the rest (once, while nothing has been measured): the
+  //: spacers an `add` made from the guess are re-cut to it, all below what is on screen, so nothing moves.
+  function rowWindowRetune(o, { info, runs, heights }, items, drawn, cut, before) {
+    const seen = drawn.map((li) => [li, li.getBoundingClientRect().height]);
+    for (const [li, height] of seen) {
+      const at = info.get(li);
+      const key = o.keyOf(at.items[at.i]);
+      if (height && !o.heights.has(key)) heights.learn(key, height);
+    }
+    const now = heights.guess();
+    if (now === before) return;
+    for (const el of cut) {
+      const at = info.get(el);
+      if (runs.has(el)) el.style.cssText = rowWindowRunStyle(o, items, at.i, at.to, now);
+      else if (!o.heights.has(o.keyOf(at.items[at.i]))) el.style.cssText = `visibility:hidden;height:${now}px`;
+    }
+  }
+
+  //: The shells that came near, built `ROW_WINDOW_PER_FRAME` a frame, the nearest the window first; every
+  //: position is read before any is built (one layout), and a shell that has drifted out of the margin is
+  //: let go (the observer reports it again when it returns). One frame at a time, through prefs.js's
+  //: `afterFrames` (the app's single frame loop for "after it has drawn").
+  function rowWindowQueue(root, runs, fill, isOff) {
+    const shells = new Set();
+    let framed = false; // a `pump` is waiting for its frame
+    function wake() {
+      if (framed || !shells.size) return;
+      framed = true;
+      afterFrames(pump, 1);
+    }
+    function pump() {
+      framed = false;
+      if (isOff()) return;
+      const box = root ? root.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+      const near = [];
+      for (const shell of shells) {
+        if (!shell.isConnected || !shell.classList.contains("row-shell") || runs.has(shell)) { shells.delete(shell); continue; }
+        const r = shell.getBoundingClientRect();
+        const gap = Math.max(box.top - r.bottom, r.top - box.bottom, 0);
+        if (gap > ROW_WINDOW_MARGIN_PX * 1.5) shells.delete(shell);
+        else near.push([gap, shell]);
+      }
+      near.sort((a, b) => a[0] - b[0]);
+      for (const [, shell] of near.slice(0, ROW_WINDOW_PER_FRAME)) {
+        shells.delete(shell);
+        fill(shell);
+      }
+      wake();
+    }
+    return { shells, wake };
+  }
+
+  //: Far shells and runs side by side fold back into spacers of `o.run` rows (the groups `rowWindowFoldGroups` found).
+  function rowWindowFold(o, { info, runs, observer, spacers }, list, box) {
+    for (const g of rowWindowFoldGroups(list, box, (el) => info.has(el))) {
+      if (g.every((el) => runs.has(el)) && g.length <= Math.ceil(g.reduce((n, el) => n + Number(el.dataset.run), 0) / o.run)) continue;
+      const first = info.get(g[0]);
+      const last = info.get(g[g.length - 1]);
+      for (const el of g) { runs.delete(el); observer.unobserve(el); }
+      g[0].before(...spacers(first.items, first.i, last.to ?? last.i + 1));
+      for (const el of g) el.remove();
+    }
+  }
+
+  //: One `add`'s rows into `fragment`: `now(item, i)` rows built, the stretches between them as spacers (runs of
+  //: `o.run`) or shells. Returns the rows built and the spacers and shells made from the guess.
+  function rowWindowGather(o, { items, from, more, now, fragment, make, spacers, shell }) {
+    const drawn = [];
+    const cut = [];
+    let gap = -1; // first unbuilt row of the stretch being gathered
+    const close = (to) => {
+      if (gap < 0) return;
+      const made = o.run ? spacers(items, gap, to) : Array.from({ length: to - gap }, (_, n) => shell(gap + n));
+      for (const el of made) fragment.appendChild(el);
+      cut.push(...made);
+      gap = -1;
+    };
+    more.forEach((item, k) => {
+      const i = from + k;
+      if (!now(item, i)) { if (gap < 0) gap = i; return; }
+      close(i);
+      drawn.push(make(items, i));
+      fragment.appendChild(drawn[drawn.length - 1]);
+    });
+    close(items.length);
+    return { drawn, cut };
+  }
+
+  //: A built row reported its height: kept, so the shell that replaces it is as tall.
+  function rowWindowMeasured(o, learn, at, height) {
+    if (height) learn(o.keyOf(at.items[at.i]), height);
+  }
+
+  //: The run spacer that stands for the row `key` (dropping the ones no longer in the page), or null.
+  function rowWindowRunHolding(o, runs, info, key) {
+    for (const run of runs) {
+      const at = info.get(run);
+      if (!run.isConnected) { runs.delete(run); continue; }
+      for (let k = at.i; k < at.to; k++) if (o.keyOf(at.items[k]) === key) return run;
+    }
+    return null;
+  }
+
   //: Inside `windowRows`: a run opens into its shells and the observer builds the ones in the window;
   //: `rowFor(key)` opens the run holding a row first. A shell is hidden, so it cannot take focus: the
   //: keyboard (Home, End, the arrows) has `fill` build the row it moves to first (a run's last when
@@ -131,22 +249,11 @@
     const runs = new Set(); // run spacers now
     const els = new Map(); // key -> its row or shell now
     const owned = new Set(); // lists this window serves
-    const queued = new Set(); // shells that came near, waiting for a frame to be built
     let timer = 0;
-    let framed = false; // a `pump` is waiting for its frame
     let off = false;
     const carry = rowWindowCarry;
-    //: The mean of every height learned so far (`o.heights` may already hold some from an earlier draw).
-    const tally = { sum: 0, n: 0 };
-    for (const h of o.heights.values()) { tally.sum += h; tally.n++; }
-    const learn = (key, height) => {
-      const old = o.heights.get(key);
-      if (old) { tally.sum -= old; tally.n--; }
-      o.heights.set(key, height);
-      tally.sum += height;
-      tally.n++;
-    };
-    const guess = () => (tally.n >= 3 ? Math.round(tally.sum / tally.n) : o.guess);
+    const heights = rowWindowHeights(o);
+    const { learn, guess } = heights;
     const shellFor = (items, i, from) => {
       const li = rowWindowShellEl(o, items[i], guess());
       info.set(li, { items, i });
@@ -185,12 +292,10 @@
     function rowFor(key) {
       const el = els.get(key);
       if (el?.isConnected) return el;
-      for (const run of runs) {
-        const at = info.get(run);
-        if (!run.isConnected) { runs.delete(run); continue; }
-        for (let k = at.i; k < at.to; k++) if (o.keyOf(at.items[k]) === key) { open(run); return els.get(key) || null; }
-      }
-      return null;
+      const run = rowWindowRunHolding(o, runs, info, key);
+      if (!run) return null;
+      open(run);
+      return els.get(key) || null;
     }
     const spacers = (items, from, to) => rowWindowSpacers(o.run, from, to, (k, end) => (end - k > 1 ? runFor(items, k, end) : observed(shellFor(items, k))));
     function fill(shell, last = false) {
@@ -206,34 +311,8 @@
       o.onFill?.(li);
       return li;
     }
-    //: Each frame builds the `ROW_WINDOW_PER_FRAME` queued shells nearest the window; every position is
-    //: read before any is built (one layout), and a shell that has drifted out of the margin is let go (the
-    //: observer reports it again when it returns).
-    //: One frame at a time, through prefs.js's `afterFrames` (the app's single frame loop for "after it has drawn").
-    function wake() {
-      if (framed) return;
-      framed = true;
-      afterFrames(pump, 1);
-    }
-    function pump() {
-      framed = false;
-      if (off) return;
-      const box = root ? root.getBoundingClientRect() : { top: 0, bottom: innerHeight };
-      const near = [];
-      for (const shell of queued) {
-        if (!shell.isConnected || !shell.classList.contains("row-shell") || runs.has(shell)) { queued.delete(shell); continue; }
-        const r = shell.getBoundingClientRect();
-        const gap = Math.max(box.top - r.bottom, r.top - box.bottom, 0);
-        if (gap > ROW_WINDOW_MARGIN_PX * 1.5) queued.delete(shell);
-        else near.push([gap, shell]);
-      }
-      near.sort((a, b) => a[0] - b[0]);
-      for (const [, shell] of near.slice(0, ROW_WINDOW_PER_FRAME)) {
-        queued.delete(shell);
-        fill(shell);
-      }
-      if (queued.size) wake();
-    }
+    const queue = rowWindowQueue(root, runs, fill, () => off);
+    const queued = queue.shells;
     function settle() {
       if (off) return;
       const box = root ? root.getBoundingClientRect() : { top: 0, bottom: innerHeight };
@@ -248,29 +327,21 @@
       if (o.run) for (const list of owned) fold(list, box);
       o.onSettle?.();
     }
-    function fold(list, box) {
-      if (!list.isConnected) return owned.delete(list);
-      for (const g of rowWindowFoldGroups(list, box, (el) => info.has(el))) {
-        if (g.every((el) => runs.has(el)) && g.length <= Math.ceil(g.reduce((n, el) => n + Number(el.dataset.run), 0) / o.run)) continue;
-        const first = info.get(g[0]);
-        const last = info.get(g[g.length - 1]);
-        for (const el of g) { runs.delete(el); observer.unobserve(el); }
-        g[0].before(...spacers(first.items, first.i, last.to ?? last.i + 1));
-        for (const el of g) el.remove();
-      }
-    }
+    const fold = (list, box) => (list.isConnected
+      ? rowWindowFold(o, { info, runs, observer, spacers }, list, box)
+      : owned.delete(list));
     const observer = new IntersectionObserver((seen) => {
       if (off) return;
-      for (const { target, isIntersecting, boundingClientRect } of seen) {
+      for (const entry of seen) {
+        const { target, isIntersecting } = entry;
         const at = info.get(target);
         if (!at || !target.parentElement) continue;
-        if (!target.classList.contains("row-shell")) {
-          if (boundingClientRect.height) learn(o.keyOf(at.items[at.i]), boundingClientRect.height);
-        } else if (isIntersecting && runs.has(target)) open(target);
+        if (!target.classList.contains("row-shell")) rowWindowMeasured(o, learn, at, entry.boundingClientRect.height);
+        else if (isIntersecting && runs.has(target)) open(target);
         else if (isIntersecting) queued.add(target);
         else queued.delete(target);
       }
-      if (queued.size) wake();
+      queue.wake();
       clearTimeout(timer);
       timer = setTimeout(settle, 300);
     }, { root, rootMargin: ROW_WINDOW_MARGIN });
@@ -281,44 +352,10 @@
       for (const item of more) items.push(item);
       owned.add(list);
       const fragment = document.createDocumentFragment();
-      const drawn = []; // the rows built by this add
-      const cut = []; // the spacers and shells it made from the guess
-      let gap = -1; // first unbuilt row of the stretch being gathered
-      const close = (to) => {
-        if (gap < 0) return;
-        const made = o.run ? spacers(items, gap, to) : Array.from({ length: to - gap }, (_, n) => observed(shellFor(items, gap + n)));
-        for (const el of made) fragment.appendChild(el);
-        cut.push(...made);
-        gap = -1;
-      };
-      more.forEach((item, k) => {
-        const i = from + k;
-        if (!now(item, i)) { if (gap < 0) gap = i; return; }
-        close(i);
-        drawn.push(make(items, i));
-        fragment.appendChild(drawn[drawn.length - 1]);
-      });
-      close(items.length);
+      const { drawn, cut } = rowWindowGather(o, { items, from, more, now, fragment, make, spacers, shell: (i) => observed(shellFor(items, i)) });
       const before = guess();
       list.appendChild(fragment);
-      if (tally.n < 3) retune(items, drawn, cut, before);
-    }
-    //: The first rows drawn tell the height of the rest (once, while nothing has been measured): the
-    //: spacers this `add` made from the guess are re-cut to it, all below what is on screen, so nothing moves.
-    function retune(items, drawn, cut, before) {
-      const seen = drawn.map((li) => [li, li.getBoundingClientRect().height]);
-      for (const [li, height] of seen) {
-        const at = info.get(li);
-        const key = o.keyOf(at.items[at.i]);
-        if (height && !o.heights.has(key)) learn(key, height);
-      }
-      const now = guess();
-      if (now === before) return;
-      for (const el of cut) {
-        const at = info.get(el);
-        if (runs.has(el)) el.style.cssText = rowWindowRunStyle(o, items, at.i, at.to, now);
-        else if (!o.heights.has(o.keyOf(at.items[at.i]))) el.style.cssText = `visibility:hidden;height:${now}px`;
-      }
+      if (heights.n() < 3) rowWindowRetune(o, { info, runs, heights }, items, drawn, cut, before);
     }
     const observed = (el) => (observer.observe(el), el);
     function stop() {

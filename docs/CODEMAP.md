@@ -2,9 +2,9 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9315, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12520, test files 3379, tests 25493, plan headings 697, app scripts 33, boot scripts 42, script files 438.
+Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12520, test files 3379, tests 25493, plan headings 697, app scripts 33, boot scripts 42, script files 438.
 
-## Frontend functions (9315)
+## Frontend functions (9322)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -232,18 +232,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `syncSelectionPopup` | frontend/js/selection.js:749 |
 | `wrapFieldSelection` | frontend/js/selection.js:484 |
 
-### frontend/js/row-window.js (8)
+### frontend/js/row-window.js (15)
 
 | Name | File:line |
 |---|---|
 | `rowWindowCarry` | frontend/js/row-window.js:42 |
 | `rowWindowFarRows` | frontend/js/row-window.js:82 |
+| `rowWindowFold` | frontend/js/row-window.js:188 |
 | `rowWindowFoldGroups` | frontend/js/row-window.js:103 |
+| `rowWindowGather` | frontend/js/row-window.js:201 |
+| `rowWindowHeights` | frontend/js/row-window.js:122 |
+| `rowWindowMeasured` | frontend/js/row-window.js:224 |
+| `rowWindowQueue` | frontend/js/row-window.js:157 |
+| `rowWindowRetune` | frontend/js/row-window.js:137 |
 | `rowWindowRunEl` | frontend/js/row-window.js:63 |
+| `rowWindowRunHolding` | frontend/js/row-window.js:229 |
 | `rowWindowRunStyle` | frontend/js/row-window.js:73 |
 | `rowWindowShellEl` | frontend/js/row-window.js:51 |
 | `rowWindowSpacers` | frontend/js/row-window.js:95 |
-| `windowRows` | frontend/js/row-window.js:127 |
+| `windowRows` | frontend/js/row-window.js:245 |
 
 ### frontend/js/notes-list.js (114)
 
