@@ -530,7 +530,6 @@ const TIMELINE_FIRST = 100;
 //: strip asked for 366 days on every step. Asked again on a new day, a timeline load
 //: (`fresh`), any write (`notebook-written`, from `api`) or a failed ask.
 const timelineRenders = { n: 0, pagingFor: 0, total: null, streak: null };
-//: Any write that lands (a note saved, today's daily note among them) asks the streak again.
 document.addEventListener("notebook-written", () => {
   timelineRenders.streak = null;
 });
