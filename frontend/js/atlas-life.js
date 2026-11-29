@@ -1492,7 +1492,8 @@
     const state = base === "lie" && atlasRigLower.asleep(buddy) ? "curl" : base;
     const spec = { ...ATLAS_LOWER_STATES[state], v: atlasRigLower.blend.of(ATLAS_LOWER_STATES[state].v) };
     const fresh = state !== low.state;
-    if (fresh || (live && atlasRigLower.rests.has(state) && now >= low.at)) {
+    //: Not at rest (`atlasTailCalm.rest.on`): a rig frame there (the look beat) re-rolled the variant past its time, nine transitions about every 10 s in the desk window (L744).
+    if (fresh || (live && atlasRigLower.rests.has(state) && now >= low.at && !atlasTailCalm.rest.on)) {
       //: Reduced motion keeps each state's first pose and no idle variation.
       const pick = live ? Math.floor(Math.random() * spec.v.length) : 0;
       //: Never the one it took the last time it was in this state (Brief 88:
