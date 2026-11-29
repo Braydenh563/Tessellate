@@ -242,13 +242,8 @@ def _true_fact(fallback: dict) -> str:
     return f" If it fits, let the greeting carry this true fact from their notebook: {fallback['greeting']}."
 
 
-def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: ANN001
-    # The name is read from preferences here rather than trusted from the
-    # client, so there is exactly one source of truth for it.
-    name = str(config.get_preference("display_name", "") or "").strip()
-    # Most greetings use the name, but not all, variety matters more than
-    # rigid consistency here.
-    use_name = bool(name) and random.random() < NAME_USE_CHANCE
+def _greeting_prompts(config, block: str, name: str, use_name: bool, fallback: dict) -> tuple[str, str]:  # noqa: ANN001
+    """The system prompt (flavour, composed fact, persona) and the user line for one greeting."""
     flavour = random.choice(GREETING_FLAVOURS)
     # dashboard_persona is an independent override (asked for directly: the
     # dashboard greeting shouldn't have to match whichever persona is active
@@ -266,22 +261,12 @@ def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: A
     if persona:
         system = f"{persona.strip()} {system}"
     ask = f"It is {block}. Greet {name}." if use_name else f"It is {block}. Greet me."
-    try:
-        reply = ollama.chat(
-            deps.get_model_manager().utility_model(),
-            [
-                {"role": "system", "content": system},
-                {"role": "user", "content": ask},
-            ],
-        )
-    except Exception:  # noqa: BLE001  # any model failure degrades to fallback
-        return fallback
+    return system, ask
 
-    cleaned = _clean_greeting(reply.get("content", "") if isinstance(reply, dict) else "")
-    if not cleaned:
-        return fallback
-    phrase, mark = cleaned
 
+def _settle_name(phrase: str, name: str, use_name: bool) -> tuple[str, bool] | None:
+    """The phrase with the saved name spelt as saved and whether the frontend must append it, or None when
+    the greeting names the wrong person (or the right one twice) and the handwritten one is used instead."""
     # **The name at most once, wherever it falls.** Reported with a screenshot
     # (granite4.1:3b): "Braiden, nice to meet you under the stars, Brayden!".
     # The model spelt it right once and wrong once, as the *first* word, which
@@ -292,7 +277,7 @@ def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: A
     if name:
         mentions = _name_mentions(phrase, name)
         if len(mentions) > 1:
-            return fallback
+            return None
         if mentions and mentions[0].lower() != name.lower():
             phrase = re.sub(rf"\b{re.escape(mentions[0])}\b", name, phrase, count=1)
 
@@ -316,7 +301,7 @@ def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: A
     # **A greeting must never call the user by a name they did not save.**
     # Reported: "the model spelt my name wrong in the dashboard welcome
     # message." The exact-match normalisation above is the only thing that ever
-    # touched the model's spelling, so a near miss, "Braden" for "Brayden" , 
+    # touched the model's spelling, so a near miss, "Braden" for "Brayden" ,
     # sailed straight through it, and `append_name` stayed True on top, which
     # is how the banner ends up greeting two people.
     #
@@ -327,12 +312,40 @@ def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: A
     # being greeted by the wrong name is the kind of small wrongness that makes
     # a person stop trusting everything else the app says.
     if _greets_a_stranger(phrase, name):
+        return None
+    return phrase, append_name
+
+
+def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: ANN001
+    # The name is read from preferences here rather than trusted from the
+    # client, so there is exactly one source of truth for it.
+    name = str(config.get_preference("display_name", "") or "").strip()
+    # Most greetings use the name, but not all, variety matters more than
+    # rigid consistency here.
+    use_name = bool(name) and random.random() < NAME_USE_CHANCE
+    system, ask = _greeting_prompts(config, block, name, use_name, fallback)
+    try:
+        reply = ollama.chat(
+            deps.get_model_manager().utility_model(),
+            [
+                {"role": "system", "content": system},
+                {"role": "user", "content": ask},
+            ],
+        )
+    except Exception:  # noqa: BLE001  # any model failure degrades to fallback
         return fallback
 
+    cleaned = _clean_greeting(reply.get("content", "") if isinstance(reply, dict) else "")
+    if not cleaned:
+        return fallback
+    phrase, mark = cleaned
+    settled = _settle_name(phrase, name, use_name)
+    if settled is None:
+        return fallback
     return {
-        "greeting": phrase,
+        "greeting": settled[0],
         "punctuation": mark,
-        "append_name": append_name,
+        "append_name": settled[1],
         "source": "ai",
     }
 

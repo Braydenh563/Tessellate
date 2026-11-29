@@ -408,6 +408,42 @@ def _note_ids(ids: str, aside: bool) -> list[int]:
     return [int(part) for part in parts]
 
 
+def _semantic_rows(
+    response: Response, session: Session, q: str, deleted: bool, archived: bool, boards: str, preview: int
+) -> list[EntryOut]:
+    """`?semantic=true&q=...`: the vector path, 503 while the index is not ready."""
+    try:
+        matched = listing.semantic(session, q, deleted=deleted, archived=archived, boards=boards)
+    except listing.SemanticNotReady as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    response.headers["X-Total-Count"] = str(len(matched))
+    return entry_out.previewed(entry_out.to_out_bulk(session, matched), preview)
+
+
+def _list_view(
+    response: Response, session: Session, *, ids: str, q: str, deleted: bool, archived: bool,
+    boards: str, limit: int, offset: int, cursor: str | None,
+) -> tuple[list, int]:
+    """`(notes, total)` for the view the query names: by ids, a text match, the bin or archive, or the plain page."""
+    if ids:
+        return listing.by_ids(session, _note_ids(ids, deleted or archived), boards=boards)
+    if q and not (deleted or archived):
+        #: The filter box's literal match over whole bodies, in list order and paged (L810).
+        found_text = listing.text_match(session, q, boards=boards, offset=offset, limit=limit)
+        if found_text is not None:
+            return found_text
+    if deleted or archived:
+        page = paging.resolve(response, offset=offset, limit=limit, cursor=cursor)
+        entries, total = listing.bin_page(session, deleted=deleted, limit=limit, offset=page.offset)
+        page.finish(len(entries), total)
+        return entries, total
+    after_key = paging.read_keyset(cursor, 3) if cursor else None
+    found = listing.notes_page(session, limit=limit, offset=offset, boards=boards, after=after_key)
+    if found.next_key is not None:
+        response.headers[paging.NEXT_CURSOR] = paging.keyset_cursor(found.next_key)
+    return found.entries, found.total
+
+
 @router.get("", response_model=list[EntryOut])
 def list_entries(
     response: Response,
@@ -475,28 +511,11 @@ def list_entries(
             detail=f"Pick one of these board options: {', '.join(manager.BOARD_MODES)}.",
         )
     if semantic and q:
-        try:
-            matched = listing.semantic(session, q, deleted=deleted, archived=archived, boards=boards)
-        except listing.SemanticNotReady as exc:
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
-        response.headers["X-Total-Count"] = str(len(matched))
-        return entry_out.previewed(entry_out.to_out_bulk(session, matched), preview)
-
-    if ids:
-        entries, total = listing.by_ids(session, _note_ids(ids, deleted or archived), boards=boards)
-    elif q and not (deleted or archived) and (found_text := listing.text_match(session, q, boards=boards, offset=offset, limit=limit)) is not None:
-        #: The filter box's literal match over whole bodies, in list order and paged (L810).
-        entries, total = found_text
-    elif deleted or archived:
-        page = paging.resolve(response, offset=offset, limit=limit, cursor=cursor)
-        entries, total = listing.bin_page(session, deleted=deleted, limit=limit, offset=page.offset)
-        page.finish(len(entries), total)
-    else:
-        after_key = paging.read_keyset(cursor, 3) if cursor else None
-        found = listing.notes_page(session, limit=limit, offset=offset, boards=boards, after=after_key)
-        entries, total = found.entries, found.total
-        if found.next_key is not None:
-            response.headers[paging.NEXT_CURSOR] = paging.keyset_cursor(found.next_key)
+        return _semantic_rows(response, session, q, deleted, archived, boards, preview)
+    entries, total = _list_view(
+        response, session, ids=ids, q=q, deleted=deleted, archived=archived,
+        boards=boards, limit=limit, offset=offset, cursor=cursor,
+    )
     response.headers["X-Total-Count"] = str(total)
     return entry_out.previewed(entry_out.to_out_bulk(session, entries), preview)
 

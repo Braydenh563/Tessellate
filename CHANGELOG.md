@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Internal: the last 19 over-limit functions are split into steps, each with a characterisation test written first (searxng start, document reading and viewing, skill checks, map nodes and maps from notes, category splits, board references, hop reasons, the greeting, front matter, the embedding swap, OCR regions, graph expansion, the SearXNG target, the notes list, the document AI edit and batch node moves), so the complexity seed falls from 19 rows (score 351) to 0; behaviour is unchanged (L-world-class-916).
 - Internal: 9 more over-limit functions are split into steps, each with a characterisation test written first (tool execution, mention links and backlinks, tidy proposals, entity pages, note counts, board history, path transforms and map branch candidates), so the complexity seed falls from 28 rows (score 536) to 19 (score 351); behaviour is unchanged (L-world-class-916).
 - Changed: the last 173 ORM calls in the whiteboard and chat modules (wb_*.py, chat_*.py, app.py) moved behind repo/ (whiteboard, chat_pool, uploads, notes); the router ORM cap is 0 (L-world-class-918).
 - Fixed: a folder import no longer drops the file path of the note imported just before a file that fails (L-world-class-922).

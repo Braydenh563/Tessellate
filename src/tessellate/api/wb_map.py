@@ -384,6 +384,58 @@ def _check_new_parent(move, parents: dict) -> None:
         raise HTTPException(status_code=404, detail="That node is not on this board.")
 
 
+def _checked_batch(db: Session, board_id: int, moves) -> dict:
+    """The batch's nodes by id once every id, parent and the resulting shape has been checked; raises before any write."""
+    seen_ids = _unique_move_ids(moves)
+    nodes = {node.id: node for node in whiteboard_repo.objects_among(db, board_id, seen_ids)}
+    if seen_ids - set(nodes):
+        raise HTTPException(status_code=404, detail="That node is not on this board.")
+
+    parents = _parent_map(db, board_id)
+    reparented: set[int] = set()
+    for move in moves:
+        if not move.reparent:
+            continue
+        _check_new_parent(move, parents)
+        parents[move.id] = move.parent_id
+        reparented.add(move.id)
+
+    offender = _first_cycle(parents, reparented)
+    if offender is not None:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                f"That would make node {offender} a descendant of itself. "
+                "Move the branch out first."
+            ),
+        )
+    return nodes
+
+
+def _apply_moves(nodes: dict, moves) -> tuple[list, list[dict]]:
+    """Write each move onto its node; returns the nodes in request order and their states from before."""
+    out: list = []
+    before_states: list[dict] = []
+    for move in moves:
+        node = nodes[move.id]
+        before_states.append(_object_state(node))
+        if move.reparent:
+            node.parent_id = move.parent_id
+        if move.x is not None:
+            node.x = move.x
+        if move.y is not None:
+            node.y = move.y
+        out.append(node)
+    return out, before_states
+
+
+def _move_detail(out: list, board_id: int) -> str:
+    """The one event's sentence: a count for a batch, where it went for a single node."""
+    if len(out) > 1:
+        return f"moved {len(out)} nodes on map {board_id}"
+    return f"moved under {out[0].parent_id}" if out[0].parent_id else "moved to a root"
+
+
 @router.put("/boards/{board_id}/nodes/move-many", response_model=list[WhiteboardObjectOut])
 @events.writes("whiteboard_object", "edited")
 def move_map_nodes(
@@ -407,46 +459,8 @@ def move_map_nodes(
     _require_board(db, board_id)
     if not body.moves:
         return []
-    seen_ids = _unique_move_ids(body.moves)
-
-    nodes = {node.id: node for node in whiteboard_repo.objects_among(db, board_id, seen_ids)}
-    missing = sorted(seen_ids - set(nodes))
-    if missing:
-        raise HTTPException(
-            status_code=404, detail="That node is not on this board."
-        )
-
-    parents = _parent_map(db, board_id)
-    reparented: set[int] = set()
-    for move in body.moves:
-        if not move.reparent:
-            continue
-        _check_new_parent(move, parents)
-        parents[move.id] = move.parent_id
-        reparented.add(move.id)
-
-    offender = _first_cycle(parents, reparented)
-    if offender is not None:
-        raise HTTPException(
-            status_code=422,
-            detail=(
-                f"That would make node {offender} a descendant of itself. "
-                "Move the branch out first."
-            ),
-        )
-
-    out: list[WhiteboardObjectOut] = []
-    before_states: list[dict] = []
-    for move in body.moves:
-        node = nodes[move.id]
-        before_states.append(_object_state(node))
-        if move.reparent:
-            node.parent_id = move.parent_id
-        if move.x is not None:
-            node.x = move.x
-        if move.y is not None:
-            node.y = move.y
-        out.append(node)
+    nodes = _checked_batch(db, board_id, body.moves)
+    out, before_states = _apply_moves(nodes, body.moves)
     #: **One event, not one per node**, which is what `events.writes` on this
     #: function means and why the decorator's own docstring warns against
     #: decorating a loop: a tidy is one thing the person did, and twelve
@@ -459,9 +473,7 @@ def move_map_nodes(
         "edited",
         "whiteboard_object",
         out[0].id,
-        f"moved {len(out)} nodes on map {board_id}"
-        if len(out) > 1
-        else (f"moved under {out[0].parent_id}" if out[0].parent_id else "moved to a root"),
+        _move_detail(out, board_id),
         payload={
             "after": [_object_state(node) for node in out],
             "before": before_states,

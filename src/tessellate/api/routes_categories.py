@@ -274,6 +274,22 @@ def _ai_groups(source, entries: list) -> list[dict] | None:
     return _clean_groups(raw_groups, {e.id for e in shown}) or None
 
 
+def _tag_groups(entries: list) -> list[dict]:
+    """Groups by the notes' own tags: each note to its most shared tag, a group of at least two, largest first."""
+    tags_of = {e.id: [t.lower() for t in manager.entry_tags(e)] for e in entries}
+    shared = Counter(t for tags in tags_of.values() for t in set(tags))
+    useful = {t for t, n in shared.items() if SPLIT_MIN_GROUP <= n < len(entries)}
+    groups: dict[str, list[int]] = {}
+    for entry in entries:
+        mine = [t for t in tags_of[entry.id] if t in useful]
+        if mine:
+            best = max(mine, key=lambda t: (shared[t], t))
+            groups.setdefault(best, []).append(entry.id)
+    kept = [{"name": name, "entry_ids": ids} for name, ids in groups.items() if len(ids) >= SPLIT_MIN_GROUP]
+    kept.sort(key=lambda g: (-len(g["entry_ids"]), g["name"]))
+    return kept
+
+
 @router.post("/{category_id}/split/propose")
 def propose_split(
     category_id: int,
@@ -297,17 +313,7 @@ def propose_split(
         if proposed:
             grouped = {i for g in proposed for i in g["entry_ids"]}
             return {"from": source.name, "groups": proposed, "rest": len(entries) - len(grouped), "basis": "ai"}
-    tags_of = {e.id: [t.lower() for t in manager.entry_tags(e)] for e in entries}
-    shared = Counter(t for tags in tags_of.values() for t in set(tags))
-    useful = {t for t, n in shared.items() if SPLIT_MIN_GROUP <= n < len(entries)}
-    groups: dict[str, list[int]] = {}
-    for entry in entries:
-        mine = [t for t in tags_of[entry.id] if t in useful]
-        if mine:
-            best = max(mine, key=lambda t: (shared[t], t))
-            groups.setdefault(best, []).append(entry.id)
-    kept = [{"name": name, "entry_ids": ids} for name, ids in groups.items() if len(ids) >= SPLIT_MIN_GROUP]
-    kept.sort(key=lambda g: (-len(g["entry_ids"]), g["name"]))
+    kept = _tag_groups(entries)
     grouped = {i for g in kept for i in g["entry_ids"]}
     return {
         "from": source.name,
