@@ -884,7 +884,7 @@ def setup(body: PasswordBody, request: Request, response: Response, session: Ses
     if problem:
         raise HTTPException(status_code=400, detail=problem)
     password_hash = _hash_password(body.password)
-    session.add(User(username="owner", password_hash=password_hash))
+    auth_repo.create_owner(session, password_hash)
     # Create the vault now, while the password is in hand. Deferring it would
     # mean a second prompt later, and a second chance to lose access.
     vault.create(session, body.password)

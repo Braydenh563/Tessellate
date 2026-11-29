@@ -15,6 +15,13 @@ def user(session: Session) -> User | None:
     return session.scalar(select(User))
 
 
+def create_owner(session: Session, password_hash: str) -> User:
+    """Add the one user the first password makes; the caller commits."""
+    row = User(username="owner", password_hash=password_hash)
+    session.add(row)
+    return row
+
+
 def vault(session: Session) -> Vault | None:
     return session.scalar(select(Vault))
 
