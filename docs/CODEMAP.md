@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9249, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11735, test files 3189, tests 24544, plan headings 699, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9249, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11735, test files 3190, tests 24545, plan headings 699, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9249)
 
@@ -5430,20 +5430,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docGutterWanted` | frontend/js/documents-toolbar.js:129 |
 | `docSyncFormatShow` | frontend/js/documents-toolbar.js:283 |
 | `docToolbarCollapsed` | frontend/js/documents-toolbar.js:207 |
-| `docToolbarLayoutSignature` | frontend/js/documents-toolbar.js:632 |
+| `docToolbarLayoutSignature` | frontend/js/documents-toolbar.js:635 |
 | `docToolbarMode` | frontend/js/documents-toolbar.js:24 |
 | `fitDocToolbarRow` | frontend/js/documents-toolbar.js:435 |
-| `fitDocToolbars` | frontend/js/documents-toolbar.js:674 |
-| `markDocToolbarSepEdges` | frontend/js/documents-toolbar.js:579 |
+| `fitDocToolbars` | frontend/js/documents-toolbar.js:677 |
+| `markDocToolbarSepEdges` | frontend/js/documents-toolbar.js:582 |
 | `mountDocToolbarControlsFor` | frontend/js/documents-toolbar.js:307 |
 | `setDocGutter` | frontend/js/documents-toolbar.js:144 |
 | `setDocToolbarCollapsed` | frontend/js/documents-toolbar.js:257 |
 | `setDocToolbarMode` | frontend/js/documents-toolbar.js:69 |
-| `syncDocToolbarMore` | frontend/js/documents-toolbar.js:557 |
+| `syncDocToolbarMore` | frontend/js/documents-toolbar.js:560 |
 | `toggleDocToolbar` | frontend/js/documents-toolbar.js:291 |
-| `trimDocToolbarGroup` | frontend/js/documents-toolbar.js:515 |
-| `watchDocToolbarContents` | frontend/js/documents-toolbar.js:642 |
-| `watchDocToolbarWidth` | frontend/js/documents-toolbar.js:603 |
+| `trimDocToolbarGroup` | frontend/js/documents-toolbar.js:519 |
+| `watchDocToolbarContents` | frontend/js/documents-toolbar.js:645 |
+| `watchDocToolbarWidth` | frontend/js/documents-toolbar.js:606 |
 
 ### frontend/js/documents-undo.js (5)
 
@@ -30661,7 +30661,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24544)
+## Tests (24545)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -33836,6 +33836,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wrapup_0927_visuals.py | 6 |
 | tests/test_wrapzoom_chat_1111.py | 8 |
 | tests/test_wrapzoom_docs_1111.py | 11 |
+| tests/test_wrapzoom_docs_notes_871.py | 1 |
 | tests/test_wrapzoom_settings_1111.py | 7 |
 | tests/test_write_counter.py | 1 |
 | tests/test_write_gate_h2.py | 6 |
