@@ -59,10 +59,10 @@ def test_a_stopped_pass_ends_with_the_stopped_line_and_stops_reading(server):
         seen.append(json.loads(line))
         if stopped_at is None and seen[-1]["type"] == "delta":
             activity.stop(activity.snapshot()[0]["id"])
-            stopped_at = time.monotonic()
-    settled = time.monotonic() - stopped_at
-    # Seven pieces at 300 ms (2.1 s) were still to come: a stop that read them out is not one.
-    assert settled < 1.2, settled
+            stopped_at = module.STREAM_LOG["pieces"]
+    # Seven pieces at 300 ms were still to come: a stop that read them out is not one. Counted, not timed
+    # (L-general-70): the server had written at most one more piece when the stream ended.
+    assert stopped_at is not None and module.STREAM_LOG["pieces"] <= stopped_at + 1, module.STREAM_LOG
     assert seen[-1] == {"type": "done", "stopped": True}
     assert sum(e["type"] == "delta" for e in seen) == 1
     assert all("draft" not in e for e in seen)  # no finished draft was ever sent, so none can be kept

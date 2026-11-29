@@ -149,9 +149,9 @@ def test_a_word_of_its_own_on_every_note_keeps_the_dense_scan():
     work, words = duplicates._prefix_work(prepared, duplicates.DEFAULT_THRESHOLD)
     #: Only the 13 shared words make columns; the 1,500 numbers do not.
     assert words == 13
-    started = time.perf_counter()
+    started = time.process_time()  # CPU, not wall: a busy runner must not fail it (L-general-70)
     list(duplicates._scan(prepared, duplicates.DEFAULT_THRESHOLD))
-    assert time.perf_counter() - started < 4.0
+    assert time.process_time() - started < 4.0
 
 
 def _reference_groups(prepared, threshold):
@@ -208,9 +208,9 @@ def test_millions_of_alike_pairs_group_in_seconds():
     words = [f"w{n}" for n in range(25)]
     sample = [f"note{n} " + " ".join(rng.sample(words, rng.randint(8, 14))) for n in range(2500)]
     prepared = [duplicates._prepare(t) for t in sample]
-    started = time.perf_counter()
+    started = time.process_time()  # CPU, not wall: a busy runner must not fail it (L-general-70)
     groups = _grouped(prepared, 0.4)
-    assert time.perf_counter() - started < 10.0
+    assert time.process_time() - started < 10.0
     assert sum(len(g) for g, _s in groups) > 2000
 
 
