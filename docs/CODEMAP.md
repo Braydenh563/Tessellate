@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9169, frontend ids 2880, CSS sections 546, backend routes 743, backend modules 11736, test files 3251, tests 24707, plan headings 697, app scripts 32, boot scripts 41, script files 415.
+Counts: frontend functions 9169, frontend ids 2880, CSS sections 546, backend routes 743, backend modules 11736, test files 3252, tests 24710, plan headings 697, app scripts 32, boot scripts 41, script files 415.
 
 ## Frontend functions (9169)
 
@@ -2127,8 +2127,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasFrameBudget` | frontend/js/atlas-life.js:494 |
 | `atlasPropLoops` | frontend/js/atlas-life.js:908 |
 | `atlasPropsFrame` | frontend/js/atlas-life.js:936 |
-| `atlasRigLower` | frontend/js/atlas-life.js:1630 |
-| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1605 |
+| `atlasRigLower` | frontend/js/atlas-life.js:1642 |
+| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1617 |
 | `atlasRingLoops` | frontend/js/atlas-life.js:21 |
 | `atlasTailAttach` | frontend/js/atlas-life.js:383 |
 | `atlasTailBend` | frontend/js/atlas-life.js:134 |
@@ -30611,7 +30611,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24707)
+## Tests (24710)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -30760,6 +30760,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_masculine_1607.py | 10 |
 | tests/test_atlas_micro.py | 11 |
 | tests/test_atlas_morph_1709.py | 6 |
+| tests/test_atlas_morph_tick_rest_idle.py | 3 |
 | tests/test_atlas_named_face_l_ui_101.py | 3 |
 | tests/test_atlas_rest_1402.py | 10 |
 | tests/test_atlas_rest_beat_l184.py | 3 |
