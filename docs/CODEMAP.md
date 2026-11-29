@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9313, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12508, test files 3375, tests 25475, plan headings 697, app scripts 33, boot scripts 42, script files 438.
+Counts: frontend functions 9313, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12508, test files 3375, tests 25476, plan headings 697, app scripts 33, boot scripts 42, script files 438.
 
 ## Frontend functions (9313)
 
@@ -15360,9 +15360,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/logs/stats` | GET | `server_log_stats` | src/tessellate/api/routes_settings_logs.py:120 |
 | `/logs/stream` | GET | `stream_server_logs` | src/tessellate/api/routes_settings_logs.py:148 |
 | `/make-all-private` | POST | `make_all_private` | src/tessellate/api/routes_entries.py:936 |
-| `/maps/from-note/{note_id}` | POST | `map_from_note` | src/tessellate/api/routes_map_from_notes.py:474 |
-| `/maps/from-notes` | POST | `map_from_notes` | src/tessellate/api/routes_map_from_notes.py:286 |
-| `/maps/from-text` | POST | `map_from_text` | src/tessellate/api/routes_map_from_notes.py:502 |
+| `/maps/from-note/{note_id}` | POST | `map_from_note` | src/tessellate/api/routes_map_from_notes.py:473 |
+| `/maps/from-notes` | POST | `map_from_notes` | src/tessellate/api/routes_map_from_notes.py:287 |
+| `/maps/from-text` | POST | `map_from_text` | src/tessellate/api/routes_map_from_notes.py:501 |
 | `/mcp` | GET | `mcp_get` | src/tessellate/api/routes_mcp.py:131 |
 | `/mcp` | POST | `mcp_post` | src/tessellate/api/routes_mcp.py:98 |
 | `/mcp-clients` | GET | `list_clients` | src/tessellate/api/routes_mcp.py:144 |
@@ -25657,26 +25657,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `MapFromNotes` | src/tessellate/api/routes_map_from_notes.py:275 |
-| `MapFromText` | src/tessellate/api/routes_map_from_notes.py:496 |
-| `_MapTree` | src/tessellate/api/routes_map_from_notes.py:73 |
-| `_alphabetical_runs` | src/tessellate/api/routes_map_from_notes.py:209 |
+| `MapFromNotes` | src/tessellate/api/routes_map_from_notes.py:276 |
+| `MapFromText` | src/tessellate/api/routes_map_from_notes.py:495 |
+| `_MapTree` | src/tessellate/api/routes_map_from_notes.py:74 |
+| `_alphabetical_runs` | src/tessellate/api/routes_map_from_notes.py:210 |
 | `_clip` | src/tessellate/api/routes_map_from_notes.py:371 |
-| `_commonest_tag` | src/tessellate/api/routes_map_from_notes.py:203 |
-| `_group_by_shared_tag` | src/tessellate/api/routes_map_from_notes.py:188 |
+| `_commonest_tag` | src/tessellate/api/routes_map_from_notes.py:204 |
+| `_group_by_shared_tag` | src/tessellate/api/routes_map_from_notes.py:189 |
 | `_hang_topic` | src/tessellate/api/routes_map_from_notes.py:406 |
-| `_key_category` | src/tessellate/api/routes_map_from_notes.py:69 |
+| `_key_category` | src/tessellate/api/routes_map_from_notes.py:70 |
 | `_outline_line` | src/tessellate/api/routes_map_from_notes.py:394 |
 | `_outline_lines` | src/tessellate/api/routes_map_from_notes.py:415 |
 | `_paragraph_topics` | src/tessellate/api/routes_map_from_notes.py:384 |
 | `_topic_text` | src/tessellate/api/routes_map_from_notes.py:375 |
-| `_weight` | src/tessellate/api/routes_map_from_notes.py:239 |
-| `build_tree` | src/tessellate/api/routes_map_from_notes.py:224 |
-| `layout_both_sides` | src/tessellate/api/routes_map_from_notes.py:243 |
-| `map_from_note` | src/tessellate/api/routes_map_from_notes.py:475 |
+| `_weight` | src/tessellate/api/routes_map_from_notes.py:240 |
+| `build_tree` | src/tessellate/api/routes_map_from_notes.py:225 |
+| `layout_both_sides` | src/tessellate/api/routes_map_from_notes.py:244 |
+| `map_from_note` | src/tessellate/api/routes_map_from_notes.py:474 |
 | `map_from_note_entry` | src/tessellate/api/routes_map_from_notes.py:452 |
-| `map_from_notes` | src/tessellate/api/routes_map_from_notes.py:287 |
-| `map_from_text` | src/tessellate/api/routes_map_from_notes.py:503 |
+| `map_from_notes` | src/tessellate/api/routes_map_from_notes.py:288 |
+| `map_from_text` | src/tessellate/api/routes_map_from_notes.py:502 |
 | `note_outline` | src/tessellate/api/routes_map_from_notes.py:425 |
 
 ### src/tessellate/api/routes_map_suggest.py (21)
@@ -31985,7 +31985,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25475)
+## Tests (25476)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34563,7 +34563,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_reply_cards.py | 14 |
 | tests/test_reply_variety.py | 11 |
 | tests/test_repo_board_library.py | 7 |
-| tests/test_repo_boardwrites.py | 6 |
+| tests/test_repo_boardwrites.py | 7 |
 | tests/test_repo_bookmarks.py | 7 |
 | tests/test_repo_boundaries.py | 4 |
 | tests/test_repo_categories.py | 4 |

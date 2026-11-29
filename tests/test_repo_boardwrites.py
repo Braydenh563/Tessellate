@@ -84,3 +84,10 @@ def test_object_by_id_finds_a_board_object_or_none(session):
     row = whiteboard.add_row(session, WhiteboardObject(board_id=board.id, kind="topic", data="{}", x=0, y=0, z=1))
     assert whiteboard.object_by_id(session, row.id) is row
     assert whiteboard.object_by_id(session, row.id + 999) is None
+
+
+def test_add_row_takes_a_new_board_note_and_entry_finds_it(session):
+    board = whiteboard.add_row(session, Entry(content="# Map", is_board=True))
+    assert board.id is not None
+    assert whiteboard.entry(session, board.id) is board
+    assert whiteboard.entry(session, board.id + 999) is None
