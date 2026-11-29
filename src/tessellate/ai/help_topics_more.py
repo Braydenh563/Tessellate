@@ -213,7 +213,7 @@ MORE_TOPICS: list[dict] = [
             "Motion off, or Interface animations off, it only fades or "
             "stays put. Two seconds after your last move it can go still to save "
             "power: Motion at rest, in the same place, keeps it always alive, "
-            "alive on mains power only (the default), or still when idle. "
+            "alive on mains power only, or still when idle (the default). "
             "To keep it still, set Corner companion to Off in "
             "Settings, Appearance, Atlas and faces."
         ),
