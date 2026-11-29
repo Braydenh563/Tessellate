@@ -14,7 +14,6 @@
  "src/tessellate/ai/grounding.py::SentenceGrounder.__init__": 22,
  "src/tessellate/ai/inbox.py::type_candidates": 21,
  "src/tessellate/ai/janitor.py::_knn_match": 20,
- "src/tessellate/ai/lexical_filing.py::_tally": 23,
  "src/tessellate/ai/ollama_client.py::OllamaClient.chat_tools": 22,
  "src/tessellate/ai/skill_runner.py::_absorb": 22,
  "src/tessellate/ai/skills.py::verify_spec": 19,
