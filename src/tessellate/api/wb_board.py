@@ -730,9 +730,6 @@ def _store_board_background(entry: Entry, patch: BoardBackground) -> dict:
     return merged
 
 
-_is_link_sketch = whiteboard_repo.is_link_sketch
-
-
 class BoardOut(BaseModel):
     #: None is the one unnamed scratch board every notebook starts with.
     id: int | None

@@ -26732,14 +26732,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `BoardBackground` | src/tessellate/api/wb_board.py:582 |
-| `BoardCreate` | src/tessellate/api/wb_board.py:834 |
+| `BoardCreate` | src/tessellate/api/wb_board.py:831 |
 | `BoardLayer` | src/tessellate/api/wb_board.py:438 |
-| `BoardOut` | src/tessellate/api/wb_board.py:736 |
-| `BoardTypeMixin` | src/tessellate/api/wb_board.py:808 |
+| `BoardOut` | src/tessellate/api/wb_board.py:733 |
+| `BoardTypeMixin` | src/tessellate/api/wb_board.py:805 |
 | `_background_flags_and_grid` | src/tessellate/api/wb_board.py:655 |
 | `_background_paper` | src/tessellate/api/wb_board.py:670 |
 | `_board_background` | src/tessellate/api/wb_board.py:684 |
-| `_board_entry` | src/tessellate/api/wb_board.py:838 |
+| `_board_entry` | src/tessellate/api/wb_board.py:835 |
 | `_board_filter` | src/tessellate/api/wb_board.py:28 |
 | `_board_layers` | src/tessellate/api/wb_board.py:459 |
 | `_board_numbered` | src/tessellate/api/wb_board.py:395 |
