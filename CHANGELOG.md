@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Internal: 9 more over-limit functions are split into steps, each with a characterisation test written first (tool execution, mention links and backlinks, tidy proposals, entity pages, note counts, board history, path transforms and map branch candidates), so the complexity seed falls from 28 rows (score 536) to 19 (score 351); behaviour is unchanged (L-world-class-916).
 - Fixed: a folder import no longer drops the file path of the note imported just before a file that fails (L-world-class-922).
 - Internal: 12 more over-limit functions are split into steps, each with a characterisation test written first (category groups, job resume, board edit, skill validation, directory import, frozen-extras removal, facts, captions and others), so the complexity seed holds 28 rows with a combined score of 536 instead of 807; behaviour is unchanged (L-world-class-916).
 - Internal: seven more scripts (the whiteboard library, commands, format and interchange, Settings data, the answer kit and the Ask box) are wrapped so they no longer leak their private names into the shared scope; the global-name cap falls from 6,659 to 6,296 and behaviour is unchanged (L-world-class-913).
