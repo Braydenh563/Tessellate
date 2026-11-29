@@ -1456,6 +1456,15 @@ function dashMoreItems(entries) {
       run: () => flashEntry(last.id),
     });
   }
+  const drafts = (entries || []).filter((entry) => entry && entry.is_draft && !entry.is_deleted);
+  if (drafts.length) {
+    items.push({
+      label: `ph:pencil-simple-line Drafts: ${drafts.length} waiting`,
+      title: "Notes you saved as drafts, newest first, to finish later",
+      group: "resume",
+      run: () => openDrafts(),
+    });
+  }
   for (const link of recentSkillLinks()) {
     // The full name is in the title; the row says when it last ran, which is
     // the question asked before spending a model call (INBOX 60).

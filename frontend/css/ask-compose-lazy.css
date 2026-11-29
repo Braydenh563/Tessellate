@@ -340,6 +340,13 @@
   margin-bottom: var(--space-3);
   font-size: var(--text-sm);
 }
+/* A finger's chip is `--target-min` tall (the `.chip-interactive::after` overhang), so
+   wrapped rows keep that much apart or the next row's overhang cuts a chip to 35px. */
+@media (pointer: coarse) {
+  .ask-threads {
+    row-gap: calc(var(--target-min) - 1.5rem);
+  }
+}
 .ask-threads .graph-filter-chip {
   gap: var(--space-1);
   max-width: 100%;
