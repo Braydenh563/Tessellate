@@ -180,15 +180,17 @@ def _meaning_alike(names: list[str]) -> dict[tuple[int, int], float]:
     return out
 
 
-@router.get("/tidy-proposals")
-def tidy_proposals(session: Session = Depends(get_session)) -> dict:
-    """Merges and removals the librarian proposes; nothing is changed here."""
-    categories = categories_repo.all_rows(session)
-    counts = vision_repo.counts_by_category(session)
-    dismissed = set(deps.get_config().get_preference(TIDY_DISMISSED_PREF, []) or [])
-    renamed = _renamed_by_person(session)
-    usable = [c for c in categories if c.name != manager.UNCATEGORISED]
-    meaning = _meaning_alike([c.name for c in usable])
+def _merge_pair(a, b, counts: dict, renamed: set[int]) -> tuple | None:
+    """(keep, merge) for two categories: the larger is kept, a person's rename is never merged away, None when both are."""
+    keep, merge = (a, b) if counts.get(a.id, 0) >= counts.get(b.id, 0) else (b, a)
+    if merge.id in renamed:
+        if keep.id in renamed:
+            return None
+        keep, merge = merge, keep
+    return keep, merge
+
+
+def _merge_proposals(usable: list, counts: dict, dismissed: set, renamed: set[int], meaning: dict) -> list[dict]:
     merges = []
     for i, a in enumerate(usable):
         for j in range(i + 1, len(usable)):
@@ -201,11 +203,10 @@ def tidy_proposals(session: Session = Depends(get_session)) -> dict:
             close = meaning.get((i, j), 0.0)
             if ratio < NAME_RATIO and close < 0.92:
                 continue
-            keep, merge = (a, b) if counts.get(a.id, 0) >= counts.get(b.id, 0) else (b, a)
-            if merge.id in renamed:
-                if keep.id in renamed:
-                    continue
-                keep, merge = merge, keep
+            pair = _merge_pair(a, b, counts, renamed)
+            if pair is None:
+                continue
+            keep, merge = pair
             why = f"names alike ({round(ratio * 100)}%)" if ratio >= NAME_RATIO else f"names mean the same ({round(close * 100)}%)"
             merges.append(
                 {
@@ -214,6 +215,19 @@ def tidy_proposals(session: Session = Depends(get_session)) -> dict:
                     "why": why,
                 }
             )
+    return merges
+
+
+@router.get("/tidy-proposals")
+def tidy_proposals(session: Session = Depends(get_session)) -> dict:
+    """Merges and removals the librarian proposes; nothing is changed here."""
+    categories = categories_repo.all_rows(session)
+    counts = vision_repo.counts_by_category(session)
+    dismissed = set(deps.get_config().get_preference(TIDY_DISMISSED_PREF, []) or [])
+    renamed = _renamed_by_person(session)
+    usable = [c for c in categories if c.name != manager.UNCATEGORISED]
+    meaning = _meaning_alike([c.name for c in usable])
+    merges = _merge_proposals(usable, counts, dismissed, renamed, meaning)
     cutoff = utcnow() - timedelta(days=EMPTY_DAYS)
     empty = [
         {"id": c.id, "name": c.name, "created_at": c.created_at.isoformat()}

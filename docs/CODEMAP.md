@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12557, test files 3393, tests 25590, plan headings 697, app scripts 33, boot scripts 42, script files 438.
+Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12565, test files 3396, tests 25606, plan headings 697, app scripts 33, boot scripts 42, script files 438.
 
 ## Frontend functions (9322)
 
@@ -15139,7 +15139,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/change-password` | POST | `change_password` | src/tessellate/api/routes_auth.py:1787 |
 | `/changelog` | GET | `changelog` | src/tessellate/api/app.py:1884 |
 | `/changes` | GET | `entry_changes` | src/tessellate/api/routes_entries.py:510 |
-| `/charts/question` | POST | `chart_for_question` | src/tessellate/api/routes_vision.py:388 |
+| `/charts/question` | POST | `chart_for_question` | src/tessellate/api/routes_vision.py:402 |
 | `/chat-model` | POST | `set_chat_model` | src/tessellate/api/routes_models.py:1091 |
 | `/check` | GET | `check_for_update` | src/tessellate/api/routes_update.py:602 |
 | `/check-syntax` | POST | `check_syntax` | src/tessellate/api/routes_documents.py:386 |
@@ -15420,7 +15420,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/merge` | POST | `merge_notes` | src/tessellate/api/routes_duplicates.py:136 |
 | `/merge` | POST | `merge_tags` | src/tessellate/api/routes_tags.py:84 |
 | `/merges/accept` | POST | `accept_merge` | src/tessellate/api/routes_inbox.py:132 |
-| `/merges/{undo_id}/undo` | POST | `undo_merge_route` | src/tessellate/api/routes_entities.py:380 |
+| `/merges/{undo_id}/undo` | POST | `undo_merge_route` | src/tessellate/api/routes_entities.py:391 |
 | `/mermaid-frame` | GET | `mermaid_frame` | src/tessellate/api/app.py:1826 |
 | `/models/{size}` | DELETE | `remove_model` | src/tessellate/api/routes_voice.py:68 |
 | `/modes` | GET | `list_modes` | src/tessellate/api/routes_chat_meta.py:132 |
@@ -15625,9 +15625,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/tensions/dismiss` | POST | `dismiss_tension` | src/tessellate/api/routes_entries_relations.py:441 |
 | `/tensions/known` | GET | `known_tensions` | src/tessellate/api/routes_entries_relations.py:366 |
 | `/tensions/reopen` | POST | `reopen_tension` | src/tessellate/api/routes_entries_relations.py:468 |
-| `/tidy-proposals` | GET | `tidy_proposals` | src/tessellate/api/routes_vision.py:183 |
-| `/tidy-proposals/dismiss` | POST | `dismiss_tidy` | src/tessellate/api/routes_vision.py:231 |
-| `/tidy-proposals/undismiss` | POST | `undismiss_tidy` | src/tessellate/api/routes_vision.py:243 |
+| `/tidy-proposals` | GET | `tidy_proposals` | src/tessellate/api/routes_vision.py:221 |
+| `/tidy-proposals/dismiss` | POST | `dismiss_tidy` | src/tessellate/api/routes_vision.py:245 |
+| `/tidy-proposals/undismiss` | POST | `undismiss_tidy` | src/tessellate/api/routes_vision.py:257 |
 | `/title` | POST | `draft_title` | src/tessellate/api/routes_drafts.py:249 |
 | `/today-line` | GET | `today_line` | src/tessellate/api/routes_insights.py:487 |
 | `/tools` | GET | `list_tools` | src/tessellate/api/routes_chat_meta.py:153 |
@@ -15732,9 +15732,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{document_id}/revisions/{revision_id}/restore` | POST | `restore_document_revision` | src/tessellate/api/routes_documents.py:1436 |
 | `/{document_id}/suggest-title` | POST | `suggest_document_title` | src/tessellate/api/routes_documents.py:1298 |
 | `/{document_id}/unarchive` | PUT | `unarchive_document` | src/tessellate/api/routes_documents.py:894 |
-| `/{entity_id}` | GET | `entity_page` | src/tessellate/api/routes_entities.py:96 |
-| `/{entity_id}` | PATCH | `patch_entity` | src/tessellate/api/routes_entities.py:335 |
-| `/{entity_id}/merge` | POST | `merge_into` | src/tessellate/api/routes_entities.py:368 |
+| `/{entity_id}` | GET | `entity_page` | src/tessellate/api/routes_entities.py:136 |
+| `/{entity_id}` | PATCH | `patch_entity` | src/tessellate/api/routes_entities.py:346 |
+| `/{entity_id}/merge` | POST | `merge_into` | src/tessellate/api/routes_entities.py:379 |
 | `/{entry_id}` | DELETE | `delete_entry` | src/tessellate/api/routes_entries.py:791 |
 | `/{entry_id}` | GET | `get_entry` | src/tessellate/api/routes_entries.py:607 |
 | `/{entry_id}` | PUT | `update_entry` | src/tessellate/api/routes_entries.py:722 |
@@ -15807,7 +15807,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12557)
+## Backend modules (12565)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -23135,33 +23135,37 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `_path_between` | src/tessellate/ai/tools/tool_path.py:19 |
 
-### src/tessellate/ai/tools/tool_read.py (24)
+### src/tessellate/ai/tools/tool_read.py (28)
 
 | Name | File:line |
 |---|---|
-| `_calculate` | src/tessellate/ai/tools/tool_read.py:826 |
-| `_check_answer` | src/tessellate/ai/tools/tool_read.py:858 |
+| `_calculate` | src/tessellate/ai/tools/tool_read.py:836 |
+| `_check_answer` | src/tessellate/ai/tools/tool_read.py:868 |
+| `_count_by_category` | src/tessellate/ai/tools/tool_read.py:681 |
+| `_count_in_category` | src/tessellate/ai/tools/tool_read.py:668 |
 | `_count_notes` | src/tessellate/ai/tools/tool_read.py:598 |
+| `_count_scoped` | src/tessellate/ai/tools/tool_read.py:632 |
+| `_count_tagged` | src/tessellate/ai/tools/tool_read.py:647 |
 | `_find_similar_notes` | src/tessellate/ai/tools/tool_read.py:395 |
-| `_get_current_time` | src/tessellate/ai/tools/tool_read.py:782 |
+| `_get_current_time` | src/tessellate/ai/tools/tool_read.py:792 |
 | `_get_note_tool` | src/tessellate/ai/tools/tool_read.py:85 |
 | `_graph_neighbours` | src/tessellate/ai/tools/tool_read.py:145 |
 | `_graph_summary` | src/tessellate/ai/tools/tool_read.py:112 |
-| `_list_categories` | src/tessellate/ai/tools/tool_read.py:693 |
+| `_list_categories` | src/tessellate/ai/tools/tool_read.py:703 |
 | `_list_notes` | src/tessellate/ai/tools/tool_read.py:549 |
-| `_list_tags` | src/tessellate/ai/tools/tool_read.py:719 |
+| `_list_tags` | src/tessellate/ai/tools/tool_read.py:729 |
 | `_named` | src/tessellate/ai/tools/tool_read.py:28 |
-| `_notebook_overview` | src/tessellate/ai/tools/tool_read.py:741 |
+| `_notebook_overview` | src/tessellate/ai/tools/tool_read.py:751 |
 | `_notebook_structure` | src/tessellate/ai/tools/tool_read.py:424 |
-| `_propose_act` | src/tessellate/ai/tools/tool_read.py:867 |
-| `_read_text` | src/tessellate/ai/tools/tool_read.py:846 |
+| `_propose_act` | src/tessellate/ai/tools/tool_read.py:877 |
+| `_read_text` | src/tessellate/ai/tools/tool_read.py:856 |
 | `_related_notes` | src/tessellate/ai/tools/tool_read.py:339 |
 | `_scope_filters` | src/tessellate/ai/tools/tool_read.py:502 |
 | `_scope_label` | src/tessellate/ai/tools/tool_read.py:537 |
-| `_search_help` | src/tessellate/ai/tools/tool_read.py:764 |
+| `_search_help` | src/tessellate/ai/tools/tool_read.py:774 |
 | `_search_notes` | src/tessellate/ai/tools/tool_read.py:34 |
 | `_suggested_neighbours` | src/tessellate/ai/tools/tool_read.py:238 |
-| `_summarize_notes` | src/tessellate/ai/tools/tool_read.py:885 |
+| `_summarize_notes` | src/tessellate/ai/tools/tool_read.py:895 |
 | `_walk_neighbourhood` | src/tessellate/ai/tools/tool_read.py:302 |
 
 ### src/tessellate/ai/tools/tool_run.py (11)
@@ -24957,31 +24961,33 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `ReadBody` | src/tessellate/api/routes_editor.py:23 |
 | `read` | src/tessellate/api/routes_editor.py:35 |
 
-### src/tessellate/api/routes_entities.py (21)
+### src/tessellate/api/routes_entities.py (23)
 
 | Name | File:line |
 |---|---|
-| `EntityPatch` | src/tessellate/api/routes_entities.py:329 |
-| `MergeInto` | src/tessellate/api/routes_entities.py:364 |
-| `_changes` | src/tessellate/api/routes_entities.py:278 |
-| `_claim_row` | src/tessellate/api/routes_entities.py:238 |
-| `_claims` | src/tessellate/api/routes_entities.py:254 |
-| `_found_by` | src/tessellate/api/routes_entities.py:232 |
+| `EntityPatch` | src/tessellate/api/routes_entities.py:340 |
+| `MergeInto` | src/tessellate/api/routes_entities.py:375 |
+| `_changes` | src/tessellate/api/routes_entities.py:289 |
+| `_claim_row` | src/tessellate/api/routes_entities.py:249 |
+| `_claims` | src/tessellate/api/routes_entities.py:265 |
+| `_found_by` | src/tessellate/api/routes_entities.py:243 |
 | `_hit` | src/tessellate/api/routes_entities.py:83 |
-| `_linked_notes` | src/tessellate/api/routes_entities.py:290 |
+| `_linked_notes` | src/tessellate/api/routes_entities.py:301 |
 | `_live` | src/tessellate/api/routes_entities.py:56 |
-| `_names_line` | src/tessellate/api/routes_entities.py:172 |
-| `_open_items` | src/tessellate/api/routes_entities.py:181 |
-| `_prose` | src/tessellate/api/routes_entities.py:226 |
+| `_mention_rows` | src/tessellate/api/routes_entities.py:96 |
+| `_names_line` | src/tessellate/api/routes_entities.py:183 |
+| `_open_items` | src/tessellate/api/routes_entities.py:192 |
+| `_prose` | src/tessellate/api/routes_entities.py:237 |
+| `_related_rows` | src/tessellate/api/routes_entities.py:122 |
 | `_row` | src/tessellate/api/routes_entities.py:46 |
-| `_timeline` | src/tessellate/api/routes_entities.py:204 |
+| `_timeline` | src/tessellate/api/routes_entities.py:215 |
 | `_visible_ids` | src/tessellate/api/routes_entities.py:42 |
-| `entity_page` | src/tessellate/api/routes_entities.py:97 |
+| `entity_page` | src/tessellate/api/routes_entities.py:137 |
 | `list_entities` | src/tessellate/api/routes_entities.py:69 |
-| `merge_into` | src/tessellate/api/routes_entities.py:369 |
-| `names_in_note` | src/tessellate/api/routes_entities.py:310 |
-| `patch_entity` | src/tessellate/api/routes_entities.py:336 |
-| `undo_merge_route` | src/tessellate/api/routes_entities.py:381 |
+| `merge_into` | src/tessellate/api/routes_entities.py:380 |
+| `names_in_note` | src/tessellate/api/routes_entities.py:321 |
+| `patch_entity` | src/tessellate/api/routes_entities.py:347 |
+| `undo_merge_route` | src/tessellate/api/routes_entities.py:392 |
 
 ### src/tessellate/api/routes_entries.py (57)
 
@@ -26562,33 +26568,35 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `units` | src/tessellate/api/routes_utilities.py:33 |
 | `work` | src/tessellate/api/routes_utilities.py:27 |
 
-### src/tessellate/api/routes_vision.py (23)
+### src/tessellate/api/routes_vision.py (25)
 
 | Name | File:line |
 |---|---|
-| `ChartQuestion` | src/tessellate/api/routes_vision.py:363 |
-| `DismissBody` | src/tessellate/api/routes_vision.py:226 |
-| `_bucket` | src/tessellate/api/routes_vision.py:308 |
-| `_buckets` | src/tessellate/api/routes_vision.py:319 |
+| `ChartQuestion` | src/tessellate/api/routes_vision.py:377 |
+| `DismissBody` | src/tessellate/api/routes_vision.py:240 |
+| `_bucket` | src/tessellate/api/routes_vision.py:322 |
+| `_buckets` | src/tessellate/api/routes_vision.py:333 |
 | `_live_notes` | src/tessellate/api/routes_vision.py:61 |
 | `_meaning_alike` | src/tessellate/api/routes_vision.py:155 |
+| `_merge_pair` | src/tessellate/api/routes_vision.py:183 |
+| `_merge_proposals` | src/tessellate/api/routes_vision.py:193 |
 | `_norm` | src/tessellate/api/routes_vision.py:140 |
 | `_pair_key` | src/tessellate/api/routes_vision.py:146 |
-| `_period` | src/tessellate/api/routes_vision.py:259 |
+| `_period` | src/tessellate/api/routes_vision.py:273 |
 | `_renamed_by_person` | src/tessellate/api/routes_vision.py:150 |
-| `_time_counts` | src/tessellate/api/routes_vision.py:335 |
-| `_top_twenty` | src/tessellate/api/routes_vision.py:330 |
+| `_time_counts` | src/tessellate/api/routes_vision.py:349 |
+| `_top_twenty` | src/tessellate/api/routes_vision.py:344 |
 | `accept_filing` | src/tessellate/api/routes_vision.py:99 |
-| `chart_for_question` | src/tessellate/api/routes_vision.py:389 |
-| `count_notes` | src/tessellate/api/routes_vision.py:347 |
-| `dismiss_tidy` | src/tessellate/api/routes_vision.py:232 |
+| `chart_for_question` | src/tessellate/api/routes_vision.py:403 |
+| `count_notes` | src/tessellate/api/routes_vision.py:361 |
+| `dismiss_tidy` | src/tessellate/api/routes_vision.py:246 |
 | `most_opened` | src/tessellate/api/routes_vision.py:117 |
-| `parse_chart_question` | src/tessellate/api/routes_vision.py:281 |
-| `question_chart` | src/tessellate/api/routes_vision.py:370 |
+| `parse_chart_question` | src/tessellate/api/routes_vision.py:295 |
+| `question_chart` | src/tessellate/api/routes_vision.py:384 |
 | `review_filter` | src/tessellate/api/routes_vision.py:73 |
 | `review_queue` | src/tessellate/api/routes_vision.py:90 |
-| `tidy_proposals` | src/tessellate/api/routes_vision.py:184 |
-| `undismiss_tidy` | src/tessellate/api/routes_vision.py:244 |
+| `tidy_proposals` | src/tessellate/api/routes_vision.py:222 |
+| `undismiss_tidy` | src/tessellate/api/routes_vision.py:258 |
 
 ### src/tessellate/api/routes_voice.py (6)
 
@@ -32058,7 +32066,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25590)
+## Tests (25606)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32411,6 +32419,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_char_board_edit_item.py | 6 |
 | tests/test_char_caption_media_errors.py | 5 |
 | tests/test_char_categories_ai_groups.py | 7 |
+| tests/test_char_count_notes.py | 5 |
+| tests/test_char_entity_page.py | 5 |
 | tests/test_char_execute_tool.py | 11 |
 | tests/test_char_extras_frozen_remove.py | 6 |
 | tests/test_char_facts_run.py | 7 |
@@ -32420,6 +32430,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_char_run_skill_validate.py | 6 |
 | tests/test_char_skill_absorb.py | 7 |
 | tests/test_char_static_precompressed.py | 5 |
+| tests/test_char_tidy_proposals.py | 6 |
 | tests/test_char_tidy_similar_categories.py | 5 |
 | tests/test_char_turn_messages.py | 7 |
 | tests/test_characters_lazy.py | 5 |
