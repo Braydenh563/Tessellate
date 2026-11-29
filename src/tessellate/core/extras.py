@@ -1905,6 +1905,13 @@ def _run_uninstall(extra: Extra) -> None:
 _REQUIREMENT_EXTRAS_RE = re.compile(r"\[[^\]]*\]")
 
 
+def _bundle_root() -> Path:
+    """The repo root from source, the packaged app's bundle root when frozen (see `_requirements_path`)."""
+    if getattr(sys, "frozen", False):
+        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
+    return Path(__file__).resolve().parents[3]
+
+
 def _requirements_path() -> Path:
     """`requirements.txt`, from a checkout or from the packaged app's bundle.
 
@@ -1914,9 +1921,7 @@ def _requirements_path() -> Path:
     pull a numpy or a tokenizers the rest of the app was never built against.
     Both specs bundle the file at the root, beside alembic.ini.
     """
-    if getattr(sys, "frozen", False):
-        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent)) / "requirements.txt"
-    return Path(__file__).resolve().parents[3] / "requirements.txt"
+    return _bundle_root() / "requirements.txt"
 
 
 #: Each pip extra's version bounds (L-world-class-320, SECURITY.md T23):
@@ -1925,10 +1930,12 @@ def _requirements_path() -> Path:
 #: the next major, or the next minor for a 0.x project, as requirements.txt
 #: caps its own; fastembed's bound is requirements.txt's. A constraint, not
 #: a requirement, so it bounds the package wherever it is pulled in and the
-#: extra's `packages` stay names. Hashes are L-world-class-691.
+#: extra's `packages` stay names. The hashed locks (L-world-class-691,
+#: requirements/extras, scripts/lock_extras.py) are resolved against them.
 EXTRA_BOUNDS = (
     "pypdfium2>=5.15,<6",
     "Pillow>=13.0,<14",
+    "onnxruntime>=1.32,<2",
     "faster-whisper>=1.2,<2",
     "pywebview>=6.2,<7",
     "pystray>=0.19.5,<0.20",
@@ -1940,6 +1947,12 @@ EXTRA_BOUNDS = (
     "sentence-transformers>=6.3,<7",
     "torch>=2.15,<3",
 )
+
+
+def _lock_path(extra: Extra) -> Path:
+    """The hashed lock `scripts/lock_extras.py` wrote for this extra (L-world-class-691), beside
+    requirements.txt in a checkout and in the packaged bundle."""
+    return _bundle_root() / "requirements" / "extras" / f"{extra.id}.txt"
 
 
 def _constraints_copy(req_path: Path) -> Path | None:
@@ -2094,6 +2107,11 @@ def _run_install(extra: Extra, reinstall: bool = False) -> None:
         req_path = _requirements_path()
         constraints_copy = _constraints_copy(req_path)
         constraint = ["-c", str(constraints_copy)] if constraints_copy else []
+        lock = _lock_path(extra)
+        if not lock.is_file():
+            _state.outcome = "failed"
+            _state.step = f"The install list for {extra.label} is missing from this build, so nothing was installed."
+            return
 
         command = [
             *pip_base,
@@ -2111,7 +2129,12 @@ def _run_install(extra: Extra, reinstall: bool = False) -> None:
             # 2 GB), kept after a finished install and after a stopped one.
             "--no-cache-dir",
             *_frozen_target_args(),
-            *extra.packages,
+            # Every package, with its dependencies, comes from the lock and must match its hashes
+            # (L-world-class-691): a file swapped on the index after the lock was written fails here.
+            "--require-hashes",
+            "--no-deps",
+            "-r",
+            str(lock),
             *constraint,
         ]
         _state.step = f"pip install {' '.join(extra.packages)}"
