@@ -20,15 +20,18 @@ def test_night_run_exists_only_for_a_recorded_run(session):
     assert night.run_exists(session, run.id + 999) is False
 
 
-def test_resurface_score_by_id_is_the_row_or_none(session):
-    note = Entry(content="n")
-    session.add(note)
+def test_resurface_score_for_note_reads_by_entry_id_not_the_row_id(session):
+    # Why changed: the verb read the row's primary key (L-world-class-917); the
+    # first note has a score row whose id differs from its entry id.
+    skipped, note, other = Entry(content="a"), Entry(content="b"), Entry(content="c")
+    session.add_all([skipped, note, other])
     session.flush()
-    row = NoteScore(entry_id=note.id, score=0.5)
-    session.add(row)
+    session.add(NoteScore(id=note.id + 50, entry_id=note.id, score=0.5))
+    session.add(NoteScore(id=skipped.id, entry_id=other.id, score=0.1))
     session.flush()
-    assert resurface.score_by_id(session, row.id) is row
-    assert resurface.score_by_id(session, row.id + 999) is None
+    row = resurface.score_for_note(session, note.id)
+    assert row is not None and row.score == 0.5
+    assert resurface.score_for_note(session, skipped.id) is None
 
 
 def test_create_owner_adds_the_user_and_leaves_the_commit_to_the_caller(session):

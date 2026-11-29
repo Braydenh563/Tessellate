@@ -31683,7 +31683,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `score_by_id` | src/tessellate/repo/resurface.py:13 |
+| `score_for_note` | src/tessellate/repo/resurface.py:14 |
 
 ### src/tessellate/repo/spaces.py (16)
 

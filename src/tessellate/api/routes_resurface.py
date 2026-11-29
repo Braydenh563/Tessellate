@@ -30,7 +30,7 @@ def _card(session: Session, entry) -> dict:  # noqa: ANN001
     links, never opened" is checkable, "0.82" is not.
     """
     content = manager_text.readable_content(entry)
-    row = resurface_repo.score_by_id(session, entry.id)
+    row = resurface_repo.score_for_note(session, entry.id)
     return {
         "id": entry.id,
         # A note that never wrote itself a heading still needs a label: most
@@ -147,7 +147,7 @@ def ranked(
     entries = resurface.ranked(session, limit=limit)
     rows = []
     for entry in entries:
-        row = resurface_repo.score_by_id(session, entry.id)
+        row = resurface_repo.score_for_note(session, entry.id)
         rows.append({"id": entry.id, "reason": _reason(row)})
     return {"items": rows}
 

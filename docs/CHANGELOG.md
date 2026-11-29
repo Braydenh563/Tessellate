@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Fixed: the resurfacing card now reads a note's score by the note's id, not the score row's own id (L-world-class-917).
 - Internal: the last 19 over-limit functions are split into steps, each with a characterisation test written first (searxng start, document reading and viewing, skill checks, map nodes and maps from notes, category splits, board references, hop reasons, the greeting, front matter, the embedding swap, OCR regions, graph expansion, the SearXNG target, the notes list, the document AI edit and batch node moves), so the complexity seed falls from 19 rows (score 351) to 0; behaviour is unchanged (L-world-class-916).
 - Internal: seven more scripts (reveal targets, the tag manager, the welcome tour, the Clock panel and utility tools, the note card, the first steps and the Notes rail spy) are wrapped so they no longer leak their private names into the shared scope; the global-name cap falls from 6,296 to 6,186 (L-world-class-921).
 - Internal: 9 more over-limit functions are split into steps, each with a characterisation test written first (tool execution, mention links and backlinks, tidy proposals, entity pages, note counts, board history, path transforms and map branch candidates), so the complexity seed falls from 28 rows (score 536) to 19 (score 351); behaviour is unchanged (L-world-class-916).
