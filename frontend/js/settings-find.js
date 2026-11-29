@@ -159,10 +159,8 @@
     //: A slice of a few ms; the vocabulary and meanings are the next (`settingRowsWarm.words`). Appearance read whole
     //: was 118 ms at 4x CPU, on the arrow key after the pane's first visit (ui-sweeps/handlerlag.js, L-world-class-621).
     const rows = settingRowsScan.pane(pane, performance.now() + 6);
-    if (rows) {
-      settingRowsScan.panes.set(pane, rows);
-      settingRowsWarm.words = { pane, rows };
-    }
+    //: The vocabulary and meanings are the next slice (`settingRowsWarm.words`), not this one.
+    if (rows) { settingRowsScan.panes.set(pane, rows); settingRowsWarm.words = { pane, rows }; }
     settingIdle(settingRowsWarm);
   }
   //: Started when Settings opens and when the box is focused, and again (`settingRowsWarmSoon`, called by the

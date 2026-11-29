@@ -6194,6 +6194,11 @@ def test_a_dot_on_the_graph_answers_with_its_hover_card():
     assert "gcHoverCardFrame(s);" in canvas
     rule = css[css.index(".graph-hovercard {") :].split("}")[0]
     assert "backdrop-filter" not in rule and "var(--modal-bg-opaque)" in rule
+    # The card may be closed and switched off (DESIGN.md): the X is its one live part.
+    assert "gcHoverCardDismiss" in canvas and '"Hide this card"' in canvas
+    assert "pointer-events: auto;" in css[css.index(".graph-hovercard-close {") :].split("}")[0]
+    assert "pointer-events: none;" in rule
+    assert "gcHoverCardOn(s)" in canvas and 'id="graph-card-on"' in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 
 
 def test_ghost_topics_are_one_lazy_layer_with_four_keys():
@@ -8336,3 +8341,50 @@ def test_an_agent_edit_in_the_open_document_is_the_card_s_press() -> None:
     assert "if (all === false) onReject();\n      else onAccept();" in review
     assert "onAccept: () => allow(false), onReject: decline" in consent
     assert "CM.state.EditorState.readOnly.from(f" in review
+
+
+def test_the_capture_strip_recipe_holds() -> None:
+    """The formatting strip's four rules (DESIGN.md, the toolbar with more tools than a row holds).
+
+    Reported on Capture: the menu opener a filled pill among bare buttons, Insert the first tool
+    behind More with room to spare, and a caret as tall as the three-line placeholder.
+    """
+    theme = (ROOT / "frontend" / "js" / "documents-cm-theme.js").read_text(encoding="utf-8")
+    placeholder = re.search(r'"\.cm-placeholder":\s*\{([^}]*)\}', theme)
+    assert placeholder and 'position: "absolute"' in placeholder.group(1), (
+        "a placeholder in the line's flow makes an empty line as tall as the placeholder"
+    )
+    css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    assert ".doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary)," in css, (
+        "the strip's menu opener must carry the disclosure rule's exclusions or that rule paints it as a pill"
+    )
+    docs = documents_text()
+    extras = docs[docs.index("function mountEditorToolbarExtras"):]
+    extras = extras[: extras.index("for (const menu of EDITOR_TOOLBAR_MENUS)")]
+    assert extras.index('"ph:plus Insert"') < extras.index("doc-toolbar-pair"), (
+        "the row folds from its end, so Insert must come before the Undo and Indent pairs"
+    )
+    assert "document.fonts?.ready?.then(fitDocToolbars)" in docs, "a late font must refit the strip"
+    #: The note's Live, Source and Read switch (L-documents-53) sat in the strip as a `.seg` well: 40px
+    #: tall beside 32px tools, every segment filled and the chosen one rimmed (the owner: a grey pill that
+    #: pushed Insert to a hidden line). In the strip it is the strip's own buttons, the chosen one in the
+    #: strip's one "on" (the accent edge and soft fill, as Bold pressed).
+    seg = _css_block("#note-toolbar > #entry-view-seg")
+    assert re.search(r"padding:\s*0", seg) and re.search(r"background:\s*transparent", seg), seg
+    rest = _css_block("#note-toolbar > #entry-view-seg > button:not([aria-pressed=\"true\"])")
+    assert re.search(r"background:\s*transparent", rest) and "box-shadow: none" in rest, rest
+    on = _css_block("#note-toolbar > #entry-view-seg > button[aria-pressed=\"true\"]")
+    assert "var(--accent-soft)" in on and "var(--accent)" in on and "box-shadow: none" in on, on
+
+
+def test_the_map_of_meaning_names_groups_and_draws_ties_with_one_recipe() -> None:
+    """Owner 2026-11-22: the Map of meaning is names, nearest-meaning ties and a fallback line, all from
+    the one projection route; the layout control carries its own help, and DESIGN.md indexes it."""
+    graph = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    canvas = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    assert "mapLinks" in graph and "gcDrawMeaningNames" in canvas
+    assert 'data-help-for="graph-layout-help"' in html and 'id="graph-layout-help"' in html
+    assert "The meaning map" in design and "gcDrawMeaningNames" in design
+    assert "mapLinks" not in canvas.replace("graphLate.mapLinks", "")  # one tie builder, in graph.js

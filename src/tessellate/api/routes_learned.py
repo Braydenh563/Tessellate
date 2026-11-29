@@ -24,7 +24,6 @@ from pydantic import BaseModel, Field, field_validator
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from tessellate.api import paging
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import facts, learning
@@ -157,11 +156,8 @@ def count_answer_verdicts(session: Session = Depends(get_session)) -> dict:
 @router.delete("/answer-verdicts")
 def clear_answer_verdicts(session: Session = Depends(get_session)) -> dict:
     """Settings' "Clear answers marked not right": every `wrong_answer` correction, no other kind (L225)."""
-    from tessellate.core.database import AuditLog
-
     ids = [row.id for row in learning.corrections(session, kind="wrong_answer")]
-    for row in session.scalars(select(AuditLog).where(AuditLog.id.in_(ids), AuditLog.action == "correction")):
-        session.delete(row)
+    audit_repo.delete_corrections(session, ids)
     session.commit()
     return {"removed": len(ids)}
 

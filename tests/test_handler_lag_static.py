@@ -232,5 +232,6 @@ def test_settings_search_builds_the_unbuilt_panes_before_the_first_key():
     # on the box (L-world-class-355). The warm builds one a slot, before it scans.
     body = read("settings-find.js").split("function settingRowsWarm()", 1)[1].split("\n  function ", 1)[0]
     build = body.index("SETTINGS_SECTIONS.some((name) => surfaceBuild(`settings-${name}`))")
+    # The scan takes a deadline since L-world-class-621 (a slice per idle slot); the order asserted is the same.
     assert build < body.index("settingRowsScan.pane(pane, ")
     assert "settingIdle(settingRowsWarm);\n      return;" in body[build:]

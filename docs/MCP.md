@@ -171,7 +171,7 @@ Only TestClient tests have run this; it needs a real client, so it runs on your 
 
 ## VS Code
 
-`tools/vscode/` is a small extension over the HTTP tool server. It searches your notes, saves a selection as a note, and offers the tool server to VS Code's own chat. Make a token in Settings, Tools it can use, then run Tessellate: Set tool server token. Its README covers installing it from the checkout.
+`editors/vscode/` is a small extension over the app and the HTTP tool server. It searches your notes and inserts a link or the text, saves a selection or a typed note, opens a note read only, and offers the tool server to VS Code's own chat (VS Code 1.101 or newer). Make a token in Settings, Tools it can use, then run Tessellate: Sign in with a token. Its README covers installing it from the checkout.
 
 ## Security model
 

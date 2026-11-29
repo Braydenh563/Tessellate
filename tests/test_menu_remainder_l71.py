@@ -46,8 +46,8 @@ def test_escape_leaves_a_selects_open_list_to_close_first() -> None:
 
 
 def test_answer_length_is_filled_when_notes_is_built() -> None:
-    chat = (JS / "chat.js").read_text(encoding="utf-8")
-    assert 'onSurface("notes", paint);' in chat and 'onSurface("chat", paint);' in chat
+    panel = (JS / "chat-model-panel.js").read_text(encoding="utf-8")  # the presets moved here from chat.js
+    assert 'onSurface("notes", paint);' in panel and 'onSurface("chat", paint);' in panel
 
 
 def test_the_zoom_list_is_as_wide_as_its_numbers() -> None:

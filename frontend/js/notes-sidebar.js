@@ -5,6 +5,24 @@
 // reads a return value.
 
 (() => {
+//: **A category row's press**: filter the list to it (clearing the Drafts and Favourites filters) and bring the
+//: list on screen. Lifted out of `drawSidebar` for the size cap; the row itself is still built there.
+function sidebarPickCategory(category) {
+  activeCategory = category;
+  draftsOnly = false; // exclusive with the Drafts filter below
+  favouritesOnly = false; // and with Favourites, for the same reason
+  // The list this filters lives in the "browse" sub-tab, and the sidebar
+  // is visible from all four, so picking a category while writing a note
+  // or asking a question filtered a list that was `display: none`, and the
+  // click appeared to do nothing at all. Reported. The same fix
+  // `flashEntry` already carries for jumping to a note, for the same
+  // reason: a sidebar that is always on screen must be able to bring the
+  // thing it controls on screen with it.
+  showNotesSection("browse");
+  renderSidebar();
+  renderEntries();
+}
+
 function drawSidebar() {
   // Categories + counts are derived from the loaded entries, the
   // simplest thing that works; no extra endpoint needed yet.
@@ -49,21 +67,7 @@ function drawSidebar() {
     badge.className = "count";
     badge.textContent = count;
     li.append(name, badge);
-    li.addEventListener("click", () => {
-      activeCategory = category;
-      draftsOnly = false; // exclusive with the Drafts filter below
-      favouritesOnly = false; // and with Favourites, for the same reason
-      // The list this filters lives in the "browse" sub-tab, and the sidebar
-      // is visible from all four, so picking a category while writing a note
-      // or asking a question filtered a list that was `display: none`, and the
-      // click appeared to do nothing at all. Reported. The same fix
-      // `flashEntry` already carries for jumping to a note, for the same
-      // reason: a sidebar that is always on screen must be able to bring the
-      // thing it controls on screen with it.
-      showNotesSection("browse");
-      renderSidebar();
-      renderEntries();
-    });
+    li.addEventListener("click", () => sidebarPickCategory(category));
 
     // Rename/delete for real categories only, "All" is a filter, and
     // Uncategorised is where notes land when a category goes away.
