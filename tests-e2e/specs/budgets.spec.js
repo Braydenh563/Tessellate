@@ -14,6 +14,8 @@ const { openApp, api } = require("../helpers");
 const measure = require("../budget-measure");
 
 const ROUNDS = 3;
+// The runner's trace snapshots the DOM around every action and adds main-thread CPU to what these budgets read (the Atlas idle spec: +140, +192, +174 ms/s over off with it, about +105 median over 12 samples without), so they read with it off, as tab-budgets and map-budgets do.
+test.use({ trace: "off", screenshot: "off", video: "off" });
 const WORDS = "the quick brown fox jumps over lazy dogs while writing notes about gardens budgets travel plans and reading lists".split(" ");
 
 let caps = {};

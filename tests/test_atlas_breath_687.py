@@ -66,7 +66,9 @@ def _duration(rule_start: str) -> float:
 
 def _run(body: str):
     swell = re.search(r"^const ATLAS_BREATH_SWELL = .*;$", LIFE, re.M).group(0)
-    script = swell + "\n" + _fn("atlasBreathFrame") + "\n" + body
+    # The curve table lives in avatars.js (every Web Animation names its ease there); take the real one.
+    curve = re.search(r"^  const NMB_CURVE = \{.*?^  \};", (ROOT / "frontend/js/avatars.js").read_text(), re.S | re.M).group(0)
+    script = curve + "\n" + swell + "\n" + _fn("atlasBreathFrame") + "\n" + body
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
     return json.loads(out)
 
