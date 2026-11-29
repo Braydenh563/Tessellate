@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9128, frontend ids 2861, CSS sections 531, backend routes 754, backend modules 11665, test files 3073, tests 24071, plan headings 692, app scripts 30, boot scripts 39, script files 421.
+Counts: frontend functions 9128, frontend ids 2861, CSS sections 531, backend routes 754, backend modules 11666, test files 3075, tests 24080, plan headings 692, app scripts 30, boot scripts 39, script files 421.
 
 ## Frontend functions (9128)
 
@@ -14913,12 +14913,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/export` | GET | `export_bookmarks` | src/tessellate/api/routes_bookmarks.py:112 |
 | `/export` | GET | `export_learned` | src/tessellate/api/routes_learned.py:207 |
 | `/export.ics` | GET | `export_ics` | src/tessellate/api/routes_reminders.py:414 |
-| `/export/backup` | GET | `export_backup` | src/tessellate/api/routes_settings_transfer.py:54 |
-| `/export/board-folder` | POST | `export_board_folder` | src/tessellate/api/routes_settings_transfer.py:321 |
-| `/export/csv` | GET | `export_csv` | src/tessellate/api/routes_settings_transfer.py:830 |
+| `/export/backup` | GET | `export_backup` | src/tessellate/api/routes_settings_transfer.py:55 |
+| `/export/board-folder` | POST | `export_board_folder` | src/tessellate/api/routes_settings_transfer.py:339 |
+| `/export/csv` | GET | `export_csv` | src/tessellate/api/routes_settings_transfer.py:848 |
 | `/export/folder` | GET | `export_notebook_folder` | src/tessellate/api/routes_import.py:290 |
-| `/export/json` | GET | `export_json` | src/tessellate/api/routes_settings_transfer.py:78 |
-| `/export/markdown` | GET | `export_markdown` | src/tessellate/api/routes_settings_transfer.py:215 |
+| `/export/json` | GET | `export_json` | src/tessellate/api/routes_settings_transfer.py:79 |
+| `/export/markdown` | GET | `export_markdown` | src/tessellate/api/routes_settings_transfer.py:222 |
 | `/extract/commit` | POST | `extract_commit` | src/tessellate/api/routes_entries.py:1103 |
 | `/extract/preview` | POST | `extract_preview` | src/tessellate/api/routes_entries.py:1057 |
 | `/extras` | GET | `list_extras` | src/tessellate/api/routes_settings_extras.py:19 |
@@ -15008,9 +15008,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/import/app/batches` | POST | `open_batch` | src/tessellate/api/routes_import.py:103 |
 | `/import/app/batches/{batch_id}` | DELETE | `drop_batch` | src/tessellate/api/routes_import.py:140 |
 | `/import/app/batches/{batch_id}` | POST | `add_to_batch` | src/tessellate/api/routes_import.py:118 |
-| `/import/directory` | POST | `import_directory` | src/tessellate/api/routes_settings_transfer.py:596 |
-| `/import/document` | POST | `import_document` | src/tessellate/api/routes_settings_transfer.py:723 |
-| `/import/markdown` | POST | `import_markdown` | src/tessellate/api/routes_settings_transfer.py:616 |
+| `/import/directory` | POST | `import_directory` | src/tessellate/api/routes_settings_transfer.py:614 |
+| `/import/document` | POST | `import_document` | src/tessellate/api/routes_settings_transfer.py:741 |
+| `/import/markdown` | POST | `import_markdown` | src/tessellate/api/routes_settings_transfer.py:634 |
 | `/import/reports/{report_id}` | GET | `import_report_page` | src/tessellate/api/routes_import.py:281 |
 | `/improve` | POST | `improve_writing` | src/tessellate/api/routes_entries.py:359 |
 | `/inspect` | POST | `inspect_model` | src/tessellate/api/routes_models.py:1047 |
@@ -15473,7 +15473,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (11665)
+## Backend modules (11666)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -20519,35 +20519,35 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_at_asking_place` | src/tessellate/ai/question_noise.py:864 |
-| `_context_slip` | src/tessellate/ai/question_noise.py:649 |
-| `_cosine` | src/tessellate/ai/question_noise.py:959 |
-| `_example_grams` | src/tessellate/ai/question_noise.py:969 |
-| `_is_spelt` | src/tessellate/ai/question_noise.py:780 |
-| `_join_asking` | src/tessellate/ai/question_noise.py:693 |
-| `_one_slip_from` | src/tessellate/ai/question_noise.py:931 |
+| `_at_asking_place` | src/tessellate/ai/question_noise.py:865 |
+| `_context_slip` | src/tessellate/ai/question_noise.py:650 |
+| `_cosine` | src/tessellate/ai/question_noise.py:960 |
+| `_example_grams` | src/tessellate/ai/question_noise.py:970 |
+| `_is_spelt` | src/tessellate/ai/question_noise.py:781 |
+| `_join_asking` | src/tessellate/ai/question_noise.py:694 |
+| `_one_slip_from` | src/tessellate/ai/question_noise.py:932 |
 | `_phrase_table` | src/tessellate/ai/question_noise.py:382 |
 | `_rating_words` | src/tessellate/ai/question_noise.py:163 |
-| `_real_word_slips` | src/tessellate/ai/question_noise.py:668 |
-| `_repair_by_speller` | src/tessellate/ai/question_noise.py:842 |
-| `_repair_late_space` | src/tessellate/ai/question_noise.py:729 |
-| `_repair_misspelt` | src/tessellate/ai/question_noise.py:786 |
-| `_repair_slang` | src/tessellate/ai/question_noise.py:749 |
-| `_repair_token` | src/tessellate/ai/question_noise.py:702 |
-| `_report_alternative` | src/tessellate/ai/question_noise.py:757 |
-| `_run_on_reading` | src/tessellate/ai/question_noise.py:810 |
+| `_real_word_slips` | src/tessellate/ai/question_noise.py:669 |
+| `_repair_by_speller` | src/tessellate/ai/question_noise.py:843 |
+| `_repair_late_space` | src/tessellate/ai/question_noise.py:730 |
+| `_repair_misspelt` | src/tessellate/ai/question_noise.py:787 |
+| `_repair_slang` | src/tessellate/ai/question_noise.py:750 |
+| `_repair_token` | src/tessellate/ai/question_noise.py:703 |
+| `_report_alternative` | src/tessellate/ai/question_noise.py:758 |
+| `_run_on_reading` | src/tessellate/ai/question_noise.py:811 |
 | `_small_talk_words` | src/tessellate/ai/question_noise.py:594 |
 | `_social_phrases` | src/tessellate/ai/question_noise.py:395 |
-| `_speller_may_read` | src/tessellate/ai/question_noise.py:774 |
-| `_speller_reading` | src/tessellate/ai/question_noise.py:825 |
+| `_speller_may_read` | src/tessellate/ai/question_noise.py:775 |
+| `_speller_reading` | src/tessellate/ai/question_noise.py:826 |
 | `_split` | src/tessellate/ai/question_noise.py:573 |
 | `_spoken_to_kind` | src/tessellate/ai/question_noise.py:426 |
 | `_strip_stray_tail` | src/tessellate/ai/question_noise.py:106 |
-| `_trigrams` | src/tessellate/ai/question_noise.py:954 |
+| `_trigrams` | src/tessellate/ai/question_noise.py:955 |
 | `_unstretched` | src/tessellate/ai/question_noise.py:232 |
-| `_vector_cosine` | src/tessellate/ai/question_noise.py:977 |
+| `_vector_cosine` | src/tessellate/ai/question_noise.py:978 |
 | `_without_filler` | src/tessellate/ai/question_noise.py:298 |
-| `_word_core` | src/tessellate/ai/question_noise.py:767 |
+| `_word_core` | src/tessellate/ai/question_noise.py:768 |
 | `_word_kinds` | src/tessellate/ai/question_noise.py:415 |
 | `addressed_kind` | src/tessellate/ai/question_noise.py:370 |
 | `allowance` | src/tessellate/ai/question_noise.py:511 |
@@ -20555,18 +20555,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `asks_archived` | src/tessellate/ai/question_noise.py:100 |
 | `asks_how` | src/tessellate/ai/question_noise.py:405 |
 | `asks_identity` | src/tessellate/ai/question_noise.py:351 |
-| `catching_up` | src/tessellate/ai/question_noise.py:1034 |
+| `catching_up` | src/tessellate/ai/question_noise.py:1035 |
 | `destretch` | src/tessellate/ai/question_noise.py:253 |
 | `drop_filler` | src/tessellate/ai/question_noise.py:321 |
 | `filler_subject` | src/tessellate/ai/question_noise.py:292 |
-| `guess_kind` | src/tessellate/ai/question_noise.py:984 |
-| `guided` | src/tessellate/ai/question_noise.py:908 |
+| `guess_kind` | src/tessellate/ai/question_noise.py:985 |
+| `guided` | src/tessellate/ai/question_noise.py:909 |
 | `is_filler` | src/tessellate/ai/question_noise.py:271 |
 | `media_kind` | src/tessellate/ai/question_noise.py:313 |
 | `nearest` | src/tessellate/ai/question_noise.py:529 |
 | `new_notes_as_newest` | src/tessellate/ai/question_noise.py:139 |
-| `repair` | src/tessellate/ai/question_noise.py:615 |
-| `router_words` | src/tessellate/ai/question_noise.py:892 |
+| `repair` | src/tessellate/ai/question_noise.py:616 |
+| `router_words` | src/tessellate/ai/question_noise.py:893 |
 | `slips_only` | src/tessellate/ai/question_noise.py:602 |
 | `social_kind` | src/tessellate/ai/question_noise.py:436 |
 | `strip_strays` | src/tessellate/ai/question_noise.py:148 |
@@ -24943,37 +24943,38 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `server_logs` | src/tessellate/api/routes_settings_logs.py:30 |
 | `stream_server_logs` | src/tessellate/api/routes_settings_logs.py:149 |
 
-### src/tessellate/api/routes_settings_transfer.py (27)
+### src/tessellate/api/routes_settings_transfer.py (28)
 
 | Name | File:line |
 |---|---|
-| `ImportDirectoryRequest` | src/tessellate/api/routes_settings_transfer.py:425 |
-| `_check_upload` | src/tessellate/api/routes_settings_transfer.py:254 |
-| `_copy_into` | src/tessellate/api/routes_settings_transfer.py:272 |
-| `_create_document_notes` | src/tessellate/api/routes_settings_transfer.py:805 |
-| `_export_rows` | src/tessellate/api/routes_settings_transfer.py:43 |
-| `_exported_created` | src/tessellate/api/routes_settings_transfer.py:368 |
-| `_import_directory_files` | src/tessellate/api/routes_settings_transfer.py:480 |
-| `_import_markdown_files` | src/tessellate/api/routes_settings_transfer.py:651 |
-| `_is_png` | src/tessellate/api/routes_settings_transfer.py:268 |
-| `_is_svg` | src/tessellate/api/routes_settings_transfer.py:264 |
-| `_keep_exported_state` | src/tessellate/api/routes_settings_transfer.py:385 |
-| `_link_imported` | src/tessellate/api/routes_settings_transfer.py:637 |
-| `_parse_frontmatter` | src/tessellate/api/routes_settings_transfer.py:391 |
-| `_run_directory_import` | src/tessellate/api/routes_settings_transfer.py:472 |
-| `_stream_and_close` | src/tessellate/api/routes_settings_transfer.py:313 |
-| `_upload_size` | src/tessellate/api/routes_settings_transfer.py:247 |
-| `_validated_import_directory` | src/tessellate/api/routes_settings_transfer.py:428 |
-| `build_board_folder` | src/tessellate/api/routes_settings_transfer.py:293 |
-| `build_markdown_export` | src/tessellate/api/routes_settings_transfer.py:152 |
-| `export_backup` | src/tessellate/api/routes_settings_transfer.py:55 |
-| `export_board_folder` | src/tessellate/api/routes_settings_transfer.py:322 |
-| `export_csv` | src/tessellate/api/routes_settings_transfer.py:831 |
-| `export_json` | src/tessellate/api/routes_settings_transfer.py:80 |
-| `export_markdown` | src/tessellate/api/routes_settings_transfer.py:216 |
-| `import_directory` | src/tessellate/api/routes_settings_transfer.py:597 |
-| `import_document` | src/tessellate/api/routes_settings_transfer.py:724 |
-| `import_markdown` | src/tessellate/api/routes_settings_transfer.py:618 |
+| `ImportDirectoryRequest` | src/tessellate/api/routes_settings_transfer.py:443 |
+| `_check_upload` | src/tessellate/api/routes_settings_transfer.py:261 |
+| `_copy_into` | src/tessellate/api/routes_settings_transfer.py:291 |
+| `_create_document_notes` | src/tessellate/api/routes_settings_transfer.py:823 |
+| `_export_rows` | src/tessellate/api/routes_settings_transfer.py:44 |
+| `_exported_created` | src/tessellate/api/routes_settings_transfer.py:386 |
+| `_import_directory_files` | src/tessellate/api/routes_settings_transfer.py:498 |
+| `_import_markdown_files` | src/tessellate/api/routes_settings_transfer.py:669 |
+| `_is_png` | src/tessellate/api/routes_settings_transfer.py:287 |
+| `_is_svg` | src/tessellate/api/routes_settings_transfer.py:279 |
+| `_keep_exported_state` | src/tessellate/api/routes_settings_transfer.py:403 |
+| `_link_imported` | src/tessellate/api/routes_settings_transfer.py:655 |
+| `_parse_frontmatter` | src/tessellate/api/routes_settings_transfer.py:409 |
+| `_run_directory_import` | src/tessellate/api/routes_settings_transfer.py:490 |
+| `_stream_and_close` | src/tessellate/api/routes_settings_transfer.py:331 |
+| `_upload_size` | src/tessellate/api/routes_settings_transfer.py:254 |
+| `_validated_import_directory` | src/tessellate/api/routes_settings_transfer.py:446 |
+| `build_board_folder` | src/tessellate/api/routes_settings_transfer.py:312 |
+| `build_markdown_export` | src/tessellate/api/routes_settings_transfer.py:153 |
+| `export_backup` | src/tessellate/api/routes_settings_transfer.py:56 |
+| `export_board_folder` | src/tessellate/api/routes_settings_transfer.py:340 |
+| `export_csv` | src/tessellate/api/routes_settings_transfer.py:849 |
+| `export_json` | src/tessellate/api/routes_settings_transfer.py:81 |
+| `export_markdown` | src/tessellate/api/routes_settings_transfer.py:223 |
+| `import_directory` | src/tessellate/api/routes_settings_transfer.py:615 |
+| `import_document` | src/tessellate/api/routes_settings_transfer.py:742 |
+| `import_markdown` | src/tessellate/api/routes_settings_transfer.py:636 |
+| `write_markdown_notes` | src/tessellate/api/routes_settings_transfer.py:173 |
 
 ### src/tessellate/api/routes_spaces.py (22)
 
@@ -30492,7 +30493,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24071)
+## Tests (24080)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -30705,7 +30706,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_board_draft.py | 3 |
 | tests/test_board_drag_is_unsaved_work.py | 2 |
 | tests/test_board_duplicate.py | 6 |
-| tests/test_board_folder_export_130.py | 8 |
+| tests/test_board_folder_export_130.py | 13 |
 | tests/test_board_history.py | 15 |
 | tests/test_board_kind_switch.py | 5 |
 | tests/test_board_leave_flush_1108.py | 3 |
@@ -32088,6 +32089,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_lan_gate_arp_flicker.py | 3 |
 | tests/test_lan_trust_page.py | 7 |
 | tests/test_languagetool_1731.py | 16 |
+| tests/test_large_multipart_bodies.py | 3 |
 | tests/test_last_week_is_monday_to_sunday.py | 2 |
 | tests/test_launch_splash.py | 25 |
 | tests/test_launch_status.py | 25 |
@@ -33545,6 +33547,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_word_toc_callout_columns.py | 6 |
 | tests/test_words_review.py | 7 |
 | tests/test_worker_guard.py | 6 |
+| tests/test_workflow_action_pins.py | 1 |
 | tests/test_workspace_header_1031.py | 6 |
 | tests/test_world_class_plan_closed.py | 2 |
 | tests/test_wrap_toggle.py | 5 |

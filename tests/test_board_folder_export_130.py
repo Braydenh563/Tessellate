@@ -121,3 +121,62 @@ def test_a_picture_past_the_cap_is_refused(client, monkeypatch):
     monkeypatch.setattr(transfer, "BOARD_PNG_MAX", 16)
     assert _post(client, "x", SVG, [], png=PNG + b"x" * 32).status_code == 413
     assert _post(client, "x", "<svg>\xff</svg>".encode("latin-1"), []).status_code == 422
+
+
+#: Review of #222: an SVG an editor saved with a byte-order mark, a leading
+#: comment or a DOCTYPE was refused as "not an SVG picture".
+_SVG_BODY = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>'
+
+
+def test_an_svg_with_a_byte_order_mark_exports(client):
+    assert _post(client, "bom", b"\xef\xbb\xbf" + _SVG_BODY.encode(), []).status_code == 200
+
+
+def test_an_svg_with_a_leading_comment_exports(client):
+    svg = '<!-- Generator: an editor, <svg> in a comment -->\n' + _SVG_BODY
+    assert _post(client, "comment", svg, []).status_code == 200
+
+
+def test_an_svg_with_a_doctype_exports(client):
+    svg = (
+        '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">\n'
+        + _SVG_BODY
+    )
+    assert _post(client, "doctype", svg, []).status_code == 200
+
+
+def test_a_comment_or_doctype_is_not_itself_a_picture(client):
+    """The prologue is skipped, not trusted: what follows it must be an <svg>."""
+    assert _post(client, "x", "<!-- <svg> -->\n<html></html>", []).status_code == 422
+    assert _post(client, "x", "<!DOCTYPE html>\n<html></html>", []).status_code == 422
+    assert _post(client, "x", b"\xef\xbb\xbf<html></html>", []).status_code == 422
+
+
+def test_the_linked_notes_are_written_into_the_spool_not_a_zip_in_memory(session):
+    """Review of #222: the notes were built as a whole zip in memory, then copied
+    note by note into the folder. They now go straight into the spool, so the
+    peak is the notes the database hands back, not that plus two zips.
+    Measured with these 24 MB of notes: 50.6 MB before, 34.4 MB now."""
+    import base64
+    import os
+    import tracemalloc
+
+    from tessellate.api.routes_settings_transfer import _stream_and_close, build_board_folder, write_markdown_notes
+    from tessellate.entry import manager
+
+    ids = []
+    for index in range(24):
+        text = f"Note {index}\n\n" + base64.b64encode(os.urandom(768 * 1024)).decode()
+        ids.append(manager.create_entry(session, content=text).id)
+    session.commit()
+    session.expunge_all()
+    svg = io.BytesIO(SVG.encode())
+    tracemalloc.start()
+    try:
+        spool = build_board_folder(svg, None, "big", lambda archive, prefix: write_markdown_notes(session, ids, archive, prefix))
+        size = sum(len(chunk) for chunk in _stream_and_close(spool))
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert size > 18 * 1024 * 1024
+    assert peak < 42 * 1000 * 1000, f"peak {peak / 1e6:.1f} MB"
