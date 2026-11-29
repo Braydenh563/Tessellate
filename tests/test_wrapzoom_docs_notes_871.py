@@ -9,6 +9,7 @@ over ten viewports. These pin what each fix rests on.
 from __future__ import annotations
 
 from tests._app_js import documents_text
+from tests._css_paths import CSS_DIR
 
 
 def test_the_strip_fits_with_its_own_group_at_the_end_of_the_row():
@@ -25,3 +26,39 @@ def test_the_strip_fits_with_its_own_group_at_the_end_of_the_row():
     trim = docs[docs.index("function trimDocToolbarGroup") :]
     trim = trim[: trim.index("const shown = ")]
     assert "bar.appendChild(tools)" not in trim, "one put-back, in the fit, not two"
+
+
+def _rule(css: str, selector: str) -> str:
+    start = css.index("\n" + selector + " {")
+    return css[start : css.index("}", start)]
+
+
+def test_the_diagram_ask_box_keeps_the_rings_room_in_the_framed_pane():
+    """The Ask box is prepended to the framed pane, outside its scroller, so no
+    padding stood between its controls and the pane's `overflow: hidden`: the
+    send button's ring lost 2px at the top and the Suggestions row's both sides
+    (wrapzoom-docs, diagram states, 1280x720). The scroller's own padding."""
+    css = (CSS_DIR / "diagram-lazy.css").read_text(encoding="utf-8")
+    rule = _rule(css, ".dgm-pane.dgm-framed > .dgm-ai")
+    assert "padding: var(--space-2) var(--space-2) 0" in rule
+
+
+def test_the_board_find_bar_gives_its_tag_filter_a_width_the_shell_keeps():
+    """`.wb-search-tag` sits on the hidden native select; the shell is the flex
+    item and shrank to 23px in the 30rem bar, "Any tag" cut to a fragment
+    (scroll 35 in 21). The shell takes the 7rem and the bar is wide enough."""
+    lazy = (CSS_DIR / "library-lazy.css").read_text(encoding="utf-8")
+    rule = _rule(lazy, ".wb-search-tag,\n.wb-search-bar .select-shell:has(> .wb-search-tag)")
+    assert "flex: 0 0 auto" in rule and "width: 7rem" in rule
+    misc = (CSS_DIR / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    assert "max-width: min(38rem, 80vw)" in _rule(misc, ".wb-search-bar")
+
+
+def test_the_timeline_body_holds_its_scrollers_ring_room():
+    """The scroller bleeds a ring's width (4px) each side so its first control's
+    ring is not cut; the body that holds it took that as 4px of scrollable
+    overflow (1211 in 1207 at 1280x720). The body takes the same room."""
+    css = (CSS_DIR / "08-consistency.css").read_text(encoding="utf-8")
+    rule = _rule(css, ".timeline-body")
+    assert "padding-inline: var(--ring-room)" in rule
+    assert "margin-inline: calc(-1 * var(--ring-room))" in rule

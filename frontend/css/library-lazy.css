@@ -10968,8 +10968,11 @@ input[type="color"].wb-mixed {
   display: none;
 }
 
-.wb-search-tag {
-  flex: 0 1 7rem;
+/* The enhanced select's shell is the flex item, not the hidden native select the class sits on: left to shrink it was 23px
+   wide in the 30rem bar, "Any tag" cut to a fragment (wrapzoom-docs, wb/board/search; L-world-class-871). */
+.wb-search-tag,
+.wb-search-bar .select-shell:has(> .wb-search-tag) {
+  flex: 0 0 auto;
   min-width: 0;
   width: 7rem;
 }

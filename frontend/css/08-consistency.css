@@ -10816,6 +10816,12 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   padding-inline: var(--ring-room);
   margin-inline: calc(-1 * var(--ring-room));
 }
+/* The body that holds the scroller takes the same room, so the scroller's bleed is inside its box and not 4px of scrollable
+   overflow (wrapzoom-notes, timeline/feed: scroll 1211 in 1207 at 1280x720; L-world-class-871). */
+.timeline-body {
+  padding-inline: var(--ring-room);
+  margin-inline: calc(-1 * var(--ring-room));
+}
 .timeline-cal-week.timeline-cal-weektop {
   padding-top: var(--ring-room);
   margin-top: calc(-1 * var(--ring-room));
