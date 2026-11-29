@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- Help: the Credits links in Settings > Help are now 28px targets (13 links were 22px tall, "D3" 20px wide at 1366x768), found by the Devibecode programme's Help pass (L-world-class-106 and 396, 22.4).
 - Security: locking the private spaces or signing out now waits for a background step that has a plain copy open (a whisper segment, diarize) to end, then removes the copy, so no open handle outlives the lock (T28, owner 2026-11-29).
 - Security: board thumbnails refuse to write before the data folder is set (they fell back to the working folder), and SECURITY.md T28 states the plain-copy bound as the end of the current step (PR 227 review).
 Background art allocates far less per frame: microbes' step and constellation's frame hand the canvas boxed numbers from preboxed tables (one fill loop per noise run, quantised positions and alphas), and the microbes frame sets its composite once. Measured at 4x, dark: constellation frame allocation 90 to under 1 KB/s and microbes step 128 to 16 KB/s steady; ms per frame stays near 2 (drawImage is the floor), so L-world-class-391 stays open for that.

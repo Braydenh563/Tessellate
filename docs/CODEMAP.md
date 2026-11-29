@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9124, frontend ids 2860, CSS sections 531, backend routes 754, backend modules 11664, test files 3067, tests 24057, plan headings 692, app scripts 30, boot scripts 39, script files 421.
+Counts: frontend functions 9124, frontend ids 2860, CSS sections 531, backend routes 754, backend modules 11664, test files 3068, tests 24058, plan headings 692, app scripts 30, boot scripts 39, script files 421.
 
 ## Frontend functions (9124)
 
@@ -14622,7 +14622,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | File | Lines |
 |---|---|
 | frontend/css/00-tokens-shell.css | 4338 |
-| frontend/css/01-forms-settings.css | 6361 |
+| frontend/css/01-forms-settings.css | 6368 |
 | frontend/css/02-chat-graph.css | 5308 |
 | frontend/css/03-dashboard-widgets.css | 4950 |
 | frontend/css/04-chat-dock-appearance.css | 6454 |
@@ -30486,7 +30486,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24057)
+## Tests (24058)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -31326,6 +31326,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_desk_wave_visible.py | 2 |
 | tests/test_desktop_fullscreen.py | 5 |
 | tests/test_desktop_launcher.py | 17 |
+| tests/test_devibe_help_targets.py | 1 |
 | tests/test_device_sizes.py | 11 |
 | tests/test_diag_report.py | 14 |
 | tests/test_diagnostics_1430.py | 9 |
