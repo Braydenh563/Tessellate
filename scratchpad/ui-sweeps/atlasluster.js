@@ -880,7 +880,7 @@ async function lowerPart() {
         buddy.className = (set.cls || []).join(' ');
         if (set.pose) buddy.dataset.pose = set.pose; else delete buddy.dataset.pose;
         for (const svg of buddy.querySelectorAll('svg.atl-layer')) atlasApply(svg, set.mood || 'calm');
-        return ATLAS_LOWER_STATES[state].v.length;
+        return atlasRigLower.sweep.ATLAS_LOWER_STATES[state].v.length;
       }, [state, set]);
       for (let k = 0; k < n; k += 1) {
         const got = await page.evaluate(async ([state, k]) => {

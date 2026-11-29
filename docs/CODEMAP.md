@@ -1168,52 +1168,52 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `activeOverlay` | frontend/js/settings-wiring.js:970 |
-| `captureCountText` | frontend/js/settings-wiring.js:1751 |
-| `captureShortcutKey` | frontend/js/settings-wiring.js:1474 |
-| `clearStagedImages` | frontend/js/settings-wiring.js:2154 |
-| `closeOverlaysForChord` | frontend/js/settings-wiring.js:1269 |
-| `closeShortcuts` | frontend/js/settings-wiring.js:1504 |
-| `comboFromEvent` | frontend/js/settings-wiring.js:1305 |
-| `commitCaptureImages` | frontend/js/settings-wiring.js:2139 |
-| `fileDropBox` | frontend/js/settings-wiring.js:2002 |
-| `flashSaved` | frontend/js/settings-wiring.js:523 |
-| `handleFileUpload` | frontend/js/settings-wiring.js:2186 |
-| `hideChordGuide` | frontend/js/settings-wiring.js:1287 |
-| `inEditable` | frontend/js/settings-wiring.js:968 |
-| `loadForgottenOrder` | frontend/js/settings-wiring.js:1601 |
-| `loadShortcuts` | frontend/js/settings-wiring.js:1139 |
-| `localizeStaticChords` | frontend/js/settings-wiring.js:1182 |
-| `lockFail` | frontend/js/settings-wiring.js:286 |
-| `lockFailed` | frontend/js/settings-wiring.js:298 |
-| `lockOpened` | frontend/js/settings-wiring.js:354 |
-| `lockRequest` | frontend/js/settings-wiring.js:398 |
-| `mapEditorShown` | frontend/js/settings-wiring.js:965 |
-| `matchesShortcut` | frontend/js/settings-wiring.js:1323 |
-| `maybeShowOnboarding` | frontend/js/settings-wiring.js:991 |
-| `notebookLocked` | frontend/js/settings-wiring.js:508 |
+| `activeOverlay` | frontend/js/settings-wiring.js:976 |
+| `captureCountText` | frontend/js/settings-wiring.js:1757 |
+| `captureShortcutKey` | frontend/js/settings-wiring.js:1480 |
+| `clearStagedImages` | frontend/js/settings-wiring.js:2160 |
+| `closeOverlaysForChord` | frontend/js/settings-wiring.js:1275 |
+| `closeShortcuts` | frontend/js/settings-wiring.js:1510 |
+| `comboFromEvent` | frontend/js/settings-wiring.js:1311 |
+| `commitCaptureImages` | frontend/js/settings-wiring.js:2145 |
+| `fileDropBox` | frontend/js/settings-wiring.js:2008 |
+| `flashSaved` | frontend/js/settings-wiring.js:529 |
+| `handleFileUpload` | frontend/js/settings-wiring.js:2192 |
+| `hideChordGuide` | frontend/js/settings-wiring.js:1293 |
+| `inEditable` | frontend/js/settings-wiring.js:974 |
+| `loadForgottenOrder` | frontend/js/settings-wiring.js:1607 |
+| `loadShortcuts` | frontend/js/settings-wiring.js:1145 |
+| `localizeStaticChords` | frontend/js/settings-wiring.js:1188 |
+| `lockFail` | frontend/js/settings-wiring.js:292 |
+| `lockFailed` | frontend/js/settings-wiring.js:304 |
+| `lockOpened` | frontend/js/settings-wiring.js:360 |
+| `lockRequest` | frontend/js/settings-wiring.js:404 |
+| `mapEditorShown` | frontend/js/settings-wiring.js:971 |
+| `matchesShortcut` | frontend/js/settings-wiring.js:1329 |
+| `maybeShowOnboarding` | frontend/js/settings-wiring.js:997 |
+| `notebookLocked` | frontend/js/settings-wiring.js:514 |
 | `persistSavedSearches` | frontend/js/settings-wiring.js:54 |
-| `renderCaptureFiles` | frontend/js/settings-wiring.js:1716 |
-| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1683 |
-| `renderInstallRow` | frontend/js/settings-wiring.js:1924 |
+| `renderCaptureFiles` | frontend/js/settings-wiring.js:1722 |
+| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1689 |
+| `renderInstallRow` | frontend/js/settings-wiring.js:1930 |
 | `renderSavedSearches` | frontend/js/settings-wiring.js:17 |
-| `resetShortcuts` | frontend/js/settings-wiring.js:1441 |
-| `restampShortcutHints` | frontend/js/settings-wiring.js:1192 |
-| `rewriteStagedUrls` | frontend/js/settings-wiring.js:2127 |
-| `runShortcut` | frontend/js/settings-wiring.js:1332 |
+| `resetShortcuts` | frontend/js/settings-wiring.js:1447 |
+| `restampShortcutHints` | frontend/js/settings-wiring.js:1198 |
+| `rewriteStagedUrls` | frontend/js/settings-wiring.js:2133 |
+| `runShortcut` | frontend/js/settings-wiring.js:1338 |
 | `saveCurrentSearch` | frontend/js/settings-wiring.js:62 |
-| `saveShortcutOverrides` | frontend/js/settings-wiring.js:1293 |
-| `saveWhatIsInFront` | frontend/js/settings-wiring.js:586 |
+| `saveShortcutOverrides` | frontend/js/settings-wiring.js:1299 |
+| `saveWhatIsInFront` | frontend/js/settings-wiring.js:592 |
 | `savedSearches` | frontend/js/settings-wiring.js:13 |
-| `setShortcutStatus` | frontend/js/settings-wiring.js:1458 |
-| `setShortcutStatusError` | frontend/js/settings-wiring.js:1465 |
-| `singleKeysOn` | frontend/js/settings-wiring.js:2313 |
-| `stagedImageUrl` | frontend/js/settings-wiring.js:2104 |
-| `stampShortcutTitles` | frontend/js/settings-wiring.js:1168 |
-| `submitLockForm` | frontend/js/settings-wiring.js:322 |
-| `textCounts` | frontend/js/settings-wiring.js:1741 |
-| `uploadStagedFiles` | frontend/js/settings-wiring.js:2163 |
-| `wordCount` | frontend/js/settings-wiring.js:1736 |
+| `setShortcutStatus` | frontend/js/settings-wiring.js:1464 |
+| `setShortcutStatusError` | frontend/js/settings-wiring.js:1471 |
+| `singleKeysOn` | frontend/js/settings-wiring.js:2319 |
+| `stagedImageUrl` | frontend/js/settings-wiring.js:2110 |
+| `stampShortcutTitles` | frontend/js/settings-wiring.js:1174 |
+| `submitLockForm` | frontend/js/settings-wiring.js:328 |
+| `textCounts` | frontend/js/settings-wiring.js:1747 |
+| `uploadStagedFiles` | frontend/js/settings-wiring.js:2169 |
+| `wordCount` | frontend/js/settings-wiring.js:1742 |
 
 ### frontend/js/spaces-find.js (24)
 
@@ -14107,8 +14107,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Rosewood: dusty rose and wine. Warm without being orange. | frontend/css/05-sidebars-themes.css:3426 |
 | Rows: the default way a list of notes is shown | frontend/css/01-forms-settings.css:1458 |
 | Rules that used to be inline style="" attributes. | frontend/css/06-timeline-dialogs.css:694 |
-| SETTINGS: one control height, one right edge | frontend/css/01-forms-settings.css:5163 |
-| SETTINGS: spacing, hierarchy and proximity | frontend/css/01-forms-settings.css:5316 |
+| SETTINGS: one control height, one right edge | frontend/css/01-forms-settings.css:5164 |
+| SETTINGS: spacing, hierarchy and proximity | frontend/css/01-forms-settings.css:5317 |
 | SIDEBAR COLLAPSE & PEEK | frontend/css/07-whiteboard-misc.css:411 |
 | SKILLS TAB | frontend/css/07-whiteboard-misc.css:774 |
 | Sage: quiet greens. The calmest of the set. | frontend/css/05-sidebars-themes.css:3161 |
@@ -14117,14 +14117,14 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Settings form rows share a label column (Phase 5.1) | frontend/css/07-whiteboard-misc.css:7765 |
 | Settings headings sit at one left edge | frontend/css/08-consistency.css:1601 |
 | Settings rows that wrap their actions under the title (INBOX 82) | frontend/css/08-consistency.css:2374 |
-| Settings, About, Maintenance (settings-controls.js, renderMaintenance). | frontend/css/01-forms-settings.css:6277 |
+| Settings, About, Maintenance (settings-controls.js, renderMaintenance). | frontend/css/01-forms-settings.css:6278 |
 | Settings: a section's intro sits under its heading, not above it | frontend/css/08-consistency.css:4779 |
 | TENSIONS: THE DISAGREEMENT REVIEW | frontend/css/inbox-lazy.css:244 |
 | THE CHAT ON A PHONE, MEASURED | frontend/css/04-chat-dock-appearance.css:5493 |
 | THE OCR WORKSPACE | frontend/css/07-whiteboard-misc.css:5412 |
 | THE QUIET SIDE OF THE BUTTON RAMP: A RUN OF ROW ACTIONS | frontend/css/08-consistency.css:2463 |
 | THE WRITE WITH AI ROW, ON A NARROW COLUMN | frontend/css/04-chat-dock-appearance.css:5540 |
-| THE WRITING PHASE: nodes, and an edge drawing itself | frontend/css/01-forms-settings.css:5032 |
+| THE WRITING PHASE: nodes, and an edge drawing itself | frontend/css/01-forms-settings.css:5033 |
 | Technical mono: a cool graphite ground, monospace for the numbers and | frontend/css/05-sidebars-themes.css:3549 |
 | Templates (INBOX 715) | frontend/css/library-lazy.css:5239 |
 | Text on accent-coloured surfaces (roadmap §7: colour contrast was listed as | frontend/css/05-sidebars-themes.css:3948 |
@@ -14206,7 +14206,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a map line's end grips and the topic shapes (K31) | frontend/css/library-lazy.css:9418 |
 | a map's levels and a solid fill (MINDMAP_PLAN §14, decisions 38, 39) | frontend/css/library-lazy.css:5142 |
 | a menu is one column: rows, section labels and icons (INBOX 403) | frontend/css/08-consistency.css:9007 |
-| a model per feature (Settings, Models) | frontend/css/01-forms-settings.css:5688 |
+| a model per feature (Settings, Models) | frontend/css/01-forms-settings.css:5689 |
 | a named item in a Settings list: title, label, facts | frontend/css/08-consistency.css:3669 |
 | a narrow measure for prose, wide chrome around it | frontend/css/07-whiteboard-misc.css:5073 |
 | a note's connections: one pill each, its menu inside it | frontend/css/08-consistency.css:3430 |
@@ -14221,7 +14221,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a traced path (§9) | frontend/css/graph-lazy.css:296 |
 | a turn that is still working says so, for as long as it is | frontend/css/03-dashboard-widgets.css:4160 |
 | a zone that cannot shrink says so, instead of spilling | frontend/css/10-responsive.css:1152 |
-| account & security | frontend/css/01-forms-settings.css:3486 |
+| account & security | frontend/css/01-forms-settings.css:3487 |
 | activity heatmap + tag cloud widgets | frontend/css/03-dashboard-widgets.css:1873 |
 | activity log | frontend/css/01-forms-settings.css:2824 |
 | activity, as a timeline rather than as cards | frontend/css/library-lazy.css:4881 |
@@ -14256,9 +14256,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | choice controls, the owner's 2026-09-24 pass (INBOX 409, 411) | frontend/css/08-consistency.css:8944 |
 | column-flex cards keep their full width | frontend/css/07-whiteboard-misc.css:3685 |
 | compressing a long conversation (§35I) | frontend/css/02-chat-graph.css:822 |
-| curated themes | frontend/css/01-forms-settings.css:3522 |
+| curated themes | frontend/css/01-forms-settings.css:3523 |
 | dark glass reads flatter, and here is which half of it does | frontend/css/10-responsive.css:400 |
-| dashboard + reminders (Wave D) | frontend/css/01-forms-settings.css:3712 |
+| dashboard + reminders (Wave D) | frontend/css/01-forms-settings.css:3713 |
 | dashboard quick links | frontend/css/03-dashboard-widgets.css:1508 |
 | dashboard widgets, de-vibecoded | frontend/css/08-consistency.css:4420 |
 | document formatting toolbar | frontend/css/05-sidebars-themes.css:1994 |
@@ -14276,7 +14276,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | fields answer the pointer too | frontend/css/07-whiteboard-misc.css:3603 |
 | filter help (the list inside `#search-help-hint`, a `.help-body`) | frontend/css/05-sidebars-themes.css:650 |
 | finding a setting (§36B) | frontend/css/06-timeline-dialogs.css:1444 |
-| finding your way about inside Settings (INBOX 444) | frontend/css/01-forms-settings.css:5794 |
+| finding your way about inside Settings (INBOX 444) | frontend/css/01-forms-settings.css:5795 |
 | first-run onboarding tour | frontend/css/04-chat-dock-appearance.css:2338 |
 | forms | frontend/css/01-forms-settings.css:224 |
 | glass reaches the floating chrome that sat outside it | frontend/css/08-consistency.css:2809 |
@@ -14294,12 +14294,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | icon-only buttons are square, everywhere | frontend/css/07-whiteboard-misc.css:3398 |
 | left-aligned button lists stay left-aligned | frontend/css/07-whiteboard-misc.css:3659 |
 | line numbers for any textarea (UI_MODERNISATION_PLAN Phase 7.2) | frontend/css/library-lazy.css:226 |
-| live clock (reminders tab) | frontend/css/01-forms-settings.css:3713 |
+| live clock (reminders tab) | frontend/css/01-forms-settings.css:3714 |
 | lock screen (Phase 4) | frontend/css/01-forms-settings.css:2059 |
 | map nodes and their edges (MINDMAP_PLAN.md §5, Phase 2) | frontend/css/07-whiteboard-misc.css:7988 |
 | markdown tables | frontend/css/04-chat-dock-appearance.css:1901 |
 | meeting notes (§17) | frontend/css/02-chat-graph.css:1584 |
-| model cards: the Models screen's suggested downloads (INBOX 444) | frontend/css/01-forms-settings.css:5948 |
+| model cards: the Models screen's suggested downloads (INBOX 444) | frontend/css/01-forms-settings.css:5949 |
 | motion: a dialog element arrives and leaves like the popup recipe | frontend/css/ui-reveal-lazy.css:94 |
 | motion: a heavy page's first visit (INBOX 580) | frontend/css/08-consistency.css:10167 |
 | motion: a hover card leaves as it came | frontend/css/ui-reveal-lazy.css:85 |
@@ -14331,10 +14331,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | notifications | frontend/css/08-consistency.css:3956 |
 | numbered citations inside an answer | frontend/css/02-chat-graph.css:3750 |
 | one control height per Library header row | frontend/css/07-whiteboard-misc.css:5373 |
-| one gap under every card heading | frontend/css/01-forms-settings.css:4923 |
+| one gap under every card heading | frontend/css/01-forms-settings.css:4924 |
 | one line of facts: a note's meta row | frontend/css/08-consistency.css:2841 |
 | one popup, three tiers (INBOX 456, DESIGN.md "A popup window or panel") | frontend/css/08-consistency.css:9593 |
-| one size for every dropdown | frontend/css/01-forms-settings.css:4886 |
+| one size for every dropdown | frontend/css/01-forms-settings.css:4887 |
 | one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2178 |
 | one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:4307 |
 | optional extras (Settings) | frontend/css/00-tokens-shell.css:1702 |
@@ -14356,8 +14356,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | scrollbars | frontend/css/07-whiteboard-misc.css:3553 |
 | search match highlighting | frontend/css/05-sidebars-themes.css:350 |
 | settings / model manager | frontend/css/01-forms-settings.css:2015 |
-| settings modal + logs (Wave A) | frontend/css/01-forms-settings.css:3293 |
-| settings rows: one shape at rest | frontend/css/01-forms-settings.css:4695 |
+| settings modal + logs (Wave A) | frontend/css/01-forms-settings.css:3294 |
+| settings rows: one shape at rest | frontend/css/01-forms-settings.css:4696 |
 | settings, de-vibecoded | frontend/css/08-consistency.css:3337 |
 | settings: one column for every "?", and a pane title that is a title | frontend/css/08-consistency.css:3551 |
 | sidebar | frontend/css/01-forms-settings.css:111 |
@@ -14370,7 +14370,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | tab navigation (Wave A; pill style inside the top bar in Wave L) | frontend/css/00-tokens-shell.css:3549 |
 | text inputs (§36B) | frontend/css/01-forms-settings.css:225 |
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:842 |
-| the "?" head row and its help body | frontend/css/01-forms-settings.css:5450 |
+| the "?" head row and its help body | frontend/css/01-forms-settings.css:5451 |
 | the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/08-consistency.css:10320 |
 | the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/08-consistency.css:9798 |
 | the AI status dot | frontend/css/00-tokens-shell.css:1565 |
@@ -14468,7 +14468,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the note card's metadata, ordered (§36B) | frontend/css/06-timeline-dialogs.css:1578 |
 | the notifications centre (§36E) | frontend/css/06-timeline-dialogs.css:1737 |
 | the one control in a dock that was not the dock's height | frontend/css/10-responsive.css:441 |
-| the one generating animation | frontend/css/01-forms-settings.css:4828 |
+| the one generating animation | frontend/css/01-forms-settings.css:4829 |
 | the one map chip (MINDMAP_PLAN.md §5 item 12) | frontend/css/05-sidebars-themes.css:791 |
 | the one popover shell (UI_MODERNISATION_PLAN.md, Phase 2) | frontend/css/07-whiteboard-misc.css:7712 |
 | the orphan-row pattern, everywhere else it appears (§36B) | frontend/css/06-timeline-dialogs.css:1719 |
@@ -14489,7 +14489,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the selection tick in Rows (INBOX 426 z, image 91) | frontend/css/08-consistency.css:9350 |
 | the selection tick, in the app's own language | frontend/css/07-whiteboard-misc.css:4233 |
 | the settings jump list | frontend/css/07-whiteboard-misc.css:10291 |
-| the settings sheet takes the touch floor | frontend/css/01-forms-settings.css:5583 |
+| the settings sheet takes the touch floor | frontend/css/01-forms-settings.css:5584 |
 | the spine | frontend/css/00-tokens-shell.css:2281 |
 | the spine on the other edge (MINDMAP_PLAN.md §13e) | frontend/css/07-whiteboard-misc.css:8240 |
 | the status bar (§36D) | frontend/css/00-tokens-shell.css:3213 |
@@ -14525,7 +14525,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | user-tunable corner rounding | frontend/css/04-chat-dock-appearance.css:1930 |
 | web panel (search + reader) | frontend/css/03-dashboard-widgets.css:974 |
 | what a wide screen is for | frontend/css/00-tokens-shell.css:3649 |
-| what it learned (WORLD_CLASS_PLAN I9) | frontend/css/01-forms-settings.css:5641 |
+| what it learned (WORLD_CLASS_PLAN I9) | frontend/css/01-forms-settings.css:5642 |
 | what the AI remembers (ROADMAP §39B) | frontend/css/07-whiteboard-misc.css:1966 |
 | what the agent found, as things you can open | frontend/css/07-whiteboard-misc.css:5332 |
 | what the answering model is | frontend/css/02-chat-graph.css:4616 |
@@ -14539,7 +14539,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | File | Lines |
 |---|---|
 | frontend/css/00-tokens-shell.css | 4337 |
-| frontend/css/01-forms-settings.css | 6354 |
+| frontend/css/01-forms-settings.css | 6355 |
 | frontend/css/02-chat-graph.css | 5272 |
 | frontend/css/03-dashboard-widgets.css | 4957 |
 | frontend/css/04-chat-dock-appearance.css | 6421 |

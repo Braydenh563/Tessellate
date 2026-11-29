@@ -10,7 +10,7 @@ const { boot } = require('./lib.js');
     recordNotification({ kind: 'task', title: 'Job B done' });
     recordNotification({ kind: 'reminder', title: 'Overdue thing', key: 'reminder:999999' });
     await openNotifications();
-    const rows = () => [...document.querySelectorAll('#notif-list .notif-row')];
+    const rows = () => [...document.querySelectorAll('#notif-list .notif-row:not(.notif-start)')];
     const before = rows().length;
     const btn = rows()[1].querySelector('.notif-dismiss');
     const r = btn.getBoundingClientRect();

@@ -219,6 +219,8 @@
   };
 
   OBJ_MENU_ROWS.push({ label: "Add to tray", run: (ref) => OBJ_RENDERERS.tray(ref) });
+  //: What `scratchpad/ui-sweeps/objgrip.js` and `objmove.js` read and reset; a property, not a name in the shared scope.
+  OBJ_RENDERERS.tray.sweep = { get held() { return objTray.length; }, clear() { objTray = []; objTrayChanged(); }, objTrayAdd };
 
   (async () => {
     const button = $("status-tray");

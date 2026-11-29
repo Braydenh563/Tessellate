@@ -71,9 +71,9 @@ async function openStatic(page, id) {
     if (host.tagName === "DIALOG" && !host.open) { try { host.showModal(); } catch (_) { host.show(); } }
     const head = host.querySelector(".dialog-head");
     if (!head) return null;
-    const panel = panelOf(head);
+    const panel = panelId.sweep.panelOf(head);
     if (!panel || !panel.getClientRects().length) return null;
-    panelAdopt(panel);
+    panelId.sweep.panelAdopt(panel);
     return true;
   }, id);
 }
@@ -99,7 +99,7 @@ async function overlap(page) {
     const r = await page.evaluate(`(async () => {
       const probe = ${PROBE};
       const host = document.getElementById(${JSON.stringify(id)});
-      const panel = panelOf(host.querySelector(".dialog-head"));
+      const panel = panelId.sweep.panelOf(host.querySelector(".dialog-head"));
       const a = probe(panel, 0);
       const b = probe(panel, 0);
       return { a, b, size: [Math.round(panel.getBoundingClientRect().width), Math.round(panel.getBoundingClientRect().height)] };
@@ -149,8 +149,8 @@ async function probeOpen(page, id) {
   return page.evaluate(`(async () => {
     const probe = ${PROBE};
     const host = document.getElementById(${JSON.stringify(id)});
-    const panel = panelOf(host.querySelector(".dialog-head"));
-    panelAdopt(panel);
+    const panel = panelId.sweep.panelOf(host.querySelector(".dialog-head"));
+    panelId.sweep.panelAdopt(panel);
     await new Promise((r) => setTimeout(r, 100));
     return { a: probe(panel, 0), b: probe(panel, 6), size: [Math.round(panel.getBoundingClientRect().width), Math.round(panel.getBoundingClientRect().height)] };
   })()`);
@@ -164,7 +164,7 @@ async function feel(page, label, sel, openFn) {
   const q = (fn, arg) => page.evaluate(fn, arg);
   const info = () => page.evaluate((hostId) => {
     const host = document.getElementById(hostId);
-    const panel = panelOf(host.querySelector(".dialog-head"));
+    const panel = panelId.sweep.panelOf(host.querySelector(".dialog-head"));
     const head = panelHeadOf(panel);
     const grip = panel.querySelector(":scope > .panel-grip");
     const r = (el) => { const b = el.getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height, r: b.right, b: b.bottom }; };
@@ -174,7 +174,7 @@ async function feel(page, label, sel, openFn) {
   const tag = (s) => `${label}: ${s}`;
   //: A point on the head that is not a control (the middle of the title bar can be one).
   const headPoint = () => page.evaluate((hostId) => {
-    const panel = panelOf(document.getElementById(hostId).querySelector(".dialog-head"));
+    const panel = panelId.sweep.panelOf(document.getElementById(hostId).querySelector(".dialog-head"));
     const hh = panelHeadOf(panel).getBoundingClientRect();
     //: From the middle outward, so the grab leaves room to drag either way.
     const mid = hh.left + hh.width / 2;
@@ -196,7 +196,7 @@ async function feel(page, label, sel, openFn) {
   check(tag("the grip shows a resize cursor"), hov.cursorGrip === "nwse-resize", hov.cursorGrip);
   check(tag("reset button hidden at the default place"), hov.resetShown === false, hov.resetShown);
   // Focus kept: focus a control, drag the head by 60px, focus must stay inside.
-  await page.evaluate((hostId) => { const p = panelOf(document.getElementById(hostId).querySelector(".dialog-head")); (p.querySelector("input, select, textarea, button:not(.panel-grip):not(.panel-reset)"))?.focus(); }, sel);
+  await page.evaluate((hostId) => { const p = panelId.sweep.panelOf(document.getElementById(hostId).querySelector(".dialog-head")); (p.querySelector("input, select, textarea, button:not(.panel-grip):not(.panel-reset)"))?.focus(); }, sel);
   const f0 = (await info()).active;
   // Head drag: pointer down, 1px, then 120px.
   const hp0 = await headPoint();
@@ -266,7 +266,7 @@ async function feel(page, label, sel, openFn) {
   const hidden = await page.evaluate(() => { const el = document.querySelector(".panel-snap-preview"); return !el || !el.matches(":popover-open"); });
   check(tag("the preview is gone after the drop"), hidden);
   check(tag("reset button shown while docked"), dk.resetShown === true, dk.resetShown);
-  await page.evaluate((hostId) => { const p = panelOf(document.getElementById(hostId).querySelector(".dialog-head")); panelReset(p); }, sel);
+  await page.evaluate((hostId) => { const p = panelId.sweep.panelOf(document.getElementById(hostId).querySelector(".dialog-head")); panelReset(p); }, sel);
   const back = await info();
   check(tag("reset puts it back where it opened"), Math.abs(back.panel.l - pre.panel.l) <= 1 && Math.abs(back.panel.t - pre.panel.t) <= 1 && Math.abs(back.panel.w - pre.panel.w) <= 1, `${back.panel.l - pre.panel.l},${back.panel.t - pre.panel.t},${back.panel.w - pre.panel.w}`);
   check(tag("reset button hidden again"), back.resetShown === false, back.resetShown);
@@ -287,7 +287,7 @@ async function feel(page, label, sel, openFn) {
   check(tag("dragging a docked panel out restores its size"), Math.abs(out.panel.w - pre.panel.w) <= 1.5 && Math.abs(out.panel.h - pre.panel.h) <= 1.5, `${Math.round(dk2.panel.w)}x${Math.round(dk2.panel.h)} docked, ${Math.round(out.panel.w)}x${Math.round(out.panel.h)} out, default ${Math.round(pre.panel.w)}x${Math.round(pre.panel.h)}`);
   check(tag("and the pointer stays on the head"), under, `pointer ${hp2[0] + 300},${hp2[1] + 120} head ${Math.round(out.head.l)}-${Math.round(out.head.r)} x ${Math.round(out.head.t)}-${Math.round(out.head.b)}`);
   // A smaller window pulls a far-parked panel back inside.
-  await page.evaluate((hostId) => { const p = panelOf(document.getElementById(hostId).querySelector(".dialog-head")); panelReset(p); }, sel);
+  await page.evaluate((hostId) => { const p = panelId.sweep.panelOf(document.getElementById(hostId).querySelector(".dialog-head")); panelReset(p); }, sel);
   const hp3 = await headPoint();
   await page.mouse.move(hp3[0], hp3[1]);
   await page.mouse.down();
@@ -301,7 +301,7 @@ async function feel(page, label, sel, openFn) {
   await page.setViewportSize({ width: W, height: H });
   await page.waitForTimeout(300);
   // Keyboard: the grip moves, resizes and resets.
-  await page.evaluate((hostId) => { const p = panelOf(document.getElementById(hostId).querySelector(".dialog-head")); panelReset(p); p.querySelector(":scope > .panel-grip").focus(); }, sel);
+  await page.evaluate((hostId) => { const p = panelId.sweep.panelOf(document.getElementById(hostId).querySelector(".dialog-head")); panelReset(p); p.querySelector(":scope > .panel-grip").focus(); }, sel);
   const k0 = await info();
   const ring = await page.evaluate(() => { const g = document.activeElement; const c = getComputedStyle(g); return { cls: g.className, w: parseFloat(c.outlineWidth), style: c.outlineStyle, shadow: c.boxShadow !== "none", op: c.opacity }; });
   check(tag("the focused grip shows a ring"), ring.cls.includes("panel-grip") && ((ring.w > 0 && ring.style !== "none") || ring.shadow), JSON.stringify(ring));
@@ -401,7 +401,7 @@ async function main() {
     await page.waitForTimeout(150);
     console.log(JSON.stringify(await page.evaluate((hid) => {
       const host = document.getElementById(hid);
-      const panel = panelOf(host.querySelector(".dialog-head"));
+      const panel = panelId.sweep.panelOf(host.querySelector(".dialog-head"));
       const r = (el) => { const b = el.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; };
       return { clear: (document.getElementById("notif-clear") || panel).getBoundingClientRect().toJSON(), panel: r(panel), kids: [...panel.children].map((k) => k.tagName + "." + String(k.className).split(" ")[0] + " " + r(k).join(",")), grip: r(panel.querySelector(":scope > .panel-grip")), cs: getComputedStyle(panel).overflowY, gripCs: (() => { const c = getComputedStyle(panel.querySelector(":scope > .panel-grip")); return [c.height, c.minHeight, c.boxSizing, c.display, c.padding, c.lineHeight, c.marginTop, c.marginBottom].join(" "); })() };
     }, id), null, 1));

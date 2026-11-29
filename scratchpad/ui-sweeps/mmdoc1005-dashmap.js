@@ -60,7 +60,7 @@ const VIEWPORT = (() => {
       const box = document.createElement("div");
       box.style.width = `${width}px`;
       document.body.appendChild(box);
-      const feature = dashMapFeature(board);
+      const feature = dashRenderBoards.sweep.dashMapFeature(board);
       box.appendChild(feature);
       await new Promise((r) => setTimeout(r, 120));
       const svg = feature.querySelector("svg");

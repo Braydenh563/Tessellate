@@ -184,7 +184,7 @@ async function openTray(page) {
   if (await page.evaluate(() => document.getElementById('obj-tray').classList.contains('hidden'))) { await page.click('#status-tray'); await page.waitForTimeout(500); }
 }
 async function trayState(page) {
-  return page.evaluate(() => ({ held: objTray.length, badge: document.querySelector('#status-tray .status-tray-count').textContent, label: document.getElementById('status-tray').getAttribute('aria-label'), stored: JSON.parse(sessionStorage.getItem('obj-tray') || '[]').length }));
+  return page.evaluate(() => ({ held: OBJ_RENDERERS.tray.sweep.held, badge: document.querySelector('#status-tray .status-tray-count').textContent, label: document.getElementById('status-tray').getAttribute('aria-label'), stored: JSON.parse(sessionStorage.getItem('obj-tray') || '[]').length }));
 }
 async function ghostState(page) {
   return page.evaluate(() => ({ ghost: !!document.querySelector('.obj-ghost'), targets: [...document.querySelectorAll('.obj-target')].map((e) => e.id || e.className.split(' ')[0]), tab: document.querySelector('#tab-bar [aria-selected="true"]')?.dataset.tab }));
@@ -194,7 +194,7 @@ async function box(page, sel) {
 }
 async function carry(page) {
   const notes = SURFACES.notes;
-  await page.evaluate(() => { sessionStorage.removeItem('obj-tray'); objTray = []; objTrayPaint(); attachedNoteIds.length = 0; });
+  await page.evaluate(() => { sessionStorage.removeItem('obj-tray'); OBJ_RENDERERS.tray.sweep.clear(); attachedNoteIds.length = 0; });
   await notes.tab(page); await page.waitForTimeout(2000);
   // 1. a card dragged to the tray control
   const first = await center(page, notes.unit, 0);
@@ -259,7 +259,7 @@ async function carry(page) {
   say('dropped on the reminder form: text', await page.inputValue('#reminder-magic'));
   say('tray keeps the item after a drag out', (await trayState(page)).held);
   // 7. item remove and clear all
-  await page.evaluate(() => { objTrayAdd(objRef('document', 4, 'Second')); objTrayAdd(objRef('board', 7, 'Third')); });
+  await page.evaluate(() => { OBJ_RENDERERS.tray.sweep.objTrayAdd(objRef('document', 4, 'Second')); OBJ_RENDERERS.tray.sweep.objTrayAdd(objRef('board', 7, 'Third')); });
   await openTray(page);
   const before = (await trayState(page)).held;
   await page.click('#obj-tray .obj-tray-item button:not(.obj-tray-use)'); await page.waitForTimeout(300);
@@ -274,7 +274,7 @@ async function board(page) {
   await page.evaluate(() => [...document.querySelectorAll('#library-boards-grid > .library-board-card')].find((c) => (c.dataset.obj || '').startsWith('board:')).click());
   await page.waitForTimeout(2500);
   //: A new note, which the board cannot hold yet, so the count moves.
-  await page.evaluate(async () => { sessionStorage.removeItem('obj-tray'); objTray = []; const made = await apiJson('/entries', { method: 'POST', body: JSON.stringify({ content: 'Tray sweep note ' + Date.now(), defer_filing: true }) }); objTrayAdd(objRef('note', made.id, 'Tray note')); objTrayAdd(objRef('document', 4, 'Tray doc')); });
+  await page.evaluate(async () => { sessionStorage.removeItem('obj-tray'); OBJ_RENDERERS.tray.sweep.clear(); const made = await apiJson('/entries', { method: 'POST', body: JSON.stringify({ content: 'Tray sweep note ' + Date.now(), defer_filing: true }) }); OBJ_RENDERERS.tray.sweep.objTrayAdd(objRef('note', made.id, 'Tray note')); OBJ_RENDERERS.tray.sweep.objTrayAdd(objRef('document', 4, 'Tray doc')); });
   const counts = () => page.evaluate(() => ({ nodes: wbState.nodes.length, objects: wbState.objects ? wbState.objects.length : -1 }));
   const b0 = await counts();
   await openTray(page);
@@ -300,7 +300,7 @@ async function board(page) {
     await page.keyboard.press('Escape'); await page.mouse.up(); await page.waitForTimeout(500);
     return [had, await counts()];
   })());
-  await page.evaluate(() => { objTray = []; objTrayChanged(); });
+  await page.evaluate(() => { OBJ_RENDERERS.tray.sweep.clear(); });
 }
 
 (async () => {

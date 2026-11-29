@@ -1095,6 +1095,8 @@
   };
   //: Memoised per authored list; a property, not a global (`tests/test_global_scope_ratchet.py`).
   atlasRigLower.blend.cache = new Map();
+  //: The lower-body states, measured by `scratchpad/ui-sweeps/atlasluster.js`.
+  atlasRigLower.sweep = { ATLAS_LOWER_STATES };
   atlasRigLower.blend.of = (rows) => {
     if (!atlasRigLower.blend.cache.has(rows)) atlasRigLower.blend.cache.set(rows, atlasRigLower.blend(rows));
     return atlasRigLower.blend.cache.get(rows);

@@ -1223,4 +1223,6 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { panelId });
+  //: Which panel a head moves, read by `scratchpad/ui-sweeps/panels1030.js`.
+  panelId.sweep = { panelOf, panelAdopt };
 })();

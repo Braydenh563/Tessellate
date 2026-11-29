@@ -3065,8 +3065,9 @@ li.link-source {
    click meant for "Set new password" (forgotpw.js, 2026-11-29). Locked, the
    notebook says nothing; its errors are inline (#lock-error, #lock-forgot-error).
    The password prompt over an open app keeps its toasts, as Atlas does
-   (atlasHiddenSync). The toasts wait and show on unlock. */
-body:has(#lock-overlay:not(.hidden):not([data-mode="prompt"])) #toast-box {
+   (atlasHiddenSync). The toasts wait and show on unlock. The class is set in
+   settings-wiring.js (lockSeen.quiet). */
+body.notebook-locked #toast-box {
   visibility: hidden;
 }
 #toast-box > .toast {

@@ -29,16 +29,19 @@ const fail = (m) => { fails.push(m); console.log('FAIL', m); };
   });
   try {
     // --- toasts -------------------------------------------------------------
-    const toastGeom = () => page.evaluate(() => {
+    //: Toasts stack, the older ones `is-behind` until the box is hovered, under a
+    //: "+N more" toast with no message (status.js toastStack): open the stack, skip that one.
+    const toastGeom = async () => { await page.hover('#toast-box > .toast:last-child').catch(() => {}); await page.waitForTimeout(300); return page.evaluate(() => {
       const out = [];
-      for (const note of document.querySelectorAll('#toast-box > .toast')) {
+      for (const note of document.querySelectorAll('#toast-box > .toast:not(.toast-more)')) {
         const msg = note.querySelector('.toast-msg') || note.firstElementChild;
         const range = document.createRange();
         range.selectNodeContents(msg);
         const lines = [...range.getClientRects()].filter((r) => r.width > 0);
         const first = lines[0];
+        if (!first) continue; // a toast still fading in has no line box yet
         const mr = msg.getBoundingClientRect();
-        const buttons = [...note.querySelectorAll(':scope > button')];
+        const buttons = [...note.querySelectorAll(':scope > button, :scope > .toast-actions > button')];
         const firstAction = buttons.find((b) => !b.classList.contains('toast-close'));
         const textRight = Math.max(...lines.filter((l) => Math.abs(l.top - first.top) < 2).map((l) => l.right));
         out.push({
@@ -53,7 +56,7 @@ const fail = (m) => { fails.push(m); console.log('FAIL', m); };
         });
       }
       return out;
-    });
+    }); };
     await page.evaluate(() => {
       document.getElementById('toast-box').replaceChildren();
       const p = toastProgress('Reading this file');

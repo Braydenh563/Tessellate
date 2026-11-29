@@ -43,7 +43,9 @@ const { boot } = require("./lib.js");
   });
   await page.emulateMedia({ media: "screen" });
   check("in a print the next part starts on a new page, with no label", print.breakBefore === "page" && print.label === "none" && print.height === 0, JSON.stringify(print));
-  const exported = await page.evaluate(() => {
+  //: The HTML export is fetched on first use (documents-export-ops.js lazyScript).
+  const exported = await page.evaluate(async () => {
+    await lazyScript("/js/documents-export.js");
     const clone = document.getElementById("doc-preview").cloneNode(true);
     docExportClean(clone);
     const html = docExportHtmlDocument("x", clone.innerHTML, "x");
