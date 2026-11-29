@@ -25,13 +25,13 @@ from tessellate.api.routes_entities import names_in_note
 from tessellate.api.routes_entries_refs import _reference_rows
 from tessellate.api.schemas import EntryOut
 from tessellate.core import deps
-from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
 from tessellate.entry import manager_links
 from tessellate.entry import service as entry_service
 from tessellate.entry import manager_text
 from tessellate.repo import relations as relations_repo
 from tessellate.repo.content import NOTES
+from tessellate.repo import notes as notes_repo
 
 logger = logging.getLogger("tessellate.api.entries")
 
@@ -152,8 +152,8 @@ def generate_link_reason_endpoint(
     entry = NOTES.writable(session, entry_id)
     link = relations_repo.get_for_note(session, entry.id, link_id)
 
-    source = session.get(Entry, link.source_entry_id)
-    target = session.get(Entry, link.target_entry_id)
+    source = notes_repo.find(session, link.source_entry_id)
+    target = notes_repo.find(session, link.target_entry_id)
     if not source or not target:
         raise HTTPException(status_code=404, detail="Those notes could not be found.")
     # Same boundary generate-title and remove-title enforce: a private note's
