@@ -636,9 +636,15 @@
       atlasTailRest(tail, p);
       tail.raf = setTimeout(() => atlasTailFrame(tail, performance.now()), ATLAS_TAIL_REST_BEAT_MS);
     } else if (live && tail.calm) {
-      tail.raf = setTimeout(() => {
+      //: **Calm, it rides the morph's tick** (`atlasTailFrame.ride`): two loops out of phase asked for about 20 main
+      //: frames a second at idle, and every one restyles each ring and orbit loop, composited or not (Atlas idle,
+      //: #224). The timer stays as the fallback, so a morph that stops never stalls the tail.
+      const ride = now - (box.atlasMorphAt || 0) < 150;
+      const id = setTimeout(() => {
         tail.raf = requestAnimationFrame((t) => atlasTailFrame(tail, t));
-      }, ATLAS_TAIL_CALM_MS);
+      }, ride ? 200 : ATLAS_TAIL_CALM_MS);
+      tail.raf = id;
+      if (ride) box.atlasRide = () => tail.raf === id && (clearTimeout(id), atlasTailFrame(tail, performance.now()));
     } else if (live) tail.raf = requestAnimationFrame((t) => atlasTailFrame(tail, t));
     else tail.at = 0;
   }
@@ -658,6 +664,8 @@
     return ATLAS_BREATH_SWELL;
   };
   const ATLAS_TAIL_CALM_MS = 66;
+  //: `box.atlasRide`: the calm tail's next beat, run by the morph's next live step (`atlasRigLower.morph.run`).
+  atlasTailFrame.ride = true;
   function atlasTailCalm(tail, box) {
     return atlasTailCalm.states.has(tail.state) && !!box.closest("#nm-buddy") && !box.closest(".nm-viewer-figure");
   }
@@ -1515,6 +1523,11 @@
         return;
       }
       m.targets ||= M.build(low);
+      //: The calm tail's beat first, in this task (`atlasTailFrame.ride`): its reads come before the paths' writes.
+      box.atlasMorphAt = now;
+      const ride = box.atlasRide;
+      box.atlasRide = null;
+      ride?.();
       const dt = m.at ? Math.min(0.25, (now - m.at) / 1000) : 0;
       m.at = now;
       const [reach, rate] = atlasRigLower.flowByState[low.state] || [1, 1];
