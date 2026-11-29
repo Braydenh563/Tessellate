@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9282, frontend ids 2887, CSS sections 531, backend routes 775, backend modules 12300, test files 3322, tests 25232, plan headings 697, app scripts 33, boot scripts 42, script files 436.
+Counts: frontend functions 9282, frontend ids 2887, CSS sections 531, backend routes 775, backend modules 12300, test files 3322, tests 25232, plan headings 697, app scripts 34, boot scripts 43, script files 437.
 
 ## Frontend functions (9282)
 
@@ -902,7 +902,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `speakText` | frontend/js/media.js:291 |
 | `startMicLevelMeter` | frontend/js/media.js:206 |
 
-### frontend/js/status.js (120)
+### frontend/js/status-privacy.js (3)
+
+| Name | File:line |
+|---|---|
+| `paintPrivacyChip` | frontend/js/status-privacy.js:16 |
+| `refreshPrivacyChip` | frontend/js/status-privacy.js:30 |
+| `startPrivacyChip` | frontend/js/status-privacy.js:40 |
+
+### frontend/js/status.js (117)
 
 | Name | File:line |
 |---|---|
@@ -948,7 +956,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openLanPanel` | frontend/js/status.js:673 |
 | `openModelGate` | frontend/js/status.js:2099 |
 | `openReminderList` | frontend/js/status.js:581 |
-| `paintPrivacyChip` | frontend/js/status.js:2944 |
 | `paintReminderList` | frontend/js/status.js:569 |
 | `paintStatusItem` | frontend/js/status.js:2538 |
 | `paintTitle` | frontend/js/status.js:510 |
@@ -967,7 +974,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `recordNotification` | frontend/js/status.js:97 |
 | `refreshBackgroundTasks` | frontend/js/status.js:2887 |
 | `refreshModelStatus` | frontend/js/status.js:1935 |
-| `refreshPrivacyChip` | frontend/js/status.js:2958 |
 | `rememberAnnounced` | frontend/js/status.js:50 |
 | `reminderNoticeKey` | frontend/js/status.js:228 |
 | `renderAgentActivityMode` | frontend/js/status.js:802 |
@@ -995,7 +1001,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `settleUndoFromToast` | frontend/js/status.js:1596 |
 | `showAgentNoModelHint` | frontend/js/status.js:2825 |
 | `showServerDownBanner` | frontend/js/status.js:1393 |
-| `startPrivacyChip` | frontend/js/status.js:2968 |
 | `startReminderWatch` | frontend/js/status.js:684 |
 | `storedNotifications` | frontend/js/status.js:84 |
 | `surfaceHistory` | frontend/js/status.js:1650 |
