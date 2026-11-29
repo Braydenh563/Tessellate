@@ -1,5 +1,4 @@
 {
- "src/tessellate/ai/composer_read.py::_read_note_fresh": 18,
  "src/tessellate/ai/docreader.py::_read_and_store": 19,
  "src/tessellate/ai/facts.py::run": 17,
  "src/tessellate/ai/skill_runner.py::_absorb": 22,
