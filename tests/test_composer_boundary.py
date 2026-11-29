@@ -19,6 +19,7 @@ and still an edge.
 from __future__ import annotations
 
 import ast
+import re
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "tessellate"
@@ -63,7 +64,10 @@ def _scan():
                     deps.add(mod)
             elif to_composer:
                 reached.add(mod)
-                importers.add(path.relative_to(SRC).as_posix())
+                # chat_service_*.py are pieces carved out of chat_service.py (L-world-class-921
+                # carve): one front door split across files, not new edges.
+                key = path.relative_to(SRC).as_posix()
+                importers.add(re.sub(r"^api/chat_service_\w+\.py$", "api/chat_service.py", key))
     return upward, importers, reached, deps
 
 
