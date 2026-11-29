@@ -27,7 +27,7 @@ from tessellate.api.edit_conflicts import (
     refuse_unless_match,
 )
 from tessellate.api import entry_out
-from tessellate.api.routes_entries_list import ENTRIES_BY_IDS_MAX, _list_view, _semantic_rows  # noqa: F401
+from tessellate.api.routes_entries_list import _list_view, _semantic_rows
 from tessellate.api.routes_entries_refs import _reference_rows_batch
 from tessellate.api.schemas import (
     ContextBody,

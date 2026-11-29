@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from tessellate.api import routes_entries as re_
+from tessellate.api import routes_entries_list as re_list
 from tessellate.core.database import Entry, stamp
 from tessellate.entry import listing
 
@@ -67,7 +67,7 @@ def test_ids_must_be_numbers_and_are_not_read_from_the_bin_or_archive(client, no
 
 
 def test_too_many_ids_are_refused(client, notes):
-    many = ",".join(["1"] * (re_.ENTRIES_BY_IDS_MAX + 1))
+    many = ",".join(["1"] * (re_list.ENTRIES_BY_IDS_MAX + 1))
     assert client.get(f"/entries?ids={many}").status_code == 422
 
 
