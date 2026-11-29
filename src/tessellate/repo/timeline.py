@@ -14,6 +14,11 @@ from sqlalchemy.orm import Session, aliased
 from tessellate.core.database import Entry, EntryDate, Space
 
 
+def page_of(session: Session, statement: Select, column, id_column, limit: int) -> list:  # noqa: ANN001
+    """The next `limit + 1` rows of a statement, newest first by `column` then id."""
+    return list(session.scalars(statement.order_by(column.desc(), id_column.desc()).limit(limit + 1)))
+
+
 def visible_notes() -> Select:
     """Notes and boards that are not binned; private text stays out of a view."""
     return select(Entry).where(
