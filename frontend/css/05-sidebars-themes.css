@@ -4119,6 +4119,24 @@ button.is-on {
 .tabs-line > button[aria-selected="true"]::after {
   transform: scaleX(1);
 }
+/* **The 4.5rem floor is the underline's, not the tab's** (L-world-class-902,
+   INBOX 605's "Ask" sliver). On the box it padded a short word ("Ask", "All",
+   "Capture") out to 4.5rem, so the gaps between words ran 24 to 78px; here the
+   box is the word plus its padding and every gap is the same, and the line
+   under a short word still reads as a tab of the set. */
+:is(.notes-subtabs, .library-subtabs) > button {
+  min-width: var(--target-min);
+}
+:is(.notes-subtabs, .library-subtabs) > button::after {
+  inset-inline: 50% auto;
+  translate: -50% 0;
+  width: max(100%, 4.5rem);
+}
+:is(.notes-subtabs, .library-subtabs) > button:first-child::after {
+  /* The strip clips at its start: the first line grows toward the next tab. */
+  inset-inline: 0 auto;
+  translate: none;
+}
 /* A sub-menu bar's hover is a grey underline, no box (Phase 12 decision 2,
    the owner's Teams reference); the chosen tab's line is the accent. */
 .tabs-line > button:not(.active):not([aria-selected="true"]):is(:hover, :focus-visible) {
