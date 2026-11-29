@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import verdicts, vocative
 from tessellate.ai import composer_intent, composer_talk
+from tessellate.ai import composer_digest  # noqa: F401  (tests patch it through this module)
 from tessellate.ai import cite_marks, consent, recognise, timetravel
 from tessellate.ai import (
     acts,
