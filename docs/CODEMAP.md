@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9313, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12503, test files 3375, tests 25473, plan headings 697, app scripts 33, boot scripts 42, script files 438.
+Counts: frontend functions 9313, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12505, test files 3375, tests 25474, plan headings 697, app scripts 33, boot scripts 42, script files 438.
 
 ## Frontend functions (9313)
 
@@ -15548,11 +15548,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/spaces` | GET | `get_spaces` | src/tessellate/api/routes_spaces.py:75 |
 | `/spaces` | POST | `create_space` | src/tessellate/api/routes_spaces.py:110 |
 | `/spaces/restore` | POST | `restore_space` | src/tessellate/api/routes_spaces.py:179 |
-| `/spaces/{space_id}` | DELETE | `delete_space` | src/tessellate/api/routes_spaces.py:325 |
+| `/spaces/{space_id}` | DELETE | `delete_space` | src/tessellate/api/routes_spaces.py:324 |
 | `/spaces/{space_id}` | PUT | `update_space` | src/tessellate/api/routes_spaces.py:126 |
 | `/spaces/{space_id}/counts` | GET | `space_counts` | src/tessellate/api/routes_spaces.py:80 |
 | `/spaces/{space_id}/export` | GET | `export_space` | src/tessellate/api/routes_spaces.py:94 |
-| `/spaces/{space_id}/move-notes` | POST | `move_notes_to_space` | src/tessellate/api/routes_spaces.py:356 |
+| `/spaces/{space_id}/move-notes` | POST | `move_notes_to_space` | src/tessellate/api/routes_spaces.py:355 |
 | `/spaces/{space_id}/private` | PUT | `set_space_private` | src/tessellate/api/routes_private_spaces.py:144 |
 | `/spaces/{space_id}/summary` | GET | `space_summary` | src/tessellate/api/routes_spaces.py:87 |
 | `/speak` | POST | `speak` | src/tessellate/api/routes_voice.py:56 |
@@ -15798,7 +15798,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12503)
+## Backend modules (12505)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26246,26 +26246,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `MoveNotesBody` | src/tessellate/api/routes_spaces.py:349 |
-| `SpaceDeleted` | src/tessellate/api/routes_spaces.py:232 |
+| `MoveNotesBody` | src/tessellate/api/routes_spaces.py:348 |
+| `SpaceDeleted` | src/tessellate/api/routes_spaces.py:231 |
 | `SpaceRestore` | src/tessellate/api/routes_spaces.py:163 |
-| `_delete_space_moving` | src/tessellate/api/routes_spaces.py:238 |
+| `_delete_space_moving` | src/tessellate/api/routes_spaces.py:237 |
 | `_generate_space_id` | src/tessellate/api/routes_spaces.py:28 |
-| `_move_back` | src/tessellate/api/routes_spaces.py:212 |
+| `_move_back` | src/tessellate/api/routes_spaces.py:211 |
 | `_move_space_contents` | src/tessellate/api/routes_spaces.py:152 |
-| `_purge_collect` | src/tessellate/api/routes_spaces.py:259 |
-| `_purge_forget_index` | src/tessellate/api/routes_spaces.py:270 |
-| `_purge_space` | src/tessellate/api/routes_spaces.py:288 |
+| `_purge_collect` | src/tessellate/api/routes_spaces.py:258 |
+| `_purge_forget_index` | src/tessellate/api/routes_spaces.py:269 |
+| `_purge_space` | src/tessellate/api/routes_spaces.py:287 |
 | `_refuse_duplicate_name` | src/tessellate/api/routes_spaces.py:66 |
 | `_refuse_locked_private` | src/tessellate/api/routes_spaces.py:172 |
-| `_seal_restored` | src/tessellate/api/routes_spaces.py:223 |
+| `_seal_restored` | src/tessellate/api/routes_spaces.py:222 |
 | `_validate_icon` | src/tessellate/api/routes_spaces.py:44 |
 | `_validate_name` | src/tessellate/api/routes_spaces.py:53 |
 | `create_space` | src/tessellate/api/routes_spaces.py:111 |
-| `delete_space` | src/tessellate/api/routes_spaces.py:326 |
+| `delete_space` | src/tessellate/api/routes_spaces.py:325 |
 | `export_space` | src/tessellate/api/routes_spaces.py:95 |
 | `get_spaces` | src/tessellate/api/routes_spaces.py:76 |
-| `move_notes_to_space` | src/tessellate/api/routes_spaces.py:357 |
+| `move_notes_to_space` | src/tessellate/api/routes_spaces.py:356 |
 | `restore_space` | src/tessellate/api/routes_spaces.py:180 |
 | `space_counts` | src/tessellate/api/routes_spaces.py:81 |
 | `space_summary` | src/tessellate/api/routes_spaces.py:88 |
@@ -31418,24 +31418,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `snooze` | src/tessellate/repo/reminders.py:222 |
 | `twin` | src/tessellate/repo/reminders.py:159 |
 
-### src/tessellate/repo/spaces.py (14)
+### src/tessellate/repo/spaces.py (16)
 
 | Name | File:line |
 |---|---|
+| `add` | src/tessellate/repo/spaces.py:32 |
 | `all_spaces` | src/tessellate/repo/spaces.py:24 |
-| `counts` | src/tessellate/repo/spaces.py:32 |
-| `detach_references` | src/tessellate/repo/spaces.py:52 |
+| `counts` | src/tessellate/repo/spaces.py:44 |
+| `delete` | src/tessellate/repo/spaces.py:39 |
+| `detach_references` | src/tessellate/repo/spaces.py:64 |
 | `find` | src/tessellate/repo/spaces.py:28 |
-| `has_rows` | src/tessellate/repo/spaces.py:167 |
+| `has_rows` | src/tessellate/repo/spaces.py:179 |
 | `ids` | src/tessellate/repo/spaces.py:20 |
-| `move_back` | src/tessellate/repo/spaces.py:250 |
-| `move_contents` | src/tessellate/repo/spaces.py:198 |
-| `purge_ids` | src/tessellate/repo/spaces.py:86 |
-| `purge_rows` | src/tessellate/repo/spaces.py:127 |
-| `purge_side_tables` | src/tessellate/repo/spaces.py:91 |
-| `purge_sources` | src/tessellate/repo/spaces.py:176 |
-| `shown` | src/tessellate/repo/spaces.py:40 |
-| `space_rows` | src/tessellate/repo/spaces.py:82 |
+| `move_back` | src/tessellate/repo/spaces.py:262 |
+| `move_contents` | src/tessellate/repo/spaces.py:210 |
+| `purge_ids` | src/tessellate/repo/spaces.py:98 |
+| `purge_rows` | src/tessellate/repo/spaces.py:139 |
+| `purge_side_tables` | src/tessellate/repo/spaces.py:103 |
+| `purge_sources` | src/tessellate/repo/spaces.py:188 |
+| `shown` | src/tessellate/repo/spaces.py:52 |
+| `space_rows` | src/tessellate/repo/spaces.py:94 |
 
 ### src/tessellate/repo/spelling.py (1)
 
@@ -31980,7 +31982,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25473)
+## Tests (25474)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34568,7 +34570,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_repo_relation_types.py | 5 |
 | tests/test_repo_relations.py | 7 |
 | tests/test_repo_reminders.py | 8 |
-| tests/test_repo_spaces.py | 3 |
+| tests/test_repo_spaces.py | 4 |
 | tests/test_repo_tags.py | 8 |
 | tests/test_reset_code.py | 16 |
 | tests/test_restart_everywhere.py | 7 |
