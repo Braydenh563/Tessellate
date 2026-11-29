@@ -85,7 +85,9 @@ const CONTENT = [
       //: 28px floor is not what this measures either.
       const small = [...document.querySelectorAll("#tab-documents button:not(.hidden), #tab-documents [role='tab']")]
         .filter((el) => el.getClientRects().length && !el.closest(".doc-dock-menu-list, .dock-menu-list, .menu-list"))
-        .map((el) => ({ id: el.id || el.className.toString().split(" ")[0], h: Math.round(el.getBoundingClientRect().height) }))
+        //: A segment's button is a pill inside a 44px well (INBOX 568, 10-responsive.css: the well is the
+        //: finger's target, its buttons that less the padding), so a `.seg` child reports its well.
+        .map((el) => ({ id: el.id || el.className.toString().split(" ")[0], h: Math.round((el.parentElement.classList.contains("seg") ? el.parentElement : el).getBoundingClientRect().height) }))
         .filter((x) => x.h < 44);
       const layout = document.querySelector(".doc-layout");
       const side = document.getElementById("doc-sidebar");
@@ -121,7 +123,7 @@ const CONTENT = [
           if (!bar) return null;
           const cs = getComputedStyle(bar);
           const b = bar.getBoundingClientRect();
-          const buttons = [...bar.querySelectorAll("button")].map((el) => {
+          const buttons = [...bar.querySelectorAll("button")].filter((el) => el.getClientRects().length).map((el) => {
             const r = el.getBoundingClientRect();
             return { id: el.id || el.dataset.md, w: +r.width.toFixed(1), h: +r.height.toFixed(1) };
           });

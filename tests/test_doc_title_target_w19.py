@@ -8,6 +8,10 @@ CSS = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "10-responsive
 
 
 def test_the_title_takes_the_target_floor_below_820():
-    at = CSS.index("@media (max-width: 819.98px) {\n  #tab-documents #doc-view-seg {")
+    # The block that holds the identity rule is the 819.98px one (its first rule moved when the
+    # capture strip's well joined the document dock's, so it is found by the rule, not by its neighbour).
+    rule = CSS.index("#tab-documents .doc-dock-identity {")
+    at = CSS.rindex("@media", 0, rule)
+    assert CSS.startswith("@media (max-width: 819.98px) {", at)
     block = CSS[at : CSS.index("\n}\n", at)]
     assert re.search(r"#tab-documents \.doc-dock-identity\s*\{\s*--identity-h:\s*var\(--target-min\);", block)
