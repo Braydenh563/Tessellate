@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9313, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12500, test files 3374, tests 25469, plan headings 697, app scripts 33, boot scripts 42, script files 438.
+Counts: frontend functions 9313, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12501, test files 3374, tests 25470, plan headings 697, app scripts 33, boot scripts 42, script files 438.
 
 ## Frontend functions (9313)
 
@@ -15116,7 +15116,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/boards/{board_id}/nodes/{node_id}/expand` | POST | `expand_from_note` | src/tessellate/api/routes_map_suggest.py:281 |
 | `/boards/{board_id}/nodes/{node_id}/move` | PUT | `move_map_node` | src/tessellate/api/wb_map.py:269 |
 | `/boards/{board_id}/nodes/{node_id}/suggest` | POST | `suggest_branches` | src/tessellate/api/routes_map_suggest.py:185 |
-| `/boards/{board_id}/nodes/{node_id}/summary` | POST | `summarise_branch` | src/tessellate/api/routes_map_suggest.py:426 |
+| `/boards/{board_id}/nodes/{node_id}/summary` | POST | `summarise_branch` | src/tessellate/api/routes_map_suggest.py:425 |
 | `/boards/{board_id}/suggest-title` | POST | `suggest_board_title` | src/tessellate/api/wb_boards.py:651 |
 | `/boards/{board_id}/suggest-title` | POST | `suggest_board_title` | src/tessellate/api/wb_make.py:258 |
 | `/boards/{board_id}/thumbnail` | PUT | `put_thumbnail` | src/tessellate/api/wb_preview.py:913 |
@@ -15798,7 +15798,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12500)
+## Backend modules (12501)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -25685,9 +25685,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `BranchItem` | src/tessellate/api/routes_map_suggest.py:307 |
 | `BranchesBody` | src/tessellate/api/routes_map_suggest.py:312 |
-| `_ask_for_summary` | src/tessellate/api/routes_map_suggest.py:400 |
+| `_ask_for_summary` | src/tessellate/api/routes_map_suggest.py:399 |
 | `_ask_model` | src/tessellate/api/routes_map_suggest.py:121 |
-| `_branch_outline` | src/tessellate/api/routes_map_suggest.py:363 |
+| `_branch_outline` | src/tessellate/api/routes_map_suggest.py:362 |
 | `_candidates` | src/tessellate/api/routes_map_suggest.py:82 |
 | `_dedupe_branches` | src/tessellate/api/routes_map_suggest.py:172 |
 | `_heading_suggestions` | src/tessellate/api/routes_map_suggest.py:243 |
@@ -25697,13 +25697,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_parent_topic` | src/tessellate/api/routes_map_suggest.py:147 |
 | `_pick_branches` | src/tessellate/api/routes_map_suggest.py:154 |
 | `_refs_on_map` | src/tessellate/api/routes_map_suggest.py:219 |
-| `_said_plainly` | src/tessellate/api/routes_map_suggest.py:389 |
+| `_said_plainly` | src/tessellate/api/routes_map_suggest.py:388 |
 | `_title_of` | src/tessellate/api/routes_map_suggest.py:213 |
 | `_topic_text` | src/tessellate/api/routes_map_suggest.py:60 |
 | `add_branches` | src/tessellate/api/routes_map_suggest.py:317 |
 | `expand_from_note` | src/tessellate/api/routes_map_suggest.py:282 |
 | `suggest_branches` | src/tessellate/api/routes_map_suggest.py:186 |
-| `summarise_branch` | src/tessellate/api/routes_map_suggest.py:427 |
+| `summarise_branch` | src/tessellate/api/routes_map_suggest.py:426 |
 
 ### src/tessellate/api/routes_mcp.py (12)
 
@@ -31530,24 +31530,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `this_day_before` | src/tessellate/repo/voice.py:41 |
 | `written_on` | src/tessellate/repo/voice.py:51 |
 
-### src/tessellate/repo/whiteboard.py (18)
+### src/tessellate/repo/whiteboard.py (19)
 
 | Name | File:line |
 |---|---|
 | `_names_board` | src/tessellate/repo/whiteboard.py:106 |
-| `add_row` | src/tessellate/repo/whiteboard.py:168 |
-| `audit_event` | src/tessellate/repo/whiteboard.py:161 |
+| `add_row` | src/tessellate/repo/whiteboard.py:173 |
+| `audit_event` | src/tessellate/repo/whiteboard.py:166 |
 | `board_cards` | src/tessellate/repo/whiteboard.py:79 |
 | `board_nodes` | src/tessellate/repo/whiteboard.py:146 |
 | `board_objects` | src/tessellate/repo/whiteboard.py:74 |
 | `board_words` | src/tessellate/repo/whiteboard.py:43 |
 | `busiest_board_id` | src/tessellate/repo/whiteboard.py:91 |
 | `children_of` | src/tessellate/repo/whiteboard.py:135 |
-| `delete_row` | src/tessellate/repo/whiteboard.py:175 |
+| `delete_row` | src/tessellate/repo/whiteboard.py:180 |
 | `entries` | src/tessellate/repo/whiteboard.py:156 |
 | `entry` | src/tessellate/repo/whiteboard.py:151 |
 | `events_of` | src/tessellate/repo/whiteboard.py:126 |
 | `items_logged_on` | src/tessellate/repo/whiteboard.py:114 |
+| `object_by_id` | src/tessellate/repo/whiteboard.py:161 |
 | `objects_of_kinds` | src/tessellate/repo/whiteboard.py:140 |
 | `preview_stamps` | src/tessellate/repo/whiteboard.py:18 |
 | `rows_on` | src/tessellate/repo/whiteboard.py:99 |
@@ -31977,7 +31978,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25469)
+## Tests (25470)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34555,7 +34556,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_reply_cards.py | 14 |
 | tests/test_reply_variety.py | 11 |
 | tests/test_repo_board_library.py | 7 |
-| tests/test_repo_boardwrites.py | 5 |
+| tests/test_repo_boardwrites.py | 6 |
 | tests/test_repo_bookmarks.py | 7 |
 | tests/test_repo_boundaries.py | 4 |
 | tests/test_repo_categories.py | 4 |

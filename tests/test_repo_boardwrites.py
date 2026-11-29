@@ -77,3 +77,10 @@ def test_restore_attachment_and_the_existence_probe(session):
     session.flush()
     assert uploads.attachment_exists(session, row["id"]) is True
     assert uploads.note_of(session, note.id) is note and uploads.note_of(session, 10**6) is None
+
+
+def test_object_by_id_finds_a_board_object_or_none(session):
+    board = _board(session)
+    row = whiteboard.add_row(session, WhiteboardObject(board_id=board.id, kind="topic", data="{}", x=0, y=0, z=1))
+    assert whiteboard.object_by_id(session, row.id) is row
+    assert whiteboard.object_by_id(session, row.id + 999) is None

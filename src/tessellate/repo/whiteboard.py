@@ -158,6 +158,11 @@ def entries(db: Session, ids: list[int]) -> list[Entry]:
     return list(db.scalars(select(Entry).where(Entry.id.in_(ids))).all()) if ids else []
 
 
+def object_by_id(db: Session, object_id: int) -> WhiteboardObject | None:
+    """One board object (a map topic, a card) by id, or None."""
+    return db.get(WhiteboardObject, object_id)
+
+
 def audit_event(db: Session, event_id: int):
     """One audit-log row by id, or None (the board history's narrate route)."""
     from tessellate.core.database import AuditLog
