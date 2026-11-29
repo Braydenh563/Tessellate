@@ -24,6 +24,7 @@ from tessellate.core import deps, jobruns
 from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
 from tessellate.entry import duplicates, manager
+from tessellate.repo import notes as notes_repo
 
 router = APIRouter(prefix="/duplicates", tags=["duplicates"])
 
@@ -48,7 +49,7 @@ class PreviewBody(BaseModel):
 def _load(session: Session, ids: list[int]) -> list[Entry]:
     found = []
     for entry_id in dict.fromkeys(ids):
-        entry = session.get(Entry, entry_id)
+        entry = notes_repo.find(session, entry_id)
         if entry is None or entry.is_deleted:
             raise HTTPException(status_code=404, detail=f"Note {entry_id} could not be found.")
         if entry.is_private:
