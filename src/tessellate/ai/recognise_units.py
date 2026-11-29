@@ -234,6 +234,6 @@ COUNTED_UNITS = frozenset(
 
 def counted_noun(word: str) -> bool:
     """Whether the word after a number names things counted: a known one, or a plural of more than three letters."""
-    if word not in COUNTED_UNITS and not (word.endswith("s") and len(word) > 3 and word not in ("is", "was", "this", "has", "as")):
+    if word not in COUNTED_UNITS and not (word.endswith("s") and not word.endswith("ss") and len(word) > 3 and word not in ("is", "was", "this", "has", "as")):
         return False
     return word not in ("am", "pm", "st", "nd", "rd", "th") and word not in _COUNT_TIME
