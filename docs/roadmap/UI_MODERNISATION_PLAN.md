@@ -1261,7 +1261,7 @@ Rows: T3 (learnaudit); T1, T2 and T4 are built (HISTORY.md, "Moved from the plan
 
 ## Placed from INBOX, 2026-11-04 (1657, what the two lag rounds left)
 
-- **1657 left.** At 4x CPU on the dashboard with Atlas walking: the tail beat is 1.85 to 2.2 ms a call (target under 1 ms, or the sway as a group transform on the compositor); the buddy arrival (`nameMarkBuddyArrive`, avatars.js, 216 ms) and shell-reminders.js (156 ms) are the first layout flush after other boot code dirtied the page, so the fix is to find the writer, not the reader; keydown max 136 ms over 22 keys (the owner's 1848 ms did not reproduce). Check: the same measures from `/tmp/lagw/lag.js` (copy it into `scratchpad/ui-sweeps/` first) with each under its target.
+- **1657 left (re-measured 2026-11-29, 4x CDP throttle, long-animation-frame probe).** The buddy arrival (`nameMarkBuddyArrive`) no longer exists; shell-reminders.js is 5 ms of forced layout in a ResizeObserver (was 156 ms); keydown max is 79 ms over 22 keys (was 136); the first idle parse (settings-body.js `go`, 63 ms, 13 ms blocking) is the designed warm-up. Still open: the tail beat, 1.85 to 2.2 ms a call at 4x (target under 1 ms, or the sway as a group transform on the compositor); its functions are closure-private, so time it with a CPU profile, not a wrapper. Largest frames at 4x on a tab change: Notes 75, Library 118, Chat 136, Dashboard 110 ms, mostly unattributed style and layout (the 3.5 MB sheet row).
 
 ## Placed from INBOX, 2026-11-09 (what 1698 left)
 
