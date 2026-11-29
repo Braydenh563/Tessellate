@@ -185,3 +185,28 @@ DOCUMENTS_PIECES = ("documents.js", "documents-threads.js", "documents-prose-che
 
 def documents_text() -> str:
     return "\n".join(unwrapped((JS_DIR / name).read_text(encoding="utf-8")) for name in DOCUMENTS_PIECES)
+
+
+def carved_body(source: str, *names: str) -> str:
+    """The text of each named function (any indent) and its `<name>PartN` pieces, in file order.
+
+    A closure the size ratchet split (L-whiteboard-78) keeps its statements in sibling PartN
+    functions; a source-shape test that asked for the one body reads them all."""
+    import re
+
+    out = []
+    for m in re.finditer(r"^[ \t]*function (?:%s)(?:Part\d+)?\(" % "|".join(map(re.escape, names)), source, re.MULTILINE):
+        depth, i, seen = 0, source.index("{", source.index(")", m.end()) ), False
+        start = i
+        while i < len(source):
+            c = source[i]
+            if c == "{":
+                depth += 1
+            elif c == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            i += 1
+        out.append(source[m.start() : i + 1])
+    assert out, names
+    return "\n".join(out)
