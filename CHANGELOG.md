@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Settings: model cards and the 19 folds attach no listeners of their own (one delegated click on the Models pane, one capture toggle and one click on the dialog); the ⋯ on a card builds its menu on first press; a fold's '?' now opens its fold, as its comment said it did.
 - Interaction budgets (budgets.spec.js): the runner's trace is off for the file, as in tab-budgets and map-budgets; with it on the Atlas idle spec read +140, +192, +174 ms/s over off here and about +105 (median of 12) without. The cap stays 120; the cost itself is L-ui-modernisation-201.
 - Tab CPU budget: the runner's trace snapshot added a 60 to 70 ms task to each repeat visit at 2.5x throttle (library 54 to 61 ms with it, 34 without); the spec reads with the trace off, as the map budgets do. No cap moved.
 - Evals: each tool row carries its round and the name called, and a skill fixture's report lists what every round of every step called (a refused call marked), beside failed_step.
