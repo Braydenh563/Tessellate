@@ -403,6 +403,40 @@ def _versions_field(turn: TurnBody, now: datetime) -> dict:
     return {"versions": _versions(turn, now)} if turn.prior_versions else {}
 
 
+def _search_fields(turn: TurnBody) -> dict:
+    """The "N matching notes" disclosure's data, when the turn has raw results."""
+    if not turn.raw_results:
+        return {}
+    return {
+        "raw_results": turn.raw_results,
+        "search_mode": turn.search_mode,
+        "match_info": turn.match_info or {},
+        "connected_ids": turn.connected_ids or [],
+    }
+
+
+def _picture_fields(turn: TurnBody) -> dict:
+    """The words and sizes of the chat's own pictures, `/media/` urls only."""
+    out: dict = {}
+    if turn.picture_alts:
+        out["picture_alts"] = {
+            url[:300]: str(words)[:160] for url, words in turn.picture_alts.items() if url.startswith("/media/")
+        }
+    if turn.picture_sizes:
+        out["picture_sizes"] = {
+            url[:300]: [int(n) for n in size[:2]]
+            for url, size in turn.picture_sizes.items()
+            if url.startswith("/media/") and len(size) >= 2
+        }
+    return out
+
+
+def _by_field(turn: TurnBody) -> dict:
+    if not turn.by:
+        return {}
+    return {"by": {"composed": bool(turn.by.get("composed")), "model": str(turn.by.get("model") or "")[:120]}}
+
+
 def _turn_messages(turn: TurnBody) -> list[dict]:
     # Stamped here, not by the page: the turn is saved when the answer ends,
     # so the answer's time is now and the question's is now minus the
@@ -415,21 +449,8 @@ def _turn_messages(turn: TurnBody) -> list[dict]:
     assistant.update({k: getattr(turn, k) for k in ("tools", "steps", "resume", "tokens", "stats", "why", "stopped", "wrote") if getattr(turn, k)})
     if turn.elapsed_ms is not None:
         assistant["elapsed_ms"] = turn.elapsed_ms
-    if turn.raw_results:
-        assistant["raw_results"] = turn.raw_results
-        assistant["search_mode"] = turn.search_mode
-        assistant["match_info"] = turn.match_info or {}
-        assistant["connected_ids"] = turn.connected_ids or []
-    if turn.picture_alts:
-        assistant["picture_alts"] = {
-            url[:300]: str(words)[:160] for url, words in turn.picture_alts.items() if url.startswith("/media/")
-        }
-    if turn.picture_sizes:
-        assistant["picture_sizes"] = {
-            url[:300]: [int(n) for n in size[:2]]
-            for url, size in turn.picture_sizes.items()
-            if url.startswith("/media/") and len(size) >= 2
-        }
+    assistant.update(_search_fields(turn))
+    assistant.update(_picture_fields(turn))
     if turn.sentence_grounding:
         assistant["sentence_grounding"] = turn.sentence_grounding
         #: How much of the answer the notebook backs, from the one counter
@@ -445,11 +466,7 @@ def _turn_messages(turn: TurnBody) -> list[dict]:
         assistant["persona"] = persona
     assistant.update(_acts_field(turn))
     assistant.update(_frame_fields(turn) | _versions_field(turn, now))
-    if turn.by:
-        assistant["by"] = {
-            "composed": bool(turn.by.get("composed")),
-            "model": str(turn.by.get("model") or "")[:120],
-        }
+    assistant.update(_by_field(turn))
     return [_user_message(turn, asked), assistant]
 
 
