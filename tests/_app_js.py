@@ -196,17 +196,11 @@ def carved_body(source: str, *names: str) -> str:
 
     out = []
     for m in re.finditer(r"^[ \t]*function (?:%s)(?:Part\d+)?\(" % "|".join(map(re.escape, names)), source, re.MULTILINE):
-        depth, i, seen = 0, source.index("{", source.index(")", m.end()) ), False
-        start = i
-        while i < len(source):
-            c = source[i]
-            if c == "{":
-                depth += 1
-            elif c == "}":
-                depth -= 1
-                if depth == 0:
-                    break
-            i += 1
+        #: The closing brace is the first one at the function's own indent, not a count of braces: a
+        #: brace inside a string, regex or comment (renderWhiteboardPart4) would run a count on.
+        indent = re.compile(r"[ \t]*").match(source, m.start()).group(0)
+        close = source.index("\n" + indent + "}", m.end())
+        i = close + len(indent) + 1
         out.append(source[m.start() : i + 1])
     assert out, names
     return "\n".join(out)
