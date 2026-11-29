@@ -122,7 +122,7 @@ def test_limb_gesture_arm_frames_obey_the_cap_l83():
     assert max(abs(d) for _, d in out) >= 10, "it still moves"
 
 
-REVEAL = (ROOT / "frontend/js/reveal-targets.js").read_text(encoding="utf-8")
+REVEAL = unwrapped((ROOT / "frontend/js/reveal-targets.js").read_text(encoding="utf-8"))
 
 
 @needs_node

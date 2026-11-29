@@ -26,7 +26,9 @@ FRONTEND = ROOT / "frontend"
 
 
 def _read(name: str) -> str:
-    return (FRONTEND / ("js/" + name if name.endswith(".js") else name)).read_text(encoding="utf-8")
+    text = (FRONTEND / ("js/" + name if name.endswith(".js") else name)).read_text(encoding="utf-8")
+    #: Only the files wrapped for L-world-class-921 are read as they were before the wrap.
+    return _js_scope.unwrapped(text) if name in {"entry-card.js", "tag-manager.js", "notes-rail-spy.js"} else text
 
 
 def _function(source: str, name: str) -> str:

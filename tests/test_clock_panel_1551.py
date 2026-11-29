@@ -19,10 +19,11 @@ from pathlib import Path
 
 import pytest
 from tests import _js_scope
+from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend/js"
-SRC = (JS / "utility-tools.js").read_text(encoding="utf-8")
+SRC = unwrapped((JS / "utility-tools.js").read_text(encoding="utf-8"))
 CLOCK_PART = SRC[: SRC.index("//: The text a palette command acts on")]
 
 NODE = shutil.which("node")

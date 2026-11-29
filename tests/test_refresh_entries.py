@@ -17,11 +17,13 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._js_scope import unwrapped
+
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def _function(file: str, name: str) -> str:
-    text = (JS / file).read_text(encoding="utf-8")
+    text = unwrapped((JS / file).read_text(encoding="utf-8"))
     start = re.search(rf"^(async )?function {name}\(", text, re.M).start()
     end = text.index("\n}\n", start)
     return text[start:end]

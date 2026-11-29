@@ -10,6 +10,8 @@ import json
 import re
 from pathlib import Path
 
+from tests._js_scope import unwrapped
+
 from tessellate.ai import find_it
 from tests._app_js import with_pieces, frontend_text
 
@@ -49,7 +51,7 @@ def test_the_manual_paths_are_in_the_gold_set():
 def test_every_place_lands_somewhere_real():
     """A reveal key is one `revealFeature` knows; a Settings section is one
     the Settings window has; a tab is a tab."""
-    reveal = (ROOT / "frontend" / "js" / "reveal-targets.js").read_text(encoding="utf-8")
+    reveal = unwrapped((ROOT / "frontend" / "js" / "reveal-targets.js").read_text(encoding="utf-8"))
     keys = set(re.findall(r'^  "?([a-z0-9-]+)"?: \{', reveal[reveal.index("const REVEAL_TARGETS"):], re.M))
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     sections = set(re.findall(r'data-section="([a-z]+)"', html))
