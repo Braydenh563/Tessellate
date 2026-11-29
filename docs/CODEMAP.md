@@ -34208,7 +34208,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Cactus whistle and mirage: measured, not adopted (2026-11-14) | docs/roadmap/BACKLOG.md:667 |
 | Composer decisions, taken with the owner, 2026-10-06 | docs/roadmap/CHAT_PLAN.md:741 |
 | Contact book (owner idea, 2026-11-11; backlog, "not a necessary feature right now or any time soon") | docs/roadmap/BACKLOG.md:4268 |
-| Counts | docs/roadmap/LEDGER.md:11 |
+| Counts | docs/roadmap/LEDGER.md:10 |
 | D. Trust and safety | docs/roadmap/BACKLOG.md:2391 |
 | D1 Dashboard (M, Sonnet after a Fable/Opus design pass) | docs/roadmap/WORLD_CLASS_PLAN.md:301 |
 | D10 Documents and PDFs (L, see DOCUMENTS_PLAN.md; add PDF annotation as | docs/roadmap/WORLD_CLASS_PLAN.md:418 |
@@ -34310,13 +34310,13 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:914 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4434 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4279 |
-| Needs hardware | docs/roadmap/LEDGER.md:288 |
+| Needs hardware | docs/roadmap/LEDGER.md:286 |
 | Next up: retired queues, now the ledger and HANDOVER | docs/ROADMAP.md:214 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:528 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1366 |
-| Owner calls | docs/roadmap/LEDGER.md:284 |
+| Owner calls | docs/roadmap/LEDGER.md:282 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4168 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
 | Phase 10: the Liquid Glass adoptions (½ session) | docs/roadmap/UI_MODERNISATION_PLAN.md:533 |
@@ -34492,7 +34492,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1850 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:4177 |
-| Plan session briefs | docs/roadmap/LEDGER.md:363 |
+| Plan session briefs | docs/roadmap/LEDGER.md:361 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:663 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2610 |
@@ -34551,26 +34551,26 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Why the app feels "off" even where each screen is fine | docs/roadmap/WORLD_CLASS_PLAN.md:54 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:28 |
-| chat | docs/roadmap/LEDGER.md:379 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:463 |
-| documents | docs/roadmap/LEDGER.md:35 |
-| documents | docs/roadmap/LEDGER.md:403 |
-| general | docs/roadmap/LEDGER.md:281 |
-| graph | docs/roadmap/LEDGER.md:26 |
-| graph | docs/roadmap/LEDGER.md:367 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:475 |
+| chat | docs/roadmap/LEDGER.md:27 |
+| chat | docs/roadmap/LEDGER.md:377 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:461 |
+| documents | docs/roadmap/LEDGER.md:34 |
+| documents | docs/roadmap/LEDGER.md:401 |
+| general | docs/roadmap/LEDGER.md:279 |
+| graph | docs/roadmap/LEDGER.md:25 |
+| graph | docs/roadmap/LEDGER.md:365 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:473 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4296 |
-| mindmap | docs/roadmap/LEDGER.md:38 |
-| mindmap | docs/roadmap/LEDGER.md:415 |
-| timeline | docs/roadmap/LEDGER.md:52 |
-| timeline | docs/roadmap/LEDGER.md:439 |
-| ui-modernisation | docs/roadmap/LEDGER.md:40 |
-| ui-modernisation | docs/roadmap/LEDGER.md:427 |
-| whiteboard | docs/roadmap/LEDGER.md:32 |
-| whiteboard | docs/roadmap/LEDGER.md:391 |
-| world-class | docs/roadmap/LEDGER.md:54 |
-| world-class | docs/roadmap/LEDGER.md:451 |
+| mindmap | docs/roadmap/LEDGER.md:37 |
+| mindmap | docs/roadmap/LEDGER.md:413 |
+| timeline | docs/roadmap/LEDGER.md:50 |
+| timeline | docs/roadmap/LEDGER.md:437 |
+| ui-modernisation | docs/roadmap/LEDGER.md:39 |
+| ui-modernisation | docs/roadmap/LEDGER.md:425 |
+| whiteboard | docs/roadmap/LEDGER.md:31 |
+| whiteboard | docs/roadmap/LEDGER.md:389 |
+| world-class | docs/roadmap/LEDGER.md:52 |
+| world-class | docs/roadmap/LEDGER.md:449 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2780 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2831 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2938 |
