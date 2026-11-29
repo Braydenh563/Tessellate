@@ -17,11 +17,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
+| ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 169 | 55 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 173 | 59 | 0 | 70 | 362 |
+| all | 130 | 174 | 59 | 0 | 70 | 363 |
 
 ## graph
 
@@ -41,6 +41,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-202** `ui-modernisation` open, M: Re-render the desk frames from the merged code: the 122 PNGs are the base's, ours' 8 added frames kept; re-shoot so both sides' poses come from one renderer. From merge #230 into #224. Owner decided 2026-11-29: the sprite cap (test_overlay_sprites) goes to 1.6 MB for the merged set of 1,553,110 bytes; the re-render should bring it back under 1.5 MB.
 - [ ] **L-ui-modernisation-205** `ui-modernisation` open, S: test_companion_live_1114 follow windows run unpinned: glue the figure on a real panel edge (spot.edge top/under/side) and save it as the user's spot, as a drag does, then drop the nmb.pinned lines. From hub 2026-11-29, live_1114 pin question. Evidence: unpinned at a harness mid-panel point saved via nameMarkBuddyKeepSpots: perched False, throws reads 328; nameMarkBuddySpotFor saves an edge-less spot as open air (no sel), so no glue
 - [ ] **L-ui-modernisation-206** `ui-modernisation` open, M: Atlas idle CPU: what flips the process into the ~310 ms/s mode. From hub 2026-11-29, #224 companion_idle_cpu. Evidence: Atlas idle main-thread CPU is bimodal in one state: about 100 to 150 ms/s or about 310 ms/s over off (12 samples trace off: 86 to 169; 20 a side A/B: IQR 115 to 290). Not explained: playState is steady (44 running, 64 paused saccade holds), no rest, scroll or lite hold, layouts 10 a second either way. Root-cause with a long-task and style-recalc-source trace in each mode; if CI's E2E still hits it with trace off, this is that work. Options measured in INBOX 2026-11-29.
+- [ ] **L-ui-modernisation-207** `ui-modernisation` open, M: Companion act cut: seeded 50-cut pin fails on slow acts (stretch). From companionblend red, #224. Evidence: Under CPU load the sweep's red was (1) the empty atl-arm-probe group read as a part (18px a frame at a cut, never drawn) and (2) performance.now() gaps instead of the rAF timestamp; both fixed in companionblend.js. Left: CUTS=50 SEED=2/3 (seeded, 20 to 95 percent of the act) still BAD with no load: stretch cut at 0.47 moves the drawn arm 3px/frame (cut 0.185 vs run 0.068) and stretch at 0.35 reads 0.447 on the cut frame itself; the rig is capped at 200 deg/s so it is cap-speed return, not a pose reset, but the ratio rule cannot tell; needs an acceleration or velocity-continuity check. Default CUTS=0 until then.
 
 ## timeline
 
