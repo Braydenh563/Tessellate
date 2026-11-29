@@ -28,6 +28,8 @@ from tessellate.entry import manager
 from tessellate.entry import manager_text
 
 __all__ = [
+    "ONLINE_TOOLS",
+    "BROWSER_CONFIRMS",
     "ToolError",
     "ToolSpec",
     "PREVIEW_CHARS",

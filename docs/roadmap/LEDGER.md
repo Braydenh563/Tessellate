@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 110 | 4 | 0 | 16 | 210 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 13 | 0 | 0 | 0 | 13 |
+| world-class | 0 | 14 | 0 | 0 | 0 | 14 |
 | general | 0 | 25 | 2 | 0 | 8 | 27 |
-| all | 272 | 356 | 67 | 2 | 86 | 695 |
+| all | 272 | 357 | 67 | 2 | 86 | 696 |
 
 ## graph
 - [ ] **L-world-class-840** `graph` open, M: Move routes_graph.py's 32 raw queries into src/tessellate/repo/ (the graph session owns the file); then lower ROUTE_QUERIES_CAP 35 to 0. From L-world-class-820.
@@ -433,6 +433,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-845** `world-class` open, M: Two VS Code extensions after the merge: keep one. From merge 50462a6a7. Evidence: editors/vscode (slice, 3f217d4ad, tests/test_vscode_extension_editors.py) and tools/vscode (world-class, 8ad081f5f, tests/test_vscode_extension.py) both build L-world-class-183; keep one, port the other's sign-in or capture if missing, update docs/MCP.md
 - [ ] **L-world-class-878** `world-class` open, M: Budgets UI: show the six interaction budgets (measured, cap, live server share) somewhere a person can read them; needs a recipe-compliant home first (a Health pane row in Settings once its files are free, with a data-help-for line and the Guide topic). From L603 (budgets UI half). Evidence: docs/DESIGN.md recipe index has no readout or diagnostics recipe outside Settings; Statistics tab is note statistics; Settings markup and settings-body.js are off-limits this pass; the data is ready: GET /models/bench/budgets (routes_bench.py) serves the six budgets and ?live=true times the server share
 - [ ] **L-world-class-106** `world-class` open, L: Devibecode programme, 22.4 steps 1 to 6 on every remaining surface in 22.4's order (Notes, Dashboard, Chat, Settings, Library, Documents, Graph, Whiteboard and maps, Timeline, Reminders, Help and the palette, the companion and Atlas), without waiting between surfaces. Owner decided 2026-11-22 ~23:38Z (via the hub): step 7 is one batch review page holding every before and after shot; the owner approves or sends back each surface there. The shell pass is in HISTORY ("Devibecode programme, the shell pass"). From BACKLOG.
+- [ ] **L-world-class-894** `world-class` open, S: bgartcost.js harness stale: read the art instance through a test hook. From Hub 2 2026-11-29. Evidence: scratchpad/bgartcost.js reports 'no canvas loop' since bgArtInstance moved inside the bg-art.js wrapped scope; the 2026-11-29 measure used an allocation-only, bg-art.js-only scratch copy
 
 ## general
 

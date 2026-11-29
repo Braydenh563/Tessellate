@@ -57,7 +57,7 @@ def _cap_malloc_arenas() -> None:
 
         ctypes.CDLL("libc.so.6").mallopt(-8, 2)  # M_ARENA_MAX
     except (OSError, AttributeError):
-        pass
+        pass  # not glibc (macOS, Windows, musl): the allocator keeps its own arena count
 
 
 _cap_malloc_arenas()

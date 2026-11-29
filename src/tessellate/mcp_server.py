@@ -43,9 +43,10 @@ import sys
 from contextvars import ContextVar
 from typing import TextIO
 
-from tessellate.ai import tools, wiring  # noqa: F401  (registers the AI factories)
+from tessellate.ai import tools, wiring
 from tessellate.core import deps
 
+wiring.register()
 logger = logging.getLogger(__name__)
 
 #: Newest first. `initialize` answers with the client's own version when it is

@@ -55,7 +55,7 @@ def _factory(name: str) -> Callable[..., Any]:
         return _ai_factories[name]
     except KeyError:
         raise RuntimeError(
-            "the AI services are not wired: import tessellate.ai.wiring before "
+            "the AI services are not wired: call tessellate.ai.wiring.register() before "
             "building the app state"
         ) from None
 

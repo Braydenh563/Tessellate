@@ -53,5 +53,5 @@ def test_a_build_that_raises_lets_the_next_ask_build():
     try:
         routes_graph._cached("structure", ("v1",), broken)
     except RuntimeError:
-        pass
+        pass  # the failure is the point: the next call must not see it cached
     assert routes_graph._cached("structure", ("v1",), lambda: 5) == 5

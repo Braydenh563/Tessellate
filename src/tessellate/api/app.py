@@ -71,9 +71,11 @@ from tessellate.core import (
     stream_steps,
     validation_copy,
 )
-from tessellate.ai import wiring  # noqa: F401  (registers the AI factories core/deps builds with)
+from tessellate.ai import wiring
 from tessellate.core.deps import init_app_state
 from tessellate.entry import manager_purge
+
+wiring.register()
 
 # repo-root/frontend: three levels up from src/tessellate/api/app.py in a
 # source checkout. A PyInstaller build has no "three levels up": everything

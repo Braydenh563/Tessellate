@@ -38,6 +38,9 @@ from tessellate.ai.agent_turn import (
 )
 
 
+__all__ = ["_AFTER_HANDOVER", "_BEFORE_HANDOVER", "_Call", "_barred", "_first_verdict", "plan_now"]
+
+
 def plan_now() -> datetime:
     """The naive local time a plan's steps are read against (dates in a step
     such as "on Friday" resolve on the reader's clock)."""
@@ -244,6 +247,7 @@ def _repeated_read(c: _Call) -> _Verdict | None:
 #: The guards in the order they must run, which is the order of precedence: an
 #: unusable call is refused before a handover, and a handover before the
 #: approval, spent-tool and repeat checks (a copy of a note is refused before it asks).
+#: Read by `agent._dispatch_call` (imported there), so named in `__all__`.
 _BEFORE_HANDOVER = (_not_permitted, _unreadable_arguments)
 _AFTER_HANDOVER = (_note_copy, _confirm_gate, _tool_spent, _repeated_failure, _repeated_write, _repeated_read)
 

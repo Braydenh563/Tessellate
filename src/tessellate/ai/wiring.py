@@ -1,10 +1,11 @@
 """Wires the AI services into `core/deps.py`, which may not import `ai`.
 
-Importing this module registers how the shared state builds the chat client,
-the model manager and the embedding service, hands the model manager the
-running app's getters and gives `voice` its config peek. Everything that
-builds the app state (the app, the launcher, the MCP server, scripts, the
-test conftest) imports it first; `deps` says so if it was not.
+`register()` tells the shared state how to build the chat client, the model
+manager and the embedding service, hands the model manager the running app's
+getters, gives `voice` its config peek and hands `search.matrix_hooks` the
+engine. Everything that builds the app state (the app, the MCP server,
+scripts, the test conftest) calls it first; `deps` says so if it was not.
+Calling it again changes nothing.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ from tessellate.ai.openai_client import OpenAICompatClient
 from tessellate.ai.provider import Provider
 from tessellate.core import deps
 from tessellate.core.config import ConfigManager
-from tessellate.search import engine as _engine  # noqa: F401  (registers itself in search.matrix_hooks)
+from tessellate.search import engine, matrix_hooks
 
 
 def build_llm_client(config: ConfigManager) -> Provider:
@@ -88,6 +89,4 @@ def register() -> None:
         db=deps.get_db, embeddings=deps.get_embeddings, ollama=deps.get_ollama
     )
     voice.CONFIG_PEEK = deps.peek_config
-
-
-register()
+    matrix_hooks.register(engine)
