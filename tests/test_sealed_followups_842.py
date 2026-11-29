@@ -147,7 +147,7 @@ def test_a_shut_door_in_feed_is_a_clean_423_and_writes_nothing_plain(signed_in, 
         assert pcm[CHUNK : 2 * CHUNK] not in spool.read_bytes()
 
 
-def test_a_key_lost_mid_feed_is_a_423_not_a_500(signed_in, helper, monkeypatch):
+def test_a_key_lost_mid_feed_drops_the_audio_and_keeps_the_text(signed_in, helper, monkeypatch):
     """The door shuts between the request's check and the spool append."""
     client = signed_in
     pcm = _speech()
@@ -160,6 +160,6 @@ def test_a_key_lost_mid_feed_is_a_423_not_a_500(signed_in, helper, monkeypatch):
 
     monkeypatch.setattr(sealed_files, "append", shut)
     got = client.post(f"/voice/captions/{sid}/audio", content=pcm[:CHUNK], headers=client.space)
-    assert got.status_code == 423, got.text
-    assert got.json()["detail"] == sealed_files.LOCKED_DETAIL
+    #: The ai/captions design (L-world-class-844): the space shutting mid-run drops the audio, never writes it plain; the text goes on.
+    assert got.status_code == 200, got.text
     assert _spools() == [] or all(sealed_files.is_sealed(s) for s in _spools())
