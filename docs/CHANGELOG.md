@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+The LAN gate holds the last network only for MISSED_KEEP_SECONDS and only while the default gateway is the same (another Wi-Fi handing out the same address no longer keeps the port open), and a public sub-page's breadcrumb names a private parent as "A private document" (reviews of PRs 253 and 222).
 A notebook folder export names each attached file by SHA-256 (`sha256` in its sidecar) rather than SHA-1; archives made before still import, their `sha1` skipped as before.
 The OCR workspace's markup is a file read on its first open (`frontend/surfaces/ocr.html`, as Settings' body), which keeps index.html under its 900 KB cap after the board panels came in.
 The whiteboard split into wrapped files (L634) is merged with the Undo guard for a held board item (L-world-class-97), the Try again action on every literal error toast (L-world-class-43) and the CSS split into lazy sheets; the map's stamps, stickers and boundary code lives in `whiteboard-map-stamps.js`, beside theirs, `whiteboard-map-marks.js`.
