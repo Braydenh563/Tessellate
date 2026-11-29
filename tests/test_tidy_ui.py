@@ -210,3 +210,16 @@ def test_a_suggestion_can_be_dismissed_for_good_from_its_row():
     assert "the cross hides a row" in tidy
     css = (ROOT / "frontend" / "css" / "tidy-lazy.css").read_text(encoding="utf-8")
     assert ".tidy-row-item" in css and ".tidy-dismiss" in css
+
+
+def test_the_card_is_tall_enough_for_all_eleven_rows_on_a_laptop():
+    """L-world-class-872: the shared sheet stops at 66dvh (594px at 900), and the
+    overview's eleven 48px rows with their gaps are 568px before the head and the
+    card's padding, so the list scrolled (scrollHeight 572 in clientHeight 491).
+    The owner asked to see every issue without a scroll, so this card takes 80dvh
+    (720px at 900), which holds the head, the rows and the foot with room over."""
+    css = (ROOT / "frontend" / "css" / "tidy-lazy.css").read_text(encoding="utf-8")
+    rule = re.search(r"\.sheet-card\.tidy-card\s*\{([^}]*)\}", css)
+    assert rule, "no .sheet-card.tidy-card rule"
+    match = re.search(r"max-height:\s*(\d+)dvh", rule.group(1))
+    assert match and int(match.group(1)) >= 80, "the tidy card must not stop at the sheet's 66dvh"

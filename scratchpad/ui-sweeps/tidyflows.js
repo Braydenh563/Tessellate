@@ -210,20 +210,26 @@ const PHONE = WIDTH < 600;
   });
   let g = await gaps();
   check('overview: no gap under --space-3', g.out.every((x) => x.gap >= g.space3 - 0.1), g);
+  //: Recent runs is a disclosure button over a hidden list now, not a <details>: setting `.open` did nothing, so the row
+  //: measured as a zero rect (padL -357). Press its head, as a person does.
+  await page.evaluate(() => { const h = document.getElementById('tidy-history'); if (h && h.getBoundingClientRect().height) h.querySelector('.tidy-history-head')?.click(); });
+  await page.waitForTimeout(300);
   const hist = await page.evaluate(() => {
     const h = document.getElementById('tidy-history');
     if (!h || !h.getBoundingClientRect().height) return null;
-    h.open = true;
     const row = h.querySelector('.tidy-history-row');
     const hr = h.getBoundingClientRect();
     const rr = row.getBoundingClientRect();
     const cs = getComputedStyle(row);
-    return { padL: Math.round(rr.left - hr.left), padR: Math.round(hr.right - rr.right), rowPadBlock: parseFloat(cs.paddingTop), rows: h.querySelectorAll('.tidy-history-row').length };
+    //: The block has no box of its own now (hairlines between rows, like every list in the sheet), so the rows sit flush with
+    //: it and the pad that matters is against the overview rows above: the same left and right edge.
+    const ov = document.querySelector('.tidy-overview-row').getBoundingClientRect();
+    return { padL: Math.round(rr.left - hr.left), padR: Math.round(hr.right - rr.right), alignL: Math.round(rr.left - ov.left), alignR: Math.round(ov.right - rr.right), rowPadBlock: parseFloat(cs.paddingTop), rows: h.querySelectorAll('.tidy-history-row').length };
   });
-  check('Recent runs rows sit inside it with padding', !hist || (hist.padL >= 6 && hist.padR >= 6 && hist.rowPadBlock >= 3), { hist });
+  check('Recent runs rows line up with the overview rows and have block padding', !hist || (Math.abs(hist.alignL) <= 1 && Math.abs(hist.alignR) <= 1 && hist.rowPadBlock >= 3), { hist });
   g = await gaps();
   check('overview with Recent runs open: no gap under --space-3', g.out.every((x) => x.gap >= g.space3 - 0.1), g);
-  await page.evaluate(() => { document.getElementById("tidy-history").open = false; });
+  await page.evaluate(() => { const l = document.getElementById('tidy-history-list'); if (l && !l.hidden) document.querySelector('.tidy-history-head').click(); });
   await page.waitForTimeout(150);
   const fit = await page.evaluate(() => { const o = document.getElementById("tidy-overview"); return { scrollH: o.scrollHeight, clientH: o.clientHeight }; });
   check('all eleven overview rows fit without scrolling (a phone sheet may scroll)', PHONE || fit.scrollH <= fit.clientH + 1, fit);
