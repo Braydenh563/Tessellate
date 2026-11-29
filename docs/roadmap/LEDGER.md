@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 109 | 4 | 0 | 16 | 209 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 21 | 0 | 2 | 0 | 21 |
+| world-class | 0 | 29 | 0 | 0 | 0 | 29 |
 | general | 0 | 23 | 2 | 0 | 5 | 25 |
-| all | 272 | 361 | 71 | 4 | 80 | 704 |
+| all | 272 | 369 | 71 | 2 | 80 | 712 |
 
 ## graph
 - [ ] **L-world-class-840** `graph` open, M: Move routes_graph.py's 32 raw queries into src/tessellate/repo/ (the graph session owns the file); then lower ROUTE_QUERIES_CAP 35 to 0. From L-world-class-820.
@@ -440,6 +440,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-821** `graph` open, M: Break the last import_module cycle group (14 modules) by making core.deps build its AI services through registered factories. From batch CB, L-world-class-791. Evidence: tests/test_import_module_cycles.py MAX_LARGEST_GROUP 14, MAX_GROUPS 1; the 14 run through core.deps (it builds ModelManager, EmbeddingService, OllamaClient, OpenAICompatClient and imports ai.model_manager and ai.voice), entry.manager, search.engine, ai.provider; invert deps to ai with a factory registry that api/app registers
 - [ ] **L-world-class-810** `graph` partly, L: Finish the status.js, notes-list.js and phone-shell.js splits by job. From L639, L698 (CA batch). Evidence: status.js 3,086 to 2,968, notes-list.js 3,622 to 3,578, phone-shell.js 2,390 to 2,334 via lazy pieces status-quick, status-embedding, notes-sync, app-reset. Boot splits blocked: a new script tag lifts index.html past BOOT_ELEMENTS 749 (test_boot_diet3), so only lazy pieces fit; remaining blocks (sidebar, rail, chip builders, openSheet, emblem, dock folding) return values synchronously or run at load
 - [ ] **L-world-class-878** `world-class` open, M: Budgets UI: show the six interaction budgets (measured, cap, live server share) somewhere a person can read them; needs a recipe-compliant home first (a Health pane row in Settings once its files are free, with a data-help-for line and the Guide topic). From L603 (budgets UI half). Evidence: docs/DESIGN.md recipe index has no readout or diagnostics recipe outside Settings; Statistics tab is note statistics; Settings markup and settings-body.js are off-limits this pass; the data is ready: GET /models/bench/budgets (routes_bench.py) serves the six budgets and ?live=true times the server share
+- [ ] **L-world-class-898** `world-class` open, S: Owner decided 2026-11-29: build: map collapse, add and ref buttons counter-scale with --wb-inv-zoom so they stay 24px. From devibecode-2026-11-29. Evidence: devibecode whiteboard pass; batch review page https://claude.ai/artifact/S8PcU78Dr8Q4EQeYXHAMsB
+- [ ] **L-world-class-899** `world-class` open, S: Owner decided 2026-11-29: build: .wb-map-task and .wb-map-note get a 24px ::after hit area (6px reach); measure a click-through on the topic text. From devibecode-2026-11-29. Evidence: measured .wb-map-task 17px, .wb-map-note 16px; batch review page
+- [ ] **L-world-class-900** `world-class` open, S: Owner decided 2026-11-29: build: the companion steps off a covered control when it settles. From devibecode-2026-11-29. Evidence: companion face covers #graph-options-toggle; batch review page
+- [ ] **L-world-class-901** `world-class` open, S: Owner decided 2026-11-29: build: graph gets a visually hidden list of the search matches. From devibecode-2026-11-29. Evidence: graph canvas matches have no text equivalent; batch review page
+- [ ] **L-world-class-902** `world-class` open, S: Owner decided 2026-11-29: build: Notes sub-tabs get even gaps, the 4.5rem floor on the underline, not the box. From devibecode-2026-11-29. Evidence: INBOX 605; batch review page
+- [ ] **L-world-class-903** `world-class` open, S: Owner decided 2026-11-29: build: Dashboard two-column first-run layout. From devibecode-2026-11-29. Evidence: devibecode dashboard pass; batch review page
 
 ## general
 
@@ -475,8 +481,8 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 
 - [ ] **L744** `chat` owner-call, M: Desk companion lightweight: live drawing within CPU budget (idle <1%, moving <3%). From OPEN.md:4376; OPEN.md:4396; OPEN.md:4401. Evidence: No row-sized check; a CPU budget the owner judges on the desk (see N14, 1692p-budget) Owner decided 2026-11-12: I will send CPU numbers.
 - [ ] **L745** `chat` owner-call, S: Patting over Atlas's head must not lift it 30 px. From OPEN.md:4370. Evidence: a31q-1103.md:12: not reproduced in the enlarged viewer; waits on owner recording/window size (OPEN I30) Owner decided 2026-11-12: Send a recording later.
-- [ ] **L-world-class-896** `world-class` owner-call, S: Library grid card: the select tick is first in Tab order but sits at the card's right, a reading-order mismatch; owner to choose tick left (as the list view) or move it after the title. From devibecode library pass 2026-11-29. Evidence: frontend/js/library.js:1629, css/08-consistency.css:3021; Tab order at 1093x614: tick (x 293) before title (x 48) on the same row
-- [ ] **L-world-class-897** `world-class` owner-call, S: Documents page editor (CodeMirror): focused editor draws no ring; owner to choose a hairline accent edge on the page or keep the caret as the cue. From devibecode documents pass 2026-11-29. Evidence: css .cm-editor.cm-focused: outline none, box-shadow none, border 0 (measured at 1366x768 light); the caret is the only focus cue
+- [ ] **L-world-class-896** `world-class` open, S: Owner decided 2026-11-29: build: move the grid tick to the left so Tab order matches reading order. Library grid card: the select tick is first in Tab order but sits at the card's right, a reading-order mismatch; owner to choose tick left (as the list view) or move it after the title. From devibecode library pass 2026-11-29. Evidence: frontend/js/library.js:1629, css/08-consistency.css:3021; Tab order at 1093x614: tick (x 293) before title (x 48) on the same row
+- [ ] **L-world-class-897** `world-class` open, S: Owner decided 2026-11-29: build: a hairline accent edge on the focused page editor. Documents page editor (CodeMirror): focused editor draws no ring; owner to choose a hairline accent edge on the page or keep the caret as the cue. From devibecode documents pass 2026-11-29. Evidence: css .cm-editor.cm-focused: outline none, box-shadow none, border 0 (measured at 1366x768 light); the caret is the only focus cue
 
 ## Needs hardware
 
