@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9249, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11735, test files 3189, tests 24543, plan headings 699, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9249, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11735, test files 3189, tests 24544, plan headings 699, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9249)
 
@@ -30661,7 +30661,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24543)
+## Tests (24544)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32362,7 +32362,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_learned_accuracy.py | 5 |
 | tests/test_learned_audit.py | 17 |
 | tests/test_learned_audit_run.py | 14 |
-| tests/test_learned_check_ui.py | 5 |
+| tests/test_learned_check_ui.py | 6 |
 | tests/test_learned_row_grid_l143.py | 1 |
 | tests/test_learned_spec.py | 17 |
 | tests/test_learning_large_l133.py | 1 |
