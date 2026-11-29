@@ -141,8 +141,7 @@
     //: the first query, and with twenty-two to build that key was 400 ms at 4x CPU even after a pause on the box.
     const settingIdle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 500 }) : setTimeout(fn, 50));
     if (typeof SETTINGS_SECTIONS !== "undefined" && SETTINGS_SECTIONS.some((name) => surfaceBuild(`settings-${name}`))) {
-      settingIdle(settingRowsWarm);
-      return;
+      return void settingIdle(settingRowsWarm);
     }
     const words = settingRowsWarm.words;
     if (words) {
@@ -151,8 +150,7 @@
       settingVocab(words.rows);
       for (const row of words.rows) meaningMissing([], row.haystack);
       meaningMissing([], settingsSectionText(words.pane));
-      settingIdle(settingRowsWarm);
-      return;
+      return void settingIdle(settingRowsWarm);
     }
     //: A pane with an entry in the scan map is warm; the observer in settings.js drops the entry when the pane changes.
     const pane = [...document.querySelectorAll("#settings-modal .settings-section")].find((p) => !settingRowsScan.panes.has(p));
@@ -162,10 +160,7 @@
     //: handlerlag.js, L-world-class-621).
     const rows = settingRowsScan.pane(pane, performance.now() + 6);
     //: The vocabulary and meanings are the next slice (`settingRowsWarm.words`), not this one.
-    if (rows) {
-      settingRowsScan.panes.set(pane, rows);
-      settingRowsWarm.words = { pane, rows };
-    }
+    if (rows) { settingRowsScan.panes.set(pane, rows); settingRowsWarm.words = { pane, rows }; }
     settingIdle(settingRowsWarm);
   }
   //: Started when Settings opens and when the box is focused, and again (`settingRowsWarmSoon`, called by the

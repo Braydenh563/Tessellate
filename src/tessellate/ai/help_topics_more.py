@@ -332,8 +332,7 @@ MORE_TOPICS: list[dict] = [
             "cut that reply short", "model size", "does atlas do sums",
         ),
         "body": (
-            "Use these tools from another app, at the end of this section, is "
-            "its own topic. "
+            "Use these tools from another app, at the end of this section, is its own topic. "
             "A number Atlas would work out (a sum, a percentage, a conversion, a "
             "count of days) comes from the app's own calculator, Calculate, and a "
             "date in your words from Read text, so a small model computes "
