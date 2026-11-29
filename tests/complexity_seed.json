@@ -28,7 +28,6 @@
  "src/tessellate/core/docmeta.py::properties": 19,
  "src/tessellate/core/docview.py::_extract_converted": 17,
  "src/tessellate/core/embedswitch.py::_swap": 19,
- "src/tessellate/core/extras.py::_remove_from_frozen_target": 23,
  "src/tessellate/core/ocr.py::extract_regions": 19,
  "src/tessellate/entry/tidy.py::_rows_similar_categories": 22,
  "src/tessellate/search/search_manager.py::graph_expansion": 19,

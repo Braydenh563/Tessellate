@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12535, test files 3384, tests 25525, plan headings 697, app scripts 33, boot scripts 42, script files 438.
+Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12537, test files 3385, tests 25531, plan headings 697, app scripts 33, boot scripts 42, script files 438.
 
 ## Frontend functions (9322)
 
@@ -15807,7 +15807,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12535)
+## Backend modules (12537)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -27813,7 +27813,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `uninstall` | src/tessellate/core/extra_downloads.py:563 |
 | `url_allowed` | src/tessellate/core/extra_downloads.py:189 |
 
-### src/tessellate/core/extras.py (75)
+### src/tessellate/core/extras.py (77)
 
 | Name | File:line |
 |---|---|
@@ -27821,75 +27821,77 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `Bundle` | src/tessellate/core/extras.py:1256 |
 | `Extra` | src/tessellate/core/extras.py:366 |
 | `InstallState` | src/tessellate/core/extras.py:1356 |
-| `_blocking_failure` | src/tessellate/core/extras.py:2689 |
-| `_bulk_refusal` | src/tessellate/core/extras.py:2515 |
-| `_bundle_root` | src/tessellate/core/extras.py:1915 |
-| `_busy` | src/tessellate/core/extras.py:2264 |
+| `_blocking_failure` | src/tessellate/core/extras.py:2687 |
+| `_bulk_refusal` | src/tessellate/core/extras.py:2513 |
+| `_bundle_root` | src/tessellate/core/extras.py:1913 |
+| `_busy` | src/tessellate/core/extras.py:2262 |
 | `_canonical` | src/tessellate/core/extras.py:1720 |
-| `_claim` | src/tessellate/core/extras.py:2251 |
-| `_constraints_copy` | src/tessellate/core/extras.py:1965 |
-| `_dispatch` | src/tessellate/core/extras.py:2270 |
+| `_claim` | src/tessellate/core/extras.py:2249 |
+| `_constraints_copy` | src/tessellate/core/extras.py:1963 |
+| `_delete_dist_files` | src/tessellate/core/extras.py:1764 |
+| `_dispatch` | src/tessellate/core/extras.py:2268 |
 | `_extra_size` | src/tessellate/core/extras.py:1233 |
-| `_finish_bulk` | src/tessellate/core/extras.py:2568 |
+| `_finish_bulk` | src/tessellate/core/extras.py:2566 |
 | `_forget_footprints` | src/tessellate/core/extras.py:1600 |
 | `_found_distributions` | src/tessellate/core/extras.py:1548 |
 | `_frozen_target_args` | src/tessellate/core/extras.py:259 |
-| `_install_cleanup` | src/tessellate/core/extras.py:2054 |
-| `_install_ocr_binary` | src/tessellate/core/extras.py:2027 |
-| `_install_refusal` | src/tessellate/core/extras.py:2349 |
-| `_installed_snapshot` | src/tessellate/core/extras.py:1984 |
+| `_install_cleanup` | src/tessellate/core/extras.py:2052 |
+| `_install_ocr_binary` | src/tessellate/core/extras.py:2025 |
+| `_install_refusal` | src/tessellate/core/extras.py:2347 |
+| `_installed_snapshot` | src/tessellate/core/extras.py:1982 |
 | `_interpreter_behind` | src/tessellate/core/extras.py:195 |
-| `_loaded_in_process_reason` | src/tessellate/core/extras.py:2604 |
-| `_lock_path` | src/tessellate/core/extras.py:1959 |
+| `_loaded_in_process_reason` | src/tessellate/core/extras.py:2602 |
+| `_lock_path` | src/tessellate/core/extras.py:1957 |
 | `_no_build` | src/tessellate/core/extras.py:1636 |
 | `_pip_base_command` | src/tessellate/core/extras.py:316 |
 | `_pip_platforms` | src/tessellate/core/extras.py:280 |
 | `_pip_reason` | src/tessellate/core/extras.py:102 |
+| `_prune_empty_folders` | src/tessellate/core/extras.py:1780 |
 | `_python_candidates` | src/tessellate/core/extras.py:171 |
 | `_read_footprint` | src/tessellate/core/extras.py:1568 |
-| `_release_captions_helper` | src/tessellate/core/extras.py:2341 |
-| `_removable_names` | src/tessellate/core/extras.py:1815 |
+| `_release_captions_helper` | src/tessellate/core/extras.py:2339 |
+| `_removable_names` | src/tessellate/core/extras.py:1813 |
 | `_remove_from_frozen_target` | src/tessellate/core/extras.py:1725 |
 | `_requirement_name` | src/tessellate/core/extras.py:1714 |
-| `_requirements_path` | src/tessellate/core/extras.py:1922 |
-| `_roll_back` | src/tessellate/core/extras.py:1995 |
-| `_run_bulk` | src/tessellate/core/extras.py:2478 |
-| `_run_bulk_item` | src/tessellate/core/extras.py:2542 |
-| `_run_download_install` | src/tessellate/core/extras.py:2195 |
-| `_run_download_uninstall` | src/tessellate/core/extras.py:2237 |
-| `_run_install` | src/tessellate/core/extras.py:2095 |
-| `_run_single` | src/tessellate/core/extras.py:2291 |
-| `_run_uninstall` | src/tessellate/core/extras.py:1825 |
-| `_shared_with_others` | src/tessellate/core/extras.py:1792 |
+| `_requirements_path` | src/tessellate/core/extras.py:1920 |
+| `_roll_back` | src/tessellate/core/extras.py:1993 |
+| `_run_bulk` | src/tessellate/core/extras.py:2476 |
+| `_run_bulk_item` | src/tessellate/core/extras.py:2540 |
+| `_run_download_install` | src/tessellate/core/extras.py:2193 |
+| `_run_download_uninstall` | src/tessellate/core/extras.py:2235 |
+| `_run_install` | src/tessellate/core/extras.py:2093 |
+| `_run_single` | src/tessellate/core/extras.py:2289 |
+| `_run_uninstall` | src/tessellate/core/extras.py:1823 |
+| `_shared_with_others` | src/tessellate/core/extras.py:1790 |
 | `_spell_pack_extras` | src/tessellate/core/extras.py:437 |
 | `_status_row` | src/tessellate/core/extras.py:1487 |
 | `_translate_language_extras` | src/tessellate/core/extras.py:570 |
 | `_translate_megabytes` | src/tessellate/core/extras.py:566 |
 | `_translate_pair_downloads` | src/tessellate/core/extras.py:552 |
-| `_uninstall_skip` | src/tessellate/core/extras.py:2508 |
+| `_uninstall_skip` | src/tessellate/core/extras.py:2506 |
 | `activate_frozen_extras` | src/tessellate/core/extras.py:245 |
 | `bulk` | src/tessellate/core/extras.py:1619 |
-| `bulk_label` | src/tessellate/core/extras.py:2472 |
+| `bulk_label` | src/tessellate/core/extras.py:2470 |
 | `bulk_status` | src/tessellate/core/extras.py:1604 |
 | `bundles` | src/tessellate/core/extras.py:1517 |
 | `cancel` | src/tessellate/core/extras.py:1661 |
 | `current` | src/tessellate/core/extras.py:1657 |
 | `download_mb` | src/tessellate/core/extras.py:1242 |
-| `download_ready` | src/tessellate/core/extras.py:2701 |
+| `download_ready` | src/tessellate/core/extras.py:2699 |
 | `find_system_python` | src/tessellate/core/extras.py:133 |
 | `footprint` | src/tessellate/core/extras.py:1525 |
 | `frozen_extras_dir` | src/tessellate/core/extras.py:223 |
-| `install_blocking` | src/tessellate/core/extras.py:2662 |
+| `install_blocking` | src/tessellate/core/extras.py:2660 |
 | `installed_bytes` | src/tessellate/core/extras.py:1585 |
 | `is_installed` | src/tessellate/core/extras.py:1440 |
-| `legacy_engine` | src/tessellate/core/extras.py:2400 |
-| `on_release` | src/tessellate/core/extras.py:2335 |
+| `legacy_engine` | src/tessellate/core/extras.py:2398 |
+| `on_release` | src/tessellate/core/extras.py:2333 |
 | `removal_locked` | src/tessellate/core/extras.py:1623 |
-| `remove` | src/tessellate/core/extras.py:2362 |
-| `remove_legacy_engine` | src/tessellate/core/extras.py:2411 |
-| `reset_for_tests` | src/tessellate/core/extras.py:2653 |
-| `start` | src/tessellate/core/extras.py:2298 |
-| `start_bulk` | src/tessellate/core/extras.py:2424 |
+| `remove` | src/tessellate/core/extras.py:2360 |
+| `remove_legacy_engine` | src/tessellate/core/extras.py:2409 |
+| `reset_for_tests` | src/tessellate/core/extras.py:2651 |
+| `start` | src/tessellate/core/extras.py:2296 |
+| `start_bulk` | src/tessellate/core/extras.py:2422 |
 | `status` | src/tessellate/core/extras.py:1468 |
 | `unavailable_reason` | src/tessellate/core/extras.py:1640 |
 
@@ -32031,7 +32033,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25525)
+## Tests (25531)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32383,6 +32385,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_changelog.py | 3 |
 | tests/test_char_board_edit_item.py | 6 |
 | tests/test_char_categories_ai_groups.py | 7 |
+| tests/test_char_extras_frozen_remove.py | 6 |
 | tests/test_char_import_directory_files.py | 6 |
 | tests/test_char_jobstore_resume.py | 7 |
 | tests/test_char_run_skill_validate.py | 6 |
