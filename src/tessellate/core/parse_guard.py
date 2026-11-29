@@ -82,6 +82,11 @@ JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
 _job_handle: Any = None
 
 
+def job_handle() -> Any:  # noqa: ANN401  # a Windows HANDLE, or None
+    """The job object holding the cap, or None where there is none."""
+    return _job_handle
+
+
 def _limit_memory(limit: int) -> None:
     if sys.platform == "win32":
         _limit_memory_windows(limit)

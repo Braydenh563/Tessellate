@@ -6,12 +6,15 @@ the same words as a broken file, and nothing in the app could open it. Now it
 says `locked`, `pdf-unlock` takes the password once (kept in memory for this
 run, never written), and every page route opens it after. The PDFs are built
 by hand (the standard security handler, revision 2, RC4) so the suite carries
-no binary fixture. Needs the pdfpages extra (the CI "Tests (PDF extra)" job).
+no binary fixture. The owner entry and file key for PASSWORD are precomputed
+(algorithms 3.2 and 3.3 of the PDF spec), so the password itself is never
+hashed here; the unlock test proves they are right. Needs the pdfpages extra (the CI "Tests (PDF extra)" job).
 """
 
 from __future__ import annotations
 
 import hashlib
+from pathlib import Path
 
 import pytest
 
@@ -22,6 +25,9 @@ needs_pdfium = pytest.mark.skipif(not pdfpages.available(), reason="the pdfpages
 PAD = bytes.fromhex("28BF4E5E4E758A4164004E56FFFA01082E2E00B6D0683E802F0CA9FE6453697A")
 FILE_ID = b"0123456789abcdef"
 PASSWORD = "harbour"
+#: For PASSWORD, FILE_ID and P = -4 (the spec's algorithms 3.3 and 3.2).
+OWNER_ENTRY = bytes.fromhex("073E215B7D8643E6C9515F647D54EAF0F3C338F4CA26650DA468ADB0BE8F30A6")
+FILE_KEY = bytes.fromhex("B11AA01D6F")
 
 
 def _rc4(key: bytes, data: bytes) -> bytes:
@@ -39,9 +45,6 @@ def _rc4(key: bytes, data: bytes) -> bytes:
     return bytes(out)
 
 
-def _padded(password: str) -> bytes:
-    return (password.encode("latin-1") + PAD)[:32]
-
 
 def _pdf(body: bytes, *, password: str | None = None, outline: bool = False) -> bytes:
     """One page with `body` as its text, optionally locked (R2, 40-bit RC4)
@@ -51,8 +54,8 @@ def _pdf(body: bytes, *, password: str | None = None, outline: bool = False) -> 
     trailer_extra = b""
     if password is not None:
         perms = -4
-        owner = _rc4(hashlib.md5(_padded(password)).digest()[:5], _padded(password))
-        key = hashlib.md5(_padded(password) + owner + perms.to_bytes(4, "little", signed=True) + FILE_ID).digest()[:5]
+        assert password == PASSWORD, "the precomputed entries are for PASSWORD"
+        owner, key = OWNER_ENTRY, FILE_KEY
         user = _rc4(key, PAD)
         obj_key = hashlib.md5(key + (4).to_bytes(3, "little") + (0).to_bytes(2, "little")).digest()[:10]
         content = _rc4(obj_key, content)
@@ -167,12 +170,12 @@ def test_a_locked_pdf_is_never_called_broken():
 
 
 def test_the_workspace_and_the_viewer_ask_once_and_list_contents():
-    library = open("frontend/js/library.js", encoding="utf-8").read()
+    library = Path("frontend/js/library.js").read_text(encoding="utf-8")
     known = library[library.index("async function ocrKnownPages"):library.index("function ocrRailActive")]
     assert "askPdfPassword(" in known
-    lb = open("frontend/js/lightbox.js", encoding="utf-8").read()
+    lb = Path("frontend/js/lightbox.js").read_text(encoding="utf-8")
     ask = lb[lb.index("async function askPdfPassword"):lb.index("askPdfPassword.asked = new Set()")]
     assert "if (askPdfPassword.asked.has(unlockUrl)) return null;" in ask
     assert 'id: "contents"' in library and "const outlineRail = (image) =>" in library
-    lightbox = open("frontend/js/lightbox-view.js", encoding="utf-8").read()
+    lightbox = Path("frontend/js/lightbox-view.js").read_text(encoding="utf-8")
     assert "askPdfPassword(" in lightbox

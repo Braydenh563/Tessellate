@@ -158,7 +158,7 @@ def test_windows_caps_the_child_with_a_job_object(monkeypatch):
     assert info.BasicLimitInformation.LimitFlags == parse_guard.JOB_OBJECT_LIMIT_PROCESS_MEMORY == 0x100
     assert info.ProcessMemoryLimit == 123456
     assert calls["AssignProcessToJobObject"][0] == ("handle", 77)
-    assert parse_guard._job_handle == 77
+    assert parse_guard.job_handle() == 77
 
 
 @pytest.mark.parametrize("failing", ["CreateJobObjectW", "SetInformationJobObject", "AssignProcessToJobObject"])
