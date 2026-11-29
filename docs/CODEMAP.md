@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9156, frontend ids 2868, CSS sections 528, backend routes 742, backend modules 11707, test files 3148, tests 24360, plan headings 695, app scripts 32, boot scripts 41, script files 415.
+Counts: frontend functions 9156, frontend ids 2868, CSS sections 528, backend routes 742, backend modules 11709, test files 3149, tests 24363, plan headings 695, app scripts 32, boot scripts 41, script files 415.
 
 ## Frontend functions (9156)
 
@@ -1825,27 +1825,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `actNavigate` | frontend/js/answer-kit.js:2233 |
-| `addAssistantBubble` | frontend/js/answer-kit.js:1832 |
+| `actNavigate` | frontend/js/answer-kit.js:2236 |
+| `addAssistantBubble` | frontend/js/answer-kit.js:1835 |
 | `addInlineCitations` | frontend/js/answer-kit.js:195 |
-| `agentRunStep` | frontend/js/answer-kit.js:2856 |
-| `agentRunTitle` | frontend/js/answer-kit.js:2834 |
-| `agentRunTool` | frontend/js/answer-kit.js:2888 |
-| `answerFigure` | frontend/js/answer-kit.js:764 |
-| `answerObject` | frontend/js/answer-kit.js:857 |
-| `applyPendingChatTitle` | frontend/js/answer-kit.js:2808 |
-| `applyPlanMode` | frontend/js/answer-kit.js:2826 |
-| `askNotesOnTheRight` | frontend/js/answer-kit.js:951 |
+| `agentRunStep` | frontend/js/answer-kit.js:2859 |
+| `agentRunTitle` | frontend/js/answer-kit.js:2837 |
+| `agentRunTool` | frontend/js/answer-kit.js:2891 |
+| `answerFigure` | frontend/js/answer-kit.js:767 |
+| `answerObject` | frontend/js/answer-kit.js:860 |
+| `applyPendingChatTitle` | frontend/js/answer-kit.js:2811 |
+| `applyPlanMode` | frontend/js/answer-kit.js:2829 |
+| `askNotesOnTheRight` | frontend/js/answer-kit.js:954 |
 | `askOpenContext` | frontend/js/answer-kit.js:21 |
-| `assistantLabel` | frontend/js/answer-kit.js:1378 |
-| `buildFollowupStrip` | frontend/js/answer-kit.js:2717 |
-| `chatHistoryToSend` | frontend/js/answer-kit.js:1337 |
-| `chatKeptPagesRow` | frontend/js/answer-kit.js:2431 |
-| `chatMessageActions` | frontend/js/answer-kit.js:1383 |
-| `chatScrollToEnd` | frontend/js/answer-kit.js:1771 |
-| `chatSourcesFrom` | frontend/js/answer-kit.js:2282 |
-| `chatSourcesPanel` | frontend/js/answer-kit.js:2477 |
-| `chatTurnObjects` | frontend/js/answer-kit.js:2674 |
+| `assistantLabel` | frontend/js/answer-kit.js:1381 |
+| `buildFollowupStrip` | frontend/js/answer-kit.js:2720 |
+| `chatHistoryToSend` | frontend/js/answer-kit.js:1340 |
+| `chatKeptPagesRow` | frontend/js/answer-kit.js:2434 |
+| `chatMessageActions` | frontend/js/answer-kit.js:1386 |
+| `chatScrollToEnd` | frontend/js/answer-kit.js:1774 |
+| `chatSourcesFrom` | frontend/js/answer-kit.js:2285 |
+| `chatSourcesPanel` | frontend/js/answer-kit.js:2480 |
+| `chatTurnObjects` | frontend/js/answer-kit.js:2677 |
 | `citationInsertionPoint` | frontend/js/answer-kit.js:165 |
 | `citationKey` | frontend/js/answer-kit.js:123 |
 | `citationMarker` | frontend/js/answer-kit.js:287 |
@@ -1856,63 +1856,63 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearCitedPassage` | frontend/js/answer-kit.js:424 |
 | `clickableResult` | frontend/js/answer-kit.js:57 |
 | `collapseCitationRuns` | frontend/js/answer-kit.js:252 |
-| `deactivateControls` | frontend/js/answer-kit.js:2253 |
-| `drawAnswerPanels` | frontend/js/answer-kit.js:959 |
-| `everyRowScored` | frontend/js/answer-kit.js:988 |
-| `evidenceChecksOn` | frontend/js/answer-kit.js:651 |
-| `evidenceRows` | frontend/js/answer-kit.js:697 |
-| `evidenceToggle` | frontend/js/answer-kit.js:665 |
-| `finishReply` | frontend/js/answer-kit.js:966 |
-| `followupChain` | frontend/js/answer-kit.js:2743 |
-| `followupParent` | frontend/js/answer-kit.js:2737 |
+| `deactivateControls` | frontend/js/answer-kit.js:2256 |
+| `drawAnswerPanels` | frontend/js/answer-kit.js:962 |
+| `everyRowScored` | frontend/js/answer-kit.js:991 |
+| `evidenceChecksOn` | frontend/js/answer-kit.js:654 |
+| `evidenceRows` | frontend/js/answer-kit.js:700 |
+| `evidenceToggle` | frontend/js/answer-kit.js:668 |
+| `finishReply` | frontend/js/answer-kit.js:969 |
+| `followupChain` | frontend/js/answer-kit.js:2746 |
+| `followupParent` | frontend/js/answer-kit.js:2740 |
 | `groundingThumbs` | frontend/js/answer-kit.js:514 |
-| `isStreamingConversation` | frontend/js/answer-kit.js:2760 |
-| `livingInterval` | frontend/js/answer-kit.js:1650 |
-| `markToolStep` | frontend/js/answer-kit.js:2095 |
-| `matchReasonBadge` | frontend/js/answer-kit.js:992 |
-| `messageMetaLine` | frontend/js/answer-kit.js:1473 |
-| `metaItem` | frontend/js/answer-kit.js:1439 |
+| `isStreamingConversation` | frontend/js/answer-kit.js:2763 |
+| `livingInterval` | frontend/js/answer-kit.js:1653 |
+| `markToolStep` | frontend/js/answer-kit.js:2098 |
+| `matchReasonBadge` | frontend/js/answer-kit.js:995 |
+| `messageMetaLine` | frontend/js/answer-kit.js:1476 |
+| `metaItem` | frontend/js/answer-kit.js:1442 |
 | `notePictures` | frontend/js/answer-kit.js:502 |
-| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:2790 |
+| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:2793 |
 | `numberMatchingRecords` | frontend/js/answer-kit.js:441 |
-| `paintNamedHead` | frontend/js/answer-kit.js:1812 |
-| `paintPersonaAvatar` | frontend/js/answer-kit.js:1800 |
-| `placeAnswerFigures` | frontend/js/answer-kit.js:799 |
+| `paintNamedHead` | frontend/js/answer-kit.js:1815 |
+| `paintPersonaAvatar` | frontend/js/answer-kit.js:1803 |
+| `placeAnswerFigures` | frontend/js/answer-kit.js:802 |
 | `placeResultBadge` | frontend/js/answer-kit.js:52 |
-| `planProposalCard` | frontend/js/answer-kit.js:1907 |
-| `planStepWrites` | frontend/js/answer-kit.js:1880 |
-| `progressLine` | frontend/js/answer-kit.js:1671 |
-| `pushAgentChangeUndo` | frontend/js/answer-kit.js:1888 |
-| `reattachStreamingTurn` | frontend/js/answer-kit.js:2771 |
-| `refreshAfterToolChanges` | frontend/js/answer-kit.js:2243 |
-| `refreshFollowupVisibility` | frontend/js/answer-kit.js:2697 |
+| `planProposalCard` | frontend/js/answer-kit.js:1910 |
+| `planStepWrites` | frontend/js/answer-kit.js:1883 |
+| `progressLine` | frontend/js/answer-kit.js:1674 |
+| `pushAgentChangeUndo` | frontend/js/answer-kit.js:1891 |
+| `reattachStreamingTurn` | frontend/js/answer-kit.js:2774 |
+| `refreshAfterToolChanges` | frontend/js/answer-kit.js:2246 |
+| `refreshFollowupVisibility` | frontend/js/answer-kit.js:2700 |
 | `renderAnswerGrounding` | frontend/js/answer-kit.js:549 |
 | `renderAnswerSupport` | frontend/js/answer-kit.js:476 |
-| `renderAskAnswerFoot` | frontend/js/answer-kit.js:897 |
-| `renderEvidenceView` | frontend/js/answer-kit.js:719 |
-| `renderFollowups` | frontend/js/answer-kit.js:2683 |
-| `renderToolConfirm` | frontend/js/answer-kit.js:2212 |
-| `restoreChatPosition` | frontend/js/answer-kit.js:1760 |
-| `rewriteAnswerWith` | frontend/js/answer-kit.js:1631 |
-| `savedPersona` | frontend/js/answer-kit.js:1796 |
+| `renderAskAnswerFoot` | frontend/js/answer-kit.js:900 |
+| `renderEvidenceView` | frontend/js/answer-kit.js:722 |
+| `renderFollowups` | frontend/js/answer-kit.js:2686 |
+| `renderToolConfirm` | frontend/js/answer-kit.js:2215 |
+| `restoreChatPosition` | frontend/js/answer-kit.js:1763 |
+| `rewriteAnswerWith` | frontend/js/answer-kit.js:1634 |
+| `savedPersona` | frontend/js/answer-kit.js:1799 |
 | `scheduleCitationPeek` | frontend/js/answer-kit.js:378 |
-| `setAnsweredBy` | frontend/js/answer-kit.js:978 |
+| `setAnsweredBy` | frontend/js/answer-kit.js:981 |
 | `showCitedPassage` | frontend/js/answer-kit.js:393 |
-| `sourceLines` | frontend/js/answer-kit.js:2269 |
-| `sourcesByFirstMention` | frontend/js/answer-kit.js:2404 |
-| `startPlannedRun` | frontend/js/answer-kit.js:2785 |
-| `streamChat` | frontend/js/answer-kit.js:1034 |
-| `streamChatEvents` | frontend/js/answer-kit.js:1078 |
-| `toolCardChips` | frontend/js/answer-kit.js:2010 |
-| `toolCardsRow` | frontend/js/answer-kit.js:2069 |
-| `toolChip` | frontend/js/answer-kit.js:2100 |
-| `toolPhaseVerb` | frontend/js/answer-kit.js:1664 |
-| `toolPreviewBody` | frontend/js/answer-kit.js:1953 |
-| `toolPreviewPanel` | frontend/js/answer-kit.js:1988 |
-| `toolTouchedRow` | frontend/js/answer-kit.js:2083 |
-| `userMarkEl` | frontend/js/answer-kit.js:1783 |
-| `verificationRow` | frontend/js/answer-kit.js:2846 |
-| `webPageContextBlock` | frontend/js/answer-kit.js:1639 |
+| `sourceLines` | frontend/js/answer-kit.js:2272 |
+| `sourcesByFirstMention` | frontend/js/answer-kit.js:2407 |
+| `startPlannedRun` | frontend/js/answer-kit.js:2788 |
+| `streamChat` | frontend/js/answer-kit.js:1037 |
+| `streamChatEvents` | frontend/js/answer-kit.js:1081 |
+| `toolCardChips` | frontend/js/answer-kit.js:2013 |
+| `toolCardsRow` | frontend/js/answer-kit.js:2072 |
+| `toolChip` | frontend/js/answer-kit.js:2103 |
+| `toolPhaseVerb` | frontend/js/answer-kit.js:1667 |
+| `toolPreviewBody` | frontend/js/answer-kit.js:1956 |
+| `toolPreviewPanel` | frontend/js/answer-kit.js:1991 |
+| `toolTouchedRow` | frontend/js/answer-kit.js:2086 |
+| `userMarkEl` | frontend/js/answer-kit.js:1786 |
+| `verificationRow` | frontend/js/answer-kit.js:2849 |
+| `webPageContextBlock` | frontend/js/answer-kit.js:1642 |
 
 ### frontend/js/app-features.js (12)
 
@@ -15467,7 +15467,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (11707)
+## Backend modules (11709)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18544,7 +18544,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `dated` | src/tessellate/ai/composer_stale.py:54 |
 | `natural` | src/tessellate/ai/composer_stale.py:49 |
 
-### src/tessellate/ai/composer_story.py (38)
+### src/tessellate/ai/composer_story.py (39)
 
 | Name | File:line |
 |---|---|
@@ -18586,6 +18586,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `story` | src/tessellate/ai/composer_story.py:396 |
 | `themed` | src/tessellate/ai/composer_story.py:437 |
 | `threads` | src/tessellate/ai/composer_story.py:443 |
+| `threads_of` | src/tessellate/ai/composer_story.py:448 |
 
 ### src/tessellate/ai/composer_study.py (45)
 
@@ -23409,19 +23410,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `acts_on_listed_task` | src/tessellate/api/chat_said.py:995 |
 | `reply_panel` | src/tessellate/api/chat_said.py:477 |
 
-### src/tessellate/api/chat_service.py (102)
+### src/tessellate/api/chat_service.py (103)
 
 | Name | File:line |
 |---|---|
 | `_act_events` | src/tessellate/api/chat_service.py:1504 |
 | `_act_planned_events` | src/tessellate/api/chat_service.py:1533 |
 | `_activity` | src/tessellate/api/chat_service.py:134 |
-| `_address` | src/tessellate/api/chat_service.py:2016 |
-| `_answer_lines` | src/tessellate/api/chat_service.py:2141 |
+| `_address` | src/tessellate/api/chat_service.py:2023 |
+| `_answer_lines` | src/tessellate/api/chat_service.py:2148 |
 | `_answer_voice` | src/tessellate/api/chat_service.py:533 |
 | `_app_first_events` | src/tessellate/api/chat_service.py:1618 |
 | `_app_said` | src/tessellate/api/chat_service.py:874 |
-| `_asked` | src/tessellate/api/chat_service.py:2000 |
+| `_asked` | src/tessellate/api/chat_service.py:2007 |
 | `_asked_back_events` | src/tessellate/api/chat_service.py:1389 |
 | `_assist` | src/tessellate/api/chat_service.py:588 |
 | `_call_events` | src/tessellate/api/chat_service.py:863 |
@@ -23456,10 +23457,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_forced_notes` | src/tessellate/api/chat_service.py:1558 |
 | `_from_records` | src/tessellate/api/chat_service.py:121 |
 | `_ground_final` | src/tessellate/api/chat_service.py:1913 |
-| `_guarded_slash_lines` | src/tessellate/api/chat_service.py:2147 |
+| `_guarded_slash_lines` | src/tessellate/api/chat_service.py:2154 |
 | `_hello_reply` | src/tessellate/api/chat_service.py:804 |
-| `_interactive_lines` | src/tessellate/api/chat_service.py:2121 |
-| `_lines_for` | src/tessellate/api/chat_service.py:2135 |
+| `_interactive_lines` | src/tessellate/api/chat_service.py:2128 |
+| `_lines_for` | src/tessellate/api/chat_service.py:2142 |
 | `_meaning_off` | src/tessellate/api/chat_service.py:562 |
 | `_missed_events` | src/tessellate/api/chat_service.py:1376 |
 | `_no_model_events` | src/tessellate/api/chat_service.py:1440 |
@@ -23484,25 +23485,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_retrieve_ranked` | src/tessellate/api/chat_service.py:336 |
 | `_rewind_as_of` | src/tessellate/api/chat_service.py:229 |
 | `_search_notes` | src/tessellate/api/chat_service.py:183 |
-| `_settle_turn` | src/tessellate/api/chat_service.py:1953 |
-| `_skill_lines` | src/tessellate/api/chat_service.py:2187 |
-| `_slash_lines` | src/tessellate/api/chat_service.py:2161 |
+| `_settle_turn` | src/tessellate/api/chat_service.py:1960 |
+| `_skill_lines` | src/tessellate/api/chat_service.py:2194 |
+| `_slash_lines` | src/tessellate/api/chat_service.py:2168 |
 | `_small_talk_events` | src/tessellate/api/chat_service.py:1026 |
 | `_social_reply` | src/tessellate/api/chat_service.py:818 |
 | `_spoken_act` | src/tessellate/api/chat_service.py:1681 |
 | `_starter_events` | src/tessellate/api/chat_service.py:1672 |
 | `_stats_events` | src/tessellate/api/chat_service.py:894 |
-| `_stop_when_gone` | src/tessellate/api/chat_service.py:2114 |
-| `_stream_lines` | src/tessellate/api/chat_service.py:1972 |
+| `_stop_when_gone` | src/tessellate/api/chat_service.py:2121 |
+| `_stream_lines` | src/tessellate/api/chat_service.py:1979 |
 | `_stream_prepare` | src/tessellate/api/chat_service.py:1768 |
-| `_stream_request` | src/tessellate/api/chat_service.py:2039 |
+| `_stream_request` | src/tessellate/api/chat_service.py:2046 |
 | `_this_note_events` | src/tessellate/api/chat_service.py:1613 |
 | `_this_note_said` | src/tessellate/api/chat_service.py:1585 |
+| `_thread_chips` | src/tessellate/api/chat_service.py:1943 |
 | `_told_sources` | src/tessellate/api/chat_service.py:1170 |
 | `_tool_read_events` | src/tessellate/api/chat_service.py:748 |
 | `_tools_provider` | src/tessellate/api/chat_service.py:1754 |
 | `_unplaced_events` | src/tessellate/api/chat_service.py:1096 |
-| `_unsaid_greeting` | src/tessellate/api/chat_service.py:1943 |
+| `_unsaid_greeting` | src/tessellate/api/chat_service.py:1950 |
 | `_web_answer` | src/tessellate/api/chat_service.py:689 |
 | `_web_events` | src/tessellate/api/chat_service.py:718 |
 | `_web_events_or_down` | src/tessellate/api/chat_service.py:1402 |
@@ -23514,7 +23516,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_worked_out` | src/tessellate/api/chat_service.py:97 |
 | `_world_reply` | src/tessellate/api/chat_service.py:1357 |
 | `blocking_turn` | src/tessellate/api/chat_service.py:397 |
-| `stream_lines` | src/tessellate/api/chat_service.py:2100 |
+| `stream_lines` | src/tessellate/api/chat_service.py:2107 |
 
 ### src/tessellate/api/chat_turn.py (50)
 
@@ -30518,7 +30520,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24360)
+## Tests (24363)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32431,6 +32433,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_model_sees_links_l101.py | 4 |
 | tests/test_model_sizes.py | 5 |
 | tests/test_model_specs.py | 18 |
+| tests/test_model_threads_l_chat_277.py | 3 |
 | tests/test_model_writes_facts_1027.py | 27 |
 | tests/test_models_api.py | 49 |
 | tests/test_models_composer_line_k13.py | 2 |
@@ -34096,14 +34099,14 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/WORLD_CLASS_PLAN.md:3116 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4464 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4328 |
-| Needs hardware | docs/roadmap/LEDGER.md:404 |
+| Needs hardware | docs/roadmap/LEDGER.md:403 |
 | Next PR, first (the owner, 2026-10-05: "maybe push these to next pr at the top of the roadmap") | docs/ROADMAP.md:212 |
 | Next up, ranked by what it unlocks | docs/ROADMAP.md:341 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:511 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1366 |
-| Owner calls | docs/roadmap/LEDGER.md:400 |
+| Owner calls | docs/roadmap/LEDGER.md:399 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4217 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
 | Phase 10: the Liquid Glass adoptions (½ session) | docs/roadmap/UI_MODERNISATION_PLAN.md:516 |
@@ -34279,7 +34282,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1850 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:4177 |
-| Plan session briefs | docs/roadmap/LEDGER.md:500 |
+| Plan session briefs | docs/roadmap/LEDGER.md:499 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:712 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2658 |
@@ -34339,25 +34342,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:516 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:600 |
-| documents | docs/roadmap/LEDGER.md:30 |
-| documents | docs/roadmap/LEDGER.md:540 |
-| general | docs/roadmap/LEDGER.md:381 |
+| chat | docs/roadmap/LEDGER.md:515 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:599 |
+| documents | docs/roadmap/LEDGER.md:29 |
+| documents | docs/roadmap/LEDGER.md:539 |
+| general | docs/roadmap/LEDGER.md:380 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:504 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:612 |
+| graph | docs/roadmap/LEDGER.md:503 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:611 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4345 |
-| mindmap | docs/roadmap/LEDGER.md:33 |
-| mindmap | docs/roadmap/LEDGER.md:552 |
-| timeline | docs/roadmap/LEDGER.md:152 |
-| timeline | docs/roadmap/LEDGER.md:576 |
-| ui-modernisation | docs/roadmap/LEDGER.md:35 |
-| ui-modernisation | docs/roadmap/LEDGER.md:564 |
-| whiteboard | docs/roadmap/LEDGER.md:27 |
-| whiteboard | docs/roadmap/LEDGER.md:528 |
-| world-class | docs/roadmap/LEDGER.md:154 |
-| world-class | docs/roadmap/LEDGER.md:588 |
+| mindmap | docs/roadmap/LEDGER.md:32 |
+| mindmap | docs/roadmap/LEDGER.md:551 |
+| timeline | docs/roadmap/LEDGER.md:151 |
+| timeline | docs/roadmap/LEDGER.md:575 |
+| ui-modernisation | docs/roadmap/LEDGER.md:34 |
+| ui-modernisation | docs/roadmap/LEDGER.md:563 |
+| whiteboard | docs/roadmap/LEDGER.md:26 |
+| whiteboard | docs/roadmap/LEDGER.md:527 |
+| world-class | docs/roadmap/LEDGER.md:153 |
+| world-class | docs/roadmap/LEDGER.md:587 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2828 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2879 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2986 |
