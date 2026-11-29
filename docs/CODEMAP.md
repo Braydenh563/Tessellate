@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9127, frontend ids 2860, CSS sections 531, backend routes 754, backend modules 11664, test files 3070, tests 24062, plan headings 692, app scripts 30, boot scripts 39, script files 421.
+Counts: frontend functions 9127, frontend ids 2860, CSS sections 531, backend routes 754, backend modules 11664, test files 3070, tests 24063, plan headings 692, app scripts 30, boot scripts 39, script files 421.
 
 ## Frontend functions (9127)
 
@@ -14118,7 +14118,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Atlas, the app's guide (INBOX 224) | frontend/css/08-consistency.css:1876 |
 | Atlas, the assistant's own character (atlas.js) | frontend/css/characters-lazy.css:1756 |
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/07-whiteboard-misc.css:5097 |
-| BREADCRUMBS: WHERE THE CARET IS | frontend/css/05-sidebars-themes.css:5740 |
+| BREADCRUMBS: WHERE THE CARET IS | frontend/css/05-sidebars-themes.css:5758 |
 | Boards, 2026-10-10 (boardmap-1010): lazy with the board, off the boot | frontend/css/library-lazy.css:6946 |
 | Capture: the add tools as a quiet toolbar (INBOX 395) | frontend/css/08-consistency.css:4675 |
 | Capture: the two labelled rows under the note box | frontend/css/07-whiteboard-misc.css:2072 |
@@ -14307,10 +14307,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | activity heatmap + tag cloud widgets | frontend/css/03-dashboard-widgets.css:1862 |
 | activity log | frontend/css/01-forms-settings.css:2820 |
 | activity, as a timeline rather than as cards | frontend/css/library-lazy.css:5714 |
-| an embedded document, drawn as a card (INBOX 421 b) | frontend/css/05-sidebars-themes.css:5835 |
-| and inside a small phone | frontend/css/05-sidebars-themes.css:5629 |
+| an embedded document, drawn as a card (INBOX 421 b) | frontend/css/05-sidebars-themes.css:5853 |
+| and inside a small phone | frontend/css/05-sidebars-themes.css:5647 |
 | appearance settings: grouped, scannable rows | frontend/css/04-chat-dock-appearance.css:1981 |
-| assistant message layout | frontend/css/05-sidebars-themes.css:4274 |
+| assistant message layout | frontend/css/05-sidebars-themes.css:4292 |
 | attaching notes to a chat message | frontend/css/04-chat-dock-appearance.css:2869 |
 | audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:11171 |
 | back / forward through pages | frontend/css/00-tokens-shell.css:4130 |
@@ -14517,7 +14517,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the dock (UI_MODERNISATION_PLAN.md Phase 8) | frontend/css/07-whiteboard-misc.css:7588 |
 | the dock above the editor | frontend/css/04-chat-dock-appearance.css:4188 |
 | the dock row below 1100 | frontend/css/07-whiteboard-misc.css:8203 |
-| the document editor's instruments | frontend/css/05-sidebars-themes.css:4508 |
+| the document editor's instruments | frontend/css/05-sidebars-themes.css:4526 |
 | the document history, side by side (DOCUMENTS 24 row 4, Brief 76) | frontend/css/library-lazy.css:7393 |
 | the document toolbar's two folds | frontend/css/07-whiteboard-misc.css:4524 |
 | the documents editor | frontend/css/library-lazy.css:5802 |
@@ -14562,7 +14562,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the page scrollers scroll on the compositor | frontend/css/08-consistency.css:4420 |
 | the page shell (§35L) | frontend/css/00-tokens-shell.css:3640 |
 | the palette on a touch screen (INBOX 464) | frontend/css/10-responsive.css:2646 |
-| the phone header fits inside the phone | frontend/css/05-sidebars-themes.css:5598 |
+| the phone header fits inside the phone | frontend/css/05-sidebars-themes.css:5616 |
 | the picker itself | frontend/css/05-sidebars-themes.css:3643 |
 | the primary action floats, where a dock has one | frontend/css/07-whiteboard-misc.css:8694 |
 | the quick-nav chord's guide | frontend/css/chord-guide-lazy.css:5 |
@@ -14586,7 +14586,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the strip's three doors (MINDMAP_PLAN.md §13b) | frontend/css/07-whiteboard-misc.css:7372 |
 | the strips that appear only when they apply | frontend/css/00-tokens-shell.css:1935 |
 | the structural blocks (INBOX 421 b) | frontend/css/05-sidebars-themes.css:1448 |
-| the suggestion menu, the dictionary, and the goal | frontend/css/05-sidebars-themes.css:4964 |
+| the suggestion menu, the dictionary, and the goal | frontend/css/05-sidebars-themes.css:4982 |
 | the switch's hit target (MODERNISATION_AUDIT.md Brief 8) | frontend/css/07-whiteboard-misc.css:6687 |
 | the tab strip is centred on the window, not on whatever is left of it | frontend/css/07-whiteboard-misc.css:6409 |
 | the timeline, de-vibecoded | frontend/css/08-consistency.css:3213 |
@@ -14604,7 +14604,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the writing room | frontend/css/04-chat-dock-appearance.css:3442 |
 | tools & features browser | frontend/css/03-dashboard-widgets.css:1790 |
 | tools and page | frontend/css/sketch-pad.css:412 |
-| top bar polish | frontend/css/05-sidebars-themes.css:4229 |
+| top bar polish | frontend/css/05-sidebars-themes.css:4247 |
 | transcluded notes (![[note]]) | frontend/css/05-sidebars-themes.css:1641 |
 | two-up cards in tablet portrait | frontend/css/07-whiteboard-misc.css:8368 |
 | type to filter a long list (row 1643, `listFilter` in sheets-selects.js) | frontend/css/08-consistency.css:7448 |
@@ -14629,7 +14629,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/02-chat-graph.css | 5308 |
 | frontend/css/03-dashboard-widgets.css | 4950 |
 | frontend/css/04-chat-dock-appearance.css | 6454 |
-| frontend/css/05-sidebars-themes.css | 5983 |
+| frontend/css/05-sidebars-themes.css | 6001 |
 | frontend/css/06-timeline-dialogs.css | 3674 |
 | frontend/css/07-whiteboard-misc.css | 10215 |
 | frontend/css/08-consistency.css | 7652 |
@@ -30489,7 +30489,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24062)
+## Tests (24063)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -31330,7 +31330,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_desktop_fullscreen.py | 5 |
 | tests/test_desktop_launcher.py | 17 |
 | tests/test_devibe_help_targets.py | 1 |
-| tests/test_devibecode_polish_1129.py | 2 |
+| tests/test_devibecode_polish_1129.py | 3 |
 | tests/test_device_sizes.py | 11 |
 | tests/test_diag_report.py | 14 |
 | tests/test_diagnostics_1430.py | 9 |
@@ -33983,14 +33983,14 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/DOCUMENTS_PLAN.md:1231 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4474 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4324 |
-| Needs hardware | docs/roadmap/LEDGER.md:485 |
+| Needs hardware | docs/roadmap/LEDGER.md:484 |
 | Next PR, first (the owner, 2026-10-05: "maybe push these to next pr at the top of the roadmap") | docs/ROADMAP.md:212 |
 | Next up, ranked by what it unlocks | docs/ROADMAP.md:341 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:511 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1297 |
-| Owner calls | docs/roadmap/LEDGER.md:478 |
+| Owner calls | docs/roadmap/LEDGER.md:477 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4197 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
 | Phase 10: the Liquid Glass adoptions (½ session) | docs/roadmap/UI_MODERNISATION_PLAN.md:516 |
@@ -34170,7 +34170,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1867 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3164 |
-| Plan session briefs | docs/roadmap/LEDGER.md:575 |
+| Plan session briefs | docs/roadmap/LEDGER.md:574 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2581 |
 | Rules for the whole plan | docs/roadmap/UI_MODERNISATION_PLAN.md:50 |
@@ -34229,25 +34229,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:591 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:675 |
+| chat | docs/roadmap/LEDGER.md:590 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:674 |
 | documents | docs/roadmap/LEDGER.md:283 |
-| documents | docs/roadmap/LEDGER.md:615 |
-| general | docs/roadmap/LEDGER.md:450 |
+| documents | docs/roadmap/LEDGER.md:614 |
+| general | docs/roadmap/LEDGER.md:449 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:579 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:687 |
+| graph | docs/roadmap/LEDGER.md:578 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:686 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4333 |
 | mindmap | docs/roadmap/LEDGER.md:286 |
-| mindmap | docs/roadmap/LEDGER.md:627 |
+| mindmap | docs/roadmap/LEDGER.md:626 |
 | timeline | docs/roadmap/LEDGER.md:404 |
-| timeline | docs/roadmap/LEDGER.md:651 |
+| timeline | docs/roadmap/LEDGER.md:650 |
 | ui-modernisation | docs/roadmap/LEDGER.md:288 |
-| ui-modernisation | docs/roadmap/LEDGER.md:639 |
+| ui-modernisation | docs/roadmap/LEDGER.md:638 |
 | whiteboard | docs/roadmap/LEDGER.md:280 |
-| whiteboard | docs/roadmap/LEDGER.md:603 |
+| whiteboard | docs/roadmap/LEDGER.md:602 |
 | world-class | docs/roadmap/LEDGER.md:406 |
-| world-class | docs/roadmap/LEDGER.md:663 |
+| world-class | docs/roadmap/LEDGER.md:662 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2749 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2800 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2907 |
