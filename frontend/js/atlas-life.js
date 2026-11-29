@@ -1433,9 +1433,13 @@
     const f = atlasFix;
     const num = M.num;
     const A = (phase, k) => M.angles(clock, phase, ang[k]);
+    //: A write restyles the element even when its text is the same, and about a quarter of them were (L-ui-modernisation-201).
     if (t.kind === "cloud") {
-      t.cloud.setAttribute("cx", f(t.cx + M.stream * gain * M.at(A(t.phase, 0), t.ks[0], 0)));
-      t.cloud.setAttribute("cy", f(t.cy + M.stream * gain * M.at(A(t.phase + 1.3, 1), t.ks[1], 0)));
+      const at = `${f(t.cx + M.stream * gain * M.at(A(t.phase, 0), t.ks[0], 0))} ${f(t.cy + M.stream * gain * M.at(A(t.phase + 1.3, 1), t.ks[1], 0))}`;
+      if (at === t.dl) return;
+      const [cx, cy] = (t.dl = at).split(" ");
+      t.cloud.setAttribute("cx", cx);
+      t.cloud.setAttribute("cy", cy);
       return;
     }
     const g = t.group;
@@ -1464,7 +1468,8 @@
     }
     let d = "";
     for (let i = 0, n = 0; i < o.length; i += 2, n += 1) d += `${t.lead[n] || " "}${t.pre[n]}${o[i]} ${o[i + 1]}`;
-    t.el.setAttribute("d", d.trim() + t.tail);
+    const next = d.trim() + t.tail;
+    if (next !== t.dl) t.el.setAttribute("d", (t.dl = next));
   };
   //: Put every moved path back to the shape it was drawn in (motion off, the lite set).
   atlasRigLower.morph.rest = (low) => {
@@ -1473,7 +1478,7 @@
         t.cloud.setAttribute("cx", t.cx);
         t.cloud.setAttribute("cy", t.cy);
       } else t.el.setAttribute("d", t.d0);
-      t.dc = null;
+      t.dc = t.dl = null;
     }
     if (low.morph) low.morph.moved = false;
   };

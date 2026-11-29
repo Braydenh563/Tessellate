@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9062, frontend ids 2847, CSS sections 546, backend routes 722, backend modules 11094, test files 3000, tests 23527, plan headings 692, app scripts 29, boot scripts 38, script files 402.
+Counts: frontend functions 9062, frontend ids 2847, CSS sections 546, backend routes 722, backend modules 11094, test files 3000, tests 23528, plan headings 692, app scripts 29, boot scripts 38, script files 402.
 
 ## Frontend functions (9062)
 
@@ -2075,8 +2075,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasFrameBudget` | frontend/js/atlas-life.js:494 |
 | `atlasPropLoops` | frontend/js/atlas-life.js:898 |
 | `atlasPropsFrame` | frontend/js/atlas-life.js:926 |
-| `atlasRigLower` | frontend/js/atlas-life.js:1597 |
-| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1572 |
+| `atlasRigLower` | frontend/js/atlas-life.js:1602 |
+| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1577 |
 | `atlasRingLoops` | frontend/js/atlas-life.js:21 |
 | `atlasTailAttach` | frontend/js/atlas-life.js:383 |
 | `atlasTailBend` | frontend/js/atlas-life.js:134 |
@@ -29470,7 +29470,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (23527)
+## Tests (23528)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -29588,7 +29588,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_fem_1696.py | 4 |
 | tests/test_atlas_frame_reads.py | 10 |
 | tests/test_atlas_idle_cost_1031.py | 6 |
-| tests/test_atlas_idle_frames_95.py | 8 |
+| tests/test_atlas_idle_frames_95.py | 9 |
 | tests/test_atlas_lids_1301.py | 7 |
 | tests/test_atlas_lite_mood_1565.py | 1 |
 | tests/test_atlas_masc_1607.py | 7 |

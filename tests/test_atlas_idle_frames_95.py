@@ -214,3 +214,34 @@ def test_a_held_blink_tries_again_no_more_than_three_times() -> None:
     fn = _block(MOTION, "function atlasBlink(")
     assert "const wait = waited < 3 ? atlasBlink.settling(box) : 0;" in fn
     assert "atlasBlink(box, slow, waited + 1)" in fn
+
+
+@needs_node
+def test_the_morph_writes_a_path_or_a_cloud_only_when_its_text_changed() -> None:
+    """L-ui-modernisation-201: about a quarter of the morph's writes at idle were
+    the same text again (91 of 325 in 5 s), and a write restyles the path even
+    then. Drawn twice at one clock: one write; after `rest` puts the drawn
+    shape back, the next draw writes again."""
+    start = LIFE.index("atlasRigLower.morph.draw = (")
+    end = LIFE.index("//: The timer: 100 ms while the figure is live", start)
+    src = (
+        "const atlasFix = (v) => Math.round(v * 100) / 100;\n"
+        "const atlasRigLower = { morph: { angles: () => 0, at: () => 0, num: String, stream: 1, sway: 1, breath: 1, tip: 1 } };\n"
+        + LIFE[start:end]
+        + r"""
+const M = atlasRigLower.morph;
+const writes = [];
+const el = (name) => ({ setAttribute: (k, v) => writes.push([name, k, v]) });
+const path = { kind: "field", el: el("p"), pts: [1, 2], out: [0, 0], lead: [""], pre: ["M"], tail: "", ks: [[], []], d0: "M1 2", phase: 0 };
+const cloud = { kind: "cloud", cloud: el("c"), cx: 3, cy: 4, ks: [[], []], phase: 0 };
+const ang = [[0], [0], [0]];
+for (const t of [path, cloud]) { M.draw(t, 1, 1, ang); M.draw(t, 1, 1, ang); }
+const first = writes.length;
+M.rest({ morph: { targets: [path, cloud] } });
+const rested = writes.length;
+for (const t of [path, cloud]) M.draw(t, 1, 1, ang);
+process.stdout.write(JSON.stringify({ first, rested, after: writes.length }));
+"""
+    )
+    got = _node(src)
+    assert got == {"first": 3, "rested": 6, "after": 9}
