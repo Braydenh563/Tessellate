@@ -848,7 +848,7 @@ def test_a_private_space_live_caption_spool_is_sealed_and_still_becomes_a_wav_67
         assert sealed_files.is_sealed(spool)
         assert SECRET not in spool.read_bytes()
         dest = recordings.directory() / "captions-670.wav"
-        size, _peaks = session.write_wav(dest)
+        session.write_wav(dest)
         with wave.open(str(dest), "rb") as got:
             assert got.readframes(got.getnframes()) == pcm + pcm
     session.discard_audio()
