@@ -3788,25 +3788,34 @@ function settingsFoldState() {
 
 function wireSettingsFolds() {
   const state = settingsFoldState();
-  for (const fold of document.querySelectorAll("#settings-modal details.settings-fold[data-fold-key]")) {
+  const root = document.getElementById("settings-modal");
+  for (const fold of root.querySelectorAll("details.settings-fold[data-fold-key]")) {
     const key = fold.dataset.foldKey;
     if (typeof state[key] === "boolean") fold.open = state[key];
-    fold.addEventListener("toggle", () => {
-      const now = settingsFoldState();
-      now[key] = fold.open;
-      try {
-        prefs.set(SETTINGS_FOLDS_KEY, JSON.stringify(now));
-      } catch {
-        // A private window: the fold still works, it just is not remembered.
-      }
-    });
-    //: A '?' on a folded group's head explains what is inside it, so
-    //: pressing it opens the group too. It sits beside the summary rather
-    //: than in it (`placeFoldHelp`), so the press cannot toggle the fold.
-    fold.parentElement?.querySelector(":scope.fold-help-wrap > .fold-help")?.addEventListener("click", () => {
-      fold.open = true;
-    });
   }
+  //: **Two delegated listeners on the dialog, not 19 on the folds** (L-ui-modernisation-206): a
+  //: `toggle` does not bubble, so it is heard in the capture phase.
+  root.addEventListener("toggle", (event) => {
+    const fold = event.target;
+    if (!fold.matches?.("details.settings-fold[data-fold-key]")) return;
+    const now = settingsFoldState();
+    now[fold.dataset.foldKey] = fold.open;
+    try {
+      prefs.set(SETTINGS_FOLDS_KEY, JSON.stringify(now));
+    } catch {
+      // A private window: the fold still works, it just is not remembered.
+    }
+  }, true);
+  //: A '?' on a folded group's head explains what is inside it, so
+  //: pressing it opens the group too. It sits beside the summary rather
+  //: than in it (`placeFoldHelp`), so the press cannot toggle the fold.
+  //: Heard on `window` in the capture phase: menus.js's one capture listener on `document` stops every
+  //: '?' press before anything beneath it runs, so the per-fold listeners this replaces never fired.
+  window.addEventListener("click", (event) => {
+    const help = event.target.closest?.("#settings-modal .fold-help-wrap > .fold-help");
+    const fold = help?.parentElement.querySelector(":scope > details.settings-fold[data-fold-key]");
+    if (fold) fold.open = true;
+  }, true);
 }
 
 //: **A fold head's '?' is beside its `<summary>`, drawn where it was in it**
