@@ -2880,7 +2880,7 @@ def test_code_diagnostics_are_drawn_in_the_apps_ink() -> None:
     #: out of documents.js on 2026-09-24), joined.
     docs = "\n".join(
         (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")
-        for name in ("documents.js", "documents-prose-check.js", "documents-suggest-panel.js", "documents-commands.js", "documents-templates.js", "documents-cm-load.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-code.js", "documents-cm.js", "documents-cm-theme.js")
+        for name in ("documents.js", "documents-prose-check.js", "documents-complete.js", "documents-suggest-panel.js", "documents-commands.js", "documents-templates.js", "documents-cm-load.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-code.js", "documents-cm.js", "documents-cm-theme.js")
     )
     theme = docs.split("function docCmTheme(CM) {", 1)[1].split("\nfunction ", 1)[0]
     for selector in (
@@ -3492,7 +3492,7 @@ def test_a_script_built_dialog_opens_with_the_dialog_head() -> None:
 #: 25; DESIGN.md, "A grid of things you place"). The icon and emoji picker is
 #: the third grid of glyphs (MINDMAP_PLAN decision 43; DESIGN.md, "An icon or
 #: an emoji, picked or dragged"): its tiles are dragged as well as picked.
-HAND_BUILT_OPTION_ROWS = {"documents-prose-check.js": 1, "icon-picker.js": 1, "sheets-selects.js": 1, "search.js": 1, "whiteboard-library.js": 1}
+HAND_BUILT_OPTION_ROWS = {"documents-complete.js": 1, "icon-picker.js": 1, "sheets-selects.js": 1, "search.js": 1, "whiteboard-library.js": 1}
 
 
 def test_only_the_rich_picker_stamps_its_anatomy() -> None:
@@ -5681,7 +5681,7 @@ def test_why_this_answer_is_one_fold_built_once():
 def test_answer_shape_is_lifted_in_one_place():
     """CHAT_PLAN decision 71: a count's figure and a who card are lifted from
     the rendered answer in one function, on tokens, without markup strings."""
-    text = (ROOT / "frontend/js/ask-compose.js").read_text(encoding="utf-8")
+    text = (ROOT / "frontend/js/ask-digest.js").read_text(encoding="utf-8")
     body = text[text.index("function digestShape"):text.index("//: **Short by default, More expands**")]
     assert 'className = "digest-figure"' in body and 'className = "digest-card"' in body
     assert "innerHTML" not in body and "setLabel(head" in body
@@ -5690,8 +5690,8 @@ def test_answer_shape_is_lifted_in_one_place():
     for token in ("var(--surface-2)", "var(--border)", "var(--radius-md)", "var(--space-3)"):
         assert token in card, token
     builders = [p.name for p in (ROOT / "frontend/js").glob("*.js") if "digest-card" in p.read_text(encoding="utf-8")]
-    assert builders == ["ask-compose.js"], builders
-    more = text[text.index("function digestMore"):text.index("//: The digest's one offer")]
+    assert builders == ["ask-digest.js"], builders
+    more = text[text.index("function digestMore"):]
     assert 'className = "linklike digest-more"' in more and "aria-expanded" in more and ".hidden = true" in more
     ask = (ROOT / "frontend/js/answer-kit.js").read_text(encoding="utf-8")
     assert "digestShape(answerEl, support.shape, support.figure)" in ask and "digestMore(answerEl, support.more)" in ask

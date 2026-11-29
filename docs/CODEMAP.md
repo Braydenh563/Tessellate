@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9282, frontend ids 2887, CSS sections 531, backend routes 775, backend modules 12300, test files 3322, tests 25232, plan headings 697, app scripts 33, boot scripts 42, script files 439.
+Counts: frontend functions 9282, frontend ids 2887, CSS sections 531, backend routes 775, backend modules 12300, test files 3322, tests 25232, plan headings 697, app scripts 35, boot scripts 44, script files 444.
 
 ## Frontend functions (9282)
 
@@ -47,18 +47,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearApiCache` | frontend/js/app.js:559 |
 | `confirmDialog` | frontend/js/app.js:1264 |
 | `confirmVerb` | frontend/js/app.js:1255 |
-| `ensureModule` | frontend/js/app.js:1765 |
+| `ensureModule` | frontend/js/app.js:1763 |
 | `enterWithoutPassword` | frontend/js/app.js:638 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:845 |
 | `initAuth` | frontend/js/app.js:858 |
-| `installStandIns` | frontend/js/app.js:1943 |
-| `lazyAssetStamp` | frontend/js/app.js:1722 |
-| `lazyScript` | frontend/js/app.js:1744 |
+| `installStandIns` | frontend/js/app.js:1941 |
+| `lazyAssetStamp` | frontend/js/app.js:1724 |
+| `lazyScript` | frontend/js/app.js:1742 |
 | `lockFieldForPin` | frontend/js/app.js:754 |
 | `lockNow` | frontend/js/app.js:817 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1789 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1787 |
 | `promptDialog` | frontend/js/app.js:1367 |
 | `purgeLockedContent` | frontend/js/app.js:796 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
@@ -78,7 +78,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:907 |
 | `startWithoutPassword` | frontend/js/app.js:623 |
-| `whenScriptsLoaded` | frontend/js/app.js:1703 |
+| `whenScriptsLoaded` | frontend/js/app.js:1705 |
 | `wireBackdropClose` | frontend/js/app.js:1483 |
 
 ### frontend/js/prefs.js (8)
@@ -902,7 +902,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `speakText` | frontend/js/media.js:291 |
 | `startMicLevelMeter` | frontend/js/media.js:206 |
 
-### frontend/js/status.js (120)
+### frontend/js/status-privacy.js (3)
+
+| Name | File:line |
+|---|---|
+| `paintPrivacyChip` | frontend/js/status-privacy.js:16 |
+| `refreshPrivacyChip` | frontend/js/status-privacy.js:30 |
+| `startPrivacyChip` | frontend/js/status-privacy.js:40 |
+
+### frontend/js/status.js (117)
 
 | Name | File:line |
 |---|---|
@@ -948,7 +956,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openLanPanel` | frontend/js/status.js:673 |
 | `openModelGate` | frontend/js/status.js:2099 |
 | `openReminderList` | frontend/js/status.js:581 |
-| `paintPrivacyChip` | frontend/js/status.js:2944 |
 | `paintReminderList` | frontend/js/status.js:569 |
 | `paintStatusItem` | frontend/js/status.js:2538 |
 | `paintTitle` | frontend/js/status.js:510 |
@@ -967,7 +974,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `recordNotification` | frontend/js/status.js:97 |
 | `refreshBackgroundTasks` | frontend/js/status.js:2887 |
 | `refreshModelStatus` | frontend/js/status.js:1935 |
-| `refreshPrivacyChip` | frontend/js/status.js:2958 |
 | `rememberAnnounced` | frontend/js/status.js:50 |
 | `reminderNoticeKey` | frontend/js/status.js:228 |
 | `renderAgentActivityMode` | frontend/js/status.js:802 |
@@ -995,7 +1001,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `settleUndoFromToast` | frontend/js/status.js:1596 |
 | `showAgentNoModelHint` | frontend/js/status.js:2825 |
 | `showServerDownBanner` | frontend/js/status.js:1393 |
-| `startPrivacyChip` | frontend/js/status.js:2968 |
 | `startReminderWatch` | frontend/js/status.js:684 |
 | `storedNotifications` | frontend/js/status.js:84 |
 | `surfaceHistory` | frontend/js/status.js:1650 |
@@ -1062,35 +1067,40 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wireFeatureModelSelects` | frontend/js/ai-tools.js:487 |
 | `wireReindexButton` | frontend/js/ai-tools.js:546 |
 
-### frontend/js/phone-shell.js (57)
+### frontend/js/phone-settings-jump.js (2)
 
 | Name | File:line |
 |---|---|
-| `buildSettingsJumpList` | frontend/js/phone-shell.js:1851 |
+| `buildSettingsJumpList` | frontend/js/phone-settings-jump.js:39 |
+| `echoSettingsPaneTitle` | frontend/js/phone-settings-jump.js:30 |
+
+### frontend/js/phone-shell.js (55)
+
+| Name | File:line |
+|---|---|
 | `closeNotePageIfGone` | frontend/js/phone-shell.js:1123 |
-| `dockArrangeLabel` | frontend/js/phone-shell.js:2011 |
-| `dockArrangeSlot` | frontend/js/phone-shell.js:2000 |
+| `dockArrangeLabel` | frontend/js/phone-shell.js:1922 |
+| `dockArrangeSlot` | frontend/js/phone-shell.js:1911 |
 | `dockChatAttachments` | frontend/js/phone-shell.js:1255 |
 | `dockChatTools` | frontend/js/phone-shell.js:1313 |
 | `dockPhoneStatus` | frontend/js/phone-shell.js:808 |
-| `dockShown` | frontend/js/phone-shell.js:2090 |
+| `dockShown` | frontend/js/phone-shell.js:2001 |
 | `dockTabBar` | frontend/js/phone-shell.js:647 |
-| `dockTight` | frontend/js/phone-shell.js:2097 |
+| `dockTight` | frontend/js/phone-shell.js:2008 |
 | `dropRepeatedTitle` | frontend/js/phone-shell.js:1051 |
-| `echoSettingsPaneTitle` | frontend/js/phone-shell.js:1842 |
 | `emblemArt` | frontend/js/phone-shell.js:86 |
 | `emblemHsl` | frontend/js/phone-shell.js:36 |
 | `emblemPalette` | frontend/js/phone-shell.js:57 |
 | `emblemSetBusy` | frontend/js/phone-shell.js:132 |
-| `fitDock` | frontend/js/phone-shell.js:2217 |
-| `floatPrimaryActions` | frontend/js/phone-shell.js:1937 |
+| `fitDock` | frontend/js/phone-shell.js:2128 |
+| `floatPrimaryActions` | frontend/js/phone-shell.js:1848 |
 | `focusTabPage` | frontend/js/phone-shell.js:386 |
-| `foldDockActions` | frontend/js/phone-shell.js:2163 |
-| `foldDockArrange` | frontend/js/phone-shell.js:2108 |
-| `foldSiblingsIntoMenu` | frontend/js/phone-shell.js:2055 |
-| `foldZoneIntoMenu` | frontend/js/phone-shell.js:2023 |
+| `foldDockActions` | frontend/js/phone-shell.js:2074 |
+| `foldDockArrange` | frontend/js/phone-shell.js:2019 |
+| `foldSiblingsIntoMenu` | frontend/js/phone-shell.js:1966 |
+| `foldZoneIntoMenu` | frontend/js/phone-shell.js:1934 |
 | `initBottomTabBar` | frontend/js/phone-shell.js:678 |
-| `initDockFolding` | frontend/js/phone-shell.js:2230 |
+| `initDockFolding` | frontend/js/phone-shell.js:2141 |
 | `initHeaderHeightToken` | frontend/js/phone-shell.js:555 |
 | `initKeyboardInset` | frontend/js/phone-shell.js:1763 |
 | `initNotePage` | frontend/js/phone-shell.js:1128 |
@@ -1099,10 +1109,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `initPhoneChatRow` | frontend/js/phone-shell.js:1368 |
 | `initPhoneHeaderMore` | frontend/js/phone-shell.js:722 |
 | `initPhoneStatus` | frontend/js/phone-shell.js:844 |
-| `initPrimaryFab` | frontend/js/phone-shell.js:1963 |
+| `initPrimaryFab` | frontend/js/phone-shell.js:1874 |
 | `initRowSwipe` | frontend/js/phone-shell.js:947 |
 | `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:878 |
-| `nameFoldedButton` | frontend/js/phone-shell.js:2043 |
+| `nameFoldedButton` | frontend/js/phone-shell.js:1954 |
 | `ocrPhonePage` | frontend/js/phone-shell.js:1179 |
 | `openNotePage` | frontend/js/phone-shell.js:1061 |
 | `openSheet` | frontend/js/phone-shell.js:1408 |
@@ -2048,47 +2058,52 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `drawAskChart` | frontend/js/ask-chart.js:380 |
 | `renderAskChart` | frontend/js/ask-chart.js:364 |
 
-### frontend/js/ask-compose.js (37)
+### frontend/js/ask-compose.js (35)
 
 | Name | File:line |
 |---|---|
 | `actItemList` | frontend/js/ask-compose.js:141 |
-| `announceAskFoot` | frontend/js/ask-compose.js:1595 |
+| `announceAskFoot` | frontend/js/ask-compose.js:1518 |
 | `applyThemeSteps` | frontend/js/ask-compose.js:165 |
 | `askAiOffCause` | frontend/js/ask-compose.js:38 |
 | `askAnswerFrom` | frontend/js/ask-compose.js:46 |
-| `askAnswerMenu` | frontend/js/ask-compose.js:684 |
-| `askAsOf` | frontend/js/ask-compose.js:1608 |
-| `askBeginChart` | frontend/js/ask-compose.js:1030 |
-| `askFromNotesFold` | frontend/js/ask-compose.js:985 |
-| `askKeepAsDocument` | frontend/js/ask-compose.js:793 |
-| `askKeepAsMap` | frontend/js/ask-compose.js:815 |
-| `askKeptTitle` | frontend/js/ask-compose.js:788 |
-| `askPreAnswerCard` | frontend/js/ask-compose.js:975 |
-| `askQuestion` | frontend/js/ask-compose.js:1056 |
-| `askShowSearching` | frontend/js/ask-compose.js:1043 |
-| `askStatusBusy` | frontend/js/ask-compose.js:1533 |
-| `askStatusText` | frontend/js/ask-compose.js:1663 |
-| `citationVerdictRow` | frontend/js/ask-compose.js:655 |
-| `digestMore` | frontend/js/ask-compose.js:491 |
-| `digestOffer` | frontend/js/ask-compose.js:531 |
-| `digestShape` | frontend/js/ask-compose.js:451 |
-| `drawWhyTrail` | frontend/js/ask-compose.js:896 |
-| `fetchComposedPeek` | frontend/js/ask-compose.js:1004 |
+| `askAnswerMenu` | frontend/js/ask-compose.js:607 |
+| `askAsOf` | frontend/js/ask-compose.js:1531 |
+| `askBeginChart` | frontend/js/ask-compose.js:953 |
+| `askFromNotesFold` | frontend/js/ask-compose.js:908 |
+| `askKeepAsDocument` | frontend/js/ask-compose.js:716 |
+| `askKeepAsMap` | frontend/js/ask-compose.js:738 |
+| `askKeptTitle` | frontend/js/ask-compose.js:711 |
+| `askPreAnswerCard` | frontend/js/ask-compose.js:898 |
+| `askQuestion` | frontend/js/ask-compose.js:979 |
+| `askShowSearching` | frontend/js/ask-compose.js:966 |
+| `askStatusBusy` | frontend/js/ask-compose.js:1456 |
+| `askStatusText` | frontend/js/ask-compose.js:1586 |
+| `citationVerdictRow` | frontend/js/ask-compose.js:578 |
+| `digestOffer` | frontend/js/ask-compose.js:454 |
+| `drawWhyTrail` | frontend/js/ask-compose.js:819 |
+| `fetchComposedPeek` | frontend/js/ask-compose.js:927 |
 | `markSaidSentences` | frontend/js/ask-compose.js:115 |
 | `readWebPage` | frontend/js/ask-compose.js:385 |
 | `renderActCard` | frontend/js/ask-compose.js:178 |
-| `renderAskBoth` | frontend/js/ask-compose.js:964 |
-| `renderAskFollowups` | frontend/js/ask-compose.js:914 |
-| `renderAskHint` | frontend/js/ask-compose.js:1570 |
-| `renderAskInsights` | frontend/js/ask-compose.js:842 |
-| `renderAskTrail` | frontend/js/ask-compose.js:1682 |
+| `renderAskBoth` | frontend/js/ask-compose.js:887 |
+| `renderAskFollowups` | frontend/js/ask-compose.js:837 |
+| `renderAskHint` | frontend/js/ask-compose.js:1493 |
+| `renderAskInsights` | frontend/js/ask-compose.js:765 |
+| `renderAskTrail` | frontend/js/ask-compose.js:1605 |
 | `renderAskUseAi` | frontend/js/ask-compose.js:51 |
-| `renderAskWhy` | frontend/js/ask-compose.js:866 |
-| `renderChatMeta` | frontend/js/ask-compose.js:1425 |
+| `renderAskWhy` | frontend/js/ask-compose.js:789 |
+| `renderChatMeta` | frontend/js/ask-compose.js:1348 |
 | `renderWebSources` | frontend/js/ask-compose.js:309 |
-| `setAsking` | frontend/js/ask-compose.js:1672 |
+| `setAsking` | frontend/js/ask-compose.js:1595 |
 | `wireAskUseAi` | frontend/js/ask-compose.js:69 |
+
+### frontend/js/ask-digest.js (2)
+
+| Name | File:line |
+|---|---|
+| `digestMore` | frontend/js/ask-digest.js:51 |
+| `digestShape` | frontend/js/ask-digest.js:11 |
 
 ### frontend/js/ask-history.js (10)
 
@@ -4366,6 +4381,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docThreadsSync` | frontend/js/documents-comments.js:292 |
 | `renderDocComments` | frontend/js/documents-comments.js:567 |
 
+### frontend/js/documents-complete.js (14)
+
+| Name | File:line |
+|---|---|
+| `applyDocComplete` | frontend/js/documents-complete.js:308 |
+| `docBuildVocabulary` | frontend/js/documents-complete.js:15 |
+| `docCompleteAria` | frontend/js/documents-complete.js:64 |
+| `docCompleteEnabled` | frontend/js/documents-complete.js:9 |
+| `docCompleteGhostAt` | frontend/js/documents-complete.js:174 |
+| `docCompleteIndexOf` | frontend/js/documents-complete.js:135 |
+| `docCompleteKeydown` | frontend/js/documents-complete.js:339 |
+| `docCompleteMatchWords` | frontend/js/documents-complete.js:145 |
+| `docCompletePlace` | frontend/js/documents-complete.js:290 |
+| `docCompleteRowsAt` | frontend/js/documents-complete.js:160 |
+| `docFillAt` | frontend/js/documents-complete.js:110 |
+| `docWordFragment` | frontend/js/documents-complete.js:48 |
+| `hideDocComplete` | frontend/js/documents-complete.js:89 |
+| `renderDocComplete` | frontend/js/documents-complete.js:183 |
+
 ### frontend/js/documents-csvgrid.js (44)
 
 | Name | File:line |
@@ -4733,6 +4767,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `paragraphs` | frontend/js/documents-languagetool.js:39 |
 | `touchedAt` | frontend/js/documents-languagetool.js:70 |
 
+### frontend/js/documents-line-clip.js (4)
+
+| Name | File:line |
+|---|---|
+| `docLineClipboardEvent` | frontend/js/documents-line-clip.js:29 |
+| `docLineClipboardExtension` | frontend/js/documents-line-clip.js:56 |
+| `docLineClipboardRange` | frontend/js/documents-line-clip.js:17 |
+| `docLinePasteEvent` | frontend/js/documents-line-clip.js:42 |
+
 ### frontend/js/documents-links-panels.js (5)
 
 | Name | File:line |
@@ -4931,27 +4974,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docPropsTypeRows` | frontend/js/documents-props.js:571 |
 | `renderDocProperties` | frontend/js/documents-props.js:756 |
 
-### frontend/js/documents-prose-check.js (52)
+### frontend/js/documents-prose-check.js (38)
 
 | Name | File:line |
 |---|---|
-| `applyDocComplete` | frontend/js/documents-prose-check.js:1713 |
 | `closeDocProsePanel` | frontend/js/documents-prose-check.js:990 |
-| `docAutocorrectAt` | frontend/js/documents-prose-check.js:1787 |
-| `docAutocorrectEnabled` | frontend/js/documents-prose-check.js:1779 |
-| `docBuildVocabulary` | frontend/js/documents-prose-check.js:1420 |
+| `docAutocorrectAt` | frontend/js/documents-prose-check.js:1417 |
+| `docAutocorrectEnabled` | frontend/js/documents-prose-check.js:1409 |
 | `docCodeProseMask` | frontend/js/documents-prose-check.js:390 |
 | `docCodeSpellFindings` | frontend/js/documents-prose-check.js:426 |
 | `docCodeWindow` | frontend/js/documents-prose-check.js:672 |
-| `docCompleteAria` | frontend/js/documents-prose-check.js:1469 |
-| `docCompleteEnabled` | frontend/js/documents-prose-check.js:1414 |
-| `docCompleteGhostAt` | frontend/js/documents-prose-check.js:1579 |
-| `docCompleteIndexOf` | frontend/js/documents-prose-check.js:1540 |
-| `docCompleteKeydown` | frontend/js/documents-prose-check.js:1744 |
-| `docCompleteMatchWords` | frontend/js/documents-prose-check.js:1550 |
-| `docCompletePlace` | frontend/js/documents-prose-check.js:1695 |
-| `docCompleteRowsAt` | frontend/js/documents-prose-check.js:1565 |
-| `docFillAt` | frontend/js/documents-prose-check.js:1515 |
 | `docFindingKind` | frontend/js/documents-prose-check.js:810 |
 | `docFocusSyncProse` | frontend/js/documents-prose-check.js:1001 |
 | `docIgnoreLabel` | frontend/js/documents-prose-check.js:1218 |
@@ -4974,17 +5006,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docProseSideView` | frontend/js/documents-prose-check.js:938 |
 | `docProseSkipMask` | frontend/js/documents-prose-check.js:154 |
 | `docProseWindow` | frontend/js/documents-prose-check.js:686 |
-| `docSaveToolPref` | frontend/js/documents-prose-check.js:1877 |
+| `docSaveToolPref` | frontend/js/documents-prose-check.js:1507 |
 | `docSpellConfident` | frontend/js/documents-prose-check.js:41 |
 | `docSpellContraction` | frontend/js/documents-prose-check.js:22 |
 | `docSpellLookup` | frontend/js/documents-prose-check.js:73 |
 | `docSpellTransposed` | frontend/js/documents-prose-check.js:63 |
-| `docToolPref` | frontend/js/documents-prose-check.js:1869 |
-| `docToolsBoxFor` | frontend/js/documents-prose-check.js:1958 |
-| `docToolsOnInput` | frontend/js/documents-prose-check.js:1887 |
-| `docWordFragment` | frontend/js/documents-prose-check.js:1453 |
-| `hideDocComplete` | frontend/js/documents-prose-check.js:1494 |
-| `renderDocComplete` | frontend/js/documents-prose-check.js:1588 |
+| `docToolPref` | frontend/js/documents-prose-check.js:1499 |
+| `docToolsBoxFor` | frontend/js/documents-prose-check.js:1588 |
+| `docToolsOnInput` | frontend/js/documents-prose-check.js:1517 |
 | `renderDocProse` | frontend/js/documents-prose-check.js:728 |
 | `renderDocProsePanel` | frontend/js/documents-prose-check.js:1014 |
 
@@ -5474,7 +5503,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docUndoBreak` | frontend/js/documents-undo.js:57 |
 | `docUndoDiffRange` | frontend/js/documents-undo.js:35 |
 
-### frontend/js/documents-view.js (30)
+### frontend/js/documents-view.js (26)
 
 | Name | File:line |
 |---|---|
@@ -5496,10 +5525,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docFindingsPlugin` | frontend/js/documents-view.js:611 |
 | `docGuardGlobalShortcuts` | frontend/js/documents-view.js:763 |
 | `docIdeCall` | frontend/js/documents-view.js:335 |
-| `docLineClipboardEvent` | frontend/js/documents-view.js:971 |
-| `docLineClipboardExtension` | frontend/js/documents-view.js:998 |
-| `docLineClipboardRange` | frontend/js/documents-view.js:959 |
-| `docLinePasteEvent` | frontend/js/documents-view.js:984 |
 | `docProseChord` | frontend/js/documents-view.js:166 |
 | `docRedoChord` | frontend/js/documents-view.js:127 |
 | `docTableCellClick` | frontend/js/documents-view.js:297 |
@@ -5507,7 +5532,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docWatchAppearance` | frontend/js/documents-view.js:781 |
 | `ensureDocEditor` | frontend/js/documents-view.js:722 |
 | `mountDocEditor` | frontend/js/documents-view.js:691 |
-| `noteSurfaceGutter` | frontend/js/documents-view.js:1014 |
+| `noteSurfaceGutter` | frontend/js/documents-view.js:954 |
 
 ### frontend/js/documents-warm.js (2)
 

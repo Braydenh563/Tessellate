@@ -1533,7 +1533,7 @@ const LAZY_MODULES = {
   askHistory: ["/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/ask-history.js", "/js/ask-chart.js"],
   //: The Ask box's Use AI switch (ask-compose.js), preloaded below.
   wikiPeek: ["/js/citation-peek.js", "/js/wiki-peek.js"],
-  askCompose: ["/css/ask-compose-lazy.css", "/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/ask-compose.js", "/js/ask-browser.js"],
+  askCompose: ["/css/ask-compose-lazy.css", "/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/ask-compose.js", "/js/ask-digest.js", "/js/ask-browser.js"],
   //: Notes, Questions (questions-view.js), behind two stand-ins.
   questionsView: ["/css/questions-lazy.css", "/js/questions-view.js"],
   //: Notes, Goals (goals-view.js).
@@ -1664,8 +1664,10 @@ const LAZY_MODULES = {
     "/js/documents-tables.js",
     "/js/documents-columns.js",
     "/js/autocorrect.js",
-    "/js/documents-view.js", //: Before documents.js: the editor mount and keymap; its top level only declares, and documents.js calls into it at load.
+    "/js/documents-view.js", //: Before documents.js, which calls into it at load.
+    "/js/documents-line-clip.js",
     //: Wrapped pieces of documents.js (L335), before it: each only declares, and documents.js calls them (at load too).
+    "/js/documents-complete.js",
     "/js/documents-prose-check.js",
     "/js/documents-suggest-panel.js",
     "/js/documents-commands.js",
@@ -1722,19 +1724,15 @@ let assetStampMap = null;
 function lazyAssetStamp(file) {
   if (assetStampMap === null) {
     assetStampMap = {};
-    const listed = document.querySelector('meta[name="asset-stamps"]')?.getAttribute("content") || "";
-    for (const pair of listed.split(",")) {
-      const at = pair.indexOf("=");
-      if (at > 0) assetStampMap[pair.slice(0, at)] = pair.slice(at + 1);
-    }
+    const listed = document.querySelector('meta[name="asset-stamps"]')?.content || "";
+    for (const [, name, stamp] of listed.matchAll(/([^,=]+)=([^,]*)/g)) assetStampMap[name] = stamp;
   }
   const own = file && assetStampMap[file];
   if (own) return `?v=${own}`;
   //: Not in the map (a file the server did not list, or a page served
   //: without the map): app.js's stamp, the closest thing the page has.
-  const src = document.querySelector('script[src*="/js/app.js?"]')?.getAttribute("src") || "";
-  const query = src.indexOf("?");
-  return query === -1 ? "" : src.slice(query);
+  const src = document.querySelector('script[src*="/js/app.js?"]')?.src || "";
+  return src.match(/\?.*/)?.[0] ?? "";
 }
 
 //: One fetch per file, whichever bundle asks first: d3 is in two. An
