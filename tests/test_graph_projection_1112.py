@@ -74,7 +74,12 @@ def test_the_projection_of_a_large_notebook_is_quick(monkeypatch):
     the work: one eigh of a d x d float32 matrix and no SVD at all."""
     seen = []
     real_eigh = np.linalg.eigh
-    monkeypatch.setattr(np.linalg, "eigh", lambda m: seen.append((m.shape, m.dtype)) or real_eigh(m))
+
+    def watched_eigh(m):  # named, not a lambda using a None result: CodeQL's implicit-None query timed out on that shape (as 1ef1937ef)
+        seen.append((m.shape, m.dtype))
+        return real_eigh(m)
+
+    monkeypatch.setattr(np.linalg, "eigh", watched_eigh)
     monkeypatch.setattr(np.linalg, "svd", lambda *a, **k: (_ for _ in ()).throw(AssertionError("svd")))
 
     rng = np.random.default_rng(3)

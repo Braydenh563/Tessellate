@@ -17,7 +17,12 @@ def test_the_autonomous_loop_is_stoppable_and_teardown_does_not_wait_for_it():
         for job in jobs._seated("thread"):
             if job.name == "autonomous-agent":
                 real = job.thread.join  # still joined by `autonomous.stop()` below
-                job.thread.join = lambda *a, real=real, **k: (joined.append(1), real(*a, **k))
+
+                def counted_join(*a, real=real, **k):  # named, not a lambda using a None result: CodeQL's implicit-None query timed out on that shape (as 1ef1937ef)
+                    joined.append(1)
+                    return real(*a, **k)
+
+                job.thread.join = counted_join
         assert "real" in locals(), "the loop's thread was not found to watch"
         jobs.join_threads(timeout=3.0)
         assert joined == []

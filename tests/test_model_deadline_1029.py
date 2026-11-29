@@ -139,7 +139,12 @@ def test_stop_cuts_a_call_still_waiting_for_the_first_byte(hanging):
     job = activity.Job("generation", "t", None, True, None, event)
     # Stop is pressed once the model holds the call, and the call ends as
     # Cancelled, not on its own 60 s read timeout (L-general-70).
-    threading.Thread(target=lambda: _seen(hanging.holding) and event.set(), daemon=True).start()
+
+    def press_stop():  # named, not a lambda using a None result: CodeQL's implicit-None query timed out on that shape (as 1ef1937ef)
+        if _seen(hanging.holding):
+            event.set()
+
+    threading.Thread(target=press_stop, daemon=True).start()
     with activity.bind(job), pytest.raises(provider_http.Cancelled):
         provider_http.post(f"{hanging.url}/api/chat", json={"x": 1}, stream=True, timeout=(3, 60))
     assert _seen(hanging.client_closed) and hanging.closed_by_client == 1

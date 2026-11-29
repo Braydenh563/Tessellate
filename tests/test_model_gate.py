@@ -30,7 +30,12 @@ def test_background_waits_for_an_interactive_call_and_then_goes():
     thread.start()
     assert inside.wait(5)
     results: list[bool] = []
-    background = threading.Thread(target=lambda: (results.append(model_gate.yield_to_interactive(timeout=5)), yielded.set()))
+
+    def in_background():  # named, not a lambda using a None result: CodeQL's implicit-None query timed out on that shape (as 1ef1937ef)
+        results.append(model_gate.yield_to_interactive(timeout=5))
+        yielded.set()
+
+    background = threading.Thread(target=in_background)
     background.start()
     try:
         assert not yielded.wait(0.2), "the background call went while the chat held the gate"

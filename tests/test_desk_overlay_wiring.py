@@ -407,7 +407,12 @@ def test_hiding_the_panel_never_waits_on_its_page(over):
     # page's script was still held.
     release, ran = threading.Event(), threading.Event()
     over.window = FakeWindow()
-    over.window.evaluate_js = lambda script: (release.wait(30), ran.set())
+
+    def held_script(script):  # named, not a lambda using a None result: CodeQL's implicit-None query timed out on that shape (as 1ef1937ef)
+        release.wait(30)
+        ran.set()
+
+    over.window.evaluate_js = held_script
     over.panel_shown = True
     over._hide_panel_window()  # noqa: SLF001
     assert not ran.is_set() and over.panel_shown is False
