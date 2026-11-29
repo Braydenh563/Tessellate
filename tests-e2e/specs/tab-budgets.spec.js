@@ -8,6 +8,11 @@ const measure = require("../budget-measure");
 
 const ROUNDS = 3;
 
+// The runner's own trace takes a DOM snapshot around every click: a 60 to 70 ms
+// EvaluateScript task in each repeat visit at 2.5x CPU throttle (library 54 to 61 ms
+// with it, 25 to 27 ms without), so the budget reads with it off, as map-budgets does.
+test.use({ trace: "off", screenshot: "off", video: "off" });
+
 // L-ui-modernisation-54, in CPU time (the load-independent form of "input
 // under 100 ms, no frame over 50 ms on a repeat visit"): the longest
 // main-thread task after a repeat click on each tab, CPU ms, p50 of five.
