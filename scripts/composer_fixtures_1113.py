@@ -1,4 +1,4 @@
-"""Generate the five composer eval fixtures CHAT_PLAN section 4 named and L-chat-22 left unbuilt
+"""Generate the five composer eval fixtures CHAT_PLAN section 4 named and L-chat-22 first lacked
 (`windows_1010`, `recall_1010`, `social_1010`, `ood_1010`, `help_1010`) into tests/fixtures/composer/.
 
 Same rule as `phase6_fixtures.py`: every expected value is worked out here from the row itself

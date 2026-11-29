@@ -17,11 +17,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
+| ui-modernisation | 0 | 13 | 0 | 0 | 0 | 13 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 169 | 55 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 173 | 59 | 0 | 70 | 362 |
+| all | 130 | 184 | 59 | 0 | 70 | 373 |
 
 ## graph
 
@@ -40,6 +40,17 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## ui-modernisation
 - [ ] **L-ui-modernisation-202** `ui-modernisation` open, M: Re-render the desk frames from the merged code: the 122 PNGs are the base's, ours' 8 added frames kept; re-shoot so both sides' poses come from one renderer. From merge #230 into #224. Owner decided 2026-11-29: the sprite cap (test_overlay_sprites) goes to 1.6 MB for the merged set of 1,553,110 bytes; the re-render should bring it back under 1.5 MB.
 - [ ] **L-ui-modernisation-204** `ui-modernisation` open, M: The live companion harness fails on the merged boot of lib.js: find what un-glues the follow loop and restore the six measures. From hub 2026-11-29, after the merge of #230. Evidence: test_companion_live_1114 (a base test) passes on the base 478ce7ac3 and on the merge with the base's lib.js; with ours (boot waits for ready, not a fixed 3 s; update and semantic answered through the API) the follow loop never stays glued (perched false, 4 runs), and the throws step (296, 328 reads in a frame, cap 3) or the click (0 setAtlasMood calls) fails by turns. Tried: a 3 s settle in _companion_live.js (follow, throws still red); SEMANTIC_ASK=1 (follow, click red).
+- [ ] **L-ui-modernisation-205** `ui-modernisation` open, L: Settings body as per-pane templates. From UI_MODERNISATION_PLAN.md:1298 (W34 gap5, perfset-1108). Evidence: settings-body.js is one template of 2,700 nodes; settings-models.js:327,440 attach 96 listeners per open; not verified built 2026-11-29
+- [ ] **L-ui-modernisation-206** `ui-modernisation` open, L: Style cost of the 3.5 MB sheet on tab clicks. From UI_MODERNISATION_PLAN.md:1299 (W34 gap5). Evidence: Tab clicks 32 to 112 ms of script in 142 to 551 ms frames against 678 :has( selectors; not re-measured 2026-11-29
+- [ ] **L-ui-modernisation-207** `ui-modernisation` open, M: Backdrop click walks the router back and re-opens the Dashboard. From UI_MODERNISATION_PLAN.md:1300 (W34 gap5, 1620). Evidence: router.js onpopstate 223 ms then renderDashboard via goToTabHistory (navigation.js:1094); no guard for the entry already on screen found 2026-11-29
+- [ ] **L-ui-modernisation-208** `ui-modernisation` open, M: Meeting recorder wired at load: move behind onSurface(meeting). From UI_MODERNISATION_PLAN.md:1301 (W34 gap5, row21-1109:43). Evidence: grep onSurface("meeting") in meetings.js is 0; recorder still wired at bundle load
+- [ ] **L-ui-modernisation-209** `ui-modernisation` open, M: Graph options panel built on first need, not read at boot. From UI_MODERNISATION_PLAN.md:1302 (W34 gap5, row21-1109:44). Evidence: grep graphOptionsReady in frontend/js is 0; #graph-options read at boot
+- [ ] **L-ui-modernisation-210** `ui-modernisation` open, L: Lazy-bundle call lint: block-scope tracking in reads. From UI_MODERNISATION_PLAN.md:1304 (W34 gap5, lzc-1101). Evidence: tests/test_lazy_bundle_calls.py reads (:850) block scope; brace tracking exists at :799 but the widening of _top_level_bindings is not recorded as done
+- [ ] **L-ui-modernisation-211** `ui-modernisation` open, M: Perf probe step that opens a 300-item board. From UI_MODERNISATION_PLAN.md:1305 (W34 gap5, 1667 f). Evidence: perf2-1005-libsplit.js opens a boards sub-tab but no 300-item board step; needs seed-boards.js
+- [ ] **L-ui-modernisation-212** `ui-modernisation` open, L: 13a the stylesheet grammar: layer scale, shadows to tokens, important, circles, colour literals. From UI_MODERNISATION_PLAN.md:1102 (13a). Evidence: 115 layer literals, 7 shadow one-offs, 96 important, 6 CIRCLES_LEFT, 198 colour literals ratcheted
+- [ ] **L-ui-modernisation-213** `ui-modernisation` open, S: Selection ticks: a smaller drawn box inside the 44px target. From UI_MODERNISATION_PLAN.md:701 (Phase 11 Open). Evidence: Library cards and reminder rows draw a 44px tick box at rest; L-ui-modernisation-24 kept it open, no build record
+- [ ] **L-ui-modernisation-214** `ui-modernisation` open, S: Settings sideways scroll at 768 in two sections. From UI_MODERNISATION_PLAN.md:703 (Phase 11 Open). Evidence: Settings scrolls sideways in two sections at 768; list in phone.md (git history)
+- [ ] **L-ui-modernisation-215** `ui-modernisation` open, S: Sideways phone tab strip wraps by 4.1 px (header 108 of 390); door dialog repeat as a question. From L466 Built note (HISTORY.md:56689). Evidence: 844x390 tab strip needs 413.8 px, room 409.7 after the tabRowSpace fix; header 108 of 390; the 'split to a new row' never got an id
 
 ## timeline
 
