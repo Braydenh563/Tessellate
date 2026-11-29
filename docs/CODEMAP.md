@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12551, test files 3391, tests 25568, plan headings 697, app scripts 33, boot scripts 42, script files 438.
+Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12557, test files 3393, tests 25590, plan headings 697, app scripts 33, boot scripts 42, script files 438.
 
 ## Frontend functions (9322)
 
@@ -15739,7 +15739,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{entry_id}` | GET | `get_entry` | src/tessellate/api/routes_entries.py:607 |
 | `/{entry_id}` | PUT | `update_entry` | src/tessellate/api/routes_entries.py:722 |
 | `/{entry_id}/archive` | POST | `archive_entry` | src/tessellate/api/routes_entries.py:819 |
-| `/{entry_id}/backlinks` | GET | `entry_backlinks` | src/tessellate/api/routes_mentions.py:151 |
+| `/{entry_id}/backlinks` | GET | `entry_backlinks` | src/tessellate/api/routes_mentions.py:164 |
 | `/{entry_id}/bookmarks` | GET | `entry_bookmarks` | src/tessellate/api/routes_entries_relations.py:679 |
 | `/{entry_id}/bookmarks` | POST | `attach_bookmark` | src/tessellate/api/routes_entries_relations.py:694 |
 | `/{entry_id}/bookmarks/{bookmark_id}` | DELETE | `detach_bookmark` | src/tessellate/api/routes_entries_relations.py:704 |
@@ -15758,7 +15758,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{entry_id}/links/{link_id}` | PATCH | `patch_link` | src/tessellate/api/routes_entries_links.py:108 |
 | `/{entry_id}/links/{link_id}/generate-reason` | POST | `generate_link_reason_endpoint` | src/tessellate/api/routes_entries_links.py:147 |
 | `/{entry_id}/links/{link_id}/reason` | PUT | `update_link_reason` | src/tessellate/api/routes_entries_links.py:128 |
-| `/{entry_id}/mentions/link` | POST | `link_mention` | src/tessellate/api/routes_mentions.py:167 |
+| `/{entry_id}/mentions/link` | POST | `link_mention` | src/tessellate/api/routes_mentions.py:195 |
 | `/{entry_id}/privacy` | POST | `set_entry_privacy` | src/tessellate/api/routes_entries.py:948 |
 | `/{entry_id}/purge` | DELETE | `purge_entry` | src/tessellate/api/routes_entries.py:838 |
 | `/{entry_id}/reevaluate` | POST | `reevaluate_entry` | src/tessellate/api/routes_entries_reevaluate.py:48 |
@@ -15807,7 +15807,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12551)
+## Backend modules (12557)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -23066,6 +23066,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_coerce_string` | src/tessellate/ai/tools/tool_coerce.py:83 |
 | `_describe_param` | src/tessellate/ai/tools/tool_coerce.py:124 |
 
+### src/tessellate/ai/tools/tool_failure.py (1)
+
+| Name | File:line |
+|---|---|
+| `handler_failure` | src/tessellate/ai/tools/tool_failure.py:16 |
+
 ### src/tessellate/ai/tools/tool_focus.py (5)
 
 | Name | File:line |
@@ -23158,19 +23164,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_summarize_notes` | src/tessellate/ai/tools/tool_read.py:885 |
 | `_walk_neighbourhood` | src/tessellate/ai/tools/tool_read.py:302 |
 
-### src/tessellate/ai/tools/tool_run.py (9)
+### src/tessellate/ai/tools/tool_run.py (11)
 
 | Name | File:line |
 |---|---|
-| `_ai_actor` | src/tessellate/ai/tools/tool_run.py:78 |
-| `_coerce_in_place` | src/tessellate/ai/tools/tool_run.py:137 |
-| `_confirm_move_notes` | src/tessellate/ai/tools/tool_run.py:25 |
-| `_fold_key` | src/tessellate/ai/tools/tool_run.py:88 |
-| `_schema_key` | src/tessellate/ai/tools/tool_run.py:120 |
-| `check_arguments` | src/tessellate/ai/tools/tool_run.py:152 |
-| `confirm_label` | src/tessellate/ai/tools/tool_run.py:60 |
-| `example_arguments` | src/tessellate/ai/tools/tool_run.py:94 |
-| `execute_tool` | src/tessellate/ai/tools/tool_run.py:184 |
+| `_ai_actor` | src/tessellate/ai/tools/tool_run.py:79 |
+| `_coerce_in_place` | src/tessellate/ai/tools/tool_run.py:138 |
+| `_confirm_move_notes` | src/tessellate/ai/tools/tool_run.py:26 |
+| `_fold_key` | src/tessellate/ai/tools/tool_run.py:89 |
+| `_precheck` | src/tessellate/ai/tools/tool_run.py:185 |
+| `_run_handler` | src/tessellate/ai/tools/tool_run.py:213 |
+| `_schema_key` | src/tessellate/ai/tools/tool_run.py:121 |
+| `check_arguments` | src/tessellate/ai/tools/tool_run.py:153 |
+| `confirm_label` | src/tessellate/ai/tools/tool_run.py:61 |
+| `example_arguments` | src/tessellate/ai/tools/tool_run.py:95 |
+| `execute_tool` | src/tessellate/ai/tools/tool_run.py:239 |
 
 ### src/tessellate/ai/tools/tool_schema.py (12)
 
@@ -25792,15 +25800,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `remind_action` | src/tessellate/api/routes_meetings.py:134 |
 | `summarise_meeting` | src/tessellate/api/routes_meetings.py:232 |
 
-### src/tessellate/api/routes_mentions.py (6)
+### src/tessellate/api/routes_mentions.py (9)
 
 | Name | File:line |
 |---|---|
-| `MentionLinkIn` | src/tessellate/api/routes_mentions.py:158 |
-| `_backlinks` | src/tessellate/api/routes_mentions.py:87 |
-| `_sealed_sources` | src/tessellate/api/routes_mentions.py:141 |
-| `entry_backlinks` | src/tessellate/api/routes_mentions.py:152 |
-| `link_mention` | src/tessellate/api/routes_mentions.py:168 |
+| `MentionLinkIn` | src/tessellate/api/routes_mentions.py:171 |
+| `_backlink_sources` | src/tessellate/api/routes_mentions.py:87 |
+| `_backlinks` | src/tessellate/api/routes_mentions.py:130 |
+| `_mention_source_text` | src/tessellate/api/routes_mentions.py:180 |
+| `_sealed_sources` | src/tessellate/api/routes_mentions.py:154 |
+| `_sort_source` | src/tessellate/api/routes_mentions.py:108 |
+| `entry_backlinks` | src/tessellate/api/routes_mentions.py:165 |
+| `link_mention` | src/tessellate/api/routes_mentions.py:196 |
 | `note_names` | src/tessellate/api/routes_mentions.py:66 |
 
 ### src/tessellate/api/routes_models.py (69)
@@ -32047,7 +32058,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25568)
+## Tests (25590)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32400,10 +32411,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_char_board_edit_item.py | 6 |
 | tests/test_char_caption_media_errors.py | 5 |
 | tests/test_char_categories_ai_groups.py | 7 |
+| tests/test_char_execute_tool.py | 11 |
 | tests/test_char_extras_frozen_remove.py | 6 |
 | tests/test_char_facts_run.py | 7 |
 | tests/test_char_import_directory_files.py | 7 |
 | tests/test_char_jobstore_resume.py | 7 |
+| tests/test_char_mentions_routes.py | 11 |
 | tests/test_char_run_skill_validate.py | 6 |
 | tests/test_char_skill_absorb.py | 7 |
 | tests/test_char_static_precompressed.py | 5 |
