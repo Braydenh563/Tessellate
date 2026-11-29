@@ -15,7 +15,8 @@ def _render_whole() -> str:
 
     (`carved_body` miscounts braces inside a string such as `startsWith("{")`, so it would run on.)"""
     start = WB.index("function renderWhiteboard()")
-    return WB[start : WB.index("const WB_OBJECT_MIN_SIZE", start)]
+    #: Parts 7 and 8 live in whiteboard-render-more.js (L-whiteboard-78 line caps), which the joined text carries after the host.
+    return WB[start : WB.index("const WB_OBJECT_MIN_SIZE", start)] + script_file_text("whiteboard-render-more.js")
 
 
 def test_the_board_colour_is_read_once_per_render_pass():
@@ -176,8 +177,8 @@ def test_a_boards_connector_batch_measures_only_the_objects_its_ends_are_on():
 
 
 def test_an_objects_z_index_is_kept_on_its_element_not_read_back_from_style():
-    #: renderWbObjects and what followed it moved to whiteboard-items.js and whiteboard-drag.js (L634).
-    items = script_file_text("whiteboard-items.js")
+    #: renderWbObjects and what followed it moved to whiteboard-items.js, whiteboard-items-drag.js and whiteboard-drag.js (L634).
+    items = script_file_text("whiteboard-items-drag.js") + script_file_text("whiteboard-items.js")
     body = items[items.index("function renderWbObjectsPart1(") :] + script_file_text("whiteboard-drag.js")
     assert "if (this._wbRank !== rank) {" in body and "this.style.zIndex = String(rank);" in body
     #: The only writers of an object's z-index are the enter and this pass; a new one must go through the cache.
