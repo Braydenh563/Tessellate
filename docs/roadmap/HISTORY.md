@@ -59196,3 +59196,7 @@ Built blocks moved out of BACKLOG to keep it under its cap; text unchanged.
   original backfill button rather than replacing it, it's a real, working,
   separate capability (reasons for links that already exist) the ask
   didn't say to remove.
+## INBOX resolved, 2026-11-29
+
+1864. **Hub 2, 2026-11-29 ~14:40Z:** Python 3.14 CI leg (3ba9b6120) dropped from #253 for CI cost; no owner decision asked for it; re-add on the owner's word. **Fixed:** both CI matrices, the classifier, Docker, package and release builds back on 3.13, the Dependabot hold removed; the FastAPI floor and the fixed-clock test kept.
+
