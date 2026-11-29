@@ -66,4 +66,5 @@ def test_a_document_that_has_a_caption_is_left_alone_unless_forced(ai_client, mo
     monkeypatch.setattr(deps, "get_ollama", _Down)
     got = ai_client.post(f"/media/{did}/caption")
     assert got.status_code == 200 and got.json()["caption"] == "mine"
-    assert ai_client.post(f"/media/{did}/caption", json={"force": True}).status_code == 409
+    forced = ai_client.post(f"/media/{did}/caption", json={"force": True})
+    assert forced.status_code == 409

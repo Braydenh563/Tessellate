@@ -23093,7 +23093,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `_declared_inputs` | src/tessellate/ai/tools/tool_handoff.py:40 |
 | `_find_runnable_skill` | src/tessellate/ai/tools/tool_handoff.py:20 |
-| `handoff_event` | src/tessellate/ai/tools/tool_handoff.py:123 |
+| `handoff_event` | src/tessellate/ai/tools/tool_handoff.py:114 |
 | `validate_run_skill` | src/tessellate/ai/tools/tool_handoff.py:55 |
 
 ### src/tessellate/ai/tools/tool_learn.py (5)
