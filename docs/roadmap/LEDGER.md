@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 109 | 4 | 0 | 16 | 209 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 22 | 0 | 0 | 0 | 22 |
+| world-class | 0 | 22 | 0 | 2 | 0 | 22 |
 | general | 0 | 23 | 2 | 0 | 5 | 25 |
-| all | 272 | 362 | 71 | 2 | 80 | 705 |
+| all | 272 | 362 | 71 | 4 | 80 | 705 |
 
 ## graph
 - [ ] **L-world-class-840** `graph` open, M: Move routes_graph.py's 32 raw queries into src/tessellate/repo/ (the graph session owns the file); then lower ROUTE_QUERIES_CAP 35 to 0. From L-world-class-820.
@@ -476,6 +476,8 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 
 - [ ] **L744** `chat` owner-call, M: Desk companion lightweight: live drawing within CPU budget (idle <1%, moving <3%). From OPEN.md:4376; OPEN.md:4396; OPEN.md:4401. Evidence: No row-sized check; a CPU budget the owner judges on the desk (see N14, 1692p-budget) Owner decided 2026-11-12: I will send CPU numbers.
 - [ ] **L745** `chat` owner-call, S: Patting over Atlas's head must not lift it 30 px. From OPEN.md:4370. Evidence: a31q-1103.md:12: not reproduced in the enlarged viewer; waits on owner recording/window size (OPEN I30) Owner decided 2026-11-12: Send a recording later.
+- [ ] **L-world-class-894** `world-class` owner-call, S: Library grid card: the select tick is first in Tab order but sits at the card's right, a reading-order mismatch; owner to choose tick left (as the list view) or move it after the title. From devibecode library pass 2026-11-29. Evidence: frontend/js/library.js:1629, css/08-consistency.css:3021; Tab order at 1093x614: tick (x 293) before title (x 48) on the same row
+- [ ] **L-world-class-895** `world-class` owner-call, S: Documents page editor (CodeMirror): focused editor draws no ring; owner to choose a hairline accent edge on the page or keep the caret as the cue. From devibecode documents pass 2026-11-29. Evidence: css .cm-editor.cm-focused: outline none, box-shadow none, border 0 (measured at 1366x768 light); the caret is the only focus cue
 
 ## Needs hardware
 
