@@ -242,25 +242,21 @@ def extract_categories(text: str) -> list[str]:
     return result
 
 
-def _analyze_topics(
-    text: str, *, min_score: float = 1.5, max_topics: int | None = 5,
-    title: str = "", title_boost: float = 1.25,
-) -> dict:
-    """Explainable heuristic suggestions, not a semantic classification. No
-    negation, scope or intent; not for diagnosis or profiling."""
+def _check_topic_args(min_score: float, max_topics: int | None, title_boost: float) -> None:
     if min_score < 0 or title_boost < 1:
         raise ValueError("min_score >= 0 and title_boost >= 1 required")
     if max_topics is not None and max_topics < 0:
         raise ValueError("max_topics must be nonnegative or None")
-    index = _keyword_index()
-    weak_set = _weak_terms()
-    functions_set = functional_categories()
-    priority = functional_priority()
-    processor = get_keyword_processor()
-    body_hits = processor.extract_keywords(normalize_text(text), span_info=True)
-    title_hits = processor.extract_keywords(normalize_text(title), span_info=True)
-    keywords = list(dict.fromkeys([k for k, _, _ in title_hits + body_hits]))
-    in_title = {k for k, _, _ in title_hits}
+
+
+def _accepted(score: float, evidence: list[dict], min_score: float) -> bool:
+    """A category counts on its score, and on one strong keyword or two weak ones."""
+    return score >= min_score and (any(not item["weak"] for item in evidence) or len(evidence) >= 2)
+
+
+def _score_keywords(
+    keywords: list[str], in_title: set[str], title_boost: float, index: dict, weak_set: set[str],
+) -> tuple[dict[str, float], dict[str, list[dict]]]:
     scores: dict[str, float] = defaultdict(float)
     evidence: dict[str, list[dict]] = defaultdict(list)
     for keyword in keywords:
@@ -274,11 +270,28 @@ def _analyze_topics(
             evidence[category].append({
                 "keyword": keyword, "weight": round(weight, 4), "weak": weak, "in_title": keyword in in_title,
             })
+    return scores, evidence
+
+
+def _analyze_topics(
+    text: str, *, min_score: float = 1.5, max_topics: int | None = 5,
+    title: str = "", title_boost: float = 1.25,
+) -> dict:
+    """Explainable heuristic suggestions, not a semantic classification. No
+    negation, scope or intent; not for diagnosis or profiling."""
+    _check_topic_args(min_score, max_topics, title_boost)
+    index = _keyword_index()
+    weak_set = _weak_terms()
+    functions_set = functional_categories()
+    priority = functional_priority()
+    processor = get_keyword_processor()
+    body_hits = processor.extract_keywords(normalize_text(text), span_info=True)
+    title_hits = processor.extract_keywords(normalize_text(title), span_info=True)
+    keywords = list(dict.fromkeys([k for k, _, _ in title_hits + body_hits]))
+    in_title = {k for k, _, _ in title_hits}
+    scores, evidence = _score_keywords(keywords, in_title, title_boost, index, weak_set)
     ranked = sorted(scores, key=lambda c: (-scores[c], c.casefold()))
-    accepted = [
-        c for c in ranked
-        if scores[c] >= min_score and (any(not item["weak"] for item in evidence[c]) or len(evidence[c]) >= 2)
-    ]
+    accepted = [c for c in ranked if _accepted(scores[c], evidence[c], min_score)]
     topics = [c for c in accepted if c not in functions_set]
     functions = [c for c in accepted if c in functions_set]
     functions.sort(key=lambda c: (-scores[c], priority.index(c)))
@@ -385,12 +398,8 @@ _EDUCATION_CONTEXT = re.compile(
 )
 
 
-def extract_entities(text: str, *, user_entities: list[dict] | None = None) -> list[dict]:
-    """Bundled institutions and the person's reviewed aliases mentioned in
-    the text; no discovery. A short university acronym needs an education
-    word nearby in the document; a user alias marked `requires_context` is
-    an unresolved candidate, never a relationship."""
-    text = normalize_text(text)
+def _entity_entries(user_entities: list[dict] | None) -> dict[str, dict]:
+    """The bundled institutions plus the person's accepted, reviewed ones."""
     entries = dict(_bundled_entities())
     for record in user_entities or []:
         if record.get("status") != "accepted" or not record.get("reviewed", False):
@@ -406,6 +415,16 @@ def extract_entities(text: str, *, user_entities: list[dict] | None = None) -> l
         if not isinstance(aliases, list) or any(not isinstance(a, str) for a in aliases):
             raise TypeError("aliases must be a list of strings")
         entries[entity_id] = record
+    return entries
+
+
+def extract_entities(text: str, *, user_entities: list[dict] | None = None) -> list[dict]:
+    """Bundled institutions and the person's reviewed aliases mentioned in
+    the text; no discovery. A short university acronym needs an education
+    word nearby in the document; a user alias marked `requires_context` is
+    an unresolved candidate, never a relationship."""
+    text = normalize_text(text)
+    entries = _entity_entries(user_entities)
     by_alias: dict[str, set[str]] = defaultdict(set)
     for entity_id, record in entries.items():
         for alias in record["aliases"]:
