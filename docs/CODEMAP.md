@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12527, test files 3381, tests 25507, plan headings 697, app scripts 33, boot scripts 42, script files 438.
+Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12530, test files 3382, tests 25513, plan headings 697, app scripts 33, boot scripts 42, script files 438.
 
 ## Frontend functions (9322)
 
@@ -15807,7 +15807,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12527)
+## Backend modules (12530)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -22874,28 +22874,31 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_archive_note` | src/tessellate/ai/tools/archiving.py:33 |
 | `_requested` | src/tessellate/ai/tools/archiving.py:16 |
 
-### src/tessellate/ai/tools/board_edit.py (19)
+### src/tessellate/ai/tools/board_edit.py (22)
 
 | Name | File:line |
 |---|---|
-| `_add_board_shape` | src/tessellate/ai/tools/board_edit.py:299 |
+| `_add_board_shape` | src/tessellate/ai/tools/board_edit.py:312 |
+| `_apply_fold` | src/tessellate/ai/tools/board_edit.py:190 |
+| `_apply_words_and_colours` | src/tessellate/ai/tools/board_edit.py:169 |
 | `_box` | src/tessellate/ai/tools/board_edit.py:133 |
+| `_checked_object_data` | src/tessellate/ai/tools/board_edit.py:203 |
 | `_colour` | src/tessellate/ai/tools/board_edit.py:35 |
 | `_data` | src/tessellate/ai/tools/board_edit.py:67 |
-| `_delete_board_item` | src/tessellate/ai/tools/board_edit.py:228 |
-| `_edit_board_item` | src/tessellate/ai/tools/board_edit.py:169 |
+| `_delete_board_item` | src/tessellate/ai/tools/board_edit.py:241 |
+| `_edit_board_item` | src/tessellate/ai/tools/board_edit.py:212 |
 | `_entity` | src/tessellate/ai/tools/board_edit.py:76 |
-| `_library_body` | src/tessellate/ai/tools/board_edit.py:362 |
-| `_list_library` | src/tessellate/ai/tools/board_edit.py:338 |
+| `_library_body` | src/tessellate/ai/tools/board_edit.py:375 |
+| `_list_library` | src/tessellate/ai/tools/board_edit.py:351 |
 | `_load` | src/tessellate/ai/tools/board_edit.py:46 |
 | `_move_board_item` | src/tessellate/ai/tools/board_edit.py:140 |
 | `_path_corner` | src/tessellate/ai/tools/board_edit.py:95 |
-| `_place_library_item` | src/tessellate/ai/tools/board_edit.py:383 |
-| `_placed_undo_steps` | src/tessellate/ai/tools/board_edit.py:375 |
+| `_place_library_item` | src/tessellate/ai/tools/board_edit.py:396 |
+| `_placed_undo_steps` | src/tessellate/ai/tools/board_edit.py:388 |
 | `_record` | src/tessellate/ai/tools/board_edit.py:88 |
-| `_restore_board_item` | src/tessellate/ai/tools/board_edit.py:267 |
-| `_restore_links` | src/tessellate/ai/tools/board_edit.py:252 |
-| `_shape_path` | src/tessellate/ai/tools/board_edit.py:290 |
+| `_restore_board_item` | src/tessellate/ai/tools/board_edit.py:280 |
+| `_restore_links` | src/tessellate/ai/tools/board_edit.py:265 |
+| `_shape_path` | src/tessellate/ai/tools/board_edit.py:303 |
 | `_state` | src/tessellate/ai/tools/board_edit.py:80 |
 
 ### src/tessellate/ai/tools/categories.py (7)
@@ -32023,7 +32026,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25507)
+## Tests (25513)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32373,6 +32376,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_changed_today_1569.py | 4 |
 | tests/test_changed_why_1569.py | 2 |
 | tests/test_changelog.py | 3 |
+| tests/test_char_board_edit_item.py | 6 |
 | tests/test_char_categories_ai_groups.py | 7 |
 | tests/test_char_jobstore_resume.py | 7 |
 | tests/test_characters_lazy.py | 5 |
