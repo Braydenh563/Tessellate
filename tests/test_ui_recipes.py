@@ -5681,7 +5681,7 @@ def test_why_this_answer_is_one_fold_built_once():
 def test_answer_shape_is_lifted_in_one_place():
     """CHAT_PLAN decision 71: a count's figure and a who card are lifted from
     the rendered answer in one function, on tokens, without markup strings."""
-    text = (ROOT / "frontend/js/ask-compose.js").read_text(encoding="utf-8")
+    text = (ROOT / "frontend/js/ask-digest.js").read_text(encoding="utf-8")
     body = text[text.index("function digestShape"):text.index("//: **Short by default, More expands**")]
     assert 'className = "digest-figure"' in body and 'className = "digest-card"' in body
     assert "innerHTML" not in body and "setLabel(head" in body
@@ -5690,8 +5690,8 @@ def test_answer_shape_is_lifted_in_one_place():
     for token in ("var(--surface-2)", "var(--border)", "var(--radius-md)", "var(--space-3)"):
         assert token in card, token
     builders = [p.name for p in (ROOT / "frontend/js").glob("*.js") if "digest-card" in p.read_text(encoding="utf-8")]
-    assert builders == ["ask-compose.js"], builders
-    more = text[text.index("function digestMore"):text.index("//: The digest's one offer")]
+    assert builders == ["ask-digest.js"], builders
+    more = text[text.index("function digestMore"):]
     assert 'className = "linklike digest-more"' in more and "aria-expanded" in more and ".hidden = true" in more
     ask = (ROOT / "frontend/js/answer-kit.js").read_text(encoding="utf-8")
     assert "digestShape(answerEl, support.shape, support.figure)" in ask and "digestMore(answerEl, support.more)" in ask

@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9282, frontend ids 2887, CSS sections 531, backend routes 775, backend modules 12300, test files 3322, tests 25232, plan headings 697, app scripts 33, boot scripts 42, script files 435.
+Counts: frontend functions 9282, frontend ids 2887, CSS sections 531, backend routes 775, backend modules 12300, test files 3322, tests 25232, plan headings 697, app scripts 33, boot scripts 42, script files 436.
 
 ## Frontend functions (9282)
 
@@ -47,18 +47,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearApiCache` | frontend/js/app.js:559 |
 | `confirmDialog` | frontend/js/app.js:1264 |
 | `confirmVerb` | frontend/js/app.js:1255 |
-| `ensureModule` | frontend/js/app.js:1766 |
+| `ensureModule` | frontend/js/app.js:1762 |
 | `enterWithoutPassword` | frontend/js/app.js:638 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:845 |
 | `initAuth` | frontend/js/app.js:858 |
-| `installStandIns` | frontend/js/app.js:1944 |
+| `installStandIns` | frontend/js/app.js:1940 |
 | `lazyAssetStamp` | frontend/js/app.js:1723 |
-| `lazyScript` | frontend/js/app.js:1745 |
+| `lazyScript` | frontend/js/app.js:1741 |
 | `lockFieldForPin` | frontend/js/app.js:754 |
 | `lockNow` | frontend/js/app.js:817 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1790 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1786 |
 | `promptDialog` | frontend/js/app.js:1367 |
 | `purgeLockedContent` | frontend/js/app.js:796 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
@@ -2048,47 +2048,52 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `drawAskChart` | frontend/js/ask-chart.js:380 |
 | `renderAskChart` | frontend/js/ask-chart.js:364 |
 
-### frontend/js/ask-compose.js (37)
+### frontend/js/ask-compose.js (35)
 
 | Name | File:line |
 |---|---|
 | `actItemList` | frontend/js/ask-compose.js:141 |
-| `announceAskFoot` | frontend/js/ask-compose.js:1595 |
+| `announceAskFoot` | frontend/js/ask-compose.js:1518 |
 | `applyThemeSteps` | frontend/js/ask-compose.js:165 |
 | `askAiOffCause` | frontend/js/ask-compose.js:38 |
 | `askAnswerFrom` | frontend/js/ask-compose.js:46 |
-| `askAnswerMenu` | frontend/js/ask-compose.js:684 |
-| `askAsOf` | frontend/js/ask-compose.js:1608 |
-| `askBeginChart` | frontend/js/ask-compose.js:1030 |
-| `askFromNotesFold` | frontend/js/ask-compose.js:985 |
-| `askKeepAsDocument` | frontend/js/ask-compose.js:793 |
-| `askKeepAsMap` | frontend/js/ask-compose.js:815 |
-| `askKeptTitle` | frontend/js/ask-compose.js:788 |
-| `askPreAnswerCard` | frontend/js/ask-compose.js:975 |
-| `askQuestion` | frontend/js/ask-compose.js:1056 |
-| `askShowSearching` | frontend/js/ask-compose.js:1043 |
-| `askStatusBusy` | frontend/js/ask-compose.js:1533 |
-| `askStatusText` | frontend/js/ask-compose.js:1663 |
-| `citationVerdictRow` | frontend/js/ask-compose.js:655 |
-| `digestMore` | frontend/js/ask-compose.js:491 |
-| `digestOffer` | frontend/js/ask-compose.js:531 |
-| `digestShape` | frontend/js/ask-compose.js:451 |
-| `drawWhyTrail` | frontend/js/ask-compose.js:896 |
-| `fetchComposedPeek` | frontend/js/ask-compose.js:1004 |
+| `askAnswerMenu` | frontend/js/ask-compose.js:607 |
+| `askAsOf` | frontend/js/ask-compose.js:1531 |
+| `askBeginChart` | frontend/js/ask-compose.js:953 |
+| `askFromNotesFold` | frontend/js/ask-compose.js:908 |
+| `askKeepAsDocument` | frontend/js/ask-compose.js:716 |
+| `askKeepAsMap` | frontend/js/ask-compose.js:738 |
+| `askKeptTitle` | frontend/js/ask-compose.js:711 |
+| `askPreAnswerCard` | frontend/js/ask-compose.js:898 |
+| `askQuestion` | frontend/js/ask-compose.js:979 |
+| `askShowSearching` | frontend/js/ask-compose.js:966 |
+| `askStatusBusy` | frontend/js/ask-compose.js:1456 |
+| `askStatusText` | frontend/js/ask-compose.js:1586 |
+| `citationVerdictRow` | frontend/js/ask-compose.js:578 |
+| `digestOffer` | frontend/js/ask-compose.js:454 |
+| `drawWhyTrail` | frontend/js/ask-compose.js:819 |
+| `fetchComposedPeek` | frontend/js/ask-compose.js:927 |
 | `markSaidSentences` | frontend/js/ask-compose.js:115 |
 | `readWebPage` | frontend/js/ask-compose.js:385 |
 | `renderActCard` | frontend/js/ask-compose.js:178 |
-| `renderAskBoth` | frontend/js/ask-compose.js:964 |
-| `renderAskFollowups` | frontend/js/ask-compose.js:914 |
-| `renderAskHint` | frontend/js/ask-compose.js:1570 |
-| `renderAskInsights` | frontend/js/ask-compose.js:842 |
-| `renderAskTrail` | frontend/js/ask-compose.js:1682 |
+| `renderAskBoth` | frontend/js/ask-compose.js:887 |
+| `renderAskFollowups` | frontend/js/ask-compose.js:837 |
+| `renderAskHint` | frontend/js/ask-compose.js:1493 |
+| `renderAskInsights` | frontend/js/ask-compose.js:765 |
+| `renderAskTrail` | frontend/js/ask-compose.js:1605 |
 | `renderAskUseAi` | frontend/js/ask-compose.js:51 |
-| `renderAskWhy` | frontend/js/ask-compose.js:866 |
-| `renderChatMeta` | frontend/js/ask-compose.js:1425 |
+| `renderAskWhy` | frontend/js/ask-compose.js:789 |
+| `renderChatMeta` | frontend/js/ask-compose.js:1348 |
 | `renderWebSources` | frontend/js/ask-compose.js:309 |
-| `setAsking` | frontend/js/ask-compose.js:1672 |
+| `setAsking` | frontend/js/ask-compose.js:1595 |
 | `wireAskUseAi` | frontend/js/ask-compose.js:69 |
+
+### frontend/js/ask-digest.js (2)
+
+| Name | File:line |
+|---|---|
+| `digestMore` | frontend/js/ask-digest.js:51 |
+| `digestShape` | frontend/js/ask-digest.js:11 |
 
 ### frontend/js/ask-history.js (10)
 
