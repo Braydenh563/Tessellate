@@ -943,8 +943,9 @@ def is_internal_address(address) -> bool:  # noqa: ANN001  # an ipaddress object
     half nobody re-read.
     """
     embedded = _nat64_embedded(address)
-    if embedded is not None and is_internal_address(embedded):
-        return True
+    if embedded is not None:
+        # The wrapped IPv4 address decides, both ways: Python 3.13 calls the prefix itself not global.
+        return is_internal_address(embedded)
     return (
         address.is_private
         or address.is_loopback

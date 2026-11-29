@@ -371,11 +371,8 @@ MORE_TOPICS: list[dict] = [
             "cap its own tool calls and steps; a run that passes a cap stops, "
             "says which, and keeps its changes for Undo. With small model mode "
             "on, a skill measured below 80% on small models shows Needs a "
-            "larger model. In Agent mode "
-            "the model's size, read from its name, decides how many tools it "
-            "sees and how long one step may write: below 8B gets "
-            "a short toolbox and a long reply is cut short, 8B and "
-            "up get everything."
+            "larger model. In Agent mode a model below 8B (by its name) "
+            "gets a short toolbox and a shorter step; 8B and up get everything."
         ),
         "badge": {"label": "Tools it can use", "section": "tools"},
     },

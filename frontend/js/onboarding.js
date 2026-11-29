@@ -324,7 +324,7 @@ onboardingRun.saveUpdateChoice = () => {
     })
     .catch((error) => {
       prefsCache.update_choice_made = false;
-      toast(error.message || "Couldn't save that answer.", true);
+      toast(error.message || voiceLine("failed", "save that answer"), true);
     });
 };
 
