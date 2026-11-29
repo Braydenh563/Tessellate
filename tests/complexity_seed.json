@@ -10,7 +10,6 @@
  "src/tessellate/ai/composer_select.py::select": 18,
  "src/tessellate/ai/docreader.py::_read_and_store": 19,
  "src/tessellate/ai/facts.py::run": 17,
- "src/tessellate/ai/inbox.py::type_candidates": 21,
  "src/tessellate/ai/ollama_client.py::OllamaClient.chat_tools": 22,
  "src/tessellate/ai/skill_runner.py::_absorb": 22,
  "src/tessellate/ai/skills.py::verify_spec": 19,
