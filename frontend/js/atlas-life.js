@@ -668,17 +668,17 @@
   //: pointer, key, wheel or touch; the first input after a rest calls every waker, so a stopped loop starts within a frame.
   atlasTailCalm.rest = { at: performance.now(), wake: new Set(), after: 2000 };
   //: **Whether the rest may hold now** (the owner, 2026-11-10, decision 55: a setting, the full animation on mains power only): Settings, Appearance,
-  //: "Motion at rest" (`avatar-buddy-rest`): "always" never rests, "mains" (the default) rests on battery, "still" always rests. Read once a second;
-  //: a machine that cannot say (`getBattery`) is on mains.
+  //: "Motion at rest" (`avatar-buddy-rest`): "always" never rests, "mains" rests on battery, "still" (the default since 2026-11-29, the owner, L-ui-modernisation-217) always rests. Read once a second;
+  //: a machine that cannot say (`getBattery`) is on mains, which the "mains" choice treats as awake.
   atlasTailCalm.rest.holds = () => {
     const r = atlasTailCalm.rest;
     const t = performance.now();
     if (t - (r.modeAt || -1e9) > 1000) {
       r.modeAt = t;
       try {
-        r.mode = (typeof prefs === "object" && prefs.get("avatar-buddy-rest", null)) || "mains";
+        r.mode = (typeof prefs === "object" && prefs.get("avatar-buddy-rest", null)) || "still";
       } catch (e) {
-        r.mode = "mains";
+        r.mode = "still";
       }
       if (r.mode === "mains" && !r.asked && globalThis.navigator?.getBattery) {
         r.asked = true;
@@ -1254,6 +1254,8 @@
   //: Reduced motion, a hidden tab, off screen, dragged and the lite set draw nothing and leave each drawn shape in place.
   atlasRigLower.morph = {
     tick: 100,
+    tickRest: 200,
+    settle: 6000,
     periods: [11, 6.7, 4.8],
     weights: [0.4, 0.6, 1],
     tip: 3.2,
@@ -1263,6 +1265,10 @@
     px: 0.5,
     cmd: /([MCLQZA])|(-?\d*\.?\d+(?:e-?\d+)?)/gi,
   };
+  //: **Quiet halves the tick** (L-ui-modernisation-217, the owner 2026-11-29: "(b)"): after `settle` ms with no input and no change
+  //: of state the drawn paths step every `tickRest` ms, not `tick`; the dress is half as busy at idle, which cut about 90 ms/s of
+  //: script and restyles by a third in the idle budget. Any input or a new state is back to `tick` (`m.wake`, below).
+  atlasRigLower.morph.tickFor = (idleMs, stateMs) => (Math.min(idleMs, stateMs) > atlasRigLower.morph.settle ? atlasRigLower.morph.tickRest : atlasRigLower.morph.tick);
   //: The wave's steepest slope (`at` per clock second): pi times the sum of each octave's weight over its period.
   atlasRigLower.morph.slope = Math.PI * atlasRigLower.morph.weights.reduce((a, w, h) => a + w / atlasRigLower.morph.periods[h], 0);
   //: A path's points and the letters between them, or null for a path with relative steps. An arc (`A`, a ribbon's round end)
@@ -1555,7 +1561,13 @@
       //: And the irises' step (`atlasBlink.saccade.pace`), the companion's only.
       if (buddy) atlasBlink.saccade.pace(!box.closest(".nm-viewer-figure"));
       m.moved = true;
-      m.timer = setTimeout(step, M.tick);
+      if (m.state !== low.state) {
+        m.state = low.state;
+        m.stateAt = now;
+      }
+      const tick = M.tickFor(now - atlasTailCalm.rest.at, now - (m.stateAt || 0));
+      m.slow = tick > M.tick;
+      m.timer = setTimeout(step, tick);
     };
     clearTimeout(m.timer);
     m.timer = setTimeout(step, 1500);
@@ -1568,7 +1580,7 @@
         clearTimeout(nmbTempo.timer);
         nameMarkBuddyTempo();
       }
-      if (m.at === 0 && m.targets) step();
+      if ((m.at === 0 || m.slow) && m.targets) step();
     };
     atlasTailCalm.rest.wake.add(m.wake);
   };
