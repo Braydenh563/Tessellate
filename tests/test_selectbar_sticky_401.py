@@ -37,12 +37,14 @@ def _rule(css: str, selector: str) -> str:
 
 
 def test_library_selection_bars_take_back_the_scroll_padding():
+    """Source text: where a sticky bar parks is a pixel position that only the cascade decides; the sweep selstick measures it."""
     css = css_text()
     body = _rule(css, ".library-view-section .selectbar")
     assert "top: calc(var(--selectbar-top) - var(--ring-room))" in body, body
 
 
 def test_the_notes_dock_lets_go_while_the_batch_bar_is_up():
+    """Source text: the :has() override is the whole fix, and selstick measures the dock against the bar in a browser."""
     css = css_text()
     sel = '#tab-notes #browse:has(> #batch-bar:not(.hidden)) > .dock[data-dock-name="notes"]'
     body = _rule(css, sel)
