@@ -2123,24 +2123,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `atlasBreathFrame` | frontend/js/atlas-life.js:919 |
+| `atlasBreathFrame` | frontend/js/atlas-life.js:921 |
 | `atlasFrameBudget` | frontend/js/atlas-life.js:494 |
-| `atlasPropLoops` | frontend/js/atlas-life.js:831 |
-| `atlasPropsFrame` | frontend/js/atlas-life.js:859 |
-| `atlasRigLower` | frontend/js/atlas-life.js:1486 |
-| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1461 |
+| `atlasPropLoops` | frontend/js/atlas-life.js:833 |
+| `atlasPropsFrame` | frontend/js/atlas-life.js:861 |
+| `atlasRigLower` | frontend/js/atlas-life.js:1488 |
+| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1463 |
 | `atlasRingLoops` | frontend/js/atlas-life.js:21 |
 | `atlasTailAttach` | frontend/js/atlas-life.js:383 |
 | `atlasTailBend` | frontend/js/atlas-life.js:134 |
 | `atlasTailCalm` | frontend/js/atlas-life.js:632 |
-| `atlasTailDraw` | frontend/js/atlas-life.js:757 |
+| `atlasTailDraw` | frontend/js/atlas-life.js:759 |
 | `atlasTailFollow` | frontend/js/atlas-life.js:145 |
 | `atlasTailFrame` | frontend/js/atlas-life.js:520 |
 | `atlasTailKit` | frontend/js/atlas-life.js:256 |
 | `atlasTailPick` | frontend/js/atlas-life.js:457 |
 | `atlasTailRest` | frontend/js/atlas-life.js:718 |
 | `atlasTailShape` | frontend/js/atlas-life.js:223 |
-| `atlasTailUnrest` | frontend/js/atlas-life.js:735 |
+| `atlasTailUnrest` | frontend/js/atlas-life.js:737 |
 
 ### frontend/js/atlas-micro.js (8)
 

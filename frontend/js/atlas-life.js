@@ -730,7 +730,9 @@
       duration: Math.round(Math.max(2.4, p.period) * 1000), iterations: Infinity, easing: NMB_CURVE.inOut,
     });
     //: Settled after the rest began, it starts held with the rest's other loops (L744).
-    if (atlasTailCalm.rest.held) tail.sway.pause(), atlasTailCalm.rest.held.push(tail.sway);
+    //: Through `globalThis`: the function is also run on its own, without the rest's table (test_atlas_cover_1587).
+    const held = globalThis.atlasTailCalm?.rest.held;
+    if (held) tail.sway.pause(), held.push(tail.sway);
   }
   function atlasTailUnrest(tail) {
     const { box, svg } = tail;
