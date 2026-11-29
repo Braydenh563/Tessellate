@@ -28,3 +28,12 @@ def test_896_library_tick_sits_left_so_tab_order_matches_reading_order():
     assert "right:" not in rows
     # The icon steps aside while the tick is drawn over it (no layout shift).
     assert ".library-card-tick ~ .library-card-icon" in css
+
+
+def test_897_focused_page_editor_draws_a_hairline_accent_edge():
+    css = _css("09-editor.css")
+    rule = _rule(css, ".doc-editor .cm-editor.cm-focused:not(.doc-content-code)")
+    assert "outline: 1px solid var(--accent)" in rule
+    # Inside the box, so no pane's overflow can clip it; tokens only.
+    assert "outline-offset: -1px" in rule
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgb", rule)

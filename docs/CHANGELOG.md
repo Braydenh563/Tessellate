@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Documents (L-world-class-897): the focused page editor draws a hairline accent edge (1px solid --accent, inside the box; a code file keeps its caret). Computed outline on `.cm-editor.cm-focused` at 1366x768: none to 1px solid rgb(47, 91, 211) in light and rgb(120, 168, 255) in dark.
 - Library cards (L-world-class-896): the select tick moves from the card's right to its left, over the icon, in Cards and Rows, so Tab order matches reading order. Tick x before title x at 1093x614, Cards: 280 vs 35 to 7 vs 35 (Rows 997 vs 33 to 7 vs 33); 1366x768: 250 vs 41 to 9 vs 41.
 - CI red on PR 227: the constellation's link strokes and the microbes' neighbour sums move to top-level helpers (`bgStrokeLinks`, `bgNeighbourSums`), Settings' latency row to its own function, so no JS function passes its seed; help_topics_more back under its cap.
 - CodeQL's first full run on PR 227 (20 threads): an import batch folder is the one listed on disk, never built from the request's id; batch files close through one ExitStack; unused imports and globals gone; the PDF test's RC4 key is named `opener`.
