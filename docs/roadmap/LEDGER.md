@@ -38,7 +38,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-202** `ui-modernisation` open, M: Re-render the desk frames from the merged code: the 122 PNGs are the base's, ours' 8 added frames kept; re-shoot so both sides' poses come from one renderer. From merge #230 into #224.
+- [ ] **L-ui-modernisation-202** `ui-modernisation` open, M: Re-render the desk frames from the merged code: the 122 PNGs are the base's, ours' 8 added frames kept; re-shoot so both sides' poses come from one renderer. From merge #230 into #224. Owner decided 2026-11-29: the sprite cap (test_overlay_sprites) goes to 1.6 MB for the merged set of 1,553,110 bytes; the re-render should bring it back under 1.5 MB.
 
 ## timeline
 

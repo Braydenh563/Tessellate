@@ -32,7 +32,9 @@ def test_frames_of_a_look_share_one_size_and_stay_small() -> None:
         sizes = {Image.open(DIR / look / f"{n}.png").size for n in sprites.FRAME_NAMES}
         assert len(sizes) == 1, (look, sizes)
         total += sum((DIR / look / f"{n}.png").stat().st_size for n in sprites.FRAME_NAMES)
-    assert total < 1_500_000, total
+    # 1.6 MB, not 1.5 MB: the owner approved it on 2026-11-29. The merge of #230 kept ours' 8 added frames on the base's canvases
+    # (1,553,110 bytes); L-ui-modernisation-202 re-renders the set from one renderer.
+    assert total < 1_600_000, total
 
 
 def test_frames_have_real_partial_alpha_and_a_figure() -> None:
