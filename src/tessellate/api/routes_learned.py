@@ -401,7 +401,7 @@ def _unlearn_deletion(session: Session, row) -> None:  # noqa: ANN001
     for item in rows:
         subject = (item.payload or {}).get("subject") or {}
         if subject.get("fact_id") == row.id:
-            session.delete(item)
+            audit_repo.delete(session, item)
             break
 
 
@@ -505,11 +505,9 @@ def remove_correction(correction_id: int, session: Session = Depends(get_session
     Only a correction row, and only by the id the POST returned, so an Undo
     cannot reach any other event in the log.
     """
-    from tessellate.core.database import AuditLog
-
-    row = session.get(AuditLog, correction_id)
+    row = audit_repo.find(session, correction_id)
     if row is None or row.action != "correction":
         raise HTTPException(status_code=404, detail="That correction could not be found.")
-    session.delete(row)
+    audit_repo.delete(session, row)
     session.commit()
     return {"removed": correction_id}
