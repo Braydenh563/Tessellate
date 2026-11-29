@@ -1644,7 +1644,7 @@ const LAZY_MODULES = {
     "/css/value-field.css",
     "/js/value-field.js",
     "/js/image-layout.js",
-    "/js/meaning.js", //: The search box's meaning layer (L628); before library.js, which calls it as it renders.
+    "/js/meaning.js",
     //: Before the editors: it holds the file-type table they read.
     "/js/library.js",
     "/js/boards-gallery.js", //: The Boards & maps gallery: also its own module (`boardsGallery`), and the board code calls it.

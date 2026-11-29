@@ -2341,10 +2341,10 @@ function graphSearchFor(nodes, query) {
   const phrase = graphPhrase.q === query ? graphPhrase.ids : null;
   if (g.nodes === nodes && g.size === nodes.length && g.query === query && g.phrase === phrase && g.rest === graphPhrase.rest) return g;
   Object.assign(g, { nodes, size: nodes.length, query, phrase, rest: graphPhrase.rest, at: -1, current: null });
-  //: Read by meaning (L628, meaning.js in this bundle): an ending, a synonym, a slip of a word the notes'
+  //: Read by meaning (L628, meaning.js loads before this file): an ending, a synonym, a slip of a word the notes'
   //: names use, the request's own words dropped; the plain words as before without the layer. Locals, not
   //: helpers: the shared scope only shrinks (test_global_scope_ratchet).
-  const things = query && typeof meaningAlts === "function"
+  const things = query
     ? meaningAlts(query, new Set(nodes.flatMap((n) => graphPreviewLower(n).match(/[a-z0-9]+/g) || [])))
     : null;
   const holds = (text) => text.includes(query) || (!!things && meaningHolds(things, text));
