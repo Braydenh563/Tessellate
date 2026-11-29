@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12520, test files 3379, tests 25493, plan headings 697, app scripts 33, boot scripts 42, script files 438.
+Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12527, test files 3381, tests 25507, plan headings 697, app scripts 33, boot scripts 42, script files 438.
 
 ## Frontend functions (9322)
 
@@ -15677,12 +15677,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{bookmark_id}/icon` | GET | `bookmark_icon` | src/tessellate/api/routes_bookmarks.py:253 |
 | `/{bookmark_id}/refresh` | POST | `refresh_bookmark` | src/tessellate/api/routes_bookmarks.py:231 |
 | `/{bookmark_id}/text` | GET | `bookmark_text` | src/tessellate/api/routes_bookmarks.py:283 |
-| `/{category_id}` | DELETE | `delete_category` | src/tessellate/api/routes_categories.py:328 |
-| `/{category_id}` | PUT | `rename_category` | src/tessellate/api/routes_categories.py:317 |
-| `/{category_id}/colour` | PUT | `set_category_colour` | src/tessellate/api/routes_categories.py:306 |
+| `/{category_id}` | DELETE | `delete_category` | src/tessellate/api/routes_categories.py:345 |
+| `/{category_id}` | PUT | `rename_category` | src/tessellate/api/routes_categories.py:334 |
+| `/{category_id}/colour` | PUT | `set_category_colour` | src/tessellate/api/routes_categories.py:323 |
 | `/{category_id}/merge` | POST | `merge_category` | src/tessellate/api/routes_categories.py:166 |
 | `/{category_id}/split` | POST | `split_category` | src/tessellate/api/routes_categories.py:180 |
-| `/{category_id}/split/propose` | POST | `propose_split` | src/tessellate/api/routes_categories.py:260 |
+| `/{category_id}/split/propose` | POST | `propose_split` | src/tessellate/api/routes_categories.py:277 |
 | `/{conversation_id}` | DELETE | `delete_conversation` | src/tessellate/api/routes_conversations.py:1264 |
 | `/{conversation_id}` | GET | `get_conversation` | src/tessellate/api/routes_conversations.py:747 |
 | `/{conversation_id}` | PUT | `rename_conversation` | src/tessellate/api/routes_conversations.py:1235 |
@@ -15807,7 +15807,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12520)
+## Backend modules (12527)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -24617,7 +24617,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `start` | src/tessellate/api/routes_captions.py:108 |
 | `stop` | src/tessellate/api/routes_captions.py:152 |
 
-### src/tessellate/api/routes_categories.py (19)
+### src/tessellate/api/routes_categories.py (22)
 
 | Name | File:line |
 |---|---|
@@ -24627,18 +24627,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `MoveBody` | src/tessellate/api/routes_categories.py:91 |
 | `RenameBody` | src/tessellate/api/routes_categories.py:43 |
 | `SplitBody` | src/tessellate/api/routes_categories.py:98 |
-| `_ai_groups` | src/tessellate/api/routes_categories.py:211 |
+| `_ai_groups` | src/tessellate/api/routes_categories.py:258 |
+| `_ask_split` | src/tessellate/api/routes_categories.py:211 |
+| `_clean_groups` | src/tessellate/api/routes_categories.py:242 |
 | `_existing_category` | src/tessellate/api/routes_categories.py:103 |
 | `_move` | src/tessellate/api/routes_categories.py:125 |
 | `_same_space` | src/tessellate/api/routes_categories.py:110 |
+| `_split_json` | src/tessellate/api/routes_categories.py:230 |
 | `create_category` | src/tessellate/api/routes_categories.py:149 |
-| `delete_category` | src/tessellate/api/routes_categories.py:329 |
+| `delete_category` | src/tessellate/api/routes_categories.py:346 |
 | `list_categories` | src/tessellate/api/routes_categories.py:137 |
 | `merge_category` | src/tessellate/api/routes_categories.py:167 |
 | `move_notes` | src/tessellate/api/routes_categories.py:159 |
-| `propose_split` | src/tessellate/api/routes_categories.py:261 |
-| `rename_category` | src/tessellate/api/routes_categories.py:318 |
-| `set_category_colour` | src/tessellate/api/routes_categories.py:307 |
+| `propose_split` | src/tessellate/api/routes_categories.py:278 |
+| `rename_category` | src/tessellate/api/routes_categories.py:335 |
+| `set_category_colour` | src/tessellate/api/routes_categories.py:324 |
 | `split_category` | src/tessellate/api/routes_categories.py:181 |
 
 ### src/tessellate/api/routes_chat.py (3)
@@ -28087,7 +28090,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `thread` | src/tessellate/core/jobs.py:870 |
 | `threads` | src/tessellate/core/jobs.py:902 |
 
-### src/tessellate/core/jobstore.py (36)
+### src/tessellate/core/jobstore.py (40)
 
 | Name | File:line |
 |---|---|
@@ -28096,16 +28099,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_beat` | src/tessellate/core/jobstore.py:481 |
 | `_changed` | src/tessellate/core/jobstore.py:159 |
 | `_clip` | src/tessellate/core/jobstore.py:134 |
+| `_close_unresumed` | src/tessellate/core/jobstore.py:541 |
 | `_database` | src/tessellate/core/jobstore.py:139 |
 | `_decode` | src/tessellate/core/jobstore.py:189 |
 | `_dotted` | src/tessellate/core/jobstore.py:225 |
 | `_encode` | src/tessellate/core/jobstore.py:179 |
-| `_fail_unrun` | src/tessellate/core/jobstore.py:639 |
+| `_fail_unrun` | src/tessellate/core/jobstore.py:657 |
 | `_hold` | src/tessellate/core/jobstore.py:463 |
-| `_iso` | src/tessellate/core/jobstore.py:689 |
+| `_iso` | src/tessellate/core/jobstore.py:707 |
 | `_now` | src/tessellate/core/jobstore.py:126 |
 | `_release` | src/tessellate/core/jobstore.py:471 |
-| `_schedule` | src/tessellate/core/jobstore.py:617 |
+| `_schedule` | src/tessellate/core/jobstore.py:635 |
+| `_standing_lease` | src/tessellate/core/jobstore.py:523 |
+| `_start_resumed` | src/tessellate/core/jobstore.py:583 |
+| `_triage_active` | src/tessellate/core/jobstore.py:553 |
 | `cancel` | src/tessellate/core/jobstore.py:367 |
 | `cancel_queued` | src/tessellate/core/jobstore.py:405 |
 | `decode_payload` | src/tessellate/core/jobstore.py:209 |
@@ -28114,17 +28121,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `finish` | src/tessellate/core/jobstore.py:315 |
 | `held` | src/tessellate/core/jobstore.py:476 |
 | `lease` | src/tessellate/core/jobstore.py:277 |
-| `list_jobs` | src/tessellate/core/jobstore.py:693 |
+| `list_jobs` | src/tessellate/core/jobstore.py:711 |
 | `peek_db` | src/tessellate/core/jobstore.py:148 |
-| `prune` | src/tessellate/core/jobstore.py:657 |
+| `prune` | src/tessellate/core/jobstore.py:675 |
 | `record` | src/tessellate/core/jobstore.py:251 |
 | `register` | src/tessellate/core/jobstore.py:219 |
 | `renew` | src/tessellate/core/jobstore.py:496 |
 | `resolve` | src/tessellate/core/jobstore.py:236 |
-| `resume` | src/tessellate/core/jobstore.py:523 |
+| `resume` | src/tessellate/core/jobstore.py:600 |
 | `set_forget` | src/tessellate/core/jobstore.py:435 |
 | `set_stop_running` | src/tessellate/core/jobstore.py:445 |
-| `stop` | src/tessellate/core/jobstore.py:630 |
+| `stop` | src/tessellate/core/jobstore.py:648 |
 | `supersede` | src/tessellate/core/jobstore.py:344 |
 | `version` | src/tessellate/core/jobstore.py:165 |
 
@@ -32016,7 +32023,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25493)
+## Tests (25507)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32366,6 +32373,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_changed_today_1569.py | 4 |
 | tests/test_changed_why_1569.py | 2 |
 | tests/test_changelog.py | 3 |
+| tests/test_char_categories_ai_groups.py | 7 |
+| tests/test_char_jobstore_resume.py | 7 |
 | tests/test_characters_lazy.py | 5 |
 | tests/test_chart_kinds_1114.py | 3 |
 | tests/test_chart_maker_l171.py | 5 |
