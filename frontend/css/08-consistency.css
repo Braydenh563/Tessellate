@@ -4403,6 +4403,24 @@ body .chip.item-label,
   top: var(--row-anchor);
   transform: translateY(-50%);
 }
+/* 20. The Select tick keeps its 20px box and takes a 44px hit area on a phone (L-ui-modernisation-25; measured at 390:
+       the box was 20x20, the touch floor is 44). An invisible `::before` on the input reaches 4px left (the 4px gap
+       the chevron leaves), 20px right (over the card's own padding and the start of the title, which the card
+       already toggles) and 12px up and down. The checkmark keeps `::after`. */
+@media (max-width: 819.98px), (pointer: coarse) {
+  #entry-list > li.selectable > input[type="checkbox"].select-check {
+    z-index: 1;
+  }
+  #entry-list > li.selectable > input[type="checkbox"].select-check::before {
+    content: "";
+    position: absolute;
+    inset: -12px -20px -12px -4px;
+  }
+  /* Card view seats the box 7px under the card's top edge, so the reach is spent below it instead. */
+  #entry-list:not(.is-rows) > li.selectable > input[type="checkbox"].select-check::before {
+    inset: -4px -20px -20px -4px;
+  }
+}
 /* --- dashboard widgets, de-vibecoded -------------------------------------------
    1. In the Boards & maps widget a map's name was a bold accent pill (the
       shared `mapChip`) while a plain board's name was plain text, one list

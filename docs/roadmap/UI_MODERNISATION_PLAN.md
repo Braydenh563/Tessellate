@@ -210,8 +210,8 @@ survive its archiving; the numbering is that file's.
    ever called once, at load, against the whole document today; no
    dynamic render anywhere in the app calls it a second time yet), which
    is a real behaviour change worth its own render-path regression check
-   rather than a same-session, same-commit add. Left inline; `countjs.py`
-   will keep reporting TOTAL 2 until a future pass does that properly.
+   rather than a same-session, same-commit add. Left inline. Both strings are gone from the JS (grep, 2026-11-29),
+   so `countjs.py` has nothing left to report and no future pass is owed.
 
 ## Phases 0 to 6: built
 
@@ -775,10 +775,7 @@ and some are rounded squares."
 7. DESIGN.md, help, CHANGELOG; the Built block to HISTORY.
 
 Steps 1 to 4 and 6, and step 5's pickers, built 2026-10-10 (Brief 41): moved to HISTORY.md ("Moved from the plans, 2026-10-10 (UI_MODERNISATION Phase 12)"). Open:
-- 5b, the calendar mode (decision 6): TIMELINE_PLAN section 9, Brief 55.
 - 7 on chat bubbles and library cards; 1's panel padding 12 and sidebar gutter 8, not yet measured.
-
-## Placed from INBOX, built (pointers)
 
 ## Settings information architecture (INBOX 444)
 
@@ -899,7 +896,6 @@ inside a 4,000px section.
      a real precision touchpad's momentum phase, which CDP cannot send.
 
 ## Placed from the owner's list, 2026-10-10
-
 
 Entries are the owner's words, then the recommendation. Bugs come first, then design requests.
 
@@ -1248,10 +1244,6 @@ Rows: T3 (learnaudit); T1, T2 and T4 are built (HISTORY.md, "Moved from the plan
 - Built 2026-10-19: the order rules gone; the four columns; More's sheet in a lazy file (`phone-more.js`) with pages, a hairline, then tools, the page in hand `aria-current`; the header menu named "App menu"; the active tab pressed again scrolls its page to the top (`tabPageScroller`); the coarse-pointer floor 44; the timeline under 380 (the existing 380 block in 10-responsive.css) wraps its year menu and lets the day well take the card's padding (44.5px days). Guide topic `phone-nav`. After: `phonemore.js`, `phonetabs.js`, `phone.js` (390, 360, dark) 0 findings.
 - Not verified: a real phone (safe-area insets resolve to 0 in headless Chromium); the smooth scroll-to-top under reduced motion on a device.
 
-## Placed from INBOX, 2026-10-19 (peek sidebar header, split button; next PR)
-
-## Placed from INBOX, 2026-10-27
-
 ## Placed from INBOX, 2026-10-27 (speed and smoothness, 1415)
 
 **The owner, 2026-10-27, verbatim.** "can you work on optimising everything, making transitions and adjustments smoother, dropdown panels and popups that appear smoother, better transitions, fail states, no glitches or visible lag etc, very very fast to use and flick between everything". With a lag log from their machine (Windows, 2026-10-27 08:13 to 08:21 UTC).
@@ -1267,22 +1259,15 @@ Rows: T3 (learnaudit); T1, T2 and T4 are built (HISTORY.md, "Moved from the plan
 
 - 1351 (the owner, 2026-10-25, verbatim in HISTORY): usable daily for life and uni, fast, reliable, accurate, no bug found in five minutes of use; standing, served by every polish and speed agent.
 
-## Placed from INBOX, 2026-11-03
-
-
 ## Placed from INBOX, 2026-11-04 (1657, what the two lag rounds left)
 
-- **1657 left.** At 4x CPU on the dashboard with Atlas walking: the tail beat is 1.85 to 2.2 ms a call (target under 1 ms, or the sway as a group transform on the compositor); the buddy arrival (`nameMarkBuddyArrive`, avatars.js, 216 ms) and shell-reminders.js (156 ms) are the first layout flush after other boot code dirtied the page, so the fix is to find the writer, not the reader; keydown max 136 ms over 22 keys (the owner's 1848 ms did not reproduce). Check: the same measures from `/tmp/lagw/lag.js` (copy it into `scratchpad/ui-sweeps/` first) with each under its target.
+- **1657 (re-measured 2026-11-29, 4x CDP throttle, Atlas out and `nmb-walking`, 1280 wide; closed except the native cost).** The buddy arrival (`nameMarkBuddyArrive`) no longer exists; shell-reminders.js is 5 ms of forced layout in a ResizeObserver (was 156 ms); keydown max is 79 ms over 22 keys (was 136). **The tail beat meets its target:** an 8 s CPU profile at 4x (Profiler, 200 us) puts every tail function together (`atlasTailFrame` 18, `atlasTailDraw` 17, stem, num, follow, bend) at 64 ms, about 0.35 ms a beat at the 23 frames a second the page drew (was 1.85 to 2.2). What is left is native: the same profile is 88 % `(program)` (style, layout, paint), and the page draws 22.9 fps with Atlas out against 31.9 with no buddy at 4x (60 fps both at 1x). That cost is tracked on L-world-class-390 and L-world-class-391, not here. Tab-change frames at 4x: Notes 75, Library 118, Chat 136, Dashboard 110 ms, mostly unattributed style and layout (the 3.5 MB sheet row).
 
 ## Placed from INBOX, 2026-11-09 (what 1698 left)
 
 1643. **Owner's log, 2026-11-04 02:23Z:** "raf 439ms on graph: graph-canvas.js gcRequestDraw 54 calls/s, 8.1ms each" for at least 10 s on the graph tab. Recommendation: the graph redraws only while something moves (layout settling, a drag, a hover change) and stops when still; measure calls/s idle after settle. 2026-11-04 later: not reproduced (idle 0 draws/s at 36 and 336 notes, 4x CPU); every self-requested frame (glides, fade-ins, the composed hover) now counts toward one 300-frame bound, reset by any outside request (eef88b5, d809297). Open until the owner's next log shows no gcRequestDraw line; the 03:08Z pointerout and atlas.js lines did not reproduce either (handlers 0 to 2 ms). **(b) Owner's log, 2026-11-08:** "input 312ms on notes: pointerup on span.tab-label in #tab-btn-notes" (twice, also on dashboard "on an element that has gone"); "frame 269ms on dashboard: inline TimerHandler:setTimeout 266ms"; "frame 207ms on dashboard: 172ms before rendering ... the page loading". Recommendation: profile the Notes tab switch and the dashboard 266 ms timer with the lag reporter's own trace. **(c) Owner's log, 2026-11-08 10:52:** "input 712ms on chat: keydown on textarea#chat-input" and "frame 589ms on chat: avatars.js nameMarkBuddyTempo 13ms; 7ms; 7ms" when sending the Agent-mode greeting (handed to the chat 1693 b agent). Lag pass 2026-11-08 (`lag-1108.md` (git history)): the Notes tab 312 ms is native style and layout over 9,228 elements (JS under 150 ms), the dashboard 266 ms timer did not reproduce, the chat Enter cost is one needed layout; 1634 d throw guard after a window is shown merged (cc0ca315). Open: a per-selector style trace on a quiet machine, `content-visibility` on old chat turns. **lag-1109:** the graph at 44 notes at 4x CPU: idle 0 gcRequestDraw/s, a 3 s hover 25 draws (8/s, 36 ms in all), idle again 4 s later; still not reproduced.
 
 1698-lag. **Owner, 2026-11-09, lag logs:** notes view frames of 270 to 1018 ms "before rendering with no script over 5ms" that grow over the session; "raf 166ms on graph: graph-canvas.js gcRequestDraw 55 calls/s"; "whiteboard-library.js BUTTON#wb-side-tab-library.onclick 194ms (forced layout 177ms)"; "library.js openDoc 148ms (forced layout 58ms)"; "panel-movable.js done 228ms (forced layout 224ms)", "diagram-split.js stop 167ms (forced layout 167ms)", "obj-drag.js objDragMove 206ms (forced layout 198ms)". **lag-1109 (850e0f0):** `avatars.js release` (forced layout 2965 ms) fixed (drop reads the ledges first; hover strokes judged once a frame); a 60-cycle soak of tab switches, Settings and drags kept elements flat (12.8k), so no leak: the growth is a larger page to lay out. Open: the library tab click, openDoc, panel-movable `done`, diagram-split `stop` and objDragMove forced layouts, each from a trace on a large notebook (none reproduced on 44 notes); count `document.querySelectorAll("*").length` each minute over an hour of real use.
-
-## Placed from INBOX, 2026-11-08
-
-1695. **Owner, 2026-11-08, verbatim:** "should there be an option to make all the user's notes private or to have like a private space?? and have new notes automatically be toggles private?? can the user select a toggle to make a note private before it is filed??" Found: a note is made private only after it exists (the note menu's "Make private", `entry-menu.js:77`, `routes_entries.py` `set_private`); `EntryCreate` has no private field, so a new note is saved, indexed and may be filed by the AI before it can be locked. There is no "new notes start private" setting, no bulk "make all private" and no private view beyond the `is:private` filter. **(b) built s10-1110 (HISTORY.md, "Moved from the plans, 2026-11-10 (s10-1110)").** Recommendation (taken): (a) a lock toggle in the new-note and quick-note composers, sent with the create so the note is sealed from the first write and never filed, indexed or embedded (test: a note created private never reaches the filer, the index or the embeddings); (b) Settings, Privacy, "New notes start private", which presets that toggle; (c) a "Private" view in the sidebar over `is:private`, not a second vault; (d) "Make all notes private" as a bulk action with a confirm that says private notes are out of Ask, chat, filing and meaning search. Help, Settings and the Guide move with it (standing order 13). **Then, 14:10Z, verbatim:** "private spaces as well?" Recommendation (taken): yes, a space can be marked private: its notes are private (locked with the vault, hidden from search, chat and the graph until unlocked), a note moved in becomes private, and moving one out asks first; one flag on the space, no second vault.
 
 ## Placed from INBOX, 2026-11-09 (the tray at its cap)
 
@@ -1318,7 +1303,6 @@ Rows: T3 (learnaudit); T1, T2 and T4 are built (HISTORY.md, "Moved from the plan
    **(b) part built (life-1109, 42c6b44ed):** the design pass is `life-1109.md` (git history) (15 checklist rows, in-app and desk); blinks by mood and tiredness on the desk (seeded: sleepy 23.9 a minute for 0.63 s, curious 12.6, startled 12.1, happy 16.5 for 0.28 s; all were 16.5 for 0.28 s) and breath by exertion and mood on both (desk sit after a walk 1.5x quicker, eased within a minute; in-app playback rate 1.5 on a walk, under 1.05 in 50 s; both were fixed), one `vitals` table in companion-catalogue.json. Remains: the ranked list in life-1109.md (vertical follow-through, settle after a startle, micro-saccades, the stand loop's drift, media).
 1721. **Owner, 2026-11-10 ~09:50 local, real Windows, verbatim:** "when I pat the desktop companion when it is hanging it doesnt react. also I still dont see really any biological movement or positioning or subtle animation or anything that looks realistic or any changes for the lower body whisp on atlas and the purple ribbon nebular flow that surrounds it. also I dont see the desktop companion doing many activities, it just stands there or teleports occasionally or switches the direction it is facing, also when I is in the bottom corner, it tends to just stay there and periodically vanish and reappear in the exact same spot. also it doesnt hang from the exact top of browser tabs". Log: "standable top edges 0, worth the trip 0, hang spots 1" with a maximised browser; drops onto Shell_TrayWnd counted as tool window; typing_burst unanswered while hanging. In-app lag: avatars.js ondblclick 127 ms (forced layout 104 ms), nameMarkBuddyTempo forced layout 25 ms, an avatars.js setTimeout 190 ms (forced layout 133 ms). Screenshots: hanging about 30 px below the tab strip top; resting at the taskbar corner. Placed: (a) pat while hanging, (b) hang height on browser tabs, (c) corner loop with no standable tops, lag in avatars.js: agents deskfix-1110 and lagav-1110; (d) activity variety and (e) visible lower-body and ribbon motion: an Opus design pass next. Desk half w15-1111: (a) to (c) are built and measured (test_overlay_deskfix_1110); the vanish-and-reappear loop in the corner is tracked as B66, and every away/back flip of the app window now logs its source and interval (5dceb54f8); the next Windows log decides it. (d) and (e) stay with the Opus design pass.
 1712. **Owner, 2026-11-09 (screenshot under a chat answer: six numbered rows, "1 Why did the student eat his homework? Because the...", "2 something lol something -> found it during school a...", "3 Leafeon Pokemon image test WallpaperEngineOverri..." with a picture, "4 Girl with bell ..." with a picture, "5 Gary The Moss Monster :D ..." with a sketch, "6 What my notes currently leave out, however, is the c..."; the rows with a picture run about 300 px further right than the others; then Next: "What else do my notes say about university?", "Open ...")):** "why do some of these extend so far to the right??". Not yet traced: `.chat-sources-grid` (02-chat-graph.css:4381) gives equal columns, so the rows drawn may be another list (answer-kit.js); measure the live DOM first. **Not reproduced (uifix-1109, 2026-11-09).** Measured with 6 notes holding wide pictures (attached and embedded, 1600x900 and 6000x1200) among plain ones, 1100 to 1920 px: the Chat tab's Sources grid draws equal cards (550 px at 1100, 393 px two-up at 1440, 274 px four-up at 1920), the popup agent's Sources list (`cmdSourceRow`, numbered 1 to 6, then Show N more) equal 399 px rows, the Ask tab's records equal 530 px; none draws a picture in a numbered row, so the owner's list is still unfound. Next: ask for the window width and whether it was the popup agent, the Chat tab or the Ask tab. Composer spoke 2026-11-11: no composer or engine cause (the rows are the Sources grid, a frontend layout); still needs the window width and the tab from the owner to reproduce.
-
 
 ### Decisions made: Q34, the desktop pet outside the window (owner go, LEDGER.md:24, 2026-11-11)
 
