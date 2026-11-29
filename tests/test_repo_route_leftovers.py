@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from sqlalchemy import select
 
-from tessellate.core.database import Entry, NightRun, NoteScore, User
+from tessellate.core.database import Entry, NightRun, NoteScore
 from tessellate.repo import auth, night, resurface, timeline
 
 
