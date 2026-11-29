@@ -683,6 +683,22 @@ async function putBack(env, sections, toggled) {
 //: A failed run still puts the notebook back as it found it.
 flows.settings = async (env) => {
   const toggled = [];
+  //: Every write to a kept-on-this-device switch is logged (key, value, ms since load, kept across
+  //: reloads in sessionStorage), so a switch that reads wrong names the write that left it so.
+  await env.page.addInitScript(() => {
+    const keep = /^(mic|captionsKeepAudio|searchSuggest$)/;
+    const put = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (this === window.localStorage && keep.test(k)) {
+        try {
+          const log = JSON.parse(sessionStorage.getItem('__prefLog') || '[]');
+          log.push(`${k}=${v}@${Math.round(performance.now())}`);
+          sessionStorage.setItem('__prefLog', JSON.stringify(log.slice(-40)));
+        } catch (e) { /* the log is a diagnostic only */ }
+      }
+      return put.call(this, k, v);
+    };
+  });
   //: Web search asks whether Docker is up through a probe with a 0.25 s budget and
   //: answers 503 "Still checking" on the first slow one (routes_websearch.py,
   //: STATUS_BUDGET); every caller treats that as "no answer yet".
@@ -780,7 +796,7 @@ async function settingsBody(env, toggled) {
         await env.wait(1500);
         const later = findSw(await switchesHere(env), t);
         //: The two that failed this way (CI, 390 dark) are kept on this device: what the box and the store say.
-        const kept = await env.js((id) => ({ box: id ? document.getElementById(id)?.checked : null, suggest: localStorage.getItem('searchSuggest'), keepAudio: localStorage.getItem('captionsKeepAudio') }), t.id || null);
+        const kept = await env.js((id) => ({ box: id ? document.getElementById(id)?.checked : null, suggest: localStorage.getItem('searchSuggest'), keepAudio: localStorage.getItem('captionsKeepAudio'), micEcho: localStorage.getItem('micEcho'), writes: JSON.parse(sessionStorage.getItem('__prefLog') || '[]').filter((w) => w.startsWith('mic') || w.startsWith('captions') || w.startsWith('searchSuggest=')).slice(-8) }), t.id || null);
         //: A late match still fails: a late draw is a bug a user sees, named so (Hub 2026-11-29).
         const late = later && later.on === t.was ? ' drew late' : '';
         stuck.push(`${section}: "${t.label.slice(0, 40)}"${sw ? '' : ' (not found)'}${late} (was ${t.was}, read ${sw && sw.on}, 1.5 s later ${later && later.on}, ${JSON.stringify(kept)})`);
