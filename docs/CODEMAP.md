@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9249, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11731, test files 3187, tests 24514, plan headings 699, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9249, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11731, test files 3187, tests 24515, plan headings 699, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9249)
 
@@ -1518,84 +1518,84 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `appendTimelineRows` | frontend/js/timeline.js:860 |
-| `applyTimelineRowTabOrder` | frontend/js/timeline.js:1532 |
-| `closeTimelineRow` | frontend/js/timeline.js:1727 |
-| `dailyNotePair` | frontend/js/timeline.js:1217 |
+| `applyTimelineRowTabOrder` | frontend/js/timeline.js:1535 |
+| `closeTimelineRow` | frontend/js/timeline.js:1730 |
+| `dailyNotePair` | frontend/js/timeline.js:1220 |
 | `dailyNoteTitle` | frontend/js/timeline.js:198 |
-| `drawTimelineScrubber` | frontend/js/timeline.js:2002 |
-| `drawTimelineWindow` | frontend/js/timeline.js:2032 |
+| `drawTimelineScrubber` | frontend/js/timeline.js:2005 |
+| `drawTimelineWindow` | frontend/js/timeline.js:2035 |
 | `fillTimelineBandOptions` | frontend/js/timeline.js:918 |
-| `focusTimelineRow` | frontend/js/timeline.js:1677 |
+| `focusTimelineRow` | frontend/js/timeline.js:1680 |
 | `newTimelineWindow` | frontend/js/timeline.js:821 |
 | `openDayPage` | frontend/js/timeline.js:1185 |
-| `openTimelineRowDetail` | frontend/js/timeline.js:1740 |
-| `openTimelineTableDetail` | frontend/js/timeline.js:2394 |
+| `openTimelineRowDetail` | frontend/js/timeline.js:1743 |
+| `openTimelineTableDetail` | frontend/js/timeline.js:2397 |
 | `openTodaysPage` | frontend/js/timeline.js:1173 |
 | `paintTimeline` | frontend/js/timeline.js:981 |
 | `paintTimelineFeed` | frontend/js/timeline.js:1024 |
-| `paintTimelineTable` | frontend/js/timeline.js:2176 |
+| `paintTimelineTable` | frontend/js/timeline.js:2179 |
 | `renderTimeline` | frontend/js/timeline.js:583 |
-| `renderTimelineDayStrip` | frontend/js/timeline.js:1302 |
+| `renderTimelineDayStrip` | frontend/js/timeline.js:1305 |
 | `renderTimelineKinds` | frontend/js/timeline.js:356 |
-| `renderTimelineMonthPop` | frontend/js/timeline.js:1443 |
+| `renderTimelineMonthPop` | frontend/js/timeline.js:1446 |
 | `renderTimelineRecall` | frontend/js/timeline.js:667 |
-| `setTimelineRowSelected` | frontend/js/timeline.js:2382 |
-| `shortDate` | frontend/js/timeline.js:1791 |
-| `startDayNote` | frontend/js/timeline.js:1248 |
-| `startTodaysNote` | frontend/js/timeline.js:1244 |
-| `syncTimelineDetailSpans` | frontend/js/timeline.js:2229 |
+| `setTimelineRowSelected` | frontend/js/timeline.js:2385 |
+| `shortDate` | frontend/js/timeline.js:1794 |
+| `startDayNote` | frontend/js/timeline.js:1251 |
+| `startTodaysNote` | frontend/js/timeline.js:1247 |
+| `syncTimelineDetailSpans` | frontend/js/timeline.js:2232 |
 | `syncTimelineFilterChip` | frontend/js/timeline.js:948 |
 | `syncTimelineKindsLabel` | frontend/js/timeline.js:412 |
-| `syncTimelineSelectUi` | frontend/js/timeline.js:2411 |
-| `syncTimelineViewSeg` | frontend/js/timeline.js:2429 |
+| `syncTimelineSelectUi` | frontend/js/timeline.js:2414 |
+| `syncTimelineViewSeg` | frontend/js/timeline.js:2432 |
 | `syncTimelineYears` | frontend/js/timeline.js:720 |
 | `timelineAheadBuckets` | frontend/js/timeline.js:1078 |
 | `timelineAutoScale` | frontend/js/timeline.js:466 |
 | `timelineBucketKey` | frontend/js/timeline.js:231 |
 | `timelineBucketLabel` | frontend/js/timeline.js:248 |
 | `timelineBucketSection` | frontend/js/timeline.js:1090 |
-| `timelineCalendarCall` | frontend/js/timeline.js:2424 |
+| `timelineCalendarCall` | frontend/js/timeline.js:2427 |
 | `timelineCountLine` | frontend/js/timeline.js:797 |
 | `timelineDailyNote` | frontend/js/timeline.js:215 |
-| `timelineDayKeys` | frontend/js/timeline.js:1387 |
-| `timelineDayLabel` | frontend/js/timeline.js:1297 |
-| `timelineDayPages` | frontend/js/timeline.js:1281 |
-| `timelineDayShift` | frontend/js/timeline.js:1238 |
-| `timelineDensitySpan` | frontend/js/timeline.js:1841 |
-| `timelineDensitySpanOf` | frontend/js/timeline.js:1983 |
+| `timelineDayKeys` | frontend/js/timeline.js:1390 |
+| `timelineDayLabel` | frontend/js/timeline.js:1300 |
+| `timelineDayPages` | frontend/js/timeline.js:1284 |
+| `timelineDayShift` | frontend/js/timeline.js:1241 |
+| `timelineDensitySpan` | frontend/js/timeline.js:1844 |
+| `timelineDensitySpanOf` | frontend/js/timeline.js:1986 |
 | `timelineFocusFirstIn` | frontend/js/timeline.js:851 |
-| `timelineForgetRows` | frontend/js/timeline.js:2027 |
+| `timelineForgetRows` | frontend/js/timeline.js:2030 |
 | `timelineIsDailyNote` | frontend/js/timeline.js:322 |
-| `timelineJumpToDay` | frontend/js/timeline.js:1430 |
+| `timelineJumpToDay` | frontend/js/timeline.js:1433 |
 | `timelineKindChoice` | frontend/js/timeline.js:306 |
-| `timelineKindName` | frontend/js/timeline.js:2267 |
+| `timelineKindName` | frontend/js/timeline.js:2270 |
 | `timelineKindsText` | frontend/js/timeline.js:786 |
 | `timelineLoadMore` | frontend/js/timeline.js:745 |
-| `timelineMonthKeys` | frontend/js/timeline.js:1497 |
-| `timelineMonthShift` | frontend/js/timeline.js:1424 |
-| `timelineMonthStart` | frontend/js/timeline.js:1420 |
+| `timelineMonthKeys` | frontend/js/timeline.js:1500 |
+| `timelineMonthShift` | frontend/js/timeline.js:1427 |
+| `timelineMonthStart` | frontend/js/timeline.js:1423 |
 | `timelineQuery` | frontend/js/timeline.js:553 |
 | `timelineResolvedScale` | frontend/js/timeline.js:493 |
 | `timelineRow` | frontend/js/timeline.js:127 |
 | `timelineRowByKey` | frontend/js/timeline.js:845 |
-| `timelineRowElement` | frontend/js/timeline.js:1560 |
+| `timelineRowElement` | frontend/js/timeline.js:1563 |
 | `timelineRowEls` | frontend/js/timeline.js:840 |
 | `timelineRowGroups` | frontend/js/timeline.js:904 |
 | `timelineRowMoment` | frontend/js/timeline.js:102 |
 | `timelineScaleChoice` | frontend/js/timeline.js:450 |
-| `timelineScrollToToday` | frontend/js/timeline.js:2459 |
-| `timelineScrubTo` | frontend/js/timeline.js:2080 |
-| `timelineSortValue` | frontend/js/timeline.js:2147 |
-| `timelineSortedRows` | frontend/js/timeline.js:2158 |
-| `timelineStepScale` | frontend/js/timeline.js:1760 |
-| `timelineTableColumnCount` | frontend/js/timeline.js:2209 |
-| `timelineTableRow` | frontend/js/timeline.js:2271 |
+| `timelineScrollToToday` | frontend/js/timeline.js:2462 |
+| `timelineScrubTo` | frontend/js/timeline.js:2083 |
+| `timelineSortValue` | frontend/js/timeline.js:2150 |
+| `timelineSortedRows` | frontend/js/timeline.js:2161 |
+| `timelineStepScale` | frontend/js/timeline.js:1763 |
+| `timelineTableColumnCount` | frontend/js/timeline.js:2212 |
+| `timelineTableRow` | frontend/js/timeline.js:2274 |
 | `timelineUnitText` | frontend/js/timeline.js:780 |
-| `timelineViewMode` | frontend/js/timeline.js:2120 |
+| `timelineViewMode` | frontend/js/timeline.js:2123 |
 | `timelineVisibleRows` | frontend/js/timeline.js:961 |
-| `timelineWatchRow` | frontend/js/timeline.js:2017 |
+| `timelineWatchRow` | frontend/js/timeline.js:2020 |
 | `toggleTimelineKind` | frontend/js/timeline.js:431 |
-| `toggleTimelineRow` | frontend/js/timeline.js:1701 |
+| `toggleTimelineRow` | frontend/js/timeline.js:1704 |
 
 ### frontend/js/palette.js (35)
 
@@ -30657,7 +30657,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24514)
+## Tests (24515)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -31532,7 +31532,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_csv_query_as_sql_l317.py | 3 |
 | tests/test_currency_rates_pref.py | 8 |
 | tests/test_daily_journal.py | 13 |
-| tests/test_daily_strip.py | 12 |
+| tests/test_daily_strip.py | 13 |
 | tests/test_dangling_similar_sweep.py | 2 |
 | tests/test_dash_counts_link_s87.py | 2 |
 | tests/test_dash_map_feature.py | 4 |

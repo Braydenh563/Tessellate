@@ -190,7 +190,14 @@ const CHECKS = {
   //: A note card's connection pills are one line each, their words cut with
   //: an ellipsis (at 390 they wrapped to two 12px lines inside the pill).
   async linkpills(page) {
-    await page.evaluate(() => switchTab('notes'));
+    //: A fresh notebook has no linked notes, so the sweep links two (long titles, the case that wrapped) and shows the list again.
+    await page.evaluate(async () => {
+      const make = (content) => apiJson('/entries', { method: 'POST', body: JSON.stringify({ content }) });
+      const one = await make('# A long first title that the connection pill must cut with an ellipsis rather than wrap\n\nFirst of two linked notes.');
+      const two = await make('# A second long title that also has to stay on one line inside its pill on a phone\n\nSecond of two.');
+      await apiJson(`/entries/${one.id}/links`, { method: 'POST', body: JSON.stringify({ target_id: two.id, reason: 'Sweep: two notes about one thing' }) });
+    });
+    await page.evaluate(() => { switchTab('dashboard'); switchTab('notes'); });
     await page.waitForSelector('#entry-list .link-connection', { timeout: 15000 });
     const m = await page.evaluate(() => {
       const labels = [...document.querySelectorAll('#entry-list .link-connection > .chip.link > .ph-text')].filter((e) => e.getBoundingClientRect().height > 0);

@@ -93,7 +93,8 @@ const BUNDLE = /\/js\/(documents[a-z-]*|library[a-z-]*|margin-reader)\.js/;
     after.filter((s) => s.rows !== 1).slice(0, 2).map(line).join(" | "));
   const heights = new Set([...before, ...after].map((s) => s.height));
   check("the strip's box does not change height when the bundle lands", heights.size === 1, [...heights].join(", "));
-  check("no sideways scroll inside the strip", [...before, ...after].every((s) => !s.overflowX));
+  check("no sideways scroll inside the strip", [...before, ...after].every((s) => !s.overflowX),
+    [...before, ...after].filter((s) => s.overflowX).slice(0, 3).map(line).join(" | "));
   await browser.close();
   console.log(failures ? `${failures} FAILED` : "all ok");
   process.exit(failures ? 1 : 0);

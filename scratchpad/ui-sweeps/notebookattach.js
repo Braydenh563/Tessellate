@@ -173,6 +173,9 @@ const { boot } = require('./lib.js');
       check(`${width} kind ${index} previews with ${what}`, !!p && what.test(p.open), p);
       await page.keyboard.press('Escape');
     }
+    //: The five notes are this sweep's, and one holds a picture that does not exist on purpose: left in the notebook it makes every later
+    //: sweep's console-error check fail on its 404 (verify1011's board check did, run after this one on one notebook).
+    await page.evaluate(async (ids) => { for (const id of Object.values(ids)) await api(`/entries/${id}`, { method: 'DELETE' }).catch(() => {}); }, ids);
     await browser.close();
   }
   console.log(fails ? `${fails} FAILED` : 'all ok');

@@ -193,3 +193,13 @@ def test_on_a_phone_the_month_gives_up_its_caret_so_the_year_menu_stays_in_the_r
     assert label and "min-width: 0" in label.group(1) and "padding-inline: var(--space-2)" in label.group(1)
     caret = re.search(r"\.timeline-daystrip-label \.ph\s*\{([^}]*)\}", block)
     assert caret and "display: none" in caret.group(1)
+
+
+def test_a_written_day_reads_its_note_into_the_list_before_it_flashes_it():
+    """The dot says the server has the note; the list is the page's last read (daystrip.js, a fresh notebook: the card was
+    not among the rendered rows, `flashEntry` found none and said "No such note." for a note that exists, 1440)."""
+    body = _function(TIMELINE, "async function openDayPage(key)")
+    flash = body.index("flashEntry(note.id)")
+    refresh = body.find("refreshEntries([note.id])")
+    assert 0 <= refresh < flash, "openDayPage must read a note the list does not hold before it flashes it"
+    assert "allEntries.some" in body[:flash]
