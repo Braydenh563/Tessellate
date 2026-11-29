@@ -20,13 +20,16 @@ from typing import Callable
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock, deps
+from tessellate.core import clock, deps, mcp_scope
+from tessellate.repo import memberships
 from tessellate.core.config import days_from_today, user_now
 from tessellate.core.database import EmbeddingRecord, Entry
 from tessellate.entry import manager
 from tessellate.entry import manager_text
 
 __all__ = [
+    "ONLINE_TOOLS",
+    "BROWSER_CONFIRMS",
     "ToolError",
     "ToolSpec",
     "PREVIEW_CHARS",
@@ -75,6 +78,20 @@ def mark_outside() -> None:
 def outside_seen() -> contextvars.ContextVar[list[bool] | None]:
     """The variable itself, for `execute_tool` to open and close per call."""
     return _OUTSIDE
+
+
+#: The tools that reach the internet: hidden until the web switch is on, grouped
+#: "online" in Settings, Tools, and open-world to an MCP client.
+ONLINE_TOOLS = frozenset({
+    "web_search", "read_url",
+    "browser_open", "browser_read", "browser_follow", "browser_find", "browser_back",
+})
+
+#: Their confirm sentences (merged into `tool_run`'s table).
+BROWSER_CONFIRMS = {
+    "browser_open": lambda a: f"Open {a.get('url', 'a web page')} in the panel",
+    "browser_follow": lambda a: f"Follow link {a.get('link', '?')} on the open page",
+}
 
 
 class ToolError(ValueError):
@@ -253,6 +270,8 @@ def _visible(*extra):
         #: Boards and maps are `Entry` rows too, but these are the *note*
         #: tools; the whiteboard tools read boards by their own queries.
         Entry.is_board == False,  # noqa: E712
+        #: An outside client's token scoped to some notes (core/mcp_scope.py).
+        *(() if (scoped := mcp_scope.current.get()) is None else (Entry.id.in_(scoped),)),
         *extra,
     )
 
@@ -267,7 +286,7 @@ def _readable(entry: Entry) -> str:
 
 
 def _note_summary(
-    session: Session, entry: Entry, chars: int = PREVIEW_CHARS, dates: list | None = None
+    session: Session, entry: Entry, chars: int = PREVIEW_CHARS, dates: list | None = None, also_in: list | None = None
 ) -> dict:
     """What the model gets back about a note, enough to talk about it
     and to reference it in later tool calls.
@@ -276,7 +295,7 @@ def _note_summary(
     `_summarize_notes`) pass in a pre-fetched, batched lookup instead of
     paying one `entry_dates` query per row: the N+1 ROADMAP.md Tier 1 item
     8 named. Left `None` for the single-note callers, which still fetch it
-    themselves below.
+    themselves below; `also_in` the same, from `memberships.also_in_bulk`.
     """
     text = _readable(entry)
     clipped = _clip(text, chars)
@@ -289,6 +308,11 @@ def _note_summary(
         "pinned": entry.pinned,
         "created_at": entry.created_at.isoformat() if entry.created_at else None,
     }
+    #: Where else it is filed (L-world-class-695); the key is left out when there is none, so no note pays for it.
+    if also_in is None:
+        also_in = memberships.also_in_bulk(session, [entry]).get(entry.id, [])
+    if also_in:
+        summary["also_in"] = also_in
     # What the note's own "tomorrow" meant on the day it was written (§10A).
     # Without this the model reads "the deadline is next Friday" in a note
     # from March and answers about the Friday coming up.
@@ -334,7 +358,8 @@ def _undo_edit(session: Session, entry: Entry) -> dict:
 
 def _require_note(session: Session, args: dict, field: str = "note_id") -> Entry:
     entry = manager.get_entry(session, int(args[field]))
-    if entry is None or entry.is_deleted:
+    #: Outside a token's scope reads as missing, so the client learns nothing.
+    if entry is None or entry.is_deleted or not mcp_scope.in_scope(entry.id):
         raise ToolError(f"No note with id {args.get(field)}")
     if entry.is_private:
         # Deliberately the same wording as a missing note in spirit, but
@@ -397,7 +422,7 @@ def _category_clause(session: Session, name: str):
         if name == manager.UNCATEGORISED:
             return Entry.category_id.is_(None)
         return Entry.id.is_(None)  # matches nothing
-    return Entry.category_id == category_id
+    return memberships.in_category(category_id)
 
 
 def _since_days(value) -> int | None:

@@ -20,6 +20,7 @@ id, which `openSettingsModal(section, target)` scrolls to and lights).
 from __future__ import annotations
 
 from tessellate.ai.help_topics_more_mid import MID_TOPICS
+from tessellate.ai.help_topics_web import ASSISTANT_BROWSER, ASSISTANT_BROWSER_META, MCP_LINKS, MCP_LINKS_META
 
 MORE_TOPICS: list[dict] = [
     {
@@ -58,8 +59,7 @@ MORE_TOPICS: list[dict] = [
             "minutes apart it may walk over to you, and now and then it "
             "goes out for a while and comes back (Reduce actions on Normal). Stay "
             "here on every page in its menu keeps it in view on all of them. It keeps "
-            "quiet company while you type, plays when you idle, naps when you "
-            "are away. Choose who it is in "
+            "quiet company while you type, plays when you idle, naps when you are away. Choose who it is in "
             "Settings, Appearance, Atlas and faces, Corner companion: Off, "
             "You, The chat's persona, Atlas, or Your own character (a name and "
             "parts of its own). Companion size is Small, Medium or Large, or "
@@ -71,14 +71,12 @@ MORE_TOPICS: list[dict] = [
             "Rub it and it leans in; tickle its belly, click its nose or shake it "
             "while carried and it giggles, sneezes or turns over dizzy "
             "(switches under What it does on its own). Hover anything it wears for what and why. "
-            "Its large view (double-click it) has a "
-            "row of things to ask of it: wave, cheer, hop, stretch, shrug or "
+            "Its large view (double-click it) has a row of things to ask of it: wave, cheer, hop, stretch, shrug or "
             "wiggle, and Atlas also juggles stars, reads its map and "
             "meditates. Right-click it, or press Shift+F10 on it, for its "
             "menu: Say hello, Enlarge, Stay here on every page, Let it choose "
             "its spot here, a size, Quieter (only blinks and looks; Livelier undoes it), "
-            "Call back and reset its place, and Hide. "
-            "Ctrl+Shift+Y, the command palette and Find anything show or hide "
+            "Call back and reset its place, and Hide. Ctrl+Shift+Y, the command palette and Find anything show or hide "
             "it from anywhere, and the palette's Focus companion puts the keyboard on it. If it "
             "is ever out of reach, Call back (in the setting, its menu or the palette) brings it back."
         ),
@@ -170,13 +168,11 @@ MORE_TOPICS: list[dict] = [
             "number your note count passes, such as 100, on the desk too. Catch it "
             "in the air with a click while it falls and it clutches, then relaxes once it lands. Atlas "
             "also has rare habits of its own: a look around, a hum, a settling breath "
-            "and a second look at the pointer, each at most once in three minutes. "
-            "Its "
+            "and a second look at the pointer, each at most once in three minutes. Its "
             "moods follow the part of the day, brighter in the morning and quieter in "
             "the evening. None of it happens while you type, while Motion is reduced, "
             "or over something else it is doing. To stop it, turn off Little habits and "
-            "reactions in Settings, Appearance, Atlas and faces, Corner companion, What "
-            "it does on its own."
+            "reactions in Settings, Appearance, Atlas and faces, Corner companion, What it does on its own."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
     },
@@ -206,16 +202,14 @@ MORE_TOPICS: list[dict] = [
             "crossfades it to its new spot, and it glances at the new page rather "
             "than crossing it. Arriving it gives a little at the knees, waking it "
             "rises, and after a reaction it breathes out, never the same way twice "
-            "running. To have it glide, walk on, tumble "
-            "or drop in instead, turn on Showy entrances in Settings, "
+            "running. To have it glide, walk on, tumble or drop in instead, turn on Showy entrances in Settings, "
             "Appearance, Atlas and faces. The rest of the time it sits, looks around, "
             "stretches, yawns, grooms, sniffs, sighs or shakes itself off. With "
             "Motion off, or Interface animations off, it only fades or "
             "stays put. Two seconds after your last move it can go still to save "
             "power: Motion at rest, in the same place, keeps it always alive, "
             "alive on mains power only (the default), or still when idle. "
-            "To keep it still, set Corner companion to Off in "
-            "Settings, Appearance, Atlas and faces."
+            "To keep it still, set Corner companion to Off in Settings, Appearance, Atlas and faces."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
     },
@@ -234,8 +228,7 @@ MORE_TOPICS: list[dict] = [
             "catches the top bar and hangs from it, grabs a panel's top edge "
             "and climbs on, catches the end of a panel as it falls past or "
             "slides off one and pulls itself up, splats against a side of the "
-            "window and slides "
-            "down to the panel below, or goes off one side and comes back on "
+            "window and slides down to the panel below, or goes off one side and comes back on "
             "the other. How you throw it chooses: a soft toss lands near, a hard "
             "one sideways can go far or into a corner, and a hard one upwards "
             "can leave the top of the window and fall back in. A panel only "
@@ -283,8 +276,7 @@ MORE_TOPICS: list[dict] = [
             "the face on the assistant's chat replies, the popup agent and the "
             "guide between Atlas and the app's animated emblem (it holds still "
             "under Motion off or with Interface animations off); other "
-            "personas keep their own faces. "
-            "Atlas's face follows the app's mood: "
+            "personas keep their own faces. Atlas's face follows the app's mood: "
             "thinking while an answer runs, happy when it lands, worried at an "
             "error, sleepy late at night. Enlarge, in the companion's menu or "
             "on any face, shows the full drawing; right-click the companion "
@@ -343,16 +335,12 @@ MORE_TOPICS: list[dict] = [
             "cut that reply short", "model size", "does atlas do sums",
         ),
         "body": (
-            "Settings, Tools it can use lets another app use these tools: a snippet to paste into an MCP client such as Claude Desktop, "
-            "with a Copy button; that client can also read your notes (never "
-            "a private one) and use your skills as prompts. It reads only until "
-            "you tick Let that app add and change notes. "
-            "A number Atlas would work out (a sum, a percentage, a "
+            "Use these tools from another app, at the end of this section, is its own topic. "
+            "A number Atlas would work out (a sum, a percentage, a conversion, a "
             "count of days) comes from the app's own calculator, Calculate, and a "
             "date in your words from Read text, so a small model computes "
-            "nothing in its head; Check answer finds any number its answer "
-            "says that the notes do not, and Propose act shows a change as "
-            "a card you confirm. "
+            "nothing itself; Check answer finds any number its answer "
+            "says that the notes do not, and Propose act shows a change as a card you confirm. "
             "Settings, Tools it can use lists the actions Atlas may take in "
             "Agent mode, grouped as Reads your notebook, Asks you first "
             "and Reaches the web; turn one off and it is never "
@@ -361,7 +349,7 @@ MORE_TOPICS: list[dict] = [
             "(never for a removal) and Decline, which asks what instead. An edit "
             "marks each change to keep or skip. Once Atlas has read a web page, "
             "a file, or a note clipped or imported from outside, every web request asks too. How many are offered at once: Only "
-            "what the message needs (the default) or Always send all of them, "
+            "what the message needs or Always send all of them, "
             "if Atlas misses a tool. Small model mode offers "
             "a small model one tool at a time (Auto decides from the model's "
             "name, On, Off). Run budget caps what one skill run may spend, in "
@@ -408,28 +396,28 @@ MORE_TOPICS: list[dict] = [
             "open, two claims in different notes that disagree, a question a "
             "later note answers), where What it remembers is what you told it. "
             "The Dashboard's While you were away card counts each kind from the "
-            "last read; a pair shows the other sentence under it, a button to "
-            "open the other note and, for a disagreement, one to link the two "
-            "notes as disagreeing. Every row "
+            "last read; a pair shows the other sentence and a button to open "
+            "its note; other buttons link a disagreement, remind you on a date, or merge a repeated note. Every row "
             "says which note it came from, which model decided it and how sure "
             "it was. Edit a row and no later run overwrites it; delete one and "
             "it is never worked out again. What may run switches each kind off; "
-            "Read my notes now runs it. Check what it learned, on the bar, re-reads "
+            "Read my notes now runs it. Learned: manage, on Atlas's own cards, opens "
+            "this pane. Check what it learned, on the bar, re-reads "
             "every claim and question against its note as the note says it now: it "
             "retires what no longer holds, each with its reason and an Undo (a note "
             "edited or deleted; a note tagged joke, quote, fiction, test or draft, "
             "or a sentence inside a quote or a list of questions and answers; a "
             "sentence you marked wrong; a repeat), and flags what needs your eye "
             "(two notes that disagree, a date that has passed), marked on the row "
-            "with a Check this line. It also runs after each background pass, as a "
+            "with Check this line and Keep it (the flag then goes for good). It also runs after each background pass unless its own schedule, at the top of the pane, is off, as a "
             "job in Settings, Background tasks with its lines, and as the skill "
             "Check what it learned. Export what it learned and Forget "
             "everything learned act on all of it and never touch your notes. "
             "The Learned from you line under the title counts your corrections "
             "and gives filing accuracy, the share of the notes Atlas filed that "
             "you left where it put them, older half of the last 200 against newer. "
-            "Under it, Clear answers marked not right forgets every answer you marked not right "
-            "in Chat; those marks are kept only on this device."
+            "Under it, Clear answers marked not right forgets those marks "
+            "from Chat; they are kept only on this device."
         ),
         "badge": {"label": "What it learned", "section": "learned"},
     },
@@ -447,8 +435,7 @@ MORE_TOPICS: list[dict] = [
             "Insert, Diagram, Mermaid diagram on a board takes a few lines of text and draws a "
             "flowchart, sequence, state, Gantt or pie chart live. A note's menu, under Atlas, "
             "Make a mind map, builds a map from that note's headings and lists. "
-            "The Writing room's diagram needs a model for anything beyond a rule-made "
-            "flowchart, timeline or mind map. "
+            "The Writing room's diagram needs a model for anything beyond a rule-made flowchart, timeline or mind map. "
             "A diagram on a board can follow a Library diagram: it redraws from it, and if that "
             "diagram is deleted the board keeps its last picture and says so."
         ),
@@ -467,22 +454,18 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Notes, Questions lists the questions your notes ask in passing, "
-            "your own ones only (not a quote, a prompt list, a script's line or "
-            "a joke answered on the next line), "
-            "found when Atlas reads your notes (Read notes now, which says how many it "
-            "read and found, or on its own "
+            "your own ones only (not a quote, a prompt list, a script's line or a joke answered on the next line), "
+            "found when Atlas reads your notes (Read notes now, which says how many it read and found, or on its own "
             "with background tasks on), grouped by note, newest note first: "
             "Open, Answered or Dropped, picked in the bar with a count on each. A "
             "note that asks any says so on its card (2 open questions); pressing "
-            "that shows only its questions. A row says when it was asked; when a "
-            "later note answers it, the row "
+            "that shows only its questions. A row says when it was asked; when a later note answers it, the row "
             "says so with the sentence, and pressing that line opens the note. "
             "Mark answered asks which note answers it and links the two notes; "
             "Drop puts a question aside; Reopen brings either back. With no "
             "model the reading is by rule: a sentence ending in a question mark, "
             "or one that says I wonder, not sure if, need to find out, should I "
-            "or how do I; a later note on the same thing that states it marks "
-            "it answered. Ask about "
+            "or how do I; a later note on the same thing that states it marks it answered. Ask about "
             "these opens Ask answering from the notes with open questions only "
             "(Ask all notes under the box goes back). The Dashboard's While you "
             "were away card counts the open ones and names the oldest."
@@ -515,13 +498,14 @@ MORE_TOPICS: list[dict] = [
             "smart quotes", "link offers", "offer links", "auto clear",
             "empty the bin", "delete old chats", "chat history", "mute notifications",
             "general settings", "seasons", "hemisphere", "southern hemisphere", "summer", "winter",
-            "my birthday", "on my birthday", "date order", "day first", "month first", "before:", "first run preferences",
+            "my birthday", "on my birthday", "date order", "day first", "month first", "12 hour", "24 hour", "clock", "before:", "first run preferences",
         ),
         "body": (
-            "Settings, General sets how the calendar and dates read: First day of the week, and Seasons, which half of the year "
+            "Settings, General sets how the calendar and dates read: First day of the week, Seasons, which half of the year "
             "summer, winter, spring and autumn mean (northern or southern hemisphere; automatic follows "
             "your language and region, so en-AU, en-NZ and en-ZA read summer as December to February), "
-            "and Dates like 3/4 mean (day first or month first; automatic follows your region; answers say a day the same way round), "
+            "Dates like 3/4 mean (day first or month first; automatic follows your region; answers say a day the same way round), "
+            "Clock (a 12 or 24 hour clock everywhere), "
             "and My birthday, which \"on my birthday\" in a reminder uses. "
             "Search: Count the day itself in before: searches (off, before:2026-03-10 stops at the 9th). "
             "The welcome's preferences card offers the same choices once, and Skip passes them by. "
@@ -651,8 +635,7 @@ MORE_TOPICS: list[dict] = [
             "scrolls sideways. The Wrap lines button in the card's top bar, beside "
             "Copy, breaks the long lines instead, so nothing scrolls; Don't wrap "
             "(the same button, pressed) puts the scrolling back, which is what you "
-            "want for code you mean to paste. Tables and code remember their own "
-            "choice for the next one."
+            "want for code you mean to paste. Tables and code remember their own choice for the next one."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     },
@@ -685,8 +668,7 @@ MORE_TOPICS: list[dict] = [
             "succeeded, 412 notes indexed\", with the exact time on hover; a "
             "failure says why in a few words. Ask \"what ran overnight\" or "
             "\"when did I last back up\" and the answer comes from these "
-            "records, with times. Autonomous background AI is here "
-            "too. Battery-efficient "
+            "records, with times. Autonomous background AI is here too. Battery-efficient "
             "mode pauses background AI, heavy graph work and the moving "
             "artwork, and chat answers from your notes with no model, "
             "saying so in one line. Quit Tessellate stops the app and its server properly, so "
@@ -699,17 +681,18 @@ MORE_TOPICS: list[dict] = [
         "keywords": (
             "health", "is my notebook ok", "integrity", "integrity check", "corrupt",
             "corruption", "last backup", "last error", "data folder size", "how big",
-            "is it healthy", "check the database",
+            "is it healthy", "check the database", "speed", "slow", "how fast", "speed budget",
         ),
         "body": (
             "Settings, About, Health says how the notebook is, each line dated: "
             "the last backup and when it was taken, the data folder's size, Files on disk (a bar of the notebook, attached files, pictures, backups and optional features), what "
             "is running now, the last error in the log, and Integrity, whose "
             "Check now has the database check itself and counts the search index "
-            "beside your notes. The palette's Health goes straight there. The "
+            "beside your notes. Speed's Check now times this notebook's searches, "
+            "lists, boards and documents against the limits the app is held to, "
+            "with this page's first paint. The palette's Health goes straight there. The "
             "app also gives the notebook file a quick check each time it starts, "
-            "and if that fails it says so and points to the newest backup in "
-            "Settings, Import & export."
+            "and if that fails it says so and points to the newest backup in Settings, Import & export."
         ),
         "badge": {"label": "About", "section": "about"},
     },
@@ -775,9 +758,12 @@ MORE_TOPICS: list[dict] = [
             "that made it. Under it, what finished in the last half hour says how "
             "it ended, how long it took and when, with its lines. While anything runs, the status bar's job slot says how "
             "many and names the newest. Open Activity from it, its agent runs count, the chat's ⋯ menu (Activity and past runs), or the "
-            "palette (Activity). Its two tabs carry a glyph and a count, and each part is a card "
-            "headed by a glyph and a title. Drag its head to move the panel; it stays on screen, remembers where you left it, and a double-click on the head puts it back. Its Agent runs tab lists each run this session "
-            "with its steps, and the log is in its menu. Stop the model, in the "
+            "palette (Activity). Its three tabs carry a glyph and a count, and each part is a card "
+            "headed by a glyph and a title. Drag its head to move the panel; it stays on screen, remembers where you left it, "
+            "and a double-click on the head puts it back. Its Agent runs tab lists each run this session "
+            "with its steps, and the log is in its menu. Its History tab lists every run "
+            "since the app started, with what started it (you, a schedule, start-up or an event), "
+            "when, how long it took, how it ended and why. Stop the model, in the "
             "menu and in Settings, Models, stops any answer "
             "and unloads the model from memory (Ollama drops it at once; the chat's Stop reaches the model too); a server "
             "this app did not start keeps its own model, and the message says so."
@@ -824,8 +810,7 @@ MORE_TOPICS: list[dict] = [
             "words to expect", "embedding model", "embedding models", "languagetool", "java",
         ),
         "body": (
-            "Dictation model size runs from "
-            "Tiny (fastest) to Medium (most accurate); each size says whether it "
+            "Dictation model size runs from Tiny (fastest) to Medium (most accurate); each size says whether it "
             "is on this computer, a size that is not downloads the first time "
             "you dictate with it (choosing it asks first, and nothing downloads "
             "until then), and Remove this size frees the disk. Skip silence before "
@@ -900,19 +885,19 @@ MORE_TOPICS: list[dict] = [
             "needed, and merging keeps every tag and bins the rest. Import "
             "markdown files or a folder (Obsidian frontmatter is understood; a "
             "preview lists the files first, so you can untick any), "
-            "or a PDF, Word file or slide deck, one note per chapter or slide. "
+            "or a PDF, Word file or slide deck, one note per chapter or slide (once installed). "
             "The four import groups (Import markdown, Import a document, Import "
-            "from another app, Web clipper) are folded: press a heading to open "
-            "it, and the ? beside it opens it too. "
+            "from another app, Web clipper) are folded: press a heading to open it, and the ? beside it opens it too. "
             "To keep a file whole as a document you can edit instead, open "
             "Library, Documents, the more menu, Import a file as a document. "
             "Backups: Back up now, and how many to keep; one is also taken "
             "each day the app starts. Restore first says how many notes and "
             "documents the backup holds against now, and snapshots first, so even a "
             "restore can be undone. A line above the list gives the schedule, when "
-            "it last ran and whether that worked, and when the next is due; in the "
+            "it last ran and whether that worked, and when the next is due (the "
+            "Dashboard's Backups card, added from Edit layout, shows the last backup and the next due, with a Backup settings button); in the "
             "desktop app, Also copy each backup to sends a second copy to a folder "
-            "you choose, such as an external drive. Each backup row says when in words, marks "
+            "you choose, such as an external drive (the desktop app asks once on first run). Each backup row says when in words, marks "
             "the newest Latest, and says what made it (the daily backup, Back "
             "up now, before an update or a restore), its size and whether it "
             "was checked. App cache, at the bottom: Clear app cache "
@@ -935,8 +920,7 @@ MORE_TOPICS: list[dict] = [
             "Density, Zoom and the companion's size, marked On this device, are "
             "kept only on the device you set them on (a phone and a computer "
             "each have their own zoom); the rest, your colours and fonts "
-            "included, are kept in your notebook and follow you to every "
-            "browser you sign in from. Settings, "
+            "included, are kept in your notebook and follow you to every browser you sign in from. Settings, "
             "Import & export, Your settings: Export settings saves every setting "
             "as one .json file (no notes in it); Import settings reads one back, "
             "applies each setting it can, adds its skills, personas and templates "
@@ -975,18 +959,19 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Find anything (Ctrl+P, or the magnifying glass in the status bar) searches notes, "
-            "files, documents, chats and actions in one box as you type: Enter opens "
-            "the top result, the arrows move, Esc closes, and the star keeps the "
+            "files, documents, chats and actions in one box as you type (the Notes sidebar has its own \"Search everything\" field: Enter opens it with your words): Enter opens "
+            "the top result (a chat opens at the turn that holds your words), the arrows move, Esc closes, and the star keeps the "
             "search as a row under Saved searches in the Notes sidebar. Sort has Best "
             "match, Group by category (a note under its category, the rest under "
-            "their kind), Newest first and Oldest first. Its '?' lists "
+            "their kind), Newest first and Oldest first. Inside a note you are writing, Ctrl+F finds in that note, "
+            "Ctrl+H adds a replace field, F3 steps to the next match and Esc closes the panel. Its '?' lists "
             "the operators. The kind chips under the box scroll sideways when they do "
             "not fit: a thin bar on a mouse or trackpad, an arrow at the end that has "
             "more, a swipe on touch. It lists the command "
             "palette's actions too, so \"dark\" finds Toggle light/dark, after the "
             "notes and files. The command palette (Ctrl+K) sends what you type "
             "here: its last row, Search everything for, opens this box with "
-            "the words already searched. As you type it suggests your recent searches, "
+            "the words already searched. Typing a note, a meeting or a search in plain words (note: buy clay, new meeting with Sam) adds a matching Do it row. As you type it suggests your recent searches, "
             "then note titles, tags and categories, with the best match in grey: Tab or "
             "Right takes it, and Settings, General, Search turns it off."
         ),
@@ -1027,8 +1012,7 @@ MORE_TOPICS: list[dict] = [
             "press Random theme for a whole theme at random, save and switch your own, or Export look and Import look to move one between devices as a JSON file (an import skips what it cannot read and says which, with Undo). Theme & "
             "colour: Palette (Mix palette, accent and density picks those three at random, with Undo), Mode (light, dark or system), Accent colour or a "
             "custom one (a colour a button's words cannot be read on is "
-            "offered at the nearest shade that can), Page background, and "
-            "Build a scheme from one colour. "
+            "offered at the nearest shade that can), Page background, and Build a scheme from one colour. "
             "Typography & layout: Text size, Font (System, Serif, Mono, Arial, "
             "or Readable, the Atkinson Hyperlegible face), Density, Line spacing and Line width (Tight, Normal or Roomy, and Narrow, Standard or Wide, for notes and documents you read), Corner rounding, "
             "Zoom, Border style and Shadow intensity (Text size, Density and Zoom "
@@ -1043,8 +1027,7 @@ MORE_TOPICS: list[dict] = [
             "tab's sliding marker, even with Motion off bar a menu's spring and "
             "its rows arriving in turn; off makes them instant) with Reveal "
             "replies under it (a reply no model wrote rises into place). Advanced has "
-            "Custom CSS. Ctrl+Shift+L "
-            "switches light and dark from anywhere."
+            "Custom CSS. Ctrl+Shift+L switches light and dark from anywhere."
         ),
         "badge": {"label": "Appearance", "section": "appearance"},
     },
@@ -1077,8 +1060,8 @@ MORE_TOPICS: list[dict] = [
             "phone menu", "app menu",
         ),
         "body": (
-            "On a phone the tabs are a bar along the bottom: Dashboard, Notes, "
-            "Chat, Library and More, last. More opens a sheet: Graph, Timeline "
+            "On a phone the tabs are a bar along the bottom: Dashboard (captioned Home "
+            "under 480 pixels wide), Notes, Chat, Library and More, last. More opens a sheet: Graph, Timeline "
             "and Reminders first, then Ask the agent, Commands, Guide, Agent "
             "activity while the agent runs, and Settings. More is lit while one "
             "of its pages is showing, and carries the count of reminders due. "
@@ -1108,8 +1091,7 @@ MORE_TOPICS: list[dict] = [
             "finds a setting by any word in it or by what it does, with words "
             "that mean the same (\"night\" or \"darker\" finds the theme, "
             "\"battery\" the battery-efficient mode, \"back up\" Backups, "
-            "\"the little guy in the corner\" the companion, and a slip such as "
-            "\"chnage pasword\" the password), and "
+            "\"the little guy in the corner\" the companion, and a slip such as \"chnage pasword\" the password), and "
             "lists the matching settings under it, each opening where it sits; with "
             "an embedding model on (Settings, Search and index), up to three more found by "
             "meaning follow under Close in meaning. A long section lists its "
@@ -1127,7 +1109,7 @@ MORE_TOPICS: list[dict] = [
             "auto-lock", "auto lock", "lock timeout", "lock setting", "change my password", "reset password",
             "other devices", "on my phone", "another computer", "sessions",
             "lock everywhere", "re-encrypt", "new key", "rotate key",
-            "recovery key", "make a recovery key",
+            "recovery key", "make a recovery key", "accounts", "signing in", "single-user",
         ),
         "body": (
             "Settings, Account & security. Signing in: ask for a password when "
@@ -1136,26 +1118,23 @@ MORE_TOPICS: list[dict] = [
             "always with your password, over https on port 8443, and only on "
             "networks you trusted (the wifi icon in the status bar, Alt+L). "
             "Ask before a new device signs in holds one until you Allow; "
-            "Allowed devices have Remove. Loosening "
-            "needs your password. The first "
+            "Allowed devices have Remove. Loosening needs your password. The first "
             "visit warns that the certificate is not trusted: compare its "
             "SHA-256 fingerprint with the one under the switch before you "
-            "continue, and Regenerate certificate makes a new one. Trust this certificate on your phone downloads it, and its ? says how to install it on iPhone and Android. If this computer's address changes, the app makes a new certificate straight away. Change your password (private "
+            "continue. Trust this certificate on your phone installs it once (its ? has the steps); Regenerate certificate makes a new one. Also allow plain http is off: on, anyone on the Wi-Fi can read your password and sign-in cookies. Change your password (private "
             "notes move across; a new one needs at least 8 characters, and an "
             "easy one gets a warning). Re-encrypt private notes (Settings, Account & security) makes "
             "a new encryption key and moves every private note onto it, so an old "
             "backup stops opening them; every other session is signed out. Sessions: Auto-lock when idle, from 5 minutes "
             "to 12 hours, and Lock everywhere now; the lock in the top bar "
-            "locks at once. "
-            "Recovery key: Make a recovery key (or Replace it) "
+            "locks at once. Recovery key: Make a recovery key (or Replace it) "
             "asks your password and shows a key once, to copy or download and "
             "keep away from this computer; the old one stops working. Forgot "
             "your password? on the lock screen, on this computer only, has two "
             "paths: the recovery key and a new password keeps private notes "
             "and hands you a new key; I don't have it asks for a six-digit code Tessellate prints in its terminal or log (ten minutes, one use) and then resets the password like "
             "python -m tessellate --reset-password, which keeps ordinary notes, "
-            "documents, boards and settings, leaves private notes sealed for "
-            "good, and turns other devices off."
+            "documents, boards and settings, leaves private notes sealed for good, and turns other devices off."
         ),
         "badge": {"label": "Account & security", "section": "account"},
     },
@@ -1163,7 +1142,7 @@ MORE_TOPICS: list[dict] = [
         "id": "model-bench",
         "keywords": (
             "model bench", "test my models", "which model is best", "compare models",
-            "best model for my notes", "benchmark", "try my models",
+            "best model for my notes", "benchmark", "try my models", "model chosen at start",
         ),
         "body": (
             "Settings, Models, Test my models runs your installed models on your "
@@ -1177,7 +1156,10 @@ MORE_TOPICS: list[dict] = [
             "in chat. Stop ends a run, and a stopped run makes no "
             "recommendation. It needs at least six filed notes, runs entirely on "
             "this computer, and can be switched off in Settings, What it "
-            "learned, What may run, Model bench."
+            "learned, What may run, Model bench. When the stored chat model is "
+            "not installed, the first launch picks the largest one that is, and "
+            "says so once: which chat, background and picture models it chose "
+            "and why, with Change, which opens Settings, Models."
         ),
         "badge": {"label": "Test my models", "section": "models", "target": "bench-box"},
     },
@@ -1214,7 +1196,9 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, Import & export, Web clipper has a bookmark called Clip to "
-            "Tessellate (typing clipper in the command palette opens it). Drag it to your browser's bookmarks bar (or press Copy the "
+            "Tessellate, in three numbered steps (typing clipper in the command palette, "
+            "or the Web panel's menu, Clip a page from your browser, opens it; Try it on a sample "
+            "shows the clip window without making the bookmark first). Drag it to your browser's bookmarks bar (or press Copy the "
             "bookmark and make a bookmark with it as the address). On any page, "
             "press it: a small Tessellate window opens beside the page with its "
             "title and address, and Save as a note keeps the page's main text, or "
@@ -1231,6 +1215,7 @@ MORE_TOPICS: list[dict] = [
         ),
         "badge": {"label": "Web clipper", "section": "data", "target": "web-clip-box"},
     },
+    ASSISTANT_BROWSER,
     {
         "id": "import-apps",
         "keywords": (
@@ -1244,8 +1229,7 @@ MORE_TOPICS: list[dict] = [
             "From Obsidian (choose the vault folder), From Evernote (choose the "
             ".enex files you exported), From Apple Notes (choose the folder an "
             "exporter app wrote, one HTML, Markdown or text file per note) and "
-            "From a Tessellate folder (the zip Export notebook folder writes, every "
-            "field back as it was). "
+            "From a Tessellate folder (the zip Export notebook folder writes, every field back as it was). "
             "Choosing opens a preview: every note it found with its first words "
             "and a tick (a note already here starts unticked), Select all or none, "
             "then Import N. Closing it imports nothing. After the import, the "
@@ -1261,8 +1245,7 @@ MORE_TOPICS: list[dict] = [
             "Every import keeps a report of what it read, wrote, skipped and found "
             "already here, each skipped file named with why: See the report when it "
             "ends, or Report in the Activity panel. "
-            "A long import shows in the Activity panel with Stop; the notes made "
-            "before Stop stay."
+            "A long import shows in the Activity panel with Stop; the notes made before Stop stay."
         ),
         "badge": {"label": "Import from another app", "section": "data", "target": "import-app-box"},
     },
@@ -1278,8 +1261,7 @@ MORE_TOPICS: list[dict] = [
             "Library's Boards & maps, What it learned and the advanced response "
             "settings until you want them. Nothing is turned off: every hidden "
             "place still opens from the command palette (Ctrl+K), and reminders "
-            "still ring. It is remembered on this device; turn it off in the "
-            "same place to bring the tabs back."
+            "still ring. It is remembered on this device; turn it off in the same place to bring the tabs back."
         ),
         "badge": {"label": "Simple mode", "section": "general", "target": "simple-mode-box"},
     },
@@ -1325,7 +1307,8 @@ MORE_TOPICS: list[dict] = [
             "the top answers from the same counts with no model: try Summarise my "
             "month, What do I use most? or Am I writing more than last month?, or ask "
             "how many notes you wrote in July, or when you wrote your first or newest note. Clear (shown once there is an answer) empties the box. This week compares notes made, words "
-            "written and reminders done since Monday with the whole of last week. "
+            "written and reminders done since Monday with the whole of last week, and "
+            "offers one feature you have not used lately, a different one each week. "
             "Open it from the Statistics button under the Dashboard's Activity "
             "heatmap (or a click on the heatmap), the This week card's All "
             "statistics, or Statistics in the command palette (Ctrl+K). Ask "
@@ -1353,13 +1336,11 @@ MORE_TOPICS: list[dict] = [
             "that box. Sum takes a sum typed or keyed (12 * (3 + 4), 15% of "
             "80, 5 km to miles), shows a preview as you type and says how it "
             "read it; Enter or = keeps it in History. Scientific adds trig, logs, powers, roots, a "
-            "factorial, pi and e, Degrees or Radians and a memory (MC, MR, "
-            "M+, M-), worked out with no model. "
+            "factorial, pi and e, Degrees or Radians and a memory (MC, MR, M+, M-), worked out with no model. "
             "Each answer has Copy, and each tab has a History under "
             "its fields (the last twenty, kept on this device): press a row to "
             "put it back in the fields, or Copy it, Edit it (the next keep "
-            "replaces that row) or Remove it; Clear empties the list and Undo "
-            "brings it back. "
+            "replaces that row) or Remove it; Clear empties the list and Undo brings it back. "
             "Every tab ends in the same row: a line saying where Insert writes, "
             "then Copy, Insert as equation (Sum and Units; the sum with its "
             "result as an equation) and Insert. When the dialog was opened from "
@@ -1367,15 +1348,12 @@ MORE_TOPICS: list[dict] = [
             "and Copy is the way out. The keypad is one Tab stop: the "
             "arrow keys move around it. Units picks a kind (length, "
             "weight, currency and more), an amount and two units, with a swap "
-            "button; currency rates are set by hand and dated, not today's rate. "
-            "Time zone takes a time and two places (09:00, London, Tokyo), "
-            "offline. "
+            "button; currency rates are dated, set in Settings, Search and index. "
+            "Time zone takes a time and two places (09:00, London, Tokyo), offline. "
             "The Equation tab is the equation editor (see Equation editor): when "
-            "an equation is made of numbers, its value is shown under it, as in "
-            "Sum. The arrow keys, Home and End move "
+            "an equation is made of numbers, its value is shown under it, as in Sum. The arrow keys, Home and End move "
             "between the tabs. The Dashboard's Calculator widget draws "
-            "Sum and Units on the page, with Copy but no Insert; Convert is "
-            "Units alone."
+            "Sum and Units on the page, with Copy but no Insert; Convert is Units alone."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     },
@@ -1431,8 +1409,9 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "A private space seals everything in it with your vault password, "
-            "as a private note is: its notes, documents and boards. Turn on "
-            "Private in New space, or in Edit space (the pencil beside a space "
+            "as a private note is: its notes, documents and boards, and on disk "
+            "the bytes of its recordings, library pictures and note files. Turn on "
+            "Private in New space, or in Edit space (Ctrl+K, Rename space, or the pencil beside a space "
             "in the picker); turning it on asks once with the count of what "
             "gets sealed. A locked private space shows its name with a lock and "
             "nothing else: its notes, documents and boards are out of search, "
@@ -1452,6 +1431,8 @@ MORE_TOPICS: list[dict] = [
             "private note while it is locked. A locked private space cannot "
             "be deleted or brought back with Undo. An export leaves it out "
             "unless it is unlocked and you ask, and backups keep it encrypted. "
+            "Its recordings and files are read in the background while it is "
+            "open; its pictures only when you press Read again. "
             "New notes start private (Account & security, off by default) seals "
             "each new note from its first save, unfiled and unindexed. Make all "
             "notes private, beside it, locks every ordinary note after a confirm, "
@@ -1468,8 +1449,7 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "The Clock is one window for timers, a stopwatch and alarms. Chat opens "
-            "it for \"set a timer for 25 minutes\". Open it "
-            "from the command palette (Ctrl+K): Start a timer, Start a "
+            "it for \"set a timer for 25 minutes\". Open it from the command palette (Ctrl+K): Start a timer, Start a "
             "stopwatch or Set an alarm, or from the \"/\" menu in Chat, or by "
             "pressing the timer chip in the status bar, which opens the panel "
             "and never stops the clock. Type a length in the palette, such as "
@@ -1487,8 +1467,7 @@ MORE_TOPICS: list[dict] = [
             "Dashboard's Clock widget (Customise, Widgets) draws the same tabs "
             "on the page, over the same running clocks; the Stopwatch widget "
             "is the stopwatch alone (Start, Pause, Lap, Reset, with the laps "
-            "listed) and the Alarm widget is the alarm alone (a time and a "
-            "label, kept as a reminder). The "
+            "listed) and the Alarm widget is the alarm alone (a time and a label, kept as a reminder). The "
             "Dashboard's Focus timer is a separate ring timer: 5, 15, 25, 50 or "
             "60 minutes, or type any length from 1 to 180 (minus and plus step "
             "one minute below 10 and five above), a chime at the end, Breaks, "
@@ -1540,8 +1519,7 @@ MORE_TOPICS: list[dict] = [
             "the dashboard as a quick link (Quick access, Customise). "
             "The contents on the left jump to a group, the search box keeps only "
             "the topics that hold every word you type or what the words mean "
-            "(\"trash\" keeps the bin's topic), those whose name holds them "
-            "first, and the printer button "
+            "(\"trash\" keeps the bin's topic), those whose name holds them first, and the printer button "
             "prints what is shown (or saves it as a PDF). It is made from the "
             "Guide's own topics, so the two never disagree. What changed in each "
             "version is under Settings, About, What's new."
@@ -1569,8 +1547,7 @@ MORE_TOPICS: list[dict] = [
             "under the captions; the note keeps what was said. Keep the audio of live "
             "captions (off until you turn it on, in Settings, General, Microphone) makes Stop "
             "save the audio too, in Library, Recordings, with the lines as its transcript. "
-            "While a voice note records, the same "
-            "captions write its words into the dialog as you speak, and the "
+            "While a voice note records, the same captions write its words into the dialog as you speak, and the "
             "full transcript replaces them after. Captions need the Live captions "
             "bundle: Settings, Packages, Install on Live captions fetches the speech "
             "engine and a 32 MB English model in one click, and the first caption "
@@ -1622,8 +1599,7 @@ MORE_TOPICS: list[dict] = [
             "(a different passphrase) is counted and left alone. A notebook folder copied to another computer has the "
             "same sync id and is refused, and so is a second copy writing the same file in the folder: on one copy, press "
             "Make a new sync id (Settings, Import & export, Sync between computers; computers paired with it pair again), "
-            "then sync again. "
-            "The last-synced line under the group says when and which way."
+            "then sync again. The last-synced line under the group says when and which way."
         ),
         "badge": {"label": "Import & export", "section": "data"},
     },
@@ -1640,8 +1616,7 @@ MORE_TOPICS: list[dict] = [
             "time, counted the way wc counts. With nothing selected it counts "
             "the whole editor you were in. The Capture box and a document also "
             "show a running count as you type; a document leaves out its "
-            "Markdown marks, code and comments, and so matches its Document "
-            "statistics."
+            "Markdown marks, code and comments, and so matches its Document statistics."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },
@@ -1654,14 +1629,19 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Select a passage in a note, a document or a reading and run "
             "Translate this from the command palette (Ctrl+K): it turns "
-            "English into Spanish on this computer, with no model, in about a "
+            "English into Spanish (or French, German, Italian or Portuguese, and "
+            "back) on this computer, with no model, in about a "
             "second, and Copy or Replace the selection puts it to use. With "
             "nothing selected it takes the whole editor you were in. It needs "
             "Translate offline, a 27 MB download in Settings, Packages "
             "(Languages); until then the row says so and opens that page. "
+            "Each other language, and Spanish back into English, is a "
+            "translation package of its own, or all at once with the More translation languages bundle. "
             "In a document, a flagged word's Translate this passage uses it "
             "too once installed, and asks your model in the chat before. "
-            "Other languages: the Writing room translates with your model."
+            "With more than one language pair installed the sheet shows a "
+            "picker; each pair after the first is a language package (French, German, "
+            "Italian, Portuguese). Other languages: the Writing room translates with your model."
         ),
         "badge": {"label": "Packages", "section": "extras"},
     },
@@ -1695,8 +1675,7 @@ MORE_TOPICS: list[dict] = [
             "Shortcut key, on macOS a Shortcuts action, on Linux a custom keyboard "
             "shortcut. Pressing the key over any app opens a one-line box on the "
             "Tessellate that is already running; Enter saves the note, filed like "
-            "any other, and the box closes. On a phone, Share to Tessellate does "
-            "the same."
+            "any other, and the box closes. On a phone, Share to Tessellate does the same."
         ),
         "badge": {"label": "Capture from anywhere", "section": "shortcuts", "target": "capture-anywhere-box"},
     },
@@ -1716,8 +1695,7 @@ MORE_TOPICS: list[dict] = [
             "launcher finds its usual port taken it uses the next free one, "
             "so a copy left running in the background is found here. Only "
             "copies that are really running are listed: a leftover from a "
-            "copy that crashed is removed when the list opens, and Shut down "
-            "on one just clears it."
+            "copy that crashed is removed when the list opens, and Shut down on one just clears it."
         ),
         "badge": {"label": "Running copies", "section": "about", "target": "running-copies-group"},
     },
@@ -1737,8 +1715,7 @@ MORE_TOPICS: list[dict] = [
             "same app, still served by the copy running on this computer. When "
             "that copy is not running, the installed app shows a page saying "
             "Tessellate is not running on this computer, with a Retry button, "
-            "never an empty notebook: open Tessellate from the Start menu or "
-            "the launcher, then press Retry."
+            "never an empty notebook: open Tessellate from the Start menu or the launcher, then press Retry."
         ),
         "badge": {"label": "Install as an app", "section": "about", "target": "about-install"},
     },
@@ -1834,8 +1811,9 @@ TOPIC_META: dict[str, dict] = {
     "running-copies": {"title": "Running copies", "path": "Settings, About, Running copies", "target": "running-copies-group"},
     "storage": {"title": "Where your data lives", "path": "Settings, Import & export"},
     "websearch": {"title": "Web search", "path": "Settings, Web search"},
+    "assistant-browser": ASSISTANT_BROWSER_META, "mcp-links": MCP_LINKS_META,
     "privacy": {"title": "Privacy", "path": "Settings, Privacy"},
-    "undo-bin": {"title": "Undo and the bin", "path": "the bin: the Library's Include the bin, or Ctrl+Z right after"},
+    "undo-bin": {"title": "Undo and the bin", "path": "the bin: the Library's Include the bin, or Ctrl+Z right after (the app's Undo lasts for the session)"},
     "autonomous": {"title": "Autonomous background AI", "path": "Settings, Background tasks"},
     "guide": {"title": "Atlas, the guide", "path": "Status bar, the compass (Ctrl+Shift+H)"},
     "command-palette": {"title": "The command palette", "path": "Ctrl+K"},
@@ -1998,6 +1976,7 @@ TOPIC_META: dict[str, dict] = {
     "filing-settings": {"title": "Filing switches, and asking when unsure", "path": "Settings, Background tasks; Capture, the Filing options menu"},
     "suggested-tags": {"title": "Suggested tags", "path": "A note's card"},
     "tag-manager": {"title": "Managing tags", "path": "Notes tab, the ... menu, Manage tags"},
+    "note-groups": {"title": "Groups, and a note in more than one category", "path": "A note's category chip, then Add to a group or Also file under"},
     "tidy": {"title": "Tidy: reviews with no AI", "path": "Notes tab, the broom in the dock"},
     "manage-categories": {"title": "Managing categories", "path": "Notes tab, the Categories head in the sidebar"},
     "note-history": {"title": "A note's history", "path": "A note's menu, History"},
@@ -2041,7 +2020,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "write-with-atlas", "translate", "translate-offline", "extract-notes", "voice", "live-captions", "audio-overview", "folder-sync", "meetings",
     )),
     ("Filing, tags and categories", (
-        "tags-categories", "filing", "filing-settings", "suggested-tags", "tag-manager", "manage-categories", "tidy",
+        "tags-categories", "filing", "filing-settings", "suggested-tags", "tag-manager", "manage-categories", "note-groups", "tidy",
     )),
     ("Asking Atlas", (
         "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "time-and-recency", "notebook-questions", "studyhelp",
@@ -2072,11 +2051,11 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "statusbar", "companion", "companion-travel", "companion-remarks", "companion-habits", "companion-activities", "companion-throw", "atlas-look", "faces",
     )),
     ("Models and the AI", (
-        "models", "what-is-atlas", "model-downloads", "model-bench", "tools-setting", "autonomous", "websearch",
+        "models", "what-is-atlas", "model-downloads", "model-bench", "tools-setting", "mcp-links", "autonomous", "websearch", "assistant-browser", "searxng",
         "search-index", "search-engine-moved", "packages", "package-models", "spelling-packs",
     )),
     ("Privacy and your data", (
-        "privacy", "security", "encryption", "lock", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-apps", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",
+        "privacy", "security", "encryption", "lock", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-apps", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",
     )),
     ("Settings and support", (
         "profile", "general-settings", "desktop-companion", "desktop-companion-moods", "updates", "maintenance", "logs", "troubleshooting", "credits",
@@ -2118,8 +2097,8 @@ MORE_TOPICS.extend([
             (
                 "Your phone opens this computer's notebook over your own network: turn on Allow other "
                 "devices on this network (Settings, Account & security, Other devices), then open the "
-                "large address it shows (Copy is beside it, and QR code shows a code the phone's camera "
-                "opens; Other addresses folds the rest) on the phone and sign in with your password. On "
+                "large address it shows (Copy is beside it, and QR code opens it, Phone setup QR code "
+                "installs the certificate; Other addresses folds the rest) on the phone and sign in with your password. On "
                 "an iPhone, press Install the certificate on the lock screen, then, in the iPhone's own "
                 "Settings app, General, VPN and Device Management to install it and About, Certificate "
                 "Trust Settings to trust it; its ? has the steps. The phone's first sign-in waits until "
@@ -2238,12 +2217,13 @@ MORE_TOPICS.append({
     "badge": {"label": "Account & security", "section": "account"},
 })
 TOPIC_META.update({
+    "searxng": {"title": "SearXNG", "path": "Settings, Web search, SearXNG"},
+    "sign-in": {"title": "Signing in", "path": "Settings, Account & security, Signing in"},
     "address-names": {"title": "A name instead of localhost", "path": "Settings, Account & security, Address names"},
     "lan-networks": {"title": "Other devices and networks", "path": "The wifi icon in the status bar, or Settings, Account & security, Other devices"},
     "phone": {"title": "On your phone", "path": "Settings, Account & security, Other devices"},
     "two-computers": {"title": "Two computers", "path": "Settings, Import & export", "target": "sync-group"},
-    "settings-reset": {"title": "Resetting and moving your settings", "path": "Settings, Import & export, Your settings",
-                       "target": "settings-file-group"},
+    "settings-reset": {"title": "Resetting and moving your settings", "path": "Settings, Import & export, Your settings", "target": "settings-file-group"},
     "encryption": {"title": "What is encrypted", "path": "Settings, Account & security"},
     "delete-data": {"title": "Deleting your data", "path": "Settings, General, Bin"},
     "share-note": {"title": "Sharing a note", "path": "A note's menu, Download .md"},
@@ -2331,7 +2311,7 @@ MORE_TOPICS.extend([
             "active layer", "which layer", "layer new items go on", "layer to the front", "send layer to back", "duplicate a layer",
         ),
         "body": (
-            "The current layer, as in draw.io: in a board's sidebar, Layers, press a "
+            "The current layer, as in draw.io: in a board's sidebar, Layers (also Ctrl+K, Board layers), press a "
             "named layer's name and everything new (drawn, typed, pasted, imported "
             "or placed from the library) goes on it; the row is tinted while it is "
             "current. Press the name again, or its ⋯ menu's Stop drawing on it, "
@@ -2588,15 +2568,13 @@ MORE_TOPICS.extend([
         ),
         "body": (
             "Add a block: N, a shelf tile or Add; /diagram opens the builder in a document. "
-            "Picture opens first, "
-            "blocks at its left. List gives the blocks list the room instead; "
+            "Picture opens first, blocks at its left. List gives the blocks list the room instead; "
             "Source and Split show text; Ctrl+Z undoes "
             "either. Add shows the last shape you used: press it to add one, or press its arrow "
             "for every shape and its key. Connect to... on a block draws an "
             "arrow: pick a block, or type a new name to make it. Drag a block: "
             "another's top or bottom puts it before or after, its middle joins "
-            "them, a group's body takes it inside. A block's "
-            "connector reads Start to Next and its label. "
+            "them, a group's body takes it inside. A block's connector reads Start to Next and its label. "
             "The shape swatch picks it. A divider sizes the blocks and the picture (drag or "
             "arrows; Shift for more). Direction (a menu) turns the flow (... on a phone). An empty one lists "
             "three steps: Add a shape, Name it, Connect it. "
@@ -2608,14 +2586,11 @@ MORE_TOPICS.extend([
             "Keys "
             "on a block: arrows walk, Enter renames, N adds a Box, 1 to 9 the other shapes, Shift+N the last one, G adds a group, C or J joins, "
             "K colours, ? lists keys, Delete removes, Alt+Up and Alt+Down reorder, Alt+Right nests, Alt+Left lifts. "
-            "Suggest (... on a phone) starts one: "
-            "Templates (then Use this template), "
-            "From my notes "
+            "Suggest (... on a phone) starts one: Templates (then Use this template), From my notes "
             "and Describe it (a model; dimmed with none). A blank diagram becomes "
             "the suggestion; else blocks arrive as ghosts: "
             "Tab takes one, Shift+Tab lets it go, Enter adds those taken and "
-            "Escape drops them; Ctrl+Z undoes the whole addition. "
-            "Kind asks before it clears blocks. More: next topic."
+            "Escape drops them; Ctrl+Z undoes the whole addition. Kind asks before it clears blocks. More: next topic."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
     },
@@ -2634,7 +2609,7 @@ MORE_TOPICS.extend([
             "Fit stops at readable text (11 px) and the picture scrolls past it. In the picture an arrow key picks the box that way, reading aloud its name and arrows, and Shift with an arrow moves the picture. A tall chart in a wide pane offers Turn it sideways once; Direction is a menu of Down, Right, Up and Left, and Shift turns it back one step. "
             "[ and ] fold the list and the picture to a rail. On a phone, once there is an arrow (another kind: a block), Blocks list opens the list as a sheet. "
             "In Source, Tab indents and Shift+Tab takes it back, Escape leaves the text, Ctrl+Z steps the blocks' history, and a red line number is the line an error names; its note has Undo the last edit. Ctrl+Space lists words; Enter takes one. "
-            "In the bar Left and Right walk the buttons; the ... menu has the look, Save as PNG and Save to Library. On the picture Enter names the picked box, Shift+Enter adds a joined box and Alt+Enter a sister, Ctrl+D copies, Ctrl+A picks all, Delete removes, Ctrl+F or / finds by name, and a double press on empty space adds a box. "
+            "In the bar Left and Right walk the buttons; the ... menu has Look, Save as and Copy as. On the picture Enter names the picked box, Shift+Enter adds a joined box and Alt+Enter a sister, Ctrl+D copies, Ctrl+A picks all, Delete removes, Ctrl+F or / finds by name, and a double press on empty space adds a box. "
             "The New diagram window's Title names the document Done makes (blank dates it) and the files you export."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
@@ -2663,8 +2638,7 @@ MORE_TOPICS.extend([
         "body": (
             "Kind, in the Title row (first in the toolbar elsewhere), is a menu of Flowchart, Sequence, Mind map and Timeline, "
             "each with a small picture; one starts an empty diagram of that kind. Box this block (its ... menu) or Box them (picked blocks) "
-            "adds a group round. "
-            "Blocks draw flowcharts, mind maps, timelines and sequence diagrams: the source's "
+            "adds a group round. Blocks draw flowcharts, mind maps, timelines and sequence diagrams: the source's "
             "first word says which, and the bar offers that kind's blocks. A mind map has a branch "
             "and a leaf (B and N) under its centre; a second Branch in a row sits beside it. A timeline has a section, a period and an event "
             "(S, P and E), events inside their period. A sequence diagram has an actor, "
@@ -2679,7 +2653,7 @@ MORE_TOPICS.extend([
             "a head dragged sideways reorders, a drag from one lifeline to another adds a message, and the + at a gap opens the Add menu; "
             "from the keyboard, Insert in the blocks list adds a step under the selected one, + on the picture. "
             "A suggestion of its own kind arrives as ghosts to take; "
-            "one of another kind says so and is left out when the diagram has blocks, and replaces a blank one. Hand-drawn look, in the ... menu, sketches any; Clean look takes it back."
+            "one of another kind says so and is left out when the diagram has blocks, and replaces a blank one. Hand-drawn look, under Look in the ... menu, sketches any; press it again to take it back."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
     },
@@ -2715,8 +2689,8 @@ MORE_TOPICS.extend([
             "ask before dropping changes. On a board, double-click a diagram object. In Chat or Ask, "
             "a reply's diagram has Open as a diagram under it. "
             "Type ![[name]] in a note or a document to draw that diagram there, with a "
-            "line that opens it. The ... menu in the editor's bar has Save as SVG, Save as PNG, "
-            "Copy as picture, Copy as Mermaid and Copy as SVG. A diagram's Library card "
+            "line that opens it. The ... menu in the editor's bar has Save as (SVG, PNG) "
+            "and Copy as (Picture, Mermaid, SVG). A diagram's Library card "
             "has the same pictures in its menu; its page has Export in its head, and Download .mmd, in the ... menu, saves the text. Source, beside Cancel, shows "
             "the text with the picture; a diagram the blocks cannot draw, or one over 120 blocks, opens there. "
             "/diagram and a board's Insert list your diagrams, then New diagram: an empty builder whose Done embeds that file. "
@@ -2724,7 +2698,7 @@ MORE_TOPICS.extend([
             "On the last box, Tab adds a joined box; on any other, Tab moves on. Shift+Tab selects its source, F6 leaves the blocks and Ctrl+Enter keeps the diagram. "
             "The Keys button in its foot, or ? outside a text field, lists every key. "
             "On a phone, and in Sequence, Mind map and Timeline, the shapes are one Add button that opens a sheet of them; pinch to "
-            "zoom, drag to move, double tap to fit. Save to Library, in the ... menu "
+            "zoom, drag to move, double tap to fit. Save to Library, under Save as in the ... menu "
             "and on a diagram's corner beside Edit as blocks, keeps a copy as a diagram in the Library; "
             "a notice offers to replace the fence with a link, or to link a board's diagram to it; "
             "nothing changes until you press it. Attach a Library diagram to Chat and the model "
@@ -2796,8 +2770,7 @@ MORE_TOPICS.extend([
             "a slider and a number, sets how solid that colour is: the fill's for "
             "a Fill, the line's for a Border or line, the text's for text. "
             "Filled off keeps the fill's colour and Filled on brings it back; "
-            "From screen (where the browser has it) takes any colour on the screen. "
-            "Pick from the board is the "
+            "From screen (where the browser has it) takes any colour on the screen. Pick from the board is the "
             "eyedropper: the next click takes a colour instead of doing what it "
             "would, from a shape (its fill, or its border with Alt or Take a shape's border), "
             "a line, a text box or any colour button, and Escape stops it. A fill "
@@ -2861,6 +2834,7 @@ MORE_TOPICS.append({
     ),
 })
 TOPIC_META["find-a-place"] = {"title": "Finding where something is", "path": "Notes tab, Ask your notebook"}
+MORE_TOPICS.append(MCP_LINKS)
 MORE_TOPICS.append({
     "id": "nicknames",
     "title": "Calling Atlas by any name",
@@ -2936,7 +2910,7 @@ MORE_TOPICS.append({
         "Autocorrect fixes a clear typo, such as teh, as you finish the "
         "word, and puts back a missing apostrophe (havent, ive, dont, youre and the rest "
         "become haven't, I've, don't, you're; ill, id, cant and wont only where "
-        "the words around them say so), in the note boxes, the chat and Ask composers, the reminder boxes and the titles. "
+        "the words around them say so), in the note boxes, the chat and Ask composers, the reminder boxes (new and edit), the Atlas help chat, the editor's ask and rewrite lines, a bookmark's title and note, memories, skill and template descriptions and the titles. "
         "The corrected word is underlined for five seconds: rest the pointer on "
         "it or click it for a small menu to keep it, put back what you typed, "
         "or edit the word (a document gets the same underline), "
@@ -2944,8 +2918,7 @@ MORE_TOPICS.append({
         "the toast carries Undo too. A word you put back is left alone for the "
         "rest of the session, and a word in your dictionary never changes. It "
         "never runs in code, links, tags or search boxes. Turn it off in "
-        "Settings, General, Writing; a document has its own switch in the "
-        "editor's ... menu."
+        "Settings, General, Writing; a document has its own switch in the editor's ... menu."
     ),
     "badge": {"label": "General", "section": "general", "target": "pref-autocorrect"},
 })
@@ -3174,10 +3147,9 @@ MORE_TOPICS.append({
         "expand a diagram", "full screen diagram",
     ),
     "body": (
-        "A flowchart's ... menu sets how arrows are drawn (Straight lines, Curved lines, "
-        "Stepped lines, Usual lines) and how far apart the blocks sit (Compact, Roomy, "
-        "Normal spacing). Both are kept in the diagram's own text as front matter and Undo "
-        "takes them back; the picture is then drawn by the dagre layout. Wrap long lines, in the ... menu or by the Wrap button beside Source, folds long Source lines onto the next row and hides their numbers. A diagram's page "
+        "A flowchart's ... menu sets how arrows are drawn (Lines: Straight, Curved, Stepped) "
+        "and how far apart the blocks sit (Spacing: Compact, Roomy); the chosen row is ticked and pressing it again goes back to the usual. Both are kept in the diagram's own text as front matter and Undo "
+        "takes them back; the picture is then drawn by the dagre layout. Wrap long lines, under Look in the ... menu or by the Wrap button beside Source, folds long Source lines onto the next row and hides their numbers. A diagram's page "
         "menu keeps Download or print, Connections and History, and leaves out the "
         "writing switches, Read aloud and Extract notes. Export, beside Picture, List and "
         "Source, saves it as a PNG or an SVG, or copies it as a picture, as Mermaid or as SVG. "
@@ -3224,8 +3196,7 @@ MORE_TOPICS.append({
         "board's text or the Chat box, from a document's Insert menu, or with "
         "Alt+= there and in the Ask box, or Ctrl+K, Insert equation, each over "
         "the box you were in; Ctrl+K, Calculator and equations opens the same "
-        "dialog on Sum, and the shortcuts list has it under Tools. The "
-        "equation is drawn as it will read, with "
+        "dialog on Sum, and the shortcuts list has it under Tools. The equation is drawn as it will read, with "
         "dotted boxes where things go: click a box to fill it, Tab goes to the "
         "next one and the arrows move through the equation. Backspace in an "
         "empty box selects its whole structure, and a second removes it. Type it plainly: "
@@ -3233,8 +3204,7 @@ MORE_TOPICS.append({
         "as \\frac or \\alpha turns into the symbol as you type it. The "
         "palette inserts the structures Word offers (fraction, script, "
         "radical, integral, large operator, bracket, function, accent, limit "
-        "and log, operator, matrix), braces and labelled arrows, common "
-        "formulas and symbols: Greek in "
+        "and log, operator, matrix), braces and labelled arrows, common formulas and symbols: Greek in "
         "lower and upper case, operators, relations, arrows, sets and logic, "
         "calculus and function names; a selection goes into the first box. The "
         "LaTeX button shows the same equation as raw TeX to edit directly, and "
@@ -3246,8 +3216,7 @@ MORE_TOPICS.append({
         "the sentence, Display on its own line; Ctrl+Enter inserts, and with no "
         "box behind the dialog Insert is off and Copy copies the equation. An "
         "equation made of numbers shows its value under the field. It writes "
-        "TeX between dollar signs, so the note stays plain text. On a touch "
-        "screen the field offers its own keyboard."
+        "TeX between dollar signs, so the note stays plain text. On a touch screen the field offers its own keyboard."
     ),
     "badge": {"label": "Library", "tab": "library"},
 })

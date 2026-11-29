@@ -558,6 +558,8 @@
           //: shut. The Sources panel still lists each page for the citations.
           if (event.ok && event.tool === "read_url") drawAnswerPanels(timeline.holder, [{ web: event.sources, read: true }]);
           if (event.ok && event.tool === "web_search") drawAnswerPanels(timeline.holder, [{ web: event.sources }]);
+          //: A browser tool opened or moved the page: the web panel shows the same page the model reads.
+          if (event.ok && /^https?:\/\//.test(event.panel_url || "") && event.tool !== "browser_read") ensureModule("webClip").then(() => { toggleWebPanel(true); openWebReader(event.panel_url); });
           status.textContent = "The model is making changes…";
           chatScrollToEnd();
         },
@@ -1063,7 +1065,7 @@
         for (const send of bubble.saving.splice(0)) send();
         loadConversationList();
       } catch {
-        toast(voiceLine("failed", "save this chat turn"), true);
+        toast(voiceLine("failed", "save this chat turn"), true, { action: ["Copy the answer", () => copyToClipboard(answerRaw)] });
       }
     },
     afterAnswer(t) {
@@ -2296,14 +2298,12 @@
     // Started before the bubble exists, the clock has to include the wait for
     // the first byte, which on a cold local model is most of it. `mountChatTimer`
     // gives it somewhere to draw a moment later.
-    clearInterval(chatTimerInterval);
     chatTimerStartedAt = performance.now();
-    chatTimerInterval = setInterval(paintChatTimer, 1000);
+    secondTick.add(paintChatTimer);
   }
 
   function stopChatTimer() {
-    clearInterval(chatTimerInterval);
-    chatTimerInterval = null;
+    secondTick.remove(paintChatTimer);
     // Taken off screen, not left showing: the answer is finished, and its
     // metadata line already carries the final duration. A live-looking counter above a
     // finished answer is the bug this replaced.
@@ -2925,7 +2925,7 @@
           return restoreFocusTo($("chat-input"));
         }
       } catch {
-        toast(voiceLine("failed", "delete that message"), true);
+        toast(voiceLine("failed", "delete that message"), true, { action: ["Try again", () => deleteChatTurn(assistantBubble)] });
         return;
       }
     }

@@ -152,6 +152,29 @@
     min-height: calc(max(2.75rem, 44px) + 4px + 2 * var(--header-pad-y) + 1px);
   }
 }
+/* --- the one row, kept again from 820 (L-world-class-106) ---------------
+   The Local chip (row 1641) took 42px more of the header after the fit above
+   was measured, and the strip wrapped again: the top bar was 100px, two rows,
+   from 820 to 875 (`scratchpad/ui-sweeps/shell-devibe-106.js`). Measured at
+   820: brand 28, space switcher 65, strip 438, header controls 259, plus
+   three 9.6px gaps and 32px of padding is 851px in 820. One spacing step off
+   the header's three gaps and the switcher's caret (the circles icon is the
+   button; its menu still opens on it and `aria-haspopup` still says so)
+   frees 50px: 56px, one row, with no target under 36px and the tabs still at
+   their 44px floor. The band is Phase 9's 820 to 1099.98 (no new width
+   query): the tighter gaps cost nothing wider, where the row has room. */
+@media (min-width: 820px) and (max-width: 1099.98px) {
+  header#top-bar {
+    column-gap: var(--space-2);
+  }
+  #top-bar .header-controls,
+  #top-bar .header-cluster {
+    gap: var(--space-1);
+  }
+  #space-switcher-btn .ph-caret-down {
+    display: none;
+  }
+}
 /* A count on a tab is a badge on its glyph, not a word beside it, wherever the
    strip is narrow enough to care (everything below 1100: band 2's icons, band
    3's small captions, band 4's five columns). In the flow it cost 31px of a
@@ -289,7 +312,10 @@ header#top-bar[data-scrolled="1"],
    step (`--ui-step`) apart, each sliding in a space-1 from the left. Half, not
    a whole one (the owner 2026-11-03, "that dropdown looks quite tall and
    empty"): at a full step the box had grown to its height with rows five to
-   eight still clear for up to 390ms; now the last row is in by 285ms. */
+   eight still clear for up to 390ms; now the last row is in by 285ms. No
+   `:not(.hidden)` on the menu: a shown menu starts its rows' animations
+   anyway, and `.hidden` before a `>` made every `hidden` toggle restyle the
+   toggled element's whole subtree (tests/test_hidden_invalidation.py). */
 @keyframes ui-row {
   from {
     opacity: 0;
@@ -341,16 +367,16 @@ header#top-bar[data-scrolled="1"],
 .help-popover {
   --menu-origin-x: var(--help-caret-x);
 }
-.action-menu:not(.hidden) > :nth-child(-n + 8) {
+.action-menu > :nth-child(-n + 8) {
   animation: ui-row var(--ui-base) var(--ease-out) backwards;
 }
-.action-menu:not(.hidden) > :nth-child(2){animation-delay:calc(var(--ui-step)*0.5)}
-.action-menu:not(.hidden) > :nth-child(3){animation-delay:calc(var(--ui-step)*1)}
-.action-menu:not(.hidden) > :nth-child(4){animation-delay:calc(var(--ui-step)*1.5)}
-.action-menu:not(.hidden) > :nth-child(5){animation-delay:calc(var(--ui-step)*2)}
-.action-menu:not(.hidden) > :nth-child(6){animation-delay:calc(var(--ui-step)*2.5)}
-.action-menu:not(.hidden) > :nth-child(7){animation-delay:calc(var(--ui-step)*3)}
-.action-menu:not(.hidden) > :nth-child(8){animation-delay:calc(var(--ui-step)*3.5)}
+.action-menu > :nth-child(2){animation-delay:calc(var(--ui-step)*0.5)}
+.action-menu > :nth-child(3){animation-delay:calc(var(--ui-step)*1)}
+.action-menu > :nth-child(4){animation-delay:calc(var(--ui-step)*1.5)}
+.action-menu > :nth-child(5){animation-delay:calc(var(--ui-step)*2)}
+.action-menu > :nth-child(6){animation-delay:calc(var(--ui-step)*2.5)}
+.action-menu > :nth-child(7){animation-delay:calc(var(--ui-step)*3)}
+.action-menu > :nth-child(8){animation-delay:calc(var(--ui-step)*3.5)}
 /* --- motion: the floating panels join the menu's recipe (INBOX 1415) -------
    Panels that hang off an opener and show by `.hidden` took no part in the
    fade and grow (audit: `animation: none`), so they take the same two rules.
@@ -551,9 +577,6 @@ header#top-bar[data-scrolled="1"],
 @media (max-width: 599.98px) {
   #tab-documents {
     --sidebar-toggle-size: 2.75rem;
-  }
-  #tab-documents #doc-view-seg button {
-    min-height: calc(2.75rem - 0.5rem);
   }
 }
 /* **The segment grows with its buttons, not past them** (INBOX 568, the
@@ -933,6 +956,48 @@ header#top-bar[data-scrolled="1"],
   .sheet-card:not(.sheet-card-corner) {
     max-width: 34rem;
     margin-inline: auto;
+  }
+}
+/* **A popup that is a form, a picker or a setting** (`<sheet-host>`, phone-shell.js;
+   WORLD_CLASS_PLAN 27.2). The host keeps the markup the `<dialog>` had and sits inside
+   the sheet's card, so the card is the box and the host only lays its content out:
+   no second background, margin or inset from the window. The card takes the width the
+   host names (`width: min(44rem, ...)` on its own class) and no more than the window;
+   below 600 the sheet is the window's width and the host's width gives way to it. */
+sheet-host {
+  display: block;
+}
+sheet-host[hidden] {
+  display: none;
+}
+.sheet-card.sheet-card-hosted,
+.sheet-card.sheet-card-panel {
+  width: fit-content;
+  max-width: 100%;
+  /* A form or a picker, not a glance: its Save is at the foot, so it gets the modal
+     card's own height (measured: 66dvh scrolled six of the thirteen at 390). */
+  max-height: 88dvh;
+  overflow-y: auto;
+}
+.sheet-overlay.sheet-hosted,
+.sheet-overlay.sheet-panel {
+  justify-content: center;
+}
+.sheet-card > sheet-host.space-dialog {
+  min-width: min(26rem, 100%);
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  background: none;
+}
+@media (max-width: 599.98px) {
+  .sheet-card.sheet-card-hosted,
+  .sheet-card.sheet-card-panel {
+    width: 100%;
+  }
+  .sheet-card > sheet-host.space-dialog {
+    width: auto;
+    min-width: 0;
   }
 }
 /* The title row: the name on the left, the one visible way out on the right
@@ -1878,6 +1943,14 @@ header#top-bar[data-scrolled="1"],
   width: 100%;
   min-height: var(--target-min);
 }
+/* A sheet has the height a popover does not: a long row wraps instead of ending in an ellipsis (the board's "More
+   board commands" had ten rows cut at 304px of a 356px sheet; menus.js, L-general-71). */
+.action-menu-card .action-menu .menu-item .ph-text {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 /* Reminders below 1100: the list is the page, and the add form is the sheet
    "New reminder" opens (`openReminderCompose`, app.js; the floating + below
    600, the dock's filled button above). While the form is on the page it is
@@ -2334,6 +2407,13 @@ header#top-bar[data-scrolled="1"],
   #tab-graph:has(.dock-fab) .graph-zoom {
     bottom: calc(var(--target-min) + var(--space-5));
   }
+  /* The zoom strip is a row now (L-world-class-351) and takes most of a
+     phone's width, so the legend stands on a line of its own above it, the
+     strip's height (a target, two `--space-1` and its edge) and a step up. */
+  #tab-graph:has(.dock-fab) .graph-legend-row {
+    bottom: calc(var(--target-min) * 2 + var(--space-5) + var(--space-1) * 2 + 2px + var(--space-2));
+    max-width: calc(100% - var(--space-3) * 2);
+  }
 }
 /* --- the Documents editor on a phone (INBOX 430) -----------------------------
    "On phone, the Documents editor's lower half is blank or cut off; rework
@@ -2361,7 +2441,6 @@ header#top-bar[data-scrolled="1"],
   #tab-documents .doc-back-label,
   #tab-documents .doc-ai-label,
   #tab-documents .doc-dock-status,
-  #tab-documents .doc-actions > .doc-toolbar-sep,
   #tab-documents .doc-hint,
   #tab-documents #doc-caret {
     display: none;
@@ -2382,8 +2461,19 @@ header#top-bar[data-scrolled="1"],
     justify-content: center;
     padding-inline: 0;
   }
-    #tab-documents #doc-view-seg > button {
+  #tab-documents .doc-actions,
+  #tab-documents .doc-view-cluster {
+    gap: var(--space-1);
+  }
+  /* Edit and Read are targets like the back and kebab beside them (measured
+     37.1x36 against 44x44): the well drops its padding so 44 fits inside it. */
+  #tab-documents #doc-view-seg {
+    padding: 0;
+  }
+  #tab-documents #doc-view-seg > button {
     padding-inline: var(--space-1) var(--space-2);
+    min-height: var(--target-min);
+    min-width: var(--target-min);
   }
     #tab-documents .doc-phone-bar {
     bottom: max(
@@ -2780,6 +2870,12 @@ header#top-bar[data-scrolled="1"],
   }
   .entry-meta.note-meta:not(.is-measuring) > .chip.is-icon {
     aspect-ratio: auto;
+    min-width: var(--target-min);
+  }
+  /* The "+N" is the same: a 24px chip's finger overhang ran 10px past its box
+     sideways (overlap.js, 390, L-world-class-36); the floor puts the target in
+     the box, as for the icons above. */
+  .entry-meta.note-meta > .note-meta-more {
     min-width: var(--target-min);
   }
   button.manage-cat-count {

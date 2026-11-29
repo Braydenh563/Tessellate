@@ -12,6 +12,7 @@ they live, because their wording is what a future session will search for.
 
 - [Built](#built)
 - [Partly built](#partly-built)
+- [Filed as LEDGER rows](#filed-as-ledger-rows)
 - [Where the rest stands](#where-the-rest-stands)
 - [From the audits](#from-the-audits)
 
@@ -105,6 +106,10 @@ they live, because their wording is what a future session will search for.
 - **Better agentic web search through chat.** `web_search` and `read_url` exist,
   with a SearXNG option. A research mode that plans several searches does not.
 
+## Filed as LEDGER rows
+
+These sixteen ideas are LEDGER rows L-world-class-172 to L-world-class-187
+(`docs/roadmap/LEDGER.md`), where they are sized and worked in order.
 ## Where the rest stands
 
 Checked against the app on 2026-11-14. Each idea is built, or has its place in
@@ -138,8 +143,9 @@ BACKLOG with the reason it waits.
 - A VS Code extension: BACKLOG, "A VS Code extension" (no purpose stated yet).
 - The status dot's error state can be reached: checked
   (L-world-class-184, `tests/test_ai_status_error_reachable.py`).
-- Streamline and optimise the backend and every AI interaction: standing work,
-  done through the perf ratchets and the deep-audit perf pass, not one item.
+- Streamline and optimise the backend and every AI interaction: closed as a
+  measured list of seven (L-world-class-185, HISTORY 2026-11-22); new work goes
+  through `tests/test_ai_wire_budget_185.py` and the perf ratchets.
 - "I wrote 'ai is cool' as a note and it was filed under sketches": checked
   (`tests/test_filing_ai_is_cool.py`).
 - `docs/index.html`'s text against the README: checked (L-world-class-187,

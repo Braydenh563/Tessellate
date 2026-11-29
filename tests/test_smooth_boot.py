@@ -148,7 +148,8 @@ def test_every_popup_has_one_way_in():
     which = ":where(.modal-overlay):not(.hidden),\n:where(.lock-overlay:not(#lock-overlay)):not(.hidden),\n:where(#palette-overlay):not(.hidden) {"
     assert block.count(which) == 1, "one rule for every overlay"
     flat = " ".join(block.split())
-    assert "@starting-style { opacity: 0; & > * { translate: 0 var(--space-2); scale: 0.985; }" in flat
+    # The cards are named by class, not `& > *` (2026-11-21, test_css_invalidation).
+    assert "@starting-style { opacity: 0; & > :where(.card), & > :where(.modal-card), & > :where(.sheet-card) { translate: 0 var(--space-2); scale: 0.985; }" in flat
     assert "var(--ui-base)" in block and "var(--ui-slow)" in block and "var(--ui-exit)" in block
 
 
@@ -226,4 +227,7 @@ def test_the_dashboard_shows_its_widgets_once_they_have_drawn():
     assert 'grid.classList.remove("dash-filling")' in render
     assert "return drawn;" in _fn(dash, "mountWidgetBody")
     assert "#dash-grid.dash-filling {" in CSS["08-consistency.css"]
-    assert ".then(() => window.dashSettled).then(lift, lift);" in _fn(JS, "curtainShell")
+    #: The curtain waits for the widgets through `dashShown`, which also holds
+    #: the hero line and first steps above the grid (L-world-class-879).
+    assert "window.dashShown = Promise.allSettled([settled, window.dashHeroDrawn, dashLine.steps]);" in render
+    assert ".then(() => window.dashShown || window.dashSettled).then(lift, lift);" in _fn(JS, "curtainShell")

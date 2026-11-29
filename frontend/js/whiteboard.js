@@ -1703,6 +1703,8 @@ window.addEventListener("pointercancel", () => { wbBulkBarBounds = null; }, true
 //: travel and save nothing when it is released. `restore` is written by the
 //: drag that begins the gesture, because only it knows what it changed.
 let wbGesture = null;
+//: A card, box or shape in the pointer is written only on release, so the page asks before a reload or a close takes it (L-world-class-97). A listener here, not a call in navigation.js: that file is boot, and this one loads lazily.
+window.addEventListener("beforeunload", (event) => wbGesture?.move && !wbGesture.cancelled && event.preventDefault());
 
 //: **A finger carries nothing until it has travelled, and a second finger
 //: carries nothing at all** (INBOX 888, the owner: "I tried pinching to zoom
@@ -2594,6 +2596,18 @@ function renderWhiteboardNow() {
 }
 
 function renderWhiteboard() {
+  const { entriesById, sketchSelection } = renderWhiteboardPart1();
+  const { sketchDrag } = renderWhiteboardPart2();
+  const { sketchUpdate } = renderWhiteboardPart3({ sketchDrag, sketchSelection });
+  const { linkEnds, strokePaintKey } = renderWhiteboardPart4();
+  renderWhiteboardPart5({ linkEnds, sketchUpdate, strokePaintKey });
+  const { canvas, nodeResizeDrag, nodeSelection, stackRank } = renderWhiteboardPart6({ sketchSelection, sketchUpdate });
+  const { nodeEnter, nodeRotateDrag, wbCardExpandHeight } = renderWhiteboardPart7({ nodeSelection, stackRank });
+  renderWhiteboardPart8({ canvas, entriesById, nodeEnter, nodeResizeDrag, nodeRotateDrag, nodeSelection, stackRank, wbCardExpandHeight });
+  renderWhiteboardPart9();
+}
+
+function renderWhiteboardPart1() {
   wbPruneSelection();
   //: A render replaces every map node's element, so every measurement taken
   //: from the previous set is about to describe something that is gone.
@@ -2636,55 +2650,10 @@ function renderWhiteboard() {
   //: is made in the base layer and `wbPlaceSketchBands` moves it.
   const sketchSelection = svgGroup.selectAll(() => wbInstances.queryAll("#wb-zoom-group > g.sketch-group, #wb-html-layer > svg.wb-sketch-band > g.sketch-group"))
     .data((wbState.sketches || []).filter(wbSketchIsDrawable), d => d.id);
-    
+  return { entriesById, sketchSelection };
+}
 
-  // Move: reported directly: "can't move objects made or drawn on
-  // whiteboard". Cards/objects get this from their own `d3.drag`; a sketch
-  // never had one at all. Filtered to the Select tool only, the same as a
-  // click here means "select" rather than "erase", under any other tool
-  // (pan, a brush, eraser/delete) this must stay out of the way entirely,
-  // pan in particular, since the canvas's own zoom/pan drag needs an
-  // unclaimed pointerdown to reach it.
-  const sketchDrag = d3.drag()
-    .clickDistance(WB_CLICK_SLOP)
-    .filter((event) => !wbIsSecondTouch(event) && !event.button && (window.currentTool === "select" || Boolean(window.currentTool?.startsWith("link-"))))
-    .on("start", function (event, d) {
-      event.sourceEvent.stopPropagation();
-      // A link tool drags a *link* out of the shape, not the shape, the same
-      // delegation `objDrag` does for text boxes and stickies.
-      if (window.currentTool?.startsWith("link-")) {
-        if (!wbSketchParsedData(d)) return;
-        d._linkKind = "sketch";
-        return dragStart.call(this, event, d);
-      }
-      const parsed = wbSketchParsedData(d);
-      d._linkedSketches = wbLinkedSketchesFor(d.id, "sketch");
-      d._dragOriginalD = parsed ? parsed.d : null;
-      d._moveUndoBefore = WB_KIND_INFO.sketch.payload(d);
-      d._altCopy = Boolean(event.sourceEvent?.altKey);
-      //: A connector drawn between two cards has no path of its own to
-      //: carry (its ends follow the cards), so it starts no move: the delete
-      //: target came up on its drag and stayed (INBOX 1405).
-      d._gesture = d._dragOriginalD == null ? null : wbBeginGesture(() => wbRestoreMove("sketch", d), true);
-      // Raw (never-snapped) running totals, applied fresh from the
-      // *original* d each frame, the same fix as `dragging`'s own comment
-      // above: re-snapping an already-snapped value every frame discards
-      // the sub-grid remainder and can get stuck.
-      d._dragRawDX = 0;
-      d._dragRawDY = 0;
-      // Selection itself is deliberately *not* touched here, it lives
-      // entirely in the 'click' listener below, which only ever fires for a
-      // genuinely unmoved gesture (d3 suppresses the native click once real
-      // movement crosses the threshold). Doing it here too, keyed off "did
-      // this drag start", was tried and had a real bug: `wbDragIsBulkMove`
-      // is also true for a second shift-click meant to *toggle a member
-      // back off* an existing multi-selection, so treating every "start" as
-      // "begin a bulk move" swallowed that click's toggle entirely: a
-      // second shift-click on an already-selected item did nothing.
-      // `d._bulkOrigin` itself is decided lazily, on the first real "drag"
-      // frame below, for the same reason.
-    })
-    .on("drag", function (event, d) {
+function wbSketchDragMove(event, d) {
       if (d._linkKind === "sketch") return dragging.call(this, event, d);
       if (d._dragOriginalD == null || d._gesture?.cancelled) return;
       const step = wbTouchSlopStep(d._gesture, event, d3.zoomTransform(wbInstances.container()).k);
@@ -2751,7 +2720,58 @@ function renderWhiteboard() {
       // Handles would otherwise trail the sketch by a whole render, cheap
       // to keep in step since there are at most 8 of them.
       wbClearSketchHandles();
+    }
+
+function renderWhiteboardPart2() {
+    
+
+  // Move: reported directly: "can't move objects made or drawn on
+  // whiteboard". Cards/objects get this from their own `d3.drag`; a sketch
+  // never had one at all. Filtered to the Select tool only, the same as a
+  // click here means "select" rather than "erase", under any other tool
+  // (pan, a brush, eraser/delete) this must stay out of the way entirely,
+  // pan in particular, since the canvas's own zoom/pan drag needs an
+  // unclaimed pointerdown to reach it.
+  const sketchDrag = d3.drag()
+    .clickDistance(WB_CLICK_SLOP)
+    .filter((event) => !wbIsSecondTouch(event) && !event.button && (window.currentTool === "select" || Boolean(window.currentTool?.startsWith("link-"))))
+    .on("start", function (event, d) {
+      event.sourceEvent.stopPropagation();
+      // A link tool drags a *link* out of the shape, not the shape, the same
+      // delegation `objDrag` does for text boxes and stickies.
+      if (window.currentTool?.startsWith("link-")) {
+        if (!wbSketchParsedData(d)) return;
+        d._linkKind = "sketch";
+        return dragStart.call(this, event, d);
+      }
+      const parsed = wbSketchParsedData(d);
+      d._linkedSketches = wbLinkedSketchesFor(d.id, "sketch");
+      d._dragOriginalD = parsed ? parsed.d : null;
+      d._moveUndoBefore = WB_KIND_INFO.sketch.payload(d);
+      d._altCopy = Boolean(event.sourceEvent?.altKey);
+      //: A connector drawn between two cards has no path of its own to
+      //: carry (its ends follow the cards), so it starts no move: the delete
+      //: target came up on its drag and stayed (INBOX 1405).
+      d._gesture = d._dragOriginalD == null ? null : wbBeginGesture(() => wbRestoreMove("sketch", d), true);
+      // Raw (never-snapped) running totals, applied fresh from the
+      // *original* d each frame, the same fix as `dragging`'s own comment
+      // above: re-snapping an already-snapped value every frame discards
+      // the sub-grid remainder and can get stuck.
+      d._dragRawDX = 0;
+      d._dragRawDY = 0;
+      // Selection itself is deliberately *not* touched here, it lives
+      // entirely in the 'click' listener below, which only ever fires for a
+      // genuinely unmoved gesture (d3 suppresses the native click once real
+      // movement crosses the threshold). Doing it here too, keyed off "did
+      // this drag start", was tried and had a real bug: `wbDragIsBulkMove`
+      // is also true for a second shift-click meant to *toggle a member
+      // back off* an existing multi-selection, so treating every "start" as
+      // "begin a bulk move" swallowed that click's toggle entirely: a
+      // second shift-click on an already-selected item did nothing.
+      // `d._bulkOrigin` itself is decided lazily, on the first real "drag"
+      // frame below, for the same reason.
     })
+    .on("drag", wbSketchDragMove)
     .on("end", async function (event, d) {
       //: Every exit, before the early returns below: a guide left on the
       //: canvas after the drag that drew it is a line pointing at nothing.
@@ -2795,7 +2815,10 @@ function renderWhiteboard() {
       );
       wbScheduleRender();
     });
+  return { sketchDrag };
+}
 
+function renderWhiteboardPart3({ sketchDrag, sketchSelection }) {
   const sketchEnter = sketchSelection.enter()
     .append("g")
     .attr("class", "sketch-group")
@@ -2934,7 +2957,10 @@ function renderWhiteboard() {
     }
     return crossLinkIds.has(`${parsed?.sourceId}:${parsed?.targetId}`);
   });
+  return { sketchUpdate };
+}
 
+function renderWhiteboardPart4() {
   //: **A pen or highlighter stroke is repainted only when its look can have
   //: changed** (audit 1028 B3, B4): the key is its data plus what decides the
   //: ink (the board's colour and the light or dark mode), the way
@@ -2977,165 +3003,21 @@ function renderWhiteboard() {
   //: (`wbItemElement`): the walk over all 500 and their reads were 2.3 ms of a 10 ms render.
   const hasLinks = wbIsMap() || (wbState.sketches || []).some((s) => typeof s.data === "string" && s.data.includes("link-"));
   if (hasLinks && wbState.sketches?.length) wbIndexMapNodeElements(!wbIsMap());
-  sketchUpdate.each(function(d) {
-    const strokeKey = strokePaintKey(d);
-    const drawn = this.querySelector(".sketch-path");
-    if (strokeKey && this._wbStrokeKey === strokeKey && drawn?.getAttribute("d") === this._wbStrokeD) return;
-    let pathData = d.data;
-    let hitboxData = null;
-    let shapedLine = false;
-    let stroke = "var(--text-color)";
-    let strokeWidth = "3";
-    let strokeOpacity = 1;
-    let fill = "none";
-    let fillOpacity = 1;
-    let dashArray = null;
-    let isHighlighterStroke = false;
-    let shapeData = null;
-    let linkData = null;
-    try {
-      const parsed = JSON.parse(d.data);
-      if (parsed.d) {
-        shapeData = parsed;
-        pathData = parsed.d;
-        //: A hollow end (outline diamond, circle, square) stops the drawn shaft at its edge, as a link's does; the hit band keeps the whole line.
-        if (wbSketchTakesCaps(parsed)) {
-          const caps = wbSketchCaps(parsed);
-          const trimmed = wbFmtState.inkMore?.trimShaft(parsed.d, caps.startCap, caps.endCap, (parsed.width || 3) * 4 + 6, caps, wbShaftEnd);
-          if (trimmed && trimmed !== parsed.d) { hitboxData = parsed.d; pathData = trimmed; }
-        }
-        // `shape` names the tool that drew it, which is what says "highlighter"
-        // rather than "a stroke that happens to carry an opacity": a pen
-        // stroke restyled through the context bar could have one too.
-        isHighlighterStroke = parsed.shape === "highlighter";
-        stroke = parsed.noStroke ? "none" : (wbDefaultInk(parsed.color) || stroke);
-        // Highlighter strokes carry their own width/opacity (see the mouseup
-        // handler that writes them), everything else keeps the defaults
-        // above, set explicitly every render so a reused element can't keep
-        // a stale highlighter width after its data changes.
-        if (parsed.width) strokeWidth = String(parsed.width);
-        if (parsed.opacity != null) strokeOpacity = parsed.opacity;
-        // Fill/dash: asked for directly ("fill colour/transparency...
-        // stroke width, style, and colour"). Absent on any sketch drawn
-        // before this existed, which is exactly why these default to "no
-        // fill, solid" rather than reading undefined.
-        if (parsed.fill) {
-          fill = parsed.fill;
-          fillOpacity = parsed.fillOpacity != null ? parsed.fillOpacity : 1;
-        }
-        dashArray = wbDashArray(parsed.dash || "solid", parsed.width || 3, wbDashPatternOf(parsed.dashPattern));
-        //: Smoothed ink is the stroke's outline, filled with its colour (whiteboard-ink-more.js).
-        if (parsed.ink) {
-          fill = stroke;
-          fillOpacity = strokeOpacity;
-          stroke = "none";
-          dashArray = null;
-        }
-      } else if (parsed.type && parsed.type.startsWith("link-")) {
-        linkData = parsed;
-        stroke = parsed.color || stroke;
-        strokeWidth = String(parsed.width || 3);
-        dashArray = wbDashArray(parsed.dash || "solid", parsed.width || 3, wbDashPatternOf(parsed.dashPattern));
-        const look = wbMapCrossLinkLook(parsed);
-        if (look) {
-          //: The branch's own drawing (see `wbMapCrossLinkLook`): a ribbon is
-          //: a filled outline, so it paints with fill and no stroke, and the
-          //: hitbox keeps the centreline so the whole length stays a target.
-          const colour = look.colour || stroke;
-          pathData = look.d;
-          hitboxData = look.line;
-          stroke = look.ribbon ? "none" : colour;
-          strokeWidth = String(look.width);
-          dashArray = null;
-          if (look.ribbon) {
-            fill = colour;
-            fillOpacity = 1;
-          }
-        } else {
-          const endpoints = linkEnds.has(d.id) ? linkEnds.get(d.id) : wbResolveLinkEndpoints(parsed);
-          pathData = endpoints ? wbLinkPathD(parsed.type, endpoints.source, endpoints.target, wbLinkCaps(parsed), parsed.width, parsed.bend, wbLinkShape(parsed)) : "";
-          //: A connector shape (double, arrows, pipe, wire; `wbFmtState.shapeMore`): the outline round the centre
-          //: line is what is drawn, the centre line stays the hit band and the label's path.
-          const shaped = endpoints && parsed.shape ? wbFmtState.shapeMore?.shapedLink(parsed, endpoints) : null;
-          if (shaped) {
-            shapedLine = true;
-            pathData = shaped.d;
-            hitboxData = shaped.centre;
-            strokeWidth = String(shaped.stroke);
-            dashArray = null;
-            if (shaped.paint !== "outline") {
-              fill = stroke;
-              fillOpacity = shaped.paint === "tube" ? 0.2 : 1;
-            }
-          }
-        }
-      }
-    } catch(e) {}
-    d3.select(this).select(".sketch-hitbox").attr("d", hitboxData ?? pathData);
-    //: The hand-drawn look (canvasdepth2): only the drawn line is roughened,
-    //: so the hit band, the ports and the label keep the true shape.
-    //: Rounded corners (draw.io's, `data.round`) and flow (`data.flow`): the
-    //: drawn line only, like the rough look, so the hit band keeps the true
-    //: shape. A flowing line with no dashes of its own gets the dashed look,
-    //: since the marching is the dashes moving.
-    const styled = shapeData || linkData;
-    const plainLine = !(linkData && wbMapCrossLinkLook(linkData)) && !shapedLine;
-    if (styled?.round && plainLine) pathData = wbRoundedPathD(pathData, styled.round, Boolean(linkData));
-    else if (styled?.curve && plainLine) pathData = wbRoundedPathD.curved(pathData, Boolean(linkData));
-    const flowing = Boolean(styled?.flow) && plainLine;
-    if (flowing && !dashArray) dashArray = wbDashArray("dashed", Number(strokeWidth) || 3);
-    const flowPeriod = flowing && dashArray ? dashArray.split(" ").map(Number).reduce((a, b) => a + b, 0) * (dashArray.split(" ").length % 2 ? 2 : 1) : 0;
-    if (wbDrawsRough(shapeData || linkData, !plainLine)) pathData = wbRoughD(pathData, d.id);
-    // A gradient or a fill style swaps the plain colour for a paint server in
-    // this group's own defs (null when there is none, which also drops a stale one).
-    const fillPaint = wbSyncFillDefs(this, d.id, shapeData);
-    if (fillPaint) fill = fillPaint;
-    d3.select(this).select(".sketch-path")
-      .classed("wb-flow", flowing)
-      // The highlighter's multiply, re-applied every render and cleared on
-      // every other kind so a reused element cannot keep it: the same reason
-      // the width and opacity above are set explicitly rather than only when
-      // present. Inline rather than a class because the export clones these
-      // nodes into a standalone SVG.
-      .style("mix-blend-mode", isHighlighterStroke ? wbHighlighterBlend() : null)
-      // The flat end a marker leaves, set here rather than only on the live
-      // path: the enter selection above appends every sketch with a round cap
-      // and nothing updated it, so a highlighter stroke was square while it
-      // was being drawn and round from the first render after mouseup
-      // (measured: `getComputedStyle(...).strokeLinecap` read round on both
-      // saved strokes while the pad read square).
-      .attr("stroke-linecap", isHighlighterStroke ? HIGHLIGHTER_STYLE.lineCap : "round")
-      .attr("stroke-linejoin", isHighlighterStroke ? HIGHLIGHTER_STYLE.lineJoin : "round")
-      .attr("d", pathData)
-      .attr("stroke", stroke)
-      .attr("stroke-width", strokeWidth)
-      .attr("stroke-opacity", strokeOpacity)
-      .attr("fill", fill)
-      .attr("fill-opacity", fillOpacity)
-      // `null` removes the attribute entirely (d3's own convention) rather
-      // than setting `stroke-dasharray=""`, which some renderers treat as
-      // "zero-length dashes" instead of "solid", a reused element from a
-      // dashed sketch must not leave a stale dasharray on a solid one.
-      .attr("stroke-dasharray", dashArray);
-    wbSetFlowAnimation(d3.select(this).select(".sketch-path").node(), flowing ? flowPeriod : 0);
-    //: The Format panel's opacity and shadow (decision 19), on the group so
-    //: the label goes with the shape; an attribute and an inline style, both
-    //: of which the export's clone keeps.
-    const look = shapeData || linkData;
-    d3.select(this)
-      .attr("opacity", look?.alpha != null && look.alpha < 1 ? look.alpha : null)
-      .style("filter", wbShadowCss(look));
-    wbSyncSketchTip(this, look);
-    // After the path, which the label is laid out from (decision 12).
-    wbPaintShapeLabel(this, shapeData, d);
-    wbFmtState.effects?.paintShape(this, shapeData, pathData, d.id); // glass, picture fill, label shadow (whiteboard-effects.js)
-    wbPaintLinkLabel(this, d, linkData);
-    this._wbStrokeKey = strokeKey;
-    this._wbStrokeD = strokeKey ? pathData : null;
-    //: The plain path, for the jump pass to go back to when its jumps no longer apply.
-    this._wbPlainD = strokeKey ? pathData : null;
-  });
+  return { linkEnds, strokePaintKey };
+}
 
+function renderWhiteboardPart5({ linkEnds, sketchUpdate, strokePaintKey }) {
+  sketchUpdate.each(function(d) {
+    const r1 = wbRenderPassPart1({ d, linkEnds, strokePaintKey, thisArg: this });
+    if (!r1) return;
+    const { strokeKey, wbRenderPassState } = r1;
+    const r2 = wbRenderPassPart2({ d, strokeKey, thisArg: this, wbRenderPassState });
+    if (!r2) return;
+  });
+  return {};
+}
+
+function renderWhiteboardPart6({ sketchSelection, sketchUpdate }) {
   sketchSelection.exit().remove();
   //: Off a map the sizes were read before the objects below were repainted, so none is kept.
   if (!wbIsMap()) wbClearMapNodeSizeCache();
@@ -3242,7 +3124,10 @@ function renderWhiteboard() {
         wbScheduleRender();
       });
   }
+  return { canvas, nodeResizeDrag, nodeSelection, stackRank };
+}
 
+function renderWhiteboardPart7({ nodeSelection, stackRank }) {
   //: Rotation: asked for directly, more than once ("rotations", "anchor
   //: points, rotations, resizing, cropping"). A single handle above the
   //: item's own top-centre, the same convention every drawing app uses;
@@ -3375,7 +3260,10 @@ function renderWhiteboard() {
       el.style.minHeight = "";
     }
   }
+  return { nodeEnter, nodeRotateDrag, wbCardExpandHeight };
+}
 
+function renderWhiteboardPart8({ canvas, entriesById, nodeEnter, nodeResizeDrag, nodeRotateDrag, nodeSelection, stackRank, wbCardExpandHeight }) {
   nodeEnter.each(function (d) {
     const card = d3.select(this);
     const entry = entriesById.get(String(d.entry_id));
@@ -3519,6 +3407,10 @@ function renderWhiteboard() {
   wbScheduleCardClampSync();
 
   renderWbObjects(canvas, stackRank);
+  return {};
+}
+
+function renderWhiteboardPart9() {
   if (typeof wbFmtState !== "undefined") wbFmtState.paintCaptions?.();
 
   // After the nodes, never before: an edge is drawn between two *measured*
@@ -3549,6 +3441,172 @@ function renderWhiteboard() {
   //: is culled, which is what gives `contain-intrinsic-size: auto` a size to
   //: remember it by (see `wbCullNow`).
   wbScheduleCull();
+  return {};
+}
+
+function wbRenderPassPart1({ d, linkEnds, strokePaintKey, thisArg }) {
+    const wbRenderPassState = {};
+    const strokeKey = strokePaintKey(d);
+    const drawn = thisArg.querySelector(".sketch-path");
+    if (strokeKey && thisArg._wbStrokeKey === strokeKey && drawn?.getAttribute("d") === thisArg._wbStrokeD) return null;
+    wbRenderPassState.pathData = d.data;
+    let hitboxData = null;
+    let shapedLine = false;
+    let stroke = "var(--text-color)";
+    let strokeWidth = "3";
+    let strokeOpacity = 1;
+    let fill = "none";
+    let fillOpacity = 1;
+    let dashArray = null;
+    let isHighlighterStroke = false;
+    wbRenderPassState.shapeData = null;
+    wbRenderPassState.linkData = null;
+    try {
+      const parsed = JSON.parse(d.data);
+      if (parsed.d) {
+        wbRenderPassState.shapeData = parsed;
+        wbRenderPassState.pathData = parsed.d;
+        //: A hollow end (outline diamond, circle, square) stops the drawn shaft at its edge, as a link's does; the hit band keeps the whole line.
+        if (wbSketchTakesCaps(parsed)) {
+          const caps = wbSketchCaps(parsed);
+          const trimmed = wbFmtState.inkMore?.trimShaft(parsed.d, caps.startCap, caps.endCap, (parsed.width || 3) * 4 + 6, caps, wbShaftEnd);
+          if (trimmed && trimmed !== parsed.d) { hitboxData = parsed.d; wbRenderPassState.pathData = trimmed; }
+        }
+        // `shape` names the tool that drew it, which is what says "highlighter"
+        // rather than "a stroke that happens to carry an opacity": a pen
+        // stroke restyled through the context bar could have one too.
+        isHighlighterStroke = parsed.shape === "highlighter";
+        stroke = parsed.noStroke ? "none" : (wbDefaultInk(parsed.color) || stroke);
+        // Highlighter strokes carry their own width/opacity (see the mouseup
+        // handler that writes them), everything else keeps the defaults
+        // above, set explicitly every render so a reused element can't keep
+        // a stale highlighter width after its data changes.
+        if (parsed.width) strokeWidth = String(parsed.width);
+        if (parsed.opacity != null) strokeOpacity = parsed.opacity;
+        // Fill/dash: asked for directly ("fill colour/transparency...
+        // stroke width, style, and colour"). Absent on any sketch drawn
+        // before this existed, which is exactly why these default to "no
+        // fill, solid" rather than reading undefined.
+        if (parsed.fill) {
+          fill = parsed.fill;
+          fillOpacity = parsed.fillOpacity != null ? parsed.fillOpacity : 1;
+        }
+        dashArray = wbDashArray(parsed.dash || "solid", parsed.width || 3, wbDashPatternOf(parsed.dashPattern));
+        //: Smoothed ink is the stroke's outline, filled with its colour (whiteboard-ink-more.js).
+        if (parsed.ink) {
+          fill = stroke;
+          fillOpacity = strokeOpacity;
+          stroke = "none";
+          dashArray = null;
+        }
+      } else if (parsed.type && parsed.type.startsWith("link-")) {
+        wbRenderPassState.linkData = parsed;
+        stroke = parsed.color || stroke;
+        strokeWidth = String(parsed.width || 3);
+        dashArray = wbDashArray(parsed.dash || "solid", parsed.width || 3, wbDashPatternOf(parsed.dashPattern));
+        const look = wbMapCrossLinkLook(parsed);
+        if (look) {
+          //: The branch's own drawing (see `wbMapCrossLinkLook`): a ribbon is
+          //: a filled outline, so it paints with fill and no stroke, and the
+          //: hitbox keeps the centreline so the whole length stays a target.
+          const colour = look.colour || stroke;
+          wbRenderPassState.pathData = look.d;
+          hitboxData = look.line;
+          stroke = look.ribbon ? "none" : colour;
+          strokeWidth = String(look.width);
+          dashArray = null;
+          if (look.ribbon) {
+            fill = colour;
+            fillOpacity = 1;
+          }
+        } else {
+          const endpoints = linkEnds.has(d.id) ? linkEnds.get(d.id) : wbResolveLinkEndpoints(parsed);
+          wbRenderPassState.pathData = endpoints ? wbLinkPathD(parsed.type, endpoints.source, endpoints.target, wbLinkCaps(parsed), parsed.width, parsed.bend, wbLinkShape(parsed)) : "";
+          //: A connector shape (double, arrows, pipe, wire; `wbFmtState.shapeMore`): the outline round the centre
+          //: line is what is drawn, the centre line stays the hit band and the label's path.
+          const shaped = endpoints && parsed.shape ? wbFmtState.shapeMore?.shapedLink(parsed, endpoints) : null;
+          if (shaped) {
+            shapedLine = true;
+            wbRenderPassState.pathData = shaped.d;
+            hitboxData = shaped.centre;
+            strokeWidth = String(shaped.stroke);
+            dashArray = null;
+            if (shaped.paint !== "outline") {
+              fill = stroke;
+              fillOpacity = shaped.paint === "tube" ? 0.2 : 1;
+            }
+          }
+        }
+      }
+    } catch(e) {}
+    d3.select(thisArg).select(".sketch-hitbox").attr("d", hitboxData ?? wbRenderPassState.pathData);
+    //: The hand-drawn look (canvasdepth2): only the drawn line is roughened,
+    //: so the hit band, the ports and the label keep the true shape.
+    //: Rounded corners (draw.io's, `data.round`) and flow (`data.flow`): the
+    //: drawn line only, like the rough look, so the hit band keeps the true
+    //: shape. A flowing line with no dashes of its own gets the dashed look,
+    //: since the marching is the dashes moving.
+    const styled = wbRenderPassState.shapeData || wbRenderPassState.linkData;
+    const plainLine = !(wbRenderPassState.linkData && wbMapCrossLinkLook(wbRenderPassState.linkData)) && !shapedLine;
+    if (styled?.round && plainLine) wbRenderPassState.pathData = wbRoundedPathD(wbRenderPassState.pathData, styled.round, Boolean(wbRenderPassState.linkData));
+    else if (styled?.curve && plainLine) wbRenderPassState.pathData = wbRoundedPathD.curved(wbRenderPassState.pathData, Boolean(wbRenderPassState.linkData));
+    const flowing = Boolean(styled?.flow) && plainLine;
+    if (flowing && !dashArray) dashArray = wbDashArray("dashed", Number(strokeWidth) || 3);
+    const flowPeriod = flowing && dashArray ? dashArray.split(" ").map(Number).reduce((a, b) => a + b, 0) * (dashArray.split(" ").length % 2 ? 2 : 1) : 0;
+    if (wbDrawsRough(wbRenderPassState.shapeData || wbRenderPassState.linkData, !plainLine)) wbRenderPassState.pathData = wbRoughD(wbRenderPassState.pathData, d.id);
+    // A gradient or a fill style swaps the plain colour for a paint server in
+    // this group's own defs (null when there is none, which also drops a stale one).
+    const fillPaint = wbSyncFillDefs(thisArg, d.id, wbRenderPassState.shapeData);
+    if (fillPaint) fill = fillPaint;
+    d3.select(thisArg).select(".sketch-path")
+      .classed("wb-flow", flowing)
+      // The highlighter's multiply, re-applied every render and cleared on
+      // every other kind so a reused element cannot keep it: the same reason
+      // the width and opacity above are set explicitly rather than only when
+      // present. Inline rather than a class because the export clones these
+      // nodes into a standalone SVG.
+      .style("mix-blend-mode", isHighlighterStroke ? wbHighlighterBlend() : null)
+      // The flat end a marker leaves, set here rather than only on the live
+      // path: the enter selection above appends every sketch with a round cap
+      // and nothing updated it, so a highlighter stroke was square while it
+      // was being drawn and round from the first render after mouseup
+      // (measured: `getComputedStyle(...).strokeLinecap` read round on both
+      // saved strokes while the pad read square).
+      .attr("stroke-linecap", isHighlighterStroke ? HIGHLIGHTER_STYLE.lineCap : "round")
+      .attr("stroke-linejoin", isHighlighterStroke ? HIGHLIGHTER_STYLE.lineJoin : "round")
+      .attr("d", wbRenderPassState.pathData)
+      .attr("stroke", stroke)
+      .attr("stroke-width", strokeWidth)
+      .attr("stroke-opacity", strokeOpacity)
+      .attr("fill", fill)
+      .attr("fill-opacity", fillOpacity)
+      // `null` removes the attribute entirely (d3's own convention) rather
+      // than setting `stroke-dasharray=""`, which some renderers treat as
+      // "zero-length dashes" instead of "solid", a reused element from a
+      // dashed sketch must not leave a stale dasharray on a solid one.
+      .attr("stroke-dasharray", dashArray);
+    wbSetFlowAnimation(d3.select(thisArg).select(".sketch-path").node(), flowing ? flowPeriod : 0);
+    return { strokeKey, wbRenderPassState };
+}
+
+function wbRenderPassPart2({ d, strokeKey, thisArg, wbRenderPassState }) {
+    //: The Format panel's opacity and shadow (decision 19), on the group so
+    //: the label goes with the shape; an attribute and an inline style, both
+    //: of which the export's clone keeps.
+    const look = wbRenderPassState.shapeData || wbRenderPassState.linkData;
+    d3.select(thisArg)
+      .attr("opacity", look?.alpha != null && look.alpha < 1 ? look.alpha : null)
+      .style("filter", wbShadowCss(look));
+    wbSyncSketchTip(thisArg, look);
+    // After the path, which the label is laid out from (decision 12).
+    wbPaintShapeLabel(thisArg, wbRenderPassState.shapeData, d);
+    wbFmtState.effects?.paintShape(thisArg, wbRenderPassState.shapeData, wbRenderPassState.pathData, d.id); // glass, picture fill, label shadow (whiteboard-effects.js)
+    wbPaintLinkLabel(thisArg, d, wbRenderPassState.linkData);
+    thisArg._wbStrokeKey = strokeKey;
+    thisArg._wbStrokeD = strokeKey ? wbRenderPassState.pathData : null;
+    //: The plain path, for the jump pass to go back to when its jumps no longer apply.
+    thisArg._wbPlainD = strokeKey ? wbRenderPassState.pathData : null;
+    return {};
 }
 
 //: Min size a resize can shrink an object to, small enough for a sticky

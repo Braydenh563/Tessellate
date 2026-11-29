@@ -33,12 +33,16 @@ def test_an_activity_detail_is_plain_text_in_words() -> None:
     assert "ACTIVITY_SETTING_NAMES" in LIBRARY
 
 
-def test_the_tick_keeps_the_gap_token_from_the_menu() -> None:
+def test_the_tick_stays_out_of_the_menus_corner() -> None:
+    # Intent moved with L-world-class-896: the tick used to sit a gap to the
+    # left of the menu button; it now sits at the card's left over the icon,
+    # so it can never share the menu's corner.
     css = re.sub(
         r"/\*.*?\*/", "", (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8"),
         flags=re.S,
     )
-    ticks = re.findall(r"\.library-card-tick\s*\{[^}]*right:\s*calc\(([^;]*)\);", css)
-    assert ticks, "no tick placement found"
-    for value in ticks:
-        assert "var(--target-min) + var(--space-2)" in value, value
+    ticks = re.findall(r"\.library-card-tick\s*\{([^}]*)\}", css)
+    placed = [t for t in ticks if "position: absolute" in t]
+    assert placed, "no tick placement found"
+    for value in placed:
+        assert "left:" in value and "right:" not in value, value

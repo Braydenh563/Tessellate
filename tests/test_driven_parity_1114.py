@@ -80,7 +80,7 @@ def test_a_model_that_calls_the_tool_is_parked_for_confirm(ai_client, fake_ollam
     assert ran.status_code == 200, ran.text
     assert _notebook_state(session) != before
     assert ran.json().get("undo"), "every one of these has an Undo"
-    step = ran.json()["undo"]
-    undone = ai_client.post("/chat/tools/execute", json={"name": step["tool"], "arguments": step.get("arguments") or {}, "steps": step.get("steps") or []})
+    step = ran.json()["undo"]  # an Undo carries the tag it was handed out with (L-world-class-28)
+    undone = ai_client.post("/chat/tools/execute", json={"name": step["tool"], "arguments": step.get("arguments") or {}, "steps": step.get("steps") or [], "sig": step.get("sig")})
     assert undone.status_code == 200, undone.text
     assert _notebook_state(session) == before

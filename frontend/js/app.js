@@ -128,7 +128,6 @@ let draftsOnly = false;
 // meaning (a group you can go to). The same note is in both readings.
 let favouritesOnly = false;
 let linkSource = null; // entry id waiting for its link partner
-let editingId = null; // entry id currently in inline-edit mode
 //: Set by the "No tags yet" chip: the next edit form for this id opens with
 //: its tags field focused. Read and cleared by renderEditForm.
 let focusTagsAfterRender = null;
@@ -168,17 +167,10 @@ function authToken() {
   return localStorage.getItem("token") || "";
 }
 
-// `/media/...` and `/files/...` are the two routes a plain `<img src>` (or a
-// note's own inline `![]()` markdown, rendered straight into an `<img>` tag)
-// points at directly: a declarative resource load never attaches the
-// X-Auth-Token header the way `apiJson`/`fetch` calls here do, so every such
-// image was a silent 401 (an empty/broken image, nothing thrown, nothing
-// logged, `isRenderableUrl` already having confirmed it same-origin) on any
-// notebook with a password set, which is the normal case. The backend's
-// `require_unlock_media` accepts the media cookie for exactly these two
-// prefixes; every other endpoint stays header-only. `mediaSrc` is still the
-// one door every such URL goes through (it resolves staged pictures), so
-// every call site keeps using it unconditionally.
+// `/media/...` and `/files/...` are what a plain `<img src>` points at, and a
+// resource load never sends X-Auth-Token, so each was a silent 401 on a locked
+// notebook. `require_unlock_media` takes the media cookie for those two prefixes
+// only; `mediaSrc` stays the one door every such URL goes through.
 //: **Declared up here, and the reason is the `SPACE_ALL` story below.** A
 //: `const` is in the temporal dead zone until its own line runs, and
 //: `mediaSrc` is called during boot, long before the capture composer's own
@@ -359,6 +351,10 @@ function activeSpaceId() {
 async function api(path, options = {}) {
   // `silent`: a background poll (model status, reminders): a 401 must not yank the user to the lock screen mid-session (Wave O fix for a long-standing intermittent re-lock). Only an explicit user action shows the lock screen on 401. `timeoutMs`: opt-in abort so a call can't hang the UI forever (used by the startup probe). Off by default, so long-running requests, model pulls, blocking chat: are unaffected. `ownsAuthErrors`: this call treats 401 as part of its own result rather than as an expired session. Change-password answers 401 for "that isn't your current password", a typo there must show a message beside the field, not throw the user out to the lock screen. `readOnly`: a POST that writes nothing (the code checker in documents.js sends a file's text in a body because a query string cannot carry it). Without it every pause in typing a .py file would empty the read cache for the whole app, which is a write's job, not a read's.
   const { silent, timeoutMs, ownsAuthErrors, readOnly, ...fetchOptions } = options;
+  //: Locked by hand, no key: a loader waking after Lock is refused here, not sent (L529).
+  if (lockedByHand && !authToken() && !ownsAuthErrors && !path.startsWith("/auth/") && !path.startsWith("/health")) {
+    throw Object.assign(new Error("Locked"), { isLockout: true });
+  }
   refuseStagedUrls(fetchOptions.body);
   // Any write invalidates the read cache above, see clearApiCache().
   if (!readOnly && fetchOptions.method && fetchOptions.method !== "GET") clearApiCache();
@@ -371,6 +367,13 @@ async function api(path, options = {}) {
     fetchOptions.signal = fetchOptions.signal || controller.signal;
   }
   let response;
+  //: A write while the banner is up is refused, with its words, not sent (22.1 item 6): a TypeError, as a dropped
+  //: connection is, so held notes still queue. Reads, sign-in and `/health` go on (how the app sees the server return).
+  //: `serverUnreachable` (status.js) is read last: a request made at load, before that file runs, never gets to it.
+  if (fetchOptions.method && !/^(GET|HEAD)$/.test(fetchOptions.method) && !readOnly && !path.startsWith("/auth/") && !path.startsWith("/health") && serverUnreachable) {
+    retryServerNow();
+    throw new TypeError(showServerDownBanner());
+  }
   //: Rule 4: a network-level failure of a read (GET, HEAD) retries itself
   //: twice, 300 then 600 ms apart, before anything is said; `api.retries`
   //: counts them. A write is never resent: it may have arrived.
@@ -416,7 +419,7 @@ async function api(path, options = {}) {
       noteServerDown();
     }
     //: "Failed to fetch" and its kin go to the log above; the toast gets a sentence.
-    if (networkErr instanceof TypeError) networkErr.message = "Tessellate is not answering. Is it still running?";
+    if (networkErr instanceof TypeError) networkErr.message = showServerDownBanner();
     throw networkErr;
   } finally {
     if (timer) clearTimeout(timer);
@@ -425,6 +428,8 @@ async function api(path, options = {}) {
   //: server answered: the fastest sign it is back after being down, ahead of
   //: the retry poll's own backoff.
   noteServerUp();
+  //: A write that landed tells the other windows (notes-sync.js hears it, L585).
+  if (response.ok && !readOnly && !/^(GET|HEAD)?$/.test(fetchOptions.method || "") && typeof document !== "undefined") document.dispatchEvent(new Event("notebook-written"));
   //: **A read that started in the old space is dropped here, for every loader at once.**
   //: Its rows are the old space's: applied after a switch they would sit in the new one's
   //: lists. The error is quiet (`isStale`: no toast, no log line), and a write is never
@@ -449,40 +454,7 @@ async function api(path, options = {}) {
     locked.isLockout = true;
     throw locked;
   }
-  if (!response.ok) {
-    const detail = await response.json().catch(() => ({}));
-    const rawMsg = typeof detail.detail === 'string' ? detail.detail : JSON.stringify(detail.detail);
-    let errMsg = plainHttpError(response.status, detail.detail);
-    //: **Out of space is the one failure the person can act on, so the part
-    //: that says how travels with it.** The server answers 507 with a
-    //: `hint` naming the folder, the room left and roughly how much to free
-    //: up (INBOX 266, item 6); every call site in this app toasts
-    //: `error.message` and nothing has ever read `hint`, so the actionable
-    //: half was being thrown away at this line. Appended here rather than
-    //: at fifty call sites, which is the only version that cannot be
-    //: forgotten by the next one.
-    if (response.status === 507 && typeof detail.hint === 'string' && detail.hint) {
-      errMsg = `${errMsg} ${detail.hint}`;
-    }
-    if (!silent) {
-      // Log HTTP errors so they always appear in Settings, Logs for debugging.
-      recordBrowserLog("ERROR", [
-        `[HTTP ${response.status}] ${fetchOptions.method || 'GET'} ${path}: ${rawMsg}`
-      ]);
-    }
-    //: The status and the structured detail travel on the error, so a
-    //: caller that has something to do with a particular refusal (an edit
-    //: conflict's 409 carries the text another window saved,
-    //: `editConflictPrompt`) can read it rather than parse a message.
-    //: A space deleted in another window falls back to "All spaces" (1031 BK3).
-    if (detail.code === "unknown_space") setActiveSpace(SPACE_ALL);
-    const error = new Error(errMsg);
-    error.status = response.status;
-    if (response.status < 500) toast.refused.add(errMsg);
-    error.detail = detail.detail;
-    error.body = detail;
-    throw error;
-  }
+  if (!response.ok) await api.refuse(response, path, fetchOptions, silent);
   //: A write that can leave a model running on a background thread gets the
   //: task poll looked at now, rather than up to ten seconds from now.
   //:
@@ -502,6 +474,41 @@ async function api(path, options = {}) {
 }
 api.retries = 0;
 api.epoch = 0;
+//: The refusal half of `api`: reads the server's detail, logs it, and always throws.
+api.refuse = async (response, path, fetchOptions, silent) => {
+  const detail = await response.json().catch(() => ({}));
+  const rawMsg = typeof detail.detail === 'string' ? detail.detail : JSON.stringify(detail.detail);
+  let errMsg = plainHttpError(response.status, detail.detail);
+  //: **Out of space is the one failure the person can act on, so the part
+  //: that says how travels with it.** The server answers 507 with a
+  //: `hint` naming the folder, the room left and roughly how much to free
+  //: up (INBOX 266, item 6); every call site in this app toasts
+  //: `error.message` and nothing has ever read `hint`, so the actionable
+  //: half was being thrown away at this line. Appended here rather than
+  //: at fifty call sites, which is the only version that cannot be
+  //: forgotten by the next one.
+  if (response.status === 507 && typeof detail.hint === 'string' && detail.hint) {
+    errMsg = `${errMsg} ${detail.hint}`;
+  }
+  if (!silent) {
+    // Log HTTP errors so they always appear in Settings, Logs for debugging.
+    recordBrowserLog("ERROR", [
+      `[HTTP ${response.status}] ${fetchOptions.method || 'GET'} ${path}: ${rawMsg}`
+    ]);
+  }
+  //: The status and the structured detail travel on the error, so a
+  //: caller that has something to do with a particular refusal (an edit
+  //: conflict's 409 carries the text another window saved,
+  //: `editConflictPrompt`) can read it rather than parse a message.
+  //: A space deleted in another window falls back to "All spaces" (1031 BK3).
+  if (detail.code === "unknown_space") setActiveSpace(SPACE_ALL);
+  const error = new Error(errMsg);
+  error.status = response.status;
+  if (response.status < 500) toast.refused.add(errMsg);
+  error.detail = detail.detail;
+  error.body = detail;
+  throw error;
+};
 // F5 (tests/test_no_bare_fetch.py)
 api.upload = (path, body, options) => api(path, { method: "POST", body, ...options });
 api.stream = api;
@@ -633,7 +640,7 @@ function startWithoutPassword() {
 }
 
 function enterWithoutPassword(body) {
-  localStorage.setItem("token", body.token);
+  prefs.set("token", body.token);
   vaultOpen = !!body.vault_open;
   lockedByHand = false;
   const opening = startApp();
@@ -929,44 +936,29 @@ function startApp() {
     })
     .catch(() => {});
 
-  // A failed load must be visible, not a silently empty page, and one
-  // broken endpoint must never stop the rest of the app from coming up.
-  // Every bootstrap step is isolated so a single rejection surfaces a toast
-  // instead of leaving the user staring at a half-loaded (or blank) app.
-  const step = (label, fn) => {
+  // A failed load must be visible, and one broken endpoint must never stop the
+  // rest: each bootstrap step is isolated, so a rejection surfaces a toast.
+  //: `async` runs `fn` at once up to its first await, so the order of the steps is unchanged.
+  const step = async (label, fn) => {
     try {
-      const result = fn();
-      if (result && typeof result.catch === "function") {
-        return result.catch((error) => {
-          // The lock screen already said what happened; a toast under it
-          // repeating "Couldn't X: Locked" for every parallel step is noise
-          // about one state dressed up as several failures.
-          if (!error.isLockout) toast(voiceLine("failed", label, error.message), true);
-        });
-      }
-      return Promise.resolve(result);
+      return await fn();
     } catch (error) {
+      // The lock screen already said it: one toast per parallel step is noise.
       if (!error.isLockout) toast(voiceLine("failed", label, error.message), true);
-      return Promise.resolve();
     }
   };
 
-  // Before anything reads a stored setting: bring back whatever this browser
-  // has lost. A shell that does not keep localStorage, the desktop window is
-  // the reported one (§35E): starts every launch with the default theme and
-  // an onboarding tour it has already been through, because both live there
-  // and nowhere else. The server's copy fills the gaps, then the look is
-  // re-applied so the app settles into the remembered theme rather than
-  // staying on the default it painted a moment ago.
+  // Before anything reads a stored setting, bring back what this browser lost: a
+  // shell without localStorage (the desktop window, §35E) starts every launch
+  // with the default theme and a finished tour. The server's copy fills the
+  // gaps, then the look is re-applied so the remembered theme wins.
   const looksReady = step("restore your settings", async () => {
     if (!prefsCache) {
       await loadPreferences().catch(() => null);
     }
     const restored = prefsCache ? seedUiStateFromServer(prefsCache.ui_state) : false;
-    //: The server has had its say, whether it had anything to say or not, so
-    //: mirrored writes may be saved from here on (A2). Set before the repaint
-    //: below rather than after it, so a throw in any of those five calls cannot
-    //: leave the session unable to back up a setting.
+    //: The server has had its say, so mirrored writes may be saved from here on (A2);
+    //: set before the repaint, so a throw there cannot stop backing up a setting.
     uiStateSeeded = true;
     // The same repaint a second window does when it pulls a newer look.
     if (restored) applyRestoredLook();
@@ -1081,14 +1073,8 @@ async function refreshActiveTab() {
 
   // Relocate the back-to-top button so it aligns with the chat area bounds
   const scrollTopBtn = document.querySelector(".scroll-top");
-  if (scrollTopBtn) {
-    if (name === "chat") {
-      document.querySelector(".chat-dock")?.appendChild(scrollTopBtn);
-    } else {
-      document.body.appendChild(scrollTopBtn);
-    }
-  }
-  
+  if (scrollTopBtn) (name === "chat" ? document.querySelector(".chat-dock") : document.body)?.appendChild(scrollTopBtn);
+
   if (name === "dashboard") return whenScriptsLoaded().then(() => renderDashboard());
   if (name === "graph") return renderGraph();
   if (name === "documents") return loadDocuments();
@@ -1280,7 +1266,6 @@ function confirmDialog(message, options = {}) {
     overlay.className = "modal-overlay confirm-overlay";
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
-
     const card = document.createElement("div");
     card.className = "card modal-card confirm-card";
     const text = document.createElement("p");
@@ -1532,22 +1517,25 @@ const LAZY_MODULES = {
   tagManager: ["/js/tag-manager.js"],
   //: The menus a note card's category and tag chips open: see chip-menus.js.
   chipMenus: ["/js/chip-menus.js"],
+  //: Groups of notes gathered by hand, and a note's further categories: see note-groups.js.
+  noteGroups: ["/js/note-groups.js"],
   noteHistory: ["/js/note-history.js"],
-  //: The chart maker and the ```chart block it saves (ask-chart.js, `drawAskChart.maker`).
+  //: The chart maker (ask-chart.js).
   chartMaker: ["/css/utilities-lazy.css", "/js/ask-chart.js"],
   askHistory: ["/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/ask-history.js", "/js/ask-chart.js"],
   //: The Ask box's Use AI switch (ask-compose.js), preloaded below.
+  wikiPeek: ["/js/citation-peek.js", "/js/wiki-peek.js"],
   askCompose: ["/css/ask-compose-lazy.css", "/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/ask-compose.js", "/js/ask-browser.js"],
   //: Notes, Questions (questions-view.js), behind two stand-ins.
   questionsView: ["/css/questions-lazy.css", "/js/questions-view.js"],
-  //: Notes, Goals (goals-view.js, Brief 98), loaded by showNotesSection.
+  //: Notes, Goals (goals-view.js).
   goalsView: ["/css/goals-lazy.css", "/js/goals-view.js"],
   settingsData: ["/js/settings-data.js"],
   settingsUi: ["/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],
   tagSuggest: ["/js/tag-suggest.js"],
-  //: The NDJSON stream reader (L170): only a streamed answer needs it, so it is not boot code.
+  //: The NDJSON stream reader (L170), for streamed answers only.
   ndjson: ["/js/ndjson-read.js"],
-  //: meaning.js first: the suggestions take its words for what was typed (L199, Brief 86).
+  //: meaning.js first: suggestions use its words (L199).
   searchSuggest: ["/js/meaning.js", "/js/search-suggest.js"],
   //: The writing desk's model passes (compose, title, save as note); see writing-desk.js.
   writingDesk: ["/css/writing-desk-lazy.css", "/js/writing-desk.js"],
@@ -1584,12 +1572,12 @@ const LAZY_MODULES = {
   attachTo: ["/js/pick-row.js", "/js/attach-to.js"],
   vault: ["/js/vault-unlock.js"],
   //: The one icon and emoji picker, on first use (MINDMAP_PLAN decision 43): see icon-picker.js.
-  iconPicker: ["/css/icon-picker.css", "/js/icon-picker.js"],
+  iconPicker: ["/css/icon-picker.css", "/js/icon-picker.js", "/js/icon-picker-icons.js"],
   vf: ["/css/value-field.css", "/js/value-field.js"],
   //: Settings groups, each file's header says which (WORLD_CLASS_PLAN rows 21 to 27).
   modelBench: ["/js/model-bench.js"],
   //: The web panel: web-clip.js, and its search, result rows and recents (web-results.js).
-  webClip: ["/js/web-clip.js", "/js/web-results.js"],
+  webClip: ["/js/web-panel.js", "/js/web-clip.js", "/js/web-results.js"],
   appImport: ["/js/app-import.js"],
   usageLedger: ["/css/usage-lazy.css", "/js/usage-ledger.js"],
   //: The Library list without the editors (audit FE-03(c)): they were about 900 KB gzipped. A document or a board brings the whole `library` surface.
@@ -1663,6 +1651,7 @@ const LAZY_MODULES = {
     "/js/documents-mermaid.js",
     "/js/documents-math.js",
     "/js/documents-comments.js",
+    "/js/documents-threads.js",
     "/js/documents-embeds.js",
     "/js/documents-tables.js",
     "/js/documents-columns.js",
@@ -1753,12 +1742,13 @@ function lazyScript(file) {
         const css = file.endsWith(".css");
         const el = document.createElement(css ? "link" : "script");
         if (css) el.rel = "stylesheet";
-        else el.async = false; // document order, not network order
+        el.async = false; // document order, not network order (a link ignores it)
         el[css ? "href" : "src"] = file + lazyAssetStamp(file);
         el.onload = () => resolve(true);
         //: A failed load is forgotten (audit 1031 N41), so the next try refetches.
         el.onerror = () => (lazyFileLoads.delete(file), el.remove(), resolve(false));
-        document.head.appendChild(el);
+        //: A sheet goes after the shell's, which end the body (L-general-60).
+        document[css ? "body" : "head"].appendChild(el);
       })
     );
   }
@@ -1808,6 +1798,12 @@ document.addEventListener("focusin", (event) => {
     //: steal the caret back.
     if (surface?.kind === "codemirror" && document.activeElement === host) surface.focus();
   });
+});
+
+//: L573: a note's [[link]] previews its note on hover or focus (wiki-peek.js).
+for (const t of ["mouseover", "focusin"]) document.addEventListener(t, (e) => {
+  const el = e.target.closest?.(".wiki-link[data-wiki]");
+  if (el) ensureModule("wikiPeek").then((ok) => ok && wikiPeek(el, t == "focusin"));
 });
 
 //: **Tab indents from the first keystroke** (owner, INBOX 392: "indenting and dedenting across the app also doesnt come in the form it should"). The editor that owns Tab and Shift+Tab (documents.js `indentDocSelection`) arrives with the Library bundle on a note box's first focus, and until it has, the box is a plain textarea: measured on a fresh boot, "- alpha" plus Tab moved focus to the tags field instead of indenting. This bridges that second or two with the same rule the editor applies: whole lines, two spaces, list items as blocks, Shift+Tab only when there is something to take off (so a flush-left caret still tabs backwards out of the box). Once the bundle is in, the textarea is replaced and this never runs.
@@ -1866,7 +1862,7 @@ const LAZY_ENTRY_POINTS = {
   iconPicker: ["openIconPicker"],
   //: Async, and reached from a Settings pane drawn before the window's own await.
   settingsControls: ["refreshSearxngHost", "renderPrefs", "renderWebSearch", "syncEmbeddingPickerState", "renderStatusBarSettings", "renderLanAccess", "renderMemorySettings", "renderAccount", "renderAutonomousReview", "renderToolSettings", "renderSkillSettings"],
-  settingsData: ["renderPrivacyRange", "renderPrivacyReceipt", "renderBackups", "renderBackupRetention", "backupNow", "importDirectory", "importMarkdown", "importDocument"],
+  settingsData: ["renderPrivacyRange", "renderPrivacyReceipt", "renderBackups", "renderBackupRetention", "backupNow", "importDirectory", "importMarkdown", "importDocument", "renderExportsList"],
   tagSuggest: ["openTagSuggest", "renderReevaluateResult"],
   writingDesk: ["addDraftSource", "composeDraft", "suggestDraftTitle", "saveDraftAsNote", "draftSaveMenuInit"],
   //: Each called for its effect when a figure mounts or moves; nothing reads a result.
@@ -1897,11 +1893,12 @@ const LAZY_ENTRY_POINTS = {
   //: Opened by a gesture; the closers are called only once it is open.
   search: ["openFinder"],
   statistics: ["openStatistics", "renderWeekWidget"],
-  meetings: ["openNewMeeting", "openMeetingSheet", "openMeetingRecorder"],
+  meetings: ["openNewMeeting", "openMeetingSheet", "openMeetingRecorder", "noteRecording"],
   askHistory: ["toggleAskHistoryPanel", "loadAskHistoryPage", "clearAskHistory", "viewAskHistoryTurn"],
   categories: ["openManageCategories", "mergeCategoryFromPanel", "splitCategoryFromPanel", "deleteCategoryFromPanel", "renameCategory", "chooseNoteCategory", "showCategoryNotes", "moveNotesToCategory", "pickCategoryColour", "foldSide"],
   tagManager: ["openTagsSheet", "openBulkTags", "openBulkProperty", "renameTagEverywhere", "removeTagFromNote"],
   chipMenus: ["openCategoryChipMenu", "openTagChipMenu"],
+  noteGroups: ["openNoteGroupsSheet"],
   attachments: ["attachmentAction"],
   ocrEngine: ["ocrEngineMount"],
   extraNotice: ["extraNoticeMount"],

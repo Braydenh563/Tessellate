@@ -734,6 +734,8 @@ function selectFaceText(option, resync) {
   return short && NARROW_FACE.matches ? short : option.textContent.trim();
 }
 
+//: Its opener's arrow keys do nothing as a row of an open menu (Notes, Sort and view): the menu's arrows walk
+//: past it (navigation.js), and opening here too left its list up, orphaned, once Escape closed the menu (L-world-class-875).
 function enhanceSelect(select) {
   if (!select || select.hasAttribute(SELECT_ENHANCED)) return;
   // A multi-select is a different control with different semantics, and
@@ -962,7 +964,7 @@ function enhanceSelect(select) {
   //: APG select-only combobox: ↓ and ↑ on the closed button open the list on the chosen row (Enter and Space already do, as a click).
   opener.addEventListener("keydown", (event) => {
     if ((event.key !== "ArrowDown" && event.key !== "ArrowUp") || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (!menu.classList.contains("hidden")) return;
+    if (!menu.classList.contains("hidden") || opener.closest(".doc-dock-menu-list, [role='menu']")) return;
     event.preventDefault();
     opener.click();
   });
@@ -1105,7 +1107,7 @@ function enhanceAllSelects(root) {
 function dateFieldFace(value, isTime) {
   if (isTime) {
     const [h, m] = value.split(":").map(Number);
-    return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() });
   }
   const day = new Date(`${value}T00:00:00`);
   const year = day.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
@@ -1188,13 +1190,21 @@ function focusSelect(select) {
 // New selects appear whenever a panel renders, so watch for them rather
 // than asking every render path to remember to call this.
 function watchForSelects() {
-  enhanceAllSelects(document);
+  //: **Settings panes wrap their selects as each is shown** (`showSettingsSection`
+  //: calls `enhanceAllSelects` on the pane), not here: the boot pass wrapped 99
+  //: selects, about 50 ms, most in panes nobody opened (WORLD_CLASS_PLAN 19,
+  //: L-world-class-14).
+  for (const select of document.querySelectorAll("select")) if (!select.closest("#settings-modal")) enhanceSelect(select);
+  enhanceAllSelects.stampSwitches?.(document);
   for (const field of document.querySelectorAll('input:is([type="date"], [type="time"])')) enhanceDateField(field);
   annotateSliders(document);
   new MutationObserver((records) => {
     for (const record of records) {
       for (const node of record.addedNodes) {
         if (node.nodeType !== 1) continue;
+        //: The shell `enhanceSelect` itself puts in, and the option rows it fills: nothing in them to enhance, yet each was four
+        //: more queries here (69 of the 231 ms of Appearance's first visit at 4x CPU, L-world-class-621).
+        if (node.classList.contains("select-shell") || node.closest(".select-shell")) continue;
         if (node.tagName === "SELECT") enhanceSelect(node);
         else enhanceAllSelects(node);
         //: A date or time field drawn after boot (the document properties
@@ -1946,6 +1956,7 @@ async function loadConversationList() {
     const li = document.createElement("li");
     if (conversation.id === chatConv.id) li.classList.add("active-conv");
     if (conversation.pinned) li.classList.add("pinned-conv");
+    Object.assign(li.dataset, { at: conversation.last_at, turns: conversation.turns });
 
     //: **The whole row opens the chat, not just the words in it.** Reported:
     //: "I clicked on other chat conversations in the chat sidebar but the
@@ -1995,7 +2006,7 @@ async function loadConversationList() {
     if (conversation.tokens) bits.push(`${formatTokens(conversation.tokens)} tok`);
     meta.textContent = bits.join(" · ");
     //: The hover holds the exact time (OPEN #593); the row reads relative.
-    meta.title = [parseServerTime(conversation.last_at)?.toLocaleString(undefined, { dateStyle: "full", timeStyle: "short" }), ...bits.slice(1)].filter(Boolean).join(" · ");
+    meta.title = [parseServerTime(conversation.last_at)?.toLocaleString(undefined, { dateStyle: "full", timeStyle: "short", ...clockOptions() }), ...bits.slice(1)].filter(Boolean).join(" · ");
     title.append(name, meta);
     // The title often isn't the subject: show what was actually asked.
     if (conversation.preview && conversation.preview !== conversation.title) {
@@ -2012,6 +2023,8 @@ async function loadConversationList() {
     li.append(title, actions);
     list.appendChild(li);
   }
+  //: The Group by control and the section headings (lazy, chat-groups.js).
+  lazyScript("/js/chat-groups.js").then((ok) => ok && chatGroups(list));
 }
 
 // An edited answer is labelled, always. A transcript that silently presents

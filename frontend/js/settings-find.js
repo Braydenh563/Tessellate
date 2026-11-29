@@ -77,12 +77,23 @@
   }
 
   settingRowsScan.panes = new WeakMap();
-  settingRowsScan.pane = function (pane) {
-    const rows = [];
+  //: A pane read in slices (`settingRowsWarm`): the elements still to read and the rows so far. A pane that
+  //: changes is dropped from here by settings.js's observer, and the warm starts it again.
+  settingRowsScan.partial = new WeakMap();
+  //: `until` (a `performance.now()` time) makes the read stop there and answer null; the next call goes on.
+  settingRowsScan.pane = function (pane, until = 0) {
+    let run = until && settingRowsScan.partial.get(pane);
+    if (!run) {
+      run = { rows: [], list: [...pane.querySelectorAll(SETTING_ROW_SELECTOR)], at: 0 };
+      if (until) settingRowsScan.partial.set(pane, run);
+    }
+    const { rows, list } = run;
     const name = pane.id.slice("settings-".length);
     const nav = document.querySelector(`#settings-nav [data-section="${name}"]`);
     const sectionLabel = nav ? nav.textContent.trim() : name;
-    for (const el of pane.querySelectorAll(SETTING_ROW_SELECTOR)) {
+    while (run.at < list.length) {
+      if (until && performance.now() > until) return null;
+      const el = list[run.at++];
       if (el.closest(".help-body, .settings-pane-title, [aria-hidden='true'], .skeleton")) continue;
       //: Outermost only: a label inside a `.setting-check` is the same row.
       const outer = el.parentElement?.closest(SETTING_ROW_SELECTOR);
@@ -105,6 +116,7 @@
       const haystack = `${text} ${el.textContent || ""} ${el.getAttribute("title") || ""} ${el.querySelector("input, select, textarea")?.getAttribute("aria-label") || ""} ${el.dataset.keys || ""} ${el.dataset.find || ""} ${el.dataset.synonyms || ""}`.toLowerCase();
       rows.push({ section: name, sectionLabel, where, text, haystack, keys: el.dataset.keys || "", synonyms: (el.dataset.synonyms || "").toLowerCase().split(/\s+/).filter(Boolean), el, isHead: el.matches("h3, h4") });
     }
+    settingRowsScan.partial.delete(pane);
     return rows;
   };
 
@@ -116,6 +128,57 @@
   //: "dark" and "theme" find the same setting, "chnage pasword" finds the
   //: password. The rule is meaning.js's (`meaningAlts`, in this bundle); the
   //: rows' own words are its vocabulary, so a slip of a label reads as it.
+  //: **The index is read before the first key, a pane per idle slot.** The first letter typed in the search box
+  //: scanned all twenty-two panes and tokenized their text in one go (172 ms of 763 over nine keys at 4x CPU,
+  //: scratchpad/ui-sweeps/handlerlag.js). Focusing the box starts the same reading, one pane at a time; a pane that
+  //: changes is dropped from the cache by `settingsSectionText`'s observer and read again as before.
+  function settingRowsWarm() {
+    //: The topics are drawn here, not by the first query: that draw changed the Help pane under the first key (14 of 83 ms at 4x).
+    const topics = document.getElementById("help-topics");
+    if (topics && (!topics.firstElementChild || topics.dataset.dropping)) renderHelpTopics();
+    //: A pane not yet in the page is built first, one a slot (L-world-class-355): `filterSettings` builds every pane on
+    //: the first query, and with twenty-two to build that key was 400 ms at 4x CPU even after a pause on the box.
+    const settingIdle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 500 }) : setTimeout(fn, 50));
+    if (typeof SETTINGS_SECTIONS !== "undefined" && SETTINGS_SECTIONS.some((name) => surfaceBuild(`settings-${name}`))) {
+      settingIdle(settingRowsWarm);
+      return;
+    }
+    const words = settingRowsWarm.words;
+    if (words) {
+      settingRowsWarm.words = null;
+      //: The vocabulary too (`settingVocab`): left to the first key it was 15 to 20 ms of that key at 4x.
+      settingVocab(words.rows);
+      for (const row of words.rows) meaningMissing([], row.haystack);
+      meaningMissing([], settingsSectionText(words.pane));
+      settingIdle(settingRowsWarm);
+      return;
+    }
+    //: A pane with an entry in the scan map is warm; the observer in settings.js drops the entry when the pane changes.
+    const pane = [...document.querySelectorAll("#settings-modal .settings-section")].find((p) => !settingRowsScan.panes.has(p));
+    if (!pane) return;
+    //: A slice of a few ms; the vocabulary and meanings are the next (`settingRowsWarm.words`). Appearance read whole
+    //: was 118 ms at 4x CPU, on the arrow key after the pane's first visit (ui-sweeps/handlerlag.js, L-world-class-621).
+    const rows = settingRowsScan.pane(pane, performance.now() + 6);
+    //: The vocabulary and meanings are the next slice (`settingRowsWarm.words`), not this one.
+    if (rows) { settingRowsScan.panes.set(pane, rows); settingRowsWarm.words = { pane, rows }; }
+    settingIdle(settingRowsWarm);
+  }
+  //: Started when Settings opens and when the box is focused, and again (`settingRowsWarmSoon`, called by the
+  //: pane observer in settings.js) a moment after a pane changes, so a key after a visit to a pane finds the rows
+  //: read (L-world-class-359: the first key scanned the panes the visits had changed, 63 of 133 ms at 4x CPU).
+  function settingRowsWarmSoon(wait = 150) {
+    //: Not pushed back by each change: a pane that keeps changing would never be read.
+    if (settingRowsWarmSoon.timer && wait) return;
+    clearTimeout(settingRowsWarmSoon.timer);
+    settingRowsWarmSoon.timer = setTimeout(() => {
+      settingRowsWarmSoon.timer = 0;
+      settingRowsWarm();
+    }, wait);
+  }
+  //: Delegated, not bound: the Settings body may be parsed after this file
+  //: loads (idle parse), so the box need not exist yet.
+  document.addEventListener("focusin", (e) => e.target?.id === "settings-search" && settingRowsWarmSoon(0));
+
   let settingVocabCache = null;
   //: Each row's words are added once, not on every key (perf audit 1108 P4: `meaningWords` over every row was
   //: 37 to 63 ms a key at 4x); a row that is gone leaves its words, which only widens a typo's reach a little.
@@ -161,7 +224,7 @@
     //: or more ("what the ai remembers about me" is a memory question first).
     //: A help topic is held by meaning in its title and keywords only: its
     //: body names half the app. The words as typed still reach the body.
-    const said = (row) => (row.keys ? `${row.text} ${row.keys}` : row.haystack);
+    const said = (row) => (row.keys ? (row.said ??= `${row.text} ${row.keys}`) : row.haystack);
     const plain = (row) => words.every((w) => row.haystack.includes(w));
     const pick = (miss) => rows.filter((row) => meaningMissing(alts, said(row)) <= miss);
     let found = pick(0);
@@ -275,6 +338,8 @@
     if (!list) return 0;
     list.replaceChildren();
     const found = query.trim().length >= 2 ? findSettings(query) : [];
+    //: filterSettings opens the first one's pane from this list rather than searching again.
+    renderSettingResults.found = found;
     for (const row of found) list.appendChild(settingResultItem(row));
     list.classList.toggle("hidden", !found.length);
     settingNearAdd(query, found);
@@ -609,6 +674,16 @@
   //: Called when a section opens: build now, again once its async content has
   //: arrived, and keep it current while the pane changes.
   function settingsIndexWatchSection(name) {
+    //: Leaving Help drops its 1,770 topic nodes; the next Help view or search draws them again (L676). Not while
+    //: a search is typed: its results point at those rows.
+    //: `getElementById`, not `$`: an unbuilt Help has no topics to drop, and `$` built the pane at every first open (L675).
+    const help = document.getElementById("help-topics");
+    if (name !== "help" && helpTopicsLoad && help && !$("settings-search").value) {
+      helpTopicsLoad = null;
+      //: Empty, or still emptying (`data-dropping`), is the "not drawn" mark; renderHelpTopics fills it. Not a
+      //: hand-set aria-busy (test_spinner_recipe): the static one is only for the first load.
+      helpTopicsDrop(help);
+    }
     //: Each row's changed marker and reset (WORLD_CLASS_PLAN 25f), a file of its own.
     lazyScript("/js/settings-rows.js").then((ok) => ok && settingRowsWatch(name));
     settingsIndexWatch?.disconnect();
@@ -644,6 +719,19 @@
   // load; a failed fetch is tried again on the next open.
 
   let helpTopicsLoad = null;
+
+  //: Leaving Help empties its topics in one `replaceChildren`, in a timer after the next pane's first frame, so
+  //: the drop never shares that frame's task. The pane is hidden by then: 1,722 hidden nodes are 8 to 22 ms at 4x
+  //: CPU, where the earlier slices restyled the page once per timer (30 tasks of 60 to 95 ms, 2026-11-21).
+  //: A visit back before the timer (`helpTopicsLoad` set again) keeps the rows.
+  function helpTopicsDrop(box) {
+    box.dataset.dropping = "1";
+    afterFrames(() => setTimeout(() => {
+      if (helpTopicsLoad) return;
+      box.replaceChildren();
+      delete box.dataset.dropping;
+    }), 1);
+  }
 
   function helpTopicLink(link) {
     const button = document.createElement("button");
@@ -742,6 +830,11 @@
     helpMarks(lead, topic.lead, rx);
     body.replaceChildren();
     helpFill(body, topic.body, rx);
+    //: Drawn with the text, so a closed topic fetches nothing (`help_images.py`, L-world-class-785).
+    if (topic.image && !details.querySelector(".help-picture")) {
+      const { src, alt, width, height } = topic.image;
+      details.append(Object.assign(document.createElement("img"), { className: "help-picture", src, alt, width, height, loading: "lazy", decoding: "async" }));
+    }
     const path = where?.firstChild;
     if (topic.path && path) {
       path.replaceChildren("Where: ");
@@ -953,6 +1046,7 @@
         }
         box.replaceChildren(...parts);
         box.removeAttribute("aria-busy");
+        delete box.dataset.dropping;
         //: One capture listener for the hundred folds: `toggle` does not bubble.
         box.addEventListener("toggle", (event) => {
           const topic = event.target;
@@ -973,5 +1067,7 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
+  //: One property of the scan object, not a global of its own (the global-name cap).
+  settingRowsScan.warmSoon = settingRowsWarmSoon;
   Object.assign(window, { findSettings, openSettingRow, renderCredits, renderHelpTopics, renderSettingResults, settingQueryAlts, settingResultsKey, settingRowIsTopic, settingRowText, settingRowsScan, settingsIndexWatchSection });
 })();

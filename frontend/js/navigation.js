@@ -19,6 +19,7 @@
 // button. `tests/test_ui_recipes.py` holds every contextmenu listener in
 // app.js and documents.js to a wireLongPress twin.
 const LONG_PRESS_MS = 500;
+//: A finger jitters: only a move past this many pixels cancels a hold.
 const LONG_PRESS_CANCELS = ["pointerup", "pointercancel", "pointermove"];
 
 function wireLongPress(target, handler, { selector = null } = {}) {
@@ -32,7 +33,8 @@ function wireLongPress(target, handler, { selector = null } = {}) {
         : target;
       if (!hit) return;
       const { clientX, clientY } = event;
-      const cancel = () => {
+      const cancel = (move) => {
+        if (move?.type === "pointermove" && Math.hypot(move.clientX - clientX, move.clientY - clientY) <= 8) return;
         clearTimeout(timer);
         for (const name of LONG_PRESS_CANCELS) {
           document.removeEventListener(name, cancel, true);
@@ -70,9 +72,12 @@ function wireLongPress(target, handler, { selector = null } = {}) {
           lift.stopPropagation();
           if (lift.type === "click") done();
         };
-        for (const type of swallowed) document.addEventListener(type, swallow, true);
-        setTimeout(done, 1200);
-        handler(event, { x: clientX, y: clientY, el: hit });
+        //: Before the swallow (it takes `opener.click()`), after a tick (a lifted card, obj-drag.js, swallows the next click first).
+        setTimeout(() => {
+          handler(event, { x: clientX, y: clientY, el: hit });
+          for (const type of swallowed) document.addEventListener(type, swallow, true);
+          setTimeout(done, 1200);
+        }, 0);
       }, LONG_PRESS_MS);
       for (const name of LONG_PRESS_CANCELS) {
         document.addEventListener(name, cancel, { capture: true, passive: true });
@@ -122,6 +127,13 @@ const ROW_MENU_HOSTS = [
   "#web-results .web-result",
   //: A document's snippet rows (OPEN 244).
   ".doc-snippet-item",
+  //: A row with its own ⋯ joins here (tests/test_row_menu_hosts_l103.py).
+  "#reminder-groups li",
+  ".skill-card",
+  ".manage-cat-row",
+  ".recording-row",
+  "#category-list li[data-category]",
+  ".model-card",
 ].join(", ");
 
 function rowMenuAtEvent(event) {
@@ -857,7 +869,10 @@ function revealTab(name) {
   }
   scheduleUndoBar();
   if (name === "notes") window.initNotesSubtabHeightToken?.();
+  //: An empty `data-stale` is a draw the Notes press put after the paint (phone-shell.js): drawing
+  //: it here too built 4,998 rows inside the press and again two frames on (L603, 210 and 63ms).
   if (name === "notes" && $("entry-list").dataset.stale) renderEntries();
+  else if (name === "notes" && window.notesSidebarOwed) renderSidebar();
   //: The companion finds its perch on the tab it is now on (avatars.js).
   window.nameMarkBuddyTabChanged?.();
   // When the strip is narrow enough to scroll, the tab you just chose is the
@@ -883,7 +898,7 @@ function revealTab(name) {
   //: At the frame, before it paints (INBOX 1530 c): its reads came straight
   //: after the class flips above and laid the new page out inside the click
   //: (14 to 47 ms of `openDoc`), which `openDocument` then dirtied again.
-  requestAnimationFrame(autoGrowVisible);
+  requestAnimationFrame(() => autoGrowVisible());
 }
 
 // --- back / forward through the pages you have visited ----------------------
@@ -1470,7 +1485,9 @@ document.addEventListener(
   (event) => {
     const menu = event.target;
     if (!(menu instanceof HTMLElement)) return;
-    const isDock = menu.matches("details.dock-menu");
+    //: The document dock's kebab carries `.dock-menu` for the grammar lint
+    //: (its switches count as in a menu) but keeps its own placement below.
+    const isDock = menu.matches("details.dock-menu:not(#doc-dock-menu)");
     //: The dock kebab's own shape: a `.doc-dock-menu` that is neither a dock
     //: menu nor one of the editor toolbars `clampToolbarMenu` owns.
     const isDockKebab = !isDock && menu.matches("details.doc-dock-menu:not(.doc-toolbar-menu)");
@@ -1536,12 +1553,17 @@ document.addEventListener(
     if (event.key !== "Escape") return;
     const open = document.querySelector(DETAILS_MENU_OPEN);
     if (!open) return;
+    //: A list drawn over the menu (a select in it, opened with the arrows) is the innermost layer and owns this Escape.
+    //: With the focus inside it, its own handler closes it; with the focus still on the select's button, it is closed
+    //: here and the menu stays for the next Escape. Closing the menu first left the list standing at <body> with
+    //: nothing under it, and letting the key through closed the Settings window (L-general-71). Only a list shown
+    //: outside the menu counts: closing the dock menu here left the Logs More's "Which log" list on screen, and the
+    //: next Escape closed Settings (menus.js at 1440).
+    const list = [...document.querySelectorAll(".action-menu:not(.hidden)")].find((m) => m.checkVisibility?.() && !open.contains(m));
+    if (list?.contains(event.target)) return;
     event.preventDefault();
     event.stopPropagation();
-    //: A popup opened from inside it (a select's list, a row's own menu) is the innermost and closes
-    //: first, focus back on its opener: closing the dock menu here left the Logs More's "Which log"
-    //: list on screen, and the next Escape closed Settings (menus.js at 1440).
-    if ([...document.querySelectorAll(".action-menu:not(.hidden)")].some((m) => m.checkVisibility?.() && !open.contains(m))) return closeActionMenus();
+    if (list) return closeActionMenus();
     open.open = false;
     open.querySelector("summary")?.focus();
   },
@@ -1627,7 +1649,12 @@ document.addEventListener("keydown", (event) => {
       return;
     }
   }
-  const opener = target.closest("summary, [aria-haspopup]:not([aria-haspopup='false'])");
+  //: A row that opens a submenu ("Atlas ›") is a menu row first: APG walks
+  //: past it on the arrows, and treating it as a closed menu button here
+  //: opened its flyout and took the focus back from the row
+  //: `wireMenuKeyboard` had just moved to (L-world-class-107, menus.js: the
+  //: first ArrowDown in every note's ⋯ menu stayed on Atlas).
+  const opener = target.closest("summary, [aria-haspopup]:not([aria-haspopup='false']):not([role='menuitem'])");
   //: A row that opens a flyout (`role="menuitem"`, the dashboard Customise's View) is walked
   //: by its own menu; ArrowRight opens it (APG). Taken for a closed menu button, ArrowDown
   //: opened its flyout and left the focus on it (menus.js at 1440).
@@ -1752,7 +1779,7 @@ const lazyTabsReady = new Set();
 // check below already uses for a lazy tab that was never visited.
 function hasUnsavedWork() {
   if (typeof docDirty !== "undefined" && docDirty) return true;
-  if (noteFormDirty && editingId !== null) return true;
+  if (noteFormDirty && appState.get("note") !== null) return true;
   //: Not the capture box: its text survives a tab switch (the box stays in
   //: the page) and a reload (the draft in localStorage), so leaving loses
   //: nothing, and asking "Leave without saving?" on every tab switch while a
@@ -2362,15 +2389,15 @@ function showNotesSection(name, { focus = false } = {}) {
   }
   prefs.set(NOTES_SECTION_STORE, wanted);
   //: Ask's answer and the draft carry static assistant heads (INBOX 471).
-  paintAssistantHeads();
+  paintAssistantHeads($(wanted) || document);
   //: The connections rail belongs to the list (notes-list.js): it leaves with
   //: Browse and comes back with it.
   scheduleNotesRail();
   // A textarea measured while its section is display:none reports
   // scrollHeight 0, so autoGrow collapsed the capture box to its minimum and
   // it only sprang open once clicked (user-reported). Re-measure now that the
-  // section is actually visible.
-  autoGrowVisible();
+  // section is actually visible. Only the section just shown changed.
+  autoGrowVisible($(wanted) || document);
 }
 
 function initNotesSubtabs() {

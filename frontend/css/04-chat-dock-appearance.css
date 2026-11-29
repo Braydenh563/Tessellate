@@ -164,9 +164,17 @@
    layout, which put it visually after whichever note happened to be last). */
 .story-mode-btn {
   margin-left: auto;
+  /* The secondary button's rest state (`button.ghost`: quiet fill, hairline,
+     ink), not white on the accent glass, which read as disabled until hover.
+     A flex row, so the icon, the words and the chevron sit a token apart
+     (a `<summary>` is a list-item and ignored every gap). */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
-  background: var(--accent-surface);
-  color: var(--on-accent);
+  background: var(--btn-quiet-bg);
+  border: 1px solid var(--ghost-btn-border);
+  color: var(--ink);
   border-radius: var(--radius-md);
   font-weight: 600;
   /* This button carries `.graph-trace-note` too (graph.js, for the shared
@@ -204,7 +212,8 @@
 
 .story-mode-btn:is(:hover, :focus-visible),
 .story-mode-btn:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--accent-surface-hover);
+  background: var(--ghost-btn-bg);
+  border-color: var(--ghost-btn-border-hover);
   text-decoration: none;
 }
 
@@ -1080,7 +1089,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-dock-controls select,
 .chat-dock-controls>.chat-tool-group>button,
 .chat-dock-controls .chat-dock-more>button,
-.chat-dock-controls .seg {
+.chat-dock-controls .seg>button {
   border-radius: var(--radius-pill);
   /* The `.seg` choice-control recipe (a tinted well, no edge), not the card
      one -- see `.segmented-control` in 03-dashboard-widgets.css. */
@@ -1088,6 +1097,23 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   background: var(--chip-bg);
   box-shadow: none;
   overflow: hidden;
+}
+
+/* **Ask | Agent are two chips of the strip's family** (L-world-class-250):
+   the well drew a second ground and no edge around segments that drew none,
+   so the busiest screen counted three pill recipes in one row (the chips,
+   the chosen segment, the other one). The well steps back; each segment
+   takes the chip's edge and ground, and the chosen one keeps the strip's
+   sliding fill (08-consistency.css, `.has-glide`), so the chosen look and
+   its per-palette colours are unchanged. Lint: `tests/test_ui_recipes.py`
+   (`test_the_chat_strip_is_one_pill_family`). */
+.chat-dock-controls .seg {
+  gap: var(--space-1);
+  background: none;
+}
+
+.chat-dock-controls .seg>button:not(.active, [aria-pressed="true"]) {
+  background: var(--chip-bg);
 }
 
 .chat-dock-controls select {
@@ -1115,6 +1141,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-dock-controls select:hover,
 .chat-dock-controls>.chat-tool-group>button:hover,
 .chat-dock-controls .chat-dock-more>button:hover,
+.chat-dock-controls .seg>button:not(.active, [aria-pressed="true"]):is(:hover, :focus-visible),
 .chat-dock-controls select:is(:focus-visible, :has(:focus-visible)),
 .chat-dock-controls>.chat-tool-group>button:is(:focus-visible, :has(:focus-visible)),
 .chat-dock-controls .chat-dock-more>button:is(:focus-visible, :has(:focus-visible)) {
@@ -1974,6 +2001,13 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   border-radius: var(--radius);
   padding: 1rem 1rem 1rem;
   margin-bottom: 1rem;
+}
+
+/* One heading indent (L-world-class-84): a pane's title sat 11px in (the dock's
+   own 0.6rem and its border) while every group heading under it sat 17px in
+   (the group's 1rem and its border). The title takes the group's inset. */
+.settings-section > .dock {
+  padding-inline: 1rem;
 }
 
 .settings-group>h3:first-child {
@@ -4266,6 +4300,14 @@ span > .chip {
   padding-block: 0;
 }
 
+/* The view chevron sits one level deeper than the recipe's
+   `.dock > * > details > summary` reaches (inside `.doc-view-cluster`), so it
+   takes the dock's control size here: measured 14.72px beside 13.6 on every
+   other control (L-world-class-351). */
+.dock .doc-view-cluster > details > summary {
+  font-size: var(--text-md);
+}
+
 /* **The title gets its own line, and the controls get the whole width.**
    Measured at 1400px with the document sidebar open: the dock is about
    1018px wide, and a title sharing that row on `flex: 1 1 12rem` took half
@@ -4658,7 +4700,7 @@ span > .chip {
   padding: 0.05rem 0.25rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  font-size: 0.9em;
+  font-size: var(--text-xs);
 }
 
 .doc-ai-card {

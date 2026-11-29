@@ -388,5 +388,5 @@ function nameMarkBuddyToggle() {
   if (select) select.value = back;
   mountBuddyCustom();
   syncNameMarkBuddy();
-  nameMarkBuddySizeSelect();
+  if (select) nameMarkBuddySizeSelect();
 }

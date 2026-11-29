@@ -81,17 +81,6 @@
   margin: 0;
 }
 
-.inbox-row-actions {
-  gap: var(--space-2);
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-}
-
-.inbox-row-actions > .chip {
-  margin-inline-end: auto;
-}
-
 /* GRAPH_PLAN KG3: a link's kind on its chip, quiet, before the note's name. */
 .link-kind {
   color: var(--muted);
@@ -1158,6 +1147,40 @@ header#top-bar select,
   align-items: center;
   gap: var(--space-2);
   margin-top: var(--space-2);
+}
+
+/* The line is empty until a press says something, and an empty flex item
+   still takes a gap, which pushed Start a gap right of everything else. */
+.searxng-down-line:empty {
+  display: none;
+}
+
+/* A failed search's ways out: one row under the message, starting at its
+   left edge; Start SearXNG joins Try again in it, not a row of its own. */
+.web-panel #web-status.error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.web-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  /* The toast's pull-back (.toast-actions, 02-chat-graph.css): the quiet
+     action's side padding is taken back so its icon starts on the message's
+     left edge, which is the field's. */
+  margin-inline-start: calc(var(--space-2) * -1);
+}
+
+.web-status-actions button {
+  padding-inline: var(--space-2);
+}
+
+.web-status-actions > .searxng-down {
+  margin-top: 0;
 }
 
 /* Two lines by design: "12 results via SearXNG (local)" is the answer, and
@@ -3502,9 +3525,11 @@ button.answer-figure-open {
 }
 
 /* Zoom controls as one floating pill. */
+/* A row, the board's pill and order (L-world-class-351): one zoom control on
+   every canvas, not a stack here and a pill there. */
 .graph-zoom {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   /* The padding, gap and overflow are set below, with the reason. */
   /* The floating-control recipe (see `.scroll-top`): card fill, glass edge,
      glass shadow, the button radius. The buttons inside are plain, the
@@ -3937,6 +3962,15 @@ button.answer-figure-open {
 
 .graph-option-row > button {
   flex: 0 0 auto;
+}
+
+/* A row's name with its '?' beside it (Layout): the pair stays left, the
+   picker keeps the one control column, and the '?' ring is not clipped. */
+.graph-option-row > span.graph-option-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  overflow: visible;
 }
 
 /* Trace and Legend, Unpin all, Suggest links and Reset: the panel's actions
@@ -4743,7 +4777,15 @@ button.answer-figure-open {
   padding-block: 0;
 }
 
-/* Recent activity's "Undo what Atlas did" under its list (activityUndoControl,
+/* Time travel's slider (H8): days back from today, drawn right to left so the
+   past is leftward and today is the right end. */
+.ask-scope .ask-as-of-slider {
+  direction: rtl;
+  width: 10rem;
+  max-width: 100%;
+}
+
+/* Recent activity's "Undo what Atlas did" under its list (activityActorRow,
    dashboard.js): a quiet row, separated from the rows it acts on. */
 .activity-undo {
   margin-top: var(--space-2);

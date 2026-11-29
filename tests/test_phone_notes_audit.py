@@ -34,12 +34,12 @@ def _function(source: str, name: str) -> str:
 
 
 def test_a_tap_is_not_settled_as_a_swipe():
-    swipe = _function(_read("phone-shell.js"), "initRowSwipe")
+    swipe = _function((_read("phone-shell.js") + _read("phone-gestures.js")), "initRowSwipe")
     end = swipe[swipe.index("const end = "):]
     # The row only settles once the gesture was decided as a horizontal drag;
     # a tap (never decided) leaves the row alone so its click opens the note.
     assert end.index("if (!decided) return;") < end.index("settle(li);")
-    page = _function(_read("phone-shell.js"), "initNotePage")
+    page = _function((_read("phone-shell.js") + _read("phone-gestures.js")), "initNotePage")
     assert 'classList.contains("is-settling")' in page
 
 
@@ -99,18 +99,19 @@ def test_the_command_palette_carries_the_notes_rows():
     ):
         assert label in rows, label
     # The palette's row shape (`docPaletteCommands`): group, label, run.
-    #: Six, then three more for Tidy (INBOX 691): the reviews, and two by name.
-    assert rows.count("group: ") == rows.count("run: ") == 9
+    #: Six, then three more for Tidy (INBOX 691): the reviews, and two by name;
+    #: then two for the note in hand (L693): ask Atlas about it, file it again.
+    assert rows.count("group: ") == rows.count("run: ") == 11
     # Every run waits for Enter's keypress to finish, or a sheet that focuses
     # its first row takes that keypress as a press on the row.
-    assert rows.count("run: paletteLater(") == 9
+    assert rows.count("run: paletteLater(") == 11
     assert "filterNotesByTag(tag)" in rows
     assert "chooseNoteCategory(ids," in rows and "openManageCategories()" in rows
     assert "openBulkTags(ids)" in rows and "openTagsSheet()" in rows
     go = _function(_js_scope.unwrapped(_read("app-palette.js")), "paletteGoToCategory")
     assert '$("category-list")' in go and ".click()" in go
     hand = _function(_js_scope.unwrapped(_read("app-palette.js")), "paletteNotesInHand")
-    for source in ("selectedIds", "notePageOpenId", "editingId", "overlayReturnFocus"):
+    for source in ("selectedIds", "notePageOpenId", "appState.get(\"note\")", "overlayReturnFocus"):
         assert source in hand
     # Both sheets load on first use, so the palette may call them at boot.
     app = _read("app.js")
@@ -125,7 +126,7 @@ def test_the_palette_asks_for_the_notes_rows_with_the_query():
 
 
 def test_the_drawer_opener_says_what_it_holds_and_closes_on_a_choice():
-    shell = _read("phone-shell.js")
+    shell = (_read("phone-shell.js") + _read("phone-gestures.js"))
     assert '[data-dock-name="notes"]\', label: "Categories" }' in shell
     assert "Categories and tags" not in shell
     close = shell[shell.index('("category-list")?.addEventListener("click"'):]

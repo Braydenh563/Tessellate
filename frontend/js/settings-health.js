@@ -1,6 +1,55 @@
 // settings-health.js: Settings, About's health block and the sampling rows, moved out of settings.js on 2026-10-12 for the boot gzip budget. Drawn when their pane opens; `LAZY_ENTRY_POINTS.settingsHealth` (app.js) stands in.
 
 (() => {
+  //: The speed budgets (WORLD_CLASS_PLAN decision 54, L603): the times the
+  //: app is held to, beside this notebook's own. The server half is timed
+  //: live over loopback by `/models/bench/budgets?live=true`; the browser
+  //: half the page can read without a test is its own first paint. Built
+  //: here, not in index.html, for the same element cap.
+  function speedRow() {
+    if (document.getElementById("health-speed-run")) return;
+    const after = $("health-selfcheck-run")?.closest(".setting-row");
+    if (!after) return;
+    const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+    const row = make("div", { className: "setting-row setting-row-stack" });
+    const label = make("div", { className: "setting-label" });
+    label.append(make("span", { textContent: "Speed" }), make("small", { className: "muted", textContent: "This notebook against the times the app is held to." }));
+    const control = make("span", { className: "setting-control row" });
+    const run = make("button", { type: "button", id: "health-speed-run", className: "ghost small", textContent: "Check now" });
+    const line = make("span", { id: "health-speed", className: "muted", textContent: "Not checked yet" });
+    const list = make("ul", { id: "health-speed-list", className: "muted health-missing hidden" });
+    control.append(run, line);
+    row.append(label, control, list);
+    after.after(row);
+    run.onclick = async () => {
+      setLabel(run, "ph:spin Checking");
+      try {
+        const { budgets = [] } = await apiJson("/models/bench/budgets?live=true");
+        const items = [];
+        const over = [];
+        const paint = performance.getEntriesByName("first-contentful-paint")[0];
+        const first = budgets.find((budget) => budget.key === "first_paint");
+        if (paint && first) {
+          const ms = Math.round(paint.startTime);
+          if (ms > first.cap_ms) over.push(first.label);
+          items.push(`${first.label}: ${ms} ms on this page, held to ${first.cap_ms} ms${ms > first.cap_ms ? ", over" : ""}`);
+        }
+        for (const budget of budgets) {
+          if (budget.live_ms == null) continue;
+          if (!budget.live_within) over.push(`${budget.label}, server part`);
+          items.push(`${budget.label}, server part: ${budget.live_ms} ms, held to ${budget.server_cap_ms} ms${budget.live_within ? "" : ", over"}`);
+        }
+        list.replaceChildren(...items.map((text) => make("li", { textContent: text })));
+        list.classList.toggle("hidden", !items.length);
+        line.textContent = over.length ? `Over the limit: ${over.join("; ")}.` : "Everything is inside its limit.";
+      } catch (e) {
+        line.textContent = "Not checked";
+        toast(`The speed check could not run: ${e.message}`, true, { action: ["Try again", () => run.click()] });
+      }
+      setLabel(run, "Check now");
+    };
+  }
+
   async function renderHealthBlock() {
     //: Settings, About, Running copies (INBOX 1641): other copies of this app on
     //: this computer, each with Shut down; this copy is named and has none.
@@ -96,7 +145,7 @@
     //: Rule 14 (WORLD_CLASS_PLAN 28.1): each field present and dated.
     const trust = health.trust || {};
     const when = (iso) => (iso ? `${relativeTime(iso)} (${whenText(iso)})` : "");
-    const asOf = ` as of ${new Date(trust.checked_at || Date.now()).toLocaleTimeString()}`;
+    const asOf = ` as of ${new Date(trust.checked_at || Date.now()).toLocaleTimeString(undefined, clockOptions())}`;
     $("health-checked").textContent = `Checked${asOf}.`;
     const backup = trust.last_backup || {};
     $("health-last-backup").textContent = backup.at ? `${when(backup.at)} · ${backup.name}` : `No backup yet${asOf}`;
@@ -181,6 +230,7 @@
       list.classList.toggle("hidden", !missing.count);
     }
     paintSelfCheck(trust.self_check);
+    speedRow();
     const run = $("health-selfcheck-run");
     if (run) {
       run.onclick = async () => {
@@ -197,10 +247,8 @@
     jobs.textContent = (running.length ? running.map((job) => job.label).join(", ") : "Nothing running") + asOf;
     const last = trust.last_error || {};
     lastError.textContent = last.at ? `${when(last.at)} · ${last.line}` : `None recorded${asOf}`;
-    // PLAN B9's p50/p95, per task kind. The endpoint carried them from the
-    // start; the block did not draw them (BACKLOG §116.1 item 2). Seconds with
-    // one decimal, because a caption takes 3.2s and a re-index 40s, and "3210
-    // ms" is a number nobody reads at a glance.
+    // PLAN B9's p50/p95, per task kind (BACKLOG §116.1 item 2). Seconds with one
+    // decimal, because a caption takes 3.2s and a re-index 40s, and "3210 ms" is a number nobody reads at a glance.
     //: What the search engine has to work with. Its own route says the Settings
     //: page wants this and the Settings page had never asked; it answers the
     //: question behind every "search did not find my note", which is whether
@@ -221,6 +269,12 @@
         search.textContent = `${kinds.length ? kinds.join(" \u00b7 ") : "nothing indexed yet"} \u00b7 ${vectors}`;
       }
     }
+    renderLatencyAndBudgets(latency, health);
+  }
+
+  // The jobs' typical and slow times, and the speed budgets' Time it button
+  // (wired once).
+  function renderLatencyAndBudgets(latency, health) {
     if (latency) {
       const secs = (ms) => `${(ms / 1000).toFixed(ms >= 10000 ? 0 : 1)}s`;
       const rows = Object.entries(health.latency_ms_by_kind || {})
@@ -228,6 +282,27 @@
         .map(([kind, stat]) => `${kind}: ${secs(stat.p50_ms)} typical, ${secs(stat.p95_ms)} slow (${stat.count})`);
       latency.textContent = rows.length ? rows.join(" · ") : "No timed jobs yet";
     }
+  }
+
+  // Dragging a slider fires `input` on every pixel. Saved on a trailing
+  // timer rather than per event, the same shape every other debounced
+  // control in this app uses, since there is no shared helper.
+  function scheduleSamplingSave() {
+    clearTimeout(samplingSaveTimer);
+    samplingSaveTimer = setTimeout(async () => {
+      try {
+        const now = { ...samplingState.overrides };
+        await apiJson("/models/sampling", { method: "PUT", body: JSON.stringify({ overrides: now }) });
+        //: A drag is one step back to where it began (L694).
+        if (samplingState.was && JSON.stringify(samplingState.was) !== JSON.stringify(now)) {
+          pushRequestUndo("A sampling setting", "/models/sampling", "PUT", { overrides: samplingState.was }, { overrides: now }, loadSamplingSettings);
+        }
+        samplingState.was = null;
+      } catch {
+        toast(voiceLine("failed", "save that setting"), true, { action: ["Reload them", loadSamplingSettings] });
+      }
+      await loadSamplingSettings();
+    }, 400);
   }
 
   function renderSamplingRows() {
@@ -345,23 +420,7 @@
         if (!reset.disabled) reset.click();
       });
 
-      // Dragging a slider fires `input` on every pixel. Saved on a trailing
-      // timer rather than per event, the same shape every other debounced
-      // control in this app uses, since there is no shared helper.
-      const save = () => {
-        clearTimeout(samplingSaveTimer);
-        samplingSaveTimer = setTimeout(async () => {
-          try {
-            await apiJson("/models/sampling", {
-              method: "PUT",
-              body: JSON.stringify({ overrides: samplingState.overrides }),
-            });
-          } catch {
-            toast(voiceLine("failed", "save that setting"), true);
-          }
-          await loadSamplingSettings();
-        }, 400);
-      };
+      const save = scheduleSamplingSave;
 
       //: One place that applies a value, so the slider and the box cannot
       //: disagree about what "set" means (rounding, the integer knobs, which
@@ -369,6 +428,7 @@
       const applyValue = (raw) => {
         const clamped = Math.min(Math.max(raw, Number(knob.min)), Number(knob.max));
         const value = knob.integer ? Math.round(clamped) : Number(clamped.toFixed(4));
+        samplingState.was ??= { ...samplingState.overrides };
         samplingState.overrides[knob.name] = value;
         samplingState.effective[knob.name] = value;
         samplingState.sources[knob.name] = "you";
@@ -383,6 +443,7 @@
       //: same act as the reset button beside it.
       number.addEventListener("change", () => {
         if (number.value.trim() === "") {
+          samplingState.was ??= { ...samplingState.overrides };
           delete samplingState.overrides[knob.name];
           paint();
           save();
@@ -395,14 +456,16 @@
       reset.addEventListener("click", async () => {
         // Deleting the override *is* the reset, there is no separate stored
         // "default", which is what lets a different model bring its own.
+        const before = { ...samplingState.overrides };
         delete samplingState.overrides[knob.name];
         try {
           await apiJson("/models/sampling", {
             method: "PUT",
             body: JSON.stringify({ overrides: samplingState.overrides }),
           });
+          pushRequestUndo("Reset a sampling setting", "/models/sampling", "PUT", { overrides: before }, { overrides: { ...samplingState.overrides } }, loadSamplingSettings);
         } catch {
-          toast(voiceLine("failed", "reset that setting"), true);
+          toast(voiceLine("failed", "reset that setting"), true, { action: ["Reload them", loadSamplingSettings] });
         }
         await loadSamplingSettings();
       });

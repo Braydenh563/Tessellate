@@ -35,10 +35,11 @@ import re
 import shutil
 import subprocess  # noqa: S404  # fixed args from a hardcoded table below, no shell, no user input
 import sys
+import threading
 import time
 from pathlib import Path
 
-from tessellate.core import jobs, ocr_prep
+from tessellate.core import jobs, ocr_prep, parse_guard
 from tessellate.core.subproc import NO_WINDOW
 
 logger = logging.getLogger("tessellate.ocr")
@@ -286,6 +287,7 @@ def saved_language() -> str:
     try:
         value = str(config.get_preference(LANGUAGE_PREFERENCE, "") or "")
     except Exception:  # noqa: BLE001  # settings not readable: the default
+        logger.debug("saved_language: settings not readable: the default", exc_info=True)
         return ""
     return value if _LANGUAGE_PATTERN.match(value) else ""
 
@@ -434,7 +436,8 @@ def _rapidocr_lines(image_path: Path) -> list[tuple[list, str, float]] | None:
     object with `boxes`, `txts` and `scores`. Both are read."""
     try:
         reader = _rapidocr_reader()
-        out = reader(str(image_path))
+        picture, scale = _rapidocr_input(image_path)
+        out = reader(picture)
     except Exception:
         logger.warning("RapidOCR failed for %s", image_path.name, exc_info=True)
         return None
@@ -455,11 +458,37 @@ def _rapidocr_lines(image_path: Path) -> list[tuple[list, str, float]] | None:
         if not text:
             continue
         try:
-            corners = [[float(x), float(y)] for x, y in box]
+            corners = [[float(x) / scale, float(y) / scale] for x, y in box]
         except (TypeError, ValueError):
             continue
         lines.append((corners, text, float(score)))
     return lines
+
+
+def _rapidocr_input(image_path: Path) -> tuple[object, float]:
+    """What RapidOCR reads, and how much bigger than the file it is (L703).
+
+    Small text is enlarged to `ocr_prep`'s target height, and nothing else:
+    RapidOCR has its own detector, and Tesseract's full preparation (grey,
+    inverted ground, stretched tones) read worse through it, mean similarity
+    0.853 to 0.805 over nine rendered pages (a 1.2px blur 0.994 to 0.626).
+    Enlarging alone took the mean to 0.876 (7px text 0.816 to 0.936, a dark
+    ground 0.942 to 1.000) with no page more than 0.003 worse. The path is
+    read as it was when the text is big enough or Pillow cannot open it."""
+    try:
+        import numpy as np
+        from PIL import Image
+
+        with Image.open(image_path) as img:
+            img.load()
+            scale = ocr_prep.scale_factor(ocr_prep.estimate_text_height(ocr_prep.to_grey(img)), *img.size)
+            if scale <= 1.0:
+                return str(image_path), 1.0
+            size = (max(1, round(img.width * scale)), max(1, round(img.height * scale)))
+            return np.asarray(img.convert("RGB").resize(size, resample=Image.Resampling.LANCZOS)), scale
+    except Exception:  # noqa: BLE001  # the enlargement is an improvement, never a reason the read fails
+        logger.info("RapidOCR enlargement skipped for %s", image_path.name, exc_info=True)
+        return str(image_path), 1.0
 
 
 def _rapidocr_text(image_path: Path) -> str:
@@ -694,6 +723,13 @@ def _log_package_missing() -> None:
     )
 
 
+#: How long the OCR child may spend on one picture (L-world-class-321) before
+#: the file is treated as crafted and its reader stopped: generous, since a
+#: large scan is read in up to two page modes.
+OCR_TIMEOUT_SECONDS = 180
+
+
+@parse_guard.isolated("ocr", timeout=OCR_TIMEOUT_SECONDS, on_stop=str)
 def extract_text(image_path: Path, choice: str = "") -> str:
     """Best-effort OCR text for one image file. Never raises: a missing
     binary, a corrupt image, or an unsupported format all just mean no text
@@ -773,6 +809,7 @@ def _read_with_fallbacks(pytesseract, img, modes: tuple[int | None, ...]) -> str
     return ""
 
 
+@parse_guard.isolated("ocr", timeout=OCR_TIMEOUT_SECONDS, on_stop=str)
 def extract_region_text(image_path: Path, choice: str = "") -> str:
     """`extract_text` for a drawn region: a crop is one block, so Tesseract is
     asked for a single uniform block first and for sparse text second. Another
@@ -828,6 +865,7 @@ def _region_data(pytesseract, img) -> tuple[dict, float]:
     return data, (prepared.scale if prepared.scale > 0 else 1.0)
 
 
+@parse_guard.isolated("ocr", timeout=OCR_TIMEOUT_SECONDS, on_stop=lambda: None)
 def extract_regions(image_path: Path, choice: str = "") -> dict | None:
     """Text laid out as Tesseract found it: one entry per block, with the
     box it occupies on the page.
@@ -1074,7 +1112,64 @@ def _reading_block_kind(body: str) -> str:
     return "text"
 
 
-def extract_and_store(upload_id: int, image_path: Path) -> None:
+#: **A hand-set text outranks a read queued before it.** A clear stores
+#: nothing, so "already has text" could not stop a background read queued at
+#: upload from landing afterwards and putting the machine's words back (CI
+#: py3.12 on 50462a6a: cleared, then 'reading'). Each hand set bumps the
+#: upload's count; a read stores only if the count is what it was queued at.
+#: In memory: the queue it guards is in memory too.
+_hand_sets: dict[int, int] = {}
+_hand_sets_lock = threading.Lock()
+
+
+def text_set_by_hand(upload_id: int) -> None:
+    """Mark that a person set (or cleared) this upload's text just now."""
+    with _hand_sets_lock:
+        _hand_sets[upload_id] = _hand_sets.get(upload_id, 0) + 1
+
+
+def _hand_set_count(upload_id: int) -> int:
+    with _hand_sets_lock:
+        return _hand_sets.get(upload_id, 0)
+
+
+def _extract_private(upload_id: int, image_path: Path, handed: tuple[str, str] | None) -> None:
+    """Tesseract's read of a private space's picture (L-world-class-671): as the
+    session that handed it over, only while that session has the space open
+    (`sealed_files.for_background`), written through the ORM so the sealing
+    hook encrypts it. Only Tesseract borrows the session: a vision model never
+    reads a private space but from a chat inside it (SECURITY.md T10)."""
+    deps = importlib.import_module("tessellate.core.deps")
+    from tessellate.core import sealed_files
+    from tessellate.core.database import MediaUpload
+
+    token, space = handed or (None, None)
+    if token is None:
+        return  # no session: the viewer reads it
+    try:
+        with sealed_files.for_background(image_path, token) as (copy, check):
+            with deps.get_db().session() as session:
+                upload = session.get(MediaUpload, upload_id)
+                if upload is None or upload.ocr_text or upload.workspace_id != space:
+                    return
+            text = extract_text(copy)
+            if not text:
+                return
+            check()
+            with deps.get_db().session() as session:
+                upload = session.get(MediaUpload, upload_id)
+                if upload is None or upload.ocr_text:
+                    return
+                upload.ocr_text = text
+                check()  # immediately before the commit
+                session.commit()
+    except sealed_files.SealedError:
+        logger.info("a private space's picture was left unread: the space closed")
+
+
+def extract_and_store(
+    upload_id: int, image_path: Path, queued_at: int | None = None, handed: tuple[str, str] | None = None
+) -> None:
     """Runs OCR synchronously and writes the result onto the `MediaUpload`
     row if any text was found. Split out from `extract_in_background` below
     so tests can call this directly without waiting on a real thread.
@@ -1088,8 +1183,11 @@ def extract_and_store(upload_id: int, image_path: Path) -> None:
     commit), so the picture is read once, by the better reader available.
     """
     deps = importlib.import_module("tessellate.core.deps")
+    from tessellate.core import sealed_files
     from tessellate.core.database import MediaUpload
 
+    if sealed_files.is_sealed(image_path):
+        return _extract_private(upload_id, image_path, handed)
     with deps.get_db().session() as session:
         upload = session.get(MediaUpload, upload_id)
         if upload is None or upload.ocr_text:
@@ -1098,10 +1196,12 @@ def extract_and_store(upload_id: int, image_path: Path) -> None:
         if deps.get_model_manager().resolve_vision_model(deps.get_ollama()):
             return
     except Exception:  # noqa: BLE001  # no backend reachable: Tesseract is the reader
+        logger.debug("extract_and_store: no backend reachable: Tesseract is the reader", exc_info=True)
         pass
     text = extract_text(image_path)
     if not text:
         return
+    jobs.check_stop()  # Stop pressed while Tesseract read: the text is not stored
     # Imported here, not at module level: this file has to stay importable
     # (for `tesseract_available()`/`extract_text()` alone) without pulling
     # in the whole app's dependency graph just to check whether a binary
@@ -1119,22 +1219,25 @@ def extract_and_store(upload_id: int, image_path: Path) -> None:
         upload = session.get(MediaUpload, upload_id)
         if upload is None:
             return  # deleted (or its upload never committed) before OCR finished
-        if upload.ocr_text:
+        if upload.ocr_text or (queued_at is not None and _hand_set_count(upload_id) != queued_at):
             #: Read again or typed by hand while this pass ran: that reading
             #: stands ("Read with RapidOCR" came back with this pass's
-            #: Tesseract text, PR 211 CI).
+            #: Tesseract text, PR 211 CI), and so does a clear.
             return
         upload.ocr_text = text
         session.commit()
 
 
-def extract_in_background(upload_id: int, image_path: Path) -> None:
+def extract_in_background(upload_id: int, image_path: Path, handed: tuple[str, str] | None = None) -> None:
     """Fire-and-forget: never blocks the `POST /media/upload` response.
     Tesseract can take a second or two per image, and the upload itself is
     already done by the time this runs, the same "don't make the caller
     wait for something that isn't the point of the request" reasoning as
     `ai/embeddings.py`'s background reinstall-and-retry."""
-    jobs.enqueue("ocr", extract_and_store, upload_id, image_path, name=image_path.name, dedupe_key=("ocr", upload_id))
+    jobs.enqueue(
+        "ocr", extract_and_store, upload_id, image_path, _hand_set_count(upload_id), handed,
+        name=image_path.name, dedupe_key=("ocr", upload_id),
+    )
 
 
 #: Per platform, the first package manager found on PATH gets tried. Every

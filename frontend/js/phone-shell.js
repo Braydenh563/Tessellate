@@ -496,7 +496,7 @@ function tabFromTop() {
 }
 
 new MutationObserver((_, seen) => {
-  if ($("boot-splash")) return;
+  if ($("boot-splash") || document.readyState === "loading") return; // afterFrames (dashboard.js) loads later
   seen.disconnect();
   tabFromTop();
 }).observe(document.body, { childList: true });
@@ -610,7 +610,12 @@ function initNotesSubtabHeightToken() {
     //: observer's report, it restyled the page again in this frame and the
     //: next reader (`fitDock`) paid for it (47 to 99ms of a Notes press at 4x,
     //: INBOX 1534).
-    if (page.style.getPropertyValue("--notes-sticky-top") !== h) setTimeout(() => page.style.setProperty("--notes-sticky-top", h));
+    //: Into a rule on the four bars that read it, not onto the page (L603): the token is
+    //: inherited, so a write on `#tab-notes` restyled every row of a 5,000-note list on the
+    //: first Notes press (3,467 elements, 83 to 117ms at 1x on a loaded host).
+    const sheet = (initNotesSubtabHeightToken.sheet ||= new CSSStyleSheet());
+    if (!document.adoptedStyleSheets.includes(sheet)) document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    if (initNotesSubtabHeightToken.h !== h) setTimeout(() => sheet.replaceSync(`#tab-notes :is(.dock, .doc-toolbar, .question-group, .selectbar) { --notes-sticky-top: ${(initNotesSubtabHeightToken.h = h)} }`));
   };
   //: No first call of its own: an observer reports a new target at once, and
   //: there the layout is clean (a direct read forced the page's first layout).
@@ -643,6 +648,14 @@ if (!$("tab-notes")?.classList.contains("hidden")) initNotesSubtabHeightToken();
 // still on, holding the top bar at two rows: 110px at 390 against 58px at
 // 599, for a header with identical contents.
 const PHONE_TABS = "(max-width: 599.98px)";
+
+//: The phone's own row gestures and note page (phone-gestures.js, lazy): fetched in the phone band only, so a
+//: desktop never pays for them. Its listeners check the band again when they fire, as they always did.
+{
+  const phoneBand = window.matchMedia(PHONE_TABS);
+  if (phoneBand.matches) ensureModule("phoneGestures");
+  phoneBand.addEventListener("change", (event) => event.matches && ensureModule("phoneGestures"));
+}
 
 function dockTabBar(toBottom) {
   const bar = $("tab-bar");
@@ -917,118 +930,6 @@ onSurface("notes", () => {
   });
 });
 
-// --- swipe a row: star to the right, bin to the left --------------------------
-// UI_MODERNISATION_PLAN Phase 11 item 2: "the list as full-width rows with
-// swipe actions (pin, bin) matched to the row's menu (the HIG rule)". The
-// rule is the whole design: a swipe is a shortcut to something the row
-// already offers where a person can see it, never the only way to it, and
-// never a third copy of the action. So the swipe presses the row's own
-// controls: the star button (`.favourite-btn`, visible on the row) and the
-// row menu's "Move to bin" (`binNoteWithUndo`, the one function that menu
-// row calls, undo toast and all). Nothing here knows what favouriting or
-// binning does.
-//
-// One delegated set of listeners on the list, so re-rendered rows need no
-// wiring. Touch only, and only in the phone band: a mouse has the controls
-// under it already. The row's children slide on `--swipe-x` and the row's
-// own `::before`/`::after` are the two coloured underlays that appear in
-// the gap (10-responsive.css); past `ROW_SWIPE_ARM` the underlay saturates
-// to say a lift-off will act. `touch-action: pan-y` on the row is what
-// makes the horizontal drag ours and the vertical one the page's: the
-// first 8px decide which, and a vertical start hands the pointer back.
-const ROW_SWIPE_ARM = 88;
-const ROW_SWIPE_MAX = 124;
-
-//: `list` is the element the rows live under (delegated, so re-rendered rows
-//: need no wiring); `actions.right` and `actions.left` each take the row and
-//: press its own control. A direction the row has no label for
-//: (`data-swipe-right` / `data-swipe-left`, which are also the underlay's
-//: words) never arms: a reminder swipes right to Done and left to nothing.
-function initRowSwipe(list, actions) {
-  if (!list) return;
-  let row = null;
-  let startX = 0;
-  let startY = 0;
-  let dx = 0;
-  let decided = false;
-
-  const settle = (li) => {
-    li.classList.add("is-settling");
-    li.style.setProperty("--swipe-x", "0px");
-    li.classList.remove("swipe-left", "swipe-right", "swipe-armed", "is-swiping");
-    setTimeout(() => li.classList.remove("is-settling"), 240);
-  };
-
-  list.addEventListener("pointerdown", (event) => {
-    if (event.pointerType !== "touch" || !window.matchMedia(PHONE_TABS).matches) return;
-    const li = event.target.closest("li[data-id]");
-    if (!li || li.querySelector("textarea")) return; // the edit form is not a row
-    if (event.target.closest("button, a, input, select, [contenteditable]")) return;
-    row = li;
-    startX = event.clientX;
-    startY = event.clientY;
-    dx = 0;
-    decided = false;
-  });
-
-  list.addEventListener("pointermove", (event) => {
-    if (!row) return;
-    const mx = event.clientX - startX;
-    const my = event.clientY - startY;
-    if (!decided) {
-      if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
-      decided = true;
-      if (Math.abs(my) > Math.abs(mx)) {
-        row = null; // a scroll, the page's
-        return;
-      }
-      row.classList.add("is-swiping");
-    }
-    const canRight = Boolean(row.dataset.swipeRight);
-    const canLeft = Boolean(row.dataset.swipeLeft);
-    dx = Math.max(canLeft ? -ROW_SWIPE_MAX : 0, Math.min(canRight ? ROW_SWIPE_MAX : 0, mx));
-    row.style.setProperty("--swipe-x", `${dx}px`);
-    row.classList.toggle("swipe-right", dx > 0);
-    row.classList.toggle("swipe-left", dx < 0);
-    row.classList.toggle("swipe-armed", Math.abs(dx) >= ROW_SWIPE_ARM);
-  });
-
-  const end = () => {
-    if (!row) return;
-    const li = row;
-    const travelled = dx;
-    row = null;
-    // A tap never moved: settling it would mark it a swipe and eat its click.
-    if (!decided) return;
-    settle(li);
-    if (Math.abs(travelled) < ROW_SWIPE_ARM) return;
-    if (travelled > 0) actions.right?.(li);
-    else actions.left?.(li);
-  };
-  list.addEventListener("pointerup", end);
-  list.addEventListener("pointercancel", end);
-}
-
-onSurface("notes", () => initRowSwipe($("entry-list"), {
-  right: (li) => li.querySelector(".favourite-btn")?.click(),
-  // The menu builds its rows on open, so the bin is reached as the one
-  // function the menu's own row calls, not by pressing a row that does
-  // not exist yet.
-  left: (li) => {
-    const entry = allEntries.find((e) => String(e.id) === li.dataset.id);
-    if (entry) binNoteWithUndo(entry);
-  },
-}));
-
-//: Reminders (Phase 11 item 8, "reminders as rows with swipe done"): right
-//: presses the row's own Done checkbox, which toggles and saves as a tap on
-//: it would; there is no left.
-onSurface("reminders", () => {
-  initRowSwipe($("reminder-groups"), {
-    right: (li) => li.querySelector('input[type="checkbox"]')?.click(),
-  });
-});
-
 // --- the note page: a note opened on a phone is a page, not a longer card ----
 // UI_MODERNISATION_PLAN Phase 11 item 2: "the note view as a page with a
 // back button, its actions in a bottom bar". On a desktop a row opens out
@@ -1044,109 +945,20 @@ onSurface("reminders", () => {
 let notePageOpenId = null;
 let notePageClose = null;
 
-//: The sheet's head already says the note's name, so the card inside does
-//: not say it again (audit 1031 N14): its own `.entry-title`, or the opening
-//: heading of a note that has no stored title. Text compared with the
-//: clipped head, so a long heading still matches.
-function dropRepeatedTitle(root, title) {
-  root.querySelector(".entry-title")?.remove();
-  const shown = root.querySelector(".entry-content");
-  //: A clipped note's card fills in the whole text once it arrives (`fillWhole`, entry-card.js): its heading again.
-  if (shown && !shown.titled) shown.titled = shown.addEventListener("note-whole", () => dropRepeatedTitle(shown.parentNode, title)) || 1;
-  const first = shown?.firstElementChild;
-  const said = (first?.textContent || "").replace(/\s+/g, " ").trim();
-  if (first && /^H[1-6]$/.test(first.tagName) && said && title.startsWith(said.slice(0, 80))) first.remove();
-}
-
-function openNotePage(entry, returnFocus = null) {
-  if (!entry || notePageOpenId === entry.id) return;
-  //: The card is `entryItem` (entry-card.js, lazy): in by the time any list was drawn, fetched here if not.
-  if (!window.entryItem) return ensureModule("entryCard").then((ok) => (ok && window.entryItem ? openNotePage(entry, returnFocus) : lazyLoadFailed("Notes")));
-  expandedNotes.add(entry.id);
-  notePageOpenId = entry.id;
-  const title = entry.title || noteNamePlain(entry.content, 80) || "Note";
-  notePageClose = openSheet({
-    label: title,
-    name: "note",
-    variant: "page",
-    returnFocus,
-    onClose: () => {
-      notePageOpenId = null;
-      notePageClose = null;
-    },
-    build: (card) => {
-      const list = document.createElement("ul");
-      list.className = "entry-list note-page-list";
-      const item = entryItem(entry, { actions: true });
-      item.querySelector(".entry-content")?.classList.remove("entry-clamped");
-      item.querySelector(".entry-more")?.remove();
-      dropRepeatedTitle(item, title);
-      list.appendChild(item);
-      card.appendChild(list);
-      const actions = item.querySelector(".entry-actions");
-      if (actions) {
-        const bar = document.createElement("div");
-        bar.className = "thumb-bar note-page-bar";
-        bar.setAttribute("role", "toolbar");
-        bar.setAttribute("aria-label", "Note actions");
-        while (actions.firstChild) bar.appendChild(actions.firstChild);
-        actions.remove();
-        card.appendChild(bar);
-      }
-    },
-  });
-  const close = document.querySelector('.sheet-overlay[data-sheet="note"] .sheet-close');
-  if (close) {
-    setLabel(close, "ph:arrow-left");
-    close.setAttribute("aria-label", "Back");
-    close.title = "Back (Escape)";
-  }
-}
-
 //: A change from another device (`followNoteChanges`, notes-list.js) reaches
 //: an open note page too: its text is swapped for the fresh card's, in place,
 //: so the page keeps its scroll and its action bar.
+//: The page is built by phone-gestures.js (lazy), which is already in whenever one is open, so the stand-in
+//: only ever runs when a page is up; with none open this returns before touching it.
 function refreshNotePage(ids) {
   if (notePageOpenId === null || !ids.includes(notePageOpenId)) return;
-  const entry = allEntries.find((e) => e.id === notePageOpenId);
-  const old = document.querySelector('.sheet-overlay[data-sheet="note"] .note-page-list .entry-content');
-  if (!entry || !old) return;
-  //: An open note page was drawn by `entryItem`, so the file is in; fetched here all the same.
-  if (!window.entryItem) return ensureModule("entryCard").then((ok) => (ok && window.entryItem ? refreshNotePage(ids) : lazyLoadFailed("Notes")));
-  const fresh = entryItem(entry, { actions: true }).querySelector(".entry-content");
-  if (!fresh) return;
-  fresh.classList.remove("entry-clamped");
-  dropRepeatedTitle(fresh.parentNode || fresh, entry.title || noteNamePlain(entry.content, 80) || "Note");
-  old.replaceWith(fresh);
+  return refreshNotePageNow(ids);
 }
 
 function closeNotePageIfGone() {
   if (notePageOpenId === null || !notePageClose) return;
   if (!allEntries.some((e) => e.id === notePageOpenId)) notePageClose();
 }
-
-function initNotePage() {
-  const list = $("entry-list");
-  if (!list) return;
-  list.addEventListener("click", (event) => {
-    if (!window.matchMedia(PHONE_TABS).matches) return;
-    //: **In Select mode a tap is a tick, not an opening.** The whole card is
-    //: the checkbox (note-cards.js), and this handler did not know the mode:
-    //: the first tap selected the note and opened its page over the list too
-    //: (found by the deepflows sweep).
-    if (selectMode) return;
-    const li = event.target.closest("li[data-id]");
-    if (!li || li.querySelector("textarea")) return;
-    if (event.target.closest("button, a, input, select, [contenteditable], .chip-interactive, summary")) return;
-    // The lift-off of a swipe is a click too; a row that moved was not tapped.
-    if (li.classList.contains("is-settling")) return;
-    if (window.getSelection && String(window.getSelection()).length) return;
-    const entry = allEntries.find((e) => String(e.id) === li.dataset.id);
-    if (entry) openNotePage(entry, li);
-  });
-}
-
-onSurface("notes", initNotePage);
 
 // --- the Library reader as the page ------------------------------------------
 // UI_MODERNISATION_PLAN Phase 11 item 5, "the reader full-screen with a bottom
@@ -1405,7 +1217,7 @@ onSurface("chat", initPhoneChatRow);
 //: is a class rather than a second recipe so everything else about a sheet,
 //: the scrim, the tier, the head with its X, Escape and the backdrop press,
 //: stays the one thing it already is.
-function openSheet({ label, sub = "", name, build, variant = "", modal = true, returnFocus = document.activeElement, onClose = null, onGone = null, hasWork = null }) {
+function openSheet({ label, sub = "", name, build, variant = "", modal = true, returnFocus = document.activeElement, onClose = null, onGone = null, hasWork = null, headless = false }) {
   const overlay = document.createElement("div");
   overlay.className = `modal-overlay sheet-overlay${variant ? ` sheet-${variant}` : ""}`;
   overlay.dataset.sheet = name || "";
@@ -1458,12 +1270,10 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   closeButton.className = "icon-only ghost small dialog-head-btn sheet-close";
   closeButton.setAttribute("aria-label", "Close");
   closeButton.title = "Close (Escape)";
-  const closeIcon = document.createElement("i");
-  closeIcon.className = "ph ph-x";
-  closeIcon.setAttribute("aria-hidden", "true");
-  closeButton.appendChild(closeIcon);
+  setLabel(closeButton, "ph:x");
   head.append(title, closeButton);
-  card.appendChild(head);
+  //: A `<sheet-host>` brings its own `.dialog-head`, so its sheet draws none.
+  if (!headless) card.appendChild(head);
   //: One line of state under the title (the model picker's "Its own model:
   //: granite4.1:3b"): part of the head, in the recipe, so a sheet that needs
   //: it does not hand-build a paragraph with its own margins.
@@ -1630,6 +1440,43 @@ function sheetRow(iconClass, label, run) {
   row.addEventListener("click", run);
   return row;
 }
+
+//: A form, picker or setting popup is a sheet (WORLD_CLASS_PLAN 27.2; L-world-class-131): its
+//: markup stays a `<sheet-host>` in the page, and `showModal()` lifts it into `openSheet`, so the
+//: scrim, Escape and the fade are the recipe's. It keeps the dialog's `open`, `showModal`, `close`
+//: and `close` event, so no caller changed; `data-sheet-kind="panel"` is a history.
+customElements.define("sheet-host", class extends HTMLElement {
+  get open() {
+    return !!this._close;
+  }
+  showModal() {
+    if (this._close) return;
+    const panel = this.dataset.sheetKind === "panel";
+    this._home ??= this.parentNode;
+    this._close = openSheet({
+      label: this.querySelector(".dialog-head-title")?.textContent.trim() || "Dialog",
+      name: this.id,
+      headless: true,
+      variant: panel ? "panel" : "hosted",
+      modal: !panel,
+      build: (card) => {
+        this.hidden = false;
+        card.appendChild(this);
+      },
+      onClose: () => {
+        this._close = null;
+        this.dispatchEvent(new Event("close"));
+      },
+      onGone: () => {
+        this.hidden = true;
+        this._home.append(this);
+      },
+    });
+  }
+  close() {
+    this._close?.();
+  }
+});
 
 // --- More: the three tabs the phone's five-item bar does not show -------------
 // UI_MODERNISATION_PLAN.md Phase 11, item 1; INBOX 1314 for which three. The
@@ -1805,11 +1652,12 @@ initKeyboardInset();
 //: UX audit 2026-10-18). Only the h3: a dock holding actions keeps them.
 //: An h3 in a fold's summary is that fold's only name, so it stays (audit 1030 Y3).
 function echoSettingsPaneTitle(select) {
-  for (const h of document.querySelectorAll("#settings-modal h3.jump-echo")) h.classList.remove("jump-echo");
-  if (select.value.includes("#")) return;
-  const head = document.querySelector(`#settings-${CSS.escape(select.value)} h3`);
-  const shown = select.options[select.selectedIndex]?.textContent.trim().toLowerCase();
-  if (head && !head.closest("summary") && shown && head.textContent.trim().toLowerCase() === shown) head.classList.add("jump-echo");
+  //: Written only when it changes: a remove and add on every call was two class mutations a key that marked the pane
+  //: stale for the search index (L-world-class-359).
+  const head = !select.value.includes("#") && document.querySelector(`#settings-${CSS.escape(select.value)} h3`);
+  const want = head && !head.closest("summary") && head.textContent.trim().toLowerCase() === select.selectedOptions[0]?.textContent.trim().toLowerCase() && head;
+  for (const h of document.querySelectorAll("#settings-modal h3.jump-echo")) h.classList.toggle("jump-echo", h === want);
+  want && want.classList.toggle("jump-echo", true);
 }
 
 function buildSettingsJumpList() {
@@ -1830,13 +1678,9 @@ function buildSettingsJumpList() {
   for (const group of nav.querySelectorAll(":scope > div[role='group']")) {
     const heading = $(group.getAttribute("aria-labelledby"));
     const optgroup = document.createElement("optgroup");
-    optgroup.label = heading ? heading.textContent.trim() : "Sections";
+    optgroup.label = heading?.textContent.trim() || "Sections";
     for (const button of group.querySelectorAll("button[data-section]")) {
-      const option = document.createElement("option");
-      option.value = button.dataset.section;
-      option.textContent = button.textContent.trim();
-      if (button.classList.contains("active")) option.selected = true;
-      optgroup.appendChild(option);
+      optgroup.append(new Option(button.textContent.trim(), button.dataset.section, false, button.classList.contains("active")));
     }
     if (optgroup.children.length) select.appendChild(optgroup);
   }
@@ -1847,6 +1691,7 @@ function buildSettingsJumpList() {
   // place, and a hidden button still answers `.click()`.
   select.addEventListener("change", () => {
     nav.querySelector(`button[data-section="${CSS.escape(select.value)}"]`)?.click();
+    echoSettingsPaneTitle(select);
   });
 
   // And follows them: the section can also change from a search result, from
@@ -1858,7 +1703,6 @@ function buildSettingsJumpList() {
     }
     echoSettingsPaneTitle(select);
   }).observe(nav, { subtree: true, attributes: true, attributeFilter: ["class"] });
-  select.addEventListener("change", () => echoSettingsPaneTitle(select));
 
   // After the search field, which stays: searching the sections' contents and
   // jumping to one by name are different questions (the search field's own
@@ -2256,31 +2100,6 @@ onSurface("chat", initAutoGrow);
 // dismissed.
 revealTab("dashboard");
 
-// Quit, from either place it is offered: the top bar (§36D) and Settings →
-// System. One handler, bound to both, rather than two copies that drift.
-async function quitApp() {
-  // Confirmed, because it is not undoable from inside the app: once the
-  // server is down, the button that would bring it back is on the page that
-  // just stopped being served.
-  if (!(await confirmDialog(
-    "Quit Tessellate?\n\nThe app and its server will stop. Your notes are already saved.",
-    { confirmLabel: "Quit" }
-  ))) {
-    return;
-  }
-  try {
-    await apiJson("/shutdown", { method: "POST" });
-  } catch (error) {
-    // The server may drop the connection as it goes. That is the request
-    // succeeding, not failing, so it is not worth an error toast. A refusal
-    // is not: another device is told why, and the app goes on running.
-    if (error?.status === 403) return toast(error.message, true);
-  }
-  document.body.innerHTML =
-    '<div class="farewell">' +
-    "<h1>Tessellate has stopped.</h1>" +
-    "<p>Your notes are saved. You can close this tab.</p></div>";
-}
 $("quit-btn")?.addEventListener("click", quitApp);
 //: When the chat surface is built, not at load: at load it is still a template, the query found no
 //: button, and Ask could not be chosen (the owner, 2026-11-22: "clicking it does nothing").
@@ -2289,78 +2108,6 @@ onSurface("chat", () => {
     button.addEventListener("click", () => setChatMode(button.dataset.chatMode));
   }
 });
-
-// ROADMAP item C: "several extras only take effect on restart and the app
-// says so without offering one." This is that offer, a plain restart, not
-// tied to any preference changing, for Settings, About.
-//: The app's own caches, forgotten (INBOX 487): service worker, Cache Storage,
-//: the server's compressed files. Each part is best effort; the caller reloads.
-async function clearAppCache() {
-  try {
-    const regs = await navigator.serviceWorker?.getRegistrations?.();
-    await Promise.all((regs || []).map((r) => r.unregister()));
-    const keys = await window.caches?.keys?.();
-    await Promise.all((keys || []).map((k) => caches.delete(k)));
-  } catch {
-    // Nothing to clear, or storage refused, the reload alone still helps.
-  }
-  try {
-    await apiJson("/system/clear-static-cache", { method: "POST" });
-  } catch {
-    // The server's copies are rebuilt per file version anyway.
-  }
-}
-async function forceReloadApp() {
-  await clearAppCache();
-  location.reload();
-}
-
-//: **The exports folder, as a list in Settings** (INBOX 159: "an area
-//: somewhere maybe in settings to open the exports folder location and access
-//: exported or downloaded files and images"). Fed by `GET /files/exports`,
-//: newest first; each row downloads its file through `GET
-//: /files/exports/{name}`, fetched with the app's own auth header and handed
-//: to the browser as a download, since a bare link cannot carry the token.
-async function renderExportsList() {
-  const list = $("exports-list");
-  const empty = $("exports-empty");
-  if (!list || !empty) return;
-  const body = await apiJson("/files/exports", { silent: true }).catch(() => null);
-  const files = (body && body.files) || [];
-  list.replaceChildren();
-  empty.classList.toggle("hidden", files.length > 0);
-  empty.textContent = body
-    ? `Nothing saved here yet. Downloads go to your browser's downloads; files the app saves land in ${body.path}.`
-    : "The exports folder could not be read.";
-  for (const file of files) {
-    const row = document.createElement("li");
-    row.className = "row exports-row";
-    const name = document.createElement("span");
-    name.className = "exports-name";
-    name.textContent = file.filename;
-    name.title = file.filename;
-    const facts = document.createElement("span");
-    facts.className = "muted text-sm exports-facts";
-    const size = formatFileSize(file.bytes);
-    facts.textContent = `${size} · ${relativeTime(file.modified_at)}`;
-    const get = smallButton("ph:download-simple Download", `Download ${file.filename}`, async () => {
-      try {
-        const response = await api(`/files/exports/${encodeURIComponent(file.filename)}`);
-        downloadBlob(await response.blob(), file.filename);
-      } catch (error) {
-        toast(error.message || voiceLine("failed", `fetch ${file.filename}`), true);
-      }
-    });
-    get.classList.add("ghost");
-    row.append(name, facts, get);
-    list.appendChild(row);
-  }
-}
-
-function toggleAutonomousPanel() {
-  const panel = $("autonomous-settings-panel");
-  if (panel) panel.classList.toggle("hidden", !$("pref-autonomous-tasks").checked);
-}
 
 onSurface("notes", () => {
   $("semantic-search-toggle")?.addEventListener("change", () => {
@@ -2401,4 +2148,3 @@ $("note-template-manage")?.addEventListener("click", () => {
 
 // Chat tab (Wave C).
 onSurface("chat", () => $("chat-send").addEventListener("click", () => sendChatMessage()));
-

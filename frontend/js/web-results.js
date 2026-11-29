@@ -7,27 +7,6 @@
 // gzip budget (L-chat-178).
 // One closure; what other files call is the `Object.assign` at the foot.
 (() => {
-  //: What the dot says, word for word, in its title and its accessible name.
-  //: "Stopped" means two different things by provider: under Automatic a search
-  //: falls back to DuckDuckGo, and under SearXNG only it does not (websearch.py,
-  //: `search_web`), so the sentence names which.
-  function webEngineWords(state, provider) {
-    const words = {
-      off: "Web access is off",
-      remote: "Searching with DuckDuckGo: your queries leave this machine",
-      running: "SearXNG is running: your searches stay on this machine",
-      starting: "SearXNG is starting",
-      installing: "SearXNG is installing",
-      stopped:
-        provider === "searxng"
-          ? "SearXNG is stopped, so searches will fail until you start it"
-          : "SearXNG is stopped, so searches go to DuckDuckGo",
-      absent: "SearXNG is not installed, so searches go to DuckDuckGo",
-      unknown: "Search engine: checking",
-    };
-    return words[state] || words.unknown;
-  }
-
   const WEB_SEARCH_HISTORY_MAX = 8;
   // Results already fetched for the current query but not yet shown, "Show
   // more" reveals from here rather than re-searching, since the backend
@@ -420,12 +399,21 @@
       status.classList.add("error");
       //: With the way out beside it (the owner, 2026-10-10: "there should be a
       //: retry button for failed web searches").
+      //: The message, then its ways out in one row under it at the same left
+      //: edge (the toast's two rows; the owner 2026-11-22: Try again and Start
+      //: SearXNG "start at different x positions").
       const again = smallButton("ph:arrow-clockwise Try again", "Search again", () => runWebSearch());
-      status.replaceChildren(`${error.message} `, again);
+      const actions = document.createElement("span");
+      actions.className = "web-status-actions";
+      actions.append(again);
+      const message = document.createElement("span");
+      message.className = "web-status-message";
+      message.textContent = error.message;
+      status.replaceChildren(message, actions);
       //: SearXNG down is told by the code the server sends, never by the words.
       if (error.body?.code === "searxng_down") {
         searxngDownRow({ onRunning: () => runWebSearch() }).then((row) => {
-          if (status.contains(again)) status.append(row);
+          if (status.contains(again)) actions.append(row);
         });
       }
       return;
@@ -479,26 +467,5 @@
     }
   }
 
-  // "Ask about this" used to drop `About <url>, ` into the chat box and stop
-  // there. The model cannot open a URL, so it answered from the address text,
-  // which is why this read as simply not working (user-reported). It now closes
-  // the web panel, writes a question naming the page, and lets the agent's
-  // read_url tool fetch it. The tool needs web search on, so that is checked
-  // first and offered rather than failing silently.
-  async function askAboutPage(url, title) {
-    if (!prefsCache?.web_search_enabled) return toast("Turn on Web search first, reading a page needs it.", "info");
-    // Reading a page is a tool call, so agent mode has to be on for this turn.
-    const input = $("chat-input");
-    input.value = `Read ${url} and tell me about it, "${(title || "").trim() || url}".`;
-    toggleWebPanel(false);
-    input.focus();
-    //: The mode follows the request: Agent goes on, or the question stays in the box (L-chat-178).
-    if (!agentModeAvailable()) return toast("Agent mode needs a model, so the question stays in the box.", "info");
-    if (!$("tools-toggle").checked) setChatMode("agent");
-    // Sent with tools forced on, whatever the toggle says: the request is
-    // meaningless without the one tool that can fetch the page.
-    await sendChatMessage(undefined, { useTools: true });
-  }
-
-  Object.assign(window, { askAboutPage, webEngineWords, bookmarkWebResult, renderWebSearchHistory, startSearxng, setWebSearxngRunning, searxngDownRow, runWebSearch });
+  Object.assign(window, { bookmarkWebResult, renderWebSearchHistory, startSearxng, setWebSearxngRunning, searxngDownRow, runWebSearch });
 })();

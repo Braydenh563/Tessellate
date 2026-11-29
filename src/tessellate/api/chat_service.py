@@ -51,7 +51,8 @@ from tessellate.core.logbuffer import safe_value
 from tessellate.entry import manager, private_space
 from tessellate.search import chunks as search_chunks
 from tessellate.search import search_manager
-from sqlalchemy import func
+from tessellate.repo import memberships
+from tessellate.repo import notes as notes_repo
 from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attached_documents, _attached_files, _attached_media_files, _attached_notes, _files_on, _grounding_candidates, _note_dates, _time_words
 from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamRequest, _Turn, take_up_offer, _apply_open, _apply_scope, _chat_model_sees_images, _check_refs, _composed, _event, _image_caption_context, _in_full, _meta_event, _nothing_open, _resolve_chat_images, _resolve_mode, _resolve_persona, _resolve_skill
 from tessellate.api.chat_pool import _Found, _NoteCtx, _chat_payload, _composer_reads, _document_row, _frame_matches, _glossary, _holds_read_text, _in_window, _keep_window, _note_content, _or_empty_notebook, _records_beside, _slips_put_right, _whole_pool, _widened, _with_each_side, _with_holders, _with_neighbours, _with_records, _window_documents, _with_sources
@@ -236,10 +237,8 @@ def _rewind_as_of(session: Session, question: str, found: _Found, as_of, locale:
         return
     from tessellate.ai import timetravel
 
-    hit = search_manager.retrieve_detailed(session, question, deps.get_embeddings(), limit=20, locale=locale)
-    candidates = hit.entries + timetravel.revision_candidates(session, question)
-    zone = user_now(deps.get_config()).tzinfo
-    rewound = timetravel.rewind(session, question, timetravel.end_of_day(as_of, zone), candidates, limit=5)
+    when = timetravel.end_of_day(as_of, user_now(deps.get_config()).tzinfo)
+    rewound = timetravel.rewind_question(session, question, when, locale, deps.get_embeddings())
     found.entries, found.mode = [then.entry for then in rewound], "as of"
     found.connected_ids, found.match_info = set(), {}
     found.as_of_then = {then.entry.id: then for then in rewound}
@@ -275,6 +274,7 @@ def _context_note(ctx: _NoteCtx, entry) -> dict:  # noqa: ANN001
         #: answer shows them beside this note's citation (INBOX 502).
         "pictures": len(set(_MEDIA_REF.findall(entry.content or ""))),
         "category": ctx.category_names.get(entry.category_id, manager.UNCATEGORISED),
+        "also_in": ctx.also_in.get(entry.id, []),
         # Marked so the prompt can say which notes the user chose.
         "attached": entry.id in ctx.attached_ids,
         # Clipped from the web or imported (SEC-02): the agent starts the turn
@@ -319,6 +319,7 @@ def _context_notes(session: Session, found: _Found, attached: list, attached_doc
         session, found, attached_ids, now.tzinfo, now.date(),
         manager.entry_dates_bulk(session, ids), _files_on(session, ids), as_of,
         manager.bulk_category_names(session, found.entries),
+        memberships.also_in_bulk(session, found.entries),
     )
     notes = [_context_note(ctx, entry) for entry in found.entries]
     #: Listed newest first for "my last note": said on the first, which a small
@@ -534,11 +535,9 @@ def _answer_voice() -> str:
     """The voice an answer with no model is said in (CHAT_PLAN decision 72),
     the `composer_voice` preference: "natural" (Warm and concise, the
     default), "professional" (Neutral), "playful" or "plain"."""
-    try:
-        value = deps.get_config().get_preference("composer_voice", "natural")
-    except Exception:  # noqa: BLE001  # no preference is the default voice
-        return "natural"
-    return value if value in ("natural", "professional", "playful", "plain") else "natural"
+    from tessellate.ai import needle_provider
+
+    return value if (value := needle_provider.voice_now()) in ("natural", "professional", "playful", "plain") else "natural"
 
 
 def _chat_voice(req: _StreamRequest) -> str:
@@ -571,6 +570,7 @@ def _meaning_off() -> bool:
             return False
         return not embedding_service._package_present() and type(backend).embed_text is embedding_service.EmbeddingService.embed_text
     except Exception:  # noqa: BLE001  # no backend is a state, not an error
+        logging.getLogger(__name__).debug("_meaning_off: no backend is a state, not an error", exc_info=True)
         return False
 
 
@@ -582,6 +582,7 @@ def _composer_embed():  # noqa: ANN202
         embeddings = deps.get_embeddings()
         return embeddings.embed_many if embeddings is not None and embeddings.is_ready() else None
     except Exception:  # noqa: BLE001  # no backend is a state, not an error
+        logging.getLogger(__name__).debug("_composer_embed: no backend is a state, not an error", exc_info=True)
         return None
 
 
@@ -974,9 +975,8 @@ def _no_notes_line(req: _StreamRequest, ollama_running: bool) -> str:
         return librarian.NO_RESULTS_MESSAGE
 
     from tessellate.ai.tools._common import _visible
-    from tessellate.core.database import Entry
 
-    first, last = req.session.query(func.min(Entry.created_at), func.max(Entry.created_at)).filter(*_visible()).one()
+    first, last = notes_repo.created_span(req.session, _visible())
     return composer_empty.empty_window(
         planned.window_phrase,
         first.date() if first else None,

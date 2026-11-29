@@ -71,7 +71,7 @@ def test_a_press_that_skips_a_hunk_keeps_those_lines_and_undo_restores(ai_client
     saved = ai_client.get(f"/documents/{document['id']}").json()
     assert saved["content"] == "Day one\nTrain to York\nLunch\nDay two\nWalk the moor\nHome"
     undo = pressed.json()["undo"]
-    undone = ai_client.post("/chat/tools/execute", json={"name": undo["tool"], "arguments": undo["arguments"]})
+    undone = ai_client.post("/chat/tools/execute", json={"name": undo["tool"], "arguments": undo["arguments"], "sig": undo["sig"]})
     assert undone.status_code == 200, undone.text
     restored = ai_client.get(f"/documents/{document['id']}").json()
     assert restored["content"] == OLD

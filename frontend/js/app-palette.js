@@ -415,7 +415,7 @@
   //: (`notesPaletteCommands`, below, INBOX 432: a category to go to, a #tag to
   //: show, Move for the note in hand), each with a group.
   function paletteBase(lowered) {
-    return [...paletteCommands(), ...notesPaletteCommands(lowered)].map((c) => (c.group ? c : { ...c, group: "Everywhere" }));
+    return [...paletteCommands(), ...chatPaletteRows(), ...notesPaletteCommands(lowered)].map((c) => (c.group ? c : { ...c, group: "Everywhere" }));
   }
 
   //: Everything typed text can reach: the hand-written rows and the three
@@ -582,8 +582,13 @@
   //: `things` is the query read by meaning (meaning.js, Brief 94): "trash" is
   //: the bin's other word, "keybord" a slip of "keyboard". A row its name or
   //: other words hold that way scores as another word for it (2).
+  //: A row's name as a person reads it: the label without its icon token.
+  function paletteName(row) {
+    return paletteText(row.label).replace(/(^|\s)ph:[\w-]+\s*/g, " ").trim();
+  }
+
   function paletteScore(row, phrase, words, things = null) {
-    const label = paletteText(row.label).replace(/(^|\s)ph:[\w-]+\s*/g, " ").trim();
+    const label = paletteName(row);
     if (label.startsWith(phrase) || label.includes(` ${phrase}`)) return 4;
     if (label.includes(phrase)) return 3;
     const named = `${label} ${paletteText(row.keywords)} ${PALETTE_ALIASES[paletteTarget(row)] || ""}`;
@@ -633,8 +638,11 @@
       if (!score || (score === 1 && ++loose > 3)) return;
       const name = paletteFeature(row);
       //: Between rows of one score, the one nearer the words typed (meaning.js):
-      //: "change password" is the password row before the lock.
-      const near = 2 * meaningCloseness(things, paletteText(row.label)) + meaningCloseness(things, paletteText(row.keywords));
+      //: "change password" is the password row before the lock. Read on the
+      //: name without its icon token: "ph:pencil-simple New note" put "new" at
+      //: the 17th letter, so "Finding new versions" in Settings outranked
+      //: New note for "new" (L499, the README's palette shot).
+      const near = 2 * meaningCloseness(things, paletteName(row)) + meaningCloseness(things, paletteText(row.keywords));
       scored.push({ row, score, index, near, tier: paletteTier(row, score), picked: picks[name] || 0, used: paletteUsage.get(name) || 0 });
     });
     scored.sort((a, b) => b.picked - a.picked || a.tier - b.tier || b.score - a.score || b.near - a.near || b.used - a.used || a.index - b.index);
@@ -917,6 +925,18 @@
   // ---- from palette.js (search-boot-1005): notesPaletteCommands ----
   // Moved whole. Every use is in this file, so it is not needed before this file loads.
 
+  //: The chat menu's Rename had no palette command (L-world-class-876): offered while Chat is the tab.
+  function chatPaletteRows() {
+    if (prefs.get("activeTab", null) !== "chat" || !chatConv) return [];
+    return [{
+      group: "This chat",
+      label: "ph:pencil-simple Rename this chat",
+      about: "Give the chat a title of your own.",
+      keywords: "rename title name conversation",
+      run: paletteLater(() => renameCurrentConversation()),
+    }];
+  }
+
   function notesPaletteCommands(query = "") {
     const rows = [];
     const ids = paletteNotesInHand();
@@ -934,6 +954,27 @@
         about: one ? `${one.tags.length ? one.tags.map((t) => `#${t}`).join(" ") : "No tags yet."}` : `${ids.length} selected notes.`,
         run: paletteLater(() => openBulkTags(ids)),
       });
+    }
+    //: The two note menu rows the palette lacked (L693): a note in hand, and
+    //: not a private one, can be chatted about or filed by Atlas from here.
+    const held = ids.length === 1 ? allEntries.find((e) => e.id === ids[0]) : null;
+    if (held) {
+      rows.push({
+        group: "This note",
+        label: "ph:chat-circle Ask Atlas about this note",
+        about: "Start a chat about this note and what it connects to.",
+        keywords: "chat about talk discuss",
+        run: paletteLater(() => ensureModule("entryMenu").then((ok) => ok && askAtlasAboutNote(held))),
+      });
+      if (!held.is_private) {
+        rows.push({
+          group: "This note",
+          label: "ph:sparkle Tag and file with Atlas",
+          about: "Atlas re-reads the note, suggests tags and links, and may refile it.",
+          keywords: "file it refile tag atlas",
+          run: paletteLater(() => reevaluateEntry(held)),
+        });
+      }
     }
     //: Tidy (INBOX 691): the reviews, and two of them by name.
     rows.push({
@@ -996,7 +1037,7 @@
   function paletteNotesInHand() {
     if (selectMode && selectedIds.size) return [...selectedIds];
     const row = overlayReturnFocus?.closest?.("#entry-list li[data-id]");
-    const id = notePageOpenId || editingId || Number(row?.dataset.id);
+    const id = notePageOpenId || appState.get("note") || Number(row?.dataset.id);
     return id ? [Number(id)] : [];
   }
 

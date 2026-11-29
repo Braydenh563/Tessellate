@@ -10,6 +10,14 @@ import pytest
 WB = frontend_text("whiteboard.js")
 
 
+def _render_whole() -> str:
+    """The host, its nine parts and the two per-sketch passes: one contiguous run of the source.
+
+    (`carved_body` miscounts braces inside a string such as `startsWith("{")`, so it would run on.)"""
+    start = WB.index("function renderWhiteboard()")
+    return WB[start : WB.index("const WB_OBJECT_MIN_SIZE", start)]
+
+
 def test_the_board_colour_is_read_once_per_render_pass():
     helper = WB[WB.index("function wbBoardBg()") :].split("\n}\n", 1)[0]
     assert helper.split("\n", 2)[1].strip() == "if (wbBoardBgCache.pass) return wbBoardBgCache.out;"
@@ -37,7 +45,7 @@ def test_opening_a_board_drops_what_the_last_one_left_in_the_render_state():
 
 
 def test_shapes_and_connectors_repaint_only_when_their_look_can_have_changed():
-    render = WB[WB.index("function renderWhiteboard()") :]
+    render = _render_whole()
     key = render[render.index("const strokePaintKey = (d) =>") : render.index("sketchUpdate.each(function(d) {")]
     #: A shape keys on its data, its id (the rough seed), the ink and the board's rough default.
     assert "${d.data}|${d.id}|${strokeInk}|${wbBoardBackground().rough}" in key
@@ -46,9 +54,9 @@ def test_shapes_and_connectors_repaint_only_when_their_look_can_have_changed():
     #: Words with a placeholder (%date%, %page%, %length%), a map's cross-links and a raw path never skip.
     assert 'includes("%")' in key and "wbMapCrossLinkLook(parsed)" in key and 'startsWith("{")' in key
     #: The body reuses the ends the key resolved rather than resolving them twice.
-    body = render[render.index("sketchUpdate.each(function(d) {") :][:9000]
+    body = render[render.index("sketchUpdate.each(function(d) {") :]
     assert "linkEnds.has(d.id) ? linkEnds.get(d.id) : wbResolveLinkEndpoints(parsed)" in body
-    assert "this._wbStrokeD = strokeKey ? pathData : null;" in body
+    assert "thisArg._wbStrokeD = strokeKey ? wbRenderPassState.pathData : null;" in body
 
 
 def test_the_export_finds_each_items_element_in_one_walk_not_one_walk_per_item():
@@ -92,7 +100,7 @@ def test_the_selection_highlight_walks_the_elements_it_marked_not_the_page():
 
 
 def test_one_stack_order_serves_the_bands_the_cards_and_the_objects():
-    render = WB[WB.index("function renderWhiteboard()") :].split("\n}\n", 1)[0]
+    render = _render_whole()
     assert render.count("wbStackOrder()") == 1 and render.count("wbStackRanks()") == 0
     assert "wbPlaceSketchBands(sketchGroups, stackOrder)" in render and "renderWbObjects(canvas, stackRank)" in render
     assert "function renderWbObjects(canvas, stackRank = wbStackRanks())" in WB
@@ -103,7 +111,7 @@ def test_a_jumping_connector_keeps_its_drawn_path_so_the_paint_skip_holds():
     #: The skip compares the drawn `d` with `_wbStrokeD`, so the jump pass records what it drew.
     assert "settle(el, path," in pass_ and "el._wbPlainD" in pass_
     assert "if (el._wbStrokeD != null) el._wbStrokeD = d;" in pass_
-    assert "this._wbPlainD = strokeKey ? pathData : null;" in WB[WB.index("this._wbStrokeKey = strokeKey;") :][:400]
+    assert "thisArg._wbPlainD = strokeKey ? wbRenderPassState.pathData : null;" in WB[WB.index("thisArg._wbStrokeKey = strokeKey;") :][:400]
 
 
 def _grab(src: str, name: str) -> str:
@@ -170,7 +178,7 @@ def test_a_boards_connector_batch_measures_only_the_objects_its_ends_are_on():
 def test_an_objects_z_index_is_kept_on_its_element_not_read_back_from_style():
     #: renderWbObjects and what followed it moved to whiteboard-items.js and whiteboard-drag.js (L634).
     items = script_file_text("whiteboard-items.js")
-    body = items[items.index("function renderWbObjects(") :] + script_file_text("whiteboard-drag.js")
+    body = items[items.index("function renderWbObjectsPart1(") :] + script_file_text("whiteboard-drag.js")
     assert "if (this._wbRank !== rank) {" in body and "this.style.zIndex = String(rank);" in body
     #: The only writers of an object's z-index are the enter and this pass; a new one must go through the cache.
     assert body.count(".style.zIndex") == 1
