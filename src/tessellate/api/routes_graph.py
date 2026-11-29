@@ -1953,21 +1953,33 @@ def _hop_reasons(session: Session, index: paths.Connections, pairs: list[tuple[i
         )
         for node, entry in readable.items()
     }
-    neighbours: dict[int, set[int]] = {}
-    for node, steps in index.edges.items():
-        for other, step in steps.items():
-            if step.kind in ("link", "thread"):
-                neighbours.setdefault(node, set()).add(other)
-    entity_ids = graph_layers.entity_ids_in(session, wanted)
-    entity_notes: dict[str, set[int]] = {}
-    if entity_ids:
-        for name, entry_id in graph_layers.entity_name_mentions(session, entity_ids):
-            entity_notes.setdefault((name or "").strip(), set()).add(entry_id)
+    neighbours = _hop_neighbours(index)
+    entity_notes = _hop_entity_notes(session, wanted)
     return {
         (a, b): relations.explain_pair(a, b, notes, neighbours, entity_notes)
         for a, b in pairs
         if a in readable and b in readable
     }
+
+
+def _hop_neighbours(index: paths.Connections) -> dict[int, set[int]]:
+    """Each note's neighbours by a link or a thread (a tag or an entity is not a neighbour)."""
+    neighbours: dict[int, set[int]] = {}
+    for node, steps in index.edges.items():
+        for other, step in steps.items():
+            if step.kind in ("link", "thread"):
+                neighbours.setdefault(node, set()).add(other)
+    return neighbours
+
+
+def _hop_entity_notes(session: Session, wanted: set[int]) -> dict[str, set[int]]:
+    """Entity name (stripped) to the notes that mention it, for the entities of the wanted notes."""
+    entity_notes: dict[str, set[int]] = {}
+    entity_ids = graph_layers.entity_ids_in(session, wanted)
+    if entity_ids:
+        for name, entry_id in graph_layers.entity_name_mentions(session, entity_ids):
+            entity_notes.setdefault((name or "").strip(), set()).add(entry_id)
+    return entity_notes
 
 
 class PinBody(BaseModel):

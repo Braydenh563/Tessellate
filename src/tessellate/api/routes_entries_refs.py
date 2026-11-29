@@ -56,13 +56,19 @@ def _board_reference_rows_batch(session: Session, entry_ids: list[int]) -> dict[
     reads happened to return them in, and which makes the order a fact
     rather than the planner's choice.
     """
-    from tessellate.entry.manager_text import plain_label
-
     wanted = set(entry_ids)
-    seen_boards: dict[int, set[int]] = {i: set() for i in wanted}
-    found: dict[int, list[tuple[int, Entry]]] = {i: [] for i in wanted}
     if not wanted:
         return {}
+    return {
+        entry_id: [_board_row(board_id, board) for board_id, board in boards][:REFERENCE_ROWS_MAX]
+        for entry_id, boards in _boards_by_note(session, wanted).items()
+    }
+
+
+def _boards_by_note(session: Session, wanted: set[int]) -> dict[int, list[tuple[int, Entry]]]:
+    """Each wanted note's (board id, board) pairs, a board once: its cards first, then the map objects."""
+    seen_boards: dict[int, set[int]] = {i: set() for i in wanted}
+    found: dict[int, list[tuple[int, Entry]]] = {i: [] for i in wanted}
     for entry_id, board_id, board in references_repo.boards_holding_cards(session, wanted):
         if board_id is None or board_id in seen_boards[entry_id]:
             continue
@@ -79,26 +85,25 @@ def _board_reference_rows_batch(session: Session, entry_ids: list[int]) -> dict[
             continue
         seen_boards[ref_id].add(board_id)
         found[ref_id].append((board_id, board))
+    return found
 
-    out: dict[int, list[dict]] = {}
-    for entry_id, boards in found.items():
-        rows: list[dict] = []
-        for board_id, board in boards:
-            #: `board_settings` says whether this is a whiteboard or a mind map,
-            #: and the owner asked for both by name, so the row says which.
-            #: Through `manager_purge.board_type_of` rather than parsed here: this app
-            #: already reads that column in four places and CodeQL caught the
-            #: fifth arriving with a bare `except: pass`, which is fair. One
-            #: reader, one decision about what a malformed value means.
-            kind = manager_purge.board_type_of(board)
-            rows.append({
-                "kind": kind,
-                "id": board_id,
-                "label": plain_label(board.content, 60) or ("Untitled map" if kind == "map" else "Untitled board"),
-                "how": "on it",
-            })
-        out[entry_id] = rows[:REFERENCE_ROWS_MAX]
-    return out
+
+def _board_row(board_id: int, board: Entry) -> dict:
+    from tessellate.entry.manager_text import plain_label
+
+    #: `board_settings` says whether this is a whiteboard or a mind map,
+    #: and the owner asked for both by name, so the row says which.
+    #: Through `manager_purge.board_type_of` rather than parsed here: this app
+    #: already reads that column in four places and CodeQL caught the
+    #: fifth arriving with a bare `except: pass`, which is fair. One
+    #: reader, one decision about what a malformed value means.
+    kind = manager_purge.board_type_of(board)
+    return {
+        "kind": kind,
+        "id": board_id,
+        "label": plain_label(board.content, 60) or ("Untitled map" if kind == "map" else "Untitled board"),
+        "how": "on it",
+    }
 
 
 def _reference_rows_batch(session: Session, entries: list[Entry]) -> dict[int, list[dict]]:
