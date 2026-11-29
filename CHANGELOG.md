@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Internal: the companion's tempo code is split so `nameMarkBuddyTempo` is back under its size seed (158 lines against 172); behaviour is unchanged (L-world-class-919).
 - Internal: no route module calls the database directly any more; 64 more calls moved behind the repository layer (spaces, properties, conversations, ask history, audit, auth, night runs, resurface and others), so the ORM-call cap falls from 237 to 173; behaviour is unchanged (L-world-class-844).
 - Complexity: 31 of the 71 seeded over-limit functions are split into private steps (composer, recognise, taxonomy, help chat, clients and others), so the seed holds 40 rows with a combined score of 807 instead of 1,465; behaviour is unchanged (L-world-class-912).
 - Boot: a browser no longer fetches the onboarding bundle and the faces (554 KB) at start-up just to learn it is not the desktop shell, and the Ask box's bundle (172 KB) loads when Notes is shown, not on every status poll: a Dashboard boot fetches 97 scripts and 2,289 KB decoded instead of 107 and 2,460 KB, and 4x long tasks in the first 8 s fall from 533 to 762 ms to 373 ms (L-world-class-844, PF4).

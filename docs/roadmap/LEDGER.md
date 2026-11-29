@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 110 | 4 | 0 | 16 | 210 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 12 | 1 | 0 | 0 | 13 |
+| world-class | 0 | 11 | 1 | 0 | 0 | 12 |
 | general | 0 | 17 | 2 | 0 | 8 | 19 |
-| all | 96 | 139 | 8 | 0 | 24 | 243 |
+| all | 96 | 138 | 8 | 0 | 24 | 242 |
 
 ## graph
 
@@ -164,7 +164,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-916** `world-class` open, M: Complexity seed: the last 40 entries (mutating route, job and tool code). From L-world-class-912. Evidence: Seed 40 rows left (sum 807), worst: routes_categories._ai_groups 26, jobstore.resume 25, board_edit._edit_board_item 24, tool_handoff.validate_run_skill 24, routes_settings_transfer._import_directory_files 23, extras._remove_from_frozen_target 23, facts.run 17. Skipped for weak characterisation tests: add those first. help_chat.py sits exactly at its 1360-line cap.
 - [ ] **L-world-class-917** `world-class` open, S: Resurface: the score lookup reads NoteScore by its own id, not the note's id. From L-world-class-844. Evidence: Found by the ORM agent: routes_resurface.py reads session.get(NoteScore, entry.id), the score row's primary key, not entry_id; kept as repo/resurface.score_by_id and documented. Reproduce with two notes whose ids differ from their score rows, then fix by querying entry_id.
 - [ ] **L-world-class-918** `world-class` open, L: ORM calls: the last 173, in the whiteboard and chat modules, behind repo/. From L-world-class-844. Evidence: ORM_CALLS_CAP is 173 and none are in routes_*.py: wb_boards.py 46, wb_board.py 15, chat_pool.py 15, wb_preview.py 14, wb_map.py 13, wb_items.py 11, chat_attach.py 10, wb_tree.py 7, chat_said.py 7, chat_request.py 7, smaller ones. Move behind repo/ as for the routes, lowering the cap each module.
-- [ ] **L-world-class-919** `world-class` open, S: avatars.js nameMarkBuddyTempo grew to 173 lines (seed 172). From L-general-61. Evidence: CI at ce3cc313: tests/test_js_function_size.py::test_no_seeded_function_grew fails, avatars.js::nameMarkBuddyTempo is 173 lines, seeded 172. The only avatars.js commit on the branch is 49e0a5b7 (L-general-61, 15:50Z, before the wc-rows-ai-3 work); the avatars files belong to the ui-modernisation worker, so split the function there, do not raise the seed.
 
 ## general
 
