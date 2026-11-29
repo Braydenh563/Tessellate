@@ -2500,7 +2500,9 @@ wbMapNodeSize.measured = (d) => {
   const cached = wbMapNodeSizeCache?.get(d.id);
   if (cached) return cached;
   const el = wbInstances.query(`.wb-object[data-id="${d.id}"]`);
-  if (el && el.offsetHeight) {
+  //: A culled element is a placeholder (62 high for a 44 topic): the render's cache holds the stored height
+  //: for it, so a gesture reads that too and draws the same link ends (L-mindmap-28).
+  if (el && el.offsetHeight && !el.classList.contains("wb-culled")) {
     const size = { w: el.offsetWidth, h: el.offsetHeight };
     if (!wbMapNodeSizeCache) wbMapNodeSizeCache = new Map();
     wbMapNodeSizeCache.set(d.id, size);
@@ -2551,7 +2553,7 @@ function wbIndexMapNodeElements(linkEndsOnly = false) {
     }
     for (const id of ends) {
       const el = wbItemElement("object", id);
-      if (!el || wbMapNodeSizeCache.has(id) || !el.offsetHeight) continue;
+      if (!el || wbMapNodeSizeCache.has(id) || !el.offsetHeight || el.classList.contains("wb-culled")) continue;
       wbMapNodeSizeCache.set(id, { w: el.offsetWidth, h: el.offsetHeight });
     }
     return byId;
@@ -2560,7 +2562,7 @@ function wbIndexMapNodeElements(linkEndsOnly = false) {
     const id = Number(el.dataset.id);
     if (byId.has(id)) continue;
     byId.set(id, el);
-    if (!wbMapNodeSizeCache.has(id) && el.offsetHeight) {
+    if (!wbMapNodeSizeCache.has(id) && el.offsetHeight && !el.classList.contains("wb-culled")) {
       wbMapNodeSizeCache.set(id, { w: el.offsetWidth, h: el.offsetHeight });
     }
   }

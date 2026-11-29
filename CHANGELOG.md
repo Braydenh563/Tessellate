@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 - Documents: `docLivePlugin` split into `docLiveBuild`, `docLivePatchRegion` and `docLiveMousedown` (375 lines down to 127; L-documents-121), behaviour unchanged
+- Map: a cross-link drawn by a drag or a drop is the line a render draws (299 of 300 differed at 500 topics before, 0 after): a culled topic's placeholder element (62 high) is no longer read as its size, the stored 44 is (L-mindmap-28).
 - Chat: a sentence the model cites by its `[Sn]` id that the similarity pass also grounded keeps the cited mark, instead of being dropped as a duplicate
 - Import: an XMind file whose zip header understates its map is refused in words instead of a server error, and the map is read with a bound whatever the header says (L-general-75).
 - Chat: a stream step still running in its thread when the browser goes is stopped and waited for before a reset, a backup restore or a quit closes the database; it used to query a disposed SQLite engine and crash the process (L-world-class-892).
