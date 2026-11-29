@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12537, test files 3385, tests 25531, plan headings 697, app scripts 33, boot scripts 42, script files 438.
+Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12540, test files 3386, tests 25538, plan headings 697, app scripts 33, boot scripts 42, script files 438.
 
 ## Frontend functions (9322)
 
@@ -15807,7 +15807,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12537)
+## Backend modules (12540)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19806,96 +19806,99 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `of_kind` | src/tessellate/ai/factgraph.py:657 |
 | `sentence_mode` | src/tessellate/ai/factgraph.py:306 |
 
-### src/tessellate/ai/facts.py (86)
+### src/tessellate/ai/facts.py (89)
 
 | Name | File:line |
 |---|---|
 | `Candidate` | src/tessellate/ai/facts.py:184 |
-| `_PairPass` | src/tessellate/ai/facts.py:1089 |
-| `_Similar` | src/tessellate/ai/facts.py:897 |
-| `_answer_to` | src/tessellate/ai/facts.py:1197 |
-| `_answered_ids` | src/tessellate/ai/facts.py:1310 |
+| `_PairPass` | src/tessellate/ai/facts.py:1104 |
+| `_Similar` | src/tessellate/ai/facts.py:912 |
+| `_answer_to` | src/tessellate/ai/facts.py:1212 |
+| `_answered_ids` | src/tessellate/ai/facts.py:1325 |
 | `_answered_like_a_joke` | src/tessellate/ai/facts.py:331 |
 | `_answered_next` | src/tessellate/ai/facts.py:283 |
-| `_answered_question_ids` | src/tessellate/ai/facts.py:1186 |
-| `_answers_by_rule` | src/tessellate/ai/facts.py:1381 |
-| `_asked_notes` | src/tessellate/ai/facts.py:1360 |
-| `_claim_pairs` | src/tessellate/ai/facts.py:1155 |
-| `_compare_claims` | src/tessellate/ai/facts.py:1176 |
+| `_answered_question_ids` | src/tessellate/ai/facts.py:1201 |
+| `_answers_by_rule` | src/tessellate/ai/facts.py:1396 |
+| `_asked_notes` | src/tessellate/ai/facts.py:1375 |
+| `_claim_pairs` | src/tessellate/ai/facts.py:1170 |
+| `_close_night` | src/tessellate/ai/facts.py:667 |
+| `_compare_claims` | src/tessellate/ai/facts.py:1191 |
+| `_counted` | src/tessellate/ai/facts.py:654 |
 | `_derive_note` | src/tessellate/ai/facts.py:582 |
-| `_due_questions` | src/tessellate/ai/facts.py:1353 |
+| `_due_questions` | src/tessellate/ai/facts.py:1368 |
 | `_entries_to_read` | src/tessellate/ai/facts.py:532 |
 | `_fingerprint` | src/tessellate/ai/facts.py:452 |
-| `_for_the_model` | src/tessellate/ai/facts.py:1347 |
-| `_forgotten_event_type` | src/tessellate/ai/facts.py:1668 |
+| `_for_the_model` | src/tessellate/ai/facts.py:1362 |
+| `_forgotten_event_type` | src/tessellate/ai/facts.py:1683 |
 | `_halt_reason` | src/tessellate/ai/facts.py:647 |
-| `_heading` | src/tessellate/ai/facts.py:1319 |
+| `_heading` | src/tessellate/ai/facts.py:1334 |
 | `_in_context` | src/tessellate/ai/facts.py:378 |
-| `_in_qa_list` | src/tessellate/ai/facts.py:1842 |
-| `_judge` | src/tessellate/ai/facts.py:872 |
-| `_known_pairs` | src/tessellate/ai/facts.py:1021 |
-| `_later_and_earlier` | src/tessellate/ai/facts.py:1132 |
+| `_in_qa_list` | src/tessellate/ai/facts.py:1857 |
+| `_judge` | src/tessellate/ai/facts.py:887 |
+| `_known_fingerprints` | src/tessellate/ai/facts.py:659 |
+| `_known_pairs` | src/tessellate/ai/facts.py:1036 |
+| `_later_and_earlier` | src/tessellate/ai/facts.py:1147 |
 | `_line_around` | src/tessellate/ai/facts.py:274 |
-| `_links` | src/tessellate/ai/facts.py:1338 |
-| `_local_answer` | src/tessellate/ai/facts.py:854 |
-| `_local_disagreement` | src/tessellate/ai/facts.py:833 |
-| `_located` | src/tessellate/ai/facts.py:1822 |
-| `_match_questions` | src/tessellate/ai/facts.py:1226 |
+| `_links` | src/tessellate/ai/facts.py:1353 |
+| `_local_answer` | src/tessellate/ai/facts.py:869 |
+| `_local_disagreement` | src/tessellate/ai/facts.py:848 |
+| `_located` | src/tessellate/ai/facts.py:1837 |
+| `_match_questions` | src/tessellate/ai/facts.py:1241 |
 | `_narrow` | src/tessellate/ai/facts.py:476 |
 | `_narrowed` | src/tessellate/ai/facts.py:568 |
-| `_open_claims_and_questions` | src/tessellate/ai/facts.py:1039 |
-| `_pair_fact` | src/tessellate/ai/facts.py:1053 |
-| `_pair_json` | src/tessellate/ai/facts.py:1604 |
-| `_pair_key` | src/tessellate/ai/facts.py:1016 |
-| `_pair_passes` | src/tessellate/ai/facts.py:1247 |
+| `_open_claims_and_questions` | src/tessellate/ai/facts.py:1054 |
+| `_pair_fact` | src/tessellate/ai/facts.py:1068 |
+| `_pair_json` | src/tessellate/ai/facts.py:1619 |
+| `_pair_key` | src/tessellate/ai/facts.py:1031 |
+| `_pair_passes` | src/tessellate/ai/facts.py:1262 |
 | `_pasted_text` | src/tessellate/ai/facts.py:324 |
-| `_plain_words` | src/tessellate/ai/facts.py:829 |
+| `_plain_words` | src/tessellate/ai/facts.py:844 |
 | `_pref_key` | src/tessellate/ai/facts.py:101 |
 | `_proposed` | src/tessellate/ai/facts.py:362 |
 | `_qa_pairs` | src/tessellate/ai/facts.py:389 |
-| `_quoted` | src/tessellate/ai/facts.py:1832 |
+| `_quoted` | src/tessellate/ai/facts.py:1847 |
 | `_read_note` | src/tessellate/ai/facts.py:372 |
 | `_release` | src/tessellate/ai/facts.py:517 |
 | `_retire_not_own_questions` | src/tessellate/ai/facts.py:424 |
-| `_rule_answer` | src/tessellate/ai/facts.py:1369 |
-| `_rule_notes` | src/tessellate/ai/facts.py:1326 |
-| `_run_json` | src/tessellate/ai/facts.py:1441 |
+| `_rule_answer` | src/tessellate/ai/facts.py:1384 |
+| `_rule_notes` | src/tessellate/ai/facts.py:1341 |
+| `_run_json` | src/tessellate/ai/facts.py:1456 |
 | `_sentence_spans` | src/tessellate/ai/facts.py:127 |
 | `_template_questions` | src/tessellate/ai/facts.py:350 |
-| `_tension_between` | src/tessellate/ai/facts.py:1140 |
-| `_terms` | src/tessellate/ai/facts.py:819 |
-| `_visible` | src/tessellate/ai/facts.py:1519 |
-| `_words_alike` | src/tessellate/ai/facts.py:825 |
-| `_written` | src/tessellate/ai/facts.py:1044 |
-| `as_json` | src/tessellate/ai/facts.py:1585 |
+| `_tension_between` | src/tessellate/ai/facts.py:1155 |
+| `_terms` | src/tessellate/ai/facts.py:834 |
+| `_visible` | src/tessellate/ai/facts.py:1534 |
+| `_words_alike` | src/tessellate/ai/facts.py:840 |
+| `_written` | src/tessellate/ai/facts.py:1059 |
+| `as_json` | src/tessellate/ai/facts.py:1600 |
 | `candidates` | src/tessellate/ai/facts.py:401 |
-| `context_reason` | src/tessellate/ai/facts.py:1808 |
-| `edit` | src/tessellate/ai/facts.py:1622 |
+| `context_reason` | src/tessellate/ai/facts.py:1823 |
+| `edit` | src/tessellate/ai/facts.py:1637 |
 | `enabled` | src/tessellate/ai/facts.py:235 |
-| `entry_tags` | src/tessellate/ai/facts.py:1786 |
+| `entry_tags` | src/tessellate/ai/facts.py:1801 |
 | `fingerprint_of` | src/tessellate/ai/facts.py:463 |
-| `forget` | src/tessellate/ai/facts.py:1723 |
-| `json_payload_value` | src/tessellate/ai/facts.py:1425 |
+| `forget` | src/tessellate/ai/facts.py:1738 |
+| `json_payload_value` | src/tessellate/ai/facts.py:1440 |
 | `kept_question` | src/tessellate/ai/facts.py:339 |
-| `latest_card` | src/tessellate/ai/facts.py:1487 |
-| `listing` | src/tessellate/ai/facts.py:1537 |
+| `latest_card` | src/tessellate/ai/facts.py:1502 |
+| `listing` | src/tessellate/ai/facts.py:1552 |
 | `own_question` | src/tessellate/ai/facts.py:294 |
-| `remove` | src/tessellate/ai/facts.py:1642 |
-| `reset` | src/tessellate/ai/facts.py:1632 |
-| `restore` | src/tessellate/ai/facts.py:1662 |
-| `run` | src/tessellate/ai/facts.py:654 |
-| `run_facts` | src/tessellate/ai/facts.py:1466 |
-| `runner_enabled` | src/tessellate/ai/facts.py:1765 |
+| `remove` | src/tessellate/ai/facts.py:1657 |
+| `reset` | src/tessellate/ai/facts.py:1647 |
+| `restore` | src/tessellate/ai/facts.py:1677 |
+| `run` | src/tessellate/ai/facts.py:681 |
+| `run_facts` | src/tessellate/ai/facts.py:1481 |
+| `runner_enabled` | src/tessellate/ai/facts.py:1780 |
 | `sentences` | src/tessellate/ai/facts.py:243 |
 | `set_switches` | src/tessellate/ai/facts.py:220 |
-| `snapshot` | src/tessellate/ai/facts.py:1675 |
+| `snapshot` | src/tessellate/ai/facts.py:1690 |
 | `stored_switches` | src/tessellate/ai/facts.py:197 |
 | `switches` | src/tessellate/ai/facts.py:205 |
-| `tag_words` | src/tessellate/ai/facts.py:1797 |
-| `tombstoned` | src/tessellate/ai/facts.py:1648 |
-| `unforget` | src/tessellate/ai/facts.py:1696 |
-| `visible` | src/tessellate/ai/facts.py:1578 |
-| `visible_counts` | src/tessellate/ai/facts.py:1456 |
+| `tag_words` | src/tessellate/ai/facts.py:1812 |
+| `tombstoned` | src/tessellate/ai/facts.py:1663 |
+| `unforget` | src/tessellate/ai/facts.py:1711 |
+| `visible` | src/tessellate/ai/facts.py:1593 |
+| `visible_counts` | src/tessellate/ai/facts.py:1471 |
 
 ### src/tessellate/ai/facts_accept.py (4)
 
@@ -32033,7 +32036,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25531)
+## Tests (25538)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32386,6 +32389,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_char_board_edit_item.py | 6 |
 | tests/test_char_categories_ai_groups.py | 7 |
 | tests/test_char_extras_frozen_remove.py | 6 |
+| tests/test_char_facts_run.py | 7 |
 | tests/test_char_import_directory_files.py | 6 |
 | tests/test_char_jobstore_resume.py | 7 |
 | tests/test_char_run_skill_validate.py | 6 |
