@@ -53,3 +53,16 @@ def test_move_tucks_in_after_the_way():
     assert "getComputedTiming" in after
     assert "nmb.spot === spot" in after
     assert body.index("clearTimeout(nmb.legsTimer)") < body.index("nameMarkBuddyLegsNow(")
+
+
+def test_the_tuck_waits_for_the_figure_to_let_go_of_its_translate():
+    # companionentry's 38px snap (1 in 5 on CI): the timer set the peek's sink
+    # while the glide's lean on the char still held `translate`, so the sink's
+    # transition never started and the figure dropped 38px in one frame when
+    # the lean ended. The tuck waits for the body's own move as well as the
+    # way, and for both to have finished, not just for the clock.
+    after = _fn("nameMarkBuddyMoveTo").split("nameMarkBuddyGo(buddy, dx, dy")[1]
+    tuck = after[after.index("if (buddy.dataset.legs !== (spot.legs") :]
+    tuck = tuck[: tuck.index("\n", tuck.index("nmb.legsTimer = setTimeout"))]
+    assert "[nmb.anim, nmb.hopAnim]" in tuck
+    assert "Promise.allSettled(" in tuck and ".finished" in tuck

@@ -6506,10 +6506,12 @@
     const moving = nmb.anim;
     moving?.finished.then(() => nmb.anim === moving && nameMarkBuddyState(buddy), () => {});
     if (buddy.dataset.legs !== (spot.legs || "")) {
-      const end = Number(nmb.anim?.effect?.getComputedTiming?.().endTime);
-      nmb.legsTimer = setTimeout(() => {
-        if (nmb.spot === spot) buddy.dataset.legs = spot.legs || "";
-      }, Number.isFinite(end) && end > 0 ? end : 900);
+      //: The tuck waits for the body's own move too: set while a lean on the char holds `translate`, the sink's
+      //: transition never starts and it drops 38px in one frame when the lean ends (companionentry, 1 in 5).
+      const moves = [nmb.anim, nmb.hopAnim].filter(Boolean);
+      const tuck = () => nmb.spot === spot && (buddy.dataset.legs = spot.legs || "");
+      const end = Math.max(0, ...moves.map((a) => Number(a.effect?.getComputedTiming?.().endTime) || 0));
+      nmb.legsTimer = setTimeout(() => Promise.allSettled(moves.map((a) => a.finished)).then(tuck), end || 900);
     }
     //: Cut off in mid-air (a hop's arc, a float's lift), the figure comes
     //: down from where it was drawn, added to the new way, not snapped to it.
