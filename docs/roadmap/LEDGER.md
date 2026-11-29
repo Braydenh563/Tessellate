@@ -17,11 +17,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 13 | 0 | 0 | 0 | 13 |
+| ui-modernisation | 0 | 12 | 0 | 0 | 0 | 12 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 169 | 55 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 184 | 59 | 0 | 70 | 373 |
+| all | 130 | 183 | 59 | 0 | 70 | 372 |
 
 ## graph
 
@@ -42,7 +42,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-205** `ui-modernisation` open, S: test_companion_live_1114 follow windows run unpinned: glue the figure on a real panel edge (spot.edge top/under/side) and save it as the user's spot, as a drag does, then drop the nmb.pinned lines. From hub 2026-11-29, live_1114 pin question. Evidence: unpinned at a harness mid-panel point saved via nameMarkBuddyKeepSpots: perched False, throws reads 328; nameMarkBuddySpotFor saves an edge-less spot as open air (no sel), so no glue
 - [ ] **L-ui-modernisation-206** `ui-modernisation` open, L: Settings body as per-pane templates. From UI_MODERNISATION_PLAN.md:1298 (W34 gap5, perfset-1108). Evidence: settings-body.js is one template of 2,700 nodes; settings-models.js:327,440 attach 96 listeners per open; not verified built 2026-11-29
 - [ ] **L-ui-modernisation-207** `ui-modernisation` open, L: Style cost of the 3.5 MB sheet on tab clicks. From UI_MODERNISATION_PLAN.md:1299 (W34 gap5). Evidence: Tab clicks 32 to 112 ms of script in 142 to 551 ms frames against 678 :has( selectors; not re-measured 2026-11-29
-- [ ] **L-ui-modernisation-208** `ui-modernisation` open, M: Backdrop click walks the router back and re-opens the Dashboard. From UI_MODERNISATION_PLAN.md:1300 (W34 gap5, 1620). Evidence: router.js onpopstate 223 ms then renderDashboard via goToTabHistory (navigation.js:1094); no guard for the entry already on screen found 2026-11-29
 - [ ] **L-ui-modernisation-209** `ui-modernisation` open, M: Meeting recorder wired at load: move behind onSurface(meeting). From UI_MODERNISATION_PLAN.md:1301 (W34 gap5, row21-1109:43). Evidence: grep onSurface("meeting") in meetings.js is 0; recorder still wired at bundle load
 - [ ] **L-ui-modernisation-210** `ui-modernisation` open, M: Graph options panel built on first need, not read at boot. From UI_MODERNISATION_PLAN.md:1302 (W34 gap5, row21-1109:44). Evidence: grep graphOptionsReady in frontend/js is 0; #graph-options read at boot
 - [ ] **L-ui-modernisation-211** `ui-modernisation` open, L: Lazy-bundle call lint: block-scope tracking in reads. From UI_MODERNISATION_PLAN.md:1304 (W34 gap5, lzc-1101). Evidence: tests/test_lazy_bundle_calls.py reads (:850) block scope; brace tracking exists at :799 but the widening of _top_level_bindings is not recorded as done
