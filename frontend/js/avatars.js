@@ -7639,7 +7639,30 @@
     if (nmb.glue && (nmb.glue.lost || nmb.glue.held)) return false;
     if (!nameMarkBuddySupported()) return false;
     if (nmb.x < 0 || nmb.y < 0 || nmb.x > innerWidth - NMB_W || nmb.y > innerHeight - NMB_H) return false;
+    const buddy = document.getElementById("nm-buddy");
+    if (buddy && nameMarkBuddyFaceControls(buddy).length) return false;
     return !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, nmb.perch === "yours" ? nameMarkBuddyYoursObstacles(obstacles, nmb.spot) : obstacles, nmb.legs);
+  }
+
+  //: **The controls under its face, as drawn now** (L-world-class-900: the face covered the Graph's options
+  //: gear at 1024x768, the chat's Plan button and a Library sub-tab). Five points of the face button, asked
+  //: of the page (`nmb.under` skips the companion itself): a control found there is a box the step-aside
+  //: must clear, whatever the kept boxes say (a control that moved since they were read, a transition).
+  function nameMarkBuddyFaceControls(buddy) {
+    const face = buddy.querySelector(".nm-buddy-face");
+    const box = face?.getBoundingClientRect();
+    if (!box || !box.width) return [];
+    const found = new Set();
+    for (const [fx, fy] of [[0.5, 0.5], [0.3, 0.3], [0.7, 0.3], [0.3, 0.7], [0.7, 0.7]]) {
+      const px = box.left + box.width * fx;
+      const py = box.top + box.height * fy;
+      if (px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) continue;
+      const control = nmb.under(px, py)?.closest(NAME_MARK_BUDDY_NEVER_COVER);
+      if (control && !control.closest("#nm-buddy")) found.add(control);
+    }
+    //: A control under the face that the kept boxes did not stop is a sign they are stale: measured afresh.
+    if (found.size) nameMarkBuddyIndexReset();
+    return [...found].map((el) => el.getBoundingClientRect());
   }
 
   //: The cheap check (a placement's worth of rects, no sampling unless it
@@ -7720,9 +7743,11 @@
     const clear = nmb.lastClear;
     if (clear && clear.same === same && performance.now() - clear.at < 600 && nmb.pageAt <= clear.at && nmbFollow.scrollAt <= clear.at) return;
     nmb.lastClear = { same, at: performance.now() };
-    if (!nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, yours(nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)), nmb.legs)) return;
+    //: The boxes above are read once and kept; the face is asked of the page as it is drawn now (L-world-class-900).
+    const under = nameMarkBuddyFaceControls(buddy);
+    if (!under.length && !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, yours(nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)), nmb.legs)) return;
     nmb.lastClear = null;
-    const obstacles = yours(nameMarkBuddyObstacles(tab));
+    const obstacles = [...yours(nameMarkBuddyObstacles(tab)), ...under];
     const here = { ...(nmb.spot || {}), x: nmb.x, y: nmb.y, pose: nmb.pose, legs: nmb.legs };
     const aside = nameMarkBuddyStepAside(here, obstacles);
     nmb.moves = (nmb.moves || 0) + 1;

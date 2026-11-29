@@ -10,7 +10,6 @@ exactly these notes.
 
 from __future__ import annotations
 
-import contextlib
 import os
 import re
 import secrets
@@ -20,7 +19,7 @@ import threading
 import time
 import zipfile
 from pathlib import Path
-from typing import Any, BinaryIO, Callable, Coroutine
+from typing import Any, BinaryIO, Callable, Coroutine, Iterable, Iterator
 
 import json
 
@@ -208,22 +207,31 @@ def import_app(
     preview) clears them."""
     left_out = _excluded(exclude)
     if not batch:
-        return _import(_received(files), response, source, dry_run, left_out, session)
+        received = _received(files)
+        return _import(received, response, source, dry_run, left_out, session, count=len(received))
     if files:
         raise HTTPException(status_code=422, detail="Send the files in the batch or in this request, not both.")
     folder = _batch(batch)
-    with contextlib.ExitStack() as stack:
-        raw = [(name, stack.enter_context(open(folder / str(i), "rb"))) for i, (name, _) in enumerate(_batch_list(folder))]
-        try:
-            return _import(raw, response, source, dry_run, left_out, session)
-        finally:
-            stack.close()
-            if not dry_run:
-                shutil.rmtree(folder, ignore_errors=True)
+    names = [name for name, _ in _batch_list(folder)]
+    staged = _staged_files(folder, names)
+    try:
+        return _import(staged, response, source, dry_run, left_out, session, count=len(names))
+    finally:
+        staged.close()  # closes the one file still open if the read stopped part way
+        if not dry_run:
+            shutil.rmtree(folder, ignore_errors=True)
 
 
-def _import(raw: list[tuple[str, BinaryIO]], response: Response, source: str, dry_run: bool, left_out: set[str],
-            session: Session) -> dict:
+def _staged_files(folder: Path, names: list[str]) -> Iterator[tuple[str, BinaryIO]]:
+    """One staged file open at a time: the reader takes each in one pass, and
+    a 5,000-file vault opened at once passes the descriptor limit."""
+    for i, name in enumerate(names):
+        with open(folder / str(i), "rb") as fh:
+            yield name, fh
+
+
+def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str, dry_run: bool, left_out: set[str],
+            session: Session, count: int) -> dict:
     from tessellate.api.routes_settings_transfer import _parse_frontmatter
 
     label = app_import.LABELS[source]
@@ -255,7 +263,7 @@ def _import(raw: list[tuple[str, BinaryIO]], response: Response, source: str, dr
         run.result = _summary(written, label)
         if written.get("stopped"):
             run.cancel(f"stopped: {run.result}")
-        report = import_report.build(source=source, label=label, files=len(raw), read=read, written=written,
+        report = import_report.build(source=source, label=label, files=count, read=read, written=written,
                                      seconds=time.perf_counter() - t0, stopped=bool(written.get("stopped")))
         job.report = import_report.save(deps.get_config().data_dir, report)
         job.result = run.result

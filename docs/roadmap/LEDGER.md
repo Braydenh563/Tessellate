@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 109 | 4 | 0 | 16 | 209 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 13 | 0 | 0 | 0 | 13 |
+| world-class | 0 | 9 | 0 | 0 | 0 | 9 |
 | general | 0 | 23 | 2 | 0 | 5 | 25 |
-| all | 272 | 353 | 71 | 2 | 80 | 696 |
+| all | 272 | 349 | 71 | 2 | 80 | 692 |
 
 ## graph
 - [ ] **L-world-class-840** `graph` open, M: Move routes_graph.py's 32 raw queries into src/tessellate/repo/ (the graph session owns the file); then lower ROUTE_QUERIES_CAP 35 to 0. From L-world-class-820.
@@ -428,10 +428,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-671** `world-class` open, M: Read a private space's library pictures (Tesseract) in the background. From L-world-class-381. Evidence: core/media_process.py:110 skips a sealed picture; ocr, captioning and vision_ocr take a path on their own threads; the AI reads a private space only from a chat inside it (SECURITY.md T10), so only Tesseract may borrow the session (sealed_files.for_background)
 - [ ] **L-world-class-821** `graph` open, M: Break the last import_module cycle group (14 modules) by making core.deps build its AI services through registered factories. From batch CB, L-world-class-791. Evidence: tests/test_import_module_cycles.py MAX_LARGEST_GROUP 14, MAX_GROUPS 1; the 14 run through core.deps (it builds ModelManager, EmbeddingService, OllamaClient, OpenAICompatClient and imports ai.model_manager and ai.voice), entry.manager, search.engine, ai.provider; invert deps to ai with a factory registry that api/app registers
 - [ ] **L-world-class-810** `graph` partly, L: Finish the status.js, notes-list.js and phone-shell.js splits by job. From L639, L698 (CA batch). Evidence: status.js 3,086 to 2,968, notes-list.js 3,622 to 3,578, phone-shell.js 2,390 to 2,334 via lazy pieces status-quick, status-embedding, notes-sync, app-reset. Boot splits blocked: a new script tag lifts index.html past BOOT_ELEMENTS 749 (test_boot_diet3), so only lazy pieces fit; remaining blocks (sidebar, rail, chip builders, openSheet, emblem, dock folding) return values synchronously or run at load
-- [ ] **L-world-class-898** `world-class` open, S: Owner decided 2026-11-29: build: map collapse, add and ref buttons counter-scale with --wb-inv-zoom so they stay 24px. From devibecode-2026-11-29. Evidence: devibecode whiteboard pass; batch review page https://claude.ai/artifact/S8PcU78Dr8Q4EQeYXHAMsB
-- [ ] **L-world-class-899** `world-class` open, S: Owner decided 2026-11-29: build: .wb-map-task and .wb-map-note get a 24px ::after hit area (6px reach); measure a click-through on the topic text. From devibecode-2026-11-29. Evidence: measured .wb-map-task 17px, .wb-map-note 16px; batch review page
-- [ ] **L-world-class-900** `world-class` open, S: Owner decided 2026-11-29: build: the companion steps off a covered control when it settles. From devibecode-2026-11-29. Evidence: companion face covers #graph-options-toggle; batch review page
-- [ ] **L-world-class-901** `world-class` open, S: Owner decided 2026-11-29: build: graph gets a visually hidden list of the search matches. From devibecode-2026-11-29. Evidence: graph canvas matches have no text equivalent; batch review page
 
 ## general
 

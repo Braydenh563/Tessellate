@@ -81,3 +81,25 @@ def test_a_batch_left_a_day_ago_goes_when_the_next_opens(client):
     os.utime(_staged(old), (stamp, stamp))
     client.post("/import/app/batches")
     assert not _staged(old).exists()
+
+
+def test_every_staged_file_is_closed_even_when_the_read_fails(client, monkeypatch):
+    # CodeQL alert 2405: a file opened in a list comprehension was not always closed,
+    # and every staged file was open at once (5,000 files pass a 1,024 descriptor limit).
+    batch = client.post("/import/app/batches").json()["batch"]
+    client.post(f"/import/app/batches/{batch}", files=_part(["a", "b", "c"]))
+    seen = []
+
+    def failing_read(source, files, parse_frontmatter=None):
+        for _name, fh in files:
+            assert all(old.closed for old in seen), "one staged file open at a time"
+            seen.append(fh)
+            if len(seen) == 2:
+                raise routes_import.app_import.TooBig("too big")
+        return None
+
+    monkeypatch.setattr(routes_import.app_import, "read", failing_read)
+    got = client.post(f"/import/app?source=obsidian&batch={batch}")
+    assert got.status_code == 413
+    assert len(seen) == 2 and all(fh.closed for fh in seen)
+    assert not _staged(batch).exists()
