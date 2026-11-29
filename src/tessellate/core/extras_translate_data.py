@@ -67,3 +67,20 @@ _TRANSLATE_PAIRS = {
         ("vocab.pten.spm", "28c9eb4fb13f8eb661f6bb098560a1bf368d25ff890275028ea9d4f3f97b0416", 408686),
     )),
 }
+
+#: Which package carries each direction (L-world-class-628). English to Spanish
+#: rides in `translate` with the engine, at the version installs already have;
+#: Spanish back into English and each other language is a package of its own,
+#: so nobody downloads a language they did not ask for, and adding one never
+#: bumps the base package's version. Rows: (lang, name, pairs).
+_TRANSLATE_LANGUAGES = (
+    ("es", "Spanish", ("es-en",)),
+    ("fr", "French", ("en-fr", "fr-en")),
+    ("de", "German", ("en-de", "de-en")),
+    ("it", "Italian", ("en-it", "it-en")),
+    ("pt", "Portuguese", ("en-pt", "pt-en")),
+)
+TRANSLATE_PAIR_EXTRA: dict[str, str] = {
+    "en-es": "translate",
+    **{pair: f"translate-{lang}" for lang, _n, pairs in _TRANSLATE_LANGUAGES for pair in pairs},
+}

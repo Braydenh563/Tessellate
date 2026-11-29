@@ -43,7 +43,12 @@ from dataclasses import dataclass, field
 from collections.abc import Callable
 from pathlib import Path
 
-from tessellate.core.extras_translate_data import _TRANSLATE_BASE, _TRANSLATE_PAIRS
+from tessellate.core.extras_translate_data import (
+    _TRANSLATE_BASE,
+    _TRANSLATE_LANGUAGES,
+    _TRANSLATE_PAIRS,
+    TRANSLATE_PAIR_EXTRA,  # noqa: F401 (re-exported)
+)
 
 from tessellate.core import extra_downloads, jobs, languagetool_files, ocr, parse_guard
 from tessellate.core.extra_downloads import Download
@@ -469,24 +474,6 @@ def _spell_pack_extras() -> tuple[Extra, ...]:
         )
         for lang, name, version, licence, sha, size in _SPELL_PACKS
     )
-
-
-#: Which package carries each direction (L-world-class-628). English to Spanish
-#: rides in `translate` with the engine, at the version installs already have;
-#: Spanish back into English and each other language is a package of its own,
-#: so nobody downloads a language they did not ask for, and adding one never
-#: bumps the base package's version. Rows: (lang, name, pairs).
-_TRANSLATE_LANGUAGES = (
-    ("es", "Spanish", ("es-en",)),
-    ("fr", "French", ("en-fr", "fr-en")),
-    ("de", "German", ("en-de", "de-en")),
-    ("it", "Italian", ("en-it", "it-en")),
-    ("pt", "Portuguese", ("en-pt", "pt-en")),
-)
-TRANSLATE_PAIR_EXTRA: dict[str, str] = {
-    "en-es": "translate",
-    **{pair: f"translate-{lang}" for lang, _n, pairs in _TRANSLATE_LANGUAGES for pair in pairs},
-}
 
 
 def _translate_pair_downloads(*pairs: str) -> tuple[Download, ...]:
