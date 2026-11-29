@@ -212,4 +212,5 @@ def test_the_panel_paints_from_the_stream_and_the_poll_steps_aside():
 
     js = app_js_text()
     assert 'block.startsWith("event: tasks\\n")' in js and "else renderTasks(body);" in js
-    assert "if (!taskLineStream.controller) renderTasks(body);" in js
+    # The poll still steps aside for the stream; it now also draws only while the Tasks pane is open (L-world-class-844).
+    assert "!taskLineStream.controller) renderTasks(body);" in js
