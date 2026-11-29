@@ -28,6 +28,8 @@ import io
 import re
 from pathlib import Path
 
+from tests._js_scope import unwrapped
+
 from tests._app_js import LAZY_PIECES, app_js_files
 
 from tessellate.entry import manager
@@ -37,7 +39,7 @@ FRONTEND = ROOT / "frontend"
 CSS = sorted((FRONTEND / "css").glob("*.css"))
 APP_JS = (FRONTEND / "js" / "app.js").read_text(encoding="utf-8")
 NOTES_LIST = (FRONTEND / "js" / "notes-list.js").read_text(encoding="utf-8")
-NOTE_CARDS = (FRONTEND / "js" / "entry-card.js").read_text(encoding="utf-8")
+NOTE_CARDS = unwrapped((FRONTEND / "js" / "entry-card.js").read_text(encoding="utf-8"))
 SETTINGS_WIRING = (FRONTEND / "js" / "settings-wiring.js").read_text(encoding="utf-8")
 ACTIONS = FRONTEND / "js" / "attachment-actions.js"
 DESIGN = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")

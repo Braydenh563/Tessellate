@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Internal: seven more scripts (reveal targets, the tag manager, the welcome tour, the Clock panel and utility tools, the note card, the first steps and the Notes rail spy) are wrapped so they no longer leak their private names into the shared scope; the global-name cap falls from 6,296 to 6,186 (L-world-class-921).
 - Internal: 9 more over-limit functions are split into steps, each with a characterisation test written first (tool execution, mention links and backlinks, tidy proposals, entity pages, note counts, board history, path transforms and map branch candidates), so the complexity seed falls from 28 rows (score 536) to 19 (score 351); behaviour is unchanged (L-world-class-916).
 - Changed: the last 173 ORM calls in the whiteboard and chat modules (wb_*.py, chat_*.py, app.py) moved behind repo/ (whiteboard, chat_pool, uploads, notes); the router ORM cap is 0 (L-world-class-918).
 - Fixed: a folder import no longer drops the file path of the note imported just before a file that fails (L-world-class-922).

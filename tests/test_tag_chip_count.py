@@ -12,9 +12,11 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tests._js_scope import unwrapped
+
 import pytest
 
-CARDS = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "entry-card.js").read_text(encoding="utf-8")
+CARDS = unwrapped((Path(__file__).resolve().parent.parent / "frontend" / "js" / "entry-card.js").read_text(encoding="utf-8"))
 
 
 def _block(start: str, end: str) -> str:

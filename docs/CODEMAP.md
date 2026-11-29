@@ -5640,19 +5640,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `entryItem` | frontend/js/entry-card.js:275 |
-| `entryMentionedDatesChip` | frontend/js/entry-card.js:236 |
-| `entryOverflowMenu` | frontend/js/entry-card.js:1459 |
-| `favouriteButton` | frontend/js/entry-card.js:1362 |
-| `meetingGlance` | frontend/js/entry-card.js:50 |
-| `noteMetaMore` | frontend/js/entry-card.js:1424 |
-| `noteReviewActions` | frontend/js/entry-card.js:1328 |
-| `notesSpanSpaces` | frontend/js/entry-card.js:1442 |
-| `publishDraft` | frontend/js/entry-card.js:1513 |
-| `renderAttachmentCards` | frontend/js/entry-card.js:1398 |
-| `renderInlineAction` | frontend/js/entry-card.js:115 |
-| `searchHighlightTerms` | frontend/js/entry-card.js:1452 |
-| `tagAddChipKind` | frontend/js/entry-card.js:16 |
+| `entryItem` | frontend/js/entry-card.js:276 |
+| `entryMentionedDatesChip` | frontend/js/entry-card.js:237 |
+| `entryOverflowMenu` | frontend/js/entry-card.js:1460 |
+| `favouriteButton` | frontend/js/entry-card.js:1363 |
+| `meetingGlance` | frontend/js/entry-card.js:51 |
+| `noteMetaMore` | frontend/js/entry-card.js:1425 |
+| `noteReviewActions` | frontend/js/entry-card.js:1329 |
+| `notesSpanSpaces` | frontend/js/entry-card.js:1443 |
+| `publishDraft` | frontend/js/entry-card.js:1514 |
+| `renderAttachmentCards` | frontend/js/entry-card.js:1399 |
+| `renderInlineAction` | frontend/js/entry-card.js:116 |
+| `searchHighlightTerms` | frontend/js/entry-card.js:1453 |
+| `tagAddChipKind` | frontend/js/entry-card.js:17 |
 
 ### frontend/js/entry-menu.js (7)
 
@@ -5729,22 +5729,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `firstStepButton` | frontend/js/first-run.js:56 |
-| `firstStepName` | frontend/js/first-run.js:82 |
-| `firstStepsBellRow` | frontend/js/first-run.js:354 |
-| `firstStepsCard` | frontend/js/first-run.js:209 |
-| `firstStepsMenuItems` | frontend/js/first-run.js:188 |
-| `firstStepsRead` | frontend/js/first-run.js:36 |
-| `firstStepsSample` | frontend/js/first-run.js:123 |
-| `firstStepsState` | frontend/js/first-run.js:27 |
-| `getStartedHide` | frontend/js/first-run.js:167 |
-| `getStartedItems` | frontend/js/first-run.js:329 |
-| `getStartedMarkDone` | frontend/js/first-run.js:176 |
-| `getStartedShow` | frontend/js/first-run.js:160 |
-| `getStartedSteps` | frontend/js/first-run.js:309 |
-| `renderFirstSteps` | frontend/js/first-run.js:274 |
-| `renderGetStarted` | frontend/js/first-run.js:396 |
-| `writeNoteHint` | frontend/js/first-run.js:16 |
+| `firstStepButton` | frontend/js/first-run.js:57 |
+| `firstStepName` | frontend/js/first-run.js:83 |
+| `firstStepsBellRow` | frontend/js/first-run.js:355 |
+| `firstStepsCard` | frontend/js/first-run.js:210 |
+| `firstStepsMenuItems` | frontend/js/first-run.js:189 |
+| `firstStepsRead` | frontend/js/first-run.js:37 |
+| `firstStepsSample` | frontend/js/first-run.js:124 |
+| `firstStepsState` | frontend/js/first-run.js:28 |
+| `getStartedHide` | frontend/js/first-run.js:168 |
+| `getStartedItems` | frontend/js/first-run.js:330 |
+| `getStartedMarkDone` | frontend/js/first-run.js:177 |
+| `getStartedShow` | frontend/js/first-run.js:161 |
+| `getStartedSteps` | frontend/js/first-run.js:310 |
+| `renderFirstSteps` | frontend/js/first-run.js:275 |
+| `renderGetStarted` | frontend/js/first-run.js:397 |
+| `writeNoteHint` | frontend/js/first-run.js:17 |
 
 ### frontend/js/gesture-kit.js (8)
 
@@ -7280,12 +7280,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `notesRailClamp` | frontend/js/notes-rail-spy.js:177 |
-| `notesRailKeyWidth` | frontend/js/notes-rail-spy.js:183 |
-| `notesRailMark` | frontend/js/notes-rail-spy.js:92 |
-| `notesSpyActive` | frontend/js/notes-rail-spy.js:33 |
-| `notesSpyPick` | frontend/js/notes-rail-spy.js:45 |
-| `notesSpySchedule` | frontend/js/notes-rail-spy.js:83 |
+| `notesRailClamp` | frontend/js/notes-rail-spy.js:178 |
+| `notesRailKeyWidth` | frontend/js/notes-rail-spy.js:184 |
+| `notesRailMark` | frontend/js/notes-rail-spy.js:93 |
+| `notesSpyActive` | frontend/js/notes-rail-spy.js:34 |
+| `notesSpyPick` | frontend/js/notes-rail-spy.js:46 |
+| `notesSpySchedule` | frontend/js/notes-rail-spy.js:84 |
 
 ### frontend/js/notes-sidebar.js (8)
 
@@ -7491,22 +7491,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeOnboarding` | frontend/js/onboarding.js:502 |
-| `firstRunPump` | frontend/js/onboarding.js:439 |
-| `firstRunSurfaceOpen` | frontend/js/onboarding.js:387 |
-| `firstRunToastsGone` | frontend/js/onboarding.js:407 |
-| `firstRunTurn` | frontend/js/onboarding.js:424 |
-| `firstRunWelcomeDue` | frontend/js/onboarding.js:431 |
-| `loadOnboardingDiagnostics` | frontend/js/onboarding.js:76 |
-| `maybeShowConsoleViewIntro` | frontend/js/onboarding.js:556 |
-| `onboardingBack` | frontend/js/onboarding.js:538 |
-| `onboardingNext` | frontend/js/onboarding.js:519 |
-| `openOnboarding` | frontend/js/onboarding.js:489 |
-| `renderOnboardingActions` | frontend/js/onboarding.js:137 |
-| `renderOnboardingSlide` | frontend/js/onboarding.js:292 |
-| `showOnboarding` | frontend/js/onboarding.js:494 |
-| `showOnboardingTurn` | frontend/js/onboarding.js:472 |
-| `whenFirstRunClear` | frontend/js/onboarding.js:400 |
+| `closeOnboarding` | frontend/js/onboarding.js:503 |
+| `firstRunPump` | frontend/js/onboarding.js:440 |
+| `firstRunSurfaceOpen` | frontend/js/onboarding.js:388 |
+| `firstRunToastsGone` | frontend/js/onboarding.js:408 |
+| `firstRunTurn` | frontend/js/onboarding.js:425 |
+| `firstRunWelcomeDue` | frontend/js/onboarding.js:432 |
+| `loadOnboardingDiagnostics` | frontend/js/onboarding.js:77 |
+| `maybeShowConsoleViewIntro` | frontend/js/onboarding.js:557 |
+| `onboardingBack` | frontend/js/onboarding.js:539 |
+| `onboardingNext` | frontend/js/onboarding.js:520 |
+| `openOnboarding` | frontend/js/onboarding.js:490 |
+| `renderOnboardingActions` | frontend/js/onboarding.js:138 |
+| `renderOnboardingSlide` | frontend/js/onboarding.js:293 |
+| `showOnboarding` | frontend/js/onboarding.js:495 |
+| `showOnboardingTurn` | frontend/js/onboarding.js:473 |
+| `whenFirstRunClear` | frontend/js/onboarding.js:401 |
 
 ### frontend/js/origin-bridge.js (4)
 
@@ -7845,29 +7845,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `buildShortcutList` | frontend/js/reveal-targets.js:728 |
-| `flashRevealed` | frontend/js/reveal-targets.js:873 |
-| `foldedText` | frontend/js/reveal-targets.js:644 |
-| `markNotePassage` | frontend/js/reveal-targets.js:673 |
-| `notePassageFor` | frontend/js/reveal-targets.js:630 |
-| `openShortcuts` | frontend/js/reveal-targets.js:786 |
-| `packagesNoticeOpen` | frontend/js/reveal-targets.js:708 |
-| `packagesNoticeTarget` | frontend/js/reveal-targets.js:694 |
-| `passageRange` | frontend/js/reveal-targets.js:659 |
-| `renderShortcutList` | frontend/js/reveal-targets.js:716 |
-| `revealBoard` | frontend/js/reveal-targets.js:155 |
-| `revealBoardsGallery` | frontend/js/reveal-targets.js:547 |
-| `revealDashWidget` | frontend/js/reveal-targets.js:174 |
-| `revealDetails` | frontend/js/reveal-targets.js:65 |
-| `revealDocument` | frontend/js/reveal-targets.js:145 |
-| `revealEntryMenu` | frontend/js/reveal-targets.js:82 |
-| `revealFeature` | frontend/js/reveal-targets.js:560 |
-| `revealGraphOptions` | frontend/js/reveal-targets.js:135 |
-| `revealLibrarySub` | frontend/js/reveal-targets.js:556 |
-| `revealQuery` | frontend/js/reveal-targets.js:72 |
-| `revealStrip` | frontend/js/reveal-targets.js:127 |
-| `revealSubmenuFor` | frontend/js/reveal-targets.js:109 |
-| `revealWait` | frontend/js/reveal-targets.js:45 |
+| `buildShortcutList` | frontend/js/reveal-targets.js:729 |
+| `flashRevealed` | frontend/js/reveal-targets.js:874 |
+| `foldedText` | frontend/js/reveal-targets.js:645 |
+| `markNotePassage` | frontend/js/reveal-targets.js:674 |
+| `notePassageFor` | frontend/js/reveal-targets.js:631 |
+| `openShortcuts` | frontend/js/reveal-targets.js:787 |
+| `packagesNoticeOpen` | frontend/js/reveal-targets.js:709 |
+| `packagesNoticeTarget` | frontend/js/reveal-targets.js:695 |
+| `passageRange` | frontend/js/reveal-targets.js:660 |
+| `renderShortcutList` | frontend/js/reveal-targets.js:717 |
+| `revealBoard` | frontend/js/reveal-targets.js:156 |
+| `revealBoardsGallery` | frontend/js/reveal-targets.js:548 |
+| `revealDashWidget` | frontend/js/reveal-targets.js:175 |
+| `revealDetails` | frontend/js/reveal-targets.js:66 |
+| `revealDocument` | frontend/js/reveal-targets.js:146 |
+| `revealEntryMenu` | frontend/js/reveal-targets.js:83 |
+| `revealFeature` | frontend/js/reveal-targets.js:561 |
+| `revealGraphOptions` | frontend/js/reveal-targets.js:136 |
+| `revealLibrarySub` | frontend/js/reveal-targets.js:557 |
+| `revealQuery` | frontend/js/reveal-targets.js:73 |
+| `revealStrip` | frontend/js/reveal-targets.js:128 |
+| `revealSubmenuFor` | frontend/js/reveal-targets.js:110 |
+| `revealWait` | frontend/js/reveal-targets.js:46 |
 
 ### frontend/js/router-overlays.js (5)
 
@@ -8729,37 +8729,37 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `chooseTagSheet` | frontend/js/tag-manager.js:99 |
-| `drawManageSuggestions` | frontend/js/tag-manager.js:340 |
-| `drawTagFooter` | frontend/js/tag-manager.js:692 |
-| `drawTagRows` | frontend/js/tag-manager.js:567 |
-| `drawTurnedDown` | frontend/js/tag-manager.js:536 |
-| `fetchTagCounts` | frontend/js/tag-manager.js:30 |
-| `manageCountButton` | frontend/js/tag-manager.js:377 |
-| `manageListControls` | frontend/js/tag-manager.js:279 |
-| `manageLookAlikeKey` | frontend/js/tag-manager.js:317 |
-| `manageLookAlikes` | frontend/js/tag-manager.js:324 |
-| `manageRecent` | frontend/js/tag-manager.js:261 |
-| `manageScroll` | frontend/js/tag-manager.js:237 |
-| `manageSorted` | frontend/js/tag-manager.js:271 |
-| `manageStore` | frontend/js/tag-manager.js:252 |
-| `manageStored` | frontend/js/tag-manager.js:244 |
-| `mergeTagsInto` | frontend/js/tag-manager.js:176 |
-| `openBulkProperty` | frontend/js/tag-manager.js:719 |
-| `openBulkTags` | frontend/js/tag-manager.js:744 |
-| `openTagsSheet` | frontend/js/tag-manager.js:420 |
-| `refreshAfterTagEdit` | frontend/js/tag-manager.js:35 |
-| `removeTagFromNote` | frontend/js/tag-manager.js:205 |
-| `removeTagsEverywhere` | frontend/js/tag-manager.js:189 |
-| `renameTagEverywhere` | frontend/js/tag-manager.js:155 |
-| `retargetTagFilter` | frontend/js/tag-manager.js:47 |
-| `runTagEdit` | frontend/js/tag-manager.js:65 |
-| `showTagNotes` | frontend/js/tag-manager.js:209 |
-| `tagManagerHead` | frontend/js/tag-manager.js:395 |
-| `tagMenuItems` | frontend/js/tag-manager.js:215 |
-| `tagNamesWords` | frontend/js/tag-manager.js:22 |
-| `tagNotesWord` | frontend/js/tag-manager.js:19 |
-| `wireTagKeys` | frontend/js/tag-manager.js:658 |
+| `chooseTagSheet` | frontend/js/tag-manager.js:100 |
+| `drawManageSuggestions` | frontend/js/tag-manager.js:341 |
+| `drawTagFooter` | frontend/js/tag-manager.js:693 |
+| `drawTagRows` | frontend/js/tag-manager.js:568 |
+| `drawTurnedDown` | frontend/js/tag-manager.js:537 |
+| `fetchTagCounts` | frontend/js/tag-manager.js:31 |
+| `manageCountButton` | frontend/js/tag-manager.js:378 |
+| `manageListControls` | frontend/js/tag-manager.js:280 |
+| `manageLookAlikeKey` | frontend/js/tag-manager.js:318 |
+| `manageLookAlikes` | frontend/js/tag-manager.js:325 |
+| `manageRecent` | frontend/js/tag-manager.js:262 |
+| `manageScroll` | frontend/js/tag-manager.js:238 |
+| `manageSorted` | frontend/js/tag-manager.js:272 |
+| `manageStore` | frontend/js/tag-manager.js:253 |
+| `manageStored` | frontend/js/tag-manager.js:245 |
+| `mergeTagsInto` | frontend/js/tag-manager.js:177 |
+| `openBulkProperty` | frontend/js/tag-manager.js:720 |
+| `openBulkTags` | frontend/js/tag-manager.js:745 |
+| `openTagsSheet` | frontend/js/tag-manager.js:421 |
+| `refreshAfterTagEdit` | frontend/js/tag-manager.js:36 |
+| `removeTagFromNote` | frontend/js/tag-manager.js:206 |
+| `removeTagsEverywhere` | frontend/js/tag-manager.js:190 |
+| `renameTagEverywhere` | frontend/js/tag-manager.js:156 |
+| `retargetTagFilter` | frontend/js/tag-manager.js:48 |
+| `runTagEdit` | frontend/js/tag-manager.js:66 |
+| `showTagNotes` | frontend/js/tag-manager.js:210 |
+| `tagManagerHead` | frontend/js/tag-manager.js:396 |
+| `tagMenuItems` | frontend/js/tag-manager.js:216 |
+| `tagNamesWords` | frontend/js/tag-manager.js:23 |
+| `tagNotesWord` | frontend/js/tag-manager.js:20 |
+| `wireTagKeys` | frontend/js/tag-manager.js:659 |
 
 ### frontend/js/tag-suggest.js (14)
 
@@ -9041,24 +9041,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `countSelection` | frontend/js/utility-tools.js:408 |
-| `insertTemplate` | frontend/js/utility-tools.js:425 |
-| `paintUtilityChip` | frontend/js/utility-tools.js:57 |
-| `startStopwatch` | frontend/js/utility-tools.js:140 |
-| `startUtilityTimer` | frontend/js/utility-tools.js:134 |
-| `stopUtilityClock` | frontend/js/utility-tools.js:149 |
-| `utilityClockRun` | frontend/js/utility-tools.js:80 |
-| `utilityClockSeconds` | frontend/js/utility-tools.js:35 |
-| `utilityDrop` | frontend/js/utility-tools.js:110 |
-| `utilityEnsureTick` | frontend/js/utility-tools.js:93 |
-| `utilityOps` | frontend/js/utility-tools.js:188 |
-| `utilityRestore` | frontend/js/utility-tools.js:118 |
-| `utilityResume` | frontend/js/utility-tools.js:164 |
-| `utilitySave` | frontend/js/utility-tools.js:43 |
-| `utilitySelectedText` | frontend/js/utility-tools.js:400 |
-| `utilityShown` | frontend/js/utility-tools.js:51 |
-| `utilityTimeText` | frontend/js/utility-tools.js:24 |
-| `utilityTimerDone` | frontend/js/utility-tools.js:172 |
+| `countSelection` | frontend/js/utility-tools.js:409 |
+| `insertTemplate` | frontend/js/utility-tools.js:426 |
+| `paintUtilityChip` | frontend/js/utility-tools.js:58 |
+| `startStopwatch` | frontend/js/utility-tools.js:141 |
+| `startUtilityTimer` | frontend/js/utility-tools.js:135 |
+| `stopUtilityClock` | frontend/js/utility-tools.js:150 |
+| `utilityClockRun` | frontend/js/utility-tools.js:81 |
+| `utilityClockSeconds` | frontend/js/utility-tools.js:36 |
+| `utilityDrop` | frontend/js/utility-tools.js:111 |
+| `utilityEnsureTick` | frontend/js/utility-tools.js:94 |
+| `utilityOps` | frontend/js/utility-tools.js:189 |
+| `utilityRestore` | frontend/js/utility-tools.js:119 |
+| `utilityResume` | frontend/js/utility-tools.js:165 |
+| `utilitySave` | frontend/js/utility-tools.js:44 |
+| `utilitySelectedText` | frontend/js/utility-tools.js:401 |
+| `utilityShown` | frontend/js/utility-tools.js:52 |
+| `utilityTimeText` | frontend/js/utility-tools.js:25 |
+| `utilityTimerDone` | frontend/js/utility-tools.js:173 |
 
 ### frontend/js/value-field.js (11)
 
