@@ -71,7 +71,9 @@ fs.mkdirSync(OUT, { recursive: true });
       const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
       const g = c.getContext('2d'); g.drawImage(img, 0, 0);
       const px = (x, y) => [...g.getImageData(x, y, 1, 1).data];
-      const ref = px(Math.round(img.width / 2), img.height - 6);
+      // 20 up from the bottom: the clip is the card's rounded-up height, so on a fractional card (the
+      // standing card is 444.6 high) the last 6px hold the card's own border and shadow rows, not its fill.
+      const ref = px(Math.round(img.width / 2), img.height - 20);
       let worst = 0;
       const inset = 12;
       const pts = [];
