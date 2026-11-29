@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WB = frontend_text("whiteboard.js")
-FMT = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+FMT = frontend_text("whiteboard-format.js")
 
 
 def test_the_flag_lives_in_the_data_blob_of_objects_and_shapes() -> None:

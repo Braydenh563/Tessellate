@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = frontend_text("whiteboard.js")
-FMT = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+FMT = frontend_text("whiteboard-format.js")
 CMD = frontend_text("whiteboard-commands.js")
 
 

@@ -142,7 +142,7 @@ def test_a_shape_link_is_a_web_page_or_an_app_view_and_opens_from_its_mark():
 
 
 def test_text_shrinks_to_fit_a_shape_never_past_its_given_size():
-    fmt = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+    fmt = frontend_text("whiteboard-format.js")
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     fit = _function(WB, "wbFitShapeLabel")
     # It starts from the size given every time, so a bigger shape gives it back.

@@ -116,7 +116,7 @@ def test_ctrl_arrow_resizes_by_one_and_a_burst_is_one_undo_step() -> None:
 
 
 def test_the_data_clip_is_one_undo_step_through_the_format_apply() -> None:
-    fmt = (JS / "whiteboard-format.js").read_text(encoding="utf-8")
+    fmt = frontend_text("whiteboard-format.js")
     block = fmt[fmt.index("wbFmtState.dataKeys = (() => {") :]
     block = block[: block.index("})();")]
     assert 'wbFmtApply("props"' in block
@@ -163,7 +163,7 @@ def test_ctrl_k_and_the_app_keys_for_super_and_subscript_stay_the_apps() -> None
 def test_the_tooltip_key_opens_the_data_tab_on_the_tooltip_field() -> None:
     row = COMMANDS[COMMANDS.index('{ id: "edit-tooltip"') :]
     assert "run: () => wbFmtState.dataKeys.tooltip() }" in row[: row.index("\n")]
-    fmt = (JS / "whiteboard-format.js").read_text(encoding="utf-8")
+    fmt = frontend_text("whiteboard-format.js")
     body = fmt[fmt.index("  function tooltip() {") :]
     body = body[: body.index("\n  }\n")]
     assert 'wbFormatOpen("data", { focus: false })' in body and '"wb-fmt-tip"' in body and "field.focus()" in body

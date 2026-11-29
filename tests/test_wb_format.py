@@ -14,7 +14,7 @@ from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = index_html_text()
-FORMAT = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+FORMAT = frontend_text("whiteboard-format.js")
 BOARD = frontend_text("whiteboard.js")
 COMMANDS = frontend_text("whiteboard-commands.js")
 APP = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")

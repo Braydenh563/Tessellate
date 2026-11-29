@@ -105,7 +105,8 @@ TOP_LEVEL_LETS_CAP = 699
 #: 2026-11-29 L-world-class-908: remeasured at head, 6,659 (the cap had 32 of slack); no file wrapped, see the row.
 #: 2026-11-29 L-world-class-913: whiteboard-library.js wrapped whole, 31 exports (the tests read it through `frontend_text`). Measured 6,588.
 #: whiteboard-commands.js wrapped whole, 18 exports (WB_COMMANDS and the help sheet's table stay inside). Measured 6,517.
-GLOBAL_NAMES_CAP = 6517
+#: whiteboard-format.js wrapped whole, 46 exports. Measured 6,451.
+GLOBAL_NAMES_CAP = 6451
 
 
 @functools.lru_cache(maxsize=None)
