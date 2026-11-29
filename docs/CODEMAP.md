@@ -2,9 +2,9 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9170, frontend ids 2880, CSS sections 546, backend routes 743, backend modules 11736, test files 3256, tests 24722, plan headings 698, app scripts 32, boot scripts 41, script files 415.
+Counts: frontend functions 9173, frontend ids 2880, CSS sections 546, backend routes 743, backend modules 11736, test files 3257, tests 24726, plan headings 698, app scripts 32, boot scripts 41, script files 415.
 
-## Frontend functions (9170)
+## Frontend functions (9173)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -580,56 +580,56 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `aiNameNow` | frontend/js/sheets-selects.js:2322 |
+| `aiNameNow` | frontend/js/sheets-selects.js:2336 |
 | `annotateSliders` | frontend/js/sheets-selects.js:1075 |
 | `applySidebarSheetMode` | frontend/js/sheets-selects.js:215 |
 | `applySidebarWidth` | frontend/js/sheets-selects.js:96 |
 | `applyWebPanelWidth` | frontend/js/sheets-selects.js:530 |
-| `builtinPersonas` | frontend/js/sheets-selects.js:2421 |
-| `builtinThinkingWords` | frontend/js/sheets-selects.js:2371 |
-| `chatListEmptyState` | frontend/js/sheets-selects.js:1805 |
-| `clampToolbarMenu` | frontend/js/sheets-selects.js:1525 |
-| `conversationMenuItems` | frontend/js/sheets-selects.js:1827 |
+| `builtinPersonas` | frontend/js/sheets-selects.js:2435 |
+| `builtinThinkingWords` | frontend/js/sheets-selects.js:2385 |
+| `chatListEmptyState` | frontend/js/sheets-selects.js:1819 |
+| `clampToolbarMenu` | frontend/js/sheets-selects.js:1539 |
+| `conversationMenuItems` | frontend/js/sheets-selects.js:1841 |
 | `dateFieldFace` | frontend/js/sheets-selects.js:1105 |
 | `eachSidebar` | frontend/js/sheets-selects.js:192 |
-| `editedMarker` | frontend/js/sheets-selects.js:2019 |
+| `editedMarker` | frontend/js/sheets-selects.js:2033 |
 | `enhanceAllSelects` | frontend/js/sheets-selects.js:1086 |
 | `enhanceDateField` | frontend/js/sheets-selects.js:1115 |
 | `enhanceSelect` | frontend/js/sheets-selects.js:737 |
-| `focusBackTo` | frontend/js/sheets-selects.js:2447 |
+| `focusBackTo` | frontend/js/sheets-selects.js:2461 |
 | `focusSelect` | frontend/js/sheets-selects.js:1178 |
-| `formatTokens` | frontend/js/sheets-selects.js:1753 |
+| `formatTokens` | frontend/js/sheets-selects.js:1767 |
 | `initResizableSidebars` | frontend/js/sheets-selects.js:475 |
 | `initSidebarSheetDismissal` | frontend/js/sheets-selects.js:278 |
-| `kebabMenu` | frontend/js/sheets-selects.js:1429 |
+| `kebabMenu` | frontend/js/sheets-selects.js:1443 |
 | `labelledMenu` | frontend/js/sheets-selects.js:644 |
 | `layoutIsStacked` | frontend/js/sheets-selects.js:42 |
-| `lightboxReadingsFor` | frontend/js/sheets-selects.js:1724 |
+| `lightboxReadingsFor` | frontend/js/sheets-selects.js:1738 |
 | `listFilter` | frontend/js/sheets-selects.js:1267 |
-| `loadChatSuggestions` | frontend/js/sheets-selects.js:2249 |
-| `loadConversationList` | frontend/js/sheets-selects.js:1906 |
+| `loadChatSuggestions` | frontend/js/sheets-selects.js:2263 |
+| `loadConversationList` | frontend/js/sheets-selects.js:1920 |
 | `makeMenuItem` | frontend/js/sheets-selects.js:624 |
 | `makeSidebarResizable` | frontend/js/sheets-selects.js:336 |
 | `makeWebPanelResizable` | frontend/js/sheets-selects.js:567 |
 | `menuRowFits` | frontend/js/sheets-selects.js:1334 |
-| `openConversation` | frontend/js/sheets-selects.js:2150 |
-| `parseServerTime` | frontend/js/sheets-selects.js:1762 |
-| `personaDisplayName` | frontend/js/sheets-selects.js:2328 |
-| `relativeTime` | frontend/js/sheets-selects.js:1772 |
-| `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:1633 |
-| `replaySavedAssistantMessage` | frontend/js/sheets-selects.js:2028 |
+| `openConversation` | frontend/js/sheets-selects.js:2164 |
+| `parseServerTime` | frontend/js/sheets-selects.js:1776 |
+| `personaDisplayName` | frontend/js/sheets-selects.js:2342 |
+| `relativeTime` | frontend/js/sheets-selects.js:1786 |
+| `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:1647 |
+| `replaySavedAssistantMessage` | frontend/js/sheets-selects.js:2042 |
 | `resetWebPanelWidth` | frontend/js/sheets-selects.js:548 |
 | `rowActions` | frontend/js/sheets-selects.js:1242 |
 | `selectFaceText` | frontend/js/sheets-selects.js:728 |
 | `setSidebarSheet` | frontend/js/sheets-selects.js:209 |
-| `shortModelName` | frontend/js/sheets-selects.js:1679 |
+| `shortModelName` | frontend/js/sheets-selects.js:1693 |
 | `sidebarDefault` | frontend/js/sheets-selects.js:23 |
 | `sidebarFittedWidth` | frontend/js/sheets-selects.js:82 |
 | `sidebarWidth` | frontend/js/sheets-selects.js:25 |
 | `syncSidebarInert` | frontend/js/sheets-selects.js:205 |
-| `thinkingWordsFor` | frontend/js/sheets-selects.js:2387 |
+| `thinkingWordsFor` | frontend/js/sheets-selects.js:2401 |
 | `trackSeparatorValue` | frontend/js/sheets-selects.js:313 |
-| `wantsThinkingWords` | frontend/js/sheets-selects.js:2408 |
+| `wantsThinkingWords` | frontend/js/sheets-selects.js:2422 |
 | `watchForSelects` | frontend/js/sheets-selects.js:1190 |
 | `webPanelIsNarrow` | frontend/js/sheets-selects.js:514 |
 | `webPanelMaxWidth` | frontend/js/sheets-selects.js:524 |
@@ -1694,8 +1694,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `hexToHsl` | frontend/js/settings.js:1846 |
 | `hexToRgbParts` | frontend/js/settings.js:2314 |
 | `hslToHex` | frontend/js/settings.js:1867 |
-| `jobDurationWords` | frontend/js/settings.js:3890 |
-| `jobRunLine` | frontend/js/settings.js:3901 |
+| `jobDurationWords` | frontend/js/settings.js:3899 |
+| `jobRunLine` | frontend/js/settings.js:3910 |
 | `lessTransparencyWanted` | frontend/js/settings.js:2465 |
 | `loadChangelog` | frontend/js/settings.js:512 |
 | `loadSamplingSettings` | frontend/js/settings.js:3588 |
@@ -1711,11 +1711,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `noticePerfMode` | frontend/js/settings.js:3549 |
 | `openSettingsModal` | frontend/js/settings.js:309 |
 | `paintIntegrity` | frontend/js/settings.js:561 |
-| `paintJobLine` | frontend/js/settings.js:3933 |
+| `paintJobLine` | frontend/js/settings.js:3942 |
 | `perfModeOn` | frontend/js/settings.js:2471 |
 | `perfModeReason` | frontend/js/settings.js:2480 |
-| `placeFoldHelp` | frontend/js/settings.js:3832 |
-| `refreshJobRuns` | frontend/js/settings.js:3949 |
+| `placeFoldHelp` | frontend/js/settings.js:3841 |
+| `refreshJobRuns` | frontend/js/settings.js:3958 |
 | `renderActiveLogView` | frontend/js/settings.js:1061 |
 | `renderAppearance` | frontend/js/settings.js:2826 |
 | `renderBgMotionHint` | frontend/js/settings.js:2981 |
@@ -1724,7 +1724,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderCopyLogsLabel` | frontend/js/settings.js:1223 |
 | `renderCustomThemes` | frontend/js/settings.js:2218 |
 | `renderGlassRows` | frontend/js/settings.js:2813 |
-| `renderJobOverview` | frontend/js/settings.js:3980 |
+| `renderJobOverview` | frontend/js/settings.js:3989 |
 | `renderLogErrorBadge` | frontend/js/settings.js:1079 |
 | `renderLogGap` | frontend/js/settings.js:785 |
 | `renderLogList` | frontend/js/settings.js:968 |
@@ -1764,7 +1764,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleBgArt` | frontend/js/settings.js:3378 |
 | `toggleTheme` | frontend/js/settings.js:1338 |
 | `updatePeekAvailability` | frontend/js/settings.js:297 |
-| `wireFoldHelps` | frontend/js/settings.js:3845 |
+| `wireFoldHelps` | frontend/js/settings.js:3854 |
 | `wireSettingsFolds` | frontend/js/settings.js:3789 |
 
 ### frontend/js/account-recovery.js (20)
@@ -8138,27 +8138,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderHealthBlock` | frontend/js/settings-health.js:4 |
 | `renderSamplingRows` | frontend/js/settings-health.js:233 |
 
-### frontend/js/settings-models.js (34)
+### frontend/js/settings-models.js (37)
 
 | Name | File:line |
 |---|---|
-| `buildModelCard` | frontend/js/settings-models.js:328 |
-| `checkCustomModel` | frontend/js/settings-models.js:767 |
+| `buildModelCard` | frontend/js/settings-models.js:369 |
+| `checkCustomModel` | frontend/js/settings-models.js:808 |
+| `modelAction` | frontend/js/settings-models.js:335 |
 | `modelBase` | frontend/js/settings-models.js:73 |
 | `modelBytes` | frontend/js/settings-models.js:309 |
 | `modelCancel` | frontend/js/settings-models.js:200 |
-| `modelCardFor` | frontend/js/settings-models.js:468 |
+| `modelCardFor` | frontend/js/settings-models.js:509 |
 | `modelDisplayName` | frontend/js/settings-models.js:116 |
 | `modelDownload` | frontend/js/settings-models.js:181 |
 | `modelFacts` | frontend/js/settings-models.js:149 |
 | `modelFitReasonText` | frontend/js/settings-models.js:142 |
 | `modelFitTitle` | frontend/js/settings-models.js:131 |
 | `modelGb` | frontend/js/settings-models.js:121 |
-| `modelGroupOpen` | frontend/js/settings-models.js:495 |
-| `modelHardwareSentence` | frontend/js/settings-models.js:648 |
+| `modelGroupOpen` | frontend/js/settings-models.js:536 |
+| `modelHardwareSentence` | frontend/js/settings-models.js:689 |
 | `modelHidesBig` | frontend/js/settings-models.js:65 |
 | `modelInstalledName` | frontend/js/settings-models.js:83 |
 | `modelMenuItems` | frontend/js/settings-models.js:245 |
+| `modelMenuStub` | frontend/js/settings-models.js:341 |
 | `modelProgressText` | frontend/js/settings-models.js:314 |
 | `modelRemove` | frontend/js/settings-models.js:234 |
 | `modelRoles` | frontend/js/settings-models.js:89 |
@@ -8166,16 +8168,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `modelSignature` | frontend/js/settings-models.js:320 |
 | `modelState` | frontend/js/settings-models.js:100 |
 | `modelUse` | frontend/js/settings-models.js:212 |
-| `openModelHardwareForm` | frontend/js/settings-models.js:687 |
-| `paintModelHardware` | frontend/js/settings-models.js:663 |
-| `putModelHardware` | frontend/js/settings-models.js:700 |
-| `refreshModelHardware` | frontend/js/settings-models.js:673 |
-| `renderCustomCards` | frontend/js/settings-models.js:739 |
-| `renderEmbeddingPicker` | frontend/js/settings-models.js:841 |
-| `renderInstalledModels` | frontend/js/settings-models.js:520 |
-| `renderSuggested` | frontend/js/settings-models.js:536 |
-| `saveModelHardware` | frontend/js/settings-models.js:706 |
-| `updateModelProgress` | frontend/js/settings-models.js:454 |
+| `openModelHardwareForm` | frontend/js/settings-models.js:728 |
+| `paintModelHardware` | frontend/js/settings-models.js:704 |
+| `putModelHardware` | frontend/js/settings-models.js:741 |
+| `refreshModelHardware` | frontend/js/settings-models.js:714 |
+| `renderCustomCards` | frontend/js/settings-models.js:780 |
+| `renderEmbeddingPicker` | frontend/js/settings-models.js:882 |
+| `renderInstalledModels` | frontend/js/settings-models.js:561 |
+| `renderSuggested` | frontend/js/settings-models.js:577 |
+| `saveModelHardware` | frontend/js/settings-models.js:747 |
+| `updateModelProgress` | frontend/js/settings-models.js:495 |
+| `wireModelCards` | frontend/js/settings-models.js:347 |
 
 ### frontend/js/settings-packages.js (21)
 
@@ -30612,7 +30615,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24722)
+## Tests (24726)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -33218,6 +33221,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_settings_body_1501.py | 9 |
 | tests/test_settings_bugs_1017.py | 14 |
 | tests/test_settings_close_no_redraw_1111.py | 5 |
+| tests/test_settings_delegation_206.py | 4 |
 | tests/test_settings_field_edge.py | 2 |
 | tests/test_settings_fold_all_stand_in.py | 1 |
 | tests/test_settings_group_heads.py | 2 |

@@ -1426,6 +1426,20 @@ kebabMenu.rows = (menu, items) => {
   }
 };
 
+//: A ⋯ with nothing behind it yet: the same opener (look, label, aria) and no menu, rows, keyboard or escape
+//: wiring. A caller that hears the press itself (the model cards, one click on their pane) swaps in
+//: `kebabMenu(items, label)` then; the opener stays the one recipe, drawn here.
+kebabMenu.stub = (ariaLabel) => {
+  const wrap = document.createElement("span");
+  wrap.className = "menu-wrap";
+  const opener = smallButton("ph:dots-three", ariaLabel, null);
+  opener.classList.add("icon-only", "kebab-opener");
+  opener.setAttribute("aria-haspopup", "menu");
+  opener.setAttribute("aria-expanded", "false");
+  wrap.appendChild(opener);
+  return wrap;
+};
+
 function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
   const wrap = document.createElement("span");
   wrap.className = "menu-wrap";
