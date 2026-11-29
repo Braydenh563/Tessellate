@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 
 from sqlalchemy.orm import Session
 
@@ -25,6 +26,9 @@ def json_tags(raw: str | None) -> list[str]:
     except (TypeError, ValueError):
         return []
     return [str(tag) for tag in value if tag] if isinstance(value, list) else []
+
+
+SAVEPOINT_TRIES = 4
 
 
 def keep_suggestions(session: Session, entry, filed_by: str | None) -> None:  # noqa: ANN001
@@ -64,11 +68,25 @@ def keep_suggestions_safely(session: Session, entry, entry_id: int, filed_by: st
     flush, a locked table) rolls back the suggestions alone, so the commit
     after it still settles the filing (PR 242 review: the session was left
     in a failed transaction and the whole filing was marked failed)."""
-    try:
-        with session.begin_nested():
-            keep_suggestions(session, entry, filed_by)
-    except Exception:
-        logger.warning("couldn't keep tag suggestions for entry %s", entry_id, exc_info=True)
+    from sqlalchemy.exc import OperationalError
+
+    #: A second writer (the janitor, an import) can hold the notebook for a
+    #: moment: "database is locked" is retried, not swallowed, so a filing
+    #: under load keeps its tags (CI 3.13 leg 1, test_kept_suggestions).
+    for attempt in range(SAVEPOINT_TRIES):
+        try:
+            with session.begin_nested():
+                keep_suggestions(session, entry, filed_by)
+            return
+        except OperationalError as exc:
+            if "locked" in str(exc).lower() and attempt + 1 < SAVEPOINT_TRIES:
+                time.sleep(0.2 * (attempt + 1))
+                continue
+            logger.error("couldn't keep tag suggestions for entry %s", entry_id, exc_info=True)
+            return
+        except Exception:
+            logger.warning("couldn't keep tag suggestions for entry %s", entry_id, exc_info=True)
+            return
 
 
 def engine_tags(session: Session, content: str, have: list[str], model: list[str], entry_id: int | None) -> list[str]:

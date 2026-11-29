@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+CI, 3.13 leg 1: keep_suggestions_safely retries a locked database (four tries, short waits) and logs an error if it still fails, so a filing under load keeps its tags; test_a_locked_database_is_retried_not_dropped.
 Settings, L-world-class-878: Health has a Speed budgets row listing the six interaction budgets (measured, cap) with Time this notebook for the live server share; help and the Health Guide topic say so.
 CI, eff20f566: the templates help names Settings, Templates as a path the Settings-path lint can read.
 CI, bc82e811c: documents-surface.js and help_topics_more.py back to their size caps (one line each over after the merge).

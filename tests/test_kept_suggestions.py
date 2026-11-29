@@ -194,3 +194,32 @@ def test_a_failed_suggestion_does_not_fail_the_filing(client, monkeypatch):
     _settled(client, note_id)
     state = client.get(f"/entries/{note_id}/filing").json()["filing_state"]
     assert state not in ("pending", "failed"), state
+
+
+def test_a_locked_database_is_retried_not_dropped(monkeypatch):
+    """The savepoint write retries "database is locked" and keeps the tags."""
+    from types import SimpleNamespace
+
+    from sqlalchemy.exc import OperationalError
+
+    from tessellate.entry import tag_suggestions
+
+    calls = []
+
+    def flaky(session, entry, filed_by):
+        calls.append(1)
+        if len(calls) < 3:
+            raise OperationalError("flush", {}, Exception("database is locked"))
+        entry.suggested_tags = '["gym"]'
+
+    class Session:
+        def begin_nested(self):
+            from contextlib import nullcontext
+
+            return nullcontext()
+
+    entry = SimpleNamespace(suggested_tags="[]")
+    monkeypatch.setattr(tag_suggestions, "keep_suggestions", flaky)
+    monkeypatch.setattr(tag_suggestions.time, "sleep", lambda s: None)
+    tag_suggestions.keep_suggestions_safely(Session(), entry, 1, None)
+    assert len(calls) == 3 and entry.suggested_tags == '["gym"]'

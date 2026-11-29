@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9121, frontend ids 2860, CSS sections 531, backend routes 754, backend modules 11684, test files 3082, tests 24131, plan headings 692, app scripts 30, boot scripts 39, script files 421.
+Counts: frontend functions 9121, frontend ids 2860, CSS sections 531, backend routes 754, backend modules 11684, test files 3082, tests 24132, plan headings 692, app scripts 30, boot scripts 39, script files 421.
 
 ## Frontend functions (9121)
 
@@ -29357,12 +29357,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `engine_tags` | src/tessellate/entry/tag_suggestions.py:74 |
-| `json_tags` | src/tessellate/entry/tag_suggestions.py:22 |
-| `keep_suggestions` | src/tessellate/entry/tag_suggestions.py:30 |
-| `keep_suggestions_safely` | src/tessellate/entry/tag_suggestions.py:62 |
-| `open_suggestions` | src/tessellate/entry/tag_suggestions.py:100 |
-| `tag_vocabulary` | src/tessellate/entry/tag_suggestions.py:88 |
+| `engine_tags` | src/tessellate/entry/tag_suggestions.py:92 |
+| `json_tags` | src/tessellate/entry/tag_suggestions.py:23 |
+| `keep_suggestions` | src/tessellate/entry/tag_suggestions.py:34 |
+| `keep_suggestions_safely` | src/tessellate/entry/tag_suggestions.py:66 |
+| `open_suggestions` | src/tessellate/entry/tag_suggestions.py:118 |
+| `tag_vocabulary` | src/tessellate/entry/tag_suggestions.py:106 |
 
 ### src/tessellate/entry/tagnames.py (3)
 
@@ -30508,7 +30508,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24131)
+## Tests (24132)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32057,7 +32057,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_k3_no_model_1026.py | 22 |
 | tests/test_keep_answer_b12.py | 3 |
 | tests/test_kept_edit_restore_1102.py | 3 |
-| tests/test_kept_suggestions.py | 11 |
+| tests/test_kept_suggestions.py | 12 |
 | tests/test_keydown_without_key.py | 1 |
 | tests/test_keys_sheet_context_l302.py | 3 |
 | tests/test_keyword_context.py | 8 |
