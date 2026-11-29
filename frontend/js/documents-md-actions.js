@@ -208,7 +208,7 @@
         }
         docImageUpload(box, boxId, file, said);
       };
-      toast(voiceLine("failed", { what: "upload that picture", why: "add its address by hand" }), true, { action: ["Try again", retry] });
+      toast(voiceLine("failed", "upload that picture", "add its address by hand"), true, { action: ["Try again", retry] });
     }
   }
 

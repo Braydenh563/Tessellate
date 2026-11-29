@@ -5377,7 +5377,7 @@
         body: JSON.stringify({ name, note_ids: [...ids], edges, root_id: picked }),
       }).catch(() => null);
       if (!board?.id) {
-        toast(voiceLine("failed", { what: "create the map" }));
+        toast(voiceLine("failed", "create the map"));
         return;
       }
       pushBinPairUndo(`Made the mind map “${name}”`, `/entries/${board.id}`, `/entries/${board.id}/restore`, true, () => (typeof refreshBoardList === "function" ? refreshBoardList() : null));
@@ -5889,7 +5889,7 @@
       toastAction(`Wrote “${node.preview}”.`, "Open", () => flashEntry(created.id), { go: { open: "entry", id: created.id } });
       await renderGraph();
     } catch (error) {
-      toast(error.message || voiceLine("failed", { what: "write that note" }), true);
+      toast(error.message || voiceLine("failed", "write that note"), true);
     }
   }
 

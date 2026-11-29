@@ -75,15 +75,14 @@ def _read_marker(text: str | None) -> str | None:
     return None if text is None else "read"
 
 
-def _read_sealed(upload: MediaUpload, path: Path, ocr, read_text: bool) -> None:  # noqa: ANN001
-    """The one reader a private space's picture gets: Tesseract, as the session
-    that filed it (L-world-class-671)."""
-    if not read_text or Path(upload.filename).suffix.lower() not in ocr.OCR_SUFFIXES:
-        return
-    if upload.ocr_text or (upload.id, "ocr") in _ASKED:
-        return
-    if ocr.extract_private_in_background(upload.id, path, upload.workspace_id):
-        _ASKED.add((upload.id, "ocr"))
+def _read_sealed(upload: MediaUpload, path: Path, suffix: str, read_text: bool, ocr) -> None:  # noqa: ANN001
+    """Only Tesseract borrows the session that filed a private space's picture,
+    and only while its space is open (L-world-class-671); captions and vision
+    never read it (SECURITY.md T10)."""
+    token = _module("tessellate.core.vault").requester()
+    space = getattr(upload, "workspace_id", None)
+    if token and space and read_text and suffix in ocr.OCR_SUFFIXES and _due(upload, "ocr", upload.ocr_text):
+        ocr.extract_in_background(upload.id, path, handed=(token, space))
 
 
 def process_committed_upload(upload: MediaUpload, media_dir: Path) -> None:
@@ -118,13 +117,10 @@ def process_committed_upload(upload: MediaUpload, media_dir: Path) -> None:
     path = media_dir / upload.filename
     # The readers run in the background, which has no vault key: a private
     # space's sealed picture would be read as ciphertext (L-world-class-52).
-    # Only Tesseract borrows the filing session's grant (L-world-class-671);
-    # captioning and the vision readers never start for it, because the AI
-    # reads a private space only from a chat opened inside it (SECURITY.md T10).
-    if sealed_files.is_sealed(path):
-        _read_sealed(upload, path, ocr, read_text)
-        return
     suffix = Path(upload.filename).suffix.lower()
+    if sealed_files.is_sealed(path):
+        _read_sealed(upload, path, suffix, read_text, ocr)
+        return
     if read_text and suffix in ocr.OCR_SUFFIXES and _due(upload, "ocr", upload.ocr_text):
         ocr.extract_in_background(upload.id, path)
     if describe and suffix in captioning.CAPTION_SUFFIXES and _due(upload, "caption", upload.caption):

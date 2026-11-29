@@ -3164,3 +3164,9 @@ Moved to HISTORY.md, "Moved from the plans, 2026-11-14 (WORLD_CLASS recount)". B
 ## Placed from INBOX, 2026-10-26b
 
 Moved to HISTORY.md, "Moved from the plans, 2026-11-14 (WORLD_CLASS recount)". Placed into CHAT_PLAN.md and the other plans (1357).
+## Placed from L746, 2026-11-14: Atlas-only and generated-only acts, for the owner's review
+Measured from `NAME_MARK_BUDDY_ACTS` (avatars.js) and `ACTIVITIES` (behaviour.py). The picker keeps `atlas: true` acts off generated faces (companion-menu.js:191); nothing keeps an act off Atlas. The owner reviews the list; a row moves by flipping `generated` on its act.
+- Atlas-only (34): juggle, map, meditate, pushups, weights, tea, snack, fish, journal, stars, blanket, plant, puzzle, agree, dance, proud, lookdown, tiptoe, sneeze, hiccup, hug, tap, firefly, starpile, cardnap, wavepointer, dinner, bubbles, knit, daydream, pace, game, tinker, dust
+- Both (56): blink, look, turn, glance, stretch, yawn, nap, hop, wave, scratch, dangle, kick, shrug, facepalm, the 56 `any` rows
+- Generated-only (7): groom, sniff, shake (built: `generated: true`); ear twitch, tail flick, crouch_watch, lie_down (the ground gait or a part Atlas lacks; behaviour.py)
+

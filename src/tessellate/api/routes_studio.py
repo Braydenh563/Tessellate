@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import natural_voice, studio
-from tessellate.core import activity, jobs, recording_make, sealed_files, vault
+from tessellate.core import activity, jobs, recording_make, vault
 from tessellate.core.deps import get_session
 from tessellate.repo import visible_notes
 
@@ -66,9 +66,7 @@ def _set(job_id: str, **fields: object) -> None:
             _runs.popitem(last=False)
 
 
-def _make(
-    job: activity.Job, lines: list[str], title: str, derived: str, workspace: str | None, token: str | None = None
-) -> None:
+def _make(job: activity.Job, lines: list[str], title: str, derived: str, workspace: str | None, token: str | None) -> None:
     state, error, recording_id = "done", "", None
     try:
         wav, segments = natural_voice.render(
@@ -83,10 +81,6 @@ def _make(
         job.result = "saved a recording"
     except natural_voice.Stopped:
         state = "stopped"
-    except sealed_files.SealedLocked as exc:  # the private space shut: nothing was written
-        state, error = "failed", str(exc)
-        if job.run is not None:
-            job.run.fail(error)
     except Exception:  # noqa: BLE001  # a bad voice is a run that says so, never a dead thread
         logger.warning("studio overview failed", exc_info=True)
         sentence = "Couldn't make that overview. Check the Natural voice package in Settings, Packages."

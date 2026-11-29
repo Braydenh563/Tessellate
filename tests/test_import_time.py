@@ -8,8 +8,8 @@ are exact; the timing check is a coarse ceiling, not a benchmark: each run is
 a fresh interpreter, five runs, the median.
 
 Measured 2026-11-21 on the dev box (warm bytecode, spelling and act_registry
-already imported): question_noise plus composer_tables import in about 5 to 6
-ms. The ceiling is 100 ms, about 15 times that, so a loaded CI core passes
+already imported, five fresh interpreters, 9.2 to 9.6 ms): question_noise plus
+composer_tables import in about 9.4 ms. The ceiling is 100 ms, about 10 times that, so a loaded CI core passes
 while a return to building the 5,000-entry tables at import would not be
 hidden: the structural checks catch an eager file read exactly.
 """

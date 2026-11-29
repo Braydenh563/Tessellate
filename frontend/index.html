@@ -894,6 +894,7 @@
            it is a fact about the results, and it is the line a reader's eye
            lands on before the first row. -->
       <p id="finder-summary" class="finder-summary muted text-sm" role="status"></p>
+      <p id="finder-answer" class="row finder-answer hidden" role="status"></p>
       <div id="finder-results" class="finder-results" role="group"
         aria-label="Results"></div>
     </div>
@@ -940,7 +941,7 @@
         with Stop where a job can stop part way, and every model call is one of
         them. Under it, what finished in the last half hour says how it ended,
         how long it took and when, with its lines. Stop the model, in the menu,
-        ends any answer and lets the model leave memory. Agent runs lists each
+        ends any answer and lets the model leave memory. Drag the head to move the panel; it stays on screen and remembers where you left it, and a double-click on the head puts it back. Agent runs lists each
         run this session with its steps; the log is in the menu. History
         lists every run since the app started, with what started it and why. The three tabs
         show how many each holds, and each part is a card.
@@ -1634,6 +1635,8 @@
             aria-controls="ask" tabindex="-1">Ask</button>
           <button role="tab" data-section="questions" aria-selected="false"
             aria-controls="questions" tabindex="-1">Questions</button>
+          <button role="tab" data-section="goals" aria-selected="false"
+            aria-controls="goals" tabindex="-1">Goals</button>
         </div>
 
         <!-- Capture: the start of the core loop -->
@@ -2489,10 +2492,22 @@ Link to another note with [[its first few words]]."></textarea>
               </div>
             </div>
             <div class="chat-half">
+              <!-- Under 600px the records are one closed row (INBOX 1843): the heading below
+                   hides and this row, `askRecordsFold` (ask-compose.js), opens the list. -->
+              <button type="button" id="ask-records-fold" class="ghost disclosure-row ask-records-fold"
+                aria-expanded="false" aria-controls="raw-results">Matching records <span id="ask-records-count" class="chip item-label"></span></button>
               <h3 class="panel-head">
                 <i class="ph ph-cards ph-lead" aria-hidden="true"></i>
                 Matching records <span id="search-mode" class="chip item-label"></span>
+                <span id="ask-records-shown" class="muted hidden"></span>
               </h3>
+              <!-- The trail (L-chat-58): answer, thread, note; the breadcrumb recipe (`.doc-crumbs`), drawn by `ask-browser.js`. -->
+              <nav id="ask-browse-trail" class="doc-crumbs ask-browse-trail hidden" aria-label="Where you are in the records">
+                <button type="button" id="ask-browse-back" class="ghost small icon-button" aria-label="Back one step" title="Back one step"><i class="ph ph-arrow-left" aria-hidden="true"></i></button>
+                <ol class="doc-crumbs-list" data-holds-notebook></ol>
+              </nav>
+              <!-- Thread chips (L-chat-58): a woven overview's themes, each a filter on the column below; `ask-browser.js` draws them. -->
+              <div id="ask-threads" class="ask-threads hidden" role="group" aria-label="Threads in this answer"></div>
               <ul id="raw-results" class="entry-list"></ul>
             </div>
           </div>
@@ -2545,6 +2560,45 @@ Link to another note with [[its first few words]]."></textarea>
           <p class="muted questions-lead" id="questions-lead"></p>
           <ul class="dash-list questions-list" id="questions-list" aria-labelledby="questions-heading"></ul>
           <button type="button" class="ghost small questions-more hidden" id="questions-more">Show more</button>
+        </section>
+
+        <!-- Goals and lists (Brief 98): a card each, with its progress and
+             items; `initGoalsView` in goals-view.js, over `/goals`. -->
+        <section class="card hidden" id="goals" aria-labelledby="goals-heading">
+          <div class="dock" data-dock-name="goals" data-dock-more="goals-more-menu" role="toolbar" aria-label="Goals controls">
+            <div class="dock-identity">
+              <h2 id="goals-heading">Goals</h2>
+            </div>
+            <div class="dock-arrange">
+              <select id="goals-show" aria-label="Which goals to show" title="Which goals to show">
+                <option value="" data-label="All">All</option>
+                <option value="goal" data-label="Goals">Goals</option>
+                <option value="list" data-label="Lists">Lists</option>
+                <option value="done" data-label="Finished">Finished</option>
+              </select>
+            </div>
+            <div class="dock-actions">
+              <button id="goals-new-goal" class="ghost small" type="button"
+                title="Add a goal with steps and a progress bar"><i class="ph ph-target ph-lead" aria-hidden="true"></i> New goal</button>
+              <button id="goals-new-list" class="ghost small" type="button" data-fold-narrow
+                title="Add a list to cross things off"><i class="ph ph-list-checks ph-lead" aria-hidden="true"></i> <span class="dock-word">New list</span></button>
+              <button type="button" id="goals-help-toggle" class="icon-only ghost small graph-help-toggle"
+                data-help-for="goals-help-body" aria-controls="goals-help-body"
+                aria-expanded="false" title="What is this?" aria-label="What is this?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <div class="help-body hidden" id="goals-help-body" role="dialog" aria-label="What is this?">
+            <p>A goal has steps you tick off, a progress bar and an optional
+              target day; a list is for shopping, packing or anything you
+              cross off. Add a line at the foot of a card, tick it, or remove
+              it with the cross. The menu renames, sets the target day,
+              finishes or deletes, and a delete offers Undo.</p>
+            <p>Ask Chat to do the same: "make a goal called Learn Spanish",
+              "add milk to the shopping list", "how far am I on my goals".</p>
+          </div>
+          <ul class="goals-list" id="goals-list" aria-labelledby="goals-heading"></ul>
         </section>
 
         <!-- Browse: everything you've saved -->
@@ -2841,13 +2895,7 @@ Link to another note with [[its first few words]]."></textarea>
         <div class="row space-between sidebar-head">
           <h2>Chats</h2>
           <span class="row sidebar-head-actions">
-            <select id="chat-sidebar-sort" class="ghost small chat-sidebar-sort" data-select-icon="ph-sort-descending"
-              aria-label="Sort your saved chats" title="Sort your saved chats">
-              <option value="recent">Recent</option>
-              <option value="turns">Most turns</option>
-              <option value="tokens">Most tokens</option>
-              <option value="alpha">A–Z</option>
-            </select>
+            <span id="chat-sidebar-view" class="chat-sidebar-view"></span>
             <button id="chat-new" data-shortcut="newChat" class="ghost small icon-only" type="button" title="New chat: start a fresh conversation"
               aria-label="New chat"><i class="ph ph-plus" aria-hidden="true"></i></button>
           </span>
@@ -2988,7 +3036,7 @@ Link to another note with [[its first few words]]."></textarea>
                        owner, 2026-10-10): the size is the model file's, kept to
                        what this computer can hold, unless set by hand; said here,
                        with the door to the setting. -->
-                  <p class="muted chat-context-pop-note">The window is the model's own size, kept to what this computer can hold, or the one set for it in Settings, Models.</p>
+                  <p id="chat-context-pop-why" class="muted chat-context-pop-note">The window is the model's own size, kept to what this computer can hold, or the one set for it in Settings, Models.</p>
                   <div class="row">
                     <button type="button" id="chat-context-compact" class="ghost small">
                       <i class="ph ph-arrows-in ph-lead" aria-hidden="true"></i> Compact earlier messages</button>
@@ -9966,6 +10014,22 @@ Link to another note with [[its first few words]]."></textarea>
         <option value="in">Indian (colour, organise)</option>
       </select>
     </div>
+    <div class="doc-dictionary-setting">
+      <span class="doc-dictionary-setting-text">
+        <label for="doc-language">This document's language</label>
+        <small class="muted">Kept in its properties; sets the spelling and the editor's language. Japanese and Chinese are not spell checked.</small>
+      </span>
+      <select id="doc-language">
+        <option value="">Not set (English)</option>
+        <option value="en-GB">English, British</option>
+        <option value="en-US">English, American</option>
+        <option value="fr">French</option>
+        <option value="de">German</option>
+        <option value="es">Spanish</option>
+        <option value="ja">Japanese</option>
+        <option value="zh">Chinese</option>
+      </select>
+    </div>
     <label class="setting-check doc-grammar-row">
       <input type="checkbox" id="doc-grammar-check" checked>
       <span>
@@ -10871,6 +10935,9 @@ Link to another note with [[its first few words]]."></textarea>
   <script src="/js/notes-list.js?v=0.7.0"></script>
   <script src="/js/capture-ask.js?v=0.7.0"></script>
   <script src="/js/chat.js?v=0.7.0"></script>
+  <script src="/js/chat-web.js?v=0.7.0"></script>
+  <script src="/js/chat-model-panel.js?v=0.7.0"></script>
+  <script src="/js/chat-progress.js?v=0.7.0"></script>
   <script src="/js/chat-agent.js?v=0.7.0"></script>
   <script src="/js/chat-attach.js?v=0.7.0"></script>
   <script src="/js/sheets-selects.js?v=0.7.0"></script>

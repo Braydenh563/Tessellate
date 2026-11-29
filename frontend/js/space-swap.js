@@ -190,7 +190,7 @@
         Promise.resolve()
           .then(run)
           .catch((error) => {
-            if (!error?.isLockout) toast(voiceLine("failed", { what: `load ${label}`, why: error.message }), true, { retry: run });
+            if (!error?.isLockout) toast(voiceLine("failed", `load ${label}`, error.message), true, { retry: run });
           })
       )
     );
@@ -248,7 +248,7 @@
     try {
       await refreshActiveTab();
     } catch (error) {
-      toast(voiceLine("failed", { what: "load this tab", why: error.message }), true, { retry: refreshActiveTab });
+      toast(voiceLine("failed", "load this tab", error.message), true, { retry: refreshActiveTab });
     }
   }
 

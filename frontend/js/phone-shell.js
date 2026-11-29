@@ -2289,9 +2289,13 @@ onSurface("chat", initAutoGrow);
 revealTab("dashboard");
 
 $("quit-btn")?.addEventListener("click", quitApp);
-for (const button of document.querySelectorAll("#chat-mode-seg button")) {
-  button.addEventListener("click", () => setChatMode(button.dataset.chatMode));
-}
+//: When the chat surface is built, not at load: at load it is still a template, the query found no
+//: button, and Ask could not be chosen (the owner, 2026-11-22: "clicking it does nothing").
+onSurface("chat", () => {
+  for (const button of document.querySelectorAll("#chat-mode-seg button")) {
+    button.addEventListener("click", () => setChatMode(button.dataset.chatMode));
+  }
+});
 
 onSurface("notes", () => {
   $("semantic-search-toggle")?.addEventListener("change", () => {

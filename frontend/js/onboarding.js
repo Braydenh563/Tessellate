@@ -155,7 +155,7 @@ function renderOnboardingActions(models, notebook) {
             refreshModelStatus();
           } catch (error) {
             setBusy(offer, false);
-            toast(error.message || voiceLine("failed", { what: "start the download" }), true);
+            toast(error.message || voiceLine("failed", "start the download"), true);
           }
         },
         false
@@ -218,7 +218,7 @@ function renderOnboardingActions(models, notebook) {
             );
           } catch (error) {
             event.target.disabled = false;
-            toast(error.message || voiceLine("failed", { what: "add the example notes" }), true);
+            toast(error.message || voiceLine("failed", "add the example notes"), true);
           }
         },
         false
@@ -277,7 +277,7 @@ onboardingRun.renderPrefs = async () => {
         const saved = await apiJson("/preferences", { method: "PUT", noHistory: true, body: JSON.stringify({ [choice.key]: value }) });
         if (typeof prefsCache !== "undefined") prefsCache = saved;
       } catch (error) {
-        toast(error.message || voiceLine("failed", { what: "save that setting" }), true);
+        toast(error.message || voiceLine("failed", "save that setting"), true);
       }
     });
     const row = document.createElement("div");
@@ -580,7 +580,7 @@ async function maybeShowConsoleViewIntro() {
       `${wantsDevView ? "Dev" : "User"} view: starting from next launch.`
     );
   } catch (error) {
-    toast(error.message || voiceLine("failed", { what: "save your console view choice" }), true);
+    toast(error.message || voiceLine("failed", "save your console view choice"), true);
   }
   // 22.1.8: then the second backup folder, once per device, while none is set.
   if (prefsCache.backup_copy_dir || prefs.get("backupFolderAsked", null)) return;

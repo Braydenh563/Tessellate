@@ -38,7 +38,7 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.data import LazyTable
 from collections import Counter
 
-from tessellate.ai import act_registry, composer_aboutme, repair_turn, spelling, typo_context
+from tessellate.ai import act_registry, composer_aboutme, repair_turn, spelling, typo_context, variants
 from tessellate.ai.spelling import distance  # noqa: F401 - re-exported: the speller owns it, so the two modules do not import each other
 
 # --- 1. slang and text-speak ----------------------------------------------------
@@ -508,6 +508,13 @@ REAL_WORDS = frozenset(
     loan load lord lard list lost dentist""".split()
 )
 
+def is_real_word(low: str) -> bool:
+    """A word the repair must not "correct": one of the hand-kept real words
+    or any word of the shipped English list (VC8), so "lunch" is never read as
+    "launch" and a rare real word is not bent into a vocabulary one."""
+    return low in REAL_WORDS or variants.is_english(low)
+
+
 def allowance(word: str) -> float:
     """How far a word may be from the one it is read as, by its length: a
     three-letter word one slip, a long word two edits."""
@@ -526,15 +533,20 @@ def allowance(word: str) -> float:
 _HOW_NEXT = frozenset("many much often long do does did to come can should far old big".split())
 
 
-def nearest(word: str, vocabulary, after: str = "") -> str | None:  # noqa: ANN001
+def _kept(low: str, vocabulary, english: bool) -> bool:  # noqa: ANN001
+    """A word left as typed: already known, a real word, or not letters."""
+    real = is_real_word(low) if english else low in REAL_WORDS
+    return low in vocabulary or low in VOCABULARY or real or not low.isalpha()
+
+
+def nearest(word: str, vocabulary, after: str = "", *, english: bool = True) -> str | None:  # noqa: ANN001
     """The one vocabulary word `word` is a typo of, or None: within its
     allowance, and nearer than any other by a clear margin (a tie is a
     guess, and no guess is made, except "how" against "who", which the next
-    word settles)."""
+    word settles). `english=False` for names: the English list holds names
+    too ("hanna"), so only the hand-kept real words block a name's respelling."""
     low = word.lower()
-    if low in vocabulary or low in VOCABULARY or low in REAL_WORDS or not low.isalpha():
-        return None
-    limit = allowance(low)
+    limit = 0 if _kept(low, vocabulary, english) else allowance(low)
     if not limit:
         return None
     scored = sorted((distance(low, v), v) for v in vocabulary if abs(len(v) - len(low)) <= 2)
@@ -574,7 +586,7 @@ def _split(word: str) -> str | None:
     """"whenis" is "when is": an asking word run into a vocabulary word, never
     a word of the English list ("wherein", "canon": VC8)."""
     low = word.lower()
-    if len(low) < 5 or low in VOCABULARY or low in REAL_WORDS or spelling.is_word(low, strict=True):
+    if len(low) < 5 or low in VOCABULARY or is_real_word(low) or spelling.is_word(low, strict=True):
         return None
     #: The head is an asking word, so only cuts up to the longest one are tried (each cut copies the word).
     for cut in range(2, min(len(low) - 1, max(map(len, ASKING)) + 1)):
@@ -873,7 +885,6 @@ def _at_asking_place(before: list[str]) -> bool:
 
 
 # --- 2b. repair guided by a router ------------------------------------------------
-#
 # O3 (BACKLOG "Type tolerance everywhere": "every registered command phrase
 # with one keyboard-neighbour slip, one swap, one dropped and one doubled
 # letter must route as the clean phrase does"). Measured 2026-10-17: 283 of
