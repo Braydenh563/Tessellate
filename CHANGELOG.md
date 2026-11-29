@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Skill evals: the harness reads each skill's inputs as the route does, so the six built-ins whose inputs leave `required` out get a value instead of a 422 (the owner's run stopped at "Brainstorm ideas"); Monthly look back's month may be left blank, as its label says.
 - Board folder export: an SVG saved with a byte-order mark, a leading comment or a DOCTYPE exports instead of being refused, and the linked notes are written straight into the folder's zip on disk (a 24 MB set of notes peaked at 50.6 MB, now 34.4).
 - CI: the CodeQL and release actions, which run with write access, are pinned to commit SHAs with the tag in a comment; a lint keeps every third-party action in a write-scoped workflow pinned. Uploads past 16 MB, sent chunked, are tested through import and the board folder export on FastAPI 0.165 and python-multipart 0.0.34, whose new default limits sit above the app's own caps.
 ## [Unreleased]

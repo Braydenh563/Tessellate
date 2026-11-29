@@ -115,14 +115,38 @@ SAMPLE_INPUTS = {"topic": "the dentist", "tag": "work", "to": "Priya", "about": 
 
 
 def _inputs_for(skill: str) -> dict[str, str]:
-    from tessellate.ai import skills
+    """Read off the skill the route resolves (`skills.find`), not the raw
+    built-in: an input that does not say `required` is required once
+    normalised, and reading the raw dict sent nothing for six skills, so the
+    route answered 422 at "Brainstorm ideas" and the whole eval stopped."""
+    from tessellate.ai import skills, tools
+    from tessellate.core import deps
 
-    found = next((s for s in skills.BUILTIN_SKILLS if s["name"] == skill), None)
+    found = skills.find(deps.get_config(), skill, set(tools.TOOLS))
     return {
         item["name"]: SAMPLE_INPUTS.get(item["name"], "my notes")
         for item in (found or {}).get("inputs") or []
         if item.get("required")
     }
+
+
+def test_the_harness_fills_every_box_the_route_requires(app_state):
+    """The owner's run stopped with a 422 at "Brainstorm ideas" (2026-11-29):
+    `_inputs_for` read the raw built-in, whose inputs leave `required` out, and
+    the route reads the normalised skill, where that means required."""
+    from tessellate.ai import skills, tools
+    from tessellate.core import deps
+
+    for builtin in skills.BUILTIN_SKILLS:
+        found = skills.find(deps.get_config(), builtin["name"], set(tools.TOOLS))
+        assert not skills.missing_inputs(found, _inputs_for(builtin["name"])), builtin["name"]
+
+
+def test_a_skill_with_an_unflagged_input_streams_through_the_harness(fake_ollama, fake_embeddings):
+    """The same 422, at the route, through a fake transport."""
+    client, _ids = _client(FIXTURE["notes"][:2])
+    events = _run(client, "Brainstorm ideas")
+    assert any(e.get("type") == "plan" for e in events)
 
 
 def _run(client, skill: str) -> list[dict]:

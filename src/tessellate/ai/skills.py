@@ -1830,7 +1830,7 @@ BUILTIN_SKILLS: list[dict] = [
             ),
             _step("Save it with create_note, titled with the month, and say where it is.", "tool_called", "create_note"),
         ],
-        "inputs": [{"name": "month", "label": "Which month? (blank for last month)"}],
+        "inputs": [{"name": "month", "label": "Which month? (blank for last month)", "required": False}],
         "tools": [*_READING_TOOLS, "count_month_figures", "create_note"],
     },
     {
