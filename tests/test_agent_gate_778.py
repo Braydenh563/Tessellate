@@ -56,16 +56,17 @@ def test_the_chat_mode_gate_reads_model_ready_not_reachability():
 
 def test_ai_is_off_when_no_model_can_answer_not_only_when_the_server_is_down():
     """Ledger 1521, L643: the verdict is the server's one `ai_off` field (the
-    runner down, or no model ready and no Needle engine), and `aiIsOff` reads
-    only that, so 28 call sites cannot drift from a copied predicate. The
-    predicate moved server-side, so this asserts the reader, not its clauses."""
+    runner down, or no model ready and no Needle engine), and `aiIsOff` reads it
+    first, so 28 call sites cannot drift from a copied predicate; only `strict` (L128, a
+    control only a model can serve) still reads the clauses, which the status carries."""
     from tests._app_js import app_js_text
 
     code = app_js_text()
-    body = code[code.index("function aiIsOff() {"):]
+    body = code[code.index("function aiIsOff("):]
     body = body[: body.index("\n}\n")]
     assert "ai_off === true" in body
-    assert "model_ready" not in body and "ollama_running" not in body and "tools_engine" not in body
+    #: The strict path (L128) has no server field: a control only a model can serve reads the clauses itself.
+    assert "ollama_running === false" in body and "model_ready === false" in body and "tools_engine" in body
 
 
 def test_ai_off_when_the_runner_is_down_needle_or_not(client, monkeypatch):
@@ -81,3 +82,15 @@ def test_ai_off_follows_whether_a_model_can_answer(ai_client, fake_ollama):
     assert _status(ai_client)["ai_off"] is False  # the chosen model is there
     fake_ollama.installed = []
     assert _status(ai_client)["ai_off"] is True  # up, nothing to answer with
+
+
+def test_server_up_with_no_model_still_reports_the_tools_engine(ai_client, fake_ollama, monkeypatch):
+    """L166: Agent greyed when the server was up but no model was installed, though Needle could run it."""
+    from tessellate.api import routes_models
+
+    monkeypatch.setattr(routes_models, "_tools_engine", lambda: "needle")
+    fake_ollama.installed = []
+    body = _status(ai_client)
+    assert body["ollama_running"] is True and body["model_ready"] is False and body["tools_engine"] == "needle"
+    fake_ollama.installed = [{"name": body["chat_model"] or "x", "size": 1}]
+    assert _status(ai_client)["tools_engine"] is None

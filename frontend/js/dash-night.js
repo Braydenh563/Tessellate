@@ -73,7 +73,7 @@
           toast("Linked as disagreeing");
         } catch (error) {
           keep.disabled = false;
-          toast(error.message || voiceLine("failed", { what: "link those notes" }), true);
+          toast(error.message || voiceLine("failed", "link those notes"), true);
         }
       });
       actions.append(keep);
@@ -129,7 +129,7 @@
         onGone();
       } catch (error) {
         dismiss.disabled = false;
-        toast(error.message || voiceLine("failed", { what: "dismiss that" }), true);
+        toast(error.message || voiceLine("failed", "dismiss that"), true);
       }
     });
     actions.append(open, dismiss);
@@ -172,7 +172,7 @@
         offset += (reply.items || []).length;
         more.classList.toggle("hidden", offset >= (reply.total || 0));
       } catch (error) {
-        toast(error.message || voiceLine("failed", { what: "read that list" }), true, { retry: page });
+        toast(error.message || voiceLine("failed", "read that list"), true, { retry: page });
       } finally {
         more.disabled = false;
       }

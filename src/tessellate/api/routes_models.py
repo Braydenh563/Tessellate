@@ -281,15 +281,15 @@ def _recent_pulls(pulls: dict[str, dict], now: float) -> tuple[list[str], list[s
         return new, recent, min((_pull_done_seen[n] for n in recent), default=now)
 
 
-def _installed_after_pulls(client, installed: list[dict], pulls: dict[str, dict]) -> list[dict]:  # noqa: ANN001
-    """The installed list to serve beside `pulls`, which it may change: a download the list does not show yet
-    is reported still running until a list asked after it finished has come back.
+def _installed_after_pulls(client, installed: list[dict], pulls: dict[str, dict]) -> tuple[list[dict], dict[str, dict]]:  # noqa: ANN001
+    """`(installed, pulls)`. A download whose model the list does not show yet is reported still running, for
+    up to `PULL_LIST_RETRY_SECONDS`: "Downloaded" then never arrives beside the list from before it, however
+    long the runner's list takes on a loaded machine (CI on #230, 3.13), and no poll waits longer for it."""
+    listed = _installed_listing_pulls(client, installed, pulls)
+    return listed, _pulls_as_listed(pulls, listed)
 
-    The wait below only shortens that: on a busy machine (CI on PR 222, 3.12) the list took longer than the
-    budget, and the poll said "success" beside the models from before the download, so the model the person
-    just downloaded read as missing. Holding the status for a poll costs a second of a full bar; a model the
-    runner never lists (a renamed tag) is released by the first fresh list, or by `PULL_LIST_RETRY_SECONDS`.
-    """
+
+def _installed_listing_pulls(client, installed: list[dict], pulls: dict[str, dict]) -> list[dict]:  # noqa: ANN001
     now = time.monotonic()
     new, recent, since = _recent_pulls(pulls, now)
     fresh = [n for n in recent if not _name_matches(n, installed)]
@@ -415,6 +415,20 @@ def _builtin_embedding_install_state() -> dict:
         return {"builtin_embedding_installed": True, "builtin_embedding_installing": False}
 
 
+def _warm_after_pull(name: str) -> None:
+    """A finished download of the model filing will use is loaded at once, so
+    the first note after a fresh install's pull is not the one that waits for
+    the cold load (the launch warm-up ran before the model existed)."""
+    from tessellate.ai import janitor
+
+    manager = deps.get_model_manager()
+    if jobs.same_model_name(name, manager.utility_model()):
+        bgpool.enqueue("warm-filing", janitor.warm_filing_model, manager, deps.get_ollama(), dedupe_key="warm-filing")
+
+
+jobs.AFTER_PULL.append(_warm_after_pull)
+
+
 @router.post("/warm-filing")
 def warm_filing() -> dict:
     """Load the filing model and re-ask for notes left as stand-ins when the
@@ -533,7 +547,7 @@ def _status_chat_fields(  # noqa: ANN001
 ) -> dict:
     """The chat backend half of /status: reachability, privacy, and the models in use."""
     ready = _model_ready(running, installed, provider, chat_model)
-    tools_engine = None if running else _tools_engine()
+    tools_engine = None if ready else _tools_engine()
     return {
         # Named for Ollama because the whole UI is, and it means "the chat
         # backend is answering", which is the question the pill asks whoever
@@ -727,8 +741,7 @@ def status(session: Session = Depends(get_session)) -> dict:
         ollama_client.note_online(ollama.base_url)
     pulls = jobs.pull_statuses()
     if running:
-        installed = _installed_after_pulls(ollama, installed, pulls)
-        pulls = _pulls_as_listed(pulls, installed)
+        installed, pulls = _installed_after_pulls(ollama, installed, pulls)
     chat_model = manager.chat_model()
     utility_resolved, utility_reason = manager.utility_resolution()
     # Resolved once. It walks the installed models asking each whether it can

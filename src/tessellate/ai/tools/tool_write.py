@@ -203,10 +203,6 @@ def _tag_note(session: Session, args: dict) -> dict:
 
 
 def _pin_note(session: Session, args: dict) -> dict:
-    if args.get("chat_id") is not None and args.get("note_id") is None:
-        from tessellate.ai.tools.chats import _pin_chat
-
-        return _pin_chat(session, args)
     entry = _require_note(session, args)
     pinned = bool(args.get("pinned", True))
     if pinned != entry.pinned:
@@ -232,7 +228,7 @@ def _pin_note(session: Session, args: dict) -> dict:
 LINK_TYPE_DESCRIPTION_CHARS = 420
 
 _LINK_TYPE_LEAD = (
-    "Optional: note_id <kind> the other note. One of: "
+    "note_id <kind> the other note. One of: "
 )
 _LINK_TYPE_TAIL = ". Omit when unsure."
 

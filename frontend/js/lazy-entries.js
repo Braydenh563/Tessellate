@@ -11,8 +11,6 @@ Object.assign(LAZY_MODULES, {
   statusQuick: ["/js/status-quick.js"],
   //: The once-per-problem notice for a broken search engine (status-embedding.js, out of status.js; L698).
   statusEmbedding: ["/js/status-embedding.js"],
-  //: The web panel (web-panel.js): toggling, Stop, the engine menu, Ask about and Cite. The `webClip` bundle lists it too (a file loads once).
-  webPanel: ["/js/web-panel.js"],
   //: Tags, category and a property for the documents and files a Library selection holds (library-bulk.js).
   libraryBulk: ["/js/library-bulk.js"],
   //: Boards and maps (audit D22): the `library` files, then d3 and the nine whiteboard files (820 KB gzipped) a first
@@ -129,6 +127,8 @@ Object.assign(LAZY_MODULES, {
   panelMovable: ["/css/panel-movable-lazy.css", "/js/panel-movable.js"],
   //: The activity panel and the run folds it shares with Settings, Tasks (task-steps.js).
   activity: ["/css/agent-runs-lazy.css", "/js/task-steps.js", "/js/activity-panel.js"],
+  //: Dragging the Activity panel by its header (L-chat-13).
+  activityDrag: ["/js/activity-drag.js"],
   //: The Connections sheet (connections.js) and the rows the Notes column shares; its own stylesheet rides with it.
   connections: ["/css/connections-lazy.css", "/js/connections.js"],
   //: Settings, Tasks (chat-tasks.js), About's health block (settings-health.js), Personas (personas-pane.js).
@@ -214,27 +214,15 @@ Object.assign(LAZY_MODULES, {
   //: The csv and tsv grid, fetched on the first press of Grid (documents-csvgrid.js).
   docCsvGrid: ["/css/doc-csv-grid-lazy.css", "/js/documents-csvgrid.js"],
 });
-//: The web panel's own door (web-panel.js, out of chat.js; L-world-class-571). Closing a panel that was never
-//: opened has nothing to do, so that call does not fetch the file; every other call to it does (the stand-in).
-window.toggleWebPanel = function toggleWebPanelStandIn(show, ...rest) {
-  if (show === false && !lazyFileLoads.has("/js/web-panel.js")) return undefined;
-  return ensureModule("webPanel").then(() => {
-    const real = window.toggleWebPanel;
-    if (typeof real !== "function" || real === toggleWebPanelStandIn) return lazyLoadFailed();
-    return real(show, ...rest);
-  });
-};
 setTimeout(() => ["loadFailed", "modelMenu", "entryCard", "uiReveal"].forEach(ensureModule), 3000);
 installStandIns({
   libraryBulk: ["libraryMeta"],
-  //: The web panel's doors: nobody reads a return value (the two synchronous readers stay in chat.js).
   statusTasks: ["noticeTaskTransitions"],
   statusSettings: ["renderSettings"],
   statusQuick: ["loadRecentQuestions", "loadMostUsed"],
   statusEmbedding: ["nudgeEmbeddingProblem"],
   appReset: ["quitApp", "clearAppCache", "forceReloadApp", "toggleAutonomousPanel"],
   notesWire: ["wireNotesRail", "initEntryListKeyboardNav", "selectNoteRange", "offerWikiRename"],
-  webPanel: ["toggleWebPanel", "closeWebReader", "stopWebRequest", "askAboutPage", "citeWebPage", "openWebReader", "renderWebPanelMenu", "renderWebPageAttachment", "refreshWebSearxngStrip", "clearWebSearchHistory"],
   //: What the Library list, the documents and every surface that names a board call into the board code (D22).
   //: Nobody reads a return value: a function whose answer is read (`wbCommandsLive`, `wbEditorSurfaceById`)
   //: cannot be one, and its caller tests `typeof` instead, meaning "no board is open".
@@ -465,4 +453,4 @@ warmOnFirst("pointerover", "[type=range]", "vf");
 warmOnFirst("focusin", "[type=range]", "vf");
 //: The gallery and the miniature drawer are fetched when the pointer or focus first reaches the Boards & maps sub-tab, so the press finds them in (INBOX 1772). Not the board code: running 2.3 MB just before the press would delay the first card.
 for (const type of ["pointerover", "focusin"]) for (const bundle of ["boardsGallery", "mapPreview"]) warmOnFirst(type, '#library-subtabs [data-target="library-view-whiteboard"]', bundle);
-installStandIns({ chatDocs: ["importChatDocuments", "keepUnreadableChatFile"] });
+installStandIns({ chatDocs: ["importChatDocuments", "keepUnreadableChatFile", "commitStagedDocuments"] });

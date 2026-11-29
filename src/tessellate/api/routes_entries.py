@@ -15,7 +15,10 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
-from tessellate.ai import extractor, librarian
+from tessellate.ai import (
+    extractor,
+    librarian,
+)
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api import paging
 from tessellate.api.downloads import attachment_headers, safe_filename

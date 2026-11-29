@@ -678,17 +678,27 @@
   onSurface("docDictionary", () => {
     $("doc-dictionary-close")?.addEventListener("click", () => $("doc-dictionary-dialog")?.close());
 
-    $("doc-spelling-variant")?.addEventListener("change", async (event) => {
-      prefsCache = await apiJson("/preferences", {
-        method: "PUT",
-        body: JSON.stringify({ spelling_variant: event.currentTarget.value }),
-      }).catch(() => prefsCache);
-      //: The variant decides which half of the pair table is a finding, so the lookup has to be rebuilt before the next pass reads it.
-      docVariantFor = null;
-      //: And the grammar checker's dialect with it (British or American rules).
-      docGrammarCache = { text: null, findings: [] };
-      renderDocProse();
-    });
+  //: This document's language (L-chat-236): written into its properties block, so it goes wherever the text goes.
+  $("doc-language")?.addEventListener("change", (event) => {
+    const edit = docProse.withLang(docText(), event.currentTarget.value);
+    if (edit.start === edit.end && !edit.insert) return;
+    docReplaceRange(docSurface(), edit.start, edit.end, edit.insert);
+    docProse.paintLang();
+    docGrammarCache = { text: null, findings: [] };
+    renderDocProse();
+  });
+  $("doc-spelling-variant")?.addEventListener("change", async (event) => {
+    prefsCache = await apiJson("/preferences", {
+      method: "PUT",
+      body: JSON.stringify({ spelling_variant: event.currentTarget.value }),
+    }).catch(() => prefsCache);
+    //: The variant decides which half of the pair table is a finding, so the
+    //: lookup has to be rebuilt before the next pass reads it.
+    docVariantFor = null;
+    //: And the grammar checker's dialect with it (British or American rules).
+    docGrammarCache = { text: null, findings: [] };
+    renderDocProse();
+  });
 
     //: Kinds of suggestion (L333): a ticked box is a kind shown; the ones left unticked are saved as `prose_kinds_off` and sent with every grammar ask, so the worker drops them.
     $("doc-prose-groups")?.addEventListener("change", async (event) => {

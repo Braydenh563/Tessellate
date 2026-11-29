@@ -2,7 +2,7 @@
 decision 30): the layer the composer measures, times and relates notes with.
 
 A fact is a span of the note's own text and what kind of thing it says: an
-event ("met Sam"), a quantity ("5 km"), money ("$1,200"), a date ("on
+event ("met Sam"), a quantity ("5 km"), a count of things ("5 sets"), money ("$1,200"), a date ("on
 Friday", resolved against the day the note was written), a duration, an
 entity (a capitalised name), a list or checklist item, a decision, a
 preference, a plan, a question, a link, a quotation, a topic. Every fact
@@ -16,12 +16,13 @@ taken from inside a quotation, and the realiser never shifts its pronouns.
 Rules only: tables and patterns, no model, no network. Built lazily per note
 and cached per revision (the note's id, its edit time and a hash of its
 text), so a notebook read twice is read once. Polarity by lexicon, in the
-specification, is not built: no feature asked for uses it (decision 30's own
+specification, is left out: no feature asked for uses it (decision 30's own
 condition), and the contrast insight reads preferences, which are typed here.
 """
 
 from __future__ import annotations
 
+import calendar
 import hashlib
 import re
 from collections import OrderedDict
@@ -37,7 +38,7 @@ from tessellate.core.lazyre import lazy_compile
 _WEEKDAY_WORDS = frozenset("monday tuesday wednesday thursday friday saturday sunday mon tue tues wed thu thur thurs fri sat sun".split())
 
 KINDS = (
-    "event", "quantity", "money", "date", "duration", "entity", "list_item", "check_item",
+    "event", "quantity", "count", "money", "date", "duration", "entity", "list_item", "check_item",
     "decision", "preference", "plan", "question", "link", "quote", "topic",
 )
 MODES = ("asserted", "negated", "hypothetical", "conditional", "question", "quoted")
@@ -199,10 +200,23 @@ def _anchor(note: dict) -> date | None:
     written = _written(note)
     edited = str(note.get("entry_edited_at") or note.get("edited_at") or note.get("updated_at") or "")
     try:
-        later = date.fromisoformat(edited[:10]) if re.match(r"\d{4}-\d{2}-\d{2}", edited) else None
+        later = date.fromisoformat(edited[:10]) if re.match(r"\d{4}-\d{2}-\d{2}", edited) else _edited_in_words(note)
     except ValueError:
         later = None
-    return max(written, later) if written and later else written
+    return max(written, later) if written and later else (written or later)
+
+
+_EDITED_WORDS = re.compile(r", edited \w+ (\d{1,2}) (\w+) (\d{4})")
+
+
+def _edited_in_words(note: dict) -> date | None:
+    """The edit day the chat route states in the note's `written` words ("..., edited Monday 2 November 2026,
+    10:00"), the only form a retrieved note carries it in (L106 E17)."""
+    found = _EDITED_WORDS.search(str(note.get("written") or ""))
+    months = [m.lower() for m in calendar.month_name]
+    if not found or found.group(2).lower() not in months:
+        return None
+    return date(int(found.group(3)), months.index(found.group(2).lower()), int(found.group(1)))
 
 
 def _line_units(content: str, line: str, start: int, body_end: int) -> list[tuple[int, int, str, bool | None]]:
@@ -282,6 +296,20 @@ def _mode(sentence: str, local_start: int, quoted: list) -> str:
     if _HEDGES.search(sentence):
         return "hypothetical"
     return "asserted"
+
+
+#: A negated factive verb: "did not know Harbor works offline" still says Harbor works offline.
+_FACTIVE_NOT = lazy_compile(
+    r"\b(?:did|do|does)(?:\s+not|n't)\s+(?:know|realis|realiz|notice|remember)\w*\s+(?:that\s+)?(\S+\s+\S+.*)$", re.I)
+
+
+def sentence_mode(sentence: str) -> str:
+    """The assertion mode of a whole sentence, for a reader that answers yes or no from it."""
+    if factive := _FACTIVE_NOT.search(sentence):
+        return sentence_mode(factive.group(1))
+    if any(w.strip(",.") in _NEGATORS for w in sentence.lower().split()):
+        return "negated"
+    return "conditional" if _IF.search(sentence) else "hypothetical" if _HEDGES.search(sentence) else "asserted"
 
 
 def _object(sentence: str, start: int) -> tuple[int, str]:
@@ -428,7 +456,7 @@ class _SentenceReader:
                     of = after.group(1)
                     found = type(found)(found.kind, found.text, found.start, found.end + after.end(), found.value, found.read_as)
             value = int(value) if value == int(value) else value
-            self.add("quantity", found.start, found.end, {"value": value, "unit": unit, "of": of}, confidence=0.85)
+            self.add("count" if found.kind == "count" else "quantity", found.start, found.end, {"value": value, "unit": unit, "of": of}, confidence=0.85)
             self.taken.append((found.start, found.end))
 
     def _bare_past_verb(self, match: re.Match, low: str) -> bool:

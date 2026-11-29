@@ -39,10 +39,11 @@ def units() -> dict:
         if said not in names:
             names.append(said)
     grouped = {dimension: sorted(names, key=str.lower) for dimension, names in grouped.items()}
-    grouped["currency"] = sorted(utilities.RATES)
+    rates, rates_date = utilities.current_rates()
+    grouped["currency"] = sorted(rates)
     #: Places whose clocks the Convert widget and the Units tab read ("09:00 London to Tokyo"); the zone database is the machine's own, so it works offline.
     grouped["timezone"] = list(utilities.CONVERT_PLACES)
-    return {**grouped, "rates_date": utilities.current_rates()[1].isoformat()}
+    return {**grouped, "rates_date": rates_date.isoformat(), "rates": rates}
 
 
 # --- the currency table (decision 43, L519) -------------------------------------
@@ -79,7 +80,9 @@ def put_rates(body: RatesBody) -> dict:
     if bad:
         raise HTTPException(422, f"A rate must be a number above 0: {', '.join(bad)}.")
     rates = {code: value for code, value in body.rates.items() if code != "USD"}
-    deps.get_config().set_preference(utilities.RATES_PREFERENCE, {"date": body.date.isoformat(), "rates": rates})
+    saved = {"date": body.date.isoformat(), "rates": rates}
+    deps.get_config().set_preference(utilities.RATES_PREFERENCE, saved)
+    utilities.configure_rates(saved)
     return _rates_out()
 
 
@@ -88,4 +91,5 @@ def reset_rates() -> dict:
     from tessellate.ai import utilities
 
     deps.get_config().unset_preference(utilities.RATES_PREFERENCE)
+    utilities.configure_rates(None)
     return _rates_out()

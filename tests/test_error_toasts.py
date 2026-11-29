@@ -49,7 +49,7 @@ EXPECTED = {
         '`Describing a file needs the local AI. ${AI_OFFLINE_HINT}.`',
     ],
     'capture-ask.js': [
-        'voiceLine("failed", { what: "read the clipboard", why: "that part of the template is empty" })',
+        'voiceLine("failed", "read the clipboard") + " That part of the template is empty."',
     ],
     'companion-menu.js': [
         '"Give the companion a name first."',
@@ -64,7 +64,7 @@ EXPECTED = {
         '`“${skill.name}” needs ${item.label || item.name}.`',
         '"The model returned nothing that time. Try again."',
     ],
-    'web-panel.js': [
+    'web-results.js': [
         '"Turn on Web search first, reading a page needs it."',
     ],
     'documents-code-format.js': [
@@ -169,7 +169,7 @@ EXPECTED = {
         '"Only images can be attached to a chat message right now."',
     ],
     'quick-note.js': [
-        'voiceLine("failed", { what: "read the clipboard here", why: "paste into Capture instead" })',
+        'voiceLine("failed", "read the clipboard here. Paste into Capture instead")',
         '"There is no text on the clipboard to save."',
     ],
     'settings.js': [
@@ -252,32 +252,32 @@ FAULTS = {
         'err?.message || "The picture could not be saved to the Library."': 'the Save to Library request failed (the server gave no message)',
     },
     'entity-page.js': {
-        'voiceLine("failed", { what: "load the people and things in your notes" })': 'the entities request failed',
+        'voiceLine("failed", "load the people and things in your notes. Try again")': 'the entities request failed',
     },
     'media.js': {
-        'voiceLine("failed", { what: "open the sketch pad" })': 'the pad\'s lazy script or stylesheet failed to load: a broken asset',
+        'voiceLine("failed", "open the sketch pad")': 'the pad\'s lazy script or stylesheet failed to load: a broken asset',
     },
     'statistics.js': {
-        'voiceLine("failed", { what: "open that" })': 'opening what a chart point or tile counts failed',
-        'voiceLine("failed", { what: "change the range" })': 'the growth chart request for a new range failed',
-        'voiceLine("failed", { what: "answer that" })': 'the Statistics Ask request failed',
+        'voiceLine("failed", "open that")': 'opening what a chart point or tile counts failed',
+        'voiceLine("failed", "change the range")': 'the growth chart request for a new range failed',
+        'voiceLine("failed", "answer that")': 'the Statistics Ask request failed',
     },
     'app.js': {
         '"Can\'t reach the Tessellate server. Is it running?"': 'network failure: the server cannot be reached',
     },
     'chat-turn.js': {
-        'voiceLine("failed", { what: "save this chat turn" })': 'saving a chat turn failed after the model answered: lost data',
-        'voiceLine("failed", { what: "delete that message" })': 'delete request failed',
+        'voiceLine("failed", "save this chat turn")': 'saving a chat turn failed after the model answered: lost data',
+        'voiceLine("failed", "delete that message")': 'delete request failed',
     },
     'chat-attach.js': {
-        'voiceLine("failed", { what: "delete this chat" })': 'delete request failed',
+        'voiceLine("failed", "delete this chat")': 'delete request failed',
     },
     'documents-code.js': {
         '"The formatter could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         '"Emmet could not be loaded, so nothing was wrapped."': 'the Emmet module failed to load: a broken asset',
     },
     'documents-history.js': {
-        'voiceLine("failed", { what: "open that version" })': 'fetching a saved version failed',
+        'voiceLine("failed", "open that version")': 'fetching a saved version failed',
     },
     'documents-export-ops.js': {
         '"The Word writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
@@ -285,10 +285,10 @@ FAULTS = {
         '"The export could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'documents-surface.js': {
-        'voiceLine("failed", { what: "open that document", why: "the one on screen is unchanged" })': 'fetching a document failed (audit 1028 D35); the editor keeps the one it had',
+        'voiceLine("failed", "open that document. The one on screen is unchanged")': 'fetching a document failed (audit 1028 D35); the editor keeps the one it had',
     },
     'documents-md-actions.js': {
-        'voiceLine("failed", { what: "upload that picture", why: "add its address by hand" })': 'the picture upload to the media store failed (audit 1028 U10)',
+        'voiceLine("failed", "upload that picture. Add its address by hand")': 'the picture upload to the media store failed (audit 1028 U10)',
     },
     'documents-wiring.js': {
         '"The code panel could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
@@ -327,57 +327,57 @@ FAULTS = {
         '`${nounCount(failed, "bookmark")} couldn\'t be deleted.`': 'a bulk delete partly failed',
     },
     'lightbox-view.js': {
-        'voiceLine("failed", { what: "save that file" })': 'saving the file failed',
+        'voiceLine("failed", "save that file")': 'saving the file failed',
     },
     'lightbox-actions.js': {
-        'voiceLine("failed", { what: "load the Library gallery" })': 'loading the gallery failed',
+        'voiceLine("failed", "load the Library gallery")': 'loading the gallery failed',
     },
     'gesture-kit.js': {
-        'voiceLine("failed", { what: "read this note" })': 'reading a note failed',
+        'voiceLine("failed", "read this note")': 'reading a note failed',
     },
     'note-properties.js': {
-        'voiceLine("failed", { what: "read this note\'s properties" })': "reading a note's properties failed",
+        "voiceLine(\"failed\", \"read this note's properties\")": "reading a note's properties failed",
     },
     'settings-controls.js': {
         '"The last review was not cleared. Try again."': 'the clear-review request failed',
         '"The dashboard greeting was not saved. Try again."': 'the preferences write failed',
-        'voiceLine("failed", { what: "reset those settings" })': 'resetting settings failed',
-        '(status && status.textContent) || voiceLine("failed", { what: "apply the update" })': "the update step failed; the text is the step's own error",
-        'status.textContent || voiceLine("failed", { what: "install that version" })': "the install step failed; the text is the step's own error",
+        'voiceLine("failed", "reset those settings")': 'resetting settings failed',
+        '(status && status.textContent) || voiceLine("failed", "apply the update")': "the update step failed; the text is the step's own error",
+        'status.textContent || voiceLine("failed", "install that version")': "the install step failed; the text is the step's own error",
         'wentAway ? "The app hasn\'t come back yet. Start it again by hand." : "The app didn\'t restart. Close and reopen it by hand."': "the restart did not happen or the app did not return; Try again restarts it",
     },
     'settings-health.js': {
         'voiceLine("failed", { what: "save that setting" })': 'saving a setting failed',
-        'voiceLine("failed", { what: "reset that setting" })': 'resetting a setting failed',
+        'voiceLine("failed", "reset that setting")': 'resetting a setting failed',
     },
     'reminder-triage.js': {
-        'voiceLine("failed", { what: "load your reminders" })': 'the reminders request failed before clearing the done ones',
-        "voiceLine(\"failed\", { what: `delete ${left.length} of the reminders` })": 'a bulk delete partly failed',
-        "voiceLine(\"failed\", { what: `bring back ${left.length} of the reminders` })": 'a bulk restore partly failed',
+        'voiceLine("failed", "load your reminders") + " Try again."': 'the reminders request failed before clearing the done ones',
+        "`Couldn't delete ${left.length} of the reminders.`": 'a bulk delete partly failed',
+        "`Couldn't bring back ${left.length} of the reminders.`": 'a bulk restore partly failed',
     },
     'update-dialogs.js': {
-        'text.textContent || voiceLine("failed", { what: "apply the update" })': "the update step failed; the text is the step's own error",
+        'text.textContent || voiceLine("failed", "apply the update")': "the update step failed; the text is the step's own error",
     },
     'whiteboard-textedit.js': {
-        'voiceLine("failed", { what: "undo that" })': 'undo threw an exception',
-        'voiceLine("failed", { what: "redo that" })': 'redo threw an exception',
+        'voiceLine("failed", "undo that")': 'undo threw an exception',
+        'voiceLine("failed", "redo that")': 'redo threw an exception',
     },
     'whiteboard-export.js': {
-        'voiceLine("failed", { what: "read that file" })': 'reading the chosen file threw',
+        'voiceLine("failed", "read that file")': 'reading the chosen file threw',
     },
     #: Moved with `wbDeleteFailed` out of whiteboard.js (L-whiteboard-52).
     'whiteboard-undo.js': {
-        'voiceLine("failed", { what: "delete that" })': 'the delete request failed (it offers Try again)',
+        'voiceLine("failed", "delete that")': 'the delete request failed (it offers Try again)',
     },
     #: Moved with the board list, item saves and the drag out of whiteboard.js (L634).
     'whiteboard-boards.js': {
-        'voiceLine("failed", { what: "add that note to the board", why: why })': 'creating the node on the server failed',
+        'voiceLine("failed", "add that note to the board", why)': 'creating the node on the server failed',
     },
     'whiteboard-items.js': {
-        'voiceLine("failed", { what: "save the move", why: "the item went back where it was" })': "the move's save request failed (offline or the item is gone); it offers Reload the board",
+        'voiceLine("failed", "save the move", "the item went back where it was")': "the move's save request failed (offline or the item is gone); it offers Reload the board",
     },
     'whiteboard-drag.js': {
-        'voiceLine("failed", { what: "save the move", why: "the item went back where it was" })': "the move's save request failed (offline or the item is gone); it offers Reload the board",
+        'voiceLine("failed", "save the move", "the item went back where it was")': "the move's save request failed (offline or the item is gone); it offers Reload the board",
     },
 }
 
@@ -441,10 +441,26 @@ def _calls(src: str):
     return out
 
 
+#: A failure said through the app's voice (decision 55, `voiceLine("failed", ...)`)
+#: is read as the sentence it makes, so FAULTS and EXPECTED keep naming the words.
+_VOICED = re.compile(r'voiceLine\("failed", (["`])(.*?)\1(?:, (.+?))?\)')
+
+
+def _said(text: str) -> str:
+    def plain(m):
+        if m.group(3):
+            return f"`Couldn't {m.group(2)}: ${{{m.group(3)}}}`"
+        return f"{m.group(1)}Couldn't {m.group(2)}.{m.group(1)}"
+
+    return _VOICED.sub(plain, text)
+
+
 def _all_calls():
     for path in sorted(JS.glob("*.js")):
         for line, args in _calls(path.read_text(encoding="utf-8")):
-            yield path.name, line, args
+            known = set(FAULTS.get(path.name, {})) | set(EXPECTED.get(path.name, ()))
+            #: Only a sentence the tables already name is read back; a voiced failure they never listed stays as written.
+            yield path.name, line, [_said(a) if _said(a) in known else a for a in args]
 
 
 def _flag(args):

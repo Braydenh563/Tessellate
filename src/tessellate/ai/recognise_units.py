@@ -51,6 +51,8 @@ for _args in (
     ("mass", 0.001, "grams", "g", "gram", "gr"),
     ("mass", 1.0, "kilograms", "kg", "kgs", "kilogram", "kilo", "kilos"),
     ("mass", 1000.0, "tonnes", "t", "tonne", "metric ton", "metric tons"),
+    #: "ton" alone is three weights: `utilities._convert` asks which (T2).
+    ("mass", 1000.0, "tons", "ton"),
     ("mass", 907.18474, "short tons", "short ton", "us ton", "us tons"),
     ("mass", 1016.0469088, "long tons", "long ton", "uk ton", "uk tons"),
     ("mass", 50.80234544, "hundredweight", "cwt"),
@@ -230,8 +232,13 @@ COUNTED_UNITS = frozenset(
 )
 
 
+#: Plural-looking words that are not things counted: "10 miles across", "2 less".
+_NOT_THINGS = frozenset("less always perhaps towards afterwards sometimes besides yours ours theirs hers its is was this has as".split())
+
+
 def counted_noun(word: str) -> bool:
     """Whether the word after a number names things counted: a known one, or a plural of more than three letters."""
-    if word not in COUNTED_UNITS and not (word.endswith("s") and len(word) > 3 and word not in ("is", "was", "this", "has", "as")):
+    plural = word.endswith("s") and len(word) > 3 and not word.endswith(("ss", "us", "is")) and word not in _NOT_THINGS
+    if word not in COUNTED_UNITS and not plural:
         return False
     return word not in ("am", "pm", "st", "nd", "rd", "th") and word not in _COUNT_TIME

@@ -179,7 +179,7 @@
       //: A view that shows this job's work (the OCR workspace's partial pages) repaints now.
       if (result.stopped) window.dispatchEvent(new CustomEvent("activity-stopped", { detail: { id, kind } }));
     } catch (e) {
-      toastAction(voiceLine("failed", { what: "stop that job", why: e.message }), "Try again", () => stopActivityJob(id, kind));
+      toastAction(voiceLine("failed", `stop that job`, e.message), "Try again", () => stopActivityJob(id));
     }
     renderActivity();
   }
@@ -189,7 +189,7 @@
       const result = await apiJson("/activity/model/stop", { method: "POST" });
       toast(result.detail, "info");
     } catch (e) {
-      toastAction(voiceLine("failed", { what: "stop the model", why: e.message }), "Try again", stopActivityModel);
+      toastAction(voiceLine("failed", `stop the model`, e.message), "Try again", stopActivityModel);
     }
     renderActivity();
   }

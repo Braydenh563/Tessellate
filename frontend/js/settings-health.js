@@ -411,7 +411,7 @@
           });
           pushRequestUndo("Reset a sampling setting", "/models/sampling", "PUT", { overrides: before }, { overrides: { ...samplingState.overrides } }, loadSamplingSettings);
         } catch {
-          toast(voiceLine("failed", { what: "reset that setting" }), true, { action: ["Reload them", loadSamplingSettings] });
+          toast(voiceLine("failed", "reset that setting"), true, { action: ["Reload them", loadSamplingSettings] });
         }
         await loadSamplingSettings();
       });
