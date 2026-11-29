@@ -17,11 +17,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 5 | 0 | 0 | 0 | 5 |
+| ui-modernisation | 0 | 10 | 0 | 0 | 0 | 10 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 169 | 55 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 176 | 59 | 0 | 70 | 365 |
+| all | 130 | 181 | 59 | 0 | 70 | 370 |
 
 ## graph
 
@@ -40,9 +40,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## ui-modernisation
 - [ ] **L-ui-modernisation-202** `ui-modernisation` open, M: Re-render the desk frames from the merged code: the 122 PNGs are the base's, ours' 8 added frames kept; re-shoot so both sides' poses come from one renderer. From merge #230 into #224. Owner decided 2026-11-29: the sprite cap (test_overlay_sprites) goes to 1.6 MB for the merged set of 1,553,110 bytes; the re-render should bring it back under 1.5 MB.
 - [ ] **L-ui-modernisation-205** `ui-modernisation` open, S: test_companion_live_1114 follow windows run unpinned: glue the figure on a real panel edge (spot.edge top/under/side) and save it as the user's spot, as a drag does, then drop the nmb.pinned lines. From hub 2026-11-29, live_1114 pin question. Evidence: unpinned at a harness mid-panel point saved via nameMarkBuddyKeepSpots: perched False, throws reads 328; nameMarkBuddySpotFor saves an edge-less spot as open air (no sel), so no glue
-- [ ] **L-ui-modernisation-213** `ui-modernisation` open, L: 13a the stylesheet grammar: layer scale, shadows to tokens, important, circles, colour literals. From UI_MODERNISATION_PLAN.md:1102 (13a). Evidence: 115 layer literals, 7 shadow one-offs, 96 important, 6 CIRCLES_LEFT, 198 colour literals ratcheted
 - [ ] **L-ui-modernisation-217** `ui-modernisation` open, M: Atlas idle CPU: what flips the process into the ~310 ms/s mode. From hub 2026-11-29, #224 companion_idle_cpu. Evidence: Atlas idle main-thread CPU is bimodal in one state: about 100 to 150 ms/s or about 310 ms/s over off (12 samples trace off: 86 to 169; 20 a side A/B: IQR 115 to 290). Not explained: playState is steady (44 running, 64 paused saccade holds), no rest, scroll or lite hold, layouts 10 a second either way. Root-cause with a long-task and style-recalc-source trace in each mode; if CI's E2E still hits it with trace off, this is that work. Options measured in INBOX 2026-11-29.
 - [ ] **L-ui-modernisation-218** `ui-modernisation` open, L: Settings body as per-pane templates: wire each pane from its own onSurface first, then split settings-body into one template per pane. From L-ui-modernisation-206 step 2. Evidence: settings-controls.js runs 539 $("id") lookups at load (:30 surfaceBuild), settings-wiring.js 150, settings.js 156: a per-pane surface is built whole by them
+- [ ] **L-ui-modernisation-224** `ui-modernisation` open, L: 13a stage B1: order-preserving root-context layer remap onto --layer-sticky..over-modal (one commit, A0 diff empty). From /tmp/213-design.md. Evidence: design section 3 B1 table; 02:2327 .skip-link 100 to 1042 tour: root-context values 19 to 1042, 14 left over; Z_LITERALS_LEFT 105
+- [ ] **L-ui-modernisation-225** `ui-modernisation` open, L: 13a stage B2: six deliberate layer changes, each its own INBOX entry (order 3), sweep and test. From /tmp/213-design.md. Evidence: design section 3 B2 items 1 to 6: toast 01:2973 2150 and 07:19009 2700; modal band 07:613 2000, 01:3292 2100; table full view 05:2773 2400; laser library:14359; lock 01:2182 50; phone-shell.js:1443 layer >= 1010
+- [ ] **L-ui-modernisation-226** `ui-modernisation` open, M: 13a !important: allowlist motion-still, print and .hidden; companion states (23) fixed in JS; the rest one row per file with a specificity reading. From /tmp/213-design.md. Evidence: tests/test_style_scale.py IMPORTANT_LEFT 87 (characters 23, 02 18, 07 15, motion-still 10, library 7); design section 5
+- [ ] **L-ui-modernisation-227** `ui-modernisation` open, M: 13a colour literals: 134 left; mechanical where a literal equals an existing token in both themes, rest one row per file. From /tmp/213-design.md. Evidence: tests/test_style_scale.py COLOUR_LITERALS_LEFT sums to 134; characters-lazy 28 to face tokens in 05; lightbox-lazy 1 white page allowlisted; design section 5
+- [ ] **L-ui-modernisation-228** `ui-modernisation` open, S: 13c board circles and the last drop shadows: round tool buttons decision; lightbox shadow to --shadow-lg; allowlist the two drawn glows. From /tmp/213-design.md. Evidence: tests/test_style_scale.py CIRCLES_LEFT 1: .wb-tool-group button; DROP_SHADOWS_LEFT 3: .lightbox img 02:3124 (to --shadow-lg, pngpixel delta), library:9555 and :14374 (DRAWN_GLOWS allowlist)
+- [ ] **L-ui-modernisation-229** `ui-modernisation` open, S: 13a stage A remainder: fold the board chrome (20, 22) and declare the seven other --layer-* steps with their first reader. From /tmp/213-design.md. Evidence: A0: wb-format 25, wb-search-bar 26, wb-context 22, wb-map-strip 22, topbar 20 sit in the root context beside radial 23; board five (06:2528, 06:3011, 07:7018, 07:7322, 07:8749, whiteboard-map.js:6449) left literal; --layer-dock .. --layer-lock undeclared until read
 
 ## timeline
 

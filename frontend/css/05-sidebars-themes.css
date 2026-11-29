@@ -2113,7 +2113,7 @@ body.resizing-sidebar {
   border: 1px solid var(--glass-border);
   position: sticky;
   top: 0;
-  z-index: 3;
+  z-index: calc(var(--layer-raised) + 1);
   /* **`overflow-y: visible` here was not visible, and that is the whole bug.**
      Reported: *"there's a vertical scrollbar in the toolbar in documents?? and
      popups appear in the toolbar container, not outside."* Both symptoms come
@@ -5450,7 +5450,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
     position: sticky;
     top: 0;
     right: auto;
-    z-index: 3;
+    z-index: calc(var(--layer-raised) + 1);
     margin: 0 0 calc(-1 * (var(--sidebar-toggle-size) + var(--card-pad-y))) auto;
   }
   /* The same row while the collapsed sidebar is peeked open (INBOX 1336): the
