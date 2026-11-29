@@ -495,14 +495,15 @@ def state_line(state: dict | None) -> str:
     """
     if not state:
         return ""
+    # The newest, not the first: `skill_runner._remember` keeps them newest last.
     parts: list[str] = []
-    notes = list(state.get("note_ids") or [])[:MAX_STATE_IDS]
+    notes = list(state.get("note_ids") or [])[-MAX_STATE_IDS:]
     if notes:
         parts.append("notes " + ", ".join(f"#{i}" for i in notes))
-    documents = list(state.get("document_ids") or [])[:MAX_STATE_IDS]
+    documents = list(state.get("document_ids") or [])[-MAX_STATE_IDS:]
     if documents:
         parts.append("documents " + ", ".join(f"#{i}" for i in documents))
-    tags = list(state.get("tags") or [])[:MAX_STATE_IDS]
+    tags = list(state.get("tags") or [])[-MAX_STATE_IDS:]
     if tags:
         parts.append("tags: " + ", ".join(tags))
     # How many notes the run has actually read, which is the fact a paging

@@ -125,3 +125,22 @@ def test_the_interview_write_up_can_still_save_once_asked():
     from tessellate.ai.skill_runner import _step_tools
 
     assert _step_tools(interview["steps"][-1], interview["tools"], True) == ["create_note", "ask_user"]
+
+
+def test_the_loose_ends_write_up_sees_every_candidate(small_fake):
+    """Logged: step 3's state line read "notes #70, #69, #68 ... #40", the
+    first page `list_notes` returned, not the candidates, and each earlier
+    step's answer was cut at 600 characters, so step 3 saw about four of the
+    eight in step 2's reads, and went to fetch the rest."""
+    client, ids = _client(FIXTURE["notes"])
+    _stream(client, "Find loose ends")
+    rounds = _rounds_of_step(small_fake, 2)
+    instruction = [str(m.get("content")) for m in small_fake.tool_rounds[rounds[0]] if "This is step 3 of" in str(m.get("content"))][-1]
+    state = next(line for line in instruction.split("\n\n") if line.startswith("State so far"))
+    planted = [ids[n["id"]] for n in FIXTURE["notes"] if n["loose_end"]]
+    assert all(f"#{note_id}," in state or f"#{note_id};" in state for note_id in planted), state
+    # The reads are the latest answer, which `librarian.history_messages`
+    # keeps nearly whole; each candidate has its share of it.
+    reads = [str(m.get("content")) for m in small_fake.tool_rounds[rounds[0]] if m.get("role") == "assistant"][-1]
+    assert [f"#{note_id}:" in reads for note_id in planted] == [True] * 8, reads
+    assert len(reads) <= 2400

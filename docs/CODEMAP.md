@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9155, frontend ids 2868, CSS sections 528, backend routes 742, backend modules 11704, test files 3147, tests 24355, plan headings 700, app scripts 32, boot scripts 41, script files 415.
+Counts: frontend functions 9155, frontend ids 2868, CSS sections 528, backend routes 742, backend modules 11706, test files 3148, tests 24361, plan headings 700, app scripts 32, boot scripts 41, script files 415.
 
 ## Frontend functions (9155)
 
@@ -15466,7 +15466,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (11704)
+## Backend modules (11706)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -21567,118 +21567,120 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `parse` | src/tessellate/ai/skill_folder.py:115 |
 | `scan` | src/tessellate/ai/skill_folder.py:171 |
 
-### src/tessellate/ai/skill_runner.py (56)
+### src/tessellate/ai/skill_runner.py (57)
 
 | Name | File:line |
 |---|---|
 | `Verification` | src/tessellate/ai/skill_runner.py:164 |
-| `_Kit` | src/tessellate/ai/skill_runner.py:1693 |
-| `_RunSetup` | src/tessellate/ai/skill_runner.py:817 |
-| `_RunState` | src/tessellate/ai/skill_runner.py:847 |
-| `_Seen` | src/tessellate/ai/skill_runner.py:925 |
-| `_StepState` | src/tessellate/ai/skill_runner.py:896 |
-| `_absorb` | src/tessellate/ai/skill_runner.py:460 |
-| `_absorb_change` | src/tessellate/ai/skill_runner.py:514 |
-| `_after_done` | src/tessellate/ai/skill_runner.py:1235 |
-| `_announce_early` | src/tessellate/ai/skill_runner.py:696 |
-| `_begin_step` | src/tessellate/ai/skill_runner.py:944 |
-| `_clamp_only_step` | src/tessellate/ai/skill_runner.py:1421 |
-| `_close_run` | src/tessellate/ai/skill_runner.py:1635 |
-| `_collect` | src/tessellate/ai/skill_runner.py:1683 |
-| `_contract_met` | src/tessellate/ai/skill_runner.py:570 |
-| `_count_step` | src/tessellate/ai/skill_runner.py:884 |
-| `_done_event` | src/tessellate/ai/skill_runner.py:1125 |
-| `_event_mark` | src/tessellate/ai/skill_runner.py:779 |
-| `_fallback_replan` | src/tessellate/ai/skill_runner.py:629 |
-| `_halt` | src/tessellate/ai/skill_runner.py:970 |
-| `_judge_turn` | src/tessellate/ai/skill_runner.py:1144 |
-| `_note_event` | src/tessellate/ai/skill_runner.py:1021 |
-| `_observe_turn` | src/tessellate/ai/skill_runner.py:1052 |
-| `_open_turn` | src/tessellate/ai/skill_runner.py:981 |
-| `_pages_left` | src/tessellate/ai/skill_runner.py:522 |
-| `_paging_nudge` | src/tessellate/ai/skill_runner.py:552 |
-| `_plan_event` | src/tessellate/ai/skill_runner.py:1454 |
-| `_plan_step_offer` | src/tessellate/ai/skill_runner.py:712 |
-| `_plan_step_tools` | src/tessellate/ai/skill_runner.py:707 |
+| `_Kit` | src/tessellate/ai/skill_runner.py:1726 |
+| `_RunSetup` | src/tessellate/ai/skill_runner.py:834 |
+| `_RunState` | src/tessellate/ai/skill_runner.py:864 |
+| `_Seen` | src/tessellate/ai/skill_runner.py:942 |
+| `_StepState` | src/tessellate/ai/skill_runner.py:913 |
+| `_absorb` | src/tessellate/ai/skill_runner.py:466 |
+| `_absorb_change` | src/tessellate/ai/skill_runner.py:520 |
+| `_after_done` | src/tessellate/ai/skill_runner.py:1252 |
+| `_announce_early` | src/tessellate/ai/skill_runner.py:702 |
+| `_begin_step` | src/tessellate/ai/skill_runner.py:961 |
+| `_clamp_only_step` | src/tessellate/ai/skill_runner.py:1439 |
+| `_close_run` | src/tessellate/ai/skill_runner.py:1668 |
+| `_collect` | src/tessellate/ai/skill_runner.py:1716 |
+| `_contract_met` | src/tessellate/ai/skill_runner.py:576 |
+| `_count_step` | src/tessellate/ai/skill_runner.py:901 |
+| `_done_event` | src/tessellate/ai/skill_runner.py:1142 |
+| `_event_mark` | src/tessellate/ai/skill_runner.py:796 |
+| `_fallback_replan` | src/tessellate/ai/skill_runner.py:635 |
+| `_filled_steps` | src/tessellate/ai/skill_runner.py:1472 |
+| `_halt` | src/tessellate/ai/skill_runner.py:987 |
+| `_judge_turn` | src/tessellate/ai/skill_runner.py:1161 |
+| `_note_event` | src/tessellate/ai/skill_runner.py:1038 |
+| `_observe_turn` | src/tessellate/ai/skill_runner.py:1069 |
+| `_open_turn` | src/tessellate/ai/skill_runner.py:998 |
+| `_pages_left` | src/tessellate/ai/skill_runner.py:528 |
+| `_paging_nudge` | src/tessellate/ai/skill_runner.py:558 |
+| `_plan_event` | src/tessellate/ai/skill_runner.py:1483 |
+| `_plan_step_offer` | src/tessellate/ai/skill_runner.py:718 |
+| `_plan_step_tools` | src/tessellate/ai/skill_runner.py:713 |
 | `_reading` | src/tessellate/ai/skill_runner.py:213 |
 | `_record_run` | src/tessellate/ai/skill_runner.py:320 |
 | `_remember` | src/tessellate/ai/skill_runner.py:450 |
-| `_replan_or_stop` | src/tessellate/ai/skill_runner.py:1209 |
-| `_replan_step` | src/tessellate/ai/skill_runner.py:643 |
-| `_reword_step` | src/tessellate/ai/skill_runner.py:1436 |
-| `_run_one_step` | src/tessellate/ai/skill_runner.py:1252 |
-| `_run_skill` | src/tessellate/ai/skill_runner.py:1289 |
-| `_run_stepless` | src/tessellate/ai/skill_runner.py:1537 |
+| `_replan_or_stop` | src/tessellate/ai/skill_runner.py:1226 |
+| `_replan_step` | src/tessellate/ai/skill_runner.py:649 |
+| `_reword_step` | src/tessellate/ai/skill_runner.py:1454 |
+| `_run_one_step` | src/tessellate/ai/skill_runner.py:1269 |
+| `_run_skill` | src/tessellate/ai/skill_runner.py:1306 |
+| `_run_stepless` | src/tessellate/ai/skill_runner.py:1570 |
 | `_step_answer` | src/tessellate/ai/skill_runner.py:103 |
-| `_step_tools` | src/tessellate/ai/skill_runner.py:719 |
-| `_stop_reason` | src/tessellate/ai/skill_runner.py:1074 |
-| `_stopped_by` | src/tessellate/ai/skill_runner.py:1608 |
+| `_step_tools` | src/tessellate/ai/skill_runner.py:729 |
+| `_stop_reason` | src/tessellate/ai/skill_runner.py:1091 |
+| `_stopped_by` | src/tessellate/ai/skill_runner.py:1641 |
 | `_tag_arguments` | src/tessellate/ai/skill_runner.py:441 |
 | `_touched_clause` | src/tessellate/ai/skill_runner.py:92 |
 | `_touched_ids` | src/tessellate/ai/skill_runner.py:88 |
-| `_truncation_note` | src/tessellate/ai/skill_runner.py:1118 |
-| `_turn_for` | src/tessellate/ai/skill_runner.py:1488 |
-| `_turn_instruction` | src/tessellate/ai/skill_runner.py:952 |
-| `_unchecked_reason` | src/tessellate/ai/skill_runner.py:1619 |
-| `_undo_span` | src/tessellate/ai/skill_runner.py:788 |
+| `_truncation_note` | src/tessellate/ai/skill_runner.py:1135 |
+| `_turn_for` | src/tessellate/ai/skill_runner.py:1517 |
+| `_turn_instruction` | src/tessellate/ai/skill_runner.py:969 |
+| `_unchecked_reason` | src/tessellate/ai/skill_runner.py:1652 |
+| `_undo_span` | src/tessellate/ai/skill_runner.py:805 |
 | `_unmet_reason` | src/tessellate/ai/skill_runner.py:381 |
-| `_usage` | src/tessellate/ai/skill_runner.py:891 |
-| `_walk_steps` | src/tessellate/ai/skill_runner.py:1586 |
+| `_usage` | src/tessellate/ai/skill_runner.py:908 |
+| `_walk_steps` | src/tessellate/ai/skill_runner.py:1619 |
 | `_where` | src/tessellate/ai/skill_runner.py:253 |
-| `run_skill` | src/tessellate/ai/skill_runner.py:736 |
+| `run_skill` | src/tessellate/ai/skill_runner.py:753 |
 | `verify` | src/tessellate/ai/skill_runner.py:268 |
 
-### src/tessellate/ai/skill_scan.py (8)
+### src/tessellate/ai/skill_scan.py (9)
 
 | Name | File:line |
 |---|---|
-| `_call` | src/tessellate/ai/skill_scan.py:48 |
-| `_first_line` | src/tessellate/ai/skill_scan.py:43 |
-| `_reads` | src/tessellate/ai/skill_scan.py:85 |
-| `_scan` | src/tessellate/ai/skill_scan.py:55 |
-| `_scan_answer` | src/tessellate/ai/skill_scan.py:76 |
-| `cue_pattern` | src/tessellate/ai/skill_scan.py:38 |
-| `run` | src/tessellate/ai/skill_scan.py:96 |
-| `unnamed_line` | src/tessellate/ai/skill_scan.py:123 |
+| `_call` | src/tessellate/ai/skill_scan.py:57 |
+| `_clip` | src/tessellate/ai/skill_scan.py:49 |
+| `_first_line` | src/tessellate/ai/skill_scan.py:53 |
+| `_reads` | src/tessellate/ai/skill_scan.py:96 |
+| `_scan` | src/tessellate/ai/skill_scan.py:64 |
+| `_scan_answer` | src/tessellate/ai/skill_scan.py:85 |
+| `cue_pattern` | src/tessellate/ai/skill_scan.py:44 |
+| `run` | src/tessellate/ai/skill_scan.py:110 |
+| `unnamed_line` | src/tessellate/ai/skill_scan.py:137 |
 
 ### src/tessellate/ai/skills.py (35)
 
 | Name | File:line |
 |---|---|
 | `SkillError` | src/tessellate/ai/skills.py:170 |
-| `_check_placeholders` | src/tessellate/ai/skills.py:577 |
-| `_checked_folder_skill` | src/tessellate/ai/skills.py:2036 |
-| `_clean_inputs` | src/tessellate/ai/skills.py:551 |
-| `_clean_tools` | src/tessellate/ai/skills.py:523 |
-| `_declared_blocks` | src/tessellate/ai/skills.py:648 |
+| `_check_placeholders` | src/tessellate/ai/skills.py:578 |
+| `_checked_folder_skill` | src/tessellate/ai/skills.py:2041 |
+| `_clean_inputs` | src/tessellate/ai/skills.py:552 |
+| `_clean_tools` | src/tessellate/ai/skills.py:524 |
+| `_declared_blocks` | src/tessellate/ai/skills.py:649 |
 | `_one_step_spec` | src/tessellate/ai/skills.py:250 |
 | `_scan_cues` | src/tessellate/ai/skills.py:285 |
-| `_step` | src/tessellate/ai/skills.py:919 |
+| `_step` | src/tessellate/ai/skills.py:920 |
 | `_step_specs` | src/tessellate/ai/skills.py:189 |
 | `_step_tools` | src/tessellate/ai/skills.py:227 |
 | `_text` | src/tessellate/ai/skills.py:182 |
 | `_verify_args` | src/tessellate/ai/skills.py:363 |
-| `ad_hoc_plan` | src/tessellate/ai/skills.py:688 |
-| `budget_caps` | src/tessellate/ai/skills.py:661 |
-| `builtins` | src/tessellate/ai/skills.py:1999 |
-| `catalog` | src/tessellate/ai/skills.py:2011 |
+| `ad_hoc_plan` | src/tessellate/ai/skills.py:689 |
+| `budget_caps` | src/tessellate/ai/skills.py:662 |
+| `builtins` | src/tessellate/ai/skills.py:2004 |
+| `catalog` | src/tessellate/ai/skills.py:2016 |
 | `contract_nudge` | src/tessellate/ai/skills.py:433 |
-| `fill` | src/tessellate/ai/skills.py:723 |
-| `find` | src/tessellate/ai/skills.py:2074 |
-| `folder_skills` | src/tessellate/ai/skills.py:2044 |
-| `held_back_reason` | src/tessellate/ai/skills.py:1990 |
-| `input_values` | src/tessellate/ai/skills.py:750 |
-| `is_action` | src/tessellate/ai/skills.py:683 |
-| `larger_model_reason` | src/tessellate/ai/skills.py:1957 |
-| `measured_rates` | src/tessellate/ai/skills.py:1948 |
-| `missing_inputs` | src/tessellate/ai/skills.py:739 |
-| `normalise` | src/tessellate/ai/skills.py:592 |
-| `run_instruction` | src/tessellate/ai/skills.py:761 |
-| `small_class` | src/tessellate/ai/skills.py:1974 |
+| `fill` | src/tessellate/ai/skills.py:724 |
+| `find` | src/tessellate/ai/skills.py:2079 |
+| `folder_skills` | src/tessellate/ai/skills.py:2049 |
+| `held_back_reason` | src/tessellate/ai/skills.py:1995 |
+| `input_values` | src/tessellate/ai/skills.py:751 |
+| `is_action` | src/tessellate/ai/skills.py:684 |
+| `larger_model_reason` | src/tessellate/ai/skills.py:1962 |
+| `measured_rates` | src/tessellate/ai/skills.py:1953 |
+| `missing_inputs` | src/tessellate/ai/skills.py:740 |
+| `normalise` | src/tessellate/ai/skills.py:593 |
+| `run_instruction` | src/tessellate/ai/skills.py:762 |
+| `small_class` | src/tessellate/ai/skills.py:1979 |
 | `state_line` | src/tessellate/ai/skills.py:487 |
-| `step_instruction` | src/tessellate/ai/skills.py:808 |
+| `step_instruction` | src/tessellate/ai/skills.py:809 |
 | `step_specs` | src/tessellate/ai/skills.py:406 |
-| `stored` | src/tessellate/ai/skills.py:2006 |
+| `stored` | src/tessellate/ai/skills.py:2011 |
 | `verify_spec` | src/tessellate/ai/skills.py:298 |
 
 ### src/tessellate/ai/slash.py (15)
@@ -30514,7 +30516,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24355)
+## Tests (24361)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -33080,6 +33082,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sketch_recent_remove.py | 6 |
 | tests/test_sketch_swatch_1447.py | 5 |
 | tests/test_skill_composer.py | 11 |
+| tests/test_skill_eval_repros.py | 6 |
 | tests/test_skill_evals.py | 6 |
 | tests/test_skill_fixtures.py | 11 |
 | tests/test_skill_gating_lchat184.py | 5 |

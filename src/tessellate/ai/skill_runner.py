@@ -100,7 +100,7 @@ def _touched_clause(label: str, ids: list[int]) -> str:
     return f" [{label} touched this step: {text}]"
 
 
-def _step_answer(answer: str, step_changes: list[dict], truncated: str = "") -> str:
+def _step_answer(answer: str, step_changes: list[dict], truncated: str = "", limit: int = STEP_ANSWER_CHARS) -> str:
     """What the next step's history records for this one: the model's own
     words, plus which notes and documents it actually touched, if any did.
 
@@ -131,11 +131,11 @@ def _step_answer(answer: str, step_changes: list[dict], truncated: str = "") -> 
     if truncated:
         summary += f" [{truncated}]"
     if not summary:
-        return (answer[:STEP_ANSWER_CHARS] if answer else "") or "(nothing said)"
+        return (answer[:limit] if answer else "") or "(nothing said)"
     # Truncate the model's own words first, not the ids, a next step that
     # cannot see what happened is guessing; the prose is what it can afford
     # to lose.
-    base = answer[: max(0, STEP_ANSWER_CHARS - len(summary))] if answer else ""
+    base = answer[: max(0, limit - len(summary))] if answer else ""
     return (base or "(nothing said)") + summary
 
 
@@ -448,10 +448,16 @@ def _tag_arguments(event: dict) -> tuple[str, ...]:
 
 
 def _remember(state: dict, key: str, value) -> None:
-    """Add one value to a list in the state, keeping order and no duplicates."""
+    """Add one value to a list in the state, newest last and no duplicates.
+
+    A value seen again moves to the end: the state line names the newest
+    (`skills.state_line`), and a note a later step read is the one it is
+    talking about. Kept in first-seen order, Find loose ends' write-up was
+    shown the first page of `list_notes` instead of the eight candidates it
+    had just read, and fetched those (owner's eval, 2026-11-29)."""
     seen = state.setdefault(key, [])
     if value in seen:
-        return
+        seen.remove(value)
     seen.append(value)
     if len(seen) > MAX_STATE_TRACKED:
         del seen[0]

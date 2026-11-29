@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Skills: a step's state line names the notes it touched most recently, and the runner's own scan and reads give each candidate its share of the space, so Find loose ends' write-up sees all eight candidates rather than the first page of list_notes.
 - Skills: in small-model mode a write-up step is offered only the tools it names, plus asking the person, so "List each loose end" answers from what the scan read and "Offer to save the explanation" can no longer write a note.
 - Skills: the plan card and every step event show a step with its inputs filled in ("notes on photosynthesis", not "notes on {{concept}}"); the model's prompt was already filled.
 - Skill evals: the harness reads each skill's inputs as the route does, so the six built-ins whose inputs leave `required` out get a value instead of a 422 (the owner's run stopped at "Brainstorm ideas"); Monthly look back's month may be left blank, as its label says.
