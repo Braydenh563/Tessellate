@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9282, frontend ids 2887, CSS sections 531, backend routes 775, backend modules 12300, test files 3322, tests 25232, plan headings 697, app scripts 34, boot scripts 43, script files 437.
+Counts: frontend functions 9282, frontend ids 2887, CSS sections 531, backend routes 775, backend modules 12300, test files 3322, tests 25232, plan headings 697, app scripts 35, boot scripts 44, script files 438.
 
 ## Frontend functions (9282)
 
@@ -1067,35 +1067,40 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wireFeatureModelSelects` | frontend/js/ai-tools.js:487 |
 | `wireReindexButton` | frontend/js/ai-tools.js:546 |
 
-### frontend/js/phone-shell.js (57)
+### frontend/js/phone-settings-jump.js (2)
 
 | Name | File:line |
 |---|---|
-| `buildSettingsJumpList` | frontend/js/phone-shell.js:1851 |
+| `buildSettingsJumpList` | frontend/js/phone-settings-jump.js:39 |
+| `echoSettingsPaneTitle` | frontend/js/phone-settings-jump.js:30 |
+
+### frontend/js/phone-shell.js (55)
+
+| Name | File:line |
+|---|---|
 | `closeNotePageIfGone` | frontend/js/phone-shell.js:1123 |
-| `dockArrangeLabel` | frontend/js/phone-shell.js:2011 |
-| `dockArrangeSlot` | frontend/js/phone-shell.js:2000 |
+| `dockArrangeLabel` | frontend/js/phone-shell.js:1922 |
+| `dockArrangeSlot` | frontend/js/phone-shell.js:1911 |
 | `dockChatAttachments` | frontend/js/phone-shell.js:1255 |
 | `dockChatTools` | frontend/js/phone-shell.js:1313 |
 | `dockPhoneStatus` | frontend/js/phone-shell.js:808 |
-| `dockShown` | frontend/js/phone-shell.js:2090 |
+| `dockShown` | frontend/js/phone-shell.js:2001 |
 | `dockTabBar` | frontend/js/phone-shell.js:647 |
-| `dockTight` | frontend/js/phone-shell.js:2097 |
+| `dockTight` | frontend/js/phone-shell.js:2008 |
 | `dropRepeatedTitle` | frontend/js/phone-shell.js:1051 |
-| `echoSettingsPaneTitle` | frontend/js/phone-shell.js:1842 |
 | `emblemArt` | frontend/js/phone-shell.js:86 |
 | `emblemHsl` | frontend/js/phone-shell.js:36 |
 | `emblemPalette` | frontend/js/phone-shell.js:57 |
 | `emblemSetBusy` | frontend/js/phone-shell.js:132 |
-| `fitDock` | frontend/js/phone-shell.js:2217 |
-| `floatPrimaryActions` | frontend/js/phone-shell.js:1937 |
+| `fitDock` | frontend/js/phone-shell.js:2128 |
+| `floatPrimaryActions` | frontend/js/phone-shell.js:1848 |
 | `focusTabPage` | frontend/js/phone-shell.js:386 |
-| `foldDockActions` | frontend/js/phone-shell.js:2163 |
-| `foldDockArrange` | frontend/js/phone-shell.js:2108 |
-| `foldSiblingsIntoMenu` | frontend/js/phone-shell.js:2055 |
-| `foldZoneIntoMenu` | frontend/js/phone-shell.js:2023 |
+| `foldDockActions` | frontend/js/phone-shell.js:2074 |
+| `foldDockArrange` | frontend/js/phone-shell.js:2019 |
+| `foldSiblingsIntoMenu` | frontend/js/phone-shell.js:1966 |
+| `foldZoneIntoMenu` | frontend/js/phone-shell.js:1934 |
 | `initBottomTabBar` | frontend/js/phone-shell.js:678 |
-| `initDockFolding` | frontend/js/phone-shell.js:2230 |
+| `initDockFolding` | frontend/js/phone-shell.js:2141 |
 | `initHeaderHeightToken` | frontend/js/phone-shell.js:555 |
 | `initKeyboardInset` | frontend/js/phone-shell.js:1763 |
 | `initNotePage` | frontend/js/phone-shell.js:1128 |
@@ -1104,10 +1109,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `initPhoneChatRow` | frontend/js/phone-shell.js:1368 |
 | `initPhoneHeaderMore` | frontend/js/phone-shell.js:722 |
 | `initPhoneStatus` | frontend/js/phone-shell.js:844 |
-| `initPrimaryFab` | frontend/js/phone-shell.js:1963 |
+| `initPrimaryFab` | frontend/js/phone-shell.js:1874 |
 | `initRowSwipe` | frontend/js/phone-shell.js:947 |
 | `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:878 |
-| `nameFoldedButton` | frontend/js/phone-shell.js:2043 |
+| `nameFoldedButton` | frontend/js/phone-shell.js:1954 |
 | `ocrPhonePage` | frontend/js/phone-shell.js:1179 |
 | `openNotePage` | frontend/js/phone-shell.js:1061 |
 | `openSheet` | frontend/js/phone-shell.js:1408 |
