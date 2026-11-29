@@ -2450,6 +2450,13 @@ def _run_one(session: Session, name: str, args: dict, tools) -> dict:  # noqa: A
     return tools.execute_tool(session, name, args)
 
 
+def _undo_steps(step_undo) -> list[dict]:  # noqa: ANN001
+    """The undo steps one confirmed step left: a batch's own steps, else the one."""
+    if not isinstance(step_undo, dict):
+        return []
+    return step_undo["steps"] if step_undo.get("tool") == "batch" else [step_undo]
+
+
 def run(session: Session, steps: list[dict], skipped: list[dict] | None = None, say=None) -> dict:  # noqa: ANN001
     """Run a confirmed card's steps: {"summary", "undo", "open"?, "ok"}.
 
@@ -2476,9 +2483,7 @@ def run(session: Session, steps: list[dict], skipped: list[dict] | None = None, 
             failed.append({"id": args.get("note_id"), "reason": reason})
             continue
         done.append((name, args, result))
-        step_undo = act_steps.lock_undo(session, name, args, _step_undo(name, args, result))
-        if isinstance(step_undo, dict):
-            undo.extend(step_undo["steps"] if step_undo.get("tool") == "batch" else [step_undo])
+        undo.extend(_undo_steps(act_steps.lock_undo(session, name, args, _step_undo(name, args, result))))
         opened = result.get("open") or opened
     summary = summarise_done([str(r.get("label") or n.replace("_", " ")) for n, _a, r in done], failed, say)
     summary = library_acts.with_readbacks(session, summary, done)
