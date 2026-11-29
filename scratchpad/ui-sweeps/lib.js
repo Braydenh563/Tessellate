@@ -441,4 +441,24 @@ async function newBoard(page, name, kind = 'board', timeout = 30000) {
   await waitForBoardOpen(page, 0, timeout);
 }
 
-module.exports = {boot, quietFirstRun, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore, setBuddy, newBoard, seedLibtextIfEmpty, seedBulkOnce, venvPython};
+//: The stand-in answering model (scratchpad/fake_answer_server.py) a grounding sweep asks: FAKE when the caller
+//: serves one, else one started here on BASE's port + 3000 (delayMs a token: FAKE_DELAY_MS) and stopped when the
+//: sweep exits. The rerun lane serves a fake Ollama only, so askgrounding and chatlivecite had nothing to ask.
+let fakeAnswererUrl = '';
+async function fakeAnswerer(delayMs = 0) {
+  if (process.env.FAKE) return process.env.FAKE;
+  if (fakeAnswererUrl) return fakeAnswererUrl;
+  const path = require('path');
+  const port = Number(new URL(BASE).port || 80) + 3000;
+  const child = require('child_process').spawn(venvPython(), [path.join(__dirname, '..', 'fake_answer_server.py'), String(port)], { env: { ...process.env, FAKE_DELAY_MS: String(delayMs) }, stdio: 'ignore' });
+  process.on('exit', () => child.kill());
+  const url = `http://127.0.0.1:${port}/v1`;
+  for (let i = 0; i < 50; i += 1) {
+    if (await fetch(`${url}/models`).then((r) => r.ok, () => false)) break;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  fakeAnswererUrl = url;
+  return url;
+}
+
+module.exports = {boot, quietFirstRun, fakeAnswerer, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore, setBuddy, newBoard, seedLibtextIfEmpty, seedBulkOnce, venvPython};
