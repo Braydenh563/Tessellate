@@ -31,7 +31,7 @@ def test_a_thread_is_a_counted_filter_chip():
 
 def test_the_bundle_loads_it_after_ask_compose_and_answer_kit_calls_it():
     app = (JS / "app.js").read_text(encoding="utf-8")
-    assert re.search(r'askCompose: \[[^\]]*"/js/ask-compose\.js", "/js/ask-browser\.js"\]', app)
+    assert re.search(r'askCompose: \[[^\]]*"/js/ask-compose\.js", "/js/ask-digest\.js", "/js/ask-browser\.js"\]', app)
     kit = (JS / "answer-kit.js").read_text(encoding="utf-8")
     assert "digestMore.threads(support.threads)" in kit
 

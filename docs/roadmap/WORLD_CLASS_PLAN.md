@@ -2882,7 +2882,7 @@ part built; sync (B6) first slice built, the LAN fetch open.
     after.
 63. **A complexity and per-frame census, with ratchets** (the owner, 2026-10-10, INBOX 756: "do the same for the backend. do architectual analysis. look for high complexity and high volumes of excessive calculations per frame etc."). Backend: cyclomatic complexity over `src/` (radon, or the `ast` walk in `scripts/complexity.py` if radon is not vendored), every function over 15 listed with its file and line, the ten worst named in 26.1, and a ratchet at today's count; import graph cycles listed; the hot routes profiled under `cProfile` with the showcase notebook, the top ten by cumulative time recorded. Frontend: every `requestAnimationFrame`, `pointermove`, `scroll`, `wheel`, `ResizeObserver`, `MutationObserver` and `setInterval` handler in `frontend/js` listed with its file and line and what it recomputes; a Chromium performance trace on the whiteboard, the graph, the mind map and the companion at rest and under a drag, long tasks over 50 ms and frames over 16 ms counted, layout thrash (a read after a write in one handler) found by `scratchpad/ui-sweeps/frames.js`; a ratchet on the at-rest frame work (zero long tasks at rest on every surface). Findings become rows in the surface plans, never fixes in the census commit.
 
-Open rows for these decisions: 55, LEDGER L-world-class-123; 57, LEDGER L-world-class-122; 61, LEDGER L-world-class-124; 56, LEDGER L627 and L699.
+Rows for these decisions are all built (HISTORY): 55 (L-world-class-123, 632, 633, 634), 57 (L-world-class-122), 61 (L-world-class-124), 56 (L627, L699).
 
 ### 26.3 Phases with gates
 
