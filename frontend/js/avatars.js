@@ -6385,6 +6385,16 @@
   }
 
   //: A peek tucks in on arrival, never on the way (INBOX 1300 C01).
+  //: A peek's sink is a transition on `translate`, and none starts while an animation moves that property
+  //: (the settle-in's added bob at arrival): it went 38px in one frame (companionentry). Then it is added here,
+  //: from where it was to nothing over the transition's own 240ms ease-out.
+  function nameMarkBuddyTuck(buddy, char, legs) {
+    buddy.dataset.legs = legs;
+    if (legs !== "peek" || !char?.getAnimations) return;
+    const moving = char.getAnimations().some((a) => !(typeof CSSTransition === "function" && a instanceof CSSTransition) && a.effect?.getKeyframes?.().some((k) => "translate" in k));
+    if (moving) char.animate([{ translate: `0px ${34 - nmb.edgeLine}px` }, { translate: "0px 0px" }], { duration: 240, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", composite: "add" });
+  }
+
   function nameMarkBuddyLegsNow(spot, travels) {
     const legs = spot?.legs || "";
     return travels && legs === "peek" ? "" : legs;
@@ -6509,7 +6519,7 @@
       //: The tuck waits for the body's own move too: set while a lean on the char holds `translate`, the sink's
       //: transition never starts and it drops 38px in one frame when the lean ends (companionentry, 1 in 5).
       const moves = [nmb.anim, nmb.hopAnim].filter(Boolean);
-      const tuck = () => nmb.spot === spot && (buddy.dataset.legs = spot.legs || "");
+      const tuck = () => nmb.spot === spot && nameMarkBuddyTuck(buddy, char, spot.legs || "");
       const end = Math.max(0, ...moves.map((a) => Number(a.effect?.getComputedTiming?.().endTime) || 0));
       nmb.legsTimer = setTimeout(() => Promise.allSettled(moves.map((a) => a.finished)).then(tuck), end || 900);
     }

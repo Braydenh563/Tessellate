@@ -66,3 +66,23 @@ def test_the_tuck_waits_for_the_figure_to_let_go_of_its_translate():
     tuck = tuck[: tuck.index("\n", tuck.index("nmb.legsTimer = setTimeout"))]
     assert "[nmb.anim, nmb.hopAnim]" in tuck
     assert "Promise.allSettled(" in tuck and ".finished" in tuck
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
+def test_a_tuck_under_a_moving_figure_adds_its_own_eased_sink():
+    # Chrome starts no transition on `translate` while an animation moves it
+    # (the settle-in's added bob at arrival), so the sink went in one frame.
+    js = "const nmb = { edgeLine: 72 };\nclass CSSTransition {}\n" + _fn("nameMarkBuddyTuck") + (
+        "const runs = (moving) => { const played = []; const char = {"
+        " getAnimations: () => moving ? [{ effect: { getKeyframes: () => [{ translate: '0 1px' }] } }] : [new CSSTransition()],"
+        " animate: (f, o) => played.push([f[0].translate, f[1].translate, o.duration, o.composite]) };"
+        " const buddy = { dataset: {} }; nameMarkBuddyTuck(buddy, char, 'peek'); return [buddy.dataset.legs, played]; };"
+        "const buddy = { dataset: {} }; nameMarkBuddyTuck(buddy, null, '');"
+        "console.log(JSON.stringify([runs(true), runs(false), buddy.dataset.legs]));"
+    )
+    out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [
+        ["peek", [["0px -38px", "0px 0px", 240, "add"]]],
+        ["peek", []],
+        "",
+    ]

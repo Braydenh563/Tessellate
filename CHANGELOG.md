@@ -6,7 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
-- Companions: arriving at a peek over the bottom bar, the figure sinks in on its eased transition instead of dropping 38px in one frame. The tuck was set by a timer while the glide's lean on the figure still held `translate`, so the sink's transition never started; it now waits for both the way and the figure's own move to finish (companionentry, 1 snap in 10 runs before).
+- Companions: arriving at a peek over the bottom bar, the figure sinks in on its eased transition instead of dropping 38px in one frame. The tuck was set by a timer while the glide's lean on the figure still held `translate`, so the sink's transition never started; it now waits for both the way and the figure's own move to finish. And since Chrome starts no transition on `translate` while an animation moves it (the settle-in's added bob at arrival), the tuck then adds the sink itself over the same 240ms ease-out (`nameMarkBuddyTuck`) (companionentry: 1 snap in 10 runs, then 1 in 15 with the wait alone).
 - CI: the UI sweeps run as two legs at once, each under the same 30 minute limit (one job had reached 28 minutes of sweeps); leg 1 runs the list up to companionbeats and then deepflows, leg 2 the rest, each in the list's order.
 - Notes: a list redraw while a note's edit form is open (filing finishing just after a capture) keeps the caret in the form, so its editor still mounts and typing carries on; a focused tag field stays focused with its list shut.
 - Notes: opening a note to edit while the Library bundle is still arriving no longer throws "docGutterPref is not defined"; the line-number column waits for the whole bundle.
