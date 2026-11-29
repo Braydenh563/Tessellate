@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Map collapse, add and ref buttons stay 24px on screen at a zoomed-out fit (L-world-class-898): already counter-scaled by `--wb-inv-zoom` (U5, INBOX 1450); re-measured 24px at 50%, 28px at 100%, 35px at 200% in four layouts, tests/test_wb_board_1028.py guards it; the 13px report did not reproduce, and the far-zoom (under 50%) add stays 20px by design (L360).
 - CI red on PR 227: the constellation's link strokes and the microbes' neighbour sums move to top-level helpers (`bgStrokeLinks`, `bgNeighbourSums`), Settings' latency row to its own function, so no JS function passes its seed; help_topics_more back under its cap.
 - CodeQL's first full run on PR 227 (20 threads): an import batch folder is the one listed on disk, never built from the request's id; batch files close through one ExitStack; unused imports and globals gone; the PDF test's RC4 key is named `opener`.
 - Fixed: the Documents sidebar's New button no longer draws as an empty blue block at 1366x768 (its plus glyph and its word were both hidden under 16rem of sidebar, 25x32 px with nothing in it; the plus glyph now always shows, 41x32), and the shortcut hint keys under the editor use the 12px type token instead of 11.52px (devibecode Documents pass, L-world-class-106 and 396, 22.4).
