@@ -740,8 +740,8 @@
   function wbInitPan({ selectWbTool }) {
     const { navMap } = wbInitPanPart1();
     wbInitPanPart2({ navMap });
-    wbInitPanPart3({ selectWbTool });
-    wbInitPanPart4();
+    wbPanMore.part3({ selectWbTool });
+    wbPanMore.part4();
     const { bgColorPicker, bgColorReset } = wbInitPanPart5();
     wbInitPanPart6({ bgColorPicker, bgColorReset });
     const { bgImageInput } = wbInitPanPart7();

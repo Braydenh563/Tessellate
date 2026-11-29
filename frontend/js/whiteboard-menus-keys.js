@@ -281,5 +281,5 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbMenusKeydownPart3, wbMenusKeydownPart4 });
+  window.wbMenusKeys = { part3: wbMenusKeydownPart3, part4: wbMenusKeydownPart4 };
 })();

@@ -736,10 +736,10 @@
       const { mapNode } = r1;
       const r2 = wbMenusKeydownPart2({ e, mapNode, selectWbTool });
       if (!r2) return;
-      const r3 = wbMenusKeydownPart3({ e });
+      const r3 = wbMenusKeys.part3({ e });
       if (!r3) return;
       const { editKey } = r3;
-      const r4 = wbMenusKeydownPart4({ WB_ACTION_KEYS, WB_TOOL_KEYS, WB_TOOL_SHIFT_KEYS, e, editKey, selectWbTool });
+      const r4 = wbMenusKeys.part4({ WB_ACTION_KEYS, WB_TOOL_KEYS, WB_TOOL_SHIFT_KEYS, e, editKey, selectWbTool });
       if (!r4) return;
     });
     return {};

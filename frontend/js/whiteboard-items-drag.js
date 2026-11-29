@@ -240,5 +240,5 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { renderWbObjectsPart1, renderWbObjectsPart2 });
+  window.wbItemsDrag = { part1: renderWbObjectsPart1, part2: renderWbObjectsPart2 };
 })();

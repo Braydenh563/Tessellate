@@ -252,5 +252,5 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbInitPointerPart9, wbInitPointerPart10 });
+  window.wbPointerMore = { part9: wbInitPointerPart9, part10: wbInitPointerPart10 };
 })();

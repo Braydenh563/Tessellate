@@ -1317,8 +1317,8 @@
   }
 
   function renderWbObjects(canvas, stackRank = wbStackRanks()) {
-    const { objDragMove, objDragStart } = renderWbObjectsPart1();
-    const { objDragEnd } = renderWbObjectsPart2();
+    const { objDragMove, objDragStart } = wbItemsDrag.part1();
+    const { objDragEnd } = wbItemsDrag.part2();
     const { gripDrag, objDrag, resizeDrag } = renderWbObjectsPart3({ objDragEnd, objDragMove, objDragStart });
     const { mapColors, mapFills, mapHidden, mapIndex, objectEnter, objectHeight, objectSelection, wbBuildObjectHandles } = renderWbObjectsPart4({ canvas, objDrag, resizeDrag, stackRank });
     renderWbObjectsPart5({ gripDrag, objectEnter, wbBuildObjectHandles });

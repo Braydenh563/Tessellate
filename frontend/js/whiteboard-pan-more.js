@@ -286,5 +286,5 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbInitPanPart3, wbInitPanPart4 });
+  window.wbPanMore = { part3: wbInitPanPart3, part4: wbInitPanPart4 };
 })();

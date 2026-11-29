@@ -1069,8 +1069,8 @@
     const { port, portEnd, zoomK } = wbInitPointerPart6({ WB_RIGHT_SLOP, boardEl, getLogicalMouse, openCanvasMenu, wbCanvasMenuWanted, wbInitPointerState, wbRightOwns });
     wbInitPointerPart7({ getLogicalMouse, port, portEnd, wbEndMarqueeDrag, zoomK });
     const { wbEndLassoDrag, wbPointInPolygon } = wbInitPointerPart8({ getLogicalMouse, rectsIntersect, wbEndMarqueeDrag, wbEndSelectionDrag, wbInitPointerState });
-    const { wbPastedPictureAddress, wbPictureCap, wbPictureTooBig, wbPlaceImageUrl } = wbInitPointerPart9({ boardEl, getLogicalMouse, wbEndLassoDrag, wbInitPointerState, wbPointInPolygon });
-    wbInitPointerPart10({ getLogicalMouse, wbPastedPictureAddress, wbPictureCap, wbPictureTooBig, wbPlaceImageUrl });
+    const { wbPastedPictureAddress, wbPictureCap, wbPictureTooBig, wbPlaceImageUrl } = wbPointerMore.part9({ boardEl, getLogicalMouse, wbEndLassoDrag, wbInitPointerState, wbPointInPolygon });
+    wbPointerMore.part10({ getLogicalMouse, wbPastedPictureAddress, wbPictureCap, wbPictureTooBig, wbPlaceImageUrl });
     return { getLogicalMouse, zoomK };
   }
 
