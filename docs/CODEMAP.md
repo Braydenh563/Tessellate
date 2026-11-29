@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12530, test files 3382, tests 25513, plan headings 697, app scripts 33, boot scripts 42, script files 438.
+Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12532, test files 3383, tests 25519, plan headings 697, app scripts 33, boot scripts 42, script files 438.
 
 ## Frontend functions (9322)
 
@@ -15807,7 +15807,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12530)
+## Backend modules (12532)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -23081,12 +23081,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_list_goals` | src/tessellate/ai/tools/tool_goals.py:16 |
 | `_undo` | src/tessellate/ai/tools/tool_goals.py:28 |
 
-### src/tessellate/ai/tools/tool_handoff.py (2)
+### src/tessellate/ai/tools/tool_handoff.py (4)
 
 | Name | File:line |
 |---|---|
-| `handoff_event` | src/tessellate/ai/tools/tool_handoff.py:116 |
-| `validate_run_skill` | src/tessellate/ai/tools/tool_handoff.py:20 |
+| `_declared_inputs` | src/tessellate/ai/tools/tool_handoff.py:40 |
+| `_find_runnable_skill` | src/tessellate/ai/tools/tool_handoff.py:20 |
+| `handoff_event` | src/tessellate/ai/tools/tool_handoff.py:123 |
+| `validate_run_skill` | src/tessellate/ai/tools/tool_handoff.py:55 |
 
 ### src/tessellate/ai/tools/tool_learn.py (5)
 
@@ -32026,7 +32028,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25513)
+## Tests (25519)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32379,6 +32381,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_char_board_edit_item.py | 6 |
 | tests/test_char_categories_ai_groups.py | 7 |
 | tests/test_char_jobstore_resume.py | 7 |
+| tests/test_char_run_skill_validate.py | 6 |
 | tests/test_characters_lazy.py | 5 |
 | tests/test_chart_kinds_1114.py | 3 |
 | tests/test_chart_maker_l171.py | 5 |

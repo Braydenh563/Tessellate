@@ -17,22 +17,9 @@ from tessellate.ai.tools.tool_turn import MAX_NAME_ECHO, MAX_SKILL_NAMES, _match
 from tessellate.ai.tools.tool_table import TOOLS
 from tessellate.ai.tools.tool_sets import WRITE_TOOLS
 
-def validate_run_skill(arguments: dict) -> dict:
-    """The skill a run should start on and the values to run it with.
-
-    Resolved against the catalog here rather than trusted, because every way a
-    model can get this wrong is recoverable *if it is told which way*: a name
-    that matches nothing (hand back the names), a required input left blank
-    (name it), an input the skill never declared (drop it silently: an
-    invented key is noise, not an error worth a round).
-
-    The alternative is a run that starts on a guess, and unlike a question, a
-    run changes notes.
-    """
+def _find_runnable_skill(wanted: str) -> dict:
+    """The catalog skill called `wanted`, or the error that says which names exist or why it is held back."""
     catalog = skills.catalog(deps.get_config(), set(TOOLS))
-    wanted = str(arguments.get("name") or "").strip()
-    if not wanted:
-        raise ToolError("run_skill needs the name of a skill to run.")
     skill = _match_skill(catalog, wanted)
     if skill is None:
         known = ", ".join(f"“{item['name']}”" for item in catalog[:MAX_SKILL_NAMES])
@@ -47,8 +34,11 @@ def validate_run_skill(arguments: dict) -> dict:
             f"“{skill['name']}” needs a larger model than the one in use: {held} "
             "Do the job step by step with your tools instead, or say so."
         )
+    return skill
 
-    raw = arguments.get("inputs")
+
+def _declared_inputs(skill: dict, raw) -> dict:  # noqa: ANN001
+    """The values the model passed for inputs the skill declares, stripped and clipped."""
     if isinstance(raw, str):
         # A model that sent the whole object as a JSON string. Free to
         # recover, and the alternative is a run refused for a quoting mistake.
@@ -56,12 +46,29 @@ def validate_run_skill(arguments: dict) -> dict:
             raw = json.loads(raw)
         except ValueError:
             raw = None
+    if not isinstance(raw, dict):
+        return {}
     declared = {item["name"] for item in skill.get("inputs") or []}
-    values = {
-        str(key): str(value or "").strip()[: skills.MAX_INPUT_VALUE]
-        for key, value in (raw or {}).items()
-        if str(key) in declared
-    } if isinstance(raw, dict) else {}
+    return {str(key): str(value or "").strip()[: skills.MAX_INPUT_VALUE] for key, value in raw.items() if str(key) in declared}
+
+
+def validate_run_skill(arguments: dict) -> dict:
+    """The skill a run should start on and the values to run it with.
+
+    Resolved against the catalog here rather than trusted, because every way a
+    model can get this wrong is recoverable *if it is told which way*: a name
+    that matches nothing (hand back the names), a required input left blank
+    (name it), an input the skill never declared (drop it silently: an
+    invented key is noise, not an error worth a round).
+
+    The alternative is a run that starts on a guess, and unlike a question, a
+    run changes notes.
+    """
+    wanted = str(arguments.get("name") or "").strip()
+    if not wanted:
+        raise ToolError("run_skill needs the name of a skill to run.")
+    skill = _find_runnable_skill(wanted)
+    values = _declared_inputs(skill, arguments.get("inputs"))
 
     missing = skills.missing_inputs(skill, values)
     if missing:
