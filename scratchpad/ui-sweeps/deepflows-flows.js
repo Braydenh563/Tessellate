@@ -781,7 +781,9 @@ async function settingsBody(env, toggled) {
         const later = findSw(await switchesHere(env), t);
         //: The two that failed this way (CI, 390 dark) are kept on this device: what the box and the store say.
         const kept = await env.js((id) => ({ box: id ? document.getElementById(id)?.checked : null, suggest: localStorage.getItem('searchSuggest'), keepAudio: localStorage.getItem('captionsKeepAudio') }), t.id || null);
-        stuck.push(`${section}: "${t.label.slice(0, 40)}"${sw ? '' : ' (not found)'} (was ${t.was}, read ${sw && sw.on}, 1.5 s later ${later && later.on}, ${JSON.stringify(kept)})`);
+        //: A late match still fails: a late draw is a bug a user sees, named so (Hub 2026-11-29).
+        const late = later && later.on === t.was ? ' drew late' : '';
+        stuck.push(`${section}: "${t.label.slice(0, 40)}"${sw ? '' : ' (not found)'}${late} (was ${t.was}, read ${sw && sw.on}, 1.5 s later ${later && later.on}, ${JSON.stringify(kept)})`);
       }
     }
   }
