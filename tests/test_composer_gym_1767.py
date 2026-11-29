@@ -105,8 +105,8 @@ def test_connected_notes_in_meta(client, notebook):
 def test_more_button_keeps_focus():
     """(a) Pressing Show more must not focus a folded line (the label took a ring); the button toggles."""
 
-    text = frontend_text("ask-compose.js")
-    more = text[text.index("function digestMore"):text.index("//: The digest's one offer")]
+    text = frontend_text("ask-digest.js")
+    more = text[text.index("function digestMore"):]
     assert ".focus(" not in more and "button.remove()" not in more and "tabIndex" not in more
     assert "Show fewer" in more
 
