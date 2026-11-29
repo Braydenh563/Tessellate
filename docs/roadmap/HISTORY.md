@@ -59206,3 +59206,4 @@ Built blocks moved out of BACKLOG to keep it under its cap; text unchanged.
   original backfill button rather than replacing it, it's a real, working,
   separate capability (reasons for links that already exist) the ask
   didn't say to remove.
+- [x] **L-world-class-844 (PF4, PF5, SH7)** closed on evidence 2026-11-29: PF5 Dashboard-to-Notes 151, 162, 163 ms at 4x (target 600); PF4 not reproducible (history squashed); SH7 not reproduced. N4 and PF10 stay with the wc-next-2 worker.
