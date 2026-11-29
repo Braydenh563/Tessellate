@@ -10855,7 +10855,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbInitMenus` | frontend/js/whiteboard-menus.js:748 |
+| `wbInitMenus` | frontend/js/whiteboard-menus.js:749 |
 | `wbInitMenusPart1` | frontend/js/whiteboard-menus.js:4 |
 | `wbInitMenusPart2` | frontend/js/whiteboard-menus.js:148 |
 | `wbInitMenusPart3` | frontend/js/whiteboard-menus.js:283 |

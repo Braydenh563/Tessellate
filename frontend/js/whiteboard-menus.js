@@ -731,6 +731,7 @@
 
   function wbInitMenusPart5({ WB_ACTION_KEYS, WB_TOOL_KEYS, WB_TOOL_SHIFT_KEYS, selectWbTool, wbSetSpaceHeld }) {
     document.addEventListener("keydown", (e) => {
+      if (typeof e.key !== "string") return;
       const r1 = wbMenusKeydownPart1({ e, selectWbTool, wbSetSpaceHeld });
       if (!r1) return;
       const { mapNode } = r1;
