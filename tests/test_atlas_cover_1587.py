@@ -18,9 +18,8 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
 from tests._css_paths import sheets
-from tests._js_scope import unwrapped, nmb_curve_js
+from tests._js_scope import nmb_curve_js, unwrapped
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
