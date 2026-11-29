@@ -297,7 +297,7 @@ def test_an_import_with_the_door_shut_writes_no_plain_file(signed_in, session):
         got = _import(client, data, {"X-Workspace-ID": other})
         assert got.status_code >= 400
     except sealed_files.SealedLocked:
-        pass
+        pass  # refusing with the door shut is the expected outcome; the assertions below check nothing was written
     new = set(_attachment_files()) - before
     uploads = deps.get_config().uploads_dir
     stray = [p for p in uploads.glob("*") if p not in before and p.read_bytes() == SECRET]

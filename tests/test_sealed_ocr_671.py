@@ -92,7 +92,8 @@ def readers(monkeypatch):
     seen = {"read": [], "ai": []}
 
     def fake(path, choice=""):
-        seen["read"].append(open(path, "rb").read()[:4])
+        with open(path, "rb") as fh:
+            seen["read"].append(fh.read()[:4])
         return SECRET
 
     monkeypatch.setattr(ocr, "extract_text", fake)
