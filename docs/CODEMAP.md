@@ -2,9 +2,9 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9261, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12431, test files 3365, tests 25444, plan headings 697, app scripts 33, boot scripts 42, script files 438.
+Counts: frontend functions 9311, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12431, test files 3366, tests 25445, plan headings 697, app scripts 33, boot scripts 42, script files 438.
 
-## Frontend functions (9261)
+## Frontend functions (9311)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -10041,11 +10041,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbThumbFlush` | frontend/js/whiteboard-interchange.js:1689 |
 | `wbThumbMark` | frontend/js/whiteboard-interchange.js:1683 |
 
-### frontend/js/whiteboard-items.js (25)
+### frontend/js/whiteboard-items.js (36)
 
 | Name | File:line |
 |---|---|
-| `renderWbObjects` | frontend/js/whiteboard-items.js:611 |
+| `renderWbObjects` | frontend/js/whiteboard-items.js:1556 |
+| `renderWbObjectsPart1` | frontend/js/whiteboard-items.js:611 |
+| `renderWbObjectsPart2` | frontend/js/whiteboard-items.js:747 |
+| `renderWbObjectsPart3` | frontend/js/whiteboard-items.js:848 |
+| `renderWbObjectsPart4` | frontend/js/whiteboard-items.js:994 |
+| `renderWbObjectsPart5` | frontend/js/whiteboard-items.js:1315 |
+| `renderWbObjectsPart6` | frontend/js/whiteboard-items.js:1328 |
+| `renderWbObjectsPart7` | frontend/js/whiteboard-items.js:1377 |
+| `renderWbObjectsPart8` | frontend/js/whiteboard-items.js:1502 |
 | `wbApplyMoveRun` | frontend/js/whiteboard-items.js:535 |
 | `wbCardFitHeight` | frontend/js/whiteboard-items.js:210 |
 | `wbCloseOrphanedPopovers` | frontend/js/whiteboard-items.js:19 |
@@ -10056,6 +10064,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbFitToText` | frontend/js/whiteboard-items.js:281 |
 | `wbImageFitHeight` | frontend/js/whiteboard-items.js:256 |
 | `wbMapNodeTakeBack` | frontend/js/whiteboard-items.js:549 |
+| `wbObjectsPassPart1` | frontend/js/whiteboard-items.js:1140 |
+| `wbObjectsPassPart2` | frontend/js/whiteboard-items.js:1155 |
+| `wbObjectsPassPart3` | frontend/js/whiteboard-items.js:1303 |
 | `wbPaintStickyDates` | frontend/js/whiteboard-items.js:563 |
 | `wbResetRotation` | frontend/js/whiteboard-items.js:158 |
 | `wbResizeHandleTitle` | frontend/js/whiteboard-items.js:247 |
@@ -10797,11 +10808,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbTidyNextRight` | frontend/js/whiteboard-map.js:3843 |
 | `wbWireEdgeLabelDrag` | frontend/js/whiteboard-map.js:2621 |
 
-### frontend/js/whiteboard-menus.js (1)
+### frontend/js/whiteboard-menus.js (10)
 
 | Name | File:line |
 |---|---|
-| `wbInitMenus` | frontend/js/whiteboard-menus.js:4 |
+| `wbInitMenus` | frontend/js/whiteboard-menus.js:1026 |
+| `wbInitMenusPart1` | frontend/js/whiteboard-menus.js:4 |
+| `wbInitMenusPart2` | frontend/js/whiteboard-menus.js:148 |
+| `wbInitMenusPart3` | frontend/js/whiteboard-menus.js:283 |
+| `wbInitMenusPart4` | frontend/js/whiteboard-menus.js:429 |
+| `wbInitMenusPart5` | frontend/js/whiteboard-menus.js:1010 |
+| `wbMenusKeydownPart1` | frontend/js/whiteboard-menus.js:469 |
+| `wbMenusKeydownPart2` | frontend/js/whiteboard-menus.js:600 |
+| `wbMenusKeydownPart3` | frontend/js/whiteboard-menus.js:732 |
+| `wbMenusKeydownPart4` | frontend/js/whiteboard-menus.js:864 |
 
 ### frontend/js/whiteboard-navigator.js (15)
 
@@ -10875,11 +10895,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbVoteTargets` | frontend/js/whiteboard-paint.js:203 |
 | `wbVotesAfter` | frontend/js/whiteboard-paint.js:198 |
 
-### frontend/js/whiteboard-pan.js (1)
+### frontend/js/whiteboard-pan.js (9)
 
 | Name | File:line |
 |---|---|
-| `wbInitPan` | frontend/js/whiteboard-pan.js:4 |
+| `wbInitPan` | frontend/js/whiteboard-pan.js:1023 |
+| `wbInitPanPart1` | frontend/js/whiteboard-pan.js:4 |
+| `wbInitPanPart2` | frontend/js/whiteboard-pan.js:147 |
+| `wbInitPanPart3` | frontend/js/whiteboard-pan.js:284 |
+| `wbInitPanPart4` | frontend/js/whiteboard-pan.js:424 |
+| `wbInitPanPart5` | frontend/js/whiteboard-pan.js:567 |
+| `wbInitPanPart6` | frontend/js/whiteboard-pan.js:709 |
+| `wbInitPanPart7` | frontend/js/whiteboard-pan.js:832 |
+| `wbInitPanPart8` | frontend/js/whiteboard-pan.js:970 |
 
 ### frontend/js/whiteboard-pdf.js (11)
 
@@ -10926,11 +10954,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `puText` | frontend/js/whiteboard-plantuml.js:13 |
 | `puWords` | frontend/js/whiteboard-plantuml.js:8 |
 
-### frontend/js/whiteboard-pointer.js (1)
+### frontend/js/whiteboard-pointer.js (11)
 
 | Name | File:line |
 |---|---|
-| `wbInitPointer` | frontend/js/whiteboard-pointer.js:4 |
+| `wbInitPointer` | frontend/js/whiteboard-pointer.js:1312 |
+| `wbInitPointerPart1` | frontend/js/whiteboard-pointer.js:4 |
+| `wbInitPointerPart10` | frontend/js/whiteboard-pointer.js:1193 |
+| `wbInitPointerPart2` | frontend/js/whiteboard-pointer.js:149 |
+| `wbInitPointerPart3` | frontend/js/whiteboard-pointer.js:289 |
+| `wbInitPointerPart4` | frontend/js/whiteboard-pointer.js:420 |
+| `wbInitPointerPart5` | frontend/js/whiteboard-pointer.js:554 |
+| `wbInitPointerPart6` | frontend/js/whiteboard-pointer.js:697 |
+| `wbInitPointerPart7` | frontend/js/whiteboard-pointer.js:840 |
+| `wbInitPointerPart8` | frontend/js/whiteboard-pointer.js:927 |
+| `wbInitPointerPart9` | frontend/js/whiteboard-pointer.js:1063 |
 
 ### frontend/js/whiteboard-present.js (10)
 
@@ -11326,25 +11364,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `useWorkspace` | frontend/js/whiteboard-workspace.js:127 |
 | `workspaceRows` | frontend/js/whiteboard-workspace.js:160 |
 
-### frontend/js/whiteboard.js (56)
+### frontend/js/whiteboard.js (68)
 
 | Name | File:line |
 |---|---|
-| `addBoardToNote` | frontend/js/whiteboard.js:4183 |
-| `dragging` | frontend/js/whiteboard.js:3598 |
+| `addBoardToNote` | frontend/js/whiteboard.js:4239 |
+| `dragging` | frontend/js/whiteboard.js:3654 |
 | `handleWbZoom` | frontend/js/whiteboard.js:601 |
-| `highlighterBlend` | frontend/js/whiteboard.js:4203 |
+| `highlighterBlend` | frontend/js/whiteboard.js:4259 |
 | `initWhiteboard` | frontend/js/whiteboard.js:1937 |
-| `openWhiteboardBoard` | frontend/js/whiteboard.js:3861 |
-| `pickNotesDialog` | frontend/js/whiteboard.js:4095 |
-| `renderWbGestureHints` | frontend/js/whiteboard.js:3964 |
+| `openWhiteboardBoard` | frontend/js/whiteboard.js:3917 |
+| `pickNotesDialog` | frontend/js/whiteboard.js:4151 |
+| `renderWbGestureHints` | frontend/js/whiteboard.js:4020 |
 | `renderWhiteboard` | frontend/js/whiteboard.js:2598 |
 | `renderWhiteboardNow` | frontend/js/whiteboard.js:2572 |
-| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:4020 |
+| `renderWhiteboardPart1` | frontend/js/whiteboard.js:2610 |
+| `renderWhiteboardPart2` | frontend/js/whiteboard.js:2725 |
+| `renderWhiteboardPart3` | frontend/js/whiteboard.js:2821 |
+| `renderWhiteboardPart4` | frontend/js/whiteboard.js:2963 |
+| `renderWhiteboardPart5` | frontend/js/whiteboard.js:3009 |
+| `renderWhiteboardPart6` | frontend/js/whiteboard.js:3020 |
+| `renderWhiteboardPart7` | frontend/js/whiteboard.js:3130 |
+| `renderWhiteboardPart8` | frontend/js/whiteboard.js:3266 |
+| `renderWhiteboardPart9` | frontend/js/whiteboard.js:3413 |
+| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:4076 |
 | `wbAlignTol` | frontend/js/whiteboard.js:987 |
 | `wbApplyZoomTransform` | frontend/js/whiteboard.js:447 |
 | `wbBoardToScreen` | frontend/js/whiteboard.js:528 |
-| `wbCancelBoardTimers` | frontend/js/whiteboard.js:3840 |
+| `wbCancelBoardTimers` | frontend/js/whiteboard.js:3896 |
 | `wbCanvasOrigin` | frontend/js/whiteboard.js:510 |
 | `wbCanvasOriginRect` | frontend/js/whiteboard.js:478 |
 | `wbCardMoreNeeded` | frontend/js/whiteboard.js:364 |
@@ -11360,13 +11407,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbGuideBoxes` | frontend/js/whiteboard.js:1024 |
 | `wbInvZoomRules` | frontend/js/whiteboard.js:946 |
 | `wbIsBareCanvas` | frontend/js/whiteboard.js:189 |
-| `wbLeaveFullscreen` | frontend/js/whiteboard.js:3825 |
+| `wbLeaveFullscreen` | frontend/js/whiteboard.js:3881 |
 | `wbMarkMoving` | frontend/js/whiteboard.js:592 |
 | `wbMultiKey` | frontend/js/whiteboard.js:1407 |
 | `wbPublishInvZoom` | frontend/js/whiteboard.js:921 |
 | `wbRefreshHighlighterBlend` | frontend/js/whiteboard.js:1232 |
 | `wbRefreshRaster` | frontend/js/whiteboard.js:912 |
 | `wbRememberBoardView` | frontend/js/whiteboard.js:1509 |
+| `wbRenderPassPart1` | frontend/js/whiteboard.js:3447 |
+| `wbRenderPassPart2` | frontend/js/whiteboard.js:3592 |
 | `wbRotatedBounds` | frontend/js/whiteboard.js:995 |
 | `wbRoundedPathD` | frontend/js/whiteboard.js:1285 |
 | `wbSaveExpandedNodes` | frontend/js/whiteboard.js:311 |
@@ -11375,9 +11424,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbScreenToBoard` | frontend/js/whiteboard.js:501 |
 | `wbShapeAt` | frontend/js/whiteboard.js:1147 |
 | `wbShapePoly` | frontend/js/whiteboard.js:1148 |
-| `wbShowBoardsLanding` | frontend/js/whiteboard.js:3788 |
-| `wbShowCanvasView` | frontend/js/whiteboard.js:3775 |
+| `wbShowBoardsLanding` | frontend/js/whiteboard.js:3844 |
+| `wbShowCanvasView` | frontend/js/whiteboard.js:3831 |
 | `wbShowZoomLevel` | frontend/js/whiteboard.js:658 |
+| `wbSketchDragMove` | frontend/js/whiteboard.js:2656 |
 | `wbSnap` | frontend/js/whiteboard.js:970 |
 | `wbSnapOn` | frontend/js/whiteboard.js:957 |
 | `wbStartPanShield` | frontend/js/whiteboard.js:562 |
@@ -31856,7 +31906,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25444)
+## Tests (25445)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32186,6 +32236,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_card_button_names_n17.py | 2 |
 | tests/test_card_links_line_95.py | 3 |
 | tests/test_card_open_ring_bs1.py | 2 |
+| tests/test_carve_js.py | 1 |
 | tests/test_casual_acts_1507.py | 7 |
 | tests/test_catalogue_reveal.py | 7 |
 | tests/test_catalogue_sliced_1108.py | 5 |

@@ -22,14 +22,15 @@ import re
 
 def render_sketches() -> str:
     text = frontend_text("whiteboard.js")
-    start = text.index("sketchUpdate.each(function(d) {")
+    #: The per-sketch body moved to `wbRenderPassPart1` (L-whiteboard-78); its skip is a `return null`.
+    start = text.index("function wbRenderPassPart1(")
     return text[start : start + 1800]
 
 
 def test_a_stroke_has_a_paint_key_and_a_skip():
     body = render_sketches()
     assert "strokePaintKey(d)" in body
-    assert "return;" in body.split("let pathData = d.data;")[0]
+    assert "return null;" in body.split("wbRenderPassState.pathData = d.data;")[0]
 
 
 def test_the_key_keeps_the_pen_and_highlighter_branch_with_ink_and_mode():
@@ -46,5 +47,5 @@ def test_the_key_keeps_the_pen_and_highlighter_branch_with_ink_and_mode():
 
 def test_a_moved_live_path_is_not_skipped():
     body = render_sketches()
-    skip = body.split("let pathData = d.data;")[0]
+    skip = body.split("wbRenderPassState.pathData = d.data;")[0]
     assert re.search(r'getAttribute\("d"\)', skip), "the skip must compare the drawn path"

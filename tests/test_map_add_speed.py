@@ -11,7 +11,7 @@ rather than being noticed as "the map is slow again".
 
 from __future__ import annotations
 
-from tests._app_js import frontend_text
+from tests._app_js import carved_body, frontend_text
 import re
 from pathlib import Path
 
@@ -163,7 +163,7 @@ def test_each_fallback_runs_the_whole_render_exactly_once():
 
 
 def test_the_new_topic_is_editable_before_the_measure_read():
-    body = _body(WB_JS, "function renderWbObjects(")
+    body = carved_body(WB_JS, "renderWbObjects", "wbObjectsPass")
     set_at = body.index("wbBeginTextEdit(typing, undefined, true)")
     assert "wbAddGate.renderHold?.editId === d.id" in body
     assert set_at < body.index("const h = this.offsetHeight")
