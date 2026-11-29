@@ -267,3 +267,39 @@ def image_rows(db: Session) -> list[tuple[int, int | None, str]]:
             .order_by(WhiteboardObject.id)
         ).all()
     )
+
+
+def objects_by_id(db: Session, board_id: int | None) -> list[WhiteboardObject]:
+    """Every object on the board, by id (the order the canvas walks them in)."""
+    where = WhiteboardObject.board_id.is_(None) if board_id is None else WhiteboardObject.board_id == board_id
+    return list(db.scalars(select(WhiteboardObject).where(where).order_by(WhiteboardObject.id)))
+
+
+def board_stamps(db: Session, board_id: int | None) -> list[tuple[int, str]]:
+    """(count, latest update) of the cards, sketches and objects, then of the cards' notes, on one board."""
+
+    def on(model):  # noqa: ANN001, ANN202
+        return model.board_id.is_(None) if board_id is None else model.board_id == board_id
+
+    stamps = []
+    for model in (WhiteboardNode, WhiteboardSketch, WhiteboardObject):
+        row = db.execute(select(func.count(), func.max(model.updated_at)).where(on(model))).one()
+        stamps.append((row[0], str(row[1])))
+    cards = db.execute(
+        select(func.count(), func.max(Entry.updated_at))
+        .select_from(WhiteboardNode)
+        .join(Entry, Entry.id == WhiteboardNode.entry_id)
+        .where(on(WhiteboardNode))
+    ).one()
+    stamps.append((cards[0], str(cards[1])))
+    return stamps
+
+
+def card_notes(db: Session, board_id: int | None) -> list[Entry]:
+    """The notes behind a board's cards, in card order."""
+    where = WhiteboardNode.board_id.is_(None) if board_id is None else WhiteboardNode.board_id == board_id
+    return list(
+        db.scalars(
+            select(Entry).join(WhiteboardNode, WhiteboardNode.entry_id == Entry.id).where(where).order_by(WhiteboardNode.id)
+        )
+    )
