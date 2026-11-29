@@ -1988,6 +1988,14 @@ button.scroll-row-arrow[hidden] {
     linear-gradient(var(--accent-soft), var(--accent-soft)),
     var(--modal-bg-opaque);
 }
+/* The Library's sections are their own scrollers and carry
+   `scroll-padding-block: var(--ring-room)` (08-consistency.css), which
+   Chromium also takes off a sticky box's inset: `top: 0` parked the bar 4px
+   low with the list showing in the gap above it (selstick.js, L-world-class-401,
+   y 109.6 against a scroller edge at 105.6). The bar takes the room back. */
+.library-view-section .selectbar {
+  top: calc(var(--selectbar-top) - var(--ring-room));
+}
 /* The bar that stops below the Notes sub-tab strip. `--notes-sticky-top` is
    written onto this page by `initNotesSubtabHeightToken` (phone-shell.js) and carries
    the strip's measured height plus its bottom margin; the `0px` that stylesheet
