@@ -87,4 +87,4 @@ TRANSLATE_PAIR_EXTRA: dict[str, str] = {
 
 
 #: Names other modules and tests read through this one (a re-export is not an unused import).
-__all__ = ['_TRANSLATE_BASE', '_TRANSLATE_PAIRS']
+__all__ = ['_TRANSLATE_BASE', '_TRANSLATE_PAIRS', 'TRANSLATE_PAIR_EXTRA']
