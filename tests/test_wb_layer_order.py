@@ -91,7 +91,7 @@ def test_an_empty_layer_says_so_and_changes_nothing():
 
 
 def test_the_layer_menu_the_bundle_and_the_help_agree():
-    library = script_file_text("whiteboard-library.js")
+    library = frontend_text("whiteboard-library.js")
     menu = library[library.index("function wbNamedLayerMenu(") :]
     menu = menu[: menu.index("\n}\n")]
     assert "...wbFmtState.layersMore.rows(layer)," in menu
