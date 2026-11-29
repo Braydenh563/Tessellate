@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Architecture lints (L-world-class-905, 906, 909, 910, 911): no function under `src` is over 150 lines (the seed is empty; was K25); schema DDL (`create_all`, CREATE, ALTER, DROP) is written only by `core/database.py`, `database_manager.py`, `database_indexes.py` and `search/index.py`, so the L794 keep-both rule cannot grow a third path; a thread, pool or timer starts only in `core/jobs.py` and seven named exceptions; the composer never imports the api and its edge (60 outside importers, 63 modules reached, 63 dependencies) may only fall; file-size caps sit 2 percent over each length instead of a tenth (20,143 lines of slack to 4,465).
+- Frontend scope cap lowered to the measured 6,659 names (L-world-class-908; 32 of slack).
 - Chat: a sentence the model cites by its `[Sn]` id that the similarity pass also grounded keeps the cited mark, instead of being dropped as a duplicate
 - Import: an XMind file whose zip header understates its map is refused in words instead of a server error, and the map is read with a bound whatever the header says (L-general-75).
 - Chat: a stream step still running in its thread when the browser goes is stopped and waited for before a reset, a backup restore or a quit closes the database; it used to query a disposed SQLite engine and crash the process (L-world-class-892).
