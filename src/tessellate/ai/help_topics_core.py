@@ -147,7 +147,7 @@ HELP_TOPICS: list[dict] = [
         "body": (
             "The Graph tab shows notes as a force-directed map, links and threads "
             "drawn between them, plus optional AI similarity lines. Search "
-            "highlights matches, dragging rearranges, and the legend toggles "
+            "highlights matches (a screen reader finds them in a hidden list), dragging rearranges, and the legend toggles "
             "categories on and off. Mind maps (drawn by you, not the "
             "automatic graph) are made and managed from the Library. A mind "
             "map's topics are notes, kept out of Notes and Recently added; a "

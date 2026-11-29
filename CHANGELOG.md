@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The map's search keeps a visually hidden list of the matching notes for screen readers, one item per highlighted note (L-world-class-901).
 - The companion now checks the point under its face when it settles and steps off a control it covers, still, under reduced motion (L-world-class-900).
 - Map task box and note mark (17px and 16px) carry a 24px transparent hit area on `::after` (L-world-class-899): it reaches 4px past each side, under the 6px cap and 4px short of the topic's text; measured elementFromPoint hits the mark 4px beyond its edge (task 17x17, note 16x16 before: 3px beyond hit the body), and a double click on the topic text just right of the task box still starts editing without touching the task.
 - Map collapse, add and ref buttons stay 24px on screen at a zoomed-out fit (L-world-class-898): already counter-scaled by `--wb-inv-zoom` (U5, INBOX 1450); re-measured 24px at 50%, 28px at 100%, 35px at 200% in four layouts, tests/test_wb_board_1028.py guards it; the 13px report did not reproduce, and the far-zoom (under 50%) add stays 20px by design (L360).
