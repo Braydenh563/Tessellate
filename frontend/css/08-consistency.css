@@ -3051,25 +3051,24 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   .library-card {
     position: relative;
   }
-  /* **Beside the ⋯, never on it.** This corner was the ⋯ menu's corner too
-     (`.menu-wrap.library-card-menu`, the same `top` and `right`), so the
-     tick, at `z-index: 1`, sat exactly on the menu button: measured at 1440,
-     `elementsFromPoint` at the ⋯'s centre answered the tick first on every
-     card, a press on ⋯ ticked the card instead of opening its menu, and on
-     hover the two drew over each other. Found by the guided tour, whose
-     "a card's menu" step judged the button covered. The title keeps room for
-     both, reserved rather than taken. */
-  .library-card .library-card-top {
-    padding-right: calc(var(--space-8) + var(--target-min) + var(--space-2));
-  }
+  /* **On the left, over the icon, where Tab meets it first** (L-world-class-896).
+     The tick is first in the card's Tab order but sat at its right, ahead of a
+     title at the left (measured at 1093: tick x 293, title x 48). It now takes
+     the icon's place on the left, in Cards and in Rows, and the icon steps
+     aside while the tick shows, so nothing moves and the ⋯ keeps its corner. */
   .library-card .library-card-tick {
     position: absolute;
     top: var(--space-3);
-    right: calc(var(--space-3) + var(--target-min) + var(--space-2));
+    left: var(--space-3);
     margin: 0;
     z-index: 1;
     opacity: 0;
     transition: opacity var(--ui-fast) var(--ease-out);
+  }
+  .library-card:is(:hover, :focus-within) .library-card-tick ~ .library-card-icon,
+  .library-card .library-card-tick:checked ~ .library-card-icon,
+  .library-grid.is-choosing .library-card-tick ~ .library-card-icon {
+    opacity: 0;
   }
   /* `.is-choosing` rather than a `:has()` on a checked tick
      (libtl-0926): with the `:has()`, every card that landed while scrolling
@@ -5620,19 +5619,11 @@ input[type="file"]:active::file-selector-button {
   margin-top: 0;
 }
 /* --- the selection tick in Rows (INBOX 426 z, image 91) ---------------------
-   The tick's corner (top right, one ⋯ in from the edge) is the grid card's
-   corner. In Rows the ⋯ sits in the flow at the row's end and the date
-   right-aligned before it, so the tick landed on "2 weeks ago" and against
-   the ⋯ with no gap. In Rows it is centred on the row, a `--space-2` gap
-   before the ⋯, and the date track leaves it the room. */
+   Centred on the row, at the left over the icon (L-world-class-896). */
 @media (hover: hover) {
   .library-list .library-card .library-card-tick {
     top: 50%;
     translate: 0 -50%;
-    right: calc(var(--space-5) + var(--target-min) + var(--space-2));
-  }
-  .library-list .library-card:has(.library-card-tick) > .library-card-meta {
-    padding-right: calc(1.5rem + var(--space-2));
   }
 }
 /* **Atlas in the guide's head is an avatar, sized to the title beside it**

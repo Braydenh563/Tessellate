@@ -2362,6 +2362,24 @@ function graphSearchRefresh(query) {
   const box = $("graph-search-count");
   const text = !query || (graphPhrase.waiting && !found.list.length) ? "" : graphSearchCountText(found.list.length);
   if (box && box.textContent !== text) box.textContent = text;
+  //: The matches as a visually hidden list (L-world-class-901): the map is a
+  //: canvas, so a screen reader gets the notes it lights from here. Rebuilt only
+  //: when the match set changes (`found.list` is a new array whenever it is
+  //: recomputed), empty and `hidden` with no search.
+  const list = $("graph-search-list");
+  const items = query ? found.list : [];
+  if (list && list._src !== items) {
+    list._src = items;
+    list.replaceChildren(
+      ...items.map((n) => {
+        const li = document.createElement("li");
+        li.dataset.id = String(n.id);
+        li.textContent = n.preview || "Untitled note";
+        return li;
+      })
+    );
+    list.hidden = !items.length;
+  }
   return found;
 }
 
