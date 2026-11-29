@@ -1264,7 +1264,7 @@
   //: some presses (panel-movable.js). Not modal (moved, docked, minimised) means no backdrop and no
   //: close. Kept open: `data-keep-open` (a key shown once), and a dialog someone has typed into, so
   //: an unsaved name or note is never lost to a stray click; Escape and the Close button still work.
-  (() => {
+  if (typeof window !== "undefined" && window.addEventListener) (() => {
     const DIALOG_TEXT_SKIP = new Set(["search", "checkbox", "radio", "range", "color", "file", "hidden", "button", "submit"]);
     function dialogPressOutside(e) {
       const d = e.target;
