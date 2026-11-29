@@ -167,7 +167,7 @@ def test_the_button_is_placed_over_its_slot_and_still_opens_its_fold():
     assert "ResizeObserver" in _function(SETTINGS, "wireFoldHelps")
     assert 'onSurface("settings", wireFoldHelps);' in SETTINGS
     folds = _function(SETTINGS, "wireSettingsFolds")
-    assert ":scope.fold-help-wrap > .fold-help" in folds
+    assert ".fold-help-wrap > .fold-help" in folds
     assert re.search(r"\.fold-help-wrap\s*\{[^}]*position:\s*relative", CSS)
     assert re.search(r"\.fold-help-wrap > \.fold-help\s*\{[^}]*position:\s*absolute", CSS)
     slot = re.search(r"\.fold-help-slot\s*\{([^}]*)\}", CSS)

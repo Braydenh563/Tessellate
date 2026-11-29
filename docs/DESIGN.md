@@ -1354,21 +1354,26 @@ poses, `--glide-*`), or values the literal ratchets keep out of the rules. Lints
 
 ### Layers: no new literal (decision 12)
 
-The decision's scale (`--layer-raised` 2, `--layer-sticky` 10, `--layer-dock`
-20, `--layer-popover` 40, `--layer-sheet` 50, `--layer-modal` 60,
-`--layer-toast` 70, `--layer-lock` 80) is not substituted yet: 115 literal
-z-indexes above 2 hold 49 distinct values from 3 to 100000, about thirty of
-them global layers, and folding them into eight changes what stacks over
-what (the lock screen is 50 today, under the toasts). The order map is in
-LEDGER.md (git history: grammar57-1011.md); until it lands the count only falls.
-Lint: `test_no_new_literal_layer` (`Z_LITERALS_LEFT`).
+One scale, declared only in `00-tokens-shell.css :root` (`--layer-raised` 2
+now; `--layer-sticky` 10, `--layer-dock` 20, `--layer-popover` 40,
+`--layer-sheet` 50, `--layer-modal` 60, `--layer-toast` 70, `--layer-lock` 80
+as each is first read, since an unread token fails the token lint). A
+component writes `var(--layer-*)` or `calc(var(--layer-*) +/- 1|2)`, never a
+number above 2; a step above 2 over a token is a new role token in the token
+block. 105 literals above 2 are left (the root remap, the board chrome and the
+graph card wait on the stacking-context sweep in the LEDGER rows); the count
+only falls. Lints: `test_no_new_literal_layer` (`Z_LITERALS_LEFT`),
+`test_layer_tokens_live_in_the_token_block`.
 
 ### Shadows are the elevation tokens and the focus ring (decision 13)
 
 An outer, blurred shadow is `--shadow-sm`, `--shadow-md` (`--glass-shadow`)
 or `--shadow-lg`; an inset edge or a spread-only ring is not elevation and is
-not counted. 19 hand-written drop shadows are left, each a different blur
-that a token would visibly change; they only fall. Lint:
+not counted. 3 hand-written drop shadows are left (`.lightbox img`, the
+board's drawn glow, the laser dot), each a different blur that a token would
+visibly change; a scroll-edge fall-off, the tour spot glow and a reversed
+hairline are `--shadow-scroll-edge`, `--shadow-spot-glow`, `--shadow-hair-up`.
+They only fall. Lint:
 `test_a_drop_shadow_is_an_elevation_token` (`DROP_SHADOWS_LEFT`).
 
 ### `!important` only falls (decision 16)

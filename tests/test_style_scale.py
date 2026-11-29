@@ -844,12 +844,7 @@ CIRCLE_ALLOWED = re.compile(
 #: Left at 50% by Brief 57, each a round control `PILL_CONTROLS` (test_ui_recipes)
 #: does not let be a capsule; 13c decides whether they stay round. Only shrinks.
 CIRCLES_LEFT = {
-    ".agent-steps:has(> :nth-child(2))>.agent-step::before": "the step dot on the agent's rail",
-    ".agent-steps:has(> :nth-child(2))>.tool-chip::before": "the step dot on a tool chip",
-    ".agent-steps:has(> :nth-child(2))>.tool-confirm::before": "the step dot on a confirmation",
     ".wb-tool-group button": "the board's round tool buttons",
-    ".entry-meta.note-meta > .chip.category::before": "the category dot on a note's chip",
-    ".timeline-row-meta > .chip.category::before": "the category dot on a timeline row",
 }
 
 
@@ -983,7 +978,25 @@ def test_every_declared_token_is_read():
 #: from 3 to 100000, about thirty of them global layers). The decision's scale
 #: (`--layer-raised` 2 to `--layer-lock` 80) folds them in with an order map
 #: (agent-remaining/grammar57-1011.md); until then the count may only fall.
-Z_LITERALS_LEFT = 115
+Z_LITERALS_LEFT = 105
+
+
+def test_layer_tokens_live_in_the_token_block():
+    """`--layer-*` is the one scale (docs/DESIGN.md, Layers); a second place
+    declaring a step is a second scale. Components read `var(--layer-*)`, with
+    at most `calc(... +/- 1|2)` on it."""
+    from tests._css_paths import CSS_DIR
+
+    stray = []
+    for p in sorted(CSS_DIR.glob("*.css")):
+        if p.name == "00-tokens-shell.css":
+            continue
+        text = re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S)
+        stray += [f"{p.name}: {m}" for m in re.findall(r"(?:^|[;{\s])(--layer-[\w-]+)\s*:", text)]
+    assert not stray, f"--layer-* declared outside 00-tokens-shell.css: {stray}"
+    text = _stylesheet()
+    for v in re.findall(r"\bz-index\s*:\s*calc\(\s*var\(--layer-[\w-]+\)\s*([+-])\s*(\d+)\s*\)", text):
+        assert int(v[1]) in (1, 2), f"layer offset {v[0]}{v[1]}: only +/- 1 or 2 on a component (token block takes more)"
 
 
 def test_no_new_literal_layer():
@@ -1004,8 +1017,11 @@ def test_no_new_literal_layer():
 #: Outer, blurred shadows written by hand instead of `--shadow-sm`, `--shadow-md`
 #: (`--glass-shadow`) or `--shadow-lg`. Inset edges and spread-only rings are
 #: not elevation and are not counted. 19 when Brief 57 measured, 7 after the
-#: 13a shadow pass (the hairline and accent-glow tokens); may only fall.
-DROP_SHADOWS_LEFT = 7
+#: 13a shadow pass (the hairline and accent-glow tokens), 3 after the scroll-edge,
+#: tour-spot and reversed-hairline tokens. Left: `.lightbox img` (a dark scrim,
+#: `--shadow-lg` is near but not equal), the board's drawn glow and the laser dot
+#: (drawn content, not elevation); may only fall.
+DROP_SHADOWS_LEFT = 3
 _SHADOW_LEN = r"(?:-?\d*\.?\d+(?:px|rem|em)?|var\(--[\w-]+\)|calc\((?:[^()]|\([^()]*\))*\))"
 
 

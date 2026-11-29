@@ -5831,7 +5831,7 @@ select {
 #settings-modal .settings-section > .dock {
   position: sticky;
   top: 0;
-  z-index: 3;
+  z-index: calc(var(--layer-raised) + 1);
   background: var(--modal-bg-opaque);
 }
 /* The title keeps its width and the strip starts beside it, wrapping under it
@@ -6107,7 +6107,7 @@ select {
   flex: 0 0 auto;
   width: 0.5em;
   height: 0.5em;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--category-dot);
 }
 

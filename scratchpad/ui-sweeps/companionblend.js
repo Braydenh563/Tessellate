@@ -13,7 +13,7 @@
 // off; it is never drawn, and its box jumps the frame the act's rule goes
 // (18px at a cut), so it is not a part. Measured under CPU load: the old red
 // was that probe, not the drawn arm.
-// After the five listed acts, CUTS (default 0; 50 is the pin, open: LEDGER L-ui-modernisation-207) more cuts run: act and phase from
+// After the five listed acts, CUTS (default 0; 50 is the pin, open: LEDGER L-ui-modernisation-241) more cuts run: act and phase from
 // a seeded generator (SEED, 1), each held to the same rule, at 20 to 95 percent
 // of the act (before that the arm has not started: the act's own fastest is
 // about 0 and the rule has nothing to compare with).

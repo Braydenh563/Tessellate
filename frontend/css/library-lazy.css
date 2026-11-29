@@ -4941,7 +4941,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   right: auto;
   bottom: calc(var(--space-5) * -1);
   display: flex;
-  z-index: 4;
+  z-index: calc(var(--layer-raised) + 2);
 }
 
 .wb-map-actions:where(:not(.wb-clone-grip, .wb-link-waypoint-add)) {
@@ -6012,7 +6012,7 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
      order -- reported as the tick showing in the filetype view and not the
      preview view. Only a PDF has a page render, which is why .md/.txt rows
      never showed it. */
-  z-index: 3;
+  z-index: calc(var(--layer-raised) + 1);
   align-self: start;
   width: auto;
   margin: var(--space-1);
@@ -9503,7 +9503,7 @@ body.printing-doc #doc-preview p,
   height: var(--space-6);
   border-top-left-radius: var(--radius-sm);
   background: linear-gradient(to top left, var(--wb-board-bg) 50%, color-mix(in srgb, var(--wb-paper) 78%, black) 50%);
-  box-shadow: -1px -1px 2px rgb(0 0 0 / 0.12);
+  box-shadow: var(--shadow-hair-up);
   pointer-events: none;
 }
 
@@ -9531,15 +9531,14 @@ body.printing-doc #doc-preview p,
    07-whiteboard-misc.css's own `.wb-map-node`, so this radius is the one a
    topic with no shape draws; every other shape's rule is more specific. */
 .wb-map-node {
-  --wb-map-rounded: max(var(--radius-md), var(--space-2));
   /* The topic effect's shadow: its own, not the glass shadow, which a look
      with glass off draws faintly or not at all. */
   --wb-map-lift: 0 1px 3px rgb(0 0 0 / 0.14), 0 8px 18px -6px rgb(0 0 0 / 0.3);
-  border-radius: var(--wb-map-rounded);
+  border-radius: max(var(--radius-md), var(--space-2));
 }
 
 .wb-map-node[data-shape="rounded"] {
-  border-radius: var(--wb-map-rounded);
+  border-radius: max(var(--radius-md), var(--space-2));
 }
 
 /* **Topic effects** (MINDMAP_PLAN §14.4; the owner, 2026-10-10: "I want

@@ -5690,7 +5690,7 @@ input.doc-title-input:focus-visible {
   box-shadow:
     0 0 0 2px var(--accent) inset,
     0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent),
-    0 0 var(--space-4) color-mix(in srgb, var(--accent) 35%, transparent);
+    var(--shadow-spot-glow);
   /* The cut-out never takes a press: the four `.tour-block-panel`s above are
      what stop the page being used mid-step, and a spot that swallowed presses
      would put a dead rectangle over the control it is pointing at. */

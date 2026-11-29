@@ -158,8 +158,6 @@ select optgroup {
   --wb-grid-offset-x: 0;
   --wb-grid-offset-y: 0;
   --wb-bg-image: none;
-  --wb-bg-image-size: cover;
-  --wb-bg-image-repeat: no-repeat;
   --border-style: solid;
   --shadow-intensity: 0.05;
   /* **What the shadow slider means** (DESIGN.md, "Elevation", op4-1005):
@@ -807,6 +805,14 @@ select optgroup {
   --shadow-hair-md: 0 1px 2px rgba(0, 0, 0, 0.18);
   --shadow-hair-lg: 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow-accent-glow: 0 2px 10px color-mix(in srgb, var(--accent) 25%, transparent);
+  --shadow-spot-glow: 0 0 var(--space-4) color-mix(in srgb, var(--accent) 35%, transparent);
+  --shadow-hair-up: -1px -1px 2px rgb(0 0 0 / 0.12);
+  /* Layers (docs/DESIGN.md, Layers). One scale, declared only here: a component
+     reads `var(--layer-*)` or `calc(var(--layer-*) +/- 1|2)`, never a number above 2.
+     The scale (sticky 10, dock 20, popover 40, sheet 50, modal 60, toast 70, lock 80)
+     takes a step in the commit that first reads it, since a token nothing reads
+     fails `test_every_declared_token_is_read`. */
+  --layer-raised: 2;
   /* The sketch/whiteboard surface set. */
   --sw-card: var(--card);
   --sw-border: var(--border);
