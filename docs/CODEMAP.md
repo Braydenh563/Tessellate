@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9155, frontend ids 2868, CSS sections 528, backend routes 742, backend modules 11704, test files 3147, tests 24353, plan headings 700, app scripts 32, boot scripts 41, script files 415.
+Counts: frontend functions 9155, frontend ids 2868, CSS sections 528, backend routes 742, backend modules 11704, test files 3148, tests 24355, plan headings 700, app scripts 32, boot scripts 41, script files 415.
 
 ## Frontend functions (9155)
 
@@ -30514,7 +30514,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24353)
+## Tests (24355)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -31689,6 +31689,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_documents_row_patch.py | 4 |
 | tests/test_documents_undo_acts.py | 7 |
 | tests/test_documents_view_order_1111.py | 2 |
+| tests/test_documents_view_waits_for_bundle_setdocview.py | 2 |
 | tests/test_docux_1028.py | 6 |
 | tests/test_docview.py | 28 |
 | tests/test_docview_import.py | 7 |
