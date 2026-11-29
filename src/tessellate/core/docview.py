@@ -201,6 +201,7 @@ class _HtmlToMarkdown(HTMLParser):
     #: carry no text in any case.
     _DROP = {"script", "style", "head", "noscript", "svg", "iframe"}
     _BLOCK = {"p", "div", "section", "article", "header", "footer", "main", "br", "tr"}
+    _MARKS = {"strong": "**", "b": "**", "em": "*", "i": "*", "code": "`"}
     _HEADINGS = {"h1": 1, "h2": 2, "h3": 3, "h4": 4, "h5": 5, "h6": 6}
 
     def __init__(self) -> None:
@@ -229,28 +230,30 @@ class _HtmlToMarkdown(HTMLParser):
         elif tag == "blockquote":
             self._break(2)
             self.out.append("> ")
-        elif tag in {"strong", "b"}:
-            self.out.append("**")
-        elif tag in {"em", "i"}:
-            self.out.append("*")
-        elif tag == "code":
-            self.out.append("`")
+        elif tag in self._MARKS:
+            self.out.append(self._MARKS[tag])
         elif tag == "a":
-            href = dict(attrs).get("href") or ""
-            #: Only an address a markdown reader can follow. `javascript:` and
-            #: `data:` in a link are exactly what this app's own
-            #: `test_markdown_link_schemes.py` exists to keep out of its text.
-            self._href = href if href[:5] in {"http:", "https", "mailt", "/"} or href.startswith("#") else ""
-            if self._href:
-                self.out.append("[")
-                self._link_start = len(self.out)
+            self._open_link(attrs)
         elif tag == "img":
-            values = dict(attrs)
-            src = values.get("src") or ""
-            if src and not src.startswith("data:"):
-                self.out.append(f"![{values.get('alt') or 'image'}]({src})")
+            self._image(attrs)
         elif tag in self._BLOCK:
             self._break(2 if tag != "br" else 1)
+
+    def _image(self, attrs) -> None:
+        values = dict(attrs)
+        src = values.get("src") or ""
+        if src and not src.startswith("data:"):
+            self.out.append(f"![{values.get('alt') or 'image'}]({src})")
+
+    def _open_link(self, attrs) -> None:
+        href = dict(attrs).get("href") or ""
+        #: Only an address a markdown reader can follow. `javascript:` and
+        #: `data:` in a link are exactly what this app's own
+        #: `test_markdown_link_schemes.py` exists to keep out of its text.
+        self._href = href if href[:5] in {"http:", "https", "mailt", "/"} or href.startswith("#") else ""
+        if self._href:
+            self.out.append("[")
+            self._link_start = len(self.out)
 
     def handle_endtag(self, tag: str) -> None:
         if tag in self._DROP:
