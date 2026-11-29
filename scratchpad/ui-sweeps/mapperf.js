@@ -453,6 +453,10 @@ const r1 = (x) => Math.round(x * 10) / 10;
       return { frames, moved, size: pt.size };
     };
     const plain = await branchDrag();
+    // L-mindmap-20: the inside lines a drop leaves on its translate are drawn once the page is idle.
+    await page.waitForTimeout(2000);
+    const heldLeft = await page.evaluate(() => document.querySelectorAll(".wb-map-edge-group[transform]").length);
+    check(`${n}: no inside line is left on the drop's translate`, heldLeft === 0, `${heldLeft} left after 2s`);
     const links = process.env.LINKS === undefined ? 300 : Number(process.env.LINKS);
     const madeLinks = await page.evaluate(async (count) => {
       const topics = (wbState.objects || []).filter((o) => o.kind === "topic");
