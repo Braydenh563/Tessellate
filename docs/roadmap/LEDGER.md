@@ -17,11 +17,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 14 | 0 | 0 | 0 | 14 |
+| ui-modernisation | 0 | 13 | 0 | 0 | 0 | 13 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 169 | 55 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 185 | 59 | 0 | 70 | 374 |
+| all | 130 | 184 | 59 | 0 | 70 | 373 |
 
 ## graph
 
@@ -39,7 +39,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-202** `ui-modernisation` open, M: Re-render the desk frames from the merged code: the 122 PNGs are the base's, ours' 8 added frames kept; re-shoot so both sides' poses come from one renderer. From merge #230 into #224. Owner decided 2026-11-29: the sprite cap (test_overlay_sprites) goes to 1.6 MB for the merged set of 1,553,110 bytes; the re-render should bring it back under 1.5 MB.
-- [ ] **L-ui-modernisation-204** `ui-modernisation` open, M: The live companion harness fails on the merged boot of lib.js: find what un-glues the follow loop and restore the six measures. From hub 2026-11-29, after the merge of #230. Evidence: test_companion_live_1114 (a base test) passes on the base 478ce7ac3 and on the merge with the base's lib.js; with ours (boot waits for ready, not a fixed 3 s; update and semantic answered through the API) the follow loop never stays glued (perched false, 4 runs), and the throws step (296, 328 reads in a frame, cap 3) or the click (0 setAtlasMood calls) fails by turns. Tried: a 3 s settle in _companion_live.js (follow, throws still red); SEMANTIC_ASK=1 (follow, click red).
 - [ ] **L-ui-modernisation-205** `ui-modernisation` open, S: test_companion_live_1114 follow windows run unpinned: glue the figure on a real panel edge (spot.edge top/under/side) and save it as the user's spot, as a drag does, then drop the nmb.pinned lines. From hub 2026-11-29, live_1114 pin question. Evidence: unpinned at a harness mid-panel point saved via nameMarkBuddyKeepSpots: perched False, throws reads 328; nameMarkBuddySpotFor saves an edge-less spot as open air (no sel), so no glue
 - [ ] **L-ui-modernisation-206** `ui-modernisation` open, L: Settings body as per-pane templates. From UI_MODERNISATION_PLAN.md:1298 (W34 gap5, perfset-1108). Evidence: settings-body.js is one template of 2,700 nodes; settings-models.js:327,440 attach 96 listeners per open; not verified built 2026-11-29
 - [ ] **L-ui-modernisation-207** `ui-modernisation` open, L: Style cost of the 3.5 MB sheet on tab clicks. From UI_MODERNISATION_PLAN.md:1299 (W34 gap5). Evidence: Tab clicks 32 to 112 ms of script in 142 to 551 ms frames against 678 :has( selectors; not re-measured 2026-11-29
