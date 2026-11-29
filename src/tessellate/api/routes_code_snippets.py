@@ -55,7 +55,7 @@ def _payload(language: str, code: str) -> dict:
 
 
 def _snippet_or_404(db: Session, snippet_id: int) -> BoardLibraryItem:
-    row = db.get(BoardLibraryItem, snippet_id)
+    row = board_library_repo.find_item(db, snippet_id)
     if row is None or row.kind != SNIPPET_KIND:
         raise HTTPException(status_code=404, detail="That snippet could not be found.")
     return row
@@ -90,8 +90,7 @@ def create_snippet(body: SnippetCreate, db: Session = Depends(get_session)) -> d
         tags=_clean_tags(body.tags), payload=_payload(body.language, body.code),
         favourite=False, use_count=0, version=1,
     )
-    db.add(row)
-    db.flush()
+    board_library_repo.add_row(db, row)
     events.record(db, "created", "library_item", row.id, row.name[:80], payload={"after": {"name": row.name, "kind": SNIPPET_KIND}})
     db.commit()
     db.refresh(row)
