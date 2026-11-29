@@ -66,7 +66,7 @@ const measure = async (seconds, during) => {
   await sleep(2000);
   const floor = await measure(WINDOW, circle);
   const moving = Math.max(0, page_moving - floor);
-  // Moving is a strict expected failure until the owner rules on L744 (2026-11-29: the SVG-hosted
+  // Moving is a strict expected failure citing BACKLOG row L744 (owner 2026-11-29; the SVG-hosted
   // loops the decision keeps awake cost 44% net): over budget passes as expected, under budget
   // fails, so the mark comes off the day it is met.
   const XFAIL = { moving: 'L744' };
