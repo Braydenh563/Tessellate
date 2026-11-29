@@ -1,7 +1,8 @@
 (() => {
   // whiteboard-pointer.js: drawing, erasing, marquee and lasso select, edge pan and port hover on the board; a section of initWhiteboard (L634).
   // Wrapped: initWhiteboard calls it once, passing the names it shares; nothing here runs at load.
-  function wbInitPointer({ selectWbTool, boardEl }) {
+  function wbInitPointerPart1({ boardEl, selectWbTool }) {
+    const wbInitPointerState = {};
     // Opens in Select, like every whiteboard app, panning is always
     // available on held space and the middle mouse button regardless.
     selectWbTool("select"); // the initial state
@@ -43,10 +44,6 @@
         e.target.releasePointerCapture?.(e.pointerId);
       }
     });
-    window.addEventListener("pointerup", () => {
-      wbErasing = false;
-      wbEraseSettle();
-    });
     //: Every sample the browser coalesced into this event is hit-tested, so a
     //: fast finger or pen stroke between two events erases what it crossed
     //: (audit B21); `pointerenter` alone never fires reliably on touch or pen.
@@ -62,6 +59,10 @@
       for (const entry of mine) wbStacks.undo.splice(wbStacks.undo.indexOf(entry), 1);
       wbPushUndo({ action: "batch", entries: mine });
     }
+    window.addEventListener("pointerup", () => {
+      wbErasing = false;
+      wbEraseSettle();
+    });
     function wbEraseAt(clientX, clientY) {
       const el = document.elementFromPoint(clientX, clientY);
       const sketchEl = el?.closest(".sketch-group");
@@ -104,8 +105,8 @@
       //: landed on bare canvas (measured: the reset never ran).
       if (e.target.closest?.(".wb-sketch-handle-group")) return;
       if (window.currentTool === "select" || window.currentTool === "lasso") {
-        if (wbMarqueeJustSelected) {
-          wbMarqueeJustSelected = false;
+        if (wbInitPointerState.wbMarqueeJustSelected) {
+          wbInitPointerState.wbMarqueeJustSelected = false;
         } else if (window.currentTool === "select" && wbSelectFrameAt(...getLogicalMouse(e), 8 / (d3.zoomTransform(boardEl()).k || 1))) {
           // A click on a panel's body or a frame's edge selected that frame.
         } else if (window.currentTool === "select" && wbPointInSelectionBounds(...getLogicalMouse(e))) {
@@ -125,8 +126,8 @@
       // on an item's own click handler having already called stopPropagation()
       // if the click actually landed on a card/sketch/object, a click that
       // reaches here bubbled up from truly empty canvas either way.
-      if (wbPlaceJustDrawn) {
-        wbPlaceJustDrawn = false;
+      if (wbInitPointerState.wbPlaceJustDrawn) {
+        wbInitPointerState.wbPlaceJustDrawn = false;
         return;
       }
       if (window.currentTool === "text") {
@@ -142,7 +143,10 @@
         wbCreateFrame(x, y);
       }
     });
+    return { getLogicalMouse, wbInitPointerState };
+  }
 
+  function wbInitPointerPart2({ boardEl, getLogicalMouse, wbInitPointerState }) {
     // Rectangle marquee select: reported directly ("area select... missing").
     // Only engages when the pointerdown target is genuinely empty canvas: a
     // card/sketch/object's own drag already claims the gesture otherwise (the
@@ -176,42 +180,42 @@
     function rectsIntersect(ax, ay, aw, ah, bx, by, bw, bh) {
       return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
     }
-    let wbMarqueeStart = null;
+    wbInitPointerState.wbMarqueeStart = null;
     //: One-shot, the placing twin of `wbMarqueeJustSelected`: a drawn text box
     //: or sticky spends the canvas click its own release makes.
-    let wbPlaceJustDrawn = false;
-    let wbMarqueeEl = null;
-    let wbMarqueeJustSelected = false;
+    wbInitPointerState.wbPlaceJustDrawn = false;
+    wbInitPointerState.wbMarqueeEl = null;
+    wbInitPointerState.wbMarqueeJustSelected = false;
     //: The latest pointer position (board units) and the frame that will draw
     //: it, so a burst of moves inside one frame is one write (`wbDrawMarquee`).
-    let wbMarqueeAt = null;
-    let wbMarqueeFrame = 0;
-    let wbMarqueeInk = "";
+    wbInitPointerState.wbMarqueeAt = null;
+    wbInitPointerState.wbMarqueeFrame = 0;
+    wbInitPointerState.wbMarqueeInk = "";
     //: End the marquee gesture and take its rectangle off the canvas. Every
     //: exit from the drag goes through here, the completed one, the cancelled
     //: one, and the sweep `wbClearSelectionOverlays` runs, so there is exactly
     //: one place that can forget to remove the element.
     function wbEndMarqueeDrag() {
-      if (wbMarqueeStart?.place) wbClearAlignmentGuides();
+      if (wbInitPointerState.wbMarqueeStart?.place) wbClearAlignmentGuides();
       //: A selection drag cut off (cancelled, capture lost) goes back where it
       //: was; one that ended normally cleared `wbMarqueeStart` first.
-      if (wbMarqueeStart?.move && wbMarqueeStart.origin) {
-        wbApplyBulkMove(wbMarqueeStart.origin, 0, 0);
-        for (const entry of wbMarqueeStart.origin.values()) delete entry.item._liveD;
+      if (wbInitPointerState.wbMarqueeStart?.move && wbInitPointerState.wbMarqueeStart.origin) {
+        wbApplyBulkMove(wbInitPointerState.wbMarqueeStart.origin, 0, 0);
+        for (const entry of wbInitPointerState.wbMarqueeStart.origin.values()) delete entry.item._liveD;
       }
-      wbMarqueeEl?.remove();
-      wbMarqueeEl = null;
-      wbMarqueeStart = null;
-      if (wbMarqueeFrame) cancelAnimationFrame(wbMarqueeFrame);
-      wbMarqueeFrame = 0;
-      wbMarqueeAt = null;
+      wbInitPointerState.wbMarqueeEl?.remove();
+      wbInitPointerState.wbMarqueeEl = null;
+      wbInitPointerState.wbMarqueeStart = null;
+      if (wbInitPointerState.wbMarqueeFrame) cancelAnimationFrame(wbInitPointerState.wbMarqueeFrame);
+      wbInitPointerState.wbMarqueeFrame = 0;
+      wbInitPointerState.wbMarqueeAt = null;
     }
     wbInstances.on("pointerdown", (e) => {
       //: A new press is a new gesture: a one-shot left by a drag released off
       //: the board (no click ever reached the canvas to spend it) must not
       //: swallow this press's click.
-      wbMarqueeJustSelected = false;
-      wbPlaceJustDrawn = false;
+      wbInitPointerState.wbMarqueeJustSelected = false;
+      wbInitPointerState.wbPlaceJustDrawn = false;
       //: **The text and sticky tools draw their box too** (the owner,
       //: 2026-09-24: "I cant drag to create a custom sized textbox on the
       //: whiteboard when selected on the textbox tool", "same with the sticky
@@ -248,7 +252,7 @@
       //: A press inside the selection's box drags the selection (Shift adds to
       //: it, so that press stays a marquee).
       const move = !place && !e.shiftKey && window.currentTool === "select" && wbPointInSelectionBounds(x, y);
-      wbMarqueeStart = { x, y, shiftKey: e.shiftKey, pointerId: e.pointerId, pending: true, place, move };
+      wbInitPointerState.wbMarqueeStart = { x, y, shiftKey: e.shiftKey, pointerId: e.pointerId, pending: true, place, move };
       //: **The overlay layer, above the cards.** INBOX 84: "whiteboard
       //: rectangle selection draws behind objects." `#wb-zoom-group` lives in
       //: `#wb-svg-layer`, which is *under* `#wb-html-layer` by DOM order, on
@@ -258,6 +262,31 @@
       //: has always gone to `#wb-overlay-zoom-group` for exactly this reason
       //: (see its own append below); the rectangle never did.
     });
+    function wbBeginMarqueeRect(pointerId) {
+      wbInitPointerState.wbMarqueeEl = document.createElement("canvas");
+      wbInitPointerState.wbMarqueeEl.className = "wb-marquee";
+      wbInitPointerState.wbMarqueeEl.setAttribute("aria-hidden", "true");
+      const ratio = window.devicePixelRatio || 1;
+      const w = boardEl().clientWidth, h = boardEl().clientHeight;
+      wbInitPointerState.wbMarqueeEl.width = Math.max(1, Math.round(w * ratio));
+      wbInitPointerState.wbMarqueeEl.height = Math.max(1, Math.round(h * ratio));
+      wbInitPointerState.wbMarqueeEl.style.width = `${w}px`;
+      wbInitPointerState.wbMarqueeEl.style.height = `${h}px`;
+      //: Through `wbExportColour`, because a canvas cannot read a `var()` and
+      //: the accent may be a `color-mix()` the canvas does not parse either.
+      const accent = wbExportColour(getComputedStyle(boardEl()).getPropertyValue("--accent").trim());
+      wbInitPointerState.wbMarqueeInk = accent && accent !== "none" ? accent : "#3b82f6";
+      boardEl().appendChild(wbInitPointerState.wbMarqueeEl);
+      // **The capture is the fix.** Without it every pointermove and pointerup
+      // outside the container went to whatever element was under the cursor,
+      // so a drag that ended over the top bar, over the left rail or off the
+      // window simply never finished, and left its rectangle behind.
+      wbBoardState.capture(boardEl(), pointerId);
+    }
+    return { rectsIntersect, wbBeginMarqueeRect, wbEndMarqueeDrag, wbIsEmptyCanvasTarget };
+  }
+
+  function wbInitPointerPart3({ boardEl, getLogicalMouse, wbBeginMarqueeRect, wbEndMarqueeDrag, wbInitPointerState }) {
     //: The rectangle itself, made on the first movement past the threshold the
     //: completed gesture is judged by anyway. Split out so both the press and
     //: the move can read it.
@@ -296,40 +325,19 @@
     function wbBeginPlaceGhost(pointerId, place) {
       const layer = wbInstances.layer("wb-html-layer");
       if (!layer) return wbBeginMarqueeRect(pointerId);
-      wbMarqueeEl = document.createElement("div");
-      wbMarqueeEl.className = "wb-place-ghost";
-      wbMarqueeEl.dataset.kind = place;
-      wbMarqueeEl.dataset.label = place === "frame" ? "Frame" : place === "sticky" ? "" : "Text";
-      wbMarqueeEl.setAttribute("aria-hidden", "true");
-      layer.appendChild(wbMarqueeEl);
-      wbBoardState.capture(boardEl(), pointerId);
-    }
-    function wbBeginMarqueeRect(pointerId) {
-      wbMarqueeEl = document.createElement("canvas");
-      wbMarqueeEl.className = "wb-marquee";
-      wbMarqueeEl.setAttribute("aria-hidden", "true");
-      const ratio = window.devicePixelRatio || 1;
-      const w = boardEl().clientWidth, h = boardEl().clientHeight;
-      wbMarqueeEl.width = Math.max(1, Math.round(w * ratio));
-      wbMarqueeEl.height = Math.max(1, Math.round(h * ratio));
-      wbMarqueeEl.style.width = `${w}px`;
-      wbMarqueeEl.style.height = `${h}px`;
-      //: Through `wbExportColour`, because a canvas cannot read a `var()` and
-      //: the accent may be a `color-mix()` the canvas does not parse either.
-      const accent = wbExportColour(getComputedStyle(boardEl()).getPropertyValue("--accent").trim());
-      wbMarqueeInk = accent && accent !== "none" ? accent : "#3b82f6";
-      boardEl().appendChild(wbMarqueeEl);
-      // **The capture is the fix.** Without it every pointermove and pointerup
-      // outside the container went to whatever element was under the cursor,
-      // so a drag that ended over the top bar, over the left rail or off the
-      // window simply never finished, and left its rectangle behind.
+      wbInitPointerState.wbMarqueeEl = document.createElement("div");
+      wbInitPointerState.wbMarqueeEl.className = "wb-place-ghost";
+      wbInitPointerState.wbMarqueeEl.dataset.kind = place;
+      wbInitPointerState.wbMarqueeEl.dataset.label = place === "frame" ? "Frame" : place === "sticky" ? "" : "Text";
+      wbInitPointerState.wbMarqueeEl.setAttribute("aria-hidden", "true");
+      layer.appendChild(wbInitPointerState.wbMarqueeEl);
       wbBoardState.capture(boardEl(), pointerId);
     }
     //: The selection drag's frames: the same 4-unit threshold as the marquee,
     //: then the whole selection by the pointer's travel from the press, Shift on
     //: one axis, grid-snapped by distance like a card's own drag.
     function wbSelectionDragMove(e) {
-      const start = wbMarqueeStart;
+      const start = wbInitPointerState.wbMarqueeStart;
       const [x, y] = getLogicalMouse(e);
       if (start.pending) {
         if (Math.abs(x - start.x) < 4 && Math.abs(y - start.y) < 4) return;
@@ -343,50 +351,46 @@
       wbQueueSelectionBar();
     }
     function wbEndSelectionDrag() {
-      const { origin, pending } = wbMarqueeStart;
-      wbMarqueeStart = null;
+      const { origin, pending } = wbInitPointerState.wbMarqueeStart;
+      wbInitPointerState.wbMarqueeStart = null;
       wbEndMarqueeDrag();
       //: The release's own click lands on the canvas: it is not a clear.
-      wbMarqueeJustSelected = true;
+      wbInitPointerState.wbMarqueeJustSelected = true;
       if (pending || !origin) return;
       wbFinishDrag(null, origin, false);
     }
-    window.addEventListener("pointermove", (e) => {
-      if (!wbMarqueeStart) return;
-      if (wbMarqueeStart.move) return wbSelectionDragMove(e);
-      let [x, y] = getLogicalMouse(e);
-      //: Shift makes a drawn box square, read live rather than from the press
-      //: (on the marquee the press's Shift means "add to the selection").
-      if (wbMarqueeStart.place && e.shiftKey) [x, y] = wbSquareCorner(wbMarqueeStart, x, y);
-      else if (wbMarqueeStart.place && !wbMarqueeStart.pending) [x, y] = wbDrawOutSnap(wbMarqueeStart.x, wbMarqueeStart.y, x, y, e);
-      if (wbMarqueeStart.pending) {
-        // The same 4 units the completed gesture is measured against below, so
-        // a press that never becomes a drag draws nothing and claims nothing.
-        if (Math.abs(x - wbMarqueeStart.x) < 4 && Math.abs(y - wbMarqueeStart.y) < 4) return;
-        wbMarqueeStart.pending = false;
-        if (wbMarqueeStart.place) wbBeginPlaceGhost(wbMarqueeStart.pointerId, wbMarqueeStart.place);
-        else wbBeginMarqueeRect(wbMarqueeStart.pointerId);
-        // Placed now, before its first paint, so it never shows as a dot at
-        // the container's corner for a frame.
-        wbMarqueeAt = [x, y];
-        wbDrawMarquee();
-        return;
-      }
-      wbMarqueeAt = [x, y];
-      if (!wbMarqueeFrame) wbMarqueeFrame = requestAnimationFrame(wbDrawMarquee);
-    });
+    //: The placing ghost is a box in board space, not the marquee canvas: it
+    //: moves by transform (its layer, `will-change`) and takes the size the
+    //: release will create, so the only per-move layout is its own.
+    function wbMoveSizeGhost(box) {
+      wbInitPointerState.wbMarqueeEl.style.transform = `translate(${box.x}px, ${box.y}px)`;
+      wbInitPointerState.wbMarqueeEl.style.width = `${box.w}px`;
+      wbInitPointerState.wbMarqueeEl.style.height = `${box.h}px`;
+    }
+    //: The canvas's bitmap and box follow the container's size, compared
+    //: before written: a style write on every move would re-layerize the
+    //: page (tests/test_marquee_cost.py), so this is a resize, not a draw.
+    function wbFitMarqueeCanvas(ratio) {
+      const cw = boardEl().clientWidth, ch = boardEl().clientHeight;
+      const bw = Math.max(1, Math.round(cw * ratio)), bh = Math.max(1, Math.round(ch * ratio));
+      if (wbInitPointerState.wbMarqueeEl.width === bw && wbInitPointerState.wbMarqueeEl.height === bh) return;
+      wbInitPointerState.wbMarqueeEl.width = bw;
+      wbInitPointerState.wbMarqueeEl.height = bh;
+      wbInitPointerState.wbMarqueeEl.style.width = `${cw}px`;
+      wbInitPointerState.wbMarqueeEl.style.height = `${ch}px`;
+    }
     //: The board point under the pointer, to the container's own pixels: the
     //: inverse of `getLogicalMouse`, so the box is where the selection is.
     function wbDrawMarquee() {
-      wbMarqueeFrame = 0;
-      if (!wbMarqueeEl || !wbMarqueeStart || !wbMarqueeAt) return;
+      wbInitPointerState.wbMarqueeFrame = 0;
+      if (!wbInitPointerState.wbMarqueeEl || !wbInitPointerState.wbMarqueeStart || !wbInitPointerState.wbMarqueeAt) return;
       const t = d3.zoomTransform(boardEl());
       //: A box being placed is drawn at the size it will be made, minimum and
       //: all, so what the ghost shows is what the release creates.
-      const box = wbMarqueeStart.place ? wbPlaceBox(wbMarqueeStart, wbMarqueeAt[0], wbMarqueeAt[1]) : null;
-      if (box && wbMarqueeEl.classList.contains("wb-place-ghost")) return wbMoveSizeGhost(box);
-      const x0 = t.applyX(box ? box.x : wbMarqueeStart.x), y0 = t.applyY(box ? box.y : wbMarqueeStart.y);
-      const x1 = t.applyX(box ? box.x + box.w : wbMarqueeAt[0]), y1 = t.applyY(box ? box.y + box.h : wbMarqueeAt[1]);
+      const box = wbInitPointerState.wbMarqueeStart.place ? wbPlaceBox(wbInitPointerState.wbMarqueeStart, wbInitPointerState.wbMarqueeAt[0], wbInitPointerState.wbMarqueeAt[1]) : null;
+      if (box && wbInitPointerState.wbMarqueeEl.classList.contains("wb-place-ghost")) return wbMoveSizeGhost(box);
+      const x0 = t.applyX(box ? box.x : wbInitPointerState.wbMarqueeStart.x), y0 = t.applyY(box ? box.y : wbInitPointerState.wbMarqueeStart.y);
+      const x1 = t.applyX(box ? box.x + box.w : wbInitPointerState.wbMarqueeAt[0]), y1 = t.applyY(box ? box.y + box.h : wbInitPointerState.wbMarqueeAt[1]);
       const l = Math.round(Math.min(x0, x1)), top = Math.round(Math.min(y0, y1));
       const w = Math.round(Math.abs(x1 - x0)), h = Math.round(Math.abs(y1 - y0));
       const ratio = window.devicePixelRatio || 1;
@@ -397,12 +401,12 @@
       //: still animating when the press landed) left the rest of the rectangle
       //: past the canvas's edge, undrawn. Two reads and a compare per frame.
       wbFitMarqueeCanvas(ratio);
-      const g = wbMarqueeEl.getContext("2d");
+      const g = wbInitPointerState.wbMarqueeEl.getContext("2d");
       g.setTransform(ratio, 0, 0, ratio, 0, 0);
-      g.clearRect(0, 0, wbMarqueeEl.width, wbMarqueeEl.height);
+      g.clearRect(0, 0, wbInitPointerState.wbMarqueeEl.width, wbInitPointerState.wbMarqueeEl.height);
       if (!w || !h) return;
-      g.fillStyle = wbMarqueeInk;
-      g.strokeStyle = wbMarqueeInk;
+      g.fillStyle = wbInitPointerState.wbMarqueeInk;
+      g.strokeStyle = wbInitPointerState.wbMarqueeInk;
       g.globalAlpha = 0.12;
       g.fillRect(l, top, w, h);
       g.globalAlpha = 1;
@@ -410,6 +414,34 @@
       g.setLineDash([4, 3]);
       g.strokeRect(l + 0.5, top + 0.5, Math.max(0, w - 1), Math.max(0, h - 1));
     }
+    return { wbBeginPlaceGhost, wbDrawMarquee, wbEndSelectionDrag, wbSelectionDragMove };
+  }
+
+  function wbInitPointerPart4({ boardEl, getLogicalMouse, wbBeginMarqueeRect, wbBeginPlaceGhost, wbDrawMarquee, wbInitPointerState, wbSelectionDragMove }) {
+    window.addEventListener("pointermove", (e) => {
+      if (!wbInitPointerState.wbMarqueeStart) return;
+      if (wbInitPointerState.wbMarqueeStart.move) return wbSelectionDragMove(e);
+      let [x, y] = getLogicalMouse(e);
+      //: Shift makes a drawn box square, read live rather than from the press
+      //: (on the marquee the press's Shift means "add to the selection").
+      if (wbInitPointerState.wbMarqueeStart.place && e.shiftKey) [x, y] = wbSquareCorner(wbInitPointerState.wbMarqueeStart, x, y);
+      else if (wbInitPointerState.wbMarqueeStart.place && !wbInitPointerState.wbMarqueeStart.pending) [x, y] = wbDrawOutSnap(wbInitPointerState.wbMarqueeStart.x, wbInitPointerState.wbMarqueeStart.y, x, y, e);
+      if (wbInitPointerState.wbMarqueeStart.pending) {
+        // The same 4 units the completed gesture is measured against below, so
+        // a press that never becomes a drag draws nothing and claims nothing.
+        if (Math.abs(x - wbInitPointerState.wbMarqueeStart.x) < 4 && Math.abs(y - wbInitPointerState.wbMarqueeStart.y) < 4) return;
+        wbInitPointerState.wbMarqueeStart.pending = false;
+        if (wbInitPointerState.wbMarqueeStart.place) wbBeginPlaceGhost(wbInitPointerState.wbMarqueeStart.pointerId, wbInitPointerState.wbMarqueeStart.place);
+        else wbBeginMarqueeRect(wbInitPointerState.wbMarqueeStart.pointerId);
+        // Placed now, before its first paint, so it never shows as a dot at
+        // the container's corner for a frame.
+        wbInitPointerState.wbMarqueeAt = [x, y];
+        wbDrawMarquee();
+        return;
+      }
+      wbInitPointerState.wbMarqueeAt = [x, y];
+      if (!wbInitPointerState.wbMarqueeFrame) wbInitPointerState.wbMarqueeFrame = requestAnimationFrame(wbDrawMarquee);
+    });
     //: **A drag past the edge moves the board** (INBOX 608, the owner: "when I
     //: drag select off the screen on the whiteboard and mind map ... it doesnt
     //: scroll down or up or the way I am dragging"). A marquee, an item or a
@@ -431,32 +463,12 @@
     //: board did and stays under the pointer. A rotation is excluded (an
     //: angle does not need room), and so are the pen tools and the hand.
     const wbEdgePan = { x: 0, y: 0, buttons: 0, frame: 0, turn: false, band: 56, max: 22 };
-    //: The placing ghost is a box in board space, not the marquee canvas: it
-    //: moves by transform (its layer, `will-change`) and takes the size the
-    //: release will create, so the only per-move layout is its own.
-    function wbMoveSizeGhost(box) {
-      wbMarqueeEl.style.transform = `translate(${box.x}px, ${box.y}px)`;
-      wbMarqueeEl.style.width = `${box.w}px`;
-      wbMarqueeEl.style.height = `${box.h}px`;
-    }
-    //: The canvas's bitmap and box follow the container's size, compared
-    //: before written: a style write on every move would re-layerize the
-    //: page (tests/test_marquee_cost.py), so this is a resize, not a draw.
-    function wbFitMarqueeCanvas(ratio) {
-      const cw = boardEl().clientWidth, ch = boardEl().clientHeight;
-      const bw = Math.max(1, Math.round(cw * ratio)), bh = Math.max(1, Math.round(ch * ratio));
-      if (wbMarqueeEl.width === bw && wbMarqueeEl.height === bh) return;
-      wbMarqueeEl.width = bw;
-      wbMarqueeEl.height = bh;
-      wbMarqueeEl.style.width = `${cw}px`;
-      wbMarqueeEl.style.height = `${ch}px`;
-    }
     window.addEventListener("pointerdown", (e) => {
       wbEdgePan.turn = Boolean(e.target?.closest?.(".wb-rotate-handle, .wb-sketch-rotate-handle"));
     }, true);
     function wbEdgePanWanted() {
       if (!(wbEdgePan.buttons & 1) || WB_BRUSH_TOOLS.has(window.currentTool) || window.currentTool === "pan") return false;
-      const wanted = (wbMarqueeEl && wbMarqueeStart && !wbMarqueeStart.pending) || Boolean(wbGesture && !wbGesture.cancelled && !wbGesture.overTrash && !wbEdgePan.turn);
+      const wanted = (wbInitPointerState.wbMarqueeEl && wbInitPointerState.wbMarqueeStart && !wbInitPointerState.wbMarqueeStart.pending) || Boolean(wbGesture && !wbGesture.cancelled && !wbGesture.overTrash && !wbEdgePan.turn);
       return wanted && !wbCompanionHeld(null, "edge pan");
     }
     //: Screen pixels a frame along one axis: positive moves the board's
@@ -478,8 +490,8 @@
       const k = d3.zoomTransform(boardEl()).k || 1;
       d3.select(boardEl()).call(wbZoom.translateBy, vx / k, vy / k);
       const at = { clientX: wbEdgePan.x, clientY: wbEdgePan.y, buttons: wbEdgePan.buttons, bubbles: true, cancelable: true, view: window };
-      if (wbMarqueeEl && wbMarqueeStart) {
-        wbMarqueeAt = getLogicalMouse(at);
+      if (wbInitPointerState.wbMarqueeEl && wbInitPointerState.wbMarqueeStart) {
+        wbInitPointerState.wbMarqueeAt = getLogicalMouse(at);
         wbDrawMarquee();
       } else {
         //: d3-drag's own move listener, called directly: a broadcast
@@ -536,7 +548,10 @@
       if (owner?.classList.contains("wb-object-image")) wbFitImage(owner);
       else wbFitToText(owner);
     });
+    return {};
+  }
 
+  function wbInitPointerPart5({ boardEl, getLogicalMouse, wbInitPointerState, wbIsEmptyCanvasTarget }) {
     //: **The two gestures a map has to answer on its own canvas** (MINDMAP_PLAN
     //: §13, the owner: the tools "dont show themselves how id expect"). Both
     //: were measured doing nothing at all before this: a right-click on empty
@@ -669,30 +684,34 @@
     //: release when the pointer stayed inside the slop. A `contextmenu` with
     //: no press behind it (the menu key) still opens the menu.
     const WB_RIGHT_SLOP = 4;
-    let wbRightPress = null;
-    const wbRightOwns = () => wbRightPress && (!wbRightPress.up || Date.now() - wbRightPress.upAt < 400);
+    wbInitPointerState.wbRightPress = null;
+    const wbRightOwns = () => wbInitPointerState.wbRightPress && (!wbInitPointerState.wbRightPress.up || Date.now() - wbInitPointerState.wbRightPress.upAt < 400);
     window.addEventListener("mousedown", (e) => {
       if (e.button !== 2) return;
-      wbRightPress = boardEl().contains(e.target) && wbCanvasMenuWanted(e.target)
+      wbInitPointerState.wbRightPress = boardEl().contains(e.target) && wbCanvasMenuWanted(e.target)
         ? { x: e.clientX, y: e.clientY, moved: false, up: false, upAt: 0 } : null;
     }, true);
+    return { WB_RIGHT_SLOP, openCanvasMenu, wbCanvasMenuWanted, wbRightOwns };
+  }
+
+  function wbInitPointerPart6({ WB_RIGHT_SLOP, boardEl, getLogicalMouse, openCanvasMenu, wbCanvasMenuWanted, wbInitPointerState, wbRightOwns }) {
     window.addEventListener("mousemove", (e) => {
-      if (!wbRightPress || wbRightPress.up) return;
-      if ((e.buttons & 2) !== 2) { wbRightPress = null; return; }
-      if (wbRightPress.moved) return;
-      if (Math.hypot(e.clientX - wbRightPress.x, e.clientY - wbRightPress.y) < WB_RIGHT_SLOP) {
+      if (!wbInitPointerState.wbRightPress || wbInitPointerState.wbRightPress.up) return;
+      if ((e.buttons & 2) !== 2) { wbInitPointerState.wbRightPress = null; return; }
+      if (wbInitPointerState.wbRightPress.moved) return;
+      if (Math.hypot(e.clientX - wbInitPointerState.wbRightPress.x, e.clientY - wbInitPointerState.wbRightPress.y) < WB_RIGHT_SLOP) {
         //: Hold the zoom's own move listener (capture, on the window, added
         //: after this one) until the press is a drag.
         e.stopImmediatePropagation();
       } else {
-        wbRightPress.moved = true;
+        wbInitPointerState.wbRightPress.moved = true;
       }
     }, true);
     window.addEventListener("mouseup", (e) => {
-      if (e.button !== 2 || !wbRightPress || wbRightPress.up) return;
-      wbRightPress.up = true;
-      wbRightPress.upAt = Date.now();
-      if (!wbRightPress.moved) {
+      if (e.button !== 2 || !wbInitPointerState.wbRightPress || wbInitPointerState.wbRightPress.up) return;
+      wbInitPointerState.wbRightPress.up = true;
+      wbInitPointerState.wbRightPress.upAt = Date.now();
+      if (!wbInitPointerState.wbRightPress.moved) {
         const { clientX, clientY } = e;
         setTimeout(() => openCanvasMenu(clientX, clientY), 0);
       }
@@ -717,27 +736,6 @@
       wbPointerClient = { clientX: e.clientX, clientY: e.clientY };
     }, { passive: true });
     wbInstances.on("pointerleave", () => { wbPointerClient = null; });
-
-    wbInstances.on("pointermove", wbOnFrame((e) => {
-      if (wbLinkDragActive) return;
-      //: Off a link tool there are no dots to show, and any left over go (INBOX
-      //: 573: the cross-link tool's dots stayed on a topic after switching back
-      //: to Select, through Escape, a press on the canvas, Undo and a tab switch).
-      if (window.currentTool === "select" && !e.buttons) {
-        portHover(e);
-        return;
-      }
-      if (!window.currentTool || !window.currentTool.startsWith("link-")) {
-        wbClearAnchorHints();
-        return;
-      }
-      const [x, y] = getLogicalMouse(e);
-      // Every linkable thing, in its rotated frame, this was cards only, on
-      // their unrotated box (reported: stickies "light up" wrong).
-      const hit = wbLinkCandidateAt(x, y);
-      if (hit) wbShowAnchorHints(hit[0], hit[1], wbNearestAnchor(hit[0], hit[1], x, y));
-      else wbClearAnchorHints();
-    }, true), { passive: true });
 
     // --- Connection points with Select (wb-phase2 step 5; draw.io's ports) ---
     //
@@ -775,6 +773,27 @@
       [port.kind, port.item] = hit;
       wbShowAnchorHints(hit[0], hit[1], wbNearestAnchor(hit[0], hit[1], x, y, WB_PORT_HIT_PX / zoomK()));
     }
+
+    wbInstances.on("pointermove", wbOnFrame((e) => {
+      if (wbLinkDragActive) return;
+      //: Off a link tool there are no dots to show, and any left over go (INBOX
+      //: 573: the cross-link tool's dots stayed on a topic after switching back
+      //: to Select, through Escape, a press on the canvas, Undo and a tab switch).
+      if (window.currentTool === "select" && !e.buttons) {
+        portHover(e);
+        return;
+      }
+      if (!window.currentTool || !window.currentTool.startsWith("link-")) {
+        wbClearAnchorHints();
+        return;
+      }
+      const [x, y] = getLogicalMouse(e);
+      // Every linkable thing, in its rotated frame, this was cards only, on
+      // their unrotated box (reported: stickies "light up" wrong).
+      const hit = wbLinkCandidateAt(x, y);
+      if (hit) wbShowAnchorHints(hit[0], hit[1], wbNearestAnchor(hit[0], hit[1], x, y));
+      else wbClearAnchorHints();
+    }, true), { passive: true });
     const portEnd = () => {
       port.drag?.path?.remove();
       port.drag = null;
@@ -815,6 +834,10 @@
       wbLinkDragActive = true;
       wbBoardState.capture(boardEl(), e.pointerId);
     }, true);
+    return { port, portEnd, zoomK };
+  }
+
+  function wbInitPointerPart7({ getLogicalMouse, port, portEnd, wbEndMarqueeDrag, zoomK }) {
     //: The line and `moved` follow every event (release reads `moved`); only
     //: the anchor hit test waits for the frame.
     const portHints = wbOnFrame(({ drag, x, y }) => {
@@ -898,11 +921,15 @@
     // (`pointercancel`), and a synthetic pointerdown was never captured at all.
     // Every one of those used to leave the rectangle on the board.
     wbBoardState.onGestureLost(() => wbEndMarqueeDrag());
+    return {};
+  }
+
+  function wbInitPointerPart8({ getLogicalMouse, rectsIntersect, wbEndMarqueeDrag, wbEndSelectionDrag, wbInitPointerState }) {
     window.addEventListener("pointerup", (e) => {
-      if (!wbMarqueeStart) return;
-      if (wbMarqueeStart.move) return wbEndSelectionDrag();
+      if (!wbInitPointerState.wbMarqueeStart) return;
+      if (wbInitPointerState.wbMarqueeStart.move) return wbEndSelectionDrag();
       let [x, y] = getLogicalMouse(e);
-      const start = wbMarqueeStart;
+      const start = wbInitPointerState.wbMarqueeStart;
       if (start.place && e.shiftKey) [x, y] = wbSquareCorner(start, x, y);
       else if (start.place) [x, y] = wbDrawOutSnap(start.x, start.y, x, y, e);
       wbClearAlignmentGuides();
@@ -918,7 +945,7 @@
       if (start.place) {
         //: The release makes a `click` on the canvas as well, which would drop
         //: a second, default-sized box where the drag ended.
-        wbPlaceJustDrawn = true;
+        wbInitPointerState.wbPlaceJustDrawn = true;
         const box = wbPlaceBox(start, x, y);
         if (start.place === "sticky") wbCreateSticky(x, y, box);
         else if (start.place === "frame") wbCreateFrame(x, y, box);
@@ -978,7 +1005,7 @@
         wbMultiSelection.clear();
         wbSelectedItem = { kind: key.slice(0, sep), id: Number(key.slice(sep + 1)) };
       }
-      wbMarqueeJustSelected = true;
+      wbInitPointerState.wbMarqueeJustSelected = true;
       wbApplySelectionHighlight();
     });
 
@@ -1000,36 +1027,40 @@
       }
       return inside;
     }
-    let wbLassoPoints = null;
-    let wbLassoEl = null;
-    let wbLassoShift = false;
+    wbInitPointerState.wbLassoPoints = null;
+    wbInitPointerState.wbLassoEl = null;
+    wbInitPointerState.wbLassoShift = false;
     //: The lasso's half of `wbEndMarqueeDrag`, and it exists for the same
     //: reported bug: a loop released outside the container left its polyline
     //: on the canvas with nothing holding a reference to it.
     function wbEndLassoDrag() {
-      wbLassoEl?.remove();
-      wbLassoEl = null;
-      wbLassoPoints = null;
+      wbInitPointerState.wbLassoEl?.remove();
+      wbInitPointerState.wbLassoEl = null;
+      wbInitPointerState.wbLassoPoints = null;
     }
     //: Both drags, from anywhere in the file, see `wbCancelSelectionDragRef`.
     wbCancelSelectionDragRef = () => {
       //: In flight means drawn: a press that has not travelled yet is still a
       //: click (see the marquee's `pending`), and Escape then means what it
       //: means with nothing in hand.
-      const inFlight = Boolean((wbMarqueeStart && !wbMarqueeStart.pending) || wbLassoEl);
+      const inFlight = Boolean((wbInitPointerState.wbMarqueeStart && !wbInitPointerState.wbMarqueeStart.pending) || wbInitPointerState.wbLassoEl);
       wbEndMarqueeDrag();
       wbEndLassoDrag();
       //: The release that ends a taken-back drag still makes a `click` on the
       //: canvas, and a canvas click clears the selection: the same one-shot a
       //: finished marquee uses keeps what Escape kept.
       if (inFlight) {
-        wbMarqueeJustSelected = true;
+        wbInitPointerState.wbMarqueeJustSelected = true;
         //: And a text or sticky box taken back is not then dropped at its
         //: default size by the same release.
-        wbPlaceJustDrawn = true;
+        wbInitPointerState.wbPlaceJustDrawn = true;
       }
       return inFlight;
     };
+    return { wbEndLassoDrag, wbPointInPolygon };
+  }
+
+  function wbInitPointerPart9({ boardEl, getLogicalMouse, wbEndLassoDrag, wbInitPointerState, wbPointInPolygon }) {
     wbInstances.on("pointerdown", (e) => {
       // Unlike the marquee (`wbIsEmptyCanvasTarget`, above: empty canvas
       // only, since a drag starting *on* a card there means "move it"), a
@@ -1041,27 +1072,27 @@
       if (e.button !== 0 || !e.isPrimary) return;
       wbEndLassoDrag();
       const [x, y] = getLogicalMouse(e);
-      wbLassoPoints = [[x, y]];
-      wbLassoShift = e.shiftKey;
-      wbLassoEl = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
-      wbLassoEl.setAttribute("class", "wb-lasso");
-      wbLassoEl.setAttribute("points", `${x},${y}`);
+      wbInitPointerState.wbLassoPoints = [[x, y]];
+      wbInitPointerState.wbLassoShift = e.shiftKey;
+      wbInitPointerState.wbLassoEl = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+      wbInitPointerState.wbLassoEl.setAttribute("class", "wb-lasso");
+      wbInitPointerState.wbLassoEl.setAttribute("points", `${x},${y}`);
       // The overlay layer, which paints above the HTML card layer, in the
       // base SVG the loop was drawn *under* every card and sticky (reported:
       // "the lasso select tool is behind everything").
-      wbInstances.layer("wb-overlay-zoom-group").appendChild(wbLassoEl);
+      wbInstances.layer("wb-overlay-zoom-group").appendChild(wbInitPointerState.wbLassoEl);
       wbBoardState.capture(boardEl(), e.pointerId);
     });
     wbBoardState.onGestureLost(() => wbEndLassoDrag());
     window.addEventListener("pointermove", (e) => {
-      if (!wbLassoPoints) return;
+      if (!wbInitPointerState.wbLassoPoints) return;
       const [x, y] = getLogicalMouse(e);
-      wbLassoPoints.push([x, y]);
-      wbLassoEl.setAttribute("points", wbLassoPoints.map(([px, py]) => `${px},${py}`).join(" "));
+      wbInitPointerState.wbLassoPoints.push([x, y]);
+      wbInitPointerState.wbLassoEl.setAttribute("points", wbInitPointerState.wbLassoPoints.map(([px, py]) => `${px},${py}`).join(" "));
     });
     window.addEventListener("pointerup", () => {
-      if (!wbLassoPoints) return;
-      const points = wbLassoPoints, shiftKey = wbLassoShift;
+      if (!wbInitPointerState.wbLassoPoints) return;
+      const points = wbInitPointerState.wbLassoPoints, shiftKey = wbInitPointerState.wbLassoShift;
       wbEndLassoDrag();
       if (points.length < 3) return; // a tap, not a loop, nothing to select
       if (!shiftKey) wbMultiSelection.clear();
@@ -1111,7 +1142,7 @@
         wbMultiSelection.clear();
         wbSelectedItem = { kind: key.slice(0, sep), id: Number(key.slice(sep + 1)) };
       }
-      wbMarqueeJustSelected = true;
+      wbInitPointerState.wbMarqueeJustSelected = true;
       wbApplySelectionHighlight();
     });
 
@@ -1138,22 +1169,28 @@
       return src && (!plain || plain === src) ? src : "";
     }
 
-    //: A `data:` picture is decoded to a file; one already in the notebook is placed as it is; a web
-    //: address is refused with the reason, since the page may not fetch the web (`connect-src 'self'`).
-    async function wbPlacePastedAddress(src, x, y) {
-      const inline = /^data:(image\/[\w.+-]+);base64,([\s\S]*)$/i.exec(src);
-      if (inline) {
-        if (inline[2].length * 0.75 > wbPictureCap) return wbPictureTooBig();
-        const bytes = Uint8Array.from(atob(inline[2]), (char) => char.charCodeAt(0));
-        //: The upload route reads the type from the name's extension.
-        const ext = inline[1].slice(6).toLowerCase().replace("jpeg", "jpg").replace("svg+xml", "svg");
-        return wbPlaceUploadedImage(new File([bytes], `pasted-picture.${ext}`, { type: inline[1] }), x, y);
+    async function wbPlaceImageUrl(url, x, y) {
+      try {
+        const img = new Image();
+        const naturalSize = await new Promise((resolve) => {
+          img.onload = () => resolve({ w: img.naturalWidth, h: img.naturalHeight });
+          img.onerror = () => resolve({ w: 300, h: 200 });
+          img.src = mediaSrc(url);
+        });
+        //: Its own size, shrunk only to sit inside the view (wbpaste-1026).
+        const view = wbVisibleCanvasRect();
+        const [vx0, vy0] = wbClientToBoard(view.left, view.top);
+        const [vx1, vy1] = wbClientToBoard(view.right, view.bottom);
+        const { width, height } = wbPasteImageSize(naturalSize.w, naturalSize.h, vx1 - vx0, vy1 - vy0);
+        await wbCreateObject("image", { url }, x - width / 2, y - height / 2, width, height);
+      } catch (err) {
+        toast(err.message || voiceLine("failed", "add that image"), true);
       }
-      const local = src.startsWith(`${location.origin}/media/`) ? src.slice(location.origin.length) : src;
-      if (local.startsWith("/media/")) return wbPlaceImageUrl(local, x, y);
-      toast("This notebook works offline, so a picture from the web is not fetched. Save the picture, then paste or drop the file.");
     }
+    return { wbPastedPictureAddress, wbPictureCap, wbPictureTooBig, wbPlaceImageUrl };
+  }
 
+  function wbInitPointerPart10({ getLogicalMouse, wbPastedPictureAddress, wbPictureCap, wbPictureTooBig, wbPlaceImageUrl }) {
     async function wbPlaceUploadedImage(file, x, y) {
       if (wbFmtState.pdf?.isPdf(file)) return wbFmtState.pdf.place(file, x, y);
       if (!file) return;
@@ -1176,23 +1213,20 @@
       }
     }
 
-    async function wbPlaceImageUrl(url, x, y) {
-      try {
-        const img = new Image();
-        const naturalSize = await new Promise((resolve) => {
-          img.onload = () => resolve({ w: img.naturalWidth, h: img.naturalHeight });
-          img.onerror = () => resolve({ w: 300, h: 200 });
-          img.src = mediaSrc(url);
-        });
-        //: Its own size, shrunk only to sit inside the view (wbpaste-1026).
-        const view = wbVisibleCanvasRect();
-        const [vx0, vy0] = wbClientToBoard(view.left, view.top);
-        const [vx1, vy1] = wbClientToBoard(view.right, view.bottom);
-        const { width, height } = wbPasteImageSize(naturalSize.w, naturalSize.h, vx1 - vx0, vy1 - vy0);
-        await wbCreateObject("image", { url }, x - width / 2, y - height / 2, width, height);
-      } catch (err) {
-        toast(err.message || voiceLine("failed", "add that image"), true);
+    //: A `data:` picture is decoded to a file; one already in the notebook is placed as it is; a web
+    //: address is refused with the reason, since the page may not fetch the web (`connect-src 'self'`).
+    async function wbPlacePastedAddress(src, x, y) {
+      const inline = /^data:(image\/[\w.+-]+);base64,([\s\S]*)$/i.exec(src);
+      if (inline) {
+        if (inline[2].length * 0.75 > wbPictureCap) return wbPictureTooBig();
+        const bytes = Uint8Array.from(atob(inline[2]), (char) => char.charCodeAt(0));
+        //: The upload route reads the type from the name's extension.
+        const ext = inline[1].slice(6).toLowerCase().replace("jpeg", "jpg").replace("svg+xml", "svg");
+        return wbPlaceUploadedImage(new File([bytes], `pasted-picture.${ext}`, { type: inline[1] }), x, y);
       }
+      const local = src.startsWith(`${location.origin}/media/`) ? src.slice(location.origin.length) : src;
+      if (local.startsWith("/media/")) return wbPlaceImageUrl(local, x, y);
+      toast("This notebook works offline, so a picture from the web is not fetched. Save the picture, then paste or drop the file.");
     }
 
     wbInstances.on("dragover", (e) => {
@@ -1272,6 +1306,20 @@
       for (const file of imageFileInput.files) wbPlaceUploadedImage(file, x, y);
       imageFileInput.value = "";
     });
+    return {};
+  }
+
+  function wbInitPointer({ selectWbTool, boardEl }) {
+    const { getLogicalMouse, wbInitPointerState } = wbInitPointerPart1({ boardEl, selectWbTool });
+    const { rectsIntersect, wbBeginMarqueeRect, wbEndMarqueeDrag, wbIsEmptyCanvasTarget } = wbInitPointerPart2({ boardEl, getLogicalMouse, wbInitPointerState });
+    const { wbBeginPlaceGhost, wbDrawMarquee, wbEndSelectionDrag, wbSelectionDragMove } = wbInitPointerPart3({ boardEl, getLogicalMouse, wbBeginMarqueeRect, wbEndMarqueeDrag, wbInitPointerState });
+    wbInitPointerPart4({ boardEl, getLogicalMouse, wbBeginMarqueeRect, wbBeginPlaceGhost, wbDrawMarquee, wbInitPointerState, wbSelectionDragMove });
+    const { WB_RIGHT_SLOP, openCanvasMenu, wbCanvasMenuWanted, wbRightOwns } = wbInitPointerPart5({ boardEl, getLogicalMouse, wbInitPointerState, wbIsEmptyCanvasTarget });
+    const { port, portEnd, zoomK } = wbInitPointerPart6({ WB_RIGHT_SLOP, boardEl, getLogicalMouse, openCanvasMenu, wbCanvasMenuWanted, wbInitPointerState, wbRightOwns });
+    wbInitPointerPart7({ getLogicalMouse, port, portEnd, wbEndMarqueeDrag, zoomK });
+    const { wbEndLassoDrag, wbPointInPolygon } = wbInitPointerPart8({ getLogicalMouse, rectsIntersect, wbEndMarqueeDrag, wbEndSelectionDrag, wbInitPointerState });
+    const { wbPastedPictureAddress, wbPictureCap, wbPictureTooBig, wbPlaceImageUrl } = wbInitPointerPart9({ boardEl, getLogicalMouse, wbEndLassoDrag, wbInitPointerState, wbPointInPolygon });
+    wbInitPointerPart10({ getLogicalMouse, wbPastedPictureAddress, wbPictureCap, wbPictureTooBig, wbPlaceImageUrl });
     return { getLogicalMouse, zoomK };
   }
 

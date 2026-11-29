@@ -32,7 +32,7 @@ def test_a_field_is_asked_once_through_the_prompt_dialog_and_filled_everywhere()
 def test_every_caller_of_a_template_stops_when_a_field_is_cancelled():
     for name in ("note-templates.js", "editor.js", "utility-tools.js"):
         text = (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")
-        after = text.split("await noteTemplateForUse(template);", 1)[1][:60]
+        after = text.split("await noteTemplateForUse(", 1)[1][:260]
         assert "if (!filled) return;" in after, name
 
 

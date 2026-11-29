@@ -594,7 +594,7 @@ async function maybeShowConsoleViewIntro() {
   if (!value) return;
   try {
     prefsCache = await apiJson("/preferences", { method: "PUT", body: JSON.stringify({ backup_copy_dir: value.trim() }) });
-    toast("Saved.");
+    toast(voiceLine("done", "Saved"));
   } catch (error) {
     toast(`${error.message} Set it in Settings, Import & export.`, "info");
   }

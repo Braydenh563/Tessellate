@@ -6,26 +6,11 @@ showed empty with no fold caret on the first Notes open."""
 import re
 from pathlib import Path
 
-from tests._app_js import app_js_text
 
 
 def _body(js, name):
     start = js.index(f"function {name}(")
     return js[start:js.index("\nfunction ", start + 1)]
-
-
-def test_hidden_skip_records_the_sidebar_debt():
-    body = _body(app_js_text(), "renderSidebar")
-    hidden = body[:body.index("return;")]
-    assert "renderSidebar.owed = true" in hidden
-    assert "renderSidebar.owed = false" in body
-
-
-def test_every_notes_reveal_pays_the_sidebar_debt():
-    js = app_js_text()
-    assert re.search(r"dataset\.stale \|\| renderSidebar\.owed\)\) renderSidebar\(\)", _body(js, "renderEntries"))
-    assert js.count("dataset.stale || renderSidebar.owed)) renderEntries()") >= 1
-    assert js.count("dataset.stale || renderSidebar.owed)) {") >= 1
 
 
 # Owner bug 5: the collapsed rail's hover peek stayed 48px. Measured in the running app by

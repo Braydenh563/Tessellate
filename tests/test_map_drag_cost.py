@@ -18,7 +18,7 @@ because the suite cannot open a board; if one fails, the question to ask is
 
 from __future__ import annotations
 
-from tests._app_js import frontend_text
+from tests._app_js import carved_body, frontend_text
 import re
 from pathlib import Path
 
@@ -72,7 +72,7 @@ def test_the_measurements_are_dropped_when_they_could_go_stale() -> None:
     (which replaces the element), the size grip (which changes one box while
     it drags), and the end of any gesture. Miss one and the edges follow a box
     the topic no longer has."""
-    assert "wbClearMapNodeSizeCache();" in _body("renderWhiteboard")
+    assert "wbClearMapNodeSizeCache();" in carved_body(WB, "renderWhiteboard", "wbRenderPass")
     assert 'window.addEventListener("pointerup", wbClearMapNodeSizeCache, true);' in WB
     assert 'window.addEventListener("pointercancel", wbClearMapNodeSizeCache, true);' in WB
     # The grip drops its own node only: clearing the whole cache there would
@@ -192,7 +192,7 @@ def test_an_item_box_finds_its_element_once() -> None:
     assert "document.querySelector(" not in bbox and "wbInstances.query(" not in bbox
     element = _code("wbItemElement")
     assert "isConnected" in element
-    assert "wbItemElCache.clear();" in _code("renderWhiteboard")
+    assert "wbItemElCache.clear();" in carved_body(WB, "renderWhiteboard", "wbRenderPass")
 
 
 def test_the_selection_chrome_is_found_once_per_gesture() -> None:

@@ -219,7 +219,7 @@ def test_undoing_a_create_selects_the_parent():
 
 def test_tab_adds_a_topic_only_when_the_map_was_engaged_and_focus_is_on_it():
     assert "let wbMapKeysArmed = false;" in WB
-    gate = WB.index("if (!wbMapKeysArmed || !onMap) return;")
+    gate = WB.index("if (!wbMapKeysArmed || !onMap) return null;")
     # Not armed, or focus on another control: return before preventDefault, so
     # the browser's own Tab runs.
     assert WB[gate:].index("e.preventDefault();") < WB[gate:].index("wbMapOutdent(mapNode.id)")

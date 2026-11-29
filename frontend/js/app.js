@@ -351,6 +351,10 @@ function activeSpaceId() {
 async function api(path, options = {}) {
   // `silent`: a background poll (model status, reminders): a 401 must not yank the user to the lock screen mid-session (Wave O fix for a long-standing intermittent re-lock). Only an explicit user action shows the lock screen on 401. `timeoutMs`: opt-in abort so a call can't hang the UI forever (used by the startup probe). Off by default, so long-running requests, model pulls, blocking chat: are unaffected. `ownsAuthErrors`: this call treats 401 as part of its own result rather than as an expired session. Change-password answers 401 for "that isn't your current password", a typo there must show a message beside the field, not throw the user out to the lock screen. `readOnly`: a POST that writes nothing (the code checker in documents.js sends a file's text in a body because a query string cannot carry it). Without it every pause in typing a .py file would empty the read cache for the whole app, which is a write's job, not a read's.
   const { silent, timeoutMs, ownsAuthErrors, readOnly, ...fetchOptions } = options;
+  //: Locked by hand, no key: a loader waking after Lock is refused here, not sent (L529).
+  if (lockedByHand && !authToken() && !ownsAuthErrors && !path.startsWith("/auth/") && !path.startsWith("/health")) {
+    throw Object.assign(new Error("Locked"), { isLockout: true });
+  }
   refuseStagedUrls(fetchOptions.body);
   // Any write invalidates the read cache above, see clearApiCache().
   if (!readOnly && fetchOptions.method && fetchOptions.method !== "GET") clearApiCache();
@@ -934,19 +938,13 @@ function startApp() {
 
   // A failed load must be visible, and one broken endpoint must never stop the
   // rest: each bootstrap step is isolated, so a rejection surfaces a toast.
-  const step = (label, fn) => {
+  //: `async` runs `fn` at once up to its first await, so the order of the steps is unchanged.
+  const step = async (label, fn) => {
     try {
-      const result = fn();
-      if (result && typeof result.catch === "function") {
-        return result.catch((error) => {
-          // The lock screen already said it: one toast per parallel step is noise.
-          if (!error.isLockout) toast(voiceLine("failed", label, error.message), true);
-        });
-      }
-      return Promise.resolve(result);
+      return await fn();
     } catch (error) {
+      // The lock screen already said it: one toast per parallel step is noise.
       if (!error.isLockout) toast(voiceLine("failed", label, error.message), true);
-      return Promise.resolve();
     }
   };
 
@@ -1075,14 +1073,8 @@ async function refreshActiveTab() {
 
   // Relocate the back-to-top button so it aligns with the chat area bounds
   const scrollTopBtn = document.querySelector(".scroll-top");
-  if (scrollTopBtn) {
-    if (name === "chat") {
-      document.querySelector(".chat-dock")?.appendChild(scrollTopBtn);
-    } else {
-      document.body.appendChild(scrollTopBtn);
-    }
-  }
-  
+  if (scrollTopBtn) (name === "chat" ? document.querySelector(".chat-dock") : document.body)?.appendChild(scrollTopBtn);
+
   if (name === "dashboard") return whenScriptsLoaded().then(() => renderDashboard());
   if (name === "graph") return renderGraph();
   if (name === "documents") return loadDocuments();
@@ -1514,7 +1506,7 @@ function smallButton(label, title, onClick, ghost = true) {
 //: **A tab's code arrives when the tab does** (WORLD_CLASS_PLAN A1). Measured on this head before the change: 13 blocking scripts and 1,699 KB of compressed JS parsed before the first tab could draw, of which whiteboard (678 KB), documents (640 KB), library (404 KB) and the two graph files (334 KB) are surfaces most sessions never open. `ensureP5` above is the same idea for the one decoration that was bigger than all of them.  Two bundles, not five, because the five files are not five independent modules: library.js renders the boards gallery from whiteboard.js and the documents list from documents.js, whiteboard.js calls back into both, and documents.js renders the library's own filters. That cycle is real (it is one surface split across three files, not three surfaces), so splitting it further would only mean loading two thirds of it and waiting for the rest. The graph pair has no edge into it at all once `formatFileSize` moved to this file, so it stands alone.  `async = false` on a dynamically inserted script is what keeps them in document order: a dynamic script defaults to async, and library.js running before documents.js would be a different program.
 const LAZY_MODULES = {
   //: d3 (90 KB gzipped) comes with the two surfaces that use it, not at boot (audit FE-07); `ensureModule` fetches a file once whichever bundle names it first.
-  graph: ["/vendor/d3.v7.min.js", "/css/graph-lazy.css", "/js/meaning.js", "/js/graph.js", "/js/graph-canvas.js", "/js/graph-tessellate.js"],
+  graph: ["/vendor/d3.v7.min.js", "/css/graph-lazy.css", "/js/graph.js", "/js/graph-canvas.js", "/js/graph-tessellate.js"],
   //: The image viewer (2026-09-27, the boot-script gzip budget): see lightbox-view.js's header.
   lightbox: ["/css/lightbox-lazy.css", "/css/value-field.css", "/js/value-field.js", "/js/lightbox-view.js"],
   //: Run, preview and test for a code document (DOCUMENTS_PLAN 23, D1): the protocol and its languages, loaded on the first Run.
@@ -1644,7 +1636,6 @@ const LAZY_MODULES = {
     "/css/value-field.css",
     "/js/value-field.js",
     "/js/image-layout.js",
-    "/js/meaning.js",
     //: Before the editors: it holds the file-type table they read.
     "/js/library.js",
     "/js/boards-gallery.js", //: The Boards & maps gallery: also its own module (`boardsGallery`), and the board code calls it.
@@ -1751,12 +1742,13 @@ function lazyScript(file) {
         const css = file.endsWith(".css");
         const el = document.createElement(css ? "link" : "script");
         if (css) el.rel = "stylesheet";
-        else el.async = false; // document order, not network order
+        el.async = false; // document order, not network order (a link ignores it)
         el[css ? "href" : "src"] = file + lazyAssetStamp(file);
         el.onload = () => resolve(true);
         //: A failed load is forgotten (audit 1031 N41), so the next try refetches.
         el.onerror = () => (lazyFileLoads.delete(file), el.remove(), resolve(false));
-        document.head.appendChild(el);
+        //: A sheet goes after the shell's, which end the body (L-general-60).
+        document[css ? "body" : "head"].appendChild(el);
       })
     );
   }

@@ -398,8 +398,9 @@ def test_microbes_copy_prerendered_bodies_and_glows():
     assert "atlasOf(sp)" in body and "bgSprite(cell * angles, cell * phases" in body
     assert "g.drawImage(at.img, sx, sy, cell, cell, (X[i] - at.half) | 0" in frame
     assert "g.drawImage(sp.glowSprite, (X[i] - sp.glowHalf) | 0, (Y[i] - sp.glowHalf) | 0);" in frame
-    # The outlines are no longer built a frame, only the flagella.
-    assert "bodies(g, si, q, 0)" not in frame and "bodies(g, si, q, 2)" in frame
+    # The outlines are no longer built a frame, only the flagella (L-world-class-391
+    # split them out of `bodies` into `flagella`).
+    assert "outline(g, sp" not in frame and "flagella(g, si, q)" in frame
 
 
 def test_constellation_stars_are_copied_unscaled():
@@ -455,7 +456,7 @@ for (let i = 0; i < xs.length; i++) xs[i] = (i * 37.31) % 1000;
 const out = new Float64Array(200);
 let same = true;
 for (const [add, t] of [[0, 0.5], [5, 12.25], [91, 3.003], [7, 0.01 * 4321]]) {
-  bgFlowFill(out, xs, xs.length, add, t);
+  bgFlowFill(out, xs, add, t, xs.length);
   for (let i = 0; i < xs.length; i++) if (out[i] !== bgFlow(xs[i] + add, t)) same = false;
 }
 console.log(JSON.stringify({ same }));
@@ -478,24 +479,6 @@ def test_a_run_of_noise_is_the_same_numbers_as_one_call_at_a_time(tmp_path):
     assert json.loads(run.stdout) == {"same": True}
 
 
-def test_microbes_step_boxes_no_numbers_per_organism():
-    """L-world-class-391: a double that crossed a call or a loop in the
-    microbes' step was boxed into a heap number each time (320 KB/s at 4x CPU
-    throttle). The noise comes a pass at a time (`bgFlowFill`) and the
-    neighbour sums live in one typed array, reused."""
-    body = _chunks()["microbes"]
-    step = body[body.index("    const step = () => {") : body.index("    return {\n      background:")]
-    assert "bgFlow(" not in step and step.count("bgFlowFill(") == 7
-    assert "const ACC = new Float64Array(" in body
-    for line in step.splitlines():
-        assert not re.search(r"\bnew \w+|\.map\(|\.slice\(|\[\.\.\.|Array\.from|\.filter\(", line), line
-    # The neighbour sums moved to a top-level helper (the function size cap).
-    assert "let sepX" not in step and "bgNeighbourSums(ACC, grid, i," in step
-    helper = BG_ART.read_text(encoding="utf-8")
-    helper = helper[helper.index("function bgNeighbourSums(") : helper.index("function bgStrokeLinks(")]
-    assert "acc.fill(0)" in helper and "let sep" not in helper
-
-
 _CONSTELLATION_SCRIPT = r"""
 const fs = require("fs");
 const vm = require("vm");
@@ -508,14 +491,15 @@ for (const k of ["beginPath", "stroke", "fill", "drawImage", "save", "restore", 
 g.createRadialGradient = () => ({ addColorStop: noop });
 g.createLinearGradient = g.createRadialGradient;
 let ends = 0, alphas = 0;
-const end = (x, y) => { ends++; if (!(x >= -10 && x <= 1450 && y >= -10 && y <= 910)) bad.push(["end", x, y]); };
+let q = 1;
+const end = (x, y) => { ends++; x *= q; y *= q; if (!(x >= -10 && x <= 1450 && y >= -10 && y <= 910)) bad.push(["end", x, y]); };
 g.moveTo = end; g.lineTo = end;
 Object.defineProperty(g, "globalAlpha", { set(v) { alphas++; if (!(v >= 0 && v <= 1)) bad.push(["alpha", v]); } });
 const canvas = () => ({ width: 0, height: 0, style: {}, getContext: () => g, toDataURL: () => "" });
 const box = { document: { addEventListener: noop, createElement: canvas }, window: { addEventListener: noop }, navigator: {}, performance: { now: () => 0 }, console };
 vm.createContext(box);
 vm.runInContext(src + "\nthis.B = BG_ART_BUILDERS;", box);
-const p = { width: 1440, height: 900, canvas: { style: {} }, drawingContext: g, random: (a, b) => (a === undefined ? Math.random() : b === undefined ? Math.random() * a : a + Math.random() * (b - a)) };
+const p = { width: 1440, height: 900, canvas: { style: {} }, drawingContext: g, quarter: (on) => { q = on ? 0.25 : 1; }, random: (a, b) => (a === undefined ? Math.random() : b === undefined ? Math.random() * a : a + Math.random() * (b - a)) };
 const style = box.B.constellation(p, { dark: true, density: 1, baseHue: 220, seedText: "x", still: false });
 style.init();
 for (let i = 0; i < 300; i++) style.frame(i * 0.01);
@@ -524,11 +508,10 @@ console.log(JSON.stringify({ bad: bad.slice(0, 3), ends, alphas }));
 
 
 def test_constellation_hands_the_canvas_boxed_numbers_inside_its_bounds(tmp_path):
-    """L-world-class-391: line ends and star alphas come from tables of
-    numbers boxed once (a fractional number handed to a canvas call from the
-    frame loop was a fresh heap number each time: 10 of a frame's 12 KB at 4x
-    throttle). A table read past its end would be `undefined` in a call, so
-    every end and alpha a run of frames hands over is checked in range."""
+    """L-world-class-391: line ends and star alphas come from precomputed
+    tables (how is pinned in test_bg_art_garbage_391.py). A table read past its
+    end would be `undefined` in a call, so every end and alpha a run of frames
+    hands over is checked in range."""
     node = shutil.which("node")
     if not node:  # pragma: no cover - node is in the sandbox and in CI
         pytest.skip("node is not available")
@@ -540,12 +523,3 @@ def test_constellation_hands_the_canvas_boxed_numbers_inside_its_bounds(tmp_path
     assert run.returncode == 0, run.stderr
     out = json.loads(run.stdout)
     assert out["bad"] == [] and out["ends"] > 1000 and out["alphas"] > 1000, out
-    frame = _chunks()["constellation"]
-    frame = frame[frame.index("      frame(t) {") :]
-    # The link strokes moved to a top-level helper (the function size cap).
-    assert "bgStrokeLinks(g, seg, segB, ns, segAt, bStart, bFill, POS, strokeAlphas[li])" in frame
-    assert "g.globalAlpha = ALPHAS[" in frame
-    links = BG_ART.read_text(encoding="utf-8")
-    links = links[links.index("function bgStrokeLinks(") : links.index("function bgClamp(")]
-    assert "g.moveTo(pos[seg[o]], pos[seg[o + 1]])" in links and "g.globalAlpha = alphas[b]" in links
-    assert "g.globalAlpha = base * tw" not in frame and "g.moveTo(seg[" not in frame

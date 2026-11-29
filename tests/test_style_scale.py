@@ -873,6 +873,7 @@ COLOUR_HOMES = {"00-tokens-shell.css", "05-sidebars-themes.css"}
 #: The literals still outside them, per file, as Brief 57 left them: a ratchet
 #: that only goes down. A file not named here may hold none.
 COLOUR_LITERALS_LEFT = {
+    #: 2026-11-21 (L533) recount: 156 outside the two colour files; four files lowered to what they hold.
     "02-chat-graph.css": 33,
     #: 2026-11-21 (L-world-class-364): 51 of 08's 63 are the Atlas and companion's own colours, now in characters-lazy.css. The total did not move.
     "08-consistency.css": 7,

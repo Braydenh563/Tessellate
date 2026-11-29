@@ -1,7 +1,7 @@
 (() => {
   // whiteboard-pan.js: middle-button pan, wheel and pinch zoom, the board settings controls (background, sticky fold, rough) and the export button; a section of initWhiteboard (L634).
   // Wrapped: initWhiteboard calls it once, passing the names it shares; nothing here runs at load.
-  function wbInitPan({ selectWbTool }) {
+  function wbInitPanPart1() {
     const container = d3.select("#whiteboard-container");
     //: **Middle button: the pan, and nothing else** (INBOX 167: "when I push
     //: down my middle scroll wheel on my mouse to pan the whiteboard, it is
@@ -141,6 +141,10 @@
     document.getElementById("wb-navigator-close")?.addEventListener("click", () => wbToggleNavigator(false));
     document.getElementById("wb-navigator-fit")?.addEventListener("click", () => wbZoomToFit());
     const navMap = document.getElementById("wb-navigator-map");
+    return { navMap };
+  }
+
+  function wbInitPanPart2({ navMap }) {
     if (navMap) {
       // Pointer events rather than mouse events, so a pen or a touch drag on a
       // tablet moves the viewport too, this is a drawing app, and the board is
@@ -274,6 +278,10 @@
       if (wbMapFocusState && wbMapFocusState.id === node.id) wbMapClearFocus();
       else wbMapSetFocus(node.id);
     });
+    return {};
+  }
+
+  function wbInitPanPart3({ selectWbTool }) {
     //: **The ring names what is under the pointer.** See the caption's own rule
     //: in 07-whiteboard-misc.css: eight icon-only circles are eight guesses
     //: otherwise, and a tooltip arrives late and lands over the slot it
@@ -410,6 +418,10 @@
         at: Date.now(),
       };
     });
+    return {};
+  }
+
+  function wbInitPanPart4() {
     $("wb-radial-more")?.addEventListener("click", (event) => {
       event.stopPropagation();
       const slot = event.currentTarget;
@@ -549,6 +561,10 @@
       // set back to rounded are the same map, and neither should carry a field.
       if (node) wbMapSetNodeStyle(node, { shape: e.target.value || null });
     });
+    return {};
+  }
+
+  function wbInitPanPart5() {
     //: The bar on the node's edge (item 177). Same empty-is-the-default rule as
     //: the shape above it: solid is what a map has always drawn, so choosing it
     //: stores nothing rather than pinning the node to today's stylesheet.
@@ -687,6 +703,10 @@
     //: swatch is dragged, `change` (once, on release) writes it to the board.
     const bgColorPicker = document.getElementById("wb-bg-color-picker");
     const bgColorReset = document.getElementById("wb-bg-color-reset");
+    return { bgColorPicker, bgColorReset };
+  }
+
+  function wbInitPanPart6({ bgColorPicker, bgColorReset }) {
     if (bgColorPicker) {
       bgColorPicker.addEventListener("input", (e) => {
         wbInstances.container().style.setProperty("--wb-board-bg", e.target.value);
@@ -806,7 +826,10 @@
     document.querySelectorAll(".whiteboard-floating-panel[data-panel-id]").forEach((panel) => {
       makeWbPanelDraggable(panel, `wb-panel-pos-${panel.dataset.panelId}`);
     });
+    return {};
+  }
 
+  function wbInitPanPart7() {
     // **The panels clear each other by measurement, not by a tuned constant.**
     //
     // Reported a third time, as "the properties and top right panel overlap
@@ -941,6 +964,10 @@
       });
     }
     const bgImageInput = $("wb-bg-image-input");
+    return { bgImageInput };
+  }
+
+  function wbInitPanPart8({ bgImageInput }) {
     $("wb-bg-image")?.addEventListener("click", async () => {
       // A background already set means the button's job is to offer removing
       // it: a second "clear it" control for something most boards never use
@@ -990,6 +1017,18 @@
 
     // Tool Selection
     window.currentTool = "pan";
+    return {};
+  }
+
+  function wbInitPan({ selectWbTool }) {
+    const { navMap } = wbInitPanPart1();
+    wbInitPanPart2({ navMap });
+    wbInitPanPart3({ selectWbTool });
+    wbInitPanPart4();
+    const { bgColorPicker, bgColorReset } = wbInitPanPart5();
+    wbInitPanPart6({ bgColorPicker, bgColorReset });
+    const { bgImageInput } = wbInitPanPart7();
+    wbInitPanPart8({ bgImageInput });
   }
 
   //: The file's surface: what other files call (L634).

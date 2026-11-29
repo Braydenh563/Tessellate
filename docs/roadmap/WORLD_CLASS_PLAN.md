@@ -453,8 +453,10 @@ Gate: Phase 9 numbers.
 
 **Built 2026-09-20; the dossier (measured before, target, gate, the
 built table and its not-verified list) moved to HISTORY.md, "Moved from the plans, 2026-09-24".** State
-2026-09-24: nothing open but its two not-verified lines (Stop mid-pass, a
-real model's thinking stream), LEDGER L-world-class-65; section 20's model pill in the
+2026-11-21: both not-verified lines are now verified (Stop mid-pass on a slow stand-in and on
+llama-cpp-python with Qwen2.5-1.5B and Qwen3-0.6B; the thinking stream from a stand-in's
+`reasoning_content` and from Qwen3's inline think tags; `tests/test_writing_desk_stop.py`,
+L-world-class-65). What a model's output is worth stays in BACKLOG; section 20's model pill in the
 desk's dock is built (section 20, decision (1) of 2026-11-12).
 
 ---
@@ -2006,7 +2008,6 @@ Checked item by item 2026-11-12; the built ones moved to HISTORY.md, "Moved from
 - Every destructive action has an Undo toast: built (LEDGER L694 and L696 done, HISTORY.md).
 - Right-click works on every card and row with a hold on touch: 38 `contextmenu` sites, not every card. LEDGER L-world-class-103.
 - The status bar's "!" says what it means on hover and click: only the AI status glyph is seen (`status.js:2484`); not checked for the rest. LEDGER L-world-class-104.
-- 22.3 not re-measured: card padding and body size at laptop widths (`tests/test_density_height.py` covers controls only), Settings section-head weight, one Phosphor weight app-wide (no lint found), the toast corner at 1093x614. LEDGER L-world-class-105.
 
 ### 22.4 The devibecode programme: one surface at a time, every skill
 

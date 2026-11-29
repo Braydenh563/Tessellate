@@ -1,7 +1,7 @@
 (() => {
   // whiteboard-menus.js: the board's menus (open, close, clip) and its keyboard shortcuts; a section of initWhiteboard (L634).
   // Wrapped: initWhiteboard calls it once, passing the names it shares; nothing here runs at load.
-  function wbInitMenus({ updateWbCursor, undoBtn, selectWbTool }) {
+  function wbInitMenusPart1() {
     // Asked for directly: the toolbar should be adjustable as a sidebar, not
     // only a bottom bar. `data-dock` drives the CSS (row vs. column layout,
     // which edge it's pinned to); persisted so the choice survives a reload
@@ -51,6 +51,19 @@
         menu.style.maxHeight = "";
       }
     };
+    const panelSwitches = [
+      ["wb-panel-overview", "wb-navigator", () => wbToggleNavigator()],
+      ["wb-panel-library", "wb-sidebar-panel", () => document.getElementById("wb-add-note")?.click()],
+      //: The View menu's switch is the only control for Find now (the top bar's duplicate icon went, L265).
+      ["wb-panel-search", "wb-search-bar", () => (document.getElementById("wb-search-bar")?.classList.contains("hidden") ? wbOpenBoardSearch() : wbCloseBoardSearch())],
+    ];
+    function syncPanelSwitches() {
+      for (const [switchId, panelId] of panelSwitches) {
+        const sw = document.getElementById(switchId);
+        const panel = document.getElementById(panelId);
+        if (sw && panel) sw.checked = !panel.classList.contains("hidden");
+      }
+    }
     //: **A top-bar menu stays inside the window and scrolls when it is taller.**
     //:
     //: Reported with a screenshot of the View menu (INBOX 43): the menus "clip
@@ -129,6 +142,10 @@
       if (!e.isTrusted) return;
       closeAllWbMenus();
     });
+    return { boardMenus, closeAllWbMenus, panelSwitches, syncPanelSwitches };
+  }
+
+  function wbInitMenusPart2({ boardMenus, closeAllWbMenus, panelSwitches, syncPanelSwitches }) {
     document.addEventListener("keydown", (e) => {
       //: In a flyout (or a nested level) Escape is the flyout's: it closes back to its row.
       if (e.key !== "Escape" || document.activeElement.closest(".submenu.wb-board-menu:not(.hidden)")) return;
@@ -251,19 +268,6 @@
       prefs.set("wb-panel-props", propsPref.checked ? "on" : "off");
       applyPropsPref(propsPref.checked);
     });
-    const panelSwitches = [
-      ["wb-panel-overview", "wb-navigator", () => wbToggleNavigator()],
-      ["wb-panel-library", "wb-sidebar-panel", () => document.getElementById("wb-add-note")?.click()],
-      //: The View menu's switch is the only control for Find now (the top bar's duplicate icon went, L265).
-      ["wb-panel-search", "wb-search-bar", () => (document.getElementById("wb-search-bar")?.classList.contains("hidden") ? wbOpenBoardSearch() : wbCloseBoardSearch())],
-    ];
-    function syncPanelSwitches() {
-      for (const [switchId, panelId] of panelSwitches) {
-        const sw = document.getElementById(switchId);
-        const panel = document.getElementById(panelId);
-        if (sw && panel) sw.checked = !panel.classList.contains("hidden");
-      }
-    }
     for (const [switchId, , toggle] of panelSwitches) {
       document.getElementById(switchId)?.addEventListener("change", () => {
         toggle();
@@ -273,6 +277,10 @@
 
     const toolsPanel = document.getElementById("wb-tools-panel");
     const dockToggle = document.getElementById("wb-dock-toggle");
+    return { dockToggle, toolsPanel, viewHost };
+  }
+
+  function wbInitMenusPart3({ dockToggle, toolsPanel, undoBtn, updateWbCursor, viewHost }) {
     if (toolsPanel && dockToggle) {
       const applyDock = (dock) => {
         toolsPanel.dataset.dock = dock;
@@ -415,6 +423,10 @@
     document.addEventListener("keyup", (e) => {
       if (e.code === "Space") wbSetSpaceHeld(false);
     });
+    return { WB_ACTION_KEYS, WB_TOOL_KEYS, WB_TOOL_SHIFT_KEYS, wbSetSpaceHeld };
+  }
+
+  function wbInitMenusPart4({ wbSetSpaceHeld }) {
     // A board left while space is down would otherwise stay stuck in pan.
     window.addEventListener("blur", () => wbSetSpaceHeld(false));
 
@@ -451,13 +463,16 @@
     //: On `window`, capturing, so it runs before the app zoom's own capture
     //: listener on `document` (settings-panes.js) and can stop it.
     window.addEventListener("keydown", wbZoomKey, true);
-    document.addEventListener("keydown", (e) => {
-      if (typeof e.key !== "string") return; // a keydown with no key (see the ring's handler above)
+    return {};
+  }
+
+  function wbMenusKeydownPart1({ e, selectWbTool, wbSetSpaceHeld }) {
+      if (typeof e.key !== "string") return null; // a keydown with no key (see the ring's handler above)
       const view = document.getElementById("library-view-whiteboard");
       //: A key typed inside an embed is for that board (L-whiteboard-54), and only
       //: when it may be edited; any other is the page board's, while it shows.
       const embed = wbInstances.embedFor(e.target);
-      if (embed ? !embed.editable : (!view || view.classList.contains("hidden"))) return;
+      if (embed ? !embed.editable : (!view || view.classList.contains("hidden"))) return null;
       wbInstances.activate(embed || wbInstances.page);
       //: **Escape takes back a gesture in flight** before it does anything
       //: else (see `wbCancelGesture`): with a drag, a resize, a turn or a line
@@ -466,7 +481,7 @@
       if (e.key === "Escape" && wbCancelGesture()) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        return;
+        return null;
       }
       const tag = (document.activeElement?.tagName || "").toLowerCase();
       // Ctrl+F is deliberately *not* bound here. The app already owns it for
@@ -487,15 +502,15 @@
       const typing = active
         && (tag === "input" || tag === "textarea" || active.isContentEditable)
         && active.offsetParent !== null;
-      if (typing) return;
+      if (typing) return null;
       //: Ctrl+H is find and replace, as in draw.io and every editor; the
       //: browser's history window has no meaning inside the app.
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "h" && !wbIsMap()) {
         e.preventDefault();
         wbOpenBoardSearch({ replace: true });
-        return;
+        return null;
       }
-      if (wbMapCatchTypeahead(e)) return;
+      if (wbMapCatchTypeahead(e)) return null;
       // **Shift+N for the overview, because bare N is the sticky note**
       // (WHITEBOARD_PLAN.md decision 8). This took the bare letter first,
       // "matching the single-letter tool keys this board already uses", and the
@@ -511,13 +526,13 @@
       if (e.shiftKey && e.key.toLowerCase() === "n" && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         wbToggleNavigator();
-        return;
+        return null;
       }
       //: "/" goes to the Library search (draw.io's sidebar search); Ctrl+F is the board's find.
       if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         wbOpenSidebar("library");
-        return;
+        return null;
       }
       if (e.code === "Space") {
         //: **Space stays the pan, except on a fold control** (MINDMAP_PLAN.md
@@ -533,12 +548,12 @@
         //: Collapse button left with §12.5; the ring's Fold slot took its place).
         //: `C` is the key
         //: for the same thing with the canvas focused (below).
-        if (document.activeElement?.closest(".wb-map-collapse, #wb-radial-collapse")) return;
+        if (document.activeElement?.closest(".wb-map-collapse, #wb-radial-collapse")) return null;
         // preventDefault so the page does not scroll under the board, and so a
         // focused toolbar button is not "clicked" by the space that is panning.
         e.preventDefault();
         wbSetSpaceHeld(true);
-        return;
+        return null;
       }
       // Escape cascades one level at a time, the way every editor does it:
       // with something selected it clears the selection and leaves the tool
@@ -556,10 +571,10 @@
         //: lost the selection it was adding to: one key, two things undone.
         //: The drag's own release then finds nothing to finish, so the rest of
         //: the pointer's travel selects nothing either.
-        if (wbClearSelectionOverlays()) return;
+        if (wbClearSelectionOverlays()) return null;
         if (wbSelectedItem || wbMultiSelection.size > 0) clearWbSelection();
         else selectWbTool("select");
-        return;
+        return null;
       }
       // --- a map's own keys (MINDMAP_PLAN.md §5 item 5) ----------------------
       //
@@ -576,9 +591,13 @@
         && document.activeElement?.id === "whiteboard-container"
       ) {
         if (wbWalkItems(e.shiftKey ? -1 : 1)) e.preventDefault();
-        return;
+        return null;
       }
       const mapNode = wbSelectedMapNode();
+      return { mapNode };
+  }
+
+  function wbMenusKeydownPart2({ e, mapNode, selectWbTool }) {
       if (mapNode) {
         //: Any real key (not a bare modifier) means the person is working in
         //: the map; arrows, Enter, F2 and the rest below all arm Tab.
@@ -592,23 +611,23 @@
           //: after a click or a map key still adds; Escape then Tab leaves.
           const at = document.activeElement;
           const onMap = !at || at === document.body || Boolean(wbInstances.container()?.contains(at));
-          if (!wbMapKeysArmed || !onMap) return;
+          if (!wbMapKeysArmed || !onMap) return null;
           e.preventDefault();
           // Shift+Tab outdents. Through `/move`, which is the only endpoint
           // that runs the cycle check, see `wbMapOutdent`.
           if (e.shiftKey) wbMapOutdent(mapNode.id);
           else wbMapAddChild(mapNode.id);
-          return;
+          return null;
         }
         if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey) {
           e.preventDefault();
           wbMapAddSibling(mapNode.id, { above: e.shiftKey });
-          return;
+          return null;
         }
         if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
           e.preventDefault();
           wbMapInsertParent(mapNode.id);
-          return;
+          return null;
         }
         //: Ctrl+Shift+arrows move the topic among its siblings (§12.0's keys;
         //: missing until INBOX 445). Up and Left are earlier, Down and Right
@@ -619,12 +638,12 @@
         ) {
           e.preventDefault();
           wbMapMoveAmongSiblings(mapNode.id, e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 1);
-          return;
+          return null;
         }
         if (e.key === "F2") {
           e.preventDefault();
           wbMapEditNode(mapNode.id);
-          return;
+          return null;
         }
         //: C folds and unfolds the selected branch, the canvas-focused half of
         //: the Space decision above. A letter rather than a modifier chord
@@ -638,7 +657,7 @@
         if ((e.key === "m" || e.key === "M") && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
           e.preventDefault();
           wbMapMoveUnder(mapNode.id);
-          return;
+          return null;
         }
         if ((e.key === "c" || e.key === "C") && !e.ctrlKey && !e.metaKey && !e.altKey) {
           e.preventDefault();
@@ -649,10 +668,10 @@
           if (e.shiftKey) {
             selectWbTool("link-straight");
             toast("Drag from this topic to the one it should join.");
-            return;
+            return null;
           }
           wbMapToggleCollapse(mapNode.id);
-          return;
+          return null;
         }
         //: The ring's "More" as a key: the platform's own menu key, and Shift+F10
         //: for the keyboards without one. Both are what a browser fires for a
@@ -664,7 +683,7 @@
           const box = el?.getBoundingClientRect();
           wbCloseMapRadial();
           wbOpenMapNodeMenu(mapNode, box ? box.left + box.width / 2 : 0, box ? box.bottom + 4 : 0);
-          return;
+          return null;
         }
         //: F focuses here, and F again lets the whole map back (§5 item 18).
         //: One key for both directions because focus is a mode you look through
@@ -674,12 +693,12 @@
           e.preventDefault();
           if (wbMapFocusState && wbMapFocusState.id === mapNode.id) wbMapClearFocus();
           else wbMapSetFocus(mapNode.id);
-          return;
+          return null;
         }
         if ((e.key === "Delete" || e.key === "Backspace") && !e.ctrlKey && !e.metaKey) {
           e.preventDefault();
           wbMapDeleteSubtree(mapNode.id);
-          return;
+          return null;
         }
         // The arrows walk the tree, but only unmodified. Shift/Ctrl arrows stay
         // with the nudge below, so a node that genuinely needs moving by hand
@@ -690,7 +709,7 @@
         ) {
           e.preventDefault();
           wbMapNavigate(mapNode.id, e.key);
-          return;
+          return null;
         }
       }
 
@@ -705,8 +724,12 @@
       if ((e.key === "Delete" || e.key === "Backspace") && (wbSelectedItem || wbMultiSelection.size > 0)) {
         e.preventDefault();
         deleteWbSelection();
-        return;
+        return null;
       }
+      return {};
+  }
+
+  function wbMenusKeydownPart3({ e }) {
       //: **Undo and redo are not bound here any more.** Reported: "ctrl z undo
       //: and redo cont trigger in the whiteboard/mind map". Two listeners on
       //: `document` both matched the chord: the app's own global stack
@@ -723,25 +746,25 @@
       //: and a paste can bring text or a picture in from another app (FEAT-09).
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "c") {
         wbCopySelection();
-        return;
+        return null;
       }
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "x") {
         wbCutSelection();
-        return;
+        return null;
       }
       //: Ctrl+Alt+Shift+V: the board's copy without its comment threads (the
       //: owner: an option, never the default). Before Ctrl+Shift+V, which it contains.
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.altKey && e.key.toLowerCase() === "v" && wbClipboard) {
         e.preventDefault();
         wbPasteClipboard({ noComments: true });
-        return;
+        return null;
       }
       //: Ctrl+Shift+V: the board's copy again, exactly where it was. With
       //: nothing copied here the browser's own plain-text paste goes on.
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "v" && wbClipboard) {
         e.preventDefault();
         wbPasteClipboard({ inPlace: true });
-        return;
+        return null;
       }
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "v") {
         //: If no paste event arrives (a shell that keeps the clipboard to
@@ -750,24 +773,24 @@
         setTimeout(() => {
           if (!wbBoardState.pasteArrived && wbClipboard) wbPasteClipboard();
         }, 120);
-        return;
+        return null;
       }
       //: Ctrl/Cmd with +, -, 0 and 1 are `wbZoomKey`'s, taken before this.
       if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && e.code === "Digit1") {
         e.preventDefault();
         wbZoomToFit();
-        return;
+        return null;
       }
       if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && e.code === "Digit2") {
         e.preventDefault();
         wbZoomToSelection();
-        return;
+        return null;
       }
       //: Alt+1 to 9 on a map: show that many levels (`wbMapFoldToLevel`).
       if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && /^Digit[1-9]$/.test(e.code) && wbIsMap()) {
         e.preventDefault();
         wbMapFoldToLevel(Number(e.code.slice(5)));
-        return;
+        return null;
       }
       //: Alt+= and Alt+- on a map: one more or one less level (INBOX 1774). On
       //: the canvas only: in a writing box Alt+= stays the equation editor
@@ -776,12 +799,12 @@
       if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.code === "Equal" || e.code === "Minus") && wbIsMap() && !wbPresent) {
         e.preventDefault();
         wbMapFoldToLevel({ by: e.code === "Equal" ? 1 : -1 });
-        return;
+        return null;
       }
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "g") {
         e.preventDefault();
         wbUngroupSelection();
-        return;
+        return null;
       }
       //: Lock what is selected; with nothing selected, unlock everything
       //: (decision 15). Not on a map, whose topics have their own keys.
@@ -789,31 +812,31 @@
         e.preventDefault();
         if (wbMultiSelection.size || wbSelectedItem) wbLockSelection();
         else wbUnlockAll();
-        return;
+        return null;
       }
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "g") {
         e.preventDefault();
         wbGroupSelection();
-        return;
+        return null;
       }
       //: The Format panel (decision 19); the app's own Ctrl+Shift+P steps
       //: aside on a board (`wbOwnsChord`).
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.key.toLowerCase() === "p") {
         e.preventDefault();
         wbRunCommand("format-panel");
-        return;
+        return null;
       }
       //: Clone and connect: Alt+Shift+Arrow copies the shape that way and joins.
       if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && e.key.startsWith("Arrow") && wbCloneSource()) {
         e.preventDefault();
         wbCloneConnect({ ArrowRight: "right", ArrowLeft: "left", ArrowDown: "down", ArrowUp: "up" }[e.key]);
-        return;
+        return null;
       }
       //: Save what is selected (or the topic's branch) to the library.
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.key.toLowerCase() === "s") {
         e.preventDefault();
         wbRunCommand(wbIsMap() ? "save-branch" : "save-selection");
-        return;
+        return null;
       }
       // Mind-mapping's keyboard-driven branch entry (item 25's second piece,
       // asked for directly): Tab adds a linked child of the selected card,
@@ -825,7 +848,7 @@
       if (e.key === "Tab" && wbSelectedItem?.kind === "node") {
         e.preventDefault();
         wbMindMapAddChild(wbSelectedItem.id);
-        return;
+        return null;
       }
       //: F2 starts editing like Enter (draw.io's second key); a map topic's Enter and F2 differ below.
       //: Not on a focused button: Enter there is the button's own (the Format panel's Add point took the label edit instead).
@@ -833,15 +856,19 @@
         && !(e.key === "Enter" && document.activeElement?.closest("button, [role='button'], a[href], summary"));
       if (editKey && !wbIsMap() && wbKeyboardEnter()) {
         e.preventDefault();
-        return;
+        return null;
       }
+      return { editKey };
+  }
+
+  function wbMenusKeydownPart4({ WB_ACTION_KEYS, WB_TOOL_KEYS, WB_TOOL_SHIFT_KEYS, e, editKey, selectWbTool }) {
       //: Enter on one selected shape types into it (decision 12; tldraw's key).
       if (editKey && wbSelectedItem?.kind === "sketch" && wbMultiSelection.size <= 1) {
         const sketch = (wbState.sketches || []).find((s) => s.id === wbSelectedItem.id);
         if (sketch && wbShapeLabelKind(wbSketchParsedData(sketch))) {
           e.preventDefault();
           wbEditShapeLabel(sketch);
-          return;
+          return null;
         }
         //: And on one selected connector, its label (decision 13).
         let linkParsed = null;
@@ -853,13 +880,13 @@
         if (sketch && wbLinkTakesLabel(sketch, linkParsed)) {
           e.preventDefault();
           wbEditLinkLabel(sketch);
-          return;
+          return null;
         }
       }
       if (e.key === "Enter" && wbSelectedItem?.kind === "node") {
         e.preventDefault();
         wbMindMapAddSibling(wbSelectedItem.id);
-        return;
+        return null;
       }
       //: **Ctrl+arrows resize** (draw.io's keys): right and down grow, left and
       //: up shrink, from the top-left corner. Ctrl alone is 1 px; with Shift a
@@ -872,7 +899,7 @@
         const dw = e.key === "ArrowRight" ? step : e.key === "ArrowLeft" ? -step : 0;
         const dh = e.key === "ArrowDown" ? step : e.key === "ArrowUp" ? -step : 0;
         wbResizeSelectionBy(dw, dh);
-        return;
+        return null;
       }
       // Arrow-key nudge, asked for directly. Grid step while snap is on (the
       // nudge should land on the same grid a drag would), else 1px/10px, 
@@ -892,15 +919,15 @@
         const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
         const dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
         wbNudgeSelection(dx, dy);
-        return;
+        return null;
       }
       // Copy/paste style: Ctrl+Alt+C / Ctrl+Alt+V, the chord Excalidraw uses,
       // and checked before the modifier bail-out below since it *is* a chord.
       if ((e.ctrlKey || e.metaKey) && e.altKey && !e.shiftKey) {
         const key = e.key.toLowerCase();
-        if (key === "c") { e.preventDefault(); wbCopySelectedStyle(); return; }
-        if (key === "v") { e.preventDefault(); wbPasteCopiedStyle(); return; }
-        if (key === "d") { e.preventDefault(); wbFmtState.board?.setDefault(); return; }
+        if (key === "c") { e.preventDefault(); wbCopySelectedStyle(); return null; }
+        if (key === "v") { e.preventDefault(); wbPasteCopiedStyle(); return null; }
+        if (key === "d") { e.preventDefault(); wbFmtState.board?.setDefault(); return null; }
       }
       // Ctrl+D duplicates the selection in place (PLAN.md W6): the chord
       // Figma, Miro and tldraw share. Implemented as copy+paste through the
@@ -909,18 +936,18 @@
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "a") {
         e.preventDefault();
         wbSelectAllItems();
-        return;
+        return null;
       }
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "d") {
         e.preventDefault();
         wbDuplicateSelection();
-        return;
+        return null;
       }
       //: Ctrl+E: Edit style as text (draw.io's Edit Style), for the one selected item.
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "e" && wbSelectedItem) {
         e.preventDefault();
         wbFmtState.raw?.open();
-        return;
+        return null;
       }
       //: `]` and `[` are one step; Ctrl+] and Ctrl+[ go to the front and the
       //: back (FEAT-07: draw.io's, Figma's and PowerPoint's split). `e.code`
@@ -930,16 +957,16 @@
         e.preventDefault();
         if (e.ctrlKey || e.metaKey) wbSendSelectionZOrder(bracket > 0);
         else wbStepSelectionZOrder(bracket);
-        return;
+        return null;
       }
-      if (e.ctrlKey || e.metaKey || e.altKey) return; // leave browser/OS shortcuts alone
+      if (e.ctrlKey || e.metaKey || e.altKey) return null; // leave browser/OS shortcuts alone
       if (
         wbAddGate.cardRetypeId != null && e.key.length === 1 && e.key !== " " && !wbIsMap()
         && wbSelectedItem?.kind === "node" && wbSelectedItem.id === wbAddGate.cardRetypeId && !wbMultiSelection.size
       ) {
         e.preventDefault();
         wbEditNodeText(wbAddGate.cardRetypeId, e.key);
-        return;
+        return null;
       }
       const letter = e.key.toLowerCase();
       //: Shift+H and Shift+V flip what is selected (Figma's keys) when it can be
@@ -947,7 +974,7 @@
       if (e.shiftKey && (letter === "h" || letter === "v") && wbCommandApplies(WB_COMMAND_BY_ID.get(`flip-${letter}`))) {
         e.preventDefault();
         wbRunCommand(`flip-${letter}`);
-        return;
+        return null;
       }
       // Shift first: `e.key` for Shift+C is "C", which lower-cases onto the
       // unshifted tool, so reading the shift table second would make the two
@@ -961,23 +988,47 @@
       //: tool live, the board's stroke bar showing and the topic deselected, and
       //: a word typed on a map walked through a dozen hidden tools. The letter
       //: falls through instead, so M on a map is the app's quick-nav chord again.
-      if (mapped && wbIsMap() && WB_BOARD_ONLY_TOOLS.has(mapped)) return;
+      if (mapped && wbIsMap() && WB_BOARD_ONLY_TOOLS.has(mapped)) return null;
       if (mapped) {
         if (mapped !== "select") clearWbSelection(); // switching away from Select drops it
         selectWbTool(mapped);
-        return;
+        return null;
       }
       if (WB_ACTION_KEYS[letter]) {
         const btn = document.getElementById(WB_ACTION_KEYS[letter]);
         //: The same rule for the action keys: I's picture button lives in the
         //: rail's board-only Add section, so on a map it is not there to press.
-        if (btn && btn.closest('[data-wb-surface="board"]') && wbIsMap()) return;
+        if (btn && btn.closest('[data-wb-surface="board"]') && wbIsMap()) return null;
         if (btn) {
           e.preventDefault();
           btn.click();
         }
       }
+      return {};
+  }
+
+  function wbInitMenusPart5({ WB_ACTION_KEYS, WB_TOOL_KEYS, WB_TOOL_SHIFT_KEYS, selectWbTool, wbSetSpaceHeld }) {
+    document.addEventListener("keydown", (e) => {
+      const r1 = wbMenusKeydownPart1({ e, selectWbTool, wbSetSpaceHeld });
+      if (!r1) return;
+      const { mapNode } = r1;
+      const r2 = wbMenusKeydownPart2({ e, mapNode, selectWbTool });
+      if (!r2) return;
+      const r3 = wbMenusKeydownPart3({ e });
+      if (!r3) return;
+      const { editKey } = r3;
+      const r4 = wbMenusKeydownPart4({ WB_ACTION_KEYS, WB_TOOL_KEYS, WB_TOOL_SHIFT_KEYS, e, editKey, selectWbTool });
+      if (!r4) return;
     });
+    return {};
+  }
+
+  function wbInitMenus({ updateWbCursor, undoBtn, selectWbTool }) {
+    const { boardMenus, closeAllWbMenus, panelSwitches, syncPanelSwitches } = wbInitMenusPart1();
+    const { dockToggle, toolsPanel, viewHost } = wbInitMenusPart2({ boardMenus, closeAllWbMenus, panelSwitches, syncPanelSwitches });
+    const { WB_ACTION_KEYS, WB_TOOL_KEYS, WB_TOOL_SHIFT_KEYS, wbSetSpaceHeld } = wbInitMenusPart3({ dockToggle, toolsPanel, undoBtn, updateWbCursor, viewHost });
+    wbInitMenusPart4({ wbSetSpaceHeld });
+    wbInitMenusPart5({ WB_ACTION_KEYS, WB_TOOL_KEYS, WB_TOOL_SHIFT_KEYS, selectWbTool, wbSetSpaceHeld });
   }
 
   //: The file's surface: what other files call (L634).

@@ -503,41 +503,25 @@ const dashLineDraw = () => Math.floor(Date.now() / DASH_LINE_MS);
 async function renderDashSubmessage() {
   const el = $("dash-submessage");
   if (!el) return;
-  //: **The space line** (L-world-class-22): in a named space the sub line leads
-  //: with its name, its note count and the note last edited in it, which opens
-  //: on a press. Nothing in the default space or All spaces (no line to say).
-  //: The count is the stats the line already fetched; the note is the newest
-  //: `updated_at` of the entries already loaded, so no route is added.
-  //: Nested, not global: the shared scope is capped (tests/test_global_scope_ratchet.py).
-  function dashSpaceFact(entries, count) {
-    const id = activeSpaceId();
-    if (!id || id === "default" || id === SPACE_ALL) return null;
-    const space = spacesCache.find((s) => s.id === id);
-    if (!space) return null;
-    const stamp = (e) => new Date(e.updated_at || e.created_at || 0).getTime() || 0;
-    const last = (entries || []).filter((e) => !e.is_draft && !e.map_topic).sort((a, b) => stamp(b) - stamp(a))[0] || null;
-    return { name: space.name, count, last };
-  }
-
-  function dashSpaceBit(bit, fact) {
-    const words = `${fact.name}: ${nounCount(fact.count, "note")}`;
-    if (!fact.last) {
-      bit.textContent = words;
-      return;
-    }
-    const link = bit.appendChild(document.createElement("a"));
-    link.href = "#";
-    link.className = "dash-space-open";
-    const title = noteNamePlain(fact.last.content || "", 36) || "Untitled note";
-    link.textContent = `${words}, last edited ${title} ${relativeTime(fact.last.updated_at || fact.last.created_at)}`.trim();
-    link.title = "Open the note last edited in this space";
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-      flashEntry(fact.last.id);
-    });
-  }
+  //: "Client work: 12 notes, 2 documents, 1 board" for the open space, from
+  //: `GET /spaces/{id}/summary`.
+  const dashSpaceLine = async (id) => {
+    if (!spacesCache.length) await loadSpaces().catch(() => {});
+    const name = spacesCache.find((s) => s.id === id)?.name;
+    if (!name) return null;
+    const counts = await apiJson(`/spaces/${encodeURIComponent(id)}/summary`, { silent: true });
+    const part = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
+    const held = [part(counts.notes || 0, "note"), part(counts.documents || 0, "document")];
+    if (counts.boards) held.push(part(counts.boards, "board"));
+    return `${name}: ${held.join(", ")}`;
+  };
   dashLine.bucket = dashLineDraw();
-  const [stats, reminders, patterns, composed] = await Promise.all([
+  //: A space's own line (L-world-class-22): its name and what it holds, one
+  //: fact in this line (no new box, so the first widget stays where it was).
+  //: Not in "All spaces", which is no one space.
+  const spaceId = activeSpaceId();
+  const spaceLine = spaceId === SPACE_ALL ? Promise.resolve(null) : dashSpaceLine(spaceId).catch(() => null);
+  const [stats, reminders, patterns, composed, space] = await Promise.all([
     fetchDashStats().catch(() => null),
     // To the end: `/reminders` is `due_at` ascending, so a first page of
     // old, ticked-off rows would hide everything upcoming from this count
@@ -548,12 +532,12 @@ async function renderDashSubmessage() {
     //: the measured sentence on hover; Tidy shows it whole.
     apiJson("/insights/patterns", { silent: true }).catch(() => null),
     dashTodayLine(dashLine.bucket).catch(() => ""),
+    spaceLine,
   ]);
   const bits = [];
-  //: A failed read is no fact (null), not an empty space: dashSpaceFact reads null as nothing to say.
-  const spaceFact = stats ? dashSpaceFact(await dashEntries().catch(() => null), stats.total_entries || 0) : null;
+  if (space) bits.push(["space", space]);
   if (composed) bits.push(["notes", composed]);
-  else if (stats) {
+  else if (stats && !space) {
     const n = stats.total_entries;
     bits.push(["notes", n === 0 ? "No notes yet" : `You have ${nounCount(n, "note")}`]);
   }
@@ -576,7 +560,6 @@ async function renderDashSubmessage() {
   const found = patterns?.patterns || [];
   const pattern = found[Math.floor(Date.now() / 86400000) % (found.length || 1)];
   if (pattern) bits.push(["patterns", "Pattern: ", pattern.text]);
-  if (spaceFact) bits.unshift(["space", ""]);
   //: One span per fact, its separator inside it, so a view can fold one fact
   //: away whole: the Focused hero's glance says what is due (INBOX 675), and
   //: hides the reminders fact here rather than saying it twice.
@@ -585,10 +568,6 @@ async function renderDashSubmessage() {
       const bit = document.createElement("span");
       bit.className = "dash-sub-bit";
       bit.dataset.bit = kind;
-      if (kind === "space") {
-        dashSpaceBit(bit, spaceFact);
-        return bit;
-      }
       bit.textContent = i ? ` · ${text}` : text;
       if (whole) bit.title = whole;
       //: B84: its words open its notes; its ⋯ asks if it is right (dash-day.js).
@@ -1488,7 +1467,16 @@ function dashContinueNote(entries) {
       .filter((value) => Number.isFinite(value));
     return Math.max(0, ...times);
   };
-  return [...entries].filter((entry) => entry && !entry.is_draft).sort((a, b) => touched(b) - touched(a))[0] || null;
+  //: One pass for the latest, not a sort (L-world-class-354): the comparator parsed six dates per compare, 86ms
+  //: at 4x CPU at dashboard boot on 5,000 notes (CPU profile). The first of equal times wins, as the stable sort did.
+  let best = null;
+  let bestTime = -1;
+  for (const entry of entries) {
+    if (!entry || entry.is_draft) continue;
+    const time = touched(entry);
+    if (time > bestTime) (best = entry), (bestTime = time);
+  }
+  return best;
 }
 
 const DASH_VIEW_LABELS = { full: "Full", compact: "Compact", focused: "Focused" };
@@ -2153,7 +2141,10 @@ function dashFillingSkeletonDone(outline) {
     dashResizeObserver.above = [];
   }
   outline.style.opacity = "0";
-  setTimeout(() => outline.remove(), 260);
+  //: Hidden, not removed: the outline is a child of `body`, and taking a child of `body` out
+  //: restyled the whole page through its sibling rules (L603: 6,267 elements, 106ms at 1x,
+  //: just after the first Notes press). The next fill removes it, when it shows another.
+  setTimeout(() => { outline.style.display = "none"; }, 260);
 }
 
 // --- widget picker modal ------------------------------------------------------------
@@ -2421,6 +2412,8 @@ function stopArt() {
 }
 function refreshArtForTheme() {
   window.dashArtRefresh?.();
+  //: The graph's canvas reads the theme's tokens once, so it is told here too.
+  window.gcThemeChanged?.();
 }
 //: A colour chosen while the dashboard is showing redraws it, after the frames
 //: (INBOX 1516: asked by its class, not by `checkVisibility`, a layout flush
@@ -2734,9 +2727,11 @@ async function renderMostLinkedWidget(body) {
 async function renderRecentNotesWidget(body) {
   //: Not a map's topics (UX-06): a map of forty listed forty one-word rows.
   const entries = (await dashEntries()).filter((e) => !e.map_topic);
-  const newest = [...entries].sort(
-    (a, b) => new Date(b.created_at) - new Date(a.created_at)
-  );
+  //: Each date parsed once, not twice per compare (L-world-class-354: 33ms at 4x on 5,000 notes, CPU profile).
+  const newest = entries
+    .map((entry) => [new Date(entry.created_at).getTime(), entry])
+    .sort((a, b) => b[0] - a[0])
+    .map(([, entry]) => entry);
   miniEntryList(body, newest.slice(0, 6), "Your newest notes will appear here.", { label: "ph:plus New note", run: "capture" });
 }
 

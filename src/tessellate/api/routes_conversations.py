@@ -15,7 +15,6 @@ from fastapi.exceptions import RequestValidationError
 
 from tessellate.api import bounds, paging
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from tessellate.core import chat_view, deps
@@ -600,11 +599,7 @@ def folder_conversation(
 ) -> dict:
     """Filing a chat is organising, not using it: `updated_at` is passed back as it was (as `pin_conversation`)."""
     conversation = _existing(session, conversation_id)
-    session.execute(
-        update(Conversation)
-        .where(Conversation.id == conversation.id)
-        .values(folder=body.folder, updated_at=conversation.updated_at)
-    )
+    conversations_repo.set_quietly(session, conversation, folder=body.folder)
     session.commit()
     session.refresh(conversation)
     return _summary(conversation)

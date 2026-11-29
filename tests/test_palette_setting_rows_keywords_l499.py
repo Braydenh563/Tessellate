@@ -58,7 +58,7 @@ def _ranked(query: str) -> list[str]:
         "const paletteGen = { settingsAsked: true, settings: true };\n"
         f"const findSettings = () => {json.dumps(SETTINGS)};\n"
         "const settingRowIsTopic = () => false; const paletteLater = (f) => f;\n"
-        + "".join(_function(f) for f in ("paletteText", "paletteTarget", "paletteWords", "paletteScore", "paletteVocab",
+        + "".join(_function(f) for f in ("paletteText", "paletteName", "paletteTarget", "paletteWords", "paletteScore", "paletteVocab",
                                           "paletteTier", "paletteWhy", "paletteRanked", "paletteSettingRows"))
         + "\nconst base = [{ group: 'Everywhere', label: 'ph:pencil New note', about: 'Save anything' }];\n"
         f"const rows = [...base, ...paletteSettingRows({json.dumps(query)})];\n"
