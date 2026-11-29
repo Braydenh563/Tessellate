@@ -133,13 +133,3 @@ def test_the_browser_spec_times_every_interaction_against_the_route_caps():
     assert "/models/bench/budgets" in SPEC, "the spec must read its caps from the route"
     for key in KEYS:
         assert f'"{key}"' in SPEC, f"tests-e2e/specs/budgets.spec.js does not check {key}"
-
-
-def test_settings_health_shows_the_six_budgets() -> None:
-    """L-world-class-878: the Health group has the Speed budgets row, wired to the route."""
-    from tests._app_js import frontend_text
-
-    html = (Path(__file__).resolve().parents[1] / "frontend" / "surfaces" / "settings.html").read_text()
-    assert 'id="health-budgets"' in html and 'id="health-budgets-time"' in html
-    js = frontend_text("settings-health.js")
-    assert "/models/bench/budgets" in js and "budgets?live=true" in js

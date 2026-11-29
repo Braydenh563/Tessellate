@@ -384,7 +384,7 @@ def _fsync_folder(folder: Path) -> None:
     try:
         os.fsync(fd)
     except OSError:
-        pass
+        pass  # Some filesystems refuse a folder fsync; the file itself was synced.
     finally:
         os.close(fd)
 

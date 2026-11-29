@@ -47,7 +47,9 @@ PLAN_LINE_CAPS = {
     "WHITEBOARD_PLAN.md": 1800,
     "WORLD_CLASS_PLAN.md": 4200,
     "ROADMAP.md": 600,
-    "BACKLOG.md": 4500,
+    # BACKLOG raised to 6,000 by the owner directly, 2026-11-22: an explicit
+    # owner order, the one exception to "only ratchet down".
+    "BACKLOG.md": 6000,
     "LEDGER.md": 1300,
 }
 

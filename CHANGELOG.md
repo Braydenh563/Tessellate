@@ -6,8 +6,9 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- Security: board thumbnails refuse to write before the data folder is set (they fell back to the working folder), and SECURITY.md T28 states the plain-copy bound as the end of the current step (PR 227 review).
+Background art allocates far less per frame: microbes' step and constellation's frame hand the canvas boxed numbers from preboxed tables (one fill loop per noise run, quantised positions and alphas), and the microbes frame sets its composite once. Measured at 4x, dark: constellation frame allocation 90 to under 1 KB/s and microbes step 128 to 16 KB/s steady; ms per frame stays near 2 (drawImage is the floor), so L-world-class-391 stays open for that.
 CI, 3.13 leg 1: the model's tag suggestions end the read snapshot before the write (a commit from another connection during the model call made the UPDATE fail at once with "database is locked", dropping the tags); a failure is logged as an error; the retry is gone. Test commits from a second connection during the model call.
-Settings, L-world-class-878: Health has a Speed budgets row listing the six interaction budgets (measured, cap) with Time this notebook for the live server share; help and the Health Guide topic say so.
 CI, eff20f566: the templates help names Settings, Templates as a path the Settings-path lint can read.
 CI, bc82e811c: documents-surface.js and help_topics_more.py back to their size caps (one line each over after the merge).
 CI, 12dc7752f: the ordinary-space import test exports from an ordinary space (an export from Vault now goes back to Vault, L979), and the L531 boot sweep moves to tests-e2e/boot-warm-measure.js beside the measure it reads (scratchpad cap 766).

@@ -5326,14 +5326,16 @@
                 </div>
                 <span class="setting-control muted" id="health-latency">, </span>
               </div>
+              <!-- L603: the interaction budgets (WORLD_CLASS_PLAN decision 54) had a
+                   route, `GET /models/bench/budgets?live=true`, and no caller in the app. -->
               <div class="setting-row setting-row-stack">
                 <div class="setting-label">
                   <span>Speed budgets</span>
-                  <small class="muted">The six waits the app is held to: the figure measured, its cap, and how long this notebook takes right now.</small>
+                  <small class="muted">How long the server takes to answer the notes list, a search, the biggest board and the longest document on this notebook, against the time each is held to.</small>
                 </div>
                 <span class="setting-control row">
-                  <button id="health-budgets-time" class="ghost small" type="button">Time this notebook</button>
-                  <span class="muted" id="health-budgets">, </span>
+                  <button id="health-budgets-run" class="ghost small" type="button">Time it</button>
+                  <span class="muted" id="health-budgets">Not timed yet</span>
                 </span>
               </div>
               <div class="setting-row setting-row-stack">
