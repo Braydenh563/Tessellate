@@ -106,3 +106,11 @@ def test_every_chip_in_the_subline_names_itself_when_it_is_cut():
         tag = re.search(r'<(?:button|span)[^>]*id="%s"[^>]*>' % ident, row, re.S).group(0)
         assert 'title="' in tag, ident
 
+
+def test_the_ask_answers_foot_row_does_not_bleed_past_its_column():
+    """`.answer-foot-bar` bleeds a ring's width (4px) each side so its chips sit
+    where the text does; in Ask's column, which has no padding of its own, the
+    right bleed was 4px of scrollable overflow (client 451, scroll 455 at
+    1280x720; 726/730 at 1920). The column's bar keeps its left bleed only."""
+    rule = _rule(FOOT_CSS, ".chat-half > .answer-foot-bar")
+    assert re.search(r"margin-right: 0", rule)
