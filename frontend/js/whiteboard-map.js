@@ -2500,9 +2500,7 @@ wbMapNodeSize.measured = (d) => {
   const cached = wbMapNodeSizeCache?.get(d.id);
   if (cached) return cached;
   const el = wbInstances.query(`.wb-object[data-id="${d.id}"]`);
-  //: A culled element is a placeholder (62 high for a 44 topic): the render's cache holds the stored height
-  //: for it, so a gesture reads that too and draws the same link ends (L-mindmap-28).
-  if (el && el.offsetHeight && !el.classList.contains("wb-culled")) {
+  if (el && el.offsetHeight && !el.classList.contains("wb-culled")) { // a culled placeholder reads 62 for a 44 topic (L-mindmap-28)
     const size = { w: el.offsetWidth, h: el.offsetHeight };
     if (!wbMapNodeSizeCache) wbMapNodeSizeCache = new Map();
     wbMapNodeSizeCache.set(d.id, size);
