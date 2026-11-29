@@ -102,3 +102,27 @@ def test_an_unreadable_file_is_skipped_and_the_rest_still_come_in(app_state, ses
     run = _go(folder)
     assert run.result == "imported 1 note from a folder, skipped 1"
     assert set(_notes(session)) == {"good note"}
+
+
+def test_a_failing_file_keeps_the_source_path_of_the_note_before_it(app_state, session, home, monkeypatch):
+    #: L-world-class-922: the rollback for a bad file used to discard the earlier note's uncommitted source_path.
+    folder = home[0] / "v"
+    folder.mkdir()
+    (folder / "a.md").write_text("alpha note", encoding="utf-8")
+    (folder / "b.md").write_text("beta note", encoding="utf-8")
+    real = rst.manager.create_entry
+    calls = []
+
+    def flaky(sess, content, *a, **k):
+        calls.append(content)
+        if len(calls) == 2:  # whichever file the walk reaches second
+            raise RuntimeError("boom")
+        return real(sess, content, *a, **k)
+
+    monkeypatch.setattr(rst.manager, "create_entry", flaky)
+    monkeypatch.setattr(deps, "store_quietly", lambda s, e: False)  # an unavailable embedder commits nothing
+    run = _go(folder)
+    assert run.result == "imported 1 note from a folder, skipped 1"
+    session.expire_all()
+    (note,) = _notes(session).values()
+    assert note.source_path == ("a.md" if note.content == "alpha note" else "b.md")

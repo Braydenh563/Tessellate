@@ -70,7 +70,8 @@ def test_a_running_row_with_no_lease_is_taken_back(db):
     row = jobstore.record("test-char", (1, Path("/a")), {}, db=db)
     _set(db, row, state="running", owner="x", attempts=1, lease_until=None)
     submitted = []
-    assert jobstore.resume(db=db, enqueue=lambda *c: submitted.append(c))["resumed"] == 1
+    resumed = jobstore.resume(db=db, enqueue=lambda *c: submitted.append(c))["resumed"]
+    assert resumed == 1
     got = _rows(db)[row]
     assert (got.state, got.owner, got.lease_until) == ("queued", "", None)
     assert submitted[0][0] == "test-char" and submitted[0][6] == row

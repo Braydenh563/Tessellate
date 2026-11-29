@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import gzip
+from pathlib import Path
 
 import pytest
 from starlette.responses import FileResponse, Response
@@ -15,7 +16,7 @@ from tessellate.api import app as app_mod
 @pytest.fixture()
 def static(tmp_path, monkeypatch):
     monkeypatch.setattr(app_mod.RevalidatedStatic, "_gzip_cache", {})
-    monkeypatch.setattr(app_mod, "_static_gzip", lambda path, m, s, strip=False: gzip.compress(open(path, "rb").read()))
+    monkeypatch.setattr(app_mod, "_static_gzip", lambda path, m, s, strip=False: gzip.compress(Path(path).read_bytes()))
     (tmp_path / "a.css").write_text("body{color:red}" * 100, encoding="utf-8")
     (tmp_path / "tiny.css").write_text("a{}", encoding="utf-8")
     (tmp_path / "b.png").write_bytes(b"\x89PNG" * 400)

@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 110 | 4 | 0 | 16 | 210 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 13 | 1 | 0 | 0 | 14 |
+| world-class | 0 | 12 | 1 | 0 | 0 | 13 |
 | general | 0 | 17 | 2 | 0 | 8 | 19 |
-| all | 96 | 140 | 8 | 0 | 24 | 244 |
+| all | 96 | 139 | 8 | 0 | 24 | 243 |
 
 ## graph
 
@@ -165,7 +165,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-918** `world-class` open, L: ORM calls: the last 173, in the whiteboard and chat modules, behind repo/. From L-world-class-844. Evidence: ORM_CALLS_CAP is 173 and none are in routes_*.py: wb_boards.py 46, wb_board.py 15, chat_pool.py 15, wb_preview.py 14, wb_map.py 13, wb_items.py 11, chat_attach.py 10, wb_tree.py 7, chat_said.py 7, chat_request.py 7, smaller ones. Move behind repo/ as for the routes, lowering the cap each module.
 - [ ] **L-world-class-920** `world-class` open, M: Notes first open at 4x (PF5) and the flick's per-frame layout cost (N4). From L-world-class-844. Evidence: 4x CPU, 199 seeded notes (pf2 agent, load 4 to 8, about 30 percent noise): notes first open to frame 2 takes 1,009 to 1,156 ms (JS 360 to 420 ms; fitNoteMetas checkVisibility at note-cards.js:403 and fitDock named); library 468 to 727, chat 578, others 163 to 282. N4 flick p95 frame after 2-cards-a-frame and learned row heights: down 183 to 233 ms (was 300 to 367), up 200 to 367 (was 467 to 667); target 50 ms not met: the cost is style, layout and paint per frame, not the card build (pump is 1.7 ms); candidate: batch fitNoteMetas reads off the scroll path and stop navigation.js:2687 update reading layout every scroll. Up-flick blank rows rose to 13 to 34 percent of frames; a cap of 3 a frame may trade it. Targets: PF5 first open at most 600 ms at 4x; N4 p95 at most 50 ms.
 - [ ] **L-world-class-921** `world-class` open, L: Global names: from 6,296 toward 6,000 (wrap the next files; move shared let state into const objects). From L-world-class-913. Evidence: GLOBAL_NAMES_CAP is 6,296 (from 6,659); 6,000 needs about 300 more names. Wrappable now, no exported let: reveal-targets.js -19, tag-manager.js -18, onboarding.js -16, utility-tools.js -15, entry-card.js -15, first-run.js -14, notes-rail-spy.js -13 (ranking script idea: count top-level names per file). The big files (library.js 333 private names, documents-code.js 211, documents-prose.js 142, dashboard.js 140, atlas.js 129 (Atlas worker's), graph.js 127, timeline.js, settings.js, status.js) are blocked: other scripts read or assign their top-level let/var, so each needs its mutable state moved into one const object first. Tests read wrapped files through frontend_text(name) in tests/_js_scope.py.
-- [ ] **L-world-class-922** `world-class` open, S: Directory import: a failing file rolls back the source_path of the notes imported before it. From L-world-class-916. Evidence: Found by the complexity agent: api/routes_settings_transfer.py::_import_directory_files calls session.rollback() when a later file fails, which discards the source_path of earlier notes not yet committed (a note imported before a bad file reads source_path ''). Behaviour kept identical in the split; fix by committing per file or using a savepoint.
 
 ## general
 

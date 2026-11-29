@@ -533,6 +533,9 @@ def _note_from_vault_file(session: Session, meta: dict, body: str, relative: str
         entry.user_filed = True
     _keep_exported_state(session, entry, meta)
     deps.store_quietly(session, entry)
+    #: Committed per note: a later bad file rolls the session back, and a pending `source_path` went with it
+    #: (L-world-class-922). `create_entry` committed the note before the path was set.
+    session.commit()
     return entry
 
 
