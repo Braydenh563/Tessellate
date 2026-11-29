@@ -335,19 +335,25 @@ def stray_match(terms: list[str], views: list[NoteView]) -> list[str]:
     if len({s for s, _ in asked}) < 2:
         return []
     held = [v.words | v.title_words | v.filed_words for v in views]
-    # The cheap set tests first; the one-edit reading (`_seen`) runs once per
-    # word and note, and only for a question that got this far.
-    found = [(s, t) for s, t in asked if any(_holds(s, words) for words in held)]
-    if not found or len(found) == len(asked):
+    found = _met(asked, held)
+    if not found or len(found) == len(asked) or not all(_everyday(s) for s, _ in found):
         return []
-    if not all(_everyday(s) for s, _ in found):
-        return []
-    #: Words met in different notes, no note holding two, are met by coincidence: a note's name
-    #: that holds one of them is no more about the question than the others are.
-    heads = [v.title_words | v.filed_words | _leads(v) for v in views]
-    if not _scattered(found, held) and not all(_in_passing(s, t, heads) for s, t in found):
+    if not _met_by_chance(found, held, views):
         return []
     return _unsaid(asked, held)
+
+
+def _met(asked: list[tuple[str, str]], held: list[set[str]]) -> list[tuple[str, str]]:
+    """The asked words some note holds. The cheap set tests first; the one-edit reading (`_seen`) runs
+    once per word and note, and only for a question that got this far."""
+    return [(s, t) for s, t in asked if any(_holds(s, words) for words in held)]
+
+
+def _met_by_chance(found: list[tuple[str, str]], held: list[set[str]], views: list[NoteView]) -> bool:
+    """Words met in different notes, no note holding two, are met by coincidence: a note's name
+    that holds one of them is no more about the question than the others are."""
+    heads = [v.title_words | v.filed_words | _leads(v) for v in views]
+    return _scattered(found, held) or all(_in_passing(s, t, heads) for s, t in found)
 
 
 def _unsaid(asked: list[tuple[str, str]], held: list[set[str]]) -> list[str]:
