@@ -1367,6 +1367,7 @@ def _run_skill(
     only_step = _clamp_only_step(only_step, steps)
     if only_step is not None and step_text:
         skill, steps, specs = _reword_step(skill, steps, specs, only_step, step_text)
+    steps, specs = _filled_steps(skill, values, steps, specs)
     allowed = skill.get("tools") or None
     if small_model is None:
         # "Auto": the model's own name is the only size hint available before a
@@ -1449,6 +1450,17 @@ def _reword_step(
     specs = list(specs)
     specs[index] = {**specs[index], "text": text}
     return {**skill, "steps": steps, "step_specs": specs}, steps, specs
+
+
+def _filled_steps(skill: dict, values: dict | None, steps: list[str], specs: list[dict]) -> tuple[list[str], list[dict]]:
+    """The steps as the person and the log read them, inputs filled in: the
+    prompt was already filled (`skills.step_instruction`), but the plan card
+    and every step event showed "notes on {{concept}}" (owner's eval run,
+    2026-11-29)."""
+    filled = skills.input_values(skill, values)
+    steps = [skills.fill(step, filled) for step in steps]
+    specs = [{**spec, "text": skills.fill(spec["text"], filled)} if isinstance(spec.get("text"), str) else spec for spec in specs]
+    return steps, specs
 
 
 def _plan_event(
