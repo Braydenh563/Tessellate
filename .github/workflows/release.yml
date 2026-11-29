@@ -112,7 +112,7 @@ jobs:
           echo "$DELIM" >> "$GITHUB_OUTPUT"
 
       - name: Create release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
         with:
           tag_name: ${{ needs.resolve-version.outputs.tag }}
           # Only meaningful on the manual-dispatch route — the tag doesn't
@@ -243,7 +243,7 @@ jobs:
             -o "dist\installer\Tessellate-$env:TESSELLATE_VERSION-windows-x86_64.msi"
 
       - name: Upload installers to the release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
         with:
           tag_name: ${{ needs.resolve-version.outputs.tag }}
           # The .msi line is out with the steps above: a glob with nothing to
@@ -340,7 +340,7 @@ jobs:
           zip -qr "../Tessellate-${VERSION}-linux-x86_64.zip" "Tessellate"
 
       - name: Upload package to the release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
         with:
           tag_name: ${{ needs.resolve-version.outputs.tag }}
           files: |

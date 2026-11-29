@@ -621,7 +621,8 @@ def slips_only(text: str, known=frozenset()) -> str:  # noqa: ANN001
     old, new = typed.split(" "), fixed.split(" ")
     if len(old) != len(new):
         return typed
-    return " ".join(b if difflib.SequenceMatcher(None, a.lower().strip("?.,!"), b.lower().strip("?.,!")).ratio() >= 0.6 else a for a, b in zip(old, new, strict=True))
+    #: An unchanged word skips the matcher: most words are, and the matcher on each was most of a long question's cost.
+    return " ".join(b if a == b or difflib.SequenceMatcher(None, a.lower().strip("?.,!"), b.lower().strip("?.,!")).ratio() >= 0.6 else a for a, b in zip(old, new, strict=True))
 
 
 def repair(text: str, report: list | None = None, known=frozenset(), fixed: list | None = None) -> str:  # noqa: ANN001
