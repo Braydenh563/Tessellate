@@ -99,10 +99,11 @@ const { check, summary } = checker();
   await page.waitForTimeout(500);
   const before = await page.evaluate((id) => {
     const l = document.querySelector(`.sketch-group[data-id="${id}"] .wb-link-label`);
-    const g = document.querySelector(".wb-link-label-handle")?.getBoundingClientRect();
+    //: The words are their own handle (whiteboard-sketch-text.js wbWireLinkLabelDrag); the separate grip went.
+    const g = l?.getBoundingClientRect();
     return { x: Number(l.getAttribute("x")), y: Number(l.getAttribute("y")), grip: g ? { x: g.x + g.width / 2, y: g.y + g.height / 2 } : null };
   }, ids.link);
-  check("the label has a grip", Boolean(before.grip), before);
+  check("the label has a grip", Boolean(before.grip && before.grip.x), before);
   if (before.grip) {
     await page.mouse.move(before.grip.x, before.grip.y);
     await page.mouse.down();
@@ -141,7 +142,8 @@ const { check, summary } = checker();
   await page.evaluate((a) => { clearWbSelection(); selectWbItem("sketch", a); }, ids.a);
   await page.waitForTimeout(400);
   const grips = await page.evaluate(() => [...document.querySelectorAll(".wb-clone-grip")].map((g) => g.querySelector("title")?.textContent));
-  check("three clone arrows round a selected shape (none over the rotate grip), each titled", grips.length === 3 && grips.every(Boolean), grips);
+  //: Four since the arrow above moved clear of the rotate grip (whiteboard-place.js WB_CLONE_GRIP_DIRS).
+  check("four clone arrows round a selected shape, each titled", grips.length === 4 && grips.every(Boolean), grips);
   const counts = () => page.evaluate(() => ({ sketches: wbState.sketches.length }));
   const c0 = await counts();
   await page.focus("#whiteboard-container").catch(() => {});

@@ -102,7 +102,7 @@ const SHOTS = process.env.SHOTS || "";
   const saved = await page.evaluate(async () => (await apiJson("/board-library")).items.find((i) => i.name === "Three in a row"));
   check(`${W}: the selection saves to Yours with its two links`, saved && saved.payload.items.length === 3 && saved.payload.links.length === 2, saved?.payload && { items: saved.payload.items.length, links: saved.payload.links.length });
   const before = await counts();
-  const undoDepth = await page.evaluate(() => wbUndoStack.length);
+  const undoDepth = await page.evaluate(() => wbPushUndo.sweep.undoDepth);
   await page.evaluate(async () => {
     await wbLoadLibrary({ force: true });
     const entry = wbLibEntries().find((e) => e.name === "Three in a row");
@@ -111,7 +111,7 @@ const SHOTS = process.env.SHOTS || "";
   });
   await page.waitForTimeout(800);
   const after = await counts();
-  const undoAfter = await page.evaluate(() => wbUndoStack.length);
+  const undoAfter = await page.evaluate(() => wbPushUndo.sweep.undoDepth);
   check(`${W}: placed twice: 6 shapes and 4 links more`, after.shapes - before.shapes === 6 && after.links - before.links === 4, { before, after });
   check(`${W}: as two undo steps`, undoAfter - undoDepth === 2, { undoDepth, undoAfter });
 

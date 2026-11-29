@@ -3034,6 +3034,14 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   font-variant-numeric: tabular-nums;
   min-width: 24px;
 }
+/* A finger's "+N" and the "+ Tag" after it each overhang to the floor, and
+   at 0px apart the later one took the "+N"'s right 10px (iphone1011, 390):
+   the two boxes sit the floor's shortfall apart, gap and margins netted out. */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .entry-meta.note-meta > .note-meta-more:not([hidden]) ~ .chip.tag-add {
+    margin-inline-start: calc(var(--target-min) - 24px - var(--space-6) + var(--space-1));
+  }
+}
 /* The note's links and files, the row under the facts: the same quiet
    voice, a hairline outline rather than a filled pill, so a link still
    reads as a thing you can open without competing with the note. */

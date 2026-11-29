@@ -1457,7 +1457,8 @@
       //: every note on the board (or in the selection) as Markdown, the files
       //: the Notes selection's Export writes. Inline so the shared scope does
       //: not grow; the server only packs what the browser drew.
-      value: "folder", label: "Folder with notes", scopes: ["selection", "whole"], picture: true,
+      //: "Folder with notes" was 4px wider than its tile in a 438px dialog (mapdepth2 mapxmind); tiles do not wrap.
+      value: "folder", label: "Notes folder", scopes: ["selection", "whole"], picture: true,
       note: "A zip: the picture as SVG and PNG, with every note on it as Markdown.",
       run: async function wbExportBoardFolder(scope) {
         const { scale, transparent } = wbExportPngPrefs();
@@ -1807,5 +1808,6 @@
   }
 
   //: The file's surface: what other files call (L286).
+  wbExportBoard.sweep = { WB_EXPORT_FORMATS };
   Object.assign(window, { wbSvgEscape, wbSvgWrapLines, wbSvgText, wbExportColour, wbPaperPaint, wbExportPaint, wbBuildExportSvg, wbInlineSvgImages, wbRasterizeSvg, wbExportMapText, wbGenerateMapFromNotes, wbImportOutlineFile, wbBoardTitleForExport, wbExportFileName, wbCopyAsImage, wbCopyAsSvg, wbExportFrame, wbExportBoard });
 })();

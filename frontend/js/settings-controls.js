@@ -1279,13 +1279,18 @@
   // the pane's `refreshSearxngHost().catch(...)` is one call either way.
 
   // Managed SearXNG: show what's there, and start/stop it on request.
-  async function refreshSearxngHost() {
+  async function refreshSearxngHost(tries = 0) {
     const badge = $("searxng-host-state");
     const start = $("searxng-start");
     const stop = $("searxng-stop");
     const info = await apiJson("/websearch/searxng/status", { silent: true }).catch(() => null);
     if (!info) {
-      badge.textContent = "Unknown";
+      //: The first look at Docker can outlast the route's 0.25 s budget, which answers 503 "still
+      //: checking" (routes_websearch.py STATUS_BUDGET): it is asked again while the pane is open
+      //: rather than left at "Unknown" for good.
+      const asking = tries < 4 && badge.isConnected && badge.checkVisibility?.() !== false;
+      badge.textContent = asking ? "Checking" : "Unknown";
+      if (asking) setTimeout(() => refreshSearxngHost(tries + 1).catch(() => {}), 1000);
       return;
     }
     // No usable backend: nothing we can drive, so say so plainly. "Docker is

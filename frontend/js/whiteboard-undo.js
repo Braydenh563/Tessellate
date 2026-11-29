@@ -335,5 +335,7 @@
     set historyBoard(key) { wbHistoryBoard = key; },
   };
   //: The file's surface: what other files call (L-whiteboard-52).
+  //: Sweeps read the stack depth; the stack itself stays private.
+  wbPushUndo.sweep = { get undoDepth() { return wbUndoStack.length; } };
   Object.assign(window, { wbEmbedHistoryRestore, wbHistoryFor, wbUpdateUndoRedoButtons, wbDropUndoEntry, wbDeleteFailed, wbRemapUndoIds, wbHistoryInFlight, wbBoardRows, wbBoardSettings, wbRecordGesture, wbPushUndo });
 })();

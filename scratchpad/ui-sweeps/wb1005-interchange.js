@@ -47,7 +47,7 @@ const W = Number(process.env.W || 1440);
   check("an exported SVG comes back as the shapes and connectors", round.after === round.before * 2 && round.joined, round);
 
   // The export dialog's formats.
-  const formats = await page.evaluate(() => WB_EXPORT_FORMATS.filter((f) => (!f.map || wbIsMap()) && (!f.board || !wbIsMap())).map((f) => f.value));
+  const formats = await page.evaluate(() => wbExportBoard.sweep.WB_EXPORT_FORMATS.filter((f) => (!f.map || wbIsMap()) && (!f.board || !wbIsMap())).map((f) => f.value));
   check("a board exports Outline and Mermaid", formats.includes("outline") && formats.includes("mermaid") && !formats.includes("opml"), formats);
   const mermaid = await page.evaluate(() => wbBoardToMermaid(wbState));
   check("and its Mermaid names the joins", /-->\|yes\|/.test(mermaid), mermaid);

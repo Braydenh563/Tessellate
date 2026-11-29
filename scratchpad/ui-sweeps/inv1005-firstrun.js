@@ -48,11 +48,6 @@ const QUESTION = 'Where is the spare key for the shed?';
   }
   await page.waitForFunction(() => document.getElementById('lock-overlay')?.classList.contains('hidden'), null, { timeout: 30000 });
   lap('signed in');
-  //: The recovery-key offer opens after setup (2026-11-29: it sat over Capture and the run timed out); a person in a
-  //: hurry skips it, and that press is part of the path.
-  const offer = await page.waitForSelector('#recovery-key-skip', { state: 'visible', timeout: 4000 }).catch(() => null);
-  if (offer) { await offer.click(); await page.waitForFunction(() => !document.getElementById('recovery-key-dialog').open, null, { timeout: 5000 }); }
-  lap('recovery key offer');
   // The welcome: skip it the way a person in a hurry would, if it shows.
   const welcome = await page.waitForSelector('#onboarding-overlay:not(.hidden)', { timeout: 4000 }).catch(() => null);
   if (welcome) {
@@ -62,6 +57,11 @@ const QUESTION = 'Where is the spare key for the shed?';
     await page.waitForTimeout(300);
   }
   lap('welcome');
+  //: The recovery-key offer opens after the welcome, queued behind it (2026-11-29: it sat over Capture and the run timed out); a person in a
+  //: hurry skips it, and that press is part of the path.
+  const offer = await page.waitForSelector('#recovery-key-skip', { state: 'visible', timeout: 6000 }).catch(() => null);
+  if (offer) { await offer.click(); await page.waitForFunction(() => !document.getElementById('recovery-key-dialog').open, null, { timeout: 5000 }); }
+  lap('recovery key offer');
   await page.evaluate(() => { switchTab('notes'); showNotesSection('capture'); });
   await page.waitForSelector('#entry-content', { state: 'visible' });
   await type('#entry-content', NOTE);

@@ -4058,16 +4058,26 @@ function renderJobOverview() {
   }
 }
 
-// A beat after a button inside a block with a line is pressed, and again once
-// the job has had time to finish: the line then shows "Running…" and keeps
-// itself fresh, or shows the ending of something quick.
+// After a button inside a block with a line is pressed, the line is asked
+// again until it changes: it then shows "Running…" and keeps itself fresh, or
+// shows the ending of something quick. **Until it changes, not twice**: a job
+// can wait its turn on the pool's lane (measured 2026-11-29: a rebuild queued
+// 9 s behind the start-up work, then ran in 9 ms), and the fixed 0.5 s and 3 s
+// looks both read "not run yet", so the line never showed the run.
 document.addEventListener("click", (event) => {
+  const JOB_LINE_WATCH_MS = 30000;
   const button = event.target.closest && event.target.closest("button");
   if (!button) return;
   for (let node = button.parentElement; node && node !== document.body; node = node.parentElement) {
-    if (node.querySelector("[data-job-line]")) {
-      setTimeout(refreshJobRuns, 500);
-      setTimeout(refreshJobRuns, 3000);
+    const line = node.querySelector("[data-job-line]");
+    if (line) {
+      const before = line.textContent;
+      const until = Date.now() + JOB_LINE_WATCH_MS;
+      const look = async () => {
+        await refreshJobRuns();
+        if (line.isConnected && line.textContent === before && Date.now() < until) setTimeout(look, 1500);
+      };
+      setTimeout(look, 500);
       return;
     }
   }

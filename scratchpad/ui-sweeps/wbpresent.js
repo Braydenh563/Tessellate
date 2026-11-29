@@ -292,7 +292,10 @@ async function buildMain() {
         const el = document.querySelector(sel);
         return Boolean(el && getComputedStyle(el).display !== "none" && el.getBoundingClientRect().width > 0);
       };
-      const title = document.getElementById("wb-present-count").textContent;
+      //: "N" is the page field and "of M: title" the picker's opener (INBOX 1694 b, 1425); the slot's text also holds the rows.
+      const slot = document.getElementById("wb-present-count");
+      const opener = slot.querySelector("button[aria-haspopup]") || slot.querySelector("button");
+      const title = `${document.querySelector(".wb-present-page input")?.value ?? ""} ${(opener || slot).textContent.trim()}`.trim();
       const name = title.split(": ")[1];
       const frame = wbState.objects.find((o) => o.kind === "frame" && o.data.content === name);
       const fr = frame ? document.querySelector(`.wb-object[data-id="${frame.id}"]`).getBoundingClientRect() : null;
