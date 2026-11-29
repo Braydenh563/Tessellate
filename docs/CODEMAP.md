@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9313, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12505, test files 3375, tests 25474, plan headings 697, app scripts 33, boot scripts 42, script files 438.
+Counts: frontend functions 9313, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12508, test files 3375, tests 25475, plan headings 697, app scripts 33, boot scripts 42, script files 438.
 
 ## Frontend functions (9313)
 
@@ -15798,7 +15798,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12505)
+## Backend modules (12508)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -31320,7 +31320,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `delete` | src/tessellate/repo/preferences.py:38 |
 | `page` | src/tessellate/repo/preferences.py:14 |
 
-### src/tessellate/repo/properties.py (13)
+### src/tessellate/repo/properties.py (16)
 
 | Name | File:line |
 |---|---|
@@ -31329,6 +31329,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_ordered` | src/tessellate/repo/properties.py:161 |
 | `_rows` | src/tessellate/repo/properties.py:173 |
 | `_sort_key` | src/tessellate/repo/properties.py:151 |
+| `add_type` | src/tessellate/repo/properties.py:225 |
+| `delete_type` | src/tessellate/repo/properties.py:231 |
 | `find` | src/tessellate/repo/properties.py:23 |
 | `get` | src/tessellate/repo/properties.py:33 |
 | `join_meeting_date` | src/tessellate/repo/properties.py:92 |
@@ -31336,6 +31338,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `note_types` | src/tessellate/repo/properties.py:215 |
 | `page` | src/tessellate/repo/properties.py:40 |
 | `table` | src/tessellate/repo/properties.py:187 |
+| `type_by_id` | src/tessellate/repo/properties.py:220 |
 | `types` | src/tessellate/repo/properties.py:53 |
 
 ### src/tessellate/repo/recordings.py (5)
@@ -31982,7 +31985,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25474)
+## Tests (25475)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34566,7 +34569,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_repo_categories.py | 4 |
 | tests/test_repo_conversations.py | 3 |
 | tests/test_repo_files_helper.py | 6 |
-| tests/test_repo_properties.py | 4 |
+| tests/test_repo_properties.py | 5 |
 | tests/test_repo_relation_types.py | 5 |
 | tests/test_repo_relations.py | 7 |
 | tests/test_repo_reminders.py | 8 |
