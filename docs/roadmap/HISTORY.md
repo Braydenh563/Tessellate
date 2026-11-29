@@ -32,7 +32,7 @@ each gap was fixed with a test in `tests/test_apg_comparison_p12.py`.
 - **Measured, the 236 unused selectors:** a static check found none removable (template-built names, nested variants, `:not()` specificity); LEDGER L-ui-modernisation-30.
 ## Moved from the plans, 2026-11-29 (UI plan, style cost of the sheet, L-ui-modernisation-207)
 
-- **Measured, not the cause (L-ui-modernisation-207):** Notes tab click at 4x CPU, 6 runs: 77 to 134 ms to the next frame (target under 200), of which Recalculate Style (UpdateLayoutTree) 34 to 48 ms over 5 to 7 passes and Layout 10 to 37 ms. A selector-stats trace (`scratchpad/ui-sweeps/selstats207.js`, STATS=1) put all selector matching at 33 ms in total, `:has(` selectors 3 ms of it (under 10 percent, stats overhead inflating both); the costliest single selector was 2 ms (the `.nm-atlas :not(:empty)` where-list). No CSS changed. The 2026-11-08 312 ms Notes input came from 9,228 elements of layout, not the sheet.
+- **Measured, not the cause (L-ui-modernisation-207):** Notes tab click at 4x CPU, 6 runs: 77 to 134 ms to the next frame (target under 200), of which Recalculate Style (UpdateLayoutTree) 34 to 48 ms over 5 to 7 passes and Layout 10 to 37 ms. A selector-stats trace (a one-off sweep, not kept; see git history of 46c3a7d8) put all selector matching at 33 ms in total, `:has(` selectors 3 ms of it (under 10 percent, stats overhead inflating both); the costliest single selector was 2 ms (the `.nm-atlas :not(:empty)` where-list). No CSS changed. The 2026-11-08 312 ms Notes input came from 9,228 elements of layout, not the sheet.
 
 ## Moved from the plans, 2026-11-29 (chat plan, L744 idle)
 
