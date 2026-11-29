@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 96 | 110 | 4 | 0 | 16 | 210 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 6 | 0 | 0 | 0 | 6 |
-| general | 0 | 17 | 2 | 0 | 8 | 19 |
-| all | 96 | 133 | 7 | 0 | 24 | 236 |
+| general | 0 | 15 | 2 | 0 | 8 | 17 |
+| all | 96 | 131 | 7 | 0 | 24 | 234 |
 
 ## graph
 
@@ -211,8 +211,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-62** `general` blocked-hardware, S: Measure ocrScheduleFitDock with real Tesseract reading a page. From L708 (INBOX 1716). Evidence: library.js:7787 ocrScheduleFitDock is one rAF per frame already; no Tesseract binary in the cloud box, so the real-reader cost is unmeasured
 - [ ] **L-general-76** `general` blocked-hardware, S: Build docker/Dockerfile and run docker/compose.yaml on a machine with a daemon: image offline, /mcp and the OAuth metadata answer the host through the published loopback port (TESSELLATE_PUBLISHED_ON_LOOPBACK). From L-world-class-560 leftover (d1b586e89, was L-general-63). Evidence: Needs the owner's machine with a Docker daemon; the agent's container had a CLI and no daemon. Owner decided 2026-11-29: the owner runs it; steps in docs/DOCKER.md, Check a build on your machine
 - [ ] **L-general-77** `general` blocked-hardware, S: Sign in from a real remote client such as claude.ai through a tunnel and approve in Settings. From L-world-class-560 leftover (d1b586e89, was L-general-64). Evidence: Needs the owner's machine and a real remote client; only TestClient tests and scratchpad/ui-sweeps/mcp-scope-560.js (light, 1440) ran. Owner decided 2026-11-29: the owner runs it; steps in docs/MCP.md, Check a remote sign-in
-- [ ] **L-general-63** `general` open, S: Build docker/Dockerfile and run docker/compose.yaml on a machine with a daemon: image offline, /mcp and the OAuth metadata answer the host through the published loopback port (TESSELLATE_PUBLISHED_ON_LOOPBACK); the agent's container had a CLI and no daemon. From L-world-class-560 leftover.
-- [ ] **L-general-64** `general` open, S: Sign in from a real remote client such as claude.ai through a tunnel and approve in Settings; only TestClient tests and scratchpad/ui-sweeps/mcp-scope-560.js (light, 1440) ran. From L-world-class-560 leftover.
 
 ## Plan session briefs
 
