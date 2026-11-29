@@ -17,11 +17,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
+| ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 169 | 55 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 172 | 59 | 0 | 70 | 361 |
+| all | 130 | 171 | 59 | 0 | 70 | 360 |
 
 ## graph
 
@@ -39,7 +39,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-202** `ui-modernisation` open, M: Re-render the desk frames from the merged code: the 122 PNGs are the base's, ours' 8 added frames kept; re-shoot so both sides' poses come from one renderer. From merge #230 into #224. Owner decided 2026-11-29: the sprite cap (test_overlay_sprites) goes to 1.6 MB for the merged set of 1,553,110 bytes; the re-render should bring it back under 1.5 MB.
-- [ ] **L-ui-modernisation-204** `ui-modernisation` open, M: The live companion harness fails on the merged boot of lib.js: find what un-glues the follow loop and restore the six measures. From hub 2026-11-29, after the merge of #230. Evidence: test_companion_live_1114 (a base test) passes on the base 478ce7ac3 and on the merge with the base's lib.js; with ours (boot waits for ready, not a fixed 3 s; update and semantic answered through the API) the follow loop never stays glued (perched false, 4 runs), and the throws step (296, 328 reads in a frame, cap 3) or the click (0 setAtlasMood calls) fails by turns. Tried: a 3 s settle in _companion_live.js (follow, throws still red); SEMANTIC_ASK=1 (follow, click red).
 
 ## timeline
 
