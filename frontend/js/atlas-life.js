@@ -537,7 +537,9 @@
     //: Resting on the compositor (`atlasTailRest`): nothing to draw while the
     //: state holds and the act has not run out; the breath and the props
     //: are all this beat does.
-    const holds = tail.resting && live && atlasTailCalm(tail, box) && atlasRigLower.spell(box.closest("#nm-buddy, #desk-pet"), box) === tail.state && (now < tail.until || atlasTailCalm.resting(box, tail.state));
+    //: **The desk window sways the tail whole, awake too** (L744, the owner 2026-11-29): any state rests once settled and holds until the state changes; an act running out draws nothing new there.
+    const desk = document.body.classList.contains("desk-page");
+    const holds = tail.resting && live && (desk || atlasTailCalm(tail, box)) && atlasRigLower.spell(box.closest("#nm-buddy, #desk-pet"), box) === tail.state && (desk || now < tail.until || atlasTailCalm.resting(box, tail.state));
     if (tail.resting && !holds) atlasTailUnrest(tail);
     //: And the chest's breath (`atlasBreathFrame`), at the rate of the moment.
     atlasBreathFrame(box, live);
@@ -615,7 +617,7 @@
     tail.drawn = true;
     //: **At rest in its corner, fifteen draws a second, not thirty** (Brief 34 decision 7): the tail moves on clocks of 1.7s and longer, so fifteen
     //: steps read as the same sway and a timer between them asks for no frames. Walking, carried, gesturing, startled or glad, and the large view, keep the frame loop.
-    tail.calm = live && atlasTailCalm(tail, box);
+    tail.calm = live && (desk || atlasTailCalm(tail, box));
     if (live && tail.calm && now >= tail.settle) {
       atlasTailRest(tail, p);
       tail.raf = setTimeout(() => atlasTailFrame(tail, performance.now()), ATLAS_TAIL_REST_BEAT_MS);
@@ -1385,6 +1387,12 @@
       if (atlasTailCalm.rest.sync(box, low.state)) {
         m.at = 0;
         m.timer = setTimeout(step, 1000);
+        return;
+      }
+      //: The desk window's dress holds its shape awake too (L744, the owner 2026-11-29); the chest still swells.
+      if (document.body.classList.contains("desk-page")) {
+        atlasBreathFrame.put(box, now);
+        m.timer = setTimeout(step, M.tick);
         return;
       }
       m.targets ||= M.build(low);

@@ -60,7 +60,9 @@
     //: The gap's spread is the mood's and the tiredness's (`atlasBlink.vitals`): sleepy, more often; curious or startled, a held gaze.
     const box = boxes[0];
     const gap = box ? atlasBlink.vitals(box.closest(".nmb-drowsy, .nmb-groggy") ? "sleepy" : box.dataset.atlasMood).gap : 1;
-    if (boxes.length) atlasState.blinkTimer = setTimeout(atlasBlinkTick, 3400 + Math.random() * 4200 * gap);
+    //: The desk window at rest blinks a third as often (L744: three blinks in 10 s were most of its idle cost, 1.7% of a core).
+    const rest = typeof atlasTailCalm === "function" && document.body.classList.contains("desk-page") && performance.now() - atlasTailCalm.rest.at > atlasTailCalm.rest.after ? 3 : 1;
+    if (boxes.length) atlasState.blinkTimer = setTimeout(atlasBlinkTick, (3400 + Math.random() * 4200 * gap) * rest);
   }
   //: **The body's rhythms, one table for both companions** (INBOX 1719 b): `vitals` in companion-catalogue.json, which
   //: the desk reads too (`src/tessellate/core/overlay/vitals.py`). For a mood (the figure's, mapped to the catalogue's),

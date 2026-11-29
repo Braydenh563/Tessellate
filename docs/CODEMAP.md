@@ -2123,24 +2123,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `atlasBreathFrame` | frontend/js/atlas-life.js:917 |
+| `atlasBreathFrame` | frontend/js/atlas-life.js:919 |
 | `atlasFrameBudget` | frontend/js/atlas-life.js:494 |
-| `atlasPropLoops` | frontend/js/atlas-life.js:829 |
-| `atlasPropsFrame` | frontend/js/atlas-life.js:857 |
-| `atlasRigLower` | frontend/js/atlas-life.js:1478 |
-| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1453 |
+| `atlasPropLoops` | frontend/js/atlas-life.js:831 |
+| `atlasPropsFrame` | frontend/js/atlas-life.js:859 |
+| `atlasRigLower` | frontend/js/atlas-life.js:1486 |
+| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1461 |
 | `atlasRingLoops` | frontend/js/atlas-life.js:21 |
 | `atlasTailAttach` | frontend/js/atlas-life.js:383 |
 | `atlasTailBend` | frontend/js/atlas-life.js:134 |
-| `atlasTailCalm` | frontend/js/atlas-life.js:630 |
-| `atlasTailDraw` | frontend/js/atlas-life.js:755 |
+| `atlasTailCalm` | frontend/js/atlas-life.js:632 |
+| `atlasTailDraw` | frontend/js/atlas-life.js:757 |
 | `atlasTailFollow` | frontend/js/atlas-life.js:145 |
 | `atlasTailFrame` | frontend/js/atlas-life.js:520 |
 | `atlasTailKit` | frontend/js/atlas-life.js:256 |
 | `atlasTailPick` | frontend/js/atlas-life.js:457 |
-| `atlasTailRest` | frontend/js/atlas-life.js:716 |
+| `atlasTailRest` | frontend/js/atlas-life.js:718 |
 | `atlasTailShape` | frontend/js/atlas-life.js:223 |
-| `atlasTailUnrest` | frontend/js/atlas-life.js:733 |
+| `atlasTailUnrest` | frontend/js/atlas-life.js:735 |
 
 ### frontend/js/atlas-micro.js (8)
 
@@ -2161,23 +2161,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `atlasBlink` | frontend/js/atlas-motion.js:12 |
 | `atlasBlinkMay` | frontend/js/atlas-motion.js:31 |
-| `atlasBlinkStart` | frontend/js/atlas-motion.js:112 |
+| `atlasBlinkStart` | frontend/js/atlas-motion.js:114 |
 | `atlasBlinkTick` | frontend/js/atlas-motion.js:49 |
-| `atlasLowerState` | frontend/js/atlas-motion.js:148 |
-| `atlasMotionOK` | frontend/js/atlas-motion.js:175 |
-| `atlasProbeWatch` | frontend/js/atlas-motion.js:225 |
-| `atlasRigAttach` | frontend/js/atlas-motion.js:183 |
-| `atlasRigFrame` | frontend/js/atlas-motion.js:594 |
-| `atlasRigGesture` | frontend/js/atlas-motion.js:276 |
-| `atlasRigHead` | frontend/js/atlas-motion.js:574 |
-| `atlasRigRead` | frontend/js/atlas-motion.js:241 |
-| `atlasRigSpring` | frontend/js/atlas-motion.js:301 |
-| `atlasRigWake` | frontend/js/atlas-motion.js:321 |
-| `atlasStarsFade` | frontend/js/atlas-motion.js:486 |
-| `atlasTossAt` | frontend/js/atlas-motion.js:378 |
-| `atlasTossBob` | frontend/js/atlas-motion.js:392 |
-| `atlasTossDraw` | frontend/js/atlas-motion.js:455 |
-| `atlasTossState` | frontend/js/atlas-motion.js:400 |
+| `atlasLowerState` | frontend/js/atlas-motion.js:150 |
+| `atlasMotionOK` | frontend/js/atlas-motion.js:177 |
+| `atlasProbeWatch` | frontend/js/atlas-motion.js:227 |
+| `atlasRigAttach` | frontend/js/atlas-motion.js:185 |
+| `atlasRigFrame` | frontend/js/atlas-motion.js:596 |
+| `atlasRigGesture` | frontend/js/atlas-motion.js:278 |
+| `atlasRigHead` | frontend/js/atlas-motion.js:576 |
+| `atlasRigRead` | frontend/js/atlas-motion.js:243 |
+| `atlasRigSpring` | frontend/js/atlas-motion.js:303 |
+| `atlasRigWake` | frontend/js/atlas-motion.js:323 |
+| `atlasStarsFade` | frontend/js/atlas-motion.js:488 |
+| `atlasTossAt` | frontend/js/atlas-motion.js:380 |
+| `atlasTossBob` | frontend/js/atlas-motion.js:394 |
+| `atlasTossDraw` | frontend/js/atlas-motion.js:457 |
+| `atlasTossState` | frontend/js/atlas-motion.js:402 |
 
 ### frontend/js/atlas.js (102)
 

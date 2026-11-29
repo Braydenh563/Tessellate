@@ -2,7 +2,7 @@
 // "measure it yourself"). The desk page at its rest window (112x152), idle 60 s
 // then a pointer moving over the figure 60 s; CPU is the browser's whole process
 // tree (utime+stime from /proc), as a percent of one core over each window.
-// Budget: idle < 1%, moving < 3%. Exits 1 when either is over, so the gate's
+// Budget: idle < 1%, moving < 3% over a blank page's floor. Exits 1 when either is over, so the gate's
 // --sweeps step fails on a regression.
 //   BASE=http://127.0.0.1:8781 node scratchpad/ui-sweeps/deskcpu.js [seconds]
 // Headless Chromium rasters in software, so these figures are an upper bound on
@@ -52,16 +52,22 @@ const measure = async (seconds, during) => {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await sleep(10000); // boot is not idle: let the first frames and polls land
   const idle = await measure(WINDOW, (ms) => sleep(ms));
-  const moving = await measure(WINDOW, async (ms) => {
+  const circle = async (ms) => {
     const end = Date.now() + ms; let i = 0;
     while (Date.now() < end) {
       const a = (i++ / 30) * Math.PI;
       await page.mouse.move(56 + 30 * Math.cos(a), 76 + 40 * Math.sin(a));
       await sleep(16);
     }
-  });
+  };
+  const page_moving = await measure(WINDOW, circle);
+  // The owner, 2026-11-29: moving is the page's CPU less a blank page's under the same pointer (the input itself, about 4%).
+  await page.goto('about:blank');
+  await sleep(2000);
+  const floor = await measure(WINDOW, circle);
+  const moving = Math.max(0, page_moving - floor);
   const ok = idle < BUDGET.idle && moving < BUDGET.moving;
-  console.log(JSON.stringify({ idle: +idle.toFixed(2), moving: +moving.toFixed(2), budget: BUDGET, seconds: WINDOW, errors, ok }));
+  console.log(JSON.stringify({ idle: +idle.toFixed(2), moving: +moving.toFixed(2), page_moving: +page_moving.toFixed(2), floor: +floor.toFixed(2), budget: BUDGET, seconds: WINDOW, errors, ok }));
   await browser.close();
   process.exit(ok && !errors.length ? 0 : 1);
 })();
