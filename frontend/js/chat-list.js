@@ -4,6 +4,109 @@
 // tab, a search hit or a press, so `LAZY_ENTRY_POINTS.chatList` (lazy-entries.js)
 // stands in for them until the first call fetches this file.
 
+//: The empty-state recipe (icon, title, one sentence, one action), drawn here and not
+//: shipped in the page (the boot element cap); the grey line it replaces had none of them.
+function chatListEmptyState(empty, term) {
+  const icon = document.createElement("span");
+  icon.className = "empty-icon";
+  icon.setAttribute("aria-hidden", "true");
+  setLabel(icon, "ph:chats");
+  const title = document.createElement("p");
+  title.className = "empty-title";
+  title.textContent = term ? "No chats match" : "No saved chats yet";
+  const hint = document.createElement("p");
+  hint.textContent = term ? "The search reads titles and what was said." : "Ask something to start one.";
+  empty.replaceChildren(icon, title, hint);
+  if (!term) {
+    const start = document.createElement("button");
+    start.type = "button";
+    start.className = "ghost small";
+    start.dataset.emptyAction = "new-chat";
+    setLabel(start, "ph:plus New chat");
+    empty.appendChild(start);
+  }
+}
+
+//: The ⋯ menu's rows for one saved chat, pin to delete (`loadConversationList`).
+function conversationMenuItems(conversation) {
+  const items = [];
+  items.push(
+    makeMenuItem(
+      conversation.pinned ? "ph:push-pin-slash Unpin" : "ph:push-pin Pin",
+      conversation.pinned ? "Let this chat sort by date again" : "Keep this chat at the top",
+      async () => {
+        await apiJson(`/conversations/${conversation.id}/pin`, {
+          method: "PUT",
+          body: JSON.stringify({ pinned: !conversation.pinned }),
+        });
+        chatWriteRecord("chatPinUndo", conversation.id, !conversation.pinned);
+        loadConversationList();
+      }
+    )
+  );
+  items.push(
+    makeMenuItem("ph:pencil-simple Rename", "Rename this chat", async () => {
+      const next = await promptTitle("Rename this chat", conversation.title);
+      if (!next) return;
+      await apiJson(`/conversations/${conversation.id}`, {
+        method: "PUT",
+        body: JSON.stringify({ title: next }),
+      });
+      chatWriteRecord("chatTitleUndo", conversation.id, conversation.title, next);
+      if (chatConv.id === conversation.id) $("chat-title").textContent = next;
+      loadConversationList();
+    })
+  );
+  items.push(
+    makeMenuItem("ph:folder Move to folder", "File this chat in a folder", async () => {
+      if (await lazyScript("/js/chat-order.js")) ChatOrder.move(conversation);
+    })
+  );
+  items.push(
+    makeMenuItem("ph:sparkle Name with Atlas", "Let Atlas name this chat", async () => {
+      //: Asked for, so answered directly: the activity notice below obeys
+      //: "AI activity: panel only", and with that set the click showed
+      //: nothing at all, start or finish (the owner at release).
+      toast("Atlas is naming this chat…");
+      const named = await apiJson(`/conversations/${conversation.id}/retitle`, {
+        method: "POST",
+      }).catch((e) => {
+        toast(e.message, true);
+        return null;
+      });
+      if (!named) return;
+      if (chatConv.id === conversation.id) $("chat-title").textContent = named.title;
+      if (named.title === conversation.title) toast(voiceLine("done", "Kept the first question as the title"));
+      else chatWriteRecord("chatTitleUndo", conversation.id, conversation.title, named.title, named.ai_named ? `Named “${named.title}”.` : "Used the first question as the title.");
+      loadConversationList();
+    })
+  );
+  items.push(appLinkMenuItem("chat", conversation.id));
+  items.push(
+    // Not destructive, so not grouped with Delete below, same "keep it,
+    // but out of the way" action Notes already has for entries (BACKLOG
+    // §30b's named remaining scope: chats and documents). Reachable
+    // again from the Library's Shelved filter.
+    makeMenuItem("ph:archive Archive", "Keep it, but out of the way, not deleted", async () => {
+      await apiJson(`/conversations/${conversation.id}/archive`, { method: "PUT" });
+      if (chatConv.id === conversation.id) newChatConversation();
+      //: Awaited, so the row is gone by the time the toast says where it went (AI21).
+      await loadConversationList();
+      chatWriteRecord("chatArchiveUndo", conversation.id, conversation.title);
+    })
+  );
+  items.push(
+    makeMenuItem("ph:trash Delete", "Delete this chat", async () => {
+      if (!(await confirmDialog("Delete this saved chat?"))) return;
+      const gone = await apiJson(`/conversations/${conversation.id}`, { method: "DELETE" });
+      if (chatConv.id === conversation.id) newChatConversation();
+      loadConversationList();
+      chatDeleteUndo(gone);
+    })
+  );
+  return items;
+}
+
 async function loadConversationList() {
   //: Placeholders while the list is on its way, and no "no saved chats"
   //: until the answer says so (INBOX 435 (6), skeletons.js).

@@ -1,7 +1,13 @@
+// notif1005.js: 2 sweeps of one surface in one file (the scratchpad cap, tests/test_scratchpad_size.py).
+// PART picks one: sweep (was notif1005.js PART=sweep), dismiss (was notif1005.js PART=dismiss). With no PART the first runs. Each part is the old file, unchanged.
+const PART = process.env.PART || 'sweep';
+if (!['sweep', 'dismiss'].includes(PART)) throw new Error('PART must be one of sweep, dismiss');
+
+if (PART === 'sweep') {
 // INBOX 584 and 585: one toast recipe, one notification row recipe, and every
 // toast action kept in the bell with the same action.
 //
-//   BASE=http://127.0.0.1:8862 SCRATCH=/tmp/x node scratchpad/ui-sweeps/notif1005-sweep.js
+//   BASE=http://127.0.0.1:8862 SCRATCH=/tmp/x node scratchpad/ui-sweeps/notif1005.js PART=sweep
 //   (THEME=dark for dark; W=390 for a phone, which also turns on touch)
 //
 // Prints one JSON line per check and a FAIL line for anything outside:
@@ -258,3 +264,41 @@ const fail = (m) => { fails.push(m); console.log('FAIL', m); };
     await browser.close();
   }
 })();
+}
+
+if (PART === 'dismiss') {
+// INBOX 508: one notification can be removed, and a removed overdue
+// reminder does not come back on the next open.
+const { boot } = require('./lib.js');
+(async () => {
+  const { browser, page } = await boot();
+  const out = await page.evaluate(async () => {
+    localStorage.removeItem('notifications');
+    localStorage.removeItem('notificationsDismissed');
+    recordNotification({ kind: 'task', title: 'Job A done' });
+    recordNotification({ kind: 'task', title: 'Job B done' });
+    recordNotification({ kind: 'reminder', title: 'Overdue thing', key: 'reminder:999999' });
+    await openNotifications();
+    const rows = () => [...document.querySelectorAll('#notif-list .notif-row:not(.notif-start)')];
+    const before = rows().length;
+    const btn = rows()[1].querySelector('.notif-dismiss');
+    const r = btn.getBoundingClientRect();
+    const row = rows()[1].getBoundingClientRect();
+    btn.click();
+    await new Promise((res) => setTimeout(res, 300));
+    const focusAfter = document.activeElement?.className;
+    const tg = rows()[0].querySelector('.notif-read-toggle').getBoundingClientRect();
+    const after = rows().map((li) => li.querySelector('.notif-title').textContent);
+    // Remove the reminder row, then reopen: it must stay gone.
+    rows().find((li) => /Overdue/.test(li.textContent))?.querySelector('.notif-dismiss').click();
+    await new Promise((res) => setTimeout(res, 300));
+    recordNotification({ kind: 'reminder', title: 'Overdue thing', key: 'reminder:999999' });
+    closeNotifications(); await openNotifications();
+    return { before, after, finalRows: rows().map((li) => li.querySelector('.notif-title').textContent),
+      btn: [Math.round(r.width), Math.round(r.height)], centredY: Math.abs((r.top + r.height / 2) - (row.top + row.height / 2)) < 2,
+      focusAfter, toggle: [Math.round(tg.width), Math.round(tg.height)] };
+  });
+  console.log(JSON.stringify(out));
+  await browser.close();
+})();
+}

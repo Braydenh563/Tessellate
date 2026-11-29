@@ -249,7 +249,7 @@ for _name, _messages in EXPECTED_RULE4.items():
 #: `.message` has to appear here.
 FAULTS = {
     'reminder-edit.js': {
-        '"Couldn\'t add the outcome to its note."': 'the read or the save of the note failed (a refused write, a locked note)',
+        'voiceLine("failed", "add the outcome to its note", e.message)': 'the read or the save of the note failed (a refused write, a locked note)',
     },
     'whiteboard-format.js': {
         'err?.message || "The picture could not be saved to the Library."': 'the Save to Library request failed (the server gave no message)',

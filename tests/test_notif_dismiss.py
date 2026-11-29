@@ -1,6 +1,6 @@
 """One notification can be removed (INBOX 508: "I cant delete individual
 notifications"). Only Clear all existed. Measured in a browser by
-`scratchpad/ui-sweeps/notifdismiss.js`; these pin the two parts a later edit
+`scratchpad/ui-sweeps/notif1005.js PART=dismiss`; these pin the two parts a later edit
 could drop without the panel looking any different."""
 from tests._app_js import app_js_text
 

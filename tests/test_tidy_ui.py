@@ -181,7 +181,7 @@ def test_a_help_popover_is_never_laid_over_its_own_trigger():
     pin a panel too tall for either side to the window's bottom edge, which
     slid it over a trigger in the lower half. It now takes `menuSidePlan`'s
     answer (below, above, else the roomier side capped and scrolling) and the
-    cap is cleared when it closes. `scratchpad/ui-sweeps/tidy718.js` measures
+    cap is cleared when it closes. `scratchpad/ui-sweeps/tidyflows.js PART=718` measures
     it in a 360px-high window."""
     menus = _read("menus.js")
     place = menus[menus.index("function placeHelpPopover") : menus.index("const openHelpPopovers")]

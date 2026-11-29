@@ -576,27 +576,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `setNotePickerSource` | frontend/js/chat-attach.js:832 |
 | `syncChatPrivate` | frontend/js/chat-attach.js:1093 |
 
-### frontend/js/sheets-selects.js (51)
+### frontend/js/sheets-selects.js (49)
 
 | Name | File:line |
 |---|---|
-| `aiNameNow` | frontend/js/sheets-selects.js:1991 |
+| `aiNameNow` | frontend/js/sheets-selects.js:1887 |
 | `annotateSliders` | frontend/js/sheets-selects.js:1075 |
 | `applySidebarSheetMode` | frontend/js/sheets-selects.js:215 |
 | `applySidebarWidth` | frontend/js/sheets-selects.js:96 |
 | `applyWebPanelWidth` | frontend/js/sheets-selects.js:530 |
-| `builtinPersonas` | frontend/js/sheets-selects.js:2090 |
-| `builtinThinkingWords` | frontend/js/sheets-selects.js:2040 |
-| `chatListEmptyState` | frontend/js/sheets-selects.js:1805 |
+| `builtinPersonas` | frontend/js/sheets-selects.js:1986 |
+| `builtinThinkingWords` | frontend/js/sheets-selects.js:1936 |
 | `clampToolbarMenu` | frontend/js/sheets-selects.js:1525 |
-| `conversationMenuItems` | frontend/js/sheets-selects.js:1827 |
 | `dateFieldFace` | frontend/js/sheets-selects.js:1105 |
 | `eachSidebar` | frontend/js/sheets-selects.js:192 |
-| `editedMarker` | frontend/js/sheets-selects.js:1909 |
+| `editedMarker` | frontend/js/sheets-selects.js:1805 |
 | `enhanceAllSelects` | frontend/js/sheets-selects.js:1086 |
 | `enhanceDateField` | frontend/js/sheets-selects.js:1115 |
 | `enhanceSelect` | frontend/js/sheets-selects.js:737 |
-| `focusBackTo` | frontend/js/sheets-selects.js:2116 |
+| `focusBackTo` | frontend/js/sheets-selects.js:2012 |
 | `focusSelect` | frontend/js/sheets-selects.js:1178 |
 | `formatTokens` | frontend/js/sheets-selects.js:1753 |
 | `initResizableSidebars` | frontend/js/sheets-selects.js:475 |
@@ -606,13 +604,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `layoutIsStacked` | frontend/js/sheets-selects.js:42 |
 | `lightboxReadingsFor` | frontend/js/sheets-selects.js:1724 |
 | `listFilter` | frontend/js/sheets-selects.js:1267 |
-| `loadChatSuggestions` | frontend/js/sheets-selects.js:1918 |
+| `loadChatSuggestions` | frontend/js/sheets-selects.js:1814 |
 | `makeMenuItem` | frontend/js/sheets-selects.js:624 |
 | `makeSidebarResizable` | frontend/js/sheets-selects.js:336 |
 | `makeWebPanelResizable` | frontend/js/sheets-selects.js:567 |
 | `menuRowFits` | frontend/js/sheets-selects.js:1334 |
 | `parseServerTime` | frontend/js/sheets-selects.js:1762 |
-| `personaDisplayName` | frontend/js/sheets-selects.js:1997 |
+| `personaDisplayName` | frontend/js/sheets-selects.js:1893 |
 | `relativeTime` | frontend/js/sheets-selects.js:1772 |
 | `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:1633 |
 | `resetWebPanelWidth` | frontend/js/sheets-selects.js:548 |
@@ -624,9 +622,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `sidebarFittedWidth` | frontend/js/sheets-selects.js:82 |
 | `sidebarWidth` | frontend/js/sheets-selects.js:25 |
 | `syncSidebarInert` | frontend/js/sheets-selects.js:205 |
-| `thinkingWordsFor` | frontend/js/sheets-selects.js:2056 |
+| `thinkingWordsFor` | frontend/js/sheets-selects.js:1952 |
 | `trackSeparatorValue` | frontend/js/sheets-selects.js:313 |
-| `wantsThinkingWords` | frontend/js/sheets-selects.js:2077 |
+| `wantsThinkingWords` | frontend/js/sheets-selects.js:1973 |
 | `watchForSelects` | frontend/js/sheets-selects.js:1190 |
 | `webPanelIsNarrow` | frontend/js/sheets-selects.js:514 |
 | `webPanelMaxWidth` | frontend/js/sheets-selects.js:524 |
@@ -2850,13 +2848,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chatGhostRest` | frontend/js/chat-ghost.js:25 |
 | `openChatGhost` | frontend/js/chat-ghost.js:87 |
 
-### frontend/js/chat-list.js (3)
+### frontend/js/chat-list.js (5)
 
 | Name | File:line |
 |---|---|
-| `loadConversationList` | frontend/js/chat-list.js:7 |
-| `openConversation` | frontend/js/chat-list.js:241 |
-| `replaySavedAssistantMessage` | frontend/js/chat-list.js:119 |
+| `chatListEmptyState` | frontend/js/chat-list.js:9 |
+| `conversationMenuItems` | frontend/js/chat-list.js:31 |
+| `loadConversationList` | frontend/js/chat-list.js:110 |
+| `openConversation` | frontend/js/chat-list.js:344 |
+| `replaySavedAssistantMessage` | frontend/js/chat-list.js:222 |
 
 ### frontend/js/chat-order.js (10)
 

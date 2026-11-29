@@ -5227,7 +5227,7 @@ desktop window.
 | What | Before | After | Gate |
 | --- | --- | --- | --- |
 | Print or save as PDF asks for page size, orientation, margins and the page number and title first (`docPrintSetupDialog`, `docApplyPrintSetup`: a constructed `@page` sheet with `@top-center` and `@bottom-center`), remembered, and a plain Ctrl+P uses it | the browser's defaults; no page numbers | Letter landscape at 12mm: the PDF's page box 792x612, four pages, "1/4" to "4/4" at the feet and the title at every head (pdftotext); Escape prints nothing | `scratchpad/ui-sweeps/mmd2-1005-printsetup.js` 6/6 at 1440x900 light and 390x844 dark |
-| A print of a document was one blank page: `body.printing-doc>*:not(#tab-documents)` hid `#app-main`, which holds the page | `#app-main` display none, `#doc-preview` 0px tall, one page | the main kept, the shell's boxes let go: `#doc-preview` 9,529px, eight pages for a long document | `scratchpad/ui-sweeps/mmd2-1005-printprobe.js`; `mmdoc1005-pagebreak.js` 4/4, `doccomments.js` PASS (its marker check now reads the raised footnote FEAT-03 draws) |
+| A print of a document was one blank page: `body.printing-doc>*:not(#tab-documents)` hid `#app-main`, which holds the page | `#app-main` display none, `#doc-preview` 0px tall, one page | the main kept, the shell's boxes let go: `#doc-preview` 9,529px, eight pages for a long document | `scratchpad/ui-sweeps/mmd2-1005-printprobe.js`; `mmdoc1005.js PART=pagebreak` 4/4, `doccomments.js` PASS (its marker check now reads the raised footnote FEAT-03 draws) |
 
 Help moved with it: the menu row's title, the Guide's documents topic. Not
 verified: a real printer, the desktop window's print dialog (WebView2), the
@@ -5476,7 +5476,7 @@ remaining whiteboard rows; the open rest is in
   click or double-click on an add ring saved one or two bends at the ring
   (elbows too), and a bend's double-click never took it out (a save on the
   first click re-rendered the grip). `tests/test_wb_waypoints.py` 14;
-  `wbwaypoints.js` 20/20 at 1440 and 390, light and dark; `wb1005-elbow.js`
+  `wbwaypoints.js` 20/20 at 1440 and 390, light and dark; `wb1005.js PART=elbow`
   18/18, `wb1005-format.js` 17/17, `wblinklabel.js` 12/12 (two checks
   updated: the bend is `points`, and the right-click point avoids the bar,
   which covered it on the base too).
@@ -5488,7 +5488,7 @@ remaining whiteboard rows; the open rest is in
   everything (`wbFrameZ`); `wbBoardToMermaid` takes `frameOf`
   (`wbMermaidFrameOf`) and writes subgraphs. `tests/test_wb_interchange.py`
   10 (5 new); `wbmermaidframes.js` 11/11 at 1440 and 390, light and dark;
-  `wb1005-interchange.js` 8/8. The brief's other half, FreeMind keeping its
+  `wb1005.js PART=interchange` 8/8. The brief's other half, FreeMind keeping its
   root, was already built (FEAT-01, `cc89dcb`,
   `test_freemind_imports_its_single_root_as_the_central_topic`): not rebuilt.
 
@@ -5776,12 +5776,12 @@ section 20 and MINDMAP_PLAN decisions 22 to 31.
 - **INBOX 553(b)** (`b36cc19`): undo histories survive a reload
   (`undo-store.js`, IndexedDB). `mmdoc1005-undoreload.js` 4/4.
 - **INBOX 553(d)** (`d873a3f`): the dashboard draws its busiest map at its
-  own shape (`dash-boards.js`). `mmdoc1005-dashmap.js` 5/5.
+  own shape (`dash-boards.js`). `mmdoc1005.js PART=dashmap` 5/5.
 - **INBOX 569, 573, 574** (`e94190c`, `23009a4`, `ba6d28d`): a pinned
   topic's Edge bar, the cross-link tool's dots, the formatting toolbar's way
   back; each moved to "INBOX resolved" with its numbers.
 - **D4, first part** (`0ae2e18`): `\newpage` page breaks.
-  `mmdoc1005-pagebreak.js` 4/4.
+  `mmdoc1005.js PART=pagebreak` 4/4.
 - **M5, first half** (`5fb59d3`): Write this map as a document.
   `mmdoc1005-maptodoc.js` 5/5 light and dark.
 - **D5, second half: pictures in the Word export (FEAT-18)** (`568ed51`,
@@ -44134,7 +44134,7 @@ width, 47% of the column at 1440.
      cross beside its read circle (quiet until hover, always shown on touch);
      a removed overdue reminder is remembered so the panel does not fold it
      back in; focus moves to the next row's cross; the Guide's notifications
-     topic says so. `notifdismiss.js`: 9 rows to 8, the removed reminder
+     topic says so. `notif1005.js PART=dismiss`: 9 rows to 8, the removed reminder
      stays gone after reopening, both controls 24x28 and centred.
 500. **The owner, 2026-10-04 evening, verbatim.** "make sure that when any ui
      changes are made, the help info gets updated as well." Taken as a
@@ -47463,7 +47463,7 @@ record.)
      limit, then fitted whole. Built 2026-10-05: the Boards & maps widget
      draws its busiest board large (`dashMapFeature`, dash-boards.js, lazy),
      96px to 168px for six topics or fewer, up to 320px otherwise, fitted
-     whole past that; `mmdoc1005-dashmap.js` 5/5 at 1440 and 390.
+     whole past that; `mmdoc1005.js PART=dashmap` 5/5 at 1440 and 390.
      Placed: the next free Opus, after the boot-JS split lands (budget).
      (c) built 2026-10-05 (the UX fix agent): `chip item-label` is the
      `--chip-bg` tint at `--radius-pill` with `border: 0`, its tones tints
@@ -47534,7 +47534,7 @@ record.)
      **Fixed 2026-10-05**: one head row in the Notes sidebar's shape: "Chats",
      the sort as the icon-and-caret picker (`data-select-icon`), New chat a
      ghost icon button, the collapse toggle. Before: New filled (81px), the
-     sort a 144px field on its own row. `gl1005-chathead.js`: one row, 0px
+     sort a 144px field on its own row. `gl1005.js PART=chathead`: one row, 0px
      between centres, every control 32px, nothing filled, no overflow or
      overlap, title whole, at sidebar widths 170, 200, 216, 230, 300 and 346
      (the 520 cap at 1440); at 13rem and under the sort leaves the head (it
@@ -47563,7 +47563,7 @@ record.)
      click reheated the layout. The press now only remembers itself
      (`GC_DRAG_THRESHOLD_PX`, 3); past it the drag begins as before, and a
      press that never travels is a click that tells the worker nothing.
-     `gl1005-graphclick.js`, ten clicks on a settled map: other notes moved
+     `gl1005.js PART=graphclick`, ten clicks on a settled map: other notes moved
      15 to 65px before, 0 after; the view 0 both times; every click still
      opens the note's card; an 8-step drag still carries the note.
      `tests/test_graph_click_threshold.py`.
@@ -47594,7 +47594,7 @@ record.)
      message's first line centred on them; toasts 24rem); measured 0px
      before, 8px after between the words and every action, every control
      within 0.5px of the message's first-line centre
-     (`scratchpad/ui-sweeps/notif1005-sweep.js`, six toast kinds at 1440
+     (`scratchpad/ui-sweeps/notif1005.js PART=sweep`, six toast kinds at 1440
      and 390, light and dark). No caller concatenated a link into a
      message: the glued "Show it" was the progress toast's bare link.
 
@@ -49895,7 +49895,7 @@ and refuses a topic ("Select a shape, link or text box first").
      is massive and takes up a lot of room" (the Tidy help popover, a long
      scrolling essay over its own trigger).
      Built (718), 2026-10-06: see CHANGELOG, Unreleased; sweep
-     `scratchpad/ui-sweeps/tidy718.js`.
+     `scratchpad/ui-sweeps/tidyflows.js PART=718`.
 715. **The owner, 2026-10-06, verbatim**, with screenshots of the New board
      dialog (the "Name" label touching the field's focus ring; the Board |
      Mind map pill under the title; Mind map offering only "Blank"): "name

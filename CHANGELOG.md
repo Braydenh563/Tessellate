@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- After the base merge: a chat's menu offers Copy app link again, and the empty chat list is the empty-state recipe again; both moved back into chat-list.js. A failed outcome note speaks in the app's voice. The vendored word list en4.txt is listed in PROVENANCE. Seventeen sibling sweeps are folded into seven files, picked with PART=, so the scratchpad is back at its cap of 766 and no flow lost its sweep.
 - Settings: General's switches below the currency rates save again (Personas off, Lines written from your notes, Let Atlas read your name and 7 more). `renderPrefs` called a function nested in settings-controls.js and stopped at it, so those switches had no handler.
 - Fixes from the sweep pass (L-world-class-399 to 402): the companion's curious-mood pupil stays inside the eye white while it watches; the Writing room's help button is the 28px dock control (was 32); the Equation pane no longer scrolls 4px sideways; the quick sketch title row has its 16px gap. 34 stale sweeps reach their names, selectors and seeds again through `.sweep` hooks, not new globals.
 - Requirements: FastAPI is pinned at 0.165 or later (was 0.162): the chunked-upload tests past 16 MB need its multipart limits, so an older install failed them.

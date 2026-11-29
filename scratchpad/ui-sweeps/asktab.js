@@ -309,6 +309,13 @@ function waitForFake() {
   for (const width of [1024, 820, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.waitForTimeout(500);
+    // Under 600px Matching records is one closed row by design (INBOX 1843):
+    // open it the way a person would, then measure the badges inside.
+    await page.evaluate(() => {
+      const fold = document.getElementById('ask-records-fold');
+      if (fold && fold.offsetParent && fold.getAttribute('aria-expanded') !== 'true') fold.click();
+    });
+    await page.waitForTimeout(200);
     const at = await page.evaluate((id) => {
       const li = document.querySelector(`#raw-results li[data-id="${id}"]`);
       if (!li) return null;

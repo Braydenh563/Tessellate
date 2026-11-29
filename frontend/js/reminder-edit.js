@@ -154,7 +154,7 @@
           await put(note.content)();
         });
       } catch (e) {
-        toast("Couldn't add the outcome to its note.", true, { action: ["Try again", write] });
+        toast(voiceLine("failed", "add the outcome to its note", e.message), true, { action: ["Try again", write] });
       }
     };
     await write();

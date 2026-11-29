@@ -4690,7 +4690,7 @@ def test_the_chat_sidebar_head_is_one_quiet_row():
     controls in the one head row. The sort and grouping are one `kebabMenu`
     (`#chat-sidebar-view`, chat-order.js), New chat a ghost icon button, so the tab's one
     filled action stays Send; and the row under the head is the list.
-    `scratchpad/ui-sweeps/gl1005-chathead.js` measures it."""
+    `scratchpad/ui-sweeps/gl1005.js PART=chathead` measures it."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     start = html.index('<aside class="card sidebar-panel" id="chat-sidebar">')
     aside = html[start : html.index("</aside>", start)]
