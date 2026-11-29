@@ -2595,6 +2595,18 @@ function renderWhiteboardNow() {
   wbMapAfterRender();
 }
 
+function renderWhiteboard() {
+  const { entriesById, sketchSelection } = renderWhiteboardPart1();
+  const { sketchDrag } = renderWhiteboardPart2();
+  const { sketchUpdate } = renderWhiteboardPart3({ sketchDrag, sketchSelection });
+  const { linkEnds, strokePaintKey } = renderWhiteboardPart4();
+  renderWhiteboardPart5({ linkEnds, sketchUpdate, strokePaintKey });
+  const { canvas, nodeResizeDrag, nodeSelection, stackRank } = renderWhiteboardPart6({ sketchSelection, sketchUpdate });
+  const { nodeEnter, nodeRotateDrag, wbCardExpandHeight } = renderWhiteboardPart7({ nodeSelection, stackRank });
+  renderWhiteboardPart8({ canvas, entriesById, nodeEnter, nodeResizeDrag, nodeRotateDrag, nodeSelection, stackRank, wbCardExpandHeight });
+  renderWhiteboardPart9();
+}
+
 function renderWhiteboardPart1() {
   wbPruneSelection();
   //: A render replaces every map node's element, so every measurement taken
@@ -3595,18 +3607,6 @@ function renderWhiteboardPart9() {
   //: remember it by (see `wbCullNow`).
   wbScheduleCull();
   return {};
-}
-
-function renderWhiteboard() {
-  const { entriesById, sketchSelection } = renderWhiteboardPart1();
-  const { sketchDrag } = renderWhiteboardPart2();
-  const { sketchUpdate } = renderWhiteboardPart3({ sketchDrag, sketchSelection });
-  const { linkEnds, strokePaintKey } = renderWhiteboardPart4();
-  renderWhiteboardPart5({ linkEnds, sketchUpdate, strokePaintKey });
-  const { canvas, nodeResizeDrag, nodeSelection, stackRank } = renderWhiteboardPart6({ sketchSelection, sketchUpdate });
-  const { nodeEnter, nodeRotateDrag, wbCardExpandHeight } = renderWhiteboardPart7({ nodeSelection, stackRank });
-  renderWhiteboardPart8({ canvas, entriesById, nodeEnter, nodeResizeDrag, nodeRotateDrag, nodeSelection, stackRank, wbCardExpandHeight });
-  renderWhiteboardPart9();
 }
 
 //: Min size a resize can shrink an object to, small enough for a sticky
