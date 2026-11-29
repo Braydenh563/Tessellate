@@ -873,7 +873,6 @@ def _at_asking_place(before: list[str]) -> bool:
 
 
 # --- 2b. repair guided by a router ------------------------------------------------
-#
 # O3 (BACKLOG "Type tolerance everywhere": "every registered command phrase
 # with one keyboard-neighbour slip, one swap, one dropped and one doubled
 # letter must route as the clean phrase does"). Measured 2026-10-17: 283 of
