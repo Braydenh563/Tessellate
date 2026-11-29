@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 110 | 4 | 0 | 17 | 210 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 130 | 170 | 55 | 0 | 69 | 355 |
+| world-class | 130 | 170 | 54 | 0 | 69 | 354 |
 | general | 0 | 14 | 2 | 0 | 5 | 16 |
-| all | 226 | 294 | 62 | 0 | 91 | 582 |
+| all | 226 | 294 | 61 | 0 | 91 | 581 |
 
 ## graph
 
@@ -121,7 +121,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L463** `ui-modernisation` open, L: Dissolve 08-consistency.css and 10-responsive.css (Brief 58). From SESSION_BRIEFS.md:194. Evidence: frontend/css/08-consistency.css still exists (header 'one recipe per repeated shape')
 - [ ] **L464** `ui-modernisation` partly, M: uipolish leftovers: rows-view 28px meta button, tool-confirm pair, lower BOOT_CSS_CAP. From OPEN.md:1806; OPEN.md:2609. Evidence: BOOT_CSS_CAP lowered 2026-10-11 (test_boot_budget.py:68-79); tool-confirm (02-chat-graph.css:601) and meta button remain
 - [ ] **L465** `ui-modernisation` partly, M: Add a lint measuring every rail and top-bar control has a data-help-for popover and palette row. From OPEN.md:1813. Evidence: app-features.js:563-567 added top-bar palette rows (ledger 1410); the 0-missing coverage lint/measure not found
-- [ ] **L466** `ui-modernisation` partly, M: C4 Connect words on sideways phone (no 480 step) and door dialog repeat (design); Versions 'Named only' filter. From ledger-1112 O19.
+- [ ] **L466** `ui-modernisation` partly, M: C4 Connect words on sideways phone (no 480 step) and door dialog repeat (design). From ledger-1112 O19. Evidence: the Versions 'Named only' filter is built (diagram-ai.js:546, the Named tab in documents-history.js); the other two parts have no source text left, so measure the Connect rail label at 667x375 first.
 - [ ] **L469** `ui-modernisation` partly, L: Finish the uipolish-0924 surface-by-surface pass (item D). From OPEN.md:1914; OPEN.md:2314. Evidence: Icon-only floor done (iconfloor.js); the per-surface pass not recorded done
 - [ ] **L-ui-modernisation-1** `ui-modernisation` open, M: Adopt CSS cascade layers (@layer tokens, base, components, surfaces, overrides) so 08-consistency.css stops winning by specificity. From ANALYSIS.md:3680. Evidence: grep @layer frontend/css returns 0; UI_MODERNISATION_PLAN item 18 dissolves 08 into components but never names layers or the 'only shrinks' lint
 - [ ] **L763** `ui-modernisation` open, S: Decide the card menu taxonomy for AI acts. From OPEN.md:4292. Evidence: Menu taxonomy is a design call. Owner decided 2026-11-12: One rule per group (AI actions holds every act the AI does; Connect holds links and places; Add holds things attached to the note). Build: entry-menu.js grouped menu (~line 370-392): move Explain, Add context, Continue thought, Make a mind map, Similar, Ask Atlas into aiItems; update menu tests and Guide topics.
@@ -148,7 +148,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-19** `ui-modernisation` open, M: Finish the Appearance panel leftovers: deep links, door, search, peek. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1262. Evidence: Open line in the plan's prose a session could miss. The deleted list holds six untracked leftovers: deep links while popped out, a visible theme-button door, Settings search while popped out, peek dimming, panel height, a committed sweep.
 - [ ] **L-ui-modernisation-20** `ui-modernisation` open, M: Apply cheaper-equivalent passes to microbes, aurora and mycelium art. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1264. Evidence: Open line in the plan's prose a session could miss. L460 covers contrast only. The microbes, aurora and mycelium cheaper-equivalent changes are untracked.
 - [ ] **L-ui-modernisation-22** `ui-modernisation` open, S: Give the desk companion menu feedback, greyed rows, a snooze countdown and a resize cursor. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1308. Evidence: Open line in the plan's prose a session could miss. The g3-size-1107 leftovers it points to have no row: figure_do refusal has no feedback, 'Sit on a window' is not greyed, the snooze has no countdown, and the resize cursor is missing.
-- [ ] **L-ui-modernisation-24** `ui-modernisation` open, S: Move stale UI plan pointers and empty headings to HISTORY. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:778. Evidence: Open line in the plan's prose a session could miss. Stale 'Open' pointers will mislead the session into rebuilding: - 5b is built (HISTORY, TIMELINE Brief 55). - The selection ticks (line 684) were built 2026-09-23. - 1695 (line 1285) is fully built. - Decision 6's countjs 'future pass' (line 213) is done. - Empty headings sit at lines 781, 1251, 1253 and 1270.
+- [ ] **L-ui-modernisation-25** `ui-modernisation` open, S: Selection tick hit target under 44px on phone. From UI_MODERNISATION_PLAN 5b Open line removed 2026-11-29. Evidence: Selection tick below the 44px touch floor on phone cards; measure with getBoundingClientRect at 390 wide before fixing
 
 ## timeline
 
@@ -329,7 +329,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L683** `world-class` partly, M: D4 --durations=0 needs one CI run (hardware-only CI); D3 slow tests true-deferred. From ledger-1112 O28.
 - [ ] **L684** `world-class` partly, M: D12 (500-note hover p50 83 ms) and D14 (redraw only while moving) owner-call tracked in plans. From ledger-1112 O30.
 - [ ] **L685** `world-class` partly, M: D18 server-side trim needs an owner call (O32: container writer, keep raw audio); boot CSS measured per sheet (`bootcsscov.js`): `nm-buddy`/`nm-atlas` moves are a cascade-order design call; sweeps `toursteps.js`, `tourdim.js`, `tour.js` read tour globals now inside tour.js's IIFE and stop on ReferenceError (walk the tour with `openTour()`). From ledger-1112 X16.
-- [ ] **L686** `world-class` partly, M: Finish INBOX 1748: one optional-package notice recipe for every package (dismissable, back after an uninstall), Q10, Q11 (30 s cache reset on the model coming up), Q25 first-run calibration step, row 22 drafts pick-up. From INBOX 1748. Evidence: Verify each part in code first; built parts move to HISTORY
 - [ ] **L687** `world-class` partly, L: MCP: add HTTP transport and restricted token/URL setup, drop embedder load at startup, decide trust model. From OPEN.md:723; OPEN.md:1007; INBOX.md:904 B52. Evidence: Resources and prompts built (mcp_server.py:28-30,173); embedder load and stdio-only not confirmed changed
 - [ ] **L688** `world-class` partly, L: Finish the rest of the architecture audit (ARCH-04/13/16/22/10/25). From OPEN.md:1936; OPEN.md:3255. Evidence: HISTORY.md:46642 notes list follows X-Next-Cursor; other items unverified
 - [ ] **L689** `world-class` partly, L: Make filing against a never-answering model non-serial for a 20-note burst. From OPEN.md:1715. Evidence: Commit c26b090b4/902ffcbcc: late answer replaces stand-in, wait is a preference; serial burst of 20 not shown fixed

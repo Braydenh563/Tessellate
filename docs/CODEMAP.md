@@ -2,9 +2,9 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9155, frontend ids 2868, CSS sections 528, backend routes 742, backend modules 11704, test files 3147, tests 24353, plan headings 700, app scripts 32, boot scripts 41, script files 415.
+Counts: frontend functions 9156, frontend ids 2868, CSS sections 528, backend routes 742, backend modules 11707, test files 3148, tests 24360, plan headings 695, app scripts 32, boot scripts 41, script files 415.
 
-## Frontend functions (9155)
+## Frontend functions (9156)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -227,11 +227,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `syncSelectionPopup` | frontend/js/selection.js:749 |
 | `wrapFieldSelection` | frontend/js/selection.js:484 |
 
-### frontend/js/notes-list.js (121)
+### frontend/js/notes-list.js (122)
 
 | Name | File:line |
 |---|---|
-| `_loadEntries` | frontend/js/notes-list.js:3074 |
+| `_loadEntries` | frontend/js/notes-list.js:3085 |
 | `appendInline` | frontend/js/notes-list.js:1199 |
 | `appendInlineRun` | frontend/js/notes-list.js:962 |
 | `appendPictureBox` | frontend/js/notes-list.js:892 |
@@ -249,16 +249,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `categoryColour` | frontend/js/notes-list.js:2599 |
 | `categoryColoursChanged` | frontend/js/notes-list.js:2616 |
 | `categoryDotColour` | frontend/js/notes-list.js:2609 |
-| `categoryMenuItems` | frontend/js/notes-list.js:2891 |
-| `clearSkeletons` | frontend/js/notes-list.js:2992 |
-| `compareCategoryNames` | frontend/js/notes-list.js:2829 |
-| `dockConnectionsInRail` | frontend/js/notes-list.js:3659 |
+| `categoryMenuItems` | frontend/js/notes-list.js:2902 |
+| `clearSkeletons` | frontend/js/notes-list.js:3003 |
+| `compareCategoryNames` | frontend/js/notes-list.js:2840 |
+| `dockConnectionsInRail` | frontend/js/notes-list.js:3670 |
 | `engineQueryIds` | frontend/js/notes-list.js:248 |
-| `ensureCardCounts` | frontend/js/notes-list.js:3471 |
-| `ensureMapChipsFor` | frontend/js/notes-list.js:3517 |
-| `ensureOneCardCount` | frontend/js/notes-list.js:3475 |
+| `ensureCardCounts` | frontend/js/notes-list.js:3482 |
+| `ensureMapChipsFor` | frontend/js/notes-list.js:3528 |
+| `ensureOneCardCount` | frontend/js/notes-list.js:3486 |
 | `entryListItems` | frontend/js/notes-list.js:2491 |
-| `entryListOrder` | frontend/js/notes-list.js:3175 |
+| `entryListOrder` | frontend/js/notes-list.js:3186 |
 | `entryNeedsReview` | frontend/js/notes-list.js:271 |
 | `expandAngleAutolinks` | frontend/js/notes-list.js:838 |
 | `fileCard` | frontend/js/notes-list.js:704 |
@@ -267,7 +267,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `filterNotesByTag` | frontend/js/notes-list.js:2247 |
 | `focusNoteRow` | frontend/js/notes-list.js:63 |
 | `foldNoteToolbarForFirstPaint` | frontend/js/notes-list.js:17 |
-| `followNoteChanges` | frontend/js/notes-list.js:3245 |
+| `followNoteChanges` | frontend/js/notes-list.js:3256 |
 | `heldNoteControl` | frontend/js/notes-list.js:95 |
 | `highlightIconsInto` | frontend/js/notes-list.js:1696 |
 | `highlightInto` | frontend/js/notes-list.js:1723 |
@@ -280,8 +280,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `liveQueryIds` | frontend/js/notes-list.js:201 |
 | `loadCategories` | frontend/js/notes-list.js:2625 |
 | `loadEmbedDocuments` | frontend/js/notes-list.js:1412 |
-| `loadEntries` | frontend/js/notes-list.js:3063 |
-| `markSidebarRowCurrent` | frontend/js/notes-list.js:2833 |
+| `loadEntries` | frontend/js/notes-list.js:3074 |
+| `markSidebarRowCurrent` | frontend/js/notes-list.js:2844 |
 | `matchesSearch` | frontend/js/notes-list.js:432 |
 | `matchesTagCount` | frontend/js/notes-list.js:411 |
 | `meaningEngineMissing` | frontend/js/notes-list.js:295 |
@@ -294,34 +294,35 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `noteRowStays` | frontend/js/notes-list.js:1964 |
 | `noteSemanticLoaded` | frontend/js/notes-list.js:428 |
 | `noteSortName` | frontend/js/notes-list.js:1782 |
-| `noteTopicChip` | frontend/js/notes-list.js:3398 |
-| `notesRailFocusSubject` | frontend/js/notes-list.js:3652 |
-| `notesRailHiddenByChoice` | frontend/js/notes-list.js:3569 |
-| `notesRailSync` | frontend/js/notes-list.js:3580 |
-| `notesRailWanted` | frontend/js/notes-list.js:3597 |
+| `noteTopicChip` | frontend/js/notes-list.js:3409 |
+| `notesRailFocusSubject` | frontend/js/notes-list.js:3663 |
+| `notesRailHiddenByChoice` | frontend/js/notes-list.js:3580 |
+| `notesRailSync` | frontend/js/notes-list.js:3591 |
+| `notesRailWanted` | frontend/js/notes-list.js:3608 |
 | `notesScroller` | frontend/js/notes-list.js:1954 |
-| `offerWikiRename` | frontend/js/notes-list.js:3748 |
+| `offerWikiRename` | frontend/js/notes-list.js:3759 |
+| `openDrafts` | frontend/js/notes-list.js:2642 |
 | `openNoteEditor` | frontend/js/notes-list.js:113 |
 | `orderedNotesForCurrentView` | frontend/js/notes-list.js:2050 |
 | `paginateNotesForDisplay` | frontend/js/notes-list.js:2016 |
 | `paintCategoryDot` | frontend/js/notes-list.js:2612 |
-| `paintEntriesProgress` | frontend/js/notes-list.js:3028 |
+| `paintEntriesProgress` | frontend/js/notes-list.js:3039 |
 | `parseNoteQuery` | frontend/js/notes-list.js:305 |
 | `propQuery` | frontend/js/notes-list.js:2254 |
 | `readableUrl` | frontend/js/notes-list.js:868 |
-| `referenceCountChip` | frontend/js/notes-list.js:3327 |
-| `referenceCountText` | frontend/js/notes-list.js:3315 |
-| `refreshEntries` | frontend/js/notes-list.js:3183 |
+| `referenceCountChip` | frontend/js/notes-list.js:3338 |
+| `referenceCountText` | frontend/js/notes-list.js:3326 |
+| `refreshEntries` | frontend/js/notes-list.js:3194 |
 | `rememberNoteFilter` | frontend/js/notes-list.js:2343 |
-| `reminderCountChip` | frontend/js/notes-list.js:3370 |
+| `reminderCountChip` | frontend/js/notes-list.js:3381 |
 | `remoteImageNote` | frontend/js/notes-list.js:902 |
 | `renderEntries` | frontend/js/notes-list.js:2355 |
-| `renderEntriesWhenShown` | frontend/js/notes-list.js:3041 |
+| `renderEntriesWhenShown` | frontend/js/notes-list.js:3052 |
 | `renderInlineMarkdown` | frontend/js/notes-list.js:918 |
 | `renderNoteInline` | frontend/js/notes-list.js:1588 |
 | `renderNoteText` | frontend/js/notes-list.js:1427 |
-| `renderNotesRail` | frontend/js/notes-list.js:3616 |
-| `renderSidebar` | frontend/js/notes-list.js:2640 |
+| `renderNotesRail` | frontend/js/notes-list.js:3627 |
+| `renderSidebar` | frontend/js/notes-list.js:2651 |
 | `renderWindowed` | frontend/js/notes-list.js:1967 |
 | `resetNoteList` | frontend/js/notes-list.js:2316 |
 | `resolveCategoryChoice` | frontend/js/notes-list.js:165 |
@@ -330,28 +331,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `restoreFocusTo` | frontend/js/notes-list.js:79 |
 | `restoreNoteControl` | frontend/js/notes-list.js:101 |
 | `safeHref` | frontend/js/notes-list.js:813 |
-| `scheduleEntriesProgress` | frontend/js/notes-list.js:3056 |
-| `scheduleNotesRail` | frontend/js/notes-list.js:3592 |
+| `scheduleEntriesProgress` | frontend/js/notes-list.js:3067 |
+| `scheduleNotesRail` | frontend/js/notes-list.js:3603 |
 | `selectNoteRange` | frontend/js/notes-list.js:2494 |
-| `setNotesRailHidden` | frontend/js/notes-list.js:3665 |
+| `setNotesRailHidden` | frontend/js/notes-list.js:3676 |
 | `setNotesViewMode` | frontend/js/notes-list.js:2164 |
-| `showEntrySkeletons` | frontend/js/notes-list.js:2928 |
+| `showEntrySkeletons` | frontend/js/notes-list.js:2939 |
 | `showNotesFilter` | frontend/js/notes-list.js:282 |
-| `showSkeletons` | frontend/js/notes-list.js:2949 |
-| `sidebarRovingRows` | frontend/js/notes-list.js:2813 |
-| `skeletonRemember` | frontend/js/notes-list.js:2971 |
+| `showSkeletons` | frontend/js/notes-list.js:2960 |
+| `sidebarRovingRows` | frontend/js/notes-list.js:2824 |
+| `skeletonRemember` | frontend/js/notes-list.js:2982 |
 | `sortEntries` | frontend/js/notes-list.js:1786 |
-| `syncNotesRailToggle` | frontend/js/notes-list.js:3605 |
+| `syncNotesRailToggle` | frontend/js/notes-list.js:3616 |
 | `toggleExpandAllRows` | frontend/js/notes-list.js:2153 |
-| `topicRepeatsTag` | frontend/js/notes-list.js:3392 |
+| `topicRepeatsTag` | frontend/js/notes-list.js:3403 |
 | `unlatex` | frontend/js/notes-list.js:748 |
 | `updateExpandAllButton` | frontend/js/notes-list.js:2133 |
 | `whyThisResultChip` | frontend/js/notes-list.js:1763 |
 | `wikiForms` | frontend/js/notes-list.js:1245 |
 | `wikiStem` | frontend/js/notes-list.js:1263 |
 | `windowRows` | frontend/js/notes-list.js:1839 |
-| `wireCategoryDropTarget` | frontend/js/notes-list.js:2910 |
-| `wireSidebarRowKeys` | frontend/js/notes-list.js:2842 |
+| `wireCategoryDropTarget` | frontend/js/notes-list.js:2921 |
+| `wireSidebarRowKeys` | frontend/js/notes-list.js:2853 |
 
 ### frontend/js/capture-ask.js (44)
 
@@ -1387,132 +1388,132 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `activityActorName` | frontend/js/dashboard.js:3874 |
-| `activityUndoControl` | frontend/js/dashboard.js:3952 |
-| `activityUndoPlanText` | frontend/js/dashboard.js:3881 |
-| `activityUndoStarts` | frontend/js/dashboard.js:3937 |
+| `activityActorName` | frontend/js/dashboard.js:3883 |
+| `activityUndoControl` | frontend/js/dashboard.js:3961 |
+| `activityUndoPlanText` | frontend/js/dashboard.js:3890 |
+| `activityUndoStarts` | frontend/js/dashboard.js:3946 |
 | `applyDashDensity` | frontend/js/dashboard.js:1292 |
 | `cachedGreetingPhrase` | frontend/js/dashboard.js:317 |
-| `closeFeatures` | frontend/js/dashboard.js:1579 |
-| `dashActionRow` | frontend/js/dashboard.js:3667 |
-| `dashActivityItems` | frontend/js/dashboard.js:3785 |
+| `closeFeatures` | frontend/js/dashboard.js:1588 |
+| `dashActionRow` | frontend/js/dashboard.js:3676 |
+| `dashActivityItems` | frontend/js/dashboard.js:3794 |
 | `dashContinueNote` | frontend/js/dashboard.js:1425 |
-| `dashCustomiseItems` | frontend/js/dashboard.js:1474 |
+| `dashCustomiseItems` | frontend/js/dashboard.js:1483 |
 | `dashDensity` | frontend/js/dashboard.js:1160 |
 | `dashDensityChosen` | frontend/js/dashboard.js:1166 |
 | `dashDragOverCard` | frontend/js/dashboard.js:23 |
-| `dashEmpty` | frontend/js/dashboard.js:3720 |
+| `dashEmpty` | frontend/js/dashboard.js:3729 |
 | `dashEntries` | frontend/js/dashboard.js:491 |
-| `dashFillingSkeleton` | frontend/js/dashboard.js:1998 |
-| `dashFillingSkeletonDone` | frontend/js/dashboard.js:2046 |
+| `dashFillingSkeleton` | frontend/js/dashboard.js:2007 |
+| `dashFillingSkeletonDone` | frontend/js/dashboard.js:2055 |
 | `dashGlanceFacts` | frontend/js/dashboard.js:611 |
-| `dashGridShape` | frontend/js/dashboard.js:1794 |
+| `dashGridShape` | frontend/js/dashboard.js:1803 |
 | `dashLayout` | frontend/js/dashboard.js:186 |
 | `dashLineDraw` | frontend/js/dashboard.js:505 |
 | `dashMarkMenu` | frontend/js/dashboard.js:1260 |
 | `dashMeetingWhen` | frontend/js/dashboard.js:705 |
 | `dashMoreItems` | frontend/js/dashboard.js:1442 |
 | `dashReminders` | frontend/js/dashboard.js:471 |
-| `dashStatsButton` | frontend/js/dashboard.js:2350 |
-| `dashStreak` | frontend/js/dashboard.js:2338 |
-| `dashTensionRow` | frontend/js/dashboard.js:4156 |
-| `dashWidgetRow` | frontend/js/dashboard.js:2102 |
-| `dashWidgetToggle` | frontend/js/dashboard.js:2076 |
-| `dashWidgetsSummary` | frontend/js/dashboard.js:2214 |
+| `dashStatsButton` | frontend/js/dashboard.js:2359 |
+| `dashStreak` | frontend/js/dashboard.js:2347 |
+| `dashTensionRow` | frontend/js/dashboard.js:4165 |
+| `dashWidgetRow` | frontend/js/dashboard.js:2111 |
+| `dashWidgetToggle` | frontend/js/dashboard.js:2085 |
+| `dashWidgetsSummary` | frontend/js/dashboard.js:2223 |
 | `dashboardGreetingText` | frontend/js/dashboard.js:297 |
 | `dashboardMarkSeed` | frontend/js/dashboard.js:1196 |
 | `fallbackGreetingPhrase` | frontend/js/dashboard.js:265 |
-| `featureRow` | frontend/js/dashboard.js:1591 |
-| `featuresPaint` | frontend/js/dashboard.js:1609 |
+| `featureRow` | frontend/js/dashboard.js:1600 |
+| `featuresPaint` | frontend/js/dashboard.js:1618 |
 | `fetchDashGraph` | frontend/js/dashboard.js:451 |
 | `fetchDashStats` | frontend/js/dashboard.js:426 |
-| `firstNoteImage` | frontend/js/dashboard.js:2432 |
-| `focusChime` | frontend/js/dashboard.js:3419 |
-| `focusRing` | frontend/js/dashboard.js:3353 |
-| `focusStep` | frontend/js/dashboard.js:3494 |
-| `focusTimeLabel` | frontend/js/dashboard.js:3335 |
-| `focusTimerEnded` | frontend/js/dashboard.js:3440 |
-| `focusTimerTick` | frontend/js/dashboard.js:3408 |
-| `focusTodaySeconds` | frontend/js/dashboard.js:3342 |
-| `generateDigest` | frontend/js/dashboard.js:2698 |
+| `firstNoteImage` | frontend/js/dashboard.js:2441 |
+| `focusChime` | frontend/js/dashboard.js:3428 |
+| `focusRing` | frontend/js/dashboard.js:3362 |
+| `focusStep` | frontend/js/dashboard.js:3503 |
+| `focusTimeLabel` | frontend/js/dashboard.js:3344 |
+| `focusTimerEnded` | frontend/js/dashboard.js:3449 |
+| `focusTimerTick` | frontend/js/dashboard.js:3417 |
+| `focusTodaySeconds` | frontend/js/dashboard.js:3351 |
+| `generateDigest` | frontend/js/dashboard.js:2707 |
 | `greetingBlock` | frontend/js/dashboard.js:256 |
 | `greetingCacheSlot` | frontend/js/dashboard.js:304 |
-| `loadDigestCache` | frontend/js/dashboard.js:2684 |
-| `miniEntryList` | frontend/js/dashboard.js:2469 |
-| `mountWidgetBody` | frontend/js/dashboard.js:1712 |
-| `moveDashWidget` | frontend/js/dashboard.js:2083 |
-| `noteRowFile` | frontend/js/dashboard.js:2464 |
-| `noteRowImage` | frontend/js/dashboard.js:2449 |
+| `loadDigestCache` | frontend/js/dashboard.js:2693 |
+| `miniEntryList` | frontend/js/dashboard.js:2478 |
+| `mountWidgetBody` | frontend/js/dashboard.js:1721 |
+| `moveDashWidget` | frontend/js/dashboard.js:2092 |
+| `noteRowFile` | frontend/js/dashboard.js:2473 |
+| `noteRowImage` | frontend/js/dashboard.js:2458 |
 | `noteSkillRun` | frontend/js/dashboard.js:1024 |
 | `openAskFromDashboard` | frontend/js/dashboard.js:930 |
-| `openFeatures` | frontend/js/dashboard.js:1564 |
+| `openFeatures` | frontend/js/dashboard.js:1573 |
 | `paintDashClock` | frontend/js/dashboard.js:393 |
 | `paintDashEmblem` | frontend/js/dashboard.js:1222 |
 | `paintDashFace` | frontend/js/dashboard.js:1209 |
-| `paintFadedNotes` | frontend/js/dashboard.js:3136 |
-| `paintFocusTimer` | frontend/js/dashboard.js:3377 |
+| `paintFadedNotes` | frontend/js/dashboard.js:3145 |
+| `paintFocusTimer` | frontend/js/dashboard.js:3386 |
 | `quickLinkButton` | frontend/js/dashboard.js:1360 |
 | `quickTintColours` | frontend/js/dashboard.js:1354 |
 | `quickTintKey` | frontend/js/dashboard.js:1343 |
 | `quickTints` | frontend/js/dashboard.js:1402 |
 | `recentSkillLinks` | frontend/js/dashboard.js:1095 |
 | `refreshAiGreeting` | frontend/js/dashboard.js:337 |
-| `refreshArtForTheme` | frontend/js/dashboard.js:2315 |
-| `refreshDashWidgets` | frontend/js/dashboard.js:1769 |
-| `renderActivityWidget` | frontend/js/dashboard.js:3798 |
-| `renderBoardsWidget` | frontend/js/dashboard.js:3741 |
-| `renderBookmarksWidget` | frontend/js/dashboard.js:4020 |
-| `renderCategoriesWidget` | frontend/js/dashboard.js:3019 |
+| `refreshArtForTheme` | frontend/js/dashboard.js:2324 |
+| `refreshDashWidgets` | frontend/js/dashboard.js:1778 |
+| `renderActivityWidget` | frontend/js/dashboard.js:3807 |
+| `renderBoardsWidget` | frontend/js/dashboard.js:3750 |
+| `renderBookmarksWidget` | frontend/js/dashboard.js:4029 |
+| `renderCategoriesWidget` | frontend/js/dashboard.js:3028 |
 | `renderDashGlance` | frontend/js/dashboard.js:722 |
-| `renderDashMore` | frontend/js/dashboard.js:1534 |
+| `renderDashMore` | frontend/js/dashboard.js:1543 |
 | `renderDashSubmessage` | frontend/js/dashboard.js:507 |
-| `renderDashWidgetsList` | frontend/js/dashboard.js:2243 |
-| `renderDashboard` | frontend/js/dashboard.js:1798 |
+| `renderDashWidgetsList` | frontend/js/dashboard.js:2252 |
+| `renderDashboard` | frontend/js/dashboard.js:1807 |
 | `renderDashboardGreeting` | frontend/js/dashboard.js:565 |
-| `renderDigestWidget` | frontend/js/dashboard.js:2746 |
-| `renderDocumentsWidget` | frontend/js/dashboard.js:3983 |
-| `renderFeatures` | frontend/js/dashboard.js:1643 |
-| `renderFirstStepsLazy` | frontend/js/dashboard.js:1697 |
-| `renderFocusTimerWidget` | frontend/js/dashboard.js:3504 |
-| `renderHeatmapWidget` | frontend/js/dashboard.js:2899 |
-| `renderMostLinkedWidget` | frontend/js/dashboard.js:2604 |
-| `renderMostOpenedWidget` | frontend/js/dashboard.js:2567 |
-| `renderMostUsedWidget` | frontend/js/dashboard.js:2593 |
+| `renderDigestWidget` | frontend/js/dashboard.js:2755 |
+| `renderDocumentsWidget` | frontend/js/dashboard.js:3992 |
+| `renderFeatures` | frontend/js/dashboard.js:1652 |
+| `renderFirstStepsLazy` | frontend/js/dashboard.js:1706 |
+| `renderFocusTimerWidget` | frontend/js/dashboard.js:3513 |
+| `renderHeatmapWidget` | frontend/js/dashboard.js:2908 |
+| `renderMostLinkedWidget` | frontend/js/dashboard.js:2613 |
+| `renderMostOpenedWidget` | frontend/js/dashboard.js:2576 |
+| `renderMostUsedWidget` | frontend/js/dashboard.js:2602 |
 | `renderNameNudge` | frontend/js/dashboard.js:786 |
-| `renderOnThisDayWidget` | frontend/js/dashboard.js:4214 |
-| `renderPaceWidget` | frontend/js/dashboard.js:4289 |
-| `renderPinnedWidget` | frontend/js/dashboard.js:2562 |
-| `renderQuestionsWidget` | frontend/js/dashboard.js:2653 |
-| `renderQuickCaptureWidget` | frontend/js/dashboard.js:2847 |
-| `renderRandomNoteWidget` | frontend/js/dashboard.js:3108 |
-| `renderRandomShuffle` | frontend/js/dashboard.js:3191 |
-| `renderRecentNotesWidget` | frontend/js/dashboard.js:2623 |
-| `renderRemindersWidget` | frontend/js/dashboard.js:2859 |
-| `renderReviewWidget` | frontend/js/dashboard.js:2572 |
-| `renderStatsWidget` | frontend/js/dashboard.js:2388 |
-| `renderStreakWidget` | frontend/js/dashboard.js:2356 |
-| `renderTagCloudWidget` | frontend/js/dashboard.js:3295 |
-| `renderTensionsWidget` | frontend/js/dashboard.js:4094 |
-| `renderTopTagsWidget` | frontend/js/dashboard.js:2632 |
-| `renderUnfinishedWidget` | frontend/js/dashboard.js:4046 |
+| `renderOnThisDayWidget` | frontend/js/dashboard.js:4223 |
+| `renderPaceWidget` | frontend/js/dashboard.js:4298 |
+| `renderPinnedWidget` | frontend/js/dashboard.js:2571 |
+| `renderQuestionsWidget` | frontend/js/dashboard.js:2662 |
+| `renderQuickCaptureWidget` | frontend/js/dashboard.js:2856 |
+| `renderRandomNoteWidget` | frontend/js/dashboard.js:3117 |
+| `renderRandomShuffle` | frontend/js/dashboard.js:3200 |
+| `renderRecentNotesWidget` | frontend/js/dashboard.js:2632 |
+| `renderRemindersWidget` | frontend/js/dashboard.js:2868 |
+| `renderReviewWidget` | frontend/js/dashboard.js:2581 |
+| `renderStatsWidget` | frontend/js/dashboard.js:2397 |
+| `renderStreakWidget` | frontend/js/dashboard.js:2365 |
+| `renderTagCloudWidget` | frontend/js/dashboard.js:3304 |
+| `renderTensionsWidget` | frontend/js/dashboard.js:4103 |
+| `renderTopTagsWidget` | frontend/js/dashboard.js:2641 |
+| `renderUnfinishedWidget` | frontend/js/dashboard.js:4055 |
 | `saveDashLayout` | frontend/js/dashboard.js:219 |
 | `saveQuickAccess` | frontend/js/dashboard.js:1398 |
 | `saveQuickTints` | frontend/js/dashboard.js:1407 |
-| `setFocusTimer` | frontend/js/dashboard.js:3483 |
+| `setFocusTimer` | frontend/js/dashboard.js:3492 |
 | `sizeDashWidgetSpan` | frontend/js/dashboard.js:842 |
 | `sizeDashWidgets` | frontend/js/dashboard.js:846 |
 | `skillRunTimes` | frontend/js/dashboard.js:1015 |
 | `startDashClock` | frontend/js/dashboard.js:366 |
-| `startFocusTimer` | frontend/js/dashboard.js:3463 |
-| `stopArt` | frontend/js/dashboard.js:2312 |
+| `startFocusTimer` | frontend/js/dashboard.js:3472 |
+| `stopArt` | frontend/js/dashboard.js:2321 |
 | `stopDashClock` | frontend/js/dashboard.js:361 |
-| `stopFocusTimer` | frontend/js/dashboard.js:3472 |
-| `streamDigest` | frontend/js/dashboard.js:2718 |
-| `todayStamp` | frontend/js/dashboard.js:2680 |
+| `stopFocusTimer` | frontend/js/dashboard.js:3481 |
+| `streamDigest` | frontend/js/dashboard.js:2727 |
+| `todayStamp` | frontend/js/dashboard.js:2689 |
 | `toggleDashWidgetHidden` | frontend/js/dashboard.js:230 |
 | `toggleDashWidgetWide` | frontend/js/dashboard.js:238 |
-| `truncateMarkdownSafe` | frontend/js/dashboard.js:3093 |
-| `undoActorFrom` | frontend/js/dashboard.js:3899 |
+| `truncateMarkdownSafe` | frontend/js/dashboard.js:3102 |
+| `undoActorFrom` | frontend/js/dashboard.js:3908 |
 | `watchDashWidgets` | frontend/js/dashboard.js:877 |
 | `wireDashDensity` | frontend/js/dashboard.js:1328 |
 | `withDisplayName` | frontend/js/dashboard.js:280 |
@@ -15466,7 +15467,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (11704)
+## Backend modules (11707)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -17341,7 +17342,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `summarise` | src/tessellate/ai/composer_edit.py:32 |
 | `tighten` | src/tessellate/ai/composer_edit.py:18 |
 
-### src/tessellate/ai/composer_empty.py (24)
+### src/tessellate/ai/composer_empty.py (27)
 
 | Name | File:line |
 |---|---|
@@ -17351,23 +17352,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_as_typed` | src/tessellate/ai/composer_empty.py:88 |
 | `_bare_title` | src/tessellate/ai/composer_empty.py:94 |
 | `_did_you_mean` | src/tessellate/ai/composer_empty.py:51 |
+| `_everyday` | src/tessellate/ai/composer_empty.py:376 |
 | `_filtered` | src/tessellate/ai/composer_empty.py:34 |
-| `_in_passing` | src/tessellate/ai/composer_empty.py:364 |
-| `_leads` | src/tessellate/ai/composer_empty.py:358 |
-| `_modifies` | src/tessellate/ai/composer_empty.py:417 |
-| `_named` | src/tessellate/ai/composer_empty.py:371 |
+| `_in_passing` | src/tessellate/ai/composer_empty.py:382 |
+| `_leads` | src/tessellate/ai/composer_empty.py:362 |
+| `_modifies` | src/tessellate/ai/composer_empty.py:435 |
+| `_named` | src/tessellate/ai/composer_empty.py:389 |
 | `_nothing` | src/tessellate/ai/composer_empty.py:243 |
 | `_nothing_parts` | src/tessellate/ai/composer_empty.py:281 |
 | `_nothing_planned` | src/tessellate/ai/composer_empty.py:203 |
-| `_reserving` | src/tessellate/ai/composer_empty.py:404 |
+| `_reserving` | src/tessellate/ai/composer_empty.py:422 |
 | `_says` | src/tessellate/ai/composer_empty.py:317 |
-| `_unknown_person` | src/tessellate/ai/composer_empty.py:386 |
-| `_unsaid` | src/tessellate/ai/composer_empty.py:349 |
+| `_scattered` | src/tessellate/ai/composer_empty.py:368 |
+| `_unknown_person` | src/tessellate/ai/composer_empty.py:404 |
+| `_unmet_source` | src/tessellate/ai/composer_empty.py:442 |
+| `_unsaid` | src/tessellate/ai/composer_empty.py:353 |
 | `_window_voice` | src/tessellate/ai/composer_empty.py:196 |
 | `empty_window` | src/tessellate/ai/composer_empty.py:212 |
 | `refusal` | src/tessellate/ai/composer_empty.py:301 |
 | `stray_match` | src/tessellate/ai/composer_empty.py:322 |
-| `stray_reply` | src/tessellate/ai/composer_empty.py:424 |
+| `stray_reply` | src/tessellate/ai/composer_empty.py:454 |
 | `window_said` | src/tessellate/ai/composer_empty.py:80 |
 
 ### src/tessellate/ai/composer_entity.py (3)
@@ -30514,7 +30518,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24353)
+## Tests (24360)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -31274,7 +31278,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_social.py | 15 |
 | tests/test_composer_social_1110.py | 7 |
 | tests/test_composer_social_1420.py | 14 |
-| tests/test_composer_stray_gate_1114.py | 8 |
+| tests/test_composer_stray_gate_1114.py | 12 |
 | tests/test_composer_streak_1029.py | 13 |
 | tests/test_composer_stress_1030.py | 15 |
 | tests/test_composer_study_1025.py | 20 |
@@ -32955,6 +32959,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_router_overlays.py | 9 |
 | tests/test_routes_batch.py | 25 |
 | tests/test_routes_named.py | 2 |
+| tests/test_row22_drafts_pickup.py | 3 |
 | tests/test_row_enter.py | 3 |
 | tests/test_row_room_1696.py | 8 |
 | tests/test_rows_676.py | 6 |
@@ -33668,7 +33673,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_zoom_wheel_delta.py | 3 |
 | tests/test_zoom_wrap_1717.py | 21 |
 
-## Plan headings (700)
+## Plan headings (695)
 
 Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, except the HISTORY.md archive. Sorted by heading.
 
@@ -33739,19 +33744,19 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | 12.3 Phase 6c, what only a notebook can do (½ session) | docs/roadmap/MINDMAP_PLAN.md:426 |
 | 12.4 Out of the map's scope (decided) | docs/roadmap/MINDMAP_PLAN.md:454 |
 | 12.5 One place per action (INBOX 200 and 201, the owner, 2026-09-13 night) | docs/roadmap/MINDMAP_PLAN.md:463 |
-| 12z Learnability, 2026-10-10 (INBOX 749) | docs/roadmap/UI_MODERNISATION_PLAN.md:955 |
+| 12z Learnability, 2026-10-10 (INBOX 749) | docs/roadmap/UI_MODERNISATION_PLAN.md:951 |
 | 13. Images, math, links and tooltips | docs/roadmap/WHITEBOARD_PLAN.md:1045 |
 | 13. Open bugs and gaps from the merged agent reports (with owners) | docs/roadmap/WORLD_CLASS_PLAN.md:960 |
 | 13. The map, read against its six complaints: measured 2026-09-21, phases built | docs/roadmap/MINDMAP_PLAN.md:531 |
 | 13. Web search effectiveness | docs/roadmap/BACKLOG.md:1008 |
 | 13. What a self-contained HTML export is: decided 2026-09-13 | docs/roadmap/DOCUMENTS_PLAN.md:559 |
 | 13.1 Is it slow? The one claim measured before anything was designed | docs/roadmap/MINDMAP_PLAN.md:559 |
-| 13.1 The principles, each as a rule with a measurement | docs/roadmap/UI_MODERNISATION_PLAN.md:994 |
-| 13.2 Surface by surface | docs/roadmap/UI_MODERNISATION_PLAN.md:1019 |
+| 13.1 The principles, each as a rule with a measurement | docs/roadmap/UI_MODERNISATION_PLAN.md:990 |
+| 13.2 Surface by surface | docs/roadmap/UI_MODERNISATION_PLAN.md:1015 |
 | 13.2 The two kinds of connection | docs/roadmap/MINDMAP_PLAN.md:689 |
-| 13.3 Decisions, 2026-10-10 (do not re-decide; numbered after Phase 12's 8) | docs/roadmap/UI_MODERNISATION_PLAN.md:1041 |
+| 13.3 Decisions, 2026-10-10 (do not re-decide; numbered after Phase 12's 8) | docs/roadmap/UI_MODERNISATION_PLAN.md:1037 |
 | 13.3 What the surface offers, and by how many doors | docs/roadmap/MINDMAP_PLAN.md:733 |
-| 13.4 Phases with gates | docs/roadmap/UI_MODERNISATION_PLAN.md:1083 |
+| 13.4 Phases with gates | docs/roadmap/UI_MODERNISATION_PLAN.md:1079 |
 | 13.4 What can be customised, against what a map tool offers | docs/roadmap/MINDMAP_PLAN.md:770 |
 | 13.5 Clean and professional: the same measurements section 17 took | docs/roadmap/MINDMAP_PLAN.md:794 |
 | 14. Core nodes, levels and the icon library (INBOX 641, 642; mc1, 2026-10-05) | docs/roadmap/MINDMAP_PLAN.md:1567 |
@@ -33972,7 +33977,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | B8 Extensions | docs/roadmap/WORLD_CLASS_PLAN.md:668 |
 | Bugs | docs/roadmap/CHAT_PLAN.md:769 |
 | Bugs | docs/roadmap/DOCUMENTS_PLAN.md:1217 |
-| Bugs | docs/roadmap/UI_MODERNISATION_PLAN.md:906 |
+| Bugs | docs/roadmap/UI_MODERNISATION_PLAN.md:902 |
 | Bugs | docs/roadmap/WORLD_CLASS_PLAN.md:3075 |
 | Build first | docs/roadmap/WHITEBOARD_PLAN.md:1102 |
 | Built, 2026-09-09: one surface per panel, and the Arrange section | docs/roadmap/WHITEBOARD_PLAN.md:482 |
@@ -34032,25 +34037,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Decision made, 2026-10-26: a landscape map is laid out landscape, a hub's lines are rays | docs/roadmap/GRAPH_PLAN.md:613 |
 | Decisions made | docs/roadmap/MINDMAP_PLAN.md:838 |
 | Decisions made | docs/roadmap/UI_MODERNISATION_PLAN.md:70 |
-| Decisions made | docs/roadmap/UI_MODERNISATION_PLAN.md:806 |
+| Decisions made | docs/roadmap/UI_MODERNISATION_PLAN.md:803 |
 | Decisions made | docs/roadmap/WORLD_CLASS_PLAN.md:2223 |
 | Decisions made (do not re-decide) | docs/roadmap/DOCUMENTS_PLAN.md:976 |
 | Decisions made (do not re-decide) | docs/roadmap/TIMELINE_PLAN.md:216 |
 | Decisions made, 2026-10-05: draw.io phase 2 (wb-phase2) | docs/roadmap/WHITEBOARD_PLAN.md:368 |
 | Decisions made, 2026-10-05: the draw.io pass (INBOX 557, 558) | docs/roadmap/WHITEBOARD_PLAN.md:297 |
 | Decisions made, 2026-11-12 (graph-plan session) | docs/roadmap/GRAPH_PLAN.md:589 |
-| Decisions made: Q34, the desktop pet outside the window (owner go, LEDGER.md:24, 2026-11-11) | docs/roadmap/UI_MODERNISATION_PLAN.md:1323 |
+| Decisions made: Q34, the desktop pet outside the window (owner go, LEDGER.md:24, 2026-11-11) | docs/roadmap/UI_MODERNISATION_PLAN.md:1307 |
 | Decisions, 2026-10-10 | docs/roadmap/WHITEBOARD_PLAN.md:1106 |
 | Decisions, 2026-10-10 (do not re-decide) | docs/roadmap/UI_MODERNISATION_PLAN.md:716 |
 | Decisions, 2026-10-10 (do not re-decide) | docs/roadmap/WORLD_CLASS_PLAN.md:1480 |
 | Deepened 2026-10-10 (Brief 72a, decision 71) | docs/roadmap/WHITEBOARD_PLAN.md:1180 |
-| Deepened 2026-10-10: statistics (Brief 72b, decision 71) | docs/roadmap/UI_MODERNISATION_PLAN.md:1104 |
-| Deepened 2026-10-10: the command palette and Find anything (Brief 72b, decision 71) | docs/roadmap/UI_MODERNISATION_PLAN.md:1161 |
-| Deepened 2026-10-10: utilities (Brief 72b, decision 71) | docs/roadmap/UI_MODERNISATION_PLAN.md:1135 |
+| Deepened 2026-10-10: statistics (Brief 72b, decision 71) | docs/roadmap/UI_MODERNISATION_PLAN.md:1100 |
+| Deepened 2026-10-10: the command palette and Find anything (Brief 72b, decision 71) | docs/roadmap/UI_MODERNISATION_PLAN.md:1157 |
+| Deepened 2026-10-10: utilities (Brief 72b, decision 71) | docs/roadmap/UI_MODERNISATION_PLAN.md:1131 |
 | Deliberately not on this list | docs/roadmap/BACKLOG.md:2495 |
 | Design requests | docs/roadmap/CHAT_PLAN.md:820 |
 | Design requests | docs/roadmap/DOCUMENTS_PLAN.md:1221 |
-| Design requests | docs/roadmap/UI_MODERNISATION_PLAN.md:922 |
+| Design requests | docs/roadmap/UI_MODERNISATION_PLAN.md:918 |
 | Design requests | docs/roadmap/WORLD_CLASS_PLAN.md:3092 |
 | Device and owner checks from the chat plan (2026-11-14) | docs/roadmap/BACKLOG.md:4379 |
 | Device and owner checks from the mindmap plan (2026-11-12) | docs/roadmap/BACKLOG.md:4359 |
@@ -34091,20 +34096,20 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/WORLD_CLASS_PLAN.md:3116 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4464 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4328 |
-| Needs hardware | docs/roadmap/LEDGER.md:406 |
+| Needs hardware | docs/roadmap/LEDGER.md:405 |
 | Next PR, first (the owner, 2026-10-05: "maybe push these to next pr at the top of the roadmap") | docs/ROADMAP.md:212 |
 | Next up, ranked by what it unlocks | docs/ROADMAP.md:341 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:511 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1366 |
-| Owner calls | docs/roadmap/LEDGER.md:402 |
+| Owner calls | docs/roadmap/LEDGER.md:401 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4217 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
 | Phase 10: the Liquid Glass adoptions (½ session) | docs/roadmap/UI_MODERNISATION_PLAN.md:516 |
 | Phase 11: the phone, done properly (1 to 2 sessions, next session or later) | docs/roadmap/UI_MODERNISATION_PLAN.md:527 |
 | Phase 12: density, refinement and WCAG 2.2 (the owner, 2026-10-10; Brief 41) | docs/roadmap/UI_MODERNISATION_PLAN.md:689 |
-| Phase 13: the design review, every surface against the principles (Fable, 2026-10-10) | docs/roadmap/UI_MODERNISATION_PLAN.md:972 |
+| Phase 13: the design review, every surface against the principles (Fable, 2026-10-10) | docs/roadmap/UI_MODERNISATION_PLAN.md:968 |
 | Phase 1: grounding and marks (one session; Brief 12) | docs/roadmap/CHAT_PLAN.md:340 |
 | Phase 1: the rail and the keys: BUILT, 2026-09-12 | docs/roadmap/WHITEBOARD_PLAN.md:490 |
 | Phase 1: the row model and the feed: **built 2026-09-13**, see | docs/roadmap/TIMELINE_PLAN.md:117 |
@@ -34133,7 +34138,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Phases 0 to 2: built 2026-09-09 | docs/roadmap/DOCUMENTS_PLAN.md:119 |
 | Phases 0 to 6: built | docs/roadmap/UI_MODERNISATION_PLAN.md:216 |
 | Phases, each with the gate it is finished against | docs/roadmap/MINDMAP_PLAN.md:1234 |
-| Placed (last 20, newest first) | docs/roadmap/INBOX.md:144 |
+| Placed (last 20, newest first) | docs/roadmap/INBOX.md:142 |
 | Placed from Brief 40, 2026-10-10 (research and placement) | docs/roadmap/BACKLOG.md:4008 |
 | Placed from Brief 40, 2026-10-10 (the phone over HTTPS) | docs/roadmap/WORLD_CLASS_PLAN.md:3127 |
 | Placed from Brief 60, 2026-10-10 (the measured census) | docs/roadmap/CHAT_PLAN.md:1697 |
@@ -34186,7 +34191,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from INBOX, 2026-10-05 (boardmap-1005) | docs/roadmap/WHITEBOARD_PLAN.md:716 |
 | Placed from INBOX, 2026-10-05 (ledger triage) | docs/roadmap/CHAT_PLAN.md:637 |
 | Placed from INBOX, 2026-10-05 (ledger triage) | docs/roadmap/DOCUMENTS_PLAN.md:1204 |
-| Placed from INBOX, 2026-10-05 (ledger triage) | docs/roadmap/UI_MODERNISATION_PLAN.md:875 |
+| Placed from INBOX, 2026-10-05 (ledger triage) | docs/roadmap/UI_MODERNISATION_PLAN.md:872 |
 | Placed from INBOX, 2026-10-05 (ledger triage) | docs/roadmap/WHITEBOARD_PLAN.md:712 |
 | Placed from INBOX, 2026-10-05 (ledger triage) | docs/roadmap/WORLD_CLASS_PLAN.md:3038 |
 | Placed from INBOX, 2026-10-07 (next PR) | docs/roadmap/DOCUMENTS_PLAN.md:1209 |
@@ -34196,28 +34201,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from INBOX, 2026-10-10 (the coverage pass over 729 to 744) | docs/roadmap/CHAT_PLAN.md:1688 |
 | Placed from INBOX, 2026-10-10 (the owner on feature depth) | docs/roadmap/MINDMAP_PLAN.md:1738 |
 | Placed from INBOX, 2026-10-10 (the owner on feature depth) | docs/roadmap/WHITEBOARD_PLAN.md:1231 |
-| Placed from INBOX, 2026-10-10 (the owner's afternoon reports) | docs/roadmap/UI_MODERNISATION_PLAN.md:1193 |
+| Placed from INBOX, 2026-10-10 (the owner's afternoon reports) | docs/roadmap/UI_MODERNISATION_PLAN.md:1189 |
 | Placed from INBOX, 2026-10-10 and 2026-10-11 (the owner on the graph's motion and drag) | docs/roadmap/GRAPH_PLAN.md:581 |
 | Placed from INBOX, 2026-10-11 (Files, Recordings and Links; libraryup) | docs/roadmap/DOCUMENTS_PLAN.md:1254 |
-| Placed from INBOX, 2026-10-11 (Tidy, undoing a pattern, menu gaps) | docs/roadmap/UI_MODERNISATION_PLAN.md:1234 |
-| Placed from INBOX, 2026-10-11 (bars, notifications and tours; grammar57) | docs/roadmap/UI_MODERNISATION_PLAN.md:1219 |
+| Placed from INBOX, 2026-10-11 (Tidy, undoing a pattern, menu gaps) | docs/roadmap/UI_MODERNISATION_PLAN.md:1230 |
+| Placed from INBOX, 2026-10-11 (bars, notifications and tours; grammar57) | docs/roadmap/UI_MODERNISATION_PLAN.md:1215 |
 | Placed from INBOX, 2026-10-11 (board and map previews) | docs/roadmap/WHITEBOARD_PLAN.md:1314 |
 | Placed from INBOX, 2026-10-11 (ends, edge arrows, guides while drawing; canvasdepth3) | docs/roadmap/WHITEBOARD_PLAN.md:1297 |
 | Placed from INBOX, 2026-10-11 (fit a frame to its contents) | docs/roadmap/WHITEBOARD_PLAN.md:1293 |
 | Placed from INBOX, 2026-10-11 (one export panel for the whole app) | docs/roadmap/WHITEBOARD_PLAN.md:1252 |
-| Placed from INBOX, 2026-10-11 (the owner on buttons, OCR and the constellation) | docs/roadmap/UI_MODERNISATION_PLAN.md:1213 |
-| Placed from INBOX, 2026-10-11 (the owner's sweep request) | docs/roadmap/UI_MODERNISATION_PLAN.md:1207 |
+| Placed from INBOX, 2026-10-11 (the owner on buttons, OCR and the constellation) | docs/roadmap/UI_MODERNISATION_PLAN.md:1209 |
+| Placed from INBOX, 2026-10-11 (the owner's sweep request) | docs/roadmap/UI_MODERNISATION_PLAN.md:1203 |
 | Placed from INBOX, 2026-10-11 (the owner: Atlas as the app's assistant) | docs/roadmap/CHAT_PLAN.md:1701 |
 | Placed from INBOX, 2026-10-11 (the topic's tools) | docs/roadmap/MINDMAP_PLAN.md:1755 |
-| Placed from INBOX, 2026-10-11 (voice notes, live captions, the focus timer; voiceup) | docs/roadmap/UI_MODERNISATION_PLAN.md:1225 |
+| Placed from INBOX, 2026-10-11 (voice notes, live captions, the focus timer; voiceup) | docs/roadmap/UI_MODERNISATION_PLAN.md:1221 |
 | Placed from INBOX, 2026-10-12 (grammar in digest answers) | docs/roadmap/BACKLOG.md:4128 |
 | Placed from INBOX, 2026-10-19 | docs/roadmap/DOCUMENTS_PLAN.md:1282 |
 | Placed from INBOX, 2026-10-19 (INBOX 1307, 1308: elements, templates, the W/H link; the gap audit) | docs/roadmap/WHITEBOARD_PLAN.md:1325 |
 | Placed from INBOX, 2026-10-19 (INBOX 1308: the gap audit) | docs/roadmap/DOCUMENTS_PLAN.md:1258 |
 | Placed from INBOX, 2026-10-19 (INBOX 1308: the gap audit) | docs/roadmap/MINDMAP_PLAN.md:1759 |
 | Placed from INBOX, 2026-10-19 (edge sides) | docs/roadmap/MINDMAP_PLAN.md:1779 |
-| Placed from INBOX, 2026-10-19 (mobile1314) | docs/roadmap/UI_MODERNISATION_PLAN.md:1243 |
-| Placed from INBOX, 2026-10-19 (peek sidebar header, split button; next PR) | docs/roadmap/UI_MODERNISATION_PLAN.md:1251 |
+| Placed from INBOX, 2026-10-19 (mobile1314) | docs/roadmap/UI_MODERNISATION_PLAN.md:1239 |
 | Placed from INBOX, 2026-10-19 (per-board view, Format on a map; next PR) | docs/roadmap/WHITEBOARD_PLAN.md:1337 |
 | Placed from INBOX, 2026-10-19 (wb1327) | docs/roadmap/WHITEBOARD_PLAN.md:1331 |
 | Placed from INBOX, 2026-10-26 | docs/roadmap/WHITEBOARD_PLAN.md:1355 |
@@ -34226,44 +34230,40 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from INBOX, 2026-10-26b | docs/roadmap/WHITEBOARD_PLAN.md:1368 |
 | Placed from INBOX, 2026-10-26b | docs/roadmap/WORLD_CLASS_PLAN.md:4190 |
 | Placed from INBOX, 2026-10-27 | docs/roadmap/DOCUMENTS_PLAN.md:1287 |
-| Placed from INBOX, 2026-10-27 | docs/roadmap/UI_MODERNISATION_PLAN.md:1253 |
 | Placed from INBOX, 2026-10-27 | docs/roadmap/WHITEBOARD_PLAN.md:1372 |
 | Placed from INBOX, 2026-10-27 (next PR) | docs/roadmap/BACKLOG.md:4256 |
-| Placed from INBOX, 2026-10-27 (speed and smoothness, 1415) | docs/roadmap/UI_MODERNISATION_PLAN.md:1255 |
-| Placed from INBOX, 2026-10-29 (1435 Appearance panel, 1436 sketch and noise art) | docs/roadmap/UI_MODERNISATION_PLAN.md:1260 |
+| Placed from INBOX, 2026-10-27 (speed and smoothness, 1415) | docs/roadmap/UI_MODERNISATION_PLAN.md:1247 |
+| Placed from INBOX, 2026-10-29 (1435 Appearance panel, 1436 sketch and noise art) | docs/roadmap/UI_MODERNISATION_PLAN.md:1252 |
 | Placed from INBOX, 2026-10-30 | docs/roadmap/WHITEBOARD_PLAN.md:1378 |
 | Placed from INBOX, 2026-10-31 | docs/roadmap/GRAPH_PLAN.md:617 |
-| Placed from INBOX, 2026-10-31 | docs/roadmap/UI_MODERNISATION_PLAN.md:1266 |
+| Placed from INBOX, 2026-10-31 | docs/roadmap/UI_MODERNISATION_PLAN.md:1258 |
 | Placed from INBOX, 2026-10-31 | docs/roadmap/WHITEBOARD_PLAN.md:1382 |
 | Placed from INBOX, 2026-11-01 (1510(a), the draw.io Format panel gap list; board-1101) | docs/roadmap/WHITEBOARD_PLAN.md:1386 |
 | Placed from INBOX, 2026-11-02 (the owner: the calculator, equations, insert panels and a diagram builder) | docs/roadmap/DOCUMENTS_PLAN.md:295 |
-| Placed from INBOX, 2026-11-03 | docs/roadmap/UI_MODERNISATION_PLAN.md:1270 |
 | Placed from INBOX, 2026-11-03 (chat; CHAT_PLAN is at its cap) | docs/roadmap/BACKLOG.md:4265 |
 | Placed from INBOX, 2026-11-03b | docs/roadmap/BACKLOG.md:4275 |
 | Placed from INBOX, 2026-11-04 | docs/roadmap/BACKLOG.md:4303 |
 | Placed from INBOX, 2026-11-04 | docs/roadmap/DOCUMENTS_PLAN.md:1424 |
 | Placed from INBOX, 2026-11-04 | docs/roadmap/MINDMAP_PLAN.md:1793 |
 | Placed from INBOX, 2026-11-04 | docs/roadmap/WHITEBOARD_PLAN.md:1402 |
-| Placed from INBOX, 2026-11-04 (1657, what the two lag rounds left) | docs/roadmap/UI_MODERNISATION_PLAN.md:1273 |
+| Placed from INBOX, 2026-11-04 (1657, what the two lag rounds left) | docs/roadmap/UI_MODERNISATION_PLAN.md:1262 |
 | Placed from INBOX, 2026-11-04 (audit Rank 36, hover decision) | docs/roadmap/GRAPH_PLAN.md:621 |
 | Placed from INBOX, 2026-11-05 (the Ask columns and folds) | docs/roadmap/CHAT_PLAN.md:1858 |
 | Placed from INBOX, 2026-11-07 (room for 1694) | docs/roadmap/CHAT_PLAN.md:1869 |
-| Placed from INBOX, 2026-11-08 | docs/roadmap/UI_MODERNISATION_PLAN.md:1283 |
 | Placed from INBOX, 2026-11-09 (the tray at its cap) | docs/roadmap/CHAT_PLAN.md:1873 |
-| Placed from INBOX, 2026-11-09 (the tray at its cap) | docs/roadmap/UI_MODERNISATION_PLAN.md:1287 |
-| Placed from INBOX, 2026-11-09 (what 1698 left) | docs/roadmap/UI_MODERNISATION_PLAN.md:1277 |
+| Placed from INBOX, 2026-11-09 (the tray at its cap) | docs/roadmap/UI_MODERNISATION_PLAN.md:1272 |
+| Placed from INBOX, 2026-11-09 (what 1698 left) | docs/roadmap/UI_MODERNISATION_PLAN.md:1266 |
 | Placed from INBOX, 2026-11-10 (libraries for the composer) | docs/roadmap/CHAT_PLAN.md:561 |
 | Placed from INBOX, 2026-11-10 (selection to a note) | docs/roadmap/DOCUMENTS_PLAN.md:287 |
 | Placed from INBOX, 2026-11-11 (1743: the Ask sub-tab as a smart browser; design; the build is LEDGER L-chat-58) | docs/roadmap/CHAT_PLAN.md:566 |
-| Placed from INBOX, 2026-11-11 (the tray at its cap: companion motion items and the chat Sources rows) | docs/roadmap/UI_MODERNISATION_PLAN.md:1304 |
-| Placed from INBOX, 2026-11-11 (tray at its cap) | docs/roadmap/UI_MODERNISATION_PLAN.md:871 |
-| Placed from INBOX, built (pointers) | docs/roadmap/UI_MODERNISATION_PLAN.md:781 |
+| Placed from INBOX, 2026-11-11 (the tray at its cap: companion motion items and the chat Sources rows) | docs/roadmap/UI_MODERNISATION_PLAN.md:1289 |
+| Placed from INBOX, 2026-11-11 (tray at its cap) | docs/roadmap/UI_MODERNISATION_PLAN.md:868 |
 | Placed from INBOX: 107d, the segmented mini bars | docs/roadmap/DOCUMENTS_PLAN.md:336 |
 | Placed from INBOX: the composer everywhere (the owner, 2026-10-06) | docs/roadmap/CHAT_PLAN.md:641 |
 | Placed from L746, 2026-11-14: Atlas-only and generated-only acts, for the owner's review | docs/roadmap/WORLD_CLASS_PLAN.md:4195 |
 | Placed from W34, 2026-11-11 (gap5: model-facts rows, sized) | docs/roadmap/CHAT_PLAN.md:1879 |
 | Placed from W34, 2026-11-11 (gap5: open board rows, sized) | docs/roadmap/WHITEBOARD_PLAN.md:1408 |
-| Placed from W34, 2026-11-11 (gap5: open perf and tooling rows, sized) | docs/roadmap/UI_MODERNISATION_PLAN.md:1293 |
+| Placed from W34, 2026-11-11 (gap5: open perf and tooling rows, sized) | docs/roadmap/UI_MODERNISATION_PLAN.md:1278 |
 | Placed from W34, 2026-11-11 (gap5: the open graph rows, sized) | docs/roadmap/GRAPH_PLAN.md:626 |
 | Placed from review, 2026-10-27 (counted answers, `fact_check.keeps`) | docs/roadmap/BACKLOG.md:4241 |
 | Placed from the guide round, 2026-10-27 (INBOX 1414 follow-ups) | docs/roadmap/BACKLOG.md:4247 |
@@ -34273,20 +34273,20 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner's list, 2026-10-10 | docs/roadmap/GRAPH_PLAN.md:564 |
 | Placed from the owner's list, 2026-10-10 | docs/roadmap/MINDMAP_PLAN.md:1684 |
 | Placed from the owner's list, 2026-10-10 | docs/roadmap/TIMELINE_PLAN.md:199 |
-| Placed from the owner's list, 2026-10-10 | docs/roadmap/UI_MODERNISATION_PLAN.md:901 |
+| Placed from the owner's list, 2026-10-10 | docs/roadmap/UI_MODERNISATION_PLAN.md:898 |
 | Placed from the owner's list, 2026-10-10 | docs/roadmap/WHITEBOARD_PLAN.md:732 |
 | Placed from the owner's list, 2026-10-10 | docs/roadmap/WORLD_CLASS_PLAN.md:3071 |
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1850 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:4177 |
-| Plan session briefs | docs/roadmap/LEDGER.md:502 |
+| Plan session briefs | docs/roadmap/LEDGER.md:501 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:712 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2658 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:4337 |
 | Rules for the whole plan | docs/roadmap/UI_MODERNISATION_PLAN.md:50 |
 | Section 8's two cheap additions: **built 2026-10-05**, see | docs/roadmap/TIMELINE_PLAN.md:135 |
-| Settings information architecture (INBOX 444) | docs/roadmap/UI_MODERNISATION_PLAN.md:783 |
+| Settings information architecture (INBOX 444) | docs/roadmap/UI_MODERNISATION_PLAN.md:780 |
 | Sources | docs/roadmap/MINDMAP_PLAN.md:200 |
 | Start of the next PR (the owner, 2026-10-12, "log everything I've mentioned") | docs/roadmap/BACKLOG.md:4142 |
 | Steps | docs/roadmap/UI_MODERNISATION_PLAN.md:767 |
@@ -34320,7 +34320,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Vendored capabilities to use, 2026-10-10 (Brief 75) | docs/roadmap/GRAPH_PLAN.md:571 |
 | Vendored capabilities to use, 2026-10-10 (Brief 75) | docs/roadmap/MINDMAP_PLAN.md:1728 |
 | Vendored capabilities to use, 2026-10-10 (Brief 75) | docs/roadmap/TIMELINE_PLAN.md:305 |
-| Vendored capabilities to use, 2026-10-10 (Brief 75) | docs/roadmap/UI_MODERNISATION_PLAN.md:1096 |
+| Vendored capabilities to use, 2026-10-10 (Brief 75) | docs/roadmap/UI_MODERNISATION_PLAN.md:1092 |
 | Vendored capabilities to use, 2026-10-10 (Brief 75) | docs/roadmap/WHITEBOARD_PLAN.md:1220 |
 | Vendored capabilities to use, 2026-10-10 (Brief 75) | docs/roadmap/WORLD_CLASS_PLAN.md:4164 |
 | Verification, every phase | docs/roadmap/UI_MODERNISATION_PLAN.md:220 |
@@ -34339,25 +34339,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:518 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:602 |
+| chat | docs/roadmap/LEDGER.md:517 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:601 |
 | documents | docs/roadmap/LEDGER.md:31 |
-| documents | docs/roadmap/LEDGER.md:542 |
-| general | docs/roadmap/LEDGER.md:383 |
+| documents | docs/roadmap/LEDGER.md:541 |
+| general | docs/roadmap/LEDGER.md:382 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:506 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:614 |
+| graph | docs/roadmap/LEDGER.md:505 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:613 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4345 |
 | mindmap | docs/roadmap/LEDGER.md:34 |
-| mindmap | docs/roadmap/LEDGER.md:554 |
+| mindmap | docs/roadmap/LEDGER.md:553 |
 | timeline | docs/roadmap/LEDGER.md:153 |
-| timeline | docs/roadmap/LEDGER.md:578 |
+| timeline | docs/roadmap/LEDGER.md:577 |
 | ui-modernisation | docs/roadmap/LEDGER.md:36 |
-| ui-modernisation | docs/roadmap/LEDGER.md:566 |
+| ui-modernisation | docs/roadmap/LEDGER.md:565 |
 | whiteboard | docs/roadmap/LEDGER.md:28 |
-| whiteboard | docs/roadmap/LEDGER.md:530 |
+| whiteboard | docs/roadmap/LEDGER.md:529 |
 | world-class | docs/roadmap/LEDGER.md:155 |
-| world-class | docs/roadmap/LEDGER.md:590 |
+| world-class | docs/roadmap/LEDGER.md:589 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2828 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2879 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2986 |
