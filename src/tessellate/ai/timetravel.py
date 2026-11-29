@@ -35,12 +35,13 @@ import re
 import threading
 from collections import OrderedDict
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 import numpy as np
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import realise
 from tessellate.core.database import EmbeddingRecord, Entry, EntryRevision
 from tessellate.entry import manager
 
@@ -298,10 +299,38 @@ def end_of_day(day, zone) -> datetime:  # noqa: ANN001
     return datetime.combine(day, clock(23, 59, 59), zone or timezone.utc)
 
 
+_SAID = re.compile(r"\bwhat\s+(?:did|does|do|was|were)\s+(?:my|the|our|that|this)\s+[\w' -]{2,40}?\s+(?:say|said|read|state|stated|look(?:ed)? like|contain|include)\b", re.I)
+
+
+#: Single words that name a past day and never a topic ("what did my plan say yesterday").
+_ONE_WORD_DAYS = frozenset({"yesterday"})
+
+
+def as_of_in(question: str, now: datetime) -> date | None:
+    """The day a "what did my plan say last month" question asks the notebook as of: the last day of the
+    past window it names (`recognise`). None for a question that is not about what a note's text said
+    ("what did I write last month" asks for notes by their dates) or a window that is not past."""
+    from tessellate.ai import recognise
+
+    if not _SAID.search(question or ""):
+        return None
+    today = now.date()
+    #: One time word ("Christmas") reads as a day but is the topic; "last month", "in March" and "3 weeks ago" are two or more.
+    #: "Yesterday" is the one word that is only ever a day (`_ONE_WORD_DAYS`).
+    for found in recognise.recognise(question, now=now, tense="past"):
+        said = (found.text or "").strip().lower()
+        if found.rank or found.kind not in ("date", "range") or (len(said.split()) < 2 and said not in _ONE_WORD_DAYS):
+            continue
+        last = found.value[1] if found.kind == "range" else found.value
+        if isinstance(last, date) and last < today:
+            return last
+    return None
+
+
 def day_words(day) -> str:  # noqa: ANN001
     """"1 January 2025": the day number by hand, not `%-d`, which is glibc's
     and raises on Windows (agent.py says so where it bit)."""
-    return f"{day.day} {day:%B %Y}"
+    return realise.localised_days(f"{day.day} {day:%B %Y}")
 
 
 # --- then and now -----------------------------------------------------------------

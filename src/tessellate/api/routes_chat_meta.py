@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import consent_store, followups, presets, tools
 from tessellate.ai.ollama_client import OllamaError
-from tessellate.api import chat_extra, once_routes
+from tessellate.api import chat_extra, chat_turn, once_routes
 from tessellate.api.chat_agent import _refuse_failed, _refuse_if_off
 from tessellate.api.chat_recent import (
     ASK_SURFACE,
@@ -28,6 +28,7 @@ from tessellate.api.chat_request import (
     RememberBody,
     ToolExecuteBody,
     _resolve_mode,
+    _with_hunks_skipped,
 )
 from tessellate.core import deps, model_gate
 from tessellate.core.config import user_now
@@ -107,10 +108,8 @@ def chat_followups(body: FollowupBody) -> list[str]:
     turn is on screen and simply renders nothing if it comes back empty, which
     it does on every failure path, including the AI not running at all.
     """
-    if model_gate.busy():
-        # The person is already asking the next thing: a second model call
-        # now would put their question behind suggestions they can no longer
-        # use (audit ARCH-16).
+    if model_gate.busy() or chat_turn.save_power():
+        # Save power wakes no model for a suggestion; a second call while the person asks the next thing would queue their question behind it (ARCH-16).
         return []
     return followups.suggest_followups(
         body.question,
@@ -205,11 +204,12 @@ def execute_confirmed_tool(body: ToolExecuteBody, session: Session = Depends(get
     if body.name not in tools.TOOLS:
         raise HTTPException(status_code=404, detail=f"There is no tool called '{body.name}'.")
     _refuse_if_off([body.name])
+    arguments = _with_hunks_skipped(session, body)  # the guard below checks the card's own arguments
     if why := consent_store.refusal_for_press(
         body.consent_id, body.name, body.arguments
     ):  # a press spends the card
         raise HTTPException(status_code=409, detail=why)
-    result = tools.execute_tool(session, body.name, body.arguments)
+    result = tools.execute_tool(session, body.name, arguments)
     if "error" in result:
         _refuse_failed(body.name, result)
     #: Named fields only, never the whole result: a tool's result can carry

@@ -6,7 +6,7 @@ from __future__ import annotations
 import pytest
 
 from tessellate.ai import turn_once
-from tessellate.api import routes_chat
+from tessellate.api import chat_service
 
 
 @pytest.fixture(autouse=True)
@@ -18,13 +18,13 @@ def _fresh():
 
 def test_a_repeated_post_with_the_same_turn_id_runs_once(ai_client, monkeypatch):
     ran = []
-    real = routes_chat._check_refs
+    real = chat_service._check_refs
 
     def counted(session, body):
         ran.append(body.question)
         return real(session, body)
 
-    monkeypatch.setattr(routes_chat, "_check_refs", counted)
+    monkeypatch.setattr(chat_service, "_check_refs", counted)
     body = {"question": "What jokes have I saved?", "turn_id": "turn-0001-abcd"}
     first = ai_client.post("/chat", json=body)
     again = ai_client.post("/chat", json=body)
@@ -35,8 +35,8 @@ def test_a_repeated_post_with_the_same_turn_id_runs_once(ai_client, monkeypatch)
 
 def test_a_new_turn_id_or_none_runs_again(ai_client, monkeypatch):
     ran = []
-    real = routes_chat._check_refs
-    monkeypatch.setattr(routes_chat, "_check_refs", lambda session, body: ran.append(1) or real(session, body))
+    real = chat_service._check_refs
+    monkeypatch.setattr(chat_service, "_check_refs", lambda session, body: ran.append(1) or real(session, body))
     ai_client.post("/chat", json={"question": "hello there", "turn_id": "turn-0001-abcd"})
     ai_client.post("/chat", json={"question": "hello there", "turn_id": "turn-0002-abcd"})
     ai_client.post("/chat", json={"question": "hello there"})
@@ -46,13 +46,13 @@ def test_a_new_turn_id_or_none_runs_again(ai_client, monkeypatch):
 
 def test_a_repeated_stream_replays_the_first_lines(ai_client, monkeypatch):
     ran = []
-    real = routes_chat._answer_lines
+    real = chat_service._answer_lines
 
     def counted(req):
         ran.append(1)
         return real(req)
 
-    monkeypatch.setattr(routes_chat, "_answer_lines", counted)
+    monkeypatch.setattr(chat_service, "_answer_lines", counted)
     body = {"question": "hello there", "turn_id": "turn-0003-abcd"}
     first = ai_client.post("/chat/stream", json=body)
     again = ai_client.post("/chat/stream", json=body)

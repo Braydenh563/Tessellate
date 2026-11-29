@@ -1133,7 +1133,43 @@ def _hand_set_count(upload_id: int) -> int:
         return _hand_sets.get(upload_id, 0)
 
 
-def extract_and_store(upload_id: int, image_path: Path, queued_at: int | None = None) -> None:
+def _extract_private(upload_id: int, image_path: Path, handed: tuple[str, str] | None) -> None:
+    """Tesseract's read of a private space's picture (L-world-class-671): as the
+    session that handed it over, only while that session has the space open
+    (`sealed_files.for_background`), written through the ORM so the sealing
+    hook encrypts it. Only Tesseract borrows the session: a vision model never
+    reads a private space but from a chat inside it (SECURITY.md T10)."""
+    deps = importlib.import_module("tessellate.core.deps")
+    from tessellate.core import sealed_files
+    from tessellate.core.database import MediaUpload
+
+    token, space = handed or (None, None)
+    if token is None:
+        return  # no session: the viewer reads it
+    try:
+        with sealed_files.for_background(image_path, token) as (copy, check):
+            with deps.get_db().session() as session:
+                upload = session.get(MediaUpload, upload_id)
+                if upload is None or upload.ocr_text or upload.workspace_id != space:
+                    return
+            text = extract_text(copy)
+            if not text:
+                return
+            check()
+            with deps.get_db().session() as session:
+                upload = session.get(MediaUpload, upload_id)
+                if upload is None or upload.ocr_text:
+                    return
+                upload.ocr_text = text
+                check()  # immediately before the commit
+                session.commit()
+    except sealed_files.SealedError:
+        logger.info("a private space's picture was left unread: the space closed")
+
+
+def extract_and_store(
+    upload_id: int, image_path: Path, queued_at: int | None = None, handed: tuple[str, str] | None = None
+) -> None:
     """Runs OCR synchronously and writes the result onto the `MediaUpload`
     row if any text was found. Split out from `extract_in_background` below
     so tests can call this directly without waiting on a real thread.
@@ -1147,8 +1183,11 @@ def extract_and_store(upload_id: int, image_path: Path, queued_at: int | None = 
     commit), so the picture is read once, by the better reader available.
     """
     deps = importlib.import_module("tessellate.core.deps")
+    from tessellate.core import sealed_files
     from tessellate.core.database import MediaUpload
 
+    if sealed_files.is_sealed(image_path):
+        return _extract_private(upload_id, image_path, handed)
     with deps.get_db().session() as session:
         upload = session.get(MediaUpload, upload_id)
         if upload is None or upload.ocr_text:
@@ -1189,14 +1228,14 @@ def extract_and_store(upload_id: int, image_path: Path, queued_at: int | None = 
         session.commit()
 
 
-def extract_in_background(upload_id: int, image_path: Path) -> None:
+def extract_in_background(upload_id: int, image_path: Path, handed: tuple[str, str] | None = None) -> None:
     """Fire-and-forget: never blocks the `POST /media/upload` response.
     Tesseract can take a second or two per image, and the upload itself is
     already done by the time this runs, the same "don't make the caller
     wait for something that isn't the point of the request" reasoning as
     `ai/embeddings.py`'s background reinstall-and-retry."""
     jobs.enqueue(
-        "ocr", extract_and_store, upload_id, image_path, _hand_set_count(upload_id),
+        "ocr", extract_and_store, upload_id, image_path, _hand_set_count(upload_id), handed,
         name=image_path.name, dedupe_key=("ocr", upload_id),
     )
 

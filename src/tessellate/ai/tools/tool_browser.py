@@ -198,7 +198,7 @@ def _browser_back(session: Session, args: dict) -> dict:
 BROWSER_SPECS = [
     ToolSpec(
         "browser_open",
-        "Open a web page in the app's browser panel and read its text. Beside "
+        "Open a web page in the browser panel and read its text. Beside "
         "read_url: use it to look around a site with browser_read, "
         "browser_follow, browser_find and browser_back. Only available when "
         "the user enabled web search.",
@@ -211,15 +211,15 @@ BROWSER_SPECS = [
     ),
     ToolSpec(
         "browser_read",
-        "Read the open browser page again, or further down it (start is a "
-        "character offset). Sends nothing.",
+        "Read the open browser page again, or further down it. Start is a "
+        "character offset. Sends nothing.",
         {"type": "object", "properties": {"start": {"type": "integer"}}},
         _browser_read,
     ),
     ToolSpec(
         "browser_follow",
-        "Follow a link on the open browser page, by its number in the page's "
-        "link list or some of its words. Opens it in the panel.",
+        "Follow a link on the open browser page, by number or words. The "
+        "number is in the page's link list. Opens it in the panel.",
         {
             "type": "object",
             "properties": {"link": {"type": "string", "description": "A link number, or words from its text"}},
@@ -229,8 +229,8 @@ BROWSER_SPECS = [
     ),
     ToolSpec(
         "browser_find",
-        "Find text on the open browser page; returns each place with the words "
-        "around it. Sends nothing.",
+        "Find text on the open browser page, each place with its context. "
+        "Sends nothing.",
         {
             "type": "object",
             "properties": {"text": {"type": "string"}},

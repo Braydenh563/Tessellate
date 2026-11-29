@@ -200,7 +200,12 @@ def test_the_chat_event_names_the_page_for_the_panel_only_for_browser_tools():
 
 
 def test_a_tainted_turn_opens_a_page_its_search_found_but_parks_an_invented_one(monkeypatch, session):
+    from tessellate.ai import act_registry
     from tests.test_injection_fence import _run_asking
+
+    # As test_injection_fence does for its own turns: the fake session holds no notes, so the
+    # unrun-act reader (L114) is off; this test is about what parks, not the act card.
+    monkeypatch.setattr(act_registry, "proposer", None)
 
     ran, confirms = _run_asking(monkeypatch, session, "find a guide to sourdough", [
         [{"name": "web_search", "arguments": {"query": "sourdough guide"}}],

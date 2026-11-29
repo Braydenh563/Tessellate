@@ -329,6 +329,9 @@ async function askAboutPage(url, title) {
   input.value = `Read ${url} and tell me about it, "${label}".`;
   toggleWebPanel(false);
   input.focus();
+  //: The mode follows the request: Agent goes on, or the question stays in the box (L-chat-178).
+  if (!agentModeAvailable()) return toast("Agent mode needs a model, so the question stays in the box.", "info");
+  if (!$("tools-toggle").checked) setChatMode("agent");
   // Sent with tools forced on, whatever the toggle says: the request is
   // meaningless without the one tool that can fetch the page.
   await sendChatMessage(undefined, { useTools: true });
@@ -362,7 +365,7 @@ async function citeWebPage(pageOrResult) {
     try {
       page = await apiJson(`/websearch/read?url=${encodeURIComponent(page.url)}`);
     } catch (error) {
-      toast(error.message || voiceLine("failed", { what: "read that page" }), true);
+      toast(error.message || voiceLine("failed", "read that page"), true);
       return;
     }
   }

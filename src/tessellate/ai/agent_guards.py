@@ -35,6 +35,7 @@ from tessellate.ai.agent_turn import (
     _TurnPlan,
     _TurnState,
     all_it_names,
+    exact_act_instead,
 )
 
 
@@ -144,7 +145,7 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
     outside = c.state.tainted and parks_when_tainted(c.name) and not _cleared_page(c.state, c.name, c.arguments)
     if not (tools.needs_confirm(c.name, c.arguments, c.state.approved) or outside):
         return None
-    if (whole := all_it_names(c.session, c.state, c.name, c.arguments, plan_now)) is not None:
+    if (whole := all_it_names(c.session, c.state, c.name, c.arguments, plan_now) or exact_act_instead(c.session, c.state, c.name, plan_now)) is not None:
         return whole
     waiting = c.state.parked.get(c.name, 0)
     if waiting >= MAX_PARKED_CONFIRMS:
@@ -160,8 +161,8 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
     c.state.ran_writes.add(c.name)
     c.state.implied |= {"tag_note"} if c.name == "create_note" and c.arguments.get("tags") else set()  # the card carries the tags
     c.state.parked[c.name] = waiting + 1
-    label = tools.confirm_label(c.name, c.arguments, c.session)
-    return AWAITING_CONFIRMATION, [{"type": "confirm", "name": c.name, "arguments": c.arguments, "label": label}]
+    asked = next((m.get("content") for m in reversed(c.plan.messages) if m.get("role") == "user"), "")  # "why" is the person's own words (L-world-class-181)
+    return AWAITING_CONFIRMATION, [{"type": "confirm", "name": c.name, "arguments": c.arguments, "label": tools.confirm_label(c.name, c.arguments, c.session), "removes": bool(c.spec and c.spec.destructive), "why": " ".join(str(asked or "").split())[:160]}]
 
 
 def _tool_spent(c: _Call) -> _Verdict | None:
