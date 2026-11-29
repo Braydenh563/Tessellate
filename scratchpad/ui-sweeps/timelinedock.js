@@ -67,7 +67,8 @@ const SPACING = { '0.25rem': 4, '0.4rem': 6.4, '0.5rem': 8, '0.6rem': 9.6, '0.8r
         dockH: box(dock).h,
         wellBox: box(well),
         wellCaption: (document.getElementById('timeline-kinds-label') || {}).textContent || '',
-        otherHeights: [...new Set(others.map((o) => Math.round(o.getBoundingClientRect().height)))],
+        //: A search box is its `.search-field` well (the input inside is the well less its border): the well is what the eye measures.
+        otherHeights: [...new Set(others.map((o) => Math.round((o.closest('.search-field') || o).getBoundingClientRect().height)))],
         chipsInZone: [...document.querySelectorAll('#tab-timeline .dock-find .library-chip')].length,
         clearIsChip: clear ? clear.classList.contains('library-chip') : null,
         pageWide: document.documentElement.scrollWidth,
