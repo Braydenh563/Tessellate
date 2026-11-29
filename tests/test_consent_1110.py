@@ -9,6 +9,8 @@ from datetime import datetime, timezone
 
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 import pytest
 from sqlalchemy import func, select
 
@@ -291,7 +293,7 @@ def test_a_yes_does_not_reach_a_card_that_is_not_in_the_last_turn(client, sessio
 
 
 def test_the_page_marks_older_cards_not_pending_and_names_only_the_last_turns():
-    page = Path("frontend/js/answer-kit.js").read_text(encoding="utf-8")
+    page = frontend_text("answer-kit.js")
     start = page.index("function chatHistoryToSend")
     body = page[start:start + 1600]
     assert "delete card.dataset.pendingAct" in body and "pending_id" in body

@@ -18,10 +18,12 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parent.parent
-KIT = (ROOT / "frontend/js/answer-kit.js").read_text(encoding="utf-8")
+KIT = frontend_text("answer-kit.js")
 CSS = (ROOT / "frontend/css/answer-foot-lazy.css").read_text(encoding="utf-8")
 POP = (ROOT / "frontend/css/popup-anatomy-lazy.css").read_text(encoding="utf-8")
 

@@ -5694,7 +5694,7 @@ def test_answer_shape_is_lifted_in_one_place():
     assert builders == ["ask-compose.js"], builders
     more = text[text.index("function digestMore"):text.index("//: The digest's one offer")]
     assert 'className = "linklike digest-more"' in more and "aria-expanded" in more and ".hidden = true" in more
-    ask = (ROOT / "frontend/js/answer-kit.js").read_text(encoding="utf-8")
+    ask = frontend_text("answer-kit.js")
     assert "digestShape(answerEl, support.shape, support.figure)" in ask and "digestMore(answerEl, support.more)" in ask
 
 
@@ -7624,7 +7624,7 @@ def test_what_an_answer_carries_is_one_foot_row() -> None:
     parts in `ANSWER_FOOT_PARTS`. A new fold under an answer joins that list
     (or NOT_FOOT_FOLDS, with why), never a row of its own."""
     js = ROOT / "frontend" / "js"
-    kit = (js / "answer-kit.js").read_text(encoding="utf-8")
+    kit = frontend_text("answer-kit.js")
     parts = kit[kit.index("const ANSWER_FOOT_PARTS = [") :]
     parts = parts[: parts.index("\n  ];\n")]
     finds = set(re.findall(r'find: "\.([\w-]+)', parts))
@@ -8322,7 +8322,7 @@ def test_the_agent_asks_in_one_card_and_a_suggested_edit_is_the_document_diff() 
     assert "skip_hunks: skip" in consent
     others = [p.name for p in js_dir.glob("*.js") if p.name != "tool-consent.js" and "/chat/tools/execute\", {" in p.read_text(encoding="utf-8") and "Allow always" in p.read_text(encoding="utf-8")]
     assert others == []
-    kit = (js_dir / "answer-kit.js").read_text(encoding="utf-8")
+    kit = frontend_text("answer-kit.js")
     body = kit[kit.index("function renderToolConfirm(") :]
     body = body[: body.index("\n}\n")]
     assert 'lazyScript("/js/tool-consent.js")' in body and "smallButton(" not in body

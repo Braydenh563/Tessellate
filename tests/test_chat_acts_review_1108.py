@@ -345,9 +345,9 @@ def test_cancel_reaches_the_open_card_through_the_chat_route(client, said):
 
 
 def _js(name):
-    from pathlib import Path
+    from tests._app_js import frontend_text
 
-    text = (Path(__file__).resolve().parents[1] / "frontend" / "js" / name).read_text(encoding="utf-8")
+    text = frontend_text(name)
     return text, lambda fn: re.search(rf"^function {fn}\(.*?^}}", text, re.S | re.M).group(0)
 
 

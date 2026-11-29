@@ -108,7 +108,8 @@ TOP_LEVEL_LETS_CAP = 699
 #: whiteboard-format.js wrapped whole, 46 exports. Measured 6,451.
 #: settings-data.js wrapped whole, 16 exports. Measured 6,401.
 #: whiteboard-interchange.js wrapped whole, 19 exports. Measured 6,362.
-GLOBAL_NAMES_CAP = 6362
+#: answer-kit.js wrapped whole, 54 exports. Measured 6,326.
+GLOBAL_NAMES_CAP = 6326
 
 
 @functools.lru_cache(maxsize=None)
