@@ -1073,7 +1073,7 @@ function libraryActions(item) {
           return;
         }
         pushRoutePairUndo("Linked a note to a document", [`/documents/${item.id}/notes/${other.id}`, "DELETE"], [`/documents/${item.id}/notes`, "POST", { entry_id: other.id }]);
-        toast("Linked.");
+        toast(voiceLine("done", "Linked"));
       }),
       makeMenuItem("ph:archive Archive", "Keep it, but out of the way, not deleted", async () => {
         await archiveDocumentWithUndo(item).catch((e) => toast(e.message, true));

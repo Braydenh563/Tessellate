@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from tests._app_js import frontend_text
+from tests._app_js import carved_body, frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
@@ -136,8 +136,11 @@ def test_a_folded_topic_is_taken_back_not_rebuilt() -> None:
     since the node's controls close over it), and a taken-back element skips
     the build and repaints in full."""
     wb = _source("whiteboard.js")
-    render = _body(wb, "renderWbObjects")
+    # The size ratchet split renderWbObjects into PartN pieces (L-whiteboard-78): read them all.
+    render = carved_body(wb, "renderWbObjects", "wbObjectsPass")
     assert ".append((d) => wbMapNodeTakeBack(d) || document.createElement(\"div\"))" in render
+    #: A carved piece takes the element as `thisArg` where the host had `this`.
+    render = re.sub(r"\bthisArg\b", "this", render)
     assert "wbMapNodePool.set(d.id, this)" in render
     assert "if (this._wbTakenBack) {" in render
     assert "this._wbPaintKey = undefined;" in render
