@@ -1,12 +1,4 @@
 {
  "src/tessellate/api/routes_documents.py::ai_edit": 16,
- "src/tessellate/api/routes_entries.py::list_entries": 17,
- "src/tessellate/api/routes_map_from_notes.py::map_from_notes": 19,
- "src/tessellate/api/wb_map.py::move_map_nodes": 16,
- "src/tessellate/core/docmeta.py::properties": 19,
- "src/tessellate/core/docview.py::_extract_converted": 17,
- "src/tessellate/core/embedswitch.py::_swap": 19,
- "src/tessellate/core/ocr.py::extract_regions": 19,
- "src/tessellate/search/search_manager.py::graph_expansion": 19,
- "src/tessellate/search/websearch.py::_searxng_target": 18
+ "src/tessellate/api/wb_map.py::move_map_nodes": 16
 }

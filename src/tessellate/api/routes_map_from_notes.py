@@ -284,12 +284,10 @@ class MapFromNotes(BaseModel):
     root_id: int | None = None
 
 
-@router.post("/maps/from-notes", status_code=201)
-def map_from_notes(body: MapFromNotes, db: Session = Depends(get_session)):
-    from tessellate.api import routes_whiteboard as wb
+def _map_rows(db: Session, wanted: list[int]) -> list[dict]:
+    """The live, non-board notes among `wanted`, in that order, as the rows the tree is built from."""
     from tessellate.entry import manager_text
 
-    wanted = list(dict.fromkeys(body.note_ids))
     found = {
         entry.id: entry
         for entry in notes_repo.by_ids(db, wanted)
@@ -311,6 +309,25 @@ def map_from_notes(body: MapFromNotes, db: Session = Depends(get_session)):
         except (TypeError, ValueError):
             tags = []
         rows.append({"id": entry.id, "title": title, "category": category_names.get(entry.category_id, ""), "tags": tags if isinstance(tags, list) else []})
+    return rows
+
+
+def _preorder(tree: dict) -> list[dict]:
+    """The tree's nodes in the order `_place_map_nodes` creates their objects: parent, then children left to right."""
+    flat: list[dict] = []
+    stack = [tree]
+    while stack:
+        node = stack.pop()
+        flat.append(node)
+        stack.extend(reversed(node["children"]))
+    return flat
+
+
+@router.post("/maps/from-notes", status_code=201)
+def map_from_notes(body: MapFromNotes, db: Session = Depends(get_session)):
+    from tessellate.api import routes_whiteboard as wb
+
+    rows = _map_rows(db, list(dict.fromkeys(body.note_ids)))
     if not rows:
         raise HTTPException(status_code=422, detail="None of those notes can go on a map.")
     edges = [(int(e[0]), int(e[1])) for e in body.edges if len(e) == 2]
@@ -322,13 +339,7 @@ def map_from_notes(body: MapFromNotes, db: Session = Depends(get_session)):
     wb._store_board_settings(entry, "map", "tree-both")
     whiteboard_repo.add_row(db, entry)
     created = wb._place_map_nodes(db, entry.id, [tree])
-    flat: list[dict] = []
-    stack = [tree]
-    while stack:
-        node = stack.pop()
-        flat.append(node)
-        stack.extend(reversed(node["children"]))
-    for node, obj in zip(flat, created):
+    for node, obj in zip(_preorder(tree), created):
         obj.x, obj.y = positions.get(node["ref"], (obj.x, obj.y))
     crossed = wb._restore_import_links(db, entry.id, [tree], created)
     wb._record_map_creation(
