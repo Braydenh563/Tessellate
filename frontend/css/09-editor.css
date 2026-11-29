@@ -1175,6 +1175,8 @@
    lightens what it covers and the effect inverts into a glow. */
 :root {
   --scroll-edge: rgba(31, 36, 48, 0.10);
+  /* The fall-off itself, so the two strips and the docks name it once. */
+  --shadow-scroll-edge: 0 var(--space-2) var(--space-6) calc(-1 * var(--space-3)) var(--scroll-edge);
 }
 
 :root[data-mode="dark"] {

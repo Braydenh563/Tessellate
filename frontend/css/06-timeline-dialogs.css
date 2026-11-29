@@ -2563,11 +2563,11 @@
   background-image: var(--wb-grid-layer), var(--wb-bg-image);
   background-size:
     var(--wb-grid-size) var(--wb-grid-size),
-    var(--wb-bg-image-size);
+    cover;
   background-position:
     var(--wb-grid-offset-x) var(--wb-grid-offset-y),
     center;
-  background-repeat: repeat, var(--wb-bg-image-repeat);
+  background-repeat: repeat, no-repeat;
   /* Without this, a touch drag pans the *page* (or triggers pull-to-refresh)
      before D3's zoom or the pen/eraser pointer handlers ever see the
      gesture: the same reason the drag-handle grips below need it. */
@@ -2604,12 +2604,12 @@
   background-size:
     var(--wb-grid-size) var(--wb-grid-size),
     var(--wb-grid-size) var(--wb-grid-size),
-    var(--wb-bg-image-size);
+    cover;
   background-position:
     var(--wb-grid-offset-x) var(--wb-grid-offset-y),
     var(--wb-grid-offset-x) var(--wb-grid-offset-y),
     center;
-  background-repeat: repeat, repeat, var(--wb-bg-image-repeat);
+  background-repeat: repeat, repeat, no-repeat;
 }
 .whiteboard-container[data-wb-grid="dots"] {
   --wb-grid-layer: radial-gradient(circle, var(--wb-grid-ink) 1.5px, transparent 1.5px);
@@ -2622,12 +2622,12 @@
   background-size:
     var(--wb-grid-size) var(--wb-grid-size),
     var(--wb-grid-size) var(--wb-grid-size),
-    var(--wb-bg-image-size);
+    cover;
   background-position:
     var(--wb-grid-offset-x) var(--wb-grid-offset-y),
     var(--wb-grid-offset-x) var(--wb-grid-offset-y),
     center;
-  background-repeat: repeat, repeat, var(--wb-bg-image-repeat);
+  background-repeat: repeat, repeat, no-repeat;
 }
 /* An empty board explaining itself, asked for as part of the wider
    usability pass. `pointer-events: none` so it never intercepts a click
