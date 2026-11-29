@@ -407,9 +407,15 @@
       //: A class record whose value is what it was (a `classList.add` of a class already
       //: there) changed nothing the CSS can show, so it does not wake the rig (DX1).
       rig.observer = new MutationObserver((records) => {
-        //: A blink's class (`atl-blinking`, on the lids' layers) moves no arm: it does not wake the rig either (a read each time, 6ms at 4x).
-        const plain = (v) => String(v || "").replace(/\batl-blinking\b/g, "").replace(/\s+/g, " ").trim();
-        if (records.some((r) => r.attributeName !== "class" || plain(r.oldValue) !== plain(r.target.getAttribute("class")))) atlasRigWake(box);
+        //: A blink's class (`atl-blinking`, on the lids' layers) and the mood's easing class (`atl-easing`) move no arm: it does not wake the rig either (a read each time, 6ms at 4x).
+        const plain = (v) => String(v || "").replace(/\batl-(?:blinking|easing)\b/g, "").replace(/\s+/g, " ").trim();
+        //: A mood alone moves no arm but one: a seated feminine figure's right forearm leans when sleepy (07-whiteboard-misc.css). Every
+        //: other mood write wakes the lower body only (`atlasTailWake`), not the arm frame loop: an idle expression every 12 s woke
+        //: that loop for 10 to 20 frames and doubled the style recalcs (L-ui-modernisation-217, idle 100 to 275 ms/s against 63 to 101 without).
+        const armsFollowMood = rig.host?.dataset?.pose === "sit" && box.dataset.atlasLook === "feminine";
+        const moves = (r) => (r.attributeName === "data-atlas-mood" ? armsFollowMood : r.attributeName !== "class" || plain(r.oldValue) !== plain(r.target.getAttribute("class")));
+        if (records.some(moves)) atlasRigWake(box);
+        else if (records.some((r) => r.attributeName === "data-atlas-mood")) atlasTailWake(box);
       });
       const attributes = { attributes: true, attributeOldValue: true, attributeFilter: ["class", "data-pose", "data-atlas-variant", "data-atlas-mood", "data-travel", "data-side"] };
       for (const el of new Set([rig.host, box, rig.body])) rig.observer.observe(el, attributes);
