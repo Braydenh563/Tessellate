@@ -3006,171 +3006,6 @@ function renderWhiteboardPart4() {
   return { linkEnds, strokePaintKey };
 }
 
-function wbRenderPassPart1({ d, linkEnds, strokePaintKey, thisArg }) {
-    const wbRenderPassState = {};
-    const strokeKey = strokePaintKey(d);
-    const drawn = thisArg.querySelector(".sketch-path");
-    if (strokeKey && thisArg._wbStrokeKey === strokeKey && drawn?.getAttribute("d") === thisArg._wbStrokeD) return null;
-    wbRenderPassState.pathData = d.data;
-    let hitboxData = null;
-    let shapedLine = false;
-    let stroke = "var(--text-color)";
-    let strokeWidth = "3";
-    let strokeOpacity = 1;
-    let fill = "none";
-    let fillOpacity = 1;
-    let dashArray = null;
-    let isHighlighterStroke = false;
-    wbRenderPassState.shapeData = null;
-    wbRenderPassState.linkData = null;
-    try {
-      const parsed = JSON.parse(d.data);
-      if (parsed.d) {
-        wbRenderPassState.shapeData = parsed;
-        wbRenderPassState.pathData = parsed.d;
-        //: A hollow end (outline diamond, circle, square) stops the drawn shaft at its edge, as a link's does; the hit band keeps the whole line.
-        if (wbSketchTakesCaps(parsed)) {
-          const caps = wbSketchCaps(parsed);
-          const trimmed = wbFmtState.inkMore?.trimShaft(parsed.d, caps.startCap, caps.endCap, (parsed.width || 3) * 4 + 6, caps, wbShaftEnd);
-          if (trimmed && trimmed !== parsed.d) { hitboxData = parsed.d; wbRenderPassState.pathData = trimmed; }
-        }
-        // `shape` names the tool that drew it, which is what says "highlighter"
-        // rather than "a stroke that happens to carry an opacity": a pen
-        // stroke restyled through the context bar could have one too.
-        isHighlighterStroke = parsed.shape === "highlighter";
-        stroke = parsed.noStroke ? "none" : (wbDefaultInk(parsed.color) || stroke);
-        // Highlighter strokes carry their own width/opacity (see the mouseup
-        // handler that writes them), everything else keeps the defaults
-        // above, set explicitly every render so a reused element can't keep
-        // a stale highlighter width after its data changes.
-        if (parsed.width) strokeWidth = String(parsed.width);
-        if (parsed.opacity != null) strokeOpacity = parsed.opacity;
-        // Fill/dash: asked for directly ("fill colour/transparency...
-        // stroke width, style, and colour"). Absent on any sketch drawn
-        // before this existed, which is exactly why these default to "no
-        // fill, solid" rather than reading undefined.
-        if (parsed.fill) {
-          fill = parsed.fill;
-          fillOpacity = parsed.fillOpacity != null ? parsed.fillOpacity : 1;
-        }
-        dashArray = wbDashArray(parsed.dash || "solid", parsed.width || 3, wbDashPatternOf(parsed.dashPattern));
-        //: Smoothed ink is the stroke's outline, filled with its colour (whiteboard-ink-more.js).
-        if (parsed.ink) {
-          fill = stroke;
-          fillOpacity = strokeOpacity;
-          stroke = "none";
-          dashArray = null;
-        }
-      } else if (parsed.type && parsed.type.startsWith("link-")) {
-        wbRenderPassState.linkData = parsed;
-        stroke = parsed.color || stroke;
-        strokeWidth = String(parsed.width || 3);
-        dashArray = wbDashArray(parsed.dash || "solid", parsed.width || 3, wbDashPatternOf(parsed.dashPattern));
-        const look = wbMapCrossLinkLook(parsed);
-        if (look) {
-          //: The branch's own drawing (see `wbMapCrossLinkLook`): a ribbon is
-          //: a filled outline, so it paints with fill and no stroke, and the
-          //: hitbox keeps the centreline so the whole length stays a target.
-          const colour = look.colour || stroke;
-          wbRenderPassState.pathData = look.d;
-          hitboxData = look.line;
-          stroke = look.ribbon ? "none" : colour;
-          strokeWidth = String(look.width);
-          dashArray = null;
-          if (look.ribbon) {
-            fill = colour;
-            fillOpacity = 1;
-          }
-        } else {
-          const endpoints = linkEnds.has(d.id) ? linkEnds.get(d.id) : wbResolveLinkEndpoints(parsed);
-          wbRenderPassState.pathData = endpoints ? wbLinkPathD(parsed.type, endpoints.source, endpoints.target, wbLinkCaps(parsed), parsed.width, parsed.bend, wbLinkShape(parsed)) : "";
-          //: A connector shape (double, arrows, pipe, wire; `wbFmtState.shapeMore`): the outline round the centre
-          //: line is what is drawn, the centre line stays the hit band and the label's path.
-          const shaped = endpoints && parsed.shape ? wbFmtState.shapeMore?.shapedLink(parsed, endpoints) : null;
-          if (shaped) {
-            shapedLine = true;
-            wbRenderPassState.pathData = shaped.d;
-            hitboxData = shaped.centre;
-            strokeWidth = String(shaped.stroke);
-            dashArray = null;
-            if (shaped.paint !== "outline") {
-              fill = stroke;
-              fillOpacity = shaped.paint === "tube" ? 0.2 : 1;
-            }
-          }
-        }
-      }
-    } catch(e) {}
-    d3.select(thisArg).select(".sketch-hitbox").attr("d", hitboxData ?? wbRenderPassState.pathData);
-    //: The hand-drawn look (canvasdepth2): only the drawn line is roughened,
-    //: so the hit band, the ports and the label keep the true shape.
-    //: Rounded corners (draw.io's, `data.round`) and flow (`data.flow`): the
-    //: drawn line only, like the rough look, so the hit band keeps the true
-    //: shape. A flowing line with no dashes of its own gets the dashed look,
-    //: since the marching is the dashes moving.
-    const styled = wbRenderPassState.shapeData || wbRenderPassState.linkData;
-    const plainLine = !(wbRenderPassState.linkData && wbMapCrossLinkLook(wbRenderPassState.linkData)) && !shapedLine;
-    if (styled?.round && plainLine) wbRenderPassState.pathData = wbRoundedPathD(wbRenderPassState.pathData, styled.round, Boolean(wbRenderPassState.linkData));
-    else if (styled?.curve && plainLine) wbRenderPassState.pathData = wbRoundedPathD.curved(wbRenderPassState.pathData, Boolean(wbRenderPassState.linkData));
-    const flowing = Boolean(styled?.flow) && plainLine;
-    if (flowing && !dashArray) dashArray = wbDashArray("dashed", Number(strokeWidth) || 3);
-    const flowPeriod = flowing && dashArray ? dashArray.split(" ").map(Number).reduce((a, b) => a + b, 0) * (dashArray.split(" ").length % 2 ? 2 : 1) : 0;
-    if (wbDrawsRough(wbRenderPassState.shapeData || wbRenderPassState.linkData, !plainLine)) wbRenderPassState.pathData = wbRoughD(wbRenderPassState.pathData, d.id);
-    // A gradient or a fill style swaps the plain colour for a paint server in
-    // this group's own defs (null when there is none, which also drops a stale one).
-    const fillPaint = wbSyncFillDefs(thisArg, d.id, wbRenderPassState.shapeData);
-    if (fillPaint) fill = fillPaint;
-    d3.select(thisArg).select(".sketch-path")
-      .classed("wb-flow", flowing)
-      // The highlighter's multiply, re-applied every render and cleared on
-      // every other kind so a reused element cannot keep it: the same reason
-      // the width and opacity above are set explicitly rather than only when
-      // present. Inline rather than a class because the export clones these
-      // nodes into a standalone SVG.
-      .style("mix-blend-mode", isHighlighterStroke ? wbHighlighterBlend() : null)
-      // The flat end a marker leaves, set here rather than only on the live
-      // path: the enter selection above appends every sketch with a round cap
-      // and nothing updated it, so a highlighter stroke was square while it
-      // was being drawn and round from the first render after mouseup
-      // (measured: `getComputedStyle(...).strokeLinecap` read round on both
-      // saved strokes while the pad read square).
-      .attr("stroke-linecap", isHighlighterStroke ? HIGHLIGHTER_STYLE.lineCap : "round")
-      .attr("stroke-linejoin", isHighlighterStroke ? HIGHLIGHTER_STYLE.lineJoin : "round")
-      .attr("d", wbRenderPassState.pathData)
-      .attr("stroke", stroke)
-      .attr("stroke-width", strokeWidth)
-      .attr("stroke-opacity", strokeOpacity)
-      .attr("fill", fill)
-      .attr("fill-opacity", fillOpacity)
-      // `null` removes the attribute entirely (d3's own convention) rather
-      // than setting `stroke-dasharray=""`, which some renderers treat as
-      // "zero-length dashes" instead of "solid", a reused element from a
-      // dashed sketch must not leave a stale dasharray on a solid one.
-      .attr("stroke-dasharray", dashArray);
-    wbSetFlowAnimation(d3.select(thisArg).select(".sketch-path").node(), flowing ? flowPeriod : 0);
-    return { strokeKey, wbRenderPassState };
-}
-
-function wbRenderPassPart2({ d, strokeKey, thisArg, wbRenderPassState }) {
-    //: The Format panel's opacity and shadow (decision 19), on the group so
-    //: the label goes with the shape; an attribute and an inline style, both
-    //: of which the export's clone keeps.
-    const look = wbRenderPassState.shapeData || wbRenderPassState.linkData;
-    d3.select(thisArg)
-      .attr("opacity", look?.alpha != null && look.alpha < 1 ? look.alpha : null)
-      .style("filter", wbShadowCss(look));
-    wbSyncSketchTip(thisArg, look);
-    // After the path, which the label is laid out from (decision 12).
-    wbPaintShapeLabel(thisArg, wbRenderPassState.shapeData, d);
-    wbFmtState.effects?.paintShape(thisArg, wbRenderPassState.shapeData, wbRenderPassState.pathData, d.id); // glass, picture fill, label shadow (whiteboard-effects.js)
-    wbPaintLinkLabel(thisArg, d, wbRenderPassState.linkData);
-    thisArg._wbStrokeKey = strokeKey;
-    thisArg._wbStrokeD = strokeKey ? wbRenderPassState.pathData : null;
-    //: The plain path, for the jump pass to go back to when its jumps no longer apply.
-    thisArg._wbPlainD = strokeKey ? wbRenderPassState.pathData : null;
-    return {};
-}
-
 function renderWhiteboardPart5({ linkEnds, sketchUpdate, strokePaintKey }) {
   sketchUpdate.each(function(d) {
     const r1 = wbRenderPassPart1({ d, linkEnds, strokePaintKey, thisArg: this });
@@ -3607,6 +3442,171 @@ function renderWhiteboardPart9() {
   //: remember it by (see `wbCullNow`).
   wbScheduleCull();
   return {};
+}
+
+function wbRenderPassPart1({ d, linkEnds, strokePaintKey, thisArg }) {
+    const wbRenderPassState = {};
+    const strokeKey = strokePaintKey(d);
+    const drawn = thisArg.querySelector(".sketch-path");
+    if (strokeKey && thisArg._wbStrokeKey === strokeKey && drawn?.getAttribute("d") === thisArg._wbStrokeD) return null;
+    wbRenderPassState.pathData = d.data;
+    let hitboxData = null;
+    let shapedLine = false;
+    let stroke = "var(--text-color)";
+    let strokeWidth = "3";
+    let strokeOpacity = 1;
+    let fill = "none";
+    let fillOpacity = 1;
+    let dashArray = null;
+    let isHighlighterStroke = false;
+    wbRenderPassState.shapeData = null;
+    wbRenderPassState.linkData = null;
+    try {
+      const parsed = JSON.parse(d.data);
+      if (parsed.d) {
+        wbRenderPassState.shapeData = parsed;
+        wbRenderPassState.pathData = parsed.d;
+        //: A hollow end (outline diamond, circle, square) stops the drawn shaft at its edge, as a link's does; the hit band keeps the whole line.
+        if (wbSketchTakesCaps(parsed)) {
+          const caps = wbSketchCaps(parsed);
+          const trimmed = wbFmtState.inkMore?.trimShaft(parsed.d, caps.startCap, caps.endCap, (parsed.width || 3) * 4 + 6, caps, wbShaftEnd);
+          if (trimmed && trimmed !== parsed.d) { hitboxData = parsed.d; wbRenderPassState.pathData = trimmed; }
+        }
+        // `shape` names the tool that drew it, which is what says "highlighter"
+        // rather than "a stroke that happens to carry an opacity": a pen
+        // stroke restyled through the context bar could have one too.
+        isHighlighterStroke = parsed.shape === "highlighter";
+        stroke = parsed.noStroke ? "none" : (wbDefaultInk(parsed.color) || stroke);
+        // Highlighter strokes carry their own width/opacity (see the mouseup
+        // handler that writes them), everything else keeps the defaults
+        // above, set explicitly every render so a reused element can't keep
+        // a stale highlighter width after its data changes.
+        if (parsed.width) strokeWidth = String(parsed.width);
+        if (parsed.opacity != null) strokeOpacity = parsed.opacity;
+        // Fill/dash: asked for directly ("fill colour/transparency...
+        // stroke width, style, and colour"). Absent on any sketch drawn
+        // before this existed, which is exactly why these default to "no
+        // fill, solid" rather than reading undefined.
+        if (parsed.fill) {
+          fill = parsed.fill;
+          fillOpacity = parsed.fillOpacity != null ? parsed.fillOpacity : 1;
+        }
+        dashArray = wbDashArray(parsed.dash || "solid", parsed.width || 3, wbDashPatternOf(parsed.dashPattern));
+        //: Smoothed ink is the stroke's outline, filled with its colour (whiteboard-ink-more.js).
+        if (parsed.ink) {
+          fill = stroke;
+          fillOpacity = strokeOpacity;
+          stroke = "none";
+          dashArray = null;
+        }
+      } else if (parsed.type && parsed.type.startsWith("link-")) {
+        wbRenderPassState.linkData = parsed;
+        stroke = parsed.color || stroke;
+        strokeWidth = String(parsed.width || 3);
+        dashArray = wbDashArray(parsed.dash || "solid", parsed.width || 3, wbDashPatternOf(parsed.dashPattern));
+        const look = wbMapCrossLinkLook(parsed);
+        if (look) {
+          //: The branch's own drawing (see `wbMapCrossLinkLook`): a ribbon is
+          //: a filled outline, so it paints with fill and no stroke, and the
+          //: hitbox keeps the centreline so the whole length stays a target.
+          const colour = look.colour || stroke;
+          wbRenderPassState.pathData = look.d;
+          hitboxData = look.line;
+          stroke = look.ribbon ? "none" : colour;
+          strokeWidth = String(look.width);
+          dashArray = null;
+          if (look.ribbon) {
+            fill = colour;
+            fillOpacity = 1;
+          }
+        } else {
+          const endpoints = linkEnds.has(d.id) ? linkEnds.get(d.id) : wbResolveLinkEndpoints(parsed);
+          wbRenderPassState.pathData = endpoints ? wbLinkPathD(parsed.type, endpoints.source, endpoints.target, wbLinkCaps(parsed), parsed.width, parsed.bend, wbLinkShape(parsed)) : "";
+          //: A connector shape (double, arrows, pipe, wire; `wbFmtState.shapeMore`): the outline round the centre
+          //: line is what is drawn, the centre line stays the hit band and the label's path.
+          const shaped = endpoints && parsed.shape ? wbFmtState.shapeMore?.shapedLink(parsed, endpoints) : null;
+          if (shaped) {
+            shapedLine = true;
+            wbRenderPassState.pathData = shaped.d;
+            hitboxData = shaped.centre;
+            strokeWidth = String(shaped.stroke);
+            dashArray = null;
+            if (shaped.paint !== "outline") {
+              fill = stroke;
+              fillOpacity = shaped.paint === "tube" ? 0.2 : 1;
+            }
+          }
+        }
+      }
+    } catch(e) {}
+    d3.select(thisArg).select(".sketch-hitbox").attr("d", hitboxData ?? wbRenderPassState.pathData);
+    //: The hand-drawn look (canvasdepth2): only the drawn line is roughened,
+    //: so the hit band, the ports and the label keep the true shape.
+    //: Rounded corners (draw.io's, `data.round`) and flow (`data.flow`): the
+    //: drawn line only, like the rough look, so the hit band keeps the true
+    //: shape. A flowing line with no dashes of its own gets the dashed look,
+    //: since the marching is the dashes moving.
+    const styled = wbRenderPassState.shapeData || wbRenderPassState.linkData;
+    const plainLine = !(wbRenderPassState.linkData && wbMapCrossLinkLook(wbRenderPassState.linkData)) && !shapedLine;
+    if (styled?.round && plainLine) wbRenderPassState.pathData = wbRoundedPathD(wbRenderPassState.pathData, styled.round, Boolean(wbRenderPassState.linkData));
+    else if (styled?.curve && plainLine) wbRenderPassState.pathData = wbRoundedPathD.curved(wbRenderPassState.pathData, Boolean(wbRenderPassState.linkData));
+    const flowing = Boolean(styled?.flow) && plainLine;
+    if (flowing && !dashArray) dashArray = wbDashArray("dashed", Number(strokeWidth) || 3);
+    const flowPeriod = flowing && dashArray ? dashArray.split(" ").map(Number).reduce((a, b) => a + b, 0) * (dashArray.split(" ").length % 2 ? 2 : 1) : 0;
+    if (wbDrawsRough(wbRenderPassState.shapeData || wbRenderPassState.linkData, !plainLine)) wbRenderPassState.pathData = wbRoughD(wbRenderPassState.pathData, d.id);
+    // A gradient or a fill style swaps the plain colour for a paint server in
+    // this group's own defs (null when there is none, which also drops a stale one).
+    const fillPaint = wbSyncFillDefs(thisArg, d.id, wbRenderPassState.shapeData);
+    if (fillPaint) fill = fillPaint;
+    d3.select(thisArg).select(".sketch-path")
+      .classed("wb-flow", flowing)
+      // The highlighter's multiply, re-applied every render and cleared on
+      // every other kind so a reused element cannot keep it: the same reason
+      // the width and opacity above are set explicitly rather than only when
+      // present. Inline rather than a class because the export clones these
+      // nodes into a standalone SVG.
+      .style("mix-blend-mode", isHighlighterStroke ? wbHighlighterBlend() : null)
+      // The flat end a marker leaves, set here rather than only on the live
+      // path: the enter selection above appends every sketch with a round cap
+      // and nothing updated it, so a highlighter stroke was square while it
+      // was being drawn and round from the first render after mouseup
+      // (measured: `getComputedStyle(...).strokeLinecap` read round on both
+      // saved strokes while the pad read square).
+      .attr("stroke-linecap", isHighlighterStroke ? HIGHLIGHTER_STYLE.lineCap : "round")
+      .attr("stroke-linejoin", isHighlighterStroke ? HIGHLIGHTER_STYLE.lineJoin : "round")
+      .attr("d", wbRenderPassState.pathData)
+      .attr("stroke", stroke)
+      .attr("stroke-width", strokeWidth)
+      .attr("stroke-opacity", strokeOpacity)
+      .attr("fill", fill)
+      .attr("fill-opacity", fillOpacity)
+      // `null` removes the attribute entirely (d3's own convention) rather
+      // than setting `stroke-dasharray=""`, which some renderers treat as
+      // "zero-length dashes" instead of "solid", a reused element from a
+      // dashed sketch must not leave a stale dasharray on a solid one.
+      .attr("stroke-dasharray", dashArray);
+    wbSetFlowAnimation(d3.select(thisArg).select(".sketch-path").node(), flowing ? flowPeriod : 0);
+    return { strokeKey, wbRenderPassState };
+}
+
+function wbRenderPassPart2({ d, strokeKey, thisArg, wbRenderPassState }) {
+    //: The Format panel's opacity and shadow (decision 19), on the group so
+    //: the label goes with the shape; an attribute and an inline style, both
+    //: of which the export's clone keeps.
+    const look = wbRenderPassState.shapeData || wbRenderPassState.linkData;
+    d3.select(thisArg)
+      .attr("opacity", look?.alpha != null && look.alpha < 1 ? look.alpha : null)
+      .style("filter", wbShadowCss(look));
+    wbSyncSketchTip(thisArg, look);
+    // After the path, which the label is laid out from (decision 12).
+    wbPaintShapeLabel(thisArg, wbRenderPassState.shapeData, d);
+    wbFmtState.effects?.paintShape(thisArg, wbRenderPassState.shapeData, wbRenderPassState.pathData, d.id); // glass, picture fill, label shadow (whiteboard-effects.js)
+    wbPaintLinkLabel(thisArg, d, wbRenderPassState.linkData);
+    thisArg._wbStrokeKey = strokeKey;
+    thisArg._wbStrokeD = strokeKey ? wbRenderPassState.pathData : null;
+    //: The plain path, for the jump pass to go back to when its jumps no longer apply.
+    thisArg._wbPlainD = strokeKey ? wbRenderPassState.pathData : null;
+    return {};
 }
 
 //: Min size a resize can shrink an object to, small enough for a sticky
