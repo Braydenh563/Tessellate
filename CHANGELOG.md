@@ -6,6 +6,8 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+
+- CodeQL's first full run on PR 227 (20 threads): an import batch folder is the one listed on disk, never built from the request's id; batch files close through one ExitStack; unused imports and globals gone; the PDF test's RC4 key is named `opener`.
 - Security: locking the private spaces or signing out now waits for a background step that has a plain copy open (a whisper segment, diarize) to end, then removes the copy, so no open handle outlives the lock (T28, owner 2026-11-29).
 - Security: board thumbnails refuse to write before the data folder is set (they fell back to the working folder), and SECURITY.md T28 states the plain-copy bound as the end of the current step (PR 227 review).
 Background art allocates far less per frame: microbes' step and constellation's frame hand the canvas boxed numbers from preboxed tables (one fill loop per noise run, quantised positions and alphas), and the microbes frame sets its composite once. Measured at 4x, dark: constellation frame allocation 90 to under 1 KB/s and microbes step 128 to 16 KB/s steady; ms per frame stays near 2 (drawImage is the floor), so L-world-class-391 stays open for that.

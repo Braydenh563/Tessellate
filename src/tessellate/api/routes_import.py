@@ -10,6 +10,7 @@ exactly these notes.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import secrets
@@ -86,11 +87,14 @@ def _received(files: list[UploadFile]) -> list[tuple[str, BinaryIO]]:
 
 
 def _batch(batch_id: str) -> Path:
-    """The staging folder of a batch; an id that is not one is the same 404 as a gone one."""
-    folder = Path(deps.get_config().data_dir) / BATCH_DIR / batch_id
-    if not _BATCH_ID.fullmatch(batch_id) or not folder.is_dir():
-        raise HTTPException(status_code=404, detail="That import is no longer waiting. Choose the files again.")
-    return folder
+    """The staging folder of a batch; an id that is not one is the same 404 as a gone one.
+    The folder returned is the one listed on disk, never a path built from the id."""
+    root = Path(deps.get_config().data_dir) / BATCH_DIR
+    if _BATCH_ID.fullmatch(batch_id) and root.is_dir():
+        for folder in root.iterdir():
+            if folder.name == batch_id and folder.is_dir():
+                return folder
+    raise HTTPException(status_code=404, detail="That import is no longer waiting. Choose the files again.")
 
 
 def _batch_list(folder: Path) -> list[list]:
@@ -208,14 +212,14 @@ def import_app(
     if files:
         raise HTTPException(status_code=422, detail="Send the files in the batch or in this request, not both.")
     folder = _batch(batch)
-    raw = [(name, open(folder / str(i), "rb")) for i, (name, _) in enumerate(_batch_list(folder))]  # noqa: SIM115
-    try:
-        return _import(raw, response, source, dry_run, left_out, session)
-    finally:
-        for _, handle in raw:
-            handle.close()
-        if not dry_run:
-            shutil.rmtree(folder, ignore_errors=True)
+    with contextlib.ExitStack() as stack:
+        raw = [(name, stack.enter_context(open(folder / str(i), "rb"))) for i, (name, _) in enumerate(_batch_list(folder))]
+        try:
+            return _import(raw, response, source, dry_run, left_out, session)
+        finally:
+            stack.close()
+            if not dry_run:
+                shutil.rmtree(folder, ignore_errors=True)
 
 
 def _import(raw: list[tuple[str, BinaryIO]], response: Response, source: str, dry_run: bool, left_out: set[str],

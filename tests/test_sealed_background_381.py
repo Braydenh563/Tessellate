@@ -12,6 +12,7 @@ transcriber: faster-whisper is not installed here (CLAUDE.md 4).
 from __future__ import annotations
 
 import threading
+from pathlib import Path
 
 import pytest
 
@@ -69,7 +70,7 @@ def test_a_sealed_recording_is_transcribed_in_the_background_and_kept_sealed(sig
     heard = []
 
     def fake(path, model_size="base"):
-        heard.append(open(path, "rb").read())
+        heard.append(Path(path).read_bytes())
         yield from SEGMENTS
 
     monkeypatch.setattr(voice, "whisper_available", lambda: True)

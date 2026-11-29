@@ -12,7 +12,10 @@ app: the switch median went from 142ms to 70ms (CHANGELOG).
 from __future__ import annotations
 
 from tests._app_js import frontend_text
-from tests.test_window_rows import _run, pytestmark  # noqa: F401  (needs node)
+from tests import test_window_rows
+from tests.test_window_rows import _run
+
+pytestmark = test_window_rows.pytestmark  # needs node
 
 PATCH = """
 El.prototype.replaceWith = function (...next) { const k = this.parent.kids; k.splice(k.indexOf(this), 1, ...next); next.forEach((n) => { n.parent = this.parent; }); this.parent = null; };

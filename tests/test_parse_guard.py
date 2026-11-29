@@ -147,7 +147,7 @@ def test_windows_caps_the_child_with_a_job_object(monkeypatch):
     kernel = _FakeKernel32()
     monkeypatch.setattr(sys, "platform", "win32")
     monkeypatch.setitem(sys.modules, "ctypes", _fake_ctypes(kernel))
-    monkeypatch.setattr(parse_guard, "_job_handle", None)
+    monkeypatch.setattr(parse_guard, "_job_handles", [])
     parse_guard._limit_memory(123456)
     calls = dict(kernel.calls)
     assert set(calls) == {"CreateJobObjectW", "GetCurrentProcess", "SetInformationJobObject", "AssignProcessToJobObject"}
@@ -158,7 +158,7 @@ def test_windows_caps_the_child_with_a_job_object(monkeypatch):
     assert info.BasicLimitInformation.LimitFlags == parse_guard.JOB_OBJECT_LIMIT_PROCESS_MEMORY == 0x100
     assert info.ProcessMemoryLimit == 123456
     assert calls["AssignProcessToJobObject"][0] == ("handle", 77)
-    assert parse_guard._job_handle == 77
+    assert parse_guard._job_handles == [77]
 
 
 @pytest.mark.parametrize("failing", ["CreateJobObjectW", "SetInformationJobObject", "AssignProcessToJobObject"])
@@ -166,9 +166,9 @@ def test_a_failed_windows_cap_is_logged_and_the_reader_still_runs(monkeypatch, f
     kernel = _FakeKernel32(fail=failing)
     monkeypatch.setattr(sys, "platform", "win32")
     monkeypatch.setitem(sys.modules, "ctypes", _fake_ctypes(kernel))
-    monkeypatch.setattr(parse_guard, "_job_handle", None)
+    monkeypatch.setattr(parse_guard, "_job_handles", [])
     parse_guard._limit_memory(1)  # must not raise
-    assert parse_guard._job_handle is None
+    assert parse_guard._job_handles == []
 
 
 def test_posix_still_caps_with_rlimit_as_not_a_job_object(monkeypatch):
