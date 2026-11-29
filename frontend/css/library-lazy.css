@@ -9334,6 +9334,14 @@ input[type="color"].wb-mixed {
 .whiteboard-floating-panel .wb-zoom-level .value-field-input {
   min-width: 5ch;
 }
+/* A typed field is a finger's target too: on a phone it read 53x28 beside
+   zoom buttons that take the 44px floor (phonechrome.js). */
+@media (pointer: coarse) {
+  .whiteboard-floating-panel .wb-zoom-level .value-field-input {
+    box-sizing: border-box;
+    min-height: var(--target-min);
+  }
+}
 
 /* Reading progress: in the Read view a hairline along the top edge of the
    reading pane, under the breadcrumb row, fills as the page scrolls. Drawn by
