@@ -1,4 +1,4 @@
-"""Library uploads (`MediaUpload` rows): the reads the chat's attach paths share, so routers stay ORM-free."""
+"""Library uploads (`MediaUpload` rows): the reads the chat's attach paths share and the media routes' writes, so routers stay ORM-free."""
 from __future__ import annotations
 
 from collections.abc import Iterable
@@ -6,6 +6,7 @@ from collections.abc import Iterable
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
+from tessellate.core import undo_bin
 from tessellate.core.database import Attachment, Entry, MediaUpload
 
 
@@ -88,3 +89,36 @@ def readings(session: Session, source: str, source_id: int) -> list[tuple]:
             {"s": source, "i": source_id},
         ).all()
     )
+
+
+def note_of(session: Session, entry_id: int) -> Entry | None:
+    """The note a file belongs to."""
+    return session.get(Entry, entry_id)
+
+
+def attachment_exists(session: Session, attachment_id: int) -> bool:
+    return session.get(Attachment, attachment_id) is not None
+
+
+def restore_attachment(session: Session, row: dict) -> None:
+    """Undo of a file delete: its saved row, back as it was."""
+    session.add(undo_bin.row_from(Attachment, row))
+
+
+def create_upload(session: Session, stored_name: str, original_name: str, size: int, board_only: bool) -> MediaUpload:
+    """A media row for bytes just stored; the route commits."""
+    upload = MediaUpload(filename=stored_name, original_name=original_name, size_bytes=size, board_only=board_only)
+    session.add(upload)
+    return upload
+
+
+def delete_upload(session: Session, upload: MediaUpload) -> None:
+    session.delete(upload)
+
+
+def restore_upload(session: Session, row: dict) -> MediaUpload:
+    """Undo of a media delete: its saved row, back (under its old id when that is free), flushed."""
+    upload = undo_bin.row_from(MediaUpload, row, keep_id=session.get(MediaUpload, row["id"]) is None)
+    session.add(upload)
+    session.flush()
+    return upload

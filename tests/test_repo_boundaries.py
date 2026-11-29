@@ -60,8 +60,10 @@ CROSS_RESOURCE = {"routes_spaces.py"}
 #: move and restore to repo/spaces.py: 580; the Library's kinds to repo/library.py: 557; the graph routes' reads to
 #: repo/graph_layers.py: 284; the board library routes' queries and row adds
 #: (the finders, item and library writes, marks, library delete and restore,
-#: the placement adds) to repo/board_library.py (L-world-class-907): 253.
-ORM_CALLS_CAP = 253
+#: the placement adds) to repo/board_library.py (L-world-class-907): 253; the board history's entry reads and restore adds
+#: and deletes to repo/whiteboard.py: 246; the files routes' note reads, attachment
+#: and media adds, deletes and restores to repo/uploads.py: 237.
+ORM_CALLS_CAP = 237
 
 #: L625 (ARCHITECTURE.md section 2, principle 8): the plain query verbs in the
 #: route modules alone, the count the repository layer's progress is read by.

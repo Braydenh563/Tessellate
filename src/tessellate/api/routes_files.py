@@ -48,7 +48,7 @@ from tessellate.core import (
     sealed_files,
     undo_bin,
 )
-from tessellate.core.database import Attachment, Entry, MediaUpload
+from tessellate.core.database import Attachment, MediaUpload
 from tessellate.core.deps import get_session
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.entry import manager
@@ -193,7 +193,7 @@ def upload_file(
 def _refuse_while_sealed(session: Session, attachment: Attachment) -> Attachment:
     """SEC-A2: a file is part of its note, so a locked private note's files
     answer 409 like its export and history do (`manager.note_is_sealed`)."""
-    owner = session.get(Entry, attachment.entry_id)
+    owner = uploads_repo.note_of(session, attachment.entry_id)
     if owner is not None and manager.note_is_sealed(owner.is_private):
         raise HTTPException(status_code=409, detail="Unlock first.")
     return attachment
@@ -439,7 +439,7 @@ def _attachment_size(session: Session, attachment: Attachment) -> int:
 
 
 def _attachment_out(session: Session, attachment: Attachment) -> AttachmentGalleryOut:
-    entry = session.get(Entry, attachment.entry_id)
+    entry = uploads_repo.note_of(session, attachment.entry_id)
     return AttachmentGalleryOut(
         id=attachment.id,
         url=f"/files/{attachment.id}",
@@ -1055,12 +1055,12 @@ def restore_file(body: RestoreBody, session: Session = Depends(get_session)) -> 
     payload, kept = undo_bin.take(config.data_dir, "attachment", body.token)
     row = payload["row"]
     _existing_entry(session, row["entry_id"])
-    if session.get(Attachment, row["id"]) is not None:
+    if uploads_repo.attachment_exists(session, row["id"]):
         raise HTTPException(status_code=409, detail="That file is already back.")
     config.uploads_dir.mkdir(parents=True, exist_ok=True)
     if "bytes" in kept and kept["bytes"].is_file():
         shutil.move(str(kept["bytes"]), str(_within(config.uploads_dir, row["stored_name"])))
-    session.add(undo_bin.row_from(Attachment, row))
+    uploads_repo.restore_attachment(session, row)
     reading_bin.put_page_reads_back(session, "attachment", row["id"], payload.get("reads"))
     _put_notes_back(session, payload.get("notes") or {})
     session.commit()
@@ -1071,7 +1071,7 @@ def restore_file(body: RestoreBody, session: Session = Depends(get_session)) -> 
 def _put_notes_back(session: Session, changed: dict) -> None:
     """Undo `_strip_embeds`: a note still reading what that left is given its embeds back."""
     for note_id, (before, after) in changed.items():
-        entry = session.get(Entry, int(note_id))
+        entry = uploads_repo.note_of(session, int(note_id))
         if entry is not None and not entry.is_private and (entry.content or "") == (after or ""):
             entry.content = before
 
@@ -1409,10 +1409,7 @@ def upload_media(
     # answer "how big is it" (PLAN.md §0 P6).
     #: `board`: a picture placed on a board or map. It is not listed in the
     #: Library and nothing reads it until Save to Library (K18).
-    upload = MediaUpload(
-        filename=stored_name, original_name=original_name, size_bytes=size, board_only=board and not direct
-    )
-    session.add(upload)
+    upload = uploads_repo.create_upload(session, stored_name, original_name, size, board and not direct)
     session.commit()
     session.refresh(upload)
     # OCR, captioning and vision OCR (core/media_process.py) all run on a
@@ -1942,7 +1939,7 @@ def delete_media(
         {"bytes": candidate} if candidate.is_relative_to(media_dir) else {},
     )
     reading_bin.forget_page_reads(session, "upload", [upload.id])
-    session.delete(upload)
+    uploads_repo.delete_upload(session, upload)
     session.commit()
     return {"status": "ok", "cleaned_notes": cleaned, "undo_token": token}
 
@@ -1961,9 +1958,7 @@ def restore_media(body: RestoreBody, session: Session = Depends(get_session)) ->
     media_dir.mkdir(parents=True, exist_ok=True)
     if "bytes" in kept and kept["bytes"].is_file():
         shutil.move(str(kept["bytes"]), str(media_dir / row["filename"]))
-    upload = undo_bin.row_from(MediaUpload, row, keep_id=session.get(MediaUpload, row["id"]) is None)
-    session.add(upload)
-    session.flush()
+    upload = uploads_repo.restore_upload(session, row)
     reading_bin.put_page_reads_back(session, "upload", upload.id, payload.get("reads"))
     _put_notes_back(session, payload.get("notes") or {})
     session.commit()

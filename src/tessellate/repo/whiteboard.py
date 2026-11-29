@@ -1,11 +1,13 @@
 """Whiteboard: the board list's thumbnail fingerprints, read in bulk, and the
 board history's reads of its items and their event log.
 
-The rules every repository keeps are in `repo/__init__.py`: reads only, the
-route owns the transaction.
+The rules every repository keeps are in `repo/__init__.py`: the route owns
+the transaction (the history restore adds and deletes rows, never commits).
 """
 
 from __future__ import annotations
+
+from typing import Any
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
@@ -161,3 +163,15 @@ def audit_event(db: Session, event_id: int):
     from tessellate.core.database import AuditLog
 
     return db.get(AuditLog, event_id)
+
+
+def add_row(db: Session, row: Any) -> Any:
+    """Add a board item the restore just built and flush for its id."""
+    db.add(row)
+    db.flush()
+    return row
+
+
+def delete_row(db: Session, row: Any) -> None:
+    """Delete a board item (the caller records the event and commits)."""
+    db.delete(row)
