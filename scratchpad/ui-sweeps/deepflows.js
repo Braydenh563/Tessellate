@@ -124,6 +124,8 @@ async function main() {
         ...(phone ? { hasTouch: true, isMobile: true } : {}),
       });
       page.setDefaultTimeout(8000);
+      //: CPU=4 slows the page the way a loaded CI runner does (lib.js marks the lag log).
+      if (Number(process.env.CPU) > 1) await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.CPU) });
       let current = '(boot)';
       let stepAt = '';
       let bag = [];

@@ -775,7 +775,14 @@ async function settingsBody(env, toggled) {
     const here = await switchesHere(env);
     for (const t of mine) {
       const sw = findSw(here, t);
-      if (!sw || sw.on !== t.was) stuck.push(`${section}: "${t.label.slice(0, 40)}"${sw ? '' : ' (not found)'}`);
+      if (!sw || sw.on !== t.was) {
+        //: Read again after a pause: a later read that matches means the first read ran before the section drew.
+        await env.wait(1500);
+        const later = findSw(await switchesHere(env), t);
+        //: The two that failed this way (CI, 390 dark) are kept on this device: what the box and the store say.
+        const kept = await env.js((id) => ({ box: id ? document.getElementById(id)?.checked : null, suggest: localStorage.getItem('searchSuggest'), keepAudio: localStorage.getItem('captionsKeepAudio') }), t.id || null);
+        stuck.push(`${section}: "${t.label.slice(0, 40)}"${sw ? '' : ' (not found)'} (was ${t.was}, read ${sw && sw.on}, 1.5 s later ${later && later.on}, ${JSON.stringify(kept)})`);
+      }
     }
   }
   env.info(`settings: ${toggled.length} switches pressed, ${skipped.length} left alone (${skipped.slice(0, 8).join('; ')})`);
