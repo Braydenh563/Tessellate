@@ -458,6 +458,14 @@ def ground_answer_sentences(
     return SentenceGrounder(notes, numbered, meaning=meaning).finish(answer)
 
 
+def _distinctive_words(note_words: list[tuple]) -> list[set]:
+    """Per note, the words no other note holds (none when there is one note)."""
+    if len(note_words) < 2:
+        return [set() for _ in note_words]
+    counts = Counter(word for _, words in note_words for word in words)
+    return [{w for w in words if counts[w] == 1} for _, words in note_words]
+
+
 class SentenceGrounder:
     """`ground_answer_sentences`, one completed sentence at a time.
 
@@ -510,12 +518,7 @@ class SentenceGrounder:
         }
         note_words = [(note.get("id"), _word_set(note.get("content") or "")) for note in notes]
         self._note_words = [(nid, words) for nid, words in note_words if nid is not None and words]
-        counts = Counter(word for _, words in self._note_words for word in words)
-        self._distinctive = (
-            [{w for w in words if counts[w] == 1} for _, words in self._note_words]
-            if len(self._note_words) >= 2
-            else [set() for _ in self._note_words]
-        )
+        self._distinctive = _distinctive_words(self._note_words)
         self._pool = _pool_passages(notes) if self._note_words else ([], Counter(), 0.0)
         self._words_by_id = dict(self._note_words)
 

@@ -284,6 +284,34 @@ def _stray_weights(content: str, hits: dict | None = None) -> dict[str, float]:
     return {word: share for word, share in weight.items() if share < 1.0}
 
 
+def _fileable(doc, names: dict, scope) -> bool:  # noqa: ANN001
+    """A tagged, non-board note in a real category, inside the caller's scope."""
+    return (
+        not doc.board
+        and doc.tagged
+        and names.get(doc.category_id, UNCATEGORISED) != UNCATEGORISED
+        and scope(doc)
+    )
+
+
+def _name_votes(notes_in: dict[str, int], wanted, votes: dict[str, float], supporters: dict[str, int]) -> None:  # noqa: ANN001
+    for name in notes_in:
+        if notes_in[name] >= MIN_EXAMPLES and _name_said(_name_words(name), wanted):
+            votes[name] = votes.get(name, 0.0) + NAME_VOTE
+            supporters[name] = supporters.get(name, 0) + MIN_SUPPORT
+
+
+def _taxonomy_votes(content: str, notes_in: dict[str, int], votes: dict[str, float], supporters: dict[str, int]) -> None:
+    from tessellate.ai.taxonomy import extract_categories
+
+    held = {name.casefold(): name for name in notes_in if notes_in[name] >= MIN_EXAMPLES}
+    for domain in set(extract_categories(content)):
+        name = held.get(domain.casefold())
+        if name:
+            votes[name] = votes.get(name, 0.0) + TAXONOMY_CATEGORY_VOTE
+            supporters[name] = supporters.get(name, 0) + 1
+
+
 def _tally(
     session: Session, content: str, exclude_entry_id: int | None, stray: dict
 ) -> tuple[dict[str, float], dict[str, int]] | None:
@@ -299,11 +327,7 @@ def _tally(
         docs = [
             (entry_id, doc)
             for entry_id, doc in corpus.docs.items()
-            if entry_id != exclude_entry_id
-            and not doc.board
-            and doc.tagged
-            and names.get(doc.category_id, UNCATEGORISED) != UNCATEGORISED
-            and scope(doc)
+            if entry_id != exclude_entry_id and _fileable(doc, names, scope)
         ]
         if not docs:
             return None
@@ -334,22 +358,10 @@ def _tally(
         votes[name] = votes.get(name, 0.0) + similarity * weight
         supporters[name] = supporters.get(name, 0) + 1
     if TAXONOMY_CATEGORY_VOTE:
-        from tessellate.ai.taxonomy import extract_categories
-
-        held = {name.casefold(): name for name in notes_in if notes_in[name] >= MIN_EXAMPLES}
-        for domain in set(extract_categories(content)):
-            name = held.get(domain.casefold())
-            if name:
-                votes[name] = votes.get(name, 0.0) + TAXONOMY_CATEGORY_VOTE
-                supporters[name] = supporters.get(name, 0) + 1
+        _taxonomy_votes(content, notes_in, votes, supporters)
 
     #: Naming the category is a vote of its own ("gym: new shoes").
-    for name in notes_in:
-        name_words = _name_words(name)
-        if notes_in[name] >= MIN_EXAMPLES and _name_said(name_words, wanted):
-            votes[name] = votes.get(name, 0.0) + NAME_VOTE
-            supporters[name] = supporters.get(name, 0) + MIN_SUPPORT
-
+    _name_votes(notes_in, wanted, votes, supporters)
     return votes, supporters
 
 

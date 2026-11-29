@@ -258,6 +258,38 @@ class MergeUndoError(Exception):
         self.reason = reason
 
 
+def _restore_mention(session: Session, mention: dict, gone_id: int) -> None:
+    from datetime import datetime
+
+    existing = session.get(EntityMention, mention["id"])
+    if existing is not None and existing.entry_id == mention["entry_id"]:
+        existing.entity_id = gone_id
+        return
+    if session.get(Entry, mention["entry_id"]) is None:
+        return
+    created = mention.get("created_at")
+    session.add(
+        EntityMention(
+            id=None if existing is not None else mention["id"],
+            entity_id=gone_id,
+            entry_id=mention["entry_id"],
+            created_at=datetime.fromisoformat(created) if created else utcnow(),
+        )
+    )
+
+
+def _restore_entities(session: Session, snapshot: dict, keep: Entity, gone: Entity) -> None:
+    for entity, state in ((keep, snapshot["keep"]), (gone, snapshot["gone"])):
+        entity.name = state["name"]
+        entity.kind = state["kind"]
+        entity.aliases = list(state["aliases"]) if state["aliases"] else None
+        entity.merged_into = state["merged_into"]
+    for earlier_id in snapshot.get("redirected") or []:
+        earlier = session.get(Entity, earlier_id)
+        if earlier is not None and earlier.merged_into == keep.id:
+            earlier.merged_into = gone.id
+
+
 def undo_merge(session: Session, undo_id: int) -> Entity:
     """Split a merge back exactly as it was. Returns the entity brought back.
 
@@ -267,8 +299,6 @@ def undo_merge(session: Session, undo_id: int) -> Entity:
     Mentions are put back by row id; one the merge dropped as a duplicate
     is written again with its own id and date, unless its note has gone.
     """
-    from datetime import datetime
-
     from tessellate.core.database import AuditLog
 
     row = session.get(AuditLog, undo_id)
@@ -281,31 +311,9 @@ def undo_merge(session: Session, undo_id: int) -> Entity:
     gone = session.get(Entity, snapshot["gone"]["id"])
     if keep is None or gone is None or gone.merged_into != keep.id:
         raise MergeUndoError("changed")
-    for entity, state in ((keep, snapshot["keep"]), (gone, snapshot["gone"])):
-        entity.name = state["name"]
-        entity.kind = state["kind"]
-        entity.aliases = list(state["aliases"]) if state["aliases"] else None
-        entity.merged_into = state["merged_into"]
-    for earlier_id in snapshot.get("redirected") or []:
-        earlier = session.get(Entity, earlier_id)
-        if earlier is not None and earlier.merged_into == keep.id:
-            earlier.merged_into = gone.id
+    _restore_entities(session, snapshot, keep, gone)
     for mention in snapshot.get("mentions") or []:
-        existing = session.get(EntityMention, mention["id"])
-        if existing is not None and existing.entry_id == mention["entry_id"]:
-            existing.entity_id = gone.id
-            continue
-        if session.get(Entry, mention["entry_id"]) is None:
-            continue
-        created = mention.get("created_at")
-        session.add(
-            EntityMention(
-                id=None if existing is not None else mention["id"],
-                entity_id=gone.id,
-                entry_id=mention["entry_id"],
-                created_at=datetime.fromisoformat(created) if created else utcnow(),
-            )
-        )
+        _restore_mention(session, mention, gone.id)
     snapshot["undone"] = True
     row.payload = snapshot
     session.flush()

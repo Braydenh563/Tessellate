@@ -560,7 +560,16 @@ def _knn_match(
     note_vector = embeddings.embed_text(content)
     if note_vector is None:
         return None
+    scored = _knn_scored(note_vector, labelled, excluded)
+    if not scored or scored[0][0] < KNN_MIN_SIMILARITY:
+        return None
+    return _knn_vote(scored)
 
+
+def _knn_scored(note_vector, labelled: _Labelled, excluded: set[str] | None) -> list[tuple[float, str]] | None:  # noqa: ANN001
+    """The nearest labelled notes as (similarity, category), or None when
+    nothing can be compared (all private or excluded, a size mismatch, a
+    zero vector)."""
     import numpy as np
 
     # Private notes are excluded from everything the AI touches, and filing
@@ -588,11 +597,10 @@ def _knn_match(
     similarities = matrix @ (query_vec / query_norm)
 
     order = np.argsort(-similarities)[:KNN_NEIGHBOURS]
-    scored = [(float(similarities[i]), names[i]) for i in order]
+    return [(float(similarities[i]), names[i]) for i in order]
 
-    if not scored or scored[0][0] < KNN_MIN_SIMILARITY:
-        return None
 
+def _knn_vote(scored: list[tuple[float, str]]) -> NeighbourMatch | None:
     votes: dict[str, float] = {}
     for similarity, name in scored:
         if similarity < KNN_MIN_SIMILARITY:

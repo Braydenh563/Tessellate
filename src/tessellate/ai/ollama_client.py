@@ -259,6 +259,31 @@ def _is_refusal(exc: BaseException) -> bool:
     return isinstance(exc, (requests.RefusedError, requests.ConnectTimeout)) and not isinstance(exc, requests.ReadTimeout)
 
 
+def _normalised_tool_calls(raw_calls: list[dict]) -> list[dict]:
+    """Ollama's `tool_calls` as [{"name", "arguments": dict}]."""
+    calls = []
+    for item in raw_calls:
+        function = item.get("function") or {}
+        arguments = function.get("arguments") or {}
+        if isinstance(arguments, str):  # some models emit JSON text
+            try:
+                arguments = json.loads(arguments)
+            except (ValueError, RecursionError):  # a runaway "[[[[" reads as none
+                arguments = {}
+        calls.append({"name": function.get("name", ""), "arguments": arguments})
+    return calls
+
+
+def _recovered_text_calls(content: str, tools: list[dict], raw_calls: list[dict]) -> tuple[list[dict], list[dict], str]:
+    """Tool calls written as text, taken out of `content`: (calls, raw calls,
+    the content without them); the inputs unchanged when there are none."""
+    offered = {t.get("function", {}).get("name") for t in tools if isinstance(t, dict)}
+    recovered, content = extract_text_tool_calls(content, offered)
+    if not recovered:
+        return [], raw_calls, content
+    return recovered, [{"function": {"name": c["name"], "arguments": c["arguments"]}} for c in recovered], content
+
+
 class OllamaClient(Provider):
     name = "ollama"
 
@@ -1056,33 +1081,13 @@ class OllamaClient(Provider):
             message = payload["message"]
             content, inline_thinking = split_thinking(message.get("content") or "")
             raw_calls = message.get("tool_calls") or []
-            calls = []
-            for item in raw_calls:
-                function = item.get("function") or {}
-                arguments = function.get("arguments") or {}
-                if isinstance(arguments, str):  # some models emit JSON text
-                    try:
-                        arguments = json.loads(arguments)
-                    except (ValueError, RecursionError):  # a runaway "[[[[" reads as none
-                        arguments = {}
-                calls.append({"name": function.get("name", ""), "arguments": arguments})
+            calls = _normalised_tool_calls(raw_calls)
 
             # Fallback: some models write the call as TEXT instead of using
             # the structured field, so the note they "create" never actually
             # gets made. Recover those and strip them from the shown text.
             if not calls:
-                offered = {
-                    t.get("function", {}).get("name")
-                    for t in tools
-                    if isinstance(t, dict)
-                }
-                recovered, content = extract_text_tool_calls(content, offered)
-                if recovered:
-                    calls = recovered
-                    raw_calls = [
-                        {"function": {"name": c["name"], "arguments": c["arguments"]}}
-                        for c in recovered
-                    ]
+                calls, raw_calls, content = _recovered_text_calls(content, tools, raw_calls)
 
             return {
                 "content": content,

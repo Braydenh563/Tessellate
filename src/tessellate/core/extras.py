@@ -1545,17 +1545,11 @@ def footprint(extra: Extra) -> tuple[str, int | None]:
     return found
 
 
-def _read_footprint(extra: Extra) -> tuple[str, int | None]:
-    if extra.kind == "download":
-        folder = extra_downloads.folder(extra)
-        if not folder.is_dir():
-            return "", None
-        total = sum(path.stat().st_size for path in folder.rglob("*") if path.is_file())
-        return extra.version, total
+def _found_distributions(wanted: list[str], target) -> dict:  # noqa: ANN001
+    """The wanted distributions that are installed: in the frozen extras
+    folder when there is one, else in the running environment."""
     from importlib import metadata
 
-    target = frozen_extras_dir()
-    wanted = [_canonical(_requirement_name(package)) for package in extra.packages]
     found: dict[str, metadata.Distribution] = {}
     if target is not None:
         for dist in metadata.distributions(path=[str(target)]):
@@ -1568,6 +1562,19 @@ def _read_footprint(extra: Extra) -> tuple[str, int | None]:
                 found[name] = metadata.distribution(name)
             except metadata.PackageNotFoundError:
                 continue
+    return found
+
+
+def _read_footprint(extra: Extra) -> tuple[str, int | None]:
+    if extra.kind == "download":
+        folder = extra_downloads.folder(extra)
+        if not folder.is_dir():
+            return "", None
+        total = sum(path.stat().st_size for path in folder.rglob("*") if path.is_file())
+        return extra.version, total
+    target = frozen_extras_dir()
+    wanted = [_canonical(_requirement_name(package)) for package in extra.packages]
+    found = _found_distributions(wanted, target)
     if not found:
         return "", None
     first = found.get(wanted[0]) or next(iter(found.values()))
