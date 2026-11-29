@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 3 | 0 | 0 | 0 | 3 |
 | ui-modernisation | 96 | 113 | 4 | 0 | 17 | 213 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 130 | 169 | 55 | 1 | 69 | 354 |
+| world-class | 130 | 170 | 55 | 1 | 69 | 355 |
 | general | 0 | 1 | 0 | 0 | 5 | 1 |
-| all | 226 | 286 | 59 | 1 | 91 | 571 |
+| all | 226 | 287 | 59 | 1 | 91 | 572 |
 
 ## graph
 
@@ -383,6 +383,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-402** `world-class` open, S: Repair or delete 21 browser sweeps that time out, and re-run 22 that hit 150 s. From L554 sweeps554-1122. Evidence: Playwright TimeoutError 21 (open a surface that moved to a lazy module or whose tab changed): askcards budgets cardopen catgrid connlabel daystrip diagram-touch exportcolours maprelink measure-interactions mindmap modelcards notemetamore panlag phonemore qa1005-polish shapes sketchparity timelinetune toolpop unsavedback; hit the 150 s cap: anchorsmotion atlas669-clicks atlasdepth2 atlasrest1402 badgealign bgartcontrast bgartcost clicks companiondepth2 deeplinks doctoolbarfit e2e648-crawl errors-faults mapmorezoom menus motionflag overlap reach throwsettle1402 toggles681 tour undo
 - [ ] **L-world-class-871** `world-class` open, M: Triage the 13 browser sweeps L-world-class-399 left not clean or not run. From L-world-class-399. Evidence: Runs on a fresh data dir, closing-general 2026-11-29: not clean graph, graphlabels, iphone1011, locomotion, viewerpose, wb1005-zorder, wrapzoom-chat, zoom1717; not reached lightboxfit, wrapzoom-docs, wrapzoom-notes, wrapzoom-settings, wrapzoom-shell (run graph and graphlabels alone, last)
 - [ ] **L-world-class-873** `world-class` open, S: Feminine Atlas: the torso and lower body step 0.8 to 1.14px apart at the join (atlas615-join). From L-world-class-401 sweep run, atlas615-join.js. Evidence: LOOKS=feminine at 1280x800, 2.2x, fresh notebook, MAX 1: idle 0.81, sit .74, float .81, hang .77, lie .84, walk .95, happy .76, sad .76, think .84, startled 1.14 (FAIL); masculine 0.31 to 0.66 passes. STATIC=1 (animations paused) already reads 0.81 (rows y54: torso 26.02..35.98, lower 26.39..35.77), so it is a rest offset of her lower fill against the torso taper at the join, not motion; the 2026-10-05 fix (0c7b64b, HISTORY INBOX 615/619) recorded 0.57 worst. Next: bisect the Atlas L744 commits (dabf80b8, 640638df, 5bb58e46, 80c8364e, a9f10f79, a5ba5d31) with LOOKS=feminine STATIC=1, then a failing assertion in tests/test_atlas_shape.py beside test_the_lower_body_moves_with_the_torso_and_turns_about_the_join.
+- [ ] **L-world-class-875** `world-class` open, S: Settings flow: the Echo cancellation switch does not go back in CI (deepflows shard 7, 390 dark). From closing-general, deepflows SHARD=7 settings @390 dark (CI 8e795ea9). Evidence: General Echo cancellation reads false after put-back; stored micEcho 0; CI write log shows micNoise=1 then micGain=1 with no micEcho=1 between. Only writer is meetings.js micControlsInto change handler (media.js reads). Not reproduced locally in 3 runs under 4 CPU hogs. 2dd78f7c logs put-back presses and a full 'stuck, in full' info line; read the next red, fix with a pinning test.
 
 ## general
 
