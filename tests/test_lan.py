@@ -28,7 +28,7 @@ import uvicorn
 from tessellate.api import routes_auth
 from tessellate.api.this_computer import REFUSAL
 from tessellate.core import egress, lancert, lanlive, lanserve, lantrust, netbind, netid, origin, vault
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, frontend_text
 from tests._js_scope import unwrapped
 from tests._clock import SUITE_NOW, pin_clock
 
@@ -281,7 +281,7 @@ def test_an_incoming_connection_is_a_local_network_row_with_the_address_only():
 
 
 def test_the_receipt_says_came_in_for_an_incoming_row():
-    js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "settings-data.js").read_text(encoding="utf-8")
+    js = frontend_text("settings-data.js")
     assert 'row.kind === "incoming"' in js and "Came in from" in js
 
 
