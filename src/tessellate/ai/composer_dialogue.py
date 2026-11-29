@@ -939,9 +939,8 @@ class Dialogue:
     def record(self, question: str, result: dict) -> None:
         """Add the turn `result` answered."""
         self.history.append({"question": question, "answer": result.get("text", "")})
-        for row in result.get("grounding") or []:
-            self.quoted.append(row["sentence"])
-            self.quoted_ids.add(row["note_id"])
+        self.quoted += [row["sentence"] for row in result.get("grounding") or []]
+        self.quoted_ids |= {row["note_id"] for row in result.get("grounding") or []}
         self.topic_stack += [t for t in subject_terms(question) if t not in self.topic_stack]
         self._remember_parts(result.get("parts") or [])
 

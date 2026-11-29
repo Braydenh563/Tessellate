@@ -494,12 +494,10 @@ def _surface(word_stem: str, views: list[NoteView]) -> str | None:
 
 
 def _tag_pattern(week: list[NoteView], today: date) -> list[dict]:
-    """A tag or category three notes share first: what the person filed them
-    under is the pattern they already named. At most one."""
+    """A tag or category three notes share first (the pattern already named); at most one."""
     filed: dict[str, list[NoteView]] = {}
     for view in week:
-        labels = [str(t) for t in (view.note.get("tags") or [])]
-        for label in labels:
+        for label in (str(t) for t in (view.note.get("tags") or [])):
             filed.setdefault(label, []).append(view)
     for label, group in sorted(filed.items(), key=lambda kv: (-len(kv[1]), kv[0])):
         group = _across_weeks(group, today)
@@ -513,13 +511,11 @@ def _tag_pattern(week: list[NoteView], today: date) -> list[dict]:
 
 
 def _word_group(stem: str, week: list[NoteView], today: date, out: list[dict]) -> tuple[str, list[NoteView]] | None:
-    """The surface word and the notes for one shared stem, or None when it is
-    everyday, already named, or not across enough weeks."""
+    """The word and notes for one shared stem, or None (everyday, named, or too few weeks)."""
     group = [view for view in week if stem in view.words]
     word = _surface(stem, group)
     if not word or word.lower() in _PLAIN or any(r.get("word") == word for r in out):
         return None
-    # Every named note must contain the word as written.
     group = [g for g in group if re.search(rf"\b{re.escape(word)}\b", str(g.note.get("content") or ""), re.I)]
     group = _across_weeks(group, today)
     return (word, group) if len(group) >= PATTERN_NOTES else None
@@ -530,7 +526,6 @@ def _patterns(views: list[NoteView], today: date) -> list[dict]:
     if len(week) < PATTERN_NOTES:
         return []
     out: list[dict] = _tag_pattern(week, today)
-    # Then a word three notes share, that is not everyday.
     counts: Counter = Counter()
     for view in week:
         counts.update(w for w in view.words if len(w) > 3 and w not in _PLAIN)
@@ -825,10 +820,7 @@ def asks(query: str) -> bool:
 
 
 def _strongest_quote(result: dict, notes: list[dict], today: date) -> list[tuple] | None:
-    """The first line opens a block ("has two of four checklist items
-    done:"): the one line is then the strongest quote, said whole. A sentence
-    of prose first: a checklist entry alone ("Beta invite list") answers
-    nothing."""
+    """After a block-opening first line, the one strongest quote, said whole (prose before a bare checklist entry)."""
     views = {v.id: v for v in _views(notes)}
     found = []
     for row in result["grounding"]:
@@ -846,12 +838,8 @@ def _strongest_quote(result: dict, notes: list[dict], today: date) -> list[tuple
 
 
 def _first_line_parts(result: dict) -> list[tuple]:
-    parts: list[tuple] = []
-    for part in result["parts"]:
-        if part[0] == "template" and part[1].startswith("\n"):
-            break
-        parts.append(part)
-    return parts
+    stop = next((i for i, p in enumerate(result["parts"]) if p[0] == "template" and p[1].startswith("\n")), None)
+    return result["parts"][:stop]
 
 
 def one_line(question: str, notes: list[dict], *, today: date, embed=None, voice: str = "natural") -> dict | None:  # noqa: ANN001

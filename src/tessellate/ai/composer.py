@@ -173,7 +173,6 @@ CLARIFY_RATIO = 0.85
 
 
 def _best_sentences(views: list[NoteView]) -> dict[int, Sentence]:
-    """Each note's highest-scoring sentence."""
     best: dict[int, Sentence] = {}
     for view in views:
         for sentence in view.sentences:
@@ -218,7 +217,6 @@ MAX_READINGS = 4
 
 
 def _called(view: NoteView, stems: set[str]) -> bool:
-    """A titled, unconnected note whose title holds every stem asked."""
     return view.titled and not view.note.get("connected") and stems <= {w for t in view.title_words for w in (t, _stem(t))}
 
 
@@ -251,10 +249,8 @@ def _meant(term: str, stem: str, vocabulary: set[str]) -> bool:
 
 
 def _near_words(stem: str, vocabulary: set[str], allowed: float) -> list[tuple[float, str]]:
-    return sorted(
-        (question_noise.distance(stem, word), word) for word in vocabulary
-        if word[:1] == stem[:1] and len(word) >= max(4, len(stem)) and len(word) - len(stem) <= allowed
-    )
+    fits = (w for w in vocabulary if w[:1] == stem[:1] and len(w) >= max(4, len(stem)) and len(w) - len(stem) <= allowed)
+    return sorted((question_noise.distance(stem, word), word) for word in fits)
 
 
 def _fit_terms(terms: list[str], views: list[NoteView], report: list | None = None) -> list[str]:
@@ -271,8 +267,7 @@ def _fit_terms(terms: list[str], views: list[NoteView], report: list | None = No
 
 def _fitted_term(term: str, vocabulary: set[str], report: list | None) -> str:
     stem = _stem(term)
-    #: Four letters at least, the same first letter, and never to a
-    #: shorter word: "peru" is not a typo of "per", "hotle" is of "hotel".
+    #: Four letters at least, never to a shorter word: "peru" is not a typo of "per".
     if len(stem) < 4 or _meant(term, stem, vocabulary):
         return term
     allowed = question_noise.allowance(stem)
@@ -280,8 +275,7 @@ def _fitted_term(term: str, vocabulary: set[str], report: list | None) -> str:
     best = [word for d, word in near if d <= near[0][0] + 0.1]
     chosen = best[0] if near and near[0][0] <= allowed and len(best) == 1 else term
     if chosen != term and report is not None:
-        #: A second note word nearly as near makes the reading unsure:
-        #: "Did you mean “hostel”?" is offered beside the answer.
+        #: A second word nearly as near makes it unsure: "Did you mean “hostel”?" is offered.
         others = [w for d, w in near if w != chosen and d <= allowed and d - near[0][0] <= question_noise.UNSURE_GAP]
         if others:
             report.append({"typed": term, "chosen": chosen, "alternative": others[0]})
@@ -837,7 +831,6 @@ def _add_matching(by_note: dict, view: NoteView, terms: list[str]) -> None:
 
 
 def _briefable_views(notes: list[dict]) -> dict[int, NoteView]:
-    """The read notes a brief can shorten, by position: not an attached one."""
     views: dict[int, NoteView] = {}
     for i, note in enumerate(notes):
         if note.get("attached") or not isinstance(note.get("id"), int):
