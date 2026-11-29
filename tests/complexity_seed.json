@@ -17,7 +17,6 @@
  "src/tessellate/ai/lexical_filing.py::_tally": 23,
  "src/tessellate/ai/ollama_client.py::OllamaClient.chat_tools": 22,
  "src/tessellate/ai/recognise_questions.py::days_since": 19,
- "src/tessellate/ai/relations.py::explain_pair": 24,
  "src/tessellate/ai/skill_runner.py::_absorb": 22,
  "src/tessellate/ai/skills.py::verify_spec": 19,
  "src/tessellate/ai/tools/board_edit.py::_edit_board_item": 24,
