@@ -1028,7 +1028,7 @@ def _dispatch_round(
     labels: list[str] = []
     ended = False
     for call in calls:
-        if (yield from _labelled(_dispatch_call(session, plan, state, call, history), labels)):
+        if (yield from _labelled(_dispatch_call(session, plan, state, call, history), labels, state.round, str(call.get("name") or ""))):
             ended = True
             break
     yield from card.end_round(_TurnCard.row_for(labels))
@@ -1172,7 +1172,7 @@ def run_agent(
         # the definition of "this round got somewhere". Read at the bottom of
         # the loop, where it buys the next round.
         state.progressed = False
-        state.dead_ends = 0
+        state.dead_ends, state.round = 0, loop.round_number + 1
         loop.stuck = False
         got = yield from _stream_round(ollama, plan, state, loop, question, mode, session, card)
         if got is None:

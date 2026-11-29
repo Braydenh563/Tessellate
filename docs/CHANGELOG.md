@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Evals: each tool row carries its round and the name called, and a skill fixture's report lists what every round of every step called (a refused call marked), beside failed_step.
 - Skills: a later step sees an earlier step's answer whole (it is bounded where it is made), so Find loose ends' write-up gets the full list rather than its first 600 characters; old chat answers are still clipped.
 - Skills: a step that has its result and then only repeats a call or reaches for a tool it was not offered is asked for its answer with the tools withdrawn; at the round limit such a read step is done if it answers, and a write step still stalls.
 - Skills: a step's state line names the notes it touched most recently, and the runner's own scan and reads give each candidate its share of the space, so Find loose ends' write-up sees all eight candidates rather than the first page of list_notes.

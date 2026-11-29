@@ -789,6 +789,8 @@ class _TurnState:
     #: Calls this round that a retry cannot turn into progress: a repeat, or a
     #: tool the turn may not use. Reset with `progressed`.
     dead_ends: int = 0
+    #: This turn's round, from 1, for the tool rows (`_labelled`).
+    round: int = 0
     #: SEC-02: the sites the person named, and the exact addresses this
     #: turn's searches returned (`_cleared_page`).
     named_hosts: set[str] = field(default_factory=set)

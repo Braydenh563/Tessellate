@@ -386,3 +386,25 @@ def test_an_explain_fixture_offers_to_save_and_saves_nothing(small_fake, case_id
     offer = _rounds_of_step(small_fake, len(plan["steps"]) - 1)
     assert offer and all(small_fake.offered[n] == [] for n in offer), small_fake.offered
 
+
+def test_an_eval_report_says_what_each_round_of_a_step_called(small_fake):
+    """The owner's run gave a stalled step's index and nothing else, so the
+    cause had to be read off the code. The report now carries each step's
+    rounds, a refused call named as such: here step 0 reaches for list_notes
+    early, and step 1 then spends its four rounds on later steps' tools."""
+    from fastapi.testclient import TestClient
+
+    from tessellate.api.app import create_app
+
+    case = next(c for c in fx.load_all()["Auto-tag my notes"]["cases"] if c["id"] == "cooking")
+    small_fake.calls(
+        ("list_tags", {}),
+        ("list_notes", {}),
+        ("get_note", {"note_id": 1}),
+        ("get_note", {"note_id": 2}),
+        *[("tag_note", {"note_id": 1, "tags": ["soup"]})] * 8,
+    )
+    report = fx.run_case(TestClient(create_app()), "Auto-tag my notes", case)
+    assert report["rounds"]["0"] == [{"list_tags": 1}, {"list_notes refused": 1}], report["rounds"]
+    assert report["failed_step"] == 1
+    assert report["failed_rounds"] == [{"get_note refused": 1}] * 2 + [{"tag_note refused": 1}] * 2, report

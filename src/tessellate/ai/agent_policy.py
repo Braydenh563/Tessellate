@@ -238,11 +238,18 @@ def _check_sources(answer: str, messages: list[dict], wanted: bool):
         yield {"type": "answer", "delta": source_check.heads_up(claims)}
 
 
-def _labelled(gen, labels: list[str]):
-    """Re-yield a `_dispatch_call` generator, noting each tool row's label."""
+def _labelled(gen, labels: list[str], round_number: int | None = None, name: str = ""):
+    """Re-yield a `_dispatch_call` generator, noting each tool row's label.
+
+    Each tool row also carries its round and the name the model called, a
+    refused one included, so an eval report can say what each round of a
+    stalled step did rather than leave it to be inferred."""
     try:
         event = next(gen)
         while True:
+            if event.get("type") == "tool" and round_number is not None:
+                event.setdefault("round", round_number)
+                event.setdefault("call", name)
             if event.get("type") == "tool" and event.get("label"):
                 labels.append(str(event["label"]))
             event = gen.send((yield event))

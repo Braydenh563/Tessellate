@@ -201,11 +201,19 @@ def test_the_built_in_skills_finish_with_no_invalid_call(real_model):
     wanted = {s.strip() for s in os.environ.get("TESSELLATE_EVALS_SKILLS", "").split(",") if s.strip()}
     chosen = [s["name"] for s in skills.BUILTIN_SKILLS if not wanted or s["name"] in wanted]
     client, _ids = _client([n for n in FIXTURE["notes"]][:20])
-    finished, invalid = 0, []
+    from tests import _skill_fixtures as fx
+
+    finished, invalid, stalled = 0, [], []
     for name in chosen:
         events = _run(client, name)
         finished += _finished(events)
         invalid += [f"{name}: {row}" for row in _invalid_calls(events)]
+        rounds = fx.step_rounds(events)
+        stalled += [
+            f"{name}: step {index} {event.get('state')}, its rounds {rounds.get(index, [])}"
+            for index, event in sorted(fx.step_outcomes(events).items())
+            if event.get("state") != "done"
+        ]
     rate = finished / len(chosen)
     assert not invalid, f"{EVALS_MODEL}: invalid calls:\n" + "\n".join(invalid)
-    assert rate >= COMPLETION_GATE, f"{EVALS_MODEL}: {finished} of {len(chosen)} finished ({100 * rate:.0f}%)"
+    assert rate >= COMPLETION_GATE, f"{EVALS_MODEL}: {finished} of {len(chosen)} finished ({100 * rate:.0f}%)\n" + "\n".join(stalled)
