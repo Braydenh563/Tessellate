@@ -5,10 +5,22 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Evals: each tool row carries its round and the name called, and a skill fixture's report lists what every round of every step called (a refused call marked), beside failed_step.
+- Skills: a later step sees an earlier step's answer whole (it is bounded where it is made), so Find loose ends' write-up gets the full list rather than its first 600 characters; old chat answers are still clipped.
+- Skills: a step that has its result and then only repeats a call or reaches for a tool it was not offered is asked for its answer with the tools withdrawn; at the round limit such a read step is done if it answers, and a write step still stalls.
+- Skills: a step's state line names the notes it touched most recently, and the runner's own scan and reads give each candidate its share of the space, so Find loose ends' write-up sees all eight candidates rather than the first page of list_notes.
+- Skills: in small-model mode a write-up step is offered only the tools it names, plus asking the person, so "List each loose end" answers from what the scan read and "Offer to save the explanation" can no longer write a note.
+- Skills: the plan card and every step event show a step with its inputs filled in ("notes on photosynthesis", not "notes on {{concept}}"); the model's prompt was already filled.
+- Skill evals: the harness reads each skill's inputs as the route does, so the six built-ins whose inputs leave `required` out get a value instead of a 422 (the owner's run stopped at "Brainstorm ideas"); Monthly look back's month may be left blank, as its label says.
 - Board folder export: an SVG saved with a byte-order mark, a leading comment or a DOCTYPE exports instead of being refused, and the linked notes are written straight into the folder's zip on disk (a 24 MB set of notes peaked at 50.6 MB, now 34.4).
 - CI: the CodeQL and release actions, which run with write access, are pinned to commit SHAs with the tag in a comment; a lint keeps every third-party action in a write-scoped workflow pinned. Uploads past 16 MB, sent chunked, are tested through import and the board folder export on FastAPI 0.165 and python-multipart 0.0.34, whose new default limits sit above the app's own caps.
 ## [Unreleased]
 - Chat dock: the Thinking fold chevron holds its place when the fold opens (the open panel is a ring and the summary keeps its padding, 0 px against 1 and 2.4); the model picker re-places and caps itself to the window each time a group opens or a search narrows it, so Hugging Face plus Ollama lists scroll under a fixed search at 600, 768 and 1080 px high.
+- Ask, thread chips on a phone: wrapped chips keep a finger's row gap, so each reaches a 44px tap area (45px measured at 360 wide, from 35px for the worst) (L-chat-277).
+- Notes, Select mode on a phone: the tick keeps its 20px box and takes a 44px tap area (L-ui-modernisation-25).
+- Ask (model on, L-chat-277): a model's answer sends the threads of the notes it cited, so the thread chips above Matching records show with a model up as they do with the composer (decision 75).
+- Dashboard menu (row 22): a Drafts row under Resume opens the drafts list, so a note that exists only as a draft can be picked up from the dashboard (the Continue row skips drafts by design).
+- Chat (no model, L-chat-276): a question that meets the notes only on everyday words no single note holds together ("what day does the bin lorry come": "day" the garden's, "come" the plumber's; "which meeting room is booked for the board": three notes, one word each, and a kind of source the notebook lacks) is said to be missing, not answered with the nearest note. `composer_empty.stray_match` reads words met in different notes as a coincidence (`_scattered`), the plan's source kind with no note of it as a word the notes do not say (`_unmet_source`), and two missing words together as the thing asked (`stray_reply`).
 - Desk companion: at rest the lower body keeps its pose variant when a rig frame runs (nine transitions about every 10 s, L744).
 - Search typos: the English list loads from a prefiltered, sorted `en4.txt` as a tuple that `is_english` bisects, 22 to 4.6 ms cold (CI ran it at 67 ms against its 50 ms cap); the dialect lists build their set on first use.
 - Desk companion: the window sways the tail whole and holds the dress shape awake, and blinks a third as often at rest (L744).
