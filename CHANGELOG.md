@@ -24,6 +24,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Board folder export: an SVG saved with a byte-order mark, a leading comment or a DOCTYPE exports instead of being refused, and the linked notes are written straight into the folder's zip on disk (a 24 MB set of notes peaked at 50.6 MB, now 34.4).
 - CI: the CodeQL and release actions, which run with write access, are pinned to commit SHAs with the tag in a comment; a lint keeps every third-party action in a write-scoped workflow pinned. Uploads past 16 MB, sent chunked, are tested through import and the board folder export on FastAPI 0.165 and python-multipart 0.0.34, whose new default limits sit above the app's own caps.
 ## [Unreleased]
+- Chat: "tell me a joke about cats" (a subject no note holds) now says "I have no joke about cats." before the app's own joke; a saved joke is told as before.
 - Chat: "what alarms do i have set" lists the reminders (the app's alarm is an ordinary reminder).
 
 - Closed L-world-class-634 (chat service: routes_chat.py is 83 lines, the turn lives in `chat_service`), L-world-class-770 (chat.js split into `chat-*.js` pieces, 523 lines) and L-world-class-185 (the ongoing backend and AI streamlining aim, whose steps were their own rows); the first two were built by the chat plan and verified here.

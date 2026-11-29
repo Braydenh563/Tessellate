@@ -816,6 +816,13 @@ def _hello_reply(req: _StreamRequest, seed: str, recent: list[str]) -> str:
     return "\n\n".join(p for p in (" ".join(p for p in (welcome, how or asks) if p), sees) if p)
 
 
+def _joke_reply(req: _StreamRequest, seed: str) -> str:
+    """A saved joke, else the app's own; a joke about a thing no note holds (small talk, never a search for the thing) owns up first."""
+    joke = _saved_joke_reply(req, seed)
+    about = composer_smalltalk.joke_subject(req.question)
+    return f"I have no joke about {about}. {joke}" if joke and about and not joke.startswith("From your") else joke
+
+
 def _social_reply(req: _StreamRequest, prepared: dict) -> str:
     """The app's own reply to small talk (INBOX 741), never echoing the last
     three replies (the owner: "can it have more varied responses??")."""
@@ -829,7 +836,7 @@ def _social_reply(req: _StreamRequest, prepared: dict) -> str:
         return hello
     if composer_social.missed(req.question, kind, last):
         return _repair_reply(req, last, seed)
-    if kind == "joke" and (joke := _saved_joke_reply(req, seed)):
+    if kind == "joke" and (joke := _joke_reply(req, seed)):
         return joke
     said = composer_smalltalk.social(
         composer_social.heard(req.question, kind, last),
