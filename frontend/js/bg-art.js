@@ -303,10 +303,73 @@
   // An array of doubles hands back a fresh box on every read that goes to a
   // canvas call; one that holds objects (the `null` first element makes it
   // so) hands back the box already there, and the call allocates nothing.
+  // Measured in the constellation: 10 KB of a frame's 12, at 4x CPU throttle.
   function bgBoxed(values) {
     const out = [null];
     for (let i = 0; i < values.length; i++) out[i] = values[i];
     return out;
+  }
+
+  // One organism's neighbour sums into `acc`: separation (0, 1), and over
+  // its own species within 75 pixels alignment (2, 3), cohesion (4, 5) and
+  // the count (6). The sums live in one typed array: a double accumulated
+  // across a loop and a branch was boxed into a fresh heap number on every
+  // pass (measured, 320 KB/s at 4x).
+  function bgNeighbourSums(acc, grid, i, X, Y, VX, VY, SP, species) {
+    const cols = grid.cols, st = grid.start, items = grid.items;
+    const x = X[i], y = Y[i], size = species[SP[i]].size;
+    acc.fill(0);
+    const c = grid.cellAt(x, y);
+    const cx = c % cols, cy = (c - cx) / cols;
+    for (let oy = -1; oy <= 1; oy++) {
+      const ry = cy + oy;
+      if (ry < 0 || ry >= grid.rows) continue;
+      for (let ox = -1; ox <= 1; ox++) {
+        const rx = cx + ox;
+        if (rx < 0 || rx >= cols) continue;
+        const cell = ry * cols + rx;
+        for (let k = st[cell]; k < st[cell + 1]; k++) {
+          const o = items[k];
+          if (o === i) continue;
+          const ex = x - X[o], ey = y - Y[o];
+          const d2 = ex * ex + ey * ey;
+          const room = (size + species[SP[o]].size) * 2.2;
+          if (d2 > 0 && d2 < room * room) {
+            const d = Math.sqrt(d2);
+            acc[0] += (ex / d) * (room - d) / room;
+            acc[1] += (ey / d) * (room - d) / room;
+          }
+          if (SP[o] === SP[i] && d2 < 5625) {
+            acc[2] += VX[o]; acc[3] += VY[o]; acc[4] += X[o]; acc[5] += Y[o]; acc[6]++;
+          }
+        }
+      }
+    }
+  }
+
+  // A layer's links, `ns` segments in `seg` with their strength buckets in
+  // `segB`: counted, then placed, so each bucket is one path over its own run
+  // and not a pass over them all. Line ends are indexes into `pos` and the
+  // strengths entries of `alphas`, numbers boxed once (see bgBoxed).
+  function bgStrokeLinks(g, seg, segB, ns, segAt, bStart, bFill, pos, alphas) {
+    const buckets = bFill.length;
+    bStart.fill(0);
+    for (let s = 0; s < ns; s++) bStart[segB[s] + 1]++;
+    for (let b = 0; b < buckets; b++) bStart[b + 1] += bStart[b];
+    for (let b = 0; b < buckets; b++) bFill[b] = bStart[b];
+    for (let s = 0; s < ns; s++) segAt[bFill[segB[s]]++] = s;
+    for (let b = 0; b < buckets; b++) {
+      if (bStart[b] === bStart[b + 1]) continue;
+      g.beginPath();
+      for (let r = bStart[b]; r < bStart[b + 1]; r++) {
+        const o = segAt[r] * 4;
+        g.moveTo(pos[seg[o]], pos[seg[o + 1]]);
+        g.lineTo(pos[seg[o + 2]], pos[seg[o + 3]]);
+      }
+      g.globalAlpha = alphas[b];
+      g.stroke();
+    }
+    g.globalAlpha = 1;
   }
 
   function bgClamp(v, lo, hi) {
@@ -642,15 +705,10 @@
       // strength (0.5 + 0.5z), times 0.8 because a hard square of a given
       // alpha reads brighter than a soft dot of the same.
       const FAR_ALPHA = bgBoxed([0.335, 0.525, 0.715, 0.905].map((a) => a * 0.675 * 0.8));
-      // Alpha and line ends come from tables of numbers boxed once (see
-      // bgBoxed): a fractional number passed to a canvas call from a frame
-      // loop was a fresh heap number each time (10 KB of a frame's 12, at 4x
-      // CPU throttle, measured). Alpha in 1/128 steps and line ends in 1/8 of a
-      // pixel, both far under what the 8-bit canvas shows.
+      // Alpha in 1/128 steps and line ends in 1/8 pixel, boxed once (bgBoxed).
       const ALPHA_Q = 128, POS_Q = 8, POS_PAD = 10;
       const ALPHAS = bgBoxed(Array.from({ length: ALPHA_Q + 1 }, (_, i) => i / ALPHA_Q));
-      let POS = null;
-      let farFill = "", farStep = null;
+      let POS = null, farFill = "", farStep = null;
       const bStart = new Int32Array(BUCKETS + 1), bFill = new Int32Array(BUCKETS);
       let W = 0, H = 0, n = 0;
       let sx, sy, sjx, sjy, ssize, sph, stw, shue;
@@ -813,27 +871,9 @@
                 }
               }
             }
-            // The segments by strength: counted, then placed, so each bucket
-            // is one path over its own run and not a pass over them all.
-            bStart.fill(0);
-            for (let s = 0; s < ns; s++) bStart[segB[s] + 1]++;
-            for (let b = 0; b < BUCKETS; b++) bStart[b + 1] += bStart[b];
-            for (let b = 0; b < BUCKETS; b++) bFill[b] = bStart[b];
-            for (let s = 0; s < ns; s++) segAt[bFill[segB[s]]++] = s;
             g.lineWidth = L.width;
             g.strokeStyle = strokes[li];
-            for (let b = 0; b < BUCKETS; b++) {
-              if (bStart[b] === bStart[b + 1]) continue;
-              g.beginPath();
-              for (let r = bStart[b]; r < bStart[b + 1]; r++) {
-                const o = segAt[r] * 4;
-                g.moveTo(POS[seg[o]], POS[seg[o + 1]]);
-                g.lineTo(POS[seg[o + 2]], POS[seg[o + 3]]);
-              }
-              g.globalAlpha = strokeAlphas[li][b];
-              g.stroke();
-            }
-            g.globalAlpha = 1;
+            bgStrokeLinks(g, seg, segB, ns, segAt, bStart, bFill, POS, strokeAlphas[li]);
           }
           // Stars, far to near. The far layer, the most numerous and each
           // under two pixels across, is squares in one path per twinkle step
@@ -1404,36 +1444,7 @@
         for (let i = 0; i < count; i++) {
           const sp = species[SP[i]];
           const x = X[i], y = Y[i];
-          // The neighbour sums live in one typed array: a double that is
-          // accumulated across a loop and a branch was boxed into a fresh
-          // heap number on every pass (measured, 320 KB/s at 4x).
-          ACC.fill(0);
-          const c = grid.cellAt(x, y);
-          const cx = c % cols, cy = (c - cx) / cols;
-          for (let oy = -1; oy <= 1; oy++) {
-            const ry = cy + oy;
-            if (ry < 0 || ry >= grid.rows) continue;
-            for (let ox = -1; ox <= 1; ox++) {
-              const rx = cx + ox;
-              if (rx < 0 || rx >= cols) continue;
-              const cell = ry * cols + rx;
-              for (let k = st[cell]; k < st[cell + 1]; k++) {
-                const o = items[k];
-                if (o === i) continue;
-                const ex = x - X[o], ey = y - Y[o];
-                const d2 = ex * ex + ey * ey;
-                const room = (sp.size + species[SP[o]].size) * 2.2;
-                if (d2 > 0 && d2 < room * room) {
-                  const d = Math.sqrt(d2);
-                  ACC[0] += (ex / d) * (room - d) / room;
-                  ACC[1] += (ey / d) * (room - d) / room;
-                }
-                if (SP[o] === SP[i] && d2 < 5625) {
-                  ACC[2] += VX[o]; ACC[3] += VY[o]; ACC[4] += X[o]; ACC[5] += Y[o]; ACC[6]++;
-                }
-              }
-            }
-          }
+          bgNeighbourSums(ACC, grid, i, X, Y, VX, VY, SP, species);
           const sepX = ACC[0], sepY = ACC[1], aliX = ACC[2], aliY = ACC[3], cohX = ACC[4], cohY = ACC[5], mates = ACC[6];
           let dx = 0, dy = 0;
           switch (sp.move) {

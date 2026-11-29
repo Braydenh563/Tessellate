@@ -2,9 +2,9 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9124, frontend ids 2860, CSS sections 531, backend routes 754, backend modules 11664, test files 3067, tests 24057, plan headings 692, app scripts 30, boot scripts 39, script files 421.
+Counts: frontend functions 9127, frontend ids 2860, CSS sections 531, backend routes 754, backend modules 11664, test files 3067, tests 24057, plan headings 692, app scripts 30, boot scripts 39, script files 421.
 
-## Frontend functions (9124)
+## Frontend functions (9127)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2556,49 +2556,51 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `spaceDeleteNeedsName` | frontend/js/batch-space.js:95 |
 | `spaceDeleteSubmit` | frontend/js/batch-space.js:153 |
 
-### frontend/js/bg-art.js (40)
+### frontend/js/bg-art.js (42)
 
 | Name | File:line |
 |---|---|
-| `bgArtApplyPause` | frontend/js/bg-art.js:2441 |
-| `bgArtCalm` | frontend/js/bg-art.js:2398 |
-| `bgArtCovered` | frontend/js/bg-art.js:2516 |
-| `bgArtFrameRate` | frontend/js/bg-art.js:2402 |
-| `bgArtFreeze` | frontend/js/bg-art.js:2466 |
-| `bgArtGenome` | frontend/js/bg-art.js:370 |
-| `bgArtHalt` | frontend/js/bg-art.js:2564 |
-| `bgArtMountStill` | frontend/js/bg-art.js:2610 |
-| `bgArtPreview` | frontend/js/bg-art.js:2820 |
-| `bgArtRetire` | frontend/js/bg-art.js:2554 |
-| `bgArtRun` | frontend/js/bg-art.js:2626 |
-| `bgArtSeedOf` | frontend/js/bg-art.js:394 |
-| `bgArtSeedStale` | frontend/js/bg-art.js:2346 |
-| `bgArtSeedText` | frontend/js/bg-art.js:431 |
-| `bgArtShouldFreeze` | frontend/js/bg-art.js:2376 |
-| `bgArtSpeciesName` | frontend/js/bg-art.js:419 |
-| `bgArtStrainCount` | frontend/js/bg-art.js:425 |
-| `bgArtStrains` | frontend/js/bg-art.js:403 |
-| `bgArtSurface` | frontend/js/bg-art.js:2419 |
-| `bgArtThaw` | frontend/js/bg-art.js:2501 |
-| `bgArtTier` | frontend/js/bg-art.js:2809 |
-| `bgArtWatch` | frontend/js/bg-art.js:2536 |
-| `bgBoxed` | frontend/js/bg-art.js:306 |
+| `bgArtApplyPause` | frontend/js/bg-art.js:2452 |
+| `bgArtCalm` | frontend/js/bg-art.js:2409 |
+| `bgArtCovered` | frontend/js/bg-art.js:2527 |
+| `bgArtFrameRate` | frontend/js/bg-art.js:2413 |
+| `bgArtFreeze` | frontend/js/bg-art.js:2477 |
+| `bgArtGenome` | frontend/js/bg-art.js:433 |
+| `bgArtHalt` | frontend/js/bg-art.js:2575 |
+| `bgArtMountStill` | frontend/js/bg-art.js:2621 |
+| `bgArtPreview` | frontend/js/bg-art.js:2831 |
+| `bgArtRetire` | frontend/js/bg-art.js:2565 |
+| `bgArtRun` | frontend/js/bg-art.js:2637 |
+| `bgArtSeedOf` | frontend/js/bg-art.js:457 |
+| `bgArtSeedStale` | frontend/js/bg-art.js:2357 |
+| `bgArtSeedText` | frontend/js/bg-art.js:494 |
+| `bgArtShouldFreeze` | frontend/js/bg-art.js:2387 |
+| `bgArtSpeciesName` | frontend/js/bg-art.js:482 |
+| `bgArtStrainCount` | frontend/js/bg-art.js:488 |
+| `bgArtStrains` | frontend/js/bg-art.js:466 |
+| `bgArtSurface` | frontend/js/bg-art.js:2430 |
+| `bgArtThaw` | frontend/js/bg-art.js:2512 |
+| `bgArtTier` | frontend/js/bg-art.js:2820 |
+| `bgArtWatch` | frontend/js/bg-art.js:2547 |
+| `bgBoxed` | frontend/js/bg-art.js:307 |
 | `bgCapRgb` | frontend/js/bg-art.js:75 |
-| `bgClamp` | frontend/js/bg-art.js:312 |
+| `bgClamp` | frontend/js/bg-art.js:375 |
 | `bgColourHue` | frontend/js/bg-art.js:250 |
 | `bgFbmRow` | frontend/js/bg-art.js:174 |
 | `bgFlow` | frontend/js/bg-art.js:118 |
 | `bgFlowFill` | frontend/js/bg-art.js:135 |
 | `bgGlowSprite` | frontend/js/bg-art.js:290 |
-| `bgGrid` | frontend/js/bg-art.js:331 |
+| `bgGrid` | frontend/js/bg-art.js:394 |
 | `bgHash2` | frontend/js/bg-art.js:153 |
 | `bgHslToRgb` | frontend/js/bg-art.js:229 |
 | `bgHsla` | frontend/js/bg-art.js:98 |
 | `bgLattice` | frontend/js/bg-art.js:162 |
+| `bgNeighbourSums` | frontend/js/bg-art.js:318 |
 | `bgP5Rgba` | frontend/js/bg-art.js:209 |
 | `bgRand` | frontend/js/bg-art.js:199 |
-| `bgRandom` | frontend/js/bg-art.js:317 |
+| `bgRandom` | frontend/js/bg-art.js:380 |
 | `bgSprite` | frontend/js/bg-art.js:277 |
+| `bgStrokeLinks` | frontend/js/bg-art.js:354 |
 | `bgTurnBack` | frontend/js/bg-art.js:194 |
 
 ### frontend/js/board-embed.js (1)
@@ -8067,14 +8069,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `settingsNavFollow` | frontend/js/settings-find.js:469 |
 | `settingsPaneTitleHead` | frontend/js/settings-find.js:419 |
 
-### frontend/js/settings-health.js (4)
+### frontend/js/settings-health.js (5)
 
 | Name | File:line |
 |---|---|
 | `renderHealthBlock` | frontend/js/settings-health.js:4 |
-| `renderSamplingRows` | frontend/js/settings-health.js:259 |
-| `scheduleSamplingSave` | frontend/js/settings-health.js:241 |
-| `timeBudgets` | frontend/js/settings-health.js:433 |
+| `renderLatencyAndBudgets` | frontend/js/settings-health.js:229 |
+| `renderSamplingRows` | frontend/js/settings-health.js:265 |
+| `scheduleSamplingSave` | frontend/js/settings-health.js:247 |
+| `timeBudgets` | frontend/js/settings-health.js:439 |
 
 ### frontend/js/settings-models.js (34)
 
@@ -19475,8 +19478,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:2754 |
-| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:2906 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:2752 |
+| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:2904 |
 
 ### src/tessellate/ai/help_words.py (3)
 

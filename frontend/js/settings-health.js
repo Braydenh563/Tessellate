@@ -221,6 +221,12 @@
         search.textContent = `${kinds.length ? kinds.join(" \u00b7 ") : "nothing indexed yet"} \u00b7 ${vectors}`;
       }
     }
+    renderLatencyAndBudgets(latency, health);
+  }
+
+  // The jobs' typical and slow times, and the speed budgets' Time it button
+  // (wired once).
+  function renderLatencyAndBudgets(latency, health) {
     if (latency) {
       const secs = (ms) => `${(ms / 1000).toFixed(ms >= 10000 ? 0 : 1)}s`;
       const rows = Object.entries(health.latency_ms_by_kind || {})

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- CI red on PR 227: the constellation's link strokes and the microbes' neighbour sums move to top-level helpers (`bgStrokeLinks`, `bgNeighbourSums`), Settings' latency row to its own function, so no JS function passes its seed; help_topics_more back under its cap.
 - CodeQL's first full run on PR 227 (20 threads): an import batch folder is the one listed on disk, never built from the request's id; batch files close through one ExitStack; unused imports and globals gone; the PDF test's RC4 key is named `opener`.
 - Security: locking the private spaces or signing out now waits for a background step that has a plain copy open (a whisper segment, diarize) to end, then removes the copy, so no open handle outlives the lock (T28, owner 2026-11-29).
 - Security: board thumbnails refuse to write before the data folder is set (they fell back to the working folder), and SECURITY.md T28 states the plain-copy bound as the end of the current step (PR 227 review).

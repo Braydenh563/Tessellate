@@ -489,7 +489,11 @@ def test_microbes_step_boxes_no_numbers_per_organism():
     assert "const ACC = new Float64Array(" in body
     for line in step.splitlines():
         assert not re.search(r"\bnew \w+|\.map\(|\.slice\(|\[\.\.\.|Array\.from|\.filter\(", line), line
-    assert "let sepX" not in step and "ACC.fill(0)" in step
+    # The neighbour sums moved to a top-level helper (the function size cap).
+    assert "let sepX" not in step and "bgNeighbourSums(ACC, grid, i," in step
+    helper = BG_ART.read_text(encoding="utf-8")
+    helper = helper[helper.index("function bgNeighbourSums(") : helper.index("function bgStrokeLinks(")]
+    assert "acc.fill(0)" in helper and "let sep" not in helper
 
 
 _CONSTELLATION_SCRIPT = r"""
@@ -538,5 +542,10 @@ def test_constellation_hands_the_canvas_boxed_numbers_inside_its_bounds(tmp_path
     assert out["bad"] == [] and out["ends"] > 1000 and out["alphas"] > 1000, out
     frame = _chunks()["constellation"]
     frame = frame[frame.index("      frame(t) {") :]
-    assert "g.moveTo(POS[seg[o]], POS[seg[o + 1]])" in frame and "g.globalAlpha = ALPHAS[" in frame
+    # The link strokes moved to a top-level helper (the function size cap).
+    assert "bgStrokeLinks(g, seg, segB, ns, segAt, bStart, bFill, POS, strokeAlphas[li])" in frame
+    assert "g.globalAlpha = ALPHAS[" in frame
+    links = BG_ART.read_text(encoding="utf-8")
+    links = links[links.index("function bgStrokeLinks(") : links.index("function bgClamp(")]
+    assert "g.moveTo(pos[seg[o]], pos[seg[o + 1]])" in links and "g.globalAlpha = alphas[b]" in links
     assert "g.globalAlpha = base * tw" not in frame and "g.moveTo(seg[" not in frame
