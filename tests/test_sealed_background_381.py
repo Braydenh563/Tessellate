@@ -12,6 +12,7 @@ transcriber: faster-whisper is not installed here (CLAUDE.md 4).
 from __future__ import annotations
 
 import threading
+from pathlib import Path
 
 import pytest
 
@@ -69,7 +70,7 @@ def test_a_sealed_recording_is_transcribed_in_the_background_and_kept_sealed(sig
     heard = []
 
     def fake(path, model_size="base"):
-        heard.append(open(path, "rb").read())
+        heard.append(Path(path).read_bytes())
         yield from SEGMENTS
 
     monkeypatch.setattr(voice, "whisper_available", lambda: True)
@@ -293,10 +294,12 @@ def test_a_private_run_is_never_named_by_the_model_nor_reads_the_meeting_note(si
 
 
 def test_the_watcher_removes_the_plain_copy_during_a_long_step(signed_in, monkeypatch):
-    """Finding 3: a lock in the middle of one long step (a long whisper
-    segment) removes the plain copy at the watcher's next look, without the
-    step ending, and the run fails closed. Each look is a tick the test
-    gives, never a real sleep."""
+    """Finding 3: a door that shuts in the middle of one long step without a
+    lock (the idle timeout, which never waits: an explicit lock waits for the
+    step, `test_a_lock_waits_for_a_step_holding_the_plain_copy_then_removes_it`)
+    removes the plain copy at the watcher's next look, without the step
+    ending, and the run fails closed. Each look is a tick the test gives,
+    never a real sleep."""
     import queue
 
     client = signed_in
@@ -326,7 +329,8 @@ def test_the_watcher_removes_the_plain_copy_during_a_long_step(signed_in, monkey
     ticks.release()  # a look while the space is open: the copy stays
     looked.get(timeout=5)
     assert len(_left_in_tmp()) == 1
-    spacelock.close_all()
+    with spacelock._lock:
+        spacelock._opened.clear()  # the idle timeout: no hook has run yet
     ticks.release()
     looked.get(timeout=5)  # the look that saw the door shut has finished
     assert _left_in_tmp() == []
@@ -335,6 +339,52 @@ def test_the_watcher_removes_the_plain_copy_during_a_long_step(signed_in, monkey
     ticks.release()  # the watcher's last wait sees the block has ended
     assert seen == [[]]
     _failed_closed(recordings.transcription_of(rid), rid)
+
+
+def test_a_lock_waits_for_a_step_holding_the_plain_copy_then_removes_it(signed_in, monkeypatch):
+    """T28, owner 2026-11-29: an open handle reads the plain bytes after the
+    name is gone, so the lock must not answer while a step still holds the
+    copy open. It waits for that step, the run then fails closed at its next
+    check, and no plain file is left."""
+    client = signed_in
+    in_step, go_on, read_after = threading.Event(), threading.Event(), []
+
+    def holds_it_open(path, model_size="base"):
+        with open(path, "rb") as handle:
+            in_step.set()
+            go_on.wait(5)
+            read_after.append(handle.read())
+        yield SEGMENTS[0]
+        yield SEGMENTS[1]
+
+    monkeypatch.setattr(voice, "whisper_available", lambda: True)
+    monkeypatch.setattr(voice, "iter_segments", holds_it_open)
+    rid = _recording(client)
+    started = client.post(f"/recordings/{rid}/transcribe/start", headers=client.space)
+    assert started.status_code == 202, started.text
+    assert in_step.wait(5)
+    answered = []
+    locker = threading.Thread(target=lambda: answered.append(spacelock.close_for(client.headers["X-Auth-Token"])))
+    locker.start()
+    locker.join(0.3)
+    assert locker.is_alive() and answered == []  # the step still holds the copy: the lock waits
+    go_on.set()
+    locker.join(5)
+    assert not locker.is_alive() and answered == [None]
+    assert _left_in_tmp() == []  # gone by the time the lock answered
+    assert recordings.wait_transcription(rid, 5)
+    run = recordings.transcription_of(rid)
+    assert run["state"] == "failed" and run.get("error") == sealed_files.BACKGROUND_LOCKED_DETAIL
+    assert _raw_segments(rid) in (None, "", "[]")
+
+
+def test_the_idle_timeout_never_waits_inside_a_request(signed_in, monkeypatch):
+    """The idle timeout is found by `is_open`, which any request (an async
+    one too) may call: it marks the read shut and removes the copy, never waits."""
+    calls = []
+    monkeypatch.setattr(sealed_files, "end_readers", lambda tokens, wait=True: calls.append(wait))
+    sealed_files.end_readers_now(["t"])
+    assert calls == [False]
 
 
 def test_a_sealed_recording_outside_a_private_space_is_refused_up_front(signed_in, monkeypatch):
@@ -403,12 +453,24 @@ def test_signing_out_mid_run_fails_it_closed(signed_in, monkeypatch):
     client = signed_in
     token = client.headers["X-Auth-Token"]
 
+    answered = []
+
     def sign_out():
-        got = client.post("/auth/lock")
-        assert got.status_code == 200, got.text
-        assert not vault.is_granted(token)
+        # From another thread, as a person's request is: the sign-out waits for
+        # this step to let go of the plain copy (T28), so the step cannot wait for it.
+        def press():
+            answered.append(client.post("/auth/lock").status_code)
+
+        signer = threading.Thread(target=press)
+        signer.start()
+        signer.join(0.2)
+        answered.append(signer)
 
     rid, run, pulled = _three_lines_shut_after_one(client, monkeypatch, sign_out)
+    signer = next(a for a in answered if isinstance(a, threading.Thread))
+    signer.join(5)
+    assert 200 in answered
+    assert not vault.is_granted(token)
     assert pulled == [0, 1]
     _failed_closed(run, rid)
 
