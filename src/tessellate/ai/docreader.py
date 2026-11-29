@@ -74,7 +74,6 @@ def read_document_and_store(attachment_id: int) -> str | None:
 
 
 def _read_and_store(attachment_id: int, handed: tuple[str, str] | None) -> str | None:
-    from tessellate.ai import captioning
     from tessellate.core import deps
     from tessellate.core.database import Attachment
 
@@ -88,14 +87,8 @@ def _read_and_store(attachment_id: int, handed: tuple[str, str] | None) -> str |
         # file from paying for a model call to produce what is already there.
         if row.ocr_text and row.caption:
             return row.caption
-        #: A `stored_name` reaches here through a database round trip. A name
-        #: that escapes the uploads directory is a bug or an attack, and a
-        #: background pass is not the place to act on either, so it declines
-        #: and says so once.
-        try:
-            path = paths.contained(deps.get_config().uploads_dir, row.stored_name or "")
-        except paths.OutsideFolder:
-            logger.warning("refusing to read an attachment outside the uploads directory")
+        path = _uploads_path(row)
+        if path is None:
             return None
         if sealed_files.wanted(session, row.workspace_id):
             _read_private(session, row, path, handed)
@@ -111,40 +104,62 @@ def _read_and_store(attachment_id: int, handed: tuple[str, str] | None) -> str |
 
         if row.caption:
             return row.caption
-        readable = (row.ocr_text or "").strip()
-        if not readable:
-            return None
-        jobs.check_stop()  # Stop pressed after the text was kept, before the model call
-        ollama = deps.get_ollama()
-        if not ollama.is_running():
-            # Not a failure worth logging on every upload: a notebook with no
-            # model running would fill the log with the same expected line.
-            return None
-        try:
-            models = deps.get_model_manager()
-            described = captioning.describe_document(readable, models, ollama)
-        except Exception:
-            logger.info("could not describe %s", row.filename, exc_info=True)
-            return None
-        if not described:
-            return None
-        #: **Written only if the field is still empty when the answer lands.**
-        #: The model call takes seconds, and a description typed in that time
-        #: was overwritten by the late automatic one (caught by CI, where the
-        #: upload's own background read raced the test's hand-written value).
-        #: The check has to be in the write itself: reading the row again
-        #: first would leave the same race a step narrower.
-        wrote = _fill_if_empty(
-            session,
-            Attachment,
-            attachment_id,
-            "caption",
-            described,
-            caption_model=models.utility_model(),
-            caption_edited=False,
-        )
-        session.refresh(row)
-        return described if wrote else row.caption
+        return _describe_and_store(session, row, attachment_id)
+
+
+def _uploads_path(row) -> Path | None:  # noqa: ANN001
+    from tessellate.core import deps
+
+    #: A `stored_name` reaches here through a database round trip. A name
+    #: that escapes the uploads directory is a bug or an attack, and a
+    #: background pass is not the place to act on either, so it declines
+    #: and says so once.
+    try:
+        return paths.contained(deps.get_config().uploads_dir, row.stored_name or "")
+    except paths.OutsideFolder:
+        logger.warning("refusing to read an attachment outside the uploads directory")
+        return None
+
+
+def _describe_and_store(session, row, attachment_id: int) -> str | None:  # noqa: ANN001
+    from tessellate.ai import captioning
+    from tessellate.core import deps
+    from tessellate.core.database import Attachment
+
+    readable = (row.ocr_text or "").strip()
+    if not readable:
+        return None
+    jobs.check_stop()  # Stop pressed after the text was kept, before the model call
+    ollama = deps.get_ollama()
+    if not ollama.is_running():
+        # Not a failure worth logging on every upload: a notebook with no
+        # model running would fill the log with the same expected line.
+        return None
+    try:
+        models = deps.get_model_manager()
+        described = captioning.describe_document(readable, models, ollama)
+    except Exception:
+        logger.info("could not describe %s", row.filename, exc_info=True)
+        return None
+    if not described:
+        return None
+    #: **Written only if the field is still empty when the answer lands.**
+    #: The model call takes seconds, and a description typed in that time
+    #: was overwritten by the late automatic one (caught by CI, where the
+    #: upload's own background read raced the test's hand-written value).
+    #: The check has to be in the write itself: reading the row again
+    #: first would leave the same race a step narrower.
+    wrote = _fill_if_empty(
+        session,
+        Attachment,
+        attachment_id,
+        "caption",
+        described,
+        caption_model=models.utility_model(),
+        caption_edited=False,
+    )
+    session.refresh(row)
+    return described if wrote else row.caption
 
 
 def _extract(path: Path, filename: str | None) -> str:

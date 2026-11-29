@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12617, test files 3399, tests 25621, plan headings 697, app scripts 33, boot scripts 42, script files 438.
+Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12622, test files 3401, tests 25643, plan headings 697, app scripts 33, boot scripts 42, script files 438.
 
 ## Frontend functions (9322)
 
@@ -15807,7 +15807,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12617)
+## Backend modules (12622)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19599,18 +19599,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `speaker_count` | src/tessellate/ai/diarize.py:153 |
 | `voice_labels` | src/tessellate/ai/diarize.py:122 |
 
-### src/tessellate/ai/docreader.py (8)
+### src/tessellate/ai/docreader.py (10)
 
 | Name | File:line |
 |---|---|
-| `_extract` | src/tessellate/ai/docreader.py:150 |
-| `_fill_if_empty` | src/tessellate/ai/docreader.py:187 |
+| `_describe_and_store` | src/tessellate/ai/docreader.py:124 |
+| `_extract` | src/tessellate/ai/docreader.py:165 |
+| `_fill_if_empty` | src/tessellate/ai/docreader.py:202 |
 | `_read_and_store` | src/tessellate/ai/docreader.py:76 |
-| `_read_private` | src/tessellate/ai/docreader.py:163 |
-| `_space_of` | src/tessellate/ai/docreader.py:214 |
+| `_read_private` | src/tessellate/ai/docreader.py:178 |
+| `_space_of` | src/tessellate/ai/docreader.py:229 |
+| `_uploads_path` | src/tessellate/ai/docreader.py:110 |
 | `forget_sessions` | src/tessellate/ai/docreader.py:42 |
 | `read_document_and_store` | src/tessellate/ai/docreader.py:61 |
-| `read_in_background` | src/tessellate/ai/docreader.py:201 |
+| `read_in_background` | src/tessellate/ai/docreader.py:216 |
 
 ### src/tessellate/ai/drafter.py (18)
 
@@ -32033,15 +32035,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `stop_for_quit` | src/tessellate/search/searxng_manager.py:748 |
 | `stop_streaming` | src/tessellate/search/searxng_manager.py:171 |
 
-### src/tessellate/search/searxng_process.py (10)
+### src/tessellate/search/searxng_process.py (13)
 
 | Name | File:line |
 |---|---|
 | `_alive` | src/tessellate/search/searxng_process.py:89 |
 | `_alive_windows` | src/tessellate/search/searxng_process.py:61 |
+| `_every_port_taken` | src/tessellate/search/searxng_process.py:247 |
+| `_never_answered` | src/tessellate/search/searxng_process.py:263 |
 | `_read_pid` | src/tessellate/search/searxng_process.py:49 |
+| `_refuse_or_reuse` | src/tessellate/search/searxng_process.py:217 |
 | `_source_state` | src/tessellate/search/searxng_process.py:110 |
-| `_start_from_source` | src/tessellate/search/searxng_process.py:217 |
+| `_start_from_source` | src/tessellate/search/searxng_process.py:288 |
 | `_start_source` | src/tessellate/search/searxng_process.py:142 |
 | `_stop_source` | src/tessellate/search/searxng_process.py:197 |
 | `_terminate` | src/tessellate/search/searxng_process.py:103 |
@@ -32123,7 +32128,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25621)
+## Tests (25643)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32478,6 +32483,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_char_caption_media_errors.py | 5 |
 | tests/test_char_categories_ai_groups.py | 7 |
 | tests/test_char_count_notes.py | 5 |
+| tests/test_char_docreader_read_and_store.py | 12 |
 | tests/test_char_entity_page.py | 5 |
 | tests/test_char_execute_tool.py | 11 |
 | tests/test_char_extras_frozen_remove.py | 6 |
@@ -32487,6 +32493,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_char_map_candidates.py | 7 |
 | tests/test_char_mentions_routes.py | 11 |
 | tests/test_char_run_skill_validate.py | 6 |
+| tests/test_char_searxng_start_from_source.py | 10 |
 | tests/test_char_skill_absorb.py | 7 |
 | tests/test_char_static_precompressed.py | 5 |
 | tests/test_char_tidy_proposals.py | 6 |

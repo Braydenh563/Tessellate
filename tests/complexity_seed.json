@@ -1,5 +1,4 @@
 {
- "src/tessellate/ai/docreader.py::_read_and_store": 19,
  "src/tessellate/ai/skills.py::verify_spec": 19,
  "src/tessellate/ai/tools/documents.py::_get_document": 19,
  "src/tessellate/ai/tools/whiteboard.py::_add_map_node": 19,
@@ -16,6 +15,5 @@
  "src/tessellate/core/embedswitch.py::_swap": 19,
  "src/tessellate/core/ocr.py::extract_regions": 19,
  "src/tessellate/search/search_manager.py::graph_expansion": 19,
- "src/tessellate/search/searxng_process.py::_start_from_source": 20,
  "src/tessellate/search/websearch.py::_searxng_target": 18
 }
