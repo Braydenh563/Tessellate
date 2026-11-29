@@ -1,5 +1,5 @@
 - [ ] **L-chat-276** `chat` partly, M: Show a before-and-after comparison for every agent edit, accepted as a suggestion in chat and documents. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: the confirm card exists for destructive changes; no before-and-after comparison per edit. Verify in code first.
-- [ ] **L-chat-277** `chat` partly, M: Choose the model by task complexity, not only by caller. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: routing is by caller. Verify in code first.
+- [ ] **L-chat-280** `chat` partly, M: Choose the model by task complexity, not only by caller. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: routing is by caller. Verify in code first.
 # LEDGER: every open item outside the plans and BACKLOG
 
 The one place for open work (INBOX 1784). Plans hold their own open phases and design; BACKLOG holds the not-now list; everything else open is a row here. An agent or session that finds new open work appends a row to its plan's section (next free L number, plan tag, status, size, source, evidence); a row built is ticked and moved to HISTORY at that step boundary (`tests/test_ledger.py`).
@@ -15,11 +15,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
+| ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 130 | 169 | 55 | 0 | 69 | 354 |
+| world-class | 130 | 170 | 54 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 171 | 58 | 0 | 70 | 359 |
+| all | 130 | 173 | 57 | 0 | 70 | 360 |
 
 ## graph
 
@@ -36,8 +36,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-206** `ui-modernisation` open, M: Atlas idle CPU: what flips the process into the ~310 ms/s mode. From hub 2026-11-29, #224 companion_idle_cpu. Evidence: Atlas idle main-thread CPU is bimodal in one state: about 100 to 150 ms/s or about 310 ms/s over off (12 samples trace off: 86 to 169; 20 a side A/B: IQR 115 to 290). Not explained: playState is steady (44 running, 64 paused saccade holds), no rest, scroll or lite hold, layouts 10 a second either way. Root-cause with a long-task and style-recalc-source trace in each mode; if CI's E2E still hits it with trace off, this is that work. Options measured in INBOX 2026-11-29. Bounded try 2026-11-29 (trace, UpdateLayoutTree elementCount, #nm-buddy atlas, 10 s idle): one mood write on the figure box restyles 485 elements, 12.4 ms (four writes, four 485s; box 926 elements in 26 layer svgs, rules rooted at .atl-figure-box and .nm-atlas), which is already the smallest ancestor that holds every rule that reads it; custom properties on it would invalidate the same subtree (inherited). Idle itself: 8.3 recalcs/s, 473 elements/s, 15.1 ms/s total, median recalc 40 elements (a second run 2.6/s, 35 elements/s, 2.0 ms/s), so the 100 to 310 ms/s is not style recalc and a mood restyle is not it. No code change, so no pixel-diff or A/B run. Next: a CPU profile (Profiler or long-task attribution) of the 310 ms/s mode, not recalc counting. Left open.
+- [ ] **L-ui-modernisation-206** `ui-modernisation` open, M: Atlas idle CPU: what flips the process into the ~310 ms/s mode. From hub 2026-11-29, #224 companion_idle_cpu. Evidence: Atlas idle main-thread CPU is bimodal in one state: about 100 to 150 ms/s or about 310 ms/s over off (12 samples trace off: 86 to 169; 20 a side A/B: IQR 115 to 290). Not explained: playState is steady (44 running, 64 paused saccade holds), no rest, scroll or lite hold, layouts 10 a second either way. Root-cause with a long-task and style-recalc-source trace in each mode; if CI's E2E still hits it with trace off, this is that work. Options measured in INBOX 2026-11-29.
 - [ ] **L-ui-modernisation-207** `ui-modernisation` open, M: Companion act cut: seeded 50-cut pin fails on slow acts (stretch). From companionblend red, #224. Evidence: Under CPU load the sweep's red was (1) the empty atl-arm-probe group read as a part (18px a frame at a cut, never drawn) and (2) performance.now() gaps instead of the rAF timestamp; both fixed in companionblend.js. Left: CUTS=50 SEED=2/3 (seeded, 20 to 95 percent of the act) still BAD with no load: stretch cut at 0.47 moves the drawn arm 3px/frame (cut 0.185 vs run 0.068) and stretch at 0.35 reads 0.447 on the cut frame itself; the rig is capped at 200 deg/s so it is cap-speed return, not a pose reset, but the ratio rule cannot tell; needs an acceleration or velocity-continuity check. Default CUTS=0 until then.
+- [ ] **L-ui-modernisation-242** `ui-modernisation` open, S: Add a buddy option to the ui-sweeps boot so the 4x lag probes draw Atlas. From worker report 2026-11-29, 4x lag harness. Evidence: scratchpad lag4x.js and tail4x.js build no buddy below 1280 wide (#nm-buddy absent), so a 4x probe at a phone or 800 wide measures the page without Atlas; the profile needs a 1280x800 viewport and prefs avatar-buddy atlas set directly. Fold into scratchpad/ui-sweeps/lib.js boot (a buddy option) or a lag.js sweep
 
 ## timeline
 
@@ -218,7 +219,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L683** `world-class` partly, M: D4 --durations=0 needs one CI run (hardware-only CI); D3 slow tests true-deferred. From ledger-1112 O28.
 - [ ] **L684** `world-class` partly, M: D12 (500-note hover p50 83 ms) and D14 (redraw only while moving) owner-call tracked in plans. From ledger-1112 O30.
 - [ ] **L685** `world-class` partly, M: D18 server-side trim needs an owner call (O32: container writer, keep raw audio); boot CSS measured per sheet (`bootcsscov.js`): `nm-buddy`/`nm-atlas` moves are a cascade-order design call; sweeps `toursteps.js`, `tourdim.js`, `tour.js` read tour globals now inside tour.js's IIFE and stop on ReferenceError (walk the tour with `openTour()`). From ledger-1112 X16.
-- [ ] **L686** `world-class` partly, M: Finish INBOX 1748: one optional-package notice recipe for every package (dismissable, back after an uninstall), Q10, Q11 (30 s cache reset on the model coming up), Q25 first-run calibration step, row 22 drafts pick-up. From INBOX 1748. Evidence: Verify each part in code first; built parts move to HISTORY
 - [ ] **L687** `world-class` partly, L: MCP: add HTTP transport and restricted token/URL setup, drop embedder load at startup, decide trust model. From OPEN.md:723; OPEN.md:1007; INBOX.md:904 B52. Evidence: Resources and prompts built (mcp_server.py:28-30,173); embedder load and stdio-only not confirmed changed
 - [ ] **L688** `world-class` partly, L: Finish the rest of the architecture audit (ARCH-04/13/16/22/10/25). From OPEN.md:1936; OPEN.md:3255. Evidence: HISTORY.md:46642 notes list follows X-Next-Cursor; other items unverified
 - [ ] **L689** `world-class` partly, L: Make filing against a never-answering model non-serial for a 20-note burst. From OPEN.md:1715. Evidence: Commit c26b090b4/902ffcbcc: late answer replaces stand-in, wait is a preference; serial burst of 20 not shown fixed
@@ -267,6 +267,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-392** `world-class` open, M: The Library, Documents and Media selection bars still have only Open, Restore and Delete: no tag, category or property for what they hold (decision 65's 'every list'). From L-world-class-128, 2026-11-14. Evidence: index.html #library-selectbar, #library-docs-selectbar, #library-media-selectbar; the Notes and Timeline bars share fillBatchMore (skills.js), which has Set a property since L-world-class-128
 - [ ] **L-world-class-393** `world-class` open, M: Documents and Media selection bars: a document and a file carry no tags, category or properties (no column on `Document` or the file table), so decision 65's 'every list' needs those fields before their bars can set them; the Library bar sets all three for the notes ticked since L-world-class-392. From L-world-class-392, 2026-11-14. Evidence: database.py:1744 (Document: title, content, file_type, no tags); index.html #library-docs-selectbar, #library-media-selectbar
 - [ ] **L-world-class-394** `world-class` open, S: On a 360x740 phone, opening Settings with no meaning-search model shows the 'Search by meaning needs a one-time download of about 130 MB' toast at 341x173px (top 503, bottom 676), still up after 10 s, over the lower quarter of every section until dismissed. From L-world-class-177, 2026-11-14. Evidence: scratchpad/ui-sweeps/settings-phone-177.js before its toast removal line; 0 bad with the toast gone
+- [ ] **L-world-class-771** `world-class` open, M: Atlas costs 9 frames a second at 4x in native style and paint, not script. From UI_MODERNISATION_PLAN 1657, 4x profile 2026-11-29. Evidence: Atlas out and walking at 4x: page draws 22.9 fps (31.9 with no buddy, 60 at 1x), 88 percent of an 8 s CPU profile is (program) native style, layout and paint; every Atlas JS function together is under 3 percent. Reproduce: 1280 wide, prefs avatar-buddy atlas, CDP Profiler at 4x (scratchpad prof.js pattern)
 
 ## general
 

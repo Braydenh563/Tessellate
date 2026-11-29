@@ -101,3 +101,41 @@ def test_the_booking_pattern_is_linear_on_a_long_run_of_tabs():
     assert composer_empty._RESERVE.search("book\t" + "\t" * 50_000 + "!") is None  # noqa: SLF001
     assert composer_empty._RESERVE.search("i want to book two tickets")  # noqa: SLF001
     assert composer_empty._RESERVE.search("book a table")  # noqa: SLF001
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["what day does the bin lorry come", "which meeting room is booked for the board"],
+)
+def test_an_answer_never_rests_on_an_everyday_shared_word(client, notebook, question):  # noqa: F811
+    # L-chat-276: "come" met "plumber is coming" and "room" met the exam's "room B204"; each note shared one
+    # everyday word of a question about something else, and was quoted as the answer.
+    said = _ask(client, question, use_tools=False)["text"]
+    for note in ("plumber", "B204", "Nara", "Water every second", "Piranesi", "Agreed to cut", "Dr Patel"):
+        assert note not in said, said
+    assert "From your" not in said and "**Also" not in said, said
+
+
+def test_words_met_in_different_notes_are_a_coincidence_not_an_answer():
+    # Each shared word is a different note's ("day" the garden's, "come" the plumber's): no note holds two.
+    plumber = _view(7, "Landlord called back, plumber is coming thursday between 8 and 10", "Home")
+    garden = _view(1, "# Garden\n\nWater every second day.", "Home")
+    assert stray_match(["day", "bin", "lorry", "come"], [plumber, garden]) == ["bin", "lorry"]
+
+
+def test_two_words_met_in_one_note_are_not_a_coincidence():
+    # "repair man coming" over the plumber note: the synonym and the verb are one note's.
+    plumber = _view(7, "Landlord called back, plumber is coming thursday between 8 and 10", "Home")
+    garden = _view(1, "# Garden\n\nWater every second day.", "Home")
+    assert stray_match(["repair", "man", "coming"], [plumber, garden]) == []
+
+
+def test_a_kind_of_source_the_notebook_lacks_is_a_word_the_notes_do_not_say():
+    from tessellate.ai.composer_empty import _unmet_source
+    from tessellate.ai.composer_intent import Plan
+
+    plan = Plan(kind="ask", shape="fact", terms=["meeting", "room"], source_kind="board")
+    note = _view(1, "# Meeting with Priya\n\nAgreed to cut the referral feature.", "Work")
+    assert _unmet_source(plan, "which meeting room is booked for the board", [note]) == ["board"]
+    note.kind = "board"
+    assert _unmet_source(plan, "which meeting room is booked for the board", [note]) == []
