@@ -127,12 +127,14 @@
     return (a + b) * 0.5;
   }
 
-  // `bgFlow` for a run of seeds, written into an array: the same arithmetic, but a frame that asks for forty
-  // values one call at a time hands each call boxed doubles (the browser's mid tier did not inline it), where
-  // here nothing crosses a call but typed arrays and one time.
-  function bgFlowFill(out, seeds, add, t, count) {
-    for (let k = 0; k < count; k++) {
-      const x = seeds[k] + add;
+  // `bgFlow` for a run of points: out[i] = bgFlow(xs[i] + add, t), the same
+  // arithmetic with the loop inside one function. Called a point at a time
+  // from a frame loop, each call boxed its two arguments and its result into
+  // heap numbers (a style's whole 2 ms budget was 20 to 30 KB of that a
+  // frame); here nothing leaves the function but a store into `out`.
+  function bgFlowFill(out, xs, n, add, t) {
+    for (let k = 0; k < n; k++) {
+      const x = xs[k] + add;
       const u = x + t, v = x * 1.13 - t * 0.71 + 311;
       let i = Math.floor(u), f = u - i;
       f = f * f * (3 - 2 * f);
@@ -297,6 +299,16 @@
     });
   }
 
+  // The same numbers in an array that holds them as heap numbers, boxed once.
+  // An array of doubles hands back a fresh box on every read that goes to a
+  // canvas call; one that holds objects (the `null` first element makes it
+  // so) hands back the box already there, and the call allocates nothing.
+  function bgBoxed(values) {
+    const out = [null];
+    for (let i = 0; i < values.length; i++) out[i] = values[i];
+    return out;
+  }
+
   function bgClamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
   }
@@ -325,164 +337,25 @@
     const cellOf = new Int32Array(cap);
     return {
       cols, rows, start, items,
-      // The cell each point was indexed into by `build`: read back by index, so no coordinate is passed (a
-      // double argument is boxed on the heap when the call is not inlined).
-      cell: cellOf,
+      cellAt(x, y) {
+        const cx = bgClamp(Math.floor((x + 40) / cell), 0, cols - 1);
+        const cy = bgClamp(Math.floor((y + 40) / cell), 0, rows - 1);
+        return cy * cols + cx;
+      },
       // Index points `from..to` of `xs`/`ys` into the grid.
       build(xs, ys, from, to) {
         start.fill(0);
         for (let i = from; i < to; i++) {
-          // Written out, not a call: a call took its coordinates boxed.
-          let gx = Math.floor((xs[i] + 40) / cell), gy = Math.floor((ys[i] + 40) / cell);
-          gx = gx < 0 ? 0 : gx > cols - 1 ? cols - 1 : gx;
-          gy = gy < 0 ? 0 : gy > rows - 1 ? rows - 1 : gy;
-          const c = gy * cols + gx;
+          const c = this.cellAt(xs[i], ys[i]);
           cellOf[i] = c;
           start[c + 1]++;
         }
         for (let c = 0; c < cols * rows; c++) start[c + 1] += start[c];
-        for (let c = 0; c < cols * rows; c++) fill[c] = start[c];
+        fill.set(start.subarray(0, cols * rows));
         for (let i = from; i < to; i++) items[fill[cellOf[i]]++] = i;
       },
     };
   }
-
-  //: **Constellation links** (the star web): every pair of points `from..to` within `link` pixels, found through
-  //: the grid `build` filled, each written once (j > i) into `seg` (quarter-pixel ends) with its strength bucket in
-  //: `segB`; returns how many it wrote. Lifted out of the style's frame so that stays under the size cap.
-  function bgLinkSegments(grid, sx, sy, from, to, link, BUCKETS, seg, segB, segMax) {
-    const cols = grid.cols, st = grid.start, items = grid.items;
-    const reach2 = link * link;
-    let ns = 0;
-    for (let i = from; i < to && ns < segMax; i++) {
-      const c = grid.cell[i];
-      const cx = c % cols, cy = (c - cx) / cols;
-      for (let oy = -1; oy <= 1; oy++) {
-        const ry = cy + oy;
-        if (ry < 0 || ry >= grid.rows) continue;
-        for (let ox = -1; ox <= 1; ox++) {
-          const rx = cx + ox;
-          if (rx < 0 || rx >= cols) continue;
-          const cell = ry * cols + rx;
-          for (let k = st[cell]; k < st[cell + 1]; k++) {
-            const j = items[k];
-            if (j <= i) continue;
-            const dx = sx[j] - sx[i], dy = sy[j] - sy[i];
-            const d2 = dx * dx + dy * dy;
-            if (d2 >= reach2 || ns >= segMax) continue;
-            const o = ns * 4;
-            seg[o] = (sx[i] * 4) | 0; seg[o + 1] = (sy[i] * 4) | 0; seg[o + 2] = (sx[j] * 4) | 0; seg[o + 3] = (sy[j] * 4) | 0;
-            segB[ns] = Math.min(BUCKETS - 1, Math.floor((1 - Math.sqrt(d2) / link) * BUCKETS));
-            ns++;
-          }
-        }
-      }
-    }
-    return ns;
-  }
-
-  const BG_MICROBE_BLOB = new Float32Array(16); // the amoeba's outline, reused
-  // The microbes' bodies, drawn as vector paths batched per species: every
-  // organism of a species adds its outline to one path, which is filled
-  // and stroked once, then its organelles to a second and its flagella to
-  // a third. Each point is rotated by hand (`c`, `s`: the heading's cosine
-  // and sine) instead of through a canvas transform, because a transform
-  // per organism means a path per organism. Measured, sixty bodies: a
-  // rotated image each cost 3.5ms to raster (rotated bitmaps are the slow
-  // path in a software canvas), vector outlines batched like this 0.8ms.
-  // `ph` is the organism's animation phase: the flagellum's beat, the
-  // amoeba's wobble.
-  function bgMicrobeOutline(g, sp, x, y, c, s, r, ph) {
-    switch (sp.form) {
-      case "bacillus": {
-        const len = r * 1.4, wid = r * 0.62, th = Math.atan2(s, c);
-        const ax = x + c * len, ay = y + s * len, bx = x - c * len, by = y - s * len;
-        g.moveTo(bx + s * wid, by - c * wid);
-        g.lineTo(ax + s * wid, ay - c * wid);
-        g.arc(ax, ay, wid, th - Math.PI / 2, th + Math.PI / 2);
-        g.lineTo(bx - s * wid, by + c * wid);
-        g.arc(bx, by, wid, th + Math.PI / 2, th + Math.PI * 1.5);
-        g.closePath();
-        break;
-      }
-      case "vibrio": {
-        const th = Math.atan2(s, c);
-        const cx = x - s * r * 0.5, cy = y + c * r * 0.5;
-        const a0 = Math.PI * 1.15 + th, a1 = Math.PI * 1.85 + th;
-        g.moveTo(cx + Math.cos(a0) * r * 1.2, cy + Math.sin(a0) * r * 1.2);
-        g.arc(cx, cy, r * 1.2, a0, a1);
-        g.arc(cx, cy, r * 0.55, a1, a0, true);
-        g.closePath();
-        break;
-      }
-      case "diatom": {
-        const m = sp.sides, th = Math.atan2(s, c);
-        for (let ring = 0; ring < 2; ring++) {
-          const rr = ring ? r * 0.62 : r * 1.2, off = ring ? Math.PI / m : 0;
-          for (let k = 0; k <= m; k++) {
-            const q = (k / m) * Math.PI * 2 + off + th;
-            const px = x + Math.cos(q) * rr, py = y + Math.sin(q) * rr;
-            if (k === 0) g.moveTo(px, py);
-            else g.lineTo(px, py);
-          }
-        }
-        break;
-      }
-      case "amoeba": {
-        const m = 8, th = Math.atan2(s, c);
-        for (let k = 0; k < m; k++) {
-          const q = (k / m) * Math.PI * 2 + th;
-          const rr = r * (1 + 0.24 * Math.sin(ph + k * 1.9));
-          BG_MICROBE_BLOB[k * 2] = x + Math.cos(q) * rr;
-          BG_MICROBE_BLOB[k * 2 + 1] = y + Math.sin(q) * rr;
-        }
-        g.moveTo((BG_MICROBE_BLOB[0] + BG_MICROBE_BLOB[2]) / 2, (BG_MICROBE_BLOB[1] + BG_MICROBE_BLOB[3]) / 2);
-        for (let k = 1; k <= m; k++) {
-          const a = (k % m) * 2, b = ((k + 1) % m) * 2;
-          g.quadraticCurveTo(BG_MICROBE_BLOB[a], BG_MICROBE_BLOB[a + 1], (BG_MICROBE_BLOB[a] + BG_MICROBE_BLOB[b]) / 2, (BG_MICROBE_BLOB[a + 1] + BG_MICROBE_BLOB[b + 1]) / 2);
-        }
-        g.closePath();
-        break;
-      }
-      case "flagellate": {
-        g.moveTo(x + c * r * 1.25, y + s * r * 1.25);
-        g.ellipse(x, y, r * 1.25, r * 0.85, Math.atan2(s, c), 0, Math.PI * 2);
-        break;
-      }
-      default: { // coccus
-        g.moveTo(x + r, y);
-        g.arc(x, y, r, 0, Math.PI * 2);
-      }
-    }
-  }
-  // A point at (lx, ly) in the body's own frame, rotated and placed.
-  function bgMicrobeDot(g, x, y, c, s, lx, ly, rad) {
-    const px = x + c * lx - s * ly, py = y + s * lx + c * ly;
-    g.moveTo(px + rad, py);
-    g.arc(px, py, rad, 0, Math.PI * 2);
-  }
-  function bgMicrobeOrganelles(g, sp, x, y, c, s, r) {
-    switch (sp.form) {
-      case "bacillus": {
-        const len = r * 1.4, wid = r * 0.62;
-        bgMicrobeDot(g, x, y, c, s, -len * 0.45, 0, wid * 0.32);
-        bgMicrobeDot(g, x, y, c, s, len * 0.45, 0, wid * 0.32);
-        break;
-      }
-      case "diatom": bgMicrobeDot(g, x, y, c, s, 0, 0, r * 0.18); break;
-      case "amoeba": bgMicrobeDot(g, x, y, c, s, r * 0.2, -r * 0.1, r * 0.3); break;
-      case "flagellate": bgMicrobeDot(g, x, y, c, s, r * 0.35, 0, r * 0.3); break;
-      case "vibrio": break;
-      default: bgMicrobeDot(g, x, y, c, s, r * 0.25, -r * 0.2, r * 0.34);
-    }
-  }
-
-  // Opacities as numbers boxed once: a number read from a plain array is the same heap object each time, where
-  // a computed one is a new box per assignment to `globalAlpha`. 32 steps (a twinkle moves by far less).
-  const BG_ALPHA_STEPS = 32;
-  const BG_ALPHAS = [null];
-  for (let i = 0; i <= BG_ALPHA_STEPS; i++) BG_ALPHAS[i] = i / BG_ALPHA_STEPS;
-  const bgAlpha = (a) => BG_ALPHAS[(a <= 0 ? 0 : a >= 1 ? BG_ALPHA_STEPS : a * BG_ALPHA_STEPS + 0.5) | 0];
 
   // --- genomes: species traits from the letters of a name ----------------------------
   //
@@ -768,12 +641,21 @@
       // the middle of each quarter of the swing, times the layer's base
       // strength (0.5 + 0.5z), times 0.8 because a hard square of a given
       // alpha reads brighter than a soft dot of the same.
-      const FAR_ALPHA = [0.335, 0.525, 0.715, 0.905].map((a) => a * 0.675 * 0.8);
+      const FAR_ALPHA = bgBoxed([0.335, 0.525, 0.715, 0.905].map((a) => a * 0.675 * 0.8));
+      // Alpha and line ends come from tables of numbers boxed once (see
+      // bgBoxed): a fractional number passed to a canvas call from a frame
+      // loop was a fresh heap number each time (10 KB of a frame's 12, at 4x
+      // CPU throttle, measured). Alpha in 1/128 steps and line ends in 1/8 of a
+      // pixel, both far under what the 8-bit canvas shows.
+      const ALPHA_Q = 128, POS_Q = 8, POS_PAD = 10;
+      const ALPHAS = bgBoxed(Array.from({ length: ALPHA_Q + 1 }, (_, i) => i / ALPHA_Q));
+      let POS = null;
       let farFill = "", farStep = null;
+      const bStart = new Int32Array(BUCKETS + 1), bFill = new Int32Array(BUCKETS);
       let W = 0, H = 0, n = 0;
       let sx, sy, sjx, sjy, ssize, sph, stw, shue;
-      const lFrom = [], lTo = [], grids = [], strokes = [], dots = [];
-      let seg, segB, segMax = 0, halo = null, nebula = null, tail = null;
+      const lFrom = [], lTo = [], grids = [], strokes = [], strokeAlphas = [], dots = [];
+      let seg, segB, segAt, segMax = 0, halo = null, nebula = null, tail = null;
       let driftX = 0, driftY = 0;
       const meteor = { on: false, x: 0, y: 0, vx: 0, vy: 0, life: 0 };
       let nextMeteor = 0;
@@ -786,6 +668,9 @@
         fps: 15,
         init() {
           W = p.width; H = p.height;
+          // Stars wrap at 10 pixels past the edge, so a line end is in
+          // -10..max(W, H) + 10; two spare pixels cover the rounding.
+          POS = bgBoxed(Array.from({ length: (Math.max(W, H) + 2 * POS_PAD + 2) * POS_Q + 1 }, (_, i) => i / POS_Q - POS_PAD));
           // One star per 8000 square pixels (162 at 1440x900): at 6000 the dark
           // frame measured 2.02ms of CPU, over the 2ms every style keeps under.
           n = bgClamp(Math.round((W * H) / 8000 * ctx.density), 40, 260);
@@ -818,9 +703,11 @@
             // between the two.
             const cap = bgLumCap;
             if (cap) bgLumCap = 0.2;
-            const row = [];
-            for (let k = 0; k < BUCKETS; k++) row.push(bgHsla(ctx.baseHue, 55, L.light, L.alpha * ((k + 1) / BUCKETS)));
-            strokes.push(row);
+            // One opaque colour a layer and the strength of each bucket as
+            // the canvas's alpha (the same blend as a colour carrying it):
+            // twelve colour strings parsed a frame became three.
+            strokes.push(bgHsla(ctx.baseHue, 55, L.light, 1));
+            strokeAlphas.push(bgBoxed(Array.from({ length: BUCKETS }, (_, k) => L.alpha * ((k + 1) / BUCKETS))));
             if (cap) bgLumCap = 0.4;
             // Two sizes per hue, each painted at the size it is drawn (three
             // star radii), so a frame copies it unscaled: 216 scaled copies a
@@ -840,6 +727,7 @@
           segMax = n * 10;
           seg = new Int32Array(segMax * 4);
           segB = new Uint8Array(segMax);
+          segAt = new Int32Array(segMax);
           if (bgLumCap) bgLumCap = 0.4;
           halo = bgGlowSprite(ctx.baseHue, 70, ctx.dark ? 80 : 55, ctx.dark ? 0.5 : 0.28,
             Math.round(LAYERS[2].size * STAR_SIZES[1] * 9));
@@ -897,24 +785,55 @@
             // written once (j > i) into the segment buffer with its strength.
             const grid = grids[li];
             grid.build(sx, sy, from, to);
-            const ns = bgLinkSegments(grid, sx, sy, from, to, L.link, BUCKETS, seg, segB, segMax);
-            g.lineWidth = L.width * 4;
-            p.quarter(true);
-            for (let b = 0; b < BUCKETS; b++) {
-              g.beginPath();
-              let any = false;
-              for (let s = 0; s < ns; s++) {
-                if (segB[s] !== b) continue;
-                const o = s * 4;
-                g.moveTo(seg[o], seg[o + 1]);
-                g.lineTo(seg[o + 2], seg[o + 3]);
-                any = true;
+            const cols = grid.cols, st = grid.start, items = grid.items;
+            const reach2 = L.link * L.link;
+            let ns = 0;
+            for (let i = from; i < to && ns < segMax; i++) {
+              const c = grid.cellAt(sx[i], sy[i]);
+              const cx = c % cols, cy = (c - cx) / cols;
+              for (let oy = -1; oy <= 1; oy++) {
+                const ry = cy + oy;
+                if (ry < 0 || ry >= grid.rows) continue;
+                for (let ox = -1; ox <= 1; ox++) {
+                  const rx = cx + ox;
+                  if (rx < 0 || rx >= cols) continue;
+                  const cell = ry * cols + rx;
+                  for (let k = st[cell]; k < st[cell + 1]; k++) {
+                    const j = items[k];
+                    if (j <= i) continue;
+                    const dx = sx[j] - sx[i], dy = sy[j] - sy[i];
+                    const d2 = dx * dx + dy * dy;
+                    if (d2 >= reach2 || ns >= segMax) continue;
+                    const o = ns * 4;
+                    seg[o] = ((sx[i] + POS_PAD) * POS_Q + 0.5) | 0; seg[o + 1] = ((sy[i] + POS_PAD) * POS_Q + 0.5) | 0;
+                    seg[o + 2] = ((sx[j] + POS_PAD) * POS_Q + 0.5) | 0; seg[o + 3] = ((sy[j] + POS_PAD) * POS_Q + 0.5) | 0;
+                    segB[ns] = Math.min(BUCKETS - 1, Math.floor((1 - Math.sqrt(d2) / L.link) * BUCKETS));
+                    ns++;
+                  }
+                }
               }
-              if (!any) continue;
-              g.strokeStyle = strokes[li][b];
+            }
+            // The segments by strength: counted, then placed, so each bucket
+            // is one path over its own run and not a pass over them all.
+            bStart.fill(0);
+            for (let s = 0; s < ns; s++) bStart[segB[s] + 1]++;
+            for (let b = 0; b < BUCKETS; b++) bStart[b + 1] += bStart[b];
+            for (let b = 0; b < BUCKETS; b++) bFill[b] = bStart[b];
+            for (let s = 0; s < ns; s++) segAt[bFill[segB[s]]++] = s;
+            g.lineWidth = L.width;
+            g.strokeStyle = strokes[li];
+            for (let b = 0; b < BUCKETS; b++) {
+              if (bStart[b] === bStart[b + 1]) continue;
+              g.beginPath();
+              for (let r = bStart[b]; r < bStart[b + 1]; r++) {
+                const o = segAt[r] * 4;
+                g.moveTo(POS[seg[o]], POS[seg[o + 1]]);
+                g.lineTo(POS[seg[o + 2]], POS[seg[o + 3]]);
+              }
+              g.globalAlpha = strokeAlphas[li][b];
               g.stroke();
             }
-            p.quarter(false);
+            g.globalAlpha = 1;
           }
           // Stars, far to near. The far layer, the most numerous and each
           // under two pixels across, is squares in one path per twinkle step
@@ -946,10 +865,10 @@
               // is resampled, and a star drifting a fifth of a pixel a frame
               // shows no step.
               if (li === 2 && big) {
-                g.globalAlpha = bgAlpha(tw * 0.8);
+                g.globalAlpha = ALPHAS[(tw * 0.8 * ALPHA_Q + 0.5) | 0];
                 g.drawImage(halo, (sx[i] - hh) | 0, (sy[i] - hh) | 0);
               }
-              g.globalAlpha = bgAlpha(base * tw);
+              g.globalAlpha = ALPHAS[(base * tw * ALPHA_Q + 0.5) | 0];
               const spr = sprites[shue[i] * 2 + big];
               g.drawImage(spr, (sx[i] - spr.width / 2) | 0, (sy[i] - spr.width / 2) | 0);
             }
@@ -1261,7 +1180,8 @@
       let HX, HY, HN, HH, AQ, FIELDS, grid;
       const AQN = new Int32Array(5 * 5); // bodies per species per opacity quarter
       let nMotes = 0, mx, my, mz, ms, moteFill = "";
-      let FH, FA, FB, MFX, MFY, SPS, SCX, SCY; // the frame's flow values, filled by bgFlowFill
+      const blob = new Float32Array(16); // the amoeba's outline, reused
+      const ACC = new Float64Array(8); // one organism's neighbour sums, reused, reused
       const ink = ctx.dark ? 74 : 40;
       const fillL = ctx.dark ? 58 : 60;
 
@@ -1282,49 +1202,143 @@
         HY.copyWithin(dst * HL, src * HL, src * HL + HL);
       };
 
+      // The bodies, drawn as vector paths batched per species: every
+      // organism of a species adds its outline to one path, which is filled
+      // and stroked once, then its organelles to a second and its flagella to
+      // a third. Each point is rotated by hand (`c`, `s`: the heading's cosine
+      // and sine) instead of through a canvas transform, because a transform
+      // per organism means a path per organism. Measured, sixty bodies: a
+      // rotated image each cost 3.5ms to raster (rotated bitmaps are the slow
+      // path in a software canvas), vector outlines batched like this 0.8ms.
+      // `ph` is the organism's animation phase: the flagellum's beat, the
+      // amoeba's wobble.
       const PHASE_RATE = { vibrio: 0.3, flagellate: 0.22, amoeba: 0.05 };
-      // The flagella of the bodies of species `si` whose opacity rounds to `q` quarters, added to the current path
-      // in the quarter-pixel space (`p.quarter`, set by the frame): whole numbers, so no coordinate is boxed, and
-      // the body is named by its index, so no fractional argument is passed. Two flagella while it divides.
-      const lash = (g, sp, i, side) => {
-        const c = Math.cos(ANG[i]), s = Math.sin(ANG[i]);
-        const ph = frameNo * (PHASE_RATE[sp.form] || 0) + OFF[i];
-        let x = X[i], y = Y[i], r = sp.size;
-        if (side) {
-          // Dividing: the daughters pull apart along the body's axis, each a little smaller until they separate.
-          const d = DIV[i] * sp.size * 1.1 * side;
-          x += c * d; y += s * d;
-          r = sp.size * (1 - 0.18 * Math.sin(DIV[i] * Math.PI));
+      const outline = (g, sp, x, y, c, s, r, ph) => {
+        switch (sp.form) {
+          case "bacillus": {
+            const len = r * 1.4, wid = r * 0.62, th = Math.atan2(s, c);
+            const ax = x + c * len, ay = y + s * len, bx = x - c * len, by = y - s * len;
+            g.moveTo(bx + s * wid, by - c * wid);
+            g.lineTo(ax + s * wid, ay - c * wid);
+            g.arc(ax, ay, wid, th - Math.PI / 2, th + Math.PI / 2);
+            g.lineTo(bx - s * wid, by + c * wid);
+            g.arc(bx, by, wid, th + Math.PI / 2, th + Math.PI * 1.5);
+            g.closePath();
+            break;
+          }
+          case "vibrio": {
+            const th = Math.atan2(s, c);
+            const cx = x - s * r * 0.5, cy = y + c * r * 0.5;
+            const a0 = Math.PI * 1.15 + th, a1 = Math.PI * 1.85 + th;
+            g.moveTo(cx + Math.cos(a0) * r * 1.2, cy + Math.sin(a0) * r * 1.2);
+            g.arc(cx, cy, r * 1.2, a0, a1);
+            g.arc(cx, cy, r * 0.55, a1, a0, true);
+            g.closePath();
+            break;
+          }
+          case "diatom": {
+            const m = sp.sides, th = Math.atan2(s, c);
+            for (let ring = 0; ring < 2; ring++) {
+              const rr = ring ? r * 0.62 : r * 1.2, off = ring ? Math.PI / m : 0;
+              for (let k = 0; k <= m; k++) {
+                const q = (k / m) * Math.PI * 2 + off + th;
+                const px = x + Math.cos(q) * rr, py = y + Math.sin(q) * rr;
+                if (k === 0) g.moveTo(px, py);
+                else g.lineTo(px, py);
+              }
+            }
+            break;
+          }
+          case "amoeba": {
+            const m = 8, th = Math.atan2(s, c);
+            for (let k = 0; k < m; k++) {
+              const q = (k / m) * Math.PI * 2 + th;
+              const rr = r * (1 + 0.24 * Math.sin(ph + k * 1.9));
+              blob[k * 2] = x + Math.cos(q) * rr;
+              blob[k * 2 + 1] = y + Math.sin(q) * rr;
+            }
+            g.moveTo((blob[0] + blob[2]) / 2, (blob[1] + blob[3]) / 2);
+            for (let k = 1; k <= m; k++) {
+              const a = (k % m) * 2, b = ((k + 1) % m) * 2;
+              g.quadraticCurveTo(blob[a], blob[a + 1], (blob[a] + blob[b]) / 2, (blob[a + 1] + blob[b + 1]) / 2);
+            }
+            g.closePath();
+            break;
+          }
+          case "flagellate": {
+            g.moveTo(x + c * r * 1.25, y + s * r * 1.25);
+            g.ellipse(x, y, r * 1.25, r * 0.85, Math.atan2(s, c), 0, Math.PI * 2);
+            break;
+          }
+          default: { // coccus
+            g.moveTo(x + r, y);
+            g.arc(x, y, r, 0, Math.PI * 2);
+          }
         }
+      };
+      // A point at (lx, ly) in the body's own frame, rotated and placed.
+      const dot = (g, x, y, c, s, lx, ly, rad) => {
+        const px = x + c * lx - s * ly, py = y + s * lx + c * ly;
+        g.moveTo(px + rad, py);
+        g.arc(px, py, rad, 0, Math.PI * 2);
+      };
+      const organelles = (g, sp, x, y, c, s, r) => {
+        switch (sp.form) {
+          case "bacillus": {
+            const len = r * 1.4, wid = r * 0.62;
+            dot(g, x, y, c, s, -len * 0.45, 0, wid * 0.32);
+            dot(g, x, y, c, s, len * 0.45, 0, wid * 0.32);
+            break;
+          }
+          case "diatom": dot(g, x, y, c, s, 0, 0, r * 0.18); break;
+          case "amoeba": dot(g, x, y, c, s, r * 0.2, -r * 0.1, r * 0.3); break;
+          case "flagellate": dot(g, x, y, c, s, r * 0.35, 0, r * 0.3); break;
+          case "vibrio": break;
+          default: dot(g, x, y, c, s, r * 0.25, -r * 0.2, r * 0.34);
+        }
+      };
+      const lash = (g, sp, x, y, c, s, r, ph) => {
         if (sp.form === "vibrio") {
           let lx = -r * 1.1;
-          g.moveTo(((x + c * lx) * 4) | 0, ((y + s * lx) * 4) | 0);
+          g.moveTo(x + c * lx, y + s * lx);
           for (let k = 1; k <= 6; k++) {
             lx = -r * 1.1 - k * r * 0.45;
             const ly = Math.sin(ph + k * 1.1) * r * 0.25;
-            g.lineTo(((x + c * lx - s * ly) * 4) | 0, ((y + s * lx + c * ly) * 4) | 0);
+            g.lineTo(x + c * lx - s * ly, y + s * lx + c * ly);
           }
         } else if (sp.form === "flagellate") {
           const w = Math.sin(ph);
           const l1 = -r * 1.2, l2x = -r * 2.2, l2y = w * r * 1.1, l3x = -r * 3, l3y = -w * r * 1.1;
           const l4x = -r * 4, l4y = Math.sin(ph + 1) * r * 0.5;
-          g.moveTo(((x + c * l1) * 4) | 0, ((y + s * l1) * 4) | 0);
+          g.moveTo(x + c * l1, y + s * l1);
           g.bezierCurveTo(
-            ((x + c * l2x - s * l2y) * 4) | 0, ((y + s * l2x + c * l2y) * 4) | 0,
-            ((x + c * l3x - s * l3y) * 4) | 0, ((y + s * l3x + c * l3y) * 4) | 0,
-            ((x + c * l4x - s * l4y) * 4) | 0, ((y + s * l4x + c * l4y) * 4) | 0,
+            x + c * l2x - s * l2y, y + s * l2x + c * l2y,
+            x + c * l3x - s * l3y, y + s * l3x + c * l3y,
+            x + c * l4x - s * l4y, y + s * l4x + c * l4y,
           );
         }
       };
-      const flagella = (g, si, q) => {
+      // Adds every body of species `si` whose opacity rounds to `q` quarters
+      // to the current path: its outline (`part` 0), organelles (1) or
+      // flagellum (2). Two bodies per organism while it divides.
+      const PART = [outline, organelles, lash];
+      const bodies = (g, si, q, part) => {
         const sp = species[si];
+        const rate = PHASE_RATE[sp.form] || 0;
+        const add = PART[part];
         for (let i = 0; i < n; i++) {
           if (SP[i] !== si || AQ[i] !== q) continue;
+          const c = Math.cos(ANG[i]), s = Math.sin(ANG[i]);
+          const ph = frameNo * rate + OFF[i];
           if (DIV[i] >= 0) {
-            lash(g, sp, i, -1);
-            lash(g, sp, i, 1);
+            // Dividing: two daughters pulling apart along the body's axis,
+            // each a little smaller until they separate.
+            const d = DIV[i] * sp.size * 1.1;
+            const r = sp.size * (1 - 0.18 * Math.sin(DIV[i] * Math.PI));
+            add(g, sp, X[i] - c * d, Y[i] - s * d, c, s, r, ph);
+            add(g, sp, X[i] + c * d, Y[i] + s * d, c, s, r, ph);
           } else {
-            lash(g, sp, i, 0);
+            add(g, sp, X[i], Y[i], c, s, sp.size, ph);
           }
         }
       };
@@ -1352,14 +1366,14 @@
               const x = a * cell + cell / 2, y = ph * cell + cell / 2;
               const phase = (ph / phases) * Math.PI * 2;
               g.beginPath();
-              bgMicrobeOutline(g, sp, x, y, c, sn, r, phase);
+              outline(g, sp, x, y, c, sn, r, phase);
               g.fillStyle = sp.cFill;
               g.strokeStyle = sp.cStroke;
               g.fill();
               g.stroke();
               if (sp.form !== "vibrio") {
                 g.beginPath();
-                bgMicrobeOrganelles(g, sp, x, y, c, sn, r);
+                organelles(g, sp, x, y, c, sn, r);
                 g.fillStyle = sp.cCore;
                 g.fill();
               }
@@ -1371,25 +1385,30 @@
 
       const step = () => {
         frameNo++;
-        bgFlowFill(SCX, SPS, 0, frameNo * 0.0015, species.length);
-        bgFlowFill(SCY, SPS, 91, frameNo * 0.0015, species.length);
-        for (let si = 0; si < species.length; si++) {
-          const sp = species[si];
-          sp.cx = W * (0.12 + 0.76 * SCX[si]);
-          sp.cy = H * (0.12 + 0.76 * SCY[si]);
+        const ns = species.length, tc = frameNo * 0.0015;
+        bgFlowFill(flowA, spSeed, ns, 0, tc);
+        bgFlowFill(flowB, spSeed, ns, 91, tc);
+        for (let si = 0; si < ns; si++) {
+          species[si].cx = W * (0.12 + 0.76 * flowA[si]);
+          species[si].cy = H * (0.12 + 0.76 * flowB[si]);
         }
-        bgFlowFill(FH, SEED, 0, frameNo * 0.004, n);
-        bgFlowFill(FA, SEED, 0, frameNo * 0.01, n);
-        bgFlowFill(FB, SEED, 7, frameNo * 0.01, n);
+        // Per-organism noise for the species that read it, one pass each.
+        if (anyColony) {
+          bgFlowFill(flowA, SEED, n, 0, frameNo * 0.01);
+          bgFlowFill(flowB, SEED, n, 7, frameNo * 0.01);
+        }
+        if (anyDrift) bgFlowFill(flowC, SEED, n, 0, frameNo * 0.004);
         grid.build(X, Y, 0, n);
         const cols = grid.cols, st = grid.start, items = grid.items;
         const count = n;
         for (let i = 0; i < count; i++) {
           const sp = species[SP[i]];
           const x = X[i], y = Y[i];
-          let dx = 0, dy = 0;
-          let sepX = 0, sepY = 0, aliX = 0, aliY = 0, cohX = 0, cohY = 0, mates = 0;
-          const c = grid.cell[i];
+          // The neighbour sums live in one typed array: a double that is
+          // accumulated across a loop and a branch was boxed into a fresh
+          // heap number on every pass (measured, 320 KB/s at 4x).
+          ACC.fill(0);
+          const c = grid.cellAt(x, y);
           const cx = c % cols, cy = (c - cx) / cols;
           for (let oy = -1; oy <= 1; oy++) {
             const ry = cy + oy;
@@ -1406,15 +1425,17 @@
                 const room = (sp.size + species[SP[o]].size) * 2.2;
                 if (d2 > 0 && d2 < room * room) {
                   const d = Math.sqrt(d2);
-                  sepX += (ex / d) * (room - d) / room;
-                  sepY += (ey / d) * (room - d) / room;
+                  ACC[0] += (ex / d) * (room - d) / room;
+                  ACC[1] += (ey / d) * (room - d) / room;
                 }
                 if (SP[o] === SP[i] && d2 < 5625) {
-                  aliX += VX[o]; aliY += VY[o]; cohX += X[o]; cohY += Y[o]; mates++;
+                  ACC[2] += VX[o]; ACC[3] += VY[o]; ACC[4] += X[o]; ACC[5] += Y[o]; ACC[6]++;
                 }
               }
             }
           }
+          const sepX = ACC[0], sepY = ACC[1], aliX = ACC[2], aliY = ACC[3], cohX = ACC[4], cohY = ACC[5], mates = ACC[6];
+          let dx = 0, dy = 0;
           switch (sp.move) {
             case "flock": {
               if (mates) {
@@ -1440,12 +1461,12 @@
             case "colony": {
               dx = (sp.cx + Math.cos(OFF[i]) * ORBR[i] * 0.5 - x) * 0.004;
               dy = (sp.cy + Math.sin(OFF[i]) * ORBR[i] * 0.5 - y) * 0.004;
-              dx += (FA[i] - 0.5) * sp.speed;
-              dy += (FB[i] - 0.5) * sp.speed;
+              dx += (flowA[i] - 0.5) * sp.speed;
+              dy += (flowB[i] - 0.5) * sp.speed;
               break;
             }
             default: { // drift
-              const head = FH[i] * Math.PI * 4;
+              const head = flowC[i] * Math.PI * 4;
               dx = Math.cos(head) * sp.speed;
               dy = Math.sin(head) * sp.speed;
             }
@@ -1505,14 +1526,11 @@
             if (i !== n) copySlot(i, n);
           }
         }
-        stepMotes();
-      };
-      const stepMotes = () => {
-        bgFlowFill(MFX, ms, 0, frameNo * 0.003, nMotes);
-        bgFlowFill(MFY, ms, 5, frameNo * 0.003, nMotes);
+        bgFlowFill(flowA, ms, nMotes, 0, frameNo * 0.003);
+        bgFlowFill(flowB, ms, nMotes, 5, frameNo * 0.003);
         for (let i = 0; i < nMotes; i++) {
-          mx[i] += (MFX[i] - 0.5) * 0.5 * mz[i];
-          my[i] += (MFY[i] - 0.5) * 0.5 * mz[i] - 0.05;
+          mx[i] += (flowA[i] - 0.5) * 0.5 * mz[i];
+          my[i] += (flowB[i] - 0.5) * 0.5 * mz[i] - 0.05;
           if (my[i] < -3) my[i] = H + 3;
           if (mx[i] < -3) mx[i] = W + 3; else if (mx[i] > W + 3) mx[i] = -3;
         }
@@ -1567,16 +1585,18 @@
             sp.glowHalf = gs / 2;
             sp.atlas = atlasOf(sp);
           });
-          SPS = Float32Array.from(species, (sp) => sp.seed);
-          SCX = new Float32Array(species.length); SCY = new Float32Array(species.length);
           cap = bgClamp(Math.round((W * H) / 22000 * ctx.density), 14, 80);
           const f = () => new Float32Array(cap);
           X = f(); Y = f(); VX = f(); VY = f(); ANG = f(); SPIN = f(); AGE = f(); NEXT = f();
           LIFE = f(); DIV = f(); BORN = f(); DYING = f(); SEED = f(); OFF = f(); ORBR = f();
-          FH = f(); FA = f(); FB = f();
           ORBD = new Float32Array(cap); SP = new Uint8Array(cap);
           HN = new Uint8Array(cap); HH = new Uint8Array(cap); AQ = new Uint8Array(cap);
           HX = new Float32Array(cap * HL); HY = new Float32Array(cap * HL);
+          const flowN = Math.max(cap, Math.round(40 * ctx.density), species.length);
+          flowA = new Float64Array(flowN); flowB = new Float64Array(flowN); flowC = new Float64Array(flowN);
+          spSeed = Float64Array.from(species, (sp) => sp.seed);
+          anyColony = species.some((sp) => sp.move === "colony");
+          anyDrift = species.some((sp) => sp.move === "drift");
           FIELDS = [X, Y, VX, VY, ANG, SPIN, AGE, NEXT, LIFE, DIV, BORN, DYING, SEED, OFF, ORBR, ORBD, SP, HN, HH];
           grid = bgGrid(W, H, CELL, cap);
           n = Math.round(cap * 0.7);
@@ -1586,7 +1606,6 @@
             AGE[i] = p.random(NEXT[i]);
           }
           nMotes = Math.round(40 * ctx.density);
-          MFX = new Float32Array(nMotes); MFY = new Float32Array(nMotes);
           mx = new Float32Array(nMotes); my = new Float32Array(nMotes);
           mz = new Float32Array(nMotes); ms = new Float32Array(nMotes);
           for (let i = 0; i < nMotes; i++) {
@@ -1604,17 +1623,16 @@
           const g = p.drawingContext;
           // Motes in three strengths, one path each.
           g.fillStyle = moteFill;
-          p.quarter(true);
           for (let band = 0; band < 3; band++) {
-            g.globalAlpha = BG_ALPHAS[14 + band * 8];
+            g.globalAlpha = 0.45 + band * 0.25;
             g.beginPath();
             for (let i = band; i < nMotes; i += 3) {
-              const sz = ((1.4 * mz[i] + 0.4) * 4) | 0;
-              g.rect((mx[i] * 4) | 0, (my[i] * 4) | 0, sz, sz);
+              const sz = 1.4 * mz[i] + 0.4;
+              g.rect(mx[i], my[i], sz, sz);
             }
             g.fill();
           }
-          g.globalAlpha = BG_ALPHAS[BG_ALPHA_STEPS];
+          g.globalAlpha = 1;
           // Wakes under the bodies: one path per species, one stroke or fill.
           g.lineCap = "round";
           for (let si = 0; si < species.length; si++) {
@@ -1629,32 +1647,34 @@
               for (let k = 0; k < hn; k++) {
                 const h = i * HL + ((first + k) % HL);
                 if (wake) {
-                  if (k === 0) g.moveTo((HX[h] * 4) | 0, (HY[h] * 4) | 0);
-                  else g.lineTo((HX[h] * 4) | 0, (HY[h] * 4) | 0);
+                  if (k === 0) g.moveTo(HX[h], HY[h]);
+                  else g.lineTo(HX[h], HY[h]);
                 } else {
-                  const sz = (0.6 + (k / HL) * sp.size * 0.7) * 4;
-                  g.rect((HX[h] * 4 - sz / 2) | 0, (HY[h] * 4 - sz / 2) | 0, sz | 0, sz | 0);
+                  const sz = 0.6 + (k / HL) * sp.size * 0.7;
+                  g.rect(HX[h] - sz / 2, HY[h] - sz / 2, sz, sz);
                 }
               }
-              if (wake) g.lineTo((X[i] * 4) | 0, (Y[i] * 4) | 0);
+              if (wake) g.lineTo(X[i], Y[i]);
             }
             if (wake) {
               g.strokeStyle = sp.cWake;
               // Thin: a wide stroke was the single most expensive thing in
               // this style to raster (1.4ms of strokes a frame, measured with
               // the strokes switched off).
-              g.lineWidth = 4;
+              g.lineWidth = 1;
               g.stroke();
             } else {
               g.fillStyle = sp.cDots;
               g.fill();
             }
           }
-          p.quarter(false);
           // Glows: upright sprites (a glow looks the same at any heading, and
           // an upright image is the cheap kind), each at its organism's own
           // strength, pulsing for a pulsing species.
           AQN.fill(0);
+          // Set once for the pass, not for each organism: a composite
+          // operation is parsed from its name on every assignment.
+          if (ctx.dark) g.globalCompositeOperation = "lighter";
           for (let i = 0; i < n; i++) {
             const a = BORN[i] * (1 - Math.min(1, DYING[i]));
             // Opacity in quarters, for batching the bodies below.
@@ -1663,8 +1683,7 @@
             const sp = species[SP[i]];
             if (sp.glow === "none" || a <= 0.01) continue;
             const pulse = sp.glow === "pulse" ? 0.55 + 0.45 * Math.sin(frameNo * 0.06 + OFF[i]) : 0.8;
-            g.globalAlpha = bgAlpha(pulse * a);
-            if (ctx.dark) g.globalCompositeOperation = "lighter";
+            g.globalAlpha = pulse * a;
             // At its own size and on whole pixels, the plain copy: no
             // resampling and no boxed coordinates.
             g.drawImage(sp.glowSprite, (X[i] - sp.glowHalf) | 0, (Y[i] - sp.glowHalf) | 0);
@@ -1677,12 +1696,15 @@
           // CPU canvas), and a body crawling under a pixel a frame shows no
           // step.
           const TAU = Math.PI * 2;
+          let lastA = -1;
           for (let i = 0; i < n; i++) {
             const sp = species[SP[i]];
             const at = sp.atlas;
             const a = BORN[i] * (1 - Math.min(1, DYING[i]));
             if (a <= 0.01) continue;
-            g.globalAlpha = bgAlpha(a);
+            // Most organisms are fully formed and alive: the same strength as
+            // the one before, which the canvas need not be told again.
+            if (a !== lastA) { g.globalAlpha = a; lastA = a; }
             let turn = ANG[i] % TAU;
             if (turn < 0) turn += TAU;
             const col = Math.round((turn / TAU) * at.angles) % at.angles;
@@ -1692,7 +1714,7 @@
               if (ph < 0) ph += TAU;
               row = Math.floor((ph / TAU) * at.phases) % at.phases;
             }
-            const sx = (col * at.cell) | 0, sy = (row * at.cell) | 0, cell = at.cell;
+            const sx = col * at.cell, sy = row * at.cell, cell = at.cell;
             if (DIV[i] >= 0) {
               const c = Math.cos(ANG[i]), sn = Math.sin(ANG[i]);
               const d = DIV[i] * sp.size * 1.1;
@@ -1705,22 +1727,20 @@
             }
           }
           // Flagella: per species and per quarter of opacity, one path each.
-          g.lineWidth = 4;
-          p.quarter(true);
+          g.lineWidth = 1;
           for (let si = 0; si < species.length; si++) {
             const sp = species[si];
             if (sp.form !== "vibrio" && sp.form !== "flagellate") continue;
             g.strokeStyle = sp.cStroke;
             for (let q = 1; q <= 4; q++) {
               if (!AQN[si * 5 + q]) continue;
-              g.globalAlpha = BG_ALPHAS[q * 8];
+              g.globalAlpha = q / 4;
               g.beginPath();
-              flagella(g, si, q);
+              bodies(g, si, q, 2);
               g.stroke();
             }
           }
-          p.quarter(false);
-          g.globalAlpha = BG_ALPHAS[BG_ALPHA_STEPS];
+          g.globalAlpha = 1;
         },
       };
     },
@@ -2410,10 +2430,6 @@
       canvas, width: W, height: H, drawingContext: g, frameCount: 0,
       random: bgRand,
       pixelDensity: () => pd,
-      // A quarter-pixel space for path coordinates: `moveTo(x * 4 | 0, ...)` hands the canvas small integers,
-      // which are passed as they are; a fractional coordinate is boxed on the heap for every call (about
-      // 6 KB a frame of garbage for the constellation's links, L-world-class-391).
-      quarter(on) { g.setTransform(on ? pd / 4 : pd, 0, 0, on ? pdY / 4 : pdY, 0, 0); },
       clear() {
         g.setTransform(1, 0, 0, 1, 0, 0);
         g.clearRect(0, 0, canvas.width, canvas.height);

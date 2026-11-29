@@ -138,55 +138,6 @@
     list.classList.toggle("hidden", !missing.count);
   }
 
-  //: The speed budgets (WORLD_CLASS_PLAN decision 54, L603): the times the
-  //: app is held to, beside this notebook's own. The server half is timed
-  //: live over loopback by `/models/bench/budgets?live=true`; the browser
-  //: half the page can read without a test is its own first paint. Built
-  //: here, not in index.html, for the same element cap as the row above.
-  function speedRow() {
-    if (document.getElementById("health-speed-run")) return;
-    const after = $("health-selfcheck-run")?.closest(".setting-row");
-    if (!after) return;
-    const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
-    const row = make("div", { className: "setting-row setting-row-stack" });
-    const label = make("div", { className: "setting-label" });
-    label.append(make("span", { textContent: "Speed" }), make("small", { className: "muted", textContent: "This notebook against the times the app is held to." }));
-    const control = make("span", { className: "setting-control row" });
-    const run = make("button", { type: "button", id: "health-speed-run", className: "ghost small", textContent: "Check now" });
-    const line = make("span", { id: "health-speed", className: "muted", textContent: "Not checked yet" });
-    const list = make("ul", { id: "health-speed-list", className: "muted health-missing hidden" });
-    control.append(run, line);
-    row.append(label, control, list);
-    after.after(row);
-    run.onclick = async () => {
-      setLabel(run, "ph:spin Checking");
-      try {
-        const { budgets = [] } = await apiJson("/models/bench/budgets?live=true");
-        const items = [];
-        const over = [];
-        const paint = performance.getEntriesByName("first-contentful-paint")[0];
-        const first = budgets.find((budget) => budget.key === "first_paint");
-        if (paint && first) {
-          const ms = Math.round(paint.startTime);
-          if (ms > first.cap_ms) over.push(first.label);
-          items.push(`${first.label}: ${ms} ms on this page, held to ${first.cap_ms} ms${ms > first.cap_ms ? ", over" : ""}`);
-        }
-        for (const budget of budgets) {
-          if (budget.live_ms == null) continue;
-          if (!budget.live_within) over.push(`${budget.label}, server part`);
-          items.push(`${budget.label}, server part: ${budget.live_ms} ms, held to ${budget.server_cap_ms} ms${budget.live_within ? "" : ", over"}`);
-        }
-        list.replaceChildren(...items.map((text) => make("li", { textContent: text })));
-        list.classList.toggle("hidden", !items.length);
-        line.textContent = over.length ? `Over the limit: ${over.join("; ")}.` : "Everything is inside its limit.";
-      } catch (e) {
-        line.textContent = "Not checked";
-        toast(`The speed check could not run: ${e.message}`, true, { action: ["Try again", () => run.click()] });
-      }
-      setLabel(run, "Check now");
-    };
-  }
-
   async function renderHealthBlock() {
     renderRunningCopies().catch(() => {});
     const dbSize = $("health-db-size");
@@ -233,7 +184,6 @@
     paintIntegrity(trust.integrity);
     selfCheckRow();
     paintSelfCheck(trust.self_check);
-    speedRow();
     const run = $("health-selfcheck-run");
     if (run) {
       run.onclick = async () => {
@@ -280,6 +230,11 @@
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([kind, stat]) => `${kind}: ${secs(stat.p50_ms)} typical, ${secs(stat.p95_ms)} slow (${stat.count})`);
       latency.textContent = rows.length ? rows.join(" · ") : "No timed jobs yet";
+    }
+    const timeIt = $("health-budgets-run");
+    if (timeIt && !timeIt.dataset.wired) {
+      timeIt.dataset.wired = "1";
+      timeIt.addEventListener("click", () => timeBudgets(timeIt));
     }
   }
 
@@ -473,6 +428,24 @@
       row.append(head, help, controls);
       host.appendChild(row);
     }
+  }
+
+  //: Settings, About, Speed budgets (L603): each interaction's server share timed
+  //: against this notebook (`GET /models/bench/budgets?live=true`, five runs of
+  //: each route over loopback), beside the cap the fixture is held to in CI.
+  async function timeBudgets(button) {
+    const out = $("health-budgets");
+    setLabel(button, "ph:spin Timing");
+    try {
+      const data = await apiJson("/models/bench/budgets?live=true", { timeoutMs: 120000 });
+      const rows = (data.budgets || []).filter((row) => row.live_ms != null);
+      out.textContent = rows.length
+        ? rows.map((row) => `${row.label}: ${Math.round(row.live_ms)} ms of ${row.server_cap_ms}${row.live_within ? "" : ", over"}`).join(" · ")
+        : "Nothing to time yet";
+    } catch (e) {
+      toast(`The budgets could not be timed: ${e.message}`, true, { action: ["Try again", () => button.click()] });
+    }
+    setLabel(button, "Time it");
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
