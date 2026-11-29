@@ -1139,56 +1139,61 @@ def ai_edit(
     """
     document = _existing(session, document_id)
     instruction = body.instruction.strip()
-    target = body.selection.strip() or document.content
+    selection = body.selection.strip()
+    target = selection or document.content
 
     if body.verb == "write":
-        if not instruction:
-            raise HTTPException(status_code=400, detail="Say what to write.")
-        inserted, thinking = drafter.compose_document_edit(
-            document.content,
-            deps.get_model_manager().for_feature("documents"),
-            deps.get_ollama(),
-            instruction=instruction,
-            verb="write",
-            context=body.selection.strip(),
-        )
-        offline = drafter.was_offline(thinking)
-        return {
-            "revised": inserted,
-            "replaced_selection": False,
-            "verb": "write",
-            "thinking": None if offline else thinking,
-            "message": drafter.offline_message() if offline else "",
-            "ollama_running": not offline,
-        }
-
+        return _ai_write(document.content, instruction, selection)
     if not target.strip():
         raise HTTPException(status_code=400, detail="There's nothing to edit yet.")
-
     if body.verb == "remove":
-        # A selection alone already says what to remove, asked for
-        # directly, no need to also type "remove this" by hand.
-        if not instruction and not body.selection.strip():
-            raise HTTPException(
-                status_code=400, detail="Say what to remove, or select it first."
-            )
-        revised, thinking = drafter.compose_document_edit(
-            target,
-            deps.get_model_manager().for_feature("documents"),
-            deps.get_ollama(),
-            instruction=instruction or "Remove this passage entirely.",
-            verb="remove",
-        )
-        offline = drafter.was_offline(thinking)
-        return {
-            "revised": revised,
-            "replaced_selection": bool(body.selection.strip()),
-            "verb": "remove",
-            "thinking": None if offline else thinking,
-            "message": drafter.offline_message() if offline else "",
-            "ollama_running": not offline,
-        }
+        return _ai_remove(target, instruction, selection)
+    return _ai_rewrite(target, instruction, selection)
 
+
+def _ai_reply(verb: str, revised: str, thinking: str | None, replaced_selection: bool) -> dict:
+    """One answer shape for the three verbs; a model that is not running hides its thinking and says why."""
+    offline = drafter.was_offline(thinking)
+    return {
+        "verb": verb,
+        "revised": revised,
+        "replaced_selection": replaced_selection,
+        "thinking": None if offline else thinking,
+        "message": drafter.offline_message() if offline else "",
+        "ollama_running": not offline,
+    }
+
+
+def _ai_write(content: str, instruction: str, selection: str) -> dict:
+    if not instruction:
+        raise HTTPException(status_code=400, detail="Say what to write.")
+    inserted, thinking = drafter.compose_document_edit(
+        content,
+        deps.get_model_manager().for_feature("documents"),
+        deps.get_ollama(),
+        instruction=instruction,
+        verb="write",
+        context=selection,
+    )
+    return _ai_reply("write", inserted, thinking, False)
+
+
+def _ai_remove(target: str, instruction: str, selection: str) -> dict:
+    # A selection alone already says what to remove, asked for
+    # directly, no need to also type "remove this" by hand.
+    if not instruction and not selection:
+        raise HTTPException(status_code=400, detail="Say what to remove, or select it first.")
+    revised, thinking = drafter.compose_document_edit(
+        target,
+        deps.get_model_manager().for_feature("documents"),
+        deps.get_ollama(),
+        instruction=instruction or "Remove this passage entirely.",
+        verb="remove",
+    )
+    return _ai_reply("remove", revised, thinking, bool(selection))
+
+
+def _ai_rewrite(target: str, instruction: str, selection: str) -> dict:
     if not instruction:
         raise HTTPException(status_code=400, detail="Say what you'd like changed.")
     revised, thinking = drafter.compose(
@@ -1198,16 +1203,8 @@ def ai_edit(
         deps.get_ollama(),
         instruction=instruction,
     )
-    offline = drafter.was_offline(thinking)
-    return {
-        "verb": "edit",
-        # The caller replaces either the selection or the whole document.
-        "revised": revised,
-        "replaced_selection": bool(body.selection.strip()),
-        "thinking": None if offline else thinking,
-        "message": drafter.offline_message() if offline else "",
-        "ollama_running": not offline,
-    }
+    # The caller replaces either the selection or the whole document.
+    return _ai_reply("edit", revised, thinking, bool(selection))
 
 
 class AiCheckBody(BaseModel):

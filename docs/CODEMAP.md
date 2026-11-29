@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12649, test files 3416, tests 25790, plan headings 697, app scripts 33, boot scripts 42, script files 438.
+Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12656, test files 3418, tests 25811, plan headings 697, app scripts 33, boot scripts 42, script files 438.
 
 ## Frontend functions (9322)
 
@@ -15118,8 +15118,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/boards/{board_id}/duplicate` | POST | `duplicate_board` | src/tessellate/api/wb_boards.py:288 |
 | `/boards/{board_id}/export` | GET | `export_board` | src/tessellate/api/wb_export.py:685 |
 | `/boards/{board_id}/nodes` | POST | `create_map_node` | src/tessellate/api/wb_map.py:89 |
-| `/boards/{board_id}/nodes/clear-style` | POST | `clear_map_node_styles` | src/tessellate/api/wb_map.py:499 |
-| `/boards/{board_id}/nodes/move-many` | PUT | `move_map_nodes` | src/tessellate/api/wb_map.py:387 |
+| `/boards/{board_id}/nodes/clear-style` | POST | `clear_map_node_styles` | src/tessellate/api/wb_map.py:511 |
+| `/boards/{board_id}/nodes/move-many` | PUT | `move_map_nodes` | src/tessellate/api/wb_map.py:439 |
 | `/boards/{board_id}/nodes/outline` | POST | `paste_map_outline` | src/tessellate/api/wb_map.py:183 |
 | `/boards/{board_id}/nodes/{node_id}/branches` | POST | `add_branches` | src/tessellate/api/routes_map_suggest.py:330 |
 | `/boards/{board_id}/nodes/{node_id}/expand` | POST | `expand_from_note` | src/tessellate/api/routes_map_suggest.py:295 |
@@ -15704,11 +15704,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{document_id}` | DELETE | `delete_document` | src/tessellate/api/routes_documents.py:838 |
 | `/{document_id}` | GET | `get_document` | src/tessellate/api/routes_documents.py:763 |
 | `/{document_id}` | PUT | `update_document` | src/tessellate/api/routes_documents.py:768 |
-| `/{document_id}/ai-check` | POST | `ai_check` | src/tessellate/api/routes_documents.py:1219 |
+| `/{document_id}/ai-check` | POST | `ai_check` | src/tessellate/api/routes_documents.py:1216 |
 | `/{document_id}/ai-edit` | POST | `ai_edit` | src/tessellate/api/routes_documents.py:1128 |
-| `/{document_id}/ai-edit-log` | GET | `list_ai_edits` | src/tessellate/api/routes_documents.py:1526 |
-| `/{document_id}/ai-edit-log` | POST | `record_ai_edit` | src/tessellate/api/routes_documents.py:1504 |
-| `/{document_id}/ai-edit-log/{entry_id}/revert` | POST | `revert_ai_edit` | src/tessellate/api/routes_documents.py:1535 |
+| `/{document_id}/ai-edit-log` | GET | `list_ai_edits` | src/tessellate/api/routes_documents.py:1523 |
+| `/{document_id}/ai-edit-log` | POST | `record_ai_edit` | src/tessellate/api/routes_documents.py:1501 |
+| `/{document_id}/ai-edit-log/{entry_id}/revert` | POST | `revert_ai_edit` | src/tessellate/api/routes_documents.py:1532 |
 | `/{document_id}/archive` | PUT | `archive_document` | src/tessellate/api/routes_documents.py:880 |
 | `/{document_id}/backlinks` | GET | `document_backlinks` | src/tessellate/api/routes_documents.py:983 |
 | `/{document_id}/block-uses` | GET | `document_block_uses` | src/tessellate/api/routes_documents.py:1013 |
@@ -15722,15 +15722,15 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{document_id}/notes` | POST | `attach_note` | src/tessellate/api/routes_documents.py:908 |
 | `/{document_id}/notes/{entry_id}` | DELETE | `detach_note` | src/tessellate/api/routes_documents.py:921 |
 | `/{document_id}/purge` | DELETE | `purge_document` | src/tessellate/api/routes_documents.py:864 |
-| `/{document_id}/rephrase` | POST | `rephrase_passage` | src/tessellate/api/routes_documents.py:1264 |
+| `/{document_id}/rephrase` | POST | `rephrase_passage` | src/tessellate/api/routes_documents.py:1261 |
 | `/{document_id}/restore` | POST | `restore_document` | src/tessellate/api/routes_documents.py:856 |
-| `/{document_id}/revisions` | GET | `document_revisions` | src/tessellate/api/routes_documents.py:1343 |
-| `/{document_id}/revisions` | POST | `name_current_version` | src/tessellate/api/routes_documents.py:1405 |
+| `/{document_id}/revisions` | GET | `document_revisions` | src/tessellate/api/routes_documents.py:1340 |
+| `/{document_id}/revisions` | POST | `name_current_version` | src/tessellate/api/routes_documents.py:1402 |
 | `/{document_id}/revisions/summary` | POST | `revisions_summary` | src/tessellate/api/routes_document_story.py:184 |
-| `/{document_id}/revisions/{revision_id}` | GET | `document_revision` | src/tessellate/api/routes_documents.py:1383 |
-| `/{document_id}/revisions/{revision_id}` | PUT | `rename_version` | src/tessellate/api/routes_documents.py:1421 |
-| `/{document_id}/revisions/{revision_id}/restore` | POST | `restore_document_revision` | src/tessellate/api/routes_documents.py:1436 |
-| `/{document_id}/suggest-title` | POST | `suggest_document_title` | src/tessellate/api/routes_documents.py:1298 |
+| `/{document_id}/revisions/{revision_id}` | GET | `document_revision` | src/tessellate/api/routes_documents.py:1380 |
+| `/{document_id}/revisions/{revision_id}` | PUT | `rename_version` | src/tessellate/api/routes_documents.py:1418 |
+| `/{document_id}/revisions/{revision_id}/restore` | POST | `restore_document_revision` | src/tessellate/api/routes_documents.py:1433 |
+| `/{document_id}/suggest-title` | POST | `suggest_document_title` | src/tessellate/api/routes_documents.py:1295 |
 | `/{document_id}/unarchive` | PUT | `unarchive_document` | src/tessellate/api/routes_documents.py:894 |
 | `/{entity_id}` | GET | `entity_page` | src/tessellate/api/routes_entities.py:136 |
 | `/{entity_id}` | PATCH | `patch_entity` | src/tessellate/api/routes_entities.py:346 |
@@ -15807,7 +15807,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12649)
+## Backend modules (12656)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -24853,26 +24853,30 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_steps` | src/tessellate/api/routes_document_story.py:157 |
 | `revisions_summary` | src/tessellate/api/routes_document_story.py:185 |
 
-### src/tessellate/api/routes_documents.py (68)
+### src/tessellate/api/routes_documents.py (72)
 
 | Name | File:line |
 |---|---|
-| `AiCheckBody` | src/tessellate/api/routes_documents.py:1213 |
+| `AiCheckBody` | src/tessellate/api/routes_documents.py:1210 |
 | `AiEditBody` | src/tessellate/api/routes_documents.py:124 |
 | `AttachBookmarkBody` | src/tessellate/api/routes_documents.py:313 |
 | `ContentBatch` | src/tessellate/api/routes_documents.py:578 |
 | `ContentItem` | src/tessellate/api/routes_documents.py:569 |
-| `DocumentAiEditLogBody` | src/tessellate/api/routes_documents.py:1470 |
-| `DocumentAiEditOut` | src/tessellate/api/routes_documents.py:1486 |
+| `DocumentAiEditLogBody` | src/tessellate/api/routes_documents.py:1467 |
+| `DocumentAiEditOut` | src/tessellate/api/routes_documents.py:1483 |
 | `DocumentBody` | src/tessellate/api/routes_documents.py:72 |
 | `DocumentPatch` | src/tessellate/api/routes_documents.py:88 |
-| `DocumentRevisionOut` | src/tessellate/api/routes_documents.py:1325 |
+| `DocumentRevisionOut` | src/tessellate/api/routes_documents.py:1322 |
 | `LinkBody` | src/tessellate/api/routes_documents.py:904 |
 | `LinkOffersBody` | src/tessellate/api/routes_documents.py:403 |
-| `RephraseBody` | src/tessellate/api/routes_documents.py:1254 |
-| `RevisionNameBody` | src/tessellate/api/routes_documents.py:1400 |
+| `RephraseBody` | src/tessellate/api/routes_documents.py:1251 |
+| `RevisionNameBody` | src/tessellate/api/routes_documents.py:1397 |
 | `SyntaxCheckBody` | src/tessellate/api/routes_documents.py:381 |
-| `_ai_edit_out` | src/tessellate/api/routes_documents.py:1494 |
+| `_ai_edit_out` | src/tessellate/api/routes_documents.py:1491 |
+| `_ai_remove` | src/tessellate/api/routes_documents.py:1181 |
+| `_ai_reply` | src/tessellate/api/routes_documents.py:1154 |
+| `_ai_rewrite` | src/tessellate/api/routes_documents.py:1196 |
+| `_ai_write` | src/tessellate/api/routes_documents.py:1167 |
 | `_backlinks` | src/tessellate/api/routes_documents.py:948 |
 | `_block_uses` | src/tessellate/api/routes_documents.py:989 |
 | `_cover` | src/tessellate/api/routes_documents.py:216 |
@@ -24887,7 +24891,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_record_document_revision` | src/tessellate/api/routes_documents.py:830 |
 | `_refuse_unwritable` | src/tessellate/api/routes_documents.py:641 |
 | `_summary` | src/tessellate/api/routes_documents.py:234 |
-| `ai_check` | src/tessellate/api/routes_documents.py:1220 |
+| `ai_check` | src/tessellate/api/routes_documents.py:1217 |
 | `ai_edit` | src/tessellate/api/routes_documents.py:1129 |
 | `archive_document` | src/tessellate/api/routes_documents.py:881 |
 | `attach_bookmark` | src/tessellate/api/routes_documents.py:331 |
@@ -24902,26 +24906,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `document_bookmarks` | src/tessellate/api/routes_documents.py:318 |
 | `document_connections` | src/tessellate/api/routes_documents.py:1020 |
 | `document_link_offers` | src/tessellate/api/routes_documents.py:410 |
-| `document_revision` | src/tessellate/api/routes_documents.py:1384 |
-| `document_revisions` | src/tessellate/api/routes_documents.py:1344 |
+| `document_revision` | src/tessellate/api/routes_documents.py:1381 |
+| `document_revisions` | src/tessellate/api/routes_documents.py:1341 |
 | `documents_outline` | src/tessellate/api/routes_documents.py:518 |
 | `export_bundle` | src/tessellate/api/routes_documents.py:1088 |
 | `export_markdown` | src/tessellate/api/routes_documents.py:1046 |
 | `get_document` | src/tessellate/api/routes_documents.py:764 |
 | `import_document` | src/tessellate/api/routes_documents.py:660 |
-| `list_ai_edits` | src/tessellate/api/routes_documents.py:1527 |
+| `list_ai_edits` | src/tessellate/api/routes_documents.py:1524 |
 | `list_documents` | src/tessellate/api/routes_documents.py:437 |
 | `list_file_types` | src/tessellate/api/routes_documents.py:362 |
-| `name_current_version` | src/tessellate/api/routes_documents.py:1406 |
+| `name_current_version` | src/tessellate/api/routes_documents.py:1403 |
 | `purge_document` | src/tessellate/api/routes_documents.py:865 |
 | `read_contents` | src/tessellate/api/routes_documents.py:587 |
-| `record_ai_edit` | src/tessellate/api/routes_documents.py:1505 |
-| `rename_version` | src/tessellate/api/routes_documents.py:1422 |
-| `rephrase_passage` | src/tessellate/api/routes_documents.py:1265 |
+| `record_ai_edit` | src/tessellate/api/routes_documents.py:1502 |
+| `rename_version` | src/tessellate/api/routes_documents.py:1419 |
+| `rephrase_passage` | src/tessellate/api/routes_documents.py:1262 |
 | `restore_document` | src/tessellate/api/routes_documents.py:857 |
-| `restore_document_revision` | src/tessellate/api/routes_documents.py:1437 |
-| `revert_ai_edit` | src/tessellate/api/routes_documents.py:1536 |
-| `suggest_document_title` | src/tessellate/api/routes_documents.py:1299 |
+| `restore_document_revision` | src/tessellate/api/routes_documents.py:1434 |
+| `revert_ai_edit` | src/tessellate/api/routes_documents.py:1533 |
+| `suggest_document_title` | src/tessellate/api/routes_documents.py:1296 |
 | `unarchive_document` | src/tessellate/api/routes_documents.py:895 |
 | `update_document` | src/tessellate/api/routes_documents.py:769 |
 | `write_contents` | src/tessellate/api/routes_documents.py:611 |
@@ -26942,28 +26946,31 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `propose_map` | src/tessellate/api/wb_make.py:124 |
 | `suggest_board_title` | src/tessellate/api/wb_make.py:258 |
 
-### src/tessellate/api/wb_map.py (19)
+### src/tessellate/api/wb_map.py (22)
 
 | Name | File:line |
 |---|---|
-| `MapClearStyleOut` | src/tessellate/api/wb_map.py:476 |
+| `MapClearStyleOut` | src/tessellate/api/wb_map.py:488 |
 | `MapNodeCreate` | src/tessellate/api/wb_map.py:58 |
 | `MapNodeMove` | src/tessellate/api/wb_map.py:224 |
 | `MapNodeMoveOne` | src/tessellate/api/wb_map.py:308 |
 | `MapNodesMove` | src/tessellate/api/wb_map.py:323 |
 | `MapOutlinePaste` | src/tessellate/api/wb_map.py:153 |
+| `_apply_moves` | src/tessellate/api/wb_map.py:415 |
 | `_check_new_parent` | src/tessellate/api/wb_map.py:377 |
+| `_checked_batch` | src/tessellate/api/wb_map.py:387 |
 | `_first_cycle` | src/tessellate/api/wb_map.py:335 |
 | `_is_descendant` | src/tessellate/api/wb_map.py:230 |
+| `_move_detail` | src/tessellate/api/wb_map.py:432 |
 | `_next_position` | src/tessellate/api/wb_map.py:73 |
 | `_outline_from_paste` | src/tessellate/api/wb_map.py:163 |
 | `_parent_map` | src/tessellate/api/wb_map.py:330 |
 | `_unique_move_ids` | src/tessellate/api/wb_map.py:364 |
 | `board_tree` | src/tessellate/api/wb_map.py:32 |
-| `clear_map_node_styles` | src/tessellate/api/wb_map.py:501 |
+| `clear_map_node_styles` | src/tessellate/api/wb_map.py:513 |
 | `create_map_node` | src/tessellate/api/wb_map.py:93 |
 | `move_map_node` | src/tessellate/api/wb_map.py:256 |
-| `move_map_nodes` | src/tessellate/api/wb_map.py:389 |
+| `move_map_nodes` | src/tessellate/api/wb_map.py:441 |
 | `paste_map_outline` | src/tessellate/api/wb_map.py:188 |
 
 ### src/tessellate/api/wb_model.py (25)
@@ -32155,7 +32162,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25790)
+## Tests (25811)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32506,6 +32513,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_changed_why_1569.py | 2 |
 | tests/test_changelog.py | 3 |
 | tests/test_char_add_map_node.py | 13 |
+| tests/test_char_ai_edit.py | 12 |
 | tests/test_char_ai_greeting.py | 11 |
 | tests/test_char_board_edit_item.py | 6 |
 | tests/test_char_board_events.py | 6 |
@@ -32530,6 +32538,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_char_map_candidates.py | 7 |
 | tests/test_char_map_from_notes.py | 9 |
 | tests/test_char_mentions_routes.py | 11 |
+| tests/test_char_move_map_nodes.py | 9 |
 | tests/test_char_ocr_extract_regions.py | 9 |
 | tests/test_char_propose_split.py | 9 |
 | tests/test_char_run_skill_validate.py | 6 |
@@ -35997,14 +36006,14 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/DOCUMENTS_PLAN.md:1231 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4435 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4222 |
-| Needs hardware | docs/roadmap/LEDGER.md:193 |
+| Needs hardware | docs/roadmap/LEDGER.md:192 |
 | Next PR, first (the owner, 2026-10-05: "maybe push these to next pr at the top of the roadmap") | docs/ROADMAP.md:212 |
 | Next up, ranked by what it unlocks | docs/ROADMAP.md:341 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:511 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:188 |
+| Owner calls | docs/roadmap/LEDGER.md:187 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4111 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
 | Phase 10: the Liquid Glass adoptions (½ session) | docs/roadmap/UI_MODERNISATION_PLAN.md:516 |
@@ -36185,7 +36194,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1850 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:224 |
+| Plan session briefs | docs/roadmap/LEDGER.md:223 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:653 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2589 |
@@ -36246,25 +36255,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:240 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:324 |
+| chat | docs/roadmap/LEDGER.md:239 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:323 |
 | documents | docs/roadmap/LEDGER.md:29 |
-| documents | docs/roadmap/LEDGER.md:264 |
-| general | docs/roadmap/LEDGER.md:168 |
+| documents | docs/roadmap/LEDGER.md:263 |
+| general | docs/roadmap/LEDGER.md:167 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:228 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:336 |
+| graph | docs/roadmap/LEDGER.md:227 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:335 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4239 |
 | mindmap | docs/roadmap/LEDGER.md:32 |
-| mindmap | docs/roadmap/LEDGER.md:276 |
+| mindmap | docs/roadmap/LEDGER.md:275 |
 | timeline | docs/roadmap/LEDGER.md:151 |
-| timeline | docs/roadmap/LEDGER.md:300 |
+| timeline | docs/roadmap/LEDGER.md:299 |
 | ui-modernisation | docs/roadmap/LEDGER.md:34 |
-| ui-modernisation | docs/roadmap/LEDGER.md:288 |
+| ui-modernisation | docs/roadmap/LEDGER.md:287 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:252 |
+| whiteboard | docs/roadmap/LEDGER.md:251 |
 | world-class | docs/roadmap/LEDGER.md:153 |
-| world-class | docs/roadmap/LEDGER.md:312 |
+| world-class | docs/roadmap/LEDGER.md:311 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2757 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2808 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2915 |
