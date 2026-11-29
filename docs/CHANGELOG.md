@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Board folder export: an SVG saved with a byte-order mark, a leading comment or a DOCTYPE exports instead of being refused, and the linked notes are written straight into the folder's zip on disk (a 24 MB set of notes peaked at 50.6 MB, now 34.4).
+- CI: the CodeQL and release actions, which run with write access, are pinned to commit SHAs with the tag in a comment; a lint keeps every third-party action in a write-scoped workflow pinned. Uploads past 16 MB, sent chunked, are tested through import and the board folder export on FastAPI 0.165 and python-multipart 0.0.34, whose new default limits sit above the app's own caps.
 ## [Unreleased]
 The LAN gate holds the last network only for MISSED_KEEP_SECONDS and only while the default gateway is the same (another Wi-Fi handing out the same address no longer keeps the port open), and a public sub-page's breadcrumb names a private parent as "A private document" (reviews of PRs 253 and 222).
 A notebook folder export names each attached file by SHA-256 (`sha256` in its sidecar) rather than SHA-1; archives made before still import, their `sha1` skipped as before.
