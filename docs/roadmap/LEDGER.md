@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 96 | 110 | 4 | 0 | 16 | 210 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 12 | 0 | 0 | 0 | 12 |
-| general | 0 | 27 | 2 | 0 | 6 | 29 |
-| all | 272 | 357 | 67 | 2 | 84 | 696 |
+| general | 0 | 25 | 2 | 0 | 8 | 27 |
+| all | 272 | 355 | 67 | 2 | 86 | 694 |
 
 ## graph
 - [ ] **L-world-class-840** `graph` open, M: Move routes_graph.py's 32 raw queries into src/tessellate/repo/ (the graph session owns the file); then lower ROUTE_QUERIES_CAP 35 to 0. From L-world-class-820.
@@ -461,8 +461,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-32** `general` open, S: Retire IDEAS.md into HISTORY, BACKLOG and LEDGER. From open-work sweep 2026-11-12, IDEAS.md:1. Evidence: The whole file is a parking lot of open ideas outside BACKLOG. Built entries should move to HISTORY and open ones to BACKLOG or LEDGER, so the file can be retired.
 - [ ] **L-general-60** `general` open, L: Split the render-blocking shell CSS so the first frame waits only for the lock screen's and the shell's rules. From L-world-class-280, 2026-11-21. Evidence: First paint is the sum of the stylesheets and the boot scripts, not the HTML: served variants, 9 cold loads each on a loaded 4-core box, FCP median full 400, no boot scripts 256, no stylesheets 208, neither 132; templates stripped (868 to 109 KB) 312 vs 312; nine stylesheets dropped 324 vs 268 (noise). Selector matching 29.6 ms over 1,647 selectors with no hotspot (top: .entry-meta.note-meta > .chip.tag + :is(...) 1.3 ms; :has total 2.1 ms). Boot scripts as ordered dynamic scripts: FCP 392 to 332, lock usable 899 vs 868, so no gain where it counts. The lever left is splitting the 2.5 MB of shell CSS so only the lock screen's and the shell's rules block the first frame.
 - [ ] **L-general-61** `general` open, M: Find what lays out 10 times a second while the companion idles (tempo steps on SVG). From agent E, L707 probe. Evidence: avatars.js nameMarkBuddyTempo: Atlas idle on the dashboard at 4x, 1093x614: 12 to 16 layouts per 1.2 s with the companion on, 0 with it off (MODE probe, 3 runs)
-- [ ] **L-general-63** `general` open, S: Build docker/Dockerfile and run docker/compose.yaml on a machine with a daemon: image offline, /mcp and the OAuth metadata answer the host through the published loopback port (TESSELLATE_PUBLISHED_ON_LOOPBACK); the agent's container had a CLI and no daemon. From L-world-class-560 leftover.
-- [ ] **L-general-64** `general` open, S: Sign in from a real remote client such as claude.ai through a tunnel and approve in Settings; only TestClient tests and scratchpad/ui-sweeps/mcp-scope-560.js (light, 1440) ran. From L-world-class-560 leftover.
 - [ ] **L-general-70** `general` open, L: Wall-clock bounds in tests: convert each to CPU time, an op count or an event-held fake, keeping every budget; add a lint in tests/test_fixed_clock_lint.py that fails any such difference compared with a number, with no file list. From hub 2026-11-21, #241 CI. Evidence: 63 test files assert perf_counter/time.time/monotonic differences against a number; #241 claim-check hostile4 2.26 s on a 0.05 s read, #242 slow-model timeout
 
 ## Owner calls
@@ -564,6 +562,8 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-world-class-770** `chat` open, L: Split chat.js (1,661 lines) into pieces by job, as Brief 59 asks. From L639 and L698 (hub split 2026-11-21). Evidence: frontend/js/chat.js still one file; no HISTORY block
 - [ ] **L-general-62** `general` blocked-hardware, S: Measure ocrScheduleFitDock with real Tesseract reading a page. From L708 (INBOX 1716). Evidence: library.js:7787 ocrScheduleFitDock is one rAF per frame already; no Tesseract binary in the cloud box, so the real-reader cost is unmeasured
 - [ ] **L-general-38** `general` blocked-hardware, S: Measure ocrScheduleFitDock's forced layout with the real Tesseract engine. From L708, 2026-11-21. Evidence: ocrScheduleFitDock (library.js:7682) fits the dock by measuring (one frame, halving, memoised key already built); its forced layout with a real Tesseract page open cannot be traced without the engine and a scanned page. Check: open the OCR dialog on a scan at 390 px, CPU 4, stack-category trace, forced layouts under ocrFitDock.
+- [ ] **L-general-76** `general` blocked-hardware, S: Build docker/Dockerfile and run docker/compose.yaml on a machine with a daemon: image offline, /mcp and the OAuth metadata answer the host through the published loopback port (TESSELLATE_PUBLISHED_ON_LOOPBACK). From L-world-class-560 leftover (d1b586e89, was L-general-63). Evidence: Needs the owner's machine with a Docker daemon; the agent's container had a CLI and no daemon
+- [ ] **L-general-77** `general` blocked-hardware, S: Sign in from a real remote client such as claude.ai through a tunnel and approve in Settings. From L-world-class-560 leftover (d1b586e89, was L-general-64). Evidence: Needs the owner's machine and a real remote client; only TestClient tests and scratchpad/ui-sweeps/mcp-scope-560.js (light, 1440) ran
 
 ## Plan session briefs
 
