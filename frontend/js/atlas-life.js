@@ -1500,7 +1500,8 @@
     //: off screen then (it waits, and does nothing meanwhile).
     const next = () => {
       if (!rig.box.isConnected) return;
-      if (document.hidden || rig.box.classList.contains("atl-off")) low.timer = setTimeout(next, 4000);
+      //: At rest the variant holds too, as the loops do: a pose change there was nine transitions every 5 to 9 s (L744).
+      if (document.hidden || rig.box.classList.contains("atl-off") || atlasTailCalm.rest.on) low.timer = setTimeout(next, 4000);
       else atlasRigLower(rig, performance.now(), atlasMotionOK(rig.box), buddy);
     };
     if (live && atlasRigLower.rests.has(state)) low.timer = setTimeout(next, low.at - now + 10);
