@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9155, frontend ids 2868, CSS sections 528, backend routes 742, backend modules 11702, test files 3145, tests 24343, plan headings 700, app scripts 32, boot scripts 41, script files 415.
+Counts: frontend functions 9155, frontend ids 2868, CSS sections 528, backend routes 742, backend modules 11702, test files 3145, tests 24344, plan headings 700, app scripts 32, boot scripts 41, script files 415.
 
 ## Frontend functions (9155)
 
@@ -22961,21 +22961,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_english_all` | src/tessellate/ai/variants.py:100 |
-| `_irregular_siblings` | src/tessellate/ai/variants.py:266 |
-| `_others` | src/tessellate/ai/variants.py:225 |
-| `_pair_for` | src/tessellate/ai/variants.py:134 |
-| `_spelling_pairs` | src/tessellate/ai/variants.py:150 |
-| `_us_forms` | src/tessellate/ai/variants.py:66 |
-| `_wordlist_path` | src/tessellate/ai/variants.py:82 |
-| `canonical` | src/tessellate/ai/variants.py:237 |
-| `english` | src/tessellate/ai/variants.py:176 |
-| `forms` | src/tessellate/ai/variants.py:243 |
-| `fts_group` | src/tessellate/ai/variants.py:278 |
-| `is_english` | src/tessellate/ai/variants.py:114 |
-| `pairs` | src/tessellate/ai/variants.py:211 |
-| `short_english` | src/tessellate/ai/variants.py:197 |
-| `variant_of_lang` | src/tessellate/ai/variants.py:166 |
+| `_english_all` | src/tessellate/ai/variants.py:102 |
+| `_irregular_siblings` | src/tessellate/ai/variants.py:270 |
+| `_others` | src/tessellate/ai/variants.py:229 |
+| `_pair_for` | src/tessellate/ai/variants.py:138 |
+| `_spelling_pairs` | src/tessellate/ai/variants.py:154 |
+| `_us_forms` | src/tessellate/ai/variants.py:67 |
+| `_wordlist_path` | src/tessellate/ai/variants.py:83 |
+| `canonical` | src/tessellate/ai/variants.py:241 |
+| `english` | src/tessellate/ai/variants.py:180 |
+| `forms` | src/tessellate/ai/variants.py:247 |
+| `fts_group` | src/tessellate/ai/variants.py:282 |
+| `is_english` | src/tessellate/ai/variants.py:118 |
+| `pairs` | src/tessellate/ai/variants.py:215 |
+| `short_english` | src/tessellate/ai/variants.py:201 |
+| `variant_of_lang` | src/tessellate/ai/variants.py:170 |
 
 ### src/tessellate/ai/verdicts.py (7)
 
@@ -30512,7 +30512,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24343)
+## Tests (24344)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32996,7 +32996,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_search_suggest_lists.py | 9 |
 | tests/test_search_suggest_meaning_l199.py | 2 |
 | tests/test_search_surfaces.py | 15 |
-| tests/test_search_typo_wordlist.py | 4 |
+| tests/test_search_typo_wordlist.py | 5 |
 | tests/test_searxng_auto_retry_l167.py | 2 |
 | tests/test_searxng_card_1734.py | 7 |
 | tests/test_searxng_down_1490.py | 10 |

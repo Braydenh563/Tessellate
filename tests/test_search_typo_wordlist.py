@@ -8,6 +8,7 @@ queries and 30 correct ones; numbers in CHANGELOG."""
 from __future__ import annotations
 
 import time
+from pathlib import Path
 
 import pytest
 
@@ -93,3 +94,11 @@ def test_the_list_loads_once_and_fast():
     assert variants._english_all() is first
     print(f"LISTMS {min(colds):.1f}")
     assert min(colds) < 50
+
+
+def test_the_four_letter_list_is_the_editor_list_filtered():
+    #: `en4.txt` is derived (wordlist/build.sh); a rebuilt `en.txt` without it would drift silently.
+    folder = Path(__file__).resolve().parents[1] / "frontend" / "vendor" / "wordlist"
+    whole = (folder / "en.txt").read_text(encoding="utf-8").split()
+    four = (folder / "en4.txt").read_text(encoding="utf-8").split()
+    assert four == [w for w in whole if len(w) >= 4 and w.isalpha() and w.isascii()]

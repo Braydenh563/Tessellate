@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- Search typos: the English list loads from a prefiltered `en4.txt`, 22 to 15 ms cold (CI ran it at 67 ms against its 50 ms cap).
 - Desk companion: the window sways the tail whole and holds the dress shape awake, and blinks a third as often at rest (L744).
 - Desk companion: the tail's rest sway, settling after the rest began, starts held too (L744).
 - Desk companion: a resting figure holds its pose variant, as its loops already hold (L744).

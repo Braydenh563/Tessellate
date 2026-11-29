@@ -19,6 +19,7 @@ because they are made from the note's text.
 from __future__ import annotations
 
 from functools import lru_cache
+
 from tessellate.core.lazyre import lazy_compile
 
 #: (UK pattern, US replacement), tried on the word's end or middle.
@@ -79,10 +80,11 @@ def _us_forms(word: str, words: frozenset) -> list[str]:
     return out
 
 
-def _wordlist_path():  # noqa: ANN202
+def _wordlist_path(name: str = "en.txt"):  # noqa: ANN202
     """`frontend/vendor/wordlist/en.txt`, the documents editor's English list
-    (tier 60, US and UK spellings both; `docs/THIRD_PARTY.md`), wherever the
-    app is run from: the checkout, or a frozen bundle's root."""
+    (tier 60, US and UK spellings both; `docs/THIRD_PARTY.md`), or its
+    four-letter part `en4.txt`, wherever the app is run from: the checkout, or
+    a frozen bundle's root."""
     import sys
     from pathlib import Path
 
@@ -90,7 +92,7 @@ def _wordlist_path():  # noqa: ANN202
     if getattr(sys, "frozen", False):
         roots.insert(0, Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent)))
     for root in roots:
-        path = root / "frontend" / "vendor" / "wordlist" / "en.txt"
+        path = root / "frontend" / "vendor" / "wordlist" / name
         if path.is_file():
             return path
     return None
@@ -104,11 +106,13 @@ def _english_all() -> frozenset:
     "nd", "ny" and "od" as abbreviations, which are the owner's slips for
     "and", "any" and "of". Empty when the list is missing (the speller then
     runs on its own lists, as before)."""
-    path = _wordlist_path()
+    #: Prefiltered by `wordlist/build.sh` (`en4.txt`): filtering 93k lines here was a third of a cold load
+    #: that CI ran at 67 ms against the 50 ms cap.
+    path = _wordlist_path("en4.txt")
     if path is None:
         return frozenset()
     with open(path, encoding="utf-8") as handle:
-        return frozenset(w for w in (line.strip() for line in handle) if len(w) >= 4 and w.isalpha() and w.isascii())
+        return frozenset(handle.read().split())
 
 
 def is_english(word: str) -> bool:
