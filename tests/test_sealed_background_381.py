@@ -894,15 +894,15 @@ def _private_picture(client, monkeypatch):
 
 
 def test_a_private_space_picture_is_read_by_tesseract_as_the_session_671(signed_in, monkeypatch):
-    from tessellate.core import ocr
+    from tessellate.core import ocr_private
     from tessellate.core.database import MediaUpload
 
     client = signed_in
     uid, seen, queued = _private_picture(client, monkeypatch)
-    #: The hand-over is in memory (ocr._HANDED): the queued job carries the upload id and the
+    #: The hand-over is in memory (ocr_private._HANDED): the queued job carries the upload id and the
     #: path and never the session, so no jobs row can hold a token (L-world-class-671, T28).
     assert len(queued) == 1 and client.headers["X-Auth-Token"] not in repr(queued)
-    assert uid in ocr._HANDED
+    assert uid in ocr_private._HANDED
     _kind, fn, (_uid, path) = queued[0]
     assert sealed_files.is_sealed(path)
     fn(uid, path)

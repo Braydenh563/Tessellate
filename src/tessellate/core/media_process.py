@@ -82,7 +82,9 @@ def _read_sealed(upload: MediaUpload, path: Path, ocr, read_text: bool) -> None:
         return
     if upload.ocr_text or (upload.id, "ocr") in _ASKED:
         return
-    if ocr.extract_private_in_background(upload.id, path, upload.workspace_id):
+    if _module("tessellate.core.ocr_private").extract_private_in_background(
+        upload.id, path, upload.workspace_id
+    ):
         _ASKED.add((upload.id, "ocr"))
 
 

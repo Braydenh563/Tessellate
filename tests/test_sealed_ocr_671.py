@@ -17,7 +17,7 @@ import pytest
 from sqlalchemy import text
 
 from tessellate.ai import captioning, vision_ocr
-from tessellate.core import deps, jobs, ocr, sealed_files, spacelock
+from tessellate.core import deps, jobs, ocr, ocr_private, sealed_files, spacelock
 
 PASSWORD = "first-pass"
 SECRET = "locker code 4715 behind the boathouse"
@@ -36,7 +36,7 @@ def signed_in(client):
     client.token = token
     yield client
     spacelock.close_all()
-    ocr._HANDED.clear()
+    ocr_private._HANDED.clear()
 
 
 def _png() -> bytes:
@@ -123,13 +123,16 @@ def test_a_sealed_picture_is_read_by_tesseract_in_the_background_and_kept_sealed
     assert readers["read"] == [b"\x89PNG"]  # the plain copy, not ciphertext
     assert readers["ai"] == []  # no caption, no vision read
     assert _settled() == []
-    assert uid not in ocr._HANDED
+    assert uid not in ocr_private._HANDED
 
 
 def test_with_no_session_the_picture_waits_as_before(signed_in, readers):
     # An upload by a request with no granted session cannot hand anything over.
-    assert ocr.extract_private_in_background(1, deps.get_config().data_dir / "x.png", "w") is False
-    assert ocr._HANDED == {}
+    assert (
+        ocr_private.extract_private_in_background(1, deps.get_config().data_dir / "x.png", "w")
+        is False
+    )
+    assert ocr_private._HANDED == {}
     assert readers["read"] == []
 
 
@@ -197,14 +200,14 @@ def test_the_token_is_in_no_log_no_row_and_no_queued_job(signed_in, readers, cap
 def test_the_handed_token_goes_when_the_session_locks(signed_in, monkeypatch, readers):
     monkeypatch.setattr(jobs, "enqueue", lambda *a, **k: None)  # nothing runs: only the hand-over
     uid = _upload(signed_in)
-    assert uid in ocr._HANDED
+    assert uid in ocr_private._HANDED
     signed_in.post("/private-spaces/lock")
-    assert uid not in ocr._HANDED
+    assert uid not in ocr_private._HANDED
 
 
 def test_a_picture_in_another_space_is_not_read_with_this_hand(signed_in, readers):
     uid = _upload(signed_in)
     assert _wait(uid)
-    ocr._HANDED[uid] = ("t", "some-other-space")
-    ocr.extract_private_and_store(uid, deps.get_config().data_dir / "media" / "gone.png")
-    assert uid not in ocr._HANDED
+    ocr_private._HANDED[uid] = ("t", "some-other-space")
+    ocr_private.extract_private_and_store(uid, deps.get_config().data_dir / "media" / "gone.png")
+    assert uid not in ocr_private._HANDED

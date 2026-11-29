@@ -28398,10 +28398,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_module` | src/tessellate/core/media_process.py:37 |
 | `_read_marker` | src/tessellate/core/media_process.py:72 |
 | `_read_sealed` | src/tessellate/core/media_process.py:78 |
-| `media_text_for` | src/tessellate/core/media_process.py:183 |
-| `process_committed_upload` | src/tessellate/core/media_process.py:89 |
-| `process_committed_upload_ids` | src/tessellate/core/media_process.py:165 |
-| `process_referenced_uploads` | src/tessellate/core/media_process.py:151 |
+| `media_text_for` | src/tessellate/core/media_process.py:185 |
+| `process_committed_upload` | src/tessellate/core/media_process.py:91 |
+| `process_committed_upload_ids` | src/tessellate/core/media_process.py:167 |
+| `process_referenced_uploads` | src/tessellate/core/media_process.py:153 |
 
 ### src/tessellate/core/model_gate.py (3)
 
@@ -28502,64 +28502,61 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `read_macos` | src/tessellate/core/netid.py:234 |
 | `read_windows` | src/tessellate/core/netid.py:323 |
 
-### src/tessellate/core/ocr.py (54)
+### src/tessellate/core/ocr.py (51)
 
 | Name | File:line |
 |---|---|
 | `_adopt_tesseract` | src/tessellate/core/ocr.py:137 |
-| `_binary_install_attempt` | src/tessellate/core/ocr.py:1372 |
-| `_block_regions` | src/tessellate/core/ocr.py:600 |
-| `_extra_size` | src/tessellate/core/ocr.py:711 |
-| `_hand_set_count` | src/tessellate/core/ocr.py:1186 |
-| `_image_size` | src/tessellate/core/ocr.py:520 |
-| `_is_title_line` | src/tessellate/core/ocr.py:1134 |
-| `_join_line_blocks` | src/tessellate/core/ocr.py:563 |
-| `_language_kwargs` | src/tessellate/core/ocr.py:350 |
-| `_line_boxes` | src/tessellate/core/ocr.py:545 |
-| `_line_words` | src/tessellate/core/ocr.py:1055 |
-| `_log_binary_missing` | src/tessellate/core/ocr.py:747 |
-| `_log_package_missing` | src/tessellate/core/ocr.py:761 |
-| `_mostly_bullets` | src/tessellate/core/ocr.py:1128 |
-| `_one_thread_for_tesseract` | src/tessellate/core/ocr.py:732 |
-| `_prepared` | src/tessellate/core/ocr.py:824 |
+| `_binary_install_attempt` | src/tessellate/core/ocr.py:1237 |
+| `_block_regions` | src/tessellate/core/ocr.py:558 |
+| `_extra_size` | src/tessellate/core/ocr.py:667 |
+| `_hand_set_count` | src/tessellate/core/ocr.py:1131 |
+| `_image_size` | src/tessellate/core/ocr.py:499 |
+| `_is_title_line` | src/tessellate/core/ocr.py:1079 |
+| `_join_line_blocks` | src/tessellate/core/ocr.py:531 |
+| `_language_kwargs` | src/tessellate/core/ocr.py:329 |
+| `_line_boxes` | src/tessellate/core/ocr.py:522 |
+| `_line_words` | src/tessellate/core/ocr.py:1000 |
+| `_log_binary_missing` | src/tessellate/core/ocr.py:703 |
+| `_log_package_missing` | src/tessellate/core/ocr.py:717 |
+| `_mostly_bullets` | src/tessellate/core/ocr.py:1071 |
+| `_one_thread_for_tesseract` | src/tessellate/core/ocr.py:688 |
+| `_prepared` | src/tessellate/core/ocr.py:780 |
 | `_probe_windows_tesseract` | src/tessellate/core/ocr.py:108 |
-| `_rapidocr_input` | src/tessellate/core/ocr.py:489 |
-| `_rapidocr_lines` | src/tessellate/core/ocr.py:451 |
-| `_rapidocr_reader` | src/tessellate/core/ocr.py:437 |
-| `_rapidocr_regions` | src/tessellate/core/ocr.py:628 |
-| `_rapidocr_text` | src/tessellate/core/ocr.py:515 |
-| `_read_string` | src/tessellate/core/ocr.py:834 |
-| `_read_with_fallbacks` | src/tessellate/core/ocr.py:842 |
-| `_reading_block_kind` | src/tessellate/core/ocr.py:1142 |
-| `_region_data` | src/tessellate/core/ocr.py:895 |
+| `_rapidocr_input` | src/tessellate/core/ocr.py:468 |
+| `_rapidocr_lines` | src/tessellate/core/ocr.py:430 |
+| `_rapidocr_reader` | src/tessellate/core/ocr.py:416 |
+| `_rapidocr_regions` | src/tessellate/core/ocr.py:582 |
+| `_rapidocr_text` | src/tessellate/core/ocr.py:494 |
+| `_read_string` | src/tessellate/core/ocr.py:790 |
+| `_read_with_fallbacks` | src/tessellate/core/ocr.py:798 |
+| `_reading_block_kind` | src/tessellate/core/ocr.py:1087 |
+| `_region_data` | src/tessellate/core/ocr.py:851 |
 | `_registry_tesseract_dir` | src/tessellate/core/ocr.py:76 |
-| `_word_box` | src/tessellate/core/ocr.py:1040 |
-| `attempt_binary_install` | src/tessellate/core/ocr.py:1399 |
-| `clear_language_cache` | src/tessellate/core/ocr.py:273 |
-| `effective_language` | src/tessellate/core/ocr.py:337 |
-| `engine` | src/tessellate/core/ocr.py:404 |
-| `engine_name` | src/tessellate/core/ocr.py:422 |
-| `engine_status` | src/tessellate/core/ocr.py:654 |
-| `extra_size` | src/tessellate/core/ocr.py:703 |
-| `extract_and_store` | src/tessellate/core/ocr.py:1191 |
-| `extract_in_background` | src/tessellate/core/ocr.py:1249 |
-| `extract_private_and_store` | src/tessellate/core/ocr.py:1308 |
-| `extract_private_in_background` | src/tessellate/core/ocr.py:1287 |
-| `extract_region_text` | src/tessellate/core/ocr.py:857 |
-| `extract_regions` | src/tessellate/core/ocr.py:913 |
-| `extract_text` | src/tessellate/core/ocr.py:777 |
-| `forget_sessions` | src/tessellate/core/ocr.py:1276 |
-| `installed_languages` | src/tessellate/core/ocr.py:235 |
-| `local_available` | src/tessellate/core/ocr.py:430 |
-| `packages_available` | src/tessellate/core/ocr.py:357 |
-| `rapidocr_available` | src/tessellate/core/ocr.py:387 |
-| `regions_from_reading` | src/tessellate/core/ocr.py:1080 |
-| `saved_language` | src/tessellate/core/ocr.py:302 |
-| `set_language` | src/tessellate/core/ocr.py:316 |
+| `_word_box` | src/tessellate/core/ocr.py:987 |
+| `attempt_binary_install` | src/tessellate/core/ocr.py:1262 |
+| `clear_language_cache` | src/tessellate/core/ocr.py:252 |
+| `effective_language` | src/tessellate/core/ocr.py:316 |
+| `engine` | src/tessellate/core/ocr.py:383 |
+| `engine_name` | src/tessellate/core/ocr.py:401 |
+| `engine_status` | src/tessellate/core/ocr.py:608 |
+| `extra_size` | src/tessellate/core/ocr.py:659 |
+| `extract_and_store` | src/tessellate/core/ocr.py:1136 |
+| `extract_in_background` | src/tessellate/core/ocr.py:1192 |
+| `extract_region_text` | src/tessellate/core/ocr.py:813 |
+| `extract_regions` | src/tessellate/core/ocr.py:869 |
+| `extract_text` | src/tessellate/core/ocr.py:733 |
+| `installed_languages` | src/tessellate/core/ocr.py:214 |
+| `local_available` | src/tessellate/core/ocr.py:409 |
+| `packages_available` | src/tessellate/core/ocr.py:336 |
+| `rapidocr_available` | src/tessellate/core/ocr.py:366 |
+| `regions_from_reading` | src/tessellate/core/ocr.py:1023 |
+| `saved_language` | src/tessellate/core/ocr.py:281 |
+| `set_language` | src/tessellate/core/ocr.py:295 |
 | `tesseract_available` | src/tessellate/core/ocr.py:166 |
-| `tesseract_version` | src/tessellate/core/ocr.py:279 |
-| `text_set_by_hand` | src/tessellate/core/ocr.py:1180 |
-| `unavailable_reason` | src/tessellate/core/ocr.py:715 |
+| `tesseract_version` | src/tessellate/core/ocr.py:258 |
+| `text_set_by_hand` | src/tessellate/core/ocr.py:1125 |
+| `unavailable_reason` | src/tessellate/core/ocr.py:671 |
 
 ### src/tessellate/core/ocr_prep.py (13)
 
@@ -28578,6 +28575,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `stretch_table` | src/tessellate/core/ocr_prep.py:138 |
 | `text_height_from_bands` | src/tessellate/core/ocr_prep.py:183 |
 | `to_grey` | src/tessellate/core/ocr_prep.py:210 |
+
+### src/tessellate/core/ocr_private.py (3)
+
+| Name | File:line |
+|---|---|
+| `extract_private_and_store` | src/tessellate/core/ocr_private.py:56 |
+| `extract_private_in_background` | src/tessellate/core/ocr_private.py:35 |
+| `forget_sessions` | src/tessellate/core/ocr_private.py:24 |
 
 ### src/tessellate/core/origin.py (6)
 
