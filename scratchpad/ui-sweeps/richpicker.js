@@ -105,7 +105,7 @@ const want = (name) => !process.env.ONLY || process.env.ONLY.split(",").includes
       await page.keyboard.press("ArrowUp");
       await page.waitForTimeout(150);
       const up = await measure(...PAL);
-      const order = await page.evaluate(() => paletteMatches("").map((r) => r.label.replace(/^ph:[\w-]+\s+/, "")));
+      const order = await page.evaluate(() => renderPalette.sweep.paletteMatches("").map((r) => r.label.replace(/^ph:[\w-]+\s+/, "")));
       check("palette: ArrowDown x3 lights the fourth row", down.litLabel === order[3], `"${down.litLabel}" vs "${order[3]}" (from "${first}")`);
       check("palette: ArrowUp lights the third", up.litLabel === order[2], `"${up.litLabel}"`);
       if (down.pane) await shot("palette-row4");

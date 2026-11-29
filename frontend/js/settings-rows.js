@@ -639,4 +639,6 @@
   }
 
   Object.assign(window, { paintSettingRow, settingDefaults, settingRowsIn, settingRowsWatch });
+  //: Read by scratchpad/ui-sweeps/settingsrows.js; a property, not a name in the shared scope.
+  paintSettingRow.sweep = { SETTING_ROWS, LOOK_ROWS };
 })();

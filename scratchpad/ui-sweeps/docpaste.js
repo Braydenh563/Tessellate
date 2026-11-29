@@ -84,7 +84,7 @@ async function dog3d(page, ev, width) {
     const extras = async () => {
       r.extras = {};
       r.extras.tag = await ev(() => { const b = docMathRender('E=mc^2 \\tag{3}', true); return { cls: b.className, num: b.querySelector('.md-math-number')?.textContent, plain: docMathRender('x', true).tagName }; });
-      r.extras.treeLabel = await ev(() => docMathTree('a \\tag{1}', true).label + '|' + docMathTree('a \\tag{1}', false).label + '|' + docMathTree('a', true).label);
+      r.extras.treeLabel = await ev(() => docMathRender.sweep.docMathTree('a \\tag{1}', true).label + '|' + docMathRender.sweep.docMathTree('a \\tag{1}', false).label + '|' + docMathRender.sweep.docMathTree('a', true).label);
       const lines = Array.from({ length: 80 }, (_, i) => `Paragraph ${i} with some words.`).join('\n\n');
       await ev((t) => { const v = docSurface().view; v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: '$$\nE=mc^2 \\tag{3}\n$$\n\n' + t } }); setDocView('rendered'); }, lines);
       await page.waitForTimeout(1200);
@@ -124,7 +124,7 @@ async function dog3d(page, ev, width) {
     await page.keyboard.press('Escape'); await page.waitForTimeout(200);
     r.ctxEscape = { open: (await rows()).length, focusInEditor: await ev(() => !!document.activeElement.closest('.cm-editor')) };
     const clip = (t) => ev((t) => Object.defineProperty(navigator, 'clipboard', { value: { readText: async () => t, writeText: async () => {} }, configurable: true }), t);
-    const pick = async (label) => { await ctx(false); await page.waitForTimeout(300); await ev((label) => [...document.querySelectorAll('.action-menu:not(.hidden) .menu-item')].find((b) => b.textContent.trim() === label).click(), label); await page.waitForTimeout(300); };
+    const pick = async (label) => { await ctx(false); await page.waitForTimeout(300); await ev((label) => { const items = [...document.querySelectorAll('.action-menu:not(.hidden) .menu-item')]; const b = items.find((x) => x.textContent.trim() === label); if (!b) throw new Error(`no menu row "${label}" in: ${items.map((x) => x.textContent.trim()).join(' | ')}`); b.click(); }, label); await page.waitForTimeout(300); };
     await clip('one\ntwo');
     const tail = async () => (await text()).split('\n\nsecond')[0];
     await pick('Paste'); r.pastePlain = await tail();

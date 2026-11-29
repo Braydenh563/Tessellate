@@ -5,10 +5,10 @@
 // comes back, sampling every animation frame: it must be asleep (its sleep
 // class or a nap or lie act), its eyes shut, never walking, and must come
 // in by the sleeping fade ("asleep"). Then pokes it three times, 1.5s
-// apart: a slow wake, a pout, then grumpy (the state machine the owner
-// asked for), and reports what each poke gave.
+// apart: a slow wake, a pout, then not yet grumpy (that takes five, INBOX
+// 1402), and reports what each poke gave.
 // Env: KIND (atlas), BASE. Exits 1 on any awake frame across the switches
-// or a poke sequence other than wake, pout, grumpy.
+// or a poke sequence other than wake, pout, then not grumpy.
 const { boot } = require('./lib.js');
 
 (async () => {
@@ -59,15 +59,18 @@ const { boot } = require('./lib.js');
   for (let i = 0; i < 3; i += 1) {
     const at = await page.evaluate(() => { const r = document.querySelector('#nm-buddy .nm-buddy-face').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
     await page.mouse.click(at.x, at.y);
-    await page.waitForTimeout(150);
+    //: A poke lands 280ms after the click (avatars.js, the double-click window), so read after it.
+    await page.waitForTimeout(450);
     got.push(await page.evaluate(() => {
       const b = document.getElementById('nm-buddy');
       return b.classList.contains('nmb-grumpy') ? 'grumpy' : b.classList.contains('nmb-pout') ? 'pout' : b.classList.contains('nmb-groggy') ? 'wake' : [...b.classList].filter((c) => c.startsWith('nmb-act-')).join(' ') || 'none';
     }));
-    await page.waitForTimeout(1350);
+    await page.waitForTimeout(1050);
   }
   console.log('three pokes:', got.join(', '));
-  if (got.join(',') !== 'wake,pout,grumpy') bad = true;
+  //: Grumpy takes five pokes in twenty seconds now (avatars.js `nameMarkBuddyClickReaction`, INBOX 1402),
+  //: so three give a wake, a pout, and anything but grumpy.
+  if (got[0] !== 'wake' || got[1] !== 'pout' || got[2] === 'grumpy') bad = true;
   console.log(bad ? 'FAIL' : 'PASS');
   process.exitCode = bad ? 1 : 0;
   await browser.close();

@@ -42,14 +42,17 @@ const { boot, OUT } = require("./lib.js");
   const press = async (group, label) => {
     await page.evaluate(([g, l]) => {
       const box = [...document.querySelectorAll("#wb-map-markers [role=group]")].find((x) => x.getAttribute("aria-label") === g);
-      const b = [...box.querySelectorAll("button")].find((x) => (x.getAttribute("aria-label") || x.textContent) === l);
+      //: A pick is named "<group> <value>" (whiteboard-map-marks.js `wbMapMarkerSeg`, "Priority 2" or "Priority 1, highest"),
+      //: an icon by itself, and Flag is one toggle named for its state ("Flag off" turns it on).
+      const name = (x) => x.getAttribute("aria-label") || x.textContent;
+      const b = [...box.querySelectorAll("button")].find((x) => [l, `${g} ${l}`].includes(name(x)) || name(x).startsWith(`${g} ${l}, `));
       b.click();
     }, [group, label]);
     await page.waitForTimeout(500);
   };
   await press("Priority", "2");
   await press("Progress", "50%");
-  await press("Flag", "On");
+  await press("Flag", "off");
   await press("Icons", "Star");
   await press("Icons", "Warning");
   const drawn = await page.evaluate((id) => {

@@ -3,7 +3,7 @@
 //   BASE=http://127.0.0.1:8859 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //     node scratchpad/ui-sweeps/settingsrows.js
 //
-// For every row in settings-rows.js's SETTING_ROWS and LOOK_ROWS:
+// For every row in settings-rows.js's paintSettingRow.sweep.SETTING_ROWS and LOOK_ROWS:
 //   - found: the row comes up when its own name is typed into the Settings
 //     search (`findSettings`, settings-find.js)
 //   - rest: not marked changed in a fresh notebook
@@ -35,6 +35,7 @@ async function openAt(page, id) {
 }
 
 function rowsInPage() {
+  const { SETTING_ROWS, LOOK_ROWS } = paintSettingRow.sweep;
   return [...SETTING_ROWS, ...LOOK_ROWS.map((r) => ({ ...r, look: true }))];
 }
 

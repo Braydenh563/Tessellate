@@ -44,7 +44,9 @@ const WIDTH = Number(process.env.VIEW || 1440);
       field: field.getValue("latex"),
       latexHidden: input.classList.contains("hidden"),
       focus: p.contains(document.activeElement) || field.matches(":focus-within"),
-      title: p.querySelector(".dialog-head-title").textContent,
+      //: The editor is the calculator's Equation tab now (math-editor.js `openMathEditor`): an equation being
+      //: edited says so on its action, Update for Insert (`mathEditorMount` view.label), not in a title.
+      title: [...(p.closest("[role=dialog]") || p).querySelectorAll("button")].map((b) => b.textContent.trim()).find((t) => t === "Insert" || t === "Update") || null,
       tileMin: Math.round(Math.min(...[...p.querySelectorAll(".math-editor-tile")].slice(0, 40).map((t) => t.getBoundingClientRect().height))),
     };
   });
@@ -131,7 +133,7 @@ const WIDTH = Number(process.env.VIEW || 1440);
         await page.keyboard.press("Alt+Equal");
         await page.waitForTimeout(600);
         s = await panel();
-        check(`${surface}: reopens to edit`, s && s.title === "Edit equation" && s.value === "\\frac{a}{b}+x^{2}+\\alpha\\pi", s && [s.title, s.value]);
+        check(`${surface}: reopens to edit`, s && s.title === "Update" && s.value === "\\frac{a}{b}+x^{2}+\\alpha\\pi", s && [s.title, s.value]);
         await page.keyboard.press("Escape");
         await page.waitForTimeout(300);
         check(`${surface}: Escape closes`, !(await panel()));

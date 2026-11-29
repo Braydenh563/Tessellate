@@ -682,4 +682,6 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { openTidySheet });
+  //: Read by scratchpad/ui-sweeps/tidy691.js and tidy718.js; a property, not a name in the shared scope.
+  openTidySheet.sweep = { TIDY, tidyBadge, tidyShow };
 })();

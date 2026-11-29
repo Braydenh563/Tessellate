@@ -32,7 +32,7 @@ const PHONE = WIDTH < 600;
   await page.waitForTimeout(1500);
   // The module arrives four seconds after boot and fetches the count.
   await page.waitForFunction(() => typeof window.openTidySheet === 'function' && document.getElementById('notes-tidy-count') && !document.getElementById('notes-tidy-count').hidden, null, { timeout: 15000 }).catch(() => {});
-  await page.evaluate(() => tidyBadge(true));
+  await page.evaluate(() => openTidySheet.sweep.tidyBadge(true));
   const summary = await page.evaluate(() => apiJson('/tidy'));
   const badge = await page.evaluate(() => {
     const c = document.getElementById('notes-tidy-count');
@@ -60,10 +60,10 @@ const PHONE = WIDTH < 600;
   check('sheet inside the viewport', box.left >= 0 && box.right <= box.vw && box.top >= 0 && box.bottom <= box.vh, box);
 
   for (const review of summary.reviews) {
-    await page.evaluate((key) => tidyShow(key), review.key);
+    await page.evaluate((key) => openTidySheet.sweep.tidyShow(key), review.key);
     await page.waitForFunction((key) => {
       const list = document.getElementById('tidy-list');
-      return TIDY.state && TIDY.state.key === key && list && !/Looking/.test(list.textContent);
+      return openTidySheet.sweep.TIDY.state && openTidySheet.sweep.TIDY.state.key === key && list && !/Looking/.test(list.textContent);
     }, review.key, { timeout: 15000 });
     await page.waitForTimeout(300);
     const drawn = await page.evaluate(() => ({
@@ -84,7 +84,7 @@ const PHONE = WIDTH < 600;
         const rows = [...document.querySelectorAll('#tidy-list .tidy-row')];
         const row = rows.find((r) => !r.querySelector('.note-picker-box').disabled);
         if (!row) return false;
-        TIDY.state.ticked.clear();
+        openTidySheet.sweep.TIDY.state.ticked.clear();
         tidyRows();
         const again = [...document.querySelectorAll('#tidy-list .tidy-row')].find((r) => !r.querySelector('.note-picker-box').disabled);
         again.click();

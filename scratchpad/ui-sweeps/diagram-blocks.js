@@ -251,6 +251,9 @@ async function kindsRun(page) {
 
 async function mouseRun(page) {
   await openNew(page, "Mouse run");
+  //: A New diagram opens with its list folded to the rail (diagram-split.js `press`): open it to drop into.
+  await page.evaluate(() => document.querySelector(".dgm-body.dgm-fold-left > .dgm-rail[data-side='left']")?.click());
+  await page.waitForTimeout(300);
   const tile = (shape) => page.locator(`.dgm-tile[data-shape="${shape}"]`);
   const block = (k) => page.locator(`.dgm-block[data-key="${k}"] > .dgm-card`);
   // place three: one dragged out of the palette, two pressed

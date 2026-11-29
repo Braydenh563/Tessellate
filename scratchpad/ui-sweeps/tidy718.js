@@ -107,7 +107,7 @@ const PHONE = WIDTH < 600;
   //: --- open one review and come back
   const target = ov.find((r) => !r.empty) || ov[0];
   await page.click(`.tidy-overview-row[data-review="${target.key}"]`);
-  await page.waitForFunction((key) => TIDY.state.key === key && !/Looking/.test(document.getElementById('tidy-list').textContent), target.key, { timeout: 15000 });
+  await page.waitForFunction((key) => openTidySheet.sweep.TIDY.state.key === key && !/Looking/.test(document.getElementById('tidy-list').textContent), target.key, { timeout: 15000 });
   const inReview = await page.evaluate(() => ({
     overviewHidden: document.getElementById('tidy-overview').getBoundingClientRect().height === 0,
     back: !!document.getElementById('tidy-back')?.getBoundingClientRect().height,
@@ -126,7 +126,7 @@ const PHONE = WIDTH < 600;
   //: --- every review: rows drawn equal the server's, the rhythm, the verbs
   for (const review of summary.reviews) {
     await page.click(`.tidy-overview-row[data-review="${review.key}"]`);
-    await page.waitForFunction((key) => TIDY.state.key === key && !/Looking/.test(document.getElementById('tidy-list').textContent), review.key, { timeout: 15000 });
+    await page.waitForFunction((key) => openTidySheet.sweep.TIDY.state.key === key && !/Looking/.test(document.getElementById('tidy-list').textContent), review.key, { timeout: 15000 });
     await page.waitForTimeout(250);
     const d = await page.evaluate(() => ({
       rows: document.querySelectorAll('#tidy-list .tidy-row').length,
@@ -168,7 +168,7 @@ const PHONE = WIDTH < 600;
   }
 
   //: --- the switch beside Settings' own (the sheet is closed first, Settings opens)
-  await page.evaluate(() => TIDY.state && TIDY.state.close());
+  await page.evaluate(() => openTidySheet.sweep.TIDY.state && openTidySheet.sweep.TIDY.state.close());
   await page.waitForTimeout(500);
   await page.evaluate(() => document.getElementById('settings-btn').click());
   await page.waitForTimeout(1500);

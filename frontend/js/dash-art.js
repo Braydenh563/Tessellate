@@ -836,4 +836,6 @@
 
   //: The file's whole surface: what the stand-in and dashboard.js call (ranked row 37a).
   Object.assign(window, { renderArtWidget, dashArtStop: stopArt, dashArtRefresh: refreshArtForTheme });
+  //: Read by scratchpad/ui-sweeps/constellation686.js; a property, not a name in the shared scope.
+  renderArtWidget.sweep = { get artInstance() { return artInstance; } };
 })();

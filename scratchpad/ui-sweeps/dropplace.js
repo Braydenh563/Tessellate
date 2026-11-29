@@ -189,6 +189,9 @@ async function boardHalf() {
   const { browser, page, errors } = await openBoard({ type: "board", title: "dp-board" });
   await page.evaluate(() => wbOpenSidebar("library"));
   await page.waitForTimeout(1200);
+  //: A closed fold draws its tiles only once opened (INBOX 1726), and Frames starts closed.
+  await page.evaluate(() => { wbLibFolds.set("set:frames", true); wbRenderLibrary(); });
+  await page.waitForTimeout(400);
   const note = await page.evaluate(async () => (await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: "# Drop me\n\nA note for the drop sweep.", category: "General" }) })).id);
   const tiles = [
     ["rect", "builtin:general/rect"],
