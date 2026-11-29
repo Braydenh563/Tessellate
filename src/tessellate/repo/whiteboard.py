@@ -303,3 +303,77 @@ def card_notes(db: Session, board_id: int | None) -> list[Entry]:
             select(Entry).join(WhiteboardNode, WhiteboardNode.entry_id == Entry.id).where(where).order_by(WhiteboardNode.id)
         )
     )
+
+
+def binned_entry_ids(db: Session, ids: list[int]) -> set[int]:
+    """Of these note ids, the ones in the bin."""
+    if not ids:
+        return set()
+    return set(db.scalars(select(Entry.id).where(Entry.id.in_(ids), Entry.is_deleted.is_(True))))
+
+
+def _on(model, board_id: int | None):  # noqa: ANN001, ANN202
+    return model.board_id.is_(None) if board_id is None else model.board_id == board_id
+
+
+def sibling_count(db: Session, board_id: int | None, parent_id: int | None) -> int:
+    """How many objects share this parent (None counts the roots) on the board."""
+    parent = WhiteboardObject.parent_id == parent_id if parent_id is not None else WhiteboardObject.parent_id.is_(None)
+    return db.scalars(
+        select(func.count()).select_from(WhiteboardObject).where(_on(WhiteboardObject, board_id), parent)
+    ).one()
+
+
+def child_ids(db: Session, board_id: int | None, parent_ids: list[int]) -> list[int]:
+    """Ids of the board's objects whose parent is one of these."""
+    return list(
+        db.scalars(
+            select(WhiteboardObject.id).where(
+                WhiteboardObject.parent_id.in_(parent_ids), _on(WhiteboardObject, board_id)
+            )
+        )
+    )
+
+
+def parent_map(db: Session, board_id: int | None) -> dict[int, int | None]:
+    """Every object on the board as `id -> parent_id`, in one query."""
+    rows = db.execute(
+        select(WhiteboardObject.id, WhiteboardObject.parent_id).where(_on(WhiteboardObject, board_id))
+    ).all()
+    return {row[0]: row[1] for row in rows}
+
+
+def objects_among(db: Session, board_id: int | None, ids) -> list[WhiteboardObject]:  # noqa: ANN001
+    """The board's objects with these ids."""
+    return list(db.scalars(select(WhiteboardObject).where(WhiteboardObject.id.in_(ids), _on(WhiteboardObject, board_id))))
+
+
+def card_for_note(db: Session, entry_id: int, board_id: int | None) -> WhiteboardNode | None:
+    """The one card a note has on this board, or None."""
+    return db.scalar(select(WhiteboardNode).where(WhiteboardNode.entry_id == entry_id, _on(WhiteboardNode, board_id)))
+
+
+def rows_by_ids(db: Session, model, ids: list[int]) -> list:  # noqa: ANN001
+    """The rows of one board-item table with these ids."""
+    return list(db.scalars(select(model).where(model.id.in_(ids))))
+
+
+def children_among(db: Session, board_id: int | None, parent_ids: list[int]) -> list[WhiteboardObject]:
+    """The board's objects whose parent is one of these."""
+    return list(
+        db.scalars(
+            select(WhiteboardObject).where(WhiteboardObject.parent_id.in_(parent_ids), _on(WhiteboardObject, board_id))
+        )
+    )
+
+
+def attachment(db: Session, attachment_id: int):  # noqa: ANN201
+    """The file a map reference node points at, or None."""
+    from tessellate.core.database import Attachment
+
+    return db.get(Attachment, attachment_id)
+
+
+def sketches_by_id(db: Session, board_id: int | None) -> list[WhiteboardSketch]:
+    """Every drawing on the board, by id."""
+    return list(db.scalars(select(WhiteboardSketch).where(_on(WhiteboardSketch, board_id)).order_by(WhiteboardSketch.id)))

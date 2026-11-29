@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Changed: the last 173 ORM calls in the whiteboard and chat modules (wb_*.py, chat_*.py, app.py) moved behind repo/ (whiteboard, chat_pool, uploads, notes); the router ORM cap is 0 (L-world-class-918).
 - Fixed: a folder import no longer drops the file path of the note imported just before a file that fails (L-world-class-922).
 - Internal: 12 more over-limit functions are split into steps, each with a characterisation test written first (category groups, job resume, board edit, skill validation, directory import, frozen-extras removal, facts, captions and others), so the complexity seed holds 28 rows with a combined score of 536 instead of 807; behaviour is unchanged (L-world-class-916).
 - Internal: seven more scripts (the whiteboard library, commands, format and interchange, Settings data, the answer kit and the Ask box) are wrapped so they no longer leak their private names into the shared scope; the global-name cap falls from 6,659 to 6,296 and behaviour is unchanged (L-world-class-913).

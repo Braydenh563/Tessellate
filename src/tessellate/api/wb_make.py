@@ -15,7 +15,6 @@ from tessellate.core.database import Entry, WhiteboardObject
 from sqlalchemy.orm import Session
 from tessellate.core import deps, events
 from tessellate.core.deps import get_session
-from sqlalchemy import select
 from tessellate.repo import whiteboard as wb_repo
 from tessellate.api.wb_board import BoardOut, _store_board_numbered, _store_board_settings
 from tessellate.api.wb_model import DEFAULT_MAP_LAYOUT
@@ -57,7 +56,7 @@ def _proposal_notes(db: Session, note_ids: list[int]) -> list[Entry]:
     """
     found = {
         entry.id: entry
-        for entry in db.scalars(select(Entry).where(Entry.id.in_(note_ids))).all()
+        for entry in wb_repo.entries(db, note_ids)
         if not entry.is_deleted and not entry.is_private and not entry.is_board
     }
     return [found[note_id] for note_id in note_ids if note_id in found]
@@ -398,8 +397,7 @@ def generate_map(body: MapGenerate, db: Session = Depends(get_session)) -> Board
     name = body.name.strip()[:100] or "Generated map"
     entry = Entry(content=f"# {name}", is_board=True)
     _store_board_settings(entry, "map", DEFAULT_MAP_LAYOUT)
-    db.add(entry)
-    db.flush()
+    wb_repo.add_row(db, entry)
     created = _place_map_nodes(db, entry.id, parsed, reference_for)
     _record_map_creation(
         db,
@@ -458,8 +456,7 @@ def import_board(body: MapImport, db: Session = Depends(get_session)) -> BoardOu
         numbered = any(node.get("numbered") for node in _flatten_parsed(parsed))
     if numbered:
         _store_board_numbered(entry, True)
-    db.add(entry)
-    db.flush()  # the nodes need the board's id before they can point at it
+    wb_repo.add_row(db, entry)  # flushed: the nodes need the board's id before they can point at it
 
     created = _place_map_nodes(db, entry.id, parsed)
     crossed = _restore_import_links(db, entry.id, parsed, created)

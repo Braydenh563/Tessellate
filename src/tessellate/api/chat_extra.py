@@ -9,7 +9,6 @@ import logging
 import re
 from datetime import datetime
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import activity, composer_cancel, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, realise
@@ -17,8 +16,8 @@ from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx
 from tessellate.ai.tools._common import _visible
 from tessellate.core import deps
-from tessellate.core.database import Category, Entry
 from tessellate.repo import categories as categories_repo
+from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import reminders as reminder_repo
 
 NOTE_LIMIT = 400
@@ -26,11 +25,7 @@ log = logging.getLogger("tessellate.chat")
 
 
 def _notes(session: Session) -> list[dict]:
-    rows = (
-        session.query(Entry.id, Entry.content, Entry.created_at, Category.name, Entry.archived_at, Entry.is_draft, Entry.tags)
-        .outerjoin(Category, Entry.category_id == Category.id)
-        .filter(*_visible()).order_by(Entry.created_at.desc()).limit(NOTE_LIMIT).all()
-    )
+    rows = chat_pool_repo.newest_notes_with_category(session, tuple(_visible()), NOTE_LIMIT)
     return [{"id": i, "content": c or "", "created_at": made, "category": cat or "", "archived": gone is not None, "draft": bool(draft), "tags": _tags(tags)} for i, c, made, cat, gone, draft, tags in rows]
 
 
@@ -404,7 +399,7 @@ def saved_joke(session: Session, seed: str = "") -> tuple[int, str] | None:
     from tessellate.entry import manager
 
     found = []
-    for entry in session.scalars(select(Entry).where(*_visible()).order_by(Entry.created_at.desc()).limit(500)):
+    for entry in chat_pool_repo.newest_notes(session, tuple(_visible()), 500):
         filed = {t.lower() for t in manager.shown_tags(entry)} | {str(manager.category_name_for(session, entry) or "").lower()}
         if filed & _JOKE_FILED or "fun" in filed:
             found.append(entry)

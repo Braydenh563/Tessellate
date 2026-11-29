@@ -13,15 +13,16 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from datetime import date
-from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import composer, composer_frame, composer_intent, composer_lists, composer_money, composer_slots, composer_sum, composer_versus, glossary, librarian, neighbours, question_noise
 from tessellate.ai import composer_ask, composer_property, composer_tables
 from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
 from tessellate.core import deps
-from tessellate.core.database import Category, Entry, like_escape, LIKE_ESCAPE, MediaUpload, writes
+from tessellate.core.database import Entry, like_escape, writes
+from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import memberships
+from tessellate.repo import notes as notes_repo
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import relations as relations_repo
@@ -52,10 +53,9 @@ _GLOSSARY: dict[str, object] = {"key": None, "terms": {}}
 def _glossary(session: Session) -> dict[str, str]:
     """`ai/glossary.learn` over every note (CHAT_PLAN B7): "CC" is Cloud
     Computing because the notes say so, or name it in full beside it."""
-    live = Entry.is_deleted == False  # noqa: E712
-    key = (writes(Entry), *session.execute(select(func.count(Entry.id), func.max(Entry.updated_at)).where(live)).one())
+    key = (writes(Entry), *chat_pool_repo.glossary_key(session))
     if _GLOSSARY["key"] != key:
-        texts = session.execute(select(Entry.content).where(live)).scalars()
+        texts = chat_pool_repo.live_texts(session)
         _GLOSSARY.update(key=key, terms=glossary.learn(texts))
     return _GLOSSARY["terms"]  # type: ignore[return-value]
 
@@ -115,7 +115,7 @@ def _with_neighbours(session: Session, question: str, entries: list, scope: str 
     rows = tags_repo.tagged(session, limit=2000)
     chosen = neighbours.pick([e.id for e in entries[:NEIGHBOUR_SEEDS]], rows)
     have = {e.id for e in entries}
-    extra = [session.get(Entry, i) for i in chosen if i not in have]
+    extra = [notes_repo.find(session, i) for i in chosen if i not in have]
     return entries + [e for e in extra if e is not None]
 
 
@@ -128,14 +128,8 @@ def _with_open(session: Session, question: str, entries: list) -> list:
     if re.search(r"\b(buy|shop|get)\b", question, re.I):
         shops = ("grocer", "shopping", "shop list")
         clauses += tags_repo.mentioning(list(shops))
-        named = select(Category.id).where(or_(*(func.lower(Category.name).like(f"%{like_escape(w)}%", escape=LIKE_ESCAPE) for w in shops)))
-        clauses.append(memberships.in_any_category(named))
-    found = session.scalars(
-        select(Entry)
-        .where(Entry.is_deleted == False, Entry.is_private == False, Entry.is_board == False, or_(*clauses))  # noqa: E712
-        .order_by(Entry.created_at.desc())
-        .limit(NEIGHBOUR_ROOM)
-    )
+        clauses.append(memberships.in_any_category(chat_pool_repo.category_ids_named(f"%{like_escape(w)}%" for w in shops)))
+    found = chat_pool_repo.outstanding(session, clauses, NEIGHBOUR_ROOM)
     have = {e.id for e in entries}
     return entries + [e for e in found if e.id not in have]
 
@@ -160,15 +154,8 @@ def _filed_under(session: Session, terms: list[str], limit: int = OVERVIEW_LIMIT
     clauses = tags_repo.mentioning(words, whole_start=True)
     #: A word at the start of the name or after a space in it ("study" is in "Courses & study").
     said = [like_escape(w.rstrip("s")) for w in words]
-    named = select(Category.id).where(or_(*(func.lower(Category.name).like(pattern, escape=LIKE_ESCAPE) for w in said for pattern in (f"{w}%", f"% {w}%"))))
-    clauses.append(memberships.in_any_category(named))
-    query = (
-        select(Entry)
-        .where(Entry.is_deleted == False, Entry.is_private == False, or_(*clauses))  # noqa: E712
-        .order_by(Entry.created_at.desc())
-        .limit(limit)
-    )
-    return list(session.scalars(query))
+    clauses.append(memberships.in_any_category(chat_pool_repo.category_ids_named(pattern for w in said for pattern in (f"{w}%", f"% {w}%"))))
+    return chat_pool_repo.filed_under(session, clauses, limit)
 
 
 def _picture_notes(session: Session, terms: list[str]) -> list:
@@ -177,14 +164,10 @@ def _picture_notes(session: Session, terms: list[str]) -> list:
     words = [t.lower() for t in terms if len(t) >= 3][:4]
     if not words:
         return []
-    said = func.lower(func.coalesce(MediaUpload.caption, "") + " " + func.coalesce(MediaUpload.vision_ocr_text, "") + " " + func.coalesce(MediaUpload.ocr_text, ""))
-    names = list(session.scalars(
-        select(MediaUpload.filename).where(*(said.like(f"%{like_escape(w)}%", escape=LIKE_ESCAPE) for w in words)).limit(PICTURE_MATCHES)
-    ))
+    names = chat_pool_repo.picture_filenames(session, words, PICTURE_MATCHES)
     if not names:
         return []
-    holding = or_(*(Entry.content.like(f"%{like_escape(name)}%", escape=LIKE_ESCAPE) for name in names))
-    return list(session.scalars(select(Entry).where(Entry.is_deleted == False, holding).limit(PICTURE_MATCHES)))  # noqa: E712
+    return chat_pool_repo.notes_naming(session, names, PICTURE_MATCHES)
 
 
 @dataclass
@@ -308,11 +291,7 @@ def _titled_entry(session: Session, side: str):  # noqa: ANN202
     core = re.sub(r"^(?:the|my|our)\s+|\s+notes?$", "", " ".join(side.lower().split()), flags=re.I).strip()
     if len(core) < 3:
         return None
-    rows = session.scalars(
-        select(Entry).where(
-            Entry.content.ilike(f"#%{like_escape(core)}%", escape=LIKE_ESCAPE), Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_private.is_(False),
-        ).limit(20)
-    ).all()
+    rows = chat_pool_repo.titled_like(session, core, 20)
     return next((e for e in rows if re.sub(r"^(?:the|a|an)\s+", "", composer_frame.note_title(e.content).lower().strip()) == core), None)
 
 
@@ -501,7 +480,7 @@ def _source_boards(session: Session, found: _Found, notes: list[dict]) -> list:
 
     have = {e.id for e in found.entries}
     ids = [n["id"] for n in notes if n.get("kind") in ("map", "board") and not n.get("attached") and n["id"] not in have]
-    boards = [e for e in (session.get(Entry, i) for i in dict.fromkeys(ids)) if e is not None and not e.is_deleted and not e.is_private]
+    boards = [e for e in (notes_repo.find(session, i) for i in dict.fromkeys(ids)) if e is not None and not e.is_deleted and not e.is_private]
     return list(to_out_bulk(session, boards)) if boards else []
 
 

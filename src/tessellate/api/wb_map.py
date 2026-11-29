@@ -10,18 +10,18 @@ from __future__ import annotations
 import json
 import re
 
+from tessellate.repo import whiteboard as whiteboard_repo
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from tessellate.core.database import WhiteboardObject
 from tessellate.core import events
 from tessellate.entry.manager_text import extract_title
-from sqlalchemy import func, select
 from tessellate.core.deps import get_session
 from tessellate.api.wb_model import Coord, MAP_REFERENCE_KINDS, MAP_TOPIC_KIND, MAX_OBJECT_TEXT_CHARS, WhiteboardObjectData, WhiteboardObjectOut, _object_to_out
 from tessellate.core.events import object_state as _object_state
 from tessellate.api.wb_tree import MAP_COL, MAP_ROW, MAP_STYLE_FIELDS, MAX_IMPORT_CHARS, MAX_MAP_DEPTH, MapTreeOut, _build_tree, _cross_links, _map_kind_ok, _map_objects, _object_data, _require_reference
-from tessellate.api.wb_board import _board_entry, _board_filter, _board_numbered, _board_settings, _board_theme, _require_board
+from tessellate.api.wb_board import _board_entry, _board_numbered, _board_settings, _board_theme, _require_board
 from tessellate.api.wb_preview import _board_palette
 from tessellate.api.wb_import import _parse_markdown_outline, _place_map_nodes
 
@@ -80,16 +80,7 @@ def _next_position(
     use, so a map built by hand, by import and by the agent does not read as
     three different tools' opinions. Roots stack down the left edge.
     """
-    siblings = db.scalars(
-        select(func.count())
-        .select_from(WhiteboardObject)
-        .where(
-            _board_filter(WhiteboardObject, board_id),
-            WhiteboardObject.parent_id == parent.id
-            if parent is not None
-            else WhiteboardObject.parent_id.is_(None),
-        )
-    ).one()
+    siblings = whiteboard_repo.sibling_count(db, board_id, parent.id if parent is not None else None)
     if parent is None:
         return 0.0, float(siblings) * MAP_ROW
     return float(parent.x) + MAP_COL, float(parent.y) + float(siblings) * MAP_ROW
@@ -117,7 +108,7 @@ def create_map_node(
 
     parent = None
     if body.parent_id is not None:
-        parent = db.get(WhiteboardObject, body.parent_id)
+        parent = whiteboard_repo.object_by_id(db, body.parent_id)
         # Scoped to the board it claims, the rule this module opens with. A
         # parent on another board would build a tree spanning two boards,
         # which renders on neither.
@@ -145,8 +136,7 @@ def create_map_node(
         z=1,
         parent_id=parent.id if parent is not None else None,
     )
-    db.add(obj)
-    db.flush()  # so the event can name the node's id
+    whiteboard_repo.add_row(db, obj)  # flushed so the event can name the node's id
     events.record(
         db,
         "created",
@@ -208,7 +198,7 @@ def paste_map_outline(
     _require_board(db, board_id)
     parent = None
     if body.parent_id is not None:
-        parent = db.get(WhiteboardObject, body.parent_id)
+        parent = whiteboard_repo.object_by_id(db, body.parent_id)
         if parent is None or parent.board_id != board_id:
             raise HTTPException(status_code=404, detail="That node is not on this board.")
     _, parsed = _parse_markdown_outline(_outline_from_paste(body.text))
@@ -250,14 +240,7 @@ def _is_descendant(
     frontier = [node_id]
     depth = 0
     while frontier and depth < MAX_MAP_DEPTH:
-        children = list(
-            db.scalars(
-                select(WhiteboardObject.id).where(
-                    WhiteboardObject.parent_id.in_(frontier),
-                    _board_filter(WhiteboardObject, board_id),
-                )
-            )
-        )
+        children = whiteboard_repo.child_ids(db, board_id, frontier)
         if candidate_id in children:
             return True
         frontier = [child for child in children if child not in seen]
@@ -282,7 +265,7 @@ def move_map_node(
     stopped rendering.
     """
     _require_board(db, board_id)
-    node = db.get(WhiteboardObject, node_id)
+    node = whiteboard_repo.object_by_id(db, node_id)
     if node is None or node.board_id != board_id:
         raise HTTPException(
             status_code=404, detail="That node is not on this board."
@@ -297,7 +280,7 @@ def move_map_node(
                 status_code=422,
                 detail="A node can't be its own parent.",
             )
-        parent = db.get(WhiteboardObject, body.parent_id)
+        parent = whiteboard_repo.object_by_id(db, body.parent_id)
         if parent is None or parent.board_id != board_id:
             raise HTTPException(
                 status_code=404,
@@ -346,12 +329,7 @@ class MapNodesMove(BaseModel):
 
 def _parent_map(db: Session, board_id: int) -> dict[int, int | None]:
     """Every node on the board as `id -> parent_id`, in one query."""
-    rows = db.execute(
-        select(WhiteboardObject.id, WhiteboardObject.parent_id).where(
-            _board_filter(WhiteboardObject, board_id)
-        )
-    ).all()
-    return {row[0]: row[1] for row in rows}
+    return whiteboard_repo.parent_map(db, board_id)
 
 
 def _first_cycle(parents: dict[int, int | None], changed: set[int]) -> int | None:
@@ -431,15 +409,7 @@ def move_map_nodes(
         return []
     seen_ids = _unique_move_ids(body.moves)
 
-    nodes = {
-        node.id: node
-        for node in db.scalars(
-            select(WhiteboardObject).where(
-                WhiteboardObject.id.in_(seen_ids),
-                _board_filter(WhiteboardObject, board_id),
-            )
-        )
-    }
+    nodes = {node.id: node for node in whiteboard_repo.objects_among(db, board_id, seen_ids)}
     missing = sorted(seen_ids - set(nodes))
     if missing:
         raise HTTPException(
