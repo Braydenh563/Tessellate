@@ -180,7 +180,7 @@ function waitForFake() {
     await new Promise((r) => setTimeout(r, 500));
     const li = document.querySelector(`#raw-results li[data-id="${mine[0].id}"]`);
     if (!li) return { ok: false, why: 'no row rendered for the attached note' };
-    const links = li.querySelector('.entry-links, .disclosure-row');
+    const links = li.querySelector('.entry-links, .att-cards');
     const meta = li.querySelector('.record-meta');
     const gap = links && meta
       ? Math.round((meta.getBoundingClientRect().top - links.getBoundingClientRect().bottom) * 10) / 10
@@ -277,11 +277,14 @@ function waitForFake() {
   for (const width of [1024, 820, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.waitForTimeout(500);
+    // Under 600px Matching records is one closed row (INBOX 1843): open it, so the card is measured rather than skipped.
+    await page.evaluate(() => { const f = document.getElementById('ask-records-fold'); if (f && f.offsetParent && f.getAttribute('aria-expanded') !== 'true') f.click(); });
+    await page.waitForTimeout(300);
     const at = await page.evaluate((id) => {
       const li = document.querySelector(`#raw-results li[data-id="${id}"]`);
       if (!li) return null;
       const meta = li.querySelector('.record-meta');
-      const links = li.querySelector('.entry-links, .disclosure-row');
+      const links = li.querySelector('.entry-links, .att-cards');
       const box = li.getBoundingClientRect();
       const chips = [...li.querySelectorAll('.record-meta > span:not([hidden])')];
       const cut = chips.filter((c) => {
