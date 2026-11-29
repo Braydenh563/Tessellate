@@ -102,7 +102,8 @@ TOP_LEVEL_LETS_CAP = 699
 #: 2026-11-21 L634: guides, paint, caps, groups, style, tree, gesture and clipboard carved out of whiteboard.js into eight wrapped files. Measured 7,071.
 #: 2026-11-22 merge of the whiteboard carve (#223) with the documents carve (L335): measured 6,694.
 #: 2026-11-22 L-world-class-873: row-window.js wrapped whole (one export, `windowRows`) and documents-cm-theme.js exports only `docCmThemeKept`. Measured 6,691.
-GLOBAL_NAMES_CAP = 6691
+#: 2026-11-29 L-world-class-908: remeasured at head, 6,659 (the cap had 32 of slack); no file wrapped, see the row.
+GLOBAL_NAMES_CAP = 6659
 
 
 @functools.lru_cache(maxsize=None)
