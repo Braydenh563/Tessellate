@@ -22,8 +22,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tests")]
+sys.path[:0] = [str(ROOT), str(ROOT / "src"), str(ROOT / "tests")]  # tests/ files import `tests._repo_files`
 
+#: The suite's conftest reads index.html's lazy surfaces (`<script type="text/x-surface">`) as the templates they were;
+#: outside pytest the lint below saw no Settings section at all, so every group read as missing (2026-11-29).
+import conftest  # noqa: E402, F401
 import test_help_settings_paths as lint  # noqa: E402
 from tessellate.ai import help_chat  # noqa: E402
 
@@ -77,6 +80,10 @@ def main() -> None:
         section, segments = lint._resolve(path)
         if section is None:
             continue
+        #: The lint keeps the prose after a group ("Health says how the notebook is") and passes it on the group name it
+        #: starts with, so the live check looks for that name, the longest the pane has, not the sentence (2026-11-29).
+        known = sorted(lint.SECTIONS.get(section, set()), key=len, reverse=True)
+        segments = [next((n for n in known if seg.startswith(n)), seg) for seg in segments]
         paths.append({"path": path, "section": section, "pane": next(k for k, v in lint.NAV.items() if v == section), "segments": segments})
     phrases = []
     for topic in help_chat.HELP_TOPICS:

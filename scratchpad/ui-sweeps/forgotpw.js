@@ -148,12 +148,15 @@ async function pass(theme, width) {
   await waitAppOpen(page);
   // The update question a fresh notebook asks once, answered so it sits over nothing.
   await page.waitForTimeout(1500);
-  await page.evaluate(() => {
+  //: The update question ("Check for updates automatically?") can arrive seconds after boot, over whatever is open,
+  //: so it is answered here and again before the Settings step (it covered Replace it, 2026-11-29).
+  const declineUpdates = () => page.evaluate(() => {
     for (const card of document.querySelectorAll('.confirm-overlay')) {
       const no = [...card.querySelectorAll('button')].find((b) => /Don.t check/.test(b.textContent));
       if (no) no.click();
     }
   });
+  await declineUpdates();
   await waitVisible(page, '#recovery-key-dialog');
   await measure(page, `${label} offer`, '#recovery-key-dialog', touch);
   await page.click('#recovery-key-make');
@@ -169,6 +172,8 @@ async function pass(theme, width) {
   // on the lock card's prompt and shows a different key, once.
   await page.evaluate(() => openSettingsModal('account'));
   await page.waitForFunction(() => /Replace it/.test(document.getElementById('account-recovery-make')?.textContent || ''), null, { timeout: 20000, polling: 100 });
+  await page.waitForFunction(() => [...document.querySelectorAll('.confirm-overlay')].some((c) => /updates automatically/.test(c.textContent)), null, { timeout: 8000 }).catch(() => {});
+  await declineUpdates();
   await page.click('#account-recovery-make');
   await page.waitForFunction(() => [...document.querySelectorAll('.confirm-overlay button')].some((b) => /Replace/.test(b.textContent)), null, { timeout: 15000 });
   await page.evaluate(() => [...document.querySelectorAll('.confirm-overlay button')].find((b) => b.textContent.trim() === 'Replace').click());

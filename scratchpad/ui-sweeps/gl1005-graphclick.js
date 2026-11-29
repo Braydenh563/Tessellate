@@ -46,6 +46,14 @@ const phone = W < 600;
     }
     return Math.round(worst * 100) / 100;
   };
+  //: The settled fit lands after the last tick (measured: 56px and k 1.26 to 1.34
+  //: with no click), so the view must also hold still for 1.5s before any click.
+  for (let i = 0, last = null; i < 20; i++) {
+    const t = JSON.stringify((await snap()).t);
+    if (t === last) break;
+    last = t;
+    await page.waitForTimeout(1500);
+  }
   const first = await snap();
   // Ten notes inside the visible canvas, away from its edges.
   const box = await page.evaluate(() => {

@@ -1677,8 +1677,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `hexToHsl` | frontend/js/settings.js:1881 |
 | `hexToRgbParts` | frontend/js/settings.js:2349 |
 | `hslToHex` | frontend/js/settings.js:1902 |
-| `jobDurationWords` | frontend/js/settings.js:3924 |
-| `jobRunLine` | frontend/js/settings.js:3935 |
+| `jobDurationWords` | frontend/js/settings.js:3925 |
+| `jobRunLine` | frontend/js/settings.js:3936 |
 | `lessTransparencyWanted` | frontend/js/settings.js:2500 |
 | `loadChangelog` | frontend/js/settings.js:547 |
 | `loadSamplingSettings` | frontend/js/settings.js:3623 |
@@ -1694,11 +1694,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `noticePerfMode` | frontend/js/settings.js:3584 |
 | `openSettingsModal` | frontend/js/settings.js:320 |
 | `paintIntegrity` | frontend/js/settings.js:596 |
-| `paintJobLine` | frontend/js/settings.js:3967 |
+| `paintJobLine` | frontend/js/settings.js:3968 |
 | `perfModeOn` | frontend/js/settings.js:2506 |
 | `perfModeReason` | frontend/js/settings.js:2515 |
-| `placeFoldHelp` | frontend/js/settings.js:3866 |
-| `refreshJobRuns` | frontend/js/settings.js:3983 |
+| `placeFoldHelp` | frontend/js/settings.js:3867 |
+| `refreshJobRuns` | frontend/js/settings.js:3984 |
 | `renderActiveLogView` | frontend/js/settings.js:1096 |
 | `renderAppearance` | frontend/js/settings.js:2861 |
 | `renderBgMotionHint` | frontend/js/settings.js:3016 |
@@ -1707,7 +1707,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderCopyLogsLabel` | frontend/js/settings.js:1258 |
 | `renderCustomThemes` | frontend/js/settings.js:2253 |
 | `renderGlassRows` | frontend/js/settings.js:2848 |
-| `renderJobOverview` | frontend/js/settings.js:4014 |
+| `renderJobOverview` | frontend/js/settings.js:4015 |
 | `renderLogErrorBadge` | frontend/js/settings.js:1114 |
 | `renderLogGap` | frontend/js/settings.js:820 |
 | `renderLogList` | frontend/js/settings.js:1003 |
@@ -1729,7 +1729,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `serverLogRecord` | frontend/js/settings.js:845 |
 | `setLogLive` | frontend/js/settings.js:1100 |
 | `setSettingsPeek` | frontend/js/settings.js:292 |
-| `settingsFoldState` | frontend/js/settings.js:3814 |
+| `settingsFoldState` | frontend/js/settings.js:3815 |
 | `settingsPeekIsOn` | frontend/js/settings.js:304 |
 | `settingsScroller` | frontend/js/settings.js:103 |
 | `settingsSectionText` | frontend/js/settings.js:650 |
@@ -1747,8 +1747,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleBgArt` | frontend/js/settings.js:3413 |
 | `toggleTheme` | frontend/js/settings.js:1373 |
 | `updatePeekAvailability` | frontend/js/settings.js:308 |
-| `wireFoldHelps` | frontend/js/settings.js:3879 |
-| `wireSettingsFolds` | frontend/js/settings.js:3823 |
+| `wireFoldHelps` | frontend/js/settings.js:3880 |
+| `wireSettingsFolds` | frontend/js/settings.js:3824 |
 
 ### frontend/js/account-recovery.js (20)
 
@@ -6160,8 +6160,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `askAtlas` | frontend/js/help-chat.js:791 |
-| `assistantHeadRow` | frontend/js/help-chat.js:953 |
-| `atlasStartersFor` | frontend/js/help-chat.js:938 |
+| `assistantHeadRow` | frontend/js/help-chat.js:955 |
+| `atlasStartersFor` | frontend/js/help-chat.js:940 |
 | `fillAskBox` | frontend/js/help-chat.js:769 |
 | `guideFirstControl` | frontend/js/help-chat.js:134 |
 | `guideLand` | frontend/js/help-chat.js:139 |

@@ -108,7 +108,8 @@ const phone = W < 600;
   if (!out.sortWorks) bad.push("sort");
   // The sort lives in the head now: the row under the head is the list.
   for (const k of Object.keys(out).filter((k) => k.startsWith("chat"))) {
-    if (out[k].nextIs !== "conversation-list") bad.push(`${k}: under the head is ${out[k].nextIs}`);
+    //: Or the list's own search field above it (index.html #chat-sidebar-search).
+    if (!["conversation-list", "search-field chat-sidebar-search"].includes(out[k].nextIs)) bad.push(`${k}: under the head is ${out[k].nextIs}`);
   }
   console.log(JSON.stringify({ viewport: `${W}x${H}`, theme: process.env.THEME || "light", ...out, errors }));
   console.log(bad.length || errors.length ? `FAIL ${bad.join("; ")}` : "PASS");
