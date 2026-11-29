@@ -4691,7 +4691,7 @@ span > .chip {
   padding: 0.05rem 0.25rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  font-size: 0.9em;
+  font-size: var(--text-xs);
 }
 
 .doc-ai-card {
