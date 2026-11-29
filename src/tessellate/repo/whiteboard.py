@@ -12,7 +12,14 @@ from typing import Any
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import AuditLog, Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
+from tessellate.core.database import (
+    LIKE_ESCAPE,
+    AuditLog,
+    Entry,
+    WhiteboardNode,
+    WhiteboardObject,
+    WhiteboardSketch,
+)
 
 
 def preview_stamps(db: Session, entries: list) -> dict[int | None, list]:
@@ -180,3 +187,83 @@ def add_row(db: Session, row: Any) -> Any:
 def delete_row(db: Session, row: Any) -> None:
     """Delete a board item (the caller records the event and commits)."""
     db.delete(row)
+
+
+def is_link_sketch():  # noqa: ANN202
+    """A connector, read off the sketch's stored JSON without parsing it: the
+    client writes `{"type":"link-…"}` (`JSON.stringify`, no space) and the AI
+    tools `json.dumps` (a space), so both spellings are matched."""
+    return or_(
+        WhiteboardSketch.data.like('%"type":"link-%', escape=LIKE_ESCAPE),
+        WhiteboardSketch.data.like('%"type": "link-%', escape=LIKE_ESCAPE),
+    )
+
+
+def add_rows(db: Session, rows: list) -> None:
+    """Add several board items without a flush (the caller flushes when it needs ids)."""
+    db.add_all(rows)
+
+
+def flush(db: Session) -> None:
+    """Flush pending board rows so they have ids."""
+    db.flush()
+
+
+def _grouped(db: Session, model, *where) -> dict:  # noqa: ANN001
+    return dict(
+        db.execute(
+            select(model.board_id, func.count()).where(model.board_id.is_not(None), *where).group_by(model.board_id)
+        ).all()
+    )
+
+
+def board_stats(db: Session) -> tuple[dict, dict, dict, dict, dict]:
+    """Per-board counts of cards, sketches, objects and link sketches, and each board's last write."""
+    node_counts = _grouped(db, WhiteboardNode)
+    sketch_counts = _grouped(db, WhiteboardSketch)
+    object_counts = _grouped(db, WhiteboardObject)
+    link_counts = _grouped(db, WhiteboardSketch, is_link_sketch())
+    touched: dict = {}
+    for table in (WhiteboardNode, WhiteboardSketch, WhiteboardObject):
+        for board_id, last in db.execute(select(table.board_id, func.max(table.updated_at)).group_by(table.board_id)).all():
+            if last is not None and (board_id not in touched or last > touched[board_id]):
+                touched[board_id] = last
+    return node_counts, sketch_counts, object_counts, link_counts, touched
+
+
+def counts_on(db: Session, board_id: int | None) -> tuple[int, int, int, int]:
+    """(cards, sketches, objects, link sketches) on one board, or on the default board for None."""
+
+    def where(model):  # noqa: ANN001, ANN202
+        return model.board_id.is_(None) if board_id is None else model.board_id == board_id
+
+    def count(model, *extra) -> int:  # noqa: ANN001
+        return db.scalar(select(func.count()).select_from(model).where(where(model), *extra)) or 0
+
+    return (
+        count(WhiteboardNode),
+        count(WhiteboardSketch),
+        count(WhiteboardObject),
+        count(WhiteboardSketch, is_link_sketch()),
+    )
+
+
+def board_note_ids(db: Session) -> list[int]:
+    """Ids of every live note marked as a board (empty boards included)."""
+    return list(db.scalars(select(Entry.id).where(Entry.is_board.is_(True), Entry.is_deleted.is_(False))).all())
+
+
+def live_entries(db: Session, ids) -> list[Entry]:  # noqa: ANN001
+    """The live notes with these ids, by id."""
+    return list(db.scalars(select(Entry).where(Entry.id.in_(ids), Entry.is_deleted.is_(False)).order_by(Entry.id)).all())
+
+
+def image_rows(db: Session) -> list[tuple[int, int | None, str]]:
+    """(id, board id, JSON data) of every image object, by id."""
+    return list(
+        db.execute(
+            select(WhiteboardObject.id, WhiteboardObject.board_id, WhiteboardObject.data)
+            .where(WhiteboardObject.kind == "image")
+            .order_by(WhiteboardObject.id)
+        ).all()
+    )

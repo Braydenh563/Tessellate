@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12551, test files 3391, tests 25568, plan headings 697, app scripts 33, boot scripts 42, script files 438.
+Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12558, test files 3391, tests 25568, plan headings 697, app scripts 33, boot scripts 42, script files 438.
 
 ## Frontend functions (9322)
 
@@ -15059,7 +15059,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | POST | `create_type` | src/tessellate/api/routes_relations.py:54 |
 |  | POST | `start` | src/tessellate/api/routes_bench.py:197 |
 |  | PUT | `keep` | src/tessellate/api/routes_kept_words.py:44 |
-| `/` | GET | `get_whiteboard_state` | src/tessellate/api/wb_board.py:115 |
+| `/` | GET | `get_whiteboard_state` | src/tessellate/api/wb_board.py:116 |
 | `/.well-known/oauth-authorization-server` | GET | `server_metadata` | src/tessellate/api/routes_mcp_oauth.py:69 |
 | `/.well-known/oauth-protected-resource` | GET | `resource_metadata` | src/tessellate/api/routes_mcp_oauth.py:53 |
 | `/.well-known/oauth-protected-resource/mcp` | GET | `resource_metadata` | src/tessellate/api/routes_mcp_oauth.py:54 |
@@ -15106,16 +15106,16 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/board-library/{item_id}` | PUT | `update_library_item` | src/tessellate/api/routes_board_library.py:625 |
 | `/board-library/{item_id}/duplicate` | POST | `duplicate_library_item` | src/tessellate/api/routes_board_library.py:688 |
 | `/board-library/{item_id}/restore` | POST | `restore_library_item` | src/tessellate/api/routes_board_library.py:677 |
-| `/boards` | GET | `list_boards` | src/tessellate/api/wb_boards.py:129 |
-| `/boards` | POST | `create_board` | src/tessellate/api/wb_boards.py:315 |
+| `/boards` | GET | `list_boards` | src/tessellate/api/wb_boards.py:76 |
+| `/boards` | POST | `create_board` | src/tessellate/api/wb_boards.py:247 |
 | `/boards/generate` | POST | `generate_map` | src/tessellate/api/wb_make.py:363 |
 | `/boards/import` | POST | `import_board` | src/tessellate/api/wb_make.py:426 |
 | `/boards/propose` | POST | `propose_map` | src/tessellate/api/wb_make.py:124 |
-| `/boards/{board_id}` | PUT | `rename_board` | src/tessellate/api/wb_boards.py:523 |
+| `/boards/{board_id}` | PUT | `rename_board` | src/tessellate/api/wb_boards.py:449 |
 | `/boards/{board_id}/affinity` | POST | `affinity_sort` | src/tessellate/api/routes_board_affinity.py:195 |
 | `/boards/{board_id}/binds/sync` | POST | `sync_board_binds` | src/tessellate/api/wb_binds.py:140 |
 | `/boards/{board_id}/draft` | POST | `draft_board_document` | src/tessellate/api/wb_make.py:345 |
-| `/boards/{board_id}/duplicate` | POST | `duplicate_board` | src/tessellate/api/wb_boards.py:357 |
+| `/boards/{board_id}/duplicate` | POST | `duplicate_board` | src/tessellate/api/wb_boards.py:288 |
 | `/boards/{board_id}/export` | GET | `export_board` | src/tessellate/api/wb_export.py:685 |
 | `/boards/{board_id}/nodes` | POST | `create_map_node` | src/tessellate/api/wb_map.py:98 |
 | `/boards/{board_id}/nodes/clear-style` | POST | `clear_map_node_styles` | src/tessellate/api/wb_map.py:529 |
@@ -15126,7 +15126,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/boards/{board_id}/nodes/{node_id}/move` | PUT | `move_map_node` | src/tessellate/api/wb_map.py:269 |
 | `/boards/{board_id}/nodes/{node_id}/suggest` | POST | `suggest_branches` | src/tessellate/api/routes_map_suggest.py:185 |
 | `/boards/{board_id}/nodes/{node_id}/summary` | POST | `summarise_branch` | src/tessellate/api/routes_map_suggest.py:425 |
-| `/boards/{board_id}/suggest-title` | POST | `suggest_board_title` | src/tessellate/api/wb_boards.py:651 |
+| `/boards/{board_id}/suggest-title` | POST | `suggest_board_title` | src/tessellate/api/wb_boards.py:566 |
 | `/boards/{board_id}/suggest-title` | POST | `suggest_board_title` | src/tessellate/api/wb_make.py:258 |
 | `/boards/{board_id}/thumbnail` | PUT | `put_thumbnail` | src/tessellate/api/wb_preview.py:913 |
 | `/boards/{board_id}/thumbnail/state` | GET | `thumbnail_state` | src/tessellate/api/wb_preview.py:902 |
@@ -15310,7 +15310,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/history/{event_id}/narrate` | POST | `narrate_change` | src/tessellate/api/routes_board_history.py:407 |
 | `/history/{event_id}/restore` | POST | `restore_board` | src/tessellate/api/routes_board_history.py:561 |
 | `/image` | POST | `fetch_topic_image` | src/tessellate/api/routes_webclip.py:89 |
-| `/images` | GET | `list_images` | src/tessellate/api/wb_boards.py:247 |
+| `/images` | GET | `list_images` | src/tessellate/api/wb_boards.py:183 |
 | `/import` | POST | `import_bookmarks` | src/tessellate/api/routes_bookmarks.py:126 |
 | `/import` | POST | `import_document` | src/tessellate/api/routes_documents.py:659 |
 | `/import.ics` | POST | `import_ics` | src/tessellate/api/routes_reminders.py:489 |
@@ -15807,7 +15807,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12551)
+## Backend modules (12558)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26702,60 +26702,58 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `sync_board_binds` | src/tessellate/api/wb_binds.py:141 |
 | `write_binding` | src/tessellate/api/wb_binds.py:87 |
 
-### src/tessellate/api/wb_board.py (33)
+### src/tessellate/api/wb_board.py (32)
 
 | Name | File:line |
 |---|---|
-| `BoardBackground` | src/tessellate/api/wb_board.py:588 |
-| `BoardCreate` | src/tessellate/api/wb_board.py:847 |
-| `BoardLayer` | src/tessellate/api/wb_board.py:444 |
-| `BoardOut` | src/tessellate/api/wb_board.py:749 |
-| `BoardTypeMixin` | src/tessellate/api/wb_board.py:821 |
-| `_background_flags_and_grid` | src/tessellate/api/wb_board.py:661 |
-| `_background_paper` | src/tessellate/api/wb_board.py:676 |
-| `_board_background` | src/tessellate/api/wb_board.py:690 |
-| `_board_entry` | src/tessellate/api/wb_board.py:851 |
-| `_board_filter` | src/tessellate/api/wb_board.py:28 |
-| `_board_layers` | src/tessellate/api/wb_board.py:465 |
-| `_board_numbered` | src/tessellate/api/wb_board.py:401 |
-| `_board_settings` | src/tessellate/api/wb_board.py:195 |
-| `_board_theme` | src/tessellate/api/wb_board.py:324 |
-| `_clean_defaults` | src/tessellate/api/wb_board.py:552 |
-| `_clean_levels` | src/tessellate/api/wb_board.py:290 |
-| `_clean_theme` | src/tessellate/api/wb_board.py:248 |
-| `_default_value` | src/tessellate/api/wb_board.py:539 |
-| `_drop_orphan_links` | src/tessellate/api/wb_board.py:145 |
-| `_forget_links_to` | src/tessellate/api/wb_board.py:38 |
-| `_is_link_sketch` | src/tessellate/api/wb_board.py:739 |
-| `_on_current_layer` | src/tessellate/api/wb_board.py:520 |
-| `_require_board` | src/tessellate/api/wb_board.py:90 |
-| `_require_entry` | src/tessellate/api/wb_board.py:83 |
-| `_store_board_background` | src/tessellate/api/wb_board.py:711 |
-| `_store_board_layers` | src/tessellate/api/wb_board.py:483 |
-| `_store_board_numbered` | src/tessellate/api/wb_board.py:419 |
-| `_store_board_settings` | src/tessellate/api/wb_board.py:222 |
-| `_store_board_theme` | src/tessellate/api/wb_board.py:337 |
-| `_themed_style` | src/tessellate/api/wb_board.py:371 |
-| `_without_pins` | src/tessellate/api/wb_board.py:389 |
-| `current_layer` | src/tessellate/api/wb_board.py:508 |
-| `get_whiteboard_state` | src/tessellate/api/wb_board.py:116 |
+| `BoardBackground` | src/tessellate/api/wb_board.py:589 |
+| `BoardCreate` | src/tessellate/api/wb_board.py:841 |
+| `BoardLayer` | src/tessellate/api/wb_board.py:445 |
+| `BoardOut` | src/tessellate/api/wb_board.py:743 |
+| `BoardTypeMixin` | src/tessellate/api/wb_board.py:815 |
+| `_background_flags_and_grid` | src/tessellate/api/wb_board.py:662 |
+| `_background_paper` | src/tessellate/api/wb_board.py:677 |
+| `_board_background` | src/tessellate/api/wb_board.py:691 |
+| `_board_entry` | src/tessellate/api/wb_board.py:845 |
+| `_board_filter` | src/tessellate/api/wb_board.py:29 |
+| `_board_layers` | src/tessellate/api/wb_board.py:466 |
+| `_board_numbered` | src/tessellate/api/wb_board.py:402 |
+| `_board_settings` | src/tessellate/api/wb_board.py:196 |
+| `_board_theme` | src/tessellate/api/wb_board.py:325 |
+| `_clean_defaults` | src/tessellate/api/wb_board.py:553 |
+| `_clean_levels` | src/tessellate/api/wb_board.py:291 |
+| `_clean_theme` | src/tessellate/api/wb_board.py:249 |
+| `_default_value` | src/tessellate/api/wb_board.py:540 |
+| `_drop_orphan_links` | src/tessellate/api/wb_board.py:146 |
+| `_forget_links_to` | src/tessellate/api/wb_board.py:39 |
+| `_on_current_layer` | src/tessellate/api/wb_board.py:521 |
+| `_require_board` | src/tessellate/api/wb_board.py:91 |
+| `_require_entry` | src/tessellate/api/wb_board.py:84 |
+| `_store_board_background` | src/tessellate/api/wb_board.py:712 |
+| `_store_board_layers` | src/tessellate/api/wb_board.py:484 |
+| `_store_board_numbered` | src/tessellate/api/wb_board.py:420 |
+| `_store_board_settings` | src/tessellate/api/wb_board.py:223 |
+| `_store_board_theme` | src/tessellate/api/wb_board.py:338 |
+| `_themed_style` | src/tessellate/api/wb_board.py:372 |
+| `_without_pins` | src/tessellate/api/wb_board.py:390 |
+| `current_layer` | src/tessellate/api/wb_board.py:509 |
+| `get_whiteboard_state` | src/tessellate/api/wb_board.py:117 |
 
-### src/tessellate/api/wb_boards.py (12)
+### src/tessellate/api/wb_boards.py (11)
 
 | Name | File:line |
 |---|---|
-| `BoardImageOut` | src/tessellate/api/wb_boards.py:240 |
-| `BoardRename` | src/tessellate/api/wb_boards.py:478 |
-| `_apply_board_look` | src/tessellate/api/wb_boards.py:500 |
-| `_board_stats` | src/tessellate/api/wb_boards.py:42 |
-| `_board_words` | src/tessellate/api/wb_boards.py:624 |
-| `_boards_for_page` | src/tessellate/api/wb_boards.py:85 |
-| `create_board` | src/tessellate/api/wb_boards.py:317 |
-| `duplicate_board` | src/tessellate/api/wb_boards.py:359 |
-| `list_boards` | src/tessellate/api/wb_boards.py:130 |
-| `list_images` | src/tessellate/api/wb_boards.py:248 |
-| `rename_board` | src/tessellate/api/wb_boards.py:524 |
-| `suggest_board_title` | src/tessellate/api/wb_boards.py:652 |
+| `BoardImageOut` | src/tessellate/api/wb_boards.py:176 |
+| `BoardRename` | src/tessellate/api/wb_boards.py:404 |
+| `_apply_board_look` | src/tessellate/api/wb_boards.py:426 |
+| `_board_words` | src/tessellate/api/wb_boards.py:539 |
+| `_boards_for_page` | src/tessellate/api/wb_boards.py:40 |
+| `create_board` | src/tessellate/api/wb_boards.py:249 |
+| `duplicate_board` | src/tessellate/api/wb_boards.py:290 |
+| `list_boards` | src/tessellate/api/wb_boards.py:77 |
+| `list_images` | src/tessellate/api/wb_boards.py:184 |
+| `rename_board` | src/tessellate/api/wb_boards.py:450 |
+| `suggest_board_title` | src/tessellate/api/wb_boards.py:567 |
 
 ### src/tessellate/api/wb_config.py (4)
 
@@ -31599,29 +31597,38 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `this_day_before` | src/tessellate/repo/voice.py:41 |
 | `written_on` | src/tessellate/repo/voice.py:51 |
 
-### src/tessellate/repo/whiteboard.py (19)
+### src/tessellate/repo/whiteboard.py (28)
 
 | Name | File:line |
 |---|---|
-| `_names_board` | src/tessellate/repo/whiteboard.py:106 |
-| `add_row` | src/tessellate/repo/whiteboard.py:173 |
-| `audit_event` | src/tessellate/repo/whiteboard.py:166 |
-| `board_cards` | src/tessellate/repo/whiteboard.py:79 |
-| `board_nodes` | src/tessellate/repo/whiteboard.py:146 |
-| `board_objects` | src/tessellate/repo/whiteboard.py:74 |
-| `board_words` | src/tessellate/repo/whiteboard.py:43 |
-| `busiest_board_id` | src/tessellate/repo/whiteboard.py:91 |
-| `children_of` | src/tessellate/repo/whiteboard.py:135 |
-| `delete_row` | src/tessellate/repo/whiteboard.py:180 |
-| `entries` | src/tessellate/repo/whiteboard.py:156 |
-| `entry` | src/tessellate/repo/whiteboard.py:151 |
-| `events_of` | src/tessellate/repo/whiteboard.py:126 |
-| `items_logged_on` | src/tessellate/repo/whiteboard.py:114 |
-| `object_by_id` | src/tessellate/repo/whiteboard.py:161 |
-| `objects_of_kinds` | src/tessellate/repo/whiteboard.py:140 |
-| `preview_stamps` | src/tessellate/repo/whiteboard.py:18 |
-| `rows_on` | src/tessellate/repo/whiteboard.py:99 |
-| `text_objects` | src/tessellate/repo/whiteboard.py:85 |
+| `_grouped` | src/tessellate/repo/whiteboard.py:212 |
+| `_names_board` | src/tessellate/repo/whiteboard.py:113 |
+| `add_row` | src/tessellate/repo/whiteboard.py:180 |
+| `add_rows` | src/tessellate/repo/whiteboard.py:202 |
+| `audit_event` | src/tessellate/repo/whiteboard.py:173 |
+| `board_cards` | src/tessellate/repo/whiteboard.py:86 |
+| `board_nodes` | src/tessellate/repo/whiteboard.py:153 |
+| `board_note_ids` | src/tessellate/repo/whiteboard.py:251 |
+| `board_objects` | src/tessellate/repo/whiteboard.py:81 |
+| `board_stats` | src/tessellate/repo/whiteboard.py:220 |
+| `board_words` | src/tessellate/repo/whiteboard.py:50 |
+| `busiest_board_id` | src/tessellate/repo/whiteboard.py:98 |
+| `children_of` | src/tessellate/repo/whiteboard.py:142 |
+| `counts_on` | src/tessellate/repo/whiteboard.py:234 |
+| `delete_row` | src/tessellate/repo/whiteboard.py:187 |
+| `entries` | src/tessellate/repo/whiteboard.py:163 |
+| `entry` | src/tessellate/repo/whiteboard.py:158 |
+| `events_of` | src/tessellate/repo/whiteboard.py:133 |
+| `flush` | src/tessellate/repo/whiteboard.py:207 |
+| `image_rows` | src/tessellate/repo/whiteboard.py:261 |
+| `is_link_sketch` | src/tessellate/repo/whiteboard.py:192 |
+| `items_logged_on` | src/tessellate/repo/whiteboard.py:121 |
+| `live_entries` | src/tessellate/repo/whiteboard.py:256 |
+| `object_by_id` | src/tessellate/repo/whiteboard.py:168 |
+| `objects_of_kinds` | src/tessellate/repo/whiteboard.py:147 |
+| `preview_stamps` | src/tessellate/repo/whiteboard.py:25 |
+| `rows_on` | src/tessellate/repo/whiteboard.py:106 |
+| `text_objects` | src/tessellate/repo/whiteboard.py:92 |
 
 ### src/tessellate/search/chunks.py (18)
 
