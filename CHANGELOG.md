@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Board folder export: an SVG saved with a byte-order mark, a leading comment or a DOCTYPE exports instead of being refused, and the linked notes are written straight into the folder's zip on disk (a 24 MB set of notes peaked at 50.6 MB, now 34.4).
 - CI: the CodeQL and release actions, which run with write access, are pinned to commit SHAs with the tag in a comment; a lint keeps every third-party action in a write-scoped workflow pinned. Uploads past 16 MB, sent chunked, are tested through import and the board folder export on FastAPI 0.165 and python-multipart 0.0.34, whose new default limits sit above the app's own caps.
 ## [Unreleased]
+- Documents: the editor no longer throws "setDocView is not defined" on a warm-up that loads the library bundle a file at a time; documents-view.js waits for the whole bundle instead of fetching documents.js alone.
 - Desk companion: at rest the lower body keeps its pose variant when a rig frame runs (nine transitions about every 10 s, L744).
 - Search typos: the English list loads from a prefiltered, sorted `en4.txt` as a tuple that `is_english` bisects, 22 to 4.6 ms cold (CI ran it at 67 ms against its 50 ms cap); the dialect lists build their set on first use.
 - Desk companion: the window sways the tail whole and holds the dress shape awake, and blinks a third as often at rest (L744).
