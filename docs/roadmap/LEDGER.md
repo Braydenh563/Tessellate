@@ -9,22 +9,19 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 176 | 2 | 0 | 0 | 0 | 178 |
+| chat | 0 | 0 | 0 | 0 | 0 | 0 |
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 110 | 4 | 0 | 16 | 210 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 8 | 0 | 0 | 0 | 8 |
+| world-class | 0 | 7 | 0 | 0 | 0 | 7 |
 | general | 0 | 17 | 2 | 0 | 8 | 19 |
-| all | 272 | 137 | 7 | 0 | 24 | 416 |
+| all | 96 | 134 | 7 | 0 | 24 | 237 |
 
 ## graph
 
 ## chat
-
-- [ ] **L-chat-25** `chat` open, M: Composer answer-quality rows still open from the 1028 to 1107 audits. From L623 audit-1028-agent E14 E17 E20 E23; audit-1029-composer C50; audit-1030-composer Z40 Z57 Z58 Z59 Z61 Z67; audit-1107-composer D1 D7 D10 D13 D16 to D20 D22 to D25 D28 E9 E10 E18 E21 E24 P1 R3-8 R3-20 R3-22. Evidence: No CHANGELOG, HISTORY or code pointer found, and not re-driven in L623; book4-1109 re-drove the 1107 rows and left these open (probes name the wrong list, missing number, doubled footer, five confirm wordings); E14 overlaps L212, E17 and E23 overlap L106, Z61 overlaps L23; merge into those rows when one is worked.
-- [ ] **L-chat-26** `chat` open, M: Chat, harness and companion leftovers from the 1028 to 1031 audits. From L623 audit-1028-agent E34 E38 E50 E54 E57 E65; audit-1030-ai A24 A30 A36 A37 A42 A43; audit-1031-harness HR16; audit-1029-harness H14; audit-1031-notes N20. Evidence: No CHANGELOG, HISTORY or code pointer found, and not re-driven in L623; chat answer render rebuilds every 66 ms (E34), Models page with no Ollama (E38), phone no-model banner 190 px (E50), identity wording (E54), no signal when the top of a chat drops (E57), retrieval untested at scale (E65), companion focus and fade (A36 A37), context pop total (A43), 4x streaming long tasks (A42), Skills Run with nothing chosen (HR16), switch hit areas (H14), card menu taxonomy (N20).
 
 ## whiteboard
 - [ ] **L-whiteboard-78** `whiteboard` partly, M: A JS function-size ratchet (the Python complexity cap has no JS twin), seeded with today's sizes, then the five board closures over 900 lines split by job. From L634 close, 2026-11-22. Evidence: acorn sizes: wbInitPointer 1,273, wbInitPan 990, wbInitMenus 978, renderWhiteboard 957, renderWbObjects 901 lines; ruff C901 covers Python only Progress 2026-11-22: the ratchet is built (tests/test_js_function_size.py, 146 bodies seeded over 150 lines). Left: the five closures, split so every new piece is under 150 lines (about 40 carves; tool: scratchpad carve2/extract.js with SRC and HOST).
@@ -159,7 +156,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L806** `world-class` open, S: OCR workspace empty squashed box: needs owner's screenshot or state. From OPEN.md:1618. Evidence: Not reproduced in five states; needs the owner's screenshot or state Owner decided 2026-11-12: the right panel of the files and images viewer: its bottom scroll section is crushed very short by the sections above it (caption, description, model read). Build: OCR workspace right panel (files and images): the bottom scroll section is crushed very short by the sections above it (caption, description, model read); give the list a usable minimum height or let the panel scroll as one, measured at a laptop height.
 - [ ] **L-world-class-878** `world-class` open, M: Budgets UI: show the six interaction budgets (measured, cap, live server share) somewhere a person can read them; needs a recipe-compliant home first (a Health pane row in Settings once its files are free, with a data-help-for line and the Guide topic). From L603 (budgets UI half). Evidence: docs/DESIGN.md recipe index has no readout or diagnostics recipe outside Settings; Statistics tab is note statistics; Settings markup and settings-body.js are off-limits this pass; the data is ready: GET /models/bench/budgets (routes_bench.py) serves the six budgets and ?live=true times the server share
 - [ ] **L-world-class-904** `world-class` open, S: Deleting a private space into an ordinary one carries sealed bytes as they are (670 remainder). From L-world-class-670. Evidence: routes_spaces.py _delete_space_moving moves a private space's sealed files into an ordinary space as they are; decide whether they unseal or the delete is refused
-- [ ] **L-world-class-181** `world-class` open, L: Agent permission flow shown as a dialogue in chat and documents, with the edit proposed as an acceptable suggestion. From IDEAS.md:121. Evidence: IDEAS.md 'Still open' list, 2026-11-14
 - [ ] **L-world-class-843** `world-class` open, L: Architecture and size rows still open from the 1028 and 1031 audits. From L623 audit-1028-backend K24 K25 K26; audit-1031-architecture AR1 AR2 AR3 AR6; audit-1031-ai AI23; audit-1031-notes N45; audit-1031-perf PF12. Evidence: No CHANGELOG, HISTORY or code pointer found, and not re-driven in L623; god modules and functions over 150 lines (K24 K25), two schema systems (K26), routes holding 359 queries (AR1, see L-world-class-840), 10,000 global names (AR2), composer as second app (AR3), six job homes (AR6, 'not built' in HISTORY), files over 800 lines (AI23), complexity ratchet entries (N45 PF12); overlaps L-world-class-810 and 821.
 - [ ] **L-world-class-844** `world-class` open, M: Perf rows from the 1031 audit with no recorded fix. From L623 audit-1031-perf PF4 PF5 PF10; audit-1031-notes N4; audit-1031-shell SH7 SH12; audit-1031-ux UX3 UX8. Evidence: No CHANGELOG, HISTORY or code pointer found, and not re-driven in L623; boot parses 1,557 KB of scripts (PF4), first tab open blocks seconds at 4x (PF5), graph draw loop while settling (PF10), notes list not smooth at 199 notes (N4), phone renders every note (SH7), Settings panes 135 to 234 ms (SH12), 70 idle animations (UX3), theme button 858 ms (UX8); remeasure at head before fixing; PF6 is in L619.
 - [ ] **L-world-class-894** `world-class` open, S: bgartcost.js harness stale: read the art instance through a test hook. From Hub 2 2026-11-29. Evidence: scratchpad/bgartcost.js reports 'no canvas loop' since bgArtInstance moved inside the bg-art.js wrapped scope; the 2026-11-29 measure used an allocation-only, bg-art.js-only scratch copy

@@ -45,21 +45,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chip` | frontend/js/app.js:1175 |
 | `chipWords` | frontend/js/app.js:1170 |
 | `clearApiCache` | frontend/js/app.js:563 |
-| `confirmDialog` | frontend/js/app.js:1254 |
+| `confirmDialog` | frontend/js/app.js:1256 |
 | `confirmVerb` | frontend/js/app.js:1247 |
-| `ensureModule` | frontend/js/app.js:1756 |
+| `ensureModule` | frontend/js/app.js:1758 |
 | `enterWithoutPassword` | frontend/js/app.js:642 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:849 |
 | `initAuth` | frontend/js/app.js:862 |
-| `installStandIns` | frontend/js/app.js:1934 |
-| `lazyAssetStamp` | frontend/js/app.js:1712 |
-| `lazyScript` | frontend/js/app.js:1734 |
+| `installStandIns` | frontend/js/app.js:1936 |
+| `lazyAssetStamp` | frontend/js/app.js:1714 |
+| `lazyScript` | frontend/js/app.js:1736 |
 | `lockFieldForPin` | frontend/js/app.js:758 |
 | `lockNow` | frontend/js/app.js:821 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1780 |
-| `promptDialog` | frontend/js/app.js:1357 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1782 |
+| `promptDialog` | frontend/js/app.js:1359 |
 | `purgeLockedContent` | frontend/js/app.js:800 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
 | `refreshActiveTab` | frontend/js/app.js:1059 |
@@ -72,14 +72,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `settleLockPrompt` | frontend/js/app.js:663 |
 | `show` | frontend/js/app.js:161 |
 | `showLockScreen` | frontend/js/app.js:706 |
-| `smallButton` | frontend/js/app.js:1485 |
+| `smallButton` | frontend/js/app.js:1487 |
 | `spinnerEl` | frontend/js/app.js:1204 |
 | `stagePrimary` | frontend/js/app.js:1198 |
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:911 |
 | `startWithoutPassword` | frontend/js/app.js:627 |
-| `whenScriptsLoaded` | frontend/js/app.js:1693 |
-| `wireBackdropClose` | frontend/js/app.js:1473 |
+| `whenScriptsLoaded` | frontend/js/app.js:1695 |
+| `wireBackdropClose` | frontend/js/app.js:1475 |
 
 ### frontend/js/prefs.js (8)
 
@@ -5634,16 +5634,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `entryItem` | frontend/js/entry-card.js:275 |
 | `entryMentionedDatesChip` | frontend/js/entry-card.js:236 |
-| `entryOverflowMenu` | frontend/js/entry-card.js:1460 |
-| `favouriteButton` | frontend/js/entry-card.js:1363 |
+| `entryOverflowMenu` | frontend/js/entry-card.js:1459 |
+| `favouriteButton` | frontend/js/entry-card.js:1362 |
 | `meetingGlance` | frontend/js/entry-card.js:50 |
-| `noteMetaMore` | frontend/js/entry-card.js:1425 |
-| `noteReviewActions` | frontend/js/entry-card.js:1329 |
-| `notesSpanSpaces` | frontend/js/entry-card.js:1443 |
-| `publishDraft` | frontend/js/entry-card.js:1514 |
-| `renderAttachmentCards` | frontend/js/entry-card.js:1399 |
+| `noteMetaMore` | frontend/js/entry-card.js:1424 |
+| `noteReviewActions` | frontend/js/entry-card.js:1328 |
+| `notesSpanSpaces` | frontend/js/entry-card.js:1442 |
+| `publishDraft` | frontend/js/entry-card.js:1513 |
+| `renderAttachmentCards` | frontend/js/entry-card.js:1398 |
 | `renderInlineAction` | frontend/js/entry-card.js:115 |
-| `searchHighlightTerms` | frontend/js/entry-card.js:1453 |
+| `searchHighlightTerms` | frontend/js/entry-card.js:1452 |
 | `tagAddChipKind` | frontend/js/entry-card.js:16 |
 
 ### frontend/js/entry-menu.js (7)
@@ -35698,14 +35698,14 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/DOCUMENTS_PLAN.md:1231 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4435 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4222 |
-| Needs hardware | docs/roadmap/LEDGER.md:192 |
+| Needs hardware | docs/roadmap/LEDGER.md:188 |
 | Next PR, first (the owner, 2026-10-05: "maybe push these to next pr at the top of the roadmap") | docs/ROADMAP.md:212 |
 | Next up, ranked by what it unlocks | docs/ROADMAP.md:341 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:511 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:187 |
+| Owner calls | docs/roadmap/LEDGER.md:183 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4111 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
 | Phase 10: the Liquid Glass adoptions (½ session) | docs/roadmap/UI_MODERNISATION_PLAN.md:516 |
@@ -35886,7 +35886,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1850 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:223 |
+| Plan session briefs | docs/roadmap/LEDGER.md:219 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:653 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2589 |
@@ -35947,25 +35947,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:239 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:323 |
-| documents | docs/roadmap/LEDGER.md:32 |
-| documents | docs/roadmap/LEDGER.md:263 |
-| general | docs/roadmap/LEDGER.md:167 |
+| chat | docs/roadmap/LEDGER.md:235 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:319 |
+| documents | docs/roadmap/LEDGER.md:29 |
+| documents | docs/roadmap/LEDGER.md:259 |
+| general | docs/roadmap/LEDGER.md:163 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:227 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:335 |
+| graph | docs/roadmap/LEDGER.md:223 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:331 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4239 |
-| mindmap | docs/roadmap/LEDGER.md:35 |
-| mindmap | docs/roadmap/LEDGER.md:275 |
-| timeline | docs/roadmap/LEDGER.md:154 |
-| timeline | docs/roadmap/LEDGER.md:299 |
-| ui-modernisation | docs/roadmap/LEDGER.md:37 |
-| ui-modernisation | docs/roadmap/LEDGER.md:287 |
-| whiteboard | docs/roadmap/LEDGER.md:29 |
-| whiteboard | docs/roadmap/LEDGER.md:251 |
-| world-class | docs/roadmap/LEDGER.md:156 |
-| world-class | docs/roadmap/LEDGER.md:311 |
+| mindmap | docs/roadmap/LEDGER.md:32 |
+| mindmap | docs/roadmap/LEDGER.md:271 |
+| timeline | docs/roadmap/LEDGER.md:151 |
+| timeline | docs/roadmap/LEDGER.md:295 |
+| ui-modernisation | docs/roadmap/LEDGER.md:34 |
+| ui-modernisation | docs/roadmap/LEDGER.md:283 |
+| whiteboard | docs/roadmap/LEDGER.md:26 |
+| whiteboard | docs/roadmap/LEDGER.md:247 |
+| world-class | docs/roadmap/LEDGER.md:153 |
+| world-class | docs/roadmap/LEDGER.md:307 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2757 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2808 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2915 |

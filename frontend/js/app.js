@@ -1251,6 +1251,8 @@ function confirmVerb(message) {
     : "OK";
 }
 
+// One confirm at a time (HR20): a second ask waits for the first to close, so
+// each takes focus and Esc answers the one the person can see.
 function confirmDialog(message, options = {}) {
   confirmDialog.n = confirmDialog.n || 0;
   const {
