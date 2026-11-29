@@ -1540,8 +1540,8 @@ HELP_TOPICS.extend(
                 "link properties",
             ),
             "body": (
-                "Link one note to another by typing [[ and picking its title "
-                "from the list. Hover or focus a [[link]] to preview its note. The link shows on both notes as a "
+                "Link a note by typing [[ and picking its title. "
+                "Hover or focus a [[link]] to preview its note. The link shows on both notes as a "
                 "connection, with a menu to add a reason, open or remove it. Atlas "
                 "also suggests links as you write, and every note's menu has Link "
                 "to. The Graph draws them. A note's menu also has Copy wiki "
