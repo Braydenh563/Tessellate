@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12549, test files 3389, tests 25557, plan headings 697, app scripts 33, boot scripts 42, script files 438.
+Counts: frontend functions 9322, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12551, test files 3390, tests 25562, plan headings 697, app scripts 33, boot scripts 42, script files 438.
 
 ## Frontend functions (9322)
 
@@ -15807,7 +15807,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12549)
+## Backend modules (12551)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -30796,87 +30796,89 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `normalise_tags` | src/tessellate/entry/tagnames.py:30 |
 | `retagged` | src/tessellate/entry/tagnames.py:97 |
 
-### src/tessellate/entry/tidy.py (77)
+### src/tessellate/entry/tidy.py (79)
 
 | Name | File:line |
 |---|---|
 | `Review` | src/tessellate/entry/tidy.py:81 |
 | `_actor_words` | src/tessellate/entry/tidy.py:326 |
-| `_apply_bin` | src/tessellate/entry/tidy.py:937 |
-| `_apply_done` | src/tessellate/entry/tidy.py:948 |
-| `_apply_link_reasons` | src/tessellate/entry/tidy.py:781 |
-| `_apply_merge_categories` | src/tessellate/entry/tidy.py:893 |
-| `_apply_merge_notes` | src/tessellate/entry/tidy.py:864 |
-| `_apply_merge_tags` | src/tessellate/entry/tidy.py:818 |
-| `_apply_move` | src/tessellate/entry/tidy.py:834 |
-| `_apply_remove_tags` | src/tessellate/entry/tidy.py:808 |
-| `_apply_rename_categories` | src/tessellate/entry/tidy.py:922 |
-| `_apply_unlink` | src/tessellate/entry/tidy.py:793 |
+| `_apply_bin` | src/tessellate/entry/tidy.py:945 |
+| `_apply_done` | src/tessellate/entry/tidy.py:956 |
+| `_apply_link_reasons` | src/tessellate/entry/tidy.py:789 |
+| `_apply_merge_categories` | src/tessellate/entry/tidy.py:901 |
+| `_apply_merge_notes` | src/tessellate/entry/tidy.py:872 |
+| `_apply_merge_tags` | src/tessellate/entry/tidy.py:826 |
+| `_apply_move` | src/tessellate/entry/tidy.py:842 |
+| `_apply_remove_tags` | src/tessellate/entry/tidy.py:816 |
+| `_apply_rename_categories` | src/tessellate/entry/tidy.py:930 |
+| `_apply_unlink` | src/tessellate/entry/tidy.py:801 |
 | `_auto_added` | src/tessellate/entry/tidy.py:299 |
 | `_category_ids` | src/tessellate/entry/tidy.py:441 |
-| `_count_duplicates` | src/tessellate/entry/tidy.py:712 |
-| `_count_uncategorised` | src/tessellate/entry/tidy.py:609 |
+| `_count_duplicates` | src/tessellate/entry/tidy.py:720 |
+| `_count_uncategorised` | src/tessellate/entry/tidy.py:617 |
 | `_generic_links` | src/tessellate/entry/tidy.py:239 |
-| `_id_number` | src/tessellate/entry/tidy.py:777 |
+| `_id_number` | src/tessellate/entry/tidy.py:785 |
 | `_live_entries` | src/tessellate/entry/tidy.py:220 |
-| `_log` | src/tessellate/entry/tidy.py:989 |
+| `_log` | src/tessellate/entry/tidy.py:997 |
 | `_meaning_centroids` | src/tessellate/entry/tidy.py:447 |
-| `_merged_content` | src/tessellate/entry/tidy.py:854 |
-| `_merged_tags` | src/tessellate/entry/tidy.py:845 |
+| `_merge_measure` | src/tessellate/entry/tidy.py:514 |
+| `_merged_content` | src/tessellate/entry/tidy.py:862 |
+| `_merged_tags` | src/tessellate/entry/tidy.py:853 |
 | `_new_tags` | src/tessellate/entry/tidy.py:295 |
 | `_percent` | src/tessellate/entry/tidy.py:231 |
-| `_restore_binned` | src/tessellate/entry/tidy.py:1091 |
+| `_restore_binned` | src/tessellate/entry/tidy.py:1099 |
 | `_row` | src/tessellate/entry/tidy.py:235 |
 | `_rows_auto_tags` | src/tessellate/entry/tidy.py:336 |
-| `_rows_category_names` | src/tessellate/entry/tidy.py:543 |
-| `_rows_duplicates` | src/tessellate/entry/tidy.py:622 |
+| `_rows_category_names` | src/tessellate/entry/tidy.py:551 |
+| `_rows_duplicates` | src/tessellate/entry/tidy.py:630 |
 | `_rows_link_reasons` | src/tessellate/entry/tidy.py:261 |
 | `_rows_lookalike_tags` | src/tessellate/entry/tidy.py:387 |
-| `_rows_own_titles` | src/tessellate/entry/tidy.py:569 |
+| `_rows_own_titles` | src/tessellate/entry/tidy.py:577 |
 | `_rows_rare_tags` | src/tessellate/entry/tidy.py:377 |
-| `_rows_short_notes` | src/tessellate/entry/tidy.py:652 |
-| `_rows_similar_categories` | src/tessellate/entry/tidy.py:482 |
-| `_rows_stale_reminders` | src/tessellate/entry/tidy.py:668 |
+| `_rows_short_notes` | src/tessellate/entry/tidy.py:660 |
+| `_rows_similar_categories` | src/tessellate/entry/tidy.py:522 |
+| `_rows_stale_reminders` | src/tessellate/entry/tidy.py:676 |
 | `_rows_uncategorised` | src/tessellate/entry/tidy.py:403 |
 | `_rows_weak_links` | src/tessellate/entry/tidy.py:277 |
+| `_similar_pairs` | src/tessellate/entry/tidy.py:482 |
 | `_strength_detail` | src/tessellate/entry/tidy.py:253 |
 | `_tag_counts` | src/tessellate/entry/tidy.py:367 |
 | `_tag_states` | src/tessellate/entry/tidy.py:287 |
 | `_tags` | src/tessellate/entry/tidy.py:210 |
-| `_tied_ids` | src/tessellate/entry/tidy.py:640 |
+| `_tied_ids` | src/tessellate/entry/tidy.py:648 |
 | `_title` | src/tessellate/entry/tidy.py:214 |
 | `_top_topics` | src/tessellate/entry/tidy.py:477 |
-| `_touched_entry_ids` | src/tessellate/entry/tidy.py:997 |
-| `_undo_aliases` | src/tessellate/entry/tidy.py:1128 |
-| `_undo_binned` | src/tessellate/entry/tidy.py:1112 |
-| `_undo_done` | src/tessellate/entry/tidy.py:1137 |
-| `_undo_links` | src/tessellate/entry/tidy.py:1047 |
-| `_undo_merged` | src/tessellate/entry/tidy.py:1100 |
-| `_undo_moved` | src/tessellate/entry/tidy.py:1079 |
-| `_undo_payload` | src/tessellate/entry/tidy.py:1154 |
-| `_undo_renamed` | src/tessellate/entry/tidy.py:1116 |
-| `_undo_tags` | src/tessellate/entry/tidy.py:1071 |
-| `_undo_unlinked` | src/tessellate/entry/tidy.py:1057 |
-| `apply` | src/tessellate/entry/tidy.py:1020 |
-| `auto_settings` | src/tessellate/entry/tidy.py:1202 |
-| `cancel_link_reasons` | src/tessellate/entry/tidy.py:1331 |
-| `dismiss` | src/tessellate/entry/tidy.py:751 |
-| `dismissed_ids` | src/tessellate/entry/tidy.py:745 |
-| `history` | src/tessellate/entry/tidy.py:1177 |
-| `is_running` | src/tessellate/entry/tidy.py:1285 |
+| `_touched_entry_ids` | src/tessellate/entry/tidy.py:1005 |
+| `_undo_aliases` | src/tessellate/entry/tidy.py:1136 |
+| `_undo_binned` | src/tessellate/entry/tidy.py:1120 |
+| `_undo_done` | src/tessellate/entry/tidy.py:1145 |
+| `_undo_links` | src/tessellate/entry/tidy.py:1055 |
+| `_undo_merged` | src/tessellate/entry/tidy.py:1108 |
+| `_undo_moved` | src/tessellate/entry/tidy.py:1087 |
+| `_undo_payload` | src/tessellate/entry/tidy.py:1162 |
+| `_undo_renamed` | src/tessellate/entry/tidy.py:1124 |
+| `_undo_tags` | src/tessellate/entry/tidy.py:1079 |
+| `_undo_unlinked` | src/tessellate/entry/tidy.py:1065 |
+| `apply` | src/tessellate/entry/tidy.py:1028 |
+| `auto_settings` | src/tessellate/entry/tidy.py:1210 |
+| `cancel_link_reasons` | src/tessellate/entry/tidy.py:1339 |
+| `dismiss` | src/tessellate/entry/tidy.py:759 |
+| `dismissed_ids` | src/tessellate/entry/tidy.py:753 |
+| `history` | src/tessellate/entry/tidy.py:1185 |
+| `is_running` | src/tessellate/entry/tidy.py:1293 |
 | `is_short` | src/tessellate/entry/tidy.py:188 |
 | `lookalike_groups` | src/tessellate/entry/tidy.py:174 |
 | `lookalike_key` | src/tessellate/entry/tidy.py:162 |
-| `merge_pair` | src/tessellate/entry/tidy.py:881 |
-| `request_stop` | src/tessellate/entry/tidy.py:1278 |
-| `respecify_all` | src/tessellate/entry/tidy.py:1289 |
-| `rows` | src/tessellate/entry/tidy.py:732 |
-| `run_automatic` | src/tessellate/entry/tidy.py:1245 |
-| `set_auto` | src/tessellate/entry/tidy.py:1207 |
-| `summary` | src/tessellate/entry/tidy.py:1219 |
+| `merge_pair` | src/tessellate/entry/tidy.py:889 |
+| `request_stop` | src/tessellate/entry/tidy.py:1286 |
+| `respecify_all` | src/tessellate/entry/tidy.py:1297 |
+| `rows` | src/tessellate/entry/tidy.py:740 |
+| `run_automatic` | src/tessellate/entry/tidy.py:1253 |
+| `set_auto` | src/tessellate/entry/tidy.py:1215 |
+| `summary` | src/tessellate/entry/tidy.py:1227 |
 | `tag_fit` | src/tessellate/entry/tidy.py:197 |
-| `undismiss` | src/tessellate/entry/tidy.py:765 |
-| `undo` | src/tessellate/entry/tidy.py:1158 |
+| `undismiss` | src/tessellate/entry/tidy.py:773 |
+| `undo` | src/tessellate/entry/tidy.py:1166 |
 
 ### src/tessellate/entry/timewords.py (18)
 
@@ -32045,7 +32047,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25557)
+## Tests (25562)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32404,6 +32406,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_char_jobstore_resume.py | 7 |
 | tests/test_char_run_skill_validate.py | 6 |
 | tests/test_char_skill_absorb.py | 7 |
+| tests/test_char_tidy_similar_categories.py | 5 |
 | tests/test_char_turn_messages.py | 7 |
 | tests/test_characters_lazy.py | 5 |
 | tests/test_chart_kinds_1114.py | 3 |

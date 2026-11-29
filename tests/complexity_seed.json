@@ -25,7 +25,6 @@
  "src/tessellate/core/docview.py::_extract_converted": 17,
  "src/tessellate/core/embedswitch.py::_swap": 19,
  "src/tessellate/core/ocr.py::extract_regions": 19,
- "src/tessellate/entry/tidy.py::_rows_similar_categories": 22,
  "src/tessellate/search/search_manager.py::graph_expansion": 19,
  "src/tessellate/search/searxng_process.py::_start_from_source": 20,
  "src/tessellate/search/websearch.py::_searxng_target": 18
