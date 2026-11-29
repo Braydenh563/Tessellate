@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9282, frontend ids 2887, CSS sections 531, backend routes 775, backend modules 12300, test files 3322, tests 25232, plan headings 697, app scripts 33, boot scripts 42, script files 434.
+Counts: frontend functions 9282, frontend ids 2887, CSS sections 531, backend routes 775, backend modules 12300, test files 3322, tests 25232, plan headings 697, app scripts 33, boot scripts 42, script files 435.
 
 ## Frontend functions (9282)
 
@@ -47,18 +47,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearApiCache` | frontend/js/app.js:559 |
 | `confirmDialog` | frontend/js/app.js:1264 |
 | `confirmVerb` | frontend/js/app.js:1255 |
-| `ensureModule` | frontend/js/app.js:1765 |
+| `ensureModule` | frontend/js/app.js:1766 |
 | `enterWithoutPassword` | frontend/js/app.js:638 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:845 |
 | `initAuth` | frontend/js/app.js:858 |
-| `installStandIns` | frontend/js/app.js:1943 |
-| `lazyAssetStamp` | frontend/js/app.js:1722 |
-| `lazyScript` | frontend/js/app.js:1744 |
+| `installStandIns` | frontend/js/app.js:1944 |
+| `lazyAssetStamp` | frontend/js/app.js:1723 |
+| `lazyScript` | frontend/js/app.js:1745 |
 | `lockFieldForPin` | frontend/js/app.js:754 |
 | `lockNow` | frontend/js/app.js:817 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1789 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1790 |
 | `promptDialog` | frontend/js/app.js:1367 |
 | `purgeLockedContent` | frontend/js/app.js:796 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
@@ -78,7 +78,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:907 |
 | `startWithoutPassword` | frontend/js/app.js:623 |
-| `whenScriptsLoaded` | frontend/js/app.js:1703 |
+| `whenScriptsLoaded` | frontend/js/app.js:1704 |
 | `wireBackdropClose` | frontend/js/app.js:1483 |
 
 ### frontend/js/prefs.js (8)
@@ -4366,6 +4366,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docThreadsSync` | frontend/js/documents-comments.js:292 |
 | `renderDocComments` | frontend/js/documents-comments.js:567 |
 
+### frontend/js/documents-complete.js (14)
+
+| Name | File:line |
+|---|---|
+| `applyDocComplete` | frontend/js/documents-complete.js:308 |
+| `docBuildVocabulary` | frontend/js/documents-complete.js:15 |
+| `docCompleteAria` | frontend/js/documents-complete.js:64 |
+| `docCompleteEnabled` | frontend/js/documents-complete.js:9 |
+| `docCompleteGhostAt` | frontend/js/documents-complete.js:174 |
+| `docCompleteIndexOf` | frontend/js/documents-complete.js:135 |
+| `docCompleteKeydown` | frontend/js/documents-complete.js:339 |
+| `docCompleteMatchWords` | frontend/js/documents-complete.js:145 |
+| `docCompletePlace` | frontend/js/documents-complete.js:290 |
+| `docCompleteRowsAt` | frontend/js/documents-complete.js:160 |
+| `docFillAt` | frontend/js/documents-complete.js:110 |
+| `docWordFragment` | frontend/js/documents-complete.js:48 |
+| `hideDocComplete` | frontend/js/documents-complete.js:89 |
+| `renderDocComplete` | frontend/js/documents-complete.js:183 |
+
 ### frontend/js/documents-csvgrid.js (44)
 
 | Name | File:line |
@@ -4931,27 +4950,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docPropsTypeRows` | frontend/js/documents-props.js:571 |
 | `renderDocProperties` | frontend/js/documents-props.js:756 |
 
-### frontend/js/documents-prose-check.js (52)
+### frontend/js/documents-prose-check.js (38)
 
 | Name | File:line |
 |---|---|
-| `applyDocComplete` | frontend/js/documents-prose-check.js:1713 |
 | `closeDocProsePanel` | frontend/js/documents-prose-check.js:990 |
-| `docAutocorrectAt` | frontend/js/documents-prose-check.js:1787 |
-| `docAutocorrectEnabled` | frontend/js/documents-prose-check.js:1779 |
-| `docBuildVocabulary` | frontend/js/documents-prose-check.js:1420 |
+| `docAutocorrectAt` | frontend/js/documents-prose-check.js:1417 |
+| `docAutocorrectEnabled` | frontend/js/documents-prose-check.js:1409 |
 | `docCodeProseMask` | frontend/js/documents-prose-check.js:390 |
 | `docCodeSpellFindings` | frontend/js/documents-prose-check.js:426 |
 | `docCodeWindow` | frontend/js/documents-prose-check.js:672 |
-| `docCompleteAria` | frontend/js/documents-prose-check.js:1469 |
-| `docCompleteEnabled` | frontend/js/documents-prose-check.js:1414 |
-| `docCompleteGhostAt` | frontend/js/documents-prose-check.js:1579 |
-| `docCompleteIndexOf` | frontend/js/documents-prose-check.js:1540 |
-| `docCompleteKeydown` | frontend/js/documents-prose-check.js:1744 |
-| `docCompleteMatchWords` | frontend/js/documents-prose-check.js:1550 |
-| `docCompletePlace` | frontend/js/documents-prose-check.js:1695 |
-| `docCompleteRowsAt` | frontend/js/documents-prose-check.js:1565 |
-| `docFillAt` | frontend/js/documents-prose-check.js:1515 |
 | `docFindingKind` | frontend/js/documents-prose-check.js:810 |
 | `docFocusSyncProse` | frontend/js/documents-prose-check.js:1001 |
 | `docIgnoreLabel` | frontend/js/documents-prose-check.js:1218 |
@@ -4974,17 +4982,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docProseSideView` | frontend/js/documents-prose-check.js:938 |
 | `docProseSkipMask` | frontend/js/documents-prose-check.js:154 |
 | `docProseWindow` | frontend/js/documents-prose-check.js:686 |
-| `docSaveToolPref` | frontend/js/documents-prose-check.js:1877 |
+| `docSaveToolPref` | frontend/js/documents-prose-check.js:1507 |
 | `docSpellConfident` | frontend/js/documents-prose-check.js:41 |
 | `docSpellContraction` | frontend/js/documents-prose-check.js:22 |
 | `docSpellLookup` | frontend/js/documents-prose-check.js:73 |
 | `docSpellTransposed` | frontend/js/documents-prose-check.js:63 |
-| `docToolPref` | frontend/js/documents-prose-check.js:1869 |
-| `docToolsBoxFor` | frontend/js/documents-prose-check.js:1958 |
-| `docToolsOnInput` | frontend/js/documents-prose-check.js:1887 |
-| `docWordFragment` | frontend/js/documents-prose-check.js:1453 |
-| `hideDocComplete` | frontend/js/documents-prose-check.js:1494 |
-| `renderDocComplete` | frontend/js/documents-prose-check.js:1588 |
+| `docToolPref` | frontend/js/documents-prose-check.js:1499 |
+| `docToolsBoxFor` | frontend/js/documents-prose-check.js:1588 |
+| `docToolsOnInput` | frontend/js/documents-prose-check.js:1517 |
 | `renderDocProse` | frontend/js/documents-prose-check.js:728 |
 | `renderDocProsePanel` | frontend/js/documents-prose-check.js:1014 |
 

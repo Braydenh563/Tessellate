@@ -1666,6 +1666,7 @@ const LAZY_MODULES = {
     "/js/autocorrect.js",
     "/js/documents-view.js", //: Before documents.js: the editor mount and keymap; its top level only declares, and documents.js calls into it at load.
     //: Wrapped pieces of documents.js (L335), before it: each only declares, and documents.js calls them (at load too).
+    "/js/documents-complete.js",
     "/js/documents-prose-check.js",
     "/js/documents-suggest-panel.js",
     "/js/documents-commands.js",
