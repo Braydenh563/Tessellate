@@ -32,7 +32,7 @@ def test_a_placed_multi_part_element_is_one_group(ai_client) -> None:
 
 
 def test_sort_branches_is_a_recorded_map_command() -> None:
-    cmd = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+    cmd = frontend_text("whiteboard-commands.js")
     board = frontend_text("whiteboard.js")
     for row in ("sort-az", "sort-za"):
         line = next(x for x in cmd.splitlines() if f'{{ id: "{row}"' in x)

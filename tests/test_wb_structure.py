@@ -22,7 +22,7 @@ STRUCT = (JS / "whiteboard-structure-more.js").read_text(encoding="utf-8")
 HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 CSS = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
 WB = frontend_text("whiteboard.js")
-CMDS = (JS / "whiteboard-commands.js").read_text(encoding="utf-8")
+CMDS = frontend_text("whiteboard-commands.js")
 
 
 def test_an_item_takes_a_bounded_list_of_tags():

@@ -567,7 +567,7 @@ def test_init_whiteboard_binds_container_listeners_through_the_instances():
     assert wb.count("wbInstances.on(") >= 26
     #: The document-wide key handler asks whose board a key is for, and a read-only one takes none.
     assert "const embed = wbInstances.embedFor(e.target);" in wb and "embed ? !embed.editable" in wb
-    cmds = (JS / "whiteboard-commands.js").read_text(encoding="utf-8")
+    cmds = frontend_text("whiteboard-commands.js")
     assert "wbInstances.embedFor(document.activeElement)" in cmds
     #: In the boards bundle's stylesheet, which loads with the embed, not the boot CSS (its budget, 2026-11-14).
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
