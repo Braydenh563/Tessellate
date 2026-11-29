@@ -12,7 +12,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const m = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
   const running = () => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
   const a = await m();
-  await sleep(12000);
+  //: Endless loops running at any second of the rest, not only at its end: a new rest variant (every 5 to 9 s)
+  //: made nine fresh flow loops that ran on, 15% of a core in the desk window (L744), between two samples.
+  const endless = () => page.evaluate(() => document.getAnimations().filter((x) => x.playState === 'running' && x.effect?.getComputedTiming().iterations === Infinity).length);
+  let idleEndlessMax = 0;
+  for (let i = 0; i < 24; i += 1) { await sleep(500); idleEndlessMax = Math.max(idleEndlessMax, await endless()); }
   const b = await m();
   const idleRunning = await running();
   await page.mouse.move(40, 40);
@@ -24,7 +28,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const d = await m();
   console.log(JSON.stringify({
     idleRecalcPerMin: Math.round(((b.RecalcStyleCount - a.RecalcStyleCount) * 60) / 12),
-    idleRunning, awakeRunning,
+    idleRunning, idleEndlessMax, awakeRunning,
     awakeRecalcPerMin: Math.round(((d.RecalcStyleCount - c.RecalcStyleCount) * 60) / 4),
   }));
   await browser.close();

@@ -2127,8 +2127,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasFrameBudget` | frontend/js/atlas-life.js:494 |
 | `atlasPropLoops` | frontend/js/atlas-life.js:827 |
 | `atlasPropsFrame` | frontend/js/atlas-life.js:855 |
-| `atlasRigLower` | frontend/js/atlas-life.js:1474 |
-| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1449 |
+| `atlasRigLower` | frontend/js/atlas-life.js:1476 |
+| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1451 |
 | `atlasRingLoops` | frontend/js/atlas-life.js:21 |
 | `atlasTailAttach` | frontend/js/atlas-life.js:383 |
 | `atlasTailBend` | frontend/js/atlas-life.js:134 |

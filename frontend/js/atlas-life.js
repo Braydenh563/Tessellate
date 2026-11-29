@@ -1153,6 +1153,8 @@
         Object.assign(anim, { keys, el });
         low.flow.push(anim);
         loops.push(anim);
+        //: Made during a rest (a new rest variant every 5 to 9 s), it starts held: nine loops ran on at rest, 15% of a core in the desk window (L744).
+        if (atlasTailCalm.rest.held) anim.pause(), atlasTailCalm.rest.held.push(anim);
       }
     }
   }
