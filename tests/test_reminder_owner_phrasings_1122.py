@@ -55,9 +55,13 @@ def test_when_only_the_second_sentence_has_the_time_it_is_still_the_reminders():
     assert got["intent"] == "reminder" and got["due_at"] == dt.datetime(2026, 11, 22, 18, 0)
 
 
-def test_the_chat_route_offers_the_reminder_with_its_time_and_its_fact(client):
+def test_the_chat_route_offers_the_reminder_with_its_time_and_its_fact(client, monkeypatch):
     """No model: the composer proposes it (a Confirm card) and says the time and the words."""
+    from tests._clock import pin_clock
     from tests.test_composer_route_688 import _ask
+
+    # The route read the real clock: after 9:30pm the next 9:30 is a morning one.
+    pin_clock(monkeypatch, NOW)
 
     for tools in (False, True):
         events = _ask(client, "can you also remind me to buy the pitbull tickets at 930?? they come out at 10pm", use_tools=tools)
