@@ -6,6 +6,8 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 - Background art cost sweep measures the canvas loop again: bg-art.js lends its running instance to scratchpad/ui-sweeps/bgartcost.js through a read-only hook only the sweep turns on (L-world-class-894).
+- Documents: `docLivePlugin` split into `docLiveBuild`, `docLivePatchRegion` and `docLiveMousedown` (375 lines down to 127; L-documents-121), behaviour unchanged
+- Map: a cross-link drawn by a drag or a drop is the line a render draws (299 of 300 differed at 500 topics before, 0 after): a culled topic's placeholder element (62 high) is no longer read as its size, the stored 44 is (L-mindmap-28).
 - Chat: a sentence the model cites by its `[Sn]` id that the similarity pass also grounded keeps the cited mark, instead of being dropped as a duplicate
 - Import: an XMind file whose zip header understates its map is refused in words instead of a server error, and the map is read with a bound whatever the header says (L-general-75).
 - Chat: a stream step still running in its thread when the browser goes is stopped and waited for before a reset, a backup restore or a quit closes the database; it used to query a disposed SQLite engine and crash the process (L-world-class-892).
@@ -24,6 +26,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Security (L-world-class-691): each pip extra installs from a universal hashed lock in `requirements/extras/` (`scripts/lock_extras.py`, uv, resolved against requirements.txt and the extra bounds, so no base package moves) with `pip install --require-hashes --no-deps -r`; a file changed on the index fails the hash check, and a build without the lock refuses to install. Both specs bundle the folder; `onnxruntime` gained a bound.
 - Board folder export: an SVG saved with a byte-order mark, a leading comment or a DOCTYPE exports instead of being refused, and the linked notes are written straight into the folder's zip on disk (a 24 MB set of notes peaked at 50.6 MB, now 34.4).
 - CI: the CodeQL and release actions, which run with write access, are pinned to commit SHAs with the tag in a comment; a lint keeps every third-party action in a write-scoped workflow pinned. Uploads past 16 MB, sent chunked, are tested through import and the board folder export on FastAPI 0.165 and python-multipart 0.0.34, whose new default limits sit above the app's own caps.
+- Frontend (L-whiteboard-78): the five board closures over 900 lines (`wbInitPointer`, `wbInitPan`, `wbInitMenus`, `renderWhiteboard`, `renderWbObjects`) are split into call lists of parts under 150 lines each, and their rows leave the function-size seed; `scripts/carve_js.js` does the splitting.
+- Docs (L787): the copies of CHANGELOG.md, CONTRIBUTING.md and SECURITY.md under `docs/` are retired (the Pages site links the root files); `tests/test_docs_site.py` now fails if one comes back, and the release and contributing notes say one CHANGELOG.
 ## [Unreleased]
 
 - Closed L-world-class-634 (chat service: routes_chat.py is 83 lines, the turn lives in `chat_service`), L-world-class-770 (chat.js split into `chat-*.js` pieces, 523 lines) and L-world-class-185 (the ongoing backend and AI streamlining aim, whose steps were their own rows); the first two were built by the chat plan and verified here.
