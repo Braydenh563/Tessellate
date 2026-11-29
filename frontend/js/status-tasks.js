@@ -6,7 +6,7 @@
 // --- a background job starting and finishing, said out loud --------------------
 //
 // Half of this existed and half did not, which is why it read as broken rather
-// than as missing: `renderTaskHistory` records every *finish* into the
+// than as missing: `noticeTaskTransitions.recordEndings` records every *finish* into the
 // notifications centre, but a **start** was recorded nowhere, and neither end
 // was ever said out loud. So kicking off a re-index or an extras install and
 // then going back to writing gave you no sign anything was happening and no
@@ -122,11 +122,67 @@ function noticeTaskTransitions(running, history) {
     } else if (ended?.outcome === "cancelled") {
       endAgentRun(row, { state: "stalled", detail: "cancelled" });
       // Not an error and not an achievement, the user stopped it and already
-      // knows. Recorded in the centre by renderTaskHistory; no toast.
+      // knows. Recorded in the centre by recordEndings; no toast.
       continue;
     } else {
       endAgentRun(row, { state: "done" });
       if (!QUIET_TASK_KINDS.has(task.kind)) agentActivityNotice(`Finished: ${ended?.label || task.label}`);
     }
   }
+  noticeTaskTransitions.recordEndings(history);
 }
+
+// --- a finished job's row in the notifications centre (moved out of chat-tasks.js, L-world-class-844) ---
+//: Recording is the poll's work and drawing the Tasks pane is not: while both lived in `renderTaskHistory`
+//: (the settingsPanes bundle, 33 KB) every boot fetched that bundle only to write the bell's rows.
+
+//: Upkeep the app runs by itself (warming a model, re-indexing) is listed in
+//: Settings, Tasks; the bell hears only when it fails (blind test 2026-10-31:
+//: "Warming up: the search model" ten times over). `QUIET_TASK_KINDS` is
+//: status.js's, keyed `job-<kind>` for the pool's jobs.
+function taskEndingIsUpkeep(item) {
+  const kind = item.kind || "";
+  return item.outcome !== "failed" && (QUIET_TASK_KINDS.has(kind) || QUIET_TASK_KINDS.has(`job-${kind}`));
+}
+
+//: The rest of the app's own jobs (model info, resurfacing, a picture read
+//: after a save): a finished one is listed in Settings, Tasks, and the bell
+//: hears it only when it failed or a person started it (audit 1031 Z4).
+function taskEndingIsAppsOwn(item) {
+  return item.outcome !== "failed" && item.origin !== "you";
+}
+
+//: The history's half of the same rule: a finished run whose "Started:" row
+//: is still stored (the page reloaded mid-run, so the poll never saw it end)
+//: is settled by its run id.
+function settleStartedNotification(item, key) {
+  if (storedNotifications().some((n) => n.id === key)) return true;
+  const started = item.run_id && storedNotifications().find((n) => n.runId === item.run_id);
+  return Boolean(started) && settleNotification(started.id, { key, ...taskEndingWords(item, item.label) });
+}
+
+//: A finished background job goes into the notifications centre whether or not Settings is open, which is the
+//: point of the centre (§36E): an install or a re-index finishes minutes after you stopped watching it.
+//: A property, not a global: tests/test_global_scope_ratchet.py.
+noticeTaskTransitions.recordEndings = function (history) {
+  for (const item of history) {
+    //: A turn the person watched in its own surface (a chat answer) is in
+    //: Settings, Tasks, not announced: one notification per question asked
+    //: would bury the ones that matter.
+    if (item.origin === "you" && item.lane === "user") continue;
+    if (taskEndingIsUpkeep(item)) continue;
+    const key = `task:${item.kind || item.label}:${item.at}`;
+    //: Its "Started:" row becomes the ending (INBOX 811 item 4): one row
+    //: per run, never a stale "Started" left behind.
+    if (settleStartedNotification(item, key)) continue;
+    if (taskEndingIsAppsOwn(item)) continue;
+    recordNotification({
+      kind: item.outcome === "failed" ? "error" : "task",
+      title: item.label,
+      detail: item.detail || "",
+      // Keyed on the job and when it stopped, so the three-second re-render
+      // does not add the same finished job over and over.
+      key,
+    });
+  }
+};

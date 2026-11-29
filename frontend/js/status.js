@@ -2677,7 +2677,7 @@ let backendFieldsDirty = false;
 // is running: the status bar's job slot, the Background tasks panel when it is
 // open, and the notifications centre.
 //
-// That last one was a real gap rather than a tidy-up. `renderTaskHistory`
+// That last one was a real gap rather than a tidy-up. `noticeTaskTransitions.recordEndings`
 // records a finished job into the centre "whether or not this screen is open, 
 // which is the point of the centre", but the only thing that called it was
 // `renderTasks`, and the only thing that called *that* was the panel being on
@@ -2732,9 +2732,9 @@ async function refreshBackgroundTasks() {
   // again a few milliseconds later.
   //: While the panel's stream is open it paints the rows (ai-tools.js
   //: `followTaskLines`); the poll then only keeps the bar current.
-  if (settingsModalOpen() && currentSettingsSection === "tasks") {
-    if (!taskLineStream.controller) renderTasks(body);
-  } else renderTaskHistory(body?.history || []);
+  //: Recording the finished jobs is `noticeTaskTransitions.recordEndings`, called from the transitions above (status-tasks.js),
+  //: so nothing here loads the settingsPanes bundle until the Tasks pane is on screen (L-world-class-844).
+  if (settingsModalOpen() && currentSettingsSection === "tasks" && !taskLineStream.controller) renderTasks(body);
 }
 
 //: **Housekeeping is listed, not announced** (INBOX 432). Warming the filing

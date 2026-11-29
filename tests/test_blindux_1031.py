@@ -124,7 +124,7 @@ def test_i6_the_empty_state_says_a_question_mark_is_what_counts():
 
 @needs_node
 def test_i7_housekeeping_that_worked_is_not_a_bell_row_but_its_failure_is():
-    out = run(["chat-tasks.js"], """
+    out = run(["status-tasks.js"], """
     globalThis.QUIET_TASK_KINDS = new Set(["job-warm", "job-warm-filing", "reindex"]);
     const ended = (kind, outcome) => taskEndingIsUpkeep({ kind, outcome });
     __out([ended("warm", "completed"), ended("warm", "failed"), ended("reindex", "completed"), ended("import", "completed"), ended("", "completed")]);
