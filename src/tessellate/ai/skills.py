@@ -1765,7 +1765,11 @@ BUILTIN_SKILLS: list[dict] = [
                 "Write it up as a note: my thinking, in the order it came out, "
                 "not a generic explanation of {{topic}} and not your own "
                 "opinions on it. Ask before saving.",
+                # Named because a write-up step is offered only what it names,
+                # and asking (`skill_runner.ASKS`), in small-model mode; this
+                # one saves, once the person says yes.
                 "answer_only",
+                "create_note",
             ),
         ],
         "inputs": [{"name": "topic", "label": "What idea do you want to think through?"}],

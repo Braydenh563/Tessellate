@@ -716,6 +716,10 @@ def _plan_step_offer(setup: _RunSetup, index: int, offered: list[str] | None) ->
     return named[0] if offered is None and named and named[0] else offered
 
 
+#: The tools a write-up step keeps: asking the person changes nothing.
+ASKS = frozenset({"ask_user"})
+
+
 def _step_tools(spec: dict, allowed: list[str] | None, small_model: bool) -> list[str] | None:
     """Which tools this one step is offered.
 
@@ -730,6 +734,13 @@ def _step_tools(spec: dict, allowed: list[str] | None, small_model: bool) -> lis
     if not small_model:
         return allowed
     named = [name for name in (spec.get("tools") or []) if allowed is None or name in allowed]
+    if spec.get("expects") == "answer_only":
+        # **A write-up step is offered only what it names** (owner's eval,
+        # 2026-11-29): handed the whole list and told to use it, a 3B re-read
+        # notes 70, 69 and 68 until "List each loose end" ran out of rounds,
+        # and "Offer to save the explanation" called create_note. Asking the
+        # person is not a write, so it stays.
+        return named + [name for name in allowed or [] if name in ASKS and name not in named]
     return named or allowed
 
 
@@ -1517,6 +1528,10 @@ def _turn_for(
         offered: list[str] | None = allowed,
         must_call: bool = False,
     ) -> Iterator[dict]:
+        # An empty offer means no tool at all (`_step_tools`), but an empty
+        # allowlist means the whole registry to `run_agent`: every tool is
+        # barred instead, off the wire and refused if written as text.
+        none = offered is not None and not offered
         return agent.run_agent(
             session,
             question,
@@ -1527,13 +1542,13 @@ def _turn_for(
             profile=profile,
             history=turn_history,
             persona_prompt=persona_prompt,
-            allowed_tools=offered,
+            allowed_tools=(allowed or sorted(tools.TOOLS)) if none else offered,
             # A run may not start another run. A skill that *declares* its
             # tools is already safe (`skills.NEVER_IN_A_SKILL` refuses these at
             # save time), but a skill with no allowlist, and every ad-hoc plan
             #, is offered the whole registry, `make_plan` included. A plan
             # step that plans again would nest runs with fresh rounds each.
-            blocked_tools=tools.RUN_STARTERS,
+            blocked_tools=tools.RUN_STARTERS | set(tools.TOOLS) if none else tools.RUN_STARTERS,
             max_rounds=STEP_ROUNDS if has_steps else agent.MAX_ROUNDS,
             earned_rounds=STEP_EARNED_ROUNDS if has_steps else agent.EARNED_ROUNDS,
             exhausted_note=note,
