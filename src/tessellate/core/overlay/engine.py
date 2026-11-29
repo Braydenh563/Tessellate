@@ -1457,7 +1457,7 @@ class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMix
         elif act == "sleep":
             self._enter("sleep", now)
         else:
-            self._start_act(self.mind.pick(self.rng, now, self.gait, self.hour, "perch" if rested else ""), now)
+            self._start_act(self.mind.pick(self.rng, now, self.gait, self.hour, "perch" if rested else ("gap" if act == "gap" else "")), now)
 
     # --- asked from the menu (INBOX 1670, row C) ----------------------------------------------
 

@@ -744,7 +744,8 @@ class Extras:
         if now < self.act_ready:
             return
         self.act_ready = now + self.rng.uniform(*LIFE_EVERY)
-        name = e.mind.pick(self.rng, now, e.gait, e.hour, "perch" if e.perch else "")
+        #: Waiting on a spell's gap act it stays on its feet too (`Mind.weights` "gap"; L-ui-modernisation-99).
+        name = e.mind.pick(self.rng, now, e.gait, e.hour, "perch" if e.perch else ("gap" if e.spell_gap else ""))
         if self.hold is None:
             self.hold = e.state_until
         kept = e.rng.getstate()  # the act's own length is drawn from the engine's stream: put it back, so a seed's trips are unchanged

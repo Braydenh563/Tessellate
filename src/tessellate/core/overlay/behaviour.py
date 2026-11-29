@@ -543,6 +543,10 @@ class Mind:
         for name, act in ACTIVITIES.items():
             if act.gait not in ("any", gait) or (act.where and act.where != where):
                 continue
+            #: The act between two spells is on its feet: a seated one after a seated spell put the walker's sit frame over
+            #: 40% of a seeded while (L-ui-modernisation-99: 0.47 at seed 3 once #230's acts merged).
+            if where == "gap" and act.frame == "sit":
+                continue
             if name in FIDGETS and (now < self.fidget_ready or tired):
                 continue  # a fidget is a rare, chosen act; a tired one does not
             if self.recent and name == self.recent[-1]:
