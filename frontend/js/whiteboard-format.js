@@ -8,15 +8,12 @@
 // label sits) had nowhere to go but more popovers. draw.io keeps all of it
 // in one docked Format panel with three tabs, and so does this: Style, Text
 // and Arrange, on the board's right edge, hidden until asked for (the "..."
-// row on the bar, the View menu, Ctrl+Shift+P, the palette).
 //
 // **One change, one undo step.** Every field writes through `wbFmtApply`,
-// which runs the edit inside `wbRecordGesture`, so a change to five selected
 // shapes is one Ctrl+Z.
 //
 // **The arrange buttons are the command table's** (`WB_COMMANDS`,
 // whiteboard-commands.js): order, align, distribute, same size, group and
-// lock are built from the table's rows, so their names, icons and keys are
 // the menus' and cannot drift.
 //
 // Loaded in the Library bundle after whiteboard-commands.js (`LAZY_MODULES`,

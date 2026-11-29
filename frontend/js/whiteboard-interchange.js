@@ -1,11 +1,9 @@
 // whiteboard-interchange.js: a board in and out as text (2026-10-05, the
 // features audit's W5; WHITEBOARD_PLAN Phase E).
-//
 // The features audit: a board went out only as pictures (PNG, SVG, PDF), and
 // nothing came in but pictures and pasted text, where draw.io reads and
 // writes Mermaid and keeps its diagram inside the SVG it exports. Three
 // pieces, each local and each a pure function the tests run in node:
-//
 // - **Mermaid out** (`wbBoardToMermaid`): the board's shapes, text boxes and
 //   cards that a connector joins, as a `flowchart` with the connector labels.
 // - **Mermaid in** (`diagramModel.parse` in documents-mermaid.js, 1546 D4: the
@@ -19,7 +17,6 @@
 // - **A re-editable SVG**: the board's rows ride in the exported SVG's
 //   `<metadata>` (`wbBoardSvgMetadata`), and importing that SVG puts them
 //   back as new rows, connectors rejoined (`wbImportBoardRows`).
-//
 // Loaded in the Library bundle after whiteboard-format.js (`LAZY_MODULES`).
 
 (() => {
