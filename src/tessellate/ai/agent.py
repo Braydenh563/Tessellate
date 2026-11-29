@@ -43,9 +43,8 @@ from tessellate.ai.agent_policy import (
     TURN_ROW_ANSWER,
     TURN_ROW_RECHECK,
     TURN_ROW_RUNNING,
-    TURN_ROW_WRAP_UP,
+    TURN_ROW_WRAP_UP,  # noqa: F401 (re-exported: tests read agent.TURN_ROW_WRAP_UP)
     UNACTED_INTENT_NUDGE,
-    WRAP_UP_NUDGE,
     _change_category_name,
     _change_document_id,
     _change_note_id,
@@ -76,6 +75,9 @@ from tessellate.ai.agent_turn import (
     _prepare_turn,
     _requires_a_call,
     _round_stream,
+    _wrap_up_round,
+    settle_round,
+    stuck_answer,
     _tool_event,
     _tool_events,
     _TurnPlan,
@@ -396,6 +398,7 @@ def _barred(c: _Call) -> _Verdict | None:
     are reaching for"."""
     if c.name not in c.plan.barred:
         return None
+    c.state.dead_ends += 1
     c.failed()
     return c.refuse(f"{c.name} cannot be used inside a run", _RECOVERY_HINTS["already_running"], "warning {} isn't available here")
 
@@ -406,6 +409,7 @@ def _not_permitted(c: _Call) -> _Verdict | None:
     registry has one by that name."""
     if c.plan.permitted is None or c.name in c.plan.permitted:
         return None
+    c.state.dead_ends += 1
     hint = REPEATED_CALL_NOTE if c.signature in c.state.failed_calls else _RECOVERY_HINTS["not_in_skill"]
     c.failed()
     return c.refuse(f"{c.name} is not part of this skill's tools", hint, f"warning {c.name} isn't part of this skill")
@@ -508,6 +512,7 @@ def _repeated_failure(c: _Call) -> _Verdict | None:
     for ever."""
     if c.signature not in c.state.failed_calls:
         return None
+    c.state.dead_ends += 1
     c.state.count_failure(c.name)
     return c.refuse(
         f"You already called {c.name} with these exact arguments and it failed. You must try a "
@@ -533,6 +538,7 @@ def _repeated_write(c: _Call) -> _Verdict | None:
     """A write that already succeeded this turn is not run a second time."""
     if c.signature not in c.state.done_calls or c.name not in _WRITE_TOOLS:
         return None
+    c.state.dead_ends += 1
     return c.refuse(
         f"You already called {c.name} with these exact arguments earlier in this turn and it succeeded. "
         "Do not run the same write tool twice with the same arguments.",
@@ -554,6 +560,7 @@ def _repeated_read(c: _Call) -> _Verdict | None:
     than a slow one."""
     if c.signature not in c.state.fresh_reads:
         return None
+    c.state.dead_ends += 1
     note = (
         f"You already called {c.name} with these exact arguments. The information was provided in "
         "your previous tool calls above. Please refer to your chat history to find it, rather than "
@@ -641,45 +648,6 @@ def _dispatch_call(
     return False
 
 
-def _wrap_up_round(
-    ollama, agent_model: str, mode, state: _TurnState, card: _TurnCard, show_plan: bool
-) -> Iterator[dict]:  # noqa: ANN001
-    """One more round with the tools withdrawn, for an answer, when a turn
-    runs out of rounds; yields the answer as it streams and returns its
-    text. Lifted from `run_agent` with no behaviour change (audit
-    2026-10-05, ARCH-22)."""
-    wrapped = ""
-    # **One more round, with the tools withdrawn, for an answer** (INBOX
-    # 527). Before, a turn that ran out handed the user only "I stopped
-    # after 4 rounds", however much it had found: a small model capped at
-    # four rounds that had read the right note gave no answer from it.
-    # A skill step passes its own note and is left alone: the runner
-    # reads the stop, not prose, to mark the step stalled.
-    state.messages.append({"role": "user", "content": WRAP_UP_NUDGE})
-    try:
-        for piece in ollama.chat_tools_stream(agent_model, state.messages, [], mode=mode):
-            if "content_delta" in piece:
-                wrapped += piece["content_delta"]
-                yield {"type": "answer", "delta": piece["content_delta"]}
-            elif "final" in piece and not piece["final"].get("streamed"):
-                late = (piece["final"].get("content") or "").strip()
-                if late and not wrapped:
-                    wrapped = late
-                    yield {"type": "answer", "delta": late}
-    except (OllamaError, ToolsUnsupportedError) as exc:
-        logging.getLogger("tessellate.agent").info("wrap-up round failed: %s", exc)
-    if card.drawn:
-        yield from card.end_round(TURN_ROW_WRAP_UP)
-    yield from _check_sources(wrapped, state.messages, show_plan)
-    unsupported = unsupported_claims(wrapped, state.ran_writes | state.implied)
-    if unsupported:
-        yield {
-            "type": "answer",
-            "delta": f"\n\nHeads up: I said I {', '.join(unsupported)}, but that tool never ran, so it did not happen.",
-        }
-    return wrapped
-
-
 @dataclass
 class _Loop:
     """The round loop's own counters, kept apart from `_TurnState` (what the
@@ -707,6 +675,10 @@ class _Loop:
     called_any: bool = False
     #: A skill step whose contract is a tool call asks for it on round one (L250: a 1.5B wrote "I ran it" instead).
     must_call: bool = False
+    #: A skill step: a round of nothing but dead ends withdraws the tools (`_settle`).
+    settle: bool = False
+    #: The last round was settled: out of rounds now is a step that had stopped, not one cut off.
+    stuck: bool = False
 
 
 @dataclass
@@ -1079,14 +1051,13 @@ def _exhausted_events(
     # from an answer: the skill runner marks the step stalled rather than
     # ticking it off, and the chat UI offers Continue instead of making the
     # user type "carry on".
-    yield {
-        "type": "limit",
-        "reason": "rounds",
-        "rounds": loop.round_number + 1,
-        "wrote": sorted(state.ran_writes),
-    }
+    limit = {"type": "limit", "reason": "rounds", "rounds": loop.round_number + 1, "wrote": sorted(state.ran_writes)}
+    over_budget = spend is not None and spend.exceeded()
+    if loop.stuck and not over_budget and (yield from stuck_answer(ollama, plan.agent_model, mode, state, card, show_plan, limit)):
+        return
+    yield limit
     wrapped = ""
-    if exhausted_note is None and not (spend is not None and spend.exceeded()):
+    if exhausted_note is None and not over_budget:
         wrapped = yield from _wrap_up_round(ollama, plan.agent_model, mode, state, card, show_plan)
     yield {
         "type": "answer",
@@ -1133,6 +1104,7 @@ def run_agent(
     show_plan: bool = True,
     approved: bool = False,
     must_call: bool = False,
+    settle: bool = False,
 ) -> Iterator[dict]:
     """Yields event dicts:
     {"type": "unsupported", "model": ..., "message": ...}, model can't do
@@ -1181,7 +1153,7 @@ def run_agent(
         asked=question or "",
     )
     state.outside = _from_outside(notes)
-    loop = _Loop(allowance=plan.granted, ceiling=plan.ceiling, must_call=must_call)
+    loop = _Loop(allowance=plan.granted, ceiling=plan.ceiling, must_call=must_call, settle=settle)
     #: **The run this turn belongs to, if it belongs to one** (Brief 13).
     #: None for an ordinary chat turn: that is bounded per turn already, by
     #: `loop.allowance`, and has no notion of a run to belong to. See
@@ -1200,6 +1172,8 @@ def run_agent(
         # the definition of "this round got somewhere". Read at the bottom of
         # the loop, where it buys the next round.
         state.progressed = False
+        state.dead_ends = 0
+        loop.stuck = False
         got = yield from _stream_round(ollama, plan, state, loop, question, mode, session, card)
         if got is None:
             return
@@ -1218,6 +1192,7 @@ def run_agent(
             _prefetch_outbound(calls)
         if (yield from _dispatch_round(session, plan, state, card, calls, history)):
             return
+        settle_round(state, loop, calls)
         if state.progressed and loop.allowance < loop.ceiling:
             # This round did something new, so the turn gets another one. The
             # cap that stops a runaway is still there: a round that repeats

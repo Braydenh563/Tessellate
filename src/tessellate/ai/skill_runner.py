@@ -949,6 +949,7 @@ class _Seen:
     said: list[str] = dc_field(default_factory=list)
     failures: list[str] = dc_field(default_factory=list)
     ran_out: bool = False
+    stuck: bool = False
     called: set[str] = dc_field(default_factory=set)
     #: Every tool event of the turn, in order, so the paging check can ask what
     #: the *last* call of the step's own tool came back with.
@@ -1050,8 +1051,11 @@ def _note_event(seen: _Seen, run: _RunState, event: dict) -> None:
             seen.failures.append(str(event.get("error") or event.get("label")))
     elif kind == "limit":
         # The step used every round it had and was still calling tools.
-        # Whatever it says next is a stopping notice, not the step's result.
-        seen.ran_out = True
+        # Whatever it says next is a stopping notice, not the step's result,
+        # unless the step had stopped: its last round only repeated or reached
+        # for tools it was not offered (`agent._settle`), and it answered.
+        seen.stuck = bool(event.get("stuck"))
+        seen.ran_out = not seen.stuck
         #: **A budget stop is not a rounds stop.** Out of rounds means "this
         #: step is bigger than a step": Resume it, split it, try again. Out of
         #: budget means the *run* is over, so re-planning this step would spend
@@ -1163,6 +1167,10 @@ def _judge_turn(run: _RunState, st: _StepState, seen: _Seen) -> Iterator[dict]:
     is over, and leaves it None when the step is to be tried again."""
     answer = "".join(seen.said).strip()
     step_changes = run.changes[seen.changes_before :]
+    if seen.stuck and st.spec.get("expects") == "notes_changed":
+        # A write step that stopped may have stopped half way through the
+        # notebook: Resume, not a tick (`tests/test_long_runs.py`).
+        seen.ran_out = True
     stop = _stop_reason(run, seen, answer)
     if stop is not None:
         state, reason, fail_reason, replannable = stop
@@ -1557,6 +1565,9 @@ def _turn_for(
             blocked_tools=tools.RUN_STARTERS | set(tools.TOOLS) if none else tools.RUN_STARTERS,
             max_rounds=STEP_ROUNDS if has_steps else agent.MAX_ROUNDS,
             earned_rounds=STEP_EARNED_ROUNDS if has_steps else agent.EARNED_ROUNDS,
+            # A step that has its result and only repeats or reaches for a
+            # tool it was not offered is told to answer (`agent._settle`).
+            settle=has_steps,
             exhausted_note=note,
             # The run draws its own card; a step's rounds are not a second one.
             show_plan=False,

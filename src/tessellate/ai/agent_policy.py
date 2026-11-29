@@ -133,6 +133,13 @@ FORCED_PROSE_NUDGE = (
     "tool that does what I asked now."
 )
 
+#: Sent, with the tools withdrawn, by `agent._settle`: a skill step's tool
+#: already ran, and the round after it was only repeats or refused calls.
+SETTLE_NUDGE = (
+    "The tool results above already hold what this step needs. Answer now, "
+    "without calling a tool: say what you found."
+)
+
 #: Sent, with the tools withdrawn, when a turn runs out of rounds (see the end
 #: of `run_agent`): what it found is worth an answer even if the job is unfinished.
 WRAP_UP_NUDGE = (

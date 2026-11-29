@@ -16,8 +16,8 @@ import pytest
 from tests.test_skill_evals import FIXTURE, _client
 
 
-def _stream(client, skill: str, inputs: dict | None = None) -> list[dict]:
-    body = {"question": skill, "skill": skill, "skill_inputs": inputs or {}}
+def _stream(client, skill: str, inputs: dict | None = None, only_step: int | None = None) -> list[dict]:
+    body = {"question": skill, "skill": skill, "skill_inputs": inputs or {}, "skill_only_step": only_step}
     with client.stream("POST", "/chat/stream", json=body) as response:
         assert response.status_code == 200, response.read()
         return [json.loads(line) for line in response.iter_lines() if line]
@@ -36,12 +36,23 @@ def small_fake(app_state, fake_embeddings):
 
     def chat_tools(model, messages, tools, mode=None):
         fake.offered.append([t["function"]["name"] for t in tools])
-        return play(model, messages, tools, mode)
+        if tools:
+            return play(model, messages, tools, mode)
+        # A round offered no tool schema has nothing to call, whatever the
+        # script holds: the scripted call waits for a round that offers tools.
+        held, fake.tool_script = fake.tool_script, []
+        try:
+            return play(model, messages, tools, mode)
+        finally:
+            fake.tool_script = held
 
     fake.chat_tools = chat_tools
     fake.librarian_reply = "Done."
     deps.override_ai(ollama=fake)
     deps.get_config().set_preference("small_model_mode", "on")
+    # The logged run's model, so the round cap is the one it ran under
+    # (`SMALL_MODEL_MAX_ROUNDS`): an unsized name has none.
+    deps.get_config().set_preference("chat_model", "granite4.1:3b")
     return fake
 
 
@@ -144,3 +155,211 @@ def test_the_loose_ends_write_up_sees_every_candidate(small_fake):
     reads = [str(m.get("content")) for m in small_fake.tool_rounds[rounds[0]] if m.get("role") == "assistant"][-1]
     assert [f"#{note_id}:" in reads for note_id in planted] == [True] * 8, reads
     assert len(reads) <= 2400
+
+
+def _three_notes():
+    return _client(
+        [
+            {"id": 1, "content": "Dentist moved to Thursday at 3."},
+            {"id": 2, "content": "Ideas for the garden: raised beds, a water butt."},
+            {"id": 3, "content": "Finished the quarterly report draft."},
+        ]
+    )
+
+
+def test_a_step_that_has_its_result_and_reaches_past_it_is_told_to_answer(small_fake):
+    """A step whose tool has worked and whose next round only reaches for a
+    tool it was not offered (here the next step's get_note) is asked for its
+    answer with the tools withdrawn, rather than offered the same tool again
+    until it runs out of rounds."""
+    from tessellate.ai.agent_policy import SETTLE_NUDGE
+
+    small_fake.calls(("list_notes", {}), ("get_note", {"note_id": 1}))
+    client, _ids = _three_notes()
+    events = _stream(client, "Summarise my week")
+    rounds = _rounds_of_step(small_fake, 0)
+    assert [small_fake.offered[n] for n in rounds] == [["list_notes"], ["list_notes"], []], small_fake.offered
+    assert str(small_fake.tool_rounds[rounds[-1]][-1]["content"]) == SETTLE_NUDGE
+    first = [e for e in events if e.get("type") == "step" and e.get("index") == 0]
+    assert first[-1]["state"] == "done", first
+
+
+def test_a_repeated_read_is_a_dead_end_too(small_fake):
+    from tessellate.ai.agent_policy import SETTLE_NUDGE
+
+    small_fake.calls(("list_notes", {}), ("list_notes", {}))
+    client, _ids = _three_notes()
+    _stream(client, "Summarise my week")
+    rounds = _rounds_of_step(small_fake, 0)
+    assert small_fake.offered[rounds[2]] == []
+    assert str(small_fake.tool_rounds[rounds[2]][-1]["content"]) == SETTLE_NUDGE
+
+
+def test_a_step_still_making_progress_keeps_its_tools(small_fake):
+    """Paging is progress: each new page is a new call that worked."""
+    small_fake.calls(("list_notes", {"offset": 0, "limit": 1}), ("list_notes", {"offset": 1, "limit": 1}))
+    client, _ids = _three_notes()
+    _stream(client, "Summarise my week")
+    rounds = _rounds_of_step(small_fake, 0)
+    assert all(small_fake.offered[n] == ["list_notes"] for n in rounds[:3]), small_fake.offered
+
+
+def test_a_turn_outside_a_skill_never_settles(fake_ollama, app_state):
+    """An ordinary chat turn is bounded by its own rounds; settling is a step's."""
+    import inspect
+
+    from tessellate.ai import agent
+
+    assert inspect.signature(agent.run_agent).parameters["settle"].default is False
+
+
+def _step_state(events: list[dict], index: int) -> str:
+    return [e for e in events if e.get("type") == "step" and e.get("index") == index][-1]["state"]
+
+
+def test_a_read_step_that_has_stopped_is_done_at_the_round_limit(small_fake):
+    """Logged: Auto-tag my notes on "mixed", step 3 ("Read each of those notes
+    with get_note"), ran out of rounds over three notes. One note a round is
+    three rounds; then the model reached for tag_note, the next step's tool,
+    until the rounds ran out, and the step was marked stalled as if cut off
+    mid-job."""
+    client, ids = _three_notes()
+    a, b, c = ids[1], ids[2], ids[3]
+    small_fake.calls(
+        ("get_note", {"note_id": a}),
+        ("get_note", {"note_id": b}),
+        ("get_note", {"note_id": c}),
+        # and a 3B keeps reaching for it until the rounds run out
+        *[("tag_note", {"note_id": a, "tags": ["health"]})] * 4,
+    )
+    small_fake.librarian_reply = "Read all three: a dentist time, garden ideas and a work report."
+    events = _stream(client, "Auto-tag my notes", only_step=2)
+    assert any(e.get("type") == "limit" and e.get("stuck") for e in events)
+    assert _step_state(events, 2) == "done"
+    assert "Read all three" in "".join(e.get("delta", "") for e in events if e.get("type") == "answer")
+    assert not [e for e in events if e.get("type") == "tool" and e.get("tool") == "tag_note" and e.get("ok")]
+
+
+def test_a_pair_read_that_reaches_for_link_notes_answers(small_fake):
+    """Logged: Link related notes on "dentist", step 2 ("Read both notes of a
+    pair with get_note"), ran out of rounds: both reads, then link_notes,
+    which that step is not offered."""
+    client, ids = _three_notes()
+    small_fake.calls(
+        ("get_note", {"note_id": ids[1]}),
+        ("get_note", {"note_id": ids[3]}),
+        ("link_notes", {"note_id": ids[1], "other_id": ids[3]}),
+    )
+    events = _stream(client, "Link related notes", only_step=1)
+    rounds = _rounds_of_step(small_fake, 1)
+    assert small_fake.offered[rounds[-1]] == []
+    assert _step_state(events, 1) == "done"
+
+
+def test_a_write_step_that_stops_at_the_limit_still_stalls(small_fake):
+    """A write step that stopped may have stopped half way through the
+    notebook, so it is Resume, not a tick."""
+    client, ids = _three_notes()
+    small_fake.calls(
+        ("tag_note", {"note_id": ids[1], "tags": ["health"]}),
+        ("tag_note", {"note_id": ids[2], "tags": ["garden"]}),
+        *[("tag_note", {"note_id": ids[3], "tags": ["work"]})] * 5,
+    )
+    events = _stream(client, "Auto-tag my notes", only_step=3)
+    assert any(e.get("type") == "limit" and e.get("stuck") for e in events)
+    assert _step_state(events, 3) == "stalled"
+
+
+def test_a_stopped_step_that_says_nothing_still_stalls(small_fake):
+    """The answer round is the step's chance to answer; silence is a stall."""
+    client, ids = _three_notes()
+    small_fake.calls(("get_note", {"note_id": ids[1]}), *[("tag_note", {"note_id": ids[1], "tags": ["x"]})] * 8)
+    small_fake.librarian_reply = ""
+    events = _stream(client, "Auto-tag my notes", only_step=2)
+    assert not any(e.get("type") == "limit" and e.get("stuck") for e in events)
+    assert _step_state(events, 2) == "stalled"
+
+
+# --- the fixtures themselves ------------------------------------------------
+#
+# The owner's first run also failed Auto-tag:cooking, Auto-tag:work-notes,
+# Summarise:move-week and Explain:compound-interest, which passed on the second
+# run: the same causes, flaky on that model. Each case below runs on its own
+# fixture notebook (`tests/fixtures/skills/`), with the logged behaviour
+# scripted.
+
+from tests import _skill_fixtures as fx  # noqa: E402
+
+#: skill, the read step that ran out of rounds (0-based, as `failed_step`), and
+#: what the model reached for once its reads were done.
+_STALLED_READS = {
+    "Auto-tag my notes": (2, lambda ids: ("tag_note", {"note_id": ids[0], "tags": ["misc"]})),
+    "Summarise my week": (1, lambda ids: ("get_note", {"note_id": ids[0]})),
+    "Link related notes": (1, lambda ids: ("link_notes", {"note_id": ids[0], "other_id": ids[1]})),
+}
+_STALL_CASES = [
+    ("Auto-tag my notes", "work-notes"),
+    ("Auto-tag my notes", "cooking"),
+    ("Auto-tag my notes", "mixed"),
+    ("Summarise my week", "work-week"),
+    ("Summarise my week", "move-week"),
+    ("Link related notes", "dentist"),
+]
+
+
+def _fixture_client(skill: str, case_id: str):
+    from fastapi.testclient import TestClient
+
+    from tessellate.api.app import create_app
+    from tessellate.core import deps
+
+    case = next(c for c in fx.load_all()[skill]["cases"] if c["id"] == case_id)
+    with deps.get_db().session() as session:
+        ids = fx.seed(session, case["notebook"])
+    return TestClient(create_app()), ids, case
+
+
+def _snapshot():
+    from tessellate.core import deps
+
+    with deps.get_db().session() as session:
+        return fx.snapshot(session)
+
+
+@pytest.mark.parametrize("skill, case_id", _STALL_CASES, ids=[f"{s}:{c}" for s, c in _STALL_CASES])
+def test_a_fixture_read_step_that_reads_then_reaches_on_answers(small_fake, skill, case_id):
+    step, reach = _STALLED_READS[skill]
+    client, ids, _case = _fixture_client(skill, case_id)
+    small_fake.calls(*[("get_note", {"note_id": i}) for i in ids], *[reach(ids)] * 8)
+    small_fake.librarian_reply = "Read them: " + ", ".join(f"note {i}" for i in ids) + "."
+    before = _snapshot()
+    events = _stream(client, skill, only_step=step)
+    assert _step_state(events, step) == "done", [e for e in events if e.get("type") in ("step", "limit")]
+    assert "Read them" in "".join(e.get("delta", "") for e in events if e.get("type") == "answer")
+    assert _snapshot() == before, "a read step wrote to the notebook"
+
+
+_EXPLAIN_CASES = [c["id"] for c in fx.load_all()["Explain a concept"]["cases"]]
+
+
+@pytest.mark.parametrize("case_id", _EXPLAIN_CASES)
+def test_an_explain_fixture_offers_to_save_and_saves_nothing(small_fake, case_id):
+    """The model reaches for create_note from the search onward: refused while
+    the search step is offered only search_notes, then offered nothing at all
+    by the write-up and offer steps, so the run ends with every step done and
+    the notebook as it was."""
+    client, _ids, case = _fixture_client("Explain a concept", case_id)
+    concept = case["inputs"]["concept"]
+    note = {"content": f"{concept.capitalize()}, explained in plain English."}
+    small_fake.calls(("search_notes", {"query": concept}), *[("create_note", note)] * 4)
+    before = _snapshot()
+    events = _stream(client, "Explain a concept", case["inputs"])
+    plan = next(e for e in events if e.get("type") == "plan")
+    shown = [*plan["steps"], *(e["text"] for e in events if e.get("type") == "step")]
+    assert not [text for text in shown if "{{" in text], shown
+    assert concept in plan["steps"][0]
+    assert not [e for e in events if e.get("type") == "tool" and e.get("tool") == "create_note" and e.get("ok")]
+    assert _snapshot() == before
+    assert all(_step_state(events, n) == "done" for n in range(len(plan["steps"])))
+    offer = _rounds_of_step(small_fake, len(plan["steps"]) - 1)
+    assert offer and all(small_fake.offered[n] == [] for n in offer), small_fake.offered
