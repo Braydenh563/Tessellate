@@ -11,6 +11,7 @@ from collections.abc import Iterable
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.core import undo_bin
 from tessellate.core.database import LIKE_ESCAPE, AskTurn, Entry, like_escape
 
 
@@ -48,3 +49,21 @@ def clearable(session: Session, keep_pinned: bool) -> list[AskTurn]:
     if keep_pinned:
         query = query.where(AskTurn.pinned == False)  # noqa: E712
     return list(session.scalars(query).all())
+
+
+def delete_turn(session: Session, turn: AskTurn) -> None:
+    """Delete one turn; the caller keeps its Undo row and commits."""
+    session.delete(turn)
+
+
+def delete_turns(session: Session, turns: Iterable[AskTurn]) -> None:
+    for turn in turns:
+        session.delete(turn)
+
+
+def restore_turn(session: Session, data: dict) -> AskTurn:
+    """Put a stashed turn back under its old id while that id is free, else a fresh one."""
+    taken = session.get(AskTurn, data["id"]) is not None
+    row = undo_bin.row_from(AskTurn, data, keep_id=not taken)
+    session.add(row)
+    return row
