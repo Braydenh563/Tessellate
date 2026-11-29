@@ -141,7 +141,8 @@
     //: the first query, and with twenty-two to build that key was 400 ms at 4x CPU even after a pause on the box.
     const settingIdle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 500 }) : setTimeout(fn, 50));
     if (typeof SETTINGS_SECTIONS !== "undefined" && SETTINGS_SECTIONS.some((name) => surfaceBuild(`settings-${name}`))) {
-      return void settingIdle(settingRowsWarm);
+      settingIdle(settingRowsWarm);
+      return;
     }
     const words = settingRowsWarm.words;
     if (words) {
@@ -150,7 +151,8 @@
       settingVocab(words.rows);
       for (const row of words.rows) meaningMissing([], row.haystack);
       meaningMissing([], settingsSectionText(words.pane));
-      return void settingIdle(settingRowsWarm);
+      settingIdle(settingRowsWarm);
+      return;
     }
     //: A pane with an entry in the scan map is warm; the observer in settings.js drops the entry when the pane changes.
     const pane = [...document.querySelectorAll("#settings-modal .settings-section")].find((p) => !settingRowsScan.panes.has(p));
