@@ -293,7 +293,6 @@ def test_a_composed_answers_next_questions_are_drawn_as_its_chips():
     """The composed answer's `next` rides on its grounding event and is drawn
     by the next-step strips that already exist, in Ask and in Chat, with no
     model call for them."""
-    from pathlib import Path
 
     ask_js = with_pieces("capture-ask.js")
     assert "composedNext = Array.isArray(event.next) ? event.next : [];" in ask_js

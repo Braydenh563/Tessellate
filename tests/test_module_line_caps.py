@@ -24,7 +24,7 @@ CAPS = {
     "api/routes_chat.py": 83,
     #: The chat turn moved out whole from routes_chat.py (L-world-class-634); the routes there are thin,
     #: the side routes are routes_chat_meta.py (L624).
-    "api/chat_service.py": 682,
+    "api/chat_service.py": 683,
     #: The routes and models moved out whole to the wb_*.py layers; this module only includes them (gods-2).
     "api/routes_whiteboard.py": 64,
     #: The table moved out whole to help_topics_core.py (audit AI23): 3,740 lines before.

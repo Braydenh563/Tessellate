@@ -182,7 +182,6 @@ def test_a_question_about_the_app_carries_no_social_brief():
 def test_chat_closes_with_the_same_closing_so_a_finished_act_is_not_resumed_there_either():
     # Decided 2026-10-27: a finished act ("Pinned a note") is no more
     # unfinished in Chat than in the Guide, so Chat keeps the 1414 rule.
-    from pathlib import Path
 
     routes = __import__("tests._chat_service_src", fromlist=["x"]).chat_service_text()
     #: The seed now carries the question (composer-1031), so a repeat varies.
