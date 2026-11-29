@@ -96,7 +96,7 @@ function outline(n) {
     }
     const d = depth[parent] + 1;
     depth.push(d);
-    lines.push(`${"  ".repeat(d)}- Topic ${made}`);
+    lines.push(`${"  ".repeat(d)}- Topic ${made}${made % 7 === 3 ? " with a longer title that wraps onto a second and a third line of the box" : ""}`);
     made += 1;
     childrenOfParent += 1;
   }
@@ -483,9 +483,9 @@ const r1 = (x) => Math.round(x * 10) / 10;
         const a = d.match(/-?\d+(\.\d+)?/g).map(Number), b = redrawn.get(id).match(/-?\d+(\.\d+)?/g).map(Number);
         for (let i = 0; i < Math.min(a.length, b.length); i++) worst = Math.max(worst, Math.abs(a[i] - b[i]));
       }
-      return { off, worst: Math.round(worst * 10) / 10, total: drawn.size };
+      return { off, worst: Math.round(worst * 10) / 10, total: drawn.size, heights: [...new Set([...document.querySelectorAll('.wb-map-node')].map((e) => e.offsetHeight))].sort().join('/') };
     });
-    check(`${n}: a redrawn link is the line a render draws`, apart.worst < 1, `${apart.off} of ${apart.total} differ, worst ${apart.worst} units`);
+    check(`${n}: a redrawn link is the line a render draws`, apart.worst < 1, `${apart.off} of ${apart.total} differ, worst ${apart.worst} units, topic heights ${apart.heights}`);
     check(`${n}: both branch drags moved the branch they grabbed`,
       plain.moved > 50 && linked.moved > 50,
       `${plain.moved} board units without links, ${linked.moved} with, branches of ${plain.size} and ${linked.size}`);
