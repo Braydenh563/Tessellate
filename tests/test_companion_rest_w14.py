@@ -92,9 +92,10 @@ def test_a_blink_does_not_wake_the_rig() -> None:
 
 
 @needs_node
-def test_motion_at_rest_is_a_setting_alive_on_mains_by_default() -> None:
-    # Decision 55: "always" never rests, "mains" (the default) rests on battery only, "still" always rests;
-    # a machine with no battery reading is on mains.
+def test_motion_at_rest_is_a_setting_still_when_idle_by_default() -> None:
+    # Decision 55: "always" never rests, "mains" rests on battery only, "still" always rests. Intent moved
+    # (the owner, 2026-11-29, L-ui-modernisation-217): the default is "still", since idle Atlas on mains cost
+    # about 135 ms/s against the 120 cap; a machine with no battery reading is on mains for "mains".
     code = (
         "const atlasTailCalm = () => {};\n"
         "let clock = 0, stored = null;\nconst performance = { now: () => clock };\n"
@@ -120,7 +121,7 @@ const at = async (mode, onBattery) => {
     )
     run = subprocess.run(["node", "-e", code], capture_output=True, text=True)
     assert run.returncode == 0, run.stderr[-1500:]
-    assert json.loads(run.stdout) == {"unset": False, "unsetBattery": True, "always": False, "still": True, "mainsPlugged": False, "mainsBattery": True}
+    assert json.loads(run.stdout) == {"unset": True, "unsetBattery": True, "always": False, "still": True, "mainsPlugged": False, "mainsBattery": True}
 
 
 def test_the_setting_is_wired_and_reset_clears_it() -> None:
