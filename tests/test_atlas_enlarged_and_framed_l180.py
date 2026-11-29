@@ -9,7 +9,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CSS = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
+#: The framed-Atlas rules moved to the characters bundle (L-world-class-364); the round mark stayed.
+CSS = "\n".join((ROOT / "frontend" / "css" / f).read_text(encoding="utf-8") for f in ("08-consistency.css", "characters-lazy.css"))
 MENU = (ROOT / "frontend" / "js" / "companion-menu.js").read_text(encoding="utf-8")
 
 
