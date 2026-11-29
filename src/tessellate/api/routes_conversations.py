@@ -644,8 +644,7 @@ def create_conversation(body: TurnBody, session: Session = Depends(get_session))
     conversation = Conversation(
         title=title, messages=json.dumps(_turn_messages(body))
     )
-    session.add(conversation)
-    session.flush()
+    conversations_repo.add(session, conversation)
     log_action(session, "created", "conversation", conversation.id)
     session.commit()
     _process_committed_media(session, body)
@@ -884,7 +883,7 @@ def delete_turn(
         # The last turn takes the chat with it, so Undo needs the whole row.
         kept = _restore_row(conversation)
         log_action(session, "deleted", "conversation", conversation.id)
-        session.delete(conversation)
+        conversations_repo.delete(session, conversation)
         session.commit()
         return {"deleted": True, "conversation_deleted": True, "turns": 0, "restore": kept}
     conversation.messages = json.dumps(messages)
@@ -946,7 +945,7 @@ def truncate_conversation(
     if not keep:
         kept = _restore_row(conversation)
         log_action(session, "deleted", "conversation", conversation.id)
-        session.delete(conversation)
+        conversations_repo.delete(session, conversation)
         session.commit()
         return {"removed": removed, "conversation_deleted": True, "turns": 0, "restore": kept}
 
@@ -1034,7 +1033,7 @@ def fork_conversation(
         messages=json.dumps(messages),
         workspace_id=conversation.workspace_id,
     )
-    session.add(fork)
+    conversations_repo.add(session, fork)
     session.commit()
     log_action(session, "created", "conversation", fork.id)
     return _summary(fork)
@@ -1269,7 +1268,7 @@ def delete_conversation(
     conversation = _existing(session, conversation_id)
     kept = _restore_row(conversation)
     log_action(session, "deleted", "conversation", conversation.id)
-    session.delete(conversation)
+    conversations_repo.delete(session, conversation)
     session.commit()
     return {"deleted": True, "restore": kept}
 
@@ -1310,8 +1309,7 @@ def restore_conversation(body: RestoreBody, session: Session = Depends(get_sessi
     )
     if body.workspace_id:
         conversation.workspace_id = body.workspace_id
-    session.add(conversation)
-    session.flush()
+    conversations_repo.add(session, conversation)
     log_action(session, "restored", "conversation", conversation.id)
     session.commit()
     return _summary(conversation)
