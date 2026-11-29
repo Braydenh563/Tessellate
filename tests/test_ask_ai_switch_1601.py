@@ -8,9 +8,10 @@ the switch kept its neutral (enabled) look until a click redrew it.
 
 from __future__ import annotations
 
-from pathlib import Path
 
-JS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "ask-compose.js").read_text(encoding="utf-8")
+from tests._app_js import frontend_text
+
+JS = frontend_text("ask-compose.js")
 
 
 def _wire() -> str:

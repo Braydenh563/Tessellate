@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 import pytest
 
 from tessellate.ai import why
@@ -83,7 +85,7 @@ def test_the_ask_box_draws_the_lines_in_one_fold():
     html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
     assert 'id="ask-why"' in html
     assert 'else if (event.type === "why" && onWhy) onWhy(event);' in js
-    lazy = (ROOT / "frontend/js/ask-compose.js").read_text(encoding="utf-8")
+    lazy = frontend_text("ask-compose.js")
     body = lazy[lazy.index("function renderAskWhy("):]
     body = body[: body.index("\n}\n")]
     assert 'fold.className = "agent-step why-fold"' in body and 'summary.className = "fold-summary"' in body
@@ -95,7 +97,7 @@ def test_chat_and_the_popup_agent_draw_the_same_fold_from_the_same_event():
     builder, `renderAskWhy`) once the answer is final, in the lazy bundle."""
     chat = (ROOT / "frontend/js/chat-turn.js").read_text(encoding="utf-8")
     palette = (ROOT / "frontend/js/palette.js").read_text(encoding="utf-8")
-    lazy = (ROOT / "frontend/js/ask-compose.js").read_text(encoding="utf-8")
+    lazy = frontend_text("ask-compose.js")
     assert "onWhy: (event) => { t.whyLines = event.lines; }," in chat
     assert 'ensureModule("askCompose").then(() => drawWhyTrail(recordsHolder, t.whyLines))' in chat
     assert "onWhy: (event) => (trail = event.lines)," in palette

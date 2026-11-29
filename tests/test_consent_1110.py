@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from pathlib import Path
 
 from tests._app_js import frontend_text
 
@@ -240,7 +239,7 @@ def test_a_typed_yes_to_a_tool_gives_the_undo_row_and_the_refresh(client, sessio
     assert card["settle"] and card["undo"] and card["undo"][0]["name"] == "delete_note", card
     client.post("/chat/command/run", json={"steps": card["undo"]})
     assert _count(session, "Parked") == 0
-    page = Path("frontend/js/ask-compose.js").read_text(encoding="utf-8")
+    page = frontend_text("ask-compose.js")
     assert "refreshAfterToolChanges(); // what the typed yes wrote" in page
 
 

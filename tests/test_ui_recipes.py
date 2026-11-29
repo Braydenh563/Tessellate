@@ -5659,7 +5659,7 @@ def test_one_calendar_grid_of_dom_cells() -> None:
 def test_web_results_are_one_fold_read_in_place():
     """CHAT_PLAN decision 66 (INBOX 810): web results are one fold in the
     Thinking fold's look, a page read in place as text, built in one place."""
-    text = (ROOT / "frontend/js/ask-compose.js").read_text(encoding="utf-8")
+    text = frontend_text("ask-compose.js")
     body = text[text.index("function renderWebSources"):text.index("//: The digest's one offer")]
     assert 'fold.className = "agent-step web-fold"' in body and 'summary.className = "fold-summary"' in body
     assert "/websearch/read?url=" in body and "innerHTML" not in body and "iframe" not in body
@@ -5670,7 +5670,7 @@ def test_web_results_are_one_fold_read_in_place():
 def test_why_this_answer_is_one_fold_built_once():
     """CHAT_PLAN B30: how an answer was made is one fold in the Thinking
     fold's look, its lines text (never markup), built in one place."""
-    text = (ROOT / "frontend/js/ask-compose.js").read_text(encoding="utf-8")
+    text = frontend_text("ask-compose.js")
     start = text.index("function renderAskWhy")
     body = text[start:text.index("\n}\n", start)]
     assert 'fold.className = "agent-step why-fold"' in body and 'summary.className = "fold-summary"' in body
@@ -5682,7 +5682,7 @@ def test_why_this_answer_is_one_fold_built_once():
 def test_answer_shape_is_lifted_in_one_place():
     """CHAT_PLAN decision 71: a count's figure and a who card are lifted from
     the rendered answer in one function, on tokens, without markup strings."""
-    text = (ROOT / "frontend/js/ask-compose.js").read_text(encoding="utf-8")
+    text = frontend_text("ask-compose.js")
     body = text[text.index("function digestShape"):text.index("//: **Short by default, More expands**")]
     assert 'className = "digest-figure"' in body and 'className = "digest-card"' in body
     assert "innerHTML" not in body and "setLabel(head" in body
