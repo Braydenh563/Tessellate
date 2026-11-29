@@ -24036,108 +24036,108 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_answer_voice` | src/tessellate/api/chat_service_assist.py:39 |
-| `_assist` | src/tessellate/api/chat_service_assist.py:94 |
-| `_chat_voice` | src/tessellate/api/chat_service_assist.py:48 |
-| `_composer_embed` | src/tessellate/api/chat_service_assist.py:82 |
-| `_composer_voice` | src/tessellate/api/chat_service_assist.py:60 |
-| `_cs` | src/tessellate/api/chat_service_assist.py:31 |
-| `_meaning_off` | src/tessellate/api/chat_service_assist.py:66 |
-| `_notes_answer_due` | src/tessellate/api/chat_service_assist.py:237 |
-| `_reminder_window_args` | src/tessellate/api/chat_service_assist.py:248 |
-| `_tool_read_events` | src/tessellate/api/chat_service_assist.py:254 |
-| `_web_answer` | src/tessellate/api/chat_service_assist.py:195 |
-| `_web_events` | src/tessellate/api/chat_service_assist.py:224 |
-| `_web_pages` | src/tessellate/api/chat_service_assist.py:158 |
+| `_answer_voice` | src/tessellate/api/chat_service_assist.py:38 |
+| `_assist` | src/tessellate/api/chat_service_assist.py:93 |
+| `_chat_voice` | src/tessellate/api/chat_service_assist.py:47 |
+| `_composer_embed` | src/tessellate/api/chat_service_assist.py:81 |
+| `_composer_voice` | src/tessellate/api/chat_service_assist.py:59 |
+| `_cs` | src/tessellate/api/chat_service_assist.py:32 |
+| `_meaning_off` | src/tessellate/api/chat_service_assist.py:65 |
+| `_notes_answer_due` | src/tessellate/api/chat_service_assist.py:236 |
+| `_reminder_window_args` | src/tessellate/api/chat_service_assist.py:247 |
+| `_tool_read_events` | src/tessellate/api/chat_service_assist.py:253 |
+| `_web_answer` | src/tessellate/api/chat_service_assist.py:194 |
+| `_web_events` | src/tessellate/api/chat_service_assist.py:223 |
+| `_web_pages` | src/tessellate/api/chat_service_assist.py:157 |
 
 ### src/tessellate/api/chat_service_composed.py (15)
 
 | Name | File:line |
 |---|---|
-| `_asked_back_events` | src/tessellate/api/chat_service_composed.py:279 |
-| `_compose_for` | src/tessellate/api/chat_service_composed.py:93 |
-| `_compose_over` | src/tessellate/api/chat_service_composed.py:99 |
-| `_composed_events` | src/tessellate/api/chat_service_composed.py:204 |
-| `_composed_grounding_event` | src/tessellate/api/chat_service_composed.py:151 |
-| `_composed_result` | src/tessellate/api/chat_service_composed.py:126 |
-| `_composed_text` | src/tessellate/api/chat_service_composed.py:253 |
-| `_cs` | src/tessellate/api/chat_service_composed.py:28 |
-| `_digest_for` | src/tessellate/api/chat_service_composed.py:36 |
-| `_earlier_rows` | src/tessellate/api/chat_service_composed.py:75 |
-| `_missed_events` | src/tessellate/api/chat_service_composed.py:266 |
-| `_told_sources` | src/tessellate/api/chat_service_composed.py:60 |
-| `_web_events_or_down` | src/tessellate/api/chat_service_composed.py:292 |
-| `_with_next_step` | src/tessellate/api/chat_service_composed.py:177 |
-| `_world_reply` | src/tessellate/api/chat_service_composed.py:247 |
+| `_asked_back_events` | src/tessellate/api/chat_service_composed.py:278 |
+| `_compose_for` | src/tessellate/api/chat_service_composed.py:92 |
+| `_compose_over` | src/tessellate/api/chat_service_composed.py:98 |
+| `_composed_events` | src/tessellate/api/chat_service_composed.py:203 |
+| `_composed_grounding_event` | src/tessellate/api/chat_service_composed.py:150 |
+| `_composed_result` | src/tessellate/api/chat_service_composed.py:125 |
+| `_composed_text` | src/tessellate/api/chat_service_composed.py:252 |
+| `_cs` | src/tessellate/api/chat_service_composed.py:29 |
+| `_digest_for` | src/tessellate/api/chat_service_composed.py:35 |
+| `_earlier_rows` | src/tessellate/api/chat_service_composed.py:74 |
+| `_missed_events` | src/tessellate/api/chat_service_composed.py:265 |
+| `_told_sources` | src/tessellate/api/chat_service_composed.py:59 |
+| `_web_events_or_down` | src/tessellate/api/chat_service_composed.py:291 |
+| `_with_next_step` | src/tessellate/api/chat_service_composed.py:176 |
+| `_world_reply` | src/tessellate/api/chat_service_composed.py:246 |
 
 ### src/tessellate/api/chat_service_first.py (19)
 
 | Name | File:line |
 |---|---|
-| `_act_events` | src/tessellate/api/chat_service_first.py:135 |
-| `_act_planned_events` | src/tessellate/api/chat_service_first.py:164 |
-| `_app_first_events` | src/tessellate/api/chat_service_first.py:249 |
-| `_cs` | src/tessellate/api/chat_service_first.py:36 |
-| `_early_events` | src/tessellate/api/chat_service_first.py:45 |
-| `_exact_note_events` | src/tessellate/api/chat_service_first.py:327 |
-| `_extra_events` | src/tessellate/api/chat_service_first.py:234 |
-| `_first_events` | src/tessellate/api/chat_service_first.py:273 |
-| `_follow_up` | src/tessellate/api/chat_service_first.py:362 |
-| `_forced_notes` | src/tessellate/api/chat_service_first.py:189 |
-| `_no_model_events` | src/tessellate/api/chat_service_first.py:71 |
-| `_note_tool_read` | src/tessellate/api/chat_service_first.py:338 |
-| `_plain_events` | src/tessellate/api/chat_service_first.py:83 |
-| `_pre_answer_events` | src/tessellate/api/chat_service_first.py:111 |
-| `_spoken_act` | src/tessellate/api/chat_service_first.py:312 |
-| `_starter_events` | src/tessellate/api/chat_service_first.py:303 |
-| `_this_note_events` | src/tessellate/api/chat_service_first.py:244 |
-| `_this_note_said` | src/tessellate/api/chat_service_first.py:216 |
-| `_tools_provider` | src/tessellate/api/chat_service_first.py:385 |
+| `_act_events` | src/tessellate/api/chat_service_first.py:134 |
+| `_act_planned_events` | src/tessellate/api/chat_service_first.py:163 |
+| `_app_first_events` | src/tessellate/api/chat_service_first.py:248 |
+| `_cs` | src/tessellate/api/chat_service_first.py:37 |
+| `_early_events` | src/tessellate/api/chat_service_first.py:44 |
+| `_exact_note_events` | src/tessellate/api/chat_service_first.py:326 |
+| `_extra_events` | src/tessellate/api/chat_service_first.py:233 |
+| `_first_events` | src/tessellate/api/chat_service_first.py:272 |
+| `_follow_up` | src/tessellate/api/chat_service_first.py:361 |
+| `_forced_notes` | src/tessellate/api/chat_service_first.py:188 |
+| `_no_model_events` | src/tessellate/api/chat_service_first.py:70 |
+| `_note_tool_read` | src/tessellate/api/chat_service_first.py:337 |
+| `_plain_events` | src/tessellate/api/chat_service_first.py:82 |
+| `_pre_answer_events` | src/tessellate/api/chat_service_first.py:110 |
+| `_spoken_act` | src/tessellate/api/chat_service_first.py:311 |
+| `_starter_events` | src/tessellate/api/chat_service_first.py:302 |
+| `_this_note_events` | src/tessellate/api/chat_service_first.py:243 |
+| `_this_note_said` | src/tessellate/api/chat_service_first.py:215 |
+| `_tools_provider` | src/tessellate/api/chat_service_first.py:384 |
 
 ### src/tessellate/api/chat_service_offline.py (21)
 
 | Name | File:line |
 |---|---|
-| `_app_said` | src/tessellate/api/chat_service_offline.py:131 |
-| `_call_events` | src/tessellate/api/chat_service_offline.py:120 |
-| `_capability_response` | src/tessellate/api/chat_service_offline.py:41 |
-| `_changed_line` | src/tessellate/api/chat_service_offline.py:260 |
-| `_conversational_messages` | src/tessellate/api/chat_service_offline.py:316 |
-| `_cs` | src/tessellate/api/chat_service_offline.py:33 |
-| `_exact_events` | src/tessellate/api/chat_service_offline.py:166 |
-| `_fact_events` | src/tessellate/api/chat_service_offline.py:187 |
-| `_hello_reply` | src/tessellate/api/chat_service_offline.py:61 |
-| `_no_notes_answer` | src/tessellate/api/chat_service_offline.py:379 |
-| `_no_notes_events` | src/tessellate/api/chat_service_offline.py:362 |
-| `_no_notes_line` | src/tessellate/api/chat_service_offline.py:221 |
-| `_personal_unsearched` | src/tessellate/api/chat_service_offline.py:341 |
-| `_repair_reply` | src/tessellate/api/chat_service_offline.py:109 |
-| `_small_talk_events` | src/tessellate/api/chat_service_offline.py:282 |
-| `_social_reply` | src/tessellate/api/chat_service_offline.py:75 |
-| `_stats_events` | src/tessellate/api/chat_service_offline.py:151 |
-| `_unplaced_events` | src/tessellate/api/chat_service_offline.py:352 |
-| `_welcome` | src/tessellate/api/chat_service_offline.py:48 |
-| `_with_lapsed` | src/tessellate/api/chat_service_offline.py:268 |
-| `_with_older` | src/tessellate/api/chat_service_offline.py:247 |
+| `_app_said` | src/tessellate/api/chat_service_offline.py:130 |
+| `_call_events` | src/tessellate/api/chat_service_offline.py:119 |
+| `_capability_response` | src/tessellate/api/chat_service_offline.py:40 |
+| `_changed_line` | src/tessellate/api/chat_service_offline.py:259 |
+| `_conversational_messages` | src/tessellate/api/chat_service_offline.py:315 |
+| `_cs` | src/tessellate/api/chat_service_offline.py:34 |
+| `_exact_events` | src/tessellate/api/chat_service_offline.py:165 |
+| `_fact_events` | src/tessellate/api/chat_service_offline.py:186 |
+| `_hello_reply` | src/tessellate/api/chat_service_offline.py:60 |
+| `_no_notes_answer` | src/tessellate/api/chat_service_offline.py:378 |
+| `_no_notes_events` | src/tessellate/api/chat_service_offline.py:361 |
+| `_no_notes_line` | src/tessellate/api/chat_service_offline.py:220 |
+| `_personal_unsearched` | src/tessellate/api/chat_service_offline.py:340 |
+| `_repair_reply` | src/tessellate/api/chat_service_offline.py:108 |
+| `_small_talk_events` | src/tessellate/api/chat_service_offline.py:281 |
+| `_social_reply` | src/tessellate/api/chat_service_offline.py:74 |
+| `_stats_events` | src/tessellate/api/chat_service_offline.py:150 |
+| `_unplaced_events` | src/tessellate/api/chat_service_offline.py:351 |
+| `_welcome` | src/tessellate/api/chat_service_offline.py:47 |
+| `_with_lapsed` | src/tessellate/api/chat_service_offline.py:267 |
+| `_with_older` | src/tessellate/api/chat_service_offline.py:246 |
 
 ### src/tessellate/api/chat_service_retrieve.py (14)
 
 | Name | File:line |
 |---|---|
-| `_activity` | src/tessellate/api/chat_service_retrieve.py:109 |
-| `_computed_answer` | src/tessellate/api/chat_service_retrieve.py:120 |
-| `_context_note` | src/tessellate/api/chat_service_retrieve.py:239 |
-| `_context_notes` | src/tessellate/api/chat_service_retrieve.py:283 |
-| `_cs` | src/tessellate/api/chat_service_retrieve.py:35 |
-| `_from_records` | src/tessellate/api/chat_service_retrieve.py:96 |
-| `_placed` | src/tessellate/api/chat_service_retrieve.py:230 |
-| `_recall_window` | src/tessellate/api/chat_service_retrieve.py:145 |
-| `_resolve_plan` | src/tessellate/api/chat_service_retrieve.py:43 |
-| `_retrieve_for` | src/tessellate/api/chat_service_retrieve.py:188 |
-| `_retrieve_ranked` | src/tessellate/api/chat_service_retrieve.py:311 |
-| `_rewind_as_of` | src/tessellate/api/chat_service_retrieve.py:204 |
-| `_search_notes` | src/tessellate/api/chat_service_retrieve.py:158 |
-| `_worked_out` | src/tessellate/api/chat_service_retrieve.py:72 |
+| `_activity` | src/tessellate/api/chat_service_retrieve.py:108 |
+| `_computed_answer` | src/tessellate/api/chat_service_retrieve.py:119 |
+| `_context_note` | src/tessellate/api/chat_service_retrieve.py:238 |
+| `_context_notes` | src/tessellate/api/chat_service_retrieve.py:282 |
+| `_cs` | src/tessellate/api/chat_service_retrieve.py:36 |
+| `_from_records` | src/tessellate/api/chat_service_retrieve.py:95 |
+| `_placed` | src/tessellate/api/chat_service_retrieve.py:229 |
+| `_recall_window` | src/tessellate/api/chat_service_retrieve.py:144 |
+| `_resolve_plan` | src/tessellate/api/chat_service_retrieve.py:42 |
+| `_retrieve_for` | src/tessellate/api/chat_service_retrieve.py:187 |
+| `_retrieve_ranked` | src/tessellate/api/chat_service_retrieve.py:310 |
+| `_rewind_as_of` | src/tessellate/api/chat_service_retrieve.py:203 |
+| `_search_notes` | src/tessellate/api/chat_service_retrieve.py:157 |
+| `_worked_out` | src/tessellate/api/chat_service_retrieve.py:71 |
 
 ### src/tessellate/api/chat_turn.py (49)
 

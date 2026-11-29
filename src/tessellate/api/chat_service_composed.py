@@ -5,6 +5,7 @@ read back through `_cs()` at call time so the patch still takes effect.
 """
 from __future__ import annotations
 
+import sys
 import logging
 
 
@@ -26,10 +27,8 @@ from tessellate.api.chat_service_offline import _changed_line, _unplaced_events,
 
 
 def _cs():  # noqa: ANN202
-    """`chat_service` read at call time (it imports this module, so not at the top)."""
-    from tessellate.api import chat_service
-
-    return chat_service
+    """`chat_service` read at call time, from `sys.modules` (it imports this module, so no import statement points back)."""
+    return sys.modules["tessellate.api.chat_service"]
 
 
 
