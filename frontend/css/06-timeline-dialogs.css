@@ -3590,9 +3590,17 @@ aside[data-resizable="1"] {
   }
   /* Four items in 330px: the month gives up some of its fixed width (the
      later arrow still stays put while it changes) so the year menu stays in
-     the run instead of wrapping to a row of its own. */
+     the run instead of wrapping to a row of its own. Its caret went with the
+     minimum: with it "November 2026" is 156px and the four items 358, so the
+     year menu took a row of its own and the list began at y=385 of 844
+     (phonechrome.js, first-screen rule 338); without it, 119px and 323. The
+     month still opens its calendar (`aria-haspopup`). */
   .timeline-daystrip-label.ghost.small {
-    min-width: 7.5rem;
+    min-width: 0;
+    padding-inline: var(--space-2);
+  }
+  .timeline-daystrip-label .ph {
+    display: none;
   }
 }
 /* A daily note's head: the day before and the day after, under its title

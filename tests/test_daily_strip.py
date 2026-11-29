@@ -177,3 +177,19 @@ console.log(JSON.stringify({ walked, loaded, day, saved: asked.length }));
     assert json.loads(out.stdout) == {"walked": 1, "loaded": 2, "day": 3, "saved": 4}
     assert 'new CustomEvent("tessellate:note-saved"' in _function(frontend_text("capture-ask.js"), "async function saveEntry(")
     assert "renderTimelineDayStrip({ fresh: true })" in _function(TIMELINE, "async function renderTimeline(")
+
+
+def test_on_a_phone_the_month_gives_up_its_caret_so_the_year_menu_stays_in_the_run():
+    """Measured at 390 (phonechrome.js): arrow 44 + "November 2026" with its caret 156 +
+    arrow 44 + "Any year" 102 + three 4px gaps is 358px in a 330px strip, so the year menu wrapped
+    to a row of its own and the list began at y=385 of 844, past the 40% first-screen rule (338).
+    Under 600 the label drops its caret and its fixed minimum, and keeps a small pad, which is
+    130px for the longest month name; the month still opens its calendar and says so by
+    `aria-haspopup`."""
+    css = (ROOT / "frontend" / "css" / "06-timeline-dialogs.css").read_text(encoding="utf-8")
+    at = css.index("@media (max-width: 599.98px) {\n  .timeline-daystrip {")
+    block = css[at : css.index("\n}\n", at)]
+    label = re.search(r"\.timeline-daystrip-label\.ghost\.small\s*\{([^}]*)\}", block)
+    assert label and "min-width: 0" in label.group(1) and "padding-inline: var(--space-2)" in label.group(1)
+    caret = re.search(r"\.timeline-daystrip-label \.ph\s*\{([^}]*)\}", block)
+    assert caret and "display: none" in caret.group(1)
