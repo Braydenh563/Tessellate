@@ -196,30 +196,26 @@ def test_a_failed_suggestion_does_not_fail_the_filing(client, monkeypatch):
     assert state not in ("pending", "failed"), state
 
 
-def test_a_locked_database_is_retried_not_dropped(monkeypatch):
-    """The savepoint write retries "database is locked" and keeps the tags."""
-    from types import SimpleNamespace
+def test_the_models_tags_land_when_another_writer_commits_during_the_model_call(client, monkeypatch):
+    """CI 3.13 leg 1: the filing session read, the model was asked, another
+    connection committed, and the UPDATE from the stale WAL snapshot failed at
+    once with "database is locked" (busy_timeout does not apply), dropping the
+    tags. The read snapshot now ends before the write."""
+    from tessellate.ai import librarian
+    from tessellate.core import deps
+    from tessellate.core.database import Entry
 
-    from sqlalchemy.exc import OperationalError
+    def model_while_another_writer_commits(content, have, *args, **kwargs):
+        with deps.get_db().session() as other:
+            other.query(Entry).filter(Entry.content != content).first().content += " edited"
+            other.commit()
+        return ["wrecked"]
 
-    from tessellate.entry import tag_suggestions
-
-    calls = []
-
-    def flaky(session, entry, filed_by):
-        calls.append(1)
-        if len(calls) < 3:
-            raise OperationalError("flush", {}, Exception("database is locked"))
-        entry.suggested_tags = '["gym"]'
-
-    class Session:
-        def begin_nested(self):
-            from contextlib import nullcontext
-
-            return nullcontext()
-
-    entry = SimpleNamespace(suggested_tags="[]")
-    monkeypatch.setattr(tag_suggestions, "keep_suggestions", flaky)
-    monkeypatch.setattr(tag_suggestions.time, "sleep", lambda s: None)
-    tag_suggestions.keep_suggestions_safely(Session(), entry, 1, None)
-    assert len(calls) == 3 and entry.suggested_tags == '["gym"]'
+    _filed_by_the_model(monkeypatch)
+    monkeypatch.setattr(librarian, "suggest_tags", model_while_another_writer_commits)
+    _seed(client)
+    note_id = client.post(
+        "/entries", json={"content": "Front squats today, legs wrecked", "defer_filing": True}
+    ).json()["id"]
+    _settled(client, note_id)
+    assert "wrecked" in client.get(f"/entries/{note_id}").json()["suggested_tags"]

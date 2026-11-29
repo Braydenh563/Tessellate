@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9121, frontend ids 2860, CSS sections 531, backend routes 754, backend modules 11684, test files 3082, tests 24132, plan headings 692, app scripts 30, boot scripts 39, script files 421.
+Counts: frontend functions 9121, frontend ids 2860, CSS sections 531, backend routes 754, backend modules 11685, test files 3082, tests 24132, plan headings 692, app scripts 30, boot scripts 39, script files 421.
 
 ## Frontend functions (9121)
 
@@ -15465,7 +15465,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (11684)
+## Backend modules (11685)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -29353,16 +29353,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_reasons_for` | src/tessellate/entry/tag_reasons.py:35 |
 | `reasons` | src/tessellate/entry/tag_reasons.py:21 |
 
-### src/tessellate/entry/tag_suggestions.py (6)
+### src/tessellate/entry/tag_suggestions.py (7)
 
 | Name | File:line |
 |---|---|
-| `engine_tags` | src/tessellate/entry/tag_suggestions.py:92 |
-| `json_tags` | src/tessellate/entry/tag_suggestions.py:23 |
-| `keep_suggestions` | src/tessellate/entry/tag_suggestions.py:34 |
-| `keep_suggestions_safely` | src/tessellate/entry/tag_suggestions.py:66 |
-| `open_suggestions` | src/tessellate/entry/tag_suggestions.py:118 |
-| `tag_vocabulary` | src/tessellate/entry/tag_suggestions.py:106 |
+| `_derive` | src/tessellate/entry/tag_suggestions.py:47 |
+| `engine_tags` | src/tessellate/entry/tag_suggestions.py:97 |
+| `json_tags` | src/tessellate/entry/tag_suggestions.py:22 |
+| `keep_suggestions` | src/tessellate/entry/tag_suggestions.py:30 |
+| `keep_suggestions_safely` | src/tessellate/entry/tag_suggestions.py:70 |
+| `open_suggestions` | src/tessellate/entry/tag_suggestions.py:123 |
+| `tag_vocabulary` | src/tessellate/entry/tag_suggestions.py:111 |
 
 ### src/tessellate/entry/tagnames.py (3)
 
