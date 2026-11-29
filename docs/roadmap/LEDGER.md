@@ -15,13 +15,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 1 | 3 | 0 | 0 | 4 |
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
-| documents | 0 | 0 | 0 | 0 | 0 | 0 |
+| documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 169 | 55 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 172 | 59 | 0 | 70 | 361 |
+| all | 130 | 173 | 59 | 0 | 70 | 362 |
 
 ## graph
 
@@ -33,7 +33,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-whiteboard-78** `whiteboard` partly, M: A JS function-size ratchet (the Python complexity cap has no JS twin), seeded with today's sizes, then the five board closures over 900 lines split by job. From L634 close, 2026-11-22. Evidence: acorn sizes: wbInitPointer 1,273, wbInitPan 990, wbInitMenus 978, renderWhiteboard 957, renderWbObjects 901 lines; ruff C901 covers Python only Progress 2026-11-22: the ratchet is built (tests/test_js_function_size.py, 146 bodies seeded over 150 lines). Left: the five closures, split so every new piece is under 150 lines (about 40 carves; tool: scratchpad carve2/extract.js with SRC and HOST).
 
 ## documents
-
+- [ ] **L-documents-121** `documents` open, M: Jupyter notebook in the document editor (owner's OneNote list B39). From INBOX 904 B39 (HISTORY.md:55084). Evidence: HISTORY says placed in DOCUMENTS_PLAN; git grep -i jupyter finds no plan, LEDGER or BACKLOG line; only a '# %%' Notebook template (documents-templates.js:287)
 
 ## mindmap
 
