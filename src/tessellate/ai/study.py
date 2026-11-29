@@ -26,7 +26,6 @@ import re
 from dataclasses import dataclass, field
 
 from tessellate.ai import realise
-from tessellate.core.lazyre import lazy_compile
 from tessellate.entry import properties
 
 #: One way through a line of tabs (CodeQL 2340s): the closing "#"s come off in `_heading_text`.
@@ -40,9 +39,9 @@ _MARKUP = re.compile(r"(\*\*|__|\*|`)")
 _FOOTNOTE = re.compile(r"\[\^[^\]\n]{0,300}\]|<sup>[^<]{0,6}</sup>")
 #: A list marker with nothing after it ("-", "* ", "3."): an empty bullet.
 _MARKER_ONLY = re.compile(r"^\s*(?:[-*+•]+|\d{1,2}[.)])\s*$")
-_FOOTNOTE_LINE = lazy_compile(r"^\s*\[\^[^\]]+\]:")
+_FOOTNOTE_LINE = re.compile(r"^\s*\[\^[^\]]{1,300}\]:")
 #: No "[" inside a link's text, so a run of "[[" is read once, not from every bracket (CodeQL).
-_LINK = lazy_compile(r"\[\[([^\[\]|]+)(?:\|([^\[\]]+))?\]\]|\[([^\[\]]+)\]\([^()]*\)")
+_LINK = re.compile(r"\[\[([^\[\]|]{1,300})(?:\|([^\[\]]{1,300}))?\]\]|\[([^\[\]]{1,300})\]\([^()]{0,1000}\)")
 _BOLD = re.compile(r"\*\*([^*\n]{2,60})\*\*|__([^_\n]{2,60})__")
 _PRONOUNS = frozenset({
     "it", "this", "that", "these", "those", "there", "he", "she", "they", "we", "i", "you", "which", "what", "who", "here",

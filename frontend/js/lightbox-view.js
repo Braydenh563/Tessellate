@@ -2477,7 +2477,7 @@ openLightbox.readingDelete = (which, here) => {
         }
       );
     } catch (err) {
-      toast(err.message || voiceLine("failed", { what: "delete that reading" }), true);
+      toast(err.message || voiceLine("failed", "delete that reading"), true);
     } finally {
       self.disabled = false;
     }

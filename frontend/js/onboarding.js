@@ -580,7 +580,7 @@ async function maybeShowConsoleViewIntro() {
       `${wantsDevView ? "Dev" : "User"} view: starting from next launch.`
     );
   } catch (error) {
-    toast(error.message || voiceLine("failed", { what: "save your console view choice" }), true);
+    toast(error.message || voiceLine("failed", "save your console view choice"), true);
   }
   // 22.1.8: then the second backup folder, once per device, while none is set.
   if (prefsCache.backup_copy_dir || prefs.get("backupFolderAsked", null)) return;

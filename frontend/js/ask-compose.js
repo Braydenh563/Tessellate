@@ -1,18 +1,30 @@
 // ask-compose.js: the Ask box's AI switch (INBOX 688, 714, K6, K34).
 //
-// The answer itself is the server's (`ai/composer.py`): every sentence quoted from a note, only the connective
-// words written by the app. This file is the switch that asks for it, `#ask-use-ai` in index.html: one compact
-// switch row on the pill-switch recipe (06-timeline-dialogs.css).
+// The owner: "is there a way to do very good imitations of ai responses but
+// using string concatenation with the app when the ai isnt available with the
+// option to toggle between them in the ask subtab??" The answer itself is the
+// server's (`ai/composer.py`): every sentence quoted from a note, only the
+// connective words written by the app. This file is the switch that asks for
+// it, `#ask-use-ai` in index.html: one compact switch row on the app's
+// pill-switch recipe (06-timeline-dialogs.css). It replaced a two-segment
+// pill ("AI | From your notes") that "doesnt feel modern and professional"
+// (INBOX 714); only the control changed, the stored choice did not.
 //
-// - On is an AI-composed answer, off is "From your notes". The choice is this device's (`prefs`,
-//   "ask-answer-from", "ai" or "notes"), read by `streamChatEvents` on every notes-only turn as `answer_from`.
-// - With no model running "From your notes" is the answer whatever is stored, so the switch shows off and
-//   disabled with the exact cause (askAiOffCause); the stored choice is left alone.
-// - `askQuestion` and the helpers only it uses (`setAsking`, `askStatusText`, `renderChatMeta`, ...) moved here
-//   from capture-ask.js on 2026-11-01 (boot diet, audit row 21): a click on Ask, Enter in the box or a recent
-//   question is a `LAZY_ENTRY_POINTS`-style stand-in (lazy-entries.js) that fetches this file first.
-// - Lazy and preloaded three seconds after boot (app.js), because the boot scripts are at their gzip cap; until
-//   the first status lands the markup's neutral state stands, and the server composes when no model runs.
+// - On is an AI-composed answer, off is "From your notes". The choice is this
+//   device's (`prefs`, "ask-answer-from", "ai" or "notes"), read by
+//   `streamChatEvents` on every notes-only turn and sent as `answer_from`.
+// - With no model running "From your notes" is the answer whatever is stored,
+//   so the switch shows off and disabled with the exact cause (askAiOffCause); the stored choice is
+//   left alone, and the switch comes back the moment a model does.
+// - `askQuestion` and the helpers only it uses (`setAsking`, `askStatusText`,
+//   `renderChatMeta`, ...) moved here from capture-ask.js on 2026-11-01 (boot
+//   diet, audit row 21): a click on Ask, Enter in the box or a recent question
+//   is a `LAZY_ENTRY_POINTS`-style stand-in (lazy-entries.js) that fetches this
+//   file first. Nobody reads its return.
+// - Lazy and preloaded three seconds after boot (app.js), because the boot
+//   scripts are at their gzip cap; until the first status lands the markup's
+//   neutral state (unchecked, enabled) stands, and the server composes
+//   regardless when no model runs.
 
 const ASK_ANSWER_FROM_KEY = "ask-answer-from";
 
@@ -83,13 +95,22 @@ function wireAskUseAi() {
 
 onSurface("notes", wireAskUseAi);
 
-//: **A sentence said from a note is drawn as one** (CHAT_PLAN decision 33): each row of a composed answer is
-//: `said`, "quoted" (the note's words) or "shifted" (said back to the person, the row keeping the note's words as
-//: `original`), and is wrapped in `.said` (ask-compose-lazy.css: plain text in full ink, INBOX 1602; never
-//: quotation marks, which broke grounding). A shifted one carries the note's words as hover text, and the citation
-//: peek shows them. Found by the citations' letters (`citationTextIndex`); a sentence that crosses an element edge
-//: is left as is. Called after every paint, so a wrapped sentence is skipped. Its sheet comes through the lazy
-//: loader (app.js `lazyScript`); naming it in `LAZY_MODULES` would grow app.js past its gzip ratchet.
+//: **A sentence said from a note is drawn as one** (CHAT_PLAN decision 33):
+//: an answer composed from the notes marks each of its rows `said`, "quoted"
+//: (the note's words as written) or "shifted" (said back to the person who
+//: wrote them, "I went" as "you went", the row keeping the note's own words
+//: as `original`). Each is wrapped in `.said` (ask-compose-lazy.css: plain
+//: text in full ink, no bar and no grey, INBOX 1602; never quotation marks,
+//: which are not the note's and broke grounding when they were added to the
+//: text); a shifted one
+//: carries the note's own words as its hover text, and the citation peek
+//: shows them too. Found by the letters the citations use
+//: (`citationTextIndex`); a sentence that crosses an element edge is left
+//: as it is rather than broken apart. Called after every paint, so a
+//: sentence already wrapped is skipped.
+//: Its sheet comes with this file, through the lazy loader that stamps it
+//: (app.js `lazyScript`); naming it in `LAZY_MODULES` would grow app.js past
+//: its gzip ratchet (`test_static_compression.py`).
 
 function markSaidSentences(targets, sentences) {
   for (const g of sentences || []) {
@@ -275,11 +296,16 @@ function renderActCard(holder, event) {
   chatScrollToEnd();
 }
 
-//: **The web pages an answer read** (CHAT_PLAN decisions 37 and 66): one fold under the answer in the Thinking
-//: fold's look (`.web-fold`, ask-compose-lazy.css), its summary the count, each result a card (INBOX 1300 C06): a
-//: globe tile, its title, its site and two lines of what it says. A press on the card reads the page here
-//: (`readWebPage`); the arrow opens it in the browser. Only http and https are drawn. `{ read: true }` is a page
-//: the model read (`read_url`) or one address on its own: the fold opens the page in place.
+//: **The web pages an answer read** (CHAT_PLAN decisions 37 and 66): one
+//: fold under the answer in the Thinking fold's look (`.web-fold`,
+//: ask-compose-lazy.css), its summary the count, each result a card (INBOX
+//: 1300 C06: "a websearch shows the link as a clickable card not just a
+//: url"): a globe tile, its title, its site and two lines of what it says. A
+//: press anywhere on the card reads the page here (`readWebPage`); the arrow
+//: opens it in the browser. Only http and https addresses are drawn.
+//: `{ read: true }` is a page the model read (`read_url`) or one address on
+//: its own: the summary names the page and opening the fold reads it, the
+//: same reader, so a fetch is a disclosure that opens the page in place.
 function renderWebSources(holder, sources, { read = false } = {}) {
   const pages = (sources || []).filter((source) => /^https?:\/\//.test(source.url || ""));
   if (!pages.length) return null;
@@ -492,9 +518,12 @@ function digestMore(answerEl, more) {
   });
 }
 
-//: The digest's one offer (CHAT_PLAN decision 70, B12): its last line, a question the answer asks ("Remind you
-//: to ask the tutor on Thursday?"), made the button that does it (`.linklike`). A reminder goes through Quick
-//: add's door (`/reminders/parse`); a checklist or note is a new note. Each says what it did, with Undo.
+//: The digest's one offer (CHAT_PLAN decision 70, B12): its last line, a
+//: question the answer asks ("Remind you to ask the tutor on Thursday?"),
+//: made the button that does it. Plain tier (`.linklike`): an action in
+//: running text. A reminder goes through the same door Quick add uses
+//: (`/reminders/parse`, rules first, the person's clock); a checklist or a
+//: note is a new note. Each one says what it did, with Undo.
 //: A call's asks ("yo brotato", `vocative.py`), waiting for the Ask box's
 //: next-question strip, which is drawn just after the offer.
 let askOfferAsks = null;
@@ -872,9 +901,16 @@ function drawWhyTrail(parent, lines, before = null) {
   renderAskWhy(lines, holder);
 }
 
-//: **A next question keeps the answer above it** (decision 8): the chips are `/chat/followups`, the same
-//: second model call the Chat tab makes, and a click calls `askQuestion`, which sends `conversation` as history,
-//: so the context rides the path every Ask turn already takes. Silent on every failure, including the AI not running.
+//: **A next question is a question that keeps the answer above it** (decision 8:
+//: "'Ask again' chips become follow-ups that carry the previous answer as
+//: context"). The chips themselves are `/chat/followups`, the same second
+//: model call the Chat tab makes after a turn is on screen, and clicking one
+//: calls `askQuestion`, which sends `conversation` as history: so the context
+//: is carried by the path every Ask turn already takes, not by a second one
+//: built for chips.
+//:
+//: Silent on every failure, including the AI not running: an answer that
+//: arrived is not made worse by having nothing to offer after it.
 async function renderAskFollowups(question, answer, given = null) {
   const strip = $("ask-followups");
   if (!strip) return;
@@ -916,11 +952,15 @@ async function renderAskFollowups(question, answer, given = null) {
   $("ask-answer-foot")?.classList.remove("hidden");
 }
 
-//: **Both answers, one question** (K26). Called after every Ask turn. A model's answer gets (1) a card above
-//: it when the composer had something to say first (`panel: "pre_answer"`: the personal digest, a place in the
-//: app), never in place of the text, and (2) a "From your notes" fold under it: one press fetches the composed
-//: answer for the same question (`peek`, so Ask history does not keep it as a turn), opened and shut again
-//: without a second fetch. A composed, counted or hinted answer has no model text to set it beside: nothing is drawn.
+//: **Both answers, one question** (K26, the owner: "if the ai is running then
+//: the user can see both the ai and composer response"). Called after every
+//: Ask turn. A model's answer gets (1) a card above it when the composer had
+//: something to say first (`panel: "pre_answer"`: the personal digest, a place in the
+//: app), never in place of the text, and (2) a "From your notes" fold under
+//: it: one press fetches the composed answer for the same question
+//: (`peek`, so Ask history does not keep it as a second turn), opened and
+//: shut again without a second fetch. A composed, counted or hinted answer
+//: has no model text to set it beside, so nothing is drawn.
 function renderAskBoth(question, meta, panels) {
   const pre = panels.find((event) => event.panel === "pre_answer");
   const cardHost = $("ask-pre");
@@ -1522,8 +1562,11 @@ function askStatusBusy(text) {
 
 // The Ask box's "that isn't a question about your notes" card (§35A).
 //
-// Deliberately not rendered as an answer: instructions where the answer goes, beside "No matching records",
-// read as the app broken. The examples are buttons, a way forward that teaches a question's shape.
+// Deliberately not rendered as an answer. Reported after the first version:
+// a paragraph of instructions where the answer goes, next to a results panel
+// saying "No matching records", reads as the app having broken rather than as
+// guidance. Here the examples are buttons, a way forward from the same place,
+// which also teaches the shape of a question that works.
 function renderAskHint(box, hint) {
   box.replaceChildren();
   const card = document.createElement("div");
@@ -1568,9 +1611,13 @@ function askAsOf() {
   return row && !row.classList.contains("hidden") && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
 }
 
-//: **An as-of answer's notes by month** (WORLD_CLASS_PLAN H8, L-world-class-26): `as_of_written` says when each
-//: version was written; rows group under that month, newest first, in the search's own order within it. Null when
-//: the answer is not as of a day or a row has no date (the list stays as searched).
+//: **An as-of answer's notes by month** (WORLD_CLASS_PLAN H8, LEDGER
+//: L-world-class-26): asked as of a day, each note is read as one version,
+//: and `as_of_written` says when that version was written. The rows are
+//: grouped under its month, the newest month first and each group in the
+//: search's own order, so "what did I think in March" reads March's words
+//: together. Null when the answer is not as of a day or a row has no date
+//: (the list then stays as the search ordered it).
 askAsOf.monthGroups = (rows, written) => {
   if (!written || !rows.length) return null;
   const groups = new Map();
@@ -1590,8 +1637,9 @@ askAsOf.monthGroups = (rows, written) => {
     }));
 };
 
-//: A month's head: the group-head recipe (`.reminder-group-head`, count as `.group-count`), as a results row.
-//: Both are properties of `askAsOf`, so the shared scope gains no name.
+//: A month's head: the group-head recipe (`.reminder-group-head`, its count
+//: as muted `.group-count` figures), as a row of the results list. Both are properties of `askAsOf`, so the
+//: shared scope gains no name.
 askAsOf.monthHead = (group) => {
   const head = document.createElement("li");
   head.className = "reminder-group-head as-of-month";

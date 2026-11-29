@@ -7673,11 +7673,29 @@
   //: 26 to 41 ms at 1x and 130 to 250 ms at 4x CPU, once every calm; on the
   //: figure it restyles the figure alone. The DOM is touched only when the
   //: state changes, so a pointermove that finds it awake costs a timer.
+  //: **On the loops, a quarter a task** (L-world-class-390): the class on the
+  //: figure paused all 95 in one frame, whose paint was 117 to 206 ms at 4x
+  //: CPU; four tasks of a quarter each stay under 50. Web Animations' pause()
+  //: costs nothing but takes the loops from CSS for good (atl-off and
+  //: data-atlas-hidden would stop holding them), so it is not used.
+  const NMB_CALM_LOOPS = '.atl-orbits *, .atl-lw-hair, .atl-lw-tail, .atl-lw-lower, .atl-lw-body, .atl-lw-breathe, .atl-lw-neb, .atl-lw-neb-front, .atl-lw-wisps, .atl-lw-wisps-back, .atl-lw-glint-a, .atl-lw-glint-b, .atl-layer-front, .atl-layer-lower, .atl-layer-neb, .atl-layer-neb-front, [class*="atl-lw-pose-"], [class*="atl-lw-pose-"] > svg';
+  const nmbCalmLoops = (on) => {
+    const run = (nmbClock.calmRun = (nmbClock.calmRun || 0) + 1);
+    const loops = [];
+    for (const box of document.querySelectorAll(".atl-figure-box")) loops.push(...box.querySelectorAll(NMB_CALM_LOOPS));
+    const per = Math.ceil(loops.length / 4);
+    const step = (from) => {
+      if (run !== nmbClock.calmRun) return; // woken or calmed again: the newer run has them
+      for (const loop of loops.slice(from, from + per)) loop.classList.toggle("atl-calm", on);
+      if (from + per < loops.length) setTimeout(step, 20, from + per);
+    };
+    step(0);
+  };
   nmbClock.setCalm = (on) => {
     clearTimeout(nmbClock.calm);
     if (on !== nmbClock.isCalm) {
       nmbClock.isCalm = on;
-      for (const box of document.querySelectorAll(".atl-figure-box")) box.classList.toggle("is-calm", on);
+      nmbCalmLoops(on);
     }
     if (!on) nmbClock.calm = setTimeout(nmbClock.setCalm, 20000, true);
   };
@@ -7725,7 +7743,30 @@
     if (nmb.glue && (nmb.glue.lost || nmb.glue.held)) return false;
     if (!nameMarkBuddySupported()) return false;
     if (nmb.x < 0 || nmb.y < 0 || nmb.x > innerWidth - NMB_W || nmb.y > innerHeight - NMB_H) return false;
+    const buddy = document.getElementById("nm-buddy");
+    if (buddy && nameMarkBuddyFaceControls(buddy).length) return false;
     return !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, nmb.perch === "yours" ? nameMarkBuddyYoursObstacles(obstacles, nmb.spot) : obstacles, nmb.legs);
+  }
+
+  //: **The controls under its face, as drawn now** (L-world-class-900: the face covered the Graph's options
+  //: gear at 1024x768, the chat's Plan button and a Library sub-tab). Five points of the face button, asked
+  //: of the page (`nmb.under` skips the companion itself): a control found there is a box the step-aside
+  //: must clear, whatever the kept boxes say (a control that moved since they were read, a transition).
+  function nameMarkBuddyFaceControls(buddy) {
+    const face = buddy.querySelector(".nm-buddy-face");
+    const box = face?.getBoundingClientRect();
+    if (!box || !box.width) return [];
+    const found = new Set();
+    for (const [fx, fy] of [[0.5, 0.5], [0.3, 0.3], [0.7, 0.3], [0.3, 0.7], [0.7, 0.7]]) {
+      const px = box.left + box.width * fx;
+      const py = box.top + box.height * fy;
+      if (px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) continue;
+      const control = nmb.under(px, py)?.closest(NAME_MARK_BUDDY_NEVER_COVER);
+      if (control && !control.closest("#nm-buddy")) found.add(control);
+    }
+    //: A control under the face that the kept boxes did not stop is a sign they are stale: measured afresh.
+    if (found.size) nameMarkBuddyIndexReset();
+    return [...found].map((el) => el.getBoundingClientRect());
   }
 
   //: The cheap check (a placement's worth of rects, no sampling unless it
@@ -7806,9 +7847,11 @@
     const clear = nmb.lastClear;
     if (clear && clear.same === same && performance.now() - clear.at < 600 && nmb.pageAt <= clear.at && nmbFollow.scrollAt <= clear.at) return;
     nmb.lastClear = { same, at: performance.now() };
-    if (!nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, yours(nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)), nmb.legs)) return;
+    //: The boxes above are read once and kept; the face is asked of the page as it is drawn now (L-world-class-900).
+    const under = nameMarkBuddyFaceControls(buddy);
+    if (!under.length && !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, yours(nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)), nmb.legs)) return;
     nmb.lastClear = null;
-    const obstacles = yours(nameMarkBuddyObstacles(tab));
+    const obstacles = [...yours(nameMarkBuddyObstacles(tab)), ...under];
     const here = { ...(nmb.spot || {}), x: nmb.x, y: nmb.y, pose: nmb.pose, legs: nmb.legs };
     const aside = nameMarkBuddyStepAside(here, obstacles);
     nmb.moves = (nmb.moves || 0) + 1;
@@ -9708,7 +9751,8 @@
   function nameMarkBuddyNoteOpened(id) {
     const entry = typeof allEntries !== "undefined" ? allEntries.find((e) => String(e.id) === String(id)) : null;
     if (!entry) return;
-    const row = document.querySelector(`.note-page-list li[data-id="${CSS.escape(String(id))}"], li[data-id="${CSS.escape(String(id))}"]`);
+    const row = document.querySelector(`.note-page-list li[data-id="${CSS.escape(String(id))}"]`)
+      || (typeof noteRowFor === "function" ? noteRowFor(id) : null) || document.querySelector(`li[data-id="${CSS.escape(String(id))}"]`);
     if (entry.is_private) nameMarkBuddyReact("private", row);
     //: The list carries a long note cut short (`content_truncated`, 297 characters), so its length is not the note's.
     else if (entry.content_truncated || String(entry.content || "").length > 1200) nameMarkBuddyReact("read", row);

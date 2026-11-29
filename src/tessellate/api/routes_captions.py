@@ -60,7 +60,7 @@ def _seal_if_private(db: DbSession, row: Recording, dest) -> None:  # noqa: ANN0
         if sealed_files.wanted(db, row.workspace_id):
             sealed_files.seal(dest)
     except sealed_files.SealedError:
-        pass  # no key in memory yet: the next unlock seals it (the docstring)
+        pass  # Locked now: the file stays plain and the next unlock seals it.
 
 
 def _keep_audio(session: captions.Session, db: DbSession, entry_id: int, stamp: str) -> int | None:
@@ -109,7 +109,10 @@ def start(body: StartBody | None = None, db: DbSession = Depends(get_session)) -
     for stale in captions.expired():  # an abandoned run is saved, not lost
         _save(stale, db)
     try:
-        session = captions.begin(keep_audio=bool(body and body.keep_audio))
+        session = captions.begin(
+            keep_audio=bool(body and body.keep_audio),
+            sealed=bool(body and body.keep_audio) and sealed_files.wanted(db, None),
+        )
     except captions.CaptionsError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     return {

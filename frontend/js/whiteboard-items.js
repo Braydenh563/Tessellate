@@ -608,7 +608,7 @@
     }
   }
 
-  function renderWbObjects(canvas, stackRank = wbStackRanks()) {
+  function renderWbObjectsPart1() {
     wbScheduleStickyDates();
 
     // Shared by both `objDrag` (bound to the whole `.wb-object`) and
@@ -741,6 +741,10 @@
         wbMapShowSlotCue(d._siblingSlot);
       }
     }
+    return { objDragMove, objDragStart };
+  }
+
+  function renderWbObjectsPart2() {
     async function objDragEnd(event, d) {
       if (window.currentTool === "eraser" || window.currentTool === "delete" || window.currentTool === "bucket") return;
       if (window.currentTool?.startsWith("link-")) { const r = dragEndNode.call(this, event, d); d._linkKind = null; return r; }
@@ -838,7 +842,10 @@
       // undo entry uses, so a click is never mistaken for a placement.
       if (primary) await wbMapPinOnDrag(d);
     }
+    return { objDragEnd };
+  }
 
+  function renderWbObjectsPart3({ objDragEnd, objDragMove, objDragStart }) {
     const objDrag = d3.drag()
       // A resize handle owns its own drag (below); a text box's own text
       // needs plain clicks/selection to reach it, not a canvas-wide drag. And,
@@ -981,7 +988,10 @@
           wbScheduleRender();
         });
     }
+    return { gripDrag, objDrag, resizeDrag };
+  }
 
+  function renderWbObjectsPart4({ canvas, objDrag, resizeDrag, stackRank }) {
     //: Same as `nodeRotateDrag` above: kept as two small copies rather than
     //: one shared function because they close over different elements/PUT
     //: helpers (`.node-card` vs `.wb-object`, `wbSaveNode` vs `wbSaveObject`),
@@ -1100,18 +1110,49 @@
         if (window.currentTool === "eraser" && wbErasing) wbDeleteObject(d);
       });
 
-    objectEnter.each(function (d) {
-      const el = d3.select(this);
+    //: The eight sizes and the turn grip of one object, built on first need
+    //: (`wbArmHandles`).
+    function wbBuildObjectHandles(el, kind) {
+      for (const handle of ["nw", "n", "ne", "e", "se", "s", "sw", "w"]) {
+        el.append("div")
+          .attr("class", "wb-resize-handle")
+          .attr("data-handle", handle)
+          //: **The gesture says it exists.** The rotate grip beside these has
+          //: carried a title explaining its own modifier since it was built;
+          //: these had none, so double-tapping to fit was real and invisible,
+          //: which is indistinguishable from missing and was duly reported as
+          //: missing.
+          .attr("title", wbResizeHandleTitle(kind))
+          .call(resizeDrag(handle));
+      }
+      //: A table's grid holds nothing square once turned. A frame does turn
+      //: (INBOX 1327, reversing decision 14's "no rotation"), and what lies
+      //: wholly inside it turns with it (decision 42, `wbFrameTurnOrigin`).
+      if (kind === "table") return;
+      el.append("div")
+        .attr("class", "wb-rotate-handle")
+        .attr("title", wbRotateGripTitle(kind))
+        .call(objectRotateDrag());
+    }
+    return { mapColors, mapFills, mapHidden, mapIndex, objectEnter, objectHeight, objectSelection, wbBuildObjectHandles };
+  }
+
+  function wbObjectsPassPart1({ thisArg }) {
+      const el = d3.select(thisArg);
       //: A topic coming back out of a fold keeps the body it was built with
       //: (`wbMapNodeTakeBack`): its handlers close over this same datum. The
       //: class line above reset its classes, so the one the build adds goes
       //: back on, and the paint below runs in full because its key is gone.
-      if (this._wbTakenBack) {
-        delete this._wbTakenBack;
+      if (thisArg._wbTakenBack) {
+        delete thisArg._wbTakenBack;
         el.classed("wb-map-node", true);
-        this._wbPaintKey = undefined;
-        return;
+        thisArg._wbPaintKey = undefined;
+        return null;
       }
+      return { el };
+  }
+
+  function wbObjectsPassPart2({ d, el, gripDrag }) {
       if (d.kind === "image") {
         // Asked for directly: an image deleted out from under a board (via
         // the Library gallery's own delete, or by hand off disk) left a
@@ -1256,41 +1297,35 @@
           wbBeginTextEdit(this);
         });
       }
+      return {};
+  }
+
+  function wbObjectsPassPart3({ d, el, thisArg, wbBuildObjectHandles }) {
       // A map node gets neither. Its height is its text's (see `objectHeight`),
       // so a vertical resize handle would fight the content and lose; and a
       // rotated node is a node whose edges no longer meet its anchors, which
       // makes the tree unreadable for no gain a mind-mapper has ever asked for.
       // The eight handles and the rotate grip also sit exactly where the
       // chevron and the `+` do, and would swallow both.
-      if (WB_MAP_KINDS.has(d.kind)) return;
-      wbArmHandles(this, () => wbBuildObjectHandles(el, d.kind));
+      if (WB_MAP_KINDS.has(d.kind)) return null;
+      wbArmHandles(thisArg, () => wbBuildObjectHandles(el, d.kind));
+      return {};
+  }
+
+  function renderWbObjectsPart5({ gripDrag, objectEnter, wbBuildObjectHandles }) {
+    objectEnter.each(function (d) {
+      const r1 = wbObjectsPassPart1({ thisArg: this });
+      if (!r1) return;
+      const { el } = r1;
+      const r2 = wbObjectsPassPart2({ d, el, gripDrag });
+      if (!r2) return;
+      const r3 = wbObjectsPassPart3({ d, el, thisArg: this, wbBuildObjectHandles });
+      if (!r3) return;
     });
+    return {};
+  }
 
-    //: The eight sizes and the turn grip of one object, built on first need
-    //: (`wbArmHandles`).
-    function wbBuildObjectHandles(el, kind) {
-      for (const handle of ["nw", "n", "ne", "e", "se", "s", "sw", "w"]) {
-        el.append("div")
-          .attr("class", "wb-resize-handle")
-          .attr("data-handle", handle)
-          //: **The gesture says it exists.** The rotate grip beside these has
-          //: carried a title explaining its own modifier since it was built;
-          //: these had none, so double-tapping to fit was real and invisible,
-          //: which is indistinguishable from missing and was duly reported as
-          //: missing.
-          .attr("title", wbResizeHandleTitle(kind))
-          .call(resizeDrag(handle));
-      }
-      //: A table's grid holds nothing square once turned. A frame does turn
-      //: (INBOX 1327, reversing decision 14's "no rotation"), and what lies
-      //: wholly inside it turns with it (decision 42, `wbFrameTurnOrigin`).
-      if (kind === "table") return;
-      el.append("div")
-        .attr("class", "wb-rotate-handle")
-        .attr("title", wbRotateGripTitle(kind))
-        .call(objectRotateDrag());
-    }
-
+  function renderWbObjectsPart6({ mapColors, mapFills, mapIndex, objectEnter, objectSelection }) {
     wbWireContextMenu(objectEnter, "object");
 
     const objectUpdate = objectEnter.merge(objectSelection);
@@ -1336,6 +1371,10 @@
     //: after it, to be restyled once with the rest of the frame.
     const movesLater = [];
     const repainted = new Set();
+    return { movesLater, objectUpdate, paintCtx, repainted };
+  }
+
+  function renderWbObjectsPart7({ mapColors, mapFills, mapHidden, mapIndex, movesLater, objectHeight, objectSelection, objectUpdate, paintCtx, repainted, stackRank }) {
     objectUpdate.each(function (d) {
       //: Before the paint-key skip: another item's order command moves this
       //: one's rank without changing anything this one would repaint.
@@ -1457,7 +1496,10 @@
     for (const id of wbMapNodePool.keys()) {
       if (!mapHidden?.has(id)) wbMapNodePool.delete(id);
     }
+    return {};
+  }
 
+  function renderWbObjectsPart8({ mapIndex, movesLater, objectUpdate, repainted }) {
     //: **Every topic measured in one pass, after every write, never between
     //: them** (MINDMAP_PLAN.md §13a). This loop used to be the last two lines
     //: of the `.each` above, one `offsetHeight` read per node interleaved with
@@ -1508,6 +1550,18 @@
     }
     if (wbAddGate.renderHold) wbAddGate.renderHold.moves.push(...movesLater);
     else for (const [el, place] of movesLater) el.style.transform = place;
+    return {};
+  }
+
+  function renderWbObjects(canvas, stackRank = wbStackRanks()) {
+    const { objDragMove, objDragStart } = renderWbObjectsPart1();
+    const { objDragEnd } = renderWbObjectsPart2();
+    const { gripDrag, objDrag, resizeDrag } = renderWbObjectsPart3({ objDragEnd, objDragMove, objDragStart });
+    const { mapColors, mapFills, mapHidden, mapIndex, objectEnter, objectHeight, objectSelection, wbBuildObjectHandles } = renderWbObjectsPart4({ canvas, objDrag, resizeDrag, stackRank });
+    renderWbObjectsPart5({ gripDrag, objectEnter, wbBuildObjectHandles });
+    const { movesLater, objectUpdate, paintCtx, repainted } = renderWbObjectsPart6({ mapColors, mapFills, mapIndex, objectEnter, objectSelection });
+    renderWbObjectsPart7({ mapColors, mapFills, mapHidden, mapIndex, movesLater, objectHeight, objectSelection, objectUpdate, paintCtx, repainted, stackRank });
+    renderWbObjectsPart8({ mapIndex, movesLater, objectUpdate, repainted });
   }
 
   //: The file's surface: what other files call (L634).

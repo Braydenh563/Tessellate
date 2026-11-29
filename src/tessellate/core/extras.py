@@ -77,7 +77,12 @@ _logger = logging.getLogger("tessellate.extras")
 # taking the last line unconditionally would report that instead of the
 # actual failure. Same list, same reasoning, as
 # `search/searxng_manager._NOT_A_REASON`.
-_NOT_A_REASON = ("[notice]", "to update, run", "you should consider upgrading", "warning: you are using pip version")
+_NOT_A_REASON = (
+    "[notice]",
+    "to update, run",
+    "you should consider upgrading",
+    "warning: you are using pip version",
+)
 
 
 #: What pip (through urllib3 and the resolver) prints when it cannot reach
@@ -341,7 +346,12 @@ _CAPTIONS_NO_BUILD = (
 )
 #: The sentence for an `Extra.platforms` miss, by extra id.
 _VOICE_NO_BUILD = "No Piper build for this computer yet. Your browser's own voices keep reading aloud."
-NO_BUILD_REASON = {"captions": _CAPTIONS_NO_BUILD, "captionmodel": _CAPTIONS_NO_BUILD, "naturalvoice": _VOICE_NO_BUILD, "naturalvoice-voice": _VOICE_NO_BUILD}
+NO_BUILD_REASON = {
+    "captions": _CAPTIONS_NO_BUILD,
+    "captionmodel": _CAPTIONS_NO_BUILD,
+    "naturalvoice": _VOICE_NO_BUILD,
+    "naturalvoice-voice": _VOICE_NO_BUILD,
+}
 #: The wheels `piper-tts` 1.8.0 publishes (abi3: any CPython 3.9 or later).
 _VOICE_PLATFORMS = ("windows-x86_64", "linux-x86_64", "linux-aarch64", "macos-arm64", "macos-x86_64")
 #: The voice, from rhasspy/piper-voices at a commit (never `main`); both files are kept as named.
@@ -521,8 +531,22 @@ _TRANSLATE_PAIRS = {
     )),
 }
 
-#: The packages beside the engine's own Spanish: (lang, name), both directions each.
-_TRANSLATE_LANGUAGES = (("fr", "French"), ("de", "German"), ("it", "Italian"), ("pt", "Portuguese"))
+#: Which package carries each direction (L-world-class-628). English to Spanish
+#: rides in `translate` with the engine, at the version installs already have;
+#: Spanish back into English and each other language is a package of its own,
+#: so nobody downloads a language they did not ask for, and adding one never
+#: bumps the base package's version. Rows: (lang, name, pairs).
+_TRANSLATE_LANGUAGES = (
+    ("es", "Spanish", ("es-en",)),
+    ("fr", "French", ("en-fr", "fr-en")),
+    ("de", "German", ("en-de", "de-en")),
+    ("it", "Italian", ("en-it", "it-en")),
+    ("pt", "Portuguese", ("en-pt", "pt-en")),
+)
+TRANSLATE_PAIR_EXTRA: dict[str, str] = {
+    "en-es": "translate",
+    **{pair: f"translate-{lang}" for lang, _n, pairs in _TRANSLATE_LANGUAGES for pair in pairs},
+}
 
 
 def _translate_pair_downloads(*pairs: str) -> tuple[Download, ...]:
@@ -544,29 +568,37 @@ def _translate_megabytes(*pairs: str) -> int:
 
 
 def _translate_language_extras() -> tuple[Extra, ...]:
-    """One package per language, both directions, beside the engine
-    (`translate`): the owner's rule for spelling lists (D30, optional
-    per-language downloads) applied to the translator, so nobody downloads
-    200 MB for one language (INBOX 1863)."""
-    return tuple(
-        Extra(
-            id=f"translate-{lang}",
-            label=f"Translate offline: {name} (Bergamot)",
-            short_label=f"{name} translation",
-            enables=f"Translate this between English and {name}, both ways, on this "
-            "computer, with no model and nothing sent anywhere.",
-            packages=(f"en-{lang} model", f"{lang}-en model"),
-            module="",
-            size=f"~{_translate_megabytes(f'en-{lang}', f'{lang}-en')} MB download, 74 MB on disk",
-            caveat="Needs Translate offline (the engine) as well. A small on-device "
-            "model: good for the gist and a first draft, not for legal or medical text.",
-            kind="download",
-            version=f"{lang}-1",
-            licence="MPL-2.0",
-            downloads=_translate_pair_downloads(f"en-{lang}", f"{lang}-en"),
+    """One package per language beside the engine (`translate`): the owner's
+    rule for spelling lists (D30, optional per-language downloads) applied to
+    the translator, so nobody downloads 200 MB for one language (INBOX 1863).
+    Spanish carries only its way back into English: the other way is the
+    engine's own (L-world-class-628)."""
+    out = []
+    for lang, name, pairs in _TRANSLATE_LANGUAGES:
+        both = len(pairs) > 1
+        out.append(
+            Extra(
+                id=f"translate-{lang}",
+                label=f"Translate offline: {name} (Bergamot)",
+                short_label=f"{name} translation",
+                enables=(
+                    f"Translate this between English and {name}, both ways, on this "
+                    if both
+                    else f"Translate this from {name} into English, on this "
+                )
+                + "computer, with no model and nothing sent anywhere.",
+                packages=tuple(f"{pair} model" for pair in pairs),
+                module="",
+                size=f"~{_translate_megabytes(*pairs)} MB download" + (", 74 MB on disk" if both else ""),
+                caveat="Needs Translate offline (the engine) as well. A small on-device "
+                "model: good for the gist and a first draft, not for legal or medical text.",
+                kind="download",
+                version=f"{lang}-1",
+                licence="MPL-2.0",
+                downloads=_translate_pair_downloads(*pairs),
+            )
         )
-        for lang, name in _TRANSLATE_LANGUAGES
-    )
+    return tuple(out)
 
 
 #: The allowlist. Adding an entry here is the only way to make something
@@ -902,9 +934,9 @@ EXTRAS: tuple[Extra, ...] = (
     #: **The offline translator (WORLD_CLASS 28.5 row 10, Brief 83).** The
     #: owner, 2026-10-10: "What about ai free translations?" Bergamot, the
     #: engine behind Firefox's translations (marian-nmt compiled to
-    #: WebAssembly), and English and Spanish both ways; French, German,
-    #: Italian and Portuguese are packages of their own beside it
-    #: (`_translate_language_extras`, L-world-class-41). The engine
+    #: WebAssembly), and English to Spanish; Spanish back into English, French,
+    #: German, Italian and Portuguese are packages of their own beside it
+    #: (`_translate_language_extras`, L-world-class-41, L-world-class-628). The engine
     #: runs in a Web Worker in the page (`frontend/js/translate-worker.js`)
     #: under the app's own policy, which already allows WebAssembly for the
     #: grammar checker; these files are served from the data dir by
@@ -922,20 +954,27 @@ EXTRAS: tuple[Extra, ...] = (
     #: **To bump:** the engine is `@browsermt/bergamot-translator` on npm
     #: (`npm view @browsermt/bergamot-translator dist`, then `sha256sum` the
     #: tarball); the pairs are `_TRANSLATE_PAIRS`, which says how to add one.
+    #: A new pair goes in a language package, never here: bumping this
+    #: version makes every English to Spanish install download again.
     Extra(
         id="translate",
-        label="Translate offline (Bergamot, English and Spanish)",
+        label="Translate offline (Bergamot, English to Spanish)",
         short_label="the translator",
         enables="Translate this, in the command palette: a passage of a note, "
-        "a document or a reading turned into Spanish, or Spanish into English, "
-        "on this computer in about a second, with no model and nothing sent anywhere.",
-        packages=("bergamot-translator 0.4.9", "en-es model", "es-en model"),
+        "a document or a reading turned from English into Spanish (or another "
+        "language, or back, with its translation package) on this computer in "
+        "about a second, with no model and nothing sent anywhere.",
+        packages=("bergamot-translator 0.4.9", "en-es model"),
         module="",
-        size="~54 MB download, 79 MB on disk",
+        size="~27 MB download, 42 MB on disk",
         caveat="A small on-device model: good for the gist and a first draft, "
-        "not for legal or medical text. Other languages are packages of their own.",
+        "not for legal or medical text. English to Spanish; Spanish back into "
+        "English, French, German, Italian and Portuguese are translation "
+        "packages of their own (More translation languages).",
         kind="download",
-        version="0.4.9-es-2",
+        #: Kept at the English to Spanish version so an install from before the
+        #: language packages still counts (L-world-class-628).
+        version="0.4.9-enes-1",
         licence="MPL-2.0",
         downloads=(
             Download(
@@ -956,7 +995,7 @@ EXTRAS: tuple[Extra, ...] = (
                 unpack="file",
                 members=(("", "LICENSE"),),
             ),
-            *_translate_pair_downloads("en-es", "es-en"),
+            *_translate_pair_downloads("en-es"),
         ),
     ),
     *_translate_language_extras(),
@@ -1293,8 +1332,14 @@ BUNDLES: tuple[Bundle, ...] = (
     Bundle(
         id="languages",
         label="Languages",
-        about="Translate a passage between English and Spanish, French, German, Italian or Portuguese, check grammar a second way, and spell-check French, German and Spanish, on this computer.",
-        extras=("translate", "translate-fr", "translate-de", "translate-it", "translate-pt", "languagetool", "spell-fr", "spell-de", "spell-es"),
+        about="Translate a passage into Spanish, check grammar a second way, and spell-check French, German and Spanish, on this computer.",
+        extras=("translate", "languagetool", "spell-fr", "spell-de", "spell-es"),
+    ),
+    Bundle(
+        id="translate-languages",
+        label="More translation languages",
+        about="French, German, Italian and Portuguese with English, and Spanish back to English, for Translate this.",
+        extras=("translate", *(f"translate-{lang}" for lang, _n, _p in _TRANSLATE_LANGUAGES)),
     ),
     Bundle(
         id="code",
@@ -1841,7 +1886,12 @@ def _run_uninstall(extra: Extra) -> None:
             _state.outcome = "cancelled"
             _state.step = "Stopped before it finished."
         if _state.outcome == "failed":
-            _logger.error("Removing %s failed: %s\n%s", extra.label, _state.step, "\n".join(_state.log[-40:]))
+            _logger.error(
+                "Removing %s failed: %s\n%s",
+                extra.label,
+                _state.step,
+                "\n".join(_state.log[-40:]),
+            )
         else:
             _logger.info("Removed %s.", extra.label)
 
@@ -1855,6 +1905,13 @@ def _run_uninstall(extra: Extra) -> None:
 _REQUIREMENT_EXTRAS_RE = re.compile(r"\[[^\]]*\]")
 
 
+def _bundle_root() -> Path:
+    """The repo root from source, the packaged app's bundle root when frozen (see `_requirements_path`)."""
+    if getattr(sys, "frozen", False):
+        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
+    return Path(__file__).resolve().parents[3]
+
+
 def _requirements_path() -> Path:
     """`requirements.txt`, from a checkout or from the packaged app's bundle.
 
@@ -1864,9 +1921,7 @@ def _requirements_path() -> Path:
     pull a numpy or a tokenizers the rest of the app was never built against.
     Both specs bundle the file at the root, beside alembic.ini.
     """
-    if getattr(sys, "frozen", False):
-        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent)) / "requirements.txt"
-    return Path(__file__).resolve().parents[3] / "requirements.txt"
+    return _bundle_root() / "requirements.txt"
 
 
 #: Each pip extra's version bounds (L-world-class-320, SECURITY.md T23):
@@ -1875,10 +1930,12 @@ def _requirements_path() -> Path:
 #: the next major, or the next minor for a 0.x project, as requirements.txt
 #: caps its own; fastembed's bound is requirements.txt's. A constraint, not
 #: a requirement, so it bounds the package wherever it is pulled in and the
-#: extra's `packages` stay names. Hashes are L-world-class-691.
+#: extra's `packages` stay names. The hashed locks (L-world-class-691,
+#: requirements/extras, scripts/lock_extras.py) are resolved against them.
 EXTRA_BOUNDS = (
     "pypdfium2>=5.15,<6",
     "Pillow>=13.0,<14",
+    "onnxruntime>=1.32,<2",
     "faster-whisper>=1.2,<2",
     "pywebview>=6.2,<7",
     "pystray>=0.19.5,<0.20",
@@ -1887,10 +1944,15 @@ EXTRA_BOUNDS = (
     "rapidocr_onnxruntime>=1.4,<2",
     "llama-cpp-python>=0.3.37,<0.4",
     "sherpa-onnx>=2.0,<3",
-    "onnxruntime>=1.32,<2",
     "sentence-transformers>=6.3,<7",
     "torch>=2.15,<3",
 )
+
+
+def _lock_path(extra: Extra) -> Path:
+    """The hashed lock `scripts/lock_extras.py` wrote for this extra (L-world-class-691), beside
+    requirements.txt in a checkout and in the packaged bundle."""
+    return _bundle_root() / "requirements" / "extras" / f"{extra.id}.txt"
 
 
 def _constraints_copy(req_path: Path) -> Path | None:
@@ -2045,6 +2107,11 @@ def _run_install(extra: Extra, reinstall: bool = False) -> None:
         req_path = _requirements_path()
         constraints_copy = _constraints_copy(req_path)
         constraint = ["-c", str(constraints_copy)] if constraints_copy else []
+        lock = _lock_path(extra)
+        if not lock.is_file():
+            _state.outcome = "failed"
+            _state.step = f"The install list for {extra.label} is missing from this build, so nothing was installed."
+            return
 
         command = [
             *pip_base,
@@ -2062,7 +2129,12 @@ def _run_install(extra: Extra, reinstall: bool = False) -> None:
             # 2 GB), kept after a finished install and after a stopped one.
             "--no-cache-dir",
             *_frozen_target_args(),
-            *extra.packages,
+            # Every package, with its dependencies, comes from the lock and must match its hashes
+            # (L-world-class-691): a file swapped on the index after the lock was written fails here.
+            "--require-hashes",
+            "--no-deps",
+            "-r",
+            str(lock),
             *constraint,
         ]
         _state.step = f"pip install {' '.join(extra.packages)}"

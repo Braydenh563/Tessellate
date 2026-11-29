@@ -503,8 +503,25 @@ const dashLineDraw = () => Math.floor(Date.now() / DASH_LINE_MS);
 async function renderDashSubmessage() {
   const el = $("dash-submessage");
   if (!el) return;
+  //: "Client work: 12 notes, 2 documents, 1 board" for the open space, from
+  //: `GET /spaces/{id}/summary`.
+  const dashSpaceLine = async (id) => {
+    if (!spacesCache.length) await loadSpaces().catch(() => {});
+    const name = spacesCache.find((s) => s.id === id)?.name;
+    if (!name) return null;
+    const counts = await apiJson(`/spaces/${encodeURIComponent(id)}/summary`, { silent: true });
+    const part = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
+    const held = [part(counts.notes || 0, "note"), part(counts.documents || 0, "document")];
+    if (counts.boards) held.push(part(counts.boards, "board"));
+    return `${name}: ${held.join(", ")}`;
+  };
   dashLine.bucket = dashLineDraw();
-  const [stats, reminders, patterns, composed] = await Promise.all([
+  //: A space's own line (L-world-class-22): its name and what it holds, one
+  //: fact in this line (no new box, so the first widget stays where it was).
+  //: Not in "All spaces", which is no one space.
+  const spaceId = activeSpaceId();
+  const spaceLine = spaceId === SPACE_ALL ? Promise.resolve(null) : dashSpaceLine(spaceId).catch(() => null);
+  const [stats, reminders, patterns, composed, space] = await Promise.all([
     fetchDashStats().catch(() => null),
     // To the end: `/reminders` is `due_at` ascending, so a first page of
     // old, ticked-off rows would hide everything upcoming from this count
@@ -515,10 +532,12 @@ async function renderDashSubmessage() {
     //: the measured sentence on hover; Tidy shows it whole.
     apiJson("/insights/patterns", { silent: true }).catch(() => null),
     dashTodayLine(dashLine.bucket).catch(() => ""),
+    spaceLine,
   ]);
   const bits = [];
+  if (space) bits.push(["space", space]);
   if (composed) bits.push(["notes", composed]);
-  else if (stats) {
+  else if (stats && !space) {
     const n = stats.total_entries;
     bits.push(["notes", n === 0 ? "No notes yet" : `You have ${nounCount(n, "note")}`]);
   }
@@ -582,8 +601,9 @@ function renderDashboardGreeting() {
   // open (WORLD_CLASS_PLAN section 10, F6: "0 timers while hidden"), and a
   // visible one was doing the same 59 times out of 60.
   startDashClock();
-  renderDashSubmessage().catch(() => {});
-  renderDashGlance().catch(() => {});
+  //: The opening curtain waits for these as well (`dashShown`): the line
+  //: grows one row to four as its reads land, above the grid.
+  window.dashHeroDrawn = Promise.allSettled([renderDashSubmessage(), renderDashGlance()]);
 }
 
 //: **The Focused hero's glance** (INBOX 675, the owner, with a screenshot at
@@ -1447,7 +1467,16 @@ function dashContinueNote(entries) {
       .filter((value) => Number.isFinite(value));
     return Math.max(0, ...times);
   };
-  return [...entries].filter((entry) => entry && !entry.is_draft).sort((a, b) => touched(b) - touched(a))[0] || null;
+  //: One pass for the latest, not a sort (L-world-class-354): the comparator parsed six dates per compare, 86ms
+  //: at 4x CPU at dashboard boot on 5,000 notes (CPU profile). The first of equal times wins, as the stable sort did.
+  let best = null;
+  let bestTime = -1;
+  for (const entry of entries) {
+    if (!entry || entry.is_draft) continue;
+    const time = touched(entry);
+    if (time > bestTime) (best = entry), (bestTime = time);
+  }
+  return best;
 }
 
 const DASH_VIEW_LABELS = { full: "Full", compact: "Compact", focused: "Focused" };
@@ -1718,7 +1747,9 @@ function renderFirstStepsLazy() {
   if (prefs.get("getStartedHidden", null) === "1") return void host.replaceChildren();
   const skip = dashEditMode || (allEntries.length && prefs.get("firstStepsHidden", null) === "1");
   //: The Get started menu beside Customise is drawn whether or not the card is.
-  lazyScript("/js/first-run.js").then((ok) => ok && renderFirstSteps(host, skip));
+  dashLine.steps = lazyScript("/js/first-run.js")
+    .then((ok) => ok && renderFirstSteps(host, skip))
+    .then(() => dashLine.menu);
 }
 
 //: A widget that throws, or never draws, says so and offers Retry (INBOX
@@ -1949,6 +1980,12 @@ async function renderDashboard({ refresh = false } = {}) {
   //: that layout is the one the frame was going to do anyway. Two frames on, the settle takes
   //: it down, so it is always up before then.
   let outline = null;
+  //: What the opening curtain waits for (`curtainShell`): the widgets, and
+  //: the hero line and first steps above the grid, which landed after the
+  //: curtain lifted in 1 of 16 boots and moved the page 0.053 in view
+  //: (L-world-class-879). Each has its own end: `settled` its 1.2 s, the
+  //: curtain its cap.
+  window.dashShown = Promise.allSettled([settled, window.dashHeroDrawn, dashLine.steps]);
   afterFrames(() => {
     if (window.dashSettled === settled && grid.classList.contains("dash-filling")) outline = dashFillingSkeleton(grid, drawing.length);
   }, 1);
@@ -2104,7 +2141,10 @@ function dashFillingSkeletonDone(outline) {
     dashResizeObserver.above = [];
   }
   outline.style.opacity = "0";
-  setTimeout(() => outline.remove(), 260);
+  //: Hidden, not removed: the outline is a child of `body`, and taking a child of `body` out
+  //: restyled the whole page through its sibling rules (L603: 6,267 elements, 106ms at 1x,
+  //: just after the first Notes press). The next fill removes it, when it shows another.
+  setTimeout(() => { outline.style.display = "none"; }, 260);
 }
 
 // --- widget picker modal ------------------------------------------------------------
@@ -2372,11 +2412,17 @@ function stopArt() {
 }
 function refreshArtForTheme() {
   window.dashArtRefresh?.();
+  //: The graph's canvas reads the theme's tokens once, so it is told here too.
+  window.gcThemeChanged?.();
 }
 //: A colour chosen while the dashboard is showing redraws it, after the frames
 //: (INBOX 1516: asked by its class, not by `checkVisibility`, a layout flush
 //: that was billed to the list's `loadCategories` continuation).
+//: Not before the first draw (L603): categories load while the opening render is still
+//: on its way, and that render reads the colours as it draws, so a second one only
+//: threw the first away (every widget fetched and built twice, 80 ms apart at boot).
 document.addEventListener("categorycolours", () => {
+  if (!window.dashSettled) return;
   if (!$("tab-dashboard")?.classList.contains("hidden")) afterFrames(renderDashboard);
 });
 
@@ -2681,9 +2727,11 @@ async function renderMostLinkedWidget(body) {
 async function renderRecentNotesWidget(body) {
   //: Not a map's topics (UX-06): a map of forty listed forty one-word rows.
   const entries = (await dashEntries()).filter((e) => !e.map_topic);
-  const newest = [...entries].sort(
-    (a, b) => new Date(b.created_at) - new Date(a.created_at)
-  );
+  //: Each date parsed once, not twice per compare (L-world-class-354: 33ms at 4x on 5,000 notes, CPU profile).
+  const newest = entries
+    .map((entry) => [new Date(entry.created_at).getTime(), entry])
+    .sort((a, b) => b[0] - a[0])
+    .map(([, entry]) => entry);
   miniEntryList(body, newest.slice(0, 6), "Your newest notes will appear here.", { label: "ph:plus New note", run: "capture" });
 }
 

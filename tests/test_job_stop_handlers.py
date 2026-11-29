@@ -34,17 +34,25 @@ def _press_stop() -> None:
     jobs._here.job.stop()
 
 
+def _stop_then(value: str):  # noqa: ANN202
+    """The model call, with Stop pressed while it runs: returns `value`.
+    A named function, not `(_press_stop(), value)[1]`: CodeQL's implicit-None
+    query ran past its 20-minute limit on that tuple (bisect, PR 274)."""
+
+    def call(*_args, **_kwargs) -> str:  # noqa: ANN002, ANN003
+        _press_stop()
+        return value
+
+    return call
+
+
 def test_caption_stopped_during_the_model_call_stores_nothing(app_state, fake_ollama, tmp_path, monkeypatch):
     upload_id = _upload()
     image = tmp_path / "a.png"
     image.write_bytes(b"\x89PNG\r\n\x1a\n")
     fake_ollama.capabilities_declared = ["vision"]
     deps.override_ai(ollama=fake_ollama)
-    def stopped_caption(*a, **k):  # named, not a lambda using a None result: CodeQL's implicit-None query timed out on that shape (as 9d536ace)
-        _press_stop()
-        return "a cat"
-
-    monkeypatch.setattr(captioning, "caption_text", stopped_caption)
+    monkeypatch.setattr(captioning, "caption_text", _stop_then("a cat"))
     pool = jobs.Pool(widths={"model": 1})
     try:
         pool.enqueue("caption", captioning.caption_and_store, upload_id, image, name="a.png")
@@ -78,11 +86,7 @@ def test_vision_read_stopped_during_the_model_call_stores_nothing(app_state, fak
     image.write_bytes(b"\x89PNG\r\n\x1a\n")
     fake_ollama.capabilities_declared = ["vision"]
     deps.override_ai(ollama=fake_ollama)
-    def stopped_read(*a, **k):  # named, not a lambda using a None result: CodeQL's implicit-None query timed out on that shape (as 9d536ace)
-        _press_stop()
-        return "words"
-
-    monkeypatch.setattr(vision_ocr, "vision_ocr_text", stopped_read)
+    monkeypatch.setattr(vision_ocr, "vision_ocr_text", _stop_then("words"))
     pool = jobs.Pool(widths={"model": 1})
     try:
         pool.enqueue("vision", vision_ocr.vision_ocr_and_store, upload_id, image, name="a.png")

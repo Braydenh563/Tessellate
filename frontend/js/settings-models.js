@@ -300,7 +300,7 @@
         //: The shared helper: it falls back where the clipboard API is absent
         //: (the desktop window over plain http), as every copy path does.
         if (await copyToClipboard(model.name)) toast(voiceLine("done", "Copied the name"));
-        else toast(voiceLine("failed", { what: "copy it from here" }), "info");
+        else toast(voiceLine("failed", "copy it from here"), "info");
       },
     });
     if (state.installed) {
@@ -835,14 +835,13 @@
   });
   //: **Who answers plain Ask** (L737, the owner, 2026-11-12): the Ask box's AI switch as a Settings choice, one stored value
   //: (`ask-answer-from`, "ai" by default). Ask's own file listens for the change event, so nothing here calls into it.
-  const answerer = $("ask-answerer-select");
-  if (answerer) {
+  SURFACES.fill("ask-answerer-select", (answerer) => {
     answerer.value = prefs.get("ask-answer-from") === "notes" ? "notes" : "ai";
-    answerer.addEventListener("change", () => {
-      prefs.set("ask-answer-from", answerer.value === "notes" ? "notes" : "ai");
-      document.dispatchEvent(new Event("ask-answerer-changed"));
-    });
-  }
+  });
+  SURFACES.wire("ask-answerer-select", "change", (event) => {
+    prefs.set("ask-answer-from", event.currentTarget.value === "notes" ? "notes" : "ai");
+    document.dispatchEvent(new Event("ask-answerer-changed"));
+  });
   SURFACES.wire("suggested-hide-big", "change", (event) => {
     try {
       prefs.set("hideBigModels", event.target.checked ? "1" : "0");

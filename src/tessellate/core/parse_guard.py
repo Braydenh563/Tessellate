@@ -79,12 +79,7 @@ JOB_OBJECT_LIMIT_PROCESS_MEMORY = 0x100
 JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
 
 #: Kept for the life of the child: the cap belongs to the job object.
-_job_handle: Any = None
-
-
-def job_handle() -> Any:  # noqa: ANN401  # a Windows HANDLE, or None
-    """The job object holding the cap, or None where there is none."""
-    return _job_handle
+_job_handles: list[Any] = []
 
 
 def _limit_memory(limit: int) -> None:
@@ -105,7 +100,6 @@ def _limit_memory_windows(limit: int) -> None:
     """Windows has no RLIMIT_AS: the child puts itself in a job object with a
     per-process memory limit, so an allocation past it fails as a
     MemoryError, as on POSIX. Best effort, like the POSIX cap."""
-    global _job_handle
     try:
         import ctypes  # noqa: PLC0415  # the Windows build only
 
@@ -153,7 +147,7 @@ def _limit_memory_windows(limit: int) -> None:
             raise OSError("SetInformationJobObject failed")
         if not kernel32.AssignProcessToJobObject(ctypes.c_void_p(job), ctypes.c_void_p(kernel32.GetCurrentProcess())):
             raise OSError("AssignProcessToJobObject failed")
-        _job_handle = job
+        _job_handles.append(job)
     except Exception:  # noqa: BLE001  # a missing cap must not stop the reader
         logger.info("couldn't cap the parse child's memory", exc_info=True)
 

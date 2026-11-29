@@ -86,7 +86,7 @@
       //: Through the shared helper, which falls back where the clipboard API
       //: is not allowed (tests/test_log_console.py).
       if (await copyToClipboard($("capture-command").textContent)) toast(voiceLine("done", "Copied. Paste it as the command your shortcut runs"));
-      else toast(voiceLine("failed", { what: "copy here", why: "select the command and copy it" }), "info");
+      else toast(voiceLine("failed", "copy here", "select the command and copy it"), "info");
     });
 
     SURFACES.wire("pref-simple-mode", "change", (event) => applySimpleMode(event.target.checked));
@@ -98,7 +98,7 @@
         prefs.remove("palette-picks");
         toast("Every count is cleared.");
       } catch (error) {
-        toast(error.message || voiceLine("failed", { what: "clear the counts" }), true);
+        toast(error.message || voiceLine("failed", "clear the counts"), true);
       }
       renderUsage();
     });

@@ -256,8 +256,8 @@ class _Scorer:
             #: The model's brief: only the sentence that says the title's words takes the weight, so a
             #: titled note's every sentence does not outrank an untitled note's best one (L500). A note
             #: no sentence of which says them keeps the weight on all, or the brief would drop it.
-            said = set(s.words)
-            title_hits = sum(self.term_weight[t] for t in self.stems if _holds(t, view.title_words) and _holds(t, said))
+            words = set(s.words)
+            title_hits = sum(self.term_weight[t] for t in self.stems if _holds(t, view.title_words) and _holds(t, words))
             whole = whole and title_hits == self.whole_title
         own = self.bm25(s)
         s.own = own > 0

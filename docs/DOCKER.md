@@ -82,6 +82,27 @@ For Ollama nothing else is needed. For LM Studio and llama.cpp, open Settings, M
 
 A host firewall may block the Docker bridge from reaching those ports; allow the bridge subnet if Connect fails.
 
+## Use it from Claude or another AI (MCP)
+
+The tool server answers at `http://localhost:8000/mcp` on the same port, so an MCP client on the host connects with nothing else installed and nothing leaving the machine. `compose.yaml` sets `TESSELLATE_PUBLISHED_ON_LOOPBACK=1`: because the port is published on the host's loopback only, a request from the Docker bridge's private address is taken as this computer. A public address never is. Remove that line if you change the port mapping, and the tool server then refuses the host unless LAN mode is on.
+
+1. Open Settings, Tools it can use, Use these tools from another app.
+2. Choose which notes the app may reach: fill Categories or Tags (comma-separated), or leave both empty for the whole notebook. Tick This app can add and change notes only if it should write.
+3. Either press Make a link and paste the snippet into the client (an `Authorization: Bearer` header), or give the client the address `http://localhost:8000/mcp` and let it sign in with OAuth: its page waits, the sign-in shows under Waiting to sign in with a short code, and you press Approve once the codes match.
+
+Revoke ends a link or a sign-in at once. A remote client such as claude.ai has to reach the address itself, so it needs the reverse proxy above (with the name in `TESSELLATE_ALLOWED_HOSTS`); the sign-in is still approved in Settings on this computer. The full security model is in [MCP.md](MCP.md#over-http).
+
+## Check a build on your machine (L-general-76)
+
+The agents' container has no Docker daemon, so this runs on a machine that has one. About ten minutes; paste the outputs into the row or a session.
+
+1. Build and start: `TESSELLATE_FIRST_PASSWORD=choose-a-long-one docker compose -f docker/compose.yaml up -d --build`, then `curl -s localhost:8000/health` answers.
+2. Offline: `docker run -d --name tess-offline --network none -e TESSELLATE_FIRST_PASSWORD=x docker-memorymap` (the image name is in `docker image ls`), wait ten seconds, then `docker exec tess-offline python -c "import urllib.request as u; print(u.urlopen('http://127.0.0.1:8000/health').status)"` prints `200`. Remove it: `docker rm -f tess-offline`.
+3. The tool server through the published port: `curl -si localhost:8000/mcp -X POST` is a `401` whose `WWW-Authenticate` names `http://localhost:8000/.well-known/oauth-protected-resource`.
+4. The metadata: `curl -s localhost:8000/.well-known/oauth-protected-resource` has `"resource": "http://localhost:8000/mcp"`, and `curl -s localhost:8000/.well-known/oauth-authorization-server` has `"issuer": "http://localhost:8000"`.
+5. A link works: in Settings, Tools it can use, press Make a link, then `curl -s localhost:8000/mcp -X POST -H "Authorization: Bearer <token>" -H "content-type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'` lists the tools.
+6. The guard: comment out `TESSELLATE_PUBLISHED_ON_LOOPBACK` in `compose.yaml`, `up -d`, and the same call is a `403`. Put the line back.
+
 ## Updating
 
 ```

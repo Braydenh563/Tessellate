@@ -32,6 +32,7 @@ copy under `data_dir/tmp`, removed when it is done and swept at boot.
 
 from __future__ import annotations
 
+import logging
 import os
 import shutil
 import struct
@@ -46,6 +47,8 @@ from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from tessellate.core import crypto
+
+_log = logging.getLogger(__name__)
 
 PREFIX = b"TSLSEAL"
 VERSION = 2
@@ -384,7 +387,7 @@ def _fsync_folder(folder: Path) -> None:
     try:
         os.fsync(fd)
     except OSError:
-        pass  # some filesystems refuse a folder fsync; the replace itself has landed
+        pass  # Some filesystems refuse a folder fsync; the file itself was synced.
     finally:
         os.close(fd)
 
@@ -508,6 +511,39 @@ def _wait(done: threading.Event, seconds: float) -> bool:
 watch_wait: Callable[[threading.Event, float], bool] = _wait
 
 
+#: How long a lock or a sign-out waits for a background step that has the
+#: plain copy open (T28): the job's next `check` ends it, so this is one step
+#: (one whisper segment, one `diarize.spans`), never the whole run.
+LOCK_WAIT_SECONDS = 120.0
+#: The background reads holding a plain copy now: token, shut, done, folder, thread.
+_readers: list[tuple[str, threading.Event, threading.Event, Path | None, int]] = []
+_readers_lock = threading.Lock()
+
+
+def end_readers(tokens: list[str] | None, *, wait: bool = True) -> None:
+    """These sessions' doors shut: stop every background read they started.
+    With `wait` (a lock or a sign-out, never the idle timeout, which a request
+    on the event loop can find), the caller returns only once each step that
+    has the plain copy open has ended, so no open handle outlives the lock;
+    then the copy is removed. A read on the caller's own thread is not waited
+    for (it would wait for itself)."""
+    with _readers_lock:
+        hit = [r for r in _readers if tokens is None or r[0] in tokens]
+    me = threading.get_ident()
+    for _token, shut, _done, _folder, _tid in hit:
+        shut.set()
+    for _token, _shut, done, folder, tid in hit:
+        if wait and tid != me and not done.wait(LOCK_WAIT_SECONDS):
+            _log.warning("a background step still held a plain copy after %ss", LOCK_WAIT_SECONDS)
+        if folder is not None:
+            shutil.rmtree(folder, ignore_errors=True)
+
+
+def end_readers_now(tokens: list[str] | None) -> None:
+    """The idle timeout's form of `end_readers`: mark and remove, never wait."""
+    end_readers(tokens, wait=False)
+
+
 def _watch(token: str, folder: Path | None, done: threading.Event, shut: threading.Event) -> None:
     """Look at the door every `WATCH_SECONDS` while the job runs; once it has
     shut, remove the plain copy at once, mid-step, and mark the job shut, so
@@ -545,8 +581,12 @@ def for_background(path: Path, token: str | None) -> Iterator[tuple[Path, Callab
         check()
         with readable(path) as copy:
             copy = Path(copy)
+            entry = None
             if token is not None:
                 folder = copy.parent if copy != Path(path) else None
+                entry = (token, shut, done, folder, threading.get_ident())
+                with _readers_lock:
+                    _readers.append(entry)
                 jobs.thread("sealed-watch", lambda: _watch(token, folder, done, shut), stop=done.set)
             try:
                 yield copy, check
@@ -555,6 +595,9 @@ def for_background(path: Path, token: str | None) -> Iterator[tuple[Path, Callab
                     raise SealedLocked(BACKGROUND_LOCKED_DETAIL) from exc
                 raise
             finally:
+                if entry is not None:
+                    with _readers_lock:
+                        _readers.remove(entry)
                 done.set()
 
 

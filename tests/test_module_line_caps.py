@@ -21,15 +21,16 @@ ROOT = Path(__file__).resolve().parents[1] / "src" / "tessellate"
 #: shrinks; never raise one.
 CAPS = {
     "ai/composer.py": 958,
-    "api/routes_chat.py": 281,
-    #: The chat turn moved out whole from routes_chat.py (L-world-class-634); the routes there are thin.
+    "api/routes_chat.py": 83,
+    #: The chat turn moved out whole from routes_chat.py (L-world-class-634); the routes there are thin,
+    #: the side routes are routes_chat_meta.py (L624).
     "api/chat_service.py": 2231,
     #: The routes and models moved out whole to the wb_*.py layers; this module only includes them (gods-2).
     "api/routes_whiteboard.py": 64,
     #: The table moved out whole to help_topics_core.py (audit AI23): 3,740 lines before.
     "ai/help_chat.py": 1360,
     #: The rules and the turn plan moved out whole to agent_policy.py and agent_turn.py (audit AI23).
-    "ai/agent.py": 1228,
+    "ai/agent.py": 1101,
     #: The registry and the tools moved out whole to tool_*.py layers by tool family; `__init__` only re-exports (gods3-1102): 5,282 lines before.
     "ai/tools/__init__.py": 48,
     "ai/tools/tool_focus.py": 179,

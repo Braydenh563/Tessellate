@@ -64,7 +64,7 @@ EXPECTED = {
         '`“${skill.name}” needs ${item.label || item.name}.`',
         '"The model returned nothing that time. Try again."',
     ],
-    'web-results.js': [
+    'web-panel.js': [
         '"Turn on Web search first, reading a page needs it."',
     ],
     'documents-code-format.js': [
@@ -157,7 +157,7 @@ EXPECTED = {
         '"Restart isn\'t available in this build, close and reopen Tessellate by hand."',
     ],
     'settings-models.js': [
-        'voiceLine("failed", { what: "copy it from here" })',
+        'voiceLine("failed", "copy it from here")',
         '`${state.installed} is in use for ${state.roles.join(" and ")}. Choose another model there first.`',
     ],
     'settings-packages.js': [
@@ -169,7 +169,7 @@ EXPECTED = {
         '"Only images can be attached to a chat message right now."',
     ],
     'quick-note.js': [
-        'voiceLine("failed", "read the clipboard here. Paste into Capture instead")',
+        'voiceLine("failed", "read the clipboard here", "paste into Capture instead")',
         '"There is no text on the clipboard to save."',
     ],
     'settings.js': [
@@ -191,7 +191,7 @@ EXPECTED = {
         '"Type a tag to add, or tick one to remove."',
     ],
     'usage-ledger.js': [
-        'voiceLine("failed", { what: "copy here", why: "select the command and copy it" })',
+        'voiceLine("failed", "copy here", "select the command and copy it")',
     ],
     'whiteboard-interchange.js': [
         '"That SVG was not exported from a board here, so it has no board inside it. Insert it as a picture instead."',
@@ -252,7 +252,7 @@ FAULTS = {
         'err?.message || "The picture could not be saved to the Library."': 'the Save to Library request failed (the server gave no message)',
     },
     'entity-page.js': {
-        'voiceLine("failed", "load the people and things in your notes. Try again")': 'the entities request failed',
+        'voiceLine("failed", "load the people and things in your notes")': 'the entities request failed',
     },
     'media.js': {
         'voiceLine("failed", "open the sketch pad")': 'the pad\'s lazy script or stylesheet failed to load: a broken asset',
@@ -285,10 +285,10 @@ FAULTS = {
         '"The export could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'documents-surface.js': {
-        'voiceLine("failed", "open that document. The one on screen is unchanged")': 'fetching a document failed (audit 1028 D35); the editor keeps the one it had',
+        'voiceLine("failed", "open that document", "the one on screen is unchanged")': 'fetching a document failed (audit 1028 D35); the editor keeps the one it had',
     },
     'documents-md-actions.js': {
-        'voiceLine("failed", "upload that picture. Add its address by hand")': 'the picture upload to the media store failed (audit 1028 U10)',
+        'voiceLine("failed", "upload that picture", "add its address by hand")': 'the picture upload to the media store failed (audit 1028 U10)',
     },
     'documents-wiring.js': {
         '"The code panel could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
@@ -336,7 +336,7 @@ FAULTS = {
         'voiceLine("failed", "read this note")': 'reading a note failed',
     },
     'note-properties.js': {
-        "voiceLine(\"failed\", \"read this note's properties\")": "reading a note's properties failed",
+        'voiceLine("failed", "read this note\'s properties")': "reading a note's properties failed",
     },
     'settings-controls.js': {
         '"The last review was not cleared. Try again."': 'the clear-review request failed',
@@ -347,13 +347,13 @@ FAULTS = {
         'wentAway ? "The app hasn\'t come back yet. Start it again by hand." : "The app didn\'t restart. Close and reopen it by hand."': "the restart did not happen or the app did not return; Try again restarts it",
     },
     'settings-health.js': {
-        'voiceLine("failed", { what: "save that setting" })': 'saving a setting failed',
+        'voiceLine("failed", "save that setting")': 'saving a setting failed',
         'voiceLine("failed", "reset that setting")': 'resetting a setting failed',
     },
     'reminder-triage.js': {
-        'voiceLine("failed", "load your reminders") + " Try again."': 'the reminders request failed before clearing the done ones',
-        "`Couldn't delete ${left.length} of the reminders.`": 'a bulk delete partly failed',
-        "`Couldn't bring back ${left.length} of the reminders.`": 'a bulk restore partly failed',
+        'voiceLine("failed", "load your reminders")': 'the reminders request failed before clearing the done ones',
+        "voiceLine(\"failed\", `delete ${left.length} of the reminders`)": 'a bulk delete partly failed',
+        "voiceLine(\"failed\", `bring back ${left.length} of the reminders`)": 'a bulk restore partly failed',
     },
     'update-dialogs.js': {
         'text.textContent || voiceLine("failed", "apply the update")': "the update step failed; the text is the step's own error",

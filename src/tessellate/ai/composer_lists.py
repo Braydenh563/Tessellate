@@ -75,7 +75,7 @@ _DATES = lazy_compile(
 )
 
 #: "Label: the rest" (a heading and its words), read by the digest as `_PREFIX`.
-PREFIX = lazy_compile(r"^([^:.!?\n]{2,34}):\s+(\S.*)$")
+PREFIX = re.compile(r"^([^:.!?\n]{2,34}):\s+(\S.*)$")
 
 
 _NOT_A_FILING = frozenset({"your", "our", "their", "his", "her", "its", "recent", "latest", "newest", "last", "new", "old", "oldest", "some", "any", "other"})

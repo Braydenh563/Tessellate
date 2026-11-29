@@ -456,7 +456,8 @@ class _SentenceReader:
                     of = after.group(1)
                     found = type(found)(found.kind, found.text, found.start, found.end + after.end(), found.value, found.read_as)
             value = int(value) if value == int(value) else value
-            self.add("count" if found.kind == "count" else "quantity", found.start, found.end, {"value": value, "unit": unit, "of": of}, confidence=0.85)
+            #: A count of things ("5 sets", "three times") is its own kind; a measure ("80 kg") is a quantity (L32).
+            self.add(found.kind, found.start, found.end, {"value": value, "unit": unit, "of": of}, confidence=0.85)
             self.taken.append((found.start, found.end))
 
     def _bare_past_verb(self, match: re.Match, low: str) -> bool:

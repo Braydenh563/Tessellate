@@ -102,7 +102,7 @@
           onGone();
         } catch (error) {
           accept.disabled = false;
-          toast(error.message || voiceLine("failed", { what: act.fail }), true);
+          toast(error.message || voiceLine("failed", act.fail), true);
         }
       });
       actions.append(accept);

@@ -50,8 +50,11 @@ def _detect_intent(question: str, force_notes_intent: bool, *attachments: list) 
         bare = commands.read(question, clock.wall())
         if bare and bare.get("intent") in ("new_note", "reminder") and (bare.get("no_subject") or not bare.get("text", bare.get("content"))):
             return intent.ACT
-    # `body.answering_agent` (Tier 1 section 4) and any attachment are about the notebook by
-    # construction, however smalltalk-shaped ("yes", "ok"), so they override the classifier.
+    # `body.answering_agent` (Tier 1 section 4): a reply to the agent's own
+    # question is about the notebook by construction, however smalltalk-shaped
+    # the reply itself reads ("yes", "ok"). Attaching a note (or a document) is
+    # likewise a statement that this is about the notebook, so it overrides the
+    # classifier: the client already knows what the request actually is.
     if force_notes_intent or any(attachments):
         return intent.NOTES
     return detected
@@ -63,8 +66,10 @@ def _log_question(session: Session, found: "_Found", question: str, surface: str
         #: again; the log line carries no words of it either.
         logging.getLogger("tessellate.chat").info("chat: %d note(s) via %s search (private)", len(found.entries), found.mode)
         return
-    # Entries this question surfaced count as "used": the UPDATE names `updated_at` so `onupdate`
-    # does not move the edit time (reading is not editing; the glossary keys on the newest edit).
+    # Every entry this question surfaced counts as "used": one UPDATE that names
+    # `updated_at`, which stops its `onupdate` moving the note's edit time. Reading a
+    # note is not editing it, and everything keyed on the newest edit (the abbreviation
+    # glossary: every note re-read per question, 40 to 130 ms) was dropped by the bump.
     used = list(dict.fromkeys(entry.id for entry in found.entries if getattr(entry, "id", None) is not None))
     if used:
         session.execute(
@@ -79,7 +84,8 @@ def _log_question(session: Session, found: "_Found", question: str, surface: str
         "chat: %d note(s) via %s search for %r",
         len(found.entries),
         found.mode,
-        # The user's own text reaches the terminal, where a bare %r of it can forge a log line.
+        # The question is the user's own text, and it reaches the terminal as
+        # well as the in-app viewer, a bare %r of it can forge a log line.
         safe_value(question, 80),
     )
 
@@ -91,11 +97,17 @@ def _chat_reply(  # noqa: ANN001
     """The text for `chat`: a counted answer, the Ask box's refusal to chat,
     a conversational reply, or a grounded answer, by state."""
     if prepared["stats"] is not None:
-        #: **Counted, not generated.** `notebook_stats` already wrote the fact about rows as a
-        #: sentence; it is returned as it stands, with or without a model running.
+        #: **Counted, not generated.** The answer to "what are my most common
+        #: tags" is a fact about rows, and `notebook_stats` has already written
+        #: it as a sentence. Handing it to the model to rephrase would put a
+        #: generator between the user and a number that is already exact, for
+        #: nothing but style: and would make the one feature here that works
+        #: with the model stopped depend on the model. So it is returned as it
+        #: stands, instantly, whether or not anything is running.
         ai_response, ai_thinking = prepared["stats"]["text"], None
     elif conversational and body.notes_only:
-        # Same rule as the streaming route: this box does not chat (§35A).
+        # Same rule as the streaming route: this box interrogates the
+        # notebook and does not chat (§35A).
         ai_response, ai_thinking = librarian.ASK_IS_FOR_NOTES, None
     elif conversational:
         ai_response, ai_thinking = librarian.converse(
@@ -117,7 +129,8 @@ def _chat_reply(  # noqa: ANN001
             mode=mode,
             images=images,
             image_context=image_context,
-            # The Ask box (`notes_only`) gets the overview brief: `librarian.ASK_OVERVIEW`.
+            # The Ask box (`notes_only`) gets the overview brief instead of
+            # the chat one: see `librarian.ASK_OVERVIEW`.
             ask_overview=body.notes_only,
             **shared,
         )
@@ -149,7 +162,7 @@ def save_power() -> bool:
     try:
         return bool(deps.get_config().get_preference("battery_efficient_mode", False))
     except Exception:  # noqa: BLE001  # no readable setting is the model's way
-        logging.getLogger(__name__).debug("save_power: no readable setting is the model's way", exc_info=True)
+        logging.getLogger(__name__).debug("save_power: no readable setting", exc_info=True)
         return False
 
 
@@ -228,8 +241,11 @@ def _notes_messages(req: _StreamRequest, prepared: dict) -> list:
         persona_prompt=req.persona_prompt,
         mode=req.mode,
         images=req.images,
-        # The same budget the blocking `librarian.answer` builds, measured against the model
-        # this turn streams from (`chat_model()`, as passed to `chat_stream` below).
+        # The streaming path is the one people actually use, and it was
+        # the one with no cap on how much of the notebook it sent. Same
+        # budget the blocking `librarian.answer` now builds: measured
+        # against the model this turn will really stream from, which is
+        # the same `chat_model()` passed to `chat_stream` below.
         budget=librarian.plan_budget(
             req.model_manager.chat_model(),
             req.ollama,
@@ -238,14 +254,18 @@ def _notes_messages(req: _StreamRequest, prepared: dict) -> list:
             req.persona_prompt,
             req.mode,
         ),
-        # The Ask box's own brief on the streaming path too.
+        # The Ask box's own brief on the streaming path too, this is
+        # the one people actually use, so a fix only on the blocking
+        # route above would be a fix nobody sees.
         ask_overview=req.body.notes_only,
     )
 
 
 def _model_stream_events(req: _StreamRequest, prepared: dict, messages: list) -> Iterator[dict]:
-    # §88.4 item 4: the per-stage token estimate agent.py's tool path attaches too
-    # (chars/4, no tool schemas here), computed once, not per streamed chunk.
+    # §88.4 item 4: the same per-stage token estimate agent.py's tool
+    # path now attaches to its own stats event (chars/4, no tool
+    # schemas on this path by definition, see build_messages' own
+    # docstring above). Computed once, not per streamed chunk.
     composition_tokens = {
         "system": len(messages[0]["content"]) // context.CHARS_PER_TOKEN,
         "history": sum(len(m["content"]) for m in messages[1:-1]) // context.CHARS_PER_TOKEN,
@@ -278,17 +298,29 @@ def _model_stream_events(req: _StreamRequest, prepared: dict, messages: list) ->
         elif stats is not None:
             yield {"type": "stats", **stats, "composition": composition_tokens}
     except OllamaError as exc:
-        # The model died mid-answer: tell the user, keep the results. Reached only after the
-        # not-running branches passed, so never "Ollama isn't running" (`librarian.model_error_message`).
-        # Logged as well as shown, so the Settings, Logs viewer has it.
+        # The model died mid-answer, tell the user, keep the results.
+        # By construction this is reached only after the not-running
+        # branches passed, so this is never "Ollama isn't running" (see
+        # librarian.model_error_message's own docstring for why that
+        # distinction matters).
+        #
+        # Logged, not just shown in the answer: reported directly: this
+        # failure reached the chat bubble but never the Settings, Logs
+        # viewer, since nothing here ever routed it through `logging` at
+        # all. The exception is already fully described in the message
+        # this yields; logging it is what makes it show up in the one
+        # place the caveat at the top of CLAUDE.md says to check first.
         logging.getLogger("tessellate.chat").warning(
             "chat: model call failed for %r: %s", req.model_manager.chat_model(), exc
         )
         preview = prepared.get("preview")
         if preview and preview.get("text"):
-            #: **The answer composed from the notes survives the model** (CHAT_PLAN Phase 6): the
-            #: drafted answer is sent under one line saying the model stopped; after some words
-            #: (L122) it replaces them (`answer_final`) rather than following half a sentence.
+            #: **The answer composed from the notes survives the model**
+            #: (CHAT_PLAN Phase 6, the first tests: a model dying mid-answer
+            #: used to leave only the error). The composed answer the page
+            #: already drew as a draft is sent as the answer, under one line
+            #: saying the model stopped. After some words (L122) it replaces
+            #: them (`answer_final`) rather than following half a sentence.
             yield from chat_degrade.fallback_events(prepared, stats, composition_tokens, streamed_any)
             return
         prefix = "\n\n" if streamed_any else ""
@@ -737,7 +769,10 @@ def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iter
             "skill run" if req.skill else "agent turn",
             exc,
         )
-        # CodeQL #296: `exc`'s str() can embed a path or connection detail, so it is not shown.
+        # CodeQL: "information exposure through an exception" (#296):
+        # `exc`'s own str() is untrusted and can embed a file path or
+        # connection detail; same sanitiser librarian.model_error_message
+        # already trusts for this exact shape.
         yield _event({"type": "answer", "delta": "\n\nThat did not work. Nothing was changed."})
 
 

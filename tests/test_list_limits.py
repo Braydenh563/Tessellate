@@ -34,6 +34,10 @@ BOUNDED = {
     "/chat/tools",
     # The slash commands (ai/slash.py): a registry in code, like the modes.
     "/chat/commands",
+    # MCP tokens: at most MAX_CLIENTS live (20), revoked rows pruned after a while;
+    # sign-in requests: at most MAX_PENDING (20), each gone after ten minutes.
+    "/mcp-clients",
+    "/mcp-oauth/requests",
     "/skills",
     "/extras",
     # The document file types the importer accepts: also a literal.
@@ -107,7 +111,7 @@ def test_the_allowlist_names_routes_that_exist(app_state):
 #: (WORLD_CLASS_PLAN ARCH-04, L-world-class-11). Each names the line in its
 #: route file that bounds it, or why the whole notebook is the answer.
 NAMED = {
-    "/chat/suggestions": ("routes_chat.py", "return _fill(candidates, asked)"),  # SUGGESTIONS_SHOWN
+    "/chat/suggestions": ("routes_chat_meta.py", "return _fill(candidates, asked)"),  # SUGGESTIONS_SHOWN
     "/entries/link-suggestions": ("routes_entries_relations.py", "if len(suggestions) == 12:"),
     "/documents/outline": ("routes_documents.py", "document_repo.live(session, limit=OUTLINE_DOCUMENTS)"),
     # The rows drawn are capped; `ids` stays whole on purpose: it is the Notes
@@ -116,7 +120,7 @@ NAMED = {
     "/entries/changes": ("../entry/listing.py", ".limit(CHANGES_IDS_MAX + 1)"),
     # The graph draws every note by design; documents are capped and the
     # encoded payload is cached while nothing moves (`_payload_key`).
-    "/graph": ("routes_graph.py", ".limit(GRAPH_DOCUMENT_CAP)"),
+    "/graph": ("routes_graph.py", "documents_repo.unshelved(session, GRAPH_DOCUMENT_CAP)"),
 }
 
 

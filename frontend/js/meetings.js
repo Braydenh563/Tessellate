@@ -1365,7 +1365,7 @@
     try {
       await meetingTakeFinish();
     } catch (error) {
-      toast(voiceLine("failed", `finish the discarded recording (${error.message || "the request failed"}). It is still in Library, Recordings`), true);
+      toast(voiceLine("failed", "finish the discarded recording", `${error.message || "the request failed"}. It is still in Library, Recordings.`), true);
       return;
     }
     await meetingTakeBin(id);

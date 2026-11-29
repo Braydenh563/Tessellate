@@ -87,6 +87,9 @@ LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_brac
   tests/test_server_detail_wording.py tests/test_list_routes_by_shape.py tests/test_css_regex_anchor.py
   tests/test_plural_helper.py
   tests/test_css_invalidation.py
+  # The :has() lints: an L903 rule passed gate --staged and went red only on CI
+  # on PR 227 (2026-11-29), 26 minutes in (retro lines 2026-11-12b, 2026-11-29).
+  tests/test_has_invalidation.py tests/test_tab_entry_cost.py
   tests/test_frontend_ids.py tests/test_frontend_handlers.py tests/test_dock_grammar.py
   tests/test_status_bar_grammar.py
   tests/test_docs_layout.py tests/test_asset_cache_busting.py tests/test_no_em_dashes.py

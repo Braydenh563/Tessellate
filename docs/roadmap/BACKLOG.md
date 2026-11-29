@@ -39,7 +39,6 @@ separate `trace` field for a fold.
 
 - **Getting one error OUT of the log** (asked for directly after the console landed: "make sure that if there is an error in the log that it can be accessed and copied"). Each record has its own copy button that takes the traceback with it, an open traceback has a **Copy traceback** of its own, and "Copy all" relabels to "Copy 12 shown" whenever a filter is hiding something. **The real find here was underneath:** every copy in the whole app went through `navigator.clipboard`, which browsers expose **only in a secure context**. `http://localhost` qualifies, which is why nothing had ever shown it: but reach the app at `http://192.168.1.20:8000` or through a tunnel (§17's mobile-access question, and the proxied client address §8b already saw in a real log) and the API is `undefined`, so every copy button in the app was a no-op that said "couldn't copy". Copying now tries the modern API, then `execCommand` on plain http, then shows the text pre-selected in a dialog. A test asserts no caller writes to `navigator.clipboard` directly any more, since a helper only some callers use leaves the rest quietly lying.
 - The support bundle and the dropped-records count are built: HISTORY.md, "Moved from the plans, 2026-11-14 (BACKLOG size cap)".
-- Nothing silently dropped from the log: done, see [HISTORY.md](HISTORY.md) ("Moved from the plans, 2026-11-22 (BACKLOG built bullets)").
 
 ---
 
@@ -324,7 +323,7 @@ like using Obsidian or Notion."* Ordered by how much each one gets in the way.
 
 ## 7. Desktop packaging
 
-**VS Code extension on the Marketplace (L-world-class-183, owner: a publisher account).** Built in `tools/vscode/` (search, save selection, tool server for chat; tests/test_vscode_extension.py); publishing needs the owner's Marketplace publisher and a `vsce package` run, then a real VS Code 1.101+ check of the chat tool server.
+**VS Code extension on the Marketplace (L-world-class-183, owner: a publisher account).** Built in `editors/vscode/` (sign-in or token, search, save, tool server for chat; tests/test_vscode_extension.py); publishing needs the owner's Marketplace publisher and a `vsce package` run, then a real VS Code 1.101+ check of the chat tool server.
 
 **Windows installer: built, not yet run for real.** Asked directly which of portable/installed/both, which platform(s) first, whether to pay for code signing, and where to distribute, answers: installed (not portable),
 Windows only for v1, unsigned for now (a certificate isn't worth it before
@@ -585,6 +584,7 @@ GRAPH_PLAN.md owns the rest of this section.
 - **Tessellation side by side** (L-graph-12). Owner looks at `shots/tess-pair.png` (run `scratchpad/ui-sweeps/tess-pair.js` against their notebook; `LAYOUT=` picks the other view, default their saved one).
 - **Hand checks on the owner's device** (L816 to L818). The rest is automated in `scratchpad/ui-sweeps/graph-handchecks.js`. Left for the owner: drag feel by hand; Close in meaning with a real embedding model; the hover frame at 2,000 notes on an idle machine with a GPU (headless draw cost 8.1 ms, 2026-11-12; 16 ms target).
 - **A model polish for Compose into a draft** (L-graph-1). The draft is built with no model (`POST /documents/from-notes`); a polish step needs a real model: serve one with `scratchpad/llama-dev.sh serve`, compose 5 notes, and check the polished text cites every source note.
+- **The writing desk's prompts judged by a model** (from L-world-class-65). Stop and the thinking stream are verified on a real socket and on a real 0.6B and 1.5B model (2026-11-21); what is not is the quality of the five kinds' drafts, a Qwen3 pass that reaches its answer (0.6B on 4 cores thought for over 90 s first), the thinking panel at its 192px cap with a full-length thought (86px at 244 characters), and a server that separates `reasoning_content` or Ollama's native `thinking` (only a stand-in does). Next: `scratchpad/llama-dev.sh serve`, draft each kind from the same 3 thoughts, read the drafts.
 - **Map of meaning on real embeddings** (L-graph-2). Measured on hand-inserted vectors only (clusters 72 to 100 px wide, 506 to 513 px apart); run it on a notebook embedded by the real model and check topic clusters stay at least 3 times as far apart as they are wide.
 
 ---
@@ -648,6 +648,8 @@ additive.
 
 ## 11. Performance, accuracy and AI efficiency
 
+- **Perf leftovers, measured 2026-11-21 (moved from LEDGER L-world-class-622, 623, 624; the first Intl call and app.js fetch.then are closed, HISTORY 2026-11-21):** (622) a Settings pane switch's first frame at 4x CPU on 5,000 notes is one style pass over the whole shown pane, because a `display: none` pane keeps no styles: Tools 775 elements, Help 1,791, Personas 761 (trace, top-level task thread time, 3 visits each, 2026-11-21): longest task Tools 148 to 294ms, Help 164 to 200, Data 78 to 163, Models 110 to 164, General 66 to 146, Personas 131 to 209. Two attempts failed under 50ms: (1) `content-visibility: hidden` on visited panes in place of `display: none`: Tools 124, Personas 187, Help 160 (a `hidden` toggle still restyled the whole pane); (2) the same with the ten `.hidden`-before-a-featureless-subject rules rewritten (now built and linted, `test_css_invalidation`), which took a pane's un-hide style from 87 to 10ms in isolation: whole switch Tools 65 to 90ms after the first visit, Models 50 to 107, General 84 to 129, Personas 78 to 135, Help 137 to 307 (its 1,770 topics are drawn again by design, L676). It is not shipped because 21 offsetParent and getClientRects checks in settings*.js (settings-wiring.js:579, settings-find.js:297, settings-panes.js:68 and 206) and about 100 app-wide read a kept pane as shown; it waits for one visibility helper (`checkVisibility()`) every such check uses. Built on the way: Tools keeps its 73 rows on a revisit (the second 43 to 113ms style task is gone), leaving Help drops its topics in one timer (longest task median 138 to 110ms, sum 654 to 518), Settings scrolls no longer set `data-scrolling`. (623) background art microbes: frame 1.8ms at 4x, garbage 88 to 103 KB/s in 3 of 5 runs and 14 to 22 in the others (the engine boxing doubles), drawImage 26ms/s from a glow and a body copy per organism (bg-art.js:1661 to 1695); nothing seen. (624) dashboard boot at 4x on 5,000 notes, what remains (CPU profile in a boot trace, 3 runs, 2026-11-21): phone-shell.js `fitDock` 37 to 68ms self in a 97 to 131ms task (plus 70 to 101 of forced style); the atlas.js `step` 51 to 60ms is `paintUserMarks`' first nameMark draw (`drawCharacter`, a 873-line function), not sliceable without splitting it; avatars.js `nameMarkRasterise` 8 to 28ms self in 70 to 100ms timer tasks; the dashboard widgets' fetch continuations (48 to 131ms tasks: renderRecentNotesWidget 19 to 33ms self, dashContinueNote 12 to 27 from 15,000 `new Date` parses, dash-art.js `p.setup` 27). `content-visibility` on the dashboard widgets cut UpdateLayoutTree 945 to 794ms but clashes with sizeDashWidgetSpan (dashboard.js:870).
+
 ### Real-model run: several tool calls in one reply (L-world-class-69)
 
 Built on a fake transport only (`tests/test_tool_calls_index_69.py`). Needs a real model: `bash scratchpad/llama-dev.sh serve`, export the two variables it prints, then `.venv/bin/python -m pytest -m evals tests/test_tool_calls_evals.py -s`. For Ollama's native dialect also export `TESSELLATE_EVALS_OLLAMA_URL`. Record the printed "replies with 2+ calls" and "well formed" counts out of 10 for each dialect and model (the 1.5B model chose the right tool 0 of 10 times, WORLD_CLASS_PLAN 779).
@@ -658,12 +660,7 @@ On fixtures (L-chat-42, L-chat-45) both lost to the shipped path: whistle WER 9.
 
 ### Headroom: evaluated, not adopted
 
-Asked: *"is it worth trying to analyse and implement something like headroom
-for token efficiency?"* ([headroomlabs-ai/headroom][hr]: Apache-2.0, 62k
-stars, active). It compresses tool outputs, logs and RAG chunks before they
-reach the model: 60–95% off JSON, 15–20% for coding agents, with benchmark
-accuracy held. It is a good project. It is the wrong fit here, for three
-reasons that are about **this** app rather than about it:
+Asked: *"is it worth trying to analyse and implement something like headroom for token efficiency?"* ([headroomlabs-ai/headroom][hr]: Apache-2.0, 62k stars, active). It compresses tool outputs, logs and RAG chunks before they reach the model: 60–95% off JSON, 15–20% for coding agents, with benchmark accuracy held. It is a good project. It is the wrong fit here, for three reasons that are about **this** app rather than about it:
 
 1. **There is no token bill.** Ollama runs on the user's own machine, so a
    token costs latency and context window, not money. Headroom's headline
@@ -899,6 +896,27 @@ block, trimming harder below an 8k-token window; see the retired analysis doc's
 size/risk call (M, take the idea, measure it on a small model before
 trusting it).
 
+- **L-world-class-230:** built 2026-11-22 as the base's `_LazyRouters` (app.py, cf5493bb; the branch's 71d6bf50 retracted at the merge), see HISTORY, "Moved from the plans, 2026-11-22 (L-world-class-230 built)".
+- **L-world-class-95 rest (moved from LEDGER 2026-11-21, parked for an owner call):** Laptop fold, four whole note cards at 1093x614@1.25. Built: links share the details line in card view (two pills), laptopfold 2 whole and 3 in part. Chrome measured on the showcase: top bar 0 to 44, sub-tabs 56 to 92, browse card 99, dock 112 to 154, capture bar 166 to 210, first card 222, status bar from 577; cards 89 to 186px with 6px gaps, the 165 and 186px ones are 3-line previews (compact, owner INBOX 473). Four whole 111px cards need 462px; 355px is there (222 to 577). Sub-tabs into the dock do not fit one row (tabs 421px, the dock row 825px with 773 used, 52px slack; icon-only tabs still 180px); a section switcher in the dock identity (a caret menu at 700px of height or less) saves 43px, to 398, still short, and hides a visible tab strip. The status bar is one 37px row already (x12 to 1081), so trimming it to four items gains nothing alone. Options: (ii) at 700px of height or less in card view, hide the capture bar behind its button and float the status cluster, a start near 123 and a floor of 614, which fits four; (iii) the owner relaxes the gate to three whole cards while 3-line previews stay (INBOX 473). The owner's call.
+- **L-world-class-320 rest: `--require-hashes` for the pip extras (2026-11-21, parked: the lock files cost more than they protect).** Built: each pip extra goes to pip bounded by a constraint (`core/extras.py` `EXTRA_BOUNDS`) and each catalogue embedding model is fetched at a pinned commit, its weights checked against pinned hashes (SECURITY.md T23); the open row is L-world-class-691. Blocker, measured with `pip install --dry-run --report` on Linux, Python 3.13: pip's hash mode needs a sha256 for every transitive dependency, and the sets are 23 packages for voice, 29 for documents (lxml, cryptography, onnxruntime, numpy, pillow), 12 for RapidOCR, each with different wheels per OS, CPU and Python 3.11 to 3.13 plus the frozen build's `--platform` list; a lock per extra would be about 9 platform files each, regenerated at every bump. If taken: `pip-compile --generate-hashes` per extra per platform in CI, and `--require-hashes` in `_run_install`.
+
+### The dashboard's first paint waits for the whole notebook (L-world-class-879)
+
+Moved from the LEDGER 2026-11-22 after two measured attempts. At 390 px and
+500 notes, idle, the opening curtain lifts at a median of 692 ms (16 boots,
+614 to 800) with 0 shift after it. There are no long tasks before 1.5 s; the
+time is awaits: DOMContentLoaded at about 140 ms, `/auth/status` by 143,
+`/entries` page one 156 to 282, the rest 285 to 387, then the tab loads at
+about 401 (`tabReady` waits `entriesReady`, app.js). The dashboard waits for
+the whole list because On this day, Pace and Loose ends read all of
+`allEntries`; rendering at page one would redraw those after the curtain lifts.
+Tried and reverted: lifting on the skeleton outline (467 to 675 ms, 0.024 to
+0.053 shift) and starting the hero reads at unlock (median 745 and 800 ms
+against 644 and 704). What is left: render the widgets that do not read the
+notebook at page one and the three that do at the last page, under the curtain.
+Kept: the curtain waits for the hero line and first steps (0 shift in 16
+boots, was 0.053 in 1), and boot reads `/reminders` and `/categories` once.
+
 ---
 
 ## 12. Does the AI know it is an agent?
@@ -1093,9 +1111,6 @@ palettes."
 
 ## 16. Sweeping UI quality-of-life
 
-- ~~**A status bar along the bottom**~~ **done** (`#status-bar`/
-  `renderStatusBar()`), flagged stale by a backlog audit; see the
-  near-duplicate bullet further down this list too.
 - ~~**Sorting and grouping saved chats**~~ **Built (sorting), see `frontend/js/sheets-selects.js:1478` (`sortConversations`: Recent, Most turns, Most tokens, A-Z, with the pinned chats first) and `#chat-sidebar-sort` (`index.html:2171`); grouping by model or folder is not built.** Also from IDEAS.md and also homeless
   until now. Conversations sort by recency and nothing else; there is no "by
   length", "by which model answered", no folders, no grouping by topic. The
@@ -1103,23 +1118,9 @@ palettes."
   timestamps), so this is a list-rendering job. The IDEAS note suggests an
   agent tool and a skill for it too, which would fall out of §14's shape once
   the sort exists. **(needs Opus)**: which sorts and groupings, a list design.
-- ~~**Undo toasts** for anything soft-deleted, instead of confirm dialogs~~ **Built, see `frontend/js/status.js:1190` (`pushUndo`, the undo bar and the toast's Undo).**
-- ~~**Optimistic UI**: a saved note appears instantly and reconciles~~ **Built where it matters, see `frontend/js/library.js:7404`, `7642` and `7801` (optimistic, corrected when the server refuses) and the draft that survives a failed save (`app.js:229`).**
-- ~~**Consistent empty states** and loading skeletons~~ **Built, see `docs/DESIGN.md:527` (`.empty-state`) and `:543` (`showSkeletons`/`clearSkeletons`, swept by `f2-skel.js`).**
-- ~~**Keyboard**~~ **Built, see `frontend/js/settings-wiring.js:915` (`/` jumps to search), `:1068` (`TAB_JUMP_KEYS`, `m` then a letter) and `activeOverlay()` (Escape and the Tab trap on every `aria-modal` dialog).** `/` focuses search, `g`+letter jumps tabs, Escape closes every
-  overlay
-- ~~**Bulk selection** in the note list~~ **Built, see `frontend/js/skills.js:1241-1377` (the selection bar: move to a category, tags, more) and `tag-manager.js:674` (`openBulkTags`).**
-- ~~**"What changed" after an AI action**~~ **Built, see `frontend/js/library.js:41` and `chat-agent.js` (`changeRow`, one row per write with View and Undo; the tool chip is a `<details>` with arguments and result).** Chips say what ran, not what it did
-- ~~**Confirm on close** with unsaved text~~ **Built, see `frontend/js/navigation.js:1703` (one `beforeunload` guard) and `confirmLeavingUnsavedWork`.**
-- ~~**Relative timestamps** everywhere, absolute on hover~~ **Built, see `frontend/js/note-cards.js:1945` (`relativeTime`) and about 35 other call sites across the tabs.**
 - ~~**Dashboard**: audit every quick-access button actually lands where it
   says~~ done (§8): every quick link now checked from all three Notes
   sub-tabs. Still worth doing: **add the ones that are missing**
-- ~~**Collapsible sidebars.**~~ **Done**: `makeSidebarResizable`'s
-  `sidebar-collapse-toggle` is wired on all three (Notes, Chat, Documents).
-- ~~**A status bar pinned to the bottom.**~~ **done, same item as above**,
-  a second, near-duplicate bullet for the same ask; both are satisfied by the
-  one `#status-bar` that now exists.
 - **A global quick-capture hotkey in desktop mode.** Not asked for directly,
   but the app's own pitch, "just capture, a local AI files it", implies
   capture should be as close to zero-friction as opening the app currently
@@ -1801,9 +1802,7 @@ them are close to being built:
   (`src/tessellate/mcp_server.py`, a stdio server over the tool registry,
   checked 2026-10-04); consuming external servers is still open **(needs
   owner)**: it needs the trust model decided first.
-- **A VS Code extension.** **Next:** nothing is buildable until the owner states a purpose; the HTTP tool API (`GET /chat/tools`, `POST /chat/tools/execute`, WORLD_CLASS_PLAN B8) is the surface an extension would call. No stated purpose yet beyond the idea itself,
-  worth asking what it would let someone do that the app's own web UI, PWA
-  and desktop window don't, before scoping anything. **(needs owner)**
+- **A VS Code extension.** Built (L-world-class-627, `editors/vscode`); the old entry is in HISTORY, "Moved from the plans, 2026-11-21 (Docker image, VS Code extension)".
 - ~~**A browser clipper.**~~ **Built 2026-10-05** (WORLD_CLASS_PLAN row 24, D9): `POST /links/clip-page` (`routes_webclip.py`), the "Clip to MemoryMap" bookmarklet and `frontend/clip.html` / `clip.js`, `tests/test_webclip_page.py`. A packaged browser extension is not built; the bookmarklet is the capture path (HISTORY.md, "Moved from the plans, 2026-10-05 (docs hygiene before 0.4.0: BACKLOG)").
 - (Odysseus, fourth read 2026-10-10) 
 
@@ -3935,36 +3934,7 @@ Each row is a recommendation taken (standing order 3); the evidence is in
 the retired analysis doc "Parity matrix, 2026-10-10" and "Repositories and
 libraries read, 2026-10-10".
 
-- **A Docker image.** Recommendation: build it, in two flavours from one
-  Dockerfile. Draft at `docker/Dockerfile` and `compose.yaml`
-  (not built: the sandbox has no Docker daemon). Measured from a venv of the
-  core requirements without `sentence-transformers`: 213 MB of site-packages
-  (numpy 70 with its libs, sqlalchemy 28, cryptography 16, uvloop 16), plus
-  the app's `src` 28 MB and `frontend` 35 MB (Harper's WASM is 16 of them),
-  plus the slim Python base (about 125 MB): about 400 MB on disk, roughly 150
-  MB pulled. With `sentence-transformers` and CPU torch (769 MB for torch
-  alone in this repository's own venv, 1.5 GB for the whole venv): about 1.6
-  GB. Volume layout: `/data` (`TESSELLATE_DATA_DIR`: database, files, the LAN
-  certificate, backups) and `/models` (`HF_HOME` and
-  `SENTENCE_TRANSFORMERS_HOME`: the embedder, Whisper, RapidOCR, the Pyodide
-  and needle downloads), so a notebook reset never re-downloads a model.
-  Ollama stays on the host (`OLLAMA_URL=http://host.docker.internal:11434`).
-  **Blocker found, three small changes first** (a brief, not a session):
-  `__main__.py:32` binds `127.0.0.1` as a constant, and `netbind.bind_host`
-  widens it only when the LAN preference is on and a password exists; a
-  browser reaching the container through Docker's bridge is "the network",
-  and an app with no password answers every network request 403 (SEC-01).
-  So the image needs `TESSELLATE_BIND` (default unchanged), a first-password
-  environment variable or `--set-password` (today only `--reset-password`
-  exists), and a decision on TLS (a reverse proxy in front, with plain http
-  inside the compose network). **What the Windows launcher does that a
-  container cannot:** the desktop window (pywebview) and tray, the Start menu
-  and the Repair shortcut, native file dialogs (`core/desktop_dialog.py`),
-  watching a folder on the host, the capture hotkey (`--capture`), OS
-  reminders and notifications, the firewall prompt and port search, and
-  launching Ollama and detecting a GPU. Everything else (the venv, the
-  update check, the health check) a container replaces. Keep for the owner's
-  NAS and server users; drop as a desktop install path.
+- **A Docker image.** Built and run (L924, `docs/DOCKER.md`); the plan is in HISTORY, "Moved from the plans, 2026-11-21 (Docker image, VS Code extension)".
 - **Reuse the system Python's packages.** Recommendation: offer it, never
   default it. `start.sh` line 1070 and `start.bat` line 602 run
   `python -m venv .venv`; the choice is `--system-site-packages` on that
@@ -4322,6 +4292,7 @@ Each row is the one step left of a built item; everything that runs here is buil
 - **L946 (moved from LEDGER 2026-11-12):** Verify ocr-reading with real Tesseract or vision model. From OPEN.md:1635; OPEN.md:3049. Evidence: Reads-ahead is deliberate; real-reader check needs a real model/OCR install
 - **L947 (moved from LEDGER 2026-11-12):** Run RapidOCR and Tesseract for real on owner's machine. From OPEN.md:1640; OPEN.md:3533. Evidence: Needs a real install and a real read on the owner's machine; tests monkeypatch
 - **L948 (moved from LEDGER 2026-11-12):** Drive live translated captions with a real model. From OPEN.md:2748. Evidence: Built against fake translator; needs device and model
+- **L-world-class-628 remainder (2026-11-21):** English to French quality is the upstream model's (Mozilla's only en-fr run, retrain_hr_NLIxDbE1TBGyOTI-zwZagw). On 12 fixture sentences at beam 1 (Firefox's setting) 10 were right; "is on Tuesday" gave "aura eu le mardi" and "stayed inside and read" gave "restés à l'intérieur et lus". Beam 4 fixed the first only, changed register on 5 others and took 2,777 ms against 1,599 ms. Revisit when Mozilla publishes a new en-fr run.
 - **L949 (moved from LEDGER 2026-11-12):** Verify under-1 s sheet, real network install, WebView2 and Safari. From OPEN.md:2751. Evidence: Needs Windows desktop and Safari Also L955 (OPEN.md:599), the same check.
 - **L951 (moved from LEDGER 2026-11-12):** Open package bundle exports in Word/LibreOffice and run real pip. From OPEN.md:3135. Evidence: Needs Word or LibreOffice and real pip run
 - **L952 (moved from LEDGER 2026-11-12):** Run the Windows installer, upgrade from a pre-rename release and .bat fallbacks on a Windows machine. From OPEN.md:438. Evidence: No Windows here; w34-unv1-1111.md hardware-only (CI runs some)
@@ -4349,6 +4320,7 @@ Each row is the one step left of a built item; everything that runs here is buil
 - **Second device and calendar app on the LAN (L567):** Add a second device (a phone or another computer) on the LAN trust page, then subscribe a real calendar app (Apple Calendar, Google Calendar, Thunderbird) to the reminders feed and check an event appears and updates; needs the hardware, nothing else of the thread move is open.
 - **Filing 1010 leftovers that need a real model or a tagger (L-world-class-23):** Run the filing paths with a real chat model (`scratchpad/llama-dev.sh serve`, `pytest -m evals`): `_engine_tags` puts the model's grounded tags first and the engine fills the rest, and only the no-model path has been driven; and a verb-sense guard so "a tutoring service run by" is not read as #running needs a part-of-speech tagger (about one wrong extra tag on the 67-note set). Nothing else from the 1010 pass is open.
 - **Split the rest of the files over 800 lines (L624, moved 2026-11-12):** 167 source files are over the bar; `tests/file_size_caps.json` caps each (its length plus a tenth) and the cap only falls. Split each as it is next worked on (avatars.js first: 110 tests read its text, so they move to a shared reader in the same commit).
+
 - **Composer eval, hybrid re-capture (needs a real embedder):** re-capture `tests/fixtures/composer/showcase_725.json` retrieval with embeddings on, then read the 25 answers (`scratchpad/llama-dev.sh serve`, `pytest -m evals`). The keyword-only capture passes unchanged (CHAT_PLAN Phase 5 e, closed), so this only refreshes which notes a hybrid search picks.
 
 - **Chat acts, check that needs a real model (acts2, 2026-11-12; chatui drove the browser part the same night):** the quality bar of the composer's Improve writing and Generate title against a real model's output (O7, L220; `scratchpad/llama-dev.sh serve`, `pytest -m evals`): `tests/test_composer_ai_actions.py` covers the no-model path only. "Switch to dark mode" is driven (Confirm, Undo, typed yes, Ctrl+Z, redo: `colorScheme` light, dark, light, dark, light, dark, dark).
@@ -4465,8 +4437,14 @@ Each row is the one step that needs the owner's own machine, a device, a human r
 - **L704, the companion's Tempo look flushes the style other code dirtied.** `nameMarkBuddyTempo`'s `getAnimations` still shows 3 to 11 forced style flushes per tab-flip run (median 17 ms, max 46 ms at 4x). Measured with invalidation tracking: the dirt is the tab's own (timeline rows' class and rule changes, 168 elements in the 21 ms one) plus running animations, not the companion's writes. Three variants changed nothing (look taken inside the idle callback: median 25.7 ms; looks every 4 s when the last found nothing: 30.5 ms; idle callback held while `nmb.pageAt` is under 300 ms old: 38.1 ms, all against 17.4 ms before, n=6 each), so none was kept. **The check:** `scratchpad/w`-style trace (CPU 4, `disabled-by-default-devtools.timeline.stack`), five tab clicks, `UpdateLayoutTree` events whose top frame is `nameMarkBuddyTempo`; the fix must come from the pages that dirty (batch the timeline rows' class writes) or from listing the figure's animations without `getAnimations`.
 - **L707, the companion adds layouts to a tab switch that no listener of its own causes.** With the Atlas companion on, a tab click to chat counts a median 102 Layout events against 25 with it off, reminders 136 against 7 (4x CPU, six fresh loads each). A traced chat switch (four loads) splits 355 Layouts into 266 unforced, the figure's own frame-stepped drawing and walk, and 89 forced, the largest being `atlasRigRead` 10, `check@:7321` 8, the composer's `autoGrow` 20, `nameMarkBuddySupported` 5. Swallowing `transitionrun`, `transitionend`, `transitioncancel`, `animationstart` and `animationend` before the keep-up sees them gave 387 Layouts (305 unforced), so the keep-up is not the cause and no change to it was made. **The check:** `scratchpad/ui-sweeps/companionperf.js`-style trace (CPU 4, stack category), tab clicks with `prefs.set('avatar-buddy','atlas')` against `'off'`, count `Layout`; the fix must come from stepping the figure's layers on the compositor or from the forced readers above (`atlasRigRead`, `nameMarkBuddyBlend`, `rect@avatars.js:5484`).
 - **L708, the phone tab click and the document open: measured, nothing safe to cut.** At 390x844, 4x CPU, companion off: the click on `#tab-btn-dashboard` has 12 to 14 forced layouts totalling 29 ms median (n=10), none above 9 ms: `scrollRowArrows` placement (13 ms), `syncSelectionPopup` (6), `revealTab`'s `tabIndex` write on the focused button (5, ordered first already), `settle@notes-list.js` (4). With the companion on the same click is 468 ms forced (`nameMarkBuddyBlend` 113, `check@:7321` 48, `nameMarkBuddyGo` 35, `atlasRigRead` 31, `nameMarkBuddyTempo` 28, `rect@avatars.js:5484` 27: the candidates listed above). One try, placing the arrows' offsets at the frame, gave click dispatch 113 ms against 71 and was not kept (n=10 each). `openDocument` steady is 30 ms forced (19 to 42), the first one 185 ms, 30 of it `readSelectionRange` inside the vendored CodeMirror and 16 `fitDocToolbarRow`, which measures the strip by design. **The check:** `l708.js`-style trace of the click and `openDocument(id)` at 390 px, forced `Layout` by top frame; a fix would memoise `fitDocToolbarRow` on the strip's width and item signature as `ocrFitDock` does, or fold the companion rows above. The OCR dock is the hardware row (blocked-hardware, plan general).
+- **L-world-class-354 (moved from LEDGER 2026-11-22, three measured attempts): boot long tasks at 4x CPU.** Attempt 1, 2026-11-14 (bootlongtasks.js, worst of 3 at 4x): 133 to 203 ms, the usage-ledger boot build fixed. Attempt 2, 2026-11-14 (median of 5 at 4x): per-run longest 126 to 116 ms. Attempt 3, 2026-11-21 (5 runs): paintUserMarks 65 to under 30 ms, then the numbers below. 1x CPU has none over 50 ms but a script-less style task (per-run longest 50, 0, 0, 0, 60 ms, 5 runs). At 4x the median per-run longest is 179 ms. Over 50: phone-shell timer forced style+layout 130 ms, app.js fetch.then 93, atlasWarmLook 66, firstClockPaint 52 (the Intl floor). Fixed on the way: usage-ledger built Settings at boot (151 to 186 ms gone), notes-list json 118 to 44, atlas eval 86 to 41, settings eval 61 to under 30, paintUserMarks 65 to under 30. Left: the owner-browser trace at the owner's notebook size, and the 4x residue above (bootlongtasks.js).
+- **L-world-class-810 (moved from LEDGER 2026-11-22): the status.js, notes-list.js and phone-shell.js splits by job.** Attempt 1 (L639, L698, CA batch): status.js 3,086 to 2,968, notes-list.js 3,622 to 3,578, phone-shell.js 2,390 to 2,334, with boot splits refused by BOOT_ELEMENTS 749. Attempt 2 (2026-11-22, notes-sidebar.js and later pieces): the numbers below, with the boot splits refused by the same cap. Lazy pieces are done: status.js 3,086 to 2,791, notes-list.js 3,622 to 3,435 (notes-sidebar.js 199), phone-shell.js 2,390 to 2,146 (measured 2026-11-22) (status-quick, status-embedding, notes-sync, notes-sidebar, app-reset). The rest are boot blocks (sidebar, rail, chip builders, openSheet, emblem, dock folding): they return values synchronously or run at load. A new boot script tag lifts index.html past BOOT_ELEMENTS 749 (tests/test_boot_diet3), and that cap is not raised, so these splits wait for a bundling step or a decision to merge boot files.
+- **L-graph-20 G29 (moved from LEDGER 2026-11-22, two measured attempts): the Graph tab return at 2,000 notes, 4x CPU.** The audit's 454 ms single long task does not reproduce: at 1x one task of 50 to 73 ms, at 4x six to eight of 112 to 312 ms over the next 1.2 s (PerformanceObserver, CDP Emulation.setCPUThrottlingRate; the CPU profile is native raster and `drawImage`, 3,349 of 5,000 ms idle, `gcDraw` 520 ms over about seven frames). Attempt 1: `gcFadeStep` counted a slow frame mid-fade as 16.7 ms; no change in the long tasks, reverted. Attempt 2: the panel refit that glided the old picture 25 px while the map was read again (then an instant fit snapped it back) is skipped, and the time slider no longer asks for a frame at an unchanged cut-off: tasks summed 1,270 and 1,364 ms before, 1,104 and 1,220 after. What is left is five or six full frames each from a real cause (the first fit's zoom events, the minimap frame, the redraw of the old picture on show), each 45 ms at 1x.
+- **L-graph-21 (moved from LEDGER 2026-11-22, two measured attempts): a slow second /insights/greeting pass on CI.** CI 137113015699 (2a67df011) measured 2.70 s on the second pass of `test_decorating_routes_do_not_wait_on_a_silent_backend`; CI d12b7bfbb leg 1 had `test_a_hung_model_never_holds_the_greeting` at 1.15 s call, 2.50 s teardown (the teardown joins the silent backend's models-list thread). Every wait on the route is bounded (`backend_hint.BUDGET` 0.15 s, `GREETING_WAIT` 0.5 s), so 2.70 s is time outside them. Attempt 1, 2026-11-22 (that test timed per path, serial, 6 busy CPU loops, 3 runs): second pass 16 to 22 ms. Attempt 2 (6 busy loops plus two fsync'd 64 MB dd loops, 4 runs, a stack dump on any greeting over 300 ms): 17 to 38 ms, no dump. Unloaded the first pass of `/support-bundle` once measured 2,670 ms while a Playwright run shared the box, then 70 to 97 ms: the runner, not the route. Next step if it recurs: the same 300 ms stack dump in CI.
 - **L690 device check: Windows memory cap.** Run a crafted document through the parse child on a real Windows machine and confirm the job object (`JOB_OBJECT_LIMIT_PROCESS_MEMORY`, `parse_guard._limit_memory_windows`) turns a huge allocation into the "too large to read" answer; only a fake ctypes was tested here.
-- **L695 (moved from LEDGER 2026-11-21, needs the owner):** a custom domain for the site, and the diagram dive that only Fable may run (opt-in by the owner, CLAUDE.md order 4). Sync, studio and pet are built (dec4ec1a5, 603ba7780, 3ef770475). From INBOX.md:1748 Q34, OPEN O54.
+- **L603, first interaction at 5,000 notes (needs the owner: the curtain's promise).** Measured 2026-11-22 (`budget-measure.js` boot, p50 of 4, four cores): 4,081 ms (runs 3,684 to 4,196), first paint 382. The splash goes at about 2,600 ms: `curtainShell` (shell-reminders.js) waits for `startApp`'s first tab, which waits for every page of `/entries` (five requests, 1,070 to 1,873 ms), and lifts at its 1,500 ms cap; the Notes click then takes 490 ms (long tasks 84, 177, 71). Two attempts measured: the remaining pages fetched in parallel by offset (783 to 983 ms in sequence, 697 to 1,084 in parallel: the server is CPU-bound), and the route's own cost (80 ms per 1,000 rows warm plus 18 ms to serialise, at most about 300 ms to win). The lever left is to lift the curtain after the first page and redraw the dashboard when the last lands, about 1 s sooner, but the page then fills in view, which INBOX 577's one-lift curtain was the owner's fix for. Owner call: lift early at large sizes, or keep the one lift. List paint (99 ms) and search (14 to 16 ms) at 5,000 notes are inside their caps.
+- **L619, perf with a real model and a phone boot (needs a real model and a phone).** The sandbox half is measured (2026-11-22, 2,000 seeded notes, load 2.3 to 2.5 rather than the 6 that skewed the audit): first paint 297 ms, first interaction 2,368 (cap 6,960), list paint 92 (cap 210), search 15 (cap 50); long-session listener growth (PF6) measured flat per redraw in L601. Left: the same four with a real model loaded (warm-up and filing beside the boot, `scratchpad/llama-dev.sh serve`), and a cold boot on a phone over LAN (`budget-measure.js` `boot` against the phone's browser).
+- **L-world-class-391, background art at 4x stays near 2 ms (two measured passes: L-world-class-111, then agent/bgart391 8a1d33ec2).** Allocation is fixed (constellation frame about 90 KB/s to under 1, microbes step 128 to 16, steady after a 25 s warmup). ms per frame at 4x, dark, median of 3 interleaved rounds: constellation 1.91 to 1.58, microbes 2.01 to 2.20 (noise 0.3 to 0.4), mesh 0.24 to 0.26. drawImage is about 1 ms of each frame (12 to 17 microseconds a call), the floor without changing the look. Left for the owner: a cheaper look at 4x-class devices, or accept 2 ms. GPU canvas and light theme unmeasured; `bgartcost.js` reads the closed-over `bgArtInstance` and counts its own rAF wrapper (about 150 KB/s).
 - **L827b, L828b, L829b, A 1.5B model does not plan, call Calculate or ask a one-option question: needs a larger model.** From L827, L828, L829 (real-model run 2026-11-21). Evidence: Qwen2.5-1.5B-Instruct Q4_K_M on llama-server: `test_a_model_plans_calculates_proposes_and_asks_without_a_dead_end` printed plan 0 of 2 sentences made a plan, calculate 0 of 2 called the tool (both ended in words), ask_user 0 of 2 called it, propose_act 1 of 1 ended in a card; `test_harness_evals` printed engine took 5 of 10 act sentences before the model, tool choice 3 of 10, finished 0 of 10, argument validity 3 of 5 (get_note ids). The Needle engine was not run (no Needle model here). Check: serve a 7B instruct GGUF (Qwen2.5-7B-Instruct Q4_K_M) with `scratchpad/llama-dev.sh serve`, then `TESSELLATE_EVALS_URL=... TESSELLATE_EVALS_MODEL=... pytest -m evals tests/test_chat_model_evals.py tests/test_harness_evals.py`; the bar is plan 2 of 2, calculate 2 of 2, ask_user 2 of 2 with one option drawn. Needs hardware with the memory for a 7B model.
 - **L160b, The noisy-question set needs a human-written set and a human rater.** From L160 (2026-11-21). Evidence: `tests/fixtures/composer/noise_741.json` grew from 85 to 119 questions, all 119 read as intended by `question_noise` (one real miss, btwn, betw and b/w, fixed); the 1.5B cannot grade its own noise and the set was written by the model that built the reader. Check: ask a person to type twenty questions as they would on a phone, add them to the fixture, run `pytest tests/test_question_noise.py`; a miss is a reader bug until shown otherwise.
 - **L-chat-11b, A reopened Ask answer that drops citation markers under a heading list: needs the owner's notebook.** From L-chat-11 (2026-11-21). Evidence: the fake-model reproduction in `tests/test_citation_after_heading.py` keeps the markers and the report came from a notebook that is not here, so the cause is unproven. Check: read the stored `grounding` and `raw_result_ids` of that answer from `/ask-history/{id}` and compare with a fresh `/chat/stream` of the same question; a stored answer with fewer marks than its `raw_result_ids` points at the reopen path.
@@ -4494,4 +4472,3 @@ Moved from LEDGER (the hub: finish, or BACKLOG with two measured attempts). Run 
 - **Board:** mapmorezoom (the More box 42px off the drawn wedge at zoom 100 and 115, both runs); toolgrid (448.72px, both); connlabel (button not shown, both); wbrail (history and present bars draw the card radius and 8px padding while the tool row and zoom are pills at 4px/6.4px: a design call, which shape a one-row bar on the board takes).
 - **Shell and notes:** verify1011 (206: the document AI panel not shown; 218: stepper radii 2.4 on 36px buttons); laptopfold (1093: 3 whole cards for 4); iphone1011 (notes foot 752; sheets with overscroll contain/auto; run 2 timed out at 300s); anchorsmotion (rowmenu and graph surfaces not found at 1440x900 and 1440x600); libtlscroll (table); graphcoldlayout (tree stored and checked, physics not dimmed).
 - **Companion:** companionsleeptab, locomotion, companionsmooth, perchall (16 window-bar perches while a panel is free), companionmenulow (5 of 54 menus), viewerpose (an arm 131 degrees from rest at 300 ms), atlasaura (1), atlasmoodfx (paints/s, above), and the measure exits companionacts, napgait, peekdown, viewerclash; companioneyes (masculine look, lie and hang with thinking: 2 of 16 pupil-edge samples outside the white, 17 cases, worst 0.13).
-- **L-world-class-106, needs the owner (devibecode programme after the shell pass, 2026-11-22):** 22.4 step 7 is the owner's review of the shell pass (HISTORY, "Devibecode programme, the shell pass"), and each next surface starts only after it. **Owner-review gate:** the owner reads that HISTORY section and the two shots, then says go (or names fixes) on this bullet; no session starts Notes before that. Then, in 22.4's order: Notes, Dashboard, Chat, Settings, Library, Documents, Graph, Whiteboard and maps, Timeline, Reminders, Help and the palette, the companion and Atlas, each through the same seven steps.

@@ -38,9 +38,9 @@ from datetime import date, datetime, timedelta
 
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_doings, composer_done, composer_frame, composer_threads, composer_lists, composer_money, composer_slots, composer_sum, composer_tables, glossary, question_noise, realise
-from tessellate.ai import composer_ages, composer_answer, composer_nth, composer_oneword, composer_property, composer_small, composer_ahead, composer_ask, composer_notime, composer_clean, composer_event_verdict, factgraph
-from tessellate.ai import composer_aliases, composer_assign, composer_chip_subject, composer_overview
-from tessellate.ai import composer_close, composer_entity, composer_jokes, composer_select
+from tessellate.ai import composer_ages, composer_answer, composer_nth, composer_oneword, composer_property, composer_small
+from tessellate.ai import composer_ahead, composer_ask, composer_notime, composer_clean, composer_event_verdict, factgraph
+from tessellate.ai import composer_aliases, composer_assign, composer_chip_subject, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
 from tessellate.ai import composer_credit, composer_each, composer_label, composer_refer, composer_tally
 from tessellate.ai.composer_lists import clean
 from tessellate.ai import recognise as recogniser, recognise_questions

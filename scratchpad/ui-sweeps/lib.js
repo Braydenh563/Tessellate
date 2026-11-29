@@ -295,8 +295,7 @@ async function routeBefore(ctx, page, dir = process.env.BEFORE_DIR) {
 async function setBuddy(page, kind) {
   if (!(await page.$('#avatar-buddy'))) {
     await page.click('#settings-btn');
-    // The control sits in a nested surface of the body, built by the app's own id lookup (`$`), not by the open alone.
-    await page.waitForFunction(() => !!$('avatar-buddy'), null, { timeout: 10000 });
+    await page.waitForSelector('#avatar-buddy', { state: 'attached', timeout: 10000 });
   }
   // On a fresh profile the control is in the page before its change handler is wired, so the first event can fall on nothing:
   // send it until the app's own preference holds the pick.

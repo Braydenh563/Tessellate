@@ -98,14 +98,13 @@ def test_one_note_needs_no_ids():
 def test_through_the_route_a_cited_sentence_is_grounded_and_the_id_is_gone(ai_client, fake_ollama, session):
     manager.create_entry(session, BOILER["content"])
     manager.create_entry(session, RADIATOR["content"])
-    # The brief now picks fewer sentences, so the boiler note is S1 (the mark names a note the similarity row did not).
     session.commit()
-    fake_ollama.librarian_reply = "Bleed the radiators when the boiler is serviced [S1]."
+    fake_ollama.librarian_reply = "Bleed the radiators when the boiler is serviced [S2]."
     body = {"question": "What do my notes say about the boiler service?", "use_tools": False}
     with ai_client.stream("POST", "/chat/stream", json=body) as response:
         events = [json.loads(line) for line in response.iter_lines() if line.strip()]
     sent = fake_ollama.chat_calls[-1][-1]["content"]
-    assert librarian.CITE_HEADER in sent and "[S1]" in sent
+    assert librarian.CITE_HEADER in sent and "[S2]" in sent
     answer = "".join(e["delta"] for e in events if e["type"] == "answer")
     assert "[S" not in answer
     rows = next(e for e in events if e["type"] == "grounding")["sentences"]

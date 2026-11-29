@@ -22,7 +22,7 @@ def _section() -> str:
 
 def test_edge_pan_runs_for_a_marquee_and_an_item_drag_only():
     body = _section()
-    assert "wbMarqueeEl && wbMarqueeStart && !wbMarqueeStart.pending" in body
+    assert "wbInitPointerState.wbMarqueeEl && wbInitPointerState.wbMarqueeStart && !wbInitPointerState.wbMarqueeStart.pending" in body
     # Not while the dragged item is over the delete target (INBOX 660): the
     # board scrolling under it would carry it off the target.
     assert "wbGesture && !wbGesture.cancelled && !wbGesture.overTrash && !wbEdgePan.turn" in body

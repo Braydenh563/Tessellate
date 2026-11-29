@@ -68,15 +68,15 @@ RATES: dict[str, float] = {
     "CNY": 7.19, "INR": 85.5, "SEK": 9.6, "NOK": 10.1, "DKK": 6.56, "SGD": 1.29, "HKD": 7.85, "MXN": 19.2,
     "BRL": 5.6, "ZAR": 17.9, "KRW": 1370.0, "PLN": 3.75,
 }
-#: The reader's table (Settings, Search and index; decision 43, L519): `{"date", "rates": {"EUR": 0.9}}`; USD stays 1.
+#: The table the reader set in Settings, Search and index (decision 43,
+#: L519), kept as this preference: `{"date": "2026-10-01", "rates": {"EUR":
+#: 0.9, ...}}`. A code it leaves out keeps the built-in rate; USD stays 1.
 RATES_PREFERENCE = "currency_rates"
-
-#: The person's own table over the built-in one; None reads the saved preference. Set by `configure_rates`.
-_SAVED: tuple[dict[str, float], date] | None = None
 
 
 def saved_rates(saved: object) -> tuple[dict[str, float], date]:
-    """The saved table over the built-in one, or the built-in one when nothing readable was saved."""
+    """The table to answer with: what was saved over the built-in one, or
+    the built-in one when nothing (or nothing readable) was saved."""
     if not isinstance(saved, dict):
         return RATES, RATES_DATE
     try:
@@ -91,29 +91,22 @@ def saved_rates(saved: object) -> tuple[dict[str, float], date]:
     return rates, when
 
 
+#: The table in use, laid over the built-in one; None is the built-in
+#: table and its date. Set by `configure_rates` when the notebook opens and
+#: whenever the table is saved or reset.
+_SAVED: tuple[dict[str, float], date] | None = None
+
+
 def configure_rates(saved: dict | None) -> None:
     """Take the `currency_rates` preference (`{"date", "rates"}`); anything unusable is the built-in table."""
     global _SAVED  # noqa: PLW0603
-    _SAVED = None
-    if not isinstance(saved, dict) or not saved.get("rates"):
-        return
-    try:
-        when = date.fromisoformat(str(saved.get("date")))
-    except ValueError:
-        return
-    _SAVED = ({**RATES, **{k: float(v) for k, v in saved["rates"].items()}, "USD": 1.0}, when)
+    got = saved_rates(saved)
+    _SAVED = None if got == (RATES, RATES_DATE) else got
 
 
 def current_rates() -> tuple[dict[str, float], date]:
-    """The table and date an answer reads: `configure_rates`' one, else the saved one, else the built-in one."""
-    if _SAVED:
-        return _SAVED
-    from tessellate.core import deps
-
-    config = deps.peek_config()
-    return saved_rates(config.get_preference(RATES_PREFERENCE, None) if config else None)
-
-
+    """The table an answer reads and the date it is said with."""
+    return _SAVED or (RATES, RATES_DATE)
 _CURRENCY_NAMES = recognise_units.CURRENCY_NAMES
 _MONEY_NAMES = "|".join(sorted((re.escape(n) for n in _CURRENCY_NAMES), key=len, reverse=True))
 def _compile_money() -> tuple:
@@ -157,7 +150,10 @@ _TRANSLATE = lazy_compile(r"^(?:translate|say) \S.* (?:in|into|to) (?:french|spa
 #: only quotes. One list of verbs and one of things made; a note, a reminder or
 #: a list is the app's own act and is never in it. "Outline" and "report"
 #: are left out: "give me an outline of the databases lecture" is read from the notes.
-GENERATIVE_VERBS = ("write", "draft", "compose", "generate", "create", "make", "produce", "prepare", "come up with", "put together", "build")
+GENERATIVE_VERBS = (
+    "write", "draft", "compose", "generate", "create", "make", "produce", "prepare", "come up with", "put together",
+    "build",
+)
 GENERATIVE_THINGS = (
     "essay", "poem", "story", "song", "lyrics", "speech", "toast", "joke", "haiku", "limerick", "paragraph", "intro", "introduction",
     "conclusion", "cover letter", "letter", "email", "e-mail", "message", "text message", "caption", "tweet", "bio", "blurb",
@@ -424,7 +420,8 @@ _SAID_OPS = (
 
 #: Numbers said in words ("twelve plus thirty", "one hundred and five"), up to
 #: the thousands: read as digits before the sum is (L-chat-22).
-_UNITS_WORDS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen " "sixteen seventeen eighteen nineteen").split()
+_UNITS_WORDS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+                "sixteen seventeen eighteen nineteen").split()
 _TENS_WORDS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
 _WORD_VALUE = {**{w: i for i, w in enumerate(_UNITS_WORDS)}, **{w: 20 + 10 * i for i, w in enumerate(_TENS_WORDS)}}
 _WORD = "(?:" + "|".join(sorted(_WORD_VALUE, key=len, reverse=True)) + ")"
@@ -975,7 +972,8 @@ def _answer_age(ask: _Ask) -> list[tuple] | None:
 def _answer_percent(ask: _Ask) -> list[tuple]:
     share, whole = _PERCENT.match(ask.text).groups()
     worked = arithmetic.evaluate(f"{share} / 100 * {whole.replace(',', '')}")
-    return [("computed", f"{share}% of {whole} is {arithmetic.spoken(worked)}."), ("computed", f"\nRead as {share} hundredths of {whole}.")]
+    return [("computed", f"{share}% of {whole} is {arithmetic.spoken(worked)}."),
+            ("computed", f"\nRead as {share} hundredths of {whole}.")]
 
 
 def _answer_chance(ask: _Ask) -> list[tuple] | None:
@@ -1009,7 +1007,7 @@ _ANSWERERS = {
     "percent": _answer_percent,
     "clock": lambda ask: _clock(ask.text, ask.now),
     "units": lambda ask: _convert(ask.text),
-    "currency": lambda ask: _currency(ask.text, *((ask.rates, ask.rates_date or RATES_DATE) if ask.rates else current_rates())),
+    "currency": lambda ask: _currency(ask.text, ask.rates or current_rates()[0], ask.rates_date or current_rates()[1]),
     "dates": lambda ask: _between_answer(*b) if (b := _between(ask.text, ask.now.date())) else _dates(ask.text, ask.now),
     "chance": _answer_chance,
     "translate": lambda ask: [("phrase", "utility_translate")],
@@ -1098,7 +1096,13 @@ def counts(text: str) -> dict:
     newline), and the reading time in minutes."""
     text = str(text or "")
     words = cjk.word_count(text)
-    return {"words": words, "chars": len(text), "lines": text.count("\n"), "minutes": words / READING_WPM, "read": reading_time(words)}
+    return {
+        "words": words,
+        "chars": len(text),
+        "lines": text.count("\n"),
+        "minutes": words / READING_WPM,
+        "read": reading_time(words),
+    }
 
 
 def reading_time(words: int) -> str:

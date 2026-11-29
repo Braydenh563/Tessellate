@@ -21,7 +21,7 @@ def test_the_engine_starts_from_the_remembered_state():
 
 
 def test_a_settled_status_is_remembered():
-    # The strip's code lives in the chat-web.js (split from chat.js).
+    # The strip's code lives in the lazy web-panel.js (moved out of chat.js).
     body = with_pieces("chat.js")
     refresh = body[body.index("async function refreshWebSearxngStrip()") :]
     assert 'prefs.setJSON("webEngine", webEngineInfo)' in refresh

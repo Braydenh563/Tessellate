@@ -18,9 +18,11 @@ from datetime import date
 import pytest
 from fastapi.testclient import TestClient
 
-from tessellate.ai import model_manager, spelling
+from tessellate.ai import model_manager, spelling, wiring
 from tessellate.core import deps, extras, jobs, taskhistory, vault
 from tests._surface_assets import inline_surfaces
+
+wiring.register()
 
 #: Loaded for what they register (the typed reader, the help topics), which a
 #: test that classifies a question without the chat route would otherwise miss.

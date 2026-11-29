@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from tests._js_scope import unwrapped
+from tests._css_paths import css08_text
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -57,7 +58,7 @@ console.log(JSON.stringify(r));""")
     assert out["masculine"]["el"][1] <= 5.5
 
 
-CSS = "".join((ROOT / "frontend/css" / n).read_text(encoding="utf-8") for n in ("08-consistency.css", "characters-lazy.css"))
+CSS = css08_text()
 AVATARS = (ROOT / "frontend/js/avatars.js").read_text(encoding="utf-8")
 #: The Atlas rig's cap is 200 degrees a second at its fastest (`ATLAS_RIG_MAX_SPEED`); an ease-in-out
 #: curve's fastest moment is 1.55 times its mean over a segment, so a generic face's arm keyframes
@@ -153,7 +154,7 @@ console.log(JSON.stringify(calls));""")
 def test_atlas_lids_hide_runs_with_the_arms_l175():
     """L175: the lids shut over 2.4s (18% to 82%) while the arms took 3.6s (33% to 67%), so the eyes were shut
     before the hands came up and open again before they came down."""
-    css = "".join((ROOT / "frontend/css" / n).read_text(encoding="utf-8") for n in ("08-consistency.css", "characters-lazy.css"))
+    css = css08_text()
     arms = re.search(r"\.nmb-arm-l \{ animation: nmb-hide-l ([\d.]+)s", css).group(1)
     lids = re.search(r"\.atl-layer-lids \{ animation: atl-lids-hide ([\d.]+)s", css).group(1)
     assert lids == arms == "3.6"
@@ -165,8 +166,9 @@ def test_atlas_lids_hide_runs_with_the_arms_l175():
 def test_every_endless_atlas_loop_holds_at_rest_l742():
     """L742 (owner: motion still pauses at rest): `.atl-lw-wisps`, `-wisps-back` and the two glints loop
     forever (atl-wisp-drift) but were missing from the is-calm hold, so her wisps drifted on at rest."""
-    css = "".join((ROOT / "frontend/css" / n).read_text(encoding="utf-8") for n in ("08-consistency.css", "characters-lazy.css"))
-    hold = re.search(r"\.atl-figure-box\.is-calm :is\((.*?)\) \{ animation-play-state: paused !important; \}", css, re.S).group(1)
+    css = css08_text()
+    #: The hold is the list avatars.js pauses a quarter at a time (`NMB_CALM_LOOPS`, L-world-class-390), not a CSS rule.
+    hold = re.search(r"const NMB_CALM_LOOPS = '(.*?)';", AVATARS).group(1)
     #: The rules that run the drift list one class each (a list `:is()` at the right is in Blink's slow bucket,
     #: tests/test_css_rule_buckets.py), a rule may sit over several lines of `& .x,` selectors.
     heads = re.findall(r"((?:&\s*\.[\w-]+,\s*)*&\s*\.[\w-]+)\s*\{ animation: atl-wisp-drift", css)

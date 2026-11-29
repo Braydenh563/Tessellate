@@ -56,6 +56,16 @@
   margin-inline: auto;
 }
 
+/* **A hairline accent edge on the focused page** (L-world-class-897, the owner):
+   the theme draws no ring on a focused editor (`&.cm-focused` is outline none,
+   documents-cm-theme.js), so a page read as a blank sheet whether or not it was
+   taking keys. The search field's recipe, one pixel of `--accent`, drawn inside
+   the box so no pane's overflow clips it. A code file keeps its caret and gutter. */
+.doc-editor .cm-editor.cm-focused:not(.doc-content-code) {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
 /* **A code file uses the pane's width** (INBOX 788; measured by the docsui
    agent and again by `codedocs.js`: a .py at 1440 drew 724px of a 1,090px
    pane, centred). Code has no reading measure: a line is as long as it is,

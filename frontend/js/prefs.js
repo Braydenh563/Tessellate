@@ -272,6 +272,7 @@ const secondTick = {
     }
   },
 };
+
 //: `fn` once `count` animation frames have passed: the first has painted what was just changed. The one frame loop for
 //: "after it has drawn" (tests/test_frontend_wake_sources.py counts them). **Here, with the first file both pages load**
 //: (ledger L744): the desk companion's page loads avatars.js and atlas.js, which call it after every mood change, but

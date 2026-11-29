@@ -142,7 +142,7 @@ function reminderDoneButton(item) {
         return;
       }
       button.disabled = false;
-      toast(voiceLine("failed", "complete that reminder. Press Done to try again"), "info");
+      toast(voiceLine("failed", "complete that reminder", "press Done to try again"), "info");
       return;
     }
     const said = rolled.done ? "Done" : `Done, next ${whenText(rolled.due_at)}`;

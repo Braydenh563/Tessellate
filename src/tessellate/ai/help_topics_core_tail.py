@@ -68,7 +68,8 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "A key picks each tool (Ctrl+Shift+B opens Boards & maps). "
-                "Tools: V or S select, H hand, K lasso, P pen, M highlighter, E eraser, B fill, L line, A arrow, R rectangle, O circle, G "
+                "Tools: V or S select, H hand, K lasso, P pen, M highlighter, E "
+                "eraser, B fill, L line, A arrow, R rectangle, O circle, G "
                 "triangle, D diamond, T text, N sticky note (Ctrl+Enter in one starts the next beside it), F frame, C connector (Shift+C "
                 "curved), I image, X delete. An arrow (A) or a line (L) that starts or ends on a shape, card or topic is a "
                 "connector bound to it and follows it when it moves. A drawn shape is selected and Select returns (not the pen). Shapes draw corner to corner (Shift: square, circle, 45 degree line, straight pen; Alt: centred). The Shapes flyout has more (star, cloud, cylinder and others). Moving around: the wheel "
@@ -1171,7 +1172,7 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "In a document's Live view (and a note's edit box), a formatted "
-                "phrase (bold, italic, code, strike through, a highlight, a link, "
+                "phrase (bold, italic, code, strike through, a highlight, a colour, superscript, subscript, underline, a link, "
                 "a wiki link, an equation) shows its markdown only while the caret "
                 "is in it or next to it, and the rest of the line stays rendered. "
                 "Every caret and selection counts. A heading, list or quote shows "
@@ -1270,7 +1271,8 @@ TAIL_TOPICS.extend(
                 "to-do list, quote, callout or code block, taking the old marker "
                 "off first. Select text and press the swap button on the selection "
                 "bar, press Turn into on a phone's formatting bar, or choose Turn "
-                "into in the palette (Ctrl+K). One Ctrl+Z puts the block back. A caret inside a code block is left alone. The / menu's Edit group tightens or "
+                "into in the palette (Ctrl+K). One Ctrl+Z puts the block back. A "
+                "caret inside a code block is left alone. The / menu's Edit group tightens or "
                 "summarises the selected words and continues a list, with no model; "
                 "Ctrl+Z puts the original back."
             ),
@@ -1447,10 +1449,10 @@ TAIL_TOPICS.extend(
             "body": (
                 "Click the map; the arrow keys move between notes, N steps "
                 "to the next connected note, Enter or Space opens one, + and - zoom, 0 fits the whole "
-                "map (Ctrl too), Shift and the arrows pan, Esc leaves. Drag a note to move it (it settles near the "
-                "drop); double-click to pin it, again to free. Hold Alt and drop one note onto another to link "
+                "map (Ctrl too), Shift and the arrows pan, Esc leaves. Drag a note to move it; "
+                "double-click to pin it, again to free. Hold Alt and drop one note onto another to link "
                 "them, double-click empty space to add a note (Private seals it; ? says more), hover a note for its dates, links "
-                "and properties, point at a line to light it and click it to see what it is, its reason and "
+                "and properties (Esc hides the card), point at a line to light it and click it to see what it is, its reason and "
                 "how sure, the two notes, and for a link Edit reason, Two-way (no arrow) and Remove, and "
                 "click a legend colour to hide that category. Shift and drag on empty map boxes notes, "
                 "and the selection bar can Pin, Unpin, Tag, Link together, Unlink (all undoable with Ctrl+Z) or make"
@@ -1511,10 +1513,10 @@ TAIL_TOPICS.extend(
                 "Show adds Tags (a node per tag), Attachments (a node per file or picture) and Unwritten links: each "
                 "[[name]] no note answers to is a faint node, and clicking it writes "
                 "that note, named in its heading, linked from every note that named "
-                "it. Display holds Labels, Label backgrounds (off draws names on a "
+                "it. Display holds Labels, Show details on hover (Esc hides it), Label backgrounds (off draws names on a "
                 "thin outline), Curved links, Cluster glow, Arrows (off at first: a "
-                "spark on each link, its tail toward the note that made it; pointing at a note sends a spark along "
-                "its links unless motion is reduced), Fit on view change, Text fade (how far out names stay on a big "
+                "spark on each link; pointing at a note sends a spark along "
+                "its links unless motion is reduced), Fit on view change, Text fade (how far out names show on a big "
                 "map) and Link thickness. Physics adds Link force, Length by "
                 "similarity and Group by category. In focus mode a Focus section sets "
                 "Depth (1 to 5 links) and Incoming, Outgoing and Neighbour links; "
@@ -1587,8 +1589,8 @@ TAIL_TOPICS.extend(
                 "menu and choose Compose into a draft: one document opens with a section per note, "
                 "oldest first, and a line naming the notes it came from. The notes stay as they are, "
                 "private notes are left out, and no AI is needed. Options, View, Layout, Map of meaning "
-                "places each note by what it means, so notes about the same thing sit together; "
-                "notes with no meaning data yet wait in a row at the bottom. In Similar notes, hover "
+                "places each note by what it means: closer is more alike, groups are named, faint lines "
+                "join near notes. With no search model it uses shared words. In Similar notes, hover "
                 "a note to see why it is offered: a shared tag, name or week, else similar in meaning."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
@@ -1766,7 +1768,8 @@ TAIL_TOPICS.extend(
                 "window is; press it for what fills it. When a long chat outgrows "
                 "the window, the oldest exchanges are left out of what the model "
                 "reads, and a line under the reply says how many. Compress in the "
-                "header summarises the earlier messages so the gist stays in view; a new chat (Ctrl+Shift+O) starts empty. Ask about your other things "
+                "header summarises the earlier messages so the gist stays in view; "
+                "a new chat (Ctrl+Shift+O) starts empty. Ask about your other things "
                 "the same way as notes: documents about the harbor, boards from "
                 "June, files named invoice, which documents mention the quay."
             ),

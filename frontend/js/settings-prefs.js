@@ -64,7 +64,6 @@ async function renderPrefs() {
   const savedLook = prefsCache.avatar_style || {};
   afterCharacters(() => setOwnNameMarkStyle(savedLook));
   SURFACES.fill("profile-look-parts", () => afterCharacters(mountProfileLook));
-  showCurrencyRates().catch(() => {});
   //: Like the chat dock's Length picker, these two save on change (`setPreference`), and the dock's picker is read again.
   SURFACES.fill("pref-answer-length", (el) => {
     el.value = prefsCache.response_mode;

@@ -21,6 +21,12 @@ def events_page(session: Session, row_id: int | None, entity_type: str, limit: i
     return list(session.scalars(query.order_by(AuditLog.id.desc()).limit(limit)))
 
 
+def delete_corrections(session: Session, ids: list[int]) -> None:
+    """Delete these `correction` events (and no other action sharing an id)."""
+    for row in session.scalars(select(AuditLog).where(AuditLog.id.in_(ids), AuditLog.action == "correction")):
+        session.delete(row)
+
+
 def not_private(query):  # noqa: ANN001, ANN201
     """Drop every event about a private note, and the vault's own.
 

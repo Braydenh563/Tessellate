@@ -1,6 +1,6 @@
 """A board's selection never outlives its items (wbdog-1026: Export > Selection threw after an undone paste)."""
 
-from tests._app_js import frontend_text
+from tests._app_js import carved_body, frontend_text
 import json
 import shutil
 import subprocess
@@ -46,5 +46,7 @@ def test_a_valid_selection_is_left_alone_and_costs_no_repaint():
 
 
 def test_every_render_prunes_first():
-    start = WB.index("function renderWhiteboard() {")
+    #: The host's first piece (L-whiteboard-78) opens with the prune.
+    start = WB.index("function renderWhiteboardPart1(")
     assert WB[start : start + 80].split("\n")[1].strip() == "wbPruneSelection();"
+    assert "renderWhiteboardPart1()" in carved_body(WB, "renderWhiteboard").split("renderWhiteboardPart2")[0]

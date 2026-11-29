@@ -11,9 +11,8 @@ transcriber: faster-whisper is not installed here (CLAUDE.md 4).
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import threading
+from pathlib import Path
 
 import pytest
 
@@ -295,10 +294,12 @@ def test_a_private_run_is_never_named_by_the_model_nor_reads_the_meeting_note(si
 
 
 def test_the_watcher_removes_the_plain_copy_during_a_long_step(signed_in, monkeypatch):
-    """Finding 3: a lock in the middle of one long step (a long whisper
-    segment) removes the plain copy at the watcher's next look, without the
-    step ending, and the run fails closed. Each look is a tick the test
-    gives, never a real sleep."""
+    """Finding 3: a door that shuts in the middle of one long step without a
+    lock (the idle timeout, which never waits: an explicit lock waits for the
+    step, `test_a_lock_waits_for_a_step_holding_the_plain_copy_then_removes_it`)
+    removes the plain copy at the watcher's next look, without the step
+    ending, and the run fails closed. Each look is a tick the test gives,
+    never a real sleep."""
     import queue
 
     client = signed_in
@@ -328,7 +329,8 @@ def test_the_watcher_removes_the_plain_copy_during_a_long_step(signed_in, monkey
     ticks.release()  # a look while the space is open: the copy stays
     looked.get(timeout=5)
     assert len(_left_in_tmp()) == 1
-    spacelock.close_all()
+    with spacelock._lock:
+        spacelock._opened.clear()  # the idle timeout: no hook has run yet
     ticks.release()
     looked.get(timeout=5)  # the look that saw the door shut has finished
     assert _left_in_tmp() == []
@@ -337,6 +339,61 @@ def test_the_watcher_removes_the_plain_copy_during_a_long_step(signed_in, monkey
     ticks.release()  # the watcher's last wait sees the block has ended
     assert seen == [[]]
     _failed_closed(recordings.transcription_of(rid), rid)
+
+
+def test_a_lock_waits_for_a_step_holding_the_plain_copy_then_removes_it(signed_in, monkeypatch):
+    """T28, owner 2026-11-29: an open handle reads the plain bytes after the
+    name is gone, so the lock must not answer while a step still holds the
+    copy open. It waits for that step, the run then fails closed at its next
+    check, and no plain file is left."""
+    client = signed_in
+    in_step, go_on, read_after = threading.Event(), threading.Event(), []
+
+    def holds_it_open(path, model_size="base"):
+        with open(path, "rb") as handle:
+            in_step.set()
+            go_on.wait(5)
+            read_after.append(handle.read())
+        yield SEGMENTS[0]
+        yield SEGMENTS[1]
+
+    monkeypatch.setattr(voice, "whisper_available", lambda: True)
+    monkeypatch.setattr(voice, "iter_segments", holds_it_open)
+    rid = _recording(client)
+    started = client.post(f"/recordings/{rid}/transcribe/start", headers=client.space)
+    assert started.status_code == 202, started.text
+    assert in_step.wait(5)
+    answered = []
+
+    def lock_it():  # named, not a lambda using close_for's None: CodeQL's implicit-None query timed out on it
+        spacelock.close_for(client.headers["X-Auth-Token"])
+        answered.append("locked")
+
+    locker = threading.Thread(target=lock_it)
+    locker.start()
+    locker.join(0.3)
+    assert locker.is_alive() and answered == []  # the step still holds the copy: the lock waits
+    go_on.set()
+    locker.join(5)
+    assert not locker.is_alive() and answered == ["locked"]
+    assert _left_in_tmp() == []  # gone by the time the lock answered
+    assert recordings.wait_transcription(rid, 5)
+    run = recordings.transcription_of(rid)
+    assert run["state"] == "failed" and run.get("error") == sealed_files.BACKGROUND_LOCKED_DETAIL
+    assert _raw_segments(rid) in (None, "", "[]")
+
+
+def test_the_idle_timeout_never_waits_inside_a_request(signed_in, monkeypatch):
+    """The idle timeout is found by `is_open`, which any request (an async
+    one too) may call: it marks the read shut and removes the copy, never waits."""
+    calls = []
+
+    def end_readers(tokens, wait=True):
+        calls.append(wait)
+
+    monkeypatch.setattr(sealed_files, "end_readers", end_readers)
+    sealed_files.end_readers_now(["t"])
+    assert calls == [False]
 
 
 def test_a_sealed_recording_outside_a_private_space_is_refused_up_front(signed_in, monkeypatch):
@@ -405,12 +462,24 @@ def test_signing_out_mid_run_fails_it_closed(signed_in, monkeypatch):
     client = signed_in
     token = client.headers["X-Auth-Token"]
 
+    answered = []
+
     def sign_out():
-        got = client.post("/auth/lock")
-        assert got.status_code == 200, got.text
-        assert not vault.is_granted(token)
+        # From another thread, as a person's request is: the sign-out waits for
+        # this step to let go of the plain copy (T28), so the step cannot wait for it.
+        def press():
+            answered.append(client.post("/auth/lock").status_code)
+
+        signer = threading.Thread(target=press)
+        signer.start()
+        signer.join(0.2)
+        answered.append(signer)
 
     rid, run, pulled = _three_lines_shut_after_one(client, monkeypatch, sign_out)
+    signer = next(a for a in answered if isinstance(a, threading.Thread))
+    signer.join(5)
+    assert 200 in answered
+    assert not vault.is_granted(token)
     assert pulled == [0, 1]
     _failed_closed(run, rid)
 
@@ -646,3 +715,157 @@ def test_the_idle_timeout_drops_the_tokens_a_read_was_handed(signed_in, monkeypa
     clock[0] += spacelock.idle_minutes() * 60 + 1
     spacelock.open_for("another-session")
     assert docreader._HANDED == {}
+
+
+def _wav() -> bytes:
+    import io
+    import wave
+
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(8000)
+        out.writeframes(SECRET * 40)
+    return buf.getvalue()
+
+
+def test_a_generated_recording_in_a_private_space_is_written_sealed_670(signed_in):
+    from tessellate.core import recording_make
+    from tessellate.core.database import Recording
+
+    client = signed_in
+    wav = _wav()
+    space = client.space["X-Workspace-ID"]
+    token = client.headers["X-Auth-Token"]
+    with vault.request_scope(token):
+        who = vault.requester()
+    assert who == token
+    rid = recording_make.save_generated("brief", wav, [], derived="brief", workspace=space, token=who)
+    with deps.get_db().session() as db:
+        row = db.get(Recording, rid)
+        path = recordings.path_of(row)
+    assert sealed_files.is_sealed(path)
+    assert SECRET * 40 not in path.read_bytes()
+    with vault.request_scope(token):
+        assert sealed_files.read(path) == wav
+
+
+def test_a_generated_recording_for_a_closed_private_space_is_refused_670(signed_in):
+    from tessellate.core import recording_make
+
+    space = signed_in.space["X-Workspace-ID"]
+    spacelock.close_all()
+    before = sorted(p.name for p in recordings.directory().glob("*"))
+    with pytest.raises(sealed_files.SealedLocked):
+        recording_make.save_generated("brief", _wav(), [], derived="brief", workspace=space, token=None)
+    assert sorted(p.name for p in recordings.directory().glob("*")) == before
+
+
+def test_an_imported_attachment_for_a_private_space_is_written_sealed_670(signed_in):
+    from types import SimpleNamespace
+
+    from tessellate.entry import export_folder
+
+    client = signed_in
+    space = client.space["X-Workspace-ID"]
+    token = client.headers["X-Auth-Token"]
+    uploads = deps.get_config().uploads_dir
+    note = SimpleNamespace(record={"attachments": [{"file": "a.txt", "filename": "a.txt"}]}, files={"a.txt": SECRET})
+    entry = SimpleNamespace(id=1, workspace_id=space)
+    with vault.request_scope(token), deps.get_db().session() as db:
+        export_folder._write_attachments(db, entry, note, uploads)
+        db.rollback()
+        stored = [p for p in uploads.iterdir() if p.is_file() and sealed_files.is_sealed(p)]
+        assert len(stored) == 1
+        assert SECRET not in stored[0].read_bytes()
+        assert sealed_files.read(stored[0]) == SECRET
+    spacelock.close_all()
+    again = SimpleNamespace(record=note.record, files=note.files)
+    with deps.get_db().session() as db, pytest.raises(sealed_files.SealedLocked):
+        export_folder._write_attachments(db, entry, again, uploads)
+
+
+def test_a_private_space_live_caption_spool_is_sealed_and_still_becomes_a_wav_670(signed_in):
+    import wave
+
+    from tessellate.ai import captions
+
+    client = signed_in
+    token = client.headers["X-Auth-Token"]
+    pcm = (b"\x10\x27" * 800) + SECRET
+    pcm = pcm[: len(pcm) // 2 * 2]
+    spool = recordings.directory() / "captions-670.pcm"
+    session = captions.Session(keep_audio=True, sealed=True, spool=spool)
+    with vault.request_scope(token):
+        session._hear(pcm)
+        session._hear(pcm)
+        assert sealed_files.is_sealed(spool)
+        assert SECRET not in spool.read_bytes()
+        dest = recordings.directory() / "captions-670.wav"
+        size, _peaks = session.write_wav(dest)
+        with wave.open(str(dest), "rb") as got:
+            assert got.readframes(got.getnframes()) == pcm + pcm
+    session.discard_audio()
+    dest.unlink(missing_ok=True)
+    assert not spool.exists()
+
+
+def test_a_shut_door_drops_the_caption_audio_instead_of_writing_it_plain_670(signed_in):
+    from tessellate.ai import captions
+
+    spool = recordings.directory() / "captions-670b.pcm"
+    session = captions.Session(keep_audio=True, sealed=True, spool=spool)
+    spacelock.close_all()
+    session._hear(b"\x10\x27" * 400)
+    assert session.spool is None and not session.keep_audio
+    assert not spool.exists()
+
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24 + SECRET
+
+
+def _private_picture(client, monkeypatch):
+    from tessellate.core import ocr
+
+    seen = []
+    monkeypatch.setattr(ocr, "extract_text", lambda path, choice="": (seen.append(Path(path).read_bytes()), "locker 4715")[1])
+    queued = []
+    monkeypatch.setattr(ocr, "extract_in_background", lambda uid, path, handed=None: queued.append((uid, path, handed)))
+    made = client.post("/media/upload", files={"file": ("p.png", PNG, "image/png")}, data={"direct": "true"}, headers=client.space)
+    assert made.status_code == 200, made.text
+    return made.json()["id"], seen, queued
+
+
+def test_a_private_space_picture_is_read_by_tesseract_as_the_session_671(signed_in, monkeypatch):
+    from tessellate.core import ocr
+    from tessellate.core.database import MediaUpload
+
+    client = signed_in
+    uid, seen, queued = _private_picture(client, monkeypatch)
+    assert len(queued) == 1 and queued[0][2][0] == client.headers["X-Auth-Token"]
+    _uid, path, handed = queued[0]
+    assert sealed_files.is_sealed(path)
+    ocr.extract_and_store(uid, path, None, handed)
+    assert seen == [PNG]  # Tesseract saw the plain bytes, from a temp copy
+    assert _left_in_tmp() == []
+    with deps.get_db().session() as db:
+        assert not db.get(MediaUpload, uid).ocr_text  # sealed text reads empty with no key
+        with vault.request_scope(client.headers["X-Auth-Token"]):
+            assert db.get(MediaUpload, uid).ocr_text == "locker 4715"
+
+
+def test_a_private_space_picture_is_not_read_once_the_door_shuts_671(signed_in, monkeypatch):
+    from tessellate.core import ocr
+    from tessellate.core.database import MediaUpload
+
+    client = signed_in
+    uid, seen, queued = _private_picture(client, monkeypatch)
+    _uid, path, handed = queued[0]
+    spacelock.close_all()
+    ocr.extract_and_store(uid, path, None, handed)
+    assert seen == []
+    assert _left_in_tmp() == []
+    client.post("/private-spaces/unlock", json={"secret": PASSWORD})
+    with deps.get_db().session() as db, vault.request_scope(client.headers["X-Auth-Token"]):
+        assert not db.get(MediaUpload, uid).ocr_text

@@ -51,7 +51,8 @@ from tessellate.core.logbuffer import safe_value
 from tessellate.entry import manager, private_space
 from tessellate.search import chunks as search_chunks
 from tessellate.search import search_manager
-from tessellate.repo import memberships, notes as notes_repo
+from tessellate.repo import memberships
+from tessellate.repo import notes as notes_repo
 from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attached_documents, _attached_files, _attached_media_files, _attached_notes, _files_on, _grounding_candidates, _note_dates, _time_words
 from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamRequest, _Turn, take_up_offer, _apply_open, _apply_scope, _chat_model_sees_images, _check_refs, _composed, _event, _image_caption_context, _in_full, _meta_event, _nothing_open, _resolve_chat_images, _resolve_mode, _resolve_persona, _resolve_skill
 from tessellate.api.chat_pool import _Found, _NoteCtx, _chat_payload, _composer_reads, _document_row, _frame_matches, _glossary, _holds_read_text, _in_window, _keep_window, _note_content, _or_empty_notebook, _records_beside, _slips_put_right, _whole_pool, _widened, _with_each_side, _with_holders, _with_neighbours, _with_records, _window_documents, _with_sources
@@ -974,6 +975,7 @@ def _no_notes_line(req: _StreamRequest, ollama_running: bool) -> str:
         return librarian.NO_RESULTS_MESSAGE
 
     from tessellate.ai.tools._common import _visible
+
     first, last = notes_repo.created_span(req.session, _visible())
     return composer_empty.empty_window(
         planned.window_phrase,

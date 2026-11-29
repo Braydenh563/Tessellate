@@ -15,11 +15,12 @@ from pathlib import Path
 from tessellate.ai import (
     composer,
     composer_ahead,
-    composer_ask, composer_frame, composer_property,
+    composer_ask,
+    composer_frame,
+    composer_property,
     filed_name,
     realise,
-    recognise as recogniser,
-    recognise_questions,
+    recognise as recogniser, recognise_questions,
     when as when_words,
 )
 from tessellate.ai.composer_lists import PREFIX as _LIST_PREFIX, clean

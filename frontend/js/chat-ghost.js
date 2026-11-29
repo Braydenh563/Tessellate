@@ -91,7 +91,7 @@
     chatGhost.el = document.createElement("span");
     chatGhost.el.className = "search-suggest-ghost chat-ghost hidden";
     chatGhost.el.setAttribute("aria-hidden", "true");
-    (input.closest("dialog, [role=dialog], .capture-card") || document.body).append(chatGhost.el);
+    (input.closest("dialog, .capture-card") || document.body).append(chatGhost.el);
     if (input.dataset.ghostWired) return chatGhostPlace();
     input.dataset.ghostWired = "1";
     //: A box that is not the open one has no ghost to place, so its listeners ignore it.

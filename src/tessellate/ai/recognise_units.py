@@ -232,13 +232,8 @@ COUNTED_UNITS = frozenset(
 )
 
 
-#: Plural-looking words that are not things counted: "10 miles across", "2 less".
-_NOT_THINGS = frozenset("less always perhaps towards afterwards sometimes besides yours ours theirs hers its is was this has as".split())
-
-
 def counted_noun(word: str) -> bool:
     """Whether the word after a number names things counted: a known one, or a plural of more than three letters."""
-    plural = word.endswith("s") and len(word) > 3 and not word.endswith(("ss", "us", "is")) and word not in _NOT_THINGS
-    if word not in COUNTED_UNITS and not plural:
+    if word not in COUNTED_UNITS and not (word.endswith("s") and len(word) > 3 and word not in ("is", "was", "this", "has", "as", "less")):
         return False
     return word not in ("am", "pm", "st", "nd", "rd", "th") and word not in _COUNT_TIME

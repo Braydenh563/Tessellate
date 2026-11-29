@@ -734,6 +734,8 @@ function selectFaceText(option, resync) {
   return short && NARROW_FACE.matches ? short : option.textContent.trim();
 }
 
+//: Its opener's arrow keys do nothing as a row of an open menu (Notes, Sort and view): the menu's arrows walk
+//: past it (navigation.js), and opening here too left its list up, orphaned, once Escape closed the menu (L-world-class-875).
 function enhanceSelect(select) {
   if (!select || select.hasAttribute(SELECT_ENHANCED)) return;
   // A multi-select is a different control with different semantics, and
@@ -962,7 +964,7 @@ function enhanceSelect(select) {
   //: APG select-only combobox: ↓ and ↑ on the closed button open the list on the chosen row (Enter and Space already do, as a click).
   opener.addEventListener("keydown", (event) => {
     if ((event.key !== "ArrowDown" && event.key !== "ArrowUp") || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (!menu.classList.contains("hidden")) return;
+    if (!menu.classList.contains("hidden") || opener.closest(".doc-dock-menu-list, [role='menu']")) return;
     event.preventDefault();
     opener.click();
   });
@@ -1200,6 +1202,9 @@ function watchForSelects() {
     for (const record of records) {
       for (const node of record.addedNodes) {
         if (node.nodeType !== 1) continue;
+        //: The shell `enhanceSelect` itself puts in, and the option rows it fills: nothing in them to enhance, yet each was four
+        //: more queries here (69 of the 231 ms of Appearance's first visit at 4x CPU, L-world-class-621).
+        if (node.classList.contains("select-shell") || node.closest(".select-shell")) continue;
         if (node.tagName === "SELECT") enhanceSelect(node);
         else enhanceAllSelects(node);
         //: A date or time field drawn after boot (the document properties

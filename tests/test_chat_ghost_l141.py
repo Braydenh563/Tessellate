@@ -52,6 +52,6 @@ def test_the_quick_note_and_capture_card_complete_inside_their_own_surface():
     ghost inside #capture-card, both under the box and not covered; Tab took the word in both)."""
     for box in ("#chat-input", "#quick-note-text", "#capture-card-body", ".capture-bar-input"):
         assert box in SRC.split("CHAT_GHOST_BOXES =", 1)[1].split(";", 1)[0]
-    assert 'input.closest("dialog, [role=dialog], .capture-card") || document.body' in SRC
+    assert 'input.closest("dialog, .capture-card") || document.body' in SRC
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert 'id="quick-note-text"' in html and html.index('<sheet-host id="quick-note"') < html.index('id="quick-note-text"')
+    assert 'id="quick-note-text"' in html and html.index("<sheet-host id=\"quick-note\"") < html.index('id="quick-note-text"')

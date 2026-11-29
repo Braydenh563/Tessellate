@@ -40,7 +40,8 @@ MID_TOPICS.extend(
                 "until you add it, rather than guessing. In Quick note a day is an "
                 "offer of a reminder on the note, used when pressed or when the note "
                 "starts \"remind me\". On the Timeline, Enter turns a window into the "
-                "From and To range and keeps the other words as the search. It all works with no AI model."
+                "From and To range and keeps the other words as the search. It all "
+                "works with no AI model."
             ),
             "badge": {"label": "Reminders", "tab": "reminders"},
         },
@@ -162,14 +163,15 @@ MID_TOPICS.extend(
             "body": (
                 "The Chats list beside the chat shows your latest saved chats. "
                 "The search box above it finds a chat by its title or by anything "
-                "said in it. The sort and group button beside it sorts by Recent, "
+                "said in it and lists up to 32 matches. The sort and group button beside it sorts by Recent, "
                 "Oldest, Name or Most messages, groups by day, week or folder, and "
                 "keeps pinned chats first; the choice is kept. Each chat's menu "
                 "renames, pins, files it in a folder (Move to folder), archives or deletes it. In "
                 "Chat, say sort my chats by name, group my chats by "
                 "week, rename the chat about Paris to Trip plans, pin the chat "
                 "about Paris or move the chat about Paris to the folder Trips; "
-                "each waits for Confirm and has Undo. All in Library opens every chat."
+                "each waits for Confirm and has Undo. All in Library opens every chat. "
+                "The agent can also list chats sorted or grouped, or run the Tidy my chats skill."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -187,7 +189,8 @@ MID_TOPICS.extend(
                 "it ends. Edit puts a waiting message back in the box, and the x "
                 "removes it. Stop ends the reply and keeps the list: nothing sends by "
                 "itself, so press Send to run the waiting messages in order, with "
-                "what you typed last. What you are typing stays in the box while the list sends."
+                "what you typed last. What you are typing stays in the box while "
+                "the list sends."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -210,7 +213,8 @@ MID_TOPICS.extend(
                 "document, Open mind map, Open file); Escape closes the preview and "
                 "returns to the card. The Attach panel's Files tab lists both files "
                 "you uploaded in the Library and files attached to notes, and "
-                "anything you drag in from the tray is already ticked there; untick a row to take it off."
+                "anything you drag in from the tray is already ticked there; "
+                "untick a row to take it off."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -427,7 +431,8 @@ MID_TOPICS.extend(
                 "Remove, Not these never asks about a pair again, and the "
                 "count after a name shows its notes. A category chip on a note opens "
                 "Show notes in the category, Move to another category and Manage "
-                "categories; dragging a note's category label onto another category moves it too."
+                "categories; dragging a note's category label onto another "
+                "category moves it too."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -449,10 +454,12 @@ MID_TOPICS.extend(
                 "Says now); with a model on, the model judges each pair. In Ask, "
                 "the clock button answers from your notes as they were on a day "
                 "you pick, by date or by sliding back through the days, and Back to now returns to today; its notes are grouped by the month each version was written. It also says who "
-                "filed the note and how sure, and a change made by an AI tool names the model "
+                "filed the note "
+                "and how sure, and a change made by an AI tool names the model "
                 "that made it. When the same note or document is edited in two "
                 "windows, a save over text changed elsewhere is refused and you "
-                "choose: keep your version, take the other one, or compare the two first."
+                "choose: keep your version, take the other one, or compare the "
+                "two first."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -553,7 +560,8 @@ MID_TOPICS.extend(
                 "link back. Sort by newest, oldest, title or By site, which groups "
                 "links under their site in folds you can close, and view the shelf "
                 "as a List or as Cards. Details opens a card: icon, title, "
-                "site, two lines of the page, the note, and Show page text, a reading column with find. With "
+                "site, two lines of the page, the note, and Show page text, a "
+                "reading column with find. With "
                 "the web on (Settings, Web search) a save fetches the page for its "
                 "icon, excerpt and text, and Refresh fetches again; with it off "
                 "nothing is requested. Icon and colour, in a link's menu or its card, picks an icon "
@@ -620,7 +628,8 @@ MID_TOPICS.extend(
                 "opens the note, and a click opens the image viewer. Atlas "
                 "shows one only when seeing it answers or shows the point; ask "
                 "for the picture (show me the sketch) and a cited note's "
-                "picture appears even without the token. At most three figures an answer; reopening the chat "
+                "picture appears even without the token. At most three figures "
+                "an answer; reopening the chat "
                 "draws them again."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
@@ -734,7 +743,8 @@ MID_TOPICS.extend(
                 "says that is all your notes hold. When one word means two "
                 "things in your notes (python the code, python the snake), "
                 "the answer takes the newer and offers one chip for the other. A "
-                "question the answer itself suggests (ask me \"...\") joins them as a button that asks it."
+                "question the answer itself suggests (ask me \"...\") joins "
+                "them as a button that asks it."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -754,7 +764,8 @@ MID_TOPICS.extend(
                 "Next: are questions to ask. In Chat and the popup agent "
                 "the time ends it, the model being named in the answer's head, "
                 "where Copy and the reply's other actions sit at the end. "
-                "Each chip opens its part below, one at a time. Why this answer opens the lines that "
+                "Each chip opens its part below, one at a time. "
+                "Why this answer opens the lines that "
                 "made it, each with the seconds since you asked: what the "
                 "question was read as, what was searched and how many notes "
                 "matched, who wrote it (Atlas from your notes with no model, "
@@ -773,7 +784,8 @@ MID_TOPICS.extend(
                 "the notes like it right under that card; press it again to close. "
                 "Once you have narrowed to a thread or opened a note's "
                 "neighbours, a trail above the cards (Answer, thread, note) "
-                "shows where you are: its arrow, a step on it or the browser's Back goes back one step."
+                "shows where you are: its arrow, a step on it or the "
+                "browser's Back goes back one step."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -881,7 +893,8 @@ MID_TOPICS.extend(
                 "and its Install opens that Packages row. With no engine and no "
                 "model the menu offers RapidOCR first (about 60 MB, nothing else "
                 "to install), then Tesseract, each with its own Install, and Read "
-                "says why it cannot read yet. The workspace remembers the reader you chose."
+                "says why it cannot read yet. The workspace remembers "
+                "the reader you chose."
             ),
             "badge": {"label": "Packages", "section": "extras"},
         },
@@ -905,7 +918,8 @@ MID_TOPICS.extend(
                 "note says something else about the same thing (\"my address is "
                 "now ...\"), the answer comes from the newer one and one line says "
                 "what the older said; and a note that says how long it holds "
-                "(\"until June\") gets a line once that time has passed, saying it may be out of date."
+                "(\"until June\") gets a line once that time has passed, saying "
+                "it may be out of date."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -957,7 +971,8 @@ MID_TOPICS.extend(
                 "Appearance (which closes Settings and leaves the panel). The tab row "
                 "under its head (a glyph on each tab, and a count on Theme) jumps to "
                 "Theme, Colour, Text, Layout, Background art "
-                "or Motion, and the panel opens on the last one you used. Peek, in the head, fades "
+                "or Motion, and the panel opens on the last one you used. Peek, in "
+                "the head, fades "
                 "the panel so you can judge a colour on the app behind it. A changed "
                 "setting shows a small arrow that puts it back to its default. Drag "
                 "its head to move it, to a screen edge to dock it, the corner to "
@@ -985,7 +1000,8 @@ MID_TOPICS.extend(
                 "and on a phone you hold a card until it lifts, then move it. The sort then reads "
                 "Custom order. Drop it where it started, or press Escape, and nothing "
                 "changes. The toast has Undo. In Custom order a line above the list and the "
-                "card's menu say how to move a card. From the keyboard, focus a card and press "
+                "card's menu say how to move a card. "
+                "From the keyboard, focus a card and press "
                 "Alt+Up or Alt+Down to move it one place, or choose Move up or Move "
                 "down in its menu (on a phone too). To copy a card, focus it and "
                 "press Ctrl+C (Cmd+C on a Mac), or choose Copy card in its menu: a toast "
@@ -998,7 +1014,8 @@ MID_TOPICS.extend(
                 "letting go. Drop a note on a category or, once the space switcher opens, on a "
                 "space, to file it (with Undo). "
                 "Chat sources and diagrams carry too (a diagram writes ![[Title]]). "
-                "The tray in the status bar holds cards across pages: drop one on it (held over, it opens) "
+                "The tray in the status bar holds cards across pages: "
+                "drop one on it (held over, it opens) "
                 "or choose Add to tray, then drag cards out or click "
                 "one to paste it where you typed, or attach it to the chat or open it. "
                 "In a long card menu a row "
@@ -1046,7 +1063,8 @@ MID_TOPICS.extend(
                 "its buttons, help, more, minimise, Close. The minus "
                 "button beside Close (or Shift and Escape) minimises a panel: it "
                 "keeps what you typed and waits as a small pill above the chat box "
-                "(or the status bar), bottom left; the pill brings it back and its x closes it. From the "
+                "(or the status bar), bottom left; the pill brings it back and its "
+                "x closes it. From the "
                 "keyboard, Tab to the corner mark (Move or resize this panel): the "
                 "arrow keys move the panel 16 pixels, Shift and an arrow key "
                 "resize it, and Home resets it. On a phone or any touch screen "
@@ -1399,6 +1417,31 @@ MID_TOPICS.extend(
                 "It runs on this computer and works offline."
             ),
             "badge": {"label": "Library", "tab": "library"},
+        },
+        {
+            "id": "searxng",  # this and sign-in: Settings popovers with no Guide topic (L-world-class-781)
+            "keywords": ("searxng", "install searxng", "run searxng", "start searxng", "self-hosted search", "let tessellate run searxng", "search engine on my computer"),
+            "body": (
+                "Settings, Web search, SearXNG: the recommended way to search. It is a self-hosted search "
+                "engine the app installs and runs for you in one click, with no Docker, account or setup of "
+                "your own. It gives better results than scraping DuckDuckGo, cannot be rate-limited the way "
+                "scraping can, and the query never leaves your own network. It has to be on this computer or "
+                "your own network: the app never sends searches to somebody else's instance, and the one it "
+                "runs for you listens on 127.0.0.1 only."
+            ),
+            "badge": {"label": "Web search", "section": "websearch"},
+        },
+        {
+            "id": "sign-in",
+            "keywords": ("signing in", "sign in", "password when the app opens", "ask for a password", "open without a password", "skip the password", "no password on open"),
+            "body": (
+                "Settings, Account & security, Signing in. Ask for a password when the app opens is on by "
+                "default. Turned off, the app opens on this computer without asking; another device on your "
+                "network still needs the password, and so do private notes, which stay encrypted and ask for "
+                "it when you open one. Turning it off asks for your current password. The app is single-user: "
+                "one notebook, one password; for a separate notebook, run it with another data folder."
+            ),
+            "badge": {"label": "Account & security", "section": "account"},
         },
     ]
 )

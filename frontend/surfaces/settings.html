@@ -762,37 +762,37 @@
               </div>
             </div>
             </div>
-
-            <!-- Currency rates (CHAT_PLAN decision 43): the table "50 usd in eur"
-                 reads, dated, in the person's hands. One rate per line in a
-                 textarea; the date is said with every answer. -->
-            <div class="settings-group" id="currency-rates-group">
-              <div class="row space-between help-head">
+            <!-- Decision 43 (L519): the currency table the calculator and Chat
+                 answer with, dated and set by hand, never fetched. Filled and
+                 saved by `loadCurrencyRates` / `saveCurrencyRates` (settings.js). -->
+            <div id="currency-rates-group" class="settings-group flash-target">
+              <div class="row help-head">
                 <h3>Currency rates</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="currency-rates-help" aria-controls="currency-rates-help" aria-expanded="false"
-                  title="About the currency rates" aria-label="About the currency rates">
+                  title="About currency rates" aria-label="About currency rates">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
               </div>
-              <div class="help-body hidden" id="currency-rates-help" role="dialog" aria-label="About the currency rates">
-                <p>Conversions between currencies use this table and say its date, for example "at the rates from 1 October".
-                  Nothing is fetched. Each line is a code and how many units of it make one US dollar. Codes you leave out keep their built-in rate.
-                  Reset to the built-in table puts back the rates this version shipped with.</p>
+              <div class="help-body hidden" id="currency-rates-help" role="dialog" aria-label="About currency rates">
+                <p>
+                  Currency answers in Chat and the calculator use this table,
+                  never a rate fetched from the internet, and say its date.
+                  One currency per line: its code and how many of it make one
+                  US dollar. A currency left out keeps the built-in rate.
+                </p>
               </div>
               <div class="row">
-                <label for="currency-rates-date" class="muted">Rates from</label>
+                <label for="currency-rates-date" class="muted">Rates as of</label>
                 <input id="currency-rates-date" type="date">
               </div>
-              <div class="row">
-                <label for="currency-rates-text" class="muted">Units per US dollar</label>
-                <textarea id="currency-rates-text" rows="8" spellcheck="false" autocomplete="off"></textarea>
-              </div>
+              <label for="currency-rates-text" class="muted">Per US dollar, one per line</label>
+              <textarea id="currency-rates-text" rows="6" spellcheck="false"></textarea>
               <div class="row">
                 <button id="currency-rates-save" class="ghost small" type="button">Save rates</button>
-                <button id="currency-rates-reset" class="ghost small" type="button">Reset to the built-in table</button>
-                <span id="currency-rates-status" class="muted" role="status"></span>
+                <button id="currency-rates-reset" class="ghost small" type="button">Use the built-in table</button>
               </div>
+              <p id="currency-rates-status" class="status" role="status"></p>
             </div>
           </template>
           </section>
@@ -1601,6 +1601,22 @@
                   the box, and stops at once when you press Revoke. Each row
                   says when that app last used it.
                 </p>
+                <p>
+                  Categories and Tags limit a link to notes filed in those
+                  categories or carrying those tags: the app cannot search,
+                  list, read, follow a connection to or change any other note,
+                  and a note it adds must be filed inside. Leave both empty for
+                  the whole notebook.
+                </p>
+                <p>
+                  An app such as claude.ai can sign in with OAuth instead of a
+                  pasted token: give it the address /mcp on this app and it
+                  opens a page that waits. The sign-in appears below under
+                  Waiting to sign in with a short code; check the code matches
+                  and press Approve on this computer. The notes and changes
+                  ticked above apply to it, and it is listed and revoked like
+                  any other link. Nothing is sent anywhere else.
+                </p>
               </div>
               <label class="check-row">
                 <input type="checkbox" id="pref-mcp-writes">
@@ -1620,6 +1636,16 @@
                 <input id="mcp-client-name" type="text" maxlength="60" placeholder="Claude Desktop">
                 <button type="button" id="mcp-client-create" class="ghost small"><i class="ph ph-link ph-lead" aria-hidden="true"></i> Make a link</button>
               </div>
+              <!-- L-world-class-560: a link reaches only these notes (core/mcp_scope.py). -->
+              <p class="muted">Only these notes, or leave both empty for the whole notebook.</p>
+              <div class="row field-row">
+                <label for="mcp-client-cats" class="muted">Categories</label>
+                <input id="mcp-client-cats" type="text" maxlength="400" placeholder="Work, Reading">
+              </div>
+              <div class="row field-row">
+                <label for="mcp-client-tags" class="muted">Tags</label>
+                <input id="mcp-client-tags" type="text" maxlength="400" placeholder="travel">
+              </div>
               <label class="check-row">
                 <input type="checkbox" id="mcp-client-writes">
                 <span>This app can add and change notes
@@ -1633,6 +1659,9 @@
                 </div>
               </div>
               <ul id="mcp-client-list" class="entry-list" aria-label="Apps with a link"></ul>
+              <!-- OAuth sign-ins waiting for this computer's approval (routes_mcp_oauth.py). -->
+              <p id="mcp-oauth-head" class="muted hidden">Waiting to sign in. Approve gives the app the notes and changes chosen above.</p>
+              <ul id="mcp-oauth-list" class="entry-list" aria-label="Waiting to sign in"></ul>
             </div>
           </template>
           </section>

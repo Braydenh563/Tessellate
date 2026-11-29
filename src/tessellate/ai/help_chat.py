@@ -52,7 +52,7 @@ from collections.abc import Iterator
 from tessellate.core import clock
 from tessellate import SUPPORT_EMAIL
 from tessellate.ai.provider import ProviderError
-from tessellate.ai import AI_NAME, act_registry, guide_lead, guide_titles, help_title_keywords, help_words, presets, variants, guide_outside
+from tessellate.ai import AI_NAME, act_registry, guide_lead, guide_outside, guide_titles, help_title_keywords, help_words, presets, variants
 from tessellate.ai.guide_lead import help_sentences  # the sentence cutter, a leaf with the lead rules (G5)
 from tessellate.ai.help_topics_core import HELP_TOPICS  # the table, moved out whole (AI23)
 from tessellate.ai.help_images import image_for  # the manual's few pictures (L-world-class-785)
@@ -294,7 +294,8 @@ _KEYWORDS_REMOVE_GUIDE: dict[str, tuple[str, ...]] = {
 for _topic in HELP_TOPICS:
     _drop = set(_KEYWORDS_REMOVE_GUIDE.get(_topic["id"], ()))
     _topic["keywords"] = tuple(k for k in _topic["keywords"] if k not in _drop) + tuple(
-        k for k in (*_KEYWORDS_ADD_GUIDE.get(_topic["id"], ()), *help_title_keywords.BY_TITLE.get(_topic["id"], ())) if k not in _topic["keywords"]
+        k for k in (*_KEYWORDS_ADD_GUIDE.get(_topic["id"], ()), *help_title_keywords.BY_TITLE.get(_topic["id"], ()))
+        if k not in _topic["keywords"]
     )
 
 
@@ -319,8 +320,7 @@ _WORD = re.compile(r"[a-z0-9]+")
 _TYPO_MIN = 5
 
 #: How many topics each keyword belongs to, for the rarity weight below.
-#: Every word the topics' keywords use: what a word the English list does not
-#: hold is read as (`help_words.forgive`).
+#: Every word the topics' keywords use: what a word the English list does not hold is read as (`help_words.forgive`).
 _KEYWORD_WORDS = frozenset(w for t in HELP_TOPICS for k in t["keywords"] for w in _WORD.findall(k.lower()) if len(w) >= 4)
 _KEYWORD_TOPICS: dict[str, int] = Counter(k for t in HELP_TOPICS for k in set(t["keywords"]))
 
