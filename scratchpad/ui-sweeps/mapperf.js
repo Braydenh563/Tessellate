@@ -464,6 +464,28 @@ const r1 = (x) => Math.round(x * 10) / 10;
     check(`${n}: the board carries link sketches for the second drag`, madeLinks >= links,
       `${madeLinks} sketches`);
     const linked = await branchDrag();
+    // L-mindmap-28: a link a drag or drop redraws is the line a render draws.
+    const apart = await page.evaluate(async () => {
+      // A fetched state hands back the server's placeholder height, and a zoomed-in view culls most topics.
+      for (const o of wbState.objects) if (o.kind === "topic") o.height = 120;
+      d3.select(document.getElementById("whiteboard-container")).call(wbZoom.scaleTo, 1);
+      await new Promise((r) => setTimeout(r, 400));
+      renderWhiteboardNow();
+      const pick = () => new Map([...document.querySelectorAll(".sketch-group .sketch-path")].map((p) => [p.parentNode.dataset.id, p.getAttribute("d")]));
+      const drawn = pick();
+      wbClearMapNodeSizeCache();
+      for (const o of wbState.objects) if (o.kind === "topic") wbUpdateLinkedSketches(o.id);
+      const redrawn = pick();
+      let worst = 0, off = 0;
+      for (const [id, d] of drawn) {
+        if (redrawn.get(id) === d) continue;
+        off++;
+        const a = d.match(/-?\d+(\.\d+)?/g).map(Number), b = redrawn.get(id).match(/-?\d+(\.\d+)?/g).map(Number);
+        for (let i = 0; i < Math.min(a.length, b.length); i++) worst = Math.max(worst, Math.abs(a[i] - b[i]));
+      }
+      return { off, worst: Math.round(worst * 10) / 10, total: drawn.size };
+    });
+    check(`${n}: a redrawn link is the line a render draws`, apart.worst < 1, `${apart.off} of ${apart.total} differ, worst ${apart.worst} units`);
     check(`${n}: both branch drags moved the branch they grabbed`,
       plain.moved > 50 && linked.moved > 50,
       `${plain.moved} board units without links, ${linked.moved} with, branches of ${plain.size} and ${linked.size}`);
