@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Style cost of the sheet (L-ui-modernisation-207): measured at 4x CPU, the Notes tab click is 77 to 134 ms with style recalculation 34 to 48 ms and all selector matching 33 ms, `:has(` 3 ms of it; the sheet is not the cause, no CSS changed. Sweep: scratchpad/ui-sweeps/selstats207.js.
 - Interaction budgets (budgets.spec.js): the runner's trace is off for the file, as in tab-budgets and map-budgets; with it on the Atlas idle spec read +140, +192, +174 ms/s over off here and about +105 (median of 12) without. The cap stays 120; the cost itself is L-ui-modernisation-201.
 - Tab CPU budget: the runner's trace snapshot added a 60 to 70 ms task to each repeat visit at 2.5x throttle (library 54 to 61 ms with it, 34 without); the spec reads with the trace off, as the map budgets do. No cap moved.
 - Evals: each tool row carries its round and the name called, and a skill fixture's report lists what every round of every step called (a refused call marked), beside failed_step.
