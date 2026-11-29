@@ -18,6 +18,7 @@ because they are made from the note's text.
 
 from __future__ import annotations
 
+from bisect import bisect_left
 from functools import lru_cache
 
 from tessellate.core.lazyre import lazy_compile
@@ -99,26 +100,36 @@ def _wordlist_path(name: str = "en.txt"):  # noqa: ANN202
 
 
 @lru_cache(maxsize=1)
-def _english_all() -> frozenset:
+def _english_all() -> tuple[str, ...]:
     """The general English list (Brief 104, INBOX 895: "insanely" read as
     "in sanely", "expansive" as "expensive"): every alphabetic word of four
-    letters or more. Shorter entries are left out on purpose: the list holds
-    "nd", "ny" and "od" as abbreviations, which are the owner's slips for
+    letters or more, sorted. Shorter entries are left out on purpose: the list
+    holds "nd", "ny" and "od" as abbreviations, which are the owner's slips for
     "and", "any" and "of". Empty when the list is missing (the speller then
     runs on its own lists, as before)."""
-    #: Prefiltered by `wordlist/build.sh` (`en4.txt`): filtering 93k lines here was a third of a cold load
-    #: that CI ran at 67 ms against the 50 ms cap.
+    #: Prefiltered and sorted by `wordlist/build.sh` (`en4.txt`), and kept a sorted tuple, not a set: search
+    #: asks one word at a time (`is_english`, by bisection), and hashing 91k words was most of a cold load that
+    #: CI ran at 67 ms against the 50 ms cap. The dialect lists build their set (`_english_set`) when first asked.
     path = _wordlist_path("en4.txt")
     if path is None:
-        return frozenset()
+        return ()
     with open(path, encoding="utf-8") as handle:
-        return frozenset(handle.read().split())
+        return tuple(handle.read().split())
+
+
+@lru_cache(maxsize=1)
+def _english_set() -> frozenset:
+    """`_english_all` as a set, for the spelling pairs and the dialect lists, which test words by the thousand."""
+    return frozenset(_english_all())
 
 
 def is_english(word: str) -> bool:
     """`word` (four letters or more) is in the shipped English list; a word of
     fewer letters, or with the list missing, is never claimed (VC8)."""
-    return word.lower() in _english_all()
+    words = _english_all()
+    low = word.lower()
+    at = bisect_left(words, low)
+    return at < len(words) and words[at] == low
 
 
 #: A UK spelling and its US one, by the rule that made the pair: (uk, us, rule). `rule` is the
@@ -152,7 +163,7 @@ def _pair_for(word: str, words: frozenset):
 
 @lru_cache(maxsize=1)
 def _spelling_pairs() -> tuple[tuple[str, str, object], ...]:
-    words = _english_all()
+    words = _english_set()
     out: list[tuple[str, str, object]] = []
     for word in sorted(words):
         if len(word) < _MIN or word in _NOT_PAIRS:
@@ -183,7 +194,7 @@ def english(variant: str = "all") -> frozenset:
     and America's -ize, anything else ("all", "off", "auto") the whole list. The same stock either
     way: a word the two countries share is in both, and a US form Britain also writes
     ("practice", "program") stays in the British list."""
-    words = _english_all()
+    words = _english_set()
     if variant == "us":
         return words - {uk for uk, _us, _rule in _spelling_pairs() if uk not in _BOTH_COUNTRIES}
     if variant in _FAMILY_UK:

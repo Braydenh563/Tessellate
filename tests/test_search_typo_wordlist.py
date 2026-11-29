@@ -102,3 +102,4 @@ def test_the_four_letter_list_is_the_editor_list_filtered():
     whole = (folder / "en.txt").read_text(encoding="utf-8").split()
     four = (folder / "en4.txt").read_text(encoding="utf-8").split()
     assert four == [w for w in whole if len(w) >= 4 and w.isalpha() and w.isascii()]
+    assert four == sorted(four), "`variants.is_english` bisects it"

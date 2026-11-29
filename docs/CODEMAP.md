@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9155, frontend ids 2868, CSS sections 528, backend routes 742, backend modules 11702, test files 3145, tests 24344, plan headings 700, app scripts 32, boot scripts 41, script files 415.
+Counts: frontend functions 9155, frontend ids 2868, CSS sections 528, backend routes 742, backend modules 11703, test files 3145, tests 24344, plan headings 700, app scripts 32, boot scripts 41, script files 415.
 
 ## Frontend functions (9155)
 
@@ -15466,7 +15466,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (11702)
+## Backend modules (11703)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -22957,25 +22957,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `slots_missing` | src/tessellate/ai/validate.py:240 |
 | `source_check` | src/tessellate/ai/validate.py:72 |
 
-### src/tessellate/ai/variants.py (15)
+### src/tessellate/ai/variants.py (16)
 
 | Name | File:line |
 |---|---|
-| `_english_all` | src/tessellate/ai/variants.py:102 |
-| `_irregular_siblings` | src/tessellate/ai/variants.py:270 |
-| `_others` | src/tessellate/ai/variants.py:229 |
-| `_pair_for` | src/tessellate/ai/variants.py:138 |
-| `_spelling_pairs` | src/tessellate/ai/variants.py:154 |
-| `_us_forms` | src/tessellate/ai/variants.py:67 |
-| `_wordlist_path` | src/tessellate/ai/variants.py:83 |
-| `canonical` | src/tessellate/ai/variants.py:241 |
-| `english` | src/tessellate/ai/variants.py:180 |
-| `forms` | src/tessellate/ai/variants.py:247 |
-| `fts_group` | src/tessellate/ai/variants.py:282 |
-| `is_english` | src/tessellate/ai/variants.py:118 |
-| `pairs` | src/tessellate/ai/variants.py:215 |
-| `short_english` | src/tessellate/ai/variants.py:201 |
-| `variant_of_lang` | src/tessellate/ai/variants.py:170 |
+| `_english_all` | src/tessellate/ai/variants.py:103 |
+| `_english_set` | src/tessellate/ai/variants.py:121 |
+| `_irregular_siblings` | src/tessellate/ai/variants.py:281 |
+| `_others` | src/tessellate/ai/variants.py:240 |
+| `_pair_for` | src/tessellate/ai/variants.py:149 |
+| `_spelling_pairs` | src/tessellate/ai/variants.py:165 |
+| `_us_forms` | src/tessellate/ai/variants.py:68 |
+| `_wordlist_path` | src/tessellate/ai/variants.py:84 |
+| `canonical` | src/tessellate/ai/variants.py:252 |
+| `english` | src/tessellate/ai/variants.py:191 |
+| `forms` | src/tessellate/ai/variants.py:258 |
+| `fts_group` | src/tessellate/ai/variants.py:293 |
+| `is_english` | src/tessellate/ai/variants.py:126 |
+| `pairs` | src/tessellate/ai/variants.py:226 |
+| `short_english` | src/tessellate/ai/variants.py:212 |
+| `variant_of_lang` | src/tessellate/ai/variants.py:181 |
 
 ### src/tessellate/ai/verdicts.py (7)
 
