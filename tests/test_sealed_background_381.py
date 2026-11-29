@@ -820,3 +820,52 @@ def test_a_shut_door_drops_the_caption_audio_instead_of_writing_it_plain_670(sig
     session._hear(b"\x10\x27" * 400)
     assert session.spool is None and not session.keep_audio
     assert not spool.exists()
+
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24 + SECRET
+
+
+def _private_picture(client, monkeypatch):
+    from tessellate.core import ocr
+
+    seen = []
+    monkeypatch.setattr(ocr, "extract_text", lambda path, choice="": (seen.append(Path(path).read_bytes()), "locker 4715")[1])
+    queued = []
+    monkeypatch.setattr(ocr, "extract_in_background", lambda uid, path, handed=None: queued.append((uid, path, handed)))
+    made = client.post("/media/upload", files={"file": ("p.png", PNG, "image/png")}, data={"direct": "true"}, headers=client.space)
+    assert made.status_code == 200, made.text
+    return made.json()["id"], seen, queued
+
+
+def test_a_private_space_picture_is_read_by_tesseract_as_the_session_671(signed_in, monkeypatch):
+    from tessellate.core import ocr
+    from tessellate.core.database import MediaUpload
+
+    client = signed_in
+    uid, seen, queued = _private_picture(client, monkeypatch)
+    assert len(queued) == 1 and queued[0][2][0] == client.headers["X-Auth-Token"]
+    _uid, path, handed = queued[0]
+    assert sealed_files.is_sealed(path)
+    ocr.extract_and_store(uid, path, None, handed)
+    assert seen == [PNG]  # Tesseract saw the plain bytes, from a temp copy
+    assert _left_in_tmp() == []
+    with deps.get_db().session() as db:
+        assert not db.get(MediaUpload, uid).ocr_text  # sealed text reads empty with no key
+        with vault.request_scope(client.headers["X-Auth-Token"]):
+            assert db.get(MediaUpload, uid).ocr_text == "locker 4715"
+
+
+def test_a_private_space_picture_is_not_read_once_the_door_shuts_671(signed_in, monkeypatch):
+    from tessellate.core import ocr
+    from tessellate.core.database import MediaUpload
+
+    client = signed_in
+    uid, seen, queued = _private_picture(client, monkeypatch)
+    _uid, path, handed = queued[0]
+    spacelock.close_all()
+    ocr.extract_and_store(uid, path, None, handed)
+    assert seen == []
+    assert _left_in_tmp() == []
+    client.post("/private-spaces/unlock", json={"secret": PASSWORD})
+    with deps.get_db().session() as db, vault.request_scope(client.headers["X-Auth-Token"]):
+        assert not db.get(MediaUpload, uid).ocr_text
