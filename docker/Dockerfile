@@ -16,19 +16,22 @@ COPY requirements.txt pyproject.toml ./
 # image filters it out; the embedder build keeps it.
 RUN python -m venv /venv \
  && if [ "$WITH_EMBEDDER" = "1" ]; then \
-      /venv/bin/pip install -r requirements.txt; \
+      /venv/bin/pip install --no-cache-dir -r requirements.txt; \
     else \
       grep -vE '^(fastembed|pytest|httpx)' requirements.txt > /tmp/req.txt \
-      && /venv/bin/pip install -r /tmp/req.txt; \
+      && /venv/bin/pip install --no-cache-dir -r /tmp/req.txt; \
     fi
 COPY src ./src
 COPY frontend ./frontend
 COPY migrations ./migrations
 COPY alembic.ini ./
-# The licence and the third-party notices go with every copy (L-general-3).
+# The AGPL text and the bundled parts' notices travel with the code they cover
+# (L-general-3): a copy of the image is a copy of the program. README.md is
+# the readme pyproject names, which the editable install reads.
 COPY LICENSE ./
+COPY README.md ./
 COPY docs/THIRD_PARTY.md ./
-RUN /venv/bin/pip install --no-deps -e .
+RUN /venv/bin/pip install --no-cache-dir --no-deps -e .
 
 FROM python:3.13-slim
 # Image builds also stamp the commit for /health (L-general-6).

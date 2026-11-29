@@ -144,11 +144,10 @@ tag, with its description taken from `CHANGELOG.md`'s matching section.
 **3. `build-windows-installer`** (about 10 to 15 minutes, on `windows-latest`),
 after the release exists:
 
-- Installs a trimmed dependency set, deliberately **without** `fastembed` (ONNX
-  Runtime, about 60 MB), which replaced torch and `sentence-transformers` as the
-  embedding engine. Settings, Packages treats it as an optional post-install,
-  like voice dictation, and that download in the base installer would
-  contradict that.
+- Installs a trimmed dependency set, deliberately **without** fastembed and
+  ONNX Runtime (about 60 MB, search by meaning). Settings, Packages treats those
+  as an optional post-install, like voice dictation; `tessellate.spec` excludes
+  them, and torch and sentence-transformers (the engine before), by name.
 - Runs PyInstaller against `packaging/windows/tessellate.spec`. It is a onedir
   build: a onefile build would re-extract itself on every launch, a poor fit for
   an app meant to open like a normal desktop app.
@@ -245,7 +244,5 @@ This project is `0.x` while it stabilises (see the README's status line and
   how existing features behave.
 - **Minor** (`0.3.0` to `0.4.0`): new features and meaningful behaviour changes,
   the normal case for most releases at this stage.
-- The criteria for `1.0` are the milestone table in `docs/ROADMAP.md` ("The road
-  to 1.0"): each release is a gate of measured exit criteria. Reaching the last
-  row is still a decision the owner takes deliberately, not a rule to follow
-  automatically.
+- The criterion for `1.0` is written: the gates in `docs/ROADMAP.md`, "The road
+  to 1.0: milestones with exit criteria". A build passes them or it does not.

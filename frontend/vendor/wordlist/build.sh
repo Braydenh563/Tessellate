@@ -44,4 +44,8 @@ words = [w.strip() for w in open(sys.argv[1], encoding="utf-8") if w.strip()]
 keep = {w.lower() for w in words if not w.endswith("'s")}
 print("\n".join(sorted(keep)))
 PY
+# en4.txt: the words of four ASCII letters or more, which the server's general
+# list reads (`variants._english_all`): prefiltered here, its cold load is the
+# set alone, 13 ms rather than 22 ms (CI ran it at 67 ms against a 50 ms cap).
+grep -E '^[a-z]{4,}$' en.txt > en4.txt
 echo "wrote $(wc -l < en.txt) words, $(du -h en.txt | cut -f1)"

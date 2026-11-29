@@ -37,9 +37,10 @@ import re
 from pathlib import Path
 
 from tessellate.core.lazyre import lazy_compile
+from tessellate.data import LazyTable
 from collections import Counter
 
-from tessellate.ai import act_registry, composer_aboutme, repair_turn, spelling, typo_context
+from tessellate.ai import act_registry, composer_aboutme, repair_turn, spelling, typo_context, variants
 from tessellate.ai.spelling import distance  # noqa: F401 - re-exported: the speller owns it, so the two modules do not import each other
 
 # --- 1. slang and text-speak ----------------------------------------------------
@@ -47,240 +48,28 @@ from tessellate.ai.spelling import distance  # noqa: F401 - re-exported: the spe
 #: Every entry a word people type for a longer one. Only words that are never
 #: anything else in a question: "4" and "2" (numbers in "4 weeks"), "ill",
 #: "sat", "sun", "mar" and "may" are left out on purpose.
-SLANG: dict[str, str] = {
-    # Pronouns, verbs, small words.
-    "u": "you", "ya": "you", "yu": "you", "ur": "your", "urs": "yours", "r": "are", "y": "why",
-    "yall": "you all", "y'all": "you all", "da": "the", "teh": "the", "dat": "that", "dis": "this",
-    "cn": "can", "hv": "have", "hav": "have", "shld": "should", "shud": "should", "cld": "could",
-    "cud": "could", "wld": "would", "wud": "would", "mny": "many", "meny": "many", "mch": "much",
-    "mor": "more", "lng": "long", "oftn": "often", "wy": "why", "btwn": "between", "betw": "between",
-    "shw": "show", "kno": "know", "knw": "know", "ne": "any", "evry": "every", "abt": "about", "bout": "about", "abour": "about", "b4": "before", "w/": "with",
-    "w/o": "without", "thru": "through", "tho": "though", "altho": "although", "bc": "because",
-    "b/c": "because", "cuz": "because", "coz": "because", "cos": "because", "bcuz": "because",
-    "becuz": "because", "v": "very", "rly": "really", "rlly": "really", "prolly": "probably",
-    "prob": "probably", "def": "definitely", "deffo": "definitely", "obvs": "obviously",
-    "obv": "obviously", "obvi": "obviously", "srsly": "seriously", "lil": "little", "ne1": "anyone",
-    "any1": "anyone", "some1": "someone", "every1": "everyone", "no1": "no one", "sum1": "someone",
-    # Question words.
-    "wat's": "what's", "wat": "what", "wot": "what", "wut": "what", "wht": "what", "wha": "what", "whut": "what",
-    "whn": "when", "wen": "when", "wn": "when", "hw": "how", "hu": "who", "wher": "where",
-    "whr": "where", "wer": "where", "whats": "what is", "wats": "what is", "hows": "how is",
-    "wheres": "where is", "whens": "when is", "whos": "who is", "whys": "why is",
-    "wym": "what do you mean", "yk": "you know", "wdym": "what do you mean", "wbu": "what about you",
-    "hbu": "how about you",
-    # Contractions typed without the apostrophe.
-    "im": "I am", "ive": "I have", "dont": "do not", "didnt": "did not", "doesnt": "does not",
-    "cant": "cannot", "wont": "will not", "isnt": "is not", "wasnt": "was not", "arent": "are not",
-    "werent": "were not", "havent": "have not", "hasnt": "has not", "hadnt": "had not",
-    "shouldnt": "should not", "couldnt": "could not", "wouldnt": "would not", "youre": "you are",
-    "theyre": "they are", "thats": "that is", "theres": "there is", "aint": "is not",
-    # Spoken run-togethers.
-    "gonna": "going to", "wanna": "want to", "gotta": "got to", "kinda": "kind of",
-    "sorta": "sort of", "lemme": "let me", "gimme": "give me", "dunno": "do not know",
-    "tryna": "trying to", "outta": "out of", "lotta": "lot of", "whatcha": "what are you",
-    "gotcha": "got it", "wassup": "what is up",
-    # Abbreviations of a phrase.
-    "idk": "I do not know", "idc": "I do not care", "imo": "in my opinion", "imho": "in my opinion",
-    "tbh": "to be honest", "tbf": "to be fair", "ngl": "not going to lie", "rn": "right now",
-    "atm": "at the moment", "nvm": "never mind", "fyi": "for your information", "btw": "by the way",
-    "asap": "as soon as possible", "jk": "just kidding", "irl": "in real life",
-    "iirc": "if I remember correctly", "afaik": "as far as I know", "tldr": "in short",
-    "tl;dr": "in short", "ofc": "of course", "eta": "expected time", "smth": "something",
-    "sth": "something", "smthn": "something", "smthng": "something", "pls": "please",
-    "plz": "please", "plss": "please", "pleez": "please", "plox": "please",
-    # Time.
-    "2day": "today", "2nite": "tonight", "tonite": "tonight", "2moro": "tomorrow",
-    "2morrow": "tomorrow", "tmrw": "tomorrow", "tmr": "tomorrow", "tmw": "tomorrow",
-    "tmrow": "tomorrow", "2mrw": "tomorrow", "yday": "yesterday", "ystd": "yesterday",
-    "wk": "week", "wks": "weeks", "wkend": "weekend", "wknd": "weekend", "yr": "year",
-    "yrs": "years", "hr": "hour", "hrs": "hours", "mins": "minutes", "secs": "seconds",
-    "l8r": "later", "l8": "late", "nxt": "next", "lst": "last", "prev": "previous",
-    "mon": "Monday", "tue": "Tuesday", "tues": "Tuesday", "weds": "Wednesday", "thu": "Thursday",
-    "thur": "Thursday", "thurs": "Thursday", "fri": "Friday", "feb": "February", "apr": "April",
-    "aug": "August", "sept": "September", "oct": "October", "nov": "November", "dec": "December",
-    "xmas": "Christmas", "bday": "birthday", "b-day": "birthday", "til": "till",
-    # Things.
-    "msg": "message", "msgs": "messages", "txt": "text", "pic": "picture", "pics": "pictures",
-    "vid": "video", "vids": "videos", "info": "information", "appt": "appointment",
-    "appts": "appointments", "mtg": "meeting", "mtgs": "meetings", "mgr": "manager",
-    "dept": "department", "govt": "government", "hmwk": "homework", "ppl": "people",
-    "peeps": "people", "bf": "boyfriend", "gf": "girlfriend", "bff": "best friend",
-    "fam": "family", "sis": "sister", "convo": "conversation", "fave": "favourite",
-    "fav": "favourite", "uni": "university", "pwd": "password", "pw": "password",
-    "addr": "address", "num": "number", "nums": "numbers", "qty": "quantity", "amt": "amount",
-    "approx": "approximately", "est": "estimated", "avg": "average", "dr": "doctor",
-    "docs": "documents", "ref": "reference",
-    "luv": "love", "gud": "good", "gr8": "great", "h8": "hate", "m8": "mate", "ez": "easy",
-    "kewl": "cool", "pressie": "present", "brekkie": "breakfast", "sarnie": "sandwich",
-}
+def _with_common_misspellings(own: object) -> dict:
+    """Wikipedia's 3892 common misspellings first, then this app's own table, so an own entry wins."""
+    pairs = json.loads((Path(__file__).parent / "data" / "common_misspellings.json").read_text(encoding="utf-8"))["pairs"]
+    return {**pairs, **dict(own)}
 
-#: The second slang table (2026-10-06, the owner: "expand its vocabulary"): common
-#: misspellings of everyday words, dropped-letter forms and text-speak for time,
-#: money, work, study, health, travel, home, people, feelings, tasks and places.
-#: Same rule as above: only forms that are never anything else in a question.
-SLANG.update({
-    #: "mu" is "my" one key over (the owner's "what have i writtne about mu uni classes").
-    "mu": "my",
-    "hte": "the", "adn": "and", "nad": "and", "taht": "that", "waht": "what", "wich": "which",
-    "whihc": "which", "wihch": "which", "whcih": "which", "becasue": "because", "becuase": "because",
-    "beacuse": "because", "bcoz": "because", "thier": "their", "yer": "your", "recieve": "receive",
-    "definately": "definitely", "definatly": "definitely", "seperate": "separate", "occured": "occurred",
-    "untill": "until", "wierd": "weird", "alot": "a lot", "alrite": "all right", "abit": "a bit",
-    "atleast": "at least", "infront": "in front", "incase": "in case", "aswell": "as well", "aslo": "also",
-    "thnk": "think", "thng": "thing", "thngs": "things", "evrything": "everything",
-    "evrythng": "everything", "evryone": "everyone", "evryday": "every day", "anythng": "anything",
-    "nothng": "nothing", "nthng": "nothing", "sumthin": "something", "somthing": "something",
-    "somethin": "something", "anythin": "anything", "nuthin": "nothing", "nothin": "nothing",
-    "doin": "doing", "goin": "going", "gettin": "getting", "lookin": "looking", "thinkin": "thinking",
-    "wonderin": "wondering", "tryin": "trying", "askin": "asking", "talkin": "talking", "sayin": "saying",
-    "meetin": "meeting", "bookin": "booking", "writin": "writing", "waitin": "waiting", "havin": "having",
-    "makin": "making", "takin": "taking", "comin": "coming", "leavin": "leaving", "coulda": "could have",
-    "shoulda": "should have", "woulda": "would have", "musta": "must have", "mighta": "might have",
-    "hafta": "have to", "oughta": "ought to", "supposta": "supposed to", "useta": "used to",
-    "finna": "going to", "boutta": "about to", "cuppa": "cup of", "whatchu": "what are you",
-    "watcha": "what are you", "dontcha": "do not you", "betcha": "bet you", "letme": "let me",
-    "gimmie": "give me", "wouldve": "would have", "couldve": "could have", "shouldve": "should have",
-    "mustve": "must have", "mightve": "might have", "weve": "we have", "theyve": "they have",
-    "youve": "you have", "youll": "you will", "theyll": "they will", "whatll": "what will",
-    "itll": "it will", "thatll": "that will", "itd": "it would", "thatd": "that would",
-    "mustnt": "must not", "neednt": "need not", "dosnt": "does not", "dosent": "does not",
-    "dident": "did not", "wudnt": "would not", "cudnt": "could not", "shudnt": "should not",
-    "havnt": "have not", "cnt": "cannot", "dnt": "do not", "whatre": "what are", "tdy": "today",
-    "tday": "today", "tmmrw": "tomorrow", "tomorow": "tomorrow", "tommorow": "tomorrow",
-    "thrity": "thirty", "thirtey": "thirty", "thirthy": "thirty", "fiften": "fifteen", "fithteen": "fifteen",
-    "twnty": "twenty", "tomorro": "tomorrow", "tomoz": "tomorrow", "tmz": "tomorrow", "2mro": "tomorrow", "tonyt": "tonight",
-    "tnite": "tonight", "tngt": "tonight", "yest": "yesterday", "yesterdy": "yesterday",
-    "yestday": "yesterday", "morn": "morning", "mornin": "morning", "evng": "evening", "aftn": "afternoon",
-    "arvo": "afternoon", "wkly": "weekly", "mthly": "monthly", "mth": "month", "mths": "months",
-    "mnth": "month", "mnths": "months", "dly": "daily", "yrly": "yearly", "wknds": "weekends",
-    "wkends": "weekends", "wkdy": "weekday", "wkdys": "weekdays", "qtr": "quarter", "qtrs": "quarters",
-    "wensday": "Wednesday", "wendsday": "Wednesday", "wednsday": "Wednesday", "thursdy": "Thursday",
-    "firday": "Friday", "fryday": "Friday", "saterday": "Saturday", "satday": "Saturday", "mondy": "Monday",
-    "tuesdy": "Tuesday", "tusday": "Tuesday", "febuary": "February", "feburary": "February",
-    "decemeber": "December", "novemeber": "November", "septmber": "September", "janurary": "January",
-    "januray": "January", "midnite": "midnight", "sibs": "siblings", "hubby": "husband", "wifey": "wife",
-    "collegue": "colleague", "cowrker": "coworker", "mngr": "manager", "mgmt": "management",
-    "acct": "account", "accts": "accounts", "biz": "business", "bizness": "business", "tix": "tickets",
-    "tkt": "ticket", "tkts": "tickets", "hotle": "hotel", "hotal": "hotel", "airprt": "airport",
-    "arprt": "airport", "flt": "flight", "flite": "flight", "flts": "flights", "pssprt": "passport",
-    "lugage": "luggage", "bagage": "baggage", "accomodation": "accommodation",
-    "acommodation": "accommodation", "restaraunt": "restaurant", "restraunt": "restaurant",
-    "resto": "restaurant", "bkfst": "breakfast", "brekky": "breakfast", "brekfast": "breakfast",
-    "lnch": "lunch", "dinr": "dinner", "dinnr": "dinner", "grocs": "groceries", "veggies": "vegetables",
-    "meds": "medication", "perscription": "prescription", "dentst": "dentist", "docter": "doctor",
-    "doctr": "doctor", "docotr": "doctor", "hospitl": "hospital", "pharmcy": "pharmacy",
-    "apmt": "appointment", "appoinment": "appointment", "apointment": "appointment",
-    "appointmnt": "appointment", "mtng": "meeting", "mting": "meeting", "calender": "calendar",
-    "calandar": "calendar", "sched": "schedule", "schedual": "schedule", "shedule": "schedule",
-    "rmndr": "reminder", "rmnd": "remind", "remmber": "remember", "rember": "remember",
-    "remeber": "remember", "rmbr": "remember", "forgt": "forgot", "frgt": "forgot", "frgot": "forgot",
-    "frst": "first", "scnd": "second", "thrd": "third", "thse": "these", "thos": "those", "tht": "that",
-    "wiht": "with", "wtih": "with", "wih": "with", "frm": "from", "fom": "from", "abotu": "about",
-    "aobut": "about", "abuot": "about", "abou": "about", "aboot": "about", "aroud": "around",
-    "arnd": "around", "btween": "between", "betwen": "between", "bewteen": "between",
-    "diferrence": "difference", "diference": "difference", "differnce": "difference",
-    "differnt": "different", "diffrent": "different", "diferent": "different", "compair": "compare",
-    "compre": "compare", "comapre": "compare", "comparision": "comparison", "compairson": "comparison",
-    "versis": "versus", "verus": "versus", "bttr": "better", "betr": "better", "btr": "better",
-    "cheeper": "cheaper", "cheapr": "cheaper", "chepr": "cheaper", "fastr": "faster", "fster": "faster",
-    "slwr": "slower", "bgr": "bigger", "smlr": "smaller", "lrgr": "larger", "lngr": "longer",
-    "shrtr": "shorter", "advantges": "advantages", "disadvantges": "disadvantages", "expnsive": "expensive",
-    "expesive": "expensive", "expensiv": "expensive", "mney": "money", "pmt": "payment", "pymt": "payment",
-    "pymnt": "payment", "paymnt": "payment", "payed": "paid", "invce": "invoice", "invoce": "invoice",
-    "recpt": "receipt", "reciept": "receipt", "recipt": "receipt", "subscrip": "subscription",
-    "bdgt": "budget", "budjet": "budget", "bugdet": "budget", "budgt": "budget", "dposit": "deposit",
-    "depost": "deposit", "deposite": "deposit", "refnd": "refund", "mortage": "mortgage",
-    "morgage": "mortgage", "insurnce": "insurance", "insurence": "insurance", "salry": "salary",
-    "salery": "salary", "savngs": "savings", "svngs": "savings", "bnk": "bank", "acount": "account",
-    "accout": "account", "accnt": "account", "xfer": "transfer", "trnsfr": "transfer",
-    "tranfer": "transfer", "txn": "transaction", "txns": "transactions", "prj": "project",
-    "projet": "project", "pln": "plan", "plns": "plans", "tsk": "task", "tsks": "tasks",
-    "dline": "deadline", "ddl": "deadline", "deadine": "deadline", "dedline": "deadline",
-    "ddline": "deadline", "mstone": "milestone", "mlstn": "milestone", "docmnt": "document",
-    "reqs": "requirements", "feedbck": "feedback", "fdbk": "feedback", "feeback": "feedback",
-    "assgnmnt": "assignment", "assignmnt": "assignment", "assignement": "assignment", "assgn": "assignment",
-    "hwk": "homework", "exm": "exam", "exms": "exams", "examn": "exam", "excersise": "exercise",
-    "excercise": "exercise", "exersize": "exercise", "essy": "essay", "lectre": "lecture",
-    "semestr": "semester", "tutorail": "tutorial", "tchr": "teacher", "teachr": "teacher",
-    "teacer": "teacher", "stdnt": "student", "studnt": "student", "stdnts": "students", "colege": "college",
-    "unvrsty": "university", "univeristy": "university", "degre": "degree", "grde": "grade",
-    "grdes": "grades", "mrks": "marks", "stdy": "study", "studdy": "study", "studing": "studying",
-    "stdying": "studying", "revisn": "revision", "revisin": "revision", "intrvw": "interview",
-    "intervew": "interview", "interveiw": "interview", "recrtr": "recruiter", "resum": "resume",
-    "reume": "resume", "promtn": "promotion", "wfh": "working from home", "ooo": "out of office",
-    "pto": "paid time off", "eod": "end of day", "eow": "end of week", "eom": "end of month",
-    "eoy": "end of year", "lgtm": "looks good to me", "nbd": "no big deal", "tba": "to be announced",
-    "tbc": "to be confirmed", "tbd": "to be decided", "fwiw": "for what it is worth",
-    "iow": "in other words", "afk": "away from keyboard", "omw": "on my way", "otw": "on the way",
-    "hmu": "hit me up", "lmk": "let me know", "wdyt": "what do you think", "hbd": "happy birthday",
-    "gtg": "got to go", "g2g": "got to go", "bbl": "be back later", "bbs": "be back soon",
-    "idek": "I do not even know", "plis": "please", "pliz": "please", "mayb": "maybe", "mabye": "maybe",
-    "mybe": "maybe", "perhps": "perhaps", "prhps": "perhaps", "probly": "probably", "probbly": "probably",
-    "prbly": "probably", "prbbly": "probably", "possbl": "possible", "necessry": "necessary",
-    "neccesary": "necessary", "necesary": "necessary", "importnt": "important", "imprtnt": "important",
-    "impt": "important", "urgnt": "urgent", "absolutly": "absolutely", "totes": "totally",
-    "defs": "definitely", "espec": "especially", "gnrl": "general", "genral": "general",
-    "gnrly": "generally", "usualy": "usually", "usally": "usually", "normaly": "normally",
-    "aprox": "approximately", "aproximately": "approximately", "hapy": "happy", "hppy": "happy",
-    "angy": "angry", "stressd": "stressed", "stresed": "stressed", "tird": "tired", "tirde": "tired",
-    "exhaustd": "exhausted", "excitd": "excited", "exicted": "excited", "worrid": "worried",
-    "wrried": "worried", "wrry": "worry", "nervus": "nervous", "overwelmed": "overwhelmed",
-    "ovrwhlmd": "overwhelmed", "thankfull": "thankful", "fustrated": "frustrated",
-    "frustrted": "frustrated", "annoyd": "annoyed", "confusd": "confused", "confuzed": "confused",
-    "hlth": "health", "helth": "health", "wrkout": "workout", "wrkt": "workout", "exercize": "exercise",
-    "vaca": "vacation", "vacay": "vacation", "vacaton": "vacation", "holliday": "holiday",
-    "holdiay": "holiday", "hoilday": "holiday", "trvl": "travel", "travle": "travel",
-    "trvling": "travelling", "itin": "itinerary", "itinary": "itinerary", "itinerery": "itinerary",
-    "abnb": "airbnb", "rntl": "rental", "rentl": "rental", "hse": "house", "hous": "house",
-    "aprtmnt": "apartment", "apartmnt": "apartment", "apartement": "apartment", "appartment": "apartment",
-    "aprtment": "apartment", "lndlrd": "landlord", "landlrd": "landlord", "lanlord": "landlord",
-    "tenat": "tenant", "furnitue": "furniture", "furnature": "furniture", "furnitre": "furniture",
-    "frnitr": "furniture", "kitchn": "kitchen", "kitchin": "kitchen", "bathrm": "bathroom",
-    "bdrm": "bedroom", "bedrm": "bedroom", "bdrms": "bedrooms", "gardn": "garden", "gardan": "garden",
-    "garge": "garage", "garag": "garage", "repiar": "repair", "repar": "repair", "plumbr": "plumber",
-    "plumer": "plumber", "electrcian": "electrician", "electrican": "electrician",
-    "contractr": "contractor", "utlities": "utilities", "internt": "internet", "frnd": "friend",
-    "frnds": "friends", "freind": "friend", "freinds": "friends", "frend": "friend", "frens": "friends",
-    "fren": "friend", "partnr": "partner", "huband": "husband", "husbnd": "husband", "mothr": "mother",
-    "fathr": "father", "brothr": "brother", "sistr": "sister", "cousn": "cousin", "cusin": "cousin",
-    "gparents": "grandparents", "granparents": "grandparents", "prnts": "parents", "parnts": "parents",
-    "kidz": "kids", "chldrn": "children", "childen": "children", "neighbr": "neighbour",
-    "nieghbour": "neighbour", "neibour": "neighbour", "colleage": "colleague", "colleagu": "colleague",
-    "persn": "person", "peple": "people", "poeple": "people", "pepole": "people", "peopel": "people",
-    "ppls": "people", "som1": "someone", "evry1": "everyone", "evrybody": "everybody",
-    "evrybdy": "everybody", "sombody": "somebody", "sumbdy": "somebody", "anybdy": "anybody",
-    "nobdy": "nobody", "nbdy": "nobody", "locn": "location", "lcation": "location", "locaton": "location",
-    "adress": "address", "adresse": "address", "addres": "address", "ofice": "office", "offce": "office",
-    "ofis": "office", "wrkplace": "workplace", "statn": "station", "mseum": "museum", "musuem": "museum",
-    "musem": "museum", "libary": "library", "librry": "library", "lbrary": "library",
-    "supermkt": "supermarket", "cty": "city", "citty": "city", "cntry": "country", "countery": "country",
-    "contry": "country", "twn": "town", "nbrhd": "neighbourhood", "neighbourhod": "neighbourhood",
-    "neighbrhood": "neighbourhood", "dwntwn": "downtown", "intl": "international",
-    "destnation": "destination", "destinaton": "destination", "deliv": "delivery", "delivry": "delivery",
-    "delivary": "delivery", "dlvry": "delivery", "shpmt": "shipment", "shiping": "shipping",
-    "shpng": "shipping", "ordr": "order",
-})
+
+#: `noise_slang.json` is this app's own table: the hand-written one, the 2026-10-06
+#: expansion (misspellings, dropped letters, text-speak) and the 2026-10-10 Gemini branch
+#: additions (a key that is itself a word in `REAL_WORDS` or the shipped word list is left
+#: out, since repairing it would "correct" a correctly spelt word, and so is a key with a
+#: space, which `repair` never looks up). The same branch's common misspellings are
+#: Wikipedia's list, CC BY-SA 4.0, so they live apart in ai/data/common_misspellings.json
+#: with their source and licence (L-general-25, docs/THIRD_PARTY.md), read with it.
+SLANG: dict[str, str] = LazyTable("noise_slang.json", _with_common_misspellings)
 
 #: Words that are small talk on their own: a message made only of these is
 #: answered as small talk (`composer.social`), never searched for. The value
 #: is the kind of reply.
-SOCIAL: dict[str, str] = {
-    "ty": "thanks", "tysm": "thanks", "tyvm": "thanks", "thx": "thanks", "thnx": "thanks",
-    "thnks": "thanks", "tx": "thanks", "thanx": "thanks", "ta": "thanks", "cheers": "thanks",
-    "thanks": "thanks", "thank": "thanks", "you": "thanks", "so": "thanks", "much": "thanks",
-    "lol": "laugh", "lmao": "laugh", "lmfao": "laugh", "rofl": "laugh", "haha": "laugh",
-    "hahaha": "laugh", "hehe": "laugh", "xd": "laugh", "lolz": "laugh", "lolol": "laugh",
-    "np": "ack", "nw": "ack", "yw": "ack", "gg": "ack", "k": "ack", "kk": "ack", "ok": "ack",
-    "okk": "ack", "okie": "ack", "oki": "ack", "okay": "ack", "cool": "ack", "nice": "ack",
-    "ikr": "ack", "omg": "reaction", "wow": "reaction", "yep": "ack", "yup": "ack", "yeah": "ack",
-    "yea": "ack", "nah": "ack", "nope": "ack", "jk": "ack", "nvm": "ack", "fair": "ack",
-    "gm": "morning", "gn": "bye", "gnight": "bye", "brb": "bye", "cya": "bye", "ttyl": "bye",
-    "bye": "bye", "byee": "bye", "later": "bye", "hiya": "greeting", "hi": "greeting",
-    "hii": "greeting", "hiii": "greeting", "hey": "greeting", "heyy": "greeting",
-    "heyyy": "greeting", "yo": "greeting", "sup": "greeting", "hello": "greeting",
-    "wassup": "how", "wbu": "how", "hbu": "how", "xoxo": "bye", "ily": "thanks",
-    "sorry": "sorry", "soz": "sorry", "sry": "sorry",
-}
+SOCIAL: dict[str, str] = LazyTable("noise_social.json")
+#: `noise_social.json` also holds the one-word reactions and confusion, thanks in other
+#: languages, laughter, greetings, apologies, and the compliments, complaints and feelings
+#: added 2026-10-10. A word that is also a slang entry is left out: slang is spelled out first.
 
 #: Words that ride along with small talk without making it a question:
 #: "ty for the help", "thanks a lot mate".
@@ -291,117 +80,6 @@ _SOCIAL_FILLER = frozenset(
     " i i'm im am feel feeling you're youre ur bot was today too tbh".split()
 )
 
-SLANG.update({
-    #: Common English misspellings (the owner, 2026-10-07: "are common typos all accounted for??").
-    "realy": "really",
-    "ro": "or",
-    "beleive": "believe",
-    "belive": "believe",
-    "acheive": "achieve",
-    "accomodate": "accommodate",
-    "acommodate": "accommodate",
-    "agian": "again",
-    "aginst": "against",
-    "allready": "already",
-    "anual": "annual",
-    "apparantly": "apparently",
-    "appearence": "appearance",
-    "arguement": "argument",
-    "basicly": "basically",
-    "begining": "beginning",
-    "beleif": "belief",
-    "bizzare": "bizarre",
-    "buisness": "business",
-    "catagory": "category",
-    "cemetary": "cemetery",
-    "chnage": "change",
-    "cheif": "chief",
-    "comming": "coming",
-    "commitee": "committee",
-    "completly": "completely",
-    "concious": "conscious",
-    "curiousity": "curiosity",
-    "decison": "decision",
-    "dissapear": "disappear",
-    "dissapoint": "disappoint",
-    "embarass": "embarrass",
-    "enviroment": "environment",
-    "existance": "existence",
-    "experiance": "experience",
-    "familar": "familiar",
-    "finaly": "finally",
-    "foriegn": "foreign",
-    "frist": "first",
-    "goverment": "government",
-    "gaurd": "guard",
-    "happend": "happened",
-    "harrass": "harass",
-    "hieght": "height",
-    "immediatly": "immediately",
-    "independant": "independent",
-    "interupt": "interrupt",
-    "knowlege": "knowledge",
-    "liason": "liaison",
-    "lisence": "licence",
-    "maintainance": "maintenance",
-    "managment": "management",
-    "millenium": "millennium",
-    "mispell": "misspell",
-    "neccessary": "necessary",
-    "necessery": "necessary",
-    "noticable": "noticeable",
-    "occassion": "occasion",
-    "occurence": "occurrence",
-    "ommit": "omit",
-    "oppurtunity": "opportunity",
-    "orignal": "original",
-    "peice": "piece",
-    "persistant": "persistent",
-    "posession": "possession",
-    "prefered": "preferred",
-    "presense": "presence",
-    "probaly": "probably",
-    "proffesional": "professional",
-    "promiss": "promise",
-    "publically": "publicly",
-    "recomend": "recommend",
-    "reccomend": "recommend",
-    "refered": "referred",
-    "relevent": "relevant",
-    "religous": "religious",
-    "resistence": "resistance",
-    "responsability": "responsibility",
-    "rythm": "rhythm",
-    "sentance": "sentence",
-    "similiar": "similar",
-    "sincerly": "sincerely",
-    "speach": "speech",
-    "stoped": "stopped",
-    "succesful": "successful",
-    "suprise": "surprise",
-    "tatoo": "tattoo",
-    "tendancy": "tendency",
-    "therefor": "therefore",
-    "threshhold": "threshold",
-    "tounge": "tongue",
-    "truely": "truly",
-    "twelth": "twelfth",
-    "tyrany": "tyranny",
-    "underate": "underrate",
-    "unfortunatly": "unfortunately",
-    "vaccum": "vacuum",
-    "vegtable": "vegetable",
-    "wether": "whether",
-    "whereever": "wherever",
-    "writting": "writing",
-    "writen": "written",
-    "youre": "you're",
-    "thru": "through",
-    "tho": "though",
-    "infact": "in fact",
-    "eachother": "each other",
-    "nevermind": "never mind",
-})
 
 #: Laughter typed long ("hahahaha", "lmaooo", "lollll").
 _LAUGH = lazy_compile(r"^(?:(?:ha|he|ah){2,}h?|lo+l+(?:o+l+)*|lmf?a+o+|xd+)$", re.I)
@@ -550,225 +228,8 @@ def topic_of(text: str) -> str:
 #: owner: "k is also ok", "right ok", "alright. any and all conversational
 #: messages"). Longest first, so "wait what" is confusion before "what" is
 #: anything at all.
-SOCIAL_PHRASES: dict[str, str] = {
-    "got it": "ack", "makes sense": "ack", "that makes sense": "ack", "sounds good": "ack",
-    "right ok": "ack", "ok right": "ack", "fair enough": "ack", "all good": "ack", "no worries": "ack",
-    "never mind": "ack", "fair point": "ack", "good to know": "ack", "i see": "ack", "ah i see": "ack",
-    "oh ok": "ack", "oh okay": "ack", "ok cool": "ack", "cool cool": "ack", "will do": "ack",
-    "that works": "ack", "perfect thanks": "thanks", "thank you": "thanks", "thanks a lot": "thanks",
-    "appreciate it": "thanks", "much appreciated": "thanks", "thanks so much": "thanks",
-    "good morning": "morning", "morning all": "morning", "good afternoon": "greeting",
-    "good evening": "greeting", "good night": "bye", "see you": "bye", "see ya": "bye",
-    "talk later": "bye", "talk to you later": "bye", "catch you later": "bye", "im off": "bye",
-    "how are you": "how", "how r u": "how", "how are u": "how", "how r you": "how", "hows it going": "how",
-    "how is it going": "how", "how's it going": "how", "whats up": "how", "what's up": "how",
-    "what is up": "how", "how you doing": "how", "how are things": "how", "you good": "how",
-    "what are you doing": "how", "what you up to": "how", "what are you up to": "how",
-    "whatcha doing": "how", "whatcha up to": "how", "watcha doing": "how",
-    "my bad": "sorry", "my mistake": "sorry", "sorry about that": "sorry",
-    "wait what": "confused", "come again": "confused", "say again": "confused", "sorry what": "confused",
-    "i dont get it": "confused", "i don't get it": "confused", "i dont understand": "confused",
-    "i don't understand": "confused", "what do you mean": "confused", "what does that mean": "confused",
-    "not sure what you mean": "confused", "that doesnt make sense": "confused",
-    "that doesn't make sense": "confused", "no idea what that means": "confused",
-    "oh no": "reaction", "oh wow": "reaction", "no way": "reaction", "thats great": "reaction",
-    "that's great": "reaction", "nice one": "thanks", "well done": "reaction", "oh dear": "reaction",
-    "who are you": "who", "whats your name": "who", "what's your name": "who",
-    #: A repair ("not what I asked") is read by class, `repair_turn.is_repair` (INBOX 1668).
-}
+SOCIAL_PHRASES: dict[str, str] = LazyTable("noise_social_phrases.json")
 
-#: One-word turns that are not in `SOCIAL` above: reactions and confusion.
-SOCIAL.update({
-    "okey": "ack", "alright": "ack", "aight": "ack", "ight": "ack", "right": "ack", "sure": "ack",
-    "gotcha": "ack", "word": "ack", "bet": "ack", "noted": "ack", "understood": "ack", "great": "ack",
-    "awesome": "ack", "perfect": "ack", "sweet": "ack", "lovely": "ack", "fine": "ack", "agreed": "ack",
-    "true": "ack", "same": "ack", "yes": "ack", "no": "ack", "yeh": "ack", "ya": "ack", "mhm": "ack",
-    "damn": "reaction", "oof": "reaction", "rip": "reaction", "yikes": "reaction", "whoa": "reaction",
-    "woah": "reaction", "ugh": "frustrated", "wild": "reaction", "crazy": "reaction", "dang": "reaction",
-    "huh": "confused", "wym": "confused", "wdym": "confused", "eh": "confused", "hm": "confused",
-    "hmm": "confused", "hmmm": "confused", "what": "confused", "confused": "confused",
-    "wyd": "how", "morning": "morning", "evening": "greeting", "night": "bye", "goodbye": "bye",
-    "apologies": "sorry", "oops": "sorry", "appreciated": "thanks", "thankyou": "thanks",
-})
-
-
-#: More one-word turns (2026-10-06, the owner: "expand its vocabulary"): thanks in
-#: other languages and spellings, laughter, agreement, reactions, goodbyes,
-#: greetings and apologies. A word that is also a slang entry is left out: slang
-#: is spelled out first.
-SOCIAL.update({
-    "thanku": "thanks", "thnku": "thanks", "thankss": "thanks", "tyty": "thanks", "tyy": "thanks",
-    "thxx": "thanks", "thks": "thanks", "thankyouu": "thanks", "gracias": "thanks", "danke": "thanks",
-    "merci": "thanks", "tku": "thanks", "tnx": "thanks", "cheerio": "bye", "thankful": "thanks",
-    "kek": "laugh", "lel": "laugh", "lul": "laugh", "hehehe": "laugh", "bahaha": "laugh",
-    "roflmao": "laugh", "lmaoo": "laugh", "hilarious": "laugh", "funny": "laugh",
-    "yass": "ack", "yas": "ack", "yess": "ack", "yesss": "ack", "noo": "ack", "nooo": "ack",
-    "uhuh": "ack", "righto": "ack", "roger": "ack", "brill": "ack", "brilliant": "ack", "fab": "ack",
-    "dope": "ack", "solid": "ack", "nicee": "ack", "coolio": "ack", "yupp": "ack", "yepp": "ack",
-    "ohk": "ack", "oky": "ack", "kay": "ack", "kayy": "ack", "indeed": "ack", "exactly": "ack",
-    "totally": "ack", "absolutely": "ack", "definitely": "ack", "yessir": "ack", "aye": "ack",
-    "okok": "ack", "okayy": "ack", "okies": "ack", "mkay": "ack", "mk": "ack", "mmk": "ack",
-    "uhhuh": "ack", "yeahh": "ack", "affirmative": "ack", "negative": "ack", "excellent": "ack",
-    "splendid": "ack", "wonderful": "ack", "fantastic": "ack", "terrific": "ack", "super": "ack",
-    "jeez": "reaction", "geez": "reaction", "gosh": "reaction", "eek": "reaction", "ouch": "reaction",
-    "omfg": "reaction", "omgg": "reaction", "omggg": "reaction", "wowza": "reaction", "woo": "reaction",
-    "woohoo": "reaction", "yay": "reaction", "yayy": "reaction", "hooray": "reaction", "phew": "reaction",
-    "sheesh": "reaction", "blimey": "reaction", "crikey": "reaction", "bummer": "reaction",
-    "dammit": "frustrated", "damnit": "frustrated", "congrats": "reaction", "congratulations": "reaction",
-    "laters": "bye", "ttfn": "bye", "peace": "bye", "adios": "bye", "ciao": "bye", "seeya": "bye",
-    "gnite": "bye", "nini": "bye", "nite": "bye", "goodnight": "bye", "farewell": "bye",
-    "hola": "greeting", "heya": "greeting", "hiyaa": "greeting", "howdy": "greeting",
-    "greetings": "greeting", "helloo": "greeting", "hellooo": "greeting", "gday": "greeting",
-    "ello": "greeting", "wotcha": "greeting", "salutations": "greeting",
-    "gmorning": "morning", "goodmorning": "morning",
-    "sowwy": "sorry", "sorryy": "sorry", "sorrry": "sorry", "mybad": "sorry", "pardon": "sorry",
-    "hru": "how", "hry": "how",
-})
-SOCIAL_PHRASES.update({
-    "sounds great": "ack", "sounds fine": "ack", "that is fine": "ack", "thats fine": "ack",
-    "that's fine": "ack", "okay great": "ack", "ok great": "ack", "ok sure": "ack", "yeah ok": "ack",
-    "yes please": "ack", "no thanks": "ack", "not now": "ack", "maybe later": "ack",
-    "all right then": "ack", "alright then": "ack", "good stuff": "ack", "great stuff": "ack",
-    "thats helpful": "thanks", "that's helpful": "thanks", "that helps": "thanks",
-    "that is helpful": "thanks", "very helpful": "thanks", "helpful thanks": "thanks",
-    "many thanks": "thanks", "thanks again": "thanks", "thank you so much": "thanks",
-    "thanks very much": "thanks", "thanks mate": "thanks", "cheers for that": "thanks",
-    "ta very much": "thanks", "big thanks": "thanks", "i appreciate it": "thanks",
-    "really appreciate it": "thanks", "thanks for that": "thanks", "thanks for your help": "thanks",
-    "thank you very much": "thanks", "thank you kindly": "thanks", "thanks a bunch": "thanks",
-    "thanks a million": "thanks", "see you later": "bye", "see you tomorrow": "bye",
-    "see you soon": "bye", "speak soon": "bye", "speak later": "bye", "have a good one": "bye",
-    "have a nice day": "bye", "have a good day": "bye", "good bye": "bye", "take care": "bye",
-    "until next time": "bye", "gotta go": "bye", "got to go": "bye", "i have to go": "bye",
-    "i must go": "bye", "goodnight all": "bye", "night night": "bye", "sleep well": "bye",
-    "how have you been": "how", "how are you doing": "how", "how is your day": "how",
-    "how was your day": "how", "how's your day": "how", "hows your day": "how", "how do you do": "how",
-    "you ok": "how", "are you ok": "how", "are you okay": "how", "you alright": "how",
-    #: "are u" before ok, good, well or alright is a how-are-you; before
-    #: anything else it is not ("are u an ai??" got "Good.", INBOX 1485).
-    **{f"{are} {you} {how}": "how" for are in ("are", "r") for you in ("you", "u") for how in ("ok", "okay", "good", "well", "alright", "all right", "doing ok", "doing well", "doing good")},
-    "hope you are well": "how", "hope youre well": "how", "hi there": "greeting",
-    "hello there": "greeting", "hey there": "greeting", "hey you": "greeting", "good day": "greeting",
-    "hi again": "greeting", "hello again": "greeting", "hey again": "greeting", "well hello": "greeting",
-    "good morning all": "morning", "morning to you": "morning", "top of the morning": "morning",
-    "so sorry": "sorry", "very sorry": "sorry", "sorry mate": "sorry", "apologies for that": "sorry",
-    "i apologise": "sorry", "i apologize": "sorry", "pardon me": "sorry", "excuse me": "sorry",
-    "forgive me": "sorry", "that is funny": "laugh", "thats funny": "laugh", "that's funny": "laugh",
-    "so funny": "laugh", "too funny": "laugh", "made me laugh": "laugh", "ha ha": "laugh",
-    "ha ha ha": "laugh", "hee hee": "laugh", "that is great": "reaction", "how nice": "reaction",
-    "how lovely": "reaction", "so cool": "reaction", "very cool": "reaction", "that is cool": "reaction",
-    "thats cool": "reaction", "that's cool": "reaction", "that is awesome": "reaction",
-    "thats awesome": "reaction", "that's awesome": "reaction", "wow nice": "reaction",
-    "oh nice": "reaction", "oh cool": "reaction", "oh great": "reaction", "oh good": "reaction",
-    "oh well": "reaction", "too bad": "reaction", "that is sad": "reaction", "thats sad": "reaction",
-    "that's sad": "reaction", "what a shame": "reaction", "good grief": "reaction",
-    "oh my god": "reaction", "oh my gosh": "reaction", "oh my goodness": "reaction",
-    "holy cow": "reaction", "holy moly": "reaction", "i dont follow": "confused",
-    "i don't follow": "confused", "i am lost": "confused", "im lost": "confused", "i'm lost": "confused",
-    "huh what": "confused", "i dont know what you mean": "confused", "what are you saying": "confused",
-    "what are you talking about": "confused", "run that by me again": "confused",
-    "can you repeat that": "confused", "repeat that": "confused", "can you rephrase": "confused",
-    "who is this": "who", "who am i talking to": "who", "what should i call you": "who",
-    "what is your name": "who", "tell me your name": "who",
-})
-
-
-#: Added 2026-10-10 from the Gemini branch: keyboard slips and text-speak
-#: (82 entries here). Filtered: a key that is itself a word in `REAL_WORDS` or
-#: the shipped word list (frontend/vendor/wordlist/en.txt) is left out, since
-#: repairing it would "correct" a correctly spelt word ("ill", "id", "mid",
-#: "loosing", "weather"); so is a key with a space, which `repair` never looks
-#: up (it reads one word at a time). The same branch's 3892 common
-#: misspellings are Wikipedia's list, CC BY-SA 4.0, so they live apart in
-#: data/common_misspellings.json with their source and licence (L-general-25,
-#: docs/THIRD_PARTY.md); loaded first, so an entry here wins.
-SLANG.update(json.loads((Path(__file__).parent / "data" / "common_misspellings.json").read_text(encoding="utf-8"))["pairs"])
-SLANG.update({
-    "broski": "brother", "brotato": "brother", "brotatochip": "brother", "nocap": "no lie",
-    "lowkey": "secretly", "highkey": "obviously", "sus": "suspicious", "rizz": "charm",
-    "bussin": "great", "yeet": "throw", "skibidi": "crazy", "gyatt": "wow",
-    "looksmaxxing": "looking good", "ong": "on god", "smh": "shaking my head", "thx": "thanks",
-    "tysm": "thank you so much", "yw": "you are welcome", "ily": "i love you",
-    "ikr": "i know right", "brb": "be right back", "serch": "search", "serach": "search",
-    "saerch": "search", "wbe": "web", "whate": "what", "whrn": "when", "qhere": "where",
-    "wherr": "where", "whu": "who", "ehat": "what", "qhat": "what", "ehich": "which",
-    "tjis": "this", "tjay": "that", "thst": "that", "hre": "here", "tjere": "there",
-    "wroye": "wrote", "writte": "write", "qrote": "wrote", "notess": "notes", "ntoes": "notes",
-    "notw": "note", "noye": "note", "ntoe": "note", "srch": "search", "searchh": "search",
-    "zearch": "search", "ssearach": "search", "fnd": "find", "fimd": "find", "dimd": "find",
-    "shlw": "show", "shiw": "show", "telll": "tell", "twll": "tell", "lsit": "list", "lidt": "list",
-    "todo": "to do", "to-do": "to do", "reming": "remind", "rekjnd": "remind", "remimd": "remind",
-    "yeserday": "yesterday", "yestarday": "yesterday", "yeseterday": "yesterday", "todsy": "today",
-    "wekk": "week", "wek": "week", "monfh": "month", "momth": "month", "yesr": "year",
-    "bcus": "because", "abwt": "about", "gnna": "going to", "gona": "going to", "wana": "want to",
-    "tks": "thanks", "plx": "please", "frfr": "for real", "hella": "very",
-})
-
-#: Added 2026-10-10: compliments, complaints and feelings as small talk, a
-#: message made only of these is answered by `composer.social`.
-SOCIAL.update({
-    "good": "compliment", "amazing": "compliment", "best": "compliment", "smart": "compliment",
-    "bad": "insult", "stupid": "insult", "dumb": "insult", "useless": "insult", "idiot": "insult",
-    "terrible": "insult", "awful": "insult", "worst": "insult", "tired": "emotion",
-    "stressed": "emotion", "happy": "glad", "sad": "emotion", "angry": "emotion",
-    "frustrated": "emotion", "exhausted": "emotion", "based": "ack", "lit": "ack",
-    "sus": "confused", "cap": "confused", "cringe": "reaction", "bruh": "reaction",
-    "gyat": "reaction", "skibidi": "reaction", "slay": "reaction", "w": "reaction", "l": "reaction",
-    "fr": "ack", "frfr": "ack", "vibes": "ack", "cute": "compliment", "beautiful": "compliment",
-    "pretty": "compliment", "handsome": "compliment", "gorgeous": "compliment",
-    "stunning": "compliment", "fabulous": "compliment", "superb": "compliment",
-    "outstanding": "compliment", "incredible": "compliment", "marvelous": "compliment",
-    "genius": "compliment", "clever": "compliment", "intelligent": "compliment",
-    "kind": "compliment", "rad": "compliment", "epic": "compliment",
-    "ugly": "insult", "horrible": "insult", "crap": "insult", "trash": "insult",
-    "garbage": "insult", "rubbish": "insult", "junk": "insult", "sucks": "insult",
-    "stinks": "insult", "boring": "insult", "lame": "insult", "weak": "insult",
-    "pathetic": "insult", "worthless": "insult", "pointless": "insult", "hurray": "reaction",
-    "yippee": "reaction", "jesus": "reaction", "christ": "reaction",
-    #: A swear or a groan is frustration, answered calmly with an offer of
-    #: help, never "Quite something" (INBOX 1459).
-    "shit": "frustrated", "fuck": "frustrated", "fucking": "frustrated", "fuckin": "frustrated",
-    "wtf": "frustrated", "ffs": "frustrated", "argh": "frustrated", "arg": "frustrated",
-    "grr": "frustrated", "fml": "frustrated",
-})
-SOCIAL_PHRASES.update({
-    "g'day": "greeting", "hiya mate": "greeting", "howdy partner": "greeting",
-    "what is happening": "how", "what's happening": "how", "whats happening": "how",
-    "how goes it": "how", "how are things going": "how", "my apologies": "sorry",
-    "i am sorry": "sorry", "terribly sorry": "sorry", "say what": "confused", "hold up": "confused",
-    "come again please": "confused", "i have no idea": "confused", "i do not know": "confused",
-    "i am totally lost": "confused", "not making sense": "confused", "no freaking way": "reaction",
-    "are you serious": "reaction", "you are kidding": "reaction", "are you kidding me": "reaction",
-    "tell me about yourself": "who", "what are you": "who", "what do you do": "who",
-    "good bot": "compliment", "good job": "compliment", "you are awesome": "compliment",
-    "you're awesome": "compliment", "ur awesome": "compliment", "you are cute": "compliment",
-    "you're cute": "compliment", "ur cute": "compliment", "you are the best": "compliment",
-    "you're the best": "compliment", "ur the best": "compliment", "good boy": "compliment",
-    "good girl": "compliment", "ur so cute": "compliment", "you know that": "ack",
-    "u know that": "ack", "shut up": "insult", "fuck you": "insult", "fuck off": "insult",
-    "go away": "insult", "for fucks sake": "frustrated", "for fuck's sake": "frustrated",
-    "fuck sake": "frustrated", "fucks sake": "frustrated", "fucking hell": "frustrated", "bloody hell": "frustrated",
-    "for god's sake": "frustrated", "for gods sake": "frustrated", "this is useless": "frustrated",
-    "this sucks": "frustrated", "this is shit": "frustrated", "this is rubbish": "frustrated",
-    "this is annoying": "frustrated", "so annoying": "frustrated", "not working": "frustrated",
-    "you suck": "insult", "you're great": "compliment", "you are great": "compliment",
-    "ur great": "compliment", "nice work": "compliment", "great job": "compliment",
-    "great work": "compliment", "love it": "compliment", "feeling down": "emotion",
-    #: Agreeing (ledger row 543): "think", "plan" and "idea" are note words,
-    #: so "I think so" and "good plan" were searched for.
-    "i think so": "ack", "i guess so": "ack", "i suppose so": "ack", "i hope so": "ack",
-    "i believe so": "ack", "i think": "ack", "sounds like a plan": "ack", "sure thing": "ack",
-    "good plan": "compliment", "gud plan": "compliment", "nice plan": "compliment",
-    "great plan": "compliment", "good idea": "compliment", "gud idea": "compliment",
-    "nice idea": "compliment", "great idea": "compliment", "good call": "compliment",
-    "good point": "compliment", "nice one": "compliment",
-})
-SOCIAL.update({
-    "bored": "emotion", "anxious": "emotion", "lonely": "emotion", "sleepy": "emotion",
-    "nervous": "emotion", "upset": "emotion", "worried": "emotion", "overwhelmed": "emotion",
-    #: Good news is not sadness: "i'm happy" once got "I'm sorry to hear that".
-    "excited": "glad", "glad": "glad", "stoked": "glad", "thrilled": "glad", "relieved": "glad",
-})
 
 
 #: A letter typed three times or more ("yooooo", "heyyy", "thxxx").
@@ -1055,6 +516,13 @@ REAL_WORDS = frozenset(
     loan load lord lard list lost dentist""".split()
 )
 
+def is_real_word(low: str) -> bool:
+    """A word the repair must not "correct": one of the hand-kept real words
+    or any word of the shipped English list (VC8), so "lunch" is never read as
+    "launch" and a rare real word is not bent into a vocabulary one."""
+    return low in REAL_WORDS or variants.is_english(low)
+
+
 def allowance(word: str) -> float:
     """How far a word may be from the one it is read as, by its length: a
     three-letter word one slip, a long word two edits."""
@@ -1073,15 +541,20 @@ def allowance(word: str) -> float:
 _HOW_NEXT = frozenset("many much often long do does did to come can should far old big".split())
 
 
-def nearest(word: str, vocabulary, after: str = "") -> str | None:  # noqa: ANN001
+def _kept(low: str, vocabulary, english: bool) -> bool:  # noqa: ANN001
+    """A word left as typed: already known, a real word, or not letters."""
+    real = is_real_word(low) if english else low in REAL_WORDS
+    return low in vocabulary or low in VOCABULARY or real or not low.isalpha()
+
+
+def nearest(word: str, vocabulary, after: str = "", *, english: bool = True) -> str | None:  # noqa: ANN001
     """The one vocabulary word `word` is a typo of, or None: within its
     allowance, and nearer than any other by a clear margin (a tie is a
     guess, and no guess is made, except "how" against "who", which the next
-    word settles)."""
+    word settles). `english=False` for names: the English list holds names
+    too ("hanna"), so only the hand-kept real words block a name's respelling."""
     low = word.lower()
-    if low in vocabulary or low in VOCABULARY or low in REAL_WORDS or not low.isalpha():
-        return None
-    limit = allowance(low)
+    limit = 0 if _kept(low, vocabulary, english) else allowance(low)
     if not limit:
         return None
     scored = sorted((distance(low, v), v) for v in vocabulary if abs(len(v) - len(low)) <= 2)
@@ -1121,7 +594,7 @@ def _split(word: str) -> str | None:
     """"whenis" is "when is", "howmany" is "how many": a run-together word
     whose two halves are an asking word and a vocabulary word."""
     low = word.lower()
-    if len(low) < 5 or low in VOCABULARY or low in REAL_WORDS:
+    if len(low) < 5 or low in VOCABULARY or is_real_word(low):
         return None
     #: The head is an asking word, so only cuts up to the longest one are tried (each cut copies the word).
     for cut in range(2, min(len(low) - 1, max(map(len, ASKING)) + 1)):
@@ -1490,31 +963,7 @@ def _one_slip_from(low: str, pool) -> list[str]:  # noqa: ANN001
 
 #: Example questions of each kind, read when no rule did. Several wordings
 #: each, so the nearest example is about the asking, not the subject.
-EXAMPLES: dict[str, tuple[str, ...]] = {
-    "when": (
-        "what date is it", "what day is it on", "what time is it", "the date of", "due date",
-        "how soon", "by when", "what day", "date for the appointment", "when is it happening",
-    ),
-    "count": (
-        "how many are there", "the number of", "how much does it cost", "total count",
-        "how many times", "what is the amount", "the price of", "how long does it take",
-    ),
-    "where": (
-        "where is it", "the address of", "the location of", "which place", "where did i put",
-        "what room is it in", "where to stay",
-    ),
-    "who": ("who is it", "which person", "the name of the person", "who said", "who was it"),
-    "explain": (
-        "why is it", "the reason for", "reason the", "reason why", "how do i do it", "how does it work", "what caused",
-        "steps to", "the way to", "how to make",
-    ),
-    "status": (
-        "what is the latest", "how is it going", "any update", "the progress on", "where are we with",
-        "status of", "news on",
-    ),
-    "list": ("list them", "what are all the", "which ones", "all the items", "show me the list"),
-    "yesno": ("is it done", "did i do it", "have i finished", "is it true that", "was it paid"),
-}
+EXAMPLES: dict[str, tuple[str, ...]] = LazyTable("noise_examples.json", lambda d: {k: tuple(v) for k, v in d.items()})
 
 #: How close a question must come to an example, and by how much nearer to
 #: one kind than the next, before it is given that kind.
@@ -1535,7 +984,14 @@ def _cosine(a: Counter, b: Counter) -> float:
     return dot / (na * nb) if na and nb else 0.0
 
 
-_EXAMPLE_GRAMS = {kind: [_trigrams(e) for e in examples] for kind, examples in EXAMPLES.items()}
+_EXAMPLE_GRAMS: dict[str, list[Counter]] = {}
+
+
+def _example_grams() -> dict[str, list[Counter]]:
+    """The examples' trigrams, built at the first question that needs them."""
+    if not _EXAMPLE_GRAMS:
+        _EXAMPLE_GRAMS.update({kind: [_trigrams(e) for e in examples] for kind, examples in EXAMPLES.items()})
+    return _EXAMPLE_GRAMS
 _EMBED_CACHE: dict[int, dict[str, list[list[float]]]] = {}
 
 
@@ -1571,7 +1027,7 @@ def guess_kind(asking: str, embed=None) -> str | None:  # noqa: ANN001
             floor = TRIGRAM_FLOOR
     if not scores:
         grams = _trigrams(text)
-        scores = {kind: max(_cosine(grams, g) for g in examples) for kind, examples in _EXAMPLE_GRAMS.items()}
+        scores = {kind: max(_cosine(grams, g) for g in examples) for kind, examples in _example_grams().items()}
     ranked = sorted(scores.items(), key=lambda kv: -kv[1])
     if ranked[0][1] < floor or (len(ranked) > 1 and ranked[0][1] - ranked[1][1] < MARGIN):
         return None

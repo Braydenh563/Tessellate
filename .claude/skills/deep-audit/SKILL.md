@@ -33,13 +33,14 @@ saved as agents (INBOX 1430, 1431). Every agent reads `.claude/skills/deep-audit
    Rung: Sonnet for each agent (they drive the app), Haiku only for a pure
    inventory, Opus for the ranking if rows conflict.
 2. Brief each with: the date, its port (8794 up), "read the checklist",
-   and the open LEDGER rows for its plan (`grep "L-<plan>-" docs/roadmap/LEDGER.md`)
-   so it re-verifies rather than re-lists.
-3. Each agent writes its findings as LEDGER rows (`python scripts/ledger.py add`,
-   one per finding, plan = its surface). Rank them in the LEDGER (severity,
-   then security and data loss, broken, UX and a11y, perf, polish); a duplicate
-   of an open row is closed against it; rows already fixed leave.
-4. Commit the rows, then fix in rank order, the class not the case.
+   and the rows already open for its surface
+   (`grep '<plan>' docs/roadmap/LEDGER.md`) so it re-verifies rather
+   than re-lists.
+3. Rank: each agent writes its findings as LEDGER rows
+   (`python scripts/ledger.py add`, checklist.md); order the new rows by
+   severity, then security and data loss, broken, UX and a11y, perf, polish;
+   a row already fixed is closed (`scripts/ledger.py done`), not listed.
+4. Commit the rows, then fix in that order, the class not the case.
 
-Standing order 8: these rows are findings, not plans; a built row is closed with
-`ledger.py done`, which moves it to HISTORY.
+Standing order 8: findings are LEDGER rows, not plans or ranked files; built
+rows move to HISTORY at the step boundary.

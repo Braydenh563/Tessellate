@@ -1800,30 +1800,107 @@ function relativeTime(iso) {
 //: fitting beside a conversation.
 const RECENT_CHATS_SHOWN = 8;
 
-const CHAT_SIDEBAR_SORT_KEY = "chatSidebarSort";
-
-// Pinned notes stay first regardless of sort, that promise (a divider marks
-// the boundary, just below) predates this control and a sort choice
-// shouldn't silently break it. Only the order *within* each of the two
-// groups changes.
-function sortConversations(conversations, mode, limit = Infinity) {
-  const pinned = conversations.filter((c) => c.pinned);
-  const rest = conversations.filter((c) => !c.pinned);
-  const byMode = {
-    recent: (a, b) => new Date(b.updated_at) - new Date(a.updated_at),
-    turns: (a, b) => (b.turns || 0) - (a.turns || 0),
-    tokens: (a, b) => (b.tokens || 0) - (a.tokens || 0),
-    alpha: (a, b) => a.title.localeCompare(b.title),
-  }[mode] || null; // "recent" is already the server's own order
-  if (byMode) {
-    pinned.sort(byMode);
-    rest.sort(byMode);
+//: The empty-state recipe (icon, title, one sentence, one action), drawn here and not
+//: shipped in the page (the boot element cap); the grey line it replaces had none of them.
+function chatListEmptyState(empty, term) {
+  const icon = document.createElement("span");
+  icon.className = "empty-icon";
+  icon.setAttribute("aria-hidden", "true");
+  setLabel(icon, "ph:chats");
+  const title = document.createElement("p");
+  title.className = "empty-title";
+  title.textContent = term ? "No chats match" : "No saved chats yet";
+  const hint = document.createElement("p");
+  hint.textContent = term ? "The search reads titles and what was said." : "Ask something to start one.";
+  empty.replaceChildren(icon, title, hint);
+  if (!term) {
+    const start = document.createElement("button");
+    start.type = "button";
+    start.className = "ghost small";
+    start.dataset.emptyAction = "new-chat";
+    setLabel(start, "ph:plus New chat");
+    empty.appendChild(start);
   }
-  //: The rows the switcher draws (audit 1028 E46): more than five pinned chats
-  //: used to fill all eight rows and push every recent chat out, so the newest
-  //: three always keep a place; the other pinned ones are in the Library.
-  const pinnedShown = pinned.slice(0, Math.max(limit - Math.min(rest.length, 3), 0));
-  return [...pinnedShown, ...rest.slice(0, Math.max(limit - pinnedShown.length, 0))];
+}
+
+//: The ⋯ menu's rows for one saved chat, pin to delete (`loadConversationList`).
+function conversationMenuItems(conversation) {
+  const items = [];
+  items.push(
+    makeMenuItem(
+      conversation.pinned ? "ph:push-pin-slash Unpin" : "ph:push-pin Pin",
+      conversation.pinned ? "Let this chat sort by date again" : "Keep this chat at the top",
+      async () => {
+        await apiJson(`/conversations/${conversation.id}/pin`, {
+          method: "PUT",
+          body: JSON.stringify({ pinned: !conversation.pinned }),
+        });
+        chatWriteRecord("chatPinUndo", conversation.id, !conversation.pinned);
+        loadConversationList();
+      }
+    )
+  );
+  items.push(
+    makeMenuItem("ph:pencil-simple Rename", "Rename this chat", async () => {
+      const next = await promptTitle("Rename this chat", conversation.title);
+      if (!next) return;
+      await apiJson(`/conversations/${conversation.id}`, {
+        method: "PUT",
+        body: JSON.stringify({ title: next }),
+      });
+      chatWriteRecord("chatTitleUndo", conversation.id, conversation.title, next);
+      if (chatConv.id === conversation.id) $("chat-title").textContent = next;
+      loadConversationList();
+    })
+  );
+  items.push(
+    makeMenuItem("ph:folder Move to folder", "File this chat in a folder", async () => {
+      if (await lazyScript("/js/chat-order.js")) ChatOrder.move(conversation);
+    })
+  );
+  items.push(
+    makeMenuItem("ph:sparkle Name with Atlas", "Let Atlas name this chat", async () => {
+      //: Asked for, so answered directly: the activity notice below obeys
+      //: "AI activity: panel only", and with that set the click showed
+      //: nothing at all, start or finish (the owner at release).
+      toast("Atlas is naming this chat…");
+      const named = await apiJson(`/conversations/${conversation.id}/retitle`, {
+        method: "POST",
+      }).catch((e) => {
+        toast(e.message, true);
+        return null;
+      });
+      if (!named) return;
+      if (chatConv.id === conversation.id) $("chat-title").textContent = named.title;
+      if (named.title === conversation.title) toast(voiceLine("done", "Kept the first question as the title"));
+      else chatWriteRecord("chatTitleUndo", conversation.id, conversation.title, named.title, named.ai_named ? `Named “${named.title}”.` : "Used the first question as the title.");
+      loadConversationList();
+    })
+  );
+  items.push(appLinkMenuItem("chat", conversation.id));
+  items.push(
+    // Not destructive, so not grouped with Delete below, same "keep it,
+    // but out of the way" action Notes already has for entries (BACKLOG
+    // §30b's named remaining scope: chats and documents). Reachable
+    // again from the Library's Shelved filter.
+    makeMenuItem("ph:archive Archive", "Keep it, but out of the way, not deleted", async () => {
+      await apiJson(`/conversations/${conversation.id}/archive`, { method: "PUT" });
+      if (chatConv.id === conversation.id) newChatConversation();
+      //: Awaited, so the row is gone by the time the toast says where it went (AI21).
+      await loadConversationList();
+      chatWriteRecord("chatArchiveUndo", conversation.id, conversation.title);
+    })
+  );
+  items.push(
+    makeMenuItem("ph:trash Delete", "Delete this chat", async () => {
+      if (!(await confirmDialog("Delete this saved chat?"))) return;
+      const gone = await apiJson(`/conversations/${conversation.id}`, { method: "DELETE" });
+      if (chatConv.id === conversation.id) newChatConversation();
+      loadConversationList();
+      chatDeleteUndo(gone);
+    })
+  );
+  return items;
 }
 
 
@@ -2032,7 +2109,7 @@ document.addEventListener("change", (event) => {
 
 // --- where focus goes when a dialog closes (SH5, SH2, BD13, DC11, GR6) -------------
 //: One pair for every dialog and panel that is not a sheet: `focusBackTo`
-//: on close and `focusFirstIn` on open. An opener that is gone, hidden or
+//: on close and `focusFirstIn` (notifications.js, its only caller) on open. An opener that is gone, hidden or
 //: just `<body>` (a dialog opened by a key, the palette or the API) falls
 //: to `fallback`, a selector or element, so a close never leaves the page
 //: with nothing focused. Returns whether anything took focus.
@@ -2045,16 +2122,6 @@ function focusBackTo(opener, fallback = null) {
     if (document.activeElement === el) return true;
   }
   return false;
-}
-//: The first thing worth typing into or pressing in a dialog: `preferred`
-//: (selector) when it is there, else the first field, else the first button.
-function focusFirstIn(root, preferred = null) {
-  const pick = (selector) => [...root.querySelectorAll(selector)].find((el) => !el.disabled && el.getClientRects().length);
-  const el = (preferred && pick(preferred))
-    || pick("input:not([type=hidden]), textarea, select, [contenteditable=true]")
-    || pick("button, [href], [tabindex]:not([tabindex='-1'])");
-  el?.focus();
-  return !!el;
 }
 
 // --- a switch says "switch" (APG switch, Radix Switch) ----------------------------
