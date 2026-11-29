@@ -1887,6 +1887,7 @@ EXTRA_BOUNDS = (
     "rapidocr_onnxruntime>=1.4,<2",
     "llama-cpp-python>=0.3.37,<0.4",
     "sherpa-onnx>=2.0,<3",
+    "onnxruntime>=1.32,<2",
     "sentence-transformers>=6.3,<7",
     "torch>=2.15,<3",
 )
