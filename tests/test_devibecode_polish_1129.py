@@ -47,3 +47,19 @@ def test_902_subtab_floor_is_the_underlines_not_the_boxs():
     assert "width: max(100%, 4.5rem)" in line and "translate: -50% 0" in line
     first = _rule(css, ":is(.notes-subtabs, .library-subtabs) > button:first-child::after")
     assert "translate: none" in first  # the strip clips at its start
+
+
+def test_903_first_run_dashboard_is_two_filled_columns_and_only_then():
+    css = _css("first-run-lazy.css")
+    state = (
+        "#tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not("
+        ":has(> #dash-grid > .dash-widget ~ .dash-widget))"
+    )
+    assert state in css, "the two-column layout must be keyed to the first-run state alone"
+    block = css[css.index("@media (min-width: 820px)") :]
+    assert "grid-template-columns: repeat(2," in block
+    assert re.search(re.escape(state) + r"\s*>\s*\.dash-first-steps\s*\{[^}]*grid-column: 1", block)
+    assert re.search(re.escape(state) + r"\s*>\s*#dash-grid\s*\{[^}]*grid-column: 2", block)
+    # The grid's own auto-fill would leave the one card a third wide: a column.
+    assert "display: flex" in block and "flex-direction: column" in block
+    assert "align-self: stretch" in block and "!important" not in block

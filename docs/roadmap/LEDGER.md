@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 109 | 4 | 0 | 16 | 209 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 26 | 0 | 0 | 0 | 26 |
+| world-class | 0 | 25 | 0 | 0 | 0 | 25 |
 | general | 0 | 23 | 2 | 0 | 5 | 25 |
-| all | 272 | 366 | 71 | 2 | 80 | 709 |
+| all | 272 | 365 | 71 | 2 | 80 | 708 |
 
 ## graph
 - [ ] **L-world-class-840** `graph` open, M: Move routes_graph.py's 32 raw queries into src/tessellate/repo/ (the graph session owns the file); then lower ROUTE_QUERIES_CAP 35 to 0. From L-world-class-820.
@@ -444,7 +444,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-899** `world-class` open, S: Owner decided 2026-11-29: build: .wb-map-task and .wb-map-note get a 24px ::after hit area (6px reach); measure a click-through on the topic text. From devibecode-2026-11-29. Evidence: measured .wb-map-task 17px, .wb-map-note 16px; batch review page
 - [ ] **L-world-class-900** `world-class` open, S: Owner decided 2026-11-29: build: the companion steps off a covered control when it settles. From devibecode-2026-11-29. Evidence: companion face covers #graph-options-toggle; batch review page
 - [ ] **L-world-class-901** `world-class` open, S: Owner decided 2026-11-29: build: graph gets a visually hidden list of the search matches. From devibecode-2026-11-29. Evidence: graph canvas matches have no text equivalent; batch review page
-- [ ] **L-world-class-903** `world-class` open, S: Owner decided 2026-11-29: build: Dashboard two-column first-run layout. From devibecode-2026-11-29. Evidence: devibecode dashboard pass; batch review page
 
 ## general
 
