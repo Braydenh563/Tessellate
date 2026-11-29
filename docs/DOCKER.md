@@ -92,6 +92,17 @@ The tool server answers at `http://localhost:8000/mcp` on the same port, so an M
 
 Revoke ends a link or a sign-in at once. A remote client such as claude.ai has to reach the address itself, so it needs the reverse proxy above (with the name in `TESSELLATE_ALLOWED_HOSTS`); the sign-in is still approved in Settings on this computer. The full security model is in [MCP.md](MCP.md#over-http).
 
+## Check a build on your machine (L-general-76)
+
+The agents' container has no Docker daemon, so this runs on a machine that has one. About ten minutes; paste the outputs into the row or a session.
+
+1. Build and start: `TESSELLATE_FIRST_PASSWORD=choose-a-long-one docker compose -f docker/compose.yaml up -d --build`, then `curl -s localhost:8000/health` answers.
+2. Offline: `docker run -d --name tess-offline --network none -e TESSELLATE_FIRST_PASSWORD=x docker-memorymap` (the image name is in `docker image ls`), wait ten seconds, then `docker exec tess-offline python -c "import urllib.request as u; print(u.urlopen('http://127.0.0.1:8000/health').status)"` prints `200`. Remove it: `docker rm -f tess-offline`.
+3. The tool server through the published port: `curl -si localhost:8000/mcp -X POST` is a `401` whose `WWW-Authenticate` names `http://localhost:8000/.well-known/oauth-protected-resource`.
+4. The metadata: `curl -s localhost:8000/.well-known/oauth-protected-resource` has `"resource": "http://localhost:8000/mcp"`, and `curl -s localhost:8000/.well-known/oauth-authorization-server` has `"issuer": "http://localhost:8000"`.
+5. A link works: in Settings, Tools it can use, press Make a link, then `curl -s localhost:8000/mcp -X POST -H "Authorization: Bearer <token>" -H "content-type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'` lists the tools.
+6. The guard: comment out `TESSELLATE_PUBLISHED_ON_LOOPBACK` in `compose.yaml`, `up -d`, and the same call is a `403`. Put the line back.
+
 ## Updating
 
 ```

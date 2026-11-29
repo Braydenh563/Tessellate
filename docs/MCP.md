@@ -151,6 +151,19 @@ The running app also answers MCP at `/mcp` on its own port (streamable HTTP, JSO
   The sign-in shows in Settings under Waiting to sign in with a short code the waiting page also shows. Approve, on this computer only, gives the app the notes and changes chosen in the fields above; the grant is then listed and revoked like any link. Scopes are `notes:read` and `notes:write`; writing needs both the app asking for it and the box ticked. A code is single use and good for five minutes; a sign-in not approved in ten minutes ends.
 - **This computer only**, unless LAN mode is on: another device is refused with 403 even with a good token. In Docker, see [DOCKER.md](DOCKER.md#use-it-from-claude-or-another-ai-mcp). A reverse proxy or tunnel on this computer makes its requests look local: the token, PKCE and an approval behind the app's password still hold, but the "this computer" check does not.
 
+### Check a remote sign-in (L-general-77)
+
+Only TestClient tests have run this; it needs a real client, so it runs on your machine. About fifteen minutes.
+
+1. Start the app on this computer as usual (port 8000 here; use yours).
+2. Open a tunnel to it, for example `cloudflared tunnel --url http://localhost:8000`, and note the `https://<name>.trycloudflare.com` it prints.
+3. Restart the app with `TESSELLATE_ALLOWED_HOSTS=<name>.trycloudflare.com` (the name only), or it answers 421.
+4. Check the metadata through the tunnel: `curl -s https://<name>.trycloudflare.com/.well-known/oauth-authorization-server` has an `https://` issuer. If it says `http://`, stop: the proxy is not passing `X-Forwarded-Proto`, and that is the bug to report.
+5. In claude.ai, Settings, Connectors, Add custom connector, give the URL `https://<name>.trycloudflare.com/mcp`. Its sign-in page waits.
+6. In the app, Settings, Tools it can use: the request shows under Waiting to sign in with a short code. Press Approve once the codes match.
+7. Ask Claude something only your notes answer, and check it found them. Then press Revoke and check the next call fails.
+8. Stop the tunnel and unset `TESSELLATE_ALLOWED_HOSTS`. Paste what each step showed into the row or a session.
+
 ## VS Code
 
 `tools/vscode/` is a small extension over the HTTP tool server. It searches your notes, saves a selection as a note, and offers the tool server to VS Code's own chat. Make a token in Settings, Tools it can use, then run Tessellate: Set tool server token. Its README covers installing it from the checkout.
