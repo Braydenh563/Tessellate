@@ -49,7 +49,8 @@ async function renderPrefs() {
   $("pref-chat-retention").value = prefsCache.conversation_retention_days ?? 0;
   $("pref-search-min-sim").value = prefsCache.search_min_similarity;
   $("pref-search-z-margin").value = prefsCache.search_relative_z_margin;
-  showCurrencyRates().catch(() => {});
+  //: Defined inside settings-controls.js (loaded after this file); a bare call threw and left every switch below unwired.
+  renderPrefs.currencyRates?.().catch(() => {});
   $("pref-style").value = prefsCache.communication_style;
   $("pref-voice").value = prefsCache.composer_voice;
   //: Like the chat dock's Length picker, these two save on change (`setPreference`), and the dock's picker is read again.

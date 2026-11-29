@@ -1013,6 +1013,8 @@
       .map(([code, rate]) => `${code} ${rate}`)
       .join("\n");
   }
+  //: settings-prefs.js loads first and calls this from renderPrefs; a nested name is not in its scope, so it goes on renderPrefs.
+  renderPrefs.currencyRates = showCurrencyRates;
   async function saveCurrencyRates(clear) {
     const status = $("currency-rates-status");
     const rates = {};
