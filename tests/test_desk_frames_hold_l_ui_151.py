@@ -41,7 +41,7 @@ def test_source_text_the_arms_are_drawn_on_their_mark_after_the_freeze() -> None
     mark = RENDER.index("rig.fresh = true;")
     assert mark > freeze
     tail = RENDER[mark:mark + 700]
-    assert "rig.reads = rig.arms.map((arm) => ({ ...atlasRigRead(arm), anim: false }));" in tail
+    assert "rig.reads = rig.arms.map((arm) => ({ ...atlasRigFrame.read(arm), anim: false }));" in tail
     assert "atlasRigFrame(rig, performance.now());" in tail
 
 

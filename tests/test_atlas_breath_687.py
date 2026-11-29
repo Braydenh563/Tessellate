@@ -17,13 +17,23 @@ on the rise's start time and set again only when the figure's look changes or
 it comes back from being still. The shape (a few percent, wider than tall, on
 the rise's clock, at rest when still) is what the tests below still hold.
 
+Intent moved again (L138, L231, 2026-11-14): a `transform` animation on an svg
+`<g>` is never composited (an invalidation trace showed "Style changed
+g.nmb-torso" every frame; 975 of 1,950 recalcs a minute were the torso's
+alone), so the swell is written in the lower body's 10 Hz morph task, whose
+path writes restyle that frame anyway (`atlasBreathFrame.put`). Seeded A/B,
+headless: layouts 2,165-2,189 to 1,169-1,339 a minute, layout ms 1,097-1,741
+to 210-253.
+
 Intent moved again (L-ui-modernisation-201): on the companion the running
 transform on an SVG group laid out and repainted the body on every frame the
 page drew (a held and stepped copy cost 4.7 ms a frame, a free one 9.5). The
 torso is now a layer of its own (`.atl-lw-torso`, atlas.js) and the one
 animation runs on that HTML box, on the compositor; the shape, the clock and
 the start time the tests below hold are unchanged, and the held-and-stepped
-path (`atlasBreathFrame.pace`) is gone.
+path (`atlasBreathFrame.pace`) is gone. The two were built at once on two branches; at their
+merge (2026-11-29) this one stays and the morph-task writes (`atlasBreathFrame.put`, L138) go: the
+compositor animation costs the main thread nothing, where the writes restyled the torso each tick.
 """
 
 from __future__ import annotations

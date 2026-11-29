@@ -108,7 +108,7 @@ def test_no_css_loop_turns_an_svg_by_an_independent_transform() -> None:
     loops. Her wisps' and glints' drift and curl were eight of them: with the
     timers cleared the full figure still drew 30 to 60 frames a second, and
     none once those eight were cancelled. They run on an HTML box round each
-    drawing (`.atl-lw-drift`), where every one is on the compositor."""
+    drawing (`.atl-lw-drift-box`), where every one is on the compositor."""
     for name, css in CSS.items():
         assert _svg_rules_with_independent_transforms(css) == [], name
     probe = "@keyframes k { from { rotate: 0deg; } to { rotate: 1deg; } }\n.a > svg { animation: k 1s; }"
@@ -116,19 +116,21 @@ def test_no_css_loop_turns_an_svg_by_an_independent_transform() -> None:
 
 
 def test_the_wisps_drift_box_holds_each_drawing_and_moves_with_its_loops() -> None:
+    # Intent unchanged: both branches built this box (ours `.atl-lw-drift`, the base `.atl-lw-drift-box`); the
+    # #230 merge kept the base's, so the box is read under its name.
     atlas = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
-    assert 'drift.className = "atl-lw-drift";' in atlas
+    assert 'wrap.className = "atl-lw-drift-box";' in atlas
     lazy = CSS["atlas-lazy.css"]
     for name in ("wisps", "wisps-back", "glint-a", "glint-b"):
-        assert f".atl-lw-pose-{name} > .atl-lw-drift {{ animation: atl-lw-drift" in lazy
-        assert f".atl-lw-pose-{name} > .atl-lw-drift {{ transform-origin: 31px 55.5px; }}" in lazy
+        assert f".atl-lw-pose-{name} > .atl-lw-drift-box {{ animation: atl-lw-drift" in lazy
+        assert f".atl-lw-pose-{name} > .atl-lw-drift-box {{ transform-origin: 31px 55.5px; }}" in lazy
     # Paused wherever the drawing's own loops were: lite, away, carried, off and hidden.
     # A plain scan, not a regex: a nested repeat here backtracks exponentially (CodeQL).
     selectors = [
         chunk.rsplit("}", 1)[-1]
         for chunk in lazy.split("{ animation-play-state: paused !important; }")[:-1]
     ]
-    assert any(sel.count(".atl-lw-drift") == 5 for sel in selectors)
+    assert any(sel.count(".atl-lw-drift-box") == 5 for sel in selectors)
 
 
 # --- L-ui-modernisation-201: the lids' layers, unseen but for a blink -------------------------

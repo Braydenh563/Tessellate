@@ -77,12 +77,13 @@ def test_the_back_float_is_a_floaters_act_only(look: str) -> None:
 @pytest.mark.parametrize("look", LOOKS)
 def test_the_chair_act_draws_its_chair_under_the_sitter(look: str) -> None:
     """Source text: "Draw the remaining desk frames: lean, back_float, chair prop." `sit_chair` is a sitting prop act whose chair is
-    drawn under the figure (the legs and the seat show below the sit), fetched in by size and moving a step."""
+    drawn under the figure (the legs and the seat show below the sit), fetched in by size and moving a step. Both branches built
+    the act; the #230 merge kept the base's `chair` (L178, catalogue `act.chair`), so the same checks read it."""
     extras.register()
-    spec, act, weight = props.PROP_ACTS["sit_chair"]
+    spec, act, weight = props.PROP_ACTS["chair"]
     assert spec.prop == "chair" and spec.under and act.frame == "sit" and weight > 0
-    assert props.view("sit_chair", 0.5, 1.0, 30.0) == ("chair", int(1.0 * spec.fps) % spec.steps, 3)
-    assert props.view("sit_chair", 0.0, 0.0, 30.0) is None
+    assert props.view("chair", 0.5, 1.0, 30.0) == ("chair", int(1.0 * spec.fps) % spec.steps, 3)
+    assert props.view("chair", 0.0, 0.0, 30.0) is None
     s = SpriteSet(look)
     base = s.frame("sit", 96, False)
     whole = props.draw(base, ("chair", 0, 3), False)
@@ -104,4 +105,4 @@ def test_the_card_nap_lies_on_a_note_card_and_the_pot_is_held_by_the_tail(look: 
         base = s.frame(frame, 96, False)
         top = props.draw(base, (prop, 0, 3), False)
         assert top.bgra != base.bgra and props.draw(base, (prop, 1, 3), False).bgra != top.bgra
-    assert props.DOING["card_nap"] and props.DOING["sit_chair"]
+    assert props.DOING["card_nap"] and props.DOING["chair"]

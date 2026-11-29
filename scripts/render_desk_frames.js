@@ -63,6 +63,9 @@ const FRAMES = [
   //: the legs crossed, the hands behind the head) laid on its back in the air.
   { name: "lean", pose: "lean", classes: [], data: { side: "left" } },
   { name: "back_float", pose: "float", classes: ["nmb-act-drift"], data: { variant: "2" }, spin: -72 },
+  //: A throw's mid-spin: the startled pose turned about its middle (the rig has no tumble of its own). The
+  //: squash into #216 dropped this entry and kept its handler, so the renderer could not finish.
+  { name: "tumble", pose: "stand", classes: ["nmb-act-startle"], at: 0.25, spin: 115 },
 ];
 //: The idle cycle (`idle0` to `idle23`, engine.IDLE_FRAMES): the rig's own standing
 //: motion sampled at fixed times, one full beat of the tail (`atlasTailBend` with
@@ -147,6 +150,10 @@ async function steadyShot(page, clip) {
         "#nm-buddy :is(.atl-aura, .atl-orbits, .atl-rings, .atl-ring-frame, .nmp-bubble) { display: none !important; }",
         "#nm-buddy::before, #nm-buddy::after, #nm-buddy .nm-buddy-face::before, #nm-buddy .nm-buddy-face::after { display: none !important; }",
         "#nm-buddy :is(.atl-layer-back, .atl-layer-front, .atl-layer-body, .atl-layer-tail) { opacity: 1 !important; }",
+        //: The app fits its figure to the room round it (`nmb-fitting`, avatars.js) and eased it to 0.75 in about half the
+        //: takes of a run (the figure box 48 by 69 for 64 by 92, the head 37 by 48 for 51 by 65): a frame shot then was a
+        //: smaller figure than the rest and an idle cycle seamed on it (L150). The desk set is always the full size.
+        "#nm-buddy .nm-buddy-face { scale: 1 !important; transition: none !important; }",
       ]) sheet.insertRule(rule, sheet.cssRules.length);
       put(document.documentElement, { background: "transparent" });
       put(document.body, { background: "transparent" });
@@ -333,6 +340,9 @@ async function steadyShot(page, clip) {
             continue;
           }
           if (a.animationName && !/^nmb-/.test(a.animationName)) { a.currentTime = 0; continue; }
+          //: The rings' own turns (WAAPI, no animation name) sit at their start in every frame: left where the page's clock had
+          //: them, the ring and what rode it were at another angle in each idle frame (L150, the seam at the wrap).
+          if (!a.animationName && a.effect?.target?.closest?.(".atl-orbits")) { a.currentTime = 0; continue; }
           if (!a.animationName || (frame.phase === undefined && frame.at === undefined)) continue;
           a.currentTime = window.__actAt(a, frame);
         }
@@ -384,7 +394,7 @@ async function steadyShot(page, clip) {
           //: The wrist trails the shoulder's speed, the arm its past targets: hands 0.3 to 0.8 deg apart run to run.
           for (const arm of rig.arms) { arm.antic = null; arm.hist = []; for (const j of Object.values(arm.j)) j.v = 0; }
           //: Read here, not by the rig's own look: that one waits while the page is settling or the figure is behind cover.
-          rig.reads = rig.arms.map((arm) => ({ ...atlasRigRead(arm), anim: false }));
+          rig.reads = rig.arms.map((arm) => ({ ...atlasRigFrame.read(arm), anim: false }));
           rig.turnMatrix = rig.pose && rig.heads.length ? /matrix\(([^)]+)\)/.exec(getComputedStyle(rig.pose).transform) : null;
           atlasRigFrame(rig, performance.now());
           window.__rigOpen = false;

@@ -1,22 +1,19 @@
-# The build context is the repo root (docker/compose.yaml). Nothing here is
-# read by docker/Dockerfile, which copies requirements.txt, pyproject.toml,
-# src, frontend, migrations, alembic.ini, LICENSE and docs/THIRD_PARTY.md.
+# The build context is the repo root (docker/compose.yaml `context: ..`). The
+# Dockerfile copies named paths only, but the whole context is sent to the
+# daemon first: a notebook in data/ (the owner's notes) and a local venv must
+# never leave the machine that way. tests/test_docker_files.py checks this list.
 .git
-.github
 .venv
-.gate
+venv
 data
-dist
-build
-scratchpad
-tests
-tests-e2e
-tools
-man.pdf
 **/__pycache__
 **/*.pyc
 .pytest_cache
 .ruff_cache
 node_modules
-docs/*
-!docs/THIRD_PARTY.md
+scratchpad
+dist
+build
+*.db
+*.db-journal
+*.db-wal
