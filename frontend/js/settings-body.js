@@ -258,3 +258,8 @@ function onSurface(name, run) {
   if (entry && !entry.done) entry.after.includes(run) || entry.after.push(run);
   else run();
 }
+
+//: The motion sheet is linked at the end of the body (L-general-60), after
+//: theme-boot.js first ran `MOTION.apply`, so its media is set again here
+//: (the guard: unit tests run this file without theme-boot.js).
+if (typeof MOTION === "object") MOTION.apply();

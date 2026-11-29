@@ -1773,7 +1773,8 @@ function lazyScript(file) {
         el.onload = () => resolve(true);
         //: A failed load is forgotten (audit 1031 N41), so the next try refetches.
         el.onerror = () => (lazyFileLoads.delete(file), el.remove(), resolve(false));
-        document.head.appendChild(el);
+        //: A sheet goes after the shell's, which end the body (L-general-60).
+        document[css ? "body" : "head"].appendChild(el);
       })
     );
   }

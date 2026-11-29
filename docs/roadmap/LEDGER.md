@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 96 | 110 | 4 | 0 | 16 | 210 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 10 | 1 | 0 | 1 | 11 |
-| general | 0 | 29 | 2 | 0 | 6 | 31 |
-| all | 272 | 358 | 68 | 2 | 85 | 698 |
+| general | 0 | 28 | 2 | 0 | 6 | 30 |
+| all | 272 | 357 | 68 | 2 | 85 | 697 |
 
 ## graph
 
@@ -460,7 +460,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-30** `general` open, S: Retire the stale open sections of ROADMAP.md and repoint the README link. From open-work sweep 2026-11-12, docs/ROADMAP.md:212. Evidence: ROADMAP still has open-looking queues (lines 212, 268-280, 292 and 341), and README line 521 describes the file as 'What is open'. Those items are now in LEDGER or the plans, so the file presents open
 - [ ] **L-general-31** `general` open, L: Run or park the Fable whole-app review the owner named. From open-work sweep 2026-11-12, docs/roadmap/HANDOVER.md:20. Evidence: The owner asked for this next-session task, but it is not in any plan, LEDGER row or BACKLOG entry
 - [ ] **L-general-32** `general` open, S: Retire IDEAS.md into HISTORY, BACKLOG and LEDGER. From open-work sweep 2026-11-12, IDEAS.md:1. Evidence: The whole file is a parking lot of open ideas outside BACKLOG. Built entries should move to HISTORY and open ones to BACKLOG or LEDGER, so the file can be retired.
-- [ ] **L-general-60** `general` open, L: Split the render-blocking shell CSS so the first frame waits only for the lock screen's and the shell's rules. From L-world-class-280, 2026-11-21. Evidence: First paint is the sum of the stylesheets and the boot scripts, not the HTML: served variants, 9 cold loads each on a loaded 4-core box, FCP median full 400, no boot scripts 256, no stylesheets 208, neither 132; templates stripped (868 to 109 KB) 312 vs 312; nine stylesheets dropped 324 vs 268 (noise). Selector matching 29.6 ms over 1,647 selectors with no hotspot (top: .entry-meta.note-meta > .chip.tag + :is(...) 1.3 ms; :has total 2.1 ms). Boot scripts as ordered dynamic scripts: FCP 392 to 332, lock usable 899 vs 868, so no gain where it counts. The lever left is splitting the 2.5 MB of shell CSS so only the lock screen's and the shell's rules block the first frame.
 - [ ] **L-general-61** `general` open, M: Find what lays out 10 times a second while the companion idles (tempo steps on SVG). From agent E, L707 probe. Evidence: avatars.js nameMarkBuddyTempo: Atlas idle on the dashboard at 4x, 1093x614: 12 to 16 layouts per 1.2 s with the companion on, 0 with it off (MODE probe, 3 runs)
 - [ ] **L-general-63** `general` open, S: Build docker/Dockerfile and run docker/compose.yaml on a machine with a daemon: image offline, /mcp and the OAuth metadata answer the host through the published loopback port (TESSELLATE_PUBLISHED_ON_LOOPBACK); the agent's container had a CLI and no daemon. From L-world-class-560 leftover.
 - [ ] **L-general-64** `general` open, S: Sign in from a real remote client such as claude.ai through a tunnel and approve in Settings; only TestClient tests and scratchpad/ui-sweeps/mcp-scope-560.js (light, 1440) ran. From L-world-class-560 leftover.
