@@ -27,9 +27,8 @@ DOCS = ROOT / "docs"
 SITE = DOCS / "index.html"
 REPO = "https://github.com/Braydenh563/Tessellate"
 
-#: Files that live at the repo root and are mirrored into /docs. The site no
-#: longer reads them, but the copies are still public under the Pages origin,
-#: and a stale copy of SECURITY.md there is worse than none.
+#: Files that live at the repo root only (L787, owner 2026-11-12: retire the
+#: copies). A stale copy of SECURITY.md under the Pages origin is worse than none.
 MIRRORED = ("CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md")
 
 
@@ -176,9 +175,6 @@ def test_jekyll_is_switched_off():
 
 
 @pytest.mark.parametrize("name", MIRRORED)
-def test_the_mirrored_docs_match_the_originals(name):
-    original = (ROOT / name).read_text(encoding="utf-8")
-    mirrored = (DOCS / name).read_text(encoding="utf-8")
-    assert mirrored == original, (
-        f"docs/{name} has drifted from {name} at the repo root; re-copy it: cp {name} docs/{name}"
-    )
+def test_the_root_files_are_not_mirrored_into_docs(name):
+    assert (ROOT / name).exists()
+    assert not (DOCS / name).exists(), f"docs/{name} is a retired mirror of {name}; edit the root file only"

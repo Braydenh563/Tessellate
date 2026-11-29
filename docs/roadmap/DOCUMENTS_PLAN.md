@@ -1419,7 +1419,7 @@ Critique points rejected or changed:
 - Point 6, "a new Canvas | Blocks seg makes three toggles": resolved with a single Canvas | Blocks | Source seg instead of dropping the canvas toggle.
 - Point 3, "undo": agreed on the shared history. Not verified: `docUndo` behaviour inside the dialog mount, which uses its own `io` (diagram-embed.js:96-97).
 
-- Audit 160 D23 (open, L): docCmTheme is its own file (documents-cm-theme.js, 1,075 lines); docLivePlugin is still one 1,720-line function in documents-cm.js (1,748 lines now), to be split by responsibility (build, patch, widgets) in a later step.
+- Audit 160 D23 (open, L): docCmTheme is its own file (documents-cm-theme.js, 1,075 lines); docLivePlugin is still one 375-line function in documents-cm.js (2,322 lines; the 1,720 figure was stale), LEDGER row, to be split by responsibility (build, patch, widgets) in a later step.
 
 ## Placed from INBOX, 2026-11-04
 

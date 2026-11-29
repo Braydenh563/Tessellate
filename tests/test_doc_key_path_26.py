@@ -192,7 +192,7 @@ console.log(JSON.stringify({{ wrong, checks, found }}));
     assert got["found"] > 300, got
 
 
-PROSE_CHECK = (JS / "documents-prose-check.js").read_text(encoding="utf-8")
+PROSE_CHECK = (JS / "documents-complete.js").read_text(encoding="utf-8")
 
 
 def test_the_completion_scan_stops_at_the_rows_it_shows():
@@ -292,4 +292,4 @@ def test_the_ghost_is_drawn_in_the_keys_own_transaction():
     render = _function(PROSE_CHECK, "  function renderDocComplete(", "  ")
     assert "docCompleteMatches = docCompleteRowsAt(box, docFillAt(box));" in render
     assert "docProseGhostSet(caret, ghost);" in render, "the slow path stays for arrow keys"
-    assert "docToolsOnInput.ghostAt = docCompleteGhostAt;" in PROSE_CHECK
+    assert "docToolsOnInput.ghostAt = docCompleteGhostAt;" in (JS / "documents-prose-check.js").read_text(encoding="utf-8")
