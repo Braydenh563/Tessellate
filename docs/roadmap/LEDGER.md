@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 110 | 4 | 0 | 16 | 210 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 9 | 1 | 0 | 0 | 10 |
+| world-class | 0 | 11 | 1 | 0 | 0 | 12 |
 | general | 0 | 17 | 2 | 0 | 8 | 19 |
-| all | 96 | 136 | 8 | 0 | 24 | 240 |
+| all | 96 | 138 | 8 | 0 | 24 | 242 |
 
 ## graph
 
@@ -162,6 +162,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-914** `world-class` open, L: Files over 800 lines: make the size ratchet green at head, then none over 2,000. From L-world-class-905 and 911 (INBOX 1865). Evidence: 2026-11-29 (wc-rows-ai-3): 95 py and 94 js files over 800 lines; 18 py and 32 js over 2,000 (largest library.js 13,579, avatars.js 11,823, graph-canvas.js 8,013). tests/test_file_size_ratchet_l624.py is red at the base head: 19 capped files are over their cap (ask-compose.js +46, documents-prose-check.js +80, whiteboard-items.js +54, whiteboard-menus.js +51, whiteboard.js +56, commands.py +41, composer_tables.py +57, help_topics_more.py +68, extras.py +63 and ten smaller) and three files over the bar have no cap (composer_ask.py, chat_service.py, chat_turn.py). Caps now sit 2 percent over each length (slack 20,143 to 4,465 lines); no cap raised
 - [ ] **L-world-class-915** `world-class` open, M: Move the last 64 ORM calls out of the route modules into repo/. From L-world-class-907 (INBOX 1866). Evidence: 2026-11-29 (wc-rows-ai-3): routes_*.py hold 64 ORM calls (routes_map_suggest.py 8, routes_conversations.py 6, routes_spaces.py 5, routes_properties.py 4, rest smaller), api/*.py 237 (cap 237); the narrow select(/session.query/session.execute count is already 0
 - [ ] **L-world-class-916** `world-class` open, M: Complexity seed: the last 40 entries (mutating route, job and tool code). From L-world-class-912. Evidence: Seed 40 rows left (sum 807), worst: routes_categories._ai_groups 26, jobstore.resume 25, board_edit._edit_board_item 24, tool_handoff.validate_run_skill 24, routes_settings_transfer._import_directory_files 23, extras._remove_from_frozen_target 23, facts.run 17. Skipped for weak characterisation tests: add those first. help_chat.py sits exactly at its 1360-line cap.
+- [ ] **L-world-class-917** `world-class` open, S: Resurface: the score lookup reads NoteScore by its own id, not the note's id. From L-world-class-844. Evidence: Found by the ORM agent: routes_resurface.py reads session.get(NoteScore, entry.id), the score row's primary key, not entry_id; kept as repo/resurface.score_by_id and documented. Reproduce with two notes whose ids differ from their score rows, then fix by querying entry_id.
+- [ ] **L-world-class-918** `world-class` open, L: ORM calls: the last 173, in the whiteboard and chat modules, behind repo/. From L-world-class-844. Evidence: ORM_CALLS_CAP is 173 and none are in routes_*.py: wb_boards.py 46, wb_board.py 15, chat_pool.py 15, wb_preview.py 14, wb_map.py 13, wb_items.py 11, chat_attach.py 10, wb_tree.py 7, chat_said.py 7, chat_request.py 7, smaller ones. Move behind repo/ as for the routes, lowering the cap each module.
 
 ## general
 
