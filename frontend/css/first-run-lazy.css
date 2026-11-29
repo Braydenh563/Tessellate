@@ -153,7 +153,10 @@
     align-content: start;
     column-gap: var(--space-6);
   }
-  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > :is(.dash-head, .dash-dock, .dash-quicklinks, .dash-editbar) {
+  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-head,
+  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-dock,
+  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-quicklinks,
+  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-editbar {
     grid-column: 1 / -1;
     align-self: start;
   }
