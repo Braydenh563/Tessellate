@@ -2500,7 +2500,7 @@ wbMapNodeSize.measured = (d) => {
   const cached = wbMapNodeSizeCache?.get(d.id);
   if (cached) return cached;
   const el = wbInstances.query(`.wb-object[data-id="${d.id}"]`);
-  if (el && el.offsetHeight) {
+  if (el && el.offsetHeight && !el.classList.contains("wb-culled")) { // a culled placeholder reads 62 for a 44 topic (L-mindmap-28)
     const size = { w: el.offsetWidth, h: el.offsetHeight };
     if (!wbMapNodeSizeCache) wbMapNodeSizeCache = new Map();
     wbMapNodeSizeCache.set(d.id, size);
@@ -2551,7 +2551,7 @@ function wbIndexMapNodeElements(linkEndsOnly = false) {
     }
     for (const id of ends) {
       const el = wbItemElement("object", id);
-      if (!el || wbMapNodeSizeCache.has(id) || !el.offsetHeight) continue;
+      if (!el || wbMapNodeSizeCache.has(id) || !el.offsetHeight || el.classList.contains("wb-culled")) continue;
       wbMapNodeSizeCache.set(id, { w: el.offsetWidth, h: el.offsetHeight });
     }
     return byId;
@@ -2560,7 +2560,7 @@ function wbIndexMapNodeElements(linkEndsOnly = false) {
     const id = Number(el.dataset.id);
     if (byId.has(id)) continue;
     byId.set(id, el);
-    if (!wbMapNodeSizeCache.has(id) && el.offsetHeight) {
+    if (!wbMapNodeSizeCache.has(id) && el.offsetHeight && !el.classList.contains("wb-culled")) {
       wbMapNodeSizeCache.set(id, { w: el.offsetWidth, h: el.offsetHeight });
     }
   }
