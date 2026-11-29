@@ -2038,7 +2038,7 @@ Each pass takes one surface through the same seven steps, so no surface is
    dark, reduced motion on and off, with errors.js, contrast.js, touch.js
    and a surface sweep.
 6. **Shots** before and after, in the report, for the owner to judge.
-7. **Owner review**, then the next surface.
+7. **Owner review, in one batch** (owner 2026-11-22): steps 1 to 6 run on every surface without waiting; every before and after shot goes on one review page, where the owner approves or sends back each surface.
 
 Order, by how often the owner is on it: the shell (D15, with 22.1.1 to 3),
 Notes (D2), the Dashboard (D1), Chat (D3), Settings (D13), Library (D4),
