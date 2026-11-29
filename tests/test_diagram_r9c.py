@@ -13,13 +13,15 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 EMBED = (JS / "diagram-embed.js").read_text(encoding="utf-8")
 MERMAID = (JS / "documents-mermaid.js").read_text(encoding="utf-8")
-INTER = (JS / "whiteboard-interchange.js").read_text(encoding="utf-8")
+INTER = frontend_text("whiteboard-interchange.js")
 SRC = "flowchart TD\n  A --> B"
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 

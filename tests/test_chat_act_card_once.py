@@ -11,8 +11,10 @@ Undo on the card; the sentence stays its accessible name.
 import re
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 ROOT = Path(__file__).resolve().parent.parent
-SRC = (ROOT / "frontend" / "js" / "ask-compose.js").read_text(encoding="utf-8")
+SRC = frontend_text("ask-compose.js")
 
 
 def test_a_done_acts_card_does_not_repeat_the_answer():

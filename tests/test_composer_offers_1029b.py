@@ -20,6 +20,8 @@ from datetime import date
 
 import pytest
 
+from tests._app_js import frontend_text
+
 from tessellate.ai import composer_compose, composer_digest, realise
 from tessellate.ai import composer_digest_lines
 from tessellate.ai import composer_digest_sentences
@@ -150,12 +152,11 @@ def _citation_names(contents: list[str]) -> list[str]:
     import json
     import shutil
     import subprocess
-    from pathlib import Path
 
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    text = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "answer-kit.js").read_text(encoding="utf-8")
+    text = frontend_text("answer-kit.js")
     start = text.index("function citationName(")
     body = text[start : text.index("\n}\n", start) + 2]
     script = (

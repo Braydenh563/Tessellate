@@ -76,7 +76,7 @@ const { openFresh, checker } = require("./cdlib.js");
   await page.click("#wb-search-close");
   await page.waitForTimeout(300);
   check("closing the bar clears the filter", (await opacity("object", ids.u1)) === 1);
-  const cmds = await page.evaluate(() => ["edit-tags", "filter-tag", "collapse-frame", "expand-frame", "find-in-frame"].map((id) => WB_COMMANDS.some((c) => c.id === id)));
+  const cmds = await page.evaluate(() => ["edit-tags", "filter-tag", "collapse-frame", "expand-frame", "find-in-frame"].map((id) => WB_COMMAND_BY_ID.has(id)));
   check("Ctrl+K has the five new commands", cmds.every(Boolean), cmds);
 
   // --- Collapse -------------------------------------------------------------------------------------------

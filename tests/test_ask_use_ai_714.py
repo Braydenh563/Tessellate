@@ -21,11 +21,11 @@ import re
 from pathlib import Path
 
 from tests._css_paths import CSS_DIR
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = index_html_text()
-COMPOSE = (ROOT / "frontend" / "js" / "ask-compose.js").read_text(encoding="utf-8")
+COMPOSE = frontend_text("ask-compose.js")
 
 
 def _css(name: str) -> str:

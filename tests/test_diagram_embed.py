@@ -18,14 +18,14 @@ import tempfile
 from pathlib import Path
 
 import pytest
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 MERMAID = (JS / "documents-mermaid.js").read_text(encoding="utf-8")
 EMBED = (JS / "diagram-embed.js").read_text(encoding="utf-8")
 DRAW = (JS / "mermaid-draw.js").read_text(encoding="utf-8")
-INTER = (JS / "whiteboard-interchange.js").read_text(encoding="utf-8")
+INTER = frontend_text("whiteboard-interchange.js")
 BUILDER = (JS / "diagram-builder.js").read_text(encoding="utf-8")
 HTML = index_html_text()
 
@@ -102,7 +102,7 @@ def test_the_board_object_opens_the_builder_and_the_textarea_dialog_is_gone():
     save = INTER[INTER.index("async function wbSaveDiagram(") : INTER.index("//: Editable shapes where the diagram stood")]
     assert save.count("wbPushUndo(") == 1 and save.count("await wbSaveObject(d)") == 1
     assert "if (d && !changed) return;" in save
-    assert "wbEditDiagram()" in (JS / "whiteboard-commands.js").read_text(encoding="utf-8")
+    assert "wbEditDiagram()" in frontend_text("whiteboard-commands.js")
 
 
 def test_a_reply_offers_open_as_a_diagram_only_in_chat_and_ask():

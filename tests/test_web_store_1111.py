@@ -6,6 +6,8 @@ from __future__ import annotations
 from datetime import timedelta
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 import pytest
 
 from tessellate.core import deps
@@ -99,6 +101,6 @@ def test_the_setting_and_the_controls_are_wired():
     assert 'id="pref-web-store"' in html and 'id="web-store-clear"' in html
     rows = (ROOT / "frontend" / "js" / "settings-rows.js").read_text(encoding="utf-8")
     assert '{ key: "web_store_enabled", id: "pref-web-store" }' in rows
-    kit = (ROOT / "frontend" / "js" / "answer-kit.js").read_text(encoding="utf-8")
+    kit = frontend_text("answer-kit.js")
     assert "/websearch/stored/ages" in kit and "Fetch again" in kit
     assert "Try again" in kit[kit.index("function toolChip") :]

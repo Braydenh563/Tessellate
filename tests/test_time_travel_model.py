@@ -20,6 +20,7 @@ import pytest
 from tessellate.ai import timetravel
 from tessellate.core.database import EntryRevision
 from tessellate.entry import manager
+from tests._app_js import frontend_text
 
 T0 = datetime(2026, 3, 1, 9, 0, tzinfo=timezone.utc)
 
@@ -223,9 +224,8 @@ def test_the_answer_says_when_each_version_was_written(ai_client, session):
 
 
 def _groups(rows, written):
-    from tests._app_js import JS_DIR
 
-    source = (JS_DIR / "ask-compose.js").read_text(encoding="utf-8")
+    source = frontend_text("ask-compose.js")
     match = re.search(r"^askAsOf\.monthGroups = \(rows, written\) => \{.*?^\};", source, re.S | re.M)
     assert match, "askAsOf.monthGroups is gone from ask-compose.js"
     script = "const askAsOf = {};\n" + match.group(0) + f"\nprocess.stdout.write(JSON.stringify(askAsOf.monthGroups({json.dumps(rows)}, {json.dumps(written)})));"
