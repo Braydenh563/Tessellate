@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 109 | 3 | 0 | 17 | 208 |
+| ui-modernisation | 96 | 110 | 3 | 0 | 17 | 209 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 171 | 54 | 0 | 69 | 355 |
 | general | 0 | 14 | 2 | 0 | 5 | 16 |
-| all | 226 | 294 | 60 | 0 | 91 | 580 |
+| all | 226 | 295 | 60 | 0 | 91 | 581 |
 
 ## graph
 
@@ -145,6 +145,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-19** `ui-modernisation` open, M: Finish the Appearance panel leftovers: deep links, door, search, peek. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1262. Evidence: Open line in the plan's prose a session could miss. The deleted list holds six untracked leftovers: deep links while popped out, a visible theme-button door, Settings search while popped out, peek dimming, panel height, a committed sweep.
 - [ ] **L-ui-modernisation-20** `ui-modernisation` open, M: Apply cheaper-equivalent passes to microbes, aurora and mycelium art. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1264. Evidence: Open line in the plan's prose a session could miss. L460 covers contrast only. The microbes, aurora and mycelium cheaper-equivalent changes are untracked.
 - [ ] **L-ui-modernisation-22** `ui-modernisation` open, S: Give the desk companion menu feedback, greyed rows, a snooze countdown and a resize cursor. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1308. Evidence: Open line in the plan's prose a session could miss. The g3-size-1107 leftovers it points to have no row: figure_do refusal has no feedback, 'Sit on a window' is not greyed, the snooze has no countdown, and the resize cursor is missing.
+- [ ] **L-ui-modernisation-26** `ui-modernisation` open, S: Add a buddy option to the ui-sweeps boot so the 4x lag probes draw Atlas. From worker report 2026-11-29, 4x lag harness. Evidence: scratchpad lag4x.js and tail4x.js build no buddy below 1280 wide (#nm-buddy absent), so a 4x probe at a phone or 800 wide measures the page without Atlas; the profile needs a 1280x800 viewport and prefs avatar-buddy atlas set directly. Fold into scratchpad/ui-sweeps/lib.js boot (a buddy option) or a lag.js sweep
 
 ## timeline
 

@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Board folder export: an SVG saved with a byte-order mark, a leading comment or a DOCTYPE exports instead of being refused, and the linked notes are written straight into the folder's zip on disk (a 24 MB set of notes peaked at 50.6 MB, now 34.4).
 - CI: the CodeQL and release actions, which run with write access, are pinned to commit SHAs with the tag in a comment; a lint keeps every third-party action in a write-scoped workflow pinned. Uploads past 16 MB, sent chunked, are tested through import and the board folder export on FastAPI 0.165 and python-multipart 0.0.34, whose new default limits sit above the app's own caps.
 ## [Unreleased]
+- Ask, thread chips on a phone: wrapped chips keep a finger's row gap, so each reaches a 44px tap area (45px measured at 360 wide, from 35px for the worst) (L-chat-277).
 - Notes, Select mode on a phone: the tick keeps its 20px box and takes a 44px tap area (L-ui-modernisation-25).
 - Ask (model on, L-chat-277): a model's answer sends the threads of the notes it cited, so the thread chips above Matching records show with a model up as they do with the composer (decision 75).
 - Dashboard menu (row 22): a Drafts row under Resume opens the drafts list, so a note that exists only as a draft can be picked up from the dashboard (the Continue row skips drafts by design).
