@@ -722,12 +722,10 @@ function downloadJson(filename, payload) {
 // not reliably distinguishable, and a wrong guess here is a silent failure in
 // the direction we are trying to fix.
 let isDesktopShell = null; // null = not yet asked
-//: One `/health` read for both questions below.
-let healthFactsOnce = null;
-
+//: One `/health` read for both questions below (kept on the function: one global fewer).
 function healthFacts() {
-  healthFactsOnce ||= apiJson("/health", { silent: true }).catch(() => null);
-  return healthFactsOnce;
+  healthFacts.once ||= apiJson("/health", { silent: true }).catch(() => null);
+  return healthFacts.once;
 }
 
 //: `/health` answers per device: a phone on the network is never the desktop
