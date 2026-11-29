@@ -33,7 +33,6 @@
  "src/tessellate/core/docview.py::_extract_converted": 17,
  "src/tessellate/core/egress.py::_hook": 18,
  "src/tessellate/core/embedswitch.py::_swap": 19,
- "src/tessellate/core/extras.py::_read_footprint": 20,
  "src/tessellate/core/extras.py::_remove_from_frozen_target": 23,
  "src/tessellate/core/jobstore.py::resume": 25,
  "src/tessellate/core/ocr.py::extract_regions": 19,
