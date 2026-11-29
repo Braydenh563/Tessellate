@@ -33,7 +33,7 @@ from tessellate.repo import relation_types, relations
 from tessellate.repo.content import walk as content_walk
 from tessellate.entry.cleantext import import_path
 from tessellate.entry.dir_import_parts import (  # noqa: F401  # the folder import's parts, by their old names
-    _import_roots, _under_root, _import_root_for, _inside, _PRIVATE, _text_hash, _already_imported, _directory_import_detail, _until_stopped,
+    _import_root_for, _inside, _PRIVATE, _text_hash, _already_imported, _directory_import_detail, _until_stopped,
 )
 from tessellate.api.this_computer import this_computer_only
 

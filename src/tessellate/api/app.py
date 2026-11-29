@@ -39,10 +39,6 @@ from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES, GZipMiddle
 
 from tessellate import __version__
 from tessellate.ai import autonomous, embeddings
-#: The speller's app vocabulary is registered by the help topics, which routes_help
-#: used to bring in at import; with routes loaded lazily (L-world-class-230) the app
-#: loads them itself, about 5 ms, so the first question reads the app's own words.
-from tessellate.ai import help_topics_core  # noqa: F401
 from tessellate.search import searxng_manager
 from tessellate.api import versioning
 from tessellate.api import asset_strip, routes_auth, routes_diag, routes_update
@@ -86,6 +82,11 @@ wiring.register()
 # alone one that happens to contain a "frontend" folder. Checked first and
 # explicitly, not inferred from a path that only looks the same in both
 # cases by coincidence.
+#: The speller's app vocabulary is registered by the help topics, which routes_help
+#: used to bring in at import; with routes loaded lazily (L-world-class-230) the app
+#: loads them itself, about 5 ms, so the first question reads the app's own words.
+importlib.import_module("tessellate.ai.help_topics_core")
+
 BUNDLE_ROOT = paths.bundle_root()
 FRONTEND_DIR = BUNDLE_ROOT / "frontend"
 

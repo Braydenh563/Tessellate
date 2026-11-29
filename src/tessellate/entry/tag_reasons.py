@@ -8,10 +8,9 @@ two hundred notes on every load remembers the answers. Out of the route file
 
 from __future__ import annotations
 
-import collections
 import hashlib
 import threading
-from collections import OrderedDict
+from collections import OrderedDict, namedtuple
 
 
 #: Longest note whose reasons are remembered: the cache holds the text as its key.
@@ -52,7 +51,7 @@ class _ReasonsCache:
     the `lru_cache` it replaces held the text itself and was 1,024 rows, so a
     5,000 page thrashed it). Same `cache_clear` / `cache_info` as `lru_cache`."""
 
-    Info = collections.namedtuple("Info", "hits misses maxsize currsize")
+    Info = namedtuple("Info", "hits misses maxsize currsize")
 
     def __init__(self, maxsize: int) -> None:
         self._rows: OrderedDict[tuple[bytes, tuple[str, ...]], tuple[tuple[str, str], ...]] = OrderedDict()
