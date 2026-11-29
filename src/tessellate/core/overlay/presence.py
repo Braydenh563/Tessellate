@@ -105,7 +105,9 @@ def length_of(rng: random.Random, name: str) -> float:
 #: own picture: the picture of the beat and its least and most seconds (`engine_beats`).
 SPELL_BEAT_EVERY = (20.0, 40.0)
 SPELL_BEATS = {
-    "sit": (("look", 4.0, 7.0), ("meditate", 5.5, 9.0)),
+    #: A seated spell stands up a while now and then (L-ui-modernisation-203: the walker's sit frame was 0.43 of a seeded
+    #: 20 minutes at seed 3; 0.39 with this, mean 0.36 over 8 seeds). The beat stream is `var_rng`: trips do not move.
+    "sit": (("look", 4.0, 7.0), ("meditate", 5.5, 9.0), ("stand", 7.0, 12.0)),
     "stand": (("look", 3.2, 5.6),),
     "look": (("stand", 3.2, 5.6),),
 }
