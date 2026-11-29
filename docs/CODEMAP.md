@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9232, frontend ids 2887, CSS sections 531, backend routes 775, backend modules 12298, test files 3320, tests 25226, plan headings 697, app scripts 33, boot scripts 42, script files 434.
+Counts: frontend functions 9232, frontend ids 2887, CSS sections 531, backend routes 775, backend modules 12300, test files 3321, tests 25231, plan headings 697, app scripts 33, boot scripts 42, script files 434.
 
 ## Frontend functions (9232)
 
@@ -15687,7 +15687,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12298)
+## Backend modules (12300)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -27542,7 +27542,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `uninstall` | src/tessellate/core/extra_downloads.py:563 |
 | `url_allowed` | src/tessellate/core/extra_downloads.py:189 |
 
-### src/tessellate/core/extras.py (72)
+### src/tessellate/core/extras.py (74)
 
 | Name | File:line |
 |---|---|
@@ -27550,41 +27550,43 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `Bundle` | src/tessellate/core/extras.py:1227 |
 | `Extra` | src/tessellate/core/extras.py:366 |
 | `InstallState` | src/tessellate/core/extras.py:1321 |
-| `_blocking_failure` | src/tessellate/core/extras.py:2624 |
-| `_bulk_refusal` | src/tessellate/core/extras.py:2450 |
-| `_busy` | src/tessellate/core/extras.py:2199 |
+| `_blocking_failure` | src/tessellate/core/extras.py:2647 |
+| `_bulk_refusal` | src/tessellate/core/extras.py:2473 |
+| `_bundle_root` | src/tessellate/core/extras.py:1873 |
+| `_busy` | src/tessellate/core/extras.py:2222 |
 | `_canonical` | src/tessellate/core/extras.py:1678 |
-| `_claim` | src/tessellate/core/extras.py:2186 |
-| `_constraints_copy` | src/tessellate/core/extras.py:1910 |
-| `_dispatch` | src/tessellate/core/extras.py:2205 |
+| `_claim` | src/tessellate/core/extras.py:2209 |
+| `_constraints_copy` | src/tessellate/core/extras.py:1923 |
+| `_dispatch` | src/tessellate/core/extras.py:2228 |
 | `_extra_size` | src/tessellate/core/extras.py:1204 |
-| `_finish_bulk` | src/tessellate/core/extras.py:2503 |
+| `_finish_bulk` | src/tessellate/core/extras.py:2526 |
 | `_forget_footprints` | src/tessellate/core/extras.py:1558 |
 | `_frozen_target_args` | src/tessellate/core/extras.py:259 |
-| `_install_cleanup` | src/tessellate/core/extras.py:1999 |
-| `_install_ocr_binary` | src/tessellate/core/extras.py:1972 |
-| `_install_refusal` | src/tessellate/core/extras.py:2284 |
-| `_installed_snapshot` | src/tessellate/core/extras.py:1929 |
+| `_install_cleanup` | src/tessellate/core/extras.py:2012 |
+| `_install_ocr_binary` | src/tessellate/core/extras.py:1985 |
+| `_install_refusal` | src/tessellate/core/extras.py:2307 |
+| `_installed_snapshot` | src/tessellate/core/extras.py:1942 |
 | `_interpreter_behind` | src/tessellate/core/extras.py:195 |
-| `_loaded_in_process_reason` | src/tessellate/core/extras.py:2539 |
+| `_loaded_in_process_reason` | src/tessellate/core/extras.py:2562 |
+| `_lock_path` | src/tessellate/core/extras.py:1917 |
 | `_no_build` | src/tessellate/core/extras.py:1594 |
 | `_pip_base_command` | src/tessellate/core/extras.py:316 |
 | `_pip_platforms` | src/tessellate/core/extras.py:280 |
 | `_pip_reason` | src/tessellate/core/extras.py:102 |
 | `_python_candidates` | src/tessellate/core/extras.py:171 |
 | `_read_footprint` | src/tessellate/core/extras.py:1513 |
-| `_release_captions_helper` | src/tessellate/core/extras.py:2276 |
+| `_release_captions_helper` | src/tessellate/core/extras.py:2299 |
 | `_removable_names` | src/tessellate/core/extras.py:1773 |
 | `_remove_from_frozen_target` | src/tessellate/core/extras.py:1683 |
 | `_requirement_name` | src/tessellate/core/extras.py:1672 |
-| `_requirements_path` | src/tessellate/core/extras.py:1873 |
-| `_roll_back` | src/tessellate/core/extras.py:1940 |
-| `_run_bulk` | src/tessellate/core/extras.py:2413 |
-| `_run_bulk_item` | src/tessellate/core/extras.py:2477 |
-| `_run_download_install` | src/tessellate/core/extras.py:2130 |
-| `_run_download_uninstall` | src/tessellate/core/extras.py:2172 |
-| `_run_install` | src/tessellate/core/extras.py:2040 |
-| `_run_single` | src/tessellate/core/extras.py:2226 |
+| `_requirements_path` | src/tessellate/core/extras.py:1880 |
+| `_roll_back` | src/tessellate/core/extras.py:1953 |
+| `_run_bulk` | src/tessellate/core/extras.py:2436 |
+| `_run_bulk_item` | src/tessellate/core/extras.py:2500 |
+| `_run_download_install` | src/tessellate/core/extras.py:2153 |
+| `_run_download_uninstall` | src/tessellate/core/extras.py:2195 |
+| `_run_install` | src/tessellate/core/extras.py:2053 |
+| `_run_single` | src/tessellate/core/extras.py:2249 |
 | `_run_uninstall` | src/tessellate/core/extras.py:1783 |
 | `_shared_with_others` | src/tessellate/core/extras.py:1750 |
 | `_spell_pack_extras` | src/tessellate/core/extras.py:437 |
@@ -27592,30 +27594,30 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_translate_language_extras` | src/tessellate/core/extras.py:556 |
 | `_translate_megabytes` | src/tessellate/core/extras.py:552 |
 | `_translate_pair_downloads` | src/tessellate/core/extras.py:538 |
-| `_uninstall_skip` | src/tessellate/core/extras.py:2443 |
+| `_uninstall_skip` | src/tessellate/core/extras.py:2466 |
 | `activate_frozen_extras` | src/tessellate/core/extras.py:245 |
 | `bulk` | src/tessellate/core/extras.py:1577 |
-| `bulk_label` | src/tessellate/core/extras.py:2407 |
+| `bulk_label` | src/tessellate/core/extras.py:2430 |
 | `bulk_status` | src/tessellate/core/extras.py:1562 |
 | `bundles` | src/tessellate/core/extras.py:1482 |
 | `cancel` | src/tessellate/core/extras.py:1619 |
 | `current` | src/tessellate/core/extras.py:1615 |
 | `download_mb` | src/tessellate/core/extras.py:1213 |
-| `download_ready` | src/tessellate/core/extras.py:2636 |
+| `download_ready` | src/tessellate/core/extras.py:2659 |
 | `find_system_python` | src/tessellate/core/extras.py:133 |
 | `footprint` | src/tessellate/core/extras.py:1490 |
 | `frozen_extras_dir` | src/tessellate/core/extras.py:223 |
-| `install_blocking` | src/tessellate/core/extras.py:2597 |
+| `install_blocking` | src/tessellate/core/extras.py:2620 |
 | `installed_bytes` | src/tessellate/core/extras.py:1543 |
 | `is_installed` | src/tessellate/core/extras.py:1405 |
-| `legacy_engine` | src/tessellate/core/extras.py:2335 |
-| `on_release` | src/tessellate/core/extras.py:2270 |
+| `legacy_engine` | src/tessellate/core/extras.py:2358 |
+| `on_release` | src/tessellate/core/extras.py:2293 |
 | `removal_locked` | src/tessellate/core/extras.py:1581 |
-| `remove` | src/tessellate/core/extras.py:2297 |
-| `remove_legacy_engine` | src/tessellate/core/extras.py:2346 |
-| `reset_for_tests` | src/tessellate/core/extras.py:2588 |
-| `start` | src/tessellate/core/extras.py:2233 |
-| `start_bulk` | src/tessellate/core/extras.py:2359 |
+| `remove` | src/tessellate/core/extras.py:2320 |
+| `remove_legacy_engine` | src/tessellate/core/extras.py:2369 |
+| `reset_for_tests` | src/tessellate/core/extras.py:2611 |
+| `start` | src/tessellate/core/extras.py:2256 |
+| `start_bulk` | src/tessellate/core/extras.py:2382 |
 | `status` | src/tessellate/core/extras.py:1433 |
 | `unavailable_reason` | src/tessellate/core/extras.py:1598 |
 
@@ -31609,7 +31611,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25226)
+## Tests (25231)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32936,6 +32938,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_extras_desktop_locked.py | 5 |
 | tests/test_extras_download.py | 27 |
 | tests/test_extras_inplace_progress.py | 5 |
+| tests/test_extras_locks_691.py | 5 |
 | tests/test_f13_ek_1110.py | 4 |
 | tests/test_f7_pool_moves.py | 3 |
 | tests/test_fact_accept.py | 7 |
@@ -35355,14 +35358,14 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/DOCUMENTS_PLAN.md:1231 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4463 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4251 |
-| Needs hardware | docs/roadmap/LEDGER.md:205 |
+| Needs hardware | docs/roadmap/LEDGER.md:204 |
 | Next PR, first (the owner, 2026-10-05: "maybe push these to next pr at the top of the roadmap") | docs/ROADMAP.md:212 |
 | Next up, ranked by what it unlocks | docs/ROADMAP.md:341 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:511 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1297 |
-| Owner calls | docs/roadmap/LEDGER.md:200 |
+| Owner calls | docs/roadmap/LEDGER.md:199 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4140 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
 | Phase 10: the Liquid Glass adoptions (½ session) | docs/roadmap/UI_MODERNISATION_PLAN.md:516 |
@@ -35543,7 +35546,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1850 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3164 |
-| Plan session briefs | docs/roadmap/LEDGER.md:232 |
+| Plan session briefs | docs/roadmap/LEDGER.md:231 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:650 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2589 |
@@ -35604,25 +35607,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:248 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:332 |
+| chat | docs/roadmap/LEDGER.md:247 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:331 |
 | documents | docs/roadmap/LEDGER.md:31 |
-| documents | docs/roadmap/LEDGER.md:272 |
-| general | docs/roadmap/LEDGER.md:181 |
+| documents | docs/roadmap/LEDGER.md:271 |
+| general | docs/roadmap/LEDGER.md:180 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:236 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:344 |
+| graph | docs/roadmap/LEDGER.md:235 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:343 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4268 |
 | mindmap | docs/roadmap/LEDGER.md:34 |
-| mindmap | docs/roadmap/LEDGER.md:284 |
+| mindmap | docs/roadmap/LEDGER.md:283 |
 | timeline | docs/roadmap/LEDGER.md:152 |
-| timeline | docs/roadmap/LEDGER.md:308 |
+| timeline | docs/roadmap/LEDGER.md:307 |
 | ui-modernisation | docs/roadmap/LEDGER.md:36 |
-| ui-modernisation | docs/roadmap/LEDGER.md:296 |
+| ui-modernisation | docs/roadmap/LEDGER.md:295 |
 | whiteboard | docs/roadmap/LEDGER.md:28 |
-| whiteboard | docs/roadmap/LEDGER.md:260 |
+| whiteboard | docs/roadmap/LEDGER.md:259 |
 | world-class | docs/roadmap/LEDGER.md:154 |
-| world-class | docs/roadmap/LEDGER.md:320 |
+| world-class | docs/roadmap/LEDGER.md:319 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2757 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2808 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2915 |
