@@ -151,6 +151,8 @@ const r1 = (x) => Math.round(x * 10) / 10;
   // budgets below are unchanged; only what is compared against them is.
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Performance.enable");
+  //: THROTTLE=4 slows the main thread by that factor, so a noisy box reads the same run to run (L-mindmap-20).
+  if (process.env.THROTTLE) await cdp.send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.THROTTLE) });
   const cpuNow = async () => {
     const { metrics } = await cdp.send("Performance.getMetrics");
     const get = (name) => (metrics.find((m) => m.name === name) || { value: 0 }).value;
