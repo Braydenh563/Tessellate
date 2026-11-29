@@ -40,7 +40,11 @@ def test_caption_stopped_during_the_model_call_stores_nothing(app_state, fake_ol
     image.write_bytes(b"\x89PNG\r\n\x1a\n")
     fake_ollama.capabilities_declared = ["vision"]
     deps.override_ai(ollama=fake_ollama)
-    monkeypatch.setattr(captioning, "caption_text", lambda *a, **k: (_press_stop(), "a cat")[1])
+    def stopped_caption(*a, **k):  # named, not a lambda using a None result: CodeQL's implicit-None query timed out on that shape (as 9d536ace)
+        _press_stop()
+        return "a cat"
+
+    monkeypatch.setattr(captioning, "caption_text", stopped_caption)
     pool = jobs.Pool(widths={"model": 1})
     try:
         pool.enqueue("caption", captioning.caption_and_store, upload_id, image, name="a.png")
@@ -74,7 +78,11 @@ def test_vision_read_stopped_during_the_model_call_stores_nothing(app_state, fak
     image.write_bytes(b"\x89PNG\r\n\x1a\n")
     fake_ollama.capabilities_declared = ["vision"]
     deps.override_ai(ollama=fake_ollama)
-    monkeypatch.setattr(vision_ocr, "vision_ocr_text", lambda *a, **k: (_press_stop(), "words")[1])
+    def stopped_read(*a, **k):  # named, not a lambda using a None result: CodeQL's implicit-None query timed out on that shape (as 9d536ace)
+        _press_stop()
+        return "words"
+
+    monkeypatch.setattr(vision_ocr, "vision_ocr_text", stopped_read)
     pool = jobs.Pool(widths={"model": 1})
     try:
         pool.enqueue("vision", vision_ocr.vision_ocr_and_store, upload_id, image, name="a.png")
