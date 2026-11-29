@@ -743,6 +743,12 @@ async function desktopShell() {
   return isDesktopShell;
 }
 
+//: The desktop's one-time console question (onboarding.js, lazy), asked only where it can be: in a browser the
+//: stand-in fetched the bundle, and with it the faces (554 KB), at boot just to learn this was not the app.
+async function askConsoleViewIntro() {
+  if (prefsCache && !prefsCache.console_view_intro_seen && (await desktopShell())) maybeShowConsoleViewIntro();
+}
+
 //: The words the server refuses with (`api/this_computer.py` REFUSAL), shown
 //: before the press rather than after it. tests/test_ui_recipes.py holds them equal.
 const THIS_COMPUTER_ONLY = "Not available on this device. Do it on the computer Tessellate runs on.";
