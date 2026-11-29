@@ -59,7 +59,7 @@ const SIZES = (process.env.SIZES ?? '1440x900@1,1024x700@1.25,800x600@1.5,390x84
           for (let i = 0; i < 40 && still < 3; i += 1) { await new Promise((r) => setTimeout(r, 50)); const now = box(); still = now === last ? still + 1 : 0; last = now; }
           const f = document.querySelector('#nm-buddy .nm-buddy-face').getBoundingClientRect();
           const menu = nmb.menu && nmb.menu.isConnected && !nmb.menu.classList.contains('hidden') ? nmb.menu.getBoundingClientRect() : null;
-          return { W: innerWidth, H: innerHeight, face: [f.left, f.top, f.right, f.bottom].map(Math.round), menu: menu ? [menu.left, menu.top, menu.right, menu.bottom].map(Math.round) : null, focusIn: !!(nmb.menu && nmb.menu.contains(document.activeElement)) };
+          return { W: innerWidth, H: innerHeight, face: [f.left, f.top, f.right, f.bottom].map(Math.round), menu: menu ? [menu.left, menu.top, menu.right, menu.bottom].map(Math.round) : null, focusIn: !!(nmb.menu && nmb.menu.contains(document.activeElement)), why: { moveWhy: nmb.moveWhy || '', moves: nmb.moves || 0, x: Math.round(nmb.x), flight: !!nmb.flight, anim: [nmb.anim, nmb.glideAnim].map((a) => (a ? a.playState : '')).join('/'), tf: getComputedStyle(document.getElementById('nm-buddy')).transform, cls: document.getElementById('nm-buddy').className } };
         });
         const tag = `${size} at ${x},${y} by ${how}`;
         if (!m.menu) {
@@ -83,7 +83,7 @@ const SIZES = (process.env.SIZES ?? '1440x900@1,1024x700@1.25,800x600@1.5,390x84
         // Beside it (or, where the window is too narrow for beside, over or
         // under it), never further than 12px from its box.
         const near = Math.max(gapX, gapY) <= 12;
-        if (!inside || !near) fails.push(`${tag}: menu ${m.menu} face ${m.face} window ${m.W}x${m.H} gap ${gapX},${gapY}`);
+        if (!inside || !near) fails.push(`${tag}: menu ${m.menu} face ${m.face} window ${m.W}x${m.H} gap ${gapX},${gapY} ${JSON.stringify(m.why)}`);
         if (how === 'keyboard' && !m.focusIn) fails.push(`${tag}: focus not in the menu`);
       }
     }
