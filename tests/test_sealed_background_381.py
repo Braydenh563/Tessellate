@@ -364,13 +364,18 @@ def test_a_lock_waits_for_a_step_holding_the_plain_copy_then_removes_it(signed_i
     assert started.status_code == 202, started.text
     assert in_step.wait(5)
     answered = []
-    locker = threading.Thread(target=lambda: answered.append(spacelock.close_for(client.headers["X-Auth-Token"])))
+
+    def lock_it():  # named, not a lambda using close_for's None: CodeQL's implicit-None query timed out on it
+        spacelock.close_for(client.headers["X-Auth-Token"])
+        answered.append("locked")
+
+    locker = threading.Thread(target=lock_it)
     locker.start()
     locker.join(0.3)
     assert locker.is_alive() and answered == []  # the step still holds the copy: the lock waits
     go_on.set()
     locker.join(5)
-    assert not locker.is_alive() and answered == [None]
+    assert not locker.is_alive() and answered == ["locked"]
     assert _left_in_tmp() == []  # gone by the time the lock answered
     assert recordings.wait_transcription(rid, 5)
     run = recordings.transcription_of(rid)
@@ -382,7 +387,11 @@ def test_the_idle_timeout_never_waits_inside_a_request(signed_in, monkeypatch):
     """The idle timeout is found by `is_open`, which any request (an async
     one too) may call: it marks the read shut and removes the copy, never waits."""
     calls = []
-    monkeypatch.setattr(sealed_files, "end_readers", lambda tokens, wait=True: calls.append(wait))
+
+    def end_readers(tokens, wait=True):
+        calls.append(wait)
+
+    monkeypatch.setattr(sealed_files, "end_readers", end_readers)
     sealed_files.end_readers_now(["t"])
     assert calls == [False]
 
