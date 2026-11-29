@@ -21,7 +21,7 @@ def _angle(look: str, flow: tuple[int, ...]) -> float:
     s = sprites.SpriteSet(look)
     base = s.frame("stand", 192, False)
     left, top, right, bottom = base.box
-    scale = base.width / s._load("stand").size[0]
+    scale = s.flow_scale(base.width)
     rows = [round(i * base.height / sprites.POSE_STRIPS) for i in range(sprites.POSE_STRIPS)] + [base.height]
     edges = [0.0] + [float(round(left + (right - left) * j / bh.FLOW_BANDS)) for j in range(1, bh.FLOW_BANDS)] + [float(base.width)]
     field = sprites.flow_offsets(flow, edges, rows, (left, top, right, bottom), scale)

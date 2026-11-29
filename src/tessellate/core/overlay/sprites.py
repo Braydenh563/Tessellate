@@ -500,6 +500,10 @@ class SpriteSet:
         clear = clear_faint_alpha(warped)
         return Frame(w, h, premultiplied_bgra(clear), box=_drawn_box(clear))
 
+    def flow_scale(self, width: float) -> float:
+        """Picture px per flow px for a frame `width` wide: the stand's own size, times the look's `FLOW_LOOK_GAIN`."""
+        return width / self._load("stand").size[0] * FLOW_LOOK_GAIN.get(self.look, 1.0)
+
     def _flowed(self, base: Frame, image: Any, sx: float, sy: float, lean: float, drag: float, flow: tuple[int, ...]) -> Frame:
         """`_warp` with the wisps and streams moving (INBOX 1683 c): the same strips cut into one column per
         strand across the drawn box, every corner moved by `flow_offsets` (the lower body from the waist down
@@ -508,7 +512,7 @@ class SpriteSet:
         from PIL import Image
 
         w, h = image.size
-        scale = w / (self._load("stand").size[0])
+        scale = self.flow_scale(w)
         left, top, right, bottom = base.box if base.box[2] else (0, 0, w, h)
         feet = bottom or h
         mid = (left + right) / 2
@@ -800,6 +804,12 @@ FLOW_GLINT = 0.30
 def _smooth(x: float) -> float:
     x = max(0.0, min(1.0, x))
     return x * x * (3 - 2 * x)
+
+
+#: A look's sway gain on the shared flow (px at the stand's own size): the base redrew the feminine stand on a taller
+#: canvas (285 by 316, merge of #230), so the same `FLOW_TIP` leaned her hem 2.10 degrees, under L-ui-modernisation-100's
+#: 2.2 floor (masculine 2.58). Measured on the shipped stand, not a guess; `FLOW_TIP` stays 3.5 for both.
+FLOW_LOOK_GAIN = {"feminine": 1.06}
 
 
 def flow_offsets(flow: tuple[int, ...], edges: list[float], rows: list[int], box: tuple[int, int, int, int], scale: float, room: tuple[float, float, float] | None = None) -> list[list[tuple[float, float]]]:

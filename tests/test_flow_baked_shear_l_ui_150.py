@@ -84,7 +84,7 @@ def _angle(look: str, frame: str, tip: float, mid: float, rise: float) -> float:
     s = sprites.SpriteSet(look)
     base = s.frame(frame, 192, False)
     left, top, right, bottom = base.box
-    scale = base.width / s._load(frame).size[0]
+    scale = s.flow_scale(base.width)
     worst = tuple(v for _ in range(bh.FLOW_BANDS) for v in (round(tip * bh.FLOW_Q), round(mid * bh.FLOW_Q), round(rise * bh.FLOW_Q), 0, 10))
     rows = [round(i * base.height / sprites.POSE_STRIPS) for i in range(sprites.POSE_STRIPS)] + [base.height]
     edges = [0.0] + [float(round(left + (right - left) * j / bh.FLOW_BANDS)) for j in range(1, bh.FLOW_BANDS)] + [float(base.width)]
