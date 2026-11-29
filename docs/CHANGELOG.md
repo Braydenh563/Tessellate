@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Plans: L-ui-modernisation-201 (Atlas idle CPU) moves from BACKLOG to HISTORY, closed at a median of 97 ms/s over off (IQR 84 to 126, 10 cycles; cap 120).
+
 - Companion: Atlas's calm pause (20 s without input) no longer makes a long task. The class went on the figure, which restyled all 835 of its elements: 108.8 ms at 4x CPU against 23.9 with no toggle. It now goes on the 32 parts that loop (`NMB_CALM_PARTS`): 37.4 against 34.6; the same 40 loops hold and wake (L-world-class-390).
 
 - Atlas idle: the calm tail's beat now rides the morph's 100 ms tick (`atlasTailFrame.ride`) instead of its own 66 ms timer and frame. Out of phase the two asked for about 26 main frames a second, and Chrome restyles every ring and orbit loop once per main frame even though they animate only compositor properties. Commits 26.5 to 17.5 a second, style recalc 64.8 to 33.4 ms a second; idle CPU over off, 10 cycles: median 120 (IQR 87 to 202) to 97 (84 to 126).
