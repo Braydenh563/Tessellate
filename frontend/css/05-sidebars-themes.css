@@ -4045,6 +4045,13 @@ button.is-on {
     top: var(--notes-sticky-top);
     z-index: 19;
   }
+  /* While a selection bar is up it takes the dock's band: both were sticky at
+     the strip's height, so the bar sat over the dock (rects 106 to 152 and
+     106 to 156, selstick.js, L-world-class-401). The bar carries Select all and
+     Done itself; the dock is back in flow the moment the selection ends. */
+  #tab-notes #browse:has(> #batch-bar:not(.hidden)) > .dock[data-dock-name="notes"] {
+    position: static;
+  }
   #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"] {
     background: var(--modal-bg-opaque);
     box-shadow: inset 0 -1px 0 var(--border);

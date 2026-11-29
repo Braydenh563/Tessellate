@@ -1190,6 +1190,9 @@ async function openDayPage(key) {
     ? await apiJson(`/entries/daily/${key}`, { silent: true }).catch(() => null)
     : null;
   if (note?.id) {
+    //: The dot comes from the server and the list from this page's last read: a note written since (on another device, or by the
+    //: API) is not in it, and `flashEntry` would say "No such note." of a note that is there.
+    if (!allEntries.some((entry) => entry.id === note.id)) await refreshEntries([note.id]);
     flashEntry(note.id);
     return;
   }
@@ -2492,25 +2495,20 @@ onSurface("timeline", () => {
       if (box.scrollTop + box.clientHeight > box.scrollHeight - 600) timelineLoadMore();
     });
   }, { passive: true });
-  //: The popover is wired once and its trigger is static markup. The capture
-  //: phase runs before the wiring's own press handler, so the grid is built
-  //: before the popover opens and placed at its real size; the focus follows
-  //: once it is open.
+  //: The popover is wired once and its trigger is static markup. The grid is built from the shared
+  //: opener's `_beforeOpen` hook so it is placed at its real size, and the focus follows from
+  //: `_afterOpen`: the document's one capture listener stops the press before any listener on the
+  //: button runs, so a click listener here drew an empty popover.
   (() => {
     const button = $("timeline-month-btn");
     const pop = $("timeline-month-pop");
     if (!button || !pop) return;
     wireHelpPopover(button, pop);
-    button.addEventListener(
-      "click",
-      () => {
-        if (button.getAttribute("aria-expanded") === "true") return;
-        const end = timelineStripEnd || timelineBucketKey(new Date(), "day");
-        renderTimelineMonthPop(timelineMonthStart(end), null);
-        setTimeout(() => pop.querySelector('.timeline-monthday[tabindex="0"]')?.focus({ preventScroll: true }), 0);
-      },
-      true
-    );
+    pop._beforeOpen = () => {
+      const end = timelineStripEnd || timelineBucketKey(new Date(), "day");
+      renderTimelineMonthPop(timelineMonthStart(end), null);
+    };
+    pop._afterOpen = () => pop.querySelector('.timeline-monthday[tabindex="0"]')?.focus({ preventScroll: true });
     pop.addEventListener("keydown", timelineMonthKeys);
     $("timeline-month-prev").addEventListener("click", () => renderTimelineMonthPop(timelineMonthShift(timelineMonth.shown, -1), null));
     $("timeline-month-next").addEventListener("click", () => renderTimelineMonthPop(timelineMonthShift(timelineMonth.shown, 1), null));

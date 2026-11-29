@@ -2420,15 +2420,32 @@ summary > .ph-lead,
   min-width: 0;
 }
 .chat-toolbar .chat-headline > :first-child {
-  flex: 0 1 auto;
+  /* The title gives up its width before the facts beside it do: a shrink
+     weight this far above the subline's own makes the title go first (down
+     to its floor) and the chips share what is left, with an ellipsis each. */
+  flex: 0 1000 auto;
   min-width: 4rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .chat-toolbar .chat-subline {
-  flex: 0 0 auto;
+  /* Held at its natural width it ran past the head once the title sat on its
+     floor: 330px in a 350px head with the web panel open, the token count
+     under Fork and Compress (wrapzoom-chat, chat-web-panel 1280x720). It
+     shrinks now and each chip below ends in an ellipsis, its words in `title`. */
+  flex: 0 1 auto;
+  min-width: 0;
   white-space: nowrap;
+}
+.chat-toolbar .chat-subline > .chat-usage:not(.chat-context-pill) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The window pill keeps its width: its separator dot is drawn outside its box
+   (04-chat-dock-appearance.css), which a clip would cut. */
+.chat-toolbar .chat-subline > .chat-context-pill {
+  flex-shrink: 0;
 }
 /* The mark a keyboard save leaves on the button it pressed (app.js,
    `flashSaved`). Reported on 2026-09-09: Ctrl+S in settings "needs visual
