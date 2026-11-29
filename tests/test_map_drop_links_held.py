@@ -31,7 +31,7 @@ const vm = require("vm");
 const fs = require("fs");
 const ctx = {
   console, Math, Number, Object, Set, Map, JSON, Array, String, RegExp, Promise, Boolean,
-  setTimeout: () => 0, clearTimeout() {}, addEventListener() {}, queueMicrotask() {}, onSurface() {},
+  setTimeout: () => 0, clearTimeout() {}, requestAnimationFrame: () => 0, cancelAnimationFrame() {}, addEventListener() {}, queueMicrotask() {}, onSurface() {},
   MD_RUN_FONTS: { serif: "s", mono: "m", wide: "w" },
   document: { querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, addEventListener() {} },
   wbState: { objects: [], sketches: [] },
@@ -272,7 +272,7 @@ def test_an_idle_wait_that_timed_out_draws_every_held_link() -> None:
 
 @needs_node
 def test_a_press_inside_the_first_drops_wait_already_settles() -> None:
-    #: The press and key listeners are on before the 150ms timer, so a second grab within it draws first.
+    #: The press and key listeners are on before the one-frame wait, so a second grab within it draws first.
     got = run(
         """
         const types = [];

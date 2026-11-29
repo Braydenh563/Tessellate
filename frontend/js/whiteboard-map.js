@@ -2210,11 +2210,12 @@ const wbMapDragLayer = {
       else redraw.push(pair);
     }
     //: Not before the drop's own frame is painted: an idle slice there landed in it (mapperf 500, 84 to 98ms).
-    //: A timer rather than a frame loop, so the page gains no wake source (`test_frontend_wake_sources`).
+    //: One frame deep, through `wbMapCache.defer` so a board switch cancels it (audit 1028 B32): an idle
+    //: wait asked inside the drop's frame starts after that frame is painted. One frame, not a loop.
     //: The press and key listeners go on now: a second grab inside the wait must draw first (review of c4fc07107).
     if (wbMapDragLayer.held.size) {
       wbMapDragLayer.arm();
-      setTimeout(() => wbMapDragLayer.settleLater(), 150);
+      wbMapCache.defer(() => wbMapDragLayer.settleLater(), 1);
     }
     return redraw;
   },
@@ -2242,7 +2243,7 @@ const wbMapDragLayer = {
   },
 
   settleLater() {
-    const later = window.requestIdleCallback || ((fn) => setTimeout(fn, 120));
+    const later = window.requestIdleCallback || ((fn) => wbMapCache.defer(fn));
     later((deadline) => wbMapDragLayer.settle(deadline), { timeout: 1000 });
   },
 };
