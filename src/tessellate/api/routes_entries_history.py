@@ -22,10 +22,11 @@ from tessellate.api.entry_out import to_out
 from tessellate.api.routes_entries_refs import _reference_rows
 from tessellate.api.schemas import EntryOut
 from tessellate.core import deps, events
-from tessellate.core.database import AuditLog, EntryRevision
 from tessellate.core.deps import get_session
 from tessellate.entry import editing, manager, private_space
 from tessellate.entry import manager_text
+from tessellate.repo import audit as audit_repo
+from tessellate.repo import notes as notes_repo
 from tessellate.repo.content import NOTES
 
 router = APIRouter(tags=["entries"], prefix="/entries")
@@ -223,7 +224,7 @@ def restore_event(
     undo has to work, or this is a trap rather than a safety net.
     """
     entry = NOTES.writable(session, entry_id)
-    row = session.get(AuditLog, event_id)
+    row = audit_repo.find(session, event_id)
     if row is None or row.entity_type != "entry" or row.entity_id != entry.id:
         raise HTTPException(status_code=404, detail="That version no longer exists.")
 
@@ -283,7 +284,7 @@ def restore_revision(
     an undo has to work, or this is a trap rather than a safety net.
     """
     entry = NOTES.writable(session, entry_id)
-    revision = session.get(EntryRevision, revision_id)
+    revision = notes_repo.revision(session, revision_id)
     if revision is None or revision.entry_id != entry.id:
         raise HTTPException(status_code=404, detail="That version no longer exists.")
 

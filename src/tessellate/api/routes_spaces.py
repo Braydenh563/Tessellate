@@ -117,7 +117,7 @@ def create_space(space_in: SpaceCreate, session: Session = Depends(get_session))
     if space_in.is_private and vault.key() is None:
         raise HTTPException(status_code=423, detail="Unlock your private notes first.")
     space = Space(id=space_id, name=name, icon=icon, is_private=space_in.is_private)
-    session.add(space)
+    space_repo.add(session, space)
     session.commit()
     session.refresh(space)
     return space
@@ -195,8 +195,7 @@ def restore_space(
     _validate_name(body.space.name, restoring=True)
     name = body.space.name
     icon = _validate_icon(body.space.icon)
-    session.add(Space(id=sid, name=name, icon=icon, hidden_from_all=bool(body.space.hidden_from_all), is_private=bool(body.space.is_private)))
-    session.flush()
+    space_repo.add(session, Space(id=sid, name=name, icon=icon, hidden_from_all=bool(body.space.hidden_from_all), is_private=bool(body.space.is_private)))
     if body.move_to:
         _move_back(session, body, sid)
     if body.space.is_private:
@@ -243,7 +242,7 @@ def _delete_space_moving(session: Session, space: Space, move_to: str) -> SpaceD
     deps.get_or_404(session, Space, move_to, "The space to move to could not be found.")
     response = SpaceResponse.model_validate(space)
     manifest = _move_space_contents(session, space_id, move_to)
-    session.delete(space)
+    space_repo.delete(session, space)
     session.commit()
     from tessellate.search import index as search_index
 
@@ -301,7 +300,7 @@ def _purge_space(session: Session, space: Space) -> SpaceDeleted:
 
     space_id = space.id
     # Capture the response body before deleting: reading attributes off an
-    # instance after session.delete()+commit() raises ObjectDeletedError.
+    # instance after the delete and commit raises ObjectDeletedError.
     body = SpaceResponse.model_validate(space).model_dump()
     # An empty space has nothing to lose, so its delete can be undone; one
     # with contents deletes them for good (files on disk included).
@@ -312,7 +311,7 @@ def _purge_space(session: Session, space: Space) -> SpaceDeleted:
         _purge_forget_index(session, ids)
         space_repo.purge_side_tables(session, ids)
         space_repo.purge_rows(session, space_id, ids["category"])
-    session.delete(space)
+    space_repo.delete(session, space)
     session.commit()
     for path in to_unlink:
         try:

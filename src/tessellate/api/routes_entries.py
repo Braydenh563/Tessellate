@@ -101,7 +101,7 @@ def _kept_private(session: Session, entry) -> bool:  # noqa: ANN001
 
 
 def _existing_entry(session: Session, entry_id: int):  # noqa: ANN202
-    # `manager.get_entry` is `session.get(Entry, entry_id)` under the hood
+    # `manager.get_entry` is a plain primary-key read under the hood
     # (memorymap/entry/manager.py); going through `deps.get_or_404` directly
     # is equivalent and consolidates the 404.
     return deps.get_or_404(session, Entry, entry_id, "That note could not be found.")

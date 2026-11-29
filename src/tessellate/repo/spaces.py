@@ -29,6 +29,18 @@ def find(session: Session, space_id: str) -> Space | None:
     return session.get(Space, space_id)
 
 
+def add(session: Session, space: Space) -> Space:
+    """Add a space and flush so its id is taken; the caller commits."""
+    session.add(space)
+    session.flush()
+    return space
+
+
+def delete(session: Session, space: Space) -> None:
+    """Delete the space row only; its contents are purged or moved first."""
+    session.delete(space)
+
+
 def counts(session: Session, space_id: str) -> dict[str, int]:
     """What deleting the space would take with it; read across every workspace."""
     with impersonate_workspace(session, "all"):

@@ -45,6 +45,7 @@ from tessellate.repo import relation_types
 from tessellate.repo import relations as relations_repo
 from tessellate.entry import topics as topic_finder
 from tessellate.search import search_manager
+from tessellate.repo import notes as notes_repo
 
 router = APIRouter(tags=["graph"])
 
@@ -2026,7 +2027,7 @@ def pin_node(
         document.graph_pin_y = body.y
         session.commit()
         return {"id": node_id, "graph_pin_x": document.graph_pin_x, "graph_pin_y": document.graph_pin_y}
-    entry = session.get(Entry, number)
+    entry = notes_repo.find(session, number)
     if entry is None or entry.is_deleted:
         raise HTTPException(status_code=404, detail="No such note.")
     entry.graph_pin_x = body.x

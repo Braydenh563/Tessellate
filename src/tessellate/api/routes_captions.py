@@ -24,6 +24,7 @@ from tessellate.core import recordings, sealed_files, transcript
 from tessellate.core.database import Recording
 from tessellate.core.deps import get_session
 from tessellate.entry.manager import log_action
+from tessellate.repo import recordings as recordings_repo
 
 router = APIRouter(prefix="/voice/captions", tags=["voice"])
 log = logging.getLogger("tessellate.captions")
@@ -87,8 +88,7 @@ def _keep_audio(session: captions.Session, db: DbSession, entry_id: int, stamp: 
             entry_id=entry_id,
             state="saved",
         )
-        db.add(row)
-        db.flush()
+        recordings_repo.add(db, row)
         _seal_if_private(db, row, dest)
         log_action(db, "created", "recording", row.id, detail="live captions")
         return row.id

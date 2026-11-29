@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import inbox, learning
 from tessellate.ai.entities import merge_with_undo
 from tessellate.api.routes_mentions import note_names
-from tessellate.core.database import LINK_TYPES, Entity, Entry
+from tessellate.core.database import LINK_TYPES, Entry
 from tessellate.core.deps import get_session
 from tessellate.repo import entities as entities_repo
 from tessellate.repo import inbox as inbox_repo
@@ -132,7 +132,7 @@ class MergeAccept(BaseModel):
 @router.post("/merges/accept")
 def accept_merge(body: MergeAccept, session: Session = Depends(get_session)) -> dict:
     """Fold one entity into the other; every mention follows."""
-    keep, gone = session.get(Entity, body.keep_id), session.get(Entity, body.merge_id)
+    keep, gone = entities_repo.find(session, body.keep_id), entities_repo.find(session, body.merge_id)
     if keep is None or gone is None or keep.merged_into is not None or gone.merged_into is not None:
         raise HTTPException(status_code=404, detail="That name could not be found. Refresh the list.")
     if keep.id == gone.id:

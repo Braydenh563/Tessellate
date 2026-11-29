@@ -44,6 +44,7 @@ from tessellate.repo import categories as categories_repo
 from tessellate.core.deps import get_session
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.repo import notes as notes_repo
+from tessellate.repo import whiteboard as whiteboard_repo
 
 router = APIRouter(prefix="/whiteboard", tags=["whiteboard"])
 
@@ -319,8 +320,7 @@ def map_from_notes(body: MapFromNotes, db: Session = Depends(get_session)):
 
     entry = Entry(content=f"# {name}", is_board=True)
     wb._store_board_settings(entry, "map", "tree-both")
-    db.add(entry)
-    db.flush()
+    whiteboard_repo.add_row(db, entry)
     created = wb._place_map_nodes(db, entry.id, [tree])
     flat: list[dict] = []
     stack = [tree]
@@ -462,8 +462,7 @@ def map_from_note_entry(db: Session, entry: Entry, name: str = "") -> tuple[Entr
     name = _clip(name.strip() or title or f"Note {entry.id}", 100)
     board = Entry(content=f"# {name}", is_board=True)
     wb._store_board_settings(board, "map", "tree-right")
-    db.add(board)
-    db.flush()
+    whiteboard_repo.add_row(db, board)
     created = wb._place_map_nodes(db, board.id, [{"text": title or name, "note": entry.id, "children": branches}])
     wb._record_map_creation(db, board.id, name, f"map from note #{entry.id}, {len(created)} nodes", {"note_id": entry.id}, created)
     db.commit()
@@ -476,7 +475,7 @@ def map_from_note(note_id: int, db: Session = Depends(get_session)):
     """The note menu's Make a mind map."""
     from tessellate.api import routes_whiteboard as wb
 
-    entry = db.get(Entry, note_id)
+    entry = whiteboard_repo.entry(db, note_id)
     if entry is None or entry.is_deleted or entry.is_board:
         raise HTTPException(status_code=404, detail="No note with that id.")
     if entry.is_private:
@@ -513,8 +512,7 @@ def map_from_text(body: MapFromText, db: Session = Depends(get_session)):
     name = _clip(body.name.strip() or title or "Chat map", 100)
     board = Entry(content=f"# {name}", is_board=True)
     wb._store_board_settings(board, "map", "tree-right")
-    db.add(board)
-    db.flush()
+    whiteboard_repo.add_row(db, board)
     created = wb._place_map_nodes(db, board.id, [{"text": title or name, "children": branches}])
     wb._record_map_creation(db, board.id, name, f"map from chat text, {len(created)} nodes", {}, created)
     db.commit()

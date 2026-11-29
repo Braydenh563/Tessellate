@@ -42,6 +42,7 @@ from tessellate.core.deps import get_session
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import vision as vision_repo
 from tessellate.entry import manager
+from tessellate.repo import notes as notes_repo
 
 router = APIRouter(tags=["vision"])
 
@@ -98,7 +99,7 @@ def review_queue(
 def accept_filing(entry_id: int, session: Session = Depends(get_session)) -> dict:
     """Keep the category it is in: the filing becomes the person's, so the
     queue lets it go and a re-evaluation leaves it where it is."""
-    entry = session.get(Entry, entry_id)
+    entry = notes_repo.find(session, entry_id)
     if entry is None or entry.is_deleted:
         raise HTTPException(status_code=404, detail="That note could not be found.")
     entry.user_filed = True
