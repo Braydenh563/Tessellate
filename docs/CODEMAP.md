@@ -15238,7 +15238,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/spelling/own-words` | GET | `get_own_words` | src/tessellate/api/routes_spelling.py:30 |
 | `/spellpacks` | GET | `get_spell_packs` | src/tessellate/api/routes_spelling.py:56 |
 | `/spellpacks/{lang}/{kind}` | GET | `get_spell_pack_file` | src/tessellate/api/routes_spelling.py:63 |
-| `/start` | POST | `start` | src/tessellate/api/routes_captions.py:107 |
+| `/start` | POST | `start` | src/tessellate/api/routes_captions.py:105 |
 | `/statistics` | GET | `statistics` | src/tessellate/api/routes_statistics.py:25 |
 | `/statistics/ask` | POST | `ask_statistics` | src/tessellate/api/routes_statistics.py:39 |
 | `/stats` | GET | `ask_history_stats` | src/tessellate/api/routes_ask_history.py:72 |
@@ -15460,8 +15460,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{reminder_id}/notification-token` | POST | `notification_token` | src/tessellate/api/routes_reminders.py:808 |
 | `/{reminder_id}/purge` | DELETE | `purge_reminder` | src/tessellate/api/routes_reminders.py:864 |
 | `/{reminder_id}/restore` | POST | `restore_reminder` | src/tessellate/api/routes_reminders.py:857 |
-| `/{session_id}/audio` | POST | `audio` | src/tessellate/api/routes_captions.py:124 |
-| `/{session_id}/stop` | POST | `stop` | src/tessellate/api/routes_captions.py:151 |
+| `/{session_id}/audio` | POST | `audio` | src/tessellate/api/routes_captions.py:122 |
+| `/{session_id}/stop` | POST | `stop` | src/tessellate/api/routes_captions.py:149 |
 | `/{turn_id}` | DELETE | `delete_ask_turn` | src/tessellate/api/routes_ask_history.py:162 |
 | `/{turn_id}` | GET | `get_ask_turn` | src/tessellate/api/routes_ask_history.py:79 |
 | `/{turn_id}/pin` | PUT | `pin_ask_turn` | src/tessellate/api/routes_ask_history.py:154 |
@@ -23294,14 +23294,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `StartBody` | src/tessellate/api/routes_captions.py:101 |
-| `StopBody` | src/tessellate/api/routes_captions.py:145 |
-| `_keep_audio` | src/tessellate/api/routes_captions.py:66 |
+| `StartBody` | src/tessellate/api/routes_captions.py:99 |
+| `StopBody` | src/tessellate/api/routes_captions.py:143 |
+| `_keep_audio` | src/tessellate/api/routes_captions.py:64 |
 | `_save` | src/tessellate/api/routes_captions.py:34 |
 | `_seal_if_private` | src/tessellate/api/routes_captions.py:56 |
-| `audio` | src/tessellate/api/routes_captions.py:125 |
-| `start` | src/tessellate/api/routes_captions.py:108 |
-| `stop` | src/tessellate/api/routes_captions.py:152 |
+| `audio` | src/tessellate/api/routes_captions.py:123 |
+| `start` | src/tessellate/api/routes_captions.py:106 |
+| `stop` | src/tessellate/api/routes_captions.py:150 |
 
 ### src/tessellate/api/routes_categories.py (19)
 
