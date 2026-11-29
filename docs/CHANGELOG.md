@@ -18,6 +18,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Board folder export: an SVG saved with a byte-order mark, a leading comment or a DOCTYPE exports instead of being refused, and the linked notes are written straight into the folder's zip on disk (a 24 MB set of notes peaked at 50.6 MB, now 34.4).
 - CI: the CodeQL and release actions, which run with write access, are pinned to commit SHAs with the tag in a comment; a lint keeps every third-party action in a write-scoped workflow pinned. Uploads past 16 MB, sent chunked, are tested through import and the board folder export on FastAPI 0.165 and python-multipart 0.0.34, whose new default limits sit above the app's own caps.
 ## [Unreleased]
+- Desk frames: the 130 PNGs recompressed losslessly (oxipng level 6), 1,553,110 to 1,413,277 B; every file pixel-identical (ImageChops bbox None, RGBA); no re-render (L-ui-modernisation-202).
 - Skills: a new built-in, Research a question, searches the web at most 3 times and reads at most 5 pages per run (counted in code, a fourth call is refused before it runs); it is hidden and refused with one line while Web search is off (L-chat-278).
 - The Library bundle no longer throws "setDocView is not defined" while it warms up: the code tools wait for the whole bundle, not documents.js alone.
 - A menu moved out of a clipping panel that fits neither under nor over its button now opens on the roomier side and scrolls, instead of being pushed up over the button (Settings Logs More at 390x844: top 157 over a button at 281 to 325, now 329 under it; L-world-class-875).

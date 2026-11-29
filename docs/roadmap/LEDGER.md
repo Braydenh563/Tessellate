@@ -15,11 +15,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 5 | 0 | 0 | 0 | 5 |
+| ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 169 | 55 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 175 | 58 | 0 | 70 | 363 |
+| all | 130 | 174 | 58 | 0 | 70 | 362 |
 
 ## graph
 
@@ -36,7 +36,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-202** `ui-modernisation` open, M: Re-render the desk frames from the merged code: the 122 PNGs are the base's, ours' 8 added frames kept; re-shoot so both sides' poses come from one renderer. From merge #230 into #224. Owner decided 2026-11-29: the sprite cap (test_overlay_sprites) goes to 1.6 MB for the merged set of 1,553,110 bytes; the re-render should bring it back under 1.5 MB. Tried 2026-11-29: the renderer runs headless here (scripts/render_desk_frames.py against the served app, Pillow installed in .venv): 126 frames, 1,523,274 bytes (-29,836, not under 1.5 MB), and about 25 pixel-pin tests then fail (test_overlay_deskface_1704, deskframes_1696, e3_1111, life_1670: eye, brow and mouth boxes registered to the shipped canvas). Reverted; a re-render needs those boxes regenerated, an owner call.
 - [ ] **L-ui-modernisation-206** `ui-modernisation` open, L: Settings body as per-pane templates. From UI_MODERNISATION_PLAN.md:1298 (W34 gap5, perfset-1108). Evidence: settings-body.js is one template of 2,700 nodes; settings-models.js:327,440 attach 96 listeners per open; not verified built 2026-11-29
 - [ ] **L-ui-modernisation-207** `ui-modernisation` open, L: Style cost of the 3.5 MB sheet on tab clicks. From UI_MODERNISATION_PLAN.md:1299 (W34 gap5). Evidence: Tab clicks 32 to 112 ms of script in 142 to 551 ms frames against 678 :has( selectors; not re-measured 2026-11-29
 - [ ] **L-ui-modernisation-213** `ui-modernisation` open, L: 13a the stylesheet grammar: layer scale, shadows to tokens, important, circles, colour literals. From UI_MODERNISATION_PLAN.md:1102 (13a). Evidence: 115 layer literals, 7 shadow one-offs, 96 important, 6 CIRCLES_LEFT, 198 colour literals ratcheted
