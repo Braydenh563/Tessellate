@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- Desk companion: the tail's rest sway, settling after the rest began, starts held too (L744).
 - Desk companion: a resting figure holds its pose variant, as its loops already hold (L744).
 - Desk companion: a rest variant's fresh flow loops start held, so nothing endless runs at rest (L744: idle 14.8% to 3.8% of a core headless). L745 moved to BACKLOG by owner decision.
 - Tests: the reminder route test pins its clock; it read the real one and failed after 9:30pm.

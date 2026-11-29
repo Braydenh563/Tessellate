@@ -124,5 +124,5 @@ def test_the_desk_page_rests_after_two_quiet_seconds_and_wakes_on_input(live: di
     assert desk["idleRecalcPerMin"] < 900
     assert desk["idleRunning"] <= 4
     #: No endless loop runs at any second of the rest (L744: a rest variant's fresh flow loops ran on).
-    assert desk["idleEndlessMax"] == 0
+    assert desk["idleEndlessMax"] == 0, desk["idleEndless"]
     assert desk["awakeRunning"] > 40
