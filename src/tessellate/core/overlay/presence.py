@@ -32,13 +32,11 @@ def _span(a: int, b: int) -> tuple[int, ...]:
 
 
 SPELLS: dict[str, Spell] = {
-    # L-ui-modernisation-99 (2026-11-29): the seated three (tea, read, doodle) gave a fifth of their weight to the standing
-    # map, so a seeded desk day sits under 0.40 (seed 3 0.43 to 0.39, 8-seed mean 0.38 to 0.37; plant too lifted float 0.41)
-    "tea": Spell("sip_tea", _span(5, 16), (120.0, 270.0), 2.4, ("sleepy", "content")),
-    "read": Spell("read_book", _span(9, 19), (150.0, 420.0), 2.4, ("curious", "focus")),
-    "doodle": Spell("write_journal", _span(9, 20), (120.0, 360.0), 2.0, ("curious", "happy")),
+    "tea": Spell("sip_tea", _span(5, 16), (120.0, 270.0), 3.0, ("sleepy", "content")),
+    "read": Spell("read_book", _span(9, 19), (150.0, 420.0), 3.0, ("curious", "focus")),
+    "doodle": Spell("write_journal", _span(9, 20), (120.0, 360.0), 2.5, ("curious", "happy")),
     # INBOX 1834: a day spell on its feet, so the day is not all seated (a seeded desk hour drew the sit 0.42 without it)
-    "map": Spell("read_map", _span(9, 18), (100.0, 220.0), 3.0, ("curious", "bored")),
+    "map": Spell("read_map", _span(9, 18), (100.0, 220.0), 2.0, ("curious", "bored")),
     "fish": Spell("go_fishing", _span(14, 22), (180.0, 480.0), 2.5, ("sleepy", "bored")),
     "stars": Spell("watch_stars", _span(19, 4), (150.0, 420.0), 3.0, ("curious", "sleepy")),
     "doze": Spell("blanket_nap", _span(21, 6), (180.0, 480.0), 3.5, ("sleepy",)),
