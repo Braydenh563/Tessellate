@@ -1,6 +1,5 @@
 {
  "src/tessellate/ai/docreader.py::_read_and_store": 19,
- "src/tessellate/ai/skill_runner.py::_absorb": 22,
  "src/tessellate/ai/skills.py::verify_spec": 19,
  "src/tessellate/ai/tools/documents.py::_get_document": 19,
  "src/tessellate/ai/tools/tool_read.py::_count_notes": 20,
