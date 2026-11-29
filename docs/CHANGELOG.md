@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Background art cost sweep measures the canvas loop again: bg-art.js lends its running instance to scratchpad/ui-sweeps/bgartcost.js through a read-only hook only the sweep turns on (L-world-class-894).
 - Chat: a sentence the model cites by its `[Sn]` id that the similarity pass also grounded keeps the cited mark, instead of being dropped as a duplicate
 - Import: an XMind file whose zip header understates its map is refused in words instead of a server error, and the map is read with a bound whatever the header says (L-general-75).
 - Chat: a stream step still running in its thread when the browser goes is stopped and waited for before a reset, a backup restore or a quit closes the database; it used to query a disposed SQLite engine and crash the process (L-world-class-892).
