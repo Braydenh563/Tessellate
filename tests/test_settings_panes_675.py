@@ -14,6 +14,8 @@ moves the same nodes back. The numbers are in CHANGELOG.md.
 
 from __future__ import annotations
 
+from tests._app_js import raw_with_pieces
+
 import json
 import re
 import shutil
@@ -26,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 BODY_JS = (JS / "settings-body.js").read_text(encoding="utf-8")
-CONTROLS = (JS / "settings-controls.js").read_text(encoding="utf-8")
+CONTROLS = raw_with_pieces("settings-controls.js")
 SETTINGS = (JS / "settings.js").read_text(encoding="utf-8")
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 

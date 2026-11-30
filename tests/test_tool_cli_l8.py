@@ -6,6 +6,8 @@ Reads source text because: the launcher entry point would start the app if run, 
 
 from __future__ import annotations
 
+from tests._app_js import with_pieces
+
 import io
 import json
 from pathlib import Path
@@ -66,6 +68,6 @@ def test_the_skill_lists_the_offered_tools_and_no_secret(app_state):
 def test_capabilities_hands_the_skill_to_settings(client):
     mcp = client.get("/capabilities").json()["features"]["mcp"]
     assert "tessellate tool" in mcp["skill_md"]
-    js = Path("frontend/js/settings-controls.js").read_text(encoding="utf-8")
+    js = with_pieces("settings-controls.js")
     html = Path("frontend/surfaces/settings.html").read_text(encoding="utf-8")
     assert "mcp.skill_md" in js and 'id="mcp-skill-copy"' in html

@@ -13,6 +13,8 @@ Four promises, each one a client outside the app's own page can rely on:
 
 from __future__ import annotations
 
+from tests._app_js import with_pieces
+
 import inspect
 from datetime import timedelta
 
@@ -199,9 +201,8 @@ def test_the_packaged_app_offers_its_own_mcp_flag_not_a_python_command(client, m
 
 # L-world-class-10: the page hides a control whose backend /capabilities says is not installed.
 def test_the_document_importer_is_hidden_when_capabilities_says_markitdown_is_missing():
-    from pathlib import Path
 
-    js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "settings-controls.js").read_text(encoding="utf-8")
+    js = with_pieces("settings-controls.js")
     block = js.split('apiJson("/capabilities", { silent: true })', 1)[1].split("});", 1)[0]
     #: Only an explicit false hides it: a failed read must leave the importer where it was.
     assert "office_import?.installed === false" in block

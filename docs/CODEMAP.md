@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9358, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 566.
+Counts: frontend functions 9358, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 573.
 
 ## Frontend functions (9358)
 
@@ -47,18 +47,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearApiCache` | frontend/js/app.js:479 |
 | `confirmDialog` | frontend/js/app.js:1170 |
 | `confirmVerb` | frontend/js/app.js:1161 |
-| `ensureModule` | frontend/js/app.js:1678 |
+| `ensureModule` | frontend/js/app.js:1676 |
 | `enterWithoutPassword` | frontend/js/app.js:558 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:765 |
 | `initAuth` | frontend/js/app.js:778 |
-| `installStandIns` | frontend/js/app.js:1856 |
-| `lazyAssetStamp` | frontend/js/app.js:1638 |
-| `lazyScript` | frontend/js/app.js:1656 |
+| `installStandIns` | frontend/js/app.js:1854 |
+| `lazyAssetStamp` | frontend/js/app.js:1636 |
+| `lazyScript` | frontend/js/app.js:1654 |
 | `lockFieldForPin` | frontend/js/app.js:674 |
 | `lockNow` | frontend/js/app.js:737 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1702 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1700 |
 | `promptDialog` | frontend/js/app.js:1273 |
 | `purgeLockedContent` | frontend/js/app.js:716 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
@@ -77,7 +77,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:827 |
 | `startWithoutPassword` | frontend/js/app.js:543 |
-| `whenScriptsLoaded` | frontend/js/app.js:1619 |
+| `whenScriptsLoaded` | frontend/js/app.js:1617 |
 | `wireBackdropClose` | frontend/js/app.js:1389 |
 
 ### frontend/js/prefs.js (8)
@@ -106,18 +106,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:351 |
-| `charactersLost` | frontend/js/lazy-entries.js:360 |
-| `emblemHead` | frontend/js/lazy-entries.js:368 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:397 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:430 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:391 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:418 |
-| `onDomReady` | frontend/js/lazy-entries.js:441 |
-| `plainHead` | frontend/js/lazy-entries.js:374 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:382 |
-| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:453 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:477 |
+| `afterCharacters` | frontend/js/lazy-entries.js:353 |
+| `charactersLost` | frontend/js/lazy-entries.js:362 |
+| `emblemHead` | frontend/js/lazy-entries.js:370 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:399 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:432 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:393 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:420 |
+| `onDomReady` | frontend/js/lazy-entries.js:443 |
+| `plainHead` | frontend/js/lazy-entries.js:376 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:384 |
+| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:455 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:479 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -7751,17 +7751,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeNoteForm` | frontend/js/note-edit-panels.js:679 |
-| `forgetNoteEditLocally` | frontend/js/note-edit-panels.js:706 |
-| `holdNoteEdit` | frontend/js/note-edit-panels.js:665 |
-| `keepNoteEditLocally` | frontend/js/note-edit-panels.js:702 |
-| `noteEditToolbar` | frontend/js/note-edit-panels.js:802 |
-| `noteFormParts` | frontend/js/note-edit-panels.js:210 |
-| `offerKeptNoteEdit` | frontend/js/note-edit-panels.js:732 |
-| `openBookmarkAttachPicker` | frontend/js/note-edit-panels.js:175 |
-| `renderEditForm` | frontend/js/note-edit-panels.js:224 |
-| `renderNoteBookmarksWhileEditing` | frontend/js/note-edit-panels.js:83 |
-| `renderRelatedWhileEditing` | frontend/js/note-edit-panels.js:26 |
+| `closeNoteForm` | frontend/js/note-edit-panels.js:680 |
+| `forgetNoteEditLocally` | frontend/js/note-edit-panels.js:707 |
+| `holdNoteEdit` | frontend/js/note-edit-panels.js:666 |
+| `keepNoteEditLocally` | frontend/js/note-edit-panels.js:703 |
+| `noteEditToolbar` | frontend/js/note-edit-panels.js:801 |
+| `noteFormParts` | frontend/js/note-edit-panels.js:211 |
+| `offerKeptNoteEdit` | frontend/js/note-edit-panels.js:731 |
+| `openBookmarkAttachPicker` | frontend/js/note-edit-panels.js:176 |
+| `renderEditForm` | frontend/js/note-edit-panels.js:225 |
+| `renderNoteBookmarksWhileEditing` | frontend/js/note-edit-panels.js:84 |
+| `renderRelatedWhileEditing` | frontend/js/note-edit-panels.js:27 |
 
 ### frontend/js/note-groups.js (8)
 
@@ -8605,147 +8605,182 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `semanticQuestionText` | frontend/js/semantic-notice.js:22 |
 | `semanticSetAutoInstall` | frontend/js/semantic-notice.js:37 |
 
-### frontend/js/settings-controls.js (137)
+### frontend/js/settings-controls-about.js (11)
 
 | Name | File:line |
 |---|---|
-| `aboutBuildStamp` | frontend/js/settings-controls.js:5682 |
-| `addMemoryByHand` | frontend/js/settings-controls.js:1886 |
-| `addPersona` | frontend/js/settings-controls.js:1497 |
-| `addSkill` | frontend/js/settings-controls.js:2135 |
-| `addTemplate` | frontend/js/settings-controls.js:1687 |
-| `appendToolRow` | frontend/js/settings-controls.js:4059 |
-| `applyBackendChoice` | frontend/js/settings-controls.js:1429 |
-| `applyChatModel` | frontend/js/settings-controls.js:1611 |
-| `applyContrast` | frontend/js/settings-controls.js:5543 |
-| `applyEmbeddingBackend` | frontend/js/settings-controls.js:5446 |
-| `applyHarmony` | frontend/js/settings-controls.js:5490 |
-| `applyOcrModel` | frontend/js/settings-controls.js:1627 |
-| `applyToolFilter` | frontend/js/settings-controls.js:4123 |
-| `applyUtilityModel` | frontend/js/settings-controls.js:1646 |
-| `applyVisionModel` | frontend/js/settings-controls.js:1665 |
-| `changePassword` | frontend/js/settings-controls.js:197 |
-| `chosenSkillTools` | frontend/js/settings-controls.js:2197 |
-| `chosenSkillVerify` | frontend/js/settings-controls.js:2176 |
-| `clearEmbeddingBackendLatch` | frontend/js/settings-controls.js:5569 |
-| `clearManualOverrides` | frontend/js/settings-controls.js:5534 |
-| `copyLogs` | frontend/js/settings-controls.js:5520 |
-| `decorateThemeCards` | frontend/js/settings-controls.js:3471 |
-| `deleteProfile` | frontend/js/settings-controls.js:2090 |
-| `ensureAppearancePopOut` | frontend/js/settings-controls.js:3671 |
-| `ensurePaneTabs` | frontend/js/settings-controls.js:3641 |
-| `ensureSettingsFoldAll` | frontend/js/settings-controls.js:3599 |
-| `exportFullBackup` | frontend/js/settings-controls.js:2078 |
-| `findDuplicates` | frontend/js/settings-controls.js:1844 |
-| `glassWake` | frontend/js/settings-controls.js:4244 |
-| `lanAllowHere` | frontend/js/settings-controls.js:2833 |
-| `lanCall` | frontend/js/settings-controls.js:2679 |
-| `lanEmptyRow` | frontend/js/settings-controls.js:2672 |
-| `lanListRow` | frontend/js/settings-controls.js:2654 |
-| `lanNetworkRows` | frontend/js/settings-controls.js:2743 |
-| `lanSwitch` | frontend/js/settings-controls.js:84 |
-| `lanTrustNetwork` | frontend/js/settings-controls.js:2780 |
-| `learnedBulk` | frontend/js/settings-controls.js:4830 |
-| `learnedCheckLine` | frontend/js/settings-controls.js:5287 |
-| `learnedCheckMark` | frontend/js/settings-controls.js:5319 |
-| `learnedCheckPutBack` | frontend/js/settings-controls.js:5399 |
-| `learnedCheckRefresh` | frontend/js/settings-controls.js:5362 |
-| `learnedCheckRun` | frontend/js/settings-controls.js:5370 |
-| `learnedCheckSentence` | frontend/js/settings-controls.js:5282 |
-| `learnedCheckShow` | frontend/js/settings-controls.js:5301 |
-| `learnedDelete` | frontend/js/settings-controls.js:5041 |
-| `learnedEdit` | frontend/js/settings-controls.js:4994 |
-| `learnedExport` | frontend/js/settings-controls.js:5083 |
-| `learnedForget` | frontend/js/settings-controls.js:5063 |
-| `learnedFromYouText` | frontend/js/settings-controls.js:5181 |
-| `learnedKindLabel` | frontend/js/settings-controls.js:4684 |
-| `learnedReset` | frontend/js/settings-controls.js:5020 |
-| `learnedRow` | frontend/js/settings-controls.js:4876 |
-| `learnedRunNow` | frontend/js/settings-controls.js:5102 |
-| `learnedSetSwitch` | frontend/js/settings-controls.js:4791 |
-| `looksLikeEmbeddingModel` | frontend/js/settings-controls.js:5579 |
-| `maintenanceDoctorRow` | frontend/js/settings-controls.js:3233 |
-| `maintenanceSay` | frontend/js/settings-controls.js:3209 |
-| `makeMaintenanceShortcut` | frontend/js/settings-controls.js:3306 |
-| `makeMcpLink` | frontend/js/settings-controls.js:2416 |
-| `mcpClientRow` | frontend/js/settings-controls.js:2436 |
-| `mcpLinkSet` | frontend/js/settings-controls.js:2472 |
-| `mcpScope` | frontend/js/settings-controls.js:2364 |
-| `mcpScopeWords` | frontend/js/settings-controls.js:2369 |
-| `mcpSignInRow` | frontend/js/settings-controls.js:2386 |
-| `mergeDuplicateGroup` | frontend/js/settings-controls.js:1980 |
-| `mergeNamedPrompts` | frontend/js/settings-controls.js:2103 |
-| `nearLogBottom` | frontend/js/settings-controls.js:5559 |
-| `openMaintenanceFolder` | frontend/js/settings-controls.js:3297 |
-| `openTaskLog` | frontend/js/settings-controls.js:3523 |
-| `openUninstallSteps` | frontend/js/settings-controls.js:3317 |
-| `pickJsonFile` | frontend/js/settings-controls.js:2919 |
-| `previewTheme` | frontend/js/settings-controls.js:3397 |
-| `refreshAboutDesktop` | frontend/js/settings-controls.js:5713 |
-| `refreshAboutPane` | frontend/js/settings-controls.js:5687 |
-| `refreshCompanionRow` | frontend/js/settings-controls.js:5738 |
-| `refreshExportsPane` | frontend/js/settings-controls.js:5755 |
-| `refreshSearxngHost` | frontend/js/settings-controls.js:1315 |
-| `releaseThemeHold` | frontend/js/settings-controls.js:3404 |
-| `renderAccount` | frontend/js/settings-controls.js:3785 |
-| `renderAddressNames` | frontend/js/settings-controls.js:2857 |
-| `renderAutoChoices` | frontend/js/settings-controls.js:3551 |
-| `renderAutonomousReview` | frontend/js/settings-controls.js:3869 |
-| `renderDuplicateGroups` | frontend/js/settings-controls.js:1922 |
-| `renderFeatureModelRows` | frontend/js/settings-controls.js:3687 |
-| `renderLanAccess` | frontend/js/settings-controls.js:2909 |
-| `renderLanAddresses` | frontend/js/settings-controls.js:2574 |
-| `renderLanFirewall` | frontend/js/settings-controls.js:2636 |
-| `renderLanState` | frontend/js/settings-controls.js:2480 |
-| `renderLanTrust` | frontend/js/settings-controls.js:2688 |
-| `renderLearned` | frontend/js/settings-controls.js:5216 |
-| `renderLearnedFromYou` | frontend/js/settings-controls.js:5193 |
-| `renderLearnedList` | frontend/js/settings-controls.js:4954 |
-| `renderLearnedSwitches` | frontend/js/settings-controls.js:4688 |
-| `renderMaintenance` | frontend/js/settings-controls.js:3213 |
-| `renderMcpClients` | frontend/js/settings-controls.js:2354 |
-| `renderMcpSignIns` | frontend/js/settings-controls.js:2376 |
-| `renderMcpSnippet` | frontend/js/settings-controls.js:2325 |
-| `renderMemorySettings` | frontend/js/settings-controls.js:2978 |
-| `renderPinSettings` | frontend/js/settings-controls.js:3840 |
-| `renderRunBudget` | frontend/js/settings-controls.js:3977 |
-| `renderSkillFolderLine` | frontend/js/settings-controls.js:5660 |
-| `renderSkillSettings` | frontend/js/settings-controls.js:5642 |
-| `renderSmallModelAuto` | frontend/js/settings-controls.js:3576 |
-| `renderSmallModelMode` | frontend/js/settings-controls.js:3965 |
-| `renderStatusBarSettings` | frontend/js/settings-controls.js:2262 |
-| `renderToolFocus` | frontend/js/settings-controls.js:3939 |
-| `renderToolSettings` | frontend/js/settings-controls.js:3885 |
-| `resetAllFeatureModels` | frontend/js/settings-controls.js:1594 |
-| `resetThemeOnly` | frontend/js/settings-controls.js:5552 |
-| `restartMemoryMap` | frontend/js/settings-controls.js:1795 |
-| `restoreFullBackup` | frontend/js/settings-controls.js:2041 |
-| `revokeMcpLink` | frontend/js/settings-controls.js:2458 |
-| `runEmbeddingFallback` | frontend/js/settings-controls.js:1530 |
-| `runMaintenanceDoctor` | frontend/js/settings-controls.js:3259 |
-| `saveAddressNames` | frontend/js/settings-controls.js:2876 |
-| `saveExportSaveDir` | frontend/js/settings-controls.js:1869 |
-| `saveModelContextWindow` | frontend/js/settings-controls.js:1464 |
-| `saveRunBudget` | frontend/js/settings-controls.js:1725 |
-| `saveToolGroup` | frontend/js/settings-controls.js:4028 |
-| `saveToolSwitch` | frontend/js/settings-controls.js:3988 |
-| `saveWebSearchSettings` | frontend/js/settings-controls.js:1762 |
-| `setCustomAccent` | frontend/js/settings-controls.js:4349 |
-| `setLanOption` | frontend/js/settings-controls.js:2803 |
-| `setMaintenanceReinstall` | frontend/js/settings-controls.js:3284 |
-| `showLanQr` | frontend/js/settings-controls.js:2538 |
-| `showVoiceSample` | frontend/js/settings-controls.js:693 |
-| `skillRow` | frontend/js/settings-controls.js:5586 |
-| `syncLearnedSelectbar` | frontend/js/settings-controls.js:4818 |
-| `textToInputs` | frontend/js/settings-controls.js:2950 |
-| `textToSteps` | frontend/js/settings-controls.js:2943 |
-| `themeEyeButton` | frontend/js/settings-controls.js:3444 |
-| `themePreviewNotice` | frontend/js/settings-controls.js:3417 |
-| `toolGroupAllPaint` | frontend/js/settings-controls.js:4017 |
-| `toolGroupBoxes` | frontend/js/settings-controls.js:4008 |
-| `waitForRestart` | frontend/js/settings-controls.js:1821 |
-| `wire` | frontend/js/settings-controls.js:32 |
-| `wireLearnedSection` | frontend/js/settings-controls.js:5136 |
+| `aboutBuildStamp` | frontend/js/settings-controls-about.js:217 |
+| `applyEmbeddingBackend` | frontend/js/settings-controls-about.js:57 |
+| `clearEmbeddingBackendLatch` | frontend/js/settings-controls-about.js:104 |
+| `looksLikeEmbeddingModel` | frontend/js/settings-controls-about.js:114 |
+| `refreshAboutDesktop` | frontend/js/settings-controls-about.js:248 |
+| `refreshAboutPane` | frontend/js/settings-controls-about.js:222 |
+| `refreshCompanionRow` | frontend/js/settings-controls-about.js:273 |
+| `refreshExportsPane` | frontend/js/settings-controls-about.js:290 |
+| `renderSkillFolderLine` | frontend/js/settings-controls-about.js:195 |
+| `renderSkillSettings` | frontend/js/settings-controls-about.js:177 |
+| `skillRow` | frontend/js/settings-controls-about.js:121 |
+
+### frontend/js/settings-controls-appearance.js (8)
+
+| Name | File:line |
+|---|---|
+| `applyContrast` | frontend/js/settings-controls-appearance.js:525 |
+| `applyHarmony` | frontend/js/settings-controls-appearance.js:472 |
+| `clearManualOverrides` | frontend/js/settings-controls-appearance.js:516 |
+| `copyLogs` | frontend/js/settings-controls-appearance.js:502 |
+| `glassWake` | frontend/js/settings-controls-appearance.js:93 |
+| `nearLogBottom` | frontend/js/settings-controls-appearance.js:541 |
+| `resetThemeOnly` | frontend/js/settings-controls-appearance.js:534 |
+| `setCustomAccent` | frontend/js/settings-controls-appearance.js:198 |
+
+### frontend/js/settings-controls-data.js (20)
+
+| Name | File:line |
+|---|---|
+| `addSkill` | frontend/js/settings-controls-data.js:227 |
+| `chosenSkillTools` | frontend/js/settings-controls-data.js:289 |
+| `chosenSkillVerify` | frontend/js/settings-controls-data.js:268 |
+| `deleteProfile` | frontend/js/settings-controls-data.js:182 |
+| `exportFullBackup` | frontend/js/settings-controls-data.js:170 |
+| `makeMcpLink` | frontend/js/settings-controls-data.js:508 |
+| `mcpClientRow` | frontend/js/settings-controls-data.js:528 |
+| `mcpLinkSet` | frontend/js/settings-controls-data.js:564 |
+| `mcpScope` | frontend/js/settings-controls-data.js:456 |
+| `mcpScopeWords` | frontend/js/settings-controls-data.js:461 |
+| `mcpSignInRow` | frontend/js/settings-controls-data.js:478 |
+| `mergeDuplicateGroup` | frontend/js/settings-controls-data.js:72 |
+| `mergeNamedPrompts` | frontend/js/settings-controls-data.js:195 |
+| `renderDuplicateGroups` | frontend/js/settings-controls-data.js:14 |
+| `renderMcpClients` | frontend/js/settings-controls-data.js:446 |
+| `renderMcpSignIns` | frontend/js/settings-controls-data.js:468 |
+| `renderMcpSnippet` | frontend/js/settings-controls-data.js:417 |
+| `renderStatusBarSettings` | frontend/js/settings-controls-data.js:354 |
+| `restoreFullBackup` | frontend/js/settings-controls-data.js:133 |
+| `revokeMcpLink` | frontend/js/settings-controls-data.js:550 |
+
+### frontend/js/settings-controls-lan.js (19)
+
+| Name | File:line |
+|---|---|
+| `lanAllowHere` | frontend/js/settings-controls-lan.js:362 |
+| `lanCall` | frontend/js/settings-controls-lan.js:208 |
+| `lanEmptyRow` | frontend/js/settings-controls-lan.js:201 |
+| `lanListRow` | frontend/js/settings-controls-lan.js:183 |
+| `lanNetworkRows` | frontend/js/settings-controls-lan.js:272 |
+| `lanTrustNetwork` | frontend/js/settings-controls-lan.js:309 |
+| `pickJsonFile` | frontend/js/settings-controls-lan.js:448 |
+| `renderAddressNames` | frontend/js/settings-controls-lan.js:386 |
+| `renderLanAccess` | frontend/js/settings-controls-lan.js:438 |
+| `renderLanAddresses` | frontend/js/settings-controls-lan.js:103 |
+| `renderLanFirewall` | frontend/js/settings-controls-lan.js:165 |
+| `renderLanState` | frontend/js/settings-controls-lan.js:9 |
+| `renderLanTrust` | frontend/js/settings-controls-lan.js:217 |
+| `renderMemorySettings` | frontend/js/settings-controls-lan.js:507 |
+| `saveAddressNames` | frontend/js/settings-controls-lan.js:405 |
+| `setLanOption` | frontend/js/settings-controls-lan.js:332 |
+| `showLanQr` | frontend/js/settings-controls-lan.js:67 |
+| `textToInputs` | frontend/js/settings-controls-lan.js:479 |
+| `textToSteps` | frontend/js/settings-controls-lan.js:472 |
+
+### frontend/js/settings-controls-learned.js (24)
+
+| Name | File:line |
+|---|---|
+| `learnedBulk` | frontend/js/settings-controls-learned.js:215 |
+| `learnedCheckLine` | frontend/js/settings-controls-learned.js:624 |
+| `learnedCheckMark` | frontend/js/settings-controls-learned.js:656 |
+| `learnedCheckPutBack` | frontend/js/settings-controls-learned.js:736 |
+| `learnedCheckRefresh` | frontend/js/settings-controls-learned.js:699 |
+| `learnedCheckRun` | frontend/js/settings-controls-learned.js:707 |
+| `learnedCheckSentence` | frontend/js/settings-controls-learned.js:619 |
+| `learnedCheckShow` | frontend/js/settings-controls-learned.js:638 |
+| `learnedDelete` | frontend/js/settings-controls-learned.js:426 |
+| `learnedEdit` | frontend/js/settings-controls-learned.js:379 |
+| `learnedExport` | frontend/js/settings-controls-learned.js:468 |
+| `learnedForget` | frontend/js/settings-controls-learned.js:448 |
+| `learnedFromYouText` | frontend/js/settings-controls-learned.js:566 |
+| `learnedKindLabel` | frontend/js/settings-controls-learned.js:69 |
+| `learnedReset` | frontend/js/settings-controls-learned.js:405 |
+| `learnedRow` | frontend/js/settings-controls-learned.js:261 |
+| `learnedRunNow` | frontend/js/settings-controls-learned.js:487 |
+| `learnedSetSwitch` | frontend/js/settings-controls-learned.js:176 |
+| `renderLearned` | frontend/js/settings-controls-learned.js:601 |
+| `renderLearnedFromYou` | frontend/js/settings-controls-learned.js:578 |
+| `renderLearnedList` | frontend/js/settings-controls-learned.js:339 |
+| `renderLearnedSwitches` | frontend/js/settings-controls-learned.js:73 |
+| `syncLearnedSelectbar` | frontend/js/settings-controls-learned.js:203 |
+| `wireLearnedSection` | frontend/js/settings-controls-learned.js:521 |
+
+### frontend/js/settings-controls-maintenance.js (14)
+
+| Name | File:line |
+|---|---|
+| `decorateThemeCards` | frontend/js/settings-controls-maintenance.js:281 |
+| `maintenanceDoctorRow` | frontend/js/settings-controls-maintenance.js:43 |
+| `maintenanceSay` | frontend/js/settings-controls-maintenance.js:19 |
+| `makeMaintenanceShortcut` | frontend/js/settings-controls-maintenance.js:116 |
+| `openMaintenanceFolder` | frontend/js/settings-controls-maintenance.js:107 |
+| `openTaskLog` | frontend/js/settings-controls-maintenance.js:333 |
+| `openUninstallSteps` | frontend/js/settings-controls-maintenance.js:127 |
+| `previewTheme` | frontend/js/settings-controls-maintenance.js:207 |
+| `releaseThemeHold` | frontend/js/settings-controls-maintenance.js:214 |
+| `renderMaintenance` | frontend/js/settings-controls-maintenance.js:23 |
+| `runMaintenanceDoctor` | frontend/js/settings-controls-maintenance.js:69 |
+| `setMaintenanceReinstall` | frontend/js/settings-controls-maintenance.js:94 |
+| `themeEyeButton` | frontend/js/settings-controls-maintenance.js:254 |
+| `themePreviewNotice` | frontend/js/settings-controls-maintenance.js:227 |
+
+### frontend/js/settings-controls-panes.js (19)
+
+| Name | File:line |
+|---|---|
+| `appendToolRow` | frontend/js/settings-controls-panes.js:524 |
+| `applyToolFilter` | frontend/js/settings-controls-panes.js:588 |
+| `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:136 |
+| `ensurePaneTabs` | frontend/js/settings-controls-panes.js:106 |
+| `ensureSettingsFoldAll` | frontend/js/settings-controls-panes.js:64 |
+| `renderAccount` | frontend/js/settings-controls-panes.js:250 |
+| `renderAutoChoices` | frontend/js/settings-controls-panes.js:16 |
+| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:334 |
+| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:152 |
+| `renderPinSettings` | frontend/js/settings-controls-panes.js:305 |
+| `renderRunBudget` | frontend/js/settings-controls-panes.js:442 |
+| `renderSmallModelAuto` | frontend/js/settings-controls-panes.js:41 |
+| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:430 |
+| `renderToolFocus` | frontend/js/settings-controls-panes.js:404 |
+| `renderToolSettings` | frontend/js/settings-controls-panes.js:350 |
+| `saveToolGroup` | frontend/js/settings-controls-panes.js:493 |
+| `saveToolSwitch` | frontend/js/settings-controls-panes.js:453 |
+| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:482 |
+| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:473 |
+
+### frontend/js/settings-controls.js (22)
+
+| Name | File:line |
+|---|---|
+| `addMemoryByHand` | frontend/js/settings-controls.js:1883 |
+| `addPersona` | frontend/js/settings-controls.js:1494 |
+| `addTemplate` | frontend/js/settings-controls.js:1684 |
+| `applyBackendChoice` | frontend/js/settings-controls.js:1426 |
+| `applyChatModel` | frontend/js/settings-controls.js:1608 |
+| `applyOcrModel` | frontend/js/settings-controls.js:1624 |
+| `applyUtilityModel` | frontend/js/settings-controls.js:1643 |
+| `applyVisionModel` | frontend/js/settings-controls.js:1662 |
+| `changePassword` | frontend/js/settings-controls.js:200 |
+| `findDuplicates` | frontend/js/settings-controls.js:1841 |
+| `lanSwitch` | frontend/js/settings-controls.js:87 |
+| `refreshSearxngHost` | frontend/js/settings-controls.js:1312 |
+| `resetAllFeatureModels` | frontend/js/settings-controls.js:1591 |
+| `restartMemoryMap` | frontend/js/settings-controls.js:1792 |
+| `runEmbeddingFallback` | frontend/js/settings-controls.js:1527 |
+| `saveExportSaveDir` | frontend/js/settings-controls.js:1866 |
+| `saveModelContextWindow` | frontend/js/settings-controls.js:1461 |
+| `saveRunBudget` | frontend/js/settings-controls.js:1722 |
+| `saveWebSearchSettings` | frontend/js/settings-controls.js:1759 |
+| `showVoiceSample` | frontend/js/settings-controls.js:696 |
+| `waitForRestart` | frontend/js/settings-controls.js:1818 |
+| `wire` | frontend/js/settings-controls.js:37 |
 
 ### frontend/js/settings-data.js (53)
 

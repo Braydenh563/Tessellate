@@ -152,7 +152,7 @@ def test_open_reading_opens_the_lightbox_at_the_reading():
     assert "infoText.focus();" in lightbox
     #: Page 1 of a scan is often a cover, opening "the reading" on a page with
     #: none is the same disappointment as not opening it at all.
-    assert "Math.min(...docPagesRead)" in lightbox
+    assert "Math.min(...lb.docPagesRead)" in lightbox  # state moved onto `lb` by the lightbox-view carve
 
 
 def test_every_door_into_the_lightbox_builds_the_same_items():

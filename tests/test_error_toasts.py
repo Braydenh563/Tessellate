@@ -168,11 +168,15 @@ EXPECTED = {
         '"Reading is paused in Settings, What it learned."',
     ],
     'settings-controls.js': [
-        '"Nothing to copy: the filters above are hiding every record."',
-        '"Pick an embedding model first, e.g. nomic-embed-text."',
         '"No skills found in that file."',
         '"No personas found in that file."',
         '"Restart isn\'t available in this build, close and reopen Tessellate by hand."',
+    ],
+    'settings-controls-appearance.js': [
+        '"Nothing to copy: the filters above are hiding every record."',
+    ],
+    'settings-controls-about.js': [
+        '"Pick an embedding model first, e.g. nomic-embed-text."',
     ],
     'settings-models.js': [
         'voiceLine("failed", "copy it from here")',
@@ -374,10 +378,12 @@ FAULTS = {
     'settings-controls.js': {
         '"The last review was not cleared. Try again."': 'the clear-review request failed',
         '"The dashboard greeting was not saved. Try again."': 'the preferences write failed',
-        'voiceLine("failed", "reset those settings")': 'resetting settings failed',
         '(status && status.textContent) || voiceLine("failed", "apply the update")': "the update step failed; the text is the step's own error",
         'status.textContent || voiceLine("failed", "install that version")': "the install step failed; the text is the step's own error",
         'wentAway ? "The app hasn\'t come back yet. Start it again by hand." : "The app didn\'t restart. Close and reopen it by hand."': "the restart did not happen or the app did not return; Try again restarts it",
+    },
+    'settings-controls-appearance.js': {
+        'voiceLine("failed", "reset those settings")': 'resetting settings failed',
     },
     'settings-health.js': {
         'voiceLine("failed", "save that setting")': 'saving a setting failed',

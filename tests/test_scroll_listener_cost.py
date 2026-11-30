@@ -27,6 +27,7 @@ of the pane, once per scroll event from the back/forward history
 5.9ms in navigation.js and 4.1ms in settings-find.js in one run.
 """
 
+from tests._app_js import with_pieces
 import re
 from pathlib import Path
 
@@ -36,7 +37,7 @@ JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def _body(name: str, head: str) -> str:
-    src = unwrapped((JS / name).read_text(encoding="utf-8"))
+    src = with_pieces(name) if name == "settings-controls.js" else unwrapped((JS / name).read_text(encoding="utf-8"))
     start = src.index(head)
     end = src.index("\n}\n", start)
     return src[start:end]

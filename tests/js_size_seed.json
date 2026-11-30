@@ -76,7 +76,7 @@
  "phone-shell.js::openSheet": 210,
  "quick-access.js::quickAccessManage": 280,
  "search.js::finderRender": 178,
- "settings-controls.js::renderMemorySettings": 218,
+ "settings-controls-lan.js::renderMemorySettings": 218,
  "settings-health.js::renderHealthBlock": 221,
  "settings-health.js::renderSamplingRows": 182,
  "settings-wiring.js::arrow": 250,

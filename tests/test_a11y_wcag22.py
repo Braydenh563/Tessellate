@@ -23,7 +23,7 @@ CSS = FRONTEND / "css"
 
 
 def _read(name: str) -> str:
-    text = frontend_text(name) if name.startswith("whiteboard") else (FRONTEND / ("js/" + name if name.endswith(".js") else name)).read_text(encoding="utf-8")
+    text = frontend_text(name) if name.startswith("whiteboard") or name == "note-edit-panels.js" else (FRONTEND / ("js/" + name if name.endswith(".js") else name)).read_text(encoding="utf-8")
     #: documents.js and its CodeMirror view glue (documents-view.js, D21) are one file to these checks.
     if name == "documents.js":
         from tests._app_js import documents_text
