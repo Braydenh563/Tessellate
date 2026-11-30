@@ -248,7 +248,7 @@ here is new" is a fact rather than a guess.
 ## 7. Working here
 
 - **Do not install torch or `sentence-transformers`.** Set up by hand:
-  `python3 -m venv .venv && .venv/bin/pip install fastapi "uvicorn[standard]" SQLAlchemy alembic python-dotenv requests numpy "fsspec[http]" bcrypt cryptography python-multipart pytest pytest-xdist httpx ruff defusedxml`
+  `python3 -m venv .venv && .venv/bin/pip install fastapi "uvicorn[standard]" SQLAlchemy alembic python-dotenv requests numpy "fsspec[http]" bcrypt cryptography python-multipart pytest pytest-xdist httpx ruff defusedxml rapidfuzz inflect`
 - The suite is about 12,500 tests, all green: under 9 minutes with
   `python -m pytest -n auto tests/` on four cores, about 25 serial. When to
   run it is standing order 5a. `PYTHONPATH=src` is needed to run the app.

@@ -1162,7 +1162,10 @@ progress {
    (`thinkingPaint`), so its paragraphs and lists keep their own spacing. */
 .thinking-fold[open] {
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  /* A ring, not a border, and the summary keeps its closed padding: a 1px
+     border plus wider padding moved the chevron 1px up and 2.4px left on
+     opening (measured, thinkingchev.js). */
+  box-shadow: inset 0 0 0 1px var(--border);
   border-radius: var(--radius-md);
 }
 /* Open, the summary is the panel's head, not a second box inside it: the
@@ -1171,7 +1174,6 @@ progress {
 .thinking-fold[open] > .fold-summary {
   border: 0;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
-  padding: var(--space-2) var(--space-3);
 }
 .thinking-fold[open] > .fold-summary:not(:hover):not(:focus-visible) {
   background: transparent;
