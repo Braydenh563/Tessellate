@@ -917,7 +917,7 @@ def test_colour_literals_live_in_the_two_colour_files():
 #: the element and are read twice or more, 251 already; the rest are recipe
 #: tokens a test pins, state a selector sets, or values a literal ratchet
 #: keeps out of the rules. A merge that lowers it lowers this too.
-TOKEN_BUDGET = 417
+TOKEN_BUDGET = 416
 
 
 def test_the_token_count_only_falls():
@@ -955,7 +955,7 @@ def test_every_declared_token_is_read():
 #: from 3 to 100000, about thirty of them global layers). The decision's scale
 #: (`--layer-raised` 2 to `--layer-lock` 80) folds them in with an order map
 #: (agent-remaining/grammar57-1011.md); until then the count may only fall.
-Z_LITERALS_LEFT = 115
+Z_LITERALS_LEFT = 84
 
 
 def test_no_new_literal_layer():

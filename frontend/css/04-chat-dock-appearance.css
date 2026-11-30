@@ -1149,7 +1149,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   position: absolute;
   bottom: calc(100% + 0.5rem);
   left: 0;
-  z-index: 45;
+  z-index: var(--layer-panel);
   width: max-content;
   min-width: 18rem;
   max-width: min(24rem, calc(100vw - var(--space-8)));
@@ -1298,7 +1298,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   position: absolute;
   bottom: calc(100% + 0.5rem);
   right: 0;
-  z-index: 45;
+  z-index: var(--layer-panel);
   width: max-content;
   min-width: 14rem;
   /* Capped once the persona text moved in here (see #persona-peek-panel): 
@@ -2862,7 +2862,7 @@ span > .chip {
   position: absolute;
   bottom: calc(100% + var(--space-3));
   left: 0;
-  z-index: 45;
+  z-index: var(--layer-panel);
   width: min(34rem, calc(100vw - var(--space-8) * 2));
   height: min(30rem, calc(100dvh - 12rem));
   display: flex;
@@ -4342,7 +4342,7 @@ span > .chip {
   position: absolute;
   top: calc(100% + var(--space-2));
   right: 0;
-  z-index: 5;
+  z-index: var(--layer-raised);
   min-width: 15rem;
   display: flex;
   flex-direction: column;

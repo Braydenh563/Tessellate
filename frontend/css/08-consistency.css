@@ -6900,20 +6900,15 @@ body .chip.item-label,
   --atl-pale: #d6e2ff;
   --atl-lilac: #b9a8e6;
   /* The drawing's own gradients (atlas.js sets these per drawing). */
-  --atl-skin: var(--atl-md);
   --atl-rimh: none;
   --atl-rimb: none;
   --atl-riml: none;
   --atl-sheen: white;
   --atl-aura: none;
   --atl-core: none;
-  --atl-skirt: var(--atl-md);
   /* A chest star's brightness (atlas.js sets it per star). */
   --atl-b: 0.5;
-  --atl-iris: var(--atl-ink);
-  --atl-galaxy: var(--atl-navy);
   --atl-hneb: none;
-  --atl-earin: var(--atl-navy);
   --atl-bneb: none;
   --atl-bandg: none;
   --atl-cloudp: none;
@@ -7533,7 +7528,7 @@ svg.atl-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .nm-atlas .atl-st-galaxy2 { stop-color: var(--atl-navy); stop-opacity: 0.95; }
 .nm-atlas .atl-st-galaxy3 { stop-color: var(--atl-neb-c); stop-opacity: 0.7; }
 .nm-atlas .atl-aura { fill: var(--atl-aura); opacity: var(--atl-glow); }
-.nm-atlas .atl-skin { fill: var(--atl-skin); }
+.nm-atlas .atl-skin { fill: var(--atl-md); }
 .nm-atlas .atl-overlay { stroke: none; pointer-events: none; }
 .nm-atlas .atl-rim-head { fill: var(--atl-rimh); }
 .nm-atlas .atl-rim-body { fill: var(--atl-rimb); }
@@ -7562,7 +7557,7 @@ svg.atl-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .nm-atlas .atl-liner { fill: none; stroke: var(--atl-line); stroke-width: 0.9; stroke-linecap: round; opacity: 0.85; }
 .nm-atlas .atl-liner-low { stroke: var(--atl-dp); stroke-width: 0.6; opacity: 0.5; }
 .nm-atlas .atl-ink { fill: var(--atl-ink); }
-.nm-atlas .atl-iris-fill { fill: var(--atl-iris); }
+.nm-atlas .atl-iris-fill { fill: var(--atl-ink); }
 .nm-atlas .atl-iris-foot { fill: var(--atl-glow-c); opacity: 0.55; }
 .nm-atlas .atl-catch { fill: white; }
 .nm-atlas .atl-heart { fill: var(--atl-heart-c); }
@@ -7578,7 +7573,7 @@ svg.atl-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 /* The ears, the wisps and the mane: an inner ear of galaxy inside a
    lighter rim, the nebula gathering toward the ends, each lock of the
    mane translucent with a lighter leading edge, a star at each tip. */
-.nm-atlas .atl-ear-in { fill: var(--atl-earin); opacity: 0.55; }
+.nm-atlas .atl-ear-in { fill: var(--atl-navy); opacity: 0.55; }
 /* Round 9: the feminine ears are small wings (atlas.js, `earFeathers`,
    `earGlow`): pale feather lines inside, a soft glow behind. */
 .nm-atlas .atl-ear-feather { fill: none; stroke: white; stroke-width: 0.45; stroke-linecap: round; opacity: 0.6; }
@@ -7631,7 +7626,7 @@ svg.atl-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 /* The tail (atlas.js, `atlasTail`): a flame, the body's blue into navy
    galaxy along its length, a pale glowing edge, star dots and a bright
    comet glow at the tip. */
-.nm-atlas .atl-tail-galaxy { fill: var(--atl-galaxy); }
+.nm-atlas .atl-tail-galaxy { fill: var(--atl-navy); }
 .nm-atlas[data-atlas-look="feminine"] .atl-tail-galaxy { opacity: 0.56; }
 /* The feminine look's skin is paler and lilac (the female sheets: white
    and lilac stardust), its hair the same. */
@@ -7810,8 +7805,8 @@ svg.atl-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 /* The lower body's paint (atlas.js `atl-lower`): the masculine trail's
    wisps in the skirt's light fading by their tips (`--atl-skirt`) over a
    haze of the tail's galaxy, a pale stream along each. */
-.nm-atlas .atl-ribbon-veil { fill: var(--atl-skirt); }
-.nm-atlas .atl-ribbon-galaxy { fill: var(--atl-galaxy); opacity: 0.3; }
+.nm-atlas .atl-ribbon-veil { fill: var(--atl-md); }
+.nm-atlas .atl-ribbon-galaxy { fill: var(--atl-navy); opacity: 0.3; }
 .nm-atlas .atl-st-skirt0 { stop-color: var(--atl-lt); stop-opacity: 0.95; }
 .nm-atlas .atl-st-skirt1 { stop-color: var(--atl-md); stop-opacity: 0.62; }
 .nm-atlas .atl-st-skirt2 { stop-color: var(--atl-dp); stop-opacity: 0.05; }

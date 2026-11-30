@@ -253,7 +253,7 @@
   background: var(--accent);
   border: 1px solid var(--card);
   border-radius: var(--radius-sm);
-  z-index: 5;
+  z-index: var(--layer-raised);
   opacity: 0;
   /* **Absent at rest, not merely invisible** (INBOX 424 (a)). Every card and
      text box carries nine of these, and each is scaled by `--wb-inv-zoom`
@@ -315,7 +315,7 @@
      fixed element, not a per-tool cursor computed in JS. `grab`/`grabbing`
      stay as the fallback for browsers that reject the custom cursor. */
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M17 6a7 7 0 1 0 1.6 7.3' fill='none' stroke='%23000' stroke-opacity='.6' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M14 3l3.6 2-1 4' fill='none' stroke='%23000' stroke-opacity='.6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 11 11, grab;
-  z-index: 5;
+  z-index: var(--layer-raised);
   opacity: 0;
   /* Absent at rest, for the reason on `.wb-resize-handle` above. */
   display: none;
@@ -862,7 +862,7 @@ textarea.drag-over {
   bottom: var(--space-8);
   left: var(--space-8);
   width: min(24rem, calc(100vw - var(--space-8) * 2));
-  z-index: 1000;
+  z-index: var(--layer-modal);
   padding: var(--space-4);
   box-shadow: var(--shadow-md);
   animation: slide-up var(--ui-slow) ease-out;
@@ -2429,7 +2429,7 @@ body.scroll-top-visible .skills-split > .tab-main {
   position: absolute;
   top: calc(100% + var(--space-3));
   left: 0;
-  z-index: 60;
+  z-index: var(--layer-popover);
   /* Wide enough that a name never sits against the edge, and wide enough that
      the row's four trailing buttons (hide, rename, export, delete) leave a name room. Reported: popup
      text with no gap from the edge. */
@@ -6027,7 +6027,7 @@ button.connection-row:is(:hover, :focus-visible) {
      step, always, whatever the row is doing. */
   bottom: calc(0.5rem + var(--wb-h-tools) + var(--space-4));
   transform: translateX(-50%);
-  z-index: 5;
+  z-index: var(--layer-raised);
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -6088,7 +6088,7 @@ button.connection-row:is(:hover, :focus-visible) {
 #tab-documents.doc-focus {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: var(--layer-modal);
   width: 100vw;
   height: 100vh;
   height: 100dvh;
@@ -8434,7 +8434,7 @@ input[type="file"] {
   background: none;
   cursor: nwse-resize;
   touch-action: none;
-  z-index: 5;
+  z-index: var(--layer-raised);
   transform: scale(var(--wb-inv-zoom));
   display: none;
 }
@@ -9991,7 +9991,7 @@ header#top-bar {
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 45;
+    z-index: var(--layer-panel);
     width: auto;
     height: var(--bottom-tabs-h);
     box-sizing: border-box;
