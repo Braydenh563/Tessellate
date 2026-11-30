@@ -58,6 +58,11 @@ async function filesBox(page, width) {
     const box = [...document.querySelectorAll('.library-file-reading-text')].find((b) => b.getBoundingClientRect().height > 0) ||
       document.querySelector('.library-file-reading-text');
     if (!box) return { width: w, missing: true };
+    // Only the measured tile stays open: the others were opened to find which box has height, and each open
+    // reading grows its row, which pushed the row below off screen in CI (#299).
+    for (const d of document.querySelectorAll('.library-image-tile .library-image-reading')) {
+      if (!d.contains(box)) d.open = false;
+    }
     const cs = getComputedStyle(box);
     const rect = box.getBoundingClientRect();
     // The line box, resolved: `line-height: 1.5` computes to a pixel string in

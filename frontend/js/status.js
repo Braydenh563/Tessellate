@@ -1825,7 +1825,7 @@ let modelStatus = null; // latest /models/status payload
 const settingsReadouts = {};
 
 function sayChatModelChosen(s) { // the start-up choice, said once with Change (model-chosen.js, lazy; L671)
-  if (s.chat_model_chosen_why) ensureModule("modelChosen").then(() => settingsReadouts.chosen(s));
+  if (s?.chat_model_chosen_why) ensureModule("modelChosen").then(() => settingsReadouts.chosen(s));
 }
 // Has the status endpoint ever answered? "We haven't asked yet" and "we asked
 // and got nothing" are both `modelStatus === null`, but they mean opposite
