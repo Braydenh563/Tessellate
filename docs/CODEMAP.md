@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9253, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11748, test files 3199, tests 24590, plan headings 694, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9253, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11748, test files 3199, tests 24591, plan headings 694, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9253)
 
@@ -20162,23 +20162,23 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `Correction` | src/tessellate/ai/learning.py:145 |
 | `_as_correction` | src/tessellate/ai/learning.py:175 |
-| `_boost_key` | src/tessellate/ai/learning.py:429 |
+| `_boost_key` | src/tessellate/ai/learning.py:432 |
 | `_live_dismissal_rows` | src/tessellate/ai/learning.py:291 |
 | `_payload` | src/tessellate/ai/learning.py:162 |
-| `_words` | src/tessellate/ai/learning.py:678 |
-| `boosts` | src/tessellate/ai/learning.py:446 |
-| `centroid_excluded` | src/tessellate/ai/learning.py:539 |
+| `_words` | src/tessellate/ai/learning.py:681 |
+| `boosts` | src/tessellate/ai/learning.py:449 |
+| `centroid_excluded` | src/tessellate/ai/learning.py:542 |
 | `corrections` | src/tessellate/ai/learning.py:237 |
-| `decayed` | src/tessellate/ai/learning.py:424 |
+| `decayed` | src/tessellate/ai/learning.py:427 |
 | `dismissal_counts` | src/tessellate/ai/learning.py:301 |
-| `excluded_categories` | src/tessellate/ai/learning.py:570 |
+| `excluded_categories` | src/tessellate/ai/learning.py:573 |
 | `filing_accuracy` | src/tessellate/ai/learning.py:364 |
-| `filing_evidence` | src/tessellate/ai/learning.py:604 |
+| `filing_evidence` | src/tessellate/ai/learning.py:607 |
 | `live_dismissals` | src/tessellate/ai/learning.py:311 |
 | `record` | src/tessellate/ai/learning.py:195 |
 | `restore_dismissals` | src/tessellate/ai/learning.py:340 |
 | `revive_dismissals` | src/tessellate/ai/learning.py:321 |
-| `signal_weights` | src/tessellate/ai/learning.py:490 |
+| `signal_weights` | src/tessellate/ai/learning.py:493 |
 
 ### src/tessellate/ai/lexical_filing.py (57)
 
@@ -30678,7 +30678,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24590)
+## Tests (24591)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32385,7 +32385,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_learned_check_ui.py | 6 |
 | tests/test_learned_row_grid_l143.py | 1 |
 | tests/test_learned_spec.py | 17 |
-| tests/test_learning_large_l133.py | 1 |
+| tests/test_learning_large_l133.py | 2 |
 | tests/test_ledger.py | 10 |
 | tests/test_left_drag_select_1452.py | 4 |
 | tests/test_legacy_files_1027.py | 16 |

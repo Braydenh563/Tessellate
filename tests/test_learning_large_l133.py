@@ -44,3 +44,27 @@ def test_the_filing_reads_stay_fast_on_3000_notes_and_corrections(session):
     }
     slow = {k: round(v, 3) for k, v in spent.items() if v > 1.0}
     assert not slow, slow
+
+
+def test_filing_accuracy_reads_the_refiled_ids_without_loading_audit_rows(session):
+    """Loading each correction row whole built 3,000 objects and decoded their JSON to read one integer;
+    that allocation burst let a full garbage collection land inside the read on CI (2.7 s of thread CPU,
+    #222 at ae1ad8ff). The id column alone builds none."""
+    from sqlalchemy import event
+
+    from tessellate.core.database import AuditLog
+
+    _seed(session)
+    session.expunge_all()
+    loaded = []
+
+    def on_load(target, _context):
+        loaded.append(target)
+
+    event.listen(AuditLog, "load", on_load)
+    try:
+        result = learning.filing_accuracy(session)
+    finally:
+        event.remove(AuditLog, "load", on_load)
+    assert loaded == []
+    assert result["refiles"] > 0, result
