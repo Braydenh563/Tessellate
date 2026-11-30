@@ -44,6 +44,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Frontend (L-whiteboard-78): the five board closures over 900 lines (`wbInitPointer`, `wbInitPan`, `wbInitMenus`, `renderWhiteboard`, `renderWbObjects`) are split into call lists of parts under 150 lines each, and their rows leave the function-size seed; `scripts/carve_js.js` does the splitting.
 - Docs (L787): the copies of CHANGELOG.md, CONTRIBUTING.md and SECURITY.md under `docs/` are retired (the Pages site links the root files); `tests/test_docs_site.py` now fails if one comes back, and the release and contributing notes say one CHANGELOG.
 ## [Unreleased]
+- Chat: "tell me a joke about cats" (a subject no note holds) now says "I have no joke about cats." before the app's own joke; a saved joke is told as before.
+- Chat: "what alarms do i have set" lists the reminders (the app's alarm is an ordinary reminder).
 
 - Companion: input after a rest now wakes the pacer's next beat at once. The lower body's waker read `nmbTempo`, a name inside avatars.js, from atlas-life.js, so it never ran and the pacer's resting one-second sleep was not cut short; avatars.js now hands the beat over through `atlasTailCalm.rest.pacer`. Rest behaviour is otherwise unchanged (L-general-61).
 - Closed L-world-class-634 (chat service: routes_chat.py is 83 lines, the turn lives in `chat_service`), L-world-class-770 (chat.js split into `chat-*.js` pieces, 523 lines) and L-world-class-185 (the ongoing backend and AI streamlining aim, whose steps were their own rows); the first two were built by the chat plan and verified here.
