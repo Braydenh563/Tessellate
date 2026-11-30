@@ -12,13 +12,14 @@ from __future__ import annotations
 
 from pathlib import Path
 from tests._app_js import documents_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 
 
 def test_every_demoted_heading_keeps_its_level_in_aria_level() -> None:
-    source = (JS / "navigation.js").read_text(encoding="utf-8")
+    source = frontend_text("navigation.js")
     block = source[source.index("const level = Math.min(6, heading[1].length + 2);"):]
     block = block[: block.index("container.appendChild(el);")]
     assert 'el.setAttribute("aria-level", heading[1].length + 2)' in block

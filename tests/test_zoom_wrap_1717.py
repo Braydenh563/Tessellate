@@ -6,6 +6,7 @@ a later rewrite of a dock or the top bar cannot quietly bring a wrap back."""
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS = (ROOT / "frontend" / "css" / "10-responsive.css").read_text(encoding="utf-8")
@@ -75,7 +76,7 @@ def test_ask_mode_row_shares_the_line_when_it_fits():
 def test_timeline_count_chip_may_be_cut_and_says_all_of_it():
     rule = body(".dock > .dock-identity:has(> .dock-chip)")
     assert "max-width: max-content" in rule and "min-width: 0" in rule
-    js = (ROOT / "frontend" / "js" / "timeline.js").read_text(encoding="utf-8")
+    js = frontend_text("timeline.js")
     assert "chip.title = chip.textContent" in js and "pointerenter" in js
 
 

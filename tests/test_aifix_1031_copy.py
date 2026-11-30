@@ -12,6 +12,7 @@ import pytest
 from tests._app_js import with_pieces
 from tests._js_scope import unwrapped
 from tests._css_paths import css08_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -54,7 +55,7 @@ def test_hr9_a_stop_before_the_first_word_writes_what_happened_into_the_bubble()
 
 
 def test_hr10_the_task_chip_title_does_not_repeat_the_label():
-    src = _text("status.js")
+    src = frontend_text("status.js")
     assert "...backgroundTasks.slice(1).map" in src
     assert "backgroundTasks.map((t) => `${t.label}" not in src
 
@@ -137,7 +138,7 @@ def test_ai10_requests_are_clipped_to_the_server_caps_before_they_go():
     follow = chat_request.FollowupBody.model_fields
     assert cap == follow["question"].metadata[0].max_length
     assert answer == follow["answer"].metadata[0].max_length
-    assert 'clipFor("warm", q)' in _text("navigation.js")
+    assert 'clipFor("warm", q)' in frontend_text("navigation.js")
     for name in ("chat-attach.js", "ask-compose.js"):
         assert 'clipFor("followQuestion", question)' in _text(name) and 'clipFor("followAnswer", answer)' in _text(name)
     # A one-word answer has no outline: the mind map item is not offered for it.

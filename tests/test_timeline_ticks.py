@@ -21,6 +21,7 @@ import subprocess
 import pytest
 
 from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 
 FRONTEND = JS_DIR.parent
 TICKS = JS_DIR / "timeline-ticks.js"
@@ -91,7 +92,7 @@ def test_the_step_widens_as_the_span_grows():
 
 
 def test_the_strip_asks_for_labels_through_a_lazy_file_and_boot_names_no_d3():
-    boot = (JS_DIR / "timeline.js").read_text(encoding="utf-8")
+    boot = frontend_text("timeline.js")
     assert '"/js/timeline-ticks.js"' in boot, "drawTimelineScrubber asks the lazy file for the labels"
     assert "d3." not in boot, "d3 is not a boot dependency of the timeline"
     lazy = unwrapped(TICKS.read_text(encoding="utf-8"))

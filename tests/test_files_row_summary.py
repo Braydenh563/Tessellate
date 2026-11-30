@@ -26,8 +26,9 @@ from pathlib import Path
 from tessellate.core import deps
 from tessellate.core.database import PageRead
 from tests._app_js import app_js_text
+from tests._app_js import frontend_text
 
-LIBRARY = Path("frontend/js/library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
 APP = app_js_text()
 CSS = Path("frontend/css/07-whiteboard-misc.css").read_text(encoding="utf-8")
 

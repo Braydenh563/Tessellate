@@ -12,6 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tests._app_js import with_pieces
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
@@ -44,7 +45,7 @@ def test_auto_is_a_choice_in_appearance_and_clears_the_setting():
 
 
 def test_the_dashboard_level_is_stored_only_when_chosen_and_follows_compact():
-    dash = _text("dashboard.js")
+    dash = frontend_text("dashboard.js")
     assert "applyDashDensity(dashDensity(), { persist: false });" in dash
     body = dash[dash.index("function applyDashDensity(") :]
     body = body[: body.index("\n}\n")]
@@ -60,7 +61,7 @@ def test_an_explicit_full_dashboard_beats_the_automatic_short_window_compact():
     # View menu still ticked Full. A Full the person picked now holds; an app
     # density they chose in Appearance still folds it. Measured by
     # `scratchpad/ui-sweeps/quickstrip.js`.
-    dash = _text("dashboard.js")
+    dash = frontend_text("dashboard.js")
     body = dash[dash.index("function applyDashDensity(") :]
     body = body[: body.index("\n}\n")]
     assert "dashDensityChosen()" in body and 'prefs.get("density", null)' in body

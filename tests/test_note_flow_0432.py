@@ -21,6 +21,7 @@ from tests._js_scope import unwrapped
 from tessellate.entry import filing_background
 from tests._app_js import documents_text, with_pieces
 from tests import _js_scope
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
@@ -143,7 +144,7 @@ def test_an_open_edit_keeps_its_text_through_a_redraw():
 
 
 def test_leaving_a_changed_form_asks_and_an_empty_one_is_refused():
-    notes = _read("notes-list.js")
+    notes = frontend_text("notes-list.js")
     form = _function(_read("note-edit-panels.js"), "renderEditForm")
     assert 'event.key !== "Escape"' in form and "noteFormMayClose()" in form
     assert "A note needs some text" in form
@@ -156,7 +157,7 @@ def test_leaving_a_changed_form_asks_and_an_empty_one_is_refused():
 
 
 def test_a_selection_is_of_what_is_on_screen():
-    render = _function(_read("notes-list.js"), "renderEntries")
+    render = _function(frontend_text("notes-list.js"), "renderEntries")
     assert "selectedIds.delete(id)" in render
     assert 'prefs.get("activeTab", null) === "notes"' in render
 
@@ -172,14 +173,14 @@ def test_batch_tag_splits_on_commas_and_can_be_undone():
 
 
 def test_a_to_z_sorts_by_the_name_a_card_shows():
-    notes = _read("notes-list.js")
+    notes = frontend_text("notes-list.js")
     assert "noteSortName(a).localeCompare(noteSortName(b), undefined, { numeric: true" in _function(notes, "sortEntries")
     wiring = _read("settings-wiring.js")
     assert 'prefs.set("notes-sort", noteSort)' in wiring
 
 
 def test_the_sidebar_lights_one_row_lists_every_category_and_takes_the_keyboard():
-    notes = _read("notes-list.js") + _read("notes-sidebar.js")
+    notes = _read("notes-list.js") + _read("notes-list-view.js") + _read("notes-list-load.js") + _read("notes-sidebar.js")
     side = _function(notes, "drawSidebar")
     assert "!draftsOnly && !favouritesOnly" in side
     assert "categoryMeta.keys()" in side
@@ -193,7 +194,7 @@ def test_the_sidebar_lights_one_row_lists_every_category_and_takes_the_keyboard(
 
 
 def test_tags_filter_from_a_chip_and_from_the_box():
-    notes = _read("notes-list.js")
+    notes = frontend_text("notes-list.js")
     parse = _function(notes, "parseNoteQuery")
     assert 'lower.startsWith("#")' in parse and "before|after" in parse and 'startsWith("title:")' in parse
     match = _function(notes, "matchesSearch")
@@ -201,7 +202,7 @@ def test_tags_filter_from_a_chip_and_from_the_box():
     assert 'flag === "draft"' in match
     cards = (_read("note-cards.js") + _read("entry-card.js"))
     assert "filterNotesByTag(tag)" in cards
-    assert "filterNotesByTag(tag)" in _read("dashboard.js")
+    assert "filterNotesByTag(tag)" in frontend_text("dashboard.js")
 
 
 def test_the_rail_follows_the_note_being_read():
@@ -209,7 +210,7 @@ def test_the_rail_follows_the_note_being_read():
     owner: "what constitutes opening a note if I can see a whole note in the
     notes section") replaced that: a card chosen by hand is the subject, and
     otherwise the card in view as the list scrolls (notes-rail-spy.js)."""
-    notes = _read("notes-list.js") + _read("notes-wire.js")
+    notes = frontend_text("notes-list.js") + _read("notes-wire.js")
     focus = notes[notes.index('list.addEventListener("focusin", (event) =>'):]
     focus = focus[: focus.index("\n  });\n")]
     assert "if (notesRailId == null) return;" not in focus
@@ -242,7 +243,7 @@ def test_archive_and_duplicate_behave():
 
 
 def test_recently_edited_sort_copy_link_and_list_keys():
-    notes = _read("notes-list.js") + _read("notes-wire.js")
+    notes = frontend_text("notes-list.js") + _read("notes-wire.js")
     assert "edited: (a, b) => noteEditedTime(b) - noteEditedTime(a)" in _function(notes, "sortEntries")
     assert '<option value="edited">Recently edited</option>' in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     keys = _function(notes, "initEntryListKeyboardNav")
@@ -257,7 +258,7 @@ def test_the_notes_chrome_says_less():
     cards = (_read("note-cards.js") + _read("entry-card.js"))
     assert "spacesCache.length > 1 && notesSpanSpaces()" in cards
     # Housekeeping does not open the activity panel or toast its finish.
-    status = _read("status.js")
+    status = frontend_text("status.js")
     assert 'const QUIET_TASK_KINDS = new Set([\n  "job-warm-filing", "job-file-entry", "filing-late",' in status
     # Start-up upkeep too: the search model's load opened the panel on every
     # login (INBOX 653).
@@ -336,7 +337,7 @@ def test_a_filter_still_being_typed_narrows_nothing():
     node = shutil.which("node")
     if not node:
         pytest.skip("node not installed")
-    notes = _read("notes-list.js")
+    notes = frontend_text("notes-list.js")
     regex = ""
     for name in ("const TAG_COUNT_RE", "const LIVE_QUERY_RE", "const ENGINE_QUERY_RE"):
         line = notes[notes.index(name):]

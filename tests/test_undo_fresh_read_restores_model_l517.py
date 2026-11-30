@@ -3,13 +3,12 @@ vision reading may carry `model`; without it the stored name is left alone."""
 
 from __future__ import annotations
 
-from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 pytestmark = pytest.mark.usefixtures("app_state")
 
-LIBRARY = Path(__file__).resolve().parents[1] / "frontend" / "js" / "library.js"
 
 
 def _media(client) -> int:
@@ -36,7 +35,7 @@ def test_an_attachment_reading_written_with_a_model_names_that_model(client):
 
 
 def test_the_fresh_read_undo_carries_the_model_before_and_after():
-    js = LIBRARY.read_text(encoding="utf-8")
+    js = frontend_text("library.js")
     assert 'const beforeModel = image.vision_ocr_model || "";' in js
     assert "ocrTextWriter(image, kind, before, false, beforeModel)" in js
     assert 'if (kind === "vision-ocr" && model !== undefined) payload.model = model;' in js

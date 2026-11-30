@@ -14,7 +14,8 @@ from pathlib import Path
 from tests._js_scope import unwrapped
 
 import pytest
-from tests._app_js import documents_text, with_pieces
+from tests._app_js import documents_text
+from tests._app_js import frontend_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -104,7 +105,7 @@ def test_dx4_an_escape_that_closes_a_menu_does_not_arm_the_hatch():
 
 # DX7 -----------------------------------------------------------------------
 
-EDITOR = (JS / "editor.js").read_text(encoding="utf-8")
+EDITOR = frontend_text("editor.js")
 
 
 @node
@@ -330,7 +331,7 @@ def test_dx14_dx15_are_wired_into_the_editor():
 # DX11 ----------------------------------------------------------------------
 
 UNDO = unwrapped((JS / "undo-store.js").read_text(encoding="utf-8"))
-LIBRARY = (JS / "library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
 
 
 @node

@@ -24,6 +24,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from tests import _js_scope
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -37,7 +38,7 @@ def _body(text: str, start: str, end: str = "\n}\n") -> str:
 
 
 def test_a_timeline_day_name_ends_in_a_space_so_it_reads_apart_from_the_number() -> None:
-    text = _read("timeline.js")
+    text = frontend_text("timeline.js")
     assert re.search(r'name\.textContent = `\$\{day\.toLocaleDateString\(undefined, \{ weekday: "short" \}\)\} `;', text)
 
 
@@ -48,7 +49,7 @@ def test_a_category_or_tag_row_name_is_read_apart_from_its_count() -> None:
 
 def test_the_reminders_badge_and_the_more_badge_are_read_apart_from_the_word() -> None:
     assert "badge.textContent = ` ${due}`;" in _read("shell-reminders.js")
-    more = _body(_read("phone-shell.js"), "function syncPhoneMoreRuns()")
+    more = _body(frontend_text("phone-shell.js"), "function syncPhoneMoreRuns()")
     assert "badge.textContent = ` ${shown}`;" in more
     assert 'more.setAttribute("aria-label", `More: ${words}`)' in more, "the runs case names its count too"
 

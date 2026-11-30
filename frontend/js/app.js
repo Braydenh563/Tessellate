@@ -249,90 +249,6 @@ function mediaSrc(url) {
 //: a failure here is a broken picture, not a broken boot, and the first
 //: locked request will show the lock screen anyway if the token is stale.
 
-// **A file that is no longer there should say so, not draw a broken frame.**
-//
-// Reported with a screenshot of a timeline popup: "a photo i attached to a
-// note ages ago but deleted still randomly shows itself as a placeholder
-// empty image with the image filename". A note's body keeps the
-// `![name](/media/…)` markdown it was written with, so deleting the upload
-// leaves a live `<img>` pointing at a 404, and what a browser draws for that
-// is its own torn-page glyph beside the alt text, which is the filename. It
-// looks like the app is broken rather than like the file is gone.
-//
-// One delegated listener rather than an `onerror` at each of the twenty-odd
-// places that build an `<img>`: `error` does not bubble, but it *does*
-// capture, so a single capturing listener on the document sees every image
-// failure in the app, including the ones inside rendered markdown, which no
-// call site here constructs and could not have been given a handler anyway.
-//
-// The note's text is deliberately left alone. Rewriting a person's own words
-// because a file they referenced is missing is a bigger claim than this
-// evidence supports (a media route can 404 for a locked notebook or a
-// half-finished restore too), and it is not reversible. This says what is
-// true, there was an image here and it is not available, in the app's own
-// materials, and leaves the source as the record.
-function replaceMissingMedia(img) {
-  const src = img.getAttribute("src") || "";
-  // Only this app's own stored files. An external image that fails is a
-  // different situation, and the note may well want it back when the network
-  // returns.
-  if (!/^\/(media|files)\//.test(src)) return;
-  //: **An image the app addresses by id is hidden, never replaced.** This listener was written for the images inside rendered markdown, which are built fresh on every render and referred to by nobody: swapping one for a placeholder costs nothing. `#ocr-image` is the opposite: one long-lived element that the OCR workspace sets a new `src` on for every page of every document it opens.
-  //:
-  //: Measured. Opening a text file (a .md attachment) in the workspace sets `img.src` to that file's own url before the text branch of `ocrLoadPage` runs, the browser cannot decode markdown as an image, this listener fired and `img.replaceWith(gone)` deleted `#ocr-image` from the document. After that the stage held `SPAN.media-missing` and no `<img>` at all, for the rest of the session: every later open threw "Cannot set properties of null (setting 'src')" at `ocrLoadPage`, so clicking the next file's name opened a workspace that never showed the page. CLAUDE.md's own shape: the damage lands nowhere near the code that caused it.
-  //:
-  //: Hidden rather than replaced, so nothing draws a torn-page glyph and the element the app is holding on to is still there. The surfaces that own such an image say what happened in their own words (`#ocr-message`), and they unhide it themselves the moment a page really loads.
-  if (img.id) {
-    img.classList.add("hidden");
-    return;
-  }
-  //: **A thumbnail is hidden too.** A picture beside a row's own words (the
-  //: dashboard's recent notes, the Contents index, a chat source, a
-  //: timeline row: every class here ending in `-thumb`) is a hint, and the
-  //: words beside it already name the thing. The placeholder, a 170px dashed
-  //: box of "Image no longer in this notebook", was drawn into a 2.5rem slot
-  //: and pushed the row's title off its column (measured on the dashboard's
-  //: Recently added and the Contents index). An attachment's own thumbnail is
-  //: the exception: it is the attachment, so saying it is gone is the point.
-  if (/-thumb\b/.test(img.className) && !img.classList.contains("attachment-thumb")) {
-    img.classList.add("hidden");
-    return;
-  }
-  if (img.dataset.mediaMissing) return;
-  img.dataset.mediaMissing = "1";
-  const gone = document.createElement("span");
-  gone.className = "media-missing";
-  const name = (img.getAttribute("alt") || "").trim();
-  setLabel(gone, `ph:image-broken ${name || "Image"}`);
-  const note = document.createElement("span");
-  note.className = "media-missing-note";
-  note.textContent = "no longer in this notebook";
-  gone.append(note);
-  gone.title = `${name || "This image"} was removed. The note still mentions it.`;
-  img.replaceWith(gone);
-}
-
-//: **After the image's own handler, never before it.** A capturing listener
-//: on the document runs ahead of every listener on the image itself, so an
-//: image that had its own answer to a failure (a Library file tile's first
-//: page, which removes itself and leaves the file glyph underneath) was
-//: already swapped for "Image no longer in this notebook" by the time its
-//: own handler ran, and that handler then removed a detached element.
-//: Measured on the Files sub-tab: the placeholder drawn inside all three PDF
-//: tiles, under the tick. A task later, an image its owner removed (or whose
-//: tile its owner removed) is no longer connected, and is left alone.
-document.addEventListener(
-  "error",
-  (event) => {
-    const img = event.target;
-    if (!(img instanceof HTMLImageElement)) return;
-    setTimeout(() => {
-      if (img.isConnected) replaceMissingMedia(img);
-    }, 0);
-  },
-  true,
-);
-
 // A page-load-order bug lived here: this was declared down in the spaces section (appended at the end of the file), and `api()`, called from `initAuth()` at module load, long before that point in the script runs, reads it via `activeSpaceId()` on every request's headers below. A `const` is in the temporal dead zone until its own declaration executes, so the very first request the app ever made threw `ReferenceError: Cannot access 'SPACE_ALL' before initialization`, caught by api()'s own try/catch and surfaced only as "Can't reach the Tessellate server", the lock screen never appeared, with no console error and no failed network request, because the fetch was never reached. `node --check` cannot catch this: the file is syntactically valid, only wrong in execution order. Declared here, before `api()` is ever callable, so this cannot happen again regardless of what gets appended below.
 const SPACE_ALL = "all";
 
@@ -1579,7 +1495,7 @@ const LAZY_MODULES = {
   appImport: ["/js/app-import.js"],
   usageLedger: ["/css/usage-lazy.css", "/js/usage-ledger.js"],
   //: The Library list without the editors (audit FE-03(c)): they were about 900 KB gzipped. A document or a board brings the whole `library` surface.
-  libraryList: ["/css/library-lazy.css", "/js/undo-store.js", "/js/library.js", "/js/library-links.js"],
+  libraryList: ["/css/library-lazy.css", "/js/undo-store.js", "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-ocr-regions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-selectbars.js"],
   //: The Capture box's template picker (note-templates.js's header).
   noteTemplates: ["/js/note-templates.js"],
   meetings: ["/css/meetings-lazy.css", "/js/meetings.js"],
@@ -1635,7 +1551,7 @@ const LAZY_MODULES = {
     "/js/value-field.js",
     "/js/image-layout.js",
     //: Before the editors: it holds the file-type table they read.
-    "/js/library.js",
+    "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-ocr-regions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-selectbars.js",
     "/js/boards-gallery.js", //: The Boards & maps gallery: also its own module (`boardsGallery`), and the board code calls it.
     "/js/documents-code.js",
     "/js/documents-code-check.js",

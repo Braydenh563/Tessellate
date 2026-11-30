@@ -22,6 +22,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -175,7 +176,7 @@ def test_a_hold_on_a_phone_is_wired_to_the_same_picture_menu():
 def test_every_surface_reaches_the_one_helper():
     actions = (JS / "attachment-actions.js").read_text(encoding="utf-8")
     assert '"copy-image": (spec) => copyImage(imageSource(spec))' in actions
-    cards = (JS / "notes-list.js").read_text(encoding="utf-8")
+    cards = frontend_text("notes-list.js")
     assert 'add("copy-image", "ph:image Copy image"' in cards
     library = (JS / "library.js").read_text(encoding="utf-8")
     assert 'attachmentAction("copy-image"' in library

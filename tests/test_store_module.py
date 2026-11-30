@@ -15,6 +15,7 @@ from pathlib import Path
 from tests._js_scope import unwrapped
 
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -56,7 +57,7 @@ eval(require("fs").readFileSync({str(store)!r}, "utf8") + "; globalThis.appState
 def test_both_writers_of_the_notes_list_publish_it() -> None:
     #: The semantic search's write moved to the lazy notes-lazy.js (`loadSemanticEntries`, INBOX 1525, for the boot
     #: gzip budget): the rule is about every writer, wherever it lives, so both files are read.
-    notes = "\n".join((JS / name).read_text(encoding="utf-8") for name in ("notes-list.js", "notes-lazy.js"))
+    notes = "\n".join((JS / name).read_text(encoding="utf-8") for name in ("notes-list.js", "notes-list-view.js", "notes-list-load.js", "notes-lazy.js"))
     writes = notes.count("allEntries = ")
     # The full read, the semantic search and `refreshEntries`'s patch.
     assert writes == 3
@@ -64,14 +65,14 @@ def test_both_writers_of_the_notes_list_publish_it() -> None:
 
 
 def test_the_dashboard_waits_for_the_slice_instead_of_refetching() -> None:
-    dash = (JS / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     body = dash[dash.index("async function dashEntries()") :]
     body = body[: body.index("\n}\n")]
     assert 'appState.when("notes"' in body
 
 
 def test_the_notes_list_follows_the_cursor() -> None:
-    notes = (JS / "notes-list.js").read_text(encoding="utf-8")
+    notes = frontend_text("notes-list.js")
     body = notes[notes.index("async function _loadEntries()") :]
     body = body[: body.index("\n}\n")]
     assert 'response.headers.get("X-Next-Cursor")' in body
@@ -124,7 +125,7 @@ def test_no_surface_keeps_its_own_copy_of_the_open_reminders() -> None:
         part = text[text.index(head) :]
         return part[: part.index("\n}\n")]
 
-    dash = (JS / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     assert "dashRemindersInflight" not in dash and 'apiPagedList("/reminders' not in dash
     assert dash.count("openReminders()") >= 3
     load = body("shell-reminders.js", "async function loadReminders()")

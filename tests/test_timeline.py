@@ -13,6 +13,7 @@ from datetime import timedelta
 from tessellate.core.database import Entry, utcnow
 import pytest
 from tests._clock import SUITE_NOW, pin_clock
+from tests._app_js import frontend_text
 
 
 @pytest.fixture(autouse=True)
@@ -510,7 +511,6 @@ def test_a_written_row_keeps_its_instant(client):
 
 def test_the_timeline_names_maps_with_boards():
     """OPEN row 850: a map's row sits under the board kind; the kind says so."""
-    from pathlib import Path
 
-    timeline = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "timeline.js").read_text(encoding="utf-8")
+    timeline = frontend_text("timeline.js")
     assert '{ key: "board", label: "Boards and maps"' in timeline

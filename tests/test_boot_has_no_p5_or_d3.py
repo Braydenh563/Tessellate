@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -52,7 +53,7 @@ def test_a_file_two_bundles_share_is_fetched_once():
 
 
 def test_the_emblem_needs_no_p5():
-    shell = (JS / "phone-shell.js").read_text(encoding="utf-8")
+    shell = frontend_text("phone-shell.js")
     body = _function(shell, "renderEmblem")
     code = "\n".join(line for line in body.splitlines() if not line.lstrip().startswith("//"))
     assert "p5" not in code and "ensureP5" not in code

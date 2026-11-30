@@ -11,11 +11,12 @@ explicit "nothing to do here" rather than a forgotten argument.
 """
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-DASH = (JS / "dashboard.js").read_text(encoding="utf-8")
-NAV = (JS / "navigation.js").read_text(encoding="utf-8")
+DASH = frontend_text("dashboard.js")
+NAV = frontend_text("navigation.js")
 
 
 def _calls(src: str, name: str) -> list[list[str]]:

@@ -5,6 +5,7 @@ fixed where it is met. One helper builds the link; the surfaces call it."""
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -27,7 +28,7 @@ def test_every_invention_surface_carries_the_link():
     assert 'openSettingsModal.learnedLink("question")' in _read("dash-night.js"), "open questions line"
     assert "openSettingsModal.learnedLink(" in _read("margin-reader.js"), "margin card"
     assert "openSettingsModal.learnedLink(" in _read("questions-view.js"), "question list"
-    assert "openSettingsModal.learnedLink(" in _read("dashboard.js"), "resurfacing card"
+    assert "openSettingsModal.learnedLink(" in frontend_text("dashboard.js"), "resurfacing card"
 
 
 def test_the_help_names_the_link():

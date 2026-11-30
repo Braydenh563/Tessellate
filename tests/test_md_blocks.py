@@ -26,6 +26,7 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import app_js_text, documents_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_JS = ROOT / "frontend" / "js" / "app.js"
@@ -236,6 +237,6 @@ def test_the_live_callout_shows_its_kind_once_and_no_markers():
     assert "if (kind) {" in quote and "!rangeRevealed(first.from" not in quote
     assert "new DocCalloutHintWidget(calloutHint(kind))" in quote
     assert "!inCallout && touched(" in quote
-    editor = EDITOR_JS.read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     assert "What matters about this?" not in editor
     assert "{ caretInside: true }" in editor

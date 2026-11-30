@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9329, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12673, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 477.
+Counts: frontend functions 9329, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12673, test files 3435, tests 25879, plan headings 697, app scripts 42, boot scripts 58, script files 509.
 
 ## Frontend functions (9329)
 
@@ -31,55 +31,54 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `surfaceBuild` | frontend/js/settings-body.js:219 |
 | `surfaceFind` | frontend/js/settings-body.js:244 |
 
-### frontend/js/app.js (45)
+### frontend/js/app.js (44)
 
 | Name | File:line |
 |---|---|
 | `$` | frontend/js/app.js:160 |
-| `activeSpaceId` | frontend/js/app.js:346 |
-| `api` | frontend/js/app.js:351 |
-| `apiJson` | frontend/js/app.js:567 |
-| `apiPagedList` | frontend/js/app.js:523 |
-| `askPasswordPrompt` | frontend/js/app.js:684 |
+| `activeSpaceId` | frontend/js/app.js:262 |
+| `api` | frontend/js/app.js:267 |
+| `apiJson` | frontend/js/app.js:483 |
+| `apiPagedList` | frontend/js/app.js:439 |
+| `askPasswordPrompt` | frontend/js/app.js:600 |
 | `authToken` | frontend/js/app.js:166 |
-| `chip` | frontend/js/app.js:1175 |
-| `chipWords` | frontend/js/app.js:1170 |
-| `clearApiCache` | frontend/js/app.js:563 |
-| `confirmDialog` | frontend/js/app.js:1256 |
-| `confirmVerb` | frontend/js/app.js:1247 |
-| `ensureModule` | frontend/js/app.js:1763 |
-| `enterWithoutPassword` | frontend/js/app.js:642 |
+| `chip` | frontend/js/app.js:1091 |
+| `chipWords` | frontend/js/app.js:1086 |
+| `clearApiCache` | frontend/js/app.js:479 |
+| `confirmDialog` | frontend/js/app.js:1172 |
+| `confirmVerb` | frontend/js/app.js:1163 |
+| `ensureModule` | frontend/js/app.js:1679 |
+| `enterWithoutPassword` | frontend/js/app.js:558 |
 | `hide` | frontend/js/app.js:162 |
-| `hideBootSplash` | frontend/js/app.js:849 |
-| `initAuth` | frontend/js/app.js:862 |
-| `installStandIns` | frontend/js/app.js:1941 |
-| `lazyAssetStamp` | frontend/js/app.js:1723 |
-| `lazyScript` | frontend/js/app.js:1741 |
-| `lockFieldForPin` | frontend/js/app.js:758 |
-| `lockNow` | frontend/js/app.js:821 |
+| `hideBootSplash` | frontend/js/app.js:765 |
+| `initAuth` | frontend/js/app.js:778 |
+| `installStandIns` | frontend/js/app.js:1857 |
+| `lazyAssetStamp` | frontend/js/app.js:1639 |
+| `lazyScript` | frontend/js/app.js:1657 |
+| `lockFieldForPin` | frontend/js/app.js:674 |
+| `lockNow` | frontend/js/app.js:737 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1787 |
-| `promptDialog` | frontend/js/app.js:1359 |
-| `purgeLockedContent` | frontend/js/app.js:800 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1703 |
+| `promptDialog` | frontend/js/app.js:1275 |
+| `purgeLockedContent` | frontend/js/app.js:716 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
-| `refreshActiveTab` | frontend/js/app.js:1059 |
+| `refreshActiveTab` | frontend/js/app.js:975 |
 | `refuseStagedUrls` | frontend/js/app.js:219 |
-| `replaceMissingMedia` | frontend/js/app.js:274 |
-| `resumeWithoutPassword` | frontend/js/app.js:652 |
-| `setBusy` | frontend/js/app.js:1212 |
-| `setLabel` | frontend/js/app.js:1120 |
-| `settingsModalOpen` | frontend/js/app.js:1164 |
-| `settleLockPrompt` | frontend/js/app.js:663 |
+| `resumeWithoutPassword` | frontend/js/app.js:568 |
+| `setBusy` | frontend/js/app.js:1128 |
+| `setLabel` | frontend/js/app.js:1036 |
+| `settingsModalOpen` | frontend/js/app.js:1080 |
+| `settleLockPrompt` | frontend/js/app.js:579 |
 | `show` | frontend/js/app.js:161 |
-| `showLockScreen` | frontend/js/app.js:706 |
-| `smallButton` | frontend/js/app.js:1487 |
-| `spinnerEl` | frontend/js/app.js:1204 |
-| `stagePrimary` | frontend/js/app.js:1198 |
+| `showLockScreen` | frontend/js/app.js:622 |
+| `smallButton` | frontend/js/app.js:1403 |
+| `spinnerEl` | frontend/js/app.js:1120 |
+| `stagePrimary` | frontend/js/app.js:1114 |
 | `stagedImageByUrl` | frontend/js/app.js:187 |
-| `startApp` | frontend/js/app.js:911 |
-| `startWithoutPassword` | frontend/js/app.js:627 |
-| `whenScriptsLoaded` | frontend/js/app.js:1704 |
-| `wireBackdropClose` | frontend/js/app.js:1475 |
+| `startApp` | frontend/js/app.js:827 |
+| `startWithoutPassword` | frontend/js/app.js:543 |
+| `whenScriptsLoaded` | frontend/js/app.js:1620 |
+| `wireBackdropClose` | frontend/js/app.js:1391 |
 
 ### frontend/js/prefs.js (8)
 
@@ -252,44 +251,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `rowWindowSpacers` | frontend/js/row-window.js:95 |
 | `windowRows` | frontend/js/row-window.js:245 |
 
-### frontend/js/notes-list.js (114)
+### frontend/js/notes-list.js (56)
 
 | Name | File:line |
 |---|---|
-| `_loadEntries` | frontend/js/notes-list.js:2721 |
 | `appendInline` | frontend/js/notes-list.js:1208 |
 | `appendInlineRun` | frontend/js/notes-list.js:971 |
 | `appendPictureBox` | frontend/js/notes-list.js:901 |
 | `appendPlainText` | frontend/js/notes-list.js:1685 |
-| `applyEntryListTabOrder` | frontend/js/notes-list.js:2393 |
-| `applyNotesViewMode` | frontend/js/notes-list.js:2007 |
 | `attachmentCard` | frontend/js/notes-list.js:639 |
 | `attachmentFacts` | frontend/js/notes-list.js:608 |
 | `attachmentKind` | frontend/js/notes-list.js:599 |
 | `boardEmbedRef` | frontend/js/notes-list.js:1288 |
 | `boardEmbedTarget` | frontend/js/notes-list.js:1308 |
 | `bodyWithoutTitleLine` | frontend/js/notes-list.js:1225 |
-| `captureBar` | frontend/js/notes-list.js:2111 |
-| `categoryAutoDot` | frontend/js/notes-list.js:2427 |
-| `categoryColour` | frontend/js/notes-list.js:2422 |
-| `categoryColoursChanged` | frontend/js/notes-list.js:2439 |
-| `categoryDotColour` | frontend/js/notes-list.js:2432 |
-| `categoryMenuItems` | frontend/js/notes-list.js:2538 |
-| `clearSkeletons` | frontend/js/notes-list.js:2639 |
-| `compareCategoryNames` | frontend/js/notes-list.js:2481 |
-| `dockConnectionsInRail` | frontend/js/notes-list.js:3264 |
 | `engineQueryIds` | frontend/js/notes-list.js:250 |
-| `ensureCardCounts` | frontend/js/notes-list.js:3076 |
-| `ensureMapChipsFor` | frontend/js/notes-list.js:3122 |
-| `ensureOneCardCount` | frontend/js/notes-list.js:3080 |
-| `entryListItems` | frontend/js/notes-list.js:2391 |
-| `entryListOrder` | frontend/js/notes-list.js:2824 |
 | `entryNeedsReview` | frontend/js/notes-list.js:273 |
 | `expandAngleAutolinks` | frontend/js/notes-list.js:847 |
 | `fileCard` | frontend/js/notes-list.js:713 |
 | `fillCategoryOptions` | frontend/js/notes-list.js:137 |
-| `filterNotesBy` | frontend/js/notes-list.js:2160 |
-| `filterNotesByTag` | frontend/js/notes-list.js:2147 |
 | `focusNoteRow` | frontend/js/notes-list.js:63 |
 | `foldNoteToolbarForFirstPaint` | frontend/js/notes-list.js:17 |
 | `heldNoteControl` | frontend/js/notes-list.js:95 |
@@ -297,79 +277,108 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `highlightInto` | frontend/js/notes-list.js:1733 |
 | `isRemoteImage` | frontend/js/notes-list.js:907 |
 | `isRenderableUrl` | frontend/js/notes-list.js:559 |
-| `libraryVisibleRows` | frontend/js/notes-list.js:2174 |
 | `linkAppAddresses` | frontend/js/notes-list.js:861 |
-| `listedNoteIds` | frontend/js/notes-list.js:2027 |
 | `liveQueryIds` | frontend/js/notes-list.js:201 |
-| `loadCategories` | frontend/js/notes-list.js:2448 |
 | `loadEmbedDocuments` | frontend/js/notes-list.js:1421 |
-| `loadEntries` | frontend/js/notes-list.js:2710 |
 | `matchesSearch` | frontend/js/notes-list.js:440 |
 | `matchesTagCount` | frontend/js/notes-list.js:419 |
 | `meaningEngineMissing` | frontend/js/notes-list.js:297 |
-| `noteCountExcludingDrafts` | frontend/js/notes-list.js:2137 |
 | `noteEditedTime` | frontend/js/notes-list.js:1788 |
 | `noteFormMayClose` | frontend/js/notes-list.js:57 |
-| `noteListGrownBy` | frontend/js/notes-list.js:2206 |
-| `noteListed` | frontend/js/notes-list.js:2133 |
 | `noteQueryIsEmpty` | frontend/js/notes-list.js:401 |
 | `noteRowFor` | frontend/js/notes-list.js:1854 |
 | `noteSemanticLoaded` | frontend/js/notes-list.js:436 |
 | `noteSortName` | frontend/js/notes-list.js:1792 |
-| `noteTopicChip` | frontend/js/notes-list.js:3003 |
-| `notesRailFocusSubject` | frontend/js/notes-list.js:3257 |
-| `notesRailHiddenByChoice` | frontend/js/notes-list.js:3174 |
-| `notesRailSync` | frontend/js/notes-list.js:3185 |
-| `notesRailWanted` | frontend/js/notes-list.js:3202 |
 | `notesScroller` | frontend/js/notes-list.js:1835 |
 | `openNoteEditor` | frontend/js/notes-list.js:113 |
 | `orderedNotesForCurrentView` | frontend/js/notes-list.js:1949 |
 | `paginateNotesForDisplay` | frontend/js/notes-list.js:1915 |
-| `paintCategoryDot` | frontend/js/notes-list.js:2435 |
-| `paintEntriesProgress` | frontend/js/notes-list.js:2675 |
 | `parseNoteQuery` | frontend/js/notes-list.js:307 |
-| `propQuery` | frontend/js/notes-list.js:2154 |
 | `readableUrl` | frontend/js/notes-list.js:877 |
-| `referenceCountChip` | frontend/js/notes-list.js:2932 |
-| `referenceCountText` | frontend/js/notes-list.js:2920 |
-| `refreshEntries` | frontend/js/notes-list.js:2832 |
-| `rememberNoteFilter` | frontend/js/notes-list.js:2242 |
-| `reminderCountChip` | frontend/js/notes-list.js:2975 |
 | `remoteImageNote` | frontend/js/notes-list.js:911 |
-| `renderEntries` | frontend/js/notes-list.js:2254 |
-| `renderEntriesWhenShown` | frontend/js/notes-list.js:2688 |
 | `renderInlineMarkdown` | frontend/js/notes-list.js:927 |
 | `renderNoteInline` | frontend/js/notes-list.js:1597 |
 | `renderNoteText` | frontend/js/notes-list.js:1436 |
-| `renderNotesRail` | frontend/js/notes-list.js:3221 |
-| `renderSidebar` | frontend/js/notes-list.js:2463 |
 | `renderWindowed` | frontend/js/notes-list.js:1862 |
-| `resetNoteList` | frontend/js/notes-list.js:2216 |
 | `resolveCategoryChoice` | frontend/js/notes-list.js:165 |
-| `resolveNotePage` | frontend/js/notes-list.js:1980 |
 | `resolveWikiTarget` | frontend/js/notes-list.js:1316 |
 | `restoreFocusTo` | frontend/js/notes-list.js:79 |
 | `restoreNoteControl` | frontend/js/notes-list.js:101 |
 | `safeHref` | frontend/js/notes-list.js:822 |
-| `scheduleEntriesProgress` | frontend/js/notes-list.js:2703 |
-| `scheduleNotesRail` | frontend/js/notes-list.js:3197 |
-| `setNotesRailHidden` | frontend/js/notes-list.js:3270 |
-| `setNotesViewMode` | frontend/js/notes-list.js:2064 |
-| `showEntrySkeletons` | frontend/js/notes-list.js:2575 |
 | `showNotesFilter` | frontend/js/notes-list.js:284 |
-| `showSkeletons` | frontend/js/notes-list.js:2596 |
-| `skeletonRemember` | frontend/js/notes-list.js:2618 |
 | `sortEntries` | frontend/js/notes-list.js:1796 |
-| `syncNotesRailToggle` | frontend/js/notes-list.js:3210 |
-| `toggleExpandAllRows` | frontend/js/notes-list.js:2053 |
-| `topicRepeatsTag` | frontend/js/notes-list.js:2997 |
 | `unlatex` | frontend/js/notes-list.js:757 |
-| `updateExpandAllButton` | frontend/js/notes-list.js:2033 |
 | `whyThisResultChip` | frontend/js/notes-list.js:1773 |
 | `wikiForms` | frontend/js/notes-list.js:1254 |
 | `wikiStem` | frontend/js/notes-list.js:1272 |
-| `wireCategoryDropTarget` | frontend/js/notes-list.js:2557 |
-| `wireSidebarRowKeys` | frontend/js/notes-list.js:2489 |
+
+### frontend/js/notes-list-view.js (32)
+
+| Name | File:line |
+|---|---|
+| `applyEntryListTabOrder` | frontend/js/notes-list-view.js:423 |
+| `applyNotesViewMode` | frontend/js/notes-list-view.js:37 |
+| `captureBar` | frontend/js/notes-list-view.js:141 |
+| `categoryAutoDot` | frontend/js/notes-list-view.js:457 |
+| `categoryColour` | frontend/js/notes-list-view.js:452 |
+| `categoryColoursChanged` | frontend/js/notes-list-view.js:469 |
+| `categoryDotColour` | frontend/js/notes-list-view.js:462 |
+| `categoryMenuItems` | frontend/js/notes-list-view.js:568 |
+| `compareCategoryNames` | frontend/js/notes-list-view.js:511 |
+| `entryListItems` | frontend/js/notes-list-view.js:421 |
+| `filterNotesBy` | frontend/js/notes-list-view.js:190 |
+| `filterNotesByTag` | frontend/js/notes-list-view.js:177 |
+| `libraryVisibleRows` | frontend/js/notes-list-view.js:204 |
+| `listedNoteIds` | frontend/js/notes-list-view.js:57 |
+| `loadCategories` | frontend/js/notes-list-view.js:478 |
+| `noteCountExcludingDrafts` | frontend/js/notes-list-view.js:167 |
+| `noteListGrownBy` | frontend/js/notes-list-view.js:236 |
+| `noteListed` | frontend/js/notes-list-view.js:163 |
+| `paintCategoryDot` | frontend/js/notes-list-view.js:465 |
+| `propQuery` | frontend/js/notes-list-view.js:184 |
+| `rememberNoteFilter` | frontend/js/notes-list-view.js:272 |
+| `renderEntries` | frontend/js/notes-list-view.js:284 |
+| `renderSidebar` | frontend/js/notes-list-view.js:493 |
+| `resetNoteList` | frontend/js/notes-list-view.js:246 |
+| `resolveNotePage` | frontend/js/notes-list-view.js:10 |
+| `setNotesViewMode` | frontend/js/notes-list-view.js:94 |
+| `showEntrySkeletons` | frontend/js/notes-list-view.js:605 |
+| `showSkeletons` | frontend/js/notes-list-view.js:626 |
+| `toggleExpandAllRows` | frontend/js/notes-list-view.js:83 |
+| `updateExpandAllButton` | frontend/js/notes-list-view.js:63 |
+| `wireCategoryDropTarget` | frontend/js/notes-list-view.js:587 |
+| `wireSidebarRowKeys` | frontend/js/notes-list-view.js:519 |
+
+### frontend/js/notes-list-load.js (26)
+
+| Name | File:line |
+|---|---|
+| `_loadEntries` | frontend/js/notes-list-load.js:107 |
+| `clearSkeletons` | frontend/js/notes-list-load.js:25 |
+| `dockConnectionsInRail` | frontend/js/notes-list-load.js:650 |
+| `ensureCardCounts` | frontend/js/notes-list-load.js:462 |
+| `ensureMapChipsFor` | frontend/js/notes-list-load.js:508 |
+| `ensureOneCardCount` | frontend/js/notes-list-load.js:466 |
+| `entryListOrder` | frontend/js/notes-list-load.js:210 |
+| `loadEntries` | frontend/js/notes-list-load.js:96 |
+| `noteTopicChip` | frontend/js/notes-list-load.js:389 |
+| `notesRailFocusSubject` | frontend/js/notes-list-load.js:643 |
+| `notesRailHiddenByChoice` | frontend/js/notes-list-load.js:560 |
+| `notesRailSync` | frontend/js/notes-list-load.js:571 |
+| `notesRailWanted` | frontend/js/notes-list-load.js:588 |
+| `paintEntriesProgress` | frontend/js/notes-list-load.js:61 |
+| `referenceCountChip` | frontend/js/notes-list-load.js:318 |
+| `referenceCountText` | frontend/js/notes-list-load.js:306 |
+| `refreshEntries` | frontend/js/notes-list-load.js:218 |
+| `reminderCountChip` | frontend/js/notes-list-load.js:361 |
+| `renderEntriesWhenShown` | frontend/js/notes-list-load.js:74 |
+| `renderNotesRail` | frontend/js/notes-list-load.js:607 |
+| `scheduleEntriesProgress` | frontend/js/notes-list-load.js:89 |
+| `scheduleNotesRail` | frontend/js/notes-list-load.js:583 |
+| `setNotesRailHidden` | frontend/js/notes-list-load.js:656 |
+| `skeletonRemember` | frontend/js/notes-list-load.js:4 |
+| `syncNotesRailToggle` | frontend/js/notes-list-load.js:596 |
+| `topicRepeatsTag` | frontend/js/notes-list-load.js:383 |
 
 ### frontend/js/capture-ask.js (43)
 
@@ -784,29 +793,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `splitTableRow` | frontend/js/markdown.js:24 |
 | `wrapToggle` | frontend/js/markdown.js:819 |
 
-### frontend/js/navigation.js (57)
+### frontend/js/navigation.js (35)
 
 | Name | File:line |
 |---|---|
-| `aboveDockFab` | frontend/js/navigation.js:2514 |
-| `activeNotesSection` | frontend/js/navigation.js:2337 |
 | `arrowNavTarget` | frontend/js/navigation.js:219 |
 | `backgroundWriteFailed` | frontend/js/navigation.js:1870 |
 | `chatMidStream` | frontend/js/navigation.js:1802 |
 | `closeNavHistoryMenu` | frontend/js/navigation.js:931 |
 | `confirmLeavingUnsavedWork` | frontend/js/navigation.js:1832 |
-| `coversAFormPrimary` | frontend/js/navigation.js:2647 |
 | `entryLabel` | frontend/js/navigation.js:1029 |
-| `formPrimaryButtons` | frontend/js/navigation.js:2608 |
 | `goToTabHistory` | frontend/js/navigation.js:1120 |
 | `hasUnsavedWork` | frontend/js/navigation.js:1781 |
 | `hideClosedDockMenuLists` | frontend/js/navigation.js:1531 |
-| `initNotesSubtabs` | frontend/js/navigation.js:2404 |
-| `initScrollTopButton` | frontend/js/navigation.js:2667 |
 | `insideClosedDetails` | frontend/js/navigation.js:1594 |
 | `loadSurface` | frontend/js/navigation.js:1327 |
 | `mdAppLinkRow` | frontend/js/navigation.js:395 |
-| `measureSpacingPx` | frontend/js/navigation.js:2638 |
 | `menuOfOpener` | frontend/js/navigation.js:1616 |
 | `menuRowsOf` | frontend/js/navigation.js:1601 |
 | `mermaidSoon` | frontend/js/navigation.js:385 |
@@ -816,35 +818,52 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openSelectionScope` | frontend/js/navigation.js:332 |
 | `paintTabHistory` | frontend/js/navigation.js:978 |
 | `placeDockMenuInWindow` | frontend/js/navigation.js:1398 |
-| `positionScrollTopForNested` | frontend/js/navigation.js:2523 |
 | `recordTabVisit` | frontend/js/navigation.js:1066 |
 | `recordingLive` | frontend/js/navigation.js:1809 |
 | `renderMarkdown` | frontend/js/navigation.js:412 |
-| `resetNavigationForNewSession` | frontend/js/navigation.js:2298 |
-| `resetNavigationToDefaults` | frontend/js/navigation.js:2317 |
 | `restoreSettingsScroll` | frontend/js/navigation.js:1167 |
 | `revealTab` | frontend/js/navigation.js:837 |
 | `rowMenuAtEvent` | frontend/js/navigation.js:139 |
-| `scrollTopTargetEl` | frontend/js/navigation.js:2490 |
-| `scrollingPage` | frontend/js/navigation.js:2443 |
-| `showNotesSection` | frontend/js/navigation.js:2342 |
-| `spacingPx` | frontend/js/navigation.js:2631 |
 | `stepTabHistory` | frontend/js/navigation.js:1110 |
-| `stripMarkdownPreview` | frontend/js/navigation.js:2244 |
 | `surfaceRecovered` | frontend/js/navigation.js:1305 |
-| `switchTab` | frontend/js/navigation.js:1919 |
-| `syncScrollLock` | frontend/js/navigation.js:2809 |
 | `tabLabel` | frontend/js/navigation.js:1017 |
-| `tabPlaceholder` | frontend/js/navigation.js:2180 |
-| `tabSkeletonBar` | frontend/js/navigation.js:2161 |
-| `tabSkeletonDock` | frontend/js/navigation.js:2171 |
-| `tabSkeletonPiece` | frontend/js/navigation.js:2150 |
 | `usageCount` | frontend/js/navigation.js:1880 |
 | `usageFeatureName` | frontend/js/navigation.js:1876 |
 | `usageFlush` | frontend/js/navigation.js:1884 |
 | `watchDockMenuPlacement` | frontend/js/navigation.js:1460 |
 | `wireLongPress` | frontend/js/navigation.js:25 |
-| `zoomWheelDelta` | frontend/js/navigation.js:2827 |
+
+### frontend/js/navigation-tabs.js (10)
+
+| Name | File:line |
+|---|---|
+| `activeNotesSection` | frontend/js/navigation-tabs.js:422 |
+| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:383 |
+| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:402 |
+| `showNotesSection` | frontend/js/navigation-tabs.js:427 |
+| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:329 |
+| `switchTab` | frontend/js/navigation-tabs.js:4 |
+| `tabPlaceholder` | frontend/js/navigation-tabs.js:265 |
+| `tabSkeletonBar` | frontend/js/navigation-tabs.js:246 |
+| `tabSkeletonDock` | frontend/js/navigation-tabs.js:256 |
+| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:235 |
+
+### frontend/js/navigation-scroll.js (12)
+
+| Name | File:line |
+|---|---|
+| `aboveDockFab` | frontend/js/navigation-scroll.js:114 |
+| `coversAFormPrimary` | frontend/js/navigation-scroll.js:247 |
+| `formPrimaryButtons` | frontend/js/navigation-scroll.js:208 |
+| `initNotesSubtabs` | frontend/js/navigation-scroll.js:4 |
+| `initScrollTopButton` | frontend/js/navigation-scroll.js:267 |
+| `measureSpacingPx` | frontend/js/navigation-scroll.js:238 |
+| `positionScrollTopForNested` | frontend/js/navigation-scroll.js:123 |
+| `scrollTopTargetEl` | frontend/js/navigation-scroll.js:90 |
+| `scrollingPage` | frontend/js/navigation-scroll.js:43 |
+| `spacingPx` | frontend/js/navigation-scroll.js:231 |
+| `syncScrollLock` | frontend/js/navigation-scroll.js:409 |
+| `zoomWheelDelta` | frontend/js/navigation-scroll.js:427 |
 
 ### frontend/js/router.js (12)
 
@@ -895,7 +914,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `setZoom` | frontend/js/settings-panes.js:830 |
 | `watchOverlays` | frontend/js/settings-panes.js:467 |
 
-### frontend/js/media.js (9)
+### frontend/js/media.js (10)
 
 | Name | File:line |
 |---|---|
@@ -904,6 +923,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `highlighterWidth` | frontend/js/media.js:48 |
 | `micAudioConstraints` | frontend/js/media.js:196 |
 | `openSketch` | frontend/js/media.js:91 |
+| `replaceMissingMedia` | frontend/js/media.js:355 |
 | `saveSketch` | frontend/js/media.js:119 |
 | `sketchHost` | frontend/js/media.js:67 |
 | `speakText` | frontend/js/media.js:291 |
@@ -917,25 +937,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `refreshPrivacyChip` | frontend/js/status-privacy.js:30 |
 | `startPrivacyChip` | frontend/js/status-privacy.js:40 |
 
-### frontend/js/status.js (113)
+### frontend/js/status.js (93)
 
 | Name | File:line |
 |---|---|
 | `agentActivityNotice` | frontend/js/status.js:745 |
 | `agentActivityQuiet` | frontend/js/status.js:737 |
-| `agentModeAvailable` | frontend/js/status.js:2580 |
-| `aiIsOff` | frontend/js/status.js:2069 |
-| `aiOfflineDismissed` | frontend/js/status.js:2244 |
-| `aiOfflineNoticeHidden` | frontend/js/status.js:2240 |
 | `announcedReminders` | frontend/js/status.js:42 |
 | `appStackIsNewer` | frontend/js/status.js:1668 |
 | `armReminderTimer` | frontend/js/status.js:534 |
 | `askNotificationPermission` | frontend/js/status.js:396 |
 | `boardHistoryActive` | frontend/js/status.js:1633 |
 | `checkDueReminders` | frontend/js/status.js:600 |
-| `closeModelGate` | frontend/js/status.js:2089 |
 | `closeNotifications` | frontend/js/status.js:368 |
-| `dismissAiOffline` | frontend/js/status.js:2252 |
 | `dismissToast` | frontend/js/status.js:962 |
 | `dismissedNotificationIds` | frontend/js/status.js:232 |
 | `forcedReadIds` | frontend/js/status.js:187 |
@@ -948,7 +962,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `isNotificationUnread` | frontend/js/status.js:211 |
 | `jobsRunning` | frontend/js/status.js:1907 |
 | `keepToastAction` | frontend/js/status.js:337 |
-| `kickBackgroundTaskPoll` | frontend/js/status.js:2692 |
 | `lockFieldWants` | frontend/js/status.js:1018 |
 | `noteDamagedNotebook` | frontend/js/status.js:1353 |
 | `noteServerDown` | frontend/js/status.js:1412 |
@@ -958,10 +971,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `notify` | frontend/js/status.js:477 |
 | `offerUndo` | frontend/js/status.js:1575 |
 | `openLanPanel` | frontend/js/status.js:673 |
-| `openModelGate` | frontend/js/status.js:2099 |
 | `openReminderList` | frontend/js/status.js:581 |
 | `paintReminderList` | frontend/js/status.js:569 |
-| `paintStatusItem` | frontend/js/status.js:2362 |
 | `paintTitle` | frontend/js/status.js:510 |
 | `paintUndoDoor` | frontend/js/status.js:1770 |
 | `performRedo` | frontend/js/status.js:1689 |
@@ -976,25 +987,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `pushEntryPutUndo` | frontend/js/status.js:1608 |
 | `pushUndo` | frontend/js/status.js:1486 |
 | `recordNotification` | frontend/js/status.js:97 |
-| `refreshBackgroundTasks` | frontend/js/status.js:2711 |
-| `refreshModelStatus` | frontend/js/status.js:1935 |
 | `rememberAnnounced` | frontend/js/status.js:50 |
 | `reminderNoticeKey` | frontend/js/status.js:228 |
 | `renderAgentActivityMode` | frontend/js/status.js:802 |
-| `renderAiOfflineNotice` | frontend/js/status.js:2267 |
-| `renderChatModeSeg` | frontend/js/status.js:2608 |
 | `renderNotifMuteToggle` | frontend/js/status.js:267 |
 | `renderNotificationBadge` | frontend/js/status.js:247 |
-| `renderStatusBar` | frontend/js/status.js:2411 |
 | `renderUndoBar` | frontend/js/status.js:1752 |
-| `renderWebSearchToggle` | frontend/js/status.js:2588 |
+| `renderWebSearchToggle` | frontend/js/status.js:1939 |
 | `reopenAnswerPanel` | frontend/js/status.js:780 |
 | `resetStatusCadence` | frontend/js/status.js:1859 |
 | `retryServerNow` | frontend/js/status.js:1462 |
 | `sayChatModelChosen` | frontend/js/status.js:1827 |
 | `scheduleServerDownRetry` | frontend/js/status.js:1436 |
 | `scheduleUndoBar` | frontend/js/status.js:1744 |
-| `setChatMode` | frontend/js/status.js:2654 |
 | `setForcedReadIds` | frontend/js/status.js:196 |
 | `setForcedUnreadIds` | frontend/js/status.js:165 |
 | `setTitleCount` | frontend/js/status.js:515 |
@@ -1002,13 +1007,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `settingsOpen` | frontend/js/status.js:1875 |
 | `settleNotification` | frontend/js/status.js:116 |
 | `settleUndoFromToast` | frontend/js/status.js:1596 |
-| `showAgentNoModelHint` | frontend/js/status.js:2649 |
 | `showServerDownBanner` | frontend/js/status.js:1393 |
 | `startReminderWatch` | frontend/js/status.js:684 |
 | `storedNotifications` | frontend/js/status.js:84 |
 | `surfaceHistory` | frontend/js/status.js:1650 |
-| `syncAgentPaletteAvailability` | frontend/js/status.js:2311 |
-| `syncModelGatedControls` | frontend/js/status.js:2125 |
 | `syncNotifBlocked` | frontend/js/status.js:386 |
 | `taskEndingWords` | frontend/js/status.js:130 |
 | `toast` | frontend/js/status.js:1181 |
@@ -1028,12 +1030,40 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toastReduced` | frontend/js/status.js:921 |
 | `toastStack` | frontend/js/status.js:925 |
 | `toastYield` | frontend/js/status.js:1040 |
-| `toggleAiStatusPopup` | frontend/js/status.js:2554 |
 | `toggleNotificationMute` | frontend/js/status.js:283 |
 | `unreadNotifications` | frontend/js/status.js:241 |
 | `voiceLine` | frontend/js/status.js:1175 |
 | `whenText` | frontend/js/status.js:1163 |
-| `withoutEndStop` | frontend/js/status.js:2323 |
+
+### frontend/js/status-bar.js (9)
+
+| Name | File:line |
+|---|---|
+| `agentModeAvailable` | frontend/js/status-bar.js:237 |
+| `kickBackgroundTaskPoll` | frontend/js/status-bar.js:325 |
+| `paintStatusItem` | frontend/js/status-bar.js:19 |
+| `refreshBackgroundTasks` | frontend/js/status-bar.js:344 |
+| `renderChatModeSeg` | frontend/js/status-bar.js:241 |
+| `renderStatusBar` | frontend/js/status-bar.js:68 |
+| `setChatMode` | frontend/js/status-bar.js:287 |
+| `showAgentNoModelHint` | frontend/js/status-bar.js:282 |
+| `toggleAiStatusPopup` | frontend/js/status-bar.js:211 |
+
+### frontend/js/status-models.js (11)
+
+| Name | File:line |
+|---|---|
+| `aiIsOff` | frontend/js/status-models.js:138 |
+| `aiOfflineDismissed` | frontend/js/status-models.js:313 |
+| `aiOfflineNoticeHidden` | frontend/js/status-models.js:309 |
+| `closeModelGate` | frontend/js/status-models.js:158 |
+| `dismissAiOffline` | frontend/js/status-models.js:321 |
+| `openModelGate` | frontend/js/status-models.js:168 |
+| `refreshModelStatus` | frontend/js/status-models.js:4 |
+| `renderAiOfflineNotice` | frontend/js/status-models.js:336 |
+| `syncAgentPaletteAvailability` | frontend/js/status-models.js:380 |
+| `syncModelGatedControls` | frontend/js/status-models.js:194 |
+| `withoutEndStop` | frontend/js/status-models.js:392 |
 
 ### frontend/js/ai-tools.js (30)
 
@@ -1077,32 +1107,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `buildSettingsJumpList` | frontend/js/phone-settings-jump.js:39 |
 | `echoSettingsPaneTitle` | frontend/js/phone-settings-jump.js:30 |
 
-### frontend/js/phone-shell.js (51)
+### frontend/js/phone-dock-folding.js (11)
+
+| Name | File:line |
+|---|---|
+| `dockArrangeLabel` | frontend/js/phone-dock-folding.js:43 |
+| `dockArrangeSlot` | frontend/js/phone-dock-folding.js:32 |
+| `dockShown` | frontend/js/phone-dock-folding.js:122 |
+| `dockTight` | frontend/js/phone-dock-folding.js:129 |
+| `fitDock` | frontend/js/phone-dock-folding.js:249 |
+| `foldDockActions` | frontend/js/phone-dock-folding.js:195 |
+| `foldDockArrange` | frontend/js/phone-dock-folding.js:140 |
+| `foldSiblingsIntoMenu` | frontend/js/phone-dock-folding.js:87 |
+| `foldZoneIntoMenu` | frontend/js/phone-dock-folding.js:55 |
+| `initDockFolding` | frontend/js/phone-dock-folding.js:262 |
+| `nameFoldedButton` | frontend/js/phone-dock-folding.js:75 |
+
+### frontend/js/phone-shell.js (40)
 
 | Name | File:line |
 |---|---|
 | `closeNotePageIfGone` | frontend/js/phone-shell.js:955 |
-| `dockArrangeLabel` | frontend/js/phone-shell.js:1734 |
-| `dockArrangeSlot` | frontend/js/phone-shell.js:1723 |
 | `dockChatAttachments` | frontend/js/phone-shell.js:1064 |
 | `dockChatTools` | frontend/js/phone-shell.js:1122 |
 | `dockPhoneStatus` | frontend/js/phone-shell.js:818 |
-| `dockShown` | frontend/js/phone-shell.js:1813 |
 | `dockTabBar` | frontend/js/phone-shell.js:657 |
-| `dockTight` | frontend/js/phone-shell.js:1820 |
 | `emblemArt` | frontend/js/phone-shell.js:86 |
 | `emblemHsl` | frontend/js/phone-shell.js:36 |
 | `emblemPalette` | frontend/js/phone-shell.js:57 |
 | `emblemSetBusy` | frontend/js/phone-shell.js:132 |
-| `fitDock` | frontend/js/phone-shell.js:1940 |
 | `floatPrimaryActions` | frontend/js/phone-shell.js:1660 |
 | `focusTabPage` | frontend/js/phone-shell.js:383 |
-| `foldDockActions` | frontend/js/phone-shell.js:1886 |
-| `foldDockArrange` | frontend/js/phone-shell.js:1831 |
-| `foldSiblingsIntoMenu` | frontend/js/phone-shell.js:1778 |
-| `foldZoneIntoMenu` | frontend/js/phone-shell.js:1746 |
 | `initBottomTabBar` | frontend/js/phone-shell.js:688 |
-| `initDockFolding` | frontend/js/phone-shell.js:1953 |
 | `initHeaderHeightToken` | frontend/js/phone-shell.js:552 |
 | `initKeyboardInset` | frontend/js/phone-shell.js:1575 |
 | `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:587 |
@@ -1112,7 +1148,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `initPhoneStatus` | frontend/js/phone-shell.js:854 |
 | `initPrimaryFab` | frontend/js/phone-shell.js:1686 |
 | `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:888 |
-| `nameFoldedButton` | frontend/js/phone-shell.js:1766 |
 | `ocrPhonePage` | frontend/js/phone-shell.js:988 |
 | `openSheet` | frontend/js/phone-shell.js:1217 |
 | `phoneMoreDueCount` | frontend/js/phone-shell.js:1528 |
@@ -1286,12 +1321,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `richPickerSplitLabel` | frontend/js/rich-picker.js:33 |
 | `richPickerTile` | frontend/js/rich-picker.js:86 |
 
-### frontend/js/editor.js (82)
+### frontend/js/editor.js (58)
 
 | Name | File:line |
 |---|---|
 | `agentCommands` | frontend/js/editor.js:728 |
-| `askAboutSelection` | frontend/js/editor.js:2388 |
 | `calloutHint` | frontend/js/editor.js:388 |
 | `calloutKindOf` | frontend/js/editor.js:321 |
 | `calloutRewriteHead` | frontend/js/editor.js:335 |
@@ -1304,9 +1338,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `editorBlock` | frontend/js/editor.js:866 |
 | `editorBlockRows` | frontend/js/editor.js:941 |
 | `editorCaretPoint` | frontend/js/editor.js:1215 |
-| `editorChoiceDialog` | frontend/js/editor.js:2412 |
 | `editorCloseMenu` | frontend/js/editor.js:1277 |
-| `editorCloseOrphans` | frontend/js/editor.js:2302 |
 | `editorCodeLanguageRows` | frontend/js/editor.js:895 |
 | `editorCommands` | frontend/js/editor.js:1082 |
 | `editorDocIsCode` | frontend/js/editor.js:82 |
@@ -1345,56 +1377,60 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `editorSetActive` | frontend/js/editor.js:1668 |
 | `editorSplice` | frontend/js/editor.js:456 |
 | `editorSurfaceFor` | frontend/js/editor.js:119 |
-| `editorSurfaceGone` | frontend/js/editor.js:2298 |
 | `editorSurfaceKind` | frontend/js/editor.js:86 |
 | `editorTokenAt` | frontend/js/editor.js:1316 |
 | `editorWarmSurfaceModule` | frontend/js/editor.js:258 |
 | `editorWebLink` | frontend/js/editor.js:439 |
-| `inlineAiAvailable` | frontend/js/editor.js:2811 |
-| `inlineAiClose` | frontend/js/editor.js:2850 |
-| `inlineAiDescribeScope` | frontend/js/editor.js:2753 |
-| `inlineAiElement` | frontend/js/editor.js:2647 |
-| `inlineAiIsCode` | frontend/js/editor.js:2774 |
-| `inlineAiOpen` | frontend/js/editor.js:2816 |
-| `inlineAiPosition` | frontend/js/editor.js:2732 |
-| `inlineAiRetry` | frontend/js/editor.js:2875 |
-| `inlineAiSubmit` | frontend/js/editor.js:2891 |
-| `inlineAiSyncModel` | frontend/js/editor.js:2782 |
-| `inlineAiUndo` | frontend/js/editor.js:2863 |
-| `isEditorSurface` | frontend/js/editor.js:2261 |
-| `offerToCreateWikiTarget` | frontend/js/editor.js:2477 |
 | `pickIconOrEmoji` | frontend/js/editor.js:482 |
-| `selectionBarElement` | frontend/js/editor.js:2086 |
-| `selectionBarHide` | frontend/js/editor.js:2167 |
-| `selectionBarShow` | frontend/js/editor.js:2172 |
-| `selectionBarSync` | frontend/js/editor.js:2265 |
-| `selectionContextFrom` | frontend/js/editor.js:2336 |
-| `selectionContextSource` | frontend/js/editor.js:2369 |
-| `selectionOffsets` | frontend/js/editor.js:2346 |
 | `skillCommands` | frontend/js/editor.js:751 |
 
-### frontend/js/dashboard.js (129)
+### frontend/js/editor-selection-bar.js (12)
 
 | Name | File:line |
 |---|---|
-| `activityActorName` | frontend/js/dashboard.js:3984 |
-| `activityActorRow` | frontend/js/dashboard.js:4082 |
-| `activityActorStarts` | frontend/js/dashboard.js:4065 |
-| `activityPlanText` | frontend/js/dashboard.js:3991 |
+| `askAboutSelection` | frontend/js/editor-selection-bar.js:461 |
+| `editorChoiceDialog` | frontend/js/editor-selection-bar.js:485 |
+| `editorCloseOrphans` | frontend/js/editor-selection-bar.js:375 |
+| `editorSurfaceGone` | frontend/js/editor-selection-bar.js:371 |
+| `isEditorSurface` | frontend/js/editor-selection-bar.js:334 |
+| `selectionBarElement` | frontend/js/editor-selection-bar.js:159 |
+| `selectionBarHide` | frontend/js/editor-selection-bar.js:240 |
+| `selectionBarShow` | frontend/js/editor-selection-bar.js:245 |
+| `selectionBarSync` | frontend/js/editor-selection-bar.js:338 |
+| `selectionContextFrom` | frontend/js/editor-selection-bar.js:409 |
+| `selectionContextSource` | frontend/js/editor-selection-bar.js:442 |
+| `selectionOffsets` | frontend/js/editor-selection-bar.js:419 |
+
+### frontend/js/editor-inline-ai.js (12)
+
+| Name | File:line |
+|---|---|
+| `inlineAiAvailable` | frontend/js/editor-inline-ai.js:346 |
+| `inlineAiClose` | frontend/js/editor-inline-ai.js:385 |
+| `inlineAiDescribeScope` | frontend/js/editor-inline-ai.js:288 |
+| `inlineAiElement` | frontend/js/editor-inline-ai.js:182 |
+| `inlineAiIsCode` | frontend/js/editor-inline-ai.js:309 |
+| `inlineAiOpen` | frontend/js/editor-inline-ai.js:351 |
+| `inlineAiPosition` | frontend/js/editor-inline-ai.js:267 |
+| `inlineAiRetry` | frontend/js/editor-inline-ai.js:410 |
+| `inlineAiSubmit` | frontend/js/editor-inline-ai.js:426 |
+| `inlineAiSyncModel` | frontend/js/editor-inline-ai.js:317 |
+| `inlineAiUndo` | frontend/js/editor-inline-ai.js:398 |
+| `offerToCreateWikiTarget` | frontend/js/editor-inline-ai.js:12 |
+
+### frontend/js/dashboard.js (60)
+
+| Name | File:line |
+|---|---|
 | `applyDashDensity` | frontend/js/dashboard.js:1313 |
 | `cachedGreetingPhrase` | frontend/js/dashboard.js:329 |
 | `closeFeatures` | frontend/js/dashboard.js:1625 |
-| `dashActionRow` | frontend/js/dashboard.js:3774 |
-| `dashActivityItems` | frontend/js/dashboard.js:3895 |
 | `dashContinueNote` | frontend/js/dashboard.js:1462 |
 | `dashCustomiseItems` | frontend/js/dashboard.js:1520 |
 | `dashDensity` | frontend/js/dashboard.js:1181 |
 | `dashDensityChosen` | frontend/js/dashboard.js:1187 |
 | `dashDragOverCard` | frontend/js/dashboard.js:23 |
-| `dashEmpty` | frontend/js/dashboard.js:3827 |
 | `dashEntries` | frontend/js/dashboard.js:487 |
-| `dashFillingSkeleton` | frontend/js/dashboard.js:2084 |
-| `dashFillingSkeletonDone` | frontend/js/dashboard.js:2136 |
 | `dashGlanceFacts` | frontend/js/dashboard.js:627 |
 | `dashGridShape` | frontend/js/dashboard.js:1849 |
 | `dashLayout` | frontend/js/dashboard.js:188 |
@@ -1402,12 +1438,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dashMarkMenu` | frontend/js/dashboard.js:1281 |
 | `dashMeetingWhen` | frontend/js/dashboard.js:721 |
 | `dashMoreItems` | frontend/js/dashboard.js:1488 |
-| `dashStatsButton` | frontend/js/dashboard.js:2454 |
-| `dashStreak` | frontend/js/dashboard.js:2442 |
-| `dashTensionRow` | frontend/js/dashboard.js:4286 |
-| `dashWidgetRow` | frontend/js/dashboard.js:2200 |
-| `dashWidgetToggle` | frontend/js/dashboard.js:2174 |
-| `dashWidgetsSummary` | frontend/js/dashboard.js:2312 |
 | `dashboardGreetingText` | frontend/js/dashboard.js:309 |
 | `dashboardMarkSeed` | frontend/js/dashboard.js:1217 |
 | `fallbackGreetingPhrase` | frontend/js/dashboard.js:277 |
@@ -1415,99 +1445,134 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `featuresPaint` | frontend/js/dashboard.js:1655 |
 | `fetchDashGraph` | frontend/js/dashboard.js:464 |
 | `fetchDashStats` | frontend/js/dashboard.js:439 |
-| `firstNoteImage` | frontend/js/dashboard.js:2536 |
-| `focusChime` | frontend/js/dashboard.js:3527 |
-| `focusRing` | frontend/js/dashboard.js:3461 |
-| `focusStep` | frontend/js/dashboard.js:3601 |
-| `focusTimeLabel` | frontend/js/dashboard.js:3443 |
-| `focusTimerEnded` | frontend/js/dashboard.js:3548 |
-| `focusTimerTick` | frontend/js/dashboard.js:3516 |
-| `focusTodaySeconds` | frontend/js/dashboard.js:3450 |
-| `generateDigest` | frontend/js/dashboard.js:2804 |
 | `greetingBlock` | frontend/js/dashboard.js:268 |
 | `greetingCacheSlot` | frontend/js/dashboard.js:316 |
-| `loadDigestCache` | frontend/js/dashboard.js:2790 |
-| `miniEntryList` | frontend/js/dashboard.js:2573 |
 | `mountWidgetBody` | frontend/js/dashboard.js:1761 |
-| `moveDashWidget` | frontend/js/dashboard.js:2181 |
-| `noteRowFile` | frontend/js/dashboard.js:2568 |
-| `noteRowImage` | frontend/js/dashboard.js:2553 |
 | `noteSkillRun` | frontend/js/dashboard.js:1045 |
 | `openAskFromDashboard` | frontend/js/dashboard.js:951 |
 | `openFeatures` | frontend/js/dashboard.js:1610 |
 | `paintDashClock` | frontend/js/dashboard.js:405 |
 | `paintDashEmblem` | frontend/js/dashboard.js:1243 |
 | `paintDashFace` | frontend/js/dashboard.js:1230 |
-| `paintFadedNotes` | frontend/js/dashboard.js:3242 |
-| `paintFocusTimer` | frontend/js/dashboard.js:3485 |
 | `quickLinkButton` | frontend/js/dashboard.js:1381 |
 | `quickTintColours` | frontend/js/dashboard.js:1375 |
 | `quickTintKey` | frontend/js/dashboard.js:1364 |
 | `quickTints` | frontend/js/dashboard.js:1431 |
 | `recentSkillLinks` | frontend/js/dashboard.js:1116 |
 | `refreshAiGreeting` | frontend/js/dashboard.js:349 |
-| `refreshArtForTheme` | frontend/js/dashboard.js:2413 |
 | `refreshDashWidgets` | frontend/js/dashboard.js:1824 |
-| `renderActivityWidget` | frontend/js/dashboard.js:3908 |
-| `renderBoardsWidget` | frontend/js/dashboard.js:3848 |
-| `renderBookmarksWidget` | frontend/js/dashboard.js:4150 |
-| `renderCategoriesWidget` | frontend/js/dashboard.js:3125 |
 | `renderDashGlance` | frontend/js/dashboard.js:738 |
 | `renderDashMore` | frontend/js/dashboard.js:1580 |
 | `renderDashSubmessage` | frontend/js/dashboard.js:503 |
-| `renderDashWidgetsList` | frontend/js/dashboard.js:2341 |
-| `renderDashboard` | frontend/js/dashboard.js:1853 |
 | `renderDashboardGreeting` | frontend/js/dashboard.js:580 |
-| `renderDigestWidget` | frontend/js/dashboard.js:2852 |
-| `renderDocumentsWidget` | frontend/js/dashboard.js:4113 |
 | `renderFeatures` | frontend/js/dashboard.js:1689 |
 | `renderFirstStepsLazy` | frontend/js/dashboard.js:1743 |
-| `renderFocusTimerWidget` | frontend/js/dashboard.js:3611 |
-| `renderHeatmapWidget` | frontend/js/dashboard.js:3005 |
-| `renderMostLinkedWidget` | frontend/js/dashboard.js:2708 |
-| `renderMostOpenedWidget` | frontend/js/dashboard.js:2671 |
-| `renderMostUsedWidget` | frontend/js/dashboard.js:2697 |
 | `renderNameNudge` | frontend/js/dashboard.js:802 |
-| `renderOnThisDayWidget` | frontend/js/dashboard.js:4344 |
-| `renderPaceWidget` | frontend/js/dashboard.js:4419 |
-| `renderPinnedWidget` | frontend/js/dashboard.js:2666 |
-| `renderQuestionsWidget` | frontend/js/dashboard.js:2759 |
-| `renderQuickCaptureWidget` | frontend/js/dashboard.js:2953 |
-| `renderRandomNoteWidget` | frontend/js/dashboard.js:3214 |
-| `renderRandomShuffle` | frontend/js/dashboard.js:3299 |
-| `renderRecentNotesWidget` | frontend/js/dashboard.js:2727 |
-| `renderRemindersWidget` | frontend/js/dashboard.js:2965 |
-| `renderReviewWidget` | frontend/js/dashboard.js:2676 |
-| `renderStatsWidget` | frontend/js/dashboard.js:2492 |
-| `renderStreakWidget` | frontend/js/dashboard.js:2460 |
-| `renderTagCloudWidget` | frontend/js/dashboard.js:3403 |
-| `renderTensionsWidget` | frontend/js/dashboard.js:4224 |
-| `renderTopTagsWidget` | frontend/js/dashboard.js:2738 |
-| `renderUnfinishedWidget` | frontend/js/dashboard.js:4176 |
 | `saveDashLayout` | frontend/js/dashboard.js:221 |
 | `saveQuickAccess` | frontend/js/dashboard.js:1419 |
 | `saveQuickTints` | frontend/js/dashboard.js:1436 |
-| `setFocusTimer` | frontend/js/dashboard.js:3590 |
 | `sizeDashWidgetSpan` | frontend/js/dashboard.js:858 |
 | `sizeDashWidgets` | frontend/js/dashboard.js:862 |
 | `skillRunTimes` | frontend/js/dashboard.js:1036 |
 | `startDashClock` | frontend/js/dashboard.js:378 |
-| `startFocusTimer` | frontend/js/dashboard.js:3571 |
-| `stopArt` | frontend/js/dashboard.js:2410 |
 | `stopDashClock` | frontend/js/dashboard.js:373 |
-| `stopFocusTimer` | frontend/js/dashboard.js:3580 |
-| `streamDigest` | frontend/js/dashboard.js:2824 |
-| `todayStamp` | frontend/js/dashboard.js:2786 |
 | `toggleDashWidgetHidden` | frontend/js/dashboard.js:242 |
 | `toggleDashWidgetWide` | frontend/js/dashboard.js:250 |
-| `truncateMarkdownSafe` | frontend/js/dashboard.js:3199 |
-| `undoActorFrom` | frontend/js/dashboard.js:4009 |
 | `watchDashWidgets` | frontend/js/dashboard.js:899 |
 | `wireDashDensity` | frontend/js/dashboard.js:1349 |
 | `withDisplayName` | frontend/js/dashboard.js:292 |
 | `withoutLeadingEmoji` | frontend/js/dashboard.js:1102 |
 
-### frontend/js/timeline.js (79)
+### frontend/js/dashboard-widgets.js (13)
+
+| Name | File:line |
+|---|---|
+| `dashFillingSkeleton` | frontend/js/dashboard-widgets.js:235 |
+| `dashFillingSkeletonDone` | frontend/js/dashboard-widgets.js:287 |
+| `dashStatsButton` | frontend/js/dashboard-widgets.js:605 |
+| `dashStreak` | frontend/js/dashboard-widgets.js:593 |
+| `dashWidgetRow` | frontend/js/dashboard-widgets.js:351 |
+| `dashWidgetToggle` | frontend/js/dashboard-widgets.js:325 |
+| `dashWidgetsSummary` | frontend/js/dashboard-widgets.js:463 |
+| `moveDashWidget` | frontend/js/dashboard-widgets.js:332 |
+| `refreshArtForTheme` | frontend/js/dashboard-widgets.js:564 |
+| `renderDashWidgetsList` | frontend/js/dashboard-widgets.js:492 |
+| `renderDashboard` | frontend/js/dashboard-widgets.js:4 |
+| `renderStreakWidget` | frontend/js/dashboard-widgets.js:611 |
+| `stopArt` | frontend/js/dashboard-widgets.js:561 |
+
+### frontend/js/dashboard-cards.js (22)
+
+| Name | File:line |
+|---|---|
+| `firstNoteImage` | frontend/js/dashboard-cards.js:48 |
+| `generateDigest` | frontend/js/dashboard-cards.js:316 |
+| `loadDigestCache` | frontend/js/dashboard-cards.js:302 |
+| `miniEntryList` | frontend/js/dashboard-cards.js:85 |
+| `noteRowFile` | frontend/js/dashboard-cards.js:80 |
+| `noteRowImage` | frontend/js/dashboard-cards.js:65 |
+| `renderCategoriesWidget` | frontend/js/dashboard-cards.js:637 |
+| `renderDigestWidget` | frontend/js/dashboard-cards.js:364 |
+| `renderHeatmapWidget` | frontend/js/dashboard-cards.js:517 |
+| `renderMostLinkedWidget` | frontend/js/dashboard-cards.js:220 |
+| `renderMostOpenedWidget` | frontend/js/dashboard-cards.js:183 |
+| `renderMostUsedWidget` | frontend/js/dashboard-cards.js:209 |
+| `renderPinnedWidget` | frontend/js/dashboard-cards.js:178 |
+| `renderQuestionsWidget` | frontend/js/dashboard-cards.js:271 |
+| `renderQuickCaptureWidget` | frontend/js/dashboard-cards.js:465 |
+| `renderRecentNotesWidget` | frontend/js/dashboard-cards.js:239 |
+| `renderRemindersWidget` | frontend/js/dashboard-cards.js:477 |
+| `renderReviewWidget` | frontend/js/dashboard-cards.js:188 |
+| `renderStatsWidget` | frontend/js/dashboard-cards.js:4 |
+| `renderTopTagsWidget` | frontend/js/dashboard-cards.js:250 |
+| `streamDigest` | frontend/js/dashboard-cards.js:336 |
+| `todayStamp` | frontend/js/dashboard-cards.js:298 |
+
+### frontend/js/dashboard-focus.js (18)
+
+| Name | File:line |
+|---|---|
+| `dashActionRow` | frontend/js/dashboard-focus.js:587 |
+| `focusChime` | frontend/js/dashboard-focus.js:340 |
+| `focusRing` | frontend/js/dashboard-focus.js:274 |
+| `focusStep` | frontend/js/dashboard-focus.js:414 |
+| `focusTimeLabel` | frontend/js/dashboard-focus.js:256 |
+| `focusTimerEnded` | frontend/js/dashboard-focus.js:361 |
+| `focusTimerTick` | frontend/js/dashboard-focus.js:329 |
+| `focusTodaySeconds` | frontend/js/dashboard-focus.js:263 |
+| `paintFadedNotes` | frontend/js/dashboard-focus.js:55 |
+| `paintFocusTimer` | frontend/js/dashboard-focus.js:298 |
+| `renderFocusTimerWidget` | frontend/js/dashboard-focus.js:424 |
+| `renderRandomNoteWidget` | frontend/js/dashboard-focus.js:27 |
+| `renderRandomShuffle` | frontend/js/dashboard-focus.js:112 |
+| `renderTagCloudWidget` | frontend/js/dashboard-focus.js:216 |
+| `setFocusTimer` | frontend/js/dashboard-focus.js:403 |
+| `startFocusTimer` | frontend/js/dashboard-focus.js:384 |
+| `stopFocusTimer` | frontend/js/dashboard-focus.js:393 |
+| `truncateMarkdownSafe` | frontend/js/dashboard-focus.js:12 |
+
+### frontend/js/dashboard-activity.js (16)
+
+| Name | File:line |
+|---|---|
+| `activityActorName` | frontend/js/dashboard-activity.js:166 |
+| `activityActorRow` | frontend/js/dashboard-activity.js:264 |
+| `activityActorStarts` | frontend/js/dashboard-activity.js:247 |
+| `activityPlanText` | frontend/js/dashboard-activity.js:173 |
+| `dashActivityItems` | frontend/js/dashboard-activity.js:77 |
+| `dashEmpty` | frontend/js/dashboard-activity.js:9 |
+| `dashTensionRow` | frontend/js/dashboard-activity.js:468 |
+| `renderActivityWidget` | frontend/js/dashboard-activity.js:90 |
+| `renderBoardsWidget` | frontend/js/dashboard-activity.js:30 |
+| `renderBookmarksWidget` | frontend/js/dashboard-activity.js:332 |
+| `renderDocumentsWidget` | frontend/js/dashboard-activity.js:295 |
+| `renderOnThisDayWidget` | frontend/js/dashboard-activity.js:526 |
+| `renderPaceWidget` | frontend/js/dashboard-activity.js:601 |
+| `renderTensionsWidget` | frontend/js/dashboard-activity.js:406 |
+| `renderUnfinishedWidget` | frontend/js/dashboard-activity.js:358 |
+| `undoActorFrom` | frontend/js/dashboard-activity.js:191 |
+
+### frontend/js/timeline.js (59)
 
 | Name | File:line |
 |---|---|
@@ -1516,39 +1581,30 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `closeTimelineRow` | frontend/js/timeline.js:1728 |
 | `dailyNotePair` | frontend/js/timeline.js:1218 |
 | `dailyNoteTitle` | frontend/js/timeline.js:198 |
-| `drawTimelineScrubber` | frontend/js/timeline.js:2003 |
-| `drawTimelineWindow` | frontend/js/timeline.js:2033 |
 | `fillTimelineBandOptions` | frontend/js/timeline.js:919 |
 | `focusTimelineRow` | frontend/js/timeline.js:1678 |
 | `newTimelineWindow` | frontend/js/timeline.js:821 |
 | `openDayPage` | frontend/js/timeline.js:1186 |
 | `openTimelineRowDetail` | frontend/js/timeline.js:1741 |
-| `openTimelineTableDetail` | frontend/js/timeline.js:2395 |
 | `openTodaysPage` | frontend/js/timeline.js:1174 |
 | `paintTimeline` | frontend/js/timeline.js:982 |
 | `paintTimelineFeed` | frontend/js/timeline.js:1025 |
-| `paintTimelineTable` | frontend/js/timeline.js:2177 |
 | `renderTimeline` | frontend/js/timeline.js:583 |
 | `renderTimelineDayStrip` | frontend/js/timeline.js:1303 |
 | `renderTimelineKinds` | frontend/js/timeline.js:356 |
 | `renderTimelineMonthPop` | frontend/js/timeline.js:1444 |
 | `renderTimelineRecall` | frontend/js/timeline.js:667 |
-| `setTimelineRowSelected` | frontend/js/timeline.js:2383 |
 | `shortDate` | frontend/js/timeline.js:1792 |
 | `startDayNote` | frontend/js/timeline.js:1249 |
 | `startTodaysNote` | frontend/js/timeline.js:1245 |
-| `syncTimelineDetailSpans` | frontend/js/timeline.js:2230 |
 | `syncTimelineFilterChip` | frontend/js/timeline.js:949 |
 | `syncTimelineKindsLabel` | frontend/js/timeline.js:412 |
-| `syncTimelineSelectUi` | frontend/js/timeline.js:2412 |
-| `syncTimelineViewSeg` | frontend/js/timeline.js:2430 |
 | `syncTimelineYears` | frontend/js/timeline.js:720 |
 | `timelineAheadBuckets` | frontend/js/timeline.js:1079 |
 | `timelineAutoScale` | frontend/js/timeline.js:466 |
 | `timelineBucketKey` | frontend/js/timeline.js:231 |
 | `timelineBucketLabel` | frontend/js/timeline.js:248 |
 | `timelineBucketSection` | frontend/js/timeline.js:1091 |
-| `timelineCalendarCall` | frontend/js/timeline.js:2425 |
 | `timelineCountLine` | frontend/js/timeline.js:797 |
 | `timelineDailyNote` | frontend/js/timeline.js:215 |
 | `timelineDayKeys` | frontend/js/timeline.js:1388 |
@@ -1556,13 +1612,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `timelineDayPages` | frontend/js/timeline.js:1282 |
 | `timelineDayShift` | frontend/js/timeline.js:1239 |
 | `timelineDensitySpan` | frontend/js/timeline.js:1842 |
-| `timelineDensitySpanOf` | frontend/js/timeline.js:1984 |
 | `timelineFocusFirstIn` | frontend/js/timeline.js:852 |
-| `timelineForgetRows` | frontend/js/timeline.js:2028 |
 | `timelineIsDailyNote` | frontend/js/timeline.js:322 |
 | `timelineJumpToDay` | frontend/js/timeline.js:1431 |
 | `timelineKindChoice` | frontend/js/timeline.js:306 |
-| `timelineKindName` | frontend/js/timeline.js:2268 |
 | `timelineKindsText` | frontend/js/timeline.js:786 |
 | `timelineLoadMore` | frontend/js/timeline.js:745 |
 | `timelineMonthKeys` | frontend/js/timeline.js:1498 |
@@ -1577,19 +1630,36 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `timelineRowGroups` | frontend/js/timeline.js:905 |
 | `timelineRowMoment` | frontend/js/timeline.js:102 |
 | `timelineScaleChoice` | frontend/js/timeline.js:450 |
-| `timelineScrollToToday` | frontend/js/timeline.js:2460 |
-| `timelineScrubTo` | frontend/js/timeline.js:2081 |
-| `timelineSortValue` | frontend/js/timeline.js:2148 |
-| `timelineSortedRows` | frontend/js/timeline.js:2159 |
 | `timelineStepScale` | frontend/js/timeline.js:1761 |
-| `timelineTableColumnCount` | frontend/js/timeline.js:2210 |
-| `timelineTableRow` | frontend/js/timeline.js:2272 |
 | `timelineUnitText` | frontend/js/timeline.js:780 |
-| `timelineViewMode` | frontend/js/timeline.js:2121 |
 | `timelineVisibleRows` | frontend/js/timeline.js:962 |
-| `timelineWatchRow` | frontend/js/timeline.js:2018 |
 | `toggleTimelineKind` | frontend/js/timeline.js:431 |
 | `toggleTimelineRow` | frontend/js/timeline.js:1702 |
+
+### frontend/js/timeline-scrubber.js (20)
+
+| Name | File:line |
+|---|---|
+| `drawTimelineScrubber` | frontend/js/timeline-scrubber.js:23 |
+| `drawTimelineWindow` | frontend/js/timeline-scrubber.js:53 |
+| `openTimelineTableDetail` | frontend/js/timeline-scrubber.js:415 |
+| `paintTimelineTable` | frontend/js/timeline-scrubber.js:197 |
+| `setTimelineRowSelected` | frontend/js/timeline-scrubber.js:403 |
+| `syncTimelineDetailSpans` | frontend/js/timeline-scrubber.js:250 |
+| `syncTimelineSelectUi` | frontend/js/timeline-scrubber.js:432 |
+| `syncTimelineViewSeg` | frontend/js/timeline-scrubber.js:450 |
+| `timelineCalendarCall` | frontend/js/timeline-scrubber.js:445 |
+| `timelineDensitySpanOf` | frontend/js/timeline-scrubber.js:4 |
+| `timelineForgetRows` | frontend/js/timeline-scrubber.js:48 |
+| `timelineKindName` | frontend/js/timeline-scrubber.js:288 |
+| `timelineScrollToToday` | frontend/js/timeline-scrubber.js:480 |
+| `timelineScrubTo` | frontend/js/timeline-scrubber.js:101 |
+| `timelineSortValue` | frontend/js/timeline-scrubber.js:168 |
+| `timelineSortedRows` | frontend/js/timeline-scrubber.js:179 |
+| `timelineTableColumnCount` | frontend/js/timeline-scrubber.js:230 |
+| `timelineTableRow` | frontend/js/timeline-scrubber.js:292 |
+| `timelineViewMode` | frontend/js/timeline-scrubber.js:141 |
+| `timelineWatchRow` | frontend/js/timeline-scrubber.js:38 |
 
 ### frontend/js/palette.js (36)
 
@@ -6601,6 +6671,139 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `libraryMetaProperty` | frontend/js/library-bulk.js:164 |
 | `libraryMetaTags` | frontend/js/library-bulk.js:42 |
 
+### frontend/js/library-cards.js (14)
+
+| Name | File:line |
+|---|---|
+| `activityDetailText` | frontend/js/library-cards.js:68 |
+| `activitySettingValue` | frontend/js/library-cards.js:52 |
+| `closeBinnedReader` | frontend/js/library-cards.js:456 |
+| `ensureLibraryGridStop` | frontend/js/library-cards.js:317 |
+| `flashLibraryItem` | frontend/js/library-cards.js:508 |
+| `libraryCard` | frontend/js/library-cards.js:86 |
+| `libraryTitleAndPreview` | frontend/js/library-cards.js:4 |
+| `openBinnedNote` | frontend/js/library-cards.js:427 |
+| `openLibraryItem` | frontend/js/library-cards.js:341 |
+| `refreshLibraryPhrase` | frontend/js/library-cards.js:589 |
+| `refreshLibraryServerSearch` | frontend/js/library-cards.js:561 |
+| `runLibrarySearch` | frontend/js/library-cards.js:604 |
+| `setLibraryCardStop` | frontend/js/library-cards.js:313 |
+| `syncLibraryFilterButton` | frontend/js/library-cards.js:649 |
+
+### frontend/js/library-contents-more.js (9)
+
+| Name | File:line |
+|---|---|
+| `contentsRenameTopic` | frontend/js/library-contents-more.js:35 |
+| `contentsSetAll` | frontend/js/library-contents-more.js:245 |
+| `contentsTreeKeys` | frontend/js/library-contents-more.js:260 |
+| `contentsWireTopicHeading` | frontend/js/library-contents-more.js:9 |
+| `noteAnyImage` | frontend/js/library-contents-more.js:431 |
+| `noteFirstImage` | frontend/js/library-contents-more.js:421 |
+| `remindAbout` | frontend/js/library-contents-more.js:386 |
+| `renderContents` | frontend/js/library-contents-more.js:89 |
+| `showDetailDialog` | frontend/js/library-contents-more.js:337 |
+
+### frontend/js/library-contents.js (17)
+
+| Name | File:line |
+|---|---|
+| `bookmarkRow` | frontend/js/library-contents.js:4 |
+| `contentsBuildSection` | frontend/js/library-contents.js:741 |
+| `contentsDocRow` | frontend/js/library-contents.js:654 |
+| `contentsGlyph` | frontend/js/library-contents.js:589 |
+| `contentsGroupMark` | frontend/js/library-contents.js:725 |
+| `contentsGroups` | frontend/js/library-contents.js:428 |
+| `contentsMonthKey` | frontend/js/library-contents.js:421 |
+| `contentsNoteFacts` | frontend/js/library-contents.js:616 |
+| `contentsNoteMark` | frontend/js/library-contents.js:596 |
+| `contentsNoteName` | frontend/js/library-contents.js:529 |
+| `contentsNoteRow` | frontend/js/library-contents.js:628 |
+| `contentsOpenDocument` | frontend/js/library-contents.js:547 |
+| `contentsOrderedKeys` | frontend/js/library-contents.js:500 |
+| `contentsRowBody` | frontend/js/library-contents.js:576 |
+| `contentsSectionLabel` | frontend/js/library-contents.js:480 |
+| `contentsTopicNames` | frontend/js/library-contents.js:489 |
+| `contentsTreeItem` | frontend/js/library-contents.js:562 |
+
+### frontend/js/library-create-skills.js (9)
+
+| Name | File:line |
+|---|---|
+| `deleteSkillWithUndo` | frontend/js/library-create-skills.js:715 |
+| `duplicateSkill` | frontend/js/library-create-skills.js:687 |
+| `openLibraryCreatePicker` | frontend/js/library-create-skills.js:323 |
+| `skillCard` | frontend/js/library-create-skills.js:478 |
+| `skillColumnCount` | frontend/js/library-create-skills.js:741 |
+| `skillLastRunIndex` | frontend/js/library-create-skills.js:467 |
+| `skillSort` | frontend/js/library-create-skills.js:674 |
+| `updateLibraryCreateButton` | frontend/js/library-create-skills.js:416 |
+| `watchSkillColumns` | frontend/js/library-create-skills.js:752 |
+
+### frontend/js/library-doc-types.js (20)
+
+| Name | File:line |
+|---|---|
+| `docSizeText` | frontend/js/library-doc-types.js:205 |
+| `docTypeFilter` | frontend/js/library-doc-types.js:176 |
+| `docTypeFilterKey` | frontend/js/library-doc-types.js:161 |
+| `docTypeHeadings` | frontend/js/library-doc-types.js:136 |
+| `docTypeHeadingsFit` | frontend/js/library-doc-types.js:155 |
+| `docTypeItems` | frontend/js/library-doc-types.js:120 |
+| `docTypeMenu` | frontend/js/library-doc-types.js:194 |
+| `libraryColumnCount` | frontend/js/library-doc-types.js:718 |
+| `libraryCustomCmp` | frontend/js/library-doc-types.js:626 |
+| `libraryKeyOf` | frontend/js/library-doc-types.js:442 |
+| `librarySorted` | frontend/js/library-doc-types.js:630 |
+| `libraryView` | frontend/js/library-doc-types.js:438 |
+| `loadDocTypeTable` | frontend/js/library-doc-types.js:103 |
+| `loadLibrary` | frontend/js/library-doc-types.js:458 |
+| `refreshLibrarySemantic` | frontend/js/library-doc-types.js:677 |
+| `renderIncrementally` | frontend/js/library-doc-types.js:248 |
+| `renderLibraryFilters` | frontend/js/library-doc-types.js:548 |
+| `renderLibraryOverview` | frontend/js/library-doc-types.js:526 |
+| `renderLibraryView` | frontend/js/library-doc-types.js:446 |
+| `watchLibraryColumns` | frontend/js/library-doc-types.js:737 |
+
+### frontend/js/library-docs-images.js (16)
+
+| Name | File:line |
+|---|---|
+| `applyLibraryMediaView` | frontend/js/library-docs-images.js:486 |
+| `bookmarkAddress` | frontend/js/library-docs-images.js:692 |
+| `fileMetaLine` | frontend/js/library-docs-images.js:673 |
+| `focusLibraryFile` | frontend/js/library-docs-images.js:620 |
+| `isImageUrl` | frontend/js/library-docs-images.js:448 |
+| `libraryImagesFingerprint` | frontend/js/library-docs-images.js:391 |
+| `mediaFileIcon` | frontend/js/library-docs-images.js:634 |
+| `mediaFileKind` | frontend/js/library-docs-images.js:716 |
+| `metaLine` | frontend/js/library-docs-images.js:656 |
+| `ocrIsPdf` | frontend/js/library-docs-images.js:784 |
+| `renderLibraryDocuments` | frontend/js/library-docs-images.js:174 |
+| `setLibraryMediaKind` | frontend/js/library-docs-images.js:558 |
+| `setLibraryMediaView` | frontend/js/library-docs-images.js:516 |
+| `startLibraryImagesPoll` | frontend/js/library-docs-images.js:421 |
+| `stopLibraryImagesPoll` | frontend/js/library-docs-images.js:434 |
+| `syncLibraryDocsSelectbar` | frontend/js/library-docs-images.js:301 |
+
+### frontend/js/library-link-groups.js (13)
+
+| Name | File:line |
+|---|---|
+| `allBookmarkGroups` | frontend/js/library-link-groups.js:102 |
+| `bookmarkSiteSection` | frontend/js/library-link-groups.js:464 |
+| `bookmarkSort` | frontend/js/library-link-groups.js:382 |
+| `bulkMoveLibraryLinks` | frontend/js/library-link-groups.js:46 |
+| `bulkUpdateLibraryLinks` | frontend/js/library-link-groups.js:20 |
+| `deleteBookmarkGroup` | frontend/js/library-link-groups.js:141 |
+| `emptyBookmarkGroups` | frontend/js/library-link-groups.js:79 |
+| `filterBookmarks` | frontend/js/library-link-groups.js:397 |
+| `manageBookmarkGroups` | frontend/js/library-link-groups.js:148 |
+| `pushBookmarksPutUndo` | frontend/js/library-link-groups.js:10 |
+| `renameBookmarkGroup` | frontend/js/library-link-groups.js:114 |
+| `renderBookmarkGroupChips` | frontend/js/library-link-groups.js:252 |
+| `setEmptyBookmarkGroups` | frontend/js/library-link-groups.js:90 |
+
 ### frontend/js/library-links.js (37)
 
 | Name | File:line |
@@ -6643,6 +6846,166 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wireRow` | frontend/js/library-links.js:399 |
 | `withLook` | frontend/js/library-links.js:24 |
 
+### frontend/js/library-ocr-edit.js (14)
+
+| Name | File:line |
+|---|---|
+| `analyseMediaRow` | frontend/js/library-ocr-edit.js:698 |
+| `mediaHasBeenRead` | frontend/js/library-ocr-edit.js:726 |
+| `mediaReading` | frontend/js/library-ocr-edit.js:722 |
+| `mediaReadingBadge` | frontend/js/library-ocr-edit.js:734 |
+| `mediaReadingSummary` | frontend/js/library-ocr-edit.js:763 |
+| `ocrBase` | frontend/js/library-ocr-edit.js:613 |
+| `ocrBinField` | frontend/js/library-ocr-edit.js:673 |
+| `ocrBinPage` | frontend/js/library-ocr-edit.js:668 |
+| `ocrCleanLoops` | frontend/js/library-ocr-edit.js:681 |
+| `ocrFieldText` | frontend/js/library-ocr-edit.js:628 |
+| `ocrOfferBinUndo` | frontend/js/library-ocr-edit.js:652 |
+| `ocrOfferTextUndo` | frontend/js/library-ocr-edit.js:646 |
+| `ocrRepaintReading` | frontend/js/library-ocr-edit.js:617 |
+| `ocrTextWriter` | frontend/js/library-ocr-edit.js:637 |
+
+### frontend/js/library-ocr-pages.js (17)
+
+| Name | File:line |
+|---|---|
+| `closeOcrWorkspace` | frontend/js/library-ocr-pages.js:558 |
+| `ocrApplyPageCount` | frontend/js/library-ocr-pages.js:182 |
+| `ocrBuildPageRail` | frontend/js/library-ocr-pages.js:482 |
+| `ocrCanOpen` | frontend/js/library-ocr-pages.js:701 |
+| `ocrDocumentReading` | frontend/js/library-ocr-pages.js:29 |
+| `ocrFetchFileText` | frontend/js/library-ocr-pages.js:708 |
+| `ocrFillPageCaptions` | frontend/js/library-ocr-pages.js:118 |
+| `ocrIsTextFile` | frontend/js/library-ocr-pages.js:694 |
+| `ocrKnownPages` | frontend/js/library-ocr-pages.js:141 |
+| `ocrLoadPage` | frontend/js/library-ocr-pages.js:196 |
+| `ocrLoadSiblings` | frontend/js/library-ocr-pages.js:661 |
+| `ocrNoRendererLink` | frontend/js/library-ocr-pages.js:472 |
+| `ocrPaintCaption` | frontend/js/library-ocr-pages.js:95 |
+| `ocrRailActive` | frontend/js/library-ocr-pages.js:169 |
+| `ocrRailKey` | frontend/js/library-ocr-pages.js:540 |
+| `openPageReader` | frontend/js/library-ocr-pages.js:604 |
+| `reopenOcrWorkspace` | frontend/js/library-ocr-pages.js:577 |
+
+### frontend/js/library-ocr-readers.js (26)
+
+| Name | File:line |
+|---|---|
+| `ocrApplyFind` | frontend/js/library-ocr-readers.js:388 |
+| `ocrCan` | frontend/js/library-ocr-readers.js:235 |
+| `ocrChooseReader` | frontend/js/library-ocr-readers.js:271 |
+| `ocrDockApply` | frontend/js/library-ocr-readers.js:731 |
+| `ocrDockFits` | frontend/js/library-ocr-readers.js:707 |
+| `ocrFindMarkRegion` | frontend/js/library-ocr-readers.js:365 |
+| `ocrFindShowCurrent` | frontend/js/library-ocr-readers.js:415 |
+| `ocrFindStep` | frontend/js/library-ocr-readers.js:444 |
+| `ocrFitDock` | frontend/js/library-ocr-readers.js:741 |
+| `ocrIsLocal` | frontend/js/library-ocr-readers.js:228 |
+| `ocrLoadReadersNow` | frontend/js/library-ocr-readers.js:4 |
+| `ocrLocalName` | frontend/js/library-ocr-readers.js:244 |
+| `ocrReadImage` | frontend/js/library-ocr-readers.js:456 |
+| `ocrReadRange` | frontend/js/library-ocr-readers.js:633 |
+| `ocrReader` | frontend/js/library-ocr-readers.js:221 |
+| `ocrReaderName` | frontend/js/library-ocr-readers.js:259 |
+| `ocrReaderNameFor` | frontend/js/library-ocr-readers.js:248 |
+| `ocrRefusedPress` | frontend/js/library-ocr-readers.js:206 |
+| `ocrRegionPage` | frontend/js/library-ocr-readers.js:302 |
+| `ocrRevealRegionsForPage` | frontend/js/library-ocr-readers.js:330 |
+| `ocrScheduleFitDock` | frontend/js/library-ocr-readers.js:787 |
+| `ocrShowReadPages` | frontend/js/library-ocr-readers.js:596 |
+| `ocrSyncCanRead` | frontend/js/library-ocr-readers.js:181 |
+| `ocrSyncMoreMenu` | frontend/js/library-ocr-readers.js:528 |
+| `ocrSyncReaderButton` | frontend/js/library-ocr-readers.js:133 |
+| `ocrWireRegionJump` | frontend/js/library-ocr-readers.js:310 |
+
+### frontend/js/library-ocr-reads.js (16)
+
+| Name | File:line |
+|---|---|
+| `libraryBackgroundRun` | frontend/js/library-ocr-reads.js:67 |
+| `ocrFitLiveText` | frontend/js/library-ocr-reads.js:381 |
+| `ocrKeepNodes` | frontend/js/library-ocr-reads.js:307 |
+| `ocrLiveTextSelection` | frontend/js/library-ocr-reads.js:402 |
+| `ocrPageImageUrl` | frontend/js/library-ocr-reads.js:26 |
+| `ocrPaintBoxes` | frontend/js/library-ocr-reads.js:341 |
+| `ocrPaintLiveText` | frontend/js/library-ocr-reads.js:251 |
+| `ocrReadInFlight` | frontend/js/library-ocr-reads.js:109 |
+| `ocrRegionsUrl` | frontend/js/library-ocr-reads.js:4 |
+| `ocrRenderOtherReadings` | frontend/js/library-ocr-reads.js:160 |
+| `ocrSelectRegion` | frontend/js/library-ocr-reads.js:136 |
+| `ocrSetBox` | frontend/js/library-ocr-reads.js:366 |
+| `ocrSetLiveWord` | frontend/js/library-ocr-reads.js:287 |
+| `ocrStopRead` | frontend/js/library-ocr-reads.js:116 |
+| `ocrSyncStopButton` | frontend/js/library-ocr-reads.js:126 |
+| `trackOcrRead` | frontend/js/library-ocr-reads.js:78 |
+
+### frontend/js/library-ocr-regions.js (12)
+
+| Name | File:line |
+|---|---|
+| `ocrClearRegionSelection` | frontend/js/library-ocr-regions.js:467 |
+| `ocrMoveOverlays` | frontend/js/library-ocr-regions.js:459 |
+| `ocrPaintRegionRect` | frontend/js/library-ocr-regions.js:477 |
+| `ocrPlaceRegionPopover` | frontend/js/library-ocr-regions.js:494 |
+| `ocrRegionCrop` | frontend/js/library-ocr-regions.js:558 |
+| `ocrRegionPoint` | frontend/js/library-ocr-regions.js:542 |
+| `ocrRenderRegions` | frontend/js/library-ocr-regions.js:4 |
+| `ocrRunRegion` | frontend/js/library-ocr-regions.js:656 |
+| `ocrSelectImage` | frontend/js/library-ocr-regions.js:449 |
+| `ocrSelectStage` | frontend/js/library-ocr-regions.js:445 |
+| `ocrShowRegionResult` | frontend/js/library-ocr-regions.js:579 |
+| `ocrStoredPageReads` | frontend/js/library-ocr-regions.js:728 |
+
+### frontend/js/library-ocr-tools.js (15)
+
+| Name | File:line |
+|---|---|
+| `ocrAllText` | frontend/js/library-ocr-tools.js:254 |
+| `ocrAskRange` | frontend/js/library-ocr-tools.js:143 |
+| `ocrCloseEdit` | frontend/js/library-ocr-tools.js:248 |
+| `ocrEmptyLine` | frontend/js/library-ocr-tools.js:189 |
+| `ocrOpenEdit` | frontend/js/library-ocr-tools.js:238 |
+| `ocrOpenReaderSettings` | frontend/js/library-ocr-tools.js:73 |
+| `ocrPaintEmpty` | frontend/js/library-ocr-tools.js:162 |
+| `ocrReadMenuItems` | frontend/js/library-ocr-tools.js:88 |
+| `ocrRoveKeys` | frontend/js/library-ocr-tools.js:209 |
+| `ocrRoveSync` | frontend/js/library-ocr-tools.js:200 |
+| `ocrSetZoom` | frontend/js/library-ocr-tools.js:78 |
+| `ocrStageRead` | frontend/js/library-ocr-tools.js:138 |
+| `ocrSyncReadMenu` | frontend/js/library-ocr-tools.js:109 |
+| `ocrSyncToolsMenu` | frontend/js/library-ocr-tools.js:20 |
+| `ocrWatchDock` | frontend/js/library-ocr-tools.js:6 |
+
+### frontend/js/library-ocr-workspace.js (25)
+
+| Name | File:line |
+|---|---|
+| `ocrApplyZoom` | frontend/js/library-ocr-workspace.js:402 |
+| `ocrBuildScrollPages` | frontend/js/library-ocr-workspace.js:635 |
+| `ocrFitStage` | frontend/js/library-ocr-workspace.js:298 |
+| `ocrKeepCentre` | frontend/js/library-ocr-workspace.js:487 |
+| `ocrLoadReaders` | frontend/js/library-ocr-workspace.js:769 |
+| `ocrNaturalScale` | frontend/js/library-ocr-workspace.js:398 |
+| `ocrOpenSibling` | frontend/js/library-ocr-workspace.js:171 |
+| `ocrRenderRail` | frontend/js/library-ocr-workspace.js:95 |
+| `ocrRenderRailSwitch` | frontend/js/library-ocr-workspace.js:7 |
+| `ocrScrollToPage` | frontend/js/library-ocr-workspace.js:697 |
+| `ocrSetViewMode` | frontend/js/library-ocr-workspace.js:572 |
+| `ocrShownZoom` | frontend/js/library-ocr-workspace.js:440 |
+| `ocrSizeStage` | frontend/js/library-ocr-workspace.js:315 |
+| `ocrStepPage` | frontend/js/library-ocr-workspace.js:737 |
+| `ocrStepZoom` | frontend/js/library-ocr-workspace.js:470 |
+| `ocrStoredViewMode` | frontend/js/library-ocr-workspace.js:547 |
+| `ocrSyncPager` | frontend/js/library-ocr-workspace.js:711 |
+| `ocrSyncViewButtons` | frontend/js/library-ocr-workspace.js:561 |
+| `ocrSyncZoomButtons` | frontend/js/library-ocr-workspace.js:501 |
+| `ocrTearDownScroll` | frontend/js/library-ocr-workspace.js:617 |
+| `ocrVisibleStages` | frontend/js/library-ocr-workspace.js:305 |
+| `ocrWatchPane` | frontend/js/library-ocr-workspace.js:364 |
+| `ocrWatchScroll` | frontend/js/library-ocr-workspace.js:672 |
+| `ocrZoomAbout` | frontend/js/library-ocr-workspace.js:454 |
+| `openOcrWorkspace` | frontend/js/library-ocr-workspace.js:204 |
+
 ### frontend/js/library-pick.js (5)
 
 | Name | File:line |
@@ -6653,281 +7016,78 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `pickMediaDialog` | frontend/js/library-pick.js:199 |
 | `pickerRememberedSource` | frontend/js/library-pick.js:19 |
 
-### frontend/js/library.js (271)
+### frontend/js/library-readings.js (2)
 
 | Name | File:line |
 |---|---|
-| `activityDetailText` | frontend/js/library.js:1582 |
-| `activitySettingValue` | frontend/js/library.js:1566 |
-| `allBookmarkGroups` | frontend/js/library.js:11952 |
-| `analyseMediaRow` | frontend/js/library.js:8890 |
-| `applyLibraryMediaView` | frontend/js/library.js:4212 |
-| `attachBoardTick` | frontend/js/library.js:11556 |
-| `binRoutes` | frontend/js/library.js:1324 |
-| `bookmarkAddress` | frontend/js/library.js:4418 |
-| `bookmarkRow` | frontend/js/library.js:12351 |
-| `bookmarkSiteSection` | frontend/js/library.js:12314 |
-| `bookmarkSort` | frontend/js/library.js:12232 |
-| `buildFileReadingSummary` | frontend/js/library.js:9048 |
-| `bulkDeleteLibraryBoards` | frontend/js/library.js:11595 |
-| `bulkDeleteLibraryLinks` | frontend/js/library.js:11848 |
-| `bulkDeleteLibraryMedia` | frontend/js/library.js:9219 |
-| `bulkMoveLibraryLinks` | frontend/js/library.js:11896 |
-| `bulkUpdateLibraryLinks` | frontend/js/library.js:11870 |
-| `clearLibraryBoardsSelection` | frontend/js/library.js:11587 |
-| `clearLibraryLinksSelection` | frontend/js/library.js:11752 |
-| `clearLibraryMediaSelection` | frontend/js/library.js:9213 |
-| `closeBinnedReader` | frontend/js/library.js:1970 |
-| `closeOcrWorkspace` | frontend/js/library.js:6217 |
-| `contentsBuildSection` | frontend/js/library.js:13088 |
-| `contentsDocRow` | frontend/js/library.js:13001 |
-| `contentsGlyph` | frontend/js/library.js:12936 |
-| `contentsGroupMark` | frontend/js/library.js:13072 |
-| `contentsGroups` | frontend/js/library.js:12775 |
-| `contentsMonthKey` | frontend/js/library.js:12768 |
-| `contentsNoteFacts` | frontend/js/library.js:12963 |
-| `contentsNoteMark` | frontend/js/library.js:12943 |
-| `contentsNoteName` | frontend/js/library.js:12876 |
-| `contentsNoteRow` | frontend/js/library.js:12975 |
-| `contentsOpenDocument` | frontend/js/library.js:12894 |
-| `contentsOrderedKeys` | frontend/js/library.js:12847 |
-| `contentsRenameTopic` | frontend/js/library.js:13164 |
-| `contentsRowBody` | frontend/js/library.js:12923 |
-| `contentsSectionLabel` | frontend/js/library.js:12827 |
-| `contentsSetAll` | frontend/js/library.js:13374 |
-| `contentsTopicNames` | frontend/js/library.js:12836 |
-| `contentsTreeItem` | frontend/js/library.js:12909 |
-| `contentsTreeKeys` | frontend/js/library.js:13389 |
-| `contentsWireTopicHeading` | frontend/js/library.js:13138 |
-| `createLibrarySelectbar` | frontend/js/library.js:11491 |
-| `deleteBookmarkGroup` | frontend/js/library.js:11991 |
-| `deleteBookmarksWithUndo` | frontend/js/library.js:11807 |
-| `deleteSkillWithUndo` | frontend/js/library.js:2942 |
-| `docSizeText` | frontend/js/library.js:202 |
-| `docTypeFilter` | frontend/js/library.js:173 |
-| `docTypeFilterKey` | frontend/js/library.js:158 |
-| `docTypeHeadings` | frontend/js/library.js:133 |
-| `docTypeHeadingsFit` | frontend/js/library.js:152 |
-| `docTypeItems` | frontend/js/library.js:117 |
-| `docTypeMenu` | frontend/js/library.js:191 |
-| `duplicateSkill` | frontend/js/library.js:2914 |
-| `emptyBookmarkGroups` | frontend/js/library.js:11929 |
-| `ensureLibraryGridStop` | frontend/js/library.js:1831 |
-| `fetchAllBookmarks` | frontend/js/library.js:11709 |
-| `fileMetaLine` | frontend/js/library.js:4399 |
-| `filterBookmarks` | frontend/js/library.js:12247 |
-| `filterLibraryImagesGallery` | frontend/js/library.js:9477 |
-| `flashLibraryItem` | frontend/js/library.js:2022 |
-| `focusLibraryFile` | frontend/js/library.js:4346 |
-| `importLibraryDocuments` | frontend/js/library.js:3542 |
-| `isImageUrl` | frontend/js/library.js:4174 |
-| `keepLibraryScroll` | frontend/js/library.js:1454 |
-| `libraryActions` | frontend/js/library.js:1029 |
-| `libraryBackgroundRun` | frontend/js/library.js:4577 |
-| `libraryCard` | frontend/js/library.js:1600 |
-| `libraryColumnCount` | frontend/js/library.js:715 |
-| `libraryCopyActions` | frontend/js/library.js:987 |
-| `libraryCustomCmp` | frontend/js/library.js:623 |
-| `libraryDocSort` | frontend/js/library.js:3518 |
-| `libraryDocsMatchesProperty` | frontend/js/library.js:3439 |
-| `libraryDocsNewMount` | frontend/js/library.js:3617 |
-| `libraryDocsPropertyOptions` | frontend/js/library.js:3424 |
-| `libraryImageOrigin` | frontend/js/library.js:9410 |
-| `libraryImagesFingerprint` | frontend/js/library.js:4117 |
-| `libraryKeyOf` | frontend/js/library.js:439 |
-| `libraryLightboxItems` | frontend/js/library.js:8992 |
-| `libraryMediaBinItem` | frontend/js/library.js:9188 |
-| `libraryMediaRepaint` | frontend/js/library.js:9193 |
-| `libraryMediaSort` | frontend/js/library.js:9367 |
-| `libraryNewDocument` | frontend/js/library.js:3597 |
-| `librarySelectedItems` | frontend/js/library.js:1412 |
-| `librarySorted` | frontend/js/library.js:627 |
-| `libraryTitleAndPreview` | frontend/js/library.js:1518 |
-| `libraryView` | frontend/js/library.js:435 |
-| `linkNoteFromLibrary` | frontend/js/library.js:1342 |
-| `loadDocTypeTable` | frontend/js/library.js:100 |
-| `loadLibrary` | frontend/js/library.js:455 |
-| `manageBookmarkGroups` | frontend/js/library.js:11998 |
-| `mediaFileIcon` | frontend/js/library.js:4360 |
-| `mediaFileKind` | frontend/js/library.js:4442 |
-| `mediaHasBeenRead` | frontend/js/library.js:8918 |
-| `mediaReading` | frontend/js/library.js:8914 |
-| `mediaReadingBadge` | frontend/js/library.js:8926 |
-| `mediaReadingSummary` | frontend/js/library.js:8955 |
-| `mediaRowDeleteEndpoint` | frontend/js/library.js:9181 |
-| `mediaRowKey` | frontend/js/library.js:9174 |
-| `metaLine` | frontend/js/library.js:4382 |
-| `noteAnyImage` | frontend/js/library.js:13560 |
-| `noteFirstImage` | frontend/js/library.js:13550 |
-| `ocrAllText` | frontend/js/library.js:8192 |
-| `ocrApplyFind` | frontend/js/library.js:7532 |
-| `ocrApplyPageCount` | frontend/js/library.js:5841 |
-| `ocrApplyZoom` | frontend/js/library.js:6776 |
-| `ocrAskRange` | frontend/js/library.js:8081 |
-| `ocrBase` | frontend/js/library.js:8805 |
-| `ocrBinField` | frontend/js/library.js:8865 |
-| `ocrBinPage` | frontend/js/library.js:8860 |
-| `ocrBuildPageRail` | frontend/js/library.js:6141 |
-| `ocrBuildScrollPages` | frontend/js/library.js:7009 |
-| `ocrCan` | frontend/js/library.js:7379 |
-| `ocrCanOpen` | frontend/js/library.js:6360 |
-| `ocrChooseReader` | frontend/js/library.js:7415 |
-| `ocrCleanLoops` | frontend/js/library.js:8873 |
-| `ocrClearRegionSelection` | frontend/js/library.js:5396 |
-| `ocrCloseEdit` | frontend/js/library.js:8186 |
-| `ocrDockApply` | frontend/js/library.js:7875 |
-| `ocrDockFits` | frontend/js/library.js:7851 |
-| `ocrDocumentReading` | frontend/js/library.js:5688 |
-| `ocrEmptyLine` | frontend/js/library.js:8127 |
-| `ocrFetchFileText` | frontend/js/library.js:6367 |
-| `ocrFieldText` | frontend/js/library.js:8820 |
-| `ocrFillPageCaptions` | frontend/js/library.js:5777 |
-| `ocrFindMarkRegion` | frontend/js/library.js:7509 |
-| `ocrFindShowCurrent` | frontend/js/library.js:7559 |
-| `ocrFindStep` | frontend/js/library.js:7588 |
-| `ocrFitDock` | frontend/js/library.js:7885 |
-| `ocrFitLiveText` | frontend/js/library.js:4891 |
-| `ocrFitStage` | frontend/js/library.js:6672 |
-| `ocrIsLocal` | frontend/js/library.js:7372 |
-| `ocrIsPdf` | frontend/js/library.js:4510 |
-| `ocrIsTextFile` | frontend/js/library.js:6353 |
-| `ocrKeepCentre` | frontend/js/library.js:6861 |
-| `ocrKeepNodes` | frontend/js/library.js:4817 |
-| `ocrKnownPages` | frontend/js/library.js:5800 |
-| `ocrLiveTextSelection` | frontend/js/library.js:4912 |
-| `ocrLoadPage` | frontend/js/library.js:5855 |
-| `ocrLoadReaders` | frontend/js/library.js:7143 |
-| `ocrLoadReadersNow` | frontend/js/library.js:7148 |
-| `ocrLoadSiblings` | frontend/js/library.js:6320 |
-| `ocrLocalName` | frontend/js/library.js:7388 |
-| `ocrMoveOverlays` | frontend/js/library.js:5388 |
-| `ocrNaturalScale` | frontend/js/library.js:6772 |
-| `ocrNoRendererLink` | frontend/js/library.js:6131 |
-| `ocrOfferBinUndo` | frontend/js/library.js:8844 |
-| `ocrOfferTextUndo` | frontend/js/library.js:8838 |
-| `ocrOpenEdit` | frontend/js/library.js:8176 |
-| `ocrOpenReaderSettings` | frontend/js/library.js:8011 |
-| `ocrOpenSibling` | frontend/js/library.js:6545 |
-| `ocrPageImageUrl` | frontend/js/library.js:4536 |
-| `ocrPaintBoxes` | frontend/js/library.js:4851 |
-| `ocrPaintCaption` | frontend/js/library.js:5754 |
-| `ocrPaintEmpty` | frontend/js/library.js:8100 |
-| `ocrPaintLiveText` | frontend/js/library.js:4761 |
-| `ocrPaintRegionRect` | frontend/js/library.js:5406 |
-| `ocrPlaceRegionPopover` | frontend/js/library.js:5423 |
-| `ocrRailActive` | frontend/js/library.js:5828 |
-| `ocrRailKey` | frontend/js/library.js:6199 |
-| `ocrReadImage` | frontend/js/library.js:7600 |
-| `ocrReadInFlight` | frontend/js/library.js:4619 |
-| `ocrReadMenuItems` | frontend/js/library.js:8026 |
-| `ocrReadRange` | frontend/js/library.js:7777 |
-| `ocrReader` | frontend/js/library.js:7365 |
-| `ocrReaderName` | frontend/js/library.js:7403 |
-| `ocrReaderNameFor` | frontend/js/library.js:7392 |
-| `ocrRefusedPress` | frontend/js/library.js:7350 |
-| `ocrRegionCrop` | frontend/js/library.js:5487 |
-| `ocrRegionPage` | frontend/js/library.js:7446 |
-| `ocrRegionPoint` | frontend/js/library.js:5471 |
-| `ocrRegionsUrl` | frontend/js/library.js:4514 |
-| `ocrRenderOtherReadings` | frontend/js/library.js:4670 |
-| `ocrRenderRail` | frontend/js/library.js:6469 |
-| `ocrRenderRailSwitch` | frontend/js/library.js:6381 |
-| `ocrRenderRegions` | frontend/js/library.js:4933 |
-| `ocrRepaintReading` | frontend/js/library.js:8809 |
-| `ocrRevealRegionsForPage` | frontend/js/library.js:7474 |
-| `ocrRoveKeys` | frontend/js/library.js:8147 |
-| `ocrRoveSync` | frontend/js/library.js:8138 |
-| `ocrRunRegion` | frontend/js/library.js:5585 |
-| `ocrScheduleFitDock` | frontend/js/library.js:7931 |
-| `ocrScrollToPage` | frontend/js/library.js:7071 |
-| `ocrSelectImage` | frontend/js/library.js:5378 |
-| `ocrSelectRegion` | frontend/js/library.js:4646 |
-| `ocrSelectStage` | frontend/js/library.js:5374 |
-| `ocrSetBox` | frontend/js/library.js:4876 |
-| `ocrSetLiveWord` | frontend/js/library.js:4797 |
-| `ocrSetViewMode` | frontend/js/library.js:6946 |
-| `ocrSetZoom` | frontend/js/library.js:8016 |
-| `ocrShowReadPages` | frontend/js/library.js:7740 |
-| `ocrShowRegionResult` | frontend/js/library.js:5508 |
-| `ocrShownZoom` | frontend/js/library.js:6814 |
-| `ocrSizeStage` | frontend/js/library.js:6689 |
-| `ocrStageRead` | frontend/js/library.js:8076 |
-| `ocrStepPage` | frontend/js/library.js:7111 |
-| `ocrStepZoom` | frontend/js/library.js:6844 |
-| `ocrStopRead` | frontend/js/library.js:4626 |
-| `ocrStoredPageReads` | frontend/js/library.js:5657 |
-| `ocrStoredViewMode` | frontend/js/library.js:6921 |
-| `ocrSyncCanRead` | frontend/js/library.js:7325 |
-| `ocrSyncMoreMenu` | frontend/js/library.js:7672 |
-| `ocrSyncPager` | frontend/js/library.js:7085 |
-| `ocrSyncReadMenu` | frontend/js/library.js:8047 |
-| `ocrSyncReaderButton` | frontend/js/library.js:7277 |
-| `ocrSyncStopButton` | frontend/js/library.js:4636 |
-| `ocrSyncToolsMenu` | frontend/js/library.js:7958 |
-| `ocrSyncViewButtons` | frontend/js/library.js:6935 |
-| `ocrSyncZoomButtons` | frontend/js/library.js:6875 |
-| `ocrTearDownScroll` | frontend/js/library.js:6991 |
-| `ocrTextWriter` | frontend/js/library.js:8829 |
-| `ocrVisibleStages` | frontend/js/library.js:6679 |
-| `ocrWatchDock` | frontend/js/library.js:7944 |
-| `ocrWatchPane` | frontend/js/library.js:6738 |
-| `ocrWatchScroll` | frontend/js/library.js:7046 |
-| `ocrWireRegionJump` | frontend/js/library.js:7454 |
-| `ocrZoomAbout` | frontend/js/library.js:6828 |
-| `openBinnedNote` | frontend/js/library.js:1941 |
-| `openLibraryCreatePicker` | frontend/js/library.js:2550 |
-| `openLibraryItem` | frontend/js/library.js:1855 |
-| `openOcrWorkspace` | frontend/js/library.js:6578 |
-| `openPageReader` | frontend/js/library.js:6263 |
-| `pushBookmarksPutUndo` | frontend/js/library.js:11860 |
-| `refreshLibraryPhrase` | frontend/js/library.js:2103 |
-| `refreshLibrarySemantic` | frontend/js/library.js:674 |
-| `refreshLibraryServerSearch` | frontend/js/library.js:2075 |
-| `remindAbout` | frontend/js/library.js:13515 |
-| `renameBookmarkGroup` | frontend/js/library.js:11964 |
-| `renderBookmarkGroupChips` | frontend/js/library.js:12102 |
-| `renderBookmarks` | frontend/js/library.js:11720 |
-| `renderContents` | frontend/js/library.js:13218 |
-| `renderIncrementally` | frontend/js/library.js:245 |
-| `renderLibrary` | frontend/js/library.js:748 |
-| `renderLibraryContextBars` | frontend/js/library.js:1361 |
-| `renderLibraryDocsPropertyFilter` | frontend/js/library.js:3456 |
-| `renderLibraryDocuments` | frontend/js/library.js:3900 |
-| `renderLibraryFilters` | frontend/js/library.js:545 |
-| `renderLibraryImageOrigins` | frontend/js/library.js:9428 |
-| `renderLibraryImagesGallery` | frontend/js/library.js:9256 |
-| `renderLibraryOverview` | frontend/js/library.js:523 |
-| `renderLibraryView` | frontend/js/library.js:443 |
-| `renderSkillCards` | frontend/js/library.js:2989 |
-| `renderSkillLogs` | frontend/js/library.js:3247 |
-| `renderSkillsDashboard` | frontend/js/library.js:3093 |
-| `reopenOcrWorkspace` | frontend/js/library.js:6236 |
-| `runLibrarySearch` | frontend/js/library.js:2118 |
-| `seedLibraryDocsAll` | frontend/js/library.js:3586 |
-| `setEmptyBookmarkGroups` | frontend/js/library.js:11940 |
-| `setLibraryCardStop` | frontend/js/library.js:1827 |
-| `setLibraryMediaKind` | frontend/js/library.js:4284 |
-| `setLibraryMediaView` | frontend/js/library.js:4242 |
-| `showDetailDialog` | frontend/js/library.js:13466 |
-| `shownTicksIn` | frontend/js/library.js:11460 |
-| `skillCard` | frontend/js/library.js:2705 |
-| `skillColumnCount` | frontend/js/library.js:2968 |
-| `skillLastRunIndex` | frontend/js/library.js:2694 |
-| `skillSort` | frontend/js/library.js:2901 |
-| `startLibraryImagesPoll` | frontend/js/library.js:4147 |
-| `stopLibraryImagesPoll` | frontend/js/library.js:4160 |
-| `syncLibraryBoardsTicks` | frontend/js/library.js:11542 |
-| `syncLibraryDocsSelectbar` | frontend/js/library.js:4027 |
-| `syncLibraryFilterButton` | frontend/js/library.js:2163 |
-| `syncLibraryMediaSelectbar` | frontend/js/library.js:9198 |
-| `syncSelectAllLabels` | frontend/js/library.js:11464 |
-| `syncSelectbarCount` | frontend/js/library.js:11437 |
-| `toggleLibrarySelection` | frontend/js/library.js:1416 |
-| `trackOcrRead` | frontend/js/library.js:4588 |
-| `updateLibraryCreateButton` | frontend/js/library.js:2643 |
-| `watchLibraryColumns` | frontend/js/library.js:734 |
-| `watchSkillColumns` | frontend/js/library.js:2979 |
-| `withLibraryCopyActions` | frontend/js/library.js:1007 |
+| `buildFileReadingSummary` | frontend/js/library-readings.js:67 |
+| `libraryLightboxItems` | frontend/js/library-readings.js:11 |
+
+### frontend/js/library-render.js (10)
+
+| Name | File:line |
+|---|---|
+| `binRoutes` | frontend/js/library-render.js:580 |
+| `keepLibraryScroll` | frontend/js/library-render.js:710 |
+| `libraryActions` | frontend/js/library-render.js:285 |
+| `libraryCopyActions` | frontend/js/library-render.js:243 |
+| `librarySelectedItems` | frontend/js/library-render.js:668 |
+| `linkNoteFromLibrary` | frontend/js/library-render.js:598 |
+| `renderLibrary` | frontend/js/library-render.js:4 |
+| `renderLibraryContextBars` | frontend/js/library-render.js:617 |
+| `toggleLibrarySelection` | frontend/js/library-render.js:672 |
+| `withLibraryCopyActions` | frontend/js/library-render.js:263 |
+
+### frontend/js/library-selectbars.js (13)
+
+| Name | File:line |
+|---|---|
+| `attachBoardTick` | frontend/js/library-selectbars.js:498 |
+| `bulkDeleteLibraryBoards` | frontend/js/library-selectbars.js:537 |
+| `bulkDeleteLibraryLinks` | frontend/js/library-selectbars.js:790 |
+| `clearLibraryBoardsSelection` | frontend/js/library-selectbars.js:529 |
+| `clearLibraryLinksSelection` | frontend/js/library-selectbars.js:694 |
+| `createLibrarySelectbar` | frontend/js/library-selectbars.js:433 |
+| `deleteBookmarksWithUndo` | frontend/js/library-selectbars.js:749 |
+| `fetchAllBookmarks` | frontend/js/library-selectbars.js:651 |
+| `renderBookmarks` | frontend/js/library-selectbars.js:662 |
+| `shownTicksIn` | frontend/js/library-selectbars.js:402 |
+| `syncLibraryBoardsTicks` | frontend/js/library-selectbars.js:484 |
+| `syncSelectAllLabels` | frontend/js/library-selectbars.js:406 |
+| `syncSelectbarCount` | frontend/js/library-selectbars.js:379 |
+
+### frontend/js/library-skills-docs.js (11)
+
+| Name | File:line |
+|---|---|
+| `importLibraryDocuments` | frontend/js/library-skills-docs.js:557 |
+| `libraryDocSort` | frontend/js/library-skills-docs.js:533 |
+| `libraryDocsMatchesProperty` | frontend/js/library-skills-docs.js:454 |
+| `libraryDocsNewMount` | frontend/js/library-skills-docs.js:632 |
+| `libraryDocsPropertyOptions` | frontend/js/library-skills-docs.js:439 |
+| `libraryNewDocument` | frontend/js/library-skills-docs.js:612 |
+| `renderLibraryDocsPropertyFilter` | frontend/js/library-skills-docs.js:471 |
+| `renderSkillCards` | frontend/js/library-skills-docs.js:4 |
+| `renderSkillLogs` | frontend/js/library-skills-docs.js:262 |
+| `renderSkillsDashboard` | frontend/js/library-skills-docs.js:108 |
+| `seedLibraryDocsAll` | frontend/js/library-skills-docs.js:601 |
+
+### frontend/js/library.js (12)
+
+| Name | File:line |
+|---|---|
+| `bulkDeleteLibraryMedia` | frontend/js/library.js:50 |
+| `clearLibraryMediaSelection` | frontend/js/library.js:44 |
+| `filterLibraryImagesGallery` | frontend/js/library.js:308 |
+| `libraryImageOrigin` | frontend/js/library.js:241 |
+| `libraryMediaBinItem` | frontend/js/library.js:19 |
+| `libraryMediaRepaint` | frontend/js/library.js:24 |
+| `libraryMediaSort` | frontend/js/library.js:198 |
+| `mediaRowDeleteEndpoint` | frontend/js/library.js:12 |
+| `mediaRowKey` | frontend/js/library.js:5 |
+| `renderLibraryImageOrigins` | frontend/js/library.js:259 |
+| `renderLibraryImagesGallery` | frontend/js/library.js:87 |
+| `syncLibraryMediaSelectbar` | frontend/js/library.js:29 |
 
 ### frontend/js/lightbox-actions.js (3)
 

@@ -12,6 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tessellate.core.database import Entry
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -55,7 +56,7 @@ def test_accept_on_a_missing_note_is_a_404(client):
 
 
 def test_the_notes_filter_has_is_review():
-    notes = (ROOT / "frontend" / "js" / "notes-list.js").read_text(encoding="utf-8")
+    notes = frontend_text("notes-list.js")
     assert 'flag === "review"' in notes
     app = notes
     # One rule for "needs a look", read by the card's chip and the filter.
@@ -73,6 +74,6 @@ def test_a_card_in_the_queue_offers_accept_refile_and_split():
 
 
 def test_the_dashboard_says_how_many_wait():
-    dash = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     widget = dash.split("async function renderCategoriesWidget", 1)[1].split("\n}\n", 1)[0]
     assert "to_review" in widget and 'showNotesFilter("is:review")' in widget

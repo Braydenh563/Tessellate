@@ -17,9 +17,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
-NAV = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+NAV = frontend_text("navigation.js")
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 

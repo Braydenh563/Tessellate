@@ -16,6 +16,7 @@ from __future__ import annotations
 import re
 
 from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 
 CSS_DIR = JS_DIR.parent / "css"
 
@@ -58,7 +59,7 @@ def test_what_does_not_fit_folds_into_one_more_chip():
     assert "const lines = drawn.filter(" in fit
     # A count chip patched in later is fitted again (INBOX 1446: once for the
     # batch, after every chip is in, not once per card).
-    assert "fitNoteMetas(fitted)" in _read("notes-list.js")
+    assert "fitNoteMetas(fitted)" in frontend_text("notes-list.js")
 
 
 def test_the_time_is_the_lines_last_fact_everywhere():

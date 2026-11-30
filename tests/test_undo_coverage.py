@@ -554,12 +554,12 @@ EXEMPT: dict[str, str] = {
     "settings-controls.js:(anonymous /activity/model/stop)": "job: starts or stops work or a model; deletes no user data",
     "navigation.js:(anonymous /search/warm)": "telemetry: telemetry or a background warm-up; no user data",
     "model-bench.js:(anonymous /models/bench/stop)": "job: starts or stops work or a model; deletes no user data",
-    "library.js:(anonymous /recycle-bin/empty)": "purge: Empty bin is permanent by design, behind a confirm that says so",
-    "library.js:(anonymous /entries/${id}/purge)": "purge: Delete for good is permanent by design, behind a confirm that says so",
-    "library.js:(anonymous /audit?entity_type=skill)": "telemetry: clears a skill's run log, not the person's data",
-    "library.js:(anonymous ${base}/page-caption?page=${ocrWorks)": "read: reads a page's caption, shown for review",
-    "library.js:(anonymous ${base}/ocr-page-read?page=${page}&r)": "read: reads a page's text, shown for review",
-    "dashboard.js:(anonymous /recordings/recover)": "job: starts or stops work or a model; deletes no user data",
+    "library-cards.js:(anonymous /recycle-bin/empty)": "purge: Empty bin is permanent by design, behind a confirm that says so",
+    "library-cards.js:(anonymous /entries/${id}/purge)": "purge: Delete for good is permanent by design, behind a confirm that says so",
+    "library-skills-docs.js:(anonymous /audit?entity_type=skill)": "telemetry: clears a skill's run log, not the person's data",
+    "library-ocr-edit.js:(anonymous ${base}/page-caption?page=${ocrWorks)": "read: reads a page's caption, shown for review",
+    "library-ocr-edit.js:(anonymous ${base}/ocr-page-read?page=${page}&r)": "read: reads a page's text, shown for review",
+    "dashboard-activity.js:(anonymous /recordings/recover)": "job: starts or stops work or a model; deletes no user data",
     "app.js:(anonymous path)": "read: the api.upload shorthand itself; each caller is scanned as its own site",
     "whiteboard-pdf.js:upload": "board: the PDF is placed by wbCreateObject inside one wbRecordGesture, so Undo takes the pages back; the file stays on disk like a placed picture",
     "whiteboard-pointer-more.js:wbPlaceUploadedImage":"board: the image is placed by wbCreateObject, which pushes the board's create step; the file stays in the Library",
@@ -571,7 +571,7 @@ EXEMPT: dict[str, str] = {
     "library-links.js:refresh": "job: fetches the page again and refills its icon and excerpt; nothing the person wrote changes",
     "meetings.js:recordingMenu": "job: Label speakers by voice is a background run on the card, asked first when it would replace names",
     "meetings.js:nameRecordingSpeakers": "read: asks the model to name speakers, shown for review",
-    "library.js:ocrRunRegion": "read: reads a region of a picture, shows the text for review",
+    "library-ocr-regions.js:ocrRunRegion": "read: reads a region of a picture, shows the text for review",
     "chat-edit.js:chatTooLong": "send: saves an over-long message as a note on the person's own click so it can be asked about; deleting it in Notes is the way back",
     "chat-edit.js:regenerateFrom": "send: cuts the turns after the question it re-asks, as Regenerate always replaced them; asks first when an answer wrote",
     "chat.js:compressChatContext": "read: asks the model to shorten the chat's context; writes nothing",
@@ -582,7 +582,7 @@ EXEMPT: dict[str, str] = {
     #: pictures uploaded first sit inside the step and the files attached after it are the exempt send.
     "settings-wiring.js:uploadStagedFiles": "send: attaches the staged files to the note just saved; the save is the step (Undo bins the note with them)",
     "settings-rows.js:syncNow": "job: pulls the paired computer's changes (WORLD_CLASS_PLAN B6); an Undo would be pulled back by the next sync, each note keeps its own history",
-    "library.js:noteRead": "telemetry: opening a saved link marks it read, as visiting a page does; reading is not an edit",
+    "library-contents.js:noteRead": "telemetry: opening a saved link marks it read, as visiting a page does; reading is not an edit",
     "chat-undo.js:chatPut": "inverse: the chat undo helpers' own PUT",
     "batch-space.js:batchSpaceRequest": "inverse: the move request itself; batchMoveToSpace pushes the step with the answer's old places",
     "settings-controls.js:restoreFullBackup": "job: a confirmed restore that snapshots the current notebook first; the snapshot is the way back",
@@ -634,7 +634,7 @@ EXEMPT: dict[str, str] = {
     "web-results.js:setWebSearxngRunning": "job: starts or stops work or a model; deletes no user data",
     "web-results.js:startSearxng": "job: starts or stops work or a model; deletes no user data",
     "dash-night.js:renderNightCard": "job: starts or stops work or a model; deletes no user data",
-    "dashboard.js:streamDigest": "read: reads or asks the model; shows a result, writes nothing",
+    "dashboard-cards.js:streamDigest": "read: reads or asks the model; shows a result, writes nothing",
     "date-field.js:foot": "read: reads or asks the model; shows a result, writes nothing",
     "documents-code-format.js:docFormatRemoteRefusal": "read: reads or asks the model; shows a result, writes nothing",
     "documents-code-check.js:docRemoteDiagnostics": "read: reads or asks the model; shows a result, writes nothing",
@@ -656,9 +656,9 @@ EXEMPT: dict[str, str] = {
     "graph-canvas.js:gcShowTopic": "read: reads a topic summary",
     "graph-popup.js:openGraphLinkPanel": "read: reads or asks the model; shows a result, writes nothing",
     "help-chat.js:helpChatStreamTurn": "read: reads or asks the model; shows a result, writes nothing",
-    "library.js:analyseMediaRow": "read: asks the model to read a picture",
-    "library.js:libraryActions": "purge: Delete for good in the bin is permanent by design, behind a confirm that says so",
-    "library.js:ocrReadRange": "read: reads or asks the model; shows a result, writes nothing",
+    "library-ocr-edit.js:analyseMediaRow": "read: asks the model to read a picture",
+    "library-render.js:libraryActions": "purge: Delete for good in the bin is permanent by design, behind a confirm that says so",
+    "library-ocr-readers.js:ocrReadRange": "read: reads or asks the model; shows a result, writes nothing",
     "lightbox-view.js:buildMoreMenu": "read: menu of analysis actions on a picture",
     "lightbox-actions.js:reevaluateEntry": "read: asks the model to re-check a note, applied through renderReevaluateResult",
     "entry-card.js:renderInlineAction": "read: asks the model about a note",
@@ -862,7 +862,7 @@ def test_the_standalone_windows_put_what_they_save_on_an_undo():
 
 
 def test_ctrl_z_belongs_to_a_board_only_while_the_board_is_showing():
-    status = (JS / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     body = status[status.index("function boardHistoryActive()"):][:900]
     assert "getClientRects().length" in body, (
         "an open board's view keeps no `hidden` class when another tab covers it, "
@@ -883,7 +883,7 @@ def test_a_history_remap_translates_each_id_once():
 
 def test_every_preferences_write_reaches_the_history_wrapper():
     """The rule above (a PUT /preferences is covered) is true only while the wrapper is."""
-    status = (JS / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     wrapper = status[status.index("apiJson = async (path, options = {}) => {") :][:900]
     assert 'options.method === "PUT"' in wrapper and "!options.noHistory" in wrapper
     assert "settingsOpen()" not in wrapper, "a write made with Settings closed must be kept too"

@@ -9,6 +9,7 @@ import re
 from pathlib import Path
 from tests._js_scope import unwrapped
 from tests._app_js import with_pieces
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -20,7 +21,7 @@ def _js(name: str) -> str:
 
 
 def test_the_no_model_banner_and_help_name_only_the_modes_that_need_a_model():
-    banner = _js("status.js")
+    banner = frontend_text("status.js")
     assert "nothing can be drafted" not in banner
     assert "Carry on and Translate are off; the rest writes by rule." in banner
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")

@@ -81,26 +81,29 @@ def all_js_text() -> str:
 MOVED_OUT = {
     "ai-tools.js": ("task-steps.js", "chat-tasks.js", "improve-panel.js", "feature-model-sheet.js", "gesture-kit.js", "answer-kit.js"),
     "menus.js": ("gesture-kit.js", "entry-menu.js"),
-    "notes-list.js": ("notes-lazy.js", "notes-wire.js", "notes-sync.js", "notes-sidebar.js", "row-window.js"),
+    "notes-list.js": ("notes-lazy.js", "notes-wire.js", "notes-sync.js", "notes-sidebar.js", "row-window.js", "notes-list-load.js", "notes-list-view.js"),
     "note-cards.js": ("map-preview.js", "entry-card.js"),
     "markdown.js": ("table-block.js", "board-embed.js"),
     "sheets-selects.js": ("personas-pane.js", "gesture-kit.js"),
     "lightbox.js": ("lightbox-actions.js",),
     "settings.js": ("settings-health.js", "settings-controls.js"),
+    "library.js": ("library-contents-more.js", "library-contents.js", "library-link-groups.js", "library-selectbars.js", "library-doc-types.js", "library-render.js", "library-cards.js", "library-create-skills.js", "library-skills-docs.js", "library-docs-images.js", "library-ocr-reads.js", "library-ocr-regions.js", "library-ocr-pages.js", "library-ocr-workspace.js", "library-ocr-readers.js", "library-ocr-tools.js", "library-ocr-edit.js", "library-readings.js"),
+    "editor.js": ("editor-inline-ai.js", "editor-selection-bar.js"),
+    "timeline.js": ("timeline-scrubber.js",),
     "selection.js": ("library-pick.js",),
-    "dashboard.js": ("dash-day.js", "dash-night.js", "dash-orphans.js", "app-features.js", "dash-art.js"),
-    "navigation.js": ("load-failed.js",),
+    "dashboard.js": ("dash-day.js", "dash-night.js", "dash-orphans.js", "app-features.js", "dash-art.js", "dashboard-activity.js", "dashboard-focus.js", "dashboard-cards.js", "dashboard-widgets.js"),
+    "navigation.js": ("load-failed.js", "navigation-scroll.js", "navigation-tabs.js"),
     "settings-panes.js": ("app-features.js",),
     "chat-attach.js": ("chat-turn.js", "answer-kit.js", "chat-docs.js"),
     "chat-agent.js": ("chat-turn.js", "answer-kit.js"),
     "chat.js": ("chat-web.js", "chat-model-panel.js", "chat-progress.js", "model-spec.js", "chat-turn.js", "answer-kit.js", "web-panel.js"),
     "capture-ask.js": ("ask-compose.js", "answer-kit.js", "citation-peek.js"),
     "agent-activity.js": ("answer-kit.js",),
-    "status.js": ("status-panels.js", "answer-kit.js", "status-tasks.js", "status-settings.js", "status-quick.js", "status-embedding.js", "status-ai-pill.js", "status-privacy.js"),
+    "status.js": ("status-panels.js", "answer-kit.js", "status-tasks.js", "status-settings.js", "status-quick.js", "status-embedding.js", "status-ai-pill.js", "status-privacy.js", "status-bar.js", "status-models.js"),
     "wiring.js": ("answer-kit.js",),
     "skills.js": ("answer-kit.js", "settings-controls.js"),
     "shell-reminders.js": ("scroll-row.js",),
-    "phone-shell.js": ("app-reset.js", "phone-gestures.js", "phone-settings-jump.js"),
+    "phone-shell.js": ("app-reset.js", "phone-gestures.js", "phone-settings-jump.js", "phone-dock-folding.js"),
     #: The board's two big files hand sections to `whiteboard-<topic>.js` pieces (L286); a test that means "the board's
     #: code" reads these names through `frontend_text`, so a section can move without an edit in 240 tests.
     "whiteboard.js": ("whiteboard-render-more.js", "whiteboard-boards.js", "whiteboard-handles.js", "whiteboard-items.js", "whiteboard-items-drag.js", "whiteboard-drag.js", "whiteboard-guides.js", "whiteboard-paint.js", "whiteboard-caps.js", "whiteboard-groups.js", "whiteboard-style.js", "whiteboard-tree.js", "whiteboard-gesture.js", "whiteboard-clipboard.js", "whiteboard-pointer.js", "whiteboard-pointer-more.js", "whiteboard-pan.js", "whiteboard-pan-more.js", "whiteboard-menus.js", "whiteboard-menus-keys.js", "whiteboard-toolsheet.js", "whiteboard-strokes.js", "whiteboard-instances.js", "whiteboard-export.js", "whiteboard-present.js", "whiteboard-frames.js", "whiteboard-comments.js", "whiteboard-locks.js", "whiteboard-search.js", "whiteboard-connectors.js", "whiteboard-arrange.js", "whiteboard-navigator.js", "whiteboard-sketch-text.js", "whiteboard-textedit.js", "whiteboard-ctxmenu.js", "whiteboard-place.js", "whiteboard-stacking.js", "whiteboard-bar.js", "whiteboard-undo.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js"),
@@ -117,11 +120,18 @@ MOVED_OUT = {
     "whiteboard-map.js": ("whiteboard-map-theme.js", "whiteboard-map-dialogs.js", "whiteboard-map-node.js", "whiteboard-map-link.js", "whiteboard-map-edit.js", "whiteboard-map-tidy.js", "whiteboard-map-radial.js", "whiteboard-map-strip.js", "whiteboard-map-waypoints.js", "whiteboard-map-marks.js", "whiteboard-map-edges.js", "whiteboard-map-notes.js", "whiteboard-map-look.js", "whiteboard-map-record.js"),
 }
 
+#: Pieces a big file's text ran before its own (library.js: the part above its largest function), so text order is load order.
+LOADS_BEFORE = {"library.js": ("library-doc-types.js", "library-render.js", "library-cards.js", "library-create-skills.js", "library-skills-docs.js", "library-docs-images.js", "library-ocr-reads.js", "library-ocr-regions.js", "library-ocr-pages.js", "library-ocr-workspace.js", "library-ocr-readers.js", "library-ocr-tools.js", "library-ocr-edit.js", "library-readings.js",), "phone-shell.js": ("phone-dock-folding.js",)}
+
 
 def with_pieces(name: str) -> str:
     """A boot script's text plus the lazy files its code moved into."""
-    parts = [unwrapped((JS_DIR / name).read_text(encoding="utf-8"))]
-    parts += [unwrapped((JS_DIR / piece).read_text(encoding="utf-8")) for piece in MOVED_OUT.get(name, ())]
+    pieces = MOVED_OUT.get(name, ())
+    before = [p for p in pieces if p in LOADS_BEFORE.get(name, ())]
+    after = [p for p in pieces if p not in before]
+    parts = [unwrapped((JS_DIR / piece).read_text(encoding="utf-8")) for piece in before]
+    parts.append(unwrapped((JS_DIR / name).read_text(encoding="utf-8")))
+    parts += [unwrapped((JS_DIR / piece).read_text(encoding="utf-8")) for piece in after]
     return "\n".join(parts)
 
 

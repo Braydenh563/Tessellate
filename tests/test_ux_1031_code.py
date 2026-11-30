@@ -10,7 +10,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from tests import _js_scope
-from tests._app_js import documents_text, frontend_text, MOVED_OUT
+from tests._app_js import documents_text
+from tests._app_js import MOVED_OUT, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -68,13 +69,13 @@ def test_a_code_card_says_lines_and_type():
     docs = documents_text()
     # The rule and the type table live in library.js: the Library's list draws
     # before the editors load.
-    size = _text("frontend", "js", "library.js").split("function docSizeText(doc, withKind = false)", 1)[1].split("\n}\n", 1)[0]
+    size = frontend_text("library.js").split("function docSizeText(doc, withKind = false)", 1)[1].split("\n}\n", 1)[0]
     assert 'nounCount(doc.lines, "line")' in size and "!kind.previewable" in size and "kind.label" in size
     # The library card and the sidebar row say it by the one rule, and the
     # library waits for the type table (it can open before Documents does).
-    card = _text("frontend", "js", "library.js").split("A code file is its lines and its type", 1)[1].split("const when =", 1)[0]
+    card = frontend_text("library.js").split("A code file is its lines and its type", 1)[1].split("const when =", 1)[0]
     assert "docSizeText(doc, true)" in card
-    assert "await loadDocTypeTable()" in _text("frontend", "js", "library.js")
+    assert "await loadDocTypeTable()" in frontend_text("library.js")
     assert "docSizeText(doc)" in docs.split("doc-item-type", 1)[1]
 
 

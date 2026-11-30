@@ -26,11 +26,12 @@ from pathlib import Path
 import pytest
 from tests import _js_scope
 from tests._app_js import documents_text, index_html_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 PICKER = _js_scope.unwrapped((JS / "icon-picker.js").read_text(encoding="utf-8"))
-EDITOR = (JS / "editor.js").read_text(encoding="utf-8")
+EDITOR = frontend_text("editor.js")
 DOCS = documents_text()
 FEATURES = (JS / "app-features.js").read_text(encoding="utf-8")
 INDEX = index_html_text()
@@ -131,7 +132,7 @@ def test_each_panel_is_a_markdown_action_the_toolbars_and_menus_press():
 
 def test_the_documents_insert_menu_lists_every_panel():
     # Insert opens the "/" menu (DX6), so every panel is a row of that catalogue.
-    rows = (JS / "editor.js").read_text(encoding="utf-8")
+    rows = frontend_text("editor.js")
     rows = rows[rows.index("function editorBlockRows") : rows.index("function editorBackOverTrail")]
     for row in ('id: "emoji"', 'id: "symbol"', 'id: "equation"', "id: `tool-${tool.id}`"):
         assert row in rows, f"the slash catalogue lacks {row}"

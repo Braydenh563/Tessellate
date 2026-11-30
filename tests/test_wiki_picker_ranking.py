@@ -21,13 +21,13 @@ import shutil
 import subprocess
 
 import pytest
-from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
 def _run(entries: list[dict], query: str) -> list[str]:
-    source = (JS_DIR / "editor.js").read_text(encoding="utf-8")
+    source = frontend_text("editor.js")
     match = re.search(r"^function editorLinkMatches\(needle\) \{.*?^\}", source, re.S | re.M)
     assert match, "editorLinkMatches is gone"
     script = f"""

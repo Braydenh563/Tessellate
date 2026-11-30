@@ -82,6 +82,39 @@ below). Versioning is `0.x` while the app stabilises.
 - Internal (L-world-class-914): core/overlay/engine.py 2909 to 1793 lines; the hang, command and warp groups move to engine_hang.py, engine_commands.py and engine_warp.py (mixins of Engine).
 - Internal (L-world-class-914): help_topics_more.py 3165 to 1813 lines; its front entries and canvas block move whole to help_topics_more_front.py and help_topics_more_canvas.py, same Guide text and order.
 - L-world-class-914 (JS lane 2): whiteboard-map.js (6549 to 1545 lines), documents-code.js (6022 to 1706), graph.js (5799 to 1492), atlas.js (4456 to 1717), whiteboard.js (3978 to 1908) and documents-prose.js (3604 to 1418) are split into sibling files of 800 lines or fewer, loaded right after the original; caps lowered, tests re-pointed with the same assertions.
+- Frontend size (L-world-class-914): dock folding moved out of phone-shell.js into phone-dock-folding.js (289 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): model status and offline gate moved out of status.js into status-models.js (412 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): status bar and chat mode moved out of status.js into status-bar.js (409 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): timeline scrubber and window moved out of timeline.js into timeline-scrubber.js (787 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): tab switching and skeletons moved out of navigation.js into navigation-tabs.js (485 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): notes sub-tabs and scroll-to-top moved out of navigation.js into navigation-scroll.js (451 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): editor selection bar moved out of editor.js into editor-selection-bar.js (538 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): editor code scanners and inline AI moved out of editor.js into editor-inline-ai.js (558 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): notes list view modes moved out of notes-list.js into notes-list-view.js (644 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): notes list paging and loading moved out of notes-list.js into notes-list-load.js (663 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): dashboard widget layout moved out of dashboard.js into dashboard-widgets.js (639 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): dashboard stats and list widgets moved out of dashboard.js into dashboard-cards.js (699 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): dashboard random note and focus timer moved out of dashboard.js into dashboard-focus.js (631 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): dashboard activity widgets moved out of dashboard.js into dashboard-activity.js (671 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): library.js is 1,887 lines (13,583 before) after 18 pieces moved to library-*.js; tests that read library.js by name read its pieces too, and the image-error listener moved from app.js to media.js to keep app.js under its gzip cap.
+- Frontend size (L-world-class-914): the file reading summary moved out of library.js into library-readings.js (189 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): OCR editing moved out of library.js into library-ocr-edit.js (789 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): OCR tools moved out of library.js into library-ocr-tools.js (254 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): OCR readers moved out of library.js into library-ocr-readers.js (794 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): the OCR workspace moved out of library.js into library-ocr-workspace.js (770 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): OCR page loading moved out of library.js into library-ocr-pages.js (715 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): OCR regions moved out of library.js into library-ocr-regions.js (730 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): OCR read tracking moved out of library.js into library-ocr-reads.js (419 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): the documents render and images poll moved out of library.js into library-docs-images.js (784 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): the skills dashboard and document state moved out of library.js into library-skills-docs.js (741 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): the create picker and skill cards moved out of library.js into library-create-skills.js (758 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): the card and its sizes moved out of library.js into library-cards.js (713 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): the list render and its actions moved out of library.js into library-render.js (770 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): the document type table moved out of library.js into library-doc-types.js (747 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): the select bars moved out of library.js into library-selectbars.js (792 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): the bookmark groups moved out of library.js into library-link-groups.js (497 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): the Contents view, part one moved out of library.js into library-contents.js (782 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): the Contents view, part two moved out of library.js into library-contents-more.js (452 lines), loaded right after it; behaviour unchanged.
 - Closed L-world-class-915: the route modules hold no ORM calls (cap 0 since L-world-class-918, 7ca009e5).
 - Chat: "tell me a joke about cats" (a subject no note holds) now says "I have no joke about cats." before the app's own joke; a saved joke is told as before.
 - Chat: "what alarms do i have set" lists the reminders (the app's alarm is an ordinary reminder).

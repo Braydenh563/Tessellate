@@ -573,8 +573,8 @@ def test_the_icon_is_reachable_by_key_palette_slot_and_phone_row():
     assert 'lanPanel: { keys: "Alt+L"' in wiring and "lanPanel: () => openLanPanel()," in wiring
     assert 'chord: "lanPanel", act: () => openLanPanel()' in (_js("settings-panes.js") + _js("app-features.js"))
     assert 'key: "lan",' in _js("settings-controls.js").split("const STATUS_SLOTS", 1)[1].split("];", 1)[0]
-    assert '{ id: "status-lan", label: "ph:wifi-high Other devices" }' in _js("phone-shell.js")
-    assert "function openLanPanel()" in _js("status.js")
+    assert '{ id: "status-lan", label: "ph:wifi-high Other devices" }' in frontend_text("phone-shell.js")
+    assert "function openLanPanel()" in frontend_text("status.js")
 
 
 def test_settings_lists_untrusted_networks_with_trust_and_forget():

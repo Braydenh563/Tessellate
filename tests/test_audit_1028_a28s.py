@@ -103,6 +103,6 @@ def test_s92_a_loaded_or_filtered_list_says_its_count_through_the_one_live_regio
     `announce` (the page's `#live-region`), not a region each."""
     text = app_js_text()
     assert 'announce(`${scope}: ${nounCount(visible.length, "note")}`, { settle: 600, once: true })' in text
-    assert 'announce(`Library: ${nounCount(items.length, "item")}`, { settle: 600, once: true })' in _js("library.js")
+    assert 'announce(`Library: ${nounCount(items.length, "item")}`, { settle: 600, once: true })' in frontend_text("library.js")
     head = _between(text, "function announce(message,", "// Jump to an entry")
     assert "settle" in head and "once" in head

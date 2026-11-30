@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -131,13 +132,19 @@ EXPECTED = {
         '"No words found in that file. One word per line."',
         '"The dictionary is empty, so there is nothing to export."',
     ],
-    'library.js': [
+    'library-render.js': [
         '"A note can\'t be linked to itself."',
+    ],
+    'library-ocr-edit.js': [
         'chosen.said',
         '"There is nothing to ask about yet. Read the page first."',
         '"There is nothing to copy yet."',
         '"There is nothing to save yet."',
+    ],
+    'library.js': [
         'updated.message || (image._isImage ? "No description was written. Check that a vision model is running in Settings, Models." : "No description was written. Check a model is running in Settings, Models.")',
+    ],
+    'library-contents.js': [
         '"A bookmark needs a URL."',
     ],
     'lightbox-actions.js': [
@@ -248,7 +255,7 @@ EXPECTED = {
 
 #: Rule 4 (2026-10-10): situations the app expects, moved here from FAULTS.
 EXPECTED_RULE4 = {'settings-wiring.js': ['body.warning'], 'attachment-actions.js': ['"That upload is no longer in the Library; it may have been deleted."',
-        '"That file is no longer in the Library; it may have been deleted."'], 'documents-code-format.js': ['"Formatting needs the code editor, which has not loaded."'], 'whiteboard-library.js': ['"That icon is not in the library\'s set."'], 'documents-suggest.js': ['"The chat isn\'t available right now."'], 'library.js': ['"The chat isn\'t available right now."'], 'documents-prose-suggest.js': ['`Reading stopped: ${event.error || "the voice did not answer"}.`']}
+        '"That file is no longer in the Library; it may have been deleted."'], 'documents-code-format.js': ['"Formatting needs the code editor, which has not loaded."'], 'whiteboard-library.js': ['"That icon is not in the library\'s set."'], 'documents-suggest.js': ['"The chat isn\'t available right now."'], 'library-ocr-edit.js': ['"The chat isn\'t available right now."'], 'documents-prose-suggest.js': ['`Reading stopped: ${event.error || "the voice did not answer"}.`']}
 for _name, _messages in EXPECTED_RULE4.items():
     EXPECTED.setdefault(_name, []).extend(_messages)
 
@@ -327,12 +334,20 @@ FAULTS = {
         '"The pins were not saved."': 'the selection bar\'s Pin or Unpin write failed: the pins shown are not the pins kept',
         '`The topics were not changed: ${e?.message || e}`': 'a topic merge, removal or reset request failed: the grouping shown is not the grouping kept',
     },
-    'library.js': {
+    'library-contents-more.js': {
         '`The topic was not renamed: ${e?.message || e}.`': 'the rename request failed: the name shown is not the name kept',
+    },
+    'library-create-skills.js': {
         '`${nounCount(failed, "item")} couldn\'t be restored.`': 'a bulk restore partly failed',
         '`${nounCount(failed, "item")} couldn\'t be deleted.`': 'a bulk delete partly failed',
+    },
+    'library-docs-images.js': {
         '`${nounCount(failed, "document")} couldn\'t be deleted.`': 'a bulk delete partly failed',
+    },
+    'library-ocr-regions.js': {
         '"That region couldn\'t be cut out of the page."': 'cutting the region out of the page image failed',
+    },
+    'library-selectbars.js': {
         '`${nounCount(failed, "board")} couldn\'t be deleted.`': 'a bulk delete partly failed',
         '`${nounCount(failed, "bookmark")} couldn\'t be deleted.`': 'a bulk delete partly failed',
     },
@@ -400,7 +415,7 @@ DYNAMIC = {
     "settings-packages.js": {'result.failed ? true : result.started ? false : "info"', 'result.failed ? true : result.removed ? false : "info"'},
     "suggestions-inbox.js": {"linked < sure.length"},  # a partial link run
     "whiteboard-clipboard.js": {"Boolean(left)"},  # a clear that left items behind
-    "library.js": {'described?.caption ? false : "info"'},  # no caption written is plain
+    'library-ocr-edit.js': {'described?.caption ? false : "info"'},
 }
 
 
@@ -536,7 +551,7 @@ def test_a_computed_flag_is_one_of_the_known_ones():
 def test_report_this_has_one_home_and_the_helper_gates_it():
     homes = [p.name for p in JS.glob("*.js") if '"Report this"' in p.read_text(encoding="utf-8")]
     assert homes == ["status.js"], homes
-    status = (JS / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     body = status[status.index("function toast(") : status.index("\n}\n", status.index("function toast(")) + 3]
     # "info" and a refused (4xx) message both downgrade to a plain, mute-proof toast
     # before the error branch that adds the button.
@@ -557,7 +572,7 @@ LOGS_ACTION_CAP = 0
 
 
 def test_every_error_toast_offers_one_action():
-    status = (JS / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     body = status[status.index("function toast(") : status.index("\n}\n", status.index("function toast(")) + 3]
     assert 'action || ["Open the logs", () => openSettingsModal("logs")]' in body, (
         "an error toast without a caller's action must get Open the logs"
@@ -590,7 +605,7 @@ def test_api_retries_a_network_failure_of_a_read_before_saying_so():
 def test_toast_retry_is_the_try_again_action():
     """L633: `{ retry: fn }` is `{ action: ["Try again", fn] }` for a failed read or reload;
     an explicit action wins, and a plain toast ignores it."""
-    status = (JS / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     body = status[status.index("function toast(") : status.index("\n}\n", status.index("function toast(")) + 3]
     assert 'retry, action = retry && ["Try again", retry] }' in body
 

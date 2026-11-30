@@ -344,7 +344,7 @@ def _node(prelude: str, expr: str, tmp_path: Path | None = None):
 
 
 # Row 1045: a tag-named topic's chip repeated the tag chip beside it.
-NOTES_LIST = (JS / "notes-list.js").read_text(encoding="utf-8")
+NOTES_LIST = frontend_text("notes-list.js")
 
 
 def test_topic_chip_is_left_off_when_a_tag_says_the_same():
@@ -551,7 +551,7 @@ async function run(second) {
 
 # Row 1068: Live Text stayed on the single-page stage, so the scroll layout had none.
 def test_live_text_follows_the_page_into_the_scroll_layout():
-    lib = (JS / "library.js").read_text(encoding="utf-8")
+    lib = frontend_text("library.js")
     mover = _fn(lib, "ocrMoveOverlays")
     prelude = """
 const made = {};
@@ -766,7 +766,7 @@ const D = global.docx;
     done = subprocess.run([shutil.which("node") or "node", str(path)], capture_output=True, text=True, timeout=120, check=False)
     assert done.returncode == 0, done.stderr[-2000:]
     assert json.loads(done.stdout) == {"ins": True, "del": True, "plain": False, "junk": False}
-    lib = (JS / "library.js").read_text(encoding="utf-8")
+    lib = frontend_text("library.js")
     assert '!(await docWordHasRevisions(file))' in lib
 
 
@@ -827,7 +827,7 @@ def test_the_dashboard_question_line_shows_the_plain_words():
 
 # Row 1119: the "/" menu's Flowchart inserts a starter the Live view draws.
 def test_the_flowchart_starter_is_one_the_live_view_can_draw(tmp_path):
-    editor = (JS / "editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     row = re.search(r'add\(\{ id: "flowchart".*?run: \(t\) => editorBlock\(t, "```mermaid\\n(.*?)\\n```"', editor)
     assert row, "the Flowchart row has moved"
     docs = documents_text()
@@ -919,7 +919,7 @@ def test_a_documents_slash_templates_are_the_gallerys_writing_and_planning_set()
     and the rest. A document's group now comes from DOC_TEMPLATES, code
     templates left out (they make their own document type), and the note
     built-ins give way there; the person's own templates still come first."""
-    editor = (Path(__file__).resolve().parents[1] / "frontend/js/editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     start = editor.index("function editorCommands(context)")
     body = editor[start : editor.index("\n}\n", start)]
     assert 'context === "document" && typeof DOC_TEMPLATES !== "undefined" ? [] : builtin' in body

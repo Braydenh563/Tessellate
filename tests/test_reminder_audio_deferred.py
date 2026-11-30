@@ -16,11 +16,11 @@ from __future__ import annotations
 
 import re
 
-from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 
 
 def _prime_function() -> str:
-    text = (JS_DIR / "status.js").read_text(encoding="utf-8")
+    text = frontend_text("status.js")
     start = text.index("function primeReminderAudio()")
     return text[start : text.index("\nfunction playReminderChime", start)]
 
@@ -34,7 +34,7 @@ def test_the_context_is_built_in_a_deferred_callback_not_in_the_gesture():
 
 
 def test_the_gesture_listeners_stay_on_until_the_context_is_running():
-    text = (JS_DIR / "status.js").read_text(encoding="utf-8")
+    text = frontend_text("status.js")
     listeners = re.findall(r'document\.addEventListener\("(?:pointerdown|keydown)", primeReminderAudio, (\{[^}]*\})', text)
     assert len(listeners) == 2
     assert all("once" not in options for options in listeners), listeners
@@ -51,7 +51,7 @@ def test_the_gesture_listeners_stay_on_until_the_context_is_running():
 
 
 def _status() -> str:
-    return (JS_DIR / "status.js").read_text(encoding="utf-8")
+    return frontend_text("status.js")
 
 
 def test_the_context_is_built_only_when_a_reminder_is_near():

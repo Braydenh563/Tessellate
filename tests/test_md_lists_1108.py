@@ -21,10 +21,10 @@ from pathlib import Path
 from tests._js_scope import unwrapped
 
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKDOWN_JS = ROOT / "frontend" / "js" / "markdown.js"
-NAVIGATION_JS = ROOT / "frontend" / "js" / "navigation.js"
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
@@ -114,7 +114,7 @@ def test_what_is_not_a_marker_stays_text(r):
 
 
 def test_the_renderer_reads_every_line_through_the_one_parser():
-    nav = NAVIGATION_JS.read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     assert "const entry = at(line);" in nav and "mdList.item(l, list" in nav
     #: The old pair of regexes is gone: one parser, not two beside each other.
     assert "line.match(/^\\s*[-*+]\\s+(.*)$/)" not in nav

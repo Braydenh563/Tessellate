@@ -174,7 +174,7 @@ ALLOWED: dict[str, list[tuple[str, str]]] = {
     "frontend/index.html": [
         ("⋯ menu", "help prose naming the kebab control, which is a word here, not an icon"),
     ],
-    "frontend/js/library.js": [
+    "frontend/js/library-render.js": [
         ("⋯ menu", "help prose naming the kebab control, which is a word here, not an icon"),
     ],
 }

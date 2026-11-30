@@ -7,9 +7,9 @@ Today button and on reopening)."""
 from __future__ import annotations
 
 import re
-from pathlib import Path
+from tests._app_js import frontend_text
 
-JS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "timeline.js").read_text(encoding="utf-8")
+JS = frontend_text("timeline.js")
 
 
 def test_today_is_scrolled_to_the_top_even_in_a_short_feed() -> None:

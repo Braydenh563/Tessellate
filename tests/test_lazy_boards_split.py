@@ -147,7 +147,7 @@ def test_the_detector_sees_a_bare_call_and_not_its_guards(monkeypatch):
 #: Every entry path P1 to P19 of dec-1111-d2.md that goes through an `ensureModule("boards")`
 #: rather than a stand-in: file to the least number of doors it keeps.
 DOORS = {
-    "library.js": 2,          # Create menu: New board, New mind map
+    "library-create-skills.js": 2,  # Create menu: New board, New mind map
     "navigation.js": 1,       # the dashboard's New board action
     "reveal-targets.js": 2,   # revealBoard, revealBoardsGallery (Help "show me")
     "search.js": 2,           # Find anything: a board or a map result

@@ -2,9 +2,9 @@
 button once saved an empty list that read as "never chosen")."""
 
 import re
-from pathlib import Path
+from tests._app_js import frontend_text
 
-JS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+JS = frontend_text("dashboard.js")
 
 
 def test_every_default_wide_widget_is_a_real_widget_shown_by_default():

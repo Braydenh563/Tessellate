@@ -14,6 +14,7 @@ from pathlib import Path
 from tessellate.ai import help_topics_more
 from tests._js_scope import unwrapped
 from tests._app_js import index_html_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -83,7 +84,7 @@ def test_the_guide_explains_private_spaces():
 def test_a_private_reminder_is_announced_by_its_notice():
     """Round 2: the browser's notification, toast and centre say "A private
     reminder" (the server's `notice`), never the words."""
-    status = (JS / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     assert ".map((r) => ({ ...r, ...r.notice }))" in status
 
 

@@ -5,6 +5,7 @@ from pathlib import Path
 from tests._js_scope import unwrapped
 
 from tests._app_js import documents_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -68,8 +69,8 @@ def test_untouched_drop_is_limited_to_documents_made_this_session():
 
 
 def test_web_row_always_toggles_and_button_title_says_what_a_click_does():
-    assert "afterPress(() => toggleWebSearch())" in _js("editor.js")
-    assert 'press("web-search-toggle")' not in _js("editor.js")
+    assert "afterPress(() => toggleWebSearch())" in frontend_text("editor.js")
+    assert 'press("web-search-toggle")' not in frontend_text("editor.js")
     wiring = _js("wiring.js")
     assert "toggleWebSearch({ openFirst: true })" in wiring
     assert "if (openFirst && prefsCache?.web_search_enabled" in wiring

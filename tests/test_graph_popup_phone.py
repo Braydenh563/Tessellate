@@ -11,7 +11,7 @@ room (Open, Focus, Pin, Link), two on a phone. DOM behaviour is measured by
 
 import re
 from pathlib import Path
-from tests._app_js import with_pieces
+from tests._app_js import frontend_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 GRAPH = with_pieces("graph.js")
@@ -58,7 +58,7 @@ def test_the_fab_does_not_float_over_the_panels_kebab() -> None:
 def test_a_sheet_never_lands_focus_on_a_select_under_touch() -> None:
     """INBOX 885: tapping the graph's settings button opened the Layout
     dropdown by itself, because `openSheet` focused the first `select`."""
-    shell = (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
+    shell = frontend_text("phone-shell.js")
     start = shell.index("function openSheet(")
     body = shell[start : shell.index("\n}\n", start)]
     assert '(hover: none), (pointer: coarse)' in body

@@ -16,7 +16,8 @@ from pathlib import Path
 
 import pytest
 
-from tests._app_js import documents_text, with_pieces
+from tests._app_js import documents_text
+from tests._app_js import frontend_text, with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -113,7 +114,7 @@ console.log(JSON.stringify(out));
     assert got["wholeReads"] <= got["mayRead"] < 400, got
 
 
-EDITOR = (JS / "editor.js").read_text(encoding="utf-8")
+EDITOR = frontend_text("editor.js")
 
 #: The scan as it was before the caret's line bounded it: the reference the
 #: bounded one must agree with.

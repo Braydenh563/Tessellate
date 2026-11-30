@@ -20,6 +20,7 @@ from tests._js_scope import unwrapped
 
 from tests._app_js import app_js_text
 from tests._css_paths import css_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -132,7 +133,7 @@ OPENERS = {
     "ask-compose.js": ['go: { open: "doc", id: doc.id }'],
     "wiring.js": ['go: { open: "conversation", id: fork.id }'],
     "palette.js": ['go: { open: "conversation", id: conversation.id }'],
-    "library.js": ['go: { open: "doc", id: made[0].id }'],
+    "library-skills-docs.js": ['go: { open: "doc", id: made[0].id }'],
     "chat-docs.js": ['go: { tab: "library", media: "files" }'],
     "lightbox-view.js": ['go: { tab: "library" }'],
     "attach-to.js": ['go: { open: "board", id }', 'go: { open: "doc", id: Number(id) }'],
@@ -261,7 +262,7 @@ def test_a_toast_holds_while_pointed_at_or_focused():
     """Audit 1028 S19 (WCAG 2.2.1): toasts left on a fixed timer, even under
     the pointer or with focus on their button. Measured in the browser by a
     one-off sweep (its numbers are in the CHANGELOG line)."""
-    status = (JS / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     start = status.index("function toastHold(")
     body = status[start: status.index("\n}\n", start)]
     assert "clearTimeout(note.toastTimer)" in body

@@ -6,12 +6,13 @@ that path may name a settings.js binding unguarded."""
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def test_the_emblem_does_not_reach_for_settings_js_names():
-    source = (JS / "phone-shell.js").read_text(encoding="utf-8")
+    source = frontend_text("phone-shell.js")
     body = source[source.index("function renderEmblem") :]
     body = body[: body.index("\nfunction ", 10)]
     code = re.sub(r"^\s*//.*$", "", body, flags=re.M)

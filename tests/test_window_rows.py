@@ -20,6 +20,7 @@ import subprocess
 import pytest
 from tests._app_js import JS_DIR
 from tests import _js_scope
+from tests._app_js import frontend_text
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -214,7 +215,7 @@ process.stdout.write(JSON.stringify({ tags: [...new Set(shells(list).map((k) => 
 
 def test_the_timeline_table_paints_through_the_window():
     """L491: `paintTimelineTable` adds its sorted rows to a window, not every row built."""
-    js = (JS_DIR / "timeline.js").read_text(encoding="utf-8")
+    js = frontend_text("timeline.js")
     paint = js[js.index("function paintTimelineTable(") :]
     paint = paint[: paint.index("\n}\n")]
     assert "win.add($(\"timeline-table-body\")" in paint or "win.add(body" in paint

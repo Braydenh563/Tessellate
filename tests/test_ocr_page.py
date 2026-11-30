@@ -11,6 +11,7 @@ from tessellate.api import routes_files, routes_tasks
 from tessellate.api import routes_files_ocr as files_service  # the OCR read moved there (K24)
 from tessellate.api.routes_files_readings import MAX_RANGE_PAGES, _parse_page_spec  # moved with their routes (K24)
 from tessellate.core import pdfpages
+from tests._app_js import frontend_text
 
 
 # Reading a PDF by page range: the range parser (the read itself loops over the single-page reader).
@@ -407,7 +408,7 @@ def test_stop_in_the_activity_panel_shows_the_pages_read_so_far_at_once():
     panel = (js / "activity-panel.js").read_text(encoding="utf-8")
     assert 'new CustomEvent("activity-stopped", { detail: { id, kind } })' in panel
     assert "stopActivityJob(job.id, job.kind)" in panel
-    library = (js / "library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     assert 'addEventListener("activity-stopped"' in library
     handler = library[library.index('addEventListener("activity-stopped"') :][:900]
     assert 'kind !== "ocr-range"' in handler and "/page-reads" in handler and "ocrShowReadPages" in handler

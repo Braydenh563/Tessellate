@@ -109,6 +109,6 @@ def test_numbered_item_takes_its_place_when_the_level_changes(tmp_path):
 
 def test_leaving_a_tab_bins_an_untouched_document():
     """dog3d-1026: a document made by a keystroke and emptied again stayed in the list."""
-    src = (ROOT / "frontend" / "js" / "navigation.js").read_text()
+    src = frontend_text("navigation.js")
     leave = src[src.index("async function confirmLeavingUnsavedWork") :][:2400]
     assert leave.count("await docDropIfUntouched();") == 2

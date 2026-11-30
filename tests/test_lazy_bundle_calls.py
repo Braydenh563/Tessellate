@@ -40,6 +40,7 @@ import re
 import sys
 from pathlib import Path
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
@@ -516,9 +517,17 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "lan-watch.js:lanEmptyRow": "lanDrawPanel's only caller is the panel's opener, which awaits ensureModule(\"settingsControls\") (line 289) before it draws",
     "lan-watch.js:lanNetworkRows": "lanDrawPanel's only caller is the panel's opener, which awaits ensureModule(\"settingsControls\") (line 289) before it draws",
     "lan-watch.js:lanSwitch": "lanDrawPanel's only caller is the panel's opener, which awaits ensureModule(\"settingsControls\") (line 289) before it draws",
+    "space-swap.js:libraryDocsAll": "behind the `typeof libraryItems` return above: the Library bundle loads whole, so these names exist whenever libraryItems does (L-world-class-914 moved them into sibling files)",
+    "space-swap.js:libraryImagesCache": "behind the `typeof libraryItems` return above: the Library bundle loads whole, so these names exist whenever libraryItems does (L-world-class-914 moved them into sibling files)",
+    "space-swap.js:bookmarksCache": "behind the `typeof libraryItems` return above: the Library bundle loads whole, so these names exist whenever libraryItems does (L-world-class-914 moved them into sibling files)",
+    "space-swap.js:ocrSiblingCache": "behind the `typeof libraryItems` return above: the Library bundle loads whole, so these names exist whenever libraryItems does (L-world-class-914 moved them into sibling files)",
+    "space-swap.js:libraryDocsSelection": "behind the `typeof libraryItems` return above: the Library bundle loads whole, so these names exist whenever libraryItems does (L-world-class-914 moved them into sibling files)",
+    "space-swap.js:libraryMediaSelection": "behind the `typeof libraryItems` return above: the Library bundle loads whole, so these names exist whenever libraryItems does (L-world-class-914 moved them into sibling files)",
+    "space-swap.js:libraryBoardsSelection": "behind the `typeof libraryItems` return above: the Library bundle loads whole, so these names exist whenever libraryItems does (L-world-class-914 moved them into sibling files)",
+    "space-swap.js:libraryLinksSelection": "behind the `typeof libraryItems` return above: the Library bundle loads whole, so these names exist whenever libraryItems does (L-world-class-914 moved them into sibling files)",
     "lan-watch.js:lanTrustNetwork": "lanDrawPanel's only caller is the panel's opener, which awaits ensureModule(\"settingsControls\") (line 289) before it draws",
     "lan-watch.js:renderLanAddresses": "lanDrawPanel's only caller is the panel's opener, which awaits ensureModule(\"settingsControls\") (line 289) before it draws",
-    "library.js:showTopicInGraph": "after `await switchTab(\"graph\")`, which fetches the graph bundle first",
+    "library-contents-more.js:showTopicInGraph": "after `await switchTab(\"graph\")`, which fetches the graph bundle first",
     "lightbox-view.js:loadLibrary": "typeof-guarded refresh of the Library's list: skipping is right when it was never opened, and opening it loads and renders it (lazy-entries.js rule 2)",
     "lightbox-view.js:renderLibrary": "typeof-guarded refresh of the Library's list: skipping is right when it was never opened, and opening it loads and renders it (lazy-entries.js rule 2)",
     "lightbox-view.js:renderLibraryImagesGallery": "typeof-guarded refresh of the Library's list: skipping is right when it was never opened, and opening it loads and renders it (lazy-entries.js rule 2)",
@@ -696,7 +705,7 @@ def test_a_boot_listener_cannot_reach_a_lazy_function_before_its_bundle():
 
     The second is the general fix and this test holds it in place too.
     """
-    nav = (FRONTEND / "js" / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     assert "lazyPage.inert = true" in nav and "lazyPage.inert = false" in nav, (
         "switchTab no longer keeps a lazy tab's page inert while its bundle loads; "
         "every control drawn on that page is then live before its code exists"

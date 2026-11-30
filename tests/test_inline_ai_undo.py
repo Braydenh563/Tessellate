@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import re
-from pathlib import Path
+from tests._app_js import frontend_text
 
-EDITOR = Path(__file__).resolve().parents[1] / "frontend" / "js" / "editor.js"
 
 
 def _body(name: str) -> str:
-    text = EDITOR.read_text(encoding="utf-8")
+    text = frontend_text("editor.js")
     start = re.search(rf"^(?:async\s+)?function\s+{name}\(", text, re.M).start()
     nxt = re.search(r"^(?:async\s+)?function\s", text[start + 10:], re.M)
     return text[start : start + 10 + nxt.start()] if nxt else text[start:]

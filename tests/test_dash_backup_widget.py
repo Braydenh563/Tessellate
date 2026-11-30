@@ -9,10 +9,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 DAY = (ROOT / "frontend" / "js" / "dash-day.js").read_text(encoding="utf-8")
-DASH = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+DASH = frontend_text("dashboard.js")
 ENTRIES = (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
 
 NOW = "2026-11-14T12:00:00+00:00"

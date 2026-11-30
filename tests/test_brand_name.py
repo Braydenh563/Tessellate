@@ -16,6 +16,7 @@ from __future__ import annotations
 import importlib.util
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location("rebrand", ROOT / "scripts" / "rebrand.py")
@@ -101,7 +102,7 @@ def test_a_copy_started_before_the_rename_is_recognised():
 
 
 def test_the_ocr_browser_keys_are_tessellate_and_the_old_ones_move_once():
-    text = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    text = frontend_text("library.js")
     assert 'OCR_VIEW_KEY = "tessellate.ocr.view"' in text
     assert 'OCR_READER_KEY = "tessellate.ocr.reader"' in text
     assert "prefs.remove(`memorymap.ocr.${name}`)" in text

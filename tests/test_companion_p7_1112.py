@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
@@ -117,7 +118,7 @@ def test_crossing_the_next_round_number_cheers_once_and_says_the_count() -> None
 def test_the_milestone_is_a_reaction_row_with_its_own_cool_down_and_the_dashboard_passes_the_count() -> None:
     assert re.search(r"milestone: \{ cool: 60 \* 60 \* 1000, ms: 2400 \}", AV)
     assert 'kind === "streak" || kind === "milestone"' in AV
-    dash = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     assert "nameMarkBuddyStreak(streak, stats.total_entries)" in dash
 
 
