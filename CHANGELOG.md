@@ -6,7 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
-- Atlas: the lower body bends from the join instead of shearing there, and follows a pose's spring on a 16ms tick (posed 0.8-1.2px to 0.2-0.4px; an act's start 2.3-5.5px to at most 0.6px, one 1.3px sit frame left).
+- Atlas: the dress's top is drawn again in the body's layer and turns with the torso on its own timeline; the JS bend follow and its observer are gone (join step at most 0.15px feminine, 0.04 masculine at MAX 0.5, 5 sweeps; was 0.8-1.3px).
 - Atlas: the lower body meets the torso at its own width and no longer slides at the join (idle step 2.79px to 0.67-1.15px; posed states still up to 1.2px).
 - Documents at 768: a code file's bar keeps one row (its help is a row of the ⋯ menu under 820 of dock; 94px to 44px).
 - Settings on a phone: a stacked row's dropdown list is as wide as its options and opens under the field (Filing style 264px to 106px at 390).
