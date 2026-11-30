@@ -13612,8 +13612,8 @@ button.ghost.doc-template-choice.wb-template-choice {
   pointer-events: auto;
 }
 .doc-ref-row:is(:hover, :focus-within) > .outline-link {
-  mask-image: linear-gradient(to right, #000 calc(100% - 4.5rem), transparent calc(100% - 3.5rem));
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 4.5rem), transparent calc(100% - 3.5rem));
+  mask-image: linear-gradient(to right, black calc(100% - 4.5rem), transparent calc(100% - 3.5rem));
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 4.5rem), transparent calc(100% - 3.5rem));
 }
 .doc-ref-row .doc-ref-tools button {
   background: var(--surface-3);

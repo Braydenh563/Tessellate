@@ -1288,8 +1288,8 @@
 }
 .confirm-actions button.danger:hover,
 .confirm-actions button.danger:is(:focus-visible, :has(:focus-visible)) {
-  background: color-mix(in oklab, var(--error) 86%, #000);
-  border-color: color-mix(in oklab, var(--error) 86%, #000);
+  background: color-mix(in oklab, var(--error) 86%, black);
+  border-color: color-mix(in oklab, var(--error) 86%, black);
 }
 /* The picker is five short rows and one line of help, and `.modal-card`'s
    880px is for surfaces with columns; at that width the rows sat in the

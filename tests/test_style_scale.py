@@ -878,23 +878,25 @@ COLOUR_HOMES = {"00-tokens-shell.css", "05-sidebars-themes.css"}
 #: The literals still outside them, per file, as Brief 57 left them: a ratchet
 #: that only goes down. A file not named here may hold none.
 COLOUR_LITERALS_LEFT = {
+    #: 2026-11-30, L-ui-modernisation-227: 134 to 120. Counts set to what the
+    #: files hold (the allowance had 5 spare); `transparent` for a #0000, and
+    #: `black` in alpha-only masks and one darken-mix, where the hue is not a theme's.
     #: 2026-11-14, L-ui-modernisation-31: Library-only rules moved to
     #: library-lazy.css with their literals: 02 45 to 34, 06 23 to 9,
     #: library-lazy 31 to 32 (158 to 134 in all; one came from 05, a colour file).
-    "02-chat-graph.css": 34,
+    "02-chat-graph.css": 33,
     #: 08 dissolved (UI plan 13b, 2026-11-12): its 58 moved with their rules,
     #: 23 into the two colour files, 28 to the faces, five to 07 (the Ring room
     #: section), one each to 02 and 04.
     "characters-lazy.css": 28,
-    "07-whiteboard-misc.css": 5,
-    "library-lazy.css": 32,
-    "06-timeline-dialogs.css": 9,
+    "library-lazy.css": 29,
+    "06-timeline-dialogs.css": 7,
     "03-dashboard-widgets.css": 6,
     #: 10's component rules moved beside their components (UI plan 13b,
     #: decision 19): its nine went with them, all to 09's closing block, the
     #: rules that must load after every component file (10 9 to 0, 09 4 to 13).
     "09-editor.css": 13,
-    "04-chat-dock-appearance.css": 5,
+    "04-chat-dock-appearance.css": 2,
     #: Moved from 07-whiteboard-misc.css with the lightbox CSS (4668f1456): the
     #: HTML preview's white page ground, on purpose.
     "lightbox-lazy.css": 1,
