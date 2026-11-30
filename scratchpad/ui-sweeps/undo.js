@@ -354,6 +354,10 @@ async function touchSetting(page, key) {
 (async () => {
   const { browser, page } = await L.boot();
   await L.ensureSeed(page);
+  // The page read its lists before the seed went in by the API: on a fresh data
+  // dir the notes list was empty, the note editor never opened and only 20
+  // controls were seen (L-general-83). Loaded again, it shows what was seeded.
+  await L.reboot(page, await L.saveLocal(page));
   const total = { actions: 0, undoable: 0, redoable: 0, exposed: 0 };
   const rows = [];
   for (const surface of [...L.SURFACES, ...EXTRA]) {
