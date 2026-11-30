@@ -850,18 +850,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `appAddressHash` | frontend/js/router.js:94 |
-| `appAddressLabel` | frontend/js/router.js:106 |
-| `appLinkMenuItem` | frontend/js/router.js:87 |
-| `copyObjectAddress` | frontend/js/router.js:73 |
-| `routeEntry` | frontend/js/router.js:116 |
-| `routeHash` | frontend/js/router.js:39 |
-| `routeHashFor` | frontend/js/router.js:66 |
-| `routerGo` | frontend/js/router.js:205 |
-| `routerOnVisit` | frontend/js/router.js:183 |
-| `routerOpen` | frontend/js/router.js:217 |
-| `routerPaintTitle` | frontend/js/router.js:166 |
-| `routerRestore` | frontend/js/router.js:245 |
+| `appAddressHash` | frontend/js/router.js:95 |
+| `appAddressLabel` | frontend/js/router.js:107 |
+| `appLinkMenuItem` | frontend/js/router.js:88 |
+| `copyObjectAddress` | frontend/js/router.js:74 |
+| `routeEntry` | frontend/js/router.js:117 |
+| `routeHash` | frontend/js/router.js:40 |
+| `routeHashFor` | frontend/js/router.js:67 |
+| `routerGo` | frontend/js/router.js:206 |
+| `routerOnVisit` | frontend/js/router.js:184 |
+| `routerOpen` | frontend/js/router.js:218 |
+| `routerPaintTitle` | frontend/js/router.js:167 |
+| `routerRestore` | frontend/js/router.js:246 |
 
 ### frontend/js/settings-panes.js (27)
 

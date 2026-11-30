@@ -15,6 +15,7 @@ import re
 import time
 from datetime import timedelta
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from sqlalchemy import select
 
@@ -190,5 +191,5 @@ def test_the_view_is_a_notes_sub_tab_with_a_dock():
     assert 'data-dock-name="questions"' in INDEX
     nav = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
     assert re.search(r'NOTES_SECTIONS = \[[^\]]*"questions"', nav)
-    router = (ROOT / "frontend" / "js" / "router.js").read_text(encoding="utf-8")
+    router = unwrapped((ROOT / "frontend" / "js" / "router.js").read_text(encoding="utf-8"))
     assert re.search(r'ROUTE_NOTES_SECTIONS = \[[^\]]*"questions"', router)

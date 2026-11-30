@@ -113,7 +113,8 @@ TOP_LEVEL_LETS_CAP = 699
 #: reveal-targets, tag-manager, onboarding, utility-tools, entry-card, first-run and notes-rail-spy wrapped whole (L-world-class-921), 25 exports in all. Measured 6,186.
 #: companion-travel.js wrapped whole (L-world-class-921). Measured 6,159.
 #: whiteboard-templates.js wrapped whole (L-world-class-921). Measured 6,148.
-GLOBAL_NAMES_CAP = 6148
+#: router.js wrapped whole (L-world-class-921). Measured 6,138.
+GLOBAL_NAMES_CAP = 6138
 
 
 @functools.lru_cache(maxsize=None)

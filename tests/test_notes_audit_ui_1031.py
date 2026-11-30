@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 from tests import _js_scope
@@ -144,7 +145,7 @@ def test_a_missing_note_puts_the_address_back_and_clears_the_live_line():
 
 def test_the_bin_has_an_address_and_the_palette_opens_the_bin_itself():
     """N49: `#/library/bin`, the Bin kind chosen, and an Unlock command."""
-    assert 'bin: "library-bin"' in (JS / "router.js").read_text()
+    assert 'bin: "library-bin"' in unwrapped((JS / "router.js").read_text())
     reveal = (JS / "reveal-targets.js").read_text()
     block = reveal[reveal.index('"library-bin": {') :][:700]
     assert 'libraryKind = "archived"' in block and 'recordTabVisit("library", "library-bin")' in block
