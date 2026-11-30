@@ -15,11 +15,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 15 | 0 | 0 | 0 | 15 |
+| ui-modernisation | 0 | 16 | 0 | 0 | 0 | 16 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 170 | 54 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 185 | 57 | 0 | 70 | 372 |
+| all | 130 | 186 | 57 | 0 | 70 | 373 |
 
 ## graph
 
@@ -37,7 +37,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-218** `ui-modernisation` open, L: Settings body as per-pane templates: wire each pane from its own onSurface first, then split settings-body into one template per pane. From L-ui-modernisation-206 step 2. Evidence: settings-controls.js runs 539 $("id") lookups at load (:30 surfaceBuild), settings-wiring.js 150, settings.js 156: a per-pane surface is built whole by them
-- [ ] **L-ui-modernisation-225** `ui-modernisation` open, L: 13a stage B2: six deliberate layer changes, each its own INBOX entry (order 3), sweep and test. From /tmp/213-design.md. Evidence: design section 3 B2 items 1 to 6: toast 01:2973 2150 and 07:19009 2700; modal band 07:613 2000, 01:3292 2100; table full view 05:2773 2400; laser library:14359; lock 01:2182 50; phone-shell.js:1443 layer >= 1010
 - [ ] **L-ui-modernisation-227** `ui-modernisation` open, M: 13a colour literals: 134 left; mechanical where a literal equals an existing token in both themes, rest one row per file. From /tmp/213-design.md. Evidence: tests/test_style_scale.py COLOUR_LITERALS_LEFT sums to 134; characters-lazy 28 to face tokens in 05; lightbox-lazy 1 white page allowlisted; design section 5
 - [ ] **L-ui-modernisation-228** `ui-modernisation` open, S: 13c board circles and the last drop shadows: round tool buttons decision; lightbox shadow to --shadow-lg; allowlist the two drawn glows. From /tmp/213-design.md. Evidence: tests/test_style_scale.py CIRCLES_LEFT 1: .wb-tool-group button; DROP_SHADOWS_LEFT 3: .lightbox img 02:3124 (to --shadow-lg, pngpixel delta), library:9555 and :14374 (DRAWN_GLOWS allowlist)
 - [ ] **L-ui-modernisation-229** `ui-modernisation` open, S: 13a stage A remainder: fold the board chrome (20, 22) and declare the seven other --layer-* steps with their first reader. From /tmp/213-design.md. Evidence: A0: wb-format 25, wb-search-bar 26, wb-context 22, wb-map-strip 22, topbar 20 sit in the root context beside radial 23; board five (06:2528, 06:3011, 07:7018, 07:7322, 07:8749, whiteboard-map.js:6449) left literal; --layer-dock .. --layer-lock undeclared until read
@@ -51,6 +50,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-243** `ui-modernisation` open, S: !important residual 00-tokens-shell.css (1): Appearance border-style; needs a measured removal. From L-ui-modernisation-226. Evidence: 00-tokens-shell.css:902, 1 declaration; specificity: border-style on every field and panel must beat their border shorthands
 - [ ] **L-ui-modernisation-244** `ui-modernisation` open, S: !important residual 07-whiteboard-misc.css (5): composer and OCR find borders, native select size. From L-ui-modernisation-226. Evidence: 07-whiteboard-misc.css:2840,3606-3608,6049, 5 declarations; the borders answer the important at 00:902, the select size answers id rules for the visible control
 - [ ] **L-ui-modernisation-245** `ui-modernisation` open, M: !important residual characters-lazy.css (5): companion eyes, rigged arms, probe, tail pose. From L-ui-modernisation-226. Evidence: characters-lazy.css:1379,1464 (x2),1466,3026, 5 declarations; eyes translate and rig animation-name/transition may only beat an animation or inline rig write, unmeasured; tail pose animation none is a state rule
+- [ ] **L-ui-modernisation-251** `ui-modernisation` open, M: 13a B2 items 1, 2, 5 blocked by the token budget: they need --layer-menu (68: help/caret 66, escaped 67, pointer and HUD 68, toast menu+2 = 70) and --layer-lock (80: splash +1, chord guide -2, drag ghost -1) with --layer-over-modal re-based to 62 (find, tour -2..0; palette +1, confirm and lock prompt +2); two new tokens need two retired (single-use candidates are JS-set or test-pinned). From L-ui-modernisation-225 (B2 items 1, 2, 5). Evidence: tests/test_style_scale.py TOKEN_BUDGET 417 (declared 417, no slack); 00-tokens-shell.css:815-830; B2_PENDING 02-chat-graph..chord-guide
+- [ ] **L-ui-modernisation-252** `ui-modernisation` open, S: 13a B2: boot splash (3000) just above the lock needs lock + 1, beyond the +/-2 offset on one base unless --layer-lock is declared; drag ghost and grip in obj-drag.js stay literal until then. From L-ui-modernisation-225 (B2 item 5). Evidence: 00-tokens-shell.css:3508 boot-splash 3000; obj-drag.js:43,333
 
 ## timeline
 
