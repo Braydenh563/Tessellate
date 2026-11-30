@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 37, boot scripts 52, script files 474.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 38, boot scripts 53, script files 475.
 
 ## Frontend functions (9328)
 
@@ -793,29 +793,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `splitTableRow` | frontend/js/markdown.js:24 |
 | `wrapToggle` | frontend/js/markdown.js:819 |
 
-### frontend/js/navigation.js (57)
+### frontend/js/navigation.js (45)
 
 | Name | File:line |
 |---|---|
-| `aboveDockFab` | frontend/js/navigation.js:2514 |
 | `activeNotesSection` | frontend/js/navigation.js:2337 |
 | `arrowNavTarget` | frontend/js/navigation.js:219 |
 | `backgroundWriteFailed` | frontend/js/navigation.js:1870 |
 | `chatMidStream` | frontend/js/navigation.js:1802 |
 | `closeNavHistoryMenu` | frontend/js/navigation.js:931 |
 | `confirmLeavingUnsavedWork` | frontend/js/navigation.js:1832 |
-| `coversAFormPrimary` | frontend/js/navigation.js:2647 |
 | `entryLabel` | frontend/js/navigation.js:1029 |
-| `formPrimaryButtons` | frontend/js/navigation.js:2608 |
 | `goToTabHistory` | frontend/js/navigation.js:1120 |
 | `hasUnsavedWork` | frontend/js/navigation.js:1781 |
 | `hideClosedDockMenuLists` | frontend/js/navigation.js:1531 |
-| `initNotesSubtabs` | frontend/js/navigation.js:2404 |
-| `initScrollTopButton` | frontend/js/navigation.js:2667 |
 | `insideClosedDetails` | frontend/js/navigation.js:1594 |
 | `loadSurface` | frontend/js/navigation.js:1327 |
 | `mdAppLinkRow` | frontend/js/navigation.js:395 |
-| `measureSpacingPx` | frontend/js/navigation.js:2638 |
 | `menuOfOpener` | frontend/js/navigation.js:1616 |
 | `menuRowsOf` | frontend/js/navigation.js:1601 |
 | `mermaidSoon` | frontend/js/navigation.js:385 |
@@ -825,7 +819,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openSelectionScope` | frontend/js/navigation.js:332 |
 | `paintTabHistory` | frontend/js/navigation.js:978 |
 | `placeDockMenuInWindow` | frontend/js/navigation.js:1398 |
-| `positionScrollTopForNested` | frontend/js/navigation.js:2523 |
 | `recordTabVisit` | frontend/js/navigation.js:1066 |
 | `recordingLive` | frontend/js/navigation.js:1809 |
 | `renderMarkdown` | frontend/js/navigation.js:412 |
@@ -834,15 +827,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `restoreSettingsScroll` | frontend/js/navigation.js:1167 |
 | `revealTab` | frontend/js/navigation.js:837 |
 | `rowMenuAtEvent` | frontend/js/navigation.js:139 |
-| `scrollTopTargetEl` | frontend/js/navigation.js:2490 |
-| `scrollingPage` | frontend/js/navigation.js:2443 |
 | `showNotesSection` | frontend/js/navigation.js:2342 |
-| `spacingPx` | frontend/js/navigation.js:2631 |
 | `stepTabHistory` | frontend/js/navigation.js:1110 |
 | `stripMarkdownPreview` | frontend/js/navigation.js:2244 |
 | `surfaceRecovered` | frontend/js/navigation.js:1305 |
 | `switchTab` | frontend/js/navigation.js:1919 |
-| `syncScrollLock` | frontend/js/navigation.js:2809 |
 | `tabLabel` | frontend/js/navigation.js:1017 |
 | `tabPlaceholder` | frontend/js/navigation.js:2180 |
 | `tabSkeletonBar` | frontend/js/navigation.js:2161 |
@@ -853,7 +842,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `usageFlush` | frontend/js/navigation.js:1884 |
 | `watchDockMenuPlacement` | frontend/js/navigation.js:1460 |
 | `wireLongPress` | frontend/js/navigation.js:25 |
-| `zoomWheelDelta` | frontend/js/navigation.js:2827 |
+
+### frontend/js/navigation-scroll.js (12)
+
+| Name | File:line |
+|---|---|
+| `aboveDockFab` | frontend/js/navigation-scroll.js:114 |
+| `coversAFormPrimary` | frontend/js/navigation-scroll.js:247 |
+| `formPrimaryButtons` | frontend/js/navigation-scroll.js:208 |
+| `initNotesSubtabs` | frontend/js/navigation-scroll.js:4 |
+| `initScrollTopButton` | frontend/js/navigation-scroll.js:267 |
+| `measureSpacingPx` | frontend/js/navigation-scroll.js:238 |
+| `positionScrollTopForNested` | frontend/js/navigation-scroll.js:123 |
+| `scrollTopTargetEl` | frontend/js/navigation-scroll.js:90 |
+| `scrollingPage` | frontend/js/navigation-scroll.js:43 |
+| `spacingPx` | frontend/js/navigation-scroll.js:231 |
+| `syncScrollLock` | frontend/js/navigation-scroll.js:409 |
+| `zoomWheelDelta` | frontend/js/navigation-scroll.js:427 |
 
 ### frontend/js/router.js (12)
 

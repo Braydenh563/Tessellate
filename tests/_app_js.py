@@ -91,7 +91,7 @@ MOVED_OUT = {
     "editor.js": ("editor-inline-ai.js", "editor-selection-bar.js"),
     "selection.js": ("library-pick.js",),
     "dashboard.js": ("dash-day.js", "dash-night.js", "dash-orphans.js", "app-features.js", "dash-art.js", "dashboard-activity.js", "dashboard-focus.js", "dashboard-cards.js", "dashboard-widgets.js"),
-    "navigation.js": ("load-failed.js",),
+    "navigation.js": ("load-failed.js", "navigation-scroll.js"),
     "settings-panes.js": ("app-features.js",),
     "chat-attach.js": ("chat-turn.js", "answer-kit.js", "chat-docs.js"),
     "chat-agent.js": ("chat-turn.js", "answer-kit.js"),
