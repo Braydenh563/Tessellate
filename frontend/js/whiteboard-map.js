@@ -1646,28 +1646,22 @@ function wbBuildMapNode(el, d) {
   //: pixels that a screenshot does not show, which this file has already had
   //: to fix twice for the count badge.
   const actions = el.append("div").attr("class", "wb-map-actions");
-  actions.append("button")
-    .attr("type", "button")
-    .attr("class", "ghost small icon-only wb-map-add")
-    .attr("title", "Add a child (Tab)")
-    .attr("aria-label", "Add a child topic")
-    .on("pointerdown", stopDrag)
-    .on("click", (event) => {
-      event.stopPropagation();
-      wbMapAddChild(d.id);
-    })
-    .append("i").attr("class", "ph ph-plus").attr("aria-hidden", "true");
-  actions.append("button")
-    .attr("type", "button")
-    .attr("class", "ghost small icon-only wb-map-ref")
-    .attr("title", "Add a child from the library…")
-    .attr("aria-label", "Add a child that points at a note, document, file or link")
-    .on("pointerdown", stopDrag)
-    .on("click", (event) => {
-      event.stopPropagation();
-      wbMapAddReference(d.id);
-    })
-    .append("i").attr("class", "ph ph-link-simple").attr("aria-hidden", "true");
+  for (const [cls, title, label, icon, act] of [
+    ["wb-map-add", "Add a child (Tab)", "Add a child topic", "ph-plus", wbMapAddChild],
+    ["wb-map-ref", "Add a child from the library…", "Add a child that points at a note, document, file or link", "ph-link-simple", wbMapAddReference],
+  ]) {
+    actions.append("button")
+      .attr("type", "button")
+      .attr("class", `ghost small icon-only ${cls}`)
+      .attr("title", title)
+      .attr("aria-label", label)
+      .on("pointerdown", stopDrag)
+      .on("click", (event) => {
+        event.stopPropagation();
+        act(d.id);
+      })
+      .append("i").attr("class", `ph ${icon}`).attr("aria-hidden", "true");
+  }
 }
 
 //: **The ink a core node's label takes on its own fill** (INBOX 201: "I want
