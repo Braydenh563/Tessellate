@@ -520,6 +520,73 @@ def renew(ids: list[int], db=None) -> int:  # noqa: ANN001
 # -- launch -------------------------------------------------------------------
 
 
+def _verdict(row, now) -> tuple[str, float]:  # noqa: ANN001
+    """What to do with one active row: "own" (this process's, still working), "wait" (another's lease stands, with
+    the seconds left), "give_up" (stopped too often), "unknown" (a kind this version lacks) or "requeue"."""
+    if row.state == "running":
+        lease_until = row.lease_until
+        if lease_until is not None and lease_until.tzinfo is None:
+            lease_until = lease_until.replace(tzinfo=timezone.utc)
+        if row.owner == OWNER:
+            return "own", 0.0
+        if lease_until is not None and lease_until > now:
+            return "wait", (lease_until - now).total_seconds()
+    if (row.attempts or 0) >= MAX_ATTEMPTS:
+        return "give_up", 0.0
+    return ("requeue" if row.kind in HANDLERS else "unknown"), 0.0
+
+
+def _requeue_rows(db, now, counts: dict) -> tuple[list[tuple[int, str, str, str, str | None]], float | None]:  # noqa: ANN001
+    """Settle every active row (queue it again, fail it, or leave it); the rows to run and the soonest lease end."""
+    from sqlalchemy import select, update
+
+    from tessellate.core.database import DurableJob
+
+    later: float | None = None
+    to_run: list[tuple[int, str, str, str, str | None]] = []
+    with db.session() as session:
+        rows = list(session.scalars(select(DurableJob).where(DurableJob.state.in_(ACTIVE_STATES)).order_by(DurableJob.id)))
+        for row in rows:
+            verdict, wait = _verdict(row, now)
+            if verdict == "own":
+                continue
+            if verdict == "wait":
+                later = wait if later is None else min(later, wait)
+                counts["waiting"] += 1
+                continue
+            if verdict == "requeue":
+                values = {"state": "queued", "owner": "", "lease_until": None}
+                to_run.append((int(row.id), row.kind, row.payload, row.name or "", row.dedupe_key))
+            else:
+                error = (
+                    f"Stopped {row.attempts} times before it finished, so it was not tried again."
+                    if verdict == "give_up"
+                    else "This version of the app no longer runs that kind of job."
+                )
+                values = {"state": "failed", "finished_at": now, "lease_until": None, "error": error}
+                counts["gave_up" if verdict == "give_up" else "unknown"] += 1
+            session.execute(update(DurableJob).where(DurableJob.id == row.id).values(**values))
+        session.commit()
+    return to_run, later
+
+
+def _resubmit(to_run: list, db, enqueue, counts: dict) -> None:  # noqa: ANN001
+    for job_id, kind, payload, name, key in to_run:
+        try:
+            func = resolve(kind)
+            args, kwargs = decode_payload(payload)
+            dedupe = _as_key(json.loads(key)) if key else None
+        except Exception:  # noqa: BLE001  # one bad row fails alone
+            #: The row is shown in Background jobs, so it says what
+            #: happened in a sentence; the exception (a decoder's words,
+            #: a payload fragment) goes to the log with its traceback.
+            logger.warning("could not resume job %s (%s)", job_id, kind, exc_info=True)
+            _fail_unrun(job_id, "Could not be resumed after the app restarted.", db)
+            continue
+        enqueue(kind, func, args, kwargs, name, dedupe, job_id)
+        counts["resumed"] += 1
+
+
 def resume(db=None, enqueue=None) -> dict:  # noqa: ANN001
     """Queue again what a closed or killed process left. Called once at launch.
 
@@ -532,71 +599,10 @@ def resume(db=None, enqueue=None) -> dict:  # noqa: ANN001
     if db is None or enqueue is None:
         return counts
     try:
-        from sqlalchemy import select, update
-
-        from tessellate.core.database import DurableJob
-
-        now = _now()
-        later: float | None = None
-        to_run: list[tuple[int, str, str, str, str | None]] = []
-        with db.session() as session:
-            rows = list(session.scalars(select(DurableJob).where(DurableJob.state.in_(ACTIVE_STATES)).order_by(DurableJob.id)))
-            for row in rows:
-                if row.state == "running":
-                    lease_until = row.lease_until
-                    if lease_until is not None and lease_until.tzinfo is None:
-                        lease_until = lease_until.replace(tzinfo=timezone.utc)
-                    if row.owner == OWNER:
-                        continue  # this process's own, still working
-                    if lease_until is not None and lease_until > now:
-                        wait = (lease_until - now).total_seconds()
-                        later = wait if later is None else min(later, wait)
-                        counts["waiting"] += 1
-                        continue
-                if (row.attempts or 0) >= MAX_ATTEMPTS:
-                    session.execute(
-                        update(DurableJob)
-                        .where(DurableJob.id == row.id)
-                        .values(
-                            state="failed",
-                            finished_at=now,
-                            lease_until=None,
-                            error=f"Stopped {row.attempts} times before it finished, so it was not tried again.",
-                        )
-                    )
-                    counts["gave_up"] += 1
-                    continue
-                if row.kind not in HANDLERS:
-                    session.execute(
-                        update(DurableJob)
-                        .where(DurableJob.id == row.id)
-                        .values(state="failed", finished_at=now, lease_until=None, error="This version of the app no longer runs that kind of job.")
-                    )
-                    counts["unknown"] += 1
-                    continue
-                session.execute(
-                    update(DurableJob)
-                    .where(DurableJob.id == row.id)
-                    .values(state="queued", owner="", lease_until=None)
-                )
-                to_run.append((int(row.id), row.kind, row.payload, row.name or "", row.dedupe_key))
-            session.commit()
+        to_run, later = _requeue_rows(db, _now(), counts)
         if counts["gave_up"] or counts["unknown"] or to_run:
             _changed()
-        for job_id, kind, payload, name, key in to_run:
-            try:
-                func = resolve(kind)
-                args, kwargs = decode_payload(payload)
-                dedupe = _as_key(json.loads(key)) if key else None
-            except Exception:  # noqa: BLE001  # one bad row fails alone
-                #: The row is shown in Background jobs, so it says what
-                #: happened in a sentence; the exception (a decoder's words,
-                #: a payload fragment) goes to the log with its traceback.
-                logger.warning("could not resume job %s (%s)", job_id, kind, exc_info=True)
-                _fail_unrun(job_id, "Could not be resumed after the app restarted.", db)
-                continue
-            enqueue(kind, func, args, kwargs, name, dedupe, job_id)
-            counts["resumed"] += 1
+        _resubmit(to_run, db, enqueue, counts)
         if later is not None:
             _schedule(later + 1.0, db, enqueue)
         if counts["resumed"] or counts["gave_up"]:

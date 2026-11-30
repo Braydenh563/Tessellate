@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12475, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12478, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9317)
 
@@ -15859,7 +15859,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12475)
+## Backend modules (12478)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -20217,52 +20217,52 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_about_the_guide` | src/tessellate/ai/help_chat.py:641 |
+| `_about_the_guide` | src/tessellate/ai/help_chat.py:631 |
 | `_act_of` | src/tessellate/ai/help_chat.py:358 |
 | `_aliased_topics` | src/tessellate/ai/help_chat.py:397 |
-| `_aware` | src/tessellate/ai/help_chat.py:1069 |
-| `_beyond` | src/tessellate/ai/help_chat.py:917 |
-| `_early_reply` | src/tessellate/ai/help_chat.py:1114 |
+| `_aware` | src/tessellate/ai/help_chat.py:1059 |
+| `_beyond` | src/tessellate/ai/help_chat.py:907 |
+| `_early_reply` | src/tessellate/ai/help_chat.py:1104 |
 | `_forgiven` | src/tessellate/ai/help_chat.py:437 |
-| `_guide_lead` | src/tessellate/ai/help_chat.py:981 |
-| `_guide_opening` | src/tessellate/ai/help_chat.py:997 |
+| `_guide_lead` | src/tessellate/ai/help_chat.py:971 |
+| `_guide_opening` | src/tessellate/ai/help_chat.py:987 |
 | `_keyword_in` | src/tessellate/ai/help_chat.py:307 |
 | `_keyword_pattern` | src/tessellate/ai/help_chat.py:237 |
 | `_keyword_regex` | src/tessellate/ai/help_chat.py:303 |
 | `_keyword_scores` | src/tessellate/ai/help_chat.py:446 |
-| `_lead_topic_first` | src/tessellate/ai/help_chat.py:1038 |
-| `_matching_topics` | src/tessellate/ai/help_chat.py:491 |
-| `_meaning_topics` | src/tessellate/ai/help_chat.py:538 |
+| `_lead_topic_first` | src/tessellate/ai/help_chat.py:1028 |
+| `_matching_topics` | src/tessellate/ai/help_chat.py:484 |
+| `_meaning_topics` | src/tessellate/ai/help_chat.py:528 |
 | `_normalise_keys` | src/tessellate/ai/help_chat.py:261 |
-| `_nothing_matched` | src/tessellate/ai/help_chat.py:842 |
-| `_off_topic` | src/tessellate/ai/help_chat.py:685 |
-| `_outside_the_app` | src/tessellate/ai/help_chat.py:653 |
-| `_place` | src/tessellate/ai/help_chat.py:963 |
-| `_preference` | src/tessellate/ai/help_chat.py:1013 |
-| `_prompt_for` | src/tessellate/ai/help_chat.py:748 |
-| `_raise_controls` | src/tessellate/ai/help_chat.py:468 |
-| `_read_as` | src/tessellate/ai/help_chat.py:1180 |
+| `_nothing_matched` | src/tessellate/ai/help_chat.py:832 |
+| `_off_topic` | src/tessellate/ai/help_chat.py:675 |
+| `_outside_the_app` | src/tessellate/ai/help_chat.py:643 |
+| `_place` | src/tessellate/ai/help_chat.py:953 |
+| `_preference` | src/tessellate/ai/help_chat.py:1003 |
+| `_prompt_for` | src/tessellate/ai/help_chat.py:738 |
+| `_raise_controls` | src/tessellate/ai/help_chat.py:467 |
+| `_read_as` | src/tessellate/ai/help_chat.py:1170 |
 | `_reading_topics` | src/tessellate/ai/help_chat.py:380 |
 | `_repaired` | src/tessellate/ai/help_chat.py:426 |
-| `_second_sentence` | src/tessellate/ai/help_chat.py:968 |
-| `_stated_lead` | src/tessellate/ai/help_chat.py:1022 |
-| `_tab_topics` | src/tessellate/ai/help_chat.py:734 |
-| `_unplaced` | src/tessellate/ai/help_chat.py:1127 |
-| `answer` | src/tessellate/ai/help_chat.py:1273 |
-| `answer_stream` | src/tessellate/ai/help_chat.py:1196 |
-| `badges_for` | src/tessellate/ai/help_chat.py:627 |
-| `composed_answer` | src/tessellate/ai/help_chat.py:1049 |
-| `composed_only` | src/tessellate/ai/help_chat.py:1099 |
-| `help_block_for` | src/tessellate/ai/help_chat.py:1356 |
-| `help_listing` | src/tessellate/ai/help_chat.py:598 |
-| `names_app` | src/tessellate/ai/help_chat.py:1340 |
-| `offline_answer` | src/tessellate/ai/help_chat.py:1138 |
-| `social_reply` | src/tessellate/ai/help_chat.py:921 |
-| `source_names` | src/tessellate/ai/help_chat.py:594 |
-| `system_answer` | src/tessellate/ai/help_chat.py:575 |
-| `topic_title` | src/tessellate/ai/help_chat.py:561 |
-| `topics_for` | src/tessellate/ai/help_chat.py:692 |
-| `with_asks` | src/tessellate/ai/help_chat.py:1088 |
+| `_second_sentence` | src/tessellate/ai/help_chat.py:958 |
+| `_stated_lead` | src/tessellate/ai/help_chat.py:1012 |
+| `_tab_topics` | src/tessellate/ai/help_chat.py:724 |
+| `_unplaced` | src/tessellate/ai/help_chat.py:1117 |
+| `answer` | src/tessellate/ai/help_chat.py:1263 |
+| `answer_stream` | src/tessellate/ai/help_chat.py:1186 |
+| `badges_for` | src/tessellate/ai/help_chat.py:617 |
+| `composed_answer` | src/tessellate/ai/help_chat.py:1039 |
+| `composed_only` | src/tessellate/ai/help_chat.py:1089 |
+| `help_block_for` | src/tessellate/ai/help_chat.py:1346 |
+| `help_listing` | src/tessellate/ai/help_chat.py:588 |
+| `names_app` | src/tessellate/ai/help_chat.py:1330 |
+| `offline_answer` | src/tessellate/ai/help_chat.py:1128 |
+| `social_reply` | src/tessellate/ai/help_chat.py:911 |
+| `source_names` | src/tessellate/ai/help_chat.py:584 |
+| `system_answer` | src/tessellate/ai/help_chat.py:565 |
+| `topic_title` | src/tessellate/ai/help_chat.py:551 |
+| `topics_for` | src/tessellate/ai/help_chat.py:682 |
+| `with_asks` | src/tessellate/ai/help_chat.py:1078 |
 
 ### src/tessellate/ai/help_images.py (1)
 
@@ -28186,7 +28186,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `thread` | src/tessellate/core/jobs.py:870 |
 | `threads` | src/tessellate/core/jobs.py:902 |
 
-### src/tessellate/core/jobstore.py (36)
+### src/tessellate/core/jobstore.py (39)
 
 | Name | File:line |
 |---|---|
@@ -28199,12 +28199,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_decode` | src/tessellate/core/jobstore.py:189 |
 | `_dotted` | src/tessellate/core/jobstore.py:225 |
 | `_encode` | src/tessellate/core/jobstore.py:179 |
-| `_fail_unrun` | src/tessellate/core/jobstore.py:639 |
+| `_fail_unrun` | src/tessellate/core/jobstore.py:645 |
 | `_hold` | src/tessellate/core/jobstore.py:463 |
-| `_iso` | src/tessellate/core/jobstore.py:689 |
+| `_iso` | src/tessellate/core/jobstore.py:695 |
 | `_now` | src/tessellate/core/jobstore.py:126 |
 | `_release` | src/tessellate/core/jobstore.py:471 |
-| `_schedule` | src/tessellate/core/jobstore.py:617 |
+| `_requeue_rows` | src/tessellate/core/jobstore.py:539 |
+| `_resubmit` | src/tessellate/core/jobstore.py:573 |
+| `_schedule` | src/tessellate/core/jobstore.py:623 |
+| `_verdict` | src/tessellate/core/jobstore.py:523 |
 | `cancel` | src/tessellate/core/jobstore.py:367 |
 | `cancel_queued` | src/tessellate/core/jobstore.py:405 |
 | `decode_payload` | src/tessellate/core/jobstore.py:209 |
@@ -28213,17 +28216,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `finish` | src/tessellate/core/jobstore.py:315 |
 | `held` | src/tessellate/core/jobstore.py:476 |
 | `lease` | src/tessellate/core/jobstore.py:277 |
-| `list_jobs` | src/tessellate/core/jobstore.py:693 |
+| `list_jobs` | src/tessellate/core/jobstore.py:699 |
 | `peek_db` | src/tessellate/core/jobstore.py:148 |
-| `prune` | src/tessellate/core/jobstore.py:657 |
+| `prune` | src/tessellate/core/jobstore.py:663 |
 | `record` | src/tessellate/core/jobstore.py:251 |
 | `register` | src/tessellate/core/jobstore.py:219 |
 | `renew` | src/tessellate/core/jobstore.py:496 |
 | `resolve` | src/tessellate/core/jobstore.py:236 |
-| `resume` | src/tessellate/core/jobstore.py:523 |
+| `resume` | src/tessellate/core/jobstore.py:590 |
 | `set_forget` | src/tessellate/core/jobstore.py:435 |
 | `set_stop_running` | src/tessellate/core/jobstore.py:445 |
-| `stop` | src/tessellate/core/jobstore.py:630 |
+| `stop` | src/tessellate/core/jobstore.py:636 |
 | `supersede` | src/tessellate/core/jobstore.py:344 |
 | `version` | src/tessellate/core/jobstore.py:165 |
 
