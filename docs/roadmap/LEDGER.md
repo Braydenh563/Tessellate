@@ -16,11 +16,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 12 | 0 | 0 | 0 | 12 |
+| ui-modernisation | 0 | 11 | 0 | 0 | 0 | 11 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 169 | 55 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 182 | 59 | 0 | 70 | 371 |
+| all | 130 | 181 | 59 | 0 | 70 | 370 |
 
 ## graph
 
@@ -40,7 +40,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-202** `ui-modernisation` open, M: Re-render the desk frames from the merged code: the 122 PNGs are the base's, ours' 8 added frames kept; re-shoot so both sides' poses come from one renderer. From merge #230 into #224. Owner decided 2026-11-29: the sprite cap (test_overlay_sprites) goes to 1.6 MB for the merged set of 1,553,110 bytes; the re-render should bring it back under 1.5 MB.
 - [ ] **L-ui-modernisation-217** `ui-modernisation` open, M: Atlas idle CPU: what flips the process into the ~310 ms/s mode. From hub 2026-11-29, #224 companion_idle_cpu. Evidence: Atlas idle main-thread CPU is bimodal in one state: about 100 to 150 ms/s or about 310 ms/s over off (12 samples trace off: 86 to 169; 20 a side A/B: IQR 115 to 290). Not explained: playState is steady (44 running, 64 paused saccade holds), no rest, scroll or lite hold, layouts 10 a second either way. Root-cause with a long-task and style-recalc-source trace in each mode; if CI's E2E still hits it with trace off, this is that work. Options measured in INBOX 2026-11-29.
 - [ ] **L-ui-modernisation-218** `ui-modernisation` open, L: Settings body as per-pane templates: wire each pane from its own onSurface first, then split settings-body into one template per pane. From L-ui-modernisation-206 step 2. Evidence: settings-controls.js runs 539 $("id") lookups at load (:30 surfaceBuild), settings-wiring.js 150, settings.js 156: a per-pane surface is built whole by them
-- [ ] **L-ui-modernisation-224** `ui-modernisation` open, L: 13a stage B1: order-preserving root-context layer remap onto --layer-sticky..over-modal (one commit, A0 diff empty). From /tmp/213-design.md. Evidence: design section 3 B1 table; 02:2327 .skip-link 100 to 1042 tour: root-context values 19 to 1042, 14 left over; Z_LITERALS_LEFT 105
 - [ ] **L-ui-modernisation-225** `ui-modernisation` open, L: 13a stage B2: six deliberate layer changes, each its own INBOX entry (order 3), sweep and test. From /tmp/213-design.md. Evidence: design section 3 B2 items 1 to 6: toast 01:2973 2150 and 07:19009 2700; modal band 07:613 2000, 01:3292 2100; table full view 05:2773 2400; laser library:14359; lock 01:2182 50; phone-shell.js:1443 layer >= 1010
 - [ ] **L-ui-modernisation-226** `ui-modernisation` open, M: 13a !important: allowlist motion-still, print and .hidden; companion states (23) fixed in JS; the rest one row per file with a specificity reading. From /tmp/213-design.md. Evidence: tests/test_style_scale.py IMPORTANT_LEFT 87 (characters 23, 02 18, 07 15, motion-still 10, library 7); design section 5
 - [ ] **L-ui-modernisation-227** `ui-modernisation` open, M: 13a colour literals: 134 left; mechanical where a literal equals an existing token in both themes, rest one row per file. From /tmp/213-design.md. Evidence: tests/test_style_scale.py COLOUR_LITERALS_LEFT sums to 134; characters-lazy 28 to face tokens in 05; lightbox-lazy 1 white page allowlisted; design section 5
