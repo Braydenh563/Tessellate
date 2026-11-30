@@ -22,6 +22,7 @@ from pathlib import Path
 
 from tessellate.core import docview
 from tests._app_js import app_js_text
+from tests._app_js import frontend_text
 
 
 def _viewed(path: Path):
@@ -220,9 +221,7 @@ def test_the_app_may_frame_blobs_and_itself_but_nothing_else():
 
 
 def _editor_js() -> str:
-    return (Path(__file__).resolve().parents[1] / "frontend" / "js" / "lightbox-view.js").read_text(
-        encoding="utf-8"
-    )
+    return frontend_text("lightbox-view.js")
 
 
 def test_the_highlighter_builds_nodes_and_never_markup():

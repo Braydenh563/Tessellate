@@ -15,6 +15,7 @@ import pytest
 
 from tessellate.ai import tools
 from tessellate.search import websearch
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -101,7 +102,7 @@ def test_the_panel_and_the_tool_chip_draw_the_same_row():
     web = _read("web-results.js")
     assert "async function searxngDownRow(" in web
     assert 'error.body?.code === "searxng_down"' in web and "searxngDownRow(" in web.split("async function runWebSearch")[1]
-    kit = _read("answer-kit.js")
+    kit = frontend_text("answer-kit.js")
     assert 'reason === "searxng_down"' in kit and "searxngDownRow(" in kit
 
 

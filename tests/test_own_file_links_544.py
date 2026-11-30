@@ -17,7 +17,7 @@ def test_the_rule_is_written_once_and_both_readers_use_it():
     text = app_js_text()
     #: The link form, `](/media/...)`; a bare url test such as `^/(?:media|files)/` is another rule.
     assert len(re.findall(re.escape(r"\((\/(?:media|files)"), text)) == 1
-    kit = (ROOT / "frontend/js/answer-kit.js").read_text(encoding="utf-8")
+    kit = frontend_text("answer-kit.js")
     assert "(?:media|files)" not in kit and "ownFileLinks(entry?.content)" in kit
     library = frontend_text("library.js")
     graph = frontend_text("graph.js")

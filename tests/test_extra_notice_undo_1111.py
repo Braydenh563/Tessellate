@@ -18,7 +18,7 @@ from tests._app_js import frontend_text
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / "frontend" / "js" / "extra-notice.js").read_text(encoding="utf-8")
 LIBRARY = frontend_text("library.js")
-LIGHTBOX = (ROOT / "frontend" / "js" / "lightbox-view.js").read_text(encoding="utf-8")
+LIGHTBOX = frontend_text("lightbox-view.js")
 
 
 def test_the_pressed_button_becomes_undo_and_the_click_is_the_consent() -> None:

@@ -1,7 +1,4 @@
 {
- "answer-kit.js::arrow": 167,
- "answer-kit.js::chatSourcesPanel": 219,
- "answer-kit.js::streamChatEvents": 224,
  "app-features.js::featureCatalog": 208,
  "app-features.js::paletteCommands": 272,
  "ask-compose.js::askQuestion": 372,
@@ -68,10 +65,6 @@
  "library-render.js::renderLibrary": 222,
  "library-selectbars.js::arrow": 353,
  "library.js::filterLibraryImagesGallery": 1568,
- "lightbox-view.js::buildMoreMenu": 186,
- "lightbox-view.js::openLightbox": 2395,
- "lightbox-view.js::show": 157,
- "lightbox-view.js::showDocument": 254,
  "map-preview.js::mapPreviewDraw": 474,
  "math-editor.js::mathEditorMount": 207,
  "math-field.js::mathFieldPane": 152,
@@ -123,5 +116,12 @@
  "whiteboard-templates.js::wbOpenTemplateGallery": 184,
  "whiteboard-textedit.js::wbApplyHistoryEntry": 225,
  "whiteboard-toolsheet.js::wbInitToolsSheet": 310,
- "sheets-selects.js::enhanceSelect": 300
+ "sheets-selects.js::enhanceSelect": 300,
+ "answer-kit.js::streamChatEvents": 166,
+ "answer-kit.js::chatSourcesPanel": 194,
+ "answer-kit.js::arrow": 167,
+ "lightbox-view.js::buildMoreMenu": 186,
+ "lightbox-view.js::showDocument": 231,
+ "lightbox-view.js::show": 157,
+ "lightbox-view.js::openLightbox": 2384
 }

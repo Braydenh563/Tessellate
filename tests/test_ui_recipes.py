@@ -5709,7 +5709,7 @@ def test_answer_shape_is_lifted_in_one_place():
 # not a name; a new one fails the build.
 FIRST_LINE_SPLIT = re.compile(r'\.split\("\\n"\)\[0\]')
 FIRST_LINE_NOT_A_NAME = {
-    "answer-kit.js": 1,  # a figure caption's own words, not a note (placeAnswerFigures, moved from capture-ask.js)
+    "answer-ground.js": 1,  # a figure caption's own words, not a note (placeAnswerFigures, moved from capture-ask.js)
     "documents-code-check.js": 1,  # a parser message (split out of documents-code.js, L-world-class-914)
     "documents-code-run.js": 1,  # a run message
     "documents-code-tools.js": 1,  # a search seed from code

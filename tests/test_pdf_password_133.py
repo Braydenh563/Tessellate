@@ -178,5 +178,5 @@ def test_the_workspace_and_the_viewer_ask_once_and_list_contents():
     ask = lb[lb.index("async function askPdfPassword"):lb.index("askPdfPassword.asked = new Set()")]
     assert "if (askPdfPassword.asked.has(unlockUrl)) return null;" in ask
     assert 'id: "contents"' in library and "const outlineRail = (image) =>" in library
-    lightbox = Path("frontend/js/lightbox-view.js").read_text(encoding="utf-8")
+    lightbox = frontend_text("lightbox-view.js")
     assert "askPdfPassword(" in lightbox

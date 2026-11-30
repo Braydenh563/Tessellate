@@ -24,7 +24,7 @@ def test_the_ocr_page_pane_zooms_on_a_ctrl_wheel_and_on_two_fingers():
 
 
 def test_the_lightbox_zooms_a_pdf_page_column_on_a_pinch_though_it_owns_plain_scroll():
-    src = (JS / "lightbox-view.js").read_text(encoding="utf-8")
+    src = frontend_text("lightbox-view.js")
     wheel = src[src.index('stage.addEventListener(\n    "wheel"') :][:1800]
     assert "!doc.classList.contains(\"hidden\") && !e.ctrlKey) return" in wheel
     assert "{ passive: false }" in wheel

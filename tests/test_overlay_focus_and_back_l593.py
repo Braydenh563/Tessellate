@@ -8,6 +8,7 @@ These are the shapes the suite can see.
 """
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -17,7 +18,7 @@ def _read(name: str) -> str:
 
 
 def test_the_viewer_remembers_its_opener_and_gives_the_focus_back_on_close():
-    src = _read("lightbox-view.js")
+    src = frontend_text("lightbox-view.js")
     open_at = src.index("function openLightbox(")
     assert "const opener = document.activeElement;" in src[open_at : open_at + 600]
     close = src[src.index("  const close = () => {") :][:600]

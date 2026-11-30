@@ -180,7 +180,7 @@ def test_every_surface_reaches_the_one_helper():
     assert 'add("copy-image", "ph:image Copy image"' in cards
     library = (JS / "library.js").read_text(encoding="utf-8")
     assert 'attachmentAction("copy-image"' in library
-    lightbox = (JS / "lightbox-view.js").read_text(encoding="utf-8")
+    lightbox = frontend_text("lightbox-view.js")
     assert lightbox.count('attachmentAction("copy-image"') == 1
     assert 'label: "ph:image Copy image"' in lightbox
     assert "copyPictureNow();" in lightbox
