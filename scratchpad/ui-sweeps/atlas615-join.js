@@ -59,9 +59,14 @@ const { boot } = require('./lib.js');
         c.remove();
         return [r.left + r.width / 2, r.top + r.height / 2];
       };
+      // The element's screen matrix (every CSS transform on the way; it
+      // matched the probe circles to 1e-5 px, L-world-class-873), not six
+      // probe layouts a frame: those made a frame 80 ms and held the rig's
+      // own 100 ms tick back to 240 ms, so the sweep read its own lag.
       const affine = (g) => {
-        const o = screen(g, 0, 0); const ex = screen(g, 10, 0); const ey = screen(g, 0, 10);
-        return (x, y) => [o[0] + ((ex[0] - o[0]) * x + (ey[0] - o[0]) * y) / 10, o[1] + ((ex[1] - o[1]) * x + (ey[1] - o[1]) * y) / 10];
+        const m = g.getScreenCTM();
+        if (!m) { const o = screen(g, 0, 0); const ex = screen(g, 10, 0); const ey = screen(g, 0, 10); return (x, y) => [o[0] + ((ex[0] - o[0]) * x + (ey[0] - o[0]) * y) / 10, o[1] + ((ex[1] - o[1]) * x + (ey[1] - o[1]) * y) / 10]; }
+        return (x, y) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f];
       };
       const outline = (path) => {
         const map = affine(path.parentNode);

@@ -1497,6 +1497,16 @@
       if (m.at === 0 && m.targets) step();
     };
     atlasTailCalm.rest.wake.add(m.wake);
+    //: A pose or a mood starts a transition on the body or the box: a resting dress takes the bend up now, not at its
+    //: next second (L-world-class-873: 0.4 s late, the join stepped 0.6 px as a mood came in).
+    rig.box.removeEventListener("transitionrun", m.stir);
+    m.stir = () => {
+      if (m.at === 0 && m.targets && performance.now() - (m.stirAt || 0) > M.tick) {
+        m.stirAt = performance.now();
+        step();
+      }
+    };
+    rig.box.addEventListener("transitionrun", m.stir, { passive: true });
   };
   //: **When the lower body spells a state of its own** (atlascat-1108 C5): the base state (`atlasLowerState`) read with how
   //: long it has lasted and what the figure is doing: a fast glide's first 1.5 s billows the hem; cross-legged meditation
