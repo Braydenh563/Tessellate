@@ -2916,14 +2916,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `followTaskLines` | frontend/js/chat-tasks.js:123 |
-| `paintLiveRunLines` | frontend/js/chat-tasks.js:162 |
-| `renderTaskHistory` | frontend/js/chat-tasks.js:169 |
-| `renderTasks` | frontend/js/chat-tasks.js:19 |
-| `taskHistoryRow` | frontend/js/chat-tasks.js:218 |
-| `taskLinesWanted` | frontend/js/chat-tasks.js:119 |
-| `taskOriginWords` | frontend/js/chat-tasks.js:115 |
-| `taskRepeatsFolded` | frontend/js/chat-tasks.js:201 |
+| `followTaskLines` | frontend/js/chat-tasks.js:124 |
+| `paintLiveRunLines` | frontend/js/chat-tasks.js:163 |
+| `renderTaskHistory` | frontend/js/chat-tasks.js:170 |
+| `renderTasks` | frontend/js/chat-tasks.js:20 |
+| `taskHistoryRow` | frontend/js/chat-tasks.js:219 |
+| `taskLinesWanted` | frontend/js/chat-tasks.js:120 |
+| `taskOriginWords` | frontend/js/chat-tasks.js:116 |
+| `taskRepeatsFolded` | frontend/js/chat-tasks.js:202 |
 
 ### frontend/js/chat-time.js (5)
 

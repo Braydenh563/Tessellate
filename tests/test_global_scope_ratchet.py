@@ -124,7 +124,8 @@ TOP_LEVEL_LETS_CAP = 699
 #: undo-store.js wrapped whole (L-world-class-921). Measured 6,069.
 #: documents-export.js wrapped whole (L-world-class-921). Measured 6,062.
 #: documents-replace.js wrapped whole (L-world-class-921). Measured 6,055.
-GLOBAL_NAMES_CAP = 6055
+#: chat-tasks.js wrapped whole (L-world-class-921). Measured 6,049.
+GLOBAL_NAMES_CAP = 6049
 
 
 @functools.lru_cache(maxsize=None)

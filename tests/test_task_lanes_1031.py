@@ -9,6 +9,7 @@ missing from another. The server now names the lane on every running and finishe
 from __future__ import annotations
 
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from tessellate.core import jobruns
 
@@ -65,7 +66,7 @@ def test_a_running_row_carries_its_lane_and_watched_follows_it():
 
 def test_the_client_keeps_no_copy_of_the_lists():
     tools = _js("ai-tools.js")
-    tasks = _js("chat-tasks.js")
+    tasks = unwrapped(_js("chat-tasks.js"))
     assert "WATCHED_RUN_KINDS" not in tools + tasks
     assert "TASK_TURN_KINDS" not in tools + tasks
     assert 'item.lane === "user"' in tasks
@@ -89,7 +90,7 @@ def test_the_history_fold_reads_the_lane():
     import subprocess
 
     node = _node_or_skip()
-    source = _js("chat-tasks.js")
+    source = unwrapped(_js("chat-tasks.js"))
     start = source.index("function renderTaskHistory(")
     end = source.index("function taskHistoryRow(")
     script = r"""
@@ -149,5 +150,5 @@ console.log(JSON.stringify({ bell: log.bell }));
     # The answer you watched and the app's own draft call are not announced; a backup you started
     # and a failure are.
     assert result["bell"] == ["Backup", "Import failed"]
-    drawn = _js("chat-tasks.js")
+    drawn = unwrapped(_js("chat-tasks.js"))
     assert "recordNotification" not in drawn and "settleNotification" not in drawn

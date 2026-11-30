@@ -6,6 +6,7 @@ transitions) and the poll draws the Tasks pane only while that pane is on screen
 """
 
 from __future__ import annotations
+from tests._js_scope import unwrapped
 
 from tests._objmove_node import JS
 
@@ -42,5 +43,5 @@ def test_the_record_lives_in_the_bundle_the_poll_already_loads():
     tasks = (JS / "status-tasks.js").read_text(encoding="utf-8")
     assert "noticeTaskTransitions.recordEndings = function (" in tasks
     assert "noticeTaskTransitions.recordEndings(history);" in tasks[tasks.index("function noticeTaskTransitions(") :]
-    drawn = (JS / "chat-tasks.js").read_text(encoding="utf-8")
+    drawn = unwrapped((JS / "chat-tasks.js").read_text(encoding="utf-8"))
     assert "recordNotification" not in drawn
