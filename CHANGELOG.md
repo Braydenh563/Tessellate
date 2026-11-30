@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Library: kind chips that had items (Notes, Bin, Everything) were hidden, because `classList.toggle("is-empty", undefined)` flips the class on; the force is now a boolean (deepflows.js note flow; the flows also follow the named Edit and More buttons and the Share and export group).
 - Library: the Documents list loads again; it asked `/documents?limit=` with a function's source (a 422) and then called a helper it no longer had, so it stayed empty since 2026-11-22 (deepflows.js).
 - Reminders: a reminder that names a person or topic your notes know offers Brief on its fire-time toast, a sheet of the last five notes about them (`GET /reminders/{id}/brief`; L-general-11).
 - Documents: `docLivePlugin` split into `docLiveBuild`, `docLivePatchRegion` and `docLiveMousedown` (375 lines down to 127; L-documents-121), behaviour unchanged
