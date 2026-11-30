@@ -24,8 +24,6 @@
  "src/tessellate/ai/relations.py::explain_pair": 24,
  "src/tessellate/ai/skill_runner.py::_absorb": 22,
  "src/tessellate/ai/skills.py::verify_spec": 19,
- "src/tessellate/ai/taxonomy.py::_analyze_topics": 25,
- "src/tessellate/ai/taxonomy.py::extract_entities": 25,
  "src/tessellate/ai/tools/board_edit.py::_edit_board_item": 24,
  "src/tessellate/ai/tools/documents.py::_get_document": 19,
  "src/tessellate/ai/tools/tool_handoff.py::validate_run_skill": 24,

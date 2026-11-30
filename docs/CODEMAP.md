@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12467, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12475, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9317)
 
@@ -15859,7 +15859,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12467)
+## Backend modules (12475)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -22615,62 +22615,70 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `pick_model` | src/tessellate/ai/task_routing.py:45 |
 | `task_complexity` | src/tessellate/ai/task_routing.py:26 |
 
-### src/tessellate/ai/taxonomy.py (53)
+### src/tessellate/ai/taxonomy.py (61)
 
 | Name | File:line |
 |---|---|
 | `__getattr__` | src/tessellate/ai/taxonomy.py:169 |
-| `_analyze_topics` | src/tessellate/ai/taxonomy.py:245 |
-| `_bundled_entities` | src/tessellate/ai/taxonomy.py:377 |
+| `_accepts` | src/tessellate/ai/taxonomy.py:280 |
+| `_analyze_topics` | src/tessellate/ai/taxonomy.py:285 |
+| `_bundled_entities` | src/tessellate/ai/taxonomy.py:393 |
+| `_check_topic_args` | src/tessellate/ai/taxonomy.py:273 |
+| `_check_user_entity` | src/tessellate/ai/taxonomy.py:404 |
 | `_children` | src/tessellate/ai/taxonomy.py:156 |
-| `_context_index` | src/tessellate/ai/taxonomy.py:480 |
+| `_context_index` | src/tessellate/ai/taxonomy.py:516 |
 | `_data` | src/tessellate/ai/taxonomy.py:95 |
-| `_filing_data` | src/tessellate/ai/taxonomy.py:580 |
-| `_fold_plurals` | src/tessellate/ai/taxonomy.py:684 |
+| `_entity_entries` | src/tessellate/ai/taxonomy.py:419 |
+| `_entity_mention` | src/tessellate/ai/taxonomy.py:442 |
+| `_entity_processor` | src/tessellate/ai/taxonomy.py:429 |
+| `_filing_data` | src/tessellate/ai/taxonomy.py:616 |
+| `_fold_plurals` | src/tessellate/ai/taxonomy.py:720 |
 | `_functional` | src/tessellate/ai/taxonomy.py:125 |
-| `_hits` | src/tessellate/ai/taxonomy.py:603 |
+| `_hits` | src/tessellate/ai/taxonomy.py:639 |
 | `_keyword_index` | src/tessellate/ai/taxonomy.py:193 |
-| `_labels` | src/tessellate/ai/taxonomy.py:709 |
-| `_name_topics` | src/tessellate/ai/taxonomy.py:715 |
-| `_normalize_term` | src/tessellate/ai/taxonomy.py:516 |
-| `_occupation_data` | src/tessellate/ai/taxonomy.py:334 |
-| `_occupation_processor` | src/tessellate/ai/taxonomy.py:339 |
-| `_pack_weights` | src/tessellate/ai/taxonomy.py:655 |
-| `_parent_topics` | src/tessellate/ai/taxonomy.py:734 |
+| `_labels` | src/tessellate/ai/taxonomy.py:745 |
+| `_name_topics` | src/tessellate/ai/taxonomy.py:751 |
+| `_normalize_term` | src/tessellate/ai/taxonomy.py:552 |
+| `_occupation_data` | src/tessellate/ai/taxonomy.py:350 |
+| `_occupation_processor` | src/tessellate/ai/taxonomy.py:355 |
+| `_pack_weights` | src/tessellate/ai/taxonomy.py:691 |
+| `_parent_topics` | src/tessellate/ai/taxonomy.py:770 |
 | `_read` | src/tessellate/ai/taxonomy.py:61 |
-| `_related` | src/tessellate/ai/taxonomy.py:627 |
+| `_related` | src/tessellate/ai/taxonomy.py:663 |
+| `_score_keywords` | src/tessellate/ai/taxonomy.py:245 |
+| `_span_matches` | src/tessellate/ai/taxonomy.py:265 |
 | `_weak_terms` | src/tessellate/ai/taxonomy.py:134 |
-| `_with_related` | src/tessellate/ai/taxonomy.py:636 |
-| `analyze_note` | src/tessellate/ai/taxonomy.py:440 |
-| `audit_taxonomy` | src/tessellate/ai/taxonomy.py:316 |
-| `build_alias_index` | src/tessellate/ai/taxonomy.py:532 |
+| `_with_related` | src/tessellate/ai/taxonomy.py:672 |
+| `analyze_note` | src/tessellate/ai/taxonomy.py:476 |
+| `audit_taxonomy` | src/tessellate/ai/taxonomy.py:332 |
+| `build_alias_index` | src/tessellate/ai/taxonomy.py:568 |
 | `category_groups` | src/tessellate/ai/taxonomy.py:138 |
 | `children_of` | src/tessellate/ai/taxonomy.py:164 |
-| `context_rules` | src/tessellate/ai/taxonomy.py:473 |
+| `context_rules` | src/tessellate/ai/taxonomy.py:509 |
 | `extract_categories` | src/tessellate/ai/taxonomy.py:236 |
-| `extract_dynamic_categories` | src/tessellate/ai/taxonomy.py:302 |
-| `extract_entities` | src/tessellate/ai/taxonomy.py:388 |
+| `extract_dynamic_categories` | src/tessellate/ai/taxonomy.py:318 |
+| `extract_entities` | src/tessellate/ai/taxonomy.py:455 |
 | `extract_keywords` | src/tessellate/ai/taxonomy.py:231 |
-| `extract_occupations` | src/tessellate/ai/taxonomy.py:357 |
+| `extract_occupations` | src/tessellate/ai/taxonomy.py:373 |
 | `facet_actions` | src/tessellate/ai/taxonomy.py:84 |
 | `functional_categories` | src/tessellate/ai/taxonomy.py:120 |
 | `functional_priority` | src/tessellate/ai/taxonomy.py:116 |
 | `get_keyword_processor` | src/tessellate/ai/taxonomy.py:204 |
 | `get_taxonomy_processor` | src/tessellate/ai/taxonomy.py:212 |
-| `in_context` | src/tessellate/ai/taxonomy.py:492 |
-| `merge_reviewed_topic_terms` | src/tessellate/ai/taxonomy.py:551 |
-| `merge_taxonomy` | src/tessellate/ai/taxonomy.py:522 |
-| `name_topics` | src/tessellate/ai/taxonomy.py:699 |
+| `in_context` | src/tessellate/ai/taxonomy.py:528 |
+| `merge_reviewed_topic_terms` | src/tessellate/ai/taxonomy.py:587 |
+| `merge_taxonomy` | src/tessellate/ai/taxonomy.py:558 |
+| `name_topics` | src/tessellate/ai/taxonomy.py:735 |
 | `normalize_text` | src/tessellate/ai/taxonomy.py:185 |
 | `parent_of` | src/tessellate/ai/taxonomy.py:149 |
-| `purpose_hits` | src/tessellate/ai/taxonomy.py:597 |
-| `reload_taxonomy` | src/tessellate/ai/taxonomy.py:464 |
+| `purpose_hits` | src/tessellate/ai/taxonomy.py:633 |
+| `reload_taxonomy` | src/tessellate/ai/taxonomy.py:500 |
 | `reset_taxonomy_processors` | src/tessellate/ai/taxonomy.py:220 |
-| `sensitive_topics` | src/tessellate/ai/taxonomy.py:584 |
-| `strong_topics` | src/tessellate/ai/taxonomy.py:667 |
+| `sensitive_topics` | src/tessellate/ai/taxonomy.py:620 |
+| `strong_topics` | src/tessellate/ai/taxonomy.py:703 |
 | `taxonomy_map` | src/tessellate/ai/taxonomy.py:109 |
-| `topic_hits` | src/tessellate/ai/taxonomy.py:589 |
-| `topic_weights` | src/tessellate/ai/taxonomy.py:648 |
+| `topic_hits` | src/tessellate/ai/taxonomy.py:625 |
+| `topic_weights` | src/tessellate/ai/taxonomy.py:684 |
 | `weak_terms` | src/tessellate/ai/taxonomy.py:129 |
 
 ### src/tessellate/ai/template_fill.py (2)
