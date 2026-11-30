@@ -118,7 +118,8 @@ TOP_LEVEL_LETS_CAP = 699
 #: notifications.js wrapped whole (L-world-class-921). Measured 6,118.
 #: writing-desk.js wrapped whole (L-world-class-921). Measured 6,109.
 #: ask-history.js wrapped whole (L-world-class-921). Measured 6,101.
-GLOBAL_NAMES_CAP = 6101
+#: atlas-micro.js wrapped whole (L-world-class-921). Measured 6,093.
+GLOBAL_NAMES_CAP = 6093
 
 
 @functools.lru_cache(maxsize=None)

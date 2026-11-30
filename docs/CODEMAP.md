@@ -2157,14 +2157,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `atlasMicroCast` | frontend/js/atlas-micro.js:133 |
-| `atlasMicroDo` | frontend/js/atlas-micro.js:219 |
-| `atlasMicroGap` | frontend/js/atlas-micro.js:50 |
-| `atlasMicroMay` | frontend/js/atlas-micro.js:90 |
-| `atlasMicroPick` | frontend/js/atlas-micro.js:54 |
-| `atlasMicroPlay` | frontend/js/atlas-micro.js:102 |
-| `atlasMicroStart` | frontend/js/atlas-micro.js:300 |
-| `atlasMicroTick` | frontend/js/atlas-micro.js:281 |
+| `atlasMicroCast` | frontend/js/atlas-micro.js:134 |
+| `atlasMicroDo` | frontend/js/atlas-micro.js:220 |
+| `atlasMicroGap` | frontend/js/atlas-micro.js:51 |
+| `atlasMicroMay` | frontend/js/atlas-micro.js:91 |
+| `atlasMicroPick` | frontend/js/atlas-micro.js:55 |
+| `atlasMicroPlay` | frontend/js/atlas-micro.js:103 |
+| `atlasMicroStart` | frontend/js/atlas-micro.js:301 |
+| `atlasMicroTick` | frontend/js/atlas-micro.js:282 |
 
 ### frontend/js/atlas-motion.js (19)
 

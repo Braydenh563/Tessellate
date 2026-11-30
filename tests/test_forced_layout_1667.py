@@ -55,7 +55,7 @@ def test_only_the_newest_mood_call_applies() -> None:
 
 
 def test_an_atlas_micro_action_is_played_a_frame_on_and_only_if_still_allowed() -> None:
-    body = _body(_src("atlas-micro.js"), "function atlasMicroTick(")
+    body = _body(unwrapped(_src("atlas-micro.js")), "function atlasMicroTick(")
     assert "nmb.afterClean(() => atlasMicroMay(box) && atlasMicroDo(kind, box));" in body
 
 

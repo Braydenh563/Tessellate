@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 LIFE = unwrapped((JS / "atlas-life.js").read_text(encoding="utf-8"))
 AVATARS = (JS / "avatars.js").read_text(encoding="utf-8")
-MICRO = (JS / "atlas-micro.js").read_text(encoding="utf-8")
+MICRO = unwrapped((JS / "atlas-micro.js").read_text(encoding="utf-8"))
 ATLAS = (JS / "atlas.js").read_text(encoding="utf-8")
 MOTION = (JS / "atlas-motion.js").read_text(encoding="utf-8")
 

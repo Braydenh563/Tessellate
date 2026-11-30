@@ -28,7 +28,7 @@ JS_DIR = ROOT / "frontend" / "js"
 CSS08 = css08_text()
 LAZY = (CSS_DIR / "atlas-lazy.css").read_text(encoding="utf-8")
 ATLAS = (JS_DIR / "atlas.js").read_text(encoding="utf-8")
-MICRO = (JS_DIR / "atlas-micro.js").read_text(encoding="utf-8")
+MICRO = unwrapped((JS_DIR / "atlas-micro.js").read_text(encoding="utf-8"))
 AVATARS = unwrapped((JS_DIR / "avatars.js").read_text(encoding="utf-8"))
 
 #: The acts that leave the arms as the mood has them: the faceless ones
