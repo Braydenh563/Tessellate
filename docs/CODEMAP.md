@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9319, frontend ids 2892, CSS sections 532, backend routes 785, backend modules 12451, test files 3373, tests 25481, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9319, frontend ids 2892, CSS sections 532, backend routes 785, backend modules 12451, test files 3375, tests 25485, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9319)
 
@@ -32045,7 +32045,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25481)
+## Tests (25485)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32267,6 +32267,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_bench_spec.py | 7 |
 | tests/test_bg_art_1436.py | 8 |
 | tests/test_bg_art_garbage_391.py | 4 |
+| tests/test_bg_art_probe_894.py | 2 |
 | tests/test_bg_art_styles.py | 27 |
 | tests/test_bgtasks.py | 23 |
 | tests/test_bidi_controls_n20.py | 2 |
@@ -33265,6 +33266,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_documents_row_patch.py | 4 |
 | tests/test_documents_undo_acts.py | 7 |
 | tests/test_documents_view_order_1111.py | 2 |
+| tests/test_documents_view_waits_for_bundle_setdocview.py | 2 |
 | tests/test_docux_1028.py | 6 |
 | tests/test_docview.py | 28 |
 | tests/test_docview_import.py | 7 |
@@ -36097,7 +36099,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:312 |
 | documents | docs/roadmap/LEDGER.md:30 |
 | documents | docs/roadmap/LEDGER.md:252 |
-| general | docs/roadmap/LEDGER.md:162 |
+| general | docs/roadmap/LEDGER.md:161 |
 | graph | docs/roadmap/LEDGER.md:22 |
 | graph | docs/roadmap/LEDGER.md:216 |
 | hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:324 |
