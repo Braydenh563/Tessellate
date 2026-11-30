@@ -1520,7 +1520,8 @@
       m.raf = 0;
       if (!rig.box.isConnected || !m.targets) return;
       if (M.unbend(low, rig.box)) for (const t of m.targets) if (t.kind === "hem") M.draw(t, m.clock, m.g || 0, m.ang);
-      if (m.running > 0 && performance.now() < m.followUntil) m.raf = requestAnimationFrame(frame);
+      const now = performance.now();
+      if ((m.running > 0 && now < m.followUntil) || now < (m.burstUntil || 0)) m.raf = requestAnimationFrame(frame);
     };
     const run = () => {
       m.running += 1;
@@ -1532,6 +1533,17 @@
     const done = () => { m.running = Math.max(0, m.running - 1); };
     m.follows = [["transitionrun", run], ["transitionend", done], ["transitioncancel", done]];
     for (const [type, fn] of m.follows) rig.box.addEventListener(type, fn, { passive: true });
+    //: A class or a mood that changes starts or ends a loop (an act's end restarts `atl-skirt-idle` at its -2.8 s phase), a
+    //: jump no transition announces: 0.51 to 0.75 px for a frame (L-world-class-873, walk then happy). The observer runs
+    //: before that frame's paint, so the frame it books reads the new style; 400 ms covers the loop's first swing.
+    m.watch?.disconnect();
+    m.watch = new MutationObserver(() => {
+      m.burstUntil = performance.now() + 400;
+      m.targets ||= M.build(low);
+      if (!m.raf) m.raf = requestAnimationFrame(frame);
+    });
+    //: The figure's own element only, not its tree: a blink's class is no loop of the body's.
+    m.watch.observe(rig.box.closest("#nm-buddy") || rig.box, { attributes: true, attributeFilter: ["class", "data-pose", "data-feel"] });
   };
   //: **When the lower body spells a state of its own** (atlascat-1108 C5): the base state (`atlasLowerState`) read with how
   //: long it has lasted and what the figure is doing: a fast glide's first 1.5 s billows the hem; cross-legged meditation

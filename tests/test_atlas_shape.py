@@ -858,6 +858,9 @@ def test_the_lower_body_bends_from_the_join_and_does_not_shear_there():
     assert "requestAnimationFrame(frame)" in run
     for ev in ("transitionrun", "transitionend", "transitioncancel"):
         assert f'["{ev}",' in run
+    # A loop restarted by a class (an act's end) is a jump no transition
+    # announces (0.51 to 0.75 px for a frame): a class or mood change books it.
+    assert "new MutationObserver(" in run and '"class", "data-pose", "data-feel"' in run
 
 
 
