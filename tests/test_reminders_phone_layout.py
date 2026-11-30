@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from tests._css_paths import css_text
 from tests._app_js import index_html_text
@@ -41,7 +42,7 @@ def test_the_closed_quick_set_menu_is_not_laid_out():
 
 
 def test_a_reminder_row_in_the_bell_can_be_completed():
-    bell = (JS / "notifications.js").read_text(encoding="utf-8")
+    bell = unwrapped((JS / "notifications.js").read_text(encoding="utf-8"))
     status = (JS / "status.js").read_text(encoding="utf-8")
     assert "reminderId: reminder.id," in bell
     assert "reminderId: reminder.early ? null : reminder.id," in status

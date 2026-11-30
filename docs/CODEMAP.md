@@ -7349,16 +7349,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `dismissNotification` | frontend/js/notifications.js:407 |
-| `focusFirstIn` | frontend/js/notifications.js:439 |
-| `noticeLiveValid` | frontend/js/notifications.js:9 |
-| `notificationActionButton` | frontend/js/notifications.js:55 |
-| `notificationGoes` | frontend/js/notifications.js:46 |
-| `openExportsFromNotification` | frontend/js/notifications.js:427 |
-| `openNotifications` | frontend/js/notifications.js:171 |
-| `reminderDoneButton` | frontend/js/notifications.js:93 |
-| `runNotificationGo` | frontend/js/notifications.js:28 |
-| `setNotificationUnread` | frontend/js/notifications.js:397 |
+| `dismissNotification` | frontend/js/notifications.js:408 |
+| `focusFirstIn` | frontend/js/notifications.js:440 |
+| `noticeLiveValid` | frontend/js/notifications.js:10 |
+| `notificationActionButton` | frontend/js/notifications.js:56 |
+| `notificationGoes` | frontend/js/notifications.js:47 |
+| `openExportsFromNotification` | frontend/js/notifications.js:428 |
+| `openNotifications` | frontend/js/notifications.js:172 |
+| `reminderDoneButton` | frontend/js/notifications.js:94 |
+| `runNotificationGo` | frontend/js/notifications.js:29 |
+| `setNotificationUnread` | frontend/js/notifications.js:398 |
 
 ### frontend/js/obj-carry.js (9)
 
