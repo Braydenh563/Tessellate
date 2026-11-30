@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Notes, Chat and Documents: the "Press / for blocks and commands" hint is on every editing box as soon as its page is built, not only after the box is focused (slashicons sweep).
 - Whiteboard: the Arrange, View and Board menus own only menu parts for assistive tech (their submenu wrappers and the View menu's columns are marked presentational; wbtopbar sweep).
 - Phone: the page reader fills the screen again (the Library stylesheet's card size had overridden the page sheet's; libreader sweep).
 - Phone: the floating New note and New document buttons float on first open of their page too, not only after another page had been built (phonecapture sweep).

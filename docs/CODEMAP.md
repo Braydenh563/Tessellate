@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9321, frontend ids 2892, CSS sections 532, backend routes 786, backend modules 12455, test files 3381, tests 25504, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9321, frontend ids 2892, CSS sections 532, backend routes 786, backend modules 12455, test files 3382, tests 25505, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9321)
 
@@ -1281,88 +1281,88 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `agentCommands` | frontend/js/editor.js:728 |
-| `askAboutSelection` | frontend/js/editor.js:2387 |
-| `calloutHint` | frontend/js/editor.js:388 |
-| `calloutKindOf` | frontend/js/editor.js:321 |
-| `calloutRewriteHead` | frontend/js/editor.js:335 |
-| `chatCommands` | frontend/js/editor.js:670 |
-| `chatSlashRows` | frontend/js/editor.js:645 |
-| `editorApplyAction` | frontend/js/editor.js:519 |
-| `editorApplyNamed` | frontend/js/editor.js:577 |
-| `editorBackOverTrail` | frontend/js/editor.js:1069 |
-| `editorBareSlashRows` | frontend/js/editor.js:1822 |
-| `editorBlock` | frontend/js/editor.js:866 |
-| `editorBlockRows` | frontend/js/editor.js:941 |
-| `editorCaretPoint` | frontend/js/editor.js:1214 |
-| `editorChoiceDialog` | frontend/js/editor.js:2411 |
-| `editorCloseMenu` | frontend/js/editor.js:1276 |
-| `editorCloseOrphans` | frontend/js/editor.js:2301 |
-| `editorCodeLanguageRows` | frontend/js/editor.js:895 |
-| `editorCommands` | frontend/js/editor.js:1082 |
+| `agentCommands` | frontend/js/editor.js:730 |
+| `askAboutSelection` | frontend/js/editor.js:2389 |
+| `calloutHint` | frontend/js/editor.js:390 |
+| `calloutKindOf` | frontend/js/editor.js:323 |
+| `calloutRewriteHead` | frontend/js/editor.js:337 |
+| `chatCommands` | frontend/js/editor.js:672 |
+| `chatSlashRows` | frontend/js/editor.js:647 |
+| `editorApplyAction` | frontend/js/editor.js:521 |
+| `editorApplyNamed` | frontend/js/editor.js:579 |
+| `editorBackOverTrail` | frontend/js/editor.js:1071 |
+| `editorBareSlashRows` | frontend/js/editor.js:1824 |
+| `editorBlock` | frontend/js/editor.js:868 |
+| `editorBlockRows` | frontend/js/editor.js:943 |
+| `editorCaretPoint` | frontend/js/editor.js:1216 |
+| `editorChoiceDialog` | frontend/js/editor.js:2413 |
+| `editorCloseMenu` | frontend/js/editor.js:1278 |
+| `editorCloseOrphans` | frontend/js/editor.js:2303 |
+| `editorCodeLanguageRows` | frontend/js/editor.js:897 |
+| `editorCommands` | frontend/js/editor.js:1084 |
 | `editorDocIsCode` | frontend/js/editor.js:82 |
 | `editorEnsureSurfaceModule` | frontend/js/editor.js:143 |
-| `editorFinishFence` | frontend/js/editor.js:1295 |
-| `editorFuzzyMatch` | frontend/js/editor.js:343 |
-| `editorFuzzyRank` | frontend/js/editor.js:364 |
-| `editorGroupStarts` | frontend/js/editor.js:1711 |
-| `editorHandleInput` | frontend/js/editor.js:1892 |
+| `editorFinishFence` | frontend/js/editor.js:1297 |
+| `editorFuzzyMatch` | frontend/js/editor.js:345 |
+| `editorFuzzyRank` | frontend/js/editor.js:366 |
+| `editorGroupStarts` | frontend/js/editor.js:1713 |
+| `editorHandleInput` | frontend/js/editor.js:1894 |
 | `editorHintAllPlaceholders` | frontend/js/editor.js:231 |
 | `editorHintPlaceholder` | frontend/js/editor.js:203 |
-| `editorHomeMenu` | frontend/js/editor.js:1231 |
-| `editorInsertBlock` | frontend/js/editor.js:593 |
-| `editorInsertBoardObject` | frontend/js/editor.js:623 |
-| `editorInsertBookmarkLink` | frontend/js/editor.js:610 |
-| `editorLinkBox` | frontend/js/editor.js:1266 |
-| `editorLinkMatches` | frontend/js/editor.js:1371 |
-| `editorLoadFiles` | frontend/js/editor.js:1498 |
-| `editorMenuIcon` | frontend/js/editor.js:1538 |
-| `editorMenuList` | frontend/js/editor.js:1543 |
-| `editorNextGroupStart` | frontend/js/editor.js:1721 |
-| `editorNoModelEdit` | frontend/js/editor.js:911 |
-| `editorNotifyHost` | frontend/js/editor.js:414 |
-| `editorOpenMenu` | frontend/js/editor.js:1781 |
+| `editorHomeMenu` | frontend/js/editor.js:1233 |
+| `editorInsertBlock` | frontend/js/editor.js:595 |
+| `editorInsertBoardObject` | frontend/js/editor.js:625 |
+| `editorInsertBookmarkLink` | frontend/js/editor.js:612 |
+| `editorLinkBox` | frontend/js/editor.js:1268 |
+| `editorLinkMatches` | frontend/js/editor.js:1373 |
+| `editorLoadFiles` | frontend/js/editor.js:1500 |
+| `editorMenuIcon` | frontend/js/editor.js:1540 |
+| `editorMenuList` | frontend/js/editor.js:1545 |
+| `editorNextGroupStart` | frontend/js/editor.js:1723 |
+| `editorNoModelEdit` | frontend/js/editor.js:913 |
+| `editorNotifyHost` | frontend/js/editor.js:416 |
+| `editorOpenMenu` | frontend/js/editor.js:1783 |
 | `editorOpenMenuByShortcut` | frontend/js/editor.js:186 |
-| `editorPickGlyph` | frontend/js/editor.js:496 |
-| `editorPositionMenu` | frontend/js/editor.js:1236 |
-| `editorRankCommands` | frontend/js/editor.js:1364 |
-| `editorRecentIds` | frontend/js/editor.js:839 |
-| `editorRefreshMenu` | frontend/js/editor.js:1827 |
-| `editorRememberBlock` | frontend/js/editor.js:848 |
-| `editorRenderMenu` | frontend/js/editor.js:1547 |
-| `editorRenderPreview` | frontend/js/editor.js:1626 |
-| `editorRevealRow` | frontend/js/editor.js:1688 |
-| `editorRunItem` | frontend/js/editor.js:1733 |
-| `editorSetActive` | frontend/js/editor.js:1667 |
-| `editorSplice` | frontend/js/editor.js:456 |
+| `editorPickGlyph` | frontend/js/editor.js:498 |
+| `editorPositionMenu` | frontend/js/editor.js:1238 |
+| `editorRankCommands` | frontend/js/editor.js:1366 |
+| `editorRecentIds` | frontend/js/editor.js:841 |
+| `editorRefreshMenu` | frontend/js/editor.js:1829 |
+| `editorRememberBlock` | frontend/js/editor.js:850 |
+| `editorRenderMenu` | frontend/js/editor.js:1549 |
+| `editorRenderPreview` | frontend/js/editor.js:1628 |
+| `editorRevealRow` | frontend/js/editor.js:1690 |
+| `editorRunItem` | frontend/js/editor.js:1735 |
+| `editorSetActive` | frontend/js/editor.js:1669 |
+| `editorSplice` | frontend/js/editor.js:458 |
 | `editorSurfaceFor` | frontend/js/editor.js:119 |
-| `editorSurfaceGone` | frontend/js/editor.js:2297 |
+| `editorSurfaceGone` | frontend/js/editor.js:2299 |
 | `editorSurfaceKind` | frontend/js/editor.js:86 |
-| `editorTokenAt` | frontend/js/editor.js:1315 |
-| `editorWarmSurfaceModule` | frontend/js/editor.js:258 |
-| `editorWebLink` | frontend/js/editor.js:439 |
-| `inlineAiAvailable` | frontend/js/editor.js:2810 |
-| `inlineAiClose` | frontend/js/editor.js:2849 |
-| `inlineAiDescribeScope` | frontend/js/editor.js:2752 |
-| `inlineAiElement` | frontend/js/editor.js:2646 |
-| `inlineAiIsCode` | frontend/js/editor.js:2773 |
-| `inlineAiOpen` | frontend/js/editor.js:2815 |
-| `inlineAiPosition` | frontend/js/editor.js:2731 |
-| `inlineAiRetry` | frontend/js/editor.js:2874 |
-| `inlineAiSubmit` | frontend/js/editor.js:2890 |
-| `inlineAiSyncModel` | frontend/js/editor.js:2781 |
-| `inlineAiUndo` | frontend/js/editor.js:2862 |
-| `isEditorSurface` | frontend/js/editor.js:2260 |
-| `offerToCreateWikiTarget` | frontend/js/editor.js:2476 |
-| `pickIconOrEmoji` | frontend/js/editor.js:482 |
-| `selectionBarElement` | frontend/js/editor.js:2085 |
-| `selectionBarHide` | frontend/js/editor.js:2166 |
-| `selectionBarShow` | frontend/js/editor.js:2171 |
-| `selectionBarSync` | frontend/js/editor.js:2264 |
-| `selectionContextFrom` | frontend/js/editor.js:2335 |
-| `selectionContextSource` | frontend/js/editor.js:2368 |
-| `selectionOffsets` | frontend/js/editor.js:2345 |
-| `skillCommands` | frontend/js/editor.js:751 |
+| `editorTokenAt` | frontend/js/editor.js:1317 |
+| `editorWarmSurfaceModule` | frontend/js/editor.js:260 |
+| `editorWebLink` | frontend/js/editor.js:441 |
+| `inlineAiAvailable` | frontend/js/editor.js:2812 |
+| `inlineAiClose` | frontend/js/editor.js:2851 |
+| `inlineAiDescribeScope` | frontend/js/editor.js:2754 |
+| `inlineAiElement` | frontend/js/editor.js:2648 |
+| `inlineAiIsCode` | frontend/js/editor.js:2775 |
+| `inlineAiOpen` | frontend/js/editor.js:2817 |
+| `inlineAiPosition` | frontend/js/editor.js:2733 |
+| `inlineAiRetry` | frontend/js/editor.js:2876 |
+| `inlineAiSubmit` | frontend/js/editor.js:2892 |
+| `inlineAiSyncModel` | frontend/js/editor.js:2783 |
+| `inlineAiUndo` | frontend/js/editor.js:2864 |
+| `isEditorSurface` | frontend/js/editor.js:2262 |
+| `offerToCreateWikiTarget` | frontend/js/editor.js:2478 |
+| `pickIconOrEmoji` | frontend/js/editor.js:484 |
+| `selectionBarElement` | frontend/js/editor.js:2087 |
+| `selectionBarHide` | frontend/js/editor.js:2168 |
+| `selectionBarShow` | frontend/js/editor.js:2173 |
+| `selectionBarSync` | frontend/js/editor.js:2266 |
+| `selectionContextFrom` | frontend/js/editor.js:2337 |
+| `selectionContextSource` | frontend/js/editor.js:2370 |
+| `selectionOffsets` | frontend/js/editor.js:2347 |
+| `skillCommands` | frontend/js/editor.js:753 |
 
 ### frontend/js/dashboard.js (129)
 
@@ -32052,7 +32052,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25504)
+## Tests (25505)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -33298,6 +33298,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_edit_embeds_off_request.py | 3 |
 | tests/test_edit_form_survives_redraw.py | 1 |
 | tests/test_edited_at_hook.py | 5 |
+| tests/test_editor_hint_surfaces.py | 1 |
 | tests/test_egress_call_sites.py | 2 |
 | tests/test_egress_ledger_writes.py | 7 |
 | tests/test_egress_purposes.py | 9 |
