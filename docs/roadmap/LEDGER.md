@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 112 | 3 | 0 | 17 | 211 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 130 | 172 | 54 | 1 | 69 | 356 |
-| general | 0 | 2 | 0 | 0 | 5 | 2 |
-| all | 226 | 286 | 57 | 1 | 91 | 569 |
+| world-class | 130 | 176 | 54 | 1 | 69 | 360 |
+| general | 0 | 4 | 0 | 0 | 5 | 4 |
+| all | 226 | 292 | 57 | 1 | 91 | 575 |
 
 ## graph
 
@@ -378,11 +378,17 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-771** `world-class` open, M: Atlas costs 9 frames a second at 4x in native style and paint, not script. From UI_MODERNISATION_PLAN 1657, 4x profile 2026-11-29. Evidence: Atlas out and walking at 4x: page draws 22.9 fps (31.9 with no buddy, 60 at 1x), 88 percent of an 8 s CPU profile is (program) native style, layout and paint; every Atlas JS function together is under 3 percent. Reproduce: 1280 wide, prefs avatar-buddy atlas, CDP Profiler at 4x (scratchpad prof.js pattern)
 - [ ] **L-world-class-875** `world-class` open, S: Settings flow: the Echo cancellation switch does not go back in CI (deepflows shard 7, 390 dark). From closing-general, deepflows SHARD=7 settings @390 dark (CI 8e795ea9). Evidence: General Echo cancellation reads false after put-back; stored micEcho 0; CI write log shows micNoise=1 then micGain=1 with no micEcho=1 between. Only writer is meetings.js micControlsInto change handler (media.js reads). Not reproduced locally in 3 runs under 4 CPU hogs. 2dd78f7c logs put-back presses and a full 'stuck, in full' info line; read the next red, fix with a pinning test.
 - [ ] **L-world-class-772** `world-class` open, S: Overlay runner test: wait for the pressed state timed out once on CI (3.11 leg 1). From CI 2026-11-29, #285 head 3dc6ee1d. Evidence: Tests 3.11 leg 1, job 141432313299: tests/test_overlay_runner.py::test_a_drop_in_mid_air_falls_with_ticks_to_the_floor failed at the assert wait_for(lambda: r.engine.state == 'pressed') (2 s wait, line 289): 'assert False where False = wait_for(...)'. Passed on 3.13 for the same head; the branch had no overlay diff. Not reproduced: 30 runs alone and 32 runs of the file in four parallel loops under gate load, all green (Pillow installed for it; without PIL the file skips). Suspect a CPU-starved 2 s message wait when a worker still holds another test's runner threads (same cause as the learning_large_l133 process_time fix); if it recurs, time the wait on thread_time or raise the wait only with a measured cause
+- [ ] **L-world-class-879** `world-class` open, S: Settings nav: the last section button's focus ring is cut 1.1px at the scroll end despite padding-block: var(--ring-room). From wrapzoom-settings L-world-class-871. Evidence: frontend/css/01-forms-settings.css:3423 .modal-nav; About button focus ring cut 1.1px at the bottom of the scrolled nav, set:privacy, 2 viewports
+- [ ] **L-world-class-876** `world-class` open, S: Personas voice paragraph: the inline ? help button can wrap to a line of its own. From wrapzoom-settings L-world-class-871. Evidence: frontend/index.html:11473 p.muted > button.graph-help-toggle; the ? stands alone on the last line (gap -581, dy 26.4) at 960x540@2, set:personas
+- [ ] **L-world-class-877** `world-class` open, S: Desktop companion row: a 44px ? beside a three-line label sits 11px off the last line. From wrapzoom-settings L-world-class-871. Evidence: frontend/index.html:12856 label#desktop-companion-row .setting-hint-row; 3-line label, the 44px ? centred 11.1px off the last line at 960x540@2
+- [ ] **L-world-class-878** `world-class` open, S: Help topics summary is clipped 1.2px at the bottom of the Settings modal body. From wrapzoom-settings L-world-class-871. Evidence: #help-topics > .help-accordion summary 'Dates and recent notes in answers' cut 1.2px at the modal-body bottom, set:help@6, 768 wide
 
 ## general
 
 - [ ] **L-general-70** `general` open, L: Wall-clock bounds in tests: convert each to CPU time, an op count or an event-held fake, keeping every budget; add a lint in tests/test_fixed_clock_lint.py that fails any such difference compared with a number, with no file list. From hub 2026-11-21, #241 CI. Evidence: 63 test files assert perf_counter/time.time/monotonic differences against a number; #241 claim-check hostile4 2.26 s on a 0.05 s read, #242 slow-model timeout
 - [ ] **L-general-75** `general` open, S: Companion menu from the keyboard while riding a long dashboard opens 530px from the companion. From closing-general worker 2026-11-30, companionmenu probe. Evidence: On a data dir with 100+ notes (dashboard several screens long), companionmenu 1440x900@1.25 'Shift+F10, riding' opened the menu 530 to 534px from the face (face 156,177; menu 750 to 754,305), 3 runs of 5; on a fresh dir with the sweep's 20 notes it passed 2 of 2. Reproduce with HARD_SIZES=1440x900@1.25 SIZES= after seeding 100 notes.
+- [ ] **L-general-76** `general` open, M: Companion on Notes after reload settles at the tab's chooser spot, not its kept spot. From throwsettle1402.js notes reload. Evidence: frontend/js/avatars.js:8105, reload d 399 (1280x720 notes), 128 (390x844 notes), spot kept in nm-buddy-spots but settles as chooser bar spot
+- [ ] **L-general-77** `general` open, M: reach.js cannot finish depth 3 and 4 under the 600 s cap; 10 destinations have no palette command. From reach.js closing-general 2026-11-30. Evidence: SHARD=0/4 (6 of 24 depth-1 nodes) reached depth 2 only in 600 s: 58 destinations, 0 deeper than 3, 14 with no palette command (Manage categories, Settings Search and index, What it learned, Web search, About model backends, Statistics page, Draw then keep it as a note, Atlas files it for you, About the dashboard, Notifications; Search everything is the palette itself). Depth 3 and 4 need one depth-1 node per run (about 24 runs) or a SHARD on the depth-2 frontier
 
 ## Owner calls
 
