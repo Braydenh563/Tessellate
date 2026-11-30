@@ -922,7 +922,7 @@
   }
   function panelTitle(panel) {
     const el = panel.querySelector(".dialog-head-title");
-    return el ? el.textContent.trim().replace(/\s+/g, " ") || "Panel" : "Panel";
+    return el ? el.dataset.panelName || el.textContent.trim().replace(/\s+/g, " ") || "Panel" : "Panel";
   }
   //: **One order for every popup head** (INBOX 1498, the owner: "this order of
   //: buttons on the guide doesnt make sense"): the actions this file adds (move
@@ -1223,4 +1223,6 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { panelId });
+  //: Which panel a head moves, read by `scratchpad/ui-sweeps/panels1030.js`.
+  panelId.sweep = { panelOf, panelAdopt };
 })();

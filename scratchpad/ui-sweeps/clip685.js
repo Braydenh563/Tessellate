@@ -227,6 +227,7 @@ const MEASURE = () => {
     borderMeasured++;
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
+    const gone = {};   // sides on which an inner scroller already has this box past its end
     for (const k of clippersOf(el)) {
       const pb = padBox(k.el, k.cs);
       const o = over({ L: r.left, T: r.top, R: r.right, B: r.bottom }, pb);
@@ -236,7 +237,10 @@ const MEASURE = () => {
         if (!(horiz ? k.c.x : k.c.y)) continue;
         const scrolls = horiz ? k.c.scrollX : k.c.scrollY;
         const start = s === 'left' || s === 'top';
-        if (scrolls && !start) continue;   // beyond the end of a scroller is just more content
+        // Beyond the end of a scroller is just more content, and so it is for the hidden clipper around that scroller (Settings, Account:
+        // the Local network switch sits below the fold of `.modal-content`, so `.modal-body` around it "cut" it by 3.3px).
+        if (scrolls && !start) { if (o[s] > TOL) gone[s] = true; continue; }
+        if (gone[s]) continue;
         const bw = num(cs['border' + s[0].toUpperCase() + s.slice(1) + 'Width']);
         if ((bw < 1 || cs['border' + s[0].toUpperCase() + s.slice(1) + 'Style'] === 'none') && !edgeDrawn(cs) && !glideChosen(el)) continue;
         if (o[s] <= TOL) continue;
@@ -256,6 +260,12 @@ const MEASURE = () => {
   // overflow. Reported per element; `by` says which box cut it.
   const textCuts = [];
   const tseen = new Set();
+  const inkCtx = document.createElement('canvas').getContext('2d');
+  const inkAir = (cs, text) => {
+    inkCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = inkCtx.measureText(text);
+    return { above: Math.max(0, (m.fontBoundingBoxAscent || 0) - (m.actualBoundingBoxAscent || 0)), below: Math.max(0, (m.fontBoundingBoxDescent || 0) - (m.actualBoundingBoxDescent || 0)) };
+  };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let tn, nt = 0;
   while ((tn = walker.nextNode()) && nt < 6000) {
@@ -270,12 +280,16 @@ const MEASURE = () => {
     const q = rects[0];
     const cs = getComputedStyle(host);
     const lh = parseFloat(cs.lineHeight) || q.height;
+    const ink = inkAir(cs, cs.textTransform === 'uppercase' ? txt.toUpperCase() : txt);
     const scrollable = (k) => k.c.scrollY && (k.el.scrollTop > 1 || k.el.scrollTop + k.el.clientHeight < k.el.scrollHeight - 1);
     for (const k of clippersOf(host).concat(isClip(cs).any ? [{ el: host, cs, c: isClip(cs) }] : [])) {
       if (scrollable(k) && (q.bottom > padBox(k.el, k.cs).B || q.top < padBox(k.el, k.cs).T)) break;
       const pb = padBox(k.el, k.cs);
-      const cut = q.bottom - pb.B;
-      const cutTop = pb.T - q.top;
+      // The line's ink, not its content area: a font's ascent and descent run past its tallest and lowest glyphs (a 16px system-ui line
+      // has 1px of air above its capitals), and a box that clips that air paints the same pixels (Settings' title: identical with and
+      // without the clip, measured). The cut that matters is the glyphs'.
+      const cut = q.bottom - ink.below - pb.B;
+      const cutTop = pb.T - (q.top + ink.above);
       if (!(k.c.y) ) continue;
       if (q.right < pb.L || q.left > pb.R || q.bottom < pb.T || q.top > pb.B) continue;
       // A descender or an ascender cut is a sliver of the line; more than that is the text scrolled away.

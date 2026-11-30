@@ -2903,6 +2903,12 @@ button.answer-figure-open {
   letter-spacing: 0;
 }
 
+.reminder-group-head > button {
+  margin-left: auto;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
 .reminder-group-head.group-overdue,
 .reminder-group-head.group-overdue .group-count {
   color: var(--warn);
@@ -4603,7 +4609,11 @@ button.answer-figure-open {
 #tool-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
-  gap: var(--space-1) var(--space-5);
+  /* The column gap holds the two hung rows (08-consistency.css, "hung switch
+     rows": `--space-3` and a border into each side) and the space between them:
+     at the old `--space-5` alone the left row ran 5.2px under the right one
+     (763.4 against 758.2 at 1280x720, wrapzoom-settings). */
+  gap: var(--space-1) calc(var(--space-5) + 2 * (var(--space-3) + 1px));
 }
 
 /* A group's head (INBOX 71) spans both columns; the space above it is what

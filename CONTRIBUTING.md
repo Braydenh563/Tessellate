@@ -112,10 +112,7 @@ Nothing else needs it. The script downloads only when you ask, no mode of
   exception; say so in the PR.
 - If you touch the architecture (a new module, table or data flow), update
   `docs/ARCHITECTURE.md` in the same PR.
-- Add a bullet to `CHANGELOG.md` under "Unreleased", and copy the file to
-  `docs/CHANGELOG.md`: the two must be identical, and
-  `tests/test_docs_site.py` checks it. The same goes for `CONTRIBUTING.md` and
-  `SECURITY.md`, which are mirrored into `docs/` for the documentation site.
+- Add a bullet to `CHANGELOG.md` under "Unreleased".
 - A tool, a skill or a version bump changes numbers the README states (the tool
   and skill counts, the version, the optional packages), and
   `tests/test_readme_freshness.py` fails until the README says the same.
@@ -136,6 +133,10 @@ Three rules keep that from happening:
 - **One feature per commit.** After each commit, `git diff --stat` should list only
   the files that feature touches. An unexpectedly wide diff is the early warning
   sign of a regression.
+
+## Dependencies
+
+A new release of a dependency is not taken until it is 30 days old: a bump to `requirements.txt`, `package.json`, an Action or a base image waits out the floor, so a bad or hijacked release has time to be pulled. Dependabot enforces it with `cooldown: default-days: 30` in `.github/dependabot.yml`; a security fix may skip the wait, and the PR says so.
 
 ## Commit and PR conventions
 

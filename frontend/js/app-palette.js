@@ -1011,4 +1011,6 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { closePalette, openPalette, paletteCaught, paletteFind, paletteNearestCommand, renderPalette });
+  //: Read by scratchpad/ui-sweeps/richpicker.js; a property, not a name in the shared scope.
+  renderPalette.sweep = { paletteMatches };
 })();

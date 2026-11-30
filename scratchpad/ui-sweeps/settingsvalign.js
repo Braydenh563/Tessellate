@@ -1,6 +1,6 @@
 // Settings rows with a text value on the right: label name centre vs value first-line centre.
 process.env.SCRATCH = process.env.SCRATCH || __dirname;
-const { boot } = require('/home/user/Tessellate/.claude/worktrees/agent-a655c033671eade8e/scratchpad/ui-sweeps/lib.js');
+const { boot } = require('./lib.js');
 (async () => {
   const W = Number(process.env.W || 1440);
   const { browser, page } = await boot({ viewport: { width: W, height: 900 } });

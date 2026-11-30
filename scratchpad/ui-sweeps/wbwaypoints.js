@@ -19,7 +19,8 @@ const { check, summary } = checker();
     const b = await post({ d: rect(520, 0), shape: "rect", color: "#335599", width: 2 });
     const c = await post({ d: rect(0, 300), shape: "rect", color: "#335599", width: 2 });
     const e = await post({ d: rect(520, 300), shape: "rect", color: "#335599", width: 2 });
-    const straight = await post({ type: "link-straight", sourceId: a, sourceKind: "sketch", targetId: b, targetKind: "sketch", color: "#222222", width: 2, endCap: "arrow", label: "yes" }, 3);
+    //: The words sit off the middle: a ring under a label waits (whiteboard-handles.js, INBOX 1404), and the add ring is tested there.
+    const straight = await post({ type: "link-straight", sourceId: a, sourceKind: "sketch", targetId: b, targetKind: "sketch", color: "#222222", width: 2, endCap: "arrow", label: "yes", label_t: 0.2 }, 3);
     const curved = await post({ type: "link-curved", sourceId: c, sourceKind: "sketch", targetId: e, targetKind: "sketch", color: "#222222", width: 2, endCap: "arrow" }, 3);
     // An upright line under both, crossing them, for the jumps.
     const upright = await post({ type: "link-straight", sourcePoint: { x: 330, y: -60 }, targetPoint: { x: 330, y: 420 }, color: "#aa3333", width: 2 }, 2);

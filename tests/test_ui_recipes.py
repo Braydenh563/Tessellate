@@ -525,6 +525,29 @@ def test_a_thumb_bar_rides_the_keyboard_inset_it_did_not_measure() -> None:
         )
 
 
+def test_the_phone_format_bar_fits_a_360_wide_phone() -> None:
+    """Eight 44px targets are 352px; the bar's gaps and padding took it to 393.
+
+    Measured at 360 by `doctoolbarfit.js`: "Insert something" ended at 386, 26px
+    past the edge. The 44px floor stays, so the bar drops the gaps and the side
+    padding (`justify-content: space-around` spreads what is left).
+    """
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    start = html.index('id="doc-phone-bar"')
+    bar = html[start : html.index("</div>", start)]
+    buttons = [b for b in re.findall(r"<button[^>]*>", bar) if "doc-code-key" not in b]
+    buttons = len(buttons)
+    assert buttons * 44 <= 360, f"{buttons} targets of 44px cannot fit a 360px bar"
+    rule = next(
+        body for path in [ROOT / "frontend" / "css" / "09-editor.css"]
+        for selector, body in _rules(path.read_text(encoding="utf-8"))
+        if _leading_name(selector) == ".thumb-bar" and "position: fixed" in body
+    )
+    assert re.search(r"gap:\s*0\b", rule) and "padding: var(--space-1) 0;" in rule, (
+        "the thumb bar keeps a gap or side padding the 44px targets have no room for"
+    )
+
+
 def test_no_inline_style_attributes_in_the_page() -> None:
     """The CSP rejects them silently (CLAUDE.md, section 6, shape 4)."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -725,6 +748,21 @@ def test_the_radial_band_is_cut_to_its_tiles() -> None:
     )
     place = js.split("function wbPlaceMapRadial(", 1)[1].split("\n}\n", 1)[0]
     assert "wbFitMapRadialBand(ring)" in place, "placing a ring must fit its band"
+
+
+def test_the_ring_keeps_clear_of_the_board_sidebar_rail() -> None:
+    """The ring slides out from under every panel that floats over the canvas.
+
+    mapmorezoom.js at 1440x900: a topic 120px from the canvas's left edge had
+    the left 42px of its More wedge under `#wb-sidebar`'s rail (hit-tested
+    62 against a drawn 20), because the placement only knew the top bar and
+    the tool panel.
+    """
+    js = frontend_text("whiteboard-map-strip.js")
+    place = js.split("function wbPlaceMapRadial(", 1)[1].split("return { dx, dy };", 1)[0]
+    walls = place.split("for (const id of [", 1)[1].split("]", 1)[0]
+    for wall in ("wb-topbar", "wb-tools-panel", "wb-sidebar"):
+        assert f'"{wall}"' in walls, f"the ring must keep clear of #{wall}"
 
 
 def test_the_radial_is_one_ring_cut_into_sectors() -> None:
@@ -4690,7 +4728,7 @@ def test_the_chat_sidebar_head_is_one_quiet_row():
     controls in the one head row. The sort and grouping are one `kebabMenu`
     (`#chat-sidebar-view`, chat-order.js), New chat a ghost icon button, so the tab's one
     filled action stays Send; and the row under the head is the list.
-    `scratchpad/ui-sweeps/gl1005-chathead.js` measures it."""
+    `scratchpad/ui-sweeps/gl1005.js PART=chathead` measures it."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     start = html.index('<aside class="card sidebar-panel" id="chat-sidebar">')
     aside = html[start : html.index("</aside>", start)]

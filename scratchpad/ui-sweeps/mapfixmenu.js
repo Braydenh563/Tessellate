@@ -1,5 +1,5 @@
 // mapfixmenu: a topic's Shape door never covers the topic it edits.
-const { boot, openBoardsTab } = require(process.env.WT + "/scratchpad/ui-sweeps/lib.js");
+const { boot, openBoardsTab } = require('./lib.js');
 (async () => {
   let fails = 0;
   for (const [W, H] of [[1440, 900], [1440, 560], [1440, 420], [390, 844], [390, 600]]) {

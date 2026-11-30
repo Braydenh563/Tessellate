@@ -44,7 +44,8 @@ const { boot } = require('./lib.js');
   if (!state.titleText) problems.push('dialog head has no title text');
   if (!state.closeIsIconOnly) problems.push('close is not the icon-only dialog-head-btn recipe');
   if (!state.searchFieldPresent) problems.push('search field is missing its well or icon');
-  if (!/\bseg\b/.test(state.segClass)) problems.push('source tabs are not the shared .seg control');
+  // No pills in a popup (INBOX 715): the picker's sources are a `.tabs-line.popup-kinds` strip, not a `.seg` well.
+  if (!/\btabs-line\b/.test(state.segClass) || !/\bpopup-kinds\b/.test(state.segClass)) problems.push('source tabs are not the tabs-line popup-kinds strip');
 
   // A row's chip must never wrap: a wrapped chip's own text has more scroll
   // height than the single line its `overflow: hidden` box actually shows

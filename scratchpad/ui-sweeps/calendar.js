@@ -33,7 +33,7 @@ async function seed(page) {
       await apiJson('/reminders', { method: 'POST', body: JSON.stringify({ text, due_at: due.toISOString() }) });
     }
   });
-  if (DATA) execFileSync('python3', [path.join(__dirname, 'seed-timeline.py'), path.join(DATA, 'memorymap.db')], { stdio: 'inherit' });
+  if (DATA) execFileSync('python3', [path.join(__dirname, 'seed-timeline.py'), process.env.DB || path.join(DATA, 'tessellate.db')], { stdio: 'inherit' });
   return true;
 }
 
@@ -165,7 +165,7 @@ function measure(page) {
   await page.keyboard.press('Enter');
   await page.waitForTimeout(900);
   //: Enter opens the day in the Day view (decision 20); Enter again, in the Day view, the feed.
-  const k4 = await page.evaluate(() => [timelineCalSpan(), timelineCal.focus]);
+  const k4 = await page.evaluate(() => [paintTimelineCalendar.sweep.timelineCalSpan(), timelineCal.focus]);
   out.keys = { start: k0, afterRightDown: k1, pageDown: k2, today: k3, enter: k4 };
   out.errors = errors;
   console.log(JSON.stringify(out, null, 1));

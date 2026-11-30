@@ -33,7 +33,7 @@
 //: lying down, a stretch, a swing from the bar). Every place it ends is the
 //: drop's (`nameMarkBuddyThrowSpot`), so it never ends over a control.
 //: Pure apart from `nameMarkBuddyThrow` and the three DOM helpers under it;
-//: the rolls come from `rand`, seeded by `companionThrowSeed` in the sweep
+//: the rolls come from `rand`, seeded by `companionThrowSeed` (`nameMarkBuddyThrow.sweep` outside) in the sweep
 //: (scratchpad/ui-sweeps/throwfates.js) and in tests/test_companion_throw_fates.py.
 (() => {
   const COMPANION_THROW_ODDS = { hang: 0.55, climb: 0.45, wrap: 0.3, splat: 0.4, grab: 0.5, slip: 0.6 };
@@ -839,12 +839,13 @@ function companionThrowTipOver(buddy) {
   //: Worked out once, at the release (`companionThrowPlan`), on the surfaces
   //: the release has just indexed for the flight's world, on one measure.
   function nameMarkBuddyThrowSpot(s) {
-    let spot = nameMarkBuddyDrop(s.x, s.y);
-    //: Landed where it cannot stand: along that surface a little way first,
-    //: not up to the top bar (INBOX 1302); further than that, the nearest
-    //: open air (`nameMarkBuddyLandNear`), never across the screen.
-    if (s.on && spot.y < s.y - 40) spot = nameMarkBuddyDrop(s.x, s.y, NMB_LAND_NEAR);
-    spot = nameMarkBuddyLandNear(s.x, s.y, spot);
+    //: A perch along the surface it came down on first, within `NMB_LAND_REACH`
+    //: (a climb to the top bar, INBOX 1302, or a cross-screen flight back, INBOX
+    //: 1402, is not "where it landed"); then the nearest open air's perch
+    //: (`nameMarkBuddyLandNear`); only then the tab-wide chooser, which keeps
+    //: INBOX 1640 (it never rests in open air).
+    let spot = nameMarkBuddyDrop(s.x, s.y, NMB_LAND_REACH, true);
+    spot = nameMarkBuddyLandNear(s.x, s.y, spot) || nameMarkBuddyDrop(s.x, s.y);
     if (spot.y >= s.y + 2) spot.falls = true;
     return spot;
   }

@@ -853,4 +853,6 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { magicAddReminder, noteOffersAttach, quickAddAsk, quickAddAttach, quickAddClear, quickAddPaletteRow, quickAddSlots, reminderComposeAdd });
+  //: Read by scratchpad/ui-sweeps/quickadd.js; a property, not a name in the shared scope.
+  quickAddAsk.sweep = { qaFields };
 })();

@@ -2485,3 +2485,15 @@ def test_a_freemind_authored_arrowlink_imports_and_comes_back_out(client):
     # And out again, in the spelling this app writes, to the right node.
     text = client.get(f"/whiteboard/boards/{board_id}/export?format=freemind").text
     assert f'DESTINATION="ID_{link["to_id"]}"' in text
+
+
+def test_a_topic_waiting_for_its_id_sorts_after_the_saved_ones():
+    """Undo sweep 2026-11-30: the provisional id is negative, so a new trunk
+    sorted first, was taken for the centre and drawn at 22px; its Redo drew it
+    as the floating topic it is (decision 38). The level follows the new id."""
+    src = frontend_text("whiteboard-map.js")
+    body = src[src.index("function wbMapOrderKey("):]
+    body = body[: body.index("\n}\n")]
+    assert "obj.id < 0 ? 2 ** 52 - obj.id : obj.id" in body
+    record = frontend_text("whiteboard-map-record.js")
+    assert "wbMapCache.levelById.set(made.id, wbMapCache.levelById.get(tempId))" in record

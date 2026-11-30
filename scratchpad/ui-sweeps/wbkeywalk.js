@@ -89,7 +89,8 @@ async function newBoard(page, name, type) {
   });
   await page.keyboard.press("Tab");
   await page.keyboard.type("First branch");
-  await page.keyboard.press("Enter");
+  //: Enter is a new line in a name (the owner, 2026-10-10, whiteboard-map.js); Escape keeps it.
+  await page.keyboard.press("Escape");
   await page.waitForTimeout(400);
   await page.keyboard.press("ArrowLeft");
   await page.waitForTimeout(200);
@@ -104,7 +105,7 @@ async function newBoard(page, name, type) {
   await page.keyboard.press("Enter");
   await page.keyboard.type("Mind df", { delay: 5 });
   await page.waitForTimeout(700);
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
   await page.waitForTimeout(500);
   const fast = await page.evaluate(() => ({
     texts: wbState.objects.map((o) => o.data.content),

@@ -604,7 +604,7 @@ function renderLibraryFilters() {
     //: and whichever chip is selected always show.
     button.classList.toggle(
       "is-empty",
-      (count === 0 || kind.subtab) && kind.key !== "all" && libraryKind !== kind.key,
+      Boolean((count === 0 || kind.subtab) && kind.key !== "all" && libraryKind !== kind.key),
     );
     button.addEventListener("click", () => {
       libraryKind = kind.key;

@@ -293,26 +293,7 @@
 /* `:not(.wb-in-group)` above because the reveal now sets `display`, and at
    this specificity it would beat the group rule that hides a member's own
    grips (`.node-card.wb-in-group .wb-resize-handle`, INBOX 278), which only
-   ever had an `opacity` to disagree with before.
-   Where the fade in starts from, now that the grip was absent rather than
-   transparent: without it a `display` change skips the transition and the
-   grips would snap in. */
-@starting-style {
-  #whiteboard-container[data-current-tool="select"] .wb-object:hover:not(.wb-in-group) .wb-resize-handle,
-  #whiteboard-container[data-current-tool="select"] .wb-object.wb-selected:not(.wb-in-group) .wb-resize-handle,
-  #whiteboard-container[data-current-tool="select"] .node-card:hover:not(.wb-in-group) .wb-resize-handle,
-  #whiteboard-container[data-current-tool="select"] .node-card.wb-selected:not(.wb-in-group) .wb-resize-handle,
-  #whiteboard-container[data-current-tool="select"] .wb-object:hover:not(.wb-in-group) .wb-rotate-handle,
-  #whiteboard-container[data-current-tool="select"] .wb-object.wb-selected:not(.wb-in-group) .wb-rotate-handle,
-  #whiteboard-container[data-current-tool="select"] .node-card:hover:not(.wb-in-group) .wb-rotate-handle,
-  #whiteboard-container[data-current-tool="select"] .node-card.wb-selected:not(.wb-in-group) .wb-rotate-handle,
-  #whiteboard-container[data-current-tool="select"] .wb-object:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-resize-handle,
-  #whiteboard-container[data-current-tool="select"] .node-card:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-resize-handle,
-  #whiteboard-container[data-current-tool="select"] .wb-object:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-rotate-handle,
-  #whiteboard-container[data-current-tool="select"] .node-card:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-rotate-handle {
-    opacity: 0;
-  }
-}
+   ever had an `opacity` to disagree with before. The fade in's start sits after the reveal, in library-lazy.css. */
 /* One handle above top-centre, asked for directly ("rotations"). A round
    handle (vs. the square resize ones) so the two are never confused at a
    glance, connected to the box with a thin stem the same way every other
@@ -2450,9 +2431,9 @@ body.scroll-top-visible .skills-split > .tab-main {
   left: 0;
   z-index: 60;
   /* Wide enough that a name never sits against the edge, and wide enough that
-     the row's trailing edit/delete buttons do not crowd it. Reported: popup
+     the row's four trailing buttons (hide, rename, export, delete) leave a name room. Reported: popup
      text with no gap from the edge. */
-  min-width: 15rem;
+  min-width: 17rem;
   max-width: min(20rem, calc(100vw - var(--space-8)));
   max-height: 60vh;
   overflow-y: auto;
@@ -5763,8 +5744,11 @@ button.connection-row:is(:hover, :focus-visible) {
 /* A heading reads differently, so it is drawn differently, the one place
    the "kind" is more than a label. */
 
+/* Scrolls as one when the caption and the other readings above the list
+   leave it less than its floor (L806: the list was 0px at 1366x768). */
 .ocr-regions {
   min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -6326,7 +6310,8 @@ button.connection-row:is(:hover, :focus-visible) {
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  max-width: min(30rem, 80vw);
+  /* 38rem: the row with the 7rem tag filter and a 168px field (30rem left the filter 23px, its label cut; L-world-class-871). */
+  max-width: min(38rem, 80vw);
 }
 .wb-search-icon {
   color: var(--muted);

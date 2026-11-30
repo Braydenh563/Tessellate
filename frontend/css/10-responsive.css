@@ -151,6 +151,18 @@
   header#top-bar {
     min-height: calc(max(2.75rem, 44px) + 4px + 2 * var(--header-pad-y) + 1px);
   }
+  /* **A mouse keeps the laptop bar** (WORLD_CLASS_PLAN 22.4, shell pass): the
+     44px strip is for an iPad in landscape. At 1093x614 with a mouse it made
+     the bar 56 against 44 at 1280, 12px of a 614px window, for a pointer
+     that needs no more than the 32px row above 1200. */
+  @media (hover: hover) and (pointer: fine) {
+    #tab-bar {
+      --target-min: 1.75rem;
+    }
+    header#top-bar {
+      min-height: 0;
+    }
+  }
 }
 /* A count on a tab is a badge on its glyph, not a word beside it, wherever the
    strip is narrow enough to care (everything below 1100: band 2's icons, band
@@ -567,10 +579,18 @@ header#top-bar[data-scrolled="1"],
    its buttons that less its 0.25rem padding each side, so the pill sits in
    it and shares the row's centre line. */
 @media (max-width: 819.98px) {
-  #tab-documents #doc-view-seg {
+  /* The capture strip's Live | Source | Read well (`#entry-view-seg`) is the
+     one control the folded strip holds before the Library bundle lands: its
+     buttons took the 44px floor inside the well's padding, so the well stood
+     52px and the strip 60, then 52 when the tools mounted (capturestrip.js at
+     390, 60 to 52). The same 44px well as the document dock's keeps the strip
+     one height throughout. */
+  #tab-documents #doc-view-seg,
+  #note-toolbar #entry-view-seg {
     height: 2.75rem;
   }
-  #tab-documents #doc-view-seg > button {
+  #tab-documents #doc-view-seg > button,
+  #note-toolbar #entry-view-seg > button {
     min-height: calc(2.75rem - 0.5rem);
   }
   /* The title field is the one control in the dock still at the desktop 32px
@@ -1844,6 +1864,12 @@ header#top-bar[data-scrolled="1"],
   /* The kind chips are one sideways row, as they already are below 820
      (07-whiteboard-misc.css): at 1024 thirteen of them wrapped to two rows,
      48px of the first screen spent on a filter. */
+  /* `margin-right: 0` has to beat the ring-room rule's `:is()`, which takes
+     the specificity of its `#tab-notes ...` argument (1,2,0): the doubled
+     class ties it and this comes later. */
+  #tab-library .library-filters.library-filters {
+    margin-right: 0;
+  }
   #tab-library .library-filters {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -2868,7 +2894,8 @@ header#top-bar[data-scrolled="1"],
   }
   .doc-dock .doc-actions button:has(> .toolbar-word),
   #doc-sidebar-list button:has(> .toolbar-word) {
-    width: var(--control-h);
+    /* The finger's floor under touch (iconfloor, 1024 touch: New measured 32x44). */
+    width: max(var(--control-h), var(--target-min));
     padding-inline: 0;
     justify-content: center;
   }

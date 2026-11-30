@@ -2420,15 +2420,32 @@ summary > .ph-lead,
   min-width: 0;
 }
 .chat-toolbar .chat-headline > :first-child {
-  flex: 0 1 auto;
+  /* The title gives up its width before the facts beside it do: a shrink
+     weight this far above the subline's own makes the title go first (down
+     to its floor) and the chips share what is left, with an ellipsis each. */
+  flex: 0 1000 auto;
   min-width: 4rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .chat-toolbar .chat-subline {
-  flex: 0 0 auto;
+  /* Held at its natural width it ran past the head once the title sat on its
+     floor: 330px in a 350px head with the web panel open, the token count
+     under Fork and Compress (wrapzoom-chat, chat-web-panel 1280x720). It
+     shrinks now and each chip below ends in an ellipsis, its words in `title`. */
+  flex: 0 1 auto;
+  min-width: 0;
   white-space: nowrap;
+}
+.chat-toolbar .chat-subline > .chat-usage:not(.chat-context-pill) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The window pill keeps its width: its separator dot is drawn outside its box
+   (04-chat-dock-appearance.css), which a clip would cut. */
+.chat-toolbar .chat-subline > .chat-context-pill {
+  flex-shrink: 0;
 }
 /* The mark a keyboard save leaves on the button it pressed (app.js,
    `flashSaved`). Reported on 2026-09-09: Ctrl+S in settings "needs visual
@@ -2656,6 +2673,13 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   height: var(--control-h-lg);
   padding: 0;
 }
+/* The Writing room's head is a `.dock` now (DESIGN.md dock recipe): there the
+   '?' is the dock's own control height, 28px beside the More button, not the
+   old head's 32 (dockgrammar621.js measured 32x32 against 28x28). */
+#writing-room .dock .graph-help-toggle {
+  width: var(--control-h);
+  height: var(--control-h);
+}
 /* --- a card that opens does not inflate the six beside it -----------------
    UI_MODERNISATION_PLAN.md Phase 11 (the INBOX 164 block's leftover), measured
    at 1440 on a row of seven seeded picture cards: at rest every card is 240.7px
@@ -2800,6 +2824,12 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 .notice-warn > .ph {
   color: var(--warn);
 }
+/* A notice's button keeps its word whole and the text beside it wraps:
+   `min-width: 44px` replaces the min-content floor, so a shrinking button
+   cut "Install" by 6px in the mono font at 390 (L-general-43). */
+.notice > button {
+  flex: none;
+}
 /* --- glass reaches the floating chrome that sat outside it ------------------
    Owner, with four screenshots: "some elements dont use the glass styles if
    they are active". Measured with glass on in Classic dark: the graph's
@@ -2854,6 +2884,12 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 .entry-meta.note-meta {
   gap: var(--space-1) var(--space-5);
   font-size: var(--text-sm);
+  /* Room for the chips' hover bleed (their -4px inline margin, below) inside
+     the box: a chip that wraps to the start of a line sat 4px past a clipped
+     expanded row's edge and lost its first letters (wrapzoom-notes.js,
+     768x1024 dark, the refs chip). The text does not move. */
+  padding-inline: var(--space-1);
+  margin-inline: calc(-1 * var(--space-1));
 }
 .entry-meta.note-meta > .chip {
   background: transparent;
@@ -3027,6 +3063,14 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 .entry-meta.note-meta > .note-meta-more {
   font-variant-numeric: tabular-nums;
   min-width: 24px;
+}
+/* A finger's "+N" and the "+ Tag" after it each overhang to the floor, and
+   at 0px apart the later one took the "+N"'s right 10px (iphone1011, 390):
+   the two boxes sit the floor's shortfall apart, gap and margins netted out. */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .entry-meta.note-meta > .note-meta-more:not([hidden]) ~ .chip.tag-add {
+    margin-inline-start: calc(var(--target-min) - 24px - var(--space-6) + var(--space-1));
+  }
 }
 /* The note's links and files, the row under the facts: the same quiet
    voice, a hairline outline rather than a filled pill, so a link still
@@ -6364,9 +6408,11 @@ body .chip.item-label,
   top: 100%;
   translate: -50% var(--space-2);
 }
-/* While carried: the move on the compositor and the face holding still. */
+/* While carried: the move on the compositor and the face holding still. And while the board under it
+   pans or zooms (`nameMarkBuddyCanvasZoom`), so its idle loop does not restyle each frame of the gesture. */
 #nm-buddy.nm-buddy-dragging { will-change: translate; }
-#nm-buddy.nm-buddy-dragging .name-mark * {
+/* Two ids: the motion rules' :is() carries #nm-buddy and five more, and outranked one (computed: running). */
+#nm-buddy#nm-buddy:is(.nm-buddy-dragging, .nm-buddy-canvas-moving) .name-mark * {
   animation-play-state: paused;
 }
 /* Its behaviours: a class at a time from avatars.js's one timer, acted out
@@ -7083,6 +7129,8 @@ body .chip.item-label,
    the mood's own pupil placement (`--atl-px`) is kept and this adds to it. */
 #nm-buddy .nm-atlas .atl-iris { transition: translate var(--motion-fast) var(--ease-out), opacity calc(var(--motion-base) * 3) var(--ease-in-out); }
 #nm-buddy:is(.nmb-attend, .nmb-watch) .nm-atlas .atl-iris { translate: calc(var(--nmb-ex) * 1.2px) calc(var(--nmb-ey) * 0.75px); transition: translate var(--motion-base) var(--ease-out), opacity calc(var(--motion-base) * 3) var(--ease-in-out); }
+/* Curious's larger pupil (1.1) and its tilt leave less room: the up-and-across look left 2 of 16 rim points outside the white (companioneyes.js, 0.13). */
+#nm-buddy:is(.nmb-attend, .nmb-watch) .nm-atlas[data-atlas-mood="curious"] .atl-iris { translate: calc(var(--nmb-ex) * 1px) calc(var(--nmb-ey) * 0.6px); }
 #nm-buddy .nm-atlas .atl-iris { transition-duration: calc(var(--motion-slow) * 3), calc(var(--motion-base) * 3); }
 /* **The pupils stay in the eyes** (INBOX 497, the owner: "when I have my
    cursor to the top right of the companion or atlas, the pupils basically
@@ -10792,6 +10840,12 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   padding-inline: var(--ring-room);
   margin-inline: calc(-1 * var(--ring-room));
 }
+/* The body that holds the scroller takes the same room, so the scroller's bleed is inside its box and not 4px of scrollable
+   overflow (wrapzoom-notes, timeline/feed: scroll 1211 in 1207 at 1280x720; L-world-class-871). */
+.timeline-body {
+  padding-inline: var(--ring-room);
+  margin-inline: calc(-1 * var(--ring-room));
+}
 .timeline-cal-week.timeline-cal-weektop {
   padding-top: var(--ring-room);
   margin-top: calc(-1 * var(--ring-room));
@@ -11277,6 +11331,13 @@ header#top-bar button.space-switcher-btn:focus-visible {
   height: var(--control-h-body);
   min-height: var(--control-h-body);
   margin: 0;
+}
+/* A finger gets the touch floor on the row's icons and its input, so the row stays one strip (iconfloor.js: 44 wide, 36 tall at 1024 touch). */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .capture-bar-row .capture-bar-input,
+  .capture-bar-row .capture-bar-icon {
+    min-height: max(var(--control-h-body), var(--target-min));
+  }
 }
 .capture-bar-row .capture-bar-input {
   flex: 1 1 auto;

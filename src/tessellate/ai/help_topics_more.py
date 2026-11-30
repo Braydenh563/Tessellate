@@ -212,8 +212,9 @@ MORE_TOPICS: list[dict] = [
             "stretches, yawns, grooms, sniffs, sighs or shakes itself off. With "
             "Motion off, or Interface animations off, it only fades or "
             "stays put. Two seconds after your last move it can go still to save "
-            "power: Motion at rest, in the same place, keeps it always alive, "
-            "alive on mains power only (the default), or still when idle. "
+            "power: Motion at rest, in the same place, is still when idle (the "
+            "default), alive on mains power only (still the moment you unplug), "
+            "or always alive. "
             "To keep it still, set Corner companion to Off in "
             "Settings, Appearance, Atlas and faces."
         ),
@@ -341,14 +342,17 @@ MORE_TOPICS: list[dict] = [
             "small model mode", "run budget", "tool list", "tokens per step",
             "tools offered", "using a tool", "use a tool", "stop atlas using",
             "cut that reply short", "model size", "does atlas do sums",
+            "skill.md", "tool command", "agent that runs commands",
         ),
         "body": (
-            "Settings, Tools it can use lets another app use these tools: a snippet to paste into an MCP client such as Claude Desktop, "
-            "with a Copy button; that client can also read your notes (never "
-            "a private one) and use your skills as prompts. It reads only until "
-            "you tick Let that app add and change notes. "
-            "A number Atlas would work out (a sum, a percentage, a "
-            "count of days) comes from the app's own calculator, Calculate, and a "
+            "Settings, Tools it can use lets another app use them: a "
+            "snippet, with a Copy button, for an MCP client such as Claude "
+            "Desktop, which can also read your notes (never a private one) and "
+            "use your skills as prompts, read only until you tick Let that app "
+            "add and change notes; a shell agent gets a SKILL.md (tool NAME "
+            "--json). "
+            "A sum, a percentage or a count of days "
+            "comes from the app's calculator, Calculate, and a "
             "date in your words from Read text, so a small model computes "
             "nothing in its head; Check answer finds any number its answer "
             "says that the notes do not, and Propose act shows a change as "
@@ -1675,7 +1679,7 @@ MORE_TOPICS: list[dict] = [
             "Type insert template (or template and part of its name) in the "
             "command palette (Ctrl+K) to list your templates; Enter puts the one "
             "you choose where your cursor was, in any editor, with {date}, "
-            "{{time}} and {{clipboard}} filled in. With no editor open it goes "
+            "{{weekday}}, {{time}}, {{space}} and {{clipboard}} filled in. With no editor open it goes "
             "into the Capture box. The templates, yours and the built-in ones, "
             "are in Settings, Templates, where you write, edit and reset them."
         ),
@@ -2750,7 +2754,7 @@ MORE_TOPICS.extend([
             "holding one block. Each row's button shows its fix the same way. A mind map, timeline or sequence has Ask too (add Rent under Budget, add event Launch under 2024, add message Pay from Shop to Bank; rename, move and remove work too), and Suggestions: a topic repeated, a period with no events, a participant that never sends. On a diagram document every Apply is "
             "a named version (AI: added Refund). Versions..., in the ... menu, lists them: tick two to Compare, or "
             "one to compare it with now, and Restore puts one back; Named only hides the plain saves. "
-            "Suggest, Templates, on a diagram with blocks, offers Add its blocks (as ghosts) or Replace the diagram, which Ctrl+Z undoes."
+            "Suggest, Templates lists the ones you use most first; on a diagram with blocks it offers Add its blocks (as ghosts) or Replace the diagram, which Ctrl+Z undoes."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
     },

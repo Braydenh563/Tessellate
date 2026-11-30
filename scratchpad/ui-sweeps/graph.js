@@ -553,7 +553,7 @@ const ok = (pass) => (pass ? "PASS" : "FAIL");
   //: taken from one either traces or has found a real bug.
   const tracePair = await page.evaluate(() => {
     const numeric = (v) => Number.isInteger(Number(v));
-    const edge = (gcEdges || []).find(
+    const edge = (gcTab.edges || []).find(
       (e) =>
         (e.kind === "link" || e.kind === "thread") &&
         e.source &&

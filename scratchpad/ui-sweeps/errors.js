@@ -107,7 +107,10 @@ async function runWidth(browser,width){
     const page=await ctx.newPage(); const errs=[]; let where='boot';
     page.on('crash',()=>errs.push(`[${where}] the renderer crashed (out of memory or /dev/shm)`));
     page.on('pageerror',e=>errs.push(`[${where}] ${e.message}`));
-    page.on('response',r=>{if(r.status()>=500)errs.push(`[${where}] HTTP ${r.status()} ${r.request().method()} ${r.url().replace(BASE,'')}`);});
+    //: The web search status answers 503 "still checking" by design while its first Docker probe is out
+    //: (routes_websearch.py STATUS_BUDGET; deepflows expects it too); a slow CI runner hit it (fontmatrix SHARD=1).
+    const designed=(r)=>r.status()===503&&r.url().includes('/websearch/searxng/status');
+    page.on('response',r=>{if(r.status()>=500&&!designed(r))errs.push(`[${where}] HTTP ${r.status()} ${r.request().method()} ${r.url().replace(BASE,'')}`);});
     page.on('console',m=>{if(m.type()==='error'&&!/401|Failed to load resource/.test(m.text()))errs.push(`[${where}] console: ${m.text().slice(0,140)}`);});
     //: SLOW=1 (a loaded machine): longer waits for the boot and every step.
     if(process.env.SLOW)page.setDefaultTimeout(90000);
