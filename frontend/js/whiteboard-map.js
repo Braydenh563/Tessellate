@@ -1247,7 +1247,12 @@ function wbMapMarkBranchLayouts(index) {
 //: so the tree, the exports and the agent's outline agree with the canvas.
 function wbMapOrderKey(obj) {
   const order = obj?.data?.order;
-  return typeof order === "number" && Number.isFinite(order) ? order : obj.id;
+  if (typeof order === "number" && Number.isFinite(order)) return order;
+  //: A topic still waiting for its id (negative, `wbMapAddChild`) goes after
+  //: every saved one, where its real id will put it: first, a new trunk was
+  //: taken for the map's centre and drawn at 22px until a reload (undo sweep
+  //: 2026-11-30, its Redo drew it as the floating topic it is).
+  return obj.id < 0 ? 2 ** 52 - obj.id : obj.id;
 }
 
 function wbMapBySiblingOrder(a, b) {

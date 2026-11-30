@@ -515,6 +515,7 @@
     if (wbSelectedItem?.kind === "object" && wbSelectedItem.id === tempId) wbSelectedItem.id = made.id;
     const size = wbMapNodeSizeCache?.get(tempId);
     if (size) wbMapNodeSizeCache.set(made.id, size);
+    if (wbMapCache.levelById.has(tempId)) wbMapCache.levelById.set(made.id, wbMapCache.levelById.get(tempId));
     wbRemapUndoIds(new Map([[tempId, made.id]]));
     delete row._creating;
     //: What the server knows that this row does not (its timestamps), without
