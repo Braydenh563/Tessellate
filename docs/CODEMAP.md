@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 48, script files 470.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 36, boot scripts 49, script files 471.
 
 ## Frontend functions (9328)
 
@@ -251,11 +251,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `rowWindowSpacers` | frontend/js/row-window.js:95 |
 | `windowRows` | frontend/js/row-window.js:245 |
 
-### frontend/js/notes-list.js (114)
+### frontend/js/notes-list.js (88)
 
 | Name | File:line |
 |---|---|
-| `_loadEntries` | frontend/js/notes-list.js:2721 |
 | `appendInline` | frontend/js/notes-list.js:1208 |
 | `appendInlineRun` | frontend/js/notes-list.js:971 |
 | `appendPictureBox` | frontend/js/notes-list.js:901 |
@@ -274,15 +273,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `categoryColoursChanged` | frontend/js/notes-list.js:2439 |
 | `categoryDotColour` | frontend/js/notes-list.js:2432 |
 | `categoryMenuItems` | frontend/js/notes-list.js:2538 |
-| `clearSkeletons` | frontend/js/notes-list.js:2639 |
 | `compareCategoryNames` | frontend/js/notes-list.js:2481 |
-| `dockConnectionsInRail` | frontend/js/notes-list.js:3264 |
 | `engineQueryIds` | frontend/js/notes-list.js:250 |
-| `ensureCardCounts` | frontend/js/notes-list.js:3076 |
-| `ensureMapChipsFor` | frontend/js/notes-list.js:3122 |
-| `ensureOneCardCount` | frontend/js/notes-list.js:3080 |
 | `entryListItems` | frontend/js/notes-list.js:2391 |
-| `entryListOrder` | frontend/js/notes-list.js:2824 |
 | `entryNeedsReview` | frontend/js/notes-list.js:273 |
 | `expandAngleAutolinks` | frontend/js/notes-list.js:847 |
 | `fileCard` | frontend/js/notes-list.js:713 |
@@ -302,7 +295,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `liveQueryIds` | frontend/js/notes-list.js:201 |
 | `loadCategories` | frontend/js/notes-list.js:2448 |
 | `loadEmbedDocuments` | frontend/js/notes-list.js:1421 |
-| `loadEntries` | frontend/js/notes-list.js:2710 |
 | `matchesSearch` | frontend/js/notes-list.js:440 |
 | `matchesTagCount` | frontend/js/notes-list.js:419 |
 | `meaningEngineMissing` | frontend/js/notes-list.js:297 |
@@ -315,32 +307,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `noteRowFor` | frontend/js/notes-list.js:1854 |
 | `noteSemanticLoaded` | frontend/js/notes-list.js:436 |
 | `noteSortName` | frontend/js/notes-list.js:1792 |
-| `noteTopicChip` | frontend/js/notes-list.js:3003 |
-| `notesRailFocusSubject` | frontend/js/notes-list.js:3257 |
-| `notesRailHiddenByChoice` | frontend/js/notes-list.js:3174 |
-| `notesRailSync` | frontend/js/notes-list.js:3185 |
-| `notesRailWanted` | frontend/js/notes-list.js:3202 |
 | `notesScroller` | frontend/js/notes-list.js:1835 |
 | `openNoteEditor` | frontend/js/notes-list.js:113 |
 | `orderedNotesForCurrentView` | frontend/js/notes-list.js:1949 |
 | `paginateNotesForDisplay` | frontend/js/notes-list.js:1915 |
 | `paintCategoryDot` | frontend/js/notes-list.js:2435 |
-| `paintEntriesProgress` | frontend/js/notes-list.js:2675 |
 | `parseNoteQuery` | frontend/js/notes-list.js:307 |
 | `propQuery` | frontend/js/notes-list.js:2154 |
 | `readableUrl` | frontend/js/notes-list.js:877 |
-| `referenceCountChip` | frontend/js/notes-list.js:2932 |
-| `referenceCountText` | frontend/js/notes-list.js:2920 |
-| `refreshEntries` | frontend/js/notes-list.js:2832 |
 | `rememberNoteFilter` | frontend/js/notes-list.js:2242 |
-| `reminderCountChip` | frontend/js/notes-list.js:2975 |
 | `remoteImageNote` | frontend/js/notes-list.js:911 |
 | `renderEntries` | frontend/js/notes-list.js:2254 |
-| `renderEntriesWhenShown` | frontend/js/notes-list.js:2688 |
 | `renderInlineMarkdown` | frontend/js/notes-list.js:927 |
 | `renderNoteInline` | frontend/js/notes-list.js:1597 |
 | `renderNoteText` | frontend/js/notes-list.js:1436 |
-| `renderNotesRail` | frontend/js/notes-list.js:3221 |
 | `renderSidebar` | frontend/js/notes-list.js:2463 |
 | `renderWindowed` | frontend/js/notes-list.js:1862 |
 | `resetNoteList` | frontend/js/notes-list.js:2216 |
@@ -350,18 +330,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `restoreFocusTo` | frontend/js/notes-list.js:79 |
 | `restoreNoteControl` | frontend/js/notes-list.js:101 |
 | `safeHref` | frontend/js/notes-list.js:822 |
-| `scheduleEntriesProgress` | frontend/js/notes-list.js:2703 |
-| `scheduleNotesRail` | frontend/js/notes-list.js:3197 |
-| `setNotesRailHidden` | frontend/js/notes-list.js:3270 |
 | `setNotesViewMode` | frontend/js/notes-list.js:2064 |
 | `showEntrySkeletons` | frontend/js/notes-list.js:2575 |
 | `showNotesFilter` | frontend/js/notes-list.js:284 |
 | `showSkeletons` | frontend/js/notes-list.js:2596 |
-| `skeletonRemember` | frontend/js/notes-list.js:2618 |
 | `sortEntries` | frontend/js/notes-list.js:1796 |
-| `syncNotesRailToggle` | frontend/js/notes-list.js:3210 |
 | `toggleExpandAllRows` | frontend/js/notes-list.js:2053 |
-| `topicRepeatsTag` | frontend/js/notes-list.js:2997 |
 | `unlatex` | frontend/js/notes-list.js:757 |
 | `updateExpandAllButton` | frontend/js/notes-list.js:2033 |
 | `whyThisResultChip` | frontend/js/notes-list.js:1773 |
@@ -369,6 +343,37 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wikiStem` | frontend/js/notes-list.js:1272 |
 | `wireCategoryDropTarget` | frontend/js/notes-list.js:2557 |
 | `wireSidebarRowKeys` | frontend/js/notes-list.js:2489 |
+
+### frontend/js/notes-list-load.js (26)
+
+| Name | File:line |
+|---|---|
+| `_loadEntries` | frontend/js/notes-list-load.js:107 |
+| `clearSkeletons` | frontend/js/notes-list-load.js:25 |
+| `dockConnectionsInRail` | frontend/js/notes-list-load.js:650 |
+| `ensureCardCounts` | frontend/js/notes-list-load.js:462 |
+| `ensureMapChipsFor` | frontend/js/notes-list-load.js:508 |
+| `ensureOneCardCount` | frontend/js/notes-list-load.js:466 |
+| `entryListOrder` | frontend/js/notes-list-load.js:210 |
+| `loadEntries` | frontend/js/notes-list-load.js:96 |
+| `noteTopicChip` | frontend/js/notes-list-load.js:389 |
+| `notesRailFocusSubject` | frontend/js/notes-list-load.js:643 |
+| `notesRailHiddenByChoice` | frontend/js/notes-list-load.js:560 |
+| `notesRailSync` | frontend/js/notes-list-load.js:571 |
+| `notesRailWanted` | frontend/js/notes-list-load.js:588 |
+| `paintEntriesProgress` | frontend/js/notes-list-load.js:61 |
+| `referenceCountChip` | frontend/js/notes-list-load.js:318 |
+| `referenceCountText` | frontend/js/notes-list-load.js:306 |
+| `refreshEntries` | frontend/js/notes-list-load.js:218 |
+| `reminderCountChip` | frontend/js/notes-list-load.js:361 |
+| `renderEntriesWhenShown` | frontend/js/notes-list-load.js:74 |
+| `renderNotesRail` | frontend/js/notes-list-load.js:607 |
+| `scheduleEntriesProgress` | frontend/js/notes-list-load.js:89 |
+| `scheduleNotesRail` | frontend/js/notes-list-load.js:583 |
+| `setNotesRailHidden` | frontend/js/notes-list-load.js:656 |
+| `skeletonRemember` | frontend/js/notes-list-load.js:4 |
+| `syncNotesRailToggle` | frontend/js/notes-list-load.js:596 |
+| `topicRepeatsTag` | frontend/js/notes-list-load.js:383 |
 
 ### frontend/js/capture-ask.js (43)
 
