@@ -41,7 +41,7 @@ BOARD_FILES = [
     "whiteboard-layouts-more.js", "whiteboard-structure-more.js", "whiteboard-shape-more.js",
     "whiteboard-shapes-js.js", "whiteboard-text-more.js", "whiteboard-effects.js", "whiteboard-ink-more.js",
     "whiteboard-ink-recognise.js", "whiteboard-ink-replay.js", "whiteboard-pdf.js", "whiteboard-gif.js",
-    "whiteboard-shape-table.js", "whiteboard-library-more.js", "whiteboard-interchange.js", "whiteboard-convert.js",
+    "whiteboard-shape-table.js", "whiteboard-library-more.js", "whiteboard-interchange.js", "whiteboard-interchange-drawio.js", "whiteboard-convert.js",
     "whiteboard-plantuml.js", "whiteboard-config.js", "whiteboard-history.js",
 ]
 

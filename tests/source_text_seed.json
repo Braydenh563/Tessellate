@@ -126,7 +126,6 @@
 "test_board_affinity.py",
 "test_board_background.py",
 "test_board_bpmn_icons.py",
-"test_board_current_layer.py",
 "test_board_drag_is_unsaved_work.py",
 "test_board_history.py",
 "test_board_kind_switch.py",

@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9341, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 518.
+Counts: frontend functions 9341, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 519.
 
 ## Frontend functions (9341)
 
@@ -106,18 +106,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:356 |
-| `charactersLost` | frontend/js/lazy-entries.js:365 |
-| `emblemHead` | frontend/js/lazy-entries.js:373 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:402 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:435 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:396 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:423 |
-| `onDomReady` | frontend/js/lazy-entries.js:446 |
-| `plainHead` | frontend/js/lazy-entries.js:379 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:387 |
-| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:458 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:482 |
+| `afterCharacters` | frontend/js/lazy-entries.js:357 |
+| `charactersLost` | frontend/js/lazy-entries.js:366 |
+| `emblemHead` | frontend/js/lazy-entries.js:374 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:403 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:436 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:397 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:424 |
+| `onDomReady` | frontend/js/lazy-entries.js:447 |
+| `plainHead` | frontend/js/lazy-entries.js:380 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:388 |
+| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:459 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:483 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -10326,60 +10326,65 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `unbindInstance` | frontend/js/whiteboard-instances.js:182 |
 | `unmountInstance` | frontend/js/whiteboard-instances.js:194 |
 
-### frontend/js/whiteboard-interchange.js (50)
+### frontend/js/whiteboard-interchange-drawio.js (7)
 
 | Name | File:line |
 |---|---|
-| `wbBoardOutline` | frontend/js/whiteboard-interchange.js:260 |
-| `wbBoardRowsFromSvg` | frontend/js/whiteboard-interchange.js:1141 |
-| `wbBoardSvgMetadata` | frontend/js/whiteboard-interchange.js:302 |
-| `wbBoardToDrawio` | frontend/js/whiteboard-interchange.js:706 |
-| `wbBoardToMermaid` | frontend/js/whiteboard-interchange.js:34 |
-| `wbBuildDiagram` | frontend/js/whiteboard-interchange.js:1787 |
-| `wbCardTitleForExport` | frontend/js/whiteboard-interchange.js:1388 |
-| `wbDiagramDataUrl` | frontend/js/whiteboard-interchange.js:1782 |
-| `wbDiagramFillColour` | frontend/js/whiteboard-interchange.js:1770 |
-| `wbDiagramFillShare` | frontend/js/whiteboard-interchange.js:1776 |
-| `wbDiagramLook` | frontend/js/whiteboard-interchange.js:1759 |
-| `wbDiagramSize` | frontend/js/whiteboard-interchange.js:1831 |
-| `wbDiagramToShapes` | frontend/js/whiteboard-interchange.js:1895 |
-| `wbDrawioBox` | frontend/js/whiteboard-interchange.js:1496 |
-| `wbDrawioCells` | frontend/js/whiteboard-interchange.js:1451 |
-| `wbDrawioLook` | frontend/js/whiteboard-interchange.js:545 |
-| `wbDrawioModelCells` | frontend/js/whiteboard-interchange.js:1473 |
-| `wbDrawioPath` | frontend/js/whiteboard-interchange.js:812 |
-| `wbDrawioPlace` | frontend/js/whiteboard-interchange.js:1503 |
-| `wbDrawioPlan` | frontend/js/whiteboard-interchange.js:621 |
-| `wbDrawioShape` | frontend/js/whiteboard-interchange.js:601 |
-| `wbDrawioStyle` | frontend/js/whiteboard-interchange.js:504 |
-| `wbDrawioText` | frontend/js/whiteboard-interchange.js:523 |
-| `wbEditDiagram` | frontend/js/whiteboard-interchange.js:1853 |
-| `wbExportDrawio` | frontend/js/whiteboard-interchange.js:1417 |
-| `wbExportMermaid` | frontend/js/whiteboard-interchange.js:1407 |
-| `wbExportOutline` | frontend/js/whiteboard-interchange.js:1428 |
-| `wbExportRows` | frontend/js/whiteboard-interchange.js:1157 |
-| `wbImportBoardRows` | frontend/js/whiteboard-interchange.js:1185 |
-| `wbImportDrawio` | frontend/js/whiteboard-interchange.js:1553 |
-| `wbImportMermaid` | frontend/js/whiteboard-interchange.js:1233 |
-| `wbImportMermaidSequence` | frontend/js/whiteboard-interchange.js:1335 |
-| `wbImportText` | frontend/js/whiteboard-interchange.js:1601 |
-| `wbInsertDiagram` | frontend/js/whiteboard-interchange.js:1840 |
-| `wbMermaidCap` | frontend/js/whiteboard-interchange.js:1299 |
-| `wbMermaidClassParse` | frontend/js/whiteboard-interchange.js:394 |
-| `wbMermaidFrameOf` | frontend/js/whiteboard-interchange.js:1395 |
-| `wbMermaidKind` | frontend/js/whiteboard-interchange.js:310 |
-| `wbMermaidLayout` | frontend/js/whiteboard-interchange.js:117 |
-| `wbMermaidLines` | frontend/js/whiteboard-interchange.js:320 |
-| `wbMermaidPlaceNode` | frontend/js/whiteboard-interchange.js:1306 |
-| `wbMermaidSequenceParse` | frontend/js/whiteboard-interchange.js:454 |
-| `wbMermaidStateParse` | frontend/js/whiteboard-interchange.js:329 |
-| `wbOpenImportDialog` | frontend/js/whiteboard-interchange.js:1435 |
-| `wbPaintDiagram` | frontend/js/whiteboard-interchange.js:1796 |
-| `wbPdf` | frontend/js/whiteboard-interchange.js:1912 |
-| `wbSaveDiagram` | frontend/js/whiteboard-interchange.js:1875 |
-| `wbThumbBoardId` | frontend/js/whiteboard-interchange.js:1677 |
-| `wbThumbFlush` | frontend/js/whiteboard-interchange.js:1687 |
-| `wbThumbMark` | frontend/js/whiteboard-interchange.js:1681 |
+| `wbBoardToDrawio` | frontend/js/whiteboard-interchange-drawio.js:214 |
+| `wbDrawioLook` | frontend/js/whiteboard-interchange-drawio.js:53 |
+| `wbDrawioPath` | frontend/js/whiteboard-interchange-drawio.js:320 |
+| `wbDrawioPlan` | frontend/js/whiteboard-interchange-drawio.js:129 |
+| `wbDrawioShape` | frontend/js/whiteboard-interchange-drawio.js:109 |
+| `wbDrawioStyle` | frontend/js/whiteboard-interchange-drawio.js:12 |
+| `wbDrawioText` | frontend/js/whiteboard-interchange-drawio.js:31 |
+
+### frontend/js/whiteboard-interchange.js (43)
+
+| Name | File:line |
+|---|---|
+| `wbBoardOutline` | frontend/js/whiteboard-interchange.js:262 |
+| `wbBoardRowsFromSvg` | frontend/js/whiteboard-interchange.js:503 |
+| `wbBoardSvgMetadata` | frontend/js/whiteboard-interchange.js:304 |
+| `wbBoardToMermaid` | frontend/js/whiteboard-interchange.js:36 |
+| `wbBuildDiagram` | frontend/js/whiteboard-interchange.js:1149 |
+| `wbCardTitleForExport` | frontend/js/whiteboard-interchange.js:750 |
+| `wbDiagramDataUrl` | frontend/js/whiteboard-interchange.js:1144 |
+| `wbDiagramFillColour` | frontend/js/whiteboard-interchange.js:1132 |
+| `wbDiagramFillShare` | frontend/js/whiteboard-interchange.js:1138 |
+| `wbDiagramLook` | frontend/js/whiteboard-interchange.js:1121 |
+| `wbDiagramSize` | frontend/js/whiteboard-interchange.js:1193 |
+| `wbDiagramToShapes` | frontend/js/whiteboard-interchange.js:1257 |
+| `wbDrawioBox` | frontend/js/whiteboard-interchange.js:858 |
+| `wbDrawioCells` | frontend/js/whiteboard-interchange.js:813 |
+| `wbDrawioModelCells` | frontend/js/whiteboard-interchange.js:835 |
+| `wbDrawioPlace` | frontend/js/whiteboard-interchange.js:865 |
+| `wbEditDiagram` | frontend/js/whiteboard-interchange.js:1215 |
+| `wbExportDrawio` | frontend/js/whiteboard-interchange.js:779 |
+| `wbExportMermaid` | frontend/js/whiteboard-interchange.js:769 |
+| `wbExportOutline` | frontend/js/whiteboard-interchange.js:790 |
+| `wbExportRows` | frontend/js/whiteboard-interchange.js:519 |
+| `wbImportBoardRows` | frontend/js/whiteboard-interchange.js:547 |
+| `wbImportDrawio` | frontend/js/whiteboard-interchange.js:915 |
+| `wbImportMermaid` | frontend/js/whiteboard-interchange.js:595 |
+| `wbImportMermaidSequence` | frontend/js/whiteboard-interchange.js:697 |
+| `wbImportText` | frontend/js/whiteboard-interchange.js:963 |
+| `wbInsertDiagram` | frontend/js/whiteboard-interchange.js:1202 |
+| `wbMermaidCap` | frontend/js/whiteboard-interchange.js:661 |
+| `wbMermaidClassParse` | frontend/js/whiteboard-interchange.js:396 |
+| `wbMermaidFrameOf` | frontend/js/whiteboard-interchange.js:757 |
+| `wbMermaidKind` | frontend/js/whiteboard-interchange.js:312 |
+| `wbMermaidLayout` | frontend/js/whiteboard-interchange.js:119 |
+| `wbMermaidLines` | frontend/js/whiteboard-interchange.js:322 |
+| `wbMermaidPlaceNode` | frontend/js/whiteboard-interchange.js:668 |
+| `wbMermaidSequenceParse` | frontend/js/whiteboard-interchange.js:456 |
+| `wbMermaidStateParse` | frontend/js/whiteboard-interchange.js:331 |
+| `wbOpenImportDialog` | frontend/js/whiteboard-interchange.js:797 |
+| `wbPaintDiagram` | frontend/js/whiteboard-interchange.js:1158 |
+| `wbPdf` | frontend/js/whiteboard-interchange.js:1274 |
+| `wbSaveDiagram` | frontend/js/whiteboard-interchange.js:1237 |
+| `wbThumbBoardId` | frontend/js/whiteboard-interchange.js:1039 |
+| `wbThumbFlush` | frontend/js/whiteboard-interchange.js:1049 |
+| `wbThumbMark` | frontend/js/whiteboard-interchange.js:1043 |
 
 ### frontend/js/whiteboard-items-drag.js (2)
 
