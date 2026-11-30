@@ -490,16 +490,22 @@
   //: every drift (atlas-lazy.css, and the ring loops below). It waits five
   //: seconds after the first look so the entrance, which is always heavy, is
   //: not what it times, and looks again once a minute while it is not lite.
-  const atlasBudget = { at: 0, last: null };
+  const atlasBudget = { at: 0, last: null, born: 0 };
   function atlasFrameBudget(now) {
     const root = document.documentElement;
+    atlasBudget.born ||= now;
     if ((atlasBudget.at && now - atlasBudget.at < 60000) || root.hasAttribute("data-atlas-lite")) return;
-    const first = !atlasBudget.at;
+    //: Only a moving figure is timed (the walk and the acts, `atlasBreathFrame.hot`): a look at rest read 60 fps and held the
+    //: next one a minute back, so a walk that began after it ran unmeasured (L-world-class-771: 49.7 fps at 4x, lite not engaged).
+    if (!document.querySelector('#nm-buddy.nmb-walking, #nm-buddy[class*="nmb-act-"]')) return;
+    //: The entrance's five seconds run from the figure's first frame, not from the first look at it moving.
+    const wait = Math.max(0, 5000 - (now - atlasBudget.born));
     atlasBudget.at = now;
     const run = { last: 0, start: 0, n: 0, sum: 0, long: 0 };
     const step = (t) => {
       if (document.hidden || document.querySelector("#nm-buddy.nm-buddy-dragging")) return;
-      if (run.last) {
+      //: A frame counts while the figure moves; a walk that ends mid-look leaves the rest out.
+      if (run.last && document.querySelector('#nm-buddy.nmb-walking, #nm-buddy[class*="nmb-act-"]')) {
         run.n += 1;
         run.sum += t - run.last;
         if (t - run.last > 32) run.long += 1;
@@ -512,10 +518,12 @@
       }
       atlasBudget.last = { n: run.n, mean: run.n ? +(run.sum / run.n).toFixed(1) : 0, long: run.long };
       if (run.n >= 20 && (run.sum / run.n > 21 || run.long / run.n >= 0.2)) root.setAttribute("data-atlas-lite", "");
+      //: Too few moving frames to judge: look again in five seconds, not a minute.
+      else if (run.n < 20) atlasBudget.at = performance.now() - 55000;
     };
     //: One `requestAnimationFrame` site: the first frame waits out the entrance.
     const next = () => requestAnimationFrame(step);
-    setTimeout(next, first ? 5000 : 0);
+    setTimeout(next, wait);
   }
   function atlasTailFrame(tail, now) {
     tail.raf = 0;
