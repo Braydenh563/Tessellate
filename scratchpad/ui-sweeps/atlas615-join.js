@@ -120,6 +120,7 @@ const { boot } = require('./lib.js');
       await browser.close();
       continue;
     }
+    if (process.env.TRACE) await page.evaluate(() => { window.__trace = []; });
     let worst = { step: 0 };
     const idle = await page.evaluate(async () => {
       const out = [];
@@ -150,7 +151,10 @@ const { boot } = require('./lib.js');
         const t0 = performance.now();
         while (performance.now() - t0 < 1800) {
           await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-          out.push(window.__join());
+          const v = window.__join();
+          out.push(v);
+          // TRACE=1: the frame, its rows and the buddy's classes for any step near the bar.
+          if (window.__trace && v > 0.45) window.__trace.push([Math.round(performance.now() - t0), v, JSON.stringify(window.__lastRows), buddy.className.replace(/nm-buddy\S*|\s+/g, ' ').trim()]);
         }
         buddy.classList.remove('nmb-walking');
         buddy.dataset.pose = 'stand';
@@ -162,6 +166,7 @@ const { boot } = require('./lib.js');
     // The look drawn, by the torso's first point (a stale pref once drew the other one).
     const drawn = await page.evaluate(() => document.querySelector('.nm-viewer .atl-figure-box .atl-layer-body .nmb-torso > path.atl-skin').getAttribute('d').slice(0, 9));
     console.log(look, drawn, JSON.stringify({ idleMax, poses, worst }));
+    if (process.env.TRACE) for (const row of await page.evaluate(() => window.__trace)) console.log('  trace', look, JSON.stringify(row));
     if (worst.step > MAX) fails.push(`${look}: the torso and the lower body step ${worst.step}px apart (${worst.what})`);
     await browser.close();
   }
