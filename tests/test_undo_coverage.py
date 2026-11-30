@@ -511,7 +511,7 @@ EXEMPT: dict[str, str] = {
     "whiteboard-interchange.js:picture": "board: stores a picture read out of a .drawio file; the import that places it is one undo step and the file is unused if that is undone",
     "whiteboard-library-more.js:splitLink": "board: runs only inside the library drop's wbRecordGesture (whiteboard-library.js wbLibPlace, through wbFmtState.libraryMore), so the split is the drop's one Undo step",
     "whiteboard-interchange.js:wbThumbFlush": "board: stores the board's preview picture, rebuilt from the board itself; nothing of the person's changes",
-    "documents-prose.js:docLinkOfferAsk": "read: asks which note names the text mentions; applying an offer is an editor change, undone by the editor's own history",
+    "documents-prose-grammar.js:docLinkOfferAsk": "read: asks which note names the text mentions; applying an offer is an editor change, undone by the editor's own history",
     "lan-watch.js:lanAnswerDevice": "auth: a sign-in decision for a device; Other devices lists it again to remove",
     "lan-watch.js:lanDismissSwitchedOff": "settings: dismisses a notice; nothing of the person's is changed",
     "meaning.js:meaningNear": "read: asks which words are near the typed ones, shown as a filter",
@@ -529,7 +529,7 @@ EXEMPT: dict[str, str] = {
     "settings-controls.js:setMaintenanceReinstall": "settings: a setting with its own Reset or the settings history",
     "tag-suggest.js:noteTagChoices": "read: asks the model for tag suggestions, shown for review",
     "documents-subpages.js:place": "inverse: the one door for a page's parent; Move under and Move to the top level offer Undo and Redo, which call it with the parent before and after",
-    "graph.js:graphUnpinAllNow": "inverse: the one door for Unpin all; its callers (Reset, the More menu) offer Undo, which writes the released rows back",
+    "graph-layout.js:graphUnpinAllNow": "inverse: the one door for Unpin all; its callers (Reset, the More menu) offer Undo, which writes the released rows back",
     "lag-watch.js:lagFlush": "telemetry: sends lag reports to this app's own log file; nothing of the person's",
     "chat-docs.js:keepUnreadableChatFile": "send: keeps a dropped file the chat cannot read in Library > Files, which says so in its toast; deleting it there is the way back",
     "documents-templates.js:docDropIfUntouched": "purge: bins only a document never written in, so there is nothing to restore",
@@ -575,9 +575,9 @@ EXEMPT: dict[str, str] = {
     "chat-edit.js:chatTooLong": "send: saves an over-long message as a note on the person's own click so it can be asked about; deleting it in Notes is the way back",
     "chat-edit.js:regenerateFrom": "send: cuts the turns after the question it re-asks, as Regenerate always replaced them; asks first when an answer wrote",
     "chat.js:compressChatContext": "read: asks the model to shorten the chat's context; writes nothing",
-    "graph.js:graphPinSave": "inverse: the one door for pin writes; each caller pushes its pin step (graphPinStep) and graphSetPin replays it for Undo and Redo",
+    "graph-layout.js:graphPinSave": "inverse: the one door for pin writes; each caller pushes its pin step (graphPinStep) and graphSetPin replays it for Undo and Redo",
     "whiteboard-clipboard.js:wbRestoreLinks": "inverse: draws a deleted item's links again for the board history's own Undo",
-    "whiteboard-map.js:wbMapRestoreRows": "inverse: puts back a deleted branch for the board history's own Undo and Redo",
+    "whiteboard-map-tidy.js:wbMapRestoreRows": "inverse: puts back a deleted branch for the board history's own Undo and Redo",
     #: The note's create step is now pushed before the staged files go (INBOX e2e "Undo takes a new note back"), so the
     #: pictures uploaded first sit inside the step and the files attached after it are the exempt send.
     "settings-wiring.js:uploadStagedFiles": "send: attaches the staged files to the note just saved; the save is the step (Undo bins the note with them)",
@@ -637,7 +637,7 @@ EXEMPT: dict[str, str] = {
     "dashboard.js:streamDigest": "read: reads or asks the model; shows a result, writes nothing",
     "date-field.js:foot": "read: reads or asks the model; shows a result, writes nothing",
     "documents-code-format.js:docFormatRemoteRefusal": "read: reads or asks the model; shows a result, writes nothing",
-    "documents-code.js:docRemoteDiagnostics": "read: reads or asks the model; shows a result, writes nothing",
+    "documents-code-check.js:docRemoteDiagnostics": "read: reads or asks the model; shows a result, writes nothing",
     "documents-codekit.js:docAssistAsk": "read: reads or asks the model; shows a result, writes nothing",
     "documents-word.js:docWordUploadPicture": "job: a picture inside a Word file being imported goes to the media store; the imported document is the step (Undo bins it)",
     "documents-focus.js:docDesktopFullscreenToggle": "job: starts or stops work or a model; deletes no user data",
@@ -654,7 +654,7 @@ EXEMPT: dict[str, str] = {
     "first-run.js:firstStepName": "settings: a setting with its own Reset or the settings history",
     "first-run.js:firstStepsSample": "job: starts or stops work or a model; deletes no user data",
     "graph-canvas.js:gcShowTopic": "read: reads a topic summary",
-    "graph.js:openGraphLinkPanel": "read: reads or asks the model; shows a result, writes nothing",
+    "graph-popup.js:openGraphLinkPanel": "read: reads or asks the model; shows a result, writes nothing",
     "help-chat.js:helpChatStreamTurn": "read: reads or asks the model; shows a result, writes nothing",
     "library.js:analyseMediaRow": "read: asks the model to read a picture",
     "library.js:libraryActions": "purge: Delete for good in the bin is permanent by design, behind a confirm that says so",
@@ -892,4 +892,4 @@ def test_every_preferences_write_reaches_the_history_wrapper():
     #: A write that opts out has its own Undo, is the Undo's own write, or is a setup step.
     opted = {p.name for p in JS.glob("*.js") if "noHistory" in p.read_text(encoding="utf-8")}
     #: Not ai-tools.js: its `ui_state` mirror is how a look change is noted (L-world-class-49).
-    assert opted == {"dashboard.js", "documents-prose.js", "first-run.js", "onboarding.js", "settings-data.js", "status.js"}
+    assert opted == {"dashboard.js", "documents-prose-grammar.js", "first-run.js", "onboarding.js", "settings-data.js", "status.js"}

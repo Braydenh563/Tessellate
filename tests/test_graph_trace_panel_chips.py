@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 
 from tests._css_paths import FRONTEND_DIR
+from tests._app_js import with_pieces
 
 CSS = FRONTEND_DIR / "css"
 
@@ -23,7 +24,7 @@ def test_the_route_arrow_is_visible_and_the_reason_is_not_a_line_of_text():
     # --border is a 10% hairline (1.2:1); an arrow needs the muted ink (3:1+).
     assert "var(--border)" not in arrow
     assert "var(--muted)" in arrow
-    js = (FRONTEND_DIR / "js" / "graph.js").read_text(encoding="utf-8")
+    js = with_pieces("graph.js")
     # The reason rides on the tooltip and for screen readers, not as a visible run.
     assert 'how.className = "graph-trace-connector-label visually-hidden"' in js
 

@@ -17,7 +17,7 @@ import re
 from pathlib import Path
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
-EDITORS = ["undo-store.js", "documents-code.js", "documents-prose.js", "documents.js", "whiteboard-map.js", "whiteboard.js"]
+EDITORS = ["undo-store.js", "documents-code.js", "documents-code-check.js", "documents-code-css.js", "documents-code-emmet.js", "documents-code-tools.js", "documents-code-debug.js", "documents-code-run.js", "documents-prose.js", "documents-prose-grammar.js", "documents-prose-suggest.js", "documents-prose-fill.js", "documents.js", "whiteboard-map.js", "whiteboard-map-theme.js", "whiteboard-map-dialogs.js", "whiteboard-map-node.js", "whiteboard-map-link.js", "whiteboard-map-edit.js", "whiteboard-map-tidy.js", "whiteboard-map-radial.js", "whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js"]
 APP = (JS / "app.js").read_text(encoding="utf-8")
 
 

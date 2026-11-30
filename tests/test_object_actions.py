@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from tests._js_scope import unwrapped
-from tests._app_js import app_js_text, frontend_text
+from tests._app_js import app_js_text, frontend_text, with_pieces
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 APP = app_js_text()
@@ -47,7 +47,7 @@ def test_a_library_document_reaches_the_graph():
     assert "showNoteInGraph(item.id, { document: true })" in document
     assert "ph:graph Show in graph" in document
     #: The finding half moved to graph.js (2026-10-10, the boot budget).
-    graph = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    graph = with_pieces("graph.js")
     assert "return graphShowNote(id, options);" in _block(APP, "async function showNoteInGraph(", "\n}")
     door = _block(graph, "async function graphShowNote(", "focusGraphNode(node);")
     assert "document:" in door
@@ -59,7 +59,7 @@ def test_a_board_or_map_card_reaches_the_graph():
     it is drawn only while the Maps switch is on; the door turns it on."""
     assert "showNoteInGraph(board.id, { maps: true })" in BOARDS
     assert "ph:graph Show in graph" in BOARDS
-    graph = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    graph = with_pieces("graph.js")
     door = _block(graph, "async function graphShowNote(", "focusGraphNode(node);")
     assert '$("graph-maps")' in door
 

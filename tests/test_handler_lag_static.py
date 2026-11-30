@@ -4,13 +4,14 @@ Measured in headless Chromium at 4x CPU by scratchpad/ui-sweeps/bootlongtasks.js
 handlerlag.js; these checks hold the shape so a later edit cannot quietly bring the cost back.
 """
 import re
+from tests._app_js import with_pieces, MOVED_OUT
 from pathlib import Path
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
 
 def read(name):
-    return (JS / name).read_text(encoding="utf-8")
+    return with_pieces(name) if name in MOVED_OUT else (JS / name).read_text(encoding="utf-8")
 
 
 def test_usage_ledger_wires_inside_onsurface():

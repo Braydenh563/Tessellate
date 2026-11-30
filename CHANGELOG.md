@@ -81,6 +81,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Internal (L-world-class-914): core/extras.py 2638 to 1853 lines; the table and the model helpers move to extras_table.py and extras_model.py.
 - Internal (L-world-class-914): core/overlay/engine.py 2909 to 1793 lines; the hang, command and warp groups move to engine_hang.py, engine_commands.py and engine_warp.py (mixins of Engine).
 - Internal (L-world-class-914): help_topics_more.py 3165 to 1813 lines; its front entries and canvas block move whole to help_topics_more_front.py and help_topics_more_canvas.py, same Guide text and order.
+- L-world-class-914 (JS lane 2): whiteboard-map.js (6549 to 1545 lines), documents-code.js (6022 to 1706), graph.js (5799 to 1492), atlas.js (4456 to 1717), whiteboard.js (3978 to 1908) and documents-prose.js (3604 to 1418) are split into sibling files of 800 lines or fewer, loaded right after the original; caps lowered, tests re-pointed with the same assertions.
 - Closed L-world-class-915: the route modules hold no ORM calls (cap 0 since L-world-class-918, 7ca009e5).
 - Chat: "tell me a joke about cats" (a subject no note holds) now says "I have no joke about cats." before the app's own joke; a saved joke is told as before.
 - Chat: "what alarms do i have set" lists the reminders (the app's alarm is an ordinary reminder).

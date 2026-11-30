@@ -15,6 +15,7 @@ from pathlib import Path
 
 from tessellate.ai import filters
 from tessellate.core.database import Entry
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -76,6 +77,6 @@ def test_the_route_returns_the_words_ids_beside_the_filter(client):
 def test_both_boxes_match_on_the_words_ids_too():
     js = ROOT / "frontend/js"
     library = (js / "library.js").read_text(encoding="utf-8")
-    graph = (js / "graph.js").read_text(encoding="utf-8")
+    graph = with_pieces("graph.js")
     assert "libraryPhrase.words" in library and "got.word_ids" in library
     assert "graphPhrase.words" in graph and "got.word_ids" in graph

@@ -7,7 +7,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -19,7 +19,7 @@ def test_the_rule_is_written_once_and_both_readers_use_it():
     kit = (ROOT / "frontend/js/answer-kit.js").read_text(encoding="utf-8")
     assert "(?:media|files)" not in kit and "ownFileLinks(entry?.content)" in kit
     library = (ROOT / "frontend/js/library.js").read_text(encoding="utf-8")
-    graph = (ROOT / "frontend/js/graph.js").read_text(encoding="utf-8")
+    graph = with_pieces("graph.js")
     assert "ownFileLinks(content)" in library and "ownFileLinks(entry.content)" in graph
 
 

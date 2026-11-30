@@ -12,7 +12,7 @@ import subprocess
 
 import pytest
 from tests._js_scope import unwrapped
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, with_pieces
 
 
 # A more intentional force layout and a Reshuffle: the real worker run in node, settled geometry measured (browser half: scratchpad/ui-sweeps/graph692.js).
@@ -291,7 +291,7 @@ def test_the_reshuffle_control_sits_beside_unpin_all_and_is_explained():
     physics = physics[: physics.index("</details>")]
     assert 'id="graph-reshuffle"' in physics
     assert physics.index('id="graph-unpin-all"') < physics.index('id="graph-reshuffle"')
-    wiring = (JS / "graph.js").read_text(encoding="utf-8")
+    wiring = with_pieces("graph.js")
     assert '$("graph-reshuffle")' in wiring
     canvas = unwrapped((JS / "graph-canvas.js").read_text(encoding="utf-8"))
     assert "function gcReshuffle(" in canvas
@@ -339,7 +339,7 @@ def test_the_shape_control_is_saved_and_reaches_the_worker():
     options = view[view.index('id="graph-shape"') :]
     options = options[: options.index("</select>")]
     assert [part.split('"')[0] for part in options.split('value="')[1:]] == ["organic", "clusters", "galaxy"]
-    graph = (JS / "graph.js").read_text(encoding="utf-8")
+    graph = with_pieces("graph.js")
     assert 'prefs.set("graph-shape", shape.value)' in graph
     canvas = unwrapped((JS / "graph-canvas.js").read_text(encoding="utf-8"))
     assert "shape: gcShape(s)," in canvas
@@ -368,7 +368,7 @@ def test_shape_is_dimmed_with_its_reason_off_the_force_layout():
     when on a view other than force". `setGraphPhysicsEnabled` runs on every
     layout change and on arrival, so it is where the Shape list follows the
     layout, dimmed with a reason like the Physics sliders beside it."""
-    graph = (JS / "graph.js").read_text(encoding="utf-8")
+    graph = with_pieces("graph.js")
     start = graph.index("\nfunction setGraphPhysicsEnabled(")
     body = graph[start : graph.index("\n}\n", start)]
     assert "shape.disabled = !applies;" in body
@@ -418,7 +418,7 @@ def test_a_note_leaving_the_picture_fades_instead_of_vanishing():
 # Computed layouts do not depend on the order /graph lists notes.
 
 
-GRAPH = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+GRAPH = with_pieces("graph.js")
 D3 = ROOT / "frontend" / "vendor" / "d3.v7.min.js"
 
 

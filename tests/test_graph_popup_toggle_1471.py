@@ -11,9 +11,10 @@ an outside click hid it, Enter and Space each toggled.
 
 from pathlib import Path
 from tests._js_scope import unwrapped
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
-GRAPH = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+GRAPH = with_pieces("graph.js")
 CANVAS = unwrapped((ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
 
 

@@ -24,7 +24,7 @@ import re
 from pathlib import Path
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
-FILES = ["whiteboard.js", "whiteboard-map.js"]
+FILES = ["whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js", "whiteboard-map.js", "whiteboard-map-theme.js", "whiteboard-map-dialogs.js", "whiteboard-map-node.js", "whiteboard-map-link.js", "whiteboard-map-edit.js", "whiteboard-map-tidy.js", "whiteboard-map-radial.js"]
 
 #: Names that put a step on the board's undo store (or record the whole gesture).
 RECORDERS = ("wbPushUndo", "wbPushDragUndo", "wbPushMoveBatch", "wbPushCall", "wbRecordGesture")

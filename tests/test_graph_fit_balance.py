@@ -25,11 +25,12 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
 CANVAS = unwrapped((JS / "graph-canvas.js").read_text(encoding="utf-8"))
-GRAPH = (JS / "graph.js").read_text(encoding="utf-8")
+GRAPH = with_pieces("graph.js")
 
 
 def _const(text: str, name: str) -> str:

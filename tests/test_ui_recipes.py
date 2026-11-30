@@ -2339,7 +2339,7 @@ def test_every_right_click_menu_has_a_long_press_twin():
     """
     #: whiteboard-map.js since the mind map layer was split out of
     #: whiteboard.js (2026-09-24); its node and edge menus came with it.
-    for name in ("app.js", "documents.js", "graph-canvas.js", "whiteboard.js", "whiteboard-map.js"):
+    for name in ("app.js", "documents.js", "graph-canvas.js", "whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js", "whiteboard-map.js", "whiteboard-map-theme.js", "whiteboard-map-dialogs.js", "whiteboard-map-node.js", "whiteboard-map-link.js", "whiteboard-map-edit.js", "whiteboard-map-tidy.js", "whiteboard-map-radial.js"):
         text = frontend_text(name)
         #: `wbInstances.on` is how the board binds its container's listeners since
         #: L-whiteboard-54 (one copy per board instance); it is a right-click all the same.
@@ -2880,7 +2880,7 @@ def test_code_diagnostics_are_drawn_in_the_apps_ink() -> None:
     #: out of documents.js on 2026-09-24), joined.
     docs = "\n".join(
         (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")
-        for name in ("documents.js", "documents-prose-check.js", "documents-complete.js", "documents-suggest-panel.js", "documents-commands.js", "documents-templates.js", "documents-cm-load.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-code.js", "documents-cm.js", "documents-cm-theme.js")
+        for name in ("documents.js", "documents-prose-check.js", "documents-complete.js", "documents-suggest-panel.js", "documents-commands.js", "documents-templates.js", "documents-cm-load.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-code.js", "documents-code-check.js", "documents-code-css.js", "documents-code-emmet.js", "documents-code-tools.js", "documents-code-debug.js", "documents-code-run.js", "documents-cm.js", "documents-cm-theme.js")
     )
     theme = docs.split("function docCmTheme(CM) {", 1)[1].split("\nfunction ", 1)[0]
     for selector in (
@@ -4150,7 +4150,7 @@ def test_an_assistant_head_asks_one_function_for_its_face() -> None:
     #: Atlas's drawing calls belong to the decider, atlas.js and avatars.js
     #: (their own files), the welcome card's large greeting, Settings' find
     #: row (a result's icon, not a reply head) and the palette row's face (`paletteRowParts`, app-features.js).
-    allowed = {"atlas.js", "avatars.js", "chat-agent.js", "settings-wiring.js", "onboarding.js", "settings-panes.js", "app-features.js"}
+    allowed = {"atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "avatars.js", "chat-agent.js", "settings-wiring.js", "onboarding.js", "settings-panes.js", "app-features.js"}
     strays = [
         name
         for name, text in js.items()
@@ -4202,7 +4202,7 @@ def test_board_text_is_made_editable_in_one_place() -> None:
     read, not a `<div>`) and `wbEndTextEdit` turns it back. An editor that
     sets `contenteditable` itself skips both halves, which is how "start",
     Enter, "- item" once saved as "start- item"."""
-    for name in ("whiteboard.js", "whiteboard-map.js"):
+    for name in ("whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js", "whiteboard-map.js", "whiteboard-map-theme.js", "whiteboard-map-dialogs.js", "whiteboard-map-node.js", "whiteboard-map-link.js", "whiteboard-map-edit.js", "whiteboard-map-tidy.js", "whiteboard-map-radial.js"):
         text = frontend_text(name)
         code = re.sub(r"(?m)^\s*//.*$", "", text)
         makers = [
@@ -4267,7 +4267,8 @@ def test_a_locked_item_is_out_of_reach_in_one_way() -> None:
     assert "!wbIsLocked(memberKind, candidate)" in wb
     assert "if (!withLocked && wbIsLocked(kind, item)) continue;" in wb[wb.index("function wbFrameContents(") :][:800]
     assert "function wbFrameContents(frame, { withLocked = false } = {})" in wb, "a drag passes locked items by; only Export this frame takes them"
-    assert "wbPaintLocks();" in wb[wb.index("function renderWhiteboard()") :]
+    paint = wb[wb.index("function renderWhiteboardPart9()") :]
+    assert "wbPaintLocks();" in paint[: paint.index("\n}\n")]
     assert "Unlock ${locked} locked item" in wb
 
 
@@ -4514,7 +4515,7 @@ def test_sub_views_whose_read_failed_say_so_instead_of_claiming_empty() -> None:
     gzip ratchet (OPEN.md)."""
     js = "\n".join(
         frontend_text(name)
-        for name in ("library.js", "whiteboard.js", "boards-gallery.js", "meetings.js")
+        for name in ("library.js", "whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js", "boards-gallery.js", "meetings.js")
     )
 
     def body(start: str, length: int = 5200) -> str:
@@ -5709,9 +5710,11 @@ def test_answer_shape_is_lifted_in_one_place():
 FIRST_LINE_SPLIT = re.compile(r'\.split\("\\n"\)\[0\]')
 FIRST_LINE_NOT_A_NAME = {
     "answer-kit.js": 1,  # a figure caption's own words, not a note (placeAnswerFigures, moved from capture-ask.js)
-    "documents-code.js": 3,  # parser messages and a search seed from code
+    "documents-code-check.js": 1,  # a parser message (split out of documents-code.js, L-world-class-914)
+    "documents-code-run.js": 1,  # a run message
+    "documents-code-tools.js": 1,  # a search seed from code
     "documents-codekit.js": 2,  # a snippet's first line of code
-    "documents-prose.js": 1,  # a prose-check option's text
+    "documents-prose-fill.js": 1,  # a prose-check option's text (split out of documents-prose.js)
     "documents-wiring.js": 1,  # a placeholder (note surfaces, moved out of documents.js, L-documents-117)
     "documents-replace.js": 1,  # the editor selection that seeds the find field (moved out of documents.js, DC13)
     "editor.js": 2,  # the link target a [[wiki link]] resolves by (stored words, brackets stripped)
@@ -6418,7 +6421,7 @@ def test_the_popups_save_row_stands_above_the_action_dock() -> None:
     """INBOX 1421, then 1630: the detail panel is a column (head, scrolling body,
     Save row, dock), so the Save row sits above the dock by order and no sticky
     offset is written by `placeGraphPopup` any more."""
-    graph = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    graph = with_pieces("graph.js")
     place = graph[graph.index("function placeGraphPopup(") :]
     place = place[: place.index("\n}\n")]
     assert "saveRow.style.bottom" not in place
@@ -6481,11 +6484,12 @@ PANEL_FIXED_JS = {
     "app.js": "confirm and prompt dialogs: small, centred, answered at once",
     "chat-edit.js": "an inline edit overlay",
     "citation-peek.js": "an anchored panel",
-    "documents-code.js": "help bodies and anchored menus",
+    "documents-code-debug.js": "help bodies and anchored menus",
     "documents-export.js": "an anchored overlay (the print setup)",
     "edit-conflict.js": "a blocking choice",
     "editor.js": "the formatting bar and an anchored overlay",
-    "graph.js": "anchored node popups",
+    "graph-popup.js": "anchored node popups",
+    "graph-trace.js": "anchored node popups",
     "icon-picker.js": "an anchored picker",
     "whiteboard-library-more.js": "an anchored picker at the pointer, closed by a pick or Escape",
     "lightbox-actions.js": "the image viewer's overlays",
@@ -6504,7 +6508,8 @@ PANEL_FIXED_JS = {
     "whiteboard-export.js": "the export dialog, moved from whiteboard.js with its anchored panel",
     "whiteboard-map-marks.js": "the marker and filter popovers, moved from whiteboard-map.js",
     "whiteboard-format.js": "an anchored panel",
-    "whiteboard-map.js": "anchored map panels",
+    "whiteboard-map-dialogs.js": "anchored map panels",
+    "whiteboard-map-node.js": "anchored map panels",
     "whiteboard-comments.js": "anchored board panels",
 }
 
@@ -7837,14 +7842,14 @@ def test_a_lock_toggle_graph_new_note_head_groups_its_actions_on_the_right():
 
 
 def test_a_lock_toggle_graph_new_note_sends_the_lock_on_create():
-    js = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    js = with_pieces("graph.js")
     save = js.split("async function saveGraphNewNote", 1)[1].split("// --- export as PNG", 1)[0]
     assert "createNoteSafely.lock" in save and ".ask(" in save
     assert "graph-new-private" in js.split("function openGraphNewNote", 1)[1].split("function placeGraphNewNote", 1)[0]
 
 
 def test_a_lock_toggle_keeps_its_space_and_enter_inside_a_graph_popup() -> None:
-    js = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    js = with_pieces("graph.js")
     keys = js.split('box.addEventListener("keydown"', 1)[1][:2600]
     assert 'closest?.(".graph-popup")) return' in keys
 
@@ -8065,7 +8070,7 @@ def test_every_canvas_has_one_zoom_order():
         assert "(Ctrl+-)" in strip and "Ctrl+=" in strip and "(Ctrl+0)" in strip
     widgets = (ROOT / "frontend" / "css" / "03-dashboard-widgets.css").read_text(encoding="utf-8")
     assert re.search(r"\.graph-zoom \{[^}]*flex-direction: row", widgets)
-    graph_js = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    graph_js = with_pieces("graph.js")
     keys = graph_js.split('graphZoomRoving($("graph-zoom"));', 1)[1][:1200]
     assert "event.ctrlKey || event.metaKey" in keys
     assert all(code in keys for code in ("Equal:", "Minus:", "Digit0:"))
@@ -8380,7 +8385,7 @@ def test_the_capture_strip_recipe_holds() -> None:
 def test_the_map_of_meaning_names_groups_and_draws_ties_with_one_recipe() -> None:
     """Owner 2026-11-22: the Map of meaning is names, nearest-meaning ties and a fallback line, all from
     the one projection route; the layout control carries its own help, and DESIGN.md indexes it."""
-    graph = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    graph = with_pieces("graph.js")
     canvas = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")

@@ -74,14 +74,27 @@ EXPECTED = {
         '"The text changed while it was being checked. Format again."',
         'result.error',
     ],
-    'documents-code.js': [
+    'documents-code-emmet.js': [
         '`Emmet cannot read "${abbr}" as an abbreviation.`',
+    ],
+    'documents-code.js': [
         '"That fix no longer applies: the text has changed since it was offered."',
     ],
-    'documents-prose.js': [
+    'documents-prose-suggest.js': [
         '"Save the document first."',
-        '"That text has changed since it was checked."',
         '"This window has no speech voices to read with."',
+    ],
+    'documents-prose-grammar.js': [
+        '"That text has changed since it was checked."',
+    ],
+    'graph-popup-more.js': [
+        '`That ${isDocument ? "document" : "note"} is not on the graph right now: a filter or the view may be hiding it.`',
+    ],
+    'graph-minimap.js': [
+        '"Nothing to export yet."',
+    ],
+    'whiteboard-render.js': [
+        '"Drop a note from the Library onto the board. That was not a note."',
     ],
     'documents-embeds.js': [
         '`Nothing called "${name}" yet.`',
@@ -117,10 +130,6 @@ EXPECTED = {
         '"One word at a time: letters, with an apostrophe or hyphen inside."',
         '"No words found in that file. One word per line."',
         '"The dictionary is empty, so there is nothing to export."',
-    ],
-    'graph.js': [
-        '`That ${isDocument ? "document" : "note"} is not on the graph right now: a filter or the view may be hiding it.`',
-        '"Nothing to export yet."',
     ],
     'library.js': [
         '"A note can\'t be linked to itself."',
@@ -233,14 +242,13 @@ EXPECTED = {
         '"The default board cannot change kind. Make a new board to start a mind map."',
     ],
     'whiteboard.js': [
-        '"Drop a note from the Library onto the board. That was not a note."',
         '"Drop an outline to import it: OPML, FreeMind, XMind, Markdown or plain text."',
     ],
 }
 
 #: Rule 4 (2026-10-10): situations the app expects, moved here from FAULTS.
 EXPECTED_RULE4 = {'settings-wiring.js': ['body.warning'], 'attachment-actions.js': ['"That upload is no longer in the Library; it may have been deleted."',
-        '"That file is no longer in the Library; it may have been deleted."'], 'documents-code-format.js': ['"Formatting needs the code editor, which has not loaded."'], 'whiteboard-library.js': ['"That icon is not in the library\'s set."'], 'documents-suggest.js': ['"The chat isn\'t available right now."'], 'library.js': ['"The chat isn\'t available right now."'], 'documents-prose.js': ['`Reading stopped: ${event.error || "the voice did not answer"}.`']}
+        '"That file is no longer in the Library; it may have been deleted."'], 'documents-code-format.js': ['"Formatting needs the code editor, which has not loaded."'], 'whiteboard-library.js': ['"That icon is not in the library\'s set."'], 'documents-suggest.js': ['"The chat isn\'t available right now."'], 'library.js': ['"The chat isn\'t available right now."'], 'documents-prose-suggest.js': ['`Reading stopped: ${event.error || "the voice did not answer"}.`']}
 for _name, _messages in EXPECTED_RULE4.items():
     EXPECTED.setdefault(_name, []).extend(_messages)
 
@@ -272,9 +280,11 @@ FAULTS = {
     'chat-attach.js': {
         'voiceLine("failed", "delete this chat")': 'delete request failed',
     },
+    'documents-code-emmet.js': {
+        '"Emmet could not be loaded, so nothing was wrapped."': 'the Emmet module failed to load: a broken asset',
+    },
     'documents-code.js': {
         '"The formatter could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
-        '"Emmet could not be loaded, so nothing was wrapped."': 'the Emmet module failed to load: a broken asset',
     },
     'documents-history.js': {
         'voiceLine("failed", "open that version")': 'fetching a saved version failed',

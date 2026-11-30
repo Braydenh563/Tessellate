@@ -35,7 +35,7 @@ import re
 from pathlib import Path
 
 import pytest
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
@@ -341,4 +341,4 @@ def test_a_button_is_marked_busy_only_through_setbusy() -> None:
 
 @pytest.mark.parametrize("name", ["categories-panel.js", "chat.js", "graph.js", "editor.js"])
 def test_the_buttons_that_used_to_hand_roll_it_use_setbusy(name: str) -> None:
-    assert "setBusy(" in (FRONTEND / "js" / name).read_text(encoding="utf-8")
+    assert "setBusy(" in frontend_text(name)

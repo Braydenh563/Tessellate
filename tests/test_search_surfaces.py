@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 
-from tests._app_js import JS_DIR
+from tests._app_js import JS_DIR, frontend_text
 from tests import _js_scope
 
 
@@ -216,7 +216,7 @@ def test_a_missing_meaning_engine_is_named_where_its_absence_shows():
     lists = (JS_DIR / "notes-list.js").read_text(encoding="utf-8")
     assert "embedding_ready === false" in lists and "!modelStatus.embedding_warming" in lists
     for name, marker in (("note-panels.js", "meaningEngineMissing()"), ("graph.js", "meaningEngineMissing()"), ("phone-shell.js", "MEANING_ENGINE_WORDS")):
-        assert marker in (JS_DIR / name).read_text(encoding="utf-8"), name
+        assert marker in frontend_text(name), name
 
 
 def test_the_filter_words_survive_a_reload_in_the_tab():

@@ -187,8 +187,8 @@ def test_a_door_into_a_library_sub_tab_waits_for_the_library():
     file outside the Library's own bundle that presses a Library sub-tab
     must await the tab first."""
     bundle = {
-        "library.js", "documents.js", "documents-code.js", "documents-prose.js",
-        "margin-reader.js", "undo-store.js", "whiteboard.js", "whiteboard-map.js",
+        "library.js", "documents.js", "documents-code.js", "documents-code-check.js", "documents-code-css.js", "documents-code-emmet.js", "documents-code-tools.js", "documents-code-debug.js", "documents-code-run.js", "documents-prose.js", "documents-prose-grammar.js", "documents-prose-suggest.js", "documents-prose-fill.js",
+        "margin-reader.js", "undo-store.js", "whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js", "whiteboard-map.js", "whiteboard-map-theme.js", "whiteboard-map-dialogs.js", "whiteboard-map-node.js", "whiteboard-map-link.js", "whiteboard-map-edit.js", "whiteboard-map-tidy.js", "whiteboard-map-radial.js",
         "whiteboard-library.js", "whiteboard-commands.js", "whiteboard-format.js",
         "whiteboard-history.js", "whiteboard-interchange.js", "whiteboard-templates.js",
     }
@@ -216,8 +216,8 @@ def test_a_press_on_a_boards_button_from_outside_waits_for_the_boards_code():
     it. Since D22 (2026-11-11) that is the `boards` bundle, which carries the
     whiteboard files; `library` no longer does."""
     bundle = {
-        "documents.js", "documents-code.js", "documents-prose.js", "margin-reader.js",
-        "whiteboard.js", "whiteboard-map.js", "whiteboard-library.js", "whiteboard-commands.js",
+        "documents.js", "documents-code.js", "documents-code-check.js", "documents-code-css.js", "documents-code-emmet.js", "documents-code-tools.js", "documents-code-debug.js", "documents-code-run.js", "documents-prose.js", "documents-prose-grammar.js", "documents-prose-suggest.js", "documents-prose-fill.js", "margin-reader.js",
+        "whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js", "whiteboard-map.js", "whiteboard-map-theme.js", "whiteboard-map-dialogs.js", "whiteboard-map-node.js", "whiteboard-map-link.js", "whiteboard-map-edit.js", "whiteboard-map-tidy.js", "whiteboard-map-radial.js", "whiteboard-library.js", "whiteboard-commands.js",
         "whiteboard-format.js", "whiteboard-history.js", "whiteboard-interchange.js",
         "whiteboard-templates.js",
     }

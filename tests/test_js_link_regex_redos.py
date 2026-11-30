@@ -9,6 +9,7 @@ the stated grammar says, which the regex must agree with on a seeded corpus.
 """
 
 from __future__ import annotations
+from tests._app_js import frontend_text
 
 import json
 import random
@@ -18,7 +19,6 @@ from pathlib import Path
 
 import pytest
 
-from tests import _js_scope
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
@@ -34,7 +34,7 @@ SCANNERS = {
 
 def _literal(name: str) -> str:
     file, start, end, _flags = SCANNERS[name]
-    text = _js_scope.unwrapped((JS / file).read_text(encoding="utf-8"))
+    text = frontend_text(file)
     at = text.index(start) + (len(start) if start.endswith("/") else len(".replace(/"))
     if start.startswith(".replace"):
         at = text.index(start) + len(".replace(/")

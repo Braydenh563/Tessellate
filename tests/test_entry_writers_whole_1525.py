@@ -42,7 +42,7 @@ ALLOWED = {
     #: Edits of text read whole somewhere this lint cannot follow.
     "connections.js:linkNoteMention": "reads the source whole by GET sourcePath before and after the link",
     "selection.js:appendSelectionToNote": "pickEntryDialog resolves the chosen note through fullEntry",
-    "graph.js:saveGraphPopup": "the popup text is loaded by GET /entries/{id}?open=1 in openGraphPopup",
+    "graph-popup-more.js:saveGraphPopup": "the popup text is loaded by GET /entries/{id}?open=1 in openGraphPopup",
     #: New notes: the text is the person's, not a clipped row's.
     "ask-compose.js:digestOffer": _NEW,
     "capture-ask.js:saveEntry": _NEW,
@@ -50,7 +50,7 @@ ALLOWED = {
     "chat-edit.js:chatTooLong": _NEW,
     "editor.js:offerToCreateWikiTarget": _NEW,
     "graph-canvas.js:gcWriteUnresolved": _NEW,
-    "graph.js:saveGraphNewNote": _NEW,
+    "graph-minimap.js:saveGraphNewNote": _NEW,
     "library.js:<top>": _NEW,
     "entry-card.js:renderInlineAction": _NEW,
     "media.js:saveSketch": _NEW,

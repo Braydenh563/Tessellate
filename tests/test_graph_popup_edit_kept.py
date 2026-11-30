@@ -8,9 +8,10 @@ so it now pins the opposite: leaving asks, and only Save calls the PUT route.
 """
 
 from pathlib import Path
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
-GRAPH = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+GRAPH = with_pieces("graph.js")
 
 
 def _fn(name: str, kind: str = "function") -> str:

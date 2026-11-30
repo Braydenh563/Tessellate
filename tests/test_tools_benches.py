@@ -16,7 +16,7 @@ TOOLS = ROOT / "tools"
 JS = ROOT / "frontend" / "js"
 SHIMS = (TOOLS / "lab-shims.js").read_text(encoding="utf-8")
 #: The renderers the benches load (tools/*.js `script("js/...")` and modules).
-RENDERERS = ("avatars.js", "atlas.js", "atlas-motion.js", "companion-settings.js", "prefs.js")
+RENDERERS = ("avatars.js", "atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "atlas-motion.js", "companion-settings.js", "prefs.js")
 
 
 def _lab_modules() -> dict[str, list[str]]:

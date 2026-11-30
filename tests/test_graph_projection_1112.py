@@ -6,6 +6,7 @@ from __future__ import annotations
 import numpy as np
 
 from tessellate.api import routes_graph_projection as proj
+from tests._app_js import with_pieces
 
 
 def test_pca_puts_alike_vectors_together_and_fits_the_unit_square():
@@ -48,7 +49,7 @@ def test_the_graph_offers_the_map_layout_and_places_notes_by_the_endpoint():
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1] / "frontend"
-    graph = (root / "js" / "graph.js").read_text()
+    graph = with_pieces("graph.js")
     assert '<option value="map">Map of meaning</option>' in (root / "index.html").read_text()
     assert '"arc", "map", "treemap"' in graph
     assert 'apiJson("/graph/projection")' in graph and "graphLate.layoutMap(" in graph

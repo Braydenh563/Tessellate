@@ -4,12 +4,13 @@ tag clears 4.5:1: measured 10+ in both themes, with no opacity dimming it)."""
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import MOVED_OUT, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def _read(rel: str) -> str:
-    return (ROOT / rel).read_text(encoding="utf-8")
+    return frontend_text(Path(rel).name) if Path(rel).name in MOVED_OUT else (ROOT / rel).read_text(encoding="utf-8")
 
 
 def test_a_topic_name_is_saved_without_trailing_blank_lines():

@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9329, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12673, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9329, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12673, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 477.
 
 ## Frontend functions (9329)
 
@@ -47,18 +47,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearApiCache` | frontend/js/app.js:563 |
 | `confirmDialog` | frontend/js/app.js:1256 |
 | `confirmVerb` | frontend/js/app.js:1247 |
-| `ensureModule` | frontend/js/app.js:1756 |
+| `ensureModule` | frontend/js/app.js:1763 |
 | `enterWithoutPassword` | frontend/js/app.js:642 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:849 |
 | `initAuth` | frontend/js/app.js:862 |
-| `installStandIns` | frontend/js/app.js:1934 |
-| `lazyAssetStamp` | frontend/js/app.js:1716 |
-| `lazyScript` | frontend/js/app.js:1734 |
+| `installStandIns` | frontend/js/app.js:1941 |
+| `lazyAssetStamp` | frontend/js/app.js:1723 |
+| `lazyScript` | frontend/js/app.js:1741 |
 | `lockFieldForPin` | frontend/js/app.js:758 |
 | `lockNow` | frontend/js/app.js:821 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1780 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1787 |
 | `promptDialog` | frontend/js/app.js:1359 |
 | `purgeLockedContent` | frontend/js/app.js:800 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
@@ -78,7 +78,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:911 |
 | `startWithoutPassword` | frontend/js/app.js:627 |
-| `whenScriptsLoaded` | frontend/js/app.js:1697 |
+| `whenScriptsLoaded` | frontend/js/app.js:1704 |
 | `wireBackdropClose` | frontend/js/app.js:1475 |
 
 ### frontend/js/prefs.js (8)
@@ -107,18 +107,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:339 |
-| `charactersLost` | frontend/js/lazy-entries.js:348 |
-| `emblemHead` | frontend/js/lazy-entries.js:356 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:385 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:418 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:379 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:406 |
-| `onDomReady` | frontend/js/lazy-entries.js:429 |
-| `plainHead` | frontend/js/lazy-entries.js:362 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:370 |
-| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:441 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:465 |
+| `afterCharacters` | frontend/js/lazy-entries.js:351 |
+| `charactersLost` | frontend/js/lazy-entries.js:360 |
+| `emblemHead` | frontend/js/lazy-entries.js:368 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:397 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:430 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:391 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:418 |
+| `onDomReady` | frontend/js/lazy-entries.js:441 |
+| `plainHead` | frontend/js/lazy-entries.js:374 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:382 |
+| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:453 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:477 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -2129,6 +2129,54 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `assistantEmblemInto` | frontend/js/assistant-avatar.js:19 |
 
+### frontend/js/atlas-body.js (7)
+
+| Name | File:line |
+|---|---|
+| `atlasBody` | frontend/js/atlas-body.js:479 |
+| `atlasCue` | frontend/js/atlas-body.js:300 |
+| `atlasDrawWisps` | frontend/js/atlas-body.js:416 |
+| `atlasHandProps` | frontend/js/atlas-body.js:12 |
+| `atlasHead` | frontend/js/atlas-body.js:315 |
+| `atlasRing` | frontend/js/atlas-body.js:386 |
+| `atlasSheet` | frontend/js/atlas-body.js:309 |
+
+### frontend/js/atlas-geo.js (31)
+
+| Name | File:line |
+|---|---|
+| `atlasArmHand` | frontend/js/atlas-geo.js:547 |
+| `atlasArmPath` | frontend/js/atlas-geo.js:541 |
+| `atlasArmSegs` | frontend/js/atlas-geo.js:531 |
+| `atlasFix` | frontend/js/atlas-geo.js:90 |
+| `atlasFoot` | frontend/js/atlas-geo.js:275 |
+| `atlasGroup` | frontend/js/atlas-geo.js:48 |
+| `atlasHand` | frontend/js/atlas-geo.js:273 |
+| `atlasHemTip` | frontend/js/atlas-geo.js:558 |
+| `atlasLimbShaped` | frontend/js/atlas-geo.js:285 |
+| `atlasLimbTo` | frontend/js/atlas-geo.js:279 |
+| `atlasLimbWidth` | frontend/js/atlas-geo.js:443 |
+| `atlasLook` | frontend/js/atlas-geo.js:394 |
+| `atlasLookReason` | frontend/js/atlas-geo.js:398 |
+| `atlasMake` | frontend/js/atlas-geo.js:30 |
+| `atlasMirror` | frontend/js/atlas-geo.js:418 |
+| `atlasMirrorPoints` | frontend/js/atlas-geo.js:271 |
+| `atlasPaw` | frontend/js/atlas-geo.js:431 |
+| `atlasPivot` | frontend/js/atlas-geo.js:42 |
+| `atlasScalePath` | frontend/js/atlas-geo.js:378 |
+| `atlasSegsAt` | frontend/js/atlas-geo.js:95 |
+| `atlasSegsCut` | frontend/js/atlas-geo.js:107 |
+| `atlasSmooth` | frontend/js/atlas-geo.js:141 |
+| `atlasSpecks` | frontend/js/atlas-geo.js:297 |
+| `atlasStem` | frontend/js/atlas-geo.js:161 |
+| `atlasStemEdge` | frontend/js/atlas-geo.js:289 |
+| `atlasStemSides` | frontend/js/atlas-geo.js:63 |
+| `atlasTaper` | frontend/js/atlas-geo.js:307 |
+| `atlasTipShape` | frontend/js/atlas-geo.js:203 |
+| `atlasTorsoEdge` | frontend/js/atlas-geo.js:502 |
+| `atlasTune` | frontend/js/atlas-geo.js:599 |
+| `atlasTurnAbout` | frontend/js/atlas-geo.js:525 |
+
 ### frontend/js/atlas-life.js (19)
 
 | Name | File:line |
@@ -2152,6 +2200,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasTailRest` | frontend/js/atlas-life.js:724 |
 | `atlasTailShape` | frontend/js/atlas-life.js:223 |
 | `atlasTailUnrest` | frontend/js/atlas-life.js:743 |
+
+### frontend/js/atlas-looks.js (4)
+
+| Name | File:line |
+|---|---|
+| `atlasBuild` | frontend/js/atlas-looks.js:414 |
+| `atlasRetune` | frontend/js/atlas-looks.js:758 |
+| `atlasScalePathX` | frontend/js/atlas-looks.js:751 |
+| `atlasTuneSegs` | frontend/js/atlas-looks.js:391 |
 
 ### frontend/js/atlas-micro.js (8)
 
@@ -2190,112 +2247,75 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasTossDraw` | frontend/js/atlas-motion.js:458 |
 | `atlasTossState` | frontend/js/atlas-motion.js:403 |
 
-### frontend/js/atlas.js (102)
+### frontend/js/atlas-parts.js (25)
 
 | Name | File:line |
 |---|---|
-| `atlasAlmond` | frontend/js/atlas.js:1654 |
-| `atlasApply` | frontend/js/atlas.js:3778 |
-| `atlasArmHand` | frontend/js/atlas.js:1034 |
-| `atlasArmPath` | frontend/js/atlas.js:1029 |
-| `atlasArmSegs` | frontend/js/atlas.js:1020 |
-| `atlasAuraAt` | frontend/js/atlas.js:3207 |
-| `atlasAvatar` | frontend/js/atlas.js:3659 |
-| `atlasBand` | frontend/js/atlas.js:2001 |
-| `atlasBandPaths` | frontend/js/atlas.js:1578 |
-| `atlasBandSplit` | frontend/js/atlas.js:1600 |
-| `atlasBody` | frontend/js/atlas.js:2621 |
-| `atlasBookProp` | frontend/js/atlas.js:2059 |
-| `atlasBuild` | frontend/js/atlas.js:1123 |
-| `atlasBuildDefs` | frontend/js/atlas.js:2973 |
-| `atlasClassicFigure` | frontend/js/atlas.js:3935 |
-| `atlasClassicMark` | frontend/js/atlas.js:3814 |
-| `atlasCoilProp` | frontend/js/atlas.js:2092 |
-| `atlasCue` | frontend/js/atlas.js:2442 |
-| `atlasDefs` | frontend/js/atlas.js:2914 |
-| `atlasDraw` | frontend/js/atlas.js:3600 |
-| `atlasDrawFigure` | frontend/js/atlas.js:3256 |
-| `atlasDrawWisps` | frontend/js/atlas.js:2558 |
-| `atlasDressMarks` | frontend/js/atlas.js:3663 |
-| `atlasDrift` | frontend/js/atlas.js:4189 |
-| `atlasDrop` | frontend/js/atlas.js:1644 |
-| `atlasEars` | frontend/js/atlas.js:1915 |
-| `atlasExtras` | frontend/js/atlas.js:1756 |
-| `atlasEye` | frontend/js/atlas.js:1670 |
-| `atlasFigure` | frontend/js/atlas.js:3709 |
-| `atlasFix` | frontend/js/atlas.js:214 |
-| `atlasFoot` | frontend/js/atlas.js:394 |
-| `atlasGroup` | frontend/js/atlas.js:172 |
-| `atlasHairCap` | frontend/js/atlas.js:1852 |
-| `atlasHand` | frontend/js/atlas.js:393 |
-| `atlasHandProps` | frontend/js/atlas.js:2159 |
-| `atlasHead` | frontend/js/atlas.js:2457 |
-| `atlasHeadProps` | frontend/js/atlas.js:2031 |
-| `atlasHeart` | frontend/js/atlas.js:1637 |
-| `atlasHelixAt` | frontend/js/atlas.js:1518 |
-| `atlasHelixSegs` | frontend/js/atlas.js:1531 |
-| `atlasHelixSpan` | frontend/js/atlas.js:1567 |
-| `atlasHelixWidth` | frontend/js/atlas.js:1557 |
-| `atlasHemTip` | frontend/js/atlas.js:1045 |
-| `atlasHiddenSync` | frontend/js/atlas.js:3757 |
-| `atlasLevelFor` | frontend/js/atlas.js:3183 |
-| `atlasLids` | frontend/js/atlas.js:3568 |
-| `atlasLimbShaped` | frontend/js/atlas.js:402 |
-| `atlasLimbTo` | frontend/js/atlas.js:397 |
-| `atlasLimbWidth` | frontend/js/atlas.js:940 |
-| `atlasLook` | frontend/js/atlas.js:892 |
-| `atlasLookReason` | frontend/js/atlas.js:896 |
-| `atlasLowerIntoBreath` | frontend/js/atlas.js:3247 |
-| `atlasMake` | frontend/js/atlas.js:154 |
-| `atlasMane` | frontend/js/atlas.js:1801 |
-| `atlasMapProp` | frontend/js/atlas.js:2141 |
-| `atlasMiniCap` | frontend/js/atlas.js:1888 |
-| `atlasMiniShoulders` | frontend/js/atlas.js:1902 |
-| `atlasMirror` | frontend/js/atlas.js:916 |
-| `atlasMirrorPoints` | frontend/js/atlas.js:392 |
-| `atlasMoveFx` | frontend/js/atlas.js:3231 |
-| `atlasNightcap` | frontend/js/atlas.js:1745 |
-| `atlasOn` | frontend/js/atlas.js:4133 |
-| `atlasOrbits` | frontend/js/atlas.js:3434 |
-| `atlasPaw` | frontend/js/atlas.js:929 |
-| `atlasPivot` | frontend/js/atlas.js:166 |
-| `atlasPlay` | frontend/js/atlas.js:4116 |
-| `atlasRepaint` | frontend/js/atlas.js:3960 |
-| `atlasRestingMood` | frontend/js/atlas.js:4012 |
-| `atlasRetune` | frontend/js/atlas.js:1461 |
-| `atlasRing` | frontend/js/atlas.js:2528 |
-| `atlasRings` | frontend/js/atlas.js:3506 |
-| `atlasScalePath` | frontend/js/atlas.js:491 |
-| `atlasScalePathX` | frontend/js/atlas.js:1454 |
-| `atlasSegsAt` | frontend/js/atlas.js:219 |
-| `atlasSegsCut` | frontend/js/atlas.js:231 |
-| `atlasSheet` | frontend/js/atlas.js:2451 |
-| `atlasSmooth` | frontend/js/atlas.js:265 |
-| `atlasSpark` | frontend/js/atlas.js:1630 |
-| `atlasSpecks` | frontend/js/atlas.js:414 |
-| `atlasStarsProp` | frontend/js/atlas.js:2076 |
-| `atlasStem` | frontend/js/atlas.js:285 |
-| `atlasStemEdge` | frontend/js/atlas.js:406 |
-| `atlasStemSides` | frontend/js/atlas.js:187 |
-| `atlasStreak` | frontend/js/atlas.js:4212 |
-| `atlasStyle` | frontend/js/atlas.js:3810 |
-| `atlasTail` | frontend/js/atlas.js:1963 |
-| `atlasTailJoinMasks` | frontend/js/atlas.js:2958 |
-| `atlasTailMasks` | frontend/js/atlas.js:2880 |
-| `atlasTailWake` | frontend/js/atlas.js:3673 |
-| `atlasTaper` | frontend/js/atlas.js:424 |
-| `atlasTipShape` | frontend/js/atlas.js:327 |
-| `atlasTorsoEdge` | frontend/js/atlas.js:992 |
-| `atlasTune` | frontend/js/atlas.js:1085 |
-| `atlasTuneSegs` | frontend/js/atlas.js:1100 |
-| `atlasTuneStyle` | frontend/js/atlas.js:3191 |
-| `atlasTurnAbout` | frontend/js/atlas.js:1015 |
-| `atlasWake` | frontend/js/atlas.js:4245 |
-| `atlasWatchFigure` | frontend/js/atlas.js:3744 |
-| `atlasWhenShown` | frontend/js/atlas.js:3689 |
-| `atlasWispMasks` | frontend/js/atlas.js:2932 |
-| `charactersArrived` | frontend/js/atlas.js:4341 |
-| `setAtlasMood` | frontend/js/atlas.js:4034 |
+| `atlasAlmond` | frontend/js/atlas-parts.js:180 |
+| `atlasBand` | frontend/js/atlas-parts.js:527 |
+| `atlasBandPaths` | frontend/js/atlas-parts.js:100 |
+| `atlasBandSplit` | frontend/js/atlas-parts.js:126 |
+| `atlasBookProp` | frontend/js/atlas-parts.js:585 |
+| `atlasCoilProp` | frontend/js/atlas-parts.js:618 |
+| `atlasDrop` | frontend/js/atlas-parts.js:170 |
+| `atlasEars` | frontend/js/atlas-parts.js:441 |
+| `atlasExtras` | frontend/js/atlas-parts.js:282 |
+| `atlasEye` | frontend/js/atlas-parts.js:196 |
+| `atlasHairCap` | frontend/js/atlas-parts.js:378 |
+| `atlasHeadProps` | frontend/js/atlas-parts.js:557 |
+| `atlasHeart` | frontend/js/atlas-parts.js:163 |
+| `atlasHelixAt` | frontend/js/atlas-parts.js:36 |
+| `atlasHelixSegs` | frontend/js/atlas-parts.js:50 |
+| `atlasHelixSpan` | frontend/js/atlas-parts.js:88 |
+| `atlasHelixWidth` | frontend/js/atlas-parts.js:77 |
+| `atlasMane` | frontend/js/atlas-parts.js:327 |
+| `atlasMapProp` | frontend/js/atlas-parts.js:668 |
+| `atlasMiniCap` | frontend/js/atlas-parts.js:414 |
+| `atlasMiniShoulders` | frontend/js/atlas-parts.js:428 |
+| `atlasNightcap` | frontend/js/atlas-parts.js:271 |
+| `atlasSpark` | frontend/js/atlas-parts.js:156 |
+| `atlasStarsProp` | frontend/js/atlas-parts.js:602 |
+| `atlasTail` | frontend/js/atlas-parts.js:489 |
+
+### frontend/js/atlas.js (35)
+
+| Name | File:line |
+|---|---|
+| `atlasApply` | frontend/js/atlas.js:1039 |
+| `atlasAuraAt` | frontend/js/atlas.js:468 |
+| `atlasAvatar` | frontend/js/atlas.js:920 |
+| `atlasBuildDefs` | frontend/js/atlas.js:234 |
+| `atlasClassicFigure` | frontend/js/atlas.js:1196 |
+| `atlasClassicMark` | frontend/js/atlas.js:1075 |
+| `atlasDefs` | frontend/js/atlas.js:175 |
+| `atlasDraw` | frontend/js/atlas.js:861 |
+| `atlasDrawFigure` | frontend/js/atlas.js:517 |
+| `atlasDressMarks` | frontend/js/atlas.js:924 |
+| `atlasDrift` | frontend/js/atlas.js:1450 |
+| `atlasFigure` | frontend/js/atlas.js:970 |
+| `atlasHiddenSync` | frontend/js/atlas.js:1018 |
+| `atlasLevelFor` | frontend/js/atlas.js:444 |
+| `atlasLids` | frontend/js/atlas.js:829 |
+| `atlasLowerIntoBreath` | frontend/js/atlas.js:508 |
+| `atlasMoveFx` | frontend/js/atlas.js:492 |
+| `atlasOn` | frontend/js/atlas.js:1394 |
+| `atlasOrbits` | frontend/js/atlas.js:695 |
+| `atlasPlay` | frontend/js/atlas.js:1377 |
+| `atlasRepaint` | frontend/js/atlas.js:1221 |
+| `atlasRestingMood` | frontend/js/atlas.js:1273 |
+| `atlasRings` | frontend/js/atlas.js:767 |
+| `atlasStreak` | frontend/js/atlas.js:1473 |
+| `atlasStyle` | frontend/js/atlas.js:1071 |
+| `atlasTailJoinMasks` | frontend/js/atlas.js:219 |
+| `atlasTailMasks` | frontend/js/atlas.js:141 |
+| `atlasTailWake` | frontend/js/atlas.js:934 |
+| `atlasTuneStyle` | frontend/js/atlas.js:452 |
+| `atlasWake` | frontend/js/atlas.js:1506 |
+| `atlasWatchFigure` | frontend/js/atlas.js:1005 |
+| `atlasWhenShown` | frontend/js/atlas.js:950 |
+| `atlasWispMasks` | frontend/js/atlas.js:193 |
+| `charactersArrived` | frontend/js/atlas.js:1602 |
+| `setAtlasMood` | frontend/js/atlas.js:1295 |
 
 ### frontend/js/attach-to.js (4)
 
@@ -4083,6 +4103,102 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docRunWidget` | frontend/js/documents-cm.js:1191 |
 | `sameOrigin` | frontend/js/documents-cm.js:34 |
 
+### frontend/js/documents-code-check.js (16)
+
+| Name | File:line |
+|---|---|
+| `docCodeLintSource` | frontend/js/documents-code-check.js:279 |
+| `docCodeSnippetOptions` | frontend/js/documents-code-check.js:545 |
+| `docDiagnosticRange` | frontend/js/documents-code-check.js:21 |
+| `docHtmlDiagnostics` | frontend/js/documents-code-check.js:209 |
+| `docJsMemberSource` | frontend/js/documents-code-check.js:718 |
+| `docJsObjectKeys` | frontend/js/documents-code-check.js:713 |
+| `docJsonDiagnostics` | frontend/js/documents-code-check.js:160 |
+| `docJsonErrorAt` | frontend/js/documents-code-check.js:42 |
+| `docNativeSnippets` | frontend/js/documents-code-check.js:601 |
+| `docP5Source` | frontend/js/documents-code-check.js:585 |
+| `docPyImports` | frontend/js/documents-code-check.js:640 |
+| `docPyStdlibRows` | frontend/js/documents-code-check.js:658 |
+| `docPyStdlibSource` | frontend/js/documents-code-check.js:666 |
+| `docPyStdlibTable` | frontend/js/documents-code-check.js:626 |
+| `docRemoteDiagnostics` | frontend/js/documents-code-check.js:239 |
+| `docTreeDiagnostics` | frontend/js/documents-code-check.js:183 |
+
+### frontend/js/documents-code-css.js (23)
+
+| Name | File:line |
+|---|---|
+| `DOC_CSS_COLORS` | frontend/js/documents-code-css.js:19 |
+| `docBalanceRange` | frontend/js/documents-code-css.js:304 |
+| `docCssColorFormat` | frontend/js/documents-code-css.js:395 |
+| `docCssInBlock` | frontend/js/documents-code-css.js:732 |
+| `docCssValueContext` | frontend/js/documents-code-css.js:227 |
+| `docCssValueOptions` | frontend/js/documents-code-css.js:268 |
+| `docCssValueTable` | frontend/js/documents-code-css.js:239 |
+| `docEmmetAt` | frontend/js/documents-code-css.js:164 |
+| `docEmmetExpansion` | frontend/js/documents-code-css.js:199 |
+| `docEmmetIntended` | frontend/js/documents-code-css.js:124 |
+| `docEmmetPlace` | frontend/js/documents-code-css.js:722 |
+| `docEmmetSnippets` | frontend/js/documents-code-css.js:107 |
+| `docEmmetWrapText` | frontend/js/documents-code-css.js:325 |
+| `docGhostSuffix` | frontend/js/documents-code-css.js:286 |
+| `docHoverLine` | frontend/js/documents-code-css.js:645 |
+| `docHtmlTextAt` | frontend/js/documents-code-css.js:696 |
+| `docJsxChildAt` | frontend/js/documents-code-css.js:707 |
+| `docLoadEmmet` | frontend/js/documents-code-css.js:676 |
+| `docRgbToHex` | frontend/js/documents-code-css.js:385 |
+| `docTagRename` | frontend/js/documents-code-css.js:336 |
+| `docXmlOpenedBy` | frontend/js/documents-code-css.js:359 |
+| `docXmlTextAt` | frontend/js/documents-code-css.js:717 |
+| `docXmlUnclosed` | frontend/js/documents-code-css.js:366 |
+
+### frontend/js/documents-code-debug.js (15)
+
+| Name | File:line |
+|---|---|
+| `docDebugBreakMenu` | frontend/js/documents-code-debug.js:123 |
+| `docDebugEmpty` | frontend/js/documents-code-debug.js:270 |
+| `docDebugExtension` | frontend/js/documents-code-debug.js:7 |
+| `docDebugHere` | frontend/js/documents-code-debug.js:149 |
+| `docDebugLineButton` | frontend/js/documents-code-debug.js:278 |
+| `docDebugRemoveButton` | frontend/js/documents-code-debug.js:291 |
+| `docDebugRender` | frontend/js/documents-code-debug.js:307 |
+| `docDebugToggleAt` | frontend/js/documents-code-debug.js:102 |
+| `docDebugToggleHere` | frontend/js/documents-code-debug.js:116 |
+| `docDebugValueRow` | frontend/js/documents-code-debug.js:243 |
+| `docDebugView` | frontend/js/documents-code-debug.js:162 |
+| `docPanelChord` | frontend/js/documents-code-debug.js:737 |
+| `docPanelToggle` | frontend/js/documents-code-debug.js:721 |
+| `docRunPanel` | frontend/js/documents-code-debug.js:423 |
+| `docRunShowTab` | frontend/js/documents-code-debug.js:701 |
+
+### frontend/js/documents-code-emmet.js (22)
+
+| Name | File:line |
+|---|---|
+| `docBracketColours` | frontend/js/documents-code-emmet.js:681 |
+| `docBracketDepths` | frontend/js/documents-code-emmet.js:666 |
+| `docColorAt` | frontend/js/documents-code-emmet.js:341 |
+| `docColorSwatches` | frontend/js/documents-code-emmet.js:379 |
+| `docCompleteTab` | frontend/js/documents-code-emmet.js:189 |
+| `docCssCompletionSource` | frontend/js/documents-code-emmet.js:147 |
+| `docCssPropertyApply` | frontend/js/documents-code-emmet.js:133 |
+| `docCssSources` | frontend/js/documents-code-emmet.js:181 |
+| `docEmmetBalance` | frontend/js/documents-code-emmet.js:114 |
+| `docEmmetExpandAtCaret` | frontend/js/documents-code-emmet.js:57 |
+| `docEmmetInfo` | frontend/js/documents-code-emmet.js:20 |
+| `docEmmetMarkupSyntax` | frontend/js/documents-code-emmet.js:69 |
+| `docEmmetMatch` | frontend/js/documents-code-emmet.js:6 |
+| `docEmmetSource` | frontend/js/documents-code-emmet.js:32 |
+| `docEmmetWrap` | frontend/js/documents-code-emmet.js:76 |
+| `docGhostPlugin` | frontend/js/documents-code-emmet.js:197 |
+| `docHoverDocs` | frontend/js/documents-code-emmet.js:450 |
+| `docIndentGuides` | frontend/js/documents-code-emmet.js:534 |
+| `docIndentSteps` | frontend/js/documents-code-emmet.js:515 |
+| `docPyHover` | frontend/js/documents-code-emmet.js:490 |
+| `docTagLink` | frontend/js/documents-code-emmet.js:278 |
+| `docXmlAutoClose` | frontend/js/documents-code-emmet.js:307 |
+
 ### frontend/js/documents-code-format.js (10)
 
 | Name | File:line |
@@ -4108,181 +4224,115 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `py` | frontend/js/documents-code-lint.js:125 |
 | `ruffReady` | frontend/js/documents-code-lint.js:104 |
 
-### frontend/js/documents-code.js (171)
+### frontend/js/documents-code-run.js (40)
 
 | Name | File:line |
 |---|---|
-| `DOC_CSS_COLORS` | frontend/js/documents-code.js:966 |
-| `docApplyCodeFix` | frontend/js/documents-code.js:5897 |
-| `docBalanceRange` | frontend/js/documents-code.js:1251 |
-| `docBracketColours` | frontend/js/documents-code.js:2393 |
-| `docBracketDepths` | frontend/js/documents-code.js:2376 |
-| `docCmSyncCodeTools` | frontend/js/documents-code.js:915 |
-| `docCodeActions` | frontend/js/documents-code.js:5912 |
-| `docCodeCompletionData` | frontend/js/documents-code.js:862 |
-| `docCodeCompletionSource` | frontend/js/documents-code.js:826 |
-| `docCodeEditing` | frontend/js/documents-code.js:5776 |
-| `docCodeFixNow` | frontend/js/documents-code.js:5879 |
-| `docCodeFixes` | frontend/js/documents-code.js:5501 |
-| `docCodeIndentAt` | frontend/js/documents-code.js:5761 |
-| `docCodeIndentLevel` | frontend/js/documents-code.js:5446 |
-| `docCodeInsertPoint` | frontend/js/documents-code.js:5492 |
-| `docCodeInsertPointForString` | frontend/js/documents-code.js:5579 |
-| `docCodeKeyPress` | frontend/js/documents-code.js:5997 |
-| `docCodeLastCodeBefore` | frontend/js/documents-code.js:5562 |
-| `docCodeLineOf` | frontend/js/documents-code.js:5435 |
-| `docCodeLintSource` | frontend/js/documents-code.js:340 |
-| `docCodePairs` | frontend/js/documents-code.js:5750 |
-| `docCodeProblemMessage` | frontend/js/documents-code.js:5455 |
-| `docCodeProfile` | frontend/js/documents-code.js:4920 |
-| `docCodeScan` | frontend/js/documents-code.js:5008 |
-| `docCodeSnippetOptions` | frontend/js/documents-code.js:605 |
-| `docCodeSymbols` | frontend/js/documents-code.js:2460 |
-| `docCodeTools` | frontend/js/documents-code.js:882 |
-| `docColorAt` | frontend/js/documents-code.js:2046 |
-| `docColorSwatches` | frontend/js/documents-code.js:2086 |
-| `docCompleteTab` | frontend/js/documents-code.js:1884 |
-| `docCompletionExtras` | frontend/js/documents-code.js:4850 |
-| `docConsoleEval` | frontend/js/documents-code.js:3939 |
-| `docConsoleKey` | frontend/js/documents-code.js:4029 |
-| `docConsoleLang` | frontend/js/documents-code.js:3931 |
-| `docConsoleMessage` | frontend/js/documents-code.js:3999 |
-| `docConsoleOvertime` | frontend/js/documents-code.js:3984 |
-| `docCssColorFormat` | frontend/js/documents-code.js:1342 |
-| `docCssCompletionSource` | frontend/js/documents-code.js:1840 |
-| `docCssInBlock` | frontend/js/documents-code.js:1680 |
-| `docCssPropertyApply` | frontend/js/documents-code.js:1822 |
-| `docCssSources` | frontend/js/documents-code.js:1876 |
-| `docCssValueContext` | frontend/js/documents-code.js:1174 |
-| `docCssValueOptions` | frontend/js/documents-code.js:1215 |
-| `docCssValueTable` | frontend/js/documents-code.js:1186 |
-| `docCsvTableHtml` | frontend/js/documents-code.js:4497 |
-| `docDebugAct` | frontend/js/documents-code.js:3060 |
-| `docDebugBegin` | frontend/js/documents-code.js:3030 |
-| `docDebugBreakMenu` | frontend/js/documents-code.js:3266 |
-| `docDebugBreaks` | frontend/js/documents-code.js:3098 |
-| `docDebugEmpty` | frontend/js/documents-code.js:3413 |
-| `docDebugEnded` | frontend/js/documents-code.js:3048 |
-| `docDebugExtension` | frontend/js/documents-code.js:3150 |
-| `docDebugHere` | frontend/js/documents-code.js:3292 |
-| `docDebugKeepBreaks` | frontend/js/documents-code.js:3132 |
-| `docDebugKey` | frontend/js/documents-code.js:3088 |
-| `docDebugLineButton` | frontend/js/documents-code.js:3421 |
-| `docDebugOn` | frontend/js/documents-code.js:2999 |
-| `docDebugRemoveButton` | frontend/js/documents-code.js:3434 |
-| `docDebugRender` | frontend/js/documents-code.js:3450 |
-| `docDebugSavedBreaks` | frontend/js/documents-code.js:3121 |
-| `docDebugStopped` | frontend/js/documents-code.js:3017 |
-| `docDebugToggleAt` | frontend/js/documents-code.js:3245 |
-| `docDebugToggleHere` | frontend/js/documents-code.js:3259 |
-| `docDebugValueRow` | frontend/js/documents-code.js:3386 |
-| `docDebugView` | frontend/js/documents-code.js:3305 |
-| `docDefinitionsOf` | frontend/js/documents-code.js:2712 |
-| `docDiagnosticRange` | frontend/js/documents-code.js:82 |
-| `docEmmetAt` | frontend/js/documents-code.js:1111 |
-| `docEmmetBalance` | frontend/js/documents-code.js:1803 |
-| `docEmmetExpandAtCaret` | frontend/js/documents-code.js:1740 |
-| `docEmmetExpansion` | frontend/js/documents-code.js:1146 |
-| `docEmmetInfo` | frontend/js/documents-code.js:1703 |
-| `docEmmetIntended` | frontend/js/documents-code.js:1071 |
-| `docEmmetMarkupSyntax` | frontend/js/documents-code.js:1752 |
-| `docEmmetMatch` | frontend/js/documents-code.js:1689 |
-| `docEmmetPlace` | frontend/js/documents-code.js:1670 |
-| `docEmmetSnippets` | frontend/js/documents-code.js:1054 |
-| `docEmmetSource` | frontend/js/documents-code.js:1715 |
-| `docEmmetWrap` | frontend/js/documents-code.js:1765 |
-| `docEmmetWrapText` | frontend/js/documents-code.js:1272 |
-| `docFindInDocuments` | frontend/js/documents-code.js:2823 |
-| `docFormatCode` | frontend/js/documents-code.js:5846 |
-| `docGhostPlugin` | frontend/js/documents-code.js:1896 |
-| `docGhostSuffix` | frontend/js/documents-code.js:1233 |
-| `docGoToDefinition` | frontend/js/documents-code.js:2756 |
-| `docHoverDocs` | frontend/js/documents-code.js:2163 |
-| `docHoverLine` | frontend/js/documents-code.js:1591 |
-| `docHtmlDiagnostics` | frontend/js/documents-code.js:270 |
-| `docHtmlTextAt` | frontend/js/documents-code.js:1644 |
-| `docIndentGuides` | frontend/js/documents-code.js:2247 |
-| `docIndentMixFixes` | frontend/js/documents-code.js:5665 |
-| `docIndentSteps` | frontend/js/documents-code.js:2228 |
-| `docJsMemberSource` | frontend/js/documents-code.js:789 |
-| `docJsObjectKeys` | frontend/js/documents-code.js:784 |
-| `docJsonDiagnostics` | frontend/js/documents-code.js:221 |
-| `docJsonErrorAt` | frontend/js/documents-code.js:103 |
-| `docJsonFixes` | frontend/js/documents-code.js:5589 |
-| `docJsxChildAt` | frontend/js/documents-code.js:1655 |
-| `docLoadEmmet` | frontend/js/documents-code.js:1623 |
-| `docMeasureNextFrame` | frontend/js/documents-code.js:2550 |
-| `docNamesIn` | frontend/js/documents-code.js:811 |
-| `docNativeSnippets` | frontend/js/documents-code.js:665 |
-| `docOpenCodeFixes` | frontend/js/documents-code.js:5927 |
-| `docOpenSymbols` | frontend/js/documents-code.js:4829 |
-| `docP5Source` | frontend/js/documents-code.js:649 |
-| `docPanelChord` | frontend/js/documents-code.js:3886 |
-| `docPanelToggle` | frontend/js/documents-code.js:3870 |
-| `docPickDefinition` | frontend/js/documents-code.js:2745 |
-| `docProblemsRender` | frontend/js/documents-code.js:3907 |
-| `docPyHost` | frontend/js/documents-code.js:2909 |
-| `docPyHover` | frontend/js/documents-code.js:2203 |
-| `docPyImports` | frontend/js/documents-code.js:712 |
-| `docPyStdlibRows` | frontend/js/documents-code.js:730 |
-| `docPyStdlibSource` | frontend/js/documents-code.js:738 |
-| `docPyStdlibTable` | frontend/js/documents-code.js:698 |
-| `docPyWarm` | frontend/js/documents-code.js:2929 |
-| `docPythonColonFix` | frontend/js/documents-code.js:5642 |
-| `docPythonDefines` | frontend/js/documents-code.js:2701 |
-| `docReferencesOf` | frontend/js/documents-code.js:2677 |
-| `docRemoteDiagnostics` | frontend/js/documents-code.js:300 |
-| `docRgbToHex` | frontend/js/documents-code.js:1332 |
-| `docRunAfterSave` | frontend/js/documents-code.js:4085 |
-| `docRunArmTimeout` | frontend/js/documents-code.js:4442 |
-| `docRunAsk` | frontend/js/documents-code.js:4355 |
-| `docRunCell` | frontend/js/documents-code.js:4688 |
-| `docRunClear` | frontend/js/documents-code.js:4172 |
-| `docRunClearTab` | frontend/js/documents-code.js:3896 |
-| `docRunClose` | frontend/js/documents-code.js:4416 |
-| `docRunCode` | frontend/js/documents-code.js:4553 |
-| `docRunExtension` | frontend/js/documents-code.js:4092 |
-| `docRunJobArm` | frontend/js/documents-code.js:4134 |
-| `docRunJobCall` | frontend/js/documents-code.js:4127 |
-| `docRunJobEnd` | frontend/js/documents-code.js:4162 |
-| `docRunLiveOn` | frontend/js/documents-code.js:4063 |
-| `docRunLiveSchedule` | frontend/js/documents-code.js:4076 |
-| `docRunOpenPythonExtra` | frontend/js/documents-code.js:2978 |
-| `docRunPanel` | frontend/js/documents-code.js:3572 |
-| `docRunPythonMissing` | frontend/js/documents-code.js:4424 |
-| `docRunPythonReady` | frontend/js/documents-code.js:2893 |
-| `docRunRow` | frontend/js/documents-code.js:4181 |
-| `docRunSelectFrame` | frontend/js/documents-code.js:2938 |
-| `docRunSelection` | frontend/js/documents-code.js:4677 |
-| `docRunSend` | frontend/js/documents-code.js:4396 |
-| `docRunSetLive` | frontend/js/documents-code.js:4067 |
-| `docRunSetStatus` | frontend/js/documents-code.js:4112 |
-| `docRunShowStdin` | frontend/js/documents-code.js:4053 |
-| `docRunShowTab` | frontend/js/documents-code.js:3850 |
-| `docRunShowTestMarks` | frontend/js/documents-code.js:4341 |
-| `docRunStop` | frontend/js/documents-code.js:4405 |
-| `docRunSyncAvailability` | frontend/js/documents-code.js:2956 |
-| `docRunTable` | frontend/js/documents-code.js:4238 |
-| `docRunTestDiagnostics` | frontend/js/documents-code.js:4307 |
-| `docRunTestRow` | frontend/js/documents-code.js:4276 |
-| `docRunTestsDone` | frontend/js/documents-code.js:4320 |
-| `docRunnable` | frontend/js/documents-code.js:2886 |
-| `docShowReferences` | frontend/js/documents-code.js:2777 |
-| `docSqlCsvRows` | frontend/js/documents-code.js:4469 |
-| `docSqlCsvTable` | frontend/js/documents-code.js:4510 |
-| `docSqlCsvTables` | frontend/js/documents-code.js:4531 |
-| `docSqlTableName` | frontend/js/documents-code.js:4461 |
-| `docStickyHeaders` | frontend/js/documents-code.js:2534 |
-| `docStickyScroll` | frontend/js/documents-code.js:2568 |
-| `docTagLink` | frontend/js/documents-code.js:1977 |
-| `docTagRename` | frontend/js/documents-code.js:1283 |
-| `docTreeDiagnostics` | frontend/js/documents-code.js:244 |
-| `docTreeHasJsx` | frontend/js/documents-code.js:5832 |
-| `docWordAt` | frontend/js/documents-code.js:2666 |
-| `docXmlAutoClose` | frontend/js/documents-code.js:2012 |
-| `docXmlOpenedBy` | frontend/js/documents-code.js:1306 |
-| `docXmlTextAt` | frontend/js/documents-code.js:1665 |
-| `docXmlUnclosed` | frontend/js/documents-code.js:1313 |
+| `docCmSyncCodeTools` | frontend/js/documents-code-run.js:748 |
+| `docCodeCompletionData` | frontend/js/documents-code-run.js:704 |
+| `docCodeCompletionSource` | frontend/js/documents-code-run.js:671 |
+| `docCodeTools` | frontend/js/documents-code-run.js:715 |
+| `docConsoleEval` | frontend/js/documents-code-run.js:49 |
+| `docConsoleKey` | frontend/js/documents-code-run.js:139 |
+| `docConsoleLang` | frontend/js/documents-code-run.js:41 |
+| `docConsoleMessage` | frontend/js/documents-code-run.js:109 |
+| `docConsoleOvertime` | frontend/js/documents-code-run.js:94 |
+| `docCsvTableHtml` | frontend/js/documents-code-run.js:608 |
+| `docNamesIn` | frontend/js/documents-code-run.js:658 |
+| `docProblemsRender` | frontend/js/documents-code-run.js:17 |
+| `docRunAfterSave` | frontend/js/documents-code-run.js:195 |
+| `docRunArmTimeout` | frontend/js/documents-code-run.js:552 |
+| `docRunAsk` | frontend/js/documents-code-run.js:465 |
+| `docRunClear` | frontend/js/documents-code-run.js:282 |
+| `docRunClearTab` | frontend/js/documents-code-run.js:6 |
+| `docRunClose` | frontend/js/documents-code-run.js:526 |
+| `docRunExtension` | frontend/js/documents-code-run.js:202 |
+| `docRunJobArm` | frontend/js/documents-code-run.js:244 |
+| `docRunJobCall` | frontend/js/documents-code-run.js:237 |
+| `docRunJobEnd` | frontend/js/documents-code-run.js:272 |
+| `docRunLiveOn` | frontend/js/documents-code-run.js:173 |
+| `docRunLiveSchedule` | frontend/js/documents-code-run.js:186 |
+| `docRunPythonMissing` | frontend/js/documents-code-run.js:534 |
+| `docRunRow` | frontend/js/documents-code-run.js:291 |
+| `docRunSend` | frontend/js/documents-code-run.js:506 |
+| `docRunSetLive` | frontend/js/documents-code-run.js:177 |
+| `docRunSetStatus` | frontend/js/documents-code-run.js:222 |
+| `docRunShowStdin` | frontend/js/documents-code-run.js:163 |
+| `docRunShowTestMarks` | frontend/js/documents-code-run.js:451 |
+| `docRunStop` | frontend/js/documents-code-run.js:515 |
+| `docRunTable` | frontend/js/documents-code-run.js:348 |
+| `docRunTestDiagnostics` | frontend/js/documents-code-run.js:417 |
+| `docRunTestRow` | frontend/js/documents-code-run.js:386 |
+| `docRunTestsDone` | frontend/js/documents-code-run.js:430 |
+| `docSqlCsvRows` | frontend/js/documents-code-run.js:580 |
+| `docSqlCsvTable` | frontend/js/documents-code-run.js:621 |
+| `docSqlCsvTables` | frontend/js/documents-code-run.js:642 |
+| `docSqlTableName` | frontend/js/documents-code-run.js:572 |
+
+### frontend/js/documents-code-tools.js (28)
+
+| Name | File:line |
+|---|---|
+| `docCodeSymbols` | frontend/js/documents-code-tools.js:8 |
+| `docDebugAct` | frontend/js/documents-code-tools.js:566 |
+| `docDebugBegin` | frontend/js/documents-code-tools.js:536 |
+| `docDebugBreaks` | frontend/js/documents-code-tools.js:604 |
+| `docDebugEnded` | frontend/js/documents-code-tools.js:554 |
+| `docDebugKeepBreaks` | frontend/js/documents-code-tools.js:639 |
+| `docDebugKey` | frontend/js/documents-code-tools.js:594 |
+| `docDebugOn` | frontend/js/documents-code-tools.js:503 |
+| `docDebugSavedBreaks` | frontend/js/documents-code-tools.js:628 |
+| `docDebugStopped` | frontend/js/documents-code-tools.js:523 |
+| `docDefinitionsOf` | frontend/js/documents-code-tools.js:243 |
+| `docFindInDocuments` | frontend/js/documents-code-tools.js:334 |
+| `docGoToDefinition` | frontend/js/documents-code-tools.js:287 |
+| `docMeasureNextFrame` | frontend/js/documents-code-tools.js:98 |
+| `docPickDefinition` | frontend/js/documents-code-tools.js:276 |
+| `docPyHost` | frontend/js/documents-code-tools.js:413 |
+| `docPyWarm` | frontend/js/documents-code-tools.js:433 |
+| `docPythonDefines` | frontend/js/documents-code-tools.js:232 |
+| `docReferencesOf` | frontend/js/documents-code-tools.js:207 |
+| `docRunOpenPythonExtra` | frontend/js/documents-code-tools.js:482 |
+| `docRunPythonReady` | frontend/js/documents-code-tools.js:397 |
+| `docRunSelectFrame` | frontend/js/documents-code-tools.js:442 |
+| `docRunSyncAvailability` | frontend/js/documents-code-tools.js:460 |
+| `docRunnable` | frontend/js/documents-code-tools.js:390 |
+| `docShowReferences` | frontend/js/documents-code-tools.js:308 |
+| `docStickyHeaders` | frontend/js/documents-code-tools.js:82 |
+| `docStickyScroll` | frontend/js/documents-code-tools.js:106 |
+| `docWordAt` | frontend/js/documents-code-tools.js:196 |
+
+### frontend/js/documents-code.js (27)
+
+| Name | File:line |
+|---|---|
+| `docApplyCodeFix` | frontend/js/documents-code.js:1581 |
+| `docCodeActions` | frontend/js/documents-code.js:1596 |
+| `docCodeEditing` | frontend/js/documents-code.js:1460 |
+| `docCodeFixNow` | frontend/js/documents-code.js:1563 |
+| `docCodeFixes` | frontend/js/documents-code.js:1185 |
+| `docCodeIndentAt` | frontend/js/documents-code.js:1445 |
+| `docCodeIndentLevel` | frontend/js/documents-code.js:1130 |
+| `docCodeInsertPoint` | frontend/js/documents-code.js:1176 |
+| `docCodeInsertPointForString` | frontend/js/documents-code.js:1263 |
+| `docCodeKeyPress` | frontend/js/documents-code.js:1681 |
+| `docCodeLastCodeBefore` | frontend/js/documents-code.js:1246 |
+| `docCodeLineOf` | frontend/js/documents-code.js:1119 |
+| `docCodePairs` | frontend/js/documents-code.js:1434 |
+| `docCodeProblemMessage` | frontend/js/documents-code.js:1139 |
+| `docCodeProfile` | frontend/js/documents-code.js:604 |
+| `docCodeScan` | frontend/js/documents-code.js:692 |
+| `docCompletionExtras` | frontend/js/documents-code.js:534 |
+| `docFormatCode` | frontend/js/documents-code.js:1530 |
+| `docIndentMixFixes` | frontend/js/documents-code.js:1349 |
+| `docJsonFixes` | frontend/js/documents-code.js:1273 |
+| `docOpenCodeFixes` | frontend/js/documents-code.js:1611 |
+| `docOpenSymbols` | frontend/js/documents-code.js:513 |
+| `docPythonColonFix` | frontend/js/documents-code.js:1326 |
+| `docRunCell` | frontend/js/documents-code.js:372 |
+| `docRunCode` | frontend/js/documents-code.js:237 |
+| `docRunSelection` | frontend/js/documents-code.js:361 |
+| `docTreeHasJsx` | frontend/js/documents-code.js:1516 |
 
 ### frontend/js/documents-codekit.js (47)
 
@@ -5031,143 +5081,158 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderDocProse` | frontend/js/documents-prose-check.js:728 |
 | `renderDocProsePanel` | frontend/js/documents-prose-check.js:1014 |
 
-### frontend/js/documents-prose.js (133)
+### frontend/js/documents-prose-fill.js (19)
 
 | Name | File:line |
 |---|---|
-| `docAccessFindings` | frontend/js/documents-prose.js:985 |
-| `docApplyWholeText` | frontend/js/documents-prose.js:2824 |
-| `docBulletRetype` | frontend/js/documents-prose.js:2289 |
-| `docCheckLinkText` | frontend/js/documents-prose.js:194 |
-| `docCopyFormatted` | frontend/js/documents-prose.js:2867 |
-| `docDateText` | frontend/js/documents-prose.js:2687 |
-| `docEaseLabel` | frontend/js/documents-prose.js:2776 |
-| `docEditorMenuItems` | frontend/js/documents-prose.js:3577 |
-| `docEditorPaste` | frontend/js/documents-prose.js:3488 |
-| `docEmojiList` | frontend/js/documents-prose.js:1698 |
-| `docEmojiMatches` | frontend/js/documents-prose.js:1709 |
-| `docFenceCloseIndent` | frontend/js/documents-prose.js:2298 |
-| `docFillDate` | frontend/js/documents-prose.js:1625 |
-| `docFillGhost` | frontend/js/documents-prose.js:1815 |
-| `docFillOptions` | frontend/js/documents-prose.js:1749 |
-| `docFillSig` | frontend/js/documents-prose.js:1682 |
-| `docFillTable` | frontend/js/documents-prose.js:1642 |
-| `docFillToc` | frontend/js/documents-prose.js:1656 |
-| `docFillToken` | frontend/js/documents-prose.js:1730 |
-| `docGrammarAsk` | frontend/js/documents-prose.js:105 |
-| `docGrammarEnabled` | frontend/js/documents-prose.js:59 |
-| `docGrammarFail` | frontend/js/documents-prose.js:65 |
-| `docGrammarFindings` | frontend/js/documents-prose.js:277 |
-| `docGrammarKeeps` | frontend/js/documents-prose.js:227 |
-| `docGrammarMessage` | frontend/js/documents-prose.js:169 |
-| `docGrammarOutside` | frontend/js/documents-prose.js:183 |
-| `docGrammarRequest` | frontend/js/documents-prose.js:343 |
-| `docGrammarSend` | frontend/js/documents-prose.js:118 |
-| `docGrammarWhy` | frontend/js/documents-prose.js:82 |
-| `docHeadingRows` | frontend/js/documents-prose.js:2669 |
-| `docInCodeAt` | frontend/js/documents-prose.js:2333 |
-| `docIsoDay` | frontend/js/documents-prose.js:1615 |
-| `docLinkOfferAsk` | frontend/js/documents-prose.js:449 |
-| `docLinkOfferCurrent` | frontend/js/documents-prose.js:486 |
-| `docLinkOfferEnabled` | frontend/js/documents-prose.js:399 |
-| `docLinkOfferFindings` | frontend/js/documents-prose.js:435 |
-| `docLinkOfferIgnore` | frontend/js/documents-prose.js:411 |
-| `docLinkOfferIgnoredNames` | frontend/js/documents-prose.js:403 |
-| `docLinkOfferQuiet` | frontend/js/documents-prose.js:387 |
-| `docLinkOfferRequest` | frontend/js/documents-prose.js:474 |
-| `docListEnter` | frontend/js/documents-prose.js:2206 |
-| `docListExitText` | frontend/js/documents-prose.js:2283 |
-| `docListFenceExtensions` | frontend/js/documents-prose.js:2498 |
-| `docLorem` | frontend/js/documents-prose.js:1603 |
-| `docMinutesLabel` | frontend/js/documents-prose.js:2770 |
-| `docNumberHeadings` | frontend/js/documents-prose.js:2649 |
-| `docOpenStatistics` | frontend/js/documents-prose.js:2803 |
-| `docPairBackspace` | frontend/js/documents-prose.js:2191 |
-| `docPairInput` | frontend/js/documents-prose.js:2151 |
-| `docPasteChipClose` | frontend/js/documents-prose.js:3140 |
-| `docPasteChipKey` | frontend/js/documents-prose.js:3207 |
-| `docPasteChipMenu` | frontend/js/documents-prose.js:3192 |
-| `docPasteChipPlace` | frontend/js/documents-prose.js:3152 |
-| `docPasteChoose` | frontend/js/documents-prose.js:3172 |
-| `docPasteFence` | frontend/js/documents-prose.js:3032 |
-| `docPasteGuessLang` | frontend/js/documents-prose.js:3022 |
-| `docPasteIsLinewise` | frontend/js/documents-prose.js:3285 |
-| `docPasteIsTsvGrid` | frontend/js/documents-prose.js:3280 |
-| `docPasteMatch` | frontend/js/documents-prose.js:3041 |
-| `docPasteMenuOpen` | frontend/js/documents-prose.js:3200 |
-| `docPasteOffer` | frontend/js/documents-prose.js:3227 |
-| `docPasteOfferRich` | frontend/js/documents-prose.js:3341 |
-| `docPasteOfferTable` | frontend/js/documents-prose.js:3353 |
-| `docPasteSpecial` | frontend/js/documents-prose.js:3374 |
-| `docPasteSpecialApply` | frontend/js/documents-prose.js:3358 |
-| `docPasteSpecialMenu` | frontend/js/documents-prose.js:3398 |
-| `docPasteTextVariants` | frontend/js/documents-prose.js:3268 |
-| `docPasteTransform` | frontend/js/documents-prose.js:3078 |
-| `docPasteUrlEvent` | frontend/js/documents-prose.js:3291 |
-| `docPasteVariant` | frontend/js/documents-prose.js:3136 |
-| `docPasteWrite` | frontend/js/documents-prose.js:3255 |
-| `docPlainText` | frontend/js/documents-prose.js:2696 |
-| `docProseExtras` | frontend/js/documents-prose.js:499 |
-| `docProseFillExtensions` | frontend/js/documents-prose.js:2537 |
-| `docProseFillOn` | frontend/js/documents-prose.js:2319 |
-| `docProseGhostPlugin` | frontend/js/documents-prose.js:2416 |
-| `docProseGhostSet` | frontend/js/documents-prose.js:2401 |
-| `docProseInputHandler` | frontend/js/documents-prose.js:2349 |
-| `docProsePairKeymap` | frontend/js/documents-prose.js:2439 |
-| `docProseRemap` | frontend/js/documents-prose.js:314 |
-| `docProseToolExtensions` | frontend/js/documents-prose.js:1538 |
-| `docReadAloudExtension` | frontend/js/documents-prose.js:1494 |
-| `docReadAloudNext` | frontend/js/documents-prose.js:1423 |
-| `docReadAloudSentences` | frontend/js/documents-prose.js:1346 |
-| `docReadAloudStart` | frontend/js/documents-prose.js:1403 |
-| `docReadAloudStop` | frontend/js/documents-prose.js:1472 |
-| `docReadAloudVoice` | frontend/js/documents-prose.js:1383 |
-| `docRunTextTool` | frontend/js/documents-prose.js:2835 |
-| `docSentenceCase` | frontend/js/documents-prose.js:2594 |
-| `docSmartPasteEvent` | frontend/js/documents-prose.js:3310 |
-| `docSmartPunct` | frontend/js/documents-prose.js:1832 |
-| `docSmartPunctOn` | frontend/js/documents-prose.js:2326 |
-| `docSortLines` | frontend/js/documents-prose.js:2612 |
-| `docSpeakable` | frontend/js/documents-prose.js:1325 |
-| `docStatistics` | frontend/js/documents-prose.js:2741 |
-| `docStatsRows` | frontend/js/documents-prose.js:2781 |
-| `docStructuralBlank` | frontend/js/documents-prose.js:215 |
-| `docStructuralMask` | frontend/js/documents-prose.js:205 |
-| `docSuggestActive` | frontend/js/documents-prose.js:1069 |
-| `docSuggestAll` | frontend/js/documents-prose.js:1242 |
-| `docSuggestApply` | frontend/js/documents-prose.js:1199 |
-| `docSuggestCodeMask` | frontend/js/documents-prose.js:705 |
-| `docSuggestEdit` | frontend/js/documents-prose.js:813 |
-| `docSuggestExtensions` | frontend/js/documents-prose.js:1102 |
-| `docSuggestFindingFor` | frontend/js/documents-prose.js:925 |
-| `docSuggestForRead` | frontend/js/documents-prose.js:907 |
-| `docSuggestMenu` | frontend/js/documents-prose.js:1210 |
-| `docSuggestMenuItems` | frontend/js/documents-prose.js:944 |
-| `docSuggestModes` | frontend/js/documents-prose.js:1053 |
-| `docSuggestNext` | frontend/js/documents-prose.js:1257 |
-| `docSuggestNormalize` | frontend/js/documents-prose.js:776 |
-| `docSuggestParse` | frontend/js/documents-prose.js:729 |
-| `docSuggestResolve` | frontend/js/documents-prose.js:889 |
-| `docSuggestResolveAll` | frontend/js/documents-prose.js:895 |
-| `docSyllables` | frontend/js/documents-prose.js:2721 |
-| `docTitleCase` | frontend/js/documents-prose.js:2580 |
-| `docTopWords` | frontend/js/documents-prose.js:2729 |
-| `docTurnInto` | frontend/js/documents-prose.js:3445 |
-| `docTurnIntoLines` | frontend/js/documents-prose.js:3430 |
-| `docTurnIntoMenu` | frontend/js/documents-prose.js:3466 |
-| `docUniqueLines` | frontend/js/documents-prose.js:2618 |
-| `noteGrammarMenu` | frontend/js/documents-prose.js:628 |
-| `noteGrammarPlugin` | frontend/js/documents-prose.js:545 |
-| `pasteClean` | frontend/js/documents-prose.js:2908 |
-| `pasteGrid` | frontend/js/documents-prose.js:2962 |
-| `pasteLines` | frontend/js/documents-prose.js:2917 |
-| `pasteOutline` | frontend/js/documents-prose.js:2982 |
-| `pasteParseDelimited` | frontend/js/documents-prose.js:2923 |
-| `pasteStripMark` | frontend/js/documents-prose.js:2974 |
-| `pasteUrl` | frontend/js/documents-prose.js:2912 |
-| `renderDocReadAloudState` | frontend/js/documents-prose.js:1480 |
-| `renderDocSuggestState` | frontend/js/documents-prose.js:1276 |
-| `setDocSuggestMode` | frontend/js/documents-prose.js:1074 |
+| `docBulletRetype` | frontend/js/documents-prose-fill.js:711 |
+| `docEmojiList` | frontend/js/documents-prose-fill.js:114 |
+| `docEmojiMatches` | frontend/js/documents-prose-fill.js:125 |
+| `docFenceCloseIndent` | frontend/js/documents-prose-fill.js:720 |
+| `docFillDate` | frontend/js/documents-prose-fill.js:41 |
+| `docFillGhost` | frontend/js/documents-prose-fill.js:231 |
+| `docFillOptions` | frontend/js/documents-prose-fill.js:165 |
+| `docFillSig` | frontend/js/documents-prose-fill.js:98 |
+| `docFillTable` | frontend/js/documents-prose-fill.js:58 |
+| `docFillToc` | frontend/js/documents-prose-fill.js:72 |
+| `docFillToken` | frontend/js/documents-prose-fill.js:146 |
+| `docIsoDay` | frontend/js/documents-prose-fill.js:31 |
+| `docListEnter` | frontend/js/documents-prose-fill.js:624 |
+| `docListExitText` | frontend/js/documents-prose-fill.js:704 |
+| `docLorem` | frontend/js/documents-prose-fill.js:19 |
+| `docPairBackspace` | frontend/js/documents-prose-fill.js:608 |
+| `docPairInput` | frontend/js/documents-prose-fill.js:568 |
+| `docProseFillOn` | frontend/js/documents-prose-fill.js:741 |
+| `docSmartPunct` | frontend/js/documents-prose-fill.js:248 |
+
+### frontend/js/documents-prose-grammar.js (27)
+
+| Name | File:line |
+|---|---|
+| `docCheckLinkText` | frontend/js/documents-prose-grammar.js:161 |
+| `docGrammarAsk` | frontend/js/documents-prose-grammar.js:72 |
+| `docGrammarEnabled` | frontend/js/documents-prose-grammar.js:26 |
+| `docGrammarFail` | frontend/js/documents-prose-grammar.js:32 |
+| `docGrammarFindings` | frontend/js/documents-prose-grammar.js:245 |
+| `docGrammarKeeps` | frontend/js/documents-prose-grammar.js:195 |
+| `docGrammarMessage` | frontend/js/documents-prose-grammar.js:136 |
+| `docGrammarOutside` | frontend/js/documents-prose-grammar.js:150 |
+| `docGrammarRequest` | frontend/js/documents-prose-grammar.js:311 |
+| `docGrammarSend` | frontend/js/documents-prose-grammar.js:85 |
+| `docGrammarWhy` | frontend/js/documents-prose-grammar.js:49 |
+| `docLinkOfferAsk` | frontend/js/documents-prose-grammar.js:421 |
+| `docLinkOfferCurrent` | frontend/js/documents-prose-grammar.js:458 |
+| `docLinkOfferEnabled` | frontend/js/documents-prose-grammar.js:371 |
+| `docLinkOfferFindings` | frontend/js/documents-prose-grammar.js:407 |
+| `docLinkOfferIgnore` | frontend/js/documents-prose-grammar.js:383 |
+| `docLinkOfferIgnoredNames` | frontend/js/documents-prose-grammar.js:375 |
+| `docLinkOfferQuiet` | frontend/js/documents-prose-grammar.js:357 |
+| `docLinkOfferRequest` | frontend/js/documents-prose-grammar.js:446 |
+| `docProseExtras` | frontend/js/documents-prose-grammar.js:471 |
+| `docProseRemap` | frontend/js/documents-prose-grammar.js:282 |
+| `docProseToolExtensions` | frontend/js/documents-prose-grammar.js:696 |
+| `docReadAloudExtension` | frontend/js/documents-prose-grammar.js:650 |
+| `docStructuralBlank` | frontend/js/documents-prose-grammar.js:182 |
+| `docStructuralMask` | frontend/js/documents-prose-grammar.js:172 |
+| `noteGrammarMenu` | frontend/js/documents-prose-grammar.js:593 |
+| `noteGrammarPlugin` | frontend/js/documents-prose-grammar.js:510 |
+
+### frontend/js/documents-prose-suggest.js (26)
+
+| Name | File:line |
+|---|---|
+| `docAccessFindings` | frontend/js/documents-prose-suggest.js:278 |
+| `docReadAloudNext` | frontend/js/documents-prose-suggest.js:711 |
+| `docReadAloudSentences` | frontend/js/documents-prose-suggest.js:633 |
+| `docReadAloudStart` | frontend/js/documents-prose-suggest.js:691 |
+| `docReadAloudStop` | frontend/js/documents-prose-suggest.js:760 |
+| `docReadAloudVoice` | frontend/js/documents-prose-suggest.js:671 |
+| `docSpeakable` | frontend/js/documents-prose-suggest.js:612 |
+| `docSuggestActive` | frontend/js/documents-prose-suggest.js:362 |
+| `docSuggestAll` | frontend/js/documents-prose-suggest.js:536 |
+| `docSuggestApply` | frontend/js/documents-prose-suggest.js:493 |
+| `docSuggestCodeMask` | frontend/js/documents-prose-suggest.js:6 |
+| `docSuggestEdit` | frontend/js/documents-prose-suggest.js:115 |
+| `docSuggestExtensions` | frontend/js/documents-prose-suggest.js:396 |
+| `docSuggestFindingFor` | frontend/js/documents-prose-suggest.js:227 |
+| `docSuggestForRead` | frontend/js/documents-prose-suggest.js:209 |
+| `docSuggestMenu` | frontend/js/documents-prose-suggest.js:504 |
+| `docSuggestMenuItems` | frontend/js/documents-prose-suggest.js:246 |
+| `docSuggestModes` | frontend/js/documents-prose-suggest.js:346 |
+| `docSuggestNext` | frontend/js/documents-prose-suggest.js:551 |
+| `docSuggestNormalize` | frontend/js/documents-prose-suggest.js:78 |
+| `docSuggestParse` | frontend/js/documents-prose-suggest.js:31 |
+| `docSuggestResolve` | frontend/js/documents-prose-suggest.js:191 |
+| `docSuggestResolveAll` | frontend/js/documents-prose-suggest.js:197 |
+| `renderDocReadAloudState` | frontend/js/documents-prose-suggest.js:768 |
+| `renderDocSuggestState` | frontend/js/documents-prose-suggest.js:570 |
+| `setDocSuggestMode` | frontend/js/documents-prose-suggest.js:367 |
+
+### frontend/js/documents-prose.js (61)
+
+| Name | File:line |
+|---|---|
+| `docApplyWholeText` | frontend/js/documents-prose.js:638 |
+| `docCopyFormatted` | frontend/js/documents-prose.js:681 |
+| `docDateText` | frontend/js/documents-prose.js:501 |
+| `docEaseLabel` | frontend/js/documents-prose.js:590 |
+| `docEditorMenuItems` | frontend/js/documents-prose.js:1391 |
+| `docEditorPaste` | frontend/js/documents-prose.js:1302 |
+| `docHeadingRows` | frontend/js/documents-prose.js:483 |
+| `docInCodeAt` | frontend/js/documents-prose.js:147 |
+| `docListFenceExtensions` | frontend/js/documents-prose.js:312 |
+| `docMinutesLabel` | frontend/js/documents-prose.js:584 |
+| `docNumberHeadings` | frontend/js/documents-prose.js:463 |
+| `docOpenStatistics` | frontend/js/documents-prose.js:617 |
+| `docPasteChipClose` | frontend/js/documents-prose.js:954 |
+| `docPasteChipKey` | frontend/js/documents-prose.js:1021 |
+| `docPasteChipMenu` | frontend/js/documents-prose.js:1006 |
+| `docPasteChipPlace` | frontend/js/documents-prose.js:966 |
+| `docPasteChoose` | frontend/js/documents-prose.js:986 |
+| `docPasteFence` | frontend/js/documents-prose.js:846 |
+| `docPasteGuessLang` | frontend/js/documents-prose.js:836 |
+| `docPasteIsLinewise` | frontend/js/documents-prose.js:1099 |
+| `docPasteIsTsvGrid` | frontend/js/documents-prose.js:1094 |
+| `docPasteMatch` | frontend/js/documents-prose.js:855 |
+| `docPasteMenuOpen` | frontend/js/documents-prose.js:1014 |
+| `docPasteOffer` | frontend/js/documents-prose.js:1041 |
+| `docPasteOfferRich` | frontend/js/documents-prose.js:1155 |
+| `docPasteOfferTable` | frontend/js/documents-prose.js:1167 |
+| `docPasteSpecial` | frontend/js/documents-prose.js:1188 |
+| `docPasteSpecialApply` | frontend/js/documents-prose.js:1172 |
+| `docPasteSpecialMenu` | frontend/js/documents-prose.js:1212 |
+| `docPasteTextVariants` | frontend/js/documents-prose.js:1082 |
+| `docPasteTransform` | frontend/js/documents-prose.js:892 |
+| `docPasteUrlEvent` | frontend/js/documents-prose.js:1105 |
+| `docPasteVariant` | frontend/js/documents-prose.js:950 |
+| `docPasteWrite` | frontend/js/documents-prose.js:1069 |
+| `docPlainText` | frontend/js/documents-prose.js:510 |
+| `docProseFillExtensions` | frontend/js/documents-prose.js:351 |
+| `docProseGhostPlugin` | frontend/js/documents-prose.js:230 |
+| `docProseGhostSet` | frontend/js/documents-prose.js:215 |
+| `docProseInputHandler` | frontend/js/documents-prose.js:163 |
+| `docProsePairKeymap` | frontend/js/documents-prose.js:253 |
+| `docRunTextTool` | frontend/js/documents-prose.js:649 |
+| `docSentenceCase` | frontend/js/documents-prose.js:408 |
+| `docSmartPasteEvent` | frontend/js/documents-prose.js:1124 |
+| `docSmartPunctOn` | frontend/js/documents-prose.js:140 |
+| `docSortLines` | frontend/js/documents-prose.js:426 |
+| `docStatistics` | frontend/js/documents-prose.js:555 |
+| `docStatsRows` | frontend/js/documents-prose.js:595 |
+| `docSyllables` | frontend/js/documents-prose.js:535 |
+| `docTitleCase` | frontend/js/documents-prose.js:394 |
+| `docTopWords` | frontend/js/documents-prose.js:543 |
+| `docTurnInto` | frontend/js/documents-prose.js:1259 |
+| `docTurnIntoLines` | frontend/js/documents-prose.js:1244 |
+| `docTurnIntoMenu` | frontend/js/documents-prose.js:1280 |
+| `docUniqueLines` | frontend/js/documents-prose.js:432 |
+| `pasteClean` | frontend/js/documents-prose.js:722 |
+| `pasteGrid` | frontend/js/documents-prose.js:776 |
+| `pasteLines` | frontend/js/documents-prose.js:731 |
+| `pasteOutline` | frontend/js/documents-prose.js:796 |
+| `pasteParseDelimited` | frontend/js/documents-prose.js:737 |
+| `pasteStripMark` | frontend/js/documents-prose.js:788 |
+| `pasteUrl` | frontend/js/documents-prose.js:726 |
 
 ### frontend/js/documents-replace.js (9)
 
@@ -6029,6 +6094,138 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderGraphCanvas` | frontend/js/graph-canvas.js:6779 |
 | `renderGraphPane` | frontend/js/graph-canvas.js:7749 |
 
+### frontend/js/graph-layout.js (23)
+
+| Name | File:line |
+|---|---|
+| `arcPath` | frontend/js/graph-layout.js:508 |
+| `arcRise` | frontend/js/graph-layout.js:528 |
+| `fillTracePickers` | frontend/js/graph-layout.js:656 |
+| `frameTree` | frontend/js/graph-layout.js:538 |
+| `graphGroupNode` | frontend/js/graph-layout.js:180 |
+| `graphLayout` | frontend/js/graph-layout.js:92 |
+| `graphLayoutIsComputed` | frontend/js/graph-layout.js:116 |
+| `graphNodeRadius` | frontend/js/graph-layout.js:72 |
+| `graphPinSave` | frontend/js/graph-layout.js:13 |
+| `graphPinStep` | frontend/js/graph-layout.js:65 |
+| `graphPinnedRows` | frontend/js/graph-layout.js:43 |
+| `graphRestorePins` | frontend/js/graph-layout.js:59 |
+| `graphSetPin` | frontend/js/graph-layout.js:18 |
+| `graphUnpinAllNow` | frontend/js/graph-layout.js:50 |
+| `hierarchyPath` | frontend/js/graph-layout.js:490 |
+| `layoutHierarchy` | frontend/js/graph-layout.js:338 |
+| `layoutTreemap` | frontend/js/graph-layout.js:272 |
+| `pickTraceEnd` | frontend/js/graph-layout.js:696 |
+| `radialRings` | frontend/js/graph-layout.js:234 |
+| `replyLoops` | frontend/js/graph-layout.js:254 |
+| `setGraphPhysicsEnabled` | frontend/js/graph-layout.js:124 |
+| `setTracePanelOpen` | frontend/js/graph-layout.js:663 |
+| `traceLabel` | frontend/js/graph-layout.js:717 |
+
+### frontend/js/graph-minimap.js (19)
+
+| Name | File:line |
+|---|---|
+| `closeGraphNewNote` | frontend/js/graph-minimap.js:29 |
+| `exportGraphPng` | frontend/js/graph-minimap.js:84 |
+| `graphGlide` | frontend/js/graph-minimap.js:459 |
+| `graphGlideMs` | frontend/js/graph-minimap.js:390 |
+| `graphMinimapCanShow` | frontend/js/graph-minimap.js:187 |
+| `graphMinimapChildren` | frontend/js/graph-minimap.js:209 |
+| `graphMinimapEdgePairs` | frontend/js/graph-minimap.js:142 |
+| `graphMinimapFinite` | frontend/js/graph-minimap.js:495 |
+| `graphMinimapFrame` | frontend/js/graph-minimap.js:509 |
+| `graphMinimapPaint` | frontend/js/graph-minimap.js:234 |
+| `graphMinimapQueuePaint` | frontend/js/graph-minimap.js:194 |
+| `graphMinimapSet` | frontend/js/graph-minimap.js:227 |
+| `graphMinimapShown` | frontend/js/graph-minimap.js:179 |
+| `graphRailOffset` | frontend/js/graph-minimap.js:628 |
+| `initGraphDockHeightToken` | frontend/js/graph-minimap.js:596 |
+| `initGraphRailToken` | frontend/js/graph-minimap.js:633 |
+| `initGraphToastClearance` | frontend/js/graph-minimap.js:659 |
+| `placeGraphNewNote` | frontend/js/graph-minimap.js:7 |
+| `saveGraphNewNote` | frontend/js/graph-minimap.js:38 |
+
+### frontend/js/graph-popup-more.js (19)
+
+| Name | File:line |
+|---|---|
+| `clearGraphKeyboardFocus` | frontend/js/graph-popup-more.js:642 |
+| `closeGraphPopup` | frontend/js/graph-popup-more.js:622 |
+| `graphPopupActionList` | frontend/js/graph-popup-more.js:382 |
+| `graphPopupDragEnd` | frontend/js/graph-popup-more.js:141 |
+| `graphPopupDragMove` | frontend/js/graph-popup-more.js:127 |
+| `graphPopupDragStart` | frontend/js/graph-popup-more.js:116 |
+| `graphPopupFollowSpot` | frontend/js/graph-popup-more.js:71 |
+| `graphPopupIsDirty` | frontend/js/graph-popup-more.js:658 |
+| `graphPopupMayLeave` | frontend/js/graph-popup-more.js:668 |
+| `graphShowNote` | frontend/js/graph-popup-more.js:174 |
+| `graphTopicFor` | frontend/js/graph-popup-more.js:230 |
+| `openGraphNewNote` | frontend/js/graph-popup-more.js:723 |
+| `placeGraphPopup` | frontend/js/graph-popup-more.js:4 |
+| `renderGraphPopupActions` | frontend/js/graph-popup-more.js:566 |
+| `renderGraphPopupInfo` | frontend/js/graph-popup-more.js:314 |
+| `renderGraphPopupProps` | frontend/js/graph-popup-more.js:267 |
+| `renderGraphPopupTopic` | frontend/js/graph-popup-more.js:205 |
+| `saveGraphPopup` | frontend/js/graph-popup-more.js:683 |
+| `showTopicInGraph` | frontend/js/graph-popup-more.js:249 |
+
+### frontend/js/graph-popup.js (20)
+
+| Name | File:line |
+|---|---|
+| `closeGraphLinkPeek` | frontend/js/graph-popup.js:242 |
+| `graphLinkKind` | frontend/js/graph-popup.js:249 |
+| `graphNodeLabel` | frontend/js/graph-popup.js:349 |
+| `graphPanToNode` | frontend/js/graph-popup.js:15 |
+| `graphPanelRoom` | frontend/js/graph-popup.js:562 |
+| `graphPopupCap` | frontend/js/graph-popup.js:701 |
+| `graphPopupMediaRefs` | frontend/js/graph-popup.js:481 |
+| `graphPopupShows` | frontend/js/graph-popup.js:106 |
+| `graphRemoveLink` | frontend/js/graph-popup.js:207 |
+| `graphSearchClear` | frontend/js/graph-popup.js:42 |
+| `graphSearchGo` | frontend/js/graph-popup.js:24 |
+| `graphSearchKey` | frontend/js/graph-popup.js:52 |
+| `graphSearchStepIndex` | frontend/js/graph-popup.js:9 |
+| `openGraphLinkPanel` | frontend/js/graph-popup.js:364 |
+| `openGraphLinkPeek` | frontend/js/graph-popup.js:257 |
+| `openGraphPopup` | frontend/js/graph-popup.js:110 |
+| `renderGraphPopupHeader` | frontend/js/graph-popup.js:69 |
+| `renderGraphPopupMedia` | frontend/js/graph-popup.js:502 |
+| `syncGraphPopupSave` | frontend/js/graph-popup.js:196 |
+| `watchGraphPopupSize` | frontend/js/graph-popup.js:678 |
+
+### frontend/js/graph-render.js (26)
+
+| Name | File:line |
+|---|---|
+| `applyGraphHighlight` | frontend/js/graph-render.js:705 |
+| `fitGraphToView` | frontend/js/graph-render.js:507 |
+| `focusGraphNode` | frontend/js/graph-render.js:249 |
+| `graphCalmScheme` | frontend/js/graph-render.js:120 |
+| `graphCategoryScale` | frontend/js/graph-render.js:131 |
+| `graphEndpoint` | frontend/js/graph-render.js:169 |
+| `graphFill` | frontend/js/graph-render.js:195 |
+| `graphFitFrame` | frontend/js/graph-render.js:484 |
+| `graphLocalQuery` | frontend/js/graph-render.js:160 |
+| `graphNeighbourInDirection` | frontend/js/graph-render.js:228 |
+| `graphNodeById` | frontend/js/graph-render.js:221 |
+| `graphNodeMatches` | frontend/js/graph-render.js:642 |
+| `graphNodeScreenPoint` | frontend/js/graph-render.js:270 |
+| `graphPreviewLower` | frontend/js/graph-render.js:634 |
+| `graphReadPhrase` | frontend/js/graph-render.js:599 |
+| `graphRenderGroups` | frontend/js/graph-render.js:22 |
+| `graphResolveGroups` | frontend/js/graph-render.js:7 |
+| `graphSearchCountText` | frontend/js/graph-render.js:670 |
+| `graphSearchFor` | frontend/js/graph-render.js:653 |
+| `graphSearchNodes` | frontend/js/graph-render.js:665 |
+| `graphSearchRefresh` | frontend/js/graph-render.js:676 |
+| `graphSearchTyped` | frontend/js/graph-render.js:732 |
+| `graphSyncFocusChip` | frontend/js/graph-render.js:92 |
+| `initGraphGroups` | frontend/js/graph-render.js:56 |
+| `initGraphKeyboard` | frontend/js/graph-render.js:288 |
+| `renderGraph` | frontend/js/graph-render.js:136 |
+
 ### frontend/js/graph-tessellate.js (13)
 
 | Name | File:line |
@@ -6046,6 +6243,30 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tessInset` | frontend/js/graph-tessellate.js:31 |
 | `tessOrder` | frontend/js/graph-tessellate.js:83 |
 | `tessWrap` | frontend/js/graph-tessellate.js:261 |
+
+### frontend/js/graph-trace.js (19)
+
+| Name | File:line |
+|---|---|
+| `askLinkDetails` | frontend/js/graph-trace.js:507 |
+| `clearTrace` | frontend/js/graph-trace.js:84 |
+| `drawTrace` | frontend/js/graph-trace.js:459 |
+| `graphColourMode` | frontend/js/graph-trace.js:715 |
+| `graphGroupColour` | frontend/js/graph-trace.js:740 |
+| `graphGroups` | frontend/js/graph-trace.js:725 |
+| `graphNodeUnder` | frontend/js/graph-trace.js:467 |
+| `graphSetGroups` | frontend/js/graph-trace.js:734 |
+| `graphSizeMode` | frontend/js/graph-trace.js:678 |
+| `graphSizeRadius` | frontend/js/graph-trace.js:683 |
+| `linkByDrop` | frontend/js/graph-trace.js:616 |
+| `renderTraceReadout` | frontend/js/graph-trace.js:290 |
+| `renderTraceState` | frontend/js/graph-trace.js:6 |
+| `runTrace` | frontend/js/graph-trace.js:113 |
+| `selectTraceRoute` | frontend/js/graph-trace.js:189 |
+| `setTraceEnd` | frontend/js/graph-trace.js:63 |
+| `showTraceMessage` | frontend/js/graph-trace.js:76 |
+| `storyPrompt` | frontend/js/graph-trace.js:277 |
+| `tracePath` | frontend/js/graph-trace.js:445 |
 
 ### frontend/js/graph-worker.js (128)
 
@@ -6180,156 +6401,30 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `untangleUntouch` | frontend/js/graph-worker.js:3432 |
 | `workNow` | frontend/js/graph-worker.js:2469 |
 
-### frontend/js/graph.js (146)
+### frontend/js/graph.js (20)
 
 | Name | File:line |
 |---|---|
-| `applyGraphHighlight` | frontend/js/graph.js:2392 |
-| `arcPath` | frontend/js/graph.js:584 |
-| `arcRise` | frontend/js/graph.js:604 |
-| `askLinkDetails` | frontend/js/graph.js:1399 |
-| `clearGraphKeyboardFocus` | frontend/js/graph.js:3845 |
-| `clearTrace` | frontend/js/graph.js:950 |
-| `closeGraphLinkPeek` | frontend/js/graph.js:2704 |
-| `closeGraphNewNote` | frontend/js/graph.js:3987 |
-| `closeGraphPopup` | frontend/js/graph.js:3825 |
-| `drawTrace` | frontend/js/graph.js:1325 |
-| `exportGraphPng` | frontend/js/graph.js:4044 |
-| `fillTracePickers` | frontend/js/graph.js:768 |
-| `fitGraphToView` | frontend/js/graph.js:2186 |
-| `focusGraphNode` | frontend/js/graph.js:1930 |
-| `frameTree` | frontend/js/graph.js:614 |
-| `graphApplySettings` | frontend/js/graph.js:5492 |
-| `graphApplyView` | frontend/js/graph.js:4913 |
-| `graphAutoFitOn` | frontend/js/graph.js:5120 |
-| `graphCalmScheme` | frontend/js/graph.js:1787 |
-| `graphCaptureSettings` | frontend/js/graph.js:5459 |
-| `graphCaptureView` | frontend/js/graph.js:4855 |
-| `graphCategoryScale` | frontend/js/graph.js:1797 |
-| `graphCloseOtherMenus` | frontend/js/graph.js:5181 |
-| `graphColourMode` | frontend/js/graph.js:1619 |
-| `graphControlsSheetParts` | frontend/js/graph.js:5612 |
-| `graphEndpoint` | frontend/js/graph.js:1838 |
-| `graphFill` | frontend/js/graph.js:1864 |
-| `graphFitFrame` | frontend/js/graph.js:2163 |
-| `graphGlide` | frontend/js/graph.js:4458 |
-| `graphGlideMs` | frontend/js/graph.js:4390 |
-| `graphGroupColour` | frontend/js/graph.js:1650 |
-| `graphGroupNode` | frontend/js/graph.js:259 |
-| `graphGroups` | frontend/js/graph.js:1635 |
-| `graphLayout` | frontend/js/graph.js:171 |
-| `graphLayoutIsComputed` | frontend/js/graph.js:195 |
-| `graphLinkKind` | frontend/js/graph.js:2711 |
-| `graphLocalQuery` | frontend/js/graph.js:1829 |
-| `graphMinimapCanShow` | frontend/js/graph.js:4180 |
-| `graphMinimapChildren` | frontend/js/graph.js:4209 |
-| `graphMinimapEdgePairs` | frontend/js/graph.js:4121 |
-| `graphMinimapFinite` | frontend/js/graph.js:4494 |
-| `graphMinimapFrame` | frontend/js/graph.js:4508 |
-| `graphMinimapPaint` | frontend/js/graph.js:4234 |
-| `graphMinimapQueuePaint` | frontend/js/graph.js:4187 |
-| `graphMinimapSet` | frontend/js/graph.js:4227 |
-| `graphMinimapShown` | frontend/js/graph.js:4158 |
-| `graphNeighbourInDirection` | frontend/js/graph.js:1909 |
-| `graphNodeById` | frontend/js/graph.js:1902 |
-| `graphNodeLabel` | frontend/js/graph.js:2825 |
-| `graphNodeMatches` | frontend/js/graph.js:2329 |
-| `graphNodeRadius` | frontend/js/graph.js:139 |
-| `graphNodeScreenPoint` | frontend/js/graph.js:1951 |
-| `graphNodeUnder` | frontend/js/graph.js:1359 |
-| `graphPanToNode` | frontend/js/graph.js:2445 |
-| `graphPanelRoom` | frontend/js/graph.js:3068 |
-| `graphPinSave` | frontend/js/graph.js:58 |
-| `graphPinStep` | frontend/js/graph.js:110 |
-| `graphPinnedRows` | frontend/js/graph.js:88 |
-| `graphPopupActionList` | frontend/js/graph.js:3583 |
-| `graphPopupCap` | frontend/js/graph.js:3203 |
-| `graphPopupDragEnd` | frontend/js/graph.js:3343 |
-| `graphPopupDragMove` | frontend/js/graph.js:3330 |
-| `graphPopupDragStart` | frontend/js/graph.js:3320 |
-| `graphPopupFollowSpot` | frontend/js/graph.js:3275 |
-| `graphPopupIsDirty` | frontend/js/graph.js:3867 |
-| `graphPopupMayLeave` | frontend/js/graph.js:3877 |
-| `graphPopupMediaRefs` | frontend/js/graph.js:2987 |
-| `graphPopupShows` | frontend/js/graph.js:2558 |
-| `graphPreviewLower` | frontend/js/graph.js:2321 |
-| `graphRailOffset` | frontend/js/graph.js:4627 |
-| `graphReadPhrase` | frontend/js/graph.js:2286 |
-| `graphRemoveLink` | frontend/js/graph.js:2659 |
-| `graphRenderGroups` | frontend/js/graph.js:1672 |
-| `graphResetToDefaults` | frontend/js/graph.js:5528 |
-| `graphResolveGroups` | frontend/js/graph.js:1657 |
-| `graphRestorePins` | frontend/js/graph.js:104 |
-| `graphRestoreSwitches` | frontend/js/graph.js:5100 |
-| `graphSaveCurrentView` | frontend/js/graph.js:4903 |
-| `graphSavedViews` | frontend/js/graph.js:4846 |
-| `graphSearchClear` | frontend/js/graph.js:2472 |
-| `graphSearchCountText` | frontend/js/graph.js:2357 |
-| `graphSearchFor` | frontend/js/graph.js:2340 |
-| `graphSearchGo` | frontend/js/graph.js:2454 |
-| `graphSearchKey` | frontend/js/graph.js:2482 |
-| `graphSearchNodes` | frontend/js/graph.js:2352 |
-| `graphSearchRefresh` | frontend/js/graph.js:2363 |
-| `graphSearchStepIndex` | frontend/js/graph.js:2439 |
-| `graphSearchTyped` | frontend/js/graph.js:2418 |
-| `graphSetGroups` | frontend/js/graph.js:1644 |
-| `graphSetPin` | frontend/js/graph.js:63 |
-| `graphSettingsEqual` | frontend/js/graph.js:5481 |
-| `graphShowNote` | frontend/js/graph.js:3375 |
-| `graphSizeMode` | frontend/js/graph.js:1582 |
-| `graphSizeRadius` | frontend/js/graph.js:1587 |
-| `graphSyncFocusChip` | frontend/js/graph.js:1744 |
-| `graphSyncSimilarityRow` | frontend/js/graph.js:5358 |
-| `graphTopicFor` | frontend/js/graph.js:3431 |
-| `graphUnpinAllNow` | frontend/js/graph.js:95 |
-| `graphZoomBy` | frontend/js/graph.js:5195 |
-| `graphZoomRoving` | frontend/js/graph.js:5207 |
-| `hierarchyPath` | frontend/js/graph.js:566 |
-| `initGraphDockHeightToken` | frontend/js/graph.js:4595 |
-| `initGraphGroups` | frontend/js/graph.js:1706 |
-| `initGraphKeyboard` | frontend/js/graph.js:1969 |
-| `initGraphMinimap` | frontend/js/graph.js:4675 |
-| `initGraphRailToken` | frontend/js/graph.js:4632 |
-| `initGraphToastClearance` | frontend/js/graph.js:4658 |
-| `initGraphViews` | frontend/js/graph.js:5038 |
-| `layoutHierarchy` | frontend/js/graph.js:414 |
-| `layoutTreemap` | frontend/js/graph.js:348 |
-| `linkByDrop` | frontend/js/graph.js:1508 |
-| `openGraphControlsSheet` | frontend/js/graph.js:5628 |
-| `openGraphLinkPanel` | frontend/js/graph.js:2840 |
-| `openGraphLinkPeek` | frontend/js/graph.js:2719 |
-| `openGraphNewNote` | frontend/js/graph.js:3939 |
-| `openGraphPopup` | frontend/js/graph.js:2562 |
-| `pickTraceEnd` | frontend/js/graph.js:844 |
-| `placeGraphNewNote` | frontend/js/graph.js:3965 |
-| `placeGraphPopup` | frontend/js/graph.js:3208 |
-| `radialRings` | frontend/js/graph.js:310 |
-| `renderGraph` | frontend/js/graph.js:1805 |
-| `renderGraphPopupActions` | frontend/js/graph.js:3769 |
-| `renderGraphPopupHeader` | frontend/js/graph.js:2521 |
-| `renderGraphPopupInfo` | frontend/js/graph.js:3515 |
-| `renderGraphPopupMedia` | frontend/js/graph.js:3008 |
-| `renderGraphPopupProps` | frontend/js/graph.js:3468 |
-| `renderGraphPopupTopic` | frontend/js/graph.js:3406 |
-| `renderGraphViews` | frontend/js/graph.js:4985 |
-| `renderTraceReadout` | frontend/js/graph.js:1156 |
-| `renderTraceState` | frontend/js/graph.js:872 |
-| `replyLoops` | frontend/js/graph.js:330 |
-| `runTrace` | frontend/js/graph.js:979 |
-| `saveGraphNewNote` | frontend/js/graph.js:3996 |
-| `saveGraphPopup` | frontend/js/graph.js:3892 |
-| `selectTraceRoute` | frontend/js/graph.js:1055 |
-| `setGraphPhysicsEnabled` | frontend/js/graph.js:203 |
-| `setTraceEnd` | frontend/js/graph.js:929 |
-| `setTracePanelOpen` | frontend/js/graph.js:775 |
-| `showTopicInGraph` | frontend/js/graph.js:3450 |
-| `showTraceMessage` | frontend/js/graph.js:942 |
-| `storyPrompt` | frontend/js/graph.js:1143 |
-| `syncGraphPopupSave` | frontend/js/graph.js:2648 |
-| `toggleGraphFullscreen` | frontend/js/graph.js:5246 |
-| `traceLabel` | frontend/js/graph.js:865 |
-| `tracePath` | frontend/js/graph.js:1311 |
-| `watchGraphPopupSize` | frontend/js/graph.js:3180 |
+| `graphApplySettings` | frontend/js/graph.js:1185 |
+| `graphApplyView` | frontend/js/graph.js:642 |
+| `graphAutoFitOn` | frontend/js/graph.js:813 |
+| `graphCaptureSettings` | frontend/js/graph.js:1152 |
+| `graphCaptureView` | frontend/js/graph.js:584 |
+| `graphCloseOtherMenus` | frontend/js/graph.js:874 |
+| `graphControlsSheetParts` | frontend/js/graph.js:1305 |
+| `graphResetToDefaults` | frontend/js/graph.js:1221 |
+| `graphRestoreSwitches` | frontend/js/graph.js:797 |
+| `graphSaveCurrentView` | frontend/js/graph.js:632 |
+| `graphSavedViews` | frontend/js/graph.js:575 |
+| `graphSettingsEqual` | frontend/js/graph.js:1174 |
+| `graphSyncSimilarityRow` | frontend/js/graph.js:1051 |
+| `graphZoomBy` | frontend/js/graph.js:888 |
+| `graphZoomRoving` | frontend/js/graph.js:900 |
+| `initGraphMinimap` | frontend/js/graph.js:404 |
+| `initGraphViews` | frontend/js/graph.js:744 |
+| `openGraphControlsSheet` | frontend/js/graph.js:1321 |
+| `renderGraphViews` | frontend/js/graph.js:714 |
+| `toggleGraphFullscreen` | frontend/js/graph.js:939 |
 
 ### frontend/js/harper-worker.js (5)
 
@@ -10389,6 +10484,37 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbSketchHiddenOnBoard` | frontend/js/whiteboard-locks.js:112 |
 | `wbUnlockAll` | frontend/js/whiteboard-locks.js:100 |
 
+### frontend/js/whiteboard-map-dialogs.js (26)
+
+| Name | File:line |
+|---|---|
+| `wbDismissMapTemplates` | frontend/js/whiteboard-map-dialogs.js:474 |
+| `wbInfoDialog` | frontend/js/whiteboard-map-dialogs.js:342 |
+| `wbMapBySiblingOrder` | frontend/js/whiteboard-map-dialogs.js:547 |
+| `wbMapColors` | frontend/js/whiteboard-map-dialogs.js:598 |
+| `wbMapFills` | frontend/js/whiteboard-map-dialogs.js:663 |
+| `wbMapHidden` | frontend/js/whiteboard-map-dialogs.js:687 |
+| `wbMapIndex` | frontend/js/whiteboard-map-dialogs.js:493 |
+| `wbMapKeyBetween` | frontend/js/whiteboard-map-dialogs.js:560 |
+| `wbMapLabel` | frontend/js/whiteboard-map-dialogs.js:702 |
+| `wbMapMarkBranchLayouts` | frontend/js/whiteboard-map-dialogs.js:522 |
+| `wbMapOrderKey` | frontend/js/whiteboard-map-dialogs.js:542 |
+| `wbMapSetLevelField` | frontend/js/whiteboard-map-dialogs.js:207 |
+| `wbMapSiblingsOf` | frontend/js/whiteboard-map-dialogs.js:552 |
+| `wbMapStatsList` | frontend/js/whiteboard-map-dialogs.js:282 |
+| `wbMapSubtree` | frontend/js/whiteboard-map-dialogs.js:569 |
+| `wbMapTemplatesDismissedKey` | frontend/js/whiteboard-map-dialogs.js:412 |
+| `wbMapThemeCheck` | frontend/js/whiteboard-map-dialogs.js:247 |
+| `wbMapThemeDialog` | frontend/js/whiteboard-map-dialogs.js:15 |
+| `wbMapThemeLevelRows` | frontend/js/whiteboard-map-dialogs.js:161 |
+| `wbMapThemeMapRows` | frontend/js/whiteboard-map-dialogs.js:131 |
+| `wbMapThemeSelect` | frontend/js/whiteboard-map-dialogs.js:217 |
+| `wbShowMapStats` | frontend/js/whiteboard-map-dialogs.js:265 |
+| `wbSyncMapEmpty` | frontend/js/whiteboard-map-dialogs.js:405 |
+| `wbSyncMapFirstHint` | frontend/js/whiteboard-map-dialogs.js:452 |
+| `wbSyncMapTemplates` | frontend/js/whiteboard-map-dialogs.js:418 |
+| `wbSyncMapViews` | frontend/js/whiteboard-map-dialogs.js:386 |
+
 ### frontend/js/whiteboard-map-edges.js (27)
 
 | Name | File:line |
@@ -10420,6 +10546,55 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapVisibleEdges` | frontend/js/whiteboard-map-edges.js:646 |
 | `wbRenderMapEdges` | frontend/js/whiteboard-map-edges.js:678 |
 | `wbUpdateMapEdges` | frontend/js/whiteboard-map-edges.js:620 |
+
+### frontend/js/whiteboard-map-edit.js (18)
+
+| Name | File:line |
+|---|---|
+| `mapPaletteCommands` | frontend/js/whiteboard-map-edit.js:169 |
+| `wbMapAddSibling` | frontend/js/whiteboard-map-edit.js:273 |
+| `wbMapCopyBranchOutline` | frontend/js/whiteboard-map-edit.js:81 |
+| `wbMapDeleteEmptiesMap` | frontend/js/whiteboard-map-edit.js:563 |
+| `wbMapDeleteSubtree` | frontend/js/whiteboard-map-edit.js:586 |
+| `wbMapEditCaption` | frontend/js/whiteboard-map-edit.js:541 |
+| `wbMapEditNode` | frontend/js/whiteboard-map-edit.js:491 |
+| `wbMapExportBranch` | frontend/js/whiteboard-map-edit.js:109 |
+| `wbMapInsertParent` | frontend/js/whiteboard-map-edit.js:347 |
+| `wbMapMoveUnder` | frontend/js/whiteboard-map-edit.js:303 |
+| `wbMapNavigate` | frontend/js/whiteboard-map-edit.js:395 |
+| `wbMapPasteText` | frontend/js/whiteboard-map-edit.js:12 |
+| `wbMapRefuseLastTopic` | frontend/js/whiteboard-map-edit.js:570 |
+| `wbMapResetTopicSize` | frontend/js/whiteboard-map-edit.js:254 |
+| `wbMapRevealTopic` | frontend/js/whiteboard-map-edit.js:438 |
+| `wbMapTreeMarkdown` | frontend/js/whiteboard-map-edit.js:48 |
+| `wbMapWriteDocument` | frontend/js/whiteboard-map-edit.js:124 |
+| `wbRectEscapes` | frontend/js/whiteboard-map-edit.js:429 |
+
+### frontend/js/whiteboard-map-link.js (21)
+
+| Name | File:line |
+|---|---|
+| `wbClearMapNodeSizeCache` | frontend/js/whiteboard-map-link.js:327 |
+| `wbForgetMapNodeSize` | frontend/js/whiteboard-map-link.js:381 |
+| `wbIndexMapNodeElements` | frontend/js/whiteboard-map-link.js:347 |
+| `wbMapBesideParent` | frontend/js/whiteboard-map-link.js:400 |
+| `wbMapCatchTypeahead` | frontend/js/whiteboard-map-link.js:739 |
+| `wbMapClearLinkCue` | frontend/js/whiteboard-map-link.js:235 |
+| `wbMapCreateNode` | frontend/js/whiteboard-map-link.js:698 |
+| `wbMapEdgeApply` | frontend/js/whiteboard-map-link.js:471 |
+| `wbMapEdgePlusButton` | frontend/js/whiteboard-map-link.js:631 |
+| `wbMapEdgePlusPoint` | frontend/js/whiteboard-map-link.js:539 |
+| `wbMapJoinByLink` | frontend/js/whiteboard-map-link.js:173 |
+| `wbMapJoinPlan` | frontend/js/whiteboard-map-link.js:187 |
+| `wbMapLinkCue` | frontend/js/whiteboard-map-link.js:214 |
+| `wbMapNodeSize` | frontend/js/whiteboard-map-link.js:286 |
+| `wbMapOpenReference` | frontend/js/whiteboard-map-link.js:245 |
+| `wbMapPlaceAsChild` | frontend/js/whiteboard-map-link.js:127 |
+| `wbMapTransplant` | frontend/js/whiteboard-map-link.js:24 |
+| `wbMapTypeaheadLive` | frontend/js/whiteboard-map-link.js:722 |
+| `wbRenderMapEdgePluses` | frontend/js/whiteboard-map-link.js:593 |
+| `wbSelectedMapNode` | frontend/js/whiteboard-map-link.js:678 |
+| `wbWireEdgeLabelDrag` | frontend/js/whiteboard-map-link.js:430 |
 
 ### frontend/js/whiteboard-map-look.js (14)
 
@@ -10513,6 +10688,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbTemplatePick` | frontend/js/whiteboard-map-more.js:580 |
 | `wbTopicImageFromLink` | frontend/js/whiteboard-map-more.js:605 |
 
+### frontend/js/whiteboard-map-node.js (20)
+
+| Name | File:line |
+|---|---|
+| `wbBuildMapNode` | frontend/js/whiteboard-map-node.js:85 |
+| `wbColourChannels` | frontend/js/whiteboard-map-node.js:271 |
+| `wbCoreInkFor` | frontend/js/whiteboard-map-node.js:312 |
+| `wbMapAccentInk` | frontend/js/whiteboard-map-node.js:301 |
+| `wbMapBranchDragOrigin` | frontend/js/whiteboard-map-node.js:569 |
+| `wbMapClearDropTarget` | frontend/js/whiteboard-map-node.js:701 |
+| `wbMapDropAmongSiblings` | frontend/js/whiteboard-map-node.js:675 |
+| `wbMapDropTargetAt` | frontend/js/whiteboard-map-node.js:588 |
+| `wbMapInlineText` | frontend/js/whiteboard-map-node.js:4 |
+| `wbMapLiveDatum` | frontend/js/whiteboard-map-node.js:71 |
+| `wbMapNumberOf` | frontend/js/whiteboard-map-node.js:501 |
+| `wbMapNumbers` | frontend/js/whiteboard-map-node.js:479 |
+| `wbMapOpenNote` | frontend/js/whiteboard-map-node.js:506 |
+| `wbMapShowDropTarget` | frontend/js/whiteboard-map-node.js:693 |
+| `wbMapShowSlotCue` | frontend/js/whiteboard-map-node.js:656 |
+| `wbMapSiblingSlotAt` | frontend/js/whiteboard-map-node.js:617 |
+| `wbMapTaskTally` | frontend/js/whiteboard-map-node.js:441 |
+| `wbPaintMapNode` | frontend/js/whiteboard-map-node.js:333 |
+| `wbReadableInk` | frontend/js/whiteboard-map-node.js:322 |
+| `wbRelativeLuminance` | frontend/js/whiteboard-map-node.js:287 |
+
 ### frontend/js/whiteboard-map-notes.js (6)
 
 | Name | File:line |
@@ -10523,6 +10723,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapStartResizeDrag` | frontend/js/whiteboard-map-notes.js:296 |
 | `wbMapToggleTaskDone` | frontend/js/whiteboard-map-notes.js:83 |
 | `wbPaintMapNodeStyle` | frontend/js/whiteboard-map-notes.js:98 |
+
+### frontend/js/whiteboard-map-radial.js (27)
+
+| Name | File:line |
+|---|---|
+| `wbCloseMapLinkRadial` | frontend/js/whiteboard-map-radial.js:516 |
+| `wbMapBranchBox` | frontend/js/whiteboard-map-radial.js:778 |
+| `wbMapCrossLinkInfo` | frontend/js/whiteboard-map-radial.js:530 |
+| `wbMapCrossLinkLook` | frontend/js/whiteboard-map-radial.js:69 |
+| `wbMapCrossLinkType` | frontend/js/whiteboard-map-radial.js:154 |
+| `wbMapEdgeShown` | frontend/js/whiteboard-map-radial.js:549 |
+| `wbMapEditCallout` | frontend/js/whiteboard-map-radial.js:427 |
+| `wbMapEditLabels` | frontend/js/whiteboard-map-radial.js:415 |
+| `wbMapLabelEdge` | frontend/js/whiteboard-map-radial.js:451 |
+| `wbMapPaintExtras` | frontend/js/whiteboard-map-radial.js:362 |
+| `wbMapPinOnDrag` | frontend/js/whiteboard-map-radial.js:764 |
+| `wbMapRadialNode` | frontend/js/whiteboard-map-radial.js:276 |
+| `wbMapResetToBranch` | frontend/js/whiteboard-map-radial.js:479 |
+| `wbMapSetBranchLayout` | frontend/js/whiteboard-map-radial.js:748 |
+| `wbMapSetExtra` | frontend/js/whiteboard-map-radial.js:438 |
+| `wbMapSetLinkStyle` | frontend/js/whiteboard-map-radial.js:734 |
+| `wbMapStampPatch` | frontend/js/whiteboard-map-radial.js:323 |
+| `wbMapStampSet` | frontend/js/whiteboard-map-radial.js:354 |
+| `wbMapTidyBranchScope` | frontend/js/whiteboard-map-radial.js:7 |
+| `wbMapTopicStyle` | frontend/js/whiteboard-map-radial.js:507 |
+| `wbOpenMapRadial` | frontend/js/whiteboard-map-radial.js:217 |
+| `wbPathEnds` | frontend/js/whiteboard-map-radial.js:145 |
+| `wbSyncConnectWords` | frontend/js/whiteboard-map-radial.js:185 |
+| `wbSyncMapChrome` | frontend/js/whiteboard-map-radial.js:618 |
+| `wbSyncMapEdgeHandles` | frontend/js/whiteboard-map-radial.js:569 |
+| `wbSyncMapLinkGlyph` | frontend/js/whiteboard-map-radial.js:165 |
+| `wbSyncMapLinkStyle` | frontend/js/whiteboard-map-radial.js:727 |
 
 ### frontend/js/whiteboard-map-record.js (42)
 
@@ -10637,6 +10869,54 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbWireMapIconMore` | frontend/js/whiteboard-map-strip.js:427 |
 | `wbWireMapMulti` | frontend/js/whiteboard-map-strip.js:574 |
 
+### frontend/js/whiteboard-map-theme.js (22)
+
+| Name | File:line |
+|---|---|
+| `wbIsMap` | frontend/js/whiteboard-map-theme.js:82 |
+| `wbMapClearFocus` | frontend/js/whiteboard-map-theme.js:483 |
+| `wbMapConcealed` | frontend/js/whiteboard-map-theme.js:463 |
+| `wbMapFocusHidden` | frontend/js/whiteboard-map-theme.js:417 |
+| `wbMapGapBreadth` | frontend/js/whiteboard-map-theme.js:67 |
+| `wbMapGapDepth` | frontend/js/whiteboard-map-theme.js:71 |
+| `wbMapLayout` | frontend/js/whiteboard-map-theme.js:86 |
+| `wbMapLaysOut` | frontend/js/whiteboard-map-theme.js:92 |
+| `wbMapLevelLook` | frontend/js/whiteboard-map-theme.js:398 |
+| `wbMapLevelLooks` | frontend/js/whiteboard-map-theme.js:384 |
+| `wbMapLevelOf` | frontend/js/whiteboard-map-theme.js:380 |
+| `wbMapLevels` | frontend/js/whiteboard-map-theme.js:364 |
+| `wbMapSetFocus` | frontend/js/whiteboard-map-theme.js:475 |
+| `wbMapSpacing` | frontend/js/whiteboard-map-theme.js:63 |
+| `wbMapStats` | frontend/js/whiteboard-map-theme.js:531 |
+| `wbMapStepFocus` | frontend/js/whiteboard-map-theme.js:490 |
+| `wbMapTheme` | frontend/js/whiteboard-map-theme.js:109 |
+| `wbMapThemeDefault` | frontend/js/whiteboard-map-theme.js:155 |
+| `wbMapThemedData` | frontend/js/whiteboard-map-theme.js:127 |
+| `wbRecorded` | frontend/js/whiteboard-map-theme.js:12 |
+| `wbRecordedDepth` | frontend/js/whiteboard-map-theme.js:18 |
+| `wbSyncMapFocusChrome` | frontend/js/whiteboard-map-theme.js:501 |
+
+### frontend/js/whiteboard-map-tidy.js (16)
+
+| Name | File:line |
+|---|---|
+| `wbMapColumnPositions` | frontend/js/whiteboard-map-tidy.js:254 |
+| `wbMapEdgeStyle` | frontend/js/whiteboard-map-tidy.js:250 |
+| `wbMapLayoutPositions` | frontend/js/whiteboard-map-tidy.js:469 |
+| `wbMapRestoreRows` | frontend/js/whiteboard-map-tidy.js:18 |
+| `wbMapStructuredPositions` | frontend/js/whiteboard-map-tidy.js:400 |
+| `wbMapTidyBranch` | frontend/js/whiteboard-map-tidy.js:742 |
+| `wbMapTidyFresh` | frontend/js/whiteboard-map-tidy.js:725 |
+| `wbMapTidyPositions` | frontend/js/whiteboard-map-tidy.js:386 |
+| `wbTidyAncestor` | frontend/js/whiteboard-map-tidy.js:176 |
+| `wbTidyApportion` | frontend/js/whiteboard-map-tidy.js:185 |
+| `wbTidyDistance` | frontend/js/whiteboard-map-tidy.js:142 |
+| `wbTidyExecuteShifts` | frontend/js/whiteboard-map-tidy.js:164 |
+| `wbTidyFirstWalk` | frontend/js/whiteboard-map-tidy.js:114 |
+| `wbTidyMoveSubtree` | frontend/js/whiteboard-map-tidy.js:154 |
+| `wbTidyNextLeft` | frontend/js/whiteboard-map-tidy.js:146 |
+| `wbTidyNextRight` | frontend/js/whiteboard-map-tidy.js:150 |
+
 ### frontend/js/whiteboard-map-waypoints.js (11)
 
 | Name | File:line |
@@ -10653,208 +10933,58 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbWireMapEdgeGestures` | frontend/js/whiteboard-map-waypoints.js:212 |
 | `wbWireMapEdgeHandle` | frontend/js/whiteboard-map-waypoints.js:13 |
 
-### frontend/js/whiteboard-map.js (198)
+### frontend/js/whiteboard-map.js (48)
 
 | Name | File:line |
 |---|---|
-| `mapPaletteCommands` | frontend/js/whiteboard-map.js:3204 |
-| `wbBuildMapNode` | frontend/js/whiteboard-map.js:1515 |
-| `wbClearMapNodeSizeCache` | frontend/js/whiteboard-map.js:2519 |
-| `wbCloseMapLinkRadial` | frontend/js/whiteboard-map.js:5014 |
-| `wbColourChannels` | frontend/js/whiteboard-map.js:1700 |
-| `wbCoreInkFor` | frontend/js/whiteboard-map.js:1742 |
-| `wbDismissMapTemplates` | frontend/js/whiteboard-map.js:1178 |
-| `wbForgetMapNodeSize` | frontend/js/whiteboard-map.js:2573 |
-| `wbIndexMapNodeElements` | frontend/js/whiteboard-map.js:2539 |
-| `wbInfoDialog` | frontend/js/whiteboard-map.js:1046 |
-| `wbIsMap` | frontend/js/whiteboard-map.js:122 |
-| `wbMapAccentInk` | frontend/js/whiteboard-map.js:1731 |
-| `wbMapAddChosenBranches` | frontend/js/whiteboard-map.js:6525 |
-| `wbMapAddSibling` | frontend/js/whiteboard-map.js:3308 |
-| `wbMapAskStructureWords` | frontend/js/whiteboard-map.js:5456 |
-| `wbMapBesideParent` | frontend/js/whiteboard-map.js:2591 |
-| `wbMapBraceGeometry` | frontend/js/whiteboard-map.js:5324 |
-| `wbMapBranchBox` | frontend/js/whiteboard-map.js:5282 |
-| `wbMapBranchDragOrigin` | frontend/js/whiteboard-map.js:2016 |
-| `wbMapBranchPicker` | frontend/js/whiteboard-map.js:6443 |
-| `wbMapBySiblingOrder` | frontend/js/whiteboard-map.js:1251 |
-| `wbMapCatchTypeahead` | frontend/js/whiteboard-map.js:2955 |
-| `wbMapClearDropTarget` | frontend/js/whiteboard-map.js:2153 |
-| `wbMapClearFocus` | frontend/js/whiteboard-map.js:539 |
-| `wbMapClearLinkCue` | frontend/js/whiteboard-map.js:2403 |
-| `wbMapCloudD` | frontend/js/whiteboard-map.js:5305 |
-| `wbMapColors` | frontend/js/whiteboard-map.js:1302 |
-| `wbMapColumnPositions` | frontend/js/whiteboard-map.js:3944 |
-| `wbMapConcealed` | frontend/js/whiteboard-map.js:519 |
-| `wbMapCopyBranchOutline` | frontend/js/whiteboard-map.js:3116 |
-| `wbMapCreateNode` | frontend/js/whiteboard-map.js:2898 |
-| `wbMapCrossLinkInfo` | frontend/js/whiteboard-map.js:5028 |
-| `wbMapCrossLinkLook` | frontend/js/whiteboard-map.js:4527 |
-| `wbMapCrossLinkType` | frontend/js/whiteboard-map.js:4612 |
-| `wbMapDeleteEmptiesMap` | frontend/js/whiteboard-map.js:3598 |
-| `wbMapDeleteSubtree` | frontend/js/whiteboard-map.js:3621 |
-| `wbMapDropAmongSiblings` | frontend/js/whiteboard-map.js:2122 |
-| `wbMapDropTargetAt` | frontend/js/whiteboard-map.js:2035 |
-| `wbMapDueWords` | frontend/js/whiteboard-map.js:6314 |
-| `wbMapEdgeApply` | frontend/js/whiteboard-map.js:2662 |
-| `wbMapEdgePlusButton` | frontend/js/whiteboard-map.js:2822 |
-| `wbMapEdgePlusPoint` | frontend/js/whiteboard-map.js:2730 |
-| `wbMapEdgeShown` | frontend/js/whiteboard-map.js:5047 |
-| `wbMapEdgeStyle` | frontend/js/whiteboard-map.js:3940 |
-| `wbMapEditCallout` | frontend/js/whiteboard-map.js:4899 |
-| `wbMapEditCaption` | frontend/js/whiteboard-map.js:3576 |
-| `wbMapEditLabels` | frontend/js/whiteboard-map.js:4887 |
-| `wbMapEditNode` | frontend/js/whiteboard-map.js:3526 |
-| `wbMapEndStudy` | frontend/js/whiteboard-map.js:5878 |
-| `wbMapExpandFromNote` | frontend/js/whiteboard-map.js:6409 |
-| `wbMapExportBranch` | frontend/js/whiteboard-map.js:3144 |
-| `wbMapFills` | frontend/js/whiteboard-map.js:1367 |
-| `wbMapFocusHidden` | frontend/js/whiteboard-map.js:473 |
-| `wbMapGapBreadth` | frontend/js/whiteboard-map.js:100 |
-| `wbMapGapDepth` | frontend/js/whiteboard-map.js:103 |
-| `wbMapHidden` | frontend/js/whiteboard-map.js:1391 |
-| `wbMapIndex` | frontend/js/whiteboard-map.js:1197 |
-| `wbMapInlineText` | frontend/js/whiteboard-map.js:1434 |
-| `wbMapInsertParent` | frontend/js/whiteboard-map.js:3382 |
-| `wbMapIsNoteTopic` | frontend/js/whiteboard-map.js:6401 |
-| `wbMapJoinByLink` | frontend/js/whiteboard-map.js:2330 |
-| `wbMapJoinPlan` | frontend/js/whiteboard-map.js:2344 |
-| `wbMapKeyBetween` | frontend/js/whiteboard-map.js:1264 |
-| `wbMapLabel` | frontend/js/whiteboard-map.js:1406 |
-| `wbMapLabelEdge` | frontend/js/whiteboard-map.js:4923 |
-| `wbMapLayout` | frontend/js/whiteboard-map.js:126 |
-| `wbMapLayoutPositions` | frontend/js/whiteboard-map.js:4159 |
-| `wbMapLaysOut` | frontend/js/whiteboard-map.js:132 |
-| `wbMapLevelLook` | frontend/js/whiteboard-map.js:444 |
-| `wbMapLevelLooks` | frontend/js/whiteboard-map.js:430 |
-| `wbMapLevelOf` | frontend/js/whiteboard-map.js:426 |
-| `wbMapLevels` | frontend/js/whiteboard-map.js:410 |
-| `wbMapLinkCue` | frontend/js/whiteboard-map.js:2382 |
-| `wbMapLiveDatum` | frontend/js/whiteboard-map.js:1501 |
-| `wbMapMarkBranchLayouts` | frontend/js/whiteboard-map.js:1226 |
-| `wbMapMarkerParts` | frontend/js/whiteboard-map.js:6295 |
-| `wbMapMarkerWords` | frontend/js/whiteboard-map.js:6335 |
-| `wbMapMoveUnder` | frontend/js/whiteboard-map.js:3338 |
-| `wbMapNavigate` | frontend/js/whiteboard-map.js:3430 |
-| `wbMapNodeSize` | frontend/js/whiteboard-map.js:2478 |
-| `wbMapNumberOf` | frontend/js/whiteboard-map.js:1931 |
-| `wbMapNumbers` | frontend/js/whiteboard-map.js:1909 |
-| `wbMapOpenNote` | frontend/js/whiteboard-map.js:1947 |
-| `wbMapOpenReference` | frontend/js/whiteboard-map.js:2413 |
-| `wbMapOrderKey` | frontend/js/whiteboard-map.js:1246 |
-| `wbMapPaintExtras` | frontend/js/whiteboard-map.js:4834 |
-| `wbMapPaintMarkers` | frontend/js/whiteboard-map.js:6352 |
-| `wbMapPasteText` | frontend/js/whiteboard-map.js:3033 |
-| `wbMapPinOnDrag` | frontend/js/whiteboard-map.js:5262 |
-| `wbMapPlaceAsChild` | frontend/js/whiteboard-map.js:2284 |
-| `wbMapPresentSteps` | frontend/js/whiteboard-map.js:5488 |
-| `wbMapRadialNode` | frontend/js/whiteboard-map.js:4748 |
-| `wbMapRefuseLastTopic` | frontend/js/whiteboard-map.js:3605 |
-| `wbMapResetToBranch` | frontend/js/whiteboard-map.js:4951 |
-| `wbMapResetTopicSize` | frontend/js/whiteboard-map.js:3289 |
-| `wbMapRestoreRows` | frontend/js/whiteboard-map.js:3695 |
-| `wbMapRevealTopic` | frontend/js/whiteboard-map.js:3473 |
-| `wbMapSetBranchLayout` | frontend/js/whiteboard-map.js:5246 |
-| `wbMapSetExtra` | frontend/js/whiteboard-map.js:4910 |
-| `wbMapSetFocus` | frontend/js/whiteboard-map.js:531 |
-| `wbMapSetLevelField` | frontend/js/whiteboard-map.js:911 |
-| `wbMapSetLinkStyle` | frontend/js/whiteboard-map.js:5232 |
-| `wbMapSetStructure` | frontend/js/whiteboard-map.js:5447 |
-| `wbMapShowDropTarget` | frontend/js/whiteboard-map.js:2145 |
-| `wbMapShowSlotCue` | frontend/js/whiteboard-map.js:2103 |
-| `wbMapSiblingSlotAt` | frontend/js/whiteboard-map.js:2064 |
-| `wbMapSiblingsOf` | frontend/js/whiteboard-map.js:1256 |
-| `wbMapSpacing` | frontend/js/whiteboard-map.js:97 |
-| `wbMapStampPatch` | frontend/js/whiteboard-map.js:4795 |
-| `wbMapStampSet` | frontend/js/whiteboard-map.js:4826 |
-| `wbMapStartStudy` | frontend/js/whiteboard-map.js:5819 |
-| `wbMapStats` | frontend/js/whiteboard-map.js:587 |
-| `wbMapStatsList` | frontend/js/whiteboard-map.js:986 |
-| `wbMapStepFocus` | frontend/js/whiteboard-map.js:546 |
-| `wbMapStructureGroup` | frontend/js/whiteboard-map.js:5348 |
-| `wbMapStructureText` | frontend/js/whiteboard-map.js:5359 |
-| `wbMapStructuredPositions` | frontend/js/whiteboard-map.js:4090 |
-| `wbMapStudyMark` | frontend/js/whiteboard-map.js:5859 |
-| `wbMapStudyQuestions` | frontend/js/whiteboard-map.js:5733 |
-| `wbMapStudyShow` | frontend/js/whiteboard-map.js:5848 |
-| `wbMapStudyShown` | frontend/js/whiteboard-map.js:5814 |
-| `wbMapStudySteps` | frontend/js/whiteboard-map.js:5793 |
-| `wbMapStudySyncBar` | frontend/js/whiteboard-map.js:5840 |
-| `wbMapStudyTally` | frontend/js/whiteboard-map.js:5784 |
-| `wbMapSubtree` | frontend/js/whiteboard-map.js:1273 |
-| `wbMapSummarise` | frontend/js/whiteboard-map.js:5466 |
-| `wbMapSummaryRun` | frontend/js/whiteboard-map.js:5296 |
-| `wbMapTaskTally` | frontend/js/whiteboard-map.js:1871 |
-| `wbMapTemplatesDismissedKey` | frontend/js/whiteboard-map.js:1116 |
-| `wbMapTheme` | frontend/js/whiteboard-map.js:149 |
-| `wbMapThemeCheck` | frontend/js/whiteboard-map.js:951 |
-| `wbMapThemeDefault` | frontend/js/whiteboard-map.js:195 |
-| `wbMapThemeDialog` | frontend/js/whiteboard-map.js:719 |
-| `wbMapThemeLevelRows` | frontend/js/whiteboard-map.js:865 |
-| `wbMapThemeMapRows` | frontend/js/whiteboard-map.js:835 |
-| `wbMapThemeSelect` | frontend/js/whiteboard-map.js:921 |
-| `wbMapThemedData` | frontend/js/whiteboard-map.js:167 |
-| `wbMapTidyBranch` | frontend/js/whiteboard-map.js:4432 |
-| `wbMapTidyBranchScope` | frontend/js/whiteboard-map.js:4440 |
-| `wbMapTidyFresh` | frontend/js/whiteboard-map.js:4415 |
-| `wbMapTidyPositions` | frontend/js/whiteboard-map.js:4076 |
-| `wbMapTopicStyle` | frontend/js/whiteboard-map.js:4979 |
-| `wbMapTransplant` | frontend/js/whiteboard-map.js:2181 |
-| `wbMapTreeMarkdown` | frontend/js/whiteboard-map.js:3083 |
-| `wbMapTypeaheadLive` | frontend/js/whiteboard-map.js:2938 |
-| `wbMapWriteDocument` | frontend/js/whiteboard-map.js:3159 |
-| `wbOpenMapRadial` | frontend/js/whiteboard-map.js:4689 |
-| `wbOutlineAddAfter` | frontend/js/whiteboard-map.js:6160 |
-| `wbOutlineAfterSurface` | frontend/js/whiteboard-map.js:5927 |
-| `wbOutlineCommit` | frontend/js/whiteboard-map.js:6100 |
-| `wbOutlineEdit` | frontend/js/whiteboard-map.js:6005 |
-| `wbOutlineEditing` | frontend/js/whiteboard-map.js:5999 |
-| `wbOutlineFocus` | frontend/js/whiteboard-map.js:6079 |
-| `wbOutlineFocusSelected` | frontend/js/whiteboard-map.js:5933 |
-| `wbOutlineIndent` | frontend/js/whiteboard-map.js:6119 |
-| `wbOutlineMirror` | frontend/js/whiteboard-map.js:6093 |
-| `wbOutlineOutdent` | frontend/js/whiteboard-map.js:6140 |
-| `wbOutlineRemoveEmpty` | frontend/js/whiteboard-map.js:6178 |
-| `wbOutlineRowEl` | frontend/js/whiteboard-map.js:5950 |
-| `wbOutlineRowOf` | frontend/js/whiteboard-map.js:6072 |
-| `wbOutlineRowsNow` | frontend/js/whiteboard-map.js:5939 |
-| `wbOutlineShowing` | frontend/js/whiteboard-map.js:5908 |
-| `wbOutlineStep` | frontend/js/whiteboard-map.js:6194 |
-| `wbOutlineStopEdit` | frontend/js/whiteboard-map.js:6016 |
-| `wbOutlineSwitchShows` | frontend/js/whiteboard-map.js:5914 |
-| `wbOutlineSync` | frontend/js/whiteboard-map.js:6031 |
-| `wbOutlineTakeNewTopic` | frontend/js/whiteboard-map.js:6172 |
-| `wbOutlineToggle` | frontend/js/whiteboard-map.js:5919 |
-| `wbPaintMapNode` | frontend/js/whiteboard-map.js:1763 |
-| `wbPathEnds` | frontend/js/whiteboard-map.js:4603 |
-| `wbReadableInk` | frontend/js/whiteboard-map.js:1752 |
-| `wbRecorded` | frontend/js/whiteboard-map.js:35 |
-| `wbRecordedDepth` | frontend/js/whiteboard-map.js:40 |
-| `wbRectEscapes` | frontend/js/whiteboard-map.js:3464 |
-| `wbRelativeLuminance` | frontend/js/whiteboard-map.js:1716 |
-| `wbRenderMapEdgePluses` | frontend/js/whiteboard-map.js:2784 |
-| `wbRenderMapStructure` | frontend/js/whiteboard-map.js:5371 |
-| `wbSelectedMapNode` | frontend/js/whiteboard-map.js:2878 |
-| `wbShowMapStats` | frontend/js/whiteboard-map.js:969 |
-| `wbSyncConnectWords` | frontend/js/whiteboard-map.js:4643 |
-| `wbSyncMapChrome` | frontend/js/whiteboard-map.js:5116 |
-| `wbSyncMapEdgeHandles` | frontend/js/whiteboard-map.js:5067 |
-| `wbSyncMapEmpty` | frontend/js/whiteboard-map.js:1109 |
-| `wbSyncMapFirstHint` | frontend/js/whiteboard-map.js:1156 |
-| `wbSyncMapFocusChrome` | frontend/js/whiteboard-map.js:557 |
-| `wbSyncMapLinkGlyph` | frontend/js/whiteboard-map.js:4623 |
-| `wbSyncMapLinkStyle` | frontend/js/whiteboard-map.js:5225 |
-| `wbSyncMapTemplates` | frontend/js/whiteboard-map.js:1122 |
-| `wbSyncMapViews` | frontend/js/whiteboard-map.js:1090 |
-| `wbTidyAncestor` | frontend/js/whiteboard-map.js:3869 |
-| `wbTidyApportion` | frontend/js/whiteboard-map.js:3878 |
-| `wbTidyDistance` | frontend/js/whiteboard-map.js:3835 |
-| `wbTidyExecuteShifts` | frontend/js/whiteboard-map.js:3857 |
-| `wbTidyFirstWalk` | frontend/js/whiteboard-map.js:3807 |
-| `wbTidyMoveSubtree` | frontend/js/whiteboard-map.js:3847 |
-| `wbTidyNextLeft` | frontend/js/whiteboard-map.js:3839 |
-| `wbTidyNextRight` | frontend/js/whiteboard-map.js:3843 |
-| `wbWireEdgeLabelDrag` | frontend/js/whiteboard-map.js:2621 |
+| `wbMapAddChosenBranches` | frontend/js/whiteboard-map.js:1521 |
+| `wbMapAskStructureWords` | frontend/js/whiteboard-map.js:452 |
+| `wbMapBraceGeometry` | frontend/js/whiteboard-map.js:320 |
+| `wbMapBranchPicker` | frontend/js/whiteboard-map.js:1439 |
+| `wbMapCloudD` | frontend/js/whiteboard-map.js:301 |
+| `wbMapDueWords` | frontend/js/whiteboard-map.js:1310 |
+| `wbMapEndStudy` | frontend/js/whiteboard-map.js:874 |
+| `wbMapExpandFromNote` | frontend/js/whiteboard-map.js:1405 |
+| `wbMapIsNoteTopic` | frontend/js/whiteboard-map.js:1397 |
+| `wbMapMarkerParts` | frontend/js/whiteboard-map.js:1291 |
+| `wbMapMarkerWords` | frontend/js/whiteboard-map.js:1331 |
+| `wbMapPaintMarkers` | frontend/js/whiteboard-map.js:1348 |
+| `wbMapPresentSteps` | frontend/js/whiteboard-map.js:484 |
+| `wbMapSetStructure` | frontend/js/whiteboard-map.js:443 |
+| `wbMapStartStudy` | frontend/js/whiteboard-map.js:815 |
+| `wbMapStructureGroup` | frontend/js/whiteboard-map.js:344 |
+| `wbMapStructureText` | frontend/js/whiteboard-map.js:355 |
+| `wbMapStudyMark` | frontend/js/whiteboard-map.js:855 |
+| `wbMapStudyQuestions` | frontend/js/whiteboard-map.js:729 |
+| `wbMapStudyShow` | frontend/js/whiteboard-map.js:844 |
+| `wbMapStudyShown` | frontend/js/whiteboard-map.js:810 |
+| `wbMapStudySteps` | frontend/js/whiteboard-map.js:789 |
+| `wbMapStudySyncBar` | frontend/js/whiteboard-map.js:836 |
+| `wbMapStudyTally` | frontend/js/whiteboard-map.js:780 |
+| `wbMapSummarise` | frontend/js/whiteboard-map.js:462 |
+| `wbMapSummaryRun` | frontend/js/whiteboard-map.js:292 |
+| `wbOutlineAddAfter` | frontend/js/whiteboard-map.js:1156 |
+| `wbOutlineAfterSurface` | frontend/js/whiteboard-map.js:923 |
+| `wbOutlineCommit` | frontend/js/whiteboard-map.js:1096 |
+| `wbOutlineEdit` | frontend/js/whiteboard-map.js:1001 |
+| `wbOutlineEditing` | frontend/js/whiteboard-map.js:995 |
+| `wbOutlineFocus` | frontend/js/whiteboard-map.js:1075 |
+| `wbOutlineFocusSelected` | frontend/js/whiteboard-map.js:929 |
+| `wbOutlineIndent` | frontend/js/whiteboard-map.js:1115 |
+| `wbOutlineMirror` | frontend/js/whiteboard-map.js:1089 |
+| `wbOutlineOutdent` | frontend/js/whiteboard-map.js:1136 |
+| `wbOutlineRemoveEmpty` | frontend/js/whiteboard-map.js:1174 |
+| `wbOutlineRowEl` | frontend/js/whiteboard-map.js:946 |
+| `wbOutlineRowOf` | frontend/js/whiteboard-map.js:1068 |
+| `wbOutlineRowsNow` | frontend/js/whiteboard-map.js:935 |
+| `wbOutlineShowing` | frontend/js/whiteboard-map.js:904 |
+| `wbOutlineStep` | frontend/js/whiteboard-map.js:1190 |
+| `wbOutlineStopEdit` | frontend/js/whiteboard-map.js:1012 |
+| `wbOutlineSwitchShows` | frontend/js/whiteboard-map.js:910 |
+| `wbOutlineSync` | frontend/js/whiteboard-map.js:1027 |
+| `wbOutlineTakeNewTopic` | frontend/js/whiteboard-map.js:1168 |
+| `wbOutlineToggle` | frontend/js/whiteboard-map.js:915 |
+| `wbRenderMapStructure` | frontend/js/whiteboard-map.js:367 |
 
 ### frontend/js/whiteboard-menus-keys.js (2)
 
@@ -11055,6 +11185,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderWhiteboardPart7` | frontend/js/whiteboard-render-more.js:4 |
 | `renderWhiteboardPart8` | frontend/js/whiteboard-render-more.js:140 |
 
+### frontend/js/whiteboard-render.js (2)
+
+| Name | File:line |
+|---|---|
+| `initWhiteboard` | frontend/js/whiteboard-render.js:8 |
+| `renderWhiteboardNow` | frontend/js/whiteboard-render.js:606 |
+
 ### frontend/js/whiteboard-search.js (19)
 
 | Name | File:line |
@@ -11148,6 +11285,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `polygonD` | frontend/js/whiteboard-shapes-js.js:13 |
 | `polygonEnd` | frontend/js/whiteboard-shapes-js.js:81 |
 | `polygonStart` | frontend/js/whiteboard-shapes-js.js:56 |
+
+### frontend/js/whiteboard-shapes.js (8)
+
+| Name | File:line |
+|---|---|
+| `wbClearGuideBoxCache` | frontend/js/whiteboard-shapes.js:112 |
+| `wbGuideBoxes` | frontend/js/whiteboard-shapes.js:14 |
+| `wbMultiKey` | frontend/js/whiteboard-shapes.js:401 |
+| `wbRefreshHighlighterBlend` | frontend/js/whiteboard-shapes.js:226 |
+| `wbRememberBoardView` | frontend/js/whiteboard-shapes.js:505 |
+| `wbRoundedPathD` | frontend/js/whiteboard-shapes.js:279 |
+| `wbShapeAt` | frontend/js/whiteboard-shapes.js:138 |
+| `wbShapePoly` | frontend/js/whiteboard-shapes.js:140 |
 
 ### frontend/js/whiteboard-sketch-text.js (31)
 
@@ -11410,6 +11560,42 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbRemapUndoIds` | frontend/js/whiteboard-undo.js:154 |
 | `wbUpdateUndoRedoButtons` | frontend/js/whiteboard-undo.js:84 |
 
+### frontend/js/whiteboard-view.js (31)
+
+| Name | File:line |
+|---|---|
+| `wbAlignTol` | frontend/js/whiteboard-view.js:715 |
+| `wbApplyZoomTransform` | frontend/js/whiteboard-view.js:248 |
+| `wbBoardToScreen` | frontend/js/whiteboard-view.js:306 |
+| `wbCanvasOrigin` | frontend/js/whiteboard-view.js:288 |
+| `wbCanvasOriginRect` | frontend/js/whiteboard-view.js:260 |
+| `wbCardMoreNeeded` | frontend/js/whiteboard-view.js:180 |
+| `wbClearCanvasRectCache` | frontend/js/whiteboard-view.js:255 |
+| `wbClearSelectionOverlays` | frontend/js/whiteboard-view.js:85 |
+| `wbClientToBoard` | frontend/js/whiteboard-view.js:311 |
+| `wbCompanionHeld` | frontend/js/whiteboard-view.js:41 |
+| `wbCullNow` | frontend/js/whiteboard-view.js:477 |
+| `wbFlushZoomFrame` | frontend/js/whiteboard-view.js:426 |
+| `wbGridType` | frontend/js/whiteboard-view.js:680 |
+| `wbInvZoomRules` | frontend/js/whiteboard-view.js:673 |
+| `wbIsBareCanvas` | frontend/js/whiteboard-view.js:58 |
+| `wbMarkMoving` | frontend/js/whiteboard-view.js:345 |
+| `wbPublishInvZoom` | frontend/js/whiteboard-view.js:648 |
+| `wbRefreshRaster` | frontend/js/whiteboard-view.js:639 |
+| `wbRotatedBounds` | frontend/js/whiteboard-view.js:723 |
+| `wbSaveExpandedNodes` | frontend/js/whiteboard-view.js:127 |
+| `wbScheduleCardClampSync` | frontend/js/whiteboard-view.js:185 |
+| `wbScheduleCull` | frontend/js/whiteboard-view.js:460 |
+| `wbScreenToBoard` | frontend/js/whiteboard-view.js:283 |
+| `wbShowZoomLevel` | frontend/js/whiteboard-view.js:399 |
+| `wbSnap` | frontend/js/whiteboard-view.js:697 |
+| `wbSnapOn` | frontend/js/whiteboard-view.js:684 |
+| `wbStartPanShield` | frontend/js/whiteboard-view.js:331 |
+| `wbSyncCardClamps` | frontend/js/whiteboard-view.js:157 |
+| `wbSyncGridToTransform` | frontend/js/whiteboard-view.js:558 |
+| `wbTrackpadPan` | frontend/js/whiteboard-view.js:17 |
+| `wbZoomFrameWork` | frontend/js/whiteboard-view.js:355 |
+
 ### frontend/js/whiteboard-workspace.js (19)
 
 | Name | File:line |
@@ -11434,76 +11620,35 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `useWorkspace` | frontend/js/whiteboard-workspace.js:127 |
 | `workspaceRows` | frontend/js/whiteboard-workspace.js:160 |
 
-### frontend/js/whiteboard.js (66)
+### frontend/js/whiteboard.js (25)
 
 | Name | File:line |
 |---|---|
-| `addBoardToNote` | frontend/js/whiteboard.js:3956 |
-| `dragging` | frontend/js/whiteboard.js:3371 |
-| `handleWbZoom` | frontend/js/whiteboard.js:601 |
-| `highlighterBlend` | frontend/js/whiteboard.js:3976 |
-| `initWhiteboard` | frontend/js/whiteboard.js:1937 |
-| `openWhiteboardBoard` | frontend/js/whiteboard.js:3634 |
-| `pickNotesDialog` | frontend/js/whiteboard.js:3868 |
-| `renderWbGestureHints` | frontend/js/whiteboard.js:3737 |
-| `renderWhiteboard` | frontend/js/whiteboard.js:2598 |
-| `renderWhiteboardNow` | frontend/js/whiteboard.js:2572 |
-| `renderWhiteboardPart1` | frontend/js/whiteboard.js:2610 |
-| `renderWhiteboardPart2` | frontend/js/whiteboard.js:2725 |
-| `renderWhiteboardPart3` | frontend/js/whiteboard.js:2821 |
-| `renderWhiteboardPart4` | frontend/js/whiteboard.js:2963 |
-| `renderWhiteboardPart5` | frontend/js/whiteboard.js:3009 |
-| `renderWhiteboardPart6` | frontend/js/whiteboard.js:3020 |
-| `renderWhiteboardPart9` | frontend/js/whiteboard.js:3130 |
-| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:3793 |
-| `wbAlignTol` | frontend/js/whiteboard.js:987 |
-| `wbApplyZoomTransform` | frontend/js/whiteboard.js:447 |
-| `wbBoardToScreen` | frontend/js/whiteboard.js:528 |
-| `wbCancelBoardTimers` | frontend/js/whiteboard.js:3613 |
-| `wbCanvasOrigin` | frontend/js/whiteboard.js:510 |
-| `wbCanvasOriginRect` | frontend/js/whiteboard.js:478 |
-| `wbCardMoreNeeded` | frontend/js/whiteboard.js:364 |
-| `wbClearCanvasRectCache` | frontend/js/whiteboard.js:473 |
-| `wbClearGuideBoxCache` | frontend/js/whiteboard.js:1122 |
-| `wbClearSelectionOverlays` | frontend/js/whiteboard.js:255 |
-| `wbClientToBoard` | frontend/js/whiteboard.js:533 |
-| `wbCompanionHeld` | frontend/js/whiteboard.js:113 |
-| `wbCullNow` | frontend/js/whiteboard.js:741 |
-| `wbEndPanShield` | frontend/js/whiteboard.js:569 |
-| `wbFlushZoomFrame` | frontend/js/whiteboard.js:685 |
-| `wbGridType` | frontend/js/whiteboard.js:953 |
-| `wbGuideBoxes` | frontend/js/whiteboard.js:1024 |
-| `wbInvZoomRules` | frontend/js/whiteboard.js:946 |
-| `wbIsBareCanvas` | frontend/js/whiteboard.js:189 |
-| `wbLeaveFullscreen` | frontend/js/whiteboard.js:3598 |
-| `wbMarkMoving` | frontend/js/whiteboard.js:592 |
-| `wbMultiKey` | frontend/js/whiteboard.js:1407 |
-| `wbPublishInvZoom` | frontend/js/whiteboard.js:921 |
-| `wbRefreshHighlighterBlend` | frontend/js/whiteboard.js:1232 |
-| `wbRefreshRaster` | frontend/js/whiteboard.js:912 |
-| `wbRememberBoardView` | frontend/js/whiteboard.js:1509 |
-| `wbRenderPassPart1` | frontend/js/whiteboard.js:3164 |
-| `wbRenderPassPart2` | frontend/js/whiteboard.js:3309 |
-| `wbRotatedBounds` | frontend/js/whiteboard.js:995 |
-| `wbRoundedPathD` | frontend/js/whiteboard.js:1285 |
-| `wbSaveExpandedNodes` | frontend/js/whiteboard.js:311 |
-| `wbScheduleCardClampSync` | frontend/js/whiteboard.js:374 |
-| `wbScheduleCull` | frontend/js/whiteboard.js:724 |
-| `wbScreenToBoard` | frontend/js/whiteboard.js:501 |
-| `wbShapeAt` | frontend/js/whiteboard.js:1147 |
-| `wbShapePoly` | frontend/js/whiteboard.js:1148 |
-| `wbShowBoardsLanding` | frontend/js/whiteboard.js:3561 |
-| `wbShowCanvasView` | frontend/js/whiteboard.js:3548 |
-| `wbShowZoomLevel` | frontend/js/whiteboard.js:658 |
-| `wbSketchDragMove` | frontend/js/whiteboard.js:2656 |
-| `wbSnap` | frontend/js/whiteboard.js:970 |
-| `wbSnapOn` | frontend/js/whiteboard.js:957 |
-| `wbStartPanShield` | frontend/js/whiteboard.js:562 |
-| `wbSyncCardClamps` | frontend/js/whiteboard.js:341 |
-| `wbSyncGridToTransform` | frontend/js/whiteboard.js:830 |
-| `wbTrackpadPan` | frontend/js/whiteboard.js:89 |
-| `wbZoomFilter` | frontend/js/whiteboard.js:126 |
-| `wbZoomFrameWork` | frontend/js/whiteboard.js:614 |
+| `addBoardToNote` | frontend/js/whiteboard.js:1886 |
+| `dragging` | frontend/js/whiteboard.js:1301 |
+| `handleWbZoom` | frontend/js/whiteboard.js:271 |
+| `highlighterBlend` | frontend/js/whiteboard.js:1906 |
+| `openWhiteboardBoard` | frontend/js/whiteboard.js:1564 |
+| `pickNotesDialog` | frontend/js/whiteboard.js:1798 |
+| `renderWbGestureHints` | frontend/js/whiteboard.js:1667 |
+| `renderWhiteboard` | frontend/js/whiteboard.js:597 |
+| `renderWhiteboardPart1` | frontend/js/whiteboard.js:609 |
+| `renderWhiteboardPart2` | frontend/js/whiteboard.js:655 |
+| `renderWhiteboardPart3` | frontend/js/whiteboard.js:751 |
+| `renderWhiteboardPart4` | frontend/js/whiteboard.js:893 |
+| `renderWhiteboardPart5` | frontend/js/whiteboard.js:939 |
+| `renderWhiteboardPart6` | frontend/js/whiteboard.js:950 |
+| `renderWhiteboardPart9` | frontend/js/whiteboard.js:1060 |
+| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:1723 |
+| `wbCancelBoardTimers` | frontend/js/whiteboard.js:1543 |
+| `wbEndPanShield` | frontend/js/whiteboard.js:254 |
+| `wbLeaveFullscreen` | frontend/js/whiteboard.js:1528 |
+| `wbRenderPassPart1` | frontend/js/whiteboard.js:1094 |
+| `wbRenderPassPart2` | frontend/js/whiteboard.js:1239 |
+| `wbShowBoardsLanding` | frontend/js/whiteboard.js:1491 |
+| `wbShowCanvasView` | frontend/js/whiteboard.js:1478 |
+| `wbSketchDragMove` | frontend/js/whiteboard.js:528 |
+| `wbZoomFilter` | frontend/js/whiteboard.js:77 |
 
 ### frontend/js/wiki-peek.js (1)
 

@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 from tessellate.core import extras
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, with_pieces, MOVED_OUT
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -18,7 +18,7 @@ HTML = index_html_text()
 
 
 def _read(name: str) -> str:
-    return (JS / name).read_text(encoding="utf-8")
+    return with_pieces(name) if name in MOVED_OUT else (JS / name).read_text(encoding="utf-8")
 
 
 def test_every_remaining_feature_mounts_its_notice() -> None:
