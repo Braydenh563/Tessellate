@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import address, composer_retry, fact_check, composer, composer_social, composer_unplaced, note_language, composer_aware, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_tone, composer_web, composer_lists, find_it, glossary, list_pool, note_rank, note_recency, personal, verdicts, vocative
 from tessellate.ai import ask_chips, composer_dialogue, composer_empty, composer_intent, composer_links, composer_smalltalk, composer_talk
-from tessellate.ai import cite_marks, consent, recognise, timetravel
+from tessellate.ai import cite_marks, composer_story, consent, recognise, timetravel
 from tessellate.ai import (
     acts,
     context,
@@ -1935,9 +1935,16 @@ def _ground_final(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
     return grounding, {
         "type": "grounding",
         "sentences": grounding,
-        "support": grounding_support(t.answer_text, grounding),
+        "support": {**grounding_support(t.answer_text, grounding), **_thread_chips(candidates, grounding)},
         **({"checks": t.model_checks["findings"]} if t.model_checks else {}),
     }
+
+
+def _thread_chips(candidates: list[dict], grounding: list[dict]) -> dict:
+    """The cited notes' threads for the Matching records column, as the composer's overview sends them (L-chat-277)."""
+    cited = {row["note_id"] for row in grounding}
+    threads = composer_story.threads_of(candidates, cited)
+    return {"threads": threads} if threads else {}
 
 
 def _unsaid_greeting(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:

@@ -210,8 +210,8 @@ survive its archiving; the numbering is that file's.
    ever called once, at load, against the whole document today; no
    dynamic render anywhere in the app calls it a second time yet), which
    is a real behaviour change worth its own render-path regression check
-   rather than a same-session, same-commit add. The second pass is built:
-   countjs 1+1 to 0 (HISTORY.md, briefs-1011, 2026-10-11).
+   rather than a same-session, same-commit add. Left inline. Both strings are gone from the JS (grep, 2026-11-29),
+   so `countjs.py` has nothing left to report and no future pass is owed.
 
 7. **The desk frames bake one arrangement per pose, the app's first
    authored row (L-ui-modernisation-57, judge rung, 2026-11-14):** each
@@ -914,7 +914,6 @@ inside a 4,000px section.
 
 ## Placed from the owner's list, 2026-10-10
 
-
 Entries are the owner's words, then the recommendation. Bugs come first, then design requests.
 
 ### Bugs
@@ -1279,7 +1278,7 @@ Rows: T3 (learnaudit); T1, T2 and T4 are built (HISTORY.md, "Moved from the plan
 
 ## Placed from INBOX, 2026-11-04 (1657, what the two lag rounds left)
 
-- **1657 left.** At 4x CPU on the dashboard with Atlas walking: the tail beat is 1.85 to 2.2 ms a call (target under 1 ms, or the sway as a group transform on the compositor); the buddy arrival (`nameMarkBuddyArrive`, avatars.js, 216 ms) and shell-reminders.js (156 ms) are the first layout flush after other boot code dirtied the page, so the fix is to find the writer, not the reader; keydown max 136 ms over 22 keys (the owner's 1848 ms did not reproduce). Check: the same measures from `/tmp/lagw/lag.js` (copy it into `scratchpad/ui-sweeps/` first) with each under its target.
+- **1657 (re-measured 2026-11-29, 4x CDP throttle, Atlas out and `nmb-walking`, 1280 wide; closed except the native cost).** The buddy arrival (`nameMarkBuddyArrive`) no longer exists; shell-reminders.js is 5 ms of forced layout in a ResizeObserver (was 156 ms); keydown max is 79 ms over 22 keys (was 136). **The tail beat meets its target:** an 8 s CPU profile at 4x (Profiler, 200 us) puts every tail function together (`atlasTailFrame` 18, `atlasTailDraw` 17, stem, num, follow, bend) at 64 ms, about 0.35 ms a beat at the 23 frames a second the page drew (was 1.85 to 2.2). What is left is native: the same profile is 88 % `(program)` (style, layout, paint), and the page draws 22.9 fps with Atlas out against 31.9 with no buddy at 4x (60 fps both at 1x). That cost is tracked on L-world-class-390 and L-world-class-391, not here. Tab-change frames at 4x: Notes 75, Library 118, Chat 136, Dashboard 110 ms, mostly unattributed style and layout (the 3.5 MB sheet row).
 
 ## Placed from INBOX, 2026-11-09 (what 1698 left)
 
@@ -1317,7 +1316,6 @@ Rows: T3 (learnaudit); T1, T2 and T4 are built (HISTORY.md, "Moved from the plan
 1719. Built: (a) throw past the top (throwtop-1109, w15-1111), (b) the life-1109 design pass and its ranked list (life2-1109, e3-1111; media is L-chat-4), (c) the composer audit round (fable-composer-1110, fable-composer2-1110); L-ui-modernisation-58 closed 2026-11-14. Moved to HISTORY.md ("Moved from the plans, 2026-11-14 (companion life 1719)").
 1721. Built or placed: (a) to (c) built (test_overlay_deskfix_1110), the corner loop is B66, (d) and (e) design pass measured (L-ui-modernisation-59 closed 2026-11-14), builds on L-ui-modernisation-99 (activity variety) and 100 (lower-body and ribbon sway). Moved to HISTORY.md ("Moved from the plans, 2026-11-14 (companion life 1719)").
 1712. **Owner, 2026-11-09 (screenshot under a chat answer: six numbered rows, "1 Why did the student eat his homework? Because the...", "2 something lol something -> found it during school a...", "3 Leafeon Pokemon image test WallpaperEngineOverri..." with a picture, "4 Girl with bell ..." with a picture, "5 Gary The Moss Monster :D ..." with a sketch, "6 What my notes currently leave out, however, is the c..."; the rows with a picture run about 300 px further right than the others; then Next: "What else do my notes say about university?", "Open ...")):** "why do some of these extend so far to the right??". Not yet traced: `.chat-sources-grid` (02-chat-graph.css:4381) gives equal columns, so the rows drawn may be another list (answer-kit.js); measure the live DOM first. **Not reproduced (uifix-1109, 2026-11-09).** Measured with 6 notes holding wide pictures (attached and embedded, 1600x900 and 6000x1200) among plain ones, 1100 to 1920 px: the Chat tab's Sources grid draws equal cards (550 px at 1100, 393 px two-up at 1440, 274 px four-up at 1920), the popup agent's Sources list (`cmdSourceRow`, numbered 1 to 6, then Show N more) equal 399 px rows, the Ask tab's records equal 530 px; none draws a picture in a numbered row, so the owner's list is still unfound. Next: ask for the window width and whether it was the popup agent, the Chat tab or the Ask tab. Composer spoke 2026-11-11: no composer or engine cause (the rows are the Sources grid, a frontend layout); still needs the window width and the tab from the owner to reproduce.
-
 
 ### Decisions made: Q34, the desktop pet outside the window (owner go, LEDGER.md:24, 2026-11-11)
 

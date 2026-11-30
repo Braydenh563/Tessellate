@@ -1,5 +1,5 @@
 - [ ] **L-chat-276** `chat` partly, M: Show a before-and-after comparison for every agent edit, accepted as a suggestion in chat and documents. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: the confirm card exists for destructive changes; no before-and-after comparison per edit. Verify in code first.
-- [ ] **L-chat-277** `chat` partly, M: Choose the model by task complexity, not only by caller. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: routing is by caller. Verify in code first.
+- [ ] **L-chat-280** `chat` partly, M: Choose the model by task complexity, not only by caller. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: routing is by caller. Verify in code first.
 # LEDGER: every open item outside the plans and BACKLOG
 
 The one place for open work (INBOX 1784). Plans hold their own open phases and design; BACKLOG holds the not-now list; everything else open is a row here. An agent or session that finds new open work appends a row to its plan's section (next free L number, plan tag, status, size, source, evidence); a row built is ticked and moved to HISTORY at that step boundary (`tests/test_ledger.py`).
@@ -15,11 +15,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 11 | 0 | 0 | 0 | 11 |
+| ui-modernisation | 0 | 12 | 0 | 0 | 0 | 12 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 130 | 169 | 55 | 0 | 69 | 354 |
+| world-class | 130 | 170 | 54 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 180 | 58 | 0 | 70 | 368 |
+| all | 130 | 182 | 57 | 0 | 70 | 369 |
 
 ## graph
 
@@ -47,6 +47,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-230** `ui-modernisation` open, L: 13a layers: compress the local families (board, graph card, sidebar, doc dock list) to -1..2, one component per commit with the stacking sweep. From L-ui-modernisation-224 (B1). Evidence: tests/test_style_scale.py LOCAL_LAYERS, 32 entries: board chrome 5 to 30 and 100, graph card 5, 6 and 80, sidebar 20 and 100, doc dock list 5
 - [ ] **L-ui-modernisation-231** `ui-modernisation` open, S: 13a layers: a sheet or escaped menu opened from a dialog ties the lightbox (was one under it). From L-ui-modernisation-224 (B1). Evidence: phone-shell.js:1443 gives a sheet opened from a dialog (old 1010) layer+1 = old 1011; the five-wide windows put the lightbox at sheet+2, so the sheet now ties it (menus.js:1075 and autocorrect.js:295 add +1 the same way)
 - [ ] **L-ui-modernisation-232** `ui-modernisation` open, S: 13a layers: fold the dock list and sub-tab literals 19 and 20 once the board chrome is compressed. From L-ui-modernisation-224 (B1). Evidence: stacking sweep found the board's literals 20 (wb-topbar), 22, 23, 25 and 10 interleaved with the dock band 19 to 40 in the root context; the dock band folds only from 30 (dock 31), and 19 and 20 stay literal (tests/test_style_scale.py LOCAL_LAYERS, three entries). Fold them with the board chrome in the board family row 230
+- [ ] **L-ui-modernisation-250** `ui-modernisation` open, S: Add a buddy option to the ui-sweeps boot so the 4x lag probes draw Atlas. From worker report 2026-11-29, 4x lag harness. Evidence: scratchpad lag4x.js and tail4x.js build no buddy below 1280 wide (#nm-buddy absent), so a 4x probe at a phone or 800 wide measures the page without Atlas; the profile needs a 1280x800 viewport and prefs avatar-buddy atlas set directly. Fold into scratchpad/ui-sweeps/lib.js boot (a buddy option) or a lag.js sweep
 
 ## timeline
 
@@ -227,7 +228,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L683** `world-class` partly, M: D4 --durations=0 needs one CI run (hardware-only CI); D3 slow tests true-deferred. From ledger-1112 O28.
 - [ ] **L684** `world-class` partly, M: D12 (500-note hover p50 83 ms) and D14 (redraw only while moving) owner-call tracked in plans. From ledger-1112 O30.
 - [ ] **L685** `world-class` partly, M: D18 server-side trim needs an owner call (O32: container writer, keep raw audio); boot CSS measured per sheet (`bootcsscov.js`): `nm-buddy`/`nm-atlas` moves are a cascade-order design call; sweeps `toursteps.js`, `tourdim.js`, `tour.js` read tour globals now inside tour.js's IIFE and stop on ReferenceError (walk the tour with `openTour()`). From ledger-1112 X16.
-- [ ] **L686** `world-class` partly, M: Finish INBOX 1748: one optional-package notice recipe for every package (dismissable, back after an uninstall), Q10, Q11 (30 s cache reset on the model coming up), Q25 first-run calibration step, row 22 drafts pick-up. From INBOX 1748. Evidence: Verify each part in code first; built parts move to HISTORY
 - [ ] **L687** `world-class` partly, L: MCP: add HTTP transport and restricted token/URL setup, drop embedder load at startup, decide trust model. From OPEN.md:723; OPEN.md:1007; INBOX.md:904 B52. Evidence: Resources and prompts built (mcp_server.py:28-30,173); embedder load and stdio-only not confirmed changed
 - [ ] **L688** `world-class` partly, L: Finish the rest of the architecture audit (ARCH-04/13/16/22/10/25). From OPEN.md:1936; OPEN.md:3255. Evidence: HISTORY.md:46642 notes list follows X-Next-Cursor; other items unverified
 - [ ] **L689** `world-class` partly, L: Make filing against a never-answering model non-serial for a 20-note burst. From OPEN.md:1715. Evidence: Commit c26b090b4/902ffcbcc: late answer replaces stand-in, wait is a preference; serial burst of 20 not shown fixed
@@ -276,6 +276,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-392** `world-class` open, M: The Library, Documents and Media selection bars still have only Open, Restore and Delete: no tag, category or property for what they hold (decision 65's 'every list'). From L-world-class-128, 2026-11-14. Evidence: index.html #library-selectbar, #library-docs-selectbar, #library-media-selectbar; the Notes and Timeline bars share fillBatchMore (skills.js), which has Set a property since L-world-class-128
 - [ ] **L-world-class-393** `world-class` open, M: Documents and Media selection bars: a document and a file carry no tags, category or properties (no column on `Document` or the file table), so decision 65's 'every list' needs those fields before their bars can set them; the Library bar sets all three for the notes ticked since L-world-class-392. From L-world-class-392, 2026-11-14. Evidence: database.py:1744 (Document: title, content, file_type, no tags); index.html #library-docs-selectbar, #library-media-selectbar
 - [ ] **L-world-class-394** `world-class` open, S: On a 360x740 phone, opening Settings with no meaning-search model shows the 'Search by meaning needs a one-time download of about 130 MB' toast at 341x173px (top 503, bottom 676), still up after 10 s, over the lower quarter of every section until dismissed. From L-world-class-177, 2026-11-14. Evidence: scratchpad/ui-sweeps/settings-phone-177.js before its toast removal line; 0 bad with the toast gone
+- [ ] **L-world-class-771** `world-class` open, M: Atlas costs 9 frames a second at 4x in native style and paint, not script. From UI_MODERNISATION_PLAN 1657, 4x profile 2026-11-29. Evidence: Atlas out and walking at 4x: page draws 22.9 fps (31.9 with no buddy, 60 at 1x), 88 percent of an 8 s CPU profile is (program) native style, layout and paint; every Atlas JS function together is under 3 percent. Reproduce: 1280 wide, prefs avatar-buddy atlas, CDP Profiler at 4x (scratchpad prof.js pattern)
 
 ## general
 
