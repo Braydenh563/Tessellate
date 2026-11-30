@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 3 | 0 | 0 | 0 | 3 |
-| ui-modernisation | 96 | 112 | 3 | 0 | 17 | 211 |
+| ui-modernisation | 96 | 111 | 3 | 0 | 17 | 210 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 173 | 54 | 1 | 69 | 357 |
 | general | 0 | 18 | 0 | 0 | 5 | 18 |
-| all | 226 | 306 | 57 | 1 | 91 | 589 |
+| all | 226 | 305 | 57 | 1 | 91 | 588 |
 
 ## graph
 
@@ -149,7 +149,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-22** `ui-modernisation` open, S: Give the desk companion menu feedback, greyed rows, a snooze countdown and a resize cursor. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1308. Evidence: Open line in the plan's prose a session could miss. The g3-size-1107 leftovers it points to have no row: figure_do refusal has no feedback, 'Sit on a window' is not greyed, the snooze has no countdown, and the resize cursor is missing.
 - [ ] **L-ui-modernisation-26** `ui-modernisation` open, M: Run the usability and IA trust read the owner asked for (INBOX 266 ask 1): the small broken, unreliable or missing things, listed per surface. From docs/roadmap/HISTORY.md arch.md row, INBOX 266 (1). Evidence: INBOX 266 ask 1 (usability and information-architecture gaps that cost trust) is the only part of 266 left; 13.2 is per surface, no list of the small broken, unreliable or missing things; owner Phase 13c with deep-audit
 - [ ] **L-ui-modernisation-27** `ui-modernisation` open, M: Close 13a's remaining ratcheted counts (decisions 9, 10, 12, 13, 16, 17). From UI_MODERNISATION_PLAN.md 13.3 recount 2026-11-22, L533. Evidence: gate13.js: tokens 417 (target under 200), literal z-index above 2 115, colour literals outside the two files 153, !important 86, hand-written outer drops 6, 50% circles 6 selectors in CIRCLES_LEFT; each at its ratchet
-- [ ] **L-ui-modernisation-28** `ui-modernisation` open, S: Add a buddy option to the ui-sweeps boot so the 4x lag probes draw Atlas. From worker report 2026-11-29, 4x lag harness. Evidence: scratchpad lag4x.js and tail4x.js build no buddy below 1280 wide (#nm-buddy absent), so a 4x probe at a phone or 800 wide measures the page without Atlas; the profile needs a 1280x800 viewport and prefs avatar-buddy atlas set directly. Fold into scratchpad/ui-sweeps/lib.js boot (a buddy option) or a lag.js sweep
 
 ## timeline
 

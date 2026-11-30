@@ -83,6 +83,7 @@ async function boot(opts={}) {
   //: layout width). Headless Chromium hides them by default, which is the
   //: one difference between a sweep and the owner's desktop window that no
   //: viewport or scale setting reproduces (INBOX 397).
+  //: `opts.buddy` picks the companion after boot (see the end of this function).
   //: `opts.args` are extra Chromium flags (the captions sweep's fake
   //: microphone: --use-fake-device-for-media-stream and a WAV to play).
   const browser = await chromium.launch({
@@ -294,6 +295,14 @@ async function boot(opts={}) {
     await page.waitForTimeout(500);
   }
   //: `signIn` says which way it came in: 'lock' or 'app' (sign-in off).
+  //: `opts.buddy` ('atlas', 'me' ...) picks the companion once the page is up (L-ui-modernisation-28): a lag
+  //: probe that boots without it measures the page without Atlas. The worker report said no buddy is built
+  //: below 1280 wide, so a narrower viewport is told so and `#nm-buddy` is checked, not assumed.
+  if (opts.buddy) {
+    await setBuddy(page, opts.buddy);
+    const wide = (opts.viewport || {width: 1440}).width;
+    if (wide < 1280 && !(await page.$('#nm-buddy'))) console.log(`BUDDY-ABSENT: ${opts.buddy} is chosen but no #nm-buddy at ${wide} wide (the app builds it from 1280)`);
+  }
   return {browser, ctx, page, OUT, signIn: way};
 }
 // Open the Library on its Boards & maps sub-tab and wait until the board code
