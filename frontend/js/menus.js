@@ -1410,6 +1410,7 @@ function buildMenuGroupButton(label, subItems) {
   let openedByHoverAt = 0;
   const groupWrap = document.createElement("div");
   groupWrap.className = "menu-group";
+  groupWrap.setAttribute("role", "none");
 
   const trigger = document.createElement("button");
   trigger.setAttribute("role", "menuitem");
