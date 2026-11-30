@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 3 | 0 | 0 | 0 | 3 |
-| ui-modernisation | 96 | 113 | 4 | 0 | 0 | 213 |
+| ui-modernisation | 96 | 109 | 4 | 0 | 0 | 209 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 173 | 54 | 1 | 0 | 357 |
 | general | 0 | 12 | 4 | 0 | 0 | 16 |
-| all | 226 | 301 | 62 | 1 | 0 | 589 |
+| all | 226 | 297 | 62 | 1 | 0 | 585 |
 
 ## graph
 
@@ -147,11 +147,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-19** `ui-modernisation` open, M: Finish the Appearance panel leftovers: deep links, door, search, peek. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1262. Evidence: Open line in the plan's prose a session could miss. The deleted list holds six untracked leftovers: deep links while popped out, a visible theme-button door, Settings search while popped out, peek dimming, panel height, a committed sweep.
 - [ ] **L-ui-modernisation-20** `ui-modernisation` open, M: Apply cheaper-equivalent passes to microbes, aurora and mycelium art. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1264. Evidence: Open line in the plan's prose a session could miss. L460 covers contrast only. The microbes, aurora and mycelium cheaper-equivalent changes are untracked.
 - [ ] **L-ui-modernisation-22** `ui-modernisation` open, S: Give the desk companion menu feedback, greyed rows, a snooze countdown and a resize cursor. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1308. Evidence: Open line in the plan's prose a session could miss. The g3-size-1107 leftovers it points to have no row: figure_do refusal has no feedback, 'Sit on a window' is not greyed, the snooze has no countdown, and the resize cursor is missing.
-- [ ] **L-ui-modernisation-27** `ui-modernisation` partly, M: Close 13a's remaining ratcheted counts (decisions 9, 10, 12, 13, 16, 17). From UI_MODERNISATION_PLAN.md 13.3 recount 2026-11-22, L533. Evidence: gate13.js: tokens 417 (target under 200), literal z-index above 2 115, colour literals outside the two files 153, !important 86, hand-written outer drops 6, 50% circles 6 selectors in CIRCLES_LEFT; each at its ratchet Built 2026-11-30: circles 6 to 1 (the agent-step and category dots, square boxes, now var(--radius-pill); CIRCLES_LEFT keeps .wb-tool-group button; the three chip dots named in PILL_CONTROLS). Still open: tokens 417, z-index 115, colour literals 153, !important, outer drops; each is a many-file sweep, one family per commit.
-- [ ] **L-ui-modernisation-31** `ui-modernisation` open, M: Ctrl+K and Ctrl+P are two searches with no stated difference; label or merge. From L-ui-modernisation-26 trust read 2026-11-30. Evidence: #palette-overlay (Ctrl+K, Everywhere) and #finder-overlay (Ctrl+P, Find anything) are two overlapping searches
-- [ ] **L-ui-modernisation-32** `ui-modernisation` open, S: Palette ordering: commands and notes rank inconsistently for the same kind of query. From L-ui-modernisation-26 trust read 2026-11-30. Evidence: 'graph' and 'reminder' return note rows before Go to Graph / Go to Reminders; 'timeline' returns the command first
-- [ ] **L-ui-modernisation-33** `ui-modernisation` open, S: Phone notes list: three controls under 44px. From L-ui-modernisation-26 trust read 2026-11-30. Evidence: 390x844 notes list: More actions 44x32, link actions 44x24, '+4 more links' 95x26
-- [ ] **L-ui-modernisation-35** `ui-modernisation` open, S: Chat with no model: the answer should say it is a list of matching notes. From L-ui-modernisation-26 trust read 2026-11-30. Evidence: Without a model a question returns matching notes (Work note 10, 20, 30, 40) with no line saying so; only a toast explains
+- [ ] **L-ui-modernisation-27** `ui-modernisation` partly, M: Close 13a's remaining ratcheted counts (decisions 9, 10, 12, 13, 16, 17). From UI_MODERNISATION_PLAN.md 13.3 recount 2026-11-22, L533. Evidence: gate13.js: tokens 417 (target under 200), literal z-index above 2 115, colour literals outside the two files 153, !important 86, hand-written outer drops 6, 50% circles 6 selectors in CIRCLES_LEFT; each at its ratchet Built 2026-11-30: circles 6 to 1 (the agent-step and category dots, square boxes, now var(--radius-pill); CIRCLES_LEFT keeps .wb-tool-group button; the three chip dots named in PILL_CONTROLS). Built 2026-11-30 (PR 301): hand-written outer drops 7 to 6 (the lightbox takes var(--shadow-lg); DROP_SHADOWS_LEFT 6). The six left are glows or edges no shadow token draws (tour halo, two scroll edges, sticky page curl, map glow, laser glow); a new token is blocked by the token ratchet (417). Still open: tokens 417, z-index 115, colour literals 153, !important 86; each is a many-file sweep, one family per commit.
 
 ## timeline
 

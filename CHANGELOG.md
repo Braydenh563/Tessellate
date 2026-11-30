@@ -6,6 +6,10 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- The command palette and Find anything each say in their help what the other is for (Ctrl+K: commands and places; Ctrl+P: what you keep, with filters), and the Guide says the same.
+- The image lightbox takes the shared large shadow token; six hand-written drops are left.
+- Search: a word that names a place in full (graph, reminder, reminders, timeline) puts Go to that place first, in the palette (Go to Reminders was below six chat acts) and in Find anything (under a Go to heading, above the matching notes; was second).
+- Notes on a phone: a link pill's menu button and "+N more links" take a 44px finger target (34 and 26 before, measured with elementFromPoint at 390x844); the facts row keeps clear of the links under a coarse pointer.
 - Search: a finder action row no longer repeats "an action in the app" under its name.
 - Ledger: the trust read of every surface (L-ui-modernisation-26) is filed as eight small rows.
 - Graph: a hub with no free place under, over or beside its dot is named on a ring a little further out instead of being left off (the dense fit names 3 of the top 10, was 1).
