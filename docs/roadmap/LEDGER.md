@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 3 | 0 | 0 | 0 | 3 |
 | ui-modernisation | 96 | 112 | 3 | 0 | 17 | 211 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 130 | 172 | 54 | 1 | 69 | 356 |
+| world-class | 130 | 176 | 54 | 1 | 69 | 360 |
 | general | 0 | 2 | 0 | 0 | 5 | 2 |
-| all | 226 | 289 | 57 | 1 | 91 | 572 |
+| all | 226 | 293 | 57 | 1 | 91 | 576 |
 
 ## graph
 
@@ -381,6 +381,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-771** `world-class` open, M: Atlas costs 9 frames a second at 4x in native style and paint, not script. From UI_MODERNISATION_PLAN 1657, 4x profile 2026-11-29. Evidence: Atlas out and walking at 4x: page draws 22.9 fps (31.9 with no buddy, 60 at 1x), 88 percent of an 8 s CPU profile is (program) native style, layout and paint; every Atlas JS function together is under 3 percent. Reproduce: 1280 wide, prefs avatar-buddy atlas, CDP Profiler at 4x (scratchpad prof.js pattern)
 - [ ] **L-world-class-875** `world-class` open, S: Settings flow: the Echo cancellation switch does not go back in CI (deepflows shard 7, 390 dark). From closing-general, deepflows SHARD=7 settings @390 dark (CI 8e795ea9). Evidence: General Echo cancellation reads false after put-back; stored micEcho 0; CI write log shows micNoise=1 then micGain=1 with no micEcho=1 between. Only writer is meetings.js micControlsInto change handler (media.js reads). Not reproduced locally in 3 runs under 4 CPU hogs. 2dd78f7c logs put-back presses and a full 'stuck, in full' info line; read the next red, fix with a pinning test.
 - [ ] **L-world-class-772** `world-class` open, S: Overlay runner test: wait for the pressed state timed out once on CI (3.11 leg 1). From CI 2026-11-29, #285 head 3dc6ee1d. Evidence: Tests 3.11 leg 1, job 141432313299: tests/test_overlay_runner.py::test_a_drop_in_mid_air_falls_with_ticks_to_the_floor failed at the assert wait_for(lambda: r.engine.state == 'pressed') (2 s wait, line 289): 'assert False where False = wait_for(...)'. Passed on 3.13 for the same head; the branch had no overlay diff. Not reproduced: 30 runs alone and 32 runs of the file in four parallel loops under gate load, all green (Pillow installed for it; without PIL the file skips). Suspect a CPU-starved 2 s message wait when a worker still holds another test's runner threads (same cause as the learning_large_l133 process_time fix); if it recurs, time the wait on thread_time or raise the wait only with a measured cause
+- [ ] **L-world-class-879** `world-class` open, S: Settings nav: the last section button's focus ring is cut 1.1px at the scroll end despite padding-block: var(--ring-room). From wrapzoom-settings L-world-class-871. Evidence: frontend/css/01-forms-settings.css:3423 .modal-nav; About button focus ring cut 1.1px at the bottom of the scrolled nav, set:privacy, 2 viewports
+- [ ] **L-world-class-876** `world-class` open, S: Personas voice paragraph: the inline ? help button can wrap to a line of its own. From wrapzoom-settings L-world-class-871. Evidence: frontend/index.html:11473 p.muted > button.graph-help-toggle; the ? stands alone on the last line (gap -581, dy 26.4) at 960x540@2, set:personas
+- [ ] **L-world-class-877** `world-class` open, S: Desktop companion row: a 44px ? beside a three-line label sits 11px off the last line. From wrapzoom-settings L-world-class-871. Evidence: frontend/index.html:12856 label#desktop-companion-row .setting-hint-row; 3-line label, the 44px ? centred 11.1px off the last line at 960x540@2
+- [ ] **L-world-class-878** `world-class` open, S: Help topics summary is clipped 1.2px at the bottom of the Settings modal body. From wrapzoom-settings L-world-class-871. Evidence: #help-topics > .help-accordion summary 'Dates and recent notes in answers' cut 1.2px at the modal-body bottom, set:help@6, 768 wide
 
 ## general
 
