@@ -1354,21 +1354,35 @@ poses, `--glide-*`), or values the literal ratchets keep out of the rules. Lints
 
 ### Layers: no new literal (decision 12)
 
-The decision's scale (`--layer-raised` 2, `--layer-sticky` 10, `--layer-dock`
-20, `--layer-popover` 40, `--layer-sheet` 50, `--layer-modal` 60,
-`--layer-toast` 70, `--layer-lock` 80) is not substituted yet: 115 literal
-z-indexes above 2 hold 49 distinct values from 3 to 100000, about thirty of
-them global layers, and folding them into eight changes what stacks over
-what (the lock screen is 50 today, under the toasts). The order map is in
-LEDGER.md (git history: grammar57-1011.md); until it lands the count only falls.
-Lint: `test_no_new_literal_layer` (`Z_LITERALS_LEFT`).
+One scale, declared only in `00-tokens-shell.css :root`: `--layer-raised` 2
+and five bases (`--layer-dock` 31, `--layer-bar` 36, `--layer-panel` 42,
+`--layer-sheet` 52, `--layer-over-modal` 60), each serving a window of up to
+five of the root stacking context's old values (30 up to 1042) at an offset of
+-2 to +2, so the order of every pair is kept; the dock and sub-tab literals 19
+and 20 stay below the dock base because the board's 20 to 25 interleave with
+the chrome (a sweep found the flips, so they were not folded) (stage B1; the window table is the comment in
+the token block). A component writes `var(--layer-*)` or
+`calc(var(--layer-*) +/- 1|2)`, never a number above 2; an offset above 2 is a
+new base in the token block, and `tests/_layers.py` (`resolve_z`, `z_in`)
+turns a layer into its number for an order test. `toast` 70 and `lock` 80 are
+stage B2's, added in the commit that reads them. 33 literals above 2 are left (the board's chrome is four levels, 1 to raised + 2, ties settled by document order),
+each named in `LOCAL_LAYERS` (the board's chrome and objects, the graph card
+and the sidebar rank their own siblings inside one context, so a root token
+means nothing there) or `B2_PENDING` (the 1045 to 3100 band, one deliberate
+change each); the count only falls. Lints: `test_no_new_literal_layer` (a
+literal outside both lists fails, and so does a stale entry),
+`test_no_integer_layer_hides_in_a_custom_property`,
+`test_no_new_literal_layer_in_script`, `test_layer_tokens_live_in_the_token_block`.
 
 ### Shadows are the elevation tokens and the focus ring (decision 13)
 
 An outer, blurred shadow is `--shadow-sm`, `--shadow-md` (`--glass-shadow`)
 or `--shadow-lg`; an inset edge or a spread-only ring is not elevation and is
-not counted. 19 hand-written drop shadows are left, each a different blur
-that a token would visibly change; they only fall. Lint:
+not counted. 3 hand-written drop shadows are left (`.lightbox img`, the
+board's drawn glow, the laser dot), each a different blur that a token would
+visibly change; a scroll-edge fall-off, the tour spot glow and a reversed
+hairline are `--shadow-scroll-edge`, `--shadow-spot-glow`, `--shadow-hair-up`.
+They only fall. Lint:
 `test_a_drop_shadow_is_an_elevation_token` (`DROP_SHADOWS_LEFT`).
 
 ### `!important` only falls (decision 16)
@@ -1376,7 +1390,9 @@ that a token would visibly change; they only fall. Lint:
 171 at the design review, 128 when Brief 57 measured: most are the motion
 switches overriding every element's own animation, print, and the
 companion's states. Each goes by specificity; none is added. Lint:
-`test_important_only_falls` (`IMPORTANT_LEFT`).
+`test_important_only_falls` (`IMPORTANT_LEFT`, now 13). A switch or a script-set inline override is named
+in `IMPORTANT_ALLOWED` (tests/test_style_scale.py) with its reason and count; a new one
+must either win by specificity or be named there, and a stale entry fails.
 
 ## Density, hover and WCAG 2.2: the ten rules taken (Phase 12, 2026-10-10)
 

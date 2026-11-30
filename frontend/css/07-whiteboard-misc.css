@@ -480,7 +480,7 @@ textarea.drag-over {
   bottom: var(--space-8);
   left: var(--space-8);
   width: min(24rem, calc(100vw - var(--space-8) * 2));
-  z-index: 1000;
+  z-index: var(--layer-sheet);
   padding: var(--space-4);
   box-shadow: var(--shadow-md);
   animation: slide-up var(--ui-slow) ease-out;
@@ -2144,7 +2144,7 @@ body.scroll-top-visible .skills-split > .tab-main {
   position: absolute;
   top: calc(100% + var(--space-3));
   left: 0;
-  z-index: 60;
+  z-index: var(--layer-panel);
   /* Wide enough that a name never sits against the edge, and wide enough that
      the row's trailing edit/delete buttons do not crowd it. Reported: popup
      text with no gap from the edge. */
@@ -4718,7 +4718,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
    surface as the overview and the gesture strip rather than a fourth one. */
 .wb-map-focus {
   position: absolute;
-  z-index: 6;
+  z-index: 2;
   /* **Below the top bar, not under it.** Measured the hard way: at
      `top: var(--space-4)` this bar rendered inside `#wb-topbar`'s box, and the
      sweep's click on its own + button was refused for four minutes with
@@ -4748,7 +4748,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 }
 .wb-map-legend {
   position: absolute;
-  z-index: 6;
+  z-index: 2;
   /* Clear of the tool row, which is what `.wb-gestures` does and for the
      reason recorded there: the row wraps to two or three lines on a narrow
      board, so a constant puts a panel straight back underneath it. */
@@ -4766,7 +4766,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
    canvas has nothing else on it, and this is the only thing to do next. */
 .wb-map-empty {
   position: absolute;
-  z-index: 6;
+  z-index: 2;
   top: 50%;
   /* Centred by an auto margin between two anchored edges, not by `left: 50%`
      and a translate: an absolutely positioned box with only `left` set gets
@@ -4791,7 +4791,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 }
 .wb-map-templates {
   position: absolute;
-  z-index: 6;
+  z-index: 2;
   /* Same clearance as the focus bar above, and for the same reason. The two
      never show at once: `wbSyncMapTemplates` withdraws the offer while focus
      is on. */
@@ -6310,7 +6310,7 @@ button.connection-row:is(:hover, :focus-visible) {
    room and above it when there is not. */
 .ocr-region-popover {
   position: absolute;
-  z-index: 3;
+  z-index: calc(var(--layer-raised) + 1);
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -6373,7 +6373,7 @@ button.connection-row:is(:hover, :focus-visible) {
      menu is open, the menu is the thing being driven by the keyboard and must
      win. There are no z-index tokens in this stylesheet, every layer here is
      a literal, and inventing a token for one rule would be the odd one out. */
-  z-index: 59;
+  z-index: calc(var(--layer-panel) - 1);
   display: flex;
   align-items: center;
   gap: var(--space-1);
@@ -6475,7 +6475,7 @@ button.connection-row:is(:hover, :focus-visible) {
      step, always, whatever the row is doing. */
   bottom: calc(0.5rem + var(--wb-h-tools) + var(--space-4));
   transform: translateX(-50%);
-  z-index: 5;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -6536,7 +6536,7 @@ button.connection-row:is(:hover, :focus-visible) {
 #tab-documents.doc-focus {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: var(--layer-sheet);
   width: 100vw;
   height: 100vh;
   height: 100dvh;
@@ -6784,7 +6784,7 @@ button.connection-row:is(:hover, :focus-visible) {
      panel is draggable and a popover chasing it off-screen is worse than one
      that stays where overviews are looked for. */
   right: 1rem;
-  z-index: 6;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -6830,7 +6830,7 @@ button.connection-row:is(:hover, :focus-visible) {
   transform: translateX(-50%);
   /* Over the Format panel's 25, measured with elementFromPoint: at 1000px the
      panel covered the bar's right 40px, at 700px 280px (the Replace row). */
-  z-index: 26;
+  z-index: calc(var(--layer-raised) + 2);
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -6873,7 +6873,7 @@ button.connection-row:is(:hover, :focus-visible) {
    is the wrong promise for something you type a sentence into. */
 .inline-ai {
   position: fixed;
-  z-index: 61;
+  z-index: calc(var(--layer-panel) + 1);
   width: min(30rem, calc(100vw - 2 * var(--space-3)));
   display: flex;
   flex-direction: column;
@@ -7033,7 +7033,7 @@ button.connection-row:is(:hover, :focus-visible) {
   top: 0.5rem;
   left: 0.5rem;
   right: 0.5rem;
-  z-index: 20;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -7051,16 +7051,18 @@ button.connection-row:is(:hover, :focus-visible) {
    of dropdown menus"). The menus are inside this bar, and the bar's blurred
    background makes it a stacking context of its own, so a menu's `z-index:
    30` only ranks it among the bar's own children: against the topic's bar
-   (`.wb-map-strip`) and the selection bar (`.wb-context`), both 22 and both
-   siblings of this one, the whole bar at 20 loses. Measured with
-   `elementFromPoint` over the View menu: the topic's bar answered 68 of 77
-   points. Lifting the bar only while one of its menus is open keeps the
-   rest of the time exactly as it was, so a topic selected under the top edge
-   still has its bar. 24 is above those two and the radial ring (23), and
-   under the panels that start at 25; there are no z-index tokens in this stylesheet,
-   every layer is a literal (see `.selection-bar`). */
+   (`.wb-map-strip`) and the selection bar (`.wb-context`), siblings of this
+   one and above it, the whole bar loses. Measured with `elementFromPoint`
+   over the View menu: the topic's bar answered 68 of 77 points. Lifting the
+   bar only while one of its menus is open keeps the rest of the time exactly
+   as it was, so a topic selected under the top edge still has its bar.
+   The board view is one stacking context with four levels
+   (L-ui-modernisation-263): 1 the top bar and navigator, 2 the panels, rails,
+   strip, selection bar and radial ring, raised + 1 this open bar and the side
+   panels, raised + 2 the search bar; equal levels are settled by document
+   order (the side panels come after this bar, so they still cover it). */
 .wb-topbar:has([data-wb-menu-toggle][aria-expanded="true"]) {
-  z-index: 24;
+  z-index: calc(var(--layer-raised) + 1);
 }
 .wb-topbar-left,
 .wb-topbar-right {
@@ -7337,7 +7339,7 @@ button.connection-row:is(:hover, :focus-visible) {
    a panel pinned to the right edge of the board. */
 .wb-context {
   position: absolute;
-  z-index: 22;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: var(--space-1);
@@ -8764,7 +8766,7 @@ input[type="file"] {
    inert and the strip is the single row it always was. */
 .wb-map-strip {
   position: absolute;
-  z-index: 22;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -9063,7 +9065,7 @@ input[type="file"] {
    exactly where it is drawn and the hole takes none. The band under them
    (`::before`) shows through a 1.5px gap between neighbours and a 1px rim,
    which is what draws the hairline dividers: one surface, cut. The ring's
-   own boundary is a stronger line round both rims (`--wb-radial-edge`),
+   own boundary is a stronger line round both rims (ink 55% into the surface),
    because a hairline that quiet is not an edge a canvas can see.
    **The hole shows the node.** The ring is centred on the topic and
    `wbSizeMapRadial` sets its inner radius from the topic's own box (half its
@@ -9092,9 +9094,8 @@ input[type="file"] {
      55% measured 3.52 to 4.11:1 light and 5.12 to 5.68:1 dark, where 50%
      fell to 3.07:1 on parchment. `--muted` would pass too, at 5.6 to 8.5:1,
      which is a heavier line than a boundary needs. */
-  --wb-radial-edge: color-mix(in srgb, var(--ink) 55%, var(--modal-bg-opaque));
   position: absolute;
-  z-index: 23;
+  z-index: 2;
   width: 0;
   height: 0;
   pointer-events: none;
@@ -9124,8 +9125,8 @@ input[type="file"] {
      which on an annulus is the hole). The sectors are clipped to the band,
      so neither line is ever under one. */
   box-shadow:
-    0 0 0 1px var(--wb-radial-edge),
-    inset 0 0 0 1px var(--wb-radial-edge),
+    0 0 0 1px color-mix(in srgb, var(--ink) 55%, var(--modal-bg-opaque)),
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 55%, var(--modal-bg-opaque)),
     var(--shadow-md);
   pointer-events: none;
 }
@@ -9907,7 +9908,7 @@ summary > .ph-lead,
 .card:not(.doc-main):has(details.dock-menu[open]),
 .card.doc-main.doc-view-menu-open {
   position: relative;
-  z-index: 30;
+  z-index: calc(var(--layer-dock) - 1);
 }
 
 .chip > .unlink:last-child > i {
@@ -10348,8 +10349,7 @@ header#top-bar {
   /* What the bar's control height leaves once the segment has its 28px
      floor (audit 2026-10-05, FE-14: a fixed 0.25rem left Edit and Read 24px
      tall once the dock's control height became 32). */
-  --seg-pad: max(2px, calc((var(--control-h) - var(--target-min)) / 2));
-  padding: var(--seg-pad);
+  padding: max(2px, calc((var(--control-h) - var(--target-min)) / 2));
   align-items: center;
 }
 
@@ -10507,7 +10507,7 @@ header#top-bar {
     max-height: none;
     height: auto;
     margin: 0;
-    z-index: 35;
+    z-index: var(--layer-dock);
     overflow-y: auto;
     border-radius: 0 var(--radius) var(--radius) 0;
     transform: translateX(calc(max(var(--sidebar-toggle-size), var(--target-min)) + 2 * var(--sidebar-toggle-inset) - 100%));
@@ -10977,7 +10977,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 45;
+    z-index: calc(var(--layer-bar) - 1);
     width: auto;
     height: var(--bottom-tabs-h);
     box-sizing: border-box;
@@ -11190,8 +11190,6 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 :where(.settings-nav-groups) {
   --glide-x: 0px;
   --glide-y: 0px;
-  --glide-w: 0px;
-  --glide-h: 0px;
   --glide-fill: var(--accent-surface);
   --glide-ring: none;
   --glide-radius: var(--radius-choice);
@@ -11239,7 +11237,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
     align-self: auto;
     right: var(--page-gutter);
     bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + var(--space-5) + env(safe-area-inset-bottom, 0px));
-    z-index: 44;
+    z-index: calc(var(--layer-bar) - 2);
     min-height: var(--target-min);
     border-radius: var(--radius-pill);
     box-shadow: var(--shadow-lg);
@@ -11945,7 +11943,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   flex: 0 0 auto;
   width: 0.5em;
   height: 0.5em;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--category-dot);
 }
 
@@ -12678,7 +12676,7 @@ button.finder-row:is(:focus-visible, :has(:focus-visible)) {
 }
 
 .doc-dock .seg button {
-  height: calc(var(--control-h) - 2 * var(--seg-pad));
+  height: calc(var(--control-h) - 2 * max(2px, calc((var(--control-h) - var(--target-min)) / 2)));
   min-height: 0;
   display: inline-flex;
   align-items: center;
@@ -13532,7 +13530,7 @@ summary,
   left: 0.5rem;
   top: calc(0.5rem + var(--wb-h-topbar) + var(--space-3));
   bottom: calc(var(--space-2) + var(--wb-h-tools) + var(--space-3));
-  z-index: 25;
+  z-index: calc(var(--layer-raised) + 1);
   display: flex;
   align-items: stretch;
   gap: var(--space-1);
@@ -15528,7 +15526,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
      token. `flashSaved` overwrites this on the element's own style with the
      control's measured resting shadow; a transparent zero shadow is what a
      control that has none should compose with. */
-  --just-saved-rest: 0 0 #0000;
+  --just-saved-rest: 0 0 transparent;
   animation: just-saved-ring var(--motion-slow) ease-out;
 }
 
@@ -18765,8 +18763,8 @@ input[type="file"]:active::file-selector-button {
 @media (hover: hover) {
   #conversation-list li:is(:hover, :focus-within) .conv-title,
   .doc-item:is(:hover, :focus-within) :is(.doc-item-title, .doc-item-meta) {
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
-    mask-image: linear-gradient(to right, #000 calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
+    mask-image: linear-gradient(to right, black calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
   }
 }
 
@@ -18774,8 +18772,8 @@ input[type="file"]:active::file-selector-button {
   #conversation-list li .conv-title,
   .doc-item .doc-item-title,
   .doc-item .doc-item-meta {
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
-    mask-image: linear-gradient(to right, #000 calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
+    mask-image: linear-gradient(to right, black calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
   }
 }
 
@@ -18871,14 +18869,14 @@ header#top-bar button.space-switcher-btn:focus-visible {
    and `box-shadow` replaces rather than adds. */
 header#top-bar[data-scrolled="1"],
 .dock[data-scrolled="1"] {
-  box-shadow: 0 var(--space-2) var(--space-6) calc(-1 * var(--space-3)) var(--scroll-edge);
+  box-shadow: var(--shadow-scroll-edge);
 }
 
 .notes-subtabs[data-scrolled="1"],
 .library-subtabs[data-scrolled="1"] {
   box-shadow:
     inset 0 -1px 0 var(--ghost-btn-border),
-    0 var(--space-2) var(--space-6) calc(-1 * var(--space-3)) var(--scroll-edge);
+    var(--shadow-scroll-edge);
 }
 
 /* Card chrome is not copy (dogfood): a drag across a grid of cards selected

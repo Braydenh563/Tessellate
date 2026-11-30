@@ -97,7 +97,8 @@ CLASSIC_LIGHT = {
     '--modal-bg': 'rgba(252, 253, 255, 0.96)',
     '--glass-shadow': '0 1px 2px rgba(31, 36, 48, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))), 0 12px 32px rgba(31, 36, 48, var(--shadow-intensity))',
     '--ink': '#1f2430',
-    '--muted': '#5b6472',
+    #: 02's later override folded into 00 (L-ui-modernisation-256): the value Classic always showed.
+    '--muted': '#4c5563',
     '--accent': '#4664f0',
     '--accent-soft': 'rgba(79, 109, 245, 0.14)',
     '--border': 'rgba(31, 36, 48, 0.10)',
@@ -115,7 +116,7 @@ CLASSIC_DARK = {
     '--glass-shadow': '0 1px 2px rgba(0, 0, 0, calc(0.35 * var(--shadow-low) + 0.55 * var(--shadow-t))), 0 12px 32px rgba(0, 0, 0, calc(0.42 * var(--shadow-low) + 0.48 * var(--shadow-t)))',
     '--modal-bg': 'rgba(24, 27, 37, 0.97)',
     '--ink': '#e7e9ee',
-    '--muted': '#9aa1ad',
+    '--muted': '#a8b0bd',
     '--accent': '#8b9df8',
     '--accent-soft': 'rgba(123, 144, 247, 0.20)',
     '--border': 'rgba(255, 255, 255, 0.10)',

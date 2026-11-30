@@ -4941,7 +4941,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   right: auto;
   bottom: calc(var(--space-5) * -1);
   display: flex;
-  z-index: 4;
+  z-index: calc(var(--layer-raised) + 2);
 }
 
 .wb-map-actions:where(:not(.wb-clone-grip, .wb-link-waypoint-add)) {
@@ -6012,7 +6012,7 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
      order -- reported as the tick showing in the filetype view and not the
      preview view. Only a PDF has a page render, which is why .md/.txt rows
      never showed it. */
-  z-index: 3;
+  z-index: calc(var(--layer-raised) + 1);
   align-self: start;
   width: auto;
   margin: var(--space-1);
@@ -6608,7 +6608,7 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 
 .doc-block-bar {
   position: fixed;
-  z-index: 55;
+  z-index: calc(var(--layer-panel) - 2);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -6851,7 +6851,7 @@ button.outline-twist {
    selected. The class name follows the surface; the stored key does not, so
    a person who turned the drawer off keeps that answer. */
 #library-view-whiteboard.wb-hide-context #wb-context {
-  display: none !important;
+  display: none;
 }
 
 /* View, Connection arrows and Connection points (`whiteboard-hints.js`): off hides the drawing,
@@ -7326,7 +7326,7 @@ textarea.has-gutter {
    ancestor it doesn't have here. */
 .wb-ctx-menu {
   position: fixed;
-  z-index: 200;
+  z-index: calc(var(--layer-sheet) - 1);
 }
 #library-view-whiteboard.wb-presenting #wb-html-layer,
 #library-view-whiteboard.wb-presenting #wb-svg-layer {
@@ -9503,7 +9503,7 @@ body.printing-doc #doc-preview p,
   height: var(--space-6);
   border-top-left-radius: var(--radius-sm);
   background: linear-gradient(to top left, var(--wb-board-bg) 50%, color-mix(in srgb, var(--wb-paper) 78%, black) 50%);
-  box-shadow: -1px -1px 2px rgb(0 0 0 / 0.12);
+  box-shadow: var(--shadow-hair-up);
   pointer-events: none;
 }
 
@@ -9531,15 +9531,14 @@ body.printing-doc #doc-preview p,
    07-whiteboard-misc.css's own `.wb-map-node`, so this radius is the one a
    topic with no shape draws; every other shape's rule is more specific. */
 .wb-map-node {
-  --wb-map-rounded: max(var(--radius-md), var(--space-2));
   /* The topic effect's shadow: its own, not the glass shadow, which a look
      with glass off draws faintly or not at all. */
   --wb-map-lift: 0 1px 3px rgb(0 0 0 / 0.14), 0 8px 18px -6px rgb(0 0 0 / 0.3);
-  border-radius: var(--wb-map-rounded);
+  border-radius: max(var(--radius-md), var(--space-2));
 }
 
 .wb-map-node[data-shape="rounded"] {
-  border-radius: var(--wb-map-rounded);
+  border-radius: max(var(--radius-md), var(--space-2));
 }
 
 /* **Topic effects** (MINDMAP_PLAN §14.4; the owner, 2026-10-10: "I want
@@ -11836,7 +11835,7 @@ body.printing-doc #doc-preview p,
   gap: var(--space-5);
   padding: var(--space-2) var(--space-5);
   background: none;
-  box-shadow: inset var(--library-spine) 0 0 var(--border);
+  box-shadow: inset 4px 0 0 var(--border);
   cursor: default;
   font-size: var(--text-md);
 }
@@ -12559,10 +12558,12 @@ button.ghost.doc-template-choice.wb-template-choice {
 }
 
 /* Folded: offered as a row of the ⋯ menu instead (`ocrSyncToolsMenu`). A
-   zone whose every control has folded goes too, or its gap stays behind. */
+   zone whose every control has folded goes too, or its gap stays behind. Wins
+   by specificity: no folded control or zone changed display at any fold step
+   at 1440, 800 or 390 with or without !important (L-ui-modernisation-242). */
 .ocr-dock .is-folded,
 .ocr-dock > .dock-arrange:not(:has(> :not(.is-folded, .hidden))) {
-  display: none !important;
+  display: none;
 }
 
 /* Tighter, before anything folds: Regions keeps its icon, its word goes (the
@@ -12875,7 +12876,9 @@ button.ghost.doc-template-choice.wb-template-choice {
   justify-content: flex-start;
 }
 
-/* Wherever they are: below 600 the foot's buttons move to the thumb bar. */
+/* Wherever they are: below 600 the foot's buttons move to the thumb bar.
+   `!important` measured load-bearing: without it #ocr-delete-reading, shown,
+   computes flex, not none (L-ui-modernisation-242). */
 :is(.ocr-regions-foot, .ocr-phone-bar) > .ocr-in-menu {
   display: none !important;
 }
@@ -13613,8 +13616,8 @@ button.ghost.doc-template-choice.wb-template-choice {
   pointer-events: auto;
 }
 .doc-ref-row:is(:hover, :focus-within) > .outline-link {
-  mask-image: linear-gradient(to right, #000 calc(100% - 4.5rem), transparent calc(100% - 3.5rem));
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 4.5rem), transparent calc(100% - 3.5rem));
+  mask-image: linear-gradient(to right, black calc(100% - 4.5rem), transparent calc(100% - 3.5rem));
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 4.5rem), transparent calc(100% - 3.5rem));
 }
 .doc-ref-row .doc-ref-tools button {
   background: var(--surface-3);
@@ -14356,7 +14359,9 @@ button.ghost.doc-template-choice.wb-template-choice {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 2000;
+  /* Just over the board's full screen, which is all it has to clear (it never
+     takes the pointer); 2000 drew it over a dialog the board had opened. */
+  z-index: calc(var(--layer-sheet) + 1);
 }
 .wb-laser-head {
   left: 0;
@@ -15566,9 +15571,8 @@ input[type="color"].wb-mixed {
 
 /* Ghost topics: the suggestions "Branches from my notes" and "Expand from my
    notes" offer, faded under the topic they would hang from (whiteboard-map.js
-   `wbMapBranchPicker`). A fixed layer on <body> so the canvas never clips it, its
-   layer (22, the map strip's) set from the script: a literal here would add to
-   the z-index ratchet;
+   `wbMapBranchPicker`). A fixed layer in the board view, outside the canvas so
+   the canvas never clips it, at the map strip's level (2) set from the script;
    no blur (it is on the glass-off list's side: a few small chips). A taken
    ghost firms up to the accent. */
 .wb-ghosts {
@@ -15919,8 +15923,7 @@ input[type="color"].wb-mixed {
    only while the mode is on. Equal to the page's 1000 and later in the DOM,
    so they paint over it. */
 :root[data-fullscreen~="documents"] :is(.selection-bar, .editor-menu, .inline-ai, .doc-block-bar, #doc-suggest-menu, #doc-complete-list) {
-  --doc-focus-layer: 1000;
-  z-index: var(--doc-focus-layer);
+  z-index: var(--layer-sheet);
 }
 
 #tab-documents.doc-focus > .doc-focus-bar .ghost.small {
@@ -16960,7 +16963,7 @@ input[type="color"].wb-mixed {
   right: 0.5rem;
   top: calc(0.5rem + var(--wb-h-topbar) + var(--space-3));
   bottom: calc(var(--space-2) + var(--wb-h-tools) + var(--space-3));
-  z-index: 25;
+  z-index: calc(var(--layer-raised) + 1);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);

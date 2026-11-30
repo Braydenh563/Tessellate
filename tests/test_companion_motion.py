@@ -421,7 +421,8 @@ def test_it_notices_the_app_rate_limited_and_never_under_reduced_motion() -> Non
     # A toast goes through the same limits.
     assert 'nameMarkBuddyReact("toast", added)' in AV
     # Covering its eyes: its hands over its head, not under it.
-    assert '#nm-buddy.nmb-act-hide:not([data-pose="hang"]) :is(.nmb-arm-l, .nmb-arm-r) {\n  z-index: 3;' in CSS08
+    # 3 is raised + 1 since the figure's layers went on the token (L-ui-modernisation-263 era).
+    assert '#nm-buddy.nmb-act-hide:not([data-pose="hang"]) :is(.nmb-arm-l, .nmb-arm-r) {\n  z-index: calc(var(--layer-raised) + 1);' in CSS08
 
 
 def test_it_can_be_petted_tossed_and_watches_a_near_pointer() -> None:

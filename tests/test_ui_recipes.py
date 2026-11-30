@@ -3140,8 +3140,13 @@ def test_a_segmented_track_is_rounded_by_the_table() -> None:
 #: `--radius-pill` fails `test_a_control_is_a_pill_only_where_named`. The key
 #: is the selector as it is written, the value is why it earns the shape.
 PILL_CONTROLS = {
+    # Dots on a square box (a `::before`, not a control): the pill radius draws the circle.
+    ".agent-steps:has(>:nth-child(2))>.tool-chip::before": "the step dot on a tool chip, a square box",
+    ".entry-meta.note-meta>.chip.category::before": "the category dot on a note's chip, a square box",
+    ".timeline-row-meta>.chip.category::before": "the category dot on a timeline row, a square box",
     ".icon-btn": "a round icon button is a circle, not a pill",
     ".att-chip-pill": "the staged attachment chip, one quiet line (INBOX 1476, the owner: very clean and dynamic)",
+    ".wb-tool-group button": "the board's round tool buttons, a square box (L-ui-modernisation-228)",
     ".lightbox-close": "a round button over a photo",
     ".lightbox-nav": "a round button over a photo",
     ".chat-jump-latest": "floats over the thread, the floating-action shape",
@@ -6244,6 +6249,12 @@ def test_ghost_topics_are_one_lazy_layer_with_four_keys():
         assert "wb-ghost" not in (ROOT / "frontend" / "css" / f"{boot}.css").read_text(encoding="utf-8")
     rule = lazy[lazy.index(".wb-ghosts {") :].split("}")[0]
     assert "backdrop-filter" not in rule
+    # The board view is one stacking context (L-ui-modernisation-230, dock - 2):
+    # a layer on <body> at the strip's old 22 drew under the whole view (measured:
+    # the hit test at a ghost's centre answered wb-svg-layer). The ghosts live in
+    # the view, at the strip's level, last in its order.
+    assert 'getElementById("library-view-whiteboard")' in body and "document.body.append(layer)" not in body
+    assert 'layer.style.zIndex = "2"' in body
 
 
 def test_the_library_peek_is_the_help_popover_shell_and_closes_on_drag() -> None:
