@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12481, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12485, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9317)
 
@@ -15859,7 +15859,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12481)
+## Backend modules (12485)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -21918,7 +21918,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `answer` | src/tessellate/ai/records.py:379 |
 | `asks` | src/tessellate/ai/records.py:62 |
 
-### src/tessellate/ai/relations.py (14)
+### src/tessellate/ai/relations.py (18)
 
 | Name | File:line |
 |---|---|
@@ -21931,10 +21931,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_named` | src/tessellate/ai/relations.py:87 |
 | `_neighbour_groups` | src/tessellate/ai/relations.py:131 |
 | `_noisy_or` | src/tessellate/ai/relations.py:106 |
+| `_pair_entity_hits` | src/tessellate/ai/relations.py:272 |
+| `_pair_neighbour_hits` | src/tessellate/ai/relations.py:280 |
+| `_pair_tag_hits` | src/tessellate/ai/relations.py:288 |
 | `_rarity` | src/tessellate/ai/relations.py:113 |
 | `_reason` | src/tessellate/ai/relations.py:94 |
+| `_set_evidence` | src/tessellate/ai/relations.py:267 |
 | `_written_apart` | src/tessellate/ai/relations.py:188 |
-| `explain_pair` | src/tessellate/ai/relations.py:267 |
+| `explain_pair` | src/tessellate/ai/relations.py:299 |
 | `recognise` | src/tessellate/ai/relations.py:213 |
 
 ### src/tessellate/ai/reminder_parser.py (22)
