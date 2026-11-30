@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 40, boot scripts 56, script files 478.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 41, boot scripts 57, script files 479.
 
 ## Frontend functions (9328)
 
@@ -937,24 +937,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `refreshPrivacyChip` | frontend/js/status-privacy.js:30 |
 | `startPrivacyChip` | frontend/js/status-privacy.js:40 |
 
-### frontend/js/status.js (103)
+### frontend/js/status.js (92)
 
 | Name | File:line |
 |---|---|
 | `agentActivityNotice` | frontend/js/status.js:745 |
 | `agentActivityQuiet` | frontend/js/status.js:737 |
-| `aiIsOff` | frontend/js/status.js:2069 |
-| `aiOfflineDismissed` | frontend/js/status.js:2244 |
-| `aiOfflineNoticeHidden` | frontend/js/status.js:2240 |
 | `announcedReminders` | frontend/js/status.js:42 |
 | `appStackIsNewer` | frontend/js/status.js:1668 |
 | `armReminderTimer` | frontend/js/status.js:534 |
 | `askNotificationPermission` | frontend/js/status.js:396 |
 | `boardHistoryActive` | frontend/js/status.js:1633 |
 | `checkDueReminders` | frontend/js/status.js:600 |
-| `closeModelGate` | frontend/js/status.js:2089 |
 | `closeNotifications` | frontend/js/status.js:368 |
-| `dismissAiOffline` | frontend/js/status.js:2252 |
 | `dismissToast` | frontend/js/status.js:962 |
 | `dismissedNotificationIds` | frontend/js/status.js:232 |
 | `forcedReadIds` | frontend/js/status.js:187 |
@@ -976,7 +971,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `notify` | frontend/js/status.js:477 |
 | `offerUndo` | frontend/js/status.js:1575 |
 | `openLanPanel` | frontend/js/status.js:673 |
-| `openModelGate` | frontend/js/status.js:2099 |
 | `openReminderList` | frontend/js/status.js:581 |
 | `paintReminderList` | frontend/js/status.js:569 |
 | `paintTitle` | frontend/js/status.js:510 |
@@ -993,11 +987,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `pushEntryPutUndo` | frontend/js/status.js:1608 |
 | `pushUndo` | frontend/js/status.js:1486 |
 | `recordNotification` | frontend/js/status.js:97 |
-| `refreshModelStatus` | frontend/js/status.js:1935 |
 | `rememberAnnounced` | frontend/js/status.js:50 |
 | `reminderNoticeKey` | frontend/js/status.js:228 |
 | `renderAgentActivityMode` | frontend/js/status.js:802 |
-| `renderAiOfflineNotice` | frontend/js/status.js:2267 |
 | `renderNotifMuteToggle` | frontend/js/status.js:267 |
 | `renderNotificationBadge` | frontend/js/status.js:247 |
 | `renderUndoBar` | frontend/js/status.js:1752 |
@@ -1018,8 +1010,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `startReminderWatch` | frontend/js/status.js:684 |
 | `storedNotifications` | frontend/js/status.js:84 |
 | `surfaceHistory` | frontend/js/status.js:1650 |
-| `syncAgentPaletteAvailability` | frontend/js/status.js:2311 |
-| `syncModelGatedControls` | frontend/js/status.js:2125 |
 | `syncNotifBlocked` | frontend/js/status.js:386 |
 | `taskEndingWords` | frontend/js/status.js:130 |
 | `toast` | frontend/js/status.js:1181 |
@@ -1043,7 +1033,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `unreadNotifications` | frontend/js/status.js:241 |
 | `voiceLine` | frontend/js/status.js:1175 |
 | `whenText` | frontend/js/status.js:1163 |
-| `withoutEndStop` | frontend/js/status.js:2323 |
+
+### frontend/js/status-models.js (11)
+
+| Name | File:line |
+|---|---|
+| `aiIsOff` | frontend/js/status-models.js:138 |
+| `aiOfflineDismissed` | frontend/js/status-models.js:313 |
+| `aiOfflineNoticeHidden` | frontend/js/status-models.js:309 |
+| `closeModelGate` | frontend/js/status-models.js:158 |
+| `dismissAiOffline` | frontend/js/status-models.js:321 |
+| `openModelGate` | frontend/js/status-models.js:168 |
+| `refreshModelStatus` | frontend/js/status-models.js:4 |
+| `renderAiOfflineNotice` | frontend/js/status-models.js:336 |
+| `syncAgentPaletteAvailability` | frontend/js/status-models.js:380 |
+| `syncModelGatedControls` | frontend/js/status-models.js:194 |
+| `withoutEndStop` | frontend/js/status-models.js:392 |
 
 ### frontend/js/status-bar.js (10)
 
