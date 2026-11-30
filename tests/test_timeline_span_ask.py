@@ -28,6 +28,6 @@ def test_the_ask_sheet_reads_two_dates_and_opens_the_review():
 
 
 def test_help_and_guide_name_it():
-    guide = (ROOT / "src/tessellate/ai/help_topics_core.py").read_text()
+    guide = (ROOT / "src/tessellate/ai/help_topics_core.py").read_text() + (ROOT / "src/tessellate/ai/help_topics_core_mid.py").read_text()
     assert "Review some days" in guide
     assert HTML.count("Review some days") >= 2  # the menu item and the popover
