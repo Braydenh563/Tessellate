@@ -140,7 +140,11 @@ async function press(page, ctl, rootSel) {
     // A form's required text, so Add and Save have something to add and save.
     await page.evaluate(() => {
       const el = document.querySelector('[data-probe="1"]');
-      const scope = el.closest('form, .card, section, .row, .dock') || el.parentElement;
+      // Its own form, card, row or dock only: `section` took the whole notes
+      // page (7 to 12 fields), so the capture box grew over its own buttons
+      // and the open note was rewritten (L-general-83).
+      const scope = el.closest('form, .card, .row, .dock');
+      if (!scope) return;
       for (const i of scope.querySelectorAll('input[type="text"], input:not([type]), textarea')) {
         const b = i.getBoundingClientRect();
         if (b.width > 0 && !i.value && !i.readOnly && !/search|find|filter/i.test(i.id + i.placeholder + (i.getAttribute('aria-label') || ''))) {
