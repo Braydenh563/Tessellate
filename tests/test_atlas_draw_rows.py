@@ -2,15 +2,27 @@
 import json
 import re
 import shutil
+import os
 import subprocess
+import tempfile
 from pathlib import Path
 
 import pytest
 
 from tests._js_scope import unwrapped
 from tests._css_paths import css08_text
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def _atlas_joined() -> Path:
+    """atlas.js and its geometry, look and drawing pieces as one file, for the
+    node harnesses that load the character source from a path."""
+    handle, name = tempfile.mkstemp(suffix=".js")
+    with os.fdopen(handle, "w", encoding="utf-8") as out:
+        out.write(with_pieces("atlas.js"))
+    return Path(name)
 
 
 def test_atlasrest1402_setup_uses_prefs_not_removed_selects():
@@ -217,7 +229,7 @@ console.log(JSON.stringify({ on, again, off: { groups: arm.groups.length, copies
 def test_lower_body_weave_adds_texture_to_both_looks_l742():
     """L742: the dress and the trail each carry the same 18 fine specks on top of their dust (a speck's radius
     0.07 to 0.11, inside the stem's width), and both looks read it."""
-    atlas = (ROOT / "frontend/js/atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     assert atlas.count("...atlasSpecks.weave()") == 2
     line = re.search(r"^atlasSpecks\.weave = .*;$", atlas, re.M).group(0)
     out = _node("const atlasSpecks = () => 0;\n" + line + "\nconsole.log(JSON.stringify(atlasSpecks.weave()))")
@@ -246,14 +258,14 @@ def test_desk_renderer_captures_every_frame_at_full_size_l150():
 def test_the_bust_carries_the_mood_cue_so_close_moods_read_apart_l135():
     """At 104 px smirk and worried differed by 0.0 and sad and shy by 0.09 (mean RGB difference of the two avatars;
     median pair 29.8), at 28 px curious and thinking by 0.59: the bust drew no cue (only the head and tiny levels did)."""
-    atlas = (ROOT / "frontend/js/atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     assert re.search(r'if \(tiny \|\| level === "head" \|\| level === "bust"\) atlasCue\(sway, tiny\);', atlas)
 
 
 def test_masculine_trail_has_a_back_wisp_pair_behind_the_body_l742():
     """L742: his trail gets two wisps drawn wholly behind the body (`back: [[0, 1]]`, low so they take the cloak's pose),
     the gradients read the look's own list, and the layer list builds the wisp layers for any look with wisps."""
-    atlas = (ROOT / "frontend/js/atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     male = atlas.split("  masculine: {", 1)[1].split("  feminine: {", 1)[0]
     block = male.split("    wisps: [", 1)[1].split("\n    ],", 1)[0]
     assert block.count("back: [[0, 1]]") == 2 and block.count("low: true") == 2
@@ -306,7 +318,7 @@ def test_hands_and_feet_are_part_of_each_limb_outline_and_atl_hand_is_only_an_an
     (1x, both looks): each arm group draws one skin path plus its rim shade (the hand is that path's tip, y 40 to 61 with the
     wrist at 54) and its `atl-hand` holds no shape of its own at rest; Atlas has no separate leg shapes (the lower body
     is the dress or the trail), and the leg tables take a foot in the same stem."""
-    atlas = (ROOT / "frontend/js/atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     for name, tip in (("ATLAS_ARM_R", "atlasHand"), ("ATLAS_HOLD_R", "atlasHand"), ("ATLAS_LEG_L", "atlasFoot"), ("ATLAS_LEG_R", "atlasFoot")):
         assert re.search(rf"^const {name} = atlasStem\(.*tip: {tip}\(", atlas, re.M), name
     assert "hand: atlasHand(thumbL, k)" in atlas and "atlasArmPath(spec.armRig[side], 0, 0)" in atlas
@@ -360,7 +372,7 @@ def test_a_figure_at_rest_changes_its_face_three_or_more_times_a_minute_l180():
     calm at 10.6 s). The same clocks, simulated for 20 minutes on six seeds in each part of the day with nobody typing,
     gave 1.75 to 2.3 a minute before (the old gates and weights), 3.3 to 4.1 now, and must never give under 3 on any seed."""
     micro = ROOT / "frontend/js/atlas-micro.js"
-    run = subprocess.run(["node", "-e", MOOD_SIM, str(micro), str(ROOT / "frontend/js/atlas.js")], capture_output=True, text=True)
+    run = subprocess.run(["node", "-e", MOOD_SIM, str(micro), str(_atlas_joined())], capture_output=True, text=True)
     assert run.returncode == 0, run.stderr[-1500:]
     got = json.loads(run.stdout)
     print(got)

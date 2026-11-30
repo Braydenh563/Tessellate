@@ -8,18 +8,30 @@ away from coming back, and nothing else in the suite draws Atlas.
 """
 
 import re
+import os
+import tempfile
 from pathlib import Path
+from tests._app_js import with_pieces
 from tests._js_scope import unwrapped
 from tests._css_paths import css08_text
 
 ROOT = Path(__file__).resolve().parent.parent
 #: atlas.js and its lazy halves, atlas-motion.js (the blink clock and the arm
 #: rig) and atlas-life.js (the living tail and the rings' loops), read as one.
-ATLAS = "\n".join(unwrapped((ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")) for name in ("atlas.js", "atlas-motion.js", "atlas-life.js"))
+ATLAS = "\n".join([with_pieces("atlas.js")] + [unwrapped((ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")) for name in ("atlas-motion.js", "atlas-life.js")])
 CSS = css08_text()
 AVATARS = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
 #: The large view's visit and home moved to companion-menu.js (boot budget).
 MENU = unwrapped((ROOT / "frontend" / "js" / "companion-menu.js").read_text(encoding="utf-8"))
+
+
+def _atlas_joined() -> Path:
+    """atlas.js and its geometry, look and drawing pieces as one file, for the
+    node harnesses that load the character source from a path."""
+    handle, name = tempfile.mkstemp(suffix=".js")
+    with os.fdopen(handle, "w", encoding="utf-8") as out:
+        out.write(with_pieces("atlas.js"))
+    return Path(name)
 
 
 def _look(name: str) -> str:
@@ -684,7 +696,7 @@ def test_the_masculine_wisps_measure_as_drawn(tmp_path):
         pytest.skip("node is not available")
     script = tmp_path / "wisps.js"
     script.write_text(_WISPS_JS, encoding="utf-8")
-    run = subprocess.run([node, str(script), str(ROOT / "frontend" / "js" / "atlas.js")], capture_output=True, text=True, timeout=60, check=False)
+    run = subprocess.run([node, str(script), str(_atlas_joined())], capture_output=True, text=True, timeout=60, check=False)
     assert run.returncode == 0, run.stderr
     got = json.loads(run.stdout)
 
@@ -903,7 +915,7 @@ def test_the_feminine_body_is_an_hourglass_that_flows_into_one_wide_tail(tmp_pat
         pytest.skip("node is not available")
     script = tmp_path / "wisps.js"
     script.write_text(_WISPS_JS, encoding="utf-8")
-    run = subprocess.run([node, str(script), str(ROOT / "frontend" / "js" / "atlas.js")], capture_output=True, text=True, timeout=60, check=False)
+    run = subprocess.run([node, str(script), str(_atlas_joined())], capture_output=True, text=True, timeout=60, check=False)
     assert run.returncode == 0, run.stderr
     got = json.loads(run.stdout)
     built = got["feminine"][0]["built"]
@@ -1094,7 +1106,7 @@ def test_a_capped_stem_ends_in_a_round_tip_not_a_notch(tmp_path):
         pytest.skip("node is not available")
     script = tmp_path / "cap.js"
     script.write_text(_CAP_JS, encoding="utf-8")
-    run = subprocess.run([node, str(script), str(ROOT / "frontend" / "js" / "atlas.js")], capture_output=True, text=True, timeout=60, check=False)
+    run = subprocess.run([node, str(script), str(_atlas_joined())], capture_output=True, text=True, timeout=60, check=False)
     assert run.returncode == 0, run.stderr
     got = json.loads(run.stdout)
     for name, axis in (("down", 1), ("right", 0)):
@@ -1158,7 +1170,7 @@ def test_the_arm_is_a_jointed_chain_that_the_rig_eases(tmp_path):
         pytest.skip("node is not available")
     script = tmp_path / "rig.js"
     script.write_text(_RIG_JS, encoding="utf-8")
-    run = subprocess.run([node, str(script), str(ROOT / "frontend" / "js" / "atlas.js")], capture_output=True, text=True, timeout=60, check=False)
+    run = subprocess.run([node, str(script), str(_atlas_joined())], capture_output=True, text=True, timeout=60, check=False)
     assert run.returncode == 0, run.stderr
     got = json.loads(run.stdout)
     for look, arm in got.items():

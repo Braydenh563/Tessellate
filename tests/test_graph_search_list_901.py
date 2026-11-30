@@ -2,10 +2,11 @@
 list a screen reader can walk. One item per highlighted note, empty and
 hidden when there is no search."""
 from pathlib import Path
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 HTML = (ROOT / "frontend/index.html").read_text()
-GRAPH = (ROOT / "frontend/js/graph.js").read_text()
+GRAPH = with_pieces("graph.js")
 
 
 def test_list_element_is_visually_hidden_and_starts_hidden():

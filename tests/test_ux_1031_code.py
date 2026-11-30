@@ -10,13 +10,13 @@ from __future__ import annotations
 from pathlib import Path
 
 from tests import _js_scope
-from tests._app_js import documents_text
+from tests._app_js import documents_text, frontend_text, MOVED_OUT
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def _text(*parts: str) -> str:
-    return _js_scope.unwrapped((ROOT.joinpath(*parts)).read_text(encoding="utf-8"))
+    return frontend_text(parts[-1]) if parts[-1] in MOVED_OUT else _js_scope.unwrapped((ROOT.joinpath(*parts)).read_text(encoding="utf-8"))
 
 
 def test_a_dot_offers_the_members_of_the_receiver():

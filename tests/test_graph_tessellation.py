@@ -16,11 +16,11 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
-GRAPH = (JS / "graph.js").read_text(encoding="utf-8")
+GRAPH = with_pieces("graph.js")
 CANVAS = unwrapped((JS / "graph-canvas.js").read_text(encoding="utf-8"))
 TESS = (JS / "graph-tessellate.js").read_text(encoding="utf-8") if (JS / "graph-tessellate.js").exists() else ""
 HTML = index_html_text()

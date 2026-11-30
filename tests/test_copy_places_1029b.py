@@ -21,7 +21,7 @@ from tests._help_text import help_more_text
 import html
 import re
 from pathlib import Path
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -82,5 +82,5 @@ def test_the_graph_hover_hint_does_not_call_a_click_an_open() -> None:
 
 
 def test_the_graph_topic_chip_is_not_styled_as_a_tag() -> None:
-    text = (JS / "graph.js").read_text(encoding="utf-8")
+    text = with_pieces("graph.js")
     assert 'chip(`ph:circles-three ${topic.name}`, "topic", ' in text

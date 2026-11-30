@@ -5,7 +5,7 @@ used to give `- [ ] 1. - ## text`.
 """
 
 from __future__ import annotations
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, joined_file
 
 import json
 import shutil
@@ -100,7 +100,7 @@ def test_numbered_item_takes_its_place_when_the_level_changes(tmp_path):
     if not node:
         pytest.skip("node is not installed")
     out = subprocess.run(
-        [node, "-e", NUMBER_SCRIPT, _whole_documents_js(tmp_path), str(ROOT / "frontend" / "js" / "documents-prose.js")],
+        [node, "-e", NUMBER_SCRIPT, _whole_documents_js(tmp_path), joined_file("documents-prose.js")],
         capture_output=True, text=True, check=True,
     )
     # Nested under 1. a: 1; back out beside 1. a (nested children skipped): 2; a bullet parent: 1.

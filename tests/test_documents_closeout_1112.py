@@ -1,7 +1,7 @@
 """Pins for LEDGER rows found already built on 2026-11-12 (documents closeout): each one fails if the behaviour goes."""
 
 from __future__ import annotations
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, MOVED_OUT
 
 from pathlib import Path
 
@@ -11,7 +11,7 @@ CSS = ROOT / "frontend" / "css"
 
 
 def _read(*parts: str) -> str:
-    return (ROOT.joinpath(*parts)).read_text(encoding="utf-8")
+    return frontend_text(parts[-1]) if parts[-1] in MOVED_OUT else (ROOT.joinpath(*parts)).read_text(encoding="utf-8")
 
 
 def test_l297_lint_tooltip_is_empty_while_the_pointer_menu_is_open():

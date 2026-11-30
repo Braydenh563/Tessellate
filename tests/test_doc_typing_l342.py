@@ -11,10 +11,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-PROSE = (JS / "documents-prose.js").read_text(encoding="utf-8")
+PROSE = with_pieces("documents-prose.js")
 LT = (JS / "documents-languagetool.js").read_text(encoding="utf-8")
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
@@ -232,7 +233,7 @@ def test_the_ghost_keeps_an_empty_slot_at_the_caret_while_typing_runs_on():
     DOM selection back with a forced layout (Selection.collapse, about 15 ms of a key at 4x CPU, 11
     of 44 keys in the gate's Source burst). While the person keeps typing, the ghost's place stays
     as an empty span, so only a new ghost's text changes; any other move drops it."""
-    code = (JS / "documents-code.js").read_text(encoding="utf-8")
+    code = with_pieces("documents-code.js")
     start = code.index("docGhostPlugin.make = ")
     make = code[start:code.index("\n};\n", start) + 4]
     script = """
@@ -330,7 +331,7 @@ def test_the_grammar_worker_sends_spelling_lints_as_spans_only():
     worker = (ROOT / "frontend" / "js" / "harper-worker.js").read_text(encoding="utf-8")
     assert "bare.has(kept.kind) ? { start: kept.start, end: kept.end, kind: kept.kind } : kept" in worker
     assert "const bare = new Set(Array.isArray(event.data.bare) ? event.data.bare : []);" in worker
-    text = (ROOT / "frontend" / "js" / "documents-prose.js").read_text(encoding="utf-8")
+    text = with_pieces("documents-prose.js")
     assert "bare: [...DOC_GRAMMAR_SKIP_KINDS] });" in text
     assert 'const DOC_GRAMMAR_SKIP_KINDS = new Set(["Spelling"]);' in text
     findings = text[text.index("function docGrammarFindings(") :]

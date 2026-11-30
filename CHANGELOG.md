@@ -48,6 +48,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Frontend (L-whiteboard-78): the five board closures over 900 lines (`wbInitPointer`, `wbInitPan`, `wbInitMenus`, `renderWhiteboard`, `renderWbObjects`) are split into call lists of parts under 150 lines each, and their rows leave the function-size seed; `scripts/carve_js.js` does the splitting.
 - Docs (L787): the copies of CHANGELOG.md, CONTRIBUTING.md and SECURITY.md under `docs/` are retired (the Pages site links the root files); `tests/test_docs_site.py` now fails if one comes back, and the release and contributing notes say one CHANGELOG.
 ## [Unreleased]
+- L-world-class-914 (JS lane 2): whiteboard-map.js (6549 to 1545 lines), documents-code.js (6022 to 1706), graph.js (5799 to 1492), atlas.js (4456 to 1717), whiteboard.js (3978 to 1908) and documents-prose.js (3604 to 1418) are split into sibling files of 800 lines or fewer, loaded right after the original; caps lowered, tests re-pointed with the same assertions.
 - Closed L-world-class-915: the route modules hold no ORM calls (cap 0 since L-world-class-918, 7ca009e5).
 - Chat: "tell me a joke about cats" (a subject no note holds) now says "I have no joke about cats." before the app's own joke; a saved joke is told as before.
 - Chat: "what alarms do i have set" lists the reminders (the app's alarm is an ordinary reminder).

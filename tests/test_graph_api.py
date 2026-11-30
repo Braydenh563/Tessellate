@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, with_pieces
 
 
 def _save(client, content, **extra):
@@ -380,7 +380,6 @@ def test_the_physics_sliders_are_disabled_under_tree_layouts():
     not run one. Left enabled they are two controls that move, save, and change
     nothing: which reads as a broken app rather than a setting that does not
     apply here."""
-    from tessellate.api.app import FRONTEND_DIR
 
     # setGraphPhysicsEnabled's *definition* moved out of app.js into
     # frontend/js/graph.js in the frontend refactor path's graph-view extraction
@@ -391,7 +390,7 @@ def test_the_physics_sliders_are_disabled_under_tree_layouts():
     # app.js, so the count below needs both files' text, the same way
     # test_frontend_ids.py/test_frontend_handlers.py read app.js +
     # whiteboard.js + graph.js together rather than any one file alone.
-    graph_source = (FRONTEND_DIR / "js" / "graph.js").read_text(encoding="utf-8")
+    graph_source = with_pieces("graph.js")
     app_source = app_js_text()
     start = graph_source.index("function setGraphPhysicsEnabled(")
     body = graph_source[start : start + 1400]

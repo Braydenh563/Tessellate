@@ -510,7 +510,6 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "documents-mermaid.js:wbEditDiagram": "behind `window.wbCommandsLive?.()` in diagramDoor (true only once the board's files are in); the Diagram builder door (INBOX 1722) loads this file alone, with no board",
     "graph-canvas.js:refreshBoardList": "typeof-guarded refresh of a list that exists only once the library bundle is on screen (lazy-entries.js rule 2)",
     "graph-canvas.js:wbMapTidyFresh": "after `await openWhiteboardBoard(...)`, a stand-in that loads the library bundle (whiteboard-map.js) first",
-    "graph.js:fillSearchSuggest": "inside `typeof searchSuggestHold === \"function\" && searchSuggestHold(box)`: the list is open only when search-suggest.js is in",
     "lan-watch.js:popoverHead": "lanDrawPanel's only caller is the panel's opener, which awaits ensureModule(\"statusPanels\") with settingsControls before it draws",
     "obj-tray.js:popoverHead": "the tray's wiring awaits ensureModule(\"statusPanels\") before its first paint; a change before that draws nothing until it, by design (INBOX 1603)",
     "lan-watch.js:lanAllowHere": "lanDrawPanel's only caller is the panel's opener, which awaits ensureModule(\"settingsControls\") (line 289) before it draws",
@@ -568,7 +567,6 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "statistics.js:overlayClosed": "typeof-guarded back-stack note: router-overlays.js is in the quickNote bundle, preloaded three seconds after boot, and without it no overlay entry was pushed to pop",
     "whiteboard-commands.js:renderPalette": "behind `!$(\"palette-overlay\").classList.contains(\"hidden\")`: only openPalette shows it, and its stand-in loads app-palette.js",
     "whiteboard-interchange.js:mermaidKnown": "typeof-guarded with a designed fallback (no picture, the plain placeholder) until mermaid-draw.js is in",
-    "whiteboard.js:nameMarkBuddyCanvasZoom": "typeof-guarded sync of the companion's zoom: with no companion loaded there is nothing to scale",
 }
 
 GUARD = re.compile(r'typeof\s+(\w+)\s*===?\s*["\']function["\']')

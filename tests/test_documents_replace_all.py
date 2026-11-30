@@ -8,7 +8,7 @@ the replace sends the results, its undo the originals. Driven in the app by
 from __future__ import annotations
 
 from tessellate.api.edit_conflicts import content_hash
-from tests._app_js import documents_text
+from tests._app_js import documents_text, with_pieces
 
 
 def _make(client, title, content):
@@ -201,7 +201,7 @@ def test_the_find_panel_reaches_the_every_document_find_and_replace():
     from tests._app_js import JS_DIR
 
     docs = documents_text()
-    code = (JS_DIR / "documents-code.js").read_text(encoding="utf-8")
+    code = with_pieces("documents-code.js")
     replace = (JS_DIR / "documents-replace.js").read_text(encoding="utf-8")
     assert 'name: "all-documents"' in docs and "docFindInDocuments(asked().search)" in docs
     assert "openDocReplace({ find: q.search, replace: q.replace, caseSensitive: q.caseSensitive, regexp: q.regexp, wholeWord: q.wholeWord })" in docs
@@ -212,7 +212,8 @@ def test_the_find_panel_reaches_the_every_document_find_and_replace():
     node = shutil.which("node")
     if not node:  # pragma: no cover - node is in the sandbox and in CI
         pytest.skip("node is not available")
-    fn = code[code.index("function docFindInDocuments(") : code.index("// --- Run, and its output")]
+    start = code.index("function docFindInDocuments(")
+    fn = code[start : code.index("\n}\n", start) + 3]
     script = fn + """
 let seen = [];
 var openFinder = (q, o) => seen.push([q, o.kind]);

@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from tessellate.api import meaning_map, routes_graph_projection as proj
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTES = json.loads((ROOT / "tests" / "fixtures" / "meaning_notes.json").read_text())
@@ -85,7 +86,7 @@ def test_the_endpoint_with_a_model_says_so(ai_client):
 
 
 def test_frontend_draws_ties_names_and_the_fallback_line():
-    graph = (ROOT / "frontend" / "js" / "graph.js").read_text()
+    graph = with_pieces("graph.js")
     canvas = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text()
     assert "graphLate.mapLinks" in graph and "projection?.ties" in graph
     assert "gcDrawMeaningNames" in canvas and "s.tree.map" in canvas

@@ -13,7 +13,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._app_js import documents_text
+from tests._app_js import documents_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -152,7 +152,7 @@ def test_dx7_heading_rows_four_to_six_are_in_the_menu():
 # DX10 ----------------------------------------------------------------------
 
 WIRING = (JS / "settings-wiring.js").read_text(encoding="utf-8")
-PROSE = (JS / "documents-prose.js").read_text(encoding="utf-8")
+PROSE = with_pieces("documents-prose.js")
 
 
 @node
