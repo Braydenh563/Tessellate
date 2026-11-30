@@ -1,4 +1,6 @@
-"""Atlas draws exactly two brows (the owner counted three).
+"""Source text: the brow count is made by one drawing loop in a classic script, and the rendered count is measured in the running app, not in pytest.
+
+Atlas draws exactly two brows (the owner counted three).
 
 Measured in the running app: one face layer holds two `.atl-brow-line` paths in every mood and ease, both
 looks, so a third stroke is not a brow. This pins that count at its source: the geometry lists two, and one

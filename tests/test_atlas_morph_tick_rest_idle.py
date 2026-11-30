@@ -1,4 +1,6 @@
-"""L-ui-modernisation-217 (owner 2026-11-29, option b): the dress morph's tick is 200 ms once the figure has been
+"""Source text: the tick function lives in a classic script's shared scope, so the test runs its text in a node vm; no browser or real clock is involved.
+
+L-ui-modernisation-217 (owner 2026-11-29, option b): the dress morph's tick is 200 ms once the figure has been
 quiet, and 100 ms while it is active.
 
 Idle `companion_idle_cpu` read about 135 ms/s against a cap of 120; about 90 of it is the morph's script and restyles
