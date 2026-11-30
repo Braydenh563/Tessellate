@@ -62,3 +62,13 @@ def test_the_timeline_body_holds_its_scrollers_ring_room():
     rule = _rule(css, ".timeline-body")
     assert "padding-inline: var(--ring-room)" in rule
     assert "margin-inline: calc(-1 * var(--ring-room))" in rule
+
+
+def test_an_hour_cell_holds_its_two_rows_and_the_border():
+    """Two 1.25rem rows, the gap and the top border need 45px of the hour's
+    3rem; the cell's own 4px padding top and bottom made 53 and cut the second
+    row (or its "+n more") by 1px (wrapzoom-notes, calendar Day and Week,
+    1440x900 and up). The hour cell takes no block padding."""
+    css = (CSS_DIR / "timeline-calendar-lazy.css").read_text(encoding="utf-8")
+    rule = _rule(css, ".timeline-cal-cell.timeline-cal-hourcell")
+    assert "padding-block: 0" in rule

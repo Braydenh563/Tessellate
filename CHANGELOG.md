@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- Timeline Day and Week hour cells cut the second row (or "+n more") by 1px at 1440x900 and up (wrapzoom-notes, 3 calendar states): two rows, the gap and the border need 45px of the 3rem hour, and the cell's own block padding made it 53; the hour cell takes none.
 - Diagram builder Ask box lost 2px of the send button's focus ring at the top and the Suggestions row's at both sides (wrapzoom-docs, 6 diagram states, 3 findings each at 1280x720): the box sits in the framed pane outside its scroller, flush to the pane's clip; it takes the scroller's 8px padding and the three read clear.
 - Board find bar showed its tag filter as a 23px fragment of "Any tag" (wrapzoom-docs, wb/board/search: scroll 35 in 21): the 7rem width sat on the hidden native select, so the shell shrank in the 30rem bar; the shell takes 7rem and the bar grows to 38rem (select 112, field 168, scroll 110 in 110).
 - Timeline body counted its scroller's 4px ring bleed as scrollable overflow (wrapzoom-notes, timeline/feed, calendar, table: scroll 1211 in 1207 at 1280x720); the body takes the same ring room, so it reads equal.
