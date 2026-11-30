@@ -17,6 +17,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Library: kind chips that had items (Notes, Bin, Everything) were hidden, because `classList.toggle("is-empty", undefined)` flips the class on; the force is now a boolean (deepflows.js note flow; the flows also follow the named Edit and More buttons and the Share and export group).
 - Library: the Documents list loads again; it asked `/documents?limit=` with a function's source (a 422) and then called a helper it no longer had, so it stayed empty since 2026-11-22 (deepflows.js).
 - Reminders: a reminder that names a person or topic your notes know offers Brief on its fire-time toast, a sheet of the last five notes about them (`GET /reminders/{id}/brief`; L-general-11).
+- Background art cost sweep measures the canvas loop again: bg-art.js lends its running instance to scratchpad/ui-sweeps/bgartcost.js through a read-only hook only the sweep turns on (L-world-class-894).
 - Documents: `docLivePlugin` split into `docLiveBuild`, `docLivePatchRegion` and `docLiveMousedown` (375 lines down to 127; L-documents-121), behaviour unchanged
 - Map: a cross-link drawn by a drag or a drop is the line a render draws (299 of 300 differed at 500 topics before, 0 after): a culled topic's placeholder element (62 high) is no longer read as its size, the stored 44 is (L-mindmap-28).
 - Chat: a sentence the model cites by its `[Sn]` id that the similarity pass also grounded keeps the cited mark, instead of being dropped as a duplicate
@@ -530,6 +531,7 @@ Voice: the last literal template failure toasts (21 in 14 files) now speak throu
 - Tests: the margin reader's model-down check proves no model wait by what is called (one probe, no chat) instead of a 1.5 s wall-clock bound that a loaded runner broke at 3.39 s.
 - Plans: LEDGER's graph and timeline plan-open counts read 0 (they kept 15 and 3 after both plans closed); a test now holds a plan with nothing open to 0, and GRAPH_PLAN's last INBOX blocks (798, 799, 802, 1306, 1400) moved to HISTORY.
 - Tracking: L686 closed on a code check (optional-package notices, Motion at rest, the model-online window, the first-run preferences step, Where you left off); INBOX 1716, 1726 and 1748 moved to HISTORY.
+- Documents: the editor no longer throws "setDocView is not defined" on a warm-up that loads the library bundle a file at a time; documents-view.js waits for the whole bundle instead of fetching documents.js alone.
 - Desk companion: at rest the lower body keeps its pose variant when a rig frame runs (nine transitions about every 10 s, L744).
 - Search typos: the English list loads from a prefiltered, sorted `en4.txt` as a tuple that `is_english` bisects, 22 to 4.6 ms cold (CI ran it at 67 ms against its 50 ms cap); the dialect lists build their set on first use.
 - Desk companion: the window sways the tail whole and holds the dress shape awake, and blinks a third as often at rest (L744).

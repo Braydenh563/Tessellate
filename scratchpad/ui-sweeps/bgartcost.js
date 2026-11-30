@@ -61,6 +61,8 @@ async function boot(browser, prefs) {
       // of timing a GPU readback (which is what the one-pixel read costs
       // on an accelerated canvas, and which no real frame pays).
       if (p.__cpu) window.__bgArtCpu = true;
+      // The loop lives inside bg-art.js's scope; it lends it here (L-world-class-894).
+      window.__bgArtProbe = true;
       if (p.__fast) {
         Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 });
         Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 });
@@ -103,8 +105,7 @@ async function boot(browser, prefs) {
 
 async function drawCost(page, s) {
   return page.evaluate((secs) => new Promise((resolve) => {
-    // eslint-disable-next-line no-undef
-    const inst = typeof bgArtInstance !== 'undefined' ? bgArtInstance : null;
+    const inst = window.__bgArtInstance || null;
     if (!inst || typeof inst.draw !== 'function') { resolve(null); return; }
     const orig = inst.draw;
     const times = [];
@@ -353,8 +354,7 @@ async function rafCount(page) {
         await s.page.waitForTimeout(1500);
         const n = await rafCount(s.page);
         const state = await s.page.evaluate(() => ({
-          // eslint-disable-next-line no-undef
-          instance: typeof bgArtInstance !== 'undefined' && bgArtInstance !== null,
+          instance: Boolean(window.__bgArtInstance),
           canvas: !!document.getElementById('bg-art-canvas'),
           image: (document.getElementById('bg-art-still') || {}).style?.backgroundImage?.slice(0, 9) || 'none',
         }));
