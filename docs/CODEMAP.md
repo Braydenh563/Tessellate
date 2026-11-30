@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 45, script files 467.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 46, script files 468.
 
 ## Frontend functions (9328)
 
@@ -1373,14 +1373,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `selectionOffsets` | frontend/js/editor.js:2346 |
 | `skillCommands` | frontend/js/editor.js:751 |
 
-### frontend/js/dashboard.js (113)
+### frontend/js/dashboard.js (95)
 
 | Name | File:line |
 |---|---|
 | `applyDashDensity` | frontend/js/dashboard.js:1313 |
 | `cachedGreetingPhrase` | frontend/js/dashboard.js:329 |
 | `closeFeatures` | frontend/js/dashboard.js:1625 |
-| `dashActionRow` | frontend/js/dashboard.js:3774 |
 | `dashContinueNote` | frontend/js/dashboard.js:1462 |
 | `dashCustomiseItems` | frontend/js/dashboard.js:1520 |
 | `dashDensity` | frontend/js/dashboard.js:1181 |
@@ -1409,13 +1408,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `fetchDashGraph` | frontend/js/dashboard.js:464 |
 | `fetchDashStats` | frontend/js/dashboard.js:439 |
 | `firstNoteImage` | frontend/js/dashboard.js:2536 |
-| `focusChime` | frontend/js/dashboard.js:3527 |
-| `focusRing` | frontend/js/dashboard.js:3461 |
-| `focusStep` | frontend/js/dashboard.js:3601 |
-| `focusTimeLabel` | frontend/js/dashboard.js:3443 |
-| `focusTimerEnded` | frontend/js/dashboard.js:3548 |
-| `focusTimerTick` | frontend/js/dashboard.js:3516 |
-| `focusTodaySeconds` | frontend/js/dashboard.js:3450 |
 | `generateDigest` | frontend/js/dashboard.js:2804 |
 | `greetingBlock` | frontend/js/dashboard.js:268 |
 | `greetingCacheSlot` | frontend/js/dashboard.js:316 |
@@ -1431,8 +1423,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `paintDashClock` | frontend/js/dashboard.js:405 |
 | `paintDashEmblem` | frontend/js/dashboard.js:1243 |
 | `paintDashFace` | frontend/js/dashboard.js:1230 |
-| `paintFadedNotes` | frontend/js/dashboard.js:3242 |
-| `paintFocusTimer` | frontend/js/dashboard.js:3485 |
 | `quickLinkButton` | frontend/js/dashboard.js:1381 |
 | `quickTintColours` | frontend/js/dashboard.js:1375 |
 | `quickTintKey` | frontend/js/dashboard.js:1364 |
@@ -1451,7 +1441,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderDigestWidget` | frontend/js/dashboard.js:2852 |
 | `renderFeatures` | frontend/js/dashboard.js:1689 |
 | `renderFirstStepsLazy` | frontend/js/dashboard.js:1743 |
-| `renderFocusTimerWidget` | frontend/js/dashboard.js:3611 |
 | `renderHeatmapWidget` | frontend/js/dashboard.js:3005 |
 | `renderMostLinkedWidget` | frontend/js/dashboard.js:2708 |
 | `renderMostOpenedWidget` | frontend/js/dashboard.js:2671 |
@@ -1460,36 +1449,52 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderPinnedWidget` | frontend/js/dashboard.js:2666 |
 | `renderQuestionsWidget` | frontend/js/dashboard.js:2759 |
 | `renderQuickCaptureWidget` | frontend/js/dashboard.js:2953 |
-| `renderRandomNoteWidget` | frontend/js/dashboard.js:3214 |
-| `renderRandomShuffle` | frontend/js/dashboard.js:3299 |
 | `renderRecentNotesWidget` | frontend/js/dashboard.js:2727 |
 | `renderRemindersWidget` | frontend/js/dashboard.js:2965 |
 | `renderReviewWidget` | frontend/js/dashboard.js:2676 |
 | `renderStatsWidget` | frontend/js/dashboard.js:2492 |
 | `renderStreakWidget` | frontend/js/dashboard.js:2460 |
-| `renderTagCloudWidget` | frontend/js/dashboard.js:3403 |
 | `renderTopTagsWidget` | frontend/js/dashboard.js:2738 |
 | `saveDashLayout` | frontend/js/dashboard.js:221 |
 | `saveQuickAccess` | frontend/js/dashboard.js:1419 |
 | `saveQuickTints` | frontend/js/dashboard.js:1436 |
-| `setFocusTimer` | frontend/js/dashboard.js:3590 |
 | `sizeDashWidgetSpan` | frontend/js/dashboard.js:858 |
 | `sizeDashWidgets` | frontend/js/dashboard.js:862 |
 | `skillRunTimes` | frontend/js/dashboard.js:1036 |
 | `startDashClock` | frontend/js/dashboard.js:378 |
-| `startFocusTimer` | frontend/js/dashboard.js:3571 |
 | `stopArt` | frontend/js/dashboard.js:2410 |
 | `stopDashClock` | frontend/js/dashboard.js:373 |
-| `stopFocusTimer` | frontend/js/dashboard.js:3580 |
 | `streamDigest` | frontend/js/dashboard.js:2824 |
 | `todayStamp` | frontend/js/dashboard.js:2786 |
 | `toggleDashWidgetHidden` | frontend/js/dashboard.js:242 |
 | `toggleDashWidgetWide` | frontend/js/dashboard.js:250 |
-| `truncateMarkdownSafe` | frontend/js/dashboard.js:3199 |
 | `watchDashWidgets` | frontend/js/dashboard.js:899 |
 | `wireDashDensity` | frontend/js/dashboard.js:1349 |
 | `withDisplayName` | frontend/js/dashboard.js:292 |
 | `withoutLeadingEmoji` | frontend/js/dashboard.js:1102 |
+
+### frontend/js/dashboard-focus.js (18)
+
+| Name | File:line |
+|---|---|
+| `dashActionRow` | frontend/js/dashboard-focus.js:587 |
+| `focusChime` | frontend/js/dashboard-focus.js:340 |
+| `focusRing` | frontend/js/dashboard-focus.js:274 |
+| `focusStep` | frontend/js/dashboard-focus.js:414 |
+| `focusTimeLabel` | frontend/js/dashboard-focus.js:256 |
+| `focusTimerEnded` | frontend/js/dashboard-focus.js:361 |
+| `focusTimerTick` | frontend/js/dashboard-focus.js:329 |
+| `focusTodaySeconds` | frontend/js/dashboard-focus.js:263 |
+| `paintFadedNotes` | frontend/js/dashboard-focus.js:55 |
+| `paintFocusTimer` | frontend/js/dashboard-focus.js:298 |
+| `renderFocusTimerWidget` | frontend/js/dashboard-focus.js:424 |
+| `renderRandomNoteWidget` | frontend/js/dashboard-focus.js:27 |
+| `renderRandomShuffle` | frontend/js/dashboard-focus.js:112 |
+| `renderTagCloudWidget` | frontend/js/dashboard-focus.js:216 |
+| `setFocusTimer` | frontend/js/dashboard-focus.js:403 |
+| `startFocusTimer` | frontend/js/dashboard-focus.js:384 |
+| `stopFocusTimer` | frontend/js/dashboard-focus.js:393 |
+| `truncateMarkdownSafe` | frontend/js/dashboard-focus.js:12 |
 
 ### frontend/js/dashboard-activity.js (16)
 
