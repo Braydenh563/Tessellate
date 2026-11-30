@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12463, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12467, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9317)
 
@@ -15859,7 +15859,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12463)
+## Backend modules (12467)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -21617,14 +21617,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `weeks_gone` | src/tessellate/ai/realise.py:234 |
 | `wording` | src/tessellate/ai/realise.py:445 |
 
-### src/tessellate/ai/recognise.py (107)
+### src/tessellate/ai/recognise.py (111)
 
 | Name | File:line |
 |---|---|
-| `Measure` | src/tessellate/ai/recognise.py:1870 |
+| `Measure` | src/tessellate/ai/recognise.py:1887 |
 | `Span` | src/tessellate/ai/recognise.py:828 |
-| `_alert_cands` | src/tessellate/ai/recognise.py:1436 |
-| `_anchored_cands` | src/tessellate/ai/recognise.py:1591 |
+| `_adverb_rule` | src/tessellate/ai/recognise.py:1398 |
+| `_alert_cands` | src/tessellate/ai/recognise.py:1453 |
+| `_anchored_cands` | src/tessellate/ai/recognise.py:1608 |
 | `_bare_hour` | src/tessellate/ai/recognise.py:1048 |
 | `_base_cand` | src/tessellate/ai/recognise.py:1238 |
 | `_clock` | src/tessellate/ai/recognise.py:459 |
@@ -21636,39 +21637,41 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_clock_trailing` | src/tessellate/ai/recognise.py:1214 |
 | `_clock_value` | src/tessellate/ai/recognise.py:1299 |
 | `_clock_words` | src/tessellate/ai/recognise.py:874 |
-| `_contact_cands` | src/tessellate/ai/recognise.py:1544 |
-| `_count_cands` | src/tessellate/ai/recognise.py:1492 |
+| `_contact_cands` | src/tessellate/ai/recognise.py:1561 |
+| `_count_cands` | src/tessellate/ai/recognise.py:1509 |
 | `_date_cands` | src/tessellate/ai/recognise.py:1257 |
-| `_date_range_cands` | src/tessellate/ai/recognise.py:1639 |
-| `_dated_class_cands` | src/tessellate/ai/recognise.py:1736 |
+| `_date_range_cands` | src/tessellate/ai/recognise.py:1656 |
+| `_dated_class_cands` | src/tessellate/ai/recognise.py:1753 |
 | `_day` | src/tessellate/ai/recognise.py:420 |
 | `_day_words` | src/tessellate/ai/recognise.py:870 |
 | `_digit_clock` | src/tessellate/ai/recognise.py:484 |
-| `_duration_cand` | src/tessellate/ai/recognise.py:1484 |
-| `_duration_cands` | src/tessellate/ai/recognise.py:1458 |
+| `_duration_cand` | src/tessellate/ai/recognise.py:1501 |
+| `_duration_cands` | src/tessellate/ai/recognise.py:1475 |
 | `_duration_words` | src/tessellate/ai/recognise.py:882 |
 | `_early_clock` | src/tessellate/ai/recognise.py:691 |
 | `_end_of_day` | src/tessellate/ai/recognise.py:477 |
-| `_ends_of` | src/tessellate/ai/recognise.py:1610 |
-| `_figure` | src/tessellate/ai/recognise.py:1479 |
+| `_ends_of` | src/tessellate/ai/recognise.py:1627 |
+| `_every_named` | src/tessellate/ai/recognise.py:1370 |
+| `_every_rule` | src/tessellate/ai/recognise.py:1382 |
+| `_figure` | src/tessellate/ai/recognise.py:1496 |
 | `_first_day` | src/tessellate/ai/recognise.py:621 |
-| `_first_end` | src/tessellate/ai/recognise.py:1631 |
+| `_first_end` | src/tessellate/ai/recognise.py:1648 |
 | `_first_reading` | src/tessellate/ai/recognise.py:681 |
 | `_hour24` | src/tessellate/ai/recognise.py:562 |
 | `_hour_from` | src/tessellate/ai/recognise.py:1024 |
 | `_in_hours_minutes` | src/tessellate/ai/recognise.py:224 |
-| `_is_class_phrase` | src/tessellate/ai/recognise.py:1723 |
+| `_is_class_phrase` | src/tessellate/ai/recognise.py:1740 |
 | `_iso` | src/tessellate/ai/recognise.py:410 |
 | `_jsonable` | src/tessellate/ai/recognise.py:846 |
 | `_lower` | src/tessellate/ai/recognise.py:865 |
-| `_measure_cands` | src/tessellate/ai/recognise.py:1508 |
+| `_measure_cands` | src/tessellate/ai/recognise.py:1525 |
 | `_midnight` | src/tessellate/ai/recognise.py:755 |
 | `_money_names` | src/tessellate/ai/recognise.py:924 |
-| `_month_range_cands` | src/tessellate/ai/recognise.py:1663 |
+| `_month_range_cands` | src/tessellate/ai/recognise.py:1680 |
 | `_nearest_year` | src/tessellate/ai/recognise.py:363 |
-| `_nth_weekday_cands` | src/tessellate/ai/recognise.py:1423 |
+| `_nth_weekday_cands` | src/tessellate/ai/recognise.py:1440 |
 | `_num_words` | src/tessellate/ai/recognise.py:878 |
-| `_number_cands` | src/tessellate/ai/recognise.py:1584 |
+| `_number_cands` | src/tessellate/ai/recognise.py:1601 |
 | `_numeric_dates` | src/tessellate/ai/recognise.py:1085 |
 | `_numeric_readings` | src/tessellate/ai/recognise.py:1067 |
 | `_offset_from` | src/tessellate/ai/recognise.py:579 |
@@ -21676,16 +21679,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_part_alone` | src/tessellate/ai/recognise.py:766 |
 | `_pattern_cands` | src/tessellate/ai/recognise.py:1192 |
 | `_phrase_cands` | src/tessellate/ai/recognise.py:1179 |
-| `_range_start` | src/tessellate/ai/recognise.py:1620 |
-| `_read_as` | src/tessellate/ai/recognise.py:1676 |
+| `_plural_day_rule` | src/tessellate/ai/recognise.py:1406 |
+| `_range_start` | src/tessellate/ai/recognise.py:1637 |
+| `_read_as` | src/tessellate/ai/recognise.py:1693 |
 | `_reads_month_first` | src/tessellate/ai/recognise.py:1059 |
-| `_recognise` | src/tessellate/ai/recognise.py:1797 |
-| `_recurrence_cands` | src/tessellate/ai/recognise.py:1370 |
+| `_recognise` | src/tessellate/ai/recognise.py:1814 |
+| `_recurrence_cands` | src/tessellate/ai/recognise.py:1415 |
 | `_relative_cands` | src/tessellate/ai/recognise.py:1340 |
 | `_resolve_day` | src/tessellate/ai/recognise.py:656 |
 | `_resolve_shortcut` | src/tessellate/ai/recognise.py:634 |
 | `_rx` | src/tessellate/ai/recognise.py:912 |
-| `_settle_overlaps` | src/tessellate/ai/recognise.py:1780 |
+| `_settle_overlaps` | src/tessellate/ai/recognise.py:1797 |
 | `_settled` | src/tessellate/ai/recognise.py:715 |
 | `_spoken_cands` | src/tessellate/ai/recognise.py:1266 |
 | `_spoken_clock` | src/tessellate/ai/recognise.py:510 |
@@ -21701,29 +21705,29 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_word_cands` | src/tessellate/ai/recognise.py:1286 |
 | `_word_clock` | src/tessellate/ai/recognise.py:534 |
 | `_word_clock_ok` | src/tessellate/ai/recognise.py:552 |
-| `alert_words` | src/tessellate/ai/recognise.py:1449 |
-| `amount_before` | src/tessellate/ai/recognise.py:1911 |
-| `amount_minutes` | src/tessellate/ai/recognise.py:1916 |
-| `as_of_then` | src/tessellate/ai/recognise.py:1844 |
+| `alert_words` | src/tessellate/ai/recognise.py:1466 |
+| `amount_before` | src/tessellate/ai/recognise.py:1928 |
+| `amount_minutes` | src/tessellate/ai/recognise.py:1933 |
+| `as_of_then` | src/tessellate/ai/recognise.py:1861 |
 | `asks_computed` | src/tessellate/ai/recognise.py:268 |
 | `asks_time` | src/tessellate/ai/recognise.py:280 |
-| `class_window` | src/tessellate/ai/recognise.py:1755 |
+| `class_window` | src/tessellate/ai/recognise.py:1772 |
 | `date_mentions` | src/tessellate/ai/recognise.py:337 |
-| `day_of_month` | src/tessellate/ai/recognise.py:1712 |
+| `day_of_month` | src/tessellate/ai/recognise.py:1729 |
 | `days_named` | src/tessellate/ai/recognise.py:377 |
 | `iso_figures` | src/tessellate/ai/recognise.py:404 |
 | `leap_year_asked` | src/tessellate/ai/recognise.py:311 |
-| `measures` | src/tessellate/ai/recognise.py:1886 |
-| `names_a_time` | src/tessellate/ai/recognise.py:1927 |
+| `measures` | src/tessellate/ai/recognise.py:1903 |
+| `names_a_time` | src/tessellate/ai/recognise.py:1944 |
 | `neighbour_day` | src/tessellate/ai/recognise.py:300 |
 | `now_scope` | src/tessellate/ai/recognise.py:799 |
 | `part_of_day` | src/tessellate/ai/recognise.py:806 |
-| `recognise` | src/tessellate/ai/recognise.py:1769 |
+| `recognise` | src/tessellate/ai/recognise.py:1786 |
 | `recurring_schedule` | src/tessellate/ai/recognise.py:784 |
 | `relative_delta` | src/tessellate/ai/recognise.py:185 |
 | `relative_months` | src/tessellate/ai/recognise.py:238 |
 | `resolve` | src/tessellate/ai/recognise.py:726 |
-| `says_shape` | src/tessellate/ai/recognise.py:1862 |
+| `says_shape` | src/tessellate/ai/recognise.py:1879 |
 | `spell_asked_days` | src/tessellate/ai/recognise.py:1110 |
 | `spell_numeric_days` | src/tessellate/ai/recognise.py:1118 |
 | `strip_lead` | src/tessellate/ai/recognise.py:257 |
