@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Atlas: while a wheel or touch scroll holds the companion, one cached picture of the figure stands in for its 926 parts and the live figure comes back at scroll end (scroll +0.53 ms/step over off, cap 1, was +1.16); the lag reporter names the frame loops, timers and animations behind any idle spell over 100 ms/s for 10 s (L-ui-modernisation-251, 240).
 - Tests: the overlay tests share one wait (tests/_wait.py) that reads its condition once more at the deadline; the old copies gave up unread when the test thread woke late, which failed a press that had landed in 10 ms on CI (L-world-class-772). The 2 s timeout is unchanged.
 - Sweeps: companionblend waits for the figure to be at rest (box still, no walk) before each act; a walk still going from the previous act made the hop's cut read 0.5 to 0.9 px/ms against a run of 0.1, a measure fault and no snap in the motion. 10 of 10 local runs pass, the bound is unchanged.
 - Colour literals: 02-chat-graph.css's 33 are gone: the muted ink's darker values replace the ones in the tokens file they overrode, and the lightbox's white ladder, the danger row's wash, the popup thumbnail and the graph cards moved to the themes file; 384 states with hover and focus forced compute the same.
