@@ -572,7 +572,7 @@
      placed from the left, so that inset is undone, not inherited. */
   right: auto;
   translate: -30% 0;
-  z-index: 3;
+  z-index: calc(var(--layer-raised) + 1);
 }
 
 /* Hanging, its head is under its hands and the bar: beside its face. */
@@ -1127,7 +1127,7 @@
 /* Its hands over its face, so drawn over its head (the figure keeps its
    drawing's order, arms under the head, and raised they were hidden). */
 #nm-buddy.nmb-act-hide:not([data-pose="hang"]) :is(.nmb-arm-l, .nmb-arm-r) {
-  z-index: 3;
+  z-index: calc(var(--layer-raised) + 1);
 }
 
 @keyframes nm-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }

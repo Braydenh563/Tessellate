@@ -3122,26 +3122,6 @@ button.answer-figure-open {
   vertical-align: middle;
 }
 
-/* When the generative background is on, let a little more of it read through
-   the cards: otherwise the art only shows in the page margins. Glass-off and
-   high-contrast keep their solid panels: legibility wins over decoration. */
-:root[data-bg-art="on"]:not([data-glass="off"]):not([data-contrast="on"]) {
-  --card: color-mix(in srgb, rgba(255, 255, 255, 0.42) calc(var(--glass-opacity) * 100%), transparent);
-  --inner: color-mix(in srgb, rgba(255, 255, 255, 0.34) calc(var(--glass-opacity) * 100%), transparent);
-}
-
-:root[data-bg-art="on"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
-  --card: color-mix(in srgb, rgba(29, 33, 46, 0.44) calc(var(--glass-opacity) * 100%), transparent);
-  --inner: color-mix(in srgb, rgba(29, 33, 46, 0.34) calc(var(--glass-opacity) * 100%), transparent);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root[data-bg-art="on"]:not([data-theme="light"]):not([data-glass="off"]):not([data-contrast="on"]) {
-    --card: color-mix(in srgb, rgba(29, 33, 46, 0.44) calc(var(--glass-opacity) * 100%), transparent);
-    --inner: color-mix(in srgb, rgba(29, 33, 46, 0.34) calc(var(--glass-opacity) * 100%), transparent);
-  }
-}
-
 /* --- the app emblem, reused across the UI ---------------------------------- */
 .emblem {
   line-height: 0;
