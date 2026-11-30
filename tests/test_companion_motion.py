@@ -448,7 +448,7 @@ def test_a_scroll_already_on_its_way_does_not_close_a_new_menu() -> None:
     # momentum, a smooth scroll) opened a menu that closeActionMenusOnScroll
     # shut a moment later: 17 of 20 such right-clicks showed no menu, 0 of
     # 80 after this.
-    menus = (ROOT / "frontend" / "js" / "menus.js").read_text(encoding="utf-8")
+    menus = frontend_text("menus.js")
     on_scroll = menus[menus.index("function closeActionMenusOnScroll(") :]
     on_scroll = on_scroll[: on_scroll.index("\n}\n")]
     assert "performance.now() - (window._menuOpenedAt || 0) < 200" in on_scroll

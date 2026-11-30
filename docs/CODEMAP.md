@@ -160,35 +160,35 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterMenuExit` | frontend/js/menus.js:804 |
-| `buildMenuGroupButton` | frontend/js/menus.js:1409 |
-| `buildMenuItemButton` | frontend/js/menus.js:1374 |
-| `cardOpener` | frontend/js/menus.js:465 |
-| `closeActionMenus` | frontend/js/menus.js:101 |
-| `closeActionMenusOnScroll` | frontend/js/menus.js:55 |
-| `closeHelpPopovers` | frontend/js/menus.js:280 |
-| `docBacklinkContext` | frontend/js/menus.js:1226 |
-| `dragFlag` | frontend/js/menus.js:33 |
-| `escapeAndCapMenu` | frontend/js/menus.js:853 |
-| `escapeMenuIfClipped` | frontend/js/menus.js:752 |
-| `escapeMenuToBody` | frontend/js/menus.js:774 |
-| `fitActionMenuInWindow` | frontend/js/menus.js:512 |
-| `focusMenuItem` | frontend/js/menus.js:645 |
-| `historyActorLabel` | frontend/js/menus.js:1592 |
-| `isEditConflict` | frontend/js/menus.js:1587 |
-| `menuClippingAncestor` | frontend/js/menus.js:659 |
-| `menuExitMs` | frontend/js/menus.js:811 |
-| `menuSidePlan` | frontend/js/menus.js:490 |
-| `nearestScrollParent` | frontend/js/menus.js:157 |
-| `openActionMenu` | frontend/js/menus.js:532 |
-| `placeEscapedMenu` | frontend/js/menus.js:699 |
-| `placeHelpPopover` | frontend/js/menus.js:188 |
-| `restoreEscapedMenu` | frontend/js/menus.js:818 |
-| `restoreEscapedMenuAfterExit` | frontend/js/menus.js:799 |
-| `wireEscapedActionMenu` | frontend/js/menus.js:929 |
-| `wireEscapedMenuResize` | frontend/js/menus.js:1209 |
-| `wireHelpPopover` | frontend/js/menus.js:343 |
-| `wireMenuKeyboard` | frontend/js/menus.js:1284 |
+| `afterMenuExit` | frontend/js/menus.js:805 |
+| `buildMenuGroupButton` | frontend/js/menus.js:1410 |
+| `buildMenuItemButton` | frontend/js/menus.js:1375 |
+| `cardOpener` | frontend/js/menus.js:466 |
+| `closeActionMenus` | frontend/js/menus.js:102 |
+| `closeActionMenusOnScroll` | frontend/js/menus.js:56 |
+| `closeHelpPopovers` | frontend/js/menus.js:281 |
+| `docBacklinkContext` | frontend/js/menus.js:1227 |
+| `dragFlag` | frontend/js/menus.js:34 |
+| `escapeAndCapMenu` | frontend/js/menus.js:854 |
+| `escapeMenuIfClipped` | frontend/js/menus.js:753 |
+| `escapeMenuToBody` | frontend/js/menus.js:775 |
+| `fitActionMenuInWindow` | frontend/js/menus.js:513 |
+| `focusMenuItem` | frontend/js/menus.js:646 |
+| `historyActorLabel` | frontend/js/menus.js:1593 |
+| `isEditConflict` | frontend/js/menus.js:1588 |
+| `menuClippingAncestor` | frontend/js/menus.js:660 |
+| `menuExitMs` | frontend/js/menus.js:812 |
+| `menuSidePlan` | frontend/js/menus.js:491 |
+| `nearestScrollParent` | frontend/js/menus.js:158 |
+| `openActionMenu` | frontend/js/menus.js:533 |
+| `placeEscapedMenu` | frontend/js/menus.js:700 |
+| `placeHelpPopover` | frontend/js/menus.js:189 |
+| `restoreEscapedMenu` | frontend/js/menus.js:819 |
+| `restoreEscapedMenuAfterExit` | frontend/js/menus.js:800 |
+| `wireEscapedActionMenu` | frontend/js/menus.js:930 |
+| `wireEscapedMenuResize` | frontend/js/menus.js:1210 |
+| `wireHelpPopover` | frontend/js/menus.js:344 |
+| `wireMenuKeyboard` | frontend/js/menus.js:1285 |
 
 ### frontend/js/lightbox.js (3)
 
