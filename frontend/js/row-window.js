@@ -112,6 +112,26 @@
   //: the frame they left: a row read a moment ago and scrolled back to is kept, and every position is
   //: read before any row is replaced, so it is one layout. `add(list, more, now)`: `now(item, i)` says
   //: which rows are built as they land, the rest are shells, or runs of `o.run` (a lone row stays a shell).
+  //: **One batch a frame** (N4, L-world-class-844): a fast wheel brings several shells near in one
+  //: callback, and building them all there made one long frame (about 17 ms a batch of six at 4x CPU).
+  //: The first batch is built at once; the rest wait one frame each (`afterFrames`, the app's one frame wait).
+  //: `fill(target, up)` builds a shell's run and says how many rows it built; `stopped()` ends the wait.
+  function rowWindowBatches(fill, stopped) {
+    const pending = [];
+    let waiting = false;
+    function drain() {
+      waiting = false;
+      let left = ROW_WINDOW_BATCH;
+      while (pending.length && left > 0) left -= fill(...pending.shift());
+      if (pending.length && !stopped()) { waiting = true; afterFrames(drain, 1); }
+    }
+    return {
+      push: (target, up) => pending.push([target, up]),
+      run: () => { if (pending.length && !waiting) drain(); },
+      clear: () => { pending.length = 0; },
+    };
+  }
+
   function windowRows(root, o) {
     const info = new WeakMap(); // row -> { items, i }
     const lists = new WeakMap(); // list -> its items
@@ -119,17 +139,15 @@
     const runs = new Set(); // run spacers now
     const els = new Map(); // key -> its row or shell now
     const owned = new Set(); // lists this window serves
-    let timer = 0;
-    let off = false;
-    const carry = rowWindowCarry;
+    let timer = 0, off = false;
     const shellFor = (items, i, from) => {
       const li = rowWindowShellEl(o, items[i]);
       info.set(li, { items, i });
       els.set(o.keyOf(items[i]), li);
-      return carry(li, from);
+      return rowWindowCarry(li, from);
     };
     const make = (items, i, from) => {
-      const li = carry(o.build(items[i], i), from);
+      const li = rowWindowCarry(o.build(items[i], i), from);
       info.set(li, { items, i });
       els.set(o.keyOf(items[i]), li);
       live.add(li);
@@ -188,21 +206,7 @@
       for (const shell of run) fill(shell);
       return run.length;
     }
-    //: **One batch a frame** (N4, L-world-class-844): a fast wheel brings several shells near in one
-    //: callback, and building them all there made one long frame (about 17 ms a batch of six at 4x CPU).
-    //: The first batch is built at once; the rest wait one frame each (`afterFrames`, the app's one frame wait).
-    const pending = [];
-    let frame = false;
-    function drain() {
-      frame = false;
-      let left = ROW_WINDOW_BATCH;
-      while (pending.length && left > 0) {
-        const [target, up] = pending.shift();
-        if (!target.parentElement || !target.classList.contains("row-shell") || runs.has(target)) continue;
-        left -= fillRun(target, up);
-      }
-      if (pending.length && !off) { frame = true; afterFrames(drain, 1); }
-    }
+    const batches = rowWindowBatches((target, up) => (target.parentElement && target.classList.contains("row-shell") && !runs.has(target) ? fillRun(target, up) : 0), () => off);
     function settle() {
       if (off) return;
       const box = root ? root.getBoundingClientRect() : { top: 0, bottom: innerHeight };
@@ -236,9 +240,9 @@
         if (!target.classList.contains("row-shell")) {
           if (boundingClientRect.height) o.heights.set(o.keyOf(at.items[at.i]), boundingClientRect.height);
         } else if (isIntersecting && runs.has(target)) open(target);
-        else if (isIntersecting) pending.push([target, Boolean(rootBounds && boundingClientRect.top < rootBounds.top)]);
+        else if (isIntersecting) batches.push(target, Boolean(rootBounds && boundingClientRect.top < rootBounds.top));
       }
-      if (pending.length && !frame) drain();
+      batches.run();
       clearTimeout(timer);
       timer = setTimeout(settle, 300);
     }, { root, rootMargin: ROW_WINDOW_MARGIN });
@@ -268,7 +272,7 @@
     const observed = (el) => (observer.observe(el), el);
     function stop() {
       off = true;
-      pending.length = 0;
+      batches.clear();
       observer.disconnect();
       clearTimeout(timer);
       runs.clear();
