@@ -339,7 +339,7 @@
   }
 
   function modelMenuStub(model, state) {
-    const wrap = kebabMenu.stub(`More for ${model.name}`);
+    const wrap = kebabMenu(null, `More for ${model.name}`);
     modelMenus.set(wrap, { model, state });
     return wrap;
   }

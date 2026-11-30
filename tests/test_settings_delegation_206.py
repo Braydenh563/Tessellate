@@ -48,6 +48,8 @@ def test_the_folds_share_one_toggle_and_one_help_listener():
 
 
 def test_the_stub_opener_is_drawn_by_the_kebab_recipe_file():
-    assert "kebabMenu.stub(" in _body(MODELS, "modelMenuStub")
-    sheets = (ROOT / "frontend" / "js" / "sheets-selects.js").read_text(encoding="utf-8")
-    assert "kebabMenu.stub = (ariaLabel)" in sheets and '"ph:dots-three"' in sheets
+    # The stub is `kebabMenu(null, label)` (was `kebabMenu.stub`, folded in to keep the boot gzip cap).
+    assert "kebabMenu(null," in _body(MODELS, "modelMenuStub")
+    kebab = _body((ROOT / "frontend" / "js" / "sheets-selects.js").read_text(encoding="utf-8"), "kebabMenu")
+    assert '"ph:dots-three"' in kebab and "items && (" in kebab, "a stub's opener has no press handler"
+    assert re.search(r"if \(!items\) \{\s*wrap\.append\(opener\);\s*return wrap;", kebab), "a stub builds no menu"
