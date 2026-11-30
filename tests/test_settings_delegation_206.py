@@ -1,4 +1,6 @@
-"""L-ui-modernisation-206: Settings attaches no per-card and no per-fold listeners.
+"""Source text: listener counts per open are a wiring shape (one delegated listener instead of one per card or fold) that no DOM-free test can observe; the running count was measured in the browser.
+
+L-ui-modernisation-206: Settings attaches no per-card and no per-fold listeners.
 
 Model cards (16 x 6 listeners per open) and the 19 fold toggles were each wired
 one by one when the body was built. The pane root now hears one `click`, and the

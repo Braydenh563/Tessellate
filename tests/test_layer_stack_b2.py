@@ -1,4 +1,6 @@
-"""Stage B2 of the layer scale (docs/DESIGN.md, Layers; LEDGER L-ui-modernisation-225):
+"""Source text: stacking order is resolved from the CSS rules and token block because a headless pairwise elementFromPoint check per layer is a browser sweep (scratchpad), not a unit test.
+
+Stage B2 of the layer scale (docs/DESIGN.md, Layers; LEDGER L-ui-modernisation-225):
 the deliberate order changes, asserted as the computed numbers the browser draws at.
 
 Each test reads the rule that sets the layer and resolves it through the token
