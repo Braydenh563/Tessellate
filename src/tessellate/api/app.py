@@ -1135,7 +1135,9 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_chat_meta", "router", LOCKED, "/chat"),  # its side routes (L624)
     Row("routes_ask_history", "router", LOCKED, "/ask-history"),
     Row("routes_models", "router", LOCKED, "/models"),
-    Row("routes_settings", "router", LOCKED, "/audit /events /memory /personas /preferences /recycle-bin /skills /support-bundle /system /templates"),
+    Row("routes_settings", "router", LOCKED, "/personas /preferences /skills /system /templates"),
+    Row("routes_settings_memory", "router", LOCKED, "/memory"),  # the memory stream (L-world-class-914)
+    Row("routes_settings_audit", "router", LOCKED, "/audit /events /recycle-bin /support-bundle"),  # audit, activity feed, recycle bin, support bundle (L-world-class-914)
     Row("routes_settings_transfer", "router", LOCKED, "/export /import"),  # export and import routes (K24)
     Row("routes_settings_extras", "router", LOCKED, "/embedding-models /extras"),  # optional extras and embedding models (K24)
     Row("routes_settings_logs", "router", LOCKED, "/logs"),  # the log viewer (K24)

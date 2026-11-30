@@ -113,7 +113,7 @@ PATHS_ONLY = {
     "api/routes_files.py::list_media": "size on disk",
     "api/routes_files.py::restore_file": "moves back",
     "api/routes_files.py::restore_media": "moves back",
-    "api/routes_settings.py::empty_recycle_bin": "deletes",
+    "api/routes_settings_audit.py::empty_recycle_bin": "deletes",
     "api/routes_spaces.py::_purge_collect": "paths unlinked after the commit",
     "core/config.py::__init__": "makes the folder",
     "core/media_gc.py::delete_orphaned_media": "deletes",

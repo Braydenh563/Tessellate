@@ -19,7 +19,7 @@ import zipfile
 
 import pytest
 
-from tessellate.api import routes_settings, routes_settings_logs
+from tessellate.api import routes_settings_audit, routes_settings_logs
 from tessellate.core import deps, logbuffer
 from tests._app_js import app_js_text
 
@@ -256,7 +256,7 @@ def test_the_bundle_still_builds_when_a_probe_fails(client, monkeypatch):
     """The moment this is most needed is when something is already broken, so
     one failing probe must not take the whole file with it."""
     monkeypatch.setattr(
-        routes_settings, "_models_status_snapshot", lambda: 1 / 0
+        routes_settings_audit, "_models_status_snapshot", lambda: 1 / 0
     )
     status = json.loads(_bundle(client).read("status.json"))
     assert "error" in status["models"]
