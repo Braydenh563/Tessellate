@@ -124,6 +124,50 @@ _OPENAI_SAMPLING = frozenset({"temperature", "top_p"})
 #: server accepts in milliseconds; past this it is off or unreachable.
 CONNECT_TIMEOUT_SECONDS = 5.0
 
+def _assistant_tool_turn(message: dict, pending: list[tuple[str, str]], counter: int) -> tuple[dict, int]:
+    """An assistant turn with its tool calls given ids (minted from `counter`) and string arguments; the calls
+    join `pending` to be answered, and the next counter comes back."""
+    calls = []
+    for raw in message["tool_calls"]:
+        function = raw.get("function") or {}
+        arguments = function.get("arguments")
+        if not isinstance(arguments, str):
+            arguments = json.dumps(arguments or {})
+        call_id = raw.get("id") or f"call_{counter}"
+        counter += 1
+        name = function.get("name", "")
+        calls.append({"id": call_id, "type": "function", "function": {"name": name, "arguments": arguments}})
+        pending.append((name, call_id))
+    # A null content alongside tool_calls is the spec, and some strict servers 400 on an empty string here.
+    return {"role": "assistant", "content": message.get("content") or None, "tool_calls": calls}, counter
+
+
+def _tool_result_turn(message: dict, pending: list[tuple[str, str]]) -> dict:
+    """A tool result addressed to the oldest unanswered call of its name (taken off `pending`)."""
+    name = message.get("tool_name") or message.get("name") or ""
+    call_id = message.get("tool_call_id")
+    if not call_id:
+        for index, (pending_name, pending_id) in enumerate(pending):
+            if pending_name == name:
+                call_id = pending_id
+                pending.pop(index)
+                break
+    return {"role": "tool", "tool_call_id": call_id or "call_0", "content": message.get("content") or ""}
+
+
+def _image_turn(message: dict) -> dict:
+    """`images` carries data URIs (the app's neutral shape: see `ollama_client._to_ollama_messages`'s own
+    docstring for why a data URI rather than bare base64). The OpenAI dialect's `image_url.url` accepts one
+    directly, so unlike the Ollama side this needs no stripping, only reshaping `content` from a plain string
+    into the multipart array vision requires."""
+    parts = []
+    text = message.get("content") or ""
+    if text:
+        parts.append({"type": "text", "text": text})
+    parts.extend({"type": "image_url", "image_url": {"url": uri}} for uri in message["images"])
+    return {"role": message.get("role"), "content": parts}
+
+
 class OpenAICompatClient(Provider):
     """Anything that serves `/v1/chat/completions`.
 
@@ -473,68 +517,15 @@ class OpenAICompatClient(Provider):
         pending: list[tuple[str, str]] = []  # (tool name, call id) awaiting a result
         counter = 0
         for message in messages:
-            role = message.get("role")
-            if role == "assistant" and message.get("tool_calls"):
-                calls = []
-                for raw in message["tool_calls"]:
-                    function = raw.get("function") or {}
-                    arguments = function.get("arguments")
-                    if not isinstance(arguments, str):
-                        arguments = json.dumps(arguments or {})
-                    call_id = raw.get("id") or f"call_{counter}"
-                    counter += 1
-                    name = function.get("name", "")
-                    calls.append(
-                        {
-                            "id": call_id,
-                            "type": "function",
-                            "function": {"name": name, "arguments": arguments},
-                        }
-                    )
-                    pending.append((name, call_id))
-                out.append(
-                    {
-                        "role": "assistant",
-                        # A null content alongside tool_calls is the spec, and
-                        # some strict servers 400 on an empty string here.
-                        "content": message.get("content") or None,
-                        "tool_calls": calls,
-                    }
-                )
-            elif role == "tool":
-                name = message.get("tool_name") or message.get("name") or ""
-                call_id = message.get("tool_call_id")
-                if not call_id:
-                    for index, (pending_name, pending_id) in enumerate(pending):
-                        if pending_name == name:
-                            call_id = pending_id
-                            pending.pop(index)
-                            break
-                out.append(
-                    {
-                        "role": "tool",
-                        "tool_call_id": call_id or "call_0",
-                        "content": message.get("content") or "",
-                    }
-                )
+            if message.get("role") == "assistant" and message.get("tool_calls"):
+                turn, counter = _assistant_tool_turn(message, pending, counter)
+                out.append(turn)
+            elif message.get("role") == "tool":
+                out.append(_tool_result_turn(message, pending))
             elif message.get("images"):
-                # `images` carries data URIs (the app's neutral shape: see
-                # `ollama_client._to_ollama_messages`'s own docstring for why
-                # a data URI rather than bare base64). The OpenAI dialect's
-                # `image_url.url` accepts one directly, so unlike the Ollama
-                # side this needs no stripping, only reshaping `content`
-                # from a plain string into the multipart array vision
-                # requires.
-                parts = []
-                text = message.get("content") or ""
-                if text:
-                    parts.append({"type": "text", "text": text})
-                parts.extend({"type": "image_url", "image_url": {"url": uri}} for uri in message["images"])
-                out.append({"role": message.get("role"), "content": parts})
+                out.append(_image_turn(message))
             else:
-                out.append(
-                    {k: v for k, v in message.items() if k in ("role", "content", "name")}
-                )
+                out.append({k: v for k, v in message.items() if k in ("role", "content", "name")})
         return out
 
     # --- stream parsing -----------------------------------------------------

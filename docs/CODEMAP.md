@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12478, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12481, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9317)
 
@@ -15859,7 +15859,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12478)
+## Backend modules (12481)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -21203,14 +21203,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `recently_up` | src/tessellate/ai/ollama_client.py:230 |
 | `remember_up` | src/tessellate/ai/ollama_client.py:225 |
 
-### src/tessellate/ai/openai_client.py (4)
+### src/tessellate/ai/openai_client.py (7)
 
 | Name | File:line |
 |---|---|
-| `OpenAICompatClient` | src/tessellate/ai/openai_client.py:127 |
+| `OpenAICompatClient` | src/tessellate/ai/openai_client.py:171 |
+| `_assistant_tool_turn` | src/tessellate/ai/openai_client.py:127 |
 | `_fill_null_content` | src/tessellate/ai/openai_client.py:76 |
+| `_image_turn` | src/tessellate/ai/openai_client.py:158 |
 | `_label` | src/tessellate/ai/openai_client.py:70 |
 | `_looks_like_tools_rejection` | src/tessellate/ai/openai_client.py:87 |
+| `_tool_result_turn` | src/tessellate/ai/openai_client.py:145 |
 
 ### src/tessellate/ai/page_analysis.py (8)
 
