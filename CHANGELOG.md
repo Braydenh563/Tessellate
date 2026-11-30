@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Docs: ROADMAP.md's three old open-looking queues moved to HISTORY with a pointer, and the README describes ROADMAP as the direction and plan index (L-general-30).
 - Docs: the two placed INBOX items (1779 and 904) moved to HISTORY, so INBOX lists no open items (L-general-28).
 - Library: the Documents list loads again; it asked `/documents?limit=` with a function's source (a 422) and then called a helper it no longer had, so it stayed empty since 2026-11-22 (deepflows.js).
 - Reminders: a reminder that names a person or topic your notes know offers Brief on its fire-time toast, a sheet of the last five notes about them (`GET /reminders/{id}/brief`; L-general-11).
