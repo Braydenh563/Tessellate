@@ -56,4 +56,4 @@ def test_the_ocr_workspace_shows_it_when_nothing_can_read() -> None:
 
 
 def test_the_lightbox_shows_it_for_an_image_with_no_reader() -> None:
-    assert re.search(r'tesseract_available === false && !modelStatus\.vision_model_resolved\) \{\s*extraNoticeMount\(info, "rapidocr"\)', LIGHTBOX)
+    assert re.search(r'tesseract_available === false && !modelStatus\.vision_model_resolved\) \{\s*extraNoticeMount\(lb\.info, "rapidocr"\)', LIGHTBOX)

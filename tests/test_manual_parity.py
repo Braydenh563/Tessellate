@@ -715,7 +715,7 @@ def test_the_viewer_page_number_is_a_typeable_field_in_the_guide() -> None:
     for words in ("'Page 3 of 12' is a field too", "type 7 and Enter", "pinch to zoom"):
         assert words in body, words
     view = frontend_text("lightbox-view.js")
-    for label in ('label: "Page number"', "Page ${v} of ${docPageCount}", "setDocPage(n - 1)"):
+    for label in ('label: "Page number"', "Page ${v} of ${lb.docPageCount}", "setDocPage(n - 1)"):
         assert label in view, label
 
 

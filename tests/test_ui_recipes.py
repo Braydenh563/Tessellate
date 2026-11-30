@@ -6251,7 +6251,7 @@ def test_the_file_viewer_is_two_docks_and_a_filmstrip() -> None:
     ):
         assert needle in view, needle
     rest = view[view.index("const canRest = () =>") :][:400]
-    for guard in ("!keysSeen", "!reducedMotion()", ":focus-visible"):
+    for guard in ("!keysSeen", "!lb.reducedMotion()", ":focus-visible"):
         assert guard in rest, f"the bars must not rest: {guard}"
     assert 'e.pointerType === "mouse"' in view[view.index("const wake = (e) =>") :][:400]
     lazy = (ROOT / "frontend" / "css" / "lightbox-lazy.css").read_text(encoding="utf-8")

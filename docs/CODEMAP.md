@@ -2,9 +2,9 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9341, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 519.
+Counts: frontend functions 9350, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 525.
 
-## Frontend functions (9341)
+## Frontend functions (9350)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -7137,15 +7137,54 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `attachFromLibrary` | frontend/js/lightbox-actions.js:69 |
 | `reevaluateEntry` | frontend/js/lightbox-actions.js:6 |
 
+### frontend/js/lightbox-doc.js (2)
+
+| Name | File:line |
+|---|---|
+| `lightboxDocumentPanel` | frontend/js/lightbox-doc.js:5 |
+| `lightboxShow` | frontend/js/lightbox-doc.js:140 |
+
+### frontend/js/lightbox-film.js (1)
+
+| Name | File:line |
+|---|---|
+| `lightboxFilmstrip` | frontend/js/lightbox-film.js:5 |
+
+### frontend/js/lightbox-keys.js (1)
+
+| Name | File:line |
+|---|---|
+| `lightboxKeys` | frontend/js/lightbox-keys.js:5 |
+
+### frontend/js/lightbox-pages.js (1)
+
+| Name | File:line |
+|---|---|
+| `lightboxDocPages` | frontend/js/lightbox-pages.js:5 |
+
+### frontend/js/lightbox-read.js (2)
+
+| Name | File:line |
+|---|---|
+| `lightboxMoreMenu` | frontend/js/lightbox-read.js:230 |
+| `lightboxRead` | frontend/js/lightbox-read.js:5 |
+
 ### frontend/js/lightbox-view.js (5)
 
 | Name | File:line |
 |---|---|
-| `codeFamilyFor` | frontend/js/lightbox-view.js:2542 |
-| `codeScanner` | frontend/js/lightbox-view.js:2523 |
-| `highlightCodeInto` | frontend/js/lightbox-view.js:2496 |
-| `lightboxZoomFactor` | frontend/js/lightbox-view.js:39 |
-| `openLightbox` | frontend/js/lightbox-view.js:45 |
+| `codeFamilyFor` | frontend/js/lightbox-view.js:699 |
+| `codeScanner` | frontend/js/lightbox-view.js:680 |
+| `highlightCodeInto` | frontend/js/lightbox-view.js:653 |
+| `lightboxZoomFactor` | frontend/js/lightbox-view.js:43 |
+| `openLightbox` | frontend/js/lightbox-view.js:49 |
+
+### frontend/js/lightbox-zoom.js (2)
+
+| Name | File:line |
+|---|---|
+| `lightboxPan` | frontend/js/lightbox-zoom.js:217 |
+| `lightboxZoom` | frontend/js/lightbox-zoom.js:5 |
 
 ### frontend/js/link-types.js (8)
 

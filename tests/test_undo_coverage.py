@@ -659,7 +659,7 @@ EXEMPT: dict[str, str] = {
     "library-ocr-edit.js:analyseMediaRow": "read: asks the model to read a picture",
     "library-render.js:libraryActions": "purge: Delete for good in the bin is permanent by design, behind a confirm that says so",
     "library-ocr-readers.js:ocrReadRange": "read: reads or asks the model; shows a result, writes nothing",
-    "lightbox-view.js:buildMoreMenu": "read: menu of analysis actions on a picture",
+    "lightbox-read.js:buildMoreMenu": "read: menu of analysis actions on a picture",
     "lightbox-actions.js:reevaluateEntry": "read: asks the model to re-check a note, applied through renderReevaluateResult",
     "entry-card.js:renderInlineAction": "read: asks the model about a note",
     "margin-reader.js:marginAsk": "read: reads or asks the model; shows a result, writes nothing",
