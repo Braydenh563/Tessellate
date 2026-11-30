@@ -235,6 +235,7 @@ flows.link = async (env) => {
 //: canvas's own state (`gcTab`, graph-canvas.js) so the click goes through the
 //: same hit-test a person's does.
 const graphPoints = () => {
+  const sw = renderGraphCanvas.sweep;
   const s = gcTab;
   const r = s.canvas.getBoundingClientRect();
   const t = s.transform || d3.zoomIdentity;
@@ -247,20 +248,20 @@ const graphPoints = () => {
   for (const n of nodes) {
     const [sx, sy] = screen(n.x, n.y);
     const w = world([sx, sy]);
-    if (gcNodeAtWorld(w[0], w[1], s) === n) { node = { id: n.id, x: sx, y: sy, preview: n.preview }; break; }
+    if (sw.nodeAtWorld(w[0], w[1], s) === n) { node = { id: n.id, x: sx, y: sy, preview: n.preview }; break; }
   }
   let link = null;
   for (const e of s.edges) {
     if (e.kind !== 'link' || !e.source || !e.target || !Number.isFinite(e.source.x)) continue;
     const a = e.source; const b = e.target;
-    const curved = !s.tree && gcCurvedLinks(s);
+    const curved = !s.tree && sw.curvedLinks(s);
     let mx = (a.x + b.x) / 2; let my = (a.y + b.y) / 2;
-    if (curved) { const c = gcBowPoint(a, b); mx = 0.25 * a.x + 0.5 * c.x + 0.25 * b.x; my = 0.25 * a.y + 0.5 * c.y + 0.25 * b.y; }
+    if (curved) { const c = sw.bowPoint(a, b); mx = 0.25 * a.x + 0.5 * c.x + 0.25 * b.x; my = 0.25 * a.y + 0.5 * c.y + 0.25 * b.y; }
     const sp = screen(mx, my);
     if (!onScreen(sp)) continue;
     const w = world(sp);
-    if (gcNodeAtWorld(w[0], w[1], s)) continue;
-    if (gcEdgeAtWorld(w[0], w[1], s) === e) { link = { x: sp[0], y: sp[1], a: a.id, b: b.id }; break; }
+    if (sw.nodeAtWorld(w[0], w[1], s)) continue;
+    if (sw.edgeAtWorld(w[0], w[1], s) === e) { link = { x: sp[0], y: sp[1], a: a.id, b: b.id }; break; }
   }
   return { node, link, total: s.nodes.length, edges: s.edges.length };
 };
@@ -272,7 +273,15 @@ flows.graph = async (env) => {
   if (!ready) throw new Error('the graph never drew nodes');
   await env.wait(3000); // let the layout settle
   await env.overflow('graph');
+  //: A cold layout is still drifting at three seconds: click only where the node stood still between two reads.
   let pts = await env.js(graphPoints);
+  for (let i = 0; i < 20 && pts.node; i++) {
+    await env.wait(400);
+    const again = await env.js(graphPoints);
+    const still = again.node && again.node.id === pts.node.id && Math.hypot(again.node.x - pts.node.x, again.node.y - pts.node.y) < 0.5;
+    pts = again;
+    if (still) break;
+  }
   if (!pts.node) throw new Error(`no clickable node among ${pts.total}`);
   env.at('click a node');
   await env.page.mouse.click(pts.node.x, pts.node.y);
