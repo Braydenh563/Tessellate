@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 449.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 450.
 
 ## Frontend functions (9328)
 
@@ -6519,6 +6519,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderContents` | frontend/js/library-contents-more.js:89 |
 | `showDetailDialog` | frontend/js/library-contents-more.js:337 |
 
+### frontend/js/library-contents.js (17)
+
+| Name | File:line |
+|---|---|
+| `bookmarkRow` | frontend/js/library-contents.js:4 |
+| `contentsBuildSection` | frontend/js/library-contents.js:741 |
+| `contentsDocRow` | frontend/js/library-contents.js:654 |
+| `contentsGlyph` | frontend/js/library-contents.js:589 |
+| `contentsGroupMark` | frontend/js/library-contents.js:725 |
+| `contentsGroups` | frontend/js/library-contents.js:428 |
+| `contentsMonthKey` | frontend/js/library-contents.js:421 |
+| `contentsNoteFacts` | frontend/js/library-contents.js:616 |
+| `contentsNoteMark` | frontend/js/library-contents.js:596 |
+| `contentsNoteName` | frontend/js/library-contents.js:529 |
+| `contentsNoteRow` | frontend/js/library-contents.js:628 |
+| `contentsOpenDocument` | frontend/js/library-contents.js:547 |
+| `contentsOrderedKeys` | frontend/js/library-contents.js:500 |
+| `contentsRowBody` | frontend/js/library-contents.js:576 |
+| `contentsSectionLabel` | frontend/js/library-contents.js:480 |
+| `contentsTopicNames` | frontend/js/library-contents.js:489 |
+| `contentsTreeItem` | frontend/js/library-contents.js:562 |
+
 ### frontend/js/library-links.js (37)
 
 | Name | File:line |
@@ -6571,7 +6593,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `pickMediaDialog` | frontend/js/library-pick.js:199 |
 | `pickerRememberedSource` | frontend/js/library-pick.js:19 |
 
-### frontend/js/library.js (262)
+### frontend/js/library.js (245)
 
 | Name | File:line |
 |---|---|
@@ -6583,7 +6605,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `attachBoardTick` | frontend/js/library.js:11556 |
 | `binRoutes` | frontend/js/library.js:1324 |
 | `bookmarkAddress` | frontend/js/library.js:4418 |
-| `bookmarkRow` | frontend/js/library.js:12351 |
 | `bookmarkSiteSection` | frontend/js/library.js:12314 |
 | `bookmarkSort` | frontend/js/library.js:12232 |
 | `buildFileReadingSummary` | frontend/js/library.js:9048 |
@@ -6597,22 +6618,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearLibraryMediaSelection` | frontend/js/library.js:9213 |
 | `closeBinnedReader` | frontend/js/library.js:1970 |
 | `closeOcrWorkspace` | frontend/js/library.js:6217 |
-| `contentsBuildSection` | frontend/js/library.js:13088 |
-| `contentsDocRow` | frontend/js/library.js:13001 |
-| `contentsGlyph` | frontend/js/library.js:12936 |
-| `contentsGroupMark` | frontend/js/library.js:13072 |
-| `contentsGroups` | frontend/js/library.js:12775 |
-| `contentsMonthKey` | frontend/js/library.js:12768 |
-| `contentsNoteFacts` | frontend/js/library.js:12963 |
-| `contentsNoteMark` | frontend/js/library.js:12943 |
-| `contentsNoteName` | frontend/js/library.js:12876 |
-| `contentsNoteRow` | frontend/js/library.js:12975 |
-| `contentsOpenDocument` | frontend/js/library.js:12894 |
-| `contentsOrderedKeys` | frontend/js/library.js:12847 |
-| `contentsRowBody` | frontend/js/library.js:12923 |
-| `contentsSectionLabel` | frontend/js/library.js:12827 |
-| `contentsTopicNames` | frontend/js/library.js:12836 |
-| `contentsTreeItem` | frontend/js/library.js:12909 |
 | `createLibrarySelectbar` | frontend/js/library.js:11491 |
 | `deleteBookmarkGroup` | frontend/js/library.js:11991 |
 | `deleteBookmarksWithUndo` | frontend/js/library.js:11807 |
