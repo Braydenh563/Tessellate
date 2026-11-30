@@ -13,13 +13,13 @@ from __future__ import annotations
 import io
 import logging
 import threading
-import time
 
 from tessellate import __version__
 from tessellate.core import deps, logbuffer, taskhistory
 from tessellate.entry import manager
 import pytest
 from tests._clock import SUITE_NOW, pin_clock
+from tests._cpu_window import cpu_window
 
 
 @pytest.fixture(autouse=True)
@@ -194,9 +194,9 @@ def test_renders_fast_on_an_empty_notebook(client):
     client.get("/debug/health")  # warm imports/connection, not the number asserted
     samples = []
     for _ in range(10):
-        start = time.process_time()
-        response = client.get("/debug/health")
-        samples.append(time.process_time() - start)
+        with cpu_window() as window:
+            response = client.get("/debug/health")
+        samples.append(window.elapsed)
         assert response.status_code == 200
     samples.sort()
     fastest = samples[0]

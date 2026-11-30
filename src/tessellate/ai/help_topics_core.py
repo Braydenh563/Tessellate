@@ -187,10 +187,9 @@ HELP_TOPICS: list[dict] = [
             "The date and time fields open a month and the day's times, and "
             'read a typed day such as "next friday". '
             'Or say "call mum tomorrow evening" in a note and '
-            'let the AI schedule it. In the chat, "remind me two hours before '
-            'midnight" works too: Atlas passes your words and the app works '
-            "out the time on your own clock. Notifications fire on the minute "
-            "while a tab is open, even in the background, with Done and Snooze "
+            'let the AI schedule it. The chat reads "remind me two hours before '
+            'midnight" on your own clock. Notifications fire on the minute '
+            "while a tab is open, with Done and Snooze "
             "on them; the desktop app notifies with its window closed. If the "
             "browser blocks them, the list and the "
             "Notifications group in Settings say so, and their ? says how to allow them. "
@@ -1807,7 +1806,7 @@ HELP_TOPICS.extend(
                 "address",
             ),
             "body": (
-                "Settings, About says which version you have, the address and port "
+                "Settings, About says which version you have, the build and when it started, the address and port "
                 "the app runs at, and checks for a newer one. When a check finds one, a bar appears at the top with an "
                 "Update button and a close; the Windows app installs it when you "
                 "press Update, and nothing installs before that. Closing the bar "

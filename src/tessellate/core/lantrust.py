@@ -299,33 +299,31 @@ def _online() -> bool:
 addresses_probe = None
 
 
-def _held_reading() -> netid.Network | None:
-    """The last reading, when a fresh one found nothing but this computer
-    still has the address it had on that network (L-world-class-240). A
-    router mid-ARP (`/proc/net/arp` flags 0x0) reads as no network for a
-    moment; taking that for an unknown network closed the port and dropped
-    every open connection, a phone's included. A changed address is a
-    different network, or none, and is not held."""
-    last = _gate["network"]
+def _here(last: netid.Network | None) -> bool | None:
+    """Whether this computer is still on `last`: its address held and no other readable
+    gateway (another Wi-Fi hands out the same address, review of PR 253); None, cannot tell."""
     if last is None or not last.address or addresses_probe is None:
         return None
+    if netid.gateway() not in ("", last.gateway):
+        return False
     try:
-        return last if last.address in addresses_probe() else None
+        return last.address in addresses_probe()
     except OSError:
         return None
+
+
+def _held_reading() -> netid.Network | None:
+    """The last reading while a fresh one finds nothing but `_here` holds (L-world-class-240):
+    a router mid-ARP (`/proc/net/arp` flags 0x0) read as an unknown network, closed the port and
+    dropped every open connection. `_read_network` bounds the hold by MISSED_KEEP_SECONDS."""
+    last = _gate["network"]
+    return last if _here(last) else None
 
 
 def _address_gone() -> bool:
-    """This computer no longer has the address it had on the last network: a
-    different network or none, so the stale-router grace does not hold it either
+    """Another network or none, so the stale-router grace does not hold it either
     (L-world-class-240 with L-whiteboard-33's 75 s grace)."""
-    last = _gate["network"]
-    if last is None or not last.address or addresses_probe is None:
-        return False
-    try:
-        return last.address not in addresses_probe()
-    except OSError:
-        return False
+    return _here(_gate["network"]) is False
 
 
 _UNREAD = object()
@@ -334,11 +332,12 @@ _UNREAD = object()
 def _read_network(online: bool | None, *, fresh: bool = False) -> tuple[netid.Network | None, bool | None]:
     """A live reading, with the last network kept for MISSED_KEEP_SECONDS
     while reads find the route but not the router; `fresh` keeps nothing."""
-    network = netid.read() or (None if fresh else _held_reading())
+    network = netid.read()
+    held = None if network is not None or fresh else _held_reading()
     if online is None:
-        online = network is not None or _online()
+        online = network is not None or held is not None or _online()
     with _lock:  # the accept loop and a listener start both refresh
-        if network is None and online and not fresh and _gate["network"] is not None and not _address_gone():
+        if network is None and not fresh and _gate["network"] is not None and (held is not None or (online and not _address_gone())):
             since = _missed["since"] if _missed["since"] is not None else _now()
             _missed["since"] = since
             if _now() - since < MISSED_KEEP_SECONDS:

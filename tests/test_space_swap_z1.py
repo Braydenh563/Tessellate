@@ -424,6 +424,8 @@ const ctx = {
   refuseStagedUrls() {}, clearApiCache() {}, authToken: () => "t", activeSpaceId: () => "alpha",
   noteServerUp() {}, noteServerDown() {}, showLockScreen() {}, recordBrowserLog() {}, plainHttpError: () => "bad",
   kickBackgroundTaskPoll() {}, setActiveSpace() {}, SPACE_ALL: "all",
+  //: `api` tells the page of a write that landed (`notebook-written`).
+  document: { dispatchEvent() {} }, Event: class {},
   //: The server-down refusal (22.1 item 6) reads these; the server is up in this harness.
   serverUnreachable: false, retryServerNow() {}, showServerDownBanner: () => "",
   //: The hand-lock refusal (L529) reads this; the app is unlocked in this harness.

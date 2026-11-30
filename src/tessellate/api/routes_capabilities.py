@@ -68,6 +68,7 @@ def _mcp() -> dict:
             "installed": True,
             "command": "Tessellate --mcp",
             "config": {"command": sys.executable, "args": ["--mcp"], "env": env},
+            "skill_md": mcp_server.skill_markdown("Tessellate tool"),
         }
     return {
         "installed": True,
@@ -77,6 +78,7 @@ def _mcp() -> dict:
             "args": ["-m", "tessellate.mcp_server"],
             "env": env,
         },
+        "skill_md": mcp_server.skill_markdown("python -m tessellate tool"),
     }
 
 

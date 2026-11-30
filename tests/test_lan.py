@@ -106,6 +106,31 @@ def test_a_network_marked_untrusted_stays_closed_even_with_any_network():
     assert lantrust.evaluate(seen, CAFE) == (True, "any_network")
 
 
+def test_a_missed_router_reading_behind_the_same_gateway_keeps_the_port_open(tmp_path, monkeypatch):
+    lantrust.reset_for_tests()
+    lantrust.save(tmp_path, _state(networks=[{"key": HOME.key, "label": "home"}]))
+    monkeypatch.setattr(netid, "read", lambda: HOME)
+    assert lantrust.refresh(tmp_path)["open"] is True
+    # The ARP entry is gone for a moment; the route still names the same router.
+    monkeypatch.setattr(netid, "read", lambda: None)
+    monkeypatch.setattr(netid, "gateway", lambda: HOME.gateway)
+    assert lantrust.refresh(tmp_path)["reason"] == "allowed"
+    # The base keeps the last network for MISSED_KEEP_SECONDS whatever the
+    # route says (lantrust._read_network); past that, unknown and closed.
+    clock = {"t": lantrust._now() + lantrust.MISSED_KEEP_SECONDS + 1}
+    monkeypatch.setattr(lantrust, "_now", lambda: clock["t"])
+    assert lantrust.refresh(tmp_path)["reason"] == "unknown_network"
+
+
+def test_the_gateway_alone_is_read_from_the_route_table(tmp_path):
+    (tmp_path / "route").write_text(
+        "Iface\tDestination\tGateway\tFlags\tRefCnt\tUse\tMetric\tMask\n"
+        "eth0\t00000000\t0100A8C0\t0003\t0\t0\t100\t00000000\n"
+    )
+    assert netid.gateway_linux(tmp_path) == "192.168.0.1"
+    assert netid.gateway_linux(tmp_path / "missing") == ""
+
+
 def test_no_network_at_all_is_its_own_closed_state():
     loose = _state(any_network=True)
     assert lantrust.evaluate(loose, None, online=False) == (False, "no_network")
@@ -1525,12 +1550,16 @@ def test_silent_connections_do_not_hold_up_the_page(lan):
     try:
         time.sleep(0.2)
         context = ssl.create_default_context(cadata=lancert.authority_pem(data_dir).decode())
-        started = time.monotonic()
         conn = http.client.HTTPSConnection("127.0.0.1", port, context=context, timeout=5)
         conn.request("GET", "/hello")
         assert conn.getresponse().status == 200
         conn.close()
-        assert time.monotonic() - started < 2
+        # Not timed (L-general-70): the silent connections are all still open,
+        # so the request was served beside them, not after they were given up on.
+        for s in silent:
+            s.setblocking(False)
+            with pytest.raises(BlockingIOError):
+                s.recv(1, socket.MSG_PEEK)
     finally:
         for s in silent:
             s.close()
