@@ -15,11 +15,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 6 | 0 | 3 | 0 | 6 |
+| ui-modernisation | 0 | 7 | 0 | 3 | 0 | 7 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 171 | 54 | 0 | 69 | 355 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 177 | 57 | 3 | 70 | 364 |
+| all | 130 | 178 | 57 | 3 | 70 | 365 |
 
 ## graph
 
@@ -45,6 +45,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-255** `ui-modernisation` owner-call, S: Atlas third eyebrow: not reproduced as a brow; find which stroke the owner reads as one (fringe lock, lid line, eye arc mid-ease). From worker brief, owner bug. Evidence: 2 brow-line paths in 17 moods x 2 looks; tests/test_atlas_two_brows.py pins the source; third stroke not found
 - [ ] **L-ui-modernisation-257** `ui-modernisation` open, M: 13a colour literals in library-lazy.css: 29 left. From L-ui-modernisation-227. Evidence: library-lazy.css 29 colour literals left in tests/test_style_scale.py COLOUR_LITERALS_LEFT; board tints, thumb palette and sticky paper are data colours; move to 05 as --wb-* palette or allowlist; the token budget (417) is at its cap, so a new token must retire one
 - [ ] **L-ui-modernisation-258** `ui-modernisation` open, M: 13a colour literals in characters-lazy.css: 28 left. From L-ui-modernisation-227. Evidence: characters-lazy.css 28 colour literals left in tests/test_style_scale.py COLOUR_LITERALS_LEFT; face colours to 05 face tokens; the token budget (417) is at its cap, so a new token must retire one
+- [ ] **L-ui-modernisation-246** `ui-modernisation` open, S: companionblend hop is noisy: the same code fails its bound 3 of 10 runs. From worker report 2026-11-30, #259 CI (UI sweeps leg 2, job 141685364599). Evidence: scratchpad/ui-sweeps/companionblend.js: the hop act's bound (cut <= run*1.5+0.05) fails 3 of 10 local runs on a head that changes no rig code: BAD run 0.37 cut 0.934, run 0.361 cut 1.04, run 0.529 cut 0.923; ok runs read cut 0.092 to 1.048 against run 0.299 to 1.008, so the cut moves as much as the run does. CI read run 0.261 cut 0.65. The measure is the hop's own arc after the cut frame, not a blend break; passed on e5f1ff47 and base d60ab2e9. Next: measure the cut against the same act's uncut arc, or sample more frames; never widen the bound.
 
 ## timeline
 

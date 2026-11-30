@@ -1,4 +1,6 @@
-"""Source text: the Drafts row is built by browser script and the suite has no DOM; the click path is the sweep. Row 22 (INBOX 1748): a note saved as a draft to clear the box is one press from where it waits.
+"""Source text: the menu row and `openDrafts` are frontend script, and no browser runs in pytest, so the test reads the script's words.
+
+Row 22 (INBOX 1748): a note saved as a draft to clear the box is one press from where it waits.
 
 The dashboard menu gets a Drafts row (count, newest-first title) beside Continue, which skips drafts on purpose; the
 row opens the Notes list on the Drafts filter through `openDrafts`, the same state as the sidebar's own Drafts row."""
