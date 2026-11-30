@@ -2170,17 +2170,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasMotionOK` | frontend/js/atlas-motion.js:245 |
 | `atlasProbeWatch` | frontend/js/atlas-motion.js:295 |
 | `atlasRigAttach` | frontend/js/atlas-motion.js:253 |
-| `atlasRigFrame` | frontend/js/atlas-motion.js:706 |
+| `atlasRigFrame` | frontend/js/atlas-motion.js:705 |
 | `atlasRigGesture` | frontend/js/atlas-motion.js:346 |
-| `atlasRigHead` | frontend/js/atlas-motion.js:665 |
+| `atlasRigHead` | frontend/js/atlas-motion.js:664 |
 | `atlasRigRead` | frontend/js/atlas-motion.js:311 |
 | `atlasRigSpring` | frontend/js/atlas-motion.js:376 |
 | `atlasRigWake` | frontend/js/atlas-motion.js:399 |
-| `atlasStarsFade` | frontend/js/atlas-motion.js:577 |
-| `atlasTossAt` | frontend/js/atlas-motion.js:469 |
-| `atlasTossBob` | frontend/js/atlas-motion.js:483 |
-| `atlasTossDraw` | frontend/js/atlas-motion.js:546 |
-| `atlasTossState` | frontend/js/atlas-motion.js:491 |
+| `atlasStarsFade` | frontend/js/atlas-motion.js:576 |
+| `atlasTossAt` | frontend/js/atlas-motion.js:468 |
+| `atlasTossBob` | frontend/js/atlas-motion.js:482 |
+| `atlasTossDraw` | frontend/js/atlas-motion.js:545 |
+| `atlasTossState` | frontend/js/atlas-motion.js:490 |
 
 ### frontend/js/atlas.js (102)
 

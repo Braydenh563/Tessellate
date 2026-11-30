@@ -416,10 +416,7 @@
       //: there) changed nothing the CSS can show, so it does not wake the rig (DX1).
       //: One observer per figure, shared: the flat picture (atlas-life.js `atlasTailCalm.flat`) adds the companion's
       //: subtree and the root to it while it watches (`atlasRigWake.share`), so the rig reads only its own records.
-      const attributes = { attributes: true, attributeOldValue: true, attributeFilter: ["class", "data-pose", "data-atlas-variant", "data-atlas-mood", "data-travel", "data-side"] };
-      rig.attrs = attributes;
-      rig.targets = new Set([rig.host, box, rig.body]);
-      rig.onRecords = (all) => {
+      rig.observer = new MutationObserver((rig.onRecords = (all) => {
         atlasTailCalm?.flat?.take(all);
         const records = rig.shared ? all.filter((r) => r.type === "attributes" && rig.targets.has(r.target) && attributes.attributeFilter.includes(r.attributeName)) : all;
         //: A blink's class (`atl-blinking`, on the lids' layers) and the mood's easing class (`atl-easing`) move no arm: it does not wake the rig either (a read each time, 6ms at 4x).
@@ -431,8 +428,10 @@
         const moves = (r) => (r.attributeName === "data-atlas-mood" ? armsFollowMood : r.attributeName !== "class" || plain(r.oldValue) !== plain(r.target.getAttribute("class")));
         if (records.some(moves)) atlasRigWake(box);
         else if (records.some((r) => r.attributeName === "data-atlas-mood")) atlasTailWake(box);
-      };
-      rig.observer = new MutationObserver(rig.onRecords);
+      }));
+      const attributes = { attributes: true, attributeOldValue: true, attributeFilter: ["class", "data-pose", "data-atlas-variant", "data-atlas-mood", "data-travel", "data-side"] };
+      rig.attrs = attributes;
+      rig.targets = new Set([rig.host, box, rig.body]);
       for (const el of rig.targets) rig.observer.observe(el, attributes);
     }
     rig.still = 0;
