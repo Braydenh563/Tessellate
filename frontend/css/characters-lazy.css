@@ -388,7 +388,6 @@
   top: calc(var(--nmb-edge) - 4px);
   height: 8px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.24), transparent);
   pointer-events: none;
 }
 
@@ -425,9 +424,7 @@
    top of the card. */
 :root[data-theme="dark"] #nm-buddy[data-seed="Atlas"]::after { content: none; }
 
-:root[data-theme="dark"] #nm-buddy::before {
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
-}
+/* Its dark-theme shadow is a fixed colour in 05-sidebars-themes.css. */
 
 /* Hanging, it drops below the ledge by its arms' reach (avatars.js's
    `NMB_DROP`), and swings from its hands. */
@@ -572,7 +569,7 @@
      placed from the left, so that inset is undone, not inherited. */
   right: auto;
   translate: -30% 0;
-  z-index: 3;
+  z-index: calc(var(--layer-raised) + 1);
 }
 
 /* Hanging, its head is under its hands and the bar: beside its face. */
@@ -733,13 +730,6 @@
 #nm-buddy[data-atlas-figure]:is([data-pose="lie"], [data-pose="lie-2"], [data-pose="curl"])::before {
   top: calc(var(--nmb-edge) - 2px);
   height: 18px;
-  background:
-    radial-gradient(1px 1px at 22% 42%, rgb(255 255 255 / 0.9), transparent),
-    radial-gradient(1px 1px at 58% 30%, rgb(255 255 255 / 0.8), transparent),
-    radial-gradient(1px 1px at 79% 60%, rgb(255 255 255 / 0.7), transparent),
-    radial-gradient(38% 70% at 34% 46%, rgb(220 223 249 / 0.6), transparent),
-    radial-gradient(42% 72% at 68% 52%, rgb(195 196 241 / 0.55), transparent),
-    radial-gradient(closest-side, rgb(125 116 194 / 0.5) 45%, rgb(65 59 148 / 0.28) 78%, transparent);
 }
 
 /* Lying flat, the body's underside is lower than the ledge it sat on
@@ -1127,7 +1117,7 @@
 /* Its hands over its face, so drawn over its head (the figure keeps its
    drawing's order, arms under the head, and raised they were hidden). */
 #nm-buddy.nmb-act-hide:not([data-pose="hang"]) :is(.nmb-arm-l, .nmb-arm-r) {
-  z-index: 3;
+  z-index: calc(var(--layer-raised) + 1);
 }
 
 @keyframes nm-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
@@ -1198,18 +1188,8 @@
 
 @keyframes nm-cackle { 30% { transform: translateY(-0.8px) rotate(-3deg); } 60% { transform: translateY(0.3px) rotate(2deg); } }
 
-@supports (color: oklch(from red 0.5 clamp(0.1, c, 0.2) h)) {
-  /* The accent's part: a tint on the light, its chroma capped so a warm
-     accent warms the glow a little and never turns it (an out-of-gamut
-     colour is clipped one way when painted directly and another inside an
-     opacity layer, and a ring's front half once came out olive while its
-     back half was blue). */
-  .nm-atlas, .atl-orbits {
-    --atl-glow-c: color-mix(in oklab, oklch(from var(--accent) 0.84 clamp(0.04, calc(c * 0.7), 0.09) h) 35%, #c3d8f8);
-    --atl-ring-c: color-mix(in oklab, oklch(from var(--accent) 0.78 clamp(0.04, calc(c * 0.7), 0.1) h) 25%, #c8d6ff);
-    --atl-iris-c: color-mix(in oklab, oklch(from var(--accent) 0.6 clamp(0.06, c, 0.17) h) 30%, #4a62b8);
-  }
-}
+/* The accent's part of the glow, ring and iris (`@supports` relative colours)
+   follows their plain values in 05-sidebars-themes.css. */
 
 /* The glow has something to glow against in the dark. */
 :root[data-mode="dark"] .nm-atlas {
@@ -1401,7 +1381,6 @@
   top: 0;
   border-radius: 50%;
   --atl-p: var(--atl-amber);
-  background: radial-gradient(circle at 34% 32%, rgb(255 255 255 / 0.9) 0 16%, var(--atl-p) 46%);
 }
 
 .atl-orbiter-teal { --atl-p: var(--atl-teal); }
@@ -1695,17 +1674,7 @@
 
 .nm-atlas .atl-st-iris2 { stop-color: var(--atl-glow-c); }
 
-.nm-atlas .atl-st-band0 { stop-color: #262a6a; }
-
-.nm-atlas .atl-st-band1 { stop-color: #6d52b8; }
-
-.nm-atlas .atl-st-band2 { stop-color: #4a3c96; }
-
-.nm-atlas .atl-st-band-fade { stop-color: #6d52b8; stop-opacity: 0; }
-
-.nm-atlas .atl-st-cloud-pink { stop-color: #e39ad8; }
-
-.nm-atlas .atl-st-cloud-blue { stop-color: #6fb4ee; }
+/* The band and cloud stops are fixed colours in 05-sidebars-themes.css. */
 
 .nm-atlas .atl-st-neb0 { stop-color: var(--atl-neb-c); stop-opacity: 0.85; }
 
@@ -1790,7 +1759,6 @@
 
 .nm-atlas[data-atlas-look="feminine"] .atl-cheek { rx: 4.3px; ry: 2.6px; }
 
-.nm-atlas .atl-tongue { fill: #ff94aa; }
 
 /* The ears, the wisps and the mane: an inner ear of galaxy inside a
    lighter rim, the nebula gathering toward the ends, each lock of the
@@ -1881,13 +1849,7 @@
 
 /* The feminine look's skin is paler and lilac (the female sheets: white
    and lilac stardust), its hair the same. */
-.nm-atlas[data-atlas-look="feminine"] {
-  --atl-hi: #eef2fe;
-  --atl-lt: #dcdff9;
-  --atl-md: #c3c4f1;
-  --atl-dp: #a49fdd;
-  --atl-rim: #7d74c2;
-}
+/* Her paler, lilac skin is a fixed palette in 05-sidebars-themes.css. */
 
 /* Her arms carry no line of their own (INBOX 567, the owner: "the arm on
    the right of the female atlas still looks disconnected"): the fine rim
@@ -2030,7 +1992,7 @@
 
 .nm-atlas .atl-dot { fill: var(--atl-hi); stroke: var(--atl-line); stroke-width: 0.6; }
 
-.nm-atlas .atl-drop { fill: #a5dcff; stroke: var(--atl-line); stroke-width: 0.5; }
+.nm-atlas .atl-drop { stroke: var(--atl-line); stroke-width: 0.5; }
 
 /* The face, read from the mood's numbers. */
 .nm-atlas .atl-eye-l { --atl-side: 1; }
@@ -2758,7 +2720,7 @@
 
 .atl-classic-props .atl-cl-rim { fill: none; stroke: white; stroke-width: 0.6; }
 
-.atl-classic-props .atl-cl-cap { fill: color-mix(in oklab, var(--accent) 55%, #1b1f4a); stroke: #0d0f22; stroke-width: 0.6; stroke-linejoin: round; }
+.atl-classic-props .atl-cl-cap { stroke-width: 0.6; stroke-linejoin: round; }
 
 .atl-classic-props .atl-cl-brim { fill: none; stroke: white; stroke-width: 2.2; stroke-linecap: round; }
 

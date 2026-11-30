@@ -758,7 +758,7 @@ this table and its lint in the same commit as the feature, never after.
 | Choosing files to bring in (an import, an upload) | **A picker, then a preview, then the run** (INBOX 1520, the owner, replacing the one-step import): a ghost button carrying the verb ("Import files", "Import a folder", "Upload") over a hidden `input[type="file"]` it clicks; choosing the files opens **`importPreview({label, rows, more})`** (app-import.js, lazy as `appImport`; an `openSheet` with a tick, a title and the first words per note, "Already here" rows unticked, Select all and none, and `Import N` as the one accent button), and its answer, the keys left unticked or null on a close, decides what runs. A server reader lists with `dry_run=1` (`POST /import/app`) and takes the unticked keys as `exclude` on the run; the markdown files are read in the browser and the unticked files are never sent. A single file (one document, a typed folder path) has nothing to untick and stays one step. The picker's own Cancel and the preview's Cancel are the ways out before; after, a toast with Undo puts it back, for an import by binning exactly the notes it made (`undoImport` in settings-data.js, from the ids the endpoints return), through `offerUndo` so the toast, the status bar and Ctrl+Z are one entry and it can be redone. Never the browser's own "Choose files" box beside a second button that does the work (INBOX 464 (18)) | `tests/test_import_one_step.py`, `tests/test_import_preview.py` |
 | An on/off setting | `label.setting-check` with the switch first. **The switch stands on the group's text edge**: in a Settings group the row hangs its padding and edge outside the column (04-chat-dock-appearance.css, INBOX 464), so the switch lines up with the head, labels and hints and the hover fill bleeds into the group's padding; measured before, all 130 switch rows sat 9px inside the column. A checkbox `.check-row` is the same row: no fill when on (07-whiteboard-misc.css), a `--divider` hairline between rows, `--space-4` from the switch to its label, and the switch first in the markup | `scratchpad/ui-sweeps/switches.js`, `scratchpad/ui-sweeps/switchdepth2.js switchalign`, `scratchpad/ui-sweeps/togglerows.js`, `tests/test_ui_recipes.py` |
 | A setting changed from its default (any Settings row; WORLD_CLASS_PLAN decision 52) | the row is named once, in `SETTING_ROWS` or `LOOK_ROWS` (settings-rows.js), never marked by hand: the row carries `.setting-modified`, a 2px `--accent-text` bar (the accent at a contrast that reads) drawn by `::before` in the gutter one `--setting-bar-inset` outside the row's text edge on every row kind (a padded row subtracts its padding, a group that is itself the row its group padding; never a literal, so no bar sits on the group's edge), so the label and the switch keep their place and the bar never touches the text, and an icon-only `.setting-reset` at its end that sets the control to its default and fires the control's own event, so the reset saves through the one path the control already has; a pane with changes gets one ghost "Reset N changes" in its title bar. A look setting the notebook does not keep carries the "On this device" `.setting-scope` chip (performance mode, and the sizes in `DEVICE_ONLY_KEYS`: zoom, text size, density, companion size) | `tests/test_settings_rows.py`, `tests/test_ui_recipes.py` (`test_a_changed_setting_is_marked_by_the_rows_recipe`), `tests/test_settings_row_bar.py`, `scratchpad/ui-sweeps/settingsrows.js` |
-| Asking for the password for one action (unlocking private notes, turning sign-in off) | `askPasswordPrompt({title, message, submitLabel, submit})` in app.js: the lock screen's own card in `data-mode="prompt"`, lifted above the dialogs (`.lock-prompt`, z-index 1045), with "Not now" and Escape as the way out; `submit` throws to put its message under the field. Never a second password form: the `type="password"` fields are the lock card's, Change password's three, the sealed backup's two, and the new password and its confirmation on the "Forgot your password?" card (INBOX 663), which sets a password without the old one | `tests/test_lock_boundary.py` |
+| Asking for the password for one action (unlocking private notes, turning sign-in off) | `askPasswordPrompt({title, message, submitLabel, submit})` in app.js: the lock screen's own card in `data-mode="prompt"`, lifted above the dialogs (`.lock-prompt`, `calc(var(--layer-over-modal) + 2)`), with "Not now" and Escape as the way out; `submit` throws to put its message under the field. Never a second password form: the `type="password"` fields are the lock card's, Change password's three, the sealed backup's two, and the new password and its confirmation on the "Forgot your password?" card (INBOX 663), which sets a password without the old one | `tests/test_lock_boundary.py` |
 | Two or three short exclusive choices, always in view (a view mode, a setting, a pair of verbs) | `.seg` with `aria-pressed`. **Only these** (INBOX 665, the owner: "i dont really like these multi pill elements exept in some small cases like the little view mode 2 pill ones"): four or more choices, worded choices carrying counts (Questions' Open, Answered, Dropped; AI skills' kinds), or a set that wraps is a `<select>` (the row below) or, for a look, previews (the row after it). A `.seg` of four or more written in index.html is named in `SEG_OF_FOUR_PLACED` with where it is placed; the one that stays (INBOX 670) is the Attach picker's five sources, which the picker row below pins as equal segments carrying a count each. Settings' Font and Density, the Graph's Layout and the suggestions inbox's kinds are lists | `tests/test_ui_signatures.py`, `tests/test_ui_recipes.py` (`test_a_pill_well_holds_two_or_three_choices`), `scratchpad/seg665_inventory.py` |
 | A visual choice in a popup (a map topic's box, edge bar, fill, line weight and bend, alignment and icon; a marker's priority, progress and flag) | **Previews**, `.wb-map-picks` (`wbMapPickRow`, `wbMapMarkerSeg` in whiteboard-map.js): a `role="group"` row of `button.ghost.small.icon-only.wb-map-pick`, each drawing what it makes (an inline SVG on a 20 by 14 box in `currentColor`, a Phosphor glyph, or the mark itself through its one painter), its words as its `aria-label` and `title`, on one line beside its name in a shared label column (`5rem`), one control height (a menu row's 32, 44 below 820 and under touch, where the name goes over its row), never wrapping; the chosen one `--accent-surface` behind `--on-accent`. **Following the map is not a peer**: it is the trailing `.wb-map-pick-follow` reset glyph, `--muted` like every reset in a door and on the bar (`#wb-map-reset`), disabled while the topic follows. The look the map gives takes the chosen state like any other (one selected look: `.is-inherited` is a hook, never a ring, a border or a grey fill). A selected option and a topic's own look paint at once while the topic stays selected, and a door never opens on the topic it edits (`wbMapStripMenuOffTopic`: where it is, above the bar, beside the topic, under it, over it; 0px intersection). A palette (the icon slot's twelve) is `.is-grid`, six to a row by design. A size on a bar is the Stepper (`wbMapSizeStepper`) | `tests/test_map_node_controls.py`, `tests/test_ui_recipes.py` (`test_a_visual_choice_is_a_row_of_previews`), `scratchpad/ui-sweeps/seg665.js`, `scratchpad/ui-sweeps/mapfixmenu.js` |
 | A way back in without the password ("Forgot your password?", INBOX 663) | the lock card's twin, `#lock-forgot-card` in `#lock-overlay`, shown in the lock card's place (`openForgotPassword`, account-recovery.js, lazy with recovery-lazy.css): the dialog head with its '?' and a Back close, a `.seg` of the two paths (the recovery key; the reset), each path's one action spanning the field like Unlock, the error line under it. A destructive path is armed by a typed word (`RESET`), never a checkbox. Answers this computer only, and says so before anything is typed on another device (`reset_here`) | `tests/test_forgot_password.py`, `tests/test_forgot_password_ui.py`, `scratchpad/ui-sweeps/forgotpw.js` |
@@ -1354,21 +1354,38 @@ poses, `--glide-*`), or values the literal ratchets keep out of the rules. Lints
 
 ### Layers: no new literal (decision 12)
 
-The decision's scale (`--layer-raised` 2, `--layer-sticky` 10, `--layer-dock`
-20, `--layer-popover` 40, `--layer-sheet` 50, `--layer-modal` 60,
-`--layer-toast` 70, `--layer-lock` 80) is not substituted yet: 115 literal
-z-indexes above 2 hold 49 distinct values from 3 to 100000, about thirty of
-them global layers, and folding them into eight changes what stacks over
-what (the lock screen is 50 today, under the toasts). The order map is in
-LEDGER.md (git history: grammar57-1011.md); until it lands the count only falls.
-Lint: `test_no_new_literal_layer` (`Z_LITERALS_LEFT`).
+One scale, declared only in `00-tokens-shell.css :root`: `--layer-raised` 2
+and seven bases (`--layer-dock` 31, `--layer-bar` 36, `--layer-panel` 42,
+`--layer-sheet` 52, `--layer-over-modal` 62, `--layer-menu` 68, `--layer-lock` 80), each serving a window of up to
+five of the root stacking context's old values (30 up to 1042) at an offset of
+-2 to +2, so the order of every pair is kept; the dock and sub-tab literals 19
+and 20 stay below the dock base because the board's 20 to 25 interleave with
+the chrome (a sweep found the flips, so they were not folded) (stage B1; the window table is the comment in
+the token block). A component writes `var(--layer-*)` or
+`calc(var(--layer-*) +/- 1|2)`, never a number above 2; an offset above 2 is a
+new base in the token block, and `tests/_layers.py` (`resolve_z`, `z_in`)
+turns a layer into its number for an order test. Stage B2 folded the old 1045 to
+3100 band into the last three: find, tour and clock at over-modal -2 to 0, palette +1,
+confirm and the password prompt +2; help and caret menus at menu -2, escaped menus -1,
+pointer host and HUD 0, toast +2; chord guide and drag grip at lock -2, ghost -1, splash +1.
+The two tokens came out of the budget by folding `--motion-exit` and `--motion-step`
+into `--ui-exit` and `--ui-step`. 18 literals above 2 are left (the board's chrome is four levels, 1 to raised + 2, ties settled by document order),
+each named in `LOCAL_LAYERS` (the board's chrome and objects, the graph card
+and the sidebar rank their own siblings inside one context, so a root token
+means nothing there); `B2_PENDING` is empty; the count only falls. Lints: `test_no_new_literal_layer` (a
+literal outside both lists fails, and so does a stale entry),
+`test_no_integer_layer_hides_in_a_custom_property`,
+`test_no_new_literal_layer_in_script`, `test_layer_tokens_live_in_the_token_block`.
 
 ### Shadows are the elevation tokens and the focus ring (decision 13)
 
 An outer, blurred shadow is `--shadow-sm`, `--shadow-md` (`--glass-shadow`)
 or `--shadow-lg`; an inset edge or a spread-only ring is not elevation and is
-not counted. 19 hand-written drop shadows are left, each a different blur
-that a token would visibly change; they only fall. Lint:
+not counted. 3 hand-written drop shadows are left (`.lightbox img`, the
+board's drawn glow, the laser dot), each a different blur that a token would
+visibly change; a scroll-edge fall-off, the tour spot glow and a reversed
+hairline are `--shadow-scroll-edge`, `--shadow-spot-glow`, `--shadow-hair-up`.
+They only fall. Lint:
 `test_a_drop_shadow_is_an_elevation_token` (`DROP_SHADOWS_LEFT`).
 
 ### `!important` only falls (decision 16)
@@ -1376,7 +1393,9 @@ that a token would visibly change; they only fall. Lint:
 171 at the design review, 128 when Brief 57 measured: most are the motion
 switches overriding every element's own animation, print, and the
 companion's states. Each goes by specificity; none is added. Lint:
-`test_important_only_falls` (`IMPORTANT_LEFT`).
+`test_important_only_falls` (`IMPORTANT_LEFT`, now 13). A switch or a script-set inline override is named
+in `IMPORTANT_ALLOWED` (tests/test_style_scale.py) with its reason and count; a new one
+must either win by specificity or be named there, and a stale entry fails.
 
 ## Density, hover and WCAG 2.2: the ten rules taken (Phase 12, 2026-10-10)
 

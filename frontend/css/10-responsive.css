@@ -244,7 +244,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 45;
+    z-index: calc(var(--layer-bar) - 1);
     display: flex;
     align-items: stretch;
     height: calc(var(--bottom-tabs-h) + env(safe-area-inset-bottom, 0px));

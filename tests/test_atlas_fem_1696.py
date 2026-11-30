@@ -44,7 +44,9 @@ def _vars(block: str) -> dict[str, str]:
 
 
 def test_her_skin_is_a_shade_deeper_on_a_light_page() -> None:
-    dark = _vars(_block(BOOT, '.nm-atlas[data-atlas-look="feminine"]'))
+    # Her plain palette moved to the themes file with its selector (L-ui-modernisation-258);
+    # the newline keeps the light page's longer selector from matching first.
+    dark = _vars(_block(THEMES, '\n.nm-atlas[data-atlas-look="feminine"]'))
     light = _vars(_block(THEMES, LIGHT_HER))
     for key in ("--atl-hi", "--atl-lt", "--atl-md", "--atl-dp"):
         assert key in light, key

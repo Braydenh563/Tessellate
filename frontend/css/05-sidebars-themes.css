@@ -1,3 +1,25 @@
+/* When the generative background is on, let a little more of it read through
+   the cards: otherwise the art only shows in the page margins. Glass-off and
+   high-contrast keep their solid panels: legibility wins over decoration.
+   Moved here from 03 (L-ui-modernisation-261): a theme-level colour belongs
+   in a colour file; first in it, so the palettes keep their order after it. */
+:root[data-bg-art="on"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, rgba(255, 255, 255, 0.42) calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, rgba(255, 255, 255, 0.34) calc(var(--glass-opacity) * 100%), transparent);
+}
+
+:root[data-bg-art="on"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, rgba(29, 33, 46, 0.44) calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, rgba(29, 33, 46, 0.34) calc(var(--glass-opacity) * 100%), transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-bg-art="on"]:not([data-theme="light"]):not([data-glass="off"]):not([data-contrast="on"]) {
+    --card: color-mix(in srgb, rgba(29, 33, 46, 0.44) calc(var(--glass-opacity) * 100%), transparent);
+    --inner: color-mix(in srgb, rgba(29, 33, 46, 0.34) calc(var(--glass-opacity) * 100%), transparent);
+  }
+}
+
 /* --- Wave J: accent presets + appearance picker --------------------------------- */
 /* Each preset overrides just the accent + its soft tint + the primary
    background blob; --page and text stay theme-driven, so every accent
@@ -332,7 +354,7 @@
   top: 0;
   width: 0;
   height: 0;
-  z-index: 44;
+  z-index: calc(var(--layer-bar) - 2);
   pointer-events: none;
   /* Fades with the full-screen flag below, and back. */
   transition: opacity var(--motion-base) var(--ease-out), visibility 0s linear 0s;
@@ -905,7 +927,7 @@ button.map-chip:focus-visible {
      hid this menu while the commands still worked (INBOX 1333a:
      elementFromPoint on the open menu returned the popup's intro text).
      2550 is the tier `.action-menu-escaped` uses for the same reason. */
-  z-index: 2550;
+  z-index: calc(var(--layer-menu) - 1);
   display: flex;
   align-items: stretch;
   max-width: calc(100vw - var(--space-9));
@@ -944,7 +966,7 @@ button.map-chip:focus-visible {
 .tag-suggest,
 .search-suggest,
 .search-suggest-ghost {
-  z-index: 2550;
+  z-index: calc(var(--layer-menu) - 1);
 }
 .tag-suggest {
   position: fixed;
@@ -2113,7 +2135,7 @@ body.resizing-sidebar {
   border: 1px solid var(--glass-border);
   position: sticky;
   top: 0;
-  z-index: 3;
+  z-index: calc(var(--layer-raised) + 1);
   /* **`overflow-y: visible` here was not visible, and that is the whole bug.**
      Reported: *"there's a vertical scrollbar in the toolbar in documents?? and
      popups appear in the toolbar container, not outside."* Both symptoms come
@@ -2214,7 +2236,7 @@ body.resizing-sidebar {
   left: auto;
   right: auto;
   /* Above the sticky strip (z-index 3) and the panels around it. */
-  z-index: 60;
+  z-index: var(--layer-panel);
 }
 /* Nothing in the strip may shrink, a squeezed button is a button whose glyph
    no longer centres, and the row scrolls precisely so it does not have to. */
@@ -2765,12 +2787,14 @@ body.resizing-sidebar {
 /* **Above everything, with its own backdrop** (the owner, on the first cut:
    "the table full view is behind a lot of stuff"). 1300 was under the chat
    card's header and the composer dock, so the panel opened into the middle
-   of the app's furniture; 2400 is above every surface this app draws, and
-   the backdrop says the page behind it is not the thing to read. */
+   of the app's furniture; it clears every surface the page draws, and the
+   backdrop says the page behind it is not the thing to read. It sits beside
+   the lightbox (stage B2), under the palette and the confirm: 2400 drew over
+   a confirm opened from inside it, which then opened behind it. */
 .md-table-block.is-full {
   position: fixed;
   inset: 4vh 4vw;
-  z-index: 2400;
+  z-index: calc(var(--layer-sheet) + 2);
   display: flex;
   flex-direction: column;
   background: var(--modal-bg-opaque);
@@ -3934,7 +3958,7 @@ button.is-on {
 .library-subtabs {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: calc(var(--layer-raised) + 2);
   flex-shrink: 0;
   margin-bottom: var(--space-4);
   width: 100%;
@@ -3956,7 +3980,7 @@ button.is-on {
   #tab-notes .dock[data-dock-name="notes"] {
     position: sticky;
     top: var(--notes-sticky-top);
-    z-index: 19;
+    z-index: calc(var(--layer-raised) + 1);
   }
   #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"] {
     background: var(--modal-bg-opaque);
@@ -4610,7 +4634,7 @@ html[data-chrome="native"] #top-bar #brand-logo {
    this editor is three of them. */
 .doc-complete-list {
   position: fixed;
-  z-index: 1200;
+  z-index: calc(var(--layer-menu) - 2);
   list-style: none;
   margin: 0;
   padding: var(--space-1);
@@ -4675,7 +4699,7 @@ html[data-chrome="native"] #top-bar #brand-logo {
    absolutely-positioned menu would be offset by every one of them. */
 .doc-suggest-menu {
   position: fixed;
-  z-index: 1210;
+  z-index: calc(var(--layer-menu) - 2);
   min-width: 15rem;
   max-width: 22rem;
   /* The menu grew when the dictionary landed: five real suggestions, the AI
@@ -5450,7 +5474,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
     position: sticky;
     top: 0;
     right: auto;
-    z-index: 3;
+    z-index: calc(var(--layer-raised) + 1);
     margin: 0 0 calc(-1 * (var(--sidebar-toggle-size) + var(--card-pad-y))) auto;
   }
   /* The same row while the collapsed sidebar is peeked open (INBOX 1336): the
@@ -5601,6 +5625,19 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   overflow: visible;
 }
 
+@supports (color: oklch(from red 0.5 clamp(0.1, c, 0.2) h)) {
+  /* The accent's part: a tint on the light, its chroma capped so a warm
+     accent warms the glow a little and never turns it (an out-of-gamut
+     colour is clipped one way when painted directly and another inside an
+     opacity layer, and a ring's front half once came out olive while its
+     back half was blue). */
+  .nm-atlas, .atl-orbits {
+    --atl-glow-c: color-mix(in oklab, oklch(from var(--accent) 0.84 clamp(0.04, calc(c * 0.7), 0.09) h) 35%, #c3d8f8);
+    --atl-ring-c: color-mix(in oklab, oklch(from var(--accent) 0.78 clamp(0.04, calc(c * 0.7), 0.1) h) 25%, #c8d6ff);
+    --atl-iris-c: color-mix(in oklab, oklch(from var(--accent) 0.6 clamp(0.06, c, 0.17) h) 30%, #4a62b8);
+  }
+}
+
 .nm-atlas:not(.atl-layer) .atl-pose { rotate: calc(var(--atl-lean-dir) * 3.5deg); transition: rotate calc(var(--motion-slow) * 1.8) var(--ease-in-out); }
 
 .atl-lw-root:is(.atl-lw-root-neb, .atl-lw-root-neb-front) { rotate: calc(var(--atl-lean-dir) * -1.6deg); transition: rotate calc(var(--motion-slow) * 4.5) var(--ease-spring) var(--motion-fast); }
@@ -5727,4 +5764,389 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 .entry-read {
   min-height: 11rem;
   padding: var(--space-3);
+}
+
+/* --- Fixed colours: the same in every theme, on purpose ---------------------
+   Kept with the theme colours so every colour literal lives in a colour file
+   (L-ui-modernisation-260); the rules they colour are in 06-timeline-dialogs.css.
+   The log terminal is what a terminal window would print, and a terminal does
+   not follow the app into light mode; a switch's knob is white on its track;
+   the settings Peek card keeps a faint light edge over whatever it floats on. */
+.log-terminal {
+  background: #10141c;
+  color: #d7dee8;
+}
+.log-term-line.is-warn {
+  color: #f5c451;
+}
+.log-term-line.is-error {
+  color: #ff6b6b;
+}
+.log-term-trace {
+  color: #8891a1;
+}
+#settings-modal.peeking .modal-card {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.settings-section label>input[type="checkbox"]:checked::after,
+.setting-check input[type="checkbox"]:checked::after,
+.tools-toggle input[type="checkbox"]:checked::after,
+#tool-list input[type="checkbox"]:checked::after,
+.check-row input[type="checkbox"]:checked::after,
+.semantic-toggle input[type="checkbox"]:checked::after,
+.checkbox-label>input[type="checkbox"]:not(.sr-only):checked::after,
+.wb-snap-label input[type="checkbox"]:checked::after {
+  background: #fff;
+}
+/* The document's plain view is paper: white, or black in dark mode, whatever
+   the palette (the rule it colours is in 09-editor.css). */
+.doc-source-wrap[data-doc-view="plain"] .doc-editor,
+.doc-source-wrap[data-doc-view="plain"] > #doc-content {
+  background: #fff;
+}
+:root[data-mode="dark"] .doc-source-wrap[data-doc-view="plain"] .doc-editor,
+:root[data-mode="dark"] .doc-source-wrap[data-doc-view="plain"] > #doc-content {
+  background: #000;
+}
+/* A board minimap's label inside a filled shape: white or near-black ink by
+   the shape's own fill, not the theme. */
+.board-minimap-label-light {
+  fill: #ffffff;
+}
+.board-minimap-label-dark {
+  fill: #12151c;
+}
+@media print {
+  /* A printed document is black ink on white, its link URLs a muted grey
+     (09-editor.css's print block holds the rest). */
+  body.printing-doc #doc-preview {
+    color: #000;
+  }
+  body.printing-doc #doc-preview a[href^="http"]::after {
+    color: #444;
+  }
+}
+
+/* The image lightbox is dark chrome over a dark scrim in every theme: white
+   ink at a ladder of strengths (L-ui-modernisation-256; its rules are in
+   02-chat-graph.css). With it, a danger menu row's red wash and the graph
+   popup thumbnail's white ground. */
+.menu-item.menu-danger:hover,
+.menu-item.menu-danger:is(:focus-visible, :has(:focus-visible)) {
+  background: rgba(185, 28, 28, 0.10);
+}
+.graph-popup-thumb {
+  background: #fff;
+}
+.lightbox {
+  background: rgba(8, 10, 18, 0.82);
+}
+.lightbox .lightbox-actions button.ghost:not(.menu-item) {
+  border-color: rgba(255, 255, 255, 0.42);
+  color: #fff;
+}
+.lightbox .lightbox-actions button.ghost:not(.menu-item):hover,
+.lightbox .lightbox-actions button.ghost:not(.menu-item):focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+.lightbox-broken {
+  color: rgba(255, 255, 255, 0.85);
+}
+.lightbox-info {
+  background: rgba(10, 12, 20, 0.86);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.92);
+}
+.lightbox-facts {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.62);
+}
+.lightbox-pages {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+.lightbox-pages-lead {
+  color: rgba(255, 255, 255, 0.62);
+}
+.lightbox-page-chip {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.72);
+}
+.lightbox-page-chip:hover,
+.lightbox-page-chip:focus-visible {
+  background: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.96);
+}
+.lightbox-page-chip.is-read {
+  background: rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.96);
+}
+.lightbox-page-chip.is-current {
+  color: rgba(255, 255, 255, 0.96);
+}
+.lightbox-text {
+  color: rgba(255, 255, 255, 0.78);
+}
+.lightbox-caption + .lightbox-text {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+.lightbox-byline {
+  color: rgba(255, 255, 255, 0.55);
+}
+.lightbox-nav {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.lightbox-nav:hover,
+.lightbox-nav:focus-visible {
+  background: rgba(255, 255, 255, 0.22);
+}
+/* The graph's floating trace and topic cards at 80% of the opaque modal
+   ground; an absolute alpha (`rgb(from ...)`), which a color-mix is not where
+   a palette's ground is itself translucent (midnight: 0.775 against 0.8). */
+:root:not([data-glass="off"]) .graph-overlay .graph-trace,
+:root:not([data-glass="off"]) .graph-overlay .graph-trace-result,
+:root:not([data-glass="off"]) .graph-overlay .graph-topic {
+  background: rgb(from var(--modal-bg-opaque) r g b / 0.8);
+}
+
+/* Moved from 09-editor.css with their colours (L-ui-modernisation-259): the
+   Liquid Glass theme tokens, last in this file so they still follow every
+   palette above. */
+/* --- Phase 10, INBOX 100: the scroll edge effect --------------------------
+   DESIGN.md, "Taken from Liquid Glass and the HIG", rule 2: "Optimize for
+   legibility when content scrolls beneath controls." A bar with content
+   moving under it says so with a soft edge; a bar with nothing under it says
+   nothing, which is the half that makes the first half mean something.
+   `data-scrolled="1"` is set by one listener in app.js, on the *one* bar
+   whose bottom edge is against the top of the region that scrolled. The
+   listener picks it by measuring, not by name, and the reasoning is written
+   there: on Notes three bars are stacked above the list and only the last of
+   them has anything passing behind it.
+   A token of its own rather than a shadow: `--glass-shadow` is a drop shadow
+   around a whole surface, and what this needs is a one-sided fall-off from
+   the bar into the content. Its light value is the border ink at a tenth;
+   its dark value is real black, because on a dark page a translucent grey
+   lightens what it covers and the effect inverts into a glow. */
+:root {
+  --scroll-edge: rgba(31, 36, 48, 0.10);
+  /* The fall-off itself, so the two strips and the docks name it once. */
+  --shadow-scroll-edge: 0 var(--space-2) var(--space-6) calc(-1 * var(--space-3)) var(--scroll-edge);
+}
+
+:root[data-mode="dark"] {
+  --scroll-edge: rgba(0, 0, 0, 0.38);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --scroll-edge: rgba(0, 0, 0, 0.38);
+  }
+}
+
+/* --- dark glass reads flatter, and here is which half of it does ----------
+   The owner: "glass looks better on light mode and not dark but idk if thats
+   an actual thing or if the values are different." It is an actual thing, and
+   measuring it (`scratchpad/ui-sweeps/glassdepth.js`, a one-pixel column
+   through a card's top edge on the running app, in composited luminance
+   units) says which half:
+     light   page 238, rim 254, fill 248: rim over fill 5.6, card over page 10
+     dark    page  21, rim  53, fill  28: rim over fill 24.9, card over page 7.1
+   The **rim is not the problem**: in dark it is four times stronger than in
+   light, which is why mirroring the alphas would have been the wrong move
+   (`--glass-highlight` is 0.75 against 0.11, and those are alphas over
+   opposite grounds, not comparable numbers). What is missing in dark is the
+   surface separating from the page at all: 7.1 units of lift against light's
+   10, on a page whose own luminance is 21, so a blurred backdrop with almost
+   nothing in it to blur.
+   Two changes, both to the dark palette only, and both aimed at that one
+   number. `brightness` was in the light filter and absent from the dark one
+   entirely, which is the asymmetry the report is feeling. And the light
+   catch, the sheen across the top of a pane, is a quarter of its light-mode
+   strength; halfway back is enough to be seen without becoming a stripe. */
+:root[data-mode="dark"] {
+  --card: color-mix(in srgb, rgba(40, 45, 60, 0.55) calc(var(--glass-opacity) * 100%), transparent);
+  --glass-filter: blur(var(--glass-blur)) saturate(140%) brightness(1.12);
+  /* Through `color-mix` with `--glass-sheen-strength`, like every other catch
+     in the app. Written as a flat rgba here, this override silently undid
+     INBOX 89's own fix ("sheen strength ... doesn't do anything") for dark
+     mode only: measured, light's catch computed
+     `color-mix(... calc(1 * 100%) ...)` and dark's computed a bare
+     `rgba(255, 255, 255, 0.14)`, so the Appearance slider moved the sheen in
+     one mode and not the other. 0.14 is unchanged, it is now the strength
+     slider's 100%. */
+  --glass-catch: radial-gradient(70% 90px at 22% -30px, color-mix(in srgb, rgba(255, 255, 255, 0.14) calc(var(--glass-sheen-strength) * 100%), transparent), transparent 65%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --card: color-mix(in srgb, rgba(40, 45, 60, 0.55) calc(var(--glass-opacity) * 100%), transparent);
+    --glass-filter: blur(var(--glass-blur)) saturate(140%) brightness(1.12);
+    /* See the `[data-mode="dark"]` copy above for why this is a color-mix. */
+    --glass-catch: radial-gradient(70% 90px at 22% -30px, color-mix(in srgb, rgba(255, 255, 255, 0.14) calc(var(--glass-sheen-strength) * 100%), transparent), transparent 65%);
+  }
+}
+
+/* --- Board and library fixed colours (L-ui-modernisation-257) ---------------
+   Moved from library-lazy.css with their selectors, so the cascade is the
+   same: data colours that are the same in every theme. A file preview's
+   white page; a sticky's paper, ink, edge and lift (paper in both themes, as
+   a real note is); a map topic's own shadow (not the glass shadow, which a
+   look with glass off draws faintly or not at all); the photo tick's
+   near-white ground, dark hairline and white ring (a picture is the same
+   backdrop in both themes); a template frame's seven tints (the category
+   palette's hues, readable as a mix on both grounds); a map picture's ten
+   branch colours (the server's MAP_BRANCH_PALETTE, in creation order). */
+.library-file-page {
+  background: #fff;
+}
+
+.wb-object-text.wb-sticky > .wb-sticky-date {
+  color: #2a2a1f;
+}
+
+#whiteboard-container {
+  --wb-sticky-paper: #fff4a3;
+  --wb-sticky-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 6px 14px -4px rgb(0 0 0 / 0.18);
+}
+
+.wb-place-ghost[data-kind="sticky"] {
+  border: 1px solid #e8d56a;
+}
+
+.wb-map-node {
+  --wb-map-lift: 0 1px 3px rgb(0 0 0 / 0.14), 0 8px 18px -6px rgb(0 0 0 / 0.3);
+}
+
+.library-image-tile:has(> .library-image-frame) {
+  --shadow-photo-tick:
+    0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.library-image-tile:has(> .library-image-frame) .library-tile-tick:not(:checked) {
+  background: rgba(252, 253, 255, 0.96);
+  border-color: rgba(0, 0, 0, 0.45);
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="red"] {
+  --wb-tint: #da5252;
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="amber"] {
+  --wb-tint: #c99a1c;
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="green"] {
+  --wb-tint: #15952b;
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="teal"] {
+  --wb-tint: #159172;
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="blue"] {
+  --wb-tint: #387fe3;
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="violet"] {
+  --wb-tint: #9b63e9;
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="pink"] {
+  --wb-tint: #ce5591;
+}
+
+.wb-lib-thumb .wb-thumb-b0 {
+  --thumb-b: #4e79a7;
+}
+
+.wb-lib-thumb .wb-thumb-b1 {
+  --thumb-b: #f28e2c;
+}
+
+.wb-lib-thumb .wb-thumb-b2 {
+  --thumb-b: #e15759;
+}
+
+.wb-lib-thumb .wb-thumb-b3 {
+  --thumb-b: #76b7b2;
+}
+
+.wb-lib-thumb .wb-thumb-b4 {
+  --thumb-b: #59a14f;
+}
+
+.wb-lib-thumb .wb-thumb-b5 {
+  --thumb-b: #edc949;
+}
+
+.wb-lib-thumb .wb-thumb-b6 {
+  --thumb-b: #af7aa1;
+}
+
+.wb-lib-thumb .wb-thumb-b7 {
+  --thumb-b: #ff9da7;
+}
+
+.wb-lib-thumb .wb-thumb-b8 {
+  --thumb-b: #9c755f;
+}
+
+.wb-lib-thumb .wb-thumb-b9 {
+  --thumb-b: #bab0ab;
+}
+
+/* --- The companions' fixed colours (L-ui-modernisation-258) -----------------
+   Moved from characters-lazy.css with their selectors, so the cascade is the
+   same (desktop-companion.html loads this file before that one too): the
+   soft shadow under a companion, deeper on dark; Atlas's cloud bed when it
+   lies down (a pale lilac haze with three stars in it); a planet's highlight;
+   the nebula band and cloud stops; the tongue, the teardrop, the feminine
+   look's paler lilac skin, and the classic props' cap. */
+#nm-buddy::before {
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.24), transparent);
+}
+
+:root[data-theme="dark"] #nm-buddy::before {
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+}
+
+#nm-buddy[data-atlas-figure]:is([data-pose="lie"], [data-pose="lie-2"], [data-pose="curl"])::before {
+  background:
+    radial-gradient(1px 1px at 22% 42%, rgb(255 255 255 / 0.9), transparent),
+    radial-gradient(1px 1px at 58% 30%, rgb(255 255 255 / 0.8), transparent),
+    radial-gradient(1px 1px at 79% 60%, rgb(255 255 255 / 0.7), transparent),
+    radial-gradient(38% 70% at 34% 46%, rgb(220 223 249 / 0.6), transparent),
+    radial-gradient(42% 72% at 68% 52%, rgb(195 196 241 / 0.55), transparent),
+    radial-gradient(closest-side, rgb(125 116 194 / 0.5) 45%, rgb(65 59 148 / 0.28) 78%, transparent);
+}
+
+.atl-orbiter {
+  background: radial-gradient(circle at 34% 32%, rgb(255 255 255 / 0.9) 0 16%, var(--atl-p) 46%);
+}
+
+.nm-atlas .atl-st-band0 { stop-color: #262a6a; }
+
+.nm-atlas .atl-st-band1 { stop-color: #6d52b8; }
+
+.nm-atlas .atl-st-band2 { stop-color: #4a3c96; }
+
+.nm-atlas .atl-st-band-fade { stop-color: #6d52b8; stop-opacity: 0; }
+
+.nm-atlas .atl-st-cloud-pink { stop-color: #e39ad8; }
+
+.nm-atlas .atl-st-cloud-blue { stop-color: #6fb4ee; }
+
+.nm-atlas .atl-tongue { fill: #ff94aa; }
+
+.nm-atlas .atl-drop { fill: #a5dcff; }
+
+.atl-classic-props .atl-cl-cap { fill: color-mix(in oklab, var(--accent) 55%, #1b1f4a); stroke: #0d0f22; }
+
+.nm-atlas[data-atlas-look="feminine"] {
+  --atl-hi: #eef2fe;
+  --atl-lt: #dcdff9;
+  --atl-md: #c3c4f1;
+  --atl-dp: #a49fdd;
+  --atl-rim: #7d74c2;
 }
