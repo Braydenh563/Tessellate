@@ -842,26 +842,21 @@ def test_the_lower_body_bends_from_the_join_and_does_not_shear_there():
     """L-world-class-873, the bend: every pose and loop on the lower body is a
     rigid shear, stretch or turn about the join, so rows 54 to 56 moved by
     the shear times 1.5 (sit, float, hang, lie 0.8 to 1.2 px at 2.2x). The
-    hem morph cancels the lower box's transform against the torso's at the
-    join and lets it in down the hem (weight 1 to `bend[0]`, 0 by `bend[1]`),
-    with motion off too."""
+    mechanism moved from a JS morph that took the box's transform back out
+    (and a timer that trailed the spring by a frame, 1.3 px worst) to the
+    drawing split at the join: the dress's top is drawn again in the body's
+    layer (`.atl-lower-band`), which takes the torso's transform on the
+    torso's own timeline, and fades out over 56.5 to 66 as the lower body's
+    drawing (`lowerrest`) fades in. The intent, no shear at the join, stands."""
     life = (ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8")
-    assert "atlasRigLower.morph.bend = [" in life
-    assert "atlasRigLower.morph.unbend = (" in life
-    assert "getScreenCTM()" in life, "the box's transform as drawn, every loop and pose in it"
-    draw = life.split("atlasRigLower.morph.draw = ", 1)[1].split("atlasRigLower.morph.rest", 1)[0]
-    assert "t.cw[" in draw and "t.R" in draw
-    run = life.split("atlasRigLower.morph.run = ", 1)[1].split("atlasRigLower.spell = ", 1)[0]
-    assert run.count("M.unbend(") >= 3, "live, still and at rest"
-    # A spring transition is followed at the fast tick, not 100 ms behind
-    # (2.3 to 5.5 px for 200 ms at an act or a mood's ease).
-    assert "setTimeout(frame, M.fast)" in run
-    for ev in ("transitionrun", "transitionend", "transitioncancel"):
-        assert f'["{ev}",' in run
-    # A loop restarted by a class (an act's end) is a jump no transition
-    # announces (0.51 to 0.75 px for a frame): a class or mood change books it.
-    assert "new MutationObserver(" in run and '"class", "data-pose", "data-feel"' in run
-
+    for gone in ("morph.unbend", "morph.bend", "MutationObserver", "transitionrun", "setTimeout(frame"):
+        assert gone not in life, f"{gone}: the follow is the browser's own timeline now"
+    assert "atlasBands" in life and "atl-lower-band" in life, "the band swells with the chest"
+    assert "atl-lower-band" in ATLAS and "-bandin" in ATLAS and "-lowerrest" in ATLAS
+    assert 'fade("bandin", 56.5, 66);' in ATLAS and 'fade("lowerrest", 66, 56.5);' in ATLAS
+    assert ".atl-layer-body .atl-lower-band { transform-origin: 31px 60px; }" in CSS
+    # The band is drawn before the torso, in the body's layer, so it sits under it.
+    assert ATLAS.index('atlasGroup(layer, "atl-lower-band")') < ATLAS.index('atlasGroup(layer, "nmb-torso")')
 
 
 def test_a_sleeping_atlas_keeps_its_arms_off_the_rings():

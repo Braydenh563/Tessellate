@@ -2665,7 +2665,7 @@ function atlasBody(parent, id, props, look, route = null) {
       //: skirt veil's top edge at 49 showed through the fading torso as a
       //: band across the hips. The mask is in the group's own space, so it
       //: turns and sways with the wisps in every pose.
-      lower.setAttribute("mask", `url(#${id}-lowerin)`);
+      lower.setAttribute("mask", `url(#${id}-lowerrest)`);
       //: **The dress** (INBOX 535, 559): the fill in the flow's paint (her
       //: skin's light at the hips deepening to the nebula's violet) with a
       //: nebula's clouds in it, two soft sweeps of light for its folds, a
@@ -2703,6 +2703,27 @@ function atlasBody(parent, id, props, look, route = null) {
       if (spec.armPivots) hold.style.transformOrigin = spec.armPivots[side].map((v) => `${v}px`).join(" ");
       atlasMake("path", { class: edge ? "atl-edge" : "atl-skin", d }, hold);
       if (!edge) atlasMake("path", { class: "atl-overlay atl-rim-body", d }, hold);
+    }
+    //: **The band** (L-world-class-873): the dress's top, drawn again in the body's own layer under the torso, so every
+    //: pose, loop and spring that turns the torso turns it, one timeline, no follow. It fades out over `bend` (56.5 to 66)
+    //: as the lower body's own drawing (`lowerrest`) fades in, so the join takes the torso's transform and the hem the box's.
+    if (spec.lowers && !edge && (spec.sower || spec.trail)) {
+      const band = atlasGroup(layer, "atl-lower-band");
+      band.setAttribute("mask", `url(#${id}-bandin)`);
+      if (spec.sower) {
+        const tail = atlasGroup(band, "atl-sower");
+        tail.setAttribute("mask", `url(#${id}-hemfade)`);
+        atlasMake("path", { class: "atl-sower-fill", d: spec.sower.fill }, tail);
+        atlasMake("path", { class: "atl-overlay atl-dress-neb", d: spec.sower.fill }, tail);
+        atlasMake("path", { class: "atl-lower-stipple", d: spec.sower.fill, fill: `url(#${id}-stipple)` }, tail);
+        atlasMake("path", { class: "atl-dress-sheen", d: spec.sower.sheen }, tail);
+        atlasMake("path", { class: "atl-dress-rim", d: spec.sower.rim }, tail);
+      }
+      if (spec.trail) {
+        atlasMake("path", { class: "atl-ribbon-veil", d: spec.trail.fill }, band);
+        atlasMake("path", { class: "atl-overlay atl-ribbon-galaxy", d: spec.trail.fill }, band);
+        atlasMake("path", { class: "atl-lower-stipple", d: spec.trail.fill, fill: `url(#${id}-stipple)` }, band);
+      }
     }
     const torso = atlasGroup(layer, "nmb-torso");
     //: The look that flows into a skirt has no hem: the torso fades out
@@ -3049,6 +3070,9 @@ function atlasBuildDefs(svg, id) {
   const sower = id.endsWith("feminine") || !!lookSpec.cloak;
   fade("waist", sower ? 52 : 54, sower ? 58 : 63);
   fade("lowerin", sower ? 53 : 60, sower ? 50 : 52);
+  //: The band (the body's layer) holds the dress down to 56.5 and gives it to the lower body by 66 (`bend`, atlas-life.js).
+  fade("bandin", 56.5, 66);
+  fade("lowerrest", 66, 56.5);
   //: **The lower body's stipple of stars** (L742, the owner 2026-11-12: "the lower body gets texture"): a tile of uneven
   //: specks that her dress and his trail take over their nebula, so the wisps under `.atl-lw-lower` read as starry cloth in
   //: both looks. A pattern, not more specks: one tile of seven dots, and it moves with the lower body's own morph.

@@ -926,6 +926,7 @@
     if (!live) {
       if (box.atlasBreath) {
         for (const el of box.atlasTorsos || []) el.style.transform = "";
+        for (const el of box.atlasBands || []) el.style.transform = "";
         for (const el of box.atlasJoins || []) el.style.scale = "";
       }
       box.atlasBreath?.rise?.updatePlaybackRate?.(1);
@@ -933,7 +934,9 @@
       return;
     }
     if (box.atlasBreath?.look !== look) {
+      //: The band (the dress's top, `.atl-lower-band`) swells with the torso it joins: the same write.
       box.atlasTorsos ||= [...box.querySelectorAll(".atl-layer-body .nmb-torso")];
+      box.atlasBands ||= box.atlasTorsos.map((t) => t.previousElementSibling).filter((e) => e?.classList?.contains("atl-lower-band"));
       //: The lower body swells with the chest (L-world-class-873): the torso alone grew 0.19 units a side at the
       //: join. Its own `scale` (the pose is `transform`), about the join (its `transform-origin`, `atlasRigLower.join`).
       box.atlasJoins ||= [...box.querySelectorAll(".atl-layer-lower")];
@@ -966,6 +969,7 @@
     if (v === b.v) return;
     b.v = v;
     for (const el of box.atlasTorsos || []) el.style.transform = v;
+    for (const el of box.atlasBands || []) el.style.transform = v;
     for (const el of box.atlasJoins || []) el.style.scale = `${(1 + sx * k).toFixed(4)} ${(1 + sy * k).toFixed(4)}`;
   };
   //: **The breath quickens and eases** (INBOX 1719 b): a walk, a carry or a lively act leaves the figure out of breath and
@@ -1201,41 +1205,8 @@
     breath: 0.03,
     cmd: /([MCLQZA])|(-?\d*\.?\d+(?:e-?\d+)?)/gi,
   };
-  //: **The bend** (L-world-class-873): every pose and loop on the lower body is a rigid shear, stretch or turn about the
-  //: join, so the rows where the torso fades into it moved by the shear times their distance (0.8 to 1.2 px at 2.2x). The
-  //: hem morph takes the box's transform back out against the torso's (`unbend`), wholly to `bend[0]`, none from
-  //: `bend[1]`, so the pose bends the dress from the join and the waist stays under the torso.
-  atlasRigLower.morph.bend = [56.5, 66];
-  //: While the join moves fast (a pose or a mood coming in, `quick` in the map's units a tick), the bend keeps up a frame
-  //: at a time (`fast` ms) and the dress with it; at 100 ms it ran 160 to 240 ms behind and the join stepped 0.7 px.
-  atlasRigLower.morph.quick = 0.01;
-  atlasRigLower.morph.fast = 16;
-  //: Each hem path's map from where its box is drawn back to where the torso is drawn (`R`, an affine: the path's
-  //: screen matrix undone, the torso's done), so every loop and pose on the way counts. How far one moved (0: none), as a
-  //: rate per `tick`, so a fast tick does not read a fast move as a slow one.
-  atlasRigLower.morph.unbend = (low, box) => {
-    const torso = low.torso?.isConnected ? low.torso : (low.torso = box.querySelector(".atl-layer-body .nmb-torso > path.atl-skin"));
-    const B = torso?.getScreenCTM();
-    if (!B || !B.a) return 0;
-    const M = atlasRigLower.morph;
-    const now = performance.now();
-    const per = M.tick / Math.max(M.fast, now - (low.unbentAt || 0));
-    low.unbentAt = now;
-    let moved = 0;
-    for (const t of low.morph?.targets || []) {
-      if (t.kind !== "hem") continue;
-      const L = t.el.getScreenCTM();
-      if (!L || !L.a) continue;
-      const m = L.inverse().multiply(B);
-      const R = [m.a, m.b, m.c, m.d, m.e, m.f];
-      const far = t.R ? Math.max(...R.map((v, k) => Math.abs(v - t.R[k]))) : 1;
-      if (far > 1e-4) {
-        t.R = R;
-        moved = Math.max(moved, far * per);
-      }
-    }
-    return moved;
-  };
+  //: **The join** (L-world-class-873): the dress's top is drawn again in the body's layer (`.atl-lower-band`, atlas.js) and
+  //: takes the torso's transform on the browser's own timeline; this morph moves the hem alone, from the join down.
   //: A path's points and the letters between them, or null for a path with relative steps. An arc (`A`, a ribbon's round end)
   //: keeps its radii and flags (`pre`) and moves its end point.
   atlasRigLower.morph.parse = (d) => {
@@ -1370,11 +1341,6 @@
     else {
       t.ks = [M.delays(at((x, y) => 0.12 * y)), M.delays(at((x, y) => 0.05 * y)), M.delays(at((x, y) => 0.1 * x))];
       t.w = Float32Array.from(at((x, y) => Math.pow(Math.min(1, Math.max(0, (y - g.y0) / Math.max(1, g.y1 - g.y0))), 1.5)));
-      const [b0, b1] = M.bend;
-      t.cw = Float32Array.from(at((x, y) => {
-        const u = Math.min(1, Math.max(0, (y - b0) / (b1 - b0)));
-        return 1 - u * u * (3 - 2 * u);
-      }));
     }
   };
   atlasRigLower.morph.draw = (t, clock, gain, ang) => {
@@ -1397,8 +1363,6 @@
       const y = p[i + 1];
       let dx;
       let dy;
-      let dx0 = 0;
-      let dy0 = 0;
       if (t.kind === "ribbon") {
         const amp = M.tip * gain * t.w[i / 2] * M.at(a0, t.ks[0], n);
         dx = t.perp[i] * amp;
@@ -1408,17 +1372,11 @@
         dy = 0.7 * M.stream * gain * M.at(a1, t.ks[1], n);
       } else {
         const w = t.w[i / 2];
-        const cw = t.R ? t.cw[i / 2] : 0;
-        if (cw) {
-          const R = t.R;
-          dx0 = cw * (R[0] * x + R[2] * y + R[4] - x);
-          dy0 = cw * (R[1] * x + R[3] * y + R[5] - y);
-        }
         dx = w * (M.sway * gain * M.at(a0, t.ks[0], n) + (x - g.cx) * M.breath * gain * M.at(a1, t.ks[1], n));
         dy = w * 0.3 * gain * M.at(a2, t.ks[2], n);
       }
-      o[i] = f(x + dx + dx0);
-      o[i + 1] = f(y + dy + dy0);
+      o[i] = f(x + dx);
+      o[i + 1] = f(y + dy);
     }
     let d = "";
     for (let i = 0, n = 0; i < o.length; i += 2, n += 1) d += `${t.lead[n] || " "}${t.pre[n]}${o[i]} ${o[i + 1]}`;
@@ -1448,26 +1406,18 @@
       if (!live) {
         const was = m.moved;
         if (was) M.rest(low);
-        //: Still, the pose is still a shear about the join: the dress takes it back there all the same.
         m.targets ||= M.build(low);
-        const bent = M.unbend(low, box);
         m.g = 0;
-        if (bent || was) for (const t of m.targets) if (t.kind === "hem") M.draw(t, m.clock, 0, m.ang);
         m.at = 0;
-        m.timer = setTimeout(step, bent > M.quick ? M.fast : bent ? M.tick : 1000);
+        m.timer = setTimeout(step, 1000);
         return;
       }
       const now = performance.now();
       //: At rest the paths keep the shape they have; the first input starts them again (`atlasTailCalm.rest`).
       if (atlasTailCalm.rest.sync(box, low.state)) {
         m.at = 0;
-        //: The dress holds its shape, but a turn or a look still moves the body over it: the bend keeps up (L-world-class-873).
-        //: Built here too: a figure that rests from its first tick had no targets, and no bend for as long (13 s measured).
-        m.targets ||= M.build(low);
-        const bent = M.unbend(low, box);
         m.g = m.gain;
-        if (bent) for (const t of m.targets) if (t.kind === "hem") M.draw(t, m.clock, m.gain, m.ang);
-        m.timer = setTimeout(step, bent > M.quick ? M.fast : bent ? M.tick : 1000);
+        m.timer = setTimeout(step, 1000);
         return;
       }
       //: The desk window's dress holds its shape awake too (L744, the owner 2026-11-29); the chest still swells.
@@ -1486,16 +1436,14 @@
       m.clock += dt * m.speed;
       //: The ribbons every tick (a tip travels furthest); the band, the dress and the glints, which move a pixel, on alternate ticks.
       m.n += 1;
-      //: A pose change turns the box fast: the dress keeps up every tick then, not every other (the join's step was its lag).
-      const fast = M.unbend(low, box) > M.quick;
       m.g = m.gain;
       m.targets.forEach((t, i) => {
-        if (t.kind === "ribbon" || (m.n + i) % 2 || (fast && t.kind === "hem")) M.draw(t, m.clock, m.gain, m.ang);
+        if (t.kind === "ribbon" || (m.n + i) % 2) M.draw(t, m.clock, m.gain, m.ang);
       });
       //: The chest's swell in the same task, so its write costs no frame of its own (`atlasBreathFrame.put`).
       atlasBreathFrame.put(box, now);
       m.moved = true;
-      m.timer = setTimeout(step, fast ? M.fast : M.tick);
+      m.timer = setTimeout(step, M.tick);
     };
     clearTimeout(m.timer);
     m.timer = setTimeout(step, 1500);
@@ -1511,41 +1459,6 @@
       if (m.at === 0 && m.targets) step();
     };
     atlasTailCalm.rest.wake.add(m.wake);
-    //: **A transition is followed at the fast tick** (L-world-class-873): a pose, an act or a mood moves `.atl-lower` on a
-    //: spring that overshoots, and a morph 100 ms behind it left the join 2.3 to 5.5 px apart for 200 ms. While any
-    //: transition in the box runs, every `M.fast` the bend is taken up (only the hem, only when the join moved); the spring
-    //: stays. A timer, not a frame loop: the morph never paints per frame (test_atlas_morph_1709).
-    for (const [type, fn] of m.follows || []) rig.box.removeEventListener(type, fn);
-    m.running = 0;
-    const frame = () => {
-      clearTimeout(m.ft);
-      m.ft = 0;
-      if (!rig.box.isConnected || !m.targets) return;
-      if (M.unbend(low, rig.box)) for (const t of m.targets) if (t.kind === "hem") M.draw(t, m.clock, m.g || 0, m.ang);
-      const now = performance.now();
-      if ((m.running > 0 && now < m.followUntil) || now < (m.burstUntil || 0)) m.ft = setTimeout(frame, M.fast);
-    };
-    const run = () => {
-      m.running += 1;
-      //: A missed `transitionend` (an element removed mid-way) never holds the loop past 3 s.
-      m.followUntil = performance.now() + 3000;
-      m.targets ||= M.build(low);
-      if (!m.ft) m.ft = setTimeout(frame, 0);
-    };
-    const done = () => { m.running = Math.max(0, m.running - 1); };
-    m.follows = [["transitionrun", run], ["transitionend", done], ["transitioncancel", done]];
-    for (const [type, fn] of m.follows) rig.box.addEventListener(type, fn, { passive: true });
-    //: A class that changes starts or ends a loop (an act's end restarts `atl-skirt-idle` at its -2.8 s phase), a jump no
-    //: transition announces: 0.51 to 0.75 px for a frame (L-world-class-873, walk then happy). The observer runs as a
-    //: microtask, before that frame's paint, so the bend it takes up now reads the new style; 400 ms covers the first swing.
-    m.watch?.disconnect();
-    m.watch = new MutationObserver(() => {
-      m.burstUntil = performance.now() + 400;
-      m.targets ||= M.build(low);
-      frame();
-    });
-    //: The figure's own element only, not its tree: a blink's class is no loop of the body's.
-    m.watch.observe(rig.box.closest("#nm-buddy") || rig.box, { attributes: true, attributeFilter: ["class", "data-pose", "data-feel"] });
   };
   //: **When the lower body spells a state of its own** (atlascat-1108 C5): the base state (`atlasLowerState`) read with how
   //: long it has lasted and what the figure is doing: a fast glide's first 1.5 s billows the hem; cross-legged meditation

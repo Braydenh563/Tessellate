@@ -91,7 +91,7 @@ const { boot } = require('./lib.js');
       window.__join = () => {
         const box = document.querySelector('.nm-viewer .atl-figure-box');
         const torso = box.querySelector('.atl-layer-body .atl-fills .nmb-torso > path.atl-skin');
-        const lower = box.querySelector('.atl-layer-lower .atl-fills :is(.atl-sower-fill, .atl-ribbon-veil)');
+        const lower = box.querySelector('.atl-layer-body .atl-fills .atl-lower-band :is(.atl-sower-fill, .atl-ribbon-veil)');
         if (!torso || !lower) return null;
         // Both outlines in the torso's own frame (so a figure lying down is
         // measured along its own rows), the step then in screen px.
