@@ -5084,57 +5084,57 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docBulletRetype` | frontend/js/documents-prose-fill.js:713 |
-| `docEmojiList` | frontend/js/documents-prose-fill.js:116 |
-| `docEmojiMatches` | frontend/js/documents-prose-fill.js:127 |
-| `docFenceCloseIndent` | frontend/js/documents-prose-fill.js:722 |
-| `docFillDate` | frontend/js/documents-prose-fill.js:43 |
-| `docFillGhost` | frontend/js/documents-prose-fill.js:233 |
-| `docFillOptions` | frontend/js/documents-prose-fill.js:167 |
-| `docFillSig` | frontend/js/documents-prose-fill.js:100 |
-| `docFillTable` | frontend/js/documents-prose-fill.js:60 |
-| `docFillToc` | frontend/js/documents-prose-fill.js:74 |
-| `docFillToken` | frontend/js/documents-prose-fill.js:148 |
-| `docIsoDay` | frontend/js/documents-prose-fill.js:33 |
-| `docListEnter` | frontend/js/documents-prose-fill.js:626 |
-| `docListExitText` | frontend/js/documents-prose-fill.js:706 |
-| `docLorem` | frontend/js/documents-prose-fill.js:21 |
-| `docPairBackspace` | frontend/js/documents-prose-fill.js:610 |
-| `docPairInput` | frontend/js/documents-prose-fill.js:570 |
-| `docProseFillOn` | frontend/js/documents-prose-fill.js:743 |
-| `docSmartPunct` | frontend/js/documents-prose-fill.js:250 |
+| `docBulletRetype` | frontend/js/documents-prose-fill.js:711 |
+| `docEmojiList` | frontend/js/documents-prose-fill.js:114 |
+| `docEmojiMatches` | frontend/js/documents-prose-fill.js:125 |
+| `docFenceCloseIndent` | frontend/js/documents-prose-fill.js:720 |
+| `docFillDate` | frontend/js/documents-prose-fill.js:41 |
+| `docFillGhost` | frontend/js/documents-prose-fill.js:231 |
+| `docFillOptions` | frontend/js/documents-prose-fill.js:165 |
+| `docFillSig` | frontend/js/documents-prose-fill.js:98 |
+| `docFillTable` | frontend/js/documents-prose-fill.js:58 |
+| `docFillToc` | frontend/js/documents-prose-fill.js:72 |
+| `docFillToken` | frontend/js/documents-prose-fill.js:146 |
+| `docIsoDay` | frontend/js/documents-prose-fill.js:31 |
+| `docListEnter` | frontend/js/documents-prose-fill.js:624 |
+| `docListExitText` | frontend/js/documents-prose-fill.js:704 |
+| `docLorem` | frontend/js/documents-prose-fill.js:19 |
+| `docPairBackspace` | frontend/js/documents-prose-fill.js:608 |
+| `docPairInput` | frontend/js/documents-prose-fill.js:568 |
+| `docProseFillOn` | frontend/js/documents-prose-fill.js:741 |
+| `docSmartPunct` | frontend/js/documents-prose-fill.js:248 |
 
 ### frontend/js/documents-prose-grammar.js (27)
 
 | Name | File:line |
 |---|---|
-| `docCheckLinkText` | frontend/js/documents-prose-grammar.js:159 |
-| `docGrammarAsk` | frontend/js/documents-prose-grammar.js:70 |
-| `docGrammarEnabled` | frontend/js/documents-prose-grammar.js:24 |
-| `docGrammarFail` | frontend/js/documents-prose-grammar.js:30 |
-| `docGrammarFindings` | frontend/js/documents-prose-grammar.js:243 |
-| `docGrammarKeeps` | frontend/js/documents-prose-grammar.js:193 |
-| `docGrammarMessage` | frontend/js/documents-prose-grammar.js:134 |
-| `docGrammarOutside` | frontend/js/documents-prose-grammar.js:148 |
-| `docGrammarRequest` | frontend/js/documents-prose-grammar.js:309 |
-| `docGrammarSend` | frontend/js/documents-prose-grammar.js:83 |
-| `docGrammarWhy` | frontend/js/documents-prose-grammar.js:47 |
-| `docLinkOfferAsk` | frontend/js/documents-prose-grammar.js:419 |
-| `docLinkOfferCurrent` | frontend/js/documents-prose-grammar.js:456 |
-| `docLinkOfferEnabled` | frontend/js/documents-prose-grammar.js:369 |
-| `docLinkOfferFindings` | frontend/js/documents-prose-grammar.js:405 |
-| `docLinkOfferIgnore` | frontend/js/documents-prose-grammar.js:381 |
-| `docLinkOfferIgnoredNames` | frontend/js/documents-prose-grammar.js:373 |
-| `docLinkOfferQuiet` | frontend/js/documents-prose-grammar.js:355 |
-| `docLinkOfferRequest` | frontend/js/documents-prose-grammar.js:444 |
-| `docProseExtras` | frontend/js/documents-prose-grammar.js:469 |
-| `docProseRemap` | frontend/js/documents-prose-grammar.js:280 |
-| `docProseToolExtensions` | frontend/js/documents-prose-grammar.js:694 |
-| `docReadAloudExtension` | frontend/js/documents-prose-grammar.js:648 |
-| `docStructuralBlank` | frontend/js/documents-prose-grammar.js:180 |
-| `docStructuralMask` | frontend/js/documents-prose-grammar.js:170 |
-| `noteGrammarMenu` | frontend/js/documents-prose-grammar.js:591 |
-| `noteGrammarPlugin` | frontend/js/documents-prose-grammar.js:508 |
+| `docCheckLinkText` | frontend/js/documents-prose-grammar.js:161 |
+| `docGrammarAsk` | frontend/js/documents-prose-grammar.js:72 |
+| `docGrammarEnabled` | frontend/js/documents-prose-grammar.js:26 |
+| `docGrammarFail` | frontend/js/documents-prose-grammar.js:32 |
+| `docGrammarFindings` | frontend/js/documents-prose-grammar.js:245 |
+| `docGrammarKeeps` | frontend/js/documents-prose-grammar.js:195 |
+| `docGrammarMessage` | frontend/js/documents-prose-grammar.js:136 |
+| `docGrammarOutside` | frontend/js/documents-prose-grammar.js:150 |
+| `docGrammarRequest` | frontend/js/documents-prose-grammar.js:311 |
+| `docGrammarSend` | frontend/js/documents-prose-grammar.js:85 |
+| `docGrammarWhy` | frontend/js/documents-prose-grammar.js:49 |
+| `docLinkOfferAsk` | frontend/js/documents-prose-grammar.js:421 |
+| `docLinkOfferCurrent` | frontend/js/documents-prose-grammar.js:458 |
+| `docLinkOfferEnabled` | frontend/js/documents-prose-grammar.js:371 |
+| `docLinkOfferFindings` | frontend/js/documents-prose-grammar.js:407 |
+| `docLinkOfferIgnore` | frontend/js/documents-prose-grammar.js:383 |
+| `docLinkOfferIgnoredNames` | frontend/js/documents-prose-grammar.js:375 |
+| `docLinkOfferQuiet` | frontend/js/documents-prose-grammar.js:357 |
+| `docLinkOfferRequest` | frontend/js/documents-prose-grammar.js:446 |
+| `docProseExtras` | frontend/js/documents-prose-grammar.js:471 |
+| `docProseRemap` | frontend/js/documents-prose-grammar.js:282 |
+| `docProseToolExtensions` | frontend/js/documents-prose-grammar.js:696 |
+| `docReadAloudExtension` | frontend/js/documents-prose-grammar.js:650 |
+| `docStructuralBlank` | frontend/js/documents-prose-grammar.js:182 |
+| `docStructuralMask` | frontend/js/documents-prose-grammar.js:172 |
+| `noteGrammarMenu` | frontend/js/documents-prose-grammar.js:593 |
+| `noteGrammarPlugin` | frontend/js/documents-prose-grammar.js:510 |
 
 ### frontend/js/documents-prose-suggest.js (26)
 

@@ -1,8 +1,6 @@
 // documents-prose-fill.js: autofill, lorem, date, table and emoji fillers.
 // Split out of documents-prose.js (L-world-class-914): plain top-level functions in the shared global scope, called at run time only; nothing here runs at load.
 
-const DOC_GRAMMAR_WORKER_URL = "/js/harper-worker.js";
-
 // PROSE-FILL-BEGIN (tests/test_prose_autofill.py runs this region in node)
 const DOC_LOREM_TEXT =
   "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor " +

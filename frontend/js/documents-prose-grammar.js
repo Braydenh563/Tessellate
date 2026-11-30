@@ -1,6 +1,8 @@
 // documents-prose-grammar.js: grammar check worker, cache, link checks and the read aloud and prose tool extensions.
 // Split out of documents-prose.js (L-world-class-914): plain top-level functions in the shared global scope, called at run time only; nothing here runs at load.
 
+const DOC_GRAMMAR_WORKER_URL = "/js/harper-worker.js";
+
 //: Harper's lint kinds this app does not take (see above).
 const DOC_GRAMMAR_SKIP_KINDS = new Set(["Spelling"]);
 
