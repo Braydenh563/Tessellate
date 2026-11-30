@@ -11,6 +11,7 @@ still running in the same worker."""
 
 from __future__ import annotations
 
+import gc
 import time
 
 from tessellate.ai import learning
@@ -28,9 +29,23 @@ def _seed(session) -> str:
 
 
 def _timed(fn) -> float:
-    start = time.thread_time()
-    fn()
-    return time.thread_time() - start
+    """The least of three runs of this thread's CPU, collector off and run before.
+
+    The seeding leaves 3000 notes and corrections of garbage; a collection that fires inside a read bills the
+    whole heap walk to it (py3.11, CI 2026-11-30: filing_accuracy, 21 to 40 ms here, billed 2.4 s). A read that
+    really scanned per note is slow in all three runs, so the least still catches it; the budget is unchanged.
+    """
+    gc.collect()
+    gc.disable()
+    try:
+        runs = []
+        for _ in range(3):
+            start = time.thread_time()
+            fn()
+            runs.append(time.thread_time() - start)
+    finally:
+        gc.enable()
+    return min(runs)
 
 
 def test_the_filing_reads_stay_fast_on_3000_notes_and_corrections(session):
