@@ -16,7 +16,11 @@ from tessellate.api import app as app_mod
 @pytest.fixture()
 def static(tmp_path, monkeypatch):
     monkeypatch.setattr(app_mod.RevalidatedStatic, "_gzip_cache", {})
-    monkeypatch.setattr(app_mod, "_static_gzip", lambda path, m, s, strip=False: gzip.compress(Path(path).open("rb").read()))
+    def gzipped(path, m, s, strip=False):
+        with Path(path).open("rb") as source:
+            return gzip.compress(source.read())
+
+    monkeypatch.setattr(app_mod, "_static_gzip", gzipped)
     (tmp_path / "a.css").write_text("body{color:red}" * 100, encoding="utf-8")
     (tmp_path / "tiny.css").write_text("a{}", encoding="utf-8")
     (tmp_path / "b.png").write_bytes(b"\x89PNG" * 400)
@@ -60,7 +64,9 @@ def test_a_non_file_response_is_untouched(static):
 def test_a_gzip_client_gets_the_gzip_bytes_with_vary(static):
     response, out = _run(static, "a.css")
     assert out is not response and out.headers["content-encoding"] == "gzip" and out.headers["vary"] == "Accept-Encoding"
-    assert gzip.decompress(out.body) == (static[0] / "a.css").open("rb").read()
+    with (static[0] / "a.css").open("rb") as source:
+        original = source.read()
+    assert gzip.decompress(out.body) == original
     assert out.media_type.startswith("text/css")
 
 
