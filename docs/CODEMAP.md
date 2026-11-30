@@ -2929,11 +2929,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `adoptChatBubble` | frontend/js/chat-time.js:113 |
-| `chatTimeLabel` | frontend/js/chat-time.js:12 |
-| `paintChatTime` | frontend/js/chat-time.js:35 |
-| `placeChatTime` | frontend/js/chat-time.js:59 |
-| `stampChatTimes` | frontend/js/chat-time.js:83 |
+| `adoptChatBubble` | frontend/js/chat-time.js:114 |
+| `chatTimeLabel` | frontend/js/chat-time.js:13 |
+| `paintChatTime` | frontend/js/chat-time.js:36 |
+| `placeChatTime` | frontend/js/chat-time.js:60 |
+| `stampChatTimes` | frontend/js/chat-time.js:84 |
 
 ### frontend/js/chat-turn.js (33)
 
