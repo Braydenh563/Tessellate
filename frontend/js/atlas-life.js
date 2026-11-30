@@ -1201,6 +1201,31 @@
     breath: 0.03,
     cmd: /([MCLQZA])|(-?\d*\.?\d+(?:e-?\d+)?)/gi,
   };
+  //: **The bend** (L-world-class-873): every pose and loop on the lower body is a rigid shear, stretch or turn about the
+  //: join, so the rows where the torso fades into it moved by the shear times their distance (0.8 to 1.2 px at 2.2x). The
+  //: hem morph takes the box's transform back out against the torso's (`unbend`), wholly to `bend[0]`, none from
+  //: `bend[1]`, so the pose bends the dress from the join and the waist stays under the torso.
+  atlasRigLower.morph.bend = [56.5, 66];
+  //: Each hem path's map from where its box is drawn back to where the torso is drawn (`R`, an affine: the path's
+  //: screen matrix undone, the torso's done), so every loop and pose on the way counts. True when one moved.
+  atlasRigLower.morph.unbend = (low, box) => {
+    const torso = low.torso?.isConnected ? low.torso : (low.torso = box.querySelector(".atl-layer-body .nmb-torso > path.atl-skin"));
+    const B = torso?.getScreenCTM();
+    if (!B || !B.a) return false;
+    let moved = false;
+    for (const t of low.morph?.targets || []) {
+      if (t.kind !== "hem") continue;
+      const L = t.el.getScreenCTM();
+      if (!L || !L.a) continue;
+      const m = L.inverse().multiply(B);
+      const R = [m.a, m.b, m.c, m.d, m.e, m.f];
+      if (!t.R || R.some((v, k) => Math.abs(v - t.R[k]) > 1e-4)) {
+        t.R = R;
+        moved = true;
+      }
+    }
+    return moved;
+  };
   //: A path's points and the letters between them, or null for a path with relative steps. An arc (`A`, a ribbon's round end)
   //: keeps its radii and flags (`pre`) and moves its end point.
   atlasRigLower.morph.parse = (d) => {
@@ -1335,6 +1360,11 @@
     else {
       t.ks = [M.delays(at((x, y) => 0.12 * y)), M.delays(at((x, y) => 0.05 * y)), M.delays(at((x, y) => 0.1 * x))];
       t.w = Float32Array.from(at((x, y) => Math.pow(Math.min(1, Math.max(0, (y - g.y0) / Math.max(1, g.y1 - g.y0))), 1.5)));
+      const [b0, b1] = M.bend;
+      t.cw = Float32Array.from(at((x, y) => {
+        const u = Math.min(1, Math.max(0, (y - b0) / (b1 - b0)));
+        return 1 - u * u * (3 - 2 * u);
+      }));
     }
   };
   atlasRigLower.morph.draw = (t, clock, gain, ang) => {
@@ -1357,6 +1387,8 @@
       const y = p[i + 1];
       let dx;
       let dy;
+      let dx0 = 0;
+      let dy0 = 0;
       if (t.kind === "ribbon") {
         const amp = M.tip * gain * t.w[i / 2] * M.at(a0, t.ks[0], n);
         dx = t.perp[i] * amp;
@@ -1366,11 +1398,17 @@
         dy = 0.7 * M.stream * gain * M.at(a1, t.ks[1], n);
       } else {
         const w = t.w[i / 2];
+        const cw = t.R ? t.cw[i / 2] : 0;
+        if (cw) {
+          const R = t.R;
+          dx0 = cw * (R[0] * x + R[2] * y + R[4] - x);
+          dy0 = cw * (R[1] * x + R[3] * y + R[5] - y);
+        }
         dx = w * (M.sway * gain * M.at(a0, t.ks[0], n) + (x - g.cx) * M.breath * gain * M.at(a1, t.ks[1], n));
         dy = w * 0.3 * gain * M.at(a2, t.ks[2], n);
       }
-      o[i] = f(x + dx);
-      o[i + 1] = f(y + dy);
+      o[i] = f(x + dx + dx0);
+      o[i + 1] = f(y + dy + dy0);
     }
     let d = "";
     for (let i = 0, n = 0; i < o.length; i += 2, n += 1) d += `${t.lead[n] || " "}${t.pre[n]}${o[i]} ${o[i + 1]}`;
@@ -1398,7 +1436,11 @@
       const root = document.documentElement;
       const live = atlasMotionOK(box) && !box.classList.contains("atl-off") && !document.hidden && !root.hasAttribute("data-atlas-hidden") && !root.hasAttribute("data-atlas-lite") && !box.closest("#nm-buddy.nm-buddy-dragging");
       if (!live) {
-        if (m.moved) M.rest(low);
+        const was = m.moved;
+        if (was) M.rest(low);
+        //: Still, the pose is still a shear about the join: the dress takes it back there all the same.
+        m.targets ||= M.build(low);
+        if (M.unbend(low, box) || was) for (const t of m.targets) if (t.kind === "hem") M.draw(t, m.clock, 0, m.ang);
         m.at = 0;
         m.timer = setTimeout(step, 1000);
         return;
@@ -1426,6 +1468,7 @@
       m.clock += dt * m.speed;
       //: The ribbons every tick (a tip travels furthest); the band, the dress and the glints, which move a pixel, on alternate ticks.
       m.n += 1;
+      M.unbend(low, box);
       m.targets.forEach((t, i) => {
         if (t.kind === "ribbon" || (m.n + i) % 2) M.draw(t, m.clock, m.gain, m.ang);
       });

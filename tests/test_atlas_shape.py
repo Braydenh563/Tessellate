@@ -837,6 +837,23 @@ def test_the_lower_body_moves_about_the_join_and_never_slides_there():
     assert "for (const el of box.atlasJoins || []) el.style.scale = " in life
 
 
+def test_the_lower_body_bends_from_the_join_and_does_not_shear_there():
+    """L-world-class-873, the bend: every pose and loop on the lower body is a
+    rigid shear, stretch or turn about the join, so rows 54 to 56 moved by
+    the shear times 1.5 (sit, float, hang, lie 0.8 to 1.2 px at 2.2x). The
+    hem morph cancels the lower box's transform against the torso's at the
+    join and lets it in down the hem (weight 1 to `bend[0]`, 0 by `bend[1]`),
+    with motion off too."""
+    life = (ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8")
+    assert "atlasRigLower.morph.bend = [" in life
+    assert "atlasRigLower.morph.unbend = (" in life
+    assert "getScreenCTM()" in life, "the box's transform as drawn, every loop and pose in it"
+    draw = life.split("atlasRigLower.morph.draw = ", 1)[1].split("atlasRigLower.morph.rest", 1)[0]
+    assert "t.cw[" in draw and "t.R" in draw
+    run = life.split("atlasRigLower.morph.run = ", 1)[1].split("atlasRigLower.spell = ", 1)[0]
+    assert run.count("M.unbend(") >= 2, "live and still"
+
+
 
 def test_a_sleeping_atlas_keeps_its_arms_off_the_rings():
     # The owner: "no arm resting on the orbit rings". Measured by
