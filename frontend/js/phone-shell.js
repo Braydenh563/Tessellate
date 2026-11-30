@@ -1440,7 +1440,11 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
     const z = parseInt(getComputedStyle(el).zIndex);
     if (Number.isFinite(z)) layer = Math.max(layer, z);
   }
-  if (layer >= 1010) overlay.style.zIndex = layer + 1;
+  //: The dialogs sit one above `--layer-sheet`, a base step (a plain integer
+  //: once read), so the number is read from the token and never written here
+  //: (docs/DESIGN.md, Layers).
+  const modalLayer = (parseInt(getComputedStyle(document.documentElement).getPropertyValue("--layer-sheet"), 10) || 52) + 1;
+  if (layer >= modalLayer) overlay.style.zIndex = layer + 1;
 
   const card = document.createElement("div");
   card.className = `card modal-card sheet-card${variant ? ` sheet-card-${variant}` : ""}`;

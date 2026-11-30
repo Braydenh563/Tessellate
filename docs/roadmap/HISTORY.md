@@ -57752,3 +57752,11 @@ Built on agent/uimod-213 from the Opus design (/tmp/213-design.md, stage A and t
 - **Circles:** the five `::before` dots use `--radius-pill` (8x8 box, 50% and 999px screenshots identical); `CIRCLES_LEFT` 6 to 1; three dot selectors named in `PILL_CONTROLS` (test_ui_recipes) as dots, not controls.
 - **Token budget:** four single-use constants inlined (`--wb-bg-image-size`, `--wb-bg-image-repeat`, `--wb-radial-edge`, `--wb-map-rounded`; the motion and calendar ones are pinned by tests) to pay for the four new tokens; `TOKEN_BUDGET` stays 417.
 - **Proof:** CSSOM probe over every stylesheet, light and dark, z-index, box-shadow, border-radius, background-size and repeat: 2310 rule properties, 2304 identical, 6 differing (three 50% to 999px dots; three where a locally declared token the probe cannot see was inlined). A0 stacking sweep (1440 and 390, art on and off, rest, settings, board, map, palette): the same z-index values before and after.
+
+## Moved from the plans, 2026-11-30 (UI_MODERNISATION 13a, stage B1 of L-ui-modernisation-224)
+
+Built on agent/uimod-224:
+- **Layers:** the root stacking context's values 30 up to 1042 read five `--layer-*` bases (`dock` 31, `bar` 36, `panel` 42, `sheet` 52, `over-modal` 60) at an offset of -2 to +2, one strictly increasing map. The dock list and sub-tab 19 and 20 stay literal: the first sweep found the board's 20 to 25 interleaved with them (L-ui-modernisation-232). `Z_LITERALS_LEFT` 105 to 53, each left one named in `LOCAL_LAYERS` or `B2_PENDING`; lints for a literal in CSS, in a custom property and in script; `tests/_layers.py` resolves tokens for the order tests.
+- **Tokens paid for:** `--doc-focus-layer`, `--glide-w`, `--glide-h` (now `SET_BY_JS`), `--seg-pad` and `--library-spine` inlined; `TOKEN_BUDGET` unchanged at 417.
+- **Proof:** the A0 stacking sweep before and after at the same head, 49 states, 1440 and 390 wide, light and dark: 151,586 same-context pairs, 0 order flips, 0 stacking-parent changes. The first run (dock 12 with 19 and 20 folded) showed 390 flips against the board literals and was not kept.
+- **Open:** L-ui-modernisation-230 (local families), 231 (a sheet from a dialog ties the lightbox), 232 (19 and 20).

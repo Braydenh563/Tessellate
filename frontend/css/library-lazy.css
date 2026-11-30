@@ -6608,7 +6608,7 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 
 .doc-block-bar {
   position: fixed;
-  z-index: 55;
+  z-index: calc(var(--layer-panel) - 2);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -7326,7 +7326,7 @@ textarea.has-gutter {
    ancestor it doesn't have here. */
 .wb-ctx-menu {
   position: fixed;
-  z-index: 200;
+  z-index: calc(var(--layer-sheet) - 1);
 }
 #library-view-whiteboard.wb-presenting #wb-html-layer,
 #library-view-whiteboard.wb-presenting #wb-svg-layer {
@@ -11835,7 +11835,7 @@ body.printing-doc #doc-preview p,
   gap: var(--space-5);
   padding: var(--space-2) var(--space-5);
   background: none;
-  box-shadow: inset var(--library-spine) 0 0 var(--border);
+  box-shadow: inset 4px 0 0 var(--border);
   cursor: default;
   font-size: var(--text-md);
 }
@@ -15918,8 +15918,7 @@ input[type="color"].wb-mixed {
    only while the mode is on. Equal to the page's 1000 and later in the DOM,
    so they paint over it. */
 :root[data-fullscreen~="documents"] :is(.selection-bar, .editor-menu, .inline-ai, .doc-block-bar, #doc-suggest-menu, #doc-complete-list) {
-  --doc-focus-layer: 1000;
-  z-index: var(--doc-focus-layer);
+  z-index: var(--layer-sheet);
 }
 
 #tab-documents.doc-focus > .doc-focus-bar .ghost.small {

@@ -16,11 +16,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 9 | 0 | 0 | 0 | 9 |
+| ui-modernisation | 0 | 12 | 0 | 0 | 0 | 12 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 169 | 55 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 179 | 59 | 0 | 70 | 368 |
+| all | 130 | 182 | 59 | 0 | 70 | 371 |
 
 ## graph
 
@@ -46,6 +46,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-227** `ui-modernisation` open, M: 13a colour literals: 134 left; mechanical where a literal equals an existing token in both themes, rest one row per file. From /tmp/213-design.md. Evidence: tests/test_style_scale.py COLOUR_LITERALS_LEFT sums to 134; characters-lazy 28 to face tokens in 05; lightbox-lazy 1 white page allowlisted; design section 5
 - [ ] **L-ui-modernisation-228** `ui-modernisation` open, S: 13c board circles and the last drop shadows: round tool buttons decision; lightbox shadow to --shadow-lg; allowlist the two drawn glows. From /tmp/213-design.md. Evidence: tests/test_style_scale.py CIRCLES_LEFT 1: .wb-tool-group button; DROP_SHADOWS_LEFT 3: .lightbox img 02:3124 (to --shadow-lg, pngpixel delta), library:9555 and :14374 (DRAWN_GLOWS allowlist)
 - [ ] **L-ui-modernisation-229** `ui-modernisation` open, S: 13a stage A remainder: fold the board chrome (20, 22) and declare the seven other --layer-* steps with their first reader. From /tmp/213-design.md. Evidence: A0: wb-format 25, wb-search-bar 26, wb-context 22, wb-map-strip 22, topbar 20 sit in the root context beside radial 23; board five (06:2528, 06:3011, 07:7018, 07:7322, 07:8749, whiteboard-map.js:6449) left literal; --layer-dock .. --layer-lock undeclared until read
+- [ ] **L-ui-modernisation-230** `ui-modernisation` open, L: 13a layers: compress the local families (board, graph card, sidebar, doc dock list) to -1..2, one component per commit with the stacking sweep. From L-ui-modernisation-224 (B1). Evidence: tests/test_style_scale.py LOCAL_LAYERS, 32 entries: board chrome 5 to 30 and 100, graph card 5, 6 and 80, sidebar 20 and 100, doc dock list 5
+- [ ] **L-ui-modernisation-231** `ui-modernisation` open, S: 13a layers: a sheet or escaped menu opened from a dialog ties the lightbox (was one under it). From L-ui-modernisation-224 (B1). Evidence: phone-shell.js:1443 gives a sheet opened from a dialog (old 1010) layer+1 = old 1011; the five-wide windows put the lightbox at sheet+2, so the sheet now ties it (menus.js:1075 and autocorrect.js:295 add +1 the same way)
+- [ ] **L-ui-modernisation-232** `ui-modernisation` open, S: 13a layers: fold the dock list and sub-tab literals 19 and 20 once the board chrome is compressed. From L-ui-modernisation-224 (B1). Evidence: stacking sweep found the board's literals 20 (wb-topbar), 22, 23, 25 and 10 interleaved with the dock band 19 to 40 in the root context; the dock band folds only from 30 (dock 31), and 19 and 20 stay literal (tests/test_style_scale.py LOCAL_LAYERS, three entries). Fold them with the board chrome in the board family row 230
 
 ## timeline
 

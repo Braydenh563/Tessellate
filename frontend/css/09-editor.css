@@ -632,7 +632,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 60;
+  z-index: var(--layer-panel);
   gap: var(--space-1);
   justify-content: space-around;
   align-items: center;
