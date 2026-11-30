@@ -895,7 +895,8 @@ COLOUR_LITERAL = re.compile(r"#[0-9a-fA-F]{3,8}\b(?![\w-])|\b(?:rgba?|hsla?)\(")
 def test_colour_literals_live_in_the_two_colour_files():
     """240 hex and rgb literals sat in component files, where a theme or a
     palette cannot reach them. The accent presets moved to the themes file
-    (42); the 198 left are counted here and may only fall."""
+    (42); the 198 left are counted here and may only fall. Recounted 2026-11-22
+    (L533): 156, each file's cap set to its count."""
     from tests._css_paths import CSS_FILES
 
     counts = {}
