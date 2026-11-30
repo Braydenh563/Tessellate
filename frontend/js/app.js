@@ -1496,7 +1496,7 @@ const LAZY_MODULES = {
   libraryList: ["/css/library-lazy.css", "/js/undo-store.js", "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-ocr-regions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-selectbars.js"],
   //: The Capture box's template picker (note-templates.js's header).
   noteTemplates: ["/js/note-templates.js"],
-  meetings: ["/css/meetings-lazy.css", "/js/meetings.js"],
+  meetings: ["/css/meetings-lazy.css", "/js/meetings.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js"],
   quickAdd: ["/css/quickadd-lazy.css", "/js/quickadd.js"],
   //: The Statistics page and This week (statistics.js's header).
   statistics: ["/css/utilities-lazy.css", "/js/ask-chart.js", "/js/statistics.js"],

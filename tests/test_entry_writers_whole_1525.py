@@ -57,7 +57,7 @@ ALLOWED = {
     "media.js:saveSketch": _NEW,
     "whiteboard-convert.js:cvKeepEmf": "a new note made to hold an imported EMF file, its text only the file's name",
     "meetings.js:saveVoiceNoteText": _NEW,
-    "meetings.js:transcribeRecording": _NEW,
+    "meetings-recordings-more.js:transcribeRecording": _NEW,
     "note-properties.js:openNoteTypesSheet": _NEW,
     "quick-note.js:saveChatAnswerAsNote": _NEW,
     "selection.js:saveSelectionAsNote": _NEW,

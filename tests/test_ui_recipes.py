@@ -7730,7 +7730,7 @@ def test_every_slider_with_a_readout_is_a_value_field():
     built = sorted(
         p.name for p in JS if re.search(r'type = "range"|type: "range"', p.read_text(encoding="utf-8"))
     )
-    assert built == ["meetings.js", "settings-health.js", "sketch-pad.js", "whiteboard-format-colour.js"], built
+    assert built == ["meetings-recordings-more.js", "settings-health.js", "sketch-pad.js", "whiteboard-format-colour.js"], built
 
 
 def test_a_picked_sidebar_row_keeps_a_row_of_room():
