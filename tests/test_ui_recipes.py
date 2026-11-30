@@ -6510,7 +6510,7 @@ PANEL_FIXED_JS = {
     "update-dialogs.js": "update prompts: small, blocking",
     "whiteboard-export.js": "the export dialog, moved from whiteboard.js with its anchored panel",
     "whiteboard-map-marks.js": "the marker and filter popovers, moved from whiteboard-map.js",
-    "whiteboard-format.js": "an anchored panel",
+    "whiteboard-format-colour.js": "the colour popover, an anchored panel moved from whiteboard-format.js",
     "whiteboard-map-dialogs.js": "anchored map panels",
     "whiteboard-map-node.js": "anchored map panels",
     "whiteboard-comments.js": "anchored board panels",
@@ -7730,7 +7730,7 @@ def test_every_slider_with_a_readout_is_a_value_field():
     built = sorted(
         p.name for p in JS if re.search(r'type = "range"|type: "range"', p.read_text(encoding="utf-8"))
     )
-    assert built == ["meetings.js", "settings-health.js", "sketch-pad.js", "whiteboard-format.js"], built
+    assert built == ["meetings.js", "settings-health.js", "sketch-pad.js", "whiteboard-format-colour.js"], built
 
 
 def test_a_picked_sidebar_row_keeps_a_row_of_room():

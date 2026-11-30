@@ -1514,7 +1514,6 @@
 "test_touched_notes.py",
 "test_tour_busy_l14.py",
 "test_tour_follow.py",
-"test_tour_targets.py",
 "test_tour_visible_ancestors.py",
 "test_transcript_copy.py",
 "test_translate_language_packs.py",

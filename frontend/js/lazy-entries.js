@@ -90,6 +90,10 @@ Object.assign(LAZY_MODULES, {
     //: The New board dialog and every template's picture (INBOX 715).
     "/js/whiteboard-templates.js",
     "/js/whiteboard-format.js",
+    "/js/whiteboard-format-table.js", //: The table item (cells, rules, SVG, menu rows), out of whiteboard-format.js; wrapped, shares `WbFormatKit`.
+    "/js/whiteboard-format-colour.js", //: The colour state, swatches and the colour well, out of whiteboard-format.js.
+    "/js/whiteboard-format-colour-menu.js", //: The colour and paper menus, the eyedropper and the colour wiring.
+    "/js/whiteboard-format-panels.js", //: The board colour presets and the raw data panel.
     "/js/whiteboard-label.js", //: After whiteboard-format.js: it joins that file's field lists and `wbFmtState`.
     "/js/whiteboard-label-rich.js", //: After whiteboard-label.js: rich (markdown) words in a shape label; joins `wbFmtState` and the look key lists.
     "/js/whiteboard-link-edge.js", //: A connector end that sits on another connector (`sourceEdge`/`targetEdge`); joins `wbFmtState`, names whiteboard.js at run time only.

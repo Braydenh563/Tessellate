@@ -34,7 +34,7 @@ BOARD_FILES = [
     "whiteboard-comments.js", "whiteboard-locks.js", "whiteboard-search.js", "whiteboard-connectors.js",
     "whiteboard-arrange.js", "whiteboard-navigator.js", "whiteboard-sketch-text.js", "whiteboard-textedit.js",
     "whiteboard-ctxmenu.js", "whiteboard-place.js", "whiteboard-stacking.js", "whiteboard-bar.js",
-    "whiteboard-commands.js", "whiteboard-library.js", "whiteboard-templates.js", "whiteboard-format.js",
+    "whiteboard-commands.js", "whiteboard-library.js", "whiteboard-templates.js", "whiteboard-format.js", "whiteboard-format-table.js", "whiteboard-format-colour.js", "whiteboard-format-colour-menu.js", "whiteboard-format-panels.js",
     "whiteboard-label.js", "whiteboard-label-rich.js", "whiteboard-link-edge.js", "whiteboard-hints.js",
     "whiteboard-options.js", "whiteboard-export-more.js", "whiteboard-keys.js", "whiteboard-toolbar.js",
     "whiteboard-workspace.js", "whiteboard-layers-more.js", "whiteboard-draw-more.js", "whiteboard-arrange-more.js",

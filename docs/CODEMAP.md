@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9341, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 511.
+Counts: frontend functions 9341, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 515.
 
 ## Frontend functions (9341)
 
@@ -106,18 +106,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:351 |
-| `charactersLost` | frontend/js/lazy-entries.js:360 |
-| `emblemHead` | frontend/js/lazy-entries.js:368 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:397 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:430 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:391 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:418 |
-| `onDomReady` | frontend/js/lazy-entries.js:441 |
-| `plainHead` | frontend/js/lazy-entries.js:374 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:382 |
-| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:453 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:477 |
+| `afterCharacters` | frontend/js/lazy-entries.js:355 |
+| `charactersLost` | frontend/js/lazy-entries.js:364 |
+| `emblemHead` | frontend/js/lazy-entries.js:372 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:401 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:434 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:395 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:422 |
+| `onDomReady` | frontend/js/lazy-entries.js:445 |
+| `plainHead` | frontend/js/lazy-entries.js:378 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:386 |
+| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:457 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:481 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -9937,105 +9937,120 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbSvgWrapLines` | frontend/js/whiteboard-export.js:29 |
 | `wbSyncExportSeg` | frontend/js/whiteboard-export.js:1540 |
 
-### frontend/js/whiteboard-format.js (95)
+### frontend/js/whiteboard-format-colour-menu.js (5)
 
 | Name | File:line |
 |---|---|
-| `wbAutoSizeFactors` | frontend/js/whiteboard-format.js:1681 |
-| `wbAutoSizeSelection` | frontend/js/whiteboard-format.js:1717 |
-| `wbBuildTable` | frontend/js/whiteboard-format.js:2199 |
-| `wbClearTextFormat` | frontend/js/whiteboard-format.js:1488 |
-| `wbClearWaypoints` | frontend/js/whiteboard-format.js:1748 |
-| `wbColour` | frontend/js/whiteboard-format.js:2782 |
-| `wbColourButton` | frontend/js/whiteboard-format.js:2755 |
-| `wbColourHeading` | frontend/js/whiteboard-format.js:2770 |
-| `wbColourMenu` | frontend/js/whiteboard-format.js:2726 |
-| `wbColourName` | frontend/js/whiteboard-format.js:2648 |
-| `wbColourPairOf` | frontend/js/whiteboard-format.js:2659 |
-| `wbCopySize` | frontend/js/whiteboard-format.js:1576 |
-| `wbDrawsRough` | frontend/js/whiteboard-format.js:1809 |
-| `wbDropLoneGroups` | frontend/js/whiteboard-format.js:1560 |
-| `wbEditTableCell` | frontend/js/whiteboard-format.js:2382 |
-| `wbFmtAlphaKeys` | frontend/js/whiteboard-format.js:94 |
-| `wbFmtAngle` | frontend/js/whiteboard-format.js:425 |
-| `wbFmtApply` | frontend/js/whiteboard-format.js:222 |
-| `wbFmtAspect` | frontend/js/whiteboard-format.js:371 |
-| `wbFmtBox` | frontend/js/whiteboard-format.js:261 |
-| `wbFmtCanRound` | frontend/js/whiteboard-format.js:120 |
-| `wbFmtCapFields` | frontend/js/whiteboard-format.js:947 |
-| `wbFmtEntries` | frontend/js/whiteboard-format.js:32 |
-| `wbFmtFillFirst` | frontend/js/whiteboard-format.js:100 |
-| `wbFmtFlip` | frontend/js/whiteboard-format.js:432 |
-| `wbFmtFrameSoon` | frontend/js/whiteboard-format.js:575 |
-| `wbFmtGeometry` | frontend/js/whiteboard-format.js:339 |
-| `wbFmtKind` | frontend/js/whiteboard-format.js:52 |
-| `wbFmtLinkKey` | frontend/js/whiteboard-format.js:276 |
-| `wbFmtLinkRatio` | frontend/js/whiteboard-format.js:280 |
-| `wbFmtMarkButton` | frontend/js/whiteboard-format.js:553 |
-| `wbFmtPropRow` | frontend/js/whiteboard-format.js:829 |
-| `wbFmtSaveProps` | frontend/js/whiteboard-format.js:874 |
-| `wbFmtScaleSelection` | frontend/js/whiteboard-format.js:392 |
-| `wbFmtShowAlpha` | frontend/js/whiteboard-format.js:110 |
-| `wbFmtShowGroups` | frontend/js/whiteboard-format.js:626 |
-| `wbFmtShowLink` | frontend/js/whiteboard-format.js:311 |
-| `wbFmtShowMixed` | frontend/js/whiteboard-format.js:596 |
-| `wbFmtSizeAxis` | frontend/js/whiteboard-format.js:319 |
-| `wbFmtSketch` | frontend/js/whiteboard-format.js:127 |
-| `wbFmtSyncProps` | frontend/js/whiteboard-format.js:853 |
-| `wbFmtToggleLink` | frontend/js/whiteboard-format.js:293 |
-| `wbFmtValue` | frontend/js/whiteboard-format.js:136 |
-| `wbFmtWriteProps` | frontend/js/whiteboard-format.js:879 |
-| `wbFormatClose` | frontend/js/whiteboard-format.js:538 |
-| `wbFormatCommandButtons` | frontend/js/whiteboard-format.js:902 |
-| `wbFormatIsOpen` | frontend/js/whiteboard-format.js:518 |
-| `wbFormatLiveRead` | frontend/js/whiteboard-format.js:809 |
-| `wbFormatLiveSoon` | frontend/js/whiteboard-format.js:803 |
-| `wbFormatOpen` | frontend/js/whiteboard-format.js:523 |
-| `wbFormatPanel` | frontend/js/whiteboard-format.js:514 |
-| `wbFormatSync` | frontend/js/whiteboard-format.js:632 |
-| `wbFormatSyncSoon` | frontend/js/whiteboard-format.js:567 |
-| `wbFormatToggle` | frontend/js/whiteboard-format.js:560 |
-| `wbGrowShapeToLabel` | frontend/js/whiteboard-format.js:1693 |
-| `wbHexOf` | frontend/js/whiteboard-format.js:2630 |
-| `wbInsertTable` | frontend/js/whiteboard-format.js:2351 |
-| `wbOpenColourMenu` | frontend/js/whiteboard-format.js:3085 |
-| `wbOpenPaperMenu` | frontend/js/whiteboard-format.js:3258 |
-| `wbPaintTable` | frontend/js/whiteboard-format.js:2302 |
-| `wbPasteSize` | frontend/js/whiteboard-format.js:1586 |
-| `wbRecentColours` | frontend/js/whiteboard-format.js:2608 |
-| `wbRememberColour` | frontend/js/whiteboard-format.js:2617 |
-| `wbRemoveFromGroup` | frontend/js/whiteboard-format.js:1540 |
-| `wbReverseSelection` | frontend/js/whiteboard-format.js:1775 |
-| `wbReversedLinkFields` | frontend/js/whiteboard-format.js:1759 |
-| `wbRoughD` | frontend/js/whiteboard-format.js:1854 |
-| `wbRoughProbe` | frontend/js/whiteboard-format.js:1826 |
-| `wbRoughRandom` | frontend/js/whiteboard-format.js:1815 |
-| `wbRoughSpline` | frontend/js/whiteboard-format.js:1841 |
-| `wbSampleColour` | frontend/js/whiteboard-format.js:3324 |
-| `wbSetColourField` | frontend/js/whiteboard-format.js:2676 |
-| `wbSetLinkRoute` | frontend/js/whiteboard-format.js:461 |
-| `wbSetTable` | frontend/js/whiteboard-format.js:2367 |
-| `wbStartEyedrop` | frontend/js/whiteboard-format.js:3300 |
-| `wbStepFontSize` | frontend/js/whiteboard-format.js:1495 |
-| `wbStopEyedrop` | frontend/js/whiteboard-format.js:3313 |
-| `wbSvgBoxBackdrop` | frontend/js/whiteboard-format.js:2144 |
-| `wbSvgBoxRadii` | frontend/js/whiteboard-format.js:2137 |
-| `wbSvgFoldColours` | frontend/js/whiteboard-format.js:2160 |
-| `wbSvgRoundedPath` | frontend/js/whiteboard-format.js:2132 |
-| `wbSvgStickyFold` | frontend/js/whiteboard-format.js:2165 |
-| `wbSvgTable` | frontend/js/whiteboard-format.js:2184 |
-| `wbSvgTableCell` | frontend/js/whiteboard-format.js:2176 |
-| `wbTableCells` | frontend/js/whiteboard-format.js:1907 |
-| `wbTableColumnEdges` | frontend/js/whiteboard-format.js:1937 |
-| `wbTableMenuRows` | frontend/js/whiteboard-format.js:2544 |
-| `wbTableReshape` | frontend/js/whiteboard-format.js:2439 |
-| `wbTableResizeColumn` | frontend/js/whiteboard-format.js:1929 |
-| `wbTableRules` | frontend/js/whiteboard-format.js:1943 |
-| `wbTableWeights` | frontend/js/whiteboard-format.js:1919 |
-| `wbToggleLabelFit` | frontend/js/whiteboard-format.js:1482 |
-| `wbTurnSelection` | frontend/js/whiteboard-format.js:1510 |
-| `wbWellExpanded` | frontend/js/whiteboard-format.js:2671 |
-| `wbWriteColourPair` | frontend/js/whiteboard-format.js:2689 |
+| `wbOpenColourMenu` | frontend/js/whiteboard-format-colour-menu.js:10 |
+| `wbOpenPaperMenu` | frontend/js/whiteboard-format-colour-menu.js:183 |
+| `wbSampleColour` | frontend/js/whiteboard-format-colour-menu.js:249 |
+| `wbStartEyedrop` | frontend/js/whiteboard-format-colour-menu.js:225 |
+| `wbStopEyedrop` | frontend/js/whiteboard-format-colour-menu.js:238 |
+
+### frontend/js/whiteboard-format-colour.js (12)
+
+| Name | File:line |
+|---|---|
+| `wbColour` | frontend/js/whiteboard-format-colour.js:214 |
+| `wbColourButton` | frontend/js/whiteboard-format-colour.js:187 |
+| `wbColourHeading` | frontend/js/whiteboard-format-colour.js:202 |
+| `wbColourMenu` | frontend/js/whiteboard-format-colour.js:158 |
+| `wbColourName` | frontend/js/whiteboard-format-colour.js:80 |
+| `wbColourPairOf` | frontend/js/whiteboard-format-colour.js:91 |
+| `wbHexOf` | frontend/js/whiteboard-format-colour.js:62 |
+| `wbRecentColours` | frontend/js/whiteboard-format-colour.js:40 |
+| `wbRememberColour` | frontend/js/whiteboard-format-colour.js:49 |
+| `wbSetColourField` | frontend/js/whiteboard-format-colour.js:108 |
+| `wbWellExpanded` | frontend/js/whiteboard-format-colour.js:103 |
+| `wbWriteColourPair` | frontend/js/whiteboard-format-colour.js:121 |
+
+### frontend/js/whiteboard-format-table.js (19)
+
+| Name | File:line |
+|---|---|
+| `wbBuildTable` | frontend/js/whiteboard-format-table.js:312 |
+| `wbEditTableCell` | frontend/js/whiteboard-format-table.js:495 |
+| `wbInsertTable` | frontend/js/whiteboard-format-table.js:464 |
+| `wbPaintTable` | frontend/js/whiteboard-format-table.js:415 |
+| `wbSetTable` | frontend/js/whiteboard-format-table.js:480 |
+| `wbSvgBoxBackdrop` | frontend/js/whiteboard-format-table.js:257 |
+| `wbSvgBoxRadii` | frontend/js/whiteboard-format-table.js:250 |
+| `wbSvgFoldColours` | frontend/js/whiteboard-format-table.js:273 |
+| `wbSvgRoundedPath` | frontend/js/whiteboard-format-table.js:245 |
+| `wbSvgStickyFold` | frontend/js/whiteboard-format-table.js:278 |
+| `wbSvgTable` | frontend/js/whiteboard-format-table.js:297 |
+| `wbSvgTableCell` | frontend/js/whiteboard-format-table.js:289 |
+| `wbTableCells` | frontend/js/whiteboard-format-table.js:20 |
+| `wbTableColumnEdges` | frontend/js/whiteboard-format-table.js:50 |
+| `wbTableMenuRows` | frontend/js/whiteboard-format-table.js:657 |
+| `wbTableReshape` | frontend/js/whiteboard-format-table.js:552 |
+| `wbTableResizeColumn` | frontend/js/whiteboard-format-table.js:42 |
+| `wbTableRules` | frontend/js/whiteboard-format-table.js:56 |
+| `wbTableWeights` | frontend/js/whiteboard-format-table.js:32 |
+
+### frontend/js/whiteboard-format.js (59)
+
+| Name | File:line |
+|---|---|
+| `wbAutoSizeFactors` | frontend/js/whiteboard-format.js:1683 |
+| `wbAutoSizeSelection` | frontend/js/whiteboard-format.js:1719 |
+| `wbClearTextFormat` | frontend/js/whiteboard-format.js:1490 |
+| `wbClearWaypoints` | frontend/js/whiteboard-format.js:1750 |
+| `wbCopySize` | frontend/js/whiteboard-format.js:1578 |
+| `wbDrawsRough` | frontend/js/whiteboard-format.js:1811 |
+| `wbDropLoneGroups` | frontend/js/whiteboard-format.js:1562 |
+| `wbFmtAlphaKeys` | frontend/js/whiteboard-format.js:96 |
+| `wbFmtAngle` | frontend/js/whiteboard-format.js:427 |
+| `wbFmtApply` | frontend/js/whiteboard-format.js:224 |
+| `wbFmtAspect` | frontend/js/whiteboard-format.js:373 |
+| `wbFmtBox` | frontend/js/whiteboard-format.js:263 |
+| `wbFmtCanRound` | frontend/js/whiteboard-format.js:122 |
+| `wbFmtCapFields` | frontend/js/whiteboard-format.js:949 |
+| `wbFmtEntries` | frontend/js/whiteboard-format.js:34 |
+| `wbFmtFillFirst` | frontend/js/whiteboard-format.js:102 |
+| `wbFmtFlip` | frontend/js/whiteboard-format.js:434 |
+| `wbFmtFrameSoon` | frontend/js/whiteboard-format.js:577 |
+| `wbFmtGeometry` | frontend/js/whiteboard-format.js:341 |
+| `wbFmtKind` | frontend/js/whiteboard-format.js:54 |
+| `wbFmtLinkKey` | frontend/js/whiteboard-format.js:278 |
+| `wbFmtLinkRatio` | frontend/js/whiteboard-format.js:282 |
+| `wbFmtMarkButton` | frontend/js/whiteboard-format.js:555 |
+| `wbFmtPropRow` | frontend/js/whiteboard-format.js:831 |
+| `wbFmtSaveProps` | frontend/js/whiteboard-format.js:876 |
+| `wbFmtScaleSelection` | frontend/js/whiteboard-format.js:394 |
+| `wbFmtShowAlpha` | frontend/js/whiteboard-format.js:112 |
+| `wbFmtShowGroups` | frontend/js/whiteboard-format.js:628 |
+| `wbFmtShowLink` | frontend/js/whiteboard-format.js:313 |
+| `wbFmtShowMixed` | frontend/js/whiteboard-format.js:598 |
+| `wbFmtSizeAxis` | frontend/js/whiteboard-format.js:321 |
+| `wbFmtSketch` | frontend/js/whiteboard-format.js:129 |
+| `wbFmtSyncProps` | frontend/js/whiteboard-format.js:855 |
+| `wbFmtToggleLink` | frontend/js/whiteboard-format.js:295 |
+| `wbFmtValue` | frontend/js/whiteboard-format.js:138 |
+| `wbFmtWriteProps` | frontend/js/whiteboard-format.js:881 |
+| `wbFormatClose` | frontend/js/whiteboard-format.js:540 |
+| `wbFormatCommandButtons` | frontend/js/whiteboard-format.js:904 |
+| `wbFormatIsOpen` | frontend/js/whiteboard-format.js:520 |
+| `wbFormatLiveRead` | frontend/js/whiteboard-format.js:811 |
+| `wbFormatLiveSoon` | frontend/js/whiteboard-format.js:805 |
+| `wbFormatOpen` | frontend/js/whiteboard-format.js:525 |
+| `wbFormatPanel` | frontend/js/whiteboard-format.js:516 |
+| `wbFormatSync` | frontend/js/whiteboard-format.js:634 |
+| `wbFormatSyncSoon` | frontend/js/whiteboard-format.js:569 |
+| `wbFormatToggle` | frontend/js/whiteboard-format.js:562 |
+| `wbGrowShapeToLabel` | frontend/js/whiteboard-format.js:1695 |
+| `wbPasteSize` | frontend/js/whiteboard-format.js:1588 |
+| `wbRemoveFromGroup` | frontend/js/whiteboard-format.js:1542 |
+| `wbReverseSelection` | frontend/js/whiteboard-format.js:1777 |
+| `wbReversedLinkFields` | frontend/js/whiteboard-format.js:1761 |
+| `wbRoughD` | frontend/js/whiteboard-format.js:1856 |
+| `wbRoughProbe` | frontend/js/whiteboard-format.js:1828 |
+| `wbRoughRandom` | frontend/js/whiteboard-format.js:1817 |
+| `wbRoughSpline` | frontend/js/whiteboard-format.js:1843 |
+| `wbSetLinkRoute` | frontend/js/whiteboard-format.js:463 |
+| `wbStepFontSize` | frontend/js/whiteboard-format.js:1497 |
+| `wbToggleLabelFit` | frontend/js/whiteboard-format.js:1484 |
+| `wbTurnSelection` | frontend/js/whiteboard-format.js:1512 |
 
 ### frontend/js/whiteboard-frames.js (16)
 

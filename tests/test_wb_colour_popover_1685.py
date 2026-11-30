@@ -36,7 +36,7 @@ def _function(name: str) -> str:
 
 def _kit() -> str:
     start = FORMAT.index("const wbColour = (() => {")
-    return FORMAT[start : FORMAT.index("\n})();\n", start) + 8]
+    return FORMAT[start : FORMAT.index("\n})();\n", start) + 7]
 
 
 def _run(names: list[str], body: str):
@@ -95,7 +95,7 @@ def test_every_filled_toggle_uses_the_one_patch() -> None:
     bar = BOARD[BOARD.index('getElementById("wb-prop-shapefill-on")?.addEventListener') :][:900]
     assert "wbFillTogglePatch" in bar or "wbFmtApply" in bar
     assert 'fill: e.target.checked ? document.getElementById("wb-prop-shapefill").value : undefined' not in BOARD
-    assert 'case "fill-on": return wbColour.fillIsOn(' in FORMAT
+    assert 'case "fill-on": return kit.wbColour.fillIsOn(' in FORMAT
 
 
 def _function_body_of(source: str, marker: str) -> str:

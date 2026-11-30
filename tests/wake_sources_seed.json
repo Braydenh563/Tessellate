@@ -140,7 +140,7 @@
  "whiteboard-boards.js::raf": 1,
  "whiteboard-clipboard.js::raf": 1,
  "whiteboard-ctxmenu.js::raf": 1,
- "whiteboard-format.js::mutation-observer": 1,
+ "whiteboard-format-colour.js::mutation-observer": 1,
  "whiteboard-format.js::raf": 1,
  "whiteboard-interchange.js::mutation-observer": 1,
  "whiteboard-items.js::raf": 1,
