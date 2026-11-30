@@ -85,6 +85,9 @@ jobs:
           SCRATCH: ${{ runner.temp }}
         run: |
           export NODE_PATH="$PWD/tests-e2e/node_modules"
+          # uitrio's Files reading box (289) and libreadingfoot read the two rows these seed.
+          node scratchpad/ui-sweeps/seed-libtext.js
+          python scratchpad/ui-sweeps/seed-libtext.py "$RUNNER_TEMP/flows-data/tessellate.db"
           failed=""
           for s in $SWEEPS; do
             echo "::group::$s"

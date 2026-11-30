@@ -659,6 +659,9 @@ async function putBack(env, sections, toggled) {
 //: A failed run still puts the notebook back as it found it.
 flows.settings = async (env) => {
   const toggled = [];
+  //: The web search card asks for the SearXNG status, which answers 503 ("Still checking Docker") while its
+  //: Docker probe takes longer than its 250ms budget: designed and pinned (test_model_deadline_1029), read silently.
+  env.expect(503, '/websearch/searxng/status');
   try {
     await settingsBody(env, toggled);
   } catch (e) {
@@ -942,10 +945,10 @@ flows.views = async (env) => {
   }
 };
 
-//: Find anything: the notebook-wide search, by the way a person reaches it on this screen.
+//: Find anything: the notebook-wide search, by the way a person reaches it on this screen (a phone: the header's App menu, not the tab bar's More).
 async function openFind(env) {
   if (env.phone) {
-    await env.page.locator('button[aria-label="More"]:visible').first().tap();
+    await env.page.locator('button[aria-label="App menu"]:visible').first().tap();
     await env.page.locator('[role="menuitem"]:visible', { hasText: /^Find/ }).first().tap();
   } else await env.page.click('#status-find');
   await env.page.waitForSelector('#finder-overlay:not(.hidden)', { timeout: 4000 });

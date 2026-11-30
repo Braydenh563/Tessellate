@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Whiteboard: the View menu is three columns (a map's 667px is 434px) and the map look dialog two (1002px is 598px), both inside their ceilings (L-general-82).
 - Whiteboard: on a tall fishbone a rib no longer cuts across the cause boxes between the head and its topic (L-general-81).
 - Map: the grammar repaint after a check looks each topic up by id instead of scanning every object per node (a 500-topic map spent 262ms of script in it during a zoom).
+- CI: the UI flows reach Find on a phone through the header's App menu (the flow pressed the tab bar's More, which has no Find), expect the SearXNG status 503 its Docker probe designs, and seed the two library reading rows the Files box check (289) reads.
 - CI: the UI flows workflow runs 20 more sweeps after L-general-80's triage (8 app bugs fixed); the map fit, fishbone and flaky ones are L-general-81 to 83.
 - Notes, Chat and Documents: the "Press / for blocks and commands" hint is on every editing box as soon as its page is built, not only after the box is focused (slashicons sweep).
 - Whiteboard: the Arrange, View and Board menus own only menu parts for assistive tech (their submenu wrappers and the View menu's columns are marked presentational; wbtopbar sweep).
