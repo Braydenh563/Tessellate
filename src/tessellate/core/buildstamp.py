@@ -7,11 +7,12 @@ from __future__ import annotations
 import functools
 import os
 import subprocess
-from datetime import datetime, timezone
 from pathlib import Path
 
+from tessellate.core import clock
+
 _ROOT = Path(__file__).resolve().parents[3]
-STARTED_AT = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+STARTED_AT = clock.utc().strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 @functools.lru_cache(maxsize=1)
@@ -25,7 +26,11 @@ def source_commit() -> str:
         return ""
     try:
         out = subprocess.run(
-            ["git", "-C", str(_ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=3, check=False
+            ["git", "-C", str(_ROOT), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=3,
+            check=False,
         )
     except (OSError, subprocess.SubprocessError):
         return ""

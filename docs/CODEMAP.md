@@ -27197,8 +27197,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `data_dir_writable` | src/tessellate/core/buildstamp.py:35 |
-| `source_commit` | src/tessellate/core/buildstamp.py:18 |
+| `data_dir_writable` | src/tessellate/core/buildstamp.py:40 |
+| `source_commit` | src/tessellate/core/buildstamp.py:19 |
 
 ### src/tessellate/core/chat_view.py (3)
 
