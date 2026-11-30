@@ -5,6 +5,32 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+## [Unreleased]
+
+## [0.8.0] - 2026-11-30
+
+### Highlights
+
+- Chat and Ask with no model: small talk, catch-up recaps ("what have I been up to"), app-help questions, sums, dates, reminders and typo-tolerant note questions are answered by the notebook itself, with clearer yes, no and "not yet" answers.
+- Chat composer: grammar slips are underlined as you pause, chips under an answer continue the conversation, and a model reply that claims an act without doing it is replaced by that act's Confirm card.
+- Documents: a graph block plots curves with sliders, a notes table lists notes by their properties, labelled and linked sections, recordings play inline, and a board embed has Edit here.
+- Documents, code: Sass and Stylus are code types, and the Debug stepper now handles class getters, setters and private members.
+- Whiteboard with draw.io parity: edit polygon points and connection points, page frames (A4, A3, Letter, 16:9), entity relation connectors, Replace in find, layer ordering, frame padding, and Layout in the Arrange menu.
+- Diagram builder: an Ask box turns a sentence into flowchart edits, connector menus open where they fit, and block and connector names wrap instead of being cut off.
+- Mind maps: Build up branch by branch presents a map from the centre out, and Topics from a recording turns a transcript into topics under a branch in one Undo step.
+- Graph, timeline and library panes are built when first opened, so the app starts lighter, and Library cards build their menu rows only when a menu opens.
+- Desk companion and Atlas: every companion in the picker can be drawn on the desktop, the nap blanket reads as a nap, and Atlas restyles far fewer elements per mood change, measured at 4x CPU.
+- Sync between computers: sync over the home network (pair by address and password) or through a folder you choose, such as a USB stick or a cloud drive, both under one Settings group.
+- Voice and packages: Settings, Packages installs the Natural voice (Piper) engine and Live captions in one click, the palette makes an audio overview of your notes, and French, German and Spanish spell-check packs are optional downloads.
+- Library and bookmarks: Import bookmarks file reads the file every browser exports, and Export bookmarks writes it back out.
+- Settings: My birthday lets "remind me on my birthday" work with no note saying it, and Address names gives your notebook a short name of your choosing.
+- Privacy: unlock with Windows Hello on Windows, New notes start private (off by default), links to or from private notes are refused while locked, and importing a folder with readable private notes is refused until you unlock.
+- Security: Confirm on a card runs only what the card proposed, and requests without a token can no longer open private spaces.
+- Performance: the palette keeps its ranking briefly for the same words, a grammar pass that lands during typing waits for a pause, and lighter start-up code moved into lazily loaded files.
+- CI and dependencies: CodeQL findings were fixed (slow patterns on crafted input, a start-up log that printed a key); write-scoped actions are pinned to commit SHAs; FastAPI 0.165, SQLAlchemy 2.1.9, python-multipart 0.0.34 and Playwright 1.65.1.
+
+### All changes
+
 - Evals: each tool row carries its round and the name called, and a skill fixture's report lists what every round of every step called (a refused call marked), beside failed_step.
 - Skills: a later step sees an earlier step's answer whole (it is bounded where it is made), so Find loose ends' write-up gets the full list rather than its first 600 characters; old chat answers are still clipped.
 - Skills: a step that has its result and then only repeats a call or reaches for a tool it was not offered is asked for its answer with the tools withdrawn; at the round limit such a read step is done if it answers, and a write step still stalls.
@@ -14,7 +40,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Skill evals: the harness reads each skill's inputs as the route does, so the six built-ins whose inputs leave `required` out get a value instead of a 422 (the owner's run stopped at "Brainstorm ideas"); Monthly look back's month may be left blank, as its label says.
 - Board folder export: an SVG saved with a byte-order mark, a leading comment or a DOCTYPE exports instead of being refused, and the linked notes are written straight into the folder's zip on disk (a 24 MB set of notes peaked at 50.6 MB, now 34.4).
 - CI: the CodeQL and release actions, which run with write access, are pinned to commit SHAs with the tag in a comment; a lint keeps every third-party action in a write-scoped workflow pinned. Uploads past 16 MB, sent chunked, are tested through import and the board folder export on FastAPI 0.165 and python-multipart 0.0.34, whose new default limits sit above the app's own caps.
-## [Unreleased]
 - Documents: the editor no longer throws "setDocView is not defined" on a warm-up that loads the library bundle a file at a time; documents-view.js waits for the whole bundle instead of fetching documents.js alone.
 - Chat dock: the Thinking fold chevron holds its place when the fold opens (the open panel is a ring and the summary keeps its padding, 0 px against 1 and 2.4); the model picker re-places and caps itself to the window each time a group opens or a search narrows it, so Hugging Face plus Ollama lists scroll under a fixed search at 600, 768 and 1080 px high.
 - Ask, thread chips on a phone: wrapped chips keep a finger's row gap, so each reaches a 44px tap area (45px measured at 360 wide, from 35px for the worst) (L-chat-277).
