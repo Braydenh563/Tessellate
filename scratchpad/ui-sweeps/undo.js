@@ -59,6 +59,7 @@ async function snapshot(page, withStorage) {
   for (const k of Object.keys(raw)) parts[k] = crypto.createHash('sha1').update(JSON.stringify(canon(raw[k]))).digest('hex').slice(0, 8);
   const snap = new String(crypto.createHash('sha1').update(JSON.stringify(parts)).digest('hex'));
   snap.parts = parts;
+  snap.raw = raw;
   return snap;
 }
 // Which lists moved between two snapshots, for the report: a probe that moves
@@ -263,10 +264,14 @@ async function probe(page, surface, ctl, storage) {
   needSeed = true;
   const row = { label: ctl.label, via: ctl.via, dlg, ...st, undone: String(s2) === String(s0), redone: null, moved: [...new Set(moved(s0, s1))].join(',') };
   if (!row.undone) row.left = [...new Set(moved(s0, s2))].join(',');
+  //: DEBUG: the first fields that differ, so a NOT UNDONE row says what stayed.
+  if (!row.undone && process.env.DEBUG) for (const k of Object.keys(s0.raw)) { const a = JSON.stringify(canon(s0.raw[k])), b = JSON.stringify(canon(s2.raw[k])); if (a === b) continue; let i = 0; while (i < a.length && a[i] === b[i]) i++; console.log('    left', k, a.length, b.length, a.slice(Math.max(0, i - 60), i + 140), '\n     now', b.slice(Math.max(0, i - 60), i + 140)); }
   if (row.undone) {
     await page.keyboard.press('Control+Shift+z');
     await page.waitForTimeout(WAIT);
-    row.redone = String(await snapshot(page, storage)) === String(s1);
+    const s3 = await snapshot(page, storage);
+    row.redone = String(s3) === String(s1);
+    if (!row.redone && process.env.DEBUG) for (const k of Object.keys(s1.raw)) { const a = JSON.stringify(canon(s1.raw[k])), b = JSON.stringify(canon(s3.raw[k])); if (a === b) continue; let i = 0; while (i < a.length && a[i] === b[i]) i++; console.log('    redo', k, a.length, b.length, a.slice(Math.max(0, i - 60), i + 140), '\n     now', b.slice(Math.max(0, i - 60), i + 140)); }
   }
   return row;
 }

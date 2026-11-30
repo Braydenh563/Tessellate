@@ -829,16 +829,17 @@
   //: Moves notes back to where they were, from the `previous` a move returned.
   async function restoreCategoryMoves(previous) {
     //: Grouped by the category and by who filed it: a note the model filed is
-    //: the model's to refile again after the undo (`user_filed`).
+    //: the model's to refile again after the undo (`user_filed`), and keeps
+    //: its `filing_state` (a move had marked it filed by hand).
     const groups = new Map();
-    for (const { id, category, user_filed } of previous) {
-      const key = JSON.stringify([category, user_filed ?? null]);
+    for (const { id, category, user_filed, filing_state } of previous) {
+      const key = JSON.stringify([category, user_filed ?? null, filing_state === "pending" ? null : filing_state ?? null]);
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(id);
     }
     for (const [key, ids] of groups) {
-      const [category, filed] = JSON.parse(key);
-      await apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: ids, category, user_filed: filed }) });
+      const [category, filed, state] = JSON.parse(key);
+      await apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: ids, category, user_filed: filed, ...(state ? { filing_state: state } : {}) }) });
     }
   }
 
