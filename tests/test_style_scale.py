@@ -1114,7 +1114,7 @@ def _important_declarations():
     for p in CSS_FILES:
         s = re.sub(r"/\*.*?\*/", lambda m: " " * len(m.group(0)), p.read_text(encoding="utf-8"), flags=re.S)
         for m in re.finditer(r"!important", s):
-            stack, i = [], 0
+            stack = []
             for b in re.finditer(r"[{}]", s[: m.start()]):
                 if b.group() == "}":
                     stack.pop()
