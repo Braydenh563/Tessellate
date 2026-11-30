@@ -635,7 +635,31 @@ async function findSwWait(env, t) {
   return null;
 }
 
+//: A switch that saves raises its toast once the save lands, later than any fixed wait under load (CI on
+//: #299, settings 1440: "put them back" pressed while an earlier save was pending). Writes are counted at
+//: `fetch` (the status polls are GETs) and each press waits for them to land; a reload drops the count, so
+//: it is installed before every press.
+async function countWrites(env) {
+  await env.js(() => {
+    if (window.__dfWrites != null) return;
+    window.__dfWrites = 0;
+    const send = window.fetch;
+    window.fetch = function (input, init) {
+      const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+      if (method === 'GET' || method === 'HEAD') return send.apply(this, arguments);
+      window.__dfWrites++;
+      return send.apply(this, arguments).finally(() => { window.__dfWrites--; });
+    };
+  });
+}
+
+async function settleSaves(env) {
+  await env.page.waitForFunction(() => window.__dfWrites === 0, null, { timeout: 8000, polling: 50 }).catch(() => {});
+  await env.wait(60);
+}
+
 async function clickSwitch(env, index) {
+  await countWrites(env);
   const handle = await env.page.evaluateHandle((i) => {
     const c = document.querySelectorAll('#settings-modal input[type="checkbox"]')[i];
     return c.closest('label') || c;
@@ -652,7 +676,7 @@ async function putBack(env, sections, toggled) {
     if (t.section !== at) { await goSettings(env, t.section); at = t.section; }
     const sw = await findSwWait(env, t);
     if (!sw) throw new Error(`cannot find "${t.label.slice(0, 40)}" in ${t.section} to put it back`);
-    if (sw.on !== t.was) { await clickSwitch(env, sw.i); await env.wait(120); }
+    if (sw.on !== t.was) { await clickSwitch(env, sw.i); await settleSaves(env); await env.wait(120); }
   }
 }
 
@@ -695,6 +719,7 @@ async function settingsBody(env, toggled) {
       //: An earlier switch can switch this one off ("Pause all learning").
       if (!(await switchesHere(env)).some((x) => x.i === sw.i)) { skipped.push(`${section}: ${sw.label.slice(0, 40)} (turned off by another)`); continue; }
       try { await clickSwitch(env, sw.i); } catch (e) { throw new Error(`could not press "${sw.label}" in ${section}: ${String(e.message).split('\n')[0]}`); }
+      await settleSaves(env);
       await env.wait(150);
       //: A switch that asks first (a dialog) is answered No: it is not a plain preference.
       const asked = await env.page.locator('.confirm-overlay:visible').count();

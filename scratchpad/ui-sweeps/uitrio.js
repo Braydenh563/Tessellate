@@ -48,13 +48,15 @@ async function filesBox(page, width) {
   });
   await page.waitForTimeout(1600);
   await page.evaluate(() => {
-    const d = document.querySelector('.library-image-tile .library-image-reading');
-    if (d) d.open = true;
+    // Every reading, not the first: a notebook that already holds files (deepflows runs first in CI) lists
+    // another tile ahead of the seeded one, and its closed reading box measures 0px (CI on #299).
+    for (const d of document.querySelectorAll('.library-image-tile .library-image-reading')) d.open = true;
   });
   await page.waitForTimeout(500);
   return page.evaluate((w) => {
     const r = (n) => Math.round(n * 10) / 10;
-    const box = document.querySelector('.library-file-reading-text');
+    const box = [...document.querySelectorAll('.library-file-reading-text')].find((b) => b.getBoundingClientRect().height > 0) ||
+      document.querySelector('.library-file-reading-text');
     if (!box) return { width: w, missing: true };
     const cs = getComputedStyle(box);
     const rect = box.getBoundingClientRect();
