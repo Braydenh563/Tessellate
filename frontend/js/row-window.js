@@ -17,10 +17,6 @@
   //: edited, holding focus, open or with a menu open is never hollowed
   //: (`stays`), nor the one Tab stop. One instance serves any number of lists (the Timeline has a
   //: list a day) and `add` appends, which is how a page of the Timeline lands.
-  //: **Heights are learned** (L-world-class-844, N4): a row never drawn is a shell as tall as `o.guess`, and a
-  //: guess short of the real height made a flick back up thrash (every card built above the window grew,
-  //: pushed the list down and brought the next shell in). Once rows have been measured the guess is their
-  //: mean (`learned`), and the shells and runs a render has just made are re-tuned to it.
   //: **Runs** (`o.run`, L-world-class-873): a shell is still an element the browser
   //: styles and lays out on every show of the tab, 4,380 of them on a 4,628-note
   //: Notes switch (74 to 100ms of style). Rows that are not built land as one
@@ -28,13 +24,8 @@
   //: run that nears the window opens into its shells, and far shells fold back
   //: into runs once the scroll settles. A run has no key, so a lookup by key goes
   //: through `rowFor`, which opens the run holding it.
-  const ROW_WINDOW_MARGIN_PX = 1200;
-  const ROW_WINDOW_MARGIN = `${ROW_WINDOW_MARGIN_PX}px 0px`;
-  //: **Two cards a frame** (L-world-class-844, N4): the observer used to build a shell and the five beyond
-  //: it in one callback, six cards in one frame, which at 4x CPU was a long task per frame in a flick
-  //: (p95 frame 150 ms down, 333 ms up). The shells that come near now queue, and each frame builds the two
-  //: nearest the window, so a frame costs two cards however fast the scroll goes.
-  const ROW_WINDOW_PER_FRAME = 2;
+  const ROW_WINDOW_MARGIN = "1200px 0px";
+  const ROW_WINDOW_BATCH = 6;
   const ROW_WINDOW_FAR = 3000;
   const ROW_WINDOW_CARRY = ["rail-subject", "flash"];
 
@@ -48,11 +39,11 @@
 
   //: `o.shell` names the shell's tag: a `<tbody>` takes `tr` (L491, the Timeline table).
   //: Hidden inline, not by a rule: the boot stylesheets are at their cap.
-  function rowWindowShellEl(o, item, guess) {
+  function rowWindowShellEl(o, item) {
     const li = document.createElement(o.shell || "li");
     li.className = "row-shell";
     li.setAttribute("aria-hidden", "true");
-    li.style.cssText = `visibility:hidden;height:${o.heights.get(o.keyOf(item)) || guess}px`;
+    li.style.cssText = `visibility:hidden;height:${o.heights.get(o.keyOf(item)) || o.guess}px`;
     li.tabIndex = -1;
     o.tag(li, item);
     return li;
@@ -60,21 +51,17 @@
 
   //: One spacer for rows `i` to `to - 1`, as tall as their shells would be.
   //: `o.gap` is the space between two rows (a margin, so not in their heights).
-  function rowWindowRunEl(o, items, i, to, guess) {
+  function rowWindowRunEl(o, items, i, to) {
     const li = document.createElement(o.shell || "li");
     li.className = "row-shell row-run";
     li.setAttribute("aria-hidden", "true");
-    li.style.cssText = rowWindowRunStyle(o, items, i, to, guess);
+    let height = 0;
+    for (let k = i; k < to; k++) height += o.heights.get(o.keyOf(items[k])) || o.guess;
+    const gaps = o.gap && to - i > 1 ? ` + ${to - i - 1} * ${o.gap}` : "";
+    li.style.cssText = `visibility:hidden;height:calc(${height}px${gaps})`;
     li.tabIndex = -1;
     li.dataset.run = to - i;
     return li;
-  }
-
-  function rowWindowRunStyle(o, items, i, to, guess) {
-    let height = 0;
-    for (let k = i; k < to; k++) height += o.heights.get(o.keyOf(items[k])) || guess;
-    const gaps = o.gap && to - i > 1 ? ` + ${to - i - 1} * ${o.gap}` : "";
-    return `visibility:hidden;height:calc(${height}px${gaps})`;
   }
 
   //: The built rows over ROW_WINDOW_FAR from the window, with their heights (dropping the gone ones
@@ -117,131 +104,34 @@
     return groups;
   }
 
-  //: The mean of every height learned so far (`o.heights` may already hold some from an earlier draw):
-  //: `learn(key, height)` records one, `guess()` is the mean once three are known and `o.guess` before.
-  function rowWindowHeights(o) {
-    const tally = { sum: 0, n: 0 };
-    for (const h of o.heights.values()) { tally.sum += h; tally.n++; }
-    const learn = (key, height) => {
-      const old = o.heights.get(key);
-      if (old) { tally.sum -= old; tally.n--; }
-      o.heights.set(key, height);
-      tally.sum += height;
-      tally.n++;
-    };
-    return { learn, guess: () => (tally.n >= 3 ? Math.round(tally.sum / tally.n) : o.guess), n: () => tally.n };
-  }
-
-  //: The first rows drawn tell the height of the rest (once, while nothing has been measured): the
-  //: spacers an `add` made from the guess are re-cut to it, all below what is on screen, so nothing moves.
-  function rowWindowRetune(o, { info, runs, heights }, items, drawn, cut, before) {
-    const seen = drawn.map((li) => [li, li.getBoundingClientRect().height]);
-    for (const [li, height] of seen) {
-      const at = info.get(li);
-      const key = o.keyOf(at.items[at.i]);
-      if (height && !o.heights.has(key)) heights.learn(key, height);
-    }
-    const now = heights.guess();
-    if (now === before) return;
-    for (const el of cut) {
-      const at = info.get(el);
-      if (runs.has(el)) el.style.cssText = rowWindowRunStyle(o, items, at.i, at.to, now);
-      else if (!o.heights.has(o.keyOf(at.items[at.i]))) el.style.cssText = `visibility:hidden;height:${now}px`;
-    }
-  }
-
-  //: The shells that came near, built `ROW_WINDOW_PER_FRAME` a frame, the nearest the window first; every
-  //: position is read before any is built (one layout), and a shell that has drifted out of the margin is
-  //: let go (the observer reports it again when it returns). One frame at a time, through prefs.js's
-  //: `afterFrames` (the app's single frame loop for "after it has drawn").
-  function rowWindowQueue(root, runs, fill, isOff) {
-    const shells = new Set();
-    let framed = false; // a `pump` is waiting for its frame
-    function wake() {
-      if (framed || !shells.size) return;
-      framed = true;
-      afterFrames(pump, 1);
-    }
-    function pump() {
-      framed = false;
-      if (isOff()) return;
-      const box = root ? root.getBoundingClientRect() : { top: 0, bottom: innerHeight };
-      const near = [];
-      for (const shell of shells) {
-        if (!shell.isConnected || !shell.classList.contains("row-shell") || runs.has(shell)) { shells.delete(shell); continue; }
-        const r = shell.getBoundingClientRect();
-        const gap = Math.max(box.top - r.bottom, r.top - box.bottom, 0);
-        if (gap > ROW_WINDOW_MARGIN_PX * 1.5) shells.delete(shell);
-        else near.push([gap, shell]);
-      }
-      near.sort((a, b) => a[0] - b[0]);
-      for (const [, shell] of near.slice(0, ROW_WINDOW_PER_FRAME)) {
-        shells.delete(shell);
-        fill(shell);
-      }
-      wake();
-    }
-    return { shells, wake };
-  }
-
-  //: Far shells and runs side by side fold back into spacers of `o.run` rows (the groups `rowWindowFoldGroups` found).
-  function rowWindowFold(o, { info, runs, observer, spacers }, list, box) {
-    for (const g of rowWindowFoldGroups(list, box, (el) => info.has(el))) {
-      if (g.every((el) => runs.has(el)) && g.length <= Math.ceil(g.reduce((n, el) => n + Number(el.dataset.run), 0) / o.run)) continue;
-      const first = info.get(g[0]);
-      const last = info.get(g[g.length - 1]);
-      for (const el of g) { runs.delete(el); observer.unobserve(el); }
-      g[0].before(...spacers(first.items, first.i, last.to ?? last.i + 1));
-      for (const el of g) el.remove();
-    }
-  }
-
-  //: One `add`'s rows into `fragment`: `now(item, i)` rows built, the stretches between them as spacers (runs of
-  //: `o.run`) or shells. Returns the rows built and the spacers and shells made from the guess.
-  function rowWindowGather(o, { items, from, more, now, fragment, make, spacers, shell }) {
-    const drawn = [];
-    const cut = [];
-    let gap = -1; // first unbuilt row of the stretch being gathered
-    const close = (to) => {
-      if (gap < 0) return;
-      const made = o.run ? spacers(items, gap, to) : Array.from({ length: to - gap }, (_, n) => shell(gap + n));
-      for (const el of made) fragment.appendChild(el);
-      cut.push(...made);
-      gap = -1;
-    };
-    more.forEach((item, k) => {
-      const i = from + k;
-      if (!now(item, i)) { if (gap < 0) gap = i; return; }
-      close(i);
-      drawn.push(make(items, i));
-      fragment.appendChild(drawn[drawn.length - 1]);
-    });
-    close(items.length);
-    return { drawn, cut };
-  }
-
-  //: A built row reported its height: kept, so the shell that replaces it is as tall.
-  function rowWindowMeasured(o, learn, at, height) {
-    if (height) learn(o.keyOf(at.items[at.i]), height);
-  }
-
-  //: The run spacer that stands for the row `key` (dropping the ones no longer in the page), or null.
-  function rowWindowRunHolding(o, runs, info, key) {
-    for (const run of runs) {
-      const at = info.get(run);
-      if (!run.isConnected) { runs.delete(run); continue; }
-      for (let k = at.i; k < at.to; k++) if (o.keyOf(at.items[k]) === key) return run;
-    }
-    return null;
-  }
-
   //: Inside `windowRows`: a run opens into its shells and the observer builds the ones in the window;
   //: `rowFor(key)` opens the run holding a row first. A shell is hidden, so it cannot take focus: the
   //: keyboard (Home, End, the arrows) has `fill` build the row it moves to first (a run's last when
-  //: coming from below); the observer's shells are built two a frame by `pump`. Rows are emptied once the scroll settles, never on
+  //: coming from below), and `fillRun` builds the few rows beyond it too (a few rows in one frame cost
+  //: less than a row in every frame of a scroll). Rows are emptied once the scroll settles, never on
   //: the frame they left: a row read a moment ago and scrolled back to is kept, and every position is
   //: read before any row is replaced, so it is one layout. `add(list, more, now)`: `now(item, i)` says
   //: which rows are built as they land, the rest are shells, or runs of `o.run` (a lone row stays a shell).
+  //: **One batch a frame** (N4, L-world-class-844): a fast wheel brings several shells near in one
+  //: callback, and building them all there made one long frame (about 17 ms a batch of six at 4x CPU).
+  //: The first batch is built at once; the rest wait one frame each (`afterFrames`, the app's one frame wait).
+  //: `fill(target, up)` builds a shell's run and says how many rows it built; `stopped()` ends the wait.
+  function rowWindowBatches(fill, stopped) {
+    const pending = [];
+    let waiting = false;
+    function drain() {
+      waiting = false;
+      let left = ROW_WINDOW_BATCH;
+      while (pending.length && left > 0) left -= fill(...pending.shift());
+      if (pending.length && !stopped()) { waiting = true; afterFrames(drain, 1); }
+    }
+    return {
+      push: (target, up) => pending.push([target, up]),
+      run: () => { if (pending.length && !waiting) drain(); },
+      clear: () => { pending.length = 0; },
+    };
+  }
+
   function windowRows(root, o) {
     const info = new WeakMap(); // row -> { items, i }
     const lists = new WeakMap(); // list -> its items
@@ -249,19 +139,15 @@
     const runs = new Set(); // run spacers now
     const els = new Map(); // key -> its row or shell now
     const owned = new Set(); // lists this window serves
-    let timer = 0;
-    let off = false;
-    const carry = rowWindowCarry;
-    const heights = rowWindowHeights(o);
-    const { learn, guess } = heights;
+    let timer = 0, off = false;
     const shellFor = (items, i, from) => {
-      const li = rowWindowShellEl(o, items[i], guess());
+      const li = rowWindowShellEl(o, items[i]);
       info.set(li, { items, i });
       els.set(o.keyOf(items[i]), li);
-      return carry(li, from);
+      return rowWindowCarry(li, from);
     };
     const make = (items, i, from) => {
-      const li = carry(o.build(items[i], i), from);
+      const li = rowWindowCarry(o.build(items[i], i), from);
       info.set(li, { items, i });
       els.set(o.keyOf(items[i]), li);
       live.add(li);
@@ -269,7 +155,7 @@
       return li;
     };
     const runFor = (items, i, to) => {
-      const li = rowWindowRunEl(o, items, i, to, guess());
+      const li = rowWindowRunEl(o, items, i, to);
       info.set(li, { items, i, to });
       runs.add(li);
       observer.observe(li);
@@ -292,10 +178,12 @@
     function rowFor(key) {
       const el = els.get(key);
       if (el?.isConnected) return el;
-      const run = rowWindowRunHolding(o, runs, info, key);
-      if (!run) return null;
-      open(run);
-      return els.get(key) || null;
+      for (const run of runs) {
+        const at = info.get(run);
+        if (!run.isConnected) { runs.delete(run); continue; }
+        for (let k = at.i; k < at.to; k++) if (o.keyOf(at.items[k]) === key) { open(run); return els.get(key) || null; }
+      }
+      return null;
     }
     const spacers = (items, from, to) => rowWindowSpacers(o.run, from, to, (k, end) => (end - k > 1 ? runFor(items, k, end) : observed(shellFor(items, k))));
     function fill(shell, last = false) {
@@ -311,14 +199,20 @@
       o.onFill?.(li);
       return li;
     }
-    const queue = rowWindowQueue(root, runs, fill, () => off);
-    const queued = queue.shells;
+    function fillRun(target, up) {
+      const run = [target];
+      const step = up ? "previousElementSibling" : "nextElementSibling";
+      for (let el = target[step]; el?.classList.contains("row-shell") && !runs.has(el) && run.length < ROW_WINDOW_BATCH; el = el[step]) run.push(el);
+      for (const shell of run) fill(shell);
+      return run.length;
+    }
+    const batches = rowWindowBatches((target, up) => (target.parentElement && target.classList.contains("row-shell") && !runs.has(target) ? fillRun(target, up) : 0), () => off);
     function settle() {
       if (off) return;
       const box = root ? root.getBoundingClientRect() : { top: 0, bottom: innerHeight };
       for (const [li, height] of rowWindowFarRows(live, box, o.stays)) {
         const at = info.get(li);
-        if (height) learn(o.keyOf(at.items[at.i]), height);
+        if (height) o.heights.set(o.keyOf(at.items[at.i]), height);
         const shell = shellFor(at.items, at.i, li);
         li.replaceWith(shell);
         live.delete(li);
@@ -327,21 +221,28 @@
       if (o.run) for (const list of owned) fold(list, box);
       o.onSettle?.();
     }
-    const fold = (list, box) => (list.isConnected
-      ? rowWindowFold(o, { info, runs, observer, spacers }, list, box)
-      : owned.delete(list));
+    function fold(list, box) {
+      if (!list.isConnected) return owned.delete(list);
+      for (const g of rowWindowFoldGroups(list, box, (el) => info.has(el))) {
+        if (g.every((el) => runs.has(el)) && g.length <= Math.ceil(g.reduce((n, el) => n + Number(el.dataset.run), 0) / o.run)) continue;
+        const first = info.get(g[0]);
+        const last = info.get(g[g.length - 1]);
+        for (const el of g) { runs.delete(el); observer.unobserve(el); }
+        g[0].before(...spacers(first.items, first.i, last.to ?? last.i + 1));
+        for (const el of g) el.remove();
+      }
+    }
     const observer = new IntersectionObserver((seen) => {
       if (off) return;
-      for (const entry of seen) {
-        const { target, isIntersecting } = entry;
+      for (const { target, isIntersecting, boundingClientRect, rootBounds } of seen) {
         const at = info.get(target);
         if (!at || !target.parentElement) continue;
-        if (!target.classList.contains("row-shell")) rowWindowMeasured(o, learn, at, entry.boundingClientRect.height);
-        else if (isIntersecting && runs.has(target)) open(target);
-        else if (isIntersecting) queued.add(target);
-        else queued.delete(target);
+        if (!target.classList.contains("row-shell")) {
+          if (boundingClientRect.height) o.heights.set(o.keyOf(at.items[at.i]), boundingClientRect.height);
+        } else if (isIntersecting && runs.has(target)) open(target);
+        else if (isIntersecting) batches.push(target, Boolean(rootBounds && boundingClientRect.top < rootBounds.top));
       }
-      queue.wake();
+      batches.run();
       clearTimeout(timer);
       timer = setTimeout(settle, 300);
     }, { root, rootMargin: ROW_WINDOW_MARGIN });
@@ -352,17 +253,28 @@
       for (const item of more) items.push(item);
       owned.add(list);
       const fragment = document.createDocumentFragment();
-      const { drawn, cut } = rowWindowGather(o, { items, from, more, now, fragment, make, spacers, shell: (i) => observed(shellFor(items, i)) });
-      const before = guess();
+      let gap = -1; // first unbuilt row of the stretch being gathered
+      const close = (to) => {
+        if (gap < 0) return;
+        if (o.run) fragment.append(...spacers(items, gap, to));
+        else for (let k = gap; k < to; k++) fragment.appendChild(observed(shellFor(items, k)));
+        gap = -1;
+      };
+      more.forEach((item, k) => {
+        const i = from + k;
+        if (!now(item, i)) { if (gap < 0) gap = i; return; }
+        close(i);
+        fragment.appendChild(make(items, i));
+      });
+      close(items.length);
       list.appendChild(fragment);
-      if (heights.n() < 3) rowWindowRetune(o, { info, runs, heights }, items, drawn, cut, before);
     }
     const observed = (el) => (observer.observe(el), el);
     function stop() {
       off = true;
+      batches.clear();
       observer.disconnect();
       clearTimeout(timer);
-      queued.clear();
       runs.clear();
       els.clear();
       owned.clear();
