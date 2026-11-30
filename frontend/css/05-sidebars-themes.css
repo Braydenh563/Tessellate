@@ -5973,3 +5973,112 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
     --glass-catch: radial-gradient(70% 90px at 22% -30px, color-mix(in srgb, rgba(255, 255, 255, 0.14) calc(var(--glass-sheen-strength) * 100%), transparent), transparent 65%);
   }
 }
+
+/* --- Board and library fixed colours (L-ui-modernisation-257) ---------------
+   Moved from library-lazy.css with their selectors, so the cascade is the
+   same: data colours that are the same in every theme. A file preview's
+   white page; a sticky's paper, ink, edge and lift (paper in both themes, as
+   a real note is); a map topic's own shadow (not the glass shadow, which a
+   look with glass off draws faintly or not at all); the photo tick's
+   near-white ground, dark hairline and white ring (a picture is the same
+   backdrop in both themes); a template frame's seven tints (the category
+   palette's hues, readable as a mix on both grounds); a map picture's ten
+   branch colours (the server's MAP_BRANCH_PALETTE, in creation order). */
+.library-file-page {
+  background: #fff;
+}
+
+.wb-object-text.wb-sticky > .wb-sticky-date {
+  color: #2a2a1f;
+}
+
+#whiteboard-container {
+  --wb-sticky-paper: #fff4a3;
+  --wb-sticky-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 6px 14px -4px rgb(0 0 0 / 0.18);
+}
+
+.wb-place-ghost[data-kind="sticky"] {
+  border: 1px solid #e8d56a;
+}
+
+.wb-map-node {
+  --wb-map-lift: 0 1px 3px rgb(0 0 0 / 0.14), 0 8px 18px -6px rgb(0 0 0 / 0.3);
+}
+
+.library-image-tile:has(> .library-image-frame) {
+  --shadow-photo-tick:
+    0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.library-image-tile:has(> .library-image-frame) .library-tile-tick:not(:checked) {
+  background: rgba(252, 253, 255, 0.96);
+  border-color: rgba(0, 0, 0, 0.45);
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="red"] {
+  --wb-tint: #da5252;
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="amber"] {
+  --wb-tint: #c99a1c;
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="green"] {
+  --wb-tint: #15952b;
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="teal"] {
+  --wb-tint: #159172;
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="blue"] {
+  --wb-tint: #387fe3;
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="violet"] {
+  --wb-tint: #9b63e9;
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="pink"] {
+  --wb-tint: #ce5591;
+}
+
+.wb-lib-thumb .wb-thumb-b0 {
+  --thumb-b: #4e79a7;
+}
+
+.wb-lib-thumb .wb-thumb-b1 {
+  --thumb-b: #f28e2c;
+}
+
+.wb-lib-thumb .wb-thumb-b2 {
+  --thumb-b: #e15759;
+}
+
+.wb-lib-thumb .wb-thumb-b3 {
+  --thumb-b: #76b7b2;
+}
+
+.wb-lib-thumb .wb-thumb-b4 {
+  --thumb-b: #59a14f;
+}
+
+.wb-lib-thumb .wb-thumb-b5 {
+  --thumb-b: #edc949;
+}
+
+.wb-lib-thumb .wb-thumb-b6 {
+  --thumb-b: #af7aa1;
+}
+
+.wb-lib-thumb .wb-thumb-b7 {
+  --thumb-b: #ff9da7;
+}
+
+.wb-lib-thumb .wb-thumb-b8 {
+  --thumb-b: #9c755f;
+}
+
+.wb-lib-thumb .wb-thumb-b9 {
+  --thumb-b: #bab0ab;
+}
