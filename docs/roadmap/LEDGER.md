@@ -15,11 +15,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 13 | 0 | 0 | 0 | 13 |
+| ui-modernisation | 0 | 16 | 0 | 0 | 0 | 16 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 170 | 54 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 183 | 57 | 0 | 70 | 370 |
+| all | 130 | 186 | 57 | 0 | 70 | 373 |
 
 ## graph
 
@@ -38,7 +38,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## ui-modernisation
 - [ ] **L-ui-modernisation-218** `ui-modernisation` open, L: Settings body as per-pane templates: wire each pane from its own onSurface first, then split settings-body into one template per pane. From L-ui-modernisation-206 step 2. Evidence: settings-controls.js runs 539 $("id") lookups at load (:30 surfaceBuild), settings-wiring.js 150, settings.js 156: a per-pane surface is built whole by them
 - [ ] **L-ui-modernisation-225** `ui-modernisation` open, L: 13a stage B2: six deliberate layer changes, each its own INBOX entry (order 3), sweep and test. From /tmp/213-design.md. Evidence: design section 3 B2 items 1 to 6: toast 01:2973 2150 and 07:19009 2700; modal band 07:613 2000, 01:3292 2100; table full view 05:2773 2400; laser library:14359; lock 01:2182 50; phone-shell.js:1443 layer >= 1010
-- [ ] **L-ui-modernisation-226** `ui-modernisation` open, M: 13a !important: allowlist motion-still, print and .hidden; companion states (23) fixed in JS; the rest one row per file with a specificity reading. From /tmp/213-design.md. Evidence: tests/test_style_scale.py IMPORTANT_LEFT 87 (characters 23, 02 18, 07 15, motion-still 10, library 7); design section 5
 - [ ] **L-ui-modernisation-227** `ui-modernisation` open, M: 13a colour literals: 134 left; mechanical where a literal equals an existing token in both themes, rest one row per file. From /tmp/213-design.md. Evidence: tests/test_style_scale.py COLOUR_LITERALS_LEFT sums to 134; characters-lazy 28 to face tokens in 05; lightbox-lazy 1 white page allowlisted; design section 5
 - [ ] **L-ui-modernisation-228** `ui-modernisation` open, S: 13c board circles and the last drop shadows: round tool buttons decision; lightbox shadow to --shadow-lg; allowlist the two drawn glows. From /tmp/213-design.md. Evidence: tests/test_style_scale.py CIRCLES_LEFT 1: .wb-tool-group button; DROP_SHADOWS_LEFT 3: .lightbox img 02:3124 (to --shadow-lg, pngpixel delta), library:9555 and :14374 (DRAWN_GLOWS allowlist)
 - [ ] **L-ui-modernisation-229** `ui-modernisation` open, S: 13a stage A remainder: fold the board chrome (20, 22) and declare the seven other --layer-* steps with their first reader. From /tmp/213-design.md. Evidence: A0: wb-format 25, wb-search-bar 26, wb-context 22, wb-map-strip 22, topbar 20 sit in the root context beside radial 23; board five (06:2528, 06:3011, 07:7018, 07:7322, 07:8749, whiteboard-map.js:6449) left literal; --layer-dock .. --layer-lock undeclared until read
@@ -49,6 +48,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-231** `ui-modernisation` open, S: 13a layers: a sheet or escaped menu opened from a dialog ties the lightbox (was one under it). From L-ui-modernisation-224 (B1). Evidence: phone-shell.js:1443 gives a sheet opened from a dialog (old 1010) layer+1 = old 1011; the five-wide windows put the lightbox at sheet+2, so the sheet now ties it (menus.js:1075 and autocorrect.js:295 add +1 the same way)
 - [ ] **L-ui-modernisation-232** `ui-modernisation` open, S: 13a layers: fold the dock list and sub-tab literals 19 and 20 once the board chrome is compressed. From L-ui-modernisation-224 (B1). Evidence: stacking sweep found the board's literals 20 (wb-topbar), 22, 23, 25 and 10 interleaved with the dock band 19 to 40 in the root context; the dock band folds only from 30 (dock 31), and 19 and 20 stay literal (tests/test_style_scale.py LOCAL_LAYERS, three entries). Fold them with the board chrome in the board family row 230
 - [ ] **L-ui-modernisation-250** `ui-modernisation` open, S: Add a buddy option to the ui-sweeps boot so the 4x lag probes draw Atlas. From worker report 2026-11-29, 4x lag harness. Evidence: scratchpad lag4x.js and tail4x.js build no buddy below 1280 wide (#nm-buddy absent), so a 4x probe at a phone or 800 wide measures the page without Atlas; the profile needs a 1280x800 viewport and prefs avatar-buddy atlas set directly. Fold into scratchpad/ui-sweeps/lib.js boot (a buddy option) or a lag.js sweep
+- [ ] **L-ui-modernisation-242** `ui-modernisation` open, S: Drive the real OCR dock and foot (not synthetic markup) and drop the folded-control and .ocr-in-menu !important if computed display is identical. From L-ui-modernisation-226. Evidence: frontend/css/library-lazy.css:12564 and :12879, tests/test_style_scale.py IMPORTANT_ALLOWED library-lazy.css 2 declarations (:12564 folded dock, :12879 .ocr-in-menu).
+- [ ] **L-ui-modernisation-243** `ui-modernisation` open, S: !important residual 00-tokens-shell.css (1): Appearance border-style; needs a measured removal. From L-ui-modernisation-226. Evidence: 00-tokens-shell.css:902, 1 declaration; specificity: border-style on every field and panel must beat their border shorthands
+- [ ] **L-ui-modernisation-244** `ui-modernisation` open, S: !important residual 07-whiteboard-misc.css (5): composer and OCR find borders, native select size. From L-ui-modernisation-226. Evidence: 07-whiteboard-misc.css:2840,3606-3608,6049, 5 declarations; the borders answer the important at 00:902, the select size answers id rules for the visible control
+- [ ] **L-ui-modernisation-245** `ui-modernisation` open, M: !important residual characters-lazy.css (5): companion eyes, rigged arms, probe, tail pose. From L-ui-modernisation-226. Evidence: characters-lazy.css:1379,1464 (x2),1466,3026, 5 declarations; eyes translate and rig animation-name/transition may only beat an animation or inline rig write, unmeasured; tail pose animation none is a state rule
 
 ## timeline
 
