@@ -851,7 +851,7 @@ def test_the_lower_body_bends_from_the_join_and_does_not_shear_there():
     draw = life.split("atlasRigLower.morph.draw = ", 1)[1].split("atlasRigLower.morph.rest", 1)[0]
     assert "t.cw[" in draw and "t.R" in draw
     run = life.split("atlasRigLower.morph.run = ", 1)[1].split("atlasRigLower.spell = ", 1)[0]
-    assert run.count("M.unbend(") >= 2, "live and still"
+    assert run.count("M.unbend(") >= 3, "live, still and at rest"
 
 
 

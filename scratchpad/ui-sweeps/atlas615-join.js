@@ -30,6 +30,23 @@ const { boot } = require('./lib.js');
       b.dispatchEvent(new Event('change', { bubbles: true }));
     }, look);
     await page.waitForTimeout(3500);
+    // The look drawn, by the torso's first point: a pref restored after boot
+    // drew the other look for both runs (L-world-class-873), so set it again
+    // and redraw until the torso is the look's.
+    const want = { masculine: 'M26.2', feminine: 'M26.4' }[look];
+    for (let k = 0; k < 4; k += 1) {
+      const drawn = await page.evaluate(() => document.querySelector('#nm-buddy .atl-layer-body .nmb-torso > path.atl-skin')?.getAttribute('d').slice(0, 5));
+      if (!want || drawn === want) break;
+      await page.evaluate((look) => {
+        prefs.set('atlas-look', look);
+        const b = $('avatar-buddy');
+        b.value = 'off';
+        b.dispatchEvent(new Event('change', { bubbles: true }));
+        b.value = 'atlas';
+        b.dispatchEvent(new Event('change', { bubbles: true }));
+      }, look);
+      await page.waitForTimeout(2500);
+    }
     await page.evaluate(() => document.querySelector('#nm-buddy .nm-buddy-face').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })));
     await page.waitForTimeout(1000);
     await page.evaluate(() => {

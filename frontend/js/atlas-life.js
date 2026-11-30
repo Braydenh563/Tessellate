@@ -1440,16 +1440,20 @@
         if (was) M.rest(low);
         //: Still, the pose is still a shear about the join: the dress takes it back there all the same.
         m.targets ||= M.build(low);
-        if (M.unbend(low, box) || was) for (const t of m.targets) if (t.kind === "hem") M.draw(t, m.clock, 0, m.ang);
+        const bent = M.unbend(low, box);
+        if (bent || was) for (const t of m.targets) if (t.kind === "hem") M.draw(t, m.clock, 0, m.ang);
         m.at = 0;
-        m.timer = setTimeout(step, 1000);
+        m.timer = setTimeout(step, bent ? M.tick : 1000);
         return;
       }
       const now = performance.now();
       //: At rest the paths keep the shape they have; the first input starts them again (`atlasTailCalm.rest`).
       if (atlasTailCalm.rest.sync(box, low.state)) {
         m.at = 0;
-        m.timer = setTimeout(step, 1000);
+        //: The dress holds its shape, but a turn or a look still moves the body over it: the bend keeps up (L-world-class-873).
+        const bent = m.targets && M.unbend(low, box);
+        if (bent) for (const t of m.targets) if (t.kind === "hem") M.draw(t, m.clock, m.gain, m.ang);
+        m.timer = setTimeout(step, bent ? M.tick : 1000);
         return;
       }
       //: The desk window's dress holds its shape awake too (L744, the owner 2026-11-29); the chest still swells.
