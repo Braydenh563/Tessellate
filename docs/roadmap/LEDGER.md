@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 1 | 0 | 0 | 0 | 1 |
-| whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
+| whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 109 | 4 | 0 | 16 | 209 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 5 | 0 | 0 | 0 | 5 |
+| world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 18 | 2 | 0 | 8 | 20 |
-| all | 96 | 133 | 7 | 0 | 24 | 236 |
+| all | 96 | 131 | 6 | 0 | 24 | 233 |
 
 ## graph
 
@@ -25,7 +25,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-276** `chat` open, M: Gate the nearest-note answer when only everyday words match (composer_stray from 6e9d7acc9). From hub follow-up on PR 282. Evidence: composer_unfound answers cover the 6e9d7acc9 phrases; 'what day does the bin lorry come' and 'which meeting room is booked for the board' still quote a note on 'come'/'room' (tests/fixtures/composer/voice_1110.json notebook)
 
 ## whiteboard
-- [ ] **L-whiteboard-78** `whiteboard` partly, M: A JS function-size ratchet (the Python complexity cap has no JS twin), seeded with today's sizes, then the five board closures over 900 lines split by job. From L634 close, 2026-11-22. Evidence: acorn sizes: wbInitPointer 1,273, wbInitPan 990, wbInitMenus 978, renderWhiteboard 957, renderWbObjects 901 lines; ruff C901 covers Python only Progress 2026-11-22: the ratchet is built (tests/test_js_function_size.py, 146 bodies seeded over 150 lines). Left: the five closures, split so every new piece is under 150 lines (about 40 carves; tool: scratchpad carve2/extract.js with SRC and HOST).
 
 ## documents
 
@@ -152,10 +151,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## world-class
 
 - [ ] **L806** `world-class` open, S: OCR workspace empty squashed box: needs owner's screenshot or state. From OPEN.md:1618. Evidence: Not reproduced in five states; needs the owner's screenshot or state Owner decided 2026-11-12: the right panel of the files and images viewer: its bottom scroll section is crushed very short by the sections above it (caption, description, model read). Build: OCR workspace right panel (files and images): the bottom scroll section is crushed very short by the sections above it (caption, description, model read); give the list a usable minimum height or let the panel scroll as one, measured at a laptop height.
-- [ ] **L-world-class-878** `world-class` open, M: Budgets UI: show the six interaction budgets (measured, cap, live server share) somewhere a person can read them; needs a recipe-compliant home first (a Health pane row in Settings once its files are free, with a data-help-for line and the Guide topic). From L603 (budgets UI half). Evidence: docs/DESIGN.md recipe index has no readout or diagnostics recipe outside Settings; Statistics tab is note statistics; Settings markup and settings-body.js are off-limits this pass; the data is ready: GET /models/bench/budgets (routes_bench.py) serves the six budgets and ?live=true times the server share
 - [ ] **L-world-class-843** `world-class` open, L: Architecture and size rows still open from the 1028 and 1031 audits. From L623 audit-1028-backend K24 K25 K26; audit-1031-architecture AR1 AR2 AR3 AR6; audit-1031-ai AI23; audit-1031-notes N45; audit-1031-perf PF12. Evidence: No CHANGELOG, HISTORY or code pointer found, and not re-driven in L623; god modules and functions over 150 lines (K24 K25), two schema systems (K26), routes holding 359 queries (AR1, see L-world-class-840), 10,000 global names (AR2), composer as second app (AR3), six job homes (AR6, 'not built' in HISTORY), files over 800 lines (AI23), complexity ratchet entries (N45 PF12); overlaps L-world-class-810 and 821.
 - [ ] **L-world-class-844** `world-class` open, M: Perf rows from the 1031 audit with no recorded fix. From L623 audit-1031-perf PF4 PF5 PF10; audit-1031-notes N4; audit-1031-shell SH7 SH12; audit-1031-ux UX3 UX8. Evidence: No CHANGELOG, HISTORY or code pointer found, and not re-driven in L623; boot parses 1,557 KB of scripts (PF4), first tab open blocks seconds at 4x (PF5), graph draw loop while settling (PF10), notes list not smooth at 199 notes (N4), phone renders every note (SH7), Settings panes 135 to 234 ms (SH12), 70 idle animations (UX3), theme button 858 ms (UX8); remeasure at head before fixing; PF6 is in L619. Remeasured 2026-11-29 (wc-next-2): PF5 closed, 151 to 163 ms against 600. PF4 and SH7 not reproduced. PF10: the label-fade canvas copy is skipped while the camera moves (keeps 6 to 2 or 3, draw sum 1,336 to about 1,000 ms at 1,100 notes and 4,042 links, 4x); per-draw max still 200 to 270 ms against the 100 target (a keep is about 105 ms in software raster, the first draw about 200 ms); not checked on a GPU. N4 is L-world-class-920.
-- [ ] **L-world-class-894** `world-class` open, S: bgartcost.js harness stale: read the art instance through a test hook. From Hub 2 2026-11-29. Evidence: scratchpad/bgartcost.js reports 'no canvas loop' since bgArtInstance moved inside the bg-art.js wrapped scope; the 2026-11-29 measure used an allocation-only, bg-art.js-only scratch copy
 
 ## general
 
