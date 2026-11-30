@@ -7,6 +7,8 @@ was 0 px tall at 1366x768 and 1280x720 and 84 px at 1440x900 (scrollHeight
 3,202), because it was the only thing in the column allowed to shrink. Now the
 column is the scroller, the list keeps its own height, and the reading's
 actions stick to the column's foot on the stuck-ground recipe.
+
+Reads source text because the panel's scroll heights need a layout engine; the sweep measures them.
 """
 
 from __future__ import annotations

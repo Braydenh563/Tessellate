@@ -23,3 +23,23 @@ def test_write_scoped_workflows_pin_third_party_actions_to_a_sha():
             if not re.fullmatch(r"[0-9a-f]{40}", ref) or "#" not in rest:
                 loose.append(f"{path.name}: {action}@{ref}")
     assert not loose, loose
+
+
+def test_every_checkout_drops_the_token_after_cloning():
+    """No workflow pushes with the checkout's credentials, so none keeps them on
+    disk for a later step to read (L-general-2). A job that must push says so here."""
+    loose = []
+    for path in sorted(WORKFLOWS.glob("*.yml")):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for i, line in enumerate(lines):
+            if "actions/checkout@" not in line:
+                continue
+            indent = len(line) - len(line.lstrip(" -"))
+            block = []
+            for nxt in lines[i + 1 :]:
+                if nxt.strip() and len(nxt) - len(nxt.lstrip()) <= indent and not nxt.lstrip().startswith("with"):
+                    break
+                block.append(nxt)
+            if not any(b.strip() == "persist-credentials: false" for b in block):
+                loose.append(f"{path.name}:{i + 1}")
+    assert not loose, loose
