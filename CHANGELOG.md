@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Phone: the page reader fills the screen again (the Library stylesheet's card size had overridden the page sheet's; libreader sweep).
 - Phone: the floating New note and New document buttons float on first open of their page too, not only after another page had been built (phonecapture sweep).
 - Notes: the sidebar is wired when its page is built, so on a phone its sheet has a closer and on any screen a resize handle before the Chat tab has been opened (phonesidebar sweep).
 - CI: a "UI flows" workflow runs deepflows.js and the 39 stable sweeps on main and on changes to the flows (L-general-20); the 31 others wait on L-general-80.

@@ -9206,6 +9206,14 @@ input[type="color"].wb-mixed {
   flex-direction: column;
   gap: var(--space-4);
 }
+/* On a phone the reader is the page variant of the sheet recipe, the whole screen; this file loads
+   after 10-responsive.css, so the card's own size above would otherwise win. */
+@media (max-width: 599.98px) {
+  .ocr-card.sheet-card-page {
+    width: 100%;
+    height: 100dvh;
+  }
+}
 .ocr-head-right {
   flex: none;
   align-items: center;
