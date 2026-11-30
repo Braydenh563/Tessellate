@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- Companion throws come to rest where they land: a corner throw wedges under the top bar only where there is room to hang (else it slides down the side), and a panel edge counts as a ledge only where it can stand; throwsettle1402 far landings 2 of 7 to 0 at 1280x720 Notes and 1440x900 dashboard (largest rest-to-settled 543 and 243px to 96).
 - The command palette and Find anything each say in their help what the other is for (Ctrl+K: commands and places; Ctrl+P: what you keep, with filters), and the Guide says the same.
 - The image lightbox takes the shared large shadow token; six hand-written drops are left.
 - Search: a word that names a place in full (graph, reminder, reminders, timeline) puts Go to that place first, in the palette (Go to Reminders was below six chat acts) and in Find anything (under a Go to heading, above the matching notes; was second).

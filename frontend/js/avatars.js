@@ -7144,14 +7144,38 @@
   //: The room a throw flies in, for its corner: the window's sides, the top
   //: bar's underside, the bottom bar (or the window's foot) as the floor, and
   //: the top of every panel on the tab at least its width wide as a ledge.
+  const NMB_LEDGE_STEP = 8;
+  function nameMarkBuddyLedgeRuns(e, all) {
+    const y = e.y - NMB_FEET + 1;
+    const near = nameMarkBuddyYoursObstacles(all, { pose: "stand", edge: e }).filter((b) => b.bottom > y - NMB_H && b.top < e.y + 8);
+    const runs = [];
+    let run = null;
+    for (let x = e.left - NMB_W / 2; x <= e.right - NMB_W / 2; x += NMB_LEDGE_STEP) {
+      //: Standing, or sitting tucked: the two a drop on to it can take.
+      if (nameMarkBuddyHits(x, y, "stand", near) && nameMarkBuddyHits(x, e.y - NMB_SEAT, "sit", near, "tuck")) run = null;
+      else if (run) run.right = x;
+      else runs.push((run = { left: x, right: x, y }));
+    }
+    return runs;
+  }
   function nameMarkBuddyWorld(tab) {
     const { top, bottom } = nameMarkBuddyLedges();
     const roof = top ? top.bottom : 0;
     const base = bottom ? bottom.top : innerHeight;
+    const all = nameMarkBuddyObstacles(tab);
+    //: Each ledge is the stretches of its edge it can stand on (L-general-92: on the 1440x900 dashboard a
+    //: card's top edge under its header's buttons was a ledge the flight came to rest on, and with nowhere
+    //: there to stand the landing fell 229px to the floor). Sampled every `NMB_LEDGE_STEP` px, once, at the release.
     const ledges = nameMarkBuddyEdges(tab)
       .filter((e) => e.type === "top" && e.kind !== "bar" && e.right - e.left >= NMB_W && e.y > roof + NMB_FEET && e.y < base)
-      .map((e) => ({ left: e.left - NMB_W / 2, right: e.right - NMB_W / 2, y: e.y - NMB_FEET + 1 }));
-    return { left: 0, right: innerWidth - NMB_W, top: roof, floor: base - NMB_FEET + 1, ledges };
+      .flatMap((e) => nameMarkBuddyLedgeRuns(e, all));
+    //: Room to hang under the bar at each end, for a throw into the corner (L-general-92: at 1280x720 the
+    //: top bar's buttons fill its right end, so the wedge there had nowhere to hang and the landing fell
+    //: 555px to the floor; without room it slides down the side instead).
+    const hang = top ? roof - NMB_GRIP : null;
+    const obstacles = hang === null ? [] : nameMarkBuddyYoursObstacles(all, { pose: "hang" });
+    const room = (x) => hang !== null && !nameMarkBuddyHits(x, hang, "hang", obstacles);
+    return { left: 0, right: innerWidth - NMB_W, top: roof, floor: base - NMB_FEET + 1, ledges, wedge: { l: room(0), r: room(innerWidth - NMB_W) } };
   }
 
   //: **It settles where it lands** (INBOX 1402, the owner: "ill trow the

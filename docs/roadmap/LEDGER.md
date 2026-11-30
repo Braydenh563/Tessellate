@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 96 | 109 | 4 | 0 | 0 | 209 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 173 | 54 | 1 | 0 | 357 |
-| general | 0 | 12 | 4 | 0 | 0 | 16 |
-| all | 226 | 297 | 62 | 1 | 0 | 585 |
+| general | 0 | 11 | 4 | 0 | 0 | 15 |
+| all | 226 | 296 | 62 | 1 | 0 | 584 |
 
 ## graph
 
@@ -398,7 +398,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-89** `general` partly, M: Browser sweeps left from 401 and 402: reach and throwsettle1402 still hit the cap, atlas669-clicks needs a quiet machine. From L-world-class-401 and -402 close 2026-11-30. Evidence: Still not clean after this run's reruns: reach (SHARD=0/4 600 s cap then a closed-page crash), throwsettle1402 1280x720,1440x900 (600 s cap; 390x844 runs in 576 s, atlas on notes 4 throws land far, rest 439 ms, reload moves it 99px), atlas669-clicks (needs a quiet machine). Every other script in the two rows was fixed (CHANGELOG 'Browser sweeps, L-world-class-401/402' lines) or filed (L-world-class-872 to 879, L-general-78 to 88) 2026-11-30 (general-rest-rows): throwsettle1402 now finishes when run per size, kind and tab (each under its own cap, none widened); reload d 0 in all 5 runs; the far throws are the new row. Still open: reach (600 s cap) and atlas669-clicks (quiet machine).
 - [ ] **L-general-90** `general` open, S: Phone settings: a save toast covers the bottom 113px of the sheet, over a switch scrolled to the bottom edge. From toastcover probe 390 dark, Hub ask on deepflows SHARD=7, 2026-11-30. Evidence: 390x844 dark, General: a switch's save toast sits at y 667 to 780 (371x113, 'Before includes day: off to off' with Undo) or 693 to 780; with the rows as drawn no switch centre was under it (0 of 3 toasts), but a switch scrolled to the bottom edge (where Playwright and a person scrolling down put it) is under the toast for its life; CI deepflows SHARD=7 put-back press landed there
 - [ ] **L-general-91** `general` open, S: Settings change toast: 'Before includes day: off to off' (key not label, stale old value on a quick on and off). From toastcover probe 390 dark, 2026-11-30. Evidence: Pressing 'Count the day itself in before: searches' on then off within about 1 s toasts 'Before includes day: off to off' (settings-data.js:1024 settingChangeWords): the name is the key, not the label, and the diff reads old against a stale answer
-- [ ] **L-general-92** `general` open, M: Companion throws that come to rest far from where they landed: 2 of 7 on 1280x720 notes and on 1440x900 dashboard. From L-general-89 rerun 2026-11-30. Evidence: throwsettle1402.js run per size, kind and tab (each inside its cap): 1280x720 notes farAfter 2 of 7 throws (maxRestToSettled 503 to 542ms), 1440x900 dashboard farAfter 2 of 7 (far15 8, rest 235 to 243ms); 1440x900 notes 0. Reload now d 0 everywhere (L-general-76). HANDOFF 2026-11-30 (general-rest-rows, #301): left open for a successor: L-general-78 Settings 22 (motionflag SECTIONS slices), 89 reach (shard it) and atlas669-clicks (quiet machine), ui-27 last circle plus tokens/z-index/colour/!important, 77 depth 3/4 sweep half, 87 first frame (quiet machine), ui-31 to 33 and 35, this row.
 
 ## Owner calls
 
