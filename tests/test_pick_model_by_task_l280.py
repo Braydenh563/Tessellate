@@ -2,6 +2,10 @@
 
 Every provider here is the fake transport; whether a real small model answers
 a simple turn well is not verified by these tests.
+
+Reads source text because the Settings switch is wiring between a static surface
+and a preference call, with no behaviour short of driving the app: the test pins
+the control, its help and the call that saves it.
 """
 
 from __future__ import annotations

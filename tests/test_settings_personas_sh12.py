@@ -6,6 +6,10 @@ the dashboard greeting's face (`paintDashboardPersonaMark`, an Atlas face, 20 to
 58 ms at 4x) inside the click, again on every visit, though the face had not
 changed. The rows' faces were already drawn a frame on (INBOX 1696 f); the greeting
 face now is too, and a face already showing that persona is not drawn again.
+
+Reads source text because the saving is a frame's timing in a real browser at 4x
+CPU (measured with Event Timing, numbers on the ledger row); the call shape that
+gives it, the later draw and the unchanged-face skip, is what a unit can hold.
 """
 
 from __future__ import annotations
