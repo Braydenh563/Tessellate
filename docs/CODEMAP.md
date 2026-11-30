@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 463.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 464.
 
 ## Frontend functions (9328)
 
@@ -6771,6 +6771,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `ocrShowRegionResult` | frontend/js/library-ocr-regions.js:579 |
 | `ocrStoredPageReads` | frontend/js/library-ocr-regions.js:728 |
 
+### frontend/js/library-ocr-tools.js (15)
+
+| Name | File:line |
+|---|---|
+| `ocrAllText` | frontend/js/library-ocr-tools.js:254 |
+| `ocrAskRange` | frontend/js/library-ocr-tools.js:143 |
+| `ocrCloseEdit` | frontend/js/library-ocr-tools.js:248 |
+| `ocrEmptyLine` | frontend/js/library-ocr-tools.js:189 |
+| `ocrOpenEdit` | frontend/js/library-ocr-tools.js:238 |
+| `ocrOpenReaderSettings` | frontend/js/library-ocr-tools.js:73 |
+| `ocrPaintEmpty` | frontend/js/library-ocr-tools.js:162 |
+| `ocrReadMenuItems` | frontend/js/library-ocr-tools.js:88 |
+| `ocrRoveKeys` | frontend/js/library-ocr-tools.js:209 |
+| `ocrRoveSync` | frontend/js/library-ocr-tools.js:200 |
+| `ocrSetZoom` | frontend/js/library-ocr-tools.js:78 |
+| `ocrStageRead` | frontend/js/library-ocr-tools.js:138 |
+| `ocrSyncReadMenu` | frontend/js/library-ocr-tools.js:109 |
+| `ocrSyncToolsMenu` | frontend/js/library-ocr-tools.js:20 |
+| `ocrWatchDock` | frontend/js/library-ocr-tools.js:6 |
+
 ### frontend/js/library-ocr-workspace.js (25)
 
 | Name | File:line |
@@ -6860,53 +6880,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderSkillsDashboard` | frontend/js/library-skills-docs.js:108 |
 | `seedLibraryDocsAll` | frontend/js/library-skills-docs.js:601 |
 
-### frontend/js/library.js (43)
+### frontend/js/library.js (28)
 
 | Name | File:line |
 |---|---|
-| `analyseMediaRow` | frontend/js/library.js:949 |
-| `buildFileReadingSummary` | frontend/js/library.js:1107 |
-| `bulkDeleteLibraryMedia` | frontend/js/library.js:1278 |
-| `clearLibraryMediaSelection` | frontend/js/library.js:1272 |
-| `filterLibraryImagesGallery` | frontend/js/library.js:1536 |
-| `libraryImageOrigin` | frontend/js/library.js:1469 |
-| `libraryLightboxItems` | frontend/js/library.js:1051 |
-| `libraryMediaBinItem` | frontend/js/library.js:1247 |
-| `libraryMediaRepaint` | frontend/js/library.js:1252 |
-| `libraryMediaSort` | frontend/js/library.js:1426 |
-| `mediaHasBeenRead` | frontend/js/library.js:977 |
-| `mediaReading` | frontend/js/library.js:973 |
-| `mediaReadingBadge` | frontend/js/library.js:985 |
-| `mediaReadingSummary` | frontend/js/library.js:1014 |
-| `mediaRowDeleteEndpoint` | frontend/js/library.js:1240 |
-| `mediaRowKey` | frontend/js/library.js:1233 |
-| `ocrAllText` | frontend/js/library.js:251 |
-| `ocrAskRange` | frontend/js/library.js:140 |
-| `ocrBase` | frontend/js/library.js:864 |
-| `ocrBinField` | frontend/js/library.js:924 |
-| `ocrBinPage` | frontend/js/library.js:919 |
-| `ocrCleanLoops` | frontend/js/library.js:932 |
-| `ocrCloseEdit` | frontend/js/library.js:245 |
-| `ocrEmptyLine` | frontend/js/library.js:186 |
-| `ocrFieldText` | frontend/js/library.js:879 |
-| `ocrOfferBinUndo` | frontend/js/library.js:903 |
-| `ocrOfferTextUndo` | frontend/js/library.js:897 |
-| `ocrOpenEdit` | frontend/js/library.js:235 |
-| `ocrOpenReaderSettings` | frontend/js/library.js:70 |
-| `ocrPaintEmpty` | frontend/js/library.js:159 |
-| `ocrReadMenuItems` | frontend/js/library.js:85 |
-| `ocrRepaintReading` | frontend/js/library.js:868 |
-| `ocrRoveKeys` | frontend/js/library.js:206 |
-| `ocrRoveSync` | frontend/js/library.js:197 |
-| `ocrSetZoom` | frontend/js/library.js:75 |
-| `ocrStageRead` | frontend/js/library.js:135 |
-| `ocrSyncReadMenu` | frontend/js/library.js:106 |
-| `ocrSyncToolsMenu` | frontend/js/library.js:17 |
-| `ocrTextWriter` | frontend/js/library.js:888 |
-| `ocrWatchDock` | frontend/js/library.js:3 |
-| `renderLibraryImageOrigins` | frontend/js/library.js:1487 |
-| `renderLibraryImagesGallery` | frontend/js/library.js:1315 |
-| `syncLibraryMediaSelectbar` | frontend/js/library.js:1257 |
+| `analyseMediaRow` | frontend/js/library.js:695 |
+| `buildFileReadingSummary` | frontend/js/library.js:853 |
+| `bulkDeleteLibraryMedia` | frontend/js/library.js:1024 |
+| `clearLibraryMediaSelection` | frontend/js/library.js:1018 |
+| `filterLibraryImagesGallery` | frontend/js/library.js:1282 |
+| `libraryImageOrigin` | frontend/js/library.js:1215 |
+| `libraryLightboxItems` | frontend/js/library.js:797 |
+| `libraryMediaBinItem` | frontend/js/library.js:993 |
+| `libraryMediaRepaint` | frontend/js/library.js:998 |
+| `libraryMediaSort` | frontend/js/library.js:1172 |
+| `mediaHasBeenRead` | frontend/js/library.js:723 |
+| `mediaReading` | frontend/js/library.js:719 |
+| `mediaReadingBadge` | frontend/js/library.js:731 |
+| `mediaReadingSummary` | frontend/js/library.js:760 |
+| `mediaRowDeleteEndpoint` | frontend/js/library.js:986 |
+| `mediaRowKey` | frontend/js/library.js:979 |
+| `ocrBase` | frontend/js/library.js:610 |
+| `ocrBinField` | frontend/js/library.js:670 |
+| `ocrBinPage` | frontend/js/library.js:665 |
+| `ocrCleanLoops` | frontend/js/library.js:678 |
+| `ocrFieldText` | frontend/js/library.js:625 |
+| `ocrOfferBinUndo` | frontend/js/library.js:649 |
+| `ocrOfferTextUndo` | frontend/js/library.js:643 |
+| `ocrRepaintReading` | frontend/js/library.js:614 |
+| `ocrTextWriter` | frontend/js/library.js:634 |
+| `renderLibraryImageOrigins` | frontend/js/library.js:1233 |
+| `renderLibraryImagesGallery` | frontend/js/library.js:1061 |
+| `syncLibraryMediaSelectbar` | frontend/js/library.js:1003 |
 
 ### frontend/js/lightbox-actions.js (3)
 
