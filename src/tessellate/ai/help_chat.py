@@ -444,14 +444,13 @@ def _forgiven(lowered: str, words: list[str]) -> tuple[str, list[str]]:
 
 
 def _keyword_scores(lowered: str, words: list[str]) -> dict[str, float]:
-    """Each topic's keyword score for the question (`_matching_topics` rule one and two); a topic with none is absent."""
-    total = len(HELP_TOPICS)
+    """Each topic's keyword score (`_matching_topics` rules one and two); a topic with none is absent."""
     english = variants.english()
     scores: dict[str, float] = {}
     for topic in HELP_TOPICS:
         score = 0.0
         for keyword in topic["keywords"]:
-            rarity = 1.0 + math.log(total / _KEYWORD_TOPICS.get(keyword, 1))
+            rarity = 1.0 + math.log(len(HELP_TOPICS) / _KEYWORD_TOPICS.get(keyword, 1))
             if _keyword_in(keyword, lowered):
                 score += len(keyword.split()) * rarity
             elif (
@@ -466,24 +465,18 @@ def _keyword_scores(lowered: str, words: list[str]) -> dict[str, float]:
 
 
 def _raise_controls(scores: dict[str, float], lowered: str) -> None:
-    #: **A surface's controls entry** (INBOX 410, see `_CONTROLS_FOR`). With
-    #: a word asking for keys or controls, the named surface's controls entry
-    #: goes above everything the words alone reached, the surface's own score
-    #: ordering two named surfaces; without one, a controls entry that already
-    #: qualified on its own keywords ("zoom", "lasso") takes the surface's
-    #: score as well, which is what tells the graph's zoom from the board's.
+    #: **A surface's controls entry** (INBOX 410, `_CONTROLS_FOR`): asked for keys or controls, it goes above
+    #: all the words reached; else one that qualified on its own keywords ("zoom") takes the surface's score.
     intent = bool(_CONTROL_INTENT.search(lowered))
     top = max(scores.values())
     for surface, controls in _CONTROLS_FOR.items():
-        named = scores.get(surface)
-        if not named:
+        if not (named := scores.get(surface)):
             continue
         if intent:
             scores[controls] = max(scores.get(controls, 0.0), top) + named
         elif controls in scores and controls != surface:
             scores[controls] += named
-        #: The description stays in the answer as a related entry, so the
-        #: offline reply still names "graph" under the graph's controls.
+        #: The surface stays in the answer as a related entry ("graph" under the graph's controls).
         if controls != surface and controls in scores:
             scores[surface] = max(named, scores[controls] * _RUNNER_UP_SHARE)
 
@@ -522,14 +515,11 @@ def _matching_topics(question: str) -> list[dict]:
     if not scores:
         return _meaning_topics(question)
     _raise_controls(scores, lowered)
-    scored: list[tuple[float, int, dict]] = []
-    for order, topic in enumerate(HELP_TOPICS):
-        score = scores.get(topic["id"])
-        if score is None:
-            continue
-        body = _BODY_WORDS[topic["id"]]
-        score += 0.15 * sum(1 for w in words if w in body)
-        scored.append((score, order, topic))
+    scored = [
+        (score + 0.15 * sum(1 for w in words if w in _BODY_WORDS[topic["id"]]), order, topic)
+        for order, topic in enumerate(HELP_TOPICS)
+        if (score := scores.get(topic["id"])) is not None
+    ]
     scored.sort(key=lambda row: (-row[0], row[1]))
     best = scored[0][0]
     return [topic for score, _, topic in scored[:MAX_TOPICS] if score >= best * _RUNNER_UP_SHARE]
