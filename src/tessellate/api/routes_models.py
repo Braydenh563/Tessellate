@@ -150,6 +150,9 @@ class _ListFlight:
 
 _installed_lock = threading.Lock()
 _installed_known: dict[tuple[str, str], list[dict] | None] = {}
+#: When the request behind each `_installed_known` list was sent (monotonic): a download is only reported
+#: finished alongside a list asked after it finished (`_installed_after_pulls`).
+_installed_known_asked: dict[tuple[str, str], float] = {}
 _installed_flights: dict[tuple[str, str], _ListFlight] = {}
 #: Runners whose first, cold poll already waited `INSTALLED_COLD_BUDGET` and
 #: heard nothing: the polls after it do not wait again (INBOX 1492: a runner
@@ -247,6 +250,7 @@ def _run_list_flight(client, key: tuple[str, str], flight: _ListFlight) -> None:
         with _installed_lock:
             if flight.error is None:
                 _installed_known[key] = flight.result
+                _installed_known_asked[key] = flight.started
                 _installed_cold_paid.discard(key)
             _installed_flights.pop(key, None)
         flight.done.set()
@@ -282,16 +286,7 @@ def _installed_after_pulls(client, installed: list[dict], pulls: dict[str, dict]
     up to `PULL_LIST_RETRY_SECONDS`: "Downloaded" then never arrives beside the list from before it, however
     long the runner's list takes on a loaded machine (CI on #230, 3.13), and no poll waits longer for it."""
     listed = _installed_listing_pulls(client, installed, pulls)
-    now = time.monotonic()
-    with _installed_lock:
-        waiting = {
-            n for n, job in pulls.items()
-            if job.get("status") == "success" and n in _pull_done_seen
-            and now - _pull_done_seen[n] < PULL_LIST_RETRY_SECONDS and not _name_matches(n, listed)
-        }
-    if waiting:
-        pulls = {n: ({**job, "status": "running"} if n in waiting else job) for n, job in pulls.items()}
-    return listed, pulls
+    return listed, _pulls_as_listed(pulls, listed)
 
 
 def _installed_listing_pulls(client, installed: list[dict], pulls: dict[str, dict]) -> list[dict]:  # noqa: ANN001
@@ -312,7 +307,29 @@ def _installed_listing_pulls(client, installed: list[dict], pulls: dict[str, dic
             break
         if flight.started >= since:  # asked after the download finished: its answer, or what was known
             return flight.result if flight.error is None and flight.result is not None else installed
+    # A runner that refuses the list (OllamaError) has answered too; only an
+    # unexpected error leaves it unanswered, and then a finished pull reads
+    # "running" (bar full, its counts kept) for at most PULL_LIST_RETRY_SECONDS.
+    with _installed_lock:
+        answered = _installed_known_asked.get(key, float("-inf")) >= since
+    if not answered:
+        for name in fresh:
+            pulls[name] = {**pulls[name], "status": "running"}
     return installed
+
+
+def _pulls_as_listed(pulls: dict[str, dict], installed: list[dict]) -> dict[str, dict]:
+    """A download the runner has finished but does not list yet still reads as running, all of it done:
+    "Downloaded" beside a list without the model was the flake on PR 212, 216 and 222. Only for
+    `PULL_LIST_RETRY_SECONDS`, so a model the runner never lists (a renamed tag) does not spin for ever."""
+    now = time.monotonic()
+    with _installed_lock:
+        waiting = {
+            n for n, job in pulls.items()
+            if job.get("status") == "success" and now - _pull_done_seen.get(n, now) < PULL_LIST_RETRY_SECONDS
+        }
+    waiting = {n for n in waiting if not _name_matches(n, installed)}
+    return {n: ({**job, "status": "running"} if n in waiting else job) for n, job in pulls.items()}
 
 
 def _name_matches(wanted: str, installed: list[dict]) -> bool:

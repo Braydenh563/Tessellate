@@ -13,6 +13,8 @@ body text still finds it, at the loose score (1).
 
 This runs the real `paletteSettingRows` and `paletteRanked` with a
 `findSettings` stub and a `meaningCloseness` that counts held words.
+
+Reads source text because the haystack is built from the rendered rows, which only a browser produces.
 """
 
 from __future__ import annotations
