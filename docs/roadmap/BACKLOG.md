@@ -4472,3 +4472,13 @@ Moved from LEDGER (the hub: finish, or BACKLOG with two measured attempts). Run 
 - **Board:** mapmorezoom (the More box 42px off the drawn wedge at zoom 100 and 115, both runs); toolgrid (448.72px, both); connlabel (button not shown, both); wbrail (history and present bars draw the card radius and 8px padding while the tool row and zoom are pills at 4px/6.4px: a design call, which shape a one-row bar on the board takes).
 - **Shell and notes:** verify1011 (206: the document AI panel not shown; 218: stepper radii 2.4 on 36px buttons); laptopfold (1093: 3 whole cards for 4); iphone1011 (notes foot 752; sheets with overscroll contain/auto; run 2 timed out at 300s); anchorsmotion (rowmenu and graph surfaces not found at 1440x900 and 1440x600); libtlscroll (table); graphcoldlayout (tree stored and checked, physics not dimmed).
 - **Companion:** companionsleeptab, locomotion, companionsmooth, perchall (16 window-bar perches while a panel is free), companionmenulow (5 of 54 menus), viewerpose (an arm 131 degrees from rest at 300 ms), atlasaura (1), atlasmoodfx (paints/s, above), and the measure exits companionacts, napgait, peekdown, viewerclash; companioneyes (masculine look, lie and hang with thinking: 2 of 16 pupil-edge samples outside the white, 17 cases, worst 0.13).
+
+## Parked from LEDGER, 2026-11-30
+
+- **The Fable whole-app review and deep dive** (the owner, 2026-11-10 ~10:50Z,
+  HANDOVER: "a Fable whole-app review and deep dive of everything", named for
+  that task). Parked, not run: standing order 4 lets Fable start only when the
+  owner names it for a task in the session that runs it, and this session's
+  brief forbids it. Run it when the owner names it again; the read-only
+  deep-audit agents (`.claude/skills/deep-audit`) cover the same ground without
+  Fable meanwhile (L-general-31).
