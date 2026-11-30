@@ -72,3 +72,14 @@ def test_an_hour_cell_holds_its_two_rows_and_the_border():
     css = (CSS_DIR / "timeline-calendar-lazy.css").read_text(encoding="utf-8")
     rule = _rule(css, ".timeline-cal-cell.timeline-cal-hourcell")
     assert "padding-block: 0" in rule
+
+
+def test_the_library_filter_strip_does_not_bleed_past_a_card_without_padding():
+    """Under 1100 the Library controls card sheds its padding, so the strip's
+    4px negative inline margin (ring room) stood 4px past the card and made
+    its scroll width 941 for 937 (wrapzoom-notes, 960x540 at 2x). Like the
+    notes column, the strip keeps its right room as padding only."""
+    css = (CSS_DIR / "10-responsive.css").read_text(encoding="utf-8")
+    start = css.index("\n  #tab-library .library-filters.library-filters {")
+    rule = css[start : css.index("}", start)]
+    assert "margin-right: 0" in rule
