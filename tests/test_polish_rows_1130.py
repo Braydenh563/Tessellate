@@ -35,6 +35,7 @@ def test_over_phone_settings_a_toast_passes_presses_through_except_on_its_own_bu
 
 
 def test_a_nested_menu_level_carries_the_ring_room_up_through_its_group() -> None:
+    """Source text: the sweep measures it in a browser (768 dark, no overflow); this pins the rule so a CSS edit cannot drop it."""
     css = _css("02-chat-graph.css")
     at = css.index("@media (max-width: 819.98px), (hover: none) {\n  .action-menu.submenu {")
     block = css[at : at + 1800]
@@ -46,6 +47,7 @@ def test_a_nested_menu_level_carries_the_ring_room_up_through_its_group() -> Non
 
 
 def test_the_diagram_ask_form_is_a_floor_so_a_44px_send_does_not_leave_it() -> None:
+    """Source text: a layout fact only a browser measures (wrapzoom-docs, 768); this pins the floor against a fixed height."""
     css = _css("diagram-lazy.css")
     rule = css[css.index(".search-field.dgm-ai-form {") :][:120]
     assert "min-height: var(--control-h);" in rule and "\n  height: var(--control-h)" not in rule
