@@ -4,6 +4,7 @@ and the empty days ahead are watched like rows, so the window rises with
 the feed. The strip itself is drawn by the lazy labels file now."""
 
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
@@ -27,4 +28,4 @@ def test_empty_days_ahead_move_the_window():
 def test_the_strip_is_drawn_by_the_lazy_file():
     boot = (JS / "timeline.js").read_text(encoding="utf-8")
     assert "ok && drawTimelineStrip()" in _body(boot, "drawTimelineScrubber")
-    assert "function drawTimelineStrip()" in (JS / "timeline-ticks.js").read_text(encoding="utf-8")
+    assert "function drawTimelineStrip()" in unwrapped((JS / "timeline-ticks.js").read_text(encoding="utf-8"))

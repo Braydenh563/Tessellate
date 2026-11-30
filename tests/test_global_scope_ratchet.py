@@ -120,7 +120,8 @@ TOP_LEVEL_LETS_CAP = 699
 #: ask-history.js wrapped whole (L-world-class-921). Measured 6,101.
 #: atlas-micro.js wrapped whole (L-world-class-921). Measured 6,093.
 #: quick-access.js wrapped whole (L-world-class-921). Measured 6,085.
-GLOBAL_NAMES_CAP = 6085
+#: timeline-ticks.js wrapped whole (L-world-class-921). Measured 6,077.
+GLOBAL_NAMES_CAP = 6077
 
 
 @functools.lru_cache(maxsize=None)

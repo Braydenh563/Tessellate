@@ -8924,12 +8924,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `drawTimelineStrip` | frontend/js/timeline-ticks.js:151 |
-| `timelineTickLabel` | frontend/js/timeline-ticks.js:46 |
-| `timelineTickPlan` | frontend/js/timeline-ticks.js:58 |
-| `timelineTickSteps` | frontend/js/timeline-ticks.js:28 |
-| `timelineTicks` | frontend/js/timeline-ticks.js:103 |
-| `timelineTicksWanted` | frontend/js/timeline-ticks.js:81 |
+| `drawTimelineStrip` | frontend/js/timeline-ticks.js:152 |
+| `timelineTickLabel` | frontend/js/timeline-ticks.js:47 |
+| `timelineTickPlan` | frontend/js/timeline-ticks.js:59 |
+| `timelineTickSteps` | frontend/js/timeline-ticks.js:29 |
+| `timelineTicks` | frontend/js/timeline-ticks.js:104 |
+| `timelineTicksWanted` | frontend/js/timeline-ticks.js:82 |
 
 ### frontend/js/tool-consent.js (5)
 
