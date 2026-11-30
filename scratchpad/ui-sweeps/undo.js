@@ -148,7 +148,7 @@ async function press(page, ctl, rootSel) {
         }
       }
     });
-    const done = await page.click('[data-probe="1"]', { timeout: 4000 }).then(() => (ok === 'stateful' ? 'stateful' : true)).catch((e) => { if (process.env.DEBUG) console.log('   click failed:', e.message.split('\n')[0].slice(0, 90), (e.message.match(/intercepts pointer events/) ? e.message.split('\n').find((l) => /subtree intercepts/.test(l) || /<.*>/.test(l) ) : '').slice(0, 160)); return false; });
+    const done = await page.click('[data-probe="1"]', { timeout: 4000 }).then(() => (ok === 'stateful' ? 'stateful' : true)).catch((e) => { if (process.env.DEBUG) console.log('   click failed:', e.message.split('\n')[0].slice(0, 90), (e.message.match(/intercepts pointer events/) ? (e.message.split('\n').filter((l) => /intercepts pointer events/.test(l)).pop() || '') : '').slice(0, 160)); return false; });
     await page.evaluate(() => document.querySelectorAll('[data-probe]').forEach((e) => e.removeAttribute('data-probe')));
     return done;
   }
@@ -167,7 +167,7 @@ async function press(page, ctl, rootSel) {
       return false;
     }, ctl.label);
     if (ok) {
-      const done = await page.click('[data-probe="1"]', { timeout: 4000 }).then(() => true).catch((e) => { if (process.env.DEBUG) console.log('   click failed:', e.message.split('\n')[0].slice(0, 90), (e.message.match(/intercepts pointer events/) ? e.message.split('\n').find((l) => /subtree intercepts/.test(l) || /<.*>/.test(l) ) : '').slice(0, 160)); return false; });
+      const done = await page.click('[data-probe="1"]', { timeout: 4000 }).then(() => true).catch((e) => { if (process.env.DEBUG) console.log('   click failed:', e.message.split('\n')[0].slice(0, 90), (e.message.match(/intercepts pointer events/) ? (e.message.split('\n').filter((l) => /intercepts pointer events/.test(l)).pop() || '') : '').slice(0, 160)); return false; });
       await page.evaluate(() => document.querySelectorAll('[data-probe]').forEach((e) => e.removeAttribute('data-probe')));
       return done;
     }
