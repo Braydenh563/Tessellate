@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped, unwrapped_copy
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -53,7 +54,7 @@ def test_a_held_gaze_has_a_step_of_the_eyes_every_point_six_to_one_point_eight_s
 
 
 def test_the_aim_arms_the_saccade_and_nothing_runs_without_a_look() -> None:
-    avatars = (JS / "avatars.js").read_text(encoding="utf-8")
+    avatars = frontend_text("avatars.js")
     i = avatars.index('buddy.classList.add("nmb-attend");')
     assert "atlasBlink.saccade?.()" in avatars[i : i + 200]
     motion = unwrapped((JS / "atlas-motion.js").read_text(encoding="utf-8"))

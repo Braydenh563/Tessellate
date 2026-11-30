@@ -126,7 +126,7 @@ def test_composer_row1_a_remark_names_its_note_and_the_bubble_opens_it(client, s
     #: The rule moved to atlas-lazy.css (the boot CSS budget); the intent is unchanged.
     css = (ROOT / "frontend" / "css" / "atlas-lazy.css").read_text(encoding="utf-8")
     assert re.search(r"\.nm-say\.nm-say-source \{\s*pointer-events: auto;", css)
-    boot = (ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+    boot = frontend_text("avatars.js")
     assert "remark: { cool: 3 * 60 * 60 * 1000" in boot
 
 

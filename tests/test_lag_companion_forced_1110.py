@@ -9,11 +9,12 @@ from __future__ import annotations
 
 from pathlib import Path
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 MENU = unwrapped((JS / "companion-menu.js").read_text(encoding="utf-8"))
-AVATARS = (JS / "avatars.js").read_text(encoding="utf-8")
+AVATARS = frontend_text("avatars.js")
 PANEL = (JS / "panel-movable.js").read_text(encoding="utf-8")
 
 

@@ -18,7 +18,7 @@ from tests._app_js import frontend_text
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 NAV = frontend_text("navigation.js")
-AV = (JS / "avatars.js").read_text(encoding="utf-8")
+AV = frontend_text("avatars.js")
 MOTION = (JS / "atlas-motion.js").read_text(encoding="utf-8")
 LIFE_BOOT = (JS / "atlas.js").read_text(encoding="utf-8")
 CSS08 = css08_text()

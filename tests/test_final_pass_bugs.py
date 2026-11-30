@@ -11,13 +11,12 @@ import re
 
 from pathlib import Path
 from tests import _js_scope
-from tests._js_scope import unwrapped
 from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 LIGHTBOX = frontend_text("lightbox-view.js")
 CATEGORIES = _js_scope.unwrapped((ROOT / "frontend" / "js" / "categories-panel.js").read_text(encoding="utf-8"))
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 
 
 def _fn(src: str, name: str) -> str:

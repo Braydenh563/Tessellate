@@ -30,8 +30,8 @@ FRONTEND = ROOT / "frontend"
 #: Listeners that finish nothing: they ask the companion to look again, and
 #: the change that set the motion going already asked it.
 OBSERVERS = {
-    ("avatars.js", 'for (const type of ["pointerdown", "pointerup", "keydown", "transitionrun"'),
-    ("avatars.js", 'document.addEventListener("transitionend", (event) => {'),
+    ("avatars-travel.js", 'for (const type of ["pointerdown", "pointerup", "keydown", "transitionrun"'),
+    ("avatars-sync.js", 'document.addEventListener("transitionend", (event) => {'),
     #: Tracks which gestures the probe has running (the set is seeded from getAnimations in
     #: `atlasProbeWatch.seed`); nothing waits on it, so a missing end event strands nothing.
     ("atlas-motion.js", 'for (const type of ["animationend", "animationcancel"]) arm.probe.addEventListener'),

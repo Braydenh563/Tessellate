@@ -6,7 +6,7 @@ from tests._app_js import frontend_text
 from pathlib import Path
 
 JS_DIR = Path(__file__).resolve().parents[1] / "frontend" / "js"
-JS = (JS_DIR / "avatars.js").read_text(encoding="utf-8") + "\n" + frontend_text("whiteboard.js")
+JS = frontend_text("avatars.js") + "\n" + frontend_text("whiteboard.js")
 
 
 def _body(name: str) -> str:

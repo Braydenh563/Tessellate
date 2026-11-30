@@ -4,8 +4,9 @@ in the perf probe, L-world-class-37; 0 forced reads over 5ms after)."""
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
-AVATARS = (Path(__file__).resolve().parents[1] / "frontend/js/avatars.js").read_text(encoding="utf-8")
+AVATARS = frontend_text("avatars.js")
 
 
 def test_the_own_face_is_warmed_at_the_settings_head_size_on_idle():

@@ -11,7 +11,7 @@ import pytest
 
 from tests._js_scope import unwrapped, unwrapped_copy
 from tests._css_paths import css08_text
-from tests._app_js import with_pieces
+from tests._app_js import with_pieces, frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -71,7 +71,7 @@ console.log(JSON.stringify(r));""")
 
 
 CSS = css08_text()
-AVATARS = (ROOT / "frontend/js/avatars.js").read_text(encoding="utf-8")
+AVATARS = frontend_text("avatars.js")
 #: The Atlas rig's cap is 200 degrees a second at its fastest (`ATLAS_RIG_MAX_SPEED`); an ease-in-out
 #: curve's fastest moment is 1.55 times its mean over a segment, so a generic face's arm keyframes
 #: stay under 200 / 1.55 = 129 a second between frames (5 percent slack for the rounded offsets).
@@ -124,7 +124,7 @@ def test_viewer_wave_obeys_the_cap_l83():
 @needs_node
 def test_limb_gesture_arm_frames_obey_the_cap_l83():
     """Leap, glide, float and cue arm frames, at the durations the callers pass, are clamped to the cap."""
-    fn = re.search(r"^  function nmbArmKeys\(.*?^  \}", AVATARS, re.S | re.M)
+    fn = re.search(r"^function nmbArmKeys\(.*?^\}", AVATARS, re.S | re.M)
     assert fn, "nmbArmKeys is the clamp"
     out = _node("const NMB_ARM_MEAN_SPEED = %s;\n%s\nconsole.log(JSON.stringify(nmbArmKeys([[0.14, -16], [0.5, 52], [0.84, 16]], 700)))" % (
         re.search(r"const NMB_ARM_MEAN_SPEED = ([\d.]+);", AVATARS).group(1), fn.group(0)))
@@ -193,7 +193,7 @@ def test_every_endless_atlas_loop_holds_at_rest_l742():
 def test_animal_only_acts_stay_off_atlas_l746():
     """L746: the table (WORLD_CLASS_PLAN.md) names groom, sniff and shake as the generated faces' own (a coat and
     a nose); the picker, the mind's next act and the viewer's chips all read `generated` as they read `atlas`."""
-    avatars = (ROOT / "frontend/js/avatars.js").read_text(encoding="utf-8")
+    avatars = frontend_text("avatars.js")
     menu = (ROOT / "frontend/js/companion-menu.js").read_text(encoding="utf-8")
     for act in ("shake", "groom", "sniff"):
         assert re.search(rf"^\s+{act}: \{{[^}}\n]*generated: true", avatars, re.M), act

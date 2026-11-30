@@ -290,7 +290,7 @@ def test_an_in_progress_label_carries_the_ring_not_a_decorative_icon() -> None:
 # --- the phrasing rule ------------------------------------------------------
 
 #: A companion's silent line is a speech bubble, not progress copy.
-THREE_DOTS_OK = {("avatars.js", '"..."')}
+THREE_DOTS_OK = {("avatars.js", '"..."'), ("avatars-lines.js", '"..."')}
 
 
 def test_in_progress_copy_uses_a_real_ellipsis_never_three_dots() -> None:

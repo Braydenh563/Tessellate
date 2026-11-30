@@ -26,7 +26,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from tests import _js_scope
-from tests._app_js import app_js_family, app_js_text, frontend_text, with_pieces, documents_text
+from tests._app_js import MOVED_OUT, app_js_family, app_js_text, frontend_text, with_pieces, documents_text
 from tests._js_scope import unwrapped, canvas_text
 from tests._app_js import index_html_text
 
@@ -3287,10 +3287,10 @@ def test_the_persons_mark_is_one_builder_and_one_painter() -> None:
     app = app_js_text()
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     #: The builder is avatars.js's since the faces were split out of app.js.
-    avatars = (ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+    avatars = frontend_text("avatars.js")
     assert avatars.count("function nameMark(") == 1, "the name mark is no longer drawn in one place"
     for path in JS:
-        if path.name != "avatars.js":
+        if path.name not in {"avatars.js", *MOVED_OUT["avatars.js"]}:
             assert "function nameMark(" not in path.read_text(encoding="utf-8"), (
                 f"{path.name} draws a second name mark"
             )
@@ -4151,7 +4151,7 @@ def test_an_assistant_head_asks_one_function_for_its_face() -> None:
     #: Atlas's drawing calls belong to the decider, atlas.js and avatars.js
     #: (their own files), the welcome card's large greeting, Settings' find
     #: row (a result's icon, not a reply head) and the palette row's face (`paletteRowParts`, app-features.js).
-    allowed = {"atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "avatars.js", "chat-agent.js", "settings-wiring.js", "onboarding.js", "settings-panes.js", "app-features.js"}
+    allowed = {"atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "avatars.js", "avatars-mark.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js", "chat-agent.js", "settings-wiring.js", "onboarding.js", "settings-panes.js", "app-features.js"}
     strays = [
         name
         for name, text in js.items()

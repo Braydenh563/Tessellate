@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-AVATARS = ROOT / "frontend" / "js" / "avatars.js"
+AVATARS = ROOT / "frontend" / "js" / "avatars-state.js"
 CATALOGUE = ROOT / "frontend" / "companion-catalogue.json"
 
 
