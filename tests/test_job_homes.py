@@ -7,6 +7,8 @@ workers. This holds the line: a thread, a pool or a loop task is started only
 by `core/jobs.py`, or by a file below that has a reason that is not a job (a
 socket server, a helper process, a pool that lives for one request). A new
 caller enqueues a job instead.
+
+Reads source text because: Where a thread or pool is started is a property of the source, not of a run.
 """
 
 from __future__ import annotations

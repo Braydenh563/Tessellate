@@ -239,7 +239,8 @@ console.log(JSON.stringify({
 
 def test_the_view_is_a_lazy_layout_beside_the_others():
     assert TESS, "frontend/js/graph-tessellate.js is the lazy module"
-    assert "/js/graph-tessellate.js" in APP[APP.index("graph: [") : APP.index("graph: [") + 400]
+    entries = (JS / "lazy-entries.js").read_text(encoding="utf-8")
+    assert "/js/graph-tessellate.js" in entries[entries.index("graph: [") : entries.index("graph: [") + 600]
     assert "graph-tessellate.js" not in HTML  # not a boot script
     options = HTML[HTML.index('<select id="graph-layout"') :]
     options = options[: options.index("</select>")]

@@ -3,6 +3,8 @@
 `refreshBackgroundTasks` runs on every status poll; it used to call `renderTaskHistory` (settingsPanes) to
 write the bell's rows. Recording now sits in status-tasks.js (`recordEndings`, already loaded for the
 transitions) and the poll draws the Tasks pane only while that pane is on screen.
+
+Reads source text because: Which scripts a boot fetches is the loader table and the call sites in the scripts, with no browser in this suite.
 """
 
 from __future__ import annotations

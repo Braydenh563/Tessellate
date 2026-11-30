@@ -54,7 +54,7 @@ def test_a_record_naming_a_file_outside_the_folder_leaves_it_alone(tmp_path):
     outside.write_text("keep", encoding="utf-8")
     _dist(target, "pdfpages", ["pdfpages/a.py"], extra_record=("../outside.txt", "missing.py"))
     extras._remove_from_frozen_target(_extra("pdfpages"), target)
-    assert outside.read_text(encoding="utf-8") == "keep"
+    assert outside.open(encoding="utf-8").read() == "keep"
     assert not (target / "pdfpages").exists()
 
 

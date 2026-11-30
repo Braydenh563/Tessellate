@@ -14,7 +14,6 @@ Each test pins one defect measured in Chromium at 390 with touch:
 
 import re
 from pathlib import Path
-from tests._js_scope import unwrapped
 from tests import _js_scope
 from tests._app_js import frontend_text
 

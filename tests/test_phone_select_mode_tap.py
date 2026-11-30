@@ -12,13 +12,11 @@ could not be reached without going back. Found by
 from __future__ import annotations
 
 import json
-from tests._js_scope import unwrapped
 import re
 import shutil
 import subprocess
 
 import pytest
-from tests._app_js import JS_DIR
 from tests._app_js import frontend_text
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")

@@ -3913,6 +3913,17 @@ html.modal-open body {
   height: 1.75rem;
   white-space: nowrap;
 }
+/* The icon is the item's own ::before, not an <i> (boot element cap, tests/test_boot_diet3.py). */
+.dash-hint-item::before {
+  font-family: "Phosphor", "Phosphor Full";
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  margin-inline-end: 0.35em;
+}
+.dash-hint-drag::before { content: "\eae2"; }
+.dash-hint-wide::before { content: "\e534"; }
+.dash-hint-remove::before { content: "\e4f6"; }
 /* Masonry-style packing: a fine row unit plus a JS-measured row span per card
    means each widget takes only the height it needs, and short ones stack
    within a column instead of leaving dead space beside a tall neighbour.

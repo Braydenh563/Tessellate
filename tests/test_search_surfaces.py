@@ -21,7 +21,6 @@ import re
 
 from tests._app_js import JS_DIR, frontend_text
 from tests import _js_scope
-from tests._app_js import frontend_text
 
 
 def _note(client, content: str, **extra) -> int:

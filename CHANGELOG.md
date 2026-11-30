@@ -49,6 +49,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Docs (L787): the copies of CHANGELOG.md, CONTRIBUTING.md and SECURITY.md under `docs/` are retired (the Pages site links the root files); `tests/test_docs_site.py` now fails if one comes back, and the release and contributing notes say one CHANGELOG.
 ## [Unreleased]
 - Internal: eight more exports that nothing called are dropped from four wrapped scripts; the global-name cap is 5,994, under the 6,000 target (L-world-class-921).
+- Internal: merge fixes after the closure wraps and the file carving (L-world-class-914, 921): tests that read moved code or the lazy tables follow the new files, the packaging smoke reads `lazy-entries.js`, the Dashboard editing hint draws its icons from CSS (boot elements back to 749), the JS size seed is re-keyed to the new files, and the script counts read 42.
 - Internal: `note-templates.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,007 to 6,002 (L-world-class-921).
 - Internal: `note-panels.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,012 to 6,007 (L-world-class-921).
 - Internal: `image-layout.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,017 to 6,012 (L-world-class-921).

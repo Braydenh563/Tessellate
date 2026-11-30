@@ -75,7 +75,6 @@ def test_the_route_returns_the_words_ids_beside_the_filter(client):
 
 
 def test_both_boxes_match_on_the_words_ids_too():
-    js = ROOT / "frontend/js"
     library = frontend_text("library.js")
     graph = frontend_text("graph.js")
     assert "libraryPhrase.words" in library and "got.word_ids" in library
