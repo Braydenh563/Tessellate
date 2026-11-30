@@ -822,6 +822,37 @@ def asks(query: str) -> bool:
     return bool(composer.subject_terms(text))
 
 
+def _before_block(parts: list[tuple]) -> list[tuple]:
+    """The parts up to the first template that starts a new line."""
+    out: list[tuple] = []
+    for part in parts:
+        if part[0] == "template" and part[1].startswith("\n"):
+            break
+        out.append(part)
+    return out
+
+
+def _strongest_quote_parts(result: dict, notes: list[dict], today: date) -> list[tuple] | None:
+    """The parts of one line quoting the strongest grounded sentence, or None when none can be read back.
+
+    The first line opens a block ("has two of four checklist items done:"): the one line is then the strongest
+    quote, said whole. A sentence of prose first: a checklist entry alone ("Beta invite list") answers nothing."""
+    views = {v.id: v for v in _views(notes)}
+    found = []
+    for row in result["grounding"]:
+        view = views.get(row["note_id"])
+        unit = next((s for s in view.sentences if s.start == row["start"]), None) if view else None
+        if unit is not None:
+            wanted = composer_read._cue(result["shape"], unit.text) <= 0
+            found.append((wanted, unit.kind != "prose" or len(unit.text.split()) < 5, len(found), view, unit))
+    if not found:
+        return None
+    *_, view, unit = min(found, key=lambda f: f[:3])
+    v = _Voice(views, today)
+    v.t("says_a").name(view).t("says_a_end").quoted(unit)
+    return v.parts
+
+
 def one_line(question: str, notes: list[dict], *, today: date, embed=None, voice: str = "natural") -> dict | None:  # noqa: ANN001
     """The composed answer's first line, for above Find anything's results:
     the line the composer writes to answer the question's shape on its own
@@ -830,30 +861,11 @@ def one_line(question: str, notes: list[dict], *, today: date, embed=None, voice
     result = composer.compose(question, notes, today=today, embed=embed, voice=voice)
     if not result.get("grounding"):
         return None
-    parts: list[tuple] = []
-    for part in result["parts"]:
-        if part[0] == "template" and part[1].startswith("\n"):
-            break
-        parts.append(part)
+    parts = _before_block(result["parts"])
     if not any(p[0] in ("quote", "picture") for p in parts):
-        # The first line opens a block ("has two of four checklist items
-        # done:"): the one line is then the strongest quote, said whole.
-        # A sentence of prose first: a checklist entry alone ("Beta invite
-        # list") answers nothing.
-        views = {v.id: v for v in _views(notes)}
-        found = []
-        for row in result["grounding"]:
-            view = views.get(row["note_id"])
-            unit = next((s for s in view.sentences if s.start == row["start"]), None) if view else None
-            if unit is not None:
-                wanted = composer_read._cue(result["shape"], unit.text) <= 0
-                found.append((wanted, unit.kind != "prose" or len(unit.text.split()) < 5, len(found), view, unit))
-        if not found:
+        parts = _strongest_quote_parts(result, notes, today)
+        if parts is None:
             return None
-        *_, view, unit = min(found, key=lambda f: f[:3])
-        v = _Voice(views, today)
-        v.t("says_a").name(view).t("says_a_end").quoted(unit)
-        parts = v.parts
     # A quote set apart under a colon ends the line with its stop; one that
     # opens a block ("lists four:") keeps the colon and the block is below.
     text = "".join(p[1] for p in parts).rstrip()

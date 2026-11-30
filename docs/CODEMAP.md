@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12492, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12494, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9317)
 
@@ -15859,7 +15859,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12492)
+## Backend modules (12494)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19394,7 +19394,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `write` | src/tessellate/ai/composer_versus.py:379 |
 | `written_of` | src/tessellate/ai/composer_versus.py:200 |
 
-### src/tessellate/ai/composer_voice.py (38)
+### src/tessellate/ai/composer_voice.py (40)
 
 | Name | File:line |
 |---|---|
@@ -19402,6 +19402,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_across_weeks` | src/tessellate/ai/composer_voice.py:477 |
 | `_as_written` | src/tessellate/ai/composer_voice.py:442 |
 | `_back` | src/tessellate/ai/composer_voice.py:390 |
+| `_before_block` | src/tessellate/ai/composer_voice.py:825 |
 | `_clip` | src/tessellate/ai/composer_voice.py:284 |
 | `_day` | src/tessellate/ai/composer_voice.py:313 |
 | `_due` | src/tessellate/ai/composer_voice.py:380 |
@@ -19419,6 +19420,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_review_standouts` | src/tessellate/ai/composer_voice.py:786 |
 | `_salt` | src/tessellate/ai/composer_voice.py:325 |
 | `_standouts` | src/tessellate/ai/composer_voice.py:772 |
+| `_strongest_quote_parts` | src/tessellate/ai/composer_voice.py:835 |
 | `_surface` | src/tessellate/ai/composer_voice.py:486 |
 | `_tag_pattern` | src/tessellate/ai/composer_voice.py:496 |
 | `_this_week` | src/tessellate/ai/composer_voice.py:473 |
@@ -19429,11 +19431,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_word_pattern_group` | src/tessellate/ai/composer_voice.py:513 |
 | `asks` | src/tessellate/ai/composer_voice.py:813 |
 | `lead` | src/tessellate/ai/composer_voice.py:295 |
-| `one_line` | src/tessellate/ai/composer_voice.py:825 |
+| `one_line` | src/tessellate/ai/composer_voice.py:856 |
 | `remarks` | src/tessellate/ai/composer_voice.py:585 |
 | `span_review` | src/tessellate/ai/composer_voice.py:711 |
-| `suggested_searches` | src/tessellate/ai/composer_voice.py:904 |
-| `title_for` | src/tessellate/ai/composer_voice.py:876 |
+| `suggested_searches` | src/tessellate/ai/composer_voice.py:916 |
+| `title_for` | src/tessellate/ai/composer_voice.py:888 |
 | `today_line` | src/tessellate/ai/composer_voice.py:629 |
 | `week_review` | src/tessellate/ai/composer_voice.py:697 |
 

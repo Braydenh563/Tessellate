@@ -7,7 +7,6 @@
  "src/tessellate/ai/composer_dialogue.py::Dialogue.record": 16,
  "src/tessellate/ai/composer_read.py::_read_note_fresh": 18,
  "src/tessellate/ai/composer_select.py::select": 18,
- "src/tessellate/ai/composer_voice.py::one_line": 23,
  "src/tessellate/ai/composer_voice.py::suggested_searches": 19,
  "src/tessellate/ai/docreader.py::_read_and_store": 19,
  "src/tessellate/ai/entities.py::undo_merge": 21,
