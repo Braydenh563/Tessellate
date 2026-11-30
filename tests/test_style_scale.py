@@ -976,8 +976,9 @@ def test_no_new_literal_layer():
 #: Outer, blurred shadows written by hand instead of `--shadow-sm`, `--shadow-md`
 #: (`--glass-shadow`) or `--shadow-lg`. Inset edges and spread-only rings are
 #: not elevation and are not counted. 19 when Brief 57 measured, 7 after the
-#: 13a shadow pass (the hairline and accent-glow tokens); may only fall.
-DROP_SHADOWS_LEFT = 7
+#: 13a shadow pass (the hairline and accent-glow tokens), 6 when the lightbox took
+#: --shadow-lg (L-ui-modernisation-27); may only fall.
+DROP_SHADOWS_LEFT = 6
 _SHADOW_LEN = r"(?:-?\d*\.?\d+(?:px|rem|em)?|var\(--[\w-]+\)|calc\((?:[^()]|\([^()]*\))*\))"
 
 
