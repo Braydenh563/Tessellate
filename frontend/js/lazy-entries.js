@@ -87,6 +87,7 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-bar.js", //: After whiteboard.js: the selection bar and context strip; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-commands.js",
     "/js/whiteboard-library.js",
+    "/js/whiteboard-library-layers.js", //: The layers panel, out of whiteboard-library.js (L-world-class-914 size cap), sharing `WbLibraryKit`.
     //: The New board dialog and every template's picture (INBOX 715).
     "/js/whiteboard-templates.js",
     "/js/whiteboard-format.js",

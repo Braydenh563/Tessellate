@@ -114,6 +114,7 @@ MOVED_OUT = {
     "graph.js": ("graph-layout.js", "graph-trace.js", "graph-render.js", "graph-popup.js", "graph-popup-more.js", "graph-minimap.js"),
     "atlas.js": ("atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js"),
     "tour.js": ("tour-sections.js",),
+    "whiteboard-library.js": ("whiteboard-library-layers.js",),
     "meetings.js": ("meetings-recordings.js", "meetings-recordings-more.js"),
     "whiteboard-format.js": ("whiteboard-format-table.js", "whiteboard-format-colour.js", "whiteboard-format-colour-menu.js", "whiteboard-format-panels.js"),
     "whiteboard-pan.js": ("whiteboard-pan-more.js",),

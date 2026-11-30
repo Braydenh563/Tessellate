@@ -4314,7 +4314,7 @@ def test_sidebar_drags_reach_the_delete_target() -> None:
     step); a tile through `wbLibDelete` (its toast and Undo); built-in tiles offer nothing; the canvas's library drop
     ignores a drop on the target. Measured: scratchpad/ui-sweeps/wbtrash660.js, 55/55 with the board and map."""
     wb = frontend_text("whiteboard.js")
-    lib = (ROOT / "frontend" / "js" / "whiteboard-library.js").read_text(encoding="utf-8")
+    lib = frontend_text("whiteboard-library.js")
     lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     target = wb[wb.index("function wbTrashTarget(") :]
     target = target[: target.index("\n}\n")]

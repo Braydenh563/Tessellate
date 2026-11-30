@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9341, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 517.
+Counts: frontend functions 9341, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 518.
 
 ## Frontend functions (9341)
 
@@ -106,18 +106,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:355 |
-| `charactersLost` | frontend/js/lazy-entries.js:364 |
-| `emblemHead` | frontend/js/lazy-entries.js:372 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:401 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:434 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:395 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:422 |
-| `onDomReady` | frontend/js/lazy-entries.js:445 |
-| `plainHead` | frontend/js/lazy-entries.js:378 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:386 |
-| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:457 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:481 |
+| `afterCharacters` | frontend/js/lazy-entries.js:356 |
+| `charactersLost` | frontend/js/lazy-entries.js:365 |
+| `emblemHead` | frontend/js/lazy-entries.js:373 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:402 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:435 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:396 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:423 |
+| `onDomReady` | frontend/js/lazy-entries.js:446 |
+| `plainHead` | frontend/js/lazy-entries.js:379 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:387 |
+| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:458 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:482 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -10520,6 +10520,37 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `lmSettleNow` | frontend/js/whiteboard-layouts-more.js:622 |
 | `lmStackColumn` | frontend/js/whiteboard-layouts-more.js:569 |
 
+### frontend/js/whiteboard-library-layers.js (26)
+
+| Name | File:line |
+|---|---|
+| `wbKeepOwnLayer` | frontend/js/whiteboard-library-layers.js:214 |
+| `wbLayerButton` | frontend/js/whiteboard-library-layers.js:100 |
+| `wbLayerEntry` | frontend/js/whiteboard-library-layers.js:450 |
+| `wbLayerEntryByKey` | frontend/js/whiteboard-library-layers.js:30 |
+| `wbLayerFocus` | frontend/js/whiteboard-library-layers.js:456 |
+| `wbLayerIcon` | frontend/js/whiteboard-library-layers.js:439 |
+| `wbLayerName` | frontend/js/whiteboard-library-layers.js:21 |
+| `wbLayerOwning` | frontend/js/whiteboard-library-layers.js:132 |
+| `wbLayerRename` | frontend/js/whiteboard-library-layers.js:527 |
+| `wbLayerRestack` | frontend/js/whiteboard-library-layers.js:555 |
+| `wbLayerRows` | frontend/js/whiteboard-library-layers.js:36 |
+| `wbLayerSaysOwner` | frontend/js/whiteboard-library-layers.js:137 |
+| `wbLayerSelect` | frontend/js/whiteboard-library-layers.js:464 |
+| `wbLayerToggleHidden` | frontend/js/whiteboard-library-layers.js:495 |
+| `wbLayerToggleLock` | frontend/js/whiteboard-library-layers.js:512 |
+| `wbLayersSelectedHead` | frontend/js/whiteboard-library-layers.js:432 |
+| `wbMoveSelectionToLayer` | frontend/js/whiteboard-library-layers.js:165 |
+| `wbNamedLayerItems` | frontend/js/whiteboard-library-layers.js:238 |
+| `wbNamedLayerMenu` | frontend/js/whiteboard-library-layers.js:246 |
+| `wbNamedLayerOf` | frontend/js/whiteboard-library-layers.js:122 |
+| `wbNamedLayerSet` | frontend/js/whiteboard-library-layers.js:234 |
+| `wbNewNamedLayer` | frontend/js/whiteboard-library-layers.js:200 |
+| `wbRenderLayers` | frontend/js/whiteboard-library-layers.js:335 |
+| `wbRenderNamedLayers` | frontend/js/whiteboard-library-layers.js:276 |
+| `wbSaveNamedLayers` | frontend/js/whiteboard-library-layers.js:142 |
+| `wbSetCurrentLayer` | frontend/js/whiteboard-library-layers.js:228 |
+
 ### frontend/js/whiteboard-library-more.js (17)
 
 | Name | File:line |
@@ -10542,102 +10573,76 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `startEntries` | frontend/js/whiteboard-library-more.js:92 |
 | `wordForms` | frontend/js/whiteboard-library-more.js:50 |
 
-### frontend/js/whiteboard-library.js (92)
+### frontend/js/whiteboard-library.js (66)
 
 | Name | File:line |
 |---|---|
-| `wbCloseSidebar` | frontend/js/whiteboard-library.js:119 |
-| `wbKeepOwnLayer` | frontend/js/whiteboard-library.js:1891 |
-| `wbLayerButton` | frontend/js/whiteboard-library.js:1777 |
-| `wbLayerEntry` | frontend/js/whiteboard-library.js:2127 |
-| `wbLayerEntryByKey` | frontend/js/whiteboard-library.js:1707 |
-| `wbLayerFocus` | frontend/js/whiteboard-library.js:2133 |
-| `wbLayerIcon` | frontend/js/whiteboard-library.js:2116 |
-| `wbLayerName` | frontend/js/whiteboard-library.js:1698 |
-| `wbLayerOwning` | frontend/js/whiteboard-library.js:1809 |
-| `wbLayerRename` | frontend/js/whiteboard-library.js:2204 |
-| `wbLayerRestack` | frontend/js/whiteboard-library.js:2232 |
-| `wbLayerRows` | frontend/js/whiteboard-library.js:1713 |
-| `wbLayerSaysOwner` | frontend/js/whiteboard-library.js:1814 |
-| `wbLayerSelect` | frontend/js/whiteboard-library.js:2141 |
-| `wbLayerToggleHidden` | frontend/js/whiteboard-library.js:2172 |
-| `wbLayerToggleLock` | frontend/js/whiteboard-library.js:2189 |
-| `wbLayersSelectedHead` | frontend/js/whiteboard-library.js:2109 |
-| `wbLibAnnounceCount` | frontend/js/whiteboard-library.js:596 |
-| `wbLibApplyPalette` | frontend/js/whiteboard-library.js:880 |
-| `wbLibApplyStyle` | frontend/js/whiteboard-library.js:865 |
-| `wbLibBranchOf` | frontend/js/whiteboard-library.js:1261 |
-| `wbLibCentre` | frontend/js/whiteboard-library.js:633 |
-| `wbLibContentBox` | frontend/js/whiteboard-library.js:651 |
-| `wbLibCreate` | frontend/js/whiteboard-library.js:1134 |
-| `wbLibDelete` | frontend/js/whiteboard-library.js:1033 |
-| `wbLibDuplicate` | frontend/js/whiteboard-library.js:1010 |
-| `wbLibEmptyYours` | frontend/js/whiteboard-library.js:587 |
-| `wbLibEntries` | frontend/js/whiteboard-library.js:230 |
-| `wbLibExport` | frontend/js/whiteboard-library.js:1325 |
-| `wbLibFits` | frontend/js/whiteboard-library.js:305 |
-| `wbLibGrabPoint` | frontend/js/whiteboard-library.js:681 |
-| `wbLibGroup` | frontend/js/whiteboard-library.js:445 |
-| `wbLibIconEntry` | frontend/js/whiteboard-library.js:255 |
-| `wbLibImportFile` | frontend/js/whiteboard-library.js:1349 |
-| `wbLibInk` | frontend/js/whiteboard-library.js:622 |
-| `wbLibMenuItems` | frontend/js/whiteboard-library.js:915 |
-| `wbLibMove` | frontend/js/whiteboard-library.js:1024 |
-| `wbLibNewBoardFrom` | frontend/js/whiteboard-library.js:844 |
-| `wbLibNewLibrary` | frontend/js/whiteboard-library.js:1379 |
-| `wbLibOpenMenu` | frontend/js/whiteboard-library.js:960 |
-| `wbLibPairStep` | frontend/js/whiteboard-library.js:831 |
-| `wbLibPanelMenu` | frontend/js/whiteboard-library.js:1387 |
-| `wbLibPeekClose` | frontend/js/whiteboard-library.js:371 |
-| `wbLibPeekOpen` | frontend/js/whiteboard-library.js:378 |
-| `wbLibPeekSoon` | frontend/js/whiteboard-library.js:409 |
-| `wbLibPlace` | frontend/js/whiteboard-library.js:713 |
-| `wbLibRefBody` | frontend/js/whiteboard-library.js:703 |
-| `wbLibRename` | frontend/js/whiteboard-library.js:987 |
-| `wbLibReplace` | frontend/js/whiteboard-library.js:1049 |
-| `wbLibSelectionPayload` | frontend/js/whiteboard-library.js:1069 |
-| `wbLibSetActive` | frontend/js/whiteboard-library.js:602 |
-| `wbLibTags` | frontend/js/whiteboard-library.js:998 |
-| `wbLibThumb` | frontend/js/whiteboard-library.js:315 |
-| `wbLibTile` | frontend/js/whiteboard-library.js:415 |
-| `wbLibToggleFavourite` | frontend/js/whiteboard-library.js:967 |
-| `wbLibVisibleTiles` | frontend/js/whiteboard-library.js:616 |
-| `wbLoadIcons` | frontend/js/whiteboard-library.js:217 |
-| `wbLoadLibrary` | frontend/js/whiteboard-library.js:166 |
-| `wbLoadShapeSets` | frontend/js/whiteboard-library.js:203 |
-| `wbMoveSelectionToLayer` | frontend/js/whiteboard-library.js:1842 |
-| `wbNamedLayerItems` | frontend/js/whiteboard-library.js:1915 |
-| `wbNamedLayerMenu` | frontend/js/whiteboard-library.js:1923 |
-| `wbNamedLayerOf` | frontend/js/whiteboard-library.js:1799 |
-| `wbNamedLayerSet` | frontend/js/whiteboard-library.js:1911 |
-| `wbNewNamedLayer` | frontend/js/whiteboard-library.js:1877 |
-| `wbOpenSidebar` | frontend/js/whiteboard-library.js:67 |
-| `wbOpenStickerPicker` | frontend/js/whiteboard-library.js:294 |
-| `wbPageFocus` | frontend/js/whiteboard-library.js:2417 |
-| `wbPageGo` | frontend/js/whiteboard-library.js:2427 |
-| `wbPageMenu` | frontend/js/whiteboard-library.js:2482 |
-| `wbPageMove` | frontend/js/whiteboard-library.js:2439 |
-| `wbPagePresent` | frontend/js/whiteboard-library.js:2498 |
-| `wbPageRename` | frontend/js/whiteboard-library.js:2464 |
-| `wbPlaceSticker` | frontend/js/whiteboard-library.js:272 |
-| `wbRenderLayers` | frontend/js/whiteboard-library.js:2012 |
-| `wbRenderLibrary` | frontend/js/whiteboard-library.js:485 |
-| `wbRenderNamedLayers` | frontend/js/whiteboard-library.js:1953 |
-| `wbRenderPages` | frontend/js/whiteboard-library.js:2377 |
-| `wbRenderSideMap` | frontend/js/whiteboard-library.js:157 |
-| `wbSaveBoardAsTemplate` | frontend/js/whiteboard-library.js:1289 |
-| `wbSaveBranchToLibrary` | frontend/js/whiteboard-library.js:1275 |
-| `wbSaveNamedLayers` | frontend/js/whiteboard-library.js:1819 |
-| `wbSavePaletteToLibrary` | frontend/js/whiteboard-library.js:1219 |
-| `wbSavePresetToLibrary` | frontend/js/whiteboard-library.js:1239 |
-| `wbSaveSelectionToLibrary` | frontend/js/whiteboard-library.js:1157 |
-| `wbSaveShapeToLibrary` | frontend/js/whiteboard-library.js:1171 |
-| `wbSaveSideState` | frontend/js/whiteboard-library.js:57 |
-| `wbSaveStyleToLibrary` | frontend/js/whiteboard-library.js:1197 |
-| `wbSetCurrentLayer` | frontend/js/whiteboard-library.js:1905 |
-| `wbSideRefreshSoon` | frontend/js/whiteboard-library.js:2596 |
-| `wbSideState` | frontend/js/whiteboard-library.js:52 |
-| `wbSyncSidebarKind` | frontend/js/whiteboard-library.js:138 |
+| `wbCloseSidebar` | frontend/js/whiteboard-library.js:121 |
+| `wbLibAnnounceCount` | frontend/js/whiteboard-library.js:598 |
+| `wbLibApplyPalette` | frontend/js/whiteboard-library.js:882 |
+| `wbLibApplyStyle` | frontend/js/whiteboard-library.js:867 |
+| `wbLibBranchOf` | frontend/js/whiteboard-library.js:1263 |
+| `wbLibCentre` | frontend/js/whiteboard-library.js:635 |
+| `wbLibContentBox` | frontend/js/whiteboard-library.js:653 |
+| `wbLibCreate` | frontend/js/whiteboard-library.js:1136 |
+| `wbLibDelete` | frontend/js/whiteboard-library.js:1035 |
+| `wbLibDuplicate` | frontend/js/whiteboard-library.js:1012 |
+| `wbLibEmptyYours` | frontend/js/whiteboard-library.js:589 |
+| `wbLibEntries` | frontend/js/whiteboard-library.js:232 |
+| `wbLibExport` | frontend/js/whiteboard-library.js:1327 |
+| `wbLibFits` | frontend/js/whiteboard-library.js:307 |
+| `wbLibGrabPoint` | frontend/js/whiteboard-library.js:683 |
+| `wbLibGroup` | frontend/js/whiteboard-library.js:447 |
+| `wbLibIconEntry` | frontend/js/whiteboard-library.js:257 |
+| `wbLibImportFile` | frontend/js/whiteboard-library.js:1351 |
+| `wbLibInk` | frontend/js/whiteboard-library.js:624 |
+| `wbLibMenuItems` | frontend/js/whiteboard-library.js:917 |
+| `wbLibMove` | frontend/js/whiteboard-library.js:1026 |
+| `wbLibNewBoardFrom` | frontend/js/whiteboard-library.js:846 |
+| `wbLibNewLibrary` | frontend/js/whiteboard-library.js:1381 |
+| `wbLibOpenMenu` | frontend/js/whiteboard-library.js:962 |
+| `wbLibPairStep` | frontend/js/whiteboard-library.js:833 |
+| `wbLibPanelMenu` | frontend/js/whiteboard-library.js:1389 |
+| `wbLibPeekClose` | frontend/js/whiteboard-library.js:373 |
+| `wbLibPeekOpen` | frontend/js/whiteboard-library.js:380 |
+| `wbLibPeekSoon` | frontend/js/whiteboard-library.js:411 |
+| `wbLibPlace` | frontend/js/whiteboard-library.js:715 |
+| `wbLibRefBody` | frontend/js/whiteboard-library.js:705 |
+| `wbLibRename` | frontend/js/whiteboard-library.js:989 |
+| `wbLibReplace` | frontend/js/whiteboard-library.js:1051 |
+| `wbLibSelectionPayload` | frontend/js/whiteboard-library.js:1071 |
+| `wbLibSetActive` | frontend/js/whiteboard-library.js:604 |
+| `wbLibTags` | frontend/js/whiteboard-library.js:1000 |
+| `wbLibThumb` | frontend/js/whiteboard-library.js:317 |
+| `wbLibTile` | frontend/js/whiteboard-library.js:417 |
+| `wbLibToggleFavourite` | frontend/js/whiteboard-library.js:969 |
+| `wbLibVisibleTiles` | frontend/js/whiteboard-library.js:618 |
+| `wbLoadIcons` | frontend/js/whiteboard-library.js:219 |
+| `wbLoadLibrary` | frontend/js/whiteboard-library.js:168 |
+| `wbLoadShapeSets` | frontend/js/whiteboard-library.js:205 |
+| `wbOpenSidebar` | frontend/js/whiteboard-library.js:69 |
+| `wbOpenStickerPicker` | frontend/js/whiteboard-library.js:296 |
+| `wbPageFocus` | frontend/js/whiteboard-library.js:1737 |
+| `wbPageGo` | frontend/js/whiteboard-library.js:1747 |
+| `wbPageMenu` | frontend/js/whiteboard-library.js:1802 |
+| `wbPageMove` | frontend/js/whiteboard-library.js:1759 |
+| `wbPagePresent` | frontend/js/whiteboard-library.js:1818 |
+| `wbPageRename` | frontend/js/whiteboard-library.js:1784 |
+| `wbPlaceSticker` | frontend/js/whiteboard-library.js:274 |
+| `wbRenderLibrary` | frontend/js/whiteboard-library.js:487 |
+| `wbRenderPages` | frontend/js/whiteboard-library.js:1697 |
+| `wbRenderSideMap` | frontend/js/whiteboard-library.js:159 |
+| `wbSaveBoardAsTemplate` | frontend/js/whiteboard-library.js:1291 |
+| `wbSaveBranchToLibrary` | frontend/js/whiteboard-library.js:1277 |
+| `wbSavePaletteToLibrary` | frontend/js/whiteboard-library.js:1221 |
+| `wbSavePresetToLibrary` | frontend/js/whiteboard-library.js:1241 |
+| `wbSaveSelectionToLibrary` | frontend/js/whiteboard-library.js:1159 |
+| `wbSaveShapeToLibrary` | frontend/js/whiteboard-library.js:1173 |
+| `wbSaveSideState` | frontend/js/whiteboard-library.js:59 |
+| `wbSaveStyleToLibrary` | frontend/js/whiteboard-library.js:1199 |
+| `wbSideRefreshSoon` | frontend/js/whiteboard-library.js:1916 |
+| `wbSideState` | frontend/js/whiteboard-library.js:54 |
+| `wbSyncSidebarKind` | frontend/js/whiteboard-library.js:140 |
 
 ### frontend/js/whiteboard-link-edge.js (18)
 
