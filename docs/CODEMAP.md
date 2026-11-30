@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9341, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12709, test files 3443, tests 25928, plan headings 697, app scripts 42, boot scripts 58, script files 510.
+Counts: frontend functions 9341, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12710, test files 3443, tests 25928, plan headings 697, app scripts 42, boot scripts 58, script files 510.
 
 ## Frontend functions (9341)
 
@@ -15900,7 +15900,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/recordings/{recording_id}/transcript` | GET | `read_transcript` | src/tessellate/api/routes_recordings.py:598 |
 | `/recordings/{recording_id}/transcript.srt` | GET | `transcript_srt` | src/tessellate/api/routes_recordings.py:725 |
 | `/recordings/{recording_id}/transcript.vtt` | GET | `transcript_vtt` | src/tessellate/api/routes_recordings.py:730 |
-| `/recordings/{recording_id}/trim` | POST | `trim_recording` | src/tessellate/api/routes_recordings.py:261 |
+| `/recordings/{recording_id}/trim` | POST | `trim_recording` | src/tessellate/api/routes_recordings.py:262 |
 | `/recover` | POST | `recover` | src/tessellate/api/routes_auth_recovery.py:325 |
 | `/recovery-key` | POST | `make_recovery_key` | src/tessellate/api/routes_auth_recovery.py:248 |
 | `/recovery-key/save` | POST | `save_recovery_key` | src/tessellate/api/routes_auth_recovery.py:295 |
@@ -16194,7 +16194,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12709)
+## Backend modules (12710)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26549,7 +26549,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `purge_binned_reading` | src/tessellate/api/routes_reading_bin.py:88 |
 | `restore_binned_reading` | src/tessellate/api/routes_reading_bin.py:70 |
 
-### src/tessellate/api/routes_recordings.py (47)
+### src/tessellate/api/routes_recordings.py (48)
 
 | Name | File:line |
 |---|---|
@@ -26561,7 +26561,6 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `RunFailed` | src/tessellate/api/routes_recordings.py:492 |
 | `_acting_for` | src/tessellate/api/routes_recordings.py:400 |
 | `_append` | src/tessellate/api/routes_recordings.py:168 |
-| `_cut_take` | src/tessellate/api/routes_recordings.py:232 |
 | `_get` | src/tessellate/api/routes_recordings.py:85 |
 | `_keep_segments` | src/tessellate/api/routes_recordings.py:537 |
 | `_keep_voice_labels` | src/tessellate/api/routes_recordings.py:666 |
@@ -26574,9 +26573,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_record_failure` | src/tessellate/api/routes_recordings.py:514 |
 | `_segments_of` | src/tessellate/api/routes_recordings.py:590 |
 | `_sentence` | src/tessellate/api/routes_recordings.py:500 |
-| `_store_cut` | src/tessellate/api/routes_recordings.py:247 |
 | `_subtitles` | src/tessellate/api/routes_recordings.py:713 |
 | `_transcribe_in_background` | src/tessellate/api/routes_recordings.py:453 |
+| `_trim_into` | src/tessellate/api/routes_recordings.py:232 |
+| `_trim_plain` | src/tessellate/api/routes_recordings.py:256 |
+| `_trim_sealed` | src/tessellate/api/routes_recordings.py:249 |
 | `_voice_labelled` | src/tessellate/api/routes_recordings.py:523 |
 | `_writable` | src/tessellate/api/routes_recordings.py:98 |
 | `append_chunk` | src/tessellate/api/routes_recordings.py:180 |
@@ -26598,7 +26599,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `transcribe_recording` | src/tessellate/api/routes_recordings.py:360 |
 | `transcript_srt` | src/tessellate/api/routes_recordings.py:726 |
 | `transcript_vtt` | src/tessellate/api/routes_recordings.py:731 |
-| `trim_recording` | src/tessellate/api/routes_recordings.py:262 |
+| `trim_recording` | src/tessellate/api/routes_recordings.py:263 |
 | `update_recording` | src/tessellate/api/routes_recordings.py:317 |
 
 ### src/tessellate/api/routes_relations.py (6)

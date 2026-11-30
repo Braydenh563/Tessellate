@@ -229,33 +229,34 @@ def finish_recording(
     return recordings.as_dict(row)
 
 
-def _cut_take(path: Path, start_ms: int, end_ms: int) -> tuple[bytes, bytes]:
-    """(sealed cut, plain cut), one of them empty. A sealed take is cut through
-    its plain view, a plain take from its path. Two names, not one: the
-    decrypted cut has no path to the plain write in `sealed_files.append`."""
+def _trim_into(source: Path, target: Path, start_ms: int, end_ms: int, *, sealed: bool) -> int:
+    """Cut `source` from `start_ms` to `end_ms` into the new file `target`; its size.
+    A sealed take and a plain one go through separate functions that each cut
+    and write: the audio decrypted from a sealed take is written only sealed
+    (whatever the space wants), and never shares a value with the plain write."""
     try:
-        if sealed_files.is_sealed(path):
-            with sealed_files.opened(path) as audio:
-                return trim_audio.cut(audio, start_ms, end_ms), b""
-        return b"", trim_audio.cut(path, start_ms, end_ms)
-    except sealed_files.SealedError as exc:
-        raise sealed_http(exc) from exc
-    except trim_audio.TrimError as exc:
-        raise HTTPException(status_code=503, detail=exc.sentence) from exc
-
-
-def _store_cut(target: Path, sealed_cut: bytes, plain_cut: bytes, *, sealed: bool) -> None:
-    """A cut of a sealed take is written sealed whatever the space wants, so
-    decrypted audio is never plain on disk; a plain take's cut as the space wants."""
-    try:
-        if sealed_cut:
-            sealed_files.write_new_sealed(target, sealed_cut)
-        else:
-            sealed_files.append(target, plain_cut, sealed=sealed)
+        if sealed_files.is_sealed(source):
+            return _trim_sealed(source, target, start_ms, end_ms)
+        return _trim_plain(source, target, start_ms, end_ms, sealed=sealed)
     except sealed_files.SealedError as exc:
         raise sealed_http(exc) from exc
     except sealed_files.LooksSealed as exc:
         raise HTTPException(status_code=415, detail=sealed_files.LOOKS_SEALED_DETAIL) from exc
+    except trim_audio.TrimError as exc:
+        raise HTTPException(status_code=503, detail=exc.sentence) from exc
+
+
+def _trim_sealed(source: Path, target: Path, start_ms: int, end_ms: int) -> int:
+    with sealed_files.opened(source) as audio:
+        wav = trim_audio.cut(audio, start_ms, end_ms)
+    sealed_files.write_new_sealed(target, wav)
+    return len(wav)
+
+
+def _trim_plain(source: Path, target: Path, start_ms: int, end_ms: int, *, sealed: bool) -> int:
+    wav = trim_audio.cut(source, start_ms, end_ms)
+    sealed_files.append(target, wav, sealed=sealed)
+    return len(wav)
 
 
 @router.post("/recordings/{recording_id}/trim", status_code=201)
@@ -271,7 +272,6 @@ def trim_recording(recording_id: int, body: RecordingTrim, session: Session = De
     end = min(body.end_ms, row.duration_ms) if row.duration_ms else body.end_ms
     if end <= body.start_ms:
         raise HTTPException(status_code=422, detail="The end must come after the start.")
-    sealed_cut, plain_cut = _cut_take(path, body.start_ms, end)
     span = row.duration_ms or end
     bars = json.loads(row.peaks or "[]")
     kept_marks = [
@@ -289,12 +289,12 @@ def trim_recording(recording_id: int, body: RecordingTrim, session: Session = De
         source_id=row.id,
         derived="trim",
         state="saved",
-        size_bytes=len(sealed_cut) + len(plain_cut),
+        size_bytes=0,
         duration_ms=end - body.start_ms,
         peaks=recordings.clean_peaks(bars[int(body.start_ms / span * len(bars)) : -(-end * len(bars) // span)]),
     )
     made.markers = recordings.clean_markers(kept_marks, made.duration_ms)
-    _store_cut(recordings.path_of(made), sealed_cut, plain_cut, sealed=sealed_files.wanted(session, row.workspace_id))
+    made.size_bytes = _trim_into(path, recordings.path_of(made), body.start_ms, end, sealed=sealed_files.wanted(session, row.workspace_id))
     try:
         recordings_repo.add(session, made)
         log_action(session, "created", "recording", made.id, detail="trim")
