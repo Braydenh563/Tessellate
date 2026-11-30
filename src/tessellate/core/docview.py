@@ -269,12 +269,8 @@ class _HtmlToMarkdown(HTMLParser):
             self._break(2)
         elif tag == "li":
             self._break(1)
-        elif tag in {"strong", "b"}:
-            self.out.append("**")
-        elif tag in {"em", "i"}:
-            self.out.append("*")
-        elif tag == "code":
-            self.out.append("`")
+        elif tag in self._MARKS:
+            self.out.append(self._MARKS[tag])
         elif tag == "a" and self._href:
             #: An empty link text would render as `[](url)`, which is a
             #: markdown reader showing nothing you can click.

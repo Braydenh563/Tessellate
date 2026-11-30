@@ -242,8 +242,8 @@ def trim_recording(recording_id: int, body: RecordingTrim, session: Session = De
     if end <= body.start_ms:
         raise HTTPException(status_code=422, detail="The end must come after the start.")
     try:
-        with sealed_files.readable(path) as audio:
-            wav = trim_audio.cut(Path(audio), body.start_ms, end)
+        with sealed_files.opened(path) as audio:
+            wav = trim_audio.cut(audio, body.start_ms, end)
     except sealed_files.SealedError as exc:
         raise sealed_http(exc) from exc
     except trim_audio.TrimError as exc:

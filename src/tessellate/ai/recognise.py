@@ -1395,6 +1395,23 @@ def _every_rule(other: str | None, count: str | None, unit: str, monthday: str |
     return rule, words + unit + ("s" if interval > 1 and not other else "")
 
 
+def _adverb_rule(adverb: str) -> list[str]:
+    """The rule for "daily", "nightly", "weekly", "fortnightly", "monthly", "yearly", "annually"."""
+    freq = {"daily": "DAILY", "nightly": "DAILY", "weekly": "WEEKLY", "fortnightly": "WEEKLY", "monthly": "MONTHLY",
+            "yearly": "YEARLY", "annually": "YEARLY"}[adverb]
+    rule = [f"FREQ={freq}"] + (["INTERVAL=2"] if adverb == "fortnightly" else [])
+    return rule + (["BYHOUR=20", "BYMINUTE=0"] if adverb == "nightly" else [])
+
+
+def _plural_day_rule(name: str) -> tuple[list[str], str]:
+    """The rule and words for "fridays", "weekdays", "weekends"."""
+    if name in ("weekdays", "weekends"):
+        rule = ["FREQ=WEEKLY", "BYDAY=" + ("MO,TU,WE,TH,FR" if name == "weekdays" else "SA,SU")]
+    else:
+        rule = ["FREQ=WEEKLY", f"BYDAY={_WEEKDAY_CODES[_WEEKDAYS[name[:-1]]]}"]
+    return rule, "every " + name[:-1]
+
+
 def _recurrence_cands(low: str) -> list[tuple]:
     out = []
 
@@ -1414,18 +1431,9 @@ def _recurrence_cands(low: str) -> list[tuple]:
     #: "weekly review every friday": with an "every ..." said, "weekly" is
     #: the thing's name, not a second repeat (Brief 66's sweep).
     for found in () if out else _rx("adverb").finditer(low):
-        freq = {"daily": "DAILY", "nightly": "DAILY", "weekly": "WEEKLY", "fortnightly": "WEEKLY", "monthly": "MONTHLY",
-                "yearly": "YEARLY", "annually": "YEARLY"}[found.group(1)]
-        rule = [f"FREQ={freq}"] + (["INTERVAL=2"] if found.group(1) == "fortnightly" else [])
-        rule += ["BYHOUR=20", "BYMINUTE=0"] if found.group(1) == "nightly" else []
-        add(found.start(), found.end(), rule, found.group(1))
+        add(found.start(), found.end(), _adverb_rule(found.group(1)), found.group(1))
     for found in _rx("plural_day").finditer(low):
-        name = found.group(1)
-        if name in ("weekdays", "weekends"):
-            rule = ["FREQ=WEEKLY", "BYDAY=" + ("MO,TU,WE,TH,FR" if name == "weekdays" else "SA,SU")]
-        else:
-            rule = ["FREQ=WEEKLY", f"BYDAY={_WEEKDAY_CODES[_WEEKDAYS[name[:-1]]]}"]
-        add(found.start(), found.end(), rule, "every " + name[:-1])
+        add(found.start(), found.end(), *_plural_day_rule(found.group(1)))
     _nth_weekday_cands(low, add)
     return out
 

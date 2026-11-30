@@ -591,6 +591,8 @@ HELP_TOPICS: list[dict] = [
             "hosted model",
             "cloud model",
             "gemini",
+            "pick the model by task",
+            "model by task",
         ),
         "body": (
             "Connect a model in Settings, Models, which picks the chat model and an optional smaller "
@@ -609,7 +611,11 @@ HELP_TOPICS: list[dict] = [
             "again; "
             "Atlas still answers from your notes without a model. Until one "
             "is connected, the top of that page says so: its built-in composer, "
-            "no AI."
+            "no AI. Pick the model by task, off by default, lets the utility "
+            "model answer short simple questions in Chat and Ask while the chat "
+            "model keeps the long or involved ones; it needs two or more chat "
+            "models installed, and a model you pick for a feature or with "
+            "Regenerate with always wins."
         ),
         "badge": {"label": "Models", "section": "models"},
     },

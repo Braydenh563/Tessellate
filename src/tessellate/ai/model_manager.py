@@ -1224,16 +1224,19 @@ _NOT_CHAT = ("ocr", "embed", "vl", "vision", "llava", "moondream", "minicpm-v", 
 _CHOOSE_MAX_BYTES = 10 * 1024**3
 
 
+def is_chat_capable(name: str) -> bool:
+    """Whether an installed model's name reads as a general chat model (not
+    OCR, embeddings or a pictures-only model)."""
+    words = set(re.split(r"[^a-z0-9.]+", name.lower()))
+    return not any(word in words or name.lower().startswith(word) for word in _NOT_CHAT)
+
+
 def choose_installed_chat_model(installed: list[dict]) -> str | None:
     """The chat model to use when the stored one is not installed (the owner,
     2026-10-07: "the app should detect and smart choose the available models
     if the user has one or more on first launch"): the largest general chat
     model up to 10 GB on disk, else None."""
-    def is_chat(name: str) -> bool:
-        words = set(re.split(r"[^a-z0-9.]+", name.lower()))
-        return not any(word in words or name.lower().startswith(word) for word in _NOT_CHAT)
-
-    fits = [m for m in installed if m.get("name") and is_chat(m["name"]) and int(m.get("size") or 0) <= _CHOOSE_MAX_BYTES]
+    fits = [m for m in installed if m.get("name") and is_chat_capable(m["name"]) and int(m.get("size") or 0) <= _CHOOSE_MAX_BYTES]
     if not fits:
         return None
     return max(fits, key=lambda m: int(m.get("size") or 0))["name"]

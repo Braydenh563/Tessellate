@@ -482,9 +482,7 @@ class OpenAICompatClient(Provider):
             elif message.get("images"):
                 out.append(OpenAICompatClient._with_images(message))
             else:
-                out.append(
-                    {k: v for k, v in message.items() if k in ("role", "content", "name")}
-                )
+                out.append({k: v for k, v in message.items() if k in ("role", "content", "name")})
         return out
 
     @staticmethod

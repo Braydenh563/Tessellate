@@ -27,11 +27,15 @@ starts with the prefix is refused (`LooksSealed`), so a plain file is never
 mistaken for a sealed one. `seal` and `unseal` rewrite one in place (a temp
 file in the same folder, fsynced, then `os.replace`). A reader that needs a
 path (a PDF renderer, Whisper) gets one through `readable`, a private temp
-copy under `data_dir/tmp`, removed when it is done and swept at boot.
+copy under `data_dir/tmp`, removed when it is done and swept at boot. A reader that takes a file object
+(a trim through PyAV or `wave`) gets `opened` instead: a seekable plain view
+decrypted a frame at a time, so no plaintext copy is written (L-general-74).
 """
 
 from __future__ import annotations
 
+import bisect
+import io
 import logging
 import os
 import shutil
@@ -40,6 +44,7 @@ import tempfile
 import threading
 import time
 from collections.abc import Callable, Iterator
+from typing import BinaryIO
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -257,6 +262,93 @@ def _stream(path: Path, aead: AESGCM, fh, frames, start: int, end: int | None) -
                     plain = _open_frame(aead, fh, index, offset, length, False)
                 yield plain[max(0, start - at) : None if end is None else end - at + 1]
             at += size
+
+
+class _PlainView(io.RawIOBase):
+    """A seekable, read-only view of a sealed file's plain bytes (L-general-74).
+    It works from one snapshot of the frames, like `open_plain`, and keeps one
+    decrypted frame, so a reader that seeks (PyAV, `wave`) never needs the whole
+    file in memory or a plaintext copy on disk."""
+
+    def __init__(self, path: Path, fh, aead: AESGCM, frames: list[tuple[int, int, int]]) -> None:  # noqa: ANN001
+        super().__init__()
+        self._path, self._fh, self._aead, self._frames = path, fh, aead, frames
+        self._starts: list[int] = []
+        at = 0
+        for _i, _o, length in frames:
+            self._starts.append(at)
+            at += length - _TAG
+        self._size, self._at = at, 0
+        self._held: tuple[int, bytes] | None = None
+
+    def readable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return True
+
+    def tell(self) -> int:
+        return self._at
+
+    def seek(self, offset: int, whence: int = os.SEEK_SET) -> int:
+        base = {os.SEEK_SET: 0, os.SEEK_CUR: self._at, os.SEEK_END: self._size}[whence]
+        self._at = max(0, base + offset)
+        return self._at
+
+    def _frame(self, n: int) -> bytes:
+        if self._held and self._held[0] == n:
+            return self._held[1]
+        frame = self._frames[n]
+        plain = (
+            _open_snapshot_last(self._path, self._aead, self._fh, frame)
+            if n == len(self._frames) - 1
+            else _open_frame(self._aead, self._fh, *frame, last=False)
+        )
+        self._held = (n, plain)
+        return plain
+
+    def readinto(self, buffer) -> int:  # noqa: ANN001
+        want = min(len(buffer), self._size - self._at)
+        if want <= 0:
+            return 0
+        n = bisect.bisect_right(self._starts, self._at) - 1
+        plain = self._frame(n)
+        chunk = plain[self._at - self._starts[n] :][:want]
+        buffer[: len(chunk)] = chunk
+        self._at += len(chunk)
+        return len(chunk)
+
+    def close(self) -> None:
+        if not self.closed:
+            self._fh.close()
+        super().close()
+
+
+@contextmanager
+def opened(path: Path) -> Iterator[BinaryIO]:
+    """The file's plain bytes as a seekable binary file: the file itself when
+    plain, else a view that decrypts a frame at a time. Unlike `readable`, no
+    plaintext copy is written, so a kill part way leaves nothing behind.
+    Use it for a reader that takes a file object (PyAV, `wave`)."""
+    path = Path(path)
+    if not is_sealed(path):
+        with open(path, "rb") as fh:
+            yield fh
+        return
+    aead = AESGCM(_key())
+    with _lock_for(path):
+        fh = open(path, "rb")  # noqa: SIM115  # closed by the view
+        try:
+            frames = _whole(fh)
+            _open_frame(aead, fh, *frames[-1], last=True)
+        except BaseException:
+            fh.close()
+            raise
+    view = _PlainView(path, fh, aead, frames)
+    try:
+        yield io.BufferedReader(view)
+    finally:
+        view.close()
 
 
 def read(path: Path) -> bytes:

@@ -882,7 +882,6 @@ function startApp() {
     // preferences arrived grew from the placeholder name; regrow it from the
     // real one. A no-op for every other style and when nothing changed.
     bgArtRefreshSeed();
-    
     // Always check battery efficient mode regardless of ui_state seeding
     const indicator = $("power-saver-indicator");
     indicator?.classList.toggle("hidden", !prefsCache?.battery_efficient_mode);
@@ -896,7 +895,6 @@ function startApp() {
     applyStatusBarSlots();
     applyStatusClock();
   });
-
   const entriesReady = step("load entries", loadEntries);
   onSurface("notes", () => { loadRecentQuestions(); loadAskHistoryBadge(); loadSuggestions(); loadMostUsed(); });
   const templatesReady = step("load templates", loadTemplates);
@@ -1569,7 +1567,7 @@ const LAZY_MODULES = {
     "/js/documents-print.js",
     "/js/documents-outline.js",
     "/js/documents-cm.js",
-    "/js/documents-cm-theme.js",
+    "/js/documents-cm-theme-rules.js", "/js/documents-cm-theme.js",
     "/js/documents-props.js",
     "/js/documents-mermaid.js",
     "/js/documents-math.js",
