@@ -28,7 +28,8 @@ from tessellate.api import paging
 from tessellate.api.downloads import attachment_headers, sealed_aware, sealed_http
 from tessellate.core import activity, deps, jobs, recordings, sealed_files, spacelock, transcript, vault
 from tessellate.core import recording_trim as trim_audio
-from tessellate.core.database import Recording, SealedWriteRefused, utcnow
+from tessellate.core.database import Recording, utcnow
+from tessellate.core.database_base import SealedWriteRefused
 from tessellate.core.deps import get_session
 from tessellate.entry import bin as other_bin
 from tessellate.entry import manager_text
@@ -228,6 +229,35 @@ def finish_recording(
     return recordings.as_dict(row)
 
 
+def _cut_take(path: Path, start_ms: int, end_ms: int) -> tuple[bytes, bytes]:
+    """(sealed cut, plain cut), one of them empty. A sealed take is cut through
+    its plain view, a plain take from its path. Two names, not one: the
+    decrypted cut has no path to the plain write in `sealed_files.append`."""
+    try:
+        if sealed_files.is_sealed(path):
+            with sealed_files.opened(path) as audio:
+                return trim_audio.cut(audio, start_ms, end_ms), b""
+        return b"", trim_audio.cut(path, start_ms, end_ms)
+    except sealed_files.SealedError as exc:
+        raise sealed_http(exc) from exc
+    except trim_audio.TrimError as exc:
+        raise HTTPException(status_code=503, detail=exc.sentence) from exc
+
+
+def _store_cut(target: Path, sealed_cut: bytes, plain_cut: bytes, *, sealed: bool) -> None:
+    """A cut of a sealed take is written sealed whatever the space wants, so
+    decrypted audio is never plain on disk; a plain take's cut as the space wants."""
+    try:
+        if sealed_cut:
+            sealed_files.write_new_sealed(target, sealed_cut)
+        else:
+            sealed_files.append(target, plain_cut, sealed=sealed)
+    except sealed_files.SealedError as exc:
+        raise sealed_http(exc) from exc
+    except sealed_files.LooksSealed as exc:
+        raise HTTPException(status_code=415, detail=sealed_files.LOOKS_SEALED_DETAIL) from exc
+
+
 @router.post("/recordings/{recording_id}/trim", status_code=201)
 def trim_recording(recording_id: int, body: RecordingTrim, session: Session = Depends(get_session)) -> dict:
     """The part from `start_ms` to `end_ms` as a new wav recording that points
@@ -241,20 +271,7 @@ def trim_recording(recording_id: int, body: RecordingTrim, session: Session = De
     end = min(body.end_ms, row.duration_ms) if row.duration_ms else body.end_ms
     if end <= body.start_ms:
         raise HTTPException(status_code=422, detail="The end must come after the start.")
-    #: A sealed take is cut through its plain view and the cut is written
-    #: sealed below; a plain take is cut from its path. Decrypted bytes never
-    #: reach the plain write in `sealed_files.append`.
-    from_sealed = sealed_files.is_sealed(path)
-    try:
-        if from_sealed:
-            with sealed_files.opened(path) as audio:
-                wav = trim_audio.cut(audio, body.start_ms, end)
-        else:
-            wav = trim_audio.cut(path, body.start_ms, end)
-    except sealed_files.SealedError as exc:
-        raise sealed_http(exc) from exc
-    except trim_audio.TrimError as exc:
-        raise HTTPException(status_code=503, detail=exc.sentence) from exc
+    sealed_cut, plain_cut = _cut_take(path, body.start_ms, end)
     span = row.duration_ms or end
     bars = json.loads(row.peaks or "[]")
     kept_marks = [
@@ -272,20 +289,12 @@ def trim_recording(recording_id: int, body: RecordingTrim, session: Session = De
         source_id=row.id,
         derived="trim",
         state="saved",
-        size_bytes=len(wav),
+        size_bytes=len(sealed_cut) + len(plain_cut),
         duration_ms=end - body.start_ms,
         peaks=recordings.clean_peaks(bars[int(body.start_ms / span * len(bars)) : -(-end * len(bars) // span)]),
     )
     made.markers = recordings.clean_markers(kept_marks, made.duration_ms)
-    try:
-        if from_sealed:
-            sealed_files.write_new_sealed(recordings.path_of(made), wav)
-        else:
-            sealed_files.append(recordings.path_of(made), wav, sealed=sealed_files.wanted(session, row.workspace_id))
-    except sealed_files.SealedError as exc:
-        raise sealed_http(exc) from exc
-    except sealed_files.LooksSealed as exc:
-        raise HTTPException(status_code=415, detail=sealed_files.LOOKS_SEALED_DETAIL) from exc
+    _store_cut(recordings.path_of(made), sealed_cut, plain_cut, sealed=sealed_files.wanted(session, row.workspace_id))
     try:
         recordings_repo.add(session, made)
         log_action(session, "created", "recording", made.id, detail="trim")

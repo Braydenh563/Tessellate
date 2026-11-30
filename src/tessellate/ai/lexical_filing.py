@@ -943,7 +943,7 @@ def personal_lexicon(session: Session) -> dict[str, dict[str, int]]:
     Tidy (`alias`). Stored where every correction is, in this notebook's log;
     nothing is learned from a filing nobody corrected."""
     from tessellate.ai import learning, taxonomy
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     newest = session.scalar(select(func.max(AuditLog.id)).where(AuditLog.action == "correction"))
     key = (str(session.get_bind().url), newest)

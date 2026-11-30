@@ -19,7 +19,6 @@ from tessellate.ai.composer_digest_sentences import (
 )
 
 
-
 #: A note's own plural "we" and "our": said by the writer, so kept as reported speech.
 _WE = lazy_compile(r"(?:we|we're|we've|we'd|we'll|our|us)\b", re.I)
 
@@ -160,29 +159,7 @@ def _backshift(said: str) -> str:
     return recogniser.as_of_then(said)
 
 
-_PINNED = lazy_compile(r" \(you pinned this as true, [^)]+\)")
-
-
-#: What a note's heading names, and how a paragraph opens on it (the owner,
-#: 2026-10-11: "In your first psych lecture you learned that ...").
-_HEARD = lazy_compile(r"\b(lecture|class|seminar|talk|tutorial|lesson|workshop|webinar|podcast|course)\b", re.I)
-
-
-_DID = lazy_compile(r"\b(lab|practical|session|workout|training|game|match|meeting|appointment|trip|visit|shift|run|ride|swim)\b", re.I)
-
-
-_PLANNED = lazy_compile(r"\b(plan|routine|schedule|goals?|budget|timetable|system)\b", re.I)
-
-
 _ORDINALS = ("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth")
-
-
-#: A note-to-self ("Read chapters 1 to 3 before next week"), said as the
-#: task the person set: what to do, and to what.
-_TASK = lazy_compile(r"^(read|watch|finish|review|revise|redo|practise|practice|learn|write|do|study|listen to)\s+(.+?)(\s+(?:before|by|until|for|on)\s+.+)?$", re.I)
-
-
-_DOING = lazy_compile(r"^(?:ask|call|email|text|book|buy|order|check|remember to|pay|send|bring|look up|try|go|get|sort|plan|start)\b", re.I)
 
 
 _PLACE_NOUN = lazy_compile(r"^(library|gym|pool|office|park|bus|train|cafe|range|studio|lab|track|beach)\b", re.I)

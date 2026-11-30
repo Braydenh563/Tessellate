@@ -18,7 +18,6 @@ from tessellate.ai.composer_digest_lines import (
     _CJK_ENDS, _CJK_STOP, _DAY_NAME, _WEEKDAYS, _WEEKDAY_WORDS, _topic,
 )
 from tessellate.ai.composer_digest_offers import (  # noqa: F401  (re-exported: callers and tests read them here)
-    _PLACE,
     _REVIEWED,
     _REVIEW_VERB,
     _TO_TRY,

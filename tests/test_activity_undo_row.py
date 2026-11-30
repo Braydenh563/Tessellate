@@ -16,7 +16,7 @@ import subprocess
 import pytest
 
 from tessellate.core import events
-from tessellate.core.database import AuditLog
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
 from tests._app_js import frontend_text
 

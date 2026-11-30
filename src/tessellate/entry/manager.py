@@ -1269,7 +1269,7 @@ def document_came_from_outside(session: Session, document_id: int) -> bool:
     """A document made by importing a file (the "imported" event its import
     logged), as opposed to one written here. Events are never deleted
     (`events.compact` strips payloads, not rows), so the answer lasts."""
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     return (
         session.scalar(

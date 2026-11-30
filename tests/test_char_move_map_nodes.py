@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from tessellate.core import deps
-from tessellate.core.database import AuditLog
+from tessellate.core.database_models_more import AuditLog
 
 
 @pytest.fixture()

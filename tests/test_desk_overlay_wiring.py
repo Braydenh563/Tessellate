@@ -11,6 +11,7 @@ from types import SimpleNamespace
 import pytest
 
 from tessellate.core import desk_companion as dc
+from tessellate.core.desk_companion_screen import PANEL_GAP
 from tests.test_desk_companion import FakeWebview, FakeWindow, prefs  # noqa: F401
 
 
@@ -85,9 +86,9 @@ def over(prefs, monkeypatch):  # noqa: F811
 def test_panel_corner_is_left_of_the_figure_when_it_fits_else_right_and_always_inside():
     area = (0, 0, 1920, 1040)
     left = dc.panel_corner((1000, 800, 100, 120), (208, 160), area)
-    assert left == (1000 - dc.PANEL_GAP, 920)
+    assert left == (1000 - PANEL_GAP, 920)
     right = dc.panel_corner((20, 800, 100, 120), (208, 160), area)
-    assert right == (20 + 100 + dc.PANEL_GAP + 208, 920)
+    assert right == (20 + 100 + PANEL_GAP + 208, 920)
     low = dc.panel_corner((1000, 1000, 100, 120), (208, 160), area)
     assert low[1] == 1040 and low[0] - 208 >= 0
 
@@ -148,14 +149,14 @@ def test_the_panel_is_placed_in_logical_pixels_on_a_scaled_screen(over):
     over.set_main_hidden(True)
     FakeRunner.started[0].on_click("left", (1500, 1200, 300, 360), 192)
     assert over.pet_rect == (750, 600, 150, 180)
-    assert over.corner[0] == 750 - dc.PANEL_GAP
+    assert over.corner[0] == 750 - PANEL_GAP
 
 
 def test_the_page_asking_for_a_size_keeps_the_panel_beside_the_figure(over):
     over.set_main_hidden(True)
     FakeRunner.started[0].on_click("left", (1000, 800, 200, 240), 96)
     over.resize(320, 216)
-    assert over.corner == (1000 - dc.PANEL_GAP, 1040)
+    assert over.corner == (1000 - PANEL_GAP, 1040)
     assert dc.DeskApi(over).hide_panel() is True and not over.panel_shown
 
 

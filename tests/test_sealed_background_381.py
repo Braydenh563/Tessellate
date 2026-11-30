@@ -449,7 +449,7 @@ def test_a_sealed_write_refused_is_the_modules_own_sentence(signed_in, monkeypat
     """Finding 6: the database's "cannot be written while the vault is
     locked" never reaches the run's failure line."""
     from tessellate.api import routes_recordings
-    from tessellate.core.database import SealedWriteRefused
+    from tessellate.core.database_base import SealedWriteRefused
 
     client = signed_in
     _whisper(monkeypatch)

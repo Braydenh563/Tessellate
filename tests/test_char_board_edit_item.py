@@ -5,7 +5,8 @@ from __future__ import annotations
 import json
 
 from tessellate.ai import tools
-from tessellate.core.database import AuditLog, WhiteboardObject, WhiteboardSketch
+from tessellate.core.database import WhiteboardObject, WhiteboardSketch
+from tessellate.core.database_models_more import AuditLog
 
 RECT = "M 10 20 L 110 20 L 110 80 L 10 80 Z"
 

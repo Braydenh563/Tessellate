@@ -41,7 +41,7 @@ def _encrypt_history(session: Session, entry: Entry, key: bytes) -> None:
     sheet and a replay read through `_readable`, which decrypts either form.
     """
     from tessellate.core import crypto
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     for revision in session.scalars(select(EntryRevision).where(EntryRevision.entry_id == entry.id)):
         if not crypto.is_encrypted(revision.content):
@@ -106,7 +106,7 @@ def _unseal_link_reasons(session: Session, entry: Entry) -> None:
 
 def _rekey_audit_payloads(session: Session, swap) -> None:  # noqa: ANN001
     from tessellate.core import crypto
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     for row in session.scalars(select(AuditLog).where(AuditLog.payload.is_not(None))):
         payload = row.payload

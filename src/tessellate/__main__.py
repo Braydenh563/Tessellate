@@ -27,7 +27,6 @@ from tessellate.launcher_loading import (
     _recolour_loading_page,
 )
 from tessellate.launcher_relaunch import (  # noqa: F401  (re-exported: callers and tests read them here)
-    _BAT_FLAGS,
     _NOT_CARRIED,
     _app_icon_path,
     _launcher_argv,
@@ -45,7 +44,6 @@ from tessellate.launcher_relaunch import (  # noqa: F401  (re-exported: callers 
     restart_in_console_mode,
 )
 from tessellate.launcher_tools import (  # noqa: F401  (re-exported: callers and tests read them here)
-    _ancestor_console_hwnds,
     _apply_console_visibility,
     _bootloader_splash,
     _close_bootloader_splash,

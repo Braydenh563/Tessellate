@@ -9,7 +9,8 @@ from __future__ import annotations
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import AuditLog, Entry
+from tessellate.core.database import Entry
+from tessellate.core.database_models_more import AuditLog
 
 
 def events_page(session: Session, row_id: int | None, entity_type: str, limit: int) -> list[AuditLog]:

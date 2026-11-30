@@ -45,7 +45,6 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import private_turn
 from tessellate.core.database import (
-    AuditLog,
     Entry,
     EntryRevision,
     WhiteboardNode,
@@ -53,6 +52,7 @@ from tessellate.core.database import (
     WhiteboardSketch,
     utcnow,
 )
+from tessellate.core.database_models_more import AuditLog
 
 #: A person pressed something. The default, and the honest description of
 #: every row written before this module existed.

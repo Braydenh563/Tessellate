@@ -20,7 +20,8 @@ from tests._js_scope import unwrapped
 from sqlalchemy import select
 
 from tessellate.ai import facts, questions
-from tessellate.core.database import AuditLog, DerivedFact, Entry, EntryLink, utcnow
+from tessellate.core.database import DerivedFact, Entry, EntryLink, utcnow
+from tessellate.core.database_models_more import AuditLog
 import pytest
 from tests._clock import SUITE_NOW, pin_clock
 from tests._app_js import index_html_text

@@ -5,9 +5,6 @@ Moved out of `extras.py` whole (L-world-class-914, a pure move); `extras` import
 
 from __future__ import annotations
 
-from tessellate.core.extras_translate_data import (
-    TRANSLATE_PAIR_EXTRA,  # noqa: F401 (re-exported)
-)
 from tessellate.core import languagetool_files
 from tessellate.core.extra_downloads import Download
 from tessellate.core.extras_model import (  # noqa: F401  (re-exported: callers and tests read them here)
@@ -16,17 +13,24 @@ from tessellate.core.extras_model import (  # noqa: F401  (re-exported: callers 
     Extra,
     NATURAL_VOICE_VERSION,
     VAD_MODEL_VERSION,
-    _CAPTIONS_PLATFORMS,
-    _PIPER_VOICES,
-    _SILERO,
-    _SPELL_PACKS,
-    _VOICE_PLATFORMS,
     _spell_pack_extras,
     _translate_language_extras,
     _translate_megabytes,
     _translate_pair_downloads,
 )
 
+#: Where `pywhispercpp` 1.5.1 has a wheel (checked per platform, 2026-11-11):
+#: no macOS x86_64, Windows arm64 or musl Linux.
+_CAPTIONS_PLATFORMS = ("windows-x86_64", "linux-x86_64", "linux-aarch64", "macos-arm64")
+
+#: The wheels `piper-tts` 1.8.0 publishes (abi3: any CPython 3.9 or later).
+_VOICE_PLATFORMS = ("windows-x86_64", "linux-x86_64", "linux-aarch64", "macos-arm64", "macos-x86_64")
+
+#: The voice, from rhasspy/piper-voices at a commit (never `main`); both files are kept as named.
+_PIPER_VOICES = "https://huggingface.co/rhasspy/piper-voices/resolve/cf910fb59f1d79ab3b625a63993a108751c6c25d/"
+
+#: Silero VAD v5.1.2 at its commit (raw files keep a path, so no `main`).
+_SILERO = "https://raw.githubusercontent.com/snakers4/silero-vad/6478567951ae5c9979ad7b234185b5515f4be7a1/"
 
 
 #: The allowlist. Adding an entry here is the only way to make something

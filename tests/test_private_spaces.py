@@ -391,7 +391,8 @@ def test_a_reminder_from_a_private_space_fires_as_a_private_reminder(signed_in):
 
 
 def test_closing_the_vault_never_writes_a_sealed_row_in_the_clear(signed_in):
-    from tessellate.core.database import Document, SealedWriteRefused
+    from tessellate.core.database import Document
+    from tessellate.core.database_base import SealedWriteRefused
 
     client = signed_in
     space = _space(client)

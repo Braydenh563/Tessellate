@@ -796,7 +796,7 @@ def _event_mark(session: Session) -> int:
     """The newest event id before a run starts (0 for an empty log)."""
     from sqlalchemy import func, select
 
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     return int(session.scalar(select(func.max(AuditLog.id))) or 0)
 
@@ -811,7 +811,7 @@ def _undo_span(session: Session, mark: int) -> dict | None:
     span too; the plan the person confirms names every note it would touch."""
     from sqlalchemy import select
 
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     rows = session.execute(
         select(AuditLog.id, AuditLog.actor).where(

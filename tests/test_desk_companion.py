@@ -784,7 +784,8 @@ def test_the_overlay_page_reports_a_blur_and_asks_for_the_first_menu():
 
 def test_the_panels_near_edge_sits_within_the_gap_of_the_figures_drawn_box_on_both_sides() -> None:
     """INBOX 1663: placed from the figure's drawn alpha box (runner.drawn_rect), in physical pixels."""
-    from tessellate.core.desk_companion import PANEL_GAP, panel_placement
+    from tessellate.core.desk_companion import panel_placement
+    from tessellate.core.desk_companion_screen import PANEL_GAP
     from tessellate.core.overlay import sprites as sp
 
     spr = sp.SpriteSet("feminine")

@@ -56,6 +56,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 - Library: the Documents tab no longer asks for `/documents?limit=<function source>` (a 422): the row thumbnail helper took the scroll state's `page` key, now `thumb`. The Dashboard editing hint icons are back to the `.ph` optical size (12 to 13.8 px at a 12 px label).
 - CodeQL on PR 319: a trim of a sealed recording is written sealed (decrypted audio never reaches the plain write), two tests no longer read a file inside an assert, and two `except` blocks drop a stray `pass`.
+- Internal: CodeQL notes on PR 319: imports nothing used are dropped from the carved modules, `AuditLog` and `SealedWriteRefused` are imported from their own modules, and constants live in the module that reads them.
 - Internal: eight more exports that nothing called are dropped from four wrapped scripts; the global-name cap is 5,994, under the 6,000 target (L-world-class-921).
 - Internal: merge fixes after the closure wraps and the file carving (L-world-class-914, 921): tests that read moved code or the lazy tables follow the new files, the packaging smoke reads `lazy-entries.js`, the Dashboard editing hint draws its icons from CSS (boot elements back to 749), the JS size seed is re-keyed to the new files, and the script counts read 42.
 - Internal: `note-templates.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,007 to 6,002 (L-world-class-921).

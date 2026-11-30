@@ -44,7 +44,8 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.core import events
-from tessellate.core.database import AuditLog, Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
+from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
+from tessellate.core.database_models_more import AuditLog
 from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.core.deps import get_session
 

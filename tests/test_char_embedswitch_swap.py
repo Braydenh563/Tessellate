@@ -10,7 +10,8 @@ from sqlalchemy import select
 
 from tessellate.ai import embeddings
 from tessellate.core import deps, embedswitch
-from tessellate.core.database import AuditLog, EmbeddingRecord, Entry, StagedEmbedding, stamp
+from tessellate.core.database import EmbeddingRecord, Entry, StagedEmbedding, stamp
+from tessellate.core.database_models_more import AuditLog
 
 TARGET = "fake:new-model"
 

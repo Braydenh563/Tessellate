@@ -9,7 +9,8 @@ from __future__ import annotations
 import pytest
 from sqlalchemy import text
 
-from tessellate.core.database import AuditLog, Entry
+from tessellate.core.database import Entry
+from tessellate.core.database_models_more import AuditLog
 from tessellate.core.database_manager import DatabaseManager
 
 #: Child-table lookups a parent delete (or a note's own page) performs.
