@@ -15,11 +15,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 14 | 0 | 0 | 0 | 14 |
+| ui-modernisation | 0 | 13 | 0 | 0 | 0 | 13 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 170 | 54 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 184 | 57 | 0 | 70 | 371 |
+| all | 130 | 183 | 57 | 0 | 70 | 370 |
 
 ## graph
 
@@ -49,7 +49,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-258** `ui-modernisation` open, M: 13a colour literals in characters-lazy.css: 28 left. From L-ui-modernisation-227. Evidence: characters-lazy.css 28 colour literals left in tests/test_style_scale.py COLOUR_LITERALS_LEFT; face colours to 05 face tokens; the token budget (417) is at its cap, so a new token must retire one
 - [ ] **L-ui-modernisation-259** `ui-modernisation` open, S: 13a colour literals in 09-editor.css: 13 left. From L-ui-modernisation-227. Evidence: 09-editor.css 13 colour literals left in tests/test_style_scale.py COLOUR_LITERALS_LEFT; scroll-edge, glass cards, minimap labels; plain-view paper white/black on purpose; the token budget (417) is at its cap, so a new token must retire one
 - [ ] **L-ui-modernisation-260** `ui-modernisation` open, S: 13a colour literals in 06-timeline-dialogs.css: 7 left. From L-ui-modernisation-227. Evidence: 06-timeline-dialogs.css 7 colour literals left in tests/test_style_scale.py COLOUR_LITERALS_LEFT; code-block ink and plain-view white; the token budget (417) is at its cap, so a new token must retire one
-- [ ] **L-ui-modernisation-261** `ui-modernisation` open, S: 13a colour literals in 03-dashboard-widgets.css: 6 left. From L-ui-modernisation-227. Evidence: 03-dashboard-widgets.css 6 colour literals left in tests/test_style_scale.py COLOUR_LITERALS_LEFT; glass card and inner mixes per theme to 05; the token budget (417) is at its cap, so a new token must retire one
 
 ## timeline
 

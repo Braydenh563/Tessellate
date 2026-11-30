@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Colour literals: the background-art glass cards (`--card` and `--inner` while the art is on) moved from 03-dashboard-widgets.css to the themes file; 03 now holds no colour literal, and 624 theme states in both colour schemes compute the same.
 - OCR dock: the fold rule (`.ocr-dock .is-folded`) wins by specificity; with no `!important`, no control changed display at any fold step at 1440, 800 or 390. The `.ocr-in-menu` hide keeps its `!important` (measured: without it a shown Delete reading computes flex).
 - Board chrome layers: the board's 15 chrome z-indexes (5 to 26) now sit in the -2..4 window as four levels (1, 2, raised + 1, raised + 2) with ties settled by document order; a hit-test grid of 41,296 points over board and map, menu open and closed, at 1440 and 390 is unchanged.
 - Board ghost topics: the branch picker's suggestions (`wbMapBranchPicker`) drew under the board view since the view became one stacking context (z 22 on `<body>` against the view's 29; the hit test at a ghost answered `wb-svg-layer`). They now mount in the view at the strip's level (2) and answer the hit test.
