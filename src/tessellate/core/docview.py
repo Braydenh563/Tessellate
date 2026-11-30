@@ -959,6 +959,7 @@ def _vision_view(path: Path, suffix: str, vision_reader) -> ViewedFile | None:
     try:
         read = vision_reader(path) or ""
     except Exception:  # noqa: BLE001  # a viewer must not 500 on a bad file
+        logging.getLogger(__name__).debug("_vision_view: the vision reader failed on a %s; the viewer falls back", suffix, exc_info=True)
         return None
     if not read.strip():
         return None
