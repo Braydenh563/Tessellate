@@ -119,7 +119,7 @@ function finderActions(query) {
       id: label,
       title: label,
       snippet: "",
-      explain: ["an action in the app"],
+      explain: [],
       //: Ranked just under a real content hit on purpose: someone typing
       //: "sourdough" wants their notes, and someone typing "zoom in" gets no
       //: content hits at all, so the ordering only matters in the case where

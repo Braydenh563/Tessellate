@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- Search: a finder action row no longer repeats "an action in the app" under its name.
 - Ledger: the trust read of every surface (L-ui-modernisation-26) is filed as eight small rows.
 - Graph: a hub with no free place under, over or beside its dot is named on a ring a little further out instead of being left off (the dense fit names 3 of the top 10, was 1).
 - Design: the agent rail dots and the category dots on a note chip and a timeline row use the pill radius instead of 50% (same circle); one 50% circle is left, the board tool buttons.
