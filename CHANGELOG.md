@@ -48,6 +48,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Frontend (L-whiteboard-78): the five board closures over 900 lines (`wbInitPointer`, `wbInitPan`, `wbInitMenus`, `renderWhiteboard`, `renderWbObjects`) are split into call lists of parts under 150 lines each, and their rows leave the function-size seed; `scripts/carve_js.js` does the splitting.
 - Docs (L787): the copies of CHANGELOG.md, CONTRIBUTING.md and SECURITY.md under `docs/` are retired (the Pages site links the root files); `tests/test_docs_site.py` now fails if one comes back, and the release and contributing notes say one CHANGELOG.
 ## [Unreleased]
+- Internal: `companion-travel.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,186 to 6,159 (L-world-class-921).
 - Closed L-world-class-915: the route modules hold no ORM calls (cap 0 since L-world-class-918, 7ca009e5).
 - Chat: "tell me a joke about cats" (a subject no note holds) now says "I have no joke about cats." before the app's own joke; a saved joke is told as before.
 - Chat: "what alarms do i have set" lists the reminders (the app's alarm is an ordinary reminder).

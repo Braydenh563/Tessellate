@@ -111,7 +111,8 @@ TOP_LEVEL_LETS_CAP = 699
 #: answer-kit.js wrapped whole, 54 exports. Measured 6,326.
 #: ask-compose.js wrapped whole, 10 exports. Measured 6,296.
 #: reveal-targets, tag-manager, onboarding, utility-tools, entry-card, first-run and notes-rail-spy wrapped whole (L-world-class-921), 25 exports in all. Measured 6,186.
-GLOBAL_NAMES_CAP = 6186
+#: companion-travel.js wrapped whole (L-world-class-921). Measured 6,159.
+GLOBAL_NAMES_CAP = 6159
 
 
 @functools.lru_cache(maxsize=None)

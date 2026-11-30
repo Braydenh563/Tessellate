@@ -21,10 +21,11 @@ from __future__ import annotations
 import re
 
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-TRAVEL = (JS / "companion-travel.js").read_text(encoding="utf-8")
+TRAVEL = unwrapped((JS / "companion-travel.js").read_text(encoding="utf-8"))
 CSS = (ROOT / "frontend" / "css" / "companion-travel-lazy.css").read_text(encoding="utf-8")
 CODE = "\n".join(line for line in TRAVEL.splitlines() if not line.lstrip().startswith("//"))
 
