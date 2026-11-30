@@ -1998,12 +1998,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `importFromApp` | frontend/js/app-import.js:118 |
-| `importPreview` | frontend/js/app-import.js:21 |
-| `importReportButton` | frontend/js/app-import.js:207 |
-| `importReportCounts` | frontend/js/app-import.js:239 |
-| `importReportSection` | frontend/js/app-import.js:213 |
-| `openImportReport` | frontend/js/app-import.js:247 |
+| `importFromApp` | frontend/js/app-import.js:119 |
+| `importPreview` | frontend/js/app-import.js:22 |
+| `importReportButton` | frontend/js/app-import.js:208 |
+| `importReportCounts` | frontend/js/app-import.js:240 |
+| `importReportSection` | frontend/js/app-import.js:214 |
+| `openImportReport` | frontend/js/app-import.js:248 |
 
 ### frontend/js/app-palette.js (48)
 
