@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 96 | 110 | 4 | 0 | 16 | 210 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 6 | 0 | 0 | 0 | 6 |
-| general | 0 | 9 | 2 | 0 | 8 | 11 |
-| all | 96 | 126 | 7 | 0 | 24 | 229 |
+| general | 0 | 9 | 1 | 0 | 8 | 10 |
+| all | 96 | 126 | 6 | 0 | 24 | 228 |
 
 ## graph
 
@@ -162,7 +162,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## general
 
 - [ ] **L-general-2** `general` partly, S: Harden CI supply chain: pin the remaining actions to a commit SHA and add an actionlint/zizmor workflow. From ANALYSIS.md:4348. Evidence: persist-credentials false is on every checkout and tested (test_workflow_action_pins.py, 2026-11-30). Write-scoped third-party actions are pinned; 30 first-party and read-only `uses:` lines still name a tag, and their SHAs need a lookup in other repositories, which this session's GitHub scope does not allow; no zizmor/actionlint workflow
-- [ ] **L-general-16** `general` partly, M: Session briefs W5 and W16 to W18 have no outcome record; W32 left E9, E10 and E12. From ledger-1112 X23. Evidence: no record of W5, W16 to W18 found at the migration; W32 left E9 (hardware), E10 BK6, BK10, BK12, K36, E12 owner
 - [ ] **L-general-20** `general` open, M: Run the stable ui sweeps and deepflows.js in CI on every merge. From open-work sweep 2026-11-12, docs/ROADMAP.md:161. Evidence: deepflows.js is not called by scripts/gate.sh or by any workflow. The ui-sweeps run only through the local `gate.sh --sweeps`, never in CI. ARCHITECTURE.md:1799 also says "move the 20 stable sweeps in
 - [ ] **L-general-25** `general` open, S: Confirm or replace the question_noise misspelling table's source. From open-work sweep 2026-11-12, docs/THIRD_PARTY.md:101. Evidence: The question_noise.py misspelling table may be CC BY-SA 4.0 from Wikipedia. Its provenance is unconfirmed, and nothing tracks confirming or replacing it. This is a licence risk under AGPL.
 - [ ] **L-general-28** `general` open, S: Move the placed INBOX items to HISTORY and correct the stale 904 statuses. From open-work sweep 2026-11-12, docs/roadmap/INBOX.md:36. Evidence: Five items are still listed under Open items although each has a Placed id. INBOX is intake only, so they should be in HISTORY. The 904 text also still says 'not built' for B03, B11, B15, B18, B20, B2
