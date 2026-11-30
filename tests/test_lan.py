@@ -2393,9 +2393,9 @@ def test_the_watch_wakes_on_a_change_and_not_before():
 def test_the_watch_route_does_not_poll_and_the_window_pauses_when_hidden():
     import inspect
 
-    from tessellate.api import routes_auth
+    from tessellate.api import routes_auth_lan  # the route moved out of routes_auth (L-world-class-914)
 
-    assert "asyncio.sleep" not in inspect.getsource(routes_auth.lan_watch)
+    assert "asyncio.sleep" not in inspect.getsource(routes_auth_lan.lan_watch)
     assert "document.hidden" in _js("lan-watch.js").split("async function lanWatch()", 1)[1]
 
 

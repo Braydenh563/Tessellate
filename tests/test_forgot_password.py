@@ -357,9 +357,10 @@ def test_the_app_and_the_terminal_reset_share_one_function():
     import inspect
 
     from tessellate import __main__ as launcher
+    from tessellate.api import routes_auth_recovery  # the route moved out of routes_auth (L-world-class-914)
 
     assert "password_reset.reset_password(" in inspect.getsource(launcher._reset_password)
-    assert "password_reset.reset_password(" in inspect.getsource(routes_auth.reset)
+    assert "password_reset.reset_password(" in inspect.getsource(routes_auth_recovery.reset)
 
 
 @pytest.mark.parametrize("door", ["app", "terminal"])

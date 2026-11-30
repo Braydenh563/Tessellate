@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9329, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9329, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12673, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9329)
 
@@ -15125,11 +15125,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/.well-known/oauth-authorization-server` | GET | `server_metadata` | src/tessellate/api/routes_mcp_oauth.py:69 |
 | `/.well-known/oauth-protected-resource` | GET | `resource_metadata` | src/tessellate/api/routes_mcp_oauth.py:53 |
 | `/.well-known/oauth-protected-resource/mcp` | GET | `resource_metadata` | src/tessellate/api/routes_mcp_oauth.py:54 |
-| `/account` | GET | `account` | src/tessellate/api/routes_auth.py:1741 |
+| `/account` | GET | `account` | src/tessellate/api/routes_auth.py:1325 |
 | `/activity` | GET | `list_activity` | src/tessellate/api/routes_tasks.py:1033 |
 | `/activity/history` | GET | `activity_history` | src/tessellate/api/routes_tasks.py:1040 |
 | `/activity/{job_id:path}/stop` | POST | `stop_activity` | src/tessellate/api/routes_tasks.py:1144 |
-| `/address-names` | POST | `set_address_names` | src/tessellate/api/routes_auth.py:1523 |
+| `/address-names` | POST | `set_address_names` | src/tessellate/api/routes_auth_lan.py:273 |
 | `/all` | GET | `ranked` | src/tessellate/api/routes_resurface.py:129 |
 | `/answer-verdict` | POST | `mark_answer_wrong` | src/tessellate/api/routes_learned.py:130 |
 | `/answer-verdicts` | DELETE | `clear_answer_verdicts` | src/tessellate/api/routes_learned.py:156 |
@@ -15142,7 +15142,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/audit` | GET | `audit_log` | src/tessellate/api/routes_settings.py:1890 |
 | `/audit/export.csv` | GET | `audit_export_csv` | src/tessellate/api/routes_settings.py:1950 |
 | `/auto` | PUT | `tidy_auto` | src/tessellate/api/routes_tidy.py:60 |
-| `/auto-session` | POST | `auto_session` | src/tessellate/api/routes_auth.py:1157 |
+| `/auto-session` | POST | `auto_session` | src/tessellate/api/routes_auth.py:1149 |
 | `/backups` | GET | `list_backups` | src/tessellate/api/routes_backups.py:124 |
 | `/backups` | POST | `backup_now` | src/tessellate/api/routes_backups.py:133 |
 | `/backups/bundle` | POST | `export_bundle` | src/tessellate/api/routes_backups.py:281 |
@@ -15198,8 +15198,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/bulk` | POST | `bulk_action` | src/tessellate/api/routes_learned.py:343 |
 | `/bulk` | POST | `bulk_edit_tags` | src/tessellate/api/routes_tags.py:106 |
 | `/capabilities` | GET | `capabilities` | src/tessellate/api/routes_capabilities.py:90 |
-| `/change-password` | POST | `change_password` | src/tessellate/api/routes_auth.py:1787 |
-| `/changelog` | GET | `changelog` | src/tessellate/api/app.py:1883 |
+| `/change-password` | POST | `change_password` | src/tessellate/api/routes_auth.py:1371 |
+| `/changelog` | GET | `changelog` | src/tessellate/api/app.py:1507 |
 | `/changes` | GET | `entry_changes` | src/tessellate/api/routes_entries.py:478 |
 | `/charts/question` | POST | `chart_for_question` | src/tessellate/api/routes_vision.py:402 |
 | `/chat-model` | POST | `set_chat_model` | src/tessellate/api/routes_models.py:1091 |
@@ -15272,7 +15272,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/enrol/begin` | POST | `enrol_begin` | src/tessellate/api/routes_hello.py:99 |
 | `/enrol/finish` | POST | `enrol_finish` | src/tessellate/api/routes_hello.py:142 |
 | `/entries/{entry_id}/also-in` | PUT | `set_also_in` | src/tessellate/api/routes_groups.py:86 |
-| `/entries/{entry_id}/files` | POST | `upload_file` | src/tessellate/api/routes_files.py:133 |
+| `/entries/{entry_id}/files` | POST | `upload_file` | src/tessellate/api/routes_files.py:154 |
 | `/entries/{entry_id}/meeting` | GET | `read_meeting` | src/tessellate/api/routes_meetings.py:88 |
 | `/entries/{entry_id}/meeting/append` | POST | `append_to_meeting` | src/tessellate/api/routes_meetings.py:171 |
 | `/entries/{entry_id}/meeting/remind` | POST | `remind_action` | src/tessellate/api/routes_meetings.py:133 |
@@ -15300,18 +15300,18 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/feature-model` | POST | `set_feature_model` | src/tessellate/api/routes_models.py:1167 |
 | `/feature-models/reset` | POST | `reset_feature_models` | src/tessellate/api/routes_models.py:1217 |
 | `/file-types` | GET | `list_file_types` | src/tessellate/api/routes_documents.py:361 |
-| `/files/exports` | GET | `list_exports` | src/tessellate/api/routes_files.py:1237 |
-| `/files/exports/{filename}` | GET | `download_export` | src/tessellate/api/routes_files.py:1275 |
-| `/files/gallery` | GET | `list_attachment_gallery` | src/tessellate/api/routes_files.py:323 |
-| `/files/open-exports-folder` | POST | `open_exports_folder` | src/tessellate/api/routes_files.py:1286 |
+| `/files/exports` | GET | `list_exports` | src/tessellate/api/routes_files_exports.py:127 |
+| `/files/exports/{filename}` | GET | `download_export` | src/tessellate/api/routes_files_exports.py:165 |
+| `/files/gallery` | GET | `list_attachment_gallery` | src/tessellate/api/routes_files.py:344 |
+| `/files/open-exports-folder` | POST | `open_exports_folder` | src/tessellate/api/routes_files_exports.py:176 |
 | `/files/readings` | GET | `file_readings` | src/tessellate/api/routes_files_readings.py:488 |
-| `/files/restore` | POST | `restore_file` | src/tessellate/api/routes_files.py:1051 |
-| `/files/save` | POST | `save_generated_file` | src/tessellate/api/routes_files.py:1189 |
-| `/files/{attachment_id}` | DELETE | `delete_file` | src/tessellate/api/routes_files.py:1014 |
-| `/files/{attachment_id}` | GET | `download_file` | src/tessellate/api/routes_files.py:217 |
-| `/files/{attachment_id}` | PUT | `rename_file` | src/tessellate/api/routes_files.py:1083 |
-| `/files/{attachment_id}/analyse` | POST | `analyse_attachment` | src/tessellate/api/routes_files.py:636 |
-| `/files/{attachment_id}/html-preview` | GET | `attached_file_html_preview` | src/tessellate/api/routes_files.py:968 |
+| `/files/restore` | POST | `restore_file` | src/tessellate/api/routes_files.py:1072 |
+| `/files/save` | POST | `save_generated_file` | src/tessellate/api/routes_files_exports.py:79 |
+| `/files/{attachment_id}` | DELETE | `delete_file` | src/tessellate/api/routes_files.py:1035 |
+| `/files/{attachment_id}` | GET | `download_file` | src/tessellate/api/routes_files.py:238 |
+| `/files/{attachment_id}` | PUT | `rename_file` | src/tessellate/api/routes_files.py:1104 |
+| `/files/{attachment_id}/analyse` | POST | `analyse_attachment` | src/tessellate/api/routes_files.py:657 |
+| `/files/{attachment_id}/html-preview` | GET | `attached_file_html_preview` | src/tessellate/api/routes_files.py:989 |
 | `/files/{attachment_id}/ocr-clean-loops` | POST | `clean_attachment_reading_loops` | src/tessellate/api/routes_files_readings.py:612 |
 | `/files/{attachment_id}/ocr-page-read` | POST | `attachment_ocr_page_read` | src/tessellate/api/routes_files_readings.py:216 |
 | `/files/{attachment_id}/ocr-range-read` | POST | `attachment_ocr_range_read` | src/tessellate/api/routes_files_readings.py:178 |
@@ -15319,13 +15319,13 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/files/{attachment_id}/page-caption` | POST | `attachment_page_caption` | src/tessellate/api/routes_files_readings.py:438 |
 | `/files/{attachment_id}/page-reads` | GET | `attachment_page_reads` | src/tessellate/api/routes_files_readings.py:509 |
 | `/files/{attachment_id}/page-reads/{page}` | DELETE | `delete_attachment_page_read` | src/tessellate/api/routes_files_readings.py:566 |
-| `/files/{attachment_id}/pdf-info` | GET | `attached_file_pdf_info` | src/tessellate/api/routes_files.py:879 |
-| `/files/{attachment_id}/pdf-page/{index}` | GET | `attached_file_pdf_page` | src/tessellate/api/routes_files.py:909 |
-| `/files/{attachment_id}/pdf-unlock` | POST | `attached_file_pdf_unlock` | src/tessellate/api/routes_files.py:896 |
+| `/files/{attachment_id}/pdf-info` | GET | `attached_file_pdf_info` | src/tessellate/api/routes_files.py:900 |
+| `/files/{attachment_id}/pdf-page/{index}` | GET | `attached_file_pdf_page` | src/tessellate/api/routes_files.py:930 |
+| `/files/{attachment_id}/pdf-unlock` | POST | `attached_file_pdf_unlock` | src/tessellate/api/routes_files.py:917 |
 | `/files/{attachment_id}/readings/{source}` | DELETE | `delete_attachment_reading` | src/tessellate/api/routes_reading_bin.py:53 |
 | `/files/{attachment_id}/region-read` | POST | `attachment_region_read` | src/tessellate/api/routes_files_readings.py:404 |
-| `/files/{attachment_id}/text` | GET | `attached_file_text` | src/tessellate/api/routes_files.py:725 |
-| `/files/{attachment_id}/text` | PUT | `save_attached_file_text` | src/tessellate/api/routes_files.py:776 |
+| `/files/{attachment_id}/text` | GET | `attached_file_text` | src/tessellate/api/routes_files.py:746 |
+| `/files/{attachment_id}/text` | PUT | `save_attached_file_text` | src/tessellate/api/routes_files.py:797 |
 | `/files/{name}` | GET | `translate_file` | src/tessellate/api/routes_translate.py:27 |
 | `/flags` | GET | `flags` | src/tessellate/api/routes_learned_audit.py:42 |
 | `/folder` | GET | `folder_status` | src/tessellate/api/routes_folder_sync.py:29 |
@@ -15334,21 +15334,21 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/forget` | POST | `forget` | src/tessellate/api/routes_hello.py:200 |
 | `/from-notes` | POST | `document_from_notes` | src/tessellate/api/routes_documents_from_notes.py:48 |
 | `/grammar/languagetool` | POST | `post_languagetool` | src/tessellate/api/routes_spelling.py:74 |
-| `/graph` | GET | `graph` | src/tessellate/api/routes_graph.py:796 |
-| `/graph/local/{entry_id}` | GET | `graph_local` | src/tessellate/api/routes_graph.py:1358 |
-| `/graph/match` | GET | `graph_match` | src/tessellate/api/routes_graph.py:452 |
-| `/graph/path` | GET | `graph_path` | src/tessellate/api/routes_graph.py:1750 |
-| `/graph/pin/{node_id}` | PUT | `pin_node` | src/tessellate/api/routes_graph.py:2006 |
-| `/graph/pins` | PUT | `pin_nodes` | src/tessellate/api/routes_graph.py:2063 |
+| `/graph` | GET | `graph` | src/tessellate/api/routes_graph.py:792 |
+| `/graph/local/{entry_id}` | GET | `graph_local` | src/tessellate/api/routes_graph.py:1354 |
+| `/graph/match` | GET | `graph_match` | src/tessellate/api/routes_graph.py:449 |
+| `/graph/path` | GET | `graph_path` | src/tessellate/api/routes_graph_paths.py:26 |
+| `/graph/pin/{node_id}` | PUT | `pin_node` | src/tessellate/api/routes_graph_paths.py:282 |
+| `/graph/pins` | PUT | `pin_nodes` | src/tessellate/api/routes_graph_paths.py:339 |
 | `/graph/projection` | GET | `graph_projection` | src/tessellate/api/routes_graph_projection.py:111 |
-| `/graph/structure` | GET | `graph_structure` | src/tessellate/api/routes_graph.py:1441 |
-| `/graph/topics/edits` | PUT | `set_topic_edits` | src/tessellate/api/routes_graph.py:1579 |
-| `/graph/topics/merge` | POST | `merge_topics` | src/tessellate/api/routes_graph.py:1562 |
-| `/graph/topics/name` | PUT | `name_topic` | src/tessellate/api/routes_graph.py:1536 |
-| `/graph/topics/of` | GET | `graph_topics_of` | src/tessellate/api/routes_graph.py:1498 |
-| `/graph/topics/remove` | POST | `remove_topic` | src/tessellate/api/routes_graph.py:1571 |
-| `/graph/topics/summary` | POST | `topic_summary` | src/tessellate/api/routes_graph.py:1607 |
-| `/graph/unpin-all` | POST | `unpin_all_nodes` | src/tessellate/api/routes_graph.py:2091 |
+| `/graph/structure` | GET | `graph_structure` | src/tessellate/api/routes_graph.py:1437 |
+| `/graph/topics/edits` | PUT | `set_topic_edits` | src/tessellate/api/routes_graph.py:1575 |
+| `/graph/topics/merge` | POST | `merge_topics` | src/tessellate/api/routes_graph.py:1558 |
+| `/graph/topics/name` | PUT | `name_topic` | src/tessellate/api/routes_graph.py:1532 |
+| `/graph/topics/of` | GET | `graph_topics_of` | src/tessellate/api/routes_graph.py:1494 |
+| `/graph/topics/remove` | POST | `remove_topic` | src/tessellate/api/routes_graph.py:1567 |
+| `/graph/topics/summary` | POST | `topic_summary` | src/tessellate/api/routes_graph.py:1603 |
+| `/graph/unpin-all` | POST | `unpin_all_nodes` | src/tessellate/api/routes_graph_paths.py:367 |
 | `/greeting` | GET | `greeting` | src/tessellate/api/routes_insights.py:176 |
 | `/groups` | GET | `list_groups` | src/tessellate/api/routes_groups.py:38 |
 | `/groups` | POST | `create_group` | src/tessellate/api/routes_groups.py:46 |
@@ -15359,7 +15359,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/hardware` | GET | `hardware_memory` | src/tessellate/api/routes_models.py:1030 |
 | `/hardware` | PUT | `save_hardware` | src/tessellate/api/routes_models.py:1038 |
 | `/health` | GET | `debug_health` | src/tessellate/api/routes_debug.py:99 |
-| `/health` | GET | `health` | src/tessellate/api/app.py:1846 |
+| `/health` | GET | `health` | src/tessellate/api/app.py:1470 |
 | `/health/integrity` | POST | `integrity_check` | src/tessellate/api/routes_debug.py:261 |
 | `/health/self-check` | POST | `self_check` | src/tessellate/api/routes_debug.py:253 |
 | `/heatmap` | GET | `heatmap` | src/tessellate/api/routes_insights.py:419 |
@@ -15386,9 +15386,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/import/reports/{report_id}` | GET | `import_report_page` | src/tessellate/api/routes_import.py:289 |
 | `/improve` | POST | `improve_writing` | src/tessellate/api/routes_entries.py:360 |
 | `/inspect` | POST | `inspect_model` | src/tessellate/api/routes_models.py:1063 |
-| `/instance` | GET | `instance` | src/tessellate/api/app.py:1743 |
-| `/instance/focus` | POST | `instance_focus` | src/tessellate/api/app.py:1757 |
-| `/instance/shutdown` | POST | `instance_shutdown` | src/tessellate/api/app.py:1777 |
+| `/instance` | GET | `instance` | src/tessellate/api/app.py:1367 |
+| `/instance/focus` | POST | `instance_focus` | src/tessellate/api/app.py:1381 |
+| `/instance/shutdown` | POST | `instance_shutdown` | src/tessellate/api/app.py:1401 |
 | `/items/save-many` | PUT | `save_items` | src/tessellate/api/wb_items.py:356 |
 | `/jobs` | GET | `list_jobs` | src/tessellate/api/routes_tasks.py:625 |
 | `/jobs/cancel` | POST | `cancel_job` | src/tessellate/api/routes_models.py:1300 |
@@ -15397,21 +15397,21 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/jobs/stream` | GET | `jobs_stream` | src/tessellate/api/routes_tasks.py:655 |
 | `/jobs/{job_id}/cancel` | POST | `cancel_job` | src/tessellate/api/routes_tasks.py:633 |
 | `/keep` | POST | `keep` | src/tessellate/api/routes_learned_audit.py:64 |
-| `/lan-access` | GET | `lan_access` | src/tessellate/api/routes_auth.py:1341 |
-| `/lan-access` | POST | `set_lan_access` | src/tessellate/api/routes_auth.py:1635 |
-| `/lan-certificate` | POST | `regenerate_lan_certificate` | src/tessellate/api/routes_auth.py:1377 |
-| `/lan-certificate.pem` | GET | `download_lan_certificate` | src/tessellate/api/routes_auth.py:1356 |
-| `/lan-devices/{device_id}` | DELETE | `forget_device` | src/tessellate/api/routes_auth.py:1587 |
-| `/lan-devices/{device_id}/{verdict}` | POST | `answer_device` | src/tessellate/api/routes_auth.py:1566 |
-| `/lan-networks/allow` | POST | `allow_this_network` | src/tessellate/api/routes_auth.py:1428 |
-| `/lan-networks/{key}` | DELETE | `forget_network` | src/tessellate/api/routes_auth.py:1448 |
-| `/lan-networks/{key}/trust` | POST | `trust_network` | src/tessellate/api/routes_auth.py:1459 |
-| `/lan-networks/{key}/untrust` | POST | `untrust_network` | src/tessellate/api/routes_auth.py:1478 |
-| `/lan-notice/dismiss` | POST | `dismiss_lan_notice` | src/tessellate/api/routes_auth.py:1488 |
-| `/lan-options` | POST | `set_lan_option` | src/tessellate/api/routes_auth.py:1496 |
+| `/lan-access` | GET | `lan_access` | src/tessellate/api/routes_auth_lan.py:98 |
+| `/lan-access` | POST | `set_lan_access` | src/tessellate/api/routes_auth_lan.py:384 |
+| `/lan-certificate` | POST | `regenerate_lan_certificate` | src/tessellate/api/routes_auth_lan.py:134 |
+| `/lan-certificate.pem` | GET | `download_lan_certificate` | src/tessellate/api/routes_auth_lan.py:113 |
+| `/lan-devices/{device_id}` | DELETE | `forget_device` | src/tessellate/api/routes_auth_lan.py:337 |
+| `/lan-devices/{device_id}/{verdict}` | POST | `answer_device` | src/tessellate/api/routes_auth_lan.py:316 |
+| `/lan-networks/allow` | POST | `allow_this_network` | src/tessellate/api/routes_auth_lan.py:178 |
+| `/lan-networks/{key}` | DELETE | `forget_network` | src/tessellate/api/routes_auth_lan.py:198 |
+| `/lan-networks/{key}/trust` | POST | `trust_network` | src/tessellate/api/routes_auth_lan.py:209 |
+| `/lan-networks/{key}/untrust` | POST | `untrust_network` | src/tessellate/api/routes_auth_lan.py:228 |
+| `/lan-notice/dismiss` | POST | `dismiss_lan_notice` | src/tessellate/api/routes_auth_lan.py:238 |
+| `/lan-options` | POST | `set_lan_option` | src/tessellate/api/routes_auth_lan.py:246 |
 | `/lan-qr.svg` | GET | `lan_qr` | src/tessellate/api/routes_privacy.py:132 |
-| `/lan-trust-page` | POST | `open_lan_trust_page` | src/tessellate/api/routes_auth.py:1347 |
-| `/lan-watch` | GET | `lan_watch` | src/tessellate/api/routes_auth.py:1605 |
+| `/lan-trust-page` | POST | `open_lan_trust_page` | src/tessellate/api/routes_auth_lan.py:104 |
+| `/lan-watch` | GET | `lan_watch` | src/tessellate/api/routes_auth_lan.py:354 |
 | `/last` | GET | `last` | src/tessellate/api/routes_learned_audit.py:36 |
 | `/latest` | GET | `latest` | src/tessellate/api/routes_night.py:84 |
 | `/library` | GET | `library` | src/tessellate/api/routes_library.py:917 |
@@ -15420,8 +15420,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/link-suggestions` | GET | `link_suggestions` | src/tessellate/api/routes_entries_relations.py:95 |
 | `/link-suggestions/reasons` | POST | `link_suggestion_reasons` | src/tessellate/api/routes_entries_relations.py:514 |
 | `/links/backfill-reasons` | POST | `backfill_link_reasons` | src/tessellate/api/routes_entries_relations.py:568 |
-| `/lock` | POST | `lock` | src/tessellate/api/routes_auth.py:1703 |
-| `/lock-all` | POST | `lock_all` | src/tessellate/api/routes_auth.py:2399 |
+| `/lock` | POST | `lock` | src/tessellate/api/routes_auth.py:1287 |
+| `/lock-all` | POST | `lock_all` | src/tessellate/api/routes_auth.py:1562 |
 | `/logs` | DELETE | `clear_server_logs` | src/tessellate/api/routes_settings_logs.py:132 |
 | `/logs` | GET | `server_logs` | src/tessellate/api/routes_settings_logs.py:29 |
 | `/logs/client` | POST | `record_client_error` | src/tessellate/api/routes_settings_logs.py:65 |
@@ -15443,26 +15443,26 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/mcp-oauth/requests` | GET | `list_requests` | src/tessellate/api/routes_mcp_oauth.py:178 |
 | `/mcp-oauth/requests/{request_id}/approve` | POST | `approve_request` | src/tessellate/api/routes_mcp_oauth.py:183 |
 | `/mcp-oauth/requests/{request_id}/deny` | POST | `deny_request` | src/tessellate/api/routes_mcp_oauth.py:195 |
-| `/media` | GET | `list_media` | src/tessellate/api/routes_files.py:1523 |
-| `/media-link` | POST | `media_link` | src/tessellate/api/routes_auth.py:1143 |
-| `/media-session` | POST | `media_session` | src/tessellate/api/routes_auth.py:1126 |
+| `/media` | GET | `list_media` | src/tessellate/api/routes_files.py:1370 |
+| `/media-link` | POST | `media_link` | src/tessellate/api/routes_auth.py:1135 |
+| `/media-session` | POST | `media_session` | src/tessellate/api/routes_auth.py:1118 |
 | `/media/board-thumb/{board_id}` | GET | `get_thumbnail` | src/tessellate/api/wb_preview.py:919 |
-| `/media/meta/{filename}` | GET | `media_meta` | src/tessellate/api/routes_files.py:1671 |
-| `/media/orphans` | DELETE | `clean_orphaned_media` | src/tessellate/api/routes_files.py:1646 |
-| `/media/orphans` | GET | `list_orphaned_media` | src/tessellate/api/routes_files.py:1615 |
-| `/media/pdf-info/{filename}` | GET | `media_pdf_info` | src/tessellate/api/routes_files.py:1793 |
-| `/media/pdf-page/{filename}/{index}` | GET | `media_pdf_page` | src/tessellate/api/routes_files.py:1824 |
-| `/media/pdf-unlock/{filename}` | POST | `media_pdf_unlock` | src/tessellate/api/routes_files.py:1814 |
+| `/media/meta/{filename}` | GET | `media_meta` | src/tessellate/api/routes_files.py:1518 |
+| `/media/orphans` | DELETE | `clean_orphaned_media` | src/tessellate/api/routes_files.py:1493 |
+| `/media/orphans` | GET | `list_orphaned_media` | src/tessellate/api/routes_files.py:1462 |
+| `/media/pdf-info/{filename}` | GET | `media_pdf_info` | src/tessellate/api/routes_files.py:1640 |
+| `/media/pdf-page/{filename}/{index}` | GET | `media_pdf_page` | src/tessellate/api/routes_files.py:1671 |
+| `/media/pdf-unlock/{filename}` | POST | `media_pdf_unlock` | src/tessellate/api/routes_files.py:1661 |
 | `/media/recordings/{recording_id}` | GET | `recording_audio` | src/tessellate/api/routes_recordings.py:725 |
-| `/media/restore` | POST | `restore_media` | src/tessellate/api/routes_files.py:1947 |
-| `/media/text/{filename}` | GET | `media_text` | src/tessellate/api/routes_files.py:1724 |
-| `/media/upload` | POST | `upload_media` | src/tessellate/api/routes_files.py:1363 |
-| `/media/{filename}` | GET | `get_media` | src/tessellate/api/routes_files.py:2236 |
-| `/media/{upload_id}` | DELETE | `delete_media` | src/tessellate/api/routes_files.py:1905 |
-| `/media/{upload_id}` | PUT | `rename_media` | src/tessellate/api/routes_files.py:1974 |
-| `/media/{upload_id}/caption` | POST | `caption_media` | src/tessellate/api/routes_files.py:2111 |
-| `/media/{upload_id}/library` | POST | `save_media_to_library` | src/tessellate/api/routes_files.py:2031 |
-| `/media/{upload_id}/ocr` | POST | `ocr_media` | src/tessellate/api/routes_files.py:2171 |
+| `/media/restore` | POST | `restore_media` | src/tessellate/api/routes_files.py:1794 |
+| `/media/text/{filename}` | GET | `media_text` | src/tessellate/api/routes_files.py:1571 |
+| `/media/upload` | POST | `upload_media` | src/tessellate/api/routes_files.py:1210 |
+| `/media/{filename}` | GET | `get_media` | src/tessellate/api/routes_files.py:1823 |
+| `/media/{upload_id}` | DELETE | `delete_media` | src/tessellate/api/routes_files.py:1752 |
+| `/media/{upload_id}` | PUT | `rename_media` | src/tessellate/api/routes_files_exports.py:202 |
+| `/media/{upload_id}/caption` | POST | `caption_media` | src/tessellate/api/routes_files_exports.py:339 |
+| `/media/{upload_id}/library` | POST | `save_media_to_library` | src/tessellate/api/routes_files_exports.py:259 |
+| `/media/{upload_id}/ocr` | POST | `ocr_media` | src/tessellate/api/routes_files_exports.py:393 |
 | `/media/{upload_id}/ocr-clean-loops` | POST | `clean_media_reading_loops` | src/tessellate/api/routes_files_readings.py:638 |
 | `/media/{upload_id}/ocr-page-read` | POST | `media_ocr_page_read` | src/tessellate/api/routes_files_readings.py:234 |
 | `/media/{upload_id}/ocr-range-read` | POST | `media_ocr_range_read` | src/tessellate/api/routes_files_readings.py:197 |
@@ -15483,7 +15483,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/merge` | POST | `merge_tags` | src/tessellate/api/routes_tags.py:84 |
 | `/merges/accept` | POST | `accept_merge` | src/tessellate/api/routes_inbox.py:132 |
 | `/merges/{undo_id}/undo` | POST | `undo_merge_route` | src/tessellate/api/routes_entities.py:391 |
-| `/mermaid-frame` | GET | `mermaid_frame` | src/tessellate/api/app.py:1825 |
+| `/mermaid-frame` | GET | `mermaid_frame` | src/tessellate/api/app.py:1449 |
 | `/models/{size}` | DELETE | `remove_model` | src/tessellate/api/routes_voice.py:68 |
 | `/modes` | GET | `list_modes` | src/tessellate/api/routes_chat_meta.py:132 |
 | `/most-accessed` | GET | `most_accessed` | src/tessellate/api/routes_entries.py:491 |
@@ -15509,15 +15509,15 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/ocr/language` | POST | `set_ocr_language` | src/tessellate/api/routes_files_ocr.py:1334 |
 | `/offer` | GET | `offer` | src/tessellate/api/routes_usage.py:40 |
 | `/on-this-day` | GET | `on_this_day` | src/tessellate/api/routes_insights.py:701 |
-| `/openapi.json` | GET | `openapi_schema` | src/tessellate/api/app.py:1807 |
+| `/openapi.json` | GET | `openapi_schema` | src/tessellate/api/app.py:1431 |
 | `/outline` | GET | `documents_outline` | src/tessellate/api/routes_documents.py:517 |
 | `/overview` | POST | `make_overview` | src/tessellate/api/routes_studio.py:95 |
 | `/parse` | POST | `magic_add_reminder` | src/tessellate/api/routes_reminders.py:641 |
-| `/password-on-open` | POST | `set_password_on_open` | src/tessellate/api/routes_auth.py:1245 |
+| `/password-on-open` | POST | `set_password_on_open` | src/tessellate/api/routes_auth.py:1237 |
 | `/patterns` | GET | `patterns` | src/tessellate/api/routes_insights.py:470 |
 | `/personas/suggest-thinking-words` | POST | `suggest_persona_thinking_words` | src/tessellate/api/routes_settings.py:189 |
-| `/pin` | POST | `set_pin` | src/tessellate/api/routes_auth.py:1897 |
-| `/pin/forget` | POST | `forget_pin` | src/tessellate/api/routes_auth.py:1940 |
+| `/pin` | POST | `set_pin` | src/tessellate/api/routes_auth.py:1481 |
+| `/pin/forget` | POST | `forget_pin` | src/tessellate/api/routes_auth.py:1524 |
 | `/preferences` | GET | `get_preferences` | src/tessellate/api/routes_settings.py:820 |
 | `/preferences` | PUT | `update_preferences` | src/tessellate/api/routes_settings.py:1343 |
 | `/preferences/defaults` | GET | `get_preference_defaults` | src/tessellate/api/routes_settings.py:1371 |
@@ -15576,9 +15576,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/recordings/{recording_id}/transcript.srt` | GET | `transcript_srt` | src/tessellate/api/routes_recordings.py:704 |
 | `/recordings/{recording_id}/transcript.vtt` | GET | `transcript_vtt` | src/tessellate/api/routes_recordings.py:709 |
 | `/recordings/{recording_id}/trim` | POST | `trim_recording` | src/tessellate/api/routes_recordings.py:231 |
-| `/recover` | POST | `recover` | src/tessellate/api/routes_auth.py:2245 |
-| `/recovery-key` | POST | `make_recovery_key` | src/tessellate/api/routes_auth.py:2168 |
-| `/recovery-key/save` | POST | `save_recovery_key` | src/tessellate/api/routes_auth.py:2215 |
+| `/recover` | POST | `recover` | src/tessellate/api/routes_auth_recovery.py:325 |
+| `/recovery-key` | POST | `make_recovery_key` | src/tessellate/api/routes_auth_recovery.py:248 |
+| `/recovery-key/save` | POST | `save_recovery_key` | src/tessellate/api/routes_auth_recovery.py:295 |
 | `/recycle-bin/empty` | POST | `empty_recycle_bin` | src/tessellate/api/routes_settings.py:2163 |
 | `/redo` | POST | `redo` | src/tessellate/api/routes_learned_audit.py:82 |
 | `/reference-counts` | GET | `entry_reference_counts` | src/tessellate/api/routes_entries.py:527 |
@@ -15586,16 +15586,16 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/releases` | GET | `list_releases` | src/tessellate/api/routes_update.py:653 |
 | `/remarks` | GET | `remarks` | src/tessellate/api/routes_insights.py:482 |
 | `/rename` | POST | `rename_tag` | src/tessellate/api/routes_tags.py:72 |
-| `/reset` | POST | `reset` | src/tessellate/api/routes_auth.py:2361 |
-| `/reset-code` | POST | `request_reset_code` | src/tessellate/api/routes_auth.py:2300 |
-| `/reset-code/open-logs` | POST | `open_reset_code_logs` | src/tessellate/api/routes_auth.py:2336 |
+| `/reset` | POST | `reset` | src/tessellate/api/routes_auth_recovery.py:441 |
+| `/reset-code` | POST | `request_reset_code` | src/tessellate/api/routes_auth_recovery.py:380 |
+| `/reset-code/open-logs` | POST | `open_reset_code_logs` | src/tessellate/api/routes_auth_recovery.py:416 |
 | `/restore` | POST | `restore` | src/tessellate/api/routes_library_meta.py:52 |
 | `/restore` | POST | `restore_ask_turns` | src/tessellate/api/routes_ask_history.py:216 |
 | `/restore` | POST | `restore_conversation` | src/tessellate/api/routes_conversations.py:1305 |
 | `/restore` | POST | `restore_tags` | src/tessellate/api/routes_tags.py:114 |
 | `/review-queue` | GET | `review_queue` | src/tessellate/api/routes_vision.py:89 |
 | `/review-queue/{entry_id}/accept` | POST | `accept_filing` | src/tessellate/api/routes_vision.py:98 |
-| `/rotate-vault-key` | POST | `rotate_vault_key` | src/tessellate/api/routes_auth.py:1960 |
+| `/rotate-vault-key` | POST | `rotate_vault_key` | src/tessellate/api/routes_auth_recovery.py:60 |
 | `/run` | POST | `run_check` | src/tessellate/api/routes_learned_audit.py:23 |
 | `/run` | POST | `run_now` | src/tessellate/api/routes_night.py:50 |
 | `/running-copies` | GET | `running_copies_list` | src/tessellate/api/routes_tasks.py:935 |
@@ -15609,7 +15609,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/sampling` | GET | `sampling_settings` | src/tessellate/api/routes_models.py:849 |
 | `/sampling` | PUT | `save_sampling_settings` | src/tessellate/api/routes_models.py:897 |
 | `/seed-examples` | POST | `seed_example_entries` | src/tessellate/api/routes_entries.py:512 |
-| `/setup` | POST | `setup` | src/tessellate/api/routes_auth.py:875 |
+| `/setup` | POST | `setup` | src/tessellate/api/routes_auth.py:867 |
 | `/shutdown` | POST | `shutdown` | src/tessellate/api/routes_tasks.py:887 |
 | `/sketches` | POST | `create_sketch` | src/tessellate/api/wb_items.py:135 |
 | `/sketches/{sketch_id}` | DELETE | `delete_sketch` | src/tessellate/api/wb_items.py:194 |
@@ -15638,7 +15638,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/stats` | GET | `ask_history_stats` | src/tessellate/api/routes_ask_history.py:72 |
 | `/stats` | GET | `stats` | src/tessellate/api/routes_insights.py:39 |
 | `/stats` | GET | `stats` | src/tessellate/api/routes_search.py:191 |
-| `/status` | GET | `status` | src/tessellate/api/routes_auth.py:834 |
+| `/status` | GET | `status` | src/tessellate/api/routes_auth.py:826 |
 | `/status` | GET | `status` | src/tessellate/api/routes_models.py:703 |
 | `/status` | GET | `status` | src/tessellate/api/routes_translate.py:22 |
 | `/status` | GET | `status` | src/tessellate/api/routes_voice.py:27 |
@@ -15665,7 +15665,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/sync/reset` | POST | `sync_reset` | src/tessellate/api/routes_sync.py:166 |
 | `/sync/segment` | GET | `sync_segment` | src/tessellate/api/routes_sync.py:46 |
 | `/sync/status` | GET | `sync_status` | src/tessellate/api/routes_sync.py:90 |
-| `/system/clear-static-cache` | POST | `system_clear_static_cache` | src/tessellate/api/app.py:1818 |
+| `/system/clear-static-cache` | POST | `system_clear_static_cache` | src/tessellate/api/app.py:1442 |
 | `/system/console-mode` | POST | `set_console_mode` | src/tessellate/api/routes_settings.py:1490 |
 | `/system/desktop-shortcut` | POST | `desktop_shortcut` | src/tessellate/api/routes_maintenance.py:85 |
 | `/system/doctor` | GET | `run_doctor` | src/tessellate/api/routes_maintenance.py:44 |
@@ -15703,9 +15703,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/undo/{undo_id}` | POST | `tidy_undo` | src/tessellate/api/routes_tidy.py:70 |
 | `/unforget` | POST | `unforget_everything` | src/tessellate/api/routes_learned.py:325 |
 | `/unkeep` | POST | `unkeep` | src/tessellate/api/routes_learned_audit.py:73 |
-| `/unlock` | POST | `unlock` | src/tessellate/api/routes_auth.py:1040 |
+| `/unlock` | POST | `unlock` | src/tessellate/api/routes_auth.py:1032 |
 | `/unlock` | POST | `unlock` | src/tessellate/api/routes_hello.py:285 |
-| `/unlock-vault` | POST | `unlock_vault` | src/tessellate/api/routes_auth.py:1196 |
+| `/unlock-vault` | POST | `unlock_vault` | src/tessellate/api/routes_auth.py:1188 |
 | `/utilities/rates` | DELETE | `reset_rates` | src/tessellate/api/routes_utilities.py:89 |
 | `/utilities/rates` | GET | `get_rates` | src/tessellate/api/routes_utilities.py:67 |
 | `/utilities/rates` | PUT | `put_rates` | src/tessellate/api/routes_utilities.py:72 |
@@ -15869,7 +15869,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12670)
+## Backend modules (12673)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -15881,89 +15881,60 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_cap_malloc_arenas` | src/tessellate/__init__.py:42 |
 | `_single_thread_blas` | src/tessellate/__init__.py:27 |
 
-### src/tessellate/__main__.py (79)
+### src/tessellate/__main__.py (50)
 
 | Name | File:line |
 |---|---|
-| `_ancestor_console_hwnds` | src/tessellate/__main__.py:1185 |
-| `_app_icon_path` | src/tessellate/__main__.py:1941 |
-| `_apply_console_visibility` | src/tessellate/__main__.py:1317 |
-| `_attach_desk_companion` | src/tessellate/__main__.py:1985 |
-| `_boot_and_swap` | src/tessellate/__main__.py:763 |
-| `_bootloader_splash` | src/tessellate/__main__.py:414 |
-| `_bring_forward` | src/tessellate/__main__.py:1518 |
-| `_capture` | src/tessellate/__main__.py:2624 |
-| `_claim_notebook` | src/tessellate/__main__.py:741 |
-| `_close_bootloader_splash` | src/tessellate/__main__.py:453 |
-| `_close_launch_splash` | src/tessellate/__main__.py:512 |
-| `_close_to_tray` | src/tessellate/__main__.py:1911 |
-| `_console_window_targets` | src/tessellate/__main__.py:1302 |
-| `_desktop_close_to_tray` | src/tessellate/__main__.py:1743 |
-| `_desktop_console` | src/tessellate/__main__.py:1642 |
-| `_desktop_port` | src/tessellate/__main__.py:685 |
-| `_desktop_preflight` | src/tessellate/__main__.py:1598 |
-| `_desktop_window` | src/tessellate/__main__.py:1676 |
-| `_ensure_std_streams` | src/tessellate/__main__.py:184 |
-| `_existing_instance` | src/tessellate/__main__.py:1525 |
-| `_export_markdown` | src/tessellate/__main__.py:2462 |
-| `_finish_splash_start_step` | src/tessellate/__main__.py:541 |
-| `_focus_window` | src/tessellate/__main__.py:864 |
-| `_get_console_hwnd` | src/tessellate/__main__.py:897 |
-| `_hand_off_to_running` | src/tessellate/__main__.py:1539 |
-| `_launcher_argv` | src/tessellate/__main__.py:941 |
-| `_launcher_bat` | src/tessellate/__main__.py:930 |
-| `_localhost_works` | src/tessellate/__main__.py:62 |
-| `_mark_start_step_done` | src/tessellate/__main__.py:611 |
-| `_maybe_relaunch_hidden` | src/tessellate/__main__.py:1146 |
-| `_open_window_onto` | src/tessellate/__main__.py:1571 |
-| `_password_exists` | src/tessellate/__main__.py:2501 |
-| `_port_from_env` | src/tessellate/__main__.py:139 |
-| `_port_holder` | src/tessellate/__main__.py:627 |
-| `_push_status_to_window` | src/tessellate/__main__.py:594 |
-| `_pythonw_path` | src/tessellate/__main__.py:915 |
-| `_quit_from_app` | src/tessellate/__main__.py:1884 |
-| `_reassert_window_state` | src/tessellate/__main__.py:845 |
-| `_relaunch_argv` | src/tessellate/__main__.py:1055 |
-| `_repair_install` | src/tessellate/__main__.py:2585 |
-| `_replace_process` | src/tessellate/__main__.py:1394 |
-| `_reset_password` | src/tessellate/__main__.py:2515 |
-| `_run_desktop` | src/tessellate/__main__.py:1777 |
-| `_run_mcp` | src/tessellate/__main__.py:2436 |
-| `_run_server` | src/tessellate/__main__.py:211 |
-| `_run_server_holding_lock` | src/tessellate/__main__.py:2750 |
-| `_run_tray_loop` | src/tessellate/__main__.py:2422 |
-| `_serve_with_lan` | src/tessellate/__main__.py:293 |
-| `_serves_this_notebook` | src/tessellate/__main__.py:668 |
-| `_set_windows_app_id` | src/tessellate/__main__.py:1964 |
-| `_spawn_desktop` | src/tessellate/__main__.py:948 |
-| `_spawn_detached` | src/tessellate/__main__.py:1076 |
-| `_splash_status` | src/tessellate/__main__.py:438 |
-| `_start_frozen_splash` | src/tessellate/__main__.py:471 |
-| `_start_reminder_notifier` | src/tessellate/__main__.py:2026 |
-| `_start_tray` | src/tessellate/__main__.py:2357 |
-| `_stop_background_work` | src/tessellate/__main__.py:1353 |
-| `_stop_lingering_worker_threads` | src/tessellate/__main__.py:349 |
-| `_track_window_state` | src/tessellate/__main__.py:820 |
-| `_tray_go` | src/tessellate/__main__.py:2135 |
-| `_tray_image` | src/tessellate/__main__.py:2062 |
-| `_tray_menu_items` | src/tessellate/__main__.py:2281 |
-| `_tray_new_note` | src/tessellate/__main__.py:2248 |
-| `_tray_open` | src/tessellate/__main__.py:2090 |
-| `_tray_quit` | src/tessellate/__main__.py:2227 |
-| `_tray_restart` | src/tessellate/__main__.py:2202 |
-| `_tray_toggle_console` | src/tessellate/__main__.py:2098 |
-| `_tray_view_logs` | src/tessellate/__main__.py:2182 |
-| `_wait_for_exit` | src/tessellate/__main__.py:1131 |
-| `_wait_for_server` | src/tessellate/__main__.py:385 |
-| `_wait_for_server_with_progress` | src/tessellate/__main__.py:713 |
-| `_warn_webview2_missing` | src/tessellate/__main__.py:1484 |
-| `_webview2_runtime_missing` | src/tessellate/__main__.py:1420 |
-| `_window_class_name` | src/tessellate/__main__.py:1285 |
-| `_window_url` | src/tessellate/__main__.py:117 |
-| `main` | src/tessellate/__main__.py:2642 |
-| `restart_app` | src/tessellate/__main__.py:1107 |
-| `restart_in_console_mode` | src/tessellate/__main__.py:1032 |
-| `window_host` | src/tessellate/__main__.py:97 |
+| `_attach_desk_companion` | src/tessellate/__main__.py:1245 |
+| `_boot_and_swap` | src/tessellate/__main__.py:644 |
+| `_bring_forward` | src/tessellate/__main__.py:822 |
+| `_capture` | src/tessellate/__main__.py:1696 |
+| `_claim_notebook` | src/tessellate/__main__.py:622 |
+| `_close_to_tray` | src/tessellate/__main__.py:1215 |
+| `_desktop_close_to_tray` | src/tessellate/__main__.py:1047 |
+| `_desktop_console` | src/tessellate/__main__.py:946 |
+| `_desktop_port` | src/tessellate/__main__.py:566 |
+| `_desktop_preflight` | src/tessellate/__main__.py:902 |
+| `_desktop_window` | src/tessellate/__main__.py:980 |
+| `_ensure_std_streams` | src/tessellate/__main__.py:245 |
+| `_existing_instance` | src/tessellate/__main__.py:829 |
+| `_focus_window` | src/tessellate/__main__.py:745 |
+| `_get_console_hwnd` | src/tessellate/__main__.py:778 |
+| `_hand_off_to_running` | src/tessellate/__main__.py:843 |
+| `_localhost_works` | src/tessellate/__main__.py:123 |
+| `_mark_start_step_done` | src/tessellate/__main__.py:492 |
+| `_open_window_onto` | src/tessellate/__main__.py:875 |
+| `_port_from_env` | src/tessellate/__main__.py:200 |
+| `_port_holder` | src/tessellate/__main__.py:508 |
+| `_push_status_to_window` | src/tessellate/__main__.py:475 |
+| `_quit_from_app` | src/tessellate/__main__.py:1188 |
+| `_reassert_window_state` | src/tessellate/__main__.py:726 |
+| `_replace_process` | src/tessellate/__main__.py:796 |
+| `_run_desktop` | src/tessellate/__main__.py:1081 |
+| `_run_server` | src/tessellate/__main__.py:272 |
+| `_run_server_holding_lock` | src/tessellate/__main__.py:1822 |
+| `_run_tray_loop` | src/tessellate/__main__.py:1682 |
+| `_serve_with_lan` | src/tessellate/__main__.py:354 |
+| `_serves_this_notebook` | src/tessellate/__main__.py:549 |
+| `_start_reminder_notifier` | src/tessellate/__main__.py:1286 |
+| `_start_tray` | src/tessellate/__main__.py:1617 |
+| `_stop_lingering_worker_threads` | src/tessellate/__main__.py:410 |
+| `_track_window_state` | src/tessellate/__main__.py:701 |
+| `_tray_go` | src/tessellate/__main__.py:1395 |
+| `_tray_image` | src/tessellate/__main__.py:1322 |
+| `_tray_menu_items` | src/tessellate/__main__.py:1541 |
+| `_tray_new_note` | src/tessellate/__main__.py:1508 |
+| `_tray_open` | src/tessellate/__main__.py:1350 |
+| `_tray_quit` | src/tessellate/__main__.py:1487 |
+| `_tray_restart` | src/tessellate/__main__.py:1462 |
+| `_tray_toggle_console` | src/tessellate/__main__.py:1358 |
+| `_tray_view_logs` | src/tessellate/__main__.py:1442 |
+| `_wait_for_server` | src/tessellate/__main__.py:446 |
+| `_wait_for_server_with_progress` | src/tessellate/__main__.py:594 |
+| `_window_url` | src/tessellate/__main__.py:178 |
+| `main` | src/tessellate/__main__.py:1714 |
+| `restart_app` | src/tessellate/__main__.py:72 |
+| `window_host` | src/tessellate/__main__.py:158 |
 
 ### src/tessellate/ai/act_registry.py (13)
 
@@ -17322,329 +17293,342 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `turn_frame` | src/tessellate/ai/composer_dialogue.py:1047 |
 | `voiced_chips` | src/tessellate/ai/composer_dialogue.py:1084 |
 
-### src/tessellate/ai/composer_digest.py (134)
+### src/tessellate/ai/composer_digest.py (94)
 
 | Name | File:line |
 |---|---|
-| `_MoneyCue` | src/tessellate/ai/composer_digest.py:509 |
-| `_PlaceCue` | src/tessellate/ai/composer_digest.py:485 |
-| `_WhenCue` | src/tessellate/ai/composer_digest.py:282 |
-| `_about` | src/tessellate/ai/composer_digest.py:768 |
-| `_against_aim` | src/tessellate/ai/composer_digest.py:400 |
-| `_aliases` | src/tessellate/ai/composer_digest.py:757 |
-| `_answer` | src/tessellate/ai/composer_digest.py:1475 |
-| `_as_who` | src/tessellate/ai/composer_digest.py:1120 |
-| `_ask_key` | src/tessellate/ai/composer_digest.py:2201 |
-| `_asked` | src/tessellate/ai/composer_digest.py:2107 |
-| `_asked_which` | src/tessellate/ai/composer_digest.py:1111 |
-| `_begin` | src/tessellate/ai/composer_digest.py:923 |
-| `_best` | src/tessellate/ai/composer_digest.py:72 |
-| `_capital` | src/tessellate/ai/composer_digest.py:1991 |
-| `_chip_frame` | src/tessellate/ai/composer_digest.py:2137 |
-| `_chip_hits` | src/tessellate/ai/composer_digest.py:2150 |
-| `_chip_owner` | src/tessellate/ai/composer_digest.py:2162 |
-| `_chip_subject` | src/tessellate/ai/composer_digest.py:2169 |
-| `_chosen` | src/tessellate/ai/composer_digest.py:1411 |
-| `_clause_cell` | src/tessellate/ai/composer_digest.py:805 |
-| `_clean_out` | src/tessellate/ai/composer_digest.py:2053 |
-| `_compare` | src/tessellate/ai/composer_digest.py:844 |
-| `_compare_table` | src/tessellate/ai/composer_digest.py:828 |
-| `_compared` | src/tessellate/ai/composer_digest.py:942 |
-| `_compose_body` | src/tessellate/ai/composer_digest.py:1166 |
-| `_confirmed_first` | src/tessellate/ai/composer_digest.py:1642 |
-| `_corrected_first` | src/tessellate/ai/composer_digest.py:1298 |
-| `_count_of_unwritten` | src/tessellate/ai/composer_digest.py:1055 |
-| `_count_offer` | src/tessellate/ai/composer_digest.py:1828 |
-| `_cued` | src/tessellate/ai/composer_digest.py:300 |
-| `_dated_last` | src/tessellate/ai/composer_digest.py:203 |
-| `_defines` | src/tessellate/ai/composer_digest.py:1224 |
-| `_defining_first` | src/tessellate/ai/composer_digest.py:1250 |
-| `_drop_tasks` | src/tessellate/ai/composer_digest.py:460 |
-| `_early` | src/tessellate/ai/composer_digest.py:1145 |
-| `_event_lead` | src/tessellate/ai/composer_digest.py:218 |
-| `_exact_lookup` | src/tessellate/ai/composer_digest.py:982 |
-| `_fact_offer` | src/tessellate/ai/composer_digest.py:1841 |
-| `_finish` | src/tessellate/ai/composer_digest.py:1190 |
-| `_fresh_chips` | src/tessellate/ai/composer_digest.py:2114 |
-| `_from_name` | src/tessellate/ai/composer_digest.py:154 |
-| `_full_names` | src/tessellate/ai/composer_digest.py:772 |
-| `_heard_heading` | src/tessellate/ai/composer_digest.py:598 |
-| `_in_a_place` | src/tessellate/ai/composer_digest.py:1280 |
-| `_kind_if_mine` | src/tessellate/ai/composer_digest.py:1397 |
-| `_kind_offer` | src/tessellate/ai/composer_digest.py:1870 |
-| `_label_asked` | src/tessellate/ai/composer_digest.py:502 |
-| `_lead_figure` | src/tessellate/ai/composer_digest.py:1954 |
-| `_lead_then_rest` | src/tessellate/ai/composer_digest.py:1267 |
-| `_leaning` | src/tessellate/ai/composer_digest.py:787 |
-| `_left` | src/tessellate/ai/composer_digest.py:1916 |
-| `_lift_table` | src/tessellate/ai/composer_digest.py:1881 |
-| `_likes_offer` | src/tessellate/ai/composer_digest.py:1797 |
-| `_list_title` | src/tessellate/ai/composer_digest.py:1085 |
-| `_looked_up` | src/tessellate/ai/composer_digest.py:974 |
-| `_more` | src/tessellate/ai/composer_digest.py:1942 |
-| `_name_said` | src/tessellate/ai/composer_digest.py:714 |
-| `_named_checklist` | src/tessellate/ai/composer_digest.py:1313 |
-| `_named_in_fragment` | src/tessellate/ai/composer_digest.py:648 |
-| `_named_list` | src/tessellate/ai/composer_digest.py:1341 |
-| `_named_note` | src/tessellate/ai/composer_digest.py:1325 |
-| `_names_whose` | src/tessellate/ai/composer_digest.py:554 |
-| `_next_asks` | src/tessellate/ai/composer_digest.py:2088 |
-| `_no_number` | src/tessellate/ai/composer_digest.py:1135 |
-| `_no_place` | src/tessellate/ai/composer_digest.py:548 |
-| `_no_price` | src/tessellate/ai/composer_digest.py:588 |
-| `_note_offer` | src/tessellate/ai/composer_digest.py:1793 |
-| `_old_news` | src/tessellate/ai/composer_digest.py:1539 |
-| `_one_name` | src/tessellate/ai/composer_digest.py:636 |
-| `_one_word_result` | src/tessellate/ai/composer_digest.py:2217 |
-| `_only_a_place` | src/tessellate/ai/composer_digest.py:1291 |
-| `_opening_count` | src/tessellate/ai/composer_digest.py:1585 |
-| `_opinion_offer` | src/tessellate/ai/composer_digest.py:1820 |
-| `_opinion_rest` | src/tessellate/ai/composer_digest.py:373 |
-| `_overview_offer` | src/tessellate/ai/composer_digest.py:1854 |
-| `_page_span` | src/tessellate/ai/composer_digest.py:2288 |
-| `_person_asked` | src/tessellate/ai/composer_digest.py:952 |
-| `_pick_members` | src/tessellate/ai/composer_digest.py:1380 |
-| `_plain_marks` | src/tessellate/ai/composer_digest.py:2033 |
-| `_plain_result` | src/tessellate/ai/composer_digest.py:2208 |
-| `_points_block` | src/tessellate/ai/composer_digest.py:1712 |
-| `_points_word` | src/tessellate/ai/composer_digest.py:1703 |
-| `_polish_out` | src/tessellate/ai/composer_digest.py:2037 |
-| `_property_lead` | src/tessellate/ai/composer_digest.py:564 |
-| `_restates` | src/tessellate/ai/composer_digest.py:1530 |
-| `_result` | src/tessellate/ai/composer_digest.py:2230 |
-| `_reviewed_word` | src/tessellate/ai/composer_digest.py:1809 |
-| `_role_line` | src/tessellate/ai/composer_digest.py:721 |
-| `_routed_away` | src/tessellate/ai/composer_digest.py:1420 |
-| `_rows_as_polished` | src/tessellate/ai/composer_digest.py:2059 |
-| `_same_label_asked` | src/tessellate/ai/composer_digest.py:495 |
-| `_say_fact` | src/tessellate/ai/composer_digest.py:186 |
-| `_say_fact_ahead` | src/tessellate/ai/composer_digest.py:334 |
-| `_say_insight` | src/tessellate/ai/composer_digest.py:1598 |
-| `_say_list` | src/tessellate/ai/composer_digest.py:142 |
-| `_scope` | src/tessellate/ai/composer_digest.py:1210 |
-| `_scored_insights` | src/tessellate/ai/composer_digest.py:1559 |
-| `_show_checklist` | src/tessellate/ai/composer_digest.py:1352 |
-| `_side_cells` | src/tessellate/ai/composer_digest.py:817 |
-| `_single` | src/tessellate/ai/composer_digest.py:603 |
-| `_single_close` | src/tessellate/ai/composer_digest.py:443 |
-| `_single_count` | src/tessellate/ai/composer_digest.py:413 |
-| `_single_cue` | src/tessellate/ai/composer_digest.py:530 |
-| `_single_heading` | src/tessellate/ai/composer_digest.py:427 |
-| `_single_opinion` | src/tessellate/ai/composer_digest.py:386 |
-| `_single_when` | src/tessellate/ai/composer_digest.py:343 |
-| `_stands_for` | src/tessellate/ai/composer_digest.py:875 |
-| `_states_it` | src/tessellate/ai/composer_digest.py:862 |
-| `_still_open` | src/tessellate/ai/composer_digest.py:1902 |
-| `_streak_start` | src/tessellate/ai/composer_digest.py:318 |
-| `_this` | src/tessellate/ai/composer_digest.py:1735 |
-| `_this_category` | src/tessellate/ai/composer_digest.py:1725 |
-| `_this_note` | src/tessellate/ai/composer_digest.py:1675 |
-| `_tie` | src/tessellate/ai/composer_digest.py:1758 |
-| `_tie_closing` | src/tessellate/ai/composer_digest.py:1391 |
-| `_title_holds` | src/tessellate/ai/composer_digest.py:1218 |
-| `_titled_body` | src/tessellate/ai/composer_digest.py:656 |
-| `_topic_chips` | src/tessellate/ai/composer_digest.py:2080 |
-| `_volunteer` | src/tessellate/ai/composer_digest.py:1616 |
-| `_weave_drift` | src/tessellate/ai/composer_digest.py:1657 |
-| `_which_list` | src/tessellate/ai/composer_digest.py:1096 |
-| `_which_names` | src/tessellate/ai/composer_digest.py:1043 |
-| `_who` | src/tessellate/ai/composer_digest.py:734 |
-| `_who_fact` | src/tessellate/ai/composer_digest.py:703 |
-| `_who_found` | src/tessellate/ai/composer_digest.py:688 |
-| `_who_many` | src/tessellate/ai/composer_digest.py:666 |
-| `_with_its_name` | src/tessellate/ai/composer_digest.py:176 |
-| `all_said` | src/tessellate/ai/composer_digest.py:897 |
-| `answer` | src/tessellate/ai/composer_digest.py:1453 |
-| `exact` | src/tessellate/ai/composer_digest.py:1009 |
-| `insight_bar` | src/tessellate/ai/composer_digest.py:1525 |
-| `polish` | src/tessellate/ai/composer_digest.py:2001 |
-| `web` | src/tessellate/ai/composer_digest.py:2302 |
-| `web_query` | src/tessellate/ai/composer_digest.py:2277 |
+| `_MoneyCue` | src/tessellate/ai/composer_digest.py:577 |
+| `_PlaceCue` | src/tessellate/ai/composer_digest.py:553 |
+| `_WhenCue` | src/tessellate/ai/composer_digest.py:350 |
+| `_about` | src/tessellate/ai/composer_digest.py:836 |
+| `_against_aim` | src/tessellate/ai/composer_digest.py:468 |
+| `_aliases` | src/tessellate/ai/composer_digest.py:825 |
+| `_answer` | src/tessellate/ai/composer_digest.py:1543 |
+| `_as_who` | src/tessellate/ai/composer_digest.py:1188 |
+| `_asked_which` | src/tessellate/ai/composer_digest.py:1179 |
+| `_begin` | src/tessellate/ai/composer_digest.py:991 |
+| `_best` | src/tessellate/ai/composer_digest.py:140 |
+| `_chosen` | src/tessellate/ai/composer_digest.py:1479 |
+| `_clause_cell` | src/tessellate/ai/composer_digest.py:873 |
+| `_compare` | src/tessellate/ai/composer_digest.py:912 |
+| `_compare_table` | src/tessellate/ai/composer_digest.py:896 |
+| `_compared` | src/tessellate/ai/composer_digest.py:1010 |
+| `_compose_body` | src/tessellate/ai/composer_digest.py:1234 |
+| `_corrected_first` | src/tessellate/ai/composer_digest.py:1366 |
+| `_count_of_unwritten` | src/tessellate/ai/composer_digest.py:1123 |
+| `_cued` | src/tessellate/ai/composer_digest.py:368 |
+| `_dated_last` | src/tessellate/ai/composer_digest.py:271 |
+| `_defines` | src/tessellate/ai/composer_digest.py:1292 |
+| `_defining_first` | src/tessellate/ai/composer_digest.py:1318 |
+| `_drop_tasks` | src/tessellate/ai/composer_digest.py:528 |
+| `_early` | src/tessellate/ai/composer_digest.py:1213 |
+| `_event_lead` | src/tessellate/ai/composer_digest.py:286 |
+| `_exact_lookup` | src/tessellate/ai/composer_digest.py:1050 |
+| `_finish` | src/tessellate/ai/composer_digest.py:1258 |
+| `_from_name` | src/tessellate/ai/composer_digest.py:222 |
+| `_full_names` | src/tessellate/ai/composer_digest.py:840 |
+| `_heard_heading` | src/tessellate/ai/composer_digest.py:666 |
+| `_in_a_place` | src/tessellate/ai/composer_digest.py:1348 |
+| `_kind_if_mine` | src/tessellate/ai/composer_digest.py:1465 |
+| `_label_asked` | src/tessellate/ai/composer_digest.py:570 |
+| `_lead_then_rest` | src/tessellate/ai/composer_digest.py:1335 |
+| `_leaning` | src/tessellate/ai/composer_digest.py:855 |
+| `_list_title` | src/tessellate/ai/composer_digest.py:1153 |
+| `_looked_up` | src/tessellate/ai/composer_digest.py:1042 |
+| `_name_said` | src/tessellate/ai/composer_digest.py:782 |
+| `_named_checklist` | src/tessellate/ai/composer_digest.py:1381 |
+| `_named_in_fragment` | src/tessellate/ai/composer_digest.py:716 |
+| `_named_list` | src/tessellate/ai/composer_digest.py:1409 |
+| `_named_note` | src/tessellate/ai/composer_digest.py:1393 |
+| `_names_whose` | src/tessellate/ai/composer_digest.py:622 |
+| `_no_number` | src/tessellate/ai/composer_digest.py:1203 |
+| `_no_place` | src/tessellate/ai/composer_digest.py:616 |
+| `_no_price` | src/tessellate/ai/composer_digest.py:656 |
+| `_one_name` | src/tessellate/ai/composer_digest.py:704 |
+| `_only_a_place` | src/tessellate/ai/composer_digest.py:1359 |
+| `_opinion_rest` | src/tessellate/ai/composer_digest.py:441 |
+| `_page_span` | src/tessellate/ai/composer_digest.py:1717 |
+| `_person_asked` | src/tessellate/ai/composer_digest.py:1020 |
+| `_pick_members` | src/tessellate/ai/composer_digest.py:1448 |
+| `_points_block` | src/tessellate/ai/composer_digest.py:1619 |
+| `_points_word` | src/tessellate/ai/composer_digest.py:1610 |
+| `_property_lead` | src/tessellate/ai/composer_digest.py:632 |
+| `_role_line` | src/tessellate/ai/composer_digest.py:789 |
+| `_routed_away` | src/tessellate/ai/composer_digest.py:1488 |
+| `_same_label_asked` | src/tessellate/ai/composer_digest.py:563 |
+| `_say_fact` | src/tessellate/ai/composer_digest.py:254 |
+| `_say_fact_ahead` | src/tessellate/ai/composer_digest.py:402 |
+| `_say_list` | src/tessellate/ai/composer_digest.py:210 |
+| `_scope` | src/tessellate/ai/composer_digest.py:1278 |
+| `_show_checklist` | src/tessellate/ai/composer_digest.py:1420 |
+| `_side_cells` | src/tessellate/ai/composer_digest.py:885 |
+| `_single` | src/tessellate/ai/composer_digest.py:671 |
+| `_single_close` | src/tessellate/ai/composer_digest.py:511 |
+| `_single_count` | src/tessellate/ai/composer_digest.py:481 |
+| `_single_cue` | src/tessellate/ai/composer_digest.py:598 |
+| `_single_heading` | src/tessellate/ai/composer_digest.py:495 |
+| `_single_opinion` | src/tessellate/ai/composer_digest.py:454 |
+| `_single_when` | src/tessellate/ai/composer_digest.py:411 |
+| `_stands_for` | src/tessellate/ai/composer_digest.py:943 |
+| `_states_it` | src/tessellate/ai/composer_digest.py:930 |
+| `_streak_start` | src/tessellate/ai/composer_digest.py:386 |
+| `_this` | src/tessellate/ai/composer_digest.py:1642 |
+| `_this_category` | src/tessellate/ai/composer_digest.py:1632 |
+| `_this_note` | src/tessellate/ai/composer_digest.py:1582 |
+| `_tie` | src/tessellate/ai/composer_digest.py:1665 |
+| `_tie_closing` | src/tessellate/ai/composer_digest.py:1459 |
+| `_title_holds` | src/tessellate/ai/composer_digest.py:1286 |
+| `_titled_body` | src/tessellate/ai/composer_digest.py:724 |
+| `_which_list` | src/tessellate/ai/composer_digest.py:1164 |
+| `_which_names` | src/tessellate/ai/composer_digest.py:1111 |
+| `_who` | src/tessellate/ai/composer_digest.py:802 |
+| `_who_fact` | src/tessellate/ai/composer_digest.py:771 |
+| `_who_found` | src/tessellate/ai/composer_digest.py:756 |
+| `_who_many` | src/tessellate/ai/composer_digest.py:734 |
+| `_with_its_name` | src/tessellate/ai/composer_digest.py:244 |
+| `all_said` | src/tessellate/ai/composer_digest.py:965 |
+| `answer` | src/tessellate/ai/composer_digest.py:1521 |
+| `exact` | src/tessellate/ai/composer_digest.py:1077 |
+| `web` | src/tessellate/ai/composer_digest.py:1731 |
+| `web_query` | src/tessellate/ai/composer_digest.py:1706 |
 
-### src/tessellate/ai/composer_digest_lines.py (180)
+### src/tessellate/ai/composer_digest_chips.py (19)
 
 | Name | File:line |
 |---|---|
-| `_NEIGHBOURS` | src/tessellate/ai/composer_digest_lines.py:430 |
-| `_Sorted` | src/tessellate/ai/composer_digest_lines.py:1957 |
-| `_Split` | src/tessellate/ai/composer_digest_lines.py:110 |
-| `_a_sentence` | src/tessellate/ai/composer_digest_lines.py:1452 |
-| `_acting` | src/tessellate/ai/composer_digest_lines.py:391 |
-| `_action_of` | src/tessellate/ai/composer_digest_lines.py:153 |
-| `_ahead` | src/tessellate/ai/composer_digest_lines.py:2575 |
-| `_ahead_if` | src/tessellate/ai/composer_digest_lines.py:2593 |
-| `_all_headings` | src/tessellate/ai/composer_digest_lines.py:849 |
-| `_also_held` | src/tessellate/ai/composer_digest_lines.py:900 |
-| `_always_capital` | src/tessellate/ai/composer_digest_lines.py:507 |
-| `_answered` | src/tessellate/ai/composer_digest_lines.py:1612 |
-| `_as_the_note_began` | src/tessellate/ai/composer_digest_lines.py:989 |
-| `_as_written` | src/tessellate/ai/composer_digest_lines.py:513 |
-| `_ask_stems` | src/tessellate/ai/composer_digest_lines.py:2639 |
-| `_asked_about` | src/tessellate/ai/composer_digest_lines.py:1700 |
-| `_backshift` | src/tessellate/ai/composer_digest_lines.py:1119 |
-| `_behind_if` | src/tessellate/ai/composer_digest_lines.py:2586 |
-| `_below_the_floor` | src/tessellate/ai/composer_digest_lines.py:2291 |
-| `_bodies_of` | src/tessellate/ai/composer_digest_lines.py:841 |
-| `_capitalised_items` | src/tessellate/ai/composer_digest_lines.py:985 |
-| `_chosen_facts` | src/tessellate/ai/composer_digest_lines.py:2126 |
-| `_chosen_members` | src/tessellate/ai/composer_digest_lines.py:2717 |
-| `_clause` | src/tessellate/ai/composer_digest_lines.py:1258 |
-| `_clause_of_frame` | src/tessellate/ai/composer_digest_lines.py:1239 |
-| `_cleaned_body` | src/tessellate/ai/composer_digest_lines.py:671 |
-| `_contiguous` | src/tessellate/ai/composer_digest_lines.py:926 |
-| `_count` | src/tessellate/ai/composer_digest_lines.py:1711 |
-| `_counted_groups` | src/tessellate/ai/composer_digest_lines.py:2341 |
-| `_cue_for` | src/tessellate/ai/composer_digest_lines.py:176 |
-| `_dated_lead` | src/tessellate/ai/composer_digest_lines.py:658 |
-| `_dated_line` | src/tessellate/ai/composer_digest_lines.py:775 |
-| `_day_clause` | src/tessellate/ai/composer_digest_lines.py:1151 |
-| `_days_apart` | src/tessellate/ai/composer_digest_lines.py:853 |
-| `_drop_absolute_days` | src/tessellate/ai/composer_digest_lines.py:2241 |
-| `_each_says_its_day` | src/tessellate/ai/composer_digest_lines.py:2217 |
-| `_event` | src/tessellate/ai/composer_digest_lines.py:1729 |
-| `_event_clause` | src/tessellate/ai/composer_digest_lines.py:1765 |
-| `_event_lines` | src/tessellate/ai/composer_digest_lines.py:2187 |
-| `_fact_words` | src/tessellate/ai/composer_digest_lines.py:2655 |
-| `_facts` | src/tessellate/ai/composer_digest_lines.py:270 |
-| `_first_said` | src/tessellate/ai/composer_digest_lines.py:2003 |
-| `_fold_past_budget` | src/tessellate/ai/composer_digest_lines.py:2405 |
-| `_framed` | src/tessellate/ai/composer_digest_lines.py:2300 |
-| `_gap_on` | src/tessellate/ai/composer_digest_lines.py:1051 |
-| `_gist` | src/tessellate/ai/composer_digest_lines.py:2135 |
-| `_gist_kept` | src/tessellate/ai/composer_digest_lines.py:2060 |
-| `_gist_tail` | src/tessellate/ai/composer_digest_lines.py:2044 |
-| `_gists` | src/tessellate/ai/composer_digest_lines.py:2156 |
-| `_gone_quiet` | src/tessellate/ai/composer_digest_lines.py:2544 |
-| `_group_by_label` | src/tessellate/ai/composer_digest_lines.py:572 |
-| `_heading_line` | src/tessellate/ai/composer_digest_lines.py:788 |
-| `_heading_said` | src/tessellate/ai/composer_digest_lines.py:1185 |
-| `_heading_sections` | src/tessellate/ai/composer_digest_lines.py:1905 |
-| `_in_named` | src/tessellate/ai/composer_digest_lines.py:341 |
-| `_in_named_category` | src/tessellate/ai/composer_digest_lines.py:2335 |
-| `_is_event` | src/tessellate/ai/composer_digest_lines.py:2183 |
-| `_is_fragment` | src/tessellate/ai/composer_digest_lines.py:1419 |
-| `_its_title` | src/tessellate/ai/composer_digest_lines.py:261 |
-| `_join` | src/tessellate/ai/composer_digest_lines.py:1423 |
-| `_joke_shaped` | src/tessellate/ai/composer_digest_lines.py:824 |
-| `_kind_of_note` | src/tessellate/ai/composer_digest_lines.py:816 |
-| `_label_names` | src/tessellate/ai/composer_digest_lines.py:1309 |
-| `_labelled_list` | src/tessellate/ai/composer_digest_lines.py:208 |
-| `_left_out` | src/tessellate/ai/composer_digest_lines.py:249 |
-| `_line_of` | src/tessellate/ai/composer_digest_lines.py:857 |
-| `_line_row` | src/tessellate/ai/composer_digest_lines.py:887 |
-| `_lines` | src/tessellate/ai/composer_digest_lines.py:1003 |
-| `_list_gist` | src/tessellate/ai/composer_digest_lines.py:2027 |
-| `_listed` | src/tessellate/ai/composer_digest_lines.py:1947 |
-| `_measures` | src/tessellate/ai/composer_digest_lines.py:2490 |
-| `_members` | src/tessellate/ai/composer_digest_lines.py:404 |
-| `_missing` | src/tessellate/ai/composer_digest_lines.py:1570 |
-| `_named_as` | src/tessellate/ai/composer_digest_lines.py:1931 |
-| `_named_category` | src/tessellate/ai/composer_digest_lines.py:461 |
-| `_named_in` | src/tessellate/ai/composer_digest_lines.py:349 |
-| `_named_pronoun` | src/tessellate/ai/composer_digest_lines.py:831 |
-| `_names_it` | src/tessellate/ai/composer_digest_lines.py:2671 |
-| `_narrate` | src/tessellate/ai/composer_digest_lines.py:1801 |
-| `_narrated_line` | src/tessellate/ai/composer_digest_lines.py:1788 |
-| `_next_gap` | src/tessellate/ai/composer_digest_lines.py:1033 |
-| `_node_split` | src/tessellate/ai/composer_digest_lines.py:141 |
-| `_noted_section` | src/tessellate/ai/composer_digest_lines.py:1335 |
-| `_noted_sentence` | src/tessellate/ai/composer_digest_lines.py:1221 |
-| `_numbered_sections` | src/tessellate/ai/composer_digest_lines.py:1892 |
-| `_offer` | src/tessellate/ai/composer_digest_lines.py:1634 |
-| `_on_subject` | src/tessellate/ai/composer_digest_lines.py:1992 |
-| `_on_topic` | src/tessellate/ai/composer_digest_lines.py:1599 |
-| `_one_activity` | src/tessellate/ai/composer_digest_lines.py:2177 |
-| `_one_note_lines` | src/tessellate/ai/composer_digest_lines.py:910 |
-| `_only_the_subject` | src/tessellate/ai/composer_digest_lines.py:199 |
-| `_open_actions` | src/tessellate/ai/composer_digest_lines.py:1623 |
-| `_opened` | src/tessellate/ai/composer_digest_lines.py:1371 |
-| `_opening` | src/tessellate/ai/composer_digest_lines.py:2607 |
-| `_opening_line` | src/tessellate/ai/composer_digest_lines.py:1828 |
-| `_overview` | src/tessellate/ai/composer_digest_lines.py:2460 |
-| `_overview_opening` | src/tessellate/ai/composer_digest_lines.py:2271 |
-| `_overview_tail` | src/tessellate/ai/composer_digest_lines.py:2355 |
-| `_own_subject` | src/tessellate/ai/composer_digest_lines.py:610 |
-| `_part_name` | src/tessellate/ai/composer_digest_lines.py:1873 |
-| `_parts_said` | src/tessellate/ai/composer_digest_lines.py:1884 |
-| `_past` | src/tessellate/ai/composer_digest_lines.py:1206 |
-| `_past_verb` | src/tessellate/ai/composer_digest_lines.py:737 |
-| `_pattern` | src/tessellate/ai/composer_digest_lines.py:1521 |
-| `_pick` | src/tessellate/ai/composer_digest_lines.py:1179 |
-| `_picture_fact` | src/tessellate/ai/composer_digest_lines.py:90 |
-| `_picture_of` | src/tessellate/ai/composer_digest_lines.py:237 |
-| `_picture_shows` | src/tessellate/ai/composer_digest_lines.py:83 |
-| `_pieces_of` | src/tessellate/ai/composer_digest_lines.py:167 |
-| `_plural` | src/tessellate/ai/composer_digest_lines.py:1879 |
-| `_pool` | src/tessellate/ai/composer_digest_lines.py:336 |
-| `_predicate_stems` | src/tessellate/ai/composer_digest_lines.py:2633 |
-| `_price_gap` | src/tessellate/ai/composer_digest_lines.py:1477 |
-| `_progress` | src/tessellate/ai/composer_digest_lines.py:2507 |
-| `_prose` | src/tessellate/ai/composer_digest_lines.py:1379 |
-| `_prose_opening` | src/tessellate/ai/composer_digest_lines.py:1285 |
-| `_recent` | src/tessellate/ai/composer_digest_lines.py:614 |
-| `_relate` | src/tessellate/ai/composer_digest_lines.py:1491 |
-| `_reported` | src/tessellate/ai/composer_digest_lines.py:1096 |
-| `_row` | src/tessellate/ai/composer_digest_lines.py:1548 |
-| `_said_as_typed` | src/tessellate/ai/composer_digest_lines.py:370 |
-| `_said_as_written` | src/tessellate/ai/composer_digest_lines.py:750 |
-| `_said_body` | src/tessellate/ai/composer_digest_lines.py:800 |
-| `_said_in_a_frame` | src/tessellate/ai/composer_digest_lines.py:1198 |
-| `_said_piece` | src/tessellate/ai/composer_digest_lines.py:185 |
-| `_says_now` | src/tessellate/ai/composer_digest_lines.py:2602 |
-| `_says_the_ask` | src/tessellate/ai/composer_digest_lines.py:2661 |
-| `_schedule` | src/tessellate/ai/composer_digest_lines.py:2112 |
-| `_scored_members` | src/tessellate/ai/composer_digest_lines.py:440 |
-| `_second_said` | src/tessellate/ai/composer_digest_lines.py:2011 |
-| `_section_items` | src/tessellate/ai/composer_digest_lines.py:1322 |
-| `_section_line` | src/tessellate/ai/composer_digest_lines.py:1343 |
-| `_sections` | src/tessellate/ai/composer_digest_lines.py:1919 |
-| `_sentence_day` | src/tessellate/ai/composer_digest_lines.py:2649 |
-| `_sentence_ends` | src/tessellate/ai/composer_digest_lines.py:955 |
-| `_sentence_facts` | src/tessellate/ai/composer_digest_lines.py:215 |
-| `_shape` | src/tessellate/ai/composer_digest_lines.py:1046 |
-| `_shared_tags` | src/tessellate/ai/composer_digest_lines.py:452 |
-| `_sorted` | src/tessellate/ai/composer_digest_lines.py:1966 |
-| `_spelled` | src/tessellate/ai/composer_digest_lines.py:435 |
-| `_split_days` | src/tessellate/ai/composer_digest_lines.py:2085 |
-| `_split_label` | src/tessellate/ai/composer_digest_lines.py:126 |
-| `_split_shape` | src/tessellate/ai/composer_digest_lines.py:2101 |
-| `_still_ahead` | src/tessellate/ai/composer_digest_lines.py:1684 |
-| `_storied` | src/tessellate/ai/composer_digest_lines.py:2438 |
-| `_story_tellable` | src/tessellate/ai/composer_digest_lines.py:2424 |
-| `_story_unit` | src/tessellate/ai/composer_digest_lines.py:2414 |
-| `_sub_head` | src/tessellate/ai/composer_digest_lines.py:1926 |
-| `_subject` | src/tessellate/ai/composer_digest_lines.py:331 |
-| `_subject_facts` | src/tessellate/ai/composer_digest_lines.py:308 |
-| `_subject_sentence_first` | src/tessellate/ai/composer_digest_lines.py:1984 |
-| `_summarised` | src/tessellate/ai/composer_digest_lines.py:2395 |
-| `_summary_names` | src/tessellate/ai/composer_digest_lines.py:2384 |
-| `_task_of` | src/tessellate/ai/composer_digest_lines.py:1668 |
-| `_tidy` | src/tessellate/ai/composer_digest_lines.py:67 |
-| `_title_is_subject` | src/tessellate/ai/composer_digest_lines.py:2693 |
-| `_title_said` | src/tessellate/ai/composer_digest_lines.py:2069 |
-| `_titled_for_yes_no` | src/tessellate/ai/composer_digest_lines.py:2684 |
-| `_told_by_day` | src/tessellate/ai/composer_digest_lines.py:592 |
-| `_told_in_past` | src/tessellate/ai/composer_digest_lines.py:1513 |
-| `_told_lines` | src/tessellate/ai/composer_digest_lines.py:2261 |
-| `_topic` | src/tessellate/ai/composer_digest_lines.py:543 |
-| `_topic_owned` | src/tessellate/ai/composer_digest_lines.py:477 |
-| `_topic_said` | src/tessellate/ai/composer_digest_lines.py:549 |
-| `_topic_sides` | src/tessellate/ai/composer_digest_lines.py:500 |
-| `_topic_typed` | src/tessellate/ai/composer_digest_lines.py:489 |
-| `_typed_first` | src/tessellate/ai/composer_digest_lines.py:378 |
-| `_unanswerable` | src/tessellate/ai/composer_digest_lines.py:363 |
-| `_undated_past` | src/tessellate/ai/composer_digest_lines.py:2205 |
-| `_unfilled` | src/tessellate/ai/composer_digest_lines.py:62 |
-| `_unpinned` | src/tessellate/ai/composer_digest_lines.py:700 |
-| `_used_as_verb` | src/tessellate/ai/composer_digest_lines.py:359 |
-| `_week_written` | src/tessellate/ai/composer_digest_lines.py:2532 |
-| `_when_now` | src/tessellate/ai/composer_digest_lines.py:1744 |
-| `_with_picture` | src/tessellate/ai/composer_digest_lines.py:295 |
-| `_woven` | src/tessellate/ai/composer_digest_lines.py:1776 |
-| `_wrote` | src/tessellate/ai/composer_digest_lines.py:710 |
-| `_yes_no` | src/tessellate/ai/composer_digest_lines.py:2678 |
-| `asks_for_a_topic` | src/tessellate/ai/composer_digest_lines.py:946 |
-| `whole_clause` | src/tessellate/ai/composer_digest_lines.py:966 |
+| `_ask_key` | src/tessellate/ai/composer_digest_chips.py:310 |
+| `_asked` | src/tessellate/ai/composer_digest_chips.py:214 |
+| `_capital` | src/tessellate/ai/composer_digest_chips.py:94 |
+| `_chip_frame` | src/tessellate/ai/composer_digest_chips.py:244 |
+| `_chip_hits` | src/tessellate/ai/composer_digest_chips.py:259 |
+| `_chip_owner` | src/tessellate/ai/composer_digest_chips.py:271 |
+| `_chip_subject` | src/tessellate/ai/composer_digest_chips.py:278 |
+| `_clean_out` | src/tessellate/ai/composer_digest_chips.py:158 |
+| `_fresh_chips` | src/tessellate/ai/composer_digest_chips.py:221 |
+| `_lead_figure` | src/tessellate/ai/composer_digest_chips.py:41 |
+| `_next_asks` | src/tessellate/ai/composer_digest_chips.py:195 |
+| `_one_word_result` | src/tessellate/ai/composer_digest_chips.py:326 |
+| `_plain_marks` | src/tessellate/ai/composer_digest_chips.py:138 |
+| `_plain_result` | src/tessellate/ai/composer_digest_chips.py:317 |
+| `_polish_out` | src/tessellate/ai/composer_digest_chips.py:142 |
+| `_result` | src/tessellate/ai/composer_digest_chips.py:339 |
+| `_rows_as_polished` | src/tessellate/ai/composer_digest_chips.py:164 |
+| `_topic_chips` | src/tessellate/ai/composer_digest_chips.py:187 |
+| `polish` | src/tessellate/ai/composer_digest_chips.py:104 |
+
+### src/tessellate/ai/composer_digest_gist.py (28)
+
+| Name | File:line |
+|---|---|
+| `_Sorted` | src/tessellate/ai/composer_digest_gist.py:221 |
+| `_Split` | src/tessellate/ai/composer_digest_gist.py:70 |
+| `_chosen_facts` | src/tessellate/ai/composer_digest_gist.py:392 |
+| `_first_said` | src/tessellate/ai/composer_digest_gist.py:267 |
+| `_gist` | src/tessellate/ai/composer_digest_gist.py:401 |
+| `_gist_kept` | src/tessellate/ai/composer_digest_gist.py:324 |
+| `_gist_tail` | src/tessellate/ai/composer_digest_gist.py:308 |
+| `_gists` | src/tessellate/ai/composer_digest_gist.py:422 |
+| `_heading_sections` | src/tessellate/ai/composer_digest_gist.py:169 |
+| `_list_gist` | src/tessellate/ai/composer_digest_gist.py:291 |
+| `_listed` | src/tessellate/ai/composer_digest_gist.py:211 |
+| `_named_as` | src/tessellate/ai/composer_digest_gist.py:195 |
+| `_numbered_sections` | src/tessellate/ai/composer_digest_gist.py:156 |
+| `_on_subject` | src/tessellate/ai/composer_digest_gist.py:256 |
+| `_own_subject` | src/tessellate/ai/composer_digest_gist.py:106 |
+| `_part_name` | src/tessellate/ai/composer_digest_gist.py:137 |
+| `_parts_said` | src/tessellate/ai/composer_digest_gist.py:148 |
+| `_plural` | src/tessellate/ai/composer_digest_gist.py:143 |
+| `_schedule` | src/tessellate/ai/composer_digest_gist.py:378 |
+| `_second_said` | src/tessellate/ai/composer_digest_gist.py:275 |
+| `_sections` | src/tessellate/ai/composer_digest_gist.py:183 |
+| `_sorted` | src/tessellate/ai/composer_digest_gist.py:230 |
+| `_split_days` | src/tessellate/ai/composer_digest_gist.py:351 |
+| `_split_label` | src/tessellate/ai/composer_digest_gist.py:86 |
+| `_split_shape` | src/tessellate/ai/composer_digest_gist.py:367 |
+| `_sub_head` | src/tessellate/ai/composer_digest_gist.py:190 |
+| `_subject_sentence_first` | src/tessellate/ai/composer_digest_gist.py:248 |
+| `_title_said` | src/tessellate/ai/composer_digest_gist.py:333 |
+
+### src/tessellate/ai/composer_digest_insight.py (9)
+
+| Name | File:line |
+|---|---|
+| `_confirmed_first` | src/tessellate/ai/composer_digest_insight.py:206 |
+| `_old_news` | src/tessellate/ai/composer_digest_insight.py:103 |
+| `_opening_count` | src/tessellate/ai/composer_digest_insight.py:149 |
+| `_restates` | src/tessellate/ai/composer_digest_insight.py:94 |
+| `_say_insight` | src/tessellate/ai/composer_digest_insight.py:162 |
+| `_scored_insights` | src/tessellate/ai/composer_digest_insight.py:123 |
+| `_volunteer` | src/tessellate/ai/composer_digest_insight.py:180 |
+| `_weave_drift` | src/tessellate/ai/composer_digest_insight.py:221 |
+| `insight_bar` | src/tessellate/ai/composer_digest_insight.py:89 |
+
+### src/tessellate/ai/composer_digest_lines.py (109)
+
+| Name | File:line |
+|---|---|
+| `_a_sentence` | src/tessellate/ai/composer_digest_lines.py:1033 |
+| `_action_of` | src/tessellate/ai/composer_digest_lines.py:240 |
+| `_ahead` | src/tessellate/ai/composer_digest_lines.py:1692 |
+| `_ahead_if` | src/tessellate/ai/composer_digest_lines.py:1710 |
+| `_all_headings` | src/tessellate/ai/composer_digest_lines.py:627 |
+| `_also_held` | src/tessellate/ai/composer_digest_lines.py:678 |
+| `_as_the_note_began` | src/tessellate/ai/composer_digest_lines.py:767 |
+| `_ask_stems` | src/tessellate/ai/composer_digest_lines.py:1756 |
+| `_behind_if` | src/tessellate/ai/composer_digest_lines.py:1703 |
+| `_below_the_floor` | src/tessellate/ai/composer_digest_lines.py:1408 |
+| `_bodies_of` | src/tessellate/ai/composer_digest_lines.py:619 |
+| `_capitalised_items` | src/tessellate/ai/composer_digest_lines.py:763 |
+| `_chosen_members` | src/tessellate/ai/composer_digest_lines.py:1817 |
+| `_clause` | src/tessellate/ai/composer_digest_lines.py:839 |
+| `_cleaned_body` | src/tessellate/ai/composer_digest_lines.py:508 |
+| `_contiguous` | src/tessellate/ai/composer_digest_lines.py:704 |
+| `_counted_groups` | src/tessellate/ai/composer_digest_lines.py:1458 |
+| `_cue_for` | src/tessellate/ai/composer_digest_lines.py:263 |
+| `_dated_lead` | src/tessellate/ai/composer_digest_lines.py:495 |
+| `_dated_line` | src/tessellate/ai/composer_digest_lines.py:553 |
+| `_days_apart` | src/tessellate/ai/composer_digest_lines.py:631 |
+| `_drop_absolute_days` | src/tessellate/ai/composer_digest_lines.py:1358 |
+| `_each_says_its_day` | src/tessellate/ai/composer_digest_lines.py:1334 |
+| `_event` | src/tessellate/ai/composer_digest_lines.py:1160 |
+| `_event_clause` | src/tessellate/ai/composer_digest_lines.py:1196 |
+| `_event_lines` | src/tessellate/ai/composer_digest_lines.py:1304 |
+| `_fact_words` | src/tessellate/ai/composer_digest_lines.py:1772 |
+| `_facts` | src/tessellate/ai/composer_digest_lines.py:357 |
+| `_fold_past_budget` | src/tessellate/ai/composer_digest_lines.py:1522 |
+| `_framed` | src/tessellate/ai/composer_digest_lines.py:1417 |
+| `_gap_on` | src/tessellate/ai/composer_digest_lines.py:829 |
+| `_gone_quiet` | src/tessellate/ai/composer_digest_lines.py:1661 |
+| `_group_by_label` | src/tessellate/ai/composer_digest_lines.py:418 |
+| `_heading_line` | src/tessellate/ai/composer_digest_lines.py:566 |
+| `_in_named_category` | src/tessellate/ai/composer_digest_lines.py:1452 |
+| `_is_event` | src/tessellate/ai/composer_digest_lines.py:1300 |
+| `_is_fragment` | src/tessellate/ai/composer_digest_lines.py:1000 |
+| `_its_title` | src/tessellate/ai/composer_digest_lines.py:348 |
+| `_join` | src/tessellate/ai/composer_digest_lines.py:1004 |
+| `_joke_shaped` | src/tessellate/ai/composer_digest_lines.py:602 |
+| `_kind_of_note` | src/tessellate/ai/composer_digest_lines.py:594 |
+| `_label_names` | src/tessellate/ai/composer_digest_lines.py:890 |
+| `_labelled_list` | src/tessellate/ai/composer_digest_lines.py:295 |
+| `_left_out` | src/tessellate/ai/composer_digest_lines.py:336 |
+| `_line_of` | src/tessellate/ai/composer_digest_lines.py:635 |
+| `_line_row` | src/tessellate/ai/composer_digest_lines.py:665 |
+| `_lines` | src/tessellate/ai/composer_digest_lines.py:781 |
+| `_measures` | src/tessellate/ai/composer_digest_lines.py:1607 |
+| `_named_pronoun` | src/tessellate/ai/composer_digest_lines.py:609 |
+| `_names_it` | src/tessellate/ai/composer_digest_lines.py:1788 |
+| `_narrate` | src/tessellate/ai/composer_digest_lines.py:1232 |
+| `_narrated_line` | src/tessellate/ai/composer_digest_lines.py:1219 |
+| `_next_gap` | src/tessellate/ai/composer_digest_lines.py:811 |
+| `_node_split` | src/tessellate/ai/composer_digest_lines.py:228 |
+| `_noted_section` | src/tessellate/ai/composer_digest_lines.py:916 |
+| `_one_activity` | src/tessellate/ai/composer_digest_lines.py:1294 |
+| `_one_note_lines` | src/tessellate/ai/composer_digest_lines.py:688 |
+| `_only_the_subject` | src/tessellate/ai/composer_digest_lines.py:286 |
+| `_opened` | src/tessellate/ai/composer_digest_lines.py:952 |
+| `_opening` | src/tessellate/ai/composer_digest_lines.py:1724 |
+| `_opening_line` | src/tessellate/ai/composer_digest_lines.py:1259 |
+| `_overview` | src/tessellate/ai/composer_digest_lines.py:1577 |
+| `_overview_opening` | src/tessellate/ai/composer_digest_lines.py:1388 |
+| `_overview_tail` | src/tessellate/ai/composer_digest_lines.py:1472 |
+| `_pattern` | src/tessellate/ai/composer_digest_lines.py:1102 |
+| `_picture_fact` | src/tessellate/ai/composer_digest_lines.py:208 |
+| `_picture_of` | src/tessellate/ai/composer_digest_lines.py:324 |
+| `_picture_shows` | src/tessellate/ai/composer_digest_lines.py:201 |
+| `_pieces_of` | src/tessellate/ai/composer_digest_lines.py:254 |
+| `_predicate_stems` | src/tessellate/ai/composer_digest_lines.py:1750 |
+| `_price_gap` | src/tessellate/ai/composer_digest_lines.py:1058 |
+| `_progress` | src/tessellate/ai/composer_digest_lines.py:1624 |
+| `_prose` | src/tessellate/ai/composer_digest_lines.py:960 |
+| `_prose_opening` | src/tessellate/ai/composer_digest_lines.py:866 |
+| `_recent` | src/tessellate/ai/composer_digest_lines.py:451 |
+| `_relate` | src/tessellate/ai/composer_digest_lines.py:1072 |
+| `_row` | src/tessellate/ai/composer_digest_lines.py:1129 |
+| `_said_as_written` | src/tessellate/ai/composer_digest_lines.py:528 |
+| `_said_body` | src/tessellate/ai/composer_digest_lines.py:578 |
+| `_said_piece` | src/tessellate/ai/composer_digest_lines.py:272 |
+| `_says_now` | src/tessellate/ai/composer_digest_lines.py:1719 |
+| `_says_the_ask` | src/tessellate/ai/composer_digest_lines.py:1778 |
+| `_section_items` | src/tessellate/ai/composer_digest_lines.py:903 |
+| `_section_line` | src/tessellate/ai/composer_digest_lines.py:924 |
+| `_sentence_day` | src/tessellate/ai/composer_digest_lines.py:1766 |
+| `_sentence_ends` | src/tessellate/ai/composer_digest_lines.py:733 |
+| `_sentence_facts` | src/tessellate/ai/composer_digest_lines.py:302 |
+| `_shape` | src/tessellate/ai/composer_digest_lines.py:824 |
+| `_storied` | src/tessellate/ai/composer_digest_lines.py:1555 |
+| `_story_tellable` | src/tessellate/ai/composer_digest_lines.py:1541 |
+| `_story_unit` | src/tessellate/ai/composer_digest_lines.py:1531 |
+| `_subject_facts` | src/tessellate/ai/composer_digest_lines.py:395 |
+| `_summarised` | src/tessellate/ai/composer_digest_lines.py:1512 |
+| `_summary_names` | src/tessellate/ai/composer_digest_lines.py:1501 |
+| `_tidy` | src/tessellate/ai/composer_digest_lines.py:185 |
+| `_title_is_subject` | src/tessellate/ai/composer_digest_lines.py:1810 |
+| `_titled_for_yes_no` | src/tessellate/ai/composer_digest_lines.py:1801 |
+| `_told_by_day` | src/tessellate/ai/composer_digest_lines.py:438 |
+| `_told_in_past` | src/tessellate/ai/composer_digest_lines.py:1094 |
+| `_told_lines` | src/tessellate/ai/composer_digest_lines.py:1378 |
+| `_undated_past` | src/tessellate/ai/composer_digest_lines.py:1322 |
+| `_unfilled` | src/tessellate/ai/composer_digest_lines.py:180 |
+| `_week_written` | src/tessellate/ai/composer_digest_lines.py:1649 |
+| `_when_now` | src/tessellate/ai/composer_digest_lines.py:1175 |
+| `_with_picture` | src/tessellate/ai/composer_digest_lines.py:382 |
+| `_woven` | src/tessellate/ai/composer_digest_lines.py:1207 |
+| `_yes_no` | src/tessellate/ai/composer_digest_lines.py:1795 |
+| `asks_for_a_topic` | src/tessellate/ai/composer_digest_lines.py:724 |
+| `whole_clause` | src/tessellate/ai/composer_digest_lines.py:744 |
+
+### src/tessellate/ai/composer_digest_members.py (31)
+
+| Name | File:line |
+|---|---|
+| `_NEIGHBOURS` | src/tessellate/ai/composer_digest_members.py:214 |
+| `_acting` | src/tessellate/ai/composer_digest_members.py:175 |
+| `_always_capital` | src/tessellate/ai/composer_digest_members.py:291 |
+| `_answered` | src/tessellate/ai/composer_digest_members.py:400 |
+| `_as_written` | src/tessellate/ai/composer_digest_members.py:297 |
+| `_asked_about` | src/tessellate/ai/composer_digest_members.py:490 |
+| `_count` | src/tessellate/ai/composer_digest_members.py:501 |
+| `_in_named` | src/tessellate/ai/composer_digest_members.py:125 |
+| `_members` | src/tessellate/ai/composer_digest_members.py:188 |
+| `_missing` | src/tessellate/ai/composer_digest_members.py:358 |
+| `_named_category` | src/tessellate/ai/composer_digest_members.py:245 |
+| `_named_in` | src/tessellate/ai/composer_digest_members.py:133 |
+| `_offer` | src/tessellate/ai/composer_digest_members.py:422 |
+| `_on_topic` | src/tessellate/ai/composer_digest_members.py:387 |
+| `_open_actions` | src/tessellate/ai/composer_digest_members.py:411 |
+| `_pool` | src/tessellate/ai/composer_digest_members.py:120 |
+| `_said_as_typed` | src/tessellate/ai/composer_digest_members.py:154 |
+| `_scored_members` | src/tessellate/ai/composer_digest_members.py:224 |
+| `_shared_tags` | src/tessellate/ai/composer_digest_members.py:236 |
+| `_spelled` | src/tessellate/ai/composer_digest_members.py:219 |
+| `_still_ahead` | src/tessellate/ai/composer_digest_members.py:474 |
+| `_subject` | src/tessellate/ai/composer_digest_members.py:115 |
+| `_task_of` | src/tessellate/ai/composer_digest_members.py:458 |
+| `_topic` | src/tessellate/ai/composer_digest_members.py:327 |
+| `_topic_owned` | src/tessellate/ai/composer_digest_members.py:261 |
+| `_topic_said` | src/tessellate/ai/composer_digest_members.py:333 |
+| `_topic_sides` | src/tessellate/ai/composer_digest_members.py:284 |
+| `_topic_typed` | src/tessellate/ai/composer_digest_members.py:273 |
+| `_typed_first` | src/tessellate/ai/composer_digest_members.py:162 |
+| `_unanswerable` | src/tessellate/ai/composer_digest_members.py:147 |
+| `_used_as_verb` | src/tessellate/ai/composer_digest_members.py:143 |
+
+### src/tessellate/ai/composer_digest_offers.py (12)
+
+| Name | File:line |
+|---|---|
+| `_count_offer` | src/tessellate/ai/composer_digest_offers.py:59 |
+| `_fact_offer` | src/tessellate/ai/composer_digest_offers.py:72 |
+| `_kind_offer` | src/tessellate/ai/composer_digest_offers.py:101 |
+| `_left` | src/tessellate/ai/composer_digest_offers.py:147 |
+| `_lift_table` | src/tessellate/ai/composer_digest_offers.py:112 |
+| `_likes_offer` | src/tessellate/ai/composer_digest_offers.py:28 |
+| `_more` | src/tessellate/ai/composer_digest_offers.py:173 |
+| `_note_offer` | src/tessellate/ai/composer_digest_offers.py:24 |
+| `_opinion_offer` | src/tessellate/ai/composer_digest_offers.py:51 |
+| `_overview_offer` | src/tessellate/ai/composer_digest_offers.py:85 |
+| `_reviewed_word` | src/tessellate/ai/composer_digest_offers.py:40 |
+| `_still_open` | src/tessellate/ai/composer_digest_offers.py:133 |
 
 ### src/tessellate/ai/composer_digest_sentences.py (59)
 
@@ -17709,6 +17693,23 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `named_category` | src/tessellate/ai/composer_digest_sentences.py:701 |
 | `only_note_lines` | src/tessellate/ai/composer_digest_sentences.py:461 |
 | `sample` | src/tessellate/ai/composer_digest_sentences.py:520 |
+
+### src/tessellate/ai/composer_digest_tense.py (12)
+
+| Name | File:line |
+|---|---|
+| `_backshift` | src/tessellate/ai/composer_digest_tense.py:157 |
+| `_clause_of_frame` | src/tessellate/ai/composer_digest_tense.py:300 |
+| `_day_clause` | src/tessellate/ai/composer_digest_tense.py:212 |
+| `_heading_said` | src/tessellate/ai/composer_digest_tense.py:246 |
+| `_noted_sentence` | src/tessellate/ai/composer_digest_tense.py:282 |
+| `_past` | src/tessellate/ai/composer_digest_tense.py:267 |
+| `_past_verb` | src/tessellate/ai/composer_digest_tense.py:77 |
+| `_pick` | src/tessellate/ai/composer_digest_tense.py:240 |
+| `_reported` | src/tessellate/ai/composer_digest_tense.py:134 |
+| `_said_in_a_frame` | src/tessellate/ai/composer_digest_tense.py:259 |
+| `_unpinned` | src/tessellate/ai/composer_digest_tense.py:40 |
+| `_wrote` | src/tessellate/ai/composer_digest_tense.py:50 |
 
 ### src/tessellate/ai/composer_doings.py (22)
 
@@ -20316,9 +20317,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:2655 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:2649 |
-| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:2813 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1303 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1297 |
+| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1461 |
 
 ### src/tessellate/ai/help_words.py (6)
 
@@ -23732,59 +23733,64 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `build_llm_client` | src/tessellate/ai/wiring.py:26 |
 | `register` | src/tessellate/ai/wiring.py:79 |
 
-### src/tessellate/api/app.py (49)
+### src/tessellate/api/app.py (41)
 
 | Name | File:line |
 |---|---|
-| `Layer` | src/tessellate/api/app.py:1364 |
-| `RequestPulse` | src/tessellate/api/app.py:1223 |
-| `RevalidatedStatic` | src/tessellate/api/app.py:273 |
-| `Row` | src/tessellate/api/app.py:1476 |
-| `SpaceGuard` | src/tessellate/api/app.py:1150 |
-| `_LazyRouters` | src/tessellate/api/app.py:1642 |
-| `_UnversionedStatic` | src/tessellate/api/app.py:264 |
-| `__getattr__` | src/tessellate/api/app.py:1630 |
-| `_add_instance_routes` | src/tessellate/api/app.py:1740 |
-| `_add_middleware` | src/tessellate/api/app.py:1464 |
-| `_add_system_routes` | src/tessellate/api/app.py:1803 |
-| `_backup_if_due` | src/tessellate/api/app.py:744 |
-| `_check_data_folder` | src/tessellate/api/app.py:730 |
-| `_check_notebook_file` | src/tessellate/api/app.py:713 |
-| `_choose_chat_model_if_missing` | src/tessellate/api/app.py:637 |
-| `_code_for_status` | src/tessellate/api/app.py:894 |
-| `_compact_event_log` | src/tessellate/api/app.py:555 |
-| `_compact_step` | src/tessellate/api/app.py:601 |
-| `_content_length` | src/tessellate/api/app.py:1202 |
-| `_first_segment` | src/tessellate/api/app.py:1638 |
-| `_has_password` | src/tessellate/api/app.py:1339 |
-| `_include_routers` | src/tessellate/api/app.py:1727 |
-| `_install_pending_extras` | src/tessellate/api/app.py:609 |
-| `_mend_category_names` | src/tessellate/api/app.py:681 |
-| `_purge_expired_bin_entries` | src/tessellate/api/app.py:530 |
-| `_purge_step` | src/tessellate/api/app.py:597 |
-| `_read_note_dates` | src/tessellate/api/app.py:692 |
-| `_register_client_error_handlers` | src/tessellate/api/app.py:905 |
-| `_register_error_handlers` | src/tessellate/api/app.py:1078 |
-| `_register_server_error_handlers` | src/tessellate/api/app.py:966 |
-| `_seed_companion_milestone` | src/tessellate/api/app.py:700 |
-| `_stamp_for` | src/tessellate/api/app.py:179 |
-| `_start_autonomous_loop` | src/tessellate/api/app.py:849 |
-| `_start_searxng_if_asked` | src/tessellate/api/app.py:770 |
-| `_start_services` | src/tessellate/api/app.py:1260 |
-| `_startup_maintenance` | src/tessellate/api/app.py:648 |
-| `_static_gzip` | src/tessellate/api/app.py:469 |
-| `_sweep_sealed_leftovers` | src/tessellate/api/app.py:721 |
-| `_warm_routes` | src/tessellate/api/app.py:798 |
-| `_warm_search_at_launch` | src/tessellate/api/app.py:1353 |
-| `asset_hash` | src/tessellate/api/app.py:155 |
-| `asset_stamps` | src/tessellate/api/app.py:184 |
-| `clear_static_cache` | src/tessellate/api/app.py:510 |
-| `create_app` | src/tessellate/api/app.py:1919 |
-| `load_all_routes` | src/tessellate/api/app.py:1722 |
-| `out_of_space_body` | src/tessellate/api/app.py:1119 |
-| `pin_static_mime_types` | src/tessellate/api/app.py:122 |
-| `served_index_html` | src/tessellate/api/app.py:229 |
-| `served_offline_html` | src/tessellate/api/app.py:213 |
+| `Layer` | src/tessellate/api/app.py:984 |
+| `RevalidatedStatic` | src/tessellate/api/app.py:278 |
+| `Row` | src/tessellate/api/app.py:1096 |
+| `_LazyRouters` | src/tessellate/api/app.py:1266 |
+| `_UnversionedStatic` | src/tessellate/api/app.py:269 |
+| `__getattr__` | src/tessellate/api/app.py:1254 |
+| `_add_instance_routes` | src/tessellate/api/app.py:1364 |
+| `_add_middleware` | src/tessellate/api/app.py:1084 |
+| `_add_system_routes` | src/tessellate/api/app.py:1427 |
+| `_backup_if_due` | src/tessellate/api/app.py:749 |
+| `_check_data_folder` | src/tessellate/api/app.py:735 |
+| `_check_notebook_file` | src/tessellate/api/app.py:718 |
+| `_choose_chat_model_if_missing` | src/tessellate/api/app.py:642 |
+| `_compact_event_log` | src/tessellate/api/app.py:560 |
+| `_compact_step` | src/tessellate/api/app.py:606 |
+| `_first_segment` | src/tessellate/api/app.py:1262 |
+| `_has_password` | src/tessellate/api/app.py:959 |
+| `_include_routers` | src/tessellate/api/app.py:1351 |
+| `_install_pending_extras` | src/tessellate/api/app.py:614 |
+| `_mend_category_names` | src/tessellate/api/app.py:686 |
+| `_purge_expired_bin_entries` | src/tessellate/api/app.py:535 |
+| `_purge_step` | src/tessellate/api/app.py:602 |
+| `_read_note_dates` | src/tessellate/api/app.py:697 |
+| `_seed_companion_milestone` | src/tessellate/api/app.py:705 |
+| `_stamp_for` | src/tessellate/api/app.py:184 |
+| `_start_autonomous_loop` | src/tessellate/api/app.py:854 |
+| `_start_searxng_if_asked` | src/tessellate/api/app.py:775 |
+| `_start_services` | src/tessellate/api/app.py:880 |
+| `_startup_maintenance` | src/tessellate/api/app.py:653 |
+| `_static_gzip` | src/tessellate/api/app.py:474 |
+| `_sweep_sealed_leftovers` | src/tessellate/api/app.py:726 |
+| `_warm_routes` | src/tessellate/api/app.py:803 |
+| `_warm_search_at_launch` | src/tessellate/api/app.py:973 |
+| `asset_hash` | src/tessellate/api/app.py:160 |
+| `asset_stamps` | src/tessellate/api/app.py:189 |
+| `clear_static_cache` | src/tessellate/api/app.py:515 |
+| `create_app` | src/tessellate/api/app.py:1543 |
+| `load_all_routes` | src/tessellate/api/app.py:1346 |
+| `pin_static_mime_types` | src/tessellate/api/app.py:127 |
+| `served_index_html` | src/tessellate/api/app.py:234 |
+| `served_offline_html` | src/tessellate/api/app.py:218 |
+
+### src/tessellate/api/app_guards.py (8)
+
+| Name | File:line |
+|---|---|
+| `RequestPulse` | src/tessellate/api/app_guards.py:376 |
+| `SpaceGuard` | src/tessellate/api/app_guards.py:310 |
+| `_code_for_status` | src/tessellate/api/app_guards.py:54 |
+| `_content_length` | src/tessellate/api/app_guards.py:362 |
+| `_register_client_error_handlers` | src/tessellate/api/app_guards.py:65 |
+| `_register_error_handlers` | src/tessellate/api/app_guards.py:238 |
+| `_register_server_error_handlers` | src/tessellate/api/app_guards.py:126 |
+| `out_of_space_body` | src/tessellate/api/app_guards.py:279 |
 
 ### src/tessellate/api/asset_strip.py (27)
 
@@ -24425,122 +24431,132 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `restore_ask_markers` | src/tessellate/api/routes_ask_history.py:206 |
 | `restore_ask_turns` | src/tessellate/api/routes_ask_history.py:217 |
 
-### src/tessellate/api/routes_auth.py (112)
+### src/tessellate/api/routes_auth.py (75)
 
 | Name | File:line |
 |---|---|
-| `AddressNamesBody` | src/tessellate/api/routes_auth.py:1517 |
-| `ChangePasswordBody` | src/tessellate/api/routes_auth.py:1734 |
-| `ForgetPinBody` | src/tessellate/api/routes_auth.py:1879 |
-| `GuardedTable` | src/tessellate/api/routes_auth.py:96 |
-| `LanAccessBody` | src/tessellate/api/routes_auth.py:1285 |
-| `LanOptionBody` | src/tessellate/api/routes_auth.py:1415 |
-| `LanPasswordBody` | src/tessellate/api/routes_auth.py:1411 |
-| `MediaLinkIn` | src/tessellate/api/routes_auth.py:1139 |
-| `PasswordBody` | src/tessellate/api/routes_auth.py:672 |
-| `PasswordOnOpenBody` | src/tessellate/api/routes_auth.py:1240 |
-| `PinBody` | src/tessellate/api/routes_auth.py:1874 |
-| `RecoverBody` | src/tessellate/api/routes_auth.py:2138 |
-| `RecoveryKeyBody` | src/tessellate/api/routes_auth.py:2134 |
-| `ResetBody` | src/tessellate/api/routes_auth.py:2143 |
-| `RotateVaultKeyBody` | src/tessellate/api/routes_auth.py:1956 |
-| `SaveRecoveryKeyBody` | src/tessellate/api/routes_auth.py:2206 |
-| `VaultScope` | src/tessellate/api/routes_auth.py:188 |
-| `_GuardedDict` | src/tessellate/api/routes_auth.py:111 |
-| `_GuardedSet` | src/tessellate/api/routes_auth.py:115 |
-| `_HideTickets` | src/tessellate/api/routes_auth.py:165 |
-| `_answered` | src/tessellate/api/routes_auth.py:455 |
-| `_auto_session_allowed` | src/tessellate/api/routes_auth.py:328 |
-| `_bcrypt_input` | src/tessellate/api/routes_auth.py:592 |
-| `_bucket` | src/tessellate/api/routes_auth.py:480 |
-| `_check_current_password` | src/tessellate/api/routes_auth.py:1883 |
-| `_check_password_for_lan` | src/tessellate/api/routes_auth.py:1396 |
-| `_clear_unlock_failures` | src/tessellate/api/routes_auth.py:449 |
-| `_client_key` | src/tessellate/api/routes_auth.py:467 |
-| `_cookie_secure` | src/tessellate/api/routes_auth.py:250 |
-| `_current_network_key` | src/tessellate/api/routes_auth.py:1334 |
-| `_device_cookie` | src/tessellate/api/routes_auth.py:929 |
-| `_device_must_wait` | src/tessellate/api/routes_auth.py:961 |
-| `_drop_stale_pending` | src/tessellate/api/routes_auth.py:509 |
-| `_end_network_sessions` | src/tessellate/api/routes_auth.py:915 |
-| `_end_sessions_and_issue` | src/tessellate/api/routes_auth.py:2157 |
-| `_finish_unlock` | src/tessellate/api/routes_auth.py:1067 |
-| `_forget_dead_tickets` | src/tessellate/api/routes_auth.py:243 |
-| `_from_the_network` | src/tessellate/api/routes_auth.py:950 |
-| `_from_this_computer` | src/tessellate/api/routes_auth.py:304 |
-| `_get_user` | src/tessellate/api/routes_auth.py:680 |
-| `_grant_media` | src/tessellate/api/routes_auth.py:336 |
-| `_hash_password` | src/tessellate/api/routes_auth.py:605 |
-| `_hold_new_device` | src/tessellate/api/routes_auth.py:972 |
-| `_is_loopback_address` | src/tessellate/api/routes_auth.py:293 |
-| `_iso` | src/tessellate/api/routes_auth.py:1783 |
-| `_issue_token` | src/tessellate/api/routes_auth.py:824 |
-| `_lan_state` | src/tessellate/api/routes_auth.py:1290 |
-| `_locked` | src/tessellate/api/routes_auth.py:102 |
-| `_new_password_problem` | src/tessellate/api/routes_auth.py:634 |
-| `_no_password_yet` | src/tessellate/api/routes_auth.py:723 |
-| `_no_password_yet_now` | src/tessellate/api/routes_auth.py:745 |
-| `_notebook_has_password_now` | src/tessellate/api/routes_auth.py:2412 |
-| `_password_matches` | src/tessellate/api/routes_auth.py:609 |
-| `_password_set` | src/tessellate/api/routes_auth.py:699 |
-| `_pin_binding` | src/tessellate/api/routes_auth.py:1001 |
-| `_record_failure` | src/tessellate/api/routes_auth.py:557 |
-| `_refuse_if_throttled` | src/tessellate/api/routes_auth.py:519 |
-| `_refuse_unless_this_computer` | src/tessellate/api/routes_auth.py:2149 |
-| `_require_this_computer` | src/tessellate/api/routes_auth.py:1421 |
-| `_restore_offer` | src/tessellate/api/routes_auth.py:867 |
-| `_revoke_media` | src/tessellate/api/routes_auth.py:364 |
-| `_set_device_cookie` | src/tessellate/api/routes_auth.py:934 |
-| `_stderr_log_name` | src/tessellate/api/routes_auth.py:2325 |
-| `_sweep_expired` | src/tessellate/api/routes_auth.py:215 |
-| `_token_valid` | src/tessellate/api/routes_auth.py:382 |
-| `_unlock_failed` | src/tessellate/api/routes_auth.py:550 |
-| `_unlock_succeeded` | src/tessellate/api/routes_auth.py:566 |
-| `_unlock_with_pin` | src/tessellate/api/routes_auth.py:1008 |
-| `_wait_left` | src/tessellate/api/routes_auth.py:498 |
-| `account` | src/tessellate/api/routes_auth.py:1742 |
-| `allow_this_network` | src/tessellate/api/routes_auth.py:1429 |
-| `answer_device` | src/tessellate/api/routes_auth.py:1567 |
-| `auto_session` | src/tessellate/api/routes_auth.py:1158 |
-| `change_password` | src/tessellate/api/routes_auth.py:1788 |
-| `dismiss_lan_notice` | src/tessellate/api/routes_auth.py:1489 |
-| `download_lan_certificate` | src/tessellate/api/routes_auth.py:1357 |
-| `end_every_session` | src/tessellate/api/routes_auth.py:799 |
-| `forget_device` | src/tessellate/api/routes_auth.py:1588 |
-| `forget_network` | src/tessellate/api/routes_auth.py:1449 |
-| `forget_pin` | src/tessellate/api/routes_auth.py:1941 |
-| `lan_access` | src/tessellate/api/routes_auth.py:1342 |
-| `lan_watch` | src/tessellate/api/routes_auth.py:1606 |
-| `lock` | src/tessellate/api/routes_auth.py:1704 |
-| `lock_all` | src/tessellate/api/routes_auth.py:2400 |
-| `make_recovery_key` | src/tessellate/api/routes_auth.py:2169 |
-| `media_link` | src/tessellate/api/routes_auth.py:1144 |
-| `media_session` | src/tessellate/api/routes_auth.py:1127 |
-| `notebook_open` | src/tessellate/api/routes_auth.py:712 |
-| `open_lan_trust_page` | src/tessellate/api/routes_auth.py:1348 |
-| `open_reset_code_logs` | src/tessellate/api/routes_auth.py:2337 |
-| `password_on_open` | src/tessellate/api/routes_auth.py:288 |
-| `password_warning` | src/tessellate/api/routes_auth.py:641 |
-| `recover` | src/tessellate/api/routes_auth.py:2246 |
-| `regenerate_lan_certificate` | src/tessellate/api/routes_auth.py:1378 |
-| `request_reset_code` | src/tessellate/api/routes_auth.py:2301 |
-| `require_unlock` | src/tessellate/api/routes_auth.py:750 |
-| `require_unlock_media` | src/tessellate/api/routes_auth.py:768 |
-| `reset` | src/tessellate/api/routes_auth.py:2362 |
-| `rotate_vault_key` | src/tessellate/api/routes_auth.py:1961 |
-| `save_recovery_key` | src/tessellate/api/routes_auth.py:2216 |
-| `session_still_open` | src/tessellate/api/routes_auth.py:398 |
-| `set_address_names` | src/tessellate/api/routes_auth.py:1524 |
-| `set_lan_access` | src/tessellate/api/routes_auth.py:1636 |
-| `set_lan_option` | src/tessellate/api/routes_auth.py:1497 |
-| `set_password_on_open` | src/tessellate/api/routes_auth.py:1246 |
-| `set_pin` | src/tessellate/api/routes_auth.py:1898 |
-| `setup` | src/tessellate/api/routes_auth.py:876 |
-| `status` | src/tessellate/api/routes_auth.py:835 |
-| `trust_network` | src/tessellate/api/routes_auth.py:1460 |
-| `unlock` | src/tessellate/api/routes_auth.py:1041 |
-| `unlock_vault` | src/tessellate/api/routes_auth.py:1197 |
-| `untrust_network` | src/tessellate/api/routes_auth.py:1479 |
+| `ChangePasswordBody` | src/tessellate/api/routes_auth.py:1318 |
+| `ForgetPinBody` | src/tessellate/api/routes_auth.py:1463 |
+| `GuardedTable` | src/tessellate/api/routes_auth.py:88 |
+| `MediaLinkIn` | src/tessellate/api/routes_auth.py:1131 |
+| `PasswordBody` | src/tessellate/api/routes_auth.py:664 |
+| `PasswordOnOpenBody` | src/tessellate/api/routes_auth.py:1232 |
+| `PinBody` | src/tessellate/api/routes_auth.py:1458 |
+| `VaultScope` | src/tessellate/api/routes_auth.py:180 |
+| `_GuardedDict` | src/tessellate/api/routes_auth.py:103 |
+| `_GuardedSet` | src/tessellate/api/routes_auth.py:107 |
+| `_HideTickets` | src/tessellate/api/routes_auth.py:157 |
+| `_answered` | src/tessellate/api/routes_auth.py:447 |
+| `_auto_session_allowed` | src/tessellate/api/routes_auth.py:320 |
+| `_bcrypt_input` | src/tessellate/api/routes_auth.py:584 |
+| `_bucket` | src/tessellate/api/routes_auth.py:472 |
+| `_check_current_password` | src/tessellate/api/routes_auth.py:1467 |
+| `_clear_unlock_failures` | src/tessellate/api/routes_auth.py:441 |
+| `_client_key` | src/tessellate/api/routes_auth.py:459 |
+| `_cookie_secure` | src/tessellate/api/routes_auth.py:242 |
+| `_device_cookie` | src/tessellate/api/routes_auth.py:921 |
+| `_device_must_wait` | src/tessellate/api/routes_auth.py:953 |
+| `_drop_stale_pending` | src/tessellate/api/routes_auth.py:501 |
+| `_end_network_sessions` | src/tessellate/api/routes_auth.py:907 |
+| `_finish_unlock` | src/tessellate/api/routes_auth.py:1059 |
+| `_forget_dead_tickets` | src/tessellate/api/routes_auth.py:235 |
+| `_from_the_network` | src/tessellate/api/routes_auth.py:942 |
+| `_from_this_computer` | src/tessellate/api/routes_auth.py:296 |
+| `_get_user` | src/tessellate/api/routes_auth.py:672 |
+| `_grant_media` | src/tessellate/api/routes_auth.py:328 |
+| `_hash_password` | src/tessellate/api/routes_auth.py:597 |
+| `_hold_new_device` | src/tessellate/api/routes_auth.py:964 |
+| `_is_loopback_address` | src/tessellate/api/routes_auth.py:285 |
+| `_iso` | src/tessellate/api/routes_auth.py:1367 |
+| `_issue_token` | src/tessellate/api/routes_auth.py:816 |
+| `_locked` | src/tessellate/api/routes_auth.py:94 |
+| `_new_password_problem` | src/tessellate/api/routes_auth.py:626 |
+| `_no_password_yet` | src/tessellate/api/routes_auth.py:715 |
+| `_no_password_yet_now` | src/tessellate/api/routes_auth.py:737 |
+| `_notebook_has_password_now` | src/tessellate/api/routes_auth.py:1575 |
+| `_password_matches` | src/tessellate/api/routes_auth.py:601 |
+| `_password_set` | src/tessellate/api/routes_auth.py:691 |
+| `_pin_binding` | src/tessellate/api/routes_auth.py:993 |
+| `_record_failure` | src/tessellate/api/routes_auth.py:549 |
+| `_refuse_if_throttled` | src/tessellate/api/routes_auth.py:511 |
+| `_require_this_computer` | src/tessellate/api/routes_auth.py:1277 |
+| `_restore_offer` | src/tessellate/api/routes_auth.py:859 |
+| `_revoke_media` | src/tessellate/api/routes_auth.py:356 |
+| `_set_device_cookie` | src/tessellate/api/routes_auth.py:926 |
+| `_sweep_expired` | src/tessellate/api/routes_auth.py:207 |
+| `_token_valid` | src/tessellate/api/routes_auth.py:374 |
+| `_unlock_failed` | src/tessellate/api/routes_auth.py:542 |
+| `_unlock_succeeded` | src/tessellate/api/routes_auth.py:558 |
+| `_unlock_with_pin` | src/tessellate/api/routes_auth.py:1000 |
+| `_wait_left` | src/tessellate/api/routes_auth.py:490 |
+| `account` | src/tessellate/api/routes_auth.py:1326 |
+| `auto_session` | src/tessellate/api/routes_auth.py:1150 |
+| `change_password` | src/tessellate/api/routes_auth.py:1372 |
+| `end_every_session` | src/tessellate/api/routes_auth.py:791 |
+| `forget_pin` | src/tessellate/api/routes_auth.py:1525 |
+| `lock` | src/tessellate/api/routes_auth.py:1288 |
+| `lock_all` | src/tessellate/api/routes_auth.py:1563 |
+| `media_link` | src/tessellate/api/routes_auth.py:1136 |
+| `media_session` | src/tessellate/api/routes_auth.py:1119 |
+| `notebook_open` | src/tessellate/api/routes_auth.py:704 |
+| `password_on_open` | src/tessellate/api/routes_auth.py:280 |
+| `password_warning` | src/tessellate/api/routes_auth.py:633 |
+| `require_unlock` | src/tessellate/api/routes_auth.py:742 |
+| `require_unlock_media` | src/tessellate/api/routes_auth.py:760 |
+| `session_still_open` | src/tessellate/api/routes_auth.py:390 |
+| `set_password_on_open` | src/tessellate/api/routes_auth.py:1238 |
+| `set_pin` | src/tessellate/api/routes_auth.py:1482 |
+| `setup` | src/tessellate/api/routes_auth.py:868 |
+| `status` | src/tessellate/api/routes_auth.py:827 |
+| `unlock` | src/tessellate/api/routes_auth.py:1033 |
+| `unlock_vault` | src/tessellate/api/routes_auth.py:1189 |
+
+### src/tessellate/api/routes_auth_lan.py (22)
+
+| Name | File:line |
+|---|---|
+| `AddressNamesBody` | src/tessellate/api/routes_auth_lan.py:267 |
+| `LanAccessBody` | src/tessellate/api/routes_auth_lan.py:42 |
+| `LanOptionBody` | src/tessellate/api/routes_auth_lan.py:172 |
+| `LanPasswordBody` | src/tessellate/api/routes_auth_lan.py:168 |
+| `_check_password_for_lan` | src/tessellate/api/routes_auth_lan.py:153 |
+| `_current_network_key` | src/tessellate/api/routes_auth_lan.py:91 |
+| `_lan_state` | src/tessellate/api/routes_auth_lan.py:47 |
+| `allow_this_network` | src/tessellate/api/routes_auth_lan.py:179 |
+| `answer_device` | src/tessellate/api/routes_auth_lan.py:317 |
+| `dismiss_lan_notice` | src/tessellate/api/routes_auth_lan.py:239 |
+| `download_lan_certificate` | src/tessellate/api/routes_auth_lan.py:114 |
+| `forget_device` | src/tessellate/api/routes_auth_lan.py:338 |
+| `forget_network` | src/tessellate/api/routes_auth_lan.py:199 |
+| `lan_access` | src/tessellate/api/routes_auth_lan.py:99 |
+| `lan_watch` | src/tessellate/api/routes_auth_lan.py:355 |
+| `open_lan_trust_page` | src/tessellate/api/routes_auth_lan.py:105 |
+| `regenerate_lan_certificate` | src/tessellate/api/routes_auth_lan.py:135 |
+| `set_address_names` | src/tessellate/api/routes_auth_lan.py:274 |
+| `set_lan_access` | src/tessellate/api/routes_auth_lan.py:385 |
+| `set_lan_option` | src/tessellate/api/routes_auth_lan.py:247 |
+| `trust_network` | src/tessellate/api/routes_auth_lan.py:210 |
+| `untrust_network` | src/tessellate/api/routes_auth_lan.py:229 |
+
+### src/tessellate/api/routes_auth_recovery.py (15)
+
+| Name | File:line |
+|---|---|
+| `RecoverBody` | src/tessellate/api/routes_auth_recovery.py:218 |
+| `RecoveryKeyBody` | src/tessellate/api/routes_auth_recovery.py:214 |
+| `ResetBody` | src/tessellate/api/routes_auth_recovery.py:223 |
+| `RotateVaultKeyBody` | src/tessellate/api/routes_auth_recovery.py:56 |
+| `SaveRecoveryKeyBody` | src/tessellate/api/routes_auth_recovery.py:286 |
+| `_end_sessions_and_issue` | src/tessellate/api/routes_auth_recovery.py:237 |
+| `_refuse_unless_this_computer` | src/tessellate/api/routes_auth_recovery.py:229 |
+| `_stderr_log_name` | src/tessellate/api/routes_auth_recovery.py:405 |
+| `make_recovery_key` | src/tessellate/api/routes_auth_recovery.py:249 |
+| `open_reset_code_logs` | src/tessellate/api/routes_auth_recovery.py:417 |
+| `recover` | src/tessellate/api/routes_auth_recovery.py:326 |
+| `request_reset_code` | src/tessellate/api/routes_auth_recovery.py:381 |
+| `reset` | src/tessellate/api/routes_auth_recovery.py:442 |
+| `rotate_vault_key` | src/tessellate/api/routes_auth_recovery.py:61 |
+| `save_recovery_key` | src/tessellate/api/routes_auth_recovery.py:296 |
 
 ### src/tessellate/api/routes_backups.py (17)
 
@@ -25292,86 +25308,91 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `related_entries` | src/tessellate/api/routes_entries_relations.py:632 |
 | `reopen_tension` | src/tessellate/api/routes_entries_relations.py:469 |
 
-### src/tessellate/api/routes_files.py (76)
+### src/tessellate/api/routes_files.py (60)
 
 | Name | File:line |
 |---|---|
-| `AttachedFileTextOut` | src/tessellate/api/routes_files.py:691 |
-| `AttachmentAnalyseBody` | src/tessellate/api/routes_files.py:381 |
-| `AttachmentGalleryOut` | src/tessellate/api/routes_files.py:243 |
-| `AttachmentRenameBody` | src/tessellate/api/routes_files.py:1079 |
-| `CaptionBody` | src/tessellate/api/routes_files.py:1998 |
-| `FileTextIn` | src/tessellate/api/routes_files.py:768 |
-| `MediaOrphansOut` | src/tessellate/api/routes_files.py:1598 |
-| `MediaRenameBody` | src/tessellate/api/routes_files.py:1970 |
-| `MediaUploadOut` | src/tessellate/api/routes_files.py:1430 |
-| `OcrBody` | src/tessellate/api/routes_files.py:2153 |
-| `PdfInfoOut` | src/tessellate/api/routes_files.py:827 |
-| `PdfUnlockIn` | src/tessellate/api/routes_files.py:848 |
-| `RestoreBody` | src/tessellate/api/routes_files.py:1047 |
-| `SaveFileBody` | src/tessellate/api/routes_files.py:1154 |
-| `_analyse` | src/tessellate/api/routes_files.py:666 |
-| `_attachment_out` | src/tessellate/api/routes_files.py:441 |
-| `_attachment_size` | src/tessellate/api/routes_files.py:411 |
-| `_caption_picture` | src/tessellate/api/routes_files.py:2097 |
-| `_caption_with_vision` | src/tessellate/api/routes_files.py:603 |
-| `_describe_from_text` | src/tessellate/api/routes_files.py:526 |
-| `_describe_media_document` | src/tessellate/api/routes_files.py:2076 |
-| `_embed_pattern` | src/tessellate/api/routes_files.py:1861 |
-| `_existing_attachment` | src/tessellate/api/routes_files.py:202 |
-| `_existing_upload` | src/tessellate/api/routes_files.py:208 |
-| `_exports_dir` | src/tessellate/api/routes_files.py:1145 |
-| `_extracted_text` | src/tessellate/api/routes_files.py:2147 |
-| `_media_size` | src/tessellate/api/routes_files.py:1716 |
-| `_media_upload_path` | src/tessellate/api/routes_files.py:1783 |
-| `_pdf_info` | src/tessellate/api/routes_files.py:857 |
-| `_pdf_unlock` | src/tessellate/api/routes_files.py:871 |
-| `_put_notes_back` | src/tessellate/api/routes_files.py:1071 |
-| `_read_locally` | src/tessellate/api/routes_files.py:495 |
-| `_read_with_vision` | src/tessellate/api/routes_files.py:620 |
-| `_readings` | src/tessellate/api/routes_files.py:1511 |
-| `_refuse_while_sealed` | src/tessellate/api/routes_files.py:193 |
-| `_set_caption_by_hand` | src/tessellate/api/routes_files.py:2054 |
-| `_store_typed_reading` | src/tessellate/api/routes_files.py:465 |
-| `_strip_embeds` | src/tessellate/api/routes_files.py:1867 |
-| `_vision_model` | src/tessellate/api/routes_files.py:589 |
-| `_within` | src/tessellate/api/routes_files.py:1176 |
-| `_write_upload` | src/tessellate/api/routes_files.py:114 |
-| `analyse_attachment` | src/tessellate/api/routes_files.py:637 |
-| `attached_file_html_preview` | src/tessellate/api/routes_files.py:969 |
-| `attached_file_pdf_info` | src/tessellate/api/routes_files.py:880 |
-| `attached_file_pdf_page` | src/tessellate/api/routes_files.py:910 |
-| `attached_file_pdf_unlock` | src/tessellate/api/routes_files.py:897 |
-| `attached_file_text` | src/tessellate/api/routes_files.py:726 |
-| `caption_media` | src/tessellate/api/routes_files.py:2112 |
-| `clean_orphaned_media` | src/tessellate/api/routes_files.py:1647 |
-| `delete_file` | src/tessellate/api/routes_files.py:1015 |
-| `delete_media` | src/tessellate/api/routes_files.py:1906 |
-| `download_export` | src/tessellate/api/routes_files.py:1276 |
-| `download_file` | src/tessellate/api/routes_files.py:218 |
-| `get_media` | src/tessellate/api/routes_files.py:2237 |
-| `list_attachment_gallery` | src/tessellate/api/routes_files.py:324 |
-| `list_exports` | src/tessellate/api/routes_files.py:1238 |
-| `list_media` | src/tessellate/api/routes_files.py:1524 |
-| `list_orphaned_media` | src/tessellate/api/routes_files.py:1616 |
-| `media_meta` | src/tessellate/api/routes_files.py:1672 |
-| `media_pdf_info` | src/tessellate/api/routes_files.py:1794 |
-| `media_pdf_page` | src/tessellate/api/routes_files.py:1825 |
-| `media_pdf_unlock` | src/tessellate/api/routes_files.py:1815 |
-| `media_text` | src/tessellate/api/routes_files.py:1725 |
-| `ocr_media` | src/tessellate/api/routes_files.py:2172 |
-| `open_exports_folder` | src/tessellate/api/routes_files.py:1287 |
-| `rename_file` | src/tessellate/api/routes_files.py:1084 |
-| `rename_media` | src/tessellate/api/routes_files.py:1975 |
-| `restore_file` | src/tessellate/api/routes_files.py:1052 |
-| `restore_media` | src/tessellate/api/routes_files.py:1948 |
-| `reveal_folder` | src/tessellate/api/routes_files.py:1308 |
-| `safe_filename` | src/tessellate/api/routes_files.py:1162 |
-| `save_attached_file_text` | src/tessellate/api/routes_files.py:777 |
-| `save_generated_file` | src/tessellate/api/routes_files.py:1190 |
-| `save_media_to_library` | src/tessellate/api/routes_files.py:2032 |
-| `upload_file` | src/tessellate/api/routes_files.py:134 |
-| `upload_media` | src/tessellate/api/routes_files.py:1364 |
+| `AttachedFileTextOut` | src/tessellate/api/routes_files.py:712 |
+| `AttachmentAnalyseBody` | src/tessellate/api/routes_files.py:402 |
+| `AttachmentGalleryOut` | src/tessellate/api/routes_files.py:264 |
+| `AttachmentRenameBody` | src/tessellate/api/routes_files.py:1100 |
+| `FileTextIn` | src/tessellate/api/routes_files.py:789 |
+| `MediaOrphansOut` | src/tessellate/api/routes_files.py:1445 |
+| `MediaUploadOut` | src/tessellate/api/routes_files.py:1277 |
+| `PdfInfoOut` | src/tessellate/api/routes_files.py:848 |
+| `PdfUnlockIn` | src/tessellate/api/routes_files.py:869 |
+| `RestoreBody` | src/tessellate/api/routes_files.py:1068 |
+| `_analyse` | src/tessellate/api/routes_files.py:687 |
+| `_attachment_out` | src/tessellate/api/routes_files.py:462 |
+| `_attachment_size` | src/tessellate/api/routes_files.py:432 |
+| `_caption_with_vision` | src/tessellate/api/routes_files.py:624 |
+| `_describe_from_text` | src/tessellate/api/routes_files.py:547 |
+| `_embed_pattern` | src/tessellate/api/routes_files.py:1708 |
+| `_existing_attachment` | src/tessellate/api/routes_files.py:223 |
+| `_existing_upload` | src/tessellate/api/routes_files.py:229 |
+| `_extracted_text` | src/tessellate/api/routes_files.py:1817 |
+| `_media_size` | src/tessellate/api/routes_files.py:1563 |
+| `_media_upload_path` | src/tessellate/api/routes_files.py:1630 |
+| `_pdf_info` | src/tessellate/api/routes_files.py:878 |
+| `_pdf_unlock` | src/tessellate/api/routes_files.py:892 |
+| `_put_notes_back` | src/tessellate/api/routes_files.py:1092 |
+| `_read_locally` | src/tessellate/api/routes_files.py:516 |
+| `_read_with_vision` | src/tessellate/api/routes_files.py:641 |
+| `_readings` | src/tessellate/api/routes_files.py:1358 |
+| `_refuse_while_sealed` | src/tessellate/api/routes_files.py:214 |
+| `_store_typed_reading` | src/tessellate/api/routes_files.py:486 |
+| `_strip_embeds` | src/tessellate/api/routes_files.py:1714 |
+| `_vision_model` | src/tessellate/api/routes_files.py:610 |
+| `_within` | src/tessellate/api/routes_files.py:81 |
+| `_write_upload` | src/tessellate/api/routes_files.py:135 |
+| `analyse_attachment` | src/tessellate/api/routes_files.py:658 |
+| `attached_file_html_preview` | src/tessellate/api/routes_files.py:990 |
+| `attached_file_pdf_info` | src/tessellate/api/routes_files.py:901 |
+| `attached_file_pdf_page` | src/tessellate/api/routes_files.py:931 |
+| `attached_file_pdf_unlock` | src/tessellate/api/routes_files.py:918 |
+| `attached_file_text` | src/tessellate/api/routes_files.py:747 |
+| `clean_orphaned_media` | src/tessellate/api/routes_files.py:1494 |
+| `delete_file` | src/tessellate/api/routes_files.py:1036 |
+| `delete_media` | src/tessellate/api/routes_files.py:1753 |
+| `download_file` | src/tessellate/api/routes_files.py:239 |
+| `get_media` | src/tessellate/api/routes_files.py:1824 |
+| `list_attachment_gallery` | src/tessellate/api/routes_files.py:345 |
+| `list_media` | src/tessellate/api/routes_files.py:1371 |
+| `list_orphaned_media` | src/tessellate/api/routes_files.py:1463 |
+| `media_meta` | src/tessellate/api/routes_files.py:1519 |
+| `media_pdf_info` | src/tessellate/api/routes_files.py:1641 |
+| `media_pdf_page` | src/tessellate/api/routes_files.py:1672 |
+| `media_pdf_unlock` | src/tessellate/api/routes_files.py:1662 |
+| `media_text` | src/tessellate/api/routes_files.py:1572 |
+| `rename_file` | src/tessellate/api/routes_files.py:1105 |
+| `restore_file` | src/tessellate/api/routes_files.py:1073 |
+| `restore_media` | src/tessellate/api/routes_files.py:1795 |
+| `reveal_folder` | src/tessellate/api/routes_files.py:1155 |
+| `safe_filename` | src/tessellate/api/routes_files.py:67 |
+| `save_attached_file_text` | src/tessellate/api/routes_files.py:798 |
+| `upload_file` | src/tessellate/api/routes_files.py:155 |
+| `upload_media` | src/tessellate/api/routes_files.py:1211 |
+
+### src/tessellate/api/routes_files_exports.py (16)
+
+| Name | File:line |
+|---|---|
+| `CaptionBody` | src/tessellate/api/routes_files_exports.py:226 |
+| `MediaRenameBody` | src/tessellate/api/routes_files_exports.py:198 |
+| `OcrBody` | src/tessellate/api/routes_files_exports.py:375 |
+| `SaveFileBody` | src/tessellate/api/routes_files_exports.py:71 |
+| `_caption_picture` | src/tessellate/api/routes_files_exports.py:325 |
+| `_describe_media_document` | src/tessellate/api/routes_files_exports.py:304 |
+| `_exports_dir` | src/tessellate/api/routes_files_exports.py:62 |
+| `_set_caption_by_hand` | src/tessellate/api/routes_files_exports.py:282 |
+| `caption_media` | src/tessellate/api/routes_files_exports.py:340 |
+| `download_export` | src/tessellate/api/routes_files_exports.py:166 |
+| `list_exports` | src/tessellate/api/routes_files_exports.py:128 |
+| `ocr_media` | src/tessellate/api/routes_files_exports.py:394 |
+| `open_exports_folder` | src/tessellate/api/routes_files_exports.py:177 |
+| `rename_media` | src/tessellate/api/routes_files_exports.py:203 |
+| `save_generated_file` | src/tessellate/api/routes_files_exports.py:80 |
+| `save_media_to_library` | src/tessellate/api/routes_files_exports.py:260 |
 
 ### src/tessellate/api/routes_files_ocr.py (44)
 
@@ -25485,90 +25506,95 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `update_goal` | src/tessellate/api/routes_goals.py:66 |
 | `update_item` | src/tessellate/api/routes_goals.py:89 |
 
-### src/tessellate/api/routes_graph.py (80)
+### src/tessellate/api/routes_graph.py (64)
 
 | Name | File:line |
 |---|---|
-| `PinBody` | src/tessellate/api/routes_graph.py:1985 |
-| `PinRow` | src/tessellate/api/routes_graph.py:2051 |
-| `PinsBody` | src/tessellate/api/routes_graph.py:2059 |
-| `TopicEditsBody` | src/tessellate/api/routes_graph.py:1552 |
-| `TopicIdsBody` | src/tessellate/api/routes_graph.py:1548 |
-| `TopicNameBody` | src/tessellate/api/routes_graph.py:1531 |
-| `TopicSummaryBody` | src/tessellate/api/routes_graph.py:1587 |
-| `_add_attachment_nodes` | src/tessellate/api/routes_graph.py:722 |
-| `_add_degree` | src/tessellate/api/routes_graph.py:1020 |
-| `_add_document_nodes` | src/tessellate/api/routes_graph.py:535 |
-| `_add_entity_nodes` | src/tessellate/api/routes_graph.py:475 |
-| `_add_map_edges` | src/tessellate/api/routes_graph.py:584 |
-| `_add_map_member_edges` | src/tessellate/api/routes_graph.py:631 |
-| `_add_optional_layers` | src/tessellate/api/routes_graph.py:1056 |
-| `_add_sealed_link_nodes` | src/tessellate/api/routes_graph.py:992 |
-| `_add_tag_nodes` | src/tessellate/api/routes_graph.py:671 |
-| `_add_unresolved_nodes` | src/tessellate/api/routes_graph.py:685 |
-| `_age_days` | src/tessellate/api/routes_graph.py:54 |
-| `_build_graph` | src/tessellate/api/routes_graph.py:1121 |
-| `_build_structure` | src/tessellate/api/routes_graph.py:1702 |
-| `_build_topics` | src/tessellate/api/routes_graph.py:1663 |
-| `_cached` | src/tessellate/api/routes_graph.py:137 |
-| `_category_of` | src/tessellate/api/routes_graph.py:1690 |
-| `_centrality` | src/tessellate/api/routes_graph.py:406 |
-| `_extra_path_nodes` | src/tessellate/api/routes_graph.py:1881 |
-| `_extractive_summary` | src/tessellate/api/routes_graph.py:1593 |
-| `_graph_entries` | src/tessellate/api/routes_graph.py:839 |
-| `_graph_fingerprint` | src/tessellate/api/routes_graph.py:116 |
-| `_hop_entity_notes` | src/tessellate/api/routes_graph.py:1975 |
-| `_hop_neighbours` | src/tessellate/api/routes_graph.py:1965 |
-| `_hop_reasons` | src/tessellate/api/routes_graph.py:1936 |
-| `_iso_or_none` | src/tessellate/api/routes_graph.py:835 |
-| `_label` | src/tessellate/api/routes_graph.py:183 |
-| `_layer_fingerprint` | src/tessellate/api/routes_graph.py:394 |
-| `_layer_members` | src/tessellate/api/routes_graph.py:335 |
-| `_layer_similarity_edges` | src/tessellate/api/routes_graph.py:350 |
-| `_link_edges` | src/tessellate/api/routes_graph.py:946 |
-| `_load_entries` | src/tessellate/api/routes_graph.py:1245 |
-| `_local_topology` | src/tessellate/api/routes_graph.py:1250 |
-| `_local_walk` | src/tessellate/api/routes_graph.py:1306 |
-| `_mark_board_nodes` | src/tessellate/api/routes_graph.py:608 |
-| `_no_route_reason` | src/tessellate/api/routes_graph.py:1911 |
-| `_node_key` | src/tessellate/api/routes_graph.py:1870 |
-| `_note_nodes` | src/tessellate/api/routes_graph.py:872 |
-| `_note_texts` | src/tessellate/api/routes_graph.py:198 |
-| `_note_vectors` | src/tessellate/api/routes_graph.py:326 |
-| `_path_node` | src/tessellate/api/routes_graph.py:1430 |
-| `_path_refusal` | src/tessellate/api/routes_graph.py:1899 |
-| `_path_similarity` | src/tessellate/api/routes_graph.py:1862 |
-| `_payload_key` | src/tessellate/api/routes_graph.py:743 |
-| `_pin_target` | src/tessellate/api/routes_graph.py:1996 |
-| `_preview` | src/tessellate/api/routes_graph.py:246 |
-| `_preview_line` | src/tessellate/api/routes_graph.py:271 |
-| `_ring_edges` | src/tessellate/api/routes_graph.py:1292 |
-| `_save_edits` | src/tessellate/api/routes_graph.py:1557 |
-| `_similarity_edges` | src/tessellate/api/routes_graph.py:280 |
-| `_slim` | src/tessellate/api/routes_graph.py:1233 |
-| `_slim_note` | src/tessellate/api/routes_graph.py:1219 |
-| `_stamp_layer_nodes` | src/tessellate/api/routes_graph.py:1040 |
-| `_tags_of` | src/tessellate/api/routes_graph.py:62 |
-| `_thread_edges` | src/tessellate/api/routes_graph.py:1009 |
-| `_topics_laid` | src/tessellate/api/routes_graph.py:1478 |
-| `_vector_fingerprint` | src/tessellate/api/routes_graph.py:319 |
-| `_word_count` | src/tessellate/api/routes_graph.py:738 |
-| `_words` | src/tessellate/api/routes_graph.py:191 |
-| `graph` | src/tessellate/api/routes_graph.py:797 |
-| `graph_local` | src/tessellate/api/routes_graph.py:1359 |
-| `graph_match` | src/tessellate/api/routes_graph.py:453 |
-| `graph_path` | src/tessellate/api/routes_graph.py:1751 |
-| `graph_structure` | src/tessellate/api/routes_graph.py:1442 |
-| `graph_topics_of` | src/tessellate/api/routes_graph.py:1499 |
-| `merge_topics` | src/tessellate/api/routes_graph.py:1563 |
-| `name_topic` | src/tessellate/api/routes_graph.py:1537 |
-| `pin_node` | src/tessellate/api/routes_graph.py:2007 |
-| `pin_nodes` | src/tessellate/api/routes_graph.py:2064 |
-| `remove_topic` | src/tessellate/api/routes_graph.py:1572 |
-| `reset_graph_cache` | src/tessellate/api/routes_graph.py:163 |
-| `set_topic_edits` | src/tessellate/api/routes_graph.py:1580 |
-| `topic_summary` | src/tessellate/api/routes_graph.py:1608 |
-| `unpin_all_nodes` | src/tessellate/api/routes_graph.py:2092 |
+| `TopicEditsBody` | src/tessellate/api/routes_graph.py:1548 |
+| `TopicIdsBody` | src/tessellate/api/routes_graph.py:1544 |
+| `TopicNameBody` | src/tessellate/api/routes_graph.py:1527 |
+| `TopicSummaryBody` | src/tessellate/api/routes_graph.py:1583 |
+| `_add_attachment_nodes` | src/tessellate/api/routes_graph.py:718 |
+| `_add_degree` | src/tessellate/api/routes_graph.py:1016 |
+| `_add_document_nodes` | src/tessellate/api/routes_graph.py:532 |
+| `_add_entity_nodes` | src/tessellate/api/routes_graph.py:472 |
+| `_add_map_edges` | src/tessellate/api/routes_graph.py:580 |
+| `_add_map_member_edges` | src/tessellate/api/routes_graph.py:627 |
+| `_add_optional_layers` | src/tessellate/api/routes_graph.py:1052 |
+| `_add_sealed_link_nodes` | src/tessellate/api/routes_graph.py:988 |
+| `_add_tag_nodes` | src/tessellate/api/routes_graph.py:667 |
+| `_add_unresolved_nodes` | src/tessellate/api/routes_graph.py:681 |
+| `_age_days` | src/tessellate/api/routes_graph.py:51 |
+| `_build_graph` | src/tessellate/api/routes_graph.py:1117 |
+| `_build_structure` | src/tessellate/api/routes_graph.py:1698 |
+| `_build_topics` | src/tessellate/api/routes_graph.py:1659 |
+| `_cached` | src/tessellate/api/routes_graph.py:134 |
+| `_category_of` | src/tessellate/api/routes_graph.py:1686 |
+| `_centrality` | src/tessellate/api/routes_graph.py:403 |
+| `_extractive_summary` | src/tessellate/api/routes_graph.py:1589 |
+| `_graph_entries` | src/tessellate/api/routes_graph.py:835 |
+| `_graph_fingerprint` | src/tessellate/api/routes_graph.py:113 |
+| `_iso_or_none` | src/tessellate/api/routes_graph.py:831 |
+| `_label` | src/tessellate/api/routes_graph.py:180 |
+| `_layer_fingerprint` | src/tessellate/api/routes_graph.py:391 |
+| `_layer_members` | src/tessellate/api/routes_graph.py:332 |
+| `_layer_similarity_edges` | src/tessellate/api/routes_graph.py:347 |
+| `_link_edges` | src/tessellate/api/routes_graph.py:942 |
+| `_load_entries` | src/tessellate/api/routes_graph.py:1241 |
+| `_local_topology` | src/tessellate/api/routes_graph.py:1246 |
+| `_local_walk` | src/tessellate/api/routes_graph.py:1302 |
+| `_mark_board_nodes` | src/tessellate/api/routes_graph.py:604 |
+| `_note_nodes` | src/tessellate/api/routes_graph.py:868 |
+| `_note_texts` | src/tessellate/api/routes_graph.py:195 |
+| `_note_vectors` | src/tessellate/api/routes_graph.py:323 |
+| `_path_node` | src/tessellate/api/routes_graph.py:1426 |
+| `_payload_key` | src/tessellate/api/routes_graph.py:739 |
+| `_preview` | src/tessellate/api/routes_graph.py:243 |
+| `_preview_line` | src/tessellate/api/routes_graph.py:268 |
+| `_ring_edges` | src/tessellate/api/routes_graph.py:1288 |
+| `_save_edits` | src/tessellate/api/routes_graph.py:1553 |
+| `_similarity_edges` | src/tessellate/api/routes_graph.py:277 |
+| `_slim` | src/tessellate/api/routes_graph.py:1229 |
+| `_slim_note` | src/tessellate/api/routes_graph.py:1215 |
+| `_stamp_layer_nodes` | src/tessellate/api/routes_graph.py:1036 |
+| `_tags_of` | src/tessellate/api/routes_graph.py:59 |
+| `_thread_edges` | src/tessellate/api/routes_graph.py:1005 |
+| `_topics_laid` | src/tessellate/api/routes_graph.py:1474 |
+| `_vector_fingerprint` | src/tessellate/api/routes_graph.py:316 |
+| `_word_count` | src/tessellate/api/routes_graph.py:734 |
+| `_words` | src/tessellate/api/routes_graph.py:188 |
+| `graph` | src/tessellate/api/routes_graph.py:793 |
+| `graph_local` | src/tessellate/api/routes_graph.py:1355 |
+| `graph_match` | src/tessellate/api/routes_graph.py:450 |
+| `graph_structure` | src/tessellate/api/routes_graph.py:1438 |
+| `graph_topics_of` | src/tessellate/api/routes_graph.py:1495 |
+| `merge_topics` | src/tessellate/api/routes_graph.py:1559 |
+| `name_topic` | src/tessellate/api/routes_graph.py:1533 |
+| `remove_topic` | src/tessellate/api/routes_graph.py:1568 |
+| `reset_graph_cache` | src/tessellate/api/routes_graph.py:160 |
+| `set_topic_edits` | src/tessellate/api/routes_graph.py:1576 |
+| `topic_summary` | src/tessellate/api/routes_graph.py:1604 |
+
+### src/tessellate/api/routes_graph_paths.py (16)
+
+| Name | File:line |
+|---|---|
+| `PinBody` | src/tessellate/api/routes_graph_paths.py:261 |
+| `PinRow` | src/tessellate/api/routes_graph_paths.py:327 |
+| `PinsBody` | src/tessellate/api/routes_graph_paths.py:335 |
+| `_extra_path_nodes` | src/tessellate/api/routes_graph_paths.py:157 |
+| `_hop_entity_notes` | src/tessellate/api/routes_graph_paths.py:251 |
+| `_hop_neighbours` | src/tessellate/api/routes_graph_paths.py:241 |
+| `_hop_reasons` | src/tessellate/api/routes_graph_paths.py:212 |
+| `_no_route_reason` | src/tessellate/api/routes_graph_paths.py:187 |
+| `_node_key` | src/tessellate/api/routes_graph_paths.py:146 |
+| `_path_refusal` | src/tessellate/api/routes_graph_paths.py:175 |
+| `_path_similarity` | src/tessellate/api/routes_graph_paths.py:138 |
+| `_pin_target` | src/tessellate/api/routes_graph_paths.py:272 |
+| `graph_path` | src/tessellate/api/routes_graph_paths.py:27 |
+| `pin_node` | src/tessellate/api/routes_graph_paths.py:283 |
+| `pin_nodes` | src/tessellate/api/routes_graph_paths.py:340 |
+| `unpin_all_nodes` | src/tessellate/api/routes_graph_paths.py:368 |
 
 ### src/tessellate/api/routes_graph_projection.py (5)
 
@@ -27408,99 +27434,88 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `unwrap_dek` | src/tessellate/core/crypto.py:88 |
 | `wrap_dek` | src/tessellate/core/crypto.py:81 |
 
-### src/tessellate/core/database.py (89)
+### src/tessellate/core/database.py (62)
 
 | Name | File:line |
 |---|---|
-| `AskTurn` | src/tessellate/core/database.py:1435 |
-| `Attachment` | src/tessellate/core/database.py:1354 |
-| `AuditLog` | src/tessellate/core/database.py:2646 |
-| `Base` | src/tessellate/core/database.py:155 |
-| `BinnedReading` | src/tessellate/core/database.py:2128 |
-| `BoardLibrary` | src/tessellate/core/database.py:2376 |
-| `BoardLibraryItem` | src/tessellate/core/database.py:2394 |
-| `BoardLibraryMark` | src/tessellate/core/database.py:2418 |
-| `Bookmark` | src/tessellate/core/database.py:1485 |
-| `Category` | src/tessellate/core/database.py:531 |
-| `ChunkVector` | src/tessellate/core/database.py:1279 |
-| `Conversation` | src/tessellate/core/database.py:1396 |
-| `DateTime` | src/tessellate/core/database.py:117 |
-| `DerivedFact` | src/tessellate/core/database.py:1680 |
-| `DerivedTension` | src/tessellate/core/database.py:1746 |
-| `Document` | src/tessellate/core/database.py:1906 |
-| `DocumentAiEdit` | src/tessellate/core/database.py:1986 |
-| `DocumentBookmark` | src/tessellate/core/database.py:1587 |
-| `DocumentLink` | src/tessellate/core/database.py:1963 |
-| `DocumentRevision` | src/tessellate/core/database.py:2212 |
-| `DurableJob` | src/tessellate/core/database.py:2575 |
-| `EmbeddingRecord` | src/tessellate/core/database.py:1264 |
-| `Entity` | src/tessellate/core/database.py:842 |
-| `EntityMention` | src/tessellate/core/database.py:886 |
-| `Entry` | src/tessellate/core/database.py:604 |
-| `EntryBookmark` | src/tessellate/core/database.py:1567 |
-| `EntryCategory` | src/tessellate/core/database.py:566 |
-| `EntryDate` | src/tessellate/core/database.py:1881 |
-| `EntryLink` | src/tessellate/core/database.py:1086 |
-| `EntryOpen` | src/tessellate/core/database.py:1860 |
-| `EntryProperty` | src/tessellate/core/database.py:1158 |
-| `EntryRevision` | src/tessellate/core/database.py:1842 |
-| `Goal` | src/tessellate/core/database.py:1539 |
-| `GoalItem` | src/tessellate/core/database.py:1555 |
-| `JobRun` | src/tessellate/core/database.py:2519 |
-| `JobRunLog` | src/tessellate/core/database.py:2546 |
-| `LinkProps` | src/tessellate/core/database.py:960 |
-| `LinkReason` | src/tessellate/core/database.py:911 |
-| `MediaUpload` | src/tessellate/core/database.py:2430 |
-| `NightRun` | src/tessellate/core/database.py:1789 |
-| `NoteGroup` | src/tessellate/core/database.py:582 |
-| `NoteGroupMember` | src/tessellate/core/database.py:594 |
-| `NoteScore` | src/tessellate/core/database.py:1650 |
-| `NoteType` | src/tessellate/core/database.py:1180 |
-| `PackedText` | src/tessellate/core/database.py:1818 |
-| `PageRead` | src/tessellate/core/database.py:2026 |
-| `Recording` | src/tessellate/core/database.py:2161 |
-| `RelationType` | src/tessellate/core/database.py:1140 |
-| `Reminder` | src/tessellate/core/database.py:1603 |
-| `SealMe` | src/tessellate/core/database.py:996 |
-| `SealedText` | src/tessellate/core/database.py:1006 |
-| `SealedTitle` | src/tessellate/core/database.py:1047 |
-| `SealedWriteRefused` | src/tessellate/core/database.py:1001 |
-| `Space` | src/tessellate/core/database.py:158 |
-| `StagedEmbedding` | src/tessellate/core/database.py:1327 |
-| `User` | src/tessellate/core/database.py:480 |
-| `UserPreference` | src/tessellate/core/database.py:2618 |
-| `Vault` | src/tessellate/core/database.py:507 |
-| `WebPage` | src/tessellate/core/database.py:491 |
-| `WhiteboardNode` | src/tessellate/core/database.py:2254 |
-| `WhiteboardObject` | src/tessellate/core/database.py:2313 |
-| `WhiteboardSketch` | src/tessellate/core/database.py:2296 |
-| `WorkspaceMixin` | src/tessellate/core/database.py:183 |
-| `_add_workspace_filter` | src/tessellate/core/database.py:206 |
-| `_already_sealed` | src/tessellate/core/database.py:367 |
-| `_count_writes` | src/tessellate/core/database.py:348 |
-| `_forget_private_space_joins` | src/tessellate/core/database.py:476 |
-| `_forget_private_spaces` | src/tessellate/core/database.py:310 |
-| `_hide_binned` | src/tessellate/core/database.py:272 |
-| `_joined_space` | src/tessellate/core/database.py:427 |
-| `_note_private_space_joins` | src/tessellate/core/database.py:435 |
-| `_only_a_person_moves_a_boards_time` | src/tessellate/core/database.py:1071 |
-| `_private_space_ids` | src/tessellate/core/database.py:301 |
-| `_seal_private_space_joins` | src/tessellate/core/database.py:467 |
-| `_seal_private_writes` | src/tessellate/core/database.py:401 |
-| `_sealed_owner_private` | src/tessellate/core/database.py:353 |
-| `_set_workspace` | src/tessellate/core/database.py:412 |
-| `_stamp_done_at` | src/tessellate/core/database.py:1643 |
-| `_stamp_edited_at` | src/tessellate/core/database.py:317 |
-| `impersonate_workspace` | src/tessellate/core/database.py:58 |
-| `like_escape` | src/tessellate/core/database.py:89 |
-| `link_strength` | src/tessellate/core/database.py:1241 |
-| `plain_reason` | src/tessellate/core/database.py:903 |
-| `seal_row` | src/tessellate/core/database.py:374 |
-| `stamp` | src/tessellate/core/database.py:76 |
-| `unseal_row` | src/tessellate/core/database.py:390 |
-| `utcnow` | src/tessellate/core/database.py:71 |
-| `workspace_scoped_models` | src/tessellate/core/database.py:189 |
-| `writes` | src/tessellate/core/database.py:342 |
+| `AskTurn` | src/tessellate/core/database.py:1260 |
+| `Attachment` | src/tessellate/core/database.py:1179 |
+| `BoardLibrary` | src/tessellate/core/database.py:1731 |
+| `BoardLibraryItem` | src/tessellate/core/database.py:1749 |
+| `BoardLibraryMark` | src/tessellate/core/database.py:1773 |
+| `Bookmark` | src/tessellate/core/database.py:1310 |
+| `Category` | src/tessellate/core/database.py:479 |
+| `ChunkVector` | src/tessellate/core/database.py:1104 |
+| `Conversation` | src/tessellate/core/database.py:1221 |
+| `DerivedFact` | src/tessellate/core/database.py:1505 |
+| `DerivedTension` | src/tessellate/core/database.py:1571 |
+| `DocumentBookmark` | src/tessellate/core/database.py:1412 |
+| `EmbeddingRecord` | src/tessellate/core/database.py:1089 |
+| `Entity` | src/tessellate/core/database.py:790 |
+| `EntityMention` | src/tessellate/core/database.py:834 |
+| `Entry` | src/tessellate/core/database.py:552 |
+| `EntryBookmark` | src/tessellate/core/database.py:1392 |
+| `EntryCategory` | src/tessellate/core/database.py:514 |
+| `EntryDate` | src/tessellate/core/database.py:1706 |
+| `EntryLink` | src/tessellate/core/database.py:911 |
+| `EntryOpen` | src/tessellate/core/database.py:1685 |
+| `EntryProperty` | src/tessellate/core/database.py:983 |
+| `EntryRevision` | src/tessellate/core/database.py:1667 |
+| `Goal` | src/tessellate/core/database.py:1364 |
+| `GoalItem` | src/tessellate/core/database.py:1380 |
+| `LinkProps` | src/tessellate/core/database.py:845 |
+| `NightRun` | src/tessellate/core/database.py:1614 |
+| `NoteGroup` | src/tessellate/core/database.py:530 |
+| `NoteGroupMember` | src/tessellate/core/database.py:542 |
+| `NoteScore` | src/tessellate/core/database.py:1475 |
+| `NoteType` | src/tessellate/core/database.py:1005 |
+| `PackedText` | src/tessellate/core/database.py:1643 |
+| `RelationType` | src/tessellate/core/database.py:965 |
+| `Reminder` | src/tessellate/core/database.py:1428 |
+| `Space` | src/tessellate/core/database.py:122 |
+| `StagedEmbedding` | src/tessellate/core/database.py:1152 |
+| `User` | src/tessellate/core/database.py:428 |
+| `Vault` | src/tessellate/core/database.py:455 |
+| `WebPage` | src/tessellate/core/database.py:439 |
+| `_add_workspace_filter` | src/tessellate/core/database.py:164 |
+| `_already_sealed` | src/tessellate/core/database.py:315 |
+| `_count_writes` | src/tessellate/core/database.py:296 |
+| `_forget_private_space_joins` | src/tessellate/core/database.py:424 |
+| `_forget_private_spaces` | src/tessellate/core/database.py:258 |
+| `_hide_binned` | src/tessellate/core/database.py:230 |
+| `_joined_space` | src/tessellate/core/database.py:375 |
+| `_note_private_space_joins` | src/tessellate/core/database.py:383 |
+| `_only_a_person_moves_a_boards_time` | src/tessellate/core/database.py:896 |
+| `_private_space_ids` | src/tessellate/core/database.py:249 |
+| `_seal_private_space_joins` | src/tessellate/core/database.py:415 |
+| `_seal_private_writes` | src/tessellate/core/database.py:349 |
+| `_sealed_owner_private` | src/tessellate/core/database.py:301 |
+| `_set_workspace` | src/tessellate/core/database.py:360 |
+| `_stamp_done_at` | src/tessellate/core/database.py:1468 |
+| `_stamp_edited_at` | src/tessellate/core/database.py:265 |
+| `impersonate_workspace` | src/tessellate/core/database.py:73 |
+| `like_escape` | src/tessellate/core/database.py:94 |
+| `link_strength` | src/tessellate/core/database.py:1066 |
+| `seal_row` | src/tessellate/core/database.py:322 |
+| `unseal_row` | src/tessellate/core/database.py:338 |
+| `workspace_scoped_models` | src/tessellate/core/database.py:147 |
+| `writes` | src/tessellate/core/database.py:290 |
+
+### src/tessellate/core/database_base.py (11)
+
+| Name | File:line |
+|---|---|
+| `Base` | src/tessellate/core/database_base.py:71 |
+| `DateTime` | src/tessellate/core/database_base.py:33 |
+| `LinkReason` | src/tessellate/core/database_base.py:107 |
+| `SealMe` | src/tessellate/core/database_base.py:156 |
+| `SealedText` | src/tessellate/core/database_base.py:166 |
+| `SealedTitle` | src/tessellate/core/database_base.py:207 |
+| `SealedWriteRefused` | src/tessellate/core/database_base.py:161 |
+| `WorkspaceMixin` | src/tessellate/core/database_base.py:75 |
+| `plain_reason` | src/tessellate/core/database_base.py:99 |
+| `stamp` | src/tessellate/core/database_base.py:26 |
+| `utcnow` | src/tessellate/core/database_base.py:21 |
 
 ### src/tessellate/core/database_indexes.py (1)
 
@@ -27516,6 +27531,27 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_ensure_alembic_baseline` | src/tessellate/core/database_manager.py:61 |
 | `_migrations_root` | src/tessellate/core/database_manager.py:26 |
 | `_safety_copy_before_migrating` | src/tessellate/core/database_manager.py:41 |
+
+### src/tessellate/core/database_models_more.py (16)
+
+| Name | File:line |
+|---|---|
+| `AuditLog` | src/tessellate/core/database_models_more.py:700 |
+| `BinnedReading` | src/tessellate/core/database_models_more.py:236 |
+| `Document` | src/tessellate/core/database_models_more.py:14 |
+| `DocumentAiEdit` | src/tessellate/core/database_models_more.py:94 |
+| `DocumentLink` | src/tessellate/core/database_models_more.py:71 |
+| `DocumentRevision` | src/tessellate/core/database_models_more.py:320 |
+| `DurableJob` | src/tessellate/core/database_models_more.py:629 |
+| `JobRun` | src/tessellate/core/database_models_more.py:573 |
+| `JobRunLog` | src/tessellate/core/database_models_more.py:600 |
+| `MediaUpload` | src/tessellate/core/database_models_more.py:484 |
+| `PageRead` | src/tessellate/core/database_models_more.py:134 |
+| `Recording` | src/tessellate/core/database_models_more.py:269 |
+| `UserPreference` | src/tessellate/core/database_models_more.py:672 |
+| `WhiteboardNode` | src/tessellate/core/database_models_more.py:362 |
+| `WhiteboardObject` | src/tessellate/core/database_models_more.py:421 |
+| `WhiteboardSketch` | src/tessellate/core/database_models_more.py:404 |
 
 ### src/tessellate/core/deadline.py (4)
 
@@ -27572,57 +27608,62 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `store_quietly` | src/tessellate/core/deps.py:625 |
 | `store_quietly_many` | src/tessellate/core/deps.py:652 |
 
-### src/tessellate/core/desk_companion.py (47)
+### src/tessellate/core/desk_companion.py (34)
 
 | Name | File:line |
 |---|---|
-| `DeskApi` | src/tessellate/core/desk_companion.py:876 |
-| `DeskCompanion` | src/tessellate/core/desk_companion.py:949 |
-| `_SnoozeTimer` | src/tessellate/core/desk_companion.py:843 |
-| `_await_loaded` | src/tessellate/core/desk_companion.py:2100 |
-| `_config` | src/tessellate/core/desk_companion.py:220 |
-| `_default_overlay_factory` | src/tessellate/core/desk_companion.py:1992 |
-| `_figure_unsettled` | src/tessellate/core/desk_companion.py:284 |
-| `_follow` | src/tessellate/core/desk_companion.py:2042 |
-| `_linux_areas` | src/tessellate/core/desk_companion.py:371 |
-| `_lively_pref` | src/tessellate/core/desk_companion.py:870 |
-| `_log_placed` | src/tessellate/core/desk_companion.py:777 |
-| `_look_answer` | src/tessellate/core/desk_companion.py:251 |
-| `_look_in_force` | src/tessellate/core/desk_companion.py:313 |
-| `_look_label` | src/tessellate/core/desk_companion.py:295 |
-| `_motion_label` | src/tessellate/core/desk_companion.py:301 |
-| `_motion_of` | src/tessellate/core/desk_companion.py:265 |
-| `_pref` | src/tessellate/core/desk_companion.py:233 |
-| `_read_back` | src/tessellate/core/desk_companion.py:765 |
-| `_screen_area` | src/tessellate/core/desk_companion.py:475 |
-| `_set_pref` | src/tessellate/core/desk_companion.py:245 |
-| `_system_dpi` | src/tessellate/core/desk_companion.py:361 |
-| `attach` | src/tessellate/core/desk_companion.py:2007 |
-| `carry_due` | src/tessellate/core/desk_companion.py:2079 |
-| `clamp_corner` | src/tessellate/core/desk_companion.py:492 |
-| `clean_size` | src/tessellate/core/desk_companion.py:795 |
-| `companion_ex_style` | src/tessellate/core/desk_companion.py:566 |
-| `companion_options` | src/tessellate/core/desk_companion.py:194 |
-| `enabled` | src/tessellate/core/desk_companion.py:241 |
-| `figure_key` | src/tessellate/core/desk_companion.py:275 |
-| `hit_script` | src/tessellate/core/desk_companion.py:807 |
-| `monitor_areas` | src/tessellate/core/desk_companion.py:415 |
-| `monitor_for` | src/tessellate/core/desk_companion.py:514 |
-| `mouse_down` | src/tessellate/core/desk_companion.py:628 |
-| `overlay_support` | src/tessellate/core/desk_companion.py:1975 |
-| `panel_corner` | src/tessellate/core/desk_companion.py:501 |
-| `panel_placement` | src/tessellate/core/desk_companion.py:526 |
-| `physical_rect` | src/tessellate/core/desk_companion.py:604 |
-| `pick_area` | src/tessellate/core/desk_companion.py:463 |
-| `place_on_screen` | src/tessellate/core/desk_companion.py:708 |
-| `place_physical` | src/tessellate/core/desk_companion.py:734 |
-| `press_outside` | src/tessellate/core/desk_companion.py:632 |
-| `raise_on_desktop` | src/tessellate/core/desk_companion.py:648 |
-| `shutdown` | src/tessellate/core/desk_companion.py:2116 |
-| `to_logical` | src/tessellate/core/desk_companion.py:342 |
-| `tray_menu_item` | src/tessellate/core/desk_companion.py:2124 |
-| `window_handle` | src/tessellate/core/desk_companion.py:588 |
-| `work_area` | src/tessellate/core/desk_companion.py:393 |
+| `DeskApi` | src/tessellate/core/desk_companion.py:667 |
+| `DeskCompanion` | src/tessellate/core/desk_companion.py:740 |
+| `_await_loaded` | src/tessellate/core/desk_companion.py:1891 |
+| `_config` | src/tessellate/core/desk_companion.py:230 |
+| `_default_overlay_factory` | src/tessellate/core/desk_companion.py:1783 |
+| `_figure_unsettled` | src/tessellate/core/desk_companion.py:280 |
+| `_follow` | src/tessellate/core/desk_companion.py:1833 |
+| `_linux_areas` | src/tessellate/core/desk_companion.py:338 |
+| `_lively_pref` | src/tessellate/core/desk_companion.py:661 |
+| `_log_placed` | src/tessellate/core/desk_companion.py:611 |
+| `_look_in_force` | src/tessellate/core/desk_companion.py:309 |
+| `_look_label` | src/tessellate/core/desk_companion.py:291 |
+| `_motion_label` | src/tessellate/core/desk_companion.py:297 |
+| `_motion_of` | src/tessellate/core/desk_companion.py:261 |
+| `_pref` | src/tessellate/core/desk_companion.py:243 |
+| `_read_back` | src/tessellate/core/desk_companion.py:599 |
+| `_screen_area` | src/tessellate/core/desk_companion.py:430 |
+| `_set_pref` | src/tessellate/core/desk_companion.py:255 |
+| `attach` | src/tessellate/core/desk_companion.py:1798 |
+| `carry_due` | src/tessellate/core/desk_companion.py:1870 |
+| `clean_size` | src/tessellate/core/desk_companion.py:629 |
+| `companion_options` | src/tessellate/core/desk_companion.py:204 |
+| `enabled` | src/tessellate/core/desk_companion.py:251 |
+| `figure_key` | src/tessellate/core/desk_companion.py:271 |
+| `monitor_areas` | src/tessellate/core/desk_companion.py:382 |
+| `mouse_down` | src/tessellate/core/desk_companion.py:462 |
+| `overlay_support` | src/tessellate/core/desk_companion.py:1766 |
+| `place_on_screen` | src/tessellate/core/desk_companion.py:542 |
+| `place_physical` | src/tessellate/core/desk_companion.py:568 |
+| `press_outside` | src/tessellate/core/desk_companion.py:466 |
+| `raise_on_desktop` | src/tessellate/core/desk_companion.py:482 |
+| `shutdown` | src/tessellate/core/desk_companion.py:1907 |
+| `tray_menu_item` | src/tessellate/core/desk_companion.py:1915 |
+| `work_area` | src/tessellate/core/desk_companion.py:360 |
+
+### src/tessellate/core/desk_companion_screen.py (13)
+
+| Name | File:line |
+|---|---|
+| `_SnoozeTimer` | src/tessellate/core/desk_companion_screen.py:245 |
+| `_look_answer` | src/tessellate/core/desk_companion_screen.py:39 |
+| `_system_dpi` | src/tessellate/core/desk_companion_screen.py:72 |
+| `clamp_corner` | src/tessellate/core/desk_companion_screen.py:94 |
+| `companion_ex_style` | src/tessellate/core/desk_companion_screen.py:172 |
+| `hit_script` | src/tessellate/core/desk_companion_screen.py:229 |
+| `monitor_for` | src/tessellate/core/desk_companion_screen.py:116 |
+| `panel_corner` | src/tessellate/core/desk_companion_screen.py:103 |
+| `panel_placement` | src/tessellate/core/desk_companion_screen.py:128 |
+| `physical_rect` | src/tessellate/core/desk_companion_screen.py:212 |
+| `pick_area` | src/tessellate/core/desk_companion_screen.py:82 |
+| `to_logical` | src/tessellate/core/desk_companion_screen.py:53 |
+| `window_handle` | src/tessellate/core/desk_companion_screen.py:196 |
 
 ### src/tessellate/core/desktop_dialog.py (2)
 
@@ -28009,87 +28050,92 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `uninstall` | src/tessellate/core/extra_downloads.py:563 |
 | `url_allowed` | src/tessellate/core/extra_downloads.py:189 |
 
-### src/tessellate/core/extras.py (77)
+### src/tessellate/core/extras.py (72)
 
 | Name | File:line |
 |---|---|
-| `BulkState` | src/tessellate/core/extras.py:1336 |
-| `Bundle` | src/tessellate/core/extras.py:1183 |
-| `Extra` | src/tessellate/core/extras.py:373 |
-| `InstallState` | src/tessellate/core/extras.py:1283 |
-| `_blocking_failure` | src/tessellate/core/extras.py:2614 |
-| `_bulk_refusal` | src/tessellate/core/extras.py:2440 |
-| `_bundle_root` | src/tessellate/core/extras.py:1840 |
-| `_busy` | src/tessellate/core/extras.py:2189 |
-| `_canonical` | src/tessellate/core/extras.py:1647 |
-| `_claim` | src/tessellate/core/extras.py:2176 |
-| `_constraints_copy` | src/tessellate/core/extras.py:1890 |
-| `_delete_dist_files` | src/tessellate/core/extras.py:1691 |
-| `_dispatch` | src/tessellate/core/extras.py:2195 |
-| `_extra_size` | src/tessellate/core/extras.py:1160 |
-| `_finish_bulk` | src/tessellate/core/extras.py:2493 |
-| `_forget_footprints` | src/tessellate/core/extras.py:1527 |
-| `_found_distributions` | src/tessellate/core/extras.py:1475 |
-| `_frozen_target_args` | src/tessellate/core/extras.py:266 |
-| `_install_cleanup` | src/tessellate/core/extras.py:1979 |
-| `_install_ocr_binary` | src/tessellate/core/extras.py:1952 |
-| `_install_refusal` | src/tessellate/core/extras.py:2274 |
-| `_installed_snapshot` | src/tessellate/core/extras.py:1909 |
-| `_interpreter_behind` | src/tessellate/core/extras.py:202 |
-| `_loaded_in_process_reason` | src/tessellate/core/extras.py:2529 |
-| `_lock_path` | src/tessellate/core/extras.py:1884 |
-| `_no_build` | src/tessellate/core/extras.py:1563 |
-| `_pip_base_command` | src/tessellate/core/extras.py:323 |
-| `_pip_platforms` | src/tessellate/core/extras.py:287 |
-| `_pip_reason` | src/tessellate/core/extras.py:109 |
-| `_prune_empty_folders` | src/tessellate/core/extras.py:1707 |
-| `_python_candidates` | src/tessellate/core/extras.py:178 |
-| `_read_footprint` | src/tessellate/core/extras.py:1495 |
-| `_release_captions_helper` | src/tessellate/core/extras.py:2266 |
-| `_removable_names` | src/tessellate/core/extras.py:1740 |
-| `_remove_from_frozen_target` | src/tessellate/core/extras.py:1652 |
-| `_requirement_name` | src/tessellate/core/extras.py:1641 |
-| `_requirements_path` | src/tessellate/core/extras.py:1847 |
-| `_roll_back` | src/tessellate/core/extras.py:1920 |
-| `_run_bulk` | src/tessellate/core/extras.py:2403 |
-| `_run_bulk_item` | src/tessellate/core/extras.py:2467 |
-| `_run_download_install` | src/tessellate/core/extras.py:2120 |
-| `_run_download_uninstall` | src/tessellate/core/extras.py:2162 |
-| `_run_install` | src/tessellate/core/extras.py:2020 |
-| `_run_single` | src/tessellate/core/extras.py:2216 |
-| `_run_uninstall` | src/tessellate/core/extras.py:1750 |
-| `_shared_with_others` | src/tessellate/core/extras.py:1717 |
-| `_spell_pack_extras` | src/tessellate/core/extras.py:444 |
-| `_status_row` | src/tessellate/core/extras.py:1414 |
-| `_translate_language_extras` | src/tessellate/core/extras.py:497 |
-| `_translate_megabytes` | src/tessellate/core/extras.py:493 |
-| `_translate_pair_downloads` | src/tessellate/core/extras.py:479 |
-| `_uninstall_skip` | src/tessellate/core/extras.py:2433 |
-| `activate_frozen_extras` | src/tessellate/core/extras.py:252 |
-| `bulk` | src/tessellate/core/extras.py:1546 |
-| `bulk_label` | src/tessellate/core/extras.py:2397 |
-| `bulk_status` | src/tessellate/core/extras.py:1531 |
-| `bundles` | src/tessellate/core/extras.py:1444 |
-| `cancel` | src/tessellate/core/extras.py:1588 |
-| `current` | src/tessellate/core/extras.py:1584 |
-| `download_mb` | src/tessellate/core/extras.py:1169 |
-| `download_ready` | src/tessellate/core/extras.py:2626 |
-| `find_system_python` | src/tessellate/core/extras.py:140 |
-| `footprint` | src/tessellate/core/extras.py:1452 |
-| `frozen_extras_dir` | src/tessellate/core/extras.py:230 |
-| `install_blocking` | src/tessellate/core/extras.py:2587 |
-| `installed_bytes` | src/tessellate/core/extras.py:1512 |
-| `is_installed` | src/tessellate/core/extras.py:1367 |
-| `legacy_engine` | src/tessellate/core/extras.py:2325 |
-| `on_release` | src/tessellate/core/extras.py:2260 |
-| `removal_locked` | src/tessellate/core/extras.py:1550 |
-| `remove` | src/tessellate/core/extras.py:2287 |
-| `remove_legacy_engine` | src/tessellate/core/extras.py:2336 |
-| `reset_for_tests` | src/tessellate/core/extras.py:2578 |
-| `start` | src/tessellate/core/extras.py:2223 |
-| `start_bulk` | src/tessellate/core/extras.py:2349 |
-| `status` | src/tessellate/core/extras.py:1395 |
-| `unavailable_reason` | src/tessellate/core/extras.py:1567 |
+| `BulkState` | src/tessellate/core/extras.py:551 |
+| `Bundle` | src/tessellate/core/extras.py:398 |
+| `InstallState` | src/tessellate/core/extras.py:498 |
+| `_blocking_failure` | src/tessellate/core/extras.py:1829 |
+| `_bulk_refusal` | src/tessellate/core/extras.py:1655 |
+| `_bundle_root` | src/tessellate/core/extras.py:1055 |
+| `_busy` | src/tessellate/core/extras.py:1404 |
+| `_canonical` | src/tessellate/core/extras.py:862 |
+| `_claim` | src/tessellate/core/extras.py:1391 |
+| `_constraints_copy` | src/tessellate/core/extras.py:1105 |
+| `_delete_dist_files` | src/tessellate/core/extras.py:906 |
+| `_dispatch` | src/tessellate/core/extras.py:1410 |
+| `_extra_size` | src/tessellate/core/extras.py:375 |
+| `_finish_bulk` | src/tessellate/core/extras.py:1708 |
+| `_forget_footprints` | src/tessellate/core/extras.py:742 |
+| `_found_distributions` | src/tessellate/core/extras.py:690 |
+| `_frozen_target_args` | src/tessellate/core/extras.py:282 |
+| `_install_cleanup` | src/tessellate/core/extras.py:1194 |
+| `_install_ocr_binary` | src/tessellate/core/extras.py:1167 |
+| `_install_refusal` | src/tessellate/core/extras.py:1489 |
+| `_installed_snapshot` | src/tessellate/core/extras.py:1124 |
+| `_interpreter_behind` | src/tessellate/core/extras.py:218 |
+| `_loaded_in_process_reason` | src/tessellate/core/extras.py:1744 |
+| `_lock_path` | src/tessellate/core/extras.py:1099 |
+| `_no_build` | src/tessellate/core/extras.py:778 |
+| `_pip_base_command` | src/tessellate/core/extras.py:339 |
+| `_pip_platforms` | src/tessellate/core/extras.py:303 |
+| `_pip_reason` | src/tessellate/core/extras.py:125 |
+| `_prune_empty_folders` | src/tessellate/core/extras.py:922 |
+| `_python_candidates` | src/tessellate/core/extras.py:194 |
+| `_read_footprint` | src/tessellate/core/extras.py:710 |
+| `_release_captions_helper` | src/tessellate/core/extras.py:1481 |
+| `_removable_names` | src/tessellate/core/extras.py:955 |
+| `_remove_from_frozen_target` | src/tessellate/core/extras.py:867 |
+| `_requirement_name` | src/tessellate/core/extras.py:856 |
+| `_requirements_path` | src/tessellate/core/extras.py:1062 |
+| `_roll_back` | src/tessellate/core/extras.py:1135 |
+| `_run_bulk` | src/tessellate/core/extras.py:1618 |
+| `_run_bulk_item` | src/tessellate/core/extras.py:1682 |
+| `_run_download_install` | src/tessellate/core/extras.py:1335 |
+| `_run_download_uninstall` | src/tessellate/core/extras.py:1377 |
+| `_run_install` | src/tessellate/core/extras.py:1235 |
+| `_run_single` | src/tessellate/core/extras.py:1431 |
+| `_run_uninstall` | src/tessellate/core/extras.py:965 |
+| `_shared_with_others` | src/tessellate/core/extras.py:932 |
+| `_status_row` | src/tessellate/core/extras.py:629 |
+| `_uninstall_skip` | src/tessellate/core/extras.py:1648 |
+| `activate_frozen_extras` | src/tessellate/core/extras.py:268 |
+| `bulk` | src/tessellate/core/extras.py:761 |
+| `bulk_label` | src/tessellate/core/extras.py:1612 |
+| `bulk_status` | src/tessellate/core/extras.py:746 |
+| `bundles` | src/tessellate/core/extras.py:659 |
+| `cancel` | src/tessellate/core/extras.py:803 |
+| `current` | src/tessellate/core/extras.py:799 |
+| `download_mb` | src/tessellate/core/extras.py:384 |
+| `download_ready` | src/tessellate/core/extras.py:1841 |
+| `find_system_python` | src/tessellate/core/extras.py:156 |
+| `footprint` | src/tessellate/core/extras.py:667 |
+| `frozen_extras_dir` | src/tessellate/core/extras.py:246 |
+| `install_blocking` | src/tessellate/core/extras.py:1802 |
+| `installed_bytes` | src/tessellate/core/extras.py:727 |
+| `is_installed` | src/tessellate/core/extras.py:582 |
+| `legacy_engine` | src/tessellate/core/extras.py:1540 |
+| `on_release` | src/tessellate/core/extras.py:1475 |
+| `removal_locked` | src/tessellate/core/extras.py:765 |
+| `remove` | src/tessellate/core/extras.py:1502 |
+| `remove_legacy_engine` | src/tessellate/core/extras.py:1551 |
+| `reset_for_tests` | src/tessellate/core/extras.py:1793 |
+| `start` | src/tessellate/core/extras.py:1438 |
+| `start_bulk` | src/tessellate/core/extras.py:1564 |
+| `status` | src/tessellate/core/extras.py:610 |
+| `unavailable_reason` | src/tessellate/core/extras.py:782 |
+
+### src/tessellate/core/extras_model.py (5)
+
+| Name | File:line |
+|---|---|
+| `Extra` | src/tessellate/core/extras_model.py:50 |
+| `_spell_pack_extras` | src/tessellate/core/extras_model.py:121 |
+| `_translate_language_extras` | src/tessellate/core/extras_model.py:174 |
+| `_translate_megabytes` | src/tessellate/core/extras_model.py:170 |
+| `_translate_pair_downloads` | src/tessellate/core/extras_model.py:156 |
 
 ### src/tessellate/core/filetypes.py (6)
 
@@ -28944,7 +28990,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Engine` | src/tessellate/core/overlay/engine.py:116 |
+| `Engine` | src/tessellate/core/overlay/engine.py:118 |
+
+### src/tessellate/core/overlay/engine_commands.py (1)
+
+| Name | File:line |
+|---|---|
+| `CommandsMixin` | src/tessellate/core/overlay/engine_commands.py:14 |
 
 ### src/tessellate/core/overlay/engine_consts.py (10)
 
@@ -28979,6 +29031,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `FramesMixin` | src/tessellate/core/overlay/engine_frames.py:34 |
 
+### src/tessellate/core/overlay/engine_hang.py (1)
+
+| Name | File:line |
+|---|---|
+| `HangMixin` | src/tessellate/core/overlay/engine_hang.py:17 |
+
 ### src/tessellate/core/overlay/engine_input.py (1)
 
 | Name | File:line |
@@ -29002,6 +29060,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `TouchMixin` | src/tessellate/core/overlay/engine_touch.py:16 |
+
+### src/tessellate/core/overlay/engine_warp.py (1)
+
+| Name | File:line |
+|---|---|
+| `WarpMixin` | src/tessellate/core/overlay/engine_warp.py:13 |
 
 ### src/tessellate/core/overlay/extras.py (11)
 
@@ -31130,6 +31194,45 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_loading_html` | src/tessellate/launcher_loading.py:323 |
 | `_loading_motion` | src/tessellate/launcher_loading.py:276 |
 | `_recolour_loading_page` | src/tessellate/launcher_loading.py:289 |
+
+### src/tessellate/launcher_relaunch.py (14)
+
+| Name | File:line |
+|---|---|
+| `_app_icon_path` | src/tessellate/launcher_relaunch.py:404 |
+| `_launcher_argv` | src/tessellate/launcher_relaunch.py:45 |
+| `_launcher_bat` | src/tessellate/launcher_relaunch.py:34 |
+| `_maybe_relaunch_hidden` | src/tessellate/launcher_relaunch.py:226 |
+| `_pythonw_path` | src/tessellate/launcher_relaunch.py:19 |
+| `_relaunch_argv` | src/tessellate/launcher_relaunch.py:159 |
+| `_set_windows_app_id` | src/tessellate/launcher_relaunch.py:427 |
+| `_spawn_desktop` | src/tessellate/launcher_relaunch.py:52 |
+| `_spawn_detached` | src/tessellate/launcher_relaunch.py:180 |
+| `_stop_background_work` | src/tessellate/launcher_relaunch.py:265 |
+| `_wait_for_exit` | src/tessellate/launcher_relaunch.py:211 |
+| `_warn_webview2_missing` | src/tessellate/launcher_relaunch.py:370 |
+| `_webview2_runtime_missing` | src/tessellate/launcher_relaunch.py:306 |
+| `restart_in_console_mode` | src/tessellate/launcher_relaunch.py:136 |
+
+### src/tessellate/launcher_tools.py (15)
+
+| Name | File:line |
+|---|---|
+| `_ancestor_console_hwnds` | src/tessellate/launcher_tools.py:218 |
+| `_apply_console_visibility` | src/tessellate/launcher_tools.py:350 |
+| `_bootloader_splash` | src/tessellate/launcher_tools.py:38 |
+| `_close_bootloader_splash` | src/tessellate/launcher_tools.py:77 |
+| `_close_launch_splash` | src/tessellate/launcher_tools.py:136 |
+| `_console_window_targets` | src/tessellate/launcher_tools.py:335 |
+| `_export_markdown` | src/tessellate/launcher_tools.py:412 |
+| `_finish_splash_start_step` | src/tessellate/launcher_tools.py:165 |
+| `_password_exists` | src/tessellate/launcher_tools.py:451 |
+| `_repair_install` | src/tessellate/launcher_tools.py:535 |
+| `_reset_password` | src/tessellate/launcher_tools.py:465 |
+| `_run_mcp` | src/tessellate/launcher_tools.py:386 |
+| `_splash_status` | src/tessellate/launcher_tools.py:62 |
+| `_start_frozen_splash` | src/tessellate/launcher_tools.py:95 |
+| `_window_class_name` | src/tessellate/launcher_tools.py:318 |
 
 ### src/tessellate/mcp_server.py (30)
 
@@ -36164,14 +36267,14 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/DOCUMENTS_PLAN.md:1231 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4435 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4222 |
-| Needs hardware | docs/roadmap/LEDGER.md:191 |
+| Needs hardware | docs/roadmap/LEDGER.md:190 |
 | Next PR, first (the owner, 2026-10-05: "maybe push these to next pr at the top of the roadmap") | docs/ROADMAP.md:212 |
 | Next up, ranked by what it unlocks | docs/ROADMAP.md:341 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:511 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:186 |
+| Owner calls | docs/roadmap/LEDGER.md:185 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4111 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
 | Phase 10: the Liquid Glass adoptions (½ session) | docs/roadmap/UI_MODERNISATION_PLAN.md:516 |
@@ -36352,7 +36455,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1850 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:222 |
+| Plan session briefs | docs/roadmap/LEDGER.md:221 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:653 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2589 |
@@ -36413,25 +36516,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:238 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:322 |
+| chat | docs/roadmap/LEDGER.md:237 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:321 |
 | documents | docs/roadmap/LEDGER.md:30 |
-| documents | docs/roadmap/LEDGER.md:262 |
-| general | docs/roadmap/LEDGER.md:165 |
+| documents | docs/roadmap/LEDGER.md:261 |
+| general | docs/roadmap/LEDGER.md:164 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:226 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:334 |
+| graph | docs/roadmap/LEDGER.md:225 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:333 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4239 |
 | mindmap | docs/roadmap/LEDGER.md:33 |
-| mindmap | docs/roadmap/LEDGER.md:274 |
+| mindmap | docs/roadmap/LEDGER.md:273 |
 | timeline | docs/roadmap/LEDGER.md:151 |
-| timeline | docs/roadmap/LEDGER.md:298 |
+| timeline | docs/roadmap/LEDGER.md:297 |
 | ui-modernisation | docs/roadmap/LEDGER.md:35 |
-| ui-modernisation | docs/roadmap/LEDGER.md:286 |
+| ui-modernisation | docs/roadmap/LEDGER.md:285 |
 | whiteboard | docs/roadmap/LEDGER.md:27 |
-| whiteboard | docs/roadmap/LEDGER.md:250 |
+| whiteboard | docs/roadmap/LEDGER.md:249 |
 | world-class | docs/roadmap/LEDGER.md:153 |
-| world-class | docs/roadmap/LEDGER.md:310 |
+| world-class | docs/roadmap/LEDGER.md:309 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2757 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2808 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2915 |

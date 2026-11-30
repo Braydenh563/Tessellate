@@ -3,6 +3,8 @@ and index, and currency answers use what was saved, with its date."""
 
 from __future__ import annotations
 
+from tests._help_text import help_more_text
+
 from datetime import date
 from pathlib import Path
 
@@ -51,5 +53,5 @@ def test_settings_has_the_editor_and_says_where_it_is():
     js = (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
     assert "showSettingsSection.loadCurrencyRates();" in js and 'apiJson("/utilities/rates", { method: "PUT"' in js
     assert "offerUndo(" in js[js.index("async function saveCurrencyRates") :]
-    topics = (ROOT / "src" / "tessellate" / "ai" / "help_topics_more.py").read_text(encoding="utf-8")
+    topics = help_more_text()
     assert "currency rates are dated, set in Settings, Search and index." in topics

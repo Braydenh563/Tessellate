@@ -72,6 +72,15 @@ below). Versioning is `0.x` while the app stabilises.
 - Internal: `router.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,148 to 6,138 (L-world-class-921).
 - Internal: `whiteboard-templates.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,159 to 6,148 (L-world-class-921).
 - Internal: `companion-travel.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,186 to 6,159 (L-world-class-921).
+- Internal (L-world-class-914): five tests read the router-split code from its new modules.
+- Internal (L-world-class-914): routes_auth.py 2420 to 1583, routes_files.py 2343 to 1930, routes_graph.py 2115 to 1743 and app.py 2038 to 1662 lines; the new routers are lazy rows (recovery, LAN, exports, paths) and app_guards.py.
+- Internal (L-world-class-914): ai/composer_digest.py 2341 to 1770 and composer_digest_lines.py 2719 to 1819 lines; six closure modules (offers, chips, insight, tense, gist, members).
+- Internal (L-world-class-914): core/desk_companion.py 2141 to 1932 lines; screen geometry, the look script and the snooze timer move to desk_companion_screen.py.
+- Internal (L-world-class-914): __main__.py 2772 to 1844 lines; the relaunch helpers and the repair and splash tools move to launcher_relaunch.py and launcher_tools.py.
+- Internal (L-world-class-914): core/database.py 2701 to 1823 lines; the base and column types move to database_base.py and a group of models to database_models_more.py.
+- Internal (L-world-class-914): core/extras.py 2638 to 1853 lines; the table and the model helpers move to extras_table.py and extras_model.py.
+- Internal (L-world-class-914): core/overlay/engine.py 2909 to 1793 lines; the hang, command and warp groups move to engine_hang.py, engine_commands.py and engine_warp.py (mixins of Engine).
+- Internal (L-world-class-914): help_topics_more.py 3165 to 1813 lines; its front entries and canvas block move whole to help_topics_more_front.py and help_topics_more_canvas.py, same Guide text and order.
 - Closed L-world-class-915: the route modules hold no ORM calls (cap 0 since L-world-class-918, 7ca009e5).
 - Chat: "tell me a joke about cats" (a subject no note holds) now says "I have no joke about cats." before the app's own joke; a saved joke is told as before.
 - Chat: "what alarms do i have set" lists the reminders (the app's alarm is an ordinary reminder).

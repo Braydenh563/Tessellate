@@ -131,7 +131,7 @@ def test_the_lint_sees_an_app_clock_call():
 
 #: The three places the app reads the real clock: every other reader goes
 #: through them (`clock.utc`, `clock.wall`, `clock.today`), so a pin reaches it.
-_SEAMS = {("core/config.py", "user_now"), ("core/database.py", "utcnow"), ("core/clock.py", "today"), ("core/clock.py", "_now")}
+_SEAMS = {("core/config.py", "user_now"), ("core/database.py", "utcnow"), ("core/database_base.py", "utcnow"), ("core/clock.py", "today"), ("core/clock.py", "_now")}
 
 
 def _reads_outside_seams(rel: str, text: str) -> list[int]:

@@ -306,8 +306,9 @@ def test_the_collector_finds_what_it_is_pointed_at():
 #: Each computed `detail=` in the API, and where its text is written. A row
 #: here is a promise that the source is in `SOURCES` above (or is fixed text).
 REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
-    ("app.py", "detail"): "the handler re-serialises an HTTPException's own detail: every raise site is checked",
+    ("app_guards.py", "detail"): "the handler (moved from app.py) re-serialises an HTTPException's own detail: every raise site is checked",
     ("routes_auth.py", "problem"): "_new_password_problem in routes_auth.py, one fixed sentence",
+    ("routes_auth_recovery.py", "problem"): "_new_password_problem in routes_auth.py, one fixed sentence (route moved to routes_auth_recovery.py)",
     ("routes_auth.py", "detail"): "the new-device gate in routes_auth.py picks one of two fixed sentences",
     ("this_computer.py", "REFUSAL"): "a constant in this_computer.py, one fixed sentence",
     ("routes_settings.py", "REFUSAL"): "api/this_computer.py REFUSAL, one fixed sentence",
@@ -353,6 +354,8 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("paging.py", "_BAD"): "a fixed sentence, the constant in api/paging.py",
     ("routes_entries.py", "librarian.AI_FAILED_MESSAGE"): "a constant in ai/librarian.py, checked there",
     ("routes_files.py", "reason"): "core/ocr.py unavailable_reason",
+    ("routes_files_exports.py", "reason"): "core/ocr.py unavailable_reason",  # moved with its route; same source
+    ("routes_files_exports.py", "str(exc)"): "ValueError and FileExistsError from entry/manager.py, ValueError from core/ocr.py set_language",  # moved with its route; same source
     ("routes_files_readings.py", "reason"): "core/ocr.py unavailable_reason",  # moved with its route; same source
     ("routes_files_ocr.py", "reason"): "core/ocr.py unavailable_reason",  # moved with its route; same source
     ("routes_files_ocr.py", "ocr.unavailable_reason('rapidocr')"): "core/ocr.py unavailable_reason",

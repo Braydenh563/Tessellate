@@ -82,6 +82,8 @@ select = ["E4", "E7", "E9", "F", "BLE001", "T201"]
 # T201 applies to `src` only; the command line there prints by design.
 "!src/**" = ["T201"]
 "src/tessellate/__main__.py" = ["T201"]
+# The command-line tools that moved out of `__main__.py` (L-world-class-914) still print by design.
+"src/tessellate/launcher_tools.py" = ["T201"]
 # `__all__` lists names this module resolves lazily through a PEP 562
 # module `__getattr__` (see the comment above it) rather than binding them
 # with a real import — the whole point being to not import the four split
