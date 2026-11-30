@@ -10,6 +10,7 @@ import subprocess
 from pathlib import Path
 
 from tessellate.core import clock
+from tessellate.core.subproc import NO_WINDOW
 
 _ROOT = Path(__file__).resolve().parents[3]
 STARTED_AT = clock.utc().strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -31,6 +32,7 @@ def source_commit() -> str:
             text=True,
             timeout=3,
             check=False,
+            creationflags=NO_WINDOW,
         )
     except (OSError, subprocess.SubprocessError):
         return ""
