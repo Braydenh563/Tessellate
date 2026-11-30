@@ -982,18 +982,27 @@
   //: a blink (`atl-blinking` on and off, about every 4 s at rest): it ends in the pose it began in, and a picture drawn
   //: or swapped while one runs is refused by its running animation (`still`, `same`).
   atlasTailCalm.flat.blink = (m) => m.attributeName === "class" && (m.oldValue || "").replace(/\s*\batl-blinking\b/, "") === (m.target.getAttribute("class") || "").replace(/\s*\batl-blinking\b/, "");
+  //: It watches on the figure's own observer (atlas-motion.js `atlasRigWake.share`), not one of its own.
   atlasTailCalm.flat.watch = (buddy) => {
     const f = atlasTailCalm.flat;
-    if (f.observer || typeof MutationObserver !== "function") return;
-    f.observer = new MutationObserver((records) => {
-      if (records.every((m) => f.blink(m) || f.quiet(m))) return;
-      for (const m of records) f.mark(m);
-      f.version += 1;
-      f.ready = null;
-      if (atlasTailCalm.rest.on) f.soon(buddy);
-    });
-    f.observer.observe(buddy, { attributes: true, attributeOldValue: true, childList: true, characterData: true, subtree: true });
-    f.observer.observe(document.documentElement, { attributes: true });
+    const box = buddy.querySelector(".atl-figure-box");
+    if (f.watching && f.watching === box?.atlasRig?.observer) return true;
+    f.styles = null;
+    f.watchBox = box;
+    f.watching = atlasRigWake.share(box, [
+      [buddy, { attributes: true, attributeOldValue: true, childList: true, characterData: true, subtree: true }],
+      [document.documentElement, { attributes: true }],
+    ]);
+    return !!f.watching;
+  };
+  //: Every record of the shared observer comes here first; none while the picture does not watch.
+  atlasTailCalm.flat.take = (records) => {
+    const f = atlasTailCalm.flat;
+    if (!f.watching || records.every((m) => f.blink(m) || f.quiet(m))) return;
+    for (const m of records) f.mark(m);
+    f.version += 1;
+    f.ready = null;
+    if (atlasTailCalm.rest.on) f.soon(f.watchBox.closest("#nm-buddy"));
   };
   //: What a change makes stale in the kept styles: an element's subtree, or nothing for a path's `d` (an attribute the copy
   //: carries) and the two flags no drawn rule reads (`data-nmb-far` sets pointer events, `data-atl-tail` nothing; a test
@@ -1008,8 +1017,10 @@
   atlasTailCalm.flat.quiet = (m) => m.type === "attributes" && m.target !== document.documentElement && ATLAS_FLAT_QUIET.has(m.attributeName);
   atlasTailCalm.flat.unwatch = () => {
     const f = atlasTailCalm.flat;
-    f.observer?.disconnect();
-    f.observer = null;
+    const box = f.watchBox;
+    f.watching = null;
+    f.watchBox = null;
+    atlasRigWake.unshare(box);
     f.styles = null;
     f.version += 1;
     f.ready = null;
@@ -1025,11 +1036,12 @@
     const f = atlasTailCalm.flat;
     const box = buddy.querySelector(":scope .atl-figure-box:not(.atl-off)");
     if (!box?.isConnected || box.closest(".nm-viewer-figure")) return;
+    //: A figure whose observer was replaced (taken off the page and back) is watched again from scratch.
+    if (f.watching && f.watching !== box.atlasRig?.observer) f.unwatch();
     if (f.ready?.box === box && f.ready.version === f.version) return then?.(f.ready);
     if (f.job) return f.job.then((r) => (r ? then?.(r) : miss?.()));
     //: A finite move still running (the tail easing home from its rest sway, a blink) would be drawn half way.
-    if (!f.still(buddy)) return miss?.();
-    f.watch(buddy);
+    if (!f.still(buddy) || !f.watch(buddy)) return miss?.();
     const times = f.times(buddy);
     f.job = f.draw(box).then((r) => {
       f.job = null;
@@ -1063,8 +1075,9 @@
         return again();
       }
       clearTimeout(f.lapseAt);
-      f.observer?.disconnect();
-      f.observer = null;
+      //: The swap's own writes are not a new pose: the watch ends here, its kept styles stay until the release.
+      f.watching = null;
+      atlasRigWake.unshare(f.watchBox);
       r.loops = f.keep(buddy, r.box);
       r.box.appendChild(r.img);
       r.box.dataset.atlFlat = "";

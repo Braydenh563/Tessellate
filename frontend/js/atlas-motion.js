@@ -414,7 +414,14 @@
       rig.host = box.closest("#nm-buddy") || box;
       //: A class record whose value is what it was (a `classList.add` of a class already
       //: there) changed nothing the CSS can show, so it does not wake the rig (DX1).
-      rig.observer = new MutationObserver((records) => {
+      //: One observer per figure, shared: the flat picture (atlas-life.js `atlasTailCalm.flat`) adds the companion's
+      //: subtree and the root to it while it watches (`atlasRigWake.share`), so the rig reads only its own records.
+      const attributes = { attributes: true, attributeOldValue: true, attributeFilter: ["class", "data-pose", "data-atlas-variant", "data-atlas-mood", "data-travel", "data-side"] };
+      rig.attrs = attributes;
+      rig.targets = new Set([rig.host, box, rig.body]);
+      rig.onRecords = (all) => {
+        atlasTailCalm?.flat?.take(all);
+        const records = rig.shared ? all.filter((r) => r.type === "attributes" && rig.targets.has(r.target) && attributes.attributeFilter.includes(r.attributeName)) : all;
         //: A blink's class (`atl-blinking`, on the lids' layers) and the mood's easing class (`atl-easing`) move no arm: it does not wake the rig either (a read each time, 6ms at 4x).
         const plain = (v) => String(v || "").replace(/\batl-(?:blinking|easing)\b/g, "").replace(/\s+/g, " ").trim();
         //: A mood alone moves no arm but one: a seated feminine figure's right forearm leans when sleepy (07-whiteboard-misc.css). Every
@@ -424,9 +431,9 @@
         const moves = (r) => (r.attributeName === "data-atlas-mood" ? armsFollowMood : r.attributeName !== "class" || plain(r.oldValue) !== plain(r.target.getAttribute("class")));
         if (records.some(moves)) atlasRigWake(box);
         else if (records.some((r) => r.attributeName === "data-atlas-mood")) atlasTailWake(box);
-      });
-      const attributes = { attributes: true, attributeOldValue: true, attributeFilter: ["class", "data-pose", "data-atlas-variant", "data-atlas-mood", "data-travel", "data-side"] };
-      for (const el of new Set([rig.host, box, rig.body])) rig.observer.observe(el, attributes);
+      };
+      rig.observer = new MutationObserver(rig.onRecords);
+      for (const el of rig.targets) rig.observer.observe(el, attributes);
     }
     rig.still = 0;
     //: **The first look is taken after a frame has drawn** (INBOX 1741, the owner's log: `atlas-motion.js after
@@ -674,6 +681,27 @@
     }
     return busy;
   }
+
+  //: **The figure's observer, lent** (L-ui-modernisation-251): `targets` is a list of [element, options] observed on
+  //: the rig's own observer, which hands every record to the flat picture first (`rig.onRecords`). It returns the
+  //: observer lent, or null when the figure has none yet. `unshare` puts the rig's own options back, so a moving
+  //: figure stops feeding records once the picture no longer watches; records still queued are read first.
+  atlasRigWake.share = (box, targets) => {
+    const rig = box?.atlasRig;
+    if (!rig?.observer) return null;
+    for (const [el, options] of targets) rig.observer.observe(el, options);
+    rig.shared = true;
+    return rig.observer;
+  };
+  atlasRigWake.unshare = (box) => {
+    const rig = box?.atlasRig;
+    if (!rig?.shared || !rig.observer) return;
+    rig.shared = false;
+    const pending = rig.observer.takeRecords();
+    rig.observer.disconnect();
+    for (const el of rig.targets) rig.observer.observe(el, rig.attrs);
+    if (pending.length) rig.onRecords(pending);
+  };
 
   function atlasRigFrame(rig, now) {
     rig.raf = 0;

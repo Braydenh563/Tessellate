@@ -1,4 +1,4 @@
-"""Source text: the flat figure and the rest's waiting wake, lifted from the script text and run in node's vm with fakes and a fixed clock; the browser numbers are in companioncpu.js and atlasflat.js.
+"""Source text: the flat figure and the rest's waiting wake, lifted from the script text and run in node's vm with fakes and a fixed clock; the browser numbers are in companioncpu.js and companioncpu.js SWEEP=flat.
 
 L-ui-modernisation-251: while the page scrolls, Atlas's 926-element figure is swapped for one picture of its held pose
 (an `<img>` of an SVG `<foreignObject>` copy, `atlasTailCalm.flat`) and swapped back at the quiet spell. Holding the loops
@@ -235,6 +235,51 @@ def test_the_quiet_flags_are_read_by_no_drawn_rule() -> None:
     """`flat.quiet` skips `data-nmb-far` and `data-atl-tail`: a rule that drew from either would leave the picture stale."""
     css = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "frontend" / "css").glob("*.css"))
     assert "data-atl-tail" not in css
-    for m in re.finditer(r"[^{}]*data-nmb-far[^{}]*\{([^}]*)\}", css):
+    for m in re.finditer(r"(?:(?<=[{}])|\A)[^{}]*data-nmb-far[^{}]*\{([^}]*)\}", css):
         props = {d.split(":")[0].strip() for d in m.group(1).split(";") if d.strip()}
         assert props == {"pointer-events"}, m.group(0)
+
+
+@needs_node
+def test_the_picture_watches_on_the_figures_own_observer_and_gives_it_back() -> None:
+    """No observer of its own (test_frontend_wake_sources): the flat picture lends the rig's, and `unshare` puts the
+    rig's options back so a moving figure stops feeding records; records still queued are read, not dropped."""
+    motion = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))
+    code = (
+        _block(motion, "atlasRigWake.share = ", "function atlasRigFrame(")
+        + r"""
+function atlasRigWake() {}
+""".replace("function atlasRigWake() {}\n", "")
+    )
+    code = "const atlasRigWake = {};\n" + code + r"""
+const seen = [];
+const observer = {
+  opts: new Map(), queued: [{ type: "attributes", attributeName: "d" }],
+  observe(el, o) { this.opts.set(el, o); }, disconnect() { this.opts.clear(); }, takeRecords() { const q = this.queued; this.queued = []; return q; },
+};
+const host = { id: "nm-buddy" }, root = { id: "root" };
+const own = { attributes: true, attributeFilter: ["class"] };
+const rig = { observer, attrs: own, targets: new Set([host]), onRecords: (r) => seen.push(r.length) };
+observer.observe(host, own);
+const box = { atlasRig: rig };
+const lent = atlasRigWake.share(box, [[host, { subtree: true }], [root, { attributes: true }]]);
+const during = { shared: rig.shared, host: observer.opts.get(host), root: !!observer.opts.get(root) };
+atlasRigWake.unshare(box);
+const none = atlasRigWake.share({}, []);
+process.stdout.write(JSON.stringify({ same: lent === observer, during, after: { shared: rig.shared, host: observer.opts.get(host) === own, root: observer.opts.has(root) }, seen, none }));
+"""
+    run = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stderr[-1500:]
+    got = json.loads(run.stdout)
+    assert got["same"] is True and got["none"] is None
+    assert got["during"] == {"shared": True, "host": {"subtree": True}, "root": True}
+    assert got["after"] == {"shared": False, "host": True, "root": False}
+    assert got["seen"] == [1], "a record queued at the hand-back is read by the rig and the picture"
+
+
+def test_the_rig_reads_only_its_own_records_while_lent() -> None:
+    motion = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))
+    rig = _block(motion, "rig.onRecords = (all) => {", "rig.observer = new MutationObserver(rig.onRecords);")
+    assert "atlasTailCalm?.flat?.take(all)" in rig
+    assert "rig.targets.has(r.target)" in rig and "attributes.attributeFilter.includes(r.attributeName)" in rig
+    assert "new MutationObserver" not in LIFE, "the picture keeps no observer of its own"

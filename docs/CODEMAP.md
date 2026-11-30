@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9176, frontend ids 2880, CSS sections 549, backend routes 743, backend modules 11744, test files 3271, tests 24782, plan headings 697, app scripts 32, boot scripts 41, script files 415.
+Counts: frontend functions 9176, frontend ids 2880, CSS sections 549, backend routes 743, backend modules 11744, test files 3271, tests 24784, plan headings 697, app scripts 32, boot scripts 41, script files 415.
 
 ## Frontend functions (9176)
 
@@ -2126,24 +2126,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `atlasBreathFrame` | frontend/js/atlas-life.js:1342 |
+| `atlasBreathFrame` | frontend/js/atlas-life.js:1355 |
 | `atlasFrameBudget` | frontend/js/atlas-life.js:494 |
-| `atlasPropLoops` | frontend/js/atlas-life.js:1248 |
-| `atlasPropsFrame` | frontend/js/atlas-life.js:1276 |
-| `atlasRigLower` | frontend/js/atlas-life.js:1982 |
-| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1957 |
+| `atlasPropLoops` | frontend/js/atlas-life.js:1261 |
+| `atlasPropsFrame` | frontend/js/atlas-life.js:1289 |
+| `atlasRigLower` | frontend/js/atlas-life.js:1995 |
+| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1970 |
 | `atlasRingLoops` | frontend/js/atlas-life.js:21 |
 | `atlasTailAttach` | frontend/js/atlas-life.js:383 |
 | `atlasTailBend` | frontend/js/atlas-life.js:134 |
 | `atlasTailCalm` | frontend/js/atlas-life.js:662 |
-| `atlasTailDraw` | frontend/js/atlas-life.js:1174 |
+| `atlasTailDraw` | frontend/js/atlas-life.js:1187 |
 | `atlasTailFollow` | frontend/js/atlas-life.js:145 |
 | `atlasTailFrame` | frontend/js/atlas-life.js:520 |
 | `atlasTailKit` | frontend/js/atlas-life.js:256 |
 | `atlasTailPick` | frontend/js/atlas-life.js:457 |
-| `atlasTailRest` | frontend/js/atlas-life.js:1133 |
+| `atlasTailRest` | frontend/js/atlas-life.js:1146 |
 | `atlasTailShape` | frontend/js/atlas-life.js:223 |
-| `atlasTailUnrest` | frontend/js/atlas-life.js:1152 |
+| `atlasTailUnrest` | frontend/js/atlas-life.js:1165 |
 
 ### frontend/js/atlas-micro.js (8)
 
@@ -2170,17 +2170,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasMotionOK` | frontend/js/atlas-motion.js:245 |
 | `atlasProbeWatch` | frontend/js/atlas-motion.js:295 |
 | `atlasRigAttach` | frontend/js/atlas-motion.js:253 |
-| `atlasRigFrame` | frontend/js/atlas-motion.js:678 |
+| `atlasRigFrame` | frontend/js/atlas-motion.js:706 |
 | `atlasRigGesture` | frontend/js/atlas-motion.js:346 |
-| `atlasRigHead` | frontend/js/atlas-motion.js:658 |
+| `atlasRigHead` | frontend/js/atlas-motion.js:665 |
 | `atlasRigRead` | frontend/js/atlas-motion.js:311 |
 | `atlasRigSpring` | frontend/js/atlas-motion.js:376 |
 | `atlasRigWake` | frontend/js/atlas-motion.js:399 |
-| `atlasStarsFade` | frontend/js/atlas-motion.js:570 |
-| `atlasTossAt` | frontend/js/atlas-motion.js:462 |
-| `atlasTossBob` | frontend/js/atlas-motion.js:476 |
-| `atlasTossDraw` | frontend/js/atlas-motion.js:539 |
-| `atlasTossState` | frontend/js/atlas-motion.js:484 |
+| `atlasStarsFade` | frontend/js/atlas-motion.js:577 |
+| `atlasTossAt` | frontend/js/atlas-motion.js:469 |
+| `atlasTossBob` | frontend/js/atlas-motion.js:483 |
+| `atlasTossDraw` | frontend/js/atlas-motion.js:546 |
+| `atlasTossState` | frontend/js/atlas-motion.js:491 |
 
 ### frontend/js/atlas.js (102)
 
@@ -30629,7 +30629,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24782)
+## Tests (24784)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -30766,7 +30766,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_face_inherit_1591.py | 5 |
 | tests/test_atlas_fade_1107.py | 5 |
 | tests/test_atlas_fem_1696.py | 4 |
-| tests/test_atlas_flat_251.py | 8 |
+| tests/test_atlas_flat_251.py | 10 |
 | tests/test_atlas_frame_reads.py | 10 |
 | tests/test_atlas_idle_cost_1031.py | 6 |
 | tests/test_atlas_idle_frames_95.py | 9 |
