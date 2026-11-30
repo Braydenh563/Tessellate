@@ -3010,13 +3010,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `citationPeekText` | frontend/js/citation-peek.js:31 |
-| `citationTitleEnd` | frontend/js/citation-peek.js:24 |
-| `closeCitationPeek` | frontend/js/citation-peek.js:146 |
-| `evidenceBlock` | frontend/js/citation-peek.js:244 |
-| `evidenceSignals` | frontend/js/citation-peek.js:222 |
-| `openCitationPeek` | frontend/js/citation-peek.js:55 |
-| `scheduleCitationPeekClose` | frontend/js/citation-peek.js:12 |
+| `citationPeekText` | frontend/js/citation-peek.js:32 |
+| `citationTitleEnd` | frontend/js/citation-peek.js:25 |
+| `closeCitationPeek` | frontend/js/citation-peek.js:147 |
+| `evidenceBlock` | frontend/js/citation-peek.js:245 |
+| `evidenceSignals` | frontend/js/citation-peek.js:223 |
+| `openCitationPeek` | frontend/js/citation-peek.js:56 |
+| `scheduleCitationPeekClose` | frontend/js/citation-peek.js:13 |
 
 ### frontend/js/clip.js (11)
 
