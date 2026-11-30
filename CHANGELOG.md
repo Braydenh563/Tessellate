@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 - Diagram Ask on ER: an entity the model puts under another is added at the top, a block the model calls n1 keeps that name when an earlier add is dropped, the prompt says how new blocks are named, and the reply says how many changes were left out (the real 3B reply's five ops all apply; none did before).
+- Settings: Tools and Appearance each get the row of section buttons Skills has (Offered, Budget, Allowed, Other apps; Themes, Colour, Type, Effects, Faces); a press opens the section and scrolls it to 4 px from the top (L771)
 - Background art cost sweep measures the canvas loop again: bg-art.js lends its running instance to scratchpad/ui-sweeps/bgartcost.js through a read-only hook only the sweep turns on (L-world-class-894).
 - Documents: `docLivePlugin` split into `docLiveBuild`, `docLivePatchRegion` and `docLiveMousedown` (375 lines down to 127; L-documents-121), behaviour unchanged
 - Map: a canvas copy for the label fade is no longer taken while the camera is moving (opening a 1,100-note map at 4x: 6 copies of 105 ms down to 2 to 3, draw time 1,336 to about 1,000 ms; PF10)
