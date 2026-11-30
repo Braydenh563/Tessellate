@@ -809,10 +809,25 @@ select optgroup {
   --shadow-hair-up: -1px -1px 2px rgb(0 0 0 / 0.12);
   /* Layers (docs/DESIGN.md, Layers). One scale, declared only here: a component
      reads `var(--layer-*)` or `calc(var(--layer-*) +/- 1|2)`, never a number above 2.
-     The scale (sticky 10, dock 20, popover 40, sheet 50, modal 60, toast 70, lock 80)
-     takes a step in the commit that first reads it, since a token nothing reads
-     fails `test_every_declared_token_is_read`. */
+     Stage B1 folded the root stacking context's old values (30 up to 1042) onto
+     five bases in one strictly increasing map, so every pair keeps its order and
+     equal values stay equal. The board's own literals (3 to 25) and the 19 and 20
+     of the dock list and sub-tabs stay below the dock base, where the sweep found
+     them interleaved with the board chrome (`LOCAL_LAYERS`, `B2_PENDING`). Each base
+     serves a window of up to five old values (offsets stay within +/- 2):
+       dock 31: 30 status bar (-1), 35 phone sidebars, 40 top bar (+1)
+       bar 36: 44 companion (-2), 45 tab bar and menus (-1), 46 chat-dock lift, 50 lock and badge (+1), 51 top bar with a menu open (+2)
+       panel 42: 55 block bar (-2), 59 selection bar (-1), 60 panels and menus, 61 inline AI (+1), 90 history menu (+2)
+       sheet 52: 100 skip link (-2), 200 board menu (-1), 1000 full-screen surfaces, 1010 dialogs (+1), 1020 lightbox and escaped menus (+2)
+       over-modal 60: 1040 find bar and tour, 1041 tour spot (+1), 1042 tour card (+2)
+     Stage B2's deliberate raises (toast, lock, the menu tier) take their steps in the
+     commit that reads them. `tests/_layers.py` resolves these for the order tests. */
   --layer-raised: 2;
+  --layer-dock: 31;
+  --layer-bar: 36;
+  --layer-panel: 42;
+  --layer-sheet: 52;
+  --layer-over-modal: 60;
   /* The sketch/whiteboard surface set. */
   --sw-card: var(--card);
   --sw-border: var(--border);
@@ -1273,7 +1288,7 @@ header#top-bar {
   position: sticky;
   top: 0;
   flex: 0 0 auto;
-  z-index: 40;
+  z-index: calc(var(--layer-dock) + 1);
   display: flex;
   align-items: center;
   gap: var(--space-7);
@@ -1688,7 +1703,7 @@ button.scroll-row-arrow[hidden] {
   position: absolute;
   bottom: calc(100% + 0.5rem);
   left: 0;
-  z-index: 60;
+  z-index: var(--layer-panel);
   width: max-content;
   max-width: min(22rem, 80vw);
   display: flex;
@@ -2125,9 +2140,6 @@ button.scroll-row-arrow[hidden] {
   color: inherit;
 }
 .library-grid {
-  /* How wide a card's spine is. One value, so the seven kind-colours below
-     cannot drift apart: see the note on the spine. */
-  --library-spine: 4px;
   /* Masonry layout (columns) so cards pack tightly regardless of their height.
      This replaces the rigid CSS Grid which forced ragged rows. */
   column-width: 17rem;
@@ -2229,22 +2241,22 @@ button.scroll-row-arrow[hidden] {
    spine. And it is a shape *plus* a colour, the icon beside the title carries
    the same meaning: because colour alone is never the signal (DESIGN.md). */
 .library-note {
-  box-shadow: inset var(--library-spine) 0 0 var(--accent);
+  box-shadow: inset 4px 0 0 var(--accent);
 }
 .library-document {
-  box-shadow: inset var(--library-spine) 0 0 var(--ok);
+  box-shadow: inset 4px 0 0 var(--ok);
 }
 .library-chat {
-  box-shadow: inset var(--library-spine) 0 0 var(--warn);
+  box-shadow: inset 4px 0 0 var(--warn);
 }
 .library-file {
-  box-shadow: inset var(--library-spine) 0 0 var(--error);
+  box-shadow: inset 4px 0 0 var(--error);
 }
 .library-tag {
-  box-shadow: inset var(--library-spine) 0 0 var(--muted);
+  box-shadow: inset 4px 0 0 var(--muted);
 }
 .library-archived {
-  box-shadow: inset var(--library-spine) 0 0 var(--border);
+  box-shadow: inset 4px 0 0 var(--border);
 }
 .library-archived .library-card-title {
   text-decoration: line-through;
@@ -2333,7 +2345,7 @@ button.scroll-row-arrow[hidden] {
      measured to. Positioned entirely from JS against the viewport now, so
      `top`/`right` here would only fight it. */
   position: fixed;
-  z-index: 1020;
+  z-index: calc(var(--layer-sheet) + 2);
   min-width: 13rem;
   display: flex;
   flex-direction: column;
@@ -2581,7 +2593,7 @@ button.scroll-row-arrow[hidden] {
      under it, and at 97% opaque a blur behind it was invisible and still
      cost a filter pass 1366px wide on every frame (INBOX 49). */
   /* Above the page, below the header's popups and every modal. */
-  z-index: 30;
+  z-index: calc(var(--layer-dock) - 1);
   font-size: var(--text-sm);
   /* The bar is one line and stays one line: a wrapped status bar is a status
      bar that changes the height of the window's furniture as its own text
@@ -2873,7 +2885,7 @@ button.scroll-row-arrow[hidden] {
    is as it was, so a perch on the bar still stands in front of it. */
 #status-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-popup.pinned, [aria-expanded="true"]),
 header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-popup.pinned, [aria-expanded="true"], .space-menu:not(.hidden)) {
-  z-index: 51;
+  z-index: calc(var(--layer-bar) + 2);
 }
 /* --- tab navigation (Wave A; pill style inside the top bar in Wave L) ------- */
 #tab-bar {

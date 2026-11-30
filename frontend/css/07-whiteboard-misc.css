@@ -480,7 +480,7 @@ textarea.drag-over {
   bottom: var(--space-8);
   left: var(--space-8);
   width: min(24rem, calc(100vw - var(--space-8) * 2));
-  z-index: 1000;
+  z-index: var(--layer-sheet);
   padding: var(--space-4);
   box-shadow: var(--shadow-md);
   animation: slide-up var(--ui-slow) ease-out;
@@ -2144,7 +2144,7 @@ body.scroll-top-visible .skills-split > .tab-main {
   position: absolute;
   top: calc(100% + var(--space-3));
   left: 0;
-  z-index: 60;
+  z-index: var(--layer-panel);
   /* Wide enough that a name never sits against the edge, and wide enough that
      the row's trailing edit/delete buttons do not crowd it. Reported: popup
      text with no gap from the edge. */
@@ -6355,7 +6355,7 @@ button.connection-row:is(:hover, :focus-visible) {
      menu is open, the menu is the thing being driven by the keyboard and must
      win. There are no z-index tokens in this stylesheet, every layer here is
      a literal, and inventing a token for one rule would be the odd one out. */
-  z-index: 59;
+  z-index: calc(var(--layer-panel) - 1);
   display: flex;
   align-items: center;
   gap: var(--space-1);
@@ -6518,7 +6518,7 @@ button.connection-row:is(:hover, :focus-visible) {
 #tab-documents.doc-focus {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: var(--layer-sheet);
   width: 100vw;
   height: 100vh;
   height: 100dvh;
@@ -6855,7 +6855,7 @@ button.connection-row:is(:hover, :focus-visible) {
    is the wrong promise for something you type a sentence into. */
 .inline-ai {
   position: fixed;
-  z-index: 61;
+  z-index: calc(var(--layer-panel) + 1);
   width: min(30rem, calc(100vw - 2 * var(--space-3)));
   display: flex;
   flex-direction: column;
@@ -9888,7 +9888,7 @@ summary > .ph-lead,
 .card:not(.doc-main):has(details.dock-menu[open]),
 .card.doc-main.doc-view-menu-open {
   position: relative;
-  z-index: 30;
+  z-index: calc(var(--layer-dock) - 1);
 }
 
 .chip > .unlink:last-child > i {
@@ -10329,8 +10329,7 @@ header#top-bar {
   /* What the bar's control height leaves once the segment has its 28px
      floor (audit 2026-10-05, FE-14: a fixed 0.25rem left Edit and Read 24px
      tall once the dock's control height became 32). */
-  --seg-pad: max(2px, calc((var(--control-h) - var(--target-min)) / 2));
-  padding: var(--seg-pad);
+  padding: max(2px, calc((var(--control-h) - var(--target-min)) / 2));
   align-items: center;
 }
 
@@ -10488,7 +10487,7 @@ header#top-bar {
     max-height: none;
     height: auto;
     margin: 0;
-    z-index: 35;
+    z-index: var(--layer-dock);
     overflow-y: auto;
     border-radius: 0 var(--radius) var(--radius) 0;
     transform: translateX(calc(max(var(--sidebar-toggle-size), var(--target-min)) + 2 * var(--sidebar-toggle-inset) - 100%));
@@ -10958,7 +10957,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 45;
+    z-index: calc(var(--layer-bar) - 1);
     width: auto;
     height: var(--bottom-tabs-h);
     box-sizing: border-box;
@@ -11171,8 +11170,6 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 :where(.settings-nav-groups) {
   --glide-x: 0px;
   --glide-y: 0px;
-  --glide-w: 0px;
-  --glide-h: 0px;
   --glide-fill: var(--accent-surface);
   --glide-ring: none;
   --glide-radius: var(--radius-choice);
@@ -11220,7 +11217,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
     align-self: auto;
     right: var(--page-gutter);
     bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + var(--space-5) + env(safe-area-inset-bottom, 0px));
-    z-index: 44;
+    z-index: calc(var(--layer-bar) - 2);
     min-height: var(--target-min);
     border-radius: var(--radius-pill);
     box-shadow: var(--shadow-lg);
@@ -12659,7 +12656,7 @@ button.finder-row:is(:focus-visible, :has(:focus-visible)) {
 }
 
 .doc-dock .seg button {
-  height: calc(var(--control-h) - 2 * var(--seg-pad));
+  height: calc(var(--control-h) - 2 * max(2px, calc((var(--control-h) - var(--target-min)) / 2)));
   min-height: 0;
   display: inline-flex;
   align-items: center;

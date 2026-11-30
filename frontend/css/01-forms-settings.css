@@ -2179,7 +2179,7 @@ button:not(.ghost) > .spinner {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 50;
+  z-index: calc(var(--layer-bar) + 1);
   background:
     radial-gradient(600px 400px at 15% 8%, var(--blob-a), transparent 70%),
     radial-gradient(700px 500px at 85% 90%, var(--blob-b), transparent 70%),
@@ -3114,7 +3114,7 @@ li.link-source {
   position: fixed;
   top: calc(var(--space-3) + 3.5rem);
   right: var(--space-6);
-  z-index: 1040;
+  z-index: var(--layer-over-modal);
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -3164,7 +3164,7 @@ mark.global-find-hit.global-find-current {
    about. */
 #status-clock-detail {
   position: fixed;
-  z-index: 1040;
+  z-index: var(--layer-over-modal);
   min-width: 12rem;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
@@ -3259,7 +3259,7 @@ mark.global-find-hit.global-find-current {
      tier below (see their own comments) so a confirm dialog raised from
      inside one of them still stacks above it by DOM order, not z-index alone
      - moved together, not independently, or that relationship breaks. */
-  z-index: 1010;
+  z-index: calc(var(--layer-sheet) + 1);
   padding: 1.5rem;
   /* Explicit redundant restatement: a fixed box with top:0/bottom:0
      and no declared height should fill the viewport with no other
