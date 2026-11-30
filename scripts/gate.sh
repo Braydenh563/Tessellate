@@ -159,10 +159,10 @@ LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_brac
   # 30 seconds, most of it the complexity walk.
   tests/test_complexity.py tests/test_error_toasts.py tests/test_icon_conventions.py
   tests/test_prefs_module.py tests/test_module_line_caps.py
-  # Docs-site links and the retired root-file mirrors belong here rather than in
-  # --changed: the files are `.md` at the repo root, and the changed-test
+  # The site's own checks, including that no retired docs/ copy of
+  # CHANGELOG, CONTRIBUTING or SECURITY comes back (L787): the changed-test
   # heuristic matches on a test naming a changed *source* file, so it never
-  # selects this one. One second.
+  # selects this one for a `.md` edit. One second.
   tests/test_docs_site.py)
 # **The code map regenerates itself here**, never by hand: `docs/CODEMAP.md`
 # is what every agent greps instead of reading files (the orient skill), and

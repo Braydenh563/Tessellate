@@ -196,7 +196,6 @@ def carved_body(source: str, *names: str) -> str:
 
     A closure the size ratchet split (L-whiteboard-78) keeps its statements in sibling PartN
     functions; a source-shape test that asked for the one body reads them all."""
-    import re
 
     out = []
     for m in re.finditer(r"^[ \t]*function (?:%s)(?:Part\d+)?\(" % "|".join(map(re.escape, names)), source, re.MULTILINE):
