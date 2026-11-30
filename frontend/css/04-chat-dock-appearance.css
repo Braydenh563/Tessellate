@@ -5658,7 +5658,7 @@ input.doc-title-input:focus-visible {
 .tour-block {
   position: fixed;
   inset: 0;
-  z-index: var(--layer-over-modal);
+  z-index: calc(var(--layer-over-modal) - 2);
   background: transparent;
   /* The container is a frame of reference, never a surface: every press it
      takes is taken by one of the four panels below instead, and the hole
@@ -5679,7 +5679,7 @@ input.doc-title-input:focus-visible {
 
 .tour-spot {
   position: fixed;
-  z-index: calc(var(--layer-over-modal) + 1);
+  z-index: calc(var(--layer-over-modal) - 1);
   background: transparent;
   border-radius: var(--radius-md);
   /* The ring, and a short outer halo in the same accent. The halo is what
@@ -5699,7 +5699,7 @@ input.doc-title-input:focus-visible {
 
 .tour-card {
   position: fixed;
-  z-index: calc(var(--layer-over-modal) + 2);
+  z-index: var(--layer-over-modal);
   /* **Opaque, like every other dialog in the app.** A `.card` is a 55% white
      fill with no blur, which over a dimmed page let the dashboard clock read
      straight through the step's own text (measured 2026-09-21, step 4 of the

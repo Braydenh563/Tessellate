@@ -5661,7 +5661,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   height: 100%;
   object-fit: cover;
   object-position: top center;
-  background: #fff;
 }
 
 /* Files shown by type rather than by preview, `setLibraryMediaView`
@@ -9519,7 +9518,6 @@ body.printing-doc #doc-preview p,
   text-overflow: ellipsis;
   white-space: nowrap;
   background: color-mix(in srgb, var(--wb-paper) 88%, black);
-  color: #2a2a1f;
 }
 
 /* The rounded rectangle (the owner, 2026-10-10: "the rounded rectangle
@@ -9531,9 +9529,6 @@ body.printing-doc #doc-preview p,
    07-whiteboard-misc.css's own `.wb-map-node`, so this radius is the one a
    topic with no shape draws; every other shape's rule is more specific. */
 .wb-map-node {
-  /* The topic effect's shadow: its own, not the glass shadow, which a look
-     with glass off draws faintly or not at all. */
-  --wb-map-lift: 0 1px 3px rgb(0 0 0 / 0.14), 0 8px 18px -6px rgb(0 0 0 / 0.3);
   border-radius: max(var(--radius-md), var(--space-2));
 }
 
@@ -10140,14 +10135,8 @@ body.printing-doc #doc-preview p,
    separate it from a dark one. Ticked, it goes back to the accent like every
    other tick in the app, which is the state that has to match across surfaces;
    only the resting ground differs, and only where the backdrop does. */
-.library-image-tile:has(> .library-image-frame) {
-  --shadow-photo-tick:
-    0 0 0 1px rgba(255, 255, 255, 0.5),
-    0 1px 3px rgba(0, 0, 0, 0.45);
-}
 .library-image-tile:has(> .library-image-frame) .library-tile-tick:not(:checked) {
-  background: rgba(252, 253, 255, 0.96);
-  border-color: rgba(0, 0, 0, 0.45);
+  /* Its ground, edge and ring are fixed colours in 05-sidebars-themes.css. */
   box-shadow: var(--shadow-photo-tick);
 }
 
@@ -12187,33 +12176,7 @@ body.printing-doc #doc-preview p,
   --wb-tint: var(--muted);
 }
 
-:is(.wb-object-frame, .wb-thumb-frame)[data-tint="red"] {
-  --wb-tint: #da5252;
-}
-
-:is(.wb-object-frame, .wb-thumb-frame)[data-tint="amber"] {
-  --wb-tint: #c99a1c;
-}
-
-:is(.wb-object-frame, .wb-thumb-frame)[data-tint="green"] {
-  --wb-tint: #15952b;
-}
-
-:is(.wb-object-frame, .wb-thumb-frame)[data-tint="teal"] {
-  --wb-tint: #159172;
-}
-
-:is(.wb-object-frame, .wb-thumb-frame)[data-tint="blue"] {
-  --wb-tint: #387fe3;
-}
-
-:is(.wb-object-frame, .wb-thumb-frame)[data-tint="violet"] {
-  --wb-tint: #9b63e9;
-}
-
-:is(.wb-object-frame, .wb-thumb-frame)[data-tint="pink"] {
-  --wb-tint: #ce5591;
-}
+/* The seven hues are fixed colours in 05-sidebars-themes.css. */
 
 
 .wb-object-frame.wb-frame-panel {
@@ -12305,45 +12268,7 @@ body.printing-doc #doc-preview p,
 /* A map picture's branches, the classic palette in creation order (the
    server's MAP_BRANCH_PALETTE): a branch's line, box and leaves share its
    colour; the root and the labels stay neutral. */
-.wb-lib-thumb .wb-thumb-b0 {
-  --thumb-b: #4e79a7;
-}
-
-.wb-lib-thumb .wb-thumb-b1 {
-  --thumb-b: #f28e2c;
-}
-
-.wb-lib-thumb .wb-thumb-b2 {
-  --thumb-b: #e15759;
-}
-
-.wb-lib-thumb .wb-thumb-b3 {
-  --thumb-b: #76b7b2;
-}
-
-.wb-lib-thumb .wb-thumb-b4 {
-  --thumb-b: #59a14f;
-}
-
-.wb-lib-thumb .wb-thumb-b5 {
-  --thumb-b: #edc949;
-}
-
-.wb-lib-thumb .wb-thumb-b6 {
-  --thumb-b: #af7aa1;
-}
-
-.wb-lib-thumb .wb-thumb-b7 {
-  --thumb-b: #ff9da7;
-}
-
-.wb-lib-thumb .wb-thumb-b8 {
-  --thumb-b: #9c755f;
-}
-
-.wb-lib-thumb .wb-thumb-b9 {
-  --thumb-b: #bab0ab;
-}
+/* The ten colours are fixed colours in 05-sidebars-themes.css. */
 
 .wb-lib-thumb .wb-thumb-line[class*="wb-thumb-b"] {
   stroke: var(--thumb-b);
@@ -13058,8 +12983,7 @@ button.ghost.doc-template-choice.wb-template-choice {
    edge, and the lift that tells it from a text box at a glance. Paper in
    both themes, as a real note is; its ink is chosen for the paper. */
 #whiteboard-container {
-  --wb-sticky-paper: #fff4a3;
-  --wb-sticky-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 6px 14px -4px rgb(0 0 0 / 0.18);
+  /* `--wb-sticky-paper` and `--wb-sticky-shadow` are fixed colours in 05. */
   /* One sticky's own paper, set on it by the renderer from its `bg`. */
   --wb-paper: var(--wb-sticky-paper);
 }
@@ -13126,7 +13050,6 @@ button.ghost.doc-template-choice.wb-template-choice {
 
 .wb-place-ghost[data-kind="sticky"] {
   background: var(--wb-sticky-paper);
-  border: 1px solid #e8d56a;
   box-shadow: var(--wb-sticky-shadow);
 }
 
