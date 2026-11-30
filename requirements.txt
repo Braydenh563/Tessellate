@@ -16,11 +16,11 @@
 # Regenerate it whenever you change this file.
 
 # Web server
-fastapi>=0.162.0,<1.0
+fastapi>=0.165.0,<1.0
 uvicorn[standard]>=0.54.0,<1.0
 
 # Database (SQLite via ORM)
-SQLAlchemy>=2.1.8,<3.0
+SQLAlchemy>=2.1.9,<3.0
 
 # Schema migrations for a real rename/drop — additive column changes still go
 # through DatabaseManager's own auto-migrator (core/database.py); this is the
@@ -81,7 +81,7 @@ bcrypt>=5.0.0,<6.0
 cryptography>=50.0.2,<51.0
 
 # File attachments (Wave B) — multipart form parsing
-python-multipart>=0.0.33,<1.0
+python-multipart>=0.0.34,<1.0
 
 # OPML import (mind maps, routes_whiteboard._parse_opml). The stdlib parser
 # expands internal entities — the billion-laughs shape — and CodeQL flags
