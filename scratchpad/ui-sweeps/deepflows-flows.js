@@ -557,7 +557,12 @@ const settingsSections = (env) => env.js(() => [...document.querySelectorAll('#s
 //: "Jump to a settings section" menu on a phone.
 async function goSettings(env, name) {
   if (env.phone) await env.page.selectOption('#settings-jump', name);
-  else await env.page.locator(`#settings-nav button[data-section="${name}"]`).click();
+  else {
+    try { await env.page.locator(`#settings-nav button[data-section="${name}"]`).click(); } catch (e) {
+      const state = await env.js((n) => { const b = document.querySelector(`#settings-nav button[data-section="${n}"]`); const r = b && b.getBoundingClientRect(); return b ? { w: r.width, h: r.height, hidden: b.hidden, cls: b.className, parent: b.parentElement.className } : null; }, name);
+      throw new Error(`cannot press the ${name} section in the nav: ${JSON.stringify(state)} ${String(e.message).split('\n')[0]}`);
+    }
+  }
   await env.wait(450);
   //: A section that loads its values from the server (Profile, General) shows
   //: the form's defaults until the answer lands. Wait until what the switches
@@ -572,6 +577,9 @@ async function goSettings(env, name) {
   }
 }
 
+//: Simple mode (General) hides What it learned from the nav on purpose, so after a reload with it on that section cannot be pressed.
+const sectionShown = (env, name) => env.js((n) => { const b = document.querySelector(`#settings-nav button[data-section="${n}"]`); return Boolean(b && b.offsetParent); }, name);
+
 async function openSettingsByGear(env) {
   await env.reset();
   if (env.phone) await env.js(() => openSettingsModal());
@@ -582,8 +590,8 @@ async function openSettingsByGear(env) {
 
 //: What the sweep leaves alone, and why: turning these changes how the app is
 //: reached or what it does to the machine, not how it looks or behaves for the
-//: person at the screen.
-const SETTINGS_SKIP = /password when the app opens|other devices on this network|newer version|Update automatically|newest changes|SearXNG|autonomous optimization/i;
+//: person at the screen. `mcp-client-writes` is a field of the make-a-link form, not a stored preference.
+const SETTINGS_SKIP = /password when the app opens|other devices on this network|newer version|Update automatically|newest changes|SearXNG|autonomous optimization|mcp-client-writes/i;
 
 //: Every switch visible in the current section: its index, label and state.
 const switchesHere = (env) => env.js(() => [...document.querySelectorAll('#settings-modal input[type="checkbox"]')]
@@ -612,7 +620,8 @@ const switchesHere = (env) => env.js(() => [...document.querySelectorAll('#setti
   .map((sw, k, all) => ({ ...sw, nth: all.slice(0, k).filter((o) => o.label === sw.label).length })));
 
 //: The switch a `toggled` record means, in a fresh listing.
-const findSw = (here, t) => here.filter((x) => x.label === t.label)[t.nth];
+//: By its id when it has one: a label can carry text that changes with the answer ("Hide models too big" counts what it hid).
+const findSw = (here, t) => (t.id ? here.find((x) => x.id === t.id) : here.filter((x) => x.label === t.label)[t.nth]);
 
 async function clickSwitch(env, index) {
   const handle = await env.page.evaluateHandle((i) => {
@@ -624,16 +633,24 @@ async function clickSwitch(env, index) {
 
 //: Press back every switch the run pressed (`toggled`: { section, i, id, label, was }).
 async function putBack(env, sections, toggled) {
-  for (const section of sections) {
-    const mine = toggled.filter((t) => t.section === section);
-    if (!mine.length) continue;
-    await goSettings(env, section);
-    for (const t of mine) {
-      const here = await switchesHere(env);
-      const sw = findSw(here, t);
-      if (!sw) throw new Error(`cannot find "${t.label.slice(0, 40)}" in ${section} to put it back`);
-      if (sw.on !== t.was) { await clickSwitch(env, sw.i); await env.wait(120); }
+  //: A section hidden by a switch pressed in another (Simple mode) is done once that switch is back.
+  //: General first: Simple mode there hides switches (and a section) elsewhere while it is on.
+  let waiting = sections.filter((section) => toggled.some((t) => t.section === section)).sort((a, b) => (b === 'general') - (a === 'general'));
+  while (waiting.length) {
+    const later = [];
+    for (const section of waiting) {
+      if (!env.phone && !(await sectionShown(env, section))) { later.push(section); continue; }
+      await goSettings(env, section);
+      for (const t of toggled.filter((x) => x.section === section)) {
+        //: A list that loads from the server (the models) can draw its switch after the section looks settled.
+        let sw = null;
+        for (let i = 0; i < 24 && !sw; i++) { sw = findSw(await switchesHere(env), t); if (!sw) await env.wait(250); }
+        if (!sw) throw new Error(`cannot find "${t.label.slice(0, 40)}" in ${section} to put it back`);
+        if (sw.on !== t.was) { await clickSwitch(env, sw.i); await env.wait(120); }
+      }
     }
+    if (later.length === waiting.length) throw new Error(`cannot reach ${later.join(', ')} to put its switches back`);
+    waiting = later;
   }
 }
 
@@ -668,7 +685,8 @@ async function settingsBody(env, toggled) {
     for (const s of spill) env.report(`settings ${section}: the fold "${s.text}" has content ${s.spill}px outside its heading row`);
     const here = await switchesHere(env);
     for (const sw of here) {
-      if (SETTINGS_SKIP.test(`${sw.id} ${sw.label}`)) { skipped.push(`${section}: ${sw.label.slice(0, 40)}`); continue; }
+      //: Extras are installs (a package, a model download), not preferences: pressing one runs it, and it reads back from the machine.
+      if (section === 'extras' || SETTINGS_SKIP.test(`${sw.id} ${sw.label}`)) { skipped.push(`${section}: ${sw.label.slice(0, 40)}`); continue; }
       //: An earlier switch can switch this one off ("Pause all learning").
       if (!(await switchesHere(env)).some((x) => x.i === sw.i)) { skipped.push(`${section}: ${sw.label.slice(0, 40)} (turned off by another)`); continue; }
       try { await clickSwitch(env, sw.i); } catch (e) { throw new Error(`could not press "${sw.label}" in ${section}: ${String(e.message).split('\n')[0]}`); }
@@ -695,6 +713,7 @@ async function settingsBody(env, toggled) {
   for (const section of sections) {
     const mine = toggled.filter((t) => t.section === section);
     if (!mine.length) continue;
+    if (!env.phone && !(await sectionShown(env, section))) { skipped.push(`${section}: hidden by Simple mode after reload`); continue; }
     await goSettings(env, section);
     const here = await switchesHere(env);
     for (const t of mine) {
@@ -713,6 +732,7 @@ async function settingsBody(env, toggled) {
   for (const section of sections) {
     const mine = toggled.filter((t) => t.section === section);
     if (!mine.length) continue;
+    if (!env.phone && !(await sectionShown(env, section))) continue;
     await goSettings(env, section);
     const here = await switchesHere(env);
     for (const t of mine) {
