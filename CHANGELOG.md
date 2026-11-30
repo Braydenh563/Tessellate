@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Reminders: a reminder that names a person or topic your notes know offers Brief on its fire-time toast, a sheet of the last five notes about them (`GET /reminders/{id}/brief`; L-general-11).
 - Documents: `docLivePlugin` split into `docLiveBuild`, `docLivePatchRegion` and `docLiveMousedown` (375 lines down to 127; L-documents-121), behaviour unchanged
 - Map: a cross-link drawn by a drag or a drop is the line a render draws (299 of 300 differed at 500 topics before, 0 after): a culled topic's placeholder element (62 high) is no longer read as its size, the stored 44 is (L-mindmap-28).
 - Chat: a sentence the model cites by its `[Sn]` id that the similarity pass also grounded keeps the cited mark, instead of being dropped as a duplicate

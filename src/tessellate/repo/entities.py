@@ -87,3 +87,18 @@ def mention_names(session: Session) -> list[tuple[str, int]]:
             select(Entity.name, EntityMention.entry_id).join(Entity, Entity.id == EntityMention.entity_id)
         )
     ]
+
+
+def newest_notes_naming(session: Session, entity_ids: list[int], skip: int | None, limit: int) -> list[Entry]:
+    """The newest visible notes that name any of `entity_ids`, newest edit
+    first, for a reminder's brief (L-general-11). `skip` is the note the
+    reminder is already about."""
+    if not entity_ids:
+        return []
+    named = select(EntityMention.entry_id).where(EntityMention.entity_id.in_(entity_ids))
+    query = select(Entry).where(
+        Entry.id.in_(named), Entry.is_deleted.is_(False), Entry.is_private.is_(False)
+    )
+    if skip is not None:
+        query = query.where(Entry.id != skip)
+    return list(session.scalars(query.order_by(Entry.updated_at.desc(), Entry.id.desc()).limit(limit)))

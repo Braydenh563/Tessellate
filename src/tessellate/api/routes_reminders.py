@@ -815,6 +815,35 @@ def notification_token(reminder_id: int, session: Session = Depends(get_session)
     return reminder_token.mint(reminder_id, data_dir=deps.get_config().data_dir)
 
 
+#: How many notes a brief lists: a glance before a meeting, not a search.
+BRIEF_NOTES = 5
+
+
+@router.get("/{reminder_id}/brief")
+def reminder_brief(reminder_id: int, session: Session = Depends(get_session)) -> dict:
+    """The meeting-prep brief (L-general-11): the people and topics the
+    reminder's words name (the notebook's entities, by name or alias, whole
+    words) and the newest visible notes naming them. A private space's
+    reminder briefs nothing, as its notice says nothing (INBOX 1727)."""
+    reminder = _existing(session, reminder_id)
+    if _notice(session, reminder) is not None:
+        return {"names": [], "notes": []}
+    from tessellate.entry.mentions import names_label
+    from tessellate.repo import entities as entities_repo
+
+    named = [
+        entity
+        for entity in entities_repo.unmerged(session)
+        if any(names_label(reminder.text, label) for label in [entity.name, *(entity.aliases or [])])
+    ]
+    notes = entities_repo.newest_notes_naming(session, [e.id for e in named], reminder.entry_id, BRIEF_NOTES)
+    out = []
+    for entry in notes:
+        text = strip_properties(readable_content(entry))
+        out.append({"id": entry.id, "title": extract_title(text) or plain_label(text, 60), "updated_at": entry.updated_at.isoformat()})
+    return {"names": [entity.name for entity in named], "notes": out}
+
+
 class NotificationAct(BaseModel):
     token: str = Field(min_length=1, max_length=200)
     action: Literal["done", "snooze"]
