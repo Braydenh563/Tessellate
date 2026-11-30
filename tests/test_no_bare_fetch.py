@@ -37,7 +37,8 @@ ALLOWED = {
     "boot-guard.js": 1,
     # The server-down banner's own "is anything listening" probes: going
     # through `api()` would raise the banner they exist to lower.
-    "status.js": 2,
+    "status.js": 1,
+    "status-models.js": 1,
     # A staged picture's `blob:` address in this tab, not a request.
     "attachment-actions.js": 1,
     # A pasted picture's `blob:` or `data:` address on the way into a Word

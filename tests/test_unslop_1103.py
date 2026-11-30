@@ -264,7 +264,7 @@ def test_20_an_empty_notebooks_dashboard_keeps_the_one_widget_that_needs_no_note
 
 def test_23_the_timeline_date_drops_this_years_year_and_the_column_follows():
     """390: 11 of 94 titles ended in an ellipsis, with 128px of Date column spent on "Dec 14, 2026"."""
-    js = _js("timeline.js")
+    js = frontend_text("timeline.js")
     assert "TIMELINE_ROW_FULL_DATE.thisYear = new Intl.DateTimeFormat(undefined, { day: \"numeric\", month: \"short\" })" in js
     start = js.index("function timelineTableRow(")
     body = js[start : js.index("\n}\n", start)]

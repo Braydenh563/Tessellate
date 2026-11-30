@@ -33,7 +33,6 @@ GRAPH_CANVAS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph-
 DOCUMENTS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "documents.js"
 LIBRARY = Path(__file__).resolve().parents[1] / "frontend" / "js" / "library.js"
 SETTINGS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "settings.js"
-TIMELINE = Path(__file__).resolve().parents[1] / "frontend" / "js" / "timeline.js"
 PALETTE = Path(__file__).resolve().parents[1] / "frontend" / "js" / "palette.js"
 AVATARS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "avatars.js"
 ATLAS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "atlas.js"
@@ -119,7 +118,7 @@ def _source() -> str:
         + "\n"
         + SETTINGS.read_text(encoding="utf-8")
         + "\n"
-        + TIMELINE.read_text(encoding="utf-8")
+        + frontend_text("timeline.js")
         + "\n"
         + PALETTE.read_text(encoding="utf-8")
         + "\n"

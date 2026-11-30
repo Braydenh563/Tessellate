@@ -61,7 +61,7 @@ def test_the_timeline_pages_into_the_shared_window_and_counts_from_the_data():
     # across frames on a 6ms budget (TIMELINE_APPEND_BUDGET_MS) and the DOM
     # grew with every page. It now lands as one-element shells in the same
     # `windowRows` the Notes list uses, and the rows near the reader are built.
-    source = read("timeline.js")
+    source = frontend_text("timeline.js")
     body = function_body(source, "appendTimelineRows")
     assert "TIMELINE_APPEND" not in source
     assert "win.add(list, run.rows)" in body
@@ -75,7 +75,7 @@ def test_the_timeline_pages_into_the_shared_window_and_counts_from_the_data():
 
 
 def test_the_timeline_keyboard_and_focus_reach_rows_that_are_not_built():
-    source = read("timeline.js")
+    source = frontend_text("timeline.js")
     assert "fill(row)" in function_body(source, "timelineRowByKey")
     assert "timelineRowByKey(key)" in function_body(source, "focusTimelineRow")
     assert "timelineRowEls()" in source[source.index('$("timeline-scroll").addEventListener("keydown"') :][:400]
@@ -84,7 +84,7 @@ def test_the_timeline_keyboard_and_focus_reach_rows_that_are_not_built():
 
 
 def test_the_timeline_scroll_does_its_work_once_a_frame():
-    source = read("timeline.js")
+    source = frontend_text("timeline.js")
     listener = source[source.index('$("timeline-scroll").addEventListener("scroll"') :][:600]
     assert "requestAnimationFrame" in listener
     assert "passive: true" in listener
@@ -97,7 +97,7 @@ def test_the_timeline_scroll_does_its_work_once_a_frame():
 def test_the_strip_window_comes_from_an_observer_not_hit_tests():
     # Up to sixteen `elementFromPoint` probes a frame were half the feed's
     # scripting while scrolling (38 to 20 ms/s measured; the table 39 to 15).
-    source = read("timeline.js")
+    source = frontend_text("timeline.js")
     window_ = function_body(source, "drawTimelineWindow")
     assert "document.elementFromPoint(" not in window_
     assert "timelineOnScreen" in window_

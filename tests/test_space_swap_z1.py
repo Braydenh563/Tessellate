@@ -15,6 +15,7 @@ import subprocess
 import pytest
 
 from tests._app_js import JS_DIR, LAZY_ENTRIES, app_js_files
+from tests._app_js import frontend_text
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 SWAP = JS_DIR / "space-swap.js"
@@ -59,7 +60,7 @@ def test_the_swap_is_a_lazy_module_and_part_of_the_app_text() -> None:
 
 
 def test_an_undo_entry_remembers_its_space_and_runs_after_a_switch_back() -> None:
-    status = _text("status.js")
+    status = frontend_text("status.js")
     assert re.search(r"const action = \{ label, undo, redo, at: Date\.now\(\), space: activeSpaceId\(\) \};", status)
     for run in ("performUndoNow", "performRedoNow"):
         body = re.search(rf"async function {run}\(\) \{{.*?^\}}", status, re.S | re.M).group(0)
@@ -477,7 +478,7 @@ def test_the_swap_bumps_the_epoch_the_request_helper_reads() -> None:
     assert "sentAt !== api.epoch" in app
     for name in ("app.js", "lag-watch.js", "boot-guard.js"):
         assert "isStale" in _text(name), f"{name} would log a dropped read as an unhandled rejection"
-    toast = re.search(r"^function toast\(.*?^\}", _text("status.js"), re.S | re.M).group(0)
+    toast = re.search(r"^function toast\(.*?^\}", frontend_text("status.js"), re.S | re.M).group(0)
     assert 'endsWith("Space changed.")' in toast
 
 

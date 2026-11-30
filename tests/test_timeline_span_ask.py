@@ -6,10 +6,10 @@ opens the same `/timeline/digest` review.
 """
 
 from pathlib import Path
-from tests._app_js import index_html_text
+from tests._app_js import frontend_text, index_html_text
 
 ROOT = Path(__file__).resolve().parent.parent
-JS = (ROOT / "frontend/js/timeline.js").read_text()
+JS = frontend_text("timeline.js")
 HTML = index_html_text()
 
 

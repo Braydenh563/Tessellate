@@ -937,7 +937,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `refreshPrivacyChip` | frontend/js/status-privacy.js:30 |
 | `startPrivacyChip` | frontend/js/status-privacy.js:40 |
 
-### frontend/js/status.js (92)
+### frontend/js/status.js (93)
 
 | Name | File:line |
 |---|---|
@@ -993,6 +993,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderNotifMuteToggle` | frontend/js/status.js:267 |
 | `renderNotificationBadge` | frontend/js/status.js:247 |
 | `renderUndoBar` | frontend/js/status.js:1752 |
+| `renderWebSearchToggle` | frontend/js/status.js:1939 |
 | `reopenAnswerPanel` | frontend/js/status.js:780 |
 | `resetStatusCadence` | frontend/js/status.js:1859 |
 | `retryServerNow` | frontend/js/status.js:1462 |
@@ -1034,6 +1035,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `voiceLine` | frontend/js/status.js:1175 |
 | `whenText` | frontend/js/status.js:1163 |
 
+### frontend/js/status-bar.js (9)
+
+| Name | File:line |
+|---|---|
+| `agentModeAvailable` | frontend/js/status-bar.js:237 |
+| `kickBackgroundTaskPoll` | frontend/js/status-bar.js:325 |
+| `paintStatusItem` | frontend/js/status-bar.js:19 |
+| `refreshBackgroundTasks` | frontend/js/status-bar.js:344 |
+| `renderChatModeSeg` | frontend/js/status-bar.js:241 |
+| `renderStatusBar` | frontend/js/status-bar.js:68 |
+| `setChatMode` | frontend/js/status-bar.js:287 |
+| `showAgentNoModelHint` | frontend/js/status-bar.js:282 |
+| `toggleAiStatusPopup` | frontend/js/status-bar.js:211 |
+
 ### frontend/js/status-models.js (11)
 
 | Name | File:line |
@@ -1049,21 +1064,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `syncAgentPaletteAvailability` | frontend/js/status-models.js:380 |
 | `syncModelGatedControls` | frontend/js/status-models.js:194 |
 | `withoutEndStop` | frontend/js/status-models.js:392 |
-
-### frontend/js/status-bar.js (10)
-
-| Name | File:line |
-|---|---|
-| `agentModeAvailable` | frontend/js/status-bar.js:237 |
-| `kickBackgroundTaskPoll` | frontend/js/status-bar.js:349 |
-| `paintStatusItem` | frontend/js/status-bar.js:19 |
-| `refreshBackgroundTasks` | frontend/js/status-bar.js:368 |
-| `renderChatModeSeg` | frontend/js/status-bar.js:265 |
-| `renderStatusBar` | frontend/js/status-bar.js:68 |
-| `renderWebSearchToggle` | frontend/js/status-bar.js:245 |
-| `setChatMode` | frontend/js/status-bar.js:311 |
-| `showAgentNoModelHint` | frontend/js/status-bar.js:306 |
-| `toggleAiStatusPopup` | frontend/js/status-bar.js:211 |
 
 ### frontend/js/ai-tools.js (30)
 

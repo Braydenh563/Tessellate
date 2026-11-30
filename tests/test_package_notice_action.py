@@ -6,9 +6,10 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-STATUS = (ROOT / "frontend" / "js" / "status.js").read_text(encoding="utf-8")
+STATUS = frontend_text("status.js")
 REVEAL = (ROOT / "frontend" / "js" / "reveal-targets.js").read_text(encoding="utf-8")
 
 

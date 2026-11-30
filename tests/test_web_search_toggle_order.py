@@ -13,8 +13,9 @@ from __future__ import annotations
 import re
 
 from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 
-STATUS = (JS_DIR / "status.js").read_text(encoding="utf-8")
+STATUS = frontend_text("status.js")
 
 
 def test_the_toggle_is_defined_where_the_boot_first_calls_it():

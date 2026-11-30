@@ -175,7 +175,8 @@ AGENT_ICON_PLACES = {
     "app-features.js": 1,  # the command palette's Ask the agent anything (paletteCommands moved here, boot diet 3)
     "settings-wiring.js": 1,  # the tools popup's Popup agent
     "skills.js": 1,  # the nudge to switch to Agent mode
-    "status.js": 2,  # the status bar's agent button, a run's notification
+    "status.js": 1,  # a run's notification
+    "status-bar.js": 1,  # the status bar's agent button
 }
 
 #: Words one of which sits on or near every line that draws the agent glyph.

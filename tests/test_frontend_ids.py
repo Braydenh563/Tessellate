@@ -422,12 +422,11 @@ def test_the_digest_is_never_off_for_want_of_a_model():
     model the composer says the week (`review_digest.week`), so the widget carries
     no model gate and no offline line. The shared line the status poll fills
     (`[data-offline-line]`, with the Settings link) stays for the others."""
-    js = Path(__file__).resolve().parents[1] / "frontend" / "js"
     dashboard = frontend_text("dashboard.js")
     widget = dashboard[dashboard.index("async function renderDigestWidget(") :]
     widget = widget[: widget.index("\n}\n")]
     assert "needsModel" not in widget and "offlineLine" not in widget
-    status = (js / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     sync = status[status.index("function syncModelGatedControls(") :]
     sync = sync[: sync.index("\n}\n")]
     assert '"[data-offline-line]"' in sync and "renderAiOfflineNotice(line" in sync

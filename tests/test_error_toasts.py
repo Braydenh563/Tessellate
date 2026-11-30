@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -540,7 +541,7 @@ def test_a_computed_flag_is_one_of_the_known_ones():
 def test_report_this_has_one_home_and_the_helper_gates_it():
     homes = [p.name for p in JS.glob("*.js") if '"Report this"' in p.read_text(encoding="utf-8")]
     assert homes == ["status.js"], homes
-    status = (JS / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     body = status[status.index("function toast(") : status.index("\n}\n", status.index("function toast(")) + 3]
     # "info" and a refused (4xx) message both downgrade to a plain, mute-proof toast
     # before the error branch that adds the button.
@@ -561,7 +562,7 @@ LOGS_ACTION_CAP = 0
 
 
 def test_every_error_toast_offers_one_action():
-    status = (JS / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     body = status[status.index("function toast(") : status.index("\n}\n", status.index("function toast(")) + 3]
     assert 'action || ["Open the logs", () => openSettingsModal("logs")]' in body, (
         "an error toast without a caller's action must get Open the logs"
@@ -594,7 +595,7 @@ def test_api_retries_a_network_failure_of_a_read_before_saying_so():
 def test_toast_retry_is_the_try_again_action():
     """L633: `{ retry: fn }` is `{ action: ["Try again", fn] }` for a failed read or reload;
     an explicit action wins, and a plain toast ignores it."""
-    status = (JS / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     body = status[status.index("function toast(") : status.index("\n}\n", status.index("function toast(")) + 3]
     assert 'retry, action = retry && ["Try again", retry] }' in body
 

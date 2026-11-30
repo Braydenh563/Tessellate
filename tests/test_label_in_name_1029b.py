@@ -24,6 +24,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from tests import _js_scope
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -37,7 +38,7 @@ def _body(text: str, start: str, end: str = "\n}\n") -> str:
 
 
 def test_a_timeline_day_name_ends_in_a_space_so_it_reads_apart_from_the_number() -> None:
-    text = _read("timeline.js")
+    text = frontend_text("timeline.js")
     assert re.search(r'name\.textContent = `\$\{day\.toLocaleDateString\(undefined, \{ weekday: "short" \}\)\} `;', text)
 
 

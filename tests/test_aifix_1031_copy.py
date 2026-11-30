@@ -55,7 +55,7 @@ def test_hr9_a_stop_before_the_first_word_writes_what_happened_into_the_bubble()
 
 
 def test_hr10_the_task_chip_title_does_not_repeat_the_label():
-    src = _text("status.js")
+    src = frontend_text("status.js")
     assert "...backgroundTasks.slice(1).map" in src
     assert "backgroundTasks.map((t) => `${t.label}" not in src
 

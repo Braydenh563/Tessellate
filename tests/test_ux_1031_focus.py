@@ -26,7 +26,7 @@ def test_the_pair_lives_in_app_js_and_skips_body_and_hidden_openers():
 
 def test_notifications_take_focus_on_open_and_give_it_back_on_close():
     assert 'focusFirstIn(panel, ".notif-row button, #notif-close")' in _src("notifications.js")
-    status = _src("status.js")
+    status = frontend_text("status.js")
     close = status.split("function closeNotifications", 1)[1].split("\n}\n", 1)[0]
     assert 'focusBackTo($("notif-btn"))' in close
 

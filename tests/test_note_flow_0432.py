@@ -257,7 +257,7 @@ def test_the_notes_chrome_says_less():
     cards = (_read("note-cards.js") + _read("entry-card.js"))
     assert "spacesCache.length > 1 && notesSpanSpaces()" in cards
     # Housekeeping does not open the activity panel or toast its finish.
-    status = _read("status.js")
+    status = frontend_text("status.js")
     assert 'const QUIET_TASK_KINDS = new Set([\n  "job-warm-filing", "job-file-entry", "filing-late",' in status
     # Start-up upkeep too: the search model's load opened the panel on every
     # login (INBOX 653).

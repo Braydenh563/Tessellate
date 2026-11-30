@@ -46,7 +46,7 @@ def test_s67_timeline_and_notes_views_use_the_one_plural_helper():
         for line in (js / name).read_text().split("\n"):
             # a thousands-separated count ("1,204 words") keeps its own guard
             assert '=== 1 ? "" : "s"' not in line or "toLocaleString" in line, (name, line)
-    timeline = (js / "timeline.js").read_text()
+    timeline = frontend_text("timeline.js")
     assert "return nounCount(n, unit);" in timeline
     assert "return nounCount(n, name);" in timeline
 

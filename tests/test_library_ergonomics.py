@@ -70,7 +70,7 @@ def test_the_archive_and_drafts_empty_states_are_sentences_without_a_false_offer
 
 
 def test_the_timeline_grouping_is_remembered_and_its_band_filter_is_not():
-    timeline = (ROOT / "frontend" / "js" / "timeline.js").read_text(encoding="utf-8")
+    timeline = frontend_text("timeline.js")
     assert 'const TIMELINE_GROUP_KEY = "timeline-group";' in timeline
     assert "prefs.set(TIMELINE_GROUP_KEY, event.target.value)" in timeline
     assert "prefs.get(TIMELINE_GROUP_KEY, null)" in timeline

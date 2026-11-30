@@ -20,7 +20,7 @@ from tests._app_js import frontend_text
 HTML = INDEX_HTML.read_text(encoding="utf-8")
 KIT = _js_scope.unwrapped((JS_DIR / "documents-codekit.js").read_text(encoding="utf-8"))
 EDITOR = frontend_text("editor.js")
-STATUS = (JS_DIR / "status.js").read_text(encoding="utf-8")
+STATUS = frontend_text("status.js")
 
 
 def test_a_question_the_tools_answer_is_routed_to_them():

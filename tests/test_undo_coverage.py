@@ -862,7 +862,7 @@ def test_the_standalone_windows_put_what_they_save_on_an_undo():
 
 
 def test_ctrl_z_belongs_to_a_board_only_while_the_board_is_showing():
-    status = (JS / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     body = status[status.index("function boardHistoryActive()"):][:900]
     assert "getClientRects().length" in body, (
         "an open board's view keeps no `hidden` class when another tab covers it, "
@@ -883,7 +883,7 @@ def test_a_history_remap_translates_each_id_once():
 
 def test_every_preferences_write_reaches_the_history_wrapper():
     """The rule above (a PUT /preferences is covered) is true only while the wrapper is."""
-    status = (JS / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     wrapper = status[status.index("apiJson = async (path, options = {}) => {") :][:900]
     assert 'options.method === "PUT"' in wrapper and "!options.noHistory" in wrapper
     assert "settingsOpen()" not in wrapper, "a write made with Settings closed must be kept too"

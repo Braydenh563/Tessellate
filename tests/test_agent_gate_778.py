@@ -4,9 +4,9 @@ Agent mode is gated on `model_ready`, which says a model can write a reply."""
 
 from __future__ import annotations
 
-from pathlib import Path
 
 from tessellate.core import deps
+from tests._app_js import frontend_text
 
 
 def _status(client) -> dict:
@@ -48,7 +48,7 @@ def test_openai_server_answers_with_whatever_it_has_loaded(ai_client, fake_ollam
 def test_the_chat_mode_gate_reads_model_ready_not_reachability():
     """The gate's inputs: `model_ready`, or Needle. A null status (before the
     first poll, or a failed one) is neither, so Agent starts greyed."""
-    status_js = Path("frontend/js/status.js").read_text(encoding="utf-8")
+    status_js = frontend_text("status.js")
     gate = status_js.split("function agentModeAvailable() {", 1)[1].split("}", 1)[0]
     assert "modelStatus?.model_ready === true" in gate and "modelStatus?.tools_engine" in gate
     assert "aiIsOff" not in gate and "ollama_running" not in gate

@@ -436,7 +436,7 @@ def test_a_fixed_filter_set_is_one_well_rather_than_a_row_of_chips() -> None:
 # the caption on the closed button is what says it when the menu is shut.
 def test_a_multi_toggle_filter_set_says_which_of_its_members_are_on() -> None:
     #: timeline.js since the Timeline tab was split out of app.js.
-    app = (ROOT / "frontend" / "js" / "timeline.js").read_text(encoding="utf-8")
+    app = frontend_text("timeline.js")
     start = app.index("function renderTimelineKinds(")
     body = app[start : app.index("\n}\n", start)]
     assert 'type = "checkbox"' in body, (

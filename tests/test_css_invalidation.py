@@ -238,7 +238,7 @@ def test_timeline_rows_do_not_build_a_date_formatter_each():
     Profiled on a 300-row feed, those calls were 50ms of the 62ms the feed
     took to build. The row builder uses formatters made once.
     """
-    body = _function_body(_js("timeline.js"), "function timelineRowElement(")
+    body = _function_body(frontend_text("timeline.js"), "function timelineRowElement(")
     assert "toLocale" not in body
 
 

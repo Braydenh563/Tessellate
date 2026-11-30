@@ -13,6 +13,7 @@ from pathlib import Path
 
 from tests._css_paths import css_text
 from tests._app_js import index_html_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -42,7 +43,7 @@ def test_the_closed_quick_set_menu_is_not_laid_out():
 
 def test_a_reminder_row_in_the_bell_can_be_completed():
     bell = (JS / "notifications.js").read_text(encoding="utf-8")
-    status = (JS / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     assert "reminderId: reminder.id," in bell
     assert "reminderId: reminder.early ? null : reminder.id," in status
     body = bell.split("function reminderDoneButton(item) {", 1)[1].split("\n}\n", 1)[0]

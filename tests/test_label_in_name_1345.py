@@ -16,12 +16,13 @@ from __future__ import annotations
 from pathlib import Path
 
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def test_a_status_count_is_named_by_what_it_shows() -> None:
-    text = (JS / "status.js").read_text(encoding="utf-8")
+    text = frontend_text("status.js")
     assert "const shown = [value, label]" in text
     assert 'button.setAttribute("aria-label", shown ? `${shown}: ${title}` : title)' in text
 
@@ -33,5 +34,5 @@ def test_a_finished_first_step_is_named_by_its_own_words() -> None:
 
 
 def test_a_number_and_its_word_are_read_with_a_space() -> None:
-    text = (JS / "status.js").read_text(encoding="utf-8")
+    text = frontend_text("status.js")
     assert 'button.append(" ")' in text

@@ -128,7 +128,7 @@ def test_reload_restores_the_view_and_the_title_names_it():
     assert "routerRestore()" in app, "the boot no longer opens the view in the address"
     router = ROUTER.read_text(encoding="utf-8")
     assert "setTitleView(" in router
-    status = (ROOT / "frontend" / "js" / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     assert "function setTitleView(" in status
 
 
