@@ -1474,7 +1474,7 @@ const LAZY_MODULES = {
   //: 2026-10-05 (gzip budget), the next seven: each file's header says why.
   reveal: ["/css/reveal-lazy.css", "/js/reveal-targets.js"],
   onboarding: ["/js/onboarding.js"],
-  tour: ["/js/tour.js"],
+  tour: ["/js/tour-sections.js", "/js/tour.js"],
   updates: ["/js/update-dialogs.js"],
   //: With the feature rows it lists (app-features.js).
   appPalette: ["/js/meaning.js", "/js/app-features.js", "/js/app-palette.js"],

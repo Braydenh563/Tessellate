@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9341, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 510.
+Counts: frontend functions 9341, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 511.
 
 ## Frontend functions (9341)
 
@@ -9218,55 +9218,55 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `openTour` | frontend/js/tour.js:1813 |
-| `renderTourReplay` | frontend/js/tour.js:2013 |
-| `tourActiveTab` | frontend/js/tour.js:1260 |
-| `tourAnchorFor` | frontend/js/tour.js:644 |
-| `tourBack` | frontend/js/tour.js:1907 |
-| `tourBlockPanels` | frontend/js/tour.js:947 |
-| `tourBringIntoView` | frontend/js/tour.js:1056 |
-| `tourBusy` | frontend/js/tour.js:1672 |
-| `tourCandidates` | frontend/js/tour.js:860 |
-| `tourChoose` | frontend/js/tour.js:915 |
-| `tourClamp` | frontend/js/tour.js:842 |
-| `tourClearSpotlight` | frontend/js/tour.js:1003 |
-| `tourClearTheWay` | frontend/js/tour.js:1372 |
-| `tourClose` | frontend/js/tour.js:1862 |
-| `tourContext` | frontend/js/tour.js:1506 |
-| `tourCovered` | frontend/js/tour.js:692 |
-| `tourDisable` | frontend/js/tour.js:2055 |
-| `tourFadedIn` | frontend/js/tour.js:1317 |
-| `tourFrame` | frontend/js/tour.js:1242 |
-| `tourLibraryView` | frontend/js/tour.js:1440 |
-| `tourNavigate` | frontend/js/tour.js:1412 |
-| `tourNext` | frontend/js/tour.js:1896 |
-| `tourOnScreen` | frontend/js/tour.js:660 |
-| `tourOpenFoldsAround` | frontend/js/tour.js:1473 |
-| `tourOpenSettings` | frontend/js/tour.js:1488 |
-| `tourOrigin` | frontend/js/tour.js:826 |
-| `tourOverlap` | frontend/js/tour.js:849 |
-| `tourPinShell` | frontend/js/tour.js:1598 |
-| `tourPlaceFixed` | frontend/js/tour.js:743 |
-| `tourPosition` | frontend/js/tour.js:1095 |
-| `tourPrepareSection` | frontend/js/tour.js:1532 |
-| `tourReflow` | frontend/js/tour.js:1981 |
-| `tourRender` | frontend/js/tour.js:1178 |
-| `tourResolve` | frontend/js/tour.js:719 |
-| `tourReveal` | frontend/js/tour.js:1660 |
-| `tourSectionPlace` | frontend/js/tour.js:1229 |
-| `tourSheetPlace` | frontend/js/tour.js:1160 |
-| `tourShow` | frontend/js/tour.js:1690 |
-| `tourSpotlight` | frontend/js/tour.js:1029 |
-| `tourStep` | frontend/js/tour.js:1565 |
-| `tourStepsFor` | frontend/js/tour.js:1792 |
-| `tourStrand` | frontend/js/tour.js:1581 |
-| `tourUsable` | frontend/js/tour.js:729 |
-| `tourVerifyCard` | frontend/js/tour.js:1611 |
-| `tourVisible` | frontend/js/tour.js:610 |
-| `tourWaitForTarget` | frontend/js/tour.js:1328 |
-| `tourWatch` | frontend/js/tour.js:793 |
-| `tourWatchFrame` | frontend/js/tour.js:798 |
-| `tourWhiteboard` | frontend/js/tour.js:1452 |
+| `openTour` | frontend/js/tour.js:1274 |
+| `renderTourReplay` | frontend/js/tour.js:1474 |
+| `tourActiveTab` | frontend/js/tour.js:721 |
+| `tourAnchorFor` | frontend/js/tour.js:105 |
+| `tourBack` | frontend/js/tour.js:1368 |
+| `tourBlockPanels` | frontend/js/tour.js:408 |
+| `tourBringIntoView` | frontend/js/tour.js:517 |
+| `tourBusy` | frontend/js/tour.js:1133 |
+| `tourCandidates` | frontend/js/tour.js:321 |
+| `tourChoose` | frontend/js/tour.js:376 |
+| `tourClamp` | frontend/js/tour.js:303 |
+| `tourClearSpotlight` | frontend/js/tour.js:464 |
+| `tourClearTheWay` | frontend/js/tour.js:833 |
+| `tourClose` | frontend/js/tour.js:1323 |
+| `tourContext` | frontend/js/tour.js:967 |
+| `tourCovered` | frontend/js/tour.js:153 |
+| `tourDisable` | frontend/js/tour.js:1516 |
+| `tourFadedIn` | frontend/js/tour.js:778 |
+| `tourFrame` | frontend/js/tour.js:703 |
+| `tourLibraryView` | frontend/js/tour.js:901 |
+| `tourNavigate` | frontend/js/tour.js:873 |
+| `tourNext` | frontend/js/tour.js:1357 |
+| `tourOnScreen` | frontend/js/tour.js:121 |
+| `tourOpenFoldsAround` | frontend/js/tour.js:934 |
+| `tourOpenSettings` | frontend/js/tour.js:949 |
+| `tourOrigin` | frontend/js/tour.js:287 |
+| `tourOverlap` | frontend/js/tour.js:310 |
+| `tourPinShell` | frontend/js/tour.js:1059 |
+| `tourPlaceFixed` | frontend/js/tour.js:204 |
+| `tourPosition` | frontend/js/tour.js:556 |
+| `tourPrepareSection` | frontend/js/tour.js:993 |
+| `tourReflow` | frontend/js/tour.js:1442 |
+| `tourRender` | frontend/js/tour.js:639 |
+| `tourResolve` | frontend/js/tour.js:180 |
+| `tourReveal` | frontend/js/tour.js:1121 |
+| `tourSectionPlace` | frontend/js/tour.js:690 |
+| `tourSheetPlace` | frontend/js/tour.js:621 |
+| `tourShow` | frontend/js/tour.js:1151 |
+| `tourSpotlight` | frontend/js/tour.js:490 |
+| `tourStep` | frontend/js/tour.js:1026 |
+| `tourStepsFor` | frontend/js/tour.js:1253 |
+| `tourStrand` | frontend/js/tour.js:1042 |
+| `tourUsable` | frontend/js/tour.js:190 |
+| `tourVerifyCard` | frontend/js/tour.js:1072 |
+| `tourVisible` | frontend/js/tour.js:71 |
+| `tourWaitForTarget` | frontend/js/tour.js:789 |
+| `tourWatch` | frontend/js/tour.js:254 |
+| `tourWatchFrame` | frontend/js/tour.js:259 |
+| `tourWhiteboard` | frontend/js/tour.js:913 |
 
 ### frontend/js/translate-worker.js (6)
 

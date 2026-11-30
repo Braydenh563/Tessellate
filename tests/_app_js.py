@@ -113,6 +113,7 @@ MOVED_OUT = {
     "documents-prose.js": ("documents-prose-grammar.js", "documents-prose-suggest.js", "documents-prose-fill.js"),
     "graph.js": ("graph-layout.js", "graph-trace.js", "graph-render.js", "graph-popup.js", "graph-popup-more.js", "graph-minimap.js"),
     "atlas.js": ("atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js"),
+    "tour.js": ("tour-sections.js",),
     "whiteboard-pan.js": ("whiteboard-pan-more.js",),
     "whiteboard-pointer.js": ("whiteboard-pointer-more.js",),
     "whiteboard-items.js": ("whiteboard-items-drag.js",),
@@ -121,7 +122,7 @@ MOVED_OUT = {
 }
 
 #: Pieces a big file's text ran before its own (library.js: the part above its largest function), so text order is load order.
-LOADS_BEFORE = {"library.js": ("library-doc-types.js", "library-render.js", "library-cards.js", "library-create-skills.js", "library-skills-docs.js", "library-docs-images.js", "library-ocr-reads.js", "library-ocr-regions.js", "library-ocr-pages.js", "library-ocr-workspace.js", "library-ocr-readers.js", "library-ocr-tools.js", "library-ocr-edit.js", "library-readings.js",), "phone-shell.js": ("phone-dock-folding.js",)}
+LOADS_BEFORE = {"tour.js": ("tour-sections.js",), "library.js": ("library-doc-types.js", "library-render.js", "library-cards.js", "library-create-skills.js", "library-skills-docs.js", "library-docs-images.js", "library-ocr-reads.js", "library-ocr-regions.js", "library-ocr-pages.js", "library-ocr-workspace.js", "library-ocr-readers.js", "library-ocr-tools.js", "library-ocr-edit.js", "library-readings.js",), "phone-shell.js": ("phone-dock-folding.js",)}
 
 
 def with_pieces(name: str) -> str:
