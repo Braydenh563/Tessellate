@@ -9,6 +9,7 @@ vector and drops anything marked "never again" (a correction, I7).
 from __future__ import annotations
 import pytest
 from tests._clock import SUITE_LOCAL, SUITE_NOW, pin_clock
+from tests._cpu_window import cpu_window
 
 
 @pytest.fixture(autouse=True)
@@ -92,7 +93,6 @@ def test_a_small_notebook_returns_nothing_rather_than_the_same_three_forever(ai_
 
 
 def test_the_endpoint_is_fast_because_scores_are_precomputed(ai_client):
-    import time
 
     for i in range(500):
         ai_client.post("/entries", json={"content": f"idea {i} about topic {i % 20}"})
@@ -112,9 +112,9 @@ def test_the_endpoint_is_fast_because_scores_are_precomputed(ai_client):
     #: endpoint's cost, not the machine's worst moment (as `test_engine_budgets` does).
     elapsed = 1.0
     for _ in range(3):
-        start = time.process_time()
-        reply = ai_client.get("/resurface")
-        elapsed = min(elapsed, time.process_time() - start)
+        with cpu_window() as window:
+            reply = ai_client.get("/resurface")
+        elapsed = min(elapsed, window.elapsed)
         assert reply.status_code == 200 and len(reply.json()["items"]) == 3
     assert elapsed < 0.05
 

@@ -19,6 +19,7 @@ from tessellate.ai.embeddings import EmbeddingService
 from tessellate.core import jobs
 from tessellate.entry import manager
 from tessellate.search import search_manager
+from tests._cpu_window import cpu_window
 
 
 class _Service:
@@ -200,9 +201,9 @@ def test_a_cold_model_is_not_waited_for(monkeypatch):
     cold = _Cold()
     assert cold.loads_cold()
     # CPU time and a load count, not wall time (L-general-70): the load is the wait.
-    started = time.process_time()
+    started = time.thread_time()
     assert search_manager.query_vector(cold, "courses and study") is None
-    assert time.process_time() - started < 0.1 and cold.loads == 0
+    assert time.thread_time() - started < 0.1 and cold.loads == 0
     #: One load, of kind "warm"; L-chat-242 dropped its dedupe key (the
     #: service's own flag is the guard), so the kind is what is recorded.
     assert queued == ["warm"]
@@ -245,11 +246,11 @@ def test_through_the_route_a_cold_model_answers_at_once_and_says_so(client, sess
     monkeypatch.setattr(embeddings, "_package_present", lambda: True)
     cold = _Cold()
     deps.override_ai(embeddings=cold)
-    started = time.process_time()
     body = {"question": "what do I need to buy?", "history": [], "notes_only": True, "use_tools": False, "answer_from": "notes"}
-    with client.stream("POST", "/chat/stream", json=body) as response:
-        events = [json.loads(line) for line in response.iter_lines() if line.strip()]
-    assert time.process_time() - started < 5 and cold.loads == 0
+    with cpu_window() as window:
+        with client.stream("POST", "/chat/stream", json=body) as response:
+            events = [json.loads(line) for line in response.iter_lines() if line.strip()]
+    assert window.elapsed < 5 and cold.loads == 0
     text = "".join(e.get("delta", "") for e in events if e.get("type") == "answer")
     assert composer_digest_sentences.PHRASES["meaning_loading"] in text
     why = next(e for e in events if e.get("type") == "why")

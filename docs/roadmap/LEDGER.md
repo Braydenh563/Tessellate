@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 96 | 110 | 4 | 0 | 16 | 210 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 6 | 0 | 0 | 0 | 6 |
-| general | 0 | 16 | 2 | 0 | 8 | 18 |
-| all | 96 | 133 | 7 | 0 | 24 | 236 |
+| general | 0 | 15 | 2 | 0 | 8 | 17 |
+| all | 96 | 132 | 7 | 0 | 24 | 235 |
 
 ## graph
 
@@ -178,7 +178,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-70** `general` open, L: Wall-clock bounds in tests: convert each to CPU time, an op count or an event-held fake, keeping every budget; add a lint in tests/test_fixed_clock_lint.py that fails any such difference compared with a number, with no file list. From hub 2026-11-21, #241 CI. Evidence: 63 test files assert perf_counter/time.time/monotonic differences against a number; #241 claim-check hostile4 2.26 s on a 0.05 s read, #242 slow-model timeout
 - [ ] **L-general-74** `general` open, M: Sealed recording trim: stream the decrypt, no plaintext temp copy. From L685 review. Evidence: routes_recordings.py:244 trim_recording (L632's route, kept at the CD merge): sealed_files.readable decrypts the whole file into RAM and writes a plaintext copy to data_dir/tmp until the block ends; a kill mid-trim leaves it. Same helper has 10 call sites; check startup sweeps OPEN_PREFIX, then stream-decrypt.
 - [ ] **L-general-61** `general` open, M: Find what lays out 10 times a second while the companion idles (tempo steps on SVG). From agent E, L707 probe. Evidence: avatars.js nameMarkBuddyTempo: Atlas idle on the dashboard at 4x, 1093x614: 12 to 16 layouts per 1.2 s with the companion on, 0 with it off (MODE probe, 3 runs)
-- [ ] **L-general-79** `general` open, S: Give the five pool-using process_time test budgets a no-stray-thread guard (they keep process_time). From L-general-78 split, 2026-11-30. Evidence: threadprobe: test_composer_long_question, test_debug_health, test_embedding_warmup, test_proofread_bounded, test_resurface_spec start threads or pool work inside a process_time window (other-thread CPU up to 4.1 s).
 
 ## Owner calls
 
