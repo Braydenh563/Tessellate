@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9321, frontend ids 2892, CSS sections 532, backend routes 786, backend modules 12455, test files 3384, tests 25509, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9321, frontend ids 2892, CSS sections 532, backend routes 786, backend modules 12455, test files 3385, tests 25514, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9321)
 
@@ -2348,272 +2348,272 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasMark` | frontend/js/avatars.js:1183 |
 | `characterFor` | frontend/js/avatars.js:1269 |
 | `characterRendererFor` | frontend/js/avatars.js:1252 |
-| `drawCharacter` | frontend/js/avatars.js:1773 |
-| `dropAnimations` | frontend/js/avatars.js:10970 |
+| `drawCharacter` | frontend/js/avatars.js:1775 |
+| `dropAnimations` | frontend/js/avatars.js:10972 |
 | `isAtlasSeed` | frontend/js/avatars.js:1263 |
-| `nameCharacterFigure` | frontend/js/avatars.js:4023 |
-| `nameCharacterHeld` | frontend/js/avatars.js:2659 |
+| `nameCharacterFigure` | frontend/js/avatars.js:4025 |
+| `nameCharacterHeld` | frontend/js/avatars.js:2661 |
 | `nameMark` | frontend/js/avatars.js:1474 |
-| `nameMarkBuddyAct` | frontend/js/avatars.js:8670 |
-| `nameMarkBuddyActOff` | frontend/js/avatars.js:3456 |
-| `nameMarkBuddyActions` | frontend/js/avatars.js:3480 |
-| `nameMarkBuddyActivitiesOff` | frontend/js/avatars.js:3449 |
-| `nameMarkBuddyAdoptScroller` | frontend/js/avatars.js:6351 |
-| `nameMarkBuddyAfterWarm` | frontend/js/avatars.js:4222 |
-| `nameMarkBuddyAim` | frontend/js/avatars.js:8935 |
-| `nameMarkBuddyAloft` | frontend/js/avatars.js:6590 |
-| `nameMarkBuddyAnimProps` | frontend/js/avatars.js:5983 |
-| `nameMarkBuddyAppear` | frontend/js/avatars.js:8162 |
-| `nameMarkBuddyAsleep` | frontend/js/avatars.js:10134 |
-| `nameMarkBuddyAttention` | frontend/js/avatars.js:4185 |
-| `nameMarkBuddyAwake` | frontend/js/avatars.js:10043 |
-| `nameMarkBuddyBand` | frontend/js/avatars.js:5564 |
-| `nameMarkBuddyBeat` | frontend/js/avatars.js:7941 |
-| `nameMarkBuddyBehindCover` | frontend/js/avatars.js:7647 |
-| `nameMarkBuddyBellErrand` | frontend/js/avatars.js:10609 |
-| `nameMarkBuddyBlend` | frontend/js/avatars.js:10164 |
-| `nameMarkBuddyBody` | frontend/js/avatars.js:3984 |
-| `nameMarkBuddyBoredom` | frontend/js/avatars.js:10291 |
-| `nameMarkBuddyBuild` | frontend/js/avatars.js:11021 |
-| `nameMarkBuddyBurst` | frontend/js/avatars.js:7485 |
-| `nameMarkBuddyCalmAllows` | frontend/js/avatars.js:10121 |
-| `nameMarkBuddyCanvasAt` | frontend/js/avatars.js:6414 |
-| `nameMarkBuddyCanvasScale` | frontend/js/avatars.js:6433 |
-| `nameMarkBuddyCanvasZoom` | frontend/js/avatars.js:6437 |
-| `nameMarkBuddyCaret` | frontend/js/avatars.js:4196 |
-| `nameMarkBuddyCatchUp` | frontend/js/avatars.js:5842 |
-| `nameMarkBuddyChatErrand` | frontend/js/avatars.js:10619 |
-| `nameMarkBuddyCheck` | frontend/js/avatars.js:7777 |
-| `nameMarkBuddyChoose` | frontend/js/avatars.js:4971 |
-| `nameMarkBuddyClickReaction` | frontend/js/avatars.js:10107 |
-| `nameMarkBuddyColours` | frontend/js/avatars.js:3969 |
-| `nameMarkBuddyContext` | frontend/js/avatars.js:10749 |
-| `nameMarkBuddyControlBoxes` | frontend/js/avatars.js:4136 |
-| `nameMarkBuddyControlsIn` | frontend/js/avatars.js:4151 |
-| `nameMarkBuddyCoverCheck` | frontend/js/avatars.js:7625 |
-| `nameMarkBuddyCoverPoint` | frontend/js/avatars.js:4581 |
-| `nameMarkBuddyCoverWatch` | frontend/js/avatars.js:7650 |
-| `nameMarkBuddyCovers` | frontend/js/avatars.js:4541 |
-| `nameMarkBuddyCrossfade` | frontend/js/avatars.js:6673 |
-| `nameMarkBuddyCue` | frontend/js/avatars.js:9832 |
-| `nameMarkBuddyCurlUp` | frontend/js/avatars.js:9051 |
-| `nameMarkBuddyCurtained` | frontend/js/avatars.js:8149 |
+| `nameMarkBuddyAct` | frontend/js/avatars.js:8672 |
+| `nameMarkBuddyActOff` | frontend/js/avatars.js:3458 |
+| `nameMarkBuddyActions` | frontend/js/avatars.js:3482 |
+| `nameMarkBuddyActivitiesOff` | frontend/js/avatars.js:3451 |
+| `nameMarkBuddyAdoptScroller` | frontend/js/avatars.js:6353 |
+| `nameMarkBuddyAfterWarm` | frontend/js/avatars.js:4224 |
+| `nameMarkBuddyAim` | frontend/js/avatars.js:8937 |
+| `nameMarkBuddyAloft` | frontend/js/avatars.js:6592 |
+| `nameMarkBuddyAnimProps` | frontend/js/avatars.js:5985 |
+| `nameMarkBuddyAppear` | frontend/js/avatars.js:8164 |
+| `nameMarkBuddyAsleep` | frontend/js/avatars.js:10136 |
+| `nameMarkBuddyAttention` | frontend/js/avatars.js:4187 |
+| `nameMarkBuddyAwake` | frontend/js/avatars.js:10045 |
+| `nameMarkBuddyBand` | frontend/js/avatars.js:5566 |
+| `nameMarkBuddyBeat` | frontend/js/avatars.js:7943 |
+| `nameMarkBuddyBehindCover` | frontend/js/avatars.js:7649 |
+| `nameMarkBuddyBellErrand` | frontend/js/avatars.js:10611 |
+| `nameMarkBuddyBlend` | frontend/js/avatars.js:10166 |
+| `nameMarkBuddyBody` | frontend/js/avatars.js:3986 |
+| `nameMarkBuddyBoredom` | frontend/js/avatars.js:10293 |
+| `nameMarkBuddyBuild` | frontend/js/avatars.js:11023 |
+| `nameMarkBuddyBurst` | frontend/js/avatars.js:7487 |
+| `nameMarkBuddyCalmAllows` | frontend/js/avatars.js:10123 |
+| `nameMarkBuddyCanvasAt` | frontend/js/avatars.js:6416 |
+| `nameMarkBuddyCanvasScale` | frontend/js/avatars.js:6435 |
+| `nameMarkBuddyCanvasZoom` | frontend/js/avatars.js:6439 |
+| `nameMarkBuddyCaret` | frontend/js/avatars.js:4198 |
+| `nameMarkBuddyCatchUp` | frontend/js/avatars.js:5844 |
+| `nameMarkBuddyChatErrand` | frontend/js/avatars.js:10621 |
+| `nameMarkBuddyCheck` | frontend/js/avatars.js:7779 |
+| `nameMarkBuddyChoose` | frontend/js/avatars.js:4973 |
+| `nameMarkBuddyClickReaction` | frontend/js/avatars.js:10109 |
+| `nameMarkBuddyColours` | frontend/js/avatars.js:3971 |
+| `nameMarkBuddyContext` | frontend/js/avatars.js:10751 |
+| `nameMarkBuddyControlBoxes` | frontend/js/avatars.js:4138 |
+| `nameMarkBuddyControlsIn` | frontend/js/avatars.js:4153 |
+| `nameMarkBuddyCoverCheck` | frontend/js/avatars.js:7627 |
+| `nameMarkBuddyCoverPoint` | frontend/js/avatars.js:4583 |
+| `nameMarkBuddyCoverWatch` | frontend/js/avatars.js:7652 |
+| `nameMarkBuddyCovers` | frontend/js/avatars.js:4543 |
+| `nameMarkBuddyCrossfade` | frontend/js/avatars.js:6675 |
+| `nameMarkBuddyCue` | frontend/js/avatars.js:9834 |
+| `nameMarkBuddyCurlUp` | frontend/js/avatars.js:9053 |
+| `nameMarkBuddyCurtained` | frontend/js/avatars.js:8151 |
 | `nameMarkBuddyCustom` | frontend/js/avatars.js:384 |
 | `nameMarkBuddyCustomReset` | frontend/js/avatars.js:381 |
-| `nameMarkBuddyDecide` | frontend/js/avatars.js:9247 |
-| `nameMarkBuddyDodge` | frontend/js/avatars.js:4318 |
-| `nameMarkBuddyDodgeTyping` | frontend/js/avatars.js:4389 |
-| `nameMarkBuddyDrift` | frontend/js/avatars.js:9561 |
-| `nameMarkBuddyDrop` | frontend/js/avatars.js:5261 |
-| `nameMarkBuddyDue` | frontend/js/avatars.js:6087 |
-| `nameMarkBuddyEase` | frontend/js/avatars.js:10262 |
-| `nameMarkBuddyEdges` | frontend/js/avatars.js:4722 |
-| `nameMarkBuddyEmote` | frontend/js/avatars.js:3466 |
-| `nameMarkBuddyEnter` | frontend/js/avatars.js:8371 |
-| `nameMarkBuddyErrand` | frontend/js/avatars.js:10591 |
-| `nameMarkBuddyExpress` | frontend/js/avatars.js:9471 |
-| `nameMarkBuddyFaceControls` | frontend/js/avatars.js:7755 |
-| `nameMarkBuddyFeel` | frontend/js/avatars.js:10078 |
-| `nameMarkBuddyFlies` | frontend/js/avatars.js:6656 |
-| `nameMarkBuddyFlip` | frontend/js/avatars.js:7409 |
-| `nameMarkBuddyFloaters` | frontend/js/avatars.js:4164 |
-| `nameMarkBuddyFollow` | frontend/js/avatars.js:5704 |
-| `nameMarkBuddyFollowFrame` | frontend/js/avatars.js:5913 |
-| `nameMarkBuddyFrames` | frontend/js/avatars.js:9023 |
-| `nameMarkBuddyGait` | frontend/js/avatars.js:6646 |
-| `nameMarkBuddyGetUp` | frontend/js/avatars.js:9055 |
-| `nameMarkBuddyGlanceAtPage` | frontend/js/avatars.js:9237 |
-| `nameMarkBuddyGlue` | frontend/js/avatars.js:5643 |
-| `nameMarkBuddyGlueBand` | frontend/js/avatars.js:5692 |
-| `nameMarkBuddyGo` | frontend/js/avatars.js:6827 |
-| `nameMarkBuddyGone` | frontend/js/avatars.js:10978 |
-| `nameMarkBuddyHalt` | frontend/js/avatars.js:9071 |
-| `nameMarkBuddyHasAtlas` | frontend/js/avatars.js:9020 |
-| `nameMarkBuddyHeadAt` | frontend/js/avatars.js:10436 |
-| `nameMarkBuddyHint` | frontend/js/avatars.js:11714 |
-| `nameMarkBuddyHits` | frontend/js/avatars.js:4523 |
-| `nameMarkBuddyHold` | frontend/js/avatars.js:9556 |
-| `nameMarkBuddyHover` | frontend/js/avatars.js:7176 |
-| `nameMarkBuddyHoverReaction` | frontend/js/avatars.js:10283 |
-| `nameMarkBuddyIndexReset` | frontend/js/avatars.js:4638 |
-| `nameMarkBuddyIndexResized` | frontend/js/avatars.js:4647 |
-| `nameMarkBuddyInsideCard` | frontend/js/avatars.js:4835 |
-| `nameMarkBuddyJoy` | frontend/js/avatars.js:9521 |
-| `nameMarkBuddyKeepFrame` | frontend/js/avatars.js:9062 |
-| `nameMarkBuddyKeepSpots` | frontend/js/avatars.js:5120 |
-| `nameMarkBuddyKeepUp` | frontend/js/avatars.js:5865 |
-| `nameMarkBuddyLandNear` | frontend/js/avatars.js:7150 |
-| `nameMarkBuddyLean` | frontend/js/avatars.js:10546 |
-| `nameMarkBuddyLeanSide` | frontend/js/avatars.js:10541 |
-| `nameMarkBuddyLedges` | frontend/js/avatars.js:4082 |
-| `nameMarkBuddyLegsNow` | frontend/js/avatars.js:6446 |
-| `nameMarkBuddyLieDown` | frontend/js/avatars.js:9041 |
-| `nameMarkBuddyLieRoom` | frontend/js/avatars.js:8821 |
-| `nameMarkBuddyLimbs` | frontend/js/avatars.js:6768 |
-| `nameMarkBuddyLockSync` | frontend/js/avatars.js:7617 |
-| `nameMarkBuddyLoud` | frontend/js/avatars.js:10126 |
-| `nameMarkBuddyMade` | frontend/js/avatars.js:3075 |
-| `nameMarkBuddyMeasureOnce` | frontend/js/avatars.js:4236 |
-| `nameMarkBuddyMenuOpen` | frontend/js/avatars.js:7937 |
-| `nameMarkBuddyMind` | frontend/js/avatars.js:8217 |
-| `nameMarkBuddyMotion` | frontend/js/avatars.js:3902 |
-| `nameMarkBuddyMotionApply` | frontend/js/avatars.js:3936 |
-| `nameMarkBuddyMoveTo` | frontend/js/avatars.js:6451 |
-| `nameMarkBuddyNameProps` | frontend/js/avatars.js:10717 |
-| `nameMarkBuddyNapMs` | frontend/js/avatars.js:5907 |
-| `nameMarkBuddyNear` | frontend/js/avatars.js:4123 |
-| `nameMarkBuddyNextSpot` | frontend/js/avatars.js:8125 |
-| `nameMarkBuddyNoTravel` | frontend/js/avatars.js:3955 |
-| `nameMarkBuddyNoteOpen` | frontend/js/avatars.js:9760 |
-| `nameMarkBuddyNoteOpened` | frontend/js/avatars.js:9751 |
-| `nameMarkBuddyNotice` | frontend/js/avatars.js:10467 |
-| `nameMarkBuddyNudge` | frontend/js/avatars.js:11595 |
-| `nameMarkBuddyObstacles` | frontend/js/avatars.js:4092 |
-| `nameMarkBuddyOnBoard` | frontend/js/avatars.js:6430 |
-| `nameMarkBuddyOrigin` | frontend/js/avatars.js:4479 |
-| `nameMarkBuddyOverCanvas` | frontend/js/avatars.js:4824 |
-| `nameMarkBuddyOverhang` | frontend/js/avatars.js:5519 |
-| `nameMarkBuddyPainted` | frontend/js/avatars.js:4716 |
-| `nameMarkBuddyPanelMoving` | frontend/js/avatars.js:6001 |
-| `nameMarkBuddyPerchGone` | frontend/js/avatars.js:7874 |
-| `nameMarkBuddyPerchShown` | frontend/js/avatars.js:4074 |
-| `nameMarkBuddyPerches` | frontend/js/avatars.js:4911 |
-| `nameMarkBuddyPet` | frontend/js/avatars.js:7198 |
-| `nameMarkBuddyPickVariant` | frontend/js/avatars.js:8841 |
-| `nameMarkBuddyPointer` | frontend/js/avatars.js:10801 |
-| `nameMarkBuddyPoof` | frontend/js/avatars.js:7433 |
-| `nameMarkBuddyPopupEls` | frontend/js/avatars.js:4303 |
-| `nameMarkBuddyPopups` | frontend/js/avatars.js:4289 |
-| `nameMarkBuddyPout` | frontend/js/avatars.js:10273 |
-| `nameMarkBuddyPrewarm` | frontend/js/avatars.js:9543 |
-| `nameMarkBuddyPropGaps` | frontend/js/avatars.js:6076 |
-| `nameMarkBuddyPut` | frontend/js/avatars.js:5341 |
-| `nameMarkBuddyQueuePlace` | frontend/js/avatars.js:7926 |
-| `nameMarkBuddyQuietEnter` | frontend/js/avatars.js:8586 |
-| `nameMarkBuddyQuietWay` | frontend/js/avatars.js:8582 |
-| `nameMarkBuddyReact` | frontend/js/avatars.js:9634 |
-| `nameMarkBuddyRefit` | frontend/js/avatars.js:8625 |
-| `nameMarkBuddyRefitClear` | frontend/js/avatars.js:8660 |
-| `nameMarkBuddyRelease` | frontend/js/avatars.js:9100 |
-| `nameMarkBuddyReleaseVelocity` | frontend/js/avatars.js:7108 |
-| `nameMarkBuddyResetSize` | frontend/js/avatars.js:4449 |
-| `nameMarkBuddyRestore` | frontend/js/avatars.js:5167 |
-| `nameMarkBuddyRide` | frontend/js/avatars.js:5376 |
-| `nameMarkBuddyRideBox` | frontend/js/avatars.js:5460 |
-| `nameMarkBuddyRideClip` | frontend/js/avatars.js:5447 |
-| `nameMarkBuddyRideFrames` | frontend/js/avatars.js:5433 |
-| `nameMarkBuddyRoom` | frontend/js/avatars.js:10829 |
-| `nameMarkBuddyRoomSoon` | frontend/js/avatars.js:10819 |
-| `nameMarkBuddyRoute` | frontend/js/avatars.js:6708 |
-| `nameMarkBuddyRubbed` | frontend/js/avatars.js:7243 |
-| `nameMarkBuddyScaleSaved` | frontend/js/avatars.js:4420 |
-| `nameMarkBuddyScaled` | frontend/js/avatars.js:4483 |
-| `nameMarkBuddyScene` | frontend/js/avatars.js:8892 |
-| `nameMarkBuddySchedule` | frontend/js/avatars.js:9118 |
-| `nameMarkBuddyScrollAgo` | frontend/js/avatars.js:10130 |
-| `nameMarkBuddyScroller` | frontend/js/avatars.js:5551 |
-| `nameMarkBuddyScrollsWith` | frontend/js/avatars.js:5680 |
-| `nameMarkBuddySeed` | frontend/js/avatars.js:3028 |
-| `nameMarkBuddySeen` | frontend/js/avatars.js:5539 |
-| `nameMarkBuddySelector` | frontend/js/avatars.js:5130 |
-| `nameMarkBuddySenses` | frontend/js/avatars.js:9784 |
-| `nameMarkBuddySetSize` | frontend/js/avatars.js:4429 |
-| `nameMarkBuddySettle` | frontend/js/avatars.js:8302 |
-| `nameMarkBuddySettleIn` | frontend/js/avatars.js:9222 |
-| `nameMarkBuddySettleKind` | frontend/js/avatars.js:9216 |
-| `nameMarkBuddyShape` | frontend/js/avatars.js:4490 |
-| `nameMarkBuddyShapeAt1` | frontend/js/avatars.js:4493 |
-| `nameMarkBuddyShown` | frontend/js/avatars.js:4060 |
-| `nameMarkBuddyShowy` | frontend/js/avatars.js:8575 |
-| `nameMarkBuddyShy` | frontend/js/avatars.js:10858 |
-| `nameMarkBuddySizeSelect` | frontend/js/avatars.js:4458 |
-| `nameMarkBuddySound` | frontend/js/avatars.js:10727 |
-| `nameMarkBuddySpellFactor` | frontend/js/avatars.js:3370 |
-| `nameMarkBuddySpellMs` | frontend/js/avatars.js:3378 |
-| `nameMarkBuddySpotFor` | frontend/js/avatars.js:5152 |
-| `nameMarkBuddySpots` | frontend/js/avatars.js:5111 |
-| `nameMarkBuddySquash` | frontend/js/avatars.js:7069 |
-| `nameMarkBuddyStances` | frontend/js/avatars.js:4893 |
-| `nameMarkBuddyState` | frontend/js/avatars.js:9172 |
-| `nameMarkBuddyStateOf` | frontend/js/avatars.js:9165 |
-| `nameMarkBuddyStepAside` | frontend/js/avatars.js:5215 |
-| `nameMarkBuddyStill` | frontend/js/avatars.js:3952 |
-| `nameMarkBuddyStillGood` | frontend/js/avatars.js:7741 |
-| `nameMarkBuddyStir` | frontend/js/avatars.js:10406 |
-| `nameMarkBuddyStreak` | frontend/js/avatars.js:9716 |
-| `nameMarkBuddyStride` | frontend/js/avatars.js:7055 |
-| `nameMarkBuddyStrokes` | frontend/js/avatars.js:7216 |
-| `nameMarkBuddySupportSoon` | frontend/js/avatars.js:7577 |
-| `nameMarkBuddySupported` | frontend/js/avatars.js:7527 |
-| `nameMarkBuddySurfaceWalk` | frontend/js/avatars.js:4660 |
-| `nameMarkBuddySway` | frontend/js/avatars.js:5356 |
-| `nameMarkBuddyTab` | frontend/js/avatars.js:4052 |
-| `nameMarkBuddyTabChanged` | frontend/js/avatars.js:8053 |
-| `nameMarkBuddyTabSide` | frontend/js/avatars.js:8115 |
-| `nameMarkBuddyTakeSurfaces` | frontend/js/avatars.js:4255 |
-| `nameMarkBuddyTempo` | frontend/js/avatars.js:6106 |
-| `nameMarkBuddyTextBoxes` | frontend/js/avatars.js:4602 |
-| `nameMarkBuddyTick` | frontend/js/avatars.js:9342 |
-| `nameMarkBuddyTilt` | frontend/js/avatars.js:8999 |
-| `nameMarkBuddyToggles` | frontend/js/avatars.js:3460 |
-| `nameMarkBuddyTraits` | frontend/js/avatars.js:9149 |
-| `nameMarkBuddyTravel` | frontend/js/avatars.js:6817 |
-| `nameMarkBuddyTypingFar` | frontend/js/avatars.js:4383 |
-| `nameMarkBuddyTypingKey` | frontend/js/avatars.js:4379 |
-| `nameMarkBuddyVary` | frontend/js/avatars.js:8862 |
-| `nameMarkBuddyViewChanged` | frontend/js/avatars.js:8012 |
-| `nameMarkBuddyWake` | frontend/js/avatars.js:10366 |
-| `nameMarkBuddyWalkEnter` | frontend/js/avatars.js:8201 |
-| `nameMarkBuddyWalkIn` | frontend/js/avatars.js:8603 |
-| `nameMarkBuddyWander` | frontend/js/avatars.js:10304 |
-| `nameMarkBuddyWarmUp` | frontend/js/avatars.js:4215 |
-| `nameMarkBuddyWarmthAt` | frontend/js/avatars.js:10074 |
-| `nameMarkBuddyWatch` | frontend/js/avatars.js:6281 |
-| `nameMarkBuddyWay` | frontend/js/avatars.js:6805 |
-| `nameMarkBuddyWordsUnder` | frontend/js/avatars.js:4858 |
-| `nameMarkBuddyWork` | frontend/js/avatars.js:9925 |
-| `nameMarkBuddyWorkFor` | frontend/js/avatars.js:9921 |
-| `nameMarkBuddyWorld` | frontend/js/avatars.js:7127 |
-| `nameMarkBuddyYoursObstacles` | frontend/js/avatars.js:5251 |
+| `nameMarkBuddyDecide` | frontend/js/avatars.js:9249 |
+| `nameMarkBuddyDodge` | frontend/js/avatars.js:4320 |
+| `nameMarkBuddyDodgeTyping` | frontend/js/avatars.js:4391 |
+| `nameMarkBuddyDrift` | frontend/js/avatars.js:9563 |
+| `nameMarkBuddyDrop` | frontend/js/avatars.js:5263 |
+| `nameMarkBuddyDue` | frontend/js/avatars.js:6089 |
+| `nameMarkBuddyEase` | frontend/js/avatars.js:10264 |
+| `nameMarkBuddyEdges` | frontend/js/avatars.js:4724 |
+| `nameMarkBuddyEmote` | frontend/js/avatars.js:3468 |
+| `nameMarkBuddyEnter` | frontend/js/avatars.js:8373 |
+| `nameMarkBuddyErrand` | frontend/js/avatars.js:10593 |
+| `nameMarkBuddyExpress` | frontend/js/avatars.js:9473 |
+| `nameMarkBuddyFaceControls` | frontend/js/avatars.js:7757 |
+| `nameMarkBuddyFeel` | frontend/js/avatars.js:10080 |
+| `nameMarkBuddyFlies` | frontend/js/avatars.js:6658 |
+| `nameMarkBuddyFlip` | frontend/js/avatars.js:7411 |
+| `nameMarkBuddyFloaters` | frontend/js/avatars.js:4166 |
+| `nameMarkBuddyFollow` | frontend/js/avatars.js:5706 |
+| `nameMarkBuddyFollowFrame` | frontend/js/avatars.js:5915 |
+| `nameMarkBuddyFrames` | frontend/js/avatars.js:9025 |
+| `nameMarkBuddyGait` | frontend/js/avatars.js:6648 |
+| `nameMarkBuddyGetUp` | frontend/js/avatars.js:9057 |
+| `nameMarkBuddyGlanceAtPage` | frontend/js/avatars.js:9239 |
+| `nameMarkBuddyGlue` | frontend/js/avatars.js:5645 |
+| `nameMarkBuddyGlueBand` | frontend/js/avatars.js:5694 |
+| `nameMarkBuddyGo` | frontend/js/avatars.js:6829 |
+| `nameMarkBuddyGone` | frontend/js/avatars.js:10980 |
+| `nameMarkBuddyHalt` | frontend/js/avatars.js:9073 |
+| `nameMarkBuddyHasAtlas` | frontend/js/avatars.js:9022 |
+| `nameMarkBuddyHeadAt` | frontend/js/avatars.js:10438 |
+| `nameMarkBuddyHint` | frontend/js/avatars.js:11716 |
+| `nameMarkBuddyHits` | frontend/js/avatars.js:4525 |
+| `nameMarkBuddyHold` | frontend/js/avatars.js:9558 |
+| `nameMarkBuddyHover` | frontend/js/avatars.js:7178 |
+| `nameMarkBuddyHoverReaction` | frontend/js/avatars.js:10285 |
+| `nameMarkBuddyIndexReset` | frontend/js/avatars.js:4640 |
+| `nameMarkBuddyIndexResized` | frontend/js/avatars.js:4649 |
+| `nameMarkBuddyInsideCard` | frontend/js/avatars.js:4837 |
+| `nameMarkBuddyJoy` | frontend/js/avatars.js:9523 |
+| `nameMarkBuddyKeepFrame` | frontend/js/avatars.js:9064 |
+| `nameMarkBuddyKeepSpots` | frontend/js/avatars.js:5122 |
+| `nameMarkBuddyKeepUp` | frontend/js/avatars.js:5867 |
+| `nameMarkBuddyLandNear` | frontend/js/avatars.js:7152 |
+| `nameMarkBuddyLean` | frontend/js/avatars.js:10548 |
+| `nameMarkBuddyLeanSide` | frontend/js/avatars.js:10543 |
+| `nameMarkBuddyLedges` | frontend/js/avatars.js:4084 |
+| `nameMarkBuddyLegsNow` | frontend/js/avatars.js:6448 |
+| `nameMarkBuddyLieDown` | frontend/js/avatars.js:9043 |
+| `nameMarkBuddyLieRoom` | frontend/js/avatars.js:8823 |
+| `nameMarkBuddyLimbs` | frontend/js/avatars.js:6770 |
+| `nameMarkBuddyLockSync` | frontend/js/avatars.js:7619 |
+| `nameMarkBuddyLoud` | frontend/js/avatars.js:10128 |
+| `nameMarkBuddyMade` | frontend/js/avatars.js:3077 |
+| `nameMarkBuddyMeasureOnce` | frontend/js/avatars.js:4238 |
+| `nameMarkBuddyMenuOpen` | frontend/js/avatars.js:7939 |
+| `nameMarkBuddyMind` | frontend/js/avatars.js:8219 |
+| `nameMarkBuddyMotion` | frontend/js/avatars.js:3904 |
+| `nameMarkBuddyMotionApply` | frontend/js/avatars.js:3938 |
+| `nameMarkBuddyMoveTo` | frontend/js/avatars.js:6453 |
+| `nameMarkBuddyNameProps` | frontend/js/avatars.js:10719 |
+| `nameMarkBuddyNapMs` | frontend/js/avatars.js:5909 |
+| `nameMarkBuddyNear` | frontend/js/avatars.js:4125 |
+| `nameMarkBuddyNextSpot` | frontend/js/avatars.js:8127 |
+| `nameMarkBuddyNoTravel` | frontend/js/avatars.js:3957 |
+| `nameMarkBuddyNoteOpen` | frontend/js/avatars.js:9762 |
+| `nameMarkBuddyNoteOpened` | frontend/js/avatars.js:9753 |
+| `nameMarkBuddyNotice` | frontend/js/avatars.js:10469 |
+| `nameMarkBuddyNudge` | frontend/js/avatars.js:11597 |
+| `nameMarkBuddyObstacles` | frontend/js/avatars.js:4094 |
+| `nameMarkBuddyOnBoard` | frontend/js/avatars.js:6432 |
+| `nameMarkBuddyOrigin` | frontend/js/avatars.js:4481 |
+| `nameMarkBuddyOverCanvas` | frontend/js/avatars.js:4826 |
+| `nameMarkBuddyOverhang` | frontend/js/avatars.js:5521 |
+| `nameMarkBuddyPainted` | frontend/js/avatars.js:4718 |
+| `nameMarkBuddyPanelMoving` | frontend/js/avatars.js:6003 |
+| `nameMarkBuddyPerchGone` | frontend/js/avatars.js:7876 |
+| `nameMarkBuddyPerchShown` | frontend/js/avatars.js:4076 |
+| `nameMarkBuddyPerches` | frontend/js/avatars.js:4913 |
+| `nameMarkBuddyPet` | frontend/js/avatars.js:7200 |
+| `nameMarkBuddyPickVariant` | frontend/js/avatars.js:8843 |
+| `nameMarkBuddyPointer` | frontend/js/avatars.js:10803 |
+| `nameMarkBuddyPoof` | frontend/js/avatars.js:7435 |
+| `nameMarkBuddyPopupEls` | frontend/js/avatars.js:4305 |
+| `nameMarkBuddyPopups` | frontend/js/avatars.js:4291 |
+| `nameMarkBuddyPout` | frontend/js/avatars.js:10275 |
+| `nameMarkBuddyPrewarm` | frontend/js/avatars.js:9545 |
+| `nameMarkBuddyPropGaps` | frontend/js/avatars.js:6078 |
+| `nameMarkBuddyPut` | frontend/js/avatars.js:5343 |
+| `nameMarkBuddyQueuePlace` | frontend/js/avatars.js:7928 |
+| `nameMarkBuddyQuietEnter` | frontend/js/avatars.js:8588 |
+| `nameMarkBuddyQuietWay` | frontend/js/avatars.js:8584 |
+| `nameMarkBuddyReact` | frontend/js/avatars.js:9636 |
+| `nameMarkBuddyRefit` | frontend/js/avatars.js:8627 |
+| `nameMarkBuddyRefitClear` | frontend/js/avatars.js:8662 |
+| `nameMarkBuddyRelease` | frontend/js/avatars.js:9102 |
+| `nameMarkBuddyReleaseVelocity` | frontend/js/avatars.js:7110 |
+| `nameMarkBuddyResetSize` | frontend/js/avatars.js:4451 |
+| `nameMarkBuddyRestore` | frontend/js/avatars.js:5169 |
+| `nameMarkBuddyRide` | frontend/js/avatars.js:5378 |
+| `nameMarkBuddyRideBox` | frontend/js/avatars.js:5462 |
+| `nameMarkBuddyRideClip` | frontend/js/avatars.js:5449 |
+| `nameMarkBuddyRideFrames` | frontend/js/avatars.js:5435 |
+| `nameMarkBuddyRoom` | frontend/js/avatars.js:10831 |
+| `nameMarkBuddyRoomSoon` | frontend/js/avatars.js:10821 |
+| `nameMarkBuddyRoute` | frontend/js/avatars.js:6710 |
+| `nameMarkBuddyRubbed` | frontend/js/avatars.js:7245 |
+| `nameMarkBuddyScaleSaved` | frontend/js/avatars.js:4422 |
+| `nameMarkBuddyScaled` | frontend/js/avatars.js:4485 |
+| `nameMarkBuddyScene` | frontend/js/avatars.js:8894 |
+| `nameMarkBuddySchedule` | frontend/js/avatars.js:9120 |
+| `nameMarkBuddyScrollAgo` | frontend/js/avatars.js:10132 |
+| `nameMarkBuddyScroller` | frontend/js/avatars.js:5553 |
+| `nameMarkBuddyScrollsWith` | frontend/js/avatars.js:5682 |
+| `nameMarkBuddySeed` | frontend/js/avatars.js:3030 |
+| `nameMarkBuddySeen` | frontend/js/avatars.js:5541 |
+| `nameMarkBuddySelector` | frontend/js/avatars.js:5132 |
+| `nameMarkBuddySenses` | frontend/js/avatars.js:9786 |
+| `nameMarkBuddySetSize` | frontend/js/avatars.js:4431 |
+| `nameMarkBuddySettle` | frontend/js/avatars.js:8304 |
+| `nameMarkBuddySettleIn` | frontend/js/avatars.js:9224 |
+| `nameMarkBuddySettleKind` | frontend/js/avatars.js:9218 |
+| `nameMarkBuddyShape` | frontend/js/avatars.js:4492 |
+| `nameMarkBuddyShapeAt1` | frontend/js/avatars.js:4495 |
+| `nameMarkBuddyShown` | frontend/js/avatars.js:4062 |
+| `nameMarkBuddyShowy` | frontend/js/avatars.js:8577 |
+| `nameMarkBuddyShy` | frontend/js/avatars.js:10860 |
+| `nameMarkBuddySizeSelect` | frontend/js/avatars.js:4460 |
+| `nameMarkBuddySound` | frontend/js/avatars.js:10729 |
+| `nameMarkBuddySpellFactor` | frontend/js/avatars.js:3372 |
+| `nameMarkBuddySpellMs` | frontend/js/avatars.js:3380 |
+| `nameMarkBuddySpotFor` | frontend/js/avatars.js:5154 |
+| `nameMarkBuddySpots` | frontend/js/avatars.js:5113 |
+| `nameMarkBuddySquash` | frontend/js/avatars.js:7071 |
+| `nameMarkBuddyStances` | frontend/js/avatars.js:4895 |
+| `nameMarkBuddyState` | frontend/js/avatars.js:9174 |
+| `nameMarkBuddyStateOf` | frontend/js/avatars.js:9167 |
+| `nameMarkBuddyStepAside` | frontend/js/avatars.js:5217 |
+| `nameMarkBuddyStill` | frontend/js/avatars.js:3954 |
+| `nameMarkBuddyStillGood` | frontend/js/avatars.js:7743 |
+| `nameMarkBuddyStir` | frontend/js/avatars.js:10408 |
+| `nameMarkBuddyStreak` | frontend/js/avatars.js:9718 |
+| `nameMarkBuddyStride` | frontend/js/avatars.js:7057 |
+| `nameMarkBuddyStrokes` | frontend/js/avatars.js:7218 |
+| `nameMarkBuddySupportSoon` | frontend/js/avatars.js:7579 |
+| `nameMarkBuddySupported` | frontend/js/avatars.js:7529 |
+| `nameMarkBuddySurfaceWalk` | frontend/js/avatars.js:4662 |
+| `nameMarkBuddySway` | frontend/js/avatars.js:5358 |
+| `nameMarkBuddyTab` | frontend/js/avatars.js:4054 |
+| `nameMarkBuddyTabChanged` | frontend/js/avatars.js:8055 |
+| `nameMarkBuddyTabSide` | frontend/js/avatars.js:8117 |
+| `nameMarkBuddyTakeSurfaces` | frontend/js/avatars.js:4257 |
+| `nameMarkBuddyTempo` | frontend/js/avatars.js:6108 |
+| `nameMarkBuddyTextBoxes` | frontend/js/avatars.js:4604 |
+| `nameMarkBuddyTick` | frontend/js/avatars.js:9344 |
+| `nameMarkBuddyTilt` | frontend/js/avatars.js:9001 |
+| `nameMarkBuddyToggles` | frontend/js/avatars.js:3462 |
+| `nameMarkBuddyTraits` | frontend/js/avatars.js:9151 |
+| `nameMarkBuddyTravel` | frontend/js/avatars.js:6819 |
+| `nameMarkBuddyTypingFar` | frontend/js/avatars.js:4385 |
+| `nameMarkBuddyTypingKey` | frontend/js/avatars.js:4381 |
+| `nameMarkBuddyVary` | frontend/js/avatars.js:8864 |
+| `nameMarkBuddyViewChanged` | frontend/js/avatars.js:8014 |
+| `nameMarkBuddyWake` | frontend/js/avatars.js:10368 |
+| `nameMarkBuddyWalkEnter` | frontend/js/avatars.js:8203 |
+| `nameMarkBuddyWalkIn` | frontend/js/avatars.js:8605 |
+| `nameMarkBuddyWander` | frontend/js/avatars.js:10306 |
+| `nameMarkBuddyWarmUp` | frontend/js/avatars.js:4217 |
+| `nameMarkBuddyWarmthAt` | frontend/js/avatars.js:10076 |
+| `nameMarkBuddyWatch` | frontend/js/avatars.js:6283 |
+| `nameMarkBuddyWay` | frontend/js/avatars.js:6807 |
+| `nameMarkBuddyWordsUnder` | frontend/js/avatars.js:4860 |
+| `nameMarkBuddyWork` | frontend/js/avatars.js:9927 |
+| `nameMarkBuddyWorkFor` | frontend/js/avatars.js:9923 |
+| `nameMarkBuddyWorld` | frontend/js/avatars.js:7129 |
+| `nameMarkBuddyYoursObstacles` | frontend/js/avatars.js:5253 |
 | `nameMarkCompose` | frontend/js/avatars.js:1323 |
-| `nameMarkFigure` | frontend/js/avatars.js:4039 |
+| `nameMarkFigure` | frontend/js/avatars.js:4041 |
 | `nameMarkGenerated` | frontend/js/avatars.js:1493 |
-| `nameMarkIdleAct` | frontend/js/avatars.js:2914 |
-| `nameMarkIdleQuiet` | frontend/js/avatars.js:2896 |
-| `nameMarkIdleTick` | frontend/js/avatars.js:2899 |
-| `nameMarkIdleWake` | frontend/js/avatars.js:2887 |
+| `nameMarkIdleAct` | frontend/js/avatars.js:2916 |
+| `nameMarkIdleQuiet` | frontend/js/avatars.js:2898 |
+| `nameMarkIdleTick` | frontend/js/avatars.js:2901 |
+| `nameMarkIdleWake` | frontend/js/avatars.js:2889 |
 | `nameMarkKeyboard` | frontend/js/avatars.js:1166 |
 | `nameMarkLean` | frontend/js/avatars.js:956 |
-| `nameMarkLine` | frontend/js/avatars.js:2813 |
-| `nameMarkLive` | frontend/js/avatars.js:2826 |
+| `nameMarkLine` | frontend/js/avatars.js:2815 |
+| `nameMarkLive` | frontend/js/avatars.js:2828 |
 | `nameMarkLookLean` | frontend/js/avatars.js:399 |
-| `nameMarkMotionStill` | frontend/js/avatars.js:2892 |
+| `nameMarkMotionStill` | frontend/js/avatars.js:2894 |
 | `nameMarkNextSerial` | frontend/js/avatars.js:1117 |
 | `nameMarkOwnFor` | frontend/js/avatars.js:359 |
 | `nameMarkRasterise` | frontend/js/avatars.js:1342 |
-| `nameMarkReact` | frontend/js/avatars.js:2834 |
-| `nameMarkSay` | frontend/js/avatars.js:2847 |
-| `nameMarkShade` | frontend/js/avatars.js:3959 |
+| `nameMarkReact` | frontend/js/avatars.js:2836 |
+| `nameMarkSay` | frontend/js/avatars.js:2849 |
+| `nameMarkShade` | frontend/js/avatars.js:3961 |
 | `nameMarkSlot` | frontend/js/avatars.js:315 |
 | `nameMarkStyleClean` | frontend/js/avatars.js:333 |
-| `nameMarkSushi` | frontend/js/avatars.js:2650 |
+| `nameMarkSushi` | frontend/js/avatars.js:2652 |
 | `nameMarkTitle` | frontend/js/avatars.js:1066 |
 | `nameMarkWarmOwn` | frontend/js/avatars.js:1513 |
 | `nameMood` | frontend/js/avatars.js:404 |
-| `nmHex` | frontend/js/avatars.js:1749 |
-| `nmLineFor` | frontend/js/avatars.js:1762 |
-| `nmLuma` | frontend/js/avatars.js:1766 |
-| `nmMix` | frontend/js/avatars.js:1753 |
-| `nmbArmKeys` | frontend/js/avatars.js:6752 |
-| `nmbCalmLoops` | frontend/js/avatars.js:7682 |
-| `nmbTick` | frontend/js/avatars.js:7724 |
-| `nmbTickArm` | frontend/js/avatars.js:7703 |
+| `nmHex` | frontend/js/avatars.js:1751 |
+| `nmLineFor` | frontend/js/avatars.js:1764 |
+| `nmLuma` | frontend/js/avatars.js:1768 |
+| `nmMix` | frontend/js/avatars.js:1755 |
+| `nmbArmKeys` | frontend/js/avatars.js:6754 |
+| `nmbCalmLoops` | frontend/js/avatars.js:7684 |
+| `nmbTick` | frontend/js/avatars.js:7726 |
+| `nmbTickArm` | frontend/js/avatars.js:7705 |
 | `ownNameMarkStyle` | frontend/js/avatars.js:355 |
-| `placeNameMarkBuddy` | frontend/js/avatars.js:7506 |
-| `queueNameMarkBuddyCheck` | frontend/js/avatars.js:7896 |
+| `placeNameMarkBuddy` | frontend/js/avatars.js:7508 |
+| `queueNameMarkBuddyCheck` | frontend/js/avatars.js:7898 |
 | `registerCharacter` | frontend/js/avatars.js:1246 |
 | `setOwnNameMarkStyle` | frontend/js/avatars.js:322 |
-| `syncNameMarkBuddy` | frontend/js/avatars.js:11606 |
+| `syncNameMarkBuddy` | frontend/js/avatars.js:11608 |
 | `watchNameMark` | frontend/js/avatars.js:1133 |
 
 ### frontend/js/batch-space.js (7)
@@ -14457,11 +14457,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A chip's x: a round target inset evenly (INBOX 403) | frontend/css/08-consistency.css:4776 |
 | A dialog's head: title, its '?', icon-only actions, Close last | frontend/css/08-consistency.css:5644 |
 | A diff of two versions of the same text (DOCUMENTS_PLAN Phase 5 items 2, 3) | frontend/css/09-editor.css:539 |
-| A member of a group selection shows that it is selected, not how to | frontend/css/library-lazy.css:7846 |
+| A member of a group selection shows that it is selected, not how to | frontend/css/library-lazy.css:7848 |
 | A note card's text leads; its metadata steps back (INBOX 505) | frontend/css/08-consistency.css:6633 |
 | A note's buttons stay while its own menu is open (INBOX 679) | frontend/css/08-consistency.css:7164 |
 | A note's time: the same corner on every card | frontend/css/08-consistency.css:5030 |
-| A notification's two controls are a column of their own (INBOX 874) | frontend/css/06-timeline-dialogs.css:3400 |
+| A notification's two controls are a column of their own (INBOX 874) | frontend/css/06-timeline-dialogs.css:3402 |
 | A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/08-consistency.css:7397 |
 | A row is a pointer target (INBOX 719) | frontend/css/08-consistency.css:7307 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2864 |
@@ -14469,8 +14469,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Atlas, the app's guide (INBOX 224) | frontend/css/08-consistency.css:1902 |
 | Atlas, the assistant's own character (atlas.js) | frontend/css/characters-lazy.css:1844 |
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/07-whiteboard-misc.css:5120 |
-| BREADCRUMBS: WHERE THE CARET IS | frontend/css/05-sidebars-themes.css:5758 |
-| Boards, 2026-10-10 (boardmap-1010): lazy with the board, off the boot | frontend/css/library-lazy.css:6959 |
+| BREADCRUMBS: WHERE THE CARET IS | frontend/css/05-sidebars-themes.css:5760 |
+| Boards, 2026-10-10 (boardmap-1010): lazy with the board, off the boot | frontend/css/library-lazy.css:6961 |
 | Capture: the add tools as a quiet toolbar (INBOX 395) | frontend/css/08-consistency.css:4719 |
 | Capture: the two labelled rows under the note box | frontend/css/07-whiteboard-misc.css:2085 |
 | Capture: three families, three rows | frontend/css/07-whiteboard-misc.css:4164 |
@@ -14564,7 +14564,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Text on accent-coloured surfaces (roadmap §7: colour contrast was listed as | frontend/css/05-sidebars-themes.css:3948 |
 | The Activity popup (the Tasks popup) | frontend/css/popup-anatomy-lazy.css:115 |
 | The Ask tab's records speak in the Notes list's voice (INBOX 510) | frontend/css/08-consistency.css:6719 |
-| The Library's hover tick says what it is (INBOX 722) | frontend/css/library-lazy.css:6931 |
+| The Library's hover tick says what it is (INBOX 722) | frontend/css/library-lazy.css:6933 |
 | The OCR workspace tool row (INBOX 717). Here rather than in the boot | frontend/css/library-lazy.css:6432 |
 | The bordered card | frontend/css/popup-anatomy-lazy.css:59 |
 | The chat header stays one line (INBOX 91) | frontend/css/08-consistency.css:2347 |
@@ -14584,7 +14584,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | The reference's glass, the parts that keep the words readable | frontend/css/popup-anatomy-lazy.css:161 |
 | The second level: `.tabs-line` (INBOX 522) | frontend/css/05-sidebars-themes.css:3988 |
 | The surface model pickers on a phone | frontend/css/10-responsive.css:2357 |
-| The target floor (audit 1031 class 28): WCAG 2.5.8's 24 px. Each control | frontend/css/08-consistency.css:7630 |
+| The target floor (audit 1031 class 28): WCAG 2.5.8's 24 px. Each control | frontend/css/08-consistency.css:7631 |
 | The thumb bar (DESIGN.md's recipe index: a bar of actions above the | frontend/css/09-editor.css:673 |
 | The two dialogs reported as off the modal recipe | frontend/css/08-consistency.css:1562 |
 | The two rows that still wrapped at 1024 | frontend/css/08-consistency.css:1428 |
@@ -14596,8 +14596,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Timeline: the table view (TIMELINE_PLAN.md Phase 2) | frontend/css/06-timeline-dialogs.css:392 |
 | Trace mode on the graph (§41) | frontend/css/07-whiteboard-misc.css:1384 |
 | Two floating buttons that sit over content: opaque, readable hover | frontend/css/08-consistency.css:4920 |
-| WCAG 2.5.8 target size | frontend/css/06-timeline-dialogs.css:3193 |
-| WHITEBOARD TAB | frontend/css/06-timeline-dialogs.css:2385 |
+| WCAG 2.5.8 target size | frontend/css/06-timeline-dialogs.css:3195 |
+| WHITEBOARD TAB | frontend/css/06-timeline-dialogs.css:2387 |
 | Wave B: threads, inline actions, templates | frontend/css/02-chat-graph.css:409 |
 | Wave E: graph view | frontend/css/02-chat-graph.css:943 |
 | Wave F: command palette | frontend/css/02-chat-graph.css:1417 |
@@ -14636,7 +14636,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a help popover opens over the surface that asked for it (INBOX 205) | frontend/css/08-consistency.css:2649 |
 | a label that lost its capitals keeps its rank | frontend/css/08-consistency.css:4510 |
 | a list of rows reads as a list | frontend/css/07-whiteboard-misc.css:3710 |
-| a map line's end grips and the topic shapes (K31) | frontend/css/library-lazy.css:10257 |
+| a map line's end grips and the topic shapes (K31) | frontend/css/library-lazy.css:10259 |
 | a map's levels and a solid fill (MINDMAP_PLAN §14, decisions 38, 39) | frontend/css/library-lazy.css:5988 |
 | a menu is one column: rows, section labels and icons (INBOX 403) | frontend/css/08-consistency.css:5279 |
 | a model per feature (Settings, Models) | frontend/css/01-forms-settings.css:5627 |
@@ -14658,12 +14658,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | activity heatmap + tag cloud widgets | frontend/css/03-dashboard-widgets.css:1899 |
 | activity log | frontend/css/01-forms-settings.css:2820 |
 | activity, as a timeline rather than as cards | frontend/css/library-lazy.css:5727 |
-| an embedded document, drawn as a card (INBOX 421 b) | frontend/css/05-sidebars-themes.css:5853 |
-| and inside a small phone | frontend/css/05-sidebars-themes.css:5647 |
+| an embedded document, drawn as a card (INBOX 421 b) | frontend/css/05-sidebars-themes.css:5855 |
+| and inside a small phone | frontend/css/05-sidebars-themes.css:5649 |
 | appearance settings: grouped, scannable rows | frontend/css/04-chat-dock-appearance.css:1990 |
-| assistant message layout | frontend/css/05-sidebars-themes.css:4292 |
+| assistant message layout | frontend/css/05-sidebars-themes.css:4294 |
 | attaching notes to a chat message | frontend/css/04-chat-dock-appearance.css:2878 |
-| audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:11192 |
+| audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:11194 |
 | back / forward through pages | frontend/css/00-tokens-shell.css:4128 |
 | back-to-top button | frontend/css/04-chat-dock-appearance.css:2698 |
 | band 2 (820 to 1200): the tabs keep their names, set small | frontend/css/10-responsive.css:85 |
@@ -14675,7 +14675,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | band 4: below 600, the phone | frontend/css/07-whiteboard-misc.css:8430 |
 | band 4: five columns, and the fifth is a sheet | frontend/css/10-responsive.css:703 |
 | band 4: the settings sheet's head may wrap, but not be squashed | frontend/css/10-responsive.css:1064 |
-| board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:12897 |
+| board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:12899 |
 | boot splash | frontend/css/00-tokens-shell.css:4150 |
 | callouts ("specialised boxes and frames") | frontend/css/05-sidebars-themes.css:1248 |
 | category rename / delete | frontend/css/04-chat-dock-appearance.css:2766 |
@@ -14697,7 +14697,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | document formatting toolbar | frontend/css/05-sidebars-themes.css:1994 |
 | documents tab | frontend/css/library-lazy.css:992 |
 | documents: outline, live stats, and where the file actually is | frontend/css/05-sidebars-themes.css:2841 |
-| documents: the comments panel (DOCUMENTS_PLAN Phase 5 item 1) | frontend/css/library-lazy.css:11297 |
+| documents: the comments panel (DOCUMENTS_PLAN Phase 5 item 1) | frontend/css/library-lazy.css:11299 |
 | drag to delete (INBOX 660) | frontend/css/library-lazy.css:6045 |
 | duplicate tidy-up | frontend/css/05-sidebars-themes.css:1740 |
 | editing a question in place | frontend/css/05-sidebars-themes.css:313 |
@@ -14743,17 +14743,17 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | motion: a note's hover card fades in (INBOX 1462) | frontend/css/graph-lazy.css:449 |
 | motion: a page arrives (INBOX 459 (2), 580) | frontend/css/08-consistency.css:6371 |
 | motion: a panel or bar that a click shows fades in (INBOX 1565) | frontend/css/ui-reveal-lazy.css:8 |
-| motion: a plus becomes a minus (INBOX 1506 B; the vocabulary is in | frontend/css/library-lazy.css:10810 |
+| motion: a plus becomes a minus (INBOX 1506 B; the vocabulary is in | frontend/css/library-lazy.css:10812 |
 | motion: a popup arrives, and leaves the way it came (INBOX 580, 2026-10-05) | frontend/css/08-consistency.css:6482 |
 | motion: a sidebar's contents arrive from its edge (INBOX 459 (2)) | frontend/css/08-consistency.css:6301 |
-| motion: an Insert menu's chevron turns open, as a select's does | frontend/css/library-lazy.css:10805 |
+| motion: an Insert menu's chevron turns open, as a select's does | frontend/css/library-lazy.css:10807 |
 | motion: one sliding indicator for every strip (INBOX 459 (2), 2026-10-05) | frontend/css/08-consistency.css:6121 |
 | motion: one vocabulary for what opens and folds (INBOX 1506 B) | frontend/css/08-consistency.css:6529 |
 | motion: the floating panels join the menu's recipe (INBOX 1415) | frontend/css/10-responsive.css:380 |
 | motion: the opening curtain lifts (INBOX 577) | frontend/css/08-consistency.css:6551 |
-| moved from 07-whiteboard-misc.css (L-world-class-71): the OCR workspace's own rules, in their old order. Every selector names | frontend/css/library-lazy.css:12016 |
-| moved from 07-whiteboard-misc.css (boot CSS cap, 2026-10-17): the OCR workspace's own rules, whose selectors name only ocr-* classes and ids that no boot rule | frontend/css/library-lazy.css:9199 |
-| moved from 07-whiteboard-misc.css (canvasui, the boot CSS budget): board-only rules whose class names no boot file draws and no later boot rule competes with, in their old order | frontend/css/library-lazy.css:7655 |
+| moved from 07-whiteboard-misc.css (L-world-class-71): the OCR workspace's own rules, in their old order. Every selector names | frontend/css/library-lazy.css:12018 |
+| moved from 07-whiteboard-misc.css (boot CSS cap, 2026-10-17): the OCR workspace's own rules, whose selectors name only ocr-* classes and ids that no boot rule | frontend/css/library-lazy.css:9201 |
+| moved from 07-whiteboard-misc.css (canvasui, the boot CSS budget): board-only rules whose class names no boot file draws and no later boot rule competes with, in their old order | frontend/css/library-lazy.css:7657 |
 | moved from the boot sheets (Brief 101a, room under the boot CSS cap): rules whose selectors name only the Library | frontend/css/library-lazy.css:2108 |
 | moved from the boot sheets (L308): document rules no later boot or lazy rule competes with at equal | frontend/css/library-lazy.css:58 |
 | moved from the boot sheets (the boot CSS budget, test_boot_budget.py): rules only the Library | frontend/css/library-lazy.css:3177 |
@@ -14769,7 +14769,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | one line of facts: a note's meta row | frontend/css/08-consistency.css:2802 |
 | one popup, three tiers (INBOX 456, DESIGN.md "A popup window or panel") | frontend/css/08-consistency.css:5848 |
 | one size for every dropdown | frontend/css/01-forms-settings.css:4872 |
-| one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2173 |
+| one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2175 |
 | one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:4306 |
 | optional extras (Settings) | frontend/css/00-tokens-shell.css:1709 |
 | page margins (Appearance > Page Margins) | frontend/css/07-whiteboard-misc.css:2002 |
@@ -14800,7 +14800,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | space switcher (top bar) | frontend/css/07-whiteboard-misc.css:1681 |
 | spacious density (third option alongside comfortable/compact) | frontend/css/04-chat-dock-appearance.css:1988 |
 | status and foot | frontend/css/sketch-pad.css:519 |
-| sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:12761 |
+| sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:12763 |
 | tab navigation (Wave A; pill style inside the top bar in Wave L) | frontend/css/00-tokens-shell.css:3553 |
 | text inputs (§36B) | frontend/css/01-forms-settings.css:225 |
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:842 |
@@ -14812,7 +14812,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the Ask box reads as one composer | frontend/css/07-whiteboard-misc.css:2376 |
 | the Connections dialog (REDESIGN.md §R7.3) | frontend/css/connections-lazy.css:4 |
 | the Dashboard's dock on a phone (INBOX 436) | frontend/css/10-responsive.css:2595 |
-| the Documents dock is one row on a phone (audit 1102 DX13) | frontend/css/library-lazy.css:11126 |
+| the Documents dock is one row on a phone (audit 1102 DX13) | frontend/css/library-lazy.css:11128 |
 | the Documents editor on a phone (INBOX 430) | frontend/css/10-responsive.css:2418 |
 | the Documents editor on a small laptop (INBOX 430's re-scope) | frontend/css/10-responsive.css:2521 |
 | the Graph dock's second row, and the nine pixels that cause it | frontend/css/08-consistency.css:2454 |
@@ -14823,7 +14823,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the Library's Activity rows (library.js, `library-${item.kind}`) | frontend/css/library-lazy.css:5723 |
 | the Library, de-vibecoded (the owner: "devibecode all the ui") | frontend/css/08-consistency.css:3029 |
 | the Library, second pass: cards in reading order, one anatomy | frontend/css/library-lazy.css:2411 |
-| the OCR rail's own switch | frontend/css/library-lazy.css:12367 |
+| the OCR rail's own switch | frontend/css/library-lazy.css:12369 |
 | the Shape libraries dialog (WHITEBOARD_PLAN, "More shapes") | frontend/css/board-lazy.css:44 |
 | the Skills dropdown | frontend/css/04-chat-dock-appearance.css:1168 |
 | the Skills tab, moved from 07-whiteboard-misc.css and 08-consistency.css (L-world-class-232): the | frontend/css/library-lazy.css:708 |
@@ -14842,9 +14842,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the bar: colours, size and style, the sheet | frontend/css/sketch-pad.css:114 |
 | the block bar (INBOX 421 b) | frontend/css/09-editor.css:908 |
 | the board panel, sorted into the questions it answers | frontend/css/07-whiteboard-misc.css:4336 |
-| the board picker's face on a phone (polish5-1031) | frontend/css/library-lazy.css:10701 |
+| the board picker's face on a phone (polish5-1031) | frontend/css/library-lazy.css:10703 |
 | the board's bar takes the floor of the whole touch band, not just 600 | frontend/css/10-responsive.css:2272 |
-| the board's context bar, wrapped (`wbUpdateSelectionBar`) | frontend/css/library-lazy.css:9900 |
+| the board's context bar, wrapped (`wbUpdateSelectionBar`) | frontend/css/library-lazy.css:9902 |
 | the boot splash: one progress indicator, not two | frontend/css/08-consistency.css:4433 |
 | the bottom docks | frontend/css/07-whiteboard-misc.css:8127 |
 | the chat dock follows its own width (INBOX 694) | frontend/css/10-responsive.css:2694 |
@@ -14853,12 +14853,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the chat toolbar, grouped (§36B) | frontend/css/06-timeline-dialogs.css:1528 |
 | the citation peek (INBOX 80) | frontend/css/02-chat-graph.css:3833 |
 | the code editor: gutter + monospace | frontend/css/library-lazy.css:1136 |
-| the code panel, one compact header and a padded body (the owner, | frontend/css/library-lazy.css:7587 |
+| the code panel, one compact header and a padded body (the owner, | frontend/css/library-lazy.css:7589 |
 | the composer dock (asked for directly) | frontend/css/04-chat-dock-appearance.css:894 |
 | the composer, as one surface | frontend/css/04-chat-dock-appearance.css:5171 |
 | the connections rail (WORLD_CLASS_PLAN D2; `renderNotesRail`) | frontend/css/04-chat-dock-appearance.css:299 |
 | the context bar (WHITEBOARD_PLAN.md Phase 2, decision 2) | frontend/css/07-whiteboard-misc.css:5809 |
-| the context bar's folded groups (`wbFoldContextBar`) | frontend/css/library-lazy.css:9933 |
+| the context bar's folded groups (`wbFoldContextBar`) | frontend/css/library-lazy.css:9935 |
 | the dashboard and the labels, de-vibecoded | frontend/css/08-consistency.css:3154 |
 | the dashboard's greeting banner, on a phone | frontend/css/07-whiteboard-misc.css:8845 |
 | the dashboard's quick actions stop wrapping | frontend/css/07-whiteboard-misc.css:8823 |
@@ -14868,17 +14868,17 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the dock (UI_MODERNISATION_PLAN.md Phase 8) | frontend/css/07-whiteboard-misc.css:7611 |
 | the dock above the editor | frontend/css/04-chat-dock-appearance.css:4197 |
 | the dock row below 1100 | frontend/css/07-whiteboard-misc.css:8226 |
-| the document editor's instruments | frontend/css/05-sidebars-themes.css:4526 |
-| the document history, side by side (DOCUMENTS 24 row 4, Brief 76) | frontend/css/library-lazy.css:7406 |
+| the document editor's instruments | frontend/css/05-sidebars-themes.css:4528 |
+| the document history, side by side (DOCUMENTS 24 row 4, Brief 76) | frontend/css/library-lazy.css:7408 |
 | the document toolbar's two folds | frontend/css/07-whiteboard-misc.css:4547 |
 | the documents editor | frontend/css/library-lazy.css:5815 |
 | the documents sidebar's vertical budget (§41) | frontend/css/07-whiteboard-misc.css:1484 |
-| the documents sidebar, redrawn as one tree (the owner, 2026-10-10: | frontend/css/library-lazy.css:7459 |
+| the documents sidebar, redrawn as one tree (the owner, 2026-10-10: | frontend/css/library-lazy.css:7461 |
 | the export dialog (WHITEBOARD_PLAN.md Phase 3, decision 4) | frontend/css/board-lazy.css:6 |
 | the faded notes card (WORLD_CLASS_PLAN 15, I4) | frontend/css/03-dashboard-widgets.css:4530 |
 | the field: the glyph inside, Stop only while something is loading | frontend/css/03-dashboard-widgets.css:1061 |
 | the file picker, in the app's own clothes | frontend/css/08-consistency.css:5502 |
-| the file type picker (INBOX 1482) | frontend/css/library-lazy.css:10742 |
+| the file type picker (INBOX 1482) | frontend/css/library-lazy.css:10744 |
 | the first steps (first-run.js; the head row, the fold and the bar are | frontend/css/05-sidebars-themes.css:3762 |
 | the flat looks carry no glow on a button | frontend/css/08-consistency.css:3886 |
 | the flat looks: a selected tab is a place, not an action | frontend/css/08-consistency.css:3011 |
@@ -14899,8 +14899,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:4859 |
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:5498 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:7297 |
-| the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:12401 |
-| the node radial, moved from 07-whiteboard-misc.css (L-world-class-364): it draws only on a map, which arrives | frontend/css/library-lazy.css:12398 |
+| the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:12403 |
+| the node radial, moved from 07-whiteboard-misc.css (L-world-class-364): it draws only on a map, which arrives | frontend/css/library-lazy.css:12400 |
 | the note card's metadata, ordered (§36B) | frontend/css/06-timeline-dialogs.css:1578 |
 | the notifications centre (§36E) | frontend/css/06-timeline-dialogs.css:1737 |
 | the one control in a dock that was not the dock's height | frontend/css/10-responsive.css:455 |
@@ -14914,7 +14914,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the page scrollers scroll on the compositor | frontend/css/08-consistency.css:4464 |
 | the page shell (§35L) | frontend/css/00-tokens-shell.css:3638 |
 | the palette on a touch screen (INBOX 464) | frontend/css/10-responsive.css:2680 |
-| the phone header fits inside the phone | frontend/css/05-sidebars-themes.css:5616 |
+| the phone header fits inside the phone | frontend/css/05-sidebars-themes.css:5618 |
 | the picker itself | frontend/css/05-sidebars-themes.css:3643 |
 | the primary action floats, where a dock has one | frontend/css/07-whiteboard-misc.css:8717 |
 | the quick-nav chord's guide | frontend/css/chord-guide-lazy.css:5 |
@@ -14938,12 +14938,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the strip's three doors (MINDMAP_PLAN.md §13b) | frontend/css/07-whiteboard-misc.css:7395 |
 | the strips that appear only when they apply | frontend/css/00-tokens-shell.css:1935 |
 | the structural blocks (INBOX 421 b) | frontend/css/05-sidebars-themes.css:1448 |
-| the suggestion menu, the dictionary, and the goal | frontend/css/05-sidebars-themes.css:4982 |
+| the suggestion menu, the dictionary, and the goal | frontend/css/05-sidebars-themes.css:4984 |
 | the switch's hit target (MODERNISATION_AUDIT.md Brief 8) | frontend/css/07-whiteboard-misc.css:6710 |
 | the tab strip is centred on the window, not on whatever is left of it | frontend/css/07-whiteboard-misc.css:6432 |
 | the timeline, de-vibecoded | frontend/css/08-consistency.css:3257 |
 | the tool rail (WHITEBOARD_PLAN.md Phase 1, decision 1) | frontend/css/07-whiteboard-misc.css:9020 |
-| the tools panel, sorted into what each group of icons does | frontend/css/06-timeline-dialogs.css:2770 |
+| the tools panel, sorted into what each group of icons does | frontend/css/06-timeline-dialogs.css:2772 |
 | the touch floor, for the two surfaces the dock rule cannot reach | frontend/css/03-dashboard-widgets.css:4494 |
 | the trace strip | frontend/css/04-chat-dock-appearance.css:1 |
 | the two radio-backed segmented bars | frontend/css/03-dashboard-widgets.css:3601 |
@@ -14981,10 +14981,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/02-chat-graph.css | 5313 |
 | frontend/css/03-dashboard-widgets.css | 4996 |
 | frontend/css/04-chat-dock-appearance.css | 6463 |
-| frontend/css/05-sidebars-themes.css | 6026 |
-| frontend/css/06-timeline-dialogs.css | 3674 |
+| frontend/css/05-sidebars-themes.css | 6029 |
+| frontend/css/06-timeline-dialogs.css | 3676 |
 | frontend/css/07-whiteboard-misc.css | 10238 |
-| frontend/css/08-consistency.css | 7656 |
+| frontend/css/08-consistency.css | 7657 |
 | frontend/css/09-editor.css | 993 |
 | frontend/css/10-responsive.css | 3173 |
 | frontend/css/agent-runs-lazy.css | 223 |
@@ -15026,7 +15026,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/inbox-lazy.css | 319 |
 | frontend/css/key-grid-lazy.css | 55 |
 | frontend/css/lan-lazy.css | 131 |
-| frontend/css/library-lazy.css | 12905 |
+| frontend/css/library-lazy.css | 12907 |
 | frontend/css/lightbox-lazy.css | 449 |
 | frontend/css/manual-lazy.css | 177 |
 | frontend/css/math-editor-lazy.css | 173 |
@@ -32052,7 +32052,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25509)
+## Tests (25514)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32591,7 +32591,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_screen_1107.py | 4 |
 | tests/test_companion_shaken_1107.py | 12 |
 | tests/test_companion_stacking.py | 4 |
-| tests/test_companion_state_1463.py | 5 |
+| tests/test_companion_state_1463.py | 6 |
 | tests/test_companion_taskbar_1107.py | 7 |
 | tests/test_companion_throw.py | 9 |
 | tests/test_companion_throw_fates.py | 17 |
@@ -32997,7 +32997,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_desk_away_log_1721.py | 3 |
 | tests/test_desk_card_fit_q34.py | 3 |
 | tests/test_desk_click_away_1689.py | 5 |
-| tests/test_desk_companion.py | 63 |
+| tests/test_desk_companion.py | 64 |
 | tests/test_desk_counts_63.py | 5 |
 | tests/test_desk_fit_set_size_1107.py | 2 |
 | tests/test_desk_handle_cursor_1107.py | 3 |
@@ -33694,6 +33694,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_icon_label_gap.py | 2 |
 | tests/test_icon_names.py | 2 |
 | tests/test_icon_only_buttons.py | 2 |
+| tests/test_icon_only_width_floor.py | 3 |
 | tests/test_icon_picker.py | 6 |
 | tests/test_icon_picker_aliases.py | 3 |
 | tests/test_icon_picker_kaomoji.py | 4 |
@@ -35861,12 +35862,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/DOCUMENTS_PLAN.md:1231 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4435 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4222 |
-| Needs hardware | docs/roadmap/LEDGER.md:171 |
+| Needs hardware | docs/roadmap/LEDGER.md:173 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:511 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:166 |
+| Owner calls | docs/roadmap/LEDGER.md:168 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4111 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4476 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
@@ -36049,7 +36050,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1850 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:200 |
+| Plan session briefs | docs/roadmap/LEDGER.md:202 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:653 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2589 |
@@ -36111,25 +36112,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:216 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:300 |
+| chat | docs/roadmap/LEDGER.md:218 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:302 |
 | documents | docs/roadmap/LEDGER.md:30 |
-| documents | docs/roadmap/LEDGER.md:240 |
+| documents | docs/roadmap/LEDGER.md:242 |
 | general | docs/roadmap/LEDGER.md:161 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:204 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:312 |
+| graph | docs/roadmap/LEDGER.md:206 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:314 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4239 |
 | mindmap | docs/roadmap/LEDGER.md:32 |
-| mindmap | docs/roadmap/LEDGER.md:252 |
+| mindmap | docs/roadmap/LEDGER.md:254 |
 | timeline | docs/roadmap/LEDGER.md:151 |
-| timeline | docs/roadmap/LEDGER.md:276 |
+| timeline | docs/roadmap/LEDGER.md:278 |
 | ui-modernisation | docs/roadmap/LEDGER.md:34 |
-| ui-modernisation | docs/roadmap/LEDGER.md:264 |
+| ui-modernisation | docs/roadmap/LEDGER.md:266 |
 | whiteboard | docs/roadmap/LEDGER.md:27 |
-| whiteboard | docs/roadmap/LEDGER.md:228 |
+| whiteboard | docs/roadmap/LEDGER.md:230 |
 | world-class | docs/roadmap/LEDGER.md:153 |
-| world-class | docs/roadmap/LEDGER.md:288 |
+| world-class | docs/roadmap/LEDGER.md:290 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2757 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2808 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2915 |

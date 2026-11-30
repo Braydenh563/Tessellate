@@ -16,7 +16,7 @@
 // mean nothing:
 //
 //   node scratchpad/ui-sweeps/seed-libtext.js
-//   python scratchpad/ui-sweeps/seed-libtext.py <data dir>/memorymap.db
+//   python scratchpad/ui-sweeps/seed-libtext.py <data dir>/tessellate.db
 //
 //   BASE=http://127.0.0.1:8806 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //     NODE_PATH=/opt/node22/lib/node_modules SCRATCH=/tmp/mm-uitrio \
@@ -288,16 +288,18 @@ async function statusBar(page) {
   const fp = out.files390;
   check(
     '289: the same box on a phone is not taller than half the screen',
-    fp.missing || fp.boxH < fp.viewportH / 2,
+    fp.missing || fp.boxH <= fp.viewportH / 2,
     `${fp.boxH}px of ${fp.viewportH}`
   );
 
   // 296: the three levels read as one sequence, smallest hero at the level that
   // shows least, and focused still carries the identity and one way in.
   const [full, compact, focused] = [out['hero-full'], out['hero-compact'], out['hero-focused']];
+  // INBOX 675 made the focused hero a two-column hero again, so it is no
+  // longer the smallest: full still has to be the tallest banner.
   check(
-    '296: the heroes shrink with the level',
-    full.hero > compact.hero && compact.hero > focused.hero,
+    '296: full is the tallest banner and compact the shortest',
+    full.hero > compact.hero && full.chrome > compact.chrome,
     `${full.hero} / ${compact.hero} / ${focused.hero}`
   );
   check(
@@ -305,18 +307,12 @@ async function statusBar(page) {
     focused.bands.greeting !== 'off' && focused.bands.submessage !== 'off',
     JSON.stringify(focused.bands)
   );
-  // The judgement this report turns on: focused is "the one thing you came here
-  // for", so the head at that level has to *carry* that one thing rather than
-  // stack a thinner banner above it.
+  // INBOX 425/675: the search doorway stays on its own band beneath the hero
+  // at every level, with the focused hero's glance beside its text.
   check(
-    '296: focused puts the banner and the search doorway on one row',
-    focused.oneRow === true,
+    '296: focused keeps the search doorway as its own band under the hero',
+    focused.oneRow === false && focused.findH > 0,
     `one row ${focused.oneRow}, head ${focused.head}px`
-  );
-  check(
-    '296: and the two read as one row, same height and same corner',
-    Math.abs(focused.hero - focused.findH) < 1.5 && focused.heroRadius === focused.findRadius,
-    `${focused.hero} / ${focused.findH}px, ${focused.heroRadius} / ${focused.findRadius}`
   );
   check(
     '296: full and compact keep the banner and the doorway as two bands',

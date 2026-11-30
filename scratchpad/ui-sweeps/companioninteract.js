@@ -9,6 +9,8 @@ const { boot } = require('./lib.js');
   const { browser, page } = await boot({ viewport: { width: 1440, height: 900 } });
   const fails = [];
   await page.evaluate((k) => { const b = $('avatar-buddy'); b.value = k; b.dispatchEvent(new Event('change', { bubbles: true })); }, process.env.KIND || 'me');
+  // Owner decision 55: the default rest is "mains" (it walks and acts on its own); this sweep reads a figure that stays where it was put, so it says "still".
+  await page.evaluate(() => { prefs.set('avatar-buddy-rest', 'still'); syncNameMarkBuddy(); });
   await page.evaluate(() => { localStorage.removeItem('nm-buddy-spots'); document.documentElement.dataset.avatarFollow = 'on'; });
   await page.evaluate(() => revealTab('notes'));
   await page.waitForTimeout(3000);
@@ -68,7 +70,8 @@ const { boot } = require('./lib.js');
   // The throw (companion-throw.js) keeps `nmb.thrown` (its `to` is set when it comes down) and `nmb.flight` while it flies.
   const flying = await page.evaluate(() => ({ thrown: !!nmb.thrown, running: !!nmb.flight }));
   if (process.env.SCRATCH) await page.screenshot({ path: `${process.env.SCRATCH}/toss-midflight.png`, clip: { x: 250, y: 200, width: 900, height: 450 } });
-  await page.waitForTimeout(1200);
+  // A throw has rolls (bounce, bonk, a second hop), so the flight's length varies: read where it came down the moment the flight ends, not at a fixed 1200ms. Read later, the look that steps it aside from a control it landed on (a note's board button sits under the status bar's line at some x) has already moved it.
+  await page.waitForFunction(() => !nmb.flight, null, { timeout: 8000, polling: 'raf' }).catch(() => {});
   const landed = await page.evaluate(() => ({ at: [Math.round(nmb.x), Math.round(nmb.y)], to: nmb.thrown?.to || null, perch: nmb.perch, pose: nmb.pose, spots: localStorage.getItem('nm-buddy-spots') }));
   const toss = { flying, landed };
   const far = landed.to ? Math.hypot(landed.at[0] - landed.to[0], landed.at[1] - landed.to[1]) : Infinity;

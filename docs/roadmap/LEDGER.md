@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 96 | 110 | 4 | 0 | 16 | 210 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 5 | 0 | 0 | 0 | 5 |
-| general | 0 | 1 | 1 | 0 | 8 | 2 |
-| all | 96 | 117 | 6 | 0 | 24 | 219 |
+| general | 0 | 3 | 1 | 0 | 8 | 4 |
+| all | 96 | 119 | 6 | 0 | 24 | 221 |
 
 ## graph
 
@@ -161,7 +161,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## general
 
 - [ ] **L-general-2** `general` partly, S: Harden CI supply chain: pin the remaining actions to a commit SHA and add an actionlint/zizmor workflow. From ANALYSIS.md:4348. Evidence: persist-credentials false is on every checkout and tested (test_workflow_action_pins.py, 2026-11-30). Write-scoped third-party actions are pinned; 30 first-party and read-only `uses:` lines still name a tag, and their SHAs need a lookup in other repositories, which this session's GitHub scope does not allow; no zizmor/actionlint workflow
-- [ ] **L-general-80** `general` open, L: Triage the 31 sweeps left out of the UI flows workflow. From L-general-20, gate.sh --sweeps 2026-11-30. Evidence: 31 sweeps failed one run on a loaded machine (two agents' browsers alongside), logs in .gate/sweep-NAME.log: fontmatrix touch wbgroupguides phonesidebar phonecapture graphphone wbphone libreadingfoot libreader docfallback dockeyboard wbtopbar spinners asktab mapperf slashicons uitrio noteobject maplayouts maptheme canvasconventions mapviewmenu companionperf companionsmooth companionmenu companionlife deskcpu perchall iconfloor companioninteract maplinkcue . Rerun each alone first; a pass alone joins SWEEPS in .github/workflows/ui-sweeps.yml, a fail is fixed at the cause or its sweep retired
+- [ ] **L-general-81** `general` open, M: Fishbone ribs cross cause boxes on a tall map (wbMapEdgePathD slant). From L-general-80 maplayouts sweep 2026-11-30. Evidence: maplayouts 39/40: 'fishbone ribs run behind no cause box' fails, 4 ribs cross another topic's box by a few px in a 200-topic fishbone about 5900px tall; wbMapEdgePathD slant = |dy|*0.5 collapses the spine run to 0
+- [ ] **L-general-82** `general` open, M: Map look dialog and View menus outgrew their fit ceilings. From L-general-80 maptheme, mapviewmenu sweeps 2026-11-30. Evidence: maptheme: map look dialog is 438x1002 at a 900px viewport and scrolls in its card since the Edge bar and Arrowhead rows; mapviewmenu: map View menu 667px (28 rows of 36px, columns 492 and 652) and board View menu 467px, ceiling 450. Recommendation: balance the columns and group rows so both fit; never raise the ceiling
+- [ ] **L-general-83** `general` open, L: Flaky, perf-bound and seed-bound sweeps kept out of UI flows. From L-general-80 sweeps 2026-11-30, machine load about 2.7. Evidence: Out of the UI flows workflow until each passes twice alone: mapperf 35/39 (worst zoom frame 100-117ms at 500 nodes, limit 50; headless frames quantised to 16.7ms); companionsmooth (offShare smooth 0.18-0.82, flick 0.70-0.86); perchall (1-2 flakes a run: mid-move read at library/All, status-bar tuck over a card title); companioninteract (1 of 5 failed, output lost); companionmenu (1280x800@1.5 long-press, CDP touchEnd clicks the item); companionlife size drag (nameMarkBuddyCheck, avatars.js about 7863, steps the companion aside mid-drag, size 1.24 vs over 1.3); iconfloor at 390 (5 buttons under 44px in 4 patterns); libreadingfoot needs the seed-libtext seeds in CI
 
 ## Owner calls
 

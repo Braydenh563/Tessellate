@@ -28,9 +28,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     env:
-      # The 39 sweeps that passed on 2026-11-30 (`gate.sh --sweeps`, a loaded machine);
-      # one that fails here twice is fixed or leaves this list with a LEDGER row.
-      SWEEPS: "errors docks contrast leaks keyboard diskspace vibecheck vibefail graphminimap phonehead phoneswipe phonenotepage phoneshare phonedocs phonereminders draftreadonly wbexportimage ctrlwheelzoom hoveronly wbtopbar820 docdaily doctabs mindmapcurve tagoffer imagecardfoot maptwokinds mapmidpan tourdim toursteps animcost mapdoors companionscroll companionbeats profilelook companionpin companionreact libtlscroll wbshapetext calheadalign"
+      # The sweeps that pass alone (2026-11-30: 39 from `gate.sh --sweeps`, 20 more from
+      # L-general-80's triage); one that fails here twice is fixed or leaves this list
+      # with a LEDGER row. The rest wait on L-general-81 to L-general-83.
+      SWEEPS: "errors docks contrast leaks keyboard diskspace vibecheck vibefail graphminimap phonehead phoneswipe phonenotepage phoneshare phonedocs phonereminders draftreadonly wbexportimage ctrlwheelzoom hoveronly wbtopbar820 docdaily doctabs mindmapcurve tagoffer imagecardfoot maptwokinds mapmidpan tourdim toursteps animcost mapdoors companionscroll companionbeats profilelook companionpin companionreact libtlscroll wbshapetext calheadalign fontmatrix touch wbgroupguides phonesidebar phonecapture graphphone wbphone libreader docfallback dockeyboard wbtopbar spinners asktab slashicons uitrio noteobject canvasconventions companionperf maplinkcue deskcpu"
+      # asktab starts scratchpad/fake_answer_server.py with this interpreter.
+      SWEEP_PY: python
     steps:
       - uses: actions/checkout@v7
         with:
