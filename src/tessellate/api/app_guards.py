@@ -282,7 +282,6 @@ def out_of_space_body(wanted: int | None = None) -> dict:
         data_dir = str(deps.get_config().data_dir)
     except Exception:  # noqa: BLE001  # pragma: no cover - only before the config exists
         logging.getLogger(__name__).debug("out_of_space_body: only before the config exists", exc_info=True)
-        pass
     free = diskspace.free_bytes(data_dir) if data_dir else None
     where = f" Your notebook is in {data_dir}." if data_dir else ""
     room = f" There is {diskspace.human_bytes(free)} free there." if free is not None else ""

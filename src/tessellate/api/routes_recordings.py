@@ -241,9 +241,16 @@ def trim_recording(recording_id: int, body: RecordingTrim, session: Session = De
     end = min(body.end_ms, row.duration_ms) if row.duration_ms else body.end_ms
     if end <= body.start_ms:
         raise HTTPException(status_code=422, detail="The end must come after the start.")
+    #: A sealed take is cut through its plain view and the cut is written
+    #: sealed below; a plain take is cut from its path. Decrypted bytes never
+    #: reach the plain write in `sealed_files.append`.
+    from_sealed = sealed_files.is_sealed(path)
     try:
-        with sealed_files.opened(path) as audio:
-            wav = trim_audio.cut(audio, body.start_ms, end)
+        if from_sealed:
+            with sealed_files.opened(path) as audio:
+                wav = trim_audio.cut(audio, body.start_ms, end)
+        else:
+            wav = trim_audio.cut(path, body.start_ms, end)
     except sealed_files.SealedError as exc:
         raise sealed_http(exc) from exc
     except trim_audio.TrimError as exc:
@@ -271,7 +278,12 @@ def trim_recording(recording_id: int, body: RecordingTrim, session: Session = De
     )
     made.markers = recordings.clean_markers(kept_marks, made.duration_ms)
     try:
-        sealed_files.append(recordings.path_of(made), wav, sealed=sealed_files.wanted(session, row.workspace_id))
+        if from_sealed:
+            sealed_files.write_new_sealed(recordings.path_of(made), wav)
+        else:
+            sealed_files.append(recordings.path_of(made), wav, sealed=sealed_files.wanted(session, row.workspace_id))
+    except sealed_files.SealedError as exc:
+        raise sealed_http(exc) from exc
     except sealed_files.LooksSealed as exc:
         raise HTTPException(status_code=415, detail=sealed_files.LOOKS_SEALED_DETAIL) from exc
     try:
