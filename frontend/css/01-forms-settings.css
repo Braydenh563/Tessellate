@@ -4729,7 +4729,14 @@ html.modal-open body {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  flex-wrap: wrap;
+  /* nowrap: the words wrap inside their own span and the "?" stays beside
+     the last line. With `wrap` a title as wide as the row pushed the "?" to
+     a second line on its own (wrapzoom-settings, 960x540 at 2x: 72.5px tall
+     for a 44px row). */
+  flex-wrap: nowrap;
+}
+.setting-hint-row > :first-child {
+  min-width: 0;
 }
 .setting-hint-toggle {
   vertical-align: middle;

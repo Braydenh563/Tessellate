@@ -25,3 +25,12 @@ def test_the_tools_grid_gap_holds_both_hung_rows_and_the_space_between():
     # two hangs (space-3 + the 1px border each) plus the visible space-5
     assert "var(--space-5)" in gap
     assert gap.count("var(--space-3)") == 1 and "2 *" in gap, gap
+
+
+FORMS_CSS = (CSS_DIR / "01-forms-settings.css").read_text(encoding="utf-8")
+
+
+def test_a_hint_row_keeps_its_question_mark_beside_the_last_line_of_words():
+    # `wrap` let a title as wide as the row drop the "?" to a line of its own
+    rule = _rule(FORMS_CSS, ".setting-hint-row")
+    assert "flex-wrap: nowrap" in rule, rule
