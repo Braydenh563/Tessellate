@@ -40,6 +40,7 @@ import re
 import sys
 from pathlib import Path
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
@@ -706,7 +707,7 @@ def test_a_boot_listener_cannot_reach_a_lazy_function_before_its_bundle():
 
     The second is the general fix and this test holds it in place too.
     """
-    nav = (FRONTEND / "js" / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     assert "lazyPage.inert = true" in nav and "lazyPage.inert = false" in nav, (
         "switchTab no longer keeps a lazy tab's page inert while its bundle loads; "
         "every control drawn on that page is then live before its code exists"

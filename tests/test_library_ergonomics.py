@@ -12,7 +12,7 @@ from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 LIBRARY = frontend_text("library.js")
-NAVIGATION = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+NAVIGATION = frontend_text("navigation.js")
 
 
 def _function(name: str) -> str:

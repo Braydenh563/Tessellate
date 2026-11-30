@@ -226,7 +226,7 @@ def test_17_the_empty_chat_sidebar_is_the_empty_state_recipe():
     body = js[helper : js.index("\n}\n", helper)]
     for part in ('icon.className = "empty-icon"', 'setLabel(icon, "ph:chats")', 'title.className = "empty-title"', 'start.dataset.emptyAction = "new-chat"', '"ph:plus New chat"'):
         assert part in body, part
-    assert 'action === "new-chat"' in _js("navigation.js")
+    assert 'action === "new-chat"' in frontend_text("navigation.js")
 
 
 def test_18_an_empty_state_does_not_repeat_the_dock_button_above_it():

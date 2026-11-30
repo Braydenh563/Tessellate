@@ -9,6 +9,7 @@ the one history, so Back names the view before it."""
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -52,5 +53,5 @@ def test_a_batch_act_hands_focus_back_to_select():
 def test_a_note_opened_from_the_list_is_a_step_of_the_one_history():
     text = _js("capture-ask.js")
     assert 'recordTabVisit("notes", `note:${id}`' in text
-    nav = _js("navigation.js")
+    nav = frontend_text("navigation.js")
     assert "title: prev ? `Back to ${entryLabel(prev)}`" in nav

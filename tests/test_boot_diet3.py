@@ -320,7 +320,7 @@ def test_a_file_that_never_arrives_says_so_instead_of_leaving_a_blank_list():
 def test_a_table_is_one_element_from_the_render_to_its_bar():
     """The first table of a session was a host the bar later replaced: the host held
     the block's source line (`stampNewBlocks`) and the replacement did not."""
-    nav = (JS / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     branch = nav[nav.index('shell.className = "code-block md-table-block"') - 200 :].split("continue;", 1)[0]
     assert "replaceWith" not in branch and "md-table-host" not in nav
     assert "buildTableBlock(scroller, headers, bodyRows, rawTable, shell)" in branch

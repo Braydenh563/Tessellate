@@ -30,7 +30,7 @@ def test_every_lazy_surface_has_a_skeleton_and_a_name():
     modules = re.search(r"const TAB_MODULES = \{([^}]*)\}", _read("app.js")).group(1)
     tabs = re.findall(r"(\w+):", modules)
     assert tabs, "TAB_MODULES was not found in app.js"
-    nav = _read("navigation.js")
+    nav = frontend_text("navigation.js")
     skeletons = nav.split("const TAB_SKELETONS = {", 1)[1].split("\n};\n", 1)[0]
     for tab in tabs:
         entry = re.search(rf"^  {tab}: \{{ name: \"([^\"]+)\", rows: \"[^\"]+\", build:", skeletons, re.M)
@@ -38,7 +38,7 @@ def test_every_lazy_surface_has_a_skeleton_and_a_name():
 
 
 def test_a_slow_surface_names_itself_with_the_ring_by_400ms():
-    nav = _read("navigation.js")
+    nav = frontend_text("navigation.js")
     late = int(re.search(r"const TAB_SKELETON_NAME_MS = (\d+);", nav).group(1))
     assert late <= 400
     body = _block(nav, "function tabPlaceholder(page, on) {")
@@ -49,7 +49,7 @@ def test_a_slow_surface_names_itself_with_the_ring_by_400ms():
 def test_the_placeholder_is_stretched_over_the_page_not_centred():
     # The "horizontal line in the middle": an absolutely placed child of the
     # centring flex page shrank to its content and sat in the middle.
-    body = _block(_read("navigation.js"), "function tabPlaceholder(page, on) {")
+    body = _block(frontend_text("navigation.js"), "function tabPlaceholder(page, on) {")
     assert 'ph.style.alignSelf = "stretch"' in body
     assert 'ph.style.width = "auto"' in body
 
@@ -64,7 +64,7 @@ def test_dashboard_widgets_load_as_skeleton_rows_not_a_word():
 
 
 def test_a_return_to_the_dashboard_refreshes_in_place():
-    nav = _read("navigation.js")
+    nav = frontend_text("navigation.js")
     assert 'renderDashboard({ refresh: true })' in nav
     dash = frontend_text("dashboard.js")
     render = dash.split("async function renderDashboard(", 1)[1].split("\n}\n", 1)[0]

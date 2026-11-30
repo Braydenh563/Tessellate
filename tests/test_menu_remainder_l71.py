@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = ROOT / "frontend" / "css"
@@ -38,7 +39,7 @@ def test_a_board_submenu_row_has_the_command_rows_icon_box() -> None:
 
 
 def test_escape_leaves_a_selects_open_list_to_close_first() -> None:
-    nav = (JS / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     body = nav[nav.index("const DETAILS_MENU_OPEN"):]
     body = body[: body.index("true\n);")]
     assert 'document.querySelectorAll(".action-menu:not(.hidden)")' in body

@@ -53,25 +53,25 @@ SURFACES = {
     ),
     "reminders": (
         "tab-reminders",
-        ("shell-reminders.js", "reminder-*.js", "quickadd.js", "phone-shell.js", "dashboard.js", "palette.js", "wiring.js", "navigation.js"),
+        ("shell-reminders.js", "reminder-*.js", "quickadd.js", "phone-shell.js", "dashboard.js", "palette.js", "wiring.js", "navigation*.js"),
         ("switchTab",),
         ("reminder-compose", "reminder-magic", "reminder-groups", "reminders-empty"),
     ),
     "timeline": (
         "tab-timeline",
-        ("timeline*.js", "quickadd.js", "skills.js", "wiring.js", "navigation.js", "phone-shell.js", "dashboard.js", "palette.js"),
+        ("timeline*.js", "quickadd.js", "skills.js", "wiring.js", "navigation*.js", "phone-shell.js", "dashboard.js", "palette.js"),
         ("switchTab",),
         ("timeline-scroll", "timeline-scrubber", "timeline-view-seg", "timeline-search", "timeline-table-head", "timeline-jump-today"),
     ),
     "graph": (
         "tab-graph",
-        ("wiring.js", "navigation.js", "settings-wiring.js", "reveal-targets.js", "phone-shell.js", "dashboard.js", "palette.js"),
+        ("wiring.js", "navigation*.js", "settings-wiring.js", "reveal-targets.js", "phone-shell.js", "dashboard.js", "palette.js"),
         ("switchTab",),
         ("graph-card", "graph-box", "graph-options", "graph-layout", "graph-popup", "graph-refresh"),
     ),
     "documents": (
         "tab-documents",
-        ("wiring.js", "navigation.js", "settings-wiring.js", "reveal-targets.js", "phone-shell.js", "dashboard.js", "palette.js", "editor.js", "chat.js", "notes-list.js", "capture-ask.js", "menus.js", "skills.js", "status.js"),
+        ("wiring.js", "navigation*.js", "settings-wiring.js", "reveal-targets.js", "phone-shell.js", "dashboard.js", "palette.js", "editor.js", "chat.js", "notes-list.js", "capture-ask.js", "menus.js", "skills.js", "status.js"),
         ("switchTab",),
         ("doc-editor", "doc-title", "doc-list", "doc-toolbar", "doc-new"),
     ),
@@ -95,7 +95,7 @@ SURFACES = {
     ),
     "palette": (
         "command-palette-overlay",
-        ("palette.js", "app-palette.js", "editor.js", "field-clear.js", "status.js", "wiring.js", "settings-wiring.js", "lazy-entries.js", "dashboard.js", "navigation.js"),
+        ("palette.js", "app-palette.js", "editor.js", "field-clear.js", "status.js", "wiring.js", "settings-wiring.js", "lazy-entries.js", "dashboard.js", "navigation*.js"),
         ("toggleAgentPalette",),
         ("command-palette-close", "command-palette-input", "command-palette-send", "command-palette-results", "command-palette-status"),
     ),
@@ -381,7 +381,7 @@ def test_the_sweeps_the_page_runs_at_boot_take_the_stamped_host():
     """Row 21 review: a stamped surface got the help sweep only. The closed dock-menu lists (the OCR reader
     menu), the Mac chord on static titles and the table-driven shortcut titles (the board's tooltips) are
     swept over the host that just arrived, so each takes a root and defaults to the document."""
-    nav = _src("navigation.js")
+    nav = frontend_text("navigation.js")
     assert "function hideClosedDockMenuLists(root = document) {" in nav
     wiring = _src("settings-wiring.js")
     assert "function stampShortcutTitles(root = document) {" in wiring
@@ -403,7 +403,7 @@ def test_unlocking_does_not_build_the_notes_pane_to_look_at_its_strip():
     """audit 1030 Y5: `resetNavigationToDefaults` runs from `lockOpened` and asked `$("notes-subtabs")`, which builds
     the Notes template (about 1,000 nodes) on every unlock. A strip that is not in the page is not made, so there
     is nothing to put back on its front page: the question is `getElementById`, which builds nothing."""
-    nav = _src("navigation.js")
+    nav = frontend_text("navigation.js")
     body = nav[nav.index("function resetNavigationToDefaults() {") :][:1400]
     assert 'document.getElementById("notes-subtabs")?.dataset.ready' in body
     assert '$("notes-subtabs")' not in body
@@ -413,7 +413,7 @@ def test_a_documents_open_does_not_build_the_notes_or_library_pages():
     """L-documents-83: `switchTab` forgot the last card with `$("entry-list")`, which built the Notes page (1,092
     elements) on any other tab, and the Documents files wired notes and library ids with a bare `$` at load.
     The load-time lint above reads those files; these are the two calls it cannot see."""
-    nav = _src("navigation.js")
+    nav = frontend_text("navigation.js")
     assert 'document.getElementById("entry-list")?.dataset.lastCard' in nav
     assert '$("entry-list")?.dataset.lastCard' not in nav
     focus = _src("documents-focus.js")

@@ -24,7 +24,7 @@ def _read(name: str) -> str:
 def test_every_remaining_feature_mounts_its_notice() -> None:
     # documents, semantic and searxng moved with loadPrefs into settings-prefs.js (Sh1 P12, fc806ad6d).
     where = {
-        "voice": "navigation.js",
+        "voice": "navigation-tabs.js",
         "translate": "translate.js",
         "languagetool": "documents-dictionary.js",  # the sheet moved out of documents.js (L327)
         "pyodide": "documents-code.js",

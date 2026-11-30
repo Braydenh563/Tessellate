@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 
 from tests._app_js import FRONTEND_DIR, JS_DIR
+from tests._app_js import frontend_text
 
 CSS_DIR = FRONTEND_DIR / "css"
 
@@ -28,7 +29,7 @@ def test_a_menu_and_a_listbox_are_named():
 
 
 def test_arrow_keys_open_a_closed_menu_button_and_a_closed_select():
-    nav = _js("navigation.js")
+    nav = frontend_text("navigation.js")
     assert 'opener.getAttribute("aria-haspopup") === "menu" && opener.getAttribute("aria-expanded") === "false"' in nav
     assert "openRows[openRows.length - 1]" in nav, "ArrowUp opens on the last row"
     selects = _js("sheets-selects.js")

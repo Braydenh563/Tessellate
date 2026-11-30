@@ -16,7 +16,7 @@ from tests._app_js import frontend_text
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 DASH = frontend_text("dashboard.js")
-NAV = (JS / "navigation.js").read_text(encoding="utf-8")
+NAV = frontend_text("navigation.js")
 
 
 def _calls(src: str, name: str) -> list[list[str]]:

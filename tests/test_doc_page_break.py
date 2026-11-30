@@ -8,13 +8,14 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 
 
 def test_the_renderer_draws_it_and_paragraphs_stop_at_it():
-    nav = (JS / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     assert "MD_PAGE_BREAK.test(line)" in nav
     assert "!MD_PAGE_BREAK.test(lines[i])" in nav
 

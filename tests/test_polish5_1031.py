@@ -17,7 +17,7 @@ def _src(name: str) -> str:
 def test_back_to_top_clears_the_floating_new_button_on_a_phone():
     # Measured at 390x844 on Notes: the arrow at y 710 to 754 sat under the New
     # note fab (730 to 774, z 44); `elementFromPoint` at its centre answered the fab.
-    src = _src("navigation.js")
+    src = frontend_text("navigation.js")
     assert 'document.getElementsByClassName("dock-fab")' in src
     body = src[src.index("function aboveDockFab()") :]
     body = body[: body.index("\n}\n")]

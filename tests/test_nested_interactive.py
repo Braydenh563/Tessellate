@@ -28,7 +28,7 @@ FRONTEND = ROOT / "frontend"
 LIBRARY = frontend_text("library.js")
 WHITEBOARD = (FRONTEND / "js" / "boards-gallery.js").read_text(encoding="utf-8")
 MENUS = (FRONTEND / "js" / "menus.js").read_text(encoding="utf-8")
-NAVIGATION = (FRONTEND / "js" / "navigation.js").read_text(encoding="utf-8")
+NAVIGATION = frontend_text("navigation.js")
 CSS = "\n".join(
     re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S)
     for p in sorted((FRONTEND / "css").glob("*.css"))

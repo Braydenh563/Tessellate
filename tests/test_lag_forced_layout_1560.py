@@ -13,10 +13,11 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from tests._css_paths import css08_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-NAV = (JS / "navigation.js").read_text(encoding="utf-8")
+NAV = frontend_text("navigation.js")
 AV = (JS / "avatars.js").read_text(encoding="utf-8")
 MOTION = (JS / "atlas-motion.js").read_text(encoding="utf-8")
 LIFE_BOOT = (JS / "atlas.js").read_text(encoding="utf-8")

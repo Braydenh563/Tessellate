@@ -155,7 +155,7 @@ def test_every_popup_has_one_way_in():
 
 
 def test_a_heavy_tab_shows_its_shape_while_its_code_loads():
-    nav = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     switch = nav[nav.index("async function switchTab(") : nav.index("\n}\n", nav.index("async function switchTab("))]
     assert "tabPlaceholder(lazyPage, true);" in switch
     # Given back on the draw, on a timer, and on a failed load.
@@ -177,7 +177,7 @@ def test_late_parts_do_not_push_the_page():
 
 
 def test_the_companion_holds_still_while_a_view_arrives():
-    nav = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     switch = nav[nav.index("async function switchTab(") :]
     assert switch.index("window.uiSettlingUntil = performance.now() + 400;") < switch.index("revealTab(name);")
     settings = (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")

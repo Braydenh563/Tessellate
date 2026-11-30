@@ -4179,7 +4179,7 @@ def test_an_assistant_head_asks_one_function_for_its_face() -> None:
     #: `assistantHeadRow` moved to help-chat.js (lazy) with its only callers (Brief 101a).
     assert "paintAssistantAvatar(avatar, 20)" in js["help-chat.js"][js["help-chat.js"].index("function assistantHeadRow") :][:600]
     #: The section just shown, not every section (L603): a hidden one fills its own when shown.
-    assert "paintAssistantHeads($(wanted) || document)" in js["navigation.js"], "a section change fills the static heads"
+    assert "paintAssistantHeads($(wanted) || document)" in js["navigation-tabs.js"], "a section change fills the static heads"
     guide = js["help-chat.js"]
     assert guide.count("assistantHeadRow(GUIDE_NAME)") == 4, "a guide row, its pending row, the streamed one and the revealed one each open with the head"
     #: The setting: a default, a control, a live repaint and a reset.
@@ -4551,7 +4551,7 @@ def test_a_locked_load_is_not_logged_as_a_failure() -> None:
     browser log used to open with `WARN browser: [notes] could not load:
     Locked`. `loadSurface` still shows the surface's failed state (with Retry)
     but logs only a real failure; `api()` marks the 401 `isLockout`."""
-    nav = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     at = nav.index("async function loadSurface(")
     body = nav[at : nav.index("\n}\n", at)]
     assert "if (!error?.isLockout) recordBrowserLog(" in body, (

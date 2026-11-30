@@ -23,6 +23,7 @@ from tessellate.core.database import AuditLog, DerivedFact, Entry, EntryLink, ut
 import pytest
 from tests._clock import SUITE_NOW, pin_clock
 from tests._app_js import index_html_text
+from tests._app_js import frontend_text
 
 
 @pytest.fixture(autouse=True)
@@ -188,7 +189,7 @@ INDEX = index_html_text()
 def test_the_view_is_a_notes_sub_tab_with_a_dock():
     assert 'data-section="questions"' in INDEX
     assert 'data-dock-name="questions"' in INDEX
-    nav = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     assert re.search(r'NOTES_SECTIONS = \[[^\]]*"questions"', nav)
     router = (ROOT / "frontend" / "js" / "router.js").read_text(encoding="utf-8")
     assert re.search(r'ROUTE_NOTES_SECTIONS = \[[^\]]*"questions"', router)

@@ -11,6 +11,7 @@ These are the shapes the suite can see.
 """
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -26,7 +27,7 @@ def test_the_manual_and_statistics_record_a_visit_when_they_open():
 
 
 def test_overlay_entries_are_named_routed_and_restorable():
-    nav = _read("navigation.js")
+    nav = frontend_text("navigation.js")
     # An overlay entry is named by its tab: the history list reads "Manual".
     # Overlays close before the settings branch returns, so Back from the
     # manual to a Settings entry closes the manual.

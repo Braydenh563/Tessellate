@@ -49,7 +49,7 @@ def test_one_preview_pass_for_tables_fences_and_formulas(text, expected):
 
 def test_both_preview_helpers_use_that_pass():
     assert "previewBlocks(stripFrontmatter(" in (JS / "shell-reminders.js").read_text()
-    assert "return previewBlocks(text)" in (JS / "navigation.js").read_text()
+    assert "return previewBlocks(text)" in frontend_text("navigation.js")
 
 
 def test_the_picker_inserts_the_title_without_its_hash():
@@ -149,7 +149,7 @@ def test_the_bin_has_an_address_and_the_palette_opens_the_bin_itself():
     reveal = (JS / "reveal-targets.js").read_text()
     block = reveal[reveal.index('"library-bin": {') :][:700]
     assert 'libraryKind = "archived"' in block and 'recordTabVisit("library", "library-bin")' in block
-    assert 'revealFeature("library-bin")' in (JS / "navigation.js").read_text() or 'await revealFeature("library-bin")' in (JS / "navigation.js").read_text()
+    assert 'revealFeature("library-bin")' in frontend_text("navigation.js") or 'await revealFeature("library-bin")' in frontend_text("navigation.js")
     assert "Unlock private notes" in (JS / "settings-panes.js").read_text() + (JS / "app-features.js").read_text()
 
 
