@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 461.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 462.
 
 ## Frontend functions (9328)
 
@@ -6740,6 +6740,36 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `ocrShowRegionResult` | frontend/js/library-ocr-regions.js:579 |
 | `ocrStoredPageReads` | frontend/js/library-ocr-regions.js:728 |
 
+### frontend/js/library-ocr-workspace.js (25)
+
+| Name | File:line |
+|---|---|
+| `ocrApplyZoom` | frontend/js/library-ocr-workspace.js:402 |
+| `ocrBuildScrollPages` | frontend/js/library-ocr-workspace.js:635 |
+| `ocrFitStage` | frontend/js/library-ocr-workspace.js:298 |
+| `ocrKeepCentre` | frontend/js/library-ocr-workspace.js:487 |
+| `ocrLoadReaders` | frontend/js/library-ocr-workspace.js:769 |
+| `ocrNaturalScale` | frontend/js/library-ocr-workspace.js:398 |
+| `ocrOpenSibling` | frontend/js/library-ocr-workspace.js:171 |
+| `ocrRenderRail` | frontend/js/library-ocr-workspace.js:95 |
+| `ocrRenderRailSwitch` | frontend/js/library-ocr-workspace.js:7 |
+| `ocrScrollToPage` | frontend/js/library-ocr-workspace.js:697 |
+| `ocrSetViewMode` | frontend/js/library-ocr-workspace.js:572 |
+| `ocrShownZoom` | frontend/js/library-ocr-workspace.js:440 |
+| `ocrSizeStage` | frontend/js/library-ocr-workspace.js:315 |
+| `ocrStepPage` | frontend/js/library-ocr-workspace.js:737 |
+| `ocrStepZoom` | frontend/js/library-ocr-workspace.js:470 |
+| `ocrStoredViewMode` | frontend/js/library-ocr-workspace.js:547 |
+| `ocrSyncPager` | frontend/js/library-ocr-workspace.js:711 |
+| `ocrSyncViewButtons` | frontend/js/library-ocr-workspace.js:561 |
+| `ocrSyncZoomButtons` | frontend/js/library-ocr-workspace.js:501 |
+| `ocrTearDownScroll` | frontend/js/library-ocr-workspace.js:617 |
+| `ocrVisibleStages` | frontend/js/library-ocr-workspace.js:305 |
+| `ocrWatchPane` | frontend/js/library-ocr-workspace.js:364 |
+| `ocrWatchScroll` | frontend/js/library-ocr-workspace.js:672 |
+| `ocrZoomAbout` | frontend/js/library-ocr-workspace.js:454 |
+| `openOcrWorkspace` | frontend/js/library-ocr-workspace.js:204 |
+
 ### frontend/js/library-pick.js (5)
 
 | Name | File:line |
@@ -6799,104 +6829,79 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderSkillsDashboard` | frontend/js/library-skills-docs.js:108 |
 | `seedLibraryDocsAll` | frontend/js/library-skills-docs.js:601 |
 
-### frontend/js/library.js (94)
+### frontend/js/library.js (69)
 
 | Name | File:line |
 |---|---|
-| `analyseMediaRow` | frontend/js/library.js:2513 |
-| `buildFileReadingSummary` | frontend/js/library.js:2671 |
-| `bulkDeleteLibraryMedia` | frontend/js/library.js:2842 |
-| `clearLibraryMediaSelection` | frontend/js/library.js:2836 |
-| `filterLibraryImagesGallery` | frontend/js/library.js:3100 |
-| `libraryImageOrigin` | frontend/js/library.js:3033 |
-| `libraryLightboxItems` | frontend/js/library.js:2615 |
-| `libraryMediaBinItem` | frontend/js/library.js:2811 |
-| `libraryMediaRepaint` | frontend/js/library.js:2816 |
-| `libraryMediaSort` | frontend/js/library.js:2990 |
-| `mediaHasBeenRead` | frontend/js/library.js:2541 |
-| `mediaReading` | frontend/js/library.js:2537 |
-| `mediaReadingBadge` | frontend/js/library.js:2549 |
-| `mediaReadingSummary` | frontend/js/library.js:2578 |
-| `mediaRowDeleteEndpoint` | frontend/js/library.js:2804 |
-| `mediaRowKey` | frontend/js/library.js:2797 |
-| `ocrAllText` | frontend/js/library.js:1815 |
-| `ocrApplyFind` | frontend/js/library.js:1155 |
-| `ocrApplyZoom` | frontend/js/library.js:399 |
-| `ocrAskRange` | frontend/js/library.js:1704 |
-| `ocrBase` | frontend/js/library.js:2428 |
-| `ocrBinField` | frontend/js/library.js:2488 |
-| `ocrBinPage` | frontend/js/library.js:2483 |
-| `ocrBuildScrollPages` | frontend/js/library.js:632 |
-| `ocrCan` | frontend/js/library.js:1002 |
-| `ocrChooseReader` | frontend/js/library.js:1038 |
-| `ocrCleanLoops` | frontend/js/library.js:2496 |
-| `ocrCloseEdit` | frontend/js/library.js:1809 |
-| `ocrDockApply` | frontend/js/library.js:1498 |
-| `ocrDockFits` | frontend/js/library.js:1474 |
-| `ocrEmptyLine` | frontend/js/library.js:1750 |
-| `ocrFieldText` | frontend/js/library.js:2443 |
-| `ocrFindMarkRegion` | frontend/js/library.js:1132 |
-| `ocrFindShowCurrent` | frontend/js/library.js:1182 |
-| `ocrFindStep` | frontend/js/library.js:1211 |
-| `ocrFitDock` | frontend/js/library.js:1508 |
-| `ocrFitStage` | frontend/js/library.js:295 |
-| `ocrIsLocal` | frontend/js/library.js:995 |
-| `ocrKeepCentre` | frontend/js/library.js:484 |
-| `ocrLoadReaders` | frontend/js/library.js:766 |
-| `ocrLoadReadersNow` | frontend/js/library.js:771 |
-| `ocrLocalName` | frontend/js/library.js:1011 |
-| `ocrNaturalScale` | frontend/js/library.js:395 |
-| `ocrOfferBinUndo` | frontend/js/library.js:2467 |
-| `ocrOfferTextUndo` | frontend/js/library.js:2461 |
-| `ocrOpenEdit` | frontend/js/library.js:1799 |
-| `ocrOpenReaderSettings` | frontend/js/library.js:1634 |
-| `ocrOpenSibling` | frontend/js/library.js:168 |
-| `ocrPaintEmpty` | frontend/js/library.js:1723 |
-| `ocrReadImage` | frontend/js/library.js:1223 |
-| `ocrReadMenuItems` | frontend/js/library.js:1649 |
-| `ocrReadRange` | frontend/js/library.js:1400 |
-| `ocrReader` | frontend/js/library.js:988 |
-| `ocrReaderName` | frontend/js/library.js:1026 |
-| `ocrReaderNameFor` | frontend/js/library.js:1015 |
-| `ocrRefusedPress` | frontend/js/library.js:973 |
-| `ocrRegionPage` | frontend/js/library.js:1069 |
-| `ocrRenderRail` | frontend/js/library.js:92 |
-| `ocrRenderRailSwitch` | frontend/js/library.js:4 |
-| `ocrRepaintReading` | frontend/js/library.js:2432 |
-| `ocrRevealRegionsForPage` | frontend/js/library.js:1097 |
-| `ocrRoveKeys` | frontend/js/library.js:1770 |
-| `ocrRoveSync` | frontend/js/library.js:1761 |
-| `ocrScheduleFitDock` | frontend/js/library.js:1554 |
-| `ocrScrollToPage` | frontend/js/library.js:694 |
-| `ocrSetViewMode` | frontend/js/library.js:569 |
-| `ocrSetZoom` | frontend/js/library.js:1639 |
-| `ocrShowReadPages` | frontend/js/library.js:1363 |
-| `ocrShownZoom` | frontend/js/library.js:437 |
-| `ocrSizeStage` | frontend/js/library.js:312 |
-| `ocrStageRead` | frontend/js/library.js:1699 |
-| `ocrStepPage` | frontend/js/library.js:734 |
-| `ocrStepZoom` | frontend/js/library.js:467 |
-| `ocrStoredViewMode` | frontend/js/library.js:544 |
-| `ocrSyncCanRead` | frontend/js/library.js:948 |
-| `ocrSyncMoreMenu` | frontend/js/library.js:1295 |
-| `ocrSyncPager` | frontend/js/library.js:708 |
-| `ocrSyncReadMenu` | frontend/js/library.js:1670 |
-| `ocrSyncReaderButton` | frontend/js/library.js:900 |
-| `ocrSyncToolsMenu` | frontend/js/library.js:1581 |
-| `ocrSyncViewButtons` | frontend/js/library.js:558 |
-| `ocrSyncZoomButtons` | frontend/js/library.js:498 |
-| `ocrTearDownScroll` | frontend/js/library.js:614 |
-| `ocrTextWriter` | frontend/js/library.js:2452 |
-| `ocrVisibleStages` | frontend/js/library.js:302 |
-| `ocrWatchDock` | frontend/js/library.js:1567 |
-| `ocrWatchPane` | frontend/js/library.js:361 |
-| `ocrWatchScroll` | frontend/js/library.js:669 |
-| `ocrWireRegionJump` | frontend/js/library.js:1077 |
-| `ocrZoomAbout` | frontend/js/library.js:451 |
-| `openOcrWorkspace` | frontend/js/library.js:201 |
-| `renderLibraryImageOrigins` | frontend/js/library.js:3051 |
-| `renderLibraryImagesGallery` | frontend/js/library.js:2879 |
-| `syncLibraryMediaSelectbar` | frontend/js/library.js:2821 |
+| `analyseMediaRow` | frontend/js/library.js:1743 |
+| `buildFileReadingSummary` | frontend/js/library.js:1901 |
+| `bulkDeleteLibraryMedia` | frontend/js/library.js:2072 |
+| `clearLibraryMediaSelection` | frontend/js/library.js:2066 |
+| `filterLibraryImagesGallery` | frontend/js/library.js:2330 |
+| `libraryImageOrigin` | frontend/js/library.js:2263 |
+| `libraryLightboxItems` | frontend/js/library.js:1845 |
+| `libraryMediaBinItem` | frontend/js/library.js:2041 |
+| `libraryMediaRepaint` | frontend/js/library.js:2046 |
+| `libraryMediaSort` | frontend/js/library.js:2220 |
+| `mediaHasBeenRead` | frontend/js/library.js:1771 |
+| `mediaReading` | frontend/js/library.js:1767 |
+| `mediaReadingBadge` | frontend/js/library.js:1779 |
+| `mediaReadingSummary` | frontend/js/library.js:1808 |
+| `mediaRowDeleteEndpoint` | frontend/js/library.js:2034 |
+| `mediaRowKey` | frontend/js/library.js:2027 |
+| `ocrAllText` | frontend/js/library.js:1045 |
+| `ocrApplyFind` | frontend/js/library.js:385 |
+| `ocrAskRange` | frontend/js/library.js:934 |
+| `ocrBase` | frontend/js/library.js:1658 |
+| `ocrBinField` | frontend/js/library.js:1718 |
+| `ocrBinPage` | frontend/js/library.js:1713 |
+| `ocrCan` | frontend/js/library.js:232 |
+| `ocrChooseReader` | frontend/js/library.js:268 |
+| `ocrCleanLoops` | frontend/js/library.js:1726 |
+| `ocrCloseEdit` | frontend/js/library.js:1039 |
+| `ocrDockApply` | frontend/js/library.js:728 |
+| `ocrDockFits` | frontend/js/library.js:704 |
+| `ocrEmptyLine` | frontend/js/library.js:980 |
+| `ocrFieldText` | frontend/js/library.js:1673 |
+| `ocrFindMarkRegion` | frontend/js/library.js:362 |
+| `ocrFindShowCurrent` | frontend/js/library.js:412 |
+| `ocrFindStep` | frontend/js/library.js:441 |
+| `ocrFitDock` | frontend/js/library.js:738 |
+| `ocrIsLocal` | frontend/js/library.js:225 |
+| `ocrLoadReadersNow` | frontend/js/library.js:1 |
+| `ocrLocalName` | frontend/js/library.js:241 |
+| `ocrOfferBinUndo` | frontend/js/library.js:1697 |
+| `ocrOfferTextUndo` | frontend/js/library.js:1691 |
+| `ocrOpenEdit` | frontend/js/library.js:1029 |
+| `ocrOpenReaderSettings` | frontend/js/library.js:864 |
+| `ocrPaintEmpty` | frontend/js/library.js:953 |
+| `ocrReadImage` | frontend/js/library.js:453 |
+| `ocrReadMenuItems` | frontend/js/library.js:879 |
+| `ocrReadRange` | frontend/js/library.js:630 |
+| `ocrReader` | frontend/js/library.js:218 |
+| `ocrReaderName` | frontend/js/library.js:256 |
+| `ocrReaderNameFor` | frontend/js/library.js:245 |
+| `ocrRefusedPress` | frontend/js/library.js:203 |
+| `ocrRegionPage` | frontend/js/library.js:299 |
+| `ocrRepaintReading` | frontend/js/library.js:1662 |
+| `ocrRevealRegionsForPage` | frontend/js/library.js:327 |
+| `ocrRoveKeys` | frontend/js/library.js:1000 |
+| `ocrRoveSync` | frontend/js/library.js:991 |
+| `ocrScheduleFitDock` | frontend/js/library.js:784 |
+| `ocrSetZoom` | frontend/js/library.js:869 |
+| `ocrShowReadPages` | frontend/js/library.js:593 |
+| `ocrStageRead` | frontend/js/library.js:929 |
+| `ocrSyncCanRead` | frontend/js/library.js:178 |
+| `ocrSyncMoreMenu` | frontend/js/library.js:525 |
+| `ocrSyncReadMenu` | frontend/js/library.js:900 |
+| `ocrSyncReaderButton` | frontend/js/library.js:130 |
+| `ocrSyncToolsMenu` | frontend/js/library.js:811 |
+| `ocrTextWriter` | frontend/js/library.js:1682 |
+| `ocrWatchDock` | frontend/js/library.js:797 |
+| `ocrWireRegionJump` | frontend/js/library.js:307 |
+| `renderLibraryImageOrigins` | frontend/js/library.js:2281 |
+| `renderLibraryImagesGallery` | frontend/js/library.js:2109 |
+| `syncLibraryMediaSelectbar` | frontend/js/library.js:2051 |
 
 ### frontend/js/lightbox-actions.js (3)
 
