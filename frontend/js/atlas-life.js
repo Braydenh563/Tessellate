@@ -1461,7 +1461,9 @@
       if (atlasTailCalm.rest.sync(box, low.state)) {
         m.at = 0;
         //: The dress holds its shape, but a turn or a look still moves the body over it: the bend keeps up (L-world-class-873).
-        const bent = m.targets && M.unbend(low, box);
+        //: Built here too: a figure that rests from its first tick had no targets, and no bend for as long (13 s measured).
+        m.targets ||= M.build(low);
+        const bent = M.unbend(low, box);
         if (bent) for (const t of m.targets) if (t.kind === "hem") M.draw(t, m.clock, m.gain, m.ang);
         m.timer = setTimeout(step, bent > M.quick ? M.fast : bent ? M.tick : 1000);
         return;
