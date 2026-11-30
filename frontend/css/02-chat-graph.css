@@ -2335,19 +2335,6 @@ kbd {
 .skip-link:focus {
   left: 0.5rem;
 }
-/* Slightly darker muted text, the old values sat under the 4.5:1
-   contrast guideline on the glass backgrounds. */
-:root {
-  --muted: #4c5563;
-}
-:root[data-mode="dark"] {
-  --muted: #a8b0bd;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --muted: #a8b0bd;
-  }
-}
 /* The ⋯ overflow menu on note cards. */
 .menu-wrap {
   position: relative;
@@ -2639,7 +2626,6 @@ kbd {
 }
 .menu-item.menu-danger:hover,
 .menu-item.menu-danger:is(:focus-visible, :has(:focus-visible)) {
-  background: rgba(185, 28, 28, 0.10);
 }
 /* A kebab item that names a real action but can't do it right now (e.g. the
    gallery's "Read text (Tesseract OCR)" with the tesseract binary missing), 
@@ -2860,7 +2846,6 @@ html {
   object-fit: contain;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  background: #fff;
   /* a transparent PNG stays legible on a dark theme */
   cursor: zoom-in;
   display: block;
@@ -2903,7 +2888,6 @@ html {
      that and above `.modal-overlay`'s 1010, and below the HUD's 1100, which
      is a momentary readout and belongs over everything. */
   z-index: calc(var(--layer-sheet) + 2);
-  background: rgba(8, 10, 18, 0.82);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3062,16 +3046,12 @@ mark.lightbox-hit {
    at 3:1 against the scrim, the tint as state. An icon alone is a ghost. */
 .lightbox .lightbox-actions button.ghost:not(.menu-item) {
   background: transparent;
-  border-color: rgba(255, 255, 255, 0.42);
-  color: #fff;
 }
 .lightbox .lightbox-actions button.ghost.icon-only:not(.menu-item) {
   border-color: transparent;
 }
 .lightbox .lightbox-actions button.ghost:not(.menu-item):hover,
 .lightbox .lightbox-actions button.ghost:not(.menu-item):focus-visible {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.6);
 }
 
 /* --- the lightbox on a phone (INBOX 430) ------------------------------------
@@ -3152,7 +3132,6 @@ mark.lightbox-hit {
 .lightbox-broken {
   max-width: 60vw;
   padding: var(--space-8);
-  color: rgba(255, 255, 255, 0.85);
   text-align: center;
   cursor: default;
 }
@@ -3290,11 +3269,9 @@ mark.lightbox-hit {
      visible in the screenshot that came back from the first version of this
      panel. The blur is the same material the rest of the app's floating
      surfaces use. */
-  background: rgba(10, 12, 20, 0.86);
   backdrop-filter: blur(var(--glass-blur)) saturate(140%);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: rgba(255, 255, 255, 0.92);
+  border: 1px solid;
   font-size: var(--text-sm);
   text-align: left;
 }
@@ -3306,9 +3283,8 @@ mark.lightbox-hit {
 .lightbox-facts {
   margin: 0 0 var(--space-4);
   padding-bottom: var(--space-4);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid;
   font-size: var(--text-xs);
-  color: rgba(255, 255, 255, 0.62);
 }
 .lightbox-facts:last-child {
   margin-bottom: 0;
@@ -3331,13 +3307,12 @@ mark.lightbox-hit {
   gap: var(--space-2);
   margin: 0 0 var(--space-4);
   padding-bottom: var(--space-4);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid;
 }
 .lightbox-pages.hidden {
   display: none;
 }
 .lightbox-pages-lead {
-  color: rgba(255, 255, 255, 0.62);
 }
 .lightbox-page-chip {
   /* Digits, so a fixed minimum keeps "1" and "12" the same size and the row
@@ -3345,13 +3320,9 @@ mark.lightbox-hit {
   min-width: 1.5rem;
   justify-content: center;
   border: 1px solid transparent;
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.72);
 }
 .lightbox-page-chip:hover,
 .lightbox-page-chip:focus-visible {
-  background: rgba(255, 255, 255, 0.2);
-  color: rgba(255, 255, 255, 0.96);
 }
 /* Read is a *fill*, current is an *edge*, two different claims about the same
    chip, so they have to be legible together (a page can be both). The surface
@@ -3359,12 +3330,9 @@ mark.lightbox-hit {
    an edge; this is the case that rule's own exception is for, since "read" and
    "you are here" are orthogonal states rather than two names for selection. */
 .lightbox-page-chip.is-read {
-  background: rgba(255, 255, 255, 0.22);
-  color: rgba(255, 255, 255, 0.96);
 }
 .lightbox-page-chip.is-current {
   border-color: var(--accent);
-  color: rgba(255, 255, 255, 0.96);
 }
 /* The page readout beside the stepper buttons. Deliberately the same recipe as
    `.lightbox-zoom-label` two rules down: the two numbers in this bar are the
@@ -3382,16 +3350,14 @@ mark.lightbox-hit {
   /* A transcription is text as it appeared on the page: line breaks are
      content, not layout. */
   white-space: pre-wrap;
-  color: rgba(255, 255, 255, 0.78);
 }
 .lightbox-caption + .lightbox-text {
   padding-top: var(--space-4);
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid;
 }
 .lightbox-byline {
   margin: var(--space-4) 0 0;
   font-size: var(--text-xs);
-  color: rgba(255, 255, 255, 0.55);
 }
 /* A reading's byline and its delete, on one line (INBOX 421 e). The row takes
    the byline's gap to the text above; an empty row (no byline, no button)
@@ -3439,8 +3405,6 @@ mark.lightbox-hit {
   padding: 0;
   border-radius: var(--radius-pill);
   border: none;
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
   font-size: var(--text-h3);
   cursor: pointer;
   display: grid;
@@ -3455,7 +3419,6 @@ mark.lightbox-hit {
    would have multiplied its own `scale(0.985)` with the global one. */
 .lightbox-nav:hover,
 .lightbox-nav:focus-visible {
-  background: rgba(255, 255, 255, 0.22);
 }
 /* **Out to the edges of the screen, without giving up the fix above.**
    Asked for directly: "maybe move the next and prev arrow buttons to near
@@ -5392,7 +5355,6 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
 :root:not([data-glass="off"]) .graph-overlay .graph-trace,
 :root:not([data-glass="off"]) .graph-overlay .graph-trace-result,
 :root:not([data-glass="off"]) .graph-overlay .graph-topic {
-  background: rgb(from var(--modal-bg-opaque) r g b / 0.8);
   border-color: var(--glass-border);
   box-shadow: var(--glass-shadow), var(--glass-rim);
   backdrop-filter: var(--glass-filter);

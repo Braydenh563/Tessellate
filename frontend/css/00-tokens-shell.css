@@ -325,7 +325,9 @@ select optgroup {
      unchanged from before. */
   --glass-catch: radial-gradient(70% 90px at 22% -30px, color-mix(in srgb, rgba(255, 255, 255, 0.30) calc(var(--glass-sheen-strength) * 100%), transparent), transparent 65%);
   --ink: #1f2430;
-  --muted: #5b6472;
+  /* Darker than it was: the old value sat under 4.5:1 on the glass
+     backgrounds (was a later override in 02, folded in, L-ui-modernisation-256). */
+  --muted: #4c5563;
   /* #4664f0, not the #4f6df5 the palette was born with: measured with
      scratchpad/ui-sweeps/contrast.js, white on the old indigo was 4.34:1 and
      the indigo as text on a card 4.26:1, both under AA's 4.5. Four percent
@@ -965,7 +967,7 @@ select,
   --modal-bg-opaque: rgb(24, 27, 37);
   --wb-fill-strength: 32%;
   --ink: #e7e9ee;
-  --muted: #9aa1ad;
+  --muted: #a8b0bd;
   --accent: #8b9df8;
   --accent-soft: rgba(123, 144, 247, 0.20);
   /* See the light value: a token of its own because `--accent` is
@@ -1043,7 +1045,7 @@ select,
     --modal-bg-opaque: rgb(24, 27, 37);
     --wb-fill-strength: 32%;
     --ink: #e7e9ee;
-    --muted: #9aa1ad;
+    --muted: #a8b0bd;
     --accent: #8b9df8;
     --accent-soft: rgba(123, 144, 247, 0.20);
     /* The third copy, for the OS-default dark path, CSS has no

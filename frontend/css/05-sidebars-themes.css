@@ -5814,6 +5814,89 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   }
 }
 
+/* The image lightbox is dark chrome over a dark scrim in every theme: white
+   ink at a ladder of strengths (L-ui-modernisation-256; its rules are in
+   02-chat-graph.css). With it, a danger menu row's red wash and the graph
+   popup thumbnail's white ground. */
+.menu-item.menu-danger:hover,
+.menu-item.menu-danger:is(:focus-visible, :has(:focus-visible)) {
+  background: rgba(185, 28, 28, 0.10);
+}
+.graph-popup-thumb {
+  background: #fff;
+}
+.lightbox {
+  background: rgba(8, 10, 18, 0.82);
+}
+.lightbox .lightbox-actions button.ghost:not(.menu-item) {
+  border-color: rgba(255, 255, 255, 0.42);
+  color: #fff;
+}
+.lightbox .lightbox-actions button.ghost:not(.menu-item):hover,
+.lightbox .lightbox-actions button.ghost:not(.menu-item):focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+.lightbox-broken {
+  color: rgba(255, 255, 255, 0.85);
+}
+.lightbox-info {
+  background: rgba(10, 12, 20, 0.86);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.92);
+}
+.lightbox-facts {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.62);
+}
+.lightbox-pages {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+.lightbox-pages-lead {
+  color: rgba(255, 255, 255, 0.62);
+}
+.lightbox-page-chip {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.72);
+}
+.lightbox-page-chip:hover,
+.lightbox-page-chip:focus-visible {
+  background: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.96);
+}
+.lightbox-page-chip.is-read {
+  background: rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.96);
+}
+.lightbox-page-chip.is-current {
+  color: rgba(255, 255, 255, 0.96);
+}
+.lightbox-text {
+  color: rgba(255, 255, 255, 0.78);
+}
+.lightbox-caption + .lightbox-text {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+.lightbox-byline {
+  color: rgba(255, 255, 255, 0.55);
+}
+.lightbox-nav {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.lightbox-nav:hover,
+.lightbox-nav:focus-visible {
+  background: rgba(255, 255, 255, 0.22);
+}
+/* The graph's floating trace and topic cards at 80% of the opaque modal
+   ground; an absolute alpha (`rgb(from ...)`), which a color-mix is not where
+   a palette's ground is itself translucent (midnight: 0.775 against 0.8). */
+:root:not([data-glass="off"]) .graph-overlay .graph-trace,
+:root:not([data-glass="off"]) .graph-overlay .graph-trace-result,
+:root:not([data-glass="off"]) .graph-overlay .graph-topic {
+  background: rgb(from var(--modal-bg-opaque) r g b / 0.8);
+}
+
 /* Moved from 09-editor.css with their colours (L-ui-modernisation-259): the
    Liquid Glass theme tokens, last in this file so they still follow every
    palette above. */

@@ -885,13 +885,16 @@ COLOUR_LITERALS_LEFT = {
     #: L-ui-modernisation-259: 09's thirteen (the scroll edge and dark glass
     #: tokens to the end of 05; plain-view paper, minimap label inks and print
     #: ink to its fixed colours): 1872 states, screen and print, same.
+    #: L-ui-modernisation-256: 02's 33 (--muted folded into 00's own values;
+    #: the lightbox's white ladder, the danger row wash, the popup thumb and
+    #: the graph cards to 05): 384 states with hover and focus-visible forced
+    #: through CDP, animations finished before each read, same.
     #: 2026-11-30, L-ui-modernisation-227: 134 to 120. Counts set to what the
     #: files hold (the allowance had 5 spare); `transparent` for a #0000, and
     #: `black` in alpha-only masks and one darken-mix, where the hue is not a theme's.
     #: 2026-11-14, L-ui-modernisation-31: Library-only rules moved to
     #: library-lazy.css with their literals: 02 45 to 34, 06 23 to 9,
     #: library-lazy 31 to 32 (158 to 134 in all; one came from 05, a colour file).
-    "02-chat-graph.css": 33,
     #: 08 dissolved (UI plan 13b, 2026-11-12): its 58 moved with their rules,
     #: 23 into the two colour files, 28 to the faces, five to 07 (the Ring room
     #: section), one each to 02 and 04.
