@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 37, boot scripts 50, script files 472.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 37, boot scripts 51, script files 473.
 
 ## Frontend functions (9328)
 
@@ -1296,7 +1296,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `richPickerSplitLabel` | frontend/js/rich-picker.js:33 |
 | `richPickerTile` | frontend/js/rich-picker.js:86 |
 
-### frontend/js/editor.js (82)
+### frontend/js/editor.js (70)
 
 | Name | File:line |
 |---|---|
@@ -1360,19 +1360,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `editorTokenAt` | frontend/js/editor.js:1316 |
 | `editorWarmSurfaceModule` | frontend/js/editor.js:258 |
 | `editorWebLink` | frontend/js/editor.js:439 |
-| `inlineAiAvailable` | frontend/js/editor.js:2811 |
-| `inlineAiClose` | frontend/js/editor.js:2850 |
-| `inlineAiDescribeScope` | frontend/js/editor.js:2753 |
-| `inlineAiElement` | frontend/js/editor.js:2647 |
-| `inlineAiIsCode` | frontend/js/editor.js:2774 |
-| `inlineAiOpen` | frontend/js/editor.js:2816 |
-| `inlineAiPosition` | frontend/js/editor.js:2732 |
-| `inlineAiRetry` | frontend/js/editor.js:2875 |
-| `inlineAiSubmit` | frontend/js/editor.js:2891 |
-| `inlineAiSyncModel` | frontend/js/editor.js:2782 |
-| `inlineAiUndo` | frontend/js/editor.js:2863 |
 | `isEditorSurface` | frontend/js/editor.js:2261 |
-| `offerToCreateWikiTarget` | frontend/js/editor.js:2477 |
 | `pickIconOrEmoji` | frontend/js/editor.js:482 |
 | `selectionBarElement` | frontend/js/editor.js:2086 |
 | `selectionBarHide` | frontend/js/editor.js:2167 |
@@ -1382,6 +1370,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `selectionContextSource` | frontend/js/editor.js:2369 |
 | `selectionOffsets` | frontend/js/editor.js:2346 |
 | `skillCommands` | frontend/js/editor.js:751 |
+
+### frontend/js/editor-inline-ai.js (12)
+
+| Name | File:line |
+|---|---|
+| `inlineAiAvailable` | frontend/js/editor-inline-ai.js:346 |
+| `inlineAiClose` | frontend/js/editor-inline-ai.js:385 |
+| `inlineAiDescribeScope` | frontend/js/editor-inline-ai.js:288 |
+| `inlineAiElement` | frontend/js/editor-inline-ai.js:182 |
+| `inlineAiIsCode` | frontend/js/editor-inline-ai.js:309 |
+| `inlineAiOpen` | frontend/js/editor-inline-ai.js:351 |
+| `inlineAiPosition` | frontend/js/editor-inline-ai.js:267 |
+| `inlineAiRetry` | frontend/js/editor-inline-ai.js:410 |
+| `inlineAiSubmit` | frontend/js/editor-inline-ai.js:426 |
+| `inlineAiSyncModel` | frontend/js/editor-inline-ai.js:317 |
+| `inlineAiUndo` | frontend/js/editor-inline-ai.js:398 |
+| `offerToCreateWikiTarget` | frontend/js/editor-inline-ai.js:12 |
 
 ### frontend/js/dashboard.js (60)
 
