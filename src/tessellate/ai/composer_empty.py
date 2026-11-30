@@ -461,6 +461,8 @@ def _content_words(question: str, terms: list[str]) -> list[tuple[str, str]]:
     from tessellate.ai.composer_frame import _STOP as frame_stop
 
     said = [w for w in re.findall(r"[a-z][a-z'-]*", (question or "").lower()) if w not in frame_stop and w not in compose_stop]
+    #: A word retrieval dropped counts only at four letters: "hey wat did i write abt the garden" is about the garden, not "wat" and "abt".
+    said = [w for w in said if len(w) >= 4]
     words = [w for w in dict.fromkeys([t.lower() for t in terms] + said) if topic_word(w) and w not in _RECALL_VERBS and not _act_verb(w)]
     return [(_stem(w), w) for w in words]
 
