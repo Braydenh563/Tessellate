@@ -64,7 +64,7 @@ function read(page) {
         if ((nx - n.x) ** 2 + (ny - n.y) ** 2 < r * r) { onDots += 1; break; }
       }
     }
-    return { k: Math.round(k * 100) / 100, drawn: boxes.length, wanted: s.labelsWanted, hubs: top.filter((n) => named.has(n.id)).length, overlaps, onDots };
+    return { k: Math.round(k * 100) / 100, inView: s.nodes.filter(inView).length, drawn: boxes.length, wanted: s.labelsWanted, hubs: top.filter((n) => named.has(n.id)).length, overlaps, onDots };
   });
 }
 
