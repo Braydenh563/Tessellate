@@ -18,7 +18,6 @@ from tests._app_js import app_js_text
 
 def test_every_surface_hosting_a_sidebar_wires_it() -> None:
     js = app_js_text()
-    m = re.search(r'for \(const name of (\[[^\]]*\]) of?\s*\)?', js)
     m = re.search(r'for \(const name of \[([^\]]*)\]\) onSurface\(name, wire\)', js)
     assert m, "initResizableSidebars no longer wires per surface"
     assert '"notes"' in m.group(1)
