@@ -60,7 +60,7 @@ async function newBoard(page, name, type) {
   for (let attempt = 0; attempt < 5; attempt++) {
     await page.evaluate(() => document.getElementById("wb-boards-new-template").click());
     try {
-      await page.waitForSelector('#wb-template-dialog[open]', { timeout: 4000 });
+      await page.waitForFunction(() => document.getElementById('wb-template-dialog')?.open, null, { timeout: 4000 }); // <sheet-host>'s `open` is a property, not an attribute
       break;
     } catch (e) {
       if (attempt === 4) throw e;
