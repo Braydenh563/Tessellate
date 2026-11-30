@@ -29,6 +29,8 @@ def _fn(name: str) -> str:
 
 
 def test_no_face_act_sets_its_own_transform_origin():
+    """Source text: the six acts run only inside a live companion with Web Animations;
+    the behaviour of the helper they share is asserted in node below."""
     # Every `face.animate(` keyframe list that names a pivot goes through the helper.
     assert not re.search(r"transformOrigin: \"\d+% \d+%\"", SRC)
     # Six acts (rub, tickle, boop, pat, twirl, flip) and the definition.
