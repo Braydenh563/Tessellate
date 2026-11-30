@@ -3632,7 +3632,10 @@
     // The ordinary ring (`.graph-core { stroke: var(--card) }`) in one pass.
     ctx.globalAlpha = 1;
 
-    if (!over) gcDrawSelection(ctx, k, s);
+    if (!over) {
+      gcDrawSelection(ctx, k, s);
+      gcDrawTraceEnds(ctx, k, s);
+    }
     for (const item of ringed) {
       const node = item.node;
       ctx.globalAlpha = litAlpha(node._lit) * item.ringFade;
@@ -5170,6 +5173,33 @@
     };
     s.canvas.addEventListener("pointerup", finish);
     s.canvas.addEventListener("pointercancel", finish);
+  }
+
+  //: **The two ends of a trace wear their own rings** (the owner, 2026-11-30:
+  //: the picked start had no mark while the end was being chosen). Outside the
+  //: accent ring a note on the path wears, so an end is still readable on its
+  //: route: the start in `--ok`, the end in `--ink`, each over a `--card` halo
+  //: so neither disappears into a dark or a light map. Drawn from the pickers
+  //: in graph.js, which hold the notes before there is a path at all.
+  function gcDrawTraceEnds(ctx, k, s = gcTab) {
+    if (s.size !== "full" || typeof traceFromNode === "undefined" || !s.byId) return;
+    const ends = [[traceFromNode, gcTokens.ok], [traceToNode, gcTokens.ink]];
+    ctx.save();
+    ctx.globalAlpha = 1;
+    ctx.setLineDash([]);
+    for (const [picked, colour] of ends) {
+      const node = picked && (s.byId.get(picked.id) || picked);
+      if (!node || !Number.isFinite(node.x) || !Number.isFinite(node.y)) continue;
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, node.r + 9 / k, 0, Math.PI * 2);
+      ctx.strokeStyle = gcTokens.card;
+      ctx.lineWidth = 6 / k;
+      ctx.stroke();
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = 3 / k;
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   function gcDrawSelection(ctx, k, s = gcTab) {
@@ -7408,6 +7438,7 @@
         hiddenCategories: Object.freeze([...graphHiddenCategories]),
         timeCutoff: gcTab.timeCutoff,
         trace: graphTrace ? Object.freeze([...graphTrace.ids]) : null,
+        traceEnds: Object.freeze([traceFromNode?.id ?? null, traceToNode?.id ?? null]),
         highlight: graphHighlightIds ? graphHighlightIds.size : 0,
         alpha: gcTab.alpha,
         ticks: gcTab.ticks,

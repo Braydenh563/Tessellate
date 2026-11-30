@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 0 | 0 | 0 | 0 | 0 |
+| graph | 0 | 1 | 0 | 0 | 0 | 1 |
 | chat | 0 | 0 | 0 | 0 | 0 | 0 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,9 +17,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 173 | 54 | 1 | 69 | 357 |
 | general | 0 | 18 | 0 | 0 | 5 | 18 |
-| all | 226 | 303 | 57 | 1 | 91 | 586 |
+| all | 226 | 304 | 57 | 1 | 91 | 587 |
 
 ## graph
+- [ ] **L-graph-20** `graph` open, M: Graph minimap: collapsible and counted by the fit and trace-fit without feeding its own fade. From hub owner addition 2026-11-30. Evidence: Minimap (178x128, top-left) can sit over nodes; INBOX 802 kept it out of the fit insets, and its redundant fade (all notes visible) would loop a fit that counts it. Needs a collapse toggle (remembered) and a fit rule that does not feed the fade. Measured: viewport rect tracks zoom (130x73 at k4.19, expected 130x73); only transient 8px staleness during a reshuffle, fixed by a repaint on fit.
 
 ## chat
 

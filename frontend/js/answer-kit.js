@@ -1100,6 +1100,7 @@ async function streamChatEvents({
   plan,
   notesOnly,
   attachedNotesOnly,
+  pathSteps,
   scope,
   asOf,
   answeringAgent,
@@ -1159,6 +1160,8 @@ async function streamChatEvents({
   // The deliberately-closed-set case (Trace's "Generate story from path"):
   // retrieval must not add notes beyond the ones the caller attached.
   if (attachedNotesOnly) body.attached_notes_only = true;
+  //: Trace's walk: note_ids are the route in order, these the person's reason for each link (`ai/composer_walk.py`).
+  if (Array.isArray(pathSteps)) body.path_steps = pathSteps;
   //: Row 7: the notes holding open questions only (`_apply_scope`).
   if (scope) body.scope = scope;
   //: What is open (CHAT_PLAN B10), read by the server only for a question

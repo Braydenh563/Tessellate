@@ -285,6 +285,13 @@ class ChatRequest(BaseModel):
     # was already doing that, plus however many unrelated notes the
     # instruction text itself happened to match.
     attached_notes_only: bool = False
+    #: Trace's "Generate from path": `note_ids` are the route's notes in the
+    #: order it visits them, and this is the person's own reason for each link
+    #: between two of them ("" where the link has none), so there is one fewer
+    #: than there are notes. Its presence, not the instruction's wording, is
+    #: what asks the no-model answer for a walk along the path
+    #: (`ai/composer_walk.py`); a model is given the same order in its prompt.
+    path_steps: list[str] | None = Field(default=None, max_length=200)
     #: "questions": answer from the notes that still hold an unanswered question
     #: (WORLD_CLASS_PLAN I3, row 7: "what am I still undecided about?"), and
     #: only from them. Resolved into `note_ids` and `attached_notes_only` by

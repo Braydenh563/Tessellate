@@ -1233,6 +1233,25 @@ def _compose_over(req: _StreamRequest, prepared: dict, follow, current: list, to
     )
 
 
+def _linked_unless_walk(req, result) -> list:
+    """The related row, except under a walk along a traced path: it names only the path's notes."""
+    return [] if req.body.path_steps is not None else _linked_notes(req.session, result)
+
+
+def _path_walk(req: _StreamRequest, current: list, today) -> dict | None:  # noqa: ANN001
+    """Trace's "Generate from path" with no model: the path's notes read in the
+    order the route visits them (`note_ids`), not the order the instruction's
+    words rank them (`ai/composer_walk.py`). Only for a request that says so."""
+    steps = req.body.path_steps
+    if steps is None or not req.body.note_ids:
+        return None
+    from tessellate.ai import composer_walk
+
+    by_id = {n.get("id"): n for n in current}
+    ordered = [by_id[i] for i in req.body.note_ids if i in by_id]
+    return composer_walk.walk(ordered, steps, today=today)
+
+
 def _composed_result(req: _StreamRequest, prepared: dict) -> tuple:
     """The composer's result with the follow-on it answered, the notes it read
     and the older ones those replaced."""
@@ -1242,7 +1261,7 @@ def _composed_result(req: _StreamRequest, prepared: dict) -> tuple:
     today = user_now(deps.get_config()).date()
     #: O11: a newer note on the same thing is the current one.
     current, older = _current_notes(req, prepared["notes"])
-    answer = lambda f, r: _open_note_answer(req, f, current, today) or _digest_for(req, prepared, f, current, r, today) or _compose_for(req, prepared, f, current, today)  # noqa: E731
+    answer = lambda f, r: _path_walk(req, current, today) or _open_note_answer(req, f, current, today) or _digest_for(req, prepared, f, current, r, today) or _compose_for(req, prepared, f, current, today)  # noqa: E731
     result, follow = _not_again(answer, follow, restated, req)
     _with_frame(result, follow, req, current, today)
     if follow is not None and follow.kind == "more" and not result.get("grounding"):
@@ -1346,7 +1365,7 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
         _name_documents(req.session, result["grounding"])
         events.append(_composed_grounding_event(req, result, [*asks, *suggested]))
         #: The notes linked to the ones it cited: the related row (INBOX 1466).
-        related = _linked_notes(req.session, result)
+        related = _linked_unless_walk(req, result)
         if related:
             events.append({"type": "related", "items": related})
     elif suggested or asks:
