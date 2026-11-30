@@ -364,6 +364,14 @@
 .menu-item > .menu-item-words > .ph-lead {
   margin-inline-end: 0;
 }
+/* A row is not squeezed when its menu is capped (L-general-85): the shell is a
+   column flex, and a plain row's `min-height` floor let it shrink to 32px
+   while a submenu row, wrapped in `.menu-group`, kept its 34.5px, so one menu
+   drew two row heights. A capped menu scrolls instead. */
+.action-menu > .menu-item,
+.action-menu > .menu-group > .menu-item {
+  flex-shrink: 0;
+}
 .menu-item .ph-text {
   min-width: 0;
   overflow: hidden;
