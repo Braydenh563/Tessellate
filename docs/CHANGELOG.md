@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Layers (L-ui-modernisation-231): a sheet opened from a dialog ties the lightbox at 54 and, appended later, draws over it (driven in the app); left as is, the tie is the right order.
 - Circles and shadows (L-ui-modernisation-228): the board's round tool buttons read `--radius-pill` (named in `PILL_CONTROLS`; 36px box, same circle), the lightbox image reads `--shadow-lg`, and no circle is left in `CIRCLES_LEFT`. Drop shadows left: the two drawn glows.
 - Colour literals (L-ui-modernisation-227): 134 to 120 outside the two colour files. `transparent` replaces a `#0000`; `black` stands in alpha-only masks and one darken-mix. The ratchet is set to what the files hold; the rest are rows 256 to 261, one per file. Computed values unchanged (checked in Chromium).
 - Stylesheet grammar 13a, stage B2 item 4 (L-ui-modernisation-225): the laser pointer reads `calc(var(--layer-sheet) + 1)` (53, just over the board's full screen) instead of 2000, so it no longer draws over a dialog or the palette. Measured at 1440: still over the board and graph full screens (53 over 52).
