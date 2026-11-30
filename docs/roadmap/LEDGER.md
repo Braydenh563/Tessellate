@@ -15,11 +15,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 1 | 0 | 3 | 0 | 1 |
+| ui-modernisation | 0 | 0 | 0 | 3 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 169 | 54 | 0 | 69 | 353 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 170 | 57 | 3 | 70 | 357 |
+| all | 130 | 169 | 57 | 3 | 70 | 356 |
 
 ## graph
 
@@ -36,7 +36,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-240** `ui-modernisation` open, M: Atlas idle CPU: what flips the process into the ~310 ms/s mode. From hub 2026-11-29, #224 companion_idle_cpu. Evidence: Atlas idle main-thread CPU is bimodal in one state: about 100 to 150 ms/s or about 310 ms/s over off (12 samples trace off: 86 to 169; 20 a side A/B: IQR 115 to 290). Not explained: playState is steady (44 running, 64 paused saccade holds), no rest, scroll or lite hold, layouts 10 a second either way. Root-cause with a long-task and style-recalc-source trace in each mode; if CI's E2E still hits it with trace off, this is that work. Options measured in INBOX 2026-11-29. Bounded try 2026-11-29 (trace, UpdateLayoutTree elementCount, #nm-buddy atlas, 10 s idle): one mood write on the figure box restyles 485 elements, 12.4 ms (four writes, four 485s; box 926 elements in 26 layer svgs, rules rooted at .atl-figure-box and .nm-atlas), which is already the smallest ancestor that holds every rule that reads it; custom properties on it would invalidate the same subtree (inherited). Idle itself: 8.3 recalcs/s, 473 elements/s, 15.1 ms/s total, median recalc 40 elements (a second run 2.6/s, 35 elements/s, 2.0 ms/s), so the 100 to 310 ms/s is not style recalc and a mood restyle is not it. No code change, so no pixel-diff or A/B run. Next: a CPU profile (Profiler or long-task attribution) of the 310 ms/s mode, not recalc counting. Left open. Sample 2026-11-30 (scratch bisect.js, 8 runs a side, 4 s idle each, this container): atlas idle 9, 30, 33, 31, 36, 27, 30, 33 ms/s (median 31) vs off 4 to 5; companioncpu.js RUNS=5: atlas 8, 45, 42, 45, 40 vs off 4 to 6. The 100 to 310 ms/s modes did not appear in 13 runs, so nothing to root-cause here; the first run after a fresh page is the low one (8 and 9). Next: reproduce on CI's E2E runner (the only place the mode is seen), with a trace saved as an artifact. Left open. 2026-11-30 claude/uimod-atlas-flat: not reproduced: companioncpu.js RUNS=5 idle +25 ms/s unthrottled (13 quiet runs before); the 4x runs with four busy processes measured frame rate only, and the 30 minute hidden-and-shown run was not done. The lag reporter now names it: lag-watch.js LAG_IDLE, after 10 s with no input and the page shown, sums requestIdleCallback free time; 10 s over 100 ms/s busy writes one `idle` row with the frame loops by owner, the timers by owner (wrapped only during the spell) and the running animations by nearest id (tests/test_lag_idle_cause_240.py). Next: read the next owner log's idle row.
 - [ ] **L-ui-modernisation-253** `ui-modernisation` owner-call, M: Companion top third cut just before the status-bar tuck: not reproduced, needs the owner's viewport and steps. From worker brief, owner bug. Evidence: tuck probes at 600x400, 700x420, 820x520, 420x640: 0 top-clip frames; ancestors measured per frame
 - [ ] **L-ui-modernisation-254** `ui-modernisation` owner-call, M: Desktop companion pink patch above the closed mouth: not reproduced at rest; check the open-to-closed mouth crossfade. From worker brief, owner bug. Evidence: closed mouth clean at rest in 17 moods; tongue pink #ff94aa only under grin, big, laugh; crossfade frames not captured
 - [ ] **L-ui-modernisation-255** `ui-modernisation` owner-call, S: Atlas third eyebrow: not reproduced as a brow; find which stroke the owner reads as one (fringe lock, lid line, eye arc mid-ease). From worker brief, owner bug. Evidence: 2 brow-line paths in 17 moods x 2 looks; tests/test_atlas_two_brows.py pins the source; third stroke not found
