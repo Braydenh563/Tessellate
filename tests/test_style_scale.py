@@ -1072,16 +1072,62 @@ def test_a_drop_shadow_is_an_elevation_token():
 #: answer, the native selects kept out of flow whose id rules outrank a class,
 #: print, the companion's states and inline styles set by script; each goes by
 #: specificity, and the count only falls.
-IMPORTANT_LEFT = 87
+IMPORTANT_LEFT = 7
+
+#: `!important` that is the right tool, by name, each with its reason (L-ui-
+#: modernisation-226). The pattern is read against the chain of enclosing
+#: selectors of a declaration; an entry that matches nothing fails, so the
+#: list cannot go stale. What is left after it is the ratchet's count.
+IMPORTANT_ALLOWED = [
+    ("motion switches", r"data-motion=|data-progress-motion|data-ui-motion|data-buddy-motion|theme-switching",
+     "a motion switch has to beat every element's own animation and transition, whatever its specificity"),
+    ("atlas pause", r"data-atlas-lite|data-atlas-hidden|atl-off|atl-calm|atl-lit|nmb-away|nmb-sleep|nm-buddy-dragging",
+     "the figure's pause answers animations its own state classes set, and inline play-states the rig writes"),
+    ("print", r"printing-doc|printing-code|manual-print|@media print",
+     "print hides the app around the page and must beat every screen rule"),
+    ("hidden utility", r"^\.hidden$|^\[hidden\]$",
+     "the utility that hides an element has to win over any display a component sets"),
+    ("glass off", r"data-glass=\"off\"",
+     "the glass switch removes every blur, whatever the component asked for"),
+    ("appearance border style", r"^\.card, input:not",
+     "the Appearance border style applies to every field and panel over their border shorthands"),
+    ("borderless inputs", r"ask-composer > #question|ocr-find #ocr-find",
+     "answers the appearance border-style important above, which only another important can beat"),
+    ("native select", r"select-native-hidden",
+     "an out-of-flow native select must never have a size; id rules for the visible control would give it one"),
+    ("script-set inline", r"nm-viewer-figure > #nm-buddy$|doc-layout:has",
+     "overrides a style the script writes inline (the perch's place and the editor's column widths)"),
+]
+
+
+def _important_declarations():
+    """(file name, chain of enclosing selectors) for each `!important` outside comments."""
+    from tests._css_paths import CSS_FILES
+
+    found = []
+    for p in CSS_FILES:
+        s = re.sub(r"/\*.*?\*/", lambda m: " " * len(m.group(0)), p.read_text(encoding="utf-8"), flags=re.S)
+        for m in re.finditer(r"!important", s):
+            stack, i = [], 0
+            for b in re.finditer(r"[{}]", s[: m.start()]):
+                if b.group() == "}":
+                    stack.pop()
+                else:
+                    j = max(s.rfind("}", 0, b.start()), s.rfind(";", 0, b.start()), s.rfind("{", 0, b.start()))
+                    stack.append(" ".join(s[j + 1 : b.start()].split()))
+            found.append((p.name, " | ".join(stack)))
+    return found
 
 
 def test_important_only_falls():
-    from tests._css_paths import CSS_FILES
-
-    total = sum(
-        re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S).count("!important") for p in CSS_FILES
+    found = _important_declarations()
+    for name, pattern, _reason in IMPORTANT_ALLOWED:
+        assert any(re.search(pattern, chain) for _f, chain in found), f"allowlist entry {name!r} matches nothing"
+    rest = [(f, c) for f, c in found if not any(re.search(p, c) for _n, p, _r in IMPORTANT_ALLOWED)]
+    assert len(rest) <= IMPORTANT_LEFT, (
+        f"{len(rest)} !important outside the allowlist (ratchet {IMPORTANT_LEFT}): win by specificity instead\n  "
+        + "\n  ".join(f"{f}: {c[:100]}" for f, c in rest)
     )
-    assert total <= IMPORTANT_LEFT, f"{total} !important (ratchet {IMPORTANT_LEFT}): win by specificity instead"
 
 
 #: **The px escape, closed** (L-ui-modernisation-12; UI_MODERNISATION_PLAN
