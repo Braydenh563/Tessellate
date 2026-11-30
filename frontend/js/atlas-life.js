@@ -1511,36 +1511,38 @@
       if (m.at === 0 && m.targets) step();
     };
     atlasTailCalm.rest.wake.add(m.wake);
-    //: **A transition is followed a frame at a time** (L-world-class-873): a pose, an act or a mood moves `.atl-lower` on a
-    //: spring that overshoots, and a morph a tick behind it left the join 2.3 to 5.5 px apart for 200 ms. While any
-    //: transition in the box runs, each frame takes the bend up (only the hem, only when the join moved); the spring stays.
+    //: **A transition is followed at the fast tick** (L-world-class-873): a pose, an act or a mood moves `.atl-lower` on a
+    //: spring that overshoots, and a morph 100 ms behind it left the join 2.3 to 5.5 px apart for 200 ms. While any
+    //: transition in the box runs, every `M.fast` the bend is taken up (only the hem, only when the join moved); the spring
+    //: stays. A timer, not a frame loop: the morph never paints per frame (test_atlas_morph_1709).
     for (const [type, fn] of m.follows || []) rig.box.removeEventListener(type, fn);
     m.running = 0;
     const frame = () => {
-      m.raf = 0;
+      clearTimeout(m.ft);
+      m.ft = 0;
       if (!rig.box.isConnected || !m.targets) return;
       if (M.unbend(low, rig.box)) for (const t of m.targets) if (t.kind === "hem") M.draw(t, m.clock, m.g || 0, m.ang);
       const now = performance.now();
-      if ((m.running > 0 && now < m.followUntil) || now < (m.burstUntil || 0)) m.raf = requestAnimationFrame(frame);
+      if ((m.running > 0 && now < m.followUntil) || now < (m.burstUntil || 0)) m.ft = setTimeout(frame, M.fast);
     };
     const run = () => {
       m.running += 1;
       //: A missed `transitionend` (an element removed mid-way) never holds the loop past 3 s.
       m.followUntil = performance.now() + 3000;
       m.targets ||= M.build(low);
-      if (!m.raf) m.raf = requestAnimationFrame(frame);
+      if (!m.ft) m.ft = setTimeout(frame, 0);
     };
     const done = () => { m.running = Math.max(0, m.running - 1); };
     m.follows = [["transitionrun", run], ["transitionend", done], ["transitioncancel", done]];
     for (const [type, fn] of m.follows) rig.box.addEventListener(type, fn, { passive: true });
-    //: A class or a mood that changes starts or ends a loop (an act's end restarts `atl-skirt-idle` at its -2.8 s phase), a
-    //: jump no transition announces: 0.51 to 0.75 px for a frame (L-world-class-873, walk then happy). The observer runs
-    //: before that frame's paint, so the frame it books reads the new style; 400 ms covers the loop's first swing.
+    //: A class that changes starts or ends a loop (an act's end restarts `atl-skirt-idle` at its -2.8 s phase), a jump no
+    //: transition announces: 0.51 to 0.75 px for a frame (L-world-class-873, walk then happy). The observer runs as a
+    //: microtask, before that frame's paint, so the bend it takes up now reads the new style; 400 ms covers the first swing.
     m.watch?.disconnect();
     m.watch = new MutationObserver(() => {
       m.burstUntil = performance.now() + 400;
       m.targets ||= M.build(low);
-      if (!m.raf) m.raf = requestAnimationFrame(frame);
+      frame();
     });
     //: The figure's own element only, not its tree: a blink's class is no loop of the body's.
     m.watch.observe(rig.box.closest("#nm-buddy") || rig.box, { attributes: true, attributeFilter: ["class", "data-pose", "data-feel"] });
