@@ -2350,7 +2350,7 @@ kbd {
    (`openMenuAtPoint`, app.js). */
 .pointer-menu-host {
   position: fixed;
-  z-index: 2600;
+  z-index: var(--layer-menu);
   width: 0;
   height: 0;
   /* **The host must not take the next click.** Measured: with the host live,
@@ -2555,15 +2555,14 @@ kbd {
    comment above describes, one tier further up.
    A kebab can be opened from any surface, and the tier that fixes this class
    rather than this one menu is "above every overlay a kebab can appear on":
-   the palette (2000), the table full view (2400) and the help popover
-   (2500), under the pointer-anchored menu host (2600, which hosts an escaped
-   menu itself) and the boot splash (3000). The same reasoning, and the same
-   numbers, as `.help-popover`'s 2500 in 07-whiteboard-misc.css; a dialog added
-   above 2550 must raise this with it. */
+   every dialog, the palette, the table full view and the help popover
+   (menu - 2), under the pointer-anchored menu host (menu, which hosts an
+   escaped menu itself), the toast and the boot splash: the menu tier
+   (docs/DESIGN.md, Layers; the numbers above are history). */
 .action-menu.action-menu-escaped {
   position: fixed;
   right: auto;
-  z-index: 2550;
+  z-index: calc(var(--layer-menu) - 1);
 }
 /* `.select-menu`'s `min-width: 100%` (07-whiteboard-misc.css) means "at
    least as wide as `.select-shell`, my normal parent", a sensible floor

@@ -2215,11 +2215,11 @@ button:not(.ghost) > .spinner {
 }
 /* The same card asking for the password for one action (app.js
    `askPasswordPrompt`: unlocking private notes, turning sign-in off). It can
-   be asked from inside Settings, a modal at 1010, so it sits above the
-   dialogs and below the toast box's 1050. "Not now" spans the card under
+   be asked from inside Settings or the palette, so it is the confirm's tier
+   (over-modal + 2): above the dialogs and the palette, under the menus. "Not now" spans the card under
    the submit button, the way the submit spans the field. */
 .lock-overlay.lock-prompt {
-  z-index: 1045;
+  z-index: calc(var(--layer-over-modal) + 2);
 }
 .lock-card #lock-cancel,
 .lock-card #lock-hello {
@@ -2969,10 +2969,11 @@ li.link-source {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  /* Above the confirm dialog (2100): a toast with an action (the first-run
-     "Allow") sat under the dialog it was asking about and could not be pressed
-     until the dialog closed. Phones set their own, above every sheet. */
-  z-index: 2150;
+  /* Above the confirm dialog and every menu (menu + 2): a toast with an action
+     (the first-run "Allow") sat under the dialog it was asking about and could
+     not be pressed until the dialog closed; a sheet opened from a menu is
+     menu + 1 (`openSheet`), so it is under every sheet's own toast too. */
+  z-index: calc(var(--layer-menu) + 2);
   /* The box spans the width below 1100px: only its toasts take clicks, so
      the strip beside a narrow toast does not eat clicks meant for the page. */
   pointer-events: none;
@@ -3116,7 +3117,7 @@ li.link-source {
   position: fixed;
   top: calc(var(--space-3) + 3.5rem);
   right: var(--space-6);
-  z-index: var(--layer-over-modal);
+  z-index: calc(var(--layer-over-modal) - 2);
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -3166,7 +3167,7 @@ mark.global-find-hit.global-find-current {
    about. */
 #status-clock-detail {
   position: fixed;
-  z-index: var(--layer-over-modal);
+  z-index: calc(var(--layer-over-modal) - 2);
   min-width: 12rem;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
@@ -3291,7 +3292,7 @@ mark.global-find-hit.global-find-current {
    2000, so "Name this search" opened behind its own star and the press looked
    like it only darkened the page. */
 .modal-overlay.confirm-overlay {
-  z-index: 2100;
+  z-index: calc(var(--layer-over-modal) + 2);
 }
 .modal-card {
   width: min(880px, 96vw);
