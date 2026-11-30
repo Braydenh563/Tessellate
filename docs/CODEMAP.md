@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 38, boot scripts 53, script files 475.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 39, boot scripts 54, script files 476.
 
 ## Frontend functions (9328)
 
@@ -793,11 +793,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `splitTableRow` | frontend/js/markdown.js:24 |
 | `wrapToggle` | frontend/js/markdown.js:819 |
 
-### frontend/js/navigation.js (45)
+### frontend/js/navigation.js (35)
 
 | Name | File:line |
 |---|---|
-| `activeNotesSection` | frontend/js/navigation.js:2337 |
 | `arrowNavTarget` | frontend/js/navigation.js:219 |
 | `backgroundWriteFailed` | frontend/js/navigation.js:1870 |
 | `chatMidStream` | frontend/js/navigation.js:1802 |
@@ -822,26 +821,32 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `recordTabVisit` | frontend/js/navigation.js:1066 |
 | `recordingLive` | frontend/js/navigation.js:1809 |
 | `renderMarkdown` | frontend/js/navigation.js:412 |
-| `resetNavigationForNewSession` | frontend/js/navigation.js:2298 |
-| `resetNavigationToDefaults` | frontend/js/navigation.js:2317 |
 | `restoreSettingsScroll` | frontend/js/navigation.js:1167 |
 | `revealTab` | frontend/js/navigation.js:837 |
 | `rowMenuAtEvent` | frontend/js/navigation.js:139 |
-| `showNotesSection` | frontend/js/navigation.js:2342 |
 | `stepTabHistory` | frontend/js/navigation.js:1110 |
-| `stripMarkdownPreview` | frontend/js/navigation.js:2244 |
 | `surfaceRecovered` | frontend/js/navigation.js:1305 |
-| `switchTab` | frontend/js/navigation.js:1919 |
 | `tabLabel` | frontend/js/navigation.js:1017 |
-| `tabPlaceholder` | frontend/js/navigation.js:2180 |
-| `tabSkeletonBar` | frontend/js/navigation.js:2161 |
-| `tabSkeletonDock` | frontend/js/navigation.js:2171 |
-| `tabSkeletonPiece` | frontend/js/navigation.js:2150 |
 | `usageCount` | frontend/js/navigation.js:1880 |
 | `usageFeatureName` | frontend/js/navigation.js:1876 |
 | `usageFlush` | frontend/js/navigation.js:1884 |
 | `watchDockMenuPlacement` | frontend/js/navigation.js:1460 |
 | `wireLongPress` | frontend/js/navigation.js:25 |
+
+### frontend/js/navigation-tabs.js (10)
+
+| Name | File:line |
+|---|---|
+| `activeNotesSection` | frontend/js/navigation-tabs.js:422 |
+| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:383 |
+| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:402 |
+| `showNotesSection` | frontend/js/navigation-tabs.js:427 |
+| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:329 |
+| `switchTab` | frontend/js/navigation-tabs.js:4 |
+| `tabPlaceholder` | frontend/js/navigation-tabs.js:265 |
+| `tabSkeletonBar` | frontend/js/navigation-tabs.js:246 |
+| `tabSkeletonDock` | frontend/js/navigation-tabs.js:256 |
+| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:235 |
 
 ### frontend/js/navigation-scroll.js (12)
 
