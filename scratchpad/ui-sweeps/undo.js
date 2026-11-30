@@ -146,13 +146,20 @@ async function press(page, ctl, rootSel) {
       // page (7 to 12 fields), so the capture box grew over its own buttons
       // and the open note was rewritten (L-general-83).
       const scope = el.closest('form, .card, .row, .dock');
-      if (!scope) return;
-      for (const i of scope.querySelectorAll('input[type="text"], input:not([type]), textarea')) {
+      const filled = [];
+      const put = (i, v) => { i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); };
+      for (const i of scope ? scope.querySelectorAll('input[type="text"], input:not([type]), textarea') : []) {
         const b = i.getBoundingClientRect();
-        if (b.width > 0 && !i.value && !i.readOnly && !/search|find|filter/i.test(i.id + i.placeholder + (i.getAttribute('aria-label') || ''))) {
-          i.value = 'Probe text'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true }));
-        }
+        if (b.width > 0 && !i.value && !i.readOnly && !/search|find|filter/i.test(i.id + i.placeholder + (i.getAttribute('aria-label') || ''))) { put(i, 'Probe text'); filled.push(i); }
       }
+      // Text in the capture box opens the capture card, which hides the bar's
+      // own buttons by design (Start a to-do list, Add pictures: each starts a
+      // fresh note and needs no text); a fill that hides its target is taken back.
+      const s = getComputedStyle(el), r = el.getBoundingClientRect();
+      if (filled.length && (!r.width || !r.height || s.visibility === 'hidden' || s.display === 'none')) for (const i of filled) put(i, '');
+      // Centred, so the sticky capture card at the top of the notes page is not
+      // over it (Playwright scrolls only to the nearest edge, under the card).
+      el.scrollIntoView({ block: 'center', inline: 'nearest' });
     });
     const done = await page.click('[data-probe="1"]', { timeout: 4000 }).then(() => (ok === 'stateful' ? 'stateful' : true)).catch(async (e) => { if (process.env.DEBUG) console.log('   over it:', await page.evaluate(() => [...document.querySelectorAll('.confirm-overlay:not(.hidden)')].map((d) => d.textContent.trim().replace(/\s+/g, ' ').slice(0, 120)).join(' | ')).catch(() => '')); if (process.env.DEBUG) console.log('   click failed:', e.message.replace(/\s+/g, ' ').slice(0, 900)); return false; });
     await page.evaluate(() => document.querySelectorAll('[data-probe]').forEach((e) => e.removeAttribute('data-probe')));
