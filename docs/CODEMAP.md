@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 39, boot scripts 54, script files 476.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 39, boot scripts 55, script files 477.
 
 ## Frontend functions (9328)
 
@@ -1557,7 +1557,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderUnfinishedWidget` | frontend/js/dashboard-activity.js:358 |
 | `undoActorFrom` | frontend/js/dashboard-activity.js:191 |
 
-### frontend/js/timeline.js (79)
+### frontend/js/timeline.js (59)
 
 | Name | File:line |
 |---|---|
@@ -1566,39 +1566,30 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `closeTimelineRow` | frontend/js/timeline.js:1728 |
 | `dailyNotePair` | frontend/js/timeline.js:1218 |
 | `dailyNoteTitle` | frontend/js/timeline.js:198 |
-| `drawTimelineScrubber` | frontend/js/timeline.js:2003 |
-| `drawTimelineWindow` | frontend/js/timeline.js:2033 |
 | `fillTimelineBandOptions` | frontend/js/timeline.js:919 |
 | `focusTimelineRow` | frontend/js/timeline.js:1678 |
 | `newTimelineWindow` | frontend/js/timeline.js:821 |
 | `openDayPage` | frontend/js/timeline.js:1186 |
 | `openTimelineRowDetail` | frontend/js/timeline.js:1741 |
-| `openTimelineTableDetail` | frontend/js/timeline.js:2395 |
 | `openTodaysPage` | frontend/js/timeline.js:1174 |
 | `paintTimeline` | frontend/js/timeline.js:982 |
 | `paintTimelineFeed` | frontend/js/timeline.js:1025 |
-| `paintTimelineTable` | frontend/js/timeline.js:2177 |
 | `renderTimeline` | frontend/js/timeline.js:583 |
 | `renderTimelineDayStrip` | frontend/js/timeline.js:1303 |
 | `renderTimelineKinds` | frontend/js/timeline.js:356 |
 | `renderTimelineMonthPop` | frontend/js/timeline.js:1444 |
 | `renderTimelineRecall` | frontend/js/timeline.js:667 |
-| `setTimelineRowSelected` | frontend/js/timeline.js:2383 |
 | `shortDate` | frontend/js/timeline.js:1792 |
 | `startDayNote` | frontend/js/timeline.js:1249 |
 | `startTodaysNote` | frontend/js/timeline.js:1245 |
-| `syncTimelineDetailSpans` | frontend/js/timeline.js:2230 |
 | `syncTimelineFilterChip` | frontend/js/timeline.js:949 |
 | `syncTimelineKindsLabel` | frontend/js/timeline.js:412 |
-| `syncTimelineSelectUi` | frontend/js/timeline.js:2412 |
-| `syncTimelineViewSeg` | frontend/js/timeline.js:2430 |
 | `syncTimelineYears` | frontend/js/timeline.js:720 |
 | `timelineAheadBuckets` | frontend/js/timeline.js:1079 |
 | `timelineAutoScale` | frontend/js/timeline.js:466 |
 | `timelineBucketKey` | frontend/js/timeline.js:231 |
 | `timelineBucketLabel` | frontend/js/timeline.js:248 |
 | `timelineBucketSection` | frontend/js/timeline.js:1091 |
-| `timelineCalendarCall` | frontend/js/timeline.js:2425 |
 | `timelineCountLine` | frontend/js/timeline.js:797 |
 | `timelineDailyNote` | frontend/js/timeline.js:215 |
 | `timelineDayKeys` | frontend/js/timeline.js:1388 |
@@ -1606,13 +1597,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `timelineDayPages` | frontend/js/timeline.js:1282 |
 | `timelineDayShift` | frontend/js/timeline.js:1239 |
 | `timelineDensitySpan` | frontend/js/timeline.js:1842 |
-| `timelineDensitySpanOf` | frontend/js/timeline.js:1984 |
 | `timelineFocusFirstIn` | frontend/js/timeline.js:852 |
-| `timelineForgetRows` | frontend/js/timeline.js:2028 |
 | `timelineIsDailyNote` | frontend/js/timeline.js:322 |
 | `timelineJumpToDay` | frontend/js/timeline.js:1431 |
 | `timelineKindChoice` | frontend/js/timeline.js:306 |
-| `timelineKindName` | frontend/js/timeline.js:2268 |
 | `timelineKindsText` | frontend/js/timeline.js:786 |
 | `timelineLoadMore` | frontend/js/timeline.js:745 |
 | `timelineMonthKeys` | frontend/js/timeline.js:1498 |
@@ -1627,19 +1615,36 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `timelineRowGroups` | frontend/js/timeline.js:905 |
 | `timelineRowMoment` | frontend/js/timeline.js:102 |
 | `timelineScaleChoice` | frontend/js/timeline.js:450 |
-| `timelineScrollToToday` | frontend/js/timeline.js:2460 |
-| `timelineScrubTo` | frontend/js/timeline.js:2081 |
-| `timelineSortValue` | frontend/js/timeline.js:2148 |
-| `timelineSortedRows` | frontend/js/timeline.js:2159 |
 | `timelineStepScale` | frontend/js/timeline.js:1761 |
-| `timelineTableColumnCount` | frontend/js/timeline.js:2210 |
-| `timelineTableRow` | frontend/js/timeline.js:2272 |
 | `timelineUnitText` | frontend/js/timeline.js:780 |
-| `timelineViewMode` | frontend/js/timeline.js:2121 |
 | `timelineVisibleRows` | frontend/js/timeline.js:962 |
-| `timelineWatchRow` | frontend/js/timeline.js:2018 |
 | `toggleTimelineKind` | frontend/js/timeline.js:431 |
 | `toggleTimelineRow` | frontend/js/timeline.js:1702 |
+
+### frontend/js/timeline-scrubber.js (20)
+
+| Name | File:line |
+|---|---|
+| `drawTimelineScrubber` | frontend/js/timeline-scrubber.js:23 |
+| `drawTimelineWindow` | frontend/js/timeline-scrubber.js:53 |
+| `openTimelineTableDetail` | frontend/js/timeline-scrubber.js:415 |
+| `paintTimelineTable` | frontend/js/timeline-scrubber.js:197 |
+| `setTimelineRowSelected` | frontend/js/timeline-scrubber.js:403 |
+| `syncTimelineDetailSpans` | frontend/js/timeline-scrubber.js:250 |
+| `syncTimelineSelectUi` | frontend/js/timeline-scrubber.js:432 |
+| `syncTimelineViewSeg` | frontend/js/timeline-scrubber.js:450 |
+| `timelineCalendarCall` | frontend/js/timeline-scrubber.js:445 |
+| `timelineDensitySpanOf` | frontend/js/timeline-scrubber.js:4 |
+| `timelineForgetRows` | frontend/js/timeline-scrubber.js:48 |
+| `timelineKindName` | frontend/js/timeline-scrubber.js:288 |
+| `timelineScrollToToday` | frontend/js/timeline-scrubber.js:480 |
+| `timelineScrubTo` | frontend/js/timeline-scrubber.js:101 |
+| `timelineSortValue` | frontend/js/timeline-scrubber.js:168 |
+| `timelineSortedRows` | frontend/js/timeline-scrubber.js:179 |
+| `timelineTableColumnCount` | frontend/js/timeline-scrubber.js:230 |
+| `timelineTableRow` | frontend/js/timeline-scrubber.js:292 |
+| `timelineViewMode` | frontend/js/timeline-scrubber.js:141 |
+| `timelineWatchRow` | frontend/js/timeline-scrubber.js:38 |
 
 ### frontend/js/palette.js (36)
 
