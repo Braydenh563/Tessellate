@@ -8,7 +8,9 @@ from tessellate.ai import autonomous
 from tessellate.core import jobs
 
 
-def test_the_autonomous_loop_is_stoppable_and_teardown_does_not_wait_for_it():
+def test_the_autonomous_loop_is_stoppable_and_teardown_does_not_wait_for_it(app_state):
+    # The loop reads the config on its first line: without a scratch data dir it wrote the repo's data/
+    # folder, or died at once and left no thread to find (CI, Python 3.13), whichever came first.
     autonomous.start()
     try:
         assert any(row["name"] == "autonomous-agent" and row["stoppable"] for row in jobs.threads())

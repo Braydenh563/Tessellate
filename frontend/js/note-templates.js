@@ -140,6 +140,7 @@ async function useNoteTemplate() {
     if (!replace) return;
   }
   const filled = await noteTemplateForUse({ ...template, content: noteTemplateState.vars(template.content, new Date(), template.name) });
+  if (!filled) return;
   box.value = filled.text;
   box.dispatchEvent(new Event("input", { bubbles: true }));
   //: With no {{cursor}} mark, the first slot left to fill is selected, so typing replaces it.
