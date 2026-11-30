@@ -137,7 +137,8 @@ const { boot } = require('./lib.js');
     for (const [name, how] of [
       ['sit', { pose: 'sit' }], ['float', { pose: 'float' }], ['hang', { pose: 'hang' }], ['lie', { act: 'lie' }], ['walk', { walk: true }],
       ['happy', { mood: 'happy' }], ['sad', { mood: 'sad' }], ['think', { mood: 'thinking' }], ['startled', { mood: 'surprised' }],
-    ]) {
+    ].filter(([n]) => !process.env.ONLY || process.env.ONLY === n).flatMap((x) => Array(Number(process.env.REPEAT || 1)).fill(x))) {
+      // ONLY=happy REPEAT=12: one state, many times (an intermittent frame).
       const rows = await page.evaluate(async (how) => {
         const buddy = document.getElementById('nm-buddy');
         nameMarkBuddyAct('');
@@ -160,7 +161,7 @@ const { boot } = require('./lib.js');
         buddy.dataset.pose = 'stand';
         return out;
       }, how);
-      poses[name] = Math.max(...rows.filter((v) => v !== null));
+      poses[name] = Math.max(poses[name] || 0, ...rows.filter((v) => v !== null));
       if (poses[name] > worst.step) worst = { step: poses[name], what: name };
     }
     // The look drawn, by the torso's first point (a stale pref once drew the other one).
