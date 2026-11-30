@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9170, frontend ids 2880, CSS sections 546, backend routes 743, backend modules 11743, test files 3254, tests 24722, plan headings 696, app scripts 32, boot scripts 41, script files 415.
+Counts: frontend functions 9170, frontend ids 2880, CSS sections 546, backend routes 743, backend modules 11743, test files 3255, tests 24725, plan headings 696, app scripts 32, boot scripts 41, script files 415.
 
 ## Frontend functions (9170)
 
@@ -2168,17 +2168,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasMotionOK` | frontend/js/atlas-motion.js:245 |
 | `atlasProbeWatch` | frontend/js/atlas-motion.js:295 |
 | `atlasRigAttach` | frontend/js/atlas-motion.js:253 |
-| `atlasRigFrame` | frontend/js/atlas-motion.js:664 |
+| `atlasRigFrame` | frontend/js/atlas-motion.js:672 |
 | `atlasRigGesture` | frontend/js/atlas-motion.js:346 |
-| `atlasRigHead` | frontend/js/atlas-motion.js:644 |
+| `atlasRigHead` | frontend/js/atlas-motion.js:652 |
 | `atlasRigRead` | frontend/js/atlas-motion.js:311 |
-| `atlasRigSpring` | frontend/js/atlas-motion.js:371 |
-| `atlasRigWake` | frontend/js/atlas-motion.js:391 |
-| `atlasStarsFade` | frontend/js/atlas-motion.js:556 |
-| `atlasTossAt` | frontend/js/atlas-motion.js:448 |
-| `atlasTossBob` | frontend/js/atlas-motion.js:462 |
-| `atlasTossDraw` | frontend/js/atlas-motion.js:525 |
-| `atlasTossState` | frontend/js/atlas-motion.js:470 |
+| `atlasRigSpring` | frontend/js/atlas-motion.js:376 |
+| `atlasRigWake` | frontend/js/atlas-motion.js:399 |
+| `atlasStarsFade` | frontend/js/atlas-motion.js:564 |
+| `atlasTossAt` | frontend/js/atlas-motion.js:456 |
+| `atlasTossBob` | frontend/js/atlas-motion.js:470 |
+| `atlasTossDraw` | frontend/js/atlas-motion.js:533 |
+| `atlasTossState` | frontend/js/atlas-motion.js:478 |
 
 ### frontend/js/atlas.js (102)
 
@@ -30619,7 +30619,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24722)
+## Tests (24725)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -30774,6 +30774,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_rest_beat_l184.py | 3 |
 | tests/test_atlas_rest_faces.py | 6 |
 | tests/test_atlas_rest_motion.py | 3 |
+| tests/test_atlas_rig_ramp.py | 3 |
 | tests/test_atlas_rig_undefined_0_1111.py | 3 |
 | tests/test_atlas_saccade_1109.py | 4 |
 | tests/test_atlas_scroll_hold_202.py | 9 |

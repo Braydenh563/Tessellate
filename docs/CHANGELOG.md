@@ -19,6 +19,7 @@ below). Versioning is `0.x` while the app stabilises.
 - CI: the CodeQL and release actions, which run with write access, are pinned to commit SHAs with the tag in a comment; a lint keeps every third-party action in a write-scoped workflow pinned. Uploads past 16 MB, sent chunked, are tested through import and the board folder export on FastAPI 0.165 and python-multipart 0.0.34, whose new default limits sit above the app's own caps.
 ## [Unreleased]
 
+- Atlas, an act cut short (stretch): a big arm move (over 40 degrees) leaves rest on a 0.3 s ramp instead of hitting the 200 degrees a second cap in one 4 ms step, so the cut no longer moves the drawn arm 2px in one frame. `companionblend.js` waits for the placement to settle before the first cut; 24 of 24 cuts pass under four CPU burners (L-ui-modernisation-207).
 - Paste and file drop upload again: a merge had dropped the upload body that Settings delegates to, so every paste threw (a test pins it).
 - Plans: L-ui-modernisation-201 (Atlas idle CPU) moves from BACKLOG to HISTORY, closed at a median of 97 ms/s over off (IQR 84 to 126, 10 cycles; cap 120).
 
