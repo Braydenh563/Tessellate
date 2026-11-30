@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- Settings polish: the Atlas voice hint keeps its ? beside the text, a ? centres on its label's last line, the nav's last focus ring clears the scroll end, a phone save toast no longer covers the last row, and a switch turned on then off says nothing; the settings change toast names the control as the form does.
 - Notes: a meta chip that wraps to the start of a line keeps its first letters in an expanded row (768x1024: the refs chip was cut 4px by its hover bleed).
 - Mind map: Ctrl+Z on a topic just added, with nothing typed, takes the topic away.
 - Categories: undoing a move puts back how the note was filed (a words-filed note no longer stays marked as filed by hand).

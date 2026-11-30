@@ -4740,6 +4740,14 @@ html.modal-open body {
 .setting-hint-row > span:first-child {
   min-width: 0;
 }
+/* The "?" centres on the label's LAST line, not on the whole block: centred
+   on a three-line label it sat 11px off the line it answers (wrapzoom-settings
+   L-world-class-877, 960x540 at 2x). End-aligned, then pulled down by half the
+   button's excess over a line. */
+.setting-hint-row > .graph-help-toggle {
+  align-self: flex-end;
+  margin-bottom: calc((1lh - 2rem) / 2);
+}
 .setting-hint-toggle {
   vertical-align: middle;
   color: var(--muted);
@@ -5646,6 +5654,14 @@ select {
   #settings-modal .settings-search,
   #settings-modal .modal-nav button {
     min-height: var(--target-min);
+  }
+  /* A save toast sits over the bottom of the sheet (371x113 at 390x844) and took the press of any switch under it for its
+     whole life (CI put-back of Echo cancellation, L-world-class-875): over Settings only its own buttons take a press. */
+  body:has(#settings-modal:not(.hidden)) #toast-box > .toast {
+    pointer-events: none;
+  }
+  body:has(#settings-modal:not(.hidden)) #toast-box > .toast :is(button, a) {
+    pointer-events: auto;
   }
 }
 /* --- a model per feature (Settings, Models) ---------------------------------

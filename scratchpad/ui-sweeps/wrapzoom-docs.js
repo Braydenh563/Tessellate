@@ -88,6 +88,8 @@ function measure({ roots, passB, excl }) {
         return r.width > 0 && r.height > 0;
       });
       if (kids.length < 2) continue;
+      //: The whiteboard tool dock wraps between its seven labelled sections by design (L-general-79; 06-timeline-dialogs.css).
+      if (el.id === 'wb-tool-group') continue;
       const rs = kids.map((k) => k.getBoundingClientRect());
       const tops = rs.map((r) => Math.round(r.top));
       // A real second line: some child starts at or below another child's bottom.

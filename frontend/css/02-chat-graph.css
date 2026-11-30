@@ -2734,8 +2734,10 @@ kbd {
     position: static;
     width: auto;
     min-width: 100%;
-    margin: 0;
-    padding: 0;
+    /* The ring room of the rows, as padding with the same negative margin (08-consistency.css): the nested rows clip
+       (overflow clip/auto) and their focus ring stood 0.2px short at the right, L-general-80. */
+    margin: 0 calc(-1 * var(--ring-room));
+    padding: 0 var(--ring-room);
     border: 0;
     box-shadow: none;
     background: none;
