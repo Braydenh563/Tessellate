@@ -2,9 +2,9 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9321, frontend ids 2892, CSS sections 532, backend routes 786, backend modules 12461, test files 3398, tests 25569, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9322, frontend ids 2892, CSS sections 532, backend routes 786, backend modules 12461, test files 3398, tests 25569, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
-## Frontend functions (9321)
+## Frontend functions (9322)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -157,12 +157,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `noteIsMeeting` | frontend/js/note-cards.js:344 |
 | `showNoteInGraph` | frontend/js/note-cards.js:487 |
 
-### frontend/js/menus.js (29)
+### frontend/js/menus.js (30)
 
 | Name | File:line |
 |---|---|
 | `afterMenuExit` | frontend/js/menus.js:804 |
-| `buildMenuGroupButton` | frontend/js/menus.js:1409 |
+| `buildMenuGroupButton` | frontend/js/menus.js:1433 |
 | `buildMenuItemButton` | frontend/js/menus.js:1374 |
 | `cardOpener` | frontend/js/menus.js:465 |
 | `closeActionMenus` | frontend/js/menus.js:101 |
@@ -175,8 +175,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `escapeMenuToBody` | frontend/js/menus.js:774 |
 | `fitActionMenuInWindow` | frontend/js/menus.js:512 |
 | `focusMenuItem` | frontend/js/menus.js:645 |
-| `historyActorLabel` | frontend/js/menus.js:1593 |
-| `isEditConflict` | frontend/js/menus.js:1588 |
+| `historyActorLabel` | frontend/js/menus.js:1596 |
+| `isEditConflict` | frontend/js/menus.js:1591 |
 | `menuClippingAncestor` | frontend/js/menus.js:659 |
 | `menuExitMs` | frontend/js/menus.js:811 |
 | `menuSidePlan` | frontend/js/menus.js:490 |
@@ -184,6 +184,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openActionMenu` | frontend/js/menus.js:532 |
 | `placeEscapedMenu` | frontend/js/menus.js:699 |
 | `placeHelpPopover` | frontend/js/menus.js:188 |
+| `placeMenuFlyout` | frontend/js/menus.js:1405 |
 | `restoreEscapedMenu` | frontend/js/menus.js:818 |
 | `restoreEscapedMenuAfterExit` | frontend/js/menus.js:799 |
 | `wireEscapedActionMenu` | frontend/js/menus.js:929 |

@@ -75,7 +75,6 @@
  "map-preview.js::mapPreviewDraw": 474,
  "math-editor.js::mathEditorMount": 207,
  "math-field.js::mathFieldPane": 152,
- "menus.js::buildMenuGroupButton": 160,
  "menus.js::place": 152,
  "menus.js::wireEscapedActionMenu": 270,
  "navigation.js::renderMarkdown": 415,
