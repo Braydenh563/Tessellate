@@ -15,11 +15,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 7 | 0 | 2 | 0 | 7 |
+| ui-modernisation | 0 | 6 | 0 | 2 | 0 | 6 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 171 | 54 | 0 | 69 | 355 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 178 | 57 | 2 | 70 | 365 |
+| all | 130 | 177 | 57 | 2 | 70 | 364 |
 
 ## graph
 
@@ -44,7 +44,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-255** `ui-modernisation` owner-call, S: Atlas third eyebrow: not reproduced as a brow; find which stroke the owner reads as one (fringe lock, lid line, eye arc mid-ease). From worker brief, owner bug. Evidence: 2 brow-line paths in 17 moods x 2 looks; tests/test_atlas_two_brows.py pins the source; third stroke not found
 - [ ] **L-ui-modernisation-257** `ui-modernisation` open, M: 13a colour literals in library-lazy.css: 29 left. From L-ui-modernisation-227. Evidence: library-lazy.css 29 colour literals left in tests/test_style_scale.py COLOUR_LITERALS_LEFT; board tints, thumb palette and sticky paper are data colours; move to 05 as --wb-* palette or allowlist; the token budget (417) is at its cap, so a new token must retire one
 - [ ] **L-ui-modernisation-258** `ui-modernisation` open, M: 13a colour literals in characters-lazy.css: 28 left. From L-ui-modernisation-227. Evidence: characters-lazy.css 28 colour literals left in tests/test_style_scale.py COLOUR_LITERALS_LEFT; face colours to 05 face tokens; the token budget (417) is at its cap, so a new token must retire one
-- [ ] **L-ui-modernisation-265** `ui-modernisation` open, S: Settings first open: panelAdopt's grip-room read forces layout. From L-ui-modernisation-264. Evidence: 4x CPU, Settings opened from the graph: panel-movable.js panelAdopt setTimeout 32 to 36ms, 20 to 28ms forced layout in panelGripRoom (scratchpad/ui-sweeps/lag264set.js TRACE=1)
 
 ## timeline
 

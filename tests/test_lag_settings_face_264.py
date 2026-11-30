@@ -1,7 +1,7 @@
 """L-ui-modernisation-264: opening Settings, and what the lag log says about a slow input.
 
 A browser cannot run in pytest, so these are static. Measured on the running app at 4x CPU (dark, the README's
-showcase notebook, Settings opened from the graph, `scratchpad/ui-sweeps/lag264set.js`):
+showcase notebook, Settings opened from the graph, long-animation-frame and devtools traces):
 
 - `openSettingsModal` calls `paintUserMarks`, whose first draw of the head's face rasterises it: the SVG goes
   into a measuring host and is read with `getBoundingClientRect`. Run inside the open, that read paid for the
@@ -35,3 +35,22 @@ def test_a_slow_input_line_says_where_its_time_went() -> None:
     assert "event.wait_ms" in body and "event.run_ms" in body and "event.paint_ms" in body, (
         "the browser log's input line does not say how long the event waited, ran and painted"
     )
+
+
+def test_a_panel_is_read_before_it_is_written_when_adopted() -> None:
+    """L-ui-modernisation-265: Settings' first open adopted its panel with `panelPinned` read after the head's
+    buttons went in (5 to 20ms restyle at 4x) and the grip's padding and size read after the grip went in
+    (5ms restyle, 3ms layout)."""
+    src = (ROOT / "frontend" / "js" / "panel-movable.js").read_text(encoding="utf-8")
+    adopt = src.split("  function panelAdopt(panel) {", 1)[1].split("\n  function ", 1)[0]
+    first_write = adopt.index('panel.classList.add("panel-movable-on")')
+    assert adopt.index("panelPinned(panel)") < first_write, (
+        "panelPinned is read after the panel is written"
+    )
+    assert adopt.index("getComputedStyle(panel)") < first_write, (
+        "the grip's padding is read after the writes"
+    )
+    room = src.split("  function panelGripRoom(", 1)[1].split("\n  function ", 1)[0]
+    assert "getComputedStyle" not in room, "panelGripRoom reads style after the grip is in"
+    # The grip is at least 1.75rem at the 14.5px Small root: a padding under 25px never needs its size.
+    assert "> 25" in room and "grip.offsetHeight" in room

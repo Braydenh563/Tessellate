@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Lag (L-ui-modernisation-265): a panel made movable reads its place and padding before it adds its buttons and grip (Settings' first open: panelAdopt 32 to 36ms, 20 to 28 forced, to 9 to 13ms at 4x CPU).
 - Lag (L-ui-modernisation-264): opening Settings no longer measures your face inside the open (settings-controls.js onload 83 to 128ms, 42 to 64 forced, to 12 to 29ms, 0 forced, at 4x CPU); the face draws in the task after a drawn frame. A slow input's log line gives its wait, run and paint times.
 - Lag (owner log 2026-11-30): a companion drop reads its perch panel's scroll area and band (sticky bars included) before its writes, so the release forces one restyle, not four, and no layout (median 353 to 203ms at 4x CPU); a later rig look waits for a drawn frame rather than a bare timer.
 - Companion (L-ui-modernisation-253, owner report 2026-11-30): riding a scroll area that ends in a thin empty strip above the status bar (Timeline 45px, Notes and Library 15px), the figure was cut at the area's bottom, a dark band above the bar; the cut is now the bar's top (visible to 754 of 754, was 718).
