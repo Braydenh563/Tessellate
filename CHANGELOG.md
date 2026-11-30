@@ -28,6 +28,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Frontend (L-whiteboard-78): the five board closures over 900 lines (`wbInitPointer`, `wbInitPan`, `wbInitMenus`, `renderWhiteboard`, `renderWbObjects`) are split into call lists of parts under 150 lines each, and their rows leave the function-size seed; `scripts/carve_js.js` does the splitting.
 - Docs (L787): the copies of CHANGELOG.md, CONTRIBUTING.md and SECURITY.md under `docs/` are retired (the Pages site links the root files); `tests/test_docs_site.py` now fails if one comes back, and the release and contributing notes say one CHANGELOG.
 ## [Unreleased]
+- CI: every workflow checkout drops its token after cloning (`persist-credentials: false`), and a test fails a new checkout that keeps it (L-general-2, partly).
 The LAN gate holds the last network only for MISSED_KEEP_SECONDS and only while the default gateway is the same (another Wi-Fi handing out the same address no longer keeps the port open), and a public sub-page's breadcrumb names a private parent as "A private document" (reviews of PRs 253 and 222).
 - Chat: "tell me a joke about cats" (a subject no note holds) now says "I have no joke about cats." before the app's own joke; a saved joke is told as before.
 - Chat: "what alarms do i have set" lists the reminders (the app's alarm is an ordinary reminder).
