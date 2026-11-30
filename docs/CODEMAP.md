@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12485, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12488, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9317)
 
@@ -15859,7 +15859,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12485)
+## Backend modules (12488)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -22944,29 +22944,32 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_archive_note` | src/tessellate/ai/tools/archiving.py:33 |
 | `_requested` | src/tessellate/ai/tools/archiving.py:16 |
 
-### src/tessellate/ai/tools/board_edit.py (19)
+### src/tessellate/ai/tools/board_edit.py (22)
 
 | Name | File:line |
 |---|---|
-| `_add_board_shape` | src/tessellate/ai/tools/board_edit.py:299 |
+| `_add_board_shape` | src/tessellate/ai/tools/board_edit.py:312 |
 | `_box` | src/tessellate/ai/tools/board_edit.py:133 |
 | `_colour` | src/tessellate/ai/tools/board_edit.py:35 |
 | `_data` | src/tessellate/ai/tools/board_edit.py:67 |
-| `_delete_board_item` | src/tessellate/ai/tools/board_edit.py:228 |
-| `_edit_board_item` | src/tessellate/ai/tools/board_edit.py:169 |
+| `_delete_board_item` | src/tessellate/ai/tools/board_edit.py:241 |
+| `_edit_board_item` | src/tessellate/ai/tools/board_edit.py:210 |
+| `_edit_fold` | src/tessellate/ai/tools/board_edit.py:189 |
+| `_edit_words_and_colours` | src/tessellate/ai/tools/board_edit.py:169 |
 | `_entity` | src/tessellate/ai/tools/board_edit.py:76 |
-| `_library_body` | src/tessellate/ai/tools/board_edit.py:362 |
-| `_list_library` | src/tessellate/ai/tools/board_edit.py:338 |
+| `_library_body` | src/tessellate/ai/tools/board_edit.py:375 |
+| `_list_library` | src/tessellate/ai/tools/board_edit.py:351 |
 | `_load` | src/tessellate/ai/tools/board_edit.py:46 |
 | `_move_board_item` | src/tessellate/ai/tools/board_edit.py:140 |
 | `_path_corner` | src/tessellate/ai/tools/board_edit.py:95 |
-| `_place_library_item` | src/tessellate/ai/tools/board_edit.py:383 |
-| `_placed_undo_steps` | src/tessellate/ai/tools/board_edit.py:375 |
+| `_place_library_item` | src/tessellate/ai/tools/board_edit.py:396 |
+| `_placed_undo_steps` | src/tessellate/ai/tools/board_edit.py:388 |
 | `_record` | src/tessellate/ai/tools/board_edit.py:88 |
-| `_restore_board_item` | src/tessellate/ai/tools/board_edit.py:267 |
-| `_restore_links` | src/tessellate/ai/tools/board_edit.py:252 |
-| `_shape_path` | src/tessellate/ai/tools/board_edit.py:290 |
+| `_restore_board_item` | src/tessellate/ai/tools/board_edit.py:280 |
+| `_restore_links` | src/tessellate/ai/tools/board_edit.py:265 |
+| `_shape_path` | src/tessellate/ai/tools/board_edit.py:303 |
 | `_state` | src/tessellate/ai/tools/board_edit.py:80 |
+| `_valid_object_data` | src/tessellate/ai/tools/board_edit.py:200 |
 
 ### src/tessellate/ai/tools/categories.py (7)
 
