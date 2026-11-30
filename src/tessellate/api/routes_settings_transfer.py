@@ -495,6 +495,92 @@ def _run_directory_import(directory_path: str):
     jobs.check_stop()  # the row ends cancelled when Stop cut the walk short
 
 
+def _import_file(session, p: Path, f: Path, known: dict, n: dict, made: list) -> None:  # noqa: ANN001
+    """Import one markdown file under `p` as a note, counting what happened in `n`; raises on a bad file."""
+    #: `import_markdown` (the upload path just below) has always
+    #: capped a file at `MAX_IMPORT_BYTES` before reading it; this
+    #: path read whole files with no ceiling at all, so a
+    #: multi-gigabyte `.md` dropped into the vault by mistake was
+    #: read into memory in full. `stat()` first and reuse the
+    #: same constant, so a directory import can't be a bigger
+    #: attack surface than the upload form sitting right next to
+    #: it in the settings page.
+    if f.stat().st_size > MAX_IMPORT_BYTES:
+        n["skipped"] += 1
+        n["oversize"] += 1
+        return
+    meta, body = _parse_frontmatter(f.read_text(encoding="utf-8"))
+    if not body.strip():
+        n["skipped"] += 1
+        return
+    try:
+        relative = f.relative_to(p).as_posix()[:500]
+    except ValueError:
+        relative = f.name[:500]
+    #: **Running it again is safe** (SEC-10, audit 2026-10-05): a
+    #: file whose path in the vault and whose text are already a
+    #: note is passed over, so "import again" finishes an import
+    #: that was cut off instead of doubling what got in. A note
+    #: made private since is matched on its path alone: its text
+    #: is encrypted, and a second, readable copy is the one thing
+    #: an import must never make of it.
+    seen = known.get(relative)
+    if seen is not None and (seen is _PRIVATE or _text_hash(body.strip()) in seen):
+        n["already"] += 1
+        return
+    #: **The file's own text, unchanged.** An earlier attempt at
+    #: this prepended `# <filename>` so the note would carry its
+    #: vault name: and three existing tests caught it, rightly:
+    #: an importer that edits what it imports is a data-loss bug
+    #: waiting to be reported, and this app's own rule is that a
+    #: note has no separate title, its opening words *are* its
+    #: name. The filename is preserved on `source_path` instead,
+    #: where `find_by_wiki_name` reads it, so `[[wiki links]]`
+    #: resolve without a single character of the note changing.
+    entry = manager.create_entry(
+        session,
+        body.strip(),
+        category_name=meta.get("category") or manager.UNCATEGORISED,
+        tags=meta.get("tags") or [],
+        ai_confidence=100 if meta.get("category") else 0,
+    )
+    #: Relative to the vault root, never absolute, see
+    #: `Entry.source_path`. `as_posix` so a vault imported on
+    #: Windows and one imported on Linux group identically.
+    entry.source_path = relative
+    if meta.get("category"):
+        entry.user_filed = True
+    _keep_exported_state(session, entry, meta)
+    deps.store_quietly(session, entry)
+    n["imported"] += 1
+    made.append(entry)
+    known.setdefault(relative, set()).add(_text_hash(body.strip()))
+    if n["imported"] % 50 == 0:
+        session.commit()
+
+
+def _finish_directory_import(session, run: "jobruns.Run", made: list, n: dict) -> None:  # noqa: ANN001
+    """Link what came in, log the run, and say the result. A skipped file has nowhere to be reported except
+    this activity-log line (the importer is a background task with no response body), so it fires on `skipped`
+    too: a directory whose files were all oversize once left no trace at all."""
+    _link_imported(session, made)
+    imported, skipped, already = n["imported"], n["skipped"], n["already"]
+    if not (imported or skipped or already):
+        run.result = "no markdown files found in that folder"
+        return
+    manager.log_action(session, "imported", "data", detail=_directory_import_detail(imported, already, skipped, n["oversize"], MAX_IMPORT_BYTES))
+    session.commit()
+    run.result = (
+        f"imported {imported} note{'' if imported == 1 else 's'} from a folder"
+        + (f", {already} already in" if already else "")
+        + (f", skipped {skipped}" if skipped else "")
+    )
+    #: A whole vault arriving at once is exactly the "large change"
+    #: the rebuild suggestion exists for, see `mark_index_stale`.
+    if imported > 0:
+        deps.mark_index_stale(imported)
+
+
 def _import_directory_files(directory_path: str, run: "jobruns.Run"):
     try:
         p = _validated_import_directory(directory_path)
@@ -502,114 +588,28 @@ def _import_directory_files(directory_path: str, run: "jobruns.Run"):
         run.fail("That folder is not inside your home folder or the data folder.")
         return
     with deps.get_db().session() as session:
-        imported = 0
-        skipped = 0
-        skipped_oversize = 0
-        already = 0
-        made = []
+        n = {"imported": 0, "skipped": 0, "oversize": 0, "already": 0}
+        made: list = []
         known = _already_imported(session)
         for f in _until_stopped(p.rglob("*.md")):
             if not _inside(p, f):
-                skipped += 1
+                n["skipped"] += 1
                 continue
             try:
-                #: `import_markdown` (the upload path just below) has always
-                #: capped a file at `MAX_IMPORT_BYTES` before reading it; this
-                #: path read whole files with no ceiling at all, so a
-                #: multi-gigabyte `.md` dropped into the vault by mistake was
-                #: read into memory in full. `stat()` first and reuse the
-                #: same constant, so a directory import can't be a bigger
-                #: attack surface than the upload form sitting right next to
-                #: it in the settings page.
-                if f.stat().st_size > MAX_IMPORT_BYTES:
-                    skipped += 1
-                    skipped_oversize += 1
-                    continue
-                text = f.read_text(encoding="utf-8")
-                meta, body = _parse_frontmatter(text)
-                if not body.strip():
-                    skipped += 1
-                    continue
-                try:
-                    relative = f.relative_to(p).as_posix()[:500]
-                except ValueError:
-                    relative = f.name[:500]
-                #: **Running it again is safe** (SEC-10, audit 2026-10-05): a
-                #: file whose path in the vault and whose text are already a
-                #: note is passed over, so "import again" finishes an import
-                #: that was cut off instead of doubling what got in. A note
-                #: made private since is matched on its path alone: its text
-                #: is encrypted, and a second, readable copy is the one thing
-                #: an import must never make of it.
-                seen = known.get(relative)
-                if seen is not None and (seen is _PRIVATE or _text_hash(body.strip()) in seen):
-                    already += 1
-                    continue
-                #: **The file's own text, unchanged.** An earlier attempt at
-                #: this prepended `# <filename>` so the note would carry its
-                #: vault name: and three existing tests caught it, rightly:
-                #: an importer that edits what it imports is a data-loss bug
-                #: waiting to be reported, and this app's own rule is that a
-                #: note has no separate title, its opening words *are* its
-                #: name. The filename is preserved on `source_path` instead,
-                #: where `find_by_wiki_name` reads it, so `[[wiki links]]`
-                #: resolve without a single character of the note changing.
-                entry = manager.create_entry(
-                    session,
-                    body.strip(),
-                    category_name=meta.get("category") or manager.UNCATEGORISED,
-                    tags=meta.get("tags") or [],
-                    ai_confidence=100 if meta.get("category") else 0,
-                )
-                #: Relative to the vault root, never absolute, see
-                #: `Entry.source_path`. `as_posix` so a vault imported on
-                #: Windows and one imported on Linux group identically.
-                entry.source_path = relative
-                if meta.get("category"):
-                    entry.user_filed = True
-                _keep_exported_state(session, entry, meta)
-                deps.store_quietly(session, entry)
-                imported += 1
-                made.append(entry)
-                known.setdefault(relative, set()).add(_text_hash(body.strip()))
-                if imported % 50 == 0:
-                    session.commit()
+                _import_file(session, p, f, known, n, made)
             except Exception:
                 # Counted on the activity line below, and now said: which
                 # file, and why. A skip used to be a number with no reason.
                 logging.getLogger("tessellate.import").warning(
                     "skipped %s while importing a folder", f.name, exc_info=True
                 )
-                skipped += 1
+                n["skipped"] += 1
                 #: A failed flush leaves the session refusing every later
                 #: statement until it is rolled back, so one bad file used to
                 #: end the import for every file after it (SEC-10). Each note
                 #: before it is already committed by `create_entry`.
                 session.rollback()
-        #: The importer runs as a background task (202 Accepted, no
-        #: synchronous response), so a skipped file has nowhere to be
-        #: reported except this activity-log line: unlike `import_markdown`,
-        #: which can hand its skip list straight back in the response body,
-        #: this is the only place the count and the reason reach anyone.
-        #: Firing on `skipped` too, not just `imported`, matters here: a
-        #: directory whose files were all oversize used to leave no trace
-        #: at all, imported stayed 0 and the whole run vanished silently.
-        _link_imported(session, made)
-        if imported > 0 or skipped > 0 or already > 0:
-            detail = _directory_import_detail(imported, already, skipped, skipped_oversize, MAX_IMPORT_BYTES)
-            manager.log_action(session, "imported", "data", detail=detail)
-            session.commit()
-            run.result = (
-                f"imported {imported} note{'' if imported == 1 else 's'} from a folder"
-                + (f", {already} already in" if already else "")
-                + (f", skipped {skipped}" if skipped else "")
-            )
-            #: A whole vault arriving at once is exactly the "large change"
-            #: the rebuild suggestion exists for, see `mark_index_stale`.
-            if imported > 0:
-                deps.mark_index_stale(imported)
-        else:
-            run.result = "no markdown files found in that folder"
+        _finish_directory_import(session, run, made, n)
 
 @router.post("/import/directory", status_code=202, dependencies=[Depends(this_computer_only)])
 def import_directory(req: ImportDirectoryRequest):

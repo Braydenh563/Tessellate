@@ -2880,9 +2880,9 @@ def test_code_diagnostics_are_drawn_in_the_apps_ink() -> None:
     #: out of documents.js on 2026-09-24), joined.
     docs = "\n".join(
         (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")
-        for name in ("documents.js", "documents-prose-check.js", "documents-complete.js", "documents-suggest-panel.js", "documents-commands.js", "documents-templates.js", "documents-cm-load.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-code.js", "documents-cm.js", "documents-cm-theme.js")
+        for name in ("documents.js", "documents-prose-check.js", "documents-complete.js", "documents-suggest-panel.js", "documents-commands.js", "documents-templates.js", "documents-cm-load.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-code.js", "documents-cm.js", "documents-cm-theme.js", "documents-cm-theme-rules.js")
     )
-    theme = docs.split("function docCmTheme(CM) {", 1)[1].split("\nfunction ", 1)[0]
+    theme = docs.split("function docCmChromeRules() {", 1)[1]
     for selector in (
         '".cm-lintRange-error"',
         '".cm-lint-marker-error"',
@@ -8360,7 +8360,7 @@ def test_the_capture_strip_recipe_holds() -> None:
     Reported on Capture: the menu opener a filled pill among bare buttons, Insert the first tool
     behind More with room to spare, and a caret as tall as the three-line placeholder.
     """
-    theme = (ROOT / "frontend" / "js" / "documents-cm-theme.js").read_text(encoding="utf-8")
+    theme = "\n".join((ROOT / "frontend" / "js" / n).read_text(encoding="utf-8") for n in ("documents-cm-theme.js", "documents-cm-theme-rules.js"))
     placeholder = re.search(r'"\.cm-placeholder":\s*\{([^}]*)\}', theme)
     assert placeholder and 'position: "absolute"' in placeholder.group(1), (
         "a placeholder in the line's flow makes an empty line as tall as the placeholder"

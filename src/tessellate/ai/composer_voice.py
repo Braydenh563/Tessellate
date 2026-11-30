@@ -493,17 +493,11 @@ def _surface(word_stem: str, views: list[NoteView]) -> str | None:
     return forms.most_common(1)[0][0] if forms else None
 
 
-def _patterns(views: list[NoteView], today: date) -> list[dict]:
-    week = _this_week(views, today, PATTERN_DAYS)
-    if len(week) < PATTERN_NOTES:
-        return []
-    out: list[dict] = []
-    # A tag or category three notes share first: what the person filed them
-    # under is the pattern they already named.
+def _tag_pattern(week: list[NoteView], today: date) -> dict | None:
+    """A tag three notes share across weeks: what the person filed them under is the pattern they already named."""
     filed: dict[str, list[NoteView]] = {}
     for view in week:
-        labels = [str(t) for t in (view.note.get("tags") or [])]
-        for label in labels:
+        for label in (str(t) for t in (view.note.get("tags") or [])):
             filed.setdefault(label, []).append(view)
     for label, group in sorted(filed.items(), key=lambda kv: (-len(kv[1]), kv[0])):
         group = _across_weeks(group, today)
@@ -512,9 +506,28 @@ def _patterns(views: list[NoteView], today: date) -> list[dict]:
         v = _Voice({g.id: g for g in group}, today)
         v.m(_count_word(len(group)).capitalize()).t("v_pattern_tag_mid").filed(label, group[0].id).t("colon")
         v.names(group[:3]).t("stop")
-        out.append(v.done("pattern", word=label))
-        if len(out) >= 1:
-            break
+        return v.done("pattern", word=label)
+    return None
+
+
+def _word_pattern_group(week: list[NoteView], stem: str, today: date, taken: list[dict]) -> tuple[str, list[NoteView]] | None:
+    """The surface word and the notes that contain it as written, or None when it is everyday, repeated or thin."""
+    group = [view for view in week if stem in view.words]
+    word = _surface(stem, group)
+    if not word or word.lower() in _PLAIN or any(r.get("word") == word for r in taken):
+        return None
+    # Every named note must contain the word as written.
+    group = [g for g in group if re.search(rf"\b{re.escape(word)}\b", str(g.note.get("content") or ""), re.I)]
+    group = _across_weeks(group, today)
+    return (word, group) if len(group) >= PATTERN_NOTES else None
+
+
+def _patterns(views: list[NoteView], today: date) -> list[dict]:
+    week = _this_week(views, today, PATTERN_DAYS)
+    if len(week) < PATTERN_NOTES:
+        return []
+    first = _tag_pattern(week, today)
+    out: list[dict] = [first] if first else []
     # Then a word three notes share, that is not everyday.
     counts: Counter = Counter()
     for view in week:
@@ -522,15 +535,10 @@ def _patterns(views: list[NoteView], today: date) -> list[dict]:
     for stem, n in counts.most_common():
         if n < PATTERN_NOTES or len(out) >= 2:
             break
-        group = [view for view in week if stem in view.words]
-        word = _surface(stem, group)
-        if not word or word.lower() in _PLAIN or any(r.get("word") == word for r in out):
+        found = _word_pattern_group(week, stem, today, out)
+        if not found:
             continue
-        # Every named note must contain the word as written.
-        group = [g for g in group if re.search(rf"\b{re.escape(word)}\b", str(g.note.get("content") or ""), re.I)]
-        group = _across_weeks(group, today)
-        if len(group) < PATTERN_NOTES:
-            continue
+        word, group = found
         v = _Voice({g.id: g for g in group}, today)
         v.m(_count_word(len(group)).capitalize()).t("v_pattern_mid", "open_quote").word(word).t("close_quote", "colon")
         v.names(group[:3]).t("stop")
@@ -814,6 +822,37 @@ def asks(query: str) -> bool:
     return bool(composer.subject_terms(text))
 
 
+def _before_block(parts: list[tuple]) -> list[tuple]:
+    """The parts up to the first template that starts a new line."""
+    out: list[tuple] = []
+    for part in parts:
+        if part[0] == "template" and part[1].startswith("\n"):
+            break
+        out.append(part)
+    return out
+
+
+def _strongest_quote_parts(result: dict, notes: list[dict], today: date) -> list[tuple] | None:
+    """The parts of one line quoting the strongest grounded sentence, or None when none can be read back.
+
+    The first line opens a block ("has two of four checklist items done:"): the one line is then the strongest
+    quote, said whole. A sentence of prose first: a checklist entry alone ("Beta invite list") answers nothing."""
+    views = {v.id: v for v in _views(notes)}
+    found = []
+    for row in result["grounding"]:
+        view = views.get(row["note_id"])
+        unit = next((s for s in view.sentences if s.start == row["start"]), None) if view else None
+        if unit is not None:
+            wanted = composer_read._cue(result["shape"], unit.text) <= 0
+            found.append((wanted, unit.kind != "prose" or len(unit.text.split()) < 5, len(found), view, unit))
+    if not found:
+        return None
+    *_, view, unit = min(found, key=lambda f: f[:3])
+    v = _Voice(views, today)
+    v.t("says_a").name(view).t("says_a_end").quoted(unit)
+    return v.parts
+
+
 def one_line(question: str, notes: list[dict], *, today: date, embed=None, voice: str = "natural") -> dict | None:  # noqa: ANN001
     """The composed answer's first line, for above Find anything's results:
     the line the composer writes to answer the question's shape on its own
@@ -822,30 +861,11 @@ def one_line(question: str, notes: list[dict], *, today: date, embed=None, voice
     result = composer.compose(question, notes, today=today, embed=embed, voice=voice)
     if not result.get("grounding"):
         return None
-    parts: list[tuple] = []
-    for part in result["parts"]:
-        if part[0] == "template" and part[1].startswith("\n"):
-            break
-        parts.append(part)
+    parts = _before_block(result["parts"])
     if not any(p[0] in ("quote", "picture") for p in parts):
-        # The first line opens a block ("has two of four checklist items
-        # done:"): the one line is then the strongest quote, said whole.
-        # A sentence of prose first: a checklist entry alone ("Beta invite
-        # list") answers nothing.
-        views = {v.id: v for v in _views(notes)}
-        found = []
-        for row in result["grounding"]:
-            view = views.get(row["note_id"])
-            unit = next((s for s in view.sentences if s.start == row["start"]), None) if view else None
-            if unit is not None:
-                wanted = composer_read._cue(result["shape"], unit.text) <= 0
-                found.append((wanted, unit.kind != "prose" or len(unit.text.split()) < 5, len(found), view, unit))
-        if not found:
+        parts = _strongest_quote_parts(result, notes, today)
+        if parts is None:
             return None
-        *_, view, unit = min(found, key=lambda f: f[:3])
-        v = _Voice(views, today)
-        v.t("says_a").name(view).t("says_a_end").quoted(unit)
-        parts = v.parts
     # A quote set apart under a colon ends the line with its stop; one that
     # opens a block ("lists four:") keeps the colon and the block is below.
     text = "".join(p[1] for p in parts).rstrip()

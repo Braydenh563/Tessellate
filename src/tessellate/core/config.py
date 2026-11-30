@@ -210,6 +210,9 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
     #: Let background work use the (smaller, faster) utility model instead of
     #: tying up the chat model. Off means everything uses the chat model.
     "smart_model_routing_enabled": True,
+    #: Opt-in (L-chat-280): with two or more chat models installed, a simple
+    #: turn runs on the utility model and a complex one on the chat model.
+    "pick_model_by_task": False,
     #: INBOX 1440: the bar at the top that says a new version exists (with an
     #: Update button and a close). Off means no bar; Settings, About still
     #: has Check for updates.

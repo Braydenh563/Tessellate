@@ -341,3 +341,21 @@ def test_deleting_into_another_private_space_keeps_the_files_sealed(signed_in):
     gone = client.delete(f"/spaces/{client.space_id}?move_to={other}")
     assert gone.status_code == 200, gone.text
     assert sealed_files.is_sealed(attached)
+
+
+def test_trimming_a_sealed_recording_leaves_no_plaintext_copy(signed_in, monkeypatch):
+    """L-general-74: the trim reads the sealed take frame by frame, so nothing is written to data_dir/tmp."""
+    client = signed_in
+    wav = _wav(2.0)
+    rid = recording_make.save_generated(
+        "overview", wav, [], derived="overview", workspace=client.space_id, token=client.token
+    )
+    assert sealed_files.is_sealed(_recording_file(rid))
+    made = []
+    real = sealed_files.tempfile.mkdtemp
+    monkeypatch.setattr(sealed_files.tempfile, "mkdtemp", lambda *a, **k: made.append(1) or real(*a, **k))
+    row = client.get(f"/recordings/{rid}", headers=client.space).json()
+    end = min(1500, row["duration_ms"] or 1500)
+    got = client.post(f"/recordings/{rid}/trim", json={"start_ms": 200, "end_ms": end}, headers=client.space)
+    assert got.status_code == 201, got.text
+    assert not made
