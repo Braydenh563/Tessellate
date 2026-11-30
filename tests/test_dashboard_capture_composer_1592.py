@@ -56,7 +56,7 @@ def test_one_save_path_for_a_composed_note_and_it_is_the_cards():
 
 
 def test_both_bars_are_wired_by_the_same_function():
-    notes = _js("notes-list.js")
+    notes = frontend_text("notes-list.js")
     bar = _function(notes, "captureBar")
     assert 'if ($("capture-bar")) captureBar($("capture-bar"));' in notes
     assert "openCaptureCard(event.target, event.type)" in bar

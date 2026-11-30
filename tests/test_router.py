@@ -259,7 +259,7 @@ def test_only_this_apps_own_routes_are_app_addresses(url, expected):
 
 
 def test_a_pasted_app_address_opens_in_this_window_and_other_links_keep_their_behaviour():
-    notes = (ROOT / "frontend" / "js" / "notes-list.js").read_text(encoding="utf-8")
+    notes = frontend_text("notes-list.js")
     body = notes[notes.index("function appendInlineRun(") :]
     body = body[: body.index("\nfunction ", 1)]
     # Still through the scheme allow-list, whatever address it is.

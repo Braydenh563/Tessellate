@@ -71,7 +71,7 @@ def test_the_timeline_pages_into_the_shared_window_and_counts_from_the_data():
     assert "visible.size" in body
     assert "windowRows(" in function_body(source, "newTimelineWindow")
     # The Notes list and the Timeline share the one window (S16, S53).
-    assert "windowRows(" in function_body(read("notes-list.js"), "renderWindowed")
+    assert "windowRows(" in function_body(frontend_text("notes-list.js"), "renderWindowed")
 
 
 def test_the_timeline_keyboard_and_focus_reach_rows_that_are_not_built():

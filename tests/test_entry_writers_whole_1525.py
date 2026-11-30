@@ -205,7 +205,8 @@ def test_the_probe_sees_the_shapes_the_first_lint_missed():
 
 def test_the_list_asks_for_the_preview_and_the_screens_read_the_flag_and_the_server_numbers():
     files = {path.name: path.read_text(encoding="utf-8") for path in JS.glob("*.js")}
-    assert files["notes-list.js"].count("preview=300") >= 2  # the page read and the by-id refresh
+    notes_list = files["notes-list.js"] + files["notes-list-view.js"] + files["notes-list-load.js"]
+    assert notes_list.count("preview=300") >= 2  # the page read and the by-id refresh
     assert "preview=300" in files["notes-lazy.js"]  # the Semantic list
     #: The clamp: a clipped row is long whatever its 300 characters look like.
     assert "entry.content_truncated" in files["entry-card.js"]

@@ -12,6 +12,7 @@ import re
 from pathlib import Path
 
 from tests._css_paths import css08_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -47,7 +48,7 @@ def test_l705_timeline_scroll_to_today_lays_out_once():
 
 
 def test_l705_notes_rail_measures_after_layout():
-    text = (JS / "notes-list.js").read_text() + (JS / "notes-wire.js").read_text()
+    text = frontend_text("notes-list.js") + (JS / "notes-wire.js").read_text()
     render = _fn(text, "async function renderNotesRail")
     assert 'renderNotesRail.ro?.observe($("entry-list"))' in render
     assert "getBoundingClientRect" not in render

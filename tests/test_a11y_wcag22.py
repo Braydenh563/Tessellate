@@ -116,7 +116,7 @@ def test_find_anything_is_a_listbox_only_while_it_lists():
 def test_the_keyboard_lands_somewhere_after_every_note_step():
     # notekeys.js: F2 left the focus on <body>, Escape too, and a move by the
     # chooser too; a chooser opened on its X, so Enter closed it.
-    notes = _read("notes-list.js")
+    notes = frontend_text("notes-list.js")
     assert "else focusBodyAfterRender = id;" in _function(notes, "openNoteEditor")
     assert "focusNoteRow(back)" in _function(_read("note-edit-panels.js"), "closeNoteForm")
     # Since notes N11 the guard (only when focus is lost) and the focus call
@@ -253,7 +253,7 @@ def test_buttons_js_builds_hidden_are_named_when_they_show():
 def test_a_task_checkbox_in_a_note_card_is_named_by_its_task():
     """axe `label` (critical, 20 boxes, 2026-10-10): the disabled checkbox a
     "- [ ] task" line draws had no name. Done or To do, then the words."""
-    cards = _read("notes-list.js")
+    cards = frontend_text("notes-list.js")
     start = cards.index('box.type = "checkbox";')
     block = cards[start: start + 900]
     assert 'box.setAttribute("aria-label", `${box.checked ? "Done" : "To do"}: ' in block

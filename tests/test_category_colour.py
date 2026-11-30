@@ -190,7 +190,7 @@ DARK_GROUNDS = ("#0e1017", "#171a26", "#0f1720", "#181b25", "#2a2f40")
 
 
 def _palette() -> dict[str, str]:
-    source = (FRONTEND / "js" / "notes-list.js").read_text(encoding="utf-8")
+    source = frontend_text("notes-list.js")
     block = re.search(r"const CATEGORY_PALETTE = \{(.*?)\};", source, re.S)
     assert block, "notes-list.js has no CATEGORY_PALETTE"
     return dict(re.findall(r'([a-z]+):\s*"(#[0-9a-f]{6})"', block.group(1)))

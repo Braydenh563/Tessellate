@@ -33,12 +33,13 @@ from tests._js_scope import unwrapped
 from tests._app_js import LAZY_PIECES, app_js_files
 
 from tessellate.entry import manager
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
 CSS = sorted((FRONTEND / "css").glob("*.css"))
 APP_JS = (FRONTEND / "js" / "app.js").read_text(encoding="utf-8")
-NOTES_LIST = (FRONTEND / "js" / "notes-list.js").read_text(encoding="utf-8")
+NOTES_LIST = frontend_text("notes-list.js")
 NOTE_CARDS = unwrapped((FRONTEND / "js" / "entry-card.js").read_text(encoding="utf-8"))
 SETTINGS_WIRING = (FRONTEND / "js" / "settings-wiring.js").read_text(encoding="utf-8")
 ACTIONS = FRONTEND / "js" / "attachment-actions.js"

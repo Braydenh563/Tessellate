@@ -56,7 +56,7 @@ def test_accept_on_a_missing_note_is_a_404(client):
 
 
 def test_the_notes_filter_has_is_review():
-    notes = (ROOT / "frontend" / "js" / "notes-list.js").read_text(encoding="utf-8")
+    notes = frontend_text("notes-list.js")
     assert 'flag === "review"' in notes
     app = notes
     # One rule for "needs a look", read by the card's chip and the filter.

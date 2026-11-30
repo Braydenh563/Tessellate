@@ -344,7 +344,7 @@ def _node(prelude: str, expr: str, tmp_path: Path | None = None):
 
 
 # Row 1045: a tag-named topic's chip repeated the tag chip beside it.
-NOTES_LIST = (JS / "notes-list.js").read_text(encoding="utf-8")
+NOTES_LIST = frontend_text("notes-list.js")
 
 
 def test_topic_chip_is_left_off_when_a_tag_says_the_same():

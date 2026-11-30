@@ -293,7 +293,7 @@ def test_22_a_task_box_on_a_note_card_hands_the_tap_to_the_card():
     css = _css("01-forms-settings.css")
     body = _body(css, '#entry-list .entry-content .entry-task > input[type="checkbox"]:disabled')
     assert "pointer-events: none" in body
-    js = _js("notes-list.js")
+    js = frontend_text("notes-list.js")
     assert 'item.title = "Open the note to tick this off";' in js and "box.title" not in js
 
 

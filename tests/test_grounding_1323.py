@@ -7,6 +7,7 @@ note-label chip, so the strip lives there.
 
 from pathlib import Path
 from tests._app_js import with_pieces
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -53,7 +54,7 @@ def test_chat_text_renders_empty_links_task_boxes_and_action_rows():
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1]
-    lists = (root / "frontend" / "js" / "notes-list.js").read_text(encoding="utf-8")
+    lists = frontend_text("notes-list.js")
     assert r"\[([^\]\n]{0,200})\]\(" in lists and r"\[([^\]]{0,200})\]\(" in lists
     assert "!linkText.trim() ||" in lists
     assert "function appendPlainText(" in lists

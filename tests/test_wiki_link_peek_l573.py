@@ -7,13 +7,14 @@ a delegate in app.js, so the boot scripts carry three lines, not a card.
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 
 
 def test_a_wiki_link_carries_the_name_it_points_at():
-    text = (JS / "notes-list.js").read_text(encoding="utf-8")
+    text = frontend_text("notes-list.js")
     at = text.index('link.className = "wiki-link";')
     assert "link.dataset.wiki = name;" in text[at : at + 120]
 

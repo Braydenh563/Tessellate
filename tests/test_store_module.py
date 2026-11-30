@@ -56,7 +56,7 @@ eval(require("fs").readFileSync({str(store)!r}, "utf8") + "; globalThis.appState
 def test_both_writers_of_the_notes_list_publish_it() -> None:
     #: The semantic search's write moved to the lazy notes-lazy.js (`loadSemanticEntries`, INBOX 1525, for the boot
     #: gzip budget): the rule is about every writer, wherever it lives, so both files are read.
-    notes = "\n".join((JS / name).read_text(encoding="utf-8") for name in ("notes-list.js", "notes-lazy.js"))
+    notes = "\n".join((JS / name).read_text(encoding="utf-8") for name in ("notes-list.js", "notes-list-view.js", "notes-list-load.js", "notes-lazy.js"))
     writes = notes.count("allEntries = ")
     # The full read, the semantic search and `refreshEntries`'s patch.
     assert writes == 3
@@ -71,7 +71,7 @@ def test_the_dashboard_waits_for_the_slice_instead_of_refetching() -> None:
 
 
 def test_the_notes_list_follows_the_cursor() -> None:
-    notes = (JS / "notes-list.js").read_text(encoding="utf-8")
+    notes = frontend_text("notes-list.js")
     body = notes[notes.index("async function _loadEntries()") :]
     body = body[: body.index("\n}\n")]
     assert 'response.headers.get("X-Next-Cursor")' in body

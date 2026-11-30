@@ -50,5 +50,5 @@ def test_copy_a_person_reads_has_no_escaped_em_dash_or_exclamation():
     says no exclamation marks."""
     boot = (JS / "boot-guard.js").read_text(encoding="utf-8")
     assert "\\u2014" not in boot
-    assert 'toast("Linked!")' not in (JS / "notes-list.js").read_text(encoding="utf-8")
+    assert 'toast("Linked!")' not in frontend_text("notes-list.js")
     assert "nice work!" not in frontend_text("dashboard.js")

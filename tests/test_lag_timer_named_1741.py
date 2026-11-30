@@ -8,6 +8,7 @@ the queued jobs also ran inside that timer: at 6x CPU it was 65ms, 60 of them th
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ATLAS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
 
@@ -29,7 +30,7 @@ def test_no_job_runs_inside_the_arrival_timer() -> None:
     assert "    setTimeout(step, 0);\n  }, 0)" in body, "the queue opens on a task of its own"
 
 
-NOTES = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "notes-list.js").read_text(encoding="utf-8")
+NOTES = frontend_text("notes-list.js")
 
 
 def test_the_category_list_is_not_drawn_behind_another_tab() -> None:

@@ -25,7 +25,7 @@ def _rule(css: str, selector: str) -> str:
 def test_a_note_cards_task_line_is_a_box_not_brackets():
     """'- [x] Beta invite list' was the card's own text, dash and brackets
     included (qa1005-polish.js `tasks`: 1 card, then 0, with 4 boxes)."""
-    src = (JS / "notes-list.js").read_text(encoding="utf-8")
+    src = frontend_text("notes-list.js")
     body = src[src.index("function renderNoteText") : src.index("// The inline half")]
     assert r"/^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/" in body
     assert 'item.className = "entry-task"' in body and "box.disabled = true" in body

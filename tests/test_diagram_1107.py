@@ -7,6 +7,7 @@ docs/roadmap/agent-remaining/diagbuild-1107.md.
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -137,7 +138,7 @@ def test_new_diagram_is_a_palette_row_and_the_coarse_dock_buttons_are_44_px():
 def test_a_note_card_asks_for_the_documents_once_so_its_diagram_embed_resolves():
     # Review 1107: "Embedded: Diagram ..." then "Nothing called ... yet" on the Notes tab, also after a reload: the documents
     # list was empty there. Measured (port 8821): the card now reads "<name>: open the diagram".
-    notes = _js("notes-list.js")
+    notes = frontend_text("notes-list.js")
     assert "if (!docList.length) loadEmbedDocuments();" in notes
     ask = notes[notes.index("function loadEmbedDocuments()") :][:520]
     assert "embedDocumentsAsked" in ask and 'apiPagedList("/documents", DOCUMENTS_PAGE_SIZE)' in ask and "renderEntries();" in ask

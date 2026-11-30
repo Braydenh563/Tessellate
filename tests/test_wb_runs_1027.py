@@ -22,7 +22,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-NOTES = (JS / "notes-list.js").read_text(encoding="utf-8")
+NOTES = frontend_text("notes-list.js")
 BOARD = frontend_text("whiteboard.js")
 MAP = frontend_text("whiteboard-map.js")
 DOCS = documents_text()

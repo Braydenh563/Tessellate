@@ -33,7 +33,7 @@ def test_the_capture_strip_is_collapsed_in_the_markup():
 
 
 def test_boot_code_unfolds_it_for_a_saved_expanded_choice():
-    boot = _read("frontend", "js", "notes-list.js")
+    boot = frontend_text("notes-list.js")
     body = boot.split("function foldNoteToolbarForFirstPaint() {", 1)[1].split("\n}\n", 1)[0]
     # The same key and the same default as the bundle's own reading.
     key = re.search(r'const DOC_TOOLBAR_COLLAPSED_KEY = "([^"]+)"', documents_text()).group(1)

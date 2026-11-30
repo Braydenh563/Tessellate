@@ -34,7 +34,7 @@ def test_every_write_to_the_outbox_redraws_the_rows():
 def test_the_list_render_asks_for_the_rows_only_when_something_is_held():
     code = app_js_text()
     assert '"renderPendingNoteRows"]' in code  # a lazy entry point
-    notes = (JS / "notes-list.js").read_text(encoding="utf-8")
+    notes = frontend_text("notes-list.js")
     render = notes.split("function renderEntries(")[1].split("A selection is of what is on screen")[0]
     assert 'prefs.get("noteOutbox", null)' in render
     assert "renderPendingNoteRows();" in render

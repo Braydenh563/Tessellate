@@ -63,7 +63,7 @@ def test_the_image_notes_share_one_class() -> None:
     css = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "frontend" / "css").glob("*.css"))
     assert ".entry-image-note {" in css
     assert "entry-inline-image-deleted" not in css
-    assert "entry-inline-image-deleted" not in (JS / "notes-list.js").read_text(encoding="utf-8")
+    assert "entry-inline-image-deleted" not in frontend_text("notes-list.js")
 
 
 def test_no_other_thumbnail_asks_the_web_either() -> None:

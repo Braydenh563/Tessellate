@@ -20,6 +20,7 @@ from pathlib import Path
 
 from tests._app_js import app_js_files
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 JS = FRONTEND / "js"
@@ -298,7 +299,7 @@ def test_a_deep_link_paints_through_its_target_until_the_card_exists():
     assert re.search(r"finally \{\s*noteEngine\.jumpId = null;", flash), "jumpId is cleared before the late draw"
     # The lookup is `noteRowFor` since rows fold into runs (L-world-class-873).
     assert flash.index("await renderEntries()") < flash.index("noteRowFor(id)")
-    notes = (JS / "notes-list.js").read_text(encoding="utf-8")
+    notes = frontend_text("notes-list.js")
     render = notes[notes.index("function renderEntries(") :].split("\n  const list =", 1)[0]
     assert "return renderEntries.waiting;" in render and "lazyLoadFailed(" in render and "return false;" in render
 
@@ -309,7 +310,8 @@ def test_a_file_that_never_arrives_says_so_instead_of_leaving_a_blank_list():
         ("phone-gestures.js", 'ensureModule("entryCard").then((ok) => (ok && window.entryItem ? openNotePage(entry, returnFocus) : lazyLoadFailed('),
         ("documents-embeds.js", 'ensureModule("entryCard").then((ok) => (ok && window.entryItem ? list.appendChild(entryItem(target.entry)) : lazyLoadFailed('),
     ):
-        assert needle in (JS / name).read_text(encoding="utf-8"), name
+        pieces = (name, "notes-list-view.js", "notes-list-load.js") if name == "notes-list.js" else (name,)
+        assert needle in "".join((JS / piece).read_text(encoding="utf-8") for piece in pieces), name
 
 
 # --- the table -----------------------------------------------------------------

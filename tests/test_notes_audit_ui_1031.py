@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 from tests import _js_scope
 from tests._app_js import with_pieces
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -94,7 +95,7 @@ def test_the_menu_moves_into_the_dialog_that_holds_the_box():
 
 def test_one_focus_contract_after_an_act():
     """N11: a hidden or removed control hands the keyboard to a named target."""
-    notes = (JS / "notes-list.js").read_text()
+    notes = frontend_text("notes-list.js")
     helper = _function("notes-list.js", "restoreFocusTo")
     assert "checkVisibility" in helper, "a node just hidden still looks focused for one frame"
     assert notes.count("restoreNoteControl(held)") >= 2, "the patch read and the full read both restore"
@@ -175,7 +176,7 @@ def test_a_template_date_is_written_in_words():
 def test_unknown_is_flags_are_named_and_engine_ones_go_to_the_engine(box, engine, unknown):
     """N18: `is:archived` is the engine's (the finder's grammar), `is:wibble`
     is nobody's and an empty list says so."""
-    text = (JS / "notes-list.js").read_text()
+    text = frontend_text("notes-list.js")
     regex = re.search(r"^const ENGINE_QUERY_RE = (.+);$", text, re.M).group(1)
     flags = re.search(r"^const NOTE_FLAGS = (.+);$", text, re.M).group(1)
     script = f"""
@@ -191,7 +192,7 @@ console.log(JSON.stringify([found, bad || null]));
 
 
 def test_the_empty_list_names_an_unknown_filter():
-    text = (JS / "notes-list.js").read_text()
+    text = frontend_text("notes-list.js")
     assert "noMatchHint(noMatch);" in text
     #: The hint's own text moved to notes-lazy.js (a stand-in loads it; gzip budget), the call did not.
     assert "No filter named is:${bad}." in (JS / "notes-lazy.js").read_text()

@@ -22,10 +22,11 @@ from pathlib import Path
 from tests._app_js import app_js_text
 from tests._app_js import index_html_text
 from tests._css_paths import css_glob_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 HTML = index_html_text()
-LIST_JS = (ROOT / "frontend" / "js" / "notes-list.js").read_text(encoding="utf-8") + (ROOT / "frontend" / "js" / "notes-wire.js").read_text(encoding="utf-8")
+LIST_JS = frontend_text("notes-list.js") + (ROOT / "frontend" / "js" / "notes-wire.js").read_text(encoding="utf-8")
 CONNECTIONS_JS = (ROOT / "frontend" / "js" / "connections.js").read_text(encoding="utf-8")
 CSS = css_glob_text()
 
