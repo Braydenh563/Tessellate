@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- Graph: the tessellation helper loads before the canvas, so a first draw no longer throws "gcTess is not defined".
 - Companion: a menu opened mid-walk stops it inside the window, not partway off an edge (companionmenu in CI: the face at x -271, the menu 215px from it).
 - Mind map: the topic ring slides clear of the board sidebar rail, so a topic near the left edge keeps its More sector clickable (mapmorezoom, 42 to 56px under the rail before).
 - Find anything and Tools and features: "Forgotten first" and "Show forgotten notes first" sorted the list and ringed the sort inside the Notes More menu, closed, because the dock folds its arrange zone there in a ResizeObserver report after the tab shows (and again when a late count widens it); `revealUnfold` settles the dock and opens the menu round the target, before the wait and again after landing. "New whiteboard board" waited for a name prompt that New board no longer opens (the template gallery, decision 25). deeplinks at 1440 alone: 2 of 3 rows fail to 0 (full run: 5 fail, 5 fallback; `Open the bin` and `Open the manual` pass alone).
