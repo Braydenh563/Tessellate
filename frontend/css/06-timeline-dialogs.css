@@ -976,15 +976,14 @@
    terminal window", and a terminal doesn't switch to light mode along with
    the rest of the app just because Settings, Appearance does. Doubles as
    the answer to User view hiding the console entirely: this is where that
-   output goes instead. */
+   output goes instead. Its inks are in 05-sidebars-themes.css (fixed colours,
+   L-ui-modernisation-260). */
 .log-terminal {
   margin: 0;
   padding: 0.8rem 1rem;
   max-height: 32rem;
   overflow-y: auto;
   border-radius: var(--radius-md);
-  background: #10141c;
-  color: #d7dee8;
   font-family: ui-monospace, Consolas, monospace;
   font-size: var(--text-base);
   line-height: 1.5;
@@ -1003,18 +1002,11 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.log-term-line.is-warn {
-  color: #f5c451;
-}
-.log-term-line.is-error {
-  color: #ff6b6b;
-}
 /* Indented under the line that raised it, same idea as List's fold: just
    never folded, because a real console never folds one either. */
 .log-term-trace {
   margin: 0 0 0 1.25rem;
   padding-bottom: 0.25rem;
-  color: #8891a1;
   white-space: pre-wrap;
 }
 /* The last-resort copy dialog: the text is on screen and already selected. */
@@ -1106,7 +1098,8 @@
   background: color-mix(in srgb, var(--card) 14%, transparent);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-width: 1px;
+  border-style: solid;
   box-shadow: none;
 }
 #settings-modal .modal-card > .modal-body {
@@ -1288,8 +1281,8 @@
 }
 .confirm-actions button.danger:hover,
 .confirm-actions button.danger:is(:focus-visible, :has(:focus-visible)) {
-  background: color-mix(in oklab, var(--error) 86%, #000);
-  border-color: color-mix(in oklab, var(--error) 86%, #000);
+  background: color-mix(in oklab, var(--error) 86%, black);
+  border-color: color-mix(in oklab, var(--error) 86%, black);
 }
 /* The picker is five short rows and one line of help, and `.modal-card`'s
    880px is for surfaces with columns; at that width the rows sat in the
@@ -1751,13 +1744,13 @@
   /* 45, not 5: this strip is the menu's stacking context, so its own tier is
      the menu's ceiling, and 5 left an open menu under the fixed back-to-top
      button (40; INBOX 583, measured with menuovertop.js). */
-  z-index: 45;
+  z-index: calc(var(--layer-bar) - 1);
 }
 /* And the Library's cards, for the same reason with a different cause: each
    card carries `backdrop-filter`, which creates a stacking context of its own,
    so a menu inside one can never rise above the card that comes after it. */
 .library-card.menu-open {
-  z-index: 45;
+  z-index: calc(var(--layer-bar) - 1);
 }
 #entry-list>li:hover .entry-actions,
 #entry-list>li:focus-within .entry-actions {
@@ -1829,7 +1822,7 @@
   position: absolute;
   top: calc(100% + var(--space-3));
   right: 0;
-  z-index: 60;
+  z-index: var(--layer-panel);
   max-height: 60vh;
   overflow-y: auto;
   /* **Reported as hard to read, and the cause was a missing blur rather than a
@@ -2435,7 +2428,6 @@
 .checkbox-label>input[type="checkbox"]:not(.sr-only):checked::after,
 .wb-snap-label input[type="checkbox"]:checked::after {
   transform: translateY(-50%) translateX(0.85rem);
-  background: #fff;
 }
 
 /*    A switch that leads a help head (its '?' beside it) hangs on the start
@@ -2477,6 +2469,10 @@
 /* ======================= WHITEBOARD TAB ======================= */
 #library-view-whiteboard {
   position: relative;
+  /* One stacking context for the board's chrome (L-ui-modernisation-230): its
+     panels rank against each other inside it, not against the app's dock band,
+     and the board as a whole sits just under the status bar. */
+  z-index: calc(var(--layer-dock) - 2);
   width: 100%;
   height: 100%;
   flex: 1;
@@ -2501,7 +2497,7 @@
 #library-view-whiteboard.wb-fullscreen {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: var(--layer-sheet);
   width: 100vw;
   height: 100vh;
   margin: 0;
@@ -2563,11 +2559,11 @@
   background-image: var(--wb-grid-layer), var(--wb-bg-image);
   background-size:
     var(--wb-grid-size) var(--wb-grid-size),
-    var(--wb-bg-image-size);
+    cover;
   background-position:
     var(--wb-grid-offset-x) var(--wb-grid-offset-y),
     center;
-  background-repeat: repeat, var(--wb-bg-image-repeat);
+  background-repeat: repeat, no-repeat;
   /* Without this, a touch drag pans the *page* (or triggers pull-to-refresh)
      before D3's zoom or the pen/eraser pointer handlers ever see the
      gesture: the same reason the drag-handle grips below need it. */
@@ -2604,12 +2600,12 @@
   background-size:
     var(--wb-grid-size) var(--wb-grid-size),
     var(--wb-grid-size) var(--wb-grid-size),
-    var(--wb-bg-image-size);
+    cover;
   background-position:
     var(--wb-grid-offset-x) var(--wb-grid-offset-y),
     var(--wb-grid-offset-x) var(--wb-grid-offset-y),
     center;
-  background-repeat: repeat, repeat, var(--wb-bg-image-repeat);
+  background-repeat: repeat, repeat, no-repeat;
 }
 .whiteboard-container[data-wb-grid="dots"] {
   --wb-grid-layer: radial-gradient(circle, var(--wb-grid-ink) 1.5px, transparent 1.5px);
@@ -2622,12 +2618,12 @@
   background-size:
     var(--wb-grid-size) var(--wb-grid-size),
     var(--wb-grid-size) var(--wb-grid-size),
-    var(--wb-bg-image-size);
+    cover;
   background-position:
     var(--wb-grid-offset-x) var(--wb-grid-offset-y),
     var(--wb-grid-offset-x) var(--wb-grid-offset-y),
     center;
-  background-repeat: repeat, repeat, var(--wb-bg-image-repeat);
+  background-repeat: repeat, repeat, no-repeat;
 }
 /* An empty board explaining itself, asked for as part of the wider
    usability pass. `pointer-events: none` so it never intercepts a click
@@ -2714,7 +2710,7 @@
 }
 .whiteboard-floating-panel {
   position: absolute;
-  z-index: 10;
+  z-index: 2;
   display: flex;
   gap: var(--space-3);
   padding: var(--space-3);
@@ -3105,11 +3101,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
 }
 .wb-stroke-width-badge {
   position: fixed;
-  z-index: 50;
+  z-index: calc(var(--layer-bar) + 1);
   transform: translate(-50%, -100%);
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);

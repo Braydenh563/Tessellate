@@ -1,3 +1,25 @@
+/* When the generative background is on, let a little more of it read through
+   the cards: otherwise the art only shows in the page margins. Glass-off and
+   high-contrast keep their solid panels: legibility wins over decoration.
+   Moved here from 03 (L-ui-modernisation-261): a theme-level colour belongs
+   in a colour file; first in it, so the palettes keep their order after it. */
+:root[data-bg-art="on"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, rgba(255, 255, 255, 0.42) calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, rgba(255, 255, 255, 0.34) calc(var(--glass-opacity) * 100%), transparent);
+}
+
+:root[data-bg-art="on"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, rgba(29, 33, 46, 0.44) calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, rgba(29, 33, 46, 0.34) calc(var(--glass-opacity) * 100%), transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-bg-art="on"]:not([data-theme="light"]):not([data-glass="off"]):not([data-contrast="on"]) {
+    --card: color-mix(in srgb, rgba(29, 33, 46, 0.44) calc(var(--glass-opacity) * 100%), transparent);
+    --inner: color-mix(in srgb, rgba(29, 33, 46, 0.34) calc(var(--glass-opacity) * 100%), transparent);
+  }
+}
+
 /* --- Wave J: accent presets + appearance picker --------------------------------- */
 /* Each preset overrides just the accent + its soft tint + the primary
    background blob; --page and text stay theme-driven, so every accent
@@ -332,7 +354,7 @@
   top: 0;
   width: 0;
   height: 0;
-  z-index: 44;
+  z-index: calc(var(--layer-bar) - 2);
   pointer-events: none;
   /* Fades with the full-screen flag below, and back. */
   transition: opacity var(--motion-base) var(--ease-out), visibility 0s linear 0s;
@@ -2113,7 +2135,7 @@ body.resizing-sidebar {
   border: 1px solid var(--glass-border);
   position: sticky;
   top: 0;
-  z-index: 3;
+  z-index: calc(var(--layer-raised) + 1);
   /* **`overflow-y: visible` here was not visible, and that is the whole bug.**
      Reported: *"there's a vertical scrollbar in the toolbar in documents?? and
      popups appear in the toolbar container, not outside."* Both symptoms come
@@ -2214,7 +2236,7 @@ body.resizing-sidebar {
   left: auto;
   right: auto;
   /* Above the sticky strip (z-index 3) and the panels around it. */
-  z-index: 60;
+  z-index: var(--layer-panel);
 }
 /* Nothing in the strip may shrink, a squeezed button is a button whose glyph
    no longer centres, and the row scrolls precisely so it does not have to. */
@@ -2765,12 +2787,14 @@ body.resizing-sidebar {
 /* **Above everything, with its own backdrop** (the owner, on the first cut:
    "the table full view is behind a lot of stuff"). 1300 was under the chat
    card's header and the composer dock, so the panel opened into the middle
-   of the app's furniture; 2400 is above every surface this app draws, and
-   the backdrop says the page behind it is not the thing to read. */
+   of the app's furniture; it clears every surface the page draws, and the
+   backdrop says the page behind it is not the thing to read. It sits beside
+   the lightbox (stage B2), under the palette and the confirm: 2400 drew over
+   a confirm opened from inside it, which then opened behind it. */
 .md-table-block.is-full {
   position: fixed;
   inset: 4vh 4vw;
-  z-index: 2400;
+  z-index: calc(var(--layer-sheet) + 2);
   display: flex;
   flex-direction: column;
   background: var(--modal-bg-opaque);
@@ -3934,7 +3958,7 @@ button.is-on {
 .library-subtabs {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: calc(var(--layer-raised) + 2);
   flex-shrink: 0;
   margin-bottom: var(--space-4);
   width: 100%;
@@ -3956,7 +3980,7 @@ button.is-on {
   #tab-notes .dock[data-dock-name="notes"] {
     position: sticky;
     top: var(--notes-sticky-top);
-    z-index: 19;
+    z-index: calc(var(--layer-raised) + 1);
   }
   #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"] {
     background: var(--modal-bg-opaque);
@@ -4514,6 +4538,17 @@ html[data-chrome="native"] #top-bar #brand-logo {
   flex: 0 0 auto;
   overflow-y: auto;
 }
+/* The head (title, count, check, more, close) stays put while the list
+   scrolls (the owner 2026-11-22: it scrolled away). `top` takes back the
+   panel's own padding so it sits at the border; its ground while rows pass
+   under it is the stuck-ground recipe (07-whiteboard-misc.css). */
+.doc-prose-panel > .doc-prose-head {
+  position: sticky;
+  top: calc(-1 * var(--space-3));
+  z-index: 1;
+  margin-top: calc(-1 * var(--space-3));
+  padding-top: var(--space-3);
+}
 /* **Room for an open row, and only while one is open** (DOCUMENTS_PLAN 12 D3).
    An open row costs 77px against a closed row's 28px, so the ceiling above would
    put the thing a press just opened behind a scrollbar, which is the bug the
@@ -4699,6 +4734,19 @@ html[data-chrome="native"] #top-bar #brand-logo {
   width: min(32rem, 92vw);
   max-height: 85vh;
   overflow-y: auto;
+}
+/* The head, the count line and the field stay put; the list and the checks
+   under them scroll (the owner 2026-11-22: all three scrolled away). */
+.doc-dictionary-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.doc-dictionary-dialog > .doc-dictionary-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 /* One row at every width (INBOX 552: at 390 the X fell to a line of its
    own): the name and its count give way, the icons never do. */
@@ -5426,7 +5474,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
     position: sticky;
     top: 0;
     right: auto;
-    z-index: 3;
+    z-index: calc(var(--layer-raised) + 1);
     margin: 0 0 calc(-1 * (var(--sidebar-toggle-size) + var(--card-pad-y))) auto;
   }
   /* The same row while the collapsed sidebar is peeked open (INBOX 1336): the
@@ -5703,4 +5751,225 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 .entry-read {
   min-height: 11rem;
   padding: var(--space-3);
+}
+
+/* --- Fixed colours: the same in every theme, on purpose ---------------------
+   Kept with the theme colours so every colour literal lives in a colour file
+   (L-ui-modernisation-260); the rules they colour are in 06-timeline-dialogs.css.
+   The log terminal is what a terminal window would print, and a terminal does
+   not follow the app into light mode; a switch's knob is white on its track;
+   the settings Peek card keeps a faint light edge over whatever it floats on. */
+.log-terminal {
+  background: #10141c;
+  color: #d7dee8;
+}
+.log-term-line.is-warn {
+  color: #f5c451;
+}
+.log-term-line.is-error {
+  color: #ff6b6b;
+}
+.log-term-trace {
+  color: #8891a1;
+}
+#settings-modal.peeking .modal-card {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.settings-section label>input[type="checkbox"]:checked::after,
+.setting-check input[type="checkbox"]:checked::after,
+.tools-toggle input[type="checkbox"]:checked::after,
+#tool-list input[type="checkbox"]:checked::after,
+.check-row input[type="checkbox"]:checked::after,
+.semantic-toggle input[type="checkbox"]:checked::after,
+.checkbox-label>input[type="checkbox"]:not(.sr-only):checked::after,
+.wb-snap-label input[type="checkbox"]:checked::after {
+  background: #fff;
+}
+/* The document's plain view is paper: white, or black in dark mode, whatever
+   the palette (the rule it colours is in 09-editor.css). */
+.doc-source-wrap[data-doc-view="plain"] .doc-editor,
+.doc-source-wrap[data-doc-view="plain"] > #doc-content {
+  background: #fff;
+}
+:root[data-mode="dark"] .doc-source-wrap[data-doc-view="plain"] .doc-editor,
+:root[data-mode="dark"] .doc-source-wrap[data-doc-view="plain"] > #doc-content {
+  background: #000;
+}
+/* A board minimap's label inside a filled shape: white or near-black ink by
+   the shape's own fill, not the theme. */
+.board-minimap-label-light {
+  fill: #ffffff;
+}
+.board-minimap-label-dark {
+  fill: #12151c;
+}
+@media print {
+  /* A printed document is black ink on white, its link URLs a muted grey
+     (09-editor.css's print block holds the rest). */
+  body.printing-doc #doc-preview {
+    color: #000;
+  }
+  body.printing-doc #doc-preview a[href^="http"]::after {
+    color: #444;
+  }
+}
+
+/* The image lightbox is dark chrome over a dark scrim in every theme: white
+   ink at a ladder of strengths (L-ui-modernisation-256; its rules are in
+   02-chat-graph.css). With it, a danger menu row's red wash and the graph
+   popup thumbnail's white ground. */
+.menu-item.menu-danger:hover,
+.menu-item.menu-danger:is(:focus-visible, :has(:focus-visible)) {
+  background: rgba(185, 28, 28, 0.10);
+}
+.graph-popup-thumb {
+  background: #fff;
+}
+.lightbox {
+  background: rgba(8, 10, 18, 0.82);
+}
+.lightbox .lightbox-actions button.ghost:not(.menu-item) {
+  border-color: rgba(255, 255, 255, 0.42);
+  color: #fff;
+}
+.lightbox .lightbox-actions button.ghost:not(.menu-item):hover,
+.lightbox .lightbox-actions button.ghost:not(.menu-item):focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+.lightbox-broken {
+  color: rgba(255, 255, 255, 0.85);
+}
+.lightbox-info {
+  background: rgba(10, 12, 20, 0.86);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.92);
+}
+.lightbox-facts {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.62);
+}
+.lightbox-pages {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+.lightbox-pages-lead {
+  color: rgba(255, 255, 255, 0.62);
+}
+.lightbox-page-chip {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.72);
+}
+.lightbox-page-chip:hover,
+.lightbox-page-chip:focus-visible {
+  background: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.96);
+}
+.lightbox-page-chip.is-read {
+  background: rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.96);
+}
+.lightbox-page-chip.is-current {
+  color: rgba(255, 255, 255, 0.96);
+}
+.lightbox-text {
+  color: rgba(255, 255, 255, 0.78);
+}
+.lightbox-caption + .lightbox-text {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+.lightbox-byline {
+  color: rgba(255, 255, 255, 0.55);
+}
+.lightbox-nav {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.lightbox-nav:hover,
+.lightbox-nav:focus-visible {
+  background: rgba(255, 255, 255, 0.22);
+}
+/* The graph's floating trace and topic cards at 80% of the opaque modal
+   ground; an absolute alpha (`rgb(from ...)`), which a color-mix is not where
+   a palette's ground is itself translucent (midnight: 0.775 against 0.8). */
+:root:not([data-glass="off"]) .graph-overlay .graph-trace,
+:root:not([data-glass="off"]) .graph-overlay .graph-trace-result,
+:root:not([data-glass="off"]) .graph-overlay .graph-topic {
+  background: rgb(from var(--modal-bg-opaque) r g b / 0.8);
+}
+
+/* Moved from 09-editor.css with their colours (L-ui-modernisation-259): the
+   Liquid Glass theme tokens, last in this file so they still follow every
+   palette above. */
+/* --- Phase 10, INBOX 100: the scroll edge effect --------------------------
+   DESIGN.md, "Taken from Liquid Glass and the HIG", rule 2: "Optimize for
+   legibility when content scrolls beneath controls." A bar with content
+   moving under it says so with a soft edge; a bar with nothing under it says
+   nothing, which is the half that makes the first half mean something.
+   `data-scrolled="1"` is set by one listener in app.js, on the *one* bar
+   whose bottom edge is against the top of the region that scrolled. The
+   listener picks it by measuring, not by name, and the reasoning is written
+   there: on Notes three bars are stacked above the list and only the last of
+   them has anything passing behind it.
+   A token of its own rather than a shadow: `--glass-shadow` is a drop shadow
+   around a whole surface, and what this needs is a one-sided fall-off from
+   the bar into the content. Its light value is the border ink at a tenth;
+   its dark value is real black, because on a dark page a translucent grey
+   lightens what it covers and the effect inverts into a glow. */
+:root {
+  --scroll-edge: rgba(31, 36, 48, 0.10);
+  /* The fall-off itself, so the two strips and the docks name it once. */
+  --shadow-scroll-edge: 0 var(--space-2) var(--space-6) calc(-1 * var(--space-3)) var(--scroll-edge);
+}
+
+:root[data-mode="dark"] {
+  --scroll-edge: rgba(0, 0, 0, 0.38);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --scroll-edge: rgba(0, 0, 0, 0.38);
+  }
+}
+
+/* --- dark glass reads flatter, and here is which half of it does ----------
+   The owner: "glass looks better on light mode and not dark but idk if thats
+   an actual thing or if the values are different." It is an actual thing, and
+   measuring it (`scratchpad/ui-sweeps/glassdepth.js`, a one-pixel column
+   through a card's top edge on the running app, in composited luminance
+   units) says which half:
+     light   page 238, rim 254, fill 248: rim over fill 5.6, card over page 10
+     dark    page  21, rim  53, fill  28: rim over fill 24.9, card over page 7.1
+   The **rim is not the problem**: in dark it is four times stronger than in
+   light, which is why mirroring the alphas would have been the wrong move
+   (`--glass-highlight` is 0.75 against 0.11, and those are alphas over
+   opposite grounds, not comparable numbers). What is missing in dark is the
+   surface separating from the page at all: 7.1 units of lift against light's
+   10, on a page whose own luminance is 21, so a blurred backdrop with almost
+   nothing in it to blur.
+   Two changes, both to the dark palette only, and both aimed at that one
+   number. `brightness` was in the light filter and absent from the dark one
+   entirely, which is the asymmetry the report is feeling. And the light
+   catch, the sheen across the top of a pane, is a quarter of its light-mode
+   strength; halfway back is enough to be seen without becoming a stripe. */
+:root[data-mode="dark"] {
+  --card: color-mix(in srgb, rgba(40, 45, 60, 0.55) calc(var(--glass-opacity) * 100%), transparent);
+  --glass-filter: blur(var(--glass-blur)) saturate(140%) brightness(1.12);
+  /* Through `color-mix` with `--glass-sheen-strength`, like every other catch
+     in the app. Written as a flat rgba here, this override silently undid
+     INBOX 89's own fix ("sheen strength ... doesn't do anything") for dark
+     mode only: measured, light's catch computed
+     `color-mix(... calc(1 * 100%) ...)` and dark's computed a bare
+     `rgba(255, 255, 255, 0.14)`, so the Appearance slider moved the sheen in
+     one mode and not the other. 0.14 is unchanged, it is now the strength
+     slider's 100%. */
+  --glass-catch: radial-gradient(70% 90px at 22% -30px, color-mix(in srgb, rgba(255, 255, 255, 0.14) calc(var(--glass-sheen-strength) * 100%), transparent), transparent 65%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --card: color-mix(in srgb, rgba(40, 45, 60, 0.55) calc(var(--glass-opacity) * 100%), transparent);
+    --glass-filter: blur(var(--glass-blur)) saturate(140%) brightness(1.12);
+    /* See the `[data-mode="dark"]` copy above for why this is a color-mix. */
+    --glass-catch: radial-gradient(70% 90px at 22% -30px, color-mix(in srgb, rgba(255, 255, 255, 0.14) calc(var(--glass-sheen-strength) * 100%), transparent), transparent 65%);
+  }
 }

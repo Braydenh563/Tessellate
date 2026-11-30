@@ -244,6 +244,12 @@ async function boot(opts={}) {
   if (!process.env.RECOVERY_ASK) {
     await page.evaluate(() => { const d = document.getElementById('recovery-key-dialog'); if (d && d.open) d.close(); });
   }
+  //: `buddy` ('atlas', 'me', 'off' ...): the companion chosen through Settings and waited for in the
+  //: page, at any width (L-ui-modernisation-250: the 4x lag probes below 1280 drew no Atlas).
+  if (opts.buddy) {
+    await setBuddy(page, opts.buddy);
+    if (opts.buddy !== 'off') await page.waitForSelector('#nm-buddy', { state: 'attached', timeout: 10000 });
+  }
   //: `signIn` says which way it came in: 'lock' or 'app' (sign-in off).
   return {browser, ctx, page, OUT, signIn: way};
 }
@@ -347,7 +353,9 @@ async function pinFullFigure(page) {
 // the way its own control does, close it. `kind` is a value of that select (me, atlas, off ...).
 async function setBuddy(page, kind) {
   if (!(await page.$('#avatar-buddy'))) {
-    await page.click('#settings-btn');
+    // Through the button's own handler, not a click: below 600 the phone shell hides #settings-btn
+    // and the click timed out, so a 4x probe at 390 or 800 ran without Atlas (L-ui-modernisation-250).
+    await page.evaluate(() => openSettingsModal());
     await page.waitForSelector('#avatar-buddy', { state: 'attached', timeout: 10000 });
   }
   // On a fresh profile the control is in the page before its change handler is wired, so the first event can fall on nothing:

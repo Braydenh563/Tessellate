@@ -29,7 +29,7 @@
 
 .graph-topic-rename.is-floating {
   position: absolute;
-  z-index: 3;
+  z-index: calc(var(--layer-raised) + 1);
   box-shadow: var(--shadow-sm);
   /* Its height comes from the plate (gcRenameTopicInline), so nothing here
      may add to it: no floor, no vertical padding, the plate's type size. */
