@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 41, boot scripts 57, script files 479.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 42, boot scripts 58, script files 480.
 
 ## Frontend functions (9328)
 
@@ -1107,32 +1107,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `buildSettingsJumpList` | frontend/js/phone-settings-jump.js:39 |
 | `echoSettingsPaneTitle` | frontend/js/phone-settings-jump.js:30 |
 
-### frontend/js/phone-shell.js (51)
+### frontend/js/phone-dock-folding.js (11)
+
+| Name | File:line |
+|---|---|
+| `dockArrangeLabel` | frontend/js/phone-dock-folding.js:45 |
+| `dockArrangeSlot` | frontend/js/phone-dock-folding.js:34 |
+| `dockShown` | frontend/js/phone-dock-folding.js:124 |
+| `dockTight` | frontend/js/phone-dock-folding.js:131 |
+| `fitDock` | frontend/js/phone-dock-folding.js:251 |
+| `foldDockActions` | frontend/js/phone-dock-folding.js:197 |
+| `foldDockArrange` | frontend/js/phone-dock-folding.js:142 |
+| `foldSiblingsIntoMenu` | frontend/js/phone-dock-folding.js:89 |
+| `foldZoneIntoMenu` | frontend/js/phone-dock-folding.js:57 |
+| `initDockFolding` | frontend/js/phone-dock-folding.js:264 |
+| `nameFoldedButton` | frontend/js/phone-dock-folding.js:77 |
+
+### frontend/js/phone-shell.js (40)
 
 | Name | File:line |
 |---|---|
 | `closeNotePageIfGone` | frontend/js/phone-shell.js:955 |
-| `dockArrangeLabel` | frontend/js/phone-shell.js:1734 |
-| `dockArrangeSlot` | frontend/js/phone-shell.js:1723 |
 | `dockChatAttachments` | frontend/js/phone-shell.js:1064 |
 | `dockChatTools` | frontend/js/phone-shell.js:1122 |
 | `dockPhoneStatus` | frontend/js/phone-shell.js:818 |
-| `dockShown` | frontend/js/phone-shell.js:1813 |
 | `dockTabBar` | frontend/js/phone-shell.js:657 |
-| `dockTight` | frontend/js/phone-shell.js:1820 |
 | `emblemArt` | frontend/js/phone-shell.js:86 |
 | `emblemHsl` | frontend/js/phone-shell.js:36 |
 | `emblemPalette` | frontend/js/phone-shell.js:57 |
 | `emblemSetBusy` | frontend/js/phone-shell.js:132 |
-| `fitDock` | frontend/js/phone-shell.js:1940 |
 | `floatPrimaryActions` | frontend/js/phone-shell.js:1660 |
 | `focusTabPage` | frontend/js/phone-shell.js:383 |
-| `foldDockActions` | frontend/js/phone-shell.js:1886 |
-| `foldDockArrange` | frontend/js/phone-shell.js:1831 |
-| `foldSiblingsIntoMenu` | frontend/js/phone-shell.js:1778 |
-| `foldZoneIntoMenu` | frontend/js/phone-shell.js:1746 |
 | `initBottomTabBar` | frontend/js/phone-shell.js:688 |
-| `initDockFolding` | frontend/js/phone-shell.js:1953 |
 | `initHeaderHeightToken` | frontend/js/phone-shell.js:552 |
 | `initKeyboardInset` | frontend/js/phone-shell.js:1575 |
 | `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:587 |
@@ -1142,7 +1148,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `initPhoneStatus` | frontend/js/phone-shell.js:854 |
 | `initPrimaryFab` | frontend/js/phone-shell.js:1686 |
 | `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:888 |
-| `nameFoldedButton` | frontend/js/phone-shell.js:1766 |
 | `ocrPhonePage` | frontend/js/phone-shell.js:988 |
 | `openSheet` | frontend/js/phone-shell.js:1217 |
 | `phoneMoreDueCount` | frontend/js/phone-shell.js:1528 |

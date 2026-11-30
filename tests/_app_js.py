@@ -103,7 +103,7 @@ MOVED_OUT = {
     "wiring.js": ("answer-kit.js",),
     "skills.js": ("answer-kit.js", "settings-controls.js"),
     "shell-reminders.js": ("scroll-row.js",),
-    "phone-shell.js": ("app-reset.js", "phone-gestures.js", "phone-settings-jump.js"),
+    "phone-shell.js": ("app-reset.js", "phone-gestures.js", "phone-settings-jump.js", "phone-dock-folding.js"),
     #: The board's two big files hand sections to `whiteboard-<topic>.js` pieces (L286); a test that means "the board's
     #: code" reads these names through `frontend_text`, so a section can move without an edit in 240 tests.
     "whiteboard.js": ("whiteboard-render-more.js", "whiteboard-boards.js", "whiteboard-handles.js", "whiteboard-items.js", "whiteboard-items-drag.js", "whiteboard-drag.js", "whiteboard-guides.js", "whiteboard-paint.js", "whiteboard-caps.js", "whiteboard-groups.js", "whiteboard-style.js", "whiteboard-tree.js", "whiteboard-gesture.js", "whiteboard-clipboard.js", "whiteboard-pointer.js", "whiteboard-pointer-more.js", "whiteboard-pan.js", "whiteboard-pan-more.js", "whiteboard-menus.js", "whiteboard-menus-keys.js", "whiteboard-toolsheet.js", "whiteboard-strokes.js", "whiteboard-instances.js", "whiteboard-export.js", "whiteboard-present.js", "whiteboard-frames.js", "whiteboard-comments.js", "whiteboard-locks.js", "whiteboard-search.js", "whiteboard-connectors.js", "whiteboard-arrange.js", "whiteboard-navigator.js", "whiteboard-sketch-text.js", "whiteboard-textedit.js", "whiteboard-ctxmenu.js", "whiteboard-place.js", "whiteboard-stacking.js", "whiteboard-bar.js", "whiteboard-undo.js"),
