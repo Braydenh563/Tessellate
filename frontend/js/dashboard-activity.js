@@ -670,4 +670,5 @@ window.startApp = async function () {
   streamAgentLogs();
   wireHorizontalWheelScrolling();
   apiJson("/recordings/recover", { method: "POST", silent: true }).then((r) => r.length && ensureModule("meetings").then(() => noteRecoveredRecordings(r))).catch(() => {});
+  window.dispatchEvent(new Event("app-started"));
 };

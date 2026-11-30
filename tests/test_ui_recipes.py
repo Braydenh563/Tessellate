@@ -5806,7 +5806,7 @@ def test_a_rows_repeated_action_is_quiet_and_three_fold_into_its_menu() -> None:
         css,
     )
     # The learned row (rowActions(acts, ...)) moved to settings-controls.js with the Learned section, 2026-11-02.
-    for name, needle in (("settings-controls.js", "rowActions(acts, "), ("settings-data.js", "rowActions([")):
+    for name, needle in (("settings-controls-learned.js", "rowActions(acts, "), ("settings-data.js", "rowActions([")):
         assert needle in (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8"), name
 
 
@@ -5927,7 +5927,7 @@ def test_an_address_for_another_device_is_one_block_drawn_by_one_renderer() -> N
     devices and the privacy receipt draw one block, from one function: the
     first address large with Copy, the rest behind a disclosure row."""
     js = ROOT / "frontend" / "js"
-    controls = unwrapped((js / "settings-controls.js").read_text(encoding="utf-8"))
+    controls = with_pieces("settings-controls.js")
     body = controls.split("function renderLanAddresses(", 1)[1].split("\n}\n", 1)[0]
     assert '"lan-address"' in body and "copyToClipboard(" in body
     assert "disclosure-row" in body and "aria-expanded" in body
@@ -6144,7 +6144,7 @@ def test_a_check_result_row_is_the_health_row_with_a_mark():
     for tone, glyph in (("ok", "check-circle"), ("warn", "warning"), ("x", "x-circle")):
         assert f'{tone}: ["{glyph}",' in js
     builders = [p.name for p in JS if "doctor-mark" in p.read_text(encoding="utf-8")]
-    assert builders == ["settings-controls.js"], builders
+    assert builders == ["settings-controls-maintenance.js"], builders
     css = _css_all()
     for tone, token in (("ok", "--ok"), ("warn", "--warn"), ("x", "--error")):
         assert re.search(rf"\.doctor-mark\.is-{tone} \{{\s*color: var\({token}\);", css), tone
@@ -6498,7 +6498,7 @@ PANEL_FIXED_JS = {
     "whiteboard-library-more.js": "an anchored picker at the pointer, closed by a pick or Escape",
     "lightbox-actions.js": "the image viewer's overlays",
     "lightbox-view.js": "the image viewer",
-    "settings-controls.js": "an anchored control overlay",
+    "settings-controls-maintenance.js": "an anchored control overlay",
     "whiteboard-map-more.js": "a topic's audio player, an anchored popover",
     "whiteboard-map-stamps.js": "the affinity sort's confirm card (head from `dialogHead`), fixed like every confirm",
     "companion-settings.js": "a help body (the habits row's popover)",
@@ -6752,7 +6752,7 @@ def test_a_pane_tab_row_names_sections_that_exist() -> None:
                 assert target in html.replace("'", '"') or target.replace('"', "'") in html, f"{name}: {target}"
         for ident in re.findall(r'class="pop-count" id="([a-z-]+)"', inner):
             assert any(f'$("{ident}")' in p.read_text(encoding="utf-8") for p in JS), f"nothing fills #{ident}"
-    controls = unwrapped((ROOT / "frontend" / "js" / "settings-controls.js").read_text(encoding="utf-8"))
+    controls = with_pieces("settings-controls.js")
     assert "function ensurePaneTabs(box)" in controls and "  ensurePaneTabs(box);" in controls
     activity = html[html.index('id="activity-tabs"') : html.index('id="activity-running"')]
     assert activity.count("pop-tab-glyph") == 3 and activity.count("pop-count") == 3
@@ -7460,7 +7460,7 @@ def test_a_settings_row_with_a_text_value_shares_one_alignment() -> None:
     rule = re.search(r"\.setting-row:has\(>\s*\.setting-control\.muted:not\(\.row\)\)\s*\{([^}]*)\}", css)
     assert rule, "the text-value row rule is gone (04-chat-dock-appearance.css)"
     assert re.search(r"align-items:\s*baseline", rule.group(1))
-    doctor = unwrapped((ROOT / "frontend" / "js" / "settings-controls.js").read_text(encoding="utf-8"))
+    doctor = with_pieces("settings-controls.js")
     assert 'value.className = "setting-control muted"' in doctor
     assert "A Settings row whose right side is text" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
 
@@ -7679,7 +7679,7 @@ def test_a_zoom_readout_is_a_value_field():
     assert "A number you read and may type" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
     readout = re.compile(r"textContent = `[^`]*%`")
     frozen = {
-        "documents-instruments.js": 1, "graph.js": 1, "library-ocr-regions.js": 1, "library-ocr-workspace.js": 1, "settings-controls.js": 5, "settings-panes.js": 1,
+        "documents-instruments.js": 1, "graph.js": 1, "library-ocr-regions.js": 1, "library-ocr-workspace.js": 1, "settings-controls.js": 1, "settings-controls-appearance.js": 4, "settings-panes.js": 1,
         "settings.js": 5, "suggestions-inbox.js": 1, "whiteboard-format.js": 2,
     }
     found = {}

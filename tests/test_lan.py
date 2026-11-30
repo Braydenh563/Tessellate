@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from tests._app_js import with_pieces
+
 import asyncio
 import contextlib
 import http.client
@@ -29,7 +31,6 @@ from tessellate.api import routes_auth
 from tessellate.api.this_computer import REFUSAL
 from tessellate.core import egress, lancert, lanlive, lanserve, lantrust, netbind, netid, origin, vault
 from tests._app_js import app_js_text, frontend_text
-from tests._js_scope import unwrapped
 from tests._clock import SUITE_NOW, pin_clock
 
 
@@ -75,7 +76,7 @@ def test_describe_carries_the_hint_only_where_it_applies(app_state, monkeypatch)
 def test_settings_draws_the_line_with_a_copy_button():
     root = Path(__file__).resolve().parents[1]
     html = (root / "frontend" / "index.html").read_text(encoding="utf-8")
-    js = unwrapped((root / "frontend" / "js" / "settings-controls.js").read_text(encoding="utf-8"))
+    js = with_pieces("settings-controls.js")
     assert 'id="account-lan-firewall"' in html
     assert "state.firewall" in js and "account-lan-firewall" in js
 
@@ -561,6 +562,8 @@ FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 
 
 def _js(name: str) -> str:
+    if name == "settings-controls.js":
+        return with_pieces(name)
     return (FRONTEND / "js" / name).read_text(encoding="utf-8")
 
 
@@ -1425,7 +1428,7 @@ def test_the_panel_lists_one_row_and_a_phone_still_cannot_touch_it(lan_app):  # 
 
 def test_the_rows_keep_their_actions_on_screen_and_start_with_a_capital():
     root = Path(__file__).resolve().parents[1]
-    js = (root / "frontend/js/settings-controls.js").read_text(encoding="utf-8")
+    js = with_pieces("settings-controls.js")
     body = js[js.index("function lanListRow("):js.index("function lanEmptyRow(")]
     assert "lan-network-row" in body
     rows = js[js.index("function lanNetworkRows("):js.index("async function lanTrustNetwork(")]

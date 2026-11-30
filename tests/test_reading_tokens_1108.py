@@ -13,8 +13,7 @@ from __future__ import annotations
 from tests._help_text import help_more_text
 import re
 from pathlib import Path
-from tests._js_scope import unwrapped
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = ROOT / "frontend" / "css"
@@ -22,7 +21,7 @@ JS = ROOT / "frontend" / "js"
 TOKENS = (CSS / "00-tokens-shell.css").read_text(encoding="utf-8")
 INDEX = index_html_text()
 SETTINGS = (JS / "settings.js").read_text(encoding="utf-8")
-CONTROLS = unwrapped((JS / "settings-controls.js").read_text(encoding="utf-8"))
+CONTROLS = with_pieces("settings-controls.js")
 ROWS = (JS / "settings-rows.js").read_text(encoding="utf-8")
 AI_TOOLS = (JS / "ai-tools.js").read_text(encoding="utf-8")
 

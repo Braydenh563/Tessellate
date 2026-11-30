@@ -15,7 +15,7 @@ panel (notes-list.js, `routes_categories.py`).
 
 from __future__ import annotations
 
-from tests._app_js import documents_text, frontend_text, index_html_text
+from tests._app_js import documents_text, frontend_text, index_html_text, with_pieces
 from tests._help_text import help_chat_text, help_more_text
 
 import json
@@ -101,7 +101,7 @@ def test_every_named_manual_path_still_exists():
 def test_the_categories_panel_is_reachable_from_the_sidebar_the_menu_and_settings():
     html = index_html_text()
     #: The Settings button's listener is in settings-controls.js now.
-    wiring = "\n".join((FRONTEND / "js" / name).read_text(encoding="utf-8") for name in ("wiring.js", "settings-controls.js"))
+    wiring = "\n".join(with_pieces(name) for name in ("wiring.js", "settings-controls.js"))
     # The panel moved to its own lazy piece (categories-panel.js).
     notes = "\n".join(frontend_text(name) for name in ("notes-list.js", "notes-sidebar.js", "categories-panel.js"))
     assert 'id="manage-categories-btn"' in html and 'id="settings-manage-categories"' in html
@@ -167,7 +167,7 @@ def test_every_utility_has_its_way_in_and_a_guide_topic():
     gone = [
         f"{name}: {where}"
         for name, (file, proof, where, topic) in UTILITIES.items()
-        if proof not in (FRONTEND / "js" / file).read_text(encoding="utf-8") or topic not in topics
+        if proof not in (with_pieces(file) if file == "settings-controls.js" else (FRONTEND / "js" / file).read_text(encoding="utf-8")) or topic not in topics
     ]
     assert not gone, "Small tools that lost their way in or their Guide topic:\n  " + "\n  ".join(gone)
     #: Each palette row carries its one line of help (`about`), the palette's
@@ -362,7 +362,7 @@ def test_the_desktop_companion_row_is_named_as_a_this_computer_setting():
             assert words in flat, (topic["id"], words)
             assert len(topic["body"]) < 1900, topic["id"]
     #: The row is painted by the pane's refresh, which moved to settings-controls.js with the panes (L675).
-    settings = (FRONTEND / "js" / "settings-controls.js").read_text(encoding="utf-8")
+    settings = with_pieces("settings-controls.js")
     assert 'const onThisComputer = isDesktop || (await healthFacts())?.this_computer !== false;' in settings
     assert '$("desktop-companion-row").classList.toggle("hidden", !onThisComputer);' in settings
     note = settings.split('let companionNote = document.getElementById("desktop-companion-note");', 1)[1][:600]

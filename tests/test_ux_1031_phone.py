@@ -31,6 +31,10 @@ FITS_AT_390 = {
 
 
 def _text(*parts: str) -> str:
+    if parts[-1] == "settings-controls.js":
+        from tests._app_js import with_pieces
+
+        return with_pieces("settings-controls.js")
     return ROOT.joinpath(*parts).read_text(encoding="utf-8")
 
 

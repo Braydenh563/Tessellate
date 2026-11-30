@@ -28,7 +28,7 @@ def _function(source: str, head: str) -> str:
 
 
 def test_every_change_is_kept_and_save_or_cancel_forgets_it():
-    source = PANELS.read_text(encoding="utf-8")
+    source = frontend_text("note-edit-panels.js")
     keep = source[source.index("const keepDraft = () => {") :]
     keep = keep[: keep.index("\n  };")]
     assert "keepNoteEditLocally(noteFormDraft)" in keep
@@ -43,7 +43,7 @@ def test_every_change_is_kept_and_save_or_cancel_forgets_it():
 
 
 def _offer(kept: dict | None, note_content: str, api_error: str | None = None) -> dict:
-    source = PANELS.read_text(encoding="utf-8")
+    source = frontend_text("note-edit-panels.js")
     parts = [
         _function(source, "function keepNoteEditLocally(draft) {"),
         _function(source, "function forgetNoteEditLocally() {"),

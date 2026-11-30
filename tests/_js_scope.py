@@ -166,6 +166,8 @@ def _unwrapped(source: str) -> str:
     ]
     if _KIT_LINE in source:
         body = _without_kit(body)
+    if _SC_LINE in source:
+        body = _without_sc_kit(body)
     return "\n".join([*lines[:first], *body, *lines[last + 1 :]])
 
 
@@ -183,6 +185,19 @@ def _without_kit(body: list[str]) -> list[str]:
     text = re.sub(r"\bGC\.s\.", "", text)
     text = re.sub(r"\b([\w$]+): GC\.\1\b", r"\1", text)
     text = re.sub(r"\bGC\.(?=[A-Za-z_$])", "", text)
+    return text.split("\n")
+
+
+#: The Settings listeners are one kit too (`settings-controls*.js`, L-world-class-914): a sibling reaches
+#: another's function as `SC.name` or destructures it from `SettingsControlsKit` at its top.
+_SC_LINE = "const SC = window.SettingsControlsKit;"
+_SC_DECL = re.compile(r"^\s*(?:window\.SettingsControlsKit = \{\};|const SC = window\.SettingsControlsKit;|const \{ [\w$, ]+ \} = SC;|Object\.assign\(SC, \{ [\w$, ]+ \}\);)$")
+
+
+def _without_sc_kit(body: list[str]) -> list[str]:
+    text = "\n".join(line for line in body if not _SC_DECL.match(line))
+    text = re.sub(r"\b([\w$]+): SC\.\1\b", r"\1", text)
+    text = re.sub(r"\bSC\.(?=[A-Za-z_$])", "", text)
     return text.split("\n")
 
 

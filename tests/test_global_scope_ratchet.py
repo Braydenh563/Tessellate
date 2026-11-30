@@ -136,7 +136,8 @@ TOP_LEVEL_LETS_CAP = 699
 #: note-templates.js wrapped whole (L-world-class-921). Measured 6,002.
 #: Eight exports only an HTML comment named were dropped from four feet, and the tests re-pointed at the wrapped scripts (L-world-class-921). Measured 5,994.
 #: graph-canvas.js carved into wrapped siblings sharing one GraphCanvasKit name; app-import.js wrapped whole (L-world-class-914). Measured 5,986.
-GLOBAL_NAMES_CAP = 5986
+#: settings-controls.js carved into seven wrapped siblings sharing one SettingsControlsKit name; note-edit-panels.js wrapped whole to pay for it (L-world-class-914). Measured 5,976.
+GLOBAL_NAMES_CAP = 5976
 
 
 @functools.lru_cache(maxsize=None)
