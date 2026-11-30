@@ -3476,6 +3476,12 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   #entry-list .entry-links {
     row-gap: calc(var(--target-min) - 1.5rem);
   }
+  /* The facts row is drawn under the links (`order`), and its chips overhang
+     too: 10px apart, a link's menu button reached 34px of its 44 (L-ui-
+     modernisation-33, 390x844, elementFromPoint). */
+  #entry-list > li:not(.list-window-sentinel):has(> .entry-links) > .entry-meta.note-meta {
+    margin-top: max(var(--space-4), calc(var(--target-min) - 1.5rem));
+  }
 }
 #entry-list .link-connection {
   gap: 0;
@@ -9348,6 +9354,7 @@ input[type="file"]:active::file-selector-button {
    height on a line of its own too (it wraps there on the Ask tab), and
    `stretch` beside them. */
 .entry-links > button.ghost.entry-links-more {
+  position: relative;
   align-self: stretch;
   min-height: calc(1.5rem + 2px);
   padding: 0 var(--space-3);
