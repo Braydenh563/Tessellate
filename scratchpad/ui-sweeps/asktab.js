@@ -176,6 +176,8 @@ function waitForFake() {
       answered_by: 'fake-answerer', ollama_running: true,
     });
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    //: The card conversion lands a beat after the rows (reply-kit.js), so wait for it.
+    for (let i = 0; i < 40 && !document.querySelector('#raw-results li.record-card'); i++) await new Promise((r) => setTimeout(r, 50));
     const li = document.querySelector(`#raw-results li[data-id="${mine[0].id}"]`);
     if (!li) return { ok: false, why: 'no row rendered for the attached note' };
     const links = li.querySelector('.entry-links');
@@ -193,12 +195,15 @@ function waitForFake() {
     if (entry.pinned) want.push('favourite');
     if (entry.is_draft) want.push('draft');
     want.push(entry.category);
-    for (const tag of entry.tags) want.push(tag);
+    // A record card (INBOX 1735) keeps one facts line (category, date, mention, score) and drops the
+    // tag, confidence, document, source and space chips on purpose; they live on the full note.
+    const card = li.classList.contains('record-card');
+    if (!card) for (const tag of entry.tags) want.push(tag);
     // A confident score is quiet text ("72%"); a low one reads "AI 40%: check this".
-    if (entry.ai_confidence > 0 && !entry.user_filed) want.push(`${entry.ai_confidence}%`);
-    for (const doc of entry.documents || []) want.push(doc.title);
-    if (entry.source_url) want.push(entry.source_title || entry.source_url);
-    for (const when of entry.dates || []) want.push(when.phrase);
+    if (!card && entry.ai_confidence > 0 && !entry.user_filed) want.push(`${entry.ai_confidence}%`);
+    if (!card) for (const doc of entry.documents || []) want.push(doc.title);
+    if (!card && entry.source_url) want.push(entry.source_title || entry.source_url);
+    if (!card) for (const when of entry.dates || []) want.push(when.phrase);
     // The space chip's own condition, asked of the API rather than of
     // `spacesCache`: a top-level `const` in a classic script is not on
     // `window`, so reading it from a probe silently answers undefined and the
@@ -206,15 +211,15 @@ function waitForFake() {
     const spaces = await apiJson('/spaces').catch(() => []);
     const active = typeof activeSpaceId === 'function' ? activeSpaceId() : null;
     // Only when more than one space exists and the notes in view span them (entry-card.js).
-    if (entry.workspace_id && spaces.length > 1 && typeof notesSpanSpaces === 'function' && notesSpanSpaces() && (active === 'all' || entry.workspace_id !== Number(active))) {
+    if (!card && entry.workspace_id && spaces.length > 1 && typeof notesSpanSpaces === 'function' && notesSpanSpaces() && (active === 'all' || entry.workspace_id !== Number(active))) {
       const space = spaces.find((s) => s.id === entry.workspace_id);
       want.push(space ? space.name : 'a space that no longer exists');
     }
-    if (entry.source_path) want.push(entry.source_path.split('/').pop());
+    if (!card && entry.source_path) want.push(entry.source_path.split('/').pop());
 
     const liBox = li.getBoundingClientRect();
     // A chip folded into "+N" is [hidden], not a badge that failed to draw.
-    const chips = [...li.querySelectorAll('.entry-meta > .chip:not([hidden]), .entry-meta .chip:not([hidden])')].map((c) => {
+    const chips = [...li.querySelectorAll('.entry-meta .chip:not([hidden]), .record-meta > span')].map((c) => {
       const r = c.getBoundingClientRect();
       return {
         text: c.textContent.replace(/\s+/g, ' ').trim(),
@@ -264,7 +269,7 @@ function waitForFake() {
   // The same note, in the Ask column, chip for chip against Browse.
   const askSame = await page.evaluate((id) => {
     const li = document.querySelector(`#raw-results li[data-id="${id}"]`);
-    return li ? [...li.querySelectorAll('.entry-meta .chip:not([hidden])')]
+    return li ? [...li.querySelectorAll('.entry-meta .chip:not([hidden]), .record-meta > span')]
       .map((c) => c.textContent.replace(/\s+/g, ' ').trim()) : null;
   }, seeded.ids[2]);
   console.log(`297 ask row    (the same note):        ${JSON.stringify(askSame)}`);
@@ -274,7 +279,10 @@ function waitForFake() {
       .map((c) => c.text));
     // "Add tags" (a control in Browse) is "No tags yet" in Ask, where the row is read-only.
     const same = (t) => (t === 'Add tags' ? 'No tags yet' : t);
-    const lost = browse.filter((b) => !askSame.map(same).includes(same(b)) && !actionOnly.has(b));
+    // A record card shows the facts line only (INBOX 1735), so tags and the like are not expected there.
+    const askIsCard = await page.evaluate((id) => !!document.querySelector(`#raw-results li.record-card[data-id="${id}"]`), seeded.ids[2]);
+    const categories = new Set((browseUntagged || []).filter((c) => c.cls.split(/\s+/).includes('category')).map((c) => c.text));
+    const lost = browse.filter((b) => !askSame.map(same).includes(same(b)) && !actionOnly.has(b) && !(askIsCard && !categories.has(b)));
     numbers.badgesInBrowse = browse.length;
     numbers.badgesInAsk = askSame.length;
     numbers.badgesLostInAsk = lost;
@@ -375,10 +383,13 @@ function waitForFake() {
   });
   if (!asked) findings.push('298/299: no #question box to ask with');
 
+  //: Streaming has to have been seen before it can have ended: the box holds a status line longer than
+  //: 20 characters before the first token, and that alone used to end the wait mid-answer.
   await page.waitForFunction(() => {
     const a = document.getElementById('ai-answer');
-    return a && a.textContent.trim().length > 20 && !a.classList.contains('is-streaming');
-  }, { timeout: 90000 }).catch(() => {});
+    if (a && a.classList.contains('is-streaming')) window.__sawStream = true;
+    return a && window.__sawStream && a.textContent.trim().length > 20 && !a.classList.contains('is-streaming');
+  }, { timeout: 90000, polling: 50 }).catch(() => {});
   await page.waitForTimeout(2500);
 
   const busy = await page.evaluate(() => window.__busy || []);
@@ -423,14 +434,18 @@ function waitForFake() {
       // reserved: the row's own text must start to the right of the mark, not
       // under it.
       const body = li.querySelector('.entry-title, .entry-content');
+      //: The text's own box: a record card keeps the mark's strip clear with `padding-inline-end` on the
+      //: element (reply-kit-lazy.css), so the element's border box reaches under the mark by design and the
+      //: padding is taken off before asking whether the words do.
       const br = body ? body.getBoundingClientRect() : null;
+      const gutter = body ? parseFloat(getComputedStyle(body).paddingRight) || 0 : 0;
       return {
         pos: i + 1,
         id: li.dataset.id,
         n: mark ? Number(mark.textContent.replace(/\D/g, '')) : null,
         visible: !!r && r.width > 0 && r.height > 0,
         // Horizontal intersection: the number sits in a gutter on either side.
-        overlap: r && br ? Math.round((Math.min(r.right, br.right) - Math.max(r.left, br.left)) * 10) / 10 : null,
+        overlap: r && br ? Math.round((Math.min(r.right, br.right - gutter) - Math.max(r.left, br.left)) * 10) / 10 : null,
       };
     });
     return { marks, rows };
