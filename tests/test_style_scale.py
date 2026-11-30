@@ -830,12 +830,7 @@ CIRCLE_ALLOWED = re.compile(
 #: Left at 50% by Brief 57, each a round control `PILL_CONTROLS` (test_ui_recipes)
 #: does not let be a capsule; 13c decides whether they stay round. Only shrinks.
 CIRCLES_LEFT = {
-    ".agent-steps:has(> :nth-child(2))>.agent-step::before": "the step dot on the agent's rail",
-    ".agent-steps:has(> :nth-child(2))>.tool-chip::before": "the step dot on a tool chip",
-    ".agent-steps:has(> :nth-child(2))>.tool-confirm::before": "the step dot on a confirmation",
     ".wb-tool-group button": "the board's round tool buttons",
-    ".entry-meta.note-meta > .chip.category::before": "the category dot on a note's chip",
-    ".timeline-row-meta > .chip.category::before": "the category dot on a timeline row",
 }
 
 

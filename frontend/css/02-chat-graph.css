@@ -667,7 +667,7 @@ details.tool-chip[open] > .tool-chip-body {
   top: 0.75rem;
   width: var(--rail-node);
   height: var(--rail-node);
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--card);
   border: 2px solid var(--accent);
   box-sizing: border-box;

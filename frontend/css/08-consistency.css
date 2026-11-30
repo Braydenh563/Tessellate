@@ -2954,7 +2954,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   flex: 0 0 auto;
   width: 0.5em;
   height: 0.5em;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--category-dot);
 }
 /* "#work", not "# work": the chip's own gap sat between the mark and the
@@ -4337,7 +4337,7 @@ body .chip.item-label,
   flex: 0 0 auto;
   width: 0.5em;
   height: 0.5em;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--category-dot);
 }
 .timeline-row-meta > .chip.hashtag {

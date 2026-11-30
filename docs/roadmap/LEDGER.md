@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 3 | 0 | 0 | 0 | 3 |
-| ui-modernisation | 96 | 111 | 3 | 0 | 0 | 210 |
+| ui-modernisation | 96 | 110 | 4 | 0 | 0 | 210 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 173 | 54 | 1 | 0 | 357 |
 | general | 0 | 14 | 3 | 0 | 0 | 17 |
-| all | 226 | 301 | 60 | 1 | 0 | 587 |
+| all | 226 | 300 | 61 | 1 | 0 | 587 |
 
 ## graph
 
@@ -148,7 +148,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-20** `ui-modernisation` open, M: Apply cheaper-equivalent passes to microbes, aurora and mycelium art. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1264. Evidence: Open line in the plan's prose a session could miss. L460 covers contrast only. The microbes, aurora and mycelium cheaper-equivalent changes are untracked.
 - [ ] **L-ui-modernisation-22** `ui-modernisation` open, S: Give the desk companion menu feedback, greyed rows, a snooze countdown and a resize cursor. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1308. Evidence: Open line in the plan's prose a session could miss. The g3-size-1107 leftovers it points to have no row: figure_do refusal has no feedback, 'Sit on a window' is not greyed, the snooze has no countdown, and the resize cursor is missing.
 - [ ] **L-ui-modernisation-26** `ui-modernisation` open, M: Run the usability and IA trust read the owner asked for (INBOX 266 ask 1): the small broken, unreliable or missing things, listed per surface. From docs/roadmap/HISTORY.md arch.md row, INBOX 266 (1). Evidence: INBOX 266 ask 1 (usability and information-architecture gaps that cost trust) is the only part of 266 left; 13.2 is per surface, no list of the small broken, unreliable or missing things; owner Phase 13c with deep-audit
-- [ ] **L-ui-modernisation-27** `ui-modernisation` open, M: Close 13a's remaining ratcheted counts (decisions 9, 10, 12, 13, 16, 17). From UI_MODERNISATION_PLAN.md 13.3 recount 2026-11-22, L533. Evidence: gate13.js: tokens 417 (target under 200), literal z-index above 2 115, colour literals outside the two files 153, !important 86, hand-written outer drops 6, 50% circles 6 selectors in CIRCLES_LEFT; each at its ratchet
+- [ ] **L-ui-modernisation-27** `ui-modernisation` partly, M: Close 13a's remaining ratcheted counts (decisions 9, 10, 12, 13, 16, 17). From UI_MODERNISATION_PLAN.md 13.3 recount 2026-11-22, L533. Evidence: gate13.js: tokens 417 (target under 200), literal z-index above 2 115, colour literals outside the two files 153, !important 86, hand-written outer drops 6, 50% circles 6 selectors in CIRCLES_LEFT; each at its ratchet Built 2026-11-30: circles 6 to 1 (the agent-step and category dots, square boxes, now var(--radius-pill); CIRCLES_LEFT keeps .wb-tool-group button; the three chip dots named in PILL_CONTROLS). Still open: tokens 417, z-index 115, colour literals 153, !important, outer drops; each is a many-file sweep, one family per commit.
 
 ## timeline
 

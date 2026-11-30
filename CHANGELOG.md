@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- Design: the agent rail dots and the category dots on a note chip and a timeline row use the pill radius instead of 50% (same circle); one 50% circle is left, the board tool buttons.
 - Motion: what a toggle reveals on notes, chat, graph, timeline and documents (sidebar toggle, categories rail, legend toggle, local map, doc labels) fades in over the fast step instead of appearing in one frame.
 - Companion: after a reload on another tab, a companion on the window bar goes to the spot you kept on the tab you open (it stayed on the bar 2 times in 3 on Notes).
 - Command palette: Settings panes Search and index, What it learned and Web search now have their own rows (the pane list and the palette were two lists; a test keeps them equal).
