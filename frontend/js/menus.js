@@ -562,6 +562,7 @@ function openActionMenu(menu, opener) {
   if (menu._fitCap) {
     menu.style.maxHeight = "";
     menu._fitCap = false;
+    menu.style.overflowY = "";
   }
   //: **A menu opens at least as wide as the control that opened it** (INBOX
   //: 1577: the present bar's page picker, a 320px trigger over a 206px list).
@@ -720,6 +721,7 @@ function placeEscapedMenu(menu, opener) {
   //: window (the owner, desktop). The cap is re-measured from the natural
   //: height on every placement, because a picker grows when a group opens.
   menu.style.maxHeight = "";
+  menu.style.overflowY = "";
   menu._fitCap = false;
   //: Placed by `top` below; a flip class left from the open (which pins
   //: `bottom` too) collapsed the box to its padding on a re-place.
@@ -750,7 +752,20 @@ function placeEscapedMenu(menu, opener) {
     //: below, which pins the box to the last position that fits, was always
     //: the right answer for that case.
     const fits = above >= margin && above + box.height <= window.innerHeight - margin;
-    top = fits ? above : Math.max(margin, foot - margin - box.height);
+    //: **Too tall for either side: the larger side, scrolled, never over the
+    //: opener** (L-general-84: Settings > Logs' Sort and view at 390x844 was
+    //: pinned to the foot at top 157 over its opener at 282 to 326). Pinned to
+    //: the foot only when neither side has 120px, a trigger off the window.
+    const below = foot - margin - (anchor.bottom + 4);
+    const overhead = Math.min(anchor.top - 4, foot - margin) - margin;
+    if (fits) top = above;
+    else if (Math.max(below, overhead) >= 120) {
+      const takeBelow = below >= overhead;
+      top = takeBelow ? anchor.bottom + 4 : margin;
+      menu.style.maxHeight = `${Math.floor(takeBelow ? below : overhead)}px`;
+      menu.style.overflowY = "auto";
+      menu._fitCap = true;
+    } else top = Math.max(margin, foot - margin - box.height);
   }
   menu.style.left = `${Math.round(left)}px`;
   menu.style.top = `${Math.round(top)}px`;

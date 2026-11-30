@@ -2441,7 +2441,15 @@ kbd {
 /* Two classes deep on purpose: `.small.icon-only` squares every icon button
    in the app at (0,2,0), and a single class loses to it, which measured as a
    menu opening 28px across and 32px below the pointer instead of at it. */
-.pointer-menu-host .pointer-menu-anchor {
+.pointer-menu-host .menu-wrap {
+  /* The anchor sat on a text baseline: 9.7px under the point, so every menu
+     opened at a button's edge hung 14 to 15px from it (L-general-85). */
+  display: block;
+  line-height: 0;
+}
+.pointer-menu-host .menu-wrap .pointer-menu-anchor.icon-only.small {
+  display: block;
+  overflow: hidden;
   width: 1px;
   height: 1px;
   min-height: 0;
