@@ -122,7 +122,8 @@ TOP_LEVEL_LETS_CAP = 699
 #: quick-access.js wrapped whole (L-world-class-921). Measured 6,085.
 #: timeline-ticks.js wrapped whole (L-world-class-921). Measured 6,077.
 #: undo-store.js wrapped whole (L-world-class-921). Measured 6,069.
-GLOBAL_NAMES_CAP = 6069
+#: documents-export.js wrapped whole (L-world-class-921). Measured 6,062.
+GLOBAL_NAMES_CAP = 6062
 
 
 @functools.lru_cache(maxsize=None)

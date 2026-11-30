@@ -18,6 +18,7 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 
@@ -26,7 +27,7 @@ JS = ROOT / "frontend" / "js"
 NOTES = (JS / "notes-list.js").read_text(encoding="utf-8")
 DOCS = (JS / "documents.js").read_text(encoding="utf-8")
 CM = (JS / "documents-cm.js").read_text(encoding="utf-8")
-EXPORT = (JS / "documents-export.js").read_text(encoding="utf-8")
+EXPORT = unwrapped((JS / "documents-export.js").read_text(encoding="utf-8"))
 
 node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not available")
 

@@ -2,9 +2,9 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9329, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
-## Frontend functions (9328)
+## Frontend functions (9329)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4548,17 +4548,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `restoreDocVersionWithUndo` | frontend/js/documents-export-ops.js:436 |
 | `unlinkDocNoteWithUndo` | frontend/js/documents-export-ops.js:373 |
 
-### frontend/js/documents-export.js (7)
+### frontend/js/documents-export.js (8)
 
 | Name | File:line |
 |---|---|
-| `docCodePrintNow` | frontend/js/documents-export.js:556 |
-| `docExportEscape` | frontend/js/documents-export.js:193 |
-| `docExportHtmlDocument` | frontend/js/documents-export.js:209 |
-| `docExportHtmlRun` | frontend/js/documents-export.js:382 |
-| `docExportInlineImages` | frontend/js/documents-export.js:331 |
-| `docExportPdfRun` | frontend/js/documents-export.js:571 |
-| `docPrintSetupDialog` | frontend/js/documents-export.js:439 |
+| `docCodePrintNow` | frontend/js/documents-export.js:557 |
+| `docExportEscape` | frontend/js/documents-export.js:194 |
+| `docExportHtmlDocument` | frontend/js/documents-export.js:210 |
+| `docExportHtmlRun` | frontend/js/documents-export.js:383 |
+| `docExportInlineImages` | frontend/js/documents-export.js:332 |
+| `docExportPdfRun` | frontend/js/documents-export.js:572 |
+| `docPrintSetupDialog` | frontend/js/documents-export.js:440 |
+| `show` | frontend/js/documents-export.js:268 |
 
 ### frontend/js/documents-file-kind.js (8)
 

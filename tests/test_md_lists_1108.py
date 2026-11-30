@@ -18,6 +18,7 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 
@@ -126,7 +127,7 @@ def test_the_renderer_reads_every_line_through_the_one_parser():
 
 def test_every_key_has_a_marker_rule_in_the_app_and_the_export():
     css = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
-    export = (ROOT / "frontend" / "js" / "documents-export.js").read_text(encoding="utf-8")
+    export = unwrapped((ROOT / "frontend" / "js" / "documents-export.js").read_text(encoding="utf-8"))
     for cls in ("md-ul-circle", "md-ul-square", "md-ul-dash", "md-ol-a-dot", "md-ol-i-dot", "md-ol-1-paren"):
         assert f".{cls}" in css, cls
         assert f".{cls}" in export, cls
