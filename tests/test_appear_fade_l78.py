@@ -13,3 +13,18 @@ def test_revealed_elements_fade_in_by_opacity_alone() -> None:
     sels = [x.strip() for x in block.split(",")]
     for want in FADED:
         assert want in sels, f"{want} should fade in"
+
+
+SETTINGS = [
+    "#settings-modal .settings-reset-section", "#settings-modal .setting-hint-row", "#settings-modal .prefs-save-row",
+    "#settings-modal details[open] > :not(summary)", "#settings-modal .status:not(:empty)", "#learned-check-result",
+    "#learned-run-note:not(:empty)", "#template-cancel", ".task-log-lines", ".log-error-badge", ".dash-wordmark",
+]
+
+
+def test_what_a_press_in_settings_reveals_fades_in() -> None:
+    tail = CSS[CSS.index("Settings, the same fade (L-general-78") :]
+    block = tail[tail.index("*/") + 2 : tail.index("{")]
+    assert tail[tail.index("{") : tail.index("}")].strip() == "{\n  animation: ui-fade var(--ui-fast) var(--ease-out);"
+    sels = [x.strip() for x in block.split(",")]
+    assert sels == SETTINGS, sels
