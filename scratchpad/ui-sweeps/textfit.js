@@ -17,7 +17,12 @@ module.exports = `(()=>{
       let box=host; while(box&&/^(inline|contents)$/.test(getComputedStyle(box).display))box=box.parentElement;
       if(!box||box.clientWidth<8)continue;
       const range=document.createRange(); range.selectNodeContents(n); const rects=[...range.getClientRects()]; if(!rects.length)continue;
-      const right=Math.max(...rects.map(r=>r.right)), left=Math.min(...rects.map(r=>r.left));
+      let right=Math.max(...rects.map(r=>r.right)), left=Math.min(...rects.map(r=>r.left));
+      //: A pre-wrap box lets the space after the last word of a line hang past the edge (4px in Georgia); that is not text that does not fit, so such a box is measured word by word.
+      if(/^pre/.test(getComputedStyle(box).whiteSpace)&&(right>box.getBoundingClientRect().left+box.clientWidth)){
+        const words=[...n.textContent.matchAll(/\\S+/g)];
+        if(words.length){right=-Infinity; left=Infinity; for(const w of words){const wr=document.createRange(); wr.setStart(n,w.index); wr.setEnd(n,w.index+w[0].length); for(const r of wr.getClientRects()){right=Math.max(right,r.right); left=Math.min(left,r.left);}}}
+      }
       const cs=getComputedStyle(box), br=box.getBoundingClientRect();
       const inner=br.left+parseFloat(cs.borderLeftWidth)+box.clientWidth-parseFloat(cs.paddingRight);
       const innerL=br.left+parseFloat(cs.borderLeftWidth)+parseFloat(cs.paddingLeft);

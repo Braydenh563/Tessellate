@@ -24,14 +24,33 @@ permissions:
 
 jobs:
   flows:
-    name: Deep flows and stable sweeps (Playwright)
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    # One leg per job: the deep flows alone take about 20 minutes and the stable sweeps about 45
+    # more, which did not fit one 50-minute job (run 46512980339, cancelled in fontmatrix). Each
+    # leg builds its own seeded notebook; fontmatrix is split by font (about six minutes each).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - leg: flows
+          - leg: sweeps-a
+            sweeps: "errors docks contrast leaks keyboard diskspace vibecheck vibefail graphminimap phonehead phoneswipe phonenotepage phoneshare phonedocs phonereminders draftreadonly wbexportimage ctrlwheelzoom hoveronly wbtopbar820 docdaily doctabs mindmapcurve tagoffer"
+          - leg: sweeps-b
+            sweeps: "imagecardfoot maptwokinds mapmidpan tourdim toursteps animcost mapdoors companionscroll companionbeats profilelook companionpin companionreact libtlscroll wbshapetext calheadalign touch wbgroupguides phonesidebar phonecapture graphphone wbphone libreader docfallback dockeyboard"
+          - leg: sweeps-c
+            sweeps: "wbtopbar spinners asktab slashicons uitrio noteobject canvasconventions companionperf maplinkcue deskcpu"
+          - leg: fonts-a
+            sweeps: "fontmatrix"
+            fonts: "system,serif,mono"
+          - leg: fonts-b
+            sweeps: "fontmatrix"
+            fonts: "arial,readable"
+    name: UI flows (${{ matrix.leg }})
     env:
       # The sweeps that pass alone (2026-11-30: 39 from `gate.sh --sweeps`, 20 more from
       # L-general-80's triage); one that fails here twice is fixed or leaves this list
       # with a LEDGER row. The rest wait on L-general-81 to L-general-83.
-      SWEEPS: "errors docks contrast leaks keyboard diskspace vibecheck vibefail graphminimap phonehead phoneswipe phonenotepage phoneshare phonedocs phonereminders draftreadonly wbexportimage ctrlwheelzoom hoveronly wbtopbar820 docdaily doctabs mindmapcurve tagoffer imagecardfoot maptwokinds mapmidpan tourdim toursteps animcost mapdoors companionscroll companionbeats profilelook companionpin companionreact libtlscroll wbshapetext calheadalign fontmatrix touch wbgroupguides phonesidebar phonecapture graphphone wbphone libreader docfallback dockeyboard wbtopbar spinners asktab slashicons uitrio noteobject canvasconventions companionperf maplinkcue deskcpu"
       # asktab starts scratchpad/fake_answer_server.py with this interpreter.
       SWEEP_PY: python
     steps:
@@ -70,6 +89,7 @@ jobs:
           for _ in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:8792/ && break; sleep 1; done
 
       - name: Seed and run the deep flows
+        if: matrix.leg == 'flows'
         env:
           BASE: http://127.0.0.1:8792
           SCRATCH: ${{ runner.temp }}
@@ -78,10 +98,21 @@ jobs:
           node scratchpad/ui-sweeps/deepflows-seed.js
           node scratchpad/ui-sweeps/deepflows.js 2>&1 | tee "$RUNNER_TEMP/deepflows.txt"
 
-      - name: Run the stable sweeps
-        if: success() || failure()
+      - name: Seed the notebook for the sweeps
+        if: matrix.leg != 'flows'
         env:
           BASE: http://127.0.0.1:8792
+          SCRATCH: ${{ runner.temp }}
+        run: |
+          export NODE_PATH="$PWD/tests-e2e/node_modules"
+          node scratchpad/ui-sweeps/deepflows-seed.js
+
+      - name: Run the stable sweeps
+        if: matrix.leg != 'flows'
+        env:
+          BASE: http://127.0.0.1:8792
+          SWEEPS: ${{ matrix.sweeps }}
+          FONTS: ${{ matrix.fonts }}
           SCRATCH: ${{ runner.temp }}
         run: |
           export NODE_PATH="$PWD/tests-e2e/node_modules"
@@ -94,13 +125,13 @@ jobs:
             node "scratchpad/ui-sweeps/$s.js" || failed="$failed $s"
             echo "::endgroup::"
           done
-          { echo '### deepflows.js'; echo '```'; tail -40 "$RUNNER_TEMP/deepflows.txt"; echo '```'; echo "failed sweeps:${failed:- none}"; } >> "$GITHUB_STEP_SUMMARY"
+          echo "failed sweeps (${{ matrix.leg }}):${failed:- none}" >> "$GITHUB_STEP_SUMMARY"
           [ -z "$failed" ]
 
       - name: Upload the server log on failure
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: ui-flows-server-log
+          name: ui-flows-server-log-${{ matrix.leg }}
           path: ${{ runner.temp }}/flows-server.log
           retention-days: 7
