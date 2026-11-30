@@ -235,6 +235,7 @@ flows.link = async (env) => {
 //: canvas's own state (`gcTab`, graph-canvas.js) so the click goes through the
 //: same hit-test a person's does.
 const graphPoints = () => {
+  const sw = renderGraphCanvas.sweep;
   const s = gcTab;
   const r = s.canvas.getBoundingClientRect();
   const t = s.transform || d3.zoomIdentity;
@@ -247,20 +248,20 @@ const graphPoints = () => {
   for (const n of nodes) {
     const [sx, sy] = screen(n.x, n.y);
     const w = world([sx, sy]);
-    if (gcNodeAtWorld(w[0], w[1], s) === n) { node = { id: n.id, x: sx, y: sy, preview: n.preview }; break; }
+    if (sw.nodeAtWorld(w[0], w[1], s) === n) { node = { id: n.id, x: sx, y: sy, preview: n.preview }; break; }
   }
   let link = null;
   for (const e of s.edges) {
     if (e.kind !== 'link' || !e.source || !e.target || !Number.isFinite(e.source.x)) continue;
     const a = e.source; const b = e.target;
-    const curved = !s.tree && gcCurvedLinks(s);
+    const curved = !s.tree && sw.curvedLinks(s);
     let mx = (a.x + b.x) / 2; let my = (a.y + b.y) / 2;
-    if (curved) { const c = gcBowPoint(a, b); mx = 0.25 * a.x + 0.5 * c.x + 0.25 * b.x; my = 0.25 * a.y + 0.5 * c.y + 0.25 * b.y; }
+    if (curved) { const c = sw.bowPoint(a, b); mx = 0.25 * a.x + 0.5 * c.x + 0.25 * b.x; my = 0.25 * a.y + 0.5 * c.y + 0.25 * b.y; }
     const sp = screen(mx, my);
     if (!onScreen(sp)) continue;
     const w = world(sp);
-    if (gcNodeAtWorld(w[0], w[1], s)) continue;
-    if (gcEdgeAtWorld(w[0], w[1], s) === e) { link = { x: sp[0], y: sp[1], a: a.id, b: b.id }; break; }
+    if (sw.nodeAtWorld(w[0], w[1], s)) continue;
+    if (sw.edgeAtWorld(w[0], w[1], s) === e) { link = { x: sp[0], y: sp[1], a: a.id, b: b.id }; break; }
   }
   return { node, link, total: s.nodes.length, edges: s.edges.length };
 };
@@ -272,11 +273,21 @@ flows.graph = async (env) => {
   if (!ready) throw new Error('the graph never drew nodes');
   await env.wait(3000); // let the layout settle
   await env.overflow('graph');
+  //: A cold layout is still drifting at three seconds: click only where the node stood still between two reads.
   let pts = await env.js(graphPoints);
+  for (let i = 0; i < 20 && pts.node; i++) {
+    await env.wait(400);
+    const again = await env.js(graphPoints);
+    const still = again.node && again.node.id === pts.node.id && Math.hypot(again.node.x - pts.node.x, again.node.y - pts.node.y) < 0.5;
+    pts = again;
+    if (still) break;
+  }
   if (!pts.node) throw new Error(`no clickable node among ${pts.total}`);
   env.at('click a node');
   await env.page.mouse.click(pts.node.x, pts.node.y);
-  await env.wait(900);
+  //: The popup's code loads on first use (lazy-entries.js), so a cold server answers later than 900 ms.
+  await until(env, () => typeof graphPopupId !== 'undefined' && graphPopupId !== null, null, 6000);
+  await env.wait(300);
   const popup = await env.js(() => typeof graphPopupId !== 'undefined' ? graphPopupId : null);
   if (popup == null) throw new Error(`clicking node ${pts.node.id} (${pts.node.preview}) opened no popup`);
   await env.overflow('node popup');
@@ -486,6 +497,8 @@ flows.notifications = async (env) => {
   await env.page.waitForSelector('#notif-panel:not(.hidden)', { timeout: 4000 });
   await env.wait(500);
   const rows = () => env.js((key) => [...document.querySelectorAll('#notif-list > li')].filter((li) => li.textContent.includes(key)).length, k);
+  //: The panel paints on the next frame after the bell opens it: a loaded machine is slower than the fixed wait.
+  for (let i = 0; i < 16 && (await rows()) !== 2; i++) await env.wait(250);
   if ((await rows()) !== 2) throw new Error(`the panel shows ${await rows()} of the 2 notifications`);
   await env.overflow('notifications panel');
   env.at('remove one');
@@ -546,7 +559,12 @@ const settingsSections = (env) => env.js(() => [...document.querySelectorAll('#s
 //: "Jump to a settings section" menu on a phone.
 async function goSettings(env, name) {
   if (env.phone) await env.page.selectOption('#settings-jump', name);
-  else await env.page.locator(`#settings-nav button[data-section="${name}"]`).click();
+  else {
+    try { await env.page.locator(`#settings-nav button[data-section="${name}"]`).click(); } catch (e) {
+      const state = await env.js((n) => { const b = document.querySelector(`#settings-nav button[data-section="${n}"]`); const r = b && b.getBoundingClientRect(); return b ? { w: r.width, h: r.height, hidden: b.hidden, cls: b.className, parent: b.parentElement.className } : null; }, name);
+      throw new Error(`cannot press the ${name} section in the nav: ${JSON.stringify(state)} ${String(e.message).split('\n')[0]}`);
+    }
+  }
   await env.wait(450);
   //: A section that loads its values from the server (Profile, General) shows
   //: the form's defaults until the answer lands. Wait until what the switches
@@ -561,6 +579,9 @@ async function goSettings(env, name) {
   }
 }
 
+//: Simple mode (General) hides What it learned from the nav on purpose, so after a reload with it on that section cannot be pressed.
+const sectionShown = (env, name) => env.js((n) => { const b = document.querySelector(`#settings-nav button[data-section="${n}"]`); return Boolean(b && b.offsetParent); }, name);
+
 async function openSettingsByGear(env) {
   await env.reset();
   if (env.phone) await env.js(() => openSettingsModal());
@@ -571,8 +592,8 @@ async function openSettingsByGear(env) {
 
 //: What the sweep leaves alone, and why: turning these changes how the app is
 //: reached or what it does to the machine, not how it looks or behaves for the
-//: person at the screen.
-const SETTINGS_SKIP = /password when the app opens|other devices on this network|newer version|Update automatically|newest changes|SearXNG|autonomous optimization/i;
+//: person at the screen. `mcp-client-writes` is a field of the make-a-link form, not a stored preference.
+const SETTINGS_SKIP = /password when the app opens|other devices on this network|newer version|Update automatically|newest changes|SearXNG|autonomous optimization|mcp-client-writes/i;
 
 //: Every switch visible in the current section: its index, label and state.
 const switchesHere = (env) => env.js(() => [...document.querySelectorAll('#settings-modal input[type="checkbox"]')]
@@ -582,7 +603,7 @@ const switchesHere = (env) => env.js(() => [...document.querySelectorAll('#setti
     const label = c.closest('label') || c;
     //: Reachable the way a person reaches it: it has a box, and what is at its
     //: middle is it (a switch in a closed fold, or under another panel, is not).
-    label.scrollIntoView({ block: 'nearest' });
+    label.scrollIntoView({ block: 'center' }); // not 'nearest': a row at the edge sits under the sticky tools filter or the phone header
     const r = label.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) return false;
     const hit = document.elementFromPoint(r.x + Math.min(r.width / 2, 120), r.y + r.height / 2);
@@ -601,7 +622,18 @@ const switchesHere = (env) => env.js(() => [...document.querySelectorAll('#setti
   .map((sw, k, all) => ({ ...sw, nth: all.slice(0, k).filter((o) => o.label === sw.label).length })));
 
 //: The switch a `toggled` record means, in a fresh listing.
-const findSw = (here, t) => here.filter((x) => x.label === t.label)[t.nth];
+//: By its id when it has one: a label can carry text that changes with the answer ("Hide models too big" counts what it hid).
+const findSw = (here, t) => (t.id ? here.find((x) => x.id === t.id) : here.filter((x) => x.label === t.label)[t.nth]);
+
+//: A list that loads from the server (the tools, the models) can draw its switch after the section looks settled.
+async function findSwWait(env, t) {
+  for (let i = 0; i < 24; i++) {
+    const sw = findSw(await switchesHere(env), t);
+    if (sw) return sw;
+    await env.wait(250);
+  }
+  return null;
+}
 
 async function clickSwitch(env, index) {
   const handle = await env.page.evaluateHandle((i) => {
@@ -613,16 +645,14 @@ async function clickSwitch(env, index) {
 
 //: Press back every switch the run pressed (`toggled`: { section, i, id, label, was }).
 async function putBack(env, sections, toggled) {
-  for (const section of sections) {
-    const mine = toggled.filter((t) => t.section === section);
-    if (!mine.length) continue;
-    await goSettings(env, section);
-    for (const t of mine) {
-      const here = await switchesHere(env);
-      const sw = findSw(here, t);
-      if (!sw) throw new Error(`cannot find "${t.label.slice(0, 40)}" in ${section} to put it back`);
-      if (sw.on !== t.was) { await clickSwitch(env, sw.i); await env.wait(120); }
-    }
+  //: In the order the run pressed them, undone: a switch can hide others (Simple mode) or only exist while another is on
+  //: ("Ask Atlas where each note belongs"), so the last one pressed is the first put back.
+  let at = null;
+  for (const t of [...toggled].reverse()) {
+    if (t.section !== at) { await goSettings(env, t.section); at = t.section; }
+    const sw = await findSwWait(env, t);
+    if (!sw) throw new Error(`cannot find "${t.label.slice(0, 40)}" in ${t.section} to put it back`);
+    if (sw.on !== t.was) { await clickSwitch(env, sw.i); await env.wait(120); }
   }
 }
 
@@ -657,7 +687,8 @@ async function settingsBody(env, toggled) {
     for (const s of spill) env.report(`settings ${section}: the fold "${s.text}" has content ${s.spill}px outside its heading row`);
     const here = await switchesHere(env);
     for (const sw of here) {
-      if (SETTINGS_SKIP.test(`${sw.id} ${sw.label}`)) { skipped.push(`${section}: ${sw.label.slice(0, 40)}`); continue; }
+      //: Extras are installs (a package, a model download), not preferences: pressing one runs it, and it reads back from the machine.
+      if (section === 'extras' || SETTINGS_SKIP.test(`${sw.id} ${sw.label}`)) { skipped.push(`${section}: ${sw.label.slice(0, 40)}`); continue; }
       //: An earlier switch can switch this one off ("Pause all learning").
       if (!(await switchesHere(env)).some((x) => x.i === sw.i)) { skipped.push(`${section}: ${sw.label.slice(0, 40)} (turned off by another)`); continue; }
       try { await clickSwitch(env, sw.i); } catch (e) { throw new Error(`could not press "${sw.label}" in ${section}: ${String(e.message).split('\n')[0]}`); }
@@ -684,10 +715,10 @@ async function settingsBody(env, toggled) {
   for (const section of sections) {
     const mine = toggled.filter((t) => t.section === section);
     if (!mine.length) continue;
+    if (!env.phone && !(await sectionShown(env, section))) { skipped.push(`${section}: hidden by Simple mode after reload`); continue; }
     await goSettings(env, section);
-    const here = await switchesHere(env);
     for (const t of mine) {
-      const sw = findSw(here, t);
+      const sw = await findSwWait(env, t);
       if (!sw) { lost.push(`${section}: "${t.label.slice(0, 40)}" is gone after reload`); continue; }
       if (sw.on === t.was) lost.push(`${section}: "${t.label.slice(0, 40)}" went back to ${t.was ? 'on' : 'off'}`);
     }
@@ -702,10 +733,10 @@ async function settingsBody(env, toggled) {
   for (const section of sections) {
     const mine = toggled.filter((t) => t.section === section);
     if (!mine.length) continue;
+    if (!env.phone && !(await sectionShown(env, section))) continue;
     await goSettings(env, section);
-    const here = await switchesHere(env);
     for (const t of mine) {
-      const sw = findSw(here, t);
+      const sw = await findSwWait(env, t);
       if (!sw || sw.on !== t.was) stuck.push(`${section}: "${t.label.slice(0, 40)}"${sw ? '' : ' (not found)'}`);
     }
   }
@@ -764,7 +795,7 @@ flows.palette = async (env) => {
 
 flows.tabs = async (env) => {
   const names = ['dashboard', 'notes', 'chat', 'graph', 'library', 'timeline', 'reminders'];
-  const moreLabel = { dashboard: 'Dashboard', timeline: 'Timeline', reminders: 'Reminders' };
+  const moreLabel = { dashboard: 'Dashboard', graph: 'Graph', timeline: 'Timeline', reminders: 'Reminders' };
   if (env.phone) {
     const dock = await env.js(() => { const d = document.getElementById('phone-tab-dock').getBoundingClientRect(); return { bottom: d.bottom, h: innerHeight }; });
     if (Math.abs(dock.bottom - dock.h) > 1.5) throw new Error(`the tab bar is not pinned to the bottom: ends at ${dock.bottom} of ${dock.h}`);
@@ -780,8 +811,8 @@ flows.tabs = async (env) => {
       } else await button.click();
     } else if (env.phone && moreLabel[name]) {
       await env.page.locator('#phone-more-btn').tap();
-      await env.page.waitForSelector('.sheet-overlay', { timeout: 3000 });
-      await env.page.locator('.sheet-overlay button', { hasText: moreLabel[name] }).first().tap();
+      await env.page.waitForSelector('.sheet-overlay:not(.hidden)', { timeout: 3000 });
+      await env.page.locator('.sheet-overlay:not(.hidden) button', { hasText: moreLabel[name] }).first().tap();
       await env.wait(500);
     } else throw new Error(`no way to reach ${name}`);
     await env.wait(900);
