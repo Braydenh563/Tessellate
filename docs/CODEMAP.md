@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9317, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12444, test files 3383, tests 25510, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9317, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12445, test files 3383, tests 25513, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9317)
 
@@ -15857,7 +15857,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12444)
+## Backend modules (12445)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19598,34 +19598,35 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `read_reply` | src/tessellate/ai/diagram_ask.py:376 |
 | `with_model` | src/tessellate/ai/diagram_ask.py:392 |
 
-### src/tessellate/ai/diagram_ask_kinds.py (24)
+### src/tessellate/ai/diagram_ask_kinds.py (25)
 
 | Name | File:line |
 |---|---|
 | `_Sim` | src/tessellate/ai/diagram_ask_kinds.py:70 |
-| `_add` | src/tessellate/ai/diagram_ask_kinds.py:207 |
-| `_add_chart` | src/tessellate/ai/diagram_ask_kinds.py:183 |
+| `_add` | src/tessellate/ai/diagram_ask_kinds.py:211 |
+| `_add_chart` | src/tessellate/ai/diagram_ask_kinds.py:187 |
 | `_add_relation` | src/tessellate/ai/diagram_ask_kinds.py:147 |
 | `_add_sequence` | src/tessellate/ai/diagram_ask_kinds.py:117 |
 | `_add_value` | src/tessellate/ai/diagram_ask_kinds.py:156 |
-| `_chart_name` | src/tessellate/ai/diagram_ask_kinds.py:175 |
+| `_chart_name` | src/tessellate/ai/diagram_ask_kinds.py:179 |
 | `_chart_parent` | src/tessellate/ai/diagram_ask_kinds.py:164 |
-| `_delete` | src/tessellate/ai/diagram_ask_kinds.py:260 |
+| `_delete` | src/tessellate/ai/diagram_ask_kinds.py:264 |
 | `_end` | src/tessellate/ai/diagram_ask_kinds.py:139 |
-| `_joined` | src/tessellate/ai/diagram_ask_kinds.py:252 |
-| `_move` | src/tessellate/ai/diagram_ask_kinds.py:231 |
+| `_joined` | src/tessellate/ai/diagram_ask_kinds.py:256 |
+| `_move` | src/tessellate/ai/diagram_ask_kinds.py:235 |
 | `_parent_uid` | src/tessellate/ai/diagram_ask_kinds.py:97 |
-| `_place` | src/tessellate/ai/diagram_ask_kinds.py:193 |
-| `_relation` | src/tessellate/ai/diagram_ask_kinds.py:297 |
-| `_rename` | src/tessellate/ai/diagram_ask_kinds.py:223 |
-| `_set` | src/tessellate/ai/diagram_ask_kinds.py:243 |
+| `_place` | src/tessellate/ai/diagram_ask_kinds.py:197 |
+| `_relation` | src/tessellate/ai/diagram_ask_kinds.py:312 |
+| `_rename` | src/tessellate/ai/diagram_ask_kinds.py:227 |
+| `_renamed` | src/tessellate/ai/diagram_ask_kinds.py:279 |
+| `_set` | src/tessellate/ai/diagram_ask_kinds.py:247 |
 | `_type_of` | src/tessellate/ai/diagram_ask_kinds.py:106 |
 | `_value` | src/tessellate/ai/diagram_ask_kinds.py:131 |
-| `by_rule` | src/tessellate/ai/diagram_ask_kinds.py:354 |
-| `checked` | src/tessellate/ai/diagram_ask_kinds.py:275 |
-| `described` | src/tessellate/ai/diagram_ask_kinds.py:377 |
+| `by_rule` | src/tessellate/ai/diagram_ask_kinds.py:369 |
+| `checked` | src/tessellate/ai/diagram_ask_kinds.py:284 |
+| `described` | src/tessellate/ai/diagram_ask_kinds.py:392 |
 | `prompt` | src/tessellate/ai/diagram_ask_kinds.py:65 |
-| `with_model` | src/tessellate/ai/diagram_ask_kinds.py:395 |
+| `with_model` | src/tessellate/ai/diagram_ask_kinds.py:410 |
 
 ### src/tessellate/ai/diarize.py (11)
 
@@ -32040,7 +32041,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25510)
+## Tests (25513)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -33023,7 +33024,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_diagram_ai.py | 5 |
 | tests/test_diagram_ai_kinds_1112.py | 4 |
 | tests/test_diagram_ask.py | 15 |
-| tests/test_diagram_ask_charts_l_documents_86.py | 11 |
+| tests/test_diagram_ask_charts_l_documents_86.py | 14 |
 | tests/test_diagram_ask_kinds.py | 12 |
 | tests/test_diagram_ask_kinds_ui.py | 9 |
 | tests/test_diagram_behaviour_1108.py | 7 |
