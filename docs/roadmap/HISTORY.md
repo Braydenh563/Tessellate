@@ -59233,4 +59233,11 @@ Built blocks moved out of BACKLOG to keep it under its cap; text unchanged.
 ## INBOX resolved, 2026-11-29
 
 1864. **Hub 2, 2026-11-29 ~14:40Z:** Python 3.14 CI leg (3ba9b6120) dropped from #253 for CI cost; no owner decision asked for it; re-add on the owner's word. **Fixed:** both CI matrices, the classifier, Docker, package and release builds back on 3.13, the Dependabot hold removed; the FastAPI floor and the fixed-clock test kept.
+## INBOX resolved, 2026-11-30
+
+1864. **Global names target, 2026-11-29 (decision asked for, not the owner's words; L-world-class-908):** the row names no target beyond "never raise the cap". Measured: 6,659 names (audit 10,000). Recommendation, taken as LEDGER L-world-class-913: 6,000, by wrapping the four scripts with the most private names (whiteboard-library, whiteboard-commands, whiteboard-format, settings-data: 255 names) after one brace-matching test helper replaces the column-0 anchors 25 tests use.
+
+1865. **Size target, 2026-11-29 (decision asked for, not the owner's words; L-world-class-905 and 911):** neither row names a target. Measured at head: 95 python and 94 js files over 800 lines, 18 and 32 over 2,000, and the size ratchet is red at the base for 22 files. Recommendation, taken as LEDGER L-world-class-914: first make the ratchet green (trim or split the 22), then no file over 2,000 lines (50 files, largest first), with the 800-line bar kept for new files.
+
+1866. **Route queries target, 2026-11-29 (decision asked for, not the owner's words; L-world-class-907):** the row names no target. Measured: routes_*.py 109 to 64 ORM calls this session, api/*.py 282 to 237. Recommendation, taken as LEDGER L-world-class-915: routes_*.py at 0 (the 64 left are in four modules), then the wb_*.py and chat_*.py helpers (173) one resource per commit.
 
