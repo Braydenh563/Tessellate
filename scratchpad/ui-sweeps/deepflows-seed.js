@@ -28,6 +28,8 @@ const PW = 'testpassword123';
     : await j('/auth/unlock', 'POST', { password: PW });
   const t = auth.token;
   const post = (p, b) => j(p, 'POST', b, t);
+  //: A fresh notebook asks "Check for updates automatically?" over the first screen, and the first click of the first flow lands on it. Answered here, as a person would.
+  await post('/update/choice', { check: false });
 
   const titles = ['Alpha project', 'Beta review', 'Gamma ideas', 'Delta budget', 'Epsilon travel',
     'Zeta recipes', 'Eta reading', 'Theta fitness', 'Iota garden', 'Kappa finance'];

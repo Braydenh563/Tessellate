@@ -285,7 +285,9 @@ flows.graph = async (env) => {
   if (!pts.node) throw new Error(`no clickable node among ${pts.total}`);
   env.at('click a node');
   await env.page.mouse.click(pts.node.x, pts.node.y);
-  await env.wait(900);
+  //: The popup's code loads on first use (lazy-entries.js), so a cold server answers later than 900 ms.
+  await until(env, () => typeof graphPopupId !== 'undefined' && graphPopupId !== null, null, 6000);
+  await env.wait(300);
   const popup = await env.js(() => typeof graphPopupId !== 'undefined' ? graphPopupId : null);
   if (popup == null) throw new Error(`clicking node ${pts.node.id} (${pts.node.preview}) opened no popup`);
   await env.overflow('node popup');
@@ -601,7 +603,7 @@ const switchesHere = (env) => env.js(() => [...document.querySelectorAll('#setti
     const label = c.closest('label') || c;
     //: Reachable the way a person reaches it: it has a box, and what is at its
     //: middle is it (a switch in a closed fold, or under another panel, is not).
-    label.scrollIntoView({ block: 'nearest' });
+    label.scrollIntoView({ block: 'center' }); // not 'nearest': a row at the edge sits under the sticky tools filter or the phone header
     const r = label.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) return false;
     const hit = document.elementFromPoint(r.x + Math.min(r.width / 2, 120), r.y + r.height / 2);
