@@ -15567,9 +15567,8 @@ input[type="color"].wb-mixed {
 
 /* Ghost topics: the suggestions "Branches from my notes" and "Expand from my
    notes" offer, faded under the topic they would hang from (whiteboard-map.js
-   `wbMapBranchPicker`). A fixed layer on <body> so the canvas never clips it, its
-   layer (22, the map strip's) set from the script: a literal here would add to
-   the z-index ratchet;
+   `wbMapBranchPicker`). A fixed layer in the board view, outside the canvas so
+   the canvas never clips it, at the map strip's level (2) set from the script;
    no blur (it is on the glass-off list's side: a few small chips). A taken
    ghost firms up to the accent. */
 .wb-ghosts {

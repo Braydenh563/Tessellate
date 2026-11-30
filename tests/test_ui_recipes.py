@@ -6249,6 +6249,12 @@ def test_ghost_topics_are_one_lazy_layer_with_four_keys():
         assert "wb-ghost" not in (ROOT / "frontend" / "css" / f"{boot}.css").read_text(encoding="utf-8")
     rule = lazy[lazy.index(".wb-ghosts {") :].split("}")[0]
     assert "backdrop-filter" not in rule
+    # The board view is one stacking context (L-ui-modernisation-230, dock - 2):
+    # a layer on <body> at the strip's old 22 drew under the whole view (measured:
+    # the hit test at a ghost's centre answered wb-svg-layer). The ghosts live in
+    # the view, at the strip's level, last in its order.
+    assert 'getElementById("library-view-whiteboard")' in body and "document.body.append(layer)" not in body
+    assert 'layer.style.zIndex = "2"' in body
 
 
 def test_the_library_peek_is_the_help_popover_shell_and_closes_on_drag() -> None:

@@ -1109,7 +1109,6 @@ def test_no_integer_layer_hides_in_a_custom_property():
 #: too): the stage B2 drag ghost and grip (obj-drag.js) and the board map's own layer.
 JS_LAYER_LITERALS = {
     "obj-drag.js": 2,  # B2 item 5: drag ghost 3100 and grip 3050
-    "whiteboard-map.js": 1,  # board chrome, 22, beside .wb-map-strip
 }
 
 
