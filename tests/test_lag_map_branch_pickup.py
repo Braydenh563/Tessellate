@@ -108,7 +108,9 @@ for (const [id, o] of items) if (id !== 1 && id !== 99) o.x += 30, o.y += 15;
 writes.length = 0; moved.length = 0;
 wbClearMapNodeSizeCache();
 wbMapDragLayer.close(origin);
-__out({ queried, openMoves, plusHome, plusAfter: [plusLayer.style.translate ?? null, pins.style.translate], membersHome, outsideCarried, innerWrapsHome, outerWrapsCarried, moveWrites, stepMoves, calls,
+const atDrop = calls.map((c) => c[0]);
+wbMapDragLayer.settleEdges();
+__out({ queried, openMoves, plusHome, plusAfter: [plusLayer.style.translate ?? null, pins.style.translate], membersHome, outsideCarried, innerWrapsHome, outerWrapsCarried, moveWrites, stepMoves, calls, atDrop,
   crossing: { grabbed: d._mapEdges.map((e) => `${e.parent.id}:${e.child.id}`), links: [...origin.values()].flatMap((e) => e.linked.map((p) => p.sketch.id)) },
   htmlBack: htmlLayer.children.map((el) => el.name).join() === htmlBefore.join(),
   wrapsBack: edgeGroup.children.map((el) => el.name).sort().join() === wrapsBefore.join(),
@@ -158,4 +160,8 @@ def test_a_branch_that_is_most_of_the_board_stays_and_the_rest_is_carried(tmp_pa
     assert got["outsideBaked"] is None and got["inLink"] is None
     # The inside lines are drawn from the sizes measured at the pick-up (a move resizes nothing), not
     # by measuring every topic of the branch again after the pointerup emptied the cache.
-    assert ["edges", 39, [102, 141, None]] in got["calls"] and ["links", [9, 7]] in got["calls"], got["calls"]
+    # L-mindmap-20: the drop draws no inside line (they keep the drop's translate); settling draws each
+    # one, from the same measured sizes.
+    assert got["atDrop"] == ["links"], got["atDrop"]
+    drawn = [c for c in got["calls"] if c[0] == "edges"]
+    assert len(drawn) == 39 and all(c[1] == 1 and c[2] == [102, 141, None] for c in drawn) and ["links", [9, 7]] in got["calls"], got["calls"]

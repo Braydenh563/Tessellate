@@ -2187,11 +2187,12 @@ const wbMapDragLayer = {
     const edgeGroup = layer.edges.parentNode;
     for (const wrap of [...layer.edges.children]) edgeGroup?.appendChild(wrap);
     layer.edges.remove();
+    const redrawEdges = wbMapDragLayer.holdEdges(layer);
     if (layer.sizes.size) {
       if (!wbMapNodeSizeCache) wbMapNodeSizeCache = new Map();
       for (const [id, size] of layer.sizes) if (!wbMapNodeSizeCache.has(id)) wbMapNodeSizeCache.set(id, size);
     }
-    if (layer.innerEdges.length) wbUpdateMapEdges(layer.innerEdges, { onScreen: true });
+    if (redrawEdges.length) wbUpdateMapEdges(redrawEdges, { onScreen: true });
     const redraw = wbMapDragLayer.holdLinks(layer);
     for (const pair of redraw) pair.el?.removeAttribute("transform");
     if (redraw.length) wbUpdateLinkedSketches(layer.grabbed.id, redraw);
@@ -2223,15 +2224,52 @@ const wbMapDragLayer = {
     //: One frame deep, through `wbMapCache.defer` so a board switch cancels it (audit 1028 B32): an idle
     //: wait asked inside the drop's frame starts after that frame is painted. One frame, not a loop.
     //: The press and key listeners go on now: a second grab inside the wait must draw first (review of c4fc07107).
-    if (wbMapDragLayer.held.size) {
+    if (wbMapDragLayer.held.size || wbMapDragLayer.heldEdges) {
       wbMapDragLayer.arm();
       wbMapCache.defer(() => wbMapDragLayer.settleLater(), 1);
     }
     return redraw;
   },
 
+  //: **The lines inside the branch keep the drop's translate too** (L-mindmap-20). Each inside line's wrap
+  //: carries the delta as a `transform`, which is the line the redraw would make; `settleEdges` draws them
+  //: from the data a few at a time when the page is idle, or all at once before anything reads them (a
+  //: press, a key, the export, a render), as the held links. A delta off the tenth, or a branch under
+  //: `stayAt`, draws at once.
+  heldEdges: null,
+  holdEdges(layer) {
+    const dx = layer.dx || 0;
+    const dy = layer.dy || 0;
+    const tenth = (v) => Math.abs(v * 10 - Math.round(v * 10)) < 1e-6;
+    if ((!dx && !dy) || !tenth(dx) || !tenth(dy) || layer.innerEdges.length < wbMapDragLayer.stayAt) return layer.innerEdges;
+    wbMapDragLayer.settleEdges();
+    const held = [];
+    for (const edge of layer.innerEdges) {
+      edge.el.parentNode?.setAttribute("transform", `translate(${dx} ${dy})`);
+      held.push(edge);
+    }
+    wbMapDragLayer.heldEdges = held;
+    wbMapDragLayer.arm();
+    wbMapCache.defer(() => wbMapDragLayer.settleLater(), 1);
+    return [];
+  },
+
+  //: Draws held lines, taking each one's translate off as it is drawn; with an idle `deadline`, as many as its time allows.
+  settleEdges(deadline = null) {
+    const held = wbMapDragLayer.heldEdges;
+    if (!held) return;
+    while (held.length) {
+      if (deadline && !deadline.didTimeout && deadline.timeRemaining() < 2) return wbMapDragLayer.settleLater();
+      const edge = held.pop();
+      wbUpdateMapEdges([edge], { onScreen: true });
+      edge.el.parentNode?.removeAttribute("transform");
+    }
+    wbMapDragLayer.heldEdges = null;
+  },
+
   //: Draws the held links now; with an idle `deadline`, as many as its time allows.
   settle(deadline = null) {
+    wbMapDragLayer.settleEdges(deadline);
     for (const pair of wbMapDragLayer.held.values()) {
       //: A wait that timed out has no time left by definition; it draws the rest rather than ask again.
       if (deadline && !deadline.didTimeout && deadline.timeRemaining() < 2) return wbMapDragLayer.settleLater();
@@ -2241,6 +2279,7 @@ const wbMapDragLayer = {
 
   //: The render writes every link's path itself, so it only takes the translates off first.
   release() {
+    wbMapDragLayer.settleEdges();
     for (const el of wbMapDragLayer.held.keys()) el.removeAttribute("transform");
     wbMapDragLayer.held.clear();
   },
