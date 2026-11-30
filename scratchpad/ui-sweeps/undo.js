@@ -140,8 +140,10 @@ async function press(page, ctl, rootSel) {
     }, { label: ctl.label, rootSel });
     if (!ok) return false;
     // A form's required text, so Add and Save have something to add and save.
-    await page.evaluate(() => {
+    await page.evaluate(async () => {
       const el = document.querySelector('[data-probe="1"]');
+      const card = document.getElementById('capture-card');
+      const cardWasOpen = card && !card.hidden;
       // Its own form, card, row or dock only: `section` took the whole notes
       // page (7 to 12 fields), so the capture box grew over its own buttons
       // and the open note was rewritten (L-general-83).
@@ -152,13 +154,19 @@ async function press(page, ctl, rootSel) {
         const b = i.getBoundingClientRect();
         if (b.width > 0 && !i.value && !i.readOnly && !/search|find|filter/i.test(i.id + i.placeholder + (i.getAttribute('aria-label') || ''))) { put(i, 'Probe text'); filled.push(i); }
       }
-      // Text in the capture box opens the capture card, which hides the bar's
-      // own buttons by design (Start a to-do list, Add pictures: each starts a
-      // fresh note and needs no text); a fill that hides its target is taken back.
-      const s = getComputedStyle(el), r = el.getBoundingClientRect();
-      if (filled.length && (!r.width || !r.height || s.visibility === 'hidden' || s.display === 'none')) for (const i of filled) put(i, '');
-      // Centred, so the sticky capture card at the top of the notes page is not
-      // over it (Playwright scrolls only to the nearest edge, under the card).
+      // Text in the capture bar's box opens the capture card, which by design
+      // hides the bar's own buttons (Start a to-do list, Add pictures: each
+      // starts a fresh note and needs no text) and lies over the list's top
+      // rows. A fill that opened it is taken back and the card closed, as a
+      // person would; measured at failure, the card was open over all three.
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      if (filled.length && card && !card.hidden && !cardWasOpen) {
+        for (const i of filled) put(i, '');
+        card.querySelector('[data-cc="close"]')?.click();
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      }
+      // Centred, so the sticky capture bar at the top of the notes page is not
+      // over it (Playwright scrolls only to the nearest edge, under the bar).
       el.scrollIntoView({ block: 'center', inline: 'nearest' });
     });
     const done = await page.click('[data-probe="1"]', { timeout: 4000 }).then(() => (ok === 'stateful' ? 'stateful' : true)).catch(async (e) => { if (process.env.DEBUG) console.log('   over it:', await page.evaluate(() => [...document.querySelectorAll('.confirm-overlay:not(.hidden)')].map((d) => d.textContent.trim().replace(/\s+/g, ' ').slice(0, 120)).join(' | ')).catch(() => '')); if (process.env.DEBUG) console.log('   click failed:', e.message.replace(/\s+/g, ' ').slice(0, 900)); if (process.env.DEBUG) console.log('   state:', JSON.stringify(await page.evaluate(() => { const el = document.querySelector('[data-probe="1"]'); const b = el && el.getBoundingClientRect(); const anc = []; for (let p = el; p && p !== document.body; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility !== 'visible' || p.hidden) anc.push((p.id || p.className) + ':' + c.display + '/' + c.visibility); } const at = b && document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return { b: b && [b.x, b.y, b.width, b.height].map(Math.round), anc, at: at && (at.id || at.className), card: !document.getElementById('capture-card')?.hidden, hostOpen: document.querySelector('.is-open')?.id || null }; }).catch((x) => String(x)))); return false; });
