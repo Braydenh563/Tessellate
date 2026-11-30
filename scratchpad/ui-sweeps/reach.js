@@ -7,7 +7,7 @@
 // destination with its depth and the click path, those deeper than 3, and the
 // destinations no palette command names.
 //
-//   BASE=http://127.0.0.1:8791 [THEME=dark] [MAXD=4] node reach.js
+//   BASE=http://127.0.0.1:8791 [THEME=dark] [MAXD=4] [SHARD=0/3] node reach.js
 // **What it does not see:** right-click menus, keyboard-only routes, controls
 // that appear only while something is selected, and anything behind a label
 // the allow-list below does not call navigation. A destination missing here is
@@ -169,7 +169,10 @@ async function replay(page, path) {
       if (process.env.DEBUG) console.log(`  depth ${depth} node ${n}/${frontier.length} done, ${seen.size} destinations`);
     }
     console.log(`depth ${depth}: ${[...seen.values()].filter((s) => s.depth === depth).length} new destinations (frontier ${next.length})`);
-    frontier = next;
+    // SHARD=i/n: the depth-1 frontier is split so each run fits the 600 s cap;
+    // a destination's depth and palette check are the same in any shard.
+    const [si, sn] = (process.env.SHARD || '0/1').split('/').map(Number);
+    frontier = depth === 1 ? next.filter((_, i) => i % sn === si) : next;
     await report(depth);
   }
   await browser.close();
