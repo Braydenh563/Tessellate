@@ -4106,6 +4106,8 @@ const GRAPH_MINIMAP_CORNERS = ["off", "tl", "tr", "bl", "br"];
 const GRAPH_MINIMAP_CORNER_KEY = "graph-minimap-corner";
 //: Per-device workspace state, beside the corner: see `applyMinimapSize`.
 const GRAPH_MINIMAP_SIZE_KEY = "graph-minimap-size";
+//: Folded to its one button (`wireMinimapFold`); the fit reserves whatever box is showing.
+const GRAPH_MINIMAP_FOLD_KEY = "graph-minimap-collapsed";
 //
 // Both exist for the same reason, named in the roadmap's own words: once a
 // notebook is dense enough that the force layout stops being readable, there
@@ -4847,6 +4849,31 @@ function initGraphMinimap() {
     const choice = event.target.value;
     prefs.set(GRAPH_MINIMAP_SIZE_KEY, choice);
     applyMinimapSize(choice);
+  });
+  wireMinimapFold();
+}
+
+//: **The minimap folds to one button** (the owner: it sat over nodes). The fit
+//: counts whichever box is showing as a panel (`GC_FIT_OVERLAYS`), folded or
+//: not and faded or not, so nothing is framed under it and its fade cannot
+//: change the frame.
+function wireMinimapFold() {
+  const box = document.getElementById("graph-minimap");
+  const button = document.getElementById("graph-minimap-toggle");
+  if (!box || !button) return;
+  const apply = (folded) => {
+    box.classList.toggle("graph-minimap-folded", folded);
+    button.setAttribute("aria-expanded", String(!folded));
+    const label = folded ? "Show the minimap" : "Fold the minimap";
+    button.title = label;
+    button.setAttribute("aria-label", label);
+    button.firstElementChild.className = folded ? "ph ph-arrows-out-simple" : "ph ph-arrows-in-simple";
+  };
+  apply(prefs.get(GRAPH_MINIMAP_FOLD_KEY, null) === "1");
+  button.addEventListener("click", () => {
+    const folded = !box.classList.contains("graph-minimap-folded");
+    prefs.set(GRAPH_MINIMAP_FOLD_KEY, folded ? "1" : "0");
+    apply(folded);
   });
 }
 

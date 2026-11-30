@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 - Graph Trace: the route is framed clear of every open panel (also on Swap and route switches); the start and end carry rings; a second click or a chip x unpicks an end; "Generate story from path" writes a cited walk in path order without the model and without notes outside the path.
+- Graph minimap: folds to one remembered button, and every fit (Fit, Trace, Reshuffle) keeps the notes clear of the box that is showing; a fit repaints it so its viewport rectangle matches the view.
 - Search: one malformed stored vector no longer stops the retrieval matrix, tidy and the janitor; it is skipped, logged once and embedded again by the backfill, and an empty vector is never stored.
 - Dashboard: the day digest's rewording waits at most the dashboard's 0.5 s model wait and shows the engine's lines meanwhile (a late rewording shows on the next visit); it asks the model once after a failure, not once per line; a closed Ollama reads as not running, not as a connection error; the lag report names a request's parameters, so the model's rewording is told apart from the first paint.
 - Notes: a meta chip that wraps to the start of a line keeps its first letters in an expanded row (768x1024: the refs chip was cut 4px by its hover bleed).
