@@ -194,3 +194,28 @@ def test_a_failed_suggestion_does_not_fail_the_filing(client, monkeypatch):
     _settled(client, note_id)
     state = client.get(f"/entries/{note_id}/filing").json()["filing_state"]
     assert state not in ("pending", "failed"), state
+
+
+def test_the_models_tags_land_when_another_writer_commits_during_the_model_call(client, monkeypatch):
+    """CI 3.13 leg 1: the filing session read, the model was asked, another
+    connection committed, and the UPDATE from the stale WAL snapshot failed at
+    once with "database is locked" (busy_timeout does not apply), dropping the
+    tags. The read snapshot now ends before the write."""
+    from tessellate.ai import librarian
+    from tessellate.core import deps
+    from tessellate.core.database import Entry
+
+    def model_while_another_writer_commits(content, have, *args, **kwargs):
+        with deps.get_db().session() as other:
+            other.query(Entry).filter(Entry.content != content).first().content += " edited"
+            other.commit()
+        return ["wrecked"]
+
+    _filed_by_the_model(monkeypatch)
+    monkeypatch.setattr(librarian, "suggest_tags", model_while_another_writer_commits)
+    _seed(client)
+    note_id = client.post(
+        "/entries", json={"content": "Front squats today, legs wrecked", "defer_filing": True}
+    ).json()["id"]
+    _settled(client, note_id)
+    assert "wrecked" in client.get(f"/entries/{note_id}").json()["suggested_tags"]
