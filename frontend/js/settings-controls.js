@@ -5676,7 +5676,7 @@
   // these there built About, Data and Appearance on every first open). `onSurface` queues a function once.
   //: The build stamp (L-general-6): the commit this server runs, when it started, and a read-only data folder said plainly.
   function aboutBuildStamp(health) {
-    const build = health?.source_commit ? ` Build ${health.source_commit.slice(0, 7)}, started ${new Date(health.started_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.` : "";
+    const build = health?.source_commit ? ` Build ${health.source_commit.slice(0, 7)}, started ${new Date(health.started_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() })}.` : "";
     return build + (health && health.data_dir_writable === false ? " The data folder is read-only." : "");
   }
 

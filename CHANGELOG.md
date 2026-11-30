@@ -29,6 +29,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Frontend (L-whiteboard-78): the five board closures over 900 lines (`wbInitPointer`, `wbInitPan`, `wbInitMenus`, `renderWhiteboard`, `renderWbObjects`) are split into call lists of parts under 150 lines each, and their rows leave the function-size seed; `scripts/carve_js.js` does the splitting.
 - Docs (L787): the copies of CHANGELOG.md, CONTRIBUTING.md and SECURITY.md under `docs/` are retired (the Pages site links the root files); `tests/test_docs_site.py` now fails if one comes back, and the release and contributing notes say one CHANGELOG.
 ## [Unreleased]
+- Settings, About: the build stamp's start time follows the 12 or 24 hour setting.
 - Tests: the first-run spec waits for Remove sample notes to drop its categories (the notes bin one commit at a time, so the count reads 0 first).
 - Tests: a new test that greps source text must say why in its docstring (`Reads source text because`), checked against a seed of the 1,823 that predate it, and `scripts/gate.sh` prints the count (L-general-9).
 - Tools: `python -m tessellate tool NAME --args JSON --json` runs one of the tools an MCP client is offered from a shell (no name lists them), and Settings, Tools it can use has Copy as a skill, a SKILL.md for an agent with a shell and no MCP client (L-general-8).
