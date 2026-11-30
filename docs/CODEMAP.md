@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9341, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 535.
+Counts: frontend functions 9341, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 536.
 
 ## Frontend functions (9341)
 
@@ -1702,129 +1702,106 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `syncAgentOpenNoteToggle` | frontend/js/palette.js:336 |
 | `toggleAgentPalette` | frontend/js/palette.js:422 |
 
-### frontend/js/settings.js (119)
+### frontend/js/settings.js (96)
 
 | Name | File:line |
 |---|---|
-| `_segActive` | frontend/js/settings.js:2738 |
-| `accentInk` | frontend/js/settings.js:2351 |
-| `accentTone` | frontend/js/settings.js:2355 |
-| `activeAccent` | frontend/js/settings.js:1414 |
-| `activeLogContainer` | frontend/js/settings.js:933 |
-| `activePalette` | frontend/js/settings.js:3117 |
-| `activeThemePreset` | frontend/js/settings.js:1766 |
-| `appearancePref` | frontend/js/settings.js:1783 |
-| `applyAccent` | frontend/js/settings.js:1450 |
-| `applyAppearance` | frontend/js/settings.js:2583 |
-| `applyCustomAccent` | frontend/js/settings.js:2379 |
-| `applyCustomCss` | frontend/js/settings.js:2423 |
-| `applyCustomCssLegacy` | frontend/js/settings.js:2446 |
-| `applyEffectiveAccent` | frontend/js/settings.js:1486 |
-| `applyPageBackground` | frontend/js/settings.js:2396 |
-| `applyResolvedMode` | frontend/js/settings.js:2684 |
-| `applySavedTheme` | frontend/js/settings.js:2201 |
-| `applyThemeChoice` | frontend/js/settings.js:2706 |
-| `applyThemePreset` | frontend/js/settings.js:1803 |
-| `applyZoomVar` | frontend/js/settings.js:2579 |
-| `bgArtOn` | frontend/js/settings.js:3214 |
-| `bgArtRefreshSeed` | frontend/js/settings.js:3208 |
-| `bgArtStyle` | frontend/js/settings.js:3326 |
-| `bgLuma` | frontend/js/settings.js:2337 |
-| `browserLogRecords` | frontend/js/settings.js:791 |
-| `bumpLogErrorBadge` | frontend/js/settings.js:1088 |
-| `cachedLogNode` | frontend/js/settings.js:845 |
-| `clearLogs` | frontend/js/settings.js:1257 |
-| `closeLogs` | frontend/js/settings.js:1226 |
-| `closeSettingsModal` | frontend/js/settings.js:706 |
-| `collapseLongSettingHints` | frontend/js/settings.js:3648 |
-| `currentAccentHex` | frontend/js/settings.js:1431 |
-| `currentLookValues` | frontend/js/settings.js:1954 |
-| `currentPageBackground` | frontend/js/settings.js:2407 |
-| `deleteSavedTheme` | frontend/js/settings.js:2218 |
-| `downloadSupportBundle` | frontend/js/settings.js:1280 |
-| `effectiveDensity` | frontend/js/settings.js:2498 |
-| `effectiveTheme` | frontend/js/settings.js:2646 |
+| `_segActive` | frontend/js/settings.js:2273 |
+| `accentInk` | frontend/js/settings.js:1886 |
+| `accentTone` | frontend/js/settings.js:1890 |
+| `activeAccent` | frontend/js/settings.js:949 |
+| `activePalette` | frontend/js/settings.js:2652 |
+| `activeThemePreset` | frontend/js/settings.js:1301 |
+| `appearancePref` | frontend/js/settings.js:1318 |
+| `applyAccent` | frontend/js/settings.js:985 |
+| `applyAppearance` | frontend/js/settings.js:2118 |
+| `applyCustomAccent` | frontend/js/settings.js:1914 |
+| `applyCustomCss` | frontend/js/settings.js:1958 |
+| `applyCustomCssLegacy` | frontend/js/settings.js:1981 |
+| `applyEffectiveAccent` | frontend/js/settings.js:1021 |
+| `applyPageBackground` | frontend/js/settings.js:1931 |
+| `applyResolvedMode` | frontend/js/settings.js:2219 |
+| `applySavedTheme` | frontend/js/settings.js:1736 |
+| `applyThemeChoice` | frontend/js/settings.js:2241 |
+| `applyThemePreset` | frontend/js/settings.js:1338 |
+| `applyZoomVar` | frontend/js/settings.js:2114 |
+| `bgArtOn` | frontend/js/settings.js:2749 |
+| `bgArtRefreshSeed` | frontend/js/settings.js:2743 |
+| `bgArtStyle` | frontend/js/settings.js:2861 |
+| `bgLuma` | frontend/js/settings.js:1872 |
+| `bumpLogErrorBadge` | frontend/js/settings.js:799 |
+| `closeSettingsModal` | frontend/js/settings.js:704 |
+| `collapseLongSettingHints` | frontend/js/settings.js:3177 |
+| `currentAccentHex` | frontend/js/settings.js:966 |
+| `currentLookValues` | frontend/js/settings.js:1489 |
+| `currentPageBackground` | frontend/js/settings.js:1942 |
+| `deleteSavedTheme` | frontend/js/settings.js:1753 |
+| `downloadSupportBundle` | frontend/js/settings.js:776 |
+| `effectiveDensity` | frontend/js/settings.js:2033 |
+| `effectiveTheme` | frontend/js/settings.js:2181 |
 | `ensureSettingsPaneTitle` | frontend/js/settings.js:74 |
-| `filterSettings` | frontend/js/settings.js:635 |
-| `focusSettingsHeading` | frontend/js/settings.js:3456 |
-| `focusSettingsPane` | frontend/js/settings.js:3448 |
-| `harmonyScheme` | frontend/js/settings.js:1905 |
-| `hexRatio` | frontend/js/settings.js:2342 |
-| `hexToHsl` | frontend/js/settings.js:1857 |
-| `hexToRgbParts` | frontend/js/settings.js:2319 |
-| `hslToHex` | frontend/js/settings.js:1878 |
-| `jobDurationWords` | frontend/js/settings.js:3916 |
-| `jobRunLine` | frontend/js/settings.js:3927 |
-| `lessTransparencyWanted` | frontend/js/settings.js:2470 |
+| `filterSettings` | frontend/js/settings.js:633 |
+| `focusSettingsHeading` | frontend/js/settings.js:2990 |
+| `focusSettingsPane` | frontend/js/settings.js:2982 |
+| `harmonyScheme` | frontend/js/settings.js:1440 |
+| `hexRatio` | frontend/js/settings.js:1877 |
+| `hexToHsl` | frontend/js/settings.js:1392 |
+| `hexToRgbParts` | frontend/js/settings.js:1854 |
+| `hslToHex` | frontend/js/settings.js:1413 |
+| `jobDurationWords` | frontend/js/settings.js:3442 |
+| `jobRunLine` | frontend/js/settings.js:3453 |
+| `lessTransparencyWanted` | frontend/js/settings.js:2005 |
 | `loadChangelog` | frontend/js/settings.js:495 |
-| `loadSamplingSettings` | frontend/js/settings.js:3614 |
-| `logLevelRank` | frontend/js/settings.js:765 |
-| `logMatchesFilters` | frontend/js/settings.js:813 |
-| `logRecordText` | frontend/js/settings.js:926 |
-| `logRow` | frontend/js/settings.js:855 |
-| `logRowSignature` | frontend/js/settings.js:842 |
-| `logTerminalParts` | frontend/js/settings.js:1020 |
-| `logTerminalRow` | frontend/js/settings.js:1027 |
-| `logTerminalTraceRow` | frontend/js/settings.js:1050 |
-| `manualOverrides` | frontend/js/settings.js:1840 |
-| `measureLabelOptics` | frontend/js/settings.js:2535 |
-| `noticePerfMode` | frontend/js/settings.js:3575 |
+| `loadSamplingSettings` | frontend/js/settings.js:3146 |
+| `logLevelRank` | frontend/js/settings.js:761 |
+| `manualOverrides` | frontend/js/settings.js:1375 |
+| `measureLabelOptics` | frontend/js/settings.js:2070 |
+| `noticePerfMode` | frontend/js/settings.js:3107 |
 | `openSettingsModal` | frontend/js/settings.js:334 |
 | `paintIntegrity` | frontend/js/settings.js:544 |
-| `paintJobLine` | frontend/js/settings.js:3959 |
-| `perfModeOn` | frontend/js/settings.js:2476 |
-| `perfModeReason` | frontend/js/settings.js:2485 |
-| `placeFoldHelp` | frontend/js/settings.js:3858 |
-| `refreshJobRuns` | frontend/js/settings.js:3975 |
-| `renderActiveLogView` | frontend/js/settings.js:1074 |
-| `renderAppearance` | frontend/js/settings.js:2840 |
-| `renderBgMotionHint` | frontend/js/settings.js:3003 |
-| `renderBgStyleGrid` | frontend/js/settings.js:3247 |
-| `renderBgStyleHint` | frontend/js/settings.js:2984 |
-| `renderCopyLogsLabel` | frontend/js/settings.js:1238 |
-| `renderCustomThemes` | frontend/js/settings.js:2229 |
-| `renderGlassRows` | frontend/js/settings.js:2827 |
-| `renderJobOverview` | frontend/js/settings.js:4006 |
-| `renderLogErrorBadge` | frontend/js/settings.js:1094 |
-| `renderLogGap` | frontend/js/settings.js:775 |
-| `renderLogList` | frontend/js/settings.js:978 |
-| `renderLogSharedUI` | frontend/js/settings.js:944 |
-| `renderLogTerminal` | frontend/js/settings.js:1057 |
-| `renderLogs` | frontend/js/settings.js:1194 |
-| `renderPaletteGrid` | frontend/js/settings.js:3124 |
-| `renderProgressMotionHint` | frontend/js/settings.js:2967 |
-| `renderThemePresets` | frontend/js/settings.js:2744 |
-| `renderThemeToggle` | frontend/js/settings.js:2674 |
-| `repaintThemeAtOnce` | frontend/js/settings.js:1325 |
-| `resetAppearance` | frontend/js/settings.js:3176 |
-| `resolvedTheme` | frontend/js/settings.js:2657 |
-| `saveCurrentLook` | frontend/js/settings.js:2174 |
-| `savedThemeCard` | frontend/js/settings.js:2263 |
-| `savedThemes` | frontend/js/settings.js:2169 |
-| `scheduleThemeArt` | frontend/js/settings.js:1341 |
-| `scrollLogToBottom` | frontend/js/settings.js:937 |
-| `serverLogRecord` | frontend/js/settings.js:800 |
-| `setLogLive` | frontend/js/settings.js:1078 |
+| `paintJobLine` | frontend/js/settings.js:3485 |
+| `perfModeOn` | frontend/js/settings.js:2011 |
+| `perfModeReason` | frontend/js/settings.js:2020 |
+| `placeFoldHelp` | frontend/js/settings.js:3384 |
+| `refreshJobRuns` | frontend/js/settings.js:3501 |
+| `renderActiveLogView` | frontend/js/settings.js:792 |
+| `renderAppearance` | frontend/js/settings.js:2375 |
+| `renderBgMotionHint` | frontend/js/settings.js:2538 |
+| `renderBgStyleGrid` | frontend/js/settings.js:2782 |
+| `renderBgStyleHint` | frontend/js/settings.js:2519 |
+| `renderCustomThemes` | frontend/js/settings.js:1764 |
+| `renderGlassRows` | frontend/js/settings.js:2362 |
+| `renderJobOverview` | frontend/js/settings.js:3532 |
+| `renderLogErrorBadge` | frontend/js/settings.js:805 |
+| `renderPaletteGrid` | frontend/js/settings.js:2659 |
+| `renderProgressMotionHint` | frontend/js/settings.js:2502 |
+| `renderThemePresets` | frontend/js/settings.js:2279 |
+| `renderThemeToggle` | frontend/js/settings.js:2209 |
+| `repaintThemeAtOnce` | frontend/js/settings.js:860 |
+| `resetAppearance` | frontend/js/settings.js:2711 |
+| `resolvedTheme` | frontend/js/settings.js:2192 |
+| `saveCurrentLook` | frontend/js/settings.js:1709 |
+| `savedThemeCard` | frontend/js/settings.js:1798 |
+| `savedThemes` | frontend/js/settings.js:1704 |
+| `scheduleThemeArt` | frontend/js/settings.js:876 |
 | `setSettingsPeek` | frontend/js/settings.js:310 |
-| `settingsFoldState` | frontend/js/settings.js:3806 |
+| `settingsFoldState` | frontend/js/settings.js:3332 |
 | `settingsScroller` | frontend/js/settings.js:106 |
-| `settingsSectionText` | frontend/js/settings.js:597 |
+| `settingsSectionText` | frontend/js/settings.js:595 |
 | `showSettingsSection` | frontend/js/settings.js:153 |
-| `smallMachine` | frontend/js/settings.js:2463 |
-| `sortLogRecords` | frontend/js/settings.js:804 |
-| `startBgArt` | frontend/js/settings.js:3331 |
-| `startLogStream` | frontend/js/settings.js:1124 |
-| `stopBgArt` | frontend/js/settings.js:3218 |
-| `stopLogStream` | frontend/js/settings.js:1183 |
-| `taskLogButton` | frontend/js/settings.js:3554 |
-| `themeDefaultAccent` | frontend/js/settings.js:2803 |
-| `themeSwatch` | frontend/js/settings.js:1751 |
-| `themeValue` | frontend/js/settings.js:1776 |
-| `toggleBgArt` | frontend/js/settings.js:3400 |
-| `toggleTheme` | frontend/js/settings.js:1353 |
+| `smallMachine` | frontend/js/settings.js:1998 |
+| `sortLogRecords` | frontend/js/settings.js:767 |
+| `startBgArt` | frontend/js/settings.js:2866 |
+| `stopBgArt` | frontend/js/settings.js:2753 |
+| `taskLogButton` | frontend/js/settings.js:3088 |
+| `themeDefaultAccent` | frontend/js/settings.js:2338 |
+| `themeSwatch` | frontend/js/settings.js:1286 |
+| `themeValue` | frontend/js/settings.js:1311 |
+| `toggleBgArt` | frontend/js/settings.js:2935 |
+| `toggleTheme` | frontend/js/settings.js:888 |
 | `updatePeekAvailability` | frontend/js/settings.js:322 |
-| `wireFoldHelps` | frontend/js/settings.js:3871 |
-| `wireSettingsFolds` | frontend/js/settings.js:3815 |
+| `wireFoldHelps` | frontend/js/settings.js:3397 |
+| `wireSettingsFolds` | frontend/js/settings.js:3341 |
 
 ### frontend/js/account-recovery.js (20)
 
@@ -8701,6 +8678,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderSamplingRows` | frontend/js/settings-health.js:308 |
 | `scheduleSamplingSave` | frontend/js/settings-health.js:290 |
 | `speedRow` | frontend/js/settings-health.js:9 |
+
+### frontend/js/settings-log.js (23)
+
+| Name | File:line |
+|---|---|
+| `activeLogContainer` | frontend/js/settings-log.js:167 |
+| `browserLogRecords` | frontend/js/settings-log.js:32 |
+| `cachedLogNode` | frontend/js/settings-log.js:79 |
+| `clearLogs` | frontend/js/settings-log.js:453 |
+| `closeLogs` | frontend/js/settings-log.js:422 |
+| `logMatchesFilters` | frontend/js/settings-log.js:45 |
+| `logRecordText` | frontend/js/settings-log.js:160 |
+| `logRow` | frontend/js/settings-log.js:89 |
+| `logRowSignature` | frontend/js/settings-log.js:75 |
+| `logTerminalParts` | frontend/js/settings-log.js:254 |
+| `logTerminalRow` | frontend/js/settings-log.js:261 |
+| `logTerminalTraceRow` | frontend/js/settings-log.js:284 |
+| `renderCopyLogsLabel` | frontend/js/settings-log.js:434 |
+| `renderLogGap` | frontend/js/settings-log.js:16 |
+| `renderLogList` | frontend/js/settings-log.js:212 |
+| `renderLogSharedUI` | frontend/js/settings-log.js:178 |
+| `renderLogTerminal` | frontend/js/settings-log.js:291 |
+| `renderLogs` | frontend/js/settings-log.js:390 |
+| `scrollLogToBottom` | frontend/js/settings-log.js:171 |
+| `serverLogRecord` | frontend/js/settings-log.js:41 |
+| `setLogLive` | frontend/js/settings-log.js:308 |
+| `startLogStream` | frontend/js/settings-log.js:320 |
+| `stopLogStream` | frontend/js/settings-log.js:379 |
 
 ### frontend/js/settings-models.js (34)
 

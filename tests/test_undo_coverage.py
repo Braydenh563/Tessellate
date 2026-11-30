@@ -706,7 +706,7 @@ EXEMPT: dict[str, str] = {
     "settings-models.js:run": "settings: a setting with its own Reset or the settings history",
     "settings-controls.js:changePassword": "auth: sign-in, recovery or lock; no user data",
     "settings-wiring.js:lockRequest": "auth: sign-in, recovery or lock; no user data",
-    "settings.js:clearLogs": "telemetry: telemetry or a background warm-up; no user data",
+    "settings-log.js:clearLogs": "telemetry: telemetry or a background warm-up; no user data",
     "settings-controls-learned.js:learnedRunNow": "job: starts or stops work or a model; deletes no user data",
     "settings.js:renderJobOverview": "job: starts or stops work or a model; deletes no user data",
     "personas-pane.js:renderPersonas": "read: reads or asks the model; shows a result, writes nothing",
