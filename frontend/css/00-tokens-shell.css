@@ -811,9 +811,10 @@ select optgroup {
      reads `var(--layer-*)` or `calc(var(--layer-*) +/- 1|2)`, never a number above 2.
      Stage B1 folded the root stacking context's old values (30 up to 1042) onto
      five bases in one strictly increasing map, so every pair keeps its order and
-     equal values stay equal. The board's own literals (3 to 25) and the 19 and 20
-     of the dock list and sub-tabs stay below the dock base, where the sweep found
-     them interleaved with the board chrome (`LOCAL_LAYERS`, `B2_PENDING`). Each base
+     equal values stay equal. The board's own literals (3 to 30) rank inside
+     the board view's one stacking context (`#library-view-whiteboard`, dock - 2),
+     so they no longer interleave with the root band; the dock list and sub-tabs
+     are `raised` + 1 and + 2 (`LOCAL_LAYERS`, `B2_PENDING`). Each base
      serves a window of up to five old values (offsets stay within +/- 2):
        dock 31: 30 status bar (-1), 35 phone sidebars, 40 top bar (+1)
        bar 36: 44 companion (-2), 45 tab bar and menus (-1), 46 chat-dock lift, 50 lock and badge (+1), 51 top bar with a menu open (+2)
@@ -2019,7 +2020,7 @@ button.scroll-row-arrow[hidden] {
 .selectbar {
   position: sticky;
   top: var(--selectbar-top);
-  z-index: 19;
+  z-index: calc(var(--layer-raised) + 1);
   background:
     linear-gradient(var(--accent-soft), var(--accent-soft)),
     var(--modal-bg-opaque);

@@ -13612,8 +13612,8 @@ button.ghost.doc-template-choice.wb-template-choice {
   pointer-events: auto;
 }
 .doc-ref-row:is(:hover, :focus-within) > .outline-link {
-  mask-image: linear-gradient(to right, #000 calc(100% - 4.5rem), transparent calc(100% - 3.5rem));
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 4.5rem), transparent calc(100% - 3.5rem));
+  mask-image: linear-gradient(to right, black calc(100% - 4.5rem), transparent calc(100% - 3.5rem));
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 4.5rem), transparent calc(100% - 3.5rem));
 }
 .doc-ref-row .doc-ref-tools button {
   background: var(--surface-3);
@@ -14355,7 +14355,9 @@ button.ghost.doc-template-choice.wb-template-choice {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 2000;
+  /* Just over the board's full screen, which is all it has to clear (it never
+     takes the pointer); 2000 drew it over a dialog the board had opened. */
+  z-index: calc(var(--layer-sheet) + 1);
 }
 .wb-laser-head {
   left: 0;

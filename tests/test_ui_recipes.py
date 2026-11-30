@@ -3146,6 +3146,7 @@ PILL_CONTROLS = {
     ".timeline-row-meta>.chip.category::before": "the category dot on a timeline row, a square box",
     ".icon-btn": "a round icon button is a circle, not a pill",
     ".att-chip-pill": "the staged attachment chip, one quiet line (INBOX 1476, the owner: very clean and dynamic)",
+    ".wb-tool-group button": "the board's round tool buttons, a square box (L-ui-modernisation-228)",
     ".lightbox-close": "a round button over a photo",
     ".lightbox-nav": "a round button over a photo",
     ".chat-jump-latest": "floats over the thread, the floating-action shape",

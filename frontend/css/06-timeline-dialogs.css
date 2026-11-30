@@ -1288,8 +1288,8 @@
 }
 .confirm-actions button.danger:hover,
 .confirm-actions button.danger:is(:focus-visible, :has(:focus-visible)) {
-  background: color-mix(in oklab, var(--error) 86%, #000);
-  border-color: color-mix(in oklab, var(--error) 86%, #000);
+  background: color-mix(in oklab, var(--error) 86%, black);
+  border-color: color-mix(in oklab, var(--error) 86%, black);
 }
 /* The picker is five short rows and one line of help, and `.modal-card`'s
    880px is for surfaces with columns; at that width the rows sat in the
@@ -2477,6 +2477,10 @@
 /* ======================= WHITEBOARD TAB ======================= */
 #library-view-whiteboard {
   position: relative;
+  /* One stacking context for the board's chrome (L-ui-modernisation-230): its
+     panels rank against each other inside it, not against the app's dock band,
+     and the board as a whole sits just under the status bar. */
+  z-index: calc(var(--layer-dock) - 2);
   width: 100%;
   height: 100%;
   flex: 1;
@@ -3105,7 +3109,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
 }
 .wb-stroke-width-badge {
   position: fixed;

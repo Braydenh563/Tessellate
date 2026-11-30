@@ -15524,7 +15524,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
      token. `flashSaved` overwrites this on the element's own style with the
      control's measured resting shadow; a transparent zero shadow is what a
      control that has none should compose with. */
-  --just-saved-rest: 0 0 #0000;
+  --just-saved-rest: 0 0 transparent;
   animation: just-saved-ring var(--motion-slow) ease-out;
 }
 
@@ -18761,8 +18761,8 @@ input[type="file"]:active::file-selector-button {
 @media (hover: hover) {
   #conversation-list li:is(:hover, :focus-within) .conv-title,
   .doc-item:is(:hover, :focus-within) :is(.doc-item-title, .doc-item-meta) {
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
-    mask-image: linear-gradient(to right, #000 calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
+    mask-image: linear-gradient(to right, black calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
   }
 }
 
@@ -18770,8 +18770,8 @@ input[type="file"]:active::file-selector-button {
   #conversation-list li .conv-title,
   .doc-item .doc-item-title,
   .doc-item .doc-item-meta {
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
-    mask-image: linear-gradient(to right, #000 calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
+    mask-image: linear-gradient(to right, black calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
   }
 }
 

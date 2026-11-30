@@ -843,9 +843,7 @@ CIRCLE_ALLOWED = re.compile(
 
 #: Left at 50% by Brief 57, each a round control `PILL_CONTROLS` (test_ui_recipes)
 #: does not let be a capsule; 13c decides whether they stay round. Only shrinks.
-CIRCLES_LEFT = {
-    ".wb-tool-group button": "the board's round tool buttons",
-}
+CIRCLES_LEFT: dict[str, str] = {}
 
 
 def test_a_circle_is_a_face_a_colour_or_a_drawn_shape():
@@ -878,23 +876,25 @@ COLOUR_HOMES = {"00-tokens-shell.css", "05-sidebars-themes.css"}
 #: The literals still outside them, per file, as Brief 57 left them: a ratchet
 #: that only goes down. A file not named here may hold none.
 COLOUR_LITERALS_LEFT = {
+    #: 2026-11-30, L-ui-modernisation-227: 134 to 120. Counts set to what the
+    #: files hold (the allowance had 5 spare); `transparent` for a #0000, and
+    #: `black` in alpha-only masks and one darken-mix, where the hue is not a theme's.
     #: 2026-11-14, L-ui-modernisation-31: Library-only rules moved to
     #: library-lazy.css with their literals: 02 45 to 34, 06 23 to 9,
     #: library-lazy 31 to 32 (158 to 134 in all; one came from 05, a colour file).
-    "02-chat-graph.css": 34,
+    "02-chat-graph.css": 33,
     #: 08 dissolved (UI plan 13b, 2026-11-12): its 58 moved with their rules,
     #: 23 into the two colour files, 28 to the faces, five to 07 (the Ring room
     #: section), one each to 02 and 04.
     "characters-lazy.css": 28,
-    "07-whiteboard-misc.css": 5,
-    "library-lazy.css": 32,
-    "06-timeline-dialogs.css": 9,
+    "library-lazy.css": 29,
+    "06-timeline-dialogs.css": 7,
     "03-dashboard-widgets.css": 6,
     #: 10's component rules moved beside their components (UI plan 13b,
     #: decision 19): its nine went with them, all to 09's closing block, the
     #: rules that must load after every component file (10 9 to 0, 09 4 to 13).
     "09-editor.css": 13,
-    "04-chat-dock-appearance.css": 5,
+    "04-chat-dock-appearance.css": 2,
     #: Moved from 07-whiteboard-misc.css with the lightbox CSS (4668f1456): the
     #: HTML preview's white page ground, on purpose.
     "lightbox-lazy.css": 1,
@@ -980,7 +980,7 @@ def test_every_declared_token_is_read():
 #: order-preserving map, 105 down to 53. What is left is named below, and only the
 #: stage B2 raises (INBOX-tracked) and the board and graph's own layers remain, so
 #: the count may only fall.
-Z_LITERALS_LEFT = 53
+Z_LITERALS_LEFT = 48
 
 #: Layers that stay literal because they rank siblings inside one component's own
 #: stacking context (the board's chrome and objects are ranked by script with
@@ -1021,9 +1021,6 @@ LOCAL_LAYERS = {
     "library-lazy:.wb-map-count=5": "board chrome",
     "library-lazy:.wb-shape-label-editor=100000": "above every card: ranks against unbounded script integers",
     "library-lazy:.wb-format=25": "board chrome",
-    "00-tokens-shell:.selectbar=19": "root, interleaved with the board chrome at 20 to 25 (sweep): stays below the dock base",
-    "05-sidebars-themes:#tab-notes .dock[data-dock-name=\"notes\"]=19": "root, interleaved with the board chrome at 20 to 25 (sweep): stays below the dock base",
-    "05-sidebars-themes:.notes-subtabs, .library-subtabs=20": "root, interleaved with the board chrome at 20 to 25 (sweep): stays below the dock base",
 }
 
 #: Root-context layers above the B1 band (1045 up to 3100), which cannot fold in
@@ -1038,7 +1035,6 @@ B2_PENDING = {
     "02-chat-graph:.action-menu.action-menu-escaped=2550": "B2 item 2, the menu tier",
     "05-sidebars-themes:.editor-menu=2550": "B2 item 2, the menu tier",
     "05-sidebars-themes:.tag-suggest, .search-suggest, .search-suggest-ghost=2550": "B2 item 2, the menu tier",
-    "05-sidebars-themes:.md-table-block.is-full=2400": "B2 item 3, table full view",
     "05-sidebars-themes:.doc-complete-list=1200": "B2 item 2, the menu tier",
     "05-sidebars-themes:.doc-suggest-menu=1210": "B2 item 2, the menu tier",
     "07-whiteboard-misc:.command-palette-overlay, .finder-overlay=2000": "B2 item 2, the palette tier",
@@ -1046,7 +1042,6 @@ B2_PENDING = {
     "07-whiteboard-misc:.help-popover=2500": "B2 item 2, the menu tier",
     "07-whiteboard-misc:#toast-box=2700": "B2 item 1, deleted with the desktop rule",
     "chord-guide-lazy:.chord-guide=3100": "B2 item 5",
-    "library-lazy:.wb-laser-layer=2000": "B2 item 4, sheet + 1",
 }
 
 
@@ -1137,10 +1132,10 @@ def test_no_new_literal_layer_in_script():
 #: (`--glass-shadow`) or `--shadow-lg`. Inset edges and spread-only rings are
 #: not elevation and are not counted. 19 when Brief 57 measured, 7 after the
 #: 13a shadow pass (the hairline and accent-glow tokens), 3 after the scroll-edge,
-#: tour-spot and reversed-hairline tokens. Left: `.lightbox img` (a dark scrim,
-#: `--shadow-lg` is near but not equal), the board's drawn glow and the laser dot
-#: (drawn content, not elevation); may only fall.
-DROP_SHADOWS_LEFT = 3
+#: tour-spot and reversed-hairline tokens, 2 once `.lightbox img` read
+#: `--shadow-lg` (L-ui-modernisation-228). Left: the board's drawn glow and the
+#: laser dot (drawn content, not elevation); may only fall.
+DROP_SHADOWS_LEFT = 2
 _SHADOW_LEN = r"(?:-?\d*\.?\d+(?:px|rem|em)?|var\(--[\w-]+\)|calc\((?:[^()]|\([^()]*\))*\))"
 
 
