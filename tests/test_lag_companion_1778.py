@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._js_scope import unwrapped
 from tests._css_paths import css08_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -85,7 +86,7 @@ def test_quick_access_builds_only_the_tiles_it_draws() -> None:
     assert fn.index("if (only && !only.has(key)) continue;") < fn.index("paletteRowParts(row, abouts)"), "the filter must come before the work it saves"
     current = _fn(js, "function quickAccessCurrent(")
     assert "quickCatalogue(new Set(" in current
-    assert "quickCatalogue()" in (JS / "quick-access.js").read_text(encoding="utf-8"), "the picker lists every row"
+    assert "quickCatalogue()" in unwrapped((JS / "quick-access.js").read_text(encoding="utf-8")), "the picker lists every row"
 
 
 def test_a_placement_spends_at_most_a_hundred_milliseconds_and_180_hit_tests() -> None:

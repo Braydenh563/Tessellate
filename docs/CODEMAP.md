@@ -7694,15 +7694,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `quickAccessCommit` | frontend/js/quick-access.js:29 |
-| `quickAccessEdit` | frontend/js/quick-access.js:119 |
-| `quickAccessLeave` | frontend/js/quick-access.js:21 |
-| `quickAccessManage` | frontend/js/quick-access.js:188 |
-| `quickAccessMoved` | frontend/js/quick-access.js:166 |
-| `quickAccessPickTint` | frontend/js/quick-access.js:80 |
-| `quickAccessReslotted` | frontend/js/quick-access.js:179 |
-| `quickAccessTile` | frontend/js/quick-access.js:36 |
-| `saveQuickTint` | frontend/js/quick-access.js:472 |
+| `quickAccessCommit` | frontend/js/quick-access.js:30 |
+| `quickAccessEdit` | frontend/js/quick-access.js:120 |
+| `quickAccessLeave` | frontend/js/quick-access.js:22 |
+| `quickAccessManage` | frontend/js/quick-access.js:189 |
+| `quickAccessMoved` | frontend/js/quick-access.js:167 |
+| `quickAccessPickTint` | frontend/js/quick-access.js:81 |
+| `quickAccessReslotted` | frontend/js/quick-access.js:180 |
+| `quickAccessTile` | frontend/js/quick-access.js:37 |
+| `saveQuickTint` | frontend/js/quick-access.js:473 |
 
 ### frontend/js/quick-note.js (36)
 
