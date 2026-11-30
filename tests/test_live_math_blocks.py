@@ -50,6 +50,6 @@ def test_a_multi_line_formula_is_drawn_over_its_first_line_and_folds_the_rest() 
     cm = _read("documents-cm.js")
     assert "mdMathBlockFrom(blockLines, at)" in cm
     assert 'class: "cm-md-math-fold"' in cm
-    assert '".cm-md-math-fold": { display: "none" }' in _read("documents-cm-theme.js")
+    assert '".cm-md-math-fold": { display: "none" }' in _read("documents-cm-theme-rules.js")
     # the one-line rule still says why a replace may not span lines
     assert "[^$\\n]{1,400}" in cm
