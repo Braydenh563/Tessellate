@@ -72,7 +72,7 @@ async function createNote(env, text) {
 //: Open the row's "More actions" menu and press the item whose text contains `label`.
 async function rowMenu(env, id, label, group = null) {
   await openRow(env, id);
-  await actionsOf(env, id).locator('button[aria-label="More actions"]').first().click();
+  await actionsOf(env, id).locator('button[aria-label^="More actions"]').first().click();
   await env.wait(250);
   if (group) {
     await env.page.locator('[role="menuitem"]:visible', { hasText: new RegExp(`^\\s*${group}\\s*›?\\s*$`) }).first().click();
@@ -100,7 +100,7 @@ async function openRow(env, id) {
   }
   const li = env.page.locator(rowSel(id));
   await li.scrollIntoViewIfNeeded();
-  if (!(await li.locator('button[aria-label="More actions"]').first().isVisible().catch(() => false))) {
+  if (!(await li.locator('button[aria-label^="More actions"]').first().isVisible().catch(() => false))) {
     await li.locator('.entry-content').first().click({ position: { x: 20, y: 8 } });
     await env.wait(500);
   }
@@ -118,7 +118,7 @@ flows.note = async (env) => {
   await env.overflow('list with the new note');
   env.at('open the row and press Edit');
   await openRow(env, made.id);
-  await actionsOf(env, made.id).locator('button[aria-label="Edit this entry"]').first().click();
+  await actionsOf(env, made.id).locator('button[aria-label^="Edit this entry"]').first().click();
   await env.wait(800);
   await env.overflow('edit form');
   env.at('type into the edit form');
@@ -188,7 +188,7 @@ flows.private = async (env) => {
   const made = await fixtureNote(env, `Private flow ${env.STAMP}${env.width}${env.theme} secret text`);
   await showNotesList(env);
   env.at('Make private');
-  await rowMenu(env, made.id, 'Make private');
+  await rowMenu(env, made.id, 'Make private', 'Share and export');
   await confirmYes(env);
   await env.wait(800);
   let now = await env.js(async (id) => (await apiJson(`/entries/${id}`)).is_private, made.id);
@@ -198,7 +198,7 @@ flows.private = async (env) => {
   if (!chip) throw new Error('the row has no private chip');
   await env.overflow('a private row');
   env.at('Make readable');
-  await rowMenu(env, made.id, 'Make readable');
+  await rowMenu(env, made.id, 'Make readable', 'Share and export');
   await env.wait(900);
   now = await env.js(async (id) => (await apiJson(`/entries/${id}`)).is_private, made.id);
   if (now) throw new Error('note is still private after Make readable');

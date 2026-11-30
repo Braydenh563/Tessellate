@@ -11,6 +11,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Docs: the Fable whole-app review is parked in BACKLOG until the owner names it again (L-general-31).
 - Docs: ROADMAP.md's three old open-looking queues moved to HISTORY with a pointer, and the README describes ROADMAP as the direction and plan index (L-general-30).
 - Docs: the two placed INBOX items (1779 and 904) moved to HISTORY, so INBOX lists no open items (L-general-28).
+- Library: kind chips that had items (Notes, Bin, Everything) were hidden, because `classList.toggle("is-empty", undefined)` flips the class on; the force is now a boolean (deepflows.js note flow; the flows also follow the named Edit and More buttons and the Share and export group).
 - Library: the Documents list loads again; it asked `/documents?limit=` with a function's source (a 422) and then called a helper it no longer had, so it stayed empty since 2026-11-22 (deepflows.js).
 - Reminders: a reminder that names a person or topic your notes know offers Brief on its fire-time toast, a sheet of the last five notes about them (`GET /reminders/{id}/brief`; L-general-11).
 - Documents: `docLivePlugin` split into `docLiveBuild`, `docLivePatchRegion` and `docLiveMousedown` (375 lines down to 127; L-documents-121), behaviour unchanged
