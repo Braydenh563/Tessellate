@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- Companion: after a reload on another tab, a companion on the window bar goes to the spot you kept on the tab you open (it stayed on the bar 2 times in 3 on Notes).
 - Command palette: Settings panes Search and index, What it learned and Web search now have their own rows (the pane list and the palette were two lists; a test keeps them equal).
 - Graph sweep: "similarity off" is skipped, with the reason, when turning similarity on derived no similarity edge (nothing to take away); graphlabels.js reports the notes in view.
 - Notes: a meta chip that wraps to the start of a line keeps its first letters in an expanded row (768x1024: the refs chip was cut 4px by its hover bleed).

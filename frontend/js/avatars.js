@@ -8071,6 +8071,12 @@
     //: that its perch is clear (companion dive 1107: New note covered 6.1 s, Attach 7 s on a phone).
     if ((nmb.perch === "bar" || nmb.perch === "hang") && !nmb.away) {
       nmb.tab = tab;
+      //: Unless this tab has a spot of yours kept for it (L-general-76: after a reload it stayed on the
+      //: dashboard's bar and Notes' kept perch was never taken, 2 runs of 3 at 1280x720): it goes there.
+      if (nameMarkBuddySpots()[tab]) {
+        nameMarkBuddyQueuePlace();
+        return;
+      }
       nameMarkBuddyFollow();
       clearTimeout(nmbFollow.recheck);
       nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, 900);
