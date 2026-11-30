@@ -36,3 +36,8 @@ with its owner named in the entry.
 ## Open items
 
 
+
+### 2026-11-30 ~14:00Z: owner report, Windows desktop, build 0.7.0, dark theme
+
+1. Companion cut (rows L-ui-modernisation-253, 254, 255; the brief called them 209 to 211), three bottom-left crops: a dark band about 30px tall (#1a1a1a-ish on a #262626-ish page) runs full width directly above the bottom status row with the jobs chip "1 run"; Atlas sits on the band and her lower half is hidden behind it. Shot 1: perch frame (blue ring, ~190px), band cuts ring and body at one line, purple swish at top. Shot 2: full-body pose, white orbit swirls, legs and lower swirls cut. Shot 3: no frame, only head and swish above the band. A small pink circle sits ~90px above (maybe 254's pink patch).
+2. Lag lines: "input 1528ms on dashboard: pointerout on button#dash-find", "input 1136ms pointerout on div.dock.dash-dock", "frame 1474ms on dashboard: atlas-life.js step 29ms; atlas-motion.js atlasRigLook 22ms (forced layout 21ms)", "frame 229ms avatars.js release 87ms (forced layout 77ms)" after pointerup on button.nm-buddy-face, "frame 277ms on graph: settings-models.js onload 15ms" opening Settings.

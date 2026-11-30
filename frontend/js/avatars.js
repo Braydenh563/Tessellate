@@ -5536,6 +5536,9 @@
   //: at the top of it (the Notes sub-tabs, the chat's toolbar), measured
   //: where that bar sticks. Only the panel's own ancestors' earlier siblings
   //: are looked at, so this stays a few dozen reads, once per perch.
+  //: Widest empty strip above the bottom bar treated as part of it: more than
+  //: Timeline's measured 45px, less than a composer or dock.
+  const NMB_STRIP_PX = 48;
   function nameMarkBuddyBand(scroller, el = null) {
     const { top, bottom } = nameMarkBuddyLedges();
     let lo = top ? top.bottom : 0;
@@ -5544,6 +5547,11 @@
     if (box && box.height) {
       lo = Math.max(lo, box.top);
       hi = Math.min(hi, box.bottom);
+      //: An empty strip between the area and the bottom bar (Timeline 45px,
+      //: Notes and Library 15px at 1280x800) hides nothing, so the cut is the
+      //: bar's top: cut at the area, the owner saw a dark band above the bar
+      //: hide the companion's lower half (L-ui-modernisation-253).
+      if (bottom && bottom.top - box.bottom >= 0 && bottom.top - box.bottom <= NMB_STRIP_PX) hi = bottom.top;
     }
     const mine = el ? nmb.place.rect(el) : undefined;
     for (let node = el; mine && node && node !== scroller && node !== document.body; node = node.parentElement) {
