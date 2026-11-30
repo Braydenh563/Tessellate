@@ -168,7 +168,7 @@ ALLOWED: dict[str, list[tuple[str, str]]] = {
             "matched to become a Markdown item; never drawn",
         ),
     ],
-    "frontend/js/reply-kit.js": [
+    "frontend/js/reply-calc-tex.js": [
         ('const slot = "\\u25a1"', "an empty slot in the calculator's typeset sum, drawn by the math renderer, not the UI (INBOX 1579)"),
     ],
     "frontend/index.html": [

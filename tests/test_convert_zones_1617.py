@@ -11,12 +11,12 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from tests._app_js import with_pieces
+from tests._app_js import frontend_text, with_pieces
 
 from tessellate.ai import utilities
 
 ROOT = Path(__file__).resolve().parents[1]
-KIT = (ROOT / "frontend/js/reply-kit.js").read_text(encoding="utf-8")
+KIT = frontend_text("reply-kit.js")
 DASH = with_pieces("dashboard.js")
 PANES = (ROOT / "frontend/js/settings-panes.js").read_text(encoding="utf-8")
 

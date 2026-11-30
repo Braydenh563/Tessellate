@@ -99,7 +99,6 @@
  "prefs.js::raf": 1,
  "quick-access.js::raf": 1,
  "quick-note.js::mutation-observer": 1,
- "reply-kit.js::raf": 4,
  "router-overlays.js::mutation-observer": 1,
  "settings-controls.js::raf": 1,
  "settings-find.js::mutation-observer": 1,
@@ -166,5 +165,6 @@
  "answer-kit.js::interval": 1,
  "answer-kit.js::raf": 2,
  "answer-kit.js::mutation-observer": 1,
- "chat-turn.js::raf": 1
+ "chat-turn.js::raf": 1,
+ "reply-kit.js::raf": 4
 }

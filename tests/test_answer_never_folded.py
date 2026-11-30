@@ -108,7 +108,7 @@ def test_a_model_written_answer_is_never_folded():
     own long paragraph into a collapsed card. It runs on a composed reply
     only; every surface passes `composed` (Chat, Ask, the popup agent, the
     Guide)."""
-    kit = _js_scope.unwrapped((JS / "reply-kit.js").read_text(encoding="utf-8"))
+    kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
     assert "if (opts.composed) for (const answer of list) replyFoldLong(answer);" in kit
     for name in ("ask-compose.js", "chat-turn.js", "palette.js", "help-chat.js"):
         source = frontend_text(name)

@@ -7337,7 +7337,7 @@ def test_a_cards_one_action_sits_left_with_an_icon_and_a_dialogs_primary_stays_f
     assert "align-self: flex-start" in _rule_exact(forms, ".dash-body>button")
     dash = frontend_text("dashboard.js")
     assert dash.count('smallButton("ph:sparkle Generate this week\'s digest"') == 2
-    kit = _js_scope.unwrapped((ROOT / "frontend" / "js" / "reply-kit.js").read_text(encoding="utf-8"))
+    kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
     assert 'smallButton("ph:function Insert as equation"' in kit
     assert 'insert.classList.add("primary")' in kit and "false);\n  insert.classList.add" in kit
 

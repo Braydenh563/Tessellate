@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9341, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 516.
+Counts: frontend functions 9341, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 518.
 
 ## Frontend functions (9341)
 
@@ -8117,52 +8117,57 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `triageRowText` | frontend/js/reminder-triage.js:60 |
 | `unbinReminder` | frontend/js/reminder-triage.js:76 |
 
-### frontend/js/reply-kit.js (42)
+### frontend/js/reply-calc-panes.js (5)
 
 | Name | File:line |
 |---|---|
-| `calcFigure` | frontend/js/reply-kit.js:1019 |
-| `openCalculator` | frontend/js/reply-kit.js:430 |
-| `renderRelatedElsewhere` | frontend/js/reply-kit.js:69 |
-| `renderReplyPanel` | frontend/js/reply-kit.js:24 |
-| `renderToolsUnsupportedNotice` | frontend/js/reply-kit.js:1757 |
-| `replyByHelpPanel` | frontend/js/reply-kit.js:1808 |
-| `replyByHover` | frontend/js/reply-kit.js:1829 |
-| `replyByline` | frontend/js/reply-kit.js:1861 |
-| `replyBylineFacts` | frontend/js/reply-kit.js:1786 |
-| `replyCalcActions` | frontend/js/reply-kit.js:583 |
-| `replyCalcBuild` | frontend/js/reply-kit.js:458 |
-| `replyCalcConvertPane` | frontend/js/reply-kit.js:1469 |
-| `replyCalcEquation` | frontend/js/reply-kit.js:1224 |
-| `replyCalcHistory` | frontend/js/reply-kit.js:1360 |
-| `replyCalcKeypad` | frontend/js/reply-kit.js:1313 |
-| `replyCalcPanel` | frontend/js/reply-kit.js:405 |
-| `replyCalcResult` | frontend/js/reply-kit.js:988 |
-| `replyCalcShow` | frontend/js/reply-kit.js:1029 |
-| `replyCalcWork` | frontend/js/reply-kit.js:419 |
-| `replyCalcWorkPane` | frontend/js/reply-kit.js:1054 |
-| `replyCompare` | frontend/js/reply-kit.js:174 |
-| `replyDrawAll` | frontend/js/reply-kit.js:35 |
-| `replyFillMeters` | frontend/js/reply-kit.js:194 |
-| `replyFinish` | frontend/js/reply-kit.js:1590 |
-| `replyFoldLong` | frontend/js/reply-kit.js:1944 |
-| `replyGist` | frontend/js/reply-kit.js:1939 |
-| `replyMeter` | frontend/js/reply-kit.js:161 |
-| `replyMonthName` | frontend/js/reply-kit.js:202 |
-| `replyNoteCard` | frontend/js/reply-kit.js:2037 |
-| `replyNoteEntry` | frontend/js/reply-kit.js:1986 |
-| `replyNoteId` | frontend/js/reply-kit.js:1981 |
-| `replyNotePreviews` | frontend/js/reply-kit.js:1990 |
-| `replyPanelShell` | frontend/js/reply-kit.js:45 |
-| `replyPeekLink` | frontend/js/reply-kit.js:2009 |
-| `replyRecordCards` | frontend/js/reply-kit.js:1639 |
-| `replyReveal` | frontend/js/reply-kit.js:1907 |
-| `replyRevealWanted` | frontend/js/reply-kit.js:1902 |
-| `replySpark` | frontend/js/reply-kit.js:137 |
-| `replyStatCard` | frontend/js/reply-kit.js:105 |
-| `replyStatCards` | frontend/js/reply-kit.js:207 |
-| `replyStatsPanel` | frontend/js/reply-kit.js:262 |
-| `replyTimelinePanel` | frontend/js/reply-kit.js:296 |
+| `replyCalcConvertPane` | frontend/js/reply-calc-panes.js:421 |
+| `replyCalcEquation` | frontend/js/reply-calc-panes.js:176 |
+| `replyCalcHistory` | frontend/js/reply-calc-panes.js:312 |
+| `replyCalcKeypad` | frontend/js/reply-calc-panes.js:265 |
+| `replyCalcWorkPane` | frontend/js/reply-calc-panes.js:6 |
+
+### frontend/js/reply-kit.js (37)
+
+| Name | File:line |
+|---|---|
+| `calcFigure` | frontend/js/reply-kit.js:709 |
+| `openCalculator` | frontend/js/reply-kit.js:433 |
+| `renderRelatedElsewhere` | frontend/js/reply-kit.js:72 |
+| `renderReplyPanel` | frontend/js/reply-kit.js:27 |
+| `renderToolsUnsupportedNotice` | frontend/js/reply-kit.js:916 |
+| `replyByHelpPanel` | frontend/js/reply-kit.js:967 |
+| `replyByHover` | frontend/js/reply-kit.js:988 |
+| `replyByline` | frontend/js/reply-kit.js:1020 |
+| `replyBylineFacts` | frontend/js/reply-kit.js:945 |
+| `replyCalcActions` | frontend/js/reply-kit.js:586 |
+| `replyCalcBuild` | frontend/js/reply-kit.js:461 |
+| `replyCalcPanel` | frontend/js/reply-kit.js:408 |
+| `replyCalcResult` | frontend/js/reply-kit.js:678 |
+| `replyCalcShow` | frontend/js/reply-kit.js:719 |
+| `replyCalcWork` | frontend/js/reply-kit.js:422 |
+| `replyCompare` | frontend/js/reply-kit.js:177 |
+| `replyDrawAll` | frontend/js/reply-kit.js:38 |
+| `replyFillMeters` | frontend/js/reply-kit.js:197 |
+| `replyFinish` | frontend/js/reply-kit.js:749 |
+| `replyFoldLong` | frontend/js/reply-kit.js:1103 |
+| `replyGist` | frontend/js/reply-kit.js:1098 |
+| `replyMeter` | frontend/js/reply-kit.js:164 |
+| `replyMonthName` | frontend/js/reply-kit.js:205 |
+| `replyNoteCard` | frontend/js/reply-kit.js:1196 |
+| `replyNoteEntry` | frontend/js/reply-kit.js:1145 |
+| `replyNoteId` | frontend/js/reply-kit.js:1140 |
+| `replyNotePreviews` | frontend/js/reply-kit.js:1149 |
+| `replyPanelShell` | frontend/js/reply-kit.js:48 |
+| `replyPeekLink` | frontend/js/reply-kit.js:1168 |
+| `replyRecordCards` | frontend/js/reply-kit.js:798 |
+| `replyReveal` | frontend/js/reply-kit.js:1066 |
+| `replyRevealWanted` | frontend/js/reply-kit.js:1061 |
+| `replySpark` | frontend/js/reply-kit.js:140 |
+| `replyStatCard` | frontend/js/reply-kit.js:108 |
+| `replyStatCards` | frontend/js/reply-kit.js:210 |
+| `replyStatsPanel` | frontend/js/reply-kit.js:265 |
+| `replyTimelinePanel` | frontend/js/reply-kit.js:299 |
 
 ### frontend/js/reveal-targets.js (23)
 

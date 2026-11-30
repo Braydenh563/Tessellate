@@ -38,6 +38,6 @@ def test_chat_stop_holds_the_queue_and_the_list_has_edit_and_remove():
     #: answer and KEEPS the queue; nothing auto-sends. Both handlers (the button and Escape) hold.
     wiring = _read("wiring.js")
     assert wiring.count("chatQueue.held = true;\n    chatController") == 2 and "chatQueue.held = false;\n    chatController" not in wiring
-    kit = _read("reply-kit.js")
+    kit = frontend_text("reply-kit.js")
     paint = kit[kit.index("composerQueue.paint = (q) => {"):]
     assert "Edit: back into the box" in paint and "Remove from the queue" in paint
