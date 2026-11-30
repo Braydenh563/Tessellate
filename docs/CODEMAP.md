@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 464.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 465.
 
 ## Frontend functions (9328)
 
@@ -6680,6 +6680,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wireRow` | frontend/js/library-links.js:399 |
 | `withLook` | frontend/js/library-links.js:24 |
 
+### frontend/js/library-ocr-edit.js (14)
+
+| Name | File:line |
+|---|---|
+| `analyseMediaRow` | frontend/js/library-ocr-edit.js:698 |
+| `mediaHasBeenRead` | frontend/js/library-ocr-edit.js:726 |
+| `mediaReading` | frontend/js/library-ocr-edit.js:722 |
+| `mediaReadingBadge` | frontend/js/library-ocr-edit.js:734 |
+| `mediaReadingSummary` | frontend/js/library-ocr-edit.js:763 |
+| `ocrBase` | frontend/js/library-ocr-edit.js:613 |
+| `ocrBinField` | frontend/js/library-ocr-edit.js:673 |
+| `ocrBinPage` | frontend/js/library-ocr-edit.js:668 |
+| `ocrCleanLoops` | frontend/js/library-ocr-edit.js:681 |
+| `ocrFieldText` | frontend/js/library-ocr-edit.js:628 |
+| `ocrOfferBinUndo` | frontend/js/library-ocr-edit.js:652 |
+| `ocrOfferTextUndo` | frontend/js/library-ocr-edit.js:646 |
+| `ocrRepaintReading` | frontend/js/library-ocr-edit.js:617 |
+| `ocrTextWriter` | frontend/js/library-ocr-edit.js:637 |
+
 ### frontend/js/library-ocr-pages.js (17)
 
 | Name | File:line |
@@ -6880,38 +6899,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderSkillsDashboard` | frontend/js/library-skills-docs.js:108 |
 | `seedLibraryDocsAll` | frontend/js/library-skills-docs.js:601 |
 
-### frontend/js/library.js (28)
+### frontend/js/library.js (14)
 
 | Name | File:line |
 |---|---|
-| `analyseMediaRow` | frontend/js/library.js:695 |
-| `buildFileReadingSummary` | frontend/js/library.js:853 |
-| `bulkDeleteLibraryMedia` | frontend/js/library.js:1024 |
-| `clearLibraryMediaSelection` | frontend/js/library.js:1018 |
-| `filterLibraryImagesGallery` | frontend/js/library.js:1282 |
-| `libraryImageOrigin` | frontend/js/library.js:1215 |
-| `libraryLightboxItems` | frontend/js/library.js:797 |
-| `libraryMediaBinItem` | frontend/js/library.js:993 |
-| `libraryMediaRepaint` | frontend/js/library.js:998 |
-| `libraryMediaSort` | frontend/js/library.js:1172 |
-| `mediaHasBeenRead` | frontend/js/library.js:723 |
-| `mediaReading` | frontend/js/library.js:719 |
-| `mediaReadingBadge` | frontend/js/library.js:731 |
-| `mediaReadingSummary` | frontend/js/library.js:760 |
-| `mediaRowDeleteEndpoint` | frontend/js/library.js:986 |
-| `mediaRowKey` | frontend/js/library.js:979 |
-| `ocrBase` | frontend/js/library.js:610 |
-| `ocrBinField` | frontend/js/library.js:670 |
-| `ocrBinPage` | frontend/js/library.js:665 |
-| `ocrCleanLoops` | frontend/js/library.js:678 |
-| `ocrFieldText` | frontend/js/library.js:625 |
-| `ocrOfferBinUndo` | frontend/js/library.js:649 |
-| `ocrOfferTextUndo` | frontend/js/library.js:643 |
-| `ocrRepaintReading` | frontend/js/library.js:614 |
-| `ocrTextWriter` | frontend/js/library.js:634 |
-| `renderLibraryImageOrigins` | frontend/js/library.js:1233 |
-| `renderLibraryImagesGallery` | frontend/js/library.js:1061 |
-| `syncLibraryMediaSelectbar` | frontend/js/library.js:1003 |
+| `buildFileReadingSummary` | frontend/js/library.js:64 |
+| `bulkDeleteLibraryMedia` | frontend/js/library.js:235 |
+| `clearLibraryMediaSelection` | frontend/js/library.js:229 |
+| `filterLibraryImagesGallery` | frontend/js/library.js:493 |
+| `libraryImageOrigin` | frontend/js/library.js:426 |
+| `libraryLightboxItems` | frontend/js/library.js:8 |
+| `libraryMediaBinItem` | frontend/js/library.js:204 |
+| `libraryMediaRepaint` | frontend/js/library.js:209 |
+| `libraryMediaSort` | frontend/js/library.js:383 |
+| `mediaRowDeleteEndpoint` | frontend/js/library.js:197 |
+| `mediaRowKey` | frontend/js/library.js:190 |
+| `renderLibraryImageOrigins` | frontend/js/library.js:444 |
+| `renderLibraryImagesGallery` | frontend/js/library.js:272 |
+| `syncLibraryMediaSelectbar` | frontend/js/library.js:214 |
 
 ### frontend/js/lightbox-actions.js (3)
 
