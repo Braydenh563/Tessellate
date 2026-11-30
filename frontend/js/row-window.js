@@ -186,6 +186,22 @@
       const step = up ? "previousElementSibling" : "nextElementSibling";
       for (let el = target[step]; el?.classList.contains("row-shell") && !runs.has(el) && run.length < ROW_WINDOW_BATCH; el = el[step]) run.push(el);
       for (const shell of run) fill(shell);
+      return run.length;
+    }
+    //: **One batch a frame** (N4, L-world-class-844): a fast wheel brings several shells near in one
+    //: callback, and building them all there made one long frame (about 17 ms a batch of six at 4x CPU).
+    //: The first batch is built at once; the rest wait one frame each (`afterFrames`, the app's one frame wait).
+    const pending = [];
+    let frame = false;
+    function drain() {
+      frame = false;
+      let left = ROW_WINDOW_BATCH;
+      while (pending.length && left > 0) {
+        const [target, up] = pending.shift();
+        if (!target.parentElement || !target.classList.contains("row-shell") || runs.has(target)) continue;
+        left -= fillRun(target, up);
+      }
+      if (pending.length && !off) { frame = true; afterFrames(drain, 1); }
     }
     function settle() {
       if (off) return;
@@ -220,8 +236,9 @@
         if (!target.classList.contains("row-shell")) {
           if (boundingClientRect.height) o.heights.set(o.keyOf(at.items[at.i]), boundingClientRect.height);
         } else if (isIntersecting && runs.has(target)) open(target);
-        else if (isIntersecting) fillRun(target, rootBounds && boundingClientRect.top < rootBounds.top);
+        else if (isIntersecting) pending.push([target, Boolean(rootBounds && boundingClientRect.top < rootBounds.top)]);
       }
+      if (pending.length && !frame) drain();
       clearTimeout(timer);
       timer = setTimeout(settle, 300);
     }, { root, rootMargin: ROW_WINDOW_MARGIN });
@@ -251,6 +268,7 @@
     const observed = (el) => (observer.observe(el), el);
     function stop() {
       off = true;
+      pending.length = 0;
       observer.disconnect();
       clearTimeout(timer);
       runs.clear();

@@ -47,6 +47,8 @@ const innerHeight = 800;
 const timers = [];
 const setTimeout = (fn) => { timers.push(fn); return timers.length; };
 const clearTimeout = () => {};
+const frames = [];
+const afterFrames = (fn) => { frames.push(fn); };
 let io = null;
 class IntersectionObserver {
   constructor(cb, opts) { this.cb = cb; this.opts = opts; this.seen = new Set(); io = this; }
@@ -114,6 +116,24 @@ process.stdout.write(JSON.stringify({
 """)
     # 0 and 1 from the start, 50..55 reading downwards, 75..80 reading upwards.
     assert out["built"] == [0, 1, 50, 51, 52, 53, 54, 55, 75, 76, 77, 78, 79, 80]
+
+
+def test_one_frame_builds_one_batch_and_the_rest_wait_for_the_next_frames():
+    """N4 (L-world-class-844): a fast wheel brings several shells near in one callback; building them
+    all there was one long frame (about 17 ms a batch of six at 4x CPU). One batch now, one per frame after."""
+    out = _run("""
+const { items, list, win } = make(100);
+win.add(list, items, (item, i) => i < 2);
+const seen = [20, 40, 60].map((n) => ({ target: list.kids[n], isIntersecting: true, boundingClientRect: { top: 500, height: 50 }, rootBounds: { top: 0 } }));
+io.cb(seen);
+const now = built.length - 2;
+const perFrame = [];
+while (frames.length) { const before = built.length; frames.shift()(); perFrame.push(built.length - before); }
+process.stdout.write(JSON.stringify({ now, perFrame, total: built.length - 2 }));
+""")
+    assert out["now"] == 6, "one batch in the callback itself"
+    assert out["perFrame"] == [6, 6], "each later frame builds one batch"
+    assert out["total"] == 18
 
 
 def test_a_row_far_from_the_window_is_hollowed_once_the_scroll_settles_and_keeps_its_height():
