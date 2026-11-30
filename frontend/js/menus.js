@@ -529,6 +529,16 @@ function fitActionMenuInWindow(menu, opener) {
   }
 }
 
+//: Re-place an open menu whose rows changed height (a group folded open, a
+//: search narrowed the list), so it keeps inside the window as it grows.
+function refitOpenMenu(menu) {
+  const opener = menu._openedBy;
+  if (!opener || menu.classList.contains("hidden")) return;
+  if (menu._placeEscaped && menu.classList.contains("action-menu-escaped")) menu._placeEscaped();
+  else if (menu._escapedHome) placeEscapedMenu(menu, opener);
+  else fitActionMenuInWindow(menu, opener);
+}
+
 function openActionMenu(menu, opener) {
   closeActionMenus(); // only one open at a time
   window._menuOpenedAt = performance.now();
@@ -564,6 +574,7 @@ function openActionMenu(menu, opener) {
     const match = Math.min(Math.round(opener.getBoundingClientRect().width), 384);
     if (match > 200) menu.style.minWidth = `${match}px`;
   }
+  menu._openedBy = opener;
   menu.classList.remove("hidden", "action-menu-flip");
   opener.setAttribute("aria-expanded", "true");
   // Whichever ancestor is the stacking context this menu is trapped in. On a
@@ -703,6 +714,23 @@ function placeEscapedMenu(menu, opener) {
   menu.style.visibility = "hidden";
   menu.style.left = "0px";
   menu.style.top = "0px";
+  //: **A menu never outgrows the window it is placed in.** The CSS caps are
+  //: per menu family and some compute to none once escaped, so a model picker
+  //: with Hugging Face and Ollama groups opened past the foot of a 600px
+  //: window (the owner, desktop). The cap is re-measured from the natural
+  //: height on every placement, because a picker grows when a group opens.
+  menu.style.maxHeight = "";
+  menu._fitCap = false;
+  //: Placed by `top` below; a flip class left from the open (which pins
+  //: `bottom` too) collapsed the box to its padding on a re-place.
+  menu.classList.remove("action-menu-flip");
+  const bar = document.getElementById("status-bar")?.getBoundingClientRect();
+  const foot = bar && bar.height && bar.top < window.innerHeight ? bar.top : window.innerHeight;
+  const room = Math.floor(foot - margin * 2);
+  if (menu.getBoundingClientRect().height > room) {
+    menu.style.maxHeight = `${room}px`;
+    menu._fitCap = true;
+  }
   const box = menu.getBoundingClientRect();
   let left = anchor.right - box.width;
   let top = anchor.bottom + 4;
@@ -727,7 +755,7 @@ function placeEscapedMenu(menu, opener) {
   if (plan.cap !== null) menu.style.maxHeight = `${plan.cap}px`;
   const height = plan.cap ?? box.height;
   if (plan.up) top = anchor.top - 4 - height;
-  top = Math.max(margin, Math.min(top, window.innerHeight - margin - height));
+  top = Math.max(margin, Math.min(top, foot - margin - height));
   menu.style.left = `${Math.round(left)}px`;
   menu.style.top = `${Math.round(top)}px`;
   menu.style.visibility = "";

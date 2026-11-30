@@ -1,4 +1,4 @@
-"""Selection ticks on a coarse pointer: a 44px target, a half-size drawn box (L-ui-modernisation-214).
+"""Source text: the suite cannot see layout, so this holds the rule's shape; the numbers are the sweep. Selection ticks on a coarse pointer: a 44px target, a half-size drawn box (L-ui-modernisation-214).
 
 Measured at 390px with a coarse pointer (a reminder row's tick): the input is 44x44 with a transparent
 border and ground and no shadow, and its `::before` draws a 22x22 box. The suite cannot see layout, so

@@ -1,4 +1,4 @@
-"""A big rig move leaves rest on a ramp (companionblend.js, the stretch cut).
+"""Source text: the ramp constant and its call site live in a browser script; this holds their shape, the 2px frame figure is the sweep. A big rig move leaves rest on a ramp (companionblend.js, the stretch cut).
 
 An arm held at 158 degrees went from still to the 200 a second cap inside one 4 ms step: 2px of the drawn arm in a
 frame at the cut, against 0.7 while the act ran. A jump over 40 degrees now lifts the cap from the joint's own speed

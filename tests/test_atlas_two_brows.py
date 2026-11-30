@@ -1,4 +1,4 @@
-"""Atlas draws exactly two brows (the owner counted three).
+"""Source text: the brow geometry is drawn by browser script, so the count is pinned from its source; the drawn count is the sweep. Atlas draws exactly two brows (the owner counted three).
 
 Measured in the running app: one face layer holds two `.atl-brow-line` paths in every mood and ease, both
 looks, so a third stroke is not a brow. This pins that count at its source: the geometry lists two, and one
