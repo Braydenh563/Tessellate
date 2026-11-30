@@ -14,6 +14,8 @@ import io
 import wave
 from pathlib import Path
 
+from tessellate.core import sealed_files
+
 NEEDS_ADDON = "Trimming this recording needs the voice add-on's audio reader. Install it in Settings, Packages, then try again."
 
 
@@ -46,7 +48,7 @@ def _cut_wav(path: Path, start_ms: int, end_ms: int) -> bytes:
     import array
 
     try:
-        with wave.open(str(path)) as audio:
+        with sealed_files.open_reader(path) as fh, wave.open(fh) as audio:
             rate, width, channels = audio.getframerate(), audio.getsampwidth(), audio.getnchannels()
             if width != 2:
                 raise TrimError(NEEDS_ADDON)
@@ -74,7 +76,7 @@ def _cut_av(path: Path, start_ms: int, end_ms: int) -> bytes:
     chunks: list[bytes] = []
     rate = 0
     try:
-        with av.open(str(path), mode="r") as container:
+        with sealed_files.open_reader(path) as fh, av.open(fh, mode="r") as container:
             stream = container.streams.audio[0]
             rate = stream.rate or stream.codec_context.sample_rate
             resampler = av.AudioResampler(format="s16", layout="mono", rate=rate)
