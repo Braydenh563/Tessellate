@@ -949,6 +949,21 @@ function escapeAndCapMenu(menu, opener) {
 //
 // Call once, right after building a `kebabMenu()` wrap, for any menu
 // known to live inside a scrolling ancestor.
+//: A select's list is at least its trigger's width (escaped, CSS's 100%
+//: would be the viewport's), capped at the window. Not when a stacked
+//: Settings row (a phone) stretches the trigger to the pane: that width
+//: is the row's, not the field's, and the list sizes to its options
+//: (L-general-84: Filing style 264px for 106px of names). True for a select.
+function sizeEscapedSelect(menu, opener, anchor, margin) {
+  const isSelect = menu.classList.contains("select-menu");
+  menu.style.minWidth = "";
+  const row = isSelect ? opener.closest(".setting-row") : null;
+  if (isSelect && !(row && getComputedStyle(row).flexDirection === "column")) {
+    menu.style.minWidth = `${Math.min(anchor.width, innerWidth - 2 * margin)}px`;
+  }
+  return isSelect;
+}
+
 function wireEscapedActionMenu(wrap) {
   const menu = wrap.querySelector(".action-menu");
   const opener = wrap.querySelector("[aria-haspopup]");
@@ -1024,17 +1039,7 @@ function wireEscapedActionMenu(wrap) {
     //: `placeEscapedMenu`, which is the site a reader is more likely to reach
     //: first.
     menu.style.maxHeight = "none";
-    //: A select's list is at least its trigger's width (escaped, CSS's 100%
-    //: would be the viewport's), capped at the window. Not when a stacked
-    //: Settings row (a phone) stretches the trigger to the pane: that width
-    //: is the row's, not the field's, and the list sizes to its options
-    //: (L-general-84: Filing style 264px for 106px of names).
-    const isSelect = menu.classList.contains("select-menu");
-    menu.style.minWidth = "";
-    const row = isSelect ? opener.closest(".setting-row") : null;
-    if (isSelect && !(row && getComputedStyle(row).flexDirection === "column")) {
-      menu.style.minWidth = `${Math.min(anchor.width, innerWidth - 2 * margin)}px`;
-    }
+    const isSelect = sizeEscapedSelect(menu, opener, anchor, margin);
     const box = menu.getBoundingClientRect();
     //: A select's list is read down from the value it replaces, so it starts
     //: under the trigger's left edge when it fits (the same rule as

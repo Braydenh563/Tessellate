@@ -100,5 +100,9 @@ def test_a_stacked_settings_select_lists_at_its_options_width():
     value it names is written."""
     menus = (CSS_DIR.parent / "js" / "menus.js").read_text(encoding="utf-8")
     place = menus.split("function wireEscapedActionMenu", 1)[1].split("menu.style.left = `", 1)[0]
-    assert 'getComputedStyle(row).flexDirection === "column"' in place, "a stacked row drops the floor"
+    # The width rule is `sizeEscapedSelect`, a helper `place` calls (the
+    # function-size seed held place at 152 lines).
+    size = menus.split("function sizeEscapedSelect", 1)[1].split("\n}\n", 1)[0]
+    assert "sizeEscapedSelect(menu, opener, anchor, margin)" in place
+    assert 'getComputedStyle(row).flexDirection === "column"' in size, "a stacked row drops the floor"
     assert "anchor.left" in place, "the list starts under the field"
