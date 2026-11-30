@@ -202,16 +202,22 @@ def refine(lines: list[dict], say: Callable[[str], str]) -> list[dict]:
     the engine's numbers exactly and every phrase the dashboard links
     (CHAT_PLAN decision 53: the model proposes, the engine decides). A quote is
     never sent. A model that fails, or a line that does not pass, leaves the
-    engine's line; a taken one carries `engine_text` so the page can show both."""
+    engine's line; a taken one carries `engine_text` so the page can show both.
+
+    One failure ends it: the next call failed in a millisecond on the client's
+    down mark, or waited as long again on a model that had just not answered
+    (owner's log, 2026-11-30, INBOX 1848 b)."""
     out = []
+    failed = False
     for line in lines:
-        if line.get("kind") != "count" or not line.get("text"):
+        if failed or line.get("kind") != "count" or not line.get("text"):
             out.append(line)
             continue
         try:
             reply = " ".join((say(REFINE_PROMPT + line["text"]) or "").split())
         except Exception as exc:  # noqa: BLE001  # no model, a failed one: the engine's own line stands
-            logger.info("day digest: the model could not reword a line, the engine's line stands (%s)", type(exc).__name__)
+            logger.info("day digest: the model could not reword a line, the engine's lines stand (%s)", type(exc).__name__)
+            failed = True
             out.append(line)
             continue
         kept = bool(reply) and len(reply) <= REFINE_CHARS and _digits(reply) == _digits(line["text"]) and all(link.lower() in reply.lower() for link in line.get("links") or [])

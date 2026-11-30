@@ -58,7 +58,7 @@ const VIEWPORT = (() => {
 
 //: DROP_PROFILE=1 prints a drop's heaviest functions by self time (a diagnosis aid; off in CI).
 async function profiled(page, label, fn) {
-  const cdp = process.env.DROP_PROFILE ? await page.context().newCDPSession(page) : null;
+  const cdp = process.env.DROP_PROFILE || process.env.PICK_PROFILE ? await page.context().newCDPSession(page) : null;
   if (cdp) { await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 100 }); await cdp.send("Profiler.start"); }
   await fn();
   if (!cdp) return;
@@ -82,6 +82,15 @@ function check(label, ok, detail) {
 // with a branching factor of 5, which is the shape of a map somebody made on
 // purpose rather than a chain or a star.
 function outline(n) {
+  if (process.env.HALF) {
+    //: L-mindmap-21: two equal branches under one trunk, so a drag of one lifts half the board.
+    const side = (name, count) => {
+      const out = [`  - ${name}`];
+      for (let i = 1; i < count; i++) out.push(`    - ${name} ${i}`.replace(/^( +)/, (m) => " ".repeat(2 + 2 * (1 + (i > 5 ? 1 : 0) + (i > 30 ? 1 : 0) + (i > 155 ? 1 : 0)))));
+      return out;
+    };
+    return [`# Perf ${n}`, "- Trunk", ...side("Left", Math.floor((n - 1) / 2)), ...side("Right", n - 1 - Math.floor((n - 1) / 2))].join("\n");
+  }
   const lines = [`# Perf ${n}`];
   const depth = [0];
   lines.push(`- Trunk`);
@@ -96,7 +105,7 @@ function outline(n) {
     }
     const d = depth[parent] + 1;
     depth.push(d);
-    lines.push(`${"  ".repeat(d)}- Topic ${made}`);
+    lines.push(`${"  ".repeat(d)}- Topic ${made}${made % 7 === 3 ? " with a longer title that wraps onto a second and a third line of the box" : ""}`);
     made += 1;
     childrenOfParent += 1;
   }
@@ -142,6 +151,8 @@ const r1 = (x) => Math.round(x * 10) / 10;
   // budgets below are unchanged; only what is compared against them is.
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Performance.enable");
+  //: THROTTLE=4 slows the main thread by that factor, so a noisy box reads the same run to run (L-mindmap-20).
+  if (process.env.THROTTLE) await cdp.send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.THROTTLE) });
   const cpuNow = async () => {
     const { metrics } = await cdp.send("Performance.getMetrics");
     const get = (name) => (metrics.find((m) => m.name === name) || { value: 0 }).value;
@@ -378,6 +389,7 @@ const r1 = (x) => Math.round(x * 10) / 10;
     // leaf captures one member and would measure nothing this is about, and
     // the previous drag left whichever topic it grabbed 150px from where it
     // was, so a second gesture at the first one's coordinates grabs canvas.
+    if (process.env.HALF) await page.evaluate((h) => { window.__half = h; }, Math.floor(n / 2));
     const findBranch = () => page.evaluate(() => {
       const c = document.getElementById("whiteboard-container").getBoundingClientRect();
       const idx = wbMapIndex();
@@ -390,7 +402,7 @@ const r1 = (x) => Math.round(x * 10) / 10;
         if (!(cx > c.left + 60 && cx < c.right - 60 && cy > c.top + 60 && cy < c.bottom - 60)) continue;
         const id = Number(el.dataset.id);
         const size = wbMapSubtree(idx, id).length;
-        if (!best || size > best.size) best = { x: cx, y: cy, size, id };
+        if (!best || (window.__half ? Math.abs(size - window.__half) < Math.abs(best.size - window.__half) : size > best.size)) best = { x: cx, y: cy, size, id };
       }
       return best;
     });
@@ -405,7 +417,16 @@ const r1 = (x) => Math.round(x * 10) / 10;
       //: call `wbFrameMapOnOpen` makes, so both drags start from the view the
       //: open leaves and measure the same gesture.
       await page.evaluate(() => {
-        const root = wbMapIndex().roots[0];
+        const idx = wbMapIndex();
+        let root = idx.roots[0];
+        if (window.__half) {
+          let best = null;
+          for (const o of wbState.objects) {
+            const gap = Math.abs(wbMapSubtree(idx, o.id).length - window.__half);
+            if (o.kind === "topic" && (!best || gap < best.gap)) best = { gap, o };
+          }
+          if (best) root = best.o;
+        }
         if (root) wbCenterOn(wbItemBBox("object", root), { animate: false, minScale: 1 });
       });
       await page.waitForTimeout(200);
@@ -420,8 +441,9 @@ const r1 = (x) => Math.round(x * 10) / 10;
       await page.mouse.move(pt.x, pt.y);
       await page.mouse.down();
       for (let i = 1; i <= 25; i++) {
-        await page.mouse.move(pt.x + i * 6, pt.y + i * 3);
-        await stepDone();
+        if (i === 1 && process.env.PICK_PROFILE) await profiled(page, `pickup ${n}`, async () => { await page.mouse.move(pt.x + 6, pt.y + 3); await stepDone(); });
+        else await page.mouse.move(pt.x + i * 6, pt.y + i * 3);
+        if (!(i === 1 && process.env.PICK_PROFILE)) await stepDone();
       }
       await profiled(page, `branch ${n}`, async () => { await page.mouse.up(); await stepDone(); });
       const frames = stopFrames();
@@ -431,6 +453,10 @@ const r1 = (x) => Math.round(x * 10) / 10;
       return { frames, moved, size: pt.size };
     };
     const plain = await branchDrag();
+    // L-mindmap-20: the inside lines a drop leaves on its translate are drawn once the page is idle.
+    await page.waitForTimeout(2000);
+    const heldLeft = await page.evaluate(() => document.querySelectorAll(".wb-map-edge-group[transform]").length);
+    check(`${n}: no inside line is left on the drop's translate`, heldLeft === 0, `${heldLeft} left after 2s`);
     const links = process.env.LINKS === undefined ? 300 : Number(process.env.LINKS);
     const madeLinks = await page.evaluate(async (count) => {
       const topics = (wbState.objects || []).filter((o) => o.kind === "topic");
@@ -464,6 +490,28 @@ const r1 = (x) => Math.round(x * 10) / 10;
     check(`${n}: the board carries link sketches for the second drag`, madeLinks >= links,
       `${madeLinks} sketches`);
     const linked = await branchDrag();
+    // L-mindmap-28: a link a drag or drop redraws is the line a render draws.
+    const apart = await page.evaluate(async () => {
+      // A fetched state hands back the server's placeholder height, and a zoomed-in view culls most topics.
+      for (const o of wbState.objects) if (o.kind === "topic") o.height = 120;
+      d3.select(document.getElementById("whiteboard-container")).call(wbZoom.scaleTo, 1);
+      await new Promise((r) => setTimeout(r, 400));
+      renderWhiteboardNow();
+      const pick = () => new Map([...document.querySelectorAll(".sketch-group .sketch-path")].map((p) => [p.parentNode.dataset.id, p.getAttribute("d")]));
+      const drawn = pick();
+      wbClearMapNodeSizeCache();
+      for (const o of wbState.objects) if (o.kind === "topic") wbUpdateLinkedSketches(o.id);
+      const redrawn = pick();
+      let worst = 0, off = 0;
+      for (const [id, d] of drawn) {
+        if (redrawn.get(id) === d) continue;
+        off++;
+        const a = d.match(/-?\d+(\.\d+)?/g).map(Number), b = redrawn.get(id).match(/-?\d+(\.\d+)?/g).map(Number);
+        for (let i = 0; i < Math.min(a.length, b.length); i++) worst = Math.max(worst, Math.abs(a[i] - b[i]));
+      }
+      return { off, worst: Math.round(worst * 10) / 10, total: drawn.size, heights: [...new Set([...document.querySelectorAll('.wb-map-node')].map((e) => e.offsetHeight))].sort().join('/') };
+    });
+    check(`${n}: a redrawn link is the line a render draws`, apart.worst < 1, `${apart.off} of ${apart.total} differ, worst ${apart.worst} units, topic heights ${apart.heights}`);
     check(`${n}: both branch drags moved the branch they grabbed`,
       plain.moved > 50 && linked.moved > 50,
       `${plain.moved} board units without links, ${linked.moved} with, branches of ${plain.size} and ${linked.size}`);
