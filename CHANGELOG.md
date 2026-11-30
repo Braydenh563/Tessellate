@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Companion: the ten layouts a second at idle are traced to the lower-body morph's 100 ms tick, which runs on mains power by the Motion at rest setting; no change (L-general-61).
 - Licences: the misspelling table is confirmed as Wikipedia's list (4,048 entries) and kept in its own CC BY-SA 4.0 file, credited in THIRD_PARTY (L-general-25).
 - Health: the build stamp reads its start time through the app's clock seam, so the fixed-clock lint passes again.
 - Recordings: trimming a private recording reads it a frame at a time, with no plain copy written to the data folder's tmp (L-general-74).
