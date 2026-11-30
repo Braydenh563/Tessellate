@@ -194,7 +194,7 @@ EXPECTED = {
         'voiceLine("failed", "read the clipboard here", "paste into Capture instead")',
         '"There is no text on the clipboard to save."',
     ],
-    'settings.js': [
+    'settings-looks.js': [
         '"Give the look a name first."',
         '`You can keep ${MAX_CUSTOM_THEMES} saved looks: delete one first.`',
     ],
