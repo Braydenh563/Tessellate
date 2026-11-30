@@ -969,8 +969,10 @@ const QUICK_START = [
     icon: "ph:alarm",
     label: "Remind me",
     hint: "Say when, in plain words",
-    run: () => {
-      switchTab("reminders");
+    //: Awaited: `switchTab` finishes drawing the tab first, and a same-turn
+    //: `focus()` landed on a page not yet shown (the caret stayed on the body).
+    run: async () => {
+      await switchTab("reminders");
       $("reminder-magic").focus();
     },
   },
