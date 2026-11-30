@@ -773,7 +773,7 @@ flows.palette = async (env) => {
 
 flows.tabs = async (env) => {
   const names = ['dashboard', 'notes', 'chat', 'graph', 'library', 'timeline', 'reminders'];
-  const moreLabel = { dashboard: 'Dashboard', timeline: 'Timeline', reminders: 'Reminders' };
+  const moreLabel = { dashboard: 'Dashboard', graph: 'Graph', timeline: 'Timeline', reminders: 'Reminders' };
   if (env.phone) {
     const dock = await env.js(() => { const d = document.getElementById('phone-tab-dock').getBoundingClientRect(); return { bottom: d.bottom, h: innerHeight }; });
     if (Math.abs(dock.bottom - dock.h) > 1.5) throw new Error(`the tab bar is not pinned to the bottom: ends at ${dock.bottom} of ${dock.h}`);
@@ -789,8 +789,8 @@ flows.tabs = async (env) => {
       } else await button.click();
     } else if (env.phone && moreLabel[name]) {
       await env.page.locator('#phone-more-btn').tap();
-      await env.page.waitForSelector('.sheet-overlay', { timeout: 3000 });
-      await env.page.locator('.sheet-overlay button', { hasText: moreLabel[name] }).first().tap();
+      await env.page.waitForSelector('.sheet-overlay:not(.hidden)', { timeout: 3000 });
+      await env.page.locator('.sheet-overlay:not(.hidden) button', { hasText: moreLabel[name] }).first().tap();
       await env.wait(500);
     } else throw new Error(`no way to reach ${name}`);
     await env.wait(900);
