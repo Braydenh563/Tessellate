@@ -10699,8 +10699,16 @@ function filterLibraryImagesGallery() {
     //: Open across a rebuild, for the reason at `openRowReadings`.
     visionField.open = openRowReadings.has(mediaRowKey(image));
     visionField.addEventListener("toggle", () => {
-      if (visionField.open) openRowReadings.add(mediaRowKey(image));
-      else openRowReadings.delete(mediaRowKey(image));
+      if (visionField.open) {
+        openRowReadings.add(mediaRowKey(image));
+        //: Opening a reading grows its row; one near the foot of the view would leave the row below
+        //: off screen, so it is brought up to the top when it would not fit (uitrio 289).
+        requestAnimationFrame(() => {
+          const tile = visionField.closest(".library-image-tile");
+          const r = tile && tile.getBoundingClientRect();
+          if (r && (r.bottom > innerHeight - 80 || r.top < 0)) tile.scrollIntoView({ block: "start" });
+        });
+      } else openRowReadings.delete(mediaRowKey(image));
     });
     const readingSummary = document.createElement("summary");
     //: **One control, one question** (INBOX 118: the fold "puts two unrelated

@@ -47,22 +47,28 @@ async function filesBox(page, width) {
     if (b) b.click();
   });
   await page.waitForTimeout(1600);
-  await page.evaluate(() => {
-    // Every reading, not the first: a notebook that already holds files (deepflows runs first in CI) lists
-    // another tile ahead of the seeded one, and its closed reading box measures 0px (CI on #299).
-    for (const d of document.querySelectorAll('.library-image-tile .library-image-reading')) d.open = true;
-  });
+  // Opened the way a person does, one at a time, until one shows a reading box: a notebook that already holds
+  // files (deepflows runs first in CI) lists other tiles ahead of the seeded one. The app's own scroll on open
+  // is part of what is measured; the sweep scrolls nothing (CI on #299).
+  const count = await page.evaluate(() => document.querySelectorAll('.library-image-tile .library-image-reading').length);
+  for (let k = 0; k < count; k++) {
+    const shown = await page.evaluate(async (n) => {
+      const d = document.querySelectorAll('.library-image-tile .library-image-reading')[n];
+      d.open = true;
+      await new Promise((r) => setTimeout(r, 300));
+      const b = d.querySelector('.library-file-reading-text');
+      if (b && b.getBoundingClientRect().height > 0) return true;
+      d.open = false;
+      return false;
+    }, k);
+    if (shown) break;
+  }
   await page.waitForTimeout(500);
   return page.evaluate((w) => {
     const r = (n) => Math.round(n * 10) / 10;
     const box = [...document.querySelectorAll('.library-file-reading-text')].find((b) => b.getBoundingClientRect().height > 0) ||
       document.querySelector('.library-file-reading-text');
     if (!box) return { width: w, missing: true };
-    // Only the measured tile stays open: the others were opened to find which box has height, and each open
-    // reading grows its row, which pushed the row below off screen in CI (#299).
-    for (const d of document.querySelectorAll('.library-image-tile .library-image-reading')) {
-      if (!d.contains(box)) d.open = false;
-    }
     const cs = getComputedStyle(box);
     const rect = box.getBoundingClientRect();
     // The line box, resolved: `line-height: 1.5` computes to a pixel string in
@@ -71,9 +77,6 @@ async function filesBox(page, width) {
     const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5;
     const tiles = [...document.querySelectorAll('.library-image-tile')];
     const mine = box.closest('.library-image-tile');
-    // The question is what opening the box costs the row below, not how many rows a notebook that already
-    // holds files lists above it (CI on #299: next row at 985 of 950): bring the open row to the top first.
-    mine.scrollIntoView({ block: 'start' });
     const next = tiles[tiles.indexOf(mine) + 1] || null;
     const scroller =
       document.querySelector('#tab-library .library-file-rows')?.closest('[class]') || document.scrollingElement;
