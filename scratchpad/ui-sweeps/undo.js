@@ -127,7 +127,9 @@ async function inventory(page, rootSel) {
 async function press(page, ctl, rootSel) {
   if (ctl.via === 'direct') {
     const ok = await page.evaluate(({ label, rootSel }) => {
-      const vis = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
+      // The same test as inventory(): a hidden capture-bar twin has a box but
+      // is visibility:hidden, and pressing it timed out as "not visible".
+      const vis = (e) => { const b = e.getBoundingClientRect(); const s = getComputedStyle(e); return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
       for (const r of [...document.querySelectorAll(rootSel)].filter(vis)) {
         for (const e of r.querySelectorAll('button, [role="button"], input[type="checkbox"], [role="switch"]')) {
           const l = (e.getAttribute('aria-label') || e.title || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60);
