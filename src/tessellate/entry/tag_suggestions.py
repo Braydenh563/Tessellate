@@ -39,8 +39,16 @@ def keep_suggestions(session: Session, entry, filed_by: str | None) -> None:  # 
     from ciphertext or the locked placeholder when the vault is shut. What it
     already holds (a note made private after filing) is handled like its
     tags: kept, shown where they are, nowhere else."""
+    value = _derive(session, entry, filed_by)
+    if value is not None:
+        entry.suggested_tags = value
+
+
+def _derive(session: Session, entry, filed_by: str | None) -> str | None:  # noqa: ANN001
+    """The kept suggestions as the column's JSON, or None when none are made.
+    Reads only (and, for the model's, waits on it)."""
     if getattr(entry, "is_private", False) or getattr(entry, "tag_suggest_off", False):
-        return
+        return None
     have = manager.entry_tags(entry)
     discarded = {tag.casefold() for tag in json_tags(getattr(entry, "discarded_tags", "[]"))}
     suggested: list[str] = []
@@ -56,7 +64,7 @@ def keep_suggestions(session: Session, entry, filed_by: str | None) -> None:  # 
     keep = [tag for tag in engine_tags(session, content, have, suggested, entry.id) if tag.casefold() not in discarded]
     from tessellate.ai import tagging
 
-    entry.suggested_tags = json.dumps(keep[: tagging.TAG_LIMIT])
+    return json.dumps(keep[: tagging.TAG_LIMIT])
 
 
 def keep_suggestions_safely(session: Session, entry, entry_id: int, filed_by: str | None) -> None:  # noqa: ANN001
@@ -64,11 +72,26 @@ def keep_suggestions_safely(session: Session, entry, entry_id: int, filed_by: st
     flush, a locked table) rolls back the suggestions alone, so the commit
     after it still settles the filing (PR 242 review: the session was left
     in a failed transaction and the whole filing was marked failed)."""
+    value: str | None = None
     try:
-        with session.begin_nested():
-            keep_suggestions(session, entry, filed_by)
+        if filed_by == "llm":
+            #: **End the read snapshot before the write.** The model's tags are
+            #: a round trip, and the settle commit (or the janitor) lands
+            #: meanwhile: a write started from the stale snapshot fails at once
+            #: with "database is locked" (SQLITE_BUSY_SNAPSHOT; `busy_timeout`
+            #: does not apply) and the tags were dropped (CI 3.13 leg 1). The
+            #: caller has committed, so nothing else is pending: derive, commit
+            #: to end the snapshot, then write in a fresh transaction.
+            value = _derive(session, entry, filed_by)
+            session.commit()
+            with session.begin_nested():
+                if value is not None:
+                    entry.suggested_tags = value
+        else:
+            with session.begin_nested():
+                keep_suggestions(session, entry, filed_by)
     except Exception:
-        logger.warning("couldn't keep tag suggestions for entry %s", entry_id, exc_info=True)
+        logger.error("couldn't keep tag suggestions for entry %s", entry_id, exc_info=True)
 
 
 def engine_tags(session: Session, content: str, have: list[str], model: list[str], entry_id: int | None) -> list[str]:
