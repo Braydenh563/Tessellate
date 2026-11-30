@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 1 | 0 | 0 | 0 | 1 |
+| chat | 0 | 0 | 0 | 0 | 0 | 0 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,12 +17,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 17 | 2 | 0 | 8 | 19 |
-| all | 96 | 130 | 6 | 0 | 24 | 232 |
+| all | 96 | 129 | 6 | 0 | 24 | 231 |
 
 ## graph
 
 ## chat
-- [ ] **L-chat-276** `chat` open, M: Gate the nearest-note answer when only everyday words match (composer_stray from 6e9d7acc9). From hub follow-up on PR 282. Evidence: composer_unfound answers cover the 6e9d7acc9 phrases; 'what day does the bin lorry come' and 'which meeting room is booked for the board' still quote a note on 'come'/'room' (tests/fixtures/composer/voice_1110.json notebook)
 
 ## whiteboard
 
