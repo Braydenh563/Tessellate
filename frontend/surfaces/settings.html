@@ -1431,7 +1431,13 @@
             <!-- One line (standing order 6, INBOX 464: it was three); turning
                  one off is said where the switches are. -->
             <p class="muted">What Atlas may do in <strong>Agent mode</strong>; risky changes ask you first.</p>
-            <div class="settings-group">
+            <nav class="tabs-line popup-kinds pane-tabs" id="tools-tabs" aria-label="Tools sections">
+              <button type="button" data-target="#tools-offered-group"><i class="ph ph-funnel pop-tab-glyph ph-lead" aria-hidden="true"></i>Offered</button>
+              <button type="button" data-target="#tools-budget-group"><i class="ph ph-gauge pop-tab-glyph ph-lead" aria-hidden="true"></i>Budget</button>
+              <button type="button" data-target="#tools-allowed-group"><i class="ph ph-list-checks pop-tab-glyph ph-lead" aria-hidden="true"></i>Allowed</button>
+              <button type="button" data-target="#mcp-config-group"><i class="ph ph-plugs-connected pop-tab-glyph ph-lead" aria-hidden="true"></i>Other apps</button>
+            </nav>
+            <div class="settings-group" id="tools-offered-group">
               <div class="row help-head">
                 <h3>How many are offered at once</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
@@ -1509,7 +1515,7 @@
             <!-- What one skill run may spend before it stops and hands back
                  what it has (Brief 13). Every turn inside a run is bounded
                  already; the run as a whole was not. -->
-            <div class="settings-group">
+            <div class="settings-group" id="tools-budget-group">
               <div class="row help-head">
                 <h3>Run budget</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
@@ -1557,7 +1563,7 @@
               </div>
               <p id="run-budget-status" class="status" role="status"></p>
             </div>
-            <div class="settings-group">
+            <div class="settings-group" id="tools-allowed-group">
               <h3>Which ones it may use</h3>
               <p class="muted">Turn one off and Atlas is never offered it.</p>
               <!-- **A filter, because there are fifty-one of these.** Measured
@@ -1677,6 +1683,14 @@
           <!-- Appearance: grouped into scannable setting rows -->
           <section class="settings-section hidden" id="settings-appearance">
           <template data-surface="settings-appearance">
+            <!-- Section buttons, as Skills has (L771): a press opens the fold and goes to it (ensurePaneTabs). -->
+            <nav class="tabs-line popup-kinds pane-tabs" id="appearance-tabs" aria-label="Appearance sections">
+              <button type="button" data-target='[data-fold-key="appearance-themes"]'><i class="ph ph-palette pop-tab-glyph ph-lead" aria-hidden="true"></i>Themes</button>
+              <button type="button" data-target='[data-fold-key="appearance-colour"]'><i class="ph ph-drop pop-tab-glyph ph-lead" aria-hidden="true"></i>Colour</button>
+              <button type="button" data-target='[data-fold-key="appearance-type"]'><i class="ph ph-text-aa pop-tab-glyph ph-lead" aria-hidden="true"></i>Type</button>
+              <button type="button" data-target='[data-fold-key="appearance-effects"]'><i class="ph ph-sparkle pop-tab-glyph ph-lead" aria-hidden="true"></i>Effects</button>
+              <button type="button" data-target='[data-fold-key="appearance-faces"]'><i class="ph ph-smiley pop-tab-glyph ph-lead" aria-hidden="true"></i>Faces</button>
+            </nav>
 
             <!-- ---------- Curated themes ---------- -->
             <div class="fold-help-wrap">

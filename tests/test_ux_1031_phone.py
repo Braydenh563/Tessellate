@@ -25,6 +25,8 @@ FITS_AT_390 = {
     "wb-format-tabs",
     "skills-tabs",
     "tasks-tabs",
+    "tools-tabs",
+    "appearance-tabs",
 }
 
 
