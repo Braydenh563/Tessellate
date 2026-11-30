@@ -244,6 +244,10 @@ async function probe(page, surface, ctl, storage) {
   if (needSeed) { await L.ensureSeed(page); needSeed = false; }
   await L.closeOverlays(page);
   await surface.open(page);
+  // The last probe's edit (Bold on the open note) asks "Discard your changes
+  // to this note?" when the surface opens again; left up, it took the next
+  // click (7 of 36 note editor probes read as unfound).
+  await page.click('.confirm-overlay:not(.hidden) button:text-is("Discard")', { timeout: 600 }).then(() => page.waitForTimeout(300)).catch(() => {});
   CURRENT = surface;
   await clearStacks(page);
   const s0 = await snapshot(page, storage);
