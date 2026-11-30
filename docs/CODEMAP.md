@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 450.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 451.
 
 ## Frontend functions (9328)
 
@@ -6541,6 +6541,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `contentsTopicNames` | frontend/js/library-contents.js:489 |
 | `contentsTreeItem` | frontend/js/library-contents.js:562 |
 
+### frontend/js/library-link-groups.js (13)
+
+| Name | File:line |
+|---|---|
+| `allBookmarkGroups` | frontend/js/library-link-groups.js:102 |
+| `bookmarkSiteSection` | frontend/js/library-link-groups.js:464 |
+| `bookmarkSort` | frontend/js/library-link-groups.js:382 |
+| `bulkMoveLibraryLinks` | frontend/js/library-link-groups.js:46 |
+| `bulkUpdateLibraryLinks` | frontend/js/library-link-groups.js:20 |
+| `deleteBookmarkGroup` | frontend/js/library-link-groups.js:141 |
+| `emptyBookmarkGroups` | frontend/js/library-link-groups.js:79 |
+| `filterBookmarks` | frontend/js/library-link-groups.js:397 |
+| `manageBookmarkGroups` | frontend/js/library-link-groups.js:148 |
+| `pushBookmarksPutUndo` | frontend/js/library-link-groups.js:10 |
+| `renameBookmarkGroup` | frontend/js/library-link-groups.js:114 |
+| `renderBookmarkGroupChips` | frontend/js/library-link-groups.js:252 |
+| `setEmptyBookmarkGroups` | frontend/js/library-link-groups.js:90 |
+
 ### frontend/js/library-links.js (37)
 
 | Name | File:line |
@@ -6593,33 +6611,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `pickMediaDialog` | frontend/js/library-pick.js:199 |
 | `pickerRememberedSource` | frontend/js/library-pick.js:19 |
 
-### frontend/js/library.js (245)
+### frontend/js/library.js (232)
 
 | Name | File:line |
 |---|---|
 | `activityDetailText` | frontend/js/library.js:1582 |
 | `activitySettingValue` | frontend/js/library.js:1566 |
-| `allBookmarkGroups` | frontend/js/library.js:11952 |
 | `analyseMediaRow` | frontend/js/library.js:8890 |
 | `applyLibraryMediaView` | frontend/js/library.js:4212 |
 | `attachBoardTick` | frontend/js/library.js:11556 |
 | `binRoutes` | frontend/js/library.js:1324 |
 | `bookmarkAddress` | frontend/js/library.js:4418 |
-| `bookmarkSiteSection` | frontend/js/library.js:12314 |
-| `bookmarkSort` | frontend/js/library.js:12232 |
 | `buildFileReadingSummary` | frontend/js/library.js:9048 |
 | `bulkDeleteLibraryBoards` | frontend/js/library.js:11595 |
 | `bulkDeleteLibraryLinks` | frontend/js/library.js:11848 |
 | `bulkDeleteLibraryMedia` | frontend/js/library.js:9219 |
-| `bulkMoveLibraryLinks` | frontend/js/library.js:11896 |
-| `bulkUpdateLibraryLinks` | frontend/js/library.js:11870 |
 | `clearLibraryBoardsSelection` | frontend/js/library.js:11587 |
 | `clearLibraryLinksSelection` | frontend/js/library.js:11752 |
 | `clearLibraryMediaSelection` | frontend/js/library.js:9213 |
 | `closeBinnedReader` | frontend/js/library.js:1970 |
 | `closeOcrWorkspace` | frontend/js/library.js:6217 |
 | `createLibrarySelectbar` | frontend/js/library.js:11491 |
-| `deleteBookmarkGroup` | frontend/js/library.js:11991 |
 | `deleteBookmarksWithUndo` | frontend/js/library.js:11807 |
 | `deleteSkillWithUndo` | frontend/js/library.js:2942 |
 | `docSizeText` | frontend/js/library.js:202 |
@@ -6630,11 +6642,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docTypeItems` | frontend/js/library.js:117 |
 | `docTypeMenu` | frontend/js/library.js:191 |
 | `duplicateSkill` | frontend/js/library.js:2914 |
-| `emptyBookmarkGroups` | frontend/js/library.js:11929 |
 | `ensureLibraryGridStop` | frontend/js/library.js:1831 |
 | `fetchAllBookmarks` | frontend/js/library.js:11709 |
 | `fileMetaLine` | frontend/js/library.js:4399 |
-| `filterBookmarks` | frontend/js/library.js:12247 |
 | `filterLibraryImagesGallery` | frontend/js/library.js:9477 |
 | `flashLibraryItem` | frontend/js/library.js:2022 |
 | `focusLibraryFile` | frontend/js/library.js:4346 |
@@ -6666,7 +6676,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `linkNoteFromLibrary` | frontend/js/library.js:1342 |
 | `loadDocTypeTable` | frontend/js/library.js:100 |
 | `loadLibrary` | frontend/js/library.js:455 |
-| `manageBookmarkGroups` | frontend/js/library.js:11998 |
 | `mediaFileIcon` | frontend/js/library.js:4360 |
 | `mediaFileKind` | frontend/js/library.js:4442 |
 | `mediaHasBeenRead` | frontend/js/library.js:8918 |
@@ -6796,12 +6805,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openLibraryItem` | frontend/js/library.js:1855 |
 | `openOcrWorkspace` | frontend/js/library.js:6578 |
 | `openPageReader` | frontend/js/library.js:6263 |
-| `pushBookmarksPutUndo` | frontend/js/library.js:11860 |
 | `refreshLibraryPhrase` | frontend/js/library.js:2103 |
 | `refreshLibrarySemantic` | frontend/js/library.js:674 |
 | `refreshLibraryServerSearch` | frontend/js/library.js:2075 |
-| `renameBookmarkGroup` | frontend/js/library.js:11964 |
-| `renderBookmarkGroupChips` | frontend/js/library.js:12102 |
 | `renderBookmarks` | frontend/js/library.js:11720 |
 | `renderIncrementally` | frontend/js/library.js:245 |
 | `renderLibrary` | frontend/js/library.js:748 |
@@ -6819,7 +6825,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `reopenOcrWorkspace` | frontend/js/library.js:6236 |
 | `runLibrarySearch` | frontend/js/library.js:2118 |
 | `seedLibraryDocsAll` | frontend/js/library.js:3586 |
-| `setEmptyBookmarkGroups` | frontend/js/library.js:11940 |
 | `setLibraryCardStop` | frontend/js/library.js:1827 |
 | `setLibraryMediaKind` | frontend/js/library.js:4284 |
 | `setLibraryMediaView` | frontend/js/library.js:4242 |
