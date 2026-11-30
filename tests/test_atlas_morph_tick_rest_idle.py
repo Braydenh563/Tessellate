@@ -1,4 +1,4 @@
-"""L-ui-modernisation-217 (owner 2026-11-29, option b): the dress morph's tick is 200 ms once the figure has been
+"""Source text: the tick rule is read from the script text; timing and CPU are measured in the app, not here. L-ui-modernisation-217 (owner 2026-11-29, option b): the dress morph's tick is 200 ms once the figure has been
 quiet, and 100 ms while it is active.
 
 Idle `companion_idle_cpu` read about 135 ms/s against a cap of 120; about 90 of it is the morph's script and restyles

@@ -1,4 +1,4 @@
-"""L-ui-modernisation-217: a mood write alone does not wake the arm frame loop.
+"""Source text: the rule is which attribute writes wake the rig observer, a code shape the suite cannot drive without a browser; the idle CPU numbers are the sweep. L-ui-modernisation-217: a mood write alone does not wake the arm frame loop.
 
 An idle expression (every ~12 s) flips `data-atlas-mood`; waking `atlasRigFrame`
 for it doubled the style recalcs (idle 100 to 275 ms/s against 63 to 101).

@@ -1,4 +1,4 @@
-"""Closing Settings onto the tab it was opened over does not switch tabs (L-ui-modernisation-208).
+"""Source text: the guard lives in browser script and renderDashboard cost is a measurement, so this keeps the guard from being removed. Closing Settings onto the tab it was opened over does not switch tabs (L-ui-modernisation-208).
 
 The backdrop click walked history back to the Dashboard entry and re-ran `renderDashboard` (580 ms at 4x).
 Measured now, desktop: Settings opened over the Dashboard, backdrop click, 0 renderDashboard calls and the
