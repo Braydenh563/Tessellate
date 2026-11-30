@@ -14,18 +14,11 @@ import pytest
 from tessellate.core.overlay import host as host_mod
 from tessellate.core.overlay import win32 as k
 from tests._overlay_fake import FakeWin32
+from tests._wait import wait_for  # noqa: E402
 
 PKG = Path(k.__file__).parent
 DLL_CALL = re.compile(r"\b(user32|kernel32|gdi32|shcore|shell32|dwmapi)\.([A-Za-z0-9_]+)")
 
-
-def wait_for(cond: Any, timeout: float = 2.0) -> bool:
-    end = time.monotonic() + timeout
-    while time.monotonic() < end:
-        if cond():
-            return True
-        time.sleep(0.005)
-    return False
 
 
 @pytest.fixture
