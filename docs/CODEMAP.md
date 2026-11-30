@@ -9039,12 +9039,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `undoStoreBoardValue` | frontend/js/undo-store.js:141 |
-| `undoStoreClear` | frontend/js/undo-store.js:97 |
-| `undoStoreDb` | frontend/js/undo-store.js:32 |
-| `undoStoreGet` | frontend/js/undo-store.js:69 |
-| `undoStorePut` | frontend/js/undo-store.js:81 |
-| `undoStoreRequest` | frontend/js/undo-store.js:52 |
+| `undoStoreBoardValue` | frontend/js/undo-store.js:142 |
+| `undoStoreClear` | frontend/js/undo-store.js:98 |
+| `undoStoreDb` | frontend/js/undo-store.js:33 |
+| `undoStoreGet` | frontend/js/undo-store.js:70 |
+| `undoStorePut` | frontend/js/undo-store.js:82 |
+| `undoStoreRequest` | frontend/js/undo-store.js:53 |
 
 ### frontend/js/update-dialogs.js (6)
 

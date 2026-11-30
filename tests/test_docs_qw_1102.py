@@ -11,6 +11,7 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 from tests._app_js import documents_text
@@ -328,7 +329,7 @@ def test_dx14_dx15_are_wired_into_the_editor():
 
 # DX11 ----------------------------------------------------------------------
 
-UNDO = (JS / "undo-store.js").read_text(encoding="utf-8")
+UNDO = unwrapped((JS / "undo-store.js").read_text(encoding="utf-8"))
 LIBRARY = (JS / "library.js").read_text(encoding="utf-8")
 
 
