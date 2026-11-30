@@ -820,7 +820,7 @@ class TestTheWindowsSplash:
         blend = blend[: blend.index("$tile.InterpolationColors")]
         assert [tuple(map(int, m)) for m in re.findall(r"FromArgb\((\d+), (\d+), (\d+)\)", blend)] == rgb
         assert [round(float(m) * 100) for m in re.findall(r"\[float\]([\d.]+)", blend)] == [int(o) for o, _ in stops]
-        app_id = re.search(r'SetCurrentProcessExplicitAppUserModelID\(\s*"([^"]+)"', _read(ROOT / "src" / "tessellate" / "__main__.py")).group(1)
+        app_id = re.search(r'SetCurrentProcessExplicitAppUserModelID\(\s*"([^"]+)"', _read(ROOT / "src" / "tessellate" / "launcher_relaunch.py")).group(1)
         assert f'SetCurrentProcessExplicitAppUserModelID("{app_id}")' in self.text
         assert self.text.index("SetCurrentProcessExplicitAppUserModelID(\"") < self.text.index("$form                 = New-Object")
 

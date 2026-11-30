@@ -64,5 +64,5 @@ def test_quit_stops_the_registry_before_the_pool_deadline():
     root = Path(__file__).resolve().parents[1] / "src" / "tessellate"
     lifespan = (root / "api" / "app.py").read_text(encoding="utf-8")
     assert lifespan.index("background.stop_all()") < lifespan.index("jobs.stop_all()")
-    main = (root / "__main__.py").read_text(encoding="utf-8")
+    main = (root / "__main__.py").read_text(encoding="utf-8") + (root / "launcher_relaunch.py").read_text(encoding="utf-8")  # _stop_background_work lives in the latter
     assert "background.stop_all()\n        jobs.stop_all()" in main

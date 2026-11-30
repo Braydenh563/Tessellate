@@ -22,7 +22,7 @@ from tessellate.core import desk_companion as dc
 from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parent.parent
-MAIN = (ROOT / "src" / "tessellate" / "__main__.py").read_text(encoding="utf-8")
+MAIN = "\n".join((ROOT / "src" / "tessellate" / n).read_text(encoding="utf-8") for n in ("__main__.py", "launcher_relaunch.py"))
 
 
 class FakeWindow:

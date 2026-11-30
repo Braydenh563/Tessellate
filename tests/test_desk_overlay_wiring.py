@@ -558,7 +558,9 @@ def test_1666_a_click_whose_panel_is_overtaken_by_quit_shows_nothing_and_keeps_n
 def test_1666_the_close_x_quit_closes_the_companion_on_the_same_teardown():
     from pathlib import Path
 
-    src = (Path(dc.__file__).resolve().parents[1] / "__main__.py").read_text(encoding="utf-8")
+    pkg = Path(dc.__file__).resolve().parents[1]
+    src = (pkg / "__main__.py").read_text(encoding="utf-8")
+    src += "\n" + (pkg / "launcher_relaunch.py").read_text(encoding="utf-8")  # _stop_background_work moved here
     teardown = src.split("def _stop_background_work", 1)[1].split("\ndef ", 1)[0]
     assert "desk_companion.shutdown()" in teardown
     closing = src.split("def _close_to_tray", 1)[1].split("return True", 1)[0]  # the handler moved to module level; same assertion

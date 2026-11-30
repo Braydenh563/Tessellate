@@ -94,7 +94,7 @@
  "frontend/js/whiteboard-textedit.js": 1274,
  "frontend/js/whiteboard.js": 4205,
  "frontend/js/wiring.js": 1508,
- "src/tessellate/__main__.py": 2828,
+ "src/tessellate/__main__.py": 1881,
  "src/tessellate/ai/agent.py": 1124,
  "src/tessellate/ai/agent_policy.py": 1407,
  "src/tessellate/ai/agent_turn.py": 1260,
