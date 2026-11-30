@@ -142,8 +142,9 @@ async function press(page, ctl, rootSel) {
     // A form's required text, so Add and Save have something to add and save.
     await page.evaluate(async () => {
       const el = document.querySelector('[data-probe="1"]');
-      const card = document.getElementById('capture-card');
-      const cardWasOpen = card && !card.hidden;
+      // The card is built the first time it opens, so it is looked up again after the fill.
+      const before = document.getElementById('capture-card');
+      const cardWasOpen = Boolean(before && !before.hidden);
       // Its own form, card, row or dock only: `section` took the whole notes
       // page (7 to 12 fields), so the capture box grew over its own buttons
       // and the open note was rewritten (L-general-83).
@@ -160,6 +161,7 @@ async function press(page, ctl, rootSel) {
       // rows. A fill that opened it is taken back and the card closed, as a
       // person would; measured at failure, the card was open over all three.
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const card = document.getElementById('capture-card');
       if (filled.length && card && !card.hidden && !cardWasOpen) {
         for (const i of filled) put(i, '');
         card.querySelector('[data-cc="close"]')?.click();
