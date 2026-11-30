@@ -2,6 +2,8 @@
 
 Why a source test: the geometry only shows in the browser (maplayouts sweep, 200 topics),
 so this pins the branch that sweep needs so it cannot be dropped unseen.
+
+Reads source text because: the lane geometry shows only in a browser sweep, and this pins its branch.
 """
 
 from pathlib import Path

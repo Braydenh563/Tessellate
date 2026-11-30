@@ -10382,37 +10382,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbSketchHiddenOnBoard` | frontend/js/whiteboard-locks.js:112 |
 | `wbUnlockAll` | frontend/js/whiteboard-locks.js:100 |
 
-### frontend/js/whiteboard-map-edges.js (27)
+### frontend/js/whiteboard-map-edges.js (23)
 
 | Name | File:line |
 |---|---|
-| `wbMapCubicAt` | frontend/js/whiteboard-map-edges.js:440 |
-| `wbMapDropStale` | frontend/js/whiteboard-map-edges.js:669 |
+| `wbMapCubicAt` | frontend/js/whiteboard-map-edges.js:361 |
+| `wbMapDropStale` | frontend/js/whiteboard-map-edges.js:590 |
 | `wbMapEdgeAnchors` | frontend/js/whiteboard-map-edges.js:33 |
-| `wbMapEdgeContext` | frontend/js/whiteboard-map-edges.js:571 |
+| `wbMapEdgeContext` | frontend/js/whiteboard-map-edges.js:492 |
 | `wbMapEdgeCubic` | frontend/js/whiteboard-map-edges.js:193 |
-| `wbMapEdgeElbowTurn` | frontend/js/whiteboard-map-edges.js:230 |
-| `wbMapEdgeElement` | frontend/js/whiteboard-map-edges.js:862 |
+| `wbMapEdgeElement` | frontend/js/whiteboard-map-edges.js:783 |
 | `wbMapEdgeFractions` | frontend/js/whiteboard-map-edges.js:159 |
-| `wbMapEdgeGeometry` | frontend/js/whiteboard-map-edges.js:798 |
-| `wbMapEdgeHandlePoint` | frontend/js/whiteboard-map-edges.js:316 |
-| `wbMapEdgeHasArrow` | frontend/js/whiteboard-map-edges.js:433 |
-| `wbMapEdgeIsRibbon` | frontend/js/whiteboard-map-edges.js:544 |
-| `wbMapEdgeKey` | frontend/js/whiteboard-map-edges.js:785 |
-| `wbMapEdgePathD` | frontend/js/whiteboard-map-edges.js:336 |
+| `wbMapEdgeGeometry` | frontend/js/whiteboard-map-edges.js:719 |
+| `wbMapEdgeHandlePoint` | frontend/js/whiteboard-map-edges.js:237 |
+| `wbMapEdgeHasArrow` | frontend/js/whiteboard-map-edges.js:354 |
+| `wbMapEdgeIsRibbon` | frontend/js/whiteboard-map-edges.js:465 |
+| `wbMapEdgeKey` | frontend/js/whiteboard-map-edges.js:706 |
+| `wbMapEdgePathD` | frontend/js/whiteboard-map-edges.js:257 |
 | `wbMapEdgeWaypoint` | frontend/js/whiteboard-map-edges.js:134 |
-| `wbMapEdgeWeight` | frontend/js/whiteboard-map-edges.js:420 |
-| `wbMapEdgesFor` | frontend/js/whiteboard-map-edges.js:593 |
-| `wbMapElbowD` | frontend/js/whiteboard-map-edges.js:272 |
-| `wbMapElbowHandle` | frontend/js/whiteboard-map-edges.js:294 |
-| `wbMapElbowPoints` | frontend/js/whiteboard-map-edges.js:243 |
+| `wbMapEdgeWeight` | frontend/js/whiteboard-map-edges.js:341 |
+| `wbMapEdgesFor` | frontend/js/whiteboard-map-edges.js:514 |
 | `wbMapFacingSide` | frontend/js/whiteboard-map-edges.js:26 |
-| `wbMapRibbonD` | frontend/js/whiteboard-map-edges.js:452 |
+| `wbMapRibbonD` | frontend/js/whiteboard-map-edges.js:373 |
 | `wbMapSidePoint` | frontend/js/whiteboard-map-edges.js:18 |
-| `wbMapSmoothThrough` | frontend/js/whiteboard-map-edges.js:525 |
-| `wbMapVisibleEdges` | frontend/js/whiteboard-map-edges.js:656 |
-| `wbRenderMapEdges` | frontend/js/whiteboard-map-edges.js:688 |
-| `wbUpdateMapEdges` | frontend/js/whiteboard-map-edges.js:630 |
+| `wbMapSmoothThrough` | frontend/js/whiteboard-map-edges.js:446 |
+| `wbMapVisibleEdges` | frontend/js/whiteboard-map-edges.js:577 |
+| `wbRenderMapEdges` | frontend/js/whiteboard-map-edges.js:609 |
+| `wbUpdateMapEdges` | frontend/js/whiteboard-map-edges.js:551 |
 
 ### frontend/js/whiteboard-map-look.js (14)
 
@@ -10488,9 +10484,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbGanttTicks` | frontend/js/whiteboard-map-more.js:78 |
 | `wbGanttWireBar` | frontend/js/whiteboard-map-more.js:143 |
 | `wbGanttWords` | frontend/js/whiteboard-map-more.js:74 |
-| `wbGrammarApply` | frontend/js/whiteboard-map-more.js:770 |
+| `wbGrammarApply` | frontend/js/whiteboard-map-more.js:769 |
 | `wbGrammarAvailable` | frontend/js/whiteboard-map-more.js:698 |
-| `wbGrammarFixes` | frontend/js/whiteboard-map-more.js:759 |
+| `wbGrammarFixes` | frontend/js/whiteboard-map-more.js:758 |
 | `wbGrammarPaint` | frontend/js/whiteboard-map-more.js:733 |
 | `wbGrammarRepaint` | frontend/js/whiteboard-map-more.js:749 |
 | `wbGrammarRun` | frontend/js/whiteboard-map-more.js:703 |
@@ -10630,12 +10626,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbWireMapIconMore` | frontend/js/whiteboard-map-strip.js:427 |
 | `wbWireMapMulti` | frontend/js/whiteboard-map-strip.js:574 |
 
-### frontend/js/whiteboard-map-waypoints.js (11)
+### frontend/js/whiteboard-map-waypoints.js (15)
 
 | Name | File:line |
 |---|---|
 | `wbMapAutoEdgeEnds` | frontend/js/whiteboard-map-waypoints.js:197 |
+| `wbMapEdgeElbowTurn` | frontend/js/whiteboard-map-waypoints.js:342 |
 | `wbMapEdgeEndPoints` | frontend/js/whiteboard-map-waypoints.js:111 |
+| `wbMapElbowD` | frontend/js/whiteboard-map-waypoints.js:384 |
+| `wbMapElbowHandle` | frontend/js/whiteboard-map-waypoints.js:406 |
+| `wbMapElbowPoints` | frontend/js/whiteboard-map-waypoints.js:355 |
 | `wbMapPlaceEdgeEnds` | frontend/js/whiteboard-map-waypoints.js:123 |
 | `wbMapStraightenEdge` | frontend/js/whiteboard-map-waypoints.js:97 |
 | `wbOpenMapCrossLinkRadial` | frontend/js/whiteboard-map-waypoints.js:265 |

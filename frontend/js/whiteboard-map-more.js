@@ -747,8 +747,7 @@
   }
 
   function wbGrammarRepaint() {
-    //: One id map for the pass: a `find` per node was 500 x 500 compares (262ms of a 150ms zoom frame on a 500-topic map).
-    const byId = new Map((wbState.objects || []).map((o) => [String(o.id), o]));
+    const byId = new Map((wbState.objects || []).map((o) => [String(o.id), o])); //: not a `find` per node: 500 x 500 compares
     for (const el of wbInstances.queryAll(".wb-map-node")) {
       const datum = byId.get(el.dataset.id);
       if (datum) wbGrammarPaint(el, datum);
