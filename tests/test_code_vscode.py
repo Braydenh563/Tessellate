@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 #: documents.js, so a test that reads "the documents editor" reads all three.
 DOCUMENTS_JS = tuple(
     ROOT / "frontend" / "js" / name
-    for name in ("documents.js", "documents-findings.js", "documents-instruments.js", "documents-focus.js", "documents-wiring.js", "documents-md-actions.js", "documents-export-ops.js", "documents-surface.js", "documents-undo.js", "documents-file-kind.js", "documents-prose-check.js", "documents-suggest-panel.js", "documents-commands.js", "documents-templates.js", "documents-cm-load.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-code.js", "documents-prose.js", "documents-cm.js", "documents-cm-theme.js", "documents-outline.js", "documents-callouts.js", "documents-view.js")
+    for name in ("documents.js", "documents-findings.js", "documents-instruments.js", "documents-focus.js", "documents-wiring.js", "documents-md-actions.js", "documents-export-ops.js", "documents-surface.js", "documents-undo.js", "documents-file-kind.js", "documents-prose-check.js", "documents-suggest-panel.js", "documents-commands.js", "documents-templates.js", "documents-cm-load.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-code.js", "documents-prose.js", "documents-cm.js", "documents-cm-theme.js", "documents-cm-theme-rules.js", "documents-outline.js", "documents-callouts.js", "documents-view.js")
 )
 
 
@@ -276,7 +276,7 @@ def test_bracket_depths_skip_what_is_not_code(ext, text, depths):
 def test_guides_and_brackets_are_mounted_for_code_and_drawn_quietly():
     extras = _function("docCompletionExtras")
     assert 'docIndentGuides(CM, type.indent || "  ")' in extras and "docBracketColours(CM)" in extras
-    theme = _source().split("function docCmTheme(CM) {", 1)[1].split("\nfunction ", 1)[0]
+    theme = _source().split("function docCmChromeRules() {", 1)[1]
     # INBOX 1562: the guide is the line's own background (the whole row box),
     # not an inline mark's (a dash per row). Same hairline, same token.
     guide = theme.split('".cm-indent-lines"', 1)[1].split("}", 1)[0]
@@ -331,7 +331,7 @@ def test_a_blank_line_inside_a_block_keeps_the_guide_and_the_edges_do_not():
 def test_the_guides_are_a_line_background_sized_to_the_steps():
     code = _function("docIndentGuides")
     assert "Decoration.line(" in code and "cm-indent-n${n}" in code
-    theme = _source().split("function docCmTheme(CM) {", 1)[1].split("\nfunction ", 1)[0]
+    theme = _source().split("function docCmChromeRules() {", 1)[1]
     assert "backgroundSize: `calc(${i + 1} * var(--doc-indent-step)) 100%`" in theme
     assert '".cm-indent-tabs": { "--doc-indent-step"' in theme and '".cm-indent-spaces": { "--doc-indent-step": "2em" }' in theme
 
@@ -407,7 +407,7 @@ def test_wrap_and_whitespace_are_code_preferences_in_the_wrap_compartment():
     for row in ("doc-code-wrap-row", "doc-whitespace-row"):
         assert f'<label id="{row}" class="menu-item doc-dock-menu-item doc-dock-menu-check checkbox-label hidden"' in html
     assert 'for (const id of ["doc-code-wrap-row", "doc-whitespace-row", "doc-minimap-row"]) $(id)?.classList.toggle("hidden", type.previewable);' in _function("syncDocFileType")
-    theme = source.split("function docCmTheme(CM) {", 1)[1].split("\nfunction ", 1)[0]
+    theme = source.split("function docCmChromeRules() {", 1)[1]
     assert "var(--muted)" in theme.split('".cm-highlightSpace"', 1)[1].split("}", 1)[0]
 
 
@@ -451,7 +451,7 @@ def test_sticky_is_an_opaque_overlay_not_a_panel():
     assert 'addEventListener("scroll", this.onScroll, { passive: true })' in sticky
     assert "removeEventListener(\"scroll\", this.onScroll)" in sticky
     assert "DOC_SYMBOL_EXTS.has(type.ext) ? docStickyScroll(CM) : []" in _function("docCompletionExtras")
-    theme = _source().split("function docCmTheme(CM) {", 1)[1].split("\nfunction ", 1)[0]
+    theme = _source().split("function docCmChromeRules() {", 1)[1]
     assert "var(--modal-bg-opaque)" in theme.split('".cm-sticky"', 1)[1].split("}", 1)[0]
 
 

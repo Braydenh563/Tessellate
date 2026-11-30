@@ -2,9 +2,9 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12457, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9327, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12457, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 449.
 
-## Frontend functions (9317)
+## Frontend functions (9327)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -42,44 +42,44 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `apiPagedList` | frontend/js/app.js:523 |
 | `askPasswordPrompt` | frontend/js/app.js:684 |
 | `authToken` | frontend/js/app.js:166 |
-| `chip` | frontend/js/app.js:1175 |
-| `chipWords` | frontend/js/app.js:1170 |
+| `chip` | frontend/js/app.js:1173 |
+| `chipWords` | frontend/js/app.js:1168 |
 | `clearApiCache` | frontend/js/app.js:563 |
-| `confirmDialog` | frontend/js/app.js:1256 |
-| `confirmVerb` | frontend/js/app.js:1247 |
-| `ensureModule` | frontend/js/app.js:1756 |
+| `confirmDialog` | frontend/js/app.js:1254 |
+| `confirmVerb` | frontend/js/app.js:1245 |
+| `ensureModule` | frontend/js/app.js:1754 |
 | `enterWithoutPassword` | frontend/js/app.js:642 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:849 |
 | `initAuth` | frontend/js/app.js:862 |
-| `installStandIns` | frontend/js/app.js:1934 |
-| `lazyAssetStamp` | frontend/js/app.js:1716 |
-| `lazyScript` | frontend/js/app.js:1734 |
+| `installStandIns` | frontend/js/app.js:1932 |
+| `lazyAssetStamp` | frontend/js/app.js:1714 |
+| `lazyScript` | frontend/js/app.js:1732 |
 | `lockFieldForPin` | frontend/js/app.js:758 |
 | `lockNow` | frontend/js/app.js:821 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1780 |
-| `promptDialog` | frontend/js/app.js:1359 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1778 |
+| `promptDialog` | frontend/js/app.js:1357 |
 | `purgeLockedContent` | frontend/js/app.js:800 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
-| `refreshActiveTab` | frontend/js/app.js:1059 |
+| `refreshActiveTab` | frontend/js/app.js:1057 |
 | `refuseStagedUrls` | frontend/js/app.js:219 |
 | `replaceMissingMedia` | frontend/js/app.js:274 |
 | `resumeWithoutPassword` | frontend/js/app.js:652 |
-| `setBusy` | frontend/js/app.js:1212 |
-| `setLabel` | frontend/js/app.js:1120 |
-| `settingsModalOpen` | frontend/js/app.js:1164 |
+| `setBusy` | frontend/js/app.js:1210 |
+| `setLabel` | frontend/js/app.js:1118 |
+| `settingsModalOpen` | frontend/js/app.js:1162 |
 | `settleLockPrompt` | frontend/js/app.js:663 |
 | `show` | frontend/js/app.js:161 |
 | `showLockScreen` | frontend/js/app.js:706 |
-| `smallButton` | frontend/js/app.js:1487 |
-| `spinnerEl` | frontend/js/app.js:1204 |
-| `stagePrimary` | frontend/js/app.js:1198 |
+| `smallButton` | frontend/js/app.js:1485 |
+| `spinnerEl` | frontend/js/app.js:1202 |
+| `stagePrimary` | frontend/js/app.js:1196 |
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:911 |
 | `startWithoutPassword` | frontend/js/app.js:627 |
-| `whenScriptsLoaded` | frontend/js/app.js:1697 |
-| `wireBackdropClose` | frontend/js/app.js:1475 |
+| `whenScriptsLoaded` | frontend/js/app.js:1695 |
+| `wireBackdropClose` | frontend/js/app.js:1473 |
 
 ### frontend/js/prefs.js (8)
 
@@ -1787,20 +1787,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `activityDuration` | frontend/js/activity-panel.js:95 |
-| `activityEnding` | frontend/js/activity-panel.js:101 |
-| `activityModelLine` | frontend/js/activity-panel.js:29 |
-| `activityRow` | frontend/js/activity-panel.js:39 |
+| `activityDuration` | frontend/js/activity-panel.js:94 |
+| `activityEnding` | frontend/js/activity-panel.js:100 |
+| `activityModelLine` | frontend/js/activity-panel.js:28 |
+| `activityRow` | frontend/js/activity-panel.js:38 |
 | `activityRunningShown` | frontend/js/activity-panel.js:16 |
-| `historyRow` | frontend/js/activity-panel.js:131 |
-| `openActivityReport` | frontend/js/activity-panel.js:171 |
-| `paintActivity` | frontend/js/activity-panel.js:109 |
+| `historyRow` | frontend/js/activity-panel.js:130 |
+| `openActivityReport` | frontend/js/activity-panel.js:170 |
+| `paintActivity` | frontend/js/activity-panel.js:108 |
 | `renderActivity` | frontend/js/activity-panel.js:20 |
-| `renderActivityHistory` | frontend/js/activity-panel.js:161 |
-| `setActivityTab` | frontend/js/activity-panel.js:226 |
-| `stopActivityJob` | frontend/js/activity-panel.js:175 |
-| `stopActivityModel` | frontend/js/activity-panel.js:187 |
-| `stopAllActivity` | frontend/js/activity-panel.js:198 |
+| `renderActivityHistory` | frontend/js/activity-panel.js:160 |
+| `setActivityTab` | frontend/js/activity-panel.js:225 |
+| `stopActivityJob` | frontend/js/activity-panel.js:174 |
+| `stopActivityModel` | frontend/js/activity-panel.js:186 |
+| `stopAllActivity` | frontend/js/activity-panel.js:197 |
 
 ### frontend/js/answer-kit.js (89)
 
@@ -4046,12 +4046,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `loadCodeMirror` | frontend/js/documents-cm-load.js:54 |
 | `warmDocumentEngine` | frontend/js/documents-cm-load.js:34 |
 
-### frontend/js/documents-cm-theme.js (3)
+### frontend/js/documents-cm-theme-rules.js (7)
 
 | Name | File:line |
 |---|---|
+| `docCmDebugRules` | frontend/js/documents-cm-theme-rules.js:137 |
+| `docCmLiveFenceRules` | frontend/js/documents-cm-theme-rules.js:476 |
+| `docCmLiveHeadRules` | frontend/js/documents-cm-theme-rules.js:271 |
+| `docCmLiveListRules` | frontend/js/documents-cm-theme-rules.js:387 |
+| `docCmLiveTailRules` | frontend/js/documents-cm-theme-rules.js:573 |
+| `docCmRunRules` | frontend/js/documents-cm-theme-rules.js:10 |
+| `docCmThemeRules` | frontend/js/documents-cm-theme-rules.js:692 |
+
+### frontend/js/documents-cm-theme.js (6)
+
+| Name | File:line |
+|---|---|
+| `docCmChromeRules` | frontend/js/documents-cm-theme.js:263 |
+| `docCmCompletionRules` | frontend/js/documents-cm-theme.js:489 |
+| `docCmDiagnosticRules` | frontend/js/documents-cm-theme.js:364 |
 | `docCmTableRules` | frontend/js/documents-cm-theme.js:153 |
-| `docCmTheme` | frontend/js/documents-cm-theme.js:262 |
+| `docCmTheme` | frontend/js/documents-cm-theme.js:561 |
 | `docCmThemeKept` | frontend/js/documents-cm-theme.js:257 |
 
 ### frontend/js/documents-cm.js (16)

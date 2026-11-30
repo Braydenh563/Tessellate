@@ -35,6 +35,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Docs (L787): the copies of CHANGELOG.md, CONTRIBUTING.md and SECURITY.md under `docs/` are retired (the Pages site links the root files); `tests/test_docs_site.py` now fails if one comes back, and the release and contributing notes say one CHANGELOG.
 ## [Unreleased]
 - Chat: "tell me a joke about cats" (a subject no note holds) now says "I have no joke about cats." before the app's own joke; a saved joke is told as before.
+- Documents: `docCmTheme` (939 lines) split by job into nine rule groups, the Run, debugger and Live preview ones in the new documents-cm-theme-rules.js (documents-cm-theme.js 1,203 to 578 lines, size cap dropped); the merged spec is byte-identical in light and dark (L-world-class-843)
 - Chat: "what alarms do i have set" lists the reminders (the app's alarm is an ordinary reminder).
 
 - A private space's picture OCR no longer puts the session token in the job queue: the token is held in memory only (`ocr._HANDED`, dropped when the session or the space locks), the queued job carries the upload id and path, and a test checks that no database row ever holds it (L-world-class-671, T28).
