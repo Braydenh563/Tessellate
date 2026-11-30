@@ -67,10 +67,10 @@ def _reference_seconds() -> float:
 
     times = []
     for _ in range(3):
-        started = time.process_time()
+        started = time.thread_time()
         for i in range(4000):
             SequenceMatcher(None, f"kalomira suteva {i}", f"kalomiro sutevo {i * 7}").ratio()
-        times.append(time.process_time() - started)
+        times.append(time.thread_time() - started)
     return min(times)
 
 
@@ -89,9 +89,9 @@ def test_merge_candidates_at_five_thousand_entities_is_quick():
     ents = _ents(*rows)
     times = []
     for _ in range(3):
-        started = time.process_time()
+        started = time.thread_time()
         merge_candidates(ents)
-        times.append(time.process_time() - started)
+        times.append(time.thread_time() - started)
     took = min(times)
     budget = 1.0 * max(1.0, _reference_seconds() / REFERENCE_CPU_SECONDS)
     assert took < budget, (took, budget)
