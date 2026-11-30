@@ -402,7 +402,9 @@ def test_atlas_has_a_face_of_its_own() -> None:
         assert f"  {mood}: {{ words:" in atlas, mood
         if mood != "calm":
             assert f'[data-atlas-mood="{mood}"]' in css, mood
-    assert "oklch(from var(--accent)" in css, "Atlas's colours follow the accent"
+    themes = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
+    # The relative-colour set is a colour, so it lives in the themes file (L-ui-modernisation-258).
+    assert "oklch(from var(--accent)" in themes, "Atlas's colours follow the accent"
     assert "watchNameMark(svg)" in atlas
 
 

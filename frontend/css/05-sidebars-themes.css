@@ -927,7 +927,7 @@ button.map-chip:focus-visible {
      hid this menu while the commands still worked (INBOX 1333a:
      elementFromPoint on the open menu returned the popup's intro text).
      2550 is the tier `.action-menu-escaped` uses for the same reason. */
-  z-index: 2550;
+  z-index: calc(var(--layer-menu) - 1);
   display: flex;
   align-items: stretch;
   max-width: calc(100vw - var(--space-9));
@@ -966,7 +966,7 @@ button.map-chip:focus-visible {
 .tag-suggest,
 .search-suggest,
 .search-suggest-ghost {
-  z-index: 2550;
+  z-index: calc(var(--layer-menu) - 1);
 }
 .tag-suggest {
   position: fixed;
@@ -4634,7 +4634,7 @@ html[data-chrome="native"] #top-bar #brand-logo {
    this editor is three of them. */
 .doc-complete-list {
   position: fixed;
-  z-index: 1200;
+  z-index: calc(var(--layer-menu) - 2);
   list-style: none;
   margin: 0;
   padding: var(--space-1);
@@ -4699,7 +4699,7 @@ html[data-chrome="native"] #top-bar #brand-logo {
    absolutely-positioned menu would be offset by every one of them. */
 .doc-suggest-menu {
   position: fixed;
-  z-index: 1210;
+  z-index: calc(var(--layer-menu) - 2);
   min-width: 15rem;
   max-width: 22rem;
   /* The menu grew when the dictionary landed: five real suggestions, the AI
@@ -5625,6 +5625,19 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   overflow: visible;
 }
 
+@supports (color: oklch(from red 0.5 clamp(0.1, c, 0.2) h)) {
+  /* The accent's part: a tint on the light, its chroma capped so a warm
+     accent warms the glow a little and never turns it (an out-of-gamut
+     colour is clipped one way when painted directly and another inside an
+     opacity layer, and a ring's front half once came out olive while its
+     back half was blue). */
+  .nm-atlas, .atl-orbits {
+    --atl-glow-c: color-mix(in oklab, oklch(from var(--accent) 0.84 clamp(0.04, calc(c * 0.7), 0.09) h) 35%, #c3d8f8);
+    --atl-ring-c: color-mix(in oklab, oklch(from var(--accent) 0.78 clamp(0.04, calc(c * 0.7), 0.1) h) 25%, #c8d6ff);
+    --atl-iris-c: color-mix(in oklab, oklch(from var(--accent) 0.6 clamp(0.06, c, 0.17) h) 30%, #4a62b8);
+  }
+}
+
 .nm-atlas:not(.atl-layer) .atl-pose { rotate: calc(var(--atl-lean-dir) * 3.5deg); transition: rotate calc(var(--motion-slow) * 1.8) var(--ease-in-out); }
 
 .atl-lw-root:is(.atl-lw-root-neb, .atl-lw-root-neb-front) { rotate: calc(var(--atl-lean-dir) * -1.6deg); transition: rotate calc(var(--motion-slow) * 4.5) var(--ease-spring) var(--motion-fast); }
@@ -5972,4 +5985,168 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
     /* See the `[data-mode="dark"]` copy above for why this is a color-mix. */
     --glass-catch: radial-gradient(70% 90px at 22% -30px, color-mix(in srgb, rgba(255, 255, 255, 0.14) calc(var(--glass-sheen-strength) * 100%), transparent), transparent 65%);
   }
+}
+
+/* --- Board and library fixed colours (L-ui-modernisation-257) ---------------
+   Moved from library-lazy.css with their selectors, so the cascade is the
+   same: data colours that are the same in every theme. A file preview's
+   white page; a sticky's paper, ink, edge and lift (paper in both themes, as
+   a real note is); a map topic's own shadow (not the glass shadow, which a
+   look with glass off draws faintly or not at all); the photo tick's
+   near-white ground, dark hairline and white ring (a picture is the same
+   backdrop in both themes); a template frame's seven tints (the category
+   palette's hues, readable as a mix on both grounds); a map picture's ten
+   branch colours (the server's MAP_BRANCH_PALETTE, in creation order). */
+.library-file-page {
+  background: #fff;
+}
+
+.wb-object-text.wb-sticky > .wb-sticky-date {
+  color: #2a2a1f;
+}
+
+#whiteboard-container {
+  --wb-sticky-paper: #fff4a3;
+  --wb-sticky-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 6px 14px -4px rgb(0 0 0 / 0.18);
+}
+
+.wb-place-ghost[data-kind="sticky"] {
+  border: 1px solid #e8d56a;
+}
+
+.wb-map-node {
+  --wb-map-lift: 0 1px 3px rgb(0 0 0 / 0.14), 0 8px 18px -6px rgb(0 0 0 / 0.3);
+}
+
+.library-image-tile:has(> .library-image-frame) {
+  --shadow-photo-tick:
+    0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.library-image-tile:has(> .library-image-frame) .library-tile-tick:not(:checked) {
+  background: rgba(252, 253, 255, 0.96);
+  border-color: rgba(0, 0, 0, 0.45);
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="red"] {
+  --wb-tint: #da5252;
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="amber"] {
+  --wb-tint: #c99a1c;
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="green"] {
+  --wb-tint: #15952b;
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="teal"] {
+  --wb-tint: #159172;
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="blue"] {
+  --wb-tint: #387fe3;
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="violet"] {
+  --wb-tint: #9b63e9;
+}
+
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="pink"] {
+  --wb-tint: #ce5591;
+}
+
+.wb-lib-thumb .wb-thumb-b0 {
+  --thumb-b: #4e79a7;
+}
+
+.wb-lib-thumb .wb-thumb-b1 {
+  --thumb-b: #f28e2c;
+}
+
+.wb-lib-thumb .wb-thumb-b2 {
+  --thumb-b: #e15759;
+}
+
+.wb-lib-thumb .wb-thumb-b3 {
+  --thumb-b: #76b7b2;
+}
+
+.wb-lib-thumb .wb-thumb-b4 {
+  --thumb-b: #59a14f;
+}
+
+.wb-lib-thumb .wb-thumb-b5 {
+  --thumb-b: #edc949;
+}
+
+.wb-lib-thumb .wb-thumb-b6 {
+  --thumb-b: #af7aa1;
+}
+
+.wb-lib-thumb .wb-thumb-b7 {
+  --thumb-b: #ff9da7;
+}
+
+.wb-lib-thumb .wb-thumb-b8 {
+  --thumb-b: #9c755f;
+}
+
+.wb-lib-thumb .wb-thumb-b9 {
+  --thumb-b: #bab0ab;
+}
+
+/* --- The companions' fixed colours (L-ui-modernisation-258) -----------------
+   Moved from characters-lazy.css with their selectors, so the cascade is the
+   same (desktop-companion.html loads this file before that one too): the
+   soft shadow under a companion, deeper on dark; Atlas's cloud bed when it
+   lies down (a pale lilac haze with three stars in it); a planet's highlight;
+   the nebula band and cloud stops; the tongue, the teardrop, the feminine
+   look's paler lilac skin, and the classic props' cap. */
+#nm-buddy::before {
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.24), transparent);
+}
+
+:root[data-theme="dark"] #nm-buddy::before {
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+}
+
+#nm-buddy[data-atlas-figure]:is([data-pose="lie"], [data-pose="lie-2"], [data-pose="curl"])::before {
+  background:
+    radial-gradient(1px 1px at 22% 42%, rgb(255 255 255 / 0.9), transparent),
+    radial-gradient(1px 1px at 58% 30%, rgb(255 255 255 / 0.8), transparent),
+    radial-gradient(1px 1px at 79% 60%, rgb(255 255 255 / 0.7), transparent),
+    radial-gradient(38% 70% at 34% 46%, rgb(220 223 249 / 0.6), transparent),
+    radial-gradient(42% 72% at 68% 52%, rgb(195 196 241 / 0.55), transparent),
+    radial-gradient(closest-side, rgb(125 116 194 / 0.5) 45%, rgb(65 59 148 / 0.28) 78%, transparent);
+}
+
+.atl-orbiter {
+  background: radial-gradient(circle at 34% 32%, rgb(255 255 255 / 0.9) 0 16%, var(--atl-p) 46%);
+}
+
+.nm-atlas .atl-st-band0 { stop-color: #262a6a; }
+
+.nm-atlas .atl-st-band1 { stop-color: #6d52b8; }
+
+.nm-atlas .atl-st-band2 { stop-color: #4a3c96; }
+
+.nm-atlas .atl-st-band-fade { stop-color: #6d52b8; stop-opacity: 0; }
+
+.nm-atlas .atl-st-cloud-pink { stop-color: #e39ad8; }
+
+.nm-atlas .atl-st-cloud-blue { stop-color: #6fb4ee; }
+
+.nm-atlas .atl-tongue { fill: #ff94aa; }
+
+.nm-atlas .atl-drop { fill: #a5dcff; }
+
+.atl-classic-props .atl-cl-cap { fill: color-mix(in oklab, var(--accent) 55%, #1b1f4a); stroke: #0d0f22; }
+
+.nm-atlas[data-atlas-look="feminine"] {
+  --atl-hi: #eef2fe;
+  --atl-lt: #dcdff9;
+  --atl-md: #c3c4f1;
+  --atl-dp: #a49fdd;
+  --atl-rim: #7d74c2;
 }

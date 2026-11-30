@@ -252,7 +252,11 @@ def test_the_interface_tokens_resolve_against_the_switch():
     off = re.search(r':root\[data-ui-motion="off"\]\s*\{([^}]*)\}', text)
     assert off, "no `:root[data-ui-motion=\"off\"]` block: the switch resolves nothing"
     for token in UI_TOKENS:
-        assert re.search(rf"{token}:\s*var\(--motion-[a-z]+\)", text), f"{token} is not a motion token when on"
+        # Exit and stagger had a plain twin (`--motion-exit`, `--motion-step`) that
+        # nothing outside the switch read; L-ui-modernisation-262 merged each into
+        # its `--ui-*` name, so those two hold the scale's step themselves.
+        on = r"var\(--motion-[a-z]+\)" if token not in ("--ui-exit", "--ui-step") else r"\d+(?:\.\d+)?m?s;"
+        assert re.search(rf"{token}:\s*{on}", text), f"{token} is not a motion token when on"
         assert re.search(rf"{token}:\s*0s;", off.group(1)), f"{token} is not zero when off"
 
 

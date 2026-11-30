@@ -180,8 +180,6 @@ select optgroup {
   --motion-fast: 0.12s;   /* hover/press feedback, checkbox/toggle state */
   --motion-base: 0.18s;   /* the default: a chevron's turn, a menu, colour, opacity */
   --motion-slow: 0.24s;   /* a bigger move: dialog, panel/sidebar open, card lift */
-  --motion-exit: 0.1s;    /* a thing leaving: faster than it came */
-  --motion-step: 30ms;    /* one step of a list's first-render stagger */
   /* **The interface's own motion has its own switch** (the owner,
      2026-10-05: "make them happen even with reduced motion but with a
      separate toggle in the appearance settings with it automatically on").
@@ -197,8 +195,11 @@ select optgroup {
   --ui-fast: var(--motion-fast);
   --ui-base: var(--motion-base);
   --ui-slow: var(--motion-slow);
-  --ui-exit: var(--motion-exit);
-  --ui-step: var(--motion-step);
+  /* Exit and stagger have no reduced-motion reader of their own, so their
+     values are here and nowhere else (L-ui-modernisation-262: two root-only
+     names merged, the room for the menu and lock layers). */
+  --ui-exit: 0.1s;   /* a thing leaving: faster than it came */
+  --ui-step: 30ms;   /* one step of a list's first-render stagger */
   /* The curves (INBOX 399 (4)). `ease` was the curve of 125 of the app's
      transitions and `ease-out` or a hand-written cubic-bezier of the rest,
      five curves for one kind of motion. A control that answers the pointer
@@ -822,15 +823,22 @@ select optgroup {
        bar 36: 44 companion (-2), 45 tab bar and menus (-1), 46 chat-dock lift, 50 lock and badge (+1), 51 top bar with a menu open (+2)
        panel 42: 55 block bar (-2), 59 selection bar (-1), 60 panels and menus, 61 inline AI (+1), 90 history menu (+2)
        sheet 52: 100 skip link (-2), 200 board menu (-1), 1000 full-screen surfaces, 1010 dialogs (+1), 1020 lightbox and escaped menus (+2)
-       over-modal 60: 1040 find bar and tour, 1041 tour spot (+1), 1042 tour card (+2)
-     Stage B2's deliberate raises (toast, lock, the menu tier) take their steps in the
-     commit that reads them. `tests/_layers.py` resolves these for the order tests. */
+       over-modal 62: find bar, clock and tour (-2), tour spot (-1), tour card;
+         palette and finder (+1), confirm and password prompt (+2)
+       menu 68: help popover and caret menus (-2), escaped menus (-1), pointer menu
+         host and HUD, toast (+2)
+       lock 80: chord guide and drag grip (-2), drag ghost (-1), boot splash (+1)
+     Stage B2 (L-ui-modernisation-262) set the last three: every menu over every
+     dialog, the toast over every menu, the splash over everything.
+     `tests/_layers.py` resolves these for the order tests. */
   --layer-raised: 2;
   --layer-dock: 31;
   --layer-bar: 36;
   --layer-panel: 42;
   --layer-sheet: 52;
-  --layer-over-modal: 60;
+  --layer-over-modal: 62;
+  --layer-menu: 68;
+  --layer-lock: 80;
   /* The sketch/whiteboard surface set. */
   --sw-card: var(--card);
   --sw-border: var(--border);
@@ -3501,14 +3509,13 @@ summary.small.icon-button {
    /auth/status round trip. Belongs in this file specifically: it is the
    first stylesheet in index.html's <link> order, so this is correct before
    the browser's first paint, same as the file's own :root block has to be.
-   Highest z-index in the app on purpose, it only exists for the few
-   hundred ms before initAuth() resolves, well before any modal/toast/
-   agent-monitor panel could plausibly be open, so it does not need to sit
-   inside their established 1000/1010/1050 tier. */
+   The highest layer in the app on purpose (lock + 1): it only exists for
+   the few hundred ms before initAuth() resolves, before any dialog, menu or
+   toast could plausibly be open. */
 .boot-splash {
   position: fixed;
   inset: 0;
-  z-index: 3000;
+  z-index: calc(var(--layer-lock) + 1);
   display: flex;
   flex-direction: column;
   align-items: center;
