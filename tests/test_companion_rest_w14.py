@@ -44,7 +44,7 @@ def test_resting_needs_two_quiet_seconds_a_calm_state_and_no_act() -> None:
         + _block(LIFE, "atlasTailCalm.rest = {", "//: Entering a rest pauses")
         + "atlasTailCalm.rest.holds = () => true;\n"
         + r"""
-const buddy = (cls) => ({ className: cls });
+const buddy = (cls) => ({ className: cls, hasAttribute: (a) => a === "data-board-moving" && /\bboard\b/.test(cls) });
 const box = (cls) => ({ closest: () => (cls === null ? null : buddy(cls)) });
 const at = (ms, cls, state) => { clock = 10000 + ms; return atlasTailCalm.resting(box(cls), state); };
 atlasTailCalm.rest.at = 10000;
@@ -56,13 +56,17 @@ process.stdout.write(JSON.stringify({
   thinking: at(2500, "nmb-think", "idle"),
   busyState: at(2500, "", "glide"),
   large: at(2500, null, "idle"),
+  boardMoves: at(500, "board", "idle"),
+  boardMovesWalking: at(500, "board nmb-walking", "idle"),
 }));
 """
     )
     run = subprocess.run(["node", "-e", code], capture_output=True, text=True)
     assert run.returncode == 0, run.stderr[-1500:]
     got = json.loads(run.stdout)
-    assert got == {"fresh": False, "quiet": True, "walking": False, "act": False, "thinking": False, "busyState": False, "large": False}
+    assert got == {"fresh": False, "quiet": True, "walking": False, "act": False, "thinking": False, "busyState": False, "large": False, "boardMoves": True, "boardMovesWalking": False}
+    # A board pan or zoom under it is not its input (mapperf, Atlas on a 500-topic map: the pan's pointer moves woke the
+    # rest and played its loops by script, past the CSS hold, worst pan step 114 to 151ms against a 50ms bar).
 
 
 def test_the_drawn_loops_ask_whether_it_rests() -> None:

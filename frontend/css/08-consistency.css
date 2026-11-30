@@ -6412,7 +6412,10 @@ body .chip.item-label,
    pans or zooms (`nameMarkBuddyCanvasZoom`), so its idle loop does not restyle each frame of the gesture. */
 #nm-buddy.nm-buddy-dragging { will-change: translate; }
 /* Two ids: the motion rules' :is() carries #nm-buddy and five more, and outranked one (computed: running). */
-#nm-buddy#nm-buddy:is(.nm-buddy-dragging, .nm-buddy-canvas-moving) .name-mark * {
+/* A board gesture's hold sits on the face itself: a mark on #nm-buddy under a `*` subject restyled the whole
+   figure each time (Atlas: 1,570 elements, 29ms in a pan's first frame). */
+#nm-buddy#nm-buddy.nm-buddy-dragging .name-mark *,
+#nm-buddy#nm-buddy .name-mark.nm-board-held * {
   animation-play-state: paused;
 }
 /* Its behaviours: a class at a time from avatars.js's one timer, acted out

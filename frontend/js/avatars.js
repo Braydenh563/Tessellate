@@ -4292,8 +4292,8 @@
     if (!buddy || nmb.visit || nameMarkBuddyBehindCover()) return;
     //: Not mid-flight or carried: the press that let it go is a click too,
     //: and its look (a layout read, 7 to 56ms) landed in the flight's frames
-    //: (the owner's lag log, 2026-10-27). Looked at once it is down.
-    if (nmb.flight || buddy.classList.contains("nm-buddy-dragging")) {
+    //: (the owner's lag log, 2026-10-27). Looked at once it is down; and not under a board gesture (mapperf).
+    if (nmb.flight || buddy.classList.contains("nm-buddy-dragging") || buddy.hasAttribute("data-board-moving")) {
       clearTimeout(nmbDodgeTimer);
       nmbDodgeTimer = setTimeout(nameMarkBuddyDodge, 400);
       return;
@@ -6455,10 +6455,22 @@
     nameMarkBuddyKeepUp(900);
     //: **Its face holds still while the board moves** (L-mindmap-24): its idle animations restyled every
     //: frame of a 500-topic pan (worst step 35 to 42ms off, 94 to 103ms on); the carried rule holds them.
+    //: Atlas's loops are held and played by script at rest (atlas-life.js, `atlasTailCalm.rest`), which outranks the
+    //: CSS hold: the gesture counts as rest there, and its start and end run the rest's wakers (mapperf, 500 topics).
     const buddy = document.getElementById("nm-buddy");
-    if (buddy && !buddy.classList.contains("nm-buddy-canvas-moving")) buddy.classList.add("nm-buddy-canvas-moving");
+    //: An attribute no rule keys on, not a class: a class on #nm-buddy restyled the whole figure (15 to 28ms a toggle).
+    if (buddy && !buddy.hasAttribute("data-board-moving")) {
+      buddy.setAttribute("data-board-moving", "");
+      //: The CSS hold on a name mark's loops keys on the mark itself, so the restyle is its few parts (08-consistency.css).
+      buddy.querySelector(".name-mark")?.classList.add("nm-board-held");
+      window.atlasTailCalm?.rest.stir();
+    }
     clearTimeout(nameMarkBuddyCanvasZoom.timer);
-    nameMarkBuddyCanvasZoom.timer = setTimeout(() => buddy?.classList.remove("nm-buddy-canvas-moving"), 250);
+    nameMarkBuddyCanvasZoom.timer = setTimeout(() => {
+      buddy?.removeAttribute("data-board-moving");
+      buddy?.querySelector(".name-mark")?.classList.remove("nm-board-held");
+      window.atlasTailCalm?.rest.stir();
+    }, 250);
     if (nmb.canvas) nameMarkBuddySetSize(nameMarkBuddyScaleSaved() * nameMarkBuddyCanvasScale(k), false);
   }
 
@@ -7756,6 +7768,12 @@
   //: next beat (`nameMarkBuddyQueuePlace`).
   function nameMarkBuddyCheck() {
     const buddy = document.getElementById("nm-buddy");
+    //: Not under a board pan or zoom (`nameMarkBuddyCanvasZoom`): the sweep reads a box per control, a 500-topic map's
+    //: worth, inside the gesture's frames (mapperf: 44ms of its worst pan step). It asks again once the board is still.
+    if (buddy?.hasAttribute("data-board-moving")) {
+      setTimeout(queueNameMarkBuddyCheck, 400);
+      return;
+    }
     if (!buddy || nmb.pinned || nmb.away || nmb.visit || nameMarkBuddyBehindCover() || buddy.classList.contains("nm-buddy-dragging") || buddy.classList.contains("nmb-walking")) return;
     //: Not while an answer is being written: its transcript dirties the layout
     //: every frame and the sweep reads every control (the lag log: 94 to 160ms).
@@ -7920,7 +7938,8 @@
     nmb.placeTimer = 0;
     const buddy = document.getElementById("nm-buddy");
     if (!buddy || nmb.pinned || nmb.away || nmb.visit) return;
-    const busy = buddy.classList.contains("nm-buddy-dragging") || buddy.classList.contains("nmb-walking")
+    //: A board pan or zoom under it is busy too: a placement reads the page, inside the gesture's frames (mapperf).
+    const busy = buddy.classList.contains("nm-buddy-dragging") || buddy.classList.contains("nmb-walking") || buddy.hasAttribute("data-board-moving")
       || nameMarkBuddyMenuOpen() || buddy.classList.contains("nmb-think") || nameMarkBuddyBehindCover();
     if (busy || document.hidden) {
       nameMarkBuddyQueuePlace();
