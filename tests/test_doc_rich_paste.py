@@ -11,6 +11,7 @@ from __future__ import annotations
 from tests._app_js import frontend_text
 
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 DOCS = frontend_text("documents.js") + (Path(__file__).resolve().parents[1] / "frontend" / "js" / "documents-view.js").read_text(encoding="utf-8")
 
@@ -61,7 +62,7 @@ def test_emphasis_kept_only_in_a_span_style_is_a_rich_paste_unless_it_is_code():
     assert "white-space" in body and "consolas" in body
     assert "DOC_RICH_TAGS.test(html) || (DOC_RICH_STYLE.test(html) && !DOC_CODE_HTML.test(html))" in body
     # Both paste handlers ask the one question.
-    prose = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "documents-prose.js").read_text(encoding="utf-8")
+    prose = unwrapped((Path(__file__).resolve().parents[1] / "frontend" / "js" / "documents-prose.js").read_text(encoding="utf-8"))
     assert "docHtmlIsRich(html)" in DOCS and "docHtmlIsRich(html)" in prose
 
 

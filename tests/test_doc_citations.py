@@ -12,6 +12,7 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 
@@ -26,7 +27,7 @@ def _read(name: str) -> str:
 
 
 def _run(expr: str) -> object:
-    text = _read("documents-prose.js")
+    text = unwrapped(_read("documents-prose.js"))
     region = text[text.index("// DOC-CITE-BEGIN") : text.index("// DOC-CITE-END")]
     script = "function docPairInput() {}\n" + region + f"\nconsole.log(JSON.stringify({expr}));\n"
     out = subprocess.run(["node", "-"], input=script, capture_output=True, text=True, timeout=30)
