@@ -38,6 +38,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Frontend (L-whiteboard-78): the five board closures over 900 lines (`wbInitPointer`, `wbInitPan`, `wbInitMenus`, `renderWhiteboard`, `renderWbObjects`) are split into call lists of parts under 150 lines each, and their rows leave the function-size seed; `scripts/carve_js.js` does the splitting.
 - Docs (L787): the copies of CHANGELOG.md, CONTRIBUTING.md and SECURITY.md under `docs/` are retired (the Pages site links the root files); `tests/test_docs_site.py` now fails if one comes back, and the release and contributing notes say one CHANGELOG.
 ## [Unreleased]
+- Settings: the Personas pane draws the greeting face a frame after the click, and not again when the persona is unchanged; at 4x CPU, Personas went from 168 to 216 ms to 104 to 168 ms, and all 21 panes are now under 200 ms (SH12, L-world-class-844).
 - Chat: "tell me a joke about cats" (a subject no note holds) now says "I have no joke about cats." before the app's own joke; a saved joke is told as before.
 - Documents: `docCmTheme` (939 lines) split by job into nine rule groups, the Run, debugger and Live preview ones in the new documents-cm-theme-rules.js (documents-cm-theme.js 1,203 to 578 lines, size cap dropped); the merged spec is byte-identical in light and dark (L-world-class-843)
 - Chat: "what alarms do i have set" lists the reminders (the app's alarm is an ordinary reminder).
