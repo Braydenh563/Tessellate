@@ -77,7 +77,8 @@ const { boot } = require('./lib.js');
   if (jumped !== 'read') fails.push(`palette jump to a long note: ${jumped}`);
   // The graph laid out again.
   await reset();
-  await page.evaluate(() => revealTab('graph'));
+  // switchTab, not revealTab: the graph is a surface built on first open, and only switchTab builds it.
+  await page.evaluate(() => switchTab('graph'));
   await page.waitForTimeout(2500);
   await reset();
   const changed = await page.evaluate(() => {

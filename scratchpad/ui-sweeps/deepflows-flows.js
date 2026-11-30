@@ -681,14 +681,18 @@ async function putBack(env, sections, toggled) {
         //: The toast a server-saved switch raises lands about 350 ms after its press, over the next
         //: switch at 390: the toggle pass clears it before and after each press, and so must this one
         //: (CI 390 dark: "Echo cancellation pressed from false to false", the press taken by a toast).
-        if (await env.page.locator('.toast').count()) await clearToasts(env);
+        //: Only a phone: wider, the toast sits clear of the switches, and the 1.3 s a press this
+        //: cost put 1440 dark past the 300 s shard deadline (CI, deepflows SHARD=3, 293 s).
+        if (env.phone && await env.page.locator('.toast').count()) await clearToasts(env);
         await clickSwitch(env, sw);
         await env.wait(120);
         //: What the press did to the box, as the press left it: a miss names itself in the failure line (L-general-74).
         const after = await env.js((id) => (id ? { box: document.getElementById(id)?.checked, at: Math.round(performance.now()) } : null), t.id || null);
         if (after && after.box !== t.was) putBackMisses.push(`${t.label.slice(0, 20)} pressed from ${sw.on} to ${after.box}@${after.at}`);
-        await env.wait(350);
-        if (await env.page.locator('.toast').count()) await clearToasts(env);
+        if (env.phone) {
+          await env.wait(350);
+          if (await env.page.locator('.toast').count()) await clearToasts(env);
+        }
       } else {
         putBackSkips.push(`${t.label.slice(0, 20)} read ${sw.on}`);
       }
