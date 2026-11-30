@@ -7,6 +7,7 @@ FADED = [".dock-arrange", "#notes-rail", "#category-list", ".legend-toggle.legen
 
 
 def test_revealed_elements_fade_in_by_opacity_alone() -> None:
+    """Source text: which selectors share the fade is a stylesheet fact; the motionflag sweep (scratchpad/ui-sweeps) measures the fade in a browser."""
     tail = CSS[CSS.index("L-general-78") :]
     block = tail[tail.index("*/") + 2 : tail.index("{")]
     assert "animation: ui-fade var(--ui-fast) var(--ease-out);" in tail[tail.index("{") :], "opacity-only fade"
