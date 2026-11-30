@@ -36,13 +36,15 @@ const { boot } = require('./lib.js');
     nameMarkBuddyMoveTo(buddy, { kind: 'card', pose: 'stand', legs: '', x: 700, y: 420 }, true);
   });
   await page.waitForTimeout(800);
-  // Under load the placement above is still travelling after the fixed wait (a 200px move read as the first cut's jump):
-  // wait for the figure's box to hold still for 10 frames.
-  await page.evaluate(() => new Promise((done) => {
-    const b = document.getElementById('nm-buddy'); let last = ''; let still = 0;
-    const f = () => { const r = b.getBoundingClientRect(); const k = `${r.left.toFixed(1)},${r.top.toFixed(1)}`; still = k === last ? still + 1 : 0; last = k; if (still >= 10) done(); else requestAnimationFrame(f); };
+  // The figure must be at rest before each act is measured: a walk still going (the placement above under load, or a
+  // re-place that follows an earlier act) ramps its own speed, and a hop cut inside it read 0.55 to 0.92 px/ms against a
+  // run of 0.1 in 7 of 8 wave-then-hop runs. Wait for the box to hold still for 10 frames and no walk class.
+  const still = () => page.evaluate(() => new Promise((done) => {
+    const b = document.getElementById('nm-buddy'); let last = ''; let n = 0;
+    const f = () => { const r = b.getBoundingClientRect(); const k = `${r.left.toFixed(1)},${r.top.toFixed(1)}`; n = k === last && !b.classList.contains('nmb-walking') ? n + 1 : 0; last = k; if (n >= 10) done(); else requestAnimationFrame(f); };
     requestAnimationFrame(f);
   }));
+  await still();
   let bad = 0;
   const at = Number(process.env.AT || 0.4);
   const cuts = (process.env.ACTS || 'wave,hop,stretch,scratch,yawn').split(',').map((a) => [a, at]);
@@ -51,6 +53,7 @@ const { boot } = require('./lib.js');
   const pool = (process.env.ACTS || 'wave,hop,stretch,scratch,yawn').split(',');
   for (let i = 0; i < Number(process.env.CUTS ?? 0); i++) cuts.push([pool[Math.floor(rand() * pool.length)], +(0.2 + rand() * 0.75).toFixed(2)]);
   for (const [act, atPhase] of cuts) {
+    await still();
     await page.evaluate((px) => { window.__inject = px; }, Number(process.env.INJECT || 0));
     const r = await page.evaluate(([act, at]) => new Promise((done) => {
       const buddy = document.getElementById('nm-buddy');

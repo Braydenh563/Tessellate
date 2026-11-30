@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Sweeps: companionblend waits for the figure to be at rest (box still, no walk) before each act; a walk still going from the previous act made the hop's cut read 0.5 to 0.9 px/ms against a run of 0.1, a measure fault and no snap in the motion. 10 of 10 local runs pass, the bound is unchanged.
 - Companion at rest: Motion at rest now defaults to "Still when idle" (the owner, 2026-11-29): two seconds after your last input the figure's drawn loops stop on mains power too; "Alive on mains power only" and "Always alive" stay in Settings, Appearance. Where the loops still run, the dress steps every 200 ms after six quiet seconds, back to 100 ms on input. The idle budget reads 24 to 49 ms/s over off (cap 120).
 - Interaction budgets (budgets.spec.js): the runner's trace is off for the file, as in tab-budgets and map-budgets; with it on the Atlas idle spec read +140, +192, +174 ms/s over off here and about +105 (median of 12) without. The cap stays 120; the cost itself is L-ui-modernisation-201.
 - Tab CPU budget: the runner's trace snapshot added a 60 to 70 ms task to each repeat visit at 2.5x throttle (library 54 to 61 ms with it, 34 without); the spec reads with the trace off, as the map budgets do. No cap moved.

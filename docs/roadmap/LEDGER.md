@@ -15,11 +15,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 3 | 0 | 3 | 0 | 3 |
+| ui-modernisation | 0 | 2 | 0 | 3 | 0 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 171 | 54 | 0 | 69 | 355 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 174 | 57 | 3 | 70 | 361 |
+| all | 130 | 173 | 57 | 3 | 70 | 360 |
 
 ## graph
 
@@ -41,7 +41,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-243** `ui-modernisation` owner-call, M: Companion top third cut just before the status-bar tuck: not reproduced, needs the owner's viewport and steps. From worker brief, owner bug. Evidence: tuck probes at 600x400, 700x420, 820x520, 420x640: 0 top-clip frames; ancestors measured per frame
 - [ ] **L-ui-modernisation-244** `ui-modernisation` owner-call, M: Desktop companion pink patch above the closed mouth: not reproduced at rest; check the open-to-closed mouth crossfade. From worker brief, owner bug. Evidence: closed mouth clean at rest in 17 moods; tongue pink #ff94aa only under grin, big, laugh; crossfade frames not captured
 - [ ] **L-ui-modernisation-245** `ui-modernisation` owner-call, S: Atlas third eyebrow: not reproduced as a brow; find which stroke the owner reads as one (fringe lock, lid line, eye arc mid-ease). From worker brief, owner bug. Evidence: 2 brow-line paths in 17 moods x 2 looks; tests/test_atlas_two_brows.py pins the source; third stroke not found
-- [ ] **L-ui-modernisation-246** `ui-modernisation` open, S: companionblend hop is noisy: the same code fails its bound 3 of 10 runs. From worker report 2026-11-30, #259 CI (UI sweeps leg 2, job 141685364599). Evidence: scratchpad/ui-sweeps/companionblend.js: the hop act's bound (cut <= run*1.5+0.05) fails 3 of 10 local runs on a head that changes no rig code: BAD run 0.37 cut 0.934, run 0.361 cut 1.04, run 0.529 cut 0.923; ok runs read cut 0.092 to 1.048 against run 0.299 to 1.008, so the cut moves as much as the run does. CI read run 0.261 cut 0.65. The measure is the hop's own arc after the cut frame, not a blend break; passed on e5f1ff47 and base d60ab2e9. Next: measure the cut against the same act's uncut arc, or sample more frames; never widen the bound. Red again on f7fe42b3 (run 0.41 cut 0.766), so 2 of 3 CI runs on this branch and 3 of 10 local. Likely cause, not yet shown: the hop is a CSS animation on .nm-buddy-char (nmb-hop 0.75s, 07-whiteboard-misc.css); cutting it removes the act class, so the figure returns to rest in one frame by whatever offset the hop had at the cut, which depends on the sampled phase. If so it is a real snap the sweep sees only when the phase is high, and the fix is in the cut (let the hop finish or ease it out), not the bound.
 
 ## timeline
 
