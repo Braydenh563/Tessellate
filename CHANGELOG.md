@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Health: the build stamp reads its start time through the app's clock seam, so the fixed-clock lint passes again.
 - Recordings: trimming a private recording reads it a frame at a time, with no plain copy written to the data folder's tmp (L-general-74).
 - Docs: IDEAS.md retired; its built entries are in HISTORY and its five open ones in BACKLOG (L-general-32).
 - Docs: the Fable whole-app review is parked in BACKLOG until the owner names it again (L-general-31).
