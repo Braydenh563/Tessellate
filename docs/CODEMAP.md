@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12488, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12490, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9317)
 
@@ -15859,7 +15859,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12488)
+## Backend modules (12490)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -23155,7 +23155,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `handoff_event` | src/tessellate/ai/tools/tool_handoff.py:116 |
+| `handoff_event` | src/tessellate/ai/tools/tool_handoff.py:89 |
 | `validate_run_skill` | src/tessellate/ai/tools/tool_handoff.py:20 |
 
 ### src/tessellate/ai/tools/tool_learn.py (5)
@@ -23257,6 +23257,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `tool_enabled` | src/tessellate/ai/tools/tool_sets.py:355 |
 | `web_barred` | src/tessellate/ai/tools/tool_sets.py:348 |
+
+### src/tessellate/ai/tools/tool_skill_args.py (2)
+
+| Name | File:line |
+|---|---|
+| `_found_skill` | src/tessellate/ai/tools/tool_skill_args.py:17 |
+| `_skill_values` | src/tessellate/ai/tools/tool_skill_args.py:36 |
 
 ### src/tessellate/ai/tools/tool_skills.py (4)
 
