@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Chat: the no-model answer's everyday-word gate reads the question with its typos repaired and greetings left out, so "hey wat did i write abt the garden" is answered from the garden notes again (L-chat-276 follow-up).
 - Map: no canvas copy for the label fade on a map whose full draw is dear (the copy is a `drawImage` that forces the whole frame's raster at once); opening 1,100 notes and 4,042 links at 4x: worst draw 1,176 to 200 ms, draw sum 2,732 to 513 ms, long frames summed 5,342 to 2,610 ms (PF10, L-world-class-844)
 - Chat: the no-model answer no longer quotes the nearest note when the notes meet the question only on everyday words ('what day does the bin lorry come', 'which meeting room is booked for the board' now say the notes do not hold it; L-chat-276)
 - Internal: 23 over-complex Python functions carved into small helpers with behaviour unchanged (complexity seed 70 to 47; L-world-class-843)

@@ -17,3 +17,11 @@ def test_everyday_words_alone_do_not_quote_a_note(client, notebook, question):  
     said = _ask(client, question, use_tools=False)["text"]
     assert not _CITES.search(said), said
     assert "**" not in said, said
+
+
+def test_greetings_and_typos_are_not_missing_words():
+    """"hey wat did i write abt the garden" asks only about the garden: the greeting and
+    the typed-short words are no subject a note must hold (Tests 3.12 leg 1, 9 broad answers of 10)."""
+    from tessellate.ai.composer_empty import _content_words
+
+    assert _content_words("hey wat did i write abt the garden", ["garden"]) == [("garden", "garden")]

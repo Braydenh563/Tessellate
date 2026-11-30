@@ -456,11 +456,16 @@ _VALUE_NOUNS = frozenset("date dates day days time times year week month number 
 
 def _content_words(question: str, terms: list[str]) -> list[tuple[str, str]]:
     """(stem, word) of the terms retrieval kept, then the question's other content
-    words: "board" is dropped from the terms as a whiteboard word."""
+    words ("board" is dropped from the terms as a whiteboard word), typos repaired
+    and greetings and filler left out."""
     from tessellate.ai.composer_compose import _STOP as compose_stop
     from tessellate.ai.composer_frame import _STOP as frame_stop
 
-    said = [w for w in re.findall(r"[a-z][a-z'-]*", (question or "").lower()) if w not in frame_stop and w not in compose_stop]
+    from tessellate.ai import question_noise as noise
+
+    #: Read as meant, not as typed: "hey wat did i write abt the garden" asks only about the garden.
+    typed = noise.repair(noise.tidy(question or "")).lower()
+    said = [w for w in re.findall(r"[a-z][a-z'-]*", typed) if w not in frame_stop and w not in compose_stop and not noise.filler_subject(w) and w not in noise.SOCIAL]
     words = [w for w in dict.fromkeys([t.lower() for t in terms] + said) if topic_word(w) and w not in _RECALL_VERBS and not _act_verb(w)]
     return [(_stem(w), w) for w in words]
 
