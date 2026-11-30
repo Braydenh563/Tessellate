@@ -39,7 +39,7 @@ const { check, summary } = checker();
 
   const sel = (kind, id) => ev(([k, i]) => { clearWbSelection(); selectWbItem(k, i); }, [kind, id]);
   const selected = () => ev(() => [...wbMultiSelection].concat(wbSelectedItem ? [`${wbSelectedItem.kind}:${wbSelectedItem.id}`] : []));
-  const depth = () => ev(() => wbUndoStack.length);
+  const depth = () => ev(() => wbStacks.undo.length);
   const sketchData = (id) => ev((i) => JSON.parse(wbFindItem("sketch", i).data), id);
   const box = (id) => ev((i) => { const b = wbItemBBox("sketch", wbFindItem("sketch", i)); return { w: Math.round(b.maxX - b.minX), h: Math.round(b.maxY - b.minY) }; }, id);
   const objectBox = (id) => ev((i) => { const o = wbFindItem("object", i); return { w: o.width, h: o.height, r: o.rotation || 0 }; }, id);

@@ -48,7 +48,7 @@ async function snapshot(page, withStorage) {
     const H = { 'X-Auth-Token': localStorage.getItem('token') || '' };
     const get = async (p) => { try { return await (await fetch(base + p, { headers: H })).json(); } catch (e) { return null; } };
     const out = {};
-    for (const p of ['/entries?limit=500', '/documents', '/reminders', '/bookmarks', '/whiteboard/boards', '/tags', '/categories', '/skills', '/preferences', '/entities', '/chat/tools', '/learned/switches', '/models/sampling', '/websearch/providers', '/models/utility-model', '/conversations']) out[p] = await get(p);
+    for (const p of ['/entries?limit=500', '/documents', '/reminders', '/bookmarks', '/whiteboard/boards', '/tags', '/categories', '/skills', '/preferences', '/entities', '/chat/tools', '/learned/switches', '/models/sampling', '/websearch/providers', '/conversations']) out[p] = await get(p);
     const docs = out['/documents'] || [];
     for (const d of docs.slice(0, 6)) out['/documents/' + d.id] = await get('/documents/' + d.id);
     for (const b of (out['/whiteboard/boards'] || []).filter((b) => /^Probe/.test(b.title || ''))) out['/whiteboard/?board_id=' + b.id] = await get('/whiteboard/?board_id=' + b.id);
@@ -73,14 +73,14 @@ async function closeMenus(page) {
 async function clearStacks(page) {
   await page.evaluate(() => {
     try { undoStack.length = 0; redoStack.length = 0; } catch (e) {}
-    try { wbUndoStack = []; wbRedoStack = []; wbUpdateUndoRedoButtons(); } catch (e) {}
+    try { wbStacks.undo = []; wbStacks.redo = []; wbUpdateUndoRedoButtons(); } catch (e) {}
   });
 }
 async function stackState(page) {
   return page.evaluate(() => {
     let a = 0, w = 0;
     try { a = undoStack.length; } catch (e) {}
-    try { w = wbUndoStack.length; } catch (e) {}
+    try { w = wbStacks.undo.length; } catch (e) {}
     const bar = document.getElementById('status-undo');
     const toastUndo = [...document.querySelectorAll('.toast button, #toast button, .toast-action')].some((b) => /undo/i.test(b.textContent));
     return { app: a, board: w, bar: !!bar && !bar.disabled, toastUndo };
@@ -352,10 +352,14 @@ async function touchSetting(page, key) {
             const st = await stackState(page); const s1 = await snapshot(page, true);
             if (String(s1) === String(s0)) r = { label: ctl.label, status: 'nochange' };
             else {
-              await page.keyboard.press('Control+z'); await page.waitForTimeout(WAIT);
+              //: Behind the Settings modal Ctrl+Z is a pause, not a step (settings-wiring.js
+              //: `behindModal`); a setting's door is its toast's Undo, so that is what is pressed.
+              const viaToast = st.toastUndo && await page.evaluate(() => { const b = [...document.querySelectorAll('.toast button, #toast button, .toast-action')].find((x) => /undo/i.test(x.textContent)); if (b) b.click(); return !!b; });
+              if (!viaToast) await page.keyboard.press('Control+z');
+              await page.waitForTimeout(WAIT);
               const s2 = await snapshot(page, true);
               r = { label: ctl.label, ...st, undone: String(s2) === String(s0), redone: null };
-              if (r.undone) { await page.keyboard.press('Control+Shift+z'); await page.waitForTimeout(WAIT); r.redone = String(await snapshot(page, true)) === String(s1); }
+              if (r.undone && !viaToast) { await page.keyboard.press('Control+Shift+z'); await page.waitForTimeout(WAIT); r.redone = String(await snapshot(page, true)) === String(s1); }
             }
           }
         } else r = await probe(page, surface, ctl, false);
