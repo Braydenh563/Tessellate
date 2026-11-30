@@ -13,7 +13,7 @@
 // A control (no action) is sampled first; what appears on its own is noise.
 //
 //   BASE=http://127.0.0.1:8807 THEME=dark W=390 OUT=/path/flags.json \
-//     node scratchpad/ui-sweeps/motionflag.js [surface,...]
+//     [SECTIONS=0:6] node scratchpad/ui-sweeps/motionflag.js [surface,...]
 //
 // Prints one line per flagged signature and a count per surface and kind.
 const { boot } = require('./lib.js');
@@ -202,7 +202,8 @@ const INSTRUMENT = (dangerSrc) => {
     const rows = { appeared: [], vanished: [], triggers: 0, nostart: 0, lost: 0 };
     const seenSigs = []; const noise = new Set();
     let sections = [null];
-    if (s.sections) sections = await page.evaluate(() => SETTINGS_SECTIONS.slice());
+    // SECTIONS=a:b, settings sections a to b-1 only: the whole of Settings is past the 600 s cap.
+    if (s.sections) sections = (await page.evaluate(() => SETTINGS_SECTIONS.slice())).slice(...(process.env.SECTIONS || '0:999').split(':').map(Number));
     else if (s.subtabs) { await enter(s, null); const n = await page.evaluate((q) => document.querySelectorAll(q).length, s.subtabs); sections = Array.from({ length: n }, (_, i) => 'tab' + i); }
     for (const section of sections) {
       await enter(s, section);
