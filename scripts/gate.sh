@@ -380,6 +380,7 @@ if [ "$SWEEPS" = 1 ]; then
 else
   skipped+=("sweeps (--sweeps, needs BASE)")
 fi
+echo "source-text tests: $("$PY" scripts/source_text_tests.py 2>/dev/null || echo ?) (L-general-9: new ones say why in their docstring)"
 echo "ran:     ${ran[*]}"
 echo "passed:  ${passed[*]:-none}"
 echo "failed:  ${failed[*]:-none}"
