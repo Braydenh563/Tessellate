@@ -15,11 +15,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 5 | 0 | 3 | 0 | 5 |
+| ui-modernisation | 0 | 4 | 0 | 3 | 0 | 4 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 171 | 54 | 0 | 69 | 355 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 176 | 57 | 3 | 70 | 363 |
+| all | 130 | 175 | 57 | 3 | 70 | 362 |
 
 ## graph
 
@@ -43,7 +43,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-253** `ui-modernisation` owner-call, M: Companion top third cut just before the status-bar tuck: not reproduced, needs the owner's viewport and steps. From worker brief, owner bug. Evidence: tuck probes at 600x400, 700x420, 820x520, 420x640: 0 top-clip frames; ancestors measured per frame
 - [ ] **L-ui-modernisation-254** `ui-modernisation` owner-call, M: Desktop companion pink patch above the closed mouth: not reproduced at rest; check the open-to-closed mouth crossfade. From worker brief, owner bug. Evidence: closed mouth clean at rest in 17 moods; tongue pink #ff94aa only under grin, big, laugh; crossfade frames not captured
 - [ ] **L-ui-modernisation-255** `ui-modernisation` owner-call, S: Atlas third eyebrow: not reproduced as a brow; find which stroke the owner reads as one (fringe lock, lid line, eye arc mid-ease). From worker brief, owner bug. Evidence: 2 brow-line paths in 17 moods x 2 looks; tests/test_atlas_two_brows.py pins the source; third stroke not found
-- [ ] **L-ui-modernisation-258** `ui-modernisation` open, M: 13a colour literals in characters-lazy.css: 28 left. From L-ui-modernisation-227. Evidence: characters-lazy.css 28 colour literals left in tests/test_style_scale.py COLOUR_LITERALS_LEFT; face colours to 05 face tokens; the token budget (417) is at its cap, so a new token must retire one
 
 ## timeline
 
