@@ -563,9 +563,12 @@ const settingsSections = (env) => env.js(() => [...document.querySelectorAll('#s
 
 //: Every press of a switch raises a toast, and a phone stacks them into a "+N more"
 //: button over the middle of Settings: put them away before looking for a switch under them.
+//: No wait for the leave animation: `dismissToast` marks the card `.is-leaving`, which is
+//: `pointer-events: none` at once (01-forms-settings.css), so a press goes through it straight away.
+//: The 500 ms this waited per call, twice a switch, put 390 dark settings at 294 s of the 300 s
+//: shard deadline (CI, deepflows SHARD=7 on #289).
 async function clearToasts(env) {
   await env.js(() => document.querySelectorAll('.toast').forEach((t) => dismissToast(t)));
-  await env.wait(500);
 }
 
 //: Go to a section the way the screen offers it: the nav on a desktop, the
