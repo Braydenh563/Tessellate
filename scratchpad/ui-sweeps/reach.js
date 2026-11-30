@@ -102,26 +102,38 @@ async function home(page) {
 const tabOf = new Map();
 const T = { look: 0, click: 0, replay: 0, wait: 0, nLook: 0, nClick: 0, nReplay: 0 };
 const timed = (k, n, f) => async (...a) => { const t = Date.now(); try { return await f(...a); } finally { T[k] += Date.now() - t; T[n]++; } };
-async function replay0(page, path) {
+// A replay stands where the node stood: each step waits only until the next
+// key can be pressed (a retry every 60 ms, not a fixed 420), and the last
+// waits until the page reads as the node's own signature.
+async function pressSoon(page, key, ms = 500) {
+  for (let t = 0; ; t += 60) {
+    if (await clickKey(page, key)) return true;
+    if (t >= ms) return false;
+    await page.waitForTimeout(60);
+  }
+}
+async function standsAs(page, node) {
+  for (let t = 0; t < 500; t += 80) {
+    const now = await look(page);
+    if (now.sig === node.sig) return true;
+    await page.waitForTimeout(80);
+  }
+  return true; // the old fixed wait would have gone on; the press is then judged as before
+}
+async function replay0(page, node) {
+  const path = node.path;
   const tab = tabOf.get(path[0]);
   if (tab) {
     await L.closeOverlays(page);
     const ok = await page.evaluate((t) => { try { closeActionMenus(); switchTab(t); return true; } catch (e) { return false; } }, tab.replace(/^tab-/, ''));
     if (ok) {
-      await page.waitForTimeout(420);
-      for (const key of path.slice(1)) {
-        if (!(await clickKey(page, key))) return false;
-        await page.waitForTimeout(420);
-      }
-      return true;
+      for (const key of path.slice(1)) if (!(await pressSoon(page, key))) return false;
+      return path.length > 1 ? standsAs(page, node) : (await page.waitForTimeout(300), true);
     }
   }
   await home(page);
-  for (const key of path) {
-    if (!(await clickKey(page, key))) return false;
-    await page.waitForTimeout(420);
-  }
-  return true;
+  for (const key of path) if (!(await pressSoon(page, key))) return false;
+  return standsAs(page, node);
 }
 
 const replay = timed('replay', 'nReplay', replay0);
@@ -130,6 +142,10 @@ const clickKey = timed('click', 'nClick', clickKey0);
 (async () => {
   const { browser, page } = await L.boot();
   await L.ensureSeed(page);
+  // A fresh data dir is seeded after the page loaded, so the lists the crawl
+  // reads were empty: depth 2 found 5 destinations instead of 34 (L-general-89).
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(3000);
   await home(page);
   const start = await look(page);
   const seen = new Map([[start.sig, { depth: 0, path: [], name: 'Dashboard' }]]);
@@ -178,7 +194,7 @@ const clickKey = timed('click', 'nClick', clickKey0);
         .filter((k) => { const id = (inOverlay ? node.sig : node.page) + '#' + k; if (pressed.has(id)) return false; pressed.add(id); return true; });
       let inPlace = false;
       for (const key of cands.slice(0, Number(process.env.CAP || 45))) {
-        if (!inPlace) { if (!(await replay(page, node.path))) break; }
+        if (!inPlace) { if (!(await replay(page, node))) { T.replayFail = (T.replayFail || 0) + 1; if (process.env.DEBUG) console.log('  replay failed: ' + node.path.join(' > ')); break; } }
         if (!(await clickKey(page, key))) { inPlace = false; continue; }
         { const t = Date.now(); await page.waitForTimeout(waitMs); T.wait += Date.now() - t; }
         const now = await look(page);
