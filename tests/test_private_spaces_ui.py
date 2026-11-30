@@ -65,7 +65,7 @@ def test_leaving_asks_keep_private_first():
 
 
 def test_a_notes_private_row_is_locked_on_inside():
-    menu = (JS / "entry-menu.js").read_text(encoding="utf-8")
+    menu = unwrapped((JS / "entry-menu.js").read_text(encoding="utf-8"))
     assert '"Move it out of this space to share it"' in menu and "disabled: true" in menu
 
 

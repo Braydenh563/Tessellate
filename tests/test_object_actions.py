@@ -8,6 +8,7 @@ without it fails here rather than quietly losing the route.
 from __future__ import annotations
 
 from pathlib import Path
+from tests._js_scope import unwrapped
 from tests._app_js import app_js_text, frontend_text
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
@@ -96,7 +97,7 @@ def test_the_shared_row_says_the_same_thing_everywhere():
 def test_duplicate_sits_with_the_notes_own_actions_not_under_add():
     """Audit 1028 S12: Duplicate lived in the Add flyout, beside "Make a mind
     map" and "Accept the filing", where nobody looks for a copy."""
-    menus = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "entry-menu.js").read_text(encoding="utf-8")
+    menus = unwrapped((Path(__file__).resolve().parents[1] / "frontend" / "js" / "entry-menu.js").read_text(encoding="utf-8"))
     top = menus.index("const topLevel = [")
     add = menus.index("const addItems = [")
     duplicate = menus.index('label: "ph:copy Duplicate"')

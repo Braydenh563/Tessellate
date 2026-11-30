@@ -5690,13 +5690,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `askAtlasAboutNote` | frontend/js/entry-menu.js:477 |
-| `fillEntryMenu` | frontend/js/entry-menu.js:8 |
-| `generateEntryTitle` | frontend/js/entry-menu.js:525 |
-| `inlineActionIs` | frontend/js/entry-menu.js:565 |
-| `removeEntryTitle` | frontend/js/entry-menu.js:550 |
-| `toggleEntryPrivacy` | frontend/js/entry-menu.js:482 |
-| `translateNoteInDesk` | frontend/js/entry-menu.js:575 |
+| `askAtlasAboutNote` | frontend/js/entry-menu.js:478 |
+| `fillEntryMenu` | frontend/js/entry-menu.js:9 |
+| `generateEntryTitle` | frontend/js/entry-menu.js:526 |
+| `inlineActionIs` | frontend/js/entry-menu.js:566 |
+| `removeEntryTitle` | frontend/js/entry-menu.js:551 |
+| `toggleEntryPrivacy` | frontend/js/entry-menu.js:483 |
+| `translateNoteInDesk` | frontend/js/entry-menu.js:576 |
 
 ### frontend/js/extra-notice.js (14)
 

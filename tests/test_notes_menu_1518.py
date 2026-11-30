@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from tests._js_scope import unwrapped
 
-TEXT = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "entry-menu.js").read_text(encoding="utf-8")
+TEXT = unwrapped((Path(__file__).resolve().parents[1] / "frontend" / "js" / "entry-menu.js").read_text(encoding="utf-8"))
 
 
 def _group(name: str) -> str:
