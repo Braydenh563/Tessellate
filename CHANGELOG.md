@@ -48,6 +48,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Frontend (L-whiteboard-78): the five board closures over 900 lines (`wbInitPointer`, `wbInitPan`, `wbInitMenus`, `renderWhiteboard`, `renderWbObjects`) are split into call lists of parts under 150 lines each, and their rows leave the function-size seed; `scripts/carve_js.js` does the splitting.
 - Docs (L787): the copies of CHANGELOG.md, CONTRIBUTING.md and SECURITY.md under `docs/` are retired (the Pages site links the root files); `tests/test_docs_site.py` now fails if one comes back, and the release and contributing notes say one CHANGELOG.
 ## [Unreleased]
+- Internal (L-world-class-914): routes_auth.py 2420 to 1583, routes_files.py 2343 to 1930, routes_graph.py 2115 to 1743 and app.py 2038 to 1662 lines; the new routers are lazy rows (recovery, LAN, exports, paths) and app_guards.py.
 - Internal (L-world-class-914): ai/composer_digest.py 2341 to 1770 and composer_digest_lines.py 2719 to 1819 lines; six closure modules (offers, chips, insight, tense, gist, members).
 - Internal (L-world-class-914): core/desk_companion.py 2141 to 1932 lines; screen geometry, the look script and the snooze timer move to desk_companion_screen.py.
 - Internal (L-world-class-914): __main__.py 2772 to 1844 lines; the relaunch helpers and the repair and splash tools move to launcher_relaunch.py and launcher_tools.py.
