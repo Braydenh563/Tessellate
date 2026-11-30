@@ -21,6 +21,8 @@ const { boot } = require('./lib.js');
     const { browser, page } = await boot({ viewport: { width: 1280, height: 800 } });
     await page.evaluate((look) => {
       localStorage.setItem('atlas-look', look);
+      // The app reads its prefs, not localStorage (a stale pref drew the other look).
+      if (typeof prefs !== 'undefined') prefs.set('atlas-look', look);
       document.documentElement.dataset.avatarMotion = 'always';
       localStorage.removeItem('nm-buddy-spots');
       const b = $('avatar-buddy');
@@ -51,8 +53,15 @@ const { boot } = require('./lib.js');
       };
       const sides = (pts, y) => {
         const xs = [];
+        // A fill of several subpaths (his cloak and its tatters) is sampled
+        // by length straight across each moveTo; that chord is no edge
+        // (L-world-class-873: it crossed the join rows at 25.4 to 25.7), so
+        // a step far longer than the typical one is skipped.
+        const gaps = pts.slice(1).map((b, i) => Math.hypot(b[0] - pts[i][0], b[1] - pts[i][1])).sort((p, q) => p - q);
+        const far = 4 * gaps[gaps.length >> 1];
         for (let i = 1; i < pts.length; i += 1) {
           const [a, b] = [pts[i - 1], pts[i]];
+          if (Math.hypot(b[0] - a[0], b[1] - a[1]) > far) continue;
           if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) xs.push(a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0]));
         }
         return xs.length >= 2 ? [Math.min(...xs), Math.max(...xs)] : null;
@@ -128,7 +137,9 @@ const { boot } = require('./lib.js');
       poses[name] = Math.max(...rows.filter((v) => v !== null));
       if (poses[name] > worst.step) worst = { step: poses[name], what: name };
     }
-    console.log(look, JSON.stringify({ idleMax, poses, worst }));
+    // The look drawn, by the torso's first point (a stale pref once drew the other one).
+    const drawn = await page.evaluate(() => document.querySelector('.nm-viewer .atl-figure-box .atl-layer-body .nmb-torso > path.atl-skin').getAttribute('d').slice(0, 9));
+    console.log(look, drawn, JSON.stringify({ idleMax, poses, worst }));
     if (worst.step > MAX) fails.push(`${look}: the torso and the lower body step ${worst.step}px apart (${worst.what})`);
     await browser.close();
   }
