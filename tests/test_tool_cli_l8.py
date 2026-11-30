@@ -50,7 +50,7 @@ def test_the_launcher_hands_tool_to_the_cli():
     from tessellate import __main__ as launcher
 
     src = Path(launcher.__file__).read_text(encoding="utf-8")
-    assert "sys.argv[1] == \"tool\"" in src and "mcp_server.run_cli" in src
+    assert 'sys.argv[1] == "tool"' in src and "mcp_server.run_cli" in src
 
 
 def test_the_skill_lists_the_offered_tools_and_no_secret(app_state):
