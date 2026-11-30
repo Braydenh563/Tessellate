@@ -2637,8 +2637,10 @@
   padding: var(--space-2) var(--space-2) 0;
 }
 
+/* A floor, not a height: below 820 the send takes the 44 px target and stood 6px out of its 32 px well, its ring 0.4px from
+   the pane's clip (wrapzoom-docs at 768, L-general-81). */
 .search-field.dgm-ai-form {
-  height: var(--control-h);
+  min-height: var(--control-h);
   padding-inline-end: var(--space-1);
 }
 

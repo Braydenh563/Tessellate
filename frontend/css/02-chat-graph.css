@@ -2742,6 +2742,13 @@ kbd {
     box-shadow: none;
     background: none;
   }
+  /* The submenu above reaches ring-room past the group on both sides, which the group's own padding takes in: the
+     overflow stays inside its padding box, so nothing scrolls (the sweep read 4px of it, L-general-80). */
+  .menu-nested > .menu-group-open,
+  .wb-menu-section.menu-nested {
+    margin-inline: calc(-1 * var(--ring-room));
+    padding-inline: var(--ring-room);
+  }
   .action-menu.menu-nested > :not(.menu-group-open),
   .wb-board-menu.menu-nested > :not(.menu-group-open),
   .menu-group-open > .menu-item:first-child {

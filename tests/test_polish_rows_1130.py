@@ -32,3 +32,20 @@ def test_over_phone_settings_a_toast_passes_presses_through_except_on_its_own_bu
     at = css.index("body:has(#settings-modal:not(.hidden)) #toast-box > .toast {")
     assert "pointer-events: none" in css[at : at + 120]
     assert "#toast-box > .toast :is(button, a) {\n    pointer-events: auto;" in css
+
+
+def test_a_nested_menu_level_carries_the_ring_room_up_through_its_group() -> None:
+    css = _css("02-chat-graph.css")
+    at = css.index("@media (max-width: 819.98px), (hover: none) {\n  .action-menu.submenu {")
+    block = css[at : at + 1800]
+    assert "margin: 0 calc(-1 * var(--ring-room));" in block and "padding: 0 var(--ring-room);" in block
+    group = block[block.index(".menu-nested > .menu-group-open"):][:260]
+    assert ".wb-menu-section.menu-nested" in group and "margin-inline: calc(-1 * var(--ring-room));" in group, (
+        "the group and the section take the ring room in, or the submenu's 4px reads as scrollable overflow"
+    )
+
+
+def test_the_diagram_ask_form_is_a_floor_so_a_44px_send_does_not_leave_it() -> None:
+    css = _css("diagram-lazy.css")
+    rule = css[css.index(".search-field.dgm-ai-form {") :][:120]
+    assert "min-height: var(--control-h);" in rule and "\n  height: var(--control-h)" not in rule
