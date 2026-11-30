@@ -342,7 +342,7 @@ MORE_TOPICS: list[dict] = [
             "date in your words from Read text, so a small model computes "
             "nothing itself; Check answer finds any number its answer "
             "says that the notes do not, and Propose act shows a change as a card you confirm. "
-            "Settings, Tools it can use lists the actions Atlas may take in "
+            "Settings, Tools it can use (a row of buttons at the top jumps to Offered, Budget, Allowed or Other apps) lists the actions Atlas may take in "
             "Agent mode, grouped as Reads your notebook, Asks you first "
             "and Reaches the web; turn one off and it is never "
             "offered, or a whole group with its Turn all off. Every change "

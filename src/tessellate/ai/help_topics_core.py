@@ -489,7 +489,8 @@ HELP_TOPICS: list[dict] = [
             "and On or Off overrides that. The Appearance panel (Pop out at the top, "
             "or Ctrl+K, Appearance) holds the same settings beside the app, with "
             "a strip of sections and a Peek button. The sliders' numbers (Zoom, "
-            "Corner rounding, Glass blur) type in too."
+            "Corner rounding, Glass blur) type in too. Settings, Appearance has its own row of "
+            "section buttons (Themes, Colour, Type, Effects, Faces) that opens a section and goes to it."
         ),
         "badge": {"label": "Appearance", "section": "appearance"},
     },
