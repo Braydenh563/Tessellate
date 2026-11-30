@@ -25,7 +25,13 @@ def test_a_condition_that_never_holds_still_times_out(monkeypatch) -> None:
     monkeypatch.setattr(_wait.time, "monotonic", lambda: next(ticks))
     monkeypatch.setattr(_wait.time, "sleep", lambda _s: None)
     seen = []
-    assert _wait.wait_for(lambda: seen.append(1) and False, 2.0) is False
+
+    def never() -> bool:
+        seen.append(1)
+        return False
+
+    held = _wait.wait_for(never, 2.0)  # called outside the assert, so -O keeps the reads
+    assert held is False
     assert len(seen) >= 2  # looked while waiting and once at the deadline
 
 
