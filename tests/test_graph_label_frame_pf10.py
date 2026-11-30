@@ -139,3 +139,11 @@ def test_no_canvas_copy_while_the_camera_moves() -> None:
     assert keepable, "gcDraw no longer decides keepable"
     assert "s.cameraAt" in keepable.group(1) and "GC_KEEP_STILL_MS" in keepable.group(1)
     assert re.search(r"const GC_KEEP_STILL_MS = \d+;", CANVAS)
+
+
+def test_no_canvas_copy_on_a_map_whose_full_draw_is_dear() -> None:
+    """The copy is a drawImage of the visible canvas: it forces the whole frame's raster at once (PF10)."""
+    keepable = re.search(r"const keepable =(.*?);", _fn("gcDraw"), re.S)
+    assert keepable, "gcDraw no longer decides keepable"
+    assert "!gcTickSnaps(s)" in keepable.group(1)
+    assert re.search(r"function gcTickSnaps\(s\) \{\s*return \(s\.drawCost \|\| 0\) > GC_GLIDE_COST_MS;", CANVAS)

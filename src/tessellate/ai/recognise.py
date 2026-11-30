@@ -1367,6 +1367,51 @@ def _clock_after(low: str, end: int, evening: bool) -> tuple[time, int] | None:
     return None
 
 
+def _every_named(unit: str, interval: int) -> tuple[list[str], str] | None:
+    """The rule and words for a weekday, "weekday"/"weekend" or a part of the day, None for a span."""
+    if unit in _WEEKDAYS:
+        rule = ["FREQ=WEEKLY"] + ([f"INTERVAL={interval}"] if interval > 1 else []) + [f"BYDAY={_WEEKDAY_CODES[_WEEKDAYS[unit]]}"]
+        return rule, _WEEKDAY_NAMES[_WEEKDAYS[unit]]
+    if unit in ("weekday", "weekend"):
+        return ["FREQ=WEEKLY", "BYDAY=" + ("MO,TU,WE,TH,FR" if unit == "weekday" else "SA,SU")], unit
+    if unit in _PARTS:
+        return ["FREQ=DAILY", f"BYHOUR={_PARTS[unit]}", "BYMINUTE=0"], unit
+    return None
+
+
+def _every_rule(found: re.Match) -> tuple[list[str], str]:
+    """The rule and words for "every [other|N] <unit>" (a weekday, part of the day, or a span)."""
+    other, count, unit, monthday = found.groups()
+    interval = 2 if other else (int(count) if count and count.isdigit() else _WORD_COUNTS.get(count or "", 1))
+    words = "every " + ("other " if other else f"{count} " if count else "")
+    named = _every_named(unit, interval)
+    if named:
+        return named[0], words + named[1]
+    freq = {"day": "DAILY", "week": "WEEKLY", "fortnight": "WEEKLY", "month": "MONTHLY", "year": "YEARLY"}[unit]
+    interval *= 2 if unit == "fortnight" else 1
+    rule = [f"FREQ={freq}"] + ([f"INTERVAL={interval}"] if interval > 1 else [])
+    if monthday:
+        rule.append(f"BYMONTHDAY={int(monthday)}")
+    return rule, words + unit + ("s" if interval > 1 and not other else "")
+
+
+def _adverb_rule(adverb: str) -> list[str]:
+    """The rule for "daily", "nightly", "weekly", "fortnightly", "monthly", "yearly", "annually"."""
+    freq = {"daily": "DAILY", "nightly": "DAILY", "weekly": "WEEKLY", "fortnightly": "WEEKLY", "monthly": "MONTHLY",
+            "yearly": "YEARLY", "annually": "YEARLY"}[adverb]
+    rule = [f"FREQ={freq}"] + (["INTERVAL=2"] if adverb == "fortnightly" else [])
+    return rule + (["BYHOUR=20", "BYMINUTE=0"] if adverb == "nightly" else [])
+
+
+def _plural_day_rule(name: str) -> tuple[list[str], str]:
+    """The rule and words for "fridays", "weekdays", "weekends"."""
+    if name in ("weekdays", "weekends"):
+        rule = ["FREQ=WEEKLY", "BYDAY=" + ("MO,TU,WE,TH,FR" if name == "weekdays" else "SA,SU")]
+    else:
+        rule = ["FREQ=WEEKLY", f"BYDAY={_WEEKDAY_CODES[_WEEKDAYS[name[:-1]]]}"]
+    return rule, "every " + name[:-1]
+
+
 def _recurrence_cands(low: str) -> list[tuple]:
     out = []
 
@@ -1381,41 +1426,13 @@ def _recurrence_cands(low: str) -> list[tuple]:
         out.append((start, end, "recurrence", ";".join(rule), words, 0))
 
     for found in _rx("every").finditer(low):
-        other, count, unit, monthday = found.groups()
-        interval = 2 if other else (int(count) if count and count.isdigit() else _WORD_COUNTS.get(count or "", 1))
-        rule, words = [], "every " + ("other " if other else f"{count} " if count else "")
-        if unit in _WEEKDAYS:
-            rule = ["FREQ=WEEKLY"] + ([f"INTERVAL={interval}"] if interval > 1 else []) + [f"BYDAY={_WEEKDAY_CODES[_WEEKDAYS[unit]]}"]
-            words += _WEEKDAY_NAMES[_WEEKDAYS[unit]]
-        elif unit in ("weekday", "weekend"):
-            rule = ["FREQ=WEEKLY", "BYDAY=" + ("MO,TU,WE,TH,FR" if unit == "weekday" else "SA,SU")]
-            words += unit
-        elif unit in _PARTS:
-            rule = ["FREQ=DAILY", f"BYHOUR={_PARTS[unit]}", "BYMINUTE=0"]
-            words += unit
-        else:
-            freq = {"day": "DAILY", "week": "WEEKLY", "fortnight": "WEEKLY", "month": "MONTHLY", "year": "YEARLY"}[unit]
-            interval *= 2 if unit == "fortnight" else 1
-            rule = [f"FREQ={freq}"] + ([f"INTERVAL={interval}"] if interval > 1 else [])
-            if monthday:
-                rule.append(f"BYMONTHDAY={int(monthday)}")
-            words += unit + ("s" if interval > 1 and not other else "")
-        add(found.start(), found.end(), rule, words)
+        add(found.start(), found.end(), *_every_rule(found))
     #: "weekly review every friday": with an "every ..." said, "weekly" is
     #: the thing's name, not a second repeat (Brief 66's sweep).
     for found in () if out else _rx("adverb").finditer(low):
-        freq = {"daily": "DAILY", "nightly": "DAILY", "weekly": "WEEKLY", "fortnightly": "WEEKLY", "monthly": "MONTHLY",
-                "yearly": "YEARLY", "annually": "YEARLY"}[found.group(1)]
-        rule = [f"FREQ={freq}"] + (["INTERVAL=2"] if found.group(1) == "fortnightly" else [])
-        rule += ["BYHOUR=20", "BYMINUTE=0"] if found.group(1) == "nightly" else []
-        add(found.start(), found.end(), rule, found.group(1))
+        add(found.start(), found.end(), _adverb_rule(found.group(1)), found.group(1))
     for found in _rx("plural_day").finditer(low):
-        name = found.group(1)
-        if name in ("weekdays", "weekends"):
-            rule = ["FREQ=WEEKLY", "BYDAY=" + ("MO,TU,WE,TH,FR" if name == "weekdays" else "SA,SU")]
-        else:
-            rule = ["FREQ=WEEKLY", f"BYDAY={_WEEKDAY_CODES[_WEEKDAYS[name[:-1]]]}"]
-        add(found.start(), found.end(), rule, "every " + name[:-1])
+        add(found.start(), found.end(), *_plural_day_rule(found.group(1)))
     _nth_weekday_cands(low, add)
     return out
 

@@ -39,7 +39,7 @@ THROUGH = {
     "api/routes_files.py::attached_file_pdf_unlock",
     "api/routes_files.py::attached_file_pdf_page",
     "api/routes_files.py::attached_file_text",
-    "api/routes_files.py::caption_media",
+    "api/routes_files.py::_caption_picture",
     "api/routes_files.py::download_file",
     "api/routes_files.py::get_media",
     "api/routes_files.py::media_text",
@@ -70,6 +70,7 @@ THROUGH = {
 #: Hands the folder or a path in it to a function above (or to one that
 #: refuses a sealed file with a 409), and reads nothing itself.
 HANDS_ON = {
+    "api/routes_files.py::_describe_upload_document": "_extracted_text unseals the path",
     "api/chat_attach.py::_picture_sizes": "core/imagesize reads the header through sealed_files",
     "api/chat_request.py::_image_caption_context": "_caption_of unseals or skips",
     "entry/export_folder.py::write": "_write_attachments seals a private space's file",

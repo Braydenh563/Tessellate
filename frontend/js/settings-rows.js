@@ -73,6 +73,7 @@
     { key: "autonomous_tasks_model", id: "pref-autonomous-model" },
     { key: "battery_efficient_mode", id: "pref-battery-mode" },
     { key: "smart_model_routing_enabled", id: "pref-smart-model-routing" },
+    { key: "pick_model_by_task", id: "pref-pick-model-by-task" },
     { key: "local_only_ai", id: "local-only-ai" },
     { key: "tool_focus", id: "tool-focus-auto", radio: "tool-focus" },
     { key: "small_model_mode", id: "small-model-mode" },

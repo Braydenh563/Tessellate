@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import clock
 from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, question_noise, verdicts, why
 from tessellate.ai import cite_marks, composer_digest_sentences
-from tessellate.ai import composer_dialogue
+from tessellate.ai import composer_dialogue, task_routing
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.grounding import SentenceGrounder, composed_support
 from tessellate.ai.ollama_client import OllamaError
@@ -188,7 +188,26 @@ def one_turn_provider(body: ChatRequest):  # noqa: ANN201
 def one_turn_models(body: ChatRequest, feature: str):  # noqa: ANN201
     """The model view this turn answers with: its surface's, or the one named."""
     manager = deps.get_model_manager().for_feature(feature)
-    return manager.for_model(body.model) if body.model else manager
+    if body.model:
+        return manager.for_model(body.model)
+    picked = _model_by_task(body, feature, manager)
+    return manager.for_model(picked) if picked else manager
+
+
+def _model_by_task(body: ChatRequest, feature: str, manager) -> str:  # noqa: ANN001
+    """The utility model for a simple turn when "Pick the model by task" is on
+    (L-chat-280), else "". Off by default; a feature pinned to a model keeps it."""
+    config = deps.get_config()
+    if not config.get_preference("pick_model_by_task", False) or manager.feature_override(feature):
+        return ""
+    try:
+        installed = deps.get_ollama().list_models()
+    except Exception:  # noqa: BLE001  # no list is no routing, the turn goes as before
+        logging.getLogger(__name__).debug("_model_by_task: no model list", exc_info=True)
+        return ""
+    return task_routing.pick_model(
+        body.question, manager.chat_model(), str(config.get_preference("utility_model", "") or ""), installed
+    )
 
 
 def _composes_offline(body: ChatRequest) -> bool:

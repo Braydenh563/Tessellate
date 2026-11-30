@@ -251,6 +251,7 @@ function showSettingsSection(name) {
       .then((prefs) => {
         prefsCache = prefs;
         $("pref-smart-model-routing").checked = prefs.smart_model_routing_enabled ?? true;
+        $("pref-pick-model-by-task").checked = Boolean(prefs.pick_model_by_task);
       })
       .catch(() => {});
     renderModelBench();

@@ -3344,9 +3344,13 @@
     //: 1,100-note map six glide frames each copied the canvas for 105 ms, 631 of 1,336 ms of draw time.
     //: The glide's last step (its "end") draws once more, and that frame keeps. A layout, a drag or a
     //: hover is refused by `gcDrawLabels.frame` too.
+    //: **Nor on a map whose full draw is dear** (`gcTickSnaps`, PF10): the copy is a `drawImage` of the
+    //: visible canvas, which forces the frame's whole raster at once, 603 of 732 ms of draw time on the
+    //: opening of 1,100 notes (long frames 2,246 and 1,948 ms summed, 1,014 and 1,531 without it). A
+    //: fade on such a map is a few full frames at the draw cost's own pace, and the copy bought nothing.
     const keepable =
       !s.paintMode && s.ctx.canvas === s.canvas && !s.layoutRunning && !s.dragNode && s.hoveredId == null &&
-      performance.now() - (s.cameraAt || 0) > GC_KEEP_STILL_MS;
+      !gcTickSnaps(s) && performance.now() - (s.cameraAt || 0) > GC_KEEP_STILL_MS;
     let labelBase = null;
     if (s.paintMode !== "dim" && gcDrawLabels(ctx, s, placedLabels, fadeStep, k, keepable && !othersFading ? () => (labelBase = gcDrawLabels.keep(s)) : null)) f.fading = true;
     if (!over && s.fitCheck > 0) {
