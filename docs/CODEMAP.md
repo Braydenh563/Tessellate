@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 449.
 
 ## Frontend functions (9328)
 
@@ -6505,6 +6505,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `libraryMetaProperty` | frontend/js/library-bulk.js:164 |
 | `libraryMetaTags` | frontend/js/library-bulk.js:42 |
 
+### frontend/js/library-contents-more.js (9)
+
+| Name | File:line |
+|---|---|
+| `contentsRenameTopic` | frontend/js/library-contents-more.js:35 |
+| `contentsSetAll` | frontend/js/library-contents-more.js:245 |
+| `contentsTreeKeys` | frontend/js/library-contents-more.js:260 |
+| `contentsWireTopicHeading` | frontend/js/library-contents-more.js:9 |
+| `noteAnyImage` | frontend/js/library-contents-more.js:431 |
+| `noteFirstImage` | frontend/js/library-contents-more.js:421 |
+| `remindAbout` | frontend/js/library-contents-more.js:386 |
+| `renderContents` | frontend/js/library-contents-more.js:89 |
+| `showDetailDialog` | frontend/js/library-contents-more.js:337 |
+
 ### frontend/js/library-links.js (37)
 
 | Name | File:line |
@@ -6557,7 +6571,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `pickMediaDialog` | frontend/js/library-pick.js:199 |
 | `pickerRememberedSource` | frontend/js/library-pick.js:19 |
 
-### frontend/js/library.js (271)
+### frontend/js/library.js (262)
 
 | Name | File:line |
 |---|---|
@@ -6595,14 +6609,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `contentsNoteRow` | frontend/js/library.js:12975 |
 | `contentsOpenDocument` | frontend/js/library.js:12894 |
 | `contentsOrderedKeys` | frontend/js/library.js:12847 |
-| `contentsRenameTopic` | frontend/js/library.js:13164 |
 | `contentsRowBody` | frontend/js/library.js:12923 |
 | `contentsSectionLabel` | frontend/js/library.js:12827 |
-| `contentsSetAll` | frontend/js/library.js:13374 |
 | `contentsTopicNames` | frontend/js/library.js:12836 |
 | `contentsTreeItem` | frontend/js/library.js:12909 |
-| `contentsTreeKeys` | frontend/js/library.js:13389 |
-| `contentsWireTopicHeading` | frontend/js/library.js:13138 |
 | `createLibrarySelectbar` | frontend/js/library.js:11491 |
 | `deleteBookmarkGroup` | frontend/js/library.js:11991 |
 | `deleteBookmarksWithUndo` | frontend/js/library.js:11807 |
@@ -6661,8 +6671,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `mediaRowDeleteEndpoint` | frontend/js/library.js:9181 |
 | `mediaRowKey` | frontend/js/library.js:9174 |
 | `metaLine` | frontend/js/library.js:4382 |
-| `noteAnyImage` | frontend/js/library.js:13560 |
-| `noteFirstImage` | frontend/js/library.js:13550 |
 | `ocrAllText` | frontend/js/library.js:8192 |
 | `ocrApplyFind` | frontend/js/library.js:7532 |
 | `ocrApplyPageCount` | frontend/js/library.js:5841 |
@@ -6787,11 +6795,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `refreshLibraryPhrase` | frontend/js/library.js:2103 |
 | `refreshLibrarySemantic` | frontend/js/library.js:674 |
 | `refreshLibraryServerSearch` | frontend/js/library.js:2075 |
-| `remindAbout` | frontend/js/library.js:13515 |
 | `renameBookmarkGroup` | frontend/js/library.js:11964 |
 | `renderBookmarkGroupChips` | frontend/js/library.js:12102 |
 | `renderBookmarks` | frontend/js/library.js:11720 |
-| `renderContents` | frontend/js/library.js:13218 |
 | `renderIncrementally` | frontend/js/library.js:245 |
 | `renderLibrary` | frontend/js/library.js:748 |
 | `renderLibraryContextBars` | frontend/js/library.js:1361 |
@@ -6812,7 +6818,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `setLibraryCardStop` | frontend/js/library.js:1827 |
 | `setLibraryMediaKind` | frontend/js/library.js:4284 |
 | `setLibraryMediaView` | frontend/js/library.js:4242 |
-| `showDetailDialog` | frontend/js/library.js:13466 |
 | `shownTicksIn` | frontend/js/library.js:11460 |
 | `skillCard` | frontend/js/library.js:2705 |
 | `skillColumnCount` | frontend/js/library.js:2968 |
@@ -36163,14 +36168,14 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/DOCUMENTS_PLAN.md:1231 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4435 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4222 |
-| Needs hardware | docs/roadmap/LEDGER.md:192 |
+| Needs hardware | docs/roadmap/LEDGER.md:191 |
 | Next PR, first (the owner, 2026-10-05: "maybe push these to next pr at the top of the roadmap") | docs/ROADMAP.md:212 |
 | Next up, ranked by what it unlocks | docs/ROADMAP.md:341 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:511 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:187 |
+| Owner calls | docs/roadmap/LEDGER.md:186 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4111 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
 | Phase 10: the Liquid Glass adoptions (½ session) | docs/roadmap/UI_MODERNISATION_PLAN.md:516 |
@@ -36351,7 +36356,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1850 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:223 |
+| Plan session briefs | docs/roadmap/LEDGER.md:222 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:653 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2589 |
@@ -36412,25 +36417,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:239 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:323 |
+| chat | docs/roadmap/LEDGER.md:238 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:322 |
 | documents | docs/roadmap/LEDGER.md:30 |
-| documents | docs/roadmap/LEDGER.md:263 |
-| general | docs/roadmap/LEDGER.md:166 |
+| documents | docs/roadmap/LEDGER.md:262 |
+| general | docs/roadmap/LEDGER.md:165 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:227 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:335 |
+| graph | docs/roadmap/LEDGER.md:226 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:334 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4239 |
 | mindmap | docs/roadmap/LEDGER.md:33 |
-| mindmap | docs/roadmap/LEDGER.md:275 |
+| mindmap | docs/roadmap/LEDGER.md:274 |
 | timeline | docs/roadmap/LEDGER.md:151 |
-| timeline | docs/roadmap/LEDGER.md:299 |
+| timeline | docs/roadmap/LEDGER.md:298 |
 | ui-modernisation | docs/roadmap/LEDGER.md:35 |
-| ui-modernisation | docs/roadmap/LEDGER.md:287 |
+| ui-modernisation | docs/roadmap/LEDGER.md:286 |
 | whiteboard | docs/roadmap/LEDGER.md:27 |
-| whiteboard | docs/roadmap/LEDGER.md:251 |
+| whiteboard | docs/roadmap/LEDGER.md:250 |
 | world-class | docs/roadmap/LEDGER.md:153 |
-| world-class | docs/roadmap/LEDGER.md:311 |
+| world-class | docs/roadmap/LEDGER.md:310 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2757 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2808 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2915 |
