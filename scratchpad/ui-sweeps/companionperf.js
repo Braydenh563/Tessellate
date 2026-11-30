@@ -158,7 +158,7 @@ async function idleRun() {
     // Decision 55: Motion at rest defaults to "mains", which animates fully on
     // a machine on mains power, so the idle budget is measured with the rest
     // stated ("still": the drawn loops stop after two seconds without input).
-    await page.evaluate((k) => { prefs.set('avatar-buddy', k); prefs.set('avatar-buddy-rest', 'still'); syncNameMarkBuddy(); }, kind);
+    await page.evaluate((k) => { prefs.set('avatar-buddy-rest', 'still'); prefs.set('avatar-buddy', k); syncNameMarkBuddy(); }, kind);
     await page.evaluate(() => localStorage.removeItem('nm-buddy-spots'));
     await page.evaluate((t) => revealTab(t), TAB);
     await page.waitForTimeout(6000);
