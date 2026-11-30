@@ -17,9 +17,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 2 | 0 | 3 | 0 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 130 | 170 | 54 | 0 | 69 | 354 |
+| world-class | 130 | 171 | 54 | 0 | 69 | 355 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 172 | 57 | 3 | 70 | 359 |
+| all | 130 | 173 | 57 | 3 | 70 | 360 |
 
 ## graph
 
@@ -270,6 +270,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-393** `world-class` open, M: Documents and Media selection bars: a document and a file carry no tags, category or properties (no column on `Document` or the file table), so decision 65's 'every list' needs those fields before their bars can set them; the Library bar sets all three for the notes ticked since L-world-class-392. From L-world-class-392, 2026-11-14. Evidence: database.py:1744 (Document: title, content, file_type, no tags); index.html #library-docs-selectbar, #library-media-selectbar
 - [ ] **L-world-class-394** `world-class` open, S: On a 360x740 phone, opening Settings with no meaning-search model shows the 'Search by meaning needs a one-time download of about 130 MB' toast at 341x173px (top 503, bottom 676), still up after 10 s, over the lower quarter of every section until dismissed. From L-world-class-177, 2026-11-14. Evidence: scratchpad/ui-sweeps/settings-phone-177.js before its toast removal line; 0 bad with the toast gone
 - [ ] **L-world-class-771** `world-class` open, M: Atlas costs 9 frames a second at 4x in native style and paint, not script. From UI_MODERNISATION_PLAN 1657, 4x profile 2026-11-29. Evidence: Atlas out and walking at 4x: page draws 22.9 fps (31.9 with no buddy, 60 at 1x), 88 percent of an 8 s CPU profile is (program) native style, layout and paint; every Atlas JS function together is under 3 percent. Reproduce: 1280 wide, prefs avatar-buddy atlas, CDP Profiler at 4x (scratchpad prof.js pattern)
+- [ ] **L-world-class-772** `world-class` open, S: Overlay runner test: wait for the pressed state timed out once on CI (3.11 leg 1). From CI 2026-11-29, #285 head 3dc6ee1d. Evidence: Tests 3.11 leg 1, job 141432313299: tests/test_overlay_runner.py::test_a_drop_in_mid_air_falls_with_ticks_to_the_floor failed at the assert wait_for(lambda: r.engine.state == 'pressed') (2 s wait, line 289): 'assert False where False = wait_for(...)'. Passed on 3.13 for the same head; the branch had no overlay diff. Not reproduced: 30 runs alone and 32 runs of the file in four parallel loops under gate load, all green (Pillow installed for it; without PIL the file skips). Suspect a CPU-starved 2 s message wait when a worker still holds another test's runner threads (same cause as the learning_large_l133 process_time fix); if it recurs, time the wait on thread_time or raise the wait only with a measured cause
 
 ## general
 
