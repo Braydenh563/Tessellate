@@ -24224,10 +24224,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `RequestPulse` | src/tessellate/api/app_guards.py:376 |
-| `SpaceGuard` | src/tessellate/api/app_guards.py:310 |
+| `RequestPulse` | src/tessellate/api/app_guards.py:375 |
+| `SpaceGuard` | src/tessellate/api/app_guards.py:309 |
 | `_code_for_status` | src/tessellate/api/app_guards.py:54 |
-| `_content_length` | src/tessellate/api/app_guards.py:362 |
+| `_content_length` | src/tessellate/api/app_guards.py:361 |
 | `_register_client_error_handlers` | src/tessellate/api/app_guards.py:65 |
 | `_register_error_handlers` | src/tessellate/api/app_guards.py:238 |
 | `_register_server_error_handlers` | src/tessellate/api/app_guards.py:126 |
@@ -29281,7 +29281,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_adopt_tesseract` | src/tessellate/core/ocr.py:137 |
-| `_binary_install_attempt` | src/tessellate/core/ocr.py:1247 |
+| `_binary_install_attempt` | src/tessellate/core/ocr.py:1246 |
 | `_block_regions` | src/tessellate/core/ocr.py:558 |
 | `_extra_size` | src/tessellate/core/ocr.py:667 |
 | `_group_blocks` | src/tessellate/core/ocr.py:917 |
@@ -29310,7 +29310,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_regions_from_blocks` | src/tessellate/core/ocr.py:962 |
 | `_registry_tesseract_dir` | src/tessellate/core/ocr.py:76 |
 | `_word_box` | src/tessellate/core/ocr.py:997 |
-| `attempt_binary_install` | src/tessellate/core/ocr.py:1272 |
+| `attempt_binary_install` | src/tessellate/core/ocr.py:1271 |
 | `clear_language_cache` | src/tessellate/core/ocr.py:252 |
 | `effective_language` | src/tessellate/core/ocr.py:316 |
 | `engine` | src/tessellate/core/ocr.py:383 |
@@ -29318,7 +29318,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `engine_status` | src/tessellate/core/ocr.py:608 |
 | `extra_size` | src/tessellate/core/ocr.py:659 |
 | `extract_and_store` | src/tessellate/core/ocr.py:1146 |
-| `extract_in_background` | src/tessellate/core/ocr.py:1202 |
+| `extract_in_background` | src/tessellate/core/ocr.py:1201 |
 | `extract_region_text` | src/tessellate/core/ocr.py:813 |
 | `extract_regions` | src/tessellate/core/ocr.py:869 |
 | `extract_text` | src/tessellate/core/ocr.py:733 |
