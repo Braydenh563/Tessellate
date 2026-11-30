@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 3 | 0 | 0 | 0 | 3 |
-| ui-modernisation | 96 | 110 | 4 | 0 | 0 | 210 |
+| ui-modernisation | 96 | 117 | 4 | 0 | 0 | 217 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 173 | 54 | 1 | 0 | 357 |
 | general | 0 | 13 | 4 | 0 | 0 | 17 |
-| all | 226 | 299 | 62 | 1 | 0 | 587 |
+| all | 226 | 306 | 62 | 1 | 0 | 594 |
 
 ## graph
 
@@ -147,8 +147,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-19** `ui-modernisation` open, M: Finish the Appearance panel leftovers: deep links, door, search, peek. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1262. Evidence: Open line in the plan's prose a session could miss. The deleted list holds six untracked leftovers: deep links while popped out, a visible theme-button door, Settings search while popped out, peek dimming, panel height, a committed sweep.
 - [ ] **L-ui-modernisation-20** `ui-modernisation` open, M: Apply cheaper-equivalent passes to microbes, aurora and mycelium art. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1264. Evidence: Open line in the plan's prose a session could miss. L460 covers contrast only. The microbes, aurora and mycelium cheaper-equivalent changes are untracked.
 - [ ] **L-ui-modernisation-22** `ui-modernisation` open, S: Give the desk companion menu feedback, greyed rows, a snooze countdown and a resize cursor. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1308. Evidence: Open line in the plan's prose a session could miss. The g3-size-1107 leftovers it points to have no row: figure_do refusal has no feedback, 'Sit on a window' is not greyed, the snooze has no countdown, and the resize cursor is missing.
-- [ ] **L-ui-modernisation-26** `ui-modernisation` open, M: Run the usability and IA trust read the owner asked for (INBOX 266 ask 1): the small broken, unreliable or missing things, listed per surface. From docs/roadmap/HISTORY.md arch.md row, INBOX 266 (1). Evidence: INBOX 266 ask 1 (usability and information-architecture gaps that cost trust) is the only part of 266 left; 13.2 is per surface, no list of the small broken, unreliable or missing things; owner Phase 13c with deep-audit
 - [ ] **L-ui-modernisation-27** `ui-modernisation` partly, M: Close 13a's remaining ratcheted counts (decisions 9, 10, 12, 13, 16, 17). From UI_MODERNISATION_PLAN.md 13.3 recount 2026-11-22, L533. Evidence: gate13.js: tokens 417 (target under 200), literal z-index above 2 115, colour literals outside the two files 153, !important 86, hand-written outer drops 6, 50% circles 6 selectors in CIRCLES_LEFT; each at its ratchet Built 2026-11-30: circles 6 to 1 (the agent-step and category dots, square boxes, now var(--radius-pill); CIRCLES_LEFT keeps .wb-tool-group button; the three chip dots named in PILL_CONTROLS). Still open: tokens 417, z-index 115, colour literals 153, !important, outer drops; each is a many-file sweep, one family per commit.
+- [ ] **L-ui-modernisation-29** `ui-modernisation` open, S: Chat: Fork and Compress look live on a brand-new chat; disable them with the reason as the title. From L-ui-modernisation-26 trust read 2026-11-30. Evidence: #chat-fork and #chat-compress disabled=false, aria-disabled null on an empty chat; a click only toasts
+- [ ] **L-ui-modernisation-30** `ui-modernisation` open, S: Command palette: every action row carries the same placeholder-looking subtitle. From L-ui-modernisation-26 trust read 2026-11-30. Evidence: Palette action rows (settings, dark, export, boards) all end 'Action an action in the app'
+- [ ] **L-ui-modernisation-31** `ui-modernisation` open, M: Ctrl+K and Ctrl+P are two searches with no stated difference; label or merge. From L-ui-modernisation-26 trust read 2026-11-30. Evidence: #palette-overlay (Ctrl+K, Everywhere) and #finder-overlay (Ctrl+P, Find anything) are two overlapping searches
+- [ ] **L-ui-modernisation-32** `ui-modernisation` open, S: Palette ordering: commands and notes rank inconsistently for the same kind of query. From L-ui-modernisation-26 trust read 2026-11-30. Evidence: 'graph' and 'reminder' return note rows before Go to Graph / Go to Reminders; 'timeline' returns the command first
+- [ ] **L-ui-modernisation-33** `ui-modernisation` open, S: Phone notes list: three controls under 44px. From L-ui-modernisation-26 trust read 2026-11-30. Evidence: 390x844 notes list: More actions 44x32, link actions 44x24, '+4 more links' 95x26
+- [ ] **L-ui-modernisation-34** `ui-modernisation` open, S: Dashboard scroll-row arrow has no accessible name. From L-ui-modernisation-26 trust read 2026-11-30. Evidence: button.scroll-row-arrow.icon-only has empty aria-label, text and title (390 dashboard)
+- [ ] **L-ui-modernisation-35** `ui-modernisation` open, S: Chat with no model: the answer should say it is a list of matching notes. From L-ui-modernisation-26 trust read 2026-11-30. Evidence: Without a model a question returns matching notes (Work note 10, 20, 30, 40) with no line saying so; only a toast explains
+- [ ] **L-ui-modernisation-36** `ui-modernisation` open, S: Timeline: 'Start today's note' opens an untitled note, not a dated one. From L-ui-modernisation-26 trust read 2026-11-30. Evidence: After text=Start today the editor opens titled 'New note'
 
 ## timeline
 
