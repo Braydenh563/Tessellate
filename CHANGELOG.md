@@ -48,6 +48,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Frontend (L-whiteboard-78): the five board closures over 900 lines (`wbInitPointer`, `wbInitPan`, `wbInitMenus`, `renderWhiteboard`, `renderWbObjects`) are split into call lists of parts under 150 lines each, and their rows leave the function-size seed; `scripts/carve_js.js` does the splitting.
 - Docs (L787): the copies of CHANGELOG.md, CONTRIBUTING.md and SECURITY.md under `docs/` are retired (the Pages site links the root files); `tests/test_docs_site.py` now fails if one comes back, and the release and contributing notes say one CHANGELOG.
 ## [Unreleased]
+- Frontend size (L-world-class-914): dashboard stats and list widgets moved out of dashboard.js into dashboard-cards.js (699 lines), loaded right after it; behaviour unchanged.
 - Frontend size (L-world-class-914): dashboard random note and focus timer moved out of dashboard.js into dashboard-focus.js (631 lines), loaded right after it; behaviour unchanged.
 - Frontend size (L-world-class-914): dashboard activity widgets moved out of dashboard.js into dashboard-activity.js (671 lines), loaded right after it; behaviour unchanged.
 - Frontend size (L-world-class-914): library.js is 1,887 lines (13,583 before) after 18 pieces moved to library-*.js; tests that read library.js by name read its pieces too, and the image-error listener moved from app.js to media.js to keep app.js under its gzip cap.

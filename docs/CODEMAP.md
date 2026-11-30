@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 46, script files 468.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 47, script files 469.
 
 ## Frontend functions (9328)
 
@@ -1373,7 +1373,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `selectionOffsets` | frontend/js/editor.js:2346 |
 | `skillCommands` | frontend/js/editor.js:751 |
 
-### frontend/js/dashboard.js (95)
+### frontend/js/dashboard.js (73)
 
 | Name | File:line |
 |---|---|
@@ -1407,16 +1407,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `featuresPaint` | frontend/js/dashboard.js:1655 |
 | `fetchDashGraph` | frontend/js/dashboard.js:464 |
 | `fetchDashStats` | frontend/js/dashboard.js:439 |
-| `firstNoteImage` | frontend/js/dashboard.js:2536 |
-| `generateDigest` | frontend/js/dashboard.js:2804 |
 | `greetingBlock` | frontend/js/dashboard.js:268 |
 | `greetingCacheSlot` | frontend/js/dashboard.js:316 |
-| `loadDigestCache` | frontend/js/dashboard.js:2790 |
-| `miniEntryList` | frontend/js/dashboard.js:2573 |
 | `mountWidgetBody` | frontend/js/dashboard.js:1761 |
 | `moveDashWidget` | frontend/js/dashboard.js:2181 |
-| `noteRowFile` | frontend/js/dashboard.js:2568 |
-| `noteRowImage` | frontend/js/dashboard.js:2553 |
 | `noteSkillRun` | frontend/js/dashboard.js:1045 |
 | `openAskFromDashboard` | frontend/js/dashboard.js:951 |
 | `openFeatures` | frontend/js/dashboard.js:1610 |
@@ -1431,30 +1425,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `refreshAiGreeting` | frontend/js/dashboard.js:349 |
 | `refreshArtForTheme` | frontend/js/dashboard.js:2413 |
 | `refreshDashWidgets` | frontend/js/dashboard.js:1824 |
-| `renderCategoriesWidget` | frontend/js/dashboard.js:3125 |
 | `renderDashGlance` | frontend/js/dashboard.js:738 |
 | `renderDashMore` | frontend/js/dashboard.js:1580 |
 | `renderDashSubmessage` | frontend/js/dashboard.js:503 |
 | `renderDashWidgetsList` | frontend/js/dashboard.js:2341 |
 | `renderDashboard` | frontend/js/dashboard.js:1853 |
 | `renderDashboardGreeting` | frontend/js/dashboard.js:580 |
-| `renderDigestWidget` | frontend/js/dashboard.js:2852 |
 | `renderFeatures` | frontend/js/dashboard.js:1689 |
 | `renderFirstStepsLazy` | frontend/js/dashboard.js:1743 |
-| `renderHeatmapWidget` | frontend/js/dashboard.js:3005 |
-| `renderMostLinkedWidget` | frontend/js/dashboard.js:2708 |
-| `renderMostOpenedWidget` | frontend/js/dashboard.js:2671 |
-| `renderMostUsedWidget` | frontend/js/dashboard.js:2697 |
 | `renderNameNudge` | frontend/js/dashboard.js:802 |
-| `renderPinnedWidget` | frontend/js/dashboard.js:2666 |
-| `renderQuestionsWidget` | frontend/js/dashboard.js:2759 |
-| `renderQuickCaptureWidget` | frontend/js/dashboard.js:2953 |
-| `renderRecentNotesWidget` | frontend/js/dashboard.js:2727 |
-| `renderRemindersWidget` | frontend/js/dashboard.js:2965 |
-| `renderReviewWidget` | frontend/js/dashboard.js:2676 |
-| `renderStatsWidget` | frontend/js/dashboard.js:2492 |
 | `renderStreakWidget` | frontend/js/dashboard.js:2460 |
-| `renderTopTagsWidget` | frontend/js/dashboard.js:2738 |
 | `saveDashLayout` | frontend/js/dashboard.js:221 |
 | `saveQuickAccess` | frontend/js/dashboard.js:1419 |
 | `saveQuickTints` | frontend/js/dashboard.js:1436 |
@@ -1464,14 +1444,39 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `startDashClock` | frontend/js/dashboard.js:378 |
 | `stopArt` | frontend/js/dashboard.js:2410 |
 | `stopDashClock` | frontend/js/dashboard.js:373 |
-| `streamDigest` | frontend/js/dashboard.js:2824 |
-| `todayStamp` | frontend/js/dashboard.js:2786 |
 | `toggleDashWidgetHidden` | frontend/js/dashboard.js:242 |
 | `toggleDashWidgetWide` | frontend/js/dashboard.js:250 |
 | `watchDashWidgets` | frontend/js/dashboard.js:899 |
 | `wireDashDensity` | frontend/js/dashboard.js:1349 |
 | `withDisplayName` | frontend/js/dashboard.js:292 |
 | `withoutLeadingEmoji` | frontend/js/dashboard.js:1102 |
+
+### frontend/js/dashboard-cards.js (22)
+
+| Name | File:line |
+|---|---|
+| `firstNoteImage` | frontend/js/dashboard-cards.js:48 |
+| `generateDigest` | frontend/js/dashboard-cards.js:316 |
+| `loadDigestCache` | frontend/js/dashboard-cards.js:302 |
+| `miniEntryList` | frontend/js/dashboard-cards.js:85 |
+| `noteRowFile` | frontend/js/dashboard-cards.js:80 |
+| `noteRowImage` | frontend/js/dashboard-cards.js:65 |
+| `renderCategoriesWidget` | frontend/js/dashboard-cards.js:637 |
+| `renderDigestWidget` | frontend/js/dashboard-cards.js:364 |
+| `renderHeatmapWidget` | frontend/js/dashboard-cards.js:517 |
+| `renderMostLinkedWidget` | frontend/js/dashboard-cards.js:220 |
+| `renderMostOpenedWidget` | frontend/js/dashboard-cards.js:183 |
+| `renderMostUsedWidget` | frontend/js/dashboard-cards.js:209 |
+| `renderPinnedWidget` | frontend/js/dashboard-cards.js:178 |
+| `renderQuestionsWidget` | frontend/js/dashboard-cards.js:271 |
+| `renderQuickCaptureWidget` | frontend/js/dashboard-cards.js:465 |
+| `renderRecentNotesWidget` | frontend/js/dashboard-cards.js:239 |
+| `renderRemindersWidget` | frontend/js/dashboard-cards.js:477 |
+| `renderReviewWidget` | frontend/js/dashboard-cards.js:188 |
+| `renderStatsWidget` | frontend/js/dashboard-cards.js:4 |
+| `renderTopTagsWidget` | frontend/js/dashboard-cards.js:250 |
+| `streamDigest` | frontend/js/dashboard-cards.js:336 |
+| `todayStamp` | frontend/js/dashboard-cards.js:298 |
 
 ### frontend/js/dashboard-focus.js (18)
 
