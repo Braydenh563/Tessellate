@@ -53,8 +53,8 @@ CAPS = {
     "core/overlay/engine_input.py": 325,
     "core/overlay/engine_roam.py": 426,
     #: The digest's words and sentence rules, then its facts and lines, moved out whole in two layers (audit K24): 6,230 lines before.
-    "ai/composer_digest.py": 2341,
-    "ai/composer_digest_lines.py": 2729,
+    "ai/composer_digest.py": 1770,
+    "ai/composer_digest_lines.py": 1820,
     "ai/composer_digest_sentences.py": 1291,
 }
 #: How far under its cap a file may fall before the cap must come down.
