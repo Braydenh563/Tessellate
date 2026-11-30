@@ -5,6 +5,8 @@ closure, from atlas-life.js, so `typeof nmbTempo === "object"` was never true
 and the pacer's resting second-long sleep was not cut short by input. avatars.js
 now hands the beat to atlas-life.js through `atlasTailCalm.rest.pacer`.
 Fixed clock, fakes.
+
+Reads source text because the wake lives in two browser scripts' closures; the fake-driven checks cover the behaviour and the text checks pin the one name that joins them.
 """
 
 from __future__ import annotations

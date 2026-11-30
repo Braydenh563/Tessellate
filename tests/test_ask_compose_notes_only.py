@@ -6,6 +6,8 @@ at 0.5 s of a Dashboard boot, nothing on the first screen calls them).
 The switch's state must still be right when Notes is shown, so the same bundle
 is asked for by the first status poll that finds Notes open, and by the press
 that opens the tab.
+
+Reads source text because the bundle's lazy loading is decided by what the boot script text names and when, which no unit under Python can run.
 """
 
 from __future__ import annotations
