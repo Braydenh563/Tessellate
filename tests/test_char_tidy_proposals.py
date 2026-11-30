@@ -10,15 +10,16 @@ from types import SimpleNamespace
 import pytest
 
 from tessellate.api import routes_vision as rv
-from tessellate.core.database import utcnow
+from tests._clock import SUITE_NOW, pin_clock
 
 
 def _cat(cid, name, workspace=None, age_days=0):
-    return SimpleNamespace(id=cid, name=name, workspace_id=workspace, created_at=utcnow() - timedelta(days=age_days))
+    return SimpleNamespace(id=cid, name=name, workspace_id=workspace, created_at=rv.utcnow() - timedelta(days=age_days))
 
 
 @pytest.fixture()
 def run(monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
     def go(cats, counts, dismissed=(), renamed=(), meaning=None):
         monkeypatch.setattr(rv.categories_repo, "all_rows", lambda session: cats)
         monkeypatch.setattr(rv.vision_repo, "counts_by_category", lambda session: counts)

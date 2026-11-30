@@ -1,6 +1,6 @@
 # Code map
 
-Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
 Counts: frontend functions 9328, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12661, test files 3420, tests 25815, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
@@ -6919,22 +6919,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `mathEditorBlockText` | frontend/js/math-editor.js:444 |
-| `mathEditorGroups` | frontend/js/math-editor.js:219 |
-| `mathEditorKeys` | frontend/js/math-editor.js:416 |
-| `mathEditorLede` | frontend/js/math-editor.js:477 |
-| `mathEditorModes` | frontend/js/math-editor.js:357 |
-| `mathEditorMount` | frontend/js/math-editor.js:507 |
-| `mathEditorOutput` | frontend/js/math-editor.js:241 |
-| `mathEditorPalette` | frontend/js/math-editor.js:315 |
-| `mathEditorSearch` | frontend/js/math-editor.js:396 |
-| `mathEditorSpan` | frontend/js/math-editor.js:249 |
-| `mathEditorStart` | frontend/js/math-editor.js:432 |
-| `mathEditorSurface` | frontend/js/math-editor.js:277 |
-| `mathEditorTile` | frontend/js/math-editor.js:295 |
-| `mathEditorTileFace` | frontend/js/math-editor.js:286 |
-| `mathEditorWrite` | frontend/js/math-editor.js:458 |
-| `openMathEditor` | frontend/js/math-editor.js:493 |
+| `mathEditorBlockText` | frontend/js/math-editor.js:445 |
+| `mathEditorGroups` | frontend/js/math-editor.js:220 |
+| `mathEditorKeys` | frontend/js/math-editor.js:417 |
+| `mathEditorLede` | frontend/js/math-editor.js:478 |
+| `mathEditorModes` | frontend/js/math-editor.js:358 |
+| `mathEditorMount` | frontend/js/math-editor.js:508 |
+| `mathEditorOutput` | frontend/js/math-editor.js:242 |
+| `mathEditorPalette` | frontend/js/math-editor.js:316 |
+| `mathEditorSearch` | frontend/js/math-editor.js:397 |
+| `mathEditorSpan` | frontend/js/math-editor.js:250 |
+| `mathEditorStart` | frontend/js/math-editor.js:433 |
+| `mathEditorSurface` | frontend/js/math-editor.js:278 |
+| `mathEditorTile` | frontend/js/math-editor.js:296 |
+| `mathEditorTileFace` | frontend/js/math-editor.js:287 |
+| `mathEditorWrite` | frontend/js/math-editor.js:459 |
+| `openMathEditor` | frontend/js/math-editor.js:494 |
 
 ### frontend/js/math-field.js (20)
 
@@ -7914,16 +7914,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `runBase` | frontend/js/run-core.js:73 |
-| `runDebugScript` | frontend/js/run-core.js:114 |
-| `runIsJsx` | frontend/js/run-core.js:129 |
-| `runIsP5` | frontend/js/run-core.js:106 |
-| `runJsRequest` | frontend/js/run-core.js:133 |
-| `runLanguage` | frontend/js/run-core.js:221 |
-| `runPrepare` | frontend/js/run-core.js:228 |
-| `runStripTypes` | frontend/js/run-core.js:87 |
-| `runVendorFetch` | frontend/js/run-core.js:35 |
-| `runVendorScript` | frontend/js/run-core.js:53 |
+| `runBase` | frontend/js/run-core.js:74 |
+| `runDebugScript` | frontend/js/run-core.js:115 |
+| `runIsJsx` | frontend/js/run-core.js:130 |
+| `runIsP5` | frontend/js/run-core.js:107 |
+| `runJsRequest` | frontend/js/run-core.js:134 |
+| `runLanguage` | frontend/js/run-core.js:222 |
+| `runPrepare` | frontend/js/run-core.js:229 |
+| `runStripTypes` | frontend/js/run-core.js:88 |
+| `runVendorFetch` | frontend/js/run-core.js:36 |
+| `runVendorScript` | frontend/js/run-core.js:54 |
 
 ### frontend/js/run-debug.js (28)
 
@@ -36129,14 +36129,14 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/DOCUMENTS_PLAN.md:1231 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4435 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4222 |
-| Needs hardware | docs/roadmap/LEDGER.md:192 |
+| Needs hardware | docs/roadmap/LEDGER.md:191 |
 | Next PR, first (the owner, 2026-10-05: "maybe push these to next pr at the top of the roadmap") | docs/ROADMAP.md:212 |
 | Next up, ranked by what it unlocks | docs/ROADMAP.md:341 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:511 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:187 |
+| Owner calls | docs/roadmap/LEDGER.md:186 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4111 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
 | Phase 10: the Liquid Glass adoptions (½ session) | docs/roadmap/UI_MODERNISATION_PLAN.md:516 |
@@ -36317,7 +36317,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1850 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:223 |
+| Plan session briefs | docs/roadmap/LEDGER.md:222 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:653 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2589 |
@@ -36378,25 +36378,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:239 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:323 |
+| chat | docs/roadmap/LEDGER.md:238 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:322 |
 | documents | docs/roadmap/LEDGER.md:29 |
-| documents | docs/roadmap/LEDGER.md:263 |
-| general | docs/roadmap/LEDGER.md:167 |
+| documents | docs/roadmap/LEDGER.md:262 |
+| general | docs/roadmap/LEDGER.md:166 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:227 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:335 |
+| graph | docs/roadmap/LEDGER.md:226 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:334 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4239 |
 | mindmap | docs/roadmap/LEDGER.md:32 |
-| mindmap | docs/roadmap/LEDGER.md:275 |
+| mindmap | docs/roadmap/LEDGER.md:274 |
 | timeline | docs/roadmap/LEDGER.md:151 |
-| timeline | docs/roadmap/LEDGER.md:299 |
+| timeline | docs/roadmap/LEDGER.md:298 |
 | ui-modernisation | docs/roadmap/LEDGER.md:34 |
-| ui-modernisation | docs/roadmap/LEDGER.md:287 |
+| ui-modernisation | docs/roadmap/LEDGER.md:286 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:251 |
+| whiteboard | docs/roadmap/LEDGER.md:250 |
 | world-class | docs/roadmap/LEDGER.md:153 |
-| world-class | docs/roadmap/LEDGER.md:311 |
+| world-class | docs/roadmap/LEDGER.md:310 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2757 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2808 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2915 |
