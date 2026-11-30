@@ -19334,3 +19334,9 @@ header#top-bar[data-scrolled="1"],
     padding-inline: var(--space-3);
   }
 }
+
+/* **The flat figure** (L-ui-modernisation-251, atlas-life.js `atlasTailCalm.flat`): while the page scrolls one picture
+   of the held pose stands in the box and the live parts leave the render tree. `display: none` ends their CSS loops;
+   `flat.keep` and `flat.restore` give each new one its kept time and state, so the swap back is to the same pose. */
+.atl-figure-box[data-atl-flat] > :not(.atl-flat) { display: none; }
+.atl-figure-box > .atl-flat { position: absolute; max-width: none; pointer-events: none; }
