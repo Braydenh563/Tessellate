@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9327, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12517, test files 3386, tests 25529, plan headings 697, app scripts 35, boot scripts 44, script files 449.
+Counts: frontend functions 9327, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12517, test files 3386, tests 25530, plan headings 697, app scripts 35, boot scripts 44, script files 449.
 
 ## Frontend functions (9327)
 
@@ -17781,10 +17781,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_filtered` | src/tessellate/ai/composer_empty.py:34 |
 | `_in_passing` | src/tessellate/ai/composer_empty.py:364 |
 | `_leads` | src/tessellate/ai/composer_empty.py:358 |
-| `_meets` | src/tessellate/ai/composer_empty.py:476 |
+| `_meets` | src/tessellate/ai/composer_empty.py:481 |
 | `_modifies` | src/tessellate/ai/composer_empty.py:417 |
 | `_named` | src/tessellate/ai/composer_empty.py:371 |
-| `_no_note_holds` | src/tessellate/ai/composer_empty.py:468 |
+| `_no_note_holds` | src/tessellate/ai/composer_empty.py:473 |
 | `_nothing` | src/tessellate/ai/composer_empty.py:243 |
 | `_nothing_parts` | src/tessellate/ai/composer_empty.py:281 |
 | `_nothing_planned` | src/tessellate/ai/composer_empty.py:203 |
@@ -17798,7 +17798,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `everyday_only` | src/tessellate/ai/composer_empty.py:424 |
 | `refusal` | src/tessellate/ai/composer_empty.py:301 |
 | `stray_match` | src/tessellate/ai/composer_empty.py:322 |
-| `stray_reply` | src/tessellate/ai/composer_empty.py:487 |
+| `stray_reply` | src/tessellate/ai/composer_empty.py:492 |
 | `window_said` | src/tessellate/ai/composer_empty.py:80 |
 
 ### src/tessellate/ai/composer_entity.py (3)
@@ -32145,7 +32145,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25529)
+## Tests (25530)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32931,7 +32931,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_social.py | 15 |
 | tests/test_composer_social_1110.py | 7 |
 | tests/test_composer_social_1420.py | 14 |
-| tests/test_composer_stray_everyday_l276.py | 1 |
+| tests/test_composer_stray_everyday_l276.py | 2 |
 | tests/test_composer_stray_gate_1114.py | 8 |
 | tests/test_composer_streak_1029.py | 13 |
 | tests/test_composer_stress_1030.py | 15 |
