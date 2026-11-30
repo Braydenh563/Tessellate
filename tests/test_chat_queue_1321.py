@@ -9,6 +9,7 @@ palette.js, also the popup agent's and the Guide's; chat.js holds Chat's spec, `
 the same promises under the component's names."""
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
@@ -28,7 +29,7 @@ def test_a_send_mid_answer_queues_and_the_end_of_a_turn_sends_the_next():
     assert "!q.held && q.items.length && !q.busy() && q.send(q.items.shift())" in queue
     assert 'composerQueue("chat", chatQueue)' in queue
     assert 'busy: () => !$("chat-stop").classList.contains("hidden")' in chat[chat.index("const chatQueue = {"):]
-    turn = _read("chat-turn.js")[:6000]  # moved out of chat-attach.js (boot diet)
+    turn = frontend_text("chat-turn.js")[:6000]  # moved out of chat-attach.js (boot diet)
     assert "input.disabled = true" not in turn
 
 

@@ -9,6 +9,7 @@ stays, the answer is replaced, and the persona is this turn's only
 from __future__ import annotations
 
 from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 
 
 def _read(name: str) -> str:
@@ -16,7 +17,7 @@ def _read(name: str) -> str:
 
 
 def test_the_answer_menu_offers_regenerate_as_with_a_row_per_persona():
-    turn = _read("chat-turn.js")
+    turn = frontend_text("chat-turn.js")
     assert "regenerateAsItems(bubble)" in turn
     assert "Regenerate as…" in turn
     assert "regenerateFromBubble(bubble, { persona: name })" in turn
@@ -30,7 +31,7 @@ def test_a_submenu_action_sits_in_the_overflow_and_not_in_the_visible_row():
 
 
 def test_the_persona_is_this_turns_and_the_picker_is_not_touched():
-    turn = _read("chat-turn.js")
+    turn = frontend_text("chat-turn.js")
     assert 'const sentPersona = opts.persona || $("persona-select").value' in turn
     edit = _read("chat-edit.js")
     assert "async function regenerateFrom(bubble, opts = {})" in edit

@@ -23,7 +23,6 @@
  "categories-panel.js::raf": 4,
  "chat-progress.js::raf": 1,
  "chat-time.js::mutation-observer": 1,
- "chat-turn.js::raf": 1,
  "chat.js::raf": 1,
  "chat.js::resize-observer": 1,
  "citation-peek.js::raf": 1,
@@ -166,5 +165,6 @@
  "sidebar-resize.js::resize-observer": 1,
  "answer-kit.js::interval": 1,
  "answer-kit.js::raf": 2,
- "answer-kit.js::mutation-observer": 1
+ "answer-kit.js::mutation-observer": 1,
+ "chat-turn.js::raf": 1
 }

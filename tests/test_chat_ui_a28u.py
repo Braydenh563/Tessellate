@@ -53,7 +53,7 @@ def test_e61_plan_and_agent_say_why_in_view_and_stay_reachable():
 
 
 def test_e68_the_transcript_is_busy_while_an_answer_streams():
-    turn = (JS_DIR / "chat-turn.js").read_text(encoding="utf-8")
+    turn = frontend_text("chat-turn.js")
     start = turn.index("chatController = new AbortController();")
     assert 'setAttribute("aria-busy", "true")' in turn[start : start + 600]
     # Cleared where the one controller is let go: end, error and Stop all reach it.

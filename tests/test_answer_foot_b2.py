@@ -19,6 +19,7 @@ import re
 from pathlib import Path
 
 
+from tests._app_js import frontend_text
 from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -147,7 +148,7 @@ def test_an_answers_actions_are_in_its_head_row() -> None:
     over the head's corner covered the byline and the first line at 390 with
     touch on. Chat and the popup agent put the row in the name row, in its
     flow, as Ask's column head does; a question's row stays under its bubble."""
-    chat = unwrapped((ROOT / "frontend/js/chat-turn.js").read_text(encoding="utf-8"))
+    chat = frontend_text("chat-turn.js")
     reopened = (ROOT / "frontend/js/sheets-selects.js").read_text(encoding="utf-8")
     palette = (ROOT / "frontend/js/palette.js").read_text(encoding="utf-8")
     #: The failed turn's row, and the one list the live and reopened paths share.

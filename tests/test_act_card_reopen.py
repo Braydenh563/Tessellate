@@ -286,7 +286,7 @@ def test_a_typed_yes_still_reads_done(client):
 
 def test_the_page_queues_an_outcome_pressed_before_its_turn_is_saved():
     kit = frontend_text("answer-kit.js")
-    turn = (ROOT / "frontend/js/chat-turn.js").read_text(encoding="utf-8")
+    turn = frontend_text("chat-turn.js")
     assert "msg.saving" in kit and "msg.turnIndex" in kit
     assert "bubble.saving = []" in turn or ".saving = []" in turn
     assert "turnIndex = convRef.turns.length - 1" in turn and "saving.splice" in turn

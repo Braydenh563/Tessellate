@@ -63,6 +63,8 @@ EXPECTED = {
     'chat-turn.js': [
         # Moved with `askSkillInputs` from skills.js (the boot gzip cap); the same toast.
         '`“${skill.name}” needs ${item.label || item.name}.`',
+    ],
+    'chat-turn-after.js': [
         '"The model returned nothing that time. Try again."',
     ],
     'web-panel.js': [
@@ -281,8 +283,10 @@ FAULTS = {
         '"Can\'t reach the Tessellate server. Is it running?"': 'network failure: the server cannot be reached',
     },
     'chat-turn.js': {
-        'voiceLine("failed", "save this chat turn")': 'saving a chat turn failed after the model answered: lost data',
         'voiceLine("failed", "delete that message")': 'delete request failed',
+    },
+    'chat-turn-after.js': {
+        'voiceLine("failed", "save this chat turn")': 'saving a chat turn failed after the model answered: lost data',
     },
     'chat-attach.js': {
         'voiceLine("failed", "delete this chat")': 'delete request failed',

@@ -4109,7 +4109,7 @@ def test_one_builder_draws_a_thinking_fold() -> None:
         ("ask-compose.js", 'thinkingFoldIn(thinkingHost)'),
         ("writing-desk.js", 'thinkingFoldIn(thinkingHost)'),
     ):
-        assert call in js[name], f"{name} no longer draws its reasoning with the one fold"
+        assert call in (frontend_text(name) if name == "chat-turn.js" else js[name]), f"{name} no longer draws its reasoning with the one fold"
     html = re.sub(r"<!--.*?-->", "", (ROOT / "frontend" / "index.html").read_text(encoding="utf-8"), flags=re.S)
     assert not re.search(r"<details[^>]*>\s*<summary[^>]*>[^<]*thinking", html, flags=re.I), (
         "a thinking fold written into index.html instead of built by thinkingFold"
@@ -5605,7 +5605,7 @@ def test_an_insights_verdicts_are_one_compact_pair_on_the_sentences_row() -> Non
     )
     assert "border: 0" in css and "background: transparent" in css, "the pair is quiet at rest"
     for name in ("chat-turn.js", "tidy.js"):
-        assert "insightLine(" in (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8"), name
+        assert "insightLine(" in frontend_text(name), name
 
 
 def test_a_changed_setting_is_marked_by_the_rows_recipe():

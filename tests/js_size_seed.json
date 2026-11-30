@@ -19,8 +19,6 @@
  "bg-art.js::mycelium": 234,
  "boards-gallery.js::drawLibraryBoardsGallery": 205,
  "boot-guard.js::function": 171,
- "chat-turn.js::agentTimeline": 510,
- "chat-turn.js::open": 205,
  "companion-menu.js::nameMarkBuddyMenu": 226,
  "dash-art.js::sketch": 251,
  "dash-art.js::startArt": 344,
@@ -123,5 +121,7 @@
  "lightbox-view.js::buildMoreMenu": 186,
  "lightbox-view.js::showDocument": 231,
  "lightbox-view.js::show": 157,
- "lightbox-view.js::openLightbox": 2384
+ "lightbox-view.js::openLightbox": 2384,
+ "chat-turn-agent.js::agentTimeline": 469,
+ "chat-turn.js::open": 205
 }
