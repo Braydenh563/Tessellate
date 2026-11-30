@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 47, script files 469.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 48, script files 470.
 
 ## Frontend functions (9328)
 
@@ -1373,7 +1373,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `selectionOffsets` | frontend/js/editor.js:2346 |
 | `skillCommands` | frontend/js/editor.js:751 |
 
-### frontend/js/dashboard.js (73)
+### frontend/js/dashboard.js (60)
 
 | Name | File:line |
 |---|---|
@@ -1386,8 +1386,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dashDensityChosen` | frontend/js/dashboard.js:1187 |
 | `dashDragOverCard` | frontend/js/dashboard.js:23 |
 | `dashEntries` | frontend/js/dashboard.js:487 |
-| `dashFillingSkeleton` | frontend/js/dashboard.js:2084 |
-| `dashFillingSkeletonDone` | frontend/js/dashboard.js:2136 |
 | `dashGlanceFacts` | frontend/js/dashboard.js:627 |
 | `dashGridShape` | frontend/js/dashboard.js:1849 |
 | `dashLayout` | frontend/js/dashboard.js:188 |
@@ -1395,11 +1393,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dashMarkMenu` | frontend/js/dashboard.js:1281 |
 | `dashMeetingWhen` | frontend/js/dashboard.js:721 |
 | `dashMoreItems` | frontend/js/dashboard.js:1488 |
-| `dashStatsButton` | frontend/js/dashboard.js:2454 |
-| `dashStreak` | frontend/js/dashboard.js:2442 |
-| `dashWidgetRow` | frontend/js/dashboard.js:2200 |
-| `dashWidgetToggle` | frontend/js/dashboard.js:2174 |
-| `dashWidgetsSummary` | frontend/js/dashboard.js:2312 |
 | `dashboardGreetingText` | frontend/js/dashboard.js:309 |
 | `dashboardMarkSeed` | frontend/js/dashboard.js:1217 |
 | `fallbackGreetingPhrase` | frontend/js/dashboard.js:277 |
@@ -1410,7 +1403,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `greetingBlock` | frontend/js/dashboard.js:268 |
 | `greetingCacheSlot` | frontend/js/dashboard.js:316 |
 | `mountWidgetBody` | frontend/js/dashboard.js:1761 |
-| `moveDashWidget` | frontend/js/dashboard.js:2181 |
 | `noteSkillRun` | frontend/js/dashboard.js:1045 |
 | `openAskFromDashboard` | frontend/js/dashboard.js:951 |
 | `openFeatures` | frontend/js/dashboard.js:1610 |
@@ -1423,18 +1415,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `quickTints` | frontend/js/dashboard.js:1431 |
 | `recentSkillLinks` | frontend/js/dashboard.js:1116 |
 | `refreshAiGreeting` | frontend/js/dashboard.js:349 |
-| `refreshArtForTheme` | frontend/js/dashboard.js:2413 |
 | `refreshDashWidgets` | frontend/js/dashboard.js:1824 |
 | `renderDashGlance` | frontend/js/dashboard.js:738 |
 | `renderDashMore` | frontend/js/dashboard.js:1580 |
 | `renderDashSubmessage` | frontend/js/dashboard.js:503 |
-| `renderDashWidgetsList` | frontend/js/dashboard.js:2341 |
-| `renderDashboard` | frontend/js/dashboard.js:1853 |
 | `renderDashboardGreeting` | frontend/js/dashboard.js:580 |
 | `renderFeatures` | frontend/js/dashboard.js:1689 |
 | `renderFirstStepsLazy` | frontend/js/dashboard.js:1743 |
 | `renderNameNudge` | frontend/js/dashboard.js:802 |
-| `renderStreakWidget` | frontend/js/dashboard.js:2460 |
 | `saveDashLayout` | frontend/js/dashboard.js:221 |
 | `saveQuickAccess` | frontend/js/dashboard.js:1419 |
 | `saveQuickTints` | frontend/js/dashboard.js:1436 |
@@ -1442,7 +1430,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `sizeDashWidgets` | frontend/js/dashboard.js:862 |
 | `skillRunTimes` | frontend/js/dashboard.js:1036 |
 | `startDashClock` | frontend/js/dashboard.js:378 |
-| `stopArt` | frontend/js/dashboard.js:2410 |
 | `stopDashClock` | frontend/js/dashboard.js:373 |
 | `toggleDashWidgetHidden` | frontend/js/dashboard.js:242 |
 | `toggleDashWidgetWide` | frontend/js/dashboard.js:250 |
@@ -1450,6 +1437,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wireDashDensity` | frontend/js/dashboard.js:1349 |
 | `withDisplayName` | frontend/js/dashboard.js:292 |
 | `withoutLeadingEmoji` | frontend/js/dashboard.js:1102 |
+
+### frontend/js/dashboard-widgets.js (13)
+
+| Name | File:line |
+|---|---|
+| `dashFillingSkeleton` | frontend/js/dashboard-widgets.js:235 |
+| `dashFillingSkeletonDone` | frontend/js/dashboard-widgets.js:287 |
+| `dashStatsButton` | frontend/js/dashboard-widgets.js:605 |
+| `dashStreak` | frontend/js/dashboard-widgets.js:593 |
+| `dashWidgetRow` | frontend/js/dashboard-widgets.js:351 |
+| `dashWidgetToggle` | frontend/js/dashboard-widgets.js:325 |
+| `dashWidgetsSummary` | frontend/js/dashboard-widgets.js:463 |
+| `moveDashWidget` | frontend/js/dashboard-widgets.js:332 |
+| `refreshArtForTheme` | frontend/js/dashboard-widgets.js:564 |
+| `renderDashWidgetsList` | frontend/js/dashboard-widgets.js:492 |
+| `renderDashboard` | frontend/js/dashboard-widgets.js:4 |
+| `renderStreakWidget` | frontend/js/dashboard-widgets.js:611 |
+| `stopArt` | frontend/js/dashboard-widgets.js:561 |
 
 ### frontend/js/dashboard-cards.js (22)
 
