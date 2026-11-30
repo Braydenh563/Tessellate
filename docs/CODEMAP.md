@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 37, boot scripts 51, script files 473.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 37, boot scripts 52, script files 474.
 
 ## Frontend functions (9328)
 
@@ -1296,12 +1296,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `richPickerSplitLabel` | frontend/js/rich-picker.js:33 |
 | `richPickerTile` | frontend/js/rich-picker.js:86 |
 
-### frontend/js/editor.js (70)
+### frontend/js/editor.js (58)
 
 | Name | File:line |
 |---|---|
 | `agentCommands` | frontend/js/editor.js:728 |
-| `askAboutSelection` | frontend/js/editor.js:2388 |
 | `calloutHint` | frontend/js/editor.js:388 |
 | `calloutKindOf` | frontend/js/editor.js:321 |
 | `calloutRewriteHead` | frontend/js/editor.js:335 |
@@ -1314,9 +1313,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `editorBlock` | frontend/js/editor.js:866 |
 | `editorBlockRows` | frontend/js/editor.js:941 |
 | `editorCaretPoint` | frontend/js/editor.js:1215 |
-| `editorChoiceDialog` | frontend/js/editor.js:2412 |
 | `editorCloseMenu` | frontend/js/editor.js:1277 |
-| `editorCloseOrphans` | frontend/js/editor.js:2302 |
 | `editorCodeLanguageRows` | frontend/js/editor.js:895 |
 | `editorCommands` | frontend/js/editor.js:1082 |
 | `editorDocIsCode` | frontend/js/editor.js:82 |
@@ -1355,21 +1352,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `editorSetActive` | frontend/js/editor.js:1668 |
 | `editorSplice` | frontend/js/editor.js:456 |
 | `editorSurfaceFor` | frontend/js/editor.js:119 |
-| `editorSurfaceGone` | frontend/js/editor.js:2298 |
 | `editorSurfaceKind` | frontend/js/editor.js:86 |
 | `editorTokenAt` | frontend/js/editor.js:1316 |
 | `editorWarmSurfaceModule` | frontend/js/editor.js:258 |
 | `editorWebLink` | frontend/js/editor.js:439 |
-| `isEditorSurface` | frontend/js/editor.js:2261 |
 | `pickIconOrEmoji` | frontend/js/editor.js:482 |
-| `selectionBarElement` | frontend/js/editor.js:2086 |
-| `selectionBarHide` | frontend/js/editor.js:2167 |
-| `selectionBarShow` | frontend/js/editor.js:2172 |
-| `selectionBarSync` | frontend/js/editor.js:2265 |
-| `selectionContextFrom` | frontend/js/editor.js:2336 |
-| `selectionContextSource` | frontend/js/editor.js:2369 |
-| `selectionOffsets` | frontend/js/editor.js:2346 |
 | `skillCommands` | frontend/js/editor.js:751 |
+
+### frontend/js/editor-selection-bar.js (12)
+
+| Name | File:line |
+|---|---|
+| `askAboutSelection` | frontend/js/editor-selection-bar.js:461 |
+| `editorChoiceDialog` | frontend/js/editor-selection-bar.js:485 |
+| `editorCloseOrphans` | frontend/js/editor-selection-bar.js:375 |
+| `editorSurfaceGone` | frontend/js/editor-selection-bar.js:371 |
+| `isEditorSurface` | frontend/js/editor-selection-bar.js:334 |
+| `selectionBarElement` | frontend/js/editor-selection-bar.js:159 |
+| `selectionBarHide` | frontend/js/editor-selection-bar.js:240 |
+| `selectionBarShow` | frontend/js/editor-selection-bar.js:245 |
+| `selectionBarSync` | frontend/js/editor-selection-bar.js:338 |
+| `selectionContextFrom` | frontend/js/editor-selection-bar.js:409 |
+| `selectionContextSource` | frontend/js/editor-selection-bar.js:442 |
+| `selectionOffsets` | frontend/js/editor-selection-bar.js:419 |
 
 ### frontend/js/editor-inline-ai.js (12)
 
