@@ -4488,7 +4488,10 @@
     //: curls 6px under them (companionchat.js) onto the floor it stands on,
     //: and counted, that floor's own controls were hit (the status bar's
     //: buttons start 4.9px under it: 19 of 31 stands along the bar "hit").
-    if (document.querySelector("#nm-buddy .atl-figure-box")) shape.push({ left: x + 30, top: y + drop + 50, right: x + 82, bottom: y + drop + NMB_FEET + (pose === "stand" ? 0 : 4) });
+    //: Down to the floor itself, not the sunk sole (INBOX 1402 again: a stand sits 1px
+    //: into the edge, so 684.2 met the buttons' 688.1 less the 4px gap by 0.1px and
+    //: no stand along a full bar was ever legal; throws then went across the screen).
+    if (document.querySelector("#nm-buddy .atl-figure-box")) shape.push({ left: x + 30, top: y + drop + 50, right: x + 82, bottom: y + drop + NMB_FEET + (pose === "stand" ? -1 : 4) });
     return shape;
   }
 
@@ -5254,7 +5257,7 @@
     return obstacles.filter((b) => b.right - b.left < wide
       && !(floor && Math.abs(b.left - floor.left) < 2 && Math.abs(b.top - floor.top) < 2 && Math.abs(b.right - floor.right) < 2));
   }
-  function nameMarkBuddyDrop(x, y, reach = 48) {
+  function nameMarkBuddyDrop(x, y, reach = 48, bounded = false) {
     //: Put somewhere by you: no wander to come back from.
     nmb.home = null;
     const tab = nameMarkBuddyTab();
@@ -5316,6 +5319,10 @@
     //: go (the chooser, a toss's weight of 4, never over words). Only a tab
     //: with no perch at all (the chooser has none) leaves it in open air, as
     //: before: stepped aside from a control, or just above the bar's buttons.
+    //: `bounded` (a thrown landing, INBOX 1402 again: the chooser took it 245 to
+    //: 594px across the screen): no tab-wide search, null for the caller to
+    //: widen on its own terms (`nameMarkBuddyThrowSpot`).
+    if (bounded) return null;
     const near = nameMarkBuddyChoose(tab, obstacles, [x, y], 4, true);
     if (near) return near;
     const at = { kind: "yours", pose: "float", legs: "", x, y: Math.min(y, lowest) };
@@ -7158,11 +7165,17 @@
   //: from where it landed, up first: just above the bar's buttons, a few px
   //: away. Nothing nearer, the drop's choice stands. Pure geometry: a few
   //: thousand box tests at most, once, on landing.
+  //: **Regression, 2026-11-30** (throwsettle1402.js, 1280x720: 594, 529, 491,
+  //: 561 and 158px, after INBOX 1640's tab-wide fallback): the landing first
+  //: looks for a perch along the surface it came down on, up to `NMB_LAND_REACH`
+  //: (the bar's gap between two buttons is 124px wide), and only then the
+  //: tab-wide chooser, which 1640 keeps so it never rests in open air.
   const NMB_LAND_NEAR = 96;
+  const NMB_LAND_REACH = 120;
   const NMB_LAND_STEP = 8;
   function nameMarkBuddyLandNear(x, y, spot) {
-    const far = Math.hypot(spot.x - x, spot.y - y);
-    if (far <= NMB_LAND_NEAR || (spot.y > y && Math.abs(spot.x - x) <= NMB_LAND_NEAR)) return spot;
+    const far = spot ? Math.hypot(spot.x - x, spot.y - y) : NMB_LAND_REACH;
+    if (spot && (far <= NMB_LAND_NEAR || (spot.y > y && Math.abs(spot.x - x) <= NMB_LAND_NEAR))) return spot;
     const obstacles = nameMarkBuddyObstacles(nameMarkBuddyTab());
     const { top, bottom } = nameMarkBuddyLedges();
     const lo = top ? top.bottom : 0;
@@ -7177,8 +7190,8 @@
         if (px < 0 || px > innerWidth - NMB_W || py < lo || py > hi) continue;
         if (nameMarkBuddyHits(px, py, "float", obstacles)) continue;
         //: Open air there is only where to look: the perch under or beside it (INBOX 1640).
-        const perch = nameMarkBuddyDrop(px, py);
-        return perch.pose !== "float" && Math.hypot(perch.x - x, perch.y - y) < far ? perch : spot;
+        const perch = nameMarkBuddyDrop(px, py, 48, true);
+        return perch && perch.pose !== "float" && Math.hypot(perch.x - x, perch.y - y) < far ? perch : spot;
       }
     }
     return spot;
@@ -11795,5 +11808,5 @@
   //: The placement's own measures, read-only, for `scratchpad/ui-sweeps/perchall.js` (what a perch covers, what is
   //: free). On `nmb` and not in the list below: this closure's global names are a ratchet (test_global_scope_ratchet).
   nmb.measure = { shape: nameMarkBuddyShape, obstacles: nameMarkBuddyObstacles, perches: nameMarkBuddyPerches, hits: nameMarkBuddyHits, covers: nameMarkBuddyCovers, wordsUnder: nameMarkBuddyWordsUnder };
-  Object.assign(window, { NAME_MARK_BUDDY_ACTS, NMB_ACTIVITIES, NMB_CURVE, NMB_EXPR_NEAR, NMB_FACELESS_ACTS, NMB_FEET, NMB_GRIP, NMB_GUTTER, NMB_H, NMB_HEAD, NMB_LAND_NEAR, NMB_LIMB_MOVES, NMB_LOUD_ACTS, NMB_LOUD_GAP_MS, NMB_MOTION_WHY, NMB_REACTIONS, NMB_SEAT, NMB_SIZES, NMB_THROW, NMB_W, PROFILE_LOOK_PARTS, atlasMark, characterFor, characterRendererFor, dropAnimations, isAtlasSeed, nameCharacterFigure, nameMark, nameMarkBuddyAct, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyActivitiesOff, nameMarkBuddyAim, nameMarkBuddyAloft, nameMarkBuddyAsleep, nameMarkBuddyBehindCover, nameMarkBuddyBlend, nameMarkBuddyBurst, nameMarkBuddyCalmAllows, nameMarkBuddyCanvasZoom, nameMarkBuddyCue, nameMarkBuddyCustom, nameMarkBuddyCustomReset, nameMarkBuddyDrop, nameMarkBuddyEnter, nameMarkBuddyExpress, nameMarkBuddyGone, nameMarkBuddyHasAtlas, nameMarkBuddyHint, nameMarkBuddyIndexReset, nameMarkBuddyKeepSpots, nameMarkBuddyLandNear, nameMarkBuddyLedges, nameMarkBuddyLieRoom, nameMarkBuddyLimbs, nameMarkBuddyMade, nameMarkBuddyMeasureOnce, nameMarkBuddyMenuOpen, nameMarkBuddyMotion, nameMarkBuddyMotionApply, nameMarkBuddyMoveTo, nameMarkBuddyNoTravel, nameMarkBuddyNoteOpened, nameMarkBuddyPut, nameMarkBuddyQueuePlace, nameMarkBuddyReact, nameMarkBuddyRelease, nameMarkBuddyRide, nameMarkBuddyScaleSaved, nameMarkBuddySchedule, nameMarkBuddyScrollAgo, nameMarkBuddySetSize, nameMarkBuddyShowy, nameMarkBuddySizeSelect, nameMarkBuddySound, nameMarkBuddySpotFor, nameMarkBuddySpots, nameMarkBuddyStill, nameMarkBuddyStreak, nameMarkBuddySway, nameMarkBuddyTab, nameMarkBuddyTabChanged, nameMarkBuddyTakeSurfaces, nameMarkBuddyTempo, nameMarkBuddyTilt, nameMarkBuddyToggles, nameMarkBuddyTravel, nameMarkBuddyWake, nameMarkBuddyWatch, nameMarkBuddyWay, nameMarkBuddyWorld, nameMarkIdleAct, nameMarkIdleQuiet, nameMarkIdleWake, nameMarkLine, nameMarkLive, nameMarkNextSerial, nameMarkOwnFor, nameMarkReact, nameMarkSay, nameMarkTitle, nameMood, nmb, nmbFollow, nmbTempo, nmbTickArm, ownNameMarkStyle, placeNameMarkBuddy, queueNameMarkBuddyCheck, registerCharacter, setOwnNameMarkStyle, syncNameMarkBuddy, watchNameMark });
+  Object.assign(window, { NAME_MARK_BUDDY_ACTS, NMB_ACTIVITIES, NMB_CURVE, NMB_EXPR_NEAR, NMB_FACELESS_ACTS, NMB_FEET, NMB_GRIP, NMB_GUTTER, NMB_H, NMB_HEAD, NMB_LAND_REACH, NMB_LIMB_MOVES, NMB_LOUD_ACTS, NMB_LOUD_GAP_MS, NMB_MOTION_WHY, NMB_REACTIONS, NMB_SEAT, NMB_SIZES, NMB_THROW, NMB_W, PROFILE_LOOK_PARTS, atlasMark, characterFor, characterRendererFor, dropAnimations, isAtlasSeed, nameCharacterFigure, nameMark, nameMarkBuddyAct, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyActivitiesOff, nameMarkBuddyAim, nameMarkBuddyAloft, nameMarkBuddyAsleep, nameMarkBuddyBehindCover, nameMarkBuddyBlend, nameMarkBuddyBurst, nameMarkBuddyCalmAllows, nameMarkBuddyCanvasZoom, nameMarkBuddyCue, nameMarkBuddyCustom, nameMarkBuddyCustomReset, nameMarkBuddyDrop, nameMarkBuddyEnter, nameMarkBuddyExpress, nameMarkBuddyGone, nameMarkBuddyHasAtlas, nameMarkBuddyHint, nameMarkBuddyIndexReset, nameMarkBuddyKeepSpots, nameMarkBuddyLandNear, nameMarkBuddyLedges, nameMarkBuddyLieRoom, nameMarkBuddyLimbs, nameMarkBuddyMade, nameMarkBuddyMeasureOnce, nameMarkBuddyMenuOpen, nameMarkBuddyMotion, nameMarkBuddyMotionApply, nameMarkBuddyMoveTo, nameMarkBuddyNoTravel, nameMarkBuddyNoteOpened, nameMarkBuddyPut, nameMarkBuddyQueuePlace, nameMarkBuddyReact, nameMarkBuddyRelease, nameMarkBuddyRide, nameMarkBuddyScaleSaved, nameMarkBuddySchedule, nameMarkBuddyScrollAgo, nameMarkBuddySetSize, nameMarkBuddyShowy, nameMarkBuddySizeSelect, nameMarkBuddySound, nameMarkBuddySpotFor, nameMarkBuddySpots, nameMarkBuddyStill, nameMarkBuddyStreak, nameMarkBuddySway, nameMarkBuddyTab, nameMarkBuddyTabChanged, nameMarkBuddyTakeSurfaces, nameMarkBuddyTempo, nameMarkBuddyTilt, nameMarkBuddyToggles, nameMarkBuddyTravel, nameMarkBuddyWake, nameMarkBuddyWatch, nameMarkBuddyWay, nameMarkBuddyWorld, nameMarkIdleAct, nameMarkIdleQuiet, nameMarkIdleWake, nameMarkLine, nameMarkLive, nameMarkNextSerial, nameMarkOwnFor, nameMarkReact, nameMarkSay, nameMarkTitle, nameMood, nmb, nmbFollow, nmbTempo, nmbTickArm, ownNameMarkStyle, placeNameMarkBuddy, queueNameMarkBuddyCheck, registerCharacter, setOwnNameMarkStyle, syncNameMarkBuddy, watchNameMark });
 })();

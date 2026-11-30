@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- Companion: a thrown companion lands on a perch along the surface it came down on (up to 120px) before the tab-wide search, and a stand along a full status bar is allowed again (0.1px tail overlap); 1280x720 rest-to-settled 594 to 101px at most, 390x844 notes far moves after settling 439 to 0 (throwsettle1402.js, INBOX 1402 regression).
 - Graph: the tessellation helper loads before the canvas, so a first draw no longer throws "gcTess is not defined".
 - Companion: a menu opened mid-walk stops it inside the window, not partway off an edge (companionmenu in CI: the face at x -271, the menu 215px from it).
 - Mind map: the topic ring slides clear of the board sidebar rail, so a topic near the left edge keeps its More sector clickable (mapmorezoom, 42 to 56px under the rail before).

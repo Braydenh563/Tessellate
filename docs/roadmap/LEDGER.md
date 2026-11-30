@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 96 | 112 | 3 | 0 | 17 | 211 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 176 | 54 | 1 | 69 | 360 |
-| general | 0 | 2 | 0 | 0 | 5 | 2 |
-| all | 226 | 293 | 57 | 1 | 91 | 576 |
+| general | 0 | 3 | 0 | 0 | 5 | 3 |
+| all | 226 | 294 | 57 | 1 | 91 | 577 |
 
 ## graph
 
@@ -390,6 +390,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 - [ ] **L-general-70** `general` open, L: Wall-clock bounds in tests: convert each to CPU time, an op count or an event-held fake, keeping every budget; add a lint in tests/test_fixed_clock_lint.py that fails any such difference compared with a number, with no file list. From hub 2026-11-21, #241 CI. Evidence: 63 test files assert perf_counter/time.time/monotonic differences against a number; #241 claim-check hostile4 2.26 s on a 0.05 s read, #242 slow-model timeout
 - [ ] **L-general-75** `general` open, S: Companion menu from the keyboard while riding a long dashboard opens 530px from the companion. From closing-general worker 2026-11-30, companionmenu probe. Evidence: On a data dir with 100+ notes (dashboard several screens long), companionmenu 1440x900@1.25 'Shift+F10, riding' opened the menu 530 to 534px from the face (face 156,177; menu 750 to 754,305), 3 runs of 5; on a fresh dir with the sweep's 20 notes it passed 2 of 2. Reproduce with HARD_SIZES=1440x900@1.25 SIZES= after seeding 100 notes.
+- [ ] **L-general-76** `general` open, M: Companion on Notes after reload settles at the tab's chooser spot, not its kept spot. From throwsettle1402.js notes reload. Evidence: frontend/js/avatars.js:8105, reload d 399 (1280x720 notes), 128 (390x844 notes), spot kept in nm-buddy-spots but settles as chooser bar spot
 
 ## Owner calls
 

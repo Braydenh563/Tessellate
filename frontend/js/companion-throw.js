@@ -839,12 +839,13 @@ function companionThrowTipOver(buddy) {
   //: Worked out once, at the release (`companionThrowPlan`), on the surfaces
   //: the release has just indexed for the flight's world, on one measure.
   function nameMarkBuddyThrowSpot(s) {
-    let spot = nameMarkBuddyDrop(s.x, s.y);
-    //: Landed where it cannot stand: along that surface a little way first,
-    //: not up to the top bar (INBOX 1302); further than that, the nearest
-    //: open air (`nameMarkBuddyLandNear`), never across the screen.
-    if (s.on && spot.y < s.y - 40) spot = nameMarkBuddyDrop(s.x, s.y, NMB_LAND_NEAR);
-    spot = nameMarkBuddyLandNear(s.x, s.y, spot);
+    //: A perch along the surface it came down on first, within `NMB_LAND_REACH`
+    //: (a climb to the top bar, INBOX 1302, or a cross-screen flight back, INBOX
+    //: 1402, is not "where it landed"); then the nearest open air's perch
+    //: (`nameMarkBuddyLandNear`); only then the tab-wide chooser, which keeps
+    //: INBOX 1640 (it never rests in open air).
+    let spot = nameMarkBuddyDrop(s.x, s.y, NMB_LAND_REACH, true);
+    spot = nameMarkBuddyLandNear(s.x, s.y, spot) || nameMarkBuddyDrop(s.x, s.y);
     if (spot.y >= s.y + 2) spot.falls = true;
     return spot;
   }
