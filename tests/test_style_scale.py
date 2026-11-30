@@ -980,7 +980,7 @@ def test_every_declared_token_is_read():
 #: order-preserving map, 105 down to 53. What is left is named below, and only the
 #: stage B2 raises (INBOX-tracked) and the board and graph's own layers remain, so
 #: the count may only fall.
-Z_LITERALS_LEFT = 51
+Z_LITERALS_LEFT = 48
 
 #: Layers that stay literal because they rank siblings inside one component's own
 #: stacking context (the board's chrome and objects are ranked by script with
@@ -1021,9 +1021,6 @@ LOCAL_LAYERS = {
     "library-lazy:.wb-map-count=5": "board chrome",
     "library-lazy:.wb-shape-label-editor=100000": "above every card: ranks against unbounded script integers",
     "library-lazy:.wb-format=25": "board chrome",
-    "00-tokens-shell:.selectbar=19": "root, interleaved with the board chrome at 20 to 25 (sweep): stays below the dock base",
-    "05-sidebars-themes:#tab-notes .dock[data-dock-name=\"notes\"]=19": "root, interleaved with the board chrome at 20 to 25 (sweep): stays below the dock base",
-    "05-sidebars-themes:.notes-subtabs, .library-subtabs=20": "root, interleaved with the board chrome at 20 to 25 (sweep): stays below the dock base",
 }
 
 #: Root-context layers above the B1 band (1045 up to 3100), which cannot fold in

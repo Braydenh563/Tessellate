@@ -3936,7 +3936,7 @@ button.is-on {
 .library-subtabs {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: calc(var(--layer-raised) + 2);
   flex-shrink: 0;
   margin-bottom: var(--space-4);
   width: 100%;
@@ -3958,7 +3958,7 @@ button.is-on {
   #tab-notes .dock[data-dock-name="notes"] {
     position: sticky;
     top: var(--notes-sticky-top);
-    z-index: 19;
+    z-index: calc(var(--layer-raised) + 1);
   }
   #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"] {
     background: var(--modal-bg-opaque);

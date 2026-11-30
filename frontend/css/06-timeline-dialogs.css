@@ -2477,6 +2477,10 @@
 /* ======================= WHITEBOARD TAB ======================= */
 #library-view-whiteboard {
   position: relative;
+  /* One stacking context for the board's chrome (L-ui-modernisation-230): its
+     panels rank against each other inside it, not against the app's dock band,
+     and the board as a whole sits just under the status bar. */
+  z-index: calc(var(--layer-dock) - 2);
   width: 100%;
   height: 100%;
   flex: 1;
