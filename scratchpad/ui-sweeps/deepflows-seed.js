@@ -40,7 +40,7 @@ const PW = 'testpassword123';
   for (let i = 0; i < (skip ? 0 : 40); i++) {
     const name = i < titles.length ? titles[i] : `Plain note ${i}`;
     let content = `# ${name}\n\nBody text for ${name}, about topic ${i % 5}. Remember to follow up.`;
-    if (i >= 1 && i < 12) content += `\n\nSee also [[${titles[i - 1]}]] and [[${titles[(i + 3) % 10]}|a friendly alias]].`;
+    if (i >= 1 && i < 12) content += `\n\nSee also [[${i - 1 < titles.length ? titles[i - 1] : `Plain note ${i - 1}`}]] and [[${titles[(i + 3) % 10]}|a friendly alias]].`;
     if (i % 7 === 3) content = `---\nstatus: active\npriority: ${i}\n---\n${content}`;
     const tags = [`topic${i % 5}`, ...(i % 3 === 0 ? ['work'] : []), ...(i % 4 === 0 ? ['personal'] : [])];
     const e = await post('/entries', { content, tags });

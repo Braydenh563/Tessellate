@@ -71,6 +71,9 @@ async function filesBox(page, width) {
     const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5;
     const tiles = [...document.querySelectorAll('.library-image-tile')];
     const mine = box.closest('.library-image-tile');
+    // The question is what opening the box costs the row below, not how many rows a notebook that already
+    // holds files lists above it (CI on #299: next row at 985 of 950): bring the open row to the top first.
+    mine.scrollIntoView({ block: 'start' });
     const next = tiles[tiles.indexOf(mine) + 1] || null;
     const scroller =
       document.querySelector('#tab-library .library-file-rows')?.closest('[class]') || document.scrollingElement;
