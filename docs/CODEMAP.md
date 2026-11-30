@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9327, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12517, test files 3386, tests 25530, plan headings 697, app scripts 35, boot scripts 44, script files 449.
+Counts: frontend functions 9327, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12517, test files 3387, tests 25532, plan headings 697, app scripts 35, boot scripts 44, script files 449.
 
 ## Frontend functions (9327)
 
@@ -1130,9 +1130,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `askAtlasAbout` | frontend/js/wiring.js:133 |
 | `chatRecallStep` | frontend/js/wiring.js:680 |
-| `clearDueNudges` | frontend/js/wiring.js:1344 |
+| `clearDueNudges` | frontend/js/wiring.js:1354 |
 | `closeGlobalFind` | frontend/js/wiring.js:539 |
-| `copyWebLink` | frontend/js/wiring.js:1310 |
+| `copyWebLink` | frontend/js/wiring.js:1320 |
 | `dashboardGreetingPersona` | frontend/js/wiring.js:798 |
 | `escapeForFind` | frontend/js/wiring.js:322 |
 | `globalFindClearHighlights` | frontend/js/wiring.js:374 |
@@ -1140,27 +1140,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `globalFindShowActive` | frontend/js/wiring.js:457 |
 | `globalFindStep` | frontend/js/wiring.js:470 |
 | `globalFindWalkableRoot` | frontend/js/wiring.js:355 |
-| `initGraphOptionFolds` | frontend/js/wiring.js:882 |
+| `initGraphOptionFolds` | frontend/js/wiring.js:892 |
 | `initHelpToggles` | frontend/js/wiring.js:144 |
 | `noteSourceOn` | frontend/js/wiring.js:750 |
-| `nudgeDueShown` | frontend/js/wiring.js:1348 |
+| `nudgeDueShown` | frontend/js/wiring.js:1358 |
 | `openGlobalFind` | frontend/js/wiring.js:476 |
-| `openReminderCompose` | frontend/js/wiring.js:1327 |
-| `openWebPageExternally` | frontend/js/wiring.js:1305 |
-| `paintDashboardPersonaMark` | frontend/js/wiring.js:804 |
+| `openReminderCompose` | frontend/js/wiring.js:1337 |
+| `openWebPageExternally` | frontend/js/wiring.js:1315 |
+| `paintDashboardPersonaMark` | frontend/js/wiring.js:807 |
 | `reflectOnlineState` | frontend/js/wiring.js:16 |
 | `renameCurrentConversation` | frontend/js/wiring.js:629 |
-| `renderPlanToggle` | frontend/js/wiring.js:1150 |
-| `setFullscreenSurface` | frontend/js/wiring.js:982 |
-| `setGraphOptionsOpen` | frontend/js/wiring.js:903 |
+| `renderPlanToggle` | frontend/js/wiring.js:1160 |
+| `setFullscreenSurface` | frontend/js/wiring.js:992 |
+| `setGraphOptionsOpen` | frontend/js/wiring.js:913 |
 | `setNoteSource` | frontend/js/wiring.js:768 |
 | `settingsSectionContaining` | frontend/js/wiring.js:368 |
-| `startNewNote` | frontend/js/wiring.js:1042 |
+| `startNewNote` | frontend/js/wiring.js:1052 |
 | `syncNoteSourceButtons` | frontend/js/wiring.js:758 |
-| `timelineSelectableRows` | frontend/js/wiring.js:1093 |
-| `toggleSelectAllRows` | frontend/js/wiring.js:1077 |
-| `toggleWebSearch` | frontend/js/wiring.js:1185 |
-| `watchFullscreenSurface` | frontend/js/wiring.js:988 |
+| `timelineSelectableRows` | frontend/js/wiring.js:1103 |
+| `toggleSelectAllRows` | frontend/js/wiring.js:1087 |
+| `toggleWebSearch` | frontend/js/wiring.js:1195 |
+| `watchFullscreenSurface` | frontend/js/wiring.js:998 |
 
 ### frontend/js/settings-wiring.js (46)
 
@@ -32145,7 +32145,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25530)
+## Tests (25532)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34876,6 +34876,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_settings_panes_675.py | 10 |
 | tests/test_settings_panes_indexed_1111.py | 1 |
 | tests/test_settings_path_wording.py | 1 |
+| tests/test_settings_personas_sh12.py | 2 |
 | tests/test_settings_prefs_split.py | 3 |
 | tests/test_settings_recent_changes.py | 11 |
 | tests/test_settings_reset_gaps.py | 3 |
