@@ -4537,7 +4537,7 @@ def test_the_dashboard_does_not_move_itself_while_it_loads() -> None:
     Get started card removed the "Add your name" offer after the page had
     painted. The outline follows by `translate` (no layout), and the offer is
     not drawn while the card that carries it is, or is about to be, up."""
-    dash = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     at = dash.index("function dashFillingSkeleton(")
     body = dash[at : dash.index("\n}\n", at)]
     assert "outline.style.translate" in body
@@ -5184,7 +5184,7 @@ SEG_BUILT_IN_SCRIPT = {
     ("skills.js", "seg seg-compact chat-skill-pace"): "a skill's pace, a value",
     ("whiteboard-export.js", "seg seg-compact wb-export-seg"): "Export this board: the format, a value",
     ("timeline-calendar.js", "seg seg-compact timeline-cal-span"): "not a popup: the calendar head's view mode (Month, Week, Day)",
-    ("dashboard.js", "seg focus-presets-seg"): "not a popup: the focus timer's length, a value (UI_MODERNISATION V8)",
+    ("dashboard-focus.js", "seg focus-presets-seg"): "not a popup: the focus timer's length, a value (UI_MODERNISATION V8)",
 }
 
 
@@ -7040,7 +7040,7 @@ SEG_SHARES_ROW: dict[tuple[str, str], str] = {
     ("skills.js", "seg seg-compact chat-skill-pace"): "`paceRow`: the label, then Auto and Manual",
     ("whiteboard-export.js", "seg seg-compact wb-export-seg"): "a grid of option tiles that spans the dialog's width",
     ("timeline-calendar.js", "seg seg-compact timeline-cal-span"): "the calendar head, beside the month and its arrows",
-    ("dashboard.js", "seg focus-presets-seg"): "`.focus-presets`, beside the stepper",
+    ("dashboard-focus.js", "seg focus-presets-seg"): "`.focus-presets`, beside the stepper",
     ("index.html", "doc-history-filter"): "`.doc-history-bar`, beside Name this version",
     ("index.html", "seg notes-view-toggle"): "the Notes dock, beside Sort and Select",
     ("index.html", "entry-view-seg"): "the new-note box's formatting strip, between its tools and the Insert menu",
@@ -7329,7 +7329,7 @@ def test_a_cards_one_action_sits_left_with_an_icon_and_a_dialogs_primary_stays_f
     one filled button is still `primary`."""
     forms = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
     assert "align-self: flex-start" in _rule_exact(forms, ".dash-body>button")
-    dash = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     assert dash.count('smallButton("ph:sparkle Generate this week\'s digest"') == 2
     kit = _js_scope.unwrapped((ROOT / "frontend" / "js" / "reply-kit.js").read_text(encoding="utf-8"))
     assert 'smallButton("ph:function Insert as equation"' in kit

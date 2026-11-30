@@ -9,9 +9,9 @@ The 1.2s settle timer also has a name, so a frame it starts is attributed.
 
 from __future__ import annotations
 
-from pathlib import Path
+from tests._app_js import frontend_text
 
-DASH = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+DASH = frontend_text("dashboard.js")
 
 
 def _body(head: str) -> str:

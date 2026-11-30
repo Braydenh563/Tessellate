@@ -10,6 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tessellate.ai import help_chat, insights, reading
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 READER = reading.__name__
@@ -29,7 +30,7 @@ def test_a_pattern_is_said_as_a_sentence_and_links_its_notes():
     assert insights.short(found) == "University came up four times since 16 July"
     weekly = insights.Insight(rule="streak", text="", note_ids=[1], slots={"subject": "golf", "weeks": 3})
     assert insights.short(weekly) == "Golf every week for three weeks"
-    source = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    source = frontend_text("dashboard.js")
     assert 'bits.push(["patterns", "Pattern: ", pattern.text])' in source
     assert 'if (kind === "patterns") dashPatternBit(bit, pattern);' in source
     lazy = (ROOT / "frontend" / "js" / "dash-day.js").read_text(encoding="utf-8")

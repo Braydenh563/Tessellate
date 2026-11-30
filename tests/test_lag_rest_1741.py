@@ -7,11 +7,12 @@ style pass, and settled whatever the figure's own writes had dirtied. They run i
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 AVATARS = (JS / "avatars.js").read_text(encoding="utf-8")
 MOTION = (JS / "atlas-motion.js").read_text(encoding="utf-8")
-DASH = (JS / "dashboard.js").read_text(encoding="utf-8")
+DASH = frontend_text("dashboard.js")
 
 
 def test_the_rigs_first_look_waits_for_a_drawn_frame() -> None:

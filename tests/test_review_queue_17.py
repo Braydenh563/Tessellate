@@ -12,6 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tessellate.core.database import Entry
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -73,6 +74,6 @@ def test_a_card_in_the_queue_offers_accept_refile_and_split():
 
 
 def test_the_dashboard_says_how_many_wait():
-    dash = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     widget = dash.split("async function renderCategoriesWidget", 1)[1].split("\n}\n", 1)[0]
     assert "to_review" in widget and 'showNotesFilter("is:review")' in widget

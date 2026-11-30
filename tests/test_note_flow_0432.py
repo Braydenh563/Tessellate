@@ -20,6 +20,7 @@ from pathlib import Path
 from tessellate.entry import filing_background
 from tests._app_js import documents_text, with_pieces
 from tests import _js_scope
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
@@ -200,7 +201,7 @@ def test_tags_filter_from_a_chip_and_from_the_box():
     assert 'flag === "draft"' in match
     cards = (_read("note-cards.js") + _read("entry-card.js"))
     assert "filterNotesByTag(tag)" in cards
-    assert "filterNotesByTag(tag)" in _read("dashboard.js")
+    assert "filterNotesByTag(tag)" in frontend_text("dashboard.js")
 
 
 def test_the_rail_follows_the_note_being_read():

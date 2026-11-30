@@ -19,11 +19,12 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 NOTE_CARDS = (JS / "note-cards.js").read_text(encoding="utf-8")
 WHITEBOARD = (JS / "boards-gallery.js").read_text(encoding="utf-8")
-DASHBOARD = (JS / "dashboard.js").read_text(encoding="utf-8")
+DASHBOARD = frontend_text("dashboard.js")
 DASH_BOARDS = (JS / "dash-boards.js").read_text(encoding="utf-8")
 
 

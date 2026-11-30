@@ -27,6 +27,7 @@ import pytest
 from tests._app_js import app_js_text, with_pieces
 from tests._js_scope import unwrapped
 from tests._css_paths import css08_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
@@ -452,7 +453,7 @@ def test_the_companion_and_dashboard_fall_back_to_atlas_not_to_you() -> None:
     assert 'document.getElementById("persona-select")?.value || "Atlas"' in buddy
     # dashboardMarkSeed moved to dashboard.js (S3): the dashboard asks it at
     # boot, before avatars.js is in. The rule it holds is unchanged.
-    dashboard = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dashboard = frontend_text("dashboard.js")
     dash = dashboard[dashboard.index("function dashboardMarkSeed(") :][:700]
     assert '|| "Atlas"' in dash
 
@@ -514,7 +515,7 @@ def test_atlas_hears_a_saved_note_and_a_streak() -> None:
     # dashboard's streak count reaches Atlas, which celebrates it at most
     # once a day.
     app = app_js_text()
-    dashboard = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dashboard = frontend_text("dashboard.js")
     atlas = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
     saved = app[app.index('if (path === "/entries" && options.method === "POST") {') :][:260]
     assert 'nameMarkBuddyCue("carry")' in saved and 'atlasOn("saved")' in saved

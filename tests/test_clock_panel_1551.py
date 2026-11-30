@@ -20,6 +20,7 @@ from pathlib import Path
 import pytest
 from tests import _js_scope
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend/js"
@@ -285,7 +286,7 @@ def test_the_dashboard_line_reads_the_same_clocks():
 
 
 def test_the_focus_widget_has_a_row_for_the_clocks_and_opens_the_panel():
-    dash = (JS / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     widget = dash[dash.index("async function renderFocusTimerWidget"):][:6000]
     assert 'ensureModule("utilities").then(() => utilityOps.focusRow(body))' in widget
     row = SRC[SRC.index("function focusRow"):][:900]

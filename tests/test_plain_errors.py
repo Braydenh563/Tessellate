@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -50,4 +51,4 @@ def test_copy_a_person_reads_has_no_escaped_em_dash_or_exclamation():
     boot = (JS / "boot-guard.js").read_text(encoding="utf-8")
     assert "\\u2014" not in boot
     assert 'toast("Linked!")' not in (JS / "notes-list.js").read_text(encoding="utf-8")
-    assert "nice work!" not in (JS / "dashboard.js").read_text(encoding="utf-8")
+    assert "nice work!" not in frontend_text("dashboard.js")

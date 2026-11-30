@@ -33,7 +33,6 @@ GRAPH_CANVAS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph-
 EDITOR = Path(__file__).resolve().parents[1] / "frontend" / "js" / "editor.js"
 DOCUMENTS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "documents.js"
 LIBRARY = Path(__file__).resolve().parents[1] / "frontend" / "js" / "library.js"
-DASHBOARD = Path(__file__).resolve().parents[1] / "frontend" / "js" / "dashboard.js"
 SETTINGS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "settings.js"
 TIMELINE = Path(__file__).resolve().parents[1] / "frontend" / "js" / "timeline.js"
 PALETTE = Path(__file__).resolve().parents[1] / "frontend" / "js" / "palette.js"
@@ -117,7 +116,7 @@ def _source() -> str:
         + "\n"
         + LIBRARY.read_text(encoding="utf-8")
         + "\n"
-        + DASHBOARD.read_text(encoding="utf-8")
+        + frontend_text("dashboard.js")
         + "\n"
         + SETTINGS.read_text(encoding="utf-8")
         + "\n"

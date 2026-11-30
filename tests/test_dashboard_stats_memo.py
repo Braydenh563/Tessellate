@@ -10,9 +10,9 @@ widget's rejection. The suite cannot run the browser, so this pins the shape.
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-DASHBOARD = ROOT / "frontend" / "js" / "dashboard.js"
 
 
 def _function_body(source: str, name: str) -> str:
@@ -31,13 +31,13 @@ def _function_body(source: str, name: str) -> str:
 
 
 def test_fetch_dash_stats_calls_the_api_not_itself():
-    body = _function_body(DASHBOARD.read_text(encoding="utf-8"), "fetchDashStats")
+    body = _function_body(frontend_text("dashboard.js"), "fetchDashStats")
     assert 'apiJson("/insights/stats"' in body
     assert "fetchDashStats(" not in body
 
 
 def test_widgets_share_the_memoised_fetch():
-    source = DASHBOARD.read_text(encoding="utf-8")
+    source = frontend_text("dashboard.js")
     body = _function_body(source, "fetchDashStats")
     outside = source.replace(body, "")
     assert 'apiJson("/insights/stats"' not in outside, "widgets must use fetchDashStats()"

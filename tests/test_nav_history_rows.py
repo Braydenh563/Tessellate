@@ -34,7 +34,7 @@ NAV_HISTORY = _js_scope.unwrapped((JS / "nav-history.js").read_text(encoding="ut
 #: dashboard, and `noteRowImage` is the dashboard rows' own.
 def _source() -> str:
     """Built per use, not held from collection on: the app's code plus a file is 27 MB a copy."""
-    return app_js_text() + "\n" + (JS / "dashboard.js").read_text(encoding="utf-8")
+    return app_js_text() + "\n" + frontend_text("dashboard.js")
 
 
 def _grab(pattern: str, what: str) -> str:

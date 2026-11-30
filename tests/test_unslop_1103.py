@@ -54,7 +54,7 @@ def test_3_dashboard_spans_are_pixel_rows_with_the_card_gap_in_the_span():
     """An 8px unit and a 16px row gap rounded every card up in 24px steps."""
     grid = _body(_css("01-forms-settings.css"), "#dash-grid")
     assert "grid-auto-rows: 1px" in grid and "gap: 0 var(--space-6)" in grid
-    js = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    js = frontend_text("dashboard.js")
     start = js.index("function sizeDashWidgetSpan(")
     body = js[start : js.index("\n}\n", start)]
     assert "cardGap" in body and "rowGap" in body
@@ -119,7 +119,7 @@ def test_10_settings_rail_head_wraps_instead_of_clipping_its_toggle():
 def test_11_dashboard_has_one_filled_button_and_no_tinted_edge_at_rest():
     tinted = _body(_css("03-dashboard-widgets.css"), ".quick-link-tinted")
     assert "border-color" not in tinted
-    js = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    js = frontend_text("dashboard.js")
     assert js.count("Generate this week's digest") == 2
     assert 'smallButton("ph:sparkle Generate this week\'s digest", "", runGeneration)' in js
     assert 'runGeneration, false' not in js
@@ -164,7 +164,7 @@ def test_14_the_two_composers_have_no_drag_grip():
     assert "resize" not in chat, "textarea.autogrow already says resize: none"
     assert "resize: none" in _body(_css("05-sidebars-themes.css"), "textarea.autogrow")
     # INBOX 1592: the Dashboard's Quick capture is the capture card's bar now, so the grip rule is the card body's.
-    js = _js("dashboard.js")
+    js = frontend_text("dashboard.js")
     start = js.index("async function renderQuickCaptureWidget(")
     assert "textarea" not in js[start : js.index("\n}\n", start)]
     assert "resize: none" in _body(_css("capture-card-lazy.css"), ".capture-card-body")
@@ -198,7 +198,7 @@ def test_16_first_steps_names_what_it_opens_not_a_generic_get_started():
     assert 'word.textContent = "First steps"' in first
     assert 'title.textContent = "Three steps to a working notebook"' in first
     assert '"Get started"' not in first, "no visible word left over from the old name"
-    assert "Show first steps" in _js("dashboard.js") and "Show first steps" in _js("app-features.js")
+    assert "Show first steps" in frontend_text("dashboard.js") and "Show first steps" in _js("app-features.js")
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert "Show first steps</button>" in html and "Show Get started" not in html
     from tessellate.ai.help_topics_more import MORE_TOPICS
@@ -254,7 +254,7 @@ def test_19_an_empty_graph_paints_no_legend_and_no_zoom_but_a_filtered_one_keeps
 
 def test_20_an_empty_notebooks_dashboard_keeps_the_one_widget_that_needs_no_notes():
     """349px of nothing between the steps and the status bar; Quick capture needs no data."""
-    js = _js("dashboard.js")
+    js = frontend_text("dashboard.js")
     start = js.index("async function renderDashboard(")
     body = js[start : js.index("\n}\n", start)]
     assert "const bare = entriesEverLoaded && !allEntries.length && !dashEditMode;" in body

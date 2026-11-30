@@ -331,14 +331,14 @@ onDomReady(() => onSurface("library", () => {
     search?.focus();
   });
   $("bookmark-group-new")?.addEventListener("click", () => LinkShelf.newFolder());
-  $("bookmark-group-manage")?.addEventListener("click", manageBookmarkGroups);
+  $("bookmark-group-manage")?.addEventListener("click", () => manageBookmarkGroups());
   $("bookmark-import")?.addEventListener("click", () => $("bookmark-import-file")?.click());
   $("bookmark-import-file")?.addEventListener("change", (event) => {
     const input = event.target;
     renderBookmarks.file.load(input.files?.[0]).finally(() => { input.value = ""; });
   });
   $("bookmark-export")?.addEventListener("click", () => renderBookmarks.file.save());
-  $("contents-refresh")?.addEventListener("click", renderContents);
+  $("contents-refresh")?.addEventListener("click", () => renderContents());
   const contentsGroup = $("contents-group");
   if (contentsGroup) {
     contentsGroup.value = contentsMode;
@@ -612,7 +612,7 @@ onDomReady(() => onSurface("library", () => {
       button.addEventListener("click", run);
       linksEnd.insertBefore(button, linksDelete);
     };
-    linkVerb("library-links-bulk-move", "ph:folder-simple Move to folder", "Put the ticked bookmarks in a folder", bulkMoveLibraryLinks);
+    linkVerb("library-links-bulk-move", "ph:folder-simple Move to folder", "Put the ticked bookmarks in a folder", () => bulkMoveLibraryLinks());
     linkVerb("library-links-bulk-read", "ph:check-circle Mark read", "Mark the ticked bookmarks as read", () =>
       bulkUpdateLibraryLinks({ is_read: true }, (n) => `Marked ${nounCount(n, "bookmark")} as read.`));
     linkVerb("library-links-bulk-pin", "ph:push-pin Pin", "Pin the ticked bookmarks to the top", () =>

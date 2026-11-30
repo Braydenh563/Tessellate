@@ -17,6 +17,7 @@ from tessellate.search import engine
 from tests import _js_scope
 import pytest
 from tests._clock import SUITE_NOW, pin_clock
+from tests._app_js import frontend_text
 
 
 @pytest.fixture(autouse=True)
@@ -140,7 +141,7 @@ def test_the_dashboards_note_widgets_read_past_the_block():
     which opened the dashboard on a notebook with properties)."""
     from pathlib import Path
 
-    text = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    text = frontend_text("dashboard.js")
     assert "const raw = stripFrontmatter(entry.content || \"\")" in text
     assert "truncateMarkdownSafe(stripFrontmatter(note.content), 239)" in text
     #: The unfinished-checklists title is a note's name, which `noteNamePlain` (INBOX 820) cuts

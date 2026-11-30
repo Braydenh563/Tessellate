@@ -9,6 +9,7 @@ import pytest
 from tessellate.ai import composer_digest_sentences
 from tests._objmove_node import JS, needs_node, run
 from tessellate.entry import manager
+from tests._app_js import frontend_text
 
 
 def _ask(client, question: str) -> dict:
@@ -144,7 +145,7 @@ def test_i7_the_filings_to_check_line_needs_a_running_model():
 
 @needs_node
 def test_i8_a_greeting_made_for_an_empty_notebook_is_not_kept_once_notes_exist():
-    source = _function_body((JS / "dashboard.js").read_text(encoding="utf-8"), "greetingCacheSlot") + "\n}\n"
+    source = _function_body(frontend_text("dashboard.js"), "greetingCacheSlot") + "\n}\n"
     out = run([], source + """
     globalThis.prefsCache = { display_name: "Sam" };
     const when = new Date(2026, 9, 31, 9, 0);

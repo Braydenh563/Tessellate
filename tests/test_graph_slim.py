@@ -20,6 +20,7 @@ from pathlib import Path
 
 from tessellate.core import deps
 from tessellate.core.database import Entry
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -69,7 +70,7 @@ def test_the_map_asks_for_it_and_fills_it_back():
 
 
 def test_the_dashboard_shares_the_maps_payload():
-    dash = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     fetch = dash[dash.index("function fetchDashGraph()") :]
     fetch = fetch[: fetch.index("\n}\n")]
     assert 'apiJson("/graph?slim=1"' in fetch

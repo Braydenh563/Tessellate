@@ -84,7 +84,7 @@ def test_dimmed_labels_are_dimmed_by_colour_not_opacity():
 
 
 def test_a_list_of_button_rows_is_a_group():
-    dash = _read("dashboard.js")
+    dash = frontend_text("dashboard.js")
     assert 'if (!ul.hasAttribute("role")) ul.setAttribute("role", "group");' in _function(dash, "dashActionRow")
     assert 'list.setAttribute("role", "group");' in dash
     assert 'id="ask-history-list" class="ask-history-list" role="group"' in _read("index.html")
@@ -262,7 +262,7 @@ def test_a_task_checkbox_in_a_note_card_is_named_by_its_task():
 def test_the_heatmap_scroller_is_a_tab_stop_with_a_ring():
     """axe `scrollable-region-focusable` (serious, 2026-10-10): `.heatmap`
     scrolls sideways and held nothing focusable."""
-    dash = _function(_read("dashboard.js"), "renderHeatmapWidget")
+    dash = _function(frontend_text("dashboard.js"), "renderHeatmapWidget")
     assert "grid.tabIndex = 0;" in dash
     assert 'grid.setAttribute("aria-label"' in dash
     # The ring is the base `:focus-visible` rule's, not a heatmap rule: a tab
@@ -393,7 +393,7 @@ def test_a_toggle_says_it_is_on_to_a_screen_reader_as_well_as_to_the_eye():
 
 
 def test_the_dashboards_hold_or_right_click_mark_menu_names_itself():
-    assert 'holder.title = "Right-click or hold to change this mark"' in _js("dashboard.js")
+    assert 'holder.title = "Right-click or hold to change this mark"' in frontend_text("dashboard.js")
 
 
 def test_a_worded_menu_draws_its_groups_and_the_document_adder_declares_them():

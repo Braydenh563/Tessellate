@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 from tests._app_js import with_pieces
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -56,16 +57,16 @@ def test_the_placeholder_is_stretched_over_the_page_not_centred():
 def test_dashboard_widgets_load_as_skeleton_rows_not_a_word():
     css = "".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "frontend" / "css").glob("*.css")))
     assert not re.search(r"\.dash-body:empty::after\s*\{[^}]*Loading", css)
-    mount = _block(_read("dashboard.js"), "function mountWidgetBody(widget, body) {")
+    mount = _block(frontend_text("dashboard.js"), "function mountWidgetBody(widget, body) {")
     assert "showSkeletons(body" in mount and "clearSkeletons(body)" in mount
-    render = _read("dashboard.js").split("async function renderDashboard(", 1)[1].split("\n}\n", 1)[0]
+    render = frontend_text("dashboard.js").split("async function renderDashboard(", 1)[1].split("\n}\n", 1)[0]
     assert "dashFillingSkeleton(grid" in render
 
 
 def test_a_return_to_the_dashboard_refreshes_in_place():
     nav = _read("navigation.js")
     assert 'renderDashboard({ refresh: true })' in nav
-    dash = _read("dashboard.js")
+    dash = frontend_text("dashboard.js")
     render = dash.split("async function renderDashboard(", 1)[1].split("\n}\n", 1)[0]
     assert "refreshDashWidgets(grid)" in render
     refresh = _block(dash, "function refreshDashWidgets(grid) {")

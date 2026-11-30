@@ -19,7 +19,7 @@ def test_one_relative_time_helper_for_the_past():
     """S17: the dashboard read "how long ago" with its own copy, worded unlike
     the Library's; it uses `relativeTime` now, and a sentence it opens starts
     with a capital."""
-    dash = (JS / "dashboard.js").read_text(encoding="utf-8") + (JS / "dash-night.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js") + (JS / "dash-night.js").read_text(encoding="utf-8")
     assert "dashRelativeTime" not in dash and "relativeTime(" in dash
     night = (JS / "dash-night.js").read_text(encoding="utf-8")
     assert "Nothing new last time. ${ago.charAt(0).toUpperCase()}${ago.slice(1)}, it found:" in night

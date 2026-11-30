@@ -21,6 +21,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._app_js import frontend_text
 from tests._js_functions import function_spans
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
@@ -209,5 +210,5 @@ def test_the_list_asks_for_the_preview_and_the_screens_read_the_flag_and_the_ser
     #: The clamp: a clipped row is long whatever its 300 characters look like.
     assert "entry.content_truncated" in files["entry-card.js"]
     #: The dashboard counts words and open tasks on the server, over the whole text.
-    dash = files["dashboard.js"]
+    dash = frontend_text("dashboard.js")
     assert "entry.word_count ??" in dash and "entry.tasks_open ??" in dash and "entry.tasks_done ??" in dash

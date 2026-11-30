@@ -30,6 +30,7 @@ import re
 from tests._app_js import app_js_text
 from tests._css_paths import CSS_DIR
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = CSS_DIR.parents[1]
 JS = app_js_text()
@@ -218,7 +219,7 @@ def test_design_names_the_recipe_and_its_lints():
 
 
 def test_the_dashboard_shows_its_widgets_once_they_have_drawn():
-    dash = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     render = dash[dash.index("async function renderDashboard(") :]
     render = render[: render.index("\n}\n")]
     assert 'grid.classList.add("dash-filling");' in render

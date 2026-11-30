@@ -327,7 +327,7 @@ def test_the_loop_detector_knows_the_shape():
 
 
 def test_the_dashboard_measures_its_widgets_in_one_pass():
-    body = _function_body(_js("dashboard.js"), "function sizeDashWidgets()")
+    body = _function_body(frontend_text("dashboard.js"), "function sizeDashWidgets()")
     assert "getBoundingClientRect" in body and ".map(" in body
 
 
