@@ -21,6 +21,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Companion: after a reload on another tab, a companion on the window bar goes to the spot you kept on the tab you open (it stayed on the bar 2 times in 3 on Notes).
 - Command palette: Settings panes Search and index, What it learned and Web search now have their own rows (the pane list and the palette were two lists; a test keeps them equal).
 - Graph sweep: "similarity off" is skipped, with the reason, when turning similarity on derived no similarity edge (nothing to take away); graphlabels.js reports the notes in view.
+- Search: one malformed stored vector no longer stops the retrieval matrix, tidy and the janitor; it is skipped, logged once and embedded again by the backfill, and an empty vector is never stored.
+- Dashboard: the day digest's rewording waits at most the dashboard's 0.5 s model wait and shows the engine's lines meanwhile (a late rewording shows on the next visit); it asks the model once after a failure, not once per line; a closed Ollama reads as not running, not as a connection error; the lag report names a request's parameters, so the model's rewording is told apart from the first paint.
 - Notes: a meta chip that wraps to the start of a line keeps its first letters in an expanded row (768x1024: the refs chip was cut 4px by its hover bleed).
 - Mind map: Ctrl+Z on a topic just added, with nothing typed, takes the topic away.
 - Categories: undoing a move puts back how the note was filed (a words-filed note no longer stays marked as filed by hand).
