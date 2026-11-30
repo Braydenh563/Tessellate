@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12490, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12492, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9317)
 
@@ -15859,7 +15859,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12490)
+## Backend modules (12492)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -30427,7 +30427,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `set_link_two_way` | src/tessellate/entry/manager_links.py:478 |
 | `set_link_type` | src/tessellate/entry/manager_links.py:503 |
 
-### src/tessellate/entry/manager_private.py (15)
+### src/tessellate/entry/manager_private.py (17)
 
 | Name | File:line |
 |---|---|
@@ -30436,16 +30436,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_json_list` | src/tessellate/entry/manager_private.py:222 |
 | `_links_of` | src/tessellate/entry/manager_private.py:65 |
 | `_quotes` | src/tessellate/entry/manager_private.py:204 |
-| `_redact_answers_quoting` | src/tessellate/entry/manager_private.py:230 |
+| `_redact_answers_quoting` | src/tessellate/entry/manager_private.py:278 |
+| `_redact_messages` | src/tessellate/entry/manager_private.py:252 |
+| `_redact_turns` | src/tessellate/entry/manager_private.py:230 |
 | `_rekey_audit_payloads` | src/tessellate/entry/manager_private.py:107 |
 | `_rekey_link_columns` | src/tessellate/entry/manager_private.py:131 |
 | `_seal_link_reasons` | src/tessellate/entry/manager_private.py:75 |
 | `_unseal_link_reasons` | src/tessellate/entry/manager_private.py:94 |
 | `_word_runs` | src/tessellate/entry/manager_private.py:199 |
-| `make_all_private` | src/tessellate/entry/manager_private.py:367 |
+| `make_all_private` | src/tessellate/entry/manager_private.py:381 |
 | `rekey_private_extras` | src/tessellate/entry/manager_private.py:157 |
-| `scrub_private_leftovers` | src/tessellate/entry/manager_private.py:384 |
-| `set_private` | src/tessellate/entry/manager_private.py:288 |
+| `scrub_private_leftovers` | src/tessellate/entry/manager_private.py:398 |
+| `set_private` | src/tessellate/entry/manager_private.py:302 |
 
 ### src/tessellate/entry/manager_purge.py (19)
 

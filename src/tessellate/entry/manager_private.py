@@ -227,19 +227,10 @@ def _json_list(text: str | None) -> list:
     return value if isinstance(value, list) else []
 
 
-def _redact_answers_quoting(session: Session, entry_id: int, plaintext: str) -> int:
-    """SEC-14: no stored answer goes on quoting a note that is now private.
+def _redact_turns(session: Session, entry_id: int, fragments: set) -> int:
+    """Redact every Ask turn that named the note or quotes it; how many."""
+    from tessellate.core.database import AskTurn
 
-    An Ask turn or a saved chat reply is redacted when it named the note
-    (its results, its marks, its attached notes) or repeats one of the
-    note's sentences verbatim, however it got there (an agent's tool step, a
-    paraphrase that kept a line). The question, the person's own words,
-    stays; the answer, its thinking, its steps and its sources go, and the
-    reply says why. Returns how many answers were redacted.
-    """
-    from tessellate.core.database import AskTurn, Conversation
-
-    fragments = _word_runs(plaintext)
     redacted = 0
     for turn in session.scalars(select(AskTurn)):
         named = entry_id in _ids_in(_json_list(turn.raw_result_ids)) | _ids_in(
@@ -255,32 +246,55 @@ def _redact_answers_quoting(session: Session, entry_id: int, plaintext: str) -> 
         turn.raw_result_ids = json.dumps([i for i in _json_list(turn.raw_result_ids) if i != entry_id])
         turn.connected_ids = json.dumps([i for i in _json_list(turn.connected_ids) if i != entry_id])
         redacted += 1
+    return redacted
+
+
+def _redact_messages(messages: list, entry_id: int, fragments: set) -> int:
+    """Redact, in place, each assistant message that named the note or quotes it; how many."""
+    redacted = 0
+    asked_with_it = False
+    for message in messages:
+        if not isinstance(message, dict):
+            continue
+        if message.get("role") == "user":
+            asked_with_it = entry_id in _ids_in(message.get("note_ids"))
+            continue
+        if message.get("role") != "assistant" or message.get("redacted"):
+            continue
+        named = asked_with_it or entry_id in (
+            _ids_in(message.get("raw_results"))
+            | _ids_in(message.get("connected_ids"))
+            | _ids_in(message.get("sentence_grounding"))
+        )
+        if not named and not _quotes(json.dumps(message, ensure_ascii=False), fragments):
+            continue
+        keep = {k: message[k] for k in ("role", "persona", "elapsed_ms", "tokens") if k in message}
+        message.clear()
+        message.update(keep, content=PRIVATE_ANSWER_REDACTED, redacted=True)
+        redacted += 1
+    return redacted
+
+
+def _redact_answers_quoting(session: Session, entry_id: int, plaintext: str) -> int:
+    """SEC-14: no stored answer goes on quoting a note that is now private.
+
+    An Ask turn or a saved chat reply is redacted when it named the note
+    (its results, its marks, its attached notes) or repeats one of the
+    note's sentences verbatim, however it got there (an agent's tool step, a
+    paraphrase that kept a line). The question, the person's own words,
+    stays; the answer, its thinking, its steps and its sources go, and the
+    reply says why. Returns how many answers were redacted.
+    """
+    from tessellate.core.database import Conversation
+
+    fragments = _word_runs(plaintext)
+    redacted = _redact_turns(session, entry_id, fragments)
     for conversation in session.scalars(select(Conversation)):
         messages = _json_list(conversation.messages)
-        changed = False
-        asked_with_it = False
-        for message in messages:
-            if not isinstance(message, dict):
-                continue
-            if message.get("role") == "user":
-                asked_with_it = entry_id in _ids_in(message.get("note_ids"))
-                continue
-            if message.get("role") != "assistant" or message.get("redacted"):
-                continue
-            named = asked_with_it or entry_id in (
-                _ids_in(message.get("raw_results"))
-                | _ids_in(message.get("connected_ids"))
-                | _ids_in(message.get("sentence_grounding"))
-            )
-            if not named and not _quotes(json.dumps(message, ensure_ascii=False), fragments):
-                continue
-            keep = {k: message[k] for k in ("role", "persona", "elapsed_ms", "tokens") if k in message}
-            message.clear()
-            message.update(keep, content=PRIVATE_ANSWER_REDACTED, redacted=True)
-            changed = True
-            redacted += 1
-        if changed:
+        count = _redact_messages(messages, entry_id, fragments)
+        if count:
             conversation.messages = json.dumps(messages)
+            redacted += count
     return redacted
 
 
