@@ -20,18 +20,11 @@ from tessellate.core.overlay import runner as runner_mod  # noqa: E402
 from tessellate.core.overlay import x11, xlib  # noqa: E402
 from tests._x11_fake import FakeX  # noqa: E402
 from tests.test_desk_companion import prefs  # noqa: E402,F401
+from tests._wait import wait_for  # noqa: E402
 
 FRAMES = Path(__file__).resolve().parent.parent / "frontend" / "img" / "desk"
 FULL = "_NET_WM_STATE_FULLSCREEN"
 
-
-def wait_for(cond: Any, timeout: float = 2.0) -> bool:
-    end = time.monotonic() + timeout
-    while time.monotonic() < end:
-        if cond():
-            return True
-        time.sleep(0.005)
-    return False
 
 
 # --- the session ---------------------------------------------------------------------------------
