@@ -12,6 +12,7 @@
 
 (() => {
   const reminderNotify = { launcher: null, listening: false };
+  const BRIEF_WAIT_MS = 1500;
 
   async function launcherNotifies() {
     if (reminderNotify.launcher === null) {
@@ -99,9 +100,13 @@
     else toast(text, false, { exempt: true });
   }
 
-  //: Null when the reminder names nobody the notebook knows, or the server did not answer.
+  //: Null when the reminder names nobody the notebook knows, or the server did
+  //: not answer within BRIEF_WAIT_MS: the toast is the reminder, and a busy
+  //: server (a model answering) must not hold it back (review of L-general-11).
   async function reminderBrief(id) {
-    const brief = await apiJson(`/reminders/${id}/brief`, { silent: true }).catch(() => null);
+    const late = new Promise((done) => setTimeout(() => done(null), BRIEF_WAIT_MS));
+    const asked = apiJson(`/reminders/${id}/brief`, { silent: true }).catch(() => null);
+    const brief = await Promise.race([asked, late]);
     return brief && brief.notes && brief.notes.length ? brief : null;
   }
 
@@ -110,7 +115,7 @@
   //: sheet and opens its note (DESIGN recipe index, "the last notes about the
   //: people a reminder names").
   async function reminderBriefSheet(reminder, brief) {
-    if (!(await ensureModule("connections"))) return null;
+    if (!(await ensureModule("connections"))) return lazyLoadFailed("The brief");
     return openSheet({
       label: reminder.text,
       sub: `Last notes about ${brief.names.join(", ")}.`,

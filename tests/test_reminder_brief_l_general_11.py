@@ -101,6 +101,34 @@ def test_private_and_binned_notes_and_the_target_stay_out(client, session):
     assert [n["id"] for n in client.get(f"/reminders/{reminder}/brief").json()["notes"]] == [shown]
 
 
+def test_notes_from_another_space_stay_out(client, session):
+    here = _note(client, session, "# Here\nSam Lee", 3)
+    there = _note(client, session, "# There\nSam Lee", 1)
+    session.get(Entry, there).workspace_id = "work"
+    session.commit()
+    _entity(session, "Sam Lee", [here, there])
+    reminder = _remind(client, "Meet Sam Lee")
+    assert [n["id"] for n in client.get(f"/reminders/{reminder}/brief").json()["notes"]] == [here]
+
+
+def test_a_name_whose_notes_are_all_hidden_is_not_named(client, session):
+    hidden = _note(client, session, "# Hidden\nSam Lee", 1)
+    session.get(Entry, hidden).is_private = True
+    session.commit()
+    _entity(session, "Sam Lee", [hidden])
+    assert client.get(f"/reminders/{_remind(client, 'Meet Sam Lee')}/brief").json() == {"names": [], "notes": []}
+
+
+def test_a_merged_entity_is_found_by_its_survivor(client, session):
+    note = _note(client, session, "# Kiln\nSam Lee", 1)
+    survivor = _entity(session, "Samuel Lee", [note], aliases=["Sam Lee"])
+    old = Entity(name="Sam Lee", merged_into=survivor)
+    session.add(old)
+    session.commit()
+    brief = client.get(f"/reminders/{_remind(client, 'Meet Sam Lee')}/brief").json()
+    assert brief["names"] == ["Samuel Lee"] and [n["id"] for n in brief["notes"]] == [note]
+
+
 def test_a_missing_reminder_is_a_404(client):
     assert client.get("/reminders/9999/brief").status_code == 404
 
@@ -112,3 +140,6 @@ def test_the_fire_time_toast_offers_the_brief():
     assert "openSheet(" in notify and "connectionRowEl(" in notify
     #: An early alert is the moment to read up, so it asks too; the private overlay never does.
     assert "reminderBriefSheet" in notify
+    #: The toast never waits on a stalled server: the brief races BRIEF_WAIT_MS, then the plain toast shows.
+    asked = notify[notify.index("async function reminderBrief") :]
+    assert "Promise.race(" in asked[: asked.index("function reminderBriefSheet")] and "BRIEF_WAIT_MS = 1500" in notify

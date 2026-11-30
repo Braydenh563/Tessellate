@@ -831,17 +831,27 @@ def reminder_brief(reminder_id: int, session: Session = Depends(get_session)) ->
     from tessellate.entry.mentions import names_label
     from tessellate.repo import entities as entities_repo
 
+    #: A cheap substring test first: the whole-word regex runs only on labels
+    #: the words already hold, so thousands of entities cost one scan each.
+    words = reminder.text.casefold()
     named = [
         entity
         for entity in entities_repo.unmerged(session)
-        if any(names_label(reminder.text, label) for label in [entity.name, *(entity.aliases or [])])
+        if any(
+            label and label.casefold() in words and names_label(reminder.text, label)
+            for label in [entity.name, *(entity.aliases or [])]
+        )
     ]
-    notes = entities_repo.newest_notes_naming(session, [e.id for e in named], reminder.entry_id, BRIEF_NOTES)
+    found = entities_repo.newest_notes_naming(
+        session, [e.id for e in named], reminder.workspace_id, reminder.entry_id, BRIEF_NOTES
+    )
     out = []
-    for entry in notes:
+    for entry, _ in found:
         text = strip_properties(readable_content(entry))
         out.append({"id": entry.id, "title": extract_title(text) or plain_label(text, 60), "updated_at": entry.updated_at.isoformat()})
-    return {"names": [entity.name for entity in named], "notes": out}
+    #: Only names a listed note names: one whose notes are all hidden is not said.
+    shown = {entity_id for _, ids in found for entity_id in ids}
+    return {"names": [entity.name for entity in named if entity.id in shown], "notes": out}
 
 
 class NotificationAct(BaseModel):
