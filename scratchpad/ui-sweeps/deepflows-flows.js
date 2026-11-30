@@ -623,6 +623,16 @@ const switchesHere = (env) => env.js(() => [...document.querySelectorAll('#setti
 //: By its id when it has one: a label can carry text that changes with the answer ("Hide models too big" counts what it hid).
 const findSw = (here, t) => (t.id ? here.find((x) => x.id === t.id) : here.filter((x) => x.label === t.label)[t.nth]);
 
+//: A list that loads from the server (the tools, the models) can draw its switch after the section looks settled.
+async function findSwWait(env, t) {
+  for (let i = 0; i < 24; i++) {
+    const sw = findSw(await switchesHere(env), t);
+    if (sw) return sw;
+    await env.wait(250);
+  }
+  return null;
+}
+
 async function clickSwitch(env, index) {
   const handle = await env.page.evaluateHandle((i) => {
     const c = document.querySelectorAll('#settings-modal input[type="checkbox"]')[i];
@@ -633,24 +643,14 @@ async function clickSwitch(env, index) {
 
 //: Press back every switch the run pressed (`toggled`: { section, i, id, label, was }).
 async function putBack(env, sections, toggled) {
-  //: A section hidden by a switch pressed in another (Simple mode) is done once that switch is back.
-  //: General first: Simple mode there hides switches (and a section) elsewhere while it is on.
-  let waiting = sections.filter((section) => toggled.some((t) => t.section === section)).sort((a, b) => (b === 'general') - (a === 'general'));
-  while (waiting.length) {
-    const later = [];
-    for (const section of waiting) {
-      if (!env.phone && !(await sectionShown(env, section))) { later.push(section); continue; }
-      await goSettings(env, section);
-      for (const t of toggled.filter((x) => x.section === section)) {
-        //: A list that loads from the server (the models) can draw its switch after the section looks settled.
-        let sw = null;
-        for (let i = 0; i < 24 && !sw; i++) { sw = findSw(await switchesHere(env), t); if (!sw) await env.wait(250); }
-        if (!sw) throw new Error(`cannot find "${t.label.slice(0, 40)}" in ${section} to put it back`);
-        if (sw.on !== t.was) { await clickSwitch(env, sw.i); await env.wait(120); }
-      }
-    }
-    if (later.length === waiting.length) throw new Error(`cannot reach ${later.join(', ')} to put its switches back`);
-    waiting = later;
+  //: In the order the run pressed them, undone: a switch can hide others (Simple mode) or only exist while another is on
+  //: ("Ask Atlas where each note belongs"), so the last one pressed is the first put back.
+  let at = null;
+  for (const t of [...toggled].reverse()) {
+    if (t.section !== at) { await goSettings(env, t.section); at = t.section; }
+    const sw = await findSwWait(env, t);
+    if (!sw) throw new Error(`cannot find "${t.label.slice(0, 40)}" in ${t.section} to put it back`);
+    if (sw.on !== t.was) { await clickSwitch(env, sw.i); await env.wait(120); }
   }
 }
 
@@ -715,9 +715,8 @@ async function settingsBody(env, toggled) {
     if (!mine.length) continue;
     if (!env.phone && !(await sectionShown(env, section))) { skipped.push(`${section}: hidden by Simple mode after reload`); continue; }
     await goSettings(env, section);
-    const here = await switchesHere(env);
     for (const t of mine) {
-      const sw = findSw(here, t);
+      const sw = await findSwWait(env, t);
       if (!sw) { lost.push(`${section}: "${t.label.slice(0, 40)}" is gone after reload`); continue; }
       if (sw.on === t.was) lost.push(`${section}: "${t.label.slice(0, 40)}" went back to ${t.was ? 'on' : 'off'}`);
     }
@@ -734,9 +733,8 @@ async function settingsBody(env, toggled) {
     if (!mine.length) continue;
     if (!env.phone && !(await sectionShown(env, section))) continue;
     await goSettings(env, section);
-    const here = await switchesHere(env);
     for (const t of mine) {
-      const sw = findSw(here, t);
+      const sw = await findSwWait(env, t);
       if (!sw || sw.on !== t.was) stuck.push(`${section}: "${t.label.slice(0, 40)}"${sw ? '' : ' (not found)'}`);
     }
   }
