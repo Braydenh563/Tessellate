@@ -10,6 +10,7 @@ Python, so it is exercised here under CPython rather than only read.
 """
 
 from __future__ import annotations
+from tests import _js_scope
 from tests._app_js import frontend_text
 
 import re
@@ -22,7 +23,7 @@ JS = ROOT / "frontend" / "js"
 
 
 def _js(name: str) -> str:
-    return frontend_text(name) if name == "documents.js" else (JS / name).read_text(encoding="utf-8")
+    return frontend_text(name) if name == "documents.js" else _js_scope.unwrapped((JS / name).read_text(encoding="utf-8"))
 
 
 def _kinds_offered() -> set[str]:

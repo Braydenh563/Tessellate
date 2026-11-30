@@ -16,7 +16,7 @@ CSS = ROOT / "frontend" / "css"
 
 
 def _read(name: str) -> str:
-    return (JS / name).read_text(encoding="utf-8")
+    return _js_scope.unwrapped((JS / name).read_text(encoding="utf-8"))
 
 
 # --- the stale caught box (popupToolMaths) --------------------------------------
