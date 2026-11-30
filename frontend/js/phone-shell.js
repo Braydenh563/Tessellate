@@ -1690,6 +1690,8 @@ function initPrimaryFab() {
   for (const name of ["reminders", "timeline", "graph"]) onSurface(name, () => floatPrimaryActions(query.matches));
 }
 
+initPrimaryFab();
+
 initDockFolding();
 watchOverlays(); // page behind a dialog must not scroll
 initAutoGrow(); // capture + magic-add boxes follow their content

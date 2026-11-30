@@ -82,7 +82,7 @@ def test_i4_the_move_rows_have_icons_and_lead_the_menu_in_custom_order():
 
 
 def test_i4_the_folded_more_button_is_named_sort_and_view():
-    text = (JS / "phone-shell.js").read_text(encoding="utf-8")
+    text = frontend_text("phone-shell.js")
     body = _function_body(text, "nameFoldedButton")
     assert '"Sort and view"' in body and "aria-label" in body
     assert "nameFoldedButton(menu" in _function_body(text, "foldZoneIntoMenu")

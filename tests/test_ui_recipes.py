@@ -3703,7 +3703,7 @@ def test_every_small_dialog_opens_with_the_dialog_head() -> None:
 def test_a_sheet_s_head_and_close_are_the_dialog_head_recipe() -> None:
     """`openSheet` is the one builder of sheets; its head, title and X are the
     recipe's classes, so every sheet's close is the dialog head's close."""
-    text = (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
+    text = frontend_text("phone-shell.js")
     start = text.index("function openSheet(")
     body = text[start : start + 6000]
     assert 'head.className = "sheet-head dialog-head"' in body
@@ -6112,7 +6112,7 @@ def test_the_local_chip_shows_the_privacy_verdict_and_opens_the_record() -> None
     assert 'openSettingsModal("privacy")' in status.split("function startPrivacyChip", 1)[1][:600]
     # Its one call site: every unlock, beside the reminder watch.
     assert "startPrivacyChip();" in status.split("function startReminderWatch(", 1)[1][:900]
-    phone = (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
+    phone = frontend_text("phone-shell.js")
     rows = re.search(r"const PHONE_STATUS_ROWS = \[(.*?)\];", phone, re.S).group(1)
     assert '"privacy-chip"' in rows
     responsive = (ROOT / "frontend" / "css" / "10-responsive.css").read_text(encoding="utf-8")
@@ -8183,7 +8183,7 @@ def test_each_popup_is_the_kind_the_table_rules() -> None:
 
 
 def test_a_sheet_host_is_lifted_into_the_one_sheet_recipe() -> None:
-    js = (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
+    js = frontend_text("phone-shell.js")
     start = js.index('customElements.define("sheet-host", class extends HTMLElement')
     body = js[start : start + 1800]
     for needed in ("get open()", "showModal()", "close()", "openSheet({", "headless: true", 'variant: panel ? "panel" : "hosted"', "modal: !panel", 'new Event("close")'):

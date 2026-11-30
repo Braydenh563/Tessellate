@@ -1,8 +1,6 @@
 // phone-dock-folding.js: the dock arrange zone folding into its overflow menu, out of phone-shell.js (L-world-class-914 size cap).
 // Classic script, loaded right before phone-shell.js, so top-level order is unchanged.
 
-initPrimaryFab();
-
 // --- the dock's arrange zone folds into its own overflow menu ------------------
 // UI_MODERNISATION_PLAN.md Phase 9, bands 2 and 3.
 //

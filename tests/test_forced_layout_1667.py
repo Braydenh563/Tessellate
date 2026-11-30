@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -60,7 +61,7 @@ def test_an_atlas_micro_action_is_played_a_frame_on_and_only_if_still_allowed() 
 
 
 def test_a_tab_press_looks_for_its_scroller_on_a_clean_page() -> None:
-    body = _body(_src("phone-shell.js"), "function focusTabPage(")
+    body = _body(frontend_text("phone-shell.js"), "function focusTabPage(")
     assert "nmb.afterClean(focus)" in body
     assert "tabPageScroller(" in body
 

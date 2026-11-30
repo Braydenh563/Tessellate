@@ -126,7 +126,7 @@ def test_the_keyboard_lands_somewhere_after_every_note_step():
     contract = _function(notes, "restoreFocusTo")
     assert "here !== document.body" in contract and "el.focus(" in contract
     assert "if (!many) focusNoteRow(noteIds[0]);" in _js_scope.unwrapped(_read("categories-panel.js"))
-    sheet = _function(_read("phone-shell.js"), "openSheet")
+    sheet = _function(frontend_text("phone-shell.js"), "openSheet")
     assert "'.sheet-row[aria-current=\"true\"]'" in sheet
     assert "ArrowDown: 1, ArrowUp: -1" in sheet
 
@@ -144,7 +144,7 @@ def test_focus_is_never_hidden_under_sticky_or_floating_furniture():
     resp = (CSS / "10-responsive.css").read_text(encoding="utf-8")
     short = resp[resp.index("@media (max-height: 420px) {"):]
     assert ".notes-subtabs,\n  .library-subtabs {\n    position: static;" in short
-    assert 'const PHONE_FAB = "(max-width: 599.98px) and (min-height: 421px)";' in _read("phone-shell.js")
+    assert 'const PHONE_FAB = "(max-width: 599.98px) and (min-height: 421px)";' in frontend_text("phone-shell.js")
 
 
 def test_single_key_shortcuts_can_be_turned_off():

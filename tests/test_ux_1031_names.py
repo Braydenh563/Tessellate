@@ -38,8 +38,8 @@ def test_a_parked_phone_sidebar_is_inert_without_an_observer():
     assert "aside.inert = phone && !aside.classList.contains(\"sidebar-sheet-open\")" in body
     # Every open and close is one function, so nothing watches the class.
     assert "function setSidebarSheet(aside, open)" in text
-    assert "MutationObserver(syncSidebarInert" not in text + _js("phone-shell.js")
-    assert 'classList.remove("sidebar-sheet-open")' not in text + _js("phone-shell.js")
+    assert "MutationObserver(syncSidebarInert" not in text + frontend_text("phone-shell.js")
+    assert 'classList.remove("sidebar-sheet-open")' not in text + frontend_text("phone-shell.js")
     assert 'classList.toggle("sidebar-sheet-open")' not in text
 
 

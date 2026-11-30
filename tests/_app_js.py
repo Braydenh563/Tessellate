@@ -117,7 +117,7 @@ MOVED_OUT = {
 }
 
 #: Pieces a big file's text ran before its own (library.js: the part above its largest function), so text order is load order.
-LOADS_BEFORE = {"library.js": ("library-doc-types.js", "library-render.js", "library-cards.js", "library-create-skills.js", "library-skills-docs.js", "library-docs-images.js", "library-ocr-reads.js", "library-ocr-regions.js", "library-ocr-pages.js", "library-ocr-workspace.js", "library-ocr-readers.js", "library-ocr-tools.js", "library-ocr-edit.js", "library-readings.js",)}
+LOADS_BEFORE = {"library.js": ("library-doc-types.js", "library-render.js", "library-cards.js", "library-create-skills.js", "library-skills-docs.js", "library-docs-images.js", "library-ocr-reads.js", "library-ocr-regions.js", "library-ocr-pages.js", "library-ocr-workspace.js", "library-ocr-readers.js", "library-ocr-tools.js", "library-ocr-edit.js", "library-readings.js",), "phone-shell.js": ("phone-dock-folding.js",)}
 
 
 def with_pieces(name: str) -> str:

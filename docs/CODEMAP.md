@@ -1111,17 +1111,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `dockArrangeLabel` | frontend/js/phone-dock-folding.js:45 |
-| `dockArrangeSlot` | frontend/js/phone-dock-folding.js:34 |
-| `dockShown` | frontend/js/phone-dock-folding.js:124 |
-| `dockTight` | frontend/js/phone-dock-folding.js:131 |
-| `fitDock` | frontend/js/phone-dock-folding.js:251 |
-| `foldDockActions` | frontend/js/phone-dock-folding.js:197 |
-| `foldDockArrange` | frontend/js/phone-dock-folding.js:142 |
-| `foldSiblingsIntoMenu` | frontend/js/phone-dock-folding.js:89 |
-| `foldZoneIntoMenu` | frontend/js/phone-dock-folding.js:57 |
-| `initDockFolding` | frontend/js/phone-dock-folding.js:264 |
-| `nameFoldedButton` | frontend/js/phone-dock-folding.js:77 |
+| `dockArrangeLabel` | frontend/js/phone-dock-folding.js:43 |
+| `dockArrangeSlot` | frontend/js/phone-dock-folding.js:32 |
+| `dockShown` | frontend/js/phone-dock-folding.js:122 |
+| `dockTight` | frontend/js/phone-dock-folding.js:129 |
+| `fitDock` | frontend/js/phone-dock-folding.js:249 |
+| `foldDockActions` | frontend/js/phone-dock-folding.js:195 |
+| `foldDockArrange` | frontend/js/phone-dock-folding.js:140 |
+| `foldSiblingsIntoMenu` | frontend/js/phone-dock-folding.js:87 |
+| `foldZoneIntoMenu` | frontend/js/phone-dock-folding.js:55 |
+| `initDockFolding` | frontend/js/phone-dock-folding.js:262 |
+| `nameFoldedButton` | frontend/js/phone-dock-folding.js:75 |
 
 ### frontend/js/phone-shell.js (40)
 

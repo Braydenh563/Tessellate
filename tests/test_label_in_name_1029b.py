@@ -49,7 +49,7 @@ def test_a_category_or_tag_row_name_is_read_apart_from_its_count() -> None:
 
 def test_the_reminders_badge_and_the_more_badge_are_read_apart_from_the_word() -> None:
     assert "badge.textContent = ` ${due}`;" in _read("shell-reminders.js")
-    more = _body(_read("phone-shell.js"), "function syncPhoneMoreRuns()")
+    more = _body(frontend_text("phone-shell.js"), "function syncPhoneMoreRuns()")
     assert "badge.textContent = ` ${shown}`;" in more
     assert 'more.setAttribute("aria-label", `More: ${words}`)' in more, "the runs case names its count too"
 

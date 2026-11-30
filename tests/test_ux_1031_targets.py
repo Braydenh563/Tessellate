@@ -38,7 +38,7 @@ def test_a_skip_link_jumps_past_the_chrome_to_the_list():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'id="skip-to-list" class="skip-link">Skip to the list<' in html
     assert html.index('id="skip-link"') < html.index('id="skip-to-list"') < html.index('id="top-bar"')
-    assert '$("skip-to-list").addEventListener("click"' in (JS / "phone-shell.js").read_text(encoding="utf-8")
+    assert '$("skip-to-list").addEventListener("click"' in frontend_text("phone-shell.js")
 
 
 def test_show_more_the_rail_menus_and_the_board_grips_meet_the_floor():

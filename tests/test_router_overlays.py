@@ -10,6 +10,7 @@ are the shapes the suite can see; the behaviour is the browser sweep (7 of 7 at
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -96,7 +97,7 @@ def test_a_dialog_shown_as_a_phone_sheet_closes_by_its_own_x():
     Back was spent on an overlay that stayed open (9 of 10 stayed). Every
     overlay that gets the class is in the table, and the sheet branch falls
     back to the table's button."""
-    phone = (JS / "phone-shell.js").read_text(encoding="utf-8")
+    phone = frontend_text("phone-shell.js")
     sheets = re.search(r"const PHONE_SHEET_DIALOGS = \[(.*?)\];", phone, re.S)
     ids = re.findall(r'"([\w-]+)"', sheets.group(1)) + ["ocr-workspace"]
     table = re.search(r"const OVERLAY_CLOSE_BUTTONS = \{(.*?)\};", LAZY, re.S).group(1)

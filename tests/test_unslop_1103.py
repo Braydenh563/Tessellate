@@ -43,7 +43,7 @@ def test_2_skills_dock_builds_a_menu_to_fold_into():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'data-dock-name="library-skills" data-dock-more="skills-more-menu"' in html
     assert 'id="skills-more-menu"' not in html
-    js = (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
+    js = frontend_text("phone-shell.js")
     start = js.index("function foldDockArrange(")
     assert "doc-dock-menu dock-menu dock-more" in js[start : js.index("\n}\n", start)]
     assert "ensureDockMore" not in js, "a named helper is one more global (test_global_scope_ratchet)"

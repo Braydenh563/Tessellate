@@ -25,7 +25,7 @@ STYLE = _js("diagram-style.js")
 
 BAR = _js("diagram-bar.js")
 KINDBAR = _js("diagram-kindbar.js")
-SHELL = _js("phone-shell.js")
+SHELL = frontend_text("phone-shell.js")
 
 
 def test_tab_adds_a_joined_box_only_on_the_last_box_and_never_traps_and_f6_leaves_the_blocks():
