@@ -7241,16 +7241,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `beginOrCompleteLink` | frontend/js/note-panels.js:366 |
-| `focusPanel` | frontend/js/note-panels.js:54 |
-| `linkCancel` | frontend/js/note-panels.js:359 |
-| `notePanelStillOpen` | frontend/js/note-panels.js:46 |
-| `similarNoteRow` | frontend/js/note-panels.js:301 |
-| `toggleFaded` | frontend/js/note-panels.js:130 |
-| `toggleNotePanel` | frontend/js/note-panels.js:36 |
-| `toggleNoteReminders` | frontend/js/note-panels.js:182 |
-| `toggleReferences` | frontend/js/note-panels.js:226 |
-| `toggleRelated` | frontend/js/note-panels.js:59 |
+| `beginOrCompleteLink` | frontend/js/note-panels.js:367 |
+| `focusPanel` | frontend/js/note-panels.js:55 |
+| `linkCancel` | frontend/js/note-panels.js:360 |
+| `notePanelStillOpen` | frontend/js/note-panels.js:47 |
+| `similarNoteRow` | frontend/js/note-panels.js:302 |
+| `toggleFaded` | frontend/js/note-panels.js:131 |
+| `toggleNotePanel` | frontend/js/note-panels.js:37 |
+| `toggleNoteReminders` | frontend/js/note-panels.js:183 |
+| `toggleReferences` | frontend/js/note-panels.js:227 |
+| `toggleRelated` | frontend/js/note-panels.js:60 |
 
 ### frontend/js/note-pick-preview.js (4)
 

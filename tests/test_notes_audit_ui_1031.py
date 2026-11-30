@@ -100,7 +100,7 @@ def test_one_focus_contract_after_an_act():
     assert "checkVisibility" in helper, "a node just hidden still looks focused for one frame"
     assert notes.count("restoreNoteControl(held)") >= 2, "the patch read and the full read both restore"
     assert "restoreFocusTo(() =>" in (JS / "skills.js").read_text(), "leaving Select goes to a control"
-    assert (JS / "note-panels.js").read_text().count("focusPanel(row);") == 4
+    assert unwrapped((JS / "note-panels.js").read_text()).count("focusPanel(row);") == 4
     assert "focusNoteRow(entry.id); // the Save button" in (JS / "note-edit-panels.js").read_text()
 
 
