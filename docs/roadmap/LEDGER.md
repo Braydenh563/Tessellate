@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 112 | 3 | 0 | 17 | 211 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 130 | 167 | 54 | 0 | 69 | 351 |
+| world-class | 130 | 168 | 54 | 0 | 69 | 352 |
 | general | 0 | 9 | 0 | 0 | 5 | 9 |
-| all | 226 | 288 | 57 | 0 | 91 | 571 |
+| all | 226 | 289 | 57 | 0 | 91 | 572 |
 
 ## graph
 
@@ -373,6 +373,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-394** `world-class` open, S: On a 360x740 phone, opening Settings with no meaning-search model shows the 'Search by meaning needs a one-time download of about 130 MB' toast at 341x173px (top 503, bottom 676), still up after 10 s, over the lower quarter of every section until dismissed. From L-world-class-177, 2026-11-14. Evidence: scratchpad/ui-sweeps/settings-phone-177.js before its toast removal line; 0 bad with the toast gone
 - [ ] **L-world-class-771** `world-class` open, M: Atlas costs 9 frames a second at 4x in native style and paint, not script. From UI_MODERNISATION_PLAN 1657, 4x profile 2026-11-29. Evidence: Atlas out and walking at 4x: page draws 22.9 fps (31.9 with no buddy, 60 at 1x), 88 percent of an 8 s CPU profile is (program) native style, layout and paint; every Atlas JS function together is under 3 percent. Reproduce: 1280 wide, prefs avatar-buddy atlas, CDP Profiler at 4x (scratchpad prof.js pattern)
 - [ ] **L-world-class-772** `world-class` open, S: Overlay runner test: wait for the pressed state timed out once on CI (3.11 leg 1). From CI 2026-11-29, #285 head 3dc6ee1d. Evidence: Tests 3.11 leg 1, job 141432313299: tests/test_overlay_runner.py::test_a_drop_in_mid_air_falls_with_ticks_to_the_floor failed at the assert wait_for(lambda: r.engine.state == 'pressed') (2 s wait, line 289): 'assert False where False = wait_for(...)'. Passed on 3.13 for the same head; the branch had no overlay diff. Not reproduced: 30 runs alone and 32 runs of the file in four parallel loops under gate load, all green (Pillow installed for it; without PIL the file skips). Suspect a CPU-starved 2 s message wait when a worker still holds another test's runner threads (same cause as the learning_large_l133 process_time fix); if it recurs, time the wait on thread_time or raise the wait only with a measured cause
+- [ ] **L-world-class-880** `world-class` open, S: Atlas: the crossfade zone below the join (y 56.5 to 66) shows the band and the lower body's drawing offset by 1 to 4px at 2.2x, a double edge on a translucent dress; bar 0.5. Options: a narrower fade, or the band drawn with the hem's sway. From L-world-class-873 PR 318 ghost probe. Evidence: frontend/js/atlas.js band mask bandin/lowerrest 56.5-66; probe (atlas615-join.js with the lower layer's fill against the band's, rows 58-66, MAX 99, 2.2x, 1 run): feminine idle 3.63 sit 1.97 hang 2.09 walk 1.85, masculine idle 3.42 hang 3.73 walk 4.07 happy 3.91 px (includes the hem's intended sway)
 
 ## general
 
