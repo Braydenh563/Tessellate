@@ -29,6 +29,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Docs (L787): the copies of CHANGELOG.md, CONTRIBUTING.md and SECURITY.md under `docs/` are retired (the Pages site links the root files); `tests/test_docs_site.py` now fails if one comes back, and the release and contributing notes say one CHANGELOG.
 ## [Unreleased]
 The LAN gate holds the last network only for MISSED_KEEP_SECONDS and only while the default gateway is the same (another Wi-Fi handing out the same address no longer keeps the port open), and a public sub-page's breadcrumb names a private parent as "A private document" (reviews of PRs 253 and 222).
+- Chat: "tell me a joke about cats" (a subject no note holds) now says "I have no joke about cats." before the app's own joke; a saved joke is told as before.
+- Chat: "what alarms do i have set" lists the reminders (the app's alarm is an ordinary reminder).
 
 - Closed L-world-class-634 (chat service: routes_chat.py is 83 lines, the turn lives in `chat_service`), L-world-class-770 (chat.js split into `chat-*.js` pieces, 523 lines) and L-world-class-185 (the ongoing backend and AI streamlining aim, whose steps were their own rows); the first two were built by the chat plan and verified here.
 - A private space's library pictures are read by Tesseract in the background: the upload hands its OCR the session that filed it (`sealed_files.for_background`), which reads a plain temp copy only while the space is open and stores the text through the ORM; captions and vision OCR still never read it (L-world-class-671).
