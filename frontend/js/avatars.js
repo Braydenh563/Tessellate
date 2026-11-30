@@ -7289,6 +7289,22 @@
   //: bashful) and now and then a word, and a sulk ends, since a rub is the
   //: apology a poke is not; asleep, it nuzzles and sleeps on. One transform
   //: on the face's box, at most once in six seconds.
+  //: **A face act turns about its own pivot, written into its transform.** The
+  //: face's `scale` (`--nmb-scale`, 2.2 in the large view) turns about the
+  //: face's transform-origin too, so keyframes that set the origin to the act's
+  //: pivot (50% 100%) moved a floating figure 55px in one frame and back at the
+  //: act's end (atlas669-clicks, L-general-89). The origin is left as it rests;
+  //: an origin that cannot be read keeps the act's own pivot.
+  function nameMarkBuddyPivot(face, frames, pivot) {
+    const [ox, oy] = String(getComputedStyle(face).transformOrigin).split(" ").map(parseFloat);
+    if (!Number.isFinite(ox) || !Number.isFinite(oy)) return frames.map((frame) => ({ ...frame, transformOrigin: pivot }));
+    const at = (v, size) => (v.endsWith("%") ? (parseFloat(v) / 100) * size : parseFloat(v));
+    const [px, py] = pivot.split(" ");
+    const dx = +(at(px, face.offsetWidth) - ox).toFixed(2);
+    const dy = +(at(py, face.offsetHeight) - oy).toFixed(2);
+    if (!dx && !dy) return frames;
+    return frames.map((frame) => ({ ...frame, transform: `translate(${dx}px, ${dy}px) ${frame.transform} translate(${-dx}px, ${-dy}px)` }));
+  }
   const NMB_RUB_LINES = ["Mm, that's nice.", "Hehe, that tickles.", "Right there.", "Again?"];
   function nameMarkBuddyRubbed(buddy) {
     if (!buddy || nameMarkBuddyStill() || document.hidden || nameMarkBuddyMenuOpen() || buddy.classList.contains("nm-buddy-dragging") || nameMarkBuddyActOff("rub")) return;
@@ -7300,10 +7316,10 @@
     nmb.mood.sociability = Math.min(1, nmb.mood.sociability + 0.1);
     const face = buddy.querySelector(":scope > .nm-buddy-face");
     if (face && typeof face.animate === "function") {
-      face.animate([
+      face.animate(nameMarkBuddyPivot(face, [
         { transform: "rotate(0deg)" }, { transform: "rotate(-6deg)", offset: 0.25 }, { transform: "rotate(4deg)", offset: 0.55 },
         { transform: "rotate(-2deg)", offset: 0.8 }, { transform: "rotate(0deg)" },
-      ].map((frame) => ({ ...frame, transformOrigin: "50% 100%" })), { duration: 1400, easing: NMB_CURVE.inOut });
+      ], "50% 100%"), { duration: 1400, easing: NMB_CURVE.inOut });
     }
     if (nameMarkBuddyAsleep(buddy)) return;
     if (now < nmb.grumpyUntil) {
@@ -7354,8 +7370,8 @@
       nameMarkBuddyFeel(0.15);
       const face = buddy.querySelector(":scope > .nm-buddy-face");
       if (face && typeof face.animate === "function") {
-        const wiggle = [0, -5, 5, -5, 5, -4, 4, -2, 0].map((deg, i, all) => ({ transform: `rotate(${deg}deg) translateY(${i % 2 ? -2 : 0}px)`, offset: i / (all.length - 1), transformOrigin: "50% 100%" }));
-        face.animate(wiggle, { duration: 1500, easing: NMB_CURVE.inOut });
+        const wiggle = [0, -5, 5, -5, 5, -4, 4, -2, 0].map((deg, i, all) => ({ transform: `rotate(${deg}deg) translateY(${i % 2 ? -2 : 0}px)`, offset: i / (all.length - 1) }));
+        face.animate(nameMarkBuddyPivot(face, wiggle, "50% 100%"), { duration: 1500, easing: NMB_CURVE.inOut });
       }
       if (isAtlasSeed(buddy.dataset.seed || "")) setAtlasMood("laughing", 2400, { quiet: true, backEaseMs: 1000 });
       else nameMarkBuddyExpress("laughing", 2400);
@@ -7374,10 +7390,10 @@
       nameMarkBuddyFeel(0.05);
       const face = buddy.querySelector(":scope > .nm-buddy-face");
       if (face && typeof face.animate === "function") {
-        face.animate([
+        face.animate(nameMarkBuddyPivot(face, [
           { transform: "translateY(0) scale(1)" }, { transform: "translateY(-3px) scale(1.03, 1.05)", offset: 0.3 },
           { transform: "translateY(1px) scale(1.04, 0.92)", offset: 0.55 }, { transform: "translateY(0) scale(1)" },
-        ].map((frame) => ({ ...frame, transformOrigin: "50% 100%" })), { duration: 800, easing: NMB_CURVE.out });
+        ], "50% 100%"), { duration: 800, easing: NMB_CURVE.out });
       }
       if (isAtlasSeed(buddy.dataset.seed || "")) setAtlasMood("surprised", 1100, { quiet: true, backEaseMs: 600 });
       else nameMarkBuddyExpress("surprised", 1100);
@@ -7431,8 +7447,8 @@
       nameMarkBuddyFeel(0.15);
       const face = buddy.querySelector(":scope > .nm-buddy-face");
       if (face && typeof face.animate === "function") {
-        const dab = [0, 3, 0, 3, 0, 2, 0].map((px, i, all) => ({ transform: `translateY(${px}px) scale(1, ${1 - px * 0.012})`, offset: i / (all.length - 1), transformOrigin: "50% 100%" }));
-        face.animate(dab, { duration: 1800, easing: NMB_CURVE.inOut });
+        const dab = [0, 3, 0, 3, 0, 2, 0].map((px, i, all) => ({ transform: `translateY(${px}px) scale(1, ${1 - px * 0.012})`, offset: i / (all.length - 1) }));
+        face.animate(nameMarkBuddyPivot(face, dab, "50% 100%"), { duration: 1800, easing: NMB_CURVE.inOut });
       }
       if (isAtlasSeed(buddy.dataset.seed || "")) setAtlasMood("happy", 3000, { quiet: true, backEaseMs: 1000 });
       else nameMarkBuddyExpress("happy", 3000);
@@ -7442,9 +7458,9 @@
       nmb.pettedAt = Date.now();
       const face = buddy.querySelector(":scope > .nm-buddy-face");
       if (face && typeof face.animate === "function") {
-        face.animate([
+        face.animate(nameMarkBuddyPivot(face, [
           { transform: "rotate(0deg) translateY(0)" }, { transform: "rotate(180deg) translateY(-8px)", offset: 0.45 }, { transform: "rotate(360deg) translateY(0)" },
-        ].map((frame) => ({ ...frame, transformOrigin: "50% 60%" })), { duration: 1300, easing: NMB_CURVE.inOut });
+        ], "50% 60%"), { duration: 1300, easing: NMB_CURVE.inOut });
       }
       if (isAtlasSeed(buddy.dataset.seed || "")) setAtlasMood("delighted", 1800, { quiet: true, backEaseMs: 800 });
       else nameMarkBuddyExpress("happy", 1800);
@@ -7464,7 +7480,7 @@
     const frames = on
       ? [{ transform: "rotate(0deg)" }, { transform: "rotate(200deg)", offset: 0.7 }, { transform: "rotate(180deg)" }]
       : [{ transform: "rotate(180deg)" }, { transform: "rotate(372deg)", offset: 0.75 }, { transform: "rotate(360deg)" }];
-    const anim = face.animate(frames.map((frame) => ({ ...frame, transformOrigin: "50% 50%" })), { duration: on ? 420 : 560, easing: NMB_CURVE.out, fill: on ? "forwards" : "none" });
+    const anim = face.animate(nameMarkBuddyPivot(face, frames, "50% 50%"), { duration: on ? 420 : 560, easing: NMB_CURVE.out, fill: on ? "forwards" : "none" });
     const atlas = isAtlasSeed(buddy.dataset.seed || "");
     buddy.classList.toggle("nmb-flipped", on);
     if (on) {
