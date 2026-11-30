@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 - Settings: Tools and Appearance each get the row of section buttons Skills has (Offered, Budget, Allowed, Other apps; Themes, Colour, Type, Effects, Faces); a press opens the section and scrolls it to 4 px from the top (L771)
+- Background art cost sweep measures the canvas loop again: bg-art.js lends its running instance to scratchpad/ui-sweeps/bgartcost.js through a read-only hook only the sweep turns on (L-world-class-894).
 - Documents: `docLivePlugin` split into `docLiveBuild`, `docLivePatchRegion` and `docLiveMousedown` (375 lines down to 127; L-documents-121), behaviour unchanged
 - Map: a cross-link drawn by a drag or a drop is the line a render draws (299 of 300 differed at 500 topics before, 0 after): a culled topic's placeholder element (62 high) is no longer read as its size, the stored 44 is (L-mindmap-28).
 - Chat: a sentence the model cites by its `[Sn]` id that the similarity pass also grounded keeps the cited mark, instead of being dropped as a duplicate

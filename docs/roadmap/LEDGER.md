@@ -15,8 +15,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 109 | 4 | 0 | 16 | 209 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 6 | 0 | 0 | 0 | 6 |
-| general | 0 | 17 | 2 | 0 | 8 | 19 |
+| world-class | 0 | 5 | 0 | 0 | 0 | 5 |
+| general | 0 | 18 | 2 | 0 | 8 | 20 |
 | all | 96 | 133 | 7 | 0 | 24 | 236 |
 
 ## graph
@@ -156,7 +156,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-904** `world-class` open, S: Deleting a private space into an ordinary one carries sealed bytes as they are (670 remainder). From L-world-class-670. Evidence: routes_spaces.py _delete_space_moving moves a private space's sealed files into an ordinary space as they are; decide whether they unseal or the delete is refused
 - [ ] **L-world-class-843** `world-class` open, L: Architecture and size rows still open from the 1028 and 1031 audits. From L623 audit-1028-backend K24 K25 K26; audit-1031-architecture AR1 AR2 AR3 AR6; audit-1031-ai AI23; audit-1031-notes N45; audit-1031-perf PF12. Evidence: No CHANGELOG, HISTORY or code pointer found, and not re-driven in L623; god modules and functions over 150 lines (K24 K25), two schema systems (K26), routes holding 359 queries (AR1, see L-world-class-840), 10,000 global names (AR2), composer as second app (AR3), six job homes (AR6, 'not built' in HISTORY), files over 800 lines (AI23), complexity ratchet entries (N45 PF12); overlaps L-world-class-810 and 821.
 - [ ] **L-world-class-844** `world-class` open, M: Perf rows from the 1031 audit with no recorded fix. From L623 audit-1031-perf PF4 PF5 PF10; audit-1031-notes N4; audit-1031-shell SH7 SH12; audit-1031-ux UX3 UX8. Evidence: No CHANGELOG, HISTORY or code pointer found, and not re-driven in L623; boot parses 1,557 KB of scripts (PF4), first tab open blocks seconds at 4x (PF5), graph draw loop while settling (PF10), notes list not smooth at 199 notes (N4), phone renders every note (SH7), Settings panes 135 to 234 ms (SH12), 70 idle animations (UX3), theme button 858 ms (UX8); remeasure at head before fixing; PF6 is in L619.
-- [ ] **L-world-class-894** `world-class` open, S: bgartcost.js harness stale: read the art instance through a test hook. From Hub 2 2026-11-29. Evidence: scratchpad/bgartcost.js reports 'no canvas loop' since bgArtInstance moved inside the bg-art.js wrapped scope; the 2026-11-29 measure used an allocation-only, bg-art.js-only scratch copy
 
 ## general
 
@@ -177,6 +176,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-70** `general` open, L: Wall-clock bounds in tests: convert each to CPU time, an op count or an event-held fake, keeping every budget; add a lint in tests/test_fixed_clock_lint.py that fails any such difference compared with a number, with no file list. From hub 2026-11-21, #241 CI. Evidence: 63 test files assert perf_counter/time.time/monotonic differences against a number; #241 claim-check hostile4 2.26 s on a 0.05 s read, #242 slow-model timeout
 - [ ] **L-general-74** `general` open, M: Sealed recording trim: stream the decrypt, no plaintext temp copy. From L685 review. Evidence: routes_recordings.py:244 trim_recording (L632's route, kept at the CD merge): sealed_files.readable decrypts the whole file into RAM and writes a plaintext copy to data_dir/tmp until the block ends; a kill mid-trim leaves it. Same helper has 10 call sites; check startup sweeps OPEN_PREFIX, then stream-decrypt.
 - [ ] **L-general-61** `general` open, M: Find what lays out 10 times a second while the companion idles (tempo steps on SVG). From agent E, L707 probe. Evidence: avatars.js nameMarkBuddyTempo: Atlas idle on the dashboard at 4x, 1093x614: 12 to 16 layouts per 1.2 s with the companion on, 0 with it off (MODE probe, 3 runs)
+- [ ] **L-general-78** `general` open, S: Move the other process_time test budgets to thread_time where the timed call runs on the calling thread. From Hub 2 2026-11-29, #253 CI. Evidence: On #253 (py3.13 leg 1, 02ebfd0e2) test_learning_large_l133 billed filing_accuracy 3.5 s of process CPU against 1 s; it takes 36 ms locally. process_time counts every thread in the xdist worker, so a stray thread from another test was charged to it. Fixed there by thread_time (f93eb9cbc). Conditions: confirm each timed call runs wholly on the calling thread (thread_time misses pool work and would hide real cost); a call that uses a pool keeps process_time and gets a no-stray-thread guard; say why in the commit
 
 ## Owner calls
 
