@@ -144,7 +144,10 @@ def test_a_slow_model_times_out_and_the_words_rule_sorts(ai_client, fake_ollama,
     release, answered = threading.Event(), threading.Event()
 
     def held(*a, **k):
-        release.wait(5)
+        # No wall-clock bound here: a 5 s wait ran out on a loaded runner before the
+        # response came back (CI 2026-11-30), so `answered` raced the assert. The
+        # model now answers only after the test has checked, whatever the runner speed.
+        release.wait()
         answered.set()
         return real(*a, **k)
 
