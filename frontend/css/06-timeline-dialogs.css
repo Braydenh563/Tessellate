@@ -1751,13 +1751,13 @@
   /* 45, not 5: this strip is the menu's stacking context, so its own tier is
      the menu's ceiling, and 5 left an open menu under the fixed back-to-top
      button (40; INBOX 583, measured with menuovertop.js). */
-  z-index: 45;
+  z-index: calc(var(--layer-bar) - 1);
 }
 /* And the Library's cards, for the same reason with a different cause: each
    card carries `backdrop-filter`, which creates a stacking context of its own,
    so a menu inside one can never rise above the card that comes after it. */
 .library-card.menu-open {
-  z-index: 45;
+  z-index: calc(var(--layer-bar) - 1);
 }
 #entry-list>li:hover .entry-actions,
 #entry-list>li:focus-within .entry-actions {
@@ -1829,7 +1829,7 @@
   position: absolute;
   top: calc(100% + var(--space-3));
   right: 0;
-  z-index: 60;
+  z-index: var(--layer-panel);
   max-height: 60vh;
   overflow-y: auto;
   /* **Reported as hard to read, and the cause was a missing blur rather than a
@@ -2501,7 +2501,7 @@
 #library-view-whiteboard.wb-fullscreen {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: var(--layer-sheet);
   width: 100vw;
   height: 100vh;
   margin: 0;
@@ -3109,7 +3109,7 @@
 }
 .wb-stroke-width-badge {
   position: fixed;
-  z-index: 50;
+  z-index: calc(var(--layer-bar) + 1);
   transform: translate(-50%, -100%);
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);

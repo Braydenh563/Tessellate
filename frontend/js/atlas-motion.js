@@ -368,16 +368,24 @@
   //: cruises and settles, and a wave's swings (about 150 at their fastest)
   //: are untouched.
   const ATLAS_RIG_MAX_SPEED = 200;
+  //: **A big move leaves rest on a ramp, not at the cap** (companionblend.js, the stretch cut: an arm held at 158
+  //: degrees went from still to the 200 a second cap in one 4ms step, 2px of the drawn arm in one frame against 0.7
+  //: while the act ran). A jump over 40 degrees lifts the cap from the speed the joint already had to
+  //: `ATLAS_RIG_MAX_SPEED` over `ATLAS_RIG_RAMP` seconds; a joint already moving fast (a wave's swing) keeps its speed.
+  const ATLAS_RIG_RAMP = 0.3;
   function atlasRigSpring(j, target, dt, zeta) {
     if (j.t === null) j.t = target;
     const jump = Math.abs(target - j.t);
     if (jump > 3) j.w = 5 / Math.min(0.5, 0.25 + (0.25 * jump) / 120);
+    if (jump > 40) [j.lim0, j.age] = [Math.abs(j.v), 0];
     j.t = target;
     const n = Math.max(1, Math.ceil(dt / 0.004));
     const h = dt / n;
     for (let i = 0; i < n; i += 1) {
       j.v += (j.w * j.w * (target - j.x) - 2 * zeta * j.w * j.v) * h;
-      j.v = Math.max(-ATLAS_RIG_MAX_SPEED, Math.min(ATLAS_RIG_MAX_SPEED, j.v));
+      j.age = (j.age ?? ATLAS_RIG_RAMP) + h;
+      const lim = j.age >= ATLAS_RIG_RAMP ? ATLAS_RIG_MAX_SPEED : Math.max(j.lim0, (ATLAS_RIG_MAX_SPEED * j.age) / ATLAS_RIG_RAMP);
+      j.v = Math.max(-lim, Math.min(lim, j.v));
       j.x += j.v * h;
     }
   }

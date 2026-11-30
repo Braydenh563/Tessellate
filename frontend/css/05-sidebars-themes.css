@@ -332,7 +332,7 @@
   top: 0;
   width: 0;
   height: 0;
-  z-index: 44;
+  z-index: calc(var(--layer-bar) - 2);
   pointer-events: none;
   /* Fades with the full-screen flag below, and back. */
   transition: opacity var(--motion-base) var(--ease-out), visibility 0s linear 0s;
@@ -2214,7 +2214,7 @@ body.resizing-sidebar {
   left: auto;
   right: auto;
   /* Above the sticky strip (z-index 3) and the panels around it. */
-  z-index: 60;
+  z-index: var(--layer-panel);
 }
 /* Nothing in the strip may shrink, a squeezed button is a button whose glyph
    no longer centres, and the row scrolls precisely so it does not have to. */

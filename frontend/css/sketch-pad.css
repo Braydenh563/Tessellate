@@ -19,7 +19,7 @@
   /* The `.modal-overlay` tier (01-forms-settings.css): the confirm dialog a
      close raises is a `.modal-overlay` appended later, so it stacks above
      this by DOM order. */
-  z-index: 1010;
+  z-index: calc(var(--layer-sheet) + 1);
 }
 #sketch-overlay.hidden {
   display: none;

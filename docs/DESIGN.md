@@ -1354,16 +1354,25 @@ poses, `--glide-*`), or values the literal ratchets keep out of the rules. Lints
 
 ### Layers: no new literal (decision 12)
 
-One scale, declared only in `00-tokens-shell.css :root` (`--layer-raised` 2
-now; `--layer-sticky` 10, `--layer-dock` 20, `--layer-popover` 40,
-`--layer-sheet` 50, `--layer-modal` 60, `--layer-toast` 70, `--layer-lock` 80
-as each is first read, since an unread token fails the token lint). A
-component writes `var(--layer-*)` or `calc(var(--layer-*) +/- 1|2)`, never a
-number above 2; a step above 2 over a token is a new role token in the token
-block. 105 literals above 2 are left (the root remap, the board chrome and the
-graph card wait on the stacking-context sweep in the LEDGER rows); the count
-only falls. Lints: `test_no_new_literal_layer` (`Z_LITERALS_LEFT`),
-`test_layer_tokens_live_in_the_token_block`.
+One scale, declared only in `00-tokens-shell.css :root`: `--layer-raised` 2
+and five bases (`--layer-dock` 31, `--layer-bar` 36, `--layer-panel` 42,
+`--layer-sheet` 52, `--layer-over-modal` 60), each serving a window of up to
+five of the root stacking context's old values (30 up to 1042) at an offset of
+-2 to +2, so the order of every pair is kept; the dock and sub-tab literals 19
+and 20 stay below the dock base because the board's 20 to 25 interleave with
+the chrome (a sweep found the flips, so they were not folded) (stage B1; the window table is the comment in
+the token block). A component writes `var(--layer-*)` or
+`calc(var(--layer-*) +/- 1|2)`, never a number above 2; an offset above 2 is a
+new base in the token block, and `tests/_layers.py` (`resolve_z`, `z_in`)
+turns a layer into its number for an order test. `toast` 70 and `lock` 80 are
+stage B2's, added in the commit that reads them. 53 literals above 2 are left,
+each named in `LOCAL_LAYERS` (the board's chrome and objects, the graph card
+and the sidebar rank their own siblings inside one context, so a root token
+means nothing there) or `B2_PENDING` (the 1045 to 3100 band, one deliberate
+change each); the count only falls. Lints: `test_no_new_literal_layer` (a
+literal outside both lists fails, and so does a stale entry),
+`test_no_integer_layer_hides_in_a_custom_property`,
+`test_no_new_literal_layer_in_script`, `test_layer_tokens_live_in_the_token_block`.
 
 ### Shadows are the elevation tokens and the focus ring (decision 13)
 
