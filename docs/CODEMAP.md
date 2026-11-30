@@ -3081,21 +3081,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `mountBuddyActivities` | frontend/js/companion-settings.js:176 |
-| `mountBuddyCustom` | frontend/js/companion-settings.js:112 |
-| `mountBuddyShowy` | frontend/js/companion-settings.js:241 |
-| `mountProfileLook` | frontend/js/companion-settings.js:142 |
-| `nameMarkBuddyCallBack` | frontend/js/companion-settings.js:283 |
-| `nameMarkBuddyHide` | frontend/js/companion-settings.js:320 |
-| `nameMarkBuddyKeepCustom` | frontend/js/companion-settings.js:11 |
-| `nameMarkBuddyLeave` | frontend/js/companion-settings.js:258 |
-| `nameMarkBuddyMakeHint` | frontend/js/companion-settings.js:97 |
-| `nameMarkBuddyMakeIt` | frontend/js/companion-settings.js:89 |
-| `nameMarkBuddyToggle` | frontend/js/companion-settings.js:372 |
-| `nameMarkLookPickers` | frontend/js/companion-settings.js:56 |
-| `nameMarkRepaintAll` | frontend/js/companion-settings.js:27 |
-| `repaintOwnFace` | frontend/js/companion-settings.js:43 |
-| `syncProfileLook` | frontend/js/companion-settings.js:168 |
+| `mountBuddyActivities` | frontend/js/companion-settings.js:177 |
+| `mountBuddyCustom` | frontend/js/companion-settings.js:113 |
+| `mountBuddyShowy` | frontend/js/companion-settings.js:242 |
+| `mountProfileLook` | frontend/js/companion-settings.js:143 |
+| `nameMarkBuddyCallBack` | frontend/js/companion-settings.js:284 |
+| `nameMarkBuddyHide` | frontend/js/companion-settings.js:321 |
+| `nameMarkBuddyKeepCustom` | frontend/js/companion-settings.js:12 |
+| `nameMarkBuddyLeave` | frontend/js/companion-settings.js:259 |
+| `nameMarkBuddyMakeHint` | frontend/js/companion-settings.js:98 |
+| `nameMarkBuddyMakeIt` | frontend/js/companion-settings.js:90 |
+| `nameMarkBuddyToggle` | frontend/js/companion-settings.js:373 |
+| `nameMarkLookPickers` | frontend/js/companion-settings.js:57 |
+| `nameMarkRepaintAll` | frontend/js/companion-settings.js:28 |
+| `repaintOwnFace` | frontend/js/companion-settings.js:44 |
+| `syncProfileLook` | frontend/js/companion-settings.js:169 |
 
 ### frontend/js/companion-throw.js (28)
 

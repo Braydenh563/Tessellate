@@ -129,7 +129,8 @@ TOP_LEVEL_LETS_CAP = 699
 #: phone-gestures.js wrapped whole (L-world-class-921). Measured 6,037.
 #: batch-space.js wrapped whole (L-world-class-921). Measured 6,032.
 #: citation-peek.js wrapped whole (L-world-class-921). Measured 6,027.
-GLOBAL_NAMES_CAP = 6027
+#: companion-settings.js wrapped whole (L-world-class-921). Measured 6,022.
+GLOBAL_NAMES_CAP = 6022
 
 
 @functools.lru_cache(maxsize=None)

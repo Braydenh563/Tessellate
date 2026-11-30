@@ -221,7 +221,7 @@ def test_the_two_switches_and_the_guide_say_what_the_cat_does() -> None:
     assert not re.search(r"\u2014", topics + html[html.index("Fewer also stops") - 200 : html.index("Fewer also stops") + 200])
 
 
-SETTINGS = (JS / "companion-settings.js").read_text(encoding="utf-8")
+SETTINGS = unwrapped((JS / "companion-settings.js").read_text(encoding="utf-8"))
 
 
 def test_call_back_unhides_a_cat_hidden_with_its_page() -> None:
