@@ -1405,6 +1405,26 @@ onSurface("chat", initPhoneChatRow);
 //: is a class rather than a second recipe so everything else about a sheet,
 //: the scrim, the tier, the head with its X, Escape and the backdrop press,
 //: stays the one thing it already is.
+function sheetOverOpener(overlay, returnFocus) {
+  //: **Above whatever it was opened from.** A sheet is a `.modal-overlay`
+  //: (1010), and a surface drawn higher than that opened its sheet behind
+  //: itself: the lightbox (1020) on a phone, whose ⋯ "does nothing (no
+  //: popup)" (INBOX 430, measured with `lightboxphone.js`: the sheet was
+  //: open, and the point at its first row was the lightbox's). The opener's
+  //: highest layer is read off its ancestors and the sheet takes the next
+  //: one up, through the CSSOM, which the CSP allows.
+  let layer = 0;
+  for (let el = returnFocus; el instanceof Element && el !== document.body; el = el.parentElement) {
+    const z = +getComputedStyle(el).zIndex; // "auto" is NaN, never greater
+    if (z > layer) layer = z;
+  }
+  //: The dialogs sit one above `--layer-sheet`, a base step (a plain integer
+  //: once read), so the number is read from the token and never written here
+  //: (docs/DESIGN.md, Layers).
+  const modalLayer = (+getComputedStyle(document.documentElement).getPropertyValue("--layer-sheet") || 52) + 1;
+  if (layer >= modalLayer) overlay.style.zIndex = layer + 1;
+}
+
 function openSheet({ label, sub = "", name, build, variant = "", modal = true, returnFocus = document.activeElement, onClose = null, onGone = null, hasWork = null }) {
   const overlay = document.createElement("div");
   overlay.className = `modal-overlay sheet-overlay${variant ? ` sheet-${variant}` : ""}`;
@@ -1428,23 +1448,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   };
   applyModeless();
   if (modal === false) wide.addEventListener("change", applyModeless);
-  //: **Above whatever it was opened from.** A sheet is a `.modal-overlay`
-  //: (1010), and a surface drawn higher than that opened its sheet behind
-  //: itself: the lightbox (1020) on a phone, whose ⋯ "does nothing (no
-  //: popup)" (INBOX 430, measured with `lightboxphone.js`: the sheet was
-  //: open, and the point at its first row was the lightbox's). The opener's
-  //: highest layer is read off its ancestors and the sheet takes the next
-  //: one up, through the CSSOM, which the CSP allows.
-  let layer = 0;
-  for (let el = returnFocus instanceof Element ? returnFocus : null; el && el !== document.body; el = el.parentElement) {
-    const z = parseInt(getComputedStyle(el).zIndex);
-    if (Number.isFinite(z)) layer = Math.max(layer, z);
-  }
-  //: The dialogs sit one above `--layer-sheet`, a base step (a plain integer
-  //: once read), so the number is read from the token and never written here
-  //: (docs/DESIGN.md, Layers).
-  const modalLayer = (+getComputedStyle(document.documentElement).getPropertyValue("--layer-sheet") || 52) + 1;
-  if (layer >= modalLayer) overlay.style.zIndex = layer + 1;
+  sheetOverOpener(overlay, returnFocus);
 
   const card = document.createElement("div");
   card.className = `card modal-card sheet-card${variant ? ` sheet-card-${variant}` : ""}`;

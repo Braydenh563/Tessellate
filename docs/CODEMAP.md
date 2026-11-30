@@ -2,9 +2,9 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9175, frontend ids 2880, CSS sections 547, backend routes 743, backend modules 11744, test files 3267, tests 24763, plan headings 697, app scripts 32, boot scripts 41, script files 415.
+Counts: frontend functions 9176, frontend ids 2880, CSS sections 547, backend routes 743, backend modules 11744, test files 3267, tests 24763, plan headings 697, app scripts 32, boot scripts 41, script files 415.
 
-## Frontend functions (9175)
+## Frontend functions (9176)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1078,70 +1078,71 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wireFeatureModelSelects` | frontend/js/ai-tools.js:490 |
 | `wireReindexButton` | frontend/js/ai-tools.js:549 |
 
-### frontend/js/phone-shell.js (62)
+### frontend/js/phone-shell.js (63)
 
 | Name | File:line |
 |---|---|
-| `buildSettingsJumpList` | frontend/js/phone-shell.js:1819 |
-| `clearAppCache` | frontend/js/phone-shell.js:2302 |
+| `buildSettingsJumpList` | frontend/js/phone-shell.js:1823 |
+| `clearAppCache` | frontend/js/phone-shell.js:2306 |
 | `closeNotePageIfGone` | frontend/js/phone-shell.js:1123 |
-| `dockArrangeLabel` | frontend/js/phone-shell.js:1983 |
-| `dockArrangeSlot` | frontend/js/phone-shell.js:1972 |
+| `dockArrangeLabel` | frontend/js/phone-shell.js:1987 |
+| `dockArrangeSlot` | frontend/js/phone-shell.js:1976 |
 | `dockChatAttachments` | frontend/js/phone-shell.js:1255 |
 | `dockChatTools` | frontend/js/phone-shell.js:1313 |
 | `dockPhoneStatus` | frontend/js/phone-shell.js:808 |
-| `dockShown` | frontend/js/phone-shell.js:2062 |
+| `dockShown` | frontend/js/phone-shell.js:2066 |
 | `dockTabBar` | frontend/js/phone-shell.js:647 |
-| `dockTight` | frontend/js/phone-shell.js:2069 |
+| `dockTight` | frontend/js/phone-shell.js:2073 |
 | `dropRepeatedTitle` | frontend/js/phone-shell.js:1051 |
-| `echoSettingsPaneTitle` | frontend/js/phone-shell.js:1811 |
+| `echoSettingsPaneTitle` | frontend/js/phone-shell.js:1815 |
 | `emblemArt` | frontend/js/phone-shell.js:86 |
 | `emblemHsl` | frontend/js/phone-shell.js:36 |
 | `emblemPalette` | frontend/js/phone-shell.js:57 |
 | `emblemSetBusy` | frontend/js/phone-shell.js:132 |
-| `fitDock` | frontend/js/phone-shell.js:2189 |
-| `floatPrimaryActions` | frontend/js/phone-shell.js:1909 |
+| `fitDock` | frontend/js/phone-shell.js:2193 |
+| `floatPrimaryActions` | frontend/js/phone-shell.js:1913 |
 | `focusTabPage` | frontend/js/phone-shell.js:386 |
-| `foldDockActions` | frontend/js/phone-shell.js:2135 |
-| `foldDockArrange` | frontend/js/phone-shell.js:2080 |
-| `foldSiblingsIntoMenu` | frontend/js/phone-shell.js:2027 |
-| `foldZoneIntoMenu` | frontend/js/phone-shell.js:1995 |
-| `forceReloadApp` | frontend/js/phone-shell.js:2317 |
+| `foldDockActions` | frontend/js/phone-shell.js:2139 |
+| `foldDockArrange` | frontend/js/phone-shell.js:2084 |
+| `foldSiblingsIntoMenu` | frontend/js/phone-shell.js:2031 |
+| `foldZoneIntoMenu` | frontend/js/phone-shell.js:1999 |
+| `forceReloadApp` | frontend/js/phone-shell.js:2321 |
 | `initBottomTabBar` | frontend/js/phone-shell.js:678 |
-| `initDockFolding` | frontend/js/phone-shell.js:2202 |
+| `initDockFolding` | frontend/js/phone-shell.js:2206 |
 | `initHeaderHeightToken` | frontend/js/phone-shell.js:555 |
-| `initKeyboardInset` | frontend/js/phone-shell.js:1732 |
+| `initKeyboardInset` | frontend/js/phone-shell.js:1736 |
 | `initNotePage` | frontend/js/phone-shell.js:1128 |
 | `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:590 |
 | `initOcrPhonePage` | frontend/js/phone-shell.js:1215 |
 | `initPhoneChatRow` | frontend/js/phone-shell.js:1368 |
 | `initPhoneHeaderMore` | frontend/js/phone-shell.js:722 |
 | `initPhoneStatus` | frontend/js/phone-shell.js:844 |
-| `initPrimaryFab` | frontend/js/phone-shell.js:1935 |
+| `initPrimaryFab` | frontend/js/phone-shell.js:1939 |
 | `initRowSwipe` | frontend/js/phone-shell.js:947 |
 | `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:878 |
-| `nameFoldedButton` | frontend/js/phone-shell.js:2015 |
+| `nameFoldedButton` | frontend/js/phone-shell.js:2019 |
 | `ocrPhonePage` | frontend/js/phone-shell.js:1179 |
 | `openNotePage` | frontend/js/phone-shell.js:1061 |
-| `openSheet` | frontend/js/phone-shell.js:1408 |
-| `phoneMoreDueCount` | frontend/js/phone-shell.js:1685 |
-| `phoneMoreRunCount` | frontend/js/phone-shell.js:1650 |
+| `openSheet` | frontend/js/phone-shell.js:1428 |
+| `phoneMoreDueCount` | frontend/js/phone-shell.js:1689 |
+| `phoneMoreRunCount` | frontend/js/phone-shell.js:1654 |
 | `phoneSheetDialogs` | frontend/js/phone-shell.js:1234 |
-| `quitApp` | frontend/js/phone-shell.js:2265 |
+| `quitApp` | frontend/js/phone-shell.js:2269 |
 | `refreshNotePage` | frontend/js/phone-shell.js:1109 |
 | `releaseDetachedEmblems` | frontend/js/phone-shell.js:168 |
 | `releaseEmblem` | frontend/js/phone-shell.js:151 |
 | `renderBrandLogo` | frontend/js/phone-shell.js:218 |
 | `renderEmblem` | frontend/js/phone-shell.js:174 |
 | `renderEmblemWhenShown` | frontend/js/phone-shell.js:255 |
-| `renderExportsList` | frontend/js/phone-shell.js:2328 |
-| `sheetRow` | frontend/js/phone-shell.js:1624 |
+| `renderExportsList` | frontend/js/phone-shell.js:2332 |
+| `sheetOverOpener` | frontend/js/phone-shell.js:1408 |
+| `sheetRow` | frontend/js/phone-shell.js:1628 |
 | `syncEmblemBusy` | frontend/js/phone-shell.js:122 |
-| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1694 |
-| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1659 |
+| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1698 |
+| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1663 |
 | `tabFromTop` | frontend/js/phone-shell.js:487 |
 | `tabPageScroller` | frontend/js/phone-shell.js:402 |
-| `toggleAutonomousPanel` | frontend/js/phone-shell.js:2364 |
+| `toggleAutonomousPanel` | frontend/js/phone-shell.js:2368 |
 | `watchEmblemVisibility` | frontend/js/phone-shell.js:16 |
 | `watchStatusBarIdle` | frontend/js/phone-shell.js:790 |
 
