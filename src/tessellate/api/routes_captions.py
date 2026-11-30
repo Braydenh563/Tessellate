@@ -54,13 +54,11 @@ def _save(session: captions.Session, db: DbSession) -> dict:
 
 
 def _seal_if_private(db: DbSession, row: Recording, dest) -> None:  # noqa: ANN001
-    """A private space's kept audio is sealed as it is saved (L-world-class-52);
-    without the key here, the next unlock seals it."""
-    try:
-        if sealed_files.wanted(db, row.workspace_id):
-            sealed_files.seal(dest)
-    except sealed_files.SealedError:
-        pass  # Locked now: the file stays plain and the next unlock seals it.
+    """A private space's kept audio is sealed as it is saved (L-world-class-52).
+    Without the key it raises: a shut door leaves no plain WAV (SECURITY.md T23,
+    L-world-class-843); the caller removes the file and keeps the note."""
+    if sealed_files.wanted(db, row.workspace_id):
+        sealed_files.seal(dest)
 
 
 def _keep_audio(session: captions.Session, db: DbSession, entry_id: int, stamp: str) -> int | None:
@@ -87,9 +85,9 @@ def _keep_audio(session: captions.Session, db: DbSession, entry_id: int, stamp: 
             entry_id=entry_id,
             state="saved",
         )
+        _seal_if_private(db, row, dest)  # before the row exists: a shut door leaves neither
         db.add(row)
         db.flush()
-        _seal_if_private(db, row, dest)
         log_action(db, "created", "recording", row.id, detail="live captions")
         return row.id
     except Exception:  # noqa: BLE001 - the note is the record; the audio is the extra
