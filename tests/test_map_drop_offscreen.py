@@ -153,7 +153,9 @@ def test_the_cull_the_render_and_the_export_draw_what_the_drop_left() -> None:
     render = edges[edges.index("function wbRenderMapEdges("):edges.index("function wbMapEdgeKey(")]
     assert "wbMapStaleEdges.delete(held.path);" in render
     move = frontend_text("whiteboard-map.js")
-    assert "if (layer.innerEdges.length) wbUpdateMapEdges(layer.innerEdges, { onScreen: true });" in move
+    #: L-mindmap-20: a branch's inside lines keep the drop's translate and are drawn by `settleEdges`.
+    assert "if (redrawEdges.length) wbUpdateMapEdges(redrawEdges, { onScreen: true });" in move
+    assert "wbUpdateMapEdges([edge], { onScreen: true });" in move
     exported = frontend_text("whiteboard-export.js")
     edges_export = exported[exported.index("mapEdges() {"):]
     assert edges_export.index("wbUpdateMapEdges.drawHeld();") < edges_export.index('queryAll(".wb-map-edges .wb-map-edge")')
