@@ -20,7 +20,7 @@ const NAVISH = /^(open|go to|manage|customi[sz]e|settings|tools|history|browse|v
 const DANGER = /(delete|remove|clear|reset|wipe|erase|lock|quit|sign out|log ?out|uninstall|discard|empty|destroy|factory|restart|stop|shut ?down|close the app|unlink|forget|revoke|disconnect|update now|install|download|pull|run now)/i;
 
 // Everything in-page, so a state and its candidates are read in one round trip.
-async function look(page) {
+async function look0(page) {
   return page.evaluate(({ NAVISH, DANGER }) => {
     const nav = new RegExp(NAVISH.s, NAVISH.f), danger = new RegExp(DANGER.s, DANGER.f);
     const vis = (e) => { const b = e.getBoundingClientRect(); const s = getComputedStyle(e); return b.width > 2 && b.height > 2 && s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0'; };
@@ -61,7 +61,7 @@ async function look(page) {
   }, { NAVISH: { s: NAVISH.source, f: NAVISH.flags }, DANGER: { s: DANGER.source, f: DANGER.flags } });
 }
 
-async function clickKey(page, key) {
+async function clickKey0(page, key) {
   const [kind, ...rest] = key.split('|');
   const label = rest.join('|');
   const ok = await page.evaluate(({ kind, label }) => {
@@ -100,7 +100,9 @@ async function home(page) {
 // click's depth was counted when the destination was found, a replay only has
 // to stand where it stood. `tabOf` maps a first key to that page's id.
 const tabOf = new Map();
-async function replay(page, path) {
+const T = { look: 0, click: 0, replay: 0, wait: 0, nLook: 0, nClick: 0, nReplay: 0 };
+const timed = (k, n, f) => async (...a) => { const t = Date.now(); try { return await f(...a); } finally { T[k] += Date.now() - t; T[n]++; } };
+async function replay0(page, path) {
   const tab = tabOf.get(path[0]);
   if (tab) {
     await L.closeOverlays(page);
@@ -122,6 +124,9 @@ async function replay(page, path) {
   return true;
 }
 
+const replay = timed('replay', 'nReplay', replay0);
+const look = timed('look', 'nLook', look0);
+const clickKey = timed('click', 'nClick', clickKey0);
 (async () => {
   const { browser, page } = await L.boot();
   await L.ensureSeed(page);
@@ -175,7 +180,7 @@ async function replay(page, path) {
       for (const key of cands.slice(0, Number(process.env.CAP || 45))) {
         if (!inPlace) { if (!(await replay(page, node.path))) break; }
         if (!(await clickKey(page, key))) { inPlace = false; continue; }
-        await page.waitForTimeout(waitMs);
+        { const t = Date.now(); await page.waitForTimeout(waitMs); T.wait += Date.now() - t; }
         const now = await look(page);
         // Nothing opened: the page is as it was, no replay needed for the next press.
         inPlace = now.sig === node.sig && JSON.stringify(now.candidates) === JSON.stringify(node.candidates);
@@ -197,6 +202,7 @@ async function replay(page, path) {
     const [ti, tn] = (process.env.SHARD2 || '0/1').split('/').map(Number);
     frontier = depth === 1 ? next.filter((_, i) => i % sn === si) : depth === 2 ? next.filter((_, i) => i % tn === ti) : next;
     await report(depth);
+    console.log('TIMERS ms ' + JSON.stringify(T));
   }
   await browser.close();
 })();
