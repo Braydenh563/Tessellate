@@ -3,7 +3,7 @@
 After a reload it sat on the dashboard's bar, and the bar/hang shortcut in
 `nameMarkBuddyTabChanged` ("a bar is the window's, it goes on over the new
 page") kept it there, so the spot kept on Notes was never taken (2 runs in 3
-at 1280x720, `scratchpad/ui-sweeps/reloadspot76.js`).
+at 1280x720, a one-off sweep, finding in CHANGELOG).
 """
 
 from pathlib import Path

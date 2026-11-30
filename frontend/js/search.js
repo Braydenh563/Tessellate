@@ -465,6 +465,14 @@ function finderRenderFilters() {
   });
 }
 
+//: Where a row's group goes when grouped by kind: a place named in full first
+//: (L-ui-modernisation-32), then the chips' order, an unknown kind last.
+function finderGroupAt(hit) {
+  if (hit.place) return -1;
+  const i = FINDER_KINDS.findIndex((k) => k.key === hit.kind);
+  return i < 0 ? 99 : i;
+}
+
 function finderRender() {
   const results = document.getElementById("finder-results");
   const summary = document.getElementById("finder-summary");
@@ -506,14 +514,10 @@ function finderRender() {
   const groupOf = (hit) => (hit.place ? "k:place" : byCategory && hit.kind === "note" ? `c:${hit.category || "Uncategorised"}` : `k:${hit.kind}`);
   const grouped = (sortMode === "best" && kinds.length > 1) || (byCategory && new Set(rows.map(groupOf)).size > 1);
   if (grouped && !byCategory) {
-    //: By kind in the chips' own order, and within a kind by the score the
-    //: sort already put them in. A stable sort is what keeps that second
-    //: half true without sorting twice.
-    const rank = Object.fromEntries(FINDER_KINDS.map((k, i) => [k.key, i]));
-    //: The place the words name in full leads, under its own heading, and the
-    //: other actions keep their place after content (L-ui-modernisation-32).
-    const at = (hit) => (hit.place ? -1 : rank[hit.kind] ?? 99);
-    rows = [...rows].sort((a, b) => at(a) - at(b));
+    //: A place named in full first, under Go to (L-ui-modernisation-32); then by kind in the chips'
+    //: own order, and within a kind by the score the sort already put them
+    //: in. A stable sort is what keeps that last part true without sorting twice.
+    rows = [...rows].sort((a, b) => finderGroupAt(a) - finderGroupAt(b));
   } else if (grouped) {
     const first = new Map();
     rows.forEach((hit) => first.has(groupOf(hit)) || first.set(groupOf(hit), first.size));

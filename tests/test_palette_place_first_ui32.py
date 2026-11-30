@@ -51,7 +51,9 @@ def test_find_anything_puts_the_named_place_above_content() -> None:
     sorted_ = search[search.index("function finderSorted(") :][:900]
     assert "b.place" in sorted_ and "a.place" in sorted_
     render = search[search.index("function finderRender(") :][:4000]
-    assert "const at = (hit) => (hit.place ? -1 : rank[hit.kind] ?? 99);" in render
+    assert "rows = [...rows].sort((a, b) => finderGroupAt(a) - finderGroupAt(b));" in render
+    group_at = search[search.index("function finderGroupAt(") :][:200]
+    assert "if (hit.place) return -1;" in group_at
     assert 'hit.place ? "k:place"' in render and 'hit.place ? "Go to"' in render
     palette = _js_scope.unwrapped((JS / "app-palette.js").read_text(encoding="utf-8"))
     ranked = palette[palette.index("function paletteRanked(") :][:2400]

@@ -36,7 +36,7 @@ def _run(script: str) -> dict:
     return json.loads(run.stdout)
 
 
-PLACE = _function(CANVAS, "gcPlaceLabels") + _function(CANVAS, "gcClampBox")
+PLACE = _function(CANVAS, "gcPlaceLabels") + _function(CANVAS, "gcClampBox") + _function(CANVAS, "gcLabelRing") + "const GC_RING_ANGLES = [90, 270, 0, 180, 45, 135, 315, 225];\n"
 
 
 def _box(id_, x, y, w=40, h=10, alts=()):

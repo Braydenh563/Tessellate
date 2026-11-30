@@ -632,28 +632,7 @@
     //:   room (zoom in, or point at the note: its name is drawn on hover
     //:   whatever it covers). Names asked for by name and landmarks still take
     //:   their least-crossed place, on the plate that hides the line under it
-    //:   (`gcDrawLabels`), because an overview with no hub named is not
-    //:   clearer.
-    const RING_ANGLES = [90, 270, 0, 180, 45, 135, 315, 225];
-    const ring = (box) => {
-      const mine = own.get(box.id);
-      if (!mine) return [];
-      const w = box.right - box.left;
-      const h = box.bottom - box.top;
-      const out = [];
-      for (const gap of [2, h * 0.6, h * 1.4]) {
-        for (const deg of RING_ANGLES) {
-          const a = (deg * Math.PI) / 180;
-          const ux = Math.cos(a);
-          const uy = Math.sin(a);
-          const d = mine.r + gap + Math.abs(ux) * (w / 2) + Math.abs(uy) * (h / 2);
-          const dx = mine.x + ux * d - (box.left + box.right) / 2;
-          const dy = mine.y + uy * d - (box.top + box.bottom) / 2;
-          out.push({ ...box, x: box.x + dx, y: box.y + dy, left: box.left + dx, right: box.right + dx, top: box.top + dy, bottom: box.bottom + dy, alts: undefined });
-        }
-      }
-      return out;
-    };
+    //:   (`gcDrawLabels`), because an overview with no hub named is not clearer.
     for (const box of items) {
       const spots = [box, ...(box.alts || []).map((spot) => ({ ...box, ...spot, alts: undefined }))];
       if (box.force) {
@@ -668,9 +647,8 @@
       }
       const clear = (spot) => !clashes(spot) && !coversDisc(spot) && !nearerOther(spot);
       if (box.landmark) {
-        //: A hub with no free place under, over or beside its dot gets the ring (L-general-88): the same
-        //: name, a little further out at eight angles, still nearer its own dot than any other.
-        const pick = best(spots, clear) || best(ring(box), clear);
+        //: No free place beside its dot: the ring (`gcLabelRing`, L-general-88).
+        const pick = best(spots, clear) || best(gcLabelRing(box, own.get(box.id)), clear);
         if (pick) placed.push(pick);
         continue;
       }
@@ -678,6 +656,26 @@
       if (pick && fewest === 0) placed.push(pick);
     }
     return placed;
+  }
+  const GC_RING_ANGLES = [90, 270, 0, 180, 45, 135, 315, 225];
+  //: Places for a hub's name further out round its own dot `mine`, nearest first (L-general-88).
+  function gcLabelRing(box, mine) {
+    if (!mine) return [];
+    const w = box.right - box.left;
+    const h = box.bottom - box.top;
+    const out = [];
+    for (const gap of [2, h * 0.6, h * 1.4]) {
+      for (const deg of GC_RING_ANGLES) {
+        const a = (deg * Math.PI) / 180;
+        const ux = Math.cos(a);
+        const uy = Math.sin(a);
+        const d = mine.r + gap + Math.abs(ux) * (w / 2) + Math.abs(uy) * (h / 2);
+        const dx = mine.x + ux * d - (box.left + box.right) / 2;
+        const dy = mine.y + uy * d - (box.top + box.bottom) / 2;
+        out.push({ ...box, x: box.x + dx, y: box.y + dy, left: box.left + dx, right: box.right + dx, top: box.top + dy, bottom: box.bottom + dy, alts: undefined });
+      }
+    }
+    return out;
   }
   //: A box moved the least it must to lie inside `bounds` (a name asked for by
   //: name, with nowhere clear to go, still reads whole at the canvas's edge).
