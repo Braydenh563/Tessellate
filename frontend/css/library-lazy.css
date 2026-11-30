@@ -6654,6 +6654,8 @@ button.ghost.doc-template-choice.wb-template-choice {
 .split-button > .split-button-main,
 .split-button .split-button-caret {
   height: var(--control-h);
+  /* A half that shows only an icon still has the finger floor on its width. */
+  min-width: var(--target-min);
   margin: 0;
   padding-block: 0;
 }
