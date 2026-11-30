@@ -261,6 +261,11 @@ async function probe(page, surface, ctl, storage) {
   // to this note?" when the surface opens again; left up, it took the next
   // click (7 of 36 note editor probes read as unfound).
   await page.click('.confirm-overlay:not(.hidden) button:text-is("Discard")', { timeout: 600 }).then(() => page.waitForTimeout(300)).catch(() => {});
+  // A capture card a probe left open (Start a new note opens it) stays open
+  // across probes: it hides the capture bar's buttons, by design, and its text
+  // box lies over the list's top rows. Each probe starts with it closed, as a
+  // person would close it (its own close button; the draft is kept).
+  await page.click('[data-cc="close"]:visible', { timeout: 600 }).then(() => page.waitForTimeout(250)).catch(() => {});
   CURRENT = surface;
   await clearStacks(page);
   const s0 = await snapshot(page, storage);
