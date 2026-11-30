@@ -4737,7 +4737,7 @@ html.modal-open body {
      for a 44px row). */
   flex-wrap: nowrap;
 }
-.setting-hint-row > :first-child {
+.setting-hint-row > span:first-child {
   min-width: 0;
 }
 .setting-hint-toggle {

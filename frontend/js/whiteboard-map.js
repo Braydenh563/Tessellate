@@ -1652,8 +1652,8 @@ function wbBuildMapNode(el, d) {
   //: to fix twice for the count badge.
   const actions = el.append("div").attr("class", "wb-map-actions");
   for (const [cls, title, label, icon, act] of [
-    ["wb-map-add", "Add a child (Tab)", "Add a child topic", "ph-plus", wbMapAddChild],
-    ["wb-map-ref", "Add a child from the library…", "Add a child that points at a note, document, file or link", "ph-link-simple", wbMapAddReference],
+    ["wb-map-add", "Add a child (Tab)", "Add a child topic", "ph ph-plus", wbMapAddChild],
+    ["wb-map-ref", "Add a child from the library…", "Add a child that points at a note, document, file or link", "ph ph-link-simple", wbMapAddReference],
   ]) {
     actions.append("button")
       .attr("type", "button")
@@ -1665,7 +1665,7 @@ function wbBuildMapNode(el, d) {
         event.stopPropagation();
         act(d.id);
       })
-      .append("i").attr("class", `ph ${icon}`).attr("aria-hidden", "true");
+      .append("i").attr("class", icon).attr("aria-hidden", "true");
   }
 }
 
