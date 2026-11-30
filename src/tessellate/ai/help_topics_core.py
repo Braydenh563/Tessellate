@@ -188,9 +188,8 @@ HELP_TOPICS: list[dict] = [
             "The date and time fields open a month and the day's times, and read "
             '"next friday". '
             'Or say "call mum tomorrow evening" in a note and '
-            'let the AI schedule it. In the chat, "remind me two hours before '
-            'midnight" works too: Atlas passes your words and the app works '
-            "out the time on your own clock. Notifications fire on the minute "
+            'let the AI schedule it. The chat reads "remind me two hours before '
+            'midnight" on your own clock. Notifications fire on the minute '
             "while a tab is open, with Done and Snooze "
             "on them; the desktop app notifies with its window closed. If the "
             "browser blocks them, the list and the "
