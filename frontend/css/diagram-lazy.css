@@ -2616,6 +2616,13 @@
   margin-block-end: var(--space-2);
 }
 
+/* In the framed pane the Ask box sits outside the scroller, so no padding stood between its controls and the pane's clip: the send
+   button's ring was cut 2px at the top and the Suggestions row's at both sides (wrapzoom-docs, diagram/*; L-world-class-871).
+   The scroller's own padding, so the box lines up with the list under it. */
+.dgm-pane.dgm-framed > .dgm-ai {
+  padding: var(--space-2) var(--space-2) 0;
+}
+
 .search-field.dgm-ai-form {
   height: var(--control-h);
   padding-inline-end: var(--space-1);

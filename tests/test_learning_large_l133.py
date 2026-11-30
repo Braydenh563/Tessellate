@@ -4,8 +4,10 @@
 read the filing path makes is timed on a fixed seed. The numbers measured on
 2026-11-14: corrections 17 ms, boosts 14, filing_accuracy 78, excluded_categories 22,
 filing_evidence 31. The budget is one second each (over ten times the slowest), so a read that
-turns into a per-note pass fails here rather than on someone's notebook. CPU time,
-not wall time (L-general-70): a loaded runner stretched a 17 ms read to 2.6 s."""
+turns into a per-note pass fails here rather than on someone's notebook. This thread's
+CPU time, not wall time (L-general-70): a loaded runner stretched a 17 ms read to 2.6 s. Not the process's
+either: on CI (py3.13, 2026-11-29) filing_accuracy, 36 ms here, was billed 3.5 s, the CPU of other threads
+still running in the same worker."""
 
 from __future__ import annotations
 
@@ -26,9 +28,9 @@ def _seed(session) -> str:
 
 
 def _timed(fn) -> float:
-    start = time.process_time()
+    start = time.thread_time()
     fn()
-    return time.process_time() - start
+    return time.thread_time() - start
 
 
 def test_the_filing_reads_stay_fast_on_3000_notes_and_corrections(session):

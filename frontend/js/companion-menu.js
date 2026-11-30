@@ -231,7 +231,12 @@
       buddy.classList.remove("nmb-walking", "nmb-poofing");
       nmb.glue = null;
       nameMarkBuddyWatch();
-      nameMarkBuddyRide(null, Math.round(drawn.left), Math.round(drawn.top));
+      //: Stopped where it is drawn, but inside the window: a walk under way can be partway
+      //: off an edge (companionmenu.js in CI: opened from the keyboard at 4,770 mid-walk,
+      //: the face stopped at x -271 and the menu opened 215px from it).
+      const x = Math.min(Math.max(0, Math.round(drawn.left)), innerWidth - NMB_W);
+      const y = Math.min(Math.max(0, Math.round(drawn.top)), innerHeight - NMB_H);
+      nameMarkBuddyRide(null, x, y);
       buddy.dataset.pose = nmb.pose = "float";
       buddy.dataset.legs = nmb.legs = "";
       nameMarkBuddyQueuePlace();

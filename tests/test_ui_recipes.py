@@ -750,6 +750,21 @@ def test_the_radial_band_is_cut_to_its_tiles() -> None:
     assert "wbFitMapRadialBand(ring)" in place, "placing a ring must fit its band"
 
 
+def test_the_ring_keeps_clear_of_the_board_sidebar_rail() -> None:
+    """The ring slides out from under every panel that floats over the canvas.
+
+    mapmorezoom.js at 1440x900: a topic 120px from the canvas's left edge had
+    the left 42px of its More wedge under `#wb-sidebar`'s rail (hit-tested
+    62 against a drawn 20), because the placement only knew the top bar and
+    the tool panel.
+    """
+    js = frontend_text("whiteboard-map-strip.js")
+    place = js.split("function wbPlaceMapRadial(", 1)[1].split("return { dx, dy };", 1)[0]
+    walls = place.split("for (const id of [", 1)[1].split("]", 1)[0]
+    for wall in ("wb-topbar", "wb-tools-panel", "wb-sidebar"):
+        assert f'"{wall}"' in walls, f"the ring must keep clear of #{wall}"
+
+
 def test_the_radial_is_one_ring_cut_into_sectors() -> None:
     """Each action is a sector of the ring, not a button laid on a band.
 

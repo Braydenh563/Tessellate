@@ -969,8 +969,10 @@ const QUICK_START = [
     icon: "ph:alarm",
     label: "Remind me",
     hint: "Say when, in plain words",
-    run: () => {
-      switchTab("reminders");
+    //: Awaited: `switchTab` finishes drawing the tab first, and a same-turn
+    //: `focus()` landed on a page not yet shown (the caret stayed on the body).
+    run: async () => {
+      await switchTab("reminders");
       $("reminder-magic").focus();
     },
   },
@@ -1456,6 +1458,15 @@ function dashMoreItems(entries) {
       title: "Opens the note you opened or edited most recently",
       group: "resume",
       run: () => flashEntry(last.id),
+    });
+  }
+  const drafts = (entries || []).filter((entry) => entry && entry.is_draft && !entry.is_deleted);
+  if (drafts.length) {
+    items.push({
+      label: `ph:pencil-simple-line Drafts: ${drafts.length} waiting`,
+      title: "Notes you saved as drafts, newest first, to finish later",
+      group: "resume",
+      run: () => openDrafts(),
     });
   }
   for (const link of recentSkillLinks()) {

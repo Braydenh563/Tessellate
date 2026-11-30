@@ -65,7 +65,10 @@ async function walk(page, read) {
   await first.close();
   let list = [...routes].sort();
   if (process.env.ONLY) list = list.filter((r) => process.env.ONLY.split(',').some((o) => r.startsWith(o)));
-  list = list.slice(0, Number(process.env.LIMIT || 60));
+  //: FROM skips the first routes, so the list runs in two shards under a 150 s or 600 s cap
+  //: (about 24 s a route on four loaded cores: 52 routes are 21 minutes in one run).
+  const from = Number(process.env.FROM || 0);
+  list = list.slice(from, from + Number(process.env.LIMIT || 60));
   console.log(`${list.length} routes seen at boot and on the seven tabs`);
   let findings = 0;
   for (const route of list) {
