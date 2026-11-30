@@ -25,7 +25,7 @@ def test_toast_adds_an_open_action_to_a_packages_notice() -> None:
 
 def test_every_package_the_server_names_has_a_row_to_scroll_to() -> None:
     table = _body("packagesNoticeTarget", REVEAL)
-    extras = (ROOT / "src" / "tessellate" / "core" / "extras.py").read_text(encoding="utf-8")
+    extras = "\n".join((ROOT / "src" / "tessellate" / "core" / f"{name}.py").read_text(encoding="utf-8") for name in ("extras", "extras_table", "extras_model"))
     ids = set(re.findall(r'id="([a-z]+)",\n\s+label=', extras))
     named = set(re.findall(r'return "([a-z]+)"', table))
     assert named and named <= ids, named - ids

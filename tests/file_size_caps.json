@@ -168,7 +168,7 @@
  "src/tessellate/core/docview.py": 972,
  "src/tessellate/core/embedmodels.py": 1413,
  "src/tessellate/core/events.py": 1072,
- "src/tessellate/core/extras.py": 2639,
+ "src/tessellate/core/extras.py": 1890,
  "src/tessellate/core/jobruns.py": 830,
  "src/tessellate/core/jobs.py": 1116,
  "src/tessellate/core/lantrust.py": 887,

@@ -56,7 +56,7 @@ def test_no_copy_sends_anyone_to_a_section_that_is_not_there():
     """The section is Packages. "Optional extras" was its old name. Scoped to the
     OCR files: other messages still carry it and are not this change's to fix."""
     assert "Install the “OCR” extra" not in app_js_text()
-    for name in ("api/routes_files.py", "core/ocr.py", "core/extras.py"):
+    for name in ("api/routes_files.py", "api/routes_files_exports.py", "core/ocr.py", "core/extras.py", "core/extras_table.py", "core/extras_model.py"):
         path = ROOT / "src" / "tessellate" / name
         body = path.read_text(encoding="utf-8")
         assert not re.search(r"Settings\s*→\s*Optional extras", body), path.name
