@@ -116,7 +116,8 @@ TOP_LEVEL_LETS_CAP = 699
 #: router.js wrapped whole (L-world-class-921). Measured 6,138.
 #: diag-report.js wrapped whole (L-world-class-921). Measured 6,128.
 #: notifications.js wrapped whole (L-world-class-921). Measured 6,118.
-GLOBAL_NAMES_CAP = 6118
+#: writing-desk.js wrapped whole (L-world-class-921). Measured 6,109.
+GLOBAL_NAMES_CAP = 6109
 
 
 @functools.lru_cache(maxsize=None)

@@ -7,6 +7,7 @@ measurements are in `scratchpad/ui-sweeps/ui1017-*.js`.
 from __future__ import annotations
 
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from tests._app_js import frontend_text
 from tests._app_js import index_html_text
@@ -54,7 +55,7 @@ def test_b76_the_drafting_spinner_is_on_the_atlas_side():
     body = INDEX[INDEX.index('<div class="draft-column">', INDEX.index('id="draft-status"')) :]
     head = body[: body.index('id="draft-thinking"')]
     assert 'id="draft-working"' in head
-    desk = (ROOT / "frontend" / "js" / "writing-desk.js").read_text(encoding="utf-8")
+    desk = unwrapped((ROOT / "frontend" / "js" / "writing-desk.js").read_text(encoding="utf-8"))
     run = desk[desk.index("async function composeDraft(") : desk.index("async function streamDraft(")]
     assert 'setDraftWorking(draft.trim() ? "ph:spin Revising…" : "ph:spin Drafting…")' in run
     assert 'setLabel($("draft-status"), "ph:spin' not in desk

@@ -11514,21 +11514,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addDraftSource` | frontend/js/writing-desk.js:486 |
-| `composeDraft` | frontend/js/writing-desk.js:19 |
-| `draftSaveMenuInit` | frontend/js/writing-desk.js:362 |
-| `draftWithHeading` | frontend/js/writing-desk.js:256 |
-| `drawDraftDiagram` | frontend/js/writing-desk.js:145 |
-| `gateDraftSelect` | frontend/js/writing-desk.js:459 |
-| `markDraftComposed` | frontend/js/writing-desk.js:160 |
-| `markDraftQuickstart` | frontend/js/writing-desk.js:442 |
-| `renderDraftQuickstarts` | frontend/js/writing-desk.js:412 |
-| `saveDraftAsNote` | frontend/js/writing-desk.js:261 |
-| `setDraftBusy` | frontend/js/writing-desk.js:345 |
-| `setDraftWorking` | frontend/js/writing-desk.js:340 |
-| `streamDraft` | frontend/js/writing-desk.js:173 |
-| `suggestDraftTitle` | frontend/js/writing-desk.js:203 |
-| `syncDraftGate` | frontend/js/writing-desk.js:471 |
+| `addDraftSource` | frontend/js/writing-desk.js:487 |
+| `composeDraft` | frontend/js/writing-desk.js:20 |
+| `draftSaveMenuInit` | frontend/js/writing-desk.js:363 |
+| `draftWithHeading` | frontend/js/writing-desk.js:257 |
+| `drawDraftDiagram` | frontend/js/writing-desk.js:146 |
+| `gateDraftSelect` | frontend/js/writing-desk.js:460 |
+| `markDraftComposed` | frontend/js/writing-desk.js:161 |
+| `markDraftQuickstart` | frontend/js/writing-desk.js:443 |
+| `renderDraftQuickstarts` | frontend/js/writing-desk.js:413 |
+| `saveDraftAsNote` | frontend/js/writing-desk.js:262 |
+| `setDraftBusy` | frontend/js/writing-desk.js:346 |
+| `setDraftWorking` | frontend/js/writing-desk.js:341 |
+| `streamDraft` | frontend/js/writing-desk.js:174 |
+| `suggestDraftTitle` | frontend/js/writing-desk.js:204 |
+| `syncDraftGate` | frontend/js/writing-desk.js:472 |
 
 ### frontend/sw.js (6)
 

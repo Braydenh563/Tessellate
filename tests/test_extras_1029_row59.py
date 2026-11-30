@@ -21,6 +21,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 
@@ -53,7 +54,7 @@ def _run(script: str):
 # --- X20 --------------------------------------------------------------------
 
 
-WRITING_DESK = (JS / "writing-desk.js").read_text(encoding="utf-8")
+WRITING_DESK = unwrapped((JS / "writing-desk.js").read_text(encoding="utf-8"))
 
 
 def _chips_offered(off: bool) -> list[str]:
