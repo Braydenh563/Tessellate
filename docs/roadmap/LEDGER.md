@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 96 | 112 | 3 | 0 | 17 | 211 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 176 | 54 | 1 | 69 | 360 |
-| general | 0 | 4 | 0 | 0 | 5 | 4 |
-| all | 226 | 295 | 57 | 1 | 91 | 578 |
+| general | 0 | 5 | 0 | 0 | 5 | 5 |
+| all | 226 | 296 | 57 | 1 | 91 | 579 |
 
 ## graph
 
@@ -392,6 +392,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-75** `general` open, S: Companion menu from the keyboard while riding a long dashboard opens 530px from the companion. From closing-general worker 2026-11-30, companionmenu probe. Evidence: On a data dir with 100+ notes (dashboard several screens long), companionmenu 1440x900@1.25 'Shift+F10, riding' opened the menu 530 to 534px from the face (face 156,177; menu 750 to 754,305), 3 runs of 5; on a fresh dir with the sweep's 20 notes it passed 2 of 2. Reproduce with HARD_SIZES=1440x900@1.25 SIZES= after seeding 100 notes.
 - [ ] **L-general-76** `general` open, M: Companion on Notes after reload settles at the tab's chooser spot, not its kept spot. From throwsettle1402.js notes reload. Evidence: frontend/js/avatars.js:8105, reload d 399 (1280x720 notes), 128 (390x844 notes), spot kept in nm-buddy-spots but settles as chooser bar spot
 - [ ] **L-general-77** `general` open, M: reach.js cannot finish depth 3 and 4 under the 600 s cap; 10 destinations have no palette command. From reach.js closing-general 2026-11-30. Evidence: SHARD=0/4 (6 of 24 depth-1 nodes) reached depth 2 only in 600 s: 58 destinations, 0 deeper than 3, 14 with no palette command (Manage categories, Settings Search and index, What it learned, Web search, About model backends, Statistics page, Draw then keep it as a note, Atlas files it for you, About the dashboard, Notifications; Search everything is the palette itself). Depth 3 and 4 need one depth-1 node per run (about 24 runs) or a SHARD on the depth-2 frontier
+- [ ] **L-general-78** `general` open, M: Motion: 23 elements on notes, chat, graph, timeline and documents appear or vanish with no fade (motionflag). From motionflag (INBOX 1565), L-world-class-402 cap rerun 2026-11-30. Evidence: W=1440 dark, fresh dir, H=1 and H=2 halves: 23 flagged elements appear or vanish in one frame. notes 8: #notes-rail-subject (Categories), .dock-arrange and its icon button (sidebar toggle), #graph-pane-body (local map), #notes-rail (Your notes), #category-list, li.row-expanded removed (Drafts), .sidebar-rail-name hidden on hover; chat 5: .chat-subline, #web-panel, span.muted and chip removed on New chat, .msg-actions hidden; graph 1: .legend-toggle.legend-off; timeline 2: .timeline-bucket and .timeline-trow removed on a view switch; documents 7: .doc-dock-status, #doc-format-show, #doc-crumbs, .doc-back-label, .doc-ai-label, #doc-toolbar, a new-menu li. Each needs the --ui-fast opacity fade or a stated reason it stays instant. Settings sections still to run (SECTIONS slices).
 
 ## Owner calls
 

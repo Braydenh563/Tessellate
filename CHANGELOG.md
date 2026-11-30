@@ -10,6 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Mind map: Ctrl+Z on a topic just added, with nothing typed, takes the topic away.
 - Categories: undoing a move puts back how the note was filed (a words-filed note no longer stays marked as filed by hand).
 - Diagrams: in Split at 1920 the flowchart's toolbar no longer runs 2px past its pane; the kind's word is cut short first.
+- Mind map: a new topic is saved at the size it is drawn (a one-line topic was stored 120 tall), so Redo brings back the same topic.
 - Companion: a thrown companion lands on a perch along the surface it came down on (up to 120px) before the tab-wide search, and a stand along a full status bar is allowed again (0.1px tail overlap); 1280x720 rest-to-settled 594 to 101px at most, 390x844 notes far moves after settling 439 to 0 (throwsettle1402.js, INBOX 1402 regression).
 - Graph: the tessellation helper loads before the canvas, so a first draw no longer throws "gcTess is not defined".
 - Companion: a menu opened mid-walk stops it inside the window, not partway off an edge (companionmenu in CI: the face at x -271, the menu 215px from it).

@@ -498,7 +498,7 @@
     try {
       made = await apiJson(`/whiteboard/boards/${row.board_id}/nodes`, {
         method: "POST",
-        body: JSON.stringify({ kind: "topic", parent_id: row.parent_id, text: WB_MAP_NEW_TOPIC, x: row.x, y: row.y }),
+        body: JSON.stringify({ kind: "topic", parent_id: row.parent_id, text: WB_MAP_NEW_TOPIC, x: row.x, y: row.y, width: row.width || undefined, height: row.height || undefined }),
       });
     } catch (err) {
       delete row._creating;
