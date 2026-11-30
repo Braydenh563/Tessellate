@@ -6447,30 +6447,35 @@
   function nameMarkBuddyCanvasScale(k) {
     return Math.min(1, Math.max(0.4, Number(k) || 1));
   }
+  //: **Its face holds still while the board moves** (L-mindmap-24), from the press that starts a pan or zoom (d3's
+  //: `start`, whiteboard.js) and through every frame of it, until a quarter second after the last. Its idle animations
+  //: restyled every frame of a 500-topic pan (worst step 35 to 42ms off, 94 to 103ms on); the carried rule holds them.
+  //: Atlas's loops are held and played by script at rest (atlas-life.js, `atlasTailCalm.rest`), which outranks the
+  //: CSS hold: the gesture counts as rest there, and its start and end run the rest's wakers (mapperf, 500 topics).
+  function nameMarkBuddyBoardMoves() {
+    const buddy = document.getElementById("nm-buddy");
+    //: An attribute no rule keys on, not a class: a class on #nm-buddy restyled the whole figure (15 to 28ms a toggle).
+    if (buddy && !buddy.hasAttribute("data-board-moving")) {
+      buddy.setAttribute("data-board-moving", "");
+      //: The CSS hold on a name mark's loops keys on the mark itself, so the restyle is its few parts (08-consistency.css);
+      //: not Atlas's face, whose loops its rest holds (the class restyled the whole face for nothing).
+      buddy.querySelector(".name-mark:not(.atl-face)")?.classList.add("nm-board-held");
+      window.atlasTailCalm?.rest.stir();
+    }
+    clearTimeout(nameMarkBuddyBoardMoves.timer);
+    nameMarkBuddyBoardMoves.timer = setTimeout(() => {
+      buddy?.removeAttribute("data-board-moving");
+      buddy?.querySelector(".name-mark:not(.atl-face)")?.classList.remove("nm-board-held");
+      window.atlasTailCalm?.rest.stir();
+    }, 250);
+  }
   //: From the board's zoom (whiteboard.js, `wbZoomFrameWork`).
   function nameMarkBuddyCanvasZoom(k) {
     //: A pan or zoom moves what it sits on with no scroll, click or
     //: transition to announce it (a gesture's own events end before the
     //: transform eases): the follow loop is kept up through it (INBOX 1629).
     nameMarkBuddyKeepUp(900);
-    //: **Its face holds still while the board moves** (L-mindmap-24): its idle animations restyled every
-    //: frame of a 500-topic pan (worst step 35 to 42ms off, 94 to 103ms on); the carried rule holds them.
-    //: Atlas's loops are held and played by script at rest (atlas-life.js, `atlasTailCalm.rest`), which outranks the
-    //: CSS hold: the gesture counts as rest there, and its start and end run the rest's wakers (mapperf, 500 topics).
-    const buddy = document.getElementById("nm-buddy");
-    //: An attribute no rule keys on, not a class: a class on #nm-buddy restyled the whole figure (15 to 28ms a toggle).
-    if (buddy && !buddy.hasAttribute("data-board-moving")) {
-      buddy.setAttribute("data-board-moving", "");
-      //: The CSS hold on a name mark's loops keys on the mark itself, so the restyle is its few parts (08-consistency.css).
-      buddy.querySelector(".name-mark")?.classList.add("nm-board-held");
-      window.atlasTailCalm?.rest.stir();
-    }
-    clearTimeout(nameMarkBuddyCanvasZoom.timer);
-    nameMarkBuddyCanvasZoom.timer = setTimeout(() => {
-      buddy?.removeAttribute("data-board-moving");
-      buddy?.querySelector(".name-mark")?.classList.remove("nm-board-held");
-      window.atlasTailCalm?.rest.stir();
-    }, 250);
+    nameMarkBuddyBoardMoves();
     if (nmb.canvas) nameMarkBuddySetSize(nameMarkBuddyScaleSaved() * nameMarkBuddyCanvasScale(k), false);
   }
 
@@ -9098,6 +9103,12 @@
     const buddy = document.getElementById("nm-buddy");
     clearTimeout(nmb.releaseTimer);
     nmb.releaseTimer = 0;
+    //: Not under a board pan or zoom: letting go restyles the whole figure (the class and its `--nmb-*`), and its
+    //: timer landed in a pan's first frame at random (mapperf, Atlas on). It lets go once the board is still.
+    if (buddy?.hasAttribute("data-board-moving")) {
+      nmb.releaseTimer = setTimeout(nameMarkBuddyRelease, 300);
+      return;
+    }
     nmb.target = null;
     nmb.ex = nmb.ey = 0;
     nmb.leanSide = "";
@@ -10468,7 +10479,8 @@
   };
   function nameMarkBuddyNotice(x, y, now, salient = "") {
     const buddy = document.getElementById("nm-buddy");
-    if (!buddy || nameMarkBuddyStill() || document.hidden || buddy.classList.contains("nm-buddy-dragging")) return;
+    //: A pan's pointer is the board's (`nameMarkBuddyBoardMoves`): each sample aimed and leaned it, and the eased looks repainted the figure through the gesture.
+    if (!buddy || nameMarkBuddyStill() || document.hidden || buddy.classList.contains("nm-buddy-dragging") || buddy.hasAttribute("data-board-moving")) return;
     const [cx, cy, size] = nameMarkBuddyHeadAt();
     const dist = Math.hypot(x - cx, y - cy);
     const last = nmb.lastMove;
@@ -11827,5 +11839,5 @@
   //: The placement's own measures, read-only, for `scratchpad/ui-sweeps/perchall.js` (what a perch covers, what is
   //: free). On `nmb` and not in the list below: this closure's global names are a ratchet (test_global_scope_ratchet).
   nmb.measure = { shape: nameMarkBuddyShape, obstacles: nameMarkBuddyObstacles, perches: nameMarkBuddyPerches, hits: nameMarkBuddyHits, covers: nameMarkBuddyCovers, wordsUnder: nameMarkBuddyWordsUnder };
-  Object.assign(window, { NAME_MARK_BUDDY_ACTS, NMB_ACTIVITIES, NMB_CURVE, NMB_EXPR_NEAR, NMB_FACELESS_ACTS, NMB_FEET, NMB_GRIP, NMB_GUTTER, NMB_H, NMB_HEAD, NMB_LAND_REACH, NMB_LIMB_MOVES, NMB_LOUD_ACTS, NMB_LOUD_GAP_MS, NMB_MOTION_WHY, NMB_REACTIONS, NMB_SEAT, NMB_SIZES, NMB_THROW, NMB_W, PROFILE_LOOK_PARTS, atlasMark, characterFor, characterRendererFor, dropAnimations, isAtlasSeed, nameCharacterFigure, nameMark, nameMarkBuddyAct, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyActivitiesOff, nameMarkBuddyAim, nameMarkBuddyAloft, nameMarkBuddyAsleep, nameMarkBuddyBehindCover, nameMarkBuddyBlend, nameMarkBuddyBurst, nameMarkBuddyCalmAllows, nameMarkBuddyCanvasZoom, nameMarkBuddyCue, nameMarkBuddyCustom, nameMarkBuddyCustomReset, nameMarkBuddyDrop, nameMarkBuddyEnter, nameMarkBuddyExpress, nameMarkBuddyGone, nameMarkBuddyHasAtlas, nameMarkBuddyHint, nameMarkBuddyIndexReset, nameMarkBuddyKeepSpots, nameMarkBuddyLandNear, nameMarkBuddyLedges, nameMarkBuddyLieRoom, nameMarkBuddyLimbs, nameMarkBuddyMade, nameMarkBuddyMeasureOnce, nameMarkBuddyMenuOpen, nameMarkBuddyMotion, nameMarkBuddyMotionApply, nameMarkBuddyMoveTo, nameMarkBuddyNoTravel, nameMarkBuddyNoteOpened, nameMarkBuddyPut, nameMarkBuddyQueuePlace, nameMarkBuddyReact, nameMarkBuddyRelease, nameMarkBuddyRide, nameMarkBuddyScaleSaved, nameMarkBuddySchedule, nameMarkBuddyScrollAgo, nameMarkBuddySetSize, nameMarkBuddyShowy, nameMarkBuddySizeSelect, nameMarkBuddySound, nameMarkBuddySpotFor, nameMarkBuddySpots, nameMarkBuddyStill, nameMarkBuddyStreak, nameMarkBuddySway, nameMarkBuddyTab, nameMarkBuddyTabChanged, nameMarkBuddyTakeSurfaces, nameMarkBuddyTempo, nameMarkBuddyTilt, nameMarkBuddyToggles, nameMarkBuddyTravel, nameMarkBuddyWake, nameMarkBuddyWatch, nameMarkBuddyWay, nameMarkBuddyWorld, nameMarkIdleAct, nameMarkIdleQuiet, nameMarkIdleWake, nameMarkLine, nameMarkLive, nameMarkNextSerial, nameMarkOwnFor, nameMarkReact, nameMarkSay, nameMarkTitle, nameMood, nmb, nmbFollow, nmbTempo, nmbTickArm, ownNameMarkStyle, placeNameMarkBuddy, queueNameMarkBuddyCheck, registerCharacter, setOwnNameMarkStyle, syncNameMarkBuddy, watchNameMark });
+  Object.assign(window, { NAME_MARK_BUDDY_ACTS, NMB_ACTIVITIES, NMB_CURVE, NMB_EXPR_NEAR, NMB_FACELESS_ACTS, NMB_FEET, NMB_GRIP, NMB_GUTTER, NMB_H, NMB_HEAD, NMB_LAND_REACH, NMB_LIMB_MOVES, NMB_LOUD_ACTS, NMB_LOUD_GAP_MS, NMB_MOTION_WHY, NMB_REACTIONS, NMB_SEAT, NMB_SIZES, NMB_THROW, NMB_W, PROFILE_LOOK_PARTS, atlasMark, characterFor, characterRendererFor, dropAnimations, isAtlasSeed, nameCharacterFigure, nameMark, nameMarkBuddyAct, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyActivitiesOff, nameMarkBuddyAim, nameMarkBuddyAloft, nameMarkBuddyAsleep, nameMarkBuddyBehindCover, nameMarkBuddyBlend, nameMarkBuddyBoardMoves, nameMarkBuddyBurst, nameMarkBuddyCalmAllows, nameMarkBuddyCanvasZoom, nameMarkBuddyCue, nameMarkBuddyCustom, nameMarkBuddyCustomReset, nameMarkBuddyDrop, nameMarkBuddyEnter, nameMarkBuddyExpress, nameMarkBuddyGone, nameMarkBuddyHasAtlas, nameMarkBuddyHint, nameMarkBuddyIndexReset, nameMarkBuddyKeepSpots, nameMarkBuddyLandNear, nameMarkBuddyLedges, nameMarkBuddyLieRoom, nameMarkBuddyLimbs, nameMarkBuddyMade, nameMarkBuddyMeasureOnce, nameMarkBuddyMenuOpen, nameMarkBuddyMotion, nameMarkBuddyMotionApply, nameMarkBuddyMoveTo, nameMarkBuddyNoTravel, nameMarkBuddyNoteOpened, nameMarkBuddyPut, nameMarkBuddyQueuePlace, nameMarkBuddyReact, nameMarkBuddyRelease, nameMarkBuddyRide, nameMarkBuddyScaleSaved, nameMarkBuddySchedule, nameMarkBuddyScrollAgo, nameMarkBuddySetSize, nameMarkBuddyShowy, nameMarkBuddySizeSelect, nameMarkBuddySound, nameMarkBuddySpotFor, nameMarkBuddySpots, nameMarkBuddyStill, nameMarkBuddyStreak, nameMarkBuddySway, nameMarkBuddyTab, nameMarkBuddyTabChanged, nameMarkBuddyTakeSurfaces, nameMarkBuddyTempo, nameMarkBuddyTilt, nameMarkBuddyToggles, nameMarkBuddyTravel, nameMarkBuddyWake, nameMarkBuddyWatch, nameMarkBuddyWay, nameMarkBuddyWorld, nameMarkIdleAct, nameMarkIdleQuiet, nameMarkIdleWake, nameMarkLine, nameMarkLive, nameMarkNextSerial, nameMarkOwnFor, nameMarkReact, nameMarkSay, nameMarkTitle, nameMood, nmb, nmbFollow, nmbTempo, nmbTickArm, ownNameMarkStyle, placeNameMarkBuddy, queueNameMarkBuddyCheck, registerCharacter, setOwnNameMarkStyle, syncNameMarkBuddy, watchNameMark });
 })();

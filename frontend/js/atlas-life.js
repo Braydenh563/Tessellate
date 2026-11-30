@@ -670,7 +670,11 @@
   //: rest and played its loops by script, which a CSS pause cannot hold (mapperf, 500 topics: worst pan frame 114 to 151ms).
   atlasTailCalm.resting = (box, state) => {
     const buddy = box.closest("#nm-buddy, #desk-pet");
-    return !!buddy && atlasTailCalm.states.has(state) && !/\bnmb-(walking|act-|think|music|reading|poofing|dodge|stir|fitting)/.test(buddy.className) && (buddy.hasAttribute?.("data-board-moving") || performance.now() - atlasTailCalm.rest.at > atlasTailCalm.rest.after) && atlasTailCalm.rest.holds() && (buddy.id !== "desk-pet" || (document.body.dataset.state || "rest") === "rest");
+    if (!buddy) return false;
+    //: Under a board gesture, in any state but a walk and whatever the motion setting, as the CSS hold on a name mark is:
+    //: mid-fit (`nmb-fitting`) its 106 loops ran through a pan (mapperf: 206ms of native work in its first 250ms).
+    if (buddy.hasAttribute?.("data-board-moving")) return !/\bnmb-walking\b/.test(buddy.className);
+    return atlasTailCalm.states.has(state) && !/\bnmb-(walking|act-|think|music|reading|poofing|dodge|stir|fitting)/.test(buddy.className) && performance.now() - atlasTailCalm.rest.at > atlasTailCalm.rest.after && atlasTailCalm.rest.holds() && (buddy.id !== "desk-pet" || (document.body.dataset.state || "rest") === "rest");
   };
   //: **The desk window rests too** (L744: no `#nm-buddy` there, so nothing ever rested: 43% of a core). Its pet button stands in; only "always" keeps it drawing.
 
@@ -682,7 +686,11 @@
     const resting = atlasTailCalm.resting(box, state);
     r.on = resting;
     if (resting && !r.held) {
-      r.held = box.closest("#nm-buddy, #desk-pet").getAnimations({ subtree: true }).filter((a) => a.playState === "running" && a.effect?.getComputedTiming().iterations === Infinity);
+      const host = box.closest("#nm-buddy, #desk-pet");
+      //: Under a board gesture the looks already easing are held too (a gaze's translate, a lean's rotate): each eased
+      //: frame repainted the figure, a zoom step 58 to 66ms with every loop held (15 to 34 with no companion).
+      const board = host.hasAttribute?.("data-board-moving");
+      r.held = host.getAnimations({ subtree: true }).filter((a) => a.playState === "running" && (a.effect?.getComputedTiming().iterations === Infinity || (board && !!a.transitionProperty)));
       for (const a of r.held) a.pause();
     } else if (!resting && r.held) {
       for (const a of r.held) if (a.playState === "paused") a.play();

@@ -58,13 +58,20 @@ process.stdout.write(JSON.stringify({
   large: at(2500, null, "idle"),
   boardMoves: at(500, "board", "idle"),
   boardMovesWalking: at(500, "board nmb-walking", "idle"),
+  boardMovesBusy: [at(500, "board nmb-fitting", "idle"), at(500, "board nmb-think", "idle"), at(500, "board nmb-act-juggle", "idle"), at(500, "board", "glide")],
 }));
+atlasTailCalm.rest.holds = () => false;
+process.stdout.write("\n" + JSON.stringify(at(500, "board", "idle")));
 """
     )
     run = subprocess.run(["node", "-e", code], capture_output=True, text=True)
     assert run.returncode == 0, run.stderr[-1500:]
-    got = json.loads(run.stdout)
-    assert got == {"fresh": False, "quiet": True, "walking": False, "act": False, "thinking": False, "busyState": False, "large": False, "boardMoves": True, "boardMovesWalking": False}
+    first, setting_off = run.stdout.split("\n")
+    got = json.loads(first)
+    assert got == {"fresh": False, "quiet": True, "walking": False, "act": False, "thinking": False, "busyState": False, "large": False, "boardMoves": True, "boardMovesWalking": False, "boardMovesBusy": [True, True, True, True]}
+    #: Under a board gesture it holds still in any state but a walk, and whatever the motion setting: as the CSS hold on a
+    #: name mark does. Mid-fit (`nmb-fitting`) its 106 loops ran through a pan, 206ms of native work in the first 250ms.
+    assert json.loads(setting_off) is True
     # A board pan or zoom under it is not its input (mapperf, Atlas on a 500-topic map: the pan's pointer moves woke the
     # rest and played its loops by script, past the CSS hold, worst pan step 114 to 151ms against a 50ms bar).
 
@@ -191,3 +198,37 @@ def test_a_new_figure_looks_at_once_whether_it_covers_a_control() -> None:
     # bar's Navigation history until the next idle look 7.7 s on; its walk off was the idle window's +340 ms/s.
     swap = _block(AVATARS, "if (buddy.dataset.seed !== seed) {", "//: **Never drawn before it has a place**")
     assert "if (!fresh) queueNameMarkBuddyCheck();" in swap
+
+
+@needs_node
+def test_a_board_gesture_also_holds_the_looks_already_easing() -> None:
+    # mapperf, 500 topics, Atlas on, every loop held: a zoom step still read 58 to 66ms against 15 to 34 off. The
+    # gaze and lean transitions the pointer had started (the irises' translate, three layers' rotate) repainted the
+    # figure every frame of the gesture. Under a board gesture they are held with the loops; at rest they are not.
+    code = (
+        "const atlasTailCalm = { rest: {} };\nlet board = false;\nlet resting = true;\n"
+        "atlasTailCalm.resting = () => resting;\n"
+        + _block(LIFE, "atlasTailCalm.rest.sync = (box, state) => {", "//: Typing in a field is not")
+        + """
+const mk = (kind) => ({ kind, playState: "running", transitionProperty: kind === "ease" ? "rotate" : undefined,
+  effect: { getComputedTiming: () => ({ iterations: kind === "loop" ? Infinity : 1 }) },
+  pause() { this.playState = "paused"; }, play() { this.playState = "running"; } });
+const run = (onBoard) => {
+  board = onBoard; resting = true; atlasTailCalm.rest.held = null;
+  const anims = [mk("loop"), mk("ease"), mk("blink")];
+  const host = { hasAttribute: (a) => a === "data-board-moving" && board, getAnimations: () => anims };
+  const box = { closest: () => host };
+  atlasTailCalm.rest.sync(box, "idle");
+  const held = anims.map((a) => a.playState);
+  resting = false; atlasTailCalm.rest.sync(box, "idle");
+  return { held, after: anims.map((a) => a.playState) };
+};
+process.stdout.write(JSON.stringify({ board: run(true), rest: run(false) }));
+"""
+    )
+    run = subprocess.run(["node", "-e", code], capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr[-1500:]
+    assert json.loads(run.stdout) == {
+        "board": {"held": ["paused", "paused", "running"], "after": ["running", "running", "running"]},
+        "rest": {"held": ["paused", "running", "running"], "after": ["running", "running", "running"]},
+    }

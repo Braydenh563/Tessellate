@@ -26,7 +26,7 @@ def _fn(src: str, head: str) -> str:
 
 
 def test_a_canvas_frame_marks_the_companion_for_the_gesture():
-    body = _fn(frontend_text("avatars.js"), "function nameMarkBuddyCanvasZoom(")
+    body = _fn(frontend_text("avatars.js"), "function nameMarkBuddyBoardMoves(")
     assert 'setAttribute("data-board-moving", "")' in body
     assert re.search(r'setTimeout\(\(\) => \{[^}]*removeAttribute\("data-board-moving"\)', body)
     assert "nm-buddy-canvas-moving" not in body, "a class on #nm-buddy restyles the whole figure"
@@ -38,9 +38,10 @@ def test_the_carried_rule_holds_the_face_still_for_a_canvas_gesture_too():
     #: Two ids: the motion rules (`:is(... #nm-buddy .nm-live .name-mark) .nm-body`) outrank it; measured
     #: in the page, `animationPlayState` read "running" under the rule without it.
     assert rule, "the face's pause rule does not cover a canvas gesture"
-    body = _fn(frontend_text("avatars.js"), "function nameMarkBuddyCanvasZoom(")
-    assert 'querySelector(".name-mark")?.classList.add("nm-board-held")' in body
-    assert re.search(r'setTimeout\(\(\) => \{[^}]*classList\.remove\("nm-board-held"\)', body)
+    body = _fn(frontend_text("avatars.js"), "function nameMarkBuddyBoardMoves(")
+    #: Not Atlas's face (`.atl-face`): its loops are held by its rest, and the class restyled its whole face for nothing.
+    assert 'querySelector(".name-mark:not(.atl-face)")?.classList.add("nm-board-held")' in body
+    assert re.search(r'setTimeout\(\(\) => \{[^}]*querySelector\("\.name-mark:not\(\.atl-face\)"\)\?\.classList\.remove\("nm-board-held"\)', body)
 
 
 def test_the_gesture_marker_on_the_companion_keys_no_style_rule():
@@ -52,7 +53,7 @@ def test_the_gesture_marker_on_the_companion_keys_no_style_rule():
 
 
 def test_the_gesture_holds_and_frees_atlas_loops_through_its_rest():
-    body = _fn(frontend_text("avatars.js"), "function nameMarkBuddyCanvasZoom(")
+    body = _fn(frontend_text("avatars.js"), "function nameMarkBuddyBoardMoves(")
     #: Once at the start (the mark going on) and once at the end (in the timer, after the mark comes off).
     assert body.count("atlasTailCalm?.rest.stir()") == 2
     assert body.index("atlasTailCalm?.rest.stir()") > body.index('setAttribute("data-board-moving", "")')
@@ -77,3 +78,30 @@ def test_its_looks_wait_out_a_board_gesture():
     #: And its beat (a placement: 52ms of a pan step in the next profile) counts a board gesture as busy.
     beat = _head(src, "function nameMarkBuddyBeat(", 6)
     assert 'buddy.hasAttribute("data-board-moving")' in beat.split("const busy")[1].split(";")[0], beat
+
+
+def test_the_press_that_starts_a_pan_marks_it_too():
+    #: The first zoom frame comes after the first move; a beat queued by the press before it read every control on the
+    #: board in between (a CPU profile of the pan's first 120ms: 20ms of `nameMarkBuddyObstacles` under the beat).
+    wb = frontend_text("whiteboard.js")
+    assert re.search(r'\.on\("start\.companionstill", \(\) => \{?\s*if \(typeof nameMarkBuddyBoardMoves === "function"\) nameMarkBuddyBoardMoves\(\)', wb)
+    zoom = _head(frontend_text("avatars.js"), "function nameMarkBuddyCanvasZoom(", 8)
+    assert "nameMarkBuddyBoardMoves();" in zoom
+    #: avatars.js is a lazy bundle: what whiteboard.js calls must be on `window`, or the typeof guard skips it silently.
+    exported = re.search(r"Object\.assign\(window, \{([^}]*)\}\);", (JS_DIR / "avatars.js").read_text(encoding="utf-8")).group(1)
+    assert re.search(r"\bnameMarkBuddyBoardMoves\b", exported)
+
+
+def test_its_attention_is_let_go_once_the_board_is_still():
+    #: Letting go of the pointer takes `nmb-attend` off `#nm-buddy` and resets its `--nmb-*` properties: the whole
+    #: figure restyles. Its timer (1.2 to 2.4s after the pointer moved away) landed in a pan's first step at random
+    #: (a mutation log of mapperf's first 300ms; worst steps 43 to 131ms with Atlas on).
+    rel = _head(frontend_text("avatars.js"), "function nameMarkBuddyRelease(", 12)
+    assert re.search(r'if \(buddy\?\.hasAttribute\("data-board-moving"\)\) \{\s*nmb\.releaseTimer = setTimeout\(nameMarkBuddyRelease, \d+\);\s*return;', rel), rel
+
+
+def test_the_pointer_over_a_moving_board_is_not_followed():
+    #: A pan's pointer is the board's, not something to look at: each sample aimed the eyes and leaned the body, and
+    #: those eased transitions repainted the figure through the gesture (mapperf zoom steps 58 to 66ms, 15 to 34 off).
+    notice = _head(frontend_text("avatars.js"), "function nameMarkBuddyNotice(", 4)
+    assert re.search(r'if \(!buddy \|\| [^\n]*buddy\.hasAttribute\("data-board-moving"\)\) return;', notice), notice
