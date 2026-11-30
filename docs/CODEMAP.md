@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 451.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 452.
 
 ## Frontend functions (9328)
 
@@ -6611,7 +6611,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `pickMediaDialog` | frontend/js/library-pick.js:199 |
 | `pickerRememberedSource` | frontend/js/library-pick.js:19 |
 
-### frontend/js/library.js (232)
+### frontend/js/library-selectbars.js (13)
+
+| Name | File:line |
+|---|---|
+| `attachBoardTick` | frontend/js/library-selectbars.js:498 |
+| `bulkDeleteLibraryBoards` | frontend/js/library-selectbars.js:537 |
+| `bulkDeleteLibraryLinks` | frontend/js/library-selectbars.js:790 |
+| `clearLibraryBoardsSelection` | frontend/js/library-selectbars.js:529 |
+| `clearLibraryLinksSelection` | frontend/js/library-selectbars.js:694 |
+| `createLibrarySelectbar` | frontend/js/library-selectbars.js:433 |
+| `deleteBookmarksWithUndo` | frontend/js/library-selectbars.js:749 |
+| `fetchAllBookmarks` | frontend/js/library-selectbars.js:651 |
+| `renderBookmarks` | frontend/js/library-selectbars.js:662 |
+| `shownTicksIn` | frontend/js/library-selectbars.js:402 |
+| `syncLibraryBoardsTicks` | frontend/js/library-selectbars.js:484 |
+| `syncSelectAllLabels` | frontend/js/library-selectbars.js:406 |
+| `syncSelectbarCount` | frontend/js/library-selectbars.js:379 |
+
+### frontend/js/library.js (219)
 
 | Name | File:line |
 |---|---|
@@ -6619,20 +6637,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `activitySettingValue` | frontend/js/library.js:1566 |
 | `analyseMediaRow` | frontend/js/library.js:8890 |
 | `applyLibraryMediaView` | frontend/js/library.js:4212 |
-| `attachBoardTick` | frontend/js/library.js:11556 |
 | `binRoutes` | frontend/js/library.js:1324 |
 | `bookmarkAddress` | frontend/js/library.js:4418 |
 | `buildFileReadingSummary` | frontend/js/library.js:9048 |
-| `bulkDeleteLibraryBoards` | frontend/js/library.js:11595 |
-| `bulkDeleteLibraryLinks` | frontend/js/library.js:11848 |
 | `bulkDeleteLibraryMedia` | frontend/js/library.js:9219 |
-| `clearLibraryBoardsSelection` | frontend/js/library.js:11587 |
-| `clearLibraryLinksSelection` | frontend/js/library.js:11752 |
 | `clearLibraryMediaSelection` | frontend/js/library.js:9213 |
 | `closeBinnedReader` | frontend/js/library.js:1970 |
 | `closeOcrWorkspace` | frontend/js/library.js:6217 |
-| `createLibrarySelectbar` | frontend/js/library.js:11491 |
-| `deleteBookmarksWithUndo` | frontend/js/library.js:11807 |
 | `deleteSkillWithUndo` | frontend/js/library.js:2942 |
 | `docSizeText` | frontend/js/library.js:202 |
 | `docTypeFilter` | frontend/js/library.js:173 |
@@ -6643,7 +6654,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docTypeMenu` | frontend/js/library.js:191 |
 | `duplicateSkill` | frontend/js/library.js:2914 |
 | `ensureLibraryGridStop` | frontend/js/library.js:1831 |
-| `fetchAllBookmarks` | frontend/js/library.js:11709 |
 | `fileMetaLine` | frontend/js/library.js:4399 |
 | `filterLibraryImagesGallery` | frontend/js/library.js:9477 |
 | `flashLibraryItem` | frontend/js/library.js:2022 |
@@ -6808,7 +6818,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `refreshLibraryPhrase` | frontend/js/library.js:2103 |
 | `refreshLibrarySemantic` | frontend/js/library.js:674 |
 | `refreshLibraryServerSearch` | frontend/js/library.js:2075 |
-| `renderBookmarks` | frontend/js/library.js:11720 |
 | `renderIncrementally` | frontend/js/library.js:245 |
 | `renderLibrary` | frontend/js/library.js:748 |
 | `renderLibraryContextBars` | frontend/js/library.js:1361 |
@@ -6828,19 +6837,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `setLibraryCardStop` | frontend/js/library.js:1827 |
 | `setLibraryMediaKind` | frontend/js/library.js:4284 |
 | `setLibraryMediaView` | frontend/js/library.js:4242 |
-| `shownTicksIn` | frontend/js/library.js:11460 |
 | `skillCard` | frontend/js/library.js:2705 |
 | `skillColumnCount` | frontend/js/library.js:2968 |
 | `skillLastRunIndex` | frontend/js/library.js:2694 |
 | `skillSort` | frontend/js/library.js:2901 |
 | `startLibraryImagesPoll` | frontend/js/library.js:4147 |
 | `stopLibraryImagesPoll` | frontend/js/library.js:4160 |
-| `syncLibraryBoardsTicks` | frontend/js/library.js:11542 |
 | `syncLibraryDocsSelectbar` | frontend/js/library.js:4027 |
 | `syncLibraryFilterButton` | frontend/js/library.js:2163 |
 | `syncLibraryMediaSelectbar` | frontend/js/library.js:9198 |
-| `syncSelectAllLabels` | frontend/js/library.js:11464 |
-| `syncSelectbarCount` | frontend/js/library.js:11437 |
 | `toggleLibrarySelection` | frontend/js/library.js:1416 |
 | `trackOcrRead` | frontend/js/library.js:4588 |
 | `updateLibraryCreateButton` | frontend/js/library.js:2643 |
