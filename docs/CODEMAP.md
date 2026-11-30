@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 466.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 45, script files 467.
 
 ## Frontend functions (9328)
 
@@ -1373,25 +1373,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `selectionOffsets` | frontend/js/editor.js:2346 |
 | `skillCommands` | frontend/js/editor.js:751 |
 
-### frontend/js/dashboard.js (129)
+### frontend/js/dashboard.js (113)
 
 | Name | File:line |
 |---|---|
-| `activityActorName` | frontend/js/dashboard.js:3984 |
-| `activityActorRow` | frontend/js/dashboard.js:4082 |
-| `activityActorStarts` | frontend/js/dashboard.js:4065 |
-| `activityPlanText` | frontend/js/dashboard.js:3991 |
 | `applyDashDensity` | frontend/js/dashboard.js:1313 |
 | `cachedGreetingPhrase` | frontend/js/dashboard.js:329 |
 | `closeFeatures` | frontend/js/dashboard.js:1625 |
 | `dashActionRow` | frontend/js/dashboard.js:3774 |
-| `dashActivityItems` | frontend/js/dashboard.js:3895 |
 | `dashContinueNote` | frontend/js/dashboard.js:1462 |
 | `dashCustomiseItems` | frontend/js/dashboard.js:1520 |
 | `dashDensity` | frontend/js/dashboard.js:1181 |
 | `dashDensityChosen` | frontend/js/dashboard.js:1187 |
 | `dashDragOverCard` | frontend/js/dashboard.js:23 |
-| `dashEmpty` | frontend/js/dashboard.js:3827 |
 | `dashEntries` | frontend/js/dashboard.js:487 |
 | `dashFillingSkeleton` | frontend/js/dashboard.js:2084 |
 | `dashFillingSkeletonDone` | frontend/js/dashboard.js:2136 |
@@ -1404,7 +1398,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dashMoreItems` | frontend/js/dashboard.js:1488 |
 | `dashStatsButton` | frontend/js/dashboard.js:2454 |
 | `dashStreak` | frontend/js/dashboard.js:2442 |
-| `dashTensionRow` | frontend/js/dashboard.js:4286 |
 | `dashWidgetRow` | frontend/js/dashboard.js:2200 |
 | `dashWidgetToggle` | frontend/js/dashboard.js:2174 |
 | `dashWidgetsSummary` | frontend/js/dashboard.js:2312 |
@@ -1448,9 +1441,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `refreshAiGreeting` | frontend/js/dashboard.js:349 |
 | `refreshArtForTheme` | frontend/js/dashboard.js:2413 |
 | `refreshDashWidgets` | frontend/js/dashboard.js:1824 |
-| `renderActivityWidget` | frontend/js/dashboard.js:3908 |
-| `renderBoardsWidget` | frontend/js/dashboard.js:3848 |
-| `renderBookmarksWidget` | frontend/js/dashboard.js:4150 |
 | `renderCategoriesWidget` | frontend/js/dashboard.js:3125 |
 | `renderDashGlance` | frontend/js/dashboard.js:738 |
 | `renderDashMore` | frontend/js/dashboard.js:1580 |
@@ -1459,7 +1449,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderDashboard` | frontend/js/dashboard.js:1853 |
 | `renderDashboardGreeting` | frontend/js/dashboard.js:580 |
 | `renderDigestWidget` | frontend/js/dashboard.js:2852 |
-| `renderDocumentsWidget` | frontend/js/dashboard.js:4113 |
 | `renderFeatures` | frontend/js/dashboard.js:1689 |
 | `renderFirstStepsLazy` | frontend/js/dashboard.js:1743 |
 | `renderFocusTimerWidget` | frontend/js/dashboard.js:3611 |
@@ -1468,8 +1457,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderMostOpenedWidget` | frontend/js/dashboard.js:2671 |
 | `renderMostUsedWidget` | frontend/js/dashboard.js:2697 |
 | `renderNameNudge` | frontend/js/dashboard.js:802 |
-| `renderOnThisDayWidget` | frontend/js/dashboard.js:4344 |
-| `renderPaceWidget` | frontend/js/dashboard.js:4419 |
 | `renderPinnedWidget` | frontend/js/dashboard.js:2666 |
 | `renderQuestionsWidget` | frontend/js/dashboard.js:2759 |
 | `renderQuickCaptureWidget` | frontend/js/dashboard.js:2953 |
@@ -1481,9 +1468,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderStatsWidget` | frontend/js/dashboard.js:2492 |
 | `renderStreakWidget` | frontend/js/dashboard.js:2460 |
 | `renderTagCloudWidget` | frontend/js/dashboard.js:3403 |
-| `renderTensionsWidget` | frontend/js/dashboard.js:4224 |
 | `renderTopTagsWidget` | frontend/js/dashboard.js:2738 |
-| `renderUnfinishedWidget` | frontend/js/dashboard.js:4176 |
 | `saveDashLayout` | frontend/js/dashboard.js:221 |
 | `saveQuickAccess` | frontend/js/dashboard.js:1419 |
 | `saveQuickTints` | frontend/js/dashboard.js:1436 |
@@ -1501,11 +1486,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleDashWidgetHidden` | frontend/js/dashboard.js:242 |
 | `toggleDashWidgetWide` | frontend/js/dashboard.js:250 |
 | `truncateMarkdownSafe` | frontend/js/dashboard.js:3199 |
-| `undoActorFrom` | frontend/js/dashboard.js:4009 |
 | `watchDashWidgets` | frontend/js/dashboard.js:899 |
 | `wireDashDensity` | frontend/js/dashboard.js:1349 |
 | `withDisplayName` | frontend/js/dashboard.js:292 |
 | `withoutLeadingEmoji` | frontend/js/dashboard.js:1102 |
+
+### frontend/js/dashboard-activity.js (16)
+
+| Name | File:line |
+|---|---|
+| `activityActorName` | frontend/js/dashboard-activity.js:166 |
+| `activityActorRow` | frontend/js/dashboard-activity.js:264 |
+| `activityActorStarts` | frontend/js/dashboard-activity.js:247 |
+| `activityPlanText` | frontend/js/dashboard-activity.js:173 |
+| `dashActivityItems` | frontend/js/dashboard-activity.js:77 |
+| `dashEmpty` | frontend/js/dashboard-activity.js:9 |
+| `dashTensionRow` | frontend/js/dashboard-activity.js:468 |
+| `renderActivityWidget` | frontend/js/dashboard-activity.js:90 |
+| `renderBoardsWidget` | frontend/js/dashboard-activity.js:30 |
+| `renderBookmarksWidget` | frontend/js/dashboard-activity.js:332 |
+| `renderDocumentsWidget` | frontend/js/dashboard-activity.js:295 |
+| `renderOnThisDayWidget` | frontend/js/dashboard-activity.js:526 |
+| `renderPaceWidget` | frontend/js/dashboard-activity.js:601 |
+| `renderTensionsWidget` | frontend/js/dashboard-activity.js:406 |
+| `renderUnfinishedWidget` | frontend/js/dashboard-activity.js:358 |
+| `undoActorFrom` | frontend/js/dashboard-activity.js:191 |
 
 ### frontend/js/timeline.js (79)
 

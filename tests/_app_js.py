@@ -89,7 +89,7 @@ MOVED_OUT = {
     "settings.js": ("settings-health.js", "settings-controls.js"),
     "library.js": ("library-contents-more.js", "library-contents.js", "library-link-groups.js", "library-selectbars.js", "library-doc-types.js", "library-render.js", "library-cards.js", "library-create-skills.js", "library-skills-docs.js", "library-docs-images.js", "library-ocr-reads.js", "library-ocr-regions.js", "library-ocr-pages.js", "library-ocr-workspace.js", "library-ocr-readers.js", "library-ocr-tools.js", "library-ocr-edit.js", "library-readings.js"),
     "selection.js": ("library-pick.js",),
-    "dashboard.js": ("dash-day.js", "dash-night.js", "dash-orphans.js", "app-features.js", "dash-art.js"),
+    "dashboard.js": ("dash-day.js", "dash-night.js", "dash-orphans.js", "app-features.js", "dash-art.js", "dashboard-activity.js"),
     "navigation.js": ("load-failed.js",),
     "settings-panes.js": ("app-features.js",),
     "chat-attach.js": ("chat-turn.js", "answer-kit.js", "chat-docs.js"),
