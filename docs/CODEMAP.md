@@ -14229,7 +14229,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A card's date is in the same corner on every card (INBOX 719) | frontend/css/08-consistency.css:11111 |
 | A chip's x: a round target inset evenly (INBOX 403) | frontend/css/08-consistency.css:4898 |
 | A dialog's head: title, its '?', icon-only actions, Close last | frontend/css/08-consistency.css:9447 |
-| A diff of two versions of the same text (DOCUMENTS_PLAN Phase 5 items 2, 3) | frontend/css/09-editor.css:529 |
+| A diff of two versions of the same text (DOCUMENTS_PLAN Phase 5 items 2, 3) | frontend/css/09-editor.css:533 |
 | A member of a group selection shows that it is selected, not how to | frontend/css/library-lazy.css:7006 |
 | A note card's text leads; its metadata steps back (INBOX 505) | frontend/css/08-consistency.css:10450 |
 | A note's buttons stay while its own menu is open (INBOX 679) | frontend/css/08-consistency.css:10952 |
@@ -14250,7 +14250,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Carbon: near-monochrome, minimal colour, maximum text contrast. | frontend/css/05-sidebars-themes.css:3353 |
 | Chat sources: every card reads from the top | frontend/css/08-consistency.css:8780 |
 | Chat: the user's bubble as a quiet surface, not an accent slab | frontend/css/08-consistency.css:5008 |
-| Columns and image options (DOCUMENTS_PLAN Phase 3 item 5) | frontend/css/09-editor.css:328 |
+| Columns and image options (DOCUMENTS_PLAN Phase 3 item 5) | frontend/css/09-editor.css:332 |
 | Curated palettes (Settings, Appearance, Theme) | frontend/css/05-sidebars-themes.css:3110 |
 | Documents: focus mode | frontend/css/07-whiteboard-misc.css:6073 |
 | Editorial paper: off-white paper, black type, one red-orange for what | frontend/css/05-sidebars-themes.css:3511 |
@@ -14276,7 +14276,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | MICRO-ANIMATIONS | frontend/css/07-whiteboard-misc.css:631 |
 | Midnight: deep navy and gold (Brief 95, INBOX 858: "truly good themes"). | frontend/css/05-sidebars-themes.css:3388 |
 | Ocean: cool teal and deep blue. Crisp rather than cosy. | frontend/css/05-sidebars-themes.css:3196 |
-| On paper (DOCUMENTS_PLAN Phase 5 item 4, the print stylesheet) | frontend/css/09-editor.css:803 |
+| On paper (DOCUMENTS_PLAN Phase 5 item 4, the print stylesheet) | frontend/css/09-editor.css:807 |
 | On this day | frontend/css/03-dashboard-widgets.css:4343 |
 | One sidebar row recipe for every rail (INBOX 702) | frontend/css/08-consistency.css:11064 |
 | One ⋯ opener, styled once (INBOX 722) | frontend/css/08-consistency.css:11145 |
@@ -14352,13 +14352,13 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | The last icon-to-label gap family | frontend/css/08-consistency.css:1766 |
 | The last two head rows that were not on the bar recipe | frontend/css/08-consistency.css:1569 |
 | The m guide: one panel of key rows | frontend/css/chord-guide-lazy.css:26 |
-| The note surface (DOCUMENTS_PLAN Phase 8): one editor everywhere | frontend/css/09-editor.css:728 |
+| The note surface (DOCUMENTS_PLAN Phase 8): one editor everywhere | frontend/css/09-editor.css:732 |
 | The properties panel (DOCUMENTS_PLAN Phase 3 item 4) | frontend/css/09-editor.css:113 |
 | The reference's glass, the parts that keep the words readable | frontend/css/popup-anatomy-lazy.css:161 |
 | The second level: `.tabs-line` (INBOX 522) | frontend/css/05-sidebars-themes.css:3988 |
 | The surface model pickers on a phone | frontend/css/10-responsive.css:2312 |
 | The target floor (audit 1031 class 28): WCAG 2.5.8's 24 px. Each control | frontend/css/08-consistency.css:11425 |
-| The thumb bar (DESIGN.md's recipe index: a bar of actions above the | frontend/css/09-editor.css:663 |
+| The thumb bar (DESIGN.md's recipe index: a bar of actions above the | frontend/css/09-editor.css:667 |
 | The two dialogs reported as off the modal recipe | frontend/css/08-consistency.css:1634 |
 | The two rows that still wrapped at 1024 | frontend/css/08-consistency.css:1500 |
 | The viewer's chrome (INBOX 1300 C30) | frontend/css/lightbox-lazy.css:180 |
@@ -14612,7 +14612,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the attachment card (INBOX 440 (2), DESIGN.md "A file attached to a | frontend/css/05-sidebars-themes.css:422 |
 | the bar's three zones | frontend/css/00-tokens-shell.css:3309 |
 | the bar: colours, size and style, the sheet | frontend/css/sketch-pad.css:115 |
-| the block bar (INBOX 421 b) | frontend/css/09-editor.css:902 |
+| the block bar (INBOX 421 b) | frontend/css/09-editor.css:906 |
 | the board panel, sorted into the questions it answers | frontend/css/07-whiteboard-misc.css:4997 |
 | the board picker's face on a phone (polish5-1031) | frontend/css/library-lazy.css:9888 |
 | the board's bar takes the floor of the whole touch band, not just 600 | frontend/css/10-responsive.css:2227 |
@@ -14654,7 +14654,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the first steps (first-run.js; the head row, the fold and the bar are | frontend/css/05-sidebars-themes.css:3762 |
 | the flat looks carry no glow on a button | frontend/css/08-consistency.css:3969 |
 | the flat looks: a selected tab is a place, not an action | frontend/css/08-consistency.css:3088 |
-| the formatting strip says what the caret is already in | frontend/css/09-editor.css:881 |
+| the formatting strip says what the caret is already in | frontend/css/09-editor.css:885 |
 | the glass card | frontend/css/00-tokens-shell.css:3836 |
 | the graph node panel becomes a sheet (GRAPH_PLAN Phase 6) | frontend/css/07-whiteboard-misc.css:9928 |
 | the graph's floating controls clear its New note (INBOX 430) | frontend/css/10-responsive.css:2352 |
@@ -14754,7 +14754,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/06-timeline-dialogs.css | 3697 |
 | frontend/css/07-whiteboard-misc.css | 11685 |
 | frontend/css/08-consistency.css | 11451 |
-| frontend/css/09-editor.css | 987 |
+| frontend/css/09-editor.css | 991 |
 | frontend/css/10-responsive.css | 3143 |
 | frontend/css/answer-foot-lazy.css | 230 |
 | frontend/css/appearance-panel-lazy.css | 336 |
