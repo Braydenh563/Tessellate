@@ -4185,7 +4185,7 @@
   function nameMarkBuddyAttention() {
     const boxes = [];
     const el = document.activeElement;
-    if (el && el !== document.body && !el.closest("#nm-buddy, .nm-viewer")) {
+    if (el && el !== document.body && !el.closest("#nm-buddy, .nm-viewer, .pointer-menu-host")) {
       const box = nameMarkBuddyShown(el);
       if (box && box.width * box.height <= NMB_FOCUS_AREA) boxes.push(box);
     }
