@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12456, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12457, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9317)
 
@@ -15859,7 +15859,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12456)
+## Backend modules (12457)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -16550,7 +16550,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `build_messages` | src/tessellate/ai/code_assist.py:96 |
 | `fenced_code` | src/tessellate/ai/code_assist.py:87 |
 
-### src/tessellate/ai/commands.py (139)
+### src/tessellate/ai/commands.py (140)
 
 | Name | File:line |
 |---|---|
@@ -16672,6 +16672,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_the_titled` | src/tessellate/ai/commands.py:2055 |
 | `_time_of` | src/tessellate/ai/commands.py:1412 |
 | `_title_holds` | src/tessellate/ai/commands.py:2068 |
+| `_undo_steps` | src/tessellate/ai/commands.py:2392 |
 | `_untag` | src/tessellate/ai/commands.py:1076 |
 | `_voice` | src/tessellate/ai/commands.py:1990 |
 | `_which` | src/tessellate/ai/commands.py:1627 |
@@ -16691,7 +16692,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `read` | src/tessellate/ai/commands.py:1432 |
 | `read_typed` | src/tessellate/ai/commands.py:1348 |
 | `retitled` | src/tessellate/ai/commands.py:2099 |
-| `run` | src/tessellate/ai/commands.py:2392 |
+| `run` | src/tessellate/ai/commands.py:2399 |
 | `summarise_done` | src/tessellate/ai/commands.py:1679 |
 
 ### src/tessellate/ai/commands_when.py (5)
