@@ -443,6 +443,51 @@ def _forgiven(lowered: str, words: list[str]) -> tuple[str, list[str]]:
     return _WORD.sub(lambda m: fixes.get(m.group(), m.group()), lowered), [fixes.get(w, w) for w in words]
 
 
+def _keyword_scores(lowered: str, words: list[str]) -> dict[str, float]:
+    """Each topic's keyword score for the question (`_matching_topics` rule one and two); a topic with none is absent."""
+    total = len(HELP_TOPICS)
+    english = variants.english()
+    scores: dict[str, float] = {}
+    for topic in HELP_TOPICS:
+        score = 0.0
+        for keyword in topic["keywords"]:
+            rarity = 1.0 + math.log(total / _KEYWORD_TOPICS.get(keyword, 1))
+            if _keyword_in(keyword, lowered):
+                score += len(keyword.split()) * rarity
+            elif (
+                " " not in keyword
+                and len(keyword) >= _TYPO_MIN
+                and any(help_words.typo_of(w, keyword, english, _TYPO_MIN - 1) for w in words)
+            ):
+                score += 0.8 * rarity
+        if (score := max(score, _WORD_BAND.score(words, lowered, topic["id"]))) > 0:
+            scores[topic["id"]] = score
+    return scores
+
+
+def _raise_controls(scores: dict[str, float], lowered: str) -> None:
+    #: **A surface's controls entry** (INBOX 410, see `_CONTROLS_FOR`). With
+    #: a word asking for keys or controls, the named surface's controls entry
+    #: goes above everything the words alone reached, the surface's own score
+    #: ordering two named surfaces; without one, a controls entry that already
+    #: qualified on its own keywords ("zoom", "lasso") takes the surface's
+    #: score as well, which is what tells the graph's zoom from the board's.
+    intent = bool(_CONTROL_INTENT.search(lowered))
+    top = max(scores.values())
+    for surface, controls in _CONTROLS_FOR.items():
+        named = scores.get(surface)
+        if not named:
+            continue
+        if intent:
+            scores[controls] = max(scores.get(controls, 0.0), top) + named
+        elif controls in scores and controls != surface:
+            scores[controls] += named
+        #: The description stays in the answer as a related entry, so the
+        #: offline reply still names "graph" under the graph's controls.
+        if controls != surface and controls in scores:
+            scores[surface] = max(named, scores[controls] * _RUNNER_UP_SHARE)
+
+
 def _matching_topics(question: str) -> list[dict]:
     """Which `HELP_TOPICS` entries this question is about, best first.
 
@@ -473,45 +518,10 @@ def _matching_topics(question: str) -> list[dict]:
     lowered = _WHERE_FIND.sub("where", _normalise_keys(_repaired(question).lower()))
     words = [w for w in _WORD.findall(lowered) if w not in _STOP]
     lowered, words = _forgiven(lowered, words)
-    total = len(HELP_TOPICS)
-    english = variants.english()
-    scores: dict[str, float] = {}
-    for topic in HELP_TOPICS:
-        score = 0.0
-        for keyword in topic["keywords"]:
-            rarity = 1.0 + math.log(total / _KEYWORD_TOPICS.get(keyword, 1))
-            if _keyword_in(keyword, lowered):
-                score += len(keyword.split()) * rarity
-            elif (
-                " " not in keyword
-                and len(keyword) >= _TYPO_MIN
-                and any(help_words.typo_of(w, keyword, english, _TYPO_MIN - 1) for w in words)
-            ):
-                score += 0.8 * rarity
-        if (score := max(score, _WORD_BAND.score(words, lowered, topic["id"]))) > 0:
-            scores[topic["id"]] = score
+    scores = _keyword_scores(lowered, words)
     if not scores:
         return _meaning_topics(question)
-    #: **A surface's controls entry** (INBOX 410, see `_CONTROLS_FOR`). With
-    #: a word asking for keys or controls, the named surface's controls entry
-    #: goes above everything the words alone reached, the surface's own score
-    #: ordering two named surfaces; without one, a controls entry that already
-    #: qualified on its own keywords ("zoom", "lasso") takes the surface's
-    #: score as well, which is what tells the graph's zoom from the board's.
-    intent = bool(_CONTROL_INTENT.search(lowered))
-    top = max(scores.values())
-    for surface, controls in _CONTROLS_FOR.items():
-        named = scores.get(surface)
-        if not named:
-            continue
-        if intent:
-            scores[controls] = max(scores.get(controls, 0.0), top) + named
-        elif controls in scores and controls != surface:
-            scores[controls] += named
-        #: The description stays in the answer as a related entry, so the
-        #: offline reply still names "graph" under the graph's controls.
-        if controls != surface and controls in scores:
-            scores[surface] = max(named, scores[controls] * _RUNNER_UP_SHARE)
+    _raise_controls(scores, lowered)
     scored: list[tuple[float, int, dict]] = []
     for order, topic in enumerate(HELP_TOPICS):
         score = scores.get(topic["id"])
