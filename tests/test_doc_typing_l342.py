@@ -358,6 +358,7 @@ def _live_patch_harness(text: str, keys: list, at: int) -> dict:
         + 'vm.runInContext(read("js/documents-props.js"), ctx);\n'
         + f"vm.runInContext({json.dumps(helpers + chr(10) + anchor + stubs)}, ctx);\n"
         + 'vm.runInContext(read("js/documents-cm.js"), ctx);\n'
+        + 'vm.runInContext(read("js/documents-cm-widgets.js"), ctx);\n'
         + f"ctx.DOC = {json.dumps(text)}; ctx.KEYS = {json.dumps(keys)}; ctx.AT = {at};\n"
         + """
 const out = vm.runInContext(`(() => {

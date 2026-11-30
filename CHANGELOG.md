@@ -54,6 +54,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Frontend (L-whiteboard-78): the five board closures over 900 lines (`wbInitPointer`, `wbInitPan`, `wbInitMenus`, `renderWhiteboard`, `renderWbObjects`) are split into call lists of parts under 150 lines each, and their rows leave the function-size seed; `scripts/carve_js.js` does the splitting.
 - Docs (L787): the copies of CHANGELOG.md, CONTRIBUTING.md and SECURITY.md under `docs/` are retired (the Pages site links the root files); `tests/test_docs_site.py` now fails if one comes back, and the release and contributing notes say one CHANGELOG.
 ## [Unreleased]
+- Internal: documents-cm.js (2,326 to 1,621 lines) hands the live preview's widget classes to documents-cm-widgets.js through one DocsCmKit object (L-world-class-914).
 - Internal: reply-kit.js (2,138 to 1,296 lines) hands the calculator's TeX reader and its panes to reply-calc-tex.js and reply-calc-panes.js through one ReplyKit object (L-world-class-914).
 - Internal: chat-turn.js (3,155 to 1,664 lines) hands the stream stage, the stages after it and the agent run timeline to chat-turn-stream.js, chat-turn-after.js and chat-turn-agent.js through one ChatTurnKit object (L-world-class-914).
 - Internal: answer-kit.js (3,155 to 1,740 lines) hands its citations, grounding view and tool cards to answer-cite.js, answer-ground.js and answer-tools.js through one AnswerKit object, and lightbox-view.js is now a wrapped script (five fewer global names; the cap is 5,962) (L-world-class-914).

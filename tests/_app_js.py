@@ -79,6 +79,7 @@ def all_js_text() -> str:
 #: Pieces moved out of a boot script into lazy files (2026-10-12, the gzip
 #: budget): a test that reads the boot file by name also means these.
 MOVED_OUT = {
+    "documents-cm.js": ("documents-cm-widgets.js",),
     "reply-kit.js": ("reply-calc-tex.js", "reply-calc-panes.js",),
     "chat-turn.js": ("chat-turn-stream.js", "chat-turn-after.js", "chat-turn-agent.js",),
     "answer-kit.js": ("answer-cite.js", "answer-ground.js", "answer-tools.js",),

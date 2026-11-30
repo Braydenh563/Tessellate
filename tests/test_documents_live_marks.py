@@ -23,7 +23,7 @@ def _read(name: str) -> str:
 
 
 def _live_table() -> dict[str, str]:
-    body = re.search(r"docLivePlugin.marks = Object\.freeze\(\{(.*?)\}\);", _read("documents-cm.js"), re.S)
+    body = re.search(r"docLivePlugin.marks = Object\.freeze\(\{(.*?)\}\);", frontend_text("documents-cm.js"), re.S)
     assert body, "docLivePlugin.marks table missing from documents-cm.js"
     return dict(re.findall(r"(\w+):\s*\"(\w+)\"", body.group(1)))
 
@@ -73,7 +73,7 @@ def test_live_table_names_a_real_mechanism() -> None:
 
 
 def test_scanned_tag_marks_are_drawn_and_styled() -> None:
-    cm = _read("documents-cm.js")
+    cm = frontend_text("documents-cm.js")
     theme = _read("documents-cm-theme.js")
     assert "<(sup|sub|u)>" in cm
     assert "text-ink text-ink-${match[1]}" in cm

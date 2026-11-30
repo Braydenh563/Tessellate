@@ -155,7 +155,7 @@ def test_a_notes_own_pictures_get_the_caption_line_in_the_popup_and_the_timeline
     assert 'prefs.get("wb-show-captions", null) === "1"' in body
     assert "/files/" not in body
     #: A graph popup's live picture and the timeline's note view call it; the popup menu toggles the pref.
-    assert 'closest?.("#graph-popup")' in _js("documents-cm.js")
+    assert 'closest?.("#graph-popup")' in frontend_text("documents-cm.js")
     assert "imageEditTarget(img) && imageLayout.caption(" in layout
     graph = _js("graph.js")
     assert "Show picture captions" in graph and "Hide picture captions" in graph

@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9341, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 518.
+Counts: frontend functions 9341, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 519.
 
 ## Frontend functions (9341)
 
@@ -47,18 +47,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearApiCache` | frontend/js/app.js:479 |
 | `confirmDialog` | frontend/js/app.js:1170 |
 | `confirmVerb` | frontend/js/app.js:1161 |
-| `ensureModule` | frontend/js/app.js:1677 |
+| `ensureModule` | frontend/js/app.js:1678 |
 | `enterWithoutPassword` | frontend/js/app.js:558 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:765 |
 | `initAuth` | frontend/js/app.js:778 |
-| `installStandIns` | frontend/js/app.js:1855 |
-| `lazyAssetStamp` | frontend/js/app.js:1637 |
-| `lazyScript` | frontend/js/app.js:1655 |
+| `installStandIns` | frontend/js/app.js:1856 |
+| `lazyAssetStamp` | frontend/js/app.js:1638 |
+| `lazyScript` | frontend/js/app.js:1656 |
 | `lockFieldForPin` | frontend/js/app.js:674 |
 | `lockNow` | frontend/js/app.js:737 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1701 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1702 |
 | `promptDialog` | frontend/js/app.js:1273 |
 | `purgeLockedContent` | frontend/js/app.js:716 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
@@ -77,7 +77,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:827 |
 | `startWithoutPassword` | frontend/js/app.js:543 |
-| `whenScriptsLoaded` | frontend/js/app.js:1618 |
+| `whenScriptsLoaded` | frontend/js/app.js:1619 |
 | `wireBackdropClose` | frontend/js/app.js:1389 |
 
 ### frontend/js/prefs.js (8)
@@ -4187,26 +4187,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docCmTheme` | frontend/js/documents-cm-theme.js:561 |
 | `docCmThemeKept` | frontend/js/documents-cm-theme.js:257 |
 
-### frontend/js/documents-cm.js (16)
+### frontend/js/documents-cm-widgets.js (1)
 
 | Name | File:line |
 |---|---|
-| `docLiveBuild` | frontend/js/documents-cm.js:1758 |
-| `docLiveFrontmatterPass` | frontend/js/documents-cm.js:1713 |
-| `docLiveIsHeading` | frontend/js/documents-cm.js:1882 |
-| `docLiveMarkScans` | frontend/js/documents-cm.js:1210 |
-| `docLiveMousedown` | frontend/js/documents-cm.js:1962 |
-| `docLivePatchLeaf` | frontend/js/documents-cm.js:1886 |
-| `docLivePatchRegion` | frontend/js/documents-cm.js:1906 |
-| `docLivePlugin` | frontend/js/documents-cm.js:2014 |
-| `docLiveRhythmPass` | frontend/js/documents-cm.js:1635 |
-| `docLiveScanPass` | frontend/js/documents-cm.js:1236 |
-| `docLiveTablesPass` | frontend/js/documents-cm.js:1484 |
-| `docLiveTreePass` | frontend/js/documents-cm.js:766 |
-| `docLiveVisibleOf` | frontend/js/documents-cm.js:1959 |
-| `docLiveWidgets` | frontend/js/documents-cm.js:59 |
-| `docRunWidget` | frontend/js/documents-cm.js:1191 |
-| `sameOrigin` | frontend/js/documents-cm.js:34 |
+| `docLiveWidgets` | frontend/js/documents-cm-widgets.js:8 |
+
+### frontend/js/documents-cm.js (15)
+
+| Name | File:line |
+|---|---|
+| `docLiveBuild` | frontend/js/documents-cm.js:1055 |
+| `docLiveFrontmatterPass` | frontend/js/documents-cm.js:1010 |
+| `docLiveIsHeading` | frontend/js/documents-cm.js:1179 |
+| `docLiveMarkScans` | frontend/js/documents-cm.js:507 |
+| `docLiveMousedown` | frontend/js/documents-cm.js:1259 |
+| `docLivePatchLeaf` | frontend/js/documents-cm.js:1183 |
+| `docLivePatchRegion` | frontend/js/documents-cm.js:1203 |
+| `docLivePlugin` | frontend/js/documents-cm.js:1311 |
+| `docLiveRhythmPass` | frontend/js/documents-cm.js:932 |
+| `docLiveScanPass` | frontend/js/documents-cm.js:533 |
+| `docLiveTablesPass` | frontend/js/documents-cm.js:781 |
+| `docLiveTreePass` | frontend/js/documents-cm.js:63 |
+| `docLiveVisibleOf` | frontend/js/documents-cm.js:1256 |
+| `docRunWidget` | frontend/js/documents-cm.js:488 |
+| `sameOrigin` | frontend/js/documents-cm.js:37 |
 
 ### frontend/js/documents-code-check.js (16)
 

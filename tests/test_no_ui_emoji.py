@@ -157,11 +157,13 @@ ALLOWED: dict[str, list[tuple[str, str]]] = {
         ("block:const DOC_MATH_OPERATORS", "character data: what the math macros mean"),
         ('"\\u23de" : "\\u23df"', "character data: the stretchy brace \\overbrace and \\underbrace draw, and the test that finds it again (INBOX 1579)"),
     ],
-    "frontend/js/documents-cm.js": [
+    "frontend/js/documents-cm-widgets.js": [
         (
             r'replace(/\{\s*\}/g, "{\u25a1}")',
             "an empty slot inside a TeX string, drawn by the math renderer (the equation field's dotted box), not the UI",
         ),
+    ],
+    "frontend/js/documents-cm.js": [
         (
             "const LOOK",
             "the bullet marks a pasted list arrives with (a Unicode dash, \"•\", \"◦\", \"▪\"), "
