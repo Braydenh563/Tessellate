@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12457, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12459, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9317)
 
@@ -15859,7 +15859,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12457)
+## Backend modules (12459)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19394,7 +19394,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `write` | src/tessellate/ai/composer_versus.py:379 |
 | `written_of` | src/tessellate/ai/composer_versus.py:200 |
 
-### src/tessellate/ai/composer_voice.py (36)
+### src/tessellate/ai/composer_voice.py (38)
 
 | Name | File:line |
 |---|---|
@@ -19407,33 +19407,35 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_due` | src/tessellate/ai/composer_voice.py:380 |
 | `_due_held` | src/tessellate/ai/composer_voice.py:369 |
 | `_due_line` | src/tessellate/ai/composer_voice.py:336 |
-| `_empty_day` | src/tessellate/ai/composer_voice.py:559 |
+| `_empty_day` | src/tessellate/ai/composer_voice.py:567 |
 | `_on_this_day` | src/tessellate/ai/composer_voice.py:408 |
 | `_open_items` | src/tessellate/ai/composer_voice.py:452 |
 | `_overdue_line` | src/tessellate/ai/composer_voice.py:354 |
-| `_patterns` | src/tessellate/ai/composer_voice.py:496 |
-| `_review_filed` | src/tessellate/ai/composer_voice.py:749 |
-| `_review_open` | src/tessellate/ai/composer_voice.py:792 |
-| `_review_rest` | src/tessellate/ai/composer_voice.py:724 |
-| `_review_span` | src/tessellate/ai/composer_voice.py:735 |
-| `_review_standouts` | src/tessellate/ai/composer_voice.py:778 |
+| `_patterns` | src/tessellate/ai/composer_voice.py:525 |
+| `_review_filed` | src/tessellate/ai/composer_voice.py:757 |
+| `_review_open` | src/tessellate/ai/composer_voice.py:800 |
+| `_review_rest` | src/tessellate/ai/composer_voice.py:732 |
+| `_review_span` | src/tessellate/ai/composer_voice.py:743 |
+| `_review_standouts` | src/tessellate/ai/composer_voice.py:786 |
 | `_salt` | src/tessellate/ai/composer_voice.py:325 |
-| `_standouts` | src/tessellate/ai/composer_voice.py:764 |
+| `_standouts` | src/tessellate/ai/composer_voice.py:772 |
 | `_surface` | src/tessellate/ai/composer_voice.py:486 |
+| `_tag_pattern` | src/tessellate/ai/composer_voice.py:496 |
 | `_this_week` | src/tessellate/ai/composer_voice.py:473 |
-| `_today_opening` | src/tessellate/ai/composer_voice.py:652 |
-| `_true_openers` | src/tessellate/ai/composer_voice.py:643 |
+| `_today_opening` | src/tessellate/ai/composer_voice.py:660 |
+| `_true_openers` | src/tessellate/ai/composer_voice.py:651 |
 | `_views` | src/tessellate/ai/composer_voice.py:309 |
-| `_week_count` | src/tessellate/ai/composer_voice.py:541 |
-| `asks` | src/tessellate/ai/composer_voice.py:805 |
+| `_week_count` | src/tessellate/ai/composer_voice.py:549 |
+| `_word_pattern_group` | src/tessellate/ai/composer_voice.py:513 |
+| `asks` | src/tessellate/ai/composer_voice.py:813 |
 | `lead` | src/tessellate/ai/composer_voice.py:295 |
-| `one_line` | src/tessellate/ai/composer_voice.py:817 |
-| `remarks` | src/tessellate/ai/composer_voice.py:577 |
-| `span_review` | src/tessellate/ai/composer_voice.py:703 |
-| `suggested_searches` | src/tessellate/ai/composer_voice.py:896 |
-| `title_for` | src/tessellate/ai/composer_voice.py:868 |
-| `today_line` | src/tessellate/ai/composer_voice.py:621 |
-| `week_review` | src/tessellate/ai/composer_voice.py:689 |
+| `one_line` | src/tessellate/ai/composer_voice.py:825 |
+| `remarks` | src/tessellate/ai/composer_voice.py:585 |
+| `span_review` | src/tessellate/ai/composer_voice.py:711 |
+| `suggested_searches` | src/tessellate/ai/composer_voice.py:904 |
+| `title_for` | src/tessellate/ai/composer_voice.py:876 |
+| `today_line` | src/tessellate/ai/composer_voice.py:629 |
+| `week_review` | src/tessellate/ai/composer_voice.py:697 |
 
 ### src/tessellate/ai/composer_web.py (12)
 

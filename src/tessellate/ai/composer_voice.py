@@ -493,17 +493,11 @@ def _surface(word_stem: str, views: list[NoteView]) -> str | None:
     return forms.most_common(1)[0][0] if forms else None
 
 
-def _patterns(views: list[NoteView], today: date) -> list[dict]:
-    week = _this_week(views, today, PATTERN_DAYS)
-    if len(week) < PATTERN_NOTES:
-        return []
-    out: list[dict] = []
-    # A tag or category three notes share first: what the person filed them
-    # under is the pattern they already named.
+def _tag_pattern(week: list[NoteView], today: date) -> dict | None:
+    """A tag three notes share across weeks: what the person filed them under is the pattern they already named."""
     filed: dict[str, list[NoteView]] = {}
     for view in week:
-        labels = [str(t) for t in (view.note.get("tags") or [])]
-        for label in labels:
+        for label in (str(t) for t in (view.note.get("tags") or [])):
             filed.setdefault(label, []).append(view)
     for label, group in sorted(filed.items(), key=lambda kv: (-len(kv[1]), kv[0])):
         group = _across_weeks(group, today)
@@ -512,9 +506,28 @@ def _patterns(views: list[NoteView], today: date) -> list[dict]:
         v = _Voice({g.id: g for g in group}, today)
         v.m(_count_word(len(group)).capitalize()).t("v_pattern_tag_mid").filed(label, group[0].id).t("colon")
         v.names(group[:3]).t("stop")
-        out.append(v.done("pattern", word=label))
-        if len(out) >= 1:
-            break
+        return v.done("pattern", word=label)
+    return None
+
+
+def _word_pattern_group(week: list[NoteView], stem: str, today: date, taken: list[dict]) -> tuple[str, list[NoteView]] | None:
+    """The surface word and the notes that contain it as written, or None when it is everyday, repeated or thin."""
+    group = [view for view in week if stem in view.words]
+    word = _surface(stem, group)
+    if not word or word.lower() in _PLAIN or any(r.get("word") == word for r in taken):
+        return None
+    # Every named note must contain the word as written.
+    group = [g for g in group if re.search(rf"\b{re.escape(word)}\b", str(g.note.get("content") or ""), re.I)]
+    group = _across_weeks(group, today)
+    return (word, group) if len(group) >= PATTERN_NOTES else None
+
+
+def _patterns(views: list[NoteView], today: date) -> list[dict]:
+    week = _this_week(views, today, PATTERN_DAYS)
+    if len(week) < PATTERN_NOTES:
+        return []
+    first = _tag_pattern(week, today)
+    out: list[dict] = [first] if first else []
     # Then a word three notes share, that is not everyday.
     counts: Counter = Counter()
     for view in week:
@@ -522,15 +535,10 @@ def _patterns(views: list[NoteView], today: date) -> list[dict]:
     for stem, n in counts.most_common():
         if n < PATTERN_NOTES or len(out) >= 2:
             break
-        group = [view for view in week if stem in view.words]
-        word = _surface(stem, group)
-        if not word or word.lower() in _PLAIN or any(r.get("word") == word for r in out):
+        found = _word_pattern_group(week, stem, today, out)
+        if not found:
             continue
-        # Every named note must contain the word as written.
-        group = [g for g in group if re.search(rf"\b{re.escape(word)}\b", str(g.note.get("content") or ""), re.I)]
-        group = _across_weeks(group, today)
-        if len(group) < PATTERN_NOTES:
-            continue
+        word, group = found
         v = _Voice({g.id: g for g in group}, today)
         v.m(_count_word(len(group)).capitalize()).t("v_pattern_mid", "open_quote").word(word).t("close_quote", "colon")
         v.names(group[:3]).t("stop")
