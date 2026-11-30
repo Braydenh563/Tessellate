@@ -8,7 +8,9 @@
   const LAST = "diagram.lastShape";
   //: key -> what it adds. N (a Box) and G (a group) were there before; 1 to 9 are the Add menu's order.
   const KEYS = { 1: "rect", 2: "round", 3: "stadium", 4: "circle", 5: "diamond", 6: "hexagon", 7: "note", 8: "cylinder", 9: "parallelogram", n: "rect", g: "group" };
-  const ORDER = ["rect", "round", "stadium", "circle", "diamond", "hexagon", "note", "cylinder", "parallelogram", "group"];
+  //: Grouped as the Add library's Every block menu groups them (steps, decisions, start and end, notes and groups): a menu past five rows draws a separator (L-general-84). The keys are by shape, not by place, so the order is free.
+  const ORDER = ["rect", "round", "hexagon", "cylinder", "parallelogram", "diamond", "stadium", "circle", "note", "group"];
+  const FAMILY = { rect: "steps", round: "steps", hexagon: "steps", cylinder: "steps", parallelogram: "steps", diamond: "decisions", stadium: "ends", circle: "ends", note: "notes", group: "notes" };
   //: A short word for the Direction button; the full names stay on its tooltip and the live line.
   const WORD = { TD: "Down", LR: "Right", BT: "Up", RL: "Left" };
   diagramModel.keys = KEYS;
@@ -71,7 +73,7 @@
         return;
       }
       const r = caret.getBoundingClientRect();
-      const rows = ORDER.map((shape) => ({ label: nameOf(shape, h), keys: hintOf(shape), title: hints.get(nameOf(shape, h)) || "", run: () => add(shape) }));
+      const rows = ORDER.map((shape) => ({ label: nameOf(shape, h), group: FAMILY[shape], keys: hintOf(shape), title: hints.get(nameOf(shape, h)) || "", run: () => add(shape) }));
       const menu = openMenuAtPoint(rows, "Add to the diagram", r.right, r.bottom, caret);
       if (menu) {
         menu._escapedOpener = caret;

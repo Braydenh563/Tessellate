@@ -1531,6 +1531,8 @@
   display: inline-grid;
   place-items: center;
   inline-size: 1.25rem;
+  /* A connector's drawn line is 2px tall: the cell keeps an icon's height so the row's mark has a box of its own. */
+  min-block-size: 1rem;
 }
 
 .dgm-add-glyph > .dgm-group-icon {

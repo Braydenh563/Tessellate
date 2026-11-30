@@ -157,6 +157,8 @@
     const id = diagramOps.split(key)[1];
     return diagramOps.SHAPES.map((shape) => ({
       shape,
+      label: SHAPE_LABEL[shape],
+      group: diagramOps.FAMILY[shape],
       on: diagramOps.node(S.m, id).shape === shape,
       run: () => {
         diagramOps.node(S.m, id).shape = shape;
@@ -171,7 +173,10 @@
     row.type = "button";
     row.setAttribute("role", "menuitem");
     if (on) row.setAttribute("aria-current", "true");
-    row.append(shapeGlyph(shape), el("span", "menu-item-words", SHAPE_LABEL[shape]));
+    const cell = el("span", "dgm-menu-glyph swatch");
+
+    cell.append(shapeGlyph(shape));
+    row.append(cell, el("span", "menu-item-words", SHAPE_LABEL[shape]));
     if (on) {
       row.append(icon("ph-check dgm-shape-check"));
     }
@@ -195,8 +200,7 @@
       select(S, key);
       const r = button.getBoundingClientRect();
       const items = shapeItems(S, key);
-      openMenuAtPoint(items.map((item) => ({ label: SHAPE_LABEL[item.shape], run: item.run })), `Shape of ${text}`, r.left, r.bottom, button);
-      //: Plain rows, each swapped for the drawn one.
+      openMenuAtPoint(items, `Shape of ${text}`, r.right, r.bottom, button);
       const menu = document.querySelector(".action-menu:not(.hidden):not(.submenu)");
       menu?.querySelectorAll(":scope > .menu-item").forEach((row, i) => row.replaceWith(shapeRow(items[i])));
       menu?.querySelector(".menu-item")?.focus({ preventScroll: true });
@@ -204,7 +208,7 @@
     return button;
   }
 
-  //: A row is rebuilt only when its `sig` changed.
+  //: A row is rebuilt only when its sig changed.
   function buildBlock(S, item, base, edgesFrom, fresh) {
     //: The flow depth (diagram-outline.js) is the level.
     const level = base + (item.depth || 0);
@@ -519,18 +523,18 @@
   async function suggestMenu(S, button) {
     if (!(await ensureModule("diagramSuggest"))) return say(S, "The suggestions did not load.");
     const r = button.getBoundingClientRect();
-    openMenuAtPoint(diagramModel.suggest.items(S, helpers), "Suggest a diagram", r.left, r.bottom, button);
+    openMenuAtPoint(diagramModel.suggest.items(S, helpers), "Suggest a diagram", r.right, r.bottom, button);
   }
 
   // --- building the pane ----------------------------------------------------------
-  //: The ... menu (1546 D7): what the host adds (`io.menu`, the dialog's Turn into shapes), then the
-  //: exports. They run from diagram-embed.js, fetched on the first press.
+  //: The ... menu (1546 D7): the host's rows (`io.menu`), then the exports (diagram-embed.js, on the first press).
   function more(S) {
     const rows = [["ph:file-svg Save as SVG", "svg"], ["ph:file-png Save as PNG", "png"], ["ph:image Copy as picture", "picture"], ["ph:copy Copy as Mermaid", "mermaid"], ["ph:code Copy as SVG", "svgtext"]];
-    //: Suggest folds in here on a phone; at 480 px or less Direction, Redo and Ask too (diagram-kindbar.js, L-documents-7).
+    //: Phone folds: Suggest; at 480 px or less Direction, Redo, Ask (diagram-kindbar.js).
     const { rows: fold, key } = diagramModel.kindbar.fold(S, DIRS, suggestMenu);
     const mine = S.io.menu || [];
-    const menu = kebabMenu([...mine, ...fold, makeMenuItem("ph:keyboard Keyboard shortcuts", "", () => styleDo(S, "shortcuts")), ...rows.map(([label, how]) => makeMenuItem(label, "", () => ensureModule("diagramEmbed").then((ok) => ok && diagramModel.embed.out(how, S.source, S.io.name))))], "More for this diagram");
+    const to = (group, row) => ({ group, ...row });
+    const menu = kebabMenu([...mine, ...fold, to("help", makeMenuItem("ph:keyboard Keyboard shortcuts", "", () => styleDo(S, "shortcuts"))), ...rows.map(([label, how]) => to("export", makeMenuItem(label, "", () => ensureModule("diagramEmbed").then((ok) => ok && diagramModel.embed.out(how, S.source, S.io.name)))))], "More for this diagram");
     menu.classList.add("dgm-more");
     menu.dataset.rows = key;
     return menu;
