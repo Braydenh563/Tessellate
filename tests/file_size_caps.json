@@ -153,7 +153,7 @@
  "src/tessellate/api/routes_library.py": 994,
  "src/tessellate/api/routes_models.py": 1485,
  "src/tessellate/api/routes_reminders.py": 887,
- "src/tessellate/api/routes_settings.py": 2399,
+ "src/tessellate/api/routes_settings.py": 1730,
  "src/tessellate/api/routes_settings_transfer.py": 883,
  "src/tessellate/api/routes_tasks.py": 1190,
  "src/tessellate/api/routes_timeline.py": 908,
