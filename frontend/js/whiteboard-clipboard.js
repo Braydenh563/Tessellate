@@ -604,6 +604,8 @@
   }
 
   function wbStampMenuRoles(menu) {
+    //: The View menu's two columns are layout only, so a `role="menu"` owns its groups through them.
+    for (const col of menu.querySelectorAll(".wb-menu-col")) col.setAttribute("role", "none");
     for (const section of menu.querySelectorAll(".wb-menu-section")) {
       section.setAttribute("role", "group");
     }

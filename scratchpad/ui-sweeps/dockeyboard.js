@@ -41,6 +41,10 @@ const DOC = ["# A page to type on", "", "The first line of text, which is the on
     isMobile: true,
   });
   page.on("pageerror", (e) => console.log("PAGEERROR", e.message));
+  //: The Chat page is built the first time it opens (a lazy surface), and `.chat-dock` is one of the
+  //: three things under test, so it is visited before the documents tab, as a person's day would.
+  await page.evaluate(() => switchTab("chat"));
+  await page.waitForTimeout(1500);
   await page.evaluate(() => switchTab("documents"));
   await page.waitForTimeout(2400);
   await page.evaluate(async (text) => {
