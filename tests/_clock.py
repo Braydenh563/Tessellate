@@ -15,7 +15,7 @@ import sys
 from collections.abc import Callable
 from datetime import datetime, timezone
 
-from tessellate.core import clock, config, database
+from tessellate.core import clock, config, database, database_base
 
 #: The suite's fixed instant: a Saturday at noon UTC, the day `conftest.SUITE_DAY`
 #: and `_frozen_clock.FIXED_NOW` use. A test that builds data relative to "now"
@@ -34,6 +34,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.ai.composer", "user_now"),
     ("tessellate.ai.entities", "utcnow"),
     ("tessellate.ai.facts", "utcnow"),
+    ("tessellate.core.database", "utcnow"),
     ("tessellate.ai.learned_audit_run", "utcnow"),
     ("tessellate.ai.notebook_stats", "utcnow"),
     ("tessellate.ai.questions", "utcnow"),
@@ -139,6 +140,7 @@ def pin_clock(monkeypatch, now: datetime | Callable[[], datetime]) -> None:  # n
 
     monkeypatch.setattr(config, "user_now", user)
     monkeypatch.setattr(database, "utcnow", utc)
+    monkeypatch.setattr(database_base, "utcnow", utc)  # `stamp` lives here and reads it by name
     monkeypatch.setattr(clock, "today", lambda: moment().date())
     # Every holder, the tests' own too: a test that imported `utcnow` by name
     # and calls it reads the pinned clock like the app does.
