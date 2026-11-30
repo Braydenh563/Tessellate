@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Notes: the sidebar is wired when its page is built, so on a phone its sheet has a closer and on any screen a resize handle before the Chat tab has been opened (phonesidebar sweep).
 - CI: a "UI flows" workflow runs deepflows.js and the 39 stable sweeps on main and on changes to the flows (L-general-20); the 31 others wait on L-general-80.
 - Companion: the ten layouts a second at idle are traced to the lower-body morph's 100 ms tick, which runs on mains power by the Motion at rest setting; no change (L-general-61).
 - Licences: the misspelling table is confirmed as Wikipedia's list (4,048 entries) and kept in its own CC BY-SA 4.0 file, credited in THIRD_PARTY (L-general-25).

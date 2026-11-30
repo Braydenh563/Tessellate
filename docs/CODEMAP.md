@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9321, frontend ids 2892, CSS sections 532, backend routes 786, backend modules 12455, test files 3377, tests 25499, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9321, frontend ids 2892, CSS sections 532, backend routes 786, backend modules 12455, test files 3378, tests 25500, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9321)
 
@@ -32052,7 +32052,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25499)
+## Tests (25500)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34204,6 +34204,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_notes_select_tick.py | 3 |
 | tests/test_notes_sidebar_find_l592.py | 2 |
 | tests/test_notes_sidebar_owed_l499.py | 2 |
+| tests/test_notes_sidebar_wired.py | 1 |
 | tests/test_notes_spy_after_frame_1111.py | 1 |
 | tests/test_notes_token_scoped_603.py | 7 |
 | tests/test_notesui_1103.py | 4 |
