@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9251, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11742, test files 3193, tests 24569, plan headings 694, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9251, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11742, test files 3193, tests 24570, plan headings 694, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9251)
 
@@ -2786,9 +2786,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `categoryColourName` | frontend/js/categories-panel.js:936 |
+| `categoryColourName` | frontend/js/categories-panel.js:937 |
 | `chooseCategorySheet` | frontend/js/categories-panel.js:579 |
-| `chooseNoteCategory` | frontend/js/categories-panel.js:852 |
+| `chooseNoteCategory` | frontend/js/categories-panel.js:853 |
 | `colourCategoriesFromPanel` | frontend/js/categories-panel.js:469 |
 | `createCategoryFromPanel` | frontend/js/categories-panel.js:552 |
 | `deleteCategoriesFromPanel` | frontend/js/categories-panel.js:430 |
@@ -2796,25 +2796,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `drawCategoryTidy` | frontend/js/categories-panel.js:278 |
 | `drawManageCategoryFooter` | frontend/js/categories-panel.js:399 |
 | `drawManageCategoryRows` | frontend/js/categories-panel.js:174 |
-| `dropEmptyCategory` | frontend/js/categories-panel.js:919 |
-| `foldSide` | frontend/js/categories-panel.js:1145 |
+| `dropEmptyCategory` | frontend/js/categories-panel.js:920 |
+| `foldSide` | frontend/js/categories-panel.js:1146 |
 | `manageCatHead` | frontend/js/categories-panel.js:148 |
 | `mergeCategoriesFromPanel` | frontend/js/categories-panel.js:517 |
 | `mergeCategoryFromPanel` | frontend/js/categories-panel.js:612 |
-| `moveNotesToCategory` | frontend/js/categories-panel.js:893 |
-| `offerCategoryUndo` | frontend/js/categories-panel.js:1033 |
+| `moveNotesToCategory` | frontend/js/categories-panel.js:894 |
+| `offerCategoryUndo` | frontend/js/categories-panel.js:1034 |
 | `openManageCategories` | frontend/js/categories-panel.js:22 |
-| `pickCategoryColour` | frontend/js/categories-panel.js:993 |
-| `refreshAfterCategoryChange` | frontend/js/categories-panel.js:1043 |
+| `pickCategoryColour` | frontend/js/categories-panel.js:994 |
+| `refreshAfterCategoryChange` | frontend/js/categories-panel.js:1044 |
 | `renameCategory` | frontend/js/categories-panel.js:782 |
 | `restoreCategoryMoves` | frontend/js/categories-panel.js:830 |
-| `saveCategoryColour` | frontend/js/categories-panel.js:985 |
+| `saveCategoryColour` | frontend/js/categories-panel.js:986 |
 | `showCategoryNotes` | frontend/js/categories-panel.js:340 |
-| `sidebarEmptyRows` | frontend/js/categories-panel.js:1103 |
-| `sidebarFoldSet` | frontend/js/categories-panel.js:1068 |
-| `sidebarFoldsWire` | frontend/js/categories-panel.js:1081 |
+| `sidebarEmptyRows` | frontend/js/categories-panel.js:1104 |
+| `sidebarFoldSet` | frontend/js/categories-panel.js:1069 |
+| `sidebarFoldsWire` | frontend/js/categories-panel.js:1082 |
 | `splitCategoryFromPanel` | frontend/js/categories-panel.js:658 |
-| `swatchPicker` | frontend/js/categories-panel.js:938 |
+| `swatchPicker` | frontend/js/categories-panel.js:939 |
 | `wireManageCategoryKeys` | frontend/js/categories-panel.js:361 |
 
 ### frontend/js/chat-docs.js (3)
@@ -10432,57 +10432,57 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `mapPaletteCommands` | frontend/js/whiteboard-map.js:3428 |
+| `mapPaletteCommands` | frontend/js/whiteboard-map.js:3439 |
 | `wbBuildMapNode` | frontend/js/whiteboard-map.js:1517 |
-| `wbClearMapNodeSizeCache` | frontend/js/whiteboard-map.js:2745 |
-| `wbCloseMapLinkRadial` | frontend/js/whiteboard-map.js:5253 |
-| `wbColourChannels` | frontend/js/whiteboard-map.js:1686 |
-| `wbCoreInkFor` | frontend/js/whiteboard-map.js:1728 |
+| `wbClearMapNodeSizeCache` | frontend/js/whiteboard-map.js:2756 |
+| `wbCloseMapLinkRadial` | frontend/js/whiteboard-map.js:5264 |
+| `wbColourChannels` | frontend/js/whiteboard-map.js:1697 |
+| `wbCoreInkFor` | frontend/js/whiteboard-map.js:1739 |
 | `wbDismissMapTemplates` | frontend/js/whiteboard-map.js:1180 |
-| `wbForgetMapNodeSize` | frontend/js/whiteboard-map.js:2799 |
-| `wbIndexMapNodeElements` | frontend/js/whiteboard-map.js:2765 |
+| `wbForgetMapNodeSize` | frontend/js/whiteboard-map.js:2810 |
+| `wbIndexMapNodeElements` | frontend/js/whiteboard-map.js:2776 |
 | `wbInfoDialog` | frontend/js/whiteboard-map.js:1048 |
 | `wbIsMap` | frontend/js/whiteboard-map.js:121 |
-| `wbMapAccentInk` | frontend/js/whiteboard-map.js:1717 |
-| `wbMapAddChosenBranches` | frontend/js/whiteboard-map.js:6775 |
-| `wbMapAddSibling` | frontend/js/whiteboard-map.js:3532 |
-| `wbMapAskStructureWords` | frontend/js/whiteboard-map.js:5706 |
-| `wbMapBesideParent` | frontend/js/whiteboard-map.js:2817 |
-| `wbMapBraceGeometry` | frontend/js/whiteboard-map.js:5574 |
-| `wbMapBranchBox` | frontend/js/whiteboard-map.js:5532 |
-| `wbMapBranchDragOrigin` | frontend/js/whiteboard-map.js:2002 |
-| `wbMapBranchPicker` | frontend/js/whiteboard-map.js:6693 |
+| `wbMapAccentInk` | frontend/js/whiteboard-map.js:1728 |
+| `wbMapAddChosenBranches` | frontend/js/whiteboard-map.js:6786 |
+| `wbMapAddSibling` | frontend/js/whiteboard-map.js:3543 |
+| `wbMapAskStructureWords` | frontend/js/whiteboard-map.js:5717 |
+| `wbMapBesideParent` | frontend/js/whiteboard-map.js:2828 |
+| `wbMapBraceGeometry` | frontend/js/whiteboard-map.js:5585 |
+| `wbMapBranchBox` | frontend/js/whiteboard-map.js:5543 |
+| `wbMapBranchDragOrigin` | frontend/js/whiteboard-map.js:2013 |
+| `wbMapBranchPicker` | frontend/js/whiteboard-map.js:6704 |
 | `wbMapBySiblingOrder` | frontend/js/whiteboard-map.js:1253 |
-| `wbMapCatchTypeahead` | frontend/js/whiteboard-map.js:3179 |
-| `wbMapClearDropTarget` | frontend/js/whiteboard-map.js:2379 |
+| `wbMapCatchTypeahead` | frontend/js/whiteboard-map.js:3190 |
+| `wbMapClearDropTarget` | frontend/js/whiteboard-map.js:2390 |
 | `wbMapClearFocus` | frontend/js/whiteboard-map.js:537 |
-| `wbMapClearLinkCue` | frontend/js/whiteboard-map.js:2629 |
-| `wbMapCloudD` | frontend/js/whiteboard-map.js:5555 |
+| `wbMapClearLinkCue` | frontend/js/whiteboard-map.js:2640 |
+| `wbMapCloudD` | frontend/js/whiteboard-map.js:5566 |
 | `wbMapColors` | frontend/js/whiteboard-map.js:1304 |
-| `wbMapColumnPositions` | frontend/js/whiteboard-map.js:4168 |
+| `wbMapColumnPositions` | frontend/js/whiteboard-map.js:4179 |
 | `wbMapConcealed` | frontend/js/whiteboard-map.js:517 |
-| `wbMapCopyBranchOutline` | frontend/js/whiteboard-map.js:3340 |
-| `wbMapCreateNode` | frontend/js/whiteboard-map.js:3124 |
-| `wbMapCrossLinkInfo` | frontend/js/whiteboard-map.js:5267 |
-| `wbMapCrossLinkLook` | frontend/js/whiteboard-map.js:4759 |
-| `wbMapCrossLinkType` | frontend/js/whiteboard-map.js:4851 |
-| `wbMapDeleteEmptiesMap` | frontend/js/whiteboard-map.js:3822 |
-| `wbMapDeleteSubtree` | frontend/js/whiteboard-map.js:3845 |
-| `wbMapDropAmongSiblings` | frontend/js/whiteboard-map.js:2348 |
-| `wbMapDropTargetAt` | frontend/js/whiteboard-map.js:2261 |
-| `wbMapDueWords` | frontend/js/whiteboard-map.js:6564 |
-| `wbMapEdgeApply` | frontend/js/whiteboard-map.js:2888 |
-| `wbMapEdgePlusButton` | frontend/js/whiteboard-map.js:3048 |
-| `wbMapEdgePlusPoint` | frontend/js/whiteboard-map.js:2956 |
-| `wbMapEdgeShown` | frontend/js/whiteboard-map.js:5286 |
-| `wbMapEdgeStyle` | frontend/js/whiteboard-map.js:4164 |
-| `wbMapEditCallout` | frontend/js/whiteboard-map.js:5138 |
-| `wbMapEditCaption` | frontend/js/whiteboard-map.js:3800 |
-| `wbMapEditLabels` | frontend/js/whiteboard-map.js:5126 |
-| `wbMapEditNode` | frontend/js/whiteboard-map.js:3750 |
-| `wbMapEndStudy` | frontend/js/whiteboard-map.js:6128 |
-| `wbMapExpandFromNote` | frontend/js/whiteboard-map.js:6659 |
-| `wbMapExportBranch` | frontend/js/whiteboard-map.js:3368 |
+| `wbMapCopyBranchOutline` | frontend/js/whiteboard-map.js:3351 |
+| `wbMapCreateNode` | frontend/js/whiteboard-map.js:3135 |
+| `wbMapCrossLinkInfo` | frontend/js/whiteboard-map.js:5278 |
+| `wbMapCrossLinkLook` | frontend/js/whiteboard-map.js:4770 |
+| `wbMapCrossLinkType` | frontend/js/whiteboard-map.js:4862 |
+| `wbMapDeleteEmptiesMap` | frontend/js/whiteboard-map.js:3833 |
+| `wbMapDeleteSubtree` | frontend/js/whiteboard-map.js:3856 |
+| `wbMapDropAmongSiblings` | frontend/js/whiteboard-map.js:2359 |
+| `wbMapDropTargetAt` | frontend/js/whiteboard-map.js:2272 |
+| `wbMapDueWords` | frontend/js/whiteboard-map.js:6575 |
+| `wbMapEdgeApply` | frontend/js/whiteboard-map.js:2899 |
+| `wbMapEdgePlusButton` | frontend/js/whiteboard-map.js:3059 |
+| `wbMapEdgePlusPoint` | frontend/js/whiteboard-map.js:2967 |
+| `wbMapEdgeShown` | frontend/js/whiteboard-map.js:5297 |
+| `wbMapEdgeStyle` | frontend/js/whiteboard-map.js:4175 |
+| `wbMapEditCallout` | frontend/js/whiteboard-map.js:5149 |
+| `wbMapEditCaption` | frontend/js/whiteboard-map.js:3811 |
+| `wbMapEditLabels` | frontend/js/whiteboard-map.js:5137 |
+| `wbMapEditNode` | frontend/js/whiteboard-map.js:3761 |
+| `wbMapEndStudy` | frontend/js/whiteboard-map.js:6139 |
+| `wbMapExpandFromNote` | frontend/js/whiteboard-map.js:6670 |
+| `wbMapExportBranch` | frontend/js/whiteboard-map.js:3379 |
 | `wbMapFills` | frontend/js/whiteboard-map.js:1369 |
 | `wbMapFocusHidden` | frontend/js/whiteboard-map.js:471 |
 | `wbMapGapBreadth` | frontend/js/whiteboard-map.js:99 |
@@ -10490,76 +10490,76 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapHidden` | frontend/js/whiteboard-map.js:1393 |
 | `wbMapIndex` | frontend/js/whiteboard-map.js:1199 |
 | `wbMapInlineText` | frontend/js/whiteboard-map.js:1436 |
-| `wbMapInsertParent` | frontend/js/whiteboard-map.js:3606 |
-| `wbMapIsNoteTopic` | frontend/js/whiteboard-map.js:6651 |
-| `wbMapJoinByLink` | frontend/js/whiteboard-map.js:2556 |
-| `wbMapJoinPlan` | frontend/js/whiteboard-map.js:2570 |
+| `wbMapInsertParent` | frontend/js/whiteboard-map.js:3617 |
+| `wbMapIsNoteTopic` | frontend/js/whiteboard-map.js:6662 |
+| `wbMapJoinByLink` | frontend/js/whiteboard-map.js:2567 |
+| `wbMapJoinPlan` | frontend/js/whiteboard-map.js:2581 |
 | `wbMapKeyBetween` | frontend/js/whiteboard-map.js:1266 |
 | `wbMapLabel` | frontend/js/whiteboard-map.js:1408 |
-| `wbMapLabelEdge` | frontend/js/whiteboard-map.js:5162 |
+| `wbMapLabelEdge` | frontend/js/whiteboard-map.js:5173 |
 | `wbMapLayout` | frontend/js/whiteboard-map.js:125 |
-| `wbMapLayoutPositions` | frontend/js/whiteboard-map.js:4391 |
+| `wbMapLayoutPositions` | frontend/js/whiteboard-map.js:4402 |
 | `wbMapLaysOut` | frontend/js/whiteboard-map.js:131 |
 | `wbMapLevelLook` | frontend/js/whiteboard-map.js:443 |
 | `wbMapLevelLooks` | frontend/js/whiteboard-map.js:429 |
 | `wbMapLevelOf` | frontend/js/whiteboard-map.js:425 |
 | `wbMapLevels` | frontend/js/whiteboard-map.js:409 |
-| `wbMapLinkCue` | frontend/js/whiteboard-map.js:2608 |
+| `wbMapLinkCue` | frontend/js/whiteboard-map.js:2619 |
 | `wbMapLiveDatum` | frontend/js/whiteboard-map.js:1503 |
 | `wbMapMarkBranchLayouts` | frontend/js/whiteboard-map.js:1228 |
-| `wbMapMarkerParts` | frontend/js/whiteboard-map.js:6545 |
-| `wbMapMarkerWords` | frontend/js/whiteboard-map.js:6585 |
-| `wbMapMoveUnder` | frontend/js/whiteboard-map.js:3562 |
-| `wbMapNavigate` | frontend/js/whiteboard-map.js:3654 |
-| `wbMapNodeSize` | frontend/js/whiteboard-map.js:2704 |
-| `wbMapNumberOf` | frontend/js/whiteboard-map.js:1917 |
-| `wbMapNumbers` | frontend/js/whiteboard-map.js:1895 |
-| `wbMapOpenNote` | frontend/js/whiteboard-map.js:1933 |
-| `wbMapOpenReference` | frontend/js/whiteboard-map.js:2639 |
+| `wbMapMarkerParts` | frontend/js/whiteboard-map.js:6556 |
+| `wbMapMarkerWords` | frontend/js/whiteboard-map.js:6596 |
+| `wbMapMoveUnder` | frontend/js/whiteboard-map.js:3573 |
+| `wbMapNavigate` | frontend/js/whiteboard-map.js:3665 |
+| `wbMapNodeSize` | frontend/js/whiteboard-map.js:2715 |
+| `wbMapNumberOf` | frontend/js/whiteboard-map.js:1928 |
+| `wbMapNumbers` | frontend/js/whiteboard-map.js:1906 |
+| `wbMapOpenNote` | frontend/js/whiteboard-map.js:1944 |
+| `wbMapOpenReference` | frontend/js/whiteboard-map.js:2650 |
 | `wbMapOrderKey` | frontend/js/whiteboard-map.js:1248 |
-| `wbMapPaintExtras` | frontend/js/whiteboard-map.js:5073 |
-| `wbMapPaintMarkers` | frontend/js/whiteboard-map.js:6602 |
-| `wbMapPasteText` | frontend/js/whiteboard-map.js:3257 |
-| `wbMapPinOnDrag` | frontend/js/whiteboard-map.js:5509 |
-| `wbMapPlaceAsChild` | frontend/js/whiteboard-map.js:2510 |
-| `wbMapPresentSteps` | frontend/js/whiteboard-map.js:5738 |
-| `wbMapRadialNode` | frontend/js/whiteboard-map.js:4987 |
-| `wbMapRefuseLastTopic` | frontend/js/whiteboard-map.js:3829 |
-| `wbMapResetToBranch` | frontend/js/whiteboard-map.js:5190 |
-| `wbMapResetTopicSize` | frontend/js/whiteboard-map.js:3513 |
-| `wbMapRestoreRows` | frontend/js/whiteboard-map.js:3919 |
-| `wbMapRevealTopic` | frontend/js/whiteboard-map.js:3697 |
-| `wbMapSetBranchLayout` | frontend/js/whiteboard-map.js:5485 |
-| `wbMapSetExtra` | frontend/js/whiteboard-map.js:5149 |
+| `wbMapPaintExtras` | frontend/js/whiteboard-map.js:5084 |
+| `wbMapPaintMarkers` | frontend/js/whiteboard-map.js:6613 |
+| `wbMapPasteText` | frontend/js/whiteboard-map.js:3268 |
+| `wbMapPinOnDrag` | frontend/js/whiteboard-map.js:5520 |
+| `wbMapPlaceAsChild` | frontend/js/whiteboard-map.js:2521 |
+| `wbMapPresentSteps` | frontend/js/whiteboard-map.js:5749 |
+| `wbMapRadialNode` | frontend/js/whiteboard-map.js:4998 |
+| `wbMapRefuseLastTopic` | frontend/js/whiteboard-map.js:3840 |
+| `wbMapResetToBranch` | frontend/js/whiteboard-map.js:5201 |
+| `wbMapResetTopicSize` | frontend/js/whiteboard-map.js:3524 |
+| `wbMapRestoreRows` | frontend/js/whiteboard-map.js:3930 |
+| `wbMapRevealTopic` | frontend/js/whiteboard-map.js:3708 |
+| `wbMapSetBranchLayout` | frontend/js/whiteboard-map.js:5496 |
+| `wbMapSetExtra` | frontend/js/whiteboard-map.js:5160 |
 | `wbMapSetFocus` | frontend/js/whiteboard-map.js:529 |
 | `wbMapSetLevelField` | frontend/js/whiteboard-map.js:913 |
-| `wbMapSetLinkStyle` | frontend/js/whiteboard-map.js:5471 |
-| `wbMapSetStructure` | frontend/js/whiteboard-map.js:5697 |
-| `wbMapShowDropTarget` | frontend/js/whiteboard-map.js:2371 |
-| `wbMapShowSlotCue` | frontend/js/whiteboard-map.js:2329 |
-| `wbMapSiblingSlotAt` | frontend/js/whiteboard-map.js:2290 |
+| `wbMapSetLinkStyle` | frontend/js/whiteboard-map.js:5482 |
+| `wbMapSetStructure` | frontend/js/whiteboard-map.js:5708 |
+| `wbMapShowDropTarget` | frontend/js/whiteboard-map.js:2382 |
+| `wbMapShowSlotCue` | frontend/js/whiteboard-map.js:2340 |
+| `wbMapSiblingSlotAt` | frontend/js/whiteboard-map.js:2301 |
 | `wbMapSiblingsOf` | frontend/js/whiteboard-map.js:1258 |
 | `wbMapSpacing` | frontend/js/whiteboard-map.js:96 |
-| `wbMapStampPatch` | frontend/js/whiteboard-map.js:5034 |
-| `wbMapStampSet` | frontend/js/whiteboard-map.js:5065 |
-| `wbMapStartStudy` | frontend/js/whiteboard-map.js:6069 |
+| `wbMapStampPatch` | frontend/js/whiteboard-map.js:5045 |
+| `wbMapStampSet` | frontend/js/whiteboard-map.js:5076 |
+| `wbMapStartStudy` | frontend/js/whiteboard-map.js:6080 |
 | `wbMapStats` | frontend/js/whiteboard-map.js:585 |
 | `wbMapStatsList` | frontend/js/whiteboard-map.js:988 |
 | `wbMapStepFocus` | frontend/js/whiteboard-map.js:544 |
-| `wbMapStructureGroup` | frontend/js/whiteboard-map.js:5598 |
-| `wbMapStructureText` | frontend/js/whiteboard-map.js:5609 |
-| `wbMapStructuredPositions` | frontend/js/whiteboard-map.js:4322 |
-| `wbMapStudyMark` | frontend/js/whiteboard-map.js:6109 |
-| `wbMapStudyQuestions` | frontend/js/whiteboard-map.js:5983 |
-| `wbMapStudyShow` | frontend/js/whiteboard-map.js:6098 |
-| `wbMapStudyShown` | frontend/js/whiteboard-map.js:6064 |
-| `wbMapStudySteps` | frontend/js/whiteboard-map.js:6043 |
-| `wbMapStudySyncBar` | frontend/js/whiteboard-map.js:6090 |
-| `wbMapStudyTally` | frontend/js/whiteboard-map.js:6034 |
+| `wbMapStructureGroup` | frontend/js/whiteboard-map.js:5609 |
+| `wbMapStructureText` | frontend/js/whiteboard-map.js:5620 |
+| `wbMapStructuredPositions` | frontend/js/whiteboard-map.js:4333 |
+| `wbMapStudyMark` | frontend/js/whiteboard-map.js:6120 |
+| `wbMapStudyQuestions` | frontend/js/whiteboard-map.js:5994 |
+| `wbMapStudyShow` | frontend/js/whiteboard-map.js:6109 |
+| `wbMapStudyShown` | frontend/js/whiteboard-map.js:6075 |
+| `wbMapStudySteps` | frontend/js/whiteboard-map.js:6054 |
+| `wbMapStudySyncBar` | frontend/js/whiteboard-map.js:6101 |
+| `wbMapStudyTally` | frontend/js/whiteboard-map.js:6045 |
 | `wbMapSubtree` | frontend/js/whiteboard-map.js:1275 |
-| `wbMapSummarise` | frontend/js/whiteboard-map.js:5716 |
-| `wbMapSummaryRun` | frontend/js/whiteboard-map.js:5546 |
-| `wbMapTaskTally` | frontend/js/whiteboard-map.js:1857 |
+| `wbMapSummarise` | frontend/js/whiteboard-map.js:5727 |
+| `wbMapSummaryRun` | frontend/js/whiteboard-map.js:5557 |
+| `wbMapTaskTally` | frontend/js/whiteboard-map.js:1868 |
 | `wbMapTemplatesDismissedKey` | frontend/js/whiteboard-map.js:1118 |
 | `wbMapTheme` | frontend/js/whiteboard-map.js:148 |
 | `wbMapThemeCheck` | frontend/js/whiteboard-map.js:953 |
@@ -10569,67 +10569,67 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapThemeMapRows` | frontend/js/whiteboard-map.js:833 |
 | `wbMapThemeSelect` | frontend/js/whiteboard-map.js:923 |
 | `wbMapThemedData` | frontend/js/whiteboard-map.js:166 |
-| `wbMapTidyBranch` | frontend/js/whiteboard-map.js:4664 |
-| `wbMapTidyBranchScope` | frontend/js/whiteboard-map.js:4672 |
-| `wbMapTidyFresh` | frontend/js/whiteboard-map.js:4647 |
-| `wbMapTidyPositions` | frontend/js/whiteboard-map.js:4308 |
-| `wbMapTopicStyle` | frontend/js/whiteboard-map.js:5218 |
-| `wbMapTransplant` | frontend/js/whiteboard-map.js:2407 |
-| `wbMapTreeMarkdown` | frontend/js/whiteboard-map.js:3307 |
-| `wbMapTypeaheadLive` | frontend/js/whiteboard-map.js:3162 |
-| `wbMapWriteDocument` | frontend/js/whiteboard-map.js:3383 |
-| `wbOpenMapRadial` | frontend/js/whiteboard-map.js:4928 |
-| `wbOutlineAddAfter` | frontend/js/whiteboard-map.js:6410 |
-| `wbOutlineAfterSurface` | frontend/js/whiteboard-map.js:6177 |
-| `wbOutlineCommit` | frontend/js/whiteboard-map.js:6350 |
-| `wbOutlineEdit` | frontend/js/whiteboard-map.js:6255 |
-| `wbOutlineEditing` | frontend/js/whiteboard-map.js:6249 |
-| `wbOutlineFocus` | frontend/js/whiteboard-map.js:6329 |
-| `wbOutlineFocusSelected` | frontend/js/whiteboard-map.js:6183 |
-| `wbOutlineIndent` | frontend/js/whiteboard-map.js:6369 |
-| `wbOutlineMirror` | frontend/js/whiteboard-map.js:6343 |
-| `wbOutlineOutdent` | frontend/js/whiteboard-map.js:6390 |
-| `wbOutlineRemoveEmpty` | frontend/js/whiteboard-map.js:6428 |
-| `wbOutlineRowEl` | frontend/js/whiteboard-map.js:6200 |
-| `wbOutlineRowOf` | frontend/js/whiteboard-map.js:6322 |
-| `wbOutlineRowsNow` | frontend/js/whiteboard-map.js:6189 |
-| `wbOutlineShowing` | frontend/js/whiteboard-map.js:6158 |
-| `wbOutlineStep` | frontend/js/whiteboard-map.js:6444 |
-| `wbOutlineStopEdit` | frontend/js/whiteboard-map.js:6266 |
-| `wbOutlineSwitchShows` | frontend/js/whiteboard-map.js:6164 |
-| `wbOutlineSync` | frontend/js/whiteboard-map.js:6281 |
-| `wbOutlineTakeNewTopic` | frontend/js/whiteboard-map.js:6422 |
-| `wbOutlineToggle` | frontend/js/whiteboard-map.js:6169 |
-| `wbPaintMapNode` | frontend/js/whiteboard-map.js:1749 |
-| `wbPathEnds` | frontend/js/whiteboard-map.js:4842 |
-| `wbReadableInk` | frontend/js/whiteboard-map.js:1738 |
+| `wbMapTidyBranch` | frontend/js/whiteboard-map.js:4675 |
+| `wbMapTidyBranchScope` | frontend/js/whiteboard-map.js:4683 |
+| `wbMapTidyFresh` | frontend/js/whiteboard-map.js:4658 |
+| `wbMapTidyPositions` | frontend/js/whiteboard-map.js:4319 |
+| `wbMapTopicStyle` | frontend/js/whiteboard-map.js:5229 |
+| `wbMapTransplant` | frontend/js/whiteboard-map.js:2418 |
+| `wbMapTreeMarkdown` | frontend/js/whiteboard-map.js:3318 |
+| `wbMapTypeaheadLive` | frontend/js/whiteboard-map.js:3173 |
+| `wbMapWriteDocument` | frontend/js/whiteboard-map.js:3394 |
+| `wbOpenMapRadial` | frontend/js/whiteboard-map.js:4939 |
+| `wbOutlineAddAfter` | frontend/js/whiteboard-map.js:6421 |
+| `wbOutlineAfterSurface` | frontend/js/whiteboard-map.js:6188 |
+| `wbOutlineCommit` | frontend/js/whiteboard-map.js:6361 |
+| `wbOutlineEdit` | frontend/js/whiteboard-map.js:6266 |
+| `wbOutlineEditing` | frontend/js/whiteboard-map.js:6260 |
+| `wbOutlineFocus` | frontend/js/whiteboard-map.js:6340 |
+| `wbOutlineFocusSelected` | frontend/js/whiteboard-map.js:6194 |
+| `wbOutlineIndent` | frontend/js/whiteboard-map.js:6380 |
+| `wbOutlineMirror` | frontend/js/whiteboard-map.js:6354 |
+| `wbOutlineOutdent` | frontend/js/whiteboard-map.js:6401 |
+| `wbOutlineRemoveEmpty` | frontend/js/whiteboard-map.js:6439 |
+| `wbOutlineRowEl` | frontend/js/whiteboard-map.js:6211 |
+| `wbOutlineRowOf` | frontend/js/whiteboard-map.js:6333 |
+| `wbOutlineRowsNow` | frontend/js/whiteboard-map.js:6200 |
+| `wbOutlineShowing` | frontend/js/whiteboard-map.js:6169 |
+| `wbOutlineStep` | frontend/js/whiteboard-map.js:6455 |
+| `wbOutlineStopEdit` | frontend/js/whiteboard-map.js:6277 |
+| `wbOutlineSwitchShows` | frontend/js/whiteboard-map.js:6175 |
+| `wbOutlineSync` | frontend/js/whiteboard-map.js:6292 |
+| `wbOutlineTakeNewTopic` | frontend/js/whiteboard-map.js:6433 |
+| `wbOutlineToggle` | frontend/js/whiteboard-map.js:6180 |
+| `wbPaintMapNode` | frontend/js/whiteboard-map.js:1760 |
+| `wbPathEnds` | frontend/js/whiteboard-map.js:4853 |
+| `wbReadableInk` | frontend/js/whiteboard-map.js:1749 |
 | `wbRecorded` | frontend/js/whiteboard-map.js:35 |
 | `wbRecordedDepth` | frontend/js/whiteboard-map.js:40 |
-| `wbRectEscapes` | frontend/js/whiteboard-map.js:3688 |
-| `wbRelativeLuminance` | frontend/js/whiteboard-map.js:1702 |
-| `wbRenderMapEdgePluses` | frontend/js/whiteboard-map.js:3010 |
-| `wbRenderMapStructure` | frontend/js/whiteboard-map.js:5621 |
-| `wbSelectedMapNode` | frontend/js/whiteboard-map.js:3104 |
+| `wbRectEscapes` | frontend/js/whiteboard-map.js:3699 |
+| `wbRelativeLuminance` | frontend/js/whiteboard-map.js:1713 |
+| `wbRenderMapEdgePluses` | frontend/js/whiteboard-map.js:3021 |
+| `wbRenderMapStructure` | frontend/js/whiteboard-map.js:5632 |
+| `wbSelectedMapNode` | frontend/js/whiteboard-map.js:3115 |
 | `wbShowMapStats` | frontend/js/whiteboard-map.js:971 |
-| `wbSyncConnectWords` | frontend/js/whiteboard-map.js:4882 |
-| `wbSyncMapChrome` | frontend/js/whiteboard-map.js:5355 |
-| `wbSyncMapEdgeHandles` | frontend/js/whiteboard-map.js:5306 |
+| `wbSyncConnectWords` | frontend/js/whiteboard-map.js:4893 |
+| `wbSyncMapChrome` | frontend/js/whiteboard-map.js:5366 |
+| `wbSyncMapEdgeHandles` | frontend/js/whiteboard-map.js:5317 |
 | `wbSyncMapEmpty` | frontend/js/whiteboard-map.js:1111 |
 | `wbSyncMapFirstHint` | frontend/js/whiteboard-map.js:1158 |
 | `wbSyncMapFocusChrome` | frontend/js/whiteboard-map.js:555 |
-| `wbSyncMapLinkGlyph` | frontend/js/whiteboard-map.js:4862 |
-| `wbSyncMapLinkStyle` | frontend/js/whiteboard-map.js:5464 |
+| `wbSyncMapLinkGlyph` | frontend/js/whiteboard-map.js:4873 |
+| `wbSyncMapLinkStyle` | frontend/js/whiteboard-map.js:5475 |
 | `wbSyncMapTemplates` | frontend/js/whiteboard-map.js:1124 |
 | `wbSyncMapViews` | frontend/js/whiteboard-map.js:1092 |
-| `wbTidyAncestor` | frontend/js/whiteboard-map.js:4093 |
-| `wbTidyApportion` | frontend/js/whiteboard-map.js:4102 |
-| `wbTidyDistance` | frontend/js/whiteboard-map.js:4059 |
-| `wbTidyExecuteShifts` | frontend/js/whiteboard-map.js:4081 |
-| `wbTidyFirstWalk` | frontend/js/whiteboard-map.js:4031 |
-| `wbTidyMoveSubtree` | frontend/js/whiteboard-map.js:4071 |
-| `wbTidyNextLeft` | frontend/js/whiteboard-map.js:4063 |
-| `wbTidyNextRight` | frontend/js/whiteboard-map.js:4067 |
-| `wbWireEdgeLabelDrag` | frontend/js/whiteboard-map.js:2847 |
+| `wbTidyAncestor` | frontend/js/whiteboard-map.js:4104 |
+| `wbTidyApportion` | frontend/js/whiteboard-map.js:4113 |
+| `wbTidyDistance` | frontend/js/whiteboard-map.js:4070 |
+| `wbTidyExecuteShifts` | frontend/js/whiteboard-map.js:4092 |
+| `wbTidyFirstWalk` | frontend/js/whiteboard-map.js:4042 |
+| `wbTidyMoveSubtree` | frontend/js/whiteboard-map.js:4082 |
+| `wbTidyNextLeft` | frontend/js/whiteboard-map.js:4074 |
+| `wbTidyNextRight` | frontend/js/whiteboard-map.js:4078 |
+| `wbWireEdgeLabelDrag` | frontend/js/whiteboard-map.js:2858 |
 
 ### frontend/js/whiteboard-menus.js (16)
 
@@ -14836,7 +14836,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | DELETE | `forget_everything` | src/tessellate/api/routes_learned.py:287 |
 |  | GET | `list_ask_history` | src/tessellate/api/routes_ask_history.py:48 |
 |  | GET | `list_bookmarks` | src/tessellate/api/routes_bookmarks.py:90 |
-|  | GET | `list_categories` | src/tessellate/api/routes_categories.py:142 |
+|  | GET | `list_categories` | src/tessellate/api/routes_categories.py:147 |
 |  | GET | `list_conversations` | src/tessellate/api/routes_conversations.py:514 |
 |  | GET | `list_documents` | src/tessellate/api/routes_documents.py:436 |
 |  | GET | `list_duplicates` | src/tessellate/api/routes_duplicates.py:78 |
@@ -14858,7 +14858,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | POST | `chat` | src/tessellate/api/routes_chat.py:156 |
 |  | POST | `count` | src/tessellate/api/routes_usage.py:30 |
 |  | POST | `create_bookmark` | src/tessellate/api/routes_bookmarks.py:195 |
-|  | POST | `create_category` | src/tessellate/api/routes_categories.py:154 |
+|  | POST | `create_category` | src/tessellate/api/routes_categories.py:159 |
 |  | POST | `create_conversation` | src/tessellate/api/routes_conversations.py:677 |
 |  | POST | `create_document` | src/tessellate/api/routes_documents.py:544 |
 |  | POST | `create_entry` | src/tessellate/api/routes_entries.py:973 |
@@ -15205,7 +15205,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/modes` | GET | `list_modes` | src/tessellate/api/routes_chat.py:194 |
 | `/most-accessed` | GET | `most_accessed` | src/tessellate/api/routes_entries.py:1976 |
 | `/most-opened` | GET | `most_opened` | src/tessellate/api/routes_vision.py:115 |
-| `/move` | POST | `move_notes` | src/tessellate/api/routes_categories.py:164 |
+| `/move` | POST | `move_notes` | src/tessellate/api/routes_categories.py:169 |
 | `/near/{entry_id}` | GET | `near` | src/tessellate/api/routes_resurface.py:155 |
 | `/nodes` | POST | `create_node` | src/tessellate/api/wb_items.py:37 |
 | `/nodes/{node_id}` | DELETE | `delete_node` | src/tessellate/api/wb_items.py:120 |
@@ -15445,12 +15445,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{bookmark_id}/icon` | GET | `bookmark_icon` | src/tessellate/api/routes_bookmarks.py:251 |
 | `/{bookmark_id}/refresh` | POST | `refresh_bookmark` | src/tessellate/api/routes_bookmarks.py:229 |
 | `/{bookmark_id}/text` | GET | `bookmark_text` | src/tessellate/api/routes_bookmarks.py:281 |
-| `/{category_id}` | DELETE | `delete_category` | src/tessellate/api/routes_categories.py:338 |
-| `/{category_id}` | PUT | `rename_category` | src/tessellate/api/routes_categories.py:327 |
-| `/{category_id}/colour` | PUT | `set_category_colour` | src/tessellate/api/routes_categories.py:316 |
-| `/{category_id}/merge` | POST | `merge_category` | src/tessellate/api/routes_categories.py:172 |
-| `/{category_id}/split` | POST | `split_category` | src/tessellate/api/routes_categories.py:186 |
-| `/{category_id}/split/propose` | POST | `propose_split` | src/tessellate/api/routes_categories.py:268 |
+| `/{category_id}` | DELETE | `delete_category` | src/tessellate/api/routes_categories.py:343 |
+| `/{category_id}` | PUT | `rename_category` | src/tessellate/api/routes_categories.py:332 |
+| `/{category_id}/colour` | PUT | `set_category_colour` | src/tessellate/api/routes_categories.py:321 |
+| `/{category_id}/merge` | POST | `merge_category` | src/tessellate/api/routes_categories.py:177 |
+| `/{category_id}/split` | POST | `split_category` | src/tessellate/api/routes_categories.py:191 |
+| `/{category_id}/split/propose` | POST | `propose_split` | src/tessellate/api/routes_categories.py:273 |
 | `/{conversation_id}` | DELETE | `delete_conversation` | src/tessellate/api/routes_conversations.py:1311 |
 | `/{conversation_id}` | GET | `get_conversation` | src/tessellate/api/routes_conversations.py:788 |
 | `/{conversation_id}` | PUT | `rename_conversation` | src/tessellate/api/routes_conversations.py:1282 |
@@ -24129,21 +24129,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `MergeBody` | src/tessellate/api/routes_categories.py:89 |
 | `MoveBody` | src/tessellate/api/routes_categories.py:93 |
 | `RenameBody` | src/tessellate/api/routes_categories.py:45 |
-| `SplitBody` | src/tessellate/api/routes_categories.py:100 |
-| `_ai_groups` | src/tessellate/api/routes_categories.py:219 |
-| `_existing_category` | src/tessellate/api/routes_categories.py:105 |
-| `_ids_in` | src/tessellate/api/routes_categories.py:127 |
-| `_move` | src/tessellate/api/routes_categories.py:131 |
-| `_same_space` | src/tessellate/api/routes_categories.py:112 |
-| `create_category` | src/tessellate/api/routes_categories.py:155 |
-| `delete_category` | src/tessellate/api/routes_categories.py:339 |
-| `list_categories` | src/tessellate/api/routes_categories.py:143 |
-| `merge_category` | src/tessellate/api/routes_categories.py:173 |
-| `move_notes` | src/tessellate/api/routes_categories.py:165 |
-| `propose_split` | src/tessellate/api/routes_categories.py:269 |
-| `rename_category` | src/tessellate/api/routes_categories.py:328 |
-| `set_category_colour` | src/tessellate/api/routes_categories.py:317 |
-| `split_category` | src/tessellate/api/routes_categories.py:187 |
+| `SplitBody` | src/tessellate/api/routes_categories.py:103 |
+| `_ai_groups` | src/tessellate/api/routes_categories.py:224 |
+| `_existing_category` | src/tessellate/api/routes_categories.py:108 |
+| `_ids_in` | src/tessellate/api/routes_categories.py:130 |
+| `_move` | src/tessellate/api/routes_categories.py:134 |
+| `_same_space` | src/tessellate/api/routes_categories.py:115 |
+| `create_category` | src/tessellate/api/routes_categories.py:160 |
+| `delete_category` | src/tessellate/api/routes_categories.py:344 |
+| `list_categories` | src/tessellate/api/routes_categories.py:148 |
+| `merge_category` | src/tessellate/api/routes_categories.py:178 |
+| `move_notes` | src/tessellate/api/routes_categories.py:170 |
+| `propose_split` | src/tessellate/api/routes_categories.py:274 |
+| `rename_category` | src/tessellate/api/routes_categories.py:333 |
+| `set_category_colour` | src/tessellate/api/routes_categories.py:322 |
+| `split_category` | src/tessellate/api/routes_categories.py:192 |
 
 ### src/tessellate/api/routes_chat.py (13)
 
@@ -29504,11 +29504,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_left_linked` | src/tessellate/entry/moving.py:63 |
-| `_move_dependents` | src/tessellate/entry/moving.py:45 |
-| `_move_entries` | src/tessellate/entry/moving.py:34 |
+| `_left_linked` | src/tessellate/entry/moving.py:68 |
+| `_move_dependents` | src/tessellate/entry/moving.py:50 |
+| `_move_entries` | src/tessellate/entry/moving.py:39 |
 | `to_category` | src/tessellate/entry/moving.py:18 |
-| `to_space` | src/tessellate/entry/moving.py:84 |
+| `to_space` | src/tessellate/entry/moving.py:89 |
 
 ### src/tessellate/entry/opens.py (1)
 
@@ -30670,7 +30670,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24569)
+## Tests (24570)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -30992,7 +30992,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_category_colour.py | 16 |
 | tests/test_category_colours_1516.py | 2 |
 | tests/test_category_label_1031.py | 6 |
-| tests/test_category_manage.py | 8 |
+| tests/test_category_manage.py | 9 |
 | tests/test_category_race.py | 2 |
 | tests/test_category_rename_vectors.py | 4 |
 | tests/test_category_space_integrity.py | 8 |
