@@ -9,6 +9,7 @@ three listeners that make each of them close.
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -38,7 +39,7 @@ def test_the_body_fallback_does_not_see_the_hidden_lock_card():
 
 
 def test_the_lightbox_closes_on_escape_in_capture():
-    text = _src("lightbox-view.js")
+    text = frontend_text("lightbox-view.js")
     assert 'document.addEventListener("keydown", onKey, true)' in text
     assert re.search(r'if \(e\.key === "Escape"\) \{[^}]*close\(\)', text, re.S)
 

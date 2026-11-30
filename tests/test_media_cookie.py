@@ -23,6 +23,7 @@ import pytest
 from tessellate.api import routes_auth
 from tessellate.core import deps
 from tests._app_js import app_js_text
+from tests._app_js import frontend_text
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
 COOKIE = routes_auth.MEDIA_COOKIE
@@ -260,6 +261,6 @@ def test_the_link_route_needs_the_header(client):
 
 
 def test_the_viewer_asks_for_a_link_in_the_desktop_window():
-    view = (FRONTEND / "js" / "lightbox-view.js").read_text(encoding="utf-8")
+    view = frontend_text("lightbox-view.js")
     body = view[view.index('"Open in a new tab"'):][:1200]
     assert "/auth/media-link" in body and "desktopShell()" in body

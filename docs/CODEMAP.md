@@ -2,9 +2,9 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9341, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 528.
+Counts: frontend functions 9350, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 543.
 
-## Frontend functions (9341)
+## Frontend functions (9350)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -47,18 +47,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearApiCache` | frontend/js/app.js:479 |
 | `confirmDialog` | frontend/js/app.js:1170 |
 | `confirmVerb` | frontend/js/app.js:1161 |
-| `ensureModule` | frontend/js/app.js:1677 |
+| `ensureModule` | frontend/js/app.js:1678 |
 | `enterWithoutPassword` | frontend/js/app.js:558 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:765 |
 | `initAuth` | frontend/js/app.js:778 |
-| `installStandIns` | frontend/js/app.js:1855 |
-| `lazyAssetStamp` | frontend/js/app.js:1637 |
-| `lazyScript` | frontend/js/app.js:1655 |
+| `installStandIns` | frontend/js/app.js:1856 |
+| `lazyAssetStamp` | frontend/js/app.js:1638 |
+| `lazyScript` | frontend/js/app.js:1656 |
 | `lockFieldForPin` | frontend/js/app.js:674 |
 | `lockNow` | frontend/js/app.js:737 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1701 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1702 |
 | `promptDialog` | frontend/js/app.js:1273 |
 | `purgeLockedContent` | frontend/js/app.js:716 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
@@ -77,7 +77,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:827 |
 | `startWithoutPassword` | frontend/js/app.js:543 |
-| `whenScriptsLoaded` | frontend/js/app.js:1618 |
+| `whenScriptsLoaded` | frontend/js/app.js:1619 |
 | `wireBackdropClose` | frontend/js/app.js:1389 |
 
 ### frontend/js/prefs.js (8)
@@ -428,7 +428,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `watchFiling` | frontend/js/capture-ask.js:52 |
 | `withTitle` | frontend/js/capture-ask.js:510 |
 
-### frontend/js/chat.js (20)
+### frontend/js/chat.js (22)
 
 | Name | File:line |
 |---|---|
@@ -452,13 +452,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderChatEmptyState` | frontend/js/chat.js:230 |
 | `renderCompressionState` | frontend/js/chat.js:516 |
 | `showCompressReview` | frontend/js/chat.js:491 |
-
-### frontend/js/chat-web.js (2)
-
-| Name | File:line |
-|---|---|
-| `webPageMarkdown` | frontend/js/chat-web.js:24 |
-| `webReaderIsOpen` | frontend/js/chat-web.js:10 |
+| `webPageMarkdown` | frontend/js/chat.js:549 |
+| `webReaderIsOpen` | frontend/js/chat.js:535 |
 
 ### frontend/js/chat-model-panel.js (9)
 
@@ -589,64 +584,69 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `setNotePickerSource` | frontend/js/chat-attach.js:832 |
 | `syncChatPrivate` | frontend/js/chat-attach.js:1092 |
 
-### frontend/js/sheets-selects.js (54)
+### frontend/js/sidebar-resize.js (19)
 
 | Name | File:line |
 |---|---|
-| `aiNameNow` | frontend/js/sheets-selects.js:2342 |
-| `annotateSliders` | frontend/js/sheets-selects.js:1084 |
-| `applySidebarSheetMode` | frontend/js/sheets-selects.js:219 |
-| `applySidebarWidth` | frontend/js/sheets-selects.js:96 |
-| `applyWebPanelWidth` | frontend/js/sheets-selects.js:537 |
-| `builtinPersonas` | frontend/js/sheets-selects.js:2441 |
-| `builtinThinkingWords` | frontend/js/sheets-selects.js:2391 |
-| `chatListEmptyState` | frontend/js/sheets-selects.js:1822 |
-| `clampToolbarMenu` | frontend/js/sheets-selects.js:1542 |
-| `conversationMenuItems` | frontend/js/sheets-selects.js:1844 |
-| `dateFieldFace` | frontend/js/sheets-selects.js:1114 |
-| `eachSidebar` | frontend/js/sheets-selects.js:196 |
-| `editedMarker` | frontend/js/sheets-selects.js:2039 |
-| `enhanceAllSelects` | frontend/js/sheets-selects.js:1095 |
-| `enhanceDateField` | frontend/js/sheets-selects.js:1124 |
-| `enhanceSelect` | frontend/js/sheets-selects.js:746 |
-| `focusBackTo` | frontend/js/sheets-selects.js:2467 |
-| `focusSelect` | frontend/js/sheets-selects.js:1187 |
-| `formatTokens` | frontend/js/sheets-selects.js:1770 |
-| `initResizableSidebars` | frontend/js/sheets-selects.js:479 |
-| `initSidebarSheetDismissal` | frontend/js/sheets-selects.js:282 |
-| `kebabMenu` | frontend/js/sheets-selects.js:1446 |
-| `labelledMenu` | frontend/js/sheets-selects.js:651 |
-| `layoutIsStacked` | frontend/js/sheets-selects.js:42 |
-| `lightboxReadingsFor` | frontend/js/sheets-selects.js:1741 |
-| `listFilter` | frontend/js/sheets-selects.js:1284 |
-| `loadChatSuggestions` | frontend/js/sheets-selects.js:2269 |
-| `loadConversationList` | frontend/js/sheets-selects.js:1923 |
-| `makeMenuItem` | frontend/js/sheets-selects.js:631 |
-| `makeSidebarResizable` | frontend/js/sheets-selects.js:340 |
-| `makeWebPanelResizable` | frontend/js/sheets-selects.js:574 |
-| `menuRowFits` | frontend/js/sheets-selects.js:1351 |
-| `openConversation` | frontend/js/sheets-selects.js:2170 |
-| `parseServerTime` | frontend/js/sheets-selects.js:1779 |
-| `personaDisplayName` | frontend/js/sheets-selects.js:2348 |
-| `relativeTime` | frontend/js/sheets-selects.js:1789 |
-| `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:1650 |
-| `replaySavedAssistantMessage` | frontend/js/sheets-selects.js:2048 |
-| `resetWebPanelWidth` | frontend/js/sheets-selects.js:555 |
-| `rowActions` | frontend/js/sheets-selects.js:1259 |
-| `selectFaceText` | frontend/js/sheets-selects.js:735 |
-| `setSidebarSheet` | frontend/js/sheets-selects.js:213 |
-| `shortModelName` | frontend/js/sheets-selects.js:1696 |
-| `sidebarDefault` | frontend/js/sheets-selects.js:23 |
-| `sidebarFittedWidth` | frontend/js/sheets-selects.js:82 |
-| `sidebarWidth` | frontend/js/sheets-selects.js:25 |
-| `syncSidebarInert` | frontend/js/sheets-selects.js:209 |
-| `thinkingWordsFor` | frontend/js/sheets-selects.js:2407 |
-| `trackSeparatorValue` | frontend/js/sheets-selects.js:317 |
-| `wantsThinkingWords` | frontend/js/sheets-selects.js:2428 |
-| `watchForSelects` | frontend/js/sheets-selects.js:1199 |
-| `webPanelIsNarrow` | frontend/js/sheets-selects.js:521 |
-| `webPanelMaxWidth` | frontend/js/sheets-selects.js:531 |
-| `wireInPlaceSheetDismissal` | frontend/js/sheets-selects.js:264 |
+| `applySidebarSheetMode` | frontend/js/sidebar-resize.js:219 |
+| `applySidebarWidth` | frontend/js/sidebar-resize.js:96 |
+| `applyWebPanelWidth` | frontend/js/sidebar-resize.js:537 |
+| `eachSidebar` | frontend/js/sidebar-resize.js:196 |
+| `initResizableSidebars` | frontend/js/sidebar-resize.js:479 |
+| `initSidebarSheetDismissal` | frontend/js/sidebar-resize.js:282 |
+| `layoutIsStacked` | frontend/js/sidebar-resize.js:42 |
+| `makeSidebarResizable` | frontend/js/sidebar-resize.js:340 |
+| `makeWebPanelResizable` | frontend/js/sidebar-resize.js:574 |
+| `resetWebPanelWidth` | frontend/js/sidebar-resize.js:555 |
+| `setSidebarSheet` | frontend/js/sidebar-resize.js:213 |
+| `sidebarDefault` | frontend/js/sidebar-resize.js:23 |
+| `sidebarFittedWidth` | frontend/js/sidebar-resize.js:82 |
+| `sidebarWidth` | frontend/js/sidebar-resize.js:25 |
+| `syncSidebarInert` | frontend/js/sidebar-resize.js:209 |
+| `trackSeparatorValue` | frontend/js/sidebar-resize.js:317 |
+| `webPanelIsNarrow` | frontend/js/sidebar-resize.js:521 |
+| `webPanelMaxWidth` | frontend/js/sidebar-resize.js:531 |
+| `wireInPlaceSheetDismissal` | frontend/js/sidebar-resize.js:264 |
+
+### frontend/js/sheets-selects.js (35)
+
+| Name | File:line |
+|---|---|
+| `aiNameNow` | frontend/js/sheets-selects.js:1722 |
+| `annotateSliders` | frontend/js/sheets-selects.js:464 |
+| `builtinPersonas` | frontend/js/sheets-selects.js:1821 |
+| `builtinThinkingWords` | frontend/js/sheets-selects.js:1771 |
+| `chatListEmptyState` | frontend/js/sheets-selects.js:1202 |
+| `clampToolbarMenu` | frontend/js/sheets-selects.js:922 |
+| `conversationMenuItems` | frontend/js/sheets-selects.js:1224 |
+| `dateFieldFace` | frontend/js/sheets-selects.js:494 |
+| `editedMarker` | frontend/js/sheets-selects.js:1419 |
+| `enhanceAllSelects` | frontend/js/sheets-selects.js:475 |
+| `enhanceDateField` | frontend/js/sheets-selects.js:504 |
+| `enhanceSelect` | frontend/js/sheets-selects.js:126 |
+| `focusBackTo` | frontend/js/sheets-selects.js:1847 |
+| `focusSelect` | frontend/js/sheets-selects.js:567 |
+| `formatTokens` | frontend/js/sheets-selects.js:1150 |
+| `kebabMenu` | frontend/js/sheets-selects.js:826 |
+| `labelledMenu` | frontend/js/sheets-selects.js:31 |
+| `lightboxReadingsFor` | frontend/js/sheets-selects.js:1121 |
+| `listFilter` | frontend/js/sheets-selects.js:664 |
+| `loadChatSuggestions` | frontend/js/sheets-selects.js:1649 |
+| `loadConversationList` | frontend/js/sheets-selects.js:1303 |
+| `makeMenuItem` | frontend/js/sheets-selects.js:11 |
+| `menuRowFits` | frontend/js/sheets-selects.js:731 |
+| `openConversation` | frontend/js/sheets-selects.js:1550 |
+| `parseServerTime` | frontend/js/sheets-selects.js:1159 |
+| `personaDisplayName` | frontend/js/sheets-selects.js:1728 |
+| `relativeTime` | frontend/js/sheets-selects.js:1169 |
+| `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:1030 |
+| `replaySavedAssistantMessage` | frontend/js/sheets-selects.js:1428 |
+| `rowActions` | frontend/js/sheets-selects.js:639 |
+| `selectFaceText` | frontend/js/sheets-selects.js:115 |
+| `shortModelName` | frontend/js/sheets-selects.js:1076 |
+| `thinkingWordsFor` | frontend/js/sheets-selects.js:1787 |
+| `wantsThinkingWords` | frontend/js/sheets-selects.js:1808 |
+| `watchForSelects` | frontend/js/sheets-selects.js:579 |
 
 ### frontend/js/skills.js (49)
 
@@ -1881,99 +1881,114 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stopActivityModel` | frontend/js/activity-panel.js:186 |
 | `stopAllActivity` | frontend/js/activity-panel.js:197 |
 
-### frontend/js/answer-kit.js (89)
+### frontend/js/answer-cite.js (19)
 
 | Name | File:line |
 |---|---|
-| `actNavigate` | frontend/js/answer-kit.js:2268 |
-| `addAssistantBubble` | frontend/js/answer-kit.js:1867 |
-| `addInlineCitations` | frontend/js/answer-kit.js:196 |
-| `agentRunStep` | frontend/js/answer-kit.js:2891 |
-| `agentRunTitle` | frontend/js/answer-kit.js:2869 |
-| `agentRunTool` | frontend/js/answer-kit.js:2923 |
-| `answerFigure` | frontend/js/answer-kit.js:793 |
-| `answerObject` | frontend/js/answer-kit.js:886 |
-| `applyPendingChatTitle` | frontend/js/answer-kit.js:2843 |
-| `applyPlanMode` | frontend/js/answer-kit.js:2861 |
-| `askNotesOnTheRight` | frontend/js/answer-kit.js:980 |
-| `askOpenContext` | frontend/js/answer-kit.js:22 |
-| `assistantLabel` | frontend/js/answer-kit.js:1413 |
-| `buildFollowupStrip` | frontend/js/answer-kit.js:2752 |
-| `chatHistoryToSend` | frontend/js/answer-kit.js:1372 |
-| `chatKeptPagesRow` | frontend/js/answer-kit.js:2466 |
-| `chatMessageActions` | frontend/js/answer-kit.js:1418 |
-| `chatScrollToEnd` | frontend/js/answer-kit.js:1806 |
-| `chatSourcesFrom` | frontend/js/answer-kit.js:2317 |
-| `chatSourcesPanel` | frontend/js/answer-kit.js:2512 |
-| `chatTurnObjects` | frontend/js/answer-kit.js:2709 |
-| `citationInsertionPoint` | frontend/js/answer-kit.js:166 |
-| `citationKey` | frontend/js/answer-kit.js:124 |
-| `citationMarker` | frontend/js/answer-kit.js:288 |
-| `citationName` | frontend/js/answer-kit.js:279 |
-| `citationNumbers` | frontend/js/answer-kit.js:106 |
-| `citationTextIndex` | frontend/js/answer-kit.js:138 |
-| `citeKey` | frontend/js/answer-kit.js:102 |
-| `clearCitedPassage` | frontend/js/answer-kit.js:425 |
-| `clickableResult` | frontend/js/answer-kit.js:58 |
-| `collapseCitationRuns` | frontend/js/answer-kit.js:253 |
-| `deactivateControls` | frontend/js/answer-kit.js:2288 |
-| `drawAnswerPanels` | frontend/js/answer-kit.js:988 |
-| `everyRowScored` | frontend/js/answer-kit.js:1017 |
-| `evidenceCardVerdict` | frontend/js/answer-kit.js:786 |
-| `evidenceChecksOn` | frontend/js/answer-kit.js:664 |
-| `evidenceRows` | frontend/js/answer-kit.js:710 |
-| `evidenceToggle` | frontend/js/answer-kit.js:678 |
-| `finishReply` | frontend/js/answer-kit.js:995 |
-| `followupChain` | frontend/js/answer-kit.js:2778 |
-| `followupParent` | frontend/js/answer-kit.js:2772 |
-| `groundingThumbs` | frontend/js/answer-kit.js:527 |
-| `isStreamingConversation` | frontend/js/answer-kit.js:2795 |
-| `livingInterval` | frontend/js/answer-kit.js:1685 |
-| `markToolStep` | frontend/js/answer-kit.js:2130 |
-| `matchReasonBadge` | frontend/js/answer-kit.js:1021 |
-| `messageMetaLine` | frontend/js/answer-kit.js:1508 |
-| `metaItem` | frontend/js/answer-kit.js:1474 |
-| `notePictures` | frontend/js/answer-kit.js:515 |
-| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:2825 |
-| `numberMatchingRecords` | frontend/js/answer-kit.js:442 |
-| `paintNamedHead` | frontend/js/answer-kit.js:1847 |
-| `paintPersonaAvatar` | frontend/js/answer-kit.js:1835 |
-| `placeAnswerFigures` | frontend/js/answer-kit.js:828 |
-| `placeResultBadge` | frontend/js/answer-kit.js:53 |
-| `planProposalCard` | frontend/js/answer-kit.js:1942 |
-| `planStepWrites` | frontend/js/answer-kit.js:1915 |
-| `progressLine` | frontend/js/answer-kit.js:1706 |
-| `pushAgentChangeUndo` | frontend/js/answer-kit.js:1923 |
-| `reattachStreamingTurn` | frontend/js/answer-kit.js:2806 |
-| `refreshAfterToolChanges` | frontend/js/answer-kit.js:2278 |
-| `refreshFollowupVisibility` | frontend/js/answer-kit.js:2732 |
-| `renderAnswerGrounding` | frontend/js/answer-kit.js:562 |
-| `renderAnswerSupport` | frontend/js/answer-kit.js:489 |
-| `renderAskAnswerFoot` | frontend/js/answer-kit.js:926 |
-| `renderEvidenceView` | frontend/js/answer-kit.js:732 |
-| `renderFollowups` | frontend/js/answer-kit.js:2718 |
-| `renderToolConfirm` | frontend/js/answer-kit.js:2247 |
-| `restoreChatPosition` | frontend/js/answer-kit.js:1795 |
-| `rewriteAnswerWith` | frontend/js/answer-kit.js:1666 |
-| `savedPersona` | frontend/js/answer-kit.js:1831 |
-| `scheduleCitationPeek` | frontend/js/answer-kit.js:379 |
-| `setAnsweredBy` | frontend/js/answer-kit.js:1007 |
-| `showCitedPassage` | frontend/js/answer-kit.js:394 |
-| `sourceLines` | frontend/js/answer-kit.js:2304 |
-| `sourcesByFirstMention` | frontend/js/answer-kit.js:2439 |
-| `startPlannedRun` | frontend/js/answer-kit.js:2820 |
-| `streamChat` | frontend/js/answer-kit.js:1063 |
-| `streamChatEvents` | frontend/js/answer-kit.js:1107 |
-| `toolCardChips` | frontend/js/answer-kit.js:2045 |
-| `toolCardsRow` | frontend/js/answer-kit.js:2104 |
-| `toolChip` | frontend/js/answer-kit.js:2135 |
-| `toolPhaseVerb` | frontend/js/answer-kit.js:1699 |
-| `toolPreviewBody` | frontend/js/answer-kit.js:1988 |
-| `toolPreviewPanel` | frontend/js/answer-kit.js:2023 |
-| `toolTouchedRow` | frontend/js/answer-kit.js:2118 |
-| `userMarkEl` | frontend/js/answer-kit.js:1818 |
-| `verificationRow` | frontend/js/answer-kit.js:2881 |
-| `webPageContextBlock` | frontend/js/answer-kit.js:1674 |
+| `addInlineCitations` | frontend/js/answer-cite.js:179 |
+| `askOpenContext` | frontend/js/answer-cite.js:5 |
+| `citationInsertionPoint` | frontend/js/answer-cite.js:149 |
+| `citationKey` | frontend/js/answer-cite.js:107 |
+| `citationMarker` | frontend/js/answer-cite.js:271 |
+| `citationName` | frontend/js/answer-cite.js:262 |
+| `citationNumbers` | frontend/js/answer-cite.js:89 |
+| `citationTextIndex` | frontend/js/answer-cite.js:121 |
+| `citeKey` | frontend/js/answer-cite.js:85 |
+| `clearCitedPassage` | frontend/js/answer-cite.js:408 |
+| `clickableResult` | frontend/js/answer-cite.js:41 |
+| `collapseCitationRuns` | frontend/js/answer-cite.js:236 |
+| `groundingThumbs` | frontend/js/answer-cite.js:510 |
+| `notePictures` | frontend/js/answer-cite.js:498 |
+| `numberMatchingRecords` | frontend/js/answer-cite.js:425 |
+| `placeResultBadge` | frontend/js/answer-cite.js:36 |
+| `renderAnswerSupport` | frontend/js/answer-cite.js:472 |
+| `scheduleCitationPeek` | frontend/js/answer-cite.js:362 |
+| `showCitedPassage` | frontend/js/answer-cite.js:377 |
+
+### frontend/js/answer-ground.js (16)
+
+| Name | File:line |
+|---|---|
+| `answerFigure` | frontend/js/answer-ground.js:237 |
+| `answerObject` | frontend/js/answer-ground.js:330 |
+| `askNotesOnTheRight` | frontend/js/answer-ground.js:424 |
+| `drawAnswerPanels` | frontend/js/answer-ground.js:432 |
+| `everyRowScored` | frontend/js/answer-ground.js:461 |
+| `evidenceCardVerdict` | frontend/js/answer-ground.js:230 |
+| `evidenceChecksOn` | frontend/js/answer-ground.js:108 |
+| `evidenceRows` | frontend/js/answer-ground.js:154 |
+| `evidenceToggle` | frontend/js/answer-ground.js:122 |
+| `finishReply` | frontend/js/answer-ground.js:439 |
+| `matchReasonBadge` | frontend/js/answer-ground.js:465 |
+| `placeAnswerFigures` | frontend/js/answer-ground.js:272 |
+| `renderAnswerGrounding` | frontend/js/answer-ground.js:6 |
+| `renderAskAnswerFoot` | frontend/js/answer-ground.js:370 |
+| `renderEvidenceView` | frontend/js/answer-ground.js:176 |
+| `setAnsweredBy` | frontend/js/answer-ground.js:451 |
+
+### frontend/js/answer-kit.js (40)
+
+| Name | File:line |
+|---|---|
+| `addAssistantBubble` | frontend/js/answer-kit.js:840 |
+| `agentRunStep` | frontend/js/answer-kit.js:1475 |
+| `agentRunTitle` | frontend/js/answer-kit.js:1453 |
+| `agentRunTool` | frontend/js/answer-kit.js:1507 |
+| `applyPendingChatTitle` | frontend/js/answer-kit.js:1427 |
+| `applyPlanMode` | frontend/js/answer-kit.js:1445 |
+| `assistantLabel` | frontend/js/answer-kit.js:386 |
+| `buildFollowupStrip` | frontend/js/answer-kit.js:1336 |
+| `chatHistoryToSend` | frontend/js/answer-kit.js:345 |
+| `chatKeptPagesRow` | frontend/js/answer-kit.js:1050 |
+| `chatMessageActions` | frontend/js/answer-kit.js:391 |
+| `chatScrollToEnd` | frontend/js/answer-kit.js:779 |
+| `chatSourcesFrom` | frontend/js/answer-kit.js:901 |
+| `chatSourcesPanel` | frontend/js/answer-kit.js:1096 |
+| `chatTurnObjects` | frontend/js/answer-kit.js:1293 |
+| `followupChain` | frontend/js/answer-kit.js:1362 |
+| `followupParent` | frontend/js/answer-kit.js:1356 |
+| `isStreamingConversation` | frontend/js/answer-kit.js:1379 |
+| `livingInterval` | frontend/js/answer-kit.js:658 |
+| `messageMetaLine` | frontend/js/answer-kit.js:481 |
+| `metaItem` | frontend/js/answer-kit.js:447 |
+| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:1409 |
+| `paintNamedHead` | frontend/js/answer-kit.js:820 |
+| `paintPersonaAvatar` | frontend/js/answer-kit.js:808 |
+| `progressLine` | frontend/js/answer-kit.js:679 |
+| `reattachStreamingTurn` | frontend/js/answer-kit.js:1390 |
+| `refreshFollowupVisibility` | frontend/js/answer-kit.js:1316 |
+| `renderFollowups` | frontend/js/answer-kit.js:1302 |
+| `restoreChatPosition` | frontend/js/answer-kit.js:768 |
+| `rewriteAnswerWith` | frontend/js/answer-kit.js:639 |
+| `savedPersona` | frontend/js/answer-kit.js:804 |
+| `sourceLines` | frontend/js/answer-kit.js:888 |
+| `sourcesByFirstMention` | frontend/js/answer-kit.js:1023 |
+| `startPlannedRun` | frontend/js/answer-kit.js:1404 |
+| `streamChat` | frontend/js/answer-kit.js:36 |
+| `streamChatEvents` | frontend/js/answer-kit.js:80 |
+| `toolPhaseVerb` | frontend/js/answer-kit.js:672 |
+| `userMarkEl` | frontend/js/answer-kit.js:791 |
+| `verificationRow` | frontend/js/answer-kit.js:1465 |
+| `webPageContextBlock` | frontend/js/answer-kit.js:647 |
+
+### frontend/js/answer-tools.js (14)
+
+| Name | File:line |
+|---|---|
+| `actNavigate` | frontend/js/answer-tools.js:361 |
+| `deactivateControls` | frontend/js/answer-tools.js:381 |
+| `markToolStep` | frontend/js/answer-tools.js:223 |
+| `planProposalCard` | frontend/js/answer-tools.js:35 |
+| `planStepWrites` | frontend/js/answer-tools.js:8 |
+| `pushAgentChangeUndo` | frontend/js/answer-tools.js:16 |
+| `refreshAfterToolChanges` | frontend/js/answer-tools.js:371 |
+| `renderToolConfirm` | frontend/js/answer-tools.js:340 |
+| `toolCardChips` | frontend/js/answer-tools.js:138 |
+| `toolCardsRow` | frontend/js/answer-tools.js:197 |
+| `toolChip` | frontend/js/answer-tools.js:228 |
+| `toolPreviewBody` | frontend/js/answer-tools.js:81 |
+| `toolPreviewPanel` | frontend/js/answer-tools.js:116 |
+| `toolTouchedRow` | frontend/js/answer-tools.js:211 |
 
 ### frontend/js/app-features.js (14)
 
@@ -3025,43 +3040,48 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `placeChatTime` | frontend/js/chat-time.js:60 |
 | `stampChatTimes` | frontend/js/chat-time.js:84 |
 
-### frontend/js/chat-turn.js (33)
+### frontend/js/chat-turn-agent.js (5)
 
 | Name | File:line |
 |---|---|
-| `addBubble` | frontend/js/chat-turn.js:2561 |
-| `agentTimeline` | frontend/js/chat-turn.js:1427 |
-| `appendRunResumeControls` | frontend/js/chat-turn.js:2455 |
-| `askSkillInputs` | frontend/js/chat-turn.js:3101 |
-| `assistantMessageActions` | frontend/js/chat-turn.js:2772 |
-| `budgetRow` | frontend/js/chat-turn.js:1352 |
-| `chatAttachmentStrip` | frontend/js/chat-turn.js:2330 |
-| `chatSendTurn` | frontend/js/chat-turn.js:17 |
-| `chatTurnPayload` | frontend/js/chat-turn.js:49 |
-| `commitStagedImages` | frontend/js/chat-turn.js:2235 |
-| `continueRunControls` | frontend/js/chat-turn.js:2965 |
-| `deleteChatTurn` | frontend/js/chat-turn.js:2907 |
-| `forkFromBubble` | frontend/js/chat-turn.js:3010 |
-| `manualPauseControls` | frontend/js/chat-turn.js:3039 |
-| `markAnswerNotRight` | frontend/js/chat-turn.js:2712 |
-| `markFollowup` | frontend/js/chat-turn.js:3065 |
-| `mountChatTimer` | frontend/js/chat-turn.js:2284 |
-| `offerFollowups` | frontend/js/chat-turn.js:2170 |
-| `offerReminder` | frontend/js/chat-turn.js:2109 |
-| `paintChatTimer` | frontend/js/chat-turn.js:2271 |
-| `regenerateAsItems` | frontend/js/chat-turn.js:2742 |
-| `regenerateWithItems` | frontend/js/chat-turn.js:2757 |
-| `removeChatBubble` | frontend/js/chat-turn.js:3089 |
-| `renderAgentQuestion` | frontend/js/chat-turn.js:1897 |
-| `renderMemoryProposal` | frontend/js/chat-turn.js:1981 |
-| `renderRecordsDetails` | frontend/js/chat-turn.js:2863 |
-| `revalidateSelection` | frontend/js/chat-turn.js:2053 |
-| `saveFollowups` | frontend/js/chat-turn.js:2256 |
-| `selectionContextBlock` | frontend/js/chat-turn.js:2208 |
-| `settlePendingAgentQuestion` | frontend/js/chat-turn.js:2314 |
-| `skillResultBox` | frontend/js/chat-turn.js:1364 |
-| `startChatTimer` | frontend/js/chat-turn.js:2297 |
-| `stopChatTimer` | frontend/js/chat-turn.js:2305 |
+| `agentTimeline` | frontend/js/chat-turn-agent.js:83 |
+| `budgetRow` | frontend/js/chat-turn-agent.js:8 |
+| `renderAgentQuestion` | frontend/js/chat-turn-agent.js:553 |
+| `renderMemoryProposal` | frontend/js/chat-turn-agent.js:637 |
+| `skillResultBox` | frontend/js/chat-turn-agent.js:20 |
+
+### frontend/js/chat-turn.js (28)
+
+| Name | File:line |
+|---|---|
+| `addBubble` | frontend/js/chat-turn.js:1071 |
+| `appendRunResumeControls` | frontend/js/chat-turn.js:965 |
+| `askSkillInputs` | frontend/js/chat-turn.js:1611 |
+| `assistantMessageActions` | frontend/js/chat-turn.js:1282 |
+| `chatAttachmentStrip` | frontend/js/chat-turn.js:840 |
+| `chatSendTurn` | frontend/js/chat-turn.js:22 |
+| `chatTurnPayload` | frontend/js/chat-turn.js:54 |
+| `commitStagedImages` | frontend/js/chat-turn.js:745 |
+| `continueRunControls` | frontend/js/chat-turn.js:1475 |
+| `deleteChatTurn` | frontend/js/chat-turn.js:1417 |
+| `forkFromBubble` | frontend/js/chat-turn.js:1520 |
+| `manualPauseControls` | frontend/js/chat-turn.js:1549 |
+| `markAnswerNotRight` | frontend/js/chat-turn.js:1222 |
+| `markFollowup` | frontend/js/chat-turn.js:1575 |
+| `mountChatTimer` | frontend/js/chat-turn.js:794 |
+| `offerFollowups` | frontend/js/chat-turn.js:680 |
+| `offerReminder` | frontend/js/chat-turn.js:619 |
+| `paintChatTimer` | frontend/js/chat-turn.js:781 |
+| `regenerateAsItems` | frontend/js/chat-turn.js:1252 |
+| `regenerateWithItems` | frontend/js/chat-turn.js:1267 |
+| `removeChatBubble` | frontend/js/chat-turn.js:1599 |
+| `renderRecordsDetails` | frontend/js/chat-turn.js:1373 |
+| `revalidateSelection` | frontend/js/chat-turn.js:563 |
+| `saveFollowups` | frontend/js/chat-turn.js:766 |
+| `selectionContextBlock` | frontend/js/chat-turn.js:718 |
+| `settlePendingAgentQuestion` | frontend/js/chat-turn.js:824 |
+| `startChatTimer` | frontend/js/chat-turn.js:807 |
+| `stopChatTimer` | frontend/js/chat-turn.js:815 |
 
 ### frontend/js/chat-undo.js (11)
 
@@ -4167,26 +4187,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docCmTheme` | frontend/js/documents-cm-theme.js:561 |
 | `docCmThemeKept` | frontend/js/documents-cm-theme.js:257 |
 
-### frontend/js/documents-cm.js (16)
+### frontend/js/documents-cm-widgets.js (1)
 
 | Name | File:line |
 |---|---|
-| `docLiveBuild` | frontend/js/documents-cm.js:1758 |
-| `docLiveFrontmatterPass` | frontend/js/documents-cm.js:1713 |
-| `docLiveIsHeading` | frontend/js/documents-cm.js:1882 |
-| `docLiveMarkScans` | frontend/js/documents-cm.js:1210 |
-| `docLiveMousedown` | frontend/js/documents-cm.js:1962 |
-| `docLivePatchLeaf` | frontend/js/documents-cm.js:1886 |
-| `docLivePatchRegion` | frontend/js/documents-cm.js:1906 |
-| `docLivePlugin` | frontend/js/documents-cm.js:2014 |
-| `docLiveRhythmPass` | frontend/js/documents-cm.js:1635 |
-| `docLiveScanPass` | frontend/js/documents-cm.js:1236 |
-| `docLiveTablesPass` | frontend/js/documents-cm.js:1484 |
-| `docLiveTreePass` | frontend/js/documents-cm.js:766 |
-| `docLiveVisibleOf` | frontend/js/documents-cm.js:1959 |
-| `docLiveWidgets` | frontend/js/documents-cm.js:59 |
-| `docRunWidget` | frontend/js/documents-cm.js:1191 |
-| `sameOrigin` | frontend/js/documents-cm.js:34 |
+| `docLiveWidgets` | frontend/js/documents-cm-widgets.js:8 |
+
+### frontend/js/documents-cm.js (15)
+
+| Name | File:line |
+|---|---|
+| `docLiveBuild` | frontend/js/documents-cm.js:1055 |
+| `docLiveFrontmatterPass` | frontend/js/documents-cm.js:1010 |
+| `docLiveIsHeading` | frontend/js/documents-cm.js:1179 |
+| `docLiveMarkScans` | frontend/js/documents-cm.js:507 |
+| `docLiveMousedown` | frontend/js/documents-cm.js:1259 |
+| `docLivePatchLeaf` | frontend/js/documents-cm.js:1183 |
+| `docLivePatchRegion` | frontend/js/documents-cm.js:1203 |
+| `docLivePlugin` | frontend/js/documents-cm.js:1311 |
+| `docLiveRhythmPass` | frontend/js/documents-cm.js:932 |
+| `docLiveScanPass` | frontend/js/documents-cm.js:533 |
+| `docLiveTablesPass` | frontend/js/documents-cm.js:781 |
+| `docLiveTreePass` | frontend/js/documents-cm.js:63 |
+| `docLiveVisibleOf` | frontend/js/documents-cm.js:1256 |
+| `docRunWidget` | frontend/js/documents-cm.js:488 |
+| `sameOrigin` | frontend/js/documents-cm.js:37 |
 
 ### frontend/js/documents-code-check.js (16)
 
@@ -7202,15 +7227,54 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `attachFromLibrary` | frontend/js/lightbox-actions.js:69 |
 | `reevaluateEntry` | frontend/js/lightbox-actions.js:6 |
 
+### frontend/js/lightbox-doc.js (2)
+
+| Name | File:line |
+|---|---|
+| `lightboxDocumentPanel` | frontend/js/lightbox-doc.js:5 |
+| `lightboxShow` | frontend/js/lightbox-doc.js:140 |
+
+### frontend/js/lightbox-film.js (1)
+
+| Name | File:line |
+|---|---|
+| `lightboxFilmstrip` | frontend/js/lightbox-film.js:5 |
+
+### frontend/js/lightbox-keys.js (1)
+
+| Name | File:line |
+|---|---|
+| `lightboxKeys` | frontend/js/lightbox-keys.js:5 |
+
+### frontend/js/lightbox-pages.js (1)
+
+| Name | File:line |
+|---|---|
+| `lightboxDocPages` | frontend/js/lightbox-pages.js:5 |
+
+### frontend/js/lightbox-read.js (2)
+
+| Name | File:line |
+|---|---|
+| `lightboxMoreMenu` | frontend/js/lightbox-read.js:230 |
+| `lightboxRead` | frontend/js/lightbox-read.js:5 |
+
 ### frontend/js/lightbox-view.js (5)
 
 | Name | File:line |
 |---|---|
-| `codeFamilyFor` | frontend/js/lightbox-view.js:2541 |
-| `codeScanner` | frontend/js/lightbox-view.js:2522 |
-| `highlightCodeInto` | frontend/js/lightbox-view.js:2495 |
-| `lightboxZoomFactor` | frontend/js/lightbox-view.js:38 |
-| `openLightbox` | frontend/js/lightbox-view.js:44 |
+| `codeFamilyFor` | frontend/js/lightbox-view.js:699 |
+| `codeScanner` | frontend/js/lightbox-view.js:680 |
+| `highlightCodeInto` | frontend/js/lightbox-view.js:653 |
+| `lightboxZoomFactor` | frontend/js/lightbox-view.js:43 |
+| `openLightbox` | frontend/js/lightbox-view.js:49 |
+
+### frontend/js/lightbox-zoom.js (2)
+
+| Name | File:line |
+|---|---|
+| `lightboxPan` | frontend/js/lightbox-zoom.js:217 |
+| `lightboxZoom` | frontend/js/lightbox-zoom.js:5 |
 
 ### frontend/js/link-types.js (8)
 
@@ -8187,52 +8251,57 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `triageRowText` | frontend/js/reminder-triage.js:60 |
 | `unbinReminder` | frontend/js/reminder-triage.js:76 |
 
-### frontend/js/reply-kit.js (42)
+### frontend/js/reply-calc-panes.js (5)
 
 | Name | File:line |
 |---|---|
-| `calcFigure` | frontend/js/reply-kit.js:1019 |
-| `openCalculator` | frontend/js/reply-kit.js:430 |
-| `renderRelatedElsewhere` | frontend/js/reply-kit.js:69 |
-| `renderReplyPanel` | frontend/js/reply-kit.js:24 |
-| `renderToolsUnsupportedNotice` | frontend/js/reply-kit.js:1757 |
-| `replyByHelpPanel` | frontend/js/reply-kit.js:1808 |
-| `replyByHover` | frontend/js/reply-kit.js:1829 |
-| `replyByline` | frontend/js/reply-kit.js:1861 |
-| `replyBylineFacts` | frontend/js/reply-kit.js:1786 |
-| `replyCalcActions` | frontend/js/reply-kit.js:583 |
-| `replyCalcBuild` | frontend/js/reply-kit.js:458 |
-| `replyCalcConvertPane` | frontend/js/reply-kit.js:1469 |
-| `replyCalcEquation` | frontend/js/reply-kit.js:1224 |
-| `replyCalcHistory` | frontend/js/reply-kit.js:1360 |
-| `replyCalcKeypad` | frontend/js/reply-kit.js:1313 |
-| `replyCalcPanel` | frontend/js/reply-kit.js:405 |
-| `replyCalcResult` | frontend/js/reply-kit.js:988 |
-| `replyCalcShow` | frontend/js/reply-kit.js:1029 |
-| `replyCalcWork` | frontend/js/reply-kit.js:419 |
-| `replyCalcWorkPane` | frontend/js/reply-kit.js:1054 |
-| `replyCompare` | frontend/js/reply-kit.js:174 |
-| `replyDrawAll` | frontend/js/reply-kit.js:35 |
-| `replyFillMeters` | frontend/js/reply-kit.js:194 |
-| `replyFinish` | frontend/js/reply-kit.js:1590 |
-| `replyFoldLong` | frontend/js/reply-kit.js:1944 |
-| `replyGist` | frontend/js/reply-kit.js:1939 |
-| `replyMeter` | frontend/js/reply-kit.js:161 |
-| `replyMonthName` | frontend/js/reply-kit.js:202 |
-| `replyNoteCard` | frontend/js/reply-kit.js:2037 |
-| `replyNoteEntry` | frontend/js/reply-kit.js:1986 |
-| `replyNoteId` | frontend/js/reply-kit.js:1981 |
-| `replyNotePreviews` | frontend/js/reply-kit.js:1990 |
-| `replyPanelShell` | frontend/js/reply-kit.js:45 |
-| `replyPeekLink` | frontend/js/reply-kit.js:2009 |
-| `replyRecordCards` | frontend/js/reply-kit.js:1639 |
-| `replyReveal` | frontend/js/reply-kit.js:1907 |
-| `replyRevealWanted` | frontend/js/reply-kit.js:1902 |
-| `replySpark` | frontend/js/reply-kit.js:137 |
-| `replyStatCard` | frontend/js/reply-kit.js:105 |
-| `replyStatCards` | frontend/js/reply-kit.js:207 |
-| `replyStatsPanel` | frontend/js/reply-kit.js:262 |
-| `replyTimelinePanel` | frontend/js/reply-kit.js:296 |
+| `replyCalcConvertPane` | frontend/js/reply-calc-panes.js:421 |
+| `replyCalcEquation` | frontend/js/reply-calc-panes.js:176 |
+| `replyCalcHistory` | frontend/js/reply-calc-panes.js:312 |
+| `replyCalcKeypad` | frontend/js/reply-calc-panes.js:265 |
+| `replyCalcWorkPane` | frontend/js/reply-calc-panes.js:6 |
+
+### frontend/js/reply-kit.js (37)
+
+| Name | File:line |
+|---|---|
+| `calcFigure` | frontend/js/reply-kit.js:709 |
+| `openCalculator` | frontend/js/reply-kit.js:433 |
+| `renderRelatedElsewhere` | frontend/js/reply-kit.js:72 |
+| `renderReplyPanel` | frontend/js/reply-kit.js:27 |
+| `renderToolsUnsupportedNotice` | frontend/js/reply-kit.js:916 |
+| `replyByHelpPanel` | frontend/js/reply-kit.js:967 |
+| `replyByHover` | frontend/js/reply-kit.js:988 |
+| `replyByline` | frontend/js/reply-kit.js:1020 |
+| `replyBylineFacts` | frontend/js/reply-kit.js:945 |
+| `replyCalcActions` | frontend/js/reply-kit.js:586 |
+| `replyCalcBuild` | frontend/js/reply-kit.js:461 |
+| `replyCalcPanel` | frontend/js/reply-kit.js:408 |
+| `replyCalcResult` | frontend/js/reply-kit.js:678 |
+| `replyCalcShow` | frontend/js/reply-kit.js:719 |
+| `replyCalcWork` | frontend/js/reply-kit.js:422 |
+| `replyCompare` | frontend/js/reply-kit.js:177 |
+| `replyDrawAll` | frontend/js/reply-kit.js:38 |
+| `replyFillMeters` | frontend/js/reply-kit.js:197 |
+| `replyFinish` | frontend/js/reply-kit.js:749 |
+| `replyFoldLong` | frontend/js/reply-kit.js:1103 |
+| `replyGist` | frontend/js/reply-kit.js:1098 |
+| `replyMeter` | frontend/js/reply-kit.js:164 |
+| `replyMonthName` | frontend/js/reply-kit.js:205 |
+| `replyNoteCard` | frontend/js/reply-kit.js:1196 |
+| `replyNoteEntry` | frontend/js/reply-kit.js:1145 |
+| `replyNoteId` | frontend/js/reply-kit.js:1140 |
+| `replyNotePreviews` | frontend/js/reply-kit.js:1149 |
+| `replyPanelShell` | frontend/js/reply-kit.js:48 |
+| `replyPeekLink` | frontend/js/reply-kit.js:1168 |
+| `replyRecordCards` | frontend/js/reply-kit.js:798 |
+| `replyReveal` | frontend/js/reply-kit.js:1066 |
+| `replyRevealWanted` | frontend/js/reply-kit.js:1061 |
+| `replySpark` | frontend/js/reply-kit.js:140 |
+| `replyStatCard` | frontend/js/reply-kit.js:108 |
+| `replyStatCards` | frontend/js/reply-kit.js:210 |
+| `replyStatsPanel` | frontend/js/reply-kit.js:265 |
+| `replyTimelinePanel` | frontend/js/reply-kit.js:299 |
 
 ### frontend/js/reveal-targets.js (23)
 

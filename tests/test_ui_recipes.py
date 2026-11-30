@@ -4110,7 +4110,7 @@ def test_one_builder_draws_a_thinking_fold() -> None:
         ("ask-compose.js", 'thinkingFoldIn(thinkingHost)'),
         ("writing-desk.js", 'thinkingFoldIn(thinkingHost)'),
     ):
-        assert call in js[name], f"{name} no longer draws its reasoning with the one fold"
+        assert call in (frontend_text(name) if name == "chat-turn.js" else js[name]), f"{name} no longer draws its reasoning with the one fold"
     html = re.sub(r"<!--.*?-->", "", (ROOT / "frontend" / "index.html").read_text(encoding="utf-8"), flags=re.S)
     assert not re.search(r"<details[^>]*>\s*<summary[^>]*>[^<]*thinking", html, flags=re.I), (
         "a thinking fold written into index.html instead of built by thinkingFold"
@@ -5606,7 +5606,7 @@ def test_an_insights_verdicts_are_one_compact_pair_on_the_sentences_row() -> Non
     )
     assert "border: 0" in css and "background: transparent" in css, "the pair is quiet at rest"
     for name in ("chat-turn.js", "tidy.js"):
-        assert "insightLine(" in (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8"), name
+        assert "insightLine(" in frontend_text(name), name
 
 
 def test_a_changed_setting_is_marked_by_the_rows_recipe():
@@ -5710,7 +5710,7 @@ def test_answer_shape_is_lifted_in_one_place():
 # not a name; a new one fails the build.
 FIRST_LINE_SPLIT = re.compile(r'\.split\("\\n"\)\[0\]')
 FIRST_LINE_NOT_A_NAME = {
-    "answer-kit.js": 1,  # a figure caption's own words, not a note (placeAnswerFigures, moved from capture-ask.js)
+    "answer-ground.js": 1,  # a figure caption's own words, not a note (placeAnswerFigures, moved from capture-ask.js)
     "documents-code-check.js": 1,  # a parser message (split out of documents-code.js, L-world-class-914)
     "documents-code-run.js": 1,  # a run message
     "documents-code-tools.js": 1,  # a search seed from code
@@ -6252,7 +6252,7 @@ def test_the_file_viewer_is_two_docks_and_a_filmstrip() -> None:
     ):
         assert needle in view, needle
     rest = view[view.index("const canRest = () =>") :][:400]
-    for guard in ("!keysSeen", "!reducedMotion()", ":focus-visible"):
+    for guard in ("!keysSeen", "!lb.reducedMotion()", ":focus-visible"):
         assert guard in rest, f"the bars must not rest: {guard}"
     assert 'e.pointerType === "mouse"' in view[view.index("const wake = (e) =>") :][:400]
     lazy = (ROOT / "frontend" / "css" / "lightbox-lazy.css").read_text(encoding="utf-8")
@@ -7338,7 +7338,7 @@ def test_a_cards_one_action_sits_left_with_an_icon_and_a_dialogs_primary_stays_f
     assert "align-self: flex-start" in _rule_exact(forms, ".dash-body>button")
     dash = frontend_text("dashboard.js")
     assert dash.count('smallButton("ph:sparkle Generate this week\'s digest"') == 2
-    kit = _js_scope.unwrapped((ROOT / "frontend" / "js" / "reply-kit.js").read_text(encoding="utf-8"))
+    kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
     assert 'smallButton("ph:function Insert as equation"' in kit
     assert 'insert.classList.add("primary")' in kit and "false);\n  insert.classList.add" in kit
 
@@ -7762,7 +7762,7 @@ def test_a_menu_rows_glyph_rides_on_its_item_not_on_its_index() -> None:
     js = ROOT / "frontend" / "js"
     now = {p.name for p in js.glob("*.js") if 'querySelectorAll(":scope > .menu-item")' in p.read_text(encoding="utf-8")}
     assert now <= INDEX_MATCHED_MENU_ROWS, f"{sorted(now - INDEX_MATCHED_MENU_ROWS)} match menu rows by index; give the item a `lead` instead"
-    assert 'typeof item.lead === "function"' in (js / "sheets-selects.js").read_text(encoding="utf-8")
+    assert 'typeof item.lead === "function"' in frontend_text("sheets-selects.js")
     assert "`lead`" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
 
 
@@ -7771,7 +7771,7 @@ def test_a_menu_that_belongs_to_a_row_is_a_kebab_menu_with_an_anchor_and_a_choic
     instead: `kebabMenu(items, label, { anchor })` places the open menu off the anchor's box (`kebabMenu.beside`), and an item's `current`
     marks the chosen row. A surface draws neither a ⋯ nor a placement of its own."""
     js = ROOT / "frontend" / "js"
-    selects = (js / "sheets-selects.js").read_text(encoding="utf-8")
+    selects = frontend_text("sheets-selects.js")
     assert "{ vertical = false, anchor = null } = {}" in selects and "kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener)" in selects
     assert 'if (item.current) button.setAttribute("aria-current", "true")' in selects
     css = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
@@ -7907,7 +7907,7 @@ def test_a_rail_opener_never_rides_over_the_strip_above_its_split() -> None:
     band = css[css.index("@media (min-width: 600px) and (max-width: 819.98px)") :]
     rule = re.search(r"#tab-library > #library-subtabs:has\(~ #library-view-skills:not\(\.hidden\)\)\s*\{([^}]*)\}", band)
     assert rule and "padding-left: calc(max(var(--sidebar-toggle-size), var(--target-min)) + 2 * var(--sidebar-toggle-inset))" in rule.group(1)
-    js = (ROOT / "frontend" / "js" / "sheets-selects.js").read_text(encoding="utf-8")
+    js = frontend_text("sheets-selects.js")
     wired = re.search(r"for \(const name of \[([^\]]*)\]\) onSurface\(name, wire\)", js)
     assert wired and '"library"' in wired.group(1)
 

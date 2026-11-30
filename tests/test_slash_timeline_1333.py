@@ -15,6 +15,7 @@ from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
 from tests import _js_scope
 from tests._clock import pin_clock
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 10, 30, 9, 0)
@@ -99,7 +100,7 @@ def test_nothing_to_draw_draws_nothing(client, clock, session):
 #: The strip was a bare spark; the owner (2026-11-12) could not read a value
 #: off it, so it is the chart recipe's line now, with a tooltip and a table.
 def test_the_reply_kit_draws_a_timeline_panel_with_the_chart_recipe():
-    kit = _js_scope.unwrapped((ROOT / "frontend" / "js" / "reply-kit.js").read_text(encoding="utf-8"))
+    kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
     assert "timeline: (event) => replyTimelinePanel(event)" in kit
     body = kit.split("function replyTimelinePanel", 1)[1].split("\n}\n", 1)[0]
     assert "drawAskChart(" in body and "event.points" in body and "event.labels" in body

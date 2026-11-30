@@ -48,7 +48,7 @@ def test_the_completion_is_wired_into_the_markdown_sources() -> None:
 
 
 def test_a_multi_line_formula_is_drawn_over_its_first_line_and_folds_the_rest() -> None:
-    cm = _read("documents-cm.js")
+    cm = frontend_text("documents-cm.js")
     assert "mdMathBlockFrom(blockLines, at)" in cm
     assert 'class: "cm-md-math-fold"' in cm
     assert '".cm-md-math-fold": { display: "none" }' in _read("documents-cm-theme-rules.js")

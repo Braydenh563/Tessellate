@@ -11,6 +11,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
@@ -148,7 +149,7 @@ def test_the_embedded_picture_click_listens_to_click_only_so_a_press_still_reach
     assert 'addEventListener("click"' in box and "mousedown" not in box and "pointerdown" not in box and "preventDefault" not in box
     from tests._js_scope import unwrapped
 
-    cm = unwrapped((JS / "documents-cm.js").read_text(encoding="utf-8"))  # the file is one closure now (L-documents-62)
+    cm = unwrapped(frontend_text("documents-cm.js"))  # the file is one closure now (L-documents-62)
     widget = cm[cm.index("class DocEmbedWidget") :][:1200]
     assert "ignoreEvent() {\n      return true;" in widget
 

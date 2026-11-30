@@ -102,6 +102,6 @@ def test_the_wiring_is_in_place() -> None:
     docs = _read("documents.js")
     assert 'cite: { custom: "cite" }' in docs and "docPairInput.citeInsert(" in docs
     assert "docPairInput.citeFootnotes(String(raw" in docs
-    assert "docPairInput.citeKeys(docStr(doc))" in _read("documents-cm.js")
+    assert "docPairInput.citeKeys(docStr(doc))" in frontend_text("documents-cm.js")
     assert 'id: "cite"' in frontend_text("editor.js")
     assert "`\\n[${sigil}${id}]:`" in _read("documents-callouts.js")

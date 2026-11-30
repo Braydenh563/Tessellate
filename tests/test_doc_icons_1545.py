@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 NOTES = frontend_text("notes-list.js")
 DOCS = (JS / "documents.js").read_text(encoding="utf-8")
-CM = (JS / "documents-cm.js").read_text(encoding="utf-8")
+CM = frontend_text("documents-cm.js")
 EXPORT = unwrapped((JS / "documents-export.js").read_text(encoding="utf-8"))
 
 node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not available")

@@ -125,7 +125,7 @@ def test_the_info_string_splits_into_language_and_title() -> None:
 
 
 def test_live_draws_the_title_and_a_language_button() -> None:
-    cm = _read("documents-cm.js")
+    cm = frontend_text("documents-cm.js")
     assert "docPairInput.fenceParts(" in cm
     assert "DocFenceLabelWidget" in cm
     assert "data-lang]::after" not in _read("documents-cm-theme.js")

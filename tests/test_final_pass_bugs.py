@@ -15,7 +15,7 @@ from tests._js_scope import unwrapped
 from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-LIGHTBOX = (ROOT / "frontend" / "js" / "lightbox-view.js").read_text(encoding="utf-8")
+LIGHTBOX = frontend_text("lightbox-view.js")
 CATEGORIES = _js_scope.unwrapped((ROOT / "frontend" / "js" / "categories-panel.js").read_text(encoding="utf-8"))
 AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
 
@@ -29,9 +29,9 @@ def test_a_zoom_left_on_the_other_viewer_is_cleared() -> None:
     # The lightbox zooms the picture or the PDF page column, whichever is
     # shown. Paging from a zoomed PDF to a picture reset only the picture,
     # and the next PDF opened at the old scale with the zoom reading 100%.
-    body = LIGHTBOX[LIGHTBOX.index("const applyZoom = () => {") :]
+    body = LIGHTBOX[LIGHTBOX.index("lb.applyZoom = () => {") :]
     body = body[: body.index("\n  };\n")]
-    assert "const other = isImg ? pdfPages : img;" in body
+    assert "const other = isImg ? lb.pdfPages : lb.img;" in body
     assert 'other.style.transform = "";' in body and 'other.classList.remove("zoomed");' in body
 
 

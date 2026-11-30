@@ -20,6 +20,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -123,7 +124,7 @@ def test_the_guide_keeps_its_box_open_and_queues() -> None:
 
 
 def test_a_queued_chat_send_keeps_the_box() -> None:
-    turn = _read("chat-turn.js")
+    turn = frontend_text("chat-turn.js")
     assert "if (!opts.keepBox) {" in turn
     attach = _read("chat-attach.js")
     send = attach[attach.index("async function sendChatMessage(") :][:1200]

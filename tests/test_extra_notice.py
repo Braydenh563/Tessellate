@@ -55,10 +55,10 @@ def test_the_notice_is_the_recipe_and_dismissal_ends_on_a_state_change() -> None
 
 
 def test_surfaces_mount_it_and_nobody_builds_a_second_one() -> None:
-    lightbox = (ROOT / "frontend" / "js" / "lightbox-view.js").read_text(encoding="utf-8")
+    lightbox = frontend_text("lightbox-view.js")
     library = frontend_text("library.js")
     chat = (ROOT / "frontend" / "js" / "web-panel.js").read_text(encoding="utf-8")
-    assert 'extraNoticeMount(doc, "pdfpages")' in lightbox
+    assert 'extraNoticeMount(lb.doc, "pdfpages")' in lightbox
     assert re.search(r'extraNoticeMount\([^)]*"rapidocr"', library)
     assert 'extraNoticeMount(' in chat and '"searxng"' in chat
     app = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")

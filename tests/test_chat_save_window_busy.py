@@ -6,6 +6,7 @@ The composer queue now counts that window as busy for the conversation it
 belongs to, so the message waits and is sent when the turn returns."""
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend/js"
 
@@ -21,7 +22,7 @@ def test_queue_busy_covers_the_save_window_of_the_open_conversation():
 
 
 def test_turn_marks_its_conversation_finishing_and_the_send_unmarks_it_before_draining():
-    turn = _read("chat-turn.js")
+    turn = frontend_text("chat-turn.js")
     assert "chatQueue.finishing.add(convRef)" in turn
     send = _read("chat-attach.js")
     body = send[send.index("async function sendChatMessage") :]

@@ -232,7 +232,7 @@ def test_the_caret_readout_is_drawn_once_per_key_in_the_engine():
 # patches the Live set instead of rebuilding the visible lines, a table is
 # parsed from its own lines, and a fresh frame closure is known by its source.
 ROOT = JS.parent.parent
-CMJS = (JS / "documents-cm.js").read_text(encoding="utf-8")
+CMJS = (JS / "documents-cm.js").read_text(encoding="utf-8") + (JS / "documents-cm-widgets.js").read_text(encoding="utf-8")
 _LOAD = f"""
 const fs = require("fs"), vm = require("vm");
 const read = (f) => fs.readFileSync({json.dumps(str(ROOT / "frontend"))} + "/" + f, "utf8");
@@ -318,6 +318,7 @@ def test_a_patched_live_set_is_the_set_a_full_rebuild_draws(text):
         + 'vm.runInContext(read("js/documents-props.js"), ctx);\n'
         + f"vm.runInContext({json.dumps(helpers + chr(10) + anchor + _STUBS)}, ctx);\n"
         + 'vm.runInContext(read("js/documents-cm.js"), ctx);\n'
+        + 'vm.runInContext(read("js/documents-cm-widgets.js"), ctx);\n'
         + f"ctx.DOC = {json.dumps(text)};\n"
         + """
 const out = vm.runInContext(`(() => {

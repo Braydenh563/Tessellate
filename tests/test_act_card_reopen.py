@@ -97,7 +97,7 @@ def test_confirm_with_an_expired_id_runs_nothing(client):
 def test_the_reopen_path_redraws_the_card():
     kit = (ROOT / "frontend/js/sheets-selects.js").read_text(encoding="utf-8")
     assert "renderToolConfirm.saved(handles, message)" in kit
-    assert "renderToolConfirm(act.type" in (ROOT / "frontend/js/answer-kit.js").read_text(encoding="utf-8")
+    assert "renderToolConfirm(act.type" in frontend_text("answer-kit.js")
     card = frontend_text("ask-compose.js")
     assert "event.notice" in card and "offer.notice" in card
     assert "This offer has expired. Ask again to redo it." in (ROOT / "src/tessellate/api/routes_conversations.py").read_text(encoding="utf-8")
@@ -285,8 +285,8 @@ def test_a_typed_yes_still_reads_done(client):
 
 
 def test_the_page_queues_an_outcome_pressed_before_its_turn_is_saved():
-    kit = (ROOT / "frontend/js/answer-kit.js").read_text(encoding="utf-8")
-    turn = (ROOT / "frontend/js/chat-turn.js").read_text(encoding="utf-8")
+    kit = frontend_text("answer-kit.js")
+    turn = frontend_text("chat-turn.js")
     assert "msg.saving" in kit and "msg.turnIndex" in kit
     assert "bubble.saving = []" in turn or ".saving = []" in turn
     assert "turnIndex = convRef.turns.length - 1" in turn and "saving.splice" in turn

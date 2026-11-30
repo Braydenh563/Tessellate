@@ -3,11 +3,9 @@
 Measured 2026-11-14: 29 lines, its stages on `chatSendTurn.stage`."""
 
 import re
-from pathlib import Path
+from tests._app_js import frontend_text
 
-from tests._js_scope import unwrapped
-
-JS = unwrapped((Path(__file__).resolve().parent.parent / "frontend" / "js" / "chat-turn.js").read_text(encoding="utf-8"))
+JS = frontend_text("chat-turn.js")
 
 
 def test_chat_send_turn_stays_a_short_driver():

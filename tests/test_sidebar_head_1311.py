@@ -6,9 +6,10 @@ sticky: y17 level with the heading, scrolled or not (scratchpad side2.js)."""
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-JS = (ROOT / "frontend" / "js" / "sheets-selects.js").read_text(encoding="utf-8")
+JS = frontend_text("sheets-selects.js")
 CSS = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
 
 

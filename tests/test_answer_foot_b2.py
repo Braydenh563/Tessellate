@@ -18,12 +18,12 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from tests._app_js import frontend_text
 
+from tests._app_js import frontend_text
 from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parent.parent
-KIT = frontend_text("answer-kit.js")
+KIT = unwrapped((Path(__file__).resolve().parent.parent / "frontend/js/answer-kit.js").read_text(encoding="utf-8"))  # the foot is this file's own closure, not a kit sibling
 CSS = (ROOT / "frontend/css/answer-foot-lazy.css").read_text(encoding="utf-8")
 POP = (ROOT / "frontend/css/popup-anatomy-lazy.css").read_text(encoding="utf-8")
 
@@ -73,7 +73,7 @@ def test_a_chip_says_what_it_opens_and_one_part_is_open_at_a_time() -> None:
 def test_the_foot_adds_no_names_to_the_shared_scope() -> None:
     """Nothing here is called from another file, so it is one closure."""
     start = KIT.index("//: **One answer foot**")
-    assert KIT[start:].count("\n(() => {\n") == 1 and KIT.rstrip().endswith("})();")
+    assert KIT[start:].count("\n(() => {\n") == 1 and re.sub(r"\nObject\.assign\(Kit, \{[^}]*\}\);?\s*$", "", KIT).rstrip().endswith("})();")
 
 
 def test_the_observer_cannot_hear_itself() -> None:
@@ -148,7 +148,7 @@ def test_an_answers_actions_are_in_its_head_row() -> None:
     over the head's corner covered the byline and the first line at 390 with
     touch on. Chat and the popup agent put the row in the name row, in its
     flow, as Ask's column head does; a question's row stays under its bubble."""
-    chat = unwrapped((ROOT / "frontend/js/chat-turn.js").read_text(encoding="utf-8"))
+    chat = frontend_text("chat-turn.js")
     reopened = (ROOT / "frontend/js/sheets-selects.js").read_text(encoding="utf-8")
     palette = (ROOT / "frontend/js/palette.js").read_text(encoding="utf-8")
     #: The failed turn's row, and the one list the live and reopened paths share.

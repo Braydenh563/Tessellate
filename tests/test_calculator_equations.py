@@ -25,7 +25,7 @@ from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-KIT = _js_scope.unwrapped((JS / "reply-kit.js").read_text(encoding="utf-8"))
+KIT = _js_scope.unwrapped(frontend_text("reply-kit.js"))
 EDITOR = (JS / "math-editor.js").read_text(encoding="utf-8")
 PANES = (JS / "settings-panes.js").read_text(encoding="utf-8")
 
@@ -246,7 +246,7 @@ def test_the_scientific_mode_is_a_seg_with_its_own_keys_and_no_eval() -> None:
     assert "eval(" not in region and "new Function" not in region and "Function(" not in region
     work = KIT.split("function replyCalcWorkPane", 1)[1].split("function replyCalcEquation", 1)[0]
     assert 'replyCalc.seg("Calculator kind"' in work and 'replyCalc.seg("Angle unit"' in work
-    assert "replyCalcKeypad(box, equals, { keys: replyCalc.sciKeys" in work
+    assert "replyCalcKeypad(box, equals, { keys: Kit.replyCalc.sciKeys" in work
     seg = KIT.split("  seg(label, choices, value, onChange) {", 1)[1].split("\n  },", 1)[0]
     assert '"tabs-line popup-kinds calc-seg"' in seg and "aria-selected" in seg and 'classList.toggle("active"' in seg
     #: One Tab stop per keypad and the arrows walk it: the same function builds both.
