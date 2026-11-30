@@ -876,6 +876,11 @@ COLOUR_HOMES = {"00-tokens-shell.css", "05-sidebars-themes.css"}
 #: The literals still outside them, per file, as Brief 57 left them: a ratchet
 #: that only goes down. A file not named here may hold none.
 COLOUR_LITERALS_LEFT = {
+    #: L-ui-modernisation-258: characters-lazy's 28 (the companion's shadow and
+    #: cloud bed, the planet highlight, the nebula stops, the feminine skin, the
+    #: accent glow's relative-colour set) to 05 with their selectors: 666,972
+    #: computed values, light and dark, three load orders (desktop-companion.html
+    #: one of them), same.
     #: 2026-11-30, L-ui-modernisation-257: library-lazy's 29 (the sticky's paper,
     #: ink, edge and lift, the map topic's shadow, the photo tick, the frame tints
     #: and the map picture's branch palette) to 05 with their selectors: 445,176
@@ -902,7 +907,6 @@ COLOUR_LITERALS_LEFT = {
     #: 08 dissolved (UI plan 13b, 2026-11-12): its 58 moved with their rules,
     #: 23 into the two colour files, 28 to the faces, five to 07 (the Ring room
     #: section), one each to 02 and 04.
-    "characters-lazy.css": 28,
     "04-chat-dock-appearance.css": 2,
     #: Moved from 07-whiteboard-misc.css with the lightbox CSS (4668f1456): the
     #: HTML preview's white page ground, on purpose.

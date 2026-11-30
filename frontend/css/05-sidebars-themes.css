@@ -5625,6 +5625,19 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   overflow: visible;
 }
 
+@supports (color: oklch(from red 0.5 clamp(0.1, c, 0.2) h)) {
+  /* The accent's part: a tint on the light, its chroma capped so a warm
+     accent warms the glow a little and never turns it (an out-of-gamut
+     colour is clipped one way when painted directly and another inside an
+     opacity layer, and a ring's front half once came out olive while its
+     back half was blue). */
+  .nm-atlas, .atl-orbits {
+    --atl-glow-c: color-mix(in oklab, oklch(from var(--accent) 0.84 clamp(0.04, calc(c * 0.7), 0.09) h) 35%, #c3d8f8);
+    --atl-ring-c: color-mix(in oklab, oklch(from var(--accent) 0.78 clamp(0.04, calc(c * 0.7), 0.1) h) 25%, #c8d6ff);
+    --atl-iris-c: color-mix(in oklab, oklch(from var(--accent) 0.6 clamp(0.06, c, 0.17) h) 30%, #4a62b8);
+  }
+}
+
 .nm-atlas:not(.atl-layer) .atl-pose { rotate: calc(var(--atl-lean-dir) * 3.5deg); transition: rotate calc(var(--motion-slow) * 1.8) var(--ease-in-out); }
 
 .atl-lw-root:is(.atl-lw-root-neb, .atl-lw-root-neb-front) { rotate: calc(var(--atl-lean-dir) * -1.6deg); transition: rotate calc(var(--motion-slow) * 4.5) var(--ease-spring) var(--motion-fast); }
@@ -6081,4 +6094,59 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 .wb-lib-thumb .wb-thumb-b9 {
   --thumb-b: #bab0ab;
+}
+
+/* --- The companions' fixed colours (L-ui-modernisation-258) -----------------
+   Moved from characters-lazy.css with their selectors, so the cascade is the
+   same (desktop-companion.html loads this file before that one too): the
+   soft shadow under a companion, deeper on dark; Atlas's cloud bed when it
+   lies down (a pale lilac haze with three stars in it); a planet's highlight;
+   the nebula band and cloud stops; the tongue, the teardrop, the feminine
+   look's paler lilac skin, and the classic props' cap. */
+#nm-buddy::before {
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.24), transparent);
+}
+
+:root[data-theme="dark"] #nm-buddy::before {
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+}
+
+#nm-buddy[data-atlas-figure]:is([data-pose="lie"], [data-pose="lie-2"], [data-pose="curl"])::before {
+  background:
+    radial-gradient(1px 1px at 22% 42%, rgb(255 255 255 / 0.9), transparent),
+    radial-gradient(1px 1px at 58% 30%, rgb(255 255 255 / 0.8), transparent),
+    radial-gradient(1px 1px at 79% 60%, rgb(255 255 255 / 0.7), transparent),
+    radial-gradient(38% 70% at 34% 46%, rgb(220 223 249 / 0.6), transparent),
+    radial-gradient(42% 72% at 68% 52%, rgb(195 196 241 / 0.55), transparent),
+    radial-gradient(closest-side, rgb(125 116 194 / 0.5) 45%, rgb(65 59 148 / 0.28) 78%, transparent);
+}
+
+.atl-orbiter {
+  background: radial-gradient(circle at 34% 32%, rgb(255 255 255 / 0.9) 0 16%, var(--atl-p) 46%);
+}
+
+.nm-atlas .atl-st-band0 { stop-color: #262a6a; }
+
+.nm-atlas .atl-st-band1 { stop-color: #6d52b8; }
+
+.nm-atlas .atl-st-band2 { stop-color: #4a3c96; }
+
+.nm-atlas .atl-st-band-fade { stop-color: #6d52b8; stop-opacity: 0; }
+
+.nm-atlas .atl-st-cloud-pink { stop-color: #e39ad8; }
+
+.nm-atlas .atl-st-cloud-blue { stop-color: #6fb4ee; }
+
+.nm-atlas .atl-tongue { fill: #ff94aa; }
+
+.nm-atlas .atl-drop { fill: #a5dcff; }
+
+.atl-classic-props .atl-cl-cap { fill: color-mix(in oklab, var(--accent) 55%, #1b1f4a); stroke: #0d0f22; }
+
+.nm-atlas[data-atlas-look="feminine"] {
+  --atl-hi: #eef2fe;
+  --atl-lt: #dcdff9;
+  --atl-md: #c3c4f1;
+  --atl-dp: #a49fdd;
+  --atl-rim: #7d74c2;
 }
