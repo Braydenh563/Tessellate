@@ -15,8 +15,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 110 | 4 | 0 | 16 | 210 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 6 | 0 | 0 | 0 | 6 |
-| general | 0 | 17 | 2 | 0 | 8 | 19 |
+| world-class | 0 | 5 | 0 | 0 | 0 | 5 |
+| general | 0 | 18 | 2 | 0 | 8 | 20 |
 | all | 96 | 134 | 7 | 0 | 24 | 237 |
 
 ## graph
@@ -178,6 +178,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-70** `general` open, L: Wall-clock bounds in tests: convert each to CPU time, an op count or an event-held fake, keeping every budget; add a lint in tests/test_fixed_clock_lint.py that fails any such difference compared with a number, with no file list. From hub 2026-11-21, #241 CI. Evidence: 63 test files assert perf_counter/time.time/monotonic differences against a number; #241 claim-check hostile4 2.26 s on a 0.05 s read, #242 slow-model timeout
 - [ ] **L-general-74** `general` open, M: Sealed recording trim: stream the decrypt, no plaintext temp copy. From L685 review. Evidence: routes_recordings.py:244 trim_recording (L632's route, kept at the CD merge): sealed_files.readable decrypts the whole file into RAM and writes a plaintext copy to data_dir/tmp until the block ends; a kill mid-trim leaves it. Same helper has 10 call sites; check startup sweeps OPEN_PREFIX, then stream-decrypt.
 - [ ] **L-general-61** `general` open, M: Find what lays out 10 times a second while the companion idles (tempo steps on SVG). From agent E, L707 probe. Evidence: avatars.js nameMarkBuddyTempo: Atlas idle on the dashboard at 4x, 1093x614: 12 to 16 layouts per 1.2 s with the companion on, 0 with it off (MODE probe, 3 runs)
+- [ ] **L-general-78** `general` open, S: Move the other process_time test budgets to thread_time where the timed call runs on the calling thread. From Hub 2 2026-11-29, #253 CI. Evidence: On #253 (py3.13 leg 1, 02ebfd0e2) test_learning_large_l133 billed filing_accuracy 3.5 s of process CPU against 1 s; it takes 36 ms locally. process_time counts every thread in the xdist worker, so a stray thread from another test was charged to it. Fixed there by thread_time (f93eb9cbc). Conditions: confirm each timed call runs wholly on the calling thread (thread_time misses pool work and would hide real cost); a call that uses a pool keeps process_time and gets a no-stray-thread guard; say why in the commit
 
 ## Owner calls
 
