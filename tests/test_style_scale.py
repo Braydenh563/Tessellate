@@ -438,9 +438,9 @@ def test_every_token_the_stylesheet_uses_is_declared_somewhere():
     """
     text = _stylesheet()
     declared = set(DECLARED.findall(text))
-    # Set from JavaScript rather than in the stylesheet. Each one is written
+    # Set from JavaScript rather than in the stylesheet (`--glide-w`, `--glide-h`: glideStrip, shell-reminders.js:344, paid for the five `--layer-*` bases). Each one is written
     # with `setProperty` on an element, so the sheet never declares it.
-    SET_BY_JS = {"--zoom", "--density", "--glass-blur", "--radius", "--page", "--bg-art-opacity"}
+    SET_BY_JS = {"--zoom", "--density", "--glass-blur", "--radius", "--page", "--bg-art-opacity", "--glide-w", "--glide-h"}
     missing = sorted({n for n in VAR_NO_FALLBACK.findall(text) if n not in declared} - SET_BY_JS)
     assert not missing, (
         "These tokens are used but declared nowhere, so they render as nothing "
@@ -975,10 +975,96 @@ def test_every_declared_token_is_read():
 # --- layers (UI_MODERNISATION Phase 13 decision 12) ----------------------------------
 
 #: Literal z-index values above 2, as Brief 57 measured them (49 distinct values
-#: from 3 to 100000, about thirty of them global layers). The decision's scale
-#: (`--layer-raised` 2 to `--layer-lock` 80) folds them in with an order map
-#: (agent-remaining/grammar57-1011.md); until then the count may only fall.
-Z_LITERALS_LEFT = 105
+#: from 3 to 100000, about thirty of them global layers). Stage B1 folded the root
+#: stacking context's values (30 up to 1042) onto the `--layer-*` tokens in one
+#: order-preserving map, 105 down to 53. What is left is named below, and only the
+#: stage B2 raises (INBOX-tracked) and the board and graph's own layers remain, so
+#: the count may only fall.
+Z_LITERALS_LEFT = 53
+
+#: Layers that stay literal because they rank siblings inside one component's own
+#: stacking context (the board's chrome and objects are ranked by script with
+#: unbounded integers, the graph card and the sidebar are `.card` contexts), so a
+#: root token means nothing there. Key `file:selector=value`; a family compresses to
+#: -1..2 later, one component per commit (LEDGER, ui-modernisation).
+LOCAL_LAYERS = {
+    "02-chat-graph:.graph-minimap=5": "graph card, own context",
+    "02-chat-graph:.graph-overlay=6": "graph card, own context",
+    "02-chat-graph:.graph-legend-row=5": "graph card, own context",
+    "02-chat-graph:.graph-node-menu=80": "graph card, own context: above its popups, and no root value sits between",
+    "04-chat-dock-appearance:.doc-dock-menu-list=5": "inside the dock's own context",
+    "06-timeline-dialogs:#wb-back-to-boards=20": "board chrome",
+    "06-timeline-dialogs:.whiteboard-floating-panel=10": "board chrome",
+    "06-timeline-dialogs:.wb-shape-menu=20": "board chrome",
+    "07-whiteboard-misc:.sidebar-collapse-toggle=20": "sidebar card, own context",
+    "07-whiteboard-misc:.layout-sidebar-collapsed>.sidebar-collapsed:hover, .layout-=100": "sidebar card, own context",
+    "07-whiteboard-misc:.wb-map-focus=6": "board chrome",
+    "07-whiteboard-misc:.wb-map-legend=6": "board chrome",
+    "07-whiteboard-misc:.wb-map-empty=6": "board chrome",
+    "07-whiteboard-misc:.wb-map-templates=6": "board chrome",
+    "07-whiteboard-misc:.wb-gestures=5": "board chrome",
+    "07-whiteboard-misc:.wb-navigator=6": "board chrome",
+    "07-whiteboard-misc:.wb-search-bar=26": "board chrome",
+    "07-whiteboard-misc:.wb-topbar=20": "board chrome",
+    "07-whiteboard-misc:.wb-topbar:has([data-wb-menu-toggle][aria-expanded=\"true\"])=24": "board chrome",
+    "07-whiteboard-misc:.wb-board-menu=30": "board chrome",
+    "07-whiteboard-misc:.wb-context=22": "board chrome",
+    "07-whiteboard-misc:.wb-map-strip=22": "board chrome",
+    "07-whiteboard-misc:.wb-map-radial=23": "board chrome",
+    "07-whiteboard-misc:.wb-sidebar=25": "board chrome",
+    "library-lazy:.wb-resize-handle=5": "board objects, ranked by script",
+    "library-lazy:.wb-rotate-handle=5": "board objects, ranked by script",
+    "library-lazy:.wb-map-resize-grip=5": "board objects, ranked by script",
+    "library-lazy:.wb-object-grip:where(:not(.wb-map-resize-grip, .wb-resize-h=6": "board objects, ranked by script",
+    "library-lazy:.wb-card:active=100": "board objects, ranked by script",
+    "library-lazy:.wb-map-collapse=6": "board chrome",
+    "library-lazy:.wb-map-count=5": "board chrome",
+    "library-lazy:.wb-shape-label-editor=100000": "above every card: ranks against unbounded script integers",
+    "library-lazy:.wb-format=25": "board chrome",
+    "00-tokens-shell:.selectbar=19": "root, interleaved with the board chrome at 20 to 25 (sweep): stays below the dock base",
+    "05-sidebars-themes:#tab-notes .dock[data-dock-name=\"notes\"]=19": "root, interleaved with the board chrome at 20 to 25 (sweep): stays below the dock base",
+    "05-sidebars-themes:.notes-subtabs, .library-subtabs=20": "root, interleaved with the board chrome at 20 to 25 (sweep): stays below the dock base",
+}
+
+#: Root-context layers above the B1 band (1045 up to 3100), which cannot fold in
+#: order into the 65..79 left under the toast: each is a deliberate stage B2 change
+#: (docs/DESIGN.md, Layers; LEDGER ui-modernisation).
+B2_PENDING = {
+    "00-tokens-shell:.boot-splash=3000": "B2 item 5, lock + 1",
+    "01-forms-settings:.lock-overlay.lock-prompt=1045": "B2 item 2, the confirm tier",
+    "01-forms-settings:#toast-box=2150": "B2 item 1, --layer-toast",
+    "01-forms-settings:.modal-overlay.confirm-overlay=2100": "B2 item 2, the confirm tier",
+    "02-chat-graph:.pointer-menu-host=2600": "B2 item 2, the menu tier",
+    "02-chat-graph:.action-menu.action-menu-escaped=2550": "B2 item 2, the menu tier",
+    "05-sidebars-themes:.editor-menu=2550": "B2 item 2, the menu tier",
+    "05-sidebars-themes:.tag-suggest, .search-suggest, .search-suggest-ghost=2550": "B2 item 2, the menu tier",
+    "05-sidebars-themes:.md-table-block.is-full=2400": "B2 item 3, table full view",
+    "05-sidebars-themes:.doc-complete-list=1200": "B2 item 2, the menu tier",
+    "05-sidebars-themes:.doc-suggest-menu=1210": "B2 item 2, the menu tier",
+    "07-whiteboard-misc:.command-palette-overlay, .finder-overlay=2000": "B2 item 2, the palette tier",
+    "07-whiteboard-misc:.hud=1100": "B2 item 2, the menu tier",
+    "07-whiteboard-misc:.help-popover=2500": "B2 item 2, the menu tier",
+    "07-whiteboard-misc:#toast-box=2700": "B2 item 1, deleted with the desktop rule",
+    "chord-guide-lazy:.chord-guide=3100": "B2 item 5",
+    "library-lazy:.wb-laser-layer=2000": "B2 item 4, sheet + 1",
+}
+
+
+def _z_literals() -> list[str]:
+    """Every `z-index` above 2 in absolute value, as `file:selector=value`."""
+    from tests._css_paths import CSS_DIR
+
+    keys = []
+    for p in sorted(CSS_DIR.glob("*.css")):
+        text = re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S)
+        for m in re.finditer(r"\bz-index\s*:\s*(-?\d+)", text):
+            if abs(int(m.group(1))) <= 2:
+                continue
+            brace = text.rfind("{", 0, m.start())
+            start = max(text.rfind("}", 0, brace), text.rfind(";", 0, brace), text.rfind("{", 0, brace)) + 1
+            selector = re.sub(r"\s+", " ", text[start:brace]).strip()[:60]
+            keys.append(f"{p.stem}:{selector}={m.group(1)}")
+    return keys
 
 
 def test_layer_tokens_live_in_the_token_block():
@@ -1000,16 +1086,49 @@ def test_layer_tokens_live_in_the_token_block():
 
 
 def test_no_new_literal_layer():
-    text = _stylesheet()
-    found = [
-        v for v in re.findall(r"\bz-index\s*:\s*(-?\d+)", text) if abs(int(v)) > 2
-    ]
-    assert len(found) <= Z_LITERALS_LEFT, (
-        f"{len(found)} literal z-index values above 2 (ratchet {Z_LITERALS_LEFT}); "
-        "a new layer takes its place in the existing order (docs/DESIGN.md, the stylesheet's grammar)"
+    """A literal z-index above 2 outside the token block fails unless it is a
+    named local layer or a pending stage B2 change. Both ways: a stale entry
+    fails too, so the lists cannot outlive the layer they name."""
+    found = _z_literals()
+    named = set(LOCAL_LAYERS) | set(B2_PENDING)
+    assert not (set(found) - named), (
+        f"literal z-index values above 2 that are not named: {sorted(set(found) - named)}; "
+        "a layer reads `var(--layer-*)` (docs/DESIGN.md, Layers)"
     )
+    assert not (named - set(found)), f"allowlisted layers that no longer exist: {sorted(named - set(found))}"
+    assert len(found) <= Z_LITERALS_LEFT == len(named), (len(found), Z_LITERALS_LEFT, len(named))
 
 
+def test_no_integer_layer_hides_in_a_custom_property():
+    """`--doc-focus-layer: 1000` was a literal the z-index scan could not see."""
+    text = _stylesheet()
+    hidden = [
+        (n, v)
+        for n, v in re.findall(r"(--[\w-]*-layer)\s*:\s*(-?\d+)\s*;", text)
+        if abs(int(v)) > 2
+    ]
+    assert not hidden, f"an integer layer in a custom property (use var(--layer-*)): {hidden}"
+
+
+#: JS that writes a z-index above 2 as a number (an inline style takes `var(--layer-*)`
+#: too): the stage B2 drag ghost and grip (obj-drag.js) and the board map's own layer.
+JS_LAYER_LITERALS = {
+    "obj-drag.js": 2,  # B2 item 5: drag ghost 3100 and grip 3050
+    "whiteboard-map.js": 1,  # board chrome, 22, beside .wb-map-strip
+}
+
+
+def test_no_new_literal_layer_in_script():
+    from tests._css_paths import FRONTEND_DIR
+
+    found: dict[str, int] = {}
+    pat = re.compile(r"""(?:\.zIndex\s*=\s*|z-index:\s*)["'`]?(-?\d+)\b""")
+    for p in sorted((FRONTEND_DIR / "js").glob("*.js")):
+        text = re.sub(r"^\s*//.*$", "", p.read_text(encoding="utf-8"), flags=re.M)
+        n = sum(1 for v in pat.findall(text) if abs(int(v)) > 2)
+        if n:
+            found[p.name] = n
+    assert found == JS_LAYER_LITERALS, found
 
 
 # --- shadows (UI_MODERNISATION Phase 13 decision 13) ---------------------------------

@@ -1159,7 +1159,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   position: absolute;
   bottom: calc(100% + 0.5rem);
   left: 0;
-  z-index: 45;
+  z-index: calc(var(--layer-bar) - 1);
   width: max-content;
   min-width: 18rem;
   max-width: min(24rem, calc(100vw - var(--space-8)));
@@ -1308,7 +1308,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   position: absolute;
   bottom: calc(100% + 0.5rem);
   right: 0;
-  z-index: 45;
+  z-index: calc(var(--layer-bar) - 1);
   width: max-content;
   min-width: 14rem;
   /* Capped once the persona text moved in here (see #persona-peek-panel): 
@@ -1431,7 +1431,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 
   /* Float exactly 1rem above the dock's top edge, regardless of how tall the textarea grows */
   bottom: calc(100% + 1rem);
-  z-index: 40;
+  z-index: calc(var(--layer-dock) + 1);
 }
 
 /* Library's own `right`/`bottom` are computed in JS instead
@@ -1782,7 +1782,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
      1050, which has
      to stay on top of everything, a toast reporting that the save failed is
      worth more than the menu that started the save. */
-  z-index: 1010;
+  z-index: calc(var(--layer-sheet) + 1);
   display: flex;
   gap: var(--space-2);
   background: var(--modal-bg);
@@ -1813,7 +1813,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 
 .graph-popup {
   position: absolute;
-  z-index: 40;
+  z-index: calc(var(--layer-dock) + 1);
   /* Widened from 22rem. At the old width the three-column action grid below
      is too tight for its labels, and the note's own text: the thing the
      popup exists to show, wrapped every four or five words into a column
@@ -2698,7 +2698,7 @@ span > .chip {
      declared height so the two cannot drift apart, the failure a hard-coded
      offset guarantees the first time the bar's padding changes. */
   bottom: calc(var(--status-bar-h) + var(--space-4));
-  z-index: 40;
+  z-index: calc(var(--layer-dock) + 1);
   width: 2.75rem;
   height: 2.75rem;
   padding: 0;
@@ -2917,7 +2917,7 @@ span > .chip {
   position: absolute;
   bottom: calc(100% + var(--space-3));
   left: 0;
-  z-index: 45;
+  z-index: calc(var(--layer-bar) - 1);
   width: min(34rem, calc(100vw - var(--space-8) * 2));
   height: min(30rem, calc(100dvh - 12rem));
   display: flex;
@@ -5658,7 +5658,7 @@ input.doc-title-input:focus-visible {
 .tour-block {
   position: fixed;
   inset: 0;
-  z-index: 1040;
+  z-index: var(--layer-over-modal);
   background: transparent;
   /* The container is a frame of reference, never a surface: every press it
      takes is taken by one of the four panels below instead, and the hole
@@ -5679,7 +5679,7 @@ input.doc-title-input:focus-visible {
 
 .tour-spot {
   position: fixed;
-  z-index: 1041;
+  z-index: calc(var(--layer-over-modal) + 1);
   background: transparent;
   border-radius: var(--radius-md);
   /* The ring, and a short outer halo in the same accent. The halo is what
@@ -5699,7 +5699,7 @@ input.doc-title-input:focus-visible {
 
 .tour-card {
   position: fixed;
-  z-index: 1042;
+  z-index: calc(var(--layer-over-modal) + 2);
   /* **Opaque, like every other dialog in the app.** A `.card` is a 55% white
      fill with no blur, which over a dimmed page let the dashboard clock read
      straight through the step's own text (measured 2026-09-21, step 4 of the
@@ -6496,7 +6496,7 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
    The Skills and "How it answers" panels are the dock's other two popups and
    were in the same position. */
 .chat-dock:has(#note-picker-panel:not(.hidden), .chat-skills-panel:not(.hidden), #chat-dock-more-panel:not(.hidden)) {
-  z-index: 46;
+  z-index: var(--layer-bar);
 }
 
 :root:not([data-glass="off"]) .chat-dock {
