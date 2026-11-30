@@ -15,11 +15,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 16 | 0 | 0 | 0 | 16 |
+| ui-modernisation | 0 | 19 | 0 | 0 | 0 | 19 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 170 | 54 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 186 | 57 | 0 | 70 | 373 |
+| all | 130 | 189 | 57 | 0 | 70 | 376 |
 
 ## graph
 
@@ -52,6 +52,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-245** `ui-modernisation` open, M: !important residual characters-lazy.css (5): companion eyes, rigged arms, probe, tail pose. From L-ui-modernisation-226. Evidence: characters-lazy.css:1379,1464 (x2),1466,3026, 5 declarations; eyes translate and rig animation-name/transition may only beat an animation or inline rig write, unmeasured; tail pose animation none is a state rule
 - [ ] **L-ui-modernisation-251** `ui-modernisation` open, M: 13a B2 items 1, 2, 5 blocked by the token budget: they need --layer-menu (68: help/caret 66, escaped 67, pointer and HUD 68, toast menu+2 = 70) and --layer-lock (80: splash +1, chord guide -2, drag ghost -1) with --layer-over-modal re-based to 62 (find, tour -2..0; palette +1, confirm and lock prompt +2); two new tokens need two retired (single-use candidates are JS-set or test-pinned). From L-ui-modernisation-225 (B2 items 1, 2, 5). Evidence: tests/test_style_scale.py TOKEN_BUDGET 417 (declared 417, no slack); 00-tokens-shell.css:815-830; B2_PENDING 02-chat-graph..chord-guide
 - [ ] **L-ui-modernisation-252** `ui-modernisation` open, S: 13a B2: boot splash (3000) just above the lock needs lock + 1, beyond the +/-2 offset on one base unless --layer-lock is declared; drag ghost and grip in obj-drag.js stay literal until then. From L-ui-modernisation-225 (B2 item 5). Evidence: 00-tokens-shell.css:3508 boot-splash 3000; obj-drag.js:43,333
+- [ ] **L-ui-modernisation-253** `ui-modernisation` open, M: Companion top third cut just before the status-bar tuck: not reproduced, needs the owner's viewport and steps. From worker brief, owner bug. Evidence: tuck probes at 600x400, 700x420, 820x520, 420x640: 0 top-clip frames; ancestors measured per frame
+- [ ] **L-ui-modernisation-254** `ui-modernisation` open, M: Desktop companion pink patch above the closed mouth: not reproduced at rest; check the open-to-closed mouth crossfade. From worker brief, owner bug. Evidence: closed mouth clean at rest in 17 moods; tongue pink #ff94aa only under grin, big, laugh; crossfade frames not captured
+- [ ] **L-ui-modernisation-255** `ui-modernisation` open, S: Atlas third eyebrow: not reproduced as a brow; find which stroke the owner reads as one (fringe lock, lid line, eye arc mid-ease). From worker brief, owner bug. Evidence: 2 brow-line paths in 17 moods x 2 looks; tests/test_atlas_two_brows.py pins the source; third stroke not found
 
 ## timeline
 
