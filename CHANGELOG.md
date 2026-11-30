@@ -6,6 +6,8 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- The companion's large face keeps still when it is stroked, booped, tickled, patted, twirled or flipped: the act turns about its own point without moving the face's scale pivot, so the figure no longer jumps 55px in one frame (atlas669-clicks companion steps over the limit 83 to 37 and 182 to 45; L-general-89).
+- The two scroll-edge shadows (header and dock, notes and library sub-tabs) share one token; four hand-written drops are left, all glows (L-ui-modernisation-27).
 - Companion throws come to rest where they land: a corner throw wedges under the top bar only where there is room to hang (else it slides down the side), and a panel edge counts as a ledge only where it can stand; throwsettle1402 far landings 2 of 7 to 0 at 1280x720 Notes and 1440x900 dashboard (largest rest-to-settled 543 and 243px to 96).
 - Graph: the layout worker starts with the Graph tab's code instead of after it, so the first open waits less for the map's layout (data to layout 190 to 294 ms before, 80 to 191 after; L-general-87, the first frame is still over its 300 ms goal).
 - Settings: what a press reveals fades in over the fast motion time (autosave line, open folds, statuses, What it learned, template and task log lines); motionflag at 1440 light flagged 29 to 7, all of them navigation vanishes left instant on purpose (L-general-78).
