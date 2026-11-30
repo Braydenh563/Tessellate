@@ -3918,8 +3918,11 @@ html.modal-open body {
   font-family: "Phosphor", "Phosphor Full";
   font-style: normal;
   font-weight: normal;
+  /* The `.ph` optical size and `.ph-lead` nudge the <i> icons had. */
+  font-size: 1.15em;
   line-height: 1;
   margin-inline-end: 0.35em;
+  translate: 0 calc(var(--ph-cap-dy) * 1em / 1.15 - var(--ph-ink-dy));
 }
 .dash-hint-drag::before { content: "\eae2"; }
 .dash-hint-wide::before { content: "\e534"; }

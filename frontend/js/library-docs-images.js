@@ -64,7 +64,7 @@ libraryDocsScroll.item = function (doc) {
     const docPreview = libraryTitleAndPreview(doc.title || "", doc.preview || "", false).preview;
     //: **A page, not a line of grey text** (INBOX 1325, L-documents-54): the heading and the opening lines on a small page,
     //: drawn from the summary the list already has (nothing stored, nothing fetched); `.doc-list-page` in library-lazy.css.
-    const page = libraryDocsScroll.page(doc, docPreview);
+    const page = libraryDocsScroll.thumb(doc, docPreview);
     if (docPreview) body.append(mk("span", "doc-list-preview", docPreview));
 
     // Same three actions `libraryActions()` gives a document's card in the
@@ -144,7 +144,7 @@ libraryDocsScroll.item = function (doc) {
     return item;
 };
 //: The page thumbnail of a document row, split from `libraryDocsScroll.item`.
-libraryDocsScroll.page = (doc, docPreview) => {
+libraryDocsScroll.thumb = (doc, docPreview) => {
   const page = document.createElement("span");
   page.className = "doc-list-page";
   page.setAttribute("aria-hidden", "true");
