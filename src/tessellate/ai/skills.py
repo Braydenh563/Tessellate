@@ -43,6 +43,10 @@ from pathlib import Path
 
 from tessellate.ai.budget import CAP_LIMITS
 
+#: The research skill's per-run caps (L-chat-278, hub decision).
+RESEARCH_SEARCHES = 3
+RESEARCH_PAGES = 5
+
 MAX_SKILLS = 30
 MAX_NAME = 40
 MAX_PROMPT = 2000
@@ -681,6 +685,15 @@ def budget_caps(raw) -> dict:
     return caps
 
 
+WEB_OFF_REASON = "Research needs web search: turn it on in Settings, Web search."
+
+
+def web_refusal(skill: dict, web_on: bool) -> str:
+    """One line saying why a web skill cannot run now, else "" (L-chat-184)."""
+    needs = {"web_search", "read_url"} & set(skill.get("tools") or [])
+    return "" if web_on or not needs else WEB_OFF_REASON
+
+
 def is_action(skill: dict) -> bool:
     """Does running this skill mean acting, rather than just answering?"""
     return bool(skill.get("useTools") or skill.get("steps") or skill.get("tools"))
@@ -1315,6 +1328,24 @@ BUILTIN_SKILLS: list[dict] = [
                 "put back from Settings, What it learned.",
                 "answer_only",
             ),
+        ],
+    },
+
+    {
+        "name": "Research a question",
+        "prompt": "Research this on the web and tell me what the sources say: {{question}}.",
+        "description": "Searches the web a few times, reads the best pages and answers with the sources.",
+        "when_to_use": "When I ask you to research, look up or find out about something outside my notes.",
+        #: Needs the web (Settings, Web search): hidden and refused with it off
+        #: (`web_refusal`). The caps are counted in code, `budget.RunBudget.refusal`.
+        "tools": ["web_search", "read_url", "count_notes"],
+        "verify": {"tool": "count_notes", "expect": {"unchanged": True}},
+        "budget": {"searches": RESEARCH_SEARCHES, "pages": RESEARCH_PAGES},
+        "inputs": [{"name": "question", "label": "What should I research?", "required": True}],
+        "steps": [
+            _step("Run the web_search tool for my question, at most three times in all.", "tool_called", "web_search"),
+            _step("Run the read_url tool on the best results, at most five pages in all.", "tool_called", "read_url"),
+            _step("Answer from what you read and name each page you used. Say plainly what you could not find.", "answer_only"),
         ],
     },
 

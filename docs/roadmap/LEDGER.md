@@ -1,7 +1,5 @@
 - [ ] **L-chat-276** `chat` partly, M: Show a before-and-after comparison for every agent edit, accepted as a suggestion in chat and documents. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: the confirm card exists for destructive changes; no before-and-after comparison per edit. Verify in code first.
 - [ ] **L-chat-280** `chat` partly, M: Choose the model by task complexity, not only by caller. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: routing is by caller. Verify in code first.
-- [ ] **L-chat-278** `chat` partly, M: Add a research mode that plans several web searches. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: web_search and read_url exist, with SearXNG. Verify in code first.
-- [ ] **L-chat-279** `chat` open, M: Group saved chats (by model or folder), with an agent tool and skill to manage them. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Still open; sorting is built (sortConversations), grouping is not. Verify in code first.
 # LEDGER: every open item outside the plans and BACKLOG
 
 The one place for open work (INBOX 1784). Plans hold their own open phases and design; BACKLOG holds the not-now list; everything else open is a row here. An agent or session that finds new open work appends a row to its plan's section (next free L number, plan tag, status, size, source, evidence); a row built is ticked and moved to HISTORY at that step boundary (`tests/test_ledger.py`).
@@ -13,15 +11,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 1 | 3 | 0 | 0 | 4 |
+| chat | 0 | 0 | 2 | 0 | 0 | 2 |
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 4 | 0 | 3 | 0 | 4 |
+| ui-modernisation | 0 | 2 | 0 | 3 | 0 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 171 | 54 | 0 | 69 | 355 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 176 | 58 | 3 | 70 | 364 |
+| all | 130 | 173 | 57 | 3 | 70 | 360 |
 
 ## graph
 
@@ -38,13 +36,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-202** `ui-modernisation` open, M: Re-render the desk frames from the merged code: the 122 PNGs are the base's, ours' 8 added frames kept; re-shoot so both sides' poses come from one renderer. From merge #230 into #224. Owner decided 2026-11-29: the sprite cap (test_overlay_sprites) goes to 1.6 MB for the merged set of 1,553,110 bytes; the re-render should bring it back under 1.5 MB.
-- [ ] **L-ui-modernisation-205** `ui-modernisation` open, S: test_companion_live_1114 follow windows run unpinned: glue the figure on a real panel edge (spot.edge top/under/side) and save it as the user's spot, as a drag does, then drop the nmb.pinned lines. From hub 2026-11-29, live_1114 pin question. Evidence: unpinned at a harness mid-panel point saved via nameMarkBuddyKeepSpots: perched False, throws reads 328; nameMarkBuddySpotFor saves an edge-less spot as open air (no sel), so no glue
 - [ ] **L-ui-modernisation-206** `ui-modernisation` open, M: Atlas idle CPU: what flips the process into the ~310 ms/s mode. From hub 2026-11-29, #224 companion_idle_cpu. Evidence: Atlas idle main-thread CPU is bimodal in one state: about 100 to 150 ms/s or about 310 ms/s over off (12 samples trace off: 86 to 169; 20 a side A/B: IQR 115 to 290). Not explained: playState is steady (44 running, 64 paused saccade holds), no rest, scroll or lite hold, layouts 10 a second either way. Root-cause with a long-task and style-recalc-source trace in each mode; if CI's E2E still hits it with trace off, this is that work. Options measured in INBOX 2026-11-29.
-- [ ] **L-ui-modernisation-208** `ui-modernisation` open, S: Add a buddy option to the ui-sweeps boot so the 4x lag probes draw Atlas. From worker report 2026-11-29, 4x lag harness. Evidence: scratchpad lag4x.js and tail4x.js build no buddy below 1280 wide (#nm-buddy absent), so a 4x probe at a phone or 800 wide measures the page without Atlas; the profile needs a 1280x800 viewport and prefs avatar-buddy atlas set directly. Fold into scratchpad/ui-sweeps/lib.js boot (a buddy option) or a lag.js sweep
-- [ ] **L-ui-modernisation-209** `ui-modernisation` owner-call, M: Companion top third cut just before the status-bar tuck: not reproduced, needs the owner's viewport and steps. From worker brief, owner bug. Evidence: tuck probes at 600x400, 700x420, 820x520, 420x640: 0 top-clip frames; ancestors measured per frame; not reproduced at 1440, 1280, 390, 2560, light and dark; needs owner viewport and steps
-- [ ] **L-ui-modernisation-210** `ui-modernisation` owner-call, M: Desktop companion pink patch above the closed mouth: not reproduced at rest; check the open-to-closed mouth crossfade. From worker brief, owner bug. Evidence: closed mouth clean at rest in 17 moods; tongue pink #ff94aa only under grin, big, laugh; crossfade frames not captured; not reproduced at rest at 1440, 1280, 390, 2560 (brows and mouth are size-independent); needs owner viewport and steps
-- [ ] **L-ui-modernisation-211** `ui-modernisation` owner-call, S: Atlas third eyebrow: not reproduced as a brow; find which stroke the owner reads as one (fringe lock, lid line, eye arc mid-ease). From worker brief, owner bug. Evidence: 2 brow-line paths in 17 moods x 2 looks; tests/test_atlas_two_brows.py pins the source; third stroke not found; 2 brows at all widths and both themes; needs owner viewport and steps
+- [ ] **L-ui-modernisation-242** `ui-modernisation` open, S: Add a buddy option to the ui-sweeps boot so the 4x lag probes draw Atlas. From worker report 2026-11-29, 4x lag harness. Evidence: scratchpad lag4x.js and tail4x.js build no buddy below 1280 wide (#nm-buddy absent), so a 4x probe at a phone or 800 wide measures the page without Atlas; the profile needs a 1280x800 viewport and prefs avatar-buddy atlas set directly. Fold into scratchpad/ui-sweeps/lib.js boot (a buddy option) or a lag.js sweep
+- [ ] **L-ui-modernisation-243** `ui-modernisation` owner-call, M: Companion top third cut just before the status-bar tuck: not reproduced, needs the owner's viewport and steps. From worker brief, owner bug. Evidence: tuck probes at 600x400, 700x420, 820x520, 420x640: 0 top-clip frames; ancestors measured per frame
+- [ ] **L-ui-modernisation-244** `ui-modernisation` owner-call, M: Desktop companion pink patch above the closed mouth: not reproduced at rest; check the open-to-closed mouth crossfade. From worker brief, owner bug. Evidence: closed mouth clean at rest in 17 moods; tongue pink #ff94aa only under grin, big, laugh; crossfade frames not captured
+- [ ] **L-ui-modernisation-245** `ui-modernisation` owner-call, S: Atlas third eyebrow: not reproduced as a brow; find which stroke the owner reads as one (fringe lock, lid line, eye arc mid-ease). From worker brief, owner bug. Evidence: 2 brow-line paths in 17 moods x 2 looks; tests/test_atlas_two_brows.py pins the source; third stroke not found
 
 ## timeline
 

@@ -88,7 +88,8 @@ def test_a_key_does_not_rewrite_the_drowsy_class() -> None:
 
 
 def test_a_blink_does_not_wake_the_rig() -> None:
-    assert re.search(r"replace\(/\\batl-blinking\\b/g", MOTION)
+    # The strip grew `atl-easing` beside `atl-blinking` (the mood's ease moves no arm either); a blink is still ignored.
+    assert re.search(r"replace\(/\\batl-\(\?:blinking\|easing\)\\b/g", MOTION)
 
 
 @needs_node
