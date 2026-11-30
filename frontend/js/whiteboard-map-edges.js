@@ -355,6 +355,16 @@
     if (a.rib && !w.bent) {
       const slant = Math.abs(a.y2 - a.y1) * 0.5;
       const foot = a.right ? Math.max(a.x1, a.x2 - slant) : Math.min(a.x1, a.x2 + slant);
+      //: A tall map (L-general-81): the slant outgrew the whole run, so the line
+      //: was one long diagonal from the head that clipped the causes standing in
+      //: the columns between (4 ribs in a 200-topic fishbone). Past that point it
+      //: drops down a lane just off the head, clear of those columns, and slants
+      //: only over its last stretch into the rib.
+      if (foot === a.x1 && Math.abs(a.x2 - a.x1) > WB_MAP_INDENT) {
+        const lane = a.right ? a.x1 + WB_MAP_INDENT / 2 : a.x1 - WB_MAP_INDENT / 2;
+        const kink = a.y2 + (a.y2 > a.y1 ? -WB_MAP_INDENT : WB_MAP_INDENT);
+        return `M${a.x1} ${a.y1} L${lane} ${a.y1} L${lane} ${kink} L${a.x2} ${a.y2}`;
+      }
       return `M${a.x1} ${a.y1} L${foot} ${a.y1} L${a.x2} ${a.y2}`;
     }
     if (style === "straight") {

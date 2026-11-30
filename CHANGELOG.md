@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Whiteboard: on a tall fishbone a rib no longer cuts across the cause boxes between the head and its topic (L-general-81).
 - CI: the UI flows workflow runs 20 more sweeps after L-general-80's triage (8 app bugs fixed); the map fit, fishbone and flaky ones are L-general-81 to 83.
 - Notes, Chat and Documents: the "Press / for blocks and commands" hint is on every editing box as soon as its page is built, not only after the box is focused (slashicons sweep).
 - Whiteboard: the Arrange, View and Board menus own only menu parts for assistive tech (their submenu wrappers and the View menu's columns are marked presentational; wbtopbar sweep).
