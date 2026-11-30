@@ -1,6 +1,8 @@
 """`python -m tessellate tool NAME --json` runs one of the tools the MCP server
 offers and prints its result (L-general-8), for a shell script or an agent that
-has no MCP client. It offers exactly what `offered_tools()` offers."""
+has no MCP client. It offers exactly what `offered_tools()` offers.
+
+Reads source text because: the launcher entry point would start the app if run, and the Settings button is browser UI; the CLI itself is run for real above."""
 
 from __future__ import annotations
 
