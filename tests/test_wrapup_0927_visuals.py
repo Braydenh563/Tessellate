@@ -27,10 +27,13 @@ def _read(name: str) -> str:
 def test_an_escaped_select_list_is_floored_at_its_trigger_width():
     menus = _read("menus.js")
     place = menus[menus.index("function wireEscapedActionMenu") :]
-    floor = place.index('menu.classList.contains("select-menu")')
+    # The floor is `sizeEscapedSelect`, a helper `place` calls (its size seed).
+    floor = place.index("sizeEscapedSelect(menu, opener, anchor, margin)")
     # Written before the menu is measured, so the placement uses the floored width.
     assert floor < place.index("const box = menu.getBoundingClientRect();")
-    assert "menu.style.minWidth = `${Math.min(anchor.width, innerWidth" in place
+    size = menus[menus.index("function sizeEscapedSelect") : menus.index("function wireEscapedActionMenu")]
+    assert 'menu.classList.contains("select-menu")' in size
+    assert "menu.style.minWidth = `${Math.min(anchor.width, innerWidth" in size
 
 
 def test_a_chip_leading_icon_is_dropped_onto_its_words():
