@@ -99,7 +99,7 @@ MOVED_OUT = {
     "chat.js": ("chat-web.js", "chat-model-panel.js", "chat-progress.js", "model-spec.js", "chat-turn.js", "answer-kit.js", "web-panel.js"),
     "capture-ask.js": ("ask-compose.js", "answer-kit.js", "citation-peek.js"),
     "agent-activity.js": ("answer-kit.js",),
-    "status.js": ("status-panels.js", "answer-kit.js", "status-tasks.js", "status-settings.js", "status-quick.js", "status-embedding.js", "status-ai-pill.js", "status-privacy.js"),
+    "status.js": ("status-panels.js", "answer-kit.js", "status-tasks.js", "status-settings.js", "status-quick.js", "status-embedding.js", "status-ai-pill.js", "status-privacy.js", "status-bar.js"),
     "wiring.js": ("answer-kit.js",),
     "skills.js": ("answer-kit.js", "settings-controls.js"),
     "shell-reminders.js": ("scroll-row.js",),
