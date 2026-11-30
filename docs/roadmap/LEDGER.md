@@ -15,11 +15,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
+| ui-modernisation | 0 | 5 | 0 | 0 | 0 | 5 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 170 | 54 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 172 | 57 | 0 | 70 | 359 |
+| all | 130 | 175 | 57 | 0 | 70 | 362 |
 
 ## graph
 
@@ -38,6 +38,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## ui-modernisation
 - [ ] **L-ui-modernisation-206** `ui-modernisation` open, M: Atlas idle CPU: what flips the process into the ~310 ms/s mode. From hub 2026-11-29, #224 companion_idle_cpu. Evidence: Atlas idle main-thread CPU is bimodal in one state: about 100 to 150 ms/s or about 310 ms/s over off (12 samples trace off: 86 to 169; 20 a side A/B: IQR 115 to 290). Not explained: playState is steady (44 running, 64 paused saccade holds), no rest, scroll or lite hold, layouts 10 a second either way. Root-cause with a long-task and style-recalc-source trace in each mode; if CI's E2E still hits it with trace off, this is that work. Options measured in INBOX 2026-11-29.
 - [ ] **L-ui-modernisation-242** `ui-modernisation` open, S: Add a buddy option to the ui-sweeps boot so the 4x lag probes draw Atlas. From worker report 2026-11-29, 4x lag harness. Evidence: scratchpad lag4x.js and tail4x.js build no buddy below 1280 wide (#nm-buddy absent), so a 4x probe at a phone or 800 wide measures the page without Atlas; the profile needs a 1280x800 viewport and prefs avatar-buddy atlas set directly. Fold into scratchpad/ui-sweeps/lib.js boot (a buddy option) or a lag.js sweep
+- [ ] **L-ui-modernisation-243** `ui-modernisation` open, M: Companion top third cut just before the status-bar tuck: not reproduced, needs the owner's viewport and steps. From worker brief, owner bug. Evidence: tuck probes at 600x400, 700x420, 820x520, 420x640: 0 top-clip frames; ancestors measured per frame
+- [ ] **L-ui-modernisation-244** `ui-modernisation` open, M: Desktop companion pink patch above the closed mouth: not reproduced at rest; check the open-to-closed mouth crossfade. From worker brief, owner bug. Evidence: closed mouth clean at rest in 17 moods; tongue pink #ff94aa only under grin, big, laugh; crossfade frames not captured
+- [ ] **L-ui-modernisation-245** `ui-modernisation` open, S: Atlas third eyebrow: not reproduced as a brow; find which stroke the owner reads as one (fringe lock, lid line, eye arc mid-ease). From worker brief, owner bug. Evidence: 2 brow-line paths in 17 moods x 2 looks; tests/test_atlas_two_brows.py pins the source; third stroke not found
 
 ## timeline
 
