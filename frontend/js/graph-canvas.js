@@ -3228,6 +3228,9 @@
     if (hair) s.hairDrawn = true;
   }
 
+  //: A camera that has not moved for this long is at rest (`gcDraw`'s kept canvas).
+  const GC_KEEP_STILL_MS = 150;
+
   function gcDraw(s = gcTab) {
     if (!s.ctx || !s.canvas) return;
     if (gcTabHidden(s)) return;
@@ -3336,7 +3339,14 @@
     //: canvas as it stands before them is kept for the label frames
     //: (`gcDrawLabels.frame`).
     const othersFading = f.fading;
-    const keepable = !s.paintMode && s.ctx.canvas === s.canvas;
+    //: **No copy while the camera is moving** (PF10). Each zoom step asks for a draw that drops the kept
+    //: canvas (`gcRequestDraw`), so the copy taken under a fit glide was never shown: at 4x on a
+    //: 1,100-note map six glide frames each copied the canvas for 105 ms, 631 of 1,336 ms of draw time.
+    //: The glide's last step (its "end") draws once more, and that frame keeps. A layout, a drag or a
+    //: hover is refused by `gcDrawLabels.frame` too.
+    const keepable =
+      !s.paintMode && s.ctx.canvas === s.canvas && !s.layoutRunning && !s.dragNode && s.hoveredId == null &&
+      performance.now() - (s.cameraAt || 0) > GC_KEEP_STILL_MS;
     let labelBase = null;
     if (s.paintMode !== "dim" && gcDrawLabels(ctx, s, placedLabels, fadeStep, k, keepable && !othersFading ? () => (labelBase = gcDrawLabels.keep(s)) : null)) f.fading = true;
     if (!over && s.fitCheck > 0) {
@@ -7889,7 +7899,7 @@
         toggle.title = collapsed ? "Hide the local map" : "Show the local map";
         toggle.setAttribute("aria-label", toggle.title);
         const icon = toggle.querySelector("i");
-        if (icon) icon.className = collapsed ? "ph ph-caret-up" : "ph ph-caret-down";
+        if (icon) icon.className = collapsed ? "ph ph-caret-down" : "ph ph-caret-right";
         //: The box had no size while it was collapsed, so the canvas has to be
         //: measured again on the way back or it paints into the dimensions it
         //: last had.
