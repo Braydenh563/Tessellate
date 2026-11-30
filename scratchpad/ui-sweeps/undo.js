@@ -152,7 +152,7 @@ async function press(page, ctl, rootSel) {
         }
       }
     });
-    const done = await page.click('[data-probe="1"]', { timeout: 4000 }).then(() => (ok === 'stateful' ? 'stateful' : true)).catch(async (e) => { if (process.env.DEBUG) console.log('   over it:', await page.evaluate(() => [...document.querySelectorAll('.confirm-overlay:not(.hidden)')].map((d) => d.textContent.trim().replace(/\s+/g, ' ').slice(0, 120)).join(' | ')).catch(() => '')); if (process.env.DEBUG) console.log('   click failed:', e.message.split('\n')[0].slice(0, 90), (e.message.match(/intercepts pointer events/) ? (e.message.split('\n').filter((l) => /intercepts pointer events/.test(l)).pop() || '') : '').slice(0, 160)); return false; });
+    const done = await page.click('[data-probe="1"]', { timeout: 4000 }).then(() => (ok === 'stateful' ? 'stateful' : true)).catch(async (e) => { if (process.env.DEBUG) console.log('   over it:', await page.evaluate(() => [...document.querySelectorAll('.confirm-overlay:not(.hidden)')].map((d) => d.textContent.trim().replace(/\s+/g, ' ').slice(0, 120)).join(' | ')).catch(() => '')); if (process.env.DEBUG) console.log('   click failed:', e.message.replace(/\s+/g, ' ').slice(0, 900)); return false; });
     await page.evaluate(() => document.querySelectorAll('[data-probe]').forEach((e) => e.removeAttribute('data-probe')));
     return done;
   }
@@ -256,7 +256,18 @@ async function probe(page, surface, ctl, storage) {
   await clearStacks(page);
   const s0 = await snapshot(page, storage);
   const saved = await L.saveLocal(page);
-  const pressed = await press(page, ctl, surface.root);
+  let pressed = await press(page, ctl, surface.root);
+  // The last probe can leave its target gone (the edited row has no Edit
+  // button, the toolbar closed): the page is loaded afresh, the surface opened
+  // again, and the target looked for once more (L-general-83).
+  if (!pressed) {
+    await L.reboot(page, saved);
+    await L.closeOverlays(page);
+    await surface.open(page);
+    await page.click('.confirm-overlay:not(.hidden) button:text-is("Discard")', { timeout: 600 }).then(() => page.waitForTimeout(300)).catch(() => {});
+    await clearStacks(page);
+    pressed = await press(page, ctl, surface.root);
+  }
   if (!pressed) { await L.reboot(page, saved); return { label: ctl.label, status: 'unfound' }; }
   const dlg = await answerDialogs(page);
   await page.waitForTimeout(WAIT);
@@ -387,6 +398,7 @@ async function touchSetting(page, key) {
     console.log(`${surface.name}: actions ${acts.length}, undoable ${undo.length}, redoable ${redo.length} (probed ${results.length}, no change ${results.filter((r) => r.status === 'nochange').length}, unfound/error ${results.filter((r) => r.status && r.status !== 'nochange').length}, skipped ${skipped}${ctls.length > LIMIT ? ', capped at ' + LIMIT : ''})`);
     for (const r of acts.filter((r) => !r.undone)) console.log(`  NOT UNDONE: ${r.label}  [moved ${r.moved || 'settings'}; stack app ${r.app} board ${r.board}, bar ${r.bar}, toast ${r.toastUndo}]`);
     for (const r of acts.filter((r) => r.undone && !r.redone)) console.log(`  NO REDO: ${r.label}`);
+    for (const r of results.filter((r) => r.status && r.status !== 'nochange')) console.log(`  UNFOUND: ${r.label} (${r.status})`);
     rows.push({ surface: surface.name, acts: acts.length, undo: undo.length });
   }
   console.log(`TOTAL: actions ${total.actions}, undoable ${total.undoable}, redoable ${total.redoable}, controls exposed ${total.exposed} (${process.env.THEME || 'light'})`);
