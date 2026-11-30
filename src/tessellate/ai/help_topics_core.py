@@ -1806,7 +1806,7 @@ HELP_TOPICS.extend(
                 "address",
             ),
             "body": (
-                "Settings, About says which version you have, the address and port "
+                "Settings, About says which version you have, the build and when it started, the address and port "
                 "the app runs at, and checks for a newer one. When a check finds one, a bar appears at the top with an "
                 "Update button and a close; the Windows app installs it when you "
                 "press Update, and nothing installs before that. Closing the bar "

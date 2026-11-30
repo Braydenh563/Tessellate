@@ -5670,6 +5670,12 @@
   // Each reads what can change while the window is closed. `openSettingsModal.refresh` runs it now for a pane
   // that is built and at the build for one that is not, so an open builds only the pane it shows (reading
   // these there built About, Data and Appearance on every first open). `onSurface` queues a function once.
+  //: The build stamp (L-general-6): the commit this server runs, when it started, and a read-only data folder said plainly.
+  function aboutBuildStamp(health) {
+    const build = health?.source_commit ? ` Build ${health.source_commit.slice(0, 7)}, started ${new Date(health.started_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.` : "";
+    return build + (health && health.data_dir_writable === false ? " The data folder is read-only." : "");
+  }
+
   async function refreshAboutPane() {
     //: The version alone: "46 entries loaded" was a debugging line (the
     //: client's cache size, drafts included) sitting beside the Health
@@ -5677,7 +5683,7 @@
     const aboutHealth = await apiJson("/health").catch(() => null);
     //: Where it is served from, read from the page itself so it is the address in use (the owner, 2026-11-07).
     const served = `Running at ${location.host}${location.port ? "" : " (the default port)"}.`;
-    $("about-version").textContent = `${aboutHealth?.version ? `Version ${aboutHealth.version}.` : "Version not available right now."} ${served}`;
+    $("about-version").textContent = `${aboutHealth?.version ? `Version ${aboutHealth.version}.` : "Version not available right now."}${aboutBuildStamp(aboutHealth)} ${served}`;
     //: The line waits for the companion's file (`afterCharacters`), not a `typeof` that skipped it.
     afterCharacters(() => {
       const { mode, reason } = nameMarkBuddyMotion();
