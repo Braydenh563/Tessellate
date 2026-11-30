@@ -15,11 +15,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 9 | 0 | 0 | 0 | 9 |
+| ui-modernisation | 0 | 12 | 0 | 0 | 0 | 12 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 169 | 55 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 178 | 58 | 0 | 70 | 366 |
+| all | 130 | 181 | 58 | 0 | 70 | 369 |
 
 ## graph
 
@@ -44,7 +44,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-229** `ui-modernisation` open, S: 13a stage A remainder: fold the board chrome (20, 22) and declare the seven other --layer-* steps with their first reader. From /tmp/213-design.md. Evidence: A0: wb-format 25, wb-search-bar 26, wb-context 22, wb-map-strip 22, topbar 20 sit in the root context beside radial 23; board five (06:2528, 06:3011, 07:7018, 07:7322, 07:8749, whiteboard-map.js:6449) left literal; --layer-dock .. --layer-lock undeclared until read
 - [ ] **L-ui-modernisation-240** `ui-modernisation` open, M: Atlas idle CPU: what flips the process into the ~310 ms/s mode. From hub 2026-11-29, #224 companion_idle_cpu. Evidence: Atlas idle main-thread CPU is bimodal in one state: about 100 to 150 ms/s or about 310 ms/s over off (12 samples trace off: 86 to 169; 20 a side A/B: IQR 115 to 290). Not explained: playState is steady (44 running, 64 paused saccade holds), no rest, scroll or lite hold, layouts 10 a second either way. Root-cause with a long-task and style-recalc-source trace in each mode; if CI's E2E still hits it with trace off, this is that work. Options measured in INBOX 2026-11-29. Bounded try 2026-11-29 (trace, UpdateLayoutTree elementCount, #nm-buddy atlas, 10 s idle): one mood write on the figure box restyles 485 elements, 12.4 ms (four writes, four 485s; box 926 elements in 26 layer svgs, rules rooted at .atl-figure-box and .nm-atlas), which is already the smallest ancestor that holds every rule that reads it; custom properties on it would invalidate the same subtree (inherited). Idle itself: 8.3 recalcs/s, 473 elements/s, 15.1 ms/s total, median recalc 40 elements (a second run 2.6/s, 35 elements/s, 2.0 ms/s), so the 100 to 310 ms/s is not style recalc and a mood restyle is not it. No code change, so no pixel-diff or A/B run. Next: a CPU profile (Profiler or long-task attribution) of the 310 ms/s mode, not recalc counting. Left open.
 - [ ] **L-ui-modernisation-241** `ui-modernisation` open, M: Companion act cut: seeded 50-cut pin fails on slow acts (stretch). From companionblend red, #224. Evidence: Under CPU load the sweep's red was (1) the empty atl-arm-probe group read as a part (18px a frame at a cut, never drawn) and (2) performance.now() gaps instead of the rAF timestamp; both fixed in companionblend.js. Left: CUTS=50 SEED=2/3 (seeded, 20 to 95 percent of the act) still BAD with no load: stretch cut at 0.47 moves the drawn arm 3px/frame (cut 0.185 vs run 0.068) and stretch at 0.35 reads 0.447 on the cut frame itself; the rig is capped at 200 deg/s so it is cap-speed return, not a pose reset, but the ratio rule cannot tell; needs an acceleration or velocity-continuity check. Default CUTS=0 until then.
-- [ ] **L-ui-modernisation-242** `ui-modernisation` open, S: Drive the real OCR dock and foot (not synthetic markup) and drop the folded-control and .ocr-in-menu !important if computed display is identical. From L-ui-modernisation-226. Evidence: frontend/css/library-lazy.css:12564 and :12879, tests/test_style_scale.py IMPORTANT_ALLOWED
+- [ ] **L-ui-modernisation-242** `ui-modernisation` open, S: Drive the real OCR dock and foot (not synthetic markup) and drop the folded-control and .ocr-in-menu !important if computed display is identical. From L-ui-modernisation-226. Evidence: frontend/css/library-lazy.css:12564 and :12879, tests/test_style_scale.py IMPORTANT_ALLOWED library-lazy.css 2 declarations (:12564 folded dock, :12879 .ocr-in-menu).
+- [ ] **L-ui-modernisation-243** `ui-modernisation` open, S: !important residual 00-tokens-shell.css (1): Appearance border-style; needs a measured removal. From L-ui-modernisation-226. Evidence: 00-tokens-shell.css:902, 1 declaration; specificity: border-style on every field and panel must beat their border shorthands
+- [ ] **L-ui-modernisation-244** `ui-modernisation` open, S: !important residual 07-whiteboard-misc.css (5): composer and OCR find borders, native select size. From L-ui-modernisation-226. Evidence: 07-whiteboard-misc.css:2840,3606-3608,6049, 5 declarations; the borders answer the important at 00:902, the select size answers id rules for the visible control
+- [ ] **L-ui-modernisation-245** `ui-modernisation` open, M: !important residual characters-lazy.css (5): companion eyes, rigged arms, probe, tail pose. From L-ui-modernisation-226. Evidence: characters-lazy.css:1379,1464 (x2),1466,3026, 5 declarations; eyes translate and rig animation-name/transition may only beat an animation or inline rig write, unmeasured; tail pose animation none is a state rule
 
 ## timeline
 

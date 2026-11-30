@@ -1065,44 +1065,36 @@ def test_a_drop_shadow_is_an_elevation_token():
 #: the ambient canvas, the status-bar slots and the print reset went by
 #: specificity, 87 after the dead `.dock-native-hidden` rule (no markup or script
 #: ever applied the class) and the emblem mark's size (the script already draws
-#: it at the same 24px inline) went, then 0 outside IMPORTANT_ALLOWED (L-ui-modernisation-226: 80 named by reason, the board's context-bar hide won by its two ids, the rest named after a measured check). The count is of declarations outside comments (`grep -c` reads
+#: it at the same 24px inline) went, then 13 outside IMPORTANT_ALLOWED (L-ui-modernisation-226: the legitimate switches and script-set overrides named by reason and count, the board's context-bar hide won by its two ids). The count is of declarations outside comments (`grep -c` reads
 #: the lines that explain them too, which is why it says 166). Most left are
 #: the motion switches overriding every element's own animation (02, 08,
 #: motion-still), the Appearance border-style and the `.hidden` utility they
 #: answer, the native selects kept out of flow whose id rules outrank a class,
 #: print, the companion's states and inline styles set by script; each goes by
 #: specificity, and the count only falls.
-IMPORTANT_LEFT = 0
+IMPORTANT_LEFT = 13
 
-#: `!important` that is the right tool, by name, each with its reason (L-ui-
-#: modernisation-226). The pattern is read against the chain of enclosing
-#: selectors of a declaration; an entry that matches nothing fails, so the
-#: list cannot go stale. What is left after it is the ratchet's count.
+#: `!important` that is the right tool, by name, each with its reason and the
+#: number of declarations it covers (L-ui-modernisation-226). The pattern is read
+#: against the chain of enclosing selectors of a declaration; an entry whose
+#: count moves, up or down, fails, so a pattern cannot widen or go stale unseen.
+#: Everything else is the residual IMPORTANT_LEFT counts, and that only falls.
 IMPORTANT_ALLOWED = [
-    ("motion switches", r"data-motion=|data-progress-motion|data-ui-motion|data-buddy-motion|theme-switching",
+    ("motion switches", r"data-motion=|data-progress-motion|data-ui-motion|data-buddy-motion|theme-switching", 50,
      "a motion switch has to beat every element's own animation and transition, whatever its specificity"),
-    ("atlas pause", r"data-atlas-lite|data-atlas-hidden|atl-off|atl-calm|atl-lit|nmb-away|nmb-sleep|nm-buddy-dragging",
-     "the figure's pause answers animations its own state classes set, and inline play-states the rig writes"),
-    ("print", r"printing-doc|printing-code|manual-print|@media print",
+    ("atlas pause", r"data-atlas-lite|data-atlas-hidden|atl-off|atl-calm|atl-lit|#nm-buddy\.nmb-away|#nm-buddy\.nm-buddy-dragging", 7,
+     "the pause switches of the figure's loops (class and root flags) must beat the loops' own play-state and animation"),
+    ("print", r"printing-doc|printing-code|manual-print|^@media print", 9,
      "print hides the app around the page and must beat every screen rule"),
-    ("hidden utility", r"^\.hidden$|^\[hidden\]$",
+    ("hidden utility", r"^\.hidden$|^\[hidden\]$", 2,
      "the utility that hides an element has to win over any display a component sets"),
-    ("glass off", r"data-glass=\"off\"",
+    ("glass off", r"data-glass=\"off\"", 2,
      "the glass switch removes every blur, whatever the component asked for"),
-    ("appearance border style", r"^\.card, input:not",
-     "the Appearance border style applies to every field and panel over their border shorthands"),
-    ("borderless inputs", r"ask-composer > #question|ocr-find #ocr-find",
-     "answers the appearance border-style important above, which only another important can beat"),
-    ("native select", r"select-native-hidden",
-     "an out-of-flow native select must never have a size; id rules for the visible control would give it one"),
-    ("script-set inline", r"nm-viewer-figure > #nm-buddy$|doc-layout:has",
-     "overrides a style the script writes inline (the perch's place and the editor's column widths)"),
-    ("companion rig", r"nm-atlas \.nm-eyes|atl-rigged|atl-arm-probe",
-     "an animation beats every normal declaration, so the eyes' translate, the rigged arms' keyframes and the "
-     "probe's transition can only be answered by another important"),
-    ("ocr folded controls", r"ocr-dock \.is-folded|ocr-in-menu",
-     "measured: without it an icon-only danger button in the foot computes display flex (1 of 3 probes changed); "
-     "the folded dock rule was identical on synthetic markup only, so it stays"),
+    ("perch inline style", r"nm-viewer-figure > #nm-buddy$", 3,
+     "overrides inline style avatars.js writes on #nm-buddy (:5321 style.transform, :11251 style.translate, "
+     ":4404 --nmb-scale), which is kept there for when it goes home"),
+    ("editor column widths", r"doc-layout:has", 1,
+     "overrides the inline grid-template-columns sheets-selects.js applySidebarWidth writes (:120, :124)"),
 ]
 
 
@@ -1127,9 +1119,10 @@ def _important_declarations():
 
 def test_important_only_falls():
     found = _important_declarations()
-    for name, pattern, _reason in IMPORTANT_ALLOWED:
-        assert any(re.search(pattern, chain) for _f, chain in found), f"allowlist entry {name!r} matches nothing"
-    rest = [(f, c) for f, c in found if not any(re.search(p, c) for _n, p, _r in IMPORTANT_ALLOWED)]
+    for name, pattern, count, _reason in IMPORTANT_ALLOWED:
+        got = sum(1 for _f, chain in found if re.search(pattern, chain))
+        assert got == count, f"allowlist entry {name!r} covers {got} declarations, not {count}: name what it needs"
+    rest = [(f, c) for f, c in found if not any(re.search(p, c) for _n, p, _k, _r in IMPORTANT_ALLOWED)]
     assert len(rest) <= IMPORTANT_LEFT, (
         f"{len(rest)} !important outside the allowlist (ratchet {IMPORTANT_LEFT}): win by specificity instead\n  "
         + "\n  ".join(f"{f}: {c[:100]}" for f, c in rest)
