@@ -798,3 +798,14 @@ def test_the_panels_near_edge_sits_within_the_gap_of_the_figures_drawn_box_on_bo
                 (px, _py, pw, _ph), _ = panel_placement(pet, (360, 420), [(area, dpi)], dpi)
                 near = pet[0] - (px + pw) if px + pw <= pet[0] else px - (pet[0] + pet[2])
                 assert near == gap, (dpi, flip, wx, near)
+
+
+def test_the_idle_warm_up_does_not_need_the_chat_file_the_overlay_page_never_loads() -> None:
+    # deskcpu.js: two "userMarkSeed is not defined" page errors on the overlay
+    # page, whose scripts stop short of chat-agent.js where the seed is defined.
+    page = (ROOT / "frontend" / "desktop-companion.html").read_text(encoding="utf-8")
+    assert "chat-agent.js" not in page
+    av = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+    warm = av[av.index("function nameMarkWarmOwn(") :]
+    warm = warm[: warm.index("\n}\n") + 2]
+    assert 'typeof userMarkSeed !== "function"' in warm
