@@ -271,7 +271,9 @@ def _full(document: Document, session: Session | None = None) -> dict:
     if session is not None:
         body["notes"] = _linked_notes(session, document.id)
         #: The breadcrumb in the document head, root first (D14).
-        body["parents"] = [{"id": p.id, "title": p.title} for p in document_repo.parents(session, document)]
+        #: A public sub-page under a private parent names it by the label, never its title (review of PR 222).
+        body["parents"] = [{"id": p.id, "title": p.title if document.is_private else private_space.visible_title(session, p)}
+                           for p in document_repo.parents(session, document)]
     return body
 
 

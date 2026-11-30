@@ -1845,7 +1845,7 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
 
     @app.get("/health", tags=["system"])
     async def health(request: Request) -> dict[str, str | bool]:
-        from tessellate.core import instance_lock, reminder_notifier
+        from tessellate.core import buildstamp, instance_lock, reminder_notifier
 
         #: The desktop shell and its notifier belong to this computer. A phone
         #: that read `desktop: true` saved its exports onto this disk and
@@ -1871,6 +1871,11 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             #: the token): Settings, Running copies tells a copy that really
             #: holds its port from a leftover record of one that is gone.
             "instance": instance_lock.current_instance_id(),
+            #: Which build and which run (L-general-6), for "is this the code I just changed?".
+            "source_commit": buildstamp.source_commit(),
+            "started_at": buildstamp.STARTED_AT,
+            "data_dir_id": instance_lock.data_dir_id(deps.get_config().data_dir),
+            "data_dir_writable": buildstamp.data_dir_writable(deps.get_config().data_dir),
         }
 
     _add_instance_routes(app)

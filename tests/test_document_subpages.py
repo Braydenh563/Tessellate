@@ -141,3 +141,15 @@ def test_move_under_leaves_out_the_page_and_its_sub_pages():
     pick = read_text("frontend/js/library-pick.js")
     assert "exclude: await selfAndBelow(doc)" in js and "out.has(d.parent_id)" in js
     assert "exclude = null" in pick and "exclude.has(row.id)" in pick
+
+
+def test_a_public_sub_page_never_shows_its_private_parents_title(client, session):
+    """Review of PR 222: a synced public page can land under a private parent; its breadcrumb named the parent."""
+    from tessellate.core.database import Document
+
+    parent = _doc(client, "Divorce lawyer")
+    child = _doc(client, "Shopping", parent["id"])
+    session.get(Document, parent["id"]).is_private = True
+    session.commit()
+    [crumb] = client.get(f"/documents/{child['id']}").json()["parents"]
+    assert crumb == {"id": parent["id"], "title": "A private document"}
