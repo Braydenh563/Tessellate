@@ -5653,33 +5653,72 @@ body.library-media-selecting
    where the top bar's own button is hidden (below 820); beside that button
    it was a second copy and the twentieth row (467px, measured). */
 .wb-board-menu.wb-menu-two-col {
-  flex-direction: row;
-  align-items: flex-start;
-  gap: var(--space-4);
-  width: 38rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 0 var(--space-4);
+  width: 54rem;
   max-width: calc(100vw - var(--space-4) * 2);
 }
+/* L-general-82: the columns are placed by the groups, not wrapped by them. A
+   map's menu was 667px in two columns (28 rows, columns 492 and 652): three
+   columns hold it under the 450px ceiling. Panels stand in the first; Zoom
+   over Canvas in the second on a map, Canvas in the third on a board; the Map
+   group (with its Present row) in the third. A group with another above it
+   in its column carries the hairline. */
 .wb-menu-two-col > .wb-menu-col {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
+  display: contents;
+}
+.wb-menu-two-col .wb-menu-section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.wb-menu-two-col .wb-menu-section[aria-label="Panels"] {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+.wb-menu-two-col .wb-menu-section[aria-label="Zoom"] {
+  grid-column: 2;
+  grid-row: 1;
+}
+.wb-menu-two-col .wb-menu-section[aria-label="Canvas"] {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+.wb-menu-two-col .wb-menu-section[aria-label="Map"] {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+.wb-menu-two-col:has(#wb-view-map-section:not([hidden])) .wb-menu-section[aria-label="Canvas"] {
+  grid-column: 2;
+  grid-row: 2;
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--divider);
 }
 @media (min-width: 820px) {
   .wb-board-menu .wb-menu-item[data-wb-click="wb-fullscreen"] {
     display: none;
   }
 }
-@media (max-width: 599.98px) {
+@media (max-width: 819.98px) {
   .wb-board-menu.wb-menu-two-col {
+    display: flex;
     flex-direction: column;
     align-items: stretch;
     width: 19rem;
   }
-  .wb-menu-two-col > .wb-menu-col + .wb-menu-col {
-    border-top: 1px solid var(--divider);
+  .wb-menu-two-col > .wb-menu-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .wb-menu-two-col .wb-menu-section + .wb-menu-section,
+  .wb-menu-two-col .wb-menu-col + .wb-menu-col {
+    margin-top: var(--space-2);
     padding-top: var(--space-2);
+    border-top: 1px solid var(--divider);
   }
 }
 .wb-board-menu .wb-panel-group-label {

@@ -3955,6 +3955,26 @@ body.printing-doc #doc-preview p,
 .wb-map-theme-row > select {
   width: min(11rem, 45vw);
 }
+/* L-general-82: thirteen selects and five switches ran 1002px in one column
+   and scrolled inside the card at a 900px window. Wide enough, the group rows
+   flow in two balanced columns; a head stays with the row under it. */
+@media (min-width: 820px) {
+  .wb-info-card:has(.wb-map-theme) {
+    width: min(44rem, calc(100vw - var(--space-8) * 2));
+  }
+  .wb-map-theme-rows {
+    display: block;
+    column-count: 2;
+    column-gap: var(--space-6);
+  }
+  .wb-map-theme-rows > * {
+    break-inside: avoid;
+    margin-bottom: var(--space-2);
+  }
+  .wb-map-theme-rows > .setting-subhead {
+    break-after: avoid;
+  }
+}
 .wb-map-theme-looks {
   flex-wrap: wrap;
   gap: var(--space-2);
