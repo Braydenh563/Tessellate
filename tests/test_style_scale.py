@@ -882,6 +882,9 @@ COLOUR_LITERALS_LEFT = {
     #: L-ui-modernisation-260: 06's seven (the log terminal's inks, the switch
     #: knob's white, the Peek card's edge) to 05's fixed-colours block: 210
     #: computed values over light, dark and two palettes are the same.
+    #: L-ui-modernisation-259: 09's thirteen (the scroll edge and dark glass
+    #: tokens to the end of 05; plain-view paper, minimap label inks and print
+    #: ink to its fixed colours): 1872 states, screen and print, same.
     #: 2026-11-30, L-ui-modernisation-227: 134 to 120. Counts set to what the
     #: files hold (the allowance had 5 spare); `transparent` for a #0000, and
     #: `black` in alpha-only masks and one darken-mix, where the hue is not a theme's.
@@ -894,10 +897,6 @@ COLOUR_LITERALS_LEFT = {
     #: section), one each to 02 and 04.
     "characters-lazy.css": 28,
     "library-lazy.css": 29,
-    #: 10's component rules moved beside their components (UI plan 13b,
-    #: decision 19): its nine went with them, all to 09's closing block, the
-    #: rules that must load after every component file (10 9 to 0, 09 4 to 13).
-    "09-editor.css": 13,
     "04-chat-dock-appearance.css": 2,
     #: Moved from 07-whiteboard-misc.css with the lightbox CSS (4668f1456): the
     #: HTML preview's white page ground, on purpose.

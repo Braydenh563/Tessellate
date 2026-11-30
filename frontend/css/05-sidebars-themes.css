@@ -5785,3 +5785,108 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 .wb-snap-label input[type="checkbox"]:checked::after {
   background: #fff;
 }
+/* The document's plain view is paper: white, or black in dark mode, whatever
+   the palette (the rule it colours is in 09-editor.css). */
+.doc-source-wrap[data-doc-view="plain"] .doc-editor,
+.doc-source-wrap[data-doc-view="plain"] > #doc-content {
+  background: #fff;
+}
+:root[data-mode="dark"] .doc-source-wrap[data-doc-view="plain"] .doc-editor,
+:root[data-mode="dark"] .doc-source-wrap[data-doc-view="plain"] > #doc-content {
+  background: #000;
+}
+/* A board minimap's label inside a filled shape: white or near-black ink by
+   the shape's own fill, not the theme. */
+.board-minimap-label-light {
+  fill: #ffffff;
+}
+.board-minimap-label-dark {
+  fill: #12151c;
+}
+@media print {
+  /* A printed document is black ink on white, its link URLs a muted grey
+     (09-editor.css's print block holds the rest). */
+  body.printing-doc #doc-preview {
+    color: #000;
+  }
+  body.printing-doc #doc-preview a[href^="http"]::after {
+    color: #444;
+  }
+}
+
+/* Moved from 09-editor.css with their colours (L-ui-modernisation-259): the
+   Liquid Glass theme tokens, last in this file so they still follow every
+   palette above. */
+/* --- Phase 10, INBOX 100: the scroll edge effect --------------------------
+   DESIGN.md, "Taken from Liquid Glass and the HIG", rule 2: "Optimize for
+   legibility when content scrolls beneath controls." A bar with content
+   moving under it says so with a soft edge; a bar with nothing under it says
+   nothing, which is the half that makes the first half mean something.
+   `data-scrolled="1"` is set by one listener in app.js, on the *one* bar
+   whose bottom edge is against the top of the region that scrolled. The
+   listener picks it by measuring, not by name, and the reasoning is written
+   there: on Notes three bars are stacked above the list and only the last of
+   them has anything passing behind it.
+   A token of its own rather than a shadow: `--glass-shadow` is a drop shadow
+   around a whole surface, and what this needs is a one-sided fall-off from
+   the bar into the content. Its light value is the border ink at a tenth;
+   its dark value is real black, because on a dark page a translucent grey
+   lightens what it covers and the effect inverts into a glow. */
+:root {
+  --scroll-edge: rgba(31, 36, 48, 0.10);
+  /* The fall-off itself, so the two strips and the docks name it once. */
+  --shadow-scroll-edge: 0 var(--space-2) var(--space-6) calc(-1 * var(--space-3)) var(--scroll-edge);
+}
+
+:root[data-mode="dark"] {
+  --scroll-edge: rgba(0, 0, 0, 0.38);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --scroll-edge: rgba(0, 0, 0, 0.38);
+  }
+}
+
+/* --- dark glass reads flatter, and here is which half of it does ----------
+   The owner: "glass looks better on light mode and not dark but idk if thats
+   an actual thing or if the values are different." It is an actual thing, and
+   measuring it (`scratchpad/ui-sweeps/glassdepth.js`, a one-pixel column
+   through a card's top edge on the running app, in composited luminance
+   units) says which half:
+     light   page 238, rim 254, fill 248: rim over fill 5.6, card over page 10
+     dark    page  21, rim  53, fill  28: rim over fill 24.9, card over page 7.1
+   The **rim is not the problem**: in dark it is four times stronger than in
+   light, which is why mirroring the alphas would have been the wrong move
+   (`--glass-highlight` is 0.75 against 0.11, and those are alphas over
+   opposite grounds, not comparable numbers). What is missing in dark is the
+   surface separating from the page at all: 7.1 units of lift against light's
+   10, on a page whose own luminance is 21, so a blurred backdrop with almost
+   nothing in it to blur.
+   Two changes, both to the dark palette only, and both aimed at that one
+   number. `brightness` was in the light filter and absent from the dark one
+   entirely, which is the asymmetry the report is feeling. And the light
+   catch, the sheen across the top of a pane, is a quarter of its light-mode
+   strength; halfway back is enough to be seen without becoming a stripe. */
+:root[data-mode="dark"] {
+  --card: color-mix(in srgb, rgba(40, 45, 60, 0.55) calc(var(--glass-opacity) * 100%), transparent);
+  --glass-filter: blur(var(--glass-blur)) saturate(140%) brightness(1.12);
+  /* Through `color-mix` with `--glass-sheen-strength`, like every other catch
+     in the app. Written as a flat rgba here, this override silently undid
+     INBOX 89's own fix ("sheen strength ... doesn't do anything") for dark
+     mode only: measured, light's catch computed
+     `color-mix(... calc(1 * 100%) ...)` and dark's computed a bare
+     `rgba(255, 255, 255, 0.14)`, so the Appearance slider moved the sheen in
+     one mode and not the other. 0.14 is unchanged, it is now the strength
+     slider's 100%. */
+  --glass-catch: radial-gradient(70% 90px at 22% -30px, color-mix(in srgb, rgba(255, 255, 255, 0.14) calc(var(--glass-sheen-strength) * 100%), transparent), transparent 65%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --card: color-mix(in srgb, rgba(40, 45, 60, 0.55) calc(var(--glass-opacity) * 100%), transparent);
+    --glass-filter: blur(var(--glass-blur)) saturate(140%) brightness(1.12);
+    /* See the `[data-mode="dark"]` copy above for why this is a color-mix. */
+    --glass-catch: radial-gradient(70% 90px at 22% -30px, color-mix(in srgb, rgba(255, 255, 255, 0.14) calc(var(--glass-sheen-strength) * 100%), transparent), transparent 65%);
+  }
+}

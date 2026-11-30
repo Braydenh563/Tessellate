@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Colour literals: 09-editor.css's thirteen (the scroll edge and dark glass tokens, the plain view's paper, the minimap label inks, the print ink) moved to the themes file; 1,872 theme, screen and print states compute the same.
 - Colour literals: the log terminal's inks, the switch knob's white and the Settings Peek card's edge moved from 06-timeline-dialogs.css to a fixed-colours block in the themes file; 06 holds no colour literal, and 210 computed values in light and dark are the same.
 - Colour literals: the background-art glass cards (`--card` and `--inner` while the art is on) moved from 03-dashboard-widgets.css to the themes file; 03 now holds no colour literal, and 624 theme states in both colour schemes compute the same.
 - OCR dock: the fold rule (`.ocr-dock .is-folded`) wins by specificity; with no `!important`, no control changed display at any fold step at 1440, 800 or 390. The `.ocr-in-menu` hide keeps its `!important` (measured: without it a shown Delete reading computes flex).
