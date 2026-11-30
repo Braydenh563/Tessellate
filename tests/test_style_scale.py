@@ -980,7 +980,7 @@ def test_every_declared_token_is_read():
 #: order-preserving map, 105 down to 53. What is left is named below, and only the
 #: stage B2 raises (INBOX-tracked) and the board and graph's own layers remain, so
 #: the count may only fall.
-Z_LITERALS_LEFT = 53
+Z_LITERALS_LEFT = 52
 
 #: Layers that stay literal because they rank siblings inside one component's own
 #: stacking context (the board's chrome and objects are ranked by script with
@@ -1038,15 +1038,14 @@ B2_PENDING = {
     "02-chat-graph:.action-menu.action-menu-escaped=2550": "B2 item 2, the menu tier",
     "05-sidebars-themes:.editor-menu=2550": "B2 item 2, the menu tier",
     "05-sidebars-themes:.tag-suggest, .search-suggest, .search-suggest-ghost=2550": "B2 item 2, the menu tier",
-    "05-sidebars-themes:.md-table-block.is-full=2400": "B2 item 3, table full view",
     "05-sidebars-themes:.doc-complete-list=1200": "B2 item 2, the menu tier",
     "05-sidebars-themes:.doc-suggest-menu=1210": "B2 item 2, the menu tier",
     "07-whiteboard-misc:.command-palette-overlay, .finder-overlay=2000": "B2 item 2, the palette tier",
+    "library-lazy:.wb-laser-layer=2000": "B2 item 4, sheet + 1",
     "07-whiteboard-misc:.hud=1100": "B2 item 2, the menu tier",
     "07-whiteboard-misc:.help-popover=2500": "B2 item 2, the menu tier",
     "07-whiteboard-misc:#toast-box=2700": "B2 item 1, deleted with the desktop rule",
     "chord-guide-lazy:.chord-guide=3100": "B2 item 5",
-    "library-lazy:.wb-laser-layer=2000": "B2 item 4, sheet + 1",
 }
 
 

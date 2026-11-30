@@ -57763,3 +57763,7 @@ Built on agent/uimod-224:
 - **Tokens paid for:** `--doc-focus-layer`, `--glide-w`, `--glide-h` (now `SET_BY_JS`), `--seg-pad` and `--library-spine` inlined; `TOKEN_BUDGET` unchanged at 417.
 - **Proof:** the A0 stacking sweep before and after at the same head, 49 states, 1440 and 390 wide, light and dark: 151,586 same-context pairs, 0 order flips, 0 stacking-parent changes. The first run (dock 12 with 19 and 20 folded) showed 390 flips against the board literals and was not kept.
 - **Open:** L-ui-modernisation-230 (local families), 231 (a sheet from a dialog ties the lightbox), 232 (19 and 20).
+## INBOX resolved, 2026-11-30
+
+1901. **2026-11-30 (L-ui-modernisation-225, B2 item 3): the table full view drew at 2400, over the confirm and the lightbox.** A confirm opened from inside it opened behind it. Recommendation, taken: lower it to `calc(var(--layer-sheet) + 2)`, one step with the lightbox and under the palette and the confirm (menus inside it are lifted at open time, menus.js:1068-1075). **Fixed (this commit).** Browser pair at 1440: table 2400 over confirm 2100 became table 54 under confirm 2100 and palette 2000, tied with the lightbox at 54.
+
