@@ -853,6 +853,11 @@ def test_the_lower_body_bends_from_the_join_and_does_not_shear_there():
     assert "t.cw[" in draw and "t.R" in draw
     run = life.split("atlasRigLower.morph.run = ", 1)[1].split("atlasRigLower.spell = ", 1)[0]
     assert run.count("M.unbend(") >= 3, "live, still and at rest"
+    # A spring transition is followed a frame at a time, not a tick behind
+    # (2.3 to 5.5 px for 200 ms at an act or a mood's ease).
+    assert "requestAnimationFrame(frame)" in run
+    for ev in ("transitionrun", "transitionend", "transitioncancel"):
+        assert f'["{ev}",' in run
 
 
 

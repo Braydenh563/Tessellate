@@ -1451,6 +1451,7 @@
         //: Still, the pose is still a shear about the join: the dress takes it back there all the same.
         m.targets ||= M.build(low);
         const bent = M.unbend(low, box);
+        m.g = 0;
         if (bent || was) for (const t of m.targets) if (t.kind === "hem") M.draw(t, m.clock, 0, m.ang);
         m.at = 0;
         m.timer = setTimeout(step, bent > M.quick ? M.fast : bent ? M.tick : 1000);
@@ -1464,6 +1465,7 @@
         //: Built here too: a figure that rests from its first tick had no targets, and no bend for as long (13 s measured).
         m.targets ||= M.build(low);
         const bent = M.unbend(low, box);
+        m.g = m.gain;
         if (bent) for (const t of m.targets) if (t.kind === "hem") M.draw(t, m.clock, m.gain, m.ang);
         m.timer = setTimeout(step, bent > M.quick ? M.fast : bent ? M.tick : 1000);
         return;
@@ -1486,6 +1488,7 @@
       m.n += 1;
       //: A pose change turns the box fast: the dress keeps up every tick then, not every other (the join's step was its lag).
       const fast = M.unbend(low, box) > M.quick;
+      m.g = m.gain;
       m.targets.forEach((t, i) => {
         if (t.kind === "ribbon" || (m.n + i) % 2 || (fast && t.kind === "hem")) M.draw(t, m.clock, m.gain, m.ang);
       });
@@ -1508,16 +1511,27 @@
       if (m.at === 0 && m.targets) step();
     };
     atlasTailCalm.rest.wake.add(m.wake);
-    //: A pose or a mood starts a transition on the body or the box: a resting dress takes the bend up now, not at its
-    //: next second (L-world-class-873: 0.4 s late, the join stepped 0.6 px as a mood came in).
-    rig.box.removeEventListener("transitionrun", m.stir);
-    m.stir = () => {
-      if (m.at === 0 && m.targets && performance.now() - (m.stirAt || 0) > M.tick) {
-        m.stirAt = performance.now();
-        step();
-      }
+    //: **A transition is followed a frame at a time** (L-world-class-873): a pose, an act or a mood moves `.atl-lower` on a
+    //: spring that overshoots, and a morph a tick behind it left the join 2.3 to 5.5 px apart for 200 ms. While any
+    //: transition in the box runs, each frame takes the bend up (only the hem, only when the join moved); the spring stays.
+    for (const [type, fn] of m.follows || []) rig.box.removeEventListener(type, fn);
+    m.running = 0;
+    const frame = () => {
+      m.raf = 0;
+      if (!rig.box.isConnected || !m.targets) return;
+      if (M.unbend(low, rig.box)) for (const t of m.targets) if (t.kind === "hem") M.draw(t, m.clock, m.g || 0, m.ang);
+      if (m.running > 0 && performance.now() < m.followUntil) m.raf = requestAnimationFrame(frame);
     };
-    rig.box.addEventListener("transitionrun", m.stir, { passive: true });
+    const run = () => {
+      m.running += 1;
+      //: A missed `transitionend` (an element removed mid-way) never holds the loop past 3 s.
+      m.followUntil = performance.now() + 3000;
+      m.targets ||= M.build(low);
+      if (!m.raf) m.raf = requestAnimationFrame(frame);
+    };
+    const done = () => { m.running = Math.max(0, m.running - 1); };
+    m.follows = [["transitionrun", run], ["transitionend", done], ["transitioncancel", done]];
+    for (const [type, fn] of m.follows) rig.box.addEventListener(type, fn, { passive: true });
   };
   //: **When the lower body spells a state of its own** (atlascat-1108 C5): the base state (`atlasLowerState`) read with how
   //: long it has lasted and what the figure is doing: a fast glide's first 1.5 s billows the hem; cross-legged meditation
