@@ -130,3 +130,12 @@ def test_any_other_draw_request_drops_the_kept_base():
     request = _fn("gcRequestDraw")
     assert "s.labelFrame = null" in request
     assert request.index("s.labelFrame = null") < request.index("s.drawQueued ||")
+
+
+def test_no_canvas_copy_while_the_camera_moves() -> None:
+    """A fit glide's zoom steps each drop the kept canvas, so a copy taken under one is never shown (PF10)."""
+    gc_draw = _fn("gcDraw")
+    keepable = re.search(r"const keepable =(.*?);", gc_draw, re.S)
+    assert keepable, "gcDraw no longer decides keepable"
+    assert "s.cameraAt" in keepable.group(1) and "GC_KEEP_STILL_MS" in keepable.group(1)
+    assert re.search(r"const GC_KEEP_STILL_MS = \d+;", CANVAS)
