@@ -7,7 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 - Search: one malformed stored vector no longer stops the retrieval matrix, tidy and the janitor; it is skipped, logged once and embedded again by the backfill, and an empty vector is never stored.
-- Dashboard: the day digest asks the model once after a failure, not once per line; the lag report names a request's parameters, so the model's rewording is told apart from the first paint.
+- Dashboard: the day digest's rewording waits at most the dashboard's 0.5 s model wait and shows the engine's lines meanwhile (a late rewording shows on the next visit); it asks the model once after a failure, not once per line; a closed Ollama reads as not running, not as a connection error; the lag report names a request's parameters, so the model's rewording is told apart from the first paint.
 - Notes: a meta chip that wraps to the start of a line keeps its first letters in an expanded row (768x1024: the refs chip was cut 4px by its hover bleed).
 - Mind map: Ctrl+Z on a topic just added, with nothing typed, takes the topic away.
 - Categories: undoing a move puts back how the note was filed (a words-filed note no longer stays marked as filed by hand).
