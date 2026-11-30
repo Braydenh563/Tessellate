@@ -11,9 +11,10 @@ ratchet: tests/test_global_scope_ratchet.py).
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = (ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+AV = frontend_text("avatars.js")
 
 
 def _body(source: str, head: str) -> str:

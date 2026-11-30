@@ -16,7 +16,6 @@ from tests._help_text import help_more_text
 import re
 from pathlib import Path
 
-from tests import _js_scope
 from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,7 +25,7 @@ CSS = ROOT / "frontend" / "css"
 
 def _js(name: str) -> str:
     #: a lazy script like capture-card.js is one closure now (ranked row 37a); the tests slice or run its private functions, so they read it as it was before it was wrapped (`_js_scope.unwrapped`): same code, same assertions.
-    return _js_scope.unwrapped((JS / name).read_text(encoding="utf-8"))
+    return frontend_text(name)
 
 
 def _css(name: str) -> str:

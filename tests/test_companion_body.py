@@ -18,6 +18,7 @@ from pathlib import Path
 import pytest
 from tests._js_scope import unwrapped
 from tests._css_paths import css08_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 MOTION = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))
@@ -57,7 +58,7 @@ console.log(JSON.stringify({
         assert el < 0 and 140 <= raise_ - el <= 176, (raise_, el)
 
 
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 
 
 def test_the_large_view_opens_on_its_resting_limbs() -> None:
@@ -71,7 +72,7 @@ def test_the_large_view_opens_on_its_resting_limbs() -> None:
     assert "box.atlasRig.fresh = true;" in cut and "atlasRigWake(box);" in cut
 
 
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 
 
 def test_a_walk_starts_and_stops_from_where_the_body_is() -> None:
@@ -240,7 +241,7 @@ def test_it_comes_in_three_ways_or_more_wherever_it_stands() -> None:
     `scratchpad/ui-sweeps/entries.js`: every way settles within 1px of the
     perch, no way twice running, both kinds). No squash on landing: DESIGN.md,
     "an entrance never squashes or grows it" (e9ee04b4a)."""
-    src = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+    src = frontend_text("avatars.js")
     enter = _fn(src, "nameMarkBuddyEnter")
     lists = re.findall(r"ways = \[([^\]]*)\]", enter)
     assert len(lists) == 5

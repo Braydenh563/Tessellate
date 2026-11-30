@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 from tests._js_scope import unwrapped
-from tests._app_js import documents_text, with_pieces
+from tests._app_js import documents_text, with_pieces, frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 DOCS = documents_text()
@@ -216,7 +216,7 @@ def test_a_key_does_not_rewrite_the_root_class():
     """`classList.remove` writes the attribute even when the class is absent:
     every key woke the observers of `<html>` (measured 60 class records in 60
     keys, 13 diagram theme redraws); now 0."""
-    avatars = (JS / "avatars.js").read_text(encoding="utf-8")
+    avatars = frontend_text("avatars.js")
     assert 'if (root.classList.contains("is-idle")) root.classList.remove("is-idle");' in avatars
     assert 'document.documentElement.classList.remove("is-idle");' not in avatars
 

@@ -3,9 +3,9 @@ edge under the companion. Read as text (no browser here); the measured run is in
 
 from __future__ import annotations
 
-from pathlib import Path
+from tests._app_js import frontend_text
 
-JS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+JS = frontend_text("avatars.js")
 
 
 def test_the_wave_is_the_idle_trigger_alone_not_a_weighted_pick() -> None:

@@ -23,7 +23,7 @@ from pathlib import Path
 import pytest
 from tests._js_scope import unwrapped
 from tests._css_paths import css08_text
-from tests._app_js import with_pieces
+from tests._app_js import with_pieces, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = css08_text()
@@ -31,7 +31,7 @@ LAZY = (ROOT / "frontend" / "css" / "atlas-lazy.css").read_text(encoding="utf-8"
 ATLAS = with_pieces("atlas.js")
 MOTION = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))
 MICRO = unwrapped((ROOT / "frontend" / "js" / "atlas-micro.js").read_text(encoding="utf-8"))
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 #: Moods Atlas rests in (`atlasRestingMood`) or passes through with nothing

@@ -30,7 +30,7 @@ INDEX = index_html_text()
 ENTRIES = (JS / "lazy-entries.js").read_text(encoding="utf-8")
 APP = (JS / "app.js").read_text(encoding="utf-8")
 
-CHARACTER_FILES = ("avatars.js", "atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js")
+CHARACTER_FILES = ("avatars.js", "avatars-mark.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js", "atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js")
 DECLARED = re.compile(r"^(?:async\s+)?(?:function\s*\*?\s*|(?:const|let|var)\s+)([A-Za-z_$][\w$]*)", re.M)
 
 
@@ -58,7 +58,7 @@ def test_the_characters_are_not_boot_scripts():
     assert len(boot) > 20, "the boot scripts were not found: has index.html moved?"
     for file in CHARACTER_FILES:
         assert file not in boot, f"{file} is back in the boot scripts"
-    assert 'characters: ["/css/characters-lazy.css", "/js/avatars.js", "/js/atlas.js", "/js/atlas-geo.js", "/js/atlas-looks.js", "/js/atlas-parts.js", "/js/atlas-body.js", "/js/characters-ready.js"]' in ENTRIES
+    assert 'characters: ["/css/characters-lazy.css", "/js/avatars.js", "/js/avatars-mark.js", "/js/avatars-draw.js", "/js/avatars-draw-body.js", "/js/avatars-draw-face.js", "/js/avatars-draw-held.js", "/js/avatars-lines.js", "/js/avatars-acts.js", "/js/avatars-state.js", "/js/avatars-world.js", "/js/avatars-shape.js", "/js/avatars-spots.js", "/js/avatars-ride.js", "/js/avatars-follow.js", "/js/avatars-travel.js", "/js/avatars-go.js", "/js/avatars-place.js", "/js/avatars-views.js", "/js/avatars-act.js", "/js/avatars-mind.js", "/js/avatars-work.js", "/js/avatars-notice.js", "/js/avatars-build.js", "/js/avatars-sync.js", "/js/atlas.js", "/js/atlas-geo.js", "/js/atlas-looks.js", "/js/atlas-parts.js", "/js/atlas-body.js", "/js/characters-ready.js"]' in ENTRIES
     assert (JS / "characters-ready.js").read_text(encoding="utf-8").strip() == "charactersArrived();"
 
 

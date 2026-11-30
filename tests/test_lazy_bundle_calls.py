@@ -480,7 +480,7 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "ask-compose.js:wbMapTidyFresh": "after `await openWhiteboardBoard(...)`, a stand-in that loads the library bundle (whiteboard-map.js) first",
     "atlas-motion.js:atlasRigLower": "`if (rig.lower)`: only atlasRigLowerAttach (atlas-life.js) sets it, and the atlasLife bundle carries atlas-motion.js",
     "atlas.js:atlasTailFrame": "reached only through a tail atlasTailAttach (atlas-life.js) made, as the line above says",
-    "avatars.js:companionPathPlan": "typeof-guarded (INBOX 1305): a far move walks until the companion's mind has fetched companion-menu.js",
+    "avatars-go.js:companionPathPlan": "typeof-guarded (INBOX 1305): a far move walks until the companion's mind has fetched companion-menu.js",
     "captions.js:translateAsk": "captionTranslate.on is set only after `await ensureModule(\"translate\")` in captionToggleTranslate",
     "capture-card.js:discardCaptureStage": "behind `captureCard.root.dataset.stage`, which only mountCaptureStage (capture-stage.js) sets",
     "capture-card.js:attachCaptureFiles": "behind `captureCard.files.length`: a file is staged only by capture-stage.js",

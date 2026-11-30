@@ -9,10 +9,10 @@ the other). The act animates every `.nm-blinks` of the figure now.
 
 import re
 from pathlib import Path
-from tests._app_js import all_js_text, with_pieces
+from tests._app_js import all_js_text, with_pieces, frontend_text
 
 JS_DIR = Path(__file__).resolve().parents[1] / "frontend" / "js"
-AVATARS = (JS_DIR / "avatars.js").read_text(encoding="utf-8")
+AVATARS = frontend_text("avatars.js")
 ATLAS = with_pieces("atlas.js")
 JS = all_js_text()
 
