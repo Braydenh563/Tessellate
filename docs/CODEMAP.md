@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 465.
+Counts: frontend functions 9328, frontend ids 2896, CSS sections 532, backend routes 785, backend modules 12670, test files 3435, tests 25879, plan headings 697, app scripts 35, boot scripts 44, script files 466.
 
 ## Frontend functions (9328)
 
@@ -6850,6 +6850,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `pickMediaDialog` | frontend/js/library-pick.js:199 |
 | `pickerRememberedSource` | frontend/js/library-pick.js:19 |
 
+### frontend/js/library-readings.js (2)
+
+| Name | File:line |
+|---|---|
+| `buildFileReadingSummary` | frontend/js/library-readings.js:67 |
+| `libraryLightboxItems` | frontend/js/library-readings.js:11 |
+
 ### frontend/js/library-render.js (10)
 
 | Name | File:line |
@@ -6899,24 +6906,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderSkillsDashboard` | frontend/js/library-skills-docs.js:108 |
 | `seedLibraryDocsAll` | frontend/js/library-skills-docs.js:601 |
 
-### frontend/js/library.js (14)
+### frontend/js/library.js (12)
 
 | Name | File:line |
 |---|---|
-| `buildFileReadingSummary` | frontend/js/library.js:64 |
-| `bulkDeleteLibraryMedia` | frontend/js/library.js:235 |
-| `clearLibraryMediaSelection` | frontend/js/library.js:229 |
-| `filterLibraryImagesGallery` | frontend/js/library.js:493 |
-| `libraryImageOrigin` | frontend/js/library.js:426 |
-| `libraryLightboxItems` | frontend/js/library.js:8 |
-| `libraryMediaBinItem` | frontend/js/library.js:204 |
-| `libraryMediaRepaint` | frontend/js/library.js:209 |
-| `libraryMediaSort` | frontend/js/library.js:383 |
-| `mediaRowDeleteEndpoint` | frontend/js/library.js:197 |
-| `mediaRowKey` | frontend/js/library.js:190 |
-| `renderLibraryImageOrigins` | frontend/js/library.js:444 |
-| `renderLibraryImagesGallery` | frontend/js/library.js:272 |
-| `syncLibraryMediaSelectbar` | frontend/js/library.js:214 |
+| `bulkDeleteLibraryMedia` | frontend/js/library.js:46 |
+| `clearLibraryMediaSelection` | frontend/js/library.js:40 |
+| `filterLibraryImagesGallery` | frontend/js/library.js:304 |
+| `libraryImageOrigin` | frontend/js/library.js:237 |
+| `libraryMediaBinItem` | frontend/js/library.js:15 |
+| `libraryMediaRepaint` | frontend/js/library.js:20 |
+| `libraryMediaSort` | frontend/js/library.js:194 |
+| `mediaRowDeleteEndpoint` | frontend/js/library.js:8 |
+| `mediaRowKey` | frontend/js/library.js:1 |
+| `renderLibraryImageOrigins` | frontend/js/library.js:255 |
+| `renderLibraryImagesGallery` | frontend/js/library.js:83 |
+| `syncLibraryMediaSelectbar` | frontend/js/library.js:25 |
 
 ### frontend/js/lightbox-actions.js (3)
 
