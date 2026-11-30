@@ -2112,16 +2112,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `askAgainMenu` | frontend/js/ask-history.js:274 |
-| `askHistoryRepaint` | frontend/js/ask-history.js:263 |
-| `askHistoryRow` | frontend/js/ask-history.js:14 |
-| `clearAskHistory` | frontend/js/ask-history.js:309 |
-| `deleteAskHistoryTurn` | frontend/js/ask-history.js:250 |
-| `forgetRecentQuestion` | frontend/js/ask-history.js:286 |
-| `loadAskHistoryPage` | frontend/js/ask-history.js:82 |
-| `toggleAskHistoryPanel` | frontend/js/ask-history.js:108 |
-| `toggleAskHistoryPin` | frontend/js/ask-history.js:235 |
-| `viewAskHistoryTurn` | frontend/js/ask-history.js:118 |
+| `askAgainMenu` | frontend/js/ask-history.js:275 |
+| `askHistoryRepaint` | frontend/js/ask-history.js:264 |
+| `askHistoryRow` | frontend/js/ask-history.js:15 |
+| `clearAskHistory` | frontend/js/ask-history.js:310 |
+| `deleteAskHistoryTurn` | frontend/js/ask-history.js:251 |
+| `forgetRecentQuestion` | frontend/js/ask-history.js:287 |
+| `loadAskHistoryPage` | frontend/js/ask-history.js:83 |
+| `toggleAskHistoryPanel` | frontend/js/ask-history.js:109 |
+| `toggleAskHistoryPin` | frontend/js/ask-history.js:236 |
+| `viewAskHistoryTurn` | frontend/js/ask-history.js:119 |
 
 ### frontend/js/assistant-avatar.js (1)
 
