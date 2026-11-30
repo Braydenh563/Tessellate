@@ -3727,7 +3727,18 @@ libraryDocsScroll.watch = function (list) {
   seen?.observe(more);
 };
 
+//: One element with a class and (optionally) text: a document row is a dozen
+//: of them. Kept here since the row and its thumbnail left
+//: `renderLibraryDocuments` (0de63553), whose local `mk` they still called.
+libraryDocsScroll.el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+
 libraryDocsScroll.item = function (doc) {
+  const mk = libraryDocsScroll.el;
     const item = document.createElement("li");
     // Reported: "can't rename, multi select, or delete documents in the
     // library subtab" - this row used to be nothing but the Open button
@@ -3790,7 +3801,7 @@ libraryDocsScroll.item = function (doc) {
     const docPreview = libraryTitleAndPreview(doc.title || "", doc.preview || "", false).preview;
     //: **A page, not a line of grey text** (INBOX 1325, L-documents-54): the heading and the opening lines on a small page,
     //: drawn from the summary the list already has (nothing stored, nothing fetched); `.doc-list-page` in library-lazy.css.
-    const page = libraryDocsScroll.page(doc, docPreview);
+    const page = libraryDocsScroll.thumb(doc, docPreview);
     if (docPreview) body.append(mk("span", "doc-list-preview", docPreview));
 
     // Same three actions `libraryActions()` gives a document's card in the
@@ -3870,7 +3881,8 @@ libraryDocsScroll.item = function (doc) {
     return item;
 };
 //: The page thumbnail of a document row, split from `libraryDocsScroll.item`.
-libraryDocsScroll.page = (doc, docPreview) => {
+libraryDocsScroll.thumb = (doc, docPreview) => {
+  const mk = libraryDocsScroll.el;
   const page = document.createElement("span");
   page.className = "doc-list-page";
   page.setAttribute("aria-hidden", "true");

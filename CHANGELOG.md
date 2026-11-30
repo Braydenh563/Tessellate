@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Library: the Documents list loads again; it asked `/documents?limit=` with a function's source (a 422) and then called a helper it no longer had, so it stayed empty since 2026-11-22 (deepflows.js).
 - Reminders: a reminder that names a person or topic your notes know offers Brief on its fire-time toast, a sheet of the last five notes about them (`GET /reminders/{id}/brief`; L-general-11).
 - Documents: `docLivePlugin` split into `docLiveBuild`, `docLivePatchRegion` and `docLiveMousedown` (375 lines down to 127; L-documents-121), behaviour unchanged
 - Map: a cross-link drawn by a drag or a drop is the line a render draws (299 of 300 differed at 500 topics before, 0 after): a culled topic's placeholder element (62 high) is no longer read as its size, the stored 44 is (L-mindmap-28).

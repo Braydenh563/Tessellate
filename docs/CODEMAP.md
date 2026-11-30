@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9321, frontend ids 2892, CSS sections 532, backend routes 786, backend modules 12453, test files 3374, tests 25492, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9321, frontend ids 2892, CSS sections 532, backend routes 786, backend modules 12453, test files 3375, tests 25493, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9321)
 
@@ -6555,49 +6555,49 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `activityDetailText` | frontend/js/library.js:1582 |
 | `activitySettingValue` | frontend/js/library.js:1566 |
-| `allBookmarkGroups` | frontend/js/library.js:11948 |
-| `analyseMediaRow` | frontend/js/library.js:8886 |
-| `applyLibraryMediaView` | frontend/js/library.js:4212 |
-| `attachBoardTick` | frontend/js/library.js:11552 |
+| `allBookmarkGroups` | frontend/js/library.js:11960 |
+| `analyseMediaRow` | frontend/js/library.js:8898 |
+| `applyLibraryMediaView` | frontend/js/library.js:4224 |
+| `attachBoardTick` | frontend/js/library.js:11564 |
 | `binRoutes` | frontend/js/library.js:1324 |
-| `bookmarkAddress` | frontend/js/library.js:4418 |
-| `bookmarkRow` | frontend/js/library.js:12347 |
-| `bookmarkSiteSection` | frontend/js/library.js:12310 |
-| `bookmarkSort` | frontend/js/library.js:12228 |
-| `buildFileReadingSummary` | frontend/js/library.js:9044 |
-| `bulkDeleteLibraryBoards` | frontend/js/library.js:11591 |
-| `bulkDeleteLibraryLinks` | frontend/js/library.js:11844 |
-| `bulkDeleteLibraryMedia` | frontend/js/library.js:9215 |
-| `bulkMoveLibraryLinks` | frontend/js/library.js:11892 |
-| `bulkUpdateLibraryLinks` | frontend/js/library.js:11866 |
-| `clearLibraryBoardsSelection` | frontend/js/library.js:11583 |
-| `clearLibraryLinksSelection` | frontend/js/library.js:11748 |
-| `clearLibraryMediaSelection` | frontend/js/library.js:9209 |
+| `bookmarkAddress` | frontend/js/library.js:4430 |
+| `bookmarkRow` | frontend/js/library.js:12359 |
+| `bookmarkSiteSection` | frontend/js/library.js:12322 |
+| `bookmarkSort` | frontend/js/library.js:12240 |
+| `buildFileReadingSummary` | frontend/js/library.js:9056 |
+| `bulkDeleteLibraryBoards` | frontend/js/library.js:11603 |
+| `bulkDeleteLibraryLinks` | frontend/js/library.js:11856 |
+| `bulkDeleteLibraryMedia` | frontend/js/library.js:9227 |
+| `bulkMoveLibraryLinks` | frontend/js/library.js:11904 |
+| `bulkUpdateLibraryLinks` | frontend/js/library.js:11878 |
+| `clearLibraryBoardsSelection` | frontend/js/library.js:11595 |
+| `clearLibraryLinksSelection` | frontend/js/library.js:11760 |
+| `clearLibraryMediaSelection` | frontend/js/library.js:9221 |
 | `closeBinnedReader` | frontend/js/library.js:1970 |
-| `closeOcrWorkspace` | frontend/js/library.js:6217 |
-| `contentsBuildSection` | frontend/js/library.js:13084 |
-| `contentsDocRow` | frontend/js/library.js:12997 |
-| `contentsGlyph` | frontend/js/library.js:12932 |
-| `contentsGroupMark` | frontend/js/library.js:13068 |
-| `contentsGroups` | frontend/js/library.js:12771 |
-| `contentsMonthKey` | frontend/js/library.js:12764 |
-| `contentsNoteFacts` | frontend/js/library.js:12959 |
-| `contentsNoteMark` | frontend/js/library.js:12939 |
-| `contentsNoteName` | frontend/js/library.js:12872 |
-| `contentsNoteRow` | frontend/js/library.js:12971 |
-| `contentsOpenDocument` | frontend/js/library.js:12890 |
-| `contentsOrderedKeys` | frontend/js/library.js:12843 |
-| `contentsRenameTopic` | frontend/js/library.js:13160 |
-| `contentsRowBody` | frontend/js/library.js:12919 |
-| `contentsSectionLabel` | frontend/js/library.js:12823 |
-| `contentsSetAll` | frontend/js/library.js:13370 |
-| `contentsTopicNames` | frontend/js/library.js:12832 |
-| `contentsTreeItem` | frontend/js/library.js:12905 |
-| `contentsTreeKeys` | frontend/js/library.js:13385 |
-| `contentsWireTopicHeading` | frontend/js/library.js:13134 |
-| `createLibrarySelectbar` | frontend/js/library.js:11487 |
-| `deleteBookmarkGroup` | frontend/js/library.js:11987 |
-| `deleteBookmarksWithUndo` | frontend/js/library.js:11803 |
+| `closeOcrWorkspace` | frontend/js/library.js:6229 |
+| `contentsBuildSection` | frontend/js/library.js:13096 |
+| `contentsDocRow` | frontend/js/library.js:13009 |
+| `contentsGlyph` | frontend/js/library.js:12944 |
+| `contentsGroupMark` | frontend/js/library.js:13080 |
+| `contentsGroups` | frontend/js/library.js:12783 |
+| `contentsMonthKey` | frontend/js/library.js:12776 |
+| `contentsNoteFacts` | frontend/js/library.js:12971 |
+| `contentsNoteMark` | frontend/js/library.js:12951 |
+| `contentsNoteName` | frontend/js/library.js:12884 |
+| `contentsNoteRow` | frontend/js/library.js:12983 |
+| `contentsOpenDocument` | frontend/js/library.js:12902 |
+| `contentsOrderedKeys` | frontend/js/library.js:12855 |
+| `contentsRenameTopic` | frontend/js/library.js:13172 |
+| `contentsRowBody` | frontend/js/library.js:12931 |
+| `contentsSectionLabel` | frontend/js/library.js:12835 |
+| `contentsSetAll` | frontend/js/library.js:13382 |
+| `contentsTopicNames` | frontend/js/library.js:12844 |
+| `contentsTreeItem` | frontend/js/library.js:12917 |
+| `contentsTreeKeys` | frontend/js/library.js:13397 |
+| `contentsWireTopicHeading` | frontend/js/library.js:13146 |
+| `createLibrarySelectbar` | frontend/js/library.js:11499 |
+| `deleteBookmarkGroup` | frontend/js/library.js:11999 |
+| `deleteBookmarksWithUndo` | frontend/js/library.js:11815 |
 | `deleteSkillWithUndo` | frontend/js/library.js:2942 |
 | `docSizeText` | frontend/js/library.js:202 |
 | `docTypeFilter` | frontend/js/library.js:173 |
@@ -6607,19 +6607,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docTypeItems` | frontend/js/library.js:117 |
 | `docTypeMenu` | frontend/js/library.js:191 |
 | `duplicateSkill` | frontend/js/library.js:2914 |
-| `emptyBookmarkGroups` | frontend/js/library.js:11925 |
+| `emptyBookmarkGroups` | frontend/js/library.js:11937 |
 | `ensureLibraryGridStop` | frontend/js/library.js:1831 |
-| `fetchAllBookmarks` | frontend/js/library.js:11705 |
-| `fileMetaLine` | frontend/js/library.js:4399 |
-| `filterBookmarks` | frontend/js/library.js:12243 |
-| `filterLibraryImagesGallery` | frontend/js/library.js:9473 |
+| `fetchAllBookmarks` | frontend/js/library.js:11717 |
+| `fileMetaLine` | frontend/js/library.js:4411 |
+| `filterBookmarks` | frontend/js/library.js:12255 |
+| `filterLibraryImagesGallery` | frontend/js/library.js:9485 |
 | `flashLibraryItem` | frontend/js/library.js:2022 |
-| `focusLibraryFile` | frontend/js/library.js:4346 |
+| `focusLibraryFile` | frontend/js/library.js:4358 |
 | `importLibraryDocuments` | frontend/js/library.js:3542 |
-| `isImageUrl` | frontend/js/library.js:4174 |
+| `isImageUrl` | frontend/js/library.js:4186 |
 | `keepLibraryScroll` | frontend/js/library.js:1454 |
 | `libraryActions` | frontend/js/library.js:1029 |
-| `libraryBackgroundRun` | frontend/js/library.js:4577 |
+| `libraryBackgroundRun` | frontend/js/library.js:4589 |
 | `libraryCard` | frontend/js/library.js:1600 |
 | `libraryColumnCount` | frontend/js/library.js:715 |
 | `libraryCopyActions` | frontend/js/library.js:987 |
@@ -6628,13 +6628,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `libraryDocsMatchesProperty` | frontend/js/library.js:3439 |
 | `libraryDocsNewMount` | frontend/js/library.js:3617 |
 | `libraryDocsPropertyOptions` | frontend/js/library.js:3424 |
-| `libraryImageOrigin` | frontend/js/library.js:9406 |
-| `libraryImagesFingerprint` | frontend/js/library.js:4117 |
+| `libraryImageOrigin` | frontend/js/library.js:9418 |
+| `libraryImagesFingerprint` | frontend/js/library.js:4129 |
 | `libraryKeyOf` | frontend/js/library.js:439 |
-| `libraryLightboxItems` | frontend/js/library.js:8988 |
-| `libraryMediaBinItem` | frontend/js/library.js:9184 |
-| `libraryMediaRepaint` | frontend/js/library.js:9189 |
-| `libraryMediaSort` | frontend/js/library.js:9363 |
+| `libraryLightboxItems` | frontend/js/library.js:9000 |
+| `libraryMediaBinItem` | frontend/js/library.js:9196 |
+| `libraryMediaRepaint` | frontend/js/library.js:9201 |
+| `libraryMediaSort` | frontend/js/library.js:9375 |
 | `libraryNewDocument` | frontend/js/library.js:3597 |
 | `librarySelectedItems` | frontend/js/library.js:1412 |
 | `librarySorted` | frontend/js/library.js:627 |
@@ -6643,183 +6643,183 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `linkNoteFromLibrary` | frontend/js/library.js:1342 |
 | `loadDocTypeTable` | frontend/js/library.js:100 |
 | `loadLibrary` | frontend/js/library.js:455 |
-| `manageBookmarkGroups` | frontend/js/library.js:11994 |
-| `mediaFileIcon` | frontend/js/library.js:4360 |
-| `mediaFileKind` | frontend/js/library.js:4442 |
-| `mediaHasBeenRead` | frontend/js/library.js:8914 |
-| `mediaReading` | frontend/js/library.js:8910 |
-| `mediaReadingBadge` | frontend/js/library.js:8922 |
-| `mediaReadingSummary` | frontend/js/library.js:8951 |
-| `mediaRowDeleteEndpoint` | frontend/js/library.js:9177 |
-| `mediaRowKey` | frontend/js/library.js:9170 |
-| `metaLine` | frontend/js/library.js:4382 |
-| `noteAnyImage` | frontend/js/library.js:13556 |
-| `noteFirstImage` | frontend/js/library.js:13546 |
-| `ocrAllText` | frontend/js/library.js:8188 |
-| `ocrApplyFind` | frontend/js/library.js:7528 |
-| `ocrApplyPageCount` | frontend/js/library.js:5841 |
-| `ocrApplyZoom` | frontend/js/library.js:6776 |
-| `ocrAskRange` | frontend/js/library.js:8077 |
-| `ocrBase` | frontend/js/library.js:8801 |
-| `ocrBinField` | frontend/js/library.js:8861 |
-| `ocrBinPage` | frontend/js/library.js:8856 |
-| `ocrBuildPageRail` | frontend/js/library.js:6141 |
-| `ocrBuildScrollPages` | frontend/js/library.js:7009 |
-| `ocrCan` | frontend/js/library.js:7375 |
-| `ocrCanOpen` | frontend/js/library.js:6360 |
-| `ocrChooseReader` | frontend/js/library.js:7411 |
-| `ocrCleanLoops` | frontend/js/library.js:8869 |
-| `ocrClearRegionSelection` | frontend/js/library.js:5396 |
-| `ocrCloseEdit` | frontend/js/library.js:8182 |
-| `ocrDockApply` | frontend/js/library.js:7871 |
-| `ocrDockFits` | frontend/js/library.js:7847 |
-| `ocrDocumentReading` | frontend/js/library.js:5688 |
-| `ocrEmptyLine` | frontend/js/library.js:8123 |
-| `ocrFetchFileText` | frontend/js/library.js:6367 |
-| `ocrFieldText` | frontend/js/library.js:8816 |
-| `ocrFillPageCaptions` | frontend/js/library.js:5777 |
-| `ocrFindMarkRegion` | frontend/js/library.js:7505 |
-| `ocrFindShowCurrent` | frontend/js/library.js:7555 |
-| `ocrFindStep` | frontend/js/library.js:7584 |
-| `ocrFitDock` | frontend/js/library.js:7881 |
-| `ocrFitLiveText` | frontend/js/library.js:4891 |
-| `ocrFitStage` | frontend/js/library.js:6672 |
-| `ocrIsLocal` | frontend/js/library.js:7368 |
-| `ocrIsPdf` | frontend/js/library.js:4510 |
-| `ocrIsTextFile` | frontend/js/library.js:6353 |
-| `ocrKeepCentre` | frontend/js/library.js:6861 |
-| `ocrKeepNodes` | frontend/js/library.js:4817 |
-| `ocrKnownPages` | frontend/js/library.js:5800 |
-| `ocrLiveTextSelection` | frontend/js/library.js:4912 |
-| `ocrLoadPage` | frontend/js/library.js:5855 |
-| `ocrLoadReaders` | frontend/js/library.js:7143 |
-| `ocrLoadReadersNow` | frontend/js/library.js:7148 |
-| `ocrLoadSiblings` | frontend/js/library.js:6320 |
-| `ocrLocalName` | frontend/js/library.js:7384 |
-| `ocrMoveOverlays` | frontend/js/library.js:5388 |
-| `ocrNaturalScale` | frontend/js/library.js:6772 |
-| `ocrNoRendererLink` | frontend/js/library.js:6131 |
-| `ocrOfferBinUndo` | frontend/js/library.js:8840 |
-| `ocrOfferTextUndo` | frontend/js/library.js:8834 |
-| `ocrOpenEdit` | frontend/js/library.js:8172 |
-| `ocrOpenReaderSettings` | frontend/js/library.js:8007 |
-| `ocrOpenSibling` | frontend/js/library.js:6545 |
-| `ocrPageImageUrl` | frontend/js/library.js:4536 |
-| `ocrPaintBoxes` | frontend/js/library.js:4851 |
-| `ocrPaintCaption` | frontend/js/library.js:5754 |
-| `ocrPaintEmpty` | frontend/js/library.js:8096 |
-| `ocrPaintLiveText` | frontend/js/library.js:4761 |
-| `ocrPaintRegionRect` | frontend/js/library.js:5406 |
-| `ocrPlaceRegionPopover` | frontend/js/library.js:5423 |
-| `ocrRailActive` | frontend/js/library.js:5828 |
-| `ocrRailKey` | frontend/js/library.js:6199 |
-| `ocrReadImage` | frontend/js/library.js:7596 |
-| `ocrReadInFlight` | frontend/js/library.js:4619 |
-| `ocrReadMenuItems` | frontend/js/library.js:8022 |
-| `ocrReadRange` | frontend/js/library.js:7773 |
-| `ocrReader` | frontend/js/library.js:7361 |
-| `ocrReaderName` | frontend/js/library.js:7399 |
-| `ocrReaderNameFor` | frontend/js/library.js:7388 |
-| `ocrRefusedPress` | frontend/js/library.js:7350 |
-| `ocrRegionCrop` | frontend/js/library.js:5487 |
-| `ocrRegionPage` | frontend/js/library.js:7442 |
-| `ocrRegionPoint` | frontend/js/library.js:5471 |
-| `ocrRegionsUrl` | frontend/js/library.js:4514 |
-| `ocrRenderOtherReadings` | frontend/js/library.js:4670 |
-| `ocrRenderRail` | frontend/js/library.js:6469 |
-| `ocrRenderRailSwitch` | frontend/js/library.js:6381 |
-| `ocrRenderRegions` | frontend/js/library.js:4933 |
-| `ocrRepaintReading` | frontend/js/library.js:8805 |
-| `ocrRevealRegionsForPage` | frontend/js/library.js:7470 |
-| `ocrRoveKeys` | frontend/js/library.js:8143 |
-| `ocrRoveSync` | frontend/js/library.js:8134 |
-| `ocrRunRegion` | frontend/js/library.js:5585 |
-| `ocrScheduleFitDock` | frontend/js/library.js:7927 |
-| `ocrScrollToPage` | frontend/js/library.js:7071 |
-| `ocrSelectImage` | frontend/js/library.js:5378 |
-| `ocrSelectRegion` | frontend/js/library.js:4646 |
-| `ocrSelectStage` | frontend/js/library.js:5374 |
-| `ocrSetBox` | frontend/js/library.js:4876 |
-| `ocrSetLiveWord` | frontend/js/library.js:4797 |
-| `ocrSetViewMode` | frontend/js/library.js:6946 |
-| `ocrSetZoom` | frontend/js/library.js:8012 |
-| `ocrShowReadPages` | frontend/js/library.js:7736 |
-| `ocrShowRegionResult` | frontend/js/library.js:5508 |
-| `ocrShownZoom` | frontend/js/library.js:6814 |
-| `ocrSizeStage` | frontend/js/library.js:6689 |
-| `ocrStageRead` | frontend/js/library.js:8072 |
-| `ocrStepPage` | frontend/js/library.js:7111 |
-| `ocrStepZoom` | frontend/js/library.js:6844 |
-| `ocrStopRead` | frontend/js/library.js:4626 |
-| `ocrStoredPageReads` | frontend/js/library.js:5657 |
-| `ocrStoredViewMode` | frontend/js/library.js:6921 |
-| `ocrSyncCanRead` | frontend/js/library.js:7325 |
-| `ocrSyncMoreMenu` | frontend/js/library.js:7668 |
-| `ocrSyncPager` | frontend/js/library.js:7085 |
-| `ocrSyncReadMenu` | frontend/js/library.js:8043 |
-| `ocrSyncReaderButton` | frontend/js/library.js:7277 |
-| `ocrSyncStopButton` | frontend/js/library.js:4636 |
-| `ocrSyncToolsMenu` | frontend/js/library.js:7954 |
-| `ocrSyncViewButtons` | frontend/js/library.js:6935 |
-| `ocrSyncZoomButtons` | frontend/js/library.js:6875 |
-| `ocrTearDownScroll` | frontend/js/library.js:6991 |
-| `ocrTextWriter` | frontend/js/library.js:8825 |
-| `ocrVisibleStages` | frontend/js/library.js:6679 |
-| `ocrWatchDock` | frontend/js/library.js:7940 |
-| `ocrWatchPane` | frontend/js/library.js:6738 |
-| `ocrWatchScroll` | frontend/js/library.js:7046 |
-| `ocrWireRegionJump` | frontend/js/library.js:7450 |
-| `ocrZoomAbout` | frontend/js/library.js:6828 |
+| `manageBookmarkGroups` | frontend/js/library.js:12006 |
+| `mediaFileIcon` | frontend/js/library.js:4372 |
+| `mediaFileKind` | frontend/js/library.js:4454 |
+| `mediaHasBeenRead` | frontend/js/library.js:8926 |
+| `mediaReading` | frontend/js/library.js:8922 |
+| `mediaReadingBadge` | frontend/js/library.js:8934 |
+| `mediaReadingSummary` | frontend/js/library.js:8963 |
+| `mediaRowDeleteEndpoint` | frontend/js/library.js:9189 |
+| `mediaRowKey` | frontend/js/library.js:9182 |
+| `metaLine` | frontend/js/library.js:4394 |
+| `noteAnyImage` | frontend/js/library.js:13568 |
+| `noteFirstImage` | frontend/js/library.js:13558 |
+| `ocrAllText` | frontend/js/library.js:8200 |
+| `ocrApplyFind` | frontend/js/library.js:7540 |
+| `ocrApplyPageCount` | frontend/js/library.js:5853 |
+| `ocrApplyZoom` | frontend/js/library.js:6788 |
+| `ocrAskRange` | frontend/js/library.js:8089 |
+| `ocrBase` | frontend/js/library.js:8813 |
+| `ocrBinField` | frontend/js/library.js:8873 |
+| `ocrBinPage` | frontend/js/library.js:8868 |
+| `ocrBuildPageRail` | frontend/js/library.js:6153 |
+| `ocrBuildScrollPages` | frontend/js/library.js:7021 |
+| `ocrCan` | frontend/js/library.js:7387 |
+| `ocrCanOpen` | frontend/js/library.js:6372 |
+| `ocrChooseReader` | frontend/js/library.js:7423 |
+| `ocrCleanLoops` | frontend/js/library.js:8881 |
+| `ocrClearRegionSelection` | frontend/js/library.js:5408 |
+| `ocrCloseEdit` | frontend/js/library.js:8194 |
+| `ocrDockApply` | frontend/js/library.js:7883 |
+| `ocrDockFits` | frontend/js/library.js:7859 |
+| `ocrDocumentReading` | frontend/js/library.js:5700 |
+| `ocrEmptyLine` | frontend/js/library.js:8135 |
+| `ocrFetchFileText` | frontend/js/library.js:6379 |
+| `ocrFieldText` | frontend/js/library.js:8828 |
+| `ocrFillPageCaptions` | frontend/js/library.js:5789 |
+| `ocrFindMarkRegion` | frontend/js/library.js:7517 |
+| `ocrFindShowCurrent` | frontend/js/library.js:7567 |
+| `ocrFindStep` | frontend/js/library.js:7596 |
+| `ocrFitDock` | frontend/js/library.js:7893 |
+| `ocrFitLiveText` | frontend/js/library.js:4903 |
+| `ocrFitStage` | frontend/js/library.js:6684 |
+| `ocrIsLocal` | frontend/js/library.js:7380 |
+| `ocrIsPdf` | frontend/js/library.js:4522 |
+| `ocrIsTextFile` | frontend/js/library.js:6365 |
+| `ocrKeepCentre` | frontend/js/library.js:6873 |
+| `ocrKeepNodes` | frontend/js/library.js:4829 |
+| `ocrKnownPages` | frontend/js/library.js:5812 |
+| `ocrLiveTextSelection` | frontend/js/library.js:4924 |
+| `ocrLoadPage` | frontend/js/library.js:5867 |
+| `ocrLoadReaders` | frontend/js/library.js:7155 |
+| `ocrLoadReadersNow` | frontend/js/library.js:7160 |
+| `ocrLoadSiblings` | frontend/js/library.js:6332 |
+| `ocrLocalName` | frontend/js/library.js:7396 |
+| `ocrMoveOverlays` | frontend/js/library.js:5400 |
+| `ocrNaturalScale` | frontend/js/library.js:6784 |
+| `ocrNoRendererLink` | frontend/js/library.js:6143 |
+| `ocrOfferBinUndo` | frontend/js/library.js:8852 |
+| `ocrOfferTextUndo` | frontend/js/library.js:8846 |
+| `ocrOpenEdit` | frontend/js/library.js:8184 |
+| `ocrOpenReaderSettings` | frontend/js/library.js:8019 |
+| `ocrOpenSibling` | frontend/js/library.js:6557 |
+| `ocrPageImageUrl` | frontend/js/library.js:4548 |
+| `ocrPaintBoxes` | frontend/js/library.js:4863 |
+| `ocrPaintCaption` | frontend/js/library.js:5766 |
+| `ocrPaintEmpty` | frontend/js/library.js:8108 |
+| `ocrPaintLiveText` | frontend/js/library.js:4773 |
+| `ocrPaintRegionRect` | frontend/js/library.js:5418 |
+| `ocrPlaceRegionPopover` | frontend/js/library.js:5435 |
+| `ocrRailActive` | frontend/js/library.js:5840 |
+| `ocrRailKey` | frontend/js/library.js:6211 |
+| `ocrReadImage` | frontend/js/library.js:7608 |
+| `ocrReadInFlight` | frontend/js/library.js:4631 |
+| `ocrReadMenuItems` | frontend/js/library.js:8034 |
+| `ocrReadRange` | frontend/js/library.js:7785 |
+| `ocrReader` | frontend/js/library.js:7373 |
+| `ocrReaderName` | frontend/js/library.js:7411 |
+| `ocrReaderNameFor` | frontend/js/library.js:7400 |
+| `ocrRefusedPress` | frontend/js/library.js:7362 |
+| `ocrRegionCrop` | frontend/js/library.js:5499 |
+| `ocrRegionPage` | frontend/js/library.js:7454 |
+| `ocrRegionPoint` | frontend/js/library.js:5483 |
+| `ocrRegionsUrl` | frontend/js/library.js:4526 |
+| `ocrRenderOtherReadings` | frontend/js/library.js:4682 |
+| `ocrRenderRail` | frontend/js/library.js:6481 |
+| `ocrRenderRailSwitch` | frontend/js/library.js:6393 |
+| `ocrRenderRegions` | frontend/js/library.js:4945 |
+| `ocrRepaintReading` | frontend/js/library.js:8817 |
+| `ocrRevealRegionsForPage` | frontend/js/library.js:7482 |
+| `ocrRoveKeys` | frontend/js/library.js:8155 |
+| `ocrRoveSync` | frontend/js/library.js:8146 |
+| `ocrRunRegion` | frontend/js/library.js:5597 |
+| `ocrScheduleFitDock` | frontend/js/library.js:7939 |
+| `ocrScrollToPage` | frontend/js/library.js:7083 |
+| `ocrSelectImage` | frontend/js/library.js:5390 |
+| `ocrSelectRegion` | frontend/js/library.js:4658 |
+| `ocrSelectStage` | frontend/js/library.js:5386 |
+| `ocrSetBox` | frontend/js/library.js:4888 |
+| `ocrSetLiveWord` | frontend/js/library.js:4809 |
+| `ocrSetViewMode` | frontend/js/library.js:6958 |
+| `ocrSetZoom` | frontend/js/library.js:8024 |
+| `ocrShowReadPages` | frontend/js/library.js:7748 |
+| `ocrShowRegionResult` | frontend/js/library.js:5520 |
+| `ocrShownZoom` | frontend/js/library.js:6826 |
+| `ocrSizeStage` | frontend/js/library.js:6701 |
+| `ocrStageRead` | frontend/js/library.js:8084 |
+| `ocrStepPage` | frontend/js/library.js:7123 |
+| `ocrStepZoom` | frontend/js/library.js:6856 |
+| `ocrStopRead` | frontend/js/library.js:4638 |
+| `ocrStoredPageReads` | frontend/js/library.js:5669 |
+| `ocrStoredViewMode` | frontend/js/library.js:6933 |
+| `ocrSyncCanRead` | frontend/js/library.js:7337 |
+| `ocrSyncMoreMenu` | frontend/js/library.js:7680 |
+| `ocrSyncPager` | frontend/js/library.js:7097 |
+| `ocrSyncReadMenu` | frontend/js/library.js:8055 |
+| `ocrSyncReaderButton` | frontend/js/library.js:7289 |
+| `ocrSyncStopButton` | frontend/js/library.js:4648 |
+| `ocrSyncToolsMenu` | frontend/js/library.js:7966 |
+| `ocrSyncViewButtons` | frontend/js/library.js:6947 |
+| `ocrSyncZoomButtons` | frontend/js/library.js:6887 |
+| `ocrTearDownScroll` | frontend/js/library.js:7003 |
+| `ocrTextWriter` | frontend/js/library.js:8837 |
+| `ocrVisibleStages` | frontend/js/library.js:6691 |
+| `ocrWatchDock` | frontend/js/library.js:7952 |
+| `ocrWatchPane` | frontend/js/library.js:6750 |
+| `ocrWatchScroll` | frontend/js/library.js:7058 |
+| `ocrWireRegionJump` | frontend/js/library.js:7462 |
+| `ocrZoomAbout` | frontend/js/library.js:6840 |
 | `openBinnedNote` | frontend/js/library.js:1941 |
 | `openLibraryCreatePicker` | frontend/js/library.js:2550 |
 | `openLibraryItem` | frontend/js/library.js:1855 |
-| `openOcrWorkspace` | frontend/js/library.js:6578 |
-| `openPageReader` | frontend/js/library.js:6263 |
-| `pushBookmarksPutUndo` | frontend/js/library.js:11856 |
+| `openOcrWorkspace` | frontend/js/library.js:6590 |
+| `openPageReader` | frontend/js/library.js:6275 |
+| `pushBookmarksPutUndo` | frontend/js/library.js:11868 |
 | `refreshLibraryPhrase` | frontend/js/library.js:2103 |
 | `refreshLibrarySemantic` | frontend/js/library.js:674 |
 | `refreshLibraryServerSearch` | frontend/js/library.js:2075 |
-| `remindAbout` | frontend/js/library.js:13511 |
-| `renameBookmarkGroup` | frontend/js/library.js:11960 |
-| `renderBookmarkGroupChips` | frontend/js/library.js:12098 |
-| `renderBookmarks` | frontend/js/library.js:11716 |
-| `renderContents` | frontend/js/library.js:13214 |
+| `remindAbout` | frontend/js/library.js:13523 |
+| `renameBookmarkGroup` | frontend/js/library.js:11972 |
+| `renderBookmarkGroupChips` | frontend/js/library.js:12110 |
+| `renderBookmarks` | frontend/js/library.js:11728 |
+| `renderContents` | frontend/js/library.js:13226 |
 | `renderIncrementally` | frontend/js/library.js:245 |
 | `renderLibrary` | frontend/js/library.js:748 |
 | `renderLibraryContextBars` | frontend/js/library.js:1361 |
 | `renderLibraryDocsPropertyFilter` | frontend/js/library.js:3456 |
-| `renderLibraryDocuments` | frontend/js/library.js:3900 |
+| `renderLibraryDocuments` | frontend/js/library.js:3912 |
 | `renderLibraryFilters` | frontend/js/library.js:545 |
-| `renderLibraryImageOrigins` | frontend/js/library.js:9424 |
-| `renderLibraryImagesGallery` | frontend/js/library.js:9252 |
+| `renderLibraryImageOrigins` | frontend/js/library.js:9436 |
+| `renderLibraryImagesGallery` | frontend/js/library.js:9264 |
 | `renderLibraryOverview` | frontend/js/library.js:523 |
 | `renderLibraryView` | frontend/js/library.js:443 |
 | `renderSkillCards` | frontend/js/library.js:2989 |
 | `renderSkillLogs` | frontend/js/library.js:3247 |
 | `renderSkillsDashboard` | frontend/js/library.js:3093 |
-| `reopenOcrWorkspace` | frontend/js/library.js:6236 |
+| `reopenOcrWorkspace` | frontend/js/library.js:6248 |
 | `runLibrarySearch` | frontend/js/library.js:2118 |
 | `seedLibraryDocsAll` | frontend/js/library.js:3586 |
-| `setEmptyBookmarkGroups` | frontend/js/library.js:11936 |
+| `setEmptyBookmarkGroups` | frontend/js/library.js:11948 |
 | `setLibraryCardStop` | frontend/js/library.js:1827 |
-| `setLibraryMediaKind` | frontend/js/library.js:4284 |
-| `setLibraryMediaView` | frontend/js/library.js:4242 |
-| `showDetailDialog` | frontend/js/library.js:13462 |
-| `shownTicksIn` | frontend/js/library.js:11456 |
+| `setLibraryMediaKind` | frontend/js/library.js:4296 |
+| `setLibraryMediaView` | frontend/js/library.js:4254 |
+| `showDetailDialog` | frontend/js/library.js:13474 |
+| `shownTicksIn` | frontend/js/library.js:11468 |
 | `skillCard` | frontend/js/library.js:2705 |
 | `skillColumnCount` | frontend/js/library.js:2968 |
 | `skillLastRunIndex` | frontend/js/library.js:2694 |
 | `skillSort` | frontend/js/library.js:2901 |
-| `startLibraryImagesPoll` | frontend/js/library.js:4147 |
-| `stopLibraryImagesPoll` | frontend/js/library.js:4160 |
-| `syncLibraryBoardsTicks` | frontend/js/library.js:11538 |
-| `syncLibraryDocsSelectbar` | frontend/js/library.js:4027 |
+| `startLibraryImagesPoll` | frontend/js/library.js:4159 |
+| `stopLibraryImagesPoll` | frontend/js/library.js:4172 |
+| `syncLibraryBoardsTicks` | frontend/js/library.js:11550 |
+| `syncLibraryDocsSelectbar` | frontend/js/library.js:4039 |
 | `syncLibraryFilterButton` | frontend/js/library.js:2163 |
-| `syncLibraryMediaSelectbar` | frontend/js/library.js:9194 |
-| `syncSelectAllLabels` | frontend/js/library.js:11460 |
-| `syncSelectbarCount` | frontend/js/library.js:11433 |
+| `syncLibraryMediaSelectbar` | frontend/js/library.js:9206 |
+| `syncSelectAllLabels` | frontend/js/library.js:11472 |
+| `syncSelectbarCount` | frontend/js/library.js:11445 |
 | `toggleLibrarySelection` | frontend/js/library.js:1416 |
-| `trackOcrRead` | frontend/js/library.js:4588 |
+| `trackOcrRead` | frontend/js/library.js:4600 |
 | `updateLibraryCreateButton` | frontend/js/library.js:2643 |
 | `watchLibraryColumns` | frontend/js/library.js:734 |
 | `watchSkillColumns` | frontend/js/library.js:2979 |
@@ -32050,7 +32050,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25492)
+## Tests (25493)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -33861,6 +33861,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_library_chat_turn_l78.py | 3 |
 | tests/test_library_doc_page.py | 5 |
 | tests/test_library_docs_import.py | 5 |
+| tests/test_library_docs_page_size.py | 1 |
 | tests/test_library_ergonomics.py | 5 |
 | tests/test_library_image_origin.py | 5 |
 | tests/test_library_images_poll.py | 4 |
@@ -35850,14 +35851,14 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/DOCUMENTS_PLAN.md:1231 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4435 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4222 |
-| Needs hardware | docs/roadmap/LEDGER.md:181 |
+| Needs hardware | docs/roadmap/LEDGER.md:180 |
 | Next PR, first (the owner, 2026-10-05: "maybe push these to next pr at the top of the roadmap") | docs/ROADMAP.md:212 |
 | Next up, ranked by what it unlocks | docs/ROADMAP.md:341 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:511 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:176 |
+| Owner calls | docs/roadmap/LEDGER.md:175 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4111 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
 | Phase 10: the Liquid Glass adoptions (½ session) | docs/roadmap/UI_MODERNISATION_PLAN.md:516 |
@@ -36038,7 +36039,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1850 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:210 |
+| Plan session briefs | docs/roadmap/LEDGER.md:209 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:653 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2589 |
@@ -36099,25 +36100,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:226 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:310 |
+| chat | docs/roadmap/LEDGER.md:225 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:309 |
 | documents | docs/roadmap/LEDGER.md:30 |
-| documents | docs/roadmap/LEDGER.md:250 |
+| documents | docs/roadmap/LEDGER.md:249 |
 | general | docs/roadmap/LEDGER.md:162 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:214 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:322 |
+| graph | docs/roadmap/LEDGER.md:213 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:321 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4239 |
 | mindmap | docs/roadmap/LEDGER.md:32 |
-| mindmap | docs/roadmap/LEDGER.md:262 |
+| mindmap | docs/roadmap/LEDGER.md:261 |
 | timeline | docs/roadmap/LEDGER.md:151 |
-| timeline | docs/roadmap/LEDGER.md:286 |
+| timeline | docs/roadmap/LEDGER.md:285 |
 | ui-modernisation | docs/roadmap/LEDGER.md:34 |
-| ui-modernisation | docs/roadmap/LEDGER.md:274 |
+| ui-modernisation | docs/roadmap/LEDGER.md:273 |
 | whiteboard | docs/roadmap/LEDGER.md:27 |
-| whiteboard | docs/roadmap/LEDGER.md:238 |
+| whiteboard | docs/roadmap/LEDGER.md:237 |
 | world-class | docs/roadmap/LEDGER.md:153 |
-| world-class | docs/roadmap/LEDGER.md:298 |
+| world-class | docs/roadmap/LEDGER.md:297 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2757 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2808 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2915 |
