@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9317, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12444, test files 3382, tests 25507, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9317, frontend ids 2891, CSS sections 532, backend routes 785, backend modules 12444, test files 3383, tests 25509, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9317)
 
@@ -32035,7 +32035,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25507)
+## Tests (25509)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32257,6 +32257,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_bench_spec.py | 7 |
 | tests/test_bg_art_1436.py | 8 |
 | tests/test_bg_art_garbage_391.py | 4 |
+| tests/test_bg_art_probe_894.py | 2 |
 | tests/test_bg_art_styles.py | 27 |
 | tests/test_bgtasks.py | 23 |
 | tests/test_bidi_controls_n20.py | 2 |
@@ -36096,7 +36097,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:317 |
 | documents | docs/roadmap/LEDGER.md:30 |
 | documents | docs/roadmap/LEDGER.md:257 |
-| general | docs/roadmap/LEDGER.md:161 |
+| general | docs/roadmap/LEDGER.md:160 |
 | graph | docs/roadmap/LEDGER.md:22 |
 | graph | docs/roadmap/LEDGER.md:221 |
 | hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:329 |
