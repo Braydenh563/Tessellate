@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 - Chat: the no-model answer no longer quotes the nearest note when the notes meet the question only on everyday words ('what day does the bin lorry come', 'which meeting room is booked for the board' now say the notes do not hold it; L-chat-276)
+- Internal: 23 over-complex Python functions carved into small helpers with behaviour unchanged (complexity seed 70 to 47; L-world-class-843)
 - Chat: Settings, Models, Pick the model by task (off by default): with two or more chat models installed, a simple turn runs on the utility model and a complex one on the chat model; a model pinned for a feature or chosen with Regenerate with always wins (L-chat-280)
 - Recordings: trimming a sealed recording reads it a frame at a time through a seekable plain view (`sealed_files.opened`) instead of writing a plaintext copy to data/tmp, so a kill mid-trim leaves nothing behind (L-general-74)
 - Settings: Tools and Appearance each get the row of section buttons Skills has (Offered, Budget, Allowed, Other apps; Themes, Colour, Type, Effects, Faces); a press opens the section and scrolls it to 4 px from the top (L771)
