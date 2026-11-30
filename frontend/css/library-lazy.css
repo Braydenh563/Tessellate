@@ -14355,7 +14355,9 @@ button.ghost.doc-template-choice.wb-template-choice {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 2000;
+  /* Just over the board's full screen, which is all it has to clear (it never
+     takes the pointer); 2000 drew it over a dialog the board had opened. */
+  z-index: calc(var(--layer-sheet) + 1);
 }
 .wb-laser-head {
   left: 0;

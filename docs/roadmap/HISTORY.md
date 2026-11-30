@@ -57767,3 +57767,5 @@ Built on agent/uimod-224:
 
 1901. **2026-11-30 (L-ui-modernisation-225, B2 item 3): the table full view drew at 2400, over the confirm and the lightbox.** A confirm opened from inside it opened behind it. Recommendation, taken: lower it to `calc(var(--layer-sheet) + 2)`, one step with the lightbox and under the palette and the confirm (menus inside it are lifted at open time, menus.js:1068-1075). **Fixed (this commit).** Browser pair at 1440: table 2400 over confirm 2100 became table 54 under confirm 2100 and palette 2000, tied with the lightbox at 54.
 
+1902. **2026-11-30 (L-ui-modernisation-225, B2 item 4): the laser pointer drew at 2000, with the palette.** It only has to clear the board's full screen and never takes the pointer. Recommendation, taken: `calc(var(--layer-sheet) + 1)`. **Fixed (this commit).** Browser pair at 1440: laser 2000 over the board full screen (52) became laser 53 over it, under the lightbox (54); still on top of both full-screen surfaces.
+

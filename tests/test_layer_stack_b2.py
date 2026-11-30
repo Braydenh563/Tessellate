@@ -34,3 +34,9 @@ def test_the_table_full_view_sits_beside_the_lightbox():
     assert full == z_of(".lightbox")
     assert full < z_of(".modal-overlay.confirm-overlay")
     assert full < z_of(".command-palette-overlay")
+def test_the_laser_clears_the_board_full_screen_and_no_more():
+    """B2 item 4: 2000, with the palette, though it only has to clear the board's
+    full screen (it never takes the pointer)."""
+    laser = z_of(".wb-laser-layer")
+    assert laser == z_of("#library-view-whiteboard.wb-fullscreen") + 1
+    assert laser < z_of(".lightbox")
