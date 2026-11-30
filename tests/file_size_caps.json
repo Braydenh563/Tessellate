@@ -164,7 +164,7 @@
  "src/tessellate/api/wb_model.py": 1153,
  "src/tessellate/api/wb_preview.py": 988,
  "src/tessellate/core/database.py": 1860,
- "src/tessellate/core/desk_companion.py": 2184,
+ "src/tessellate/core/desk_companion.py": 1970,
  "src/tessellate/core/docview.py": 972,
  "src/tessellate/core/embedmodels.py": 1413,
  "src/tessellate/core/events.py": 1072,
