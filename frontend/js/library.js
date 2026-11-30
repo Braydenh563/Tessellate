@@ -9488,6 +9488,16 @@ function renderLibraryImageOrigins() {
   }
 }
 
+//: Opening a reading grows its row; one near the foot of the view would leave the row below off screen,
+//: so it is brought up to the top when it would not fit (uitrio 289).
+function liftOpenedReading(details) {
+  requestAnimationFrame(() => {
+    const tile = details.closest(".library-image-tile");
+    const r = tile && tile.getBoundingClientRect();
+    if (r && (r.bottom > innerHeight - 80 || r.top < 0)) tile.scrollIntoView({ block: "start" });
+  });
+}
+
 function filterLibraryImagesGallery() {
   const grid = $("library-images-grid");
   const empty = $("library-images-empty");
@@ -10701,13 +10711,7 @@ function filterLibraryImagesGallery() {
     visionField.addEventListener("toggle", () => {
       if (visionField.open) {
         openRowReadings.add(mediaRowKey(image));
-        //: Opening a reading grows its row; one near the foot of the view would leave the row below
-        //: off screen, so it is brought up to the top when it would not fit (uitrio 289).
-        requestAnimationFrame(() => {
-          const tile = visionField.closest(".library-image-tile");
-          const r = tile && tile.getBoundingClientRect();
-          if (r && (r.bottom > innerHeight - 80 || r.top < 0)) tile.scrollIntoView({ block: "start" });
-        });
+        liftOpenedReading(visionField);
       } else openRowReadings.delete(mediaRowKey(image));
     });
     const readingSummary = document.createElement("summary");

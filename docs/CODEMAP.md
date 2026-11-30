@@ -2,9 +2,9 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9322, frontend ids 2897, CSS sections 532, backend routes 786, backend modules 12462, test files 3398, tests 25573, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9323, frontend ids 2897, CSS sections 532, backend routes 786, backend modules 12462, test files 3398, tests 25573, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
-## Frontend functions (9322)
+## Frontend functions (9323)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6550,55 +6550,55 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `pickMediaDialog` | frontend/js/library-pick.js:199 |
 | `pickerRememberedSource` | frontend/js/library-pick.js:19 |
 
-### frontend/js/library.js (271)
+### frontend/js/library.js (272)
 
 | Name | File:line |
 |---|---|
 | `activityDetailText` | frontend/js/library.js:1584 |
 | `activitySettingValue` | frontend/js/library.js:1568 |
-| `allBookmarkGroups` | frontend/js/library.js:11974 |
+| `allBookmarkGroups` | frontend/js/library.js:11978 |
 | `analyseMediaRow` | frontend/js/library.js:8904 |
 | `applyLibraryMediaView` | frontend/js/library.js:4226 |
-| `attachBoardTick` | frontend/js/library.js:11578 |
+| `attachBoardTick` | frontend/js/library.js:11582 |
 | `binRoutes` | frontend/js/library.js:1326 |
 | `bookmarkAddress` | frontend/js/library.js:4432 |
-| `bookmarkRow` | frontend/js/library.js:12373 |
-| `bookmarkSiteSection` | frontend/js/library.js:12336 |
-| `bookmarkSort` | frontend/js/library.js:12254 |
+| `bookmarkRow` | frontend/js/library.js:12377 |
+| `bookmarkSiteSection` | frontend/js/library.js:12340 |
+| `bookmarkSort` | frontend/js/library.js:12258 |
 | `buildFileReadingSummary` | frontend/js/library.js:9062 |
-| `bulkDeleteLibraryBoards` | frontend/js/library.js:11617 |
-| `bulkDeleteLibraryLinks` | frontend/js/library.js:11870 |
+| `bulkDeleteLibraryBoards` | frontend/js/library.js:11621 |
+| `bulkDeleteLibraryLinks` | frontend/js/library.js:11874 |
 | `bulkDeleteLibraryMedia` | frontend/js/library.js:9233 |
-| `bulkMoveLibraryLinks` | frontend/js/library.js:11918 |
-| `bulkUpdateLibraryLinks` | frontend/js/library.js:11892 |
-| `clearLibraryBoardsSelection` | frontend/js/library.js:11609 |
-| `clearLibraryLinksSelection` | frontend/js/library.js:11774 |
+| `bulkMoveLibraryLinks` | frontend/js/library.js:11922 |
+| `bulkUpdateLibraryLinks` | frontend/js/library.js:11896 |
+| `clearLibraryBoardsSelection` | frontend/js/library.js:11613 |
+| `clearLibraryLinksSelection` | frontend/js/library.js:11778 |
 | `clearLibraryMediaSelection` | frontend/js/library.js:9227 |
 | `closeBinnedReader` | frontend/js/library.js:1972 |
 | `closeOcrWorkspace` | frontend/js/library.js:6231 |
-| `contentsBuildSection` | frontend/js/library.js:13110 |
-| `contentsDocRow` | frontend/js/library.js:13023 |
-| `contentsGlyph` | frontend/js/library.js:12958 |
-| `contentsGroupMark` | frontend/js/library.js:13094 |
-| `contentsGroups` | frontend/js/library.js:12797 |
-| `contentsMonthKey` | frontend/js/library.js:12790 |
-| `contentsNoteFacts` | frontend/js/library.js:12985 |
-| `contentsNoteMark` | frontend/js/library.js:12965 |
-| `contentsNoteName` | frontend/js/library.js:12898 |
-| `contentsNoteRow` | frontend/js/library.js:12997 |
-| `contentsOpenDocument` | frontend/js/library.js:12916 |
-| `contentsOrderedKeys` | frontend/js/library.js:12869 |
-| `contentsRenameTopic` | frontend/js/library.js:13186 |
-| `contentsRowBody` | frontend/js/library.js:12945 |
-| `contentsSectionLabel` | frontend/js/library.js:12849 |
-| `contentsSetAll` | frontend/js/library.js:13396 |
-| `contentsTopicNames` | frontend/js/library.js:12858 |
-| `contentsTreeItem` | frontend/js/library.js:12931 |
-| `contentsTreeKeys` | frontend/js/library.js:13411 |
-| `contentsWireTopicHeading` | frontend/js/library.js:13160 |
-| `createLibrarySelectbar` | frontend/js/library.js:11513 |
-| `deleteBookmarkGroup` | frontend/js/library.js:12013 |
-| `deleteBookmarksWithUndo` | frontend/js/library.js:11829 |
+| `contentsBuildSection` | frontend/js/library.js:13114 |
+| `contentsDocRow` | frontend/js/library.js:13027 |
+| `contentsGlyph` | frontend/js/library.js:12962 |
+| `contentsGroupMark` | frontend/js/library.js:13098 |
+| `contentsGroups` | frontend/js/library.js:12801 |
+| `contentsMonthKey` | frontend/js/library.js:12794 |
+| `contentsNoteFacts` | frontend/js/library.js:12989 |
+| `contentsNoteMark` | frontend/js/library.js:12969 |
+| `contentsNoteName` | frontend/js/library.js:12902 |
+| `contentsNoteRow` | frontend/js/library.js:13001 |
+| `contentsOpenDocument` | frontend/js/library.js:12920 |
+| `contentsOrderedKeys` | frontend/js/library.js:12873 |
+| `contentsRenameTopic` | frontend/js/library.js:13190 |
+| `contentsRowBody` | frontend/js/library.js:12949 |
+| `contentsSectionLabel` | frontend/js/library.js:12853 |
+| `contentsSetAll` | frontend/js/library.js:13400 |
+| `contentsTopicNames` | frontend/js/library.js:12862 |
+| `contentsTreeItem` | frontend/js/library.js:12935 |
+| `contentsTreeKeys` | frontend/js/library.js:13415 |
+| `contentsWireTopicHeading` | frontend/js/library.js:13164 |
+| `createLibrarySelectbar` | frontend/js/library.js:11517 |
+| `deleteBookmarkGroup` | frontend/js/library.js:12017 |
+| `deleteBookmarksWithUndo` | frontend/js/library.js:11833 |
 | `deleteSkillWithUndo` | frontend/js/library.js:2944 |
 | `docSizeText` | frontend/js/library.js:202 |
 | `docTypeFilter` | frontend/js/library.js:173 |
@@ -6608,12 +6608,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docTypeItems` | frontend/js/library.js:117 |
 | `docTypeMenu` | frontend/js/library.js:191 |
 | `duplicateSkill` | frontend/js/library.js:2916 |
-| `emptyBookmarkGroups` | frontend/js/library.js:11951 |
+| `emptyBookmarkGroups` | frontend/js/library.js:11955 |
 | `ensureLibraryGridStop` | frontend/js/library.js:1833 |
-| `fetchAllBookmarks` | frontend/js/library.js:11731 |
+| `fetchAllBookmarks` | frontend/js/library.js:11735 |
 | `fileMetaLine` | frontend/js/library.js:4413 |
-| `filterBookmarks` | frontend/js/library.js:12269 |
-| `filterLibraryImagesGallery` | frontend/js/library.js:9491 |
+| `filterBookmarks` | frontend/js/library.js:12273 |
+| `filterLibraryImagesGallery` | frontend/js/library.js:9501 |
 | `flashLibraryItem` | frontend/js/library.js:2024 |
 | `focusLibraryFile` | frontend/js/library.js:4360 |
 | `importLibraryDocuments` | frontend/js/library.js:3544 |
@@ -6641,10 +6641,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `librarySorted` | frontend/js/library.js:629 |
 | `libraryTitleAndPreview` | frontend/js/library.js:1520 |
 | `libraryView` | frontend/js/library.js:435 |
+| `liftOpenedReading` | frontend/js/library.js:9493 |
 | `linkNoteFromLibrary` | frontend/js/library.js:1344 |
 | `loadDocTypeTable` | frontend/js/library.js:100 |
 | `loadLibrary` | frontend/js/library.js:455 |
-| `manageBookmarkGroups` | frontend/js/library.js:12020 |
+| `manageBookmarkGroups` | frontend/js/library.js:12024 |
 | `mediaFileIcon` | frontend/js/library.js:4374 |
 | `mediaFileKind` | frontend/js/library.js:4456 |
 | `mediaHasBeenRead` | frontend/js/library.js:8932 |
@@ -6654,8 +6655,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `mediaRowDeleteEndpoint` | frontend/js/library.js:9195 |
 | `mediaRowKey` | frontend/js/library.js:9188 |
 | `metaLine` | frontend/js/library.js:4396 |
-| `noteAnyImage` | frontend/js/library.js:13582 |
-| `noteFirstImage` | frontend/js/library.js:13572 |
+| `noteAnyImage` | frontend/js/library.js:13586 |
+| `noteFirstImage` | frontend/js/library.js:13576 |
 | `ocrAllText` | frontend/js/library.js:8206 |
 | `ocrApplyFind` | frontend/js/library.js:7546 |
 | `ocrApplyPageCount` | frontend/js/library.js:5855 |
@@ -6776,15 +6777,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openLibraryItem` | frontend/js/library.js:1857 |
 | `openOcrWorkspace` | frontend/js/library.js:6592 |
 | `openPageReader` | frontend/js/library.js:6277 |
-| `pushBookmarksPutUndo` | frontend/js/library.js:11882 |
+| `pushBookmarksPutUndo` | frontend/js/library.js:11886 |
 | `refreshLibraryPhrase` | frontend/js/library.js:2105 |
 | `refreshLibrarySemantic` | frontend/js/library.js:676 |
 | `refreshLibraryServerSearch` | frontend/js/library.js:2077 |
-| `remindAbout` | frontend/js/library.js:13537 |
-| `renameBookmarkGroup` | frontend/js/library.js:11986 |
-| `renderBookmarkGroupChips` | frontend/js/library.js:12124 |
-| `renderBookmarks` | frontend/js/library.js:11742 |
-| `renderContents` | frontend/js/library.js:13240 |
+| `remindAbout` | frontend/js/library.js:13541 |
+| `renameBookmarkGroup` | frontend/js/library.js:11990 |
+| `renderBookmarkGroupChips` | frontend/js/library.js:12128 |
+| `renderBookmarks` | frontend/js/library.js:11746 |
+| `renderContents` | frontend/js/library.js:13244 |
 | `renderIncrementally` | frontend/js/library.js:245 |
 | `renderLibrary` | frontend/js/library.js:750 |
 | `renderLibraryContextBars` | frontend/js/library.js:1363 |
@@ -6801,24 +6802,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `reopenOcrWorkspace` | frontend/js/library.js:6250 |
 | `runLibrarySearch` | frontend/js/library.js:2120 |
 | `seedLibraryDocsAll` | frontend/js/library.js:3588 |
-| `setEmptyBookmarkGroups` | frontend/js/library.js:11962 |
+| `setEmptyBookmarkGroups` | frontend/js/library.js:11966 |
 | `setLibraryCardStop` | frontend/js/library.js:1829 |
 | `setLibraryMediaKind` | frontend/js/library.js:4298 |
 | `setLibraryMediaView` | frontend/js/library.js:4256 |
-| `showDetailDialog` | frontend/js/library.js:13488 |
-| `shownTicksIn` | frontend/js/library.js:11482 |
+| `showDetailDialog` | frontend/js/library.js:13492 |
+| `shownTicksIn` | frontend/js/library.js:11486 |
 | `skillCard` | frontend/js/library.js:2707 |
 | `skillColumnCount` | frontend/js/library.js:2970 |
 | `skillLastRunIndex` | frontend/js/library.js:2696 |
 | `skillSort` | frontend/js/library.js:2903 |
 | `startLibraryImagesPoll` | frontend/js/library.js:4161 |
 | `stopLibraryImagesPoll` | frontend/js/library.js:4174 |
-| `syncLibraryBoardsTicks` | frontend/js/library.js:11564 |
+| `syncLibraryBoardsTicks` | frontend/js/library.js:11568 |
 | `syncLibraryDocsSelectbar` | frontend/js/library.js:4041 |
 | `syncLibraryFilterButton` | frontend/js/library.js:2165 |
 | `syncLibraryMediaSelectbar` | frontend/js/library.js:9212 |
-| `syncSelectAllLabels` | frontend/js/library.js:11486 |
-| `syncSelectbarCount` | frontend/js/library.js:11459 |
+| `syncSelectAllLabels` | frontend/js/library.js:11490 |
+| `syncSelectbarCount` | frontend/js/library.js:11463 |
 | `toggleLibrarySelection` | frontend/js/library.js:1418 |
 | `trackOcrRead` | frontend/js/library.js:4602 |
 | `updateLibraryCreateButton` | frontend/js/library.js:2645 |
