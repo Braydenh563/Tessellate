@@ -3102,3 +3102,19 @@ header#top-bar[data-scrolled="1"],
     flex: 1 1 100%;
   }
 }
+
+/* Appearing is a fade, not a cut (L-general-78, `scratchpad/ui-sweeps/motionflag.js`): what the sweep found
+   drawn in one frame when a toggle revealed it. Opacity only, `--ui-fast`, the graph hover card's recipe;
+   an element that has been drawn this way is not flagged when it goes either (it "has been animated").
+   What stays instant, on purpose: a list a re-render replaces (`li.rail-subject`, `li.row-enter`, the
+   timeline's `.timeline-bucket` and `.timeline-trow` on a view switch, the chat's subline and chip on
+   New chat), because the new list is already there in the same frame and a fade on either would show two. */
+.dock-arrange,
+#notes-rail,
+#category-list,
+.legend-toggle.legend-off,
+.graph-pane,
+.doc-back-label,
+.doc-ai-label {
+  animation: ui-fade var(--ui-fast) var(--ease-out);
+}
