@@ -3,6 +3,9 @@
 `.ocr-card` (library-lazy.css, loaded with the Library bundle) sets `width: min(96vw, ...)` and
 `height: min(92vh, ...)`, and it loads after 10-responsive.css's `.sheet-card-page`, so at 390 the
 reader was 374x776 starting at y=68 instead of the screen. The page variant must win on a phone.
+
+Reads source text because: which rule wins is a cascade in a browser and the
+suite has no layout engine; the libreader sweep measures the box live.
 """
 
 from __future__ import annotations

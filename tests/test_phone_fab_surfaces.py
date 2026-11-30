@@ -3,6 +3,9 @@
 `notes-new-note` and `library-new-doc` live in lazy surfaces (`data-surface="notes"`,
 `"library"`), absent at boot, so `initPrimaryFab` must re-run `floatPrimaryActions`
 for those too (phonecapture sweep: the New note button stayed in the dock at 390).
+
+Reads source text because: the floating happens in phone-shell.js in a
+browser and the suite has no DOM; the phonecapture sweep measures it live.
 """
 
 from __future__ import annotations

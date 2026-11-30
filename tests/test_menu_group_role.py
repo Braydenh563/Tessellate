@@ -4,6 +4,9 @@
 With no role, the board's Arrange, View and Board menus had children of `role="menu"` that were
 generic divs. `none` keeps the wrapper out of the tree; the menu's keyboard code already reads
 `:scope > .menu-group > [role="menuitem"]`.
+
+Reads source text because: the roles are set by menus.js in a browser and the
+suite has no DOM; the wbtopbar sweep reads the accessibility tree live.
 """
 
 from __future__ import annotations
