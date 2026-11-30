@@ -1207,21 +1207,22 @@
   //: `bend[1]`, so the pose bends the dress from the join and the waist stays under the torso.
   atlasRigLower.morph.bend = [56.5, 66];
   //: Each hem path's map from where its box is drawn back to where the torso is drawn (`R`, an affine: the path's
-  //: screen matrix undone, the torso's done), so every loop and pose on the way counts. True when one moved.
+  //: screen matrix undone, the torso's done), so every loop and pose on the way counts. How far one moved (0: none).
   atlasRigLower.morph.unbend = (low, box) => {
     const torso = low.torso?.isConnected ? low.torso : (low.torso = box.querySelector(".atl-layer-body .nmb-torso > path.atl-skin"));
     const B = torso?.getScreenCTM();
-    if (!B || !B.a) return false;
-    let moved = false;
+    if (!B || !B.a) return 0;
+    let moved = 0;
     for (const t of low.morph?.targets || []) {
       if (t.kind !== "hem") continue;
       const L = t.el.getScreenCTM();
       if (!L || !L.a) continue;
       const m = L.inverse().multiply(B);
       const R = [m.a, m.b, m.c, m.d, m.e, m.f];
-      if (!t.R || R.some((v, k) => Math.abs(v - t.R[k]) > 1e-4)) {
+      const far = t.R ? Math.max(...R.map((v, k) => Math.abs(v - t.R[k]))) : 1;
+      if (far > 1e-4) {
         t.R = R;
-        moved = true;
+        moved = Math.max(moved, far);
       }
     }
     return moved;
@@ -1472,9 +1473,10 @@
       m.clock += dt * m.speed;
       //: The ribbons every tick (a tip travels furthest); the band, the dress and the glints, which move a pixel, on alternate ticks.
       m.n += 1;
-      M.unbend(low, box);
+      //: A pose change turns the box fast: the dress keeps up every tick then, not every other (the join's step was its lag).
+      const fast = M.unbend(low, box) > 0.01;
       m.targets.forEach((t, i) => {
-        if (t.kind === "ribbon" || (m.n + i) % 2) M.draw(t, m.clock, m.gain, m.ang);
+        if (t.kind === "ribbon" || (m.n + i) % 2 || (fast && t.kind === "hem")) M.draw(t, m.clock, m.gain, m.ang);
       });
       //: The chest's swell in the same task, so its write costs no frame of its own (`atlasBreathFrame.put`).
       atlasBreathFrame.put(box, now);
