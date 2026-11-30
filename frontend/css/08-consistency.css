@@ -2884,6 +2884,12 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 .entry-meta.note-meta {
   gap: var(--space-1) var(--space-5);
   font-size: var(--text-sm);
+  /* Room for the chips' hover bleed (their -4px inline margin, below) inside
+     the box: a chip that wraps to the start of a line sat 4px past a clipped
+     expanded row's edge and lost its first letters (wrapzoom-notes.js,
+     768x1024 dark, the refs chip). The text does not move. */
+  padding-inline: var(--space-1);
+  margin-inline: calc(-1 * var(--space-1));
 }
 .entry-meta.note-meta > .chip {
   background: transparent;
