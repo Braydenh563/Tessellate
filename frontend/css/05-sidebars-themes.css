@@ -5752,3 +5752,36 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   min-height: 11rem;
   padding: var(--space-3);
 }
+
+/* --- Fixed colours: the same in every theme, on purpose ---------------------
+   Kept with the theme colours so every colour literal lives in a colour file
+   (L-ui-modernisation-260); the rules they colour are in 06-timeline-dialogs.css.
+   The log terminal is what a terminal window would print, and a terminal does
+   not follow the app into light mode; a switch's knob is white on its track;
+   the settings Peek card keeps a faint light edge over whatever it floats on. */
+.log-terminal {
+  background: #10141c;
+  color: #d7dee8;
+}
+.log-term-line.is-warn {
+  color: #f5c451;
+}
+.log-term-line.is-error {
+  color: #ff6b6b;
+}
+.log-term-trace {
+  color: #8891a1;
+}
+#settings-modal.peeking .modal-card {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.settings-section label>input[type="checkbox"]:checked::after,
+.setting-check input[type="checkbox"]:checked::after,
+.tools-toggle input[type="checkbox"]:checked::after,
+#tool-list input[type="checkbox"]:checked::after,
+.check-row input[type="checkbox"]:checked::after,
+.semantic-toggle input[type="checkbox"]:checked::after,
+.checkbox-label>input[type="checkbox"]:not(.sr-only):checked::after,
+.wb-snap-label input[type="checkbox"]:checked::after {
+  background: #fff;
+}

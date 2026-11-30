@@ -976,15 +976,14 @@
    terminal window", and a terminal doesn't switch to light mode along with
    the rest of the app just because Settings, Appearance does. Doubles as
    the answer to User view hiding the console entirely: this is where that
-   output goes instead. */
+   output goes instead. Its inks are in 05-sidebars-themes.css (fixed colours,
+   L-ui-modernisation-260). */
 .log-terminal {
   margin: 0;
   padding: 0.8rem 1rem;
   max-height: 32rem;
   overflow-y: auto;
   border-radius: var(--radius-md);
-  background: #10141c;
-  color: #d7dee8;
   font-family: ui-monospace, Consolas, monospace;
   font-size: var(--text-base);
   line-height: 1.5;
@@ -1003,18 +1002,11 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.log-term-line.is-warn {
-  color: #f5c451;
-}
-.log-term-line.is-error {
-  color: #ff6b6b;
-}
 /* Indented under the line that raised it, same idea as List's fold: just
    never folded, because a real console never folds one either. */
 .log-term-trace {
   margin: 0 0 0 1.25rem;
   padding-bottom: 0.25rem;
-  color: #8891a1;
   white-space: pre-wrap;
 }
 /* The last-resort copy dialog: the text is on screen and already selected. */
@@ -1106,7 +1098,8 @@
   background: color-mix(in srgb, var(--card) 14%, transparent);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-width: 1px;
+  border-style: solid;
   box-shadow: none;
 }
 #settings-modal .modal-card > .modal-body {
@@ -2435,7 +2428,6 @@
 .checkbox-label>input[type="checkbox"]:not(.sr-only):checked::after,
 .wb-snap-label input[type="checkbox"]:checked::after {
   transform: translateY(-50%) translateX(0.85rem);
-  background: #fff;
 }
 
 /*    A switch that leads a help head (its '?' beside it) hangs on the start
