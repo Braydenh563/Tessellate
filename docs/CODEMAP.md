@@ -11284,22 +11284,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbApplyMapTemplate` | frontend/js/whiteboard-templates.js:662 |
-| `wbBlankThumbSpec` | frontend/js/whiteboard-templates.js:348 |
-| `wbBoardThumbSpec` | frontend/js/whiteboard-templates.js:258 |
-| `wbMapEditRootAfterTemplate` | frontend/js/whiteboard-templates.js:677 |
-| `wbMapThumbSpec` | frontend/js/whiteboard-templates.js:88 |
-| `wbOpenTemplateGallery` | frontend/js/whiteboard-templates.js:436 |
-| `wbRenderMapTemplates` | frontend/js/whiteboard-templates.js:629 |
-| `wbTemplateChoices` | frontend/js/whiteboard-templates.js:386 |
-| `wbTemplateEntry` | frontend/js/whiteboard-templates.js:382 |
-| `wbTemplateMatches` | frontend/js/whiteboard-templates.js:403 |
-| `wbTemplatePicture` | frontend/js/whiteboard-templates.js:408 |
-| `wbThumbLook` | frontend/js/whiteboard-templates.js:48 |
-| `wbThumbRound` | frontend/js/whiteboard-templates.js:37 |
-| `wbThumbShapePart` | frontend/js/whiteboard-templates.js:60 |
-| `wbThumbSvg` | frontend/js/whiteboard-templates.js:353 |
-| `wbUntitledNames` | frontend/js/whiteboard-templates.js:421 |
+| `wbApplyMapTemplate` | frontend/js/whiteboard-templates.js:663 |
+| `wbBlankThumbSpec` | frontend/js/whiteboard-templates.js:349 |
+| `wbBoardThumbSpec` | frontend/js/whiteboard-templates.js:259 |
+| `wbMapEditRootAfterTemplate` | frontend/js/whiteboard-templates.js:678 |
+| `wbMapThumbSpec` | frontend/js/whiteboard-templates.js:89 |
+| `wbOpenTemplateGallery` | frontend/js/whiteboard-templates.js:437 |
+| `wbRenderMapTemplates` | frontend/js/whiteboard-templates.js:630 |
+| `wbTemplateChoices` | frontend/js/whiteboard-templates.js:387 |
+| `wbTemplateEntry` | frontend/js/whiteboard-templates.js:383 |
+| `wbTemplateMatches` | frontend/js/whiteboard-templates.js:404 |
+| `wbTemplatePicture` | frontend/js/whiteboard-templates.js:409 |
+| `wbThumbLook` | frontend/js/whiteboard-templates.js:49 |
+| `wbThumbRound` | frontend/js/whiteboard-templates.js:38 |
+| `wbThumbShapePart` | frontend/js/whiteboard-templates.js:61 |
+| `wbThumbSvg` | frontend/js/whiteboard-templates.js:354 |
+| `wbUntitledNames` | frontend/js/whiteboard-templates.js:422 |
 
 ### frontend/js/whiteboard-text-more.js (10)
 
