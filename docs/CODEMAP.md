@@ -5173,15 +5173,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docReplaceDisarm` | frontend/js/documents-replace.js:88 |
-| `docReplaceOpen` | frontend/js/documents-replace.js:51 |
-| `docReplacePattern` | frontend/js/documents-replace.js:27 |
-| `docReplaceRow` | frontend/js/documents-replace.js:127 |
-| `docReplaceScan` | frontend/js/documents-replace.js:78 |
-| `docReplaceSnippet` | frontend/js/documents-replace.js:150 |
-| `docWriteContents` | frontend/js/documents-replace.js:164 |
-| `renderDocReplace` | frontend/js/documents-replace.js:96 |
-| `runDocReplace` | frontend/js/documents-replace.js:173 |
+| `docReplaceDisarm` | frontend/js/documents-replace.js:89 |
+| `docReplaceOpen` | frontend/js/documents-replace.js:52 |
+| `docReplacePattern` | frontend/js/documents-replace.js:28 |
+| `docReplaceRow` | frontend/js/documents-replace.js:128 |
+| `docReplaceScan` | frontend/js/documents-replace.js:79 |
+| `docReplaceSnippet` | frontend/js/documents-replace.js:151 |
+| `docWriteContents` | frontend/js/documents-replace.js:165 |
+| `renderDocReplace` | frontend/js/documents-replace.js:97 |
+| `runDocReplace` | frontend/js/documents-replace.js:174 |
 
 ### frontend/js/documents-richpaste.js (4)
 
