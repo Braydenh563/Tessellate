@@ -126,7 +126,8 @@ TOP_LEVEL_LETS_CAP = 699
 #: documents-replace.js wrapped whole (L-world-class-921). Measured 6,055.
 #: chat-tasks.js wrapped whole (L-world-class-921). Measured 6,049.
 #: chat-time.js wrapped whole (L-world-class-921). Measured 6,043.
-GLOBAL_NAMES_CAP = 6043
+#: phone-gestures.js wrapped whole (L-world-class-921). Measured 6,037.
+GLOBAL_NAMES_CAP = 6037
 
 
 @functools.lru_cache(maxsize=None)

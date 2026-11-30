@@ -4,6 +4,7 @@ defined`), and a card file that loaded without defining `entryItem` made the not
 list ask for its own draw forever."""
 
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -18,7 +19,7 @@ def test_a_card_file_without_its_name_is_a_failure_not_a_redraw():
     notes = (JS / "notes-list.js").read_text(encoding="utf-8")
     waiting = notes[notes.index("renderEntries.waiting ||="):][:600]
     assert "if (!ok || !window.entryItem)" in waiting
-    phone = (JS / "phone-gestures.js").read_text(encoding="utf-8")
+    phone = unwrapped((JS / "phone-gestures.js").read_text(encoding="utf-8"))
     for call in ("openNotePage(entry, returnFocus)", "refreshNotePageNow(ids)"):
         assert f"ok && window.entryItem ? {call}" in phone
 

@@ -7632,11 +7632,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `dropRepeatedTitle` | frontend/js/phone-gestures.js:123 |
-| `initNotePage` | frontend/js/phone-gestures.js:191 |
-| `initRowSwipe` | frontend/js/phone-gestures.js:34 |
-| `openNotePage` | frontend/js/phone-gestures.js:133 |
-| `refreshNotePageNow` | frontend/js/phone-gestures.js:178 |
+| `dropRepeatedTitle` | frontend/js/phone-gestures.js:124 |
+| `initNotePage` | frontend/js/phone-gestures.js:192 |
+| `initRowSwipe` | frontend/js/phone-gestures.js:35 |
+| `openNotePage` | frontend/js/phone-gestures.js:134 |
+| `refreshNotePageNow` | frontend/js/phone-gestures.js:179 |
 
 ### frontend/js/phone-more.js (1)
 
