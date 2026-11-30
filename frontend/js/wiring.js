@@ -801,8 +801,18 @@ function dashboardGreetingPersona() {
 
 //: Its face beside the picker (the owner: "I want the persona avatar to
 //: appear next to where you set the persona for the dashboard greeting").
-function paintDashboardPersonaMark() {
-  fillPersonaMark($("dashboard-persona-mark"), dashboardGreetingPersona(), 28);
+//: `later`: the Personas pane's press asks for it a frame on, as the rows' faces are (INBOX 1696 f): drawn in
+//: the press it was 20 to 58 ms of Personas' click at 4x CPU, the one pane over 200 ms (SH12, L-world-class-844).
+//: A face already showing that persona is not drawn again; the later draw reads the persona when it runs.
+function paintDashboardPersonaMark({ later = false } = {}) {
+  const holder = $("dashboard-persona-mark");
+  if (!holder || (holder.dataset.markFor === dashboardGreetingPersona() && holder.firstElementChild)) return;
+  const draw = () => {
+    const name = dashboardGreetingPersona();
+    holder.dataset.markFor = name;
+    fillPersonaMark(holder, name, 28);
+  };
+  later ? afterFrames(() => setTimeout(draw), 1) : draw();
 }
 
 for (const id of RESPONSE_MODE_SELECTS) {

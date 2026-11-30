@@ -126,6 +126,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Frontend size (L-world-class-914): the Contents view, part one moved out of library.js into library-contents.js (782 lines), loaded right after it; behaviour unchanged.
 - Frontend size (L-world-class-914): the Contents view, part two moved out of library.js into library-contents-more.js (452 lines), loaded right after it; behaviour unchanged.
 - Closed L-world-class-915: the route modules hold no ORM calls (cap 0 since L-world-class-918, 7ca009e5).
+- Settings: the Personas pane draws the greeting face a frame after the click, and not again when the persona is unchanged; at 4x CPU, Personas went from 168 to 216 ms to 104 to 168 ms, and all 21 panes are now under 200 ms (SH12, L-world-class-844).
+- Notes: a fast scroll builds one batch of six rows a frame rather than every row that came near in one callback (N4, L-world-class-844).
 - Settings, About: the build stamp's start time follows the 12 or 24 hour setting.
 - Tests: the first-run spec waits for Remove sample notes to drop its categories (the notes bin one commit at a time, so the count reads 0 first).
 - Tests: a new test that greps source text must say why in its docstring (`Reads source text because`), checked against a seed of the 1,823 that predate it, and `scripts/gate.sh` prints the count (L-general-9).
