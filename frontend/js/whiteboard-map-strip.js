@@ -1069,12 +1069,14 @@
     //: are draggable and one parked in the middle of the board is something to
     //: place a ring beside, not a wall to stay out of. The same rule then
     //: handles the tool panel's own "dock as a sidebar" state without knowing
-    //: it exists.
+    //: it exists. The board sidebar's rail is one of these walls too: it floats
+    //: over the canvas's left edge, and a topic 120px in had the left 42px of
+    //: its More wedge under the rail, which took the click (mapmorezoom.js).
     let loX = Math.max(margin, hostRect.left + margin);
     let hiX = Math.min(window.innerWidth - margin, hostRect.right - margin);
     let loY = Math.max(margin, hostRect.top + margin);
     let hiY = Math.min(window.innerHeight - margin, hostRect.bottom - margin);
-    for (const id of ["wb-topbar", "wb-tools-panel"]) {
+    for (const id of ["wb-topbar", "wb-tools-panel", "wb-sidebar"]) {
       const panel = document.getElementById(id);
       if (!panel || panel.hidden || panel.classList.contains("hidden")) continue;
       const bar = panel.getBoundingClientRect();

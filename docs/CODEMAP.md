@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-11-29 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9250, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11735, test files 3189, tests 24546, plan headings 699, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9250, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11735, test files 3189, tests 24547, plan headings 699, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9250)
 
@@ -10371,8 +10371,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbCloseMapRadial` | frontend/js/whiteboard-map-strip.js:1376 |
-| `wbFitMapRadialBand` | frontend/js/whiteboard-map-strip.js:1180 |
+| `wbCloseMapRadial` | frontend/js/whiteboard-map-strip.js:1378 |
+| `wbFitMapRadialBand` | frontend/js/whiteboard-map-strip.js:1182 |
 | `wbMapEditLink` | frontend/js/whiteboard-map-strip.js:897 |
 | `wbMapEditPicture` | frontend/js/whiteboard-map-strip.js:942 |
 | `wbMapIconOption` | frontend/js/whiteboard-map-strip.js:409 |
@@ -10383,27 +10383,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapPickGlyph` | frontend/js/whiteboard-map-strip.js:170 |
 | `wbMapPickPreview` | frontend/js/whiteboard-map-strip.js:149 |
 | `wbMapPickRow` | frontend/js/whiteboard-map-strip.js:194 |
-| `wbMapRadialBandFor` | frontend/js/whiteboard-map-strip.js:1265 |
-| `wbMapRadialClearance` | frontend/js/whiteboard-map-strip.js:1244 |
-| `wbMapRadialLabelSizes` | frontend/js/whiteboard-map-strip.js:1226 |
-| `wbMapRadialPx` | frontend/js/whiteboard-map-strip.js:1128 |
-| `wbMapRadialSectorPath` | frontend/js/whiteboard-map-strip.js:1161 |
-| `wbMapRadialSectorRect` | frontend/js/whiteboard-map-strip.js:1311 |
-| `wbMapRadialStep` | frontend/js/whiteboard-map-strip.js:1334 |
-| `wbMapRadialToward` | frontend/js/whiteboard-map-strip.js:1352 |
+| `wbMapRadialBandFor` | frontend/js/whiteboard-map-strip.js:1267 |
+| `wbMapRadialClearance` | frontend/js/whiteboard-map-strip.js:1246 |
+| `wbMapRadialLabelSizes` | frontend/js/whiteboard-map-strip.js:1228 |
+| `wbMapRadialPx` | frontend/js/whiteboard-map-strip.js:1130 |
+| `wbMapRadialSectorPath` | frontend/js/whiteboard-map-strip.js:1163 |
+| `wbMapRadialSectorRect` | frontend/js/whiteboard-map-strip.js:1313 |
+| `wbMapRadialStep` | frontend/js/whiteboard-map-strip.js:1336 |
+| `wbMapRadialToward` | frontend/js/whiteboard-map-strip.js:1354 |
 | `wbMapRemovePicture` | frontend/js/whiteboard-map-strip.js:985 |
 | `wbMapSetNodeStyle` | frontend/js/whiteboard-map-strip.js:870 |
 | `wbMapSetTopicIcon` | frontend/js/whiteboard-map-strip.js:387 |
 | `wbMapSizeStepper` | frontend/js/whiteboard-map-strip.js:310 |
 | `wbMapStyleMany` | frontend/js/whiteboard-map-strip.js:482 |
 | `wbMapTakePicture` | frontend/js/whiteboard-map-strip.js:953 |
-| `wbMarkMapRadialNode` | frontend/js/whiteboard-map-strip.js:1368 |
-| `wbMarkMapRadialSector` | frontend/js/whiteboard-map-strip.js:1286 |
+| `wbMarkMapRadialNode` | frontend/js/whiteboard-map-strip.js:1370 |
+| `wbMarkMapRadialSector` | frontend/js/whiteboard-map-strip.js:1288 |
 | `wbPlaceMapRadial` | frontend/js/whiteboard-map-strip.js:1037 |
-| `wbSizeMapRadial` | frontend/js/whiteboard-map-strip.js:1136 |
+| `wbSizeMapRadial` | frontend/js/whiteboard-map-strip.js:1138 |
 | `wbSyncMapFill` | frontend/js/whiteboard-map-strip.js:798 |
 | `wbSyncMapMulti` | frontend/js/whiteboard-map-strip.js:553 |
-| `wbSyncMapRadialAlt` | frontend/js/whiteboard-map-strip.js:1394 |
+| `wbSyncMapRadialAlt` | frontend/js/whiteboard-map-strip.js:1396 |
 | `wbSyncMapStrip` | frontend/js/whiteboard-map-strip.js:585 |
 | `wbSyncMapToolState` | frontend/js/whiteboard-map-strip.js:40 |
 | `wbSyncToolSurfaces` | frontend/js/whiteboard-map-strip.js:4 |
@@ -30662,7 +30662,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24546)
+## Tests (24547)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -33519,7 +33519,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_uax_probes_x_1114.py | 4 |
 | tests/test_ui_1017b.py | 7 |
 | tests/test_ui_batch_726.py | 13 |
-| tests/test_ui_recipes.py | 305 |
+| tests/test_ui_recipes.py | 306 |
 | tests/test_ui_signatures.py | 2 |
 | tests/test_ui_state.py | 6 |
 | tests/test_ui_targets_1029b.py | 9 |
