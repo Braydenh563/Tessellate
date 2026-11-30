@@ -650,6 +650,33 @@ const switchesHere = (env) => env.js(switchesInPage, null);
 //: The switch a `toggled` record means, in a fresh listing.
 const findSw = (here, t) => here.filter((x) => x.label === t.label)[t.nth];
 
+//: A switch that saves to the server raises its toast once the save lands, and under load that is
+//: later than any fixed wait: a press made while a save is pending meets the toast mid-click (CI on
+//: #246, 390 dark: "Hide the No model connected notices" read unchanged after "Keep Atlas on this
+//: machine", whose PUT then toast). So each press waits for the page's writes to land, counted at
+//: `fetch` (only writes: the status polls are GETs), then clears what they raised. The count is
+//: installed before every press (a reload drops it), so the press's own write is counted.
+async function countWrites(env) {
+  await env.js(() => {
+    if (window.__dfWrites != null) return;
+    window.__dfWrites = 0;
+    const send = window.fetch;
+    window.fetch = function (input, init) {
+      const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+      if (method === 'GET' || method === 'HEAD') return send.apply(this, arguments);
+      window.__dfWrites++;
+      return send.apply(this, arguments).finally(() => { window.__dfWrites--; });
+    };
+  });
+}
+
+async function settleSaves(env) {
+  await env.page.waitForFunction(() => window.__dfWrites === 0, null, { timeout: 8000, polling: 50 }).catch(() => {});
+  //: The toast is raised in the same task as the save's answer; one frame lets it draw.
+  await env.wait(60);
+  if (env.phone && await env.page.locator('.toast').count()) await clearToasts(env);
+}
+
 //: Presses a switch found by `switchesHere`: by its id, or without one by its words
 //: and `nth`, found in the same page call that takes its handle. An index from an
 //: earlier call is stale once a list above it draws (Models' gated controls, deepflows
@@ -660,6 +687,7 @@ async function clickSwitch(env, sw) {
     : await env.page.evaluateHandle(switchesInPage, { label: sw.label, nth: sw.nth });
   const el = handle.asElement();
   if (!el) throw new Error(`"${sw.label.slice(0, 40)}" is not on screen to press`);
+  await countWrites(env);
   await el.click({ timeout: 4000 });
 }
 
@@ -692,10 +720,7 @@ async function putBack(env, sections, toggled) {
         //: What the press did to the box, as the press left it: a miss names itself in the failure line (L-general-74).
         const after = await env.js((id) => (id ? { box: document.getElementById(id)?.checked, at: Math.round(performance.now()) } : null), t.id || null);
         if (after && after.box !== t.was) putBackMisses.push(`${t.label.slice(0, 20)} pressed from ${sw.on} to ${after.box}@${after.at}`);
-        if (env.phone) {
-          await env.wait(350);
-          if (await env.page.locator('.toast').count()) await clearToasts(env);
-        }
+        await settleSaves(env);
       } else {
         putBackSkips.push(`${t.label.slice(0, 20)} read ${sw.on}`);
       }
@@ -781,10 +806,7 @@ async function settingsBody(env, toggled) {
       if (!now || now.on === sw.on) throw new Error(`pressing "${sw.label}" in ${section} did not change it (was ${sw.on}, now ${now && now.on}; pressed so far here: ${JSON.stringify(toggled.filter((t) => t.section === section).map((t) => t.label.slice(0, 25)))})`);
       toggled.push({ section, i: sw.i, id: sw.id, label: sw.label, nth: sw.nth, was: sw.on });
       //: A switch that saves to the server says so in a toast once the save lands, after the read-back above.
-      if (env.phone) {
-        await env.wait(350);
-        if (await env.page.locator('.toast').count()) await clearToasts(env);
-      }
+      await settleSaves(env);
     }
   }
   await env.overflow('settings after toggling');
