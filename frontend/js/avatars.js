@@ -1887,6 +1887,21 @@
     const body = make("g", { class: "nm-body" }, svg);
     const back = make("g", { class: "nmc-back" }, body);
 
+    const ctx = { LW, back, base, beast, body, bodyPath, creature, defs, face, full, hairStyle, hatOn, id, line, make, mini, outlined, pair, person, reading, shade, shape, skin, spread, style, svg, tailRoll, worn };
+    drawCharacterBack(ctx);
+    drawCharacterBody(ctx);
+    drawCharacterEyes(ctx);
+    drawCharacterMouth(ctx);
+    drawCharacterExtras(ctx);
+    drawCharacterSpecs(ctx);
+    drawCharacterHats(ctx);
+    drawCharacterFront(ctx);
+    return svg;
+  }
+
+  //: One layer of `drawCharacter`: reads what the layers before it made from `ctx`, hands on what the layers after it use.
+  function drawCharacterBack(ctx) {
+    const { LW, back, base, beast, creature, defs, full, hairStyle, hatOn, id, line, make, outlined, pair, reading, shade, shape, skin, style, tailRoll, worn } = ctx;
     // --- behind the body: tail, wings, long hair, a mane, raised arms ---------
     const wing = reading.wing || creature?.wing || null;
     if (wing) {
@@ -2026,7 +2041,12 @@
         outlined(d, base, 6, back, { class: `nmb-hold nmb-hold-${side}`, "data-pivot": side === "l" ? "14 56" : "50 56" });
       }
     }
+    Object.assign(ctx, { capSlot, earColour, ears, hairColour, hairLine, hairLit, hairShade, hairShape, hairUnder, lock });
+  }
 
+  //: One layer of `drawCharacter`: reads what the layers before it made from `ctx`, hands on what the layers after it use.
+  function drawCharacterBody(ctx) {
+    const { LW, base, beast, body, bodyPath, creature, earColour, ears, full, hairColour, hairLine, hairLit, hairShade, hairShape, hairStyle, hairUnder, hatOn, id, line, lock, make, mini, outlined, pair, reading, shape, style } = ctx;
     // --- legs, the body, and the arms in front ----------------------------------
     if (full) {
       const legColour = nmMix(base, "#000000", 0.1);
@@ -2151,7 +2171,12 @@
     //: A soft sheen on a bare crown, top left, the gloss Atlas's gel has
     //: (hair carries its own).
     if (!hairStyle && !creature?.wool && !creature?.mane) make("path", { class: "nmc-sheen", d: "M12 14 Q16 6 25 4", fill: "none", stroke: "#ffffff", "stroke-opacity": 0.55, "stroke-width": 2.2, "stroke-linecap": "round" }, torso);
+    Object.assign(ctx, { cuff });
+  }
 
+  //: One layer of `drawCharacter`: reads what the layers before it made from `ctx`, hands on what the layers after it use.
+  function drawCharacterEyes(ctx) {
+    const { base, beast, body, creature, face, hairColour, line, make, person, reading, shape, spread, style } = ctx;
     // --- the face ---------------------------------------------------------------------
     const head = make("g", { class: "nm-buddy-head" }, body);
     const eyeY = creature?.eyesUp ? 10 : 30;
@@ -2291,6 +2316,12 @@
       //: A scar through the right brow: a pale nick that breaks it.
       if (style.features?.includes("scar")) stroke(`M${eyes[1][0] + 1.2} ${browY - 3.2} L${eyes[1][0] + 3.2} ${browY + 2.6}`, head, 1.3, nmMix(base, "#ffffff", 0.5));
     }
+    Object.assign(ctx, { eyeStyle, eyeY, eyes, head, heart, star, stroke });
+  }
+
+  //: One layer of `drawCharacter`: reads what the layers before it made from `ctx`, hands on what the layers after it use.
+  function drawCharacterMouth(ctx) {
+    const { LW, base, beast, creature, eyeY, face, hairColour, hairLine, head, line, make, mini, reading, shape, stroke, style, worn } = ctx;
     // Cheeks: always a little blush; more when the mood or the name says so.
     const flushed = face.extras?.includes("blush") || style.features?.includes("blush") || reading.flavours?.includes("blush");
     const cheek = face.extras?.includes("greenblush") ? "#7fbf6a" : "#ff6f91";
@@ -2360,7 +2391,12 @@
     //: A short beard along the jaw, leaving the mouth clear.
     if (style.accessories?.includes("shortbeard")) make("path", { d: `M10.5 ${my - 7} C10 ${my + 6} 20 ${my + 11} 32 ${my + 11} C44 ${my + 11} 54 ${my + 6} 53.5 ${my - 7} C51 ${my + 1} 46 ${my + 5.5} 41 ${my + 7.5} C37 ${my + 9} 27 ${my + 9} 23 ${my + 7.5} C18 ${my + 5.5} 13 ${my + 1} 10.5 ${my - 7} Z`, fill: hairColour, stroke: hairLine, "stroke-width": LW * 0.7, "stroke-linejoin": "round" }, head);
     if (!mini && (style.accessories?.includes("earrings") || creature?.earrings)) for (const sx of [-1, 1]) make("circle", { cx: 32 + sx * 27, cy: 38, r: 1.6, fill: "#f5c518", stroke: "#8a6d00", "stroke-width": 0.6 }, head);
+    Object.assign(ctx, { my });
+  }
 
+  //: One layer of `drawCharacter`: reads what the layers before it made from `ctx`, hands on what the layers after it use.
+  function drawCharacterExtras(ctx) {
+    const { creature, eyeY, face, head, heart, line, make, mini, my, reading, spread, star, stroke, style, worn } = ctx;
     // --- the extras a mood brings ----------------------------------------------------
     const extras = [...(face.extras || []), ...(reading.intense ? face.louder || [] : [])].filter((extra) => !mini || ["tear", "tear2", "blush"].includes(extra));
     if (!mini && reading.flavours?.includes("doomed")) extras.push("sweat");
@@ -2398,7 +2434,11 @@
       make("path", { d: `M38 ${my} L43 ${my}`, stroke: "#e8364f", "stroke-width": 0.9, "stroke-linecap": "round" }, therm);
       make("circle", { cx: 43.6, cy: my, r: 2.5, fill: "#e8364f", stroke: line, "stroke-width": 0.6 }, therm);
     }
+  }
 
+  //: One layer of `drawCharacter`: reads what the layers before it made from `ctx`, hands on what the layers after it use.
+  function drawCharacterSpecs(ctx) {
+    const { LW, body, eyeStyle, eyes, full, head, heart, make, my, star, stroke, worn } = ctx;
     // --- what it wears on its head and face --------------------------------------------
     const top = make("g", { class: "nmc-top" }, body);
     const props = worn;
@@ -2449,6 +2489,12 @@
       make("path", { d: `M6 ${my - 5} C12 ${my - 7} 52 ${my - 7} 58 ${my - 5} L56 ${my + 12} C44 ${my + 18} 20 ${my + 18} 8 ${my + 12} Z`, fill: "#2b2a33", stroke: nmLineFor("#2b2a33"), "stroke-width": LW }, head);
       make("path", { d: "M6 14 C16 10 48 10 58 14 L58 19 C48 16 16 16 6 19 Z", fill: "#2b2a33" }, head);
     }
+    Object.assign(ctx, { eyewear, props, top });
+  }
+
+  //: One layer of `drawCharacter`: reads what the layers before it made from `ctx`, hands on what the layers after it use.
+  function drawCharacterHats(ctx) {
+    const { LW, back, base, beast, creature, line, lock, make, outlined, pair, props, shape, star, stroke, style, top, worn } = ctx;
     const headwear = props.find((p) => NAME_MARK_HAT_KINDS.includes(p) || ["halo", "horns", "antenna", "headphones", "helmet"].includes(p));
     const gold = "#f5c518";
     const goldLine = "#9a7300";
@@ -2571,7 +2617,11 @@
       for (let i = 0; i < 5; i += 1) make("circle", { cx: 14 + Math.cos(i * 1.26) * 2.2, cy: 12 + Math.sin(i * 1.26) * 2.2, r: 1.8, fill: "#ffffff", stroke: "#c9c3b8", "stroke-width": 0.5 }, top);
       make("circle", { cx: 14, cy: 12, r: 1.2, fill: "#f5c518" }, top);
     }
+  }
 
+  //: One layer of `drawCharacter`: reads what the layers before it made from `ctx`, hands on what the layers after it use.
+  function drawCharacterFront(ctx) {
+    const { LW, base, beast, body, capSlot, cuff, eyes, eyewear, full, head, heart, line, make, mini, outlined, reading, shape, star, stroke, svg, top } = ctx;
     // --- arms in front, and the thing in its hand (the figure only) ------------------
     if (full) {
       const armColour = base;
@@ -2642,7 +2692,6 @@
     //: What it holds, so a pose that needs both hands (hanging) can keep the
     //: holding hand down and the thing in it on show.
     if (reading.hand) svg.dataset.nmHeld = reading.hand;
-    return svg;
   }
 
   //: A nigiri about (0, 0), about 18 units wide: held in a hand or, scaled
