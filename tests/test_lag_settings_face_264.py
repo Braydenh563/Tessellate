@@ -1,4 +1,4 @@
-"""L-ui-modernisation-264: opening Settings, and what the lag log says about a slow input.
+"""Source text: the forced reads are measured only in a browser at 4x CPU, so the test pins the order of reads and writes that removes them. L-ui-modernisation-264: opening Settings, and what the lag log says about a slow input.
 
 A browser cannot run in pytest, so these are static. Measured on the running app at 4x CPU (dark, the README's
 showcase notebook, Settings opened from the graph, long-animation-frame and devtools traces):
