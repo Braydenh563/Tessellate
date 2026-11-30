@@ -84,7 +84,7 @@ async function clickKey(page, key) {
     return true;
   }, { kind, label });
   if (!ok) return false;
-  const done = await page.click('[data-probe="1"]', { timeout: 2500 }).then(() => true).catch(() => false);
+  const done = await page.click('[data-probe="1"]', { timeout: 800 }).then(() => true).catch(() => false);
   await page.evaluate(() => document.querySelectorAll('[data-probe]').forEach((e) => e.removeAttribute('data-probe')));
   return done;
 }
@@ -95,7 +95,25 @@ async function home(page) {
   await page.waitForTimeout(500);
   await L.closeOverlays(page);
 }
+// L-general-89: the first step of a path that landed on a tab page is a direct
+// route (switchTab, the call the tab button makes), not home plus a click: the
+// click's depth was counted when the destination was found, a replay only has
+// to stand where it stood. `tabOf` maps a first key to that page's id.
+const tabOf = new Map();
 async function replay(page, path) {
+  const tab = tabOf.get(path[0]);
+  if (tab) {
+    await L.closeOverlays(page);
+    const ok = await page.evaluate((t) => { try { closeActionMenus(); switchTab(t); return true; } catch (e) { return false; } }, tab.replace(/^tab-/, ''));
+    if (ok) {
+      await page.waitForTimeout(420);
+      for (const key of path.slice(1)) {
+        if (!(await clickKey(page, key))) return false;
+        await page.waitForTimeout(420);
+      }
+      return true;
+    }
+  }
   await home(page);
   for (const key of path) {
     if (!(await clickKey(page, key))) return false;
@@ -163,6 +181,8 @@ async function replay(page, path) {
         inPlace = now.sig === node.sig && JSON.stringify(now.candidates) === JSON.stringify(node.candidates);
         if (seen.has(now.sig)) continue;
         const path = [...node.path, key];
+        const pg = now.sig.split(' | ')[0].split('~')[0];
+        if (depth === 1 && /^tab-/.test(pg) && !/ \| ON:/.test(now.sig)) tabOf.set(key, pg);
         seen.set(now.sig, { depth, path, name: path.map((k) => k.split('|').slice(1).join('|')).join(' > ') });
         if (depth < MAXD) next.push({ path, sig: now.sig, candidates: now.candidates, page: now.sig.split(' | ')[0] });
       }
