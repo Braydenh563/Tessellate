@@ -21,6 +21,7 @@ from pathlib import Path
 from tessellate.core import deps
 from tessellate.core.database import Entry
 from tests._app_js import frontend_text, with_pieces
+from tests._js_scope import canvas_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -65,7 +66,7 @@ def test_the_map_asks_for_it_and_fills_it_back():
     fill = fill[: fill.index("\n}\n")]
     for key in ("note_type", "graph_pin_x", "graph_pin_y", "parent_id", "has_file", "pinned", "map_ids", "tags", "reason", "reason_confidence", "link_type"):
         assert key in fill, key
-    canvas = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+    canvas = canvas_text()
     assert "apiJson(endpoint).then(graphFill)" in canvas
 
 

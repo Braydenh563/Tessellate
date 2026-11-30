@@ -19,8 +19,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tests._app_js import frontend_text
 from tests._app_js import index_html_text
+from tests._js_scope import canvas_text
 
 ROOT = Path(__file__).resolve().parent.parent
 HTML = index_html_text()
@@ -34,14 +34,14 @@ def test_the_empty_state_has_a_filtered_variant_with_its_own_action():
 
 
 def test_the_renderer_tells_a_filtered_map_from_an_empty_notebook():
-    js = frontend_text("graph-canvas.js")
+    js = canvas_text()
     assert "gcShowEmpty(" in js
     body = js.split("function gcShowEmpty(")[1].split("\nfunction ")[0]
     assert "graph-empty-filtered" in body and "graph-empty-fresh" in body
 
 
 def test_show_all_clears_every_filter_that_hides_a_note():
-    js = frontend_text("graph-canvas.js")
+    js = canvas_text()
     body = js.split("function gcShowEveryNote(")[1].split("\nfunction ")[0]
     for filt in ("graphHiddenCategories", "graphHiddenKeys", "hiddenIds", "hiddenOnMap", "graph-hide-orphans"):
         assert filt in body, f"Show every note leaves {filt} in force"
@@ -54,7 +54,7 @@ def test_an_empty_notebook_never_gets_the_filtered_variant():
     renderer drew the fresh variant, carried on, found no visible nodes and
     took the filtered branch. The filtered call is only made for data that had
     notes in it."""
-    js = frontend_text("graph-canvas.js")
+    js = canvas_text()
     body = js.split("async function renderGraphCanvas(")[1].split("\nasync function ")[0]
     at = body.index("gcShowEmpty(true, ")
     call = body[at : body.index(";", at)]

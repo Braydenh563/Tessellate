@@ -15,11 +15,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import gc_frame, unwrapped
+from tests._js_scope import gc_frame, canvas_text, worker_text
 from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
-CANVAS = unwrapped((ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
+CANVAS = canvas_text()
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -334,7 +334,7 @@ def test_a_dropped_note_settles_near_where_it_was_put_and_is_never_pinned():
     assert not out["midEnded"] and 0.5 < dist(out["mid"], out["drop"]) < 60, out
     assert out["ended"] and dist(out["end"], out["drop"]) < 60, out
     assert dist(out["freed"], out["end"]) > 0.5, out
-    worker = (ROOT / "frontend" / "js" / "graph-worker.js").read_text(encoding="utf-8")
+    worker = worker_text()
     release = worker[worker.index("if (!message.keep) {\n          node.fx = null;") :][:200]
     # The release heat is the drag's reach's share of it since INBOX 1531
     # (`nudgeHeat`, the whole of it from `DRAG_FULL_DISTANCE`, as this drop is).

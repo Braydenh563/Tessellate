@@ -1,7 +1,6 @@
 """Audit 1031 GR1 (ranked row 19): the 2,000-note map's cold settle. Each test names the cost it keeps out."""
 
-from tests._app_js import frontend_text
-from tests._js_scope import gc_frame
+from tests._js_scope import gc_frame, canvas_text
 
 
 def _between(text: str, start: str, end: str) -> str:
@@ -13,7 +12,7 @@ def test_the_layout_worker_is_started_while_the_data_is_on_its_way():
     # A dedicated worker's script loads through tasks on the page's own thread:
     # started after the data, it waited behind the first frames, 20 to 22 s at
     # 4x CPU on 2,000 notes before the worker saw `init` (22 ms on an idle page).
-    js = frontend_text("graph-canvas.js")
+    js = canvas_text()
     render = _between(js, "async function renderGraphCanvas(s = gcTab) {", "\n}\n")
     assert render.index("gcSpawnWorker(s);") < render.index("await apiJson(endpoint)")
     start = _between(js, "function gcStartWorker(", "\n}\n")
@@ -27,7 +26,7 @@ def test_a_map_hidden_until_its_first_fit_is_not_drawn():
     # spiral overflowing the card), the 2,000-note map still drew: 15 frames,
     # each a 1 to 2 s raster at 4x CPU, back to back, which also kept the
     # worker's start and its first tick waiting (first tick at 25 s).
-    js = frontend_text("graph-canvas.js")
+    js = canvas_text()
     unframed = _between(js, "const gcUnframed = ", "\n")
     assert 'opacity === "0"' in unframed and "!s.fittedOnce" in unframed
     request = _between(js, "function gcRequestDraw(", "\n}\n")
@@ -42,7 +41,7 @@ def test_a_moving_map_strokes_its_thin_links_as_hairlines_and_rests_on_true_stro
     # scaled by the width is 0.9 ms and within 3% of the ink. A 2,000-note drag
     # at 4x spent 3.6 s of its 4.7 s of draws in that raster. Only while the
     # map moves (a layout running, a drag): the frame at rest strokes as before.
-    js = frontend_text("graph-canvas.js")
+    js = canvas_text()
     assert "const GC_HAIR_PX = 1.5;" in js
     hair = _between(js, "function gcSetStroke(", "\n}\n")
     assert "s.strokeMoving" in hair and "!dashed" in hair and "device <= GC_HAIR_PX" in hair

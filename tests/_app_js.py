@@ -23,7 +23,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from tests._js_scope import unwrapped
+from tests._js_scope import GRAPH_CANVAS_FILES, unwrapped
 
 FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
 #: The scripts live in `frontend/js/` (2026-10-03); `sw.js` alone stays at the
@@ -112,6 +112,7 @@ MOVED_OUT = {
     "documents-code.js": ("documents-code-check.js", "documents-code-css.js", "documents-code-emmet.js", "documents-code-tools.js", "documents-code-debug.js", "documents-code-run.js"),
     "documents-prose.js": ("documents-prose-grammar.js", "documents-prose-suggest.js", "documents-prose-fill.js"),
     "graph.js": ("graph-layout.js", "graph-trace.js", "graph-render.js", "graph-popup.js", "graph-popup-more.js", "graph-minimap.js"),
+    "graph-canvas.js": GRAPH_CANVAS_FILES[1:],
     "atlas.js": ("atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js"),
     "whiteboard-pan.js": ("whiteboard-pan-more.js",),
     "whiteboard-pointer.js": ("whiteboard-pointer-more.js",),

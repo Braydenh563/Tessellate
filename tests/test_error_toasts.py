@@ -329,9 +329,13 @@ FAULTS = {
     'documents-suggest-panel.js': {
         '"The suggestions could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
-    'graph-canvas.js': {
+    'graph-canvas-pointer.js': {
         '"The moved notes were not pinned where you left them."': 'the pin save after a group drag failed: the places shown are not the places kept',
+    },
+    'graph-canvas-select.js': {
         '"The pins were not saved."': 'the selection bar\'s Pin or Unpin write failed: the pins shown are not the pins kept',
+    },
+    'graph-canvas-regions.js': {
         '`The topics were not changed: ${e?.message || e}`': 'a topic merge, removal or reset request failed: the grouping shown is not the grouping kept',
     },
     'library-contents-more.js': {

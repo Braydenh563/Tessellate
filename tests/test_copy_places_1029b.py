@@ -22,6 +22,7 @@ import html
 import re
 from pathlib import Path
 from tests._app_js import index_html_text, with_pieces
+from tests._js_scope import canvas_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -77,7 +78,7 @@ def test_a_tool_that_is_on_still_fails_for_its_own_reason(ai_client) -> None:
 
 
 def test_the_graph_hover_hint_does_not_call_a_click_an_open() -> None:
-    text = (JS / "graph-canvas.js").read_text(encoding="utf-8")
+    text = canvas_text()
     assert "Click for details, double-click to pin" in text
 
 

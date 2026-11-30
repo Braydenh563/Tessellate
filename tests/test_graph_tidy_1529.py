@@ -13,6 +13,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._js_scope import canvas_text
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
@@ -69,5 +70,5 @@ def test_the_switch_is_off_by_default_and_sent_to_the_worker():
     assert graph.index("(function graphTidyRow() {") < graph.index("graphRestoreSwitches();") < graph.index('$("graph-tidy")?.addEventListener')
     assert '"graph-tidy": false,' in graph
     assert '"graph-tidy"' in graph[graph.index("const GRAPH_STORED_OFF") :].split("\n", 1)[0]
-    canvas = (FRONTEND / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+    canvas = canvas_text()
     assert 'tidy: prefs.get("graph-tidy", null) === "1",' in canvas

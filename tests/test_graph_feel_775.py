@@ -23,14 +23,14 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._js_scope import canvas_text, worker_text
 from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
 HARNESS = ROOT / "tests" / "_graph_worker_harness.js"
-WORKER = (JS / "graph-worker.js").read_text(encoding="utf-8")
-CANVAS = unwrapped((JS / "graph-canvas.js").read_text(encoding="utf-8"))
+WORKER = worker_text()
+CANVAS = canvas_text()
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -235,7 +235,7 @@ def test_a_small_pull_on_a_graph_node_heats_a_small_part_of_the_map():
     120px pull is unchanged (90 against 92 to 96 ticks above 1px, 12.3 against
     12.6px). The target follows the distance carried from the press, easing from
     `DRAG_ALPHA_MIN` to `DRAG_ALPHA`."""
-    worker = (JS / "graph-worker.js").read_text(encoding="utf-8")
+    worker = worker_text()
     assert "const DRAG_ALPHA_MIN = 0.04;" in worker and "const DRAG_FULL_DISTANCE = 90;" in worker
     assert "simulation.alphaTarget(DRAG_ALPHA).alpha(Math.max(simulation.alpha(), DRAG_ALPHA));" not in worker
     start = worker[worker.index('if (message.phase === "start") {') :]

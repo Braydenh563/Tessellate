@@ -17,11 +17,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._js_scope import unwrapped, canvas_text
 from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
-CANVAS = unwrapped((ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
+CANVAS = canvas_text()
 
 
 def _function(name: str) -> str:
@@ -122,7 +122,7 @@ def _css(name: str) -> str:
 
 def test_the_floating_topic_rename_is_the_plate_s_height():
     """OPEN row 795: the field floated 42px tall over a 17px topic plate."""
-    graph = unwrapped((ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
+    graph = canvas_text()
     start = graph.index("function gcRenameTopicInline(")
     body = graph[start : graph.index("\n}\n", start)]
     assert "const plateH = (plate.bottom - plate.top) * t.k;" in body

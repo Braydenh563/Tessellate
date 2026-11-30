@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from tests._app_js import with_pieces
+from tests._js_scope import canvas_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -60,7 +61,7 @@ def test_search_finds_a_property_value(client):
 
 def test_the_graph_offers_note_type_as_a_colour_rule():
     graph = with_pieces("graph.js")
-    canvas = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+    canvas = canvas_text()
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert '"type"' in graph.split("const GRAPH_COLOUR_RULES", 1)[1].split("\n", 1)[0]
     assert '<option value="type">Note type</option>' in html
@@ -83,6 +84,6 @@ def test_a_type_can_be_given_a_colour_from_note_types():
 def test_a_palette_key_colour_reaches_the_graph(client):
     client.post("/note-types", json={"name": "Place", "colour": "teal"})
     assert client.get("/graph").json()["type_colours"]["Place"] == "teal"
-    canvas = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+    canvas = canvas_text()
     rule = canvas.split('if (rule === "type") {', 1)[1].split("\n  }\n", 1)[0]
     assert "CATEGORY_PALETTE" in rule

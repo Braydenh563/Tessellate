@@ -653,7 +653,7 @@ EXEMPT: dict[str, str] = {
     "embed-choices.js:embedPullTyped": "job: starts or stops work or a model; deletes no user data",
     "first-run.js:firstStepName": "settings: a setting with its own Reset or the settings history",
     "first-run.js:firstStepsSample": "job: starts or stops work or a model; deletes no user data",
-    "graph-canvas.js:gcShowTopic": "read: reads a topic summary",
+    "graph-canvas-regions.js:gcShowTopic": "read: reads a topic summary",
     "graph-popup.js:openGraphLinkPanel": "read: reads or asks the model; shows a result, writes nothing",
     "help-chat.js:helpChatStreamTurn": "read: reads or asks the model; shows a result, writes nothing",
     "library-ocr-edit.js:analyseMediaRow": "read: asks the model to read a picture",

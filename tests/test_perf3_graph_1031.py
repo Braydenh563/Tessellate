@@ -9,8 +9,7 @@ import shutil
 import subprocess
 
 import pytest
-from tests._app_js import JS_DIR, frontend_text
-from tests._js_scope import gc_fns, unwrapped
+from tests._js_scope import gc_fns, canvas_text
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -36,7 +35,7 @@ console.log(JSON.stringify(out));
 
 
 def _cool(probes: str) -> dict:
-    source = unwrapped((JS_DIR / "graph-canvas.js").read_text(encoding="utf-8"))
+    source = canvas_text()
     consts = re.findall(r"^const GC_COOL_\w+ = [\d.]+;\n", source, re.M)
     funcs = [re.search(rf"^function {name}\(.*?^\}}\n", source, re.S | re.M).group(0) for name in ("gcDrawTick", "gcCoolGap", "gcTickDraw", "gcDrawHeld")]
     funcs.append("const gcCooling = (s) => s.alpha < GC_COOL_ALPHA && !s.dragNode;\n")
@@ -115,7 +114,7 @@ out.again = draws.length;
 
 
 def test_the_tick_handler_asks_the_cooling_gate_and_the_end_draws_what_was_held():
-    canvas = frontend_text("graph-canvas.js")
+    canvas = canvas_text()
     handler = gc_fns(canvas, "gcOnWorkerTick")  # the tick branch of the worker's onmessage (L14 split)
     assert "const drift = gcAimNodes(s, positions, count);" in handler
     assert "if (gcTickSettles(s)) gcGlideFinish(s);" in handler  # a cooling tick does not start a glide

@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 from tests._app_js import frontend_text
+from tests._js_scope import canvas_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -24,7 +25,7 @@ def _fn(text: str, name: str) -> str:
 
 
 def test_the_hover_card_stands_below_the_top_bar_and_flips_below_its_dot():
-    body = _fn(frontend_text("js/graph-canvas.js"), "gcHoverCardFrame")
+    body = _fn(canvas_text(), "gcHoverCardFrame")
     #: Intent moved (the owner, 2026-11-08: the card cut off by the graph's own
     #: dock): the floor is `graphPanelRoom`'s, which reads the top bar and the dock.
     assert "const { box, floor: under } = graphPanelRoom();" in body
@@ -93,7 +94,7 @@ def test_the_corner_is_a_square_and_an_edge_is_the_rest():
 
 
 def test_a_self_requested_frame_has_an_end():
-    draw = frontend_text("js/graph-canvas.js")
+    draw = canvas_text()
     assert "if (s.selfFrames === gcRequestDraw.selfCap) {" in draw and "s.fadeSnap = true;" in draw
     step = _fn(draw, "gcFadeStep")
     assert "s.fadeSnap" in step and "s.hoverEase = 1;" in step

@@ -8,6 +8,7 @@ Reads source text because the render debt is a DOM timing fact of the sidebar sc
 """
 import re
 from pathlib import Path
+from tests._js_scope import canvas_text
 
 
 
@@ -50,7 +51,7 @@ def test_local_map_caret_leads_like_the_other_folds():
     head = html[html.index('class="panel-head graph-pane-head"'):html.index("</h3>", html.index('class="panel-head graph-pane-head"'))]
     assert head.index('id="graph-pane-toggle"') < head.index('class="graph-pane-title"')
     assert "ph-caret-down" in head and "ph-caret-up" not in head
-    js = (_ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+    js = canvas_text()
     assert '"ph ph-caret-down" : "ph ph-caret-right"' in js
     css = _css()
     assert re.search(r"\.graph-pane-actions \{\s*gap: var\(--space-2\)", css)

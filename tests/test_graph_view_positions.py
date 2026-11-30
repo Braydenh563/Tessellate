@@ -25,7 +25,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from tests._js_scope import gc_worker, unwrapped
+from tests._js_scope import gc_worker, unwrapped, worker_text, canvas_text
 
 GRAPH = Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph.js"
 GRAPH_CANVAS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph-canvas.js"
@@ -65,7 +65,7 @@ def test_the_canvas_renderer_seeds_from_a_restored_view_and_holds_it():
     """The decision made 2026-09-21: a restored arrangement holds, it does
     not re-settle, and only reheats for a note the view never saved, fixing
     the saved ones while that reheat runs."""
-    source = _text(GRAPH_CANVAS)
+    source = canvas_text()
     render = re.search(r"(?s)async function renderGraphCanvas\(s = gcTab\) \{.*?\n\}\n", source)
     assert render, "renderGraphCanvas not found in graph-canvas.js"
     body = render.group(0)
@@ -88,7 +88,7 @@ def test_the_canvas_renderer_seeds_from_a_restored_view_and_holds_it():
 
 
 def test_gc_start_worker_can_start_at_rest_and_freeze_saved_notes():
-    source = _text(GRAPH_CANVAS)
+    source = canvas_text()
     fn = re.search(
         r"(?s)function gcStartWorker\(nodes, edges, world, s = gcTab, viewSeed = null\) \{.*?\n\}\n",
         source,
@@ -111,7 +111,7 @@ def test_gc_start_worker_can_start_at_rest_and_freeze_saved_notes():
 
 
 def test_the_worker_thaws_the_view_s_notes_once_it_settles():
-    source = _text(GRAPH_CANVAS)
+    source = canvas_text()
     assert "_viewRestorePending" in source, (
         "a view-restore reheat must release the notes it froze once the "
         "simulation ends (`thaw`, the same release a drag's freeze gets), "
@@ -131,7 +131,7 @@ def test_a_restore_holds_its_notes_from_the_first_step_and_never_warms():
     # init warmed (450ms of steps) before the separate `freeze` arrived and
     # every saved note moved (726px with a note added since). The hold rides
     # in the init and a restore neither warms nor plays an intro.
-    source = _text(GRAPH_CANVAS)
+    source = canvas_text()
     body = gc_worker(source)
     assert "held: held.has(n.id)," in body
     assert "warm: reframe && !restoring &&" in body
@@ -139,7 +139,7 @@ def test_a_restore_holds_its_notes_from_the_first_step_and_never_warms():
     render = re.search(r"(?s)async function renderGraphCanvas\(s = gcTab\) \{.*?\n\}\n", source).group(0)
     assert render.index("const restoring = Boolean(graphPendingViewPositions)") < render.index("graphPendingViewPositions = null")
     assert "restore: restoring," in render
-    worker = _text(GRAPH_CANVAS.parent / "graph-worker.js")
+    worker = worker_text()
     init = worker[worker.index('case "init": {') : worker.index('case "params":')]
     assert "if (!n.held || node.fx != null || node.x === undefined) return;" in init
     assert init.index("node.frozenByDrag = true;") < init.index("simulation = d3")

@@ -27,7 +27,7 @@ from pathlib import Path
 
 from tests import _js_scope
 from tests._app_js import app_js_family, app_js_text, frontend_text, with_pieces, documents_text
-from tests._js_scope import unwrapped
+from tests._js_scope import unwrapped, canvas_text
 from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1643,7 +1643,8 @@ FAILING_SURFACES = {
 def test_every_wired_surface_still_reports_its_own_failures() -> None:
     for name, whats in FAILING_SURFACES.items():
         #: "frontend/js/app.js" is the app's code, every piece of it.
-        js = app_js_text() if name == "frontend/js/app.js" else (ROOT / name).read_text(encoding="utf-8")
+        js = app_js_text() if name == "frontend/js/app.js" else (
+            canvas_text() if name == "frontend/js/graph-canvas.js" else (ROOT / name).read_text(encoding="utf-8"))
         for what in whats:
             assert f'"{what}"' in js and "surfaceFailed(" in js, (
                 f"{name} no longer reports a failed read for {what!r}: a surface "
@@ -5777,7 +5778,7 @@ def test_a_disclosure_is_a_row_not_a_boxed_button() -> None:
 
 
 def test_a_counted_filter_is_a_chip() -> None:
-    body = _function_body((ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"), "gcFilterChip")
+    body = _function_body(canvas_text(), "gcFilterChip")
     assert 'chip(label, "tag graph-filter-chip", onClick)' in body
     assert "library-chip" not in body.replace("library-chip-count", "")
 
@@ -6191,7 +6192,7 @@ def test_help_rows_do_not_animate_hover() -> None:
 def test_a_dot_on_the_graph_answers_with_its_hover_card():
     """DESIGN.md, "A card about one dot on a canvas" (INBOX 1300 C11): the
     hover card, never the native title, for a note on the Graph tab."""
-    canvas = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+    canvas = canvas_text()
     css = (ROOT / "frontend" / "css" / "graph-lazy.css").read_text(encoding="utf-8")
     assert "s.canvas.title = node ? gcTooltip(node, s)" not in canvas
     assert "gcHoverCardFrame(s);" in canvas
@@ -8389,7 +8390,7 @@ def test_the_map_of_meaning_names_groups_and_draws_ties_with_one_recipe() -> Non
     """Owner 2026-11-22: the Map of meaning is names, nearest-meaning ties and a fallback line, all from
     the one projection route; the layout control carries its own help, and DESIGN.md indexes it."""
     graph = with_pieces("graph.js")
-    canvas = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+    canvas = canvas_text()
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
     assert "mapLinks" in graph and "gcDrawMeaningNames" in canvas
