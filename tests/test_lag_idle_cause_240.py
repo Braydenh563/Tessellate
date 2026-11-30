@@ -1,4 +1,6 @@
-"""The lag reporter names what keeps the page busy at idle (L-ui-modernisation-240).
+"""Source text: the idle watch is lifted from lag-watch.js and run in node's vm, as no unit test can idle a browser for ten seconds.
+
+The lag reporter names what keeps the page busy at idle (L-ui-modernisation-240).
 
 Atlas's idle main thread sat at about 310 ms a second in some owner runs and at 100 to 150 in others; no quiet run, no
 4x throttle with every core busy, reproduced the high mode. So the reporter names it the next time it happens: after
