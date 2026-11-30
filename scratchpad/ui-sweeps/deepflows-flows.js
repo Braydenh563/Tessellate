@@ -563,9 +563,12 @@ const settingsSections = (env) => env.js(() => [...document.querySelectorAll('#s
 
 //: Every press of a switch raises a toast, and a phone stacks them into a "+N more"
 //: button over the middle of Settings: put them away before looking for a switch under them.
+//: No wait for the leave animation: `dismissToast` marks the card `.is-leaving`, which is
+//: `pointer-events: none` at once (01-forms-settings.css), so a press goes through it straight away.
+//: The 500 ms this waited per call, twice a switch, put 390 dark settings at 294 s of the 300 s
+//: shard deadline (CI, deepflows SHARD=7 on #289).
 async function clearToasts(env) {
   await env.js(() => document.querySelectorAll('.toast').forEach((t) => dismissToast(t)));
-  await env.wait(500);
 }
 
 //: Go to a section the way the screen offers it: the nav on a desktop, the
@@ -757,7 +760,9 @@ async function settingsBody(env, toggled) {
       //: The toast an earlier press raised sits over the next switch at 390 ("Keep Atlas on this
       //: machine" says so in two lines): the press lands on the toast (deepflows SHARD=7, measured hit
       //: `toast` at 194,722). A person waits for it to go; the run puts it away, before and after each press.
-      if (await env.page.locator('.toast').count()) await clearToasts(env);
+      //: Only a phone: wider, the toast sits clear of the switches, and the 1.3 s a press costs put
+      //: 1440 dark at 293 s of the 300 s shard deadline (CI, deepflows SHARD=3).
+      if (env.phone && await env.page.locator('.toast').count()) await clearToasts(env);
       try { await clickSwitch(env, sw); } catch (e) { throw new Error(`could not press "${sw.label}" in ${section}: ${String(e.message).split('\n')[0]}`); }
       await env.wait(150);
       //: A switch that asks first (a dialog) is answered No: it is not a plain preference.
@@ -776,8 +781,10 @@ async function settingsBody(env, toggled) {
       if (!now || now.on === sw.on) throw new Error(`pressing "${sw.label}" in ${section} did not change it (was ${sw.on}, now ${now && now.on}; pressed so far here: ${JSON.stringify(toggled.filter((t) => t.section === section).map((t) => t.label.slice(0, 25)))})`);
       toggled.push({ section, i: sw.i, id: sw.id, label: sw.label, nth: sw.nth, was: sw.on });
       //: A switch that saves to the server says so in a toast once the save lands, after the read-back above.
-      await env.wait(350);
-      if (await env.page.locator('.toast').count()) await clearToasts(env);
+      if (env.phone) {
+        await env.wait(350);
+        if (await env.page.locator('.toast').count()) await clearToasts(env);
+      }
     }
   }
   await env.overflow('settings after toggling');
