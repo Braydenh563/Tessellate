@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- Atlas: the lower body bends from the join instead of shearing there (sit, float, hang and lie 0.8-1.2px to at most 0.53px; spring transitions still trail for 200ms).
 - Atlas: the lower body meets the torso at its own width and no longer slides at the join (idle step 2.79px to 0.67-1.15px; posed states still up to 1.2px).
 - Documents at 768: a code file's bar keeps one row (its help is a row of the ⋯ menu under 820 of dock; 94px to 44px).
 - Settings on a phone: a stacked row's dropdown list is as wide as its options and opens under the field (Filing style 264px to 106px at 390).
