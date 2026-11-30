@@ -14,10 +14,10 @@ says so.
 from __future__ import annotations
 
 from pathlib import Path
-from tests import _js_scope
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
-TOUR = _js_scope.unwrapped((ROOT / "frontend" / "js" / "tour.js").read_text(encoding="utf-8"))
+TOUR = frontend_text("tour.js")
 
 
 def _body(name: str) -> str:

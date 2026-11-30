@@ -34,14 +34,14 @@ BOARD_FILES = [
     "whiteboard-comments.js", "whiteboard-locks.js", "whiteboard-search.js", "whiteboard-connectors.js",
     "whiteboard-arrange.js", "whiteboard-navigator.js", "whiteboard-sketch-text.js", "whiteboard-textedit.js",
     "whiteboard-ctxmenu.js", "whiteboard-place.js", "whiteboard-stacking.js", "whiteboard-bar.js",
-    "whiteboard-commands.js", "whiteboard-library.js", "whiteboard-templates.js", "whiteboard-format.js",
+    "whiteboard-commands.js", "whiteboard-library.js", "whiteboard-library-layers.js", "whiteboard-templates.js", "whiteboard-format.js", "whiteboard-format-table.js", "whiteboard-format-colour.js", "whiteboard-format-colour-menu.js", "whiteboard-format-panels.js",
     "whiteboard-label.js", "whiteboard-label-rich.js", "whiteboard-link-edge.js", "whiteboard-hints.js",
     "whiteboard-options.js", "whiteboard-export-more.js", "whiteboard-keys.js", "whiteboard-toolbar.js",
     "whiteboard-workspace.js", "whiteboard-layers-more.js", "whiteboard-draw-more.js", "whiteboard-arrange-more.js",
     "whiteboard-layouts-more.js", "whiteboard-structure-more.js", "whiteboard-shape-more.js",
     "whiteboard-shapes-js.js", "whiteboard-text-more.js", "whiteboard-effects.js", "whiteboard-ink-more.js",
     "whiteboard-ink-recognise.js", "whiteboard-ink-replay.js", "whiteboard-pdf.js", "whiteboard-gif.js",
-    "whiteboard-shape-table.js", "whiteboard-library-more.js", "whiteboard-interchange.js", "whiteboard-convert.js",
+    "whiteboard-shape-table.js", "whiteboard-library-more.js", "whiteboard-interchange.js", "whiteboard-interchange-drawio.js", "whiteboard-convert.js",
     "whiteboard-plantuml.js", "whiteboard-config.js", "whiteboard-history.js",
 ]
 

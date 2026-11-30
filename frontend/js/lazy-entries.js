@@ -89,9 +89,14 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-bar.js", //: After whiteboard.js: the selection bar and context strip; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-commands.js",
     "/js/whiteboard-library.js",
+    "/js/whiteboard-library-layers.js", //: The layers panel, out of whiteboard-library.js (L-world-class-914 size cap), sharing `WbLibraryKit`.
     //: The New board dialog and every template's picture (INBOX 715).
     "/js/whiteboard-templates.js",
     "/js/whiteboard-format.js",
+    "/js/whiteboard-format-table.js", //: The table item (cells, rules, SVG, menu rows), out of whiteboard-format.js; wrapped, shares `WbFormatKit`.
+    "/js/whiteboard-format-colour.js", //: The colour state, swatches and the colour well, out of whiteboard-format.js.
+    "/js/whiteboard-format-colour-menu.js", //: The colour and paper menus, the eyedropper and the colour wiring.
+    "/js/whiteboard-format-panels.js", //: The board colour presets and the raw data panel.
     "/js/whiteboard-label.js", //: After whiteboard-format.js: it joins that file's field lists and `wbFmtState`.
     "/js/whiteboard-label-rich.js", //: After whiteboard-label.js: rich (markdown) words in a shape label; joins `wbFmtState` and the look key lists.
     "/js/whiteboard-link-edge.js", //: A connector end that sits on another connector (`sourceEdge`/`targetEdge`); joins `wbFmtState`, names whiteboard.js at run time only.
@@ -119,6 +124,7 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-shape-table.js", //: The table of JS-drawn shapes (cylinder, cube, step...): the picker rows, resize and draw.io words; joins `wbFmtState`.
     "/js/whiteboard-library-more.js", //: The shape picker and Replace with a library shape; names whiteboard.js and whiteboard-library.js at run time only.
     "/js/whiteboard-interchange.js",
+    "/js/whiteboard-interchange-drawio.js", //: The draw.io reader and writer, out of whiteboard-interchange.js (L-world-class-914 size cap), sharing `WbInterchangeKit`.
     "/js/whiteboard-convert.js", //: GraphML, Miro, PlantUML and EMF in, through the server; joins `wbFmtState`, names whiteboard-interchange.js at run time only.
     "/js/whiteboard-plantuml.js", //: The board as PlantUML text; joins `wbFmtState`, names whiteboard-interchange.js at run time only.
     "/js/whiteboard-config.js", //: A board's defaults, palettes and library switches as a checked JSON file; joins `wbFmtState`.
@@ -172,7 +178,7 @@ Object.assign(LAZY_MODULES, {
   phoneMore: ["/js/phone-more.js"],
   //: The generative background's styles and runtime (bg-art.js, 20 KB gzipped):
   //: only a notebook with the art on, or an open Appearance grid, needs them.
-  bgArt: ["/js/bg-art.js"],
+  bgArt: ["/js/bg-art.js", "/js/bg-art-microbes.js", "/js/bg-art-webs.js"],
   dashArt: ["/js/dash-art.js"],
   //: The Appearance quick panel (appearance-panel.js, INBOX 1435).
   appearancePanel: ["/css/appearance-panel-lazy.css", "/css/appearance-panel-own-lazy.css", "/js/appearance-panel.js"],

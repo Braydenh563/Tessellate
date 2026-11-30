@@ -12,7 +12,7 @@ from tests._app_js import index_html_text, with_pieces
 from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-JS = unwrapped((ROOT / "frontend/js/meetings.js").read_text(encoding="utf-8"))
+JS = frontend_text("meetings.js")
 HTML = index_html_text()
 
 

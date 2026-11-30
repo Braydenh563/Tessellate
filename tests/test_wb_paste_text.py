@@ -13,13 +13,14 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = frontend_text("whiteboard.js")
 COMMANDS = frontend_text("whiteboard-commands.js")
-PROSE = (ROOT / "frontend" / "js" / "documents-prose.js").read_text(encoding="utf-8")
+PROSE = unwrapped((ROOT / "frontend" / "js" / "documents-prose.js").read_text(encoding="utf-8"))
 MAP = frontend_text("whiteboard-map.js")
 
 

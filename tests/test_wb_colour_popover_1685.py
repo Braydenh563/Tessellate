@@ -36,7 +36,7 @@ def _function(name: str) -> str:
 
 def _kit() -> str:
     start = FORMAT.index("const wbColour = (() => {")
-    return FORMAT[start : FORMAT.index("\n})();\n", start) + 8]
+    return FORMAT[start : FORMAT.index("\n})();\n", start) + 7]
 
 
 def _run(names: list[str], body: str):

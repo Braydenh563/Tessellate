@@ -26,7 +26,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from tests import _js_scope
-from tests._app_js import MOVED_OUT, app_js_family, app_js_text, frontend_text, with_pieces, documents_text
+from tests._app_js import MOVED_OUT, app_js_family, app_js_text, frontend_text, joined_file, with_pieces, documents_text
 from tests._js_scope import unwrapped, canvas_text
 from tests._app_js import index_html_text
 
@@ -1741,7 +1741,7 @@ def test_the_rendered_blocks_carry_the_line_they_came_from() -> None:
 
 # --- the guided tour (DESIGN.md, "A guided tour of the interface") ------------
 
-TOUR_JS = _js_scope.unwrapped_copy(ROOT / "frontend" / "js" / "tour.js")
+TOUR_JS = Path(joined_file("tour.js"))
 TOUR_TABLE = re.compile(r"const TOUR_SECTIONS = \[(.*?)\n\];", re.S)
 TOUR_STEP = re.compile(r"\{\s*target: \"([^\"]+)\",\s*side: \"([a-z]+)\",(.*?)\n      \}", re.S)
 
@@ -4315,7 +4315,7 @@ def test_sidebar_drags_reach_the_delete_target() -> None:
     step); a tile through `wbLibDelete` (its toast and Undo); built-in tiles offer nothing; the canvas's library drop
     ignores a drop on the target. Measured: scratchpad/ui-sweeps/wbtrash660.js, 55/55 with the board and map."""
     wb = frontend_text("whiteboard.js")
-    lib = (ROOT / "frontend" / "js" / "whiteboard-library.js").read_text(encoding="utf-8")
+    lib = frontend_text("whiteboard-library.js")
     lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     target = wb[wb.index("function wbTrashTarget(") :]
     target = target[: target.index("\n}\n")]
@@ -5823,7 +5823,7 @@ def test_a_set_to_start_is_rows_with_their_descriptions_not_a_wall() -> None:
     """DESIGN.md, "A set of things to start" (INBOX 804): Help's fourteen tour
     buttons became one row each, the section's name over its one-line blurb,
     under the pane's one filled button (Start the tour) and a quiet second."""
-    tour = _function_body(_js_scope.unwrapped((ROOT / "frontend" / "js" / "tour.js").read_text(encoding="utf-8")), "renderTourReplay")
+    tour = _function_body(frontend_text("tour.js"), "renderTourReplay")
     assert '"ghost small tour-row"' in tour and "tour-row-blurb" in tour and "section.blurb" in tour
     assert 'createElement("li")' in tour
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -6511,7 +6511,7 @@ PANEL_FIXED_JS = {
     "update-dialogs.js": "update prompts: small, blocking",
     "whiteboard-export.js": "the export dialog, moved from whiteboard.js with its anchored panel",
     "whiteboard-map-marks.js": "the marker and filter popovers, moved from whiteboard-map.js",
-    "whiteboard-format.js": "an anchored panel",
+    "whiteboard-format-colour.js": "the colour popover, an anchored panel moved from whiteboard-format.js",
     "whiteboard-map-dialogs.js": "anchored map panels",
     "whiteboard-map-node.js": "anchored map panels",
     "whiteboard-comments.js": "anchored board panels",
@@ -7731,7 +7731,7 @@ def test_every_slider_with_a_readout_is_a_value_field():
     built = sorted(
         p.name for p in JS if re.search(r'type = "range"|type: "range"', p.read_text(encoding="utf-8"))
     )
-    assert built == ["meetings.js", "settings-health.js", "sketch-pad.js", "whiteboard-format.js"], built
+    assert built == ["meetings-recordings-more.js", "settings-health.js", "sketch-pad.js", "whiteboard-format-colour.js"], built
 
 
 def test_a_picked_sidebar_row_keeps_a_row_of_room():
