@@ -1164,14 +1164,14 @@ def test_a_drop_shadow_is_an_elevation_token():
 #: the ambient canvas, the status-bar slots and the print reset went by
 #: specificity, 87 after the dead `.dock-native-hidden` rule (no markup or script
 #: ever applied the class) and the emblem mark's size (the script already draws
-#: it at the same 24px inline) went, then 13 outside IMPORTANT_ALLOWED (L-ui-modernisation-226: the legitimate switches and script-set overrides named by reason and count, the board's context-bar hide won by its two ids). The count is of declarations outside comments (`grep -c` reads
+#: it at the same 24px inline) went, then 13 outside IMPORTANT_ALLOWED (L-ui-modernisation-226: the legitimate switches and script-set overrides named by reason and count, the board's context-bar hide won by its two ids), 12 after the OCR dock's fold rule went by specificity (L-ui-modernisation-242: no display changed at any fold step). The count is of declarations outside comments (`grep -c` reads
 #: the lines that explain them too, which is why it says 166). Most left are
 #: the motion switches overriding every element's own animation (02, 08,
 #: motion-still), the Appearance border-style and the `.hidden` utility they
 #: answer, the native selects kept out of flow whose id rules outrank a class,
 #: print, the companion's states and inline styles set by script; each goes by
 #: specificity, and the count only falls.
-IMPORTANT_LEFT = 13
+IMPORTANT_LEFT = 12
 
 #: `!important` that is the right tool, by name, each with its reason and the
 #: number of declarations it covers (L-ui-modernisation-226). The pattern is read

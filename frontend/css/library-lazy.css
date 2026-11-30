@@ -12558,10 +12558,12 @@ button.ghost.doc-template-choice.wb-template-choice {
 }
 
 /* Folded: offered as a row of the ⋯ menu instead (`ocrSyncToolsMenu`). A
-   zone whose every control has folded goes too, or its gap stays behind. */
+   zone whose every control has folded goes too, or its gap stays behind. Wins
+   by specificity: no folded control or zone changed display at any fold step
+   at 1440, 800 or 390 with or without !important (L-ui-modernisation-242). */
 .ocr-dock .is-folded,
 .ocr-dock > .dock-arrange:not(:has(> :not(.is-folded, .hidden))) {
-  display: none !important;
+  display: none;
 }
 
 /* Tighter, before anything folds: Regions keeps its icon, its word goes (the
@@ -12874,7 +12876,9 @@ button.ghost.doc-template-choice.wb-template-choice {
   justify-content: flex-start;
 }
 
-/* Wherever they are: below 600 the foot's buttons move to the thumb bar. */
+/* Wherever they are: below 600 the foot's buttons move to the thumb bar.
+   `!important` measured load-bearing: without it #ocr-delete-reading, shown,
+   computes flex, not none (L-ui-modernisation-242). */
 :is(.ocr-regions-foot, .ocr-phone-bar) > .ocr-in-menu {
   display: none !important;
 }
