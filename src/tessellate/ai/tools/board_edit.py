@@ -166,20 +166,9 @@ def _move_board_item(session: Session, args: dict) -> dict:
     }
 
 
-def _edit_board_item(session: Session, args: dict) -> dict:
-    """Change an item's words or colours. A card's words are its note's, so a
-    card takes colours only here; edit the note to change what it says."""
-    kind = str(args.get("kind") or "")
-    row = _load(session, kind, args.get("item_id"))
-    data = _data(row)
-    before = _state(kind, row)
-    old: dict = {}
+def _edit_words_and_colours(kind: str, data: dict, text: object, colour: str | None, fill: str | None, old: dict) -> list[str]:
+    """Apply the text, color and fill of an edit to `data`, noting what each was in `old`; the parts changed."""
     changed = []
-    text = args.get("text")
-    colour = _colour(args.get("color"))
-    fill = _colour(args.get("fill"))
-    if kind == "card":
-        raise ToolError("A card shows its note: edit the note itself (update_note) to change what it says.")
     if text is not None:
         key = "label" if kind == "shape" else "content"
         old["text"] = data.get(key, "")
@@ -194,27 +183,51 @@ def _edit_board_item(session: Session, args: dict) -> dict:
         old["fill"] = data.get(key) or ""
         data[key] = fill
         changed.append("fill")
+    return changed
+
+
+def _edit_fold(kind: str, data: dict, fold: object, old: dict) -> None:
+    """A sticky's folded corner (OPEN row 810): the Format panel's switch, which the assistant could keep but not set."""
+    sticky = data.get("sticky") or (data.get("border_color") == "#e8d56a" and data.get("bg"))
+    if kind != "object" or not sticky or data.get("sticker"):
+        raise ToolError("Only a sticky note has a folded corner.")
+    #: With no corner stored the board's default showed, which is
+    #: not read here: the undo turns back to the other state.
+    old["fold"] = data.get("fold", not bool(fold))
+    data["fold"] = bool(fold)
+
+
+def _valid_object_data(data: dict) -> dict:
+    """An object's data through its model, so a bad colour or size is refused, not stored."""
+    from tessellate.api.routes_whiteboard import WhiteboardObjectData
+
+    try:
+        return WhiteboardObjectData(**data).model_dump(exclude_none=True) | {k: v for k, v in data.items() if k in ("library_ref",)}
+    except ValueError as err:
+        raise ToolError(f"That change is not valid for this item: {err}") from err
+
+
+def _edit_board_item(session: Session, args: dict) -> dict:
+    """Change an item's words or colours. A card's words are its note's, so a
+    card takes colours only here; edit the note to change what it says."""
+    kind = str(args.get("kind") or "")
+    row = _load(session, kind, args.get("item_id"))
+    data = _data(row)
+    before = _state(kind, row)
+    old: dict = {}
+    colour = _colour(args.get("color"))
+    fill = _colour(args.get("fill"))
+    if kind == "card":
+        raise ToolError("A card shows its note: edit the note itself (update_note) to change what it says.")
+    changed = _edit_words_and_colours(kind, data, args.get("text"), colour, fill, old)
     fold = args.get("fold")
     if fold is not None:
-        #: A sticky's folded corner (OPEN row 810): the Format panel's switch,
-        #: which the assistant could keep but not set.
-        sticky = data.get("sticky") or (data.get("border_color") == "#e8d56a" and data.get("bg"))
-        if kind != "object" or not sticky or data.get("sticker"):
-            raise ToolError("Only a sticky note has a folded corner.")
-        #: With no corner stored the board's default showed, which is
-        #: not read here: the undo turns back to the other state.
-        old["fold"] = data.get("fold", not bool(fold))
-        data["fold"] = bool(fold)
+        _edit_fold(kind, data, fold, old)
         changed.append("corner")
     if not changed:
         raise ToolError("Nothing to change: give text, color, fill or fold.")
     if kind == "object":
-        from tessellate.api.routes_whiteboard import WhiteboardObjectData
-
-        try:
-            data = WhiteboardObjectData(**data).model_dump(exclude_none=True) | {k: v for k, v in data.items() if k in ("library_ref",)}
-        except ValueError as err:
-            raise ToolError(f"That change is not valid for this item: {err}") from err
+        data = _valid_object_data(data)
     row.data = json.dumps(data)
     _record(session, "updated", kind, row, before, f"{kind} {row.id} edited by the assistant")
     session.commit()

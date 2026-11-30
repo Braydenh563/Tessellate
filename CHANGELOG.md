@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Map: no canvas copy for the label fade on a map whose full draw is dear (the copy is a `drawImage` that forces the whole frame's raster at once); opening 1,100 notes and 4,042 links at 4x: worst draw 1,176 to 200 ms, draw sum 2,732 to 513 ms, long frames summed 5,342 to 2,610 ms (PF10, L-world-class-844)
 - Chat: the no-model answer no longer quotes the nearest note when the notes meet the question only on everyday words ('what day does the bin lorry come', 'which meeting room is booked for the board' now say the notes do not hold it; L-chat-276)
+- Internal: 23 over-complex Python functions carved into small helpers with behaviour unchanged (complexity seed 70 to 47; L-world-class-843)
 - Chat: Settings, Models, Pick the model by task (off by default): with two or more chat models installed, a simple turn runs on the utility model and a complex one on the chat model; a model pinned for a feature or chosen with Regenerate with always wins (L-chat-280)
 - Recordings: trimming a sealed recording reads it a frame at a time through a seekable plain view (`sealed_files.opened`) instead of writing a plaintext copy to data/tmp, so a kill mid-trim leaves nothing behind (L-general-74)
 - Settings: Tools and Appearance each get the row of section buttons Skills has (Offered, Budget, Allowed, Other apps; Themes, Colour, Type, Effects, Faces); a press opens the section and scrolls it to 4 px from the top (L771)

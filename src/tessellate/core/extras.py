@@ -50,7 +50,7 @@ from tessellate.core.extras_translate_data import (
     TRANSLATE_PAIR_EXTRA,  # noqa: F401 (re-exported)
 )
 
-from tessellate.core import extra_downloads, jobs, languagetool_files, ocr, parse_guard
+from tessellate.core import extra_downloads, extras_files, jobs, languagetool_files, ocr, parse_guard
 from tessellate.core.extra_downloads import Download
 from tessellate.core.subproc import NO_WINDOW
 
@@ -1671,28 +1671,9 @@ def _remove_from_frozen_target(extra: Extra, target: Path) -> None:
         if _canonical(name) not in wanted:
             continue
         _state.step = f"Removing {name}"
-        for entry in dist.files or []:
-            path = Path(str(dist.locate_file(entry))).resolve()
-            if root not in path.parents or not path.is_file():
-                continue
-            try:
-                path.unlink()
-                touched_dirs.add(path.parent)
-            except OSError:
-                stuck.append(str(path.relative_to(root)))
-        info_dir = getattr(dist, "_path", None)
-        if info_dir is not None and root in Path(info_dir).resolve().parents:
-            shutil.rmtree(info_dir, ignore_errors=True)
+        stuck += extras_files.unlink_dist_files(dist, root, touched_dirs)
         removed.append(name)
-    # A package's folder is left holding the `__pycache__` Python wrote after
-    # the install, which no RECORD lists. Deepest first, up to the root.
-    for folder in sorted(touched_dirs, key=lambda p: len(p.parts), reverse=True):
-        while folder != root and root in folder.parents and folder.is_dir():
-            leftovers = [child for child in folder.iterdir() if child.name != "__pycache__"]
-            if leftovers:
-                break
-            shutil.rmtree(folder, ignore_errors=True)
-            folder = folder.parent
+    extras_files.prune_empty_dirs(touched_dirs, root)
     _state.log.extend(f"Removed {name}" for name in removed)
     if stuck:
         _state.log.extend(f"In use: {path}" for path in stuck[:20])

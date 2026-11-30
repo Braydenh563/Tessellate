@@ -239,6 +239,30 @@ def _meant(term: str, stem: str, vocabulary: set[str]) -> bool:
     return _holds(stem, vocabulary) or term.lower() in spelling.english()
 
 
+def _near_words(stem: str, vocabulary: set[str]) -> list[tuple[float, str]]:
+    """The notes' words within the typo allowance of `stem` (same first letter, not shorter), nearest first."""
+    allowed = question_noise.allowance(stem)
+    return sorted(
+        (question_noise.distance(stem, word), word) for word in vocabulary
+        if word[:1] == stem[:1] and len(word) >= max(4, len(stem)) and len(word) - len(stem) <= allowed
+    )
+
+
+def _fit_one(term: str, stem: str, vocabulary: set[str], report: list | None) -> str:
+    """The note word a mistyped term is meant as, or the term; an unsure reading goes to `report`."""
+    near = _near_words(stem, vocabulary)
+    allowed = question_noise.allowance(stem)
+    best = [word for d, word in near if near and d <= near[0][0] + 0.1]
+    chosen = best[0] if near and near[0][0] <= allowed and len(best) == 1 else term
+    if chosen != term and report is not None:
+        #: A second note word nearly as near makes the reading unsure:
+        #: "Did you mean “hostel”?" is offered beside the answer.
+        others = [w for d, w in near if w != chosen and d <= allowed and d - near[0][0] <= question_noise.UNSURE_GAP]
+        if others:
+            report.append({"typed": term, "chosen": chosen, "alternative": others[0]})
+    return chosen
+
+
 def _fit_terms(terms: list[str], views: list[NoteView], report: list | None = None) -> list[str]:
     """The question's words, each one no note holds put right against the
     notes' own words ("lisbn" is "lisbon" when a note says Lisbon): one
@@ -255,21 +279,8 @@ def _fit_terms(terms: list[str], views: list[NoteView], report: list | None = No
         #: shorter word: "peru" is not a typo of "per", "hotle" is of "hotel".
         if len(stem) < 4 or _meant(term, stem, vocabulary):
             fitted.append(term)
-            continue
-        allowed = question_noise.allowance(stem)
-        near = sorted(
-            (question_noise.distance(stem, word), word) for word in vocabulary
-            if word[:1] == stem[:1] and len(word) >= max(4, len(stem)) and len(word) - len(stem) <= allowed
-        )
-        best = [word for d, word in near if near and d <= near[0][0] + 0.1]
-        chosen = best[0] if near and near[0][0] <= allowed and len(best) == 1 else term
-        fitted.append(chosen)
-        if chosen != term and report is not None:
-            #: A second note word nearly as near makes the reading unsure:
-            #: "Did you mean “hostel”?" is offered beside the answer.
-            others = [w for d, w in near if w != chosen and d <= allowed and d - near[0][0] <= question_noise.UNSURE_GAP]
-            if others:
-                report.append({"typed": term, "chosen": chosen, "alternative": others[0]})
+        else:
+            fitted.append(_fit_one(term, stem, vocabulary, report))
     return fitted
 
 

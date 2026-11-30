@@ -34,7 +34,7 @@ CAPS = {
     #: The registry and the tools moved out whole to tool_*.py layers by tool family; `__init__` only re-exports (gods3-1102): 5,282 lines before.
     "ai/tools/__init__.py": 48,
     "ai/tools/tool_focus.py": 179,
-    "ai/tools/tool_handoff.py": 126,
+    "ai/tools/tool_handoff.py": 99,
     "ai/tools/tool_learn.py": 229,
     "ai/tools/tool_read.py": 952,
     "ai/tools/tool_run.py": 304,
