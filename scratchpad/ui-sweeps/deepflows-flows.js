@@ -495,6 +495,8 @@ flows.notifications = async (env) => {
   await env.page.waitForSelector('#notif-panel:not(.hidden)', { timeout: 4000 });
   await env.wait(500);
   const rows = () => env.js((key) => [...document.querySelectorAll('#notif-list > li')].filter((li) => li.textContent.includes(key)).length, k);
+  //: The panel paints on the next frame after the bell opens it: a loaded machine is slower than the fixed wait.
+  for (let i = 0; i < 16 && (await rows()) !== 2; i++) await env.wait(250);
   if ((await rows()) !== 2) throw new Error(`the panel shows ${await rows()} of the 2 notifications`);
   await env.overflow('notifications panel');
   env.at('remove one');
