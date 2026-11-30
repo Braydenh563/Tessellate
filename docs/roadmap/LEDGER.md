@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 96 | 112 | 3 | 0 | 17 | 211 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 176 | 54 | 1 | 69 | 360 |
-| general | 0 | 11 | 0 | 0 | 5 | 11 |
-| all | 226 | 302 | 57 | 1 | 91 | 585 |
+| general | 0 | 13 | 0 | 0 | 5 | 13 |
+| all | 226 | 304 | 57 | 1 | 91 | 587 |
 
 ## graph
 
@@ -399,6 +399,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-82** `general` open, S: Documents at 768: focus mode's sidebar covers the editor text, the code dock wraps, the map side panel sits under a map action. From wrapzoom-docs THEME=dark VPS=5-9, L-world-class-871, 2026-11-30. Evidence: 768x1024: docs/md/focus-sidebar, 9 controls over cm-line text (outline links, backlink, #doc-attach-bookmark; #doc-back and #doc-title under #doc-sidebar-tabs text; outline count under a toolbar button); code/py .doc-dock wraps identity and actions to 2 rows (h94); wb/map/side/map a .wb-map-actions button over #wb-side-map-facts stat line. Decide drawer-over-text as intended or give the editor room.
 - [ ] **L-general-83** `general` open, S: Undo sweep: 7 note editor probes still unfound (covered toolbar and capture card). From undo.js note editor rerun 2026-11-30. Evidence: undodbg5: probed 25, 7 unfound after the Discard fix: Link (tabindex -1 toolbar button, click times out), Add pictures (capture-card-body textarea intercepts), Start a to-do list, Remove tag probe, Add tags, Favourite on Zephyr, Edit this entry; the only app-level action (Favourite) undoes and redoes
 - [ ] **L-general-84** `general` open, M: Phone menus: 11 findings at 390 dark (clipped labels, menus over their opener, a 34.5px row). From menus.js THEME=dark WIDTHS=390, L-world-class-402 cap rerun 2026-11-30. Evidence: 390 dark, 115 menus, 11 findings (1440 and 1024 dark: 0): #dash-more sheet clips 'Continue: Sweep note 5'; #entry-document-adder and #logs-more-menu cover their opener; #doc-dock-menu Vim keys row 34.5 not 44; #doc-preview diagram kind (9) and shape (10) menus 15px from opener, More for this diagram 11 rows ungrouped, Every block 'Group' heading at -26.6; #wb-topbar More board commands clips 4 labels on board and 3 on map; #tasks-ai-group Filing style listbox 264px for 106px content
+- [ ] **L-general-85** `general` open, M: Diagram menus at desktop: 14px gap from the opener, rows on two x, Escape loses the opener. From menus.js WIDTHS=1440,1024 light, cap rerun 2026-11-30. Evidence: 1440 light 145 menus 12 findings, 1024 light 142 menus 10: #doc-preview diagram menus sit 14-15px from their opener (kind, shape, direction, start from, every block); Start from and Shape: Box not lined up with the opener (menu 932-1132 vs 1124-1227); Shape: Box rows start on 2 x (Circle, Decision -3.6), Change this connector (4 rows +26.6), Every block (Group -26.6); Menu for Step Shape row 34.5 vs 32; Escape in Menu for Step and Change this connector leaves focus on button.ghost not the opener; #entry-document-adder covers its opener
+- [ ] **L-general-86** `general` open, S: Reminders: the due date and time pickers open nothing on click at 1440 (menus sweep). From menus.js WIDTHS=1440 light, 2026-11-30. Evidence: reminders #reminder-compose: select 'Due date: Mon, Nov 30' and 'Due time: 6:20 AM' report aria-expanded=false after a click, nothing opened; 1024 did not report it
 
 ## Owner calls
 
