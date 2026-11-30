@@ -145,7 +145,7 @@ def test_undoing_a_move_puts_back_who_filed_the_note(client):
     assert after["user_filed"] is False and after["category"] == prev["category"]
 
 
-def test_undoing_a_move_puts_back_who_filed_the_note(client):
+def test_undoing_a_move_puts_back_the_filing_state(client):
     """A move out of a words-filed category marks the note `done`; its Undo
     sends the old `filing_state` back with the old category, or the note stays
     marked as filed by hand (undo sweep 2026-11-30: "words" became "done")."""
@@ -163,4 +163,5 @@ def test_undoing_a_move_puts_back_who_filed_the_note(client):
     client.post("/categories/move", json={"entry_ids": [a], "category": prev["category"], "user_filed": prev["user_filed"], "filing_state": prev["filing_state"]})
     after = client.get(f"/entries/{a}").json()
     assert (after["category"], after["filing_state"]) == ("Inbox", "words")
-    assert client.post("/categories/move", json={"entry_ids": [a], "category": "X", "filing_state": "bogus"}).status_code == 422
+    bogus = client.post("/categories/move", json={"entry_ids": [a], "category": "X", "filing_state": "bogus"})
+    assert bogus.status_code == 422
