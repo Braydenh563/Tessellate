@@ -4482,3 +4482,26 @@ Moved from LEDGER (the hub: finish, or BACKLOG with two measured attempts). Run 
   brief forbids it. Run it when the owner names it again; the read-only
   deep-audit agents (`.claude/skills/deep-audit`) cover the same ground without
   Fable meanwhile (L-general-31).
+
+## Placed from IDEAS.md, 2026-11-30
+
+IDEAS.md was retired to HISTORY (L-general-32); these were its open items.
+Checked against the tree on 2026-11-30.
+
+- **A before-and-after comparison for every agent edit.** The confirm card
+  covers destructive and outside-text-triggered changes, and documents show a
+  per-change diff; chat edits to notes do not.
+- **The agent drives the interface, with a visible border and a cancel.** The
+  popup agent and the activity monitor exist; the monitor is fixed bottom-right
+  and the agent does not drive the screen.
+- **A research mode for web search** that plans several searches; `web_search`
+  and `read_url` exist with a SearXNG option.
+- **A dry run for the background librarian:** "here is the diff, apply or
+  discard" before an unattended edit; `taskhistory` already records each run.
+- **Unused uploads swept on a schedule.** `GET /media/orphans` (a dry run) and
+  its DELETE exist and run by hand; vectors and board cards are already swept
+  on the background pass.
+
+(Model choice by task complexity is BACKLOG "Dynamically switch models by task
+complexity". The sketch highlighter's 5% opacity is fixed: `sketch-pad.js:56`
+has alpha 0.4.)

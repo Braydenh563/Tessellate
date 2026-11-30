@@ -572,7 +572,7 @@ Tessellate/
 ├── start.sh · start.bat · start-desktop.sh · start-desktop.bat · uninstall.sh · uninstall.bat
 ├── requirements.txt · pyproject.toml · pytest.ini · alembic.ini
 ├── .env.example             # copy to .env to relocate data / set OLLAMA_URL
-└── README.md · LICENSE · CHANGELOG.md · CONTRIBUTING.md · SECURITY.md · IDEAS.md
+└── README.md · LICENSE · CHANGELOG.md · CONTRIBUTING.md · SECURITY.md
     CLAUDE.md (the operating manual for any session, human or model)
 ```
 
