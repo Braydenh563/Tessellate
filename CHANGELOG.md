@@ -23,7 +23,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Companion: the ten layouts a second at idle are traced to the lower-body morph's 100 ms tick, which runs on mains power by the Motion at rest setting; no change (L-general-61).
 - Licences: the misspelling table is confirmed as Wikipedia's list (4,048 entries) and kept in its own CC BY-SA 4.0 file, credited in THIRD_PARTY (L-general-25).
 - Health: the build stamp reads its start time through the app's clock seam, so the fixed-clock lint passes again.
-- Recordings: trimming a private recording reads it a frame at a time, with no plain copy written to the data folder's tmp (L-general-74).
 - Docs: IDEAS.md retired; its built entries are in HISTORY and its five open ones in BACKLOG (L-general-32).
 - Docs: the Fable whole-app review is parked in BACKLOG until the owner names it again (L-general-31).
 - Docs: ROADMAP.md's three old open-looking queues moved to HISTORY with a pointer, and the README describes ROADMAP as the direction and plan index (L-general-30).
