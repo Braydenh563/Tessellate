@@ -162,7 +162,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## general
 
 - [ ] **L-general-2** `general` partly, S: Harden CI supply chain: pin the remaining actions to a commit SHA and add an actionlint/zizmor workflow. From ANALYSIS.md:4348. Evidence: persist-credentials false is on every checkout and tested (test_workflow_action_pins.py, 2026-11-30). Write-scoped third-party actions are pinned; 30 first-party and read-only `uses:` lines still name a tag, and their SHAs need a lookup in other repositories, which this session's GitHub scope does not allow; no zizmor/actionlint workflow
-- [ ] **L-general-20** `general` open, M: Run the stable ui sweeps and deepflows.js in CI on every merge. From open-work sweep 2026-11-12, docs/ROADMAP.md:161. Evidence: deepflows.js is not called by scripts/gate.sh or by any workflow. The ui-sweeps run only through the local `gate.sh --sweeps`, never in CI. ARCHITECTURE.md:1799 also says "move the 20 stable sweeps in
+- [ ] **L-general-80** `general` open, L: Triage the 31 sweeps left out of the UI flows workflow. From L-general-20, gate.sh --sweeps 2026-11-30. Evidence: 31 sweeps failed one run on a loaded machine (two agents' browsers alongside), logs in .gate/sweep-NAME.log: fontmatrix touch wbgroupguides phonesidebar phonecapture graphphone wbphone libreadingfoot libreader docfallback dockeyboard wbtopbar spinners asktab mapperf slashicons uitrio noteobject maplayouts maptheme canvasconventions mapviewmenu companionperf companionsmooth companionmenu companionlife deskcpu perchall iconfloor companioninteract maplinkcue . Rerun each alone first; a pass alone joins SWEEPS in .github/workflows/ui-sweeps.yml, a fail is fixed at the cause or its sweep retired
 
 ## Owner calls
 
