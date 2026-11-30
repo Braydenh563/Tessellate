@@ -8,6 +8,7 @@ space-swap.js), and an `apiJson`-fed collection nobody listed fails here.
 from __future__ import annotations
 
 import json
+from tests._js_scope import unwrapped
 import re
 import shutil
 import subprocess
@@ -67,7 +68,7 @@ def test_an_undo_entry_remembers_its_space_and_runs_after_a_switch_back() -> Non
 
 
 def test_deleting_the_open_space_keeps_its_undo() -> None:
-    body = _code(_text("batch-space.js"))
+    body = _code(unwrapped(_text("batch-space.js")))
     assert "wasOpen ? null" not in body
     assert 'await setActiveSpace("default")' in body
 

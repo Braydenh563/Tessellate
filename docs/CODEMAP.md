@@ -2631,13 +2631,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `batchMoveToSpace` | frontend/js/batch-space.js:43 |
-| `batchSpaceRequest` | frontend/js/batch-space.js:13 |
-| `moveNotesToSpace` | frontend/js/batch-space.js:55 |
-| `pickSpaceDialog` | frontend/js/batch-space.js:21 |
-| `rmSpace` | frontend/js/batch-space.js:99 |
-| `spaceDeleteNeedsName` | frontend/js/batch-space.js:95 |
-| `spaceDeleteSubmit` | frontend/js/batch-space.js:153 |
+| `batchMoveToSpace` | frontend/js/batch-space.js:44 |
+| `batchSpaceRequest` | frontend/js/batch-space.js:14 |
+| `moveNotesToSpace` | frontend/js/batch-space.js:56 |
+| `pickSpaceDialog` | frontend/js/batch-space.js:22 |
+| `rmSpace` | frontend/js/batch-space.js:100 |
+| `spaceDeleteNeedsName` | frontend/js/batch-space.js:96 |
+| `spaceDeleteSubmit` | frontend/js/batch-space.js:154 |
 
 ### frontend/js/bg-art.js (44)
 

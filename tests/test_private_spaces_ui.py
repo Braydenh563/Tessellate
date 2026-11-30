@@ -60,7 +60,7 @@ def test_it_unlocks_with_the_password_or_pin_and_locks_on_close():
 
 def test_leaving_asks_keep_private_first():
     assert 'cancelLabel: "Keep it private"' in LAZY and 'confirmLabel: "Make it ordinary"' in LAZY
-    batch = (JS / "batch-space.js").read_text(encoding="utf-8")
+    batch = unwrapped((JS / "batch-space.js").read_text(encoding="utf-8"))
     assert 'privateSpaces("askKeep"' in batch and "keep_private: keepPrivate" in batch
 
 
@@ -110,7 +110,7 @@ def test_the_idle_lock_is_noticed_from_an_open_state():
 
 def test_deleting_a_locked_space_asks_for_the_password_and_sends_again():
     """L697: the 423 used to land as a bare message with no way to unlock."""
-    text = (JS / "batch-space.js").read_text(encoding="utf-8")
+    text = unwrapped((JS / "batch-space.js").read_text(encoding="utf-8"))
     start = text.index("async function spaceDeleteSubmit")
     body = text[start : text.index("\n}\n", start)]
     assert "answered.status === 423" in body
