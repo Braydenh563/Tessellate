@@ -133,7 +133,8 @@ TOP_LEVEL_LETS_CAP = 699
 #: entry-menu.js wrapped whole (L-world-class-921). Measured 6,017.
 #: image-layout.js wrapped whole (L-world-class-921). Measured 6,012.
 #: note-panels.js wrapped whole (L-world-class-921). Measured 6,007.
-GLOBAL_NAMES_CAP = 6007
+#: note-templates.js wrapped whole (L-world-class-921). Measured 6,002.
+GLOBAL_NAMES_CAP = 6002
 
 
 @functools.lru_cache(maxsize=None)

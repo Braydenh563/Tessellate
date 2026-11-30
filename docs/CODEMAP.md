@@ -7282,15 +7282,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `chooseNoteTemplate` | frontend/js/note-templates.js:95 |
-| `noteTemplateFill` | frontend/js/note-templates.js:56 |
-| `noteTemplateListKeys` | frontend/js/note-templates.js:153 |
-| `noteTemplateRows` | frontend/js/note-templates.js:90 |
-| `openNoteTemplateDialog` | frontend/js/note-templates.js:174 |
-| `placeTemplateCaret` | frontend/js/note-templates.js:220 |
-| `showNoteTemplatePreview` | frontend/js/note-templates.js:111 |
-| `templateCatalogue` | frontend/js/note-templates.js:22 |
-| `useNoteTemplate` | frontend/js/note-templates.js:123 |
+| `chooseNoteTemplate` | frontend/js/note-templates.js:96 |
+| `noteTemplateFill` | frontend/js/note-templates.js:57 |
+| `noteTemplateListKeys` | frontend/js/note-templates.js:154 |
+| `noteTemplateRows` | frontend/js/note-templates.js:91 |
+| `openNoteTemplateDialog` | frontend/js/note-templates.js:175 |
+| `placeTemplateCaret` | frontend/js/note-templates.js:221 |
+| `showNoteTemplatePreview` | frontend/js/note-templates.js:112 |
+| `templateCatalogue` | frontend/js/note-templates.js:23 |
+| `useNoteTemplate` | frontend/js/note-templates.js:124 |
 
 ### frontend/js/notes-lazy.js (11)
 
