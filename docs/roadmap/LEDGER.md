@@ -15,11 +15,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 17 | 0 | 0 | 0 | 17 |
+| ui-modernisation | 0 | 16 | 0 | 0 | 0 | 16 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 170 | 54 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 187 | 57 | 0 | 70 | 374 |
+| all | 130 | 186 | 57 | 0 | 70 | 373 |
 
 ## graph
 
@@ -52,7 +52,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-259** `ui-modernisation` open, S: 13a colour literals in 09-editor.css: 13 left. From L-ui-modernisation-227. Evidence: 09-editor.css 13 colour literals left in tests/test_style_scale.py COLOUR_LITERALS_LEFT; scroll-edge, glass cards, minimap labels; plain-view paper white/black on purpose; the token budget (417) is at its cap, so a new token must retire one
 - [ ] **L-ui-modernisation-260** `ui-modernisation` open, S: 13a colour literals in 06-timeline-dialogs.css: 7 left. From L-ui-modernisation-227. Evidence: 06-timeline-dialogs.css 7 colour literals left in tests/test_style_scale.py COLOUR_LITERALS_LEFT; code-block ink and plain-view white; the token budget (417) is at its cap, so a new token must retire one
 - [ ] **L-ui-modernisation-261** `ui-modernisation` open, S: 13a colour literals in 03-dashboard-widgets.css: 6 left. From L-ui-modernisation-227. Evidence: 03-dashboard-widgets.css 6 colour literals left in tests/test_style_scale.py COLOUR_LITERALS_LEFT; glass card and inner mixes per theme to 05; the token budget (417) is at its cap, so a new token must retire one
-- [ ] **L-ui-modernisation-263** `ui-modernisation` open, S: 13a layers: compress the board's local literals once overlapping pairs are measured. From L-ui-modernisation-230. Evidence: board literals 5,6,10,20,22 to 26,30 sit in #library-view-whiteboard's context; ten levels, and the calc window gives -2..4; needs which pairs overlap, measured, to merge levels
 
 ## timeline
 

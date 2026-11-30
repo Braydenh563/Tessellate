@@ -2718,7 +2718,7 @@
 }
 .whiteboard-floating-panel {
   position: absolute;
-  z-index: 10;
+  z-index: 2;
   display: flex;
   gap: var(--space-3);
   padding: var(--space-3);

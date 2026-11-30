@@ -979,8 +979,9 @@ def test_every_declared_token_is_read():
 #: stacking context's values (30 up to 1042) onto the `--layer-*` tokens in one
 #: order-preserving map, 105 down to 53. What is left is named below, and only the
 #: stage B2 raises (INBOX-tracked) and the board and graph's own layers remain, so
-#: the count may only fall.
-Z_LITERALS_LEFT = 48
+#: the count may only fall. 33 once the board's chrome compressed into -2..4
+#: (L-ui-modernisation-263: four levels, ties settled by document order).
+Z_LITERALS_LEFT = 33
 
 #: Layers that stay literal because they rank siblings inside one component's own
 #: stacking context (the board's chrome and objects are ranked by script with
@@ -994,24 +995,10 @@ LOCAL_LAYERS = {
     "02-chat-graph:.graph-node-menu=80": "graph card, own context: above its popups, and no root value sits between",
     "04-chat-dock-appearance:.doc-dock-menu-list=5": "inside the dock's own context",
     "06-timeline-dialogs:#wb-back-to-boards=20": "board chrome",
-    "06-timeline-dialogs:.whiteboard-floating-panel=10": "board chrome",
     "06-timeline-dialogs:.wb-shape-menu=20": "board chrome",
     "07-whiteboard-misc:.sidebar-collapse-toggle=20": "sidebar card, own context",
     "07-whiteboard-misc:.layout-sidebar-collapsed>.sidebar-collapsed:hover, .layout-=100": "sidebar card, own context",
-    "07-whiteboard-misc:.wb-map-focus=6": "board chrome",
-    "07-whiteboard-misc:.wb-map-legend=6": "board chrome",
-    "07-whiteboard-misc:.wb-map-empty=6": "board chrome",
-    "07-whiteboard-misc:.wb-map-templates=6": "board chrome",
-    "07-whiteboard-misc:.wb-gestures=5": "board chrome",
-    "07-whiteboard-misc:.wb-navigator=6": "board chrome",
-    "07-whiteboard-misc:.wb-search-bar=26": "board chrome",
-    "07-whiteboard-misc:.wb-topbar=20": "board chrome",
-    "07-whiteboard-misc:.wb-topbar:has([data-wb-menu-toggle][aria-expanded=\"true\"])=24": "board chrome",
     "07-whiteboard-misc:.wb-board-menu=30": "board chrome",
-    "07-whiteboard-misc:.wb-context=22": "board chrome",
-    "07-whiteboard-misc:.wb-map-strip=22": "board chrome",
-    "07-whiteboard-misc:.wb-map-radial=23": "board chrome",
-    "07-whiteboard-misc:.wb-sidebar=25": "board chrome",
     "library-lazy:.wb-resize-handle=5": "board objects, ranked by script",
     "library-lazy:.wb-rotate-handle=5": "board objects, ranked by script",
     "library-lazy:.wb-map-resize-grip=5": "board objects, ranked by script",
@@ -1020,7 +1007,6 @@ LOCAL_LAYERS = {
     "library-lazy:.wb-map-collapse=6": "board chrome",
     "library-lazy:.wb-map-count=5": "board chrome",
     "library-lazy:.wb-shape-label-editor=100000": "above every card: ranks against unbounded script integers",
-    "library-lazy:.wb-format=25": "board chrome",
 }
 
 #: Root-context layers above the B1 band (1045 up to 3100), which cannot fold in

@@ -1365,7 +1365,7 @@ the token block). A component writes `var(--layer-*)` or
 `calc(var(--layer-*) +/- 1|2)`, never a number above 2; an offset above 2 is a
 new base in the token block, and `tests/_layers.py` (`resolve_z`, `z_in`)
 turns a layer into its number for an order test. `toast` 70 and `lock` 80 are
-stage B2's, added in the commit that reads them. 53 literals above 2 are left,
+stage B2's, added in the commit that reads them. 33 literals above 2 are left (the board's chrome is four levels, 1 to raised + 2, ties settled by document order),
 each named in `LOCAL_LAYERS` (the board's chrome and objects, the graph card
 and the sidebar rank their own siblings inside one context, so a root token
 means nothing there) or `B2_PENDING` (the 1045 to 3100 band, one deliberate

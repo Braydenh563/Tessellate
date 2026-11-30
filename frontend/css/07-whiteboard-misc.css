@@ -4718,7 +4718,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
    surface as the overview and the gesture strip rather than a fourth one. */
 .wb-map-focus {
   position: absolute;
-  z-index: 6;
+  z-index: 2;
   /* **Below the top bar, not under it.** Measured the hard way: at
      `top: var(--space-4)` this bar rendered inside `#wb-topbar`'s box, and the
      sweep's click on its own + button was refused for four minutes with
@@ -4748,7 +4748,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 }
 .wb-map-legend {
   position: absolute;
-  z-index: 6;
+  z-index: 2;
   /* Clear of the tool row, which is what `.wb-gestures` does and for the
      reason recorded there: the row wraps to two or three lines on a narrow
      board, so a constant puts a panel straight back underneath it. */
@@ -4766,7 +4766,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
    canvas has nothing else on it, and this is the only thing to do next. */
 .wb-map-empty {
   position: absolute;
-  z-index: 6;
+  z-index: 2;
   top: 50%;
   /* Centred by an auto margin between two anchored edges, not by `left: 50%`
      and a translate: an absolutely positioned box with only `left` set gets
@@ -4791,7 +4791,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 }
 .wb-map-templates {
   position: absolute;
-  z-index: 6;
+  z-index: 2;
   /* Same clearance as the focus bar above, and for the same reason. The two
      never show at once: `wbSyncMapTemplates` withdraws the offer while focus
      is on. */
@@ -6475,7 +6475,7 @@ button.connection-row:is(:hover, :focus-visible) {
      step, always, whatever the row is doing. */
   bottom: calc(0.5rem + var(--wb-h-tools) + var(--space-4));
   transform: translateX(-50%);
-  z-index: 5;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -6784,7 +6784,7 @@ button.connection-row:is(:hover, :focus-visible) {
      panel is draggable and a popover chasing it off-screen is worse than one
      that stays where overviews are looked for. */
   right: 1rem;
-  z-index: 6;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -6830,7 +6830,7 @@ button.connection-row:is(:hover, :focus-visible) {
   transform: translateX(-50%);
   /* Over the Format panel's 25, measured with elementFromPoint: at 1000px the
      panel covered the bar's right 40px, at 700px 280px (the Replace row). */
-  z-index: 26;
+  z-index: calc(var(--layer-raised) + 2);
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -7033,7 +7033,7 @@ button.connection-row:is(:hover, :focus-visible) {
   top: 0.5rem;
   left: 0.5rem;
   right: 0.5rem;
-  z-index: 20;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -7051,16 +7051,18 @@ button.connection-row:is(:hover, :focus-visible) {
    of dropdown menus"). The menus are inside this bar, and the bar's blurred
    background makes it a stacking context of its own, so a menu's `z-index:
    30` only ranks it among the bar's own children: against the topic's bar
-   (`.wb-map-strip`) and the selection bar (`.wb-context`), both 22 and both
-   siblings of this one, the whole bar at 20 loses. Measured with
-   `elementFromPoint` over the View menu: the topic's bar answered 68 of 77
-   points. Lifting the bar only while one of its menus is open keeps the
-   rest of the time exactly as it was, so a topic selected under the top edge
-   still has its bar. 24 is above those two and the radial ring (23), and
-   under the panels that start at 25; there are no z-index tokens in this stylesheet,
-   every layer is a literal (see `.selection-bar`). */
+   (`.wb-map-strip`) and the selection bar (`.wb-context`), siblings of this
+   one and above it, the whole bar loses. Measured with `elementFromPoint`
+   over the View menu: the topic's bar answered 68 of 77 points. Lifting the
+   bar only while one of its menus is open keeps the rest of the time exactly
+   as it was, so a topic selected under the top edge still has its bar.
+   The board view is one stacking context with four levels
+   (L-ui-modernisation-263): 1 the top bar and navigator, 2 the panels, rails,
+   strip, selection bar and radial ring, raised + 1 this open bar and the side
+   panels, raised + 2 the search bar; equal levels are settled by document
+   order (the side panels come after this bar, so they still cover it). */
 .wb-topbar:has([data-wb-menu-toggle][aria-expanded="true"]) {
-  z-index: 24;
+  z-index: calc(var(--layer-raised) + 1);
 }
 .wb-topbar-left,
 .wb-topbar-right {
@@ -7337,7 +7339,7 @@ button.connection-row:is(:hover, :focus-visible) {
    a panel pinned to the right edge of the board. */
 .wb-context {
   position: absolute;
-  z-index: 22;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: var(--space-1);
@@ -8764,7 +8766,7 @@ input[type="file"] {
    inert and the strip is the single row it always was. */
 .wb-map-strip {
   position: absolute;
-  z-index: 22;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -9093,7 +9095,7 @@ input[type="file"] {
      fell to 3.07:1 on parchment. `--muted` would pass too, at 5.6 to 8.5:1,
      which is a heavier line than a boundary needs. */
   position: absolute;
-  z-index: 23;
+  z-index: 2;
   width: 0;
   height: 0;
   pointer-events: none;
@@ -13528,7 +13530,7 @@ summary,
   left: 0.5rem;
   top: calc(0.5rem + var(--wb-h-topbar) + var(--space-3));
   bottom: calc(var(--space-2) + var(--wb-h-tools) + var(--space-3));
-  z-index: 25;
+  z-index: calc(var(--layer-raised) + 1);
   display: flex;
   align-items: stretch;
   gap: var(--space-1);

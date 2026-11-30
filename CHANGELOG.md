@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Board chrome layers: the board's 15 chrome z-indexes (5 to 26) now sit in the -2..4 window as four levels (1, 2, raised + 1, raised + 2) with ties settled by document order; a hit-test grid of 41,296 points over board and map, menu open and closed, at 1440 and 390 is unchanged.
 - Board ghost topics: the branch picker's suggestions (`wbMapBranchPicker`) drew under the board view since the view became one stacking context (z 22 on `<body>` against the view's 29; the hit test at a ghost answered `wb-svg-layer`). They now mount in the view at the strip's level (2) and answer the hit test.
 - Layers (L-ui-modernisation-230, 232, 229): the whiteboard view is one stacking context (`z-index: calc(var(--layer-dock) - 2)`), so its chrome ranks inside it; the selectbar, notes dock and sub-tabs read `--layer-raised` + 1 and + 2; `Z_LITERALS_LEFT` 51 to 48. A pixel-owner grid (`elementsFromPoint`, 6,000+ points over board, notes, library and dashboard at 1440 and 390) is identical before and after.
 - Layers (L-ui-modernisation-231): a sheet opened from a dialog ties the lightbox at 54 and, appended later, draws over it (driven in the app); left as is, the tie is the right order.
