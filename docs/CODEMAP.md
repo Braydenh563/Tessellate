@@ -17764,10 +17764,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_filtered` | src/tessellate/ai/composer_empty.py:34 |
 | `_in_passing` | src/tessellate/ai/composer_empty.py:364 |
 | `_leads` | src/tessellate/ai/composer_empty.py:358 |
-| `_meets` | src/tessellate/ai/composer_empty.py:476 |
+| `_meets` | src/tessellate/ai/composer_empty.py:478 |
 | `_modifies` | src/tessellate/ai/composer_empty.py:417 |
 | `_named` | src/tessellate/ai/composer_empty.py:371 |
-| `_no_note_holds` | src/tessellate/ai/composer_empty.py:468 |
+| `_no_note_holds` | src/tessellate/ai/composer_empty.py:470 |
 | `_nothing` | src/tessellate/ai/composer_empty.py:243 |
 | `_nothing_parts` | src/tessellate/ai/composer_empty.py:281 |
 | `_nothing_planned` | src/tessellate/ai/composer_empty.py:203 |
@@ -17781,7 +17781,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `everyday_only` | src/tessellate/ai/composer_empty.py:424 |
 | `refusal` | src/tessellate/ai/composer_empty.py:301 |
 | `stray_match` | src/tessellate/ai/composer_empty.py:322 |
-| `stray_reply` | src/tessellate/ai/composer_empty.py:487 |
+| `stray_reply` | src/tessellate/ai/composer_empty.py:489 |
 | `window_said` | src/tessellate/ai/composer_empty.py:80 |
 
 ### src/tessellate/ai/composer_entity.py (3)
