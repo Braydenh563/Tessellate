@@ -1184,23 +1184,68 @@ def test_a_drop_shadow_is_an_elevation_token():
 #: the ambient canvas, the status-bar slots and the print reset went by
 #: specificity, 87 after the dead `.dock-native-hidden` rule (no markup or script
 #: ever applied the class) and the emblem mark's size (the script already draws
-#: it at the same 24px inline) went. The count is of declarations outside comments (`grep -c` reads
+#: it at the same 24px inline) went, then 13 outside IMPORTANT_ALLOWED (L-ui-modernisation-226: the legitimate switches and script-set overrides named by reason and count, the board's context-bar hide won by its two ids). The count is of declarations outside comments (`grep -c` reads
 #: the lines that explain them too, which is why it says 166). Most left are
 #: the motion switches overriding every element's own animation (02, 08,
 #: motion-still), the Appearance border-style and the `.hidden` utility they
 #: answer, the native selects kept out of flow whose id rules outrank a class,
 #: print, the companion's states and inline styles set by script; each goes by
 #: specificity, and the count only falls.
-IMPORTANT_LEFT = 87
+IMPORTANT_LEFT = 13
+
+#: `!important` that is the right tool, by name, each with its reason and the
+#: number of declarations it covers (L-ui-modernisation-226). The pattern is read
+#: against the chain of enclosing selectors of a declaration; an entry whose
+#: count moves, up or down, fails, so a pattern cannot widen or go stale unseen.
+#: Everything else is the residual IMPORTANT_LEFT counts, and that only falls.
+IMPORTANT_ALLOWED = [
+    ("motion switches", r"data-motion=|data-progress-motion|data-ui-motion|data-buddy-motion|theme-switching", 50,
+     "a motion switch has to beat every element's own animation and transition, whatever its specificity"),
+    ("atlas pause", r"data-atlas-lite|data-atlas-hidden|atl-off|atl-calm|atl-lit|#nm-buddy\.nmb-away|#nm-buddy\.nm-buddy-dragging", 7,
+     "the pause switches of the figure's loops (class and root flags) must beat the loops' own play-state and animation"),
+    ("print", r"printing-doc|printing-code|manual-print|^@media print", 9,
+     "print hides the app around the page and must beat every screen rule"),
+    ("hidden utility", r"^\.hidden$|^\[hidden\]$", 2,
+     "the utility that hides an element has to win over any display a component sets"),
+    ("glass off", r"data-glass=\"off\"", 2,
+     "the glass switch removes every blur, whatever the component asked for"),
+    ("perch inline style", r"nm-viewer-figure > #nm-buddy$", 3,
+     "overrides inline style avatars.js writes on #nm-buddy (:5321 style.transform, :11251 style.translate, "
+     ":4404 --nmb-scale), which is kept there for when it goes home"),
+    ("editor column widths", r"doc-layout:has", 1,
+     "overrides the inline grid-template-columns sheets-selects.js applySidebarWidth writes (:120, :124)"),
+]
+
+
+def _important_declarations():
+    """(file name, chain of enclosing selectors) for each `!important` outside comments."""
+    from tests._css_paths import CSS_FILES
+
+    found = []
+    for p in CSS_FILES:
+        s = re.sub(r"/\*.*?\*/", lambda m: " " * len(m.group(0)), p.read_text(encoding="utf-8"), flags=re.S)
+        for m in re.finditer(r"!important", s):
+            stack = []
+            for b in re.finditer(r"[{}]", s[: m.start()]):
+                if b.group() == "}":
+                    stack.pop()
+                else:
+                    j = max(s.rfind("}", 0, b.start()), s.rfind(";", 0, b.start()), s.rfind("{", 0, b.start()))
+                    stack.append(" ".join(s[j + 1 : b.start()].split()))
+            found.append((p.name, " | ".join(stack)))
+    return found
 
 
 def test_important_only_falls():
-    from tests._css_paths import CSS_FILES
-
-    total = sum(
-        re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S).count("!important") for p in CSS_FILES
+    found = _important_declarations()
+    for name, pattern, count, _reason in IMPORTANT_ALLOWED:
+        got = sum(1 for _f, chain in found if re.search(pattern, chain))
+        assert got == count, f"allowlist entry {name!r} covers {got} declarations, not {count}: name what it needs"
+    rest = [(f, c) for f, c in found if not any(re.search(p, c) for _n, p, _k, _r in IMPORTANT_ALLOWED)]
+    assert len(rest) <= IMPORTANT_LEFT, (
+        f"{len(rest)} !important outside the allowlist (ratchet {IMPORTANT_LEFT}): win by specificity instead\n  "
+        + "\n  ".join(f"{f}: {c[:100]}" for f, c in rest)
     )
-    assert total <= IMPORTANT_LEFT, f"{total} !important (ratchet {IMPORTANT_LEFT}): win by specificity instead"
 
 
 #: **The px escape, closed** (L-ui-modernisation-12; UI_MODERNISATION_PLAN
