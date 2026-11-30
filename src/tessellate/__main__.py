@@ -296,8 +296,6 @@ LAN_LOGGERS = ("tessellate.core.lanserve", "tessellate.core.lanlive", "tessellat
 
 
 def _lan_logs_to_terminal() -> None:
-    import logging
-
     for name in LAN_LOGGERS:
         logger = logging.getLogger(name)
         if not any(getattr(h, "_tessellate_lan", False) for h in logger.handlers):
