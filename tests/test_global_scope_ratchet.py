@@ -114,7 +114,8 @@ TOP_LEVEL_LETS_CAP = 699
 #: companion-travel.js wrapped whole (L-world-class-921). Measured 6,159.
 #: whiteboard-templates.js wrapped whole (L-world-class-921). Measured 6,148.
 #: router.js wrapped whole (L-world-class-921). Measured 6,138.
-GLOBAL_NAMES_CAP = 6138
+#: diag-report.js wrapped whole (L-world-class-921). Measured 6,128.
+GLOBAL_NAMES_CAP = 6128
 
 
 @functools.lru_cache(maxsize=None)

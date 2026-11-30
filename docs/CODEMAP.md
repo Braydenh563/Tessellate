@@ -3301,17 +3301,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `diagBuild` | frontend/js/diag-report.js:150 |
-| `diagCollect` | frontend/js/diag-report.js:165 |
-| `diagCopy` | frontend/js/diag-report.js:195 |
-| `diagDevice` | frontend/js/diag-report.js:159 |
-| `diagErrors` | frontend/js/diag-report.js:84 |
-| `diagGroupLag` | frontend/js/diag-report.js:43 |
-| `diagRange` | frontend/js/diag-report.js:34 |
-| `diagRedact` | frontend/js/diag-report.js:23 |
-| `diagSave` | frontend/js/diag-report.js:204 |
-| `diagSections` | frontend/js/diag-report.js:106 |
-| `diagTable` | frontend/js/diag-report.js:96 |
+| `diagBuild` | frontend/js/diag-report.js:151 |
+| `diagCollect` | frontend/js/diag-report.js:166 |
+| `diagCopy` | frontend/js/diag-report.js:196 |
+| `diagDevice` | frontend/js/diag-report.js:160 |
+| `diagErrors` | frontend/js/diag-report.js:85 |
+| `diagGroupLag` | frontend/js/diag-report.js:44 |
+| `diagRange` | frontend/js/diag-report.js:35 |
+| `diagRedact` | frontend/js/diag-report.js:24 |
+| `diagSave` | frontend/js/diag-report.js:205 |
+| `diagSections` | frontend/js/diag-report.js:107 |
+| `diagTable` | frontend/js/diag-report.js:97 |
 
 ### frontend/js/diagram-ai-kinds.js (7)
 
