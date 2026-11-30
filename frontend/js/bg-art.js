@@ -2886,5 +2886,8 @@
   });
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
+  // `__bgArtProbe` is a measurement hook (scratchpad/ui-sweeps/bgartcost.js, L-world-class-894): the sweep times the
+  // running loop's draw, which lives in this scope. Read-only, and nothing in the app sets the flag.
+  if (window.__bgArtProbe === true) Object.defineProperty(window, "__bgArtInstance", { get: () => bgArtInstance });
   Object.assign(window, { BG_ART_COST, bgArtHalt, bgArtPreview, bgArtRun, bgArtSeedStale, bgArtSeedText, bgArtSpeciesName, bgArtStrainCount, bgArtStrains, bgArtTier });
 })();
