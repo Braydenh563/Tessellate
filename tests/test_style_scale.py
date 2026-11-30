@@ -977,8 +977,9 @@ def test_no_new_literal_layer():
 #: (`--glass-shadow`) or `--shadow-lg`. Inset edges and spread-only rings are
 #: not elevation and are not counted. 19 when Brief 57 measured, 7 after the
 #: 13a shadow pass (the hairline and accent-glow tokens), 6 when the lightbox took
-#: --shadow-lg (L-ui-modernisation-27); may only fall.
-DROP_SHADOWS_LEFT = 6
+#: --shadow-lg (L-ui-modernisation-27), 4 when the two scroll edges read the
+#: whole shadow from `--scroll-edge`; may only fall.
+DROP_SHADOWS_LEFT = 4
 _SHADOW_LEN = r"(?:-?\d*\.?\d+(?:px|rem|em)?|var\(--[\w-]+\)|calc\((?:[^()]|\([^()]*\))*\))"
 
 

@@ -215,16 +215,18 @@
    around a whole surface, and what this needs is a one-sided fall-off from
    the bar into the content. Its light value is the border ink at a tenth;
    its dark value is real black, because on a dark page a translucent grey
-   lightens what it covers and the effect inverts into a glow. */
+   lightens what it covers and the effect inverts into a glow. The token is
+   the whole shadow, its 16px fall-off with the colour, so the two strips
+   read one value (L-ui-modernisation-27: a hand-written drop each before). */
 :root {
-  --scroll-edge: rgba(31, 36, 48, 0.10);
+  --scroll-edge: 0 var(--space-2) var(--space-6) calc(-1 * var(--space-3)) rgba(31, 36, 48, 0.10);
 }
 :root[data-mode="dark"] {
-  --scroll-edge: rgba(0, 0, 0, 0.38);
+  --scroll-edge: 0 var(--space-2) var(--space-6) calc(-1 * var(--space-3)) rgba(0, 0, 0, 0.38);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --scroll-edge: rgba(0, 0, 0, 0.38);
+    --scroll-edge: 0 var(--space-2) var(--space-6) calc(-1 * var(--space-3)) rgba(0, 0, 0, 0.38);
   }
 }
 /* --- Phase 10, INBOX 101: concentric corners -----------------------------
@@ -262,13 +264,13 @@
    and `box-shadow` replaces rather than adds. */
 header#top-bar[data-scrolled="1"],
 .dock[data-scrolled="1"] {
-  box-shadow: 0 var(--space-2) var(--space-6) calc(-1 * var(--space-3)) var(--scroll-edge);
+  box-shadow: var(--scroll-edge);
 }
 .notes-subtabs[data-scrolled="1"],
 .library-subtabs[data-scrolled="1"] {
   box-shadow:
     inset 0 -1px 0 var(--ghost-btn-border),
-    0 var(--space-2) var(--space-6) calc(-1 * var(--space-3)) var(--scroll-edge);
+    var(--scroll-edge);
 }
 /* The edge appears at once: a shadow's size is never animated (the motion
    pass, 2026-10-05; `tests/test_cheap_animations.py`). */
