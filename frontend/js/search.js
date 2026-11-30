@@ -125,6 +125,9 @@ function finderActions(query) {
       //: content hits at all, so the ordering only matters in the case where
       //: content exists and should win.
       score: 0.5,
+      //: The place the words name in full goes above content (L-ui-modernisation-32):
+      //: "graph" is Go to Graph before a note called Graph theory.
+      place: Boolean(command.place),
       written: "",
       run: command.run,
     };
@@ -247,7 +250,7 @@ async function finderSearch(append = false) {
 function finderSorted() {
   const rows = [...finderHits];
   const sort = document.getElementById("finder-sort")?.value || "best";
-  if (sort === "best" || sort === "category") return rows.sort((a, b) => (b.score || 0) - (a.score || 0));
+  if (sort === "best" || sort === "category") return rows.sort((a, b) => Number(Boolean(b.place)) - Number(Boolean(a.place)) || (b.score || 0) - (a.score || 0));
   const dir = sort === "newest" ? -1 : 1;
   return rows.sort((a, b) => {
     //: An action has no date, and an undated row sorted as the empty string
@@ -500,14 +503,17 @@ function finderRender() {
   //: the category it is filed in, anything else under its kind, in the order of
   //: each group's best row, which is the order `finderSorted` left them in.
   const byCategory = sortMode === "category";
-  const groupOf = (hit) => (byCategory && hit.kind === "note" ? `c:${hit.category || "Uncategorised"}` : `k:${hit.kind}`);
+  const groupOf = (hit) => (hit.place ? "k:place" : byCategory && hit.kind === "note" ? `c:${hit.category || "Uncategorised"}` : `k:${hit.kind}`);
   const grouped = (sortMode === "best" && kinds.length > 1) || (byCategory && new Set(rows.map(groupOf)).size > 1);
   if (grouped && !byCategory) {
     //: By kind in the chips' own order, and within a kind by the score the
     //: sort already put them in. A stable sort is what keeps that second
     //: half true without sorting twice.
     const rank = Object.fromEntries(FINDER_KINDS.map((k, i) => [k.key, i]));
-    rows = [...rows].sort((a, b) => (rank[a.kind] ?? 99) - (rank[b.kind] ?? 99));
+    //: The place the words name in full leads, under its own heading, and the
+    //: other actions keep their place after content (L-ui-modernisation-32).
+    const at = (hit) => (hit.place ? -1 : rank[hit.kind] ?? 99);
+    rows = [...rows].sort((a, b) => at(a) - at(b));
   } else if (grouped) {
     const first = new Map();
     rows.forEach((hit) => first.has(groupOf(hit)) || first.set(groupOf(hit), first.size));
@@ -525,7 +531,7 @@ function finderRender() {
       //: nouns ("3 notes"), and printed alone they read as lowercase labels
       //: once the uppercase transform went (the owner: "all lowercase and
       //: hard to see"). The group's size beside it, muted.
-      const word = byCategory && hit.kind === "note" ? hit.category || "Uncategorised" : kind ? (many === 1 ? kind.one : kind.many) : hit.kind;
+      const word = hit.place ? "Go to" : byCategory && hit.kind === "note" ? hit.category || "Uncategorised" : kind ? (many === 1 ? kind.one : kind.many) : hit.kind;
       const label = document.createElement("span");
       label.textContent = word.charAt(0).toUpperCase() + word.slice(1);
       const count = document.createElement("span");
