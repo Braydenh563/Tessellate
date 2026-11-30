@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12459, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
+Counts: frontend functions 9317, frontend ids 2898, CSS sections 532, backend routes 785, backend modules 12461, test files 3386, tests 25525, plan headings 697, app scripts 35, boot scripts 44, script files 448.
 
 ## Frontend functions (9317)
 
@@ -15729,12 +15729,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{bookmark_id}/icon` | GET | `bookmark_icon` | src/tessellate/api/routes_bookmarks.py:253 |
 | `/{bookmark_id}/refresh` | POST | `refresh_bookmark` | src/tessellate/api/routes_bookmarks.py:231 |
 | `/{bookmark_id}/text` | GET | `bookmark_text` | src/tessellate/api/routes_bookmarks.py:283 |
-| `/{category_id}` | DELETE | `delete_category` | src/tessellate/api/routes_categories.py:328 |
-| `/{category_id}` | PUT | `rename_category` | src/tessellate/api/routes_categories.py:317 |
-| `/{category_id}/colour` | PUT | `set_category_colour` | src/tessellate/api/routes_categories.py:306 |
+| `/{category_id}` | DELETE | `delete_category` | src/tessellate/api/routes_categories.py:336 |
+| `/{category_id}` | PUT | `rename_category` | src/tessellate/api/routes_categories.py:325 |
+| `/{category_id}/colour` | PUT | `set_category_colour` | src/tessellate/api/routes_categories.py:314 |
 | `/{category_id}/merge` | POST | `merge_category` | src/tessellate/api/routes_categories.py:166 |
 | `/{category_id}/split` | POST | `split_category` | src/tessellate/api/routes_categories.py:180 |
-| `/{category_id}/split/propose` | POST | `propose_split` | src/tessellate/api/routes_categories.py:260 |
+| `/{category_id}/split/propose` | POST | `propose_split` | src/tessellate/api/routes_categories.py:268 |
 | `/{conversation_id}` | DELETE | `delete_conversation` | src/tessellate/api/routes_conversations.py:1265 |
 | `/{conversation_id}` | GET | `get_conversation` | src/tessellate/api/routes_conversations.py:748 |
 | `/{conversation_id}` | PUT | `rename_conversation` | src/tessellate/api/routes_conversations.py:1236 |
@@ -15859,7 +15859,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12459)
+## Backend modules (12461)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -24703,7 +24703,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `start` | src/tessellate/api/routes_captions.py:106 |
 | `stop` | src/tessellate/api/routes_captions.py:150 |
 
-### src/tessellate/api/routes_categories.py (19)
+### src/tessellate/api/routes_categories.py (21)
 
 | Name | File:line |
 |---|---|
@@ -24713,18 +24713,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `MoveBody` | src/tessellate/api/routes_categories.py:91 |
 | `RenameBody` | src/tessellate/api/routes_categories.py:43 |
 | `SplitBody` | src/tessellate/api/routes_categories.py:98 |
-| `_ai_groups` | src/tessellate/api/routes_categories.py:211 |
+| `_ai_groups` | src/tessellate/api/routes_categories.py:236 |
 | `_existing_category` | src/tessellate/api/routes_categories.py:103 |
 | `_move` | src/tessellate/api/routes_categories.py:125 |
 | `_same_space` | src/tessellate/api/routes_categories.py:110 |
+| `_split_json` | src/tessellate/api/routes_categories.py:211 |
+| `_valid_groups` | src/tessellate/api/routes_categories.py:220 |
 | `create_category` | src/tessellate/api/routes_categories.py:149 |
-| `delete_category` | src/tessellate/api/routes_categories.py:329 |
+| `delete_category` | src/tessellate/api/routes_categories.py:337 |
 | `list_categories` | src/tessellate/api/routes_categories.py:137 |
 | `merge_category` | src/tessellate/api/routes_categories.py:167 |
 | `move_notes` | src/tessellate/api/routes_categories.py:159 |
-| `propose_split` | src/tessellate/api/routes_categories.py:261 |
-| `rename_category` | src/tessellate/api/routes_categories.py:318 |
-| `set_category_colour` | src/tessellate/api/routes_categories.py:307 |
+| `propose_split` | src/tessellate/api/routes_categories.py:269 |
+| `rename_category` | src/tessellate/api/routes_categories.py:326 |
+| `set_category_colour` | src/tessellate/api/routes_categories.py:315 |
 | `split_category` | src/tessellate/api/routes_categories.py:181 |
 
 ### src/tessellate/api/routes_chat.py (3)

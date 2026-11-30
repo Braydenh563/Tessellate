@@ -208,6 +208,31 @@ SPLIT_MAX_NOTES = 60
 logger = logging.getLogger("tessellate.categories")
 
 
+def _split_json(text: str) -> object:
+    """The JSON object in a model reply, or None when there is none or it does not parse."""
+    found = re.search(r"\{.*\}", text or "", re.S)
+    try:
+        return json.loads(found.group(0)) if found else None
+    except ValueError:
+        return None
+
+
+def _valid_groups(groups: list, valid: set[int]) -> list[dict]:
+    """Only real note ids, each note in one group, two notes at least, a trimmed name."""
+    used: set[int] = set()
+    out = []
+    for group in groups:
+        if not isinstance(group, dict):
+            continue
+        name = " ".join(str(group.get("name") or "").split())[:100]
+        ids = [int(i) for i in group.get("notes") or [] if isinstance(i, (int, str)) and str(i).isdigit()]
+        ids = [i for i in dict.fromkeys(ids) if i in valid and i not in used]
+        if name and len(ids) >= SPLIT_MIN_GROUP:
+            used.update(ids)
+            out.append({"name": name, "entry_ids": ids})
+    return out
+
+
 def _ai_groups(source, entries: list) -> list[dict] | None:
     """The utility model's split, or None when it is off or answers nonsense.
 
@@ -234,27 +259,10 @@ def _ai_groups(source, entries: list) -> list[dict] | None:
     except Exception:  # noqa: BLE001  # any model failure falls back to tags
         logger.warning("the AI split proposal failed", exc_info=True)
         return None
-    text = reply.get("content", "") if isinstance(reply, dict) else ""
-    found = re.search(r"\{.*\}", text or "", re.S)
-    try:
-        raw = json.loads(found.group(0)) if found else None
-    except ValueError:
-        raw = None
+    raw = _split_json(reply.get("content", "") if isinstance(reply, dict) else "")
     if not isinstance(raw, dict) or not isinstance(raw.get("groups"), list):
         return None
-    valid = {e.id for e in shown}
-    used: set[int] = set()
-    groups = []
-    for group in raw["groups"]:
-        if not isinstance(group, dict):
-            continue
-        name = " ".join(str(group.get("name") or "").split())[:100]
-        ids = [int(i) for i in group.get("notes") or [] if isinstance(i, (int, str)) and str(i).isdigit()]
-        ids = [i for i in dict.fromkeys(ids) if i in valid and i not in used]
-        if name and len(ids) >= SPLIT_MIN_GROUP:
-            used.update(ids)
-            groups.append({"name": name, "entry_ids": ids})
-    return groups or None
+    return _valid_groups(raw["groups"], {e.id for e in shown}) or None
 
 
 @router.post("/{category_id}/split/propose")
