@@ -5,6 +5,8 @@ The server half runs through the API; the pure writers and readers run in node a
 
 from __future__ import annotations
 
+from tests._help_text import help_more_text
+
 import json
 import shutil
 import subprocess
@@ -392,5 +394,5 @@ def test_the_grid_size_says_it_is_always_in_pixels():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     row = html[html.index('id="wb-bo-grid-size"') - 120 : html.index('id="wb-bo-grid-size"') + 400]
     assert "Grid size (px)" in row and "always in pixels whatever the units" in row
-    guide = (ROOT / "src" / "tessellate" / "ai" / "help_topics_more.py").read_text(encoding="utf-8")
+    guide = help_more_text()
     assert "Grid size (4 to 200 pixels whatever the units" in guide

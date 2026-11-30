@@ -117,7 +117,7 @@
  "src/tessellate/ai/help_chat.py": 1388,
  "src/tessellate/ai/help_topics_core.py": 2103,
  "src/tessellate/ai/help_topics_core_tail.py": 1983,
- "src/tessellate/ai/help_topics_more.py": 3260,
+ "src/tessellate/ai/help_topics_more.py": 1850,
  "src/tessellate/ai/help_topics_more_mid.py": 1412,
  "src/tessellate/ai/janitor.py": 1059,
  "src/tessellate/ai/lexical_filing.py": 1393,

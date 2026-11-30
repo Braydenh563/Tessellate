@@ -4,6 +4,8 @@ prefs.js turns it into `clockOptions()` and `clockOptions.formatter()`, and ever
 frontend time formatter takes one of them. The lint is the second test: a new
 `toLocaleTimeString`, `timeStyle` or `hour:` that skips them fails here."""
 
+
+from tests._help_text import help_more_text
 import re
 from pathlib import Path
 
@@ -57,5 +59,5 @@ def test_settings_has_the_choice_and_the_guide_names_it():
     assert '{ key: "time_format", id: "pref-time-format" }' in JS["settings-rows.js"]
     assert 'setPreference("time_format"' in JS["settings-controls.js"]
     assert 'prefsCache.time_format' in JS["settings-prefs.js"]
-    topics = (ROOT / "src/tessellate/ai/help_topics_more.py").read_text(encoding="utf-8")
+    topics = help_more_text()
     assert "12 or 24 hour" in topics
