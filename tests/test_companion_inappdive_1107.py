@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 from tests._js_scope import unwrapped
 from tests._css_paths import css08_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = css08_text()
@@ -32,7 +33,7 @@ def test_the_peek_handle_is_the_head_it_draws() -> None:
 
 
 def test_a_bar_or_hang_that_changes_tab_looks_again_for_a_clear_perch() -> None:
-    av = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+    av = frontend_text("avatars.js")
     changed = av[av.index("function nameMarkBuddyTabChanged") :]
     changed = changed[: changed.index("\n}\n")]
     bar = changed[changed.index('(nmb.perch === "bar" || nmb.perch === "hang")') :]
@@ -50,9 +51,9 @@ def _body(text: str, head: str) -> str:
 
 def test_a_bare_companion_tells_a_new_person_how_to_use_it() -> None:
     # The face had a title only while a prop was on; the how-to was in aria-label alone.
-    props = _body(unwrapped((JS / "avatars.js").read_text(encoding="utf-8")), "function nameMarkBuddyNameProps")
+    props = _body(frontend_text("avatars.js"), "function nameMarkBuddyNameProps")
     assert 'else face.title = face.getAttribute("aria-label");' in props
-    assert "drag to move" in unwrapped((JS / "avatars.js").read_text(encoding="utf-8"))
+    assert "drag to move" in frontend_text("avatars.js")
 
 
 def test_the_menu_has_a_quieter_row_that_the_settings_select_agrees_with() -> None:

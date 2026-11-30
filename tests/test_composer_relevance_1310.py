@@ -18,6 +18,7 @@ from tessellate.entry import manager
 from tests._app_js import with_pieces
 from tests import _js_scope
 from tests._framed_path import framed_path  # noqa: F401
+from tests._app_js import frontend_text
 
 pytestmark = pytest.mark.usefixtures("framed_path")
 
@@ -171,10 +172,7 @@ def test_the_records_card_draws_the_reason_on_the_why_this_result_line():
     final; boot JS sits at its cap. Measured with Playwright at 1440 and 390,
     light and dark (scratchpad why1310.js): every card's line inside it,
     none clipped."""
-    from pathlib import Path
-
-    js = Path(__file__).resolve().parents[1] / "frontend" / "js"
-    kit = _js_scope.unwrapped((js / "reply-kit.js").read_text(encoding="utf-8"))
+    kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
     assert "if (opts.match_info) replyRecordCards($(\"raw-results\"), null, opts.match_info);" in kit
     body = kit.split("function replyRecordCards(", 1)[1].split("\n}\n", 1)[0]
     #: INBOX 1735 moved the intent: the reason is one plain secondary line

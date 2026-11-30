@@ -20,9 +20,10 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 LIFE = unwrapped((ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8"))
 MOTION = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))
 TRAVEL = (ROOT / "frontend" / "css" / "companion-travel-lazy.css").read_text(encoding="utf-8")

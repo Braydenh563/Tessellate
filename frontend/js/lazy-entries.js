@@ -167,7 +167,7 @@ Object.assign(LAZY_MODULES, {
   //: The dashboard's Loose ends, While you were away and day digest widgets.
   dashLazy: ["/css/dash-orphans-lazy.css", "/css/dash-night-lazy.css", "/js/dash-orphans.js", "/js/dash-night.js", "/js/dash-day.js"],
   //: What the app draws into a reply beside its words (reply-kit.js's header).
-  replyKit: ["/css/key-grid-lazy.css", "/css/reply-kit-lazy.css", "/js/citation-peek.js", "/js/documents-math.js", "/js/reply-kit.js"],
+  replyKit: ["/css/key-grid-lazy.css", "/css/reply-kit-lazy.css", "/js/citation-peek.js", "/js/documents-math.js", "/js/reply-kit.js", "/js/reply-calc-tex.js", "/js/reply-calc-panes.js"],
   //: The phone bar's More sheet (phone-more.js's header; INBOX 1314).
   phoneMore: ["/js/phone-more.js"],
   //: The generative background's styles and runtime (bg-art.js, 20 KB gzipped):
@@ -188,7 +188,7 @@ Object.assign(LAZY_MODULES, {
   //: The model badge's spec panel, editing an answer, a note's Explain row, the extract preview's Save, dictation, the phone ⋯ sheet (gesture-kit.js's header).
   gestureKit: ["/js/gesture-kit.js"],
   //: One chat turn (chat-turn.js): `sendChatMessage` awaits it; the chat box's focus warms it.
-  chatTurn: ["/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/chat-turn.js"],
+  chatTurn: ["/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/chat-turn.js", "/js/chat-turn-stream.js", "/js/chat-turn-after.js", "/js/chat-turn-agent.js"],
   //: A note card's ... menu rows (entry-menu.js): the first press awaits it, a pointer over a card warms it.
   entryMenu: ["/js/entry-menu.js"],
   //: The Boards & maps gallery on its own (boards-gallery.js; INBOX 1772): it paints before the board code has run.
@@ -226,7 +226,7 @@ Object.assign(LAZY_MODULES, {
   //: The failed-load state (load-failed.js's header).
   loadFailed: ["/js/load-failed.js"],
   //: The generated faces, the companion and Atlas (see "The characters" below).
-  characters: ["/css/characters-lazy.css", "/js/avatars.js", "/js/atlas.js", "/js/atlas-geo.js", "/js/atlas-looks.js", "/js/atlas-parts.js", "/js/atlas-body.js", "/js/characters-ready.js"],
+  characters: ["/css/characters-lazy.css", "/js/avatars.js", "/js/avatars-mark.js", "/js/avatars-draw.js", "/js/avatars-draw-body.js", "/js/avatars-draw-face.js", "/js/avatars-draw-held.js", "/js/avatars-lines.js", "/js/avatars-acts.js", "/js/avatars-state.js", "/js/avatars-world.js", "/js/avatars-shape.js", "/js/avatars-spots.js", "/js/avatars-ride.js", "/js/avatars-follow.js", "/js/avatars-travel.js", "/js/avatars-go.js", "/js/avatars-place.js", "/js/avatars-views.js", "/js/avatars-act.js", "/js/avatars-mind.js", "/js/avatars-work.js", "/js/avatars-notice.js", "/js/avatars-build.js", "/js/avatars-sync.js", "/js/atlas.js", "/js/atlas-geo.js", "/js/atlas-looks.js", "/js/atlas-parts.js", "/js/atlas-body.js", "/js/characters-ready.js"],
   //: What a person does to the companion on purpose: the Settings controls, Show or
   //: hide, Call back, the Look repaint (companion-settings.js's header; audit AI23).
   companionSettings: ["/js/companion-settings.js"],

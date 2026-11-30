@@ -1168,7 +1168,6 @@ def extract_and_store(upload_id: int, image_path: Path, queued_at: int | None = 
             return
     except Exception:  # noqa: BLE001  # no backend reachable: Tesseract is the reader
         logger.debug("extract_and_store: no backend reachable: Tesseract is the reader", exc_info=True)
-        pass
     text = extract_text(image_path)
     if not text:
         return

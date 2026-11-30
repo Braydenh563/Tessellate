@@ -27,7 +27,7 @@ ASK = with_pieces("capture-ask.js")
 ATTACH = with_pieces("chat-attach.js")
 #: The turn's own code (chat-attach.js and chat-turn.js), without answer-kit.js,
 #: which holds the client that legitimately says `phase("writing")`.
-ATTACH_OWN = (JS / "chat-attach.js").read_text(encoding="utf-8") + (JS / "chat-turn.js").read_text(encoding="utf-8")
+ATTACH_OWN = (JS / "chat-attach.js").read_text(encoding="utf-8") + frontend_text("chat-turn.js")
 KIT = frontend_text("answer-kit.js")
 PALETTE = (JS / "palette.js").read_text(encoding="utf-8")
 HELP = (JS / "help-chat.js").read_text(encoding="utf-8")

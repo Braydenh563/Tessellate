@@ -17,9 +17,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from tests._css_paths import css08_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-APP = (ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+APP = frontend_text("avatars.js")
 
 
 def _numbers(d: str) -> list[tuple[float, float]]:

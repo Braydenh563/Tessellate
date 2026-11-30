@@ -42,7 +42,7 @@ def _node(script: str) -> dict:
 
 
 def test_the_embed_card_counts_the_servers_words_not_the_previews():
-    card = _block(_text("reply-kit.js"), "function replyNoteCard(")
+    card = _block(frontend_text("reply-kit.js"), "function replyNoteCard(")
     assert "entry?.word_count ?? (content ? wordCount(plainText(content)) : 0)" in card
 
 
@@ -68,7 +68,7 @@ const from = {{ closest: () => ({{ querySelector: () => marker }}) }};
 
 
 def test_an_evidence_card_and_the_reveal_open_the_card_to_find_a_passage_past_the_preview():
-    answer = _text("answer-kit.js")
+    answer = frontend_text("answer-kit.js")
     assert "if (entry?.content_truncated) fullEntry(g.note_id).then(" in answer
     reveal = _block(_text("reveal-targets.js"), "async function markNotePassage(")
     assert "await body.fillWhole?.()" in reveal

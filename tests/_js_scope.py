@@ -168,7 +168,25 @@ def _unwrapped(source: str) -> str:
         body = _without_kit(body)
     if _SC_LINE in source:
         body = _without_sc_kit(body)
-    return "\n".join([*lines[:first], *body, *lines[last + 1 :]])
+    return _without_avatar_kit("\n".join([*lines[:first], *body, *lines[last + 1 :]]))
+
+
+#: The character files share one `window.AvatarKit` (L-world-class-914). Unwrapped, they read as the one closure they were
+#: carved from: the kit's plumbing lines go, `window.AvatarKit.st`'s entries become the `let`s they were, and `K.name` and
+#: `kst.name` are `name` again, so a test that slices a function or runs the joined files in a vm checks the same code.
+_AVATAR_KIT_LINES = re.compile(r"^(?:const K = window\.AvatarKit;|const kst = K\.st;|const \{[^}]*\} = K;|Object\.assign\(K, \{[^}]*\}\);)$", re.M)
+_AVATAR_KIT_STATE = re.compile(r"^window\.AvatarKit = \{\n  st: \{\n(.*?)\n  \},\n\};$", re.M | re.S)
+
+
+def _without_avatar_kit(text: str) -> str:
+    if "const K = window.AvatarKit;" not in text:
+        return text
+    text = _AVATAR_KIT_STATE.sub(
+        lambda m: "\n".join(re.sub(r"^\s+([\w$]+): (.*),$", r"let \1 = \2;", row) for row in m.group(1).split("\n")),
+        text,
+    )
+    text = _AVATAR_KIT_LINES.sub("", text)
+    return re.sub(r"\b(?:K|kst)\.(?=[A-Za-z_$])", "", text)
 
 
 #: The graph canvas is one kit shared by `graph-canvas*.js` (L-world-class-914): a sibling reaches

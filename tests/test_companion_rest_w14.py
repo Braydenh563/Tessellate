@@ -20,11 +20,12 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 LIFE = unwrapped((JS / "atlas-life.js").read_text(encoding="utf-8"))
-AVATARS = (JS / "avatars.js").read_text(encoding="utf-8")
+AVATARS = frontend_text("avatars.js")
 MICRO = unwrapped((JS / "atlas-micro.js").read_text(encoding="utf-8"))
 ATLAS = (JS / "atlas.js").read_text(encoding="utf-8")
 MOTION = (JS / "atlas-motion.js").read_text(encoding="utf-8")

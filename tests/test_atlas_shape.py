@@ -11,7 +11,7 @@ import re
 import os
 import tempfile
 from pathlib import Path
-from tests._app_js import with_pieces
+from tests._app_js import with_pieces, frontend_text
 from tests._js_scope import unwrapped
 from tests._css_paths import css08_text
 
@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 #: rig) and atlas-life.js (the living tail and the rings' loops), read as one.
 ATLAS = "\n".join([with_pieces("atlas.js")] + [unwrapped((ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")) for name in ("atlas-motion.js", "atlas-life.js")])
 CSS = css08_text()
-AVATARS = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AVATARS = frontend_text("avatars.js")
 #: The large view's visit and home moved to companion-menu.js (boot budget).
 MENU = unwrapped((ROOT / "frontend" / "js" / "companion-menu.js").read_text(encoding="utf-8"))
 

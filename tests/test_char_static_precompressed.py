@@ -60,7 +60,8 @@ def test_a_non_file_response_is_untouched(static):
 def test_a_gzip_client_gets_the_gzip_bytes_with_vary(static):
     response, out = _run(static, "a.css")
     assert out is not response and out.headers["content-encoding"] == "gzip" and out.headers["vary"] == "Accept-Encoding"
-    assert gzip.decompress(out.body) == (static[0] / "a.css").open("rb").read()
+    with (static[0] / "a.css").open("rb") as plain:
+        assert gzip.decompress(out.body) == plain.read()
     assert out.media_type.startswith("text/css")
 
 

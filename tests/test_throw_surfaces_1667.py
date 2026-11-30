@@ -9,14 +9,13 @@ spots were identical."""
 from __future__ import annotations
 
 from pathlib import Path
-from tests._js_scope import unwrapped
 from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
 
 def app_js_text() -> str:
-    return unwrapped((JS / "avatars.js").read_text(encoding="utf-8")) + frontend_text("phone-shell.js")
+    return frontend_text("avatars.js") + frontend_text("phone-shell.js")
 
 
 READS = ("getBoundingClientRect", "getComputedStyle", "offsetWidth", "offsetHeight", "scrollHeight", "elementFromPoint", "getClientRects")

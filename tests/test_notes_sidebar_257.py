@@ -9,6 +9,7 @@ Reads source text because the render debt is a DOM timing fact of the sidebar sc
 import re
 from pathlib import Path
 from tests._js_scope import canvas_text
+from tests._app_js import frontend_text
 
 
 
@@ -35,13 +36,13 @@ def test_notes_peek_outranks_the_notes_rail_rules():
 
 
 def test_peek_width_is_the_fitted_open_width():
-    js = (_ROOT / "frontend" / "js" / "sheets-selects.js").read_text(encoding="utf-8")
+    js = frontend_text("sheets-selects.js")
     body = js[js.index("function applySidebarWidth("):js.index("\n}\n", js.index("function applySidebarWidth("))]
     assert 'setProperty("--saved-width", fitted)' in body
 
 
 def test_notes_sidebar_is_wired_when_its_surface_is_built():
-    js = (_ROOT / "frontend" / "js" / "sheets-selects.js").read_text(encoding="utf-8")
+    js = frontend_text("sheets-selects.js")
     assert re.search(r'for \(const name of \[[^\]]*"notes"[^\]]*\]\) onSurface\(name, wire\)', js)
 
 

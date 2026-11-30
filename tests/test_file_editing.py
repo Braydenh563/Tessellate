@@ -22,6 +22,7 @@ from pathlib import Path
 
 from tessellate.core import docview
 from tests._app_js import app_js_text
+from tests._app_js import frontend_text
 
 
 def _viewed(path: Path):
@@ -220,9 +221,7 @@ def test_the_app_may_frame_blobs_and_itself_but_nothing_else():
 
 
 def _editor_js() -> str:
-    return (Path(__file__).resolve().parents[1] / "frontend" / "js" / "lightbox-view.js").read_text(
-        encoding="utf-8"
-    )
+    return frontend_text("lightbox-view.js")
 
 
 def test_the_highlighter_builds_nodes_and_never_markup():
@@ -233,6 +232,7 @@ def test_the_highlighter_builds_nodes_and_never_markup():
     global was set, and the text rendered verbatim."""
     editor = _editor_js()
     body = editor[editor.index("function highlightCodeInto(") :]
+    body = body[: body.index("\n}\n")]  # the siblings follow it in the joined text
     assert "innerHTML" not in body, (
         "spans are built with textContent, an innerHTML here is the bug"
     )
@@ -283,7 +283,7 @@ def test_export_names_the_file_after_what_the_text_is():
     the viewer is showing, which for a scanned PDF is the only readable form
     of it the app has. `report.pdf` exports as `report.md` or `report.txt`
     depending on `kind`, never as something claiming to still be a PDF."""
-    app = app_js_text()
-    body = app[app.index("const exportTextBtn = actionBtn(") :][:900]
+    app = frontend_text("lightbox-view.js")
+    body = app[app.index("lb.exportTextBtn = lb.actionBtn(") :][:900]
     assert 'kind === "markdown" ? "md" : "txt"' in body
     assert "replace(" in body, "the source file's own extension is stripped first"

@@ -48,7 +48,7 @@ def test_the_chip_row_has_its_own_rules_and_no_hairline_box():
 
 # --- slice 2: Around this note ----------------------------------------------------------
 
-KIT = _js_scope.unwrapped((JS / "reply-kit.js").read_text(encoding="utf-8"))
+KIT = _js_scope.unwrapped(frontend_text("reply-kit.js"))
 
 
 def test_an_ask_card_gains_around_this_note_and_chat_cards_do_not():

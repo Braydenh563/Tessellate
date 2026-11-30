@@ -137,7 +137,7 @@ def test_the_after_answer_work_waits_for_the_answer_frame():
     chat = _js("chat.js")
     assert "CLIP_LIMITS.afterAnswer = (fn) =>" in chat
     assert "requestIdleCallback" in chat[chat.index("CLIP_LIMITS.afterAnswer"):][:300]
-    turn = _js("chat-turn.js")
+    turn = frontend_text("chat-turn.js")
     start = turn.index("CLIP_LIMITS.afterAnswer(() => {")
     block = turn[start : turn.index("\n  });\n", start)]
     for call in ("loadRecentQuestions();", "loadMostUsed();", "offerFollowups(bubble, question, answerRaw,", "offerReminder(bubble, question);"):

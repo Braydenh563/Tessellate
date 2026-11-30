@@ -266,7 +266,7 @@ def test_the_notes_chrome_says_less():
         assert f'"{kind}"' in status.split("const QUIET_TASK_KINDS", 1)[1].split("]);", 1)[0], kind
     assert "if (!QUIET_TASK_KINDS.has(task.kind)) openPanelForRun(run);" in _read("status-tasks.js")  # moved (L-world-class-571)
     # The sidebar fold is remembered and its peek icon is a pin.
-    sheets = _read("sheets-selects.js")
+    sheets = frontend_text("sheets-selects.js")
     assert "sidebarCollapsed:${aside.id}" in sheets and "ph-push-pin icon-peek" in sheets
     css = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
     #: C43 moved the scroller: the list no longer scrolls inside the sidebar's

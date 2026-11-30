@@ -8,6 +8,7 @@ from datetime import datetime
 from tessellate.core.database import Reminder
 from tessellate.entry import manager
 from tests._clock import pin_clock
+from tests._app_js import frontend_text
 
 NOW = datetime(2026, 11, 1, 9, 0)
 
@@ -43,7 +44,7 @@ def test_a_private_note_is_never_read_and_an_empty_notebook_says_nothing(client,
 def test_the_page_says_a_remark_once_through_a_lazy_file_and_a_switch():
     from tests.test_ui_recipes import ROOT
 
-    boot = (ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+    boot = frontend_text("avatars.js")
     lazy = (ROOT / "frontend" / "js" / "companion-remark.js").read_text(encoding="utf-8")
     entries = (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
     # Boot carries a stand-in, not the code: the file is fetched on the first ask.

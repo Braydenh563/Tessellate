@@ -4,7 +4,6 @@ The server parks the hand-over event under a consent id like any other waiting c
 
 from __future__ import annotations
 
-from pathlib import Path
 
 from tests._app_js import frontend_text
 
@@ -57,7 +56,7 @@ def test_a_consented_hand_over_is_not_parked_again():
 
 
 def test_the_page_marks_the_handoff_card_open_and_starts_on_a_typed_yes():
-    text = Path("frontend/js/chat-turn.js").read_text(encoding="utf-8")
+    text = frontend_text("chat-turn.js")
     block = text[text.index("if (t.handoff) {"):][:2600]
     assert "consented" in block and "ask_label" in block, block
     kit = frontend_text("answer-kit.js")

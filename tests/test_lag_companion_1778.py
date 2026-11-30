@@ -17,6 +17,7 @@ import re
 from pathlib import Path
 from tests._js_scope import unwrapped
 from tests._css_paths import css08_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -64,7 +65,7 @@ def test_the_companion_css_reads_the_marker_attribute() -> None:
 
 
 def test_the_marker_is_set_and_cleared_where_the_figure_is_mounted() -> None:
-    js = (JS / "avatars.js").read_text(encoding="utf-8")
+    js = frontend_text("avatars.js")
     start = js.index("char.prepend(characterFor(seed).figure());")
     block = js[start : start + 700]
     assert 'char.querySelector(".atl-figure-box")?.dataset.atlasLook' in block
@@ -96,6 +97,6 @@ def test_a_placement_spends_at_most_a_hundred_milliseconds_and_180_hit_tests() -
     window's bar in every run; with these numbers the same pages settle on the same perch in a median 148 ms (max 186),
     the Library 119 to 75 ms, the Graph 52 to 36 ms. The retry at the smaller size keeps half of it.
     """
-    js = (JS / "avatars.js").read_text(encoding="utf-8")
+    js = frontend_text("avatars.js")
     assert "budget: { ms: 100, hits: 180, fitMs: 50, fitHits: 80," in js
     assert "ms: 250, hits: 360" not in js

@@ -12,6 +12,7 @@ import pytest
 
 from tessellate.core import desk_companion as dc
 from tests.test_desk_companion import FakeWebview, FakeWindow, prefs  # noqa: F401
+from tests._app_js import frontend_text
 
 
 class FakeRunner:
@@ -682,10 +683,9 @@ def test_the_menu_sizes_are_the_apps_three_steps_and_set_the_figure_and_the_page
 
 
 def test_the_size_script_and_look_script_use_the_names_the_page_really_has():
-    from pathlib import Path
     import re
 
-    js = (Path(dc.__file__).resolve().parents[3] / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+    js = frontend_text("avatars.js")
     setter = re.search(r"function nameMarkBuddySetSize\((\w+), (\w+) = true\)", js)
     assert setter and "nameMarkBuddySetSize(v,true)" in dc.SIZE_SCRIPT and "%s" in dc.SIZE_SCRIPT
     assert "function nameMarkBuddyScaleSaved()" in js and "nameMarkBuddyScaleSaved()" in dc.LOOK_SCRIPT
