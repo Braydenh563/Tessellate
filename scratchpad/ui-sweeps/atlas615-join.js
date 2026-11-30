@@ -154,7 +154,7 @@ const { boot } = require('./lib.js');
           const v = window.__join();
           out.push(v);
           // TRACE=1: the frame, its rows and the buddy's classes for any step near the bar.
-          if (window.__trace && v > 0.45) window.__trace.push([Math.round(performance.now() - t0), v, JSON.stringify(window.__lastRows), buddy.className.replace(/nm-buddy\S*|\s+/g, ' ').trim()]);
+          if (window.__trace && v > 0.45) window.__trace.push([Math.round(performance.now() - t0), v, JSON.stringify(window.__lastRows), buddy.className.replace(/nm-buddy\S*|\s+/g, ' ').trim(), document.getAnimations().filter((x) => buddy.contains(x.effect?.target) && x.currentTime < 900).map((x) => `${(x.effect.target.getAttribute('class') || '').split(' ')[0]}:${x.animationName || x.transitionProperty}@${Math.round(x.currentTime)}`).join(' ')]);
         }
         buddy.classList.remove('nmb-walking');
         buddy.dataset.pose = 'stand';
