@@ -23,6 +23,10 @@ each gap was fixed with a test in `tests/test_apg_comparison_p12.py`.
 - Tooltip: the app's tooltips are `title` text (1,137 on the page) plus one `role="tooltip"`; a longer help is a popover, as DESIGN says. No gap.
 - Toast (status.js): `#toast-box` is a polite region and a toast never takes the focus; an error toast was polite too, where Radix's foreground toast and the app's other failures (load-failed.js) are alerts. Fixed 2026-11-13: an error toast takes `role="alert"` (L440).
 
+## Moved from the plans, 2026-11-30 (UI plan, !important)
+
+- **Built, L-ui-modernisation-226:** `IMPORTANT_ALLOWED` names every legitimate `!important` with its reason, the ratchet is 0 outside it (was 87), and `#library-view-whiteboard.wb-hide-context #wb-context` won by specificity. Kept after measuring: `.ocr-in-menu` (one probe changed), the folded OCR dock rule (synthetic only), the companion rig.
+
 ## Moved from the plans, 2026-11-29 (UI plan, Settings delegation)
 
 - **Built, L-ui-modernisation-206 step 1 (perfset-1108):** model cards attach no listeners (their buttons are plain, one `click` on `#settings-models` runs a card's action, and the ⋯ is a stub that builds its `kebabMenu` on first press), and the 19 folds share one capture `toggle` and one `click` on the dialog. The fold '?' opening its fold, which the per-fold listeners never did (menus.js's document capture stops every '?' press first), now works through a `window` capture listener. Settings open at 4x CPU, 4 fresh boots, load 2 to 4: click handler median 96 ms before, 106 after (noise; the cards are built on the Models pane, not at open). Step 2 (L-ui-modernisation-218) not done: settings-controls.js runs 539 `$("id")` lookups at load, so a per-pane surface would be built whole by the wiring; L-ui-modernisation-218.

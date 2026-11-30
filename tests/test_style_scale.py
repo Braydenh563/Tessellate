@@ -1065,14 +1065,14 @@ def test_a_drop_shadow_is_an_elevation_token():
 #: the ambient canvas, the status-bar slots and the print reset went by
 #: specificity, 87 after the dead `.dock-native-hidden` rule (no markup or script
 #: ever applied the class) and the emblem mark's size (the script already draws
-#: it at the same 24px inline) went. The count is of declarations outside comments (`grep -c` reads
+#: it at the same 24px inline) went, then 0 outside IMPORTANT_ALLOWED (L-ui-modernisation-226: 80 named by reason, the board's context-bar hide won by its two ids, the rest named after a measured check). The count is of declarations outside comments (`grep -c` reads
 #: the lines that explain them too, which is why it says 166). Most left are
 #: the motion switches overriding every element's own animation (02, 08,
 #: motion-still), the Appearance border-style and the `.hidden` utility they
 #: answer, the native selects kept out of flow whose id rules outrank a class,
 #: print, the companion's states and inline styles set by script; each goes by
 #: specificity, and the count only falls.
-IMPORTANT_LEFT = 7
+IMPORTANT_LEFT = 0
 
 #: `!important` that is the right tool, by name, each with its reason (L-ui-
 #: modernisation-226). The pattern is read against the chain of enclosing
@@ -1097,6 +1097,12 @@ IMPORTANT_ALLOWED = [
      "an out-of-flow native select must never have a size; id rules for the visible control would give it one"),
     ("script-set inline", r"nm-viewer-figure > #nm-buddy$|doc-layout:has",
      "overrides a style the script writes inline (the perch's place and the editor's column widths)"),
+    ("companion rig", r"nm-atlas \.nm-eyes|atl-rigged|atl-arm-probe",
+     "an animation beats every normal declaration, so the eyes' translate, the rigged arms' keyframes and the "
+     "probe's transition can only be answered by another important"),
+    ("ocr folded controls", r"ocr-dock \.is-folded|ocr-in-menu",
+     "measured: without it an icon-only danger button in the foot computes display flex (1 of 3 probes changed); "
+     "the folded dock rule was identical on synthetic markup only, so it stays"),
 ]
 
 

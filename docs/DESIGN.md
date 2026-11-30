@@ -1381,7 +1381,9 @@ They only fall. Lint:
 171 at the design review, 128 when Brief 57 measured: most are the motion
 switches overriding every element's own animation, print, and the
 companion's states. Each goes by specificity; none is added. Lint:
-`test_important_only_falls` (`IMPORTANT_LEFT`).
+`test_important_only_falls` (`IMPORTANT_LEFT`, now 0). A legitimate one is named
+in `IMPORTANT_ALLOWED` (tests/test_style_scale.py) with its reason; a new one
+must either win by specificity or be named there, and a stale entry fails.
 
 ## Density, hover and WCAG 2.2: the ten rules taken (Phase 12, 2026-10-10)
 

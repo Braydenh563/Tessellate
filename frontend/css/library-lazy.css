@@ -6851,7 +6851,7 @@ button.outline-twist {
    selected. The class name follows the surface; the stored key does not, so
    a person who turned the drawer off keeps that answer. */
 #library-view-whiteboard.wb-hide-context #wb-context {
-  display: none !important;
+  display: none;
 }
 
 /* View, Connection arrows and Connection points (`whiteboard-hints.js`): off hides the drawing,
