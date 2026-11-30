@@ -48,7 +48,7 @@ async function snapshot(page, withStorage) {
     const H = { 'X-Auth-Token': localStorage.getItem('token') || '' };
     const get = async (p) => { try { return await (await fetch(base + p, { headers: H })).json(); } catch (e) { return null; } };
     const out = {};
-    for (const p of ['/entries?limit=500', '/documents', '/reminders', '/bookmarks', '/whiteboard/boards', '/tags', '/categories', '/skills', '/preferences', '/entities', '/chat/tools', '/learned/switches', '/models/sampling', '/websearch/providers', '/models/utility-model', '/conversations']) out[p] = await get(p);
+    for (const p of ['/entries?limit=500', '/documents', '/reminders', '/bookmarks', '/whiteboard/boards', '/tags', '/categories', '/skills', '/preferences', '/entities', '/chat/tools', '/learned/switches', '/models/sampling', '/websearch/providers', '/conversations']) out[p] = await get(p);
     const docs = out['/documents'] || [];
     for (const d of docs.slice(0, 6)) out['/documents/' + d.id] = await get('/documents/' + d.id);
     for (const b of (out['/whiteboard/boards'] || []).filter((b) => /^Probe/.test(b.title || ''))) out['/whiteboard/?board_id=' + b.id] = await get('/whiteboard/?board_id=' + b.id);
@@ -59,6 +59,7 @@ async function snapshot(page, withStorage) {
   for (const k of Object.keys(raw)) parts[k] = crypto.createHash('sha1').update(JSON.stringify(canon(raw[k]))).digest('hex').slice(0, 8);
   const snap = new String(crypto.createHash('sha1').update(JSON.stringify(parts)).digest('hex'));
   snap.parts = parts;
+  snap.raw = raw;
   return snap;
 }
 // Which lists moved between two snapshots, for the report: a probe that moves
@@ -73,14 +74,14 @@ async function closeMenus(page) {
 async function clearStacks(page) {
   await page.evaluate(() => {
     try { undoStack.length = 0; redoStack.length = 0; } catch (e) {}
-    try { wbUndoStack = []; wbRedoStack = []; wbUpdateUndoRedoButtons(); } catch (e) {}
+    try { wbStacks.undo = []; wbStacks.redo = []; wbUpdateUndoRedoButtons(); } catch (e) {}
   });
 }
 async function stackState(page) {
   return page.evaluate(() => {
     let a = 0, w = 0;
     try { a = undoStack.length; } catch (e) {}
-    try { w = wbUndoStack.length; } catch (e) {}
+    try { w = wbStacks.undo.length; } catch (e) {}
     const bar = document.getElementById('status-undo');
     const toastUndo = [...document.querySelectorAll('.toast button, #toast button, .toast-action')].some((b) => /undo/i.test(b.textContent));
     return { app: a, board: w, bar: !!bar && !bar.disabled, toastUndo };
@@ -263,10 +264,14 @@ async function probe(page, surface, ctl, storage) {
   needSeed = true;
   const row = { label: ctl.label, via: ctl.via, dlg, ...st, undone: String(s2) === String(s0), redone: null, moved: [...new Set(moved(s0, s1))].join(',') };
   if (!row.undone) row.left = [...new Set(moved(s0, s2))].join(',');
+  //: DEBUG: the first fields that differ, so a NOT UNDONE row says what stayed.
+  if (!row.undone && process.env.DEBUG) for (const k of Object.keys(s0.raw)) { const a = JSON.stringify(canon(s0.raw[k])), b = JSON.stringify(canon(s2.raw[k])); if (a === b) continue; let i = 0; while (i < a.length && a[i] === b[i]) i++; console.log('    left', k, a.length, b.length, a.slice(Math.max(0, i - 60), i + 140), '\n     now', b.slice(Math.max(0, i - 60), i + 140)); }
   if (row.undone) {
     await page.keyboard.press('Control+Shift+z');
     await page.waitForTimeout(WAIT);
-    row.redone = String(await snapshot(page, storage)) === String(s1);
+    const s3 = await snapshot(page, storage);
+    row.redone = String(s3) === String(s1);
+    if (!row.redone && process.env.DEBUG) for (const k of Object.keys(s1.raw)) { const a = JSON.stringify(canon(s1.raw[k])), b = JSON.stringify(canon(s3.raw[k])); if (a === b) continue; let i = 0; while (i < a.length && a[i] === b[i]) i++; console.log('    redo', k, a.length, b.length, a.slice(Math.max(0, i - 60), i + 140), '\n     now', b.slice(Math.max(0, i - 60), i + 140)); }
   }
   return row;
 }
@@ -352,10 +357,14 @@ async function touchSetting(page, key) {
             const st = await stackState(page); const s1 = await snapshot(page, true);
             if (String(s1) === String(s0)) r = { label: ctl.label, status: 'nochange' };
             else {
-              await page.keyboard.press('Control+z'); await page.waitForTimeout(WAIT);
+              //: Behind the Settings modal Ctrl+Z is a pause, not a step (settings-wiring.js
+              //: `behindModal`); a setting's door is its toast's Undo, so that is what is pressed.
+              const viaToast = st.toastUndo && await page.evaluate(() => { const b = [...document.querySelectorAll('.toast button, #toast button, .toast-action')].find((x) => /undo/i.test(x.textContent)); if (b) b.click(); return !!b; });
+              if (!viaToast) await page.keyboard.press('Control+z');
+              await page.waitForTimeout(WAIT);
               const s2 = await snapshot(page, true);
               r = { label: ctl.label, ...st, undone: String(s2) === String(s0), redone: null };
-              if (r.undone) { await page.keyboard.press('Control+Shift+z'); await page.waitForTimeout(WAIT); r.redone = String(await snapshot(page, true)) === String(s1); }
+              if (r.undone && !viaToast) { await page.keyboard.press('Control+Shift+z'); await page.waitForTimeout(WAIT); r.redone = String(await snapshot(page, true)) === String(s1); }
             }
           }
         } else r = await probe(page, surface, ctl, false);

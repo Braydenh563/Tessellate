@@ -1604,6 +1604,17 @@ function wbBuildMapNode(el, d) {
         event.preventDefault();
         this.blur();
         if (id) wbMapAddSibling(id, { above: event.shiftKey && !event.ctrlKey && !event.metaKey });
+      } else if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "z") {
+        //: **Ctrl+Z on a topic just added, nothing typed, takes the topic away**
+        //: (undo sweep 2026-11-30: the field had no history, so the press did
+        //: nothing and the add could only be undone after Escape). Typed text
+        //: keeps the browser's own undo.
+        const live = (wbState.objects || []).find((o) => o.id === id);
+        if (live?._fresh && wbEditedText(this).replace(/\s+$/, "") === live.data.content) {
+          event.preventDefault();
+          this.blur();
+          wbUndo();
+        }
       }
     });
     text.on("pointerdown", function (event) {

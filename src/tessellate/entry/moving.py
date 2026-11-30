@@ -15,18 +15,23 @@ from tessellate.core.database import Attachment, Entry, EntryLink, NoteScore, Re
 from tessellate.entry import manager
 
 
-def to_category(session: Session, entries: list, name: str, user_filed: bool | None = None) -> list[dict]:
+def to_category(
+    session: Session, entries: list, name: str, user_filed: bool | None = None, filing_state: str | None = None
+) -> list[dict]:
     """Move notes into a category by name (made if new). Returns each moved
-    note's old category and whether a person had filed it, which is what an
-    Undo sends back."""
+    note's old category, whether a person had filed it and who filed it
+    (`filing_state`: a move out of a filed category marks it `done`), which is
+    what an Undo sends back."""
     previous = []
     for entry in entries:
         before = manager.category_name_for(session, entry)
         if before != name:
-            previous.append({"id": entry.id, "category": before, "user_filed": bool(entry.user_filed)})
+            previous.append({"id": entry.id, "category": before, "user_filed": bool(entry.user_filed), "filing_state": entry.filing_state})
             manager.update_entry(session, entry, category_name=name)
         if user_filed is not None:
             entry.user_filed = user_filed
+        if filing_state is not None:
+            entry.filing_state = filing_state
     session.commit()
     return previous
 

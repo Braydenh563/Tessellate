@@ -28,7 +28,8 @@ const SURFACES = {
   graph: { root: '#tab-graph', go: "switchTab('graph')", scan: '#graph-pane-canvas' },
   timeline: { root: '#tab-timeline', go: "switchTab('timeline')" },
   reminders: { root: '#tab-reminders', go: "switchTab('reminders')" },
-  board: { root: '#library-view-whiteboard', go: 'openWhiteboardBoard(41)' },
+  //: The notebook's first board, not a fixed id (41 existed only in the notebook this was written against).
+  board: { root: '#library-view-whiteboard', go: "(async () => { const b = await apiJson('/whiteboard/boards'); const l = Array.isArray(b) ? b : (b.boards || []); const x = l.find((z) => z.type !== 'map') || l[0]; if (x) await openWhiteboardBoard(x.id); })()" },
   documents: { root: '#tab-documents', go: "(async () => { switchTab('documents'); const d = await apiJson('/documents'); const l = Array.isArray(d) ? d : (d.documents || []); if (l[0]) await openDocument(l[0].id); })()" },
   settings: { root: '#settings-modal', go: null, sections: true },
 };

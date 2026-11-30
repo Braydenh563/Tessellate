@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 112 | 3 | 0 | 17 | 211 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 130 | 171 | 54 | 1 | 69 | 355 |
+| world-class | 130 | 172 | 54 | 1 | 69 | 356 |
 | general | 0 | 2 | 0 | 0 | 5 | 2 |
-| all | 226 | 285 | 57 | 1 | 91 | 568 |
+| all | 226 | 286 | 57 | 1 | 91 | 569 |
 
 ## graph
 
@@ -377,6 +377,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-873** `world-class` open, S: Feminine Atlas: the torso and lower body step 0.8 to 1.14px apart at the join (atlas615-join). From L-world-class-401 sweep run, atlas615-join.js. Evidence: LOOKS=feminine at 1280x800, 2.2x, fresh notebook, MAX 1: idle 0.81, sit .74, float .81, hang .77, lie .84, walk .95, happy .76, sad .76, think .84, startled 1.14 (FAIL); masculine 0.31 to 0.66 passes. STATIC=1 (animations paused) already reads 0.81 (rows y54: torso 26.02..35.98, lower 26.39..35.77), so it is a rest offset of her lower fill against the torso taper at the join, not motion; the 2026-10-05 fix (0c7b64b, HISTORY INBOX 615/619) recorded 0.57 worst. Next: bisect the Atlas L744 commits (dabf80b8, 640638df, 5bb58e46, 80c8364e, a9f10f79, a5ba5d31) with LOOKS=feminine STATIC=1, then a failing assertion in tests/test_atlas_shape.py beside test_the_lower_body_moves_with_the_torso_and_turns_about_the_join.
 - [ ] **L-world-class-771** `world-class` open, M: Atlas costs 9 frames a second at 4x in native style and paint, not script. From UI_MODERNISATION_PLAN 1657, 4x profile 2026-11-29. Evidence: Atlas out and walking at 4x: page draws 22.9 fps (31.9 with no buddy, 60 at 1x), 88 percent of an 8 s CPU profile is (program) native style, layout and paint; every Atlas JS function together is under 3 percent. Reproduce: 1280 wide, prefs avatar-buddy atlas, CDP Profiler at 4x (scratchpad prof.js pattern)
 - [ ] **L-world-class-875** `world-class` open, S: Settings flow: the Echo cancellation switch does not go back in CI (deepflows shard 7, 390 dark). From closing-general, deepflows SHARD=7 settings @390 dark (CI 8e795ea9). Evidence: General Echo cancellation reads false after put-back; stored micEcho 0; CI write log shows micNoise=1 then micGain=1 with no micEcho=1 between. Only writer is meetings.js micControlsInto change handler (media.js reads). Not reproduced locally in 3 runs under 4 CPU hogs. 2dd78f7c logs put-back presses and a full 'stuck, in full' info line; read the next red, fix with a pinning test.
+- [ ] **L-world-class-772** `world-class` open, S: Overlay runner test: wait for the pressed state timed out once on CI (3.11 leg 1). From CI 2026-11-29, #285 head 3dc6ee1d. Evidence: Tests 3.11 leg 1, job 141432313299: tests/test_overlay_runner.py::test_a_drop_in_mid_air_falls_with_ticks_to_the_floor failed at the assert wait_for(lambda: r.engine.state == 'pressed') (2 s wait, line 289): 'assert False where False = wait_for(...)'. Passed on 3.13 for the same head; the branch had no overlay diff. Not reproduced: 30 runs alone and 32 runs of the file in four parallel loops under gate load, all green (Pillow installed for it; without PIL the file skips). Suspect a CPU-starved 2 s message wait when a worker still holds another test's runner threads (same cause as the learning_large_l133 process_time fix); if it recurs, time the wait on thread_time or raise the wait only with a measured cause
 
 ## general
 
