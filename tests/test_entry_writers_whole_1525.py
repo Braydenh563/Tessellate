@@ -49,7 +49,7 @@ ALLOWED = {
     "capture-ask.js:saveEntry": _NEW,
     "capture-ask.js:saveEntryAsDraft": _NEW,
     "chat-edit.js:chatTooLong": _NEW,
-    "editor.js:offerToCreateWikiTarget": _NEW,
+    "editor-inline-ai.js:offerToCreateWikiTarget": _NEW,
     "graph-canvas.js:gcWriteUnresolved": _NEW,
     "graph.js:saveGraphNewNote": _NEW,
     "library-ocr-edit.js:<top>": _NEW,

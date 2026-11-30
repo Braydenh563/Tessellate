@@ -304,7 +304,7 @@ def test_block_uses_ignores_its_own_text_and_an_untitled_document(client) -> Non
 def test_a_block_is_copied_as_an_embed_and_pasted_by_the_slash_menu() -> None:
     js = frontend_text("documents.js")
     piece = (ROOT / "frontend" / "js" / "documents-blockref.js").read_text(encoding="utf-8")
-    editor = (ROOT / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     # One id, written once into the block; the embed is the same reference with a bang, kept for the paste in another document.
     assert 'const reference = `${synced ? "!" : ""}[[${title}#^${made.id}]]`' in piece
     assert 'prefs.set("doc-synced-clip", reference)' in piece and 'prefs.get("doc-synced-clip", "")' in piece

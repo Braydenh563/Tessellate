@@ -223,7 +223,7 @@ def test_a_slash_row_hands_the_calculator_the_box_it_was_typed_in():
     from pathlib import Path
 
     js = Path(__file__).resolve().parents[1] / "frontend" / "js"
-    editor = (js / "editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     assert 'run: (t) => tool.open(t) });' in editor
     panes = (js / "settings-panes.js").read_text(encoding="utf-8")
     assert "open: (t) => ensureModule(\"appPalette\").then(() => popupToolMaths({ target: t || null }))," in panes

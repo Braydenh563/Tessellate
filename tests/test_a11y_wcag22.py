@@ -411,7 +411,7 @@ def test_a_worded_menu_draws_its_groups_and_the_document_adder_declares_them():
 # `aria-activedescendant` sat on the list, which is never focused, so a screen
 # reader heard nothing when the menu opened or the highlight moved.
 def test_the_slash_menu_is_announced_through_the_box_that_has_the_focus():
-    editor = _js("editor.js")
+    editor = frontend_text("editor.js")
     assert "function editorLinkBox(" in editor
     opener = editor[editor.index("function editorOpenMenu(") :][:900]
     assert "editorLinkBox(textarea, true)" in opener

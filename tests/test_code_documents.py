@@ -827,7 +827,7 @@ def test_the_dashboard_question_line_shows_the_plain_words():
 
 # Row 1119: the "/" menu's Flowchart inserts a starter the Live view draws.
 def test_the_flowchart_starter_is_one_the_live_view_can_draw(tmp_path):
-    editor = (JS / "editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     row = re.search(r'add\(\{ id: "flowchart".*?run: \(t\) => editorBlock\(t, "```mermaid\\n(.*?)\\n```"', editor)
     assert row, "the Flowchart row has moved"
     docs = documents_text()
@@ -919,7 +919,7 @@ def test_a_documents_slash_templates_are_the_gallerys_writing_and_planning_set()
     and the rest. A document's group now comes from DOC_TEMPLATES, code
     templates left out (they make their own document type), and the note
     built-ins give way there; the person's own templates still come first."""
-    editor = (Path(__file__).resolve().parents[1] / "frontend/js/editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     start = editor.index("function editorCommands(context)")
     body = editor[start : editor.index("\n}\n", start)]
     assert 'context === "document" && typeof DOC_TEMPLATES !== "undefined" ? [] : builtin' in body

@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import documents_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -52,7 +53,7 @@ def test_sort_without_a_direction_is_ascending_and_the_limit_is_capped() -> None
 def test_read_and_live_draw_the_fence_and_the_module_is_lazy() -> None:
     math = (JS / "documents-math.js").read_text(encoding="utf-8")
     docs = documents_text()
-    editor = (JS / "editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     assert "docMathRender.graphIn(preview);\n  docMathRender.baseIn(preview);" in docs
     assert "docMathRender.baseField(CM)" in docs
     assert 'module: "docBase"' in math
@@ -136,7 +137,7 @@ def test_the_query_block_is_wired_in_read_live_the_menu_and_the_save() -> None:
     assert "docMathRender.queryIn(preview)" in docs and "docMathRender.queryField(CM)" in docs
     assert 'new CustomEvent("doc-saved")' in docs
     assert '"doc-saved"' in (JS / "documents-base.js").read_text(encoding="utf-8")
-    assert '{ id: "query"' in (JS / "editor.js").read_text(encoding="utf-8")
+    assert '{ id: "query"' in frontend_text("editor.js")
 
 
 def test_a_calendar_day_prints_its_whole_title_and_no_card_splits_across_sheets() -> None:

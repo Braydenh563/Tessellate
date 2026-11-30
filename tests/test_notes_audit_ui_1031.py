@@ -53,7 +53,7 @@ def test_both_preview_helpers_use_that_pass():
 
 
 def test_the_picker_inserts_the_title_without_its_hash():
-    body = (JS / "editor.js").read_text()
+    body = frontend_text("editor.js")
     assert '.replace(/^\\s*#{1,6}\\s+/, "")' in body[body.index("// Link by the note's opening words") :][:900]
 
 
@@ -76,7 +76,7 @@ def test_a_link_menu_is_never_nameless():
 
 def test_the_capture_card_and_quick_note_are_editor_surfaces():
     """N9, N50: the placeholder's promise (`[[`, `/`) is kept in both boxes."""
-    editor = (JS / "editor.js").read_text()
+    editor = frontend_text("editor.js")
     table = editor[editor.index("const EDITOR_SURFACES = {") :][:3000]
     for box in ("capture-card-body", "quick-note-text"):
         assert f'"{box}": "note"' in table
@@ -157,7 +157,7 @@ def test_a_template_date_is_written_in_words():
     """N24: "Oct 31, 2026", not the numeric locale date, in a template and the "/" menu."""
     ask = with_pieces("capture-ask.js")
     assert "stampDate(now)" in ask and 'month: "short", day: "numeric", year: "numeric"' in ask
-    assert "stampDate(now)" in (JS / "editor.js").read_text()
+    assert "stampDate(now)" in frontend_text("editor.js")
     assert "now.toLocaleDateString()" not in ask
 
 

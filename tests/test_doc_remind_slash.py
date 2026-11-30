@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _editor() -> str:
-    return (ROOT / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
+    return frontend_text("editor.js")
 
 
 def test_the_row_is_a_document_only_slash_item_that_reuses_the_reminder_prompt() -> None:

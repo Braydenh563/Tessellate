@@ -189,7 +189,7 @@ def test_document_edits_with_no_model_l162(client):
 
 
 def test_the_editor_offers_the_no_model_edits_with_undo_l162():
-    js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
+    js = frontend_text("editor.js")
     body = js[js.index("async function editorNoModelEdit") :]
     assert '"/read/edit"' in body and 'execCommand("insertText"' in body and "editorSplice(" in body
     for command in ("edit-tighten", "edit-summarise", "edit-continue"):

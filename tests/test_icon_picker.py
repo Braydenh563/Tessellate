@@ -47,7 +47,7 @@ def test_the_picker_is_fetched_on_first_use_with_its_own_styles():
     caller reaches) rather than calling `openIconPicker` itself."""
     app = (JS / "app.js").read_text(encoding="utf-8")
     assert 'iconPicker: ["/css/icon-picker.css", "/js/icon-picker.js", "/js/icon-picker-icons.js"]' in app
-    editor = (JS / "editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     loader = editor[editor.index("function pickIconOrEmoji(") :][:400]
     assert 'iconPicker: ["openIconPicker"]' in app and "openIconPicker(options)" in loader
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")

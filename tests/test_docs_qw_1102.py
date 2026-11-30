@@ -104,7 +104,7 @@ def test_dx4_an_escape_that_closes_a_menu_does_not_arm_the_hatch():
 
 # DX7 -----------------------------------------------------------------------
 
-EDITOR = (JS / "editor.js").read_text(encoding="utf-8")
+EDITOR = frontend_text("editor.js")
 
 
 @node

@@ -38,8 +38,8 @@ def test_the_registry_row_is_named_and_drawn_once_for_every_list():
     assert 'guide: "diagram-builder"' in entry
     # The lists read the registry; none holds its own copy of the row.
     assert "...POPUP_TOOLS.map(" in _read("app-features.js") and "of POPUP_TOOLS" in _read("app-features.js")
-    assert "for (const tool of POPUP_TOOLS)" in _read("editor.js")
-    assert "POPUP_TOOLS.map((tool) =>" in _read("editor.js")
+    assert "for (const tool of POPUP_TOOLS)" in frontend_text("editor.js")
+    assert "POPUP_TOOLS.map((tool) =>" in frontend_text("editor.js")
 
 
 def test_there_is_one_opener_and_every_hand_written_door_calls_it():
@@ -62,7 +62,7 @@ def test_there_is_one_opener_and_every_hand_written_door_calls_it():
 
 
 def test_the_chat_box_is_the_target_of_the_chat_row_and_the_board_menu_is_for_maps_too():
-    editor = _read("editor.js")
+    editor = frontend_text("editor.js")
     assert 'tool.id === "diagram" ? document.getElementById("chat-input")' in editor
     html = (FRONTEND / "index.html").read_text(encoding="utf-8")
     item = next(line for line in html.splitlines() if 'data-wb-cmd="insert-diagram"' in line)

@@ -26,7 +26,7 @@ NOTES = frontend_text("notes-list.js")
 BOARD = frontend_text("whiteboard.js")
 MAP = frontend_text("whiteboard-map.js")
 DOCS = documents_text()
-EDITOR = (JS / "editor.js").read_text(encoding="utf-8")
+EDITOR = frontend_text("editor.js")
 CSS = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
 
 

@@ -30,7 +30,6 @@ APP = Path(__file__).resolve().parents[1] / "frontend" / "js" / "app.js"
 WHITEBOARD = Path(__file__).resolve().parents[1] / "frontend" / "js" / "whiteboard.js"
 GRAPH = Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph.js"
 GRAPH_CANVAS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph-canvas.js"
-EDITOR = Path(__file__).resolve().parents[1] / "frontend" / "js" / "editor.js"
 DOCUMENTS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "documents.js"
 LIBRARY = Path(__file__).resolve().parents[1] / "frontend" / "js" / "library.js"
 SETTINGS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "settings.js"
@@ -110,7 +109,7 @@ def _source() -> str:
         + "\n"
         + GRAPH_CANVAS.read_text(encoding="utf-8")
         + "\n"
-        + EDITOR.read_text(encoding="utf-8")
+        + frontend_text("editor.js")
         + "\n"
         + DOCUMENTS.read_text(encoding="utf-8")
         + "\n"

@@ -2365,7 +2365,7 @@ def test_a_selection_bubble_returns_on_one_right_click_helper():
         for p in (ROOT / "frontend" / "js").glob("*.js")
         if re.search(r'className = "selection-(?:popup|bar) ', p.read_text(encoding="utf-8"))
     )
-    assert builders == ["editor.js", "selection.js"], f"a new selection bubble must be shown by selectionRestoreOnContextMenu: {builders}"
+    assert builders == ["editor-selection-bar.js", "selection.js"], f"a new selection bubble must be shown by selectionRestoreOnContextMenu: {builders}"
     assert "selectionRestoreOnContextMenu" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
 
 
@@ -2720,7 +2720,7 @@ def test_an_embedded_board_is_the_one_preview_renderer_and_leaves_a_tombstone() 
     saying what was there.
     """
     app = app_js_text()
-    editor = (ROOT / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     css = "\n".join(path.read_text(encoding="utf-8") for path in CSS)
 
     assert "function boardEmbedElement(" in app and "function boardEmbedFill(" in app, (
@@ -6486,7 +6486,8 @@ PANEL_FIXED_JS = {
     "documents-code.js": "help bodies and anchored menus",
     "documents-export.js": "an anchored overlay (the print setup)",
     "edit-conflict.js": "a blocking choice",
-    "editor.js": "the formatting bar and an anchored overlay",
+    "editor-inline-ai.js": "an anchored overlay",
+    "editor-selection-bar.js": "the formatting bar",
     "graph.js": "anchored node popups",
     "icon-picker.js": "an anchored picker",
     "whiteboard-library-more.js": "an anchored picker at the pointer, closed by a pick or Escape",
