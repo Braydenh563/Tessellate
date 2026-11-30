@@ -5656,11 +5656,11 @@ select {
     min-height: var(--target-min);
   }
   /* A save toast sits over the bottom of the sheet (371x113 at 390x844) and took the press of any switch under it for its
-     whole life (CI put-back of Echo cancellation, L-world-class-875): over Settings only its own buttons take a press. */
-  body:has(#settings-modal:not(.hidden)) #toast-box > .toast {
+     whole life (CI put-back of Echo cancellation, L-world-class-875): over any open dialog (`html.modal-open`; a `body:has` is banned, test_css_body_has) only its own buttons take a press. */
+  :root.modal-open #toast-box > .toast {
     pointer-events: none;
   }
-  body:has(#settings-modal:not(.hidden)) #toast-box > .toast :is(button, a) {
+  :root.modal-open #toast-box > .toast :is(button, a) {
     pointer-events: auto;
   }
 }
