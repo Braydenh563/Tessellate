@@ -232,5 +232,5 @@
       }
     });
   }
-  Object.assign(window, { noteTemplateFill, openNoteTemplateDialog, showNoteTemplatePreview, templateCatalogue, useNoteTemplate });
+  Object.assign(window, { openNoteTemplateDialog, templateCatalogue, useNoteTemplate });
 })();

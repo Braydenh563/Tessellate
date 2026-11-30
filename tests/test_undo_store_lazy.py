@@ -8,6 +8,7 @@ every change; the store's write was debounced but the snapshot was not.
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 from tests._app_js import documents_text
@@ -22,7 +23,7 @@ def _function(source: str, head: str) -> str:
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_a_function_value_is_called_once_after_many_puts():
-    put = _function(STORE.read_text(encoding="utf-8"), "function undoStorePut(")
+    put = _function(unwrapped(STORE.read_text(encoding="utf-8")), "function undoStorePut(")
     script = (
         "const undoStoreTimers = new Map(); const UNDO_STORE_DELAY_MS = 5; const written = [];\n"
         "function undoStoreRequest(mode, fn) { fn({ put: (v, k) => written.push([k, v]) }); }\n"

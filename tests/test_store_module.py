@@ -12,6 +12,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 
@@ -119,7 +120,7 @@ eval(require("fs").readFileSync({str(store)!r}, "utf8") + "; globalThis.appState
 
 def test_no_surface_keeps_its_own_copy_of_the_open_reminders() -> None:
     def body(name: str, head: str) -> str:
-        text = (JS / name).read_text(encoding="utf-8")
+        text = unwrapped((JS / name).read_text(encoding="utf-8"))
         part = text[text.index(head) :]
         return part[: part.index("\n}\n")]
 

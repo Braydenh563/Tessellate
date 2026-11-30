@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from tests._app_js import app_js_text
 from tests._css_paths import css_text
@@ -23,7 +24,7 @@ from tests._css_paths import css_text
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 #: The bell's panel is notifications.js (lazy) since Brief 101a; its store stays in status.js.
-STATUS = "\n".join((JS / name).read_text(encoding="utf-8") for name in ("status.js", "status-embedding.js", "notifications.js"))
+STATUS = "\n".join(unwrapped((JS / name).read_text(encoding="utf-8")) for name in ("status.js", "status-embedding.js", "notifications.js"))
 APP = app_js_text()
 CSS = css_text()
 

@@ -83,7 +83,7 @@ def test_transcription_is_a_background_run_with_stop_and_a_notification():
     assert "/transcribe/start" in JS and "/transcribe/stop" in JS
     ended = JS.split("async function recordingTranscriptionEnded(rec, run, hooks) {")[1].split("\n}\n")[0]
     assert 'action: { open: "recording", id: rec.id }' in ended and "recordNotification(" in ended
-    status = (ROOT / "frontend/js/notifications.js").read_text(encoding="utf-8")
+    status = unwrapped((ROOT / "frontend/js/notifications.js").read_text(encoding="utf-8"))
     assert "recording: [(id) => apiJson(`/recordings/${id}`" in status and "openRecordings(id)" in status
     assert 'id="meeting-stop-transcribe"' in HTML
 

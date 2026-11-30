@@ -36,7 +36,7 @@ def test_the_act_timer_starts_the_next_act_a_frame_on() -> None:
 
 
 def test_a_travel_step_runs_a_frame_on_unless_the_move_ended() -> None:
-    body = _body(_src("companion-travel.js"), "function companionTravelAt(")
+    body = _body(unwrapped(_src("companion-travel.js")), "function companionTravelAt(")
     assert "nmb.afterClean(" in body
     assert "nmb.travelTimers === list" in body, "a step of a move that ended or was cut is dropped"
 

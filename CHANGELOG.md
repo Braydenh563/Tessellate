@@ -48,6 +48,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Frontend (L-whiteboard-78): the five board closures over 900 lines (`wbInitPointer`, `wbInitPan`, `wbInitMenus`, `renderWhiteboard`, `renderWbObjects`) are split into call lists of parts under 150 lines each, and their rows leave the function-size seed; `scripts/carve_js.js` does the splitting.
 - Docs (L787): the copies of CHANGELOG.md, CONTRIBUTING.md and SECURITY.md under `docs/` are retired (the Pages site links the root files); `tests/test_docs_site.py` now fails if one comes back, and the release and contributing notes say one CHANGELOG.
 ## [Unreleased]
+- Internal: eight more exports that nothing called are dropped from four wrapped scripts; the global-name cap is 5,994, under the 6,000 target (L-world-class-921).
 - Internal: `note-templates.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,007 to 6,002 (L-world-class-921).
 - Internal: `note-panels.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,012 to 6,007 (L-world-class-921).
 - Internal: `image-layout.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,017 to 6,012 (L-world-class-921).

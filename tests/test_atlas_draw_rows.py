@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from tests._js_scope import unwrapped
+from tests._js_scope import unwrapped, unwrapped_copy
 from tests._css_paths import css08_text
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -359,7 +359,7 @@ def test_a_figure_at_rest_changes_its_face_three_or_more_times_a_minute_l180():
     """L180 (decided order: the mood rate first): measured in the app on 60 s of idle, 2 changes (a determined at 8.1 s, back to
     calm at 10.6 s). The same clocks, simulated for 20 minutes on six seeds in each part of the day with nobody typing,
     gave 1.75 to 2.3 a minute before (the old gates and weights), 3.3 to 4.1 now, and must never give under 3 on any seed."""
-    micro = ROOT / "frontend/js/atlas-micro.js"
+    micro = unwrapped_copy(ROOT / "frontend/js/atlas-micro.js")
     run = subprocess.run(["node", "-e", MOOD_SIM, str(micro), str(ROOT / "frontend/js/atlas.js")], capture_output=True, text=True)
     assert run.returncode == 0, run.stderr[-1500:]
     got = json.loads(run.stdout)

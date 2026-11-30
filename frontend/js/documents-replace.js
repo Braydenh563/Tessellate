@@ -224,5 +224,5 @@
     });
   });
   $("doc-replace-dialog")?.addEventListener("close", () => { docReplace.pool = null; });
-  Object.assign(window, { docReplace, docReplaceOpen, renderDocReplace });
+  Object.assign(window, { docReplaceOpen });
 })();

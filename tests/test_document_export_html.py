@@ -22,6 +22,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from tests._app_js import documents_text
 
@@ -39,7 +40,7 @@ EXPORT_JS = ROOT / "frontend" / "js" / "documents-export.js"
 
 
 def export_source() -> str:
-    text = EXPORT_JS.read_text(encoding="utf-8")
+    text = unwrapped(EXPORT_JS.read_text(encoding="utf-8"))
     start = text.find(BEGIN)
     stop = text.find(END)
     assert start != -1, f"{BEGIN} marker is missing from documents-export.js"
@@ -153,7 +154,7 @@ def test_a_graph_and_a_table_of_notes_export_as_figures_not_as_screen_controls()
     """Found driving the export (F1 run 2): the plot had no lines styled, the key's swatch was a style the clean-up drops, a base
     block was saved as its "Reading the notes" line, and its row names (buttons) were removed with the other controls."""
     docs = documents_text()
-    export = EXPORT_JS.read_text(encoding="utf-8")
+    export = unwrapped(EXPORT_JS.read_text(encoding="utf-8"))
     figures = docs[docs.index("docExportClean.figures = ") :][:1400]
     assert all(name in figures for name in (".dg-tools", ".dg-params", ".dg-edit", ".db-edit", ".db-bar button", ".dg-swatch")), figures
     assert "docExportClean.figures(root)" in docs[docs.index("function docExportClean") :][:400]
@@ -169,7 +170,7 @@ def test_a_board_and_a_calendar_export_with_their_own_layout_on_screen_and_on_pa
     """L-documents-84: the file styled only the table's box, so a board was three stacked blocks and the calendar 42 full-width
     lines (measured at 794px: calendar 1293px tall, columns 672px each). The layout rules are in the file, and a print rule keeps
     a card, a column and a day from splitting across two sheets."""
-    export = EXPORT_JS.read_text(encoding="utf-8")
+    export = unwrapped(EXPORT_JS.read_text(encoding="utf-8"))
     css = export[export.index("const DOC_EXPORT_CSS") : export.index("docExportHtmlDocument.deckCss") if "docExportHtmlDocument.deckCss" in export else None]
     for rule in (".db-board {", ".db-col {", ".db-card {", ".db-cal {", ".db-day {", ".db-dow {", ".db-day-out"):
         assert rule in css, rule

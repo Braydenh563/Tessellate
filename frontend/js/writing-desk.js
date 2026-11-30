@@ -495,5 +495,5 @@
     setDraftStatus(`Writing from “${label}” too.`);
     return true;
   }
-  Object.assign(window, { addDraftSource, composeDraft, draftSaveMenuInit, drawDraftDiagram, markDraftQuickstart, saveDraftAsNote, suggestDraftTitle, syncDraftGate });
+  Object.assign(window, { addDraftSource, composeDraft, draftSaveMenuInit, markDraftQuickstart, saveDraftAsNote, suggestDraftTitle });
 })();

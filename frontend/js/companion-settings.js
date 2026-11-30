@@ -391,5 +391,5 @@
     syncNameMarkBuddy();
     if (select) nameMarkBuddySizeSelect();
   }
-  Object.assign(window, { mountBuddyActivities, mountBuddyCustom, mountBuddyShowy, mountProfileLook, nameMarkBuddyCallBack, nameMarkBuddyHide, nameMarkBuddyMakeHint, nameMarkBuddyMakeIt, nameMarkBuddyToggle, nameMarkRepaintAll, repaintOwnFace });
+  Object.assign(window, { mountBuddyActivities, mountBuddyCustom, mountProfileLook, nameMarkBuddyCallBack, nameMarkBuddyHide, nameMarkBuddyMakeIt, nameMarkBuddyToggle, nameMarkRepaintAll, repaintOwnFace });
 })();
