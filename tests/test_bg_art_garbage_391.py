@@ -16,9 +16,9 @@ from pathlib import Path
 
 import pytest
 
-from tests._js_scope import unwrapped_copy
+from tests._app_js import joined_file
 
-BG_ART = unwrapped_copy(Path(__file__).resolve().parents[1] / "frontend" / "js" / "bg-art.js")
+BG_ART = Path(joined_file("bg-art.js"))
 TEXT = BG_ART.read_text(encoding="utf-8")
 
 _SCRIPT = r"""

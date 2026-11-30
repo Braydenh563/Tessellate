@@ -116,6 +116,7 @@ MOVED_OUT = {
     "tour.js": ("tour-sections.js",),
     "whiteboard-library.js": ("whiteboard-library-layers.js",),
     "whiteboard-interchange.js": ("whiteboard-interchange-drawio.js",),
+    "bg-art.js": ("bg-art-microbes.js", "bg-art-webs.js"),
     "meetings.js": ("meetings-recordings.js", "meetings-recordings-more.js"),
     "whiteboard-format.js": ("whiteboard-format-table.js", "whiteboard-format-colour.js", "whiteboard-format-colour-menu.js", "whiteboard-format-panels.js"),
     "whiteboard-pan.js": ("whiteboard-pan-more.js",),
