@@ -36,6 +36,13 @@ const { boot } = require('./lib.js');
     nameMarkBuddyMoveTo(buddy, { kind: 'card', pose: 'stand', legs: '', x: 700, y: 420 }, true);
   });
   await page.waitForTimeout(800);
+  // Under load the placement above is still travelling after the fixed wait (a 200px move read as the first cut's jump):
+  // wait for the figure's box to hold still for 10 frames.
+  await page.evaluate(() => new Promise((done) => {
+    const b = document.getElementById('nm-buddy'); let last = ''; let still = 0;
+    const f = () => { const r = b.getBoundingClientRect(); const k = `${r.left.toFixed(1)},${r.top.toFixed(1)}`; still = k === last ? still + 1 : 0; last = k; if (still >= 10) done(); else requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }));
   let bad = 0;
   const at = Number(process.env.AT || 0.4);
   const cuts = (process.env.ACTS || 'wave,hop,stretch,scratch,yawn').split(',').map((a) => [a, at]);

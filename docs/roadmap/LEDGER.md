@@ -15,11 +15,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
+| ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 170 | 54 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 173 | 57 | 0 | 70 | 360 |
+| all | 130 | 172 | 57 | 0 | 70 | 359 |
 
 ## graph
 
@@ -37,7 +37,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-206** `ui-modernisation` open, M: Atlas idle CPU: what flips the process into the ~310 ms/s mode. From hub 2026-11-29, #224 companion_idle_cpu. Evidence: Atlas idle main-thread CPU is bimodal in one state: about 100 to 150 ms/s or about 310 ms/s over off (12 samples trace off: 86 to 169; 20 a side A/B: IQR 115 to 290). Not explained: playState is steady (44 running, 64 paused saccade holds), no rest, scroll or lite hold, layouts 10 a second either way. Root-cause with a long-task and style-recalc-source trace in each mode; if CI's E2E still hits it with trace off, this is that work. Options measured in INBOX 2026-11-29.
-- [ ] **L-ui-modernisation-207** `ui-modernisation` open, M: Companion act cut: seeded 50-cut pin fails on slow acts (stretch). From companionblend red, #224. Evidence: Under CPU load the sweep's red was (1) the empty atl-arm-probe group read as a part (18px a frame at a cut, never drawn) and (2) performance.now() gaps instead of the rAF timestamp; both fixed in companionblend.js. Left: CUTS=50 SEED=2/3 (seeded, 20 to 95 percent of the act) still BAD with no load: stretch cut at 0.47 moves the drawn arm 3px/frame (cut 0.185 vs run 0.068) and stretch at 0.35 reads 0.447 on the cut frame itself; the rig is capped at 200 deg/s so it is cap-speed return, not a pose reset, but the ratio rule cannot tell; needs an acceleration or velocity-continuity check. Default CUTS=0 until then.
 - [ ] **L-ui-modernisation-242** `ui-modernisation` open, S: Add a buddy option to the ui-sweeps boot so the 4x lag probes draw Atlas. From worker report 2026-11-29, 4x lag harness. Evidence: scratchpad lag4x.js and tail4x.js build no buddy below 1280 wide (#nm-buddy absent), so a 4x probe at a phone or 800 wide measures the page without Atlas; the profile needs a 1280x800 viewport and prefs avatar-buddy atlas set directly. Fold into scratchpad/ui-sweeps/lib.js boot (a buddy option) or a lag.js sweep
 
 ## timeline
