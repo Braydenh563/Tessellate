@@ -15,11 +15,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 14 | 0 | 0 | 0 | 14 |
+| ui-modernisation | 0 | 13 | 0 | 0 | 0 | 13 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 170 | 54 | 0 | 69 | 354 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 184 | 57 | 0 | 70 | 371 |
+| all | 130 | 183 | 57 | 0 | 70 | 370 |
 
 ## graph
 
@@ -49,7 +49,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-250** `ui-modernisation` open, S: Add a buddy option to the ui-sweeps boot so the 4x lag probes draw Atlas. From worker report 2026-11-29, 4x lag harness. Evidence: scratchpad lag4x.js and tail4x.js build no buddy below 1280 wide (#nm-buddy absent), so a 4x probe at a phone or 800 wide measures the page without Atlas; the profile needs a 1280x800 viewport and prefs avatar-buddy atlas set directly. Fold into scratchpad/ui-sweeps/lib.js boot (a buddy option) or a lag.js sweep
 - [ ] **L-ui-modernisation-242** `ui-modernisation` open, S: Drive the real OCR dock and foot (not synthetic markup) and drop the folded-control and .ocr-in-menu !important if computed display is identical. From L-ui-modernisation-226. Evidence: frontend/css/library-lazy.css:12564 and :12879, tests/test_style_scale.py IMPORTANT_ALLOWED library-lazy.css 2 declarations (:12564 folded dock, :12879 .ocr-in-menu).
 - [ ] **L-ui-modernisation-243** `ui-modernisation` open, S: !important residual 00-tokens-shell.css (1): Appearance border-style; needs a measured removal. From L-ui-modernisation-226. Evidence: 00-tokens-shell.css:902, 1 declaration; specificity: border-style on every field and panel must beat their border shorthands
-- [ ] **L-ui-modernisation-245** `ui-modernisation` open, M: !important residual characters-lazy.css (5): companion eyes, rigged arms, probe, tail pose. From L-ui-modernisation-226. Evidence: characters-lazy.css:1379,1464 (x2),1466,3026, 5 declarations; eyes translate and rig animation-name/transition may only beat an animation or inline rig write, unmeasured; tail pose animation none is a state rule
 
 ## timeline
 
