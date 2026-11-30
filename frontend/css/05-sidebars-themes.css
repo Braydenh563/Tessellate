@@ -927,7 +927,7 @@ button.map-chip:focus-visible {
      hid this menu while the commands still worked (INBOX 1333a:
      elementFromPoint on the open menu returned the popup's intro text).
      2550 is the tier `.action-menu-escaped` uses for the same reason. */
-  z-index: 2550;
+  z-index: calc(var(--layer-menu) - 1);
   display: flex;
   align-items: stretch;
   max-width: calc(100vw - var(--space-9));
@@ -966,7 +966,7 @@ button.map-chip:focus-visible {
 .tag-suggest,
 .search-suggest,
 .search-suggest-ghost {
-  z-index: 2550;
+  z-index: calc(var(--layer-menu) - 1);
 }
 .tag-suggest {
   position: fixed;
@@ -4634,7 +4634,7 @@ html[data-chrome="native"] #top-bar #brand-logo {
    this editor is three of them. */
 .doc-complete-list {
   position: fixed;
-  z-index: 1200;
+  z-index: calc(var(--layer-menu) - 2);
   list-style: none;
   margin: 0;
   padding: var(--space-1);
@@ -4699,7 +4699,7 @@ html[data-chrome="native"] #top-bar #brand-logo {
    absolutely-positioned menu would be offset by every one of them. */
 .doc-suggest-menu {
   position: fixed;
-  z-index: 1210;
+  z-index: calc(var(--layer-menu) - 2);
   min-width: 15rem;
   max-width: 22rem;
   /* The menu grew when the dictionary landed: five real suggestions, the AI

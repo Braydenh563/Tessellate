@@ -993,8 +993,10 @@ def test_every_declared_token_is_read():
 #: order-preserving map, 105 down to 53. What is left is named below, and only the
 #: stage B2 raises (INBOX-tracked) and the board and graph's own layers remain, so
 #: the count may only fall. 33 once the board's chrome compressed into -2..4
-#: (L-ui-modernisation-263: four levels, ties settled by document order).
-Z_LITERALS_LEFT = 33
+#: (L-ui-modernisation-263: four levels, ties settled by document order); 18 once
+#: stage B2 put the 1045 to 3100 band on the over-modal, menu and lock tiers
+#: (L-ui-modernisation-262).
+Z_LITERALS_LEFT = 18
 
 #: Layers that stay literal because they rank siblings inside one component's own
 #: stacking context (the board's chrome and objects are ranked by script with
@@ -1022,26 +1024,11 @@ LOCAL_LAYERS = {
     "library-lazy:.wb-shape-label-editor=100000": "above every card: ranks against unbounded script integers",
 }
 
-#: Root-context layers above the B1 band (1045 up to 3100), which cannot fold in
-#: order into the 65..79 left under the toast: each is a deliberate stage B2 change
-#: (docs/DESIGN.md, Layers; LEDGER ui-modernisation).
-B2_PENDING = {
-    "00-tokens-shell:.boot-splash=3000": "B2 item 5, lock + 1",
-    "01-forms-settings:.lock-overlay.lock-prompt=1045": "B2 item 2, the confirm tier",
-    "01-forms-settings:#toast-box=2150": "B2 item 1, --layer-toast",
-    "01-forms-settings:.modal-overlay.confirm-overlay=2100": "B2 item 2, the confirm tier",
-    "02-chat-graph:.pointer-menu-host=2600": "B2 item 2, the menu tier",
-    "02-chat-graph:.action-menu.action-menu-escaped=2550": "B2 item 2, the menu tier",
-    "05-sidebars-themes:.editor-menu=2550": "B2 item 2, the menu tier",
-    "05-sidebars-themes:.tag-suggest, .search-suggest, .search-suggest-ghost=2550": "B2 item 2, the menu tier",
-    "05-sidebars-themes:.doc-complete-list=1200": "B2 item 2, the menu tier",
-    "05-sidebars-themes:.doc-suggest-menu=1210": "B2 item 2, the menu tier",
-    "07-whiteboard-misc:.command-palette-overlay, .finder-overlay=2000": "B2 item 2, the palette tier",
-    "07-whiteboard-misc:.hud=1100": "B2 item 2, the menu tier",
-    "07-whiteboard-misc:.help-popover=2500": "B2 item 2, the menu tier",
-    "07-whiteboard-misc:#toast-box=2700": "B2 item 1, deleted with the desktop rule",
-    "chord-guide-lazy:.chord-guide=3100": "B2 item 5",
-}
+#: Root-context layers above the B1 band waiting on a deliberate stage B2 change.
+#: Empty since L-ui-modernisation-262 (2026-11-30): the 1045 to 3100 band is the
+#: over-modal (62), menu (68) and lock (80) tiers; the list stays so a new raise
+#: has to be named here first (docs/DESIGN.md, Layers).
+B2_PENDING: dict[str, str] = {}
 
 
 def _z_literals() -> list[str]:
@@ -1106,9 +1093,7 @@ def test_no_integer_layer_hides_in_a_custom_property():
 
 #: JS that writes a z-index above 2 as a number (an inline style takes `var(--layer-*)`
 #: too): the stage B2 drag ghost and grip (obj-drag.js) and the board map's own layer.
-JS_LAYER_LITERALS = {
-    "obj-drag.js": 2,  # B2 item 5: drag ghost 3100 and grip 3050
-}
+JS_LAYER_LITERALS: dict[str, int] = {}  # obj-drag.js's ghost and grip read --layer-lock since L-ui-modernisation-262
 
 
 def test_no_new_literal_layer_in_script():
