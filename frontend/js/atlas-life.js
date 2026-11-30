@@ -1206,12 +1206,21 @@
   //: hem morph takes the box's transform back out against the torso's (`unbend`), wholly to `bend[0]`, none from
   //: `bend[1]`, so the pose bends the dress from the join and the waist stays under the torso.
   atlasRigLower.morph.bend = [56.5, 66];
+  //: While the join moves fast (a pose or a mood coming in, `quick` in the map's units a tick), the bend keeps up a frame
+  //: at a time (`fast` ms) and the dress with it; at 100 ms it ran 160 to 240 ms behind and the join stepped 0.7 px.
+  atlasRigLower.morph.quick = 0.01;
+  atlasRigLower.morph.fast = 16;
   //: Each hem path's map from where its box is drawn back to where the torso is drawn (`R`, an affine: the path's
-  //: screen matrix undone, the torso's done), so every loop and pose on the way counts. How far one moved (0: none).
+  //: screen matrix undone, the torso's done), so every loop and pose on the way counts. How far one moved (0: none), as a
+  //: rate per `tick`, so a fast tick does not read a fast move as a slow one.
   atlasRigLower.morph.unbend = (low, box) => {
     const torso = low.torso?.isConnected ? low.torso : (low.torso = box.querySelector(".atl-layer-body .nmb-torso > path.atl-skin"));
     const B = torso?.getScreenCTM();
     if (!B || !B.a) return 0;
+    const M = atlasRigLower.morph;
+    const now = performance.now();
+    const per = M.tick / Math.max(M.fast, now - (low.unbentAt || 0));
+    low.unbentAt = now;
     let moved = 0;
     for (const t of low.morph?.targets || []) {
       if (t.kind !== "hem") continue;
@@ -1222,7 +1231,7 @@
       const far = t.R ? Math.max(...R.map((v, k) => Math.abs(v - t.R[k]))) : 1;
       if (far > 1e-4) {
         t.R = R;
-        moved = Math.max(moved, far);
+        moved = Math.max(moved, far * per);
       }
     }
     return moved;
@@ -1444,7 +1453,7 @@
         const bent = M.unbend(low, box);
         if (bent || was) for (const t of m.targets) if (t.kind === "hem") M.draw(t, m.clock, 0, m.ang);
         m.at = 0;
-        m.timer = setTimeout(step, bent ? M.tick : 1000);
+        m.timer = setTimeout(step, bent > M.quick ? M.fast : bent ? M.tick : 1000);
         return;
       }
       const now = performance.now();
@@ -1454,7 +1463,7 @@
         //: The dress holds its shape, but a turn or a look still moves the body over it: the bend keeps up (L-world-class-873).
         const bent = m.targets && M.unbend(low, box);
         if (bent) for (const t of m.targets) if (t.kind === "hem") M.draw(t, m.clock, m.gain, m.ang);
-        m.timer = setTimeout(step, bent ? M.tick : 1000);
+        m.timer = setTimeout(step, bent > M.quick ? M.fast : bent ? M.tick : 1000);
         return;
       }
       //: The desk window's dress holds its shape awake too (L744, the owner 2026-11-29); the chest still swells.
@@ -1474,14 +1483,14 @@
       //: The ribbons every tick (a tip travels furthest); the band, the dress and the glints, which move a pixel, on alternate ticks.
       m.n += 1;
       //: A pose change turns the box fast: the dress keeps up every tick then, not every other (the join's step was its lag).
-      const fast = M.unbend(low, box) > 0.01;
+      const fast = M.unbend(low, box) > M.quick;
       m.targets.forEach((t, i) => {
         if (t.kind === "ribbon" || (m.n + i) % 2 || (fast && t.kind === "hem")) M.draw(t, m.clock, m.gain, m.ang);
       });
       //: The chest's swell in the same task, so its write costs no frame of its own (`atlasBreathFrame.put`).
       atlasBreathFrame.put(box, now);
       m.moved = true;
-      m.timer = setTimeout(step, M.tick);
+      m.timer = setTimeout(step, fast ? M.fast : M.tick);
     };
     clearTimeout(m.timer);
     m.timer = setTimeout(step, 1500);
