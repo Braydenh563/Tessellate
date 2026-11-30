@@ -843,9 +843,7 @@ CIRCLE_ALLOWED = re.compile(
 
 #: Left at 50% by Brief 57, each a round control `PILL_CONTROLS` (test_ui_recipes)
 #: does not let be a capsule; 13c decides whether they stay round. Only shrinks.
-CIRCLES_LEFT = {
-    ".wb-tool-group button": "the board's round tool buttons",
-}
+CIRCLES_LEFT: dict[str, str] = {}
 
 
 def test_a_circle_is_a_face_a_colour_or_a_drawn_shape():
@@ -1137,10 +1135,10 @@ def test_no_new_literal_layer_in_script():
 #: (`--glass-shadow`) or `--shadow-lg`. Inset edges and spread-only rings are
 #: not elevation and are not counted. 19 when Brief 57 measured, 7 after the
 #: 13a shadow pass (the hairline and accent-glow tokens), 3 after the scroll-edge,
-#: tour-spot and reversed-hairline tokens. Left: `.lightbox img` (a dark scrim,
-#: `--shadow-lg` is near but not equal), the board's drawn glow and the laser dot
-#: (drawn content, not elevation); may only fall.
-DROP_SHADOWS_LEFT = 3
+#: tour-spot and reversed-hairline tokens, 2 once `.lightbox img` read
+#: `--shadow-lg` (L-ui-modernisation-228). Left: the board's drawn glow and the
+#: laser dot (drawn content, not elevation); may only fall.
+DROP_SHADOWS_LEFT = 2
 _SHADOW_LEN = r"(?:-?\d*\.?\d+(?:px|rem|em)?|var\(--[\w-]+\)|calc\((?:[^()]|\([^()]*\))*\))"
 
 
