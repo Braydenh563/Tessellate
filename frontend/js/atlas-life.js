@@ -887,6 +887,9 @@
       for (const d of dirty) if (d !== src && d?.contains?.(src)) dirty.add(src);
     }
     const copy = src.cloneNode(true);
+    //: Each part's styles are a rule of the picture's own sheet, keyed by this copy's tag and the part's place.
+    const tag = `p${(f.copies = (f.copies || 0) + 1)}`;
+    const rules = [];
     const from = [src, ...src.querySelectorAll("*")];
     const to = [copy, ...copy.querySelectorAll("*")];
     const vals = new Map();
@@ -918,15 +921,20 @@
       }
       to[i].removeAttribute("style");
       if (!ids) to[i].removeAttribute("id");
-      if (s.css) to[i].setAttribute("data-atl-flat-s", s.css);
+      if (s.css) {
+        to[i].setAttribute("data-f", `${tag}-${i}`);
+        rules.push(`[data-f="${tag}-${i}"]{${s.css}}`);
+      }
     }
     if (keep) {
       f.styles = styles;
       f.dirty = new Set();
       f.animAt = new Map((src.closest("#nm-buddy")?.getAnimations({ subtree: true }) || []).map((a) => [a, a.currentTime ?? -1]));
     }
-    //: Inline styles are written as data and renamed in the text: the page's CSP refuses a style attribute set from script.
-    return new XMLSerializer().serializeToString(copy).replace(/ data-atl-flat-s="/g, ' style="');
+    //: A sheet, not style attributes: the page's CSP refuses a style attribute set from script, and the picture is text
+    //: the frontend lint reads too. Escaped for XML (a value with `<` or `&` would end the element).
+    const sheet = rules.join("").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    return `<style>${sheet}</style>${new XMLSerializer().serializeToString(copy)}`;
   };
   //: Draw the picture of `box` as it stands. Resolves to it, or to null when anything changed while it was drawn.
   atlasTailCalm.flat.draw = async (box) => {
@@ -957,7 +965,7 @@
     const pad = Math.ceil(Math.max(w, h));
     const W = w + 2 * pad;
     const H = h + 2 * pad;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:${pad}px;top:${pad}px;width:${w}px;height:${h}px"><div style="position:absolute;width:0;height:0;overflow:hidden">${defs}</div>${body}</div></foreignObject></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" class="at"><style>.at{position:absolute;left:${pad}px;top:${pad}px;width:${w}px;height:${h}px}.ad{position:absolute;width:0;height:0;overflow:hidden}</style><div class="ad">${defs}</div>${body}</div></foreignObject></svg>`;
     const img = new Image(W, H);
     img.className = "atl-flat";
     img.alt = "";
