@@ -64,7 +64,8 @@ MCP_LINKS: dict = {
         "address and its own token, shown once, to revoke; Categories and Tags limit it to those notes only, so it cannot "
         "search, read or change any other. An app such as claude.ai can sign in with OAuth instead: its page waits, the "
         "sign-in shows under Waiting to sign in with a short code, and you press Approve on this computer. The link works "
-        "only on this computer unless LAN mode is on, and nothing is sent anywhere else."
+        "only on this computer unless LAN mode is on, and nothing is sent anywhere else. An agent with a shell but no MCP "
+        "client can run the same tools with tessellate tool NAME --json; Copy as a skill copies a SKILL.md for it."
     ),
 }
 MCP_LINKS_META = {

@@ -63,6 +63,13 @@ def is_private_space(session: Session, space_id: str | None) -> bool:
     return bool(space_id) and space_id in private_space_ids(session)
 
 
+def visible_title(session: Session, document: Document) -> str:
+    """A document's title where a public page shows it: the label for a private one, or one in a private space."""
+    if document.is_private or is_private_space(session, document.workspace_id):
+        return PRIVATE_DOCUMENT_LABEL[0].upper() + PRIVATE_DOCUMENT_LABEL[1:]
+    return document.title
+
+
 def audit_title(session: Session, document: Document) -> str:
     """The activity log's words for a document: never a private one's title,
     nor one about to be sealed by the space it is made in."""

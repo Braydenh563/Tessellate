@@ -2639,8 +2639,17 @@ def _capture() -> int:
     return 0
 
 
+def _run_tool_command_if_asked() -> None:
+    """`tessellate tool NAME --json` (L-general-8): one MCP tool from a shell, no window, no server."""
+    if len(sys.argv) > 1 and sys.argv[1] == "tool":
+        from tessellate import mcp_server
+
+        raise SystemExit(mcp_server.run_cli(sys.argv[2:]))
+
+
 def main() -> None:
     _ensure_std_streams()
+    _run_tool_command_if_asked()
     parser = argparse.ArgumentParser(prog="tessellate", description="Tessellate")
     parser.add_argument(
         "--desktop",

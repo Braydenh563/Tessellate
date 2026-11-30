@@ -119,9 +119,9 @@ def test_cost_at_2k_and_10k_notes():
     #: lifted for the 10k ones (or the reverse) skewed the ratio by itself.
     for _ in range(5):
         for n in sizes:
-            started = time.process_time()
+            started = time.thread_time()
             found = recognise(*data[n], exclude=set())
-            runs[n].append(time.process_time() - started)
+            runs[n].append(time.thread_time() - started)
             assert found
     took = {n: min(runs[n]) for n in sizes}
     for n in sizes:
