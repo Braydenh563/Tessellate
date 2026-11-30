@@ -51,3 +51,13 @@ def test_the_diagram_ask_form_is_a_floor_so_a_44px_send_does_not_leave_it() -> N
     css = _css("diagram-lazy.css")
     rule = css[css.index(".search-field.dgm-ai-form {") :][:120]
     assert "min-height: var(--control-h);" in rule and "\n  height: var(--control-h)" not in rule
+
+
+def test_the_phone_streak_is_a_flame_and_a_number_in_the_one_row_head() -> None:
+    """Source text: the head's one-row fit (330px, content at the 40% line) is a measurement; this pins its parts."""
+    css = _css("06-timeline-dialogs.css")
+    phone = css[css.index("Owner decided 2026-11-30, L-world-class-874.") :][:900]
+    assert "display: inline-flex" in phone and "clip-path: inset(50%)" in phone, "the words stay for a reader"
+    assert "flex-basis: 100%" not in css[css.index(".timeline-streak {") :][:900], "no line of its own"
+    js = (ROOT / "frontend" / "js" / "timeline.js").read_text(encoding="utf-8")
+    assert "timeline-streak-icon" in js and "timeline-streak-words" in js

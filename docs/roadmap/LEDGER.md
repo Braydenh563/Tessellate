@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 3 | 0 | 0 | 0 | 3 |
 | ui-modernisation | 96 | 112 | 3 | 0 | 17 | 211 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 130 | 168 | 54 | 1 | 69 | 352 |
+| world-class | 130 | 168 | 54 | 0 | 69 | 352 |
 | general | 0 | 13 | 0 | 0 | 5 | 13 |
-| all | 226 | 296 | 57 | 1 | 91 | 579 |
+| all | 226 | 296 | 57 | 0 | 91 | 579 |
 
 ## graph
 
@@ -397,7 +397,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## Owner calls
 
 Rows only the owner can decide. A recommendation is taken per standing order 3 unless the row says it remakes a decision.
-- [ ] **L-world-class-874** `world-class` owner-call, S: Phone Timeline head: the streak line pushes content 22px past the phonechrome 40% line. From L-world-class-401 sweep run (phonechrome). Evidence: 390x844 on a fresh notebook: with the journal streak on its own line (06-timeline-dialogs.css, L495) the Timeline day strip head is 66px not 44px and content starts at y=359 not 338, 22px past the 40% line the sweep holds; the streak line is the owner's phone design, so either the line moves up beside the month or the sweep's line moves.
 
 ## Needs hardware
 

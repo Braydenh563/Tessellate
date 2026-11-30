@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9255, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11742, test files 3197, tests 24586, plan headings 694, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9255, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11742, test files 3197, tests 24587, plan headings 694, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9255)
 
@@ -1520,84 +1520,84 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `appendTimelineRows` | frontend/js/timeline.js:860 |
-| `applyTimelineRowTabOrder` | frontend/js/timeline.js:1535 |
-| `closeTimelineRow` | frontend/js/timeline.js:1730 |
+| `applyTimelineRowTabOrder` | frontend/js/timeline.js:1549 |
+| `closeTimelineRow` | frontend/js/timeline.js:1744 |
 | `dailyNotePair` | frontend/js/timeline.js:1220 |
 | `dailyNoteTitle` | frontend/js/timeline.js:198 |
-| `drawTimelineScrubber` | frontend/js/timeline.js:2005 |
-| `drawTimelineWindow` | frontend/js/timeline.js:2035 |
+| `drawTimelineScrubber` | frontend/js/timeline.js:2019 |
+| `drawTimelineWindow` | frontend/js/timeline.js:2049 |
 | `fillTimelineBandOptions` | frontend/js/timeline.js:918 |
-| `focusTimelineRow` | frontend/js/timeline.js:1680 |
+| `focusTimelineRow` | frontend/js/timeline.js:1694 |
 | `newTimelineWindow` | frontend/js/timeline.js:821 |
 | `openDayPage` | frontend/js/timeline.js:1185 |
-| `openTimelineRowDetail` | frontend/js/timeline.js:1743 |
-| `openTimelineTableDetail` | frontend/js/timeline.js:2397 |
+| `openTimelineRowDetail` | frontend/js/timeline.js:1757 |
+| `openTimelineTableDetail` | frontend/js/timeline.js:2411 |
 | `openTodaysPage` | frontend/js/timeline.js:1173 |
 | `paintTimeline` | frontend/js/timeline.js:981 |
 | `paintTimelineFeed` | frontend/js/timeline.js:1024 |
-| `paintTimelineTable` | frontend/js/timeline.js:2179 |
+| `paintTimelineTable` | frontend/js/timeline.js:2193 |
 | `renderTimeline` | frontend/js/timeline.js:583 |
 | `renderTimelineDayStrip` | frontend/js/timeline.js:1305 |
 | `renderTimelineKinds` | frontend/js/timeline.js:356 |
-| `renderTimelineMonthPop` | frontend/js/timeline.js:1446 |
+| `renderTimelineMonthPop` | frontend/js/timeline.js:1460 |
 | `renderTimelineRecall` | frontend/js/timeline.js:667 |
-| `setTimelineRowSelected` | frontend/js/timeline.js:2385 |
-| `shortDate` | frontend/js/timeline.js:1794 |
+| `setTimelineRowSelected` | frontend/js/timeline.js:2399 |
+| `shortDate` | frontend/js/timeline.js:1808 |
 | `startDayNote` | frontend/js/timeline.js:1251 |
 | `startTodaysNote` | frontend/js/timeline.js:1247 |
-| `syncTimelineDetailSpans` | frontend/js/timeline.js:2232 |
+| `syncTimelineDetailSpans` | frontend/js/timeline.js:2246 |
 | `syncTimelineFilterChip` | frontend/js/timeline.js:948 |
 | `syncTimelineKindsLabel` | frontend/js/timeline.js:412 |
-| `syncTimelineSelectUi` | frontend/js/timeline.js:2414 |
-| `syncTimelineViewSeg` | frontend/js/timeline.js:2432 |
+| `syncTimelineSelectUi` | frontend/js/timeline.js:2428 |
+| `syncTimelineViewSeg` | frontend/js/timeline.js:2446 |
 | `syncTimelineYears` | frontend/js/timeline.js:720 |
 | `timelineAheadBuckets` | frontend/js/timeline.js:1078 |
 | `timelineAutoScale` | frontend/js/timeline.js:466 |
 | `timelineBucketKey` | frontend/js/timeline.js:231 |
 | `timelineBucketLabel` | frontend/js/timeline.js:248 |
 | `timelineBucketSection` | frontend/js/timeline.js:1090 |
-| `timelineCalendarCall` | frontend/js/timeline.js:2427 |
+| `timelineCalendarCall` | frontend/js/timeline.js:2441 |
 | `timelineCountLine` | frontend/js/timeline.js:797 |
 | `timelineDailyNote` | frontend/js/timeline.js:215 |
-| `timelineDayKeys` | frontend/js/timeline.js:1390 |
+| `timelineDayKeys` | frontend/js/timeline.js:1404 |
 | `timelineDayLabel` | frontend/js/timeline.js:1300 |
 | `timelineDayPages` | frontend/js/timeline.js:1284 |
 | `timelineDayShift` | frontend/js/timeline.js:1241 |
-| `timelineDensitySpan` | frontend/js/timeline.js:1844 |
-| `timelineDensitySpanOf` | frontend/js/timeline.js:1986 |
+| `timelineDensitySpan` | frontend/js/timeline.js:1858 |
+| `timelineDensitySpanOf` | frontend/js/timeline.js:2000 |
 | `timelineFocusFirstIn` | frontend/js/timeline.js:851 |
-| `timelineForgetRows` | frontend/js/timeline.js:2030 |
+| `timelineForgetRows` | frontend/js/timeline.js:2044 |
 | `timelineIsDailyNote` | frontend/js/timeline.js:322 |
-| `timelineJumpToDay` | frontend/js/timeline.js:1433 |
+| `timelineJumpToDay` | frontend/js/timeline.js:1447 |
 | `timelineKindChoice` | frontend/js/timeline.js:306 |
-| `timelineKindName` | frontend/js/timeline.js:2270 |
+| `timelineKindName` | frontend/js/timeline.js:2284 |
 | `timelineKindsText` | frontend/js/timeline.js:786 |
 | `timelineLoadMore` | frontend/js/timeline.js:745 |
-| `timelineMonthKeys` | frontend/js/timeline.js:1500 |
-| `timelineMonthShift` | frontend/js/timeline.js:1427 |
-| `timelineMonthStart` | frontend/js/timeline.js:1423 |
+| `timelineMonthKeys` | frontend/js/timeline.js:1514 |
+| `timelineMonthShift` | frontend/js/timeline.js:1441 |
+| `timelineMonthStart` | frontend/js/timeline.js:1437 |
 | `timelineQuery` | frontend/js/timeline.js:553 |
 | `timelineResolvedScale` | frontend/js/timeline.js:493 |
 | `timelineRow` | frontend/js/timeline.js:127 |
 | `timelineRowByKey` | frontend/js/timeline.js:845 |
-| `timelineRowElement` | frontend/js/timeline.js:1563 |
+| `timelineRowElement` | frontend/js/timeline.js:1577 |
 | `timelineRowEls` | frontend/js/timeline.js:840 |
 | `timelineRowGroups` | frontend/js/timeline.js:904 |
 | `timelineRowMoment` | frontend/js/timeline.js:102 |
 | `timelineScaleChoice` | frontend/js/timeline.js:450 |
-| `timelineScrollToToday` | frontend/js/timeline.js:2462 |
-| `timelineScrubTo` | frontend/js/timeline.js:2083 |
-| `timelineSortValue` | frontend/js/timeline.js:2150 |
-| `timelineSortedRows` | frontend/js/timeline.js:2161 |
-| `timelineStepScale` | frontend/js/timeline.js:1763 |
-| `timelineTableColumnCount` | frontend/js/timeline.js:2212 |
-| `timelineTableRow` | frontend/js/timeline.js:2274 |
+| `timelineScrollToToday` | frontend/js/timeline.js:2476 |
+| `timelineScrubTo` | frontend/js/timeline.js:2097 |
+| `timelineSortValue` | frontend/js/timeline.js:2164 |
+| `timelineSortedRows` | frontend/js/timeline.js:2175 |
+| `timelineStepScale` | frontend/js/timeline.js:1777 |
+| `timelineTableColumnCount` | frontend/js/timeline.js:2226 |
+| `timelineTableRow` | frontend/js/timeline.js:2288 |
 | `timelineUnitText` | frontend/js/timeline.js:780 |
-| `timelineViewMode` | frontend/js/timeline.js:2123 |
+| `timelineViewMode` | frontend/js/timeline.js:2137 |
 | `timelineVisibleRows` | frontend/js/timeline.js:961 |
-| `timelineWatchRow` | frontend/js/timeline.js:2020 |
+| `timelineWatchRow` | frontend/js/timeline.js:2034 |
 | `toggleTimelineKind` | frontend/js/timeline.js:431 |
-| `toggleTimelineRow` | frontend/js/timeline.js:1704 |
+| `toggleTimelineRow` | frontend/js/timeline.js:1718 |
 
 ### frontend/js/palette.js (35)
 
@@ -14749,7 +14749,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/03-dashboard-widgets.css | 4964 |
 | frontend/css/04-chat-dock-appearance.css | 6421 |
 | frontend/css/05-sidebars-themes.css | 5993 |
-| frontend/css/06-timeline-dialogs.css | 3697 |
+| frontend/css/06-timeline-dialogs.css | 3722 |
 | frontend/css/07-whiteboard-misc.css | 11685 |
 | frontend/css/08-consistency.css | 11451 |
 | frontend/css/09-editor.css | 987 |
@@ -30674,7 +30674,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24586)
+## Tests (24587)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32961,7 +32961,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_poke_line_g8_l252.py | 2 |
 | tests/test_polish5_1031.py | 5 |
 | tests/test_polish_1028b.py | 4 |
-| tests/test_polish_rows_1130.py | 6 |
+| tests/test_polish_rows_1130.py | 7 |
 | tests/test_popup_agent_1778.py | 3 |
 | tests/test_popup_agent_persona_avatar.py | 3 |
 | tests/test_popup_tools.py | 4 |
@@ -34299,7 +34299,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/WORLD_CLASS_PLAN.md:3116 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4395 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4236 |
-| Needs hardware | docs/roadmap/LEDGER.md:402 |
+| Needs hardware | docs/roadmap/LEDGER.md:401 |
 | Next up | docs/ROADMAP.md:238 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:511 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
@@ -34483,7 +34483,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1850 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:4177 |
-| Plan session briefs | docs/roadmap/LEDGER.md:498 |
+| Plan session briefs | docs/roadmap/LEDGER.md:497 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:714 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2669 |
@@ -34543,25 +34543,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:514 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:598 |
+| chat | docs/roadmap/LEDGER.md:513 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:597 |
 | documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:538 |
+| documents | docs/roadmap/LEDGER.md:537 |
 | general | docs/roadmap/LEDGER.md:381 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:502 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:610 |
+| graph | docs/roadmap/LEDGER.md:501 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:609 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4253 |
 | mindmap | docs/roadmap/LEDGER.md:31 |
-| mindmap | docs/roadmap/LEDGER.md:550 |
+| mindmap | docs/roadmap/LEDGER.md:549 |
 | timeline | docs/roadmap/LEDGER.md:154 |
-| timeline | docs/roadmap/LEDGER.md:574 |
+| timeline | docs/roadmap/LEDGER.md:573 |
 | ui-modernisation | docs/roadmap/LEDGER.md:36 |
-| ui-modernisation | docs/roadmap/LEDGER.md:562 |
+| ui-modernisation | docs/roadmap/LEDGER.md:561 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:526 |
+| whiteboard | docs/roadmap/LEDGER.md:525 |
 | world-class | docs/roadmap/LEDGER.md:156 |
-| world-class | docs/roadmap/LEDGER.md:586 |
+| world-class | docs/roadmap/LEDGER.md:585 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2839 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2890 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2997 |

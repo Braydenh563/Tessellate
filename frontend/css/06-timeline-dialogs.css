@@ -3602,6 +3602,14 @@ aside[data-resizable="1"] {
   .timeline-daystrip-label .ph {
     display: none;
   }
+  /* The streak badge takes 26px of the same run: the year menu gives up the padding it has to spare (L-world-class-874). */
+  .timeline-daystrip-head .select-shell > .select-opener {
+    padding-inline: var(--space-2);
+    font-size: var(--text-sm);
+  }
+  .timeline-daystrip-label.ghost.small {
+    font-size: var(--text-sm);
+  }
 }
 /* A daily note's head: the day before and the day after, under its title
    (timeline.js `dailyNotePair`, called from note-cards.js). Ghost buttons on the card's own surface. */
@@ -3678,20 +3686,37 @@ aside[data-resizable="1"] {
 }
 
 
-/* The journal streak (L495): quiet text at the end of the strip's head. */
+/* The journal streak (L495): quiet text at the end of the strip's head. Its flame and number are for the phone only. */
 .timeline-streak {
   margin-inline-start: var(--space-2);
   font-size: var(--text-sm);
   white-space: nowrap;
 }
-/* On a phone the head's arrows, month and year already filled 358px of a
-   330px strip; the head wraps there and the streak takes its own line. */
+.timeline-streak-icon,
+.timeline-streak-n {
+  display: none;
+}
+/* On a phone the head's arrows, month and year already filled the 330px strip; the streak is a small badge (a flame and the
+   number, the words kept for a reader) so the head stays one row and the content starts at the 40% line.
+   Owner decided 2026-11-30, L-world-class-874. */
 @media (max-width: 599.98px) {
-  .timeline-daystrip-head {
-    flex-wrap: wrap;
-  }
   .timeline-streak {
-    flex-basis: 100%;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-1);
     margin-inline-start: 0;
+  }
+  .timeline-streak-icon,
+  .timeline-streak-n {
+    display: inline;
+  }
+  .timeline-streak-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
