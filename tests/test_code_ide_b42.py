@@ -93,9 +93,6 @@ def test_the_ide_file_waits_for_documents_js_before_it_is_fetched() -> None:
     documents-ide.js before documents.js defined `docToolPref` (found driving the attach-to path, dec-1111-d2)."""
     view = (JS / "documents-view.js").read_text(encoding="utf-8")
     assert 'ensureModule("library").then(() => lazyScript("/js/documents-ide.js"))' in view
-    # The whole library bundle (9fad5d85), which carries documents.js: a lone documents.js fetch ran before its siblings.
-    app = (JS / "app.js").read_text(encoding="utf-8")
-    assert '"/js/documents.js"' in app[app.index("  library: ["):app.index("  library: [") + 3000]
     assert not re.search(r'^lazyScript\("/js/documents-ide\.js"\)', view, re.M), "a bare top-level fetch races documents.js"
 
 

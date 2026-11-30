@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9172, frontend ids 2880, CSS sections 546, backend routes 743, backend modules 11744, test files 3265, tests 24754, plan headings 697, app scripts 32, boot scripts 41, script files 415.
+Counts: frontend functions 9172, frontend ids 2880, CSS sections 546, backend routes 743, backend modules 11744, test files 3266, tests 24756, plan headings 697, app scripts 32, boot scripts 41, script files 415.
 
 ## Frontend functions (9172)
 
@@ -5457,36 +5457,36 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docCmApplySpellcheck` | frontend/js/documents-view.js:494 |
-| `docCmChanged` | frontend/js/documents-view.js:886 |
-| `docCmDrawFor` | frontend/js/documents-view.js:799 |
-| `docCmExtensions` | frontend/js/documents-view.js:354 |
-| `docCmGutter` | frontend/js/documents-view.js:922 |
+| `docCmApplySpellcheck` | frontend/js/documents-view.js:492 |
+| `docCmChanged` | frontend/js/documents-view.js:884 |
+| `docCmDrawFor` | frontend/js/documents-view.js:797 |
+| `docCmExtensions` | frontend/js/documents-view.js:352 |
+| `docCmGutter` | frontend/js/documents-view.js:920 |
 | `docCmKeymap` | frontend/js/documents-view.js:184 |
-| `docCmLanguageEffects` | frontend/js/documents-view.js:893 |
-| `docCmRepaintFindings` | frontend/js/documents-view.js:671 |
-| `docCmSpellcheck` | frontend/js/documents-view.js:483 |
-| `docCmSyncFileType` | frontend/js/documents-view.js:832 |
-| `docCmSyncGutter` | frontend/js/documents-view.js:908 |
-| `docCmSyncLanguage` | frontend/js/documents-view.js:867 |
-| `docCmUpdate` | frontend/js/documents-view.js:506 |
-| `docCmViewLanguage` | frontend/js/documents-view.js:857 |
-| `docFenceGutterOn` | frontend/js/documents-view.js:904 |
-| `docFindingsPlugin` | frontend/js/documents-view.js:613 |
-| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:765 |
+| `docCmLanguageEffects` | frontend/js/documents-view.js:891 |
+| `docCmRepaintFindings` | frontend/js/documents-view.js:669 |
+| `docCmSpellcheck` | frontend/js/documents-view.js:481 |
+| `docCmSyncFileType` | frontend/js/documents-view.js:830 |
+| `docCmSyncGutter` | frontend/js/documents-view.js:906 |
+| `docCmSyncLanguage` | frontend/js/documents-view.js:865 |
+| `docCmUpdate` | frontend/js/documents-view.js:504 |
+| `docCmViewLanguage` | frontend/js/documents-view.js:855 |
+| `docFenceGutterOn` | frontend/js/documents-view.js:902 |
+| `docFindingsPlugin` | frontend/js/documents-view.js:611 |
+| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:763 |
 | `docIdeCall` | frontend/js/documents-view.js:335 |
-| `docLineClipboardEvent` | frontend/js/documents-view.js:973 |
-| `docLineClipboardExtension` | frontend/js/documents-view.js:1000 |
-| `docLineClipboardRange` | frontend/js/documents-view.js:961 |
-| `docLinePasteEvent` | frontend/js/documents-view.js:986 |
+| `docLineClipboardEvent` | frontend/js/documents-view.js:971 |
+| `docLineClipboardExtension` | frontend/js/documents-view.js:998 |
+| `docLineClipboardRange` | frontend/js/documents-view.js:959 |
+| `docLinePasteEvent` | frontend/js/documents-view.js:984 |
 | `docProseChord` | frontend/js/documents-view.js:166 |
 | `docRedoChord` | frontend/js/documents-view.js:127 |
 | `docTableCellClick` | frontend/js/documents-view.js:297 |
-| `docToggleCodeDraw` | frontend/js/documents-view.js:808 |
-| `docWatchAppearance` | frontend/js/documents-view.js:783 |
-| `ensureDocEditor` | frontend/js/documents-view.js:724 |
-| `mountDocEditor` | frontend/js/documents-view.js:693 |
-| `noteSurfaceGutter` | frontend/js/documents-view.js:1016 |
+| `docToggleCodeDraw` | frontend/js/documents-view.js:806 |
+| `docWatchAppearance` | frontend/js/documents-view.js:781 |
+| `ensureDocEditor` | frontend/js/documents-view.js:722 |
+| `mountDocEditor` | frontend/js/documents-view.js:691 |
+| `noteSurfaceGutter` | frontend/js/documents-view.js:1014 |
 
 ### frontend/js/documents-warm.js (2)
 
@@ -30622,7 +30622,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24754)
+## Tests (24756)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -31838,6 +31838,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_documents_row_patch.py | 4 |
 | tests/test_documents_undo_acts.py | 7 |
 | tests/test_documents_view_order_1111.py | 2 |
+| tests/test_documents_view_waits_for_bundle_setdocview.py | 2 |
 | tests/test_docux_1028.py | 6 |
 | tests/test_docview.py | 28 |
 | tests/test_docview_import.py | 7 |
