@@ -87,7 +87,7 @@ MOVED_OUT = {
     "sheets-selects.js": ("personas-pane.js", "gesture-kit.js"),
     "lightbox.js": ("lightbox-actions.js",),
     "settings.js": ("settings-health.js", "settings-controls.js"),
-    "library.js": ("library-contents-more.js", "library-contents.js", "library-link-groups.js", "library-selectbars.js", "library-doc-types.js"),
+    "library.js": ("library-contents-more.js", "library-contents.js", "library-link-groups.js", "library-selectbars.js", "library-doc-types.js", "library-render.js"),
     "selection.js": ("library-pick.js",),
     "dashboard.js": ("dash-day.js", "dash-night.js", "dash-orphans.js", "app-features.js", "dash-art.js"),
     "navigation.js": ("load-failed.js",),
