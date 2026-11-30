@@ -194,6 +194,6 @@ def test_questions_that_are_not_slots_are_left_alone():
 def test_slot_patterns_stay_linear(pattern, text):
     import time
 
-    start = time.process_time()
+    start = time.thread_time()
     pattern.match(text)
-    assert time.process_time() - start < 0.2
+    assert time.thread_time() - start < 0.2

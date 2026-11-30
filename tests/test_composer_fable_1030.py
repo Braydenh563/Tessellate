@@ -295,9 +295,9 @@ def test_f14_the_compare_and_tail_patterns_are_linear_on_blanks(name, text):
     import time
 
     pattern = _f14_patterns()[name]
-    started = time.process_time()
+    started = time.thread_time()
     pattern.search(text)
-    assert time.process_time() - started < 0.1, name
+    assert time.thread_time() - started < 0.1, name
 
 
 @pytest.mark.parametrize("name", sorted(_f14_patterns()))
