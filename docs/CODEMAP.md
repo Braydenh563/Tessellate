@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9251, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11742, test files 3193, tests 24567, plan headings 694, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9251, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11742, test files 3193, tests 24568, plan headings 694, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9251)
 
@@ -3019,25 +3019,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `companionPathAt` | frontend/js/companion-menu.js:1168 |
-| `companionPathEase` | frontend/js/companion-menu.js:1160 |
-| `companionPathKind` | frontend/js/companion-menu.js:1184 |
-| `companionPathPeak` | frontend/js/companion-menu.js:1191 |
-| `companionPathPlan` | frontend/js/companion-menu.js:1201 |
-| `mountBuddyPresets` | frontend/js/companion-menu.js:652 |
-| `nameMarkBuddyApplyPreset` | frontend/js/companion-menu.js:632 |
-| `nameMarkBuddyHome` | frontend/js/companion-menu.js:1112 |
-| `nameMarkBuddyKeepPresets` | frontend/js/companion-menu.js:601 |
+| `companionPathAt` | frontend/js/companion-menu.js:1173 |
+| `companionPathEase` | frontend/js/companion-menu.js:1165 |
+| `companionPathKind` | frontend/js/companion-menu.js:1189 |
+| `companionPathPeak` | frontend/js/companion-menu.js:1196 |
+| `companionPathPlan` | frontend/js/companion-menu.js:1206 |
+| `mountBuddyPresets` | frontend/js/companion-menu.js:657 |
+| `nameMarkBuddyApplyPreset` | frontend/js/companion-menu.js:637 |
+| `nameMarkBuddyHome` | frontend/js/companion-menu.js:1117 |
+| `nameMarkBuddyKeepPresets` | frontend/js/companion-menu.js:606 |
 | `nameMarkBuddyMenu` | frontend/js/companion-menu.js:222 |
-| `nameMarkBuddyPresets` | frontend/js/companion-menu.js:593 |
-| `nameMarkBuddySavePreset` | frontend/js/companion-menu.js:609 |
-| `nameMarkBuddyVisit` | frontend/js/companion-menu.js:1034 |
+| `nameMarkBuddyPresets` | frontend/js/companion-menu.js:598 |
+| `nameMarkBuddySavePreset` | frontend/js/companion-menu.js:614 |
+| `nameMarkBuddyVisit` | frontend/js/companion-menu.js:1039 |
 | `nameMarkViewerActs` | frontend/js/companion-menu.js:183 |
-| `nameMarkViewerBlinks` | frontend/js/companion-menu.js:571 |
-| `nameMarkViewerFace` | frontend/js/companion-menu.js:552 |
-| `nameMarkViewerFit` | frontend/js/companion-menu.js:461 |
-| `nameMarkViewerFollow` | frontend/js/companion-menu.js:506 |
-| `nameMarkViewerNear` | frontend/js/companion-menu.js:547 |
+| `nameMarkViewerBlinks` | frontend/js/companion-menu.js:576 |
+| `nameMarkViewerFace` | frontend/js/companion-menu.js:557 |
+| `nameMarkViewerFit` | frontend/js/companion-menu.js:466 |
+| `nameMarkViewerFollow` | frontend/js/companion-menu.js:511 |
+| `nameMarkViewerNear` | frontend/js/companion-menu.js:552 |
 | `openNameMarkViewer` | frontend/js/companion-menu.js:35 |
 
 ### frontend/js/companion-remark.js (4)
@@ -30670,7 +30670,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24567)
+## Tests (24568)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -31165,7 +31165,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_menu_choose_1554.py | 1 |
 | tests/test_companion_mind.py | 8 |
 | tests/test_companion_mind_1107.py | 13 |
-| tests/test_companion_motion.py | 113 |
+| tests/test_companion_motion.py | 114 |
 | tests/test_companion_near_1465.py | 5 |
 | tests/test_companion_never_clipped_1463.py | 3 |
 | tests/test_companion_node_perch_1686.py | 3 |
