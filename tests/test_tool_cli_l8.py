@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import io
 import json
+from pathlib import Path
 
 from tessellate import mcp_server
 from tessellate.core import deps
@@ -48,7 +49,7 @@ def test_an_unknown_or_turned_off_tool_exits_nonzero_and_says_so(app_state):
 def test_the_launcher_hands_tool_to_the_cli():
     from tessellate import __main__ as launcher
 
-    src = open(launcher.__file__, encoding="utf-8").read()
+    src = Path(launcher.__file__).read_text(encoding="utf-8")
     assert "sys.argv[1] == \"tool\"" in src and "mcp_server.run_cli" in src
 
 
@@ -63,5 +64,6 @@ def test_the_skill_lists_the_offered_tools_and_no_secret(app_state):
 def test_capabilities_hands_the_skill_to_settings(client):
     mcp = client.get("/capabilities").json()["features"]["mcp"]
     assert "tessellate tool" in mcp["skill_md"]
-    js = open("frontend/js/settings-controls.js", encoding="utf-8").read()
-    assert "mcp.skill_md" in js and 'id="mcp-skill-copy"' in open("frontend/surfaces/settings.html", encoding="utf-8").read()
+    js = Path("frontend/js/settings-controls.js").read_text(encoding="utf-8")
+    html = Path("frontend/surfaces/settings.html").read_text(encoding="utf-8")
+    assert "mcp.skill_md" in js and 'id="mcp-skill-copy"' in html

@@ -7,11 +7,12 @@ from __future__ import annotations
 import functools
 import os
 import subprocess
-from datetime import datetime, timezone
 from pathlib import Path
 
+from tessellate.core import clock
+
 _ROOT = Path(__file__).resolve().parents[3]
-STARTED_AT = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+STARTED_AT = clock.utc().strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 @functools.lru_cache(maxsize=1)
