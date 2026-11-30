@@ -1010,12 +1010,21 @@ function wireEscapedActionMenu(wrap) {
     //: first.
     menu.style.maxHeight = "none";
     //: A select's list is at least its trigger's width (escaped, CSS's 100%
-    //: would be the viewport's), capped at the window.
-    if (menu.classList.contains("select-menu")) {
+    //: would be the viewport's), capped at the window. Not when a stacked
+    //: Settings row (a phone) stretches the trigger to the pane: that width
+    //: is the row's, not the field's, and the list sizes to its options
+    //: (L-general-84: Filing style 264px for 106px of names).
+    const isSelect = menu.classList.contains("select-menu");
+    menu.style.minWidth = "";
+    const row = isSelect ? opener.closest(".setting-row") : null;
+    if (isSelect && !(row && getComputedStyle(row).flexDirection === "column")) {
       menu.style.minWidth = `${Math.min(anchor.width, innerWidth - 2 * margin)}px`;
     }
     const box = menu.getBoundingClientRect();
-    let left = anchor.right - box.width;
+    //: A select's list is read down from the value it replaces, so it starts
+    //: under the trigger's left edge when it fits (the same rule as
+    //: `action-menu-start` in openActionMenu); at the floor the two agree.
+    let left = isSelect && anchor.left + box.width <= window.innerWidth - margin ? anchor.left : anchor.right - box.width;
     let top = anchor.bottom + 4;
     if (left < margin) left = margin;
     if (left + box.width > window.innerWidth - margin) {
