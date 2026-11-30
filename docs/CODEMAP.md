@@ -15306,7 +15306,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/export.ics` | GET | `export_ics` | src/tessellate/api/routes_reminders.py:415 |
 | `/export/backup` | GET | `export_backup` | src/tessellate/api/routes_settings_transfer.py:55 |
 | `/export/board-folder` | POST | `export_board_folder` | src/tessellate/api/routes_settings_transfer.py:339 |
-| `/export/csv` | GET | `export_csv` | src/tessellate/api/routes_settings_transfer.py:848 |
+| `/export/csv` | GET | `export_csv` | src/tessellate/api/routes_settings_transfer.py:851 |
 | `/export/folder` | GET | `export_notebook_folder` | src/tessellate/api/routes_import.py:298 |
 | `/export/json` | GET | `export_json` | src/tessellate/api/routes_settings_transfer.py:79 |
 | `/export/markdown` | GET | `export_markdown` | src/tessellate/api/routes_settings_transfer.py:222 |
@@ -15399,9 +15399,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/import/app/batches` | POST | `open_batch` | src/tessellate/api/routes_import.py:111 |
 | `/import/app/batches/{batch_id}` | DELETE | `drop_batch` | src/tessellate/api/routes_import.py:148 |
 | `/import/app/batches/{batch_id}` | POST | `add_to_batch` | src/tessellate/api/routes_import.py:126 |
-| `/import/directory` | POST | `import_directory` | src/tessellate/api/routes_settings_transfer.py:614 |
-| `/import/document` | POST | `import_document` | src/tessellate/api/routes_settings_transfer.py:741 |
-| `/import/markdown` | POST | `import_markdown` | src/tessellate/api/routes_settings_transfer.py:634 |
+| `/import/directory` | POST | `import_directory` | src/tessellate/api/routes_settings_transfer.py:617 |
+| `/import/document` | POST | `import_document` | src/tessellate/api/routes_settings_transfer.py:744 |
+| `/import/markdown` | POST | `import_markdown` | src/tessellate/api/routes_settings_transfer.py:637 |
 | `/import/reports/{report_id}` | GET | `import_report_page` | src/tessellate/api/routes_import.py:289 |
 | `/improve` | POST | `improve_writing` | src/tessellate/api/routes_entries.py:360 |
 | `/inspect` | POST | `inspect_model` | src/tessellate/api/routes_models.py:1080 |
@@ -26458,17 +26458,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `ImportDirectoryRequest` | src/tessellate/api/routes_settings_transfer.py:443 |
 | `_check_upload` | src/tessellate/api/routes_settings_transfer.py:261 |
 | `_copy_into` | src/tessellate/api/routes_settings_transfer.py:291 |
-| `_create_document_notes` | src/tessellate/api/routes_settings_transfer.py:823 |
+| `_create_document_notes` | src/tessellate/api/routes_settings_transfer.py:826 |
 | `_export_rows` | src/tessellate/api/routes_settings_transfer.py:44 |
 | `_exported_created` | src/tessellate/api/routes_settings_transfer.py:386 |
-| `_finish_directory_import` | src/tessellate/api/routes_settings_transfer.py:562 |
-| `_import_directory_files` | src/tessellate/api/routes_settings_transfer.py:584 |
+| `_finish_directory_import` | src/tessellate/api/routes_settings_transfer.py:565 |
+| `_import_directory_files` | src/tessellate/api/routes_settings_transfer.py:587 |
 | `_import_file` | src/tessellate/api/routes_settings_transfer.py:498 |
-| `_import_markdown_files` | src/tessellate/api/routes_settings_transfer.py:669 |
+| `_import_markdown_files` | src/tessellate/api/routes_settings_transfer.py:672 |
 | `_is_png` | src/tessellate/api/routes_settings_transfer.py:287 |
 | `_is_svg` | src/tessellate/api/routes_settings_transfer.py:279 |
 | `_keep_exported_state` | src/tessellate/api/routes_settings_transfer.py:403 |
-| `_link_imported` | src/tessellate/api/routes_settings_transfer.py:655 |
+| `_link_imported` | src/tessellate/api/routes_settings_transfer.py:658 |
 | `_parse_frontmatter` | src/tessellate/api/routes_settings_transfer.py:409 |
 | `_run_directory_import` | src/tessellate/api/routes_settings_transfer.py:490 |
 | `_stream_and_close` | src/tessellate/api/routes_settings_transfer.py:331 |
@@ -26478,12 +26478,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `build_markdown_export` | src/tessellate/api/routes_settings_transfer.py:153 |
 | `export_backup` | src/tessellate/api/routes_settings_transfer.py:56 |
 | `export_board_folder` | src/tessellate/api/routes_settings_transfer.py:340 |
-| `export_csv` | src/tessellate/api/routes_settings_transfer.py:849 |
+| `export_csv` | src/tessellate/api/routes_settings_transfer.py:852 |
 | `export_json` | src/tessellate/api/routes_settings_transfer.py:81 |
 | `export_markdown` | src/tessellate/api/routes_settings_transfer.py:223 |
-| `import_directory` | src/tessellate/api/routes_settings_transfer.py:615 |
-| `import_document` | src/tessellate/api/routes_settings_transfer.py:742 |
-| `import_markdown` | src/tessellate/api/routes_settings_transfer.py:636 |
+| `import_directory` | src/tessellate/api/routes_settings_transfer.py:618 |
+| `import_document` | src/tessellate/api/routes_settings_transfer.py:745 |
+| `import_markdown` | src/tessellate/api/routes_settings_transfer.py:639 |
 | `write_markdown_notes` | src/tessellate/api/routes_settings_transfer.py:173 |
 
 ### src/tessellate/api/routes_spaces.py (24)
