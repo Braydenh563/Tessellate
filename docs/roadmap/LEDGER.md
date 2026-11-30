@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 96 | 110 | 4 | 0 | 16 | 210 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 6 | 0 | 0 | 0 | 6 |
-| general | 0 | 3 | 1 | 0 | 8 | 4 |
-| all | 96 | 120 | 6 | 0 | 24 | 222 |
+| general | 0 | 2 | 1 | 0 | 8 | 3 |
+| all | 96 | 119 | 6 | 0 | 24 | 221 |
 
 ## graph
 
@@ -163,7 +163,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 - [ ] **L-general-2** `general` partly, S: Harden CI supply chain: pin the remaining actions to a commit SHA and add an actionlint/zizmor workflow. From ANALYSIS.md:4348. Evidence: persist-credentials false is on every checkout and tested (test_workflow_action_pins.py, 2026-11-30). Write-scoped third-party actions are pinned; 30 first-party and read-only `uses:` lines still name a tag, and their SHAs need a lookup in other repositories, which this session's GitHub scope does not allow; no zizmor/actionlint workflow
 - [ ] **L-general-20** `general` open, M: Run the stable ui sweeps and deepflows.js in CI on every merge. From open-work sweep 2026-11-12, docs/ROADMAP.md:161. Evidence: deepflows.js is not called by scripts/gate.sh or by any workflow. The ui-sweeps run only through the local `gate.sh --sweeps`, never in CI. ARCHITECTURE.md:1799 also says "move the 20 stable sweeps in
-- [ ] **L-general-25** `general` open, S: Confirm or replace the question_noise misspelling table's source. From open-work sweep 2026-11-12, docs/THIRD_PARTY.md:101. Evidence: The question_noise.py misspelling table may be CC BY-SA 4.0 from Wikipedia. Its provenance is unconfirmed, and nothing tracks confirming or replacing it. This is a licence risk under AGPL.
 - [ ] **L-general-61** `general` open, M: Find what lays out 10 times a second while the companion idles (tempo steps on SVG). From agent E, L707 probe. Evidence: avatars.js nameMarkBuddyTempo: Atlas idle on the dashboard at 4x, 1093x614: 12 to 16 layouts per 1.2 s with the companion on, 0 with it off (MODE probe, 3 runs)
 
 ## Owner calls

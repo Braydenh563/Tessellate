@@ -35,7 +35,7 @@ with its owner named in the entry.
 
 ## Open items
 
-None (2026-11-30: 1779 and 904 were placed, and moved to HISTORY; L-general-28).
+None.
 
 ## Placed (last 20, newest first)
 - 2026-11-05: 1685 (the shape bar, Filled keeps its colour, the app's own colour popover with hex and opacity) to WHITEBOARD_PLAN "Placed from INBOX, 2026-11-04"; 1686 (Atlas perches on every mind map node) to MINDMAP_PLAN "Placed from INBOX, 2026-11-04".
