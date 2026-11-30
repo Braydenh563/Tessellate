@@ -3121,13 +3121,13 @@ header#top-bar[data-scrolled="1"],
 
 /* Settings, the same fade (L-general-78, motionflag `settings`, 1440 light, SECTIONS 0:6 to 16:21): what a
    press there reveals. A status line fades as its words arrive (`:not(:empty)`, which starts the animation
-   when they do); an opened section's body fades as it opens. Left instant on purpose: the side list and the
+   when they do); an opened section's body fades as it opens (`::details-content`: a child selector `> :not(summary)` sat in the universal bucket, tests/test_css_rule_buckets.py). Left instant on purpose: the side list and the
    pane's title row when a profile or "Show all" redraws the pane (the new one is there in the same frame),
    a button's own label while it works (`.ph-text`, the press's answer), and the companion's blink. */
 #settings-modal .settings-reset-section,
 #settings-modal .setting-hint-row,
 #settings-modal .prefs-save-row,
-#settings-modal details[open] > :not(summary),
+#settings-modal details[open]::details-content,
 #settings-modal .status:not(:empty),
 #learned-check-result,
 #learned-run-note:not(:empty),
