@@ -1595,6 +1595,12 @@
                   app starts the same server with its --mcp option.
                 </p>
                 <p>
+                  An agent that has a shell but no MCP client can run the same
+                  tools with "tessellate tool NAME --json". Copy as a skill
+                  copies a SKILL.md that tells it when to use them and lists
+                  the tools on offer now.
+                </p>
+                <p>
                   Make a link gives one app an address and its own token, for
                   a client that connects over HTTP. The link works only on this
                   computer unless LAN mode is on, reads only unless you ticked
@@ -1627,6 +1633,7 @@
               <p id="mcp-config-note" class="muted hidden"></p>
               <div class="row">
                 <button type="button" id="mcp-config-copy" class="ghost small"><i class="ph ph-copy ph-lead" aria-hidden="true"></i> Copy</button>
+                <button type="button" id="mcp-skill-copy" class="ghost small"><i class="ph ph-copy ph-lead" aria-hidden="true"></i> Copy as a skill</button>
               </div>
               <!-- INBOX 1860: a link and a token per app, for a client that connects
                    over HTTP instead of starting the server itself. -->

@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 96 | 110 | 4 | 0 | 16 | 210 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 6 | 0 | 0 | 0 | 6 |
-| general | 0 | 12 | 3 | 0 | 8 | 15 |
-| all | 96 | 129 | 8 | 0 | 24 | 233 |
+| general | 0 | 11 | 3 | 0 | 8 | 14 |
+| all | 96 | 128 | 8 | 0 | 24 | 232 |
 
 ## graph
 
@@ -162,7 +162,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## general
 
 - [ ] **L-general-2** `general` partly, S: Harden CI supply chain: pin the remaining actions to a commit SHA and add an actionlint/zizmor workflow. From ANALYSIS.md:4348. Evidence: persist-credentials false is on every checkout and tested (test_workflow_action_pins.py, 2026-11-30). Write-scoped third-party actions are pinned; 30 first-party and read-only `uses:` lines still name a tag, and their SHAs need a lookup in other repositories, which this session's GitHub scope does not allow; no zizmor/actionlint workflow
-- [ ] **L-general-8** `general` open, S: Add `python -m tessellate tool NAME --json` over mcp_server.offered_tools() and a SKILL.md intent-router snippet on Settings' MCP row. From ANALYSIS.md:4353. Evidence: __main__.py argparse has no `tool` subcommand; renderMcpSnippet in settings-controls.js has no SKILL.md
 - [ ] **L-general-9** `general` open, S: Make new source-text tests carry a docstring saying why behaviour cannot be asserted, and have gate.sh print the source-text test count. From ANALYSIS.md:4355. Evidence: grep read_text scripts/gate.sh returns nothing; 54% of test files read file text per the review
 - [ ] **L-general-11** `general` open, M: Build a meeting-prep brief: a reminder naming a person or topic pulls the last related notes into a card at fire time. From ANALYSIS.md:1217. Evidence: grep meeting.prep in src and frontend/js returns nothing
 - [ ] **L-general-15** `general` partly, L: W34 L1 remainder: 265 true, 125 owner-call, 22 hardware-only and 153 unverifiable rows by spoke, each confirmed as a LEDGER row or built. From ledger-1112 X20. Evidence: the w34-*.md spoke lists were retired into LEDGER rows (OPEN.md and w34 sources); recheck that each of the 265 true rows has its row

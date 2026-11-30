@@ -2328,6 +2328,7 @@
     if (!mcp?.installed || !mcp.config) {
       pre.classList.add("hidden");
       copy.classList.add("hidden");
+      $("mcp-skill-copy").classList.add("hidden");
       note.textContent = mcp?.reason || "This install cannot start the tool server.";
       note.classList.remove("hidden");
       return;
@@ -2338,6 +2339,9 @@
     const text = JSON.stringify({ mcpServers: { tessellate: mcp.config } }, null, 2);
     pre.textContent = text;
     copy.onclick = () => copyToClipboard(text, copy);
+    const skill = $("mcp-skill-copy");
+    skill.classList.toggle("hidden", !mcp.skill_md);
+    skill.onclick = () => copyToClipboard(mcp.skill_md, skill);
     renderMcpClients();
   }
 

@@ -530,3 +530,59 @@ def _serve_lines(stdin: TextIO, stdout: TextIO) -> None:
 
 if __name__ == "__main__":
     serve()
+
+
+def run_cli(argv: list[str], out: TextIO | None = None, err: TextIO | None = None) -> int:
+    """`python -m tessellate tool [NAME] [--args JSON] [--json]` (L-general-8): no NAME lists the
+    tools this server offers; with one, runs it as a fresh MCP call would (same offer list, same
+    writes switch, same event-log name) and prints the result. Exit 0 ran, 1 refused or failed, 2 bad input."""
+    import argparse
+
+    out, err = out or sys.stdout, err or sys.stderr
+    parser = argparse.ArgumentParser(prog="tessellate tool", description="Run one of the tools the MCP server offers")
+    parser.add_argument("name", nargs="?", help="the tool to run; omit to list them")
+    parser.add_argument("--args", default="{}", metavar="JSON", help="the tool's arguments, a JSON object")
+    parser.add_argument("--json", action="store_true", help="print JSON (the list and the result are JSON either way)")
+    ns = parser.parse_args(argv)
+    if not ns.name:
+        listing = _tool_list_payload()
+        if ns.json:
+            print(json.dumps(listing), file=out)
+        else:
+            for item in listing:
+                print(f"{item['name']}: {_first_line(item['description'])}", file=out)
+        return 0
+    try:
+        arguments = json.loads(ns.args)
+    except ValueError:
+        arguments = None
+    if not isinstance(arguments, dict):
+        print("--args must be a JSON object, for example '{\"query\": \"cats\"}'.", file=err)
+        return 2
+    reply = _call_tool(ns.name, arguments)
+    text = reply["content"][0]["text"]
+    if reply["isError"]:
+        print(text, file=err)
+        return 1
+    print(text if ns.json else json.dumps(json.loads(text), indent=2), file=out)
+    return 0
+
+
+def skill_markdown(command: str) -> str:
+    """A SKILL.md for an agent with a shell and no MCP client (L-general-8): when to reach for
+    this notebook, how to run a tool, and one line per tool offered right now (so it follows
+    Settings, Tools it can use). No token or path is in it."""
+    lines = [
+        "---",
+        "name: tessellate-notebook",
+        "description: Read the user's Tessellate notes, and add or change them when writes are on. Use when the user asks what they wrote, planned or saved, or to file a note.",
+        "---",
+        "",
+        "Run a tool: `" + command + " NAME --args '{\"key\": \"value\"}' --json`. "
+        "Leave NAME out to list the tools. Exit 0 ran, 1 refused, 2 bad arguments.",
+        "",
+        "Pick by intent:",
+        "",
+    ]
+    lines += [f"- `{spec.name}`: {_first_line(spec.description, 100)}" for spec in offered_tools()]
+    return "\n".join(lines) + "\n"
