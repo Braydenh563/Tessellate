@@ -31,7 +31,7 @@ def test_over_phone_settings_a_toast_passes_presses_through_except_on_its_own_bu
     css = _css("01-forms-settings.css")
     at = css.index(":root.modal-open #toast-box > .toast {")
     assert "pointer-events: none" in css[at : at + 120]
-    assert "#toast-box > .toast :is(button, a) {\n    pointer-events: auto;" in css
+    assert "#toast-box > .toast a {\n    pointer-events: auto;" in css
 
 
 def test_a_nested_menu_level_carries_the_ring_room_up_through_its_group() -> None:

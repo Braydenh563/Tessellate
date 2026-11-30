@@ -5660,7 +5660,8 @@ select {
   :root.modal-open #toast-box > .toast {
     pointer-events: none;
   }
-  :root.modal-open #toast-box > .toast :is(button, a) {
+  :root.modal-open #toast-box > .toast button,
+  :root.modal-open #toast-box > .toast a {
     pointer-events: auto;
   }
 }
