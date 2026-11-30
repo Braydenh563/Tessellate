@@ -190,7 +190,7 @@ def test_a_submenu_is_a_menu_in_a_menu_with_a_nested_level_where_a_flyout_cannot
     assert "menu-back" in app.split("function openKebabSheet(", 1)[1][:900], "the back row would close the sheet"
     close = app.split("function closeActionMenus(", 1)[1][:1500]
     assert "menu-nested" in close and "menu-group-open" in close, "a closed menu would reopen inside its nested level"
-    lib = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    lib = frontend_text("library.js")
     #: The group's rows are filtered in place now (submenu-1031 compacted it
     #: for the boot budget); the intent, one group holding the text rows, holds.
     assert re.search(r'Text and description", items: (?:words|menuRows\.filter)', lib), "the picture card's text rows are a flat list again"
@@ -1281,7 +1281,7 @@ def test_a_facts_line_chip_opens_a_surface_rather_than_the_card() -> None:
     pressable chip rather than a hand-built one, and the picture card's facts
     line holds no disclosure.
     """
-    library = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     assert 'textChip.className = "library-chip library-image-text-chip"' in library, (
         "the picture card's reading chip is `.library-chip`, the app's own "
         "pressable chip (DESIGN.md, the recipe index)"
@@ -1397,7 +1397,7 @@ def test_every_selection_bar_is_one_sticky_recipe() -> None:
        for exactly that ("the bar is clear so it is hard to see").
     """
     markup = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    library = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     css = "\n".join(path.read_text(encoding="utf-8") for path in CSS)
 
     # Every bar in the markup that shows a selection count, by the two id
@@ -4061,7 +4061,7 @@ def test_a_facts_row_opens_its_lists_below_itself() -> None:
     whose panels sit after the row, so opening one never reflows the row; no
     `<details>` is built into it; every fact is one height; and the cards are
     dealt into columns rather than laid in a grid whose rows stretch."""
-    code = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    code = frontend_text("library.js")
     start = code.index("function skillCard(")
     card = code[start:code.index("\n}\n", start)]
     assert 'createElement("details")' not in card, "a facts row toggle is a button, not a <details>"
@@ -5254,7 +5254,7 @@ def test_a_library_row_reserves_no_leading_slot_for_a_thumbnail() -> None:
     assert thumb, "the Rows thumbnail rule is missing"
     order = re.search(r"order\s*:\s*(-?\d+)", thumb[0])
     assert order and int(order.group(1)) > 0, "a Rows thumbnail follows the title; it never leads the row"
-    assert "has-thumbs" not in (ROOT / "frontend/js/library.js").read_text(encoding="utf-8")
+    assert "has-thumbs" not in frontend_text("library.js")
 
 
 #: **The hover tick is a control with its icon, not an empty box** (INBOX 722,
@@ -5273,7 +5273,7 @@ def test_the_library_hover_tick_shows_its_check_and_names_itself() -> None:
     assert faint, "an unchecked Library tick draws a faint check (library-lazy.css)"
     assert 'content: ""' in faint[0] and "border-width: 0 2px 2px 0" in faint[0]
     assert re.search(r"border(?:-color)?\s*:[^;]*var\(--(?:muted|faint)", faint[0]) or "border-color: var(--muted)" in faint[0]
-    script = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    script = frontend_text("library.js")
     assert re.search(r'tick\.className = "library-card-tick";\s*tick\.title = "Select"', script), "the tick names itself on hover"
 
 
@@ -6479,6 +6479,8 @@ PANEL_FIXED_HTML = {
 }
 PANEL_FIXED_JS = {
     "app.js": "confirm and prompt dialogs: small, centred, answered at once",
+    "library-contents-more.js": "the Activity card's read-only detail dialog: small, centred, closed at once (it was masked while library.js held a head elsewhere)",
+    "library-link-groups.js": "the bookmark folder manager: a small centred list dialog, re-rendered in place (same note)",
     "chat-edit.js": "an inline edit overlay",
     "citation-peek.js": "an anchored panel",
     "documents-code.js": "help bodies and anchored menus",
@@ -7670,7 +7672,7 @@ def test_a_zoom_readout_is_a_value_field():
     assert "A number you read and may type" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
     readout = re.compile(r"textContent = `[^`]*%`")
     frozen = {
-        "documents-instruments.js": 1, "graph.js": 1, "library.js": 2, "settings-controls.js": 5, "settings-panes.js": 1,
+        "documents-instruments.js": 1, "graph.js": 1, "library-ocr-regions.js": 1, "library-ocr-workspace.js": 1, "settings-controls.js": 5, "settings-panes.js": 1,
         "settings.js": 5, "suggestions-inbox.js": 1, "whiteboard-format.js": 2,
     }
     found = {}
@@ -7739,14 +7741,14 @@ def test_a_picked_sidebar_row_keeps_a_row_of_room():
     find = unwrapped((js / "settings-find.js").read_text(encoding="utf-8"))
     follow = find.split("function settingsNavFollow(link) {", 1)[1].split("\n}\n", 1)[0]
     assert "nearestScrollParent.reveal(" in follow and "scrollTo(" not in follow and "scrollIntoView" not in follow
-    library = (js / "library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     tree = library.split("function contentsTreeKeys(event) {", 1)[1].split("\n}\n", 1)[0]
     assert "nearestScrollParent.reveal(target)" in tree and "scrollIntoView" not in tree
 
 
 #: Files that still decorate a built menu's rows by index into `:scope > .menu-item`. A glyph on a menu row rides on its
 #: item (`lead`, the kebabMenu recipe), so a regrouped menu keeps it on the right row; these may only fall, never grow.
-INDEX_MATCHED_MENU_ROWS = {"diagram-builder.js", "diagram-kindbar.js", "library.js"}
+INDEX_MATCHED_MENU_ROWS = {"diagram-builder.js", "diagram-kindbar.js", "library-doc-types.js"}
 
 
 def test_a_menu_rows_glyph_rides_on_its_item_not_on_its_index() -> None:

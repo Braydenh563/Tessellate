@@ -122,13 +122,19 @@ EXPECTED = {
         '`That ${isDocument ? "document" : "note"} is not on the graph right now: a filter or the view may be hiding it.`',
         '"Nothing to export yet."',
     ],
-    'library.js': [
+    'library-render.js': [
         '"A note can\'t be linked to itself."',
+    ],
+    'library-ocr-edit.js': [
         'chosen.said',
         '"There is nothing to ask about yet. Read the page first."',
         '"There is nothing to copy yet."',
         '"There is nothing to save yet."',
+    ],
+    'library.js': [
         'updated.message || (image._isImage ? "No description was written. Check that a vision model is running in Settings, Models." : "No description was written. Check a model is running in Settings, Models.")',
+    ],
+    'library-contents.js': [
         '"A bookmark needs a URL."',
     ],
     'lightbox-actions.js': [
@@ -240,7 +246,7 @@ EXPECTED = {
 
 #: Rule 4 (2026-10-10): situations the app expects, moved here from FAULTS.
 EXPECTED_RULE4 = {'settings-wiring.js': ['body.warning'], 'attachment-actions.js': ['"That upload is no longer in the Library; it may have been deleted."',
-        '"That file is no longer in the Library; it may have been deleted."'], 'documents-code-format.js': ['"Formatting needs the code editor, which has not loaded."'], 'whiteboard-library.js': ['"That icon is not in the library\'s set."'], 'documents-suggest.js': ['"The chat isn\'t available right now."'], 'library.js': ['"The chat isn\'t available right now."'], 'documents-prose.js': ['`Reading stopped: ${event.error || "the voice did not answer"}.`']}
+        '"That file is no longer in the Library; it may have been deleted."'], 'documents-code-format.js': ['"Formatting needs the code editor, which has not loaded."'], 'whiteboard-library.js': ['"That icon is not in the library\'s set."'], 'documents-suggest.js': ['"The chat isn\'t available right now."'], 'library-ocr-edit.js': ['"The chat isn\'t available right now."'], 'documents-prose.js': ['`Reading stopped: ${event.error || "the voice did not answer"}.`']}
 for _name, _messages in EXPECTED_RULE4.items():
     EXPECTED.setdefault(_name, []).extend(_messages)
 
@@ -317,12 +323,20 @@ FAULTS = {
         '"The pins were not saved."': 'the selection bar\'s Pin or Unpin write failed: the pins shown are not the pins kept',
         '`The topics were not changed: ${e?.message || e}`': 'a topic merge, removal or reset request failed: the grouping shown is not the grouping kept',
     },
-    'library.js': {
+    'library-contents-more.js': {
         '`The topic was not renamed: ${e?.message || e}.`': 'the rename request failed: the name shown is not the name kept',
+    },
+    'library-create-skills.js': {
         '`${nounCount(failed, "item")} couldn\'t be restored.`': 'a bulk restore partly failed',
         '`${nounCount(failed, "item")} couldn\'t be deleted.`': 'a bulk delete partly failed',
+    },
+    'library-docs-images.js': {
         '`${nounCount(failed, "document")} couldn\'t be deleted.`': 'a bulk delete partly failed',
+    },
+    'library-ocr-regions.js': {
         '"That region couldn\'t be cut out of the page."': 'cutting the region out of the page image failed',
+    },
+    'library-selectbars.js': {
         '`${nounCount(failed, "board")} couldn\'t be deleted.`': 'a bulk delete partly failed',
         '`${nounCount(failed, "bookmark")} couldn\'t be deleted.`': 'a bulk delete partly failed',
     },
@@ -390,7 +404,7 @@ DYNAMIC = {
     "settings-packages.js": {'result.failed ? true : result.started ? false : "info"', 'result.failed ? true : result.removed ? false : "info"'},
     "suggestions-inbox.js": {"linked < sure.length"},  # a partial link run
     "whiteboard-clipboard.js": {"Boolean(left)"},  # a clear that left items behind
-    "library.js": {'described?.caption ? false : "info"'},  # no caption written is plain
+    'library-ocr-edit.js': {'described?.caption ? false : "info"'},
 }
 
 

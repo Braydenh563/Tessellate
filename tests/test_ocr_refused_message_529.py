@@ -6,14 +6,13 @@ while a picture's press wrote it (ocr717.js "a read that cannot run says what
 to do", 1440 and 390).
 """
 import re
-from pathlib import Path
+from tests._app_js import frontend_text
 
 # library.js is fetched with the Library, after the boot scripts app_js_text reads.
-LIBRARY = Path(__file__).resolve().parents[1] / "frontend" / "js" / "library.js"
 
 
 def _body(name: str) -> str:
-    js = LIBRARY.read_text(encoding="utf-8")
+    js = frontend_text("library.js")
     start = js.index(f"function {name}(")
     end = js.index("\n}\n", start)
     return js[start:end]

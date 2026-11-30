@@ -16,6 +16,7 @@ from pathlib import Path
 
 from tessellate.ai.help_topics_more import HELP_GROUPS, MORE_TOPICS, TOPIC_META
 from tessellate.core.filetypes import FILE_TYPES
+from tests._app_js import frontend_text
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 JS = FRONTEND / "js"
@@ -45,7 +46,7 @@ def test_there_is_one_opener_and_every_hand_written_door_calls_it():
     mermaid = _read("documents-mermaid.js")
     assert mermaid.count("async function diagramDoor(") == 1
     assert "diagramModel.door = diagramDoor;" in mermaid and "diagramDoor }" not in mermaid.split("Object.assign(window, {")[1].split("});")[0]
-    library = _read("library.js")
+    library = frontend_text("library.js")
     create = library.split("  diagram: {\n    label: \"ph:flow-arrow New diagram\"", 1)[1][:300]
     assert "diagramModel.door({ doc: true })" in create
     assert '"diagram"' in library.split("const LIBRARY_CREATE_ORDER = [", 1)[1].split("]", 1)[0]

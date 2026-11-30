@@ -7,6 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from tessellate.core import reminder_notifier as rn
+from tests._app_js import frontend_text
 
 NOW = datetime(2026, 10, 11, 9, 0)
 
@@ -148,7 +149,7 @@ def test_note_toasts_name_the_note_l169():
     ):
         assert said in js, said
     assert 'toastAction("Moved to the bin."' not in js
-    library = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     #: Said through the realiser's done line since L-chat-255, which ends the sentence.
     assert 'voiceLine("done", `Archived \u201c${item.title}\u201d`)' in library
     assert 'voiceLine("done", `Deleted \u201c${item.title}\u201d`)' in library

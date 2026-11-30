@@ -14,11 +14,12 @@ import re
 from pathlib import Path
 
 from tests._app_js import app_js_text, documents_text, index_html_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = index_html_text()
 DOCS_JS = documents_text()
-LIBRARY_JS = (ROOT / "frontend/js/library.js").read_text(encoding="utf-8")
+LIBRARY_JS = frontend_text("library.js")
 
 
 def _function(name: str) -> str:

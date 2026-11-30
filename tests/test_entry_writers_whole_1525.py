@@ -51,7 +51,7 @@ ALLOWED = {
     "editor.js:offerToCreateWikiTarget": _NEW,
     "graph-canvas.js:gcWriteUnresolved": _NEW,
     "graph.js:saveGraphNewNote": _NEW,
-    "library.js:<top>": _NEW,
+    "library-ocr-edit.js:<top>": _NEW,
     "entry-card.js:renderInlineAction": _NEW,
     "media.js:saveSketch": _NEW,
     "whiteboard-convert.js:cvKeepEmf": "a new note made to hold an imported EMF file, its text only the file's name",

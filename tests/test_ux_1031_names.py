@@ -63,6 +63,6 @@ def test_a_colour_field_carries_no_popup_attributes():
 
 
 def test_a_library_group_heading_is_named_by_its_drawn_words_and_count():
-    text = _js("library.js")
+    text = frontend_text("library.js")
     assert 'heading.append(caret, contentsGroupMark(key), name, " ", count);' in text
     assert 'heading.setAttribute("aria-label", `${label}, ${total}`)' not in text

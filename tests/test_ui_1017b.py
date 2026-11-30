@@ -77,7 +77,7 @@ def test_a_finished_jobs_logs_button_stays_top_right_on_the_title_line():
 def test_ocr_workspace_without_a_renderer_lists_the_file_and_links_to_packages():
     """The "m o" chord opened on a PDF with an empty rail (the switch had fallen
     back to Files, the rail waited for pages) and a notice with no way on."""
-    lib = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    lib = frontend_text("library.js")
     build = lib[lib.index("function ocrBuildPageRail(") :].split("\n}\n")[0]
     assert 'if (!rail.children.length) ocrRenderRail(image);' in build
     link = lib[lib.index("function ocrNoRendererLink(") :].split("\n}\n")[0]

@@ -44,7 +44,7 @@ from tests._css_paths import css_glob_text
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = index_html_text()
 JS = ROOT / "frontend" / "js"
-LIBRARY = (JS / "library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
 ENGINE = (JS / "ocr-engine.js").read_text(encoding="utf-8")
 CHAT_ATTACH = with_pieces("chat-attach.js")
 CSS = css_glob_text()
@@ -302,7 +302,7 @@ def test_pages_belongs_to_the_file_being_viewed():
 def test_the_pages_segment_is_not_offered_beside_images() -> None:
     """The owner, 2026-10-06: back on Images from Files, Pages was still there."""
 
-    js = Path("frontend/js/library.js").read_text(encoding="utf-8")
+    js = frontend_text("library.js")
     assert 'if (paged && ocrRailMode !== "images") {' in js
 
 
@@ -311,7 +311,7 @@ def test_the_pages_segment_is_not_offered_beside_images() -> None:
 
 def test_the_ocr_workspace_paints_the_caption_before_the_read_is_awaited():
     # INBOX 803: the saved description showed only after the reader finished.
-    js = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    js = frontend_text("library.js")
     body = js[js.index("async function ocrLoadPage("):]
     assert body.index("ocrPaintCaption(image);") < body.index("await apiJson(ocrRegionsUrl(")
     # A document's descriptions are asked for beside the read, not behind it.

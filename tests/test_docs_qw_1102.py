@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import documents_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -329,7 +330,7 @@ def test_dx14_dx15_are_wired_into_the_editor():
 # DX11 ----------------------------------------------------------------------
 
 UNDO = (JS / "undo-store.js").read_text(encoding="utf-8")
-LIBRARY = (JS / "library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
 
 
 @node

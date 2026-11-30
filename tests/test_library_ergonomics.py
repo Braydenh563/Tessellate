@@ -8,9 +8,10 @@ the All view's sort was the one Library sort not kept across a reload.
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
-LIBRARY = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
 NAVIGATION = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
 
 

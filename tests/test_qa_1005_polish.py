@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -62,7 +63,7 @@ def test_the_library_draws_its_view_switch_and_board_placeholders_before_data():
     0 and 0, then 1 pressed and 4 placeholders; dockgrammar621.js had read
     the unpressed well as a second segment style, skeletons.js the sub-tab as
     BLANK at 390)."""
-    src = (JS / "library.js").read_text(encoding="utf-8")
+    src = frontend_text("library.js")
     load = src[src.index("async function loadLibrary()") :]
     assert load.index("renderLibraryView();") < load.index('apiJson("/library")')
     # Drawn before the gallery's bundle is asked for (the gallery split out, INBOX 1772).

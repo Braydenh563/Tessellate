@@ -131,7 +131,7 @@ OPENERS = {
     "ask-compose.js": ['go: { open: "doc", id: doc.id }'],
     "wiring.js": ['go: { open: "conversation", id: fork.id }'],
     "palette.js": ['go: { open: "conversation", id: conversation.id }'],
-    "library.js": ['go: { open: "doc", id: made[0].id }'],
+    "library-skills-docs.js": ['go: { open: "doc", id: made[0].id }'],
     "chat-docs.js": ['go: { tab: "library", media: "files" }'],
     "lightbox-view.js": ['go: { tab: "library" }'],
     "attach-to.js": ['go: { open: "board", id }', 'go: { open: "doc", id: Number(id) }'],

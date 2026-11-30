@@ -11,6 +11,7 @@ CHANGELOG.
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,6 +32,6 @@ def test_the_row_is_a_document_only_slash_item_that_reuses_the_reminder_prompt()
 
 
 def test_the_prompt_is_the_librarys_own() -> None:
-    lib = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    lib = frontend_text("library.js")
     assert "async function remindAbout({ title, entryId = null, documentId = null })" in lib
     assert "documentId" in lib[lib.index("async function remindAbout(") :][:1200]

@@ -15,6 +15,7 @@ import pytest
 
 from tests._app_js import documents_text
 from tests._clock import SUITE_NOW, pin_clock
+from tests._app_js import frontend_text
 
 
 @pytest.fixture(autouse=True)
@@ -117,5 +118,5 @@ def test_the_frontend_restores_rather_than_recreating():
     reminders = (root / "shell-reminders.js").read_text(encoding="utf-8")
     row = reminders.split("const deleteReminder = async () => {", 1)[1].split("const menuItems", 1)[0]
     assert "/restore" in row
-    library = (root / "library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     assert "function binRoutes(" in library

@@ -38,7 +38,7 @@ SURFACES = {
         ("whiteboard*.js",),
         ("wbShowCanvasView", "initWhiteboard"),
         ("whiteboard-container", "wb-tools-panel", "wb-format", "wb-outline-tree", "wb-back-to-boards"),
-    ),    "ocr": ("ocr-workspace", ("library.js",), ("openOcrWorkspace",), ("ocr-close", "ocr-stage", "ocr-rail", "ocr-page-pane")),
+    ),    "ocr": ("ocr-workspace", ("library.js", "library-ocr-*.js"), ("openOcrWorkspace",), ("ocr-close", "ocr-stage", "ocr-rail", "ocr-page-pane")),
     "quickNote": (
         "quick-note",
         ("quick-note.js", "field-clear.js", "editor.js", "capture-ask.js"),

@@ -73,7 +73,7 @@ def test_no_other_thumbnail_asks_the_web_either() -> None:
     attachment or no thumbnail."""
     row = _decl("dashboard.js", "noteRowImage")
     assert "!isRemoteImage(embedded.url)" in row
-    card = (JS / "library.js").read_text(encoding="utf-8")
+    card = frontend_text("library.js")
     assert "!isRemoteImage(item.thumb_url)" in card
 
 

@@ -31,55 +31,54 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `surfaceBuild` | frontend/js/settings-body.js:219 |
 | `surfaceFind` | frontend/js/settings-body.js:244 |
 
-### frontend/js/app.js (45)
+### frontend/js/app.js (44)
 
 | Name | File:line |
 |---|---|
 | `$` | frontend/js/app.js:160 |
-| `activeSpaceId` | frontend/js/app.js:346 |
-| `api` | frontend/js/app.js:351 |
-| `apiJson` | frontend/js/app.js:567 |
-| `apiPagedList` | frontend/js/app.js:523 |
-| `askPasswordPrompt` | frontend/js/app.js:684 |
+| `activeSpaceId` | frontend/js/app.js:262 |
+| `api` | frontend/js/app.js:267 |
+| `apiJson` | frontend/js/app.js:483 |
+| `apiPagedList` | frontend/js/app.js:439 |
+| `askPasswordPrompt` | frontend/js/app.js:600 |
 | `authToken` | frontend/js/app.js:166 |
-| `chip` | frontend/js/app.js:1175 |
-| `chipWords` | frontend/js/app.js:1170 |
-| `clearApiCache` | frontend/js/app.js:563 |
-| `confirmDialog` | frontend/js/app.js:1256 |
-| `confirmVerb` | frontend/js/app.js:1247 |
-| `ensureModule` | frontend/js/app.js:1756 |
-| `enterWithoutPassword` | frontend/js/app.js:642 |
+| `chip` | frontend/js/app.js:1091 |
+| `chipWords` | frontend/js/app.js:1086 |
+| `clearApiCache` | frontend/js/app.js:479 |
+| `confirmDialog` | frontend/js/app.js:1172 |
+| `confirmVerb` | frontend/js/app.js:1163 |
+| `ensureModule` | frontend/js/app.js:1672 |
+| `enterWithoutPassword` | frontend/js/app.js:558 |
 | `hide` | frontend/js/app.js:162 |
-| `hideBootSplash` | frontend/js/app.js:849 |
-| `initAuth` | frontend/js/app.js:862 |
-| `installStandIns` | frontend/js/app.js:1934 |
-| `lazyAssetStamp` | frontend/js/app.js:1716 |
-| `lazyScript` | frontend/js/app.js:1734 |
-| `lockFieldForPin` | frontend/js/app.js:758 |
-| `lockNow` | frontend/js/app.js:821 |
+| `hideBootSplash` | frontend/js/app.js:765 |
+| `initAuth` | frontend/js/app.js:778 |
+| `installStandIns` | frontend/js/app.js:1850 |
+| `lazyAssetStamp` | frontend/js/app.js:1632 |
+| `lazyScript` | frontend/js/app.js:1650 |
+| `lockFieldForPin` | frontend/js/app.js:674 |
+| `lockNow` | frontend/js/app.js:737 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1780 |
-| `promptDialog` | frontend/js/app.js:1359 |
-| `purgeLockedContent` | frontend/js/app.js:800 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1696 |
+| `promptDialog` | frontend/js/app.js:1275 |
+| `purgeLockedContent` | frontend/js/app.js:716 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
-| `refreshActiveTab` | frontend/js/app.js:1059 |
+| `refreshActiveTab` | frontend/js/app.js:975 |
 | `refuseStagedUrls` | frontend/js/app.js:219 |
-| `replaceMissingMedia` | frontend/js/app.js:274 |
-| `resumeWithoutPassword` | frontend/js/app.js:652 |
-| `setBusy` | frontend/js/app.js:1212 |
-| `setLabel` | frontend/js/app.js:1120 |
-| `settingsModalOpen` | frontend/js/app.js:1164 |
-| `settleLockPrompt` | frontend/js/app.js:663 |
+| `resumeWithoutPassword` | frontend/js/app.js:568 |
+| `setBusy` | frontend/js/app.js:1128 |
+| `setLabel` | frontend/js/app.js:1036 |
+| `settingsModalOpen` | frontend/js/app.js:1080 |
+| `settleLockPrompt` | frontend/js/app.js:579 |
 | `show` | frontend/js/app.js:161 |
-| `showLockScreen` | frontend/js/app.js:706 |
-| `smallButton` | frontend/js/app.js:1487 |
-| `spinnerEl` | frontend/js/app.js:1204 |
-| `stagePrimary` | frontend/js/app.js:1198 |
+| `showLockScreen` | frontend/js/app.js:622 |
+| `smallButton` | frontend/js/app.js:1403 |
+| `spinnerEl` | frontend/js/app.js:1120 |
+| `stagePrimary` | frontend/js/app.js:1114 |
 | `stagedImageByUrl` | frontend/js/app.js:187 |
-| `startApp` | frontend/js/app.js:911 |
-| `startWithoutPassword` | frontend/js/app.js:627 |
-| `whenScriptsLoaded` | frontend/js/app.js:1697 |
-| `wireBackdropClose` | frontend/js/app.js:1475 |
+| `startApp` | frontend/js/app.js:827 |
+| `startWithoutPassword` | frontend/js/app.js:543 |
+| `whenScriptsLoaded` | frontend/js/app.js:1613 |
+| `wireBackdropClose` | frontend/js/app.js:1391 |
 
 ### frontend/js/prefs.js (8)
 
@@ -895,7 +894,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `setZoom` | frontend/js/settings-panes.js:830 |
 | `watchOverlays` | frontend/js/settings-panes.js:467 |
 
-### frontend/js/media.js (9)
+### frontend/js/media.js (10)
 
 | Name | File:line |
 |---|---|
@@ -904,6 +903,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `highlighterWidth` | frontend/js/media.js:48 |
 | `micAudioConstraints` | frontend/js/media.js:196 |
 | `openSketch` | frontend/js/media.js:91 |
+| `replaceMissingMedia` | frontend/js/media.js:355 |
 | `saveSketch` | frontend/js/media.js:119 |
 | `sketchHost` | frontend/js/media.js:67 |
 | `speakText` | frontend/js/media.js:291 |
@@ -6910,18 +6910,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `bulkDeleteLibraryMedia` | frontend/js/library.js:46 |
-| `clearLibraryMediaSelection` | frontend/js/library.js:40 |
-| `filterLibraryImagesGallery` | frontend/js/library.js:304 |
-| `libraryImageOrigin` | frontend/js/library.js:237 |
-| `libraryMediaBinItem` | frontend/js/library.js:15 |
-| `libraryMediaRepaint` | frontend/js/library.js:20 |
-| `libraryMediaSort` | frontend/js/library.js:194 |
-| `mediaRowDeleteEndpoint` | frontend/js/library.js:8 |
-| `mediaRowKey` | frontend/js/library.js:1 |
-| `renderLibraryImageOrigins` | frontend/js/library.js:255 |
-| `renderLibraryImagesGallery` | frontend/js/library.js:83 |
-| `syncLibraryMediaSelectbar` | frontend/js/library.js:25 |
+| `bulkDeleteLibraryMedia` | frontend/js/library.js:50 |
+| `clearLibraryMediaSelection` | frontend/js/library.js:44 |
+| `filterLibraryImagesGallery` | frontend/js/library.js:308 |
+| `libraryImageOrigin` | frontend/js/library.js:241 |
+| `libraryMediaBinItem` | frontend/js/library.js:19 |
+| `libraryMediaRepaint` | frontend/js/library.js:24 |
+| `libraryMediaSort` | frontend/js/library.js:198 |
+| `mediaRowDeleteEndpoint` | frontend/js/library.js:12 |
+| `mediaRowKey` | frontend/js/library.js:5 |
+| `renderLibraryImageOrigins` | frontend/js/library.js:259 |
+| `renderLibraryImagesGallery` | frontend/js/library.js:87 |
+| `syncLibraryMediaSelectbar` | frontend/js/library.js:29 |
 
 ### frontend/js/lightbox-actions.js (3)
 

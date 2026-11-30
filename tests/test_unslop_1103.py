@@ -8,7 +8,7 @@ it. The measured numbers live in the commit bodies.
 import re
 from pathlib import Path
 
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS_DIR = ROOT / "frontend" / "css"
@@ -135,7 +135,7 @@ def test_12_reminder_when_row_takes_the_fields_height_and_corner():
 
 
 def _js(name: str) -> str:
-    return unwrapped((ROOT / "frontend" / "js" / name).read_text(encoding="utf-8"))
+    return frontend_text(name)
 
 
 def test_13_reminder_facts_are_one_line_of_equal_chips():
@@ -172,7 +172,7 @@ def test_14_the_two_composers_have_no_drag_grip():
 
 def test_15_a_dock_title_is_a_count_not_the_tab_name_again():
     """The sub-tab says Documents; the dock under it said Documents too (50px, 16px / 600, twice)."""
-    assert "nounCount.dock = function (" in _js("library.js"), "a property, not one more global; not in the boot scripts (test_static_compression)"
+    assert "nounCount.dock = function (" in frontend_text("library.js"), "a property, not one more global; not in the boot scripts (test_static_compression)"
     calls = {
         "library.js": ('nounCount.dock("library-docs"', 'nounCount.dock("library-media"', 'nounCount.dock("library-links"', 'nounCount.dock("library-skills"', 'nounCount.dock("library",'),
         "boards-gallery.js": ('nounCount.dock("library-boards"',),
@@ -231,7 +231,7 @@ def test_17_the_empty_chat_sidebar_is_the_empty_state_recipe():
 
 def test_18_an_empty_state_does_not_repeat_the_dock_button_above_it():
     """Library Create, Images Upload, Boards New, Bookmarks Add and Reminders Add each showed twice."""
-    lib = _js("library.js")
+    lib = frontend_text("library.js")
     assert 'dockCreate?.classList.toggle("hidden", offerCreate && Boolean(dockCreate))' in lib
     assert '$("library-images-upload")?.classList.toggle("hidden", !ofKind.length)' in lib
     assert '$("bookmark-add")?.classList.toggle("hidden", !bookmarksCache.length)' in lib

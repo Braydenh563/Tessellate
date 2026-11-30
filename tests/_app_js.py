@@ -114,11 +114,18 @@ MOVED_OUT = {
     "whiteboard-map.js": ("whiteboard-map-strip.js", "whiteboard-map-waypoints.js", "whiteboard-map-marks.js", "whiteboard-map-edges.js", "whiteboard-map-notes.js", "whiteboard-map-look.js", "whiteboard-map-record.js"),
 }
 
+#: Pieces a big file's text ran before its own (library.js: the part above its largest function), so text order is load order.
+LOADS_BEFORE = {"library.js": ("library-doc-types.js", "library-render.js", "library-cards.js", "library-create-skills.js", "library-skills-docs.js", "library-docs-images.js", "library-ocr-reads.js", "library-ocr-regions.js", "library-ocr-pages.js", "library-ocr-workspace.js", "library-ocr-readers.js", "library-ocr-tools.js", "library-ocr-edit.js", "library-readings.js",)}
+
 
 def with_pieces(name: str) -> str:
     """A boot script's text plus the lazy files its code moved into."""
-    parts = [unwrapped((JS_DIR / name).read_text(encoding="utf-8"))]
-    parts += [unwrapped((JS_DIR / piece).read_text(encoding="utf-8")) for piece in MOVED_OUT.get(name, ())]
+    pieces = MOVED_OUT.get(name, ())
+    before = [p for p in pieces if p in LOADS_BEFORE.get(name, ())]
+    after = [p for p in pieces if p not in before]
+    parts = [unwrapped((JS_DIR / piece).read_text(encoding="utf-8")) for piece in before]
+    parts.append(unwrapped((JS_DIR / name).read_text(encoding="utf-8")))
+    parts += [unwrapped((JS_DIR / piece).read_text(encoding="utf-8")) for piece in after]
     return "\n".join(parts)
 
 

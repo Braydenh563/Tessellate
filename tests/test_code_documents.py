@@ -551,7 +551,7 @@ async function run(second) {
 
 # Row 1068: Live Text stayed on the single-page stage, so the scroll layout had none.
 def test_live_text_follows_the_page_into_the_scroll_layout():
-    lib = (JS / "library.js").read_text(encoding="utf-8")
+    lib = frontend_text("library.js")
     mover = _fn(lib, "ocrMoveOverlays")
     prelude = """
 const made = {};
@@ -766,7 +766,7 @@ const D = global.docx;
     done = subprocess.run([shutil.which("node") or "node", str(path)], capture_output=True, text=True, timeout=120, check=False)
     assert done.returncode == 0, done.stderr[-2000:]
     assert json.loads(done.stdout) == {"ins": True, "del": True, "plain": False, "junk": False}
-    lib = (JS / "library.js").read_text(encoding="utf-8")
+    lib = frontend_text("library.js")
     assert '!(await docWordHasRevisions(file))' in lib
 
 

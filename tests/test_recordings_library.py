@@ -9,6 +9,7 @@ from pathlib import Path
 from tests import _js_scope
 from tests._js_scope import unwrapped
 from tests._app_js import index_html_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = unwrapped((ROOT / "frontend/js/meetings.js").read_text(encoding="utf-8"))
@@ -44,7 +45,7 @@ def test_a_recording_is_seekable_before_its_first_seek():
 def test_the_bin_restores_a_recording():
     """The bin's one restore route covers a recording (audit 1031 row 2a);
     `tests/test_content_protocol.py` drives it."""
-    lib = (ROOT / "frontend/js/library.js").read_text(encoding="utf-8")
+    lib = frontend_text("library.js")
     assert 'if (kind === "recording") return { ...one, noun: "recording", bin: `/recordings/${item.id}`' in lib
 
 

@@ -21,10 +21,11 @@ import re
 from pathlib import Path
 from tests import _js_scope
 from tests._app_js import index_html_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
-LIBRARY = (FRONTEND / "js" / "library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
 WHITEBOARD = (FRONTEND / "js" / "boards-gallery.js").read_text(encoding="utf-8")
 MENUS = (FRONTEND / "js" / "menus.js").read_text(encoding="utf-8")
 NAVIGATION = (FRONTEND / "js" / "navigation.js").read_text(encoding="utf-8")

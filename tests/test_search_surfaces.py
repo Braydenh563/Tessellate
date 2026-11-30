@@ -21,6 +21,7 @@ import re
 
 from tests._app_js import JS_DIR
 from tests import _js_scope
+from tests._app_js import frontend_text
 
 
 def _note(client, content: str, **extra) -> int:
@@ -130,7 +131,7 @@ def test_the_notes_list_asks_the_engine_for_its_operators():
 
 
 def test_the_library_semantic_toggle_asks_the_engine():
-    body = _function(_read("library.js"), "refreshLibrarySemantic")
+    body = _function(frontend_text("library.js"), "refreshLibrarySemantic")
     assert "/search?q=" in body
     assert "kind=note" in body
 

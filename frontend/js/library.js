@@ -1,3 +1,7 @@
+// library.js: the Library tab's images gallery and media rows. The rest of the tab is in library-*.js
+// (doc types, render, cards, skills, documents, OCR workspace before this file; select bars, bookmark groups and
+// Contents after it), split for the size cap (L-world-class-914); the load order is the old file's order.
+
 function mediaRowKey(image) {
   const kind = image._isAttachment ? "attachment" : "media";
   return `${kind}:${image.id}`;

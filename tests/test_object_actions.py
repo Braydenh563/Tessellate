@@ -12,7 +12,7 @@ from tests._app_js import app_js_text, frontend_text
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 APP = app_js_text()
-LIBRARY = (FRONTEND / "js" / "library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
 #: The board code and the Boards & maps gallery split out of it (INBOX 1772).
 BOARDS = "".join(frontend_text(n) for n in ("whiteboard.js", "boards-gallery.js"))
 
