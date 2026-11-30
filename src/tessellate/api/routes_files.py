@@ -48,7 +48,7 @@ from tessellate.core import (
     sealed_files,
     undo_bin,
 )
-from tessellate.core.database import Attachment, MediaUpload
+from tessellate.core.database import Attachment, Entry, MediaUpload
 from tessellate.core.deps import get_session
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.entry import manager
@@ -193,7 +193,7 @@ def upload_file(
 def _refuse_while_sealed(session: Session, attachment: Attachment) -> Attachment:
     """SEC-A2: a file is part of its note, so a locked private note's files
     answer 409 like its export and history do (`manager.note_is_sealed`)."""
-    owner = uploads_repo.note_of(session, attachment.entry_id)
+    owner = session.get(Entry, attachment.entry_id)
     if owner is not None and manager.note_is_sealed(owner.is_private):
         raise HTTPException(status_code=409, detail="Unlock first.")
     return attachment
@@ -439,7 +439,7 @@ def _attachment_size(session: Session, attachment: Attachment) -> int:
 
 
 def _attachment_out(session: Session, attachment: Attachment) -> AttachmentGalleryOut:
-    entry = uploads_repo.note_of(session, attachment.entry_id)
+    entry = session.get(Entry, attachment.entry_id)
     return AttachmentGalleryOut(
         id=attachment.id,
         url=f"/files/{attachment.id}",
@@ -1055,12 +1055,12 @@ def restore_file(body: RestoreBody, session: Session = Depends(get_session)) -> 
     payload, kept = undo_bin.take(config.data_dir, "attachment", body.token)
     row = payload["row"]
     _existing_entry(session, row["entry_id"])
-    if uploads_repo.attachment_exists(session, row["id"]):
+    if session.get(Attachment, row["id"]) is not None:
         raise HTTPException(status_code=409, detail="That file is already back.")
     config.uploads_dir.mkdir(parents=True, exist_ok=True)
     if "bytes" in kept and kept["bytes"].is_file():
         shutil.move(str(kept["bytes"]), str(_within(config.uploads_dir, row["stored_name"])))
-    uploads_repo.restore_attachment(session, row)
+    session.add(undo_bin.row_from(Attachment, row))
     reading_bin.put_page_reads_back(session, "attachment", row["id"], payload.get("reads"))
     _put_notes_back(session, payload.get("notes") or {})
     session.commit()
@@ -1071,7 +1071,7 @@ def restore_file(body: RestoreBody, session: Session = Depends(get_session)) -> 
 def _put_notes_back(session: Session, changed: dict) -> None:
     """Undo `_strip_embeds`: a note still reading what that left is given its embeds back."""
     for note_id, (before, after) in changed.items():
-        entry = uploads_repo.note_of(session, int(note_id))
+        entry = session.get(Entry, int(note_id))
         if entry is not None and not entry.is_private and (entry.content or "") == (after or ""):
             entry.content = before
 
@@ -1409,7 +1409,10 @@ def upload_media(
     # answer "how big is it" (PLAN.md §0 P6).
     #: `board`: a picture placed on a board or map. It is not listed in the
     #: Library and nothing reads it until Save to Library (K18).
-    upload = uploads_repo.create_upload(session, stored_name, original_name, size, board and not direct)
+    upload = MediaUpload(
+        filename=stored_name, original_name=original_name, size_bytes=size, board_only=board and not direct
+    )
+    session.add(upload)
     session.commit()
     session.refresh(upload)
     # OCR, captioning and vision OCR (core/media_process.py) all run on a
@@ -1939,7 +1942,7 @@ def delete_media(
         {"bytes": candidate} if candidate.is_relative_to(media_dir) else {},
     )
     reading_bin.forget_page_reads(session, "upload", [upload.id])
-    uploads_repo.delete_upload(session, upload)
+    session.delete(upload)
     session.commit()
     return {"status": "ok", "cleaned_notes": cleaned, "undo_token": token}
 
@@ -1958,7 +1961,9 @@ def restore_media(body: RestoreBody, session: Session = Depends(get_session)) ->
     media_dir.mkdir(parents=True, exist_ok=True)
     if "bytes" in kept and kept["bytes"].is_file():
         shutil.move(str(kept["bytes"]), str(media_dir / row["filename"]))
-    upload = uploads_repo.restore_upload(session, row)
+    upload = undo_bin.row_from(MediaUpload, row, keep_id=session.get(MediaUpload, row["id"]) is None)
+    session.add(upload)
+    session.flush()
     reading_bin.put_page_reads_back(session, "upload", upload.id, payload.get("reads"))
     _put_notes_back(session, payload.get("notes") or {})
     session.commit()
@@ -2051,9 +2056,8 @@ def save_media_to_library(upload_id: int, session: Session = Depends(get_session
     )
 
 
-def _set_caption_by_hand(session: Session, upload, body: CaptionBody) -> None:  # noqa: ANN001
-    # A hand-typed caption needs no model at all, set it and return,
-    # skipping every Ollama/vision-model check.
+def _set_manual_caption(session: Session, upload, body: CaptionBody) -> None:  # noqa: ANN001
+    """A hand-typed caption needs no model at all: set it and return, skipping every vision-model check."""
     stripped = body.text.strip() or None
     upload.caption = stripped
     if stripped and body.source == "app":
@@ -2073,19 +2077,22 @@ def _set_caption_by_hand(session: Session, upload, body: CaptionBody) -> None:  
     session.commit()
 
 
-def _describe_media_document(session: Session, upload) -> None:  # noqa: ANN001
-    """The same document describer the attachment route uses, for the
-    rows that arrived through `/media/upload` rather than as a note's
-    attachment: both kinds land in the same Files sub-tab, and a
-    button that works on one of them and 415s on the other would be
-    the same report again from the other side."""
+def _describe_upload_document(session: Session, upload, body: CaptionBody) -> None:  # noqa: ANN001
+    """The same document describer the attachment route uses, for the rows that arrived through `/media/upload`
+    rather than as a note's attachment: both kinds land in the same Files sub-tab, and a button that works on
+    one of them and 415s on the other would be the same report again from the other side."""
+    if upload.caption and not body.force:
+        return
     if not deps.get_ollama().is_running():
         raise HTTPException(status_code=409, detail="The AI model isn't running.")
     media_dir = deps.get_config().data_dir / "media"
     path = _within(media_dir, upload.filename)
     readable = (upload.ocr_text or "").strip() or _extracted_text(path)
     if not readable:
-        raise HTTPException(status_code=415, detail="There is no readable text in this file to describe.")
+        raise HTTPException(
+            status_code=415,
+            detail="There is no readable text in this file to describe.",
+        )
     models = deps.get_model_manager()
     described = captioning.describe_document(readable, models, deps.get_ollama())
     upload.caption = described or None
@@ -2094,17 +2101,19 @@ def _describe_media_document(session: Session, upload) -> None:  # noqa: ANN001
     session.commit()
 
 
-def _caption_picture(session: Session, upload, force: bool) -> None:  # noqa: ANN001
+def _caption_picture(session: Session, upload, body: CaptionBody) -> None:  # noqa: ANN001
     if not deps.get_ollama().is_running():
         raise HTTPException(status_code=409, detail="The AI model isn't running.")
-    if not deps.get_model_manager().resolve_vision_model(deps.get_ollama()):
+    model = deps.get_model_manager().resolve_vision_model(deps.get_ollama())
+    if not model:
         raise HTTPException(
             status_code=409,
-            detail="No installed model can read images. Install or pick one in Settings, Models.",
+            detail="No installed model can read images. Install or "
+            "pick one in Settings, Models.",
         )
     media_dir = deps.get_config().data_dir / "media"
     with unsealed(media_dir / upload.filename) as plain:
-        captioning.caption_and_store(upload.id, plain, force=force)
+        captioning.caption_and_store(upload.id, plain, force=body.force)
     session.refresh(upload)
 
 
@@ -2123,14 +2132,12 @@ def caption_media(
     thread): `session.refresh` below picks up what it committed.
     """
     upload = _existing_upload(session, upload_id)
-    is_picture = Path(upload.filename).suffix.lower() in captioning.CAPTION_SUFFIXES
     if body.text is not None:
-        _set_caption_by_hand(session, upload, body)
-    elif not is_picture:
-        if not (upload.caption and not body.force):
-            _describe_media_document(session, upload)
+        _set_manual_caption(session, upload, body)
+    elif Path(upload.filename).suffix.lower() not in captioning.CAPTION_SUFFIXES:
+        _describe_upload_document(session, upload, body)
     else:
-        _caption_picture(session, upload, body.force)
+        _caption_picture(session, upload, body)
     return MediaUploadOut(
         id=upload.id,
         url=f"/media/{upload.filename}",

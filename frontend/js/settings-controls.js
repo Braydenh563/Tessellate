@@ -826,6 +826,10 @@
     refreshModelStatus();
   });
 
+  wire("pref-pick-model-by-task").addEventListener("change", (e) =>
+    setPreference("pick_model_by_task", e.target.checked)
+  );
+
   wire("memory-add").addEventListener("click", addMemoryByHand);
 
   wire("memory-new").addEventListener("keydown", (e) => {

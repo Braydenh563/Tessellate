@@ -22,7 +22,7 @@ from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_quote import _pick
 from tessellate.ai.composer_read import NoteView
 from tessellate.ai.composer_select import NOTE_COVERAGE
-from tessellate.ai.composer_unfound import _MISSING_MIN, _NOT_A_NOUN, _seen, topic_word
+from tessellate.ai.composer_unfound import _MISSING_MIN, _NOT_A_NOUN, _is_unfound, _seen, topic_word
 
 
 #: The chat's own voice (natural, professional, playful or plain, a persona's
@@ -421,6 +421,74 @@ def _modifies(word: str, question: str, terms: list[str]) -> bool:
     return bool(after) and after.group(1).lower() in {t.lower() for t in terms}
 
 
+def everyday_only(out: _Answer, question: str, shape: str, terms: list[str], views: list[NoteView], chosen: list) -> list[str] | None:
+    """The question's words no note holds, when every word the notes do hold is an
+    everyday one ("come", "room") and no note is both about one of them and holds
+    half the question; None when a note really meets it (L-chat-276).
+
+    "what day does the bin lorry come": "day" and "come" are in notes about a
+    garden and a plumber, "bin" and "lorry" in none; the nearest note is not an
+    answer. Unlike `stray_match` it reads the question's own words, so a word the
+    retrieval dropped ("board") still counts as missing, and a note named for one
+    everyday word ("Meeting with Priya") does not rescue a question that holds
+    only that word of several."""
+    asked = _content_words(question, terms)
+    held = [v.words | v.title_words | v.filed_words for v in views]
+    says = [[_holds(s, h) or _says(s, t, h) for s, t in asked] for h in held]
+    missing = _no_note_holds(out, asked, says, held, chosen) if len({s for s, _ in asked}) >= 3 else []
+    if _only_everyday(missing, asked, shape):
+        return None
+    heads = [v.title_words | v.filed_words | _leads(v) for v in views]
+    return None if any(_meets(row, head, asked) for row, head in zip(says, heads)) else missing
+
+
+def _only_everyday(missing: list[str], asked: list[tuple[str, str]], shape: str) -> bool:
+    """Nothing to say is missing, or all of it is, or (for a "when", which a dated sentence answers in
+    other words: "repair man" for the plumber, "going live" for "ship") only everyday words are."""
+    from tessellate.ai.common_words import WORDS
+
+    return not missing or len(missing) == len(asked) or (shape == "when" and all(_stem(t) in WORDS or t in WORDS for t in missing))
+
+
+#: What kind of answer is asked for, not a thing the notes must hold: "has the launch date changed" is answered by "14 December".
+_VALUE_NOUNS = frozenset("date dates day days time times year week month number amount price cost name place".split())
+
+
+def _content_words(question: str, terms: list[str]) -> list[tuple[str, str]]:
+    """(stem, word) of the terms retrieval kept, then the question's other content
+    words ("board" is dropped from the terms as a whiteboard word), typos repaired
+    and greetings and filler left out."""
+    from tessellate.ai.composer_compose import _STOP as compose_stop
+    from tessellate.ai.composer_frame import _STOP as frame_stop
+
+    from tessellate.ai import question_noise as noise
+
+    #: Read as meant, not as typed: "hey wat did i write abt the garden" asks only about the garden.
+    typed = noise.repair(noise.tidy(question or "")).lower()
+    said = [w for w in re.findall(r"[a-z][a-z'-]*", typed) if w not in frame_stop and w not in compose_stop and not noise.filler_subject(w) and w not in noise.SOCIAL]
+    words = [w for w in dict.fromkeys([t.lower() for t in terms] + said) if topic_word(w) and w not in _RECALL_VERBS and not _act_verb(w)]
+    return [(_stem(w), w) for w in words]
+
+
+def _no_note_holds(out: _Answer, asked: list[tuple[str, str]], says: list[list[bool]], held: list[set[str]], chosen: list) -> list[str]:
+    """The asked words no note says and no chosen sentence stands in for ("coming" for the "repair man")."""
+    quoted = {w for s in chosen for w in s.words}
+    quoted_text = " ".join(s.text for s in chosen)
+    found = set().union(*held) if held else set()
+    return [t for i, (_, t) in enumerate(asked) if t not in _VALUE_NOUNS and not any(row[i] for row in says) and _is_unfound(out, t, found, quoted, quoted_text)]
+
+
+def _meets(row: list[bool], head: set[str], asked: list[tuple[str, str]]) -> bool:
+    """A note that really meets the question: it holds more than half of it, a word that is
+    no everyday one, or half of it with one everyday word it is about."""
+    from tessellate.ai.common_words import WORDS as everyday
+
+    mine = [(s, t) for (s, t), hit in zip(asked, row) if hit]
+    if sum(row) / len(asked) > NOTE_COVERAGE or any(s not in everyday and t not in everyday for s, t in mine):
+        return True
+    return bool(mine) and len(mine) / len(asked) >= NOTE_COVERAGE and any(_says(s, t, head) for s, t in mine)
+
+
 def stray_reply(out: _Answer, question: str, shape: str, terms: list[str], views: list[NoteView], unsure: list[dict], voice: str,
                 *, chosen: list, said: str) -> dict | None:
     """The notes meet the question only on an everyday word (`stray_match`):
@@ -435,6 +503,8 @@ def stray_reply(out: _Answer, question: str, shape: str, terms: list[str], views
         return _nothing(shape, unsure, voice, person, out)
     if not chosen:
         return None
+    if (everyday := everyday_only(out, question, shape, terms, views, chosen)) is not None:
+        return _nothing(shape, unsure, voice, [_as_typed(w, question) for w in _named(everyday)], out)
     stray = [w for w in stray_match(terms, views) if topic_word(w) and w.lower() not in _RECALL_VERBS and not _act_verb(w)]
     if not stray or (len(stray) == 1 and _modifies(stray[0], question, terms)):
         return None

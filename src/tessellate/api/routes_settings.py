@@ -603,6 +603,7 @@ class PreferencesBody(BaseModel):
     #: Decision 62: the search model goes after an idle hour (default on).
     battery_efficient_mode: bool | None = None
     smart_model_routing_enabled: bool | None = None
+    pick_model_by_task: bool | None = None
     # Asked directly: a way to quiet toasts and the notifications panel for
     # background jobs, agent runs and general activity while a due reminder
     # still gets through either way.
@@ -1005,6 +1006,7 @@ def _prefs_interface_and_desktop(config) -> dict:
         "smart_model_routing_enabled": config.get_preference(
             "smart_model_routing_enabled", True
         ),
+        "pick_model_by_task": config.get_preference("pick_model_by_task", False),
         "notifications_muted_except_reminders": config.get_preference(
             "notifications_muted_except_reminders", False
         ),

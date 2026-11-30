@@ -24,7 +24,6 @@
     if (body) paintActivity(body);
     activityPoll.timer = setTimeout(renderActivity, ACTIVITY_POLL_MS);
   }
-  window.renderActivity = renderActivity;
 
   function activityModelLine(model) {
     const line = $("activity-model");

@@ -200,6 +200,26 @@
                 </label>
               </div>
               <p class="muted">On: filing, the weekly digest, tidy suggestions and writing fixes run on the utility model. Off: they run on the chat model.</p>
+              <div class="row help-head stack-top-gap">
+                <label class="checkbox-label row align-center">
+                  <input type="checkbox" id="pref-pick-model-by-task">
+                  <span>Pick the model by task</span>
+                </label>
+                <button type="button" class="icon-only ghost small graph-help-toggle"
+                  data-help-for="pick-model-by-task-help" aria-controls="pick-model-by-task-help" aria-expanded="false"
+                  title="About picking the model by task" aria-label="About picking the model by task">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="help-body hidden" id="pick-model-by-task-help" role="dialog" aria-label="About picking the model by task">
+                <p>
+                  Off by default. When on, and two or more chat models are
+                  installed, a short simple question is answered by the
+                  utility model and a long or involved one by the chat model.
+                  A model you pick for a feature, or with Regenerate with,
+                  always wins. Needs a utility model set above.
+                </p>
+              </div>
               <div class="help-body hidden" id="utility-model-help" role="dialog" aria-label="About the utility model">
                 <p>
                   Quick background jobs run on this model, so a big slow

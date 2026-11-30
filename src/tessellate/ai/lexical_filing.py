@@ -284,32 +284,35 @@ def _stray_weights(content: str, hits: dict | None = None) -> dict[str, float]:
     return {word: share for word, share in weight.items() if share < 1.0}
 
 
-def _fileable(doc, names: dict, scope) -> bool:  # noqa: ANN001
-    """A tagged, non-board note in a real category, inside the caller's scope."""
-    return (
-        not doc.board
+def _vote(votes: dict[str, float], supporters: dict[str, int], name: str, weight: float, count: int = 1) -> None:
+    votes[name] = votes.get(name, 0.0) + weight
+    supporters[name] = supporters.get(name, 0) + count
+
+
+def _tally_docs(corpus, names: dict, scope, exclude_entry_id: int | None) -> list:  # noqa: ANN001
+    """The filed, tagged, non-board notes in a real category, in scope, other than the one being filed."""
+    return [
+        (entry_id, doc)
+        for entry_id, doc in corpus.docs.items()
+        if entry_id != exclude_entry_id
+        and not doc.board
         and doc.tagged
         and names.get(doc.category_id, UNCATEGORISED) != UNCATEGORISED
         and scope(doc)
-    )
-
-
-def _name_votes(notes_in: dict[str, int], wanted, votes: dict[str, float], supporters: dict[str, int]) -> None:  # noqa: ANN001
-    for name in notes_in:
-        if notes_in[name] >= MIN_EXAMPLES and _name_said(_name_words(name), wanted):
-            votes[name] = votes.get(name, 0.0) + NAME_VOTE
-            supporters[name] = supporters.get(name, 0) + MIN_SUPPORT
+    ]
 
 
 def _taxonomy_votes(content: str, notes_in: dict[str, int], votes: dict[str, float], supporters: dict[str, int]) -> None:
+    """A pack topic the note names votes for the category of that name, when it has enough notes."""
+    if not TAXONOMY_CATEGORY_VOTE:
+        return
     from tessellate.ai.taxonomy import extract_categories
 
     held = {name.casefold(): name for name in notes_in if notes_in[name] >= MIN_EXAMPLES}
     for domain in set(extract_categories(content)):
         name = held.get(domain.casefold())
         if name:
-            votes[name] = votes.get(name, 0.0) + TAXONOMY_CATEGORY_VOTE
-            supporters[name] = supporters.get(name, 0) + 1
+            _vote(votes, supporters, name, TAXONOMY_CATEGORY_VOTE)
 
 
 def _tally(
@@ -323,12 +326,7 @@ def _tally(
     names = dict(session.execute(select(Category.id, Category.name)).all())
     with _corpus_lock:
         corpus = _corpus_for(session)
-        scope = _scope(session)
-        docs = [
-            (entry_id, doc)
-            for entry_id, doc in corpus.docs.items()
-            if entry_id != exclude_entry_id and _fileable(doc, names, scope)
-        ]
+        docs = _tally_docs(corpus, names, _scope(session), exclude_entry_id)
         if not docs:
             return None
 
@@ -353,15 +351,15 @@ def _tally(
     votes: dict[str, float] = {}
     supporters: dict[str, int] = {}
     for similarity, name, weight in scored[:NEIGHBOURS]:
-        if notes_in.get(name, 0) < MIN_EXAMPLES:
-            continue
-        votes[name] = votes.get(name, 0.0) + similarity * weight
-        supporters[name] = supporters.get(name, 0) + 1
-    if TAXONOMY_CATEGORY_VOTE:
-        _taxonomy_votes(content, notes_in, votes, supporters)
+        if notes_in.get(name, 0) >= MIN_EXAMPLES:
+            _vote(votes, supporters, name, similarity * weight)
+    _taxonomy_votes(content, notes_in, votes, supporters)
 
     #: Naming the category is a vote of its own ("gym: new shoes").
-    _name_votes(notes_in, wanted, votes, supporters)
+    for name in notes_in:
+        if notes_in[name] >= MIN_EXAMPLES and _name_said(_name_words(name), wanted):
+            _vote(votes, supporters, name, NAME_VOTE, MIN_SUPPORT)
+
     return votes, supporters
 
 

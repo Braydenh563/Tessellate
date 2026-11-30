@@ -458,8 +458,12 @@ def ground_answer_sentences(
     return SentenceGrounder(notes, numbered, meaning=meaning).finish(answer)
 
 
+def _with_ids(notes: list[dict]) -> list[dict]:
+    return [note for note in notes if note.get("id") is not None]
+
+
 def _distinctive_words(note_words: list[tuple]) -> list[set]:
-    """Per note, the words no other note holds (none when there is one note)."""
+    """Per note, the words no other note has (none when there is only one note to compare)."""
     if len(note_words) < 2:
         return [set() for _ in note_words]
     counts = Counter(word for _, words in note_words for word in words)
@@ -496,26 +500,16 @@ class SentenceGrounder:
         #: (row 6). None when there is no embedding backend; the card then
         #: shows two signals, never an invented third.
         self._meaning = meaning
-        self._nearness = {
-            note.get("id"): _graph_nearness(note) for note in notes if note.get("id") is not None
-        }
+        self._nearness = {note.get("id"): _graph_nearness(note) for note in _with_ids(notes)}
         #: The prompt numbers its notes 1..n in this order (librarian and
         #: agent both enumerate from 1, and `fit_notes` only ever drops the
         #: tail), so number k in the answer is `notes[k - 1]`. `numbered` is
         #: how many of these the prompt showed; the rest (notes a tool read
         #: mid-turn) have no number the model could have written.
         count = len(notes) if numbered is None else min(numbered, len(notes))
-        self._by_number = {
-            index: note.get("id")
-            for index, note in enumerate(notes[:count], start=1)
-            if note.get("id") is not None
-        }
+        self._by_number = {index: note.get("id") for index, note in enumerate(notes[:count], start=1) if note.get("id") is not None}
         self._consumed = 0
-        self._contents = {
-            note.get("id"): (note.get("content") or "")
-            for note in notes
-            if note.get("id") is not None
-        }
+        self._contents = {note.get("id"): (note.get("content") or "") for note in _with_ids(notes)}
         note_words = [(note.get("id"), _word_set(note.get("content") or "")) for note in notes]
         self._note_words = [(nid, words) for nid, words in note_words if nid is not None and words]
         self._distinctive = _distinctive_words(self._note_words)

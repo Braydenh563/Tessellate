@@ -264,7 +264,12 @@ def recognise(
     return kept
 
 
-def _entity_hits(a: int, b: int, entity_notes: dict[str, set[int]]) -> list[tuple[float, str]]:
+def _set_evidence(candidate: Candidate, key: str, hits: list[tuple[float, str]]) -> None:
+    if hits:
+        candidate.evidence[key] = (_noisy_or([w for w, _ in hits], CAPS[key]), [t for _, t in hits])
+
+
+def _pair_entity_hits(a: int, b: int, entity_notes: dict[str, set[int]]) -> list[tuple[float, str]]:
     return [
         (_rarity(len(members), 0.5, 0.35, 0.2), name)
         for name, members in sorted(entity_notes.items())
@@ -272,7 +277,7 @@ def _entity_hits(a: int, b: int, entity_notes: dict[str, set[int]]) -> list[tupl
     ]
 
 
-def _neighbour_hits(a: int, b: int, notes: dict[int, NoteFacts], neighbours: dict[int, set[int]]) -> list[tuple[float, str]]:
+def _pair_neighbour_hits(a: int, b: int, notes: dict[int, NoteFacts], neighbours: dict[int, set[int]]) -> list[tuple[float, str]]:
     return [
         (_rarity(len(neighbours[hub]), 0.35, 0.25, 0.12), notes[hub].label)
         for hub in sorted(neighbours.get(a, set()) & neighbours.get(b, set()))
@@ -280,7 +285,7 @@ def _neighbour_hits(a: int, b: int, notes: dict[int, NoteFacts], neighbours: dic
     ]
 
 
-def _tag_hits(a: int, b: int, notes: dict[int, NoteFacts]) -> list[tuple[float, str]]:
+def _pair_tag_hits(a: int, b: int, notes: dict[int, NoteFacts]) -> list[tuple[float, str]]:
     shared = notes[a].tags & notes[b].tags if a in notes and b in notes else frozenset()
     if not shared:
         return []
@@ -308,11 +313,7 @@ def explain_pair(
     what the notebook says, not how two texts read.
     """
     candidate = Candidate(min(a, b), max(a, b))
-    for key, hits in (
-        ("entities", _entity_hits(a, b, entity_notes)),
-        ("neighbours", _neighbour_hits(a, b, notes, neighbours)),
-        ("tags", _tag_hits(a, b, notes)),
-    ):
-        if hits:
-            candidate.evidence[key] = (_noisy_or([w for w, _ in hits], CAPS[key]), [t for _, t in hits])
+    _set_evidence(candidate, "entities", _pair_entity_hits(a, b, entity_notes))
+    _set_evidence(candidate, "neighbours", _pair_neighbour_hits(a, b, notes, neighbours))
+    _set_evidence(candidate, "tags", _pair_tag_hits(a, b, notes))
     return candidate.signals()

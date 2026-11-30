@@ -41,12 +41,12 @@ def _wav_bytes(rate: int, samples: bytes) -> bytes:
     return out.getvalue()
 
 
-def _cut_wav(path: Path, start_ms: int, end_ms: int) -> bytes:
+def _cut_wav(path, start_ms: int, end_ms: int) -> bytes:  # noqa: ANN001
     """A 16-bit wav cut with `wave`, one channel kept (the first, or the mean for two)."""
     import array
 
     try:
-        with wave.open(str(path)) as audio:
+        with wave.open(path if hasattr(path, "read") else str(path)) as audio:
             rate, width, channels = audio.getframerate(), audio.getsampwidth(), audio.getnchannels()
             if width != 2:
                 raise TrimError(NEEDS_ADDON)
@@ -68,13 +68,13 @@ def _cut_wav(path: Path, start_ms: int, end_ms: int) -> bytes:
     return _wav_bytes(rate, samples.tobytes())
 
 
-def _cut_av(path: Path, start_ms: int, end_ms: int) -> bytes:
+def _cut_av(path, start_ms: int, end_ms: int) -> bytes:  # noqa: ANN001
     import av
 
     chunks: list[bytes] = []
     rate = 0
     try:
-        with av.open(str(path), mode="r") as container:
+        with av.open(path if hasattr(path, "read") else str(path), mode="r") as container:
             stream = container.streams.audio[0]
             rate = stream.rate or stream.codec_context.sample_rate
             resampler = av.AudioResampler(format="s16", layout="mono", rate=rate)
@@ -100,12 +100,23 @@ def _cut_av(path: Path, start_ms: int, end_ms: int) -> bytes:
     return _wav_bytes(rate or 16000, b"".join(chunks))
 
 
-def cut(path: Path, start_ms: int, end_ms: int) -> bytes:
-    """The audio of `path` from `start_ms` to `end_ms`, as a mono 16-bit wav."""
+def _is_wav(source) -> bool:  # noqa: ANN001
+    """A path by its suffix; a file object by its RIFF/WAVE header (it has no name)."""
+    if not hasattr(source, "read"):
+        return Path(source).suffix.lower() == ".wav"
+    here = source.tell()
+    head = source.read(12)
+    source.seek(here)
+    return head[:4] == b"RIFF" and head[8:12] == b"WAVE"
+
+
+def cut(path, start_ms: int, end_ms: int) -> bytes:  # noqa: ANN001
+    """The audio of `path` (a path, or a seekable binary file such as
+    `sealed_files.opened` gives) from `start_ms` to `end_ms`, as a mono 16-bit wav."""
     if end_ms <= start_ms:
         raise TrimError("The end must come after the start.")
     if available():
         return _cut_av(path, start_ms, end_ms)
-    if path.suffix.lower() == ".wav":
+    if _is_wav(path):
         return _cut_wav(path, start_ms, end_ms)
     raise TrimError(NEEDS_ADDON)

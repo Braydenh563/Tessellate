@@ -208,42 +208,20 @@ SPLIT_MAX_NOTES = 60
 logger = logging.getLogger("tessellate.categories")
 
 
-def _ask_split(ollama, source, shown: list) -> str | None:
-    """The model's raw answer to the split prompt, or None when the call fails."""
-    lines = "\n".join(
-        f"{e.id}: {' '.join((manager_text.readable_content(e) or '').split())[:SPLIT_NOTE_CHARS]}" for e in shown
-    )
+def _split_json(text: str) -> object:
+    """The JSON object in a model reply, or None when there is none or it does not parse."""
+    found = re.search(r"\{.*\}", text or "", re.S)
     try:
-        reply = ollama.chat(
-            deps.get_model_manager().utility_model(),
-            [
-                {"role": "system", "content": SPLIT_PROMPT.format(category=source.name)},
-                {"role": "user", "content": lines},
-            ],
-        )
-    except Exception:  # noqa: BLE001  # any model failure falls back to tags
-        logger.warning("the AI split proposal failed", exc_info=True)
-        return None
-    return (reply.get("content", "") if isinstance(reply, dict) else "") or ""
-
-
-def _split_json(text: str) -> list | None:
-    """The `groups` list inside the model's text, or None when it is not there."""
-    found = re.search(r"\{.*\}", text, re.S)
-    try:
-        raw = json.loads(found.group(0)) if found else None
+        return json.loads(found.group(0)) if found else None
     except ValueError:
-        raw = None
-    if not isinstance(raw, dict) or not isinstance(raw.get("groups"), list):
         return None
-    return raw["groups"]
 
 
-def _clean_groups(raw_groups: list, valid: set[int]) -> list[dict]:
-    """Keep real ids, each note in one group, a group of two or more, a trimmed name."""
+def _valid_groups(groups: list, valid: set[int]) -> list[dict]:
+    """Only real note ids, each note in one group, two notes at least, a trimmed name."""
     used: set[int] = set()
-    groups = []
-    for group in raw_groups:
+    out = []
+    for group in groups:
         if not isinstance(group, dict):
             continue
         name = " ".join(str(group.get("name") or "").split())[:100]
@@ -251,8 +229,8 @@ def _clean_groups(raw_groups: list, valid: set[int]) -> list[dict]:
         ids = [i for i in dict.fromkeys(ids) if i in valid and i not in used]
         if name and len(ids) >= SPLIT_MIN_GROUP:
             used.update(ids)
-            groups.append({"name": name, "entry_ids": ids})
-    return groups
+            out.append({"name": name, "entry_ids": ids})
+    return out
 
 
 def _ai_groups(source, entries: list) -> list[dict] | None:
@@ -267,27 +245,24 @@ def _ai_groups(source, entries: list) -> list[dict] | None:
     if not ollama.is_running() or not entries:
         return None
     shown = entries[:SPLIT_MAX_NOTES]
-    text = _ask_split(ollama, source, shown)
-    raw_groups = _split_json(text) if text is not None else None
-    if raw_groups is None:
+    lines = "\n".join(
+        f"{e.id}: {' '.join((manager_text.readable_content(e) or '').split())[:SPLIT_NOTE_CHARS]}" for e in shown
+    )
+    try:
+        reply = ollama.chat(
+            deps.get_model_manager().utility_model(),
+            [
+                {"role": "system", "content": SPLIT_PROMPT.format(category=source.name)},
+                {"role": "user", "content": lines},
+            ],
+        )
+    except Exception:  # noqa: BLE001  # any model failure falls back to tags
+        logger.warning("the AI split proposal failed", exc_info=True)
         return None
-    return _clean_groups(raw_groups, {e.id for e in shown}) or None
-
-
-def _tag_groups(entries: list) -> list[dict]:
-    """Groups by the notes' own tags: each note to its most shared tag, a group of at least two, largest first."""
-    tags_of = {e.id: [t.lower() for t in manager.entry_tags(e)] for e in entries}
-    shared = Counter(t for tags in tags_of.values() for t in set(tags))
-    useful = {t for t, n in shared.items() if SPLIT_MIN_GROUP <= n < len(entries)}
-    groups: dict[str, list[int]] = {}
-    for entry in entries:
-        mine = [t for t in tags_of[entry.id] if t in useful]
-        if mine:
-            best = max(mine, key=lambda t: (shared[t], t))
-            groups.setdefault(best, []).append(entry.id)
-    kept = [{"name": name, "entry_ids": ids} for name, ids in groups.items() if len(ids) >= SPLIT_MIN_GROUP]
-    kept.sort(key=lambda g: (-len(g["entry_ids"]), g["name"]))
-    return kept
+    raw = _split_json(reply.get("content", "") if isinstance(reply, dict) else "")
+    if not isinstance(raw, dict) or not isinstance(raw.get("groups"), list):
+        return None
+    return _valid_groups(raw["groups"], {e.id for e in shown}) or None
 
 
 @router.post("/{category_id}/split/propose")
@@ -313,7 +288,17 @@ def propose_split(
         if proposed:
             grouped = {i for g in proposed for i in g["entry_ids"]}
             return {"from": source.name, "groups": proposed, "rest": len(entries) - len(grouped), "basis": "ai"}
-    kept = _tag_groups(entries)
+    tags_of = {e.id: [t.lower() for t in manager.entry_tags(e)] for e in entries}
+    shared = Counter(t for tags in tags_of.values() for t in set(tags))
+    useful = {t for t, n in shared.items() if SPLIT_MIN_GROUP <= n < len(entries)}
+    groups: dict[str, list[int]] = {}
+    for entry in entries:
+        mine = [t for t in tags_of[entry.id] if t in useful]
+        if mine:
+            best = max(mine, key=lambda t: (shared[t], t))
+            groups.setdefault(best, []).append(entry.id)
+    kept = [{"name": name, "entry_ids": ids} for name, ids in groups.items() if len(ids) >= SPLIT_MIN_GROUP]
+    kept.sort(key=lambda g: (-len(g["entry_ids"]), g["name"]))
     grouped = {i for g in kept for i in g["entry_ids"]}
     return {
         "from": source.name,

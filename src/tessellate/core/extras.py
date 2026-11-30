@@ -50,7 +50,7 @@ from tessellate.core.extras_translate_data import (
     TRANSLATE_PAIR_EXTRA,  # noqa: F401 (re-exported)
 )
 
-from tessellate.core import extra_downloads, jobs, languagetool_files, ocr, parse_guard
+from tessellate.core import extra_downloads, extras_files, jobs, languagetool_files, ocr, parse_guard
 from tessellate.core.extra_downloads import Download
 from tessellate.core.subproc import NO_WINDOW
 
@@ -1472,11 +1472,17 @@ def footprint(extra: Extra) -> tuple[str, int | None]:
     return found
 
 
-def _found_distributions(wanted: list[str], target) -> dict:  # noqa: ANN001
-    """The wanted distributions that are installed: in the frozen extras
-    folder when there is one, else in the running environment."""
+def _read_footprint(extra: Extra) -> tuple[str, int | None]:
+    if extra.kind == "download":
+        folder = extra_downloads.folder(extra)
+        if not folder.is_dir():
+            return "", None
+        total = sum(path.stat().st_size for path in folder.rglob("*") if path.is_file())
+        return extra.version, total
     from importlib import metadata
 
+    target = frozen_extras_dir()
+    wanted = [_canonical(_requirement_name(package)) for package in extra.packages]
     found: dict[str, metadata.Distribution] = {}
     if target is not None:
         for dist in metadata.distributions(path=[str(target)]):
@@ -1489,19 +1495,6 @@ def _found_distributions(wanted: list[str], target) -> dict:  # noqa: ANN001
                 found[name] = metadata.distribution(name)
             except metadata.PackageNotFoundError:
                 continue
-    return found
-
-
-def _read_footprint(extra: Extra) -> tuple[str, int | None]:
-    if extra.kind == "download":
-        folder = extra_downloads.folder(extra)
-        if not folder.is_dir():
-            return "", None
-        total = sum(path.stat().st_size for path in folder.rglob("*") if path.is_file())
-        return extra.version, total
-    target = frozen_extras_dir()
-    wanted = [_canonical(_requirement_name(package)) for package in extra.packages]
-    found = _found_distributions(wanted, target)
     if not found:
         return "", None
     first = found.get(wanted[0]) or next(iter(found.values()))
@@ -1652,14 +1645,19 @@ def _canonical(name: str) -> str:
 def _remove_from_frozen_target(extra: Extra, target: Path) -> None:
     """Remove an extra from a packaged build's own folder, without pip.
 
-    **Why not pip.** `pip uninstall` has no `--target`: it removes from the site-packages of the Python running
-    it, on the packaged app the borrowed system Python (`find_system_python`), which does not have the extra
-    (`_frozen_target_args` put it in the data folder). So it warned, exited 0, and the card said "removed" over a
-    package that still imported; or removed someone's own copy. The folder's own metadata says what each wheel
-    put there (its RECORD), so this deletes that list and nothing else, and needs no Python at all.
+    **Why not pip.** `pip uninstall` has no `--target`: it removes from the
+    site-packages of the Python running it. On the packaged app that is the
+    borrowed system Python (`find_system_python`), which does not have the
+    extra, because `_frozen_target_args` put it in the data folder instead.
+    So it warned, exited 0, and the card said "removed" over a package that
+    still imported; or, for someone who had the same package in their own
+    Python, it removed *that* one. The folder's own metadata says exactly
+    what each wheel put there (its RECORD), so this deletes that list and
+    nothing else, and needs no Python at all.
 
-    Only files inside `target` are touched, whatever a RECORD says, and only the projects the entry names, never
-    their dependencies: the same rule `_run_uninstall` states for pip.
+    Only files inside `target` are touched, whatever a RECORD says, and only
+    the projects the entry names, never their dependencies: the same rule
+    `_run_uninstall` states for pip.
     """
     from importlib import metadata
 
@@ -1673,45 +1671,23 @@ def _remove_from_frozen_target(extra: Extra, target: Path) -> None:
         if _canonical(name) not in wanted:
             continue
         _state.step = f"Removing {name}"
-        _delete_dist_files(dist, root, stuck, touched_dirs)
+        stuck += extras_files.unlink_dist_files(dist, root, touched_dirs)
         removed.append(name)
-    _prune_empty_folders(touched_dirs, root)
-    _state.outcome = "failed" if stuck else "completed"
+    extras_files.prune_empty_dirs(touched_dirs, root)
     _state.log.extend(f"Removed {name}" for name in removed)
     if stuck:
         _state.log.extend(f"In use: {path}" for path in stuck[:20])
+        _state.outcome = "failed"
         _state.step = (
             f"Some of {extra.label} is still in use. Restart Tessellate and "
             "remove it again: Windows keeps files that are open."
         )
+    elif removed:
+        _state.outcome = "completed"
+        _state.step = f"{extra.label} removed: restart Tessellate to free it."
     else:
-        _state.step = f"{extra.label} removed: restart Tessellate to free it." if removed else f"{extra.label} was not installed, so there was nothing to remove."
-
-
-def _delete_dist_files(dist, root: Path, stuck: list[str], touched_dirs: set[Path]) -> None:  # noqa: ANN001
-    """Unlink what one wheel's RECORD lists (inside `root` only), then its `.dist-info` folder."""
-    for entry in dist.files or []:
-        path = Path(str(dist.locate_file(entry))).resolve()
-        if root not in path.parents or not path.is_file():
-            continue
-        try:
-            path.unlink()
-            touched_dirs.add(path.parent)
-        except OSError:
-            stuck.append(str(path.relative_to(root)))
-    info_dir = getattr(dist, "_path", None)
-    if info_dir is not None and root in Path(info_dir).resolve().parents:
-        shutil.rmtree(info_dir, ignore_errors=True)
-
-
-def _prune_empty_folders(touched_dirs: set[Path], root: Path) -> None:
-    # A folder is left holding the `__pycache__` Python wrote after the install, which no RECORD lists.
-    for folder in sorted(touched_dirs, key=lambda p: len(p.parts), reverse=True):
-        while folder != root and root in folder.parents and folder.is_dir():
-            if [child for child in folder.iterdir() if child.name != "__pycache__"]:
-                break
-            shutil.rmtree(folder, ignore_errors=True)
-            folder = folder.parent
+        _state.outcome = "completed"
+        _state.step = f"{extra.label} was not installed, so there was nothing to remove."
 
 
 def _shared_with_others(names: list[str], leaving: set[str]) -> set[str]:

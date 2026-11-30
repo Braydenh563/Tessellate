@@ -403,8 +403,8 @@ def _versions_field(turn: TurnBody, now: datetime) -> dict:
     return {"versions": _versions(turn, now)} if turn.prior_versions else {}
 
 
-def _search_fields(turn: TurnBody) -> dict:
-    """The "N matching notes" disclosure's data, when the turn has raw results."""
+def _results_fields(turn: TurnBody) -> dict:
+    """What the search behind the answer found, so a reopened chat shows its cards."""
     if not turn.raw_results:
         return {}
     return {
@@ -416,7 +416,7 @@ def _search_fields(turn: TurnBody) -> dict:
 
 
 def _picture_fields(turn: TurnBody) -> dict:
-    """The words and sizes of the chat's own pictures, `/media/` urls only."""
+    """The alt words and sizes of the pictures the answer shows, `/media/` urls only."""
     out: dict = {}
     if turn.picture_alts:
         out["picture_alts"] = {
@@ -431,12 +431,6 @@ def _picture_fields(turn: TurnBody) -> dict:
     return out
 
 
-def _by_field(turn: TurnBody) -> dict:
-    if not turn.by:
-        return {}
-    return {"by": {"composed": bool(turn.by.get("composed")), "model": str(turn.by.get("model") or "")[:120]}}
-
-
 def _turn_messages(turn: TurnBody) -> list[dict]:
     # Stamped here, not by the page: the turn is saved when the answer ends,
     # so the answer's time is now and the question's is now minus the
@@ -449,8 +443,7 @@ def _turn_messages(turn: TurnBody) -> list[dict]:
     assistant.update({k: getattr(turn, k) for k in ("tools", "steps", "resume", "tokens", "stats", "why", "stopped", "wrote") if getattr(turn, k)})
     if turn.elapsed_ms is not None:
         assistant["elapsed_ms"] = turn.elapsed_ms
-    assistant.update(_search_fields(turn))
-    assistant.update(_picture_fields(turn))
+    assistant.update(_results_fields(turn) | _picture_fields(turn))
     if turn.sentence_grounding:
         assistant["sentence_grounding"] = turn.sentence_grounding
         #: How much of the answer the notebook backs, from the one counter
@@ -466,7 +459,11 @@ def _turn_messages(turn: TurnBody) -> list[dict]:
         assistant["persona"] = persona
     assistant.update(_acts_field(turn))
     assistant.update(_frame_fields(turn) | _versions_field(turn, now))
-    assistant.update(_by_field(turn))
+    if turn.by:
+        assistant["by"] = {
+            "composed": bool(turn.by.get("composed")),
+            "model": str(turn.by.get("model") or "")[:120],
+        }
     return [_user_message(turn, asked), assistant]
 
 
@@ -661,7 +658,8 @@ def create_conversation(body: TurnBody, session: Session = Depends(get_session))
     conversation = Conversation(
         title=title, messages=json.dumps(_turn_messages(body))
     )
-    conversations_repo.add(session, conversation)
+    session.add(conversation)
+    session.flush()
     log_action(session, "created", "conversation", conversation.id)
     session.commit()
     _process_committed_media(session, body)
@@ -900,7 +898,7 @@ def delete_turn(
         # The last turn takes the chat with it, so Undo needs the whole row.
         kept = _restore_row(conversation)
         log_action(session, "deleted", "conversation", conversation.id)
-        conversations_repo.delete(session, conversation)
+        session.delete(conversation)
         session.commit()
         return {"deleted": True, "conversation_deleted": True, "turns": 0, "restore": kept}
     conversation.messages = json.dumps(messages)
@@ -962,7 +960,7 @@ def truncate_conversation(
     if not keep:
         kept = _restore_row(conversation)
         log_action(session, "deleted", "conversation", conversation.id)
-        conversations_repo.delete(session, conversation)
+        session.delete(conversation)
         session.commit()
         return {"removed": removed, "conversation_deleted": True, "turns": 0, "restore": kept}
 
@@ -1050,7 +1048,7 @@ def fork_conversation(
         messages=json.dumps(messages),
         workspace_id=conversation.workspace_id,
     )
-    conversations_repo.add(session, fork)
+    session.add(fork)
     session.commit()
     log_action(session, "created", "conversation", fork.id)
     return _summary(fork)
@@ -1285,7 +1283,7 @@ def delete_conversation(
     conversation = _existing(session, conversation_id)
     kept = _restore_row(conversation)
     log_action(session, "deleted", "conversation", conversation.id)
-    conversations_repo.delete(session, conversation)
+    session.delete(conversation)
     session.commit()
     return {"deleted": True, "restore": kept}
 
@@ -1326,7 +1324,8 @@ def restore_conversation(body: RestoreBody, session: Session = Depends(get_sessi
     )
     if body.workspace_id:
         conversation.workspace_id = body.workspace_id
-    conversations_repo.add(session, conversation)
+    session.add(conversation)
+    session.flush()
     log_action(session, "restored", "conversation", conversation.id)
     session.commit()
     return _summary(conversation)

@@ -493,8 +493,8 @@ def _surface(word_stem: str, views: list[NoteView]) -> str | None:
     return forms.most_common(1)[0][0] if forms else None
 
 
-def _tag_pattern(week: list[NoteView], today: date) -> list[dict]:
-    """A tag or category three notes share first (the pattern already named); at most one."""
+def _tag_pattern(week: list[NoteView], today: date) -> dict | None:
+    """A tag three notes share across weeks: what the person filed them under is the pattern they already named."""
     filed: dict[str, list[NoteView]] = {}
     for view in week:
         for label in (str(t) for t in (view.note.get("tags") or [])):
@@ -506,16 +506,17 @@ def _tag_pattern(week: list[NoteView], today: date) -> list[dict]:
         v = _Voice({g.id: g for g in group}, today)
         v.m(_count_word(len(group)).capitalize()).t("v_pattern_tag_mid").filed(label, group[0].id).t("colon")
         v.names(group[:3]).t("stop")
-        return [v.done("pattern", word=label)]
-    return []
+        return v.done("pattern", word=label)
+    return None
 
 
-def _word_group(stem: str, week: list[NoteView], today: date, out: list[dict]) -> tuple[str, list[NoteView]] | None:
-    """The word and notes for one shared stem, or None (everyday, named, or too few weeks)."""
+def _word_pattern_group(week: list[NoteView], stem: str, today: date, taken: list[dict]) -> tuple[str, list[NoteView]] | None:
+    """The surface word and the notes that contain it as written, or None when it is everyday, repeated or thin."""
     group = [view for view in week if stem in view.words]
     word = _surface(stem, group)
-    if not word or word.lower() in _PLAIN or any(r.get("word") == word for r in out):
+    if not word or word.lower() in _PLAIN or any(r.get("word") == word for r in taken):
         return None
+    # Every named note must contain the word as written.
     group = [g for g in group if re.search(rf"\b{re.escape(word)}\b", str(g.note.get("content") or ""), re.I)]
     group = _across_weeks(group, today)
     return (word, group) if len(group) >= PATTERN_NOTES else None
@@ -525,15 +526,17 @@ def _patterns(views: list[NoteView], today: date) -> list[dict]:
     week = _this_week(views, today, PATTERN_DAYS)
     if len(week) < PATTERN_NOTES:
         return []
-    out: list[dict] = _tag_pattern(week, today)
+    first = _tag_pattern(week, today)
+    out: list[dict] = [first] if first else []
+    # Then a word three notes share, that is not everyday.
     counts: Counter = Counter()
     for view in week:
         counts.update(w for w in view.words if len(w) > 3 and w not in _PLAIN)
     for stem, n in counts.most_common():
         if n < PATTERN_NOTES or len(out) >= 2:
             break
-        found = _word_group(stem, week, today, out)
-        if found is None:
+        found = _word_pattern_group(week, stem, today, out)
+        if not found:
             continue
         word, group = found
         v = _Voice({g.id: g for g in group}, today)
@@ -819,8 +822,21 @@ def asks(query: str) -> bool:
     return bool(composer.subject_terms(text))
 
 
-def _strongest_quote(result: dict, notes: list[dict], today: date) -> list[tuple] | None:
-    """After a block-opening first line, the one strongest quote, said whole (prose before a bare checklist entry)."""
+def _before_block(parts: list[tuple]) -> list[tuple]:
+    """The parts up to the first template that starts a new line."""
+    out: list[tuple] = []
+    for part in parts:
+        if part[0] == "template" and part[1].startswith("\n"):
+            break
+        out.append(part)
+    return out
+
+
+def _strongest_quote_parts(result: dict, notes: list[dict], today: date) -> list[tuple] | None:
+    """The parts of one line quoting the strongest grounded sentence, or None when none can be read back.
+
+    The first line opens a block ("has two of four checklist items done:"): the one line is then the strongest
+    quote, said whole. A sentence of prose first: a checklist entry alone ("Beta invite list") answers nothing."""
     views = {v.id: v for v in _views(notes)}
     found = []
     for row in result["grounding"]:
@@ -837,11 +853,6 @@ def _strongest_quote(result: dict, notes: list[dict], today: date) -> list[tuple
     return v.parts
 
 
-def _first_line_parts(result: dict) -> list[tuple]:
-    stop = next((i for i, p in enumerate(result["parts"]) if p[0] == "template" and p[1].startswith("\n")), None)
-    return result["parts"][:stop]
-
-
 def one_line(question: str, notes: list[dict], *, today: date, embed=None, voice: str = "natural") -> dict | None:  # noqa: ANN001
     """The composed answer's first line, for above Find anything's results:
     the line the composer writes to answer the question's shape on its own
@@ -850,12 +861,11 @@ def one_line(question: str, notes: list[dict], *, today: date, embed=None, voice
     result = composer.compose(question, notes, today=today, embed=embed, voice=voice)
     if not result.get("grounding"):
         return None
-    parts = _first_line_parts(result)
+    parts = _before_block(result["parts"])
     if not any(p[0] in ("quote", "picture") for p in parts):
-        quote = _strongest_quote(result, notes, today)
-        if quote is None:
+        parts = _strongest_quote_parts(result, notes, today)
+        if parts is None:
             return None
-        parts = quote
     # A quote set apart under a colon ends the line with its stop; one that
     # opens a block ("lists four:") keeps the colon and the block is below.
     text = "".join(p[1] for p in parts).rstrip()
@@ -903,20 +913,6 @@ def title_for(content: str) -> str:
     return title[0].upper() + title[1:]
 
 
-def _has_open_task(w: NoteView) -> bool:
-    return any(s.kind == "task" and not s.done for s in w.sentences)
-
-
-def _top_tags(recent: list[NoteView]) -> tuple[Counter, dict[str, int]]:
-    tags: Counter = Counter()
-    first_of: dict[str, int] = {}
-    for w in recent[:30]:
-        for tag in w.note.get("tags") or []:
-            tags[str(tag)] += 1
-            first_of.setdefault(str(tag), w.id)
-    return tags, first_of
-
-
 def suggested_searches(notes: list[dict], *, today: date, limit: int = 4) -> list[dict]:
     """Searches worth trying, from the notebook's recent notes: the latest on
     the newest titled note, a tag the week's notes share, what is open in a
@@ -937,7 +933,12 @@ def suggested_searches(notes: list[dict], *, today: date, limit: int = 4) -> lis
         v.t("next_latest_a").parts.append(("title", w.title, w.id))
         v.t("next_tag_b")
         add(v, v.text)
-    tags, first_of = _top_tags(recent)
+    tags: Counter = Counter()
+    first_of: dict[str, int] = {}
+    for w in recent[:30]:
+        for tag in w.note.get("tags") or []:
+            tags[str(tag)] += 1
+            first_of.setdefault(str(tag), w.id)
     for tag, n in tags.most_common(2):
         if n < 2:
             break
@@ -945,7 +946,7 @@ def suggested_searches(notes: list[dict], *, today: date, limit: int = 4) -> lis
         v.t("next_tag_a").filed(tag, first_of[tag]).t("next_tag_b")
         add(v, v.text)
     for w in recent[:RECENT_DAYS]:
-        if _has_open_task(w) and len(w.title.split()) <= 6:
+        if any(s.kind == "task" and not s.done for s in w.sentences) and len(w.title.split()) <= 6:
             v = _Voice({w.id: w}, today)
             v.t("v_search_open").parts.append(("title", w.title, w.id))
             v.t("next_tag_b")
