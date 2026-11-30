@@ -23,6 +23,7 @@ SETTINGS = [
 
 
 def test_what_a_press_in_settings_reveals_fades_in() -> None:
+    """Source text: which selectors share the fade is a stylesheet fact; the appear sweep (scratchpad/ui-sweeps) measures the fade in a browser."""
     tail = CSS[CSS.index("Settings, the same fade (L-general-78") :]
     block = tail[tail.index("*/") + 2 : tail.index("{")]
     assert tail[tail.index("{") : tail.index("}")].strip() == "{\n  animation: ui-fade var(--ui-fast) var(--ease-out);"

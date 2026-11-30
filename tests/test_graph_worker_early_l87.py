@@ -23,6 +23,7 @@ def _body(text: str, head: str) -> str:
 
 
 def test_asking_for_the_graph_bundle_starts_its_worker_before_the_scripts() -> None:
+    """Source text: start order against the bundle's scripts needs a browser Worker; gwork.js measured the earlier frame in the running app."""
     body = _body(app_js_text(), "function ensureModule(name)")
     start = body.index('/js/graph-worker.js')
     assert start < body.index("files.map(lazyScript)"), body
@@ -30,6 +31,7 @@ def test_asking_for_the_graph_bundle_starts_its_worker_before_the_scripts() -> N
 
 
 def test_the_map_adopts_the_early_worker_and_keeps_its_error() -> None:
+    """Source text: adoption needs a real Worker and canvas; the graph sweep drives the map in a browser."""
     canvas = (JS / "graph-canvas.js").read_text(encoding="utf-8")
     body = _body(canvas, "  function gcSpawnWorker(")
     assert "ensureModule.graphWorker" in body

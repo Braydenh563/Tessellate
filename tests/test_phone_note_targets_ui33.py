@@ -22,6 +22,7 @@ def _text(name: str) -> str:
 
 
 def test_more_links_takes_the_shared_overhang():
+    """Source text: a hit area is a stylesheet fact; the phone sweep measures the 44px target in a browser."""
     text = _text("01-forms-settings.css")
     rule = re.search(r"\.chip-interactive::after,([^{]*)\{", text)
     assert rule and ".entry-links-more::after" in rule.group(1)
@@ -30,6 +31,7 @@ def test_more_links_takes_the_shared_overhang():
 
 
 def test_the_facts_row_keeps_clear_of_the_links_under_a_finger():
+    """Source text: the spacing is a stylesheet fact; the phone sweep measures the gap in a browser."""
     text = _text("08-consistency.css")
     at = text.index("#entry-list > li:not(.list-window-sentinel):has(> .entry-links) > .entry-meta.note-meta")
     media = text.rfind("@media (pointer: coarse)", 0, at)

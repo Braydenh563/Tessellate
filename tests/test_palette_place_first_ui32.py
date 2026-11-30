@@ -45,6 +45,7 @@ def test_the_place_a_word_names_is_first(typed: str, place: str) -> None:
 
 
 def test_find_anything_puts_the_named_place_above_content() -> None:
+    """Source text: finderActions needs the app's global scope and DOM; the palette sweep checks the row order in a browser."""
     search = _js_scope.unwrapped((JS / "search.js").read_text(encoding="utf-8"))
     actions = search[search.index("function finderActions(") :][:1600]
     assert re.search(r"place: Boolean\(command\.place\)", actions)

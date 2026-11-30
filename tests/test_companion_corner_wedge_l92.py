@@ -10,7 +10,7 @@ on the side and slides down it, as a lower corner throw does.
 
 from __future__ import annotations
 
-from tests.test_companion_throw_smooth import AV, THROW, _MANY, _fn, _many, needs_node
+from tests.test_companion_throw_smooth import AV, THROW, _fn, _many, needs_node
 
 
 @needs_node
