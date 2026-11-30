@@ -35,8 +35,6 @@ with its owner named in the entry.
 
 ## Open items
 
-- **1848 (owner's Windows app log, 2026-11-30 ~14:00Z, via hub):** (1) `ValueError: buffer size must be a multiple of element size` at search/engine.py:308 `_load_all_vectors`, hit from embeddings.py:245 warm_vectors ("could not warm the retrieval matrix") and from entry/tidy.py:458 _meaning_centroids -> janitor._labelled_vectors -> current_matrix; backfill said "Every note already has a vector". (2) Day digest: "<model> did not answer (6.1 s)", then run-7 retried and "did not answer (1 ms)". (3) `/insights/day` took 6664 ms on the dashboard (lag reporter) while the digest waited on the model. (4) "<model> did not answer (8.6 s)" for run-2 "AI request" right after warm-up answered in 7.7 s.
-
 ## Placed (last 20, newest first)
 - 2026-11-05: 1685 (the shape bar, Filled keeps its colour, the app's own colour popover with hex and opacity) to WHITEBOARD_PLAN "Placed from INBOX, 2026-11-04"; 1686 (Atlas perches on every mind map node) to MINDMAP_PLAN "Placed from INBOX, 2026-11-04".
 

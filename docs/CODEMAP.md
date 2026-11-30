@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9253, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11746, test files 3197, tests 24584, plan headings 694, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9253, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11746, test files 3198, tests 24587, plan headings 694, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9253)
 
@@ -6377,27 +6377,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `lagApi` | frontend/js/lag-watch.js:101 |
 | `lagApiWho` | frontend/js/lag-watch.js:112 |
-| `lagErrorsStart` | frontend/js/lag-watch.js:362 |
+| `lagErrorsStart` | frontend/js/lag-watch.js:367 |
 | `lagFile` | frontend/js/lag-watch.js:68 |
 | `lagFlush` | frontend/js/lag-watch.js:176 |
 | `lagFrame` | frontend/js/lag-watch.js:183 |
 | `lagFrameWhy` | frontend/js/lag-watch.js:193 |
 | `lagInput` | frontend/js/lag-watch.js:217 |
 | `lagNote` | frontend/js/lag-watch.js:118 |
-| `lagNoteError` | frontend/js/lag-watch.js:349 |
-| `lagObserve` | frontend/js/lag-watch.js:234 |
-| `lagRafClose` | frontend/js/lag-watch.js:295 |
-| `lagRafInstall` | frontend/js/lag-watch.js:314 |
-| `lagRafOwner` | frontend/js/lag-watch.js:255 |
-| `lagRafTop` | frontend/js/lag-watch.js:288 |
+| `lagNoteError` | frontend/js/lag-watch.js:354 |
+| `lagObserve` | frontend/js/lag-watch.js:239 |
+| `lagRafClose` | frontend/js/lag-watch.js:300 |
+| `lagRafInstall` | frontend/js/lag-watch.js:319 |
+| `lagRafOwner` | frontend/js/lag-watch.js:260 |
+| `lagRafTop` | frontend/js/lag-watch.js:293 |
 | `lagRequest` | frontend/js/lag-watch.js:226 |
 | `lagScriptCause` | frontend/js/lag-watch.js:74 |
-| `lagSnapshot` | frontend/js/lag-watch.js:380 |
-| `lagStackOwner` | frontend/js/lag-watch.js:241 |
-| `lagStart` | frontend/js/lag-watch.js:415 |
+| `lagSnapshot` | frontend/js/lag-watch.js:385 |
+| `lagStackOwner` | frontend/js/lag-watch.js:246 |
+| `lagStart` | frontend/js/lag-watch.js:420 |
 | `lagTarget` | frontend/js/lag-watch.js:60 |
 | `lagView` | frontend/js/lag-watch.js:53 |
-| `lagWireSettings` | frontend/js/lag-watch.js:402 |
+| `lagWireSettings` | frontend/js/lag-watch.js:407 |
 
 ### frontend/js/lan-watch.js (19)
 
@@ -19251,7 +19251,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_cut` | src/tessellate/ai/day_digest.py:70 |
 | `_digits` | src/tessellate/ai/day_digest.py:196 |
 | `_due` | src/tessellate/ai/day_digest.py:86 |
-| `_empty` | src/tessellate/ai/day_digest.py:222 |
+| `_empty` | src/tessellate/ai/day_digest.py:228 |
 | `_first_line` | src/tessellate/ai/day_digest.py:51 |
 | `_head` | src/tessellate/ai/day_digest.py:61 |
 | `_naive` | src/tessellate/ai/day_digest.py:37 |
@@ -30676,7 +30676,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24584)
+## Tests (24587)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -31581,7 +31581,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_date_ranges_l_chat_240.py | 4 |
 | tests/test_dates_1031.py | 4 |
 | tests/test_day_digest.py | 6 |
-| tests/test_day_digest_refine_l200.py | 6 |
+| tests/test_day_digest_refine_l200.py | 7 |
 | tests/test_db_pragmas_and_indexes.py | 13 |
 | tests/test_debug_health.py | 10 |
 | tests/test_debug_panel.py | 8 |
@@ -32355,6 +32355,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_lag_observers_batched.py | 5 |
 | tests/test_lag_panel_moving_1591.py | 4 |
 | tests/test_lag_reader_1716.py | 2 |
+| tests/test_lag_request_names_1848.py | 2 |
 | tests/test_lag_rest_1741.py | 3 |
 | tests/test_lag_rig_seed_1741.py | 2 |
 | tests/test_lag_timer_named_1741.py | 4 |
@@ -34343,7 +34344,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Phases 0 to 2: built 2026-09-09 | docs/roadmap/DOCUMENTS_PLAN.md:119 |
 | Phases 0 to 6: built | docs/roadmap/UI_MODERNISATION_PLAN.md:216 |
 | Phases, each with the gate it is finished against | docs/roadmap/MINDMAP_PLAN.md:1235 |
-| Placed (last 20, newest first) | docs/roadmap/INBOX.md:40 |
+| Placed (last 20, newest first) | docs/roadmap/INBOX.md:38 |
 | Placed from Brief 40, 2026-10-10 (research and placement) | docs/roadmap/BACKLOG.md:3916 |
 | Placed from Brief 40, 2026-10-10 (the phone over HTTPS) | docs/roadmap/WORLD_CLASS_PLAN.md:3127 |
 | Placed from Brief 60, 2026-10-10 (the measured census) | docs/roadmap/CHAT_PLAN.md:1697 |
