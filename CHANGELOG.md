@@ -166,6 +166,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Docs: CONTRIBUTING.md says replace, do not layer (CLAUDE.md section 8) in place of additive only, and states 22,000+ tests (22,296 test functions by grep, 52,937 collected items with parameters); the deep-audit skill briefs from and writes LEDGER rows, not ranked files (L-general-26, L-general-27).
 - Docs: ARCHITECTURE.md no longer says documents have no revisions, that the packaged app has no stdio MCP, that the .msi ships, or that assets cannot be cached immutable (each checked against the code); RELEASING.md names the pyproject version test, fastembed as the optional engine, and ROADMAP's milestone table as the 1.0 criteria (L-general-22, L-general-24).
 - Docs: SECURITY.md has a Known gaps list, and CONTRIBUTING.md a 30-day dependency-age floor that dependabot.yml now enforces with a cooldown (L-general-7).
+## [Unreleased]
+- Chat dock: the Thinking fold chevron holds its place when the fold opens (the open panel is a ring and the summary keeps its padding, 0 px against 1 and 2.4); the model picker re-places and caps itself to the window each time a group opens or a search narrows it, so Hugging Face plus Ollama lists scroll under a fixed search at 600, 768 and 1080 px high.
 - Ask, thread chips on a phone: wrapped chips keep a finger's row gap, so each reaches a 44px tap area (45px measured at 360 wide, from 35px for the worst) (L-chat-277).
 - Notes, Select mode on a phone: the tick keeps its 20px box and takes a 44px tap area (L-ui-modernisation-25).
 - Ask (model on, L-chat-277): a model's answer sends the threads of the notes it cited, so the thread chips above Matching records show with a model up as they do with the composer (decision 75).
