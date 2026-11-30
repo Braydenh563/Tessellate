@@ -190,7 +190,7 @@ HELP_TOPICS: list[dict] = [
             'Or say "call mum tomorrow evening" in a note and '
             'let the AI schedule it. The chat reads "remind me two hours before '
             'midnight" on your own clock. Notifications fire on the minute '
-            "while a tab is open, even in the background, with Done and Snooze "
+            "while a tab is open, with Done and Snooze "
             "on them; the desktop app notifies with its window closed. If the "
             "browser blocks them, the list and the "
             "Notifications group in Settings say so, and their ? says how to allow them. "
