@@ -610,7 +610,7 @@ textarea.drag-over {
    growing result list doesn't shift the input under the cursor. */
 .command-palette-overlay,
 .finder-overlay {
-  z-index: 2000;
+  z-index: calc(var(--layer-over-modal) + 1);
   align-items: flex-start;
   padding-top: 15vh;
   background: var(--scrim);
@@ -8175,7 +8175,7 @@ button.connection-row:is(:hover, :focus-visible) {
      elements render in the top layer, above every z-index there is, so
      `hud()` moves this element inside an open one; this number is for the
      overlay divs, which are the common case. */
-  z-index: 1100;
+  z-index: var(--layer-menu);
   padding: var(--space-4) var(--space-7);
   border-radius: var(--radius-pill);
   background: var(--modal-bg-opaque);
@@ -8358,7 +8358,7 @@ header#top-bar > #tab-bar {
   /* One text size whatever it holds: a Settings hint is a <small> and drew
      12.27px against a help body's 14.72 (B75). */
   font-size: var(--text-lg);
-  z-index: 2500;
+  z-index: calc(var(--layer-menu) - 2);
 }
 /* --- the one popover shell (UI_MODERNISATION_PLAN.md, Phase 2) -------------
    Five floating surfaces drew five shells: `.action-menu` (96% modal tint,
@@ -15607,12 +15607,11 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    The popover is transient, is dismissed by the next click anywhere, and is
    always opened from a trigger on whatever surface is topmost: so its tier is
    "above the surfaces a '?' can appear on" rather than a fixed place in the
-   dialog stack. 2500 clears the palette (2000) and the full-view table
-   (2400), and stays under the pointer-anchored menu host (2600) and the boot
-   splash (3000), neither of which can be open at the same time as a '?'.
-   A dialog added above 2500 must raise this with it, which is why the numbers
-   above are named rather than left to be rediscovered. */
-/* (z-index 2500 is in the rule above: the tier, as explained here.) */
+   dialog stack. The menu tier's floor (menu - 2) clears every dialog, the
+   palette and the full-view table, and stays under the escaped menus, the
+   pointer-anchored menu host and the boot splash (docs/DESIGN.md, Layers;
+   the numbers above are history). */
+/* (The z-index is in the rule above: the tier, as explained here.) */
 /* The help page's Ask Atlas row follows the topics accordion directly; the
    accordion's last row carries no bottom margin, so the two touched (INBOX
    235: "there is no gap between the atlas section and the faq dropdowns"). */
@@ -19012,17 +19011,12 @@ header#top-bar[data-scrolled="1"],
 }
 
 @media (max-width: 599.98px) {
-  /* **Over the sheets, which are drawn one layer above whatever opened them.**
-     `openSheet` (phone-shell.js) takes the opener's highest ancestor layer
-     plus one, so a sheet opened from a menu (the pointer menu host, 2600) is
-     at 2601 and the toast box at 1050 was behind it: what the sheet's own
-     action had just done was confirmed under the sheet that did it. Measured
-     at 390x844 (`scratchpad/ui-sweeps/toastsheet.js`, `elementFromPoint` at
-     the toast's centre): covered when the opener sat at 1050 or higher,
-     at 1050 and every layer above it. 2700 clears the highest opener and stays under the boot splash
-     (3000); `tests/test_toast_over_sheets.py` holds both ends. */
+  /* The toast is drawn over the sheets, which take their opener's layer plus
+     one (`openSheet`, phone-shell.js): its desktop layer, menu + 2, clears the
+     highest opener, the pointer menu host (menu), and its sheet (menu + 1);
+     measured once at 390x844 by `scratchpad/ui-sweeps/toastsheet.js`.
+     `tests/test_toast_over_sheets.py` holds both ends. */
   #toast-box {
-    z-index: 2700;
     align-items: stretch;
   }
   #toast-box > .toast {

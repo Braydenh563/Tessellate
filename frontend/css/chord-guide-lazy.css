@@ -14,7 +14,7 @@
   /* Above every surface it is meant to navigate out of (modals sit at 1040
      to 1050, the highest fixed layer at 3000): the chord works while
      Settings is open, so its guide must not draw under it. */
-  z-index: 3100;
+  z-index: calc(var(--layer-lock) - 2);
   display: flex;
   flex-direction: column;
   align-items: center;
