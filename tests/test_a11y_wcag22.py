@@ -53,7 +53,7 @@ def test_one_main_landmark_wraps_the_tab_pages():
 
 
 def test_every_resize_grip_states_its_value():
-    sheets = _read("sheets-selects.js")
+    sheets = frontend_text("sheets-selects.js")
     track = _function(sheets, "trackSeparatorValue")
     for attr in ("aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext"):
         assert attr in track
@@ -163,7 +163,7 @@ def test_a_select_opener_name_contains_the_words_on_its_face():
     every sort and model picker was named "Sort notes" while its face read
     "Newest first". Label in Name (2.5.3) wants the visible words inside the
     accessible name; the opener's aria-label is rewritten with the value."""
-    selects = _read("sheets-selects.js")
+    selects = frontend_text("sheets-selects.js")
     sync = selects[selects.index("const syncValue = () => {"):]
     sync = sync[: sync.index("opener.disabled = select.disabled;")]
     assert 'opener.setAttribute(' in sync and '`${label}: ${shown}`' in sync
@@ -399,7 +399,7 @@ def test_the_dashboards_hold_or_right_click_mark_menu_names_itself():
 def test_a_worded_menu_draws_its_groups_and_the_document_adder_declares_them():
     # menus.js: "Add this note to a document" was 7 rows with no groups because
     # `labelledMenu` ignored the `group` an item carries (kebabMenu honours it).
-    sheets = _js("sheets-selects.js")
+    sheets = frontend_text("sheets-selects.js")
     at = sheets.index("function labelledMenu(")
     assert 'rule.className = "menu-sep"' in sheets[at : at + 2600]
     capture = _js("capture-ask.js")

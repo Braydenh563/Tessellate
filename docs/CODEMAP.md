@@ -428,7 +428,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `watchFiling` | frontend/js/capture-ask.js:52 |
 | `withTitle` | frontend/js/capture-ask.js:510 |
 
-### frontend/js/chat.js (20)
+### frontend/js/chat.js (22)
 
 | Name | File:line |
 |---|---|
@@ -452,13 +452,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderChatEmptyState` | frontend/js/chat.js:230 |
 | `renderCompressionState` | frontend/js/chat.js:516 |
 | `showCompressReview` | frontend/js/chat.js:491 |
-
-### frontend/js/chat-web.js (2)
-
-| Name | File:line |
-|---|---|
-| `webPageMarkdown` | frontend/js/chat-web.js:24 |
-| `webReaderIsOpen` | frontend/js/chat-web.js:10 |
+| `webPageMarkdown` | frontend/js/chat.js:549 |
+| `webReaderIsOpen` | frontend/js/chat.js:535 |
 
 ### frontend/js/chat-model-panel.js (9)
 
@@ -589,64 +584,69 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `setNotePickerSource` | frontend/js/chat-attach.js:832 |
 | `syncChatPrivate` | frontend/js/chat-attach.js:1092 |
 
-### frontend/js/sheets-selects.js (54)
+### frontend/js/sidebar-resize.js (19)
 
 | Name | File:line |
 |---|---|
-| `aiNameNow` | frontend/js/sheets-selects.js:2342 |
-| `annotateSliders` | frontend/js/sheets-selects.js:1084 |
-| `applySidebarSheetMode` | frontend/js/sheets-selects.js:219 |
-| `applySidebarWidth` | frontend/js/sheets-selects.js:96 |
-| `applyWebPanelWidth` | frontend/js/sheets-selects.js:537 |
-| `builtinPersonas` | frontend/js/sheets-selects.js:2441 |
-| `builtinThinkingWords` | frontend/js/sheets-selects.js:2391 |
-| `chatListEmptyState` | frontend/js/sheets-selects.js:1822 |
-| `clampToolbarMenu` | frontend/js/sheets-selects.js:1542 |
-| `conversationMenuItems` | frontend/js/sheets-selects.js:1844 |
-| `dateFieldFace` | frontend/js/sheets-selects.js:1114 |
-| `eachSidebar` | frontend/js/sheets-selects.js:196 |
-| `editedMarker` | frontend/js/sheets-selects.js:2039 |
-| `enhanceAllSelects` | frontend/js/sheets-selects.js:1095 |
-| `enhanceDateField` | frontend/js/sheets-selects.js:1124 |
-| `enhanceSelect` | frontend/js/sheets-selects.js:746 |
-| `focusBackTo` | frontend/js/sheets-selects.js:2467 |
-| `focusSelect` | frontend/js/sheets-selects.js:1187 |
-| `formatTokens` | frontend/js/sheets-selects.js:1770 |
-| `initResizableSidebars` | frontend/js/sheets-selects.js:479 |
-| `initSidebarSheetDismissal` | frontend/js/sheets-selects.js:282 |
-| `kebabMenu` | frontend/js/sheets-selects.js:1446 |
-| `labelledMenu` | frontend/js/sheets-selects.js:651 |
-| `layoutIsStacked` | frontend/js/sheets-selects.js:42 |
-| `lightboxReadingsFor` | frontend/js/sheets-selects.js:1741 |
-| `listFilter` | frontend/js/sheets-selects.js:1284 |
-| `loadChatSuggestions` | frontend/js/sheets-selects.js:2269 |
-| `loadConversationList` | frontend/js/sheets-selects.js:1923 |
-| `makeMenuItem` | frontend/js/sheets-selects.js:631 |
-| `makeSidebarResizable` | frontend/js/sheets-selects.js:340 |
-| `makeWebPanelResizable` | frontend/js/sheets-selects.js:574 |
-| `menuRowFits` | frontend/js/sheets-selects.js:1351 |
-| `openConversation` | frontend/js/sheets-selects.js:2170 |
-| `parseServerTime` | frontend/js/sheets-selects.js:1779 |
-| `personaDisplayName` | frontend/js/sheets-selects.js:2348 |
-| `relativeTime` | frontend/js/sheets-selects.js:1789 |
-| `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:1650 |
-| `replaySavedAssistantMessage` | frontend/js/sheets-selects.js:2048 |
-| `resetWebPanelWidth` | frontend/js/sheets-selects.js:555 |
-| `rowActions` | frontend/js/sheets-selects.js:1259 |
-| `selectFaceText` | frontend/js/sheets-selects.js:735 |
-| `setSidebarSheet` | frontend/js/sheets-selects.js:213 |
-| `shortModelName` | frontend/js/sheets-selects.js:1696 |
-| `sidebarDefault` | frontend/js/sheets-selects.js:23 |
-| `sidebarFittedWidth` | frontend/js/sheets-selects.js:82 |
-| `sidebarWidth` | frontend/js/sheets-selects.js:25 |
-| `syncSidebarInert` | frontend/js/sheets-selects.js:209 |
-| `thinkingWordsFor` | frontend/js/sheets-selects.js:2407 |
-| `trackSeparatorValue` | frontend/js/sheets-selects.js:317 |
-| `wantsThinkingWords` | frontend/js/sheets-selects.js:2428 |
-| `watchForSelects` | frontend/js/sheets-selects.js:1199 |
-| `webPanelIsNarrow` | frontend/js/sheets-selects.js:521 |
-| `webPanelMaxWidth` | frontend/js/sheets-selects.js:531 |
-| `wireInPlaceSheetDismissal` | frontend/js/sheets-selects.js:264 |
+| `applySidebarSheetMode` | frontend/js/sidebar-resize.js:219 |
+| `applySidebarWidth` | frontend/js/sidebar-resize.js:96 |
+| `applyWebPanelWidth` | frontend/js/sidebar-resize.js:537 |
+| `eachSidebar` | frontend/js/sidebar-resize.js:196 |
+| `initResizableSidebars` | frontend/js/sidebar-resize.js:479 |
+| `initSidebarSheetDismissal` | frontend/js/sidebar-resize.js:282 |
+| `layoutIsStacked` | frontend/js/sidebar-resize.js:42 |
+| `makeSidebarResizable` | frontend/js/sidebar-resize.js:340 |
+| `makeWebPanelResizable` | frontend/js/sidebar-resize.js:574 |
+| `resetWebPanelWidth` | frontend/js/sidebar-resize.js:555 |
+| `setSidebarSheet` | frontend/js/sidebar-resize.js:213 |
+| `sidebarDefault` | frontend/js/sidebar-resize.js:23 |
+| `sidebarFittedWidth` | frontend/js/sidebar-resize.js:82 |
+| `sidebarWidth` | frontend/js/sidebar-resize.js:25 |
+| `syncSidebarInert` | frontend/js/sidebar-resize.js:209 |
+| `trackSeparatorValue` | frontend/js/sidebar-resize.js:317 |
+| `webPanelIsNarrow` | frontend/js/sidebar-resize.js:521 |
+| `webPanelMaxWidth` | frontend/js/sidebar-resize.js:531 |
+| `wireInPlaceSheetDismissal` | frontend/js/sidebar-resize.js:264 |
+
+### frontend/js/sheets-selects.js (35)
+
+| Name | File:line |
+|---|---|
+| `aiNameNow` | frontend/js/sheets-selects.js:1722 |
+| `annotateSliders` | frontend/js/sheets-selects.js:464 |
+| `builtinPersonas` | frontend/js/sheets-selects.js:1821 |
+| `builtinThinkingWords` | frontend/js/sheets-selects.js:1771 |
+| `chatListEmptyState` | frontend/js/sheets-selects.js:1202 |
+| `clampToolbarMenu` | frontend/js/sheets-selects.js:922 |
+| `conversationMenuItems` | frontend/js/sheets-selects.js:1224 |
+| `dateFieldFace` | frontend/js/sheets-selects.js:494 |
+| `editedMarker` | frontend/js/sheets-selects.js:1419 |
+| `enhanceAllSelects` | frontend/js/sheets-selects.js:475 |
+| `enhanceDateField` | frontend/js/sheets-selects.js:504 |
+| `enhanceSelect` | frontend/js/sheets-selects.js:126 |
+| `focusBackTo` | frontend/js/sheets-selects.js:1847 |
+| `focusSelect` | frontend/js/sheets-selects.js:567 |
+| `formatTokens` | frontend/js/sheets-selects.js:1150 |
+| `kebabMenu` | frontend/js/sheets-selects.js:826 |
+| `labelledMenu` | frontend/js/sheets-selects.js:31 |
+| `lightboxReadingsFor` | frontend/js/sheets-selects.js:1121 |
+| `listFilter` | frontend/js/sheets-selects.js:664 |
+| `loadChatSuggestions` | frontend/js/sheets-selects.js:1649 |
+| `loadConversationList` | frontend/js/sheets-selects.js:1303 |
+| `makeMenuItem` | frontend/js/sheets-selects.js:11 |
+| `menuRowFits` | frontend/js/sheets-selects.js:731 |
+| `openConversation` | frontend/js/sheets-selects.js:1550 |
+| `parseServerTime` | frontend/js/sheets-selects.js:1159 |
+| `personaDisplayName` | frontend/js/sheets-selects.js:1728 |
+| `relativeTime` | frontend/js/sheets-selects.js:1169 |
+| `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:1030 |
+| `replaySavedAssistantMessage` | frontend/js/sheets-selects.js:1428 |
+| `rowActions` | frontend/js/sheets-selects.js:639 |
+| `selectFaceText` | frontend/js/sheets-selects.js:115 |
+| `shortModelName` | frontend/js/sheets-selects.js:1076 |
+| `thinkingWordsFor` | frontend/js/sheets-selects.js:1787 |
+| `wantsThinkingWords` | frontend/js/sheets-selects.js:1808 |
+| `watchForSelects` | frontend/js/sheets-selects.js:579 |
 
 ### frontend/js/skills.js (49)
 

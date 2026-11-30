@@ -115,9 +115,6 @@
  "settings.js::mutation-observer": 1,
  "settings.js::raf": 6,
  "settings.js::resize-observer": 1,
- "sheets-selects.js::mutation-observer": 3,
- "sheets-selects.js::raf": 2,
- "sheets-selects.js::resize-observer": 1,
  "shell-reminders.js::mutation-observer": 2,
  "shell-reminders.js::raf": 3,
  "shell-reminders.js::resize-observer": 4,
@@ -166,5 +163,8 @@
  "graph-minimap.js::raf": 1,
  "graph-popup.js::resize-observer": 1,
  "graph-minimap.js::resize-observer": 1,
- "whiteboard-map-theme.js::raf": 1
+ "whiteboard-map-theme.js::raf": 1,
+ "sheets-selects.js::mutation-observer": 3,
+ "sheets-selects.js::raf": 2,
+ "sidebar-resize.js::resize-observer": 1
 }

@@ -7761,7 +7761,7 @@ def test_a_menu_rows_glyph_rides_on_its_item_not_on_its_index() -> None:
     js = ROOT / "frontend" / "js"
     now = {p.name for p in js.glob("*.js") if 'querySelectorAll(":scope > .menu-item")' in p.read_text(encoding="utf-8")}
     assert now <= INDEX_MATCHED_MENU_ROWS, f"{sorted(now - INDEX_MATCHED_MENU_ROWS)} match menu rows by index; give the item a `lead` instead"
-    assert 'typeof item.lead === "function"' in (js / "sheets-selects.js").read_text(encoding="utf-8")
+    assert 'typeof item.lead === "function"' in frontend_text("sheets-selects.js")
     assert "`lead`" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
 
 
@@ -7770,7 +7770,7 @@ def test_a_menu_that_belongs_to_a_row_is_a_kebab_menu_with_an_anchor_and_a_choic
     instead: `kebabMenu(items, label, { anchor })` places the open menu off the anchor's box (`kebabMenu.beside`), and an item's `current`
     marks the chosen row. A surface draws neither a ⋯ nor a placement of its own."""
     js = ROOT / "frontend" / "js"
-    selects = (js / "sheets-selects.js").read_text(encoding="utf-8")
+    selects = frontend_text("sheets-selects.js")
     assert "{ vertical = false, anchor = null } = {}" in selects and "kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener)" in selects
     assert 'if (item.current) button.setAttribute("aria-current", "true")' in selects
     css = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
@@ -7906,7 +7906,7 @@ def test_a_rail_opener_never_rides_over_the_strip_above_its_split() -> None:
     band = css[css.index("@media (min-width: 600px) and (max-width: 819.98px)") :]
     rule = re.search(r"#tab-library > #library-subtabs:has\(~ #library-view-skills:not\(\.hidden\)\)\s*\{([^}]*)\}", band)
     assert rule and "padding-left: calc(max(var(--sidebar-toggle-size), var(--target-min)) + 2 * var(--sidebar-toggle-inset))" in rule.group(1)
-    js = (ROOT / "frontend" / "js" / "sheets-selects.js").read_text(encoding="utf-8")
+    js = frontend_text("sheets-selects.js")
     wired = re.search(r"for \(const name of \[([^\]]*)\]\) onSurface\(name, wire\)", js)
     assert wired and '"library"' in wired.group(1)
 

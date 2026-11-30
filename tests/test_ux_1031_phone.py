@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -45,7 +46,7 @@ def test_a_strip_in_the_page_fades_or_is_measured_to_fit():
 
 
 def test_the_off_canvas_sidebar_is_inert_until_it_opens():
-    text = _text("frontend", "js", "sheets-selects.js")
+    text = frontend_text("sheets-selects.js")
     assert 'aside.inert = phone && !aside.classList.contains("sidebar-sheet-open")' in text
 
 

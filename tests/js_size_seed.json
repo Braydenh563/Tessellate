@@ -96,7 +96,6 @@
  "settings-health.js::renderSamplingRows": 182,
  "settings-wiring.js::arrow": 250,
  "settings.js::arrow": 197,
- "sheets-selects.js::enhanceSelect": 300,
  "shell-reminders.js::reminderItem": 199,
  "table-block.js::buildTableBlock": 359,
  "timeline-scrubber.js::arrow": 283,
@@ -123,5 +122,6 @@
  "whiteboard-templates.js::wbMapThumbSpec": 152,
  "whiteboard-templates.js::wbOpenTemplateGallery": 184,
  "whiteboard-textedit.js::wbApplyHistoryEntry": 225,
- "whiteboard-toolsheet.js::wbInitToolsSheet": 310
+ "whiteboard-toolsheet.js::wbInitToolsSheet": 310,
+ "sheets-selects.js::enhanceSelect": 300
 }
