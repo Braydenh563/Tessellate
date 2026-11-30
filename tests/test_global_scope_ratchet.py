@@ -131,7 +131,8 @@ TOP_LEVEL_LETS_CAP = 699
 #: citation-peek.js wrapped whole (L-world-class-921). Measured 6,027.
 #: companion-settings.js wrapped whole (L-world-class-921). Measured 6,022.
 #: entry-menu.js wrapped whole (L-world-class-921). Measured 6,017.
-GLOBAL_NAMES_CAP = 6017
+#: image-layout.js wrapped whole (L-world-class-921). Measured 6,012.
+GLOBAL_NAMES_CAP = 6012
 
 
 @functools.lru_cache(maxsize=None)

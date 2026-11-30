@@ -6602,7 +6602,7 @@ def test_the_shared_picture_control_is_in_the_index_and_the_guide() -> None:
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     grip = css[css.index(".cm-md-image-grip {") : css.index("}", css.index(".cm-md-image-grip {"))]
     assert "width: 24px" in grip and "height: 24px" in grip, "a 24px hit area on every pointer"
-    layout = (ROOT / "frontend" / "js" / "image-layout.js").read_text(encoding="utf-8")
+    layout = unwrapped((ROOT / "frontend" / "js" / "image-layout.js").read_text(encoding="utf-8"))
     assert 'addEventListener("focusin"' in layout, "the control exists before the pointer does"
     topics = help_chat_text()
     assert "Tab to the corner and use the arrow keys" in topics

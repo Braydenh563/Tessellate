@@ -6419,20 +6419,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `imageAltWith` | frontend/js/image-layout.js:69 |
-| `imageApplyOptions` | frontend/js/image-layout.js:122 |
-| `imageEditTarget` | frontend/js/image-layout.js:336 |
-| `imageFocusEdit` | frontend/js/image-layout.js:424 |
-| `imageHoverEdit` | frontend/js/image-layout.js:420 |
-| `imageLayout` | frontend/js/image-layout.js:241 |
-| `imageLayoutRoot` | frontend/js/image-layout.js:101 |
-| `imageOptions` | frontend/js/image-layout.js:33 |
-| `imageOptionsFromAlt` | frontend/js/image-layout.js:90 |
-| `imageRefocus` | frontend/js/image-layout.js:404 |
-| `imageSaveNote` | frontend/js/image-layout.js:348 |
-| `imageWireAll` | frontend/js/image-layout.js:416 |
-| `imageWireEdit` | frontend/js/image-layout.js:154 |
-| `imageWirePicture` | frontend/js/image-layout.js:377 |
+| `imageAltWith` | frontend/js/image-layout.js:70 |
+| `imageApplyOptions` | frontend/js/image-layout.js:123 |
+| `imageEditTarget` | frontend/js/image-layout.js:337 |
+| `imageFocusEdit` | frontend/js/image-layout.js:425 |
+| `imageHoverEdit` | frontend/js/image-layout.js:421 |
+| `imageLayout` | frontend/js/image-layout.js:242 |
+| `imageLayoutRoot` | frontend/js/image-layout.js:102 |
+| `imageOptions` | frontend/js/image-layout.js:34 |
+| `imageOptionsFromAlt` | frontend/js/image-layout.js:91 |
+| `imageRefocus` | frontend/js/image-layout.js:405 |
+| `imageSaveNote` | frontend/js/image-layout.js:349 |
+| `imageWireAll` | frontend/js/image-layout.js:417 |
+| `imageWireEdit` | frontend/js/image-layout.js:155 |
+| `imageWirePicture` | frontend/js/image-layout.js:378 |
 
 ### frontend/js/improve-panel.js (5)
 

@@ -5,6 +5,7 @@ agent corner tab, until the person chooses Save to Library.
 """
 
 from __future__ import annotations
+from tests._js_scope import unwrapped
 
 from tests._app_js import frontend_text
 from tessellate.ai import captioning, vision_ocr
@@ -145,7 +146,7 @@ def test_help_names_where_a_board_picture_lives():
 
 
 def test_a_notes_own_pictures_get_the_caption_line_in_the_popup_and_the_timeline_view():
-    layout = _js("image-layout.js")
+    layout = unwrapped(_js("image-layout.js"))
     #: One cached lookup per picture, drawn as text (never markup), under the muted token, pref-gated.
     assert "imageLayout.caption = function" in layout and "imageLayout.paintCaptions = function" in layout
     body = layout[layout.index("imageLayout.caption = function") : layout.index("imageLayout.paintCaptions = function")]
