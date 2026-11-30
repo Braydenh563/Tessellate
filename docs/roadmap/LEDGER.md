@@ -15,11 +15,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 6 | 0 | 2 | 0 | 6 |
+| ui-modernisation | 0 | 7 | 0 | 2 | 0 | 7 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 171 | 54 | 0 | 69 | 355 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 177 | 57 | 2 | 70 | 364 |
+| all | 130 | 178 | 57 | 2 | 70 | 365 |
 
 ## graph
 
@@ -44,6 +44,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-255** `ui-modernisation` owner-call, S: Atlas third eyebrow: not reproduced as a brow; find which stroke the owner reads as one (fringe lock, lid line, eye arc mid-ease). From worker brief, owner bug. Evidence: 2 brow-line paths in 17 moods x 2 looks; tests/test_atlas_two_brows.py pins the source; third stroke not found
 - [ ] **L-ui-modernisation-257** `ui-modernisation` open, M: 13a colour literals in library-lazy.css: 29 left. From L-ui-modernisation-227. Evidence: library-lazy.css 29 colour literals left in tests/test_style_scale.py COLOUR_LITERALS_LEFT; board tints, thumb palette and sticky paper are data colours; move to 05 as --wb-* palette or allowlist; the token budget (417) is at its cap, so a new token must retire one
 - [ ] **L-ui-modernisation-258** `ui-modernisation` open, M: 13a colour literals in characters-lazy.css: 28 left. From L-ui-modernisation-227. Evidence: characters-lazy.css 28 colour literals left in tests/test_style_scale.py COLOUR_LITERALS_LEFT; face colours to 05 face tokens; the token budget (417) is at its cap, so a new token must retire one
+- [ ] **L-ui-modernisation-264** `ui-modernisation` open, M: Dashboard dock pointerout lag (1.1 to 1.5s input) and Settings models onload: trace the handlers at 4x. From owner log 2026-11-30. Evidence: input 1528ms pointerout on button#dash-find; input 1136ms pointerout on div.dock.dash-dock; frame 277ms on graph: settings-models.js onload 15ms. Not traced this session; release and atlasRigLook forced reads fixed in PR from claude/uimod-owner-companion
 
 ## timeline
 

@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Lag (owner log 2026-11-30): a companion drop reads its perch panel's scroll area and band (sticky bars included) before its writes, so the release forces one restyle, not four, and no layout (median 353 to 203ms at 4x CPU); a later rig look waits for a drawn frame rather than a bare timer.
 - Companion (L-ui-modernisation-253, owner report 2026-11-30): riding a scroll area that ends in a thin empty strip above the status bar (Timeline 45px, Notes and Library 15px), the figure was cut at the area's bottom, a dark band above the bar; the cut is now the bar's top (visible to 754 of 754, was 718).
 - Sweeps: companionblend waits for the figure to be at rest (box still, no walk) before each act; a walk still going from the previous act made the hop's cut read 0.5 to 0.9 px/ms against a run of 0.1, a measure fault and no snap in the motion. 10 of 10 local runs pass, the bound is unchanged.
 - Colour literals: 02-chat-graph.css's 33 are gone: the muted ink's darker values replace the ones in the tokens file they overrode, and the lightbox's white ladder, the danger row's wash, the popup thumbnail and the graph cards moved to the themes file; 384 states with hover and focus forced compute the same.
