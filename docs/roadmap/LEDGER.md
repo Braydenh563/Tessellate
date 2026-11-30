@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 96 | 112 | 3 | 0 | 17 | 211 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 173 | 54 | 1 | 69 | 357 |
-| general | 0 | 18 | 0 | 0 | 5 | 18 |
-| all | 226 | 303 | 57 | 1 | 91 | 586 |
+| general | 0 | 19 | 0 | 0 | 5 | 19 |
+| all | 226 | 304 | 57 | 1 | 91 | 587 |
 
 ## graph
 
@@ -400,6 +400,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-89** `general` open, M: Browser sweeps left from 401 and 402: reach and throwsettle1402 still hit the cap, atlas669-clicks needs a quiet machine. From L-world-class-401 and -402 close 2026-11-30. Evidence: Still not clean after this run's reruns: reach (SHARD=0/4 600 s cap then a closed-page crash), throwsettle1402 1280x720,1440x900 (600 s cap; 390x844 runs in 576 s, atlas on notes 4 throws land far, rest 439 ms, reload moves it 99px), atlas669-clicks (needs a quiet machine). Every other script in the two rows was fixed (CHANGELOG 'Browser sweeps, L-world-class-401/402' lines) or filed (L-world-class-872 to 879, L-general-78 to 88)
 - [ ] **L-general-90** `general` open, S: Phone settings: a save toast covers the bottom 113px of the sheet, over a switch scrolled to the bottom edge. From toastcover probe 390 dark, Hub ask on deepflows SHARD=7, 2026-11-30. Evidence: 390x844 dark, General: a switch's save toast sits at y 667 to 780 (371x113, 'Before includes day: off to off' with Undo) or 693 to 780; with the rows as drawn no switch centre was under it (0 of 3 toasts), but a switch scrolled to the bottom edge (where Playwright and a person scrolling down put it) is under the toast for its life; CI deepflows SHARD=7 put-back press landed there
 - [ ] **L-general-91** `general` open, S: Settings change toast: 'Before includes day: off to off' (key not label, stale old value on a quick on and off). From toastcover probe 390 dark, 2026-11-30. Evidence: Pressing 'Count the day itself in before: searches' on then off within about 1 s toasts 'Before includes day: off to off' (settings-data.js:1024 settingChangeWords): the name is the key, not the label, and the diff reads old against a stale answer
+- [ ] **L-general-92** `general` open, S: LAN keep-alive reset on CI: either lanserve._port_step closed the listener after a lantrust.refresh verdict change, or the accepted socket closed before its first byte; read the printed server.log tail at the next failure. From CI #320 (test_lan.py:506). Evidence: ConnectionResetError in the TLS handshake after two good LAN requests; 25 of 25 local passes. The lanserve and lantrust lines now reach server.log and the test prints its tail on failure
 
 ## Owner calls
 

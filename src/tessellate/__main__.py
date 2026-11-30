@@ -288,6 +288,26 @@ def _run_server() -> None:
     _stop_lingering_worker_threads()
 
 
+#: The loggers whose INFO lines say what the LAN port did: opened, closed,
+#: dropped a connection, a handshake that failed. The root logger feeds only
+#: the in-app log viewer, so without this they never reached the terminal or
+#: a launcher's log file, and a reset connection could not be traced (L133 LAN row).
+LAN_LOGGERS = ("tessellate.core.lanserve", "tessellate.core.lanlive", "tessellate.core.lantrust")
+
+
+def _lan_logs_to_terminal() -> None:
+    import logging
+
+    for name in LAN_LOGGERS:
+        logger = logging.getLogger(name)
+        if not any(getattr(h, "_tessellate_lan", False) for h in logger.handlers):
+            handler = logging.StreamHandler(sys.stderr)
+            handler.setFormatter(logging.Formatter("%(levelname)s:     %(message)s"))
+            handler._tessellate_lan = True  # noqa: SLF001
+            logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
+
+
 def _serve_with_lan(uvicorn, app, config) -> None:  # noqa: ANN001
     """Plain http on loopback as always, and LAN mode beside it, live.
 
@@ -309,6 +329,7 @@ def _serve_with_lan(uvicorn, app, config) -> None:  # noqa: ANN001
     from tessellate.core import deps, lanlive, netbind
 
     local = uvicorn.Server(uvicorn.Config(app, host=HOST, port=PORT, log_level="info"))
+    _lan_logs_to_terminal()
     listener = lanlive.Listener(uvicorn, app, config, local_port=PORT)
 
     def wanted() -> bool:

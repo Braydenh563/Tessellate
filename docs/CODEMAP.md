@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9253, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11748, test files 3199, tests 24591, plan headings 694, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9253, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11749, test files 3199, tests 24591, plan headings 694, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9253)
 
@@ -15576,7 +15576,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (11748)
+## Backend modules (11749)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -15586,85 +15586,86 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `_adopt_old_environment` | src/tessellate/__init__.py:12 |
 
-### src/tessellate/__main__.py (76)
+### src/tessellate/__main__.py (77)
 
 | Name | File:line |
 |---|---|
-| `_ancestor_console_hwnds` | src/tessellate/__main__.py:1144 |
-| `_app_icon_path` | src/tessellate/__main__.py:1890 |
-| `_apply_console_visibility` | src/tessellate/__main__.py:1275 |
-| `_attach_desk_companion` | src/tessellate/__main__.py:1934 |
-| `_boot_and_swap` | src/tessellate/__main__.py:760 |
-| `_bootloader_splash` | src/tessellate/__main__.py:412 |
-| `_bring_forward` | src/tessellate/__main__.py:1475 |
-| `_capture` | src/tessellate/__main__.py:2560 |
-| `_claim_notebook` | src/tessellate/__main__.py:738 |
-| `_close_bootloader_splash` | src/tessellate/__main__.py:450 |
-| `_close_launch_splash` | src/tessellate/__main__.py:509 |
-| `_close_to_tray` | src/tessellate/__main__.py:1860 |
-| `_console_window_targets` | src/tessellate/__main__.py:1260 |
-| `_desktop_close_to_tray` | src/tessellate/__main__.py:1700 |
-| `_desktop_console` | src/tessellate/__main__.py:1599 |
-| `_desktop_port` | src/tessellate/__main__.py:682 |
-| `_desktop_preflight` | src/tessellate/__main__.py:1555 |
-| `_desktop_window` | src/tessellate/__main__.py:1633 |
+| `_ancestor_console_hwnds` | src/tessellate/__main__.py:1165 |
+| `_app_icon_path` | src/tessellate/__main__.py:1911 |
+| `_apply_console_visibility` | src/tessellate/__main__.py:1296 |
+| `_attach_desk_companion` | src/tessellate/__main__.py:1955 |
+| `_boot_and_swap` | src/tessellate/__main__.py:781 |
+| `_bootloader_splash` | src/tessellate/__main__.py:433 |
+| `_bring_forward` | src/tessellate/__main__.py:1496 |
+| `_capture` | src/tessellate/__main__.py:2581 |
+| `_claim_notebook` | src/tessellate/__main__.py:759 |
+| `_close_bootloader_splash` | src/tessellate/__main__.py:471 |
+| `_close_launch_splash` | src/tessellate/__main__.py:530 |
+| `_close_to_tray` | src/tessellate/__main__.py:1881 |
+| `_console_window_targets` | src/tessellate/__main__.py:1281 |
+| `_desktop_close_to_tray` | src/tessellate/__main__.py:1721 |
+| `_desktop_console` | src/tessellate/__main__.py:1620 |
+| `_desktop_port` | src/tessellate/__main__.py:703 |
+| `_desktop_preflight` | src/tessellate/__main__.py:1576 |
+| `_desktop_window` | src/tessellate/__main__.py:1654 |
 | `_ensure_std_streams` | src/tessellate/__main__.py:182 |
-| `_existing_instance` | src/tessellate/__main__.py:1482 |
-| `_export_markdown` | src/tessellate/__main__.py:2399 |
-| `_finish_splash_start_step` | src/tessellate/__main__.py:538 |
-| `_focus_window` | src/tessellate/__main__.py:860 |
-| `_get_console_hwnd` | src/tessellate/__main__.py:893 |
-| `_hand_off_to_running` | src/tessellate/__main__.py:1496 |
+| `_existing_instance` | src/tessellate/__main__.py:1503 |
+| `_export_markdown` | src/tessellate/__main__.py:2420 |
+| `_finish_splash_start_step` | src/tessellate/__main__.py:559 |
+| `_focus_window` | src/tessellate/__main__.py:881 |
+| `_get_console_hwnd` | src/tessellate/__main__.py:914 |
+| `_hand_off_to_running` | src/tessellate/__main__.py:1517 |
+| `_lan_logs_to_terminal` | src/tessellate/__main__.py:298 |
 | `_localhost_works` | src/tessellate/__main__.py:60 |
-| `_mark_start_step_done` | src/tessellate/__main__.py:608 |
-| `_maybe_relaunch_hidden` | src/tessellate/__main__.py:1105 |
-| `_open_window_onto` | src/tessellate/__main__.py:1528 |
-| `_password_exists` | src/tessellate/__main__.py:2438 |
+| `_mark_start_step_done` | src/tessellate/__main__.py:629 |
+| `_maybe_relaunch_hidden` | src/tessellate/__main__.py:1126 |
+| `_open_window_onto` | src/tessellate/__main__.py:1549 |
+| `_password_exists` | src/tessellate/__main__.py:2459 |
 | `_port_from_env` | src/tessellate/__main__.py:137 |
-| `_port_holder` | src/tessellate/__main__.py:624 |
-| `_push_status_to_window` | src/tessellate/__main__.py:591 |
-| `_pythonw_path` | src/tessellate/__main__.py:911 |
-| `_quit_from_app` | src/tessellate/__main__.py:1833 |
-| `_reassert_window_state` | src/tessellate/__main__.py:841 |
-| `_relaunch_argv` | src/tessellate/__main__.py:1017 |
-| `_repair_install` | src/tessellate/__main__.py:2521 |
-| `_replace_process` | src/tessellate/__main__.py:1351 |
-| `_reset_password` | src/tessellate/__main__.py:2451 |
-| `_run_desktop` | src/tessellate/__main__.py:1734 |
-| `_run_mcp` | src/tessellate/__main__.py:2373 |
+| `_port_holder` | src/tessellate/__main__.py:645 |
+| `_push_status_to_window` | src/tessellate/__main__.py:612 |
+| `_pythonw_path` | src/tessellate/__main__.py:932 |
+| `_quit_from_app` | src/tessellate/__main__.py:1854 |
+| `_reassert_window_state` | src/tessellate/__main__.py:862 |
+| `_relaunch_argv` | src/tessellate/__main__.py:1038 |
+| `_repair_install` | src/tessellate/__main__.py:2542 |
+| `_replace_process` | src/tessellate/__main__.py:1372 |
+| `_reset_password` | src/tessellate/__main__.py:2472 |
+| `_run_desktop` | src/tessellate/__main__.py:1755 |
+| `_run_mcp` | src/tessellate/__main__.py:2394 |
 | `_run_server` | src/tessellate/__main__.py:209 |
-| `_run_server_holding_lock` | src/tessellate/__main__.py:2696 |
-| `_run_tray_loop` | src/tessellate/__main__.py:2359 |
-| `_serve_with_lan` | src/tessellate/__main__.py:291 |
-| `_serves_this_notebook` | src/tessellate/__main__.py:665 |
-| `_set_windows_app_id` | src/tessellate/__main__.py:1913 |
-| `_spawn_desktop` | src/tessellate/__main__.py:922 |
-| `_spawn_detached` | src/tessellate/__main__.py:1035 |
-| `_splash_status` | src/tessellate/__main__.py:435 |
-| `_start_frozen_splash` | src/tessellate/__main__.py:468 |
-| `_start_reminder_notifier` | src/tessellate/__main__.py:1975 |
-| `_start_tray` | src/tessellate/__main__.py:2230 |
-| `_stop_background_work` | src/tessellate/__main__.py:1311 |
-| `_stop_lingering_worker_threads` | src/tessellate/__main__.py:347 |
-| `_track_window_state` | src/tessellate/__main__.py:816 |
-| `_tray_go` | src/tessellate/__main__.py:2084 |
-| `_tray_image` | src/tessellate/__main__.py:2011 |
-| `_tray_new_note` | src/tessellate/__main__.py:2197 |
-| `_tray_open` | src/tessellate/__main__.py:2039 |
-| `_tray_quit` | src/tessellate/__main__.py:2176 |
-| `_tray_restart` | src/tessellate/__main__.py:2151 |
-| `_tray_toggle_console` | src/tessellate/__main__.py:2047 |
-| `_tray_view_logs` | src/tessellate/__main__.py:2131 |
-| `_wait_for_exit` | src/tessellate/__main__.py:1090 |
-| `_wait_for_server` | src/tessellate/__main__.py:383 |
-| `_wait_for_server_with_progress` | src/tessellate/__main__.py:710 |
-| `_warn_webview2_missing` | src/tessellate/__main__.py:1441 |
-| `_webview2_runtime_missing` | src/tessellate/__main__.py:1377 |
-| `_window_class_name` | src/tessellate/__main__.py:1244 |
+| `_run_server_holding_lock` | src/tessellate/__main__.py:2717 |
+| `_run_tray_loop` | src/tessellate/__main__.py:2380 |
+| `_serve_with_lan` | src/tessellate/__main__.py:311 |
+| `_serves_this_notebook` | src/tessellate/__main__.py:686 |
+| `_set_windows_app_id` | src/tessellate/__main__.py:1934 |
+| `_spawn_desktop` | src/tessellate/__main__.py:943 |
+| `_spawn_detached` | src/tessellate/__main__.py:1056 |
+| `_splash_status` | src/tessellate/__main__.py:456 |
+| `_start_frozen_splash` | src/tessellate/__main__.py:489 |
+| `_start_reminder_notifier` | src/tessellate/__main__.py:1996 |
+| `_start_tray` | src/tessellate/__main__.py:2251 |
+| `_stop_background_work` | src/tessellate/__main__.py:1332 |
+| `_stop_lingering_worker_threads` | src/tessellate/__main__.py:368 |
+| `_track_window_state` | src/tessellate/__main__.py:837 |
+| `_tray_go` | src/tessellate/__main__.py:2105 |
+| `_tray_image` | src/tessellate/__main__.py:2032 |
+| `_tray_new_note` | src/tessellate/__main__.py:2218 |
+| `_tray_open` | src/tessellate/__main__.py:2060 |
+| `_tray_quit` | src/tessellate/__main__.py:2197 |
+| `_tray_restart` | src/tessellate/__main__.py:2172 |
+| `_tray_toggle_console` | src/tessellate/__main__.py:2068 |
+| `_tray_view_logs` | src/tessellate/__main__.py:2152 |
+| `_wait_for_exit` | src/tessellate/__main__.py:1111 |
+| `_wait_for_server` | src/tessellate/__main__.py:404 |
+| `_wait_for_server_with_progress` | src/tessellate/__main__.py:731 |
+| `_warn_webview2_missing` | src/tessellate/__main__.py:1462 |
+| `_webview2_runtime_missing` | src/tessellate/__main__.py:1398 |
+| `_window_class_name` | src/tessellate/__main__.py:1265 |
 | `_window_url` | src/tessellate/__main__.py:115 |
-| `main` | src/tessellate/__main__.py:2578 |
-| `restart_app` | src/tessellate/__main__.py:1066 |
-| `restart_in_console_mode` | src/tessellate/__main__.py:994 |
+| `main` | src/tessellate/__main__.py:2599 |
+| `restart_app` | src/tessellate/__main__.py:1087 |
+| `restart_in_console_mode` | src/tessellate/__main__.py:1015 |
 | `window_host` | src/tessellate/__main__.py:95 |
 
 ### src/tessellate/ai/act_registry.py (13)
@@ -27583,10 +27584,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_FirstByteWatcher` | src/tessellate/core/lanserve.py:158 |
-| `_accept` | src/tessellate/core/lanserve.py:334 |
+| `_accept` | src/tessellate/core/lanserve.py:337 |
 | `_addresses_now` | src/tessellate/core/lanserve.py:136 |
 | `_answer_plain_http` | src/tessellate/core/lanserve.py:271 |
-| `_port_step` | src/tessellate/core/lanserve.py:307 |
+| `_port_step` | src/tessellate/core/lanserve.py:310 |
 | `_record_incoming` | src/tessellate/core/lanserve.py:95 |
 | `_route` | src/tessellate/core/lanserve.py:286 |
 | `client_allowed` | src/tessellate/core/lanserve.py:143 |
@@ -27594,68 +27595,68 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `own_v6_prefixes` | src/tessellate/core/lanserve.py:108 |
 | `redirect_response` | src/tessellate/core/lanserve.py:240 |
 | `refresh_own_prefixes` | src/tessellate/core/lanserve.py:126 |
-| `serve` | src/tessellate/core/lanserve.py:352 |
+| `serve` | src/tessellate/core/lanserve.py:355 |
 
 ### src/tessellate/core/lantrust.py (56)
 
 | Name | File:line |
 |---|---|
-| `_bump` | src/tessellate/core/lantrust.py:91 |
-| `_entry` | src/tessellate/core/lantrust.py:225 |
-| `_expire` | src/tessellate/core/lantrust.py:664 |
-| `_group_of` | src/tessellate/core/lantrust.py:392 |
-| `_listed_row` | src/tessellate/core/lantrust.py:416 |
-| `_move_to_trusted` | src/tessellate/core/lantrust.py:456 |
-| `_named` | src/tessellate/core/lantrust.py:400 |
-| `_network_groups` | src/tessellate/core/lantrust.py:404 |
-| `_note_untrusted` | src/tessellate/core/lantrust.py:249 |
-| `_now` | src/tessellate/core/lantrust.py:82 |
-| `_now_text` | src/tessellate/core/lantrust.py:178 |
-| `_one_network` | src/tessellate/core/lantrust.py:379 |
-| `_online` | src/tessellate/core/lantrust.py:265 |
-| `_path` | src/tessellate/core/lantrust.py:125 |
-| `_read_network` | src/tessellate/core/lantrust.py:279 |
-| `_remember` | src/tessellate/core/lantrust.py:237 |
-| `_same` | src/tessellate/core/lantrust.py:217 |
-| `_stopped_trusting` | src/tessellate/core/lantrust.py:185 |
-| `allow_current` | src/tessellate/core/lantrust.py:365 |
-| `clear_switched_off` | src/tessellate/core/lantrust.py:564 |
-| `current_network` | src/tessellate/core/lantrust.py:326 |
-| `decide` | src/tessellate/core/lantrust.py:699 |
-| `device_hash` | src/tessellate/core/lantrust.py:593 |
-| `device_known` | src/tessellate/core/lantrust.py:599 |
-| `device_name` | src/tessellate/core/lantrust.py:641 |
-| `devices` | src/tessellate/core/lantrust.py:744 |
-| `evaluate` | src/tessellate/core/lantrust.py:192 |
-| `forget_device` | src/tessellate/core/lantrust.py:751 |
-| `forget_network` | src/tessellate/core/lantrust.py:440 |
-| `hold` | src/tessellate/core/lantrust.py:669 |
-| `is_open` | src/tessellate/core/lantrust.py:322 |
-| `listed` | src/tessellate/core/lantrust.py:432 |
-| `load` | src/tessellate/core/lantrust.py:129 |
-| `mark_switched_off` | src/tessellate/core/lantrust.py:556 |
-| `mark_turned_on` | src/tessellate/core/lantrust.py:541 |
-| `network_for_display` | src/tessellate/core/lantrust.py:333 |
-| `note_used` | src/tessellate/core/lantrust.py:524 |
-| `pending` | src/tessellate/core/lantrust.py:689 |
-| `persist_use` | src/tessellate/core/lantrust.py:530 |
-| `plain_address` | src/tessellate/core/lantrust.py:604 |
-| `refresh` | src/tessellate/core/lantrust.py:295 |
-| `remember_current` | src/tessellate/core/lantrust.py:350 |
-| `remember_device` | src/tessellate/core/lantrust.py:623 |
-| `reset_for_tests` | src/tessellate/core/lantrust.py:764 |
-| `save` | src/tessellate/core/lantrust.py:166 |
-| `set_flag` | src/tessellate/core/lantrust.py:580 |
-| `settle` | src/tessellate/core/lantrust.py:737 |
-| `status` | src/tessellate/core/lantrust.py:341 |
-| `touch_device` | src/tessellate/core/lantrust.py:610 |
-| `touch_version` | src/tessellate/core/lantrust.py:573 |
-| `trust_network` | src/tessellate/core/lantrust.py:473 |
-| `untrust_network` | src/tessellate/core/lantrust.py:491 |
-| `unused_since` | src/tessellate/core/lantrust.py:552 |
-| `version` | src/tessellate/core/lantrust.py:118 |
-| `wait_decision` | src/tessellate/core/lantrust.py:719 |
-| `wait_version_change` | src/tessellate/core/lantrust.py:100 |
+| `_bump` | src/tessellate/core/lantrust.py:94 |
+| `_entry` | src/tessellate/core/lantrust.py:228 |
+| `_expire` | src/tessellate/core/lantrust.py:671 |
+| `_group_of` | src/tessellate/core/lantrust.py:399 |
+| `_listed_row` | src/tessellate/core/lantrust.py:423 |
+| `_move_to_trusted` | src/tessellate/core/lantrust.py:463 |
+| `_named` | src/tessellate/core/lantrust.py:407 |
+| `_network_groups` | src/tessellate/core/lantrust.py:411 |
+| `_note_untrusted` | src/tessellate/core/lantrust.py:252 |
+| `_now` | src/tessellate/core/lantrust.py:85 |
+| `_now_text` | src/tessellate/core/lantrust.py:181 |
+| `_one_network` | src/tessellate/core/lantrust.py:386 |
+| `_online` | src/tessellate/core/lantrust.py:268 |
+| `_path` | src/tessellate/core/lantrust.py:128 |
+| `_read_network` | src/tessellate/core/lantrust.py:282 |
+| `_remember` | src/tessellate/core/lantrust.py:240 |
+| `_same` | src/tessellate/core/lantrust.py:220 |
+| `_stopped_trusting` | src/tessellate/core/lantrust.py:188 |
+| `allow_current` | src/tessellate/core/lantrust.py:372 |
+| `clear_switched_off` | src/tessellate/core/lantrust.py:571 |
+| `current_network` | src/tessellate/core/lantrust.py:333 |
+| `decide` | src/tessellate/core/lantrust.py:706 |
+| `device_hash` | src/tessellate/core/lantrust.py:600 |
+| `device_known` | src/tessellate/core/lantrust.py:606 |
+| `device_name` | src/tessellate/core/lantrust.py:648 |
+| `devices` | src/tessellate/core/lantrust.py:751 |
+| `evaluate` | src/tessellate/core/lantrust.py:195 |
+| `forget_device` | src/tessellate/core/lantrust.py:758 |
+| `forget_network` | src/tessellate/core/lantrust.py:447 |
+| `hold` | src/tessellate/core/lantrust.py:676 |
+| `is_open` | src/tessellate/core/lantrust.py:329 |
+| `listed` | src/tessellate/core/lantrust.py:439 |
+| `load` | src/tessellate/core/lantrust.py:132 |
+| `mark_switched_off` | src/tessellate/core/lantrust.py:563 |
+| `mark_turned_on` | src/tessellate/core/lantrust.py:548 |
+| `network_for_display` | src/tessellate/core/lantrust.py:340 |
+| `note_used` | src/tessellate/core/lantrust.py:531 |
+| `pending` | src/tessellate/core/lantrust.py:696 |
+| `persist_use` | src/tessellate/core/lantrust.py:537 |
+| `plain_address` | src/tessellate/core/lantrust.py:611 |
+| `refresh` | src/tessellate/core/lantrust.py:298 |
+| `remember_current` | src/tessellate/core/lantrust.py:357 |
+| `remember_device` | src/tessellate/core/lantrust.py:630 |
+| `reset_for_tests` | src/tessellate/core/lantrust.py:771 |
+| `save` | src/tessellate/core/lantrust.py:169 |
+| `set_flag` | src/tessellate/core/lantrust.py:587 |
+| `settle` | src/tessellate/core/lantrust.py:744 |
+| `status` | src/tessellate/core/lantrust.py:348 |
+| `touch_device` | src/tessellate/core/lantrust.py:617 |
+| `touch_version` | src/tessellate/core/lantrust.py:580 |
+| `trust_network` | src/tessellate/core/lantrust.py:480 |
+| `untrust_network` | src/tessellate/core/lantrust.py:498 |
+| `unused_since` | src/tessellate/core/lantrust.py:559 |
+| `version` | src/tessellate/core/lantrust.py:121 |
+| `wait_decision` | src/tessellate/core/lantrust.py:726 |
+| `wait_version_change` | src/tessellate/core/lantrust.py:103 |
 
 ### src/tessellate/core/launch_status.py (7)
 
@@ -34305,13 +34306,13 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/WORLD_CLASS_PLAN.md:3116 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4395 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4236 |
-| Needs hardware | docs/roadmap/LEDGER.md:409 |
+| Needs hardware | docs/roadmap/LEDGER.md:410 |
 | Next up | docs/ROADMAP.md:238 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:511 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1366 |
-| Owner calls | docs/roadmap/LEDGER.md:404 |
+| Owner calls | docs/roadmap/LEDGER.md:405 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4309 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4125 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
@@ -34489,7 +34490,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1850 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:4177 |
-| Plan session briefs | docs/roadmap/LEDGER.md:505 |
+| Plan session briefs | docs/roadmap/LEDGER.md:506 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:714 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2669 |
@@ -34549,25 +34550,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:521 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:605 |
+| chat | docs/roadmap/LEDGER.md:522 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:606 |
 | documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:545 |
+| documents | docs/roadmap/LEDGER.md:546 |
 | general | docs/roadmap/LEDGER.md:383 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:509 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:617 |
+| graph | docs/roadmap/LEDGER.md:510 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:618 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4253 |
 | mindmap | docs/roadmap/LEDGER.md:31 |
-| mindmap | docs/roadmap/LEDGER.md:557 |
+| mindmap | docs/roadmap/LEDGER.md:558 |
 | timeline | docs/roadmap/LEDGER.md:151 |
-| timeline | docs/roadmap/LEDGER.md:581 |
+| timeline | docs/roadmap/LEDGER.md:582 |
 | ui-modernisation | docs/roadmap/LEDGER.md:33 |
-| ui-modernisation | docs/roadmap/LEDGER.md:569 |
+| ui-modernisation | docs/roadmap/LEDGER.md:570 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:533 |
+| whiteboard | docs/roadmap/LEDGER.md:534 |
 | world-class | docs/roadmap/LEDGER.md:153 |
-| world-class | docs/roadmap/LEDGER.md:593 |
+| world-class | docs/roadmap/LEDGER.md:594 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2839 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2890 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2997 |
