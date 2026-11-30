@@ -4735,7 +4735,7 @@
     head.className = "row align-center learned-row-head";
     const pick = document.createElement("input");
     pick.type = "checkbox";
-    pick.className = "learned-select";
+    pick.className = "learned-select select-check";
     pick.setAttribute("aria-label", "Select this");
     pick.checked = learnedSelected.has(fact.id);
     pick.addEventListener("change", () => {

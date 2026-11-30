@@ -1864,6 +1864,12 @@ header#top-bar[data-scrolled="1"],
   /* The kind chips are one sideways row, as they already are below 820
      (07-whiteboard-misc.css): at 1024 thirteen of them wrapped to two rows,
      48px of the first screen spent on a filter. */
+  /* `margin-right: 0` has to beat the ring-room rule's `:is()`, which takes
+     the specificity of its `#tab-notes ...` argument (1,2,0): the doubled
+     class ties it and this comes later. */
+  #tab-library .library-filters.library-filters {
+    margin-right: 0;
+  }
   #tab-library .library-filters {
     flex-wrap: nowrap;
     overflow-x: auto;

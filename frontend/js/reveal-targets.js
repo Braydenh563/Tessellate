@@ -402,7 +402,8 @@ const REVEAL_TARGETS = {
     open: () => revealBoardsGallery(),
     el: "wb-boards-new-menu",
   },
-  "board-create": { open: () => createNewBoard(), sel: ".prompt-card", built: "promptDialog", flash: false },
+  //: New board opens the template gallery (decision 25), not a name prompt.
+  "board-create": { open: () => createNewBoard(), el: "wb-template-dialog", flash: false },
   "map-create": { open: async () => { await revealBoardsGallery(); await wbNewUntitledBoard("map"); }, el: "whiteboard-container", flash: false },
   "map-keyboard": { open: () => revealBoard(true), el: "whiteboard-container", fallback: "wb-boards-new-menu" },
   "map-templates": { open: () => revealBoard(true), el: "wb-map-templates", fallback: "wb-boards-new-menu" },
@@ -553,6 +554,19 @@ function revealLibrarySub(selector) {
   document.querySelector(`#library-subtabs button${selector}`)?.click();
 }
 
+//: Below its width a dock folds its arrange zone into the More menu (`foldDockArrange`):
+//: a control in there is shown by opening the menu, or it is ringed where nobody sees it
+//: ("Forgotten first" at 1440, deeplinks 2026-11-29). The fold runs in a ResizeObserver report
+//: after the tab shows and again when a late count widens the dock, so the dock is settled
+//: first and the caller asks again after landing. True when it opened a menu.
+function revealUnfold(el) {
+  const dock = el?.closest(".dock[data-dock-name]");
+  if (dock && typeof fitDock === "function") fitDock(dock);
+  const folded = el?.closest("details.dock-menu:not([open])");
+  if (folded) folded.open = true;
+  return Boolean(folded);
+}
+
 async function revealFeature(key, arg = "") {
   let target = REVEAL_TARGETS[key];
   //: `settings:<section>` is a row that names a whole pane ("Settings →
@@ -579,6 +593,7 @@ async function revealFeature(key, arg = "") {
     if (target.flash !== false) flashRevealed(el);
     if (target.focus) el.focus({ preventScroll: true });
   };
+  revealUnfold(find());
   const found = await revealWait(find);
   if (!found) {
     const fallback = target.fallback ? await revealWait(() => $(target.fallback), 800) : null;
@@ -595,7 +610,11 @@ async function revealFeature(key, arg = "") {
   let current = found;
   for (const pause of [350, 550]) {
     await new Promise((resolve) => setTimeout(resolve, pause));
-    if (current.isConnected) continue;
+    //: Still there, but a late fold can have moved it into a closed menu since it was ringed.
+    if (current.isConnected) {
+      if (revealUnfold(current)) land(current);
+      continue;
+    }
     let again = await revealWait(find, 1000);
     //: A menu goes with the row it was opened on, so a menu row that left
     //: is opened again rather than looked for.

@@ -5,7 +5,8 @@
 #
 # LIST holds one sweep name per line (no .js). A fresh notebook is served on PORT with the fake
 # model (scratchpad/fake_ollama_server.py on PORT+1000), seeded by seed-notebook.sh and
-# deepflows-seed.js, and SWEEP_EAGER=1 loads every lazy module first. Each sweep gets 150 s;
+# deepflows-seed.js, and SWEEP_EAGER=1 loads every lazy module first. Each sweep gets CAP seconds
+# (150 by default; a sweep that runs long by design, four 50 s cases, needs CAP=600 for a verdict);
 # OUT gets one `name<TAB>exit<TAB>seconds` line per sweep (exit 124 is the cap, 1 is a FAIL line),
 # its output goes to SCRATCH/logs/name.log, and a last line says `done`. Two lists on two ports
 # run side by side on four cores. Needs .venv and Chromium in /opt/pw-browsers.
@@ -24,7 +25,7 @@ node scratchpad/ui-sweeps/deepflows-seed.js > /dev/null 2>&1
 while read -r name; do
   [ -f "scratchpad/ui-sweeps/$name.js" ] || { printf '%s\tmissing\t0\n' "$name" >> "$OUT"; continue; }
   start=$(date +%s)
-  timeout 150 node "scratchpad/ui-sweeps/$name.js" < /dev/null > "$SCRATCH/logs/$name.log" 2>&1; rc=$?
+  timeout "${CAP:-150}" node "scratchpad/ui-sweeps/$name.js" < /dev/null > "$SCRATCH/logs/$name.log" 2>&1; rc=$?
   printf '%s\t%s\t%s\n' "$name" "$rc" "$(( $(date +%s) - start ))" >> "$OUT"
 done < "$LIST"
 echo done >> "$OUT"
