@@ -148,7 +148,7 @@ async function press(page, ctl, rootSel) {
         }
       }
     });
-    const done = await page.click('[data-probe="1"]', { timeout: 4000 }).then(() => (ok === 'stateful' ? 'stateful' : true)).catch((e) => { if (process.env.DEBUG) console.log('   click failed:', e.message.split('\n')[0].slice(0, 90), (e.message.match(/intercepts pointer events/) ? (e.message.split('\n').filter((l) => /intercepts pointer events/.test(l)).pop() || '') : '').slice(0, 160)); return false; });
+    const done = await page.click('[data-probe="1"]', { timeout: 4000 }).then(() => (ok === 'stateful' ? 'stateful' : true)).catch(async (e) => { if (process.env.DEBUG) console.log('   over it:', await page.evaluate(() => [...document.querySelectorAll('.confirm-overlay:not(.hidden)')].map((d) => d.textContent.trim().replace(/\s+/g, ' ').slice(0, 120)).join(' | ')).catch(() => '')); if (process.env.DEBUG) console.log('   click failed:', e.message.split('\n')[0].slice(0, 90), (e.message.match(/intercepts pointer events/) ? (e.message.split('\n').filter((l) => /intercepts pointer events/.test(l)).pop() || '') : '').slice(0, 160)); return false; });
     await page.evaluate(() => document.querySelectorAll('[data-probe]').forEach((e) => e.removeAttribute('data-probe')));
     return done;
   }
@@ -244,6 +244,10 @@ async function probe(page, surface, ctl, storage) {
   if (needSeed) { await L.ensureSeed(page); needSeed = false; }
   await L.closeOverlays(page);
   await surface.open(page);
+  // The last probe's edit (Bold on the open note) asks "Discard your changes
+  // to this note?" when the surface opens again; left up, it took the next
+  // click (7 of 36 note editor probes read as unfound).
+  await page.click('.confirm-overlay:not(.hidden) button:text-is("Discard")', { timeout: 600 }).then(() => page.waitForTimeout(300)).catch(() => {});
   CURRENT = surface;
   await clearStacks(page);
   const s0 = await snapshot(page, storage);
