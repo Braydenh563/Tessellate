@@ -317,4 +317,4 @@ async function newBoard(page, name, kind = 'board', timeout = 30000) {
   await waitForBoardOpen(page, 0, timeout);
 }
 
-module.exports = {boot, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore, setBuddy, newBoard};
+module.exports = {playwright: { chromium }, boot, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore, setBuddy, newBoard};
