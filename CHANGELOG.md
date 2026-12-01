@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Faster: the first board after an update opens in about 0.5 s instead of 1.4 s here; the server strips and compresses every script and stylesheet at start, behind the lock screen, instead of on the first fetch of each of the board code's 186 files (PR 333).
 - Internal: settings-wiring.js drops from 2,302 to 1,989 lines, the last script over 2,000; what a shortcut does (`runShortcut`, Reset, the status line) moved to the lazy shortcut-run.js and the composer's file drop, paste and upload code to the lazy capture-upload.js, both with stand-ins so a first chord, drop or Save loads them. Boot gzip total 248,668 bytes; globals unchanged at 5,834.
 - Internal: settings.js drops from 3,667 to 1,997 lines; the look and appearance panels, the settings search, hint and changelog tools, and the folds, job overview and currency editor moved into four lazy sibling scripts (settings-looks.js, settings-appearance.js, settings-pane-tools.js, settings-sections.js), and the shared-scope name cap fell to 5,891 (L-world-class-914).
 - Fixed: the resurfacing card now reads a note's score by the note's id, not the score row's own id (L-world-class-917).
