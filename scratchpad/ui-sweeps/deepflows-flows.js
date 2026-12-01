@@ -619,6 +619,11 @@ function switchesInPage(want) {
     if (c.disabled) return false;
     //: A row's selection tick (Packages) picks it for the bar's actions: it is not a setting and is not kept.
     if (c.classList.contains('select-check')) return false;
+    //: The model bench's picks choose which models one test run compares; each opening picks the
+    //: first three again (renderModelBench), so they are not kept either. They show only while the
+    //: learning switch "Model bench" is on, which a later section turns off: a fresh notebook then
+    //: failed the put-back ("cannot find llama3.2:latest in models", 2 of 2 locally, base too).
+    if (c.closest('#bench-models')) return false;
     const label = c.closest('label') || c;
     //: Reachable the way a person reaches it: it has a box, and what is at its
     //: middle is it (a switch in a closed fold, or under another panel, is not).
