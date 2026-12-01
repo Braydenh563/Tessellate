@@ -93,14 +93,6 @@ def _seen(event: threading.Event) -> bool:
     return event.wait(HANG_GUARD)
 
 
-def _until(check) -> bool:  # noqa: ANN001
-    """`check()` turns true within the hang guard: a cut is recorded on the
-    route's worker thread, after the deadline's timer has fired (PR 333 CI)."""
-    stop = time.monotonic() + HANG_GUARD
-    while not check() and time.monotonic() < stop:
-        time.sleep(0.01)
-    return bool(check())
-
 
 @pytest.fixture()
 def causes(monkeypatch):
@@ -404,14 +396,24 @@ def test_the_non_streaming_chat_answers_after_its_deadline_and_cuts_the_model(ap
     api = TestClient(create_app(), raise_server_exceptions=False)
     api.post("/entries", json={"content": "The sourdough starter needs feeding every morning."})
     fired, cut, waited = causes
+    # Which answer calls the route itself made (not the app's mm- jobs, nor the
+    # status probe): under load the route can answer from the notes alone after
+    # its deadline fired, with no model call to cut (PR 333 CI, py3.12).
+    asked: list[str] = []
+    counted = provider_http._send
+
+    def spy(method, url, kwargs):  # noqa: ANN001, ANN202
+        if not threading.current_thread().name.startswith("mm-") and url.endswith(("/api/chat", "/api/generate")):
+            asked.append(url)
+        return counted(method, url, kwargs)
+
+    monkeypatch.setattr(provider_http, "_send", spy)
     response = api.post("/chat", json={"question": "what did I write about the starter", "use_tools": False})
     assert response.status_code in (200, 504), response.text[:200]
     # The route either asked the model and was cut on its deadline, or did not
-    # ask; it never waited for the held model to let go. The cut is written by
-    # the worker the deadline woke, so it is waited for, not raced.
-    if 0.6 in fired:
-        _until(lambda: cut)
-    assert not waited and (0.6 in fired) == bool(cut)
+    # ask; it never waited for the held model to let go. A call it made was cut,
+    # and cut by the deadline.
+    assert not waited and bool(asked) == bool(cut) and (not cut or 0.6 in fired)
     assert hanging.held >= 1 and _seen(hanging.client_closed)
 
 

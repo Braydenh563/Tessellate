@@ -808,7 +808,8 @@ def test_the_idle_warm_up_does_not_need_the_chat_file_the_overlay_page_never_loa
     # page, whose scripts stop short of chat-agent.js where the seed is defined.
     page = (ROOT / "frontend" / "desktop-companion.html").read_text(encoding="utf-8")
     assert "chat-agent.js" not in page
-    av = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+    # The warm-up lives in avatars-mark.js since the avatars carve (PR 333, L-world-class-914).
+    av = unwrapped((ROOT / "frontend" / "js" / "avatars-mark.js").read_text(encoding="utf-8"))
     warm = av[av.index("function nameMarkWarmOwn(") :]
     warm = warm[: warm.index("\n}\n") + 2]
     assert 'typeof userMarkSeed !== "function"' in warm

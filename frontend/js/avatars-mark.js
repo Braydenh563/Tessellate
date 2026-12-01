@@ -339,8 +339,9 @@
   //: inside the first Settings open, its measure forced that window's layout, 25-33ms (L-world-class-37).
   //: Only the cache is filled; a registered or Atlas face has no cut to warm.
   function nameMarkWarmOwn() {
-    //: userMarkSeed is chat-agent.js's; the desktop companion page does not load it.
-    const seed = typeof userMarkSeed === "function" ? userMarkSeed() : "";
+    //: The desktop companion's page never loads chat-agent.js, which defines the seed.
+    if (typeof userMarkSeed !== "function") return;
+    const seed = userMarkSeed();
     if (!seed || characterRendererFor(seed) || isAtlasSeed(seed)) return;
     nameMarkGenerated(seed, 56, true);
     setTimeout(() => nameMarkGenerated(seed, 56), 30);
