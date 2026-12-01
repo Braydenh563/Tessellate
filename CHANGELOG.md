@@ -37,6 +37,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Tab CPU budget: the runner's trace snapshot added a 60 to 70 ms task to each repeat visit at 2.5x throttle (library 54 to 61 ms with it, 34 without); the spec reads with the trace off, as the map budgets do. No cap moved.
 ## [Unreleased]
 - Dependencies: certifi 2026.11.20, httpx 0.29.0, SQLAlchemy 2.1.9 and python-multipart 0.0.34 floors; CodeQL action 4.39.5; Playwright 1.65.1 in the E2E suite (Dependabot #276, #277, #278, #307, #309, #310).
+- Settings at phone width: a toast no longer sits over the last switch. The pane pads by the toast's reach from the window's foot, so a row scrolls above it and a tap reaches the switch (measured at 390: switch 486 to 549, toast stack from 606; it was under it before).
+- The settings sweep waits for a press's save and its toast before the next press (the write count drops after the toast is raised), so a toast no longer takes the next switch press (deepflows SHARD=7, 390 dark)
+- Graph Trace: the route is framed clear of every open panel (also on Swap and route switches); the start and end carry rings; a second click or a chip x unpicks an end; "Generate story from path" writes a cited walk in path order without the model and without notes outside the path.
+- Graph minimap: folds to one remembered button, and every fit (Fit, Trace, Reshuffle) keeps the notes clear of the box that is showing; a fit repaints it so its viewport rectangle matches the view.
 - A note you just opened ranks above one written in the same second: its opened time now carries the UTC offset like every other time, so the browser no longer reads it as local time
 
 - Tests: a lint fails any test that compares a wall or CPU clock difference with a number, with no file list (L-general-70).

@@ -3598,6 +3598,29 @@ mark.lightbox-hit {
 .graph-minimap.hidden {
   display: none;
 }
+/* Folded: the one button, the map gone from the layout so it covers nothing.
+   The button sits over the map's corner when open and never fades with it. */
+.graph-minimap-toggle {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  z-index: 1;
+  opacity: 1;
+}
+.graph-minimap-folded {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.graph-minimap-folded > svg {
+  display: none;
+}
+.graph-minimap-folded .graph-minimap-toggle {
+  position: static;
+  border: 1px solid var(--border);
+  background: var(--modal-bg-opaque);
+}
 /* One class per corner. Both axes are set on every modifier rather than
    relying on defaults, so switching corners cannot leave a stale offset from
    the previous one pinning it to two edges at once. */
