@@ -1,6 +1,6 @@
 # Code map
 
-Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-01 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
 Counts: frontend functions 9257, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11748, test files 3208, tests 24611, plan headings 695, app scripts 32, boot scripts 41, script files 416.
 
@@ -14757,7 +14757,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/09-editor.css | 991 |
 | frontend/css/10-responsive.css | 3143 |
 | frontend/css/answer-foot-lazy.css | 230 |
-| frontend/css/appearance-panel-lazy.css | 337 |
+| frontend/css/appearance-panel-lazy.css | 336 |
 | frontend/css/appearance-panel-own-lazy.css | 86 |
 | frontend/css/ask-compose-lazy.css | 382 |
 | frontend/css/atlas-lazy.css | 1468 |
