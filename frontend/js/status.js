@@ -942,7 +942,7 @@ function toastStack(box, change) {
   //: the stack hangs from the top.
   for (const t of [...box.children]) if (!before.has(t) && top) box.prepend(t);
   toastLayout(box);
-  if (box.id === "toast-box") toastYield();
+  if (box.id === "toast-box") (toastYield(), toastClear());
   const cs = getComputedStyle(box);
   const ms = parseFloat(cs.getPropertyValue("--ui-base")) * 1000;
   if (!ms || toastReduced()) return;
@@ -1074,6 +1074,20 @@ function toastYield(target = document.activeElement) {
   }));
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
+
+//: **A toast never sits over a Settings switch on a phone** (L-general-94, owner 2026-12-01): at 390 the
+//: toast stands on the bottom of the window, where Settings' last switches scroll to, and a tap on its
+//: words dismisses it instead of reaching the switch. Settings' scroller gets bottom padding equal to the
+//: toast's reach from the window's foot, so every row can scroll clear of it (written inline, from
+//: `toastStack`: a new custom property would break the token budget). A toast held at the top (the Chat
+//: tab, wide windows) clears nothing.
+function toastClear() {
+  const box = $("toast-box"), pane = document.querySelector("#settings-modal .modal-content");
+  const r = box?.children.length ? box.getBoundingClientRect() : null;
+  const pad = r && innerWidth < 600 && r.top > innerHeight / 2 ? `calc(var(--space-7) + ${Math.ceil(innerHeight - r.top)}px)` : "";
+  pane?.style.setProperty("padding-bottom", pad);
+  pane?.style.setProperty("scroll-padding-bottom", pad);
+}
 
 //: **Where a toast goes** (INBOX 470): inside the open modal dialog while
 //: there is one, because a modal makes everything outside it inert and draws

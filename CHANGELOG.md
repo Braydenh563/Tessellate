@@ -36,6 +36,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Interaction budgets (budgets.spec.js): the runner's trace is off for the file, as in tab-budgets and map-budgets; with it on the Atlas idle spec read +140, +192, +174 ms/s over off here and about +105 (median of 12) without. The cap stays 120; the cost itself is L-ui-modernisation-201.
 - Tab CPU budget: the runner's trace snapshot added a 60 to 70 ms task to each repeat visit at 2.5x throttle (library 54 to 61 ms with it, 34 without); the spec reads with the trace off, as the map budgets do. No cap moved.
 ## [Unreleased]
+- Settings at phone width: a toast no longer sits over the last switch. The pane pads by the toast's reach from the window's foot, so a row scrolls above it and a tap reaches the switch (measured at 390: switch 486 to 549, toast stack from 606; it was under it before).
 - The settings sweep waits for a press's save and its toast before the next press (the write count drops after the toast is raised), so a toast no longer takes the next switch press (deepflows SHARD=7, 390 dark)
 - Graph Trace: the route is framed clear of every open panel (also on Swap and route switches); the start and end carry rings; a second click or a chip x unpicks an end; "Generate story from path" writes a cited walk in path order without the model and without notes outside the path.
 - Graph minimap: folds to one remembered button, and every fit (Fit, Trace, Reshuffle) keeps the notes clear of the box that is showing; a fit repaints it so its viewport rectangle matches the view.

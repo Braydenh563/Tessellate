@@ -18,8 +18,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 0 | 1 | 2 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 170 | 54 | 1 | 0 | 354 |
-| general | 0 | 6 | 2 | 1 | 0 | 8 |
-| all | 130 | 176 | 59 | 4 | 0 | 365 |
+| general | 0 | 6 | 2 | 0 | 0 | 8 |
+| all | 130 | 176 | 59 | 3 | 0 | 365 |
 
 ## graph
 
@@ -283,7 +283,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 Rows only the owner can decide. A recommendation is taken per standing order 3 unless the row says it remakes a decision.
 - [ ] **L-world-class-874** `world-class` owner-call, S: Phone Timeline head: the streak line pushes content 22px past the phonechrome 40% line. From L-world-class-401 sweep run (phonechrome). Evidence: 390x844 on a fresh notebook: with the journal streak on its own line (06-timeline-dialogs.css, L495) the Timeline day strip head is 66px not 44px and content starts at y=359 not 338, 22px past the 40% line the sweep holds; the streak line is the owner's phone design, so either the line moves up beside the month or the sweep's line moves.
-- [ ] **L-general-94** `general` owner-call, S: A toast can sit over a Settings switch at phone width and take the first tap. From toastoverswitch.js 2026-12-01. Evidence: At 390 in Settings, Models, the Undo toast spans y 667 to 780 and 'Hide the No model connected notices' spans 740 to 803: a tap at its centre lands on the toast, which dismisses itself (status.js tap-on-words rule) and the switch does not change. Recommendation: let a tap on a toast's words dismiss it AND fall through only inside Settings, or place Settings toasts clear of the pane; needs the owner's call because the dismiss-on-tap rule is documented.
 
 ## Needs hardware
 
