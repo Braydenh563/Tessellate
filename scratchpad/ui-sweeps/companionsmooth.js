@@ -142,13 +142,14 @@ const BUSY = Number(process.env.BUSY || 12);
   console.log(JSON.stringify(phases));
   await browser.close();
   const bad = Object.values(phases).some((p) => p.offShare === null || p.offShare > 0.1 || p.framesWhereCardMoved < 3);
-  //: Which frames were off: their place in the phase and the card's move into them, so a failure says whether they
-  //: sit at a gesture's start or turn (the ride's known single frames) or mid-scroll (the ride let go).
-  if (bad) {
+  //: Which frames were off, on every run with any (CI fails at 7 or 8 of about 70 and passes at 2 or 3; locally none):
+  //: their place in the phase and the card's and the companion's moves into them, so the log says whether they sit
+  //: at a gesture's start or turn or mid-scroll, and which of the two moved a frame early or late.
+  if (Object.values(phases).some((p) => p.framesOff)) {
     for (const p of ['wheel', 'smooth', 'flick']) {
       const rows = out.filter((o) => o.phase === p && o.gap !== null && o.buddyBottom - o.buddyTop > 80);
       const t0 = rows[0]?.t || 0;
-      const off = rows.map((o, i) => ({ i, ms: Math.round((o.t - t0) * 1000), gap: o.gap, step: i ? o.cardTop - rows[i - 1].cardTop : 0 })).filter((o) => Math.abs(o.gap - phases[p].gap) > 1);
+      const off = rows.map((o, i) => ({ i, ms: Math.round((o.t - t0) * 1000), gap: o.gap, step: i ? o.cardTop - rows[i - 1].cardTop : 0, bstep: i ? o.buddyBottom - rows[i - 1].buddyBottom : 0 })).filter((o) => Math.abs(o.gap - phases[p].gap) > 1);
       if (off.length) console.log('off', p, JSON.stringify(off));
     }
   }
