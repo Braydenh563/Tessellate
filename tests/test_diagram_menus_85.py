@@ -1,4 +1,4 @@
-"""Diagram menus at their opener (L-general-85, L-general-84): what `scratchpad/ui-sweeps/menus.js` measured, kept as source facts.
+"""Source text: the offsets are measured in a browser by the sweeps, so these read the CSS and JS that cause them. Diagram menus at their opener (L-general-85, L-general-84): what `scratchpad/ui-sweeps/menus.js` measured, kept as source facts.
 
 The numbers are in CHANGELOG (the sweep at 1440 and 1024 light, 390 dark); these read the cause.
 """

@@ -1,4 +1,4 @@
-"""L-general-84: phone menu findings (menus.js WIDTHS=390 THEME=dark)."""
+"""Source text: the heights and scroll behaviour are measured by the sweeps, so these read the CSS and JS that cause them. L-general-84: phone menu findings (menus.js WIDTHS=390 THEME=dark)."""
 from pathlib import Path
 
 from tests._css_paths import FORMER_08, sheets

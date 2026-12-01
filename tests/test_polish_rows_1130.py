@@ -1,4 +1,4 @@
-"""Pins for the 2026-11-30 polish rows (L-world-class-876, 877, 879; L-general-90, L-world-class-875): each is a measured layout fact kept in CSS or markup."""
+"""Source text: layout facts are pixels in a browser, which the sweeps measure, so these pin the CSS and markup that holds them. Pins for the 2026-11-30 polish rows (L-world-class-876, 877, 879; L-general-90, L-world-class-875): each is a measured layout fact kept in CSS or markup."""
 from pathlib import Path
 
 from tests._css_paths import FORMER_08, sheets
