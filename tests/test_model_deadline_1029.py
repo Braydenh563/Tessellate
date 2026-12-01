@@ -93,6 +93,15 @@ def _seen(event: threading.Event) -> bool:
     return event.wait(HANG_GUARD)
 
 
+def _until(check) -> bool:  # noqa: ANN001
+    """`check()` turns true within the hang guard: a cut is recorded on the
+    route's worker thread, after the deadline's timer has fired (PR 333 CI)."""
+    stop = time.monotonic() + HANG_GUARD
+    while not check() and time.monotonic() < stop:
+        time.sleep(0.01)
+    return bool(check())
+
+
 @pytest.fixture()
 def causes(monkeypatch):
     """Why a call ended, not how long it took (L-general-70). `fired` holds the
@@ -398,7 +407,10 @@ def test_the_non_streaming_chat_answers_after_its_deadline_and_cuts_the_model(ap
     response = api.post("/chat", json={"question": "what did I write about the starter", "use_tools": False})
     assert response.status_code in (200, 504), response.text[:200]
     # The route either asked the model and was cut on its deadline, or did not
-    # ask; it never waited for the held model to let go.
+    # ask; it never waited for the held model to let go. The cut is written by
+    # the worker the deadline woke, so it is waited for, not raced.
+    if 0.6 in fired:
+        _until(lambda: cut)
     assert not waited and (0.6 in fired) == bool(cut)
     assert hanging.held >= 1 and _seen(hanging.client_closed)
 
