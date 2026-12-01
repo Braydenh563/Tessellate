@@ -251,11 +251,11 @@ def _run_and_record(
     """
     spend = run_budget.current()
     if spend is not None and spend.stop_requested():
-        #: Stop landed while the model was answering; the generator cannot be
-        #: interrupted there, so the call it asked for (a read as well as a
-        #: write: a long search is work the person stopped) is refused here
-        #: instead of running before the next yield notices (Brief 101b, L66).
+        #: Stop landed while the model was answering and the generator cannot
+        #: be interrupted there: refuse the call, a read too (Brief 101b, L66).
         result = {"error": "Stopped before this ran: you pressed Stop."}
+    elif spend is not None and (over := spend.refusal(name)):
+        result = {"error": over}
     else:
         yield from _query_said(name, arguments)
         result = tools.execute_tool(

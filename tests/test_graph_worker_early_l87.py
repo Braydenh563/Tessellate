@@ -1,4 +1,6 @@
-"""L-general-87: the Graph tab's first frame after its data, under 300 ms.
+"""Source text: the frontend has no JS test runner here; a browser sweep shows the behaviour, and this pins the code path that gives it.
+
+L-general-87: the Graph tab's first frame after its data, under 300 ms.
 
 Measured before (8781, fresh boot, `scratchpad/ui-sweeps/graph.js`): 394 to
 572 ms. The worker's own work for the map is about 40 ms once it is running

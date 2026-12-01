@@ -17,6 +17,7 @@ from tessellate.core.overlay import pacing, sprites
 from tessellate.core.overlay import win32 as k
 from tests import overlay_pace_sim as sim
 from tests._overlay_fake import FakeWin32
+from tests._wait import wait_for  # noqa: E402
 
 MOVE = {"walk": ("walk",), "float": ("drift",), "fall": ("fall",), "fly": ("fly",)}
 RUNS = (("walk", sim.walking), ("float", sim.floating), ("fall", sim.falling), ("fly", sim.thrown))
@@ -126,14 +127,6 @@ def host_with(fake: FakeWin32):
     assert host.start()
     return host, ticks
 
-
-def wait_for(cond, timeout: float = 2.0) -> bool:
-    end = time.monotonic() + timeout
-    while time.monotonic() < end:
-        if cond():
-            return True
-        time.sleep(0.005)
-    return False
 
 
 def test_the_pacer_keeps_a_fixed_grid_and_skips_what_it_missed() -> None:

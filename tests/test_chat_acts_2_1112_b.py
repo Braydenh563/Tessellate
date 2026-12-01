@@ -1,4 +1,6 @@
-"""L-chat-29 (L223 remainder), both ways (decision 75): "similar to X", rename and move undone by a
+"""Source text: part of this check reads the chat-acts source and its phrase tables, because the wording of the phrases is the thing being pinned alongside the behaviour.
+
+L-chat-29 (L223 remainder), both ways (decision 75): "similar to X", rename and move undone by a
 sentence, "untag the note about boiler", "summarise note 12" carrying its note id. Clock: Thursday
 12 November 2026, 10:00."""
 

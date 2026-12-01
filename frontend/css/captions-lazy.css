@@ -20,7 +20,7 @@
   bottom: calc(var(--status-bar-h) + var(--space-4));
   /* Above the docks and the floating primary button (44), below sheets and
      dialogs, which have to stay usable while captions run. */
-  z-index: 45;
+  z-index: calc(var(--layer-bar) - 1);
   max-width: 60rem;
   margin: 0 auto;
   padding: var(--space-4) var(--panel-pad);

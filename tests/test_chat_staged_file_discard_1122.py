@@ -1,4 +1,6 @@
-"""A file staged on an unsent chat message is discarded when the chat is left (the hub, 2026-11-22).
+"""Source text: the discard on leaving a chat is page JS that needs a browser, so the test pins the source that discards the staged file.
+
+A file staged on an unsent chat message is discarded when the chat is left (the hub, 2026-11-22).
 
 Source text: "confirm that closing the chat (or switching chats) with an unsent staged file discards it
 and leaves no document." Measured (scratchpad/ui-sweeps/chatstage1122.js PART=discard): a staged .py stayed on the
