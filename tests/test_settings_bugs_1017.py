@@ -67,7 +67,7 @@ def test_b65_chat_model_buttons_follow_what_there_is_to_act_on():
 # must say what Auto resolved to (probe p/b56.js: density-seg shown "Auto" at
 # 900px and at 600px tall).
 def test_b56_every_auto_choice_says_what_it_resolved_to():
-    text = (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
+    text = with_pieces("settings.js")
     # In the lazy settings-controls.js: the boot budget has no room for it.
     body = _fn("settings-controls.js", "renderAutoChoices")
     for select in ("density-seg", "perf-mode", "progress-motion", "bg-motion", "atlas-look"):

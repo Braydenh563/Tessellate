@@ -749,7 +749,7 @@ def test_it_settles_in_with_props_and_each_doing_can_be_turned_off() -> None:
     assert "const NMB_RESTING_ACTS = new Set([" in AV
     # Every doing has a switch, and what is off is never picked.
     assert 'id="avatar-buddy-activities"' in HTML
-    assert "mountBuddyActivities()" in (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
+    assert "mountBuddyActivities()" in SETTINGS
     assert "if (nameMarkBuddyActOff(act, off)) continue;" in _fn("nameMarkBuddyDecide")
     table = AV[AV.index("const NMB_ACTIVITIES = [") : AV.index("];", AV.index("const NMB_ACTIVITIES = ["))]
     for act in ("wave", "peek", "peekdown", "lie", "read", "beanbag", "chair", "facepalm", "shrug"):
@@ -1153,7 +1153,7 @@ def test_companions_can_be_saved_applied_renamed_and_deleted() -> None:
     for key in ('"avatar-buddy"', '"atlas-look"', '"avatar-buddy-custom"', '"avatar-buddy-size"', '"avatar-buddy-acts-off"', '"avatar-buddy-motion"'):
         assert key in AV[AV.index("const NMB_PRESET_KEYS = [") :][:400], key
     assert "p.name !== nmbPresetRenaming" in _fn("nameMarkBuddySavePreset")
-    assert "afterCharacters(mountBuddyPresets)" in (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
+    assert "afterCharacters(mountBuddyPresets)" in SETTINGS
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")

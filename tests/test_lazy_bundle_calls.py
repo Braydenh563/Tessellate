@@ -161,6 +161,10 @@ def _declared_anywhere(path: Path) -> set[str]:
 #: been loaded, with the reason each one is safe. A name here is a promise that
 #: somebody checked the path, not a way to quiet the test.
 REACHED_AFTER_LOAD = {
+    "settings.js:ensureSettingsPaneTitle": "a call made only once the Settings window is open and a section is being shown, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-sections.js) first (L-world-class-914)",
+    "settings.js:fillSettingsSection": "a call made only once the Settings window is open and a section is being shown, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-sections.js) first (L-world-class-914)",
+    "settings.js:filterSettings": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
+    "settings.js:focusSettingsHeading": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
     #: `file:name` keys (INBOX 1521): the same name is safe in one boot file and
     #: not in another, so these are per file. Every one is a call that only runs
     #: once the bundle is in, with the line that proves it.
@@ -169,6 +173,11 @@ REACHED_AFTER_LOAD = {
     "wiring.js:openDocReplace": "a click on the Replace in all button in the find bar, shown only while the Documents tab is visible, so the library bundle is in (L341, 2026-11-12)",
     "wiring.js:wbOpenBoardSearch": "behind `wb-canvas-view` showing, which only a board that is open shows, so the boards bundle is in (D22, 2026-11-11)",
     "editor.js:docTemplateFill": "inside `typeof DOC_TEMPLATES !== \"undefined\"` in editorCommands; DOC_TEMPLATES is defined in documents.js, the same library bundle, so the call runs only once it is in (audit 1102 DX30)",
+    "settings.js:closeLogs": "a call made only once the Settings window is open or its Logs section is showing, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-log.js) before either (L-world-class-914)",
+    "settings.js:renderAppearance": "a call made only once the Appearance pane is showing or being repainted, which only happens with the Settings window open, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-appearance.js) first (L-world-class-914)",
+    "settings.js:renderLogs": "a call made only once the Settings window is open or its Logs section is showing, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-log.js) before either (L-world-class-914)",
+    "settings.js:renderLogTerminal": "a call made only once the Settings window is open or its Logs section is showing, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-log.js) before either (L-world-class-914)",
+    "settings.js:renderLogList": "a call made only once the Settings window is open or its Logs section is showing, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-log.js) before either (L-world-class-914)",
     "settings-wiring.js:docFileDropBox": "inside `el?.closest?.(\"#doc-editor\")` in fileDropBox: the element exists only while the Documents page, and so the library bundle, is mounted (audit 161 D24)",
     "chat-attach.js:importChatDocuments": "stand-in installed by lazy-entries.js (installStandIns) for the chatDocs bundle; the call is awaited",
     "chat-attach.js:keepUnreadableChatFile": "stand-in installed by lazy-entries.js (installStandIns) for the chatDocs bundle; the call is awaited",
@@ -454,6 +463,12 @@ REACHED_AFTER_LOAD = {
 #: bundle defines. `file:name` keys, each with the line that proves the call is
 #: reached only after the file that defines the name is in.
 LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
+    "settings-find.js:filterSettings": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
+    "settings-find.js:settingsSectionText": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
+    "settings-health.js:loadSamplingSettings": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
+    "settings-health.js:paintIntegrity": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
+    "settings-data.js:renderAppearance": "a call made only once the Appearance pane is showing or being repainted, which only happens with the Settings window open, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-appearance.js) first (L-world-class-914)",
+    "settings-rows.js:renderAppearance": "a call made only once the Appearance pane is showing or being repainted, which only happens with the Settings window open, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-appearance.js) first (L-world-class-914)",
     "settings-controls-about.js:nameMarkBuddyMotion": "inside the afterCharacters callback (refreshAboutPane, the About motion line, moved from settings.js with the pane refresh, L675), so avatars.js is in",
     "documents-synced.js:docText": "fetched only by a synced block's pencil in documents-embeds.js/documents-cm.js (`ensureModule(\"docSynced\")`), so documents.js is in; the `window.docBlockFind` guard names a global that moved to documents-block-ids.js with the rest of documents.js (L335)",
     "documents-synced.js:docSurface": "fetched only by a synced block's pencil in documents-embeds.js/documents-cm.js (`ensureModule(\"docSynced\")`), so documents.js is in; the `window.docBlockFind` guard names a global that moved to documents-block-ids.js with the rest of documents.js (L335)",

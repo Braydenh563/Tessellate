@@ -67,8 +67,9 @@ def test_no_listener_in_settings_controls_asks_for_its_control_at_load():
 def test_a_visit_builds_its_pane_and_a_search_builds_every_pane():
     show = SETTINGS[SETTINGS.index("function showSettingsSection(") :]
     assert "surfaceBuild(`settings-${name}`)" in show[:400], "a visit no longer builds its own pane first"
-    search = SETTINGS[SETTINGS.index("function filterSettings(") :]
-    search = search[: search.index("\n}\n")]
+    search = (JS / "settings-pane-tools.js").read_text(encoding="utf-8")
+    search = search[search.index("function filterSettings(") :]
+    search = search[: search.index("\n  }\n")]
     assert "for (const name of SETTINGS_SECTIONS) surfaceBuild(`settings-${name}`)" in search
 
 

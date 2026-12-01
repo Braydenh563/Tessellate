@@ -19,7 +19,7 @@ from tests._app_js import index_html_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-SETTINGS = (JS / "settings.js").read_text(encoding="utf-8")
+SETTINGS = with_pieces("settings.js")
 AI_TOOLS = (JS / "ai-tools.js").read_text(encoding="utf-8")
 CONTROLS = with_pieces("settings-controls.js")
 INDEX = index_html_text()

@@ -12,4 +12,4 @@ JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 def test_wrapper_keeps_helpers_hung_on_the_original() -> None:
     controls = with_pieces("settings-controls.js")
     assert "Object.assign(showSettingsSection, show);" in controls
-    assert "showSettingsSection.loadCurrencyRates = loadCurrencyRates;" in (JS / "settings.js").read_text()
+    assert "showSettingsSection.loadCurrencyRates = loadCurrencyRates;" in (JS / "settings-sections.js").read_text()

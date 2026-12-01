@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import with_pieces
 from tests._js_scope import canvas_text, worker_text
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,7 +46,7 @@ def test_floating_surfaces_keep_the_blur() -> None:
 
 
 def test_performance_mode_is_wired_end_to_end() -> None:
-    settings = (FRONTEND / "js" / "settings.js").read_text(encoding="utf-8")
+    settings = with_pieces("settings.js")
     boot = (FRONTEND / "js" / "theme-boot.js").read_text(encoding="utf-8")
     html = (FRONTEND / "index.html").read_text(encoding="utf-8")
     canvas = canvas_text()

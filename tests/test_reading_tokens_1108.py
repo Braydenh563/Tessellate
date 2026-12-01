@@ -20,7 +20,7 @@ CSS = ROOT / "frontend" / "css"
 JS = ROOT / "frontend" / "js"
 TOKENS = (CSS / "00-tokens-shell.css").read_text(encoding="utf-8")
 INDEX = index_html_text()
-SETTINGS = (JS / "settings.js").read_text(encoding="utf-8")
+SETTINGS = with_pieces("settings.js")
 CONTROLS = with_pieces("settings-controls.js")
 ROWS = (JS / "settings-rows.js").read_text(encoding="utf-8")
 AI_TOOLS = (JS / "ai-tools.js").read_text(encoding="utf-8")

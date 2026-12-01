@@ -23,7 +23,7 @@ SHELL = frontend_text("phone-shell.js") + "\n" + (ROOT / "frontend" / "js" / "ap
 ).read_text(encoding="utf-8")
 JS = ROOT / "frontend" / "js"
 DATA = frontend_text("settings-data.js")
-SETTINGS = (JS / "settings.js").read_text(encoding="utf-8")
+SETTINGS = (JS / "settings.js").read_text(encoding="utf-8") + (JS / "settings-sections.js").read_text(encoding="utf-8")
 
 
 def _function(name: str) -> str:

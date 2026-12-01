@@ -11,12 +11,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-JS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
+_JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
+JS = (_JS / "settings.js").read_text(encoding="utf-8") + (_JS / "settings-pane-tools.js").read_text(encoding="utf-8")
 
 
 def _body(name: str) -> str:
     start = JS.index(f"function {name}(")
-    return JS[start : JS.index("\n}\n", start) + 2]
+    return JS[start : min(i for i in (JS.find("\n}\n", start), JS.find("\n  }\n", start)) if i >= 0) + 2]
 
 
 def test_opening_settings_no_longer_draws_the_help_topics() -> None:

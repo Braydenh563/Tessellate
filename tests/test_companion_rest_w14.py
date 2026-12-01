@@ -129,10 +129,10 @@ const at = async (mode, onBattery) => {
 def test_the_setting_is_wired_and_reset_clears_it() -> None:
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     controls = with_pieces("settings-controls.js")
-    settings = (JS / "settings.js").read_text(encoding="utf-8")
+    settings = (JS / "settings-appearance.js").read_text(encoding="utf-8")
     assert 'id="avatar-buddy-rest"' in html and html.count('<option value="mains">') == 1
     assert 'prefs.set("avatar-buddy-rest", e.target.value)' in controls
-    reset = settings[settings.index("function resetAppearance()") : settings.index("// --- generative background")]
+    reset = settings[settings.index("function resetAppearance()") : settings.index("Object.assign(window")]
     for key in ("avatar-buddy-motion", "avatar-buddy-rest", "avatar-buddy-entrances"):
         assert f'"{key}"' in reset, f"Reset appearance clears {key} (B60)"
 
