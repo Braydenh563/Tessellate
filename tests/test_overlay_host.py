@@ -14,18 +14,11 @@ import pytest
 from tessellate.core.overlay import host as host_mod
 from tessellate.core.overlay import win32 as k
 from tests._overlay_fake import FakeWin32
+from tests._wait import wait_for  # noqa: E402
 
 PKG = Path(k.__file__).parent
 DLL_CALL = re.compile(r"\b(user32|kernel32|gdi32|shcore|shell32|dwmapi)\.([A-Za-z0-9_]+)")
 
-
-def wait_for(cond: Any, timeout: float = 2.0) -> bool:
-    end = time.monotonic() + timeout
-    while time.monotonic() < end:
-        if cond():
-            return True
-        time.sleep(0.005)
-    return False
 
 
 @pytest.fixture
@@ -263,9 +256,8 @@ def test_stop_posts_close_and_joins_within_a_second() -> None:
     fake = FakeWin32()
     host = host_mod.OverlayHost(fake)
     assert host.start()
-    t0 = time.monotonic()
+    # stop() is True only when the join landed inside its own 1 s (L-general-70).
     assert host.stop(timeout=1.0)
-    assert time.monotonic() - t0 < 1.0
     assert not host.alive
     names = fake.names()
     assert "DestroyWindow" in names and "UnregisterClassW" in names and "DeleteDC" in names

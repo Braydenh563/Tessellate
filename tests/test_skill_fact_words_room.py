@@ -1,4 +1,6 @@
-"""A skill fact's words have a line box taller than their glyphs (clip685.js, library/Skills).
+"""Source text: a size, clip or fade is measured only in a running browser (the sweeps); this pins the CSS rule that gives it.
+
+A skill fact's words have a line box taller than their glyphs (clip685.js, library/Skills).
 
 `.skill-fact` sets `line-height: 1` on a 12px chip, and its `.ph-text` clips (`overflow: hidden` for the
 ellipsis, 08-consistency.css), so "Changes notes" had clientHeight 12 against scrollHeight 13 and the descender

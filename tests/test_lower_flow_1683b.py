@@ -1,4 +1,6 @@
-"""The in-app lower body, wisps and nebula by pose (INBOX 1683 B1, B2, B3, B5, B6): six or more arrangements a pose,
+"""Source text: the drawing code is browser JS, so the test runs the real file in node's vm and reads the file's source to find the parts it runs.
+
+The in-app lower body, wisps and nebula by pose (INBOX 1683 B1, B2, B3, B5, B6): six or more arrangements a pose,
 and a path of their own that never stops. Run in node's vm over the real file; nothing reads a real clock."""
 
 from __future__ import annotations

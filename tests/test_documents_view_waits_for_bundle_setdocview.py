@@ -1,4 +1,6 @@
-"""documents-view.js must not fetch documents.js on its own: the file lands before
+"""Source text: the fix is which script the view fetches and when, which only the file shows.
+
+documents-view.js must not fetch documents.js on its own: the file lands before
 documents-surface.js (which defines setDocView) when the warm-up loads the bundle one
 file at a time, and documents.js calls setDocView at its top level (page error
 "setDocView is not defined", documents.js:235). It waits for the whole library bundle."""

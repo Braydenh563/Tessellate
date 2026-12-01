@@ -28,6 +28,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._layers import Z_DECL, resolve_z, z_in
+
 from tests._css_paths import css_text
 from tests._app_js import frontend_text
 
@@ -231,18 +233,12 @@ def test_the_companion_is_under_every_popup_and_a_dock_popup_is_over_it():
     open, because the panel's z 45 counts only inside the dock."""
     css = _all_css()
 
-    def layer(value: str) -> int:
-        # A layer token holds the number the literal held (00-tokens-shell.css).
-        if value.isdigit():
-            return int(value)
-        return int(re.search(re.escape(value[4:-1]) + r":\s*(\d+);", css).group(1))
-
     def z(selector: str) -> int:
         for hit in re.finditer(r"^" + re.escape(selector) + r" \{", css, re.M):
             block = css[hit.start():]
-            found = re.search(r"z-index:\s*(\d+|var\(--layer-[a-z]+\))", block[: block.index("}")])
+            found = Z_DECL.search(block[: block.index("}")])
             if found:
-                return layer(found.group(1))
+                return resolve_z(None, found.group(1))
         raise AssertionError(f"{selector} has no z-index rule")
 
     band = z("#nm-buddy-band")
@@ -250,7 +246,7 @@ def test_the_companion_is_under_every_popup_and_a_dock_popup_is_over_it():
     lift = css[css.index(".chat-dock:has(#note-picker-panel:not(.hidden)"):]
     lift = lift[: lift.index("}")]
     assert "#chat-dock-more-panel:not(.hidden)" in lift and ".chat-skills-panel:not(.hidden)" in lift
-    assert band < layer(re.search(r"z-index:\s*(\d+|var\(--layer-[a-z]+\))", lift).group(1))
+    assert band < z_in(lift)
 
 
 def test_the_settings_gear_takes_the_icon_button_corner_not_a_circle():

@@ -11,6 +11,11 @@ since its base (`--new`), leaving the old ones as they are.
 
     python scripts/source_text_tests.py              # the counts
     python scripts/source_text_tests.py --new BASE   # exit 1 on a bare one added since BASE
+    python scripts/source_text_tests.py --baseline   # rewrite tests/source_text_baseline.txt
+
+A source-text test FILE added after that baseline carries a module docstring
+beginning "Source text:" that says why behaviour cannot be asserted
+(`tests/test_source_text_docstrings.py` enforces it).
 """
 
 from __future__ import annotations
@@ -21,6 +26,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+TESTS = ROOT / "tests"
+BASELINE = TESTS / "source_text_baseline.txt"
+FILE_READS = re.compile(r"\.read_text\(|app_js_text\(|\.read_bytes\(")
+FILE_SOURCE = re.compile(r"frontend|\"src\"|'src'|src/tessellate|app_js_text|\.github|packaging|docker|docs")
 READS = re.compile(r"\b(?:read_text|app_js_text|css_text|html_text)\(")
 
 
@@ -95,7 +104,19 @@ def new_bare(base: str, root: Path = ROOT) -> list[str]:
     return found
 
 
+def source_text_files() -> list[str]:
+    """Test files that read source text (the file-level count the baseline lists)."""
+    found = []
+    for path in sorted(TESTS.glob("test_*.py")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if FILE_READS.search(text) and FILE_SOURCE.search(text):
+            found.append(path.name)
+    return found
+
+
 def main(argv: list[str]) -> int:
+    if "--baseline" in argv:
+        BASELINE.write_text("\n".join(source_text_files()) + "\n", encoding="utf-8")
     total, reading, bare = scan()
     print(f"source-text tests: {reading} of {total}, {len(bare)} without a docstring")
     if argv[:1] == ["--new"] and len(argv) == 2:

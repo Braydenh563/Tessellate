@@ -23,8 +23,10 @@ const { boot } = require('./lib.js');
   await page.mouse.move(f[0], f[1], { steps: 4 });
   // Until the pat has landed (its wiggle is short, so a fixed wait can miss it on a loaded machine).
   await page.waitForFunction(() => nmb.act === 'wiggle', null, { timeout: 3000 }).catch(() => {});
-  const pet = await page.evaluate(() => ({ act: nmb.act, expr: document.getElementById('nm-buddy').dataset.expr || '' }));
-  if (pet.act !== 'wiggle' || pet.expr !== 'happy') fails.push(`petted: ${JSON.stringify(pet)}`);
+  // A face drawn from a name wears `data-expr` happy; Atlas has no `data-expr` (its face is its mood, and
+  // a pet's happy is its mood, L-ui-modernisation-101), so its pet reads as the wiggle on the figure.
+  const pet = await page.evaluate(() => { const b = document.getElementById('nm-buddy'); return { act: nmb.act, wiggle: b.classList.contains('nmb-act-wiggle'), atlas: !!b.querySelector('.nm-atlas'), expr: b.dataset.expr || '' }; });
+  if (pet.act !== 'wiggle' || !pet.wiggle || (!pet.atlas && pet.expr !== 'happy')) fails.push(`petted: ${JSON.stringify(pet)}`);
   await page.mouse.move(100, 100);
   await page.waitForTimeout(1200);
   await page.mouse.move(f[0], f[1], { steps: 3 });
@@ -40,14 +42,17 @@ const { boot } = require('./lib.js');
   for (const dx of [-120, -60, 60, 120]) {
     await page.mouse.move(f[0] + dx, f[1] - 40, { steps: 2 });
     await page.waitForTimeout(160);
-    // The look is written on the elements that read it (nameMarkBuddyAim.readers), not on #nm-buddy.
-    eyes.push(await page.evaluate(() => Number(getComputedStyle(document.querySelector(`#nm-buddy :is(${nameMarkBuddyAim.readers})`)).getPropertyValue('--nmb-ex')) || 0));
+    // The look is written on the elements that read it (`nameMarkBuddyAim.readers`), not on #nm-buddy (avatars.js, 'The look is written on what reads it').
+    eyes.push(await page.evaluate(() => { const r = document.querySelector('#nm-buddy').querySelector(nameMarkBuddyAim.readers); return Number(r && r.style.getPropertyValue('--nmb-ex')) || 0; }));
   }
   const tracked = eyes[0] < 0 && eyes[3] > 0;
   if (!tracked) fails.push(`eyes near: ${eyes}`);
   await page.mouse.move(100, 100);
   await page.waitForTimeout(3000);
   await page.evaluate(() => { document.documentElement.dataset.avatarFollow = 'off'; nameMarkBuddyRelease(); nmb.target = null; nmb.lastMove = null; });
+  // Atlas's own glances (atlas-micro.js, the only caller of the global `nameMarkBuddyAim`) still look round with the
+  // setting off, never at the pointer (L-ui-modernisation-98): eyes on at the check count against it unless a micro look away from the pointer ran.
+  await page.evaluate(() => { const aim = window.nameMarkBuddyAim; window.__microLooks = []; window.nameMarkBuddyAim = Object.assign(function (point, ...rest) { window.__microLooks.push(!!point && !!nmb.pointer && point[0] === nmb.pointer[0] && point[1] === nmb.pointer[1]); return aim.call(this, point, ...rest); }, aim); });
   const off = [];
   // Passing above the face, never over it: the pointer on the face is a touch (nameMarkBuddyHover's
   // brighten), which looks with the setting off too; at f[1] - 40 the pass from -120 to +120 crossed it.
@@ -61,9 +66,9 @@ const { boot } = require('./lib.js');
     await page.evaluate(([mx, my]) => { window.__mx = mx; window.__my = my; }, [f[0] + dx, passY]);
     await page.waitForTimeout(200);
     // Its eyes move only while it attends (the CSS keys the look on nmb-attend).
-    off.push(await page.evaluate(() => document.getElementById('nm-buddy').classList.contains('nmb-attend')));
+    off.push(await page.evaluate(() => { const looks = window.__microLooks.splice(0); return { attend: document.getElementById('nm-buddy').classList.contains('nmb-attend'), micro: looks.length, atPointer: looks.some(Boolean) }; }));
   }
-  if (off.some(Boolean)) fails.push(`eyes with the setting off: ${off}`);
+  if (off.some((o) => o.attend && (o.atPointer || !o.micro))) fails.push(`eyes with the setting off: ${JSON.stringify(off)}`);
   await page.evaluate(() => { document.documentElement.dataset.avatarFollow = 'on'; });
   await page.mouse.move(100, 100);
   // Tossed: a fast pull to the right and let go at speed.
@@ -82,8 +87,9 @@ const { boot } = require('./lib.js');
   const send = (type, x, y, i) => cdp.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: type === 'mouseMoved' ? 0 : 1, timestamp: t0 + i * 0.012 });
   for (let i = 1; i <= 6; i += 1) await send('mouseMoved', f[0] + i * 30, f[1] - i * 6, i);
   await send('mouseReleased', f[0] + 180, f[1] - 36, 7);
+  await page.mouse.move(f[0] + 180, f[1] - 36);
   await page.waitForTimeout(150);
-  const flying = await page.evaluate(() => ({ thrown: nmb.thrown || null, running: !!nmb.flight }));
+  const flying = await page.evaluate(() => ({ thrown: nmb.thrown && nmb.thrown.v ? nmb.thrown : null, running: !!nmb.flight }));
   if (process.env.SCRATCH) await page.screenshot({ path: `${process.env.SCRATCH}/toss-midflight.png`, clip: { x: 250, y: 200, width: 900, height: 450 } });
   // Until it has come down (the flight ends and its landing is recorded), not a fixed time on a loaded machine.
   await page.waitForFunction(() => !nmb.flight && nmb.thrown && nmb.thrown.to, null, { timeout: 8000 }).catch(() => {});
@@ -104,18 +110,14 @@ const { boot } = require('./lib.js');
   await page.waitForTimeout(250);
   await page.mouse.up();
   await page.waitForTimeout(900);
-  const slow = await page.evaluate(() => nmb.thrown || null);
+  const slow = await page.evaluate(() => nmb.thrown && nmb.thrown.v ? nmb.thrown.v : null);
   if (slow) fails.push('a slow let-go was tossed');
-  // Reduce motion: no petting. The companion reads MOTION.cause (theme-boot.js), not the attribute, so the switch goes through MOTION.apply.
+  // Still: no petting. `data-motion="reduced"` alone no longer stills it (avatars.js nameMarkBuddyMotion: its own setting decides), so use Avatar animation off.
   await page.mouse.move(100, 100);
-  await page.evaluate(() => { MOTION.apply('off'); nmb.pettedAt = 0; nameMarkBuddyAct(''); });
-  // The pet itself is private to avatars.js (one closure): the pointer resting on the face is what calls it.
-  f = await faceMid();
-  await page.mouse.move(f[0], f[1], { steps: 4 });
-  await page.waitForTimeout(1400);
+  await page.evaluate(() => { document.documentElement.dataset.avatarMotion = 'off'; nmb.pettedAt = 0; nameMarkBuddyAct(''); nmb.sweep.nameMarkBuddyPet(); });
   const stillPet = await page.evaluate(() => nmb.act);
-  await page.evaluate(() => { MOTION.apply('follow'); });
-  if (stillPet === 'wiggle') fails.push('petted under Reduce motion');
+  await page.evaluate(() => { delete document.documentElement.dataset.avatarMotion; });
+  if (stillPet === 'wiggle') fails.push('petted while still');
   console.log(JSON.stringify({ pet, again, eyes, off, toss: { ...toss, far: Math.round(far) }, slow }));
   await browser.close();
   for (const x of fails) console.log(x);

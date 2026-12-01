@@ -24,7 +24,7 @@ const PHONE = process.env.PHONE === '1';
   // The card's preview is now a thumbnail picture (`img.board-embed-picture`, from /media/board-thumb),
   // not an inline svg: drawn means the picture has loaded, or an svg is there.
   await page.evaluate(() => {
-    window.previewDrawn = (el) => Boolean(el.querySelector('svg'))
+    window.previewDrawn = (el) => Boolean(el.querySelector('svg, img.board-minimap'))
       || [...el.querySelectorAll('img.board-embed-picture')].some((i) => i.complete && i.naturalWidth > 0);
   });
 
@@ -32,6 +32,9 @@ const PHONE = process.env.PHONE === '1';
   // has (its own earlier runs included), and two boards called "House jobs"
   // would make the title fallback in `boardEmbedTarget` ambiguous, which is
   // the sweep lying about the code rather than the code being wrong.
+  // A board that has been opened has a saved thumbnail, and its preview is then
+  // that picture (`mapRaster`, an img.board-minimap) rather than the drawn svg
+  // (`mapPreview`); both are a preview, so "svg" below means either.
   const tag = String(Date.now()).slice(-6);
   const ids = await page.evaluate(async (tag) => {
     const post = (path, body) => apiJson(path, { method: 'POST', body: JSON.stringify(body) });
@@ -210,12 +213,10 @@ const PHONE = process.env.PHONE === '1';
   await page.waitForTimeout(2500);
   await page.click('button[aria-controls="wb-board-menu"]').catch(() => {});
   await page.waitForTimeout(600);
-  // "Add to a note…" sits in the Board menu's "Share and save" submenu (INBOX 1627), so open that group first.
-  await page.evaluate(() => {
-    const group = [...document.querySelectorAll('#wb-board-menu button')].find((b) => /Share and save/.test(b.textContent));
-    if (group) group.click();
-  });
-  await page.waitForTimeout(400);
+  // The row now lives in the Board menu's "Share and save" submenu (INBOX 1627),
+  // so the sweep opens that group first; the check on the row itself is unchanged.
+  await page.click('#wb-board-menu button:has-text("Share and save")', { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(500);
   const boardSide = await page.evaluate(() => {
     const el = document.getElementById('wb-add-to-note');
     if (!el) return null;
