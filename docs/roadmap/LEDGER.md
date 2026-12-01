@@ -17,9 +17,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 0 | 1 | 2 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 130 | 169 | 55 | 1 | 0 | 354 |
+| world-class | 130 | 170 | 55 | 1 | 0 | 355 |
 | general | 0 | 6 | 2 | 0 | 0 | 8 |
-| all | 130 | 175 | 60 | 3 | 0 | 365 |
+| all | 130 | 176 | 60 | 3 | 0 | 366 |
 
 ## graph
 
@@ -267,6 +267,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-877** `world-class` open, S: Desktop companion row: a 44px ? beside a three-line label sits 11px off the last line. From wrapzoom-settings L-world-class-871. Evidence: frontend/index.html:12856 label#desktop-companion-row .setting-hint-row; 3-line label, the 44px ? centred 11.1px off the last line at 960x540@2
 - [ ] **L-world-class-878** `world-class` open, S: Help topics summary is clipped 1.2px at the bottom of the Settings modal body. From wrapzoom-settings L-world-class-871. Evidence: #help-topics > .help-accordion summary 'Dates and recent notes in answers' cut 1.2px at the modal-body bottom, set:help@6, 768 wide
 - [ ] **L-world-class-880** `world-class` partly, S: Atlas: the crossfade zone below the join shows a 1 to 4px double edge. From L-world-class-873 redo. Evidence: The crossfade zone below the join (y 56.5 to 66) shows the band and the lower body's drawing offset by 1 to 4px at 2.2x, a double edge on a translucent dress; bar 0.5. The band lacks the lower layer's idle, walk and flick loops (.atl-lw-root-lower, .atl-lw-pose-lower, atlas-lazy.css); a wrapper on the band carrying those transforms leaves only the hem sway. Probe: atlas615-join.js with the lower layer's fill against the band's, rows 58-66, MAX 99. Tried 2026-12-01: a pose group inside the band (`.atl-lw-pose-band`) with the lower box's sway, bob and walk/flick transform (CSS plus `go` in `atlasRigLower`) matched the box to 0.01deg, yet the double edge stayed 0.8 to 4.9px (feminine idle 3.63 to 2.56, masculine idle 3.42 to 4.9, walk 4.07 to 1.62 and 1.85 to 2.76): the rest is the hem morph, which moves the lower body's rows below the join (`atlasRigLower.morph`, y0 clamped at 55.5) and not the band. Reverted, not shipped. Next: fade the band out where the morph weight starts, or morph the band with the same targets.
+- [ ] **L-world-class-881** `world-class` open, S: Float act: the whole body steps about 15px when the char's blend animation ends. From L-world-class-880 worker, 2026-12-01. Evidence: atlas669-clicks CASES=acts-float-f: on the frame nm-buddy-char:nmb-blend ends the whole body steps 16.6px (arms relative to it 2.5px, char 4.56px), 98 frames over the limit; base 5ce462fb0 shows 15.3px, 76 frames. Not the arm hand-off (atlas-m and atlas-f: arm max 0.66deg / 1.5px, nothing near the old 10.06px).
 
 ## general
 
