@@ -392,10 +392,16 @@ def test_the_non_streaming_chat_answers_after_its_deadline_and_cuts_the_model(ap
 
     assert deadline.seconds_for("POST", "/chat") == 60.0
     monkeypatch.setitem(deadline.DEADLINES, ("POST", "/chat"), 0.6)
-    deps.override_ai(ollama=ollama_client.OllamaClient(base_url=hanging.url))
     api = TestClient(create_app(), raise_server_exceptions=False)
+    # The note is filed before the held model is set: its filing call, held
+    # until the fake's socket timeout, reads as a refusal and marks the server
+    # down, and /chat then answers from the notes without asking the model.
     api.post("/entries", json={"content": "The sourdough starter needs feeding every morning."})
+    deps.override_ai(ollama=ollama_client.OllamaClient(base_url=hanging.url))
+    assert ollama_client.OllamaClient(base_url=hanging.url).is_running()
     fired, cut, waited = causes
+    for seen in causes:
+        seen.clear()  # the filing above refused fast on no model: only /chat counts
     # Which answer calls the route itself made (not the app's mm- jobs, nor the
     # status probe): under load the route can answer from the notes alone after
     # its deadline fired, with no model call to cut (PR 333 CI, py3.12).
@@ -410,10 +416,10 @@ def test_the_non_streaming_chat_answers_after_its_deadline_and_cuts_the_model(ap
     monkeypatch.setattr(provider_http, "_send", spy)
     response = api.post("/chat", json={"question": "what did I write about the starter", "use_tools": False})
     assert response.status_code in (200, 504), response.text[:200]
-    # The route either asked the model and was cut on its deadline, or did not
-    # ask; it never waited for the held model to let go. A call it made was cut,
-    # and cut by the deadline.
-    assert not waited and bool(asked) == bool(cut) and (not cut or 0.6 in fired)
+    # The route asked the model, its deadline cut the call, and it never
+    # waited for the held model to let go.
+    assert asked and cut and 0.6 in fired and not waited
+    assert bool(asked) == bool(cut)
     assert hanging.held >= 1 and _seen(hanging.client_closed)
 
 
