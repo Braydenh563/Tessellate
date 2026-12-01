@@ -1771,6 +1771,14 @@ function ensureModule(name) {
   const files = LAZY_MODULES[name];
   if (!files) return Promise.resolve(false);
   if (!lazyModuleLoads.has(name)) {
+    //: The map's layout worker starts with its bundle, not after it (L-general-87): started
+    //: by `renderGraphCanvas` it loaded through the busy tab switch, 394 to 572 ms from data to
+    //: first frame. `gcSpawnWorker` adopts it; an error before then is kept on it.
+    if (name === "graph" && !ensureModule.graphWorker) {
+      const worker = new Worker(`/js/graph-worker.js${lazyAssetStamp("/js/graph-worker.js")}`);
+      worker.onerror = () => { worker.failed = true; };
+      ensureModule.graphWorker = worker;
+    }
     lazyModuleLoads.set(name, Promise.all(files.map(lazyScript)).then((results) => results.every(Boolean) || !lazyModuleLoads.delete(name)));
   }
   return lazyModuleLoads.get(name);

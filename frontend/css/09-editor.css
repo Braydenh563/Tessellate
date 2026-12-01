@@ -184,10 +184,14 @@
 :root[data-read-leading="roomy"] #doc-preview {
   line-height: 1.84;
 }
-#doc-preview :is(.md-h1, .md-h2) {
+#doc-preview .md-h1,
+#doc-preview .md-h2 {
   margin-block: var(--space-9) var(--space-4);
 }
-#doc-preview :is(.md-h3, .md-h4, .md-h5, .md-h6) {
+#doc-preview .md-h3,
+#doc-preview .md-h4,
+#doc-preview .md-h5,
+#doc-preview .md-h6 {
   margin-block: var(--space-8) var(--space-4);
 }
 #doc-preview :is(.md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6) + * {
