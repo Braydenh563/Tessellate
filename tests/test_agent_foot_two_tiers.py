@@ -36,3 +36,7 @@ def test_the_status_keeps_its_full_text_in_a_title() -> None:
 
 def test_a_tool_label_has_no_trailing_ellipsis() -> None:
     assert "`${event.label} …`" not in JS
+
+
+def test_stop_is_the_menus_height() -> None:
+    assert "height: var(--control-h-dense);" in _rule(".command-palette-foot > #command-palette-stop")

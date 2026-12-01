@@ -898,6 +898,13 @@ textarea.drag-over {
   flex: none;
   white-space: nowrap;
 }
+/* Stop is the menu's height, not a taller control beside it (32 against 28
+   measured). */
+.command-palette-foot > #command-palette-stop {
+  height: var(--control-h-dense);
+  min-height: 0;
+  padding-block: 0;
+}
 /* The agent activity monitor. */
 /* The head is the handle (activity-drag.js); its buttons keep their own cursor. */
 #agent-monitor.is-dragging .monitor-header {
