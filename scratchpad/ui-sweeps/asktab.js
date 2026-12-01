@@ -171,10 +171,17 @@ function waitForFake() {
     const mine = ids.map((id) => entries.find((e) => e.id === id)).filter(Boolean);
     if (!mine.length) return { ok: false, why: 'seeded notes did not come back' };
     mine[0] = { ...mine[0], ai_confidence: 72, user_filed: false };
-    renderChatMeta({
-      raw_results: mine, search_mode: 'hybrid', connected_ids: [], match_info: {},
+    //: `renderChatMeta` is private to ask-compose.js now, so the same payload goes in the way a server's meta event does: through the stream the Ask box reads.
+    const metaEvent = {
+      type: 'meta', raw_results: mine, search_mode: 'hybrid', connected_ids: [], match_info: {},
       answered_by: 'fake-answerer', ollama_running: true,
-    });
+    };
+    const realStream = api.stream;
+    api.stream = async () => new Response(`${JSON.stringify(metaEvent)}\n${JSON.stringify({ type: 'answer', delta: 'ok' })}\n`);
+    document.getElementById('question').value = 'What do my notes say about the starter?';
+    document.getElementById('ask-btn').click();
+    for (let i = 0; i < 60 && !document.querySelector('#raw-results li'); i++) await new Promise((r) => setTimeout(r, 50));
+    api.stream = realStream;
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     //: The card conversion lands a beat after the rows (reply-kit.js), so wait for it.
     for (let i = 0; i < 40 && !document.querySelector('#raw-results li.record-card'); i++) await new Promise((r) => setTimeout(r, 50));
