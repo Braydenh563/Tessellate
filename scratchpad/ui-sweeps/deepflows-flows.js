@@ -69,7 +69,8 @@ async function createNote(env, text) {
   return found;
 }
 
-//: Open the row's "More actions" menu and press the item whose text contains `label`.
+//: Open the row's "More actions" menu and press the item whose text contains `label`. Labels are
+//: matched by prefix: a card's icon buttons end in the note's name (audit 1029 N17, entry-card.js).
 async function rowMenu(env, id, label, group = null) {
   await openRow(env, id);
   await actionsOf(env, id).locator('button[aria-label^="More actions"]').first().click();
@@ -607,6 +608,7 @@ async function openSettingsByGear(env) {
 //: person at the screen.
 //: Simple mode hides sections of Settings itself and the Graph, Timeline and Reminders tabs, so a run that
 //: turned it on could not go back to read the other switches (the nav buttons are display:none).
+//: The read-back and put-back could not reach What it learned behind it either; tests/test_usage_ledger.py covers it.
 const SETTINGS_SKIP = /pref-simple-mode|password when the app opens|other devices on this network|newer version|Update automatically|newest changes|SearXNG|autonomous optimization/i;
 
 //: Every switch visible in the current section: its index, label and state.
@@ -617,7 +619,8 @@ function switchesInPage(want) {
   .map((c, i) => ({ c, i }))
   .filter(({ c }) => {
     if (c.disabled) return false;
-    //: A row's selection tick (Packages) picks it for the bar's actions: it is not a setting and is not kept.
+    //: A row's selection tick (Extras' `.select-check`, settings-packages.js) picks rows for the
+    //: bar's actions; it is not a preference and is not meant to outlive a reload.
     if (c.classList.contains('select-check')) return false;
     //: The model bench's picks choose which models one test run compares; each opening picks the
     //: first three again (renderModelBench), so they are not kept either. They show only while the
@@ -653,7 +656,21 @@ function switchesInPage(want) {
 const switchesHere = (env) => env.js(switchesInPage, null);
 
 //: The switch a `toggled` record means, in a fresh listing.
-const findSw = (here, t) => here.filter((x) => x.label === t.label)[t.nth];
+//: A label may carry a live count ("Hide models too big for this computer (3 hidden)",
+//: settings-models.js) that the press itself changes: compare without it.
+const bareLabel = (s) => s.replace(/\s*\([^()]*\)\s*$/, '');
+const findSw = (here, t) => here.filter((x) => bareLabel(x.label) === bareLabel(t.label))[t.nth];
+//: A list drawn from the server (the tools, the skills) can still be empty when the section's
+//: switches first read as settled: look again for up to three seconds before calling it gone.
+async function findSwSoon(env, t, here) {
+  for (let tries = 0; tries < 6; tries++) {
+    const sw = findSw(here || (await switchesHere(env)), t);
+    if (sw) return sw;
+    here = null;
+    await env.wait(500);
+  }
+  return null;
+}
 
 //: A switch that saves to the server raises its toast once the save lands, and under load that is
 //: later than any fixed wait: a press made while a save is pending meets the toast mid-click (CI on
@@ -699,9 +716,11 @@ async function clickSwitch(env, sw) {
 //: Press back every switch the run pressed (`toggled`: { section, i, id, label, was }).
 const putBackMisses = [];
 const putBackSkips = [];
+//: Last pressed, first put back: a switch that turns another off or greys it out (a tool
+//: another tool needs) is undone before the one it held.
 async function putBack(env, sections, toggled) {
-  for (const section of sections) {
-    const mine = toggled.filter((t) => t.section === section);
+  for (const section of [...sections].reverse()) {
+    const mine = toggled.filter((t) => t.section === section).reverse();
     if (!mine.length) continue;
     await goSettings(env, section);
     for (const t of mine) {
@@ -820,14 +839,17 @@ async function settingsBody(env, toggled) {
   await reloadApp(env);
   await openSettingsByGear(env);
   const lost = [];
+  const absent = [];
   for (const section of sections) {
     const mine = toggled.filter((t) => t.section === section);
     if (!mine.length) continue;
     await goSettings(env, section);
     const here = await switchesHere(env);
     for (const t of mine) {
-      const sw = findSw(here, t);
-      if (!sw) { lost.push(`${section}: "${t.label.slice(0, 40)}" is gone after reload`); continue; }
+      const sw = await findSwSoon(env, t, here);
+      //: A switch another pressed switch withdraws (Pause all learning takes the memory tools out of
+      //: /chat/tools) is absent here, not lost: the put-back below must find it, or it fails there.
+      if (!sw) { absent.push(`${section}: ${t.label.slice(0, 30)}`); continue; }
       if (sw.on === t.was) lost.push(`${section}: "${t.label.slice(0, 40)}" went back to ${t.was ? 'on' : 'off'}`);
     }
   }
@@ -844,7 +866,7 @@ async function settingsBody(env, toggled) {
     await goSettings(env, section);
     const here = await switchesHere(env);
     for (const t of mine) {
-      const sw = findSw(here, t);
+      const sw = await findSwSoon(env, t, here);
       if (!sw || sw.on !== t.was) {
         //: Read again after a pause: a later read that matches means the first read ran before the section drew.
         await env.wait(1500);
@@ -857,11 +879,12 @@ async function settingsBody(env, toggled) {
       }
     }
   }
+  if (absent.length) env.info(`settings: ${absent.length} withdrawn by another switch until put back (${absent.join('; ')})`);
   env.info(`settings: ${toggled.length} switches pressed, ${skipped.length} left alone (${skipped.slice(0, 8).join('; ')})`);
   //: The failure line is cut at 240 characters; this info line is not, and it is where the diagnostic reads in CI.
   if (stuck.length) env.info(`stuck, in full: ${stuck.join(' || ')}`);
   if (lost.length || stuck.length) {
-    throw new Error(`${lost.length} did not persist: ${lost.slice(0, 30).join(' | ')}${stuck.length ? `; ${stuck.length} would not go back: ${stuck.slice(0, 4).join(' | ')}` : ''}`);
+    throw new Error(`${lost.length} did not persist: ${lost.slice(0, process.env.DF_FULL ? 40 : 30).join(' | ')}${stuck.length ? `; ${stuck.length} would not go back: ${stuck.slice(0, 4).join(' | ')}` : ''}`);
   }
 }
 

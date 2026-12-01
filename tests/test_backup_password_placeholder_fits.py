@@ -1,4 +1,6 @@
-"""The backup password's placeholder fits its field (qa1005-polish.js `placeholders`).
+"""Source text: a placeholder or label fits only as rendered in a browser (the sweeps); this pins the markup and CSS that give it.
+
+The backup password's placeholder fits its field (qa1005-polish.js `placeholders`).
 
 At 1440 the field is the 15rem floor (240px); Chromium keeps 28px of a password field for its own
 decoration, so the text has 186px, and "Optional, 8 or more characters" needs 196 (10px cut off). At the

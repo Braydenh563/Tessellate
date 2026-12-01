@@ -1,4 +1,6 @@
-"""The board's zoom level is a finger's target on a touch screen.
+"""Source text: a size, clip or fade is measured only in a running browser (the sweeps); this pins the CSS rule that gives it.
+
+The board's zoom level is a finger's target on a touch screen.
 
 phonechrome.js at 390 (touch, mobile) read `input.value-field-input 53x28` in the board's bottom-right
 zoom dock, beside zoom buttons that take the 44px floor: the field reads as text and sizes to its

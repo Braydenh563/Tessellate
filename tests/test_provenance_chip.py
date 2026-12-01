@@ -1,4 +1,6 @@
-"""L-general-13: a note row says where the note came from, when that is known.
+"""Source text: the frontend has no JS test runner here; a browser sweep shows the behaviour, and this pins the code path that gives it.
+
+L-general-13: a note row says where the note came from, when that is known.
 
 The server names it (`source_kind`, `source_label`: tests/test_note_provenance.py);
 the card draws one chip from those, with an icon per kind, and a clipped page's
@@ -20,6 +22,7 @@ def _block() -> str:
 
 
 def test_one_chip_per_kind_and_none_for_a_typed_note() -> None:
+    """Source text: the chip is drawn in the page from a note's fields; this pins the branch that picks one chip per kind."""
     body = _block()
     for kind in ("url", "document", "file", "audio"):
         assert f"{kind}:" in body, kind

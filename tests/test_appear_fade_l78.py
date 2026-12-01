@@ -1,4 +1,6 @@
-"""L-general-78: what a toggle reveals fades in over --ui-fast (opacity only), as the motion sweep found it."""
+"""Source text: a size, clip or fade is measured only in a running browser (the sweeps); this pins the CSS rule that gives it.
+
+L-general-78: what a toggle reveals fades in over --ui-fast (opacity only), as the motion sweep found it."""
 
 from pathlib import Path
 

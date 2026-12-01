@@ -1,4 +1,6 @@
-"""L-general-76: a companion on the window's bar or hang goes to the new tab's kept spot.
+"""Source text: the frontend has no JS test runner here; a browser sweep shows the behaviour, and this pins the code path that gives it.
+
+L-general-76: a companion on the window's bar or hang goes to the new tab's kept spot.
 
 After a reload it sat on the dashboard's bar, and the bar/hang shortcut in
 `nameMarkBuddyTabChanged` ("a bar is the window's, it goes on over the new

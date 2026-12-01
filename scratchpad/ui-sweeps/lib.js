@@ -1,3 +1,4 @@
+const { chromium } = require('playwright');
 // The two questions a fresh data dir asks after unlock, answered the moment they
 // are drawn, on every document the context loads (an init script, so it is there
 // before the app is). `boot` calls it; a sweep that makes its own context calls
@@ -39,7 +40,6 @@ async function quietFirstRun(ctx) {
   }
 }
 
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const OUT = (process.env.SCRATCH||'.') + '/shots';
 require('fs').mkdirSync(OUT,{recursive:true});
 const PW = 'testpassword123';
@@ -226,7 +226,15 @@ async function boot(opts={}) {
     await page.fill('#lock-password', PW);
     await page.click('#lock-submit');
   }
-  await page.waitForTimeout(3000);
+  //: Was a fixed 3 s on every boot; the app is ready when the lock is down, the splash is gone and the
+  //: preferences have arrived (what the waits below and every sweep's first step read).
+  await page.waitForFunction(() => {
+    const overlay = document.getElementById('lock-overlay');
+    const splash = document.getElementById('boot-splash');
+    return (!overlay || overlay.classList.contains('hidden')) && (!splash || splash.classList.contains('hidden'))
+      && typeof prefsCache !== 'undefined' && !!prefsCache;
+  }, null, { timeout: Number(process.env.BOOT_MS || (process.env.SLOW ? 90000 : 20000)), polling: 100 }).catch(() => {});
+  await page.waitForTimeout(300);
   //: **The opening curtain** (INBOX 577): after a good password the lock
   //: screen stays up, its button saying "Opening…", while the first tab
   //: draws (`curtainShell`), and fades once it has. Waited out here, or a
@@ -273,10 +281,24 @@ async function boot(opts={}) {
     if (/\$\('avatar-buddy/.test(text)) await page.evaluate(() => typeof ensureModule === 'function' && ensureModule('settingsControls')).catch(() => {});
   }
   await page.waitForTimeout(800);
+  //: **Updates ask once** (the owner, 2026-10-05): a fresh data dir is asked
+  //: "Check for updates automatically?" after unlock, a dialog that would sit
+  //: over every click a sweep makes. Answered "Don't check" here (nothing
+  //: touches the network either way); UPDATE_ASK=1 leaves it for a sweep
+  //: that measures the dialog itself. Answered through the API first, and the
+  //: card, if it still comes, by `quietFirstRun`'s observer (L-general-20).
+  if (!process.env.UPDATE_ASK) {
+    await page.waitForFunction(() => typeof prefsCache !== 'undefined' && prefsCache, null, {timeout: 8000}).catch(() => {});
+    await page.evaluate(async () => {
+      if (typeof prefsCache === 'undefined' || prefsCache?.update_choice_made !== false) return;
+      Object.assign(prefsCache, await apiJson('/update/choice', { method: 'POST', body: JSON.stringify({ check: false }) }));
+    }).catch(() => {});
+  }
   //: **Search by meaning asks once too** (semantic-notice.js): the first save
   //: that wants the missing package raises a sticky toast, which sat over the
   //: bottom controls of whatever a sweep measured (touch: nine "covered"
-  //: findings, landing mid-run, so it cannot be dismissed at boot). Answered
+  //: findings, landing mid-run, so it cannot be dismissed at boot; and it landed
+  //: over the tour's Next button, tour.js timed out clicking through it). Answered
   //: "No thanks" up front, with the same preference write the toast makes, so
   //: it is never asked; SEMANTIC_ASK=1 leaves it for a sweep that measures it.
   //: Only while unanswered: a sweep booting on a shared server mid-run of another
@@ -285,8 +307,10 @@ async function boot(opts={}) {
     await page.evaluate(async () => {
       const p = await apiJson('/preferences', { silent: true }).catch(() => null);
       if (p && p.semantic_choice_made) return;
-      await apiJson('/preferences', { method: 'PUT', body: JSON.stringify({ semantic_auto_install: false }) }).catch(() => null);
-    });
+      const saved = await apiJson('/preferences', { method: 'PUT', body: JSON.stringify({ semantic_auto_install: false }) }).catch(() => null);
+      if (saved && typeof prefsCache !== 'undefined' && prefsCache) Object.assign(prefsCache, saved);
+      document.querySelectorAll('#toast-box .toast-action').forEach((b) => { if (/No thanks/.test(b.textContent)) b.click(); });
+    }).catch(() => {});
   }
   //: SWEEP_EAGER=1 loads every lazy module (app.js ensureModule) before the sweep starts, for the
   //: older sweeps written when the Settings, whiteboard and map code was eager (L554).
@@ -294,15 +318,13 @@ async function boot(opts={}) {
     await page.evaluate(async () => { if (typeof ensureModule === 'function' && typeof LAZY_MODULES === 'object') await Promise.all(Object.keys(LAZY_MODULES).map((k) => ensureModule(k))); }).catch(() => {});
     await page.waitForTimeout(500);
   }
-  //: `signIn` says which way it came in: 'lock' or 'app' (sign-in off).
-  //: `opts.buddy` ('atlas', 'me' ...) picks the companion once the page is up (L-ui-modernisation-28): a lag
-  //: probe that boots without it measures the page without Atlas. The worker report said no buddy is built
-  //: below 1280 wide, so a narrower viewport is told so and `#nm-buddy` is checked, not assumed.
+  //: `buddy` ('atlas', 'me', 'off' ...): the companion chosen through Settings and waited for in the
+  //: page, at any width (L-ui-modernisation-250: the 4x lag probes below 1280 drew no Atlas).
   if (opts.buddy) {
     await setBuddy(page, opts.buddy);
-    const wide = (opts.viewport || {width: 1440}).width;
-    if (wide < 1280 && !(await page.$('#nm-buddy'))) console.log(`BUDDY-ABSENT: ${opts.buddy} is chosen but no #nm-buddy at ${wide} wide (the app builds it from 1280)`);
+    if (opts.buddy !== 'off') await page.waitForSelector('#nm-buddy', { state: 'attached', timeout: 10000 });
   }
+  //: `signIn` says which way it came in: 'lock' or 'app' (sign-in off).
   return {browser, ctx, page, OUT, signIn: way};
 }
 // Open the Library on its Boards & maps sub-tab and wait until the board code
@@ -371,6 +393,36 @@ async function routeBefore(ctx, page, dir = process.env.BEFORE_DIR) {
   return true;
 }
 
+// Main-thread CPU in ms, read from the kernel's per-thread on-CPU time for the renderers'
+// main threads (/proc/<pid>/task/<tid>/schedstat, first field, ns). Unlike
+// Performance.getMetrics TaskDuration (wall time inside tasks) it does not count the time a
+// busy shared machine keeps the thread off a core, so a budget set on it holds on a loaded
+// runner. Pass the browser from `boot`; take a before and an after and subtract.
+async function mainCpuMs(browser) {
+  const fs = require('fs');
+  const s = await browser.newBrowserCDPSession();
+  const { processInfo } = await s.send('SystemInfo.getProcessInfo');
+  await s.detach();
+  let ns = 0;
+  // A renderer's main thread is the one whose tid is the process id.
+  for (const p of processInfo.filter((x) => x.type === 'renderer')) {
+    try { ns += Number(fs.readFileSync(`/proc/${p.id}/task/${p.id}/schedstat`, 'utf8').split(' ')[0]); } catch (e) { /* process ended */ }
+  }
+  return ns / 1e6;
+}
+
+// The full figure, on every machine (L-ui-modernisation-201): the frame budget's lite set
+// (`data-atlas-lite`, atlas-life.js) engages when frames run slow, so a loaded runner would
+// measure half a figure and a quiet one the whole. Refusing the attribute pins the measure to
+// the figure the owner sees on a mains-powered desktop.
+async function pinFullFigure(page) {
+  await page.evaluate(() => {
+    const root = document.documentElement, set = root.setAttribute.bind(root);
+    root.removeAttribute("data-atlas-lite");
+    root.setAttribute = (k, v) => (k === "data-atlas-lite" ? undefined : set(k, v));
+  });
+}
+
 // A fresh library holds nothing to measure, so a sweep about the Library's readings seeds
 // it itself: the uploads through seed-libtext.js, then the readings (a caption, a vision
 // reading, fourteen page reads a file) straight into the database with seed-libtext.py,
@@ -427,7 +479,9 @@ function seedBulkOnce(count) {
 // the way its own control does, close it. `kind` is a value of that select (me, atlas, off ...).
 async function setBuddy(page, kind) {
   if (!(await page.$('#avatar-buddy'))) {
-    await page.click('#settings-btn');
+    // Through the button's own handler, not a click: below 600 the phone shell hides #settings-btn
+    // and the click timed out, so a 4x probe at 390 or 800 ran without Atlas (L-ui-modernisation-250).
+    await page.evaluate(() => openSettingsModal());
     await page.waitForSelector('#avatar-buddy', { state: 'attached', timeout: 10000 });
   }
   // On a fresh profile the control is in the page before its change handler is wired, so the first event can fall on nothing:
@@ -470,4 +524,4 @@ async function fakeAnswerer(delayMs = 0) {
   return url;
 }
 
-module.exports = {boot, quietFirstRun, fakeAnswerer, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore, setBuddy, newBoard, seedLibtextIfEmpty, seedBulkOnce, venvPython};
+module.exports = {boot, quietFirstRun, fakeAnswerer, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore, setBuddy, newBoard, seedLibtextIfEmpty, seedBulkOnce, venvPython, mainCpuMs, pinFullFigure};
