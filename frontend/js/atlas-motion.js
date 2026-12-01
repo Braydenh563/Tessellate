@@ -620,9 +620,8 @@
     //: follows the hand every frame; the large view (no companion host) too.
     //: Nor while a shoulder turns fast (`rig.fast`, from the last drawn frame): at 30 a second an arm
     //: lowering at 200 degrees a second stepped 6.7 degrees at a time (atlas669-clicks, L-general-89).
-    //: **Under a board gesture it holds where it is** (`data-board-moving`, avatars.js `nameMarkBuddyBoardMoves`), as
-    //: the rest holds the loops, a walk aside: a fast shoulder drew every frame of a 500-topic zoom (mapperf, first
-    //: step 44 to 60ms with Atlas, 22 to 25 without). The springs take the capped step when the board stops.
+    //: **Under a board gesture it holds** (`data-board-moving`), a walk aside: a fast shoulder drew every frame of a 500-topic
+    //: zoom (mapperf step 0: 44 to 60ms with Atlas, 22 to 25 without). The springs take the capped step once it stops.
     if (live && buddy && buddy.hasAttribute?.("data-board-moving") && !buddy.classList.contains("nmb-walking")) {
       atlasRigFrame.again(rig);
       return;
