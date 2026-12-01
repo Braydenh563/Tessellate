@@ -463,7 +463,6 @@ REACHED_AFTER_LOAD = {
 #: bundle defines. `file:name` keys, each with the line that proves the call is
 #: reached only after the file that defines the name is in.
 LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
-    "shortcut-run.js:closePalette": "appPalette, called only while the palette overlay is showing, and only openPalette (a stand-in that loads the bundle) shows it",
     "shortcut-run.js:closeFinder": "search, the findAnything shortcut, only while the box openFinder drew is open",
     "settings-health.js:loadSamplingSettings": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
     "settings-health.js:paintIntegrity": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
