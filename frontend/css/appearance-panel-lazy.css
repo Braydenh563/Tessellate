@@ -296,8 +296,7 @@
   background-repeat: no-repeat;
   background-size: calc(100% - 2 * var(--space-3) - 2px) 1px;
 }
-#appearance-panel .setting-hint-row,
-#appearance-panel details[open] > :not(summary) {
+#appearance-panel .setting-hint-row {
   animation: ui-fade var(--ui-fast) var(--ease-out);
 }
 #appearance-panel :is(.select-shell > .setting-reset, .select-shell + .setting-reset) {
