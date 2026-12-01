@@ -38,6 +38,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 - Companion: right-clicking it while it walks or poofs opens its menu again; the far-mouse rule read the drawn figure as far from where it was going and let the click through to the page behind (companionmenu.js: 4 fails at 1440x900@1.25 and 1280x800@1.5, now 0 of 70 menus).
 - Atlas: the dress's top is drawn again in the torso's layer and turns with the torso on its own timeline, the lower body swells about the join with the chest, and the hem's sway starts below the join (join step at most 0.15px feminine, 0.04 masculine at MAX 0.5; was 0.8-1.3px). Rebuilt on the layered routing after #224 (map pan unchanged against base, mapperf THROTTLE=4: 59-74 ms).
+- Dependencies: certifi 2026.11.20, httpx 0.29.0, SQLAlchemy 2.1.9 and python-multipart 0.0.34 floors; CodeQL action 4.39.5; Playwright 1.65.1 in the E2E suite (Dependabot #276, #277, #278, #307, #309, #310).
 - A note you just opened ranks above one written in the same second: its opened time now carries the UTC offset like every other time, so the browser no longer reads it as local time
 
 - Tests: a lint fails any test that compares a wall or CPU clock difference with a number, with no file list (L-general-70).
