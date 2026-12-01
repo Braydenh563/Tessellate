@@ -50,9 +50,18 @@ def test_floating_new_buttons_follow_their_surfaces_for_notes_and_library():
 
 def test_graph_hit_testing_is_reachable_for_the_sweeps():
     text = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
-    line = next(row for row in text.splitlines() if row.startswith("  renderGraphCanvas.sweep = {"))
-    for name in ("gcBowPoint", "gcCurvedLinks", "gcEdgeAtWorld", "gcNodeAtWorld", "gcSelectionChanged", "gcWorldPoint"):
-        assert name in line
+    # The hook is a multi-line object keyed by short names since the sweeps were repointed (L-world-class-412).
+    start = text.index("  renderGraphCanvas.sweep = {")
+    block = text[start : text.index("\n  };", start)]
+    for key, name in (
+        ("bowPoint", "gcBowPoint"),
+        ("curvedLinks", "gcCurvedLinks"),
+        ("edgeAtWorld", "gcEdgeAtWorld"),
+        ("nodeAtWorld", "gcNodeAtWorld"),
+        ("selectionChanged", "gcSelectionChanged"),
+        ("worldPoint", "gcWorldPoint"),
+    ):
+        assert f"{key}: {name}," in block
 
 
 def test_editor_hint_is_applied_as_each_surface_is_built():
