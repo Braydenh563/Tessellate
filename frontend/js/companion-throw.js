@@ -170,7 +170,7 @@
     const x = side === "l" ? world.left : world.right;
     //: Aimed into the corner: high up, wedged under the bar there; lower, flat
     //: against the side and down it into the bottom corner.
-    if (s.aim === "corner" && n.y < world.top + 200 && world.hang !== null && world.hang !== undefined) return { ...n, tried, x, y: world.hang, vx: 0, vy: 0, rot: 0, rest: true, fate: { kind: "corner", side } };
+    if (s.aim === "corner" && n.y < world.top + 200 && world.hang !== null && world.hang !== undefined && world.wedge?.[side] !== false) return { ...n, tried, x, y: world.hang, vx: 0, vy: 0, rot: 0, rest: true, fate: { kind: "corner", side } };
     const aimed = { wrap: [1, 0], splat: [0, 1], corner: [0, 1] }[s.aim] || (s.aim ? [0, 0] : null);
     const [wrap, splat] = aimed || [speed >= COMPANION_THROW_NEEDS.wrap ? COMPANION_THROW_ODDS.wrap : 0, speed >= COMPANION_THROW_NEEDS.splat ? COMPANION_THROW_ODDS.splat : 0];
     const r = aimed ? 0.5 : rand();
