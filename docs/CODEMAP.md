@@ -158,21 +158,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `afterMenuExit` | frontend/js/menus.js:836 |
-| `buildMenuGroupButton` | frontend/js/menus.js:1448 |
-| `buildMenuItemButton` | frontend/js/menus.js:1415 |
+| `buildMenuGroupButton` | frontend/js/menus.js:1451 |
+| `buildMenuItemButton` | frontend/js/menus.js:1418 |
 | `cardOpener` | frontend/js/menus.js:465 |
 | `closeActionMenus` | frontend/js/menus.js:101 |
 | `closeActionMenusOnScroll` | frontend/js/menus.js:55 |
 | `closeHelpPopovers` | frontend/js/menus.js:280 |
-| `docBacklinkContext` | frontend/js/menus.js:1269 |
+| `docBacklinkContext` | frontend/js/menus.js:1272 |
 | `dragFlag` | frontend/js/menus.js:33 |
 | `escapeAndCapMenu` | frontend/js/menus.js:885 |
 | `escapeMenuIfClipped` | frontend/js/menus.js:784 |
 | `escapeMenuToBody` | frontend/js/menus.js:806 |
 | `fitActionMenuInWindow` | frontend/js/menus.js:512 |
 | `focusMenuItem` | frontend/js/menus.js:657 |
-| `historyActorLabel` | frontend/js/menus.js:1631 |
-| `isEditConflict` | frontend/js/menus.js:1626 |
+| `historyActorLabel` | frontend/js/menus.js:1634 |
+| `isEditConflict` | frontend/js/menus.js:1629 |
 | `menuClippingAncestor` | frontend/js/menus.js:671 |
 | `menuExitMs` | frontend/js/menus.js:843 |
 | `menuLeftFor` | frontend/js/menus.js:687 |
@@ -186,9 +186,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `restoreEscapedMenuAfterExit` | frontend/js/menus.js:831 |
 | `sizeEscapedSelect` | frontend/js/menus.js:966 |
 | `wireEscapedActionMenu` | frontend/js/menus.js:976 |
-| `wireEscapedMenuResize` | frontend/js/menus.js:1252 |
+| `wireEscapedMenuResize` | frontend/js/menus.js:1255 |
 | `wireHelpPopover` | frontend/js/menus.js:343 |
-| `wireMenuKeyboard` | frontend/js/menus.js:1327 |
+| `wireMenuKeyboard` | frontend/js/menus.js:1330 |
 
 ### frontend/js/lightbox.js (2)
 

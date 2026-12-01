@@ -24,11 +24,11 @@ def _rule(css: str, selector: str) -> str:
 
 
 def test_a_menu_at_a_point_opens_four_pixels_from_it_not_fourteen():
-    """The anchor sat on a text baseline in the host (9.7px under the point) and its padding made it 8px wide."""
+    """The anchor sat on a text baseline in the host (9.7px under the point) and its padding made it 8px wide (#331 owns the rule: three deep, `> .pointer-menu-anchor`)."""
     css = (CSS / "02-chat-graph.css").read_text(encoding="utf-8")
     wrap = _rule(css, ".pointer-menu-host .menu-wrap")
     assert "display: block" in wrap and "line-height: 0" in wrap
-    anchor = _rule(css, ".pointer-menu-host .menu-wrap .pointer-menu-anchor.icon-only.small")
+    anchor = _rule(css, ".pointer-menu-host .menu-wrap > .pointer-menu-anchor")
     assert "display: block" in anchor and "width: 1px" in anchor and "padding: 0" in anchor
 
 

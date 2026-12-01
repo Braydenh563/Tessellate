@@ -1050,7 +1050,10 @@ function wireEscapedActionMenu(wrap) {
     menu.style.maxHeight = "none";
     const isSelect = sizeEscapedSelect(menu, opener, anchor, margin);
     const box = menu.getBoundingClientRect();
-    let left = menuLeftFor(opener, anchor, box);
+    //: A select's list is read down from the value it replaces, so it starts
+    //: under the trigger's left edge when it fits (the same rule as
+    //: `action-menu-start` in openActionMenu); at the floor the two agree.
+    let left = isSelect && anchor.left + box.width <= window.innerWidth - margin ? anchor.left : menuLeftFor(opener, anchor, box);
     let top = anchor.bottom + 4;
     if (left < margin) left = margin;
     if (left + box.width > window.innerWidth - margin) {
