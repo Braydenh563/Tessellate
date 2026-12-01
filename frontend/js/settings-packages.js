@@ -74,10 +74,9 @@
       wrap.classList.toggle("hidden", !voiceExtra?.installed);
       $("voice-model-state")?.classList.toggle("hidden", !voiceExtra?.installed);
       //: A fresh read, not the cached one: other surfaces leave `prefsCache` holding a few keys
-      //: (desk-companion.js). And Skip silence's row shows with or without the voice extra, so it
-      //: is painted either way: it read the markup's default over the notebook's (L-ui-modernisation-82).
+      //: (desk-companion.js). Skip silence's row shows with or without the voice extra, so it is
+      //: painted below, outside this branch (L-ui-modernisation-82).
       prefsCache = (await apiJson("/preferences").catch(() => null)) || prefsCache;
-      $("voice-skip-silence").checked = prefsCache?.voice_skip_silence ?? true;
       if (voiceExtra?.installed) {
         $("voice-model-select").value = prefsCache?.voice_model || "base";
         voiceModelsWire();
