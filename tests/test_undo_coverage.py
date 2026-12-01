@@ -580,7 +580,7 @@ EXEMPT: dict[str, str] = {
     "whiteboard-map-tidy.js:wbMapRestoreRows": "inverse: puts back a deleted branch for the board history's own Undo and Redo",
     #: The note's create step is now pushed before the staged files go (INBOX e2e "Undo takes a new note back"), so the
     #: pictures uploaded first sit inside the step and the files attached after it are the exempt send.
-    "settings-wiring.js:uploadStagedFiles": "send: attaches the staged files to the note just saved; the save is the step (Undo bins the note with them)",
+    "capture-upload.js:uploadStagedFiles": "send: attaches the staged files to the note just saved; the save is the step (Undo bins the note with them)",
     "settings-rows.js:syncNow": "job: pulls the paired computer's changes (WORLD_CLASS_PLAN B6); an Undo would be pulled back by the next sync, each note keeps its own history",
     "library-contents.js:noteRead": "telemetry: opening a saved link marks it read, as visiting a page does; reading is not an edit",
     "chat-undo.js:chatPut": "inverse: the chat undo helpers' own PUT",

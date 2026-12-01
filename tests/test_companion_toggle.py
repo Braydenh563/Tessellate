@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 #: The companion's code: avatars.js and the lazy files its settings and throw moved to (audit AI23).
 AV = "\n".join(frontend_text(n) for n in ("avatars.js", "companion-settings.js"))
 PANES = (ROOT / "frontend" / "js" / "settings-panes.js").read_text(encoding="utf-8") + (ROOT / "frontend" / "js" / "app-features.js").read_text(encoding="utf-8")
-WIRING = (ROOT / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8")
+WIRING = "\n".join((ROOT / "frontend" / "js" / n).read_text(encoding="utf-8") for n in ("settings-wiring.js", "shortcut-run.js"))
 
 
 def _fn(name: str, src: str = AV) -> str:

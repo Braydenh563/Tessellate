@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9359, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 41, boot scripts 57, script files 588.
+Counts: frontend functions 9359, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 41, boot scripts 57, script files 590.
 
 ## Frontend functions (9359)
 
@@ -106,18 +106,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:359 |
-| `charactersLost` | frontend/js/lazy-entries.js:368 |
-| `emblemHead` | frontend/js/lazy-entries.js:376 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:405 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:438 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:399 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:426 |
-| `onDomReady` | frontend/js/lazy-entries.js:449 |
-| `plainHead` | frontend/js/lazy-entries.js:382 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:390 |
-| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:461 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:485 |
+| `afterCharacters` | frontend/js/lazy-entries.js:363 |
+| `charactersLost` | frontend/js/lazy-entries.js:372 |
+| `emblemHead` | frontend/js/lazy-entries.js:380 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:409 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:442 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:403 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:430 |
+| `onDomReady` | frontend/js/lazy-entries.js:453 |
+| `plainHead` | frontend/js/lazy-entries.js:386 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:394 |
+| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:465 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:489 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -1201,24 +1201,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleWebSearch` | frontend/js/wiring.js:1185 |
 | `watchFullscreenSurface` | frontend/js/wiring.js:988 |
 
-### frontend/js/settings-wiring.js (46)
+### frontend/js/settings-wiring.js (39)
 
 | Name | File:line |
 |---|---|
 | `activeOverlay` | frontend/js/settings-wiring.js:915 |
-| `captureCountText` | frontend/js/settings-wiring.js:1699 |
-| `captureShortcutKey` | frontend/js/settings-wiring.js:1419 |
-| `clearStagedImages` | frontend/js/settings-wiring.js:2102 |
+| `captureCountText` | frontend/js/settings-wiring.js:1568 |
+| `captureShortcutKey` | frontend/js/settings-wiring.js:1288 |
+| `clearStagedImages` | frontend/js/settings-wiring.js:1915 |
 | `closeOverlaysForChord` | frontend/js/settings-wiring.js:1214 |
-| `closeShortcuts` | frontend/js/settings-wiring.js:1449 |
+| `closeShortcuts` | frontend/js/settings-wiring.js:1318 |
 | `comboFromEvent` | frontend/js/settings-wiring.js:1250 |
-| `commitCaptureImages` | frontend/js/settings-wiring.js:2087 |
-| `fileDropBox` | frontend/js/settings-wiring.js:1950 |
+| `fileDropBox` | frontend/js/settings-wiring.js:1819 |
 | `flashSaved` | frontend/js/settings-wiring.js:536 |
-| `handleFileUpload` | frontend/js/settings-wiring.js:2134 |
 | `hideChordGuide` | frontend/js/settings-wiring.js:1232 |
 | `inEditable` | frontend/js/settings-wiring.js:913 |
-| `loadForgottenOrder` | frontend/js/settings-wiring.js:1549 |
+| `loadForgottenOrder` | frontend/js/settings-wiring.js:1418 |
 | `loadShortcuts` | frontend/js/settings-wiring.js:1084 |
 | `localizeStaticChords` | frontend/js/settings-wiring.js:1127 |
 | `lockFail` | frontend/js/settings-wiring.js:286 |
@@ -1230,27 +1228,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `maybeShowOnboarding` | frontend/js/settings-wiring.js:936 |
 | `notebookLocked` | frontend/js/settings-wiring.js:521 |
 | `persistSavedSearches` | frontend/js/settings-wiring.js:54 |
-| `renderCaptureFiles` | frontend/js/settings-wiring.js:1664 |
-| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1631 |
-| `renderInstallRow` | frontend/js/settings-wiring.js:1872 |
+| `renderCaptureFiles` | frontend/js/settings-wiring.js:1533 |
+| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1500 |
+| `renderInstallRow` | frontend/js/settings-wiring.js:1741 |
 | `renderSavedSearches` | frontend/js/settings-wiring.js:17 |
-| `resetShortcuts` | frontend/js/settings-wiring.js:1386 |
 | `restampShortcutHints` | frontend/js/settings-wiring.js:1137 |
-| `rewriteStagedUrls` | frontend/js/settings-wiring.js:2075 |
-| `runShortcut` | frontend/js/settings-wiring.js:1277 |
+| `rewriteStagedUrls` | frontend/js/settings-wiring.js:1907 |
 | `saveCurrentSearch` | frontend/js/settings-wiring.js:62 |
 | `saveShortcutOverrides` | frontend/js/settings-wiring.js:1238 |
 | `saveWhatIsInFront` | frontend/js/settings-wiring.js:585 |
 | `savedSearches` | frontend/js/settings-wiring.js:13 |
-| `setShortcutStatus` | frontend/js/settings-wiring.js:1403 |
-| `setShortcutStatusError` | frontend/js/settings-wiring.js:1410 |
-| `singleKeysOn` | frontend/js/settings-wiring.js:2261 |
-| `stagedImageUrl` | frontend/js/settings-wiring.js:2052 |
+| `singleKeysOn` | frontend/js/settings-wiring.js:1948 |
+| `stagedImageUrl` | frontend/js/settings-wiring.js:1900 |
 | `stampShortcutTitles` | frontend/js/settings-wiring.js:1113 |
 | `submitLockForm` | frontend/js/settings-wiring.js:322 |
-| `textCounts` | frontend/js/settings-wiring.js:1689 |
-| `uploadStagedFiles` | frontend/js/settings-wiring.js:2111 |
-| `wordCount` | frontend/js/settings-wiring.js:1684 |
+| `textCounts` | frontend/js/settings-wiring.js:1558 |
+| `wordCount` | frontend/js/settings-wiring.js:1553 |
 
 ### frontend/js/spaces-find.js (24)
 
@@ -2973,6 +2966,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `removeCapturePicture` | frontend/js/capture-stage.js:104 |
 | `renderCaptureStage` | frontend/js/capture-stage.js:79 |
 | `uploadCapturePictures` | frontend/js/capture-stage.js:128 |
+
+### frontend/js/capture-upload.js (3)
+
+| Name | File:line |
+|---|---|
+| `commitCaptureImages` | frontend/js/capture-upload.js:45 |
+| `handleFileUpload` | frontend/js/capture-upload.js:83 |
+| `uploadStagedFiles` | frontend/js/capture-upload.js:60 |
 
 ### frontend/js/capture.js (6)
 
@@ -9065,6 +9066,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `sharedCaptureText` | frontend/js/shared-intake.js:21 |
 | `takeSharedIntake` | frontend/js/shared-intake.js:32 |
+
+### frontend/js/shortcut-run.js (4)
+
+| Name | File:line |
+|---|---|
+| `resetShortcuts` | frontend/js/shortcut-run.js:113 |
+| `runShortcut` | frontend/js/shortcut-run.js:4 |
+| `setShortcutStatus` | frontend/js/shortcut-run.js:124 |
+| `setShortcutStatusError` | frontend/js/shortcut-run.js:131 |
 
 ### frontend/js/sketch-pad.js (145)
 

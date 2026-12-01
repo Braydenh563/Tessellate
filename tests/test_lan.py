@@ -597,7 +597,7 @@ def test_the_watch_paints_the_icon_and_keeps_going_while_lan_mode_is_off():
 
 
 def test_the_icon_is_reachable_by_key_palette_slot_and_phone_row():
-    wiring = _js("settings-wiring.js")
+    wiring = _js("settings-wiring.js") + _js("shortcut-run.js")
     assert 'lanPanel: { keys: "Alt+L"' in wiring and "lanPanel: () => openLanPanel()," in wiring
     assert 'chord: "lanPanel", act: () => openLanPanel()' in (_js("settings-panes.js") + _js("app-features.js"))
     assert 'key: "lan",' in _js("settings-controls.js").split("const STATUS_SLOTS", 1)[1].split("];", 1)[0]

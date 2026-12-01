@@ -56,7 +56,7 @@ def test_a_spilling_tidy_fits_the_map_on_desktop_and_frames_only_a_narrow_canvas
 def test_resetting_shortcuts_waits_for_the_lazy_list():
     # Review finding: renderShortcutList lives in reveal-targets.js, which the
     # reset button can beat to a ReferenceError.
-    src = _src("settings-wiring.js")
+    src = _src("shortcut-run.js")
     body = src[src.index("function resetShortcuts()") :]
     body = body[: body.index("\n}\n")]
     #: The wait is now the lazy entry point's stand-in (app.js

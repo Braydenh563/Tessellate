@@ -1274,123 +1274,6 @@ function matchesShortcut(event, combo) {
   return combo.length === 1 && key === combo && !event.ctrlKey && !event.metaKey;
 }
 
-function runShortcut(id) {
-  const actions = {
-    //: Handed to editor.js, which owns the menu and knows which surfaces have
-    //: one. It answers false when nothing editable has focus, and then this
-    //: does nothing rather than inserting a slash into whatever is there.
-    editorMenu: () => {
-      editorOpenMenuByShortcut();
-    },
-    palette: () => {
-      if ($("palette-overlay").classList.contains("hidden")) openPalette();
-      else closePalette();
-    },
-    findAnything: () => {
-      const overlay = $("finder-overlay");
-      if (overlay?.classList.contains("hidden")) openFinder();
-      else closeFinder();
-    },
-    search: () => {
-      if (prefs.get("activeTab", null) === "chat") {
-        $("chat-input").focus();
-      } else {
-        switchTab("notes");
-        $("note-search").focus();
-      }
-    },
-    //: On a board, "?" is the board's own sheet (INBOX 566); everywhere else
-    //: the app's.
-    help: () => {
-      if (typeof wbCommandsLive === "function" && wbCommandsLive() && typeof wbOpenHelpSheet === "function") wbOpenHelpSheet();
-      else openShortcuts();
-    },
-    newNote: () => startNewNote(),
-    quickNote: () => openQuickNote(),
-    pasteNote: () => pasteClipboardAsNote(),
-    newDocument: () => {
-      switchTab("documents");
-      createDocument();
-    },
-    todaysNote: () => openTodaysPage(),
-    toggleCompanion: () => {
-      if (typeof nameMarkBuddyToggle === "function") nameMarkBuddyToggle();
-    },
-    recordMeeting: openMeetingRecorder,
-    forceReload: forceReloadApp,
-    toggleTheme,
-    undo: performUndo,
-    redo: performRedo,
-    selectionActions: openSelectionMenuFromKeyboard,
-    // Ctrl+S means "save what I am editing", and which editor that is depends
-    // on the tab. Documents already autosave, so there it is an explicit
-    // checkpoint rather than the only way the text survives.
-    //: `saveWhatIsInFront` rather than this two-line dispatch. It knew about
-    //: Documents and Capture only, so with the Settings modal open Ctrl+S ran
-    //: `saveEntry()` on the note composer behind it, and the settings-aware
-    //: code written for INBOX 74 sat unreachable further down the same keydown
-    //: handler. See that function for the measurement.
-    save: () => saveWhatIsInFront(),
-    // Same "which surface depends on the tab" dispatch as `save` above.
-    // The Documents tab keeps its own, more capable find-and-replace
-    // (the editor's search panel), it can see inside the editor's own text,
-    // which no generic DOM search can. Everywhere else opens the global
-    // one below, scoped to whichever tab-page is currently visible.
-    find: () => {
-      if (prefs.get("activeTab", null) === "documents") toggleDocFindBar(true);
-      else openGlobalFind();
-    },
-    //: Acts on whichever editing surface has focus, which is the only sane
-    //: reading of "write here": the document textarea, or one live-view
-    //: paragraph. `inlineAiOpen` refuses (with a toast) anywhere else rather
-    //: than opening a bar whose submit could not work.
-    inlineAi: () => {
-      const active = document.activeElement;
-      if (typeof inlineAiOpen === "function" && active instanceof HTMLTextAreaElement) {
-        inlineAiOpen(active);
-      }
-    },
-    newChat: () => {
-      switchTab("chat");
-      newChatConversation();
-      $("chat-input")?.focus();
-    },
-    // The one shortcut whose whole value is being reachable in a hurry: a
-    // local model three minutes into the wrong answer is the moment nobody
-    // wants to go looking for a button.
-    stopAI: () => chatController?.abort(),
-    agentMode: () => {
-      switchTab("chat");
-      const toggle = $("tools-toggle");
-      if (!toggle) return;
-      toggle.checked = !toggle.checked;
-      toggle.dispatchEvent(new Event("change", { bubbles: true }));
-    },
-    quickSketch: openSketch,
-    askAgent: toggleAgentPalette,
-    askAtlas: () => askAtlasAbout(""),
-    whiteboard: () => switchTab("whiteboard"),
-    settings: () => openSettingsModal(),
-    attachNote: () => {
-      switchTab("chat");
-      openNotePicker();
-    },
-    lanPanel: () => openLanPanel(),
-    // Same call the status bar's own Back/Forward buttons already make.
-    navigateBack: () => stepTabHistory(-1),
-    navigateForward: () => stepTabHistory(1),
-  };
-  actions[id]?.();
-}
-
-function resetShortcuts() {
-  prefs.remove(SHORTCUT_STORE);
-  shortcuts = loadShortcuts();
-  restampShortcutHints();
-  //: The list is built by reveal-targets.js, a lazy file the Settings button can beat.
-  renderShortcutList();
-  toast("Shortcuts reset to their defaults.");
-}
 
 let capturingShortcut = null; // the id being rebound, or null
 
@@ -1398,20 +1281,6 @@ let capturingShortcut = null; // the id being rebound, or null
 // Keyboard shortcuts. Rendering both from one function is what keeps them
 // from drifting apart; two copies of this logic is how one of them goes stale.
 const SHORTCUT_LIST_IDS = ["shortcut-list", "shortcut-list-settings"];
-const SHORTCUT_STATUS_IDS = ["shortcut-status", "shortcut-status-settings"];
-
-function setShortcutStatus(text) {
-  for (const id of SHORTCUT_STATUS_IDS) {
-    const el = $(id);
-    if (el) el.textContent = text;
-  }
-}
-
-function setShortcutStatusError(isError) {
-  for (const id of SHORTCUT_STATUS_IDS) {
-    $(id)?.classList.toggle("error", isError);
-  }
-}
 
 // While rebinding, this handler runs before everything else and swallows the
 // keypress: otherwise pressing Ctrl+K to rebind it would also open the
@@ -2025,27 +1894,6 @@ document.addEventListener("paste", async (e) => {
   await handleFileUpload(box, files);
 }, true);
 
-//: Files waiting to become attachments on a note that does not exist yet.
-//:
-//: **Why staging rather than uploading immediately.** `/media/upload`, the
-//: only endpoint the composer could reach, accepts nine image types and
-//: `.pdf`, and that allowlist is not paranoia to widen: `/media/{name}`
-//: serves inline from the app's own origin, so an `.html` or `.svg` landing
-//: there is stored XSS, and the AI can write to that folder too. So a
-//: `.docx`, a `.txt` or a code file dropped into the composer got a 415 and
-//: a red toast, while **the same file attached fine to an already-saved
-//: note** through `POST /entries/{id}/files`, whose allowlist covers about
-//: sixty types precisely because attachments are served as downloads.
-//:
-//: The difference was never the file. It was that the composer has no note
-//: id yet. So the file waits here until Save produces one, and then takes
-//: the attachment path it should have taken all along, which also gets it
-//: a real row, a card with a delete button, and a place in the Library.
-//:
-//: Images are deliberately *not* staged: an image in the middle of a
-//: paragraph is content, and it needs to be inline markdown at the point in
-//: the text where it was dropped, not an attachment at the bottom.
-
 //: The one place that knows the staged placeholder's shape, so the renderer
 //: and the rewrite cannot disagree about it (moved from app.js, its only users
 //: are here).
@@ -2053,22 +1901,6 @@ function stagedImageUrl(key) {
   return `${STAGED_URL_PREFIX}${key}`;
 }
 
-//: **Images wait for the note too now.**
-//:
-//: The composer used to `POST /media/upload` the moment a picture was dropped
-//: or pasted, and the comment above explained why that was different from the
-//: files beside it: an image is *content*, it has to land as inline markdown
-//: at the point in the text where it was dropped. That is still true, and it
-//: was never a reason for the file to survive a note nobody saved. Every
-//: abandoned draft with a pasted screenshot left a row in the Library and a
-//: file on disk, which is exactly the leak asked about: "files should only be
-//: staged and not permanently saved while uploaded to a note that hasnt been
-//: saved yet".
-//:
-//: So the markdown goes in immediately, pointing at a `staged:<key>` url the
-//: renderer resolves to the local Blob, and Save swaps every one of those for
-//: the real `/media/...` url the upload returns. The bytes never leave the
-//: browser until there is a note to attach them to.
 //: Swap every `staged:<key>` for the url its upload produced. A pure string
 //: function on purpose: it is the step that decides what gets *saved*, so it
 //: is the step worth being able to test on its own.
@@ -2080,25 +1912,6 @@ function rewriteStagedUrls(content, urlByKey) {
   return out;
 }
 
-//: Upload everything staged in the composer and return `{key: url}`. Throws
-//: on the first failure, which is deliberate: Save must not write a note
-//: whose picture is a dead `staged:` url, and it must not silently drop the
-//: picture either: the same rule `commitStagedImages` follows for chat.
-async function commitCaptureImages() {
-  const urlByKey = {};
-  for (const image of captureStagedImages) {
-    const form = new FormData();
-    form.append("file", image.file);
-    const uploaded = await apiJson("/media/upload", {
-      method: "POST",
-      headers: authHeaders(),
-      body: form,
-    });
-    urlByKey[image.key] = uploaded.url;
-  }
-  return urlByKey;
-}
-
 function clearStagedImages() {
   for (const image of captureStagedImages) {
     //: An object URL is a document-lifetime reference to the bytes; dropping
@@ -2106,132 +1919,6 @@ function clearStagedImages() {
     if (image.objectUrl) URL.revokeObjectURL(image.objectUrl);
   }
   captureStagedImages = [];
-}
-
-async function uploadStagedFiles(entryId) {
-  if (!captureStagedFiles.length) return;
-  const staged = captureStagedFiles;
-  captureStagedFiles = [];
-  renderCaptureFiles();
-  let failures = 0;
-  for (const file of staged) {
-    const form = new FormData();
-    form.append("file", file);
-    // `api.upload` (F5): multipart keeps its own type, and both headers ride.
-    try {
-      await api.upload(`/entries/${entryId}/files`, form);
-    } catch (error) {
-      failures++;
-      toast(`${file.name}: ${error.message}`, true);
-    }
-  }
-  // Only mentioned when it worked; a failure already said so, per file, and
-  // "attached 2 files" under two error toasts would be the app arguing with
-  // itself.
-  if (failures < staged.length) await loadEntries();
-}
-
-async function handleFileUpload(textarea, files) {
-  // The capture composer is the one place that can stage: it is the only
-  // textarea whose content becomes a note with an id a moment later. A
-  // document's own editor writes into a document, which has no attachment
-  // table, so it keeps the inline-markdown path for everything.
-  const canStage = textarea.id === "entry-content";
-  const images = canStage ? files.filter((f) => f.type.startsWith("image/")) : files;
-  const others = canStage ? files.filter((f) => !f.type.startsWith("image/")) : [];
-  if (others.length) {
-    captureStagedFiles.push(...others);
-    renderCaptureFiles();
-    toast(
-      others.length === 1
-        ? `“${others[0].name}” will be attached when you save.`
-        : `${others.length} files will be attached when you save.`
-    );
-  }
-  if (!images.length) return;
-  files = images;
-
-  const cursorPosition = textarea.selectionStart;
-  const selectionEnd = textarea.selectionEnd;
-  const originalText = textarea.value;
-
-  //: **The composer stages instead of uploading**, see `captureStagedImages`.
-  //: Everywhere else (the document editor) still uploads inline, because a
-  //: document has an id from the moment it exists and nothing to wait for.
-  //:
-  //: Written before the "Uploading…" placeholder below rather than after it:
-  //: assigning `textarea.value` moves the selection, so a branch that ran
-  //: afterwards and re-sliced against `selectionEnd` would cut the note in a
-  //: different place than it meant to.
-  if (canStage) {
-    let inserted = "";
-    for (const file of files) {
-      const key = `img-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      captureStagedImages.push({
-        key,
-        file,
-        objectUrl: URL.createObjectURL(file),
-        name: file.name,
-      });
-      inserted += `![${file.name}](${stagedImageUrl(key)})\n`;
-    }
-    textarea.value =
-      originalText.slice(0, cursorPosition) + inserted + originalText.slice(selectionEnd);
-    textarea.dispatchEvent(new Event("input", { bubbles: true }));
-    const at = cursorPosition + inserted.length;
-    textarea.setSelectionRange(at, at);
-    toast(
-      files.length === 1
-        ? `“${files[0].name}” will be saved with the note.`
-        : `${files.length} images will be saved with the note.`,
-    );
-    return;
-  }
-
-  let textToInsert = "";
-  for (const file of files) {
-    textToInsert += `![Uploading ${file.name}…]()\n`;
-  }
-  textarea.value = originalText.substring(0, cursorPosition) + textToInsert + originalText.substring(selectionEnd);
-  textarea.dispatchEvent(new Event('input', { bubbles: true }));
-
-  let added = 0;
-  for (const file of files) {
-    const formData = new FormData();
-    formData.append("file", file);
-    try {
-      const res = await apiJson("/media/upload", {
-        method: "POST",
-        headers: authHeaders(),
-        body: formData
-      });
-      // Image syntax (`![]()`) unconditionally became an <img> at render
-      // time (renderInlineMarkdown): a non-image upload (PDF, docx, audio)
-      // failed to decode as an image and the img.onerror handler then
-      // reported it as "filename deleted", which is actively wrong: the
-      // file uploaded fine and is sitting at res.url. Link syntax for
-      // anything that isn't actually an image.
-      const fileMarkdown = file.type.startsWith("image/")
-        ? `![${res.filename}](${res.url})\n`
-        : `[${res.filename}](${res.url})\n`;
-      textarea.value = textarea.value.replace(`![Uploading ${file.name}…]()\n`, fileMarkdown);
-      textarea.dispatchEvent(new Event('input', { bubbles: true }));
-      added += 1;
-    } catch (err) {
-      // Reported directly (§89 item 2): an upload failure rendered as if it
-      // were the AI's own message: literal error text left sitting in the
-      // note/document content, indistinguishable from something the user
-      // actually typed. A toast is a notification; content is what gets
-      // saved. Removing the placeholder outright (not replacing it with
-      // more text) leaves the composer exactly as if the file were never
-      // dropped/pasted, which is the honest description of what happened.
-      console.error("Upload failed", err);
-      textarea.value = textarea.value.replace(`![Uploading ${file.name}…]()\n`, "");
-      textarea.dispatchEvent(new Event('input', { bubbles: true }));
-      toast(err.message || voiceLine("failed", `upload "${file.name}"`), true);
-    }
-  }
-  if (added) pushTextUndo("Added a file", textarea, originalText, textarea.value);
 }
 
 // ROADMAP.md Tier 2 §16c: a file-picker button for Capture; paste and drop already worked. Same `handleFileUpload`, so all three paths insert alike.
