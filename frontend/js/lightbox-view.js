@@ -1070,7 +1070,7 @@ function openLightbox(items, startIndex = 0, opts = {}) {
   //: Copy has to hand over what is on screen: copying every page while the
   //: panel shows page 4 is the app disagreeing with itself about "this text".
   let lightboxShownText = "";
-  const copyBtn = actionBtn("ph:copy", "Copy the text read from this image", async (b) => {
+  const copyBtn = actionBtn("ph:text-aa", "Copy the text read from this image", async (b) => {
     const value = (lightboxShownText || items[index].text || "").trim();
     if (!value) return;
     await copyToClipboard(value, b);
@@ -1082,7 +1082,7 @@ function openLightbox(items, startIndex = 0, opts = {}) {
     if (img.classList.contains("hidden") || item.kind) return;
     attachmentAction("copy-image", { src: img.currentSrc || img.src, name: item.filename });
   };
-  const copyPictureBtn = actionBtn("ph:image", "Copy image (Ctrl+C)", copyPictureNow, topActions);
+  const copyPictureBtn = actionBtn("ph:copy", "Copy image (Ctrl+C)", copyPictureNow, topActions);
 
   // Save the original file. `download` needs a same-origin href to name the
   // file, which `mediaSrc()` gives us: it is this app's own /media route.

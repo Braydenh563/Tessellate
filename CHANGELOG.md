@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Owner bugs: the lightbox picture button wears the copy glyph (the read-text button moves to text-aa); glass opacity now moves the solid palettes too (71 surfaces, alpha 1 to 0.53 to 0.05, was 0); Appearance sliders only restyle (background rebuilds per 11-step drag 11 to 0; bg intensity rebuilds once on release); glass labels say the direction.
 - Lag (L-ui-modernisation-265): a panel made movable reads its place and padding before it adds its buttons and grip (Settings' first open: panelAdopt 32 to 36ms, 20 to 28 forced, to 9 to 13ms at 4x CPU).
 - Lag (L-ui-modernisation-264): opening Settings no longer measures your face inside the open (settings-controls.js onload 83 to 128ms, 42 to 64 forced, to 12 to 29ms, 0 forced, at 4x CPU); the face draws in the task after a drawn frame. A slow input's log line gives its wait, run and paint times.
 - Lag (owner log 2026-11-30): a companion drop reads its perch panel's scroll area and band (sticky bars included) before its writes, so the release forces one restyle, not four, and no layout (median 353 to 203ms at 4x CPU); a later rig look waits for a drawn frame rather than a bare timer.
