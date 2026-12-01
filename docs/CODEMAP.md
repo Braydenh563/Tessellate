@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9278, frontend ids 2882, CSS sections 549, backend routes 743, backend modules 11775, test files 3331, tests 25014, plan headings 699, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9278, frontend ids 2882, CSS sections 549, backend routes 743, backend modules 11775, test files 3331, tests 25015, plan headings 699, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9278)
 
@@ -30774,7 +30774,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25014)
+## Tests (25015)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -31651,7 +31651,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_context_budget.py | 22 |
 | tests/test_context_cjk_budget.py | 3 |
 | tests/test_context_reason_179.py | 2 |
-| tests/test_continue_where_you_left_off.py | 5 |
+| tests/test_continue_where_you_left_off.py | 6 |
 | tests/test_contraction_family_1582.py | 9 |
 | tests/test_contractions_1590.py | 12 |
 | tests/test_contradiction_subject_245.py | 4 |
