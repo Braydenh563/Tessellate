@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 96 | 109 | 4 | 0 | 0 | 209 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 173 | 54 | 1 | 0 | 357 |
-| general | 0 | 12 | 2 | 0 | 0 | 14 |
-| all | 226 | 294 | 60 | 1 | 0 | 580 |
+| general | 0 | 12 | 1 | 0 | 0 | 13 |
+| all | 226 | 294 | 59 | 1 | 0 | 579 |
 
 ## graph
 
@@ -380,7 +380,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## general
 
-- [ ] **L-general-70** `general` partly, S: Split 2026-12-01 into L-general-93 to 97 (the conversions by file group, about 110 sites in 86 files). Left here: the lint, landed last once the count is 0. Wall-clock bounds in tests: convert each to CPU time, an op count or an event-held fake, keeping every budget; add a lint in tests/test_fixed_clock_lint.py that fails any such difference compared with a number, with no file list. From hub 2026-11-21, #241 CI. Evidence: 63 test files assert perf_counter/time.time/monotonic differences against a number; #241 claim-check hostile4 2.26 s on a 0.05 s read, #242 slow-model timeout
 - [ ] **L-general-79** `general` open, S: Whiteboard: the tool group wraps to a second row at 768 and 960 wide. From wrapzoom-docs THEME=dark VPS=5-9, L-world-class-871, 2026-11-30. Evidence: #wb-tool-group flex-wrap wrap: 7 .wb-tool-section, the last 2 on a second row (768x1024 w745 h92 tops 868/916; 960x540@2 w704 h75), 34 states. Either one row (drop words, as the diagram dock does) or a stated two-row design in the sweep's intended list.
 - [ ] **L-general-80** `general` open, S: Board menus: a submenu row's focus ring is cut 0.2px at the right. From wrapzoom-docs THEME=dark VPS=5-9, L-world-class-871, 2026-11-30. Evidence: #wb-insert-menu, #wb-edit-menu, #wb-board-menu .action-menu.submenu.wb-board-menu (overflow clip/auto) clips the 4px ring of its .wb-menu-item rows (room left 0, right -0.2), 768x1024, 38 states (Diagram, Paste in other ways, Workshop, Share and save).
 - [ ] **L-general-81** `general` open, S: Diagram: the Ask form's send button ring is cut 0.4px at the top by the framed pane. From wrapzoom-docs THEME=dark VPS=5-9, L-world-class-871, 2026-11-30. Evidence: #doc-preview form.dgm-ai-form > button.icon-only.accent, clipped by .dgm-listcol > .dgm-pane.dgm-framed (overflow hidden), ring 4px, room top 0.4, 768x1024, 6 states.

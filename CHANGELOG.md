@@ -6,6 +6,8 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+
+- Tests: a lint fails any test that compares a wall or CPU clock difference with a number, with no file list (L-general-70).
 - Tests: thirty-one composer and guide-sum linear-time tests no longer assert a wall-clock bound; they read per-thread CPU time through `tests._clock.cpu_now` (process CPU for the streamed one), every budget kept (L-general-93).
 - Tests: eighteen filing, reminder, search and import tests no longer assert a wall-clock bound; they count CPU time (`cpu_time`), hold an event, or move a fake clock, with every budget kept (L-general-97).
 - Tests: sixteen model, provider, job, harness and LAN timing tests no longer assert a wall-clock bound; each asserts an outcome (a held fake still held, a connection or call count, a barrier) or uses per-thread CPU time or a lower-bound wall time (L-general-95).
