@@ -6,6 +6,8 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+
+- Diagram menus (Start from, Shape, Kind, Direction, Every block) open 5px from their opener, not 15px, and Start from and Shape line up with its left edge (L-general-85).
 - Other devices: the LAN listener's lines (gate open or shut with its reason, a connection closed before its first byte, a failed TLS handshake) now reach the terminal and the launcher's log; before, only the in-app log viewer saw them (L-general-92).
 - Learned from you: the filing accuracy read takes the refiled note ids alone instead of loading every correction row (3,000 corrections: 33 to 9 ms, 20 garbage collections a call to 3), so a full collection no longer lands inside it on a busy test worker (2.7 s on CI).
 - The corner companion's arms move smoothly when they swing fast: its rig keeps drawing at 30 a second at rest but draws every frame while a shoulder turns faster than 120 degrees a second (atlas669-clicks largest arm turn a frame 6.7 to 4.5 degrees; L-general-89).

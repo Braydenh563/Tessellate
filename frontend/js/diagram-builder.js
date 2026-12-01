@@ -195,7 +195,7 @@
       select(S, key);
       const r = button.getBoundingClientRect();
       const items = shapeItems(S, key);
-      openMenuAtPoint(items.map((item) => ({ label: SHAPE_LABEL[item.shape], run: item.run })), `Shape of ${text}`, r.left, r.bottom, button);
+      openMenuAtPoint(items.map((item) => ({ label: SHAPE_LABEL[item.shape], run: item.run })), `Shape of ${text}`, r.left, r.bottom, button, "start");
       //: Plain rows, each swapped for the drawn one.
       const menu = document.querySelector(".action-menu:not(.hidden):not(.submenu)");
       menu?.querySelectorAll(":scope > .menu-item").forEach((row, i) => row.replaceWith(shapeRow(items[i])));
@@ -519,7 +519,7 @@
   async function suggestMenu(S, button) {
     if (!(await ensureModule("diagramSuggest"))) return say(S, "The suggestions did not load.");
     const r = button.getBoundingClientRect();
-    openMenuAtPoint(diagramModel.suggest.items(S, helpers), "Suggest a diagram", r.left, r.bottom, button);
+    openMenuAtPoint(diagramModel.suggest.items(S, helpers), "Suggest a diagram", r.left, r.bottom, button, "start");
   }
 
   // --- building the pane ----------------------------------------------------------

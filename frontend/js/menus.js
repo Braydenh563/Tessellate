@@ -678,6 +678,15 @@ function menuClippingAncestor(el) {
   return null;
 }
 
+//: Where an escaped menu's left edge goes: right-aligned under its opener, the
+//: app's way, unless the opener asked to start at its own left edge
+//: (`openMenuAtPoint`'s `align: "start"`, for a point that is a button's left
+//: edge). Right-aligned there the menu hung 196px to the left of its button
+//: (L-general-85, measured: menu 928-1128 under an opener at 1124-1227).
+function menuLeftFor(opener, anchor, box) {
+  return opener.dataset.menuAlign === "start" ? anchor.left : anchor.right - box.width;
+}
+
 //: The placement `wireEscapedActionMenu` has always used, factored out so the
 //: automatic path and the hand-wired one cannot drift into placing the same
 //: menu differently. Right-aligned to the opener, flipped above when the whole
@@ -732,7 +741,7 @@ function placeEscapedMenu(menu, opener) {
     menu._fitCap = true;
   }
   const box = menu.getBoundingClientRect();
-  let left = anchor.right - box.width;
+  let left = menuLeftFor(opener, anchor, box);
   let top = anchor.bottom + 4;
   if (left < margin) left = margin;
   if (left + box.width > window.innerWidth - margin) {
@@ -1015,7 +1024,7 @@ function wireEscapedActionMenu(wrap) {
       menu.style.minWidth = `${Math.min(anchor.width, innerWidth - 2 * margin)}px`;
     }
     const box = menu.getBoundingClientRect();
-    let left = anchor.right - box.width;
+    let left = menuLeftFor(opener, anchor, box);
     let top = anchor.bottom + 4;
     if (left < margin) left = margin;
     if (left + box.width > window.innerWidth - margin) {

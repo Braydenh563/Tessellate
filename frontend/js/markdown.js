@@ -995,7 +995,7 @@ function linkCard(url, text) {
 //: ratchet that keeps the next one from being hand-built.
 let pointerMenuHost = null;
 
-function openMenuAtPoint(items, ariaLabel, x, y, returnFocus = null) {
+function openMenuAtPoint(items, ariaLabel, x, y, returnFocus = null, align = "end") {
   closeActionMenus();
   if (!pointerMenuHost) {
     pointerMenuHost = document.createElement("div");
@@ -1012,6 +1012,7 @@ function openMenuAtPoint(items, ariaLabel, x, y, returnFocus = null) {
   const wrap = kebabMenu(items, ariaLabel);
   const opener = wrap.querySelector("[aria-haspopup]");
   opener.classList.add("pointer-menu-anchor");
+  if (align === "start") opener.dataset.menuAlign = "start";
   if (returnFocus) opener._returnFocusTo = returnFocus;
   //: Not `hidden` and not `display: none`: `openActionMenu` measures the
   //: opener to decide whether to flip or to escape its container, and an
