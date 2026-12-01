@@ -12,6 +12,7 @@ tests on it."""
 from __future__ import annotations
 
 import sys
+import time
 from collections.abc import Callable
 from datetime import datetime, timezone
 
@@ -151,3 +152,9 @@ def unpin_late_imports() -> None:
         module = sys.modules.get(name)
         if module is not None and getattr(getattr(module, attr, None), "pinned", False) is True:
             setattr(module, attr, reals[attr])
+
+
+def cpu_seconds() -> float:
+    """This process's CPU time: a speed bound on it counts work done, so a
+    loaded machine that merely waits cannot fail a linear-time test."""
+    return time.process_time()
