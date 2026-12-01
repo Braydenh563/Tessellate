@@ -1875,6 +1875,7 @@ input.md-task-inline:disabled,
    below still lands. Never shorter than the chip itself. */
 .chip-interactive::after,
 .entry-more::after,
+.entry-links-more::after,
 #entry-list .menu-wrap > button::after {
   content: "";
   position: absolute;

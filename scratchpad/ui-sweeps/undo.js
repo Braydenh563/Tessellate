@@ -127,7 +127,9 @@ async function inventory(page, rootSel) {
 async function press(page, ctl, rootSel) {
   if (ctl.via === 'direct') {
     const ok = await page.evaluate(({ label, rootSel }) => {
-      const vis = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
+      // The same test as inventory(): a hidden capture-bar twin has a box but
+      // is visibility:hidden, and pressing it timed out as "not visible".
+      const vis = (e) => { const b = e.getBoundingClientRect(); const s = getComputedStyle(e); return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
       for (const r of [...document.querySelectorAll(rootSel)].filter(vis)) {
         for (const e of r.querySelectorAll('button, [role="button"], input[type="checkbox"], [role="switch"]')) {
           const l = (e.getAttribute('aria-label') || e.title || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60);
@@ -138,17 +140,38 @@ async function press(page, ctl, rootSel) {
     }, { label: ctl.label, rootSel });
     if (!ok) return false;
     // A form's required text, so Add and Save have something to add and save.
-    await page.evaluate(() => {
+    await page.evaluate(async () => {
       const el = document.querySelector('[data-probe="1"]');
-      const scope = el.closest('form, .card, section, .row, .dock') || el.parentElement;
-      for (const i of scope.querySelectorAll('input[type="text"], input:not([type]), textarea')) {
+      // The card is built the first time it opens, so it is looked up again after the fill.
+      const before = document.getElementById('capture-card');
+      const cardWasOpen = Boolean(before && !before.hidden);
+      // Its own form, card, row or dock only: `section` took the whole notes
+      // page (7 to 12 fields), so the capture box grew over its own buttons
+      // and the open note was rewritten (L-general-83).
+      const scope = el.closest('form, .card, .row, .dock');
+      const filled = [];
+      const put = (i, v) => { i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); };
+      for (const i of scope ? scope.querySelectorAll('input[type="text"], input:not([type]), textarea') : []) {
         const b = i.getBoundingClientRect();
-        if (b.width > 0 && !i.value && !i.readOnly && !/search|find|filter/i.test(i.id + i.placeholder + (i.getAttribute('aria-label') || ''))) {
-          i.value = 'Probe text'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true }));
-        }
+        if (b.width > 0 && !i.value && !i.readOnly && !/search|find|filter/i.test(i.id + i.placeholder + (i.getAttribute('aria-label') || ''))) { put(i, 'Probe text'); filled.push(i); }
       }
+      // Text in the capture bar's box opens the capture card, which by design
+      // hides the bar's own buttons (Start a to-do list, Add pictures: each
+      // starts a fresh note and needs no text) and lies over the list's top
+      // rows. A fill that opened it is taken back and the card closed, as a
+      // person would; measured at failure, the card was open over all three.
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const card = document.getElementById('capture-card');
+      if (filled.length && card && !card.hidden && !cardWasOpen) {
+        for (const i of filled) put(i, '');
+        card.querySelector('[data-cc="close"]')?.click();
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      }
+      // Centred, so the sticky capture bar at the top of the notes page is not
+      // over it (Playwright scrolls only to the nearest edge, under the bar).
+      el.scrollIntoView({ block: 'center', inline: 'nearest' });
     });
-    const done = await page.click('[data-probe="1"]', { timeout: 4000 }).then(() => (ok === 'stateful' ? 'stateful' : true)).catch(async (e) => { if (process.env.DEBUG) console.log('   over it:', await page.evaluate(() => [...document.querySelectorAll('.confirm-overlay:not(.hidden)')].map((d) => d.textContent.trim().replace(/\s+/g, ' ').slice(0, 120)).join(' | ')).catch(() => '')); if (process.env.DEBUG) console.log('   click failed:', e.message.split('\n')[0].slice(0, 90), (e.message.match(/intercepts pointer events/) ? (e.message.split('\n').filter((l) => /intercepts pointer events/.test(l)).pop() || '') : '').slice(0, 160)); return false; });
+    const done = await page.click('[data-probe="1"]', { timeout: 4000 }).then(() => (ok === 'stateful' ? 'stateful' : true)).catch(async (e) => { if (process.env.DEBUG) console.log('   over it:', await page.evaluate(() => [...document.querySelectorAll('.confirm-overlay:not(.hidden)')].map((d) => d.textContent.trim().replace(/\s+/g, ' ').slice(0, 120)).join(' | ')).catch(() => '')); if (process.env.DEBUG) console.log('   click failed:', e.message.replace(/\s+/g, ' ').slice(0, 900)); if (process.env.DEBUG) console.log('   state:', JSON.stringify(await page.evaluate(() => { const el = document.querySelector('[data-probe="1"]'); const b = el && el.getBoundingClientRect(); const anc = []; for (let p = el; p && p !== document.body; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility !== 'visible' || p.hidden) anc.push((p.id || p.className) + ':' + c.display + '/' + c.visibility); } const at = b && document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return { b: b && [b.x, b.y, b.width, b.height].map(Math.round), anc, at: at && (at.id || at.className), card: !document.getElementById('capture-card')?.hidden, hostOpen: document.querySelector('.is-open')?.id || null }; }).catch((x) => String(x)))); return false; });
     await page.evaluate(() => document.querySelectorAll('[data-probe]').forEach((e) => e.removeAttribute('data-probe')));
     return done;
   }
@@ -248,11 +271,27 @@ async function probe(page, surface, ctl, storage) {
   // to this note?" when the surface opens again; left up, it took the next
   // click (7 of 36 note editor probes read as unfound).
   await page.click('.confirm-overlay:not(.hidden) button:text-is("Discard")', { timeout: 600 }).then(() => page.waitForTimeout(300)).catch(() => {});
+  // A capture card a probe left open (Start a new note opens it) stays open
+  // across probes: it hides the capture bar's buttons, by design, and its text
+  // box lies over the list's top rows. Each probe starts with it closed, as a
+  // person would close it (its own close button; the draft is kept).
+  await page.click('[data-cc="close"]:visible', { timeout: 600 }).then(() => page.waitForTimeout(250)).catch(() => {});
   CURRENT = surface;
   await clearStacks(page);
   const s0 = await snapshot(page, storage);
   const saved = await L.saveLocal(page);
-  const pressed = await press(page, ctl, surface.root);
+  let pressed = await press(page, ctl, surface.root);
+  // The last probe can leave its target gone (the edited row has no Edit
+  // button, the toolbar closed): the page is loaded afresh, the surface opened
+  // again, and the target looked for once more (L-general-83).
+  if (!pressed) {
+    await L.reboot(page, saved);
+    await L.closeOverlays(page);
+    await surface.open(page);
+    await page.click('.confirm-overlay:not(.hidden) button:text-is("Discard")', { timeout: 600 }).then(() => page.waitForTimeout(300)).catch(() => {});
+    await clearStacks(page);
+    pressed = await press(page, ctl, surface.root);
+  }
   if (!pressed) { await L.reboot(page, saved); return { label: ctl.label, status: 'unfound' }; }
   const dlg = await answerDialogs(page);
   await page.waitForTimeout(WAIT);
@@ -315,6 +354,10 @@ async function touchSetting(page, key) {
 (async () => {
   const { browser, page } = await L.boot();
   await L.ensureSeed(page);
+  // The page read its lists before the seed went in by the API: on a fresh data
+  // dir the notes list was empty, the note editor never opened and only 20
+  // controls were seen (L-general-83). Loaded again, it shows what was seeded.
+  await L.reboot(page, await L.saveLocal(page));
   const total = { actions: 0, undoable: 0, redoable: 0, exposed: 0 };
   const rows = [];
   for (const surface of [...L.SURFACES, ...EXTRA]) {
@@ -383,6 +426,7 @@ async function touchSetting(page, key) {
     console.log(`${surface.name}: actions ${acts.length}, undoable ${undo.length}, redoable ${redo.length} (probed ${results.length}, no change ${results.filter((r) => r.status === 'nochange').length}, unfound/error ${results.filter((r) => r.status && r.status !== 'nochange').length}, skipped ${skipped}${ctls.length > LIMIT ? ', capped at ' + LIMIT : ''})`);
     for (const r of acts.filter((r) => !r.undone)) console.log(`  NOT UNDONE: ${r.label}  [moved ${r.moved || 'settings'}; stack app ${r.app} board ${r.board}, bar ${r.bar}, toast ${r.toastUndo}]`);
     for (const r of acts.filter((r) => r.undone && !r.redone)) console.log(`  NO REDO: ${r.label}`);
+    for (const r of results.filter((r) => r.status && r.status !== 'nochange')) console.log(`  UNFOUND: ${r.label} (${r.status})`);
     rows.push({ surface: surface.name, acts: acts.length, undo: undo.length });
   }
   console.log(`TOTAL: actions ${total.actions}, undoable ${total.undoable}, redoable ${total.redoable}, controls exposed ${total.exposed} (${process.env.THEME || 'light'})`);

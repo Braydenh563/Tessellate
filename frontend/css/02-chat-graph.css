@@ -667,7 +667,7 @@ details.tool-chip[open] > .tool-chip-body {
   top: 0.75rem;
   width: var(--rail-node);
   height: var(--rail-node);
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--card);
   border: 2px solid var(--accent);
   box-sizing: border-box;
@@ -3129,7 +3129,7 @@ mark.lightbox-hit {
      a transcription below made a column half again as tall as the screen. */
   max-height: 68vh;
   border-radius: var(--radius-lg);
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-lg);
   cursor: default;
   /* **Top-left, and it has to be**, reported directly: "when I zoom in on
      the images or documents in the lightbox, I can't scroll left or up,
