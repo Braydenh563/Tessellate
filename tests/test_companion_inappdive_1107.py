@@ -35,7 +35,8 @@ def test_a_bar_or_hang_that_changes_tab_looks_again_for_a_clear_perch() -> None:
     changed = av[av.index("function nameMarkBuddyTabChanged") :]
     changed = changed[: changed.index("\n}\n")]
     bar = changed[changed.index('(nmb.perch === "bar" || nmb.perch === "hang")') :]
-    assert "setTimeout(queueNameMarkBuddyCheck, 900)" in bar[: bar.index("return;")]
+    #: The kept-spot shortcut (L-general-76) returns first; the look-again timer is on the path after it.
+    assert "setTimeout(queueNameMarkBuddyCheck, 900)" in bar[: bar.index("ensureModule")]
 
 
 JS = ROOT / "frontend" / "js"
