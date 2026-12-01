@@ -2101,6 +2101,9 @@ const wbMapDragLayer = {
     //: 29ms of every step of a 500-topic branch (mapperf drag median 12 to 72ms).
     for (const rigid of origin.rigidEdges || []) if (inside(rigid.edge)) innerEdges.set(rigid.edge.el, rigid.edge);
     origin.rigidEdges = (origin.rigidEdges || []).filter((rigid) => !inside(rigid.edge));
+    //: So is a rigid link inside: the layer translates its group, and `holdLinks` draws it after the drop.
+    //: Left rigid too, the drop's save rewrote all 300 paths in the drop frame (mapperf 25.2 to 57.8ms).
+    origin.rigidLinks = (origin.rigidLinks || []).filter((rigid) => !innerLinks.has(rigid.pair.sketch.id));
     const innerWraps = new Set([...innerEdges.values()].map((edge) => edge.el.parentNode).filter(Boolean));
     const wraps = stay ? [...edgeGroup.children].filter((wrap) => !innerWraps.has(wrap)) : [...innerWraps];
     for (const wrap of wraps) edges.appendChild(wrap);

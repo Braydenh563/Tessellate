@@ -340,6 +340,21 @@ def test_a_branch_layer_carries_the_lines_the_capture_made_rigid() -> None:
     assert opened.index("innerEdges.set(rigid.edge.el") < opened.index("const innerWraps"), "the rigid lines join after the wraps are moved"
 
 
+
+def test_a_branch_layer_takes_the_links_the_capture_made_rigid() -> None:
+    """A rigid link inside a lifted branch is the layer's: it rides the layer's translate and its drop redraw waits for idle.
+
+    Left in `origin.rigidLinks` as well, the drop's save compiled and rewrote all 300 paths of a 500-topic
+    branch in the drop frame (`wbSaveBulkMove`, `wbTransformPathD.translator.write`): mapperf CI 2026-12-01,
+    25.2ms without the links and 57.8 with, the drop the worst frame of each.
+    """
+    layer = frontend_text("whiteboard-map.js")
+    opened = layer[layer.index("const wbMapDragLayer = {") :]
+    opened = opened[: opened.index("\n  move(layer, dx, dy) {")]
+    taken = "origin.rigidLinks = (origin.rigidLinks || []).filter((rigid) => !innerLinks.has(rigid.pair.sketch.id));"
+    assert taken in opened, "the drop's save rewrites the links the layer carries"
+    assert opened.index("const innerLinks = new Map();") < opened.index(taken) < opened.index("el, edges, home, innerEdges:")
+
 def test_a_rigid_line_is_compiled_on_its_first_move_not_at_the_pick_up() -> None:
     """The capture only tests a rigid line's text; the translator runs on its first move, so a layer that takes it pays nothing."""
     stacking = frontend_text("whiteboard-stacking.js")
