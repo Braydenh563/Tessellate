@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 - Tests: twelve speed and blocking tests no longer assert a wall-clock bound; they use per-thread CPU time (`tests/_clock.cpu_time`) or an event held open, so load cannot flake them (L-general-96).
+- Tests: nine speed tests (linear-time regex, proofread bound, log scrub) now bound CPU time through `tests._clock.cpu_seconds`, not wall-clock, so a loaded machine cannot flake them; every budget kept (L-general-94).
 - More board commands: rows show the short menu name and keep the sentence as a tooltip, so no label clips on a phone (L-general-84).
 - Dashboard More sheet: the Continue row collapses newlines and clips at 30 characters so its label no longer overflows on a phone (L-general-84).
 

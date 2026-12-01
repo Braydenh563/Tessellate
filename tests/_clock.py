@@ -193,3 +193,9 @@ def cpu_time() -> Iterator[Cpu]:
         yield cpu
     finally:
         cpu.took = time.thread_time() - started
+
+
+def cpu_seconds() -> float:
+    """This process's CPU time: a speed bound on it counts work done, so a
+    loaded machine that merely waits cannot fail a linear-time test."""
+    return time.process_time()
