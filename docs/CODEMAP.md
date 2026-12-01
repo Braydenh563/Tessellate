@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9276, frontend ids 2882, CSS sections 549, backend routes 743, backend modules 11775, test files 3327, tests 25007, plan headings 699, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9276, frontend ids 2882, CSS sections 549, backend routes 743, backend modules 11775, test files 3327, tests 25006, plan headings 699, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9276)
 
@@ -30772,7 +30772,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25007)
+## Tests (25006)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32928,7 +32928,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_ocr_pdf_regions.py | 6 |
 | tests/test_ocr_phone_page_geometry.py | 1 |
 | tests/test_ocr_prep_1568.py | 26 |
-| tests/test_ocr_rapidocr.py | 11 |
+| tests/test_ocr_rapidocr.py | 10 |
 | tests/test_ocr_rapidocr_prep.py | 5 |
 | tests/test_ocr_reader_page_css.py | 1 |
 | tests/test_ocr_reader_split.py | 4 |

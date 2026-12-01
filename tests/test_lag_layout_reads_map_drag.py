@@ -291,5 +291,5 @@ def test_the_zoom_number_does_not_resize_its_dock() -> None:
     """
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     rule = css.split(".whiteboard-floating-panel .wb-zoom-level .value-field-input {", 1)[1].split("}", 1)[0]
-    assert "min-width: 5ch;" in rule
+    assert "min-inline-size: 5ch;" in rule
     assert "wbPanelMetricsRoot.style.setProperty(`--wb-w-${name}`" in WB

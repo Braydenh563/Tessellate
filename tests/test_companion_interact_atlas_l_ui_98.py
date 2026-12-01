@@ -45,5 +45,5 @@ def test_the_sweep_excuses_only_a_micro_look_away_from_the_pointer():
 
 def test_the_sweep_tosses_with_its_own_times_once_the_throw_has_loaded():
     """Source text: the toss waits for the lazy throw file and sends its moves and let-go with CDP timestamps 12ms apart."""
-    assert "await page.evaluate(() => ensureModule('companionThrow'));" in SWEEP
-    assert "timestamp: t0 + i * 0.012" in SWEEP and "timestamp: t0 + 0.076" in SWEEP
+    assert "await ensureModule('companionThrow');" in SWEEP  # inside the evaluate that seeds the toss
+    assert "timestamp: t0 + i * 0.012" in SWEEP and "await send('mouseReleased', f[0] + 180, f[1] - 36, 7);" in SWEEP  # the let-go is the 7th step on the same clock

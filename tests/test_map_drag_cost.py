@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 #: whiteboard-map.js verbatim on 2026-09-24, and the renderer and the
 #: gestures that call into it stayed in whiteboard.js.
 WB = "\n".join(
-    frontend_text(n) for n in ("whiteboard.js", "whiteboard-map.js")
+    frontend_text(n) for n in ("whiteboard.js", "whiteboard-map.js", "whiteboard-pointer.js")
 )
 
 
@@ -292,9 +292,9 @@ def test_the_edge_pan_reads_the_canvas_box_from_the_gesture_cache() -> None:
     out the whole board again each frame: 1,569ms of a 25-move linked branch
     drag at 200 topics (L-ui-modernisation-61). The pointer is down for as long
     as it runs, which is exactly when the cached box cannot be stale."""
-    match = re.search(r"^  function wbEdgePanTick\(\) \{\n(.*?)^  \}\n", WB, re.MULTILINE | re.DOTALL)
+    match = re.search(r"^( *)function wbEdgePanTick\(\) \{\n(.*?)^\1\}\n", WB, re.MULTILINE | re.DOTALL)  # top level in whiteboard-pointer.js
     assert match, "wbEdgePanTick is gone; this lint is about its body"
-    tick = "\n".join(line for line in match.group(1).splitlines() if not line.lstrip().startswith("//"))
+    tick = "\n".join(line for line in match.group(2).splitlines() if not line.lstrip().startswith("//"))
     assert "wbCanvasOriginRect()" in tick
     assert "containerEl.getBoundingClientRect()" not in tick
 
