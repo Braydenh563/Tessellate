@@ -908,8 +908,8 @@ def test_run_streaming_times_out_on_a_child_that_goes_quiet_without_exiting():
     """The actual bug: a child producing no output but still alive used to
     block here forever, because the old deadline check only ran *between*
     lines read from a blocking iterator. Must raise within roughly
-    `timeout`, not hang. The raise is the proof (L-general-70): a run that waited
-    for the child would end with it, 60 s on, and raise nothing."""
+    `timeout`, not hang."""
+    # The child asks for 60 s and would exit 0: raising at all is the deadline cutting it.
     with pytest.raises(searxng_manager.SearxngError, match="took longer than"):
         searxng_manager._run_streaming(
             [sys.executable, "-c", "import time; time.sleep(60)"],

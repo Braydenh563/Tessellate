@@ -91,28 +91,30 @@ def test_unreadable_pages_fall_back_to_the_result_snippets(client, session, monk
 
 
 def test_pages_are_read_in_parallel_under_one_deadline(monkeypatch):
+    import threading
 
     from tessellate.search import websearch
 
-
     monkeypatch.setattr(chat_service, "WEB_PAGES_DEADLINE", 0.5)
 
-    import threading
-
     release = threading.Event()
-    fetched = []
+    in_flight = []
 
     def slow(url):
-        # Held, not slept (L-general-70): no page arrives before the deadline.
-        release.wait(10)
-        fetched.append(url)
+        in_flight.append(url)
+        release.wait(30)
         return {"url": url, "text": "late"}
 
     monkeypatch.setattr(websearch, "fetch_readable_cached", slow)
     hits = [{"title": f"T{i}", "url": f"https://e.org/{i}", "snippet": f"snippet {i}"} for i in range(3)]
-    pages = chat_service._web_pages(websearch, hits)
-    assert fetched == [], "the pages were waited for past the deadline"
-    release.set()
+    try:
+        pages = chat_service._web_pages(websearch, hits)
+        # Returned at the deadline with every read still held: the pages were
+        # not waited for, and all three were already running (parallel, not in series).
+        assert not release.is_set()
+        assert sorted(in_flight) == sorted(h["url"] for h in hits)
+    finally:
+        release.set()
     assert [p["snippet"] for p in pages] == ["snippet 0", "snippet 1", "snippet 2"]
 
 

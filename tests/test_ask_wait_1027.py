@@ -21,8 +21,8 @@ from tessellate.ai.openai_client import OpenAICompatClient
 from tessellate.core import deps
 from tessellate.entry import manager
 
-#: Counted, not timed (L-general-70): the claim is one probe, so the tests count the
-#: connections that reached the silent runner; each probe's wait is its own 1 s budget.
+#: The claim is "one probe, remembered": it is counted in connections the silent
+#: server accepted (`len(held) == 1`), not in seconds a loaded box can stretch.
 
 
 @pytest.fixture()
@@ -94,5 +94,7 @@ def test_the_answer_does_not_wait_on_a_silent_runner(app_state, silent_server):
                     seen.append(json.loads(line)["type"])
         assert "answer" in seen
 
-    ask(), ask()
-    assert len(held) == 1  # one probe for both answers, not one each
+    ask()
+    ask()
+    # One probe for both turns: the second never reached the silent runner.
+    assert len(held) == 1

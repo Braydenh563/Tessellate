@@ -37,6 +37,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Tab CPU budget: the runner's trace snapshot added a 60 to 70 ms task to each repeat visit at 2.5x throttle (library 54 to 61 ms with it, 34 without); the spec reads with the trace off, as the map budgets do. No cap moved.
 ## [Unreleased]
 - A note you just opened ranks above one written in the same second: its opened time now carries the UTC offset like every other time, so the browser no longer reads it as local time
+
+- Tests: a lint fails any test that compares a wall or CPU clock difference with a number, with no file list (L-general-70).
+- Tests: thirty-one composer and guide-sum linear-time tests no longer assert a wall-clock bound; they read per-thread CPU time through `tests._clock.cpu_now` (process CPU for the streamed one), every budget kept (L-general-99).
+- Tests: eighteen filing, reminder, search and import tests no longer assert a wall-clock bound; they count CPU time (`cpu_time`), hold an event, or move a fake clock, with every budget kept (L-general-97).
+- Tests: sixteen model, provider, job, harness and LAN timing tests no longer assert a wall-clock bound; each asserts an outcome (a held fake still held, a connection or call count, a barrier) or uses per-thread CPU time or a lower-bound wall time (L-general-95).
+- Tests: twelve speed and blocking tests no longer assert a wall-clock bound; they use per-thread CPU time (`tests/_clock.cpu_time`) or an event held open, so load cannot flake them (L-general-96).
+- Tests: nine speed tests (linear-time regex, proofread bound, log scrub) now bound CPU time through `tests._clock.cpu_seconds`, not wall-clock, so a loaded machine cannot flake them; every budget kept (L-general-100).
 - Five layer tokens (`--layer-raised` 5, `-panel` 45, `-popover` 60, `-modal` 1000, `-menu` 1020) replace 31 literal z-index values with the same numbers; six single-alias tokens (`--surface-1`, five atlas colours) folded into what they named; z-index literals 115 to 84, tokens 417 to 416, budgets lowered (L-ui-modernisation-27)
 - Six single-alias tokens (`--surface-1`, five atlas colours) folded into what they named, on the base's layer scale (which replaced this PR's five layer tokens): tokens 417 to 411, budget lowered (L-ui-modernisation-27)
 - Other devices: the LAN listener's lines (gate open or shut with its reason, a connection closed before its first byte, a failed TLS handshake) now reach the terminal and the launcher's log; before, only the in-app log viewer saw them (L-general-93).
