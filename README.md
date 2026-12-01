@@ -564,7 +564,7 @@ are faster. These were measured on the same notebook in one run, at machine load
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | How the pieces fit, and where to change any given thing |
 | [DESIGN](docs/DESIGN.md) | The design system every screen is written against |
 | [RELEASING](docs/RELEASING.md) | How a version is cut and published |
-| [ROADMAP](docs/ROADMAP.md) | What is open, and in what order |
+| [ROADMAP](docs/ROADMAP.md) | The direction, the policies and the index of plans (open work is in LEDGER and the plans) |
 | [CHANGELOG](CHANGELOG.md) | What changed, release by release |
 | [SECURITY](SECURITY.md) | How to report a vulnerability |
 

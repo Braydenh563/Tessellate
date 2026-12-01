@@ -947,7 +947,7 @@ def test_k31_the_map_line_style_picker_and_end_grips_are_wired():
     assert '<select id="wb-map-link-style"' in html
     assert "return wbMapSetTheme({ edge_style:" in js
     assert "await wbMapSetNodeStyle(child, { [field]: side });" in js
-    assert "if (style === \"elbow\") return wbMapElbowD(wbMapElbowPoints(a, w));" in js
+    assert "if (style === \"elbow\") return wbMapElbow.pathD(wbMapElbow.cornerPoints(a, w));" in js
 
 
 def test_a_lines_thickness_and_arrowhead_are_kept_per_branch(client):

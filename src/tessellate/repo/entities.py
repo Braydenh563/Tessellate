@@ -87,3 +87,34 @@ def mention_names(session: Session) -> list[tuple[str, int]]:
             select(Entity.name, EntityMention.entry_id).join(Entity, Entity.id == EntityMention.entity_id)
         )
     ]
+
+
+def newest_notes_naming(
+    session: Session, entity_ids: list[int], workspace_id: str, skip: int | None, limit: int
+) -> list[tuple[Entry, list[int]]]:
+    """The newest visible notes in `workspace_id` that name any of
+    `entity_ids`, newest edit first, each with which of them it names, for a
+    reminder's brief (L-general-11). Entities are notebook-wide, so the space
+    is the reminder's own, never the view's: the all view would otherwise
+    bring another space's notes. `skip` is the note the reminder is about."""
+    if not entity_ids:
+        return []
+    named = select(EntityMention.entry_id).where(EntityMention.entity_id.in_(entity_ids))
+    query = select(Entry).where(
+        Entry.id.in_(named),
+        Entry.workspace_id == workspace_id,
+        Entry.is_deleted.is_(False),
+        Entry.is_private.is_(False),
+    )
+    if skip is not None:
+        query = query.where(Entry.id != skip)
+    notes = list(session.scalars(query.order_by(Entry.updated_at.desc(), Entry.id.desc()).limit(limit)))
+    pairs = session.execute(
+        select(EntityMention.entry_id, EntityMention.entity_id).where(
+            EntityMention.entry_id.in_([n.id for n in notes]), EntityMention.entity_id.in_(entity_ids)
+        )
+    )
+    names: dict[int, list[int]] = {}
+    for entry_id, entity_id in pairs:
+        names.setdefault(entry_id, []).append(entity_id)
+    return [(note, names.get(note.id, [])) for note in notes]

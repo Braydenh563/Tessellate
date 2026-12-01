@@ -109,11 +109,15 @@ labels engine `sherpa-onnx` (Apache-2.0, on ONNX Runtime, MIT), read by
   under the project's licence. Its original vocabulary is kept in
   `tests/fixtures/taxonomy/original_taxonomy.json`, and its tests in
   `tests/test_taxonomy_pack.py` (WORLD_CLASS_PLAN 23, decision 1).
-- `ai/question_noise.py`'s misspelling table (the block added 2026-10-10)
-  appears to be drawn from Wikipedia's "Lists of common misspellings", which
-  is CC BY-SA 4.0. Its origin is not recorded in the commit that added it;
-  until it is confirmed or replaced, it is credited here as that list.
-  https://en.wikipedia.org/wiki/Wikipedia:Lists_of_common_misspellings
+- `data/noise_misspellings_wikipedia.json` (4,048 misspellings and their
+  corrections, read by `ai/question_noise.py`) is from Wikipedia's "Lists of
+  common misspellings", by its editors, under CC BY-SA 4.0
+  (https://creativecommons.org/licenses/by-sa/4.0/). Confirmed 2026-11-30: every
+  entry matched the machine-readable list word for word
+  (https://en.wikipedia.org/wiki/Wikipedia:Lists_of_common_misspellings/For_machines).
+  It is kept in its own file, unchanged apart from its JSON form, and stays
+  under CC BY-SA 4.0; the project's own entries are in `noise_slang.json`
+  (L-general-25).
 
 ## Elsewhere in the repository
 

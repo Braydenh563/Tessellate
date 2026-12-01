@@ -1511,6 +1511,8 @@
   //: inside the first Settings open, its measure forced that window's layout, 25-33ms (L-world-class-37).
   //: Only the cache is filled; a registered or Atlas face has no cut to warm.
   function nameMarkWarmOwn() {
+    //: The desktop companion's page never loads chat-agent.js, which defines the seed.
+    if (typeof userMarkSeed !== "function") return;
     const seed = userMarkSeed();
     if (!seed || characterRendererFor(seed) || isAtlasSeed(seed)) return;
     nameMarkGenerated(seed, 56, true);
@@ -4185,7 +4187,7 @@
   function nameMarkBuddyAttention() {
     const boxes = [];
     const el = document.activeElement;
-    if (el && el !== document.body && !el.closest("#nm-buddy, .nm-viewer")) {
+    if (el && el !== document.body && !el.closest("#nm-buddy, .nm-viewer, .pointer-menu-host")) {
       const box = nameMarkBuddyShown(el);
       if (box && box.width * box.height <= NMB_FOCUS_AREA) boxes.push(box);
     }

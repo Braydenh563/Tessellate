@@ -45,6 +45,11 @@ function ok(label, pass, detail) {
     process.exit(1);
   }
   await box.click();
+  //: The editor mounts on the first click and a cold bundle can take longer than
+  //: a fixed wait; a "/" typed before it mounts lands in the hidden textarea and
+  //: opens nothing (CI's fresh server hit this: 0 rows).
+  const mounted = await page.waitForSelector(".cm-editor .cm-content", { timeout: 15000 }).catch(() => null);
+  if (mounted) await mounted.click();
   await page.keyboard.type("/");
   await page.waitForTimeout(500);
   const menu = await page.evaluate(() => {

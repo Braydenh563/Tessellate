@@ -8294,6 +8294,17 @@ def test_the_overdue_triage_is_a_sheet_with_one_undo_per_act() -> None:
     assert ".style." not in js and "style=" not in js
 
 
+def test_a_reminder_brief_is_the_span_sheet_with_connection_rows() -> None:
+    """L-general-11: the meeting-prep brief is `openSheet` with one `connectionRowEl` per note,
+    never a hand-built overlay, bordered buttons or new styles."""
+    js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "reminder-notify.js").read_text(encoding="utf-8")
+    body = js[js.index("async function reminderBriefSheet") :]
+    body = body[: body.index("\n  }\n") ]
+    assert "openSheet({" in body and "connectionRowEl(" in body
+    assert 'createElement("button")' not in body and "modal-overlay" not in body
+    assert ".style." not in body and "style=" not in body and "className" in body
+
+
 def test_no_stylesheet_declares_the_weight_650() -> None:
     """A font with static weights (Segoe UI and most system faces) has no 650 and
     resolves it to Bold 700, so a head set at 650 drew a step heavier than the 600

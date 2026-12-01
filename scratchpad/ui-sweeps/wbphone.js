@@ -10,7 +10,7 @@
 //
 //   BASE=http://127.0.0.1:8971 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //     NODE_PATH=/opt/node22/lib/node_modules node scratchpad/ui-sweeps/wbphone.js
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('./lib.js').playwright;
 const PW = 'testpassword123';
 const BASE = process.env.BASE || 'http://127.0.0.1:8781';
 const WIDTH = Number(process.env.WIDTH || 390);
@@ -60,7 +60,7 @@ async function newBoard(page, name, type) {
   for (let attempt = 0; attempt < 5; attempt++) {
     await page.evaluate(() => document.getElementById("wb-boards-new-template").click());
     try {
-      await page.waitForSelector('#wb-template-dialog[open]', { timeout: 4000 });
+      await page.waitForFunction(() => document.getElementById('wb-template-dialog')?.open, null, { timeout: 4000 }); // <sheet-host>'s `open` is a property, not an attribute
       break;
     } catch (e) {
       if (attempt === 4) throw e;
@@ -148,6 +148,10 @@ async function newBoard(page, name, type) {
     const t = d3.zoomTransform(d3.select('#whiteboard-container').node());
     return { k: +t.k.toFixed(4), x: +t.x.toFixed(1), y: +t.y.toFixed(1), tool: window.currentTool };
   });
+  //: The update-check confirm can arrive after the board is up (a fresh data dir, a slow runner) and sits over the canvas, so it is answered again before the fingers go down.
+  await dismissRecovery(page);
+  await page.waitForTimeout(500);
+  await dismissRecovery(page);
   const cx = shape.canvas[0] + shape.canvas[2] / 2;
   const cy = shape.canvas[1] + shape.canvas[3] / 2;
   let gap = 40;

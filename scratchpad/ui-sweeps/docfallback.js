@@ -13,7 +13,10 @@ const ok = (n, c, d) => {
   const { browser, ctx, page } = await boot({ serviceWorkers: "block" });
   let bundleRequests = 0;
   await ctx.route("**/vendor/codemirror/codemirror.min.js*", (route) => {
-    bundleRequests += 1;
+    //: The Library's idle cache warm (library.js, L-world-class-40) also `fetch`es the bundle once, at
+    //: low priority and running nothing; the editor's own loads are `<script>` requests, and those are
+    //: what `docCmBroken` must keep to one.
+    if (route.request().resourceType() === "script") bundleRequests += 1;
     return route.abort("failed");
   });
   const warnings = [];

@@ -13,12 +13,12 @@
 // Then it switches sub-tab, resizes and grows content, measuring at 900ms
 // and again after its beat (the re-perch).
 // Env: KIND (atlas), W (1440), H (900), WAIT (2600), ONLY (comma list of
-// labels), PANEL_OPTIONAL (a window bar passes on the Library and boards).
+// labels), PANEL_STRICT (a window bar fails on the Library and boards while a panel is free; a resting companion takes the window's, INBOX 1674).
 // Needs a seeded notebook with a board (whiteboard) and a map. Exits
 // 1 on any surface whose gap is over 4px, with no painted edge, or over a
 // control (on a phone, a dock's, a bar's or a floating one, marked `!`), or,
-// on a desktop, on a window bar in the Library or on a board while a panel
-// was free.
+// with PANEL_STRICT, on a window bar in the Library or on a board while a
+// panel was free.
 const { boot } = require("./lib.js");
 
 const W = Number(process.env.W || 1440);
@@ -144,12 +144,15 @@ async function measure(page) {
 // A Library sub-tab, a board and a map have panels of their own (the brief:
 // "the visible card or the dock"): a window bar there fails when a panel
 // perch was free by the app's own measure (no control, no words, nothing
-// covered), unless PANEL_OPTIONAL is set or on a phone.
+// covered), only with PANEL_STRICT set (and never on a phone). Not by default:
+// INBOX 1674, the owner, made a resting companion take the window's hang or bar
+// (`nmb.restOrder`), and this sweep measures a resting one; a panel perch is
+// for a visit it chose, which this does not stage.
 const PANELLED = /^(library\/|whiteboard|mind map|switch )/;
 function verdict(r, label = "") {
   if (r.err) return r.err;
   const bad = [];
-  if (PANELLED.test(label) && !phone && !process.env.PANEL_OPTIONAL && r.free) bad.push(`window bar while a panel was free (${r.free})`);
+  if (PANELLED.test(label) && !phone && process.env.PANEL_STRICT && r.free) bad.push(`window bar while a panel was free (${r.free})`);
   if (r.gap === "air" || Math.abs(r.gap) > 4) bad.push(`gap ${r.gap}`);
   if (!r.paint && r.legs !== "peek") bad.push("no painted edge");
   // On a phone a full list leaves nowhere clear: there it peeks over a row's

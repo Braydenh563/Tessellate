@@ -7542,8 +7542,9 @@ header#top-bar button.space-switcher-btn:focus-visible {
 }
 .capture-bar-row .capture-bar-input,
 .capture-bar-row .capture-bar-icon {
-  height: var(--control-h-body);
-  min-height: var(--control-h-body);
+  /* The finger floor wins under touch (44), the body height otherwise. */
+  height: max(var(--control-h-body), var(--target-min));
+  min-height: max(var(--control-h-body), var(--target-min));
   margin: 0;
 }
 .capture-bar-row .capture-bar-input {
