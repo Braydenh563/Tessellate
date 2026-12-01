@@ -92,7 +92,10 @@ async function clickKey0(page, key) {
 async function home(page) {
   await L.closeOverlays(page);
   await page.evaluate(() => { try { closeActionMenus(); } catch (e) {} switchTab('dashboard'); });
-  await page.waitForTimeout(500);
+  // A condition, not a fixed 500 ms: the dashboard page is the visible one and a
+  // frame has painted; the cap keeps a slow boot from stalling the crawl.
+  await page.waitForFunction(() => { const t = document.getElementById('tab-dashboard'); return !!t && t.getBoundingClientRect().height > 0 && getComputedStyle(t).display !== 'none'; }, null, { timeout: 500 }).catch(() => {});
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await L.closeOverlays(page);
 }
 // L-general-89: the first step of a path that landed on a tab page is a direct
