@@ -171,7 +171,7 @@ def delete_ask_turn(turn_id: int, session: Session = Depends(get_session)) -> di
         "ask-turns",
         {"turns": [undo_bin.row_dict(turn)], "marker_ids": [marker.id] if marker else []},
     )
-    session.delete(turn)
+    ask_history_repo.delete_turn(session, turn)
     session.commit()
     return {"deleted": True, "undo_token": token}
 
@@ -185,8 +185,7 @@ def clear_ask_history(
     pinning something means nothing the next time this button is pressed."""
     rows = ask_history_repo.clearable(session, keep_pinned)
     snapshot = [undo_bin.row_dict(row) for row in rows]
-    for row in rows:
-        session.delete(row)
+    ask_history_repo.delete_turns(session, rows)
     #: The Ask again row under the box is these questions too, read from the
     #: audit log (routes_chat `_recent_questions`); a marker ends it there.
     marker = manager.log_action(session, "cleared", "chat")
@@ -221,8 +220,7 @@ def restore_ask_turns(body: RestoreBody, session: Session = Depends(get_session)
     payload, _ = undo_bin.take(config.data_dir, "ask-turns", body.token)
     put = 0
     for data in payload["turns"]:
-        taken = session.get(AskTurn, data["id"]) is not None
-        session.add(undo_bin.row_from(AskTurn, data, keep_id=not taken))
+        ask_history_repo.restore_turn(session, data)
         put += 1
     session.flush()
     restore_ask_markers(session, payload.get("marker_ids", []))

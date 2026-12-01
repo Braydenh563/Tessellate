@@ -248,6 +248,18 @@ CUE_IN_CONTEXT = 0.6
 CUE_IN_REASON = 0.65
 
 
+def _cue_hits(link: LinkFacts) -> dict[str, list[tuple[str, str, float, re.Match | None]]]:
+    hits: dict[str, list[tuple[str, str, float, re.Match | None]]] = defaultdict(list)
+    for where, text, base in (("context", link.context, CUE_IN_CONTEXT), ("reason", "" if link.deduced else link.reason, CUE_IN_REASON)):
+        if not text:
+            continue
+        for kind, pattern in TYPE_CUES.items():
+            match = pattern.search(text)
+            if match:
+                hits[kind].append((where, match.group(0), base, match if where == "context" else None))
+    return hits
+
+
 def type_candidates(
     links: list[LinkFacts],
     exclude: set[tuple[int, str]] | frozenset = frozenset(),
@@ -258,14 +270,7 @@ def type_candidates(
     weights = weights or {}
     rows: list[dict] = []
     for link in links:
-        hits: dict[str, list[tuple[str, str, float, re.Match | None]]] = defaultdict(list)
-        for where, text, base in (("context", link.context, CUE_IN_CONTEXT), ("reason", "" if link.deduced else link.reason, CUE_IN_REASON)):
-            if not text:
-                continue
-            for kind, pattern in TYPE_CUES.items():
-                match = pattern.search(text)
-                if match:
-                    hits[kind].append((where, match.group(0), base, match if where == "context" else None))
+        hits = _cue_hits(link)
         if len(hits) != 1:
             continue
         kind, found = next(iter(hits.items()))

@@ -12,10 +12,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.repo import memberships
+from tessellate.repo import notes as notes_repo
 
 router = APIRouter(tags=["groups"])
 
@@ -87,7 +87,7 @@ def remove_from_group(group_id: int, body: NotesBody, session: Session = Depends
 def set_also_in(entry_id: int, body: AlsoInBody, session: Session = Depends(get_session)) -> dict:
     """Replace the categories this note is also in. The one it is filed under
     stays as it is (and is dropped from the list if named)."""
-    entry = session.get(Entry, entry_id)
+    entry = notes_repo.find(session, entry_id)
     if entry is None:
         raise HTTPException(status_code=404, detail="That note no longer exists.")
     space = manager.entry_space(entry)

@@ -64,7 +64,7 @@ def _topic_text(db: Session, obj: WhiteboardObject) -> str:
         data = {}
     text = str(data.get("content") or "").strip()
     if not text and data.get("ref_id"):
-        entry = db.get(Entry, data["ref_id"])
+        entry = whiteboard_repo.entry(db, data["ref_id"])
         if entry is not None and not entry.is_private:
             from tessellate.entry import manager_text
 
@@ -73,7 +73,7 @@ def _topic_text(db: Session, obj: WhiteboardObject) -> str:
 
 
 def _node_or_404(db: Session, board_id: int, node_id: int) -> WhiteboardObject:
-    obj = db.get(WhiteboardObject, node_id)
+    obj = whiteboard_repo.object_by_id(db, node_id)
     if obj is None or obj.board_id != board_id or obj.kind not in TOPIC_KINDS:
         raise HTTPException(status_code=404, detail="That topic is not on this map.")
     return obj
@@ -82,7 +82,6 @@ def _node_or_404(db: Session, board_id: int, node_id: int) -> WhiteboardObject:
 def _candidates(db: Session, board_id: int, query: str, skip_titles: set[str]) -> list[tuple[Entry, str, str]]:
     """The notes the topic's words find, best first: not private, not a board,
     not already a topic on this map, not this map's own note."""
-    from tessellate.entry import manager_text
     from tessellate.search import engine
 
     try:
@@ -90,6 +89,24 @@ def _candidates(db: Session, board_id: int, query: str, skip_titles: set[str]) -
     except Exception:  # an index being rebuilt is a reason to suggest less, not to fail
         logging.getLogger("tessellate.whiteboard").warning("Branch suggestions: search failed", exc_info=True)
         hits = []
+    on_map = _refs_on_map(db, board_id)
+    out: list[tuple[Entry, str, str]] = []
+    for hit in hits:
+        if hit.kind != "note" or hit.ref_id in on_map or hit.ref_id == board_id:
+            continue
+        if hit.scores.get("bm25", 0) <= 0 and hit.scores.get("cosine", 0) < MIN_MEANING:
+            continue
+        row = _candidate_row(db, hit.ref_id, skip_titles)
+        if row is None:
+            continue
+        out.append(row)
+        if len(out) >= CANDIDATES:
+            break
+    return out
+
+
+def _refs_on_map(db: Session, board_id: int) -> set:
+    """The note ids already placed on this map as topics."""
     on_map = set()
     for obj in whiteboard_repo.board_objects(db, board_id):
         try:
@@ -98,24 +115,21 @@ def _candidates(db: Session, board_id: int, query: str, skip_titles: set[str]) -
             ref = None
         if ref:
             on_map.add(ref)
-    out: list[tuple[Entry, str, str]] = []
-    for hit in hits:
-        if hit.kind != "note" or hit.ref_id in on_map or hit.ref_id == board_id:
-            continue
-        if hit.scores.get("bm25", 0) <= 0 and hit.scores.get("cosine", 0) < MIN_MEANING:
-            continue
-        entry = db.get(Entry, hit.ref_id)
-        if entry is None or entry.is_deleted or entry.is_private or entry.is_board:
-            continue
-        text = manager_text.readable_content(entry)
-        title = (manager_text.extract_title(text) or text.strip().split("\n")[0] or "Untitled").strip()[:100]
-        if title.casefold() in skip_titles:
-            continue
-        body = " ".join(text.replace(title, "", 1).split())[:NOTE_CHARS]
-        out.append((entry, title, body))
-        if len(out) >= CANDIDATES:
-            break
-    return out
+    return on_map
+
+
+def _candidate_row(db: Session, ref_id: int, skip_titles: set[str]) -> tuple[Entry, str, str] | None:
+    """(note, title, body) for a live public ordinary note whose title is new, else None."""
+    from tessellate.entry import manager_text
+
+    entry = whiteboard_repo.entry(db, ref_id)
+    if entry is None or entry.is_deleted or entry.is_private or entry.is_board:
+        return None
+    text = manager_text.readable_content(entry)
+    title = (manager_text.extract_title(text) or text.strip().split("\n")[0] or "Untitled").strip()[:100]
+    if title.casefold() in skip_titles:
+        return None
+    return entry, title, " ".join(text.replace(title, "", 1).split())[:NOTE_CHARS]
 
 
 def _ask_model(topic: str, parent: str, rows: list[tuple[Entry, str, str]]) -> list[tuple[str, int]]:
@@ -147,7 +161,7 @@ def _ask_model(topic: str, parent: str, rows: list[tuple[Entry, str, str]]) -> l
 def _parent_topic(db: Session, node: WhiteboardObject) -> str | None:
     if node.parent_id is None:
         return None
-    up = db.get(WhiteboardObject, node.parent_id)
+    up = whiteboard_repo.object_by_id(db, node.parent_id)
     return _topic_text(db, up) if up is not None else None
 
 
@@ -234,7 +248,7 @@ def _note_behind(db: Session, node: WhiteboardObject) -> Entry | None:
     except (TypeError, ValueError):
         ref = None
     # A document topic's ref_id is a Document id, not an Entry id.
-    entry = db.get(Entry, ref) if ref and node.kind == "note" else None
+    entry = whiteboard_repo.entry(db, ref) if ref and node.kind == "note" else None
     if entry is None or entry.is_deleted or entry.is_private or entry.is_board:
         return None
     return entry
@@ -265,7 +279,7 @@ def _link_suggestions(db: Session, entry: Entry, board_id: int, have: set[str]) 
     ids += [link.source_entry_id for link in links if link.target_entry_id == entry.id]
     on_map, seen, out = _refs_on_map(db, board_id), set(have), []
     for other_id in dict.fromkeys(ids):
-        other = db.get(Entry, other_id)
+        other = whiteboard_repo.entry(db, other_id)
         if other is None or other.id == entry.id or other.id in on_map:
             continue
         if other.is_deleted or other.is_private or other.is_board:
@@ -327,7 +341,7 @@ def add_branches(board_id: int, node_id: int, body: BranchesBody, db: Session = 
     for i, item in enumerate(body.items):
         source = None
         if item.note_id is not None:
-            entry = db.get(Entry, item.note_id)
+            entry = whiteboard_repo.entry(db, item.note_id)
             if entry is not None and not entry.is_deleted and not entry.is_private:
                 text = manager_text.readable_content(entry)
                 source = (manager_text.extract_title(text) or text.strip().split("\n")[0] or "Untitled").strip()[:100]
@@ -341,8 +355,7 @@ def add_branches(board_id: int, node_id: int, body: BranchesBody, db: Session = 
             z=1,
             parent_id=parent.id,
         )
-        db.add(obj)
-        db.flush()
+        whiteboard_repo.add_row(db, obj)
         events.record(db, "created", "whiteboard_object", obj.id, f"topic on map {board_id} (suggested)",
                       payload={"after": _object_state(obj)})
         made.append(obj)

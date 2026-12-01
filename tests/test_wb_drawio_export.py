@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "frontend" / "js" / "whiteboard-interchange.js").read_text(encoding="utf-8")
+SOURCE = frontend_text("whiteboard-interchange.js")
 BOARD = frontend_text("whiteboard.js")
 
 

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = index_html_text()
@@ -22,7 +22,7 @@ INDEX = index_html_text()
 WIRING = (ROOT / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8") + "\n" + (
     ROOT / "frontend" / "js" / "settings-controls.js"
 ).read_text(encoding="utf-8")
-DATA = (ROOT / "frontend" / "js" / "settings-data.js").read_text(encoding="utf-8")
+DATA = frontend_text("settings-data.js")
 
 PAIRS = (
     ("import-md", "import-md-files"),

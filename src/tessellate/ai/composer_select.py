@@ -357,7 +357,10 @@ def select(
     if not scored:
         return []
     meaning = meaning or _Meaning(scored[:MEANING_POOL], None)
-    floor = scored[0].score * RELATIVE_FLOOR
+    return _choose(scored, meaning, scored[0].score * RELATIVE_FLOOR, limit, per_note)
+
+
+def _choose(scored: list[Sentence], meaning: "_Meaning", floor: float, limit: int, per_note: int) -> list[Sentence]:
     chosen: list[Sentence] = []
     counts: Counter[int] = Counter()
     by_name: Counter[int] = Counter()

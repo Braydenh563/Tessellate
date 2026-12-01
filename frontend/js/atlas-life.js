@@ -1428,10 +1428,7 @@
       if (!rig.box.isConnected) return;
       atlasTailCalm.rest.sync(rig.box, low.state);
       //: The pacer (avatars.js) sleeps a second at a time while it rests; input starts its next beat now.
-      if (typeof nmbTempo === "object" && nmbTempo.timer) {
-        clearTimeout(nmbTempo.timer);
-        nameMarkBuddyTempo();
-      }
+      atlasTailCalm.rest.pacer?.();
       if (m.at === 0 && m.targets) step();
     };
     atlasTailCalm.rest.wake.add(m.wake);

@@ -19,6 +19,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from tests._app_js import app_js_files
+from tests._js_scope import unwrapped
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 JS = FRONTEND / "js"
@@ -41,7 +42,7 @@ def test_the_moved_functions_are_in_lazy_files_and_not_at_boot():
     boot = {path.name: path.read_text(encoding="utf-8") for path in app_js_files()}
     entries = (JS / "lazy-entries.js").read_text(encoding="utf-8") + (JS / "app.js").read_text(encoding="utf-8")
     for name, (file, bundle) in MOVED.items():
-        assert _defines((JS / file).read_text(encoding="utf-8"), name), f"{name} is not in {file}"
+        assert _defines(unwrapped((JS / file).read_text(encoding="utf-8")), name), f"{name} is not in {file}"
         at_boot = [f for f, text in boot.items() if _defines(text, name)]
         assert not at_boot, f"{name} is back in a boot script: {at_boot}"
         assert file not in boot, f"{file} is a boot script"

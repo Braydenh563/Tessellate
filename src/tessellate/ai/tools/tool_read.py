@@ -620,56 +620,66 @@ def _count_notes(session: Session, args: dict) -> dict:
     wanted = str(args.get("category") or "").strip()
     extra = _scope_filters(args)
 
-    if extra:
-        #: A filtered count, whatever the other filters say. The tag branch
-        #: below cannot answer this one in SQL (tags are a JSON string), so
-        #: when a tag is asked for as well it falls through to that branch
-        #: with these clauses added to it.
-        if not tag:
-            filters = list(_visible(*extra))
-            if wanted:
-                filters.append(_category_clause(session, wanted))
-            count = session.scalar(select(func.count(Entry.id)).where(*filters)) or 0
-            return {
-                "category": wanted or None,
-                "count": count,
-                "label": f"ph:list-numbers Counted {_scope_label(args)}",
-            }
-
+    if extra and not tag:
+        return _count_scoped(session, args, wanted, extra)
     if tag:
-        # ilike pre-filters (fast), Python exact-match removes false hits
-        # ("work" matching "homework"). Count with a generator to avoid
-        # materialising a list when we only need the number.
-        filters = list(
-            _visible(Entry.tags.ilike(f"%{like_escape(tag)}%", escape=LIKE_ESCAPE), *extra)
-        )
-        if wanted:
-            filters.append(_category_clause(session, wanted))
-        count = sum(
-            1
-            for e in session.scalars(select(Entry).where(*filters))
-            if tag.lower() in {t.lower() for t in manager.entry_tags(e)}
-        )
-        return {
-            "tag": tag,
-            "category": wanted or None,
-            "count": count,
-            "label": f"ph:list-numbers Counted notes tagged #{tag}",
-        }
-
+        return _count_tagged(session, tag, wanted, extra)
     if wanted:
-        # Category-filtered count: resolve the id, then aggregate in SQL.
-        cat_clause = _category_clause(session, wanted)
-        count = session.scalar(
-            select(func.count(Entry.id)).where(*_visible(cat_clause))
-        ) or 0
-        return {
-            "category": wanted,
-            "count": count,
-            "label": f"ph:list-numbers Counted notes in {wanted}",
-        }
+        return _count_in_category(session, wanted)
+    return _count_by_category(session)
 
-    # Total + per-category breakdown entirely in SQL.
+
+def _count_scoped(session: Session, args: dict, wanted: str, extra: list) -> dict:
+    """A filtered count, whatever the other filters say. The tag branch cannot
+    answer this in SQL (tags are a JSON string), so a tag asked for as well
+    goes to `_count_tagged` with these clauses added."""
+    filters = list(_visible(*extra))
+    if wanted:
+        filters.append(_category_clause(session, wanted))
+    count = session.scalar(select(func.count(Entry.id)).where(*filters)) or 0
+    return {
+        "category": wanted or None,
+        "count": count,
+        "label": f"ph:list-numbers Counted {_scope_label(args)}",
+    }
+
+
+def _count_tagged(session: Session, tag: str, wanted: str, extra: list) -> dict:
+    """Notes carrying the tag: ilike pre-filters (fast), Python exact-match
+    removes false hits ("work" matching "homework")."""
+    filters = list(
+        _visible(Entry.tags.ilike(f"%{like_escape(tag)}%", escape=LIKE_ESCAPE), *extra)
+    )
+    if wanted:
+        filters.append(_category_clause(session, wanted))
+    count = sum(
+        1
+        for e in session.scalars(select(Entry).where(*filters))
+        if tag.lower() in {t.lower() for t in manager.entry_tags(e)}
+    )
+    return {
+        "tag": tag,
+        "category": wanted or None,
+        "count": count,
+        "label": f"ph:list-numbers Counted notes tagged #{tag}",
+    }
+
+
+def _count_in_category(session: Session, wanted: str) -> dict:
+    """Category-filtered count: resolve the id, then aggregate in SQL."""
+    cat_clause = _category_clause(session, wanted)
+    count = session.scalar(
+        select(func.count(Entry.id)).where(*_visible(cat_clause))
+    ) or 0
+    return {
+        "category": wanted,
+        "count": count,
+        "label": f"ph:list-numbers Counted notes in {wanted}",
+    }
+
+
+def _count_by_category(session: Session) -> dict:
+    """Total + per-category breakdown entirely in SQL."""
     rows = session.execute(
         select(Category.name, func.count(Entry.id))
         #: The same notes `_visible` counts everywhere else: boards and maps

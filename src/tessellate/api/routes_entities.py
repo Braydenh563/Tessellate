@@ -93,21 +93,8 @@ def _hit(content: str, names: list[str]) -> tuple[int, int] | None:
     return best
 
 
-@router.get("/{entity_id}")
-def entity_page(entity_id: int, session: Session = Depends(get_session)) -> dict:
-    """An entity's page: its mentions in context, the entities named with
-    it, and the dates its notes resolve."""
-    entity = _live(session, entity_id)
-    visible = _visible_ids(session)
-    note_ids = [i for i in entities_repo.note_ids_naming(session, entity.id) if i in visible]
-    if not note_ids:
-        # The list hides an entity no visible note names; so does its page. The
-        # name was lifted from a note while it was readable, and by id it would
-        # otherwise outlive that note going private (sweep 1004).
-        raise HTTPException(status_code=404, detail="That name could not be found.")
-    notes = entities_repo.notes_by_ids(session, note_ids)
-    # Longest name first, so "Sam Lee" is marked whole rather than its "Sam".
-    names = sorted({entity.name, *(entity.aliases or [])}, key=len, reverse=True)
+def _mention_rows(notes: dict, names: list[str]) -> list[dict]:
+    """The newest notes saying the name, each with its sentence and the hit's offsets."""
     mentions = []
     for entry in sorted(notes.values(), key=lambda e: e.created_at, reverse=True)[:PAGE_MENTIONS]:
         content = entry.content or ""
@@ -129,16 +116,40 @@ def entity_page(entity_id: int, session: Session = Depends(get_session)) -> dict
                 "created_at": entry.created_at.isoformat() if entry.created_at else None,
             }
         )
+    return mentions
+
+
+def _related_rows(session: Session, entity: Entity, note_ids: list[int]) -> list[dict]:
+    """The other names in these notes, most shared notes first."""
     related: Counter[int] = Counter()
     for other, _entry_id in entities_repo.mention_pairs(session, note_ids):
         if other != entity.id:
             related[other] += 1
     others = entities_repo.by_ids(session, list(related))
-    related_rows = [
+    return [
         {**_row(others[i], n), "notes": n}
         for i, n in sorted(related.items(), key=lambda kv: (-kv[1], others[kv[0]].name.casefold()))
         if i in others and others[i].merged_into is None
     ][:PAGE_RELATED]
+
+
+@router.get("/{entity_id}")
+def entity_page(entity_id: int, session: Session = Depends(get_session)) -> dict:
+    """An entity's page: its mentions in context, the entities named with
+    it, and the dates its notes resolve."""
+    entity = _live(session, entity_id)
+    visible = _visible_ids(session)
+    note_ids = [i for i in entities_repo.note_ids_naming(session, entity.id) if i in visible]
+    if not note_ids:
+        # The list hides an entity no visible note names; so does its page. The
+        # name was lifted from a note while it was readable, and by id it would
+        # otherwise outlive that note going private (sweep 1004).
+        raise HTTPException(status_code=404, detail="That name could not be found.")
+    notes = entities_repo.notes_by_ids(session, note_ids)
+    # Longest name first, so "Sam Lee" is marked whole rather than its "Sam".
+    names = sorted({entity.name, *(entity.aliases or [])}, key=len, reverse=True)
+    mentions = _mention_rows(notes, names)
+    related_rows = _related_rows(session, entity, note_ids)
     dates = [
         {"entry_id": d.entry_id, "phrase": d.phrase, "at": d.at.isoformat(), "precision": d.precision}
         for d in entities_repo.dates_in(session, note_ids, PAGE_DATES)

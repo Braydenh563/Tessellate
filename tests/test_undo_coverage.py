@@ -887,7 +887,7 @@ def test_every_preferences_write_reaches_the_history_wrapper():
     wrapper = status[status.index("apiJson = async (path, options = {}) => {") :][:900]
     assert 'options.method === "PUT"' in wrapper and "!options.noHistory" in wrapper
     assert "settingsOpen()" not in wrapper, "a write made with Settings closed must be kept too"
-    data = (JS / "settings-data.js").read_text(encoding="utf-8")
+    data = frontend_text("settings-data.js")
     assert "settingsRepaintDock(body)" in data, "an Undo of a dock switch must repaint it"
     #: A write that opts out has its own Undo, is the Undo's own write, or is a setup step.
     opted = {p.name for p in JS.glob("*.js") if "noHistory" in p.read_text(encoding="utf-8")}

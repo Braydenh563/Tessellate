@@ -248,7 +248,9 @@ def test_the_three_entries_all_prepare_before_they_read():
         body = source.split(f"def {name}(")[1].split("\ndef ")[0]
         assert "_read_with_fallbacks(" in body, name
     regions = source.split("def extract_regions(")[1].split("\ndef ")[0]
-    assert "_region_data(pytesseract, img)" in regions and "/ scale" in regions
+    # Why changed: the box rescale moved with the grouping into _group_blocks (L-world-class-916).
+    assert "_region_data(pytesseract, img)" in regions and "_group_blocks(data, scale" in regions
+    assert "/ scale" in source.split("def _group_blocks(")[1].split("\ndef ")[0]
     assert "_prepared(img)" in source.split("def _region_data(")[1].split("\ndef ")[0]
 
 

@@ -651,6 +651,33 @@ def _halt_reason(spent: int, budget: int) -> str:
     return "budget" if spent + TOKENS_PER_NOTE > budget else ""
 
 
+def _counted(n: int, noun: str) -> str:
+    """`1 note`, `2 notes`."""
+    return f"{n} {noun}{'' if n == 1 else 's'}"
+
+
+def _known_fingerprints(session: Session) -> dict[int, set[str]]:
+    """The fingerprint of every fact already held, by note (tombstones included)."""
+    known: dict[int, set[str]] = {}
+    for row in session.scalars(select(DerivedFact)).all():
+        known.setdefault(row.entry_id, set()).add(fingerprint_of(row))
+    return known
+
+
+def _close_night(session: Session, night, scanned: int, derived: int, spent: int, stopped: str, counts: dict, models_used: set) -> None:  # noqa: ANN001, E501
+    """Stamp the run's row. In a `finally`: a pass that dies half way (the model server
+    dropped, the app quit) has already committed its earlier notes (`_release`), so its
+    row must still say when it stopped and why."""
+    night.finished_at = utcnow()
+    night.scanned = scanned
+    night.derived = derived
+    night.tokens_spent = spent
+    night.stopped_reason = stopped
+    night.counts = counts
+    night.model = ", ".join(sorted(models_used)) or "local"
+    session.flush()
+
+
 def run(
     session: Session,
     *,
@@ -709,9 +736,7 @@ def run(
         # round trips on a real notebook every time the pass runs. Tombstones are
         # included, because "already known" has to mean a deleted fact too or the
         # next pass brings back everything the person threw away.
-        known_by_entry: dict[int, set[str]] = {}
-        for row in session.scalars(select(DerivedFact)).all():
-            known_by_entry.setdefault(row.entry_id, set()).add(fingerprint_of(row))
+        known_by_entry = _known_fingerprints(session)
         to_read = _entries_to_read(session, force)
         templates = _template_questions(session)
         found = facts_kinds.lookups(session, to_read)
@@ -721,7 +746,7 @@ def run(
         reachable = min(len(to_read), max(budget // TOKENS_PER_NOTE, 0))
         progress.within(0.0, 0.7)
         progress.step(0, reachable, "Reading notes")
-        progress.say(f"{len(to_read)} note{'' if len(to_read) == 1 else 's'} to read.")
+        progress.say(f"{_counted(len(to_read), 'note')} to read.")
         for entry in to_read:
             #: Stop (Background jobs) is honoured between notes; the pair passes are skipped.
             if halt := _halt_reason(spent, budget):
@@ -734,7 +759,7 @@ def run(
             boards += int(bool(entry.is_board))
             progress.step(scanned, reachable)
             if scanned % 25 == 0:
-                progress.say(f"Read {scanned} of {reachable} notes, {derived} fact{'' if derived == 1 else 's'} found so far.")
+                progress.say(f"Read {scanned} of {reachable} notes, {_counted(derived, 'fact')} found so far.")
             proposed = _read_note(found, entry, content, questions_on, templates)
             if not proposed:
                 continue
@@ -750,7 +775,7 @@ def run(
             finally:
                 spent = spent_box[0]
         if stopped == "done":
-            progress.say(f"Read {scanned} note{'' if scanned == 1 else 's'}, found {derived} fact{'' if derived == 1 else 's'}.")
+            progress.say(f"Read {_counted(scanned, 'note')}, found {_counted(derived, 'fact')}.")
             # Passes 4 and 5 read the rows pass 3 just added, by id.
             session.flush()
             spent, paired, stopped = _pair_passes(
@@ -771,17 +796,7 @@ def run(
         stopped = "error"
         raise
     finally:
-        # In a `finally`: a pass that dies half way (the model server
-        # dropped, the app quit) has already committed its earlier notes
-        # (`_release`), so its row must still say when it stopped and why.
-        night.finished_at = utcnow()
-        night.scanned = scanned
-        night.derived = derived
-        night.tokens_spent = spent
-        night.stopped_reason = stopped
-        night.counts = counts
-        night.model = ", ".join(sorted(models_used)) or "local"
-        session.flush()
+        _close_night(session, night, scanned, derived, spent, stopped, counts, models_used)
     return {
         "paused": False,
         "run_id": night.id,

@@ -25,7 +25,6 @@ SEALED_CALL = re.compile(r"\bsealed_files\.|\bunsealed\(|\bsealed_aware\(")
 #: helper `downloads.unsealed`, 423 locked and 409 damaged), or skips a
 #: sealed file because it has no key (a background pass).
 THROUGH = {
-    "ai/docreader.py::_read_and_store",
     "api/app.py::_sweep_sealed_leftovers",
     "api/chat_attach.py::_attached_files",
     "api/chat_attach.py::_attached_media_files",
@@ -100,6 +99,7 @@ HANDS_ON = {
 
 #: Names, sizes on disk, deletes, moves or folders; no bytes are read.
 PATHS_ONLY = {
+    "ai/docreader.py::_uploads_path": "resolves the contained path; `_read_and_store` reads it through sealed_files",
     "ai/captions.py::begin": "names the spool; `_hear` appends to it sealed in a private space (L-world-class-670)",
     "api/routes_import.py::_import": "hands `uploads_dir` to export_folder.write, which seals a private space's files",
     "ai/captions.py::_sweep_spools": "deletes stale live-caption spools",

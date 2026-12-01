@@ -25,7 +25,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 BOARD = frontend_text("whiteboard.js")
-FORMAT = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+FORMAT = frontend_text("whiteboard-format.js")
 
 
 def _function(source: str, name: str) -> str:
@@ -84,7 +84,7 @@ def test_menus_and_palette_offer_one_of_group_and_ungroup() -> None:
     """The owner, 10-25: "the group and ungroup button show at the same time".
     The Arrange menu, the right-click menu and the palette read the bar's rule
     (scratchpad/ui-sweeps/wb1025-bar.js measures all four)."""
-    commands = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+    commands = frontend_text("whiteboard-commands.js")
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'id: "group",' in commands and 'needs: "groupable"' in commands
     assert 'needs: "ungroupable"' in commands

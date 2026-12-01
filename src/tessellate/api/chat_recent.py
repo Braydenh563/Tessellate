@@ -9,11 +9,10 @@ layer list in `routes_chat.py`'s docstring, never back to `routes_chat`.
 
 from __future__ import annotations
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.api.chat_request import ChatRequest
-from tessellate.core.database import AuditLog
+from tessellate.repo import chat_pool as chat_pool_repo
 
 
 #: **Asking and requesting are logged apart, and this is why.** Reported
@@ -65,15 +64,7 @@ def _recent_questions(session: Session, limit: int = 5) -> list[str]:
     history writes a `cleared` row, and walking back stops there; forgetting
     one chip writes a `forgot` row naming it, which hides the earlier askings
     of that question and not a later one."""
-    rows = session.scalars(
-        select(AuditLog)
-        .where(
-            AuditLog.action.in_(("queried", "forgot", "cleared", "remembered")),
-            AuditLog.entity_type == ASK_SURFACE,
-        )
-        .order_by(AuditLog.id.desc())
-        .limit(100)
-    )
+    rows = chat_pool_repo.ask_log(session, ("queried", "forgot", "cleared", "remembered"), ASK_SURFACE, 100)
     questions: list[str] = []
     forgotten: set[str] = set()
     #: A `remembered` row is Undo of a `forgot` or `cleared` one (INBOX 898):

@@ -88,7 +88,9 @@ def convert(cell_lists: list[list[dict]]) -> list[dict | None]:
         raise SystemExit("node is needed: the converter runs the app's own reader")
     source = SOURCE.read_text(encoding="utf-8")
     pure = source[: source.index("//: The rows inside an SVG")]
-    script = (pure + "\nconst all = JSON.parse(require('fs').readFileSync(0, 'utf8'));\n"
+    #: The file is one wrapper now (L-world-class-913): close it at the cut and hand the two names out.
+    pure += "\n  globalThis.__interchange = { wbDrawioPlan, wbDrawioStyle };\n})();"
+    script = (pure + "\nconst { wbDrawioPlan, wbDrawioStyle } = globalThis.__interchange;\nconst all = JSON.parse(require('fs').readFileSync(0, 'utf8'));\n"
               "console.log(JSON.stringify(all.map((cells) => { const plan = wbDrawioPlan(cells);"
               " return { plan: { items: plan.items.length, links: plan.links.length, dropped: plan.dropped }, made: wbDrawioStyle.more.payload(plan) }; })));")
     out = subprocess.run([node, "-e", script], input=json.dumps(cell_lists), capture_output=True, text=True, check=True)

@@ -17,7 +17,7 @@ import pytest
 from tessellate.ai import composer, composer_read
 from tessellate.ai import composer_phrases
 from tests import _composer_eval as ev
-from tests._app_js import with_pieces
+from tests._app_js import with_pieces, frontend_text
 
 TODAY = date(2026, 10, 6)
 #: Spelled by its code point: the lint reads this file too.
@@ -482,9 +482,8 @@ def test_citations_are_numbered_marks_and_no_bracketed_title_is_written_or_linke
     """Q1 (the owner, 2026-11-10; built by D25): the mark is the citation. The
     bracketed "[**Title**]" is no longer written and `linkCitedTitles`, which
     only ever matched it, is gone; a quoted sentence still takes its style."""
-    from pathlib import Path
 
-    assert "linkCitedTitles" not in Path("frontend/js/ask-compose.js").read_text(encoding="utf-8")
+    assert "linkCitedTitles" not in frontend_text("ask-compose.js")
     caller = with_pieces("capture-ask.js")
     assert "linkCitedTitles" not in caller
     assert "markSaidSentences(targets, sentences)" in caller

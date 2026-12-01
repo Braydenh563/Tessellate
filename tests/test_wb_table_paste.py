@@ -9,10 +9,12 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-COMMANDS = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+COMMANDS = frontend_text("whiteboard-commands.js")
 PROSE = (ROOT / "frontend" / "js" / "documents-prose.js").read_text(encoding="utf-8")
 
 

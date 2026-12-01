@@ -944,16 +944,7 @@ def graph_expansion(
     seeds = [entry.id for entry in matches[:GRAPH_EXPANSION_SEEDS]]
     hop1, reasons = _linked_neighbours(session, seeds, have)
 
-    hop2: list[int] = []
-    if hop1 and GRAPH_EXPANSION_HOP2_LIMIT:
-        hop2_all, hop2_reasons = _linked_neighbours(
-            session, hop1[:GRAPH_EXPANSION_SEEDS], have | set(hop1)
-        )
-        hop2 = hop2_all[:GRAPH_EXPANSION_HOP2_LIMIT]
-        for note_id in hop2:
-            if note_id in hop2_reasons:
-                reasons[note_id] = hop2_reasons[note_id]
-
+    hop2 = _second_hop(session, hop1, have, reasons)
     neighbours = hop1 + hop2
     if not neighbours:
         return [], {}, {}
@@ -969,12 +960,29 @@ def graph_expansion(
     )
     # Back into the order the walk found them, so the nearest neighbour of the
     # best match comes first rather than whatever the database returned.
+    return _in_walk_order(found, hop1, hop2, reasons, limit)
+
+
+def _second_hop(session: Session, hop1: list[int], have: set[int], reasons: dict[int, str]) -> list[int]:
+    """The notes one link past the first hop, cut to its own limit; their reasons are added to `reasons`."""
+    if not (hop1 and GRAPH_EXPANSION_HOP2_LIMIT):
+        return []
+    hop2_all, hop2_reasons = _linked_neighbours(session, hop1[:GRAPH_EXPANSION_SEEDS], have | set(hop1))
+    hop2 = hop2_all[:GRAPH_EXPANSION_HOP2_LIMIT]
+    for note_id in hop2:
+        if note_id in hop2_reasons:
+            reasons[note_id] = hop2_reasons[note_id]
+    return hop2
+
+
+def _in_walk_order(
+    found: list[Entry], hop1: list[int], hop2: list[int], reasons: dict[int, str], limit: int
+) -> tuple[list[Entry], dict[int, str], dict[int, int]]:
+    """The readable neighbours as `(notes, reasons, hops)`, each hop cut to its limit."""
     by_id = {entry.id: entry for entry in found}
     hop_of = {note_id: 1 for note_id in hop1} | {note_id: 2 for note_id in hop2}
     ordered_hop1 = [by_id[note_id] for note_id in hop1 if note_id in by_id][:limit]
-    ordered_hop2 = [
-        by_id[note_id] for note_id in hop2 if note_id in by_id
-    ][:GRAPH_EXPANSION_HOP2_LIMIT]
+    ordered_hop2 = [by_id[note_id] for note_id in hop2 if note_id in by_id][:GRAPH_EXPANSION_HOP2_LIMIT]
     ordered = ordered_hop1 + ordered_hop2
     return (
         ordered,

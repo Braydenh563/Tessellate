@@ -32,10 +32,11 @@ from tessellate.api.chat_request import (
 )
 from tessellate.core import deps, model_gate
 from tessellate.core.config import user_now
-from tessellate.core.database import AuditLog, Entry
+from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.entry.manager import UNCATEGORISED
+from tessellate.repo import audit as audit_repo
 from tessellate.repo import categories as categories_repo
 
 router = APIRouter(prefix="/chat", tags=["chat"])
@@ -62,7 +63,7 @@ def remember_recent_question(body: RememberBody, session: Session = Depends(get_
     Writes a `remembered` row naming the `forgot` one rather than editing the
     log, which is a history.
     """
-    marker = session.get(AuditLog, body.marker_id)
+    marker = audit_repo.find(session, body.marker_id)
     if marker is None or marker.action != "forgot" or marker.entity_type != ASK_SURFACE:
         raise HTTPException(status_code=404, detail="That question was not forgotten.")
     manager.log_action(session, "remembered", ASK_SURFACE, detail=str(marker.id))

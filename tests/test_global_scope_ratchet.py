@@ -102,7 +102,16 @@ TOP_LEVEL_LETS_CAP = 699
 #: 2026-11-21 L634: guides, paint, caps, groups, style, tree, gesture and clipboard carved out of whiteboard.js into eight wrapped files. Measured 7,071.
 #: 2026-11-22 merge of the whiteboard carve (#223) with the documents carve (L335): measured 6,694.
 #: 2026-11-22 L-world-class-873: row-window.js wrapped whole (one export, `windowRows`) and documents-cm-theme.js exports only `docCmThemeKept`. Measured 6,691.
-GLOBAL_NAMES_CAP = 6691
+#: 2026-11-29 L-world-class-908: remeasured at head, 6,659 (the cap had 32 of slack); no file wrapped, see the row.
+#: 2026-11-29 L-world-class-913: whiteboard-library.js wrapped whole, 31 exports (the tests read it through `frontend_text`). Measured 6,588.
+#: whiteboard-commands.js wrapped whole, 18 exports (WB_COMMANDS and the help sheet's table stay inside). Measured 6,517.
+#: whiteboard-format.js wrapped whole, 46 exports. Measured 6,451.
+#: settings-data.js wrapped whole, 16 exports. Measured 6,401.
+#: whiteboard-interchange.js wrapped whole, 19 exports. Measured 6,362.
+#: answer-kit.js wrapped whole, 54 exports. Measured 6,326.
+#: ask-compose.js wrapped whole, 10 exports. Measured 6,296.
+#: reveal-targets, tag-manager, onboarding, utility-tools, entry-card, first-run and notes-rail-spy wrapped whole (L-world-class-921), 25 exports in all. Measured 6,186.
+GLOBAL_NAMES_CAP = 6186
 
 
 @functools.lru_cache(maxsize=None)

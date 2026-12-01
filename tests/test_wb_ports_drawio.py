@@ -18,7 +18,7 @@ from tests._app_js import frontend_text, script_file_text
 from tests.test_wb_ports_more import _function, _node
 
 ROOT = Path(__file__).resolve().parents[1]
-INTERCHANGE = (ROOT / "frontend" / "js" / "whiteboard-interchange.js").read_text(encoding="utf-8")
+INTERCHANGE = frontend_text("whiteboard-interchange.js")
 INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 PURE = INTERCHANGE[: INTERCHANGE.index("//: The rows inside an SVG")]
 STYLE = "ellipse;points=[[0.5,0,0,0,0],[1,0.5,1,-10,5],[0,0.5,0,3,-4]];fillColor=#dae8fc;"

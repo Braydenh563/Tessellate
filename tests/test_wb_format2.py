@@ -10,12 +10,14 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 import pytest
 
 from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parents[1]
-INTERCHANGE = (ROOT / "frontend" / "js" / "whiteboard-interchange.js").read_text(encoding="utf-8")
+INTERCHANGE = frontend_text("whiteboard-interchange.js")
 
 
 def app_js_text() -> str:
@@ -378,7 +380,7 @@ def test_the_rulers_are_a_view_switch_drawn_on_every_view_change_and_the_fields_
         assert f'id="{ident}"' in html
     js = app_js_text()
     assert "wbFmtState.opts?.drawRulers(t);" in js  # the zoom and pan callback redraws them
-    fmt = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+    fmt = frontend_text("whiteboard-format.js")
     assert "wbFmtState.opts?.show(" in fmt and "wbFmtState.opts?.read(" in fmt
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     assert ".wb-ruler" in css

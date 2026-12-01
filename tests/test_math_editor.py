@@ -30,7 +30,7 @@ from tests._app_js import documents_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-EDITOR = (JS / "math-editor.js").read_text(encoding="utf-8")
+EDITOR = _js_scope.unwrapped((JS / "math-editor.js").read_text(encoding="utf-8"))
 
 
 def _region(text: str, begin: str, end: str) -> str:

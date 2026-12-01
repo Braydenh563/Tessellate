@@ -94,7 +94,7 @@ def test_the_phone_bar_is_one_row_and_the_format_panel_stays_reachable_from_more
     assert ".wb-topbar #wb-format-btn" in rule and ".wb-menu-caret" in rule and "display: none" in rule
     assert ".wb-topbar .wb-topbar-right {\n    gap: 0;" in rule
     # The button goes, the command stays: More lists every command the bar does not carry (wbPhoneCarries).
-    commands = (JS / "whiteboard-commands.js").read_text(encoding="utf-8")
+    commands = frontend_text("whiteboard-commands.js")
     assert 'id: "format-panel"' in commands and 'menu: "Format panel"' in commands
     # The picker's phone face is the name alone and its tooltip the whole row.
     assert "opt.dataset.faceNarrow = board.title;" in WB
@@ -199,7 +199,7 @@ def test_the_template_offers_close_button_is_a_real_target_and_the_strip_keeps_i
 
 
 def test_the_shortcut_sheet_reads_each_commands_surface_so_a_shared_key_is_never_ambiguous():
-    commands = (JS / "whiteboard-commands.js").read_text(encoding="utf-8")
+    commands = frontend_text("whiteboard-commands.js")
     render = _block(commands, "function renderWbShortcutSheet(list) {", "\n}\n")
     # With a board open: that surface's keys only. Otherwise every key, a shared one naming its surface.
     assert 'wbIsMap() ? "map" : "board"' in render

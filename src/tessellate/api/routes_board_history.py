@@ -120,27 +120,39 @@ def _board_events(db: Session, board_id: int | None, current: dict[str, object])
     #: (a compacted row names nothing: before any board is named, it waits for
     #: the first one that is).
     for key, rows in list(out.items()):
-        kept, where, waiting = [], None, []
-        for row in rows:
-            payload = row.payload or {}
-            named = False
-            for side in ("after", "before"):
-                value = payload.get(side)
-                if isinstance(value, dict) and "board_id" in value:
-                    where, named = value["board_id"], True
-                    break
-            if not named and where is None and not kept:
-                waiting.append(row)
-                continue
-            if where == board_id:
-                kept.extend(waiting)
-                kept.append(row)
-            waiting = []
+        kept = _on_this_board(rows, board_id)
         if kept:
             out[key] = kept
         else:
             del out[key]
     return out
+
+
+def _named_board(row: AuditLog) -> tuple[bool, object]:
+    """(whether the event's payload names a board, which): the after side first, then the before."""
+    payload = row.payload or {}
+    for side in ("after", "before"):
+        value = payload.get(side)
+        if isinstance(value, dict) and "board_id" in value:
+            return True, value["board_id"]
+    return False, None
+
+
+def _on_this_board(rows: list[AuditLog], board_id: int | None) -> list[AuditLog]:
+    """The events of one item's log that belong to this board."""
+    kept, where, waiting = [], None, []
+    for row in rows:
+        named, found = _named_board(row)
+        if named:
+            where = found
+        if not named and where is None and not kept:
+            waiting.append(row)
+            continue
+        if where == board_id:
+            kept.extend(waiting)
+            kept.append(row)
+        waiting = []
+    return kept
 
 
 def _begins(row: AuditLog) -> bool:
@@ -264,7 +276,7 @@ def _moments(rows: list[AuditLog]) -> list[dict]:
 def _require_board(db: Session, board_id: int | None) -> None:
     if board_id is None:
         return
-    entry = db.get(Entry, board_id)
+    entry = whiteboard_repo.entry(db, board_id)
     if entry is None or entry.is_deleted:
         raise HTTPException(status_code=404, detail="That board could not be found.")
 
@@ -323,7 +335,7 @@ def _board_settings(entry: Entry) -> dict:
 
 
 def _snapshot_board(db: Session, board_id: int) -> Entry:
-    entry = db.get(Entry, board_id)
+    entry = whiteboard_repo.entry(db, board_id)
     if entry is None or entry.is_deleted:
         raise HTTPException(status_code=404, detail="That board could not be found.")
     return entry
@@ -469,7 +481,7 @@ def _remove_gone(db: Session, board_id: int, scope: set[str], current: dict, sta
             row = current[key]
             events.record(db, "deleted", KINDS[kind][0], row.id, f"{kind} off board {board_id} (history)",
                           payload={"before": _state_of(kind, row), "after": dict(events.DELETED)})
-            db.delete(row)
+            whiteboard_repo.delete_row(db, row)
             counts["removed"] += 1
     return removed
 
@@ -488,7 +500,7 @@ def _restore_one(db: Session, board_id: int, key: str, state: dict, current: dic
     kind = key.split(":")[0]
     etype, model = KINDS[kind]
     if kind == "node":
-        entry = db.get(Entry, state.get("entry_id"))
+        entry = whiteboard_repo.entry(db, state.get("entry_id"))
         if entry is None or entry.is_deleted:
             return
     values = {f: state.get(f) for f in FIELDS[kind] if f in state}
@@ -497,9 +509,7 @@ def _restore_one(db: Session, board_id: int, key: str, state: dict, current: dic
         values["hidden"] = bool(values.get("hidden"))
     row = current.get(key)
     if row is None:
-        row = model(board_id=board_id, **values)
-        db.add(row)
-        db.flush()
+        row = whiteboard_repo.add_row(db, model(board_id=board_id, **values))
         made[key] = row.id
         touched.append((kind, row))
         counts["made"] += 1
@@ -526,7 +536,7 @@ def _drop_orphaned_links(db: Session, board_id: int, current: dict, removed: set
         if any(f"{data.get(kind_key) or 'node'}:{data[id_key]}" in removed for id_key, kind_key in _link_ends(data)):
             events.record(db, "deleted", "whiteboard_sketch", row.id, f"sketch off board {board_id} (history)",
                           payload={"before": _state_of("sketch", row), "after": dict(events.DELETED)})
-            db.delete(row)
+            whiteboard_repo.delete_row(db, row)
             counts["removed"] += 1
 
 
@@ -545,7 +555,7 @@ def _repoint_link(db: Session, row, made: dict, alive: set[str], counts: dict) -
             whole = False
     row.data = json.dumps(data)
     if not whole and row.id in made.values():
-        db.delete(row)
+        whiteboard_repo.delete_row(db, row)
         counts["made"] -= 1
         for k in [k for k, v in made.items() if v == row.id]:
             del made[k]

@@ -232,7 +232,7 @@ def test_a_new_maps_offer_and_the_tiles_draw_from_the_one_list():
     js = (JS / "whiteboard-templates.js").read_text(encoding="utf-8")
     offer = js[js.index("function wbRenderMapTemplates") :]
     assert 'wbLibSets.get("maps")' in offer and "wbThumbSvg(wbMapThumbSpec(entry))" in offer
-    lib = (JS / "whiteboard-library.js").read_text(encoding="utf-8")
+    lib = frontend_text("whiteboard-library.js")
     thumb = lib[lib.index("function wbLibThumb") :]
     assert "wbMapThumbSpec(entry)" in thumb[: thumb.index("\n}\n")]
     lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")

@@ -9,10 +9,12 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tests._js_scope import unwrapped
+
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = (ROOT / "frontend/js/utility-tools.js").read_text(encoding="utf-8")
+SRC = unwrapped((ROOT / "frontend/js/utility-tools.js").read_text(encoding="utf-8"))
 CLOCK_PART = SRC[: SRC.index("//: The text a palette command acts on")]
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")

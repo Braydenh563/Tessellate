@@ -10,8 +10,10 @@ import json
 import re
 from pathlib import Path
 
+from tests._js_scope import unwrapped
+
 from tessellate.ai import find_it
-from tests._app_js import with_pieces
+from tests._app_js import with_pieces, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 GOLD = json.loads((ROOT / "tests" / "fixtures" / "find_it_gold.json").read_text(encoding="utf-8"))
@@ -49,7 +51,7 @@ def test_the_manual_paths_are_in_the_gold_set():
 def test_every_place_lands_somewhere_real():
     """A reveal key is one `revealFeature` knows; a Settings section is one
     the Settings window has; a tab is a tab."""
-    reveal = (ROOT / "frontend" / "js" / "reveal-targets.js").read_text(encoding="utf-8")
+    reveal = unwrapped((ROOT / "frontend" / "js" / "reveal-targets.js").read_text(encoding="utf-8"))
     keys = set(re.findall(r'^  "?([a-z0-9-]+)"?: \{', reveal[reveal.index("const REVEAL_TARGETS"):], re.M))
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     sections = set(re.findall(r'data-section="([a-z]+)"', html))
@@ -95,7 +97,7 @@ def test_through_the_route_with_no_model(client):
 
 
 def test_the_page_opens_a_reveal_link_and_a_choice():
-    js = (ROOT / "frontend" / "js" / "ask-compose.js").read_text(encoding="utf-8")
+    js = frontend_text("ask-compose.js")
     body = js[js.index("function digestOffer"):js.index("//: **Wrong fact and Pin as true")]
     assert 'offer.surface.startsWith("reveal:")' in body and "revealFeature(" in body
     assert "offer.also" in body

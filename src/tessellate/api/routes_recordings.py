@@ -28,7 +28,7 @@ from tessellate.api import paging
 from tessellate.api.downloads import attachment_headers, sealed_aware, sealed_http
 from tessellate.core import activity, deps, jobs, recordings, sealed_files, spacelock, transcript, vault
 from tessellate.core import recording_trim as trim_audio
-from tessellate.core.database import Entry, Recording, SealedWriteRefused, utcnow
+from tessellate.core.database import Recording, SealedWriteRefused, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import bin as other_bin
 from tessellate.entry import manager_text
@@ -36,6 +36,7 @@ from tessellate.entry import meetings as meeting_shape
 from tessellate.entry.manager import log_action
 from tessellate.repo import content as content_repo
 from tessellate.repo import recordings as recordings_repo
+from tessellate.repo import notes as notes_repo
 
 router = APIRouter(tags=["recordings"])
 #: `<audio src>` sends the media cookie, never the X-Auth-Token header, so
@@ -549,7 +550,7 @@ def _named_if_unlabelled(session: Session, row: Recording, segments: list[dict])
 def _people_at(session: Session, row: Recording) -> list[str]:
     """The attendees of the meeting it was recorded into: names the model
     may use, read from the note, never guessed."""
-    entry = session.get(Entry, row.entry_id) if row.entry_id else None
+    entry = notes_repo.find(session, row.entry_id) if row.entry_id else None
     return meeting_shape.attendees(manager_text.readable_content(entry)) if entry else []
 
 

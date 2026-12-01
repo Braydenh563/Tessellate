@@ -34,7 +34,7 @@ def test_b7_deletes_are_top_level_functions_with_no_render_refs() -> None:
         # Declared at column 0: not a closure re-made by each render.
         assert f"\nasync function {name}(d) {{" in BOARD, name
     assert "DeleteSketchRef" not in BOARD and "DeleteNodeRef" not in BOARD and "DeleteObjectRef" not in BOARD
-    interchange = (ROOT / "frontend" / "js" / "whiteboard-interchange.js").read_text(encoding="utf-8")
+    interchange = frontend_text("whiteboard-interchange.js")
     assert "DeleteObjectRef" not in interchange
     render = _function(BOARD, "renderWhiteboard")
     assert "async function wbDelete" not in render and "async function delete" not in render

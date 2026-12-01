@@ -214,8 +214,8 @@ def _stop_source(data_dir: Path) -> dict:
     return {"stopped": True}
 
 
-def _start_from_source(data_dir: Path, on_ready=None) -> dict:
-    """Install on first use (in the background), then spawn the process."""
+def _refuse_or_reuse(data_dir: Path, on_ready) -> dict | None:
+    """The checks before any spawn: raise while an install failed, runs or is missing; answer when one already runs."""
     if _install_state["error"]:
         error = _install_state["error"]
         _install_state["error"] = ""
@@ -241,6 +241,55 @@ def _start_from_source(data_dir: Path, on_ready=None) -> dict:
         )
     if searxng_manager._source_state(data_dir) == "running" and websearch.probe_searxng(base_url()):
         return {"url": base_url(), "started": False, "backend": "source"}
+    return None
+
+
+def _every_port_taken(tried: list[int]) -> SearxngError:
+    logging.getLogger("tessellate.searxng").warning(
+        "Every port was taken (%s); TESSELLATE_SEARXNG_PORT chooses another.",
+        ", ".join(str(p) for p in tried),
+    )
+    #: The way out stays in the message, not only the log (the test
+    #: name says it: "names them all and the way out"): a person with
+    #: every port taken needs to know a port can be chosen.
+    return SearxngError(
+        "Every port Tessellate tried for SearXNG was already in use "
+        f"({', '.join(str(p) for p in tried)}). Free one of them, or "
+        "choose another port with the TESSELLATE_SEARXNG_PORT setting, "
+        "and press Start again."
+    )
+
+
+def _never_answered(data_dir: Path, said: str) -> SearxngError:
+    logging.getLogger("tessellate.searxng").warning(
+        "SearXNG didn't answer within %ss. Its own output was:\n%s",
+        SOURCE_START_TIMEOUT,
+        said or "(nothing: it wrote no output at all)",
+    )
+    if said:
+        #: SearXNG's own last line, quoted: capturing its output exists so
+        #: the message stops guessing ("a failed start quotes what SearXNG
+        #: said", a decision kept through the wording sweep). One line,
+        #: clipped, in quotes as its words, with the full log named.
+        last = next((ln.strip() for ln in reversed(said.splitlines()) if ln.strip()), "")
+        if len(last) > 160:
+            last = last[:159] + "…"
+        return SearxngError(
+            "SearXNG started but never answered. The last thing it said "
+            f"was “{last}”. Its full log is at {log_path(data_dir)}."
+        )
+    return SearxngError(
+        "SearXNG started but wrote nothing and never answered, which "
+        "usually means it stopped straight away. Check that port "
+        f"{host_port()} is free. Its log is at {log_path(data_dir)}."
+    )
+
+
+def _start_from_source(data_dir: Path, on_ready=None) -> dict:
+    """Install on first use (in the background), then spawn the process."""
+    reused = _refuse_or_reuse(data_dir, on_ready)
+    if reused is not None:
+        return reused
     # The settled port first, then every fallback. choose_port() already
     # avoids ports it can see are taken, but seeing is racy, the honest
     # check is SearXNG itself failing to bind, and that failure is fixed by
@@ -274,43 +323,10 @@ def _start_from_source(data_dir: Path, on_ready=None) -> dict:
                 "was stopped. Press Start again when the install finishes."
             )
         if _port_clash(said):
-            if remaining:
-                logging.getLogger("tessellate.searxng").info(
-                    "Port %s was taken after all, trying %s.", port, remaining[0]
-                )
-                continue
-            logging.getLogger("tessellate.searxng").warning(
-                "Every port was taken (%s); TESSELLATE_SEARXNG_PORT chooses another.",
-                ", ".join(str(p) for p in tried),
+            if not remaining:
+                raise _every_port_taken(tried)
+            logging.getLogger("tessellate.searxng").info(
+                "Port %s was taken after all, trying %s.", port, remaining[0]
             )
-            #: The way out stays in the message, not only the log (the test
-            #: name says it: "names them all and the way out"): a person with
-            #: every port taken needs to know a port can be chosen.
-            raise SearxngError(
-                "Every port Tessellate tried for SearXNG was already in use "
-                f"({', '.join(str(p) for p in tried)}). Free one of them, or "
-                "choose another port with the TESSELLATE_SEARXNG_PORT setting, "
-                "and press Start again."
-            )
-        logging.getLogger("tessellate.searxng").warning(
-            "SearXNG didn't answer within %ss. Its own output was:\n%s",
-            SOURCE_START_TIMEOUT,
-            said or "(nothing: it wrote no output at all)",
-        )
-        if said:
-            #: SearXNG's own last line, quoted: capturing its output exists so
-            #: the message stops guessing ("a failed start quotes what SearXNG
-            #: said", a decision kept through the wording sweep). One line,
-            #: clipped, in quotes as its words, with the full log named.
-            last = next((ln.strip() for ln in reversed(said.splitlines()) if ln.strip()), "")
-            if len(last) > 160:
-                last = last[:159] + "\u2026"
-            raise SearxngError(
-                "SearXNG started but never answered. The last thing it said "
-                f"was \u201c{last}\u201d. Its full log is at {log_path(data_dir)}."
-            )
-        raise SearxngError(
-            "SearXNG started but wrote nothing and never answered, which "
-            "usually means it stopped straight away. Check that port "
-            f"{host_port()} is free. Its log is at {log_path(data_dir)}."
-        )
+            continue
+        raise _never_answered(data_dir, said)

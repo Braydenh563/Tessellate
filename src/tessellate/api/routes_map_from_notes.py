@@ -44,6 +44,7 @@ from tessellate.repo import categories as categories_repo
 from tessellate.core.deps import get_session
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.repo import notes as notes_repo
+from tessellate.repo import whiteboard as whiteboard_repo
 
 router = APIRouter(prefix="/whiteboard", tags=["whiteboard"])
 
@@ -283,12 +284,10 @@ class MapFromNotes(BaseModel):
     root_id: int | None = None
 
 
-@router.post("/maps/from-notes", status_code=201)
-def map_from_notes(body: MapFromNotes, db: Session = Depends(get_session)):
-    from tessellate.api import routes_whiteboard as wb
+def _map_rows(db: Session, wanted: list[int]) -> list[dict]:
+    """The live, non-board notes among `wanted`, in that order, as the rows the tree is built from."""
     from tessellate.entry import manager_text
 
-    wanted = list(dict.fromkeys(body.note_ids))
     found = {
         entry.id: entry
         for entry in notes_repo.by_ids(db, wanted)
@@ -310,6 +309,25 @@ def map_from_notes(body: MapFromNotes, db: Session = Depends(get_session)):
         except (TypeError, ValueError):
             tags = []
         rows.append({"id": entry.id, "title": title, "category": category_names.get(entry.category_id, ""), "tags": tags if isinstance(tags, list) else []})
+    return rows
+
+
+def _preorder(tree: dict) -> list[dict]:
+    """The tree's nodes in the order `_place_map_nodes` creates their objects: parent, then children left to right."""
+    flat: list[dict] = []
+    stack = [tree]
+    while stack:
+        node = stack.pop()
+        flat.append(node)
+        stack.extend(reversed(node["children"]))
+    return flat
+
+
+@router.post("/maps/from-notes", status_code=201)
+def map_from_notes(body: MapFromNotes, db: Session = Depends(get_session)):
+    from tessellate.api import routes_whiteboard as wb
+
+    rows = _map_rows(db, list(dict.fromkeys(body.note_ids)))
     if not rows:
         raise HTTPException(status_code=422, detail="None of those notes can go on a map.")
     edges = [(int(e[0]), int(e[1])) for e in body.edges if len(e) == 2]
@@ -319,16 +337,9 @@ def map_from_notes(body: MapFromNotes, db: Session = Depends(get_session)):
 
     entry = Entry(content=f"# {name}", is_board=True)
     wb._store_board_settings(entry, "map", "tree-both")
-    db.add(entry)
-    db.flush()
+    whiteboard_repo.add_row(db, entry)
     created = wb._place_map_nodes(db, entry.id, [tree])
-    flat: list[dict] = []
-    stack = [tree]
-    while stack:
-        node = stack.pop()
-        flat.append(node)
-        stack.extend(reversed(node["children"]))
-    for node, obj in zip(flat, created):
+    for node, obj in zip(_preorder(tree), created):
         obj.x, obj.y = positions.get(node["ref"], (obj.x, obj.y))
     crossed = wb._restore_import_links(db, entry.id, [tree], created)
     wb._record_map_creation(
@@ -462,8 +473,7 @@ def map_from_note_entry(db: Session, entry: Entry, name: str = "") -> tuple[Entr
     name = _clip(name.strip() or title or f"Note {entry.id}", 100)
     board = Entry(content=f"# {name}", is_board=True)
     wb._store_board_settings(board, "map", "tree-right")
-    db.add(board)
-    db.flush()
+    whiteboard_repo.add_row(db, board)
     created = wb._place_map_nodes(db, board.id, [{"text": title or name, "note": entry.id, "children": branches}])
     wb._record_map_creation(db, board.id, name, f"map from note #{entry.id}, {len(created)} nodes", {"note_id": entry.id}, created)
     db.commit()
@@ -476,7 +486,7 @@ def map_from_note(note_id: int, db: Session = Depends(get_session)):
     """The note menu's Make a mind map."""
     from tessellate.api import routes_whiteboard as wb
 
-    entry = db.get(Entry, note_id)
+    entry = whiteboard_repo.entry(db, note_id)
     if entry is None or entry.is_deleted or entry.is_board:
         raise HTTPException(status_code=404, detail="No note with that id.")
     if entry.is_private:
@@ -513,8 +523,7 @@ def map_from_text(body: MapFromText, db: Session = Depends(get_session)):
     name = _clip(body.name.strip() or title or "Chat map", 100)
     board = Entry(content=f"# {name}", is_board=True)
     wb._store_board_settings(board, "map", "tree-right")
-    db.add(board)
-    db.flush()
+    whiteboard_repo.add_row(db, board)
     created = wb._place_map_nodes(db, board.id, [{"text": title or name, "children": branches}])
     wb._record_map_creation(db, board.id, name, f"map from chat text, {len(created)} nodes", {}, created)
     db.commit()

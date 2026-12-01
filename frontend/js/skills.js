@@ -722,12 +722,10 @@ function downloadJson(filename, payload) {
 // not reliably distinguishable, and a wrong guess here is a silent failure in
 // the direction we are trying to fix.
 let isDesktopShell = null; // null = not yet asked
-//: One `/health` read for both questions below.
-let healthFactsOnce = null;
-
+//: One `/health` read for both questions below (kept on the function: one global fewer).
 function healthFacts() {
-  healthFactsOnce ||= apiJson("/health", { silent: true }).catch(() => null);
-  return healthFactsOnce;
+  healthFacts.once ||= apiJson("/health", { silent: true }).catch(() => null);
+  return healthFacts.once;
 }
 
 //: `/health` answers per device: a phone on the network is never the desktop
@@ -741,6 +739,12 @@ async function desktopShell() {
     isDesktopShell = !!(health && health.desktop);
   }
   return isDesktopShell;
+}
+
+//: The desktop's one-time console question (onboarding.js, lazy), asked only where it can be: in a browser the
+//: stand-in fetched the bundle, and with it the faces (554 KB), at boot just to learn this was not the app.
+async function askConsoleViewIntro() {
+  if (prefsCache && !prefsCache.console_view_intro_seen && (await desktopShell())) maybeShowConsoleViewIntro();
 }
 
 //: The words the server refuses with (`api/this_computer.py` REFUSAL), shown

@@ -14,7 +14,7 @@ from tests._objmove_node import needs_node, run
 
 @needs_node
 def test_the_apps_own_finished_jobs_stay_out_of_the_bell():
-    out = run(["chat-tasks.js"], """
+    out = run(["status-tasks.js"], """
     const own = (origin, outcome) => taskEndingIsAppsOwn({ origin, outcome });
     __out([own("", "completed"), own("app", "completed"), own("schedule", "completed"),
            own("start-up", "completed"), own("you", "completed"), own("", "failed"),
@@ -23,11 +23,11 @@ def test_the_apps_own_finished_jobs_stay_out_of_the_bell():
     assert out == [True, True, True, True, False, False, False, False]
 
 
-def test_renderTaskHistory_settles_a_started_row_before_skipping():
+def test_recordEndings_settles_a_started_row_before_skipping():
     from tests._objmove_node import JS
 
-    text = (JS / "chat-tasks.js").read_text(encoding="utf-8")
-    body = text[text.index("function renderTaskHistory("):]
+    text = (JS / "status-tasks.js").read_text(encoding="utf-8")
+    body = text[text.index("noticeTaskTransitions.recordEndings = function ("):]
     assert body.index("settleStartedNotification(") < body.index("taskEndingIsAppsOwn(")
 
 

@@ -35,9 +35,7 @@ for (let shard = 0; shard < SHARDS; shard += 1) {
     const errors = watchErrors(page);
     await openEquationTab(page);
     const every = await page.evaluate(() =>
-      mathEditorGroups()
-        .filter((group) => group.structures)
-        .flatMap((group) => group.items.filter((item) => /#[?@]/.test(item.tex)).map((item) => ({ name: item.name, slots: (item.tex.match(/#[?@]/g) || []).length })))
+      MATH_EDITOR_TEMPLATES.flatMap(([, , items]) => items.filter(([, tex]) => /#[?@]/.test(tex)).map(([name, tex]) => ({ name, slots: (tex.match(/#[?@]/g) || []).length })))
     );
     expect(every.length, "the palette has its structures").toBeGreaterThan(90);
     const structures = every.filter((_, i) => i % SHARDS === shard);

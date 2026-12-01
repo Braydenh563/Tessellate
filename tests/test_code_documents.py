@@ -595,7 +595,7 @@ def test_a_csv_document_the_query_names_is_a_table():
     run = _fn(code, "docRunCode")
     assert 'if (type.ext === "sql")' in run and "request.tables = await docSqlCsvTables(source);" in run
     assert 'apiJson("/documents/contents?file_type=csv")' in code
-    core = (JS / "run-core.js").read_text(encoding="utf-8")
+    core = _js_scope.unwrapped((JS / "run-core.js").read_text(encoding="utf-8"))
     assert 'return { ...runBase(request, "sql"), lib: { js, wasm }, tables };' in core
 
 
@@ -609,7 +609,7 @@ def test_the_contents_read_narrows_to_one_file_type(client):
 
 # Row 1072: JSX in a .js document ran without the JSX pass.
 def test_jsx_in_a_js_document_gets_the_jsx_pass_and_nothing_else(tmp_path):
-    core = (JS / "run-core.js").read_text(encoding="utf-8")
+    core = _js_scope.unwrapped((JS / "run-core.js").read_text(encoding="utf-8"))
     start = core.index("const RUN_JSX_MARKUP")
     hint = core[start : core.index("\n", start)]
     sucrase = (ROOT / "frontend/vendor/sucrase/sucrase.min.js").read_text(encoding="utf-8")

@@ -6103,8 +6103,35 @@
     }
     return true;
   };
+  //: The pacer's side of `atlasTailCalm.rest.pacer` (atlas-life.js cannot see this file's names): input after a rest runs the
+  //: next beat now, not up to a second later. The waker read `nmbTempo` from there and never ran (L-general-61).
+  function nameMarkBuddyKick() {
+    if (!nmbTempo.timer) return;
+    clearTimeout(nmbTempo.timer);
+    nameMarkBuddyTempo();
+  }
+  //: Hands the figure holds on by, while they are not shown: paused where they are, off the pacer's list.
+  function nameMarkBuddyHideHands(buddy) {
+    //: **Nor the hands it holds on by, while they are not shown** (Brief 34
+    //: decision 7). The hold's reach (`.nmb-hold`, shown only hanging,
+    //: carried or in a stretch, a yawn or a cheer) was stepped twenty times
+    //: a second on a figure sitting or standing: each step restyled the
+    //: drawing, and reading the next beat's play states paid for it (a 15s
+    //: profile of the corner Atlas at rest: 494ms in this function). Hidden
+    //: hands are paused where they are, and taken up again within a second
+    //: of showing.
+    if (!buddy.matches(NMB_HOLD_SHOWN)) {
+      //: Read every state, then pause (lag log: `nameMarkBuddyTempo` 26ms, forced layout 25ms): a `pause()` ahead of
+      //: the next animation's `playState` made that read settle the figure's style again.
+      const hidden = nmbTempo.anims.filter((a) => a.effect.target.closest(".nmb-hold"));
+      const running = hidden.filter((a) => a.playState === "running");
+      nmbTempo.anims = nmbTempo.anims.filter((a) => !hidden.includes(a));
+      for (const a of running) a.pause();
+    }
+  }
   function nameMarkBuddyTempo() {
     nmbTempo.timer = 0;
+    if (globalThis.atlasTailCalm && !atlasTailCalm.rest.pacer) atlasTailCalm.rest.pacer = nameMarkBuddyKick;
     const buddy = document.getElementById("nm-buddy");
     if (!buddy || typeof buddy.getAnimations !== "function") {
       nmbTempo.anims = [];
@@ -6151,22 +6178,7 @@
       //: Nor Atlas's blink (atlas.js, `atlasBlink`, 320ms): stepped at
       //: 10Hz its lid jumped in three steps.
       nmbTempo.anims = buddy.getAnimations({ subtree: true }).filter((a) => a.effect?.target instanceof SVGElement && !(a.effect.target instanceof SVGSVGElement) && !(typeof CSSTransition === "function" && a instanceof CSSTransition) && a.id !== "nmb-blend" && a.id !== "atl-blink" && a.playState !== "finished");
-      //: **Nor the hands it holds on by, while they are not shown** (Brief 34
-      //: decision 7). The hold's reach (`.nmb-hold`, shown only hanging,
-      //: carried or in a stretch, a yawn or a cheer) was stepped twenty times
-      //: a second on a figure sitting or standing: each step restyled the
-      //: drawing, and reading the next beat's play states paid for it (a 15s
-      //: profile of the corner Atlas at rest: 494ms in this function). Hidden
-      //: hands are paused where they are, and taken up again within a second
-      //: of showing.
-      if (!buddy.matches(NMB_HOLD_SHOWN)) {
-        //: Read every state, then pause (lag log: `nameMarkBuddyTempo` 26ms, forced layout 25ms): a `pause()` ahead of
-        //: the next animation's `playState` made that read settle the figure's style again.
-        const hidden = nmbTempo.anims.filter((a) => a.effect.target.closest(".nmb-hold"));
-        const running = hidden.filter((a) => a.playState === "running");
-        nmbTempo.anims = nmbTempo.anims.filter((a) => !hidden.includes(a));
-        for (const a of running) a.pause();
-      }
+      nameMarkBuddyHideHands(buddy);
       //: **What animates inside one of Atlas's layers goes at half that**
       //: (libtl-0926, from the Atlas agent's report): a mood's small effects
       //: (sparkles, the thinking dots, a drop), each step of which is a

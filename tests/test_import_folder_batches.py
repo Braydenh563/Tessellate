@@ -11,18 +11,20 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 from tessellate.api import routes_settings_transfer
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def _body() -> str:
-    text = (ROOT / "frontend" / "js" / "settings-data.js").read_text(encoding="utf-8")
+    text = frontend_text("settings-data.js")
     return text.split("async function importMarkdown", 1)[1].split("\n}\n", 1)[0]
 
 
 def test_the_batch_size_is_the_servers_cap():
-    text = (ROOT / "frontend" / "js" / "settings-data.js").read_text(encoding="utf-8")
+    text = frontend_text("settings-data.js")
     size = int(re.search(r"const IMPORT_MARKDOWN_BATCH = (\d+);", text).group(1))
     assert size == routes_settings_transfer.MAX_IMPORT_FILES
 

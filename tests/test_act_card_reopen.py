@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 from tessellate.ai import consent_store
 from tessellate.api.routes_conversations import _hydrate_acts, _saved_acts
 
@@ -96,7 +98,7 @@ def test_the_reopen_path_redraws_the_card():
     kit = (ROOT / "frontend/js/sheets-selects.js").read_text(encoding="utf-8")
     assert "renderToolConfirm.saved(handles, message)" in kit
     assert "renderToolConfirm(act.type" in (ROOT / "frontend/js/answer-kit.js").read_text(encoding="utf-8")
-    card = (ROOT / "frontend/js/ask-compose.js").read_text(encoding="utf-8")
+    card = frontend_text("ask-compose.js")
     assert "event.notice" in card and "offer.notice" in card
     assert "This offer has expired. Ask again to redo it." in (ROOT / "src/tessellate/api/routes_conversations.py").read_text(encoding="utf-8")
 
