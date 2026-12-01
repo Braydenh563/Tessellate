@@ -47,18 +47,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearApiCache` | frontend/js/app.js:479 |
 | `confirmDialog` | frontend/js/app.js:1170 |
 | `confirmVerb` | frontend/js/app.js:1161 |
-| `ensureModule` | frontend/js/app.js:1676 |
+| `ensureModule` | frontend/js/app.js:1677 |
 | `enterWithoutPassword` | frontend/js/app.js:558 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:765 |
 | `initAuth` | frontend/js/app.js:778 |
-| `installStandIns` | frontend/js/app.js:1854 |
-| `lazyAssetStamp` | frontend/js/app.js:1636 |
-| `lazyScript` | frontend/js/app.js:1654 |
+| `installStandIns` | frontend/js/app.js:1855 |
+| `lazyAssetStamp` | frontend/js/app.js:1637 |
+| `lazyScript` | frontend/js/app.js:1655 |
 | `lockFieldForPin` | frontend/js/app.js:674 |
 | `lockNow` | frontend/js/app.js:737 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1700 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1701 |
 | `promptDialog` | frontend/js/app.js:1273 |
 | `purgeLockedContent` | frontend/js/app.js:716 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
@@ -77,7 +77,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:827 |
 | `startWithoutPassword` | frontend/js/app.js:543 |
-| `whenScriptsLoaded` | frontend/js/app.js:1617 |
+| `whenScriptsLoaded` | frontend/js/app.js:1618 |
 | `wireBackdropClose` | frontend/js/app.js:1389 |
 
 ### frontend/js/prefs.js (8)
