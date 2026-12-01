@@ -751,16 +751,6 @@ function currentAccentHex() {
   );
 }
 
-function applyAccent(name, remember = true) {
-  // applyThemePreset re-applies the theme's accent without recording it as a
-  // manual choice: otherwise merely picking a theme would pin its colour as
-  // an override and the next theme couldn't change it.
-  if (remember) prefs.set("accent", name);
-  applyEffectiveAccent();
-  if (bgArtOn()) startBgArt(); // repaint the background in the new accent
-  refreshArtForTheme(); // its wash is painted from the accent as well
-  renderBrandLogo(); // recolour the emblem too
-}
 
 // Which accent the app actually wears, decided in one place.
 //
@@ -1141,9 +1131,6 @@ function applyThemePreset(name, chosenByUser = false) {
   if (bgArtOn()) startBgArt();
 }
 
-function manualOverrides() {
-  return OVERRIDABLE_KEYS.filter((key) => prefs.get(key, null) !== null);
-}
 
 // --- building a scheme from one colour ---------------------------------------
 //
@@ -1632,27 +1619,6 @@ function renderProgressMotionHint() {
   hint.classList.toggle("hidden", !text);
 }
 
-// The two seeded styles say what they grew from and what grew, so the
-// name-to-ecosystem link is visible rather than a hidden rule (the species
-// are the same ones bg-art.js draws: same strains, same genome).
-function renderBgStyleHint() {
-  const hint = $("bg-style-hint");
-  if (!hint) return;
-  if (typeof bgArtStrains !== "function") {
-    ensureModule("bgArt").then((ok) => ok && renderBgStyleHint());
-    return;
-  }
-  const style = bgArtStyle();
-  let text = "";
-  if ((style === "microbes" || style === "mycelium")) {
-    const seed = bgArtSeedText();
-    const names = bgArtStrains(seed, bgArtStrainCount(seed)).map(bgArtSpeciesName);
-    const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
-    text = `Grown from "${seed}": ${list}. A new display name grows a new one.`;
-  }
-  hint.textContent = text;
-  hint.classList.toggle("hidden", !text);
-}
 
 function renderBgMotionHint() {
   const hint = $("bg-motion-hint");
@@ -1804,103 +1770,6 @@ function stopBgArt() {
 // Which generative background to paint. Persisted like the other
 // appearance prefs (user asked for more variety of art).
 const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift"];
-//: The cards (Brief 95): a name and one line each, shown lightest first by
-//: their measured cost (`BG_ART_COST`, bg-art.js).
-const BG_ART_INFO = {
-  aurora: ["Aurora", "Curtains of light"],
-  constellation: ["Constellation", "Stars at three depths"],
-  waves: ["Waves", "Rolling lines"],
-  bubbles: ["Floating orbs", "Rising glass bubbles"],
-  mesh: ["Mesh gradient", "Slow colour fields"],
-  microbes: ["Microbes", "An ecosystem grown from your name"],
-  mycelium: ["Mycelium", "A network grown from your name"],
-  dusk: ["Dusk", "A sky and a slow glow"],
-  ripples: ["Ripples", "Rings on still water"],
-  fireflies: ["Fireflies", "Soft lights wandering"],
-  rain: ["Rain", "Fine streaks falling"],
-  wander: ["Wander", "Pen strokes that walk"],
-  drift: ["Drift", "Slow colour noise"],
-};
-
-//: Built once, then only marked; the previews are drawn when the cards are
-//: on screen and again only when what they show (mode, accent, intensity,
-//: name) has changed.
-function renderBgStyleGrid() {
-  const grid = $("bg-art-style");
-  if (!grid) return;
-  if (typeof BG_ART_COST === "undefined") {
-    ensureModule("bgArt").then((ok) => ok && renderBgStyleGrid());
-    return;
-  }
-  if (!grid.childElementCount) {
-    const order = [...BG_ART_STYLES].sort((a, b) => BG_ART_COST[a] - BG_ART_COST[b]);
-    for (const name of order) {
-      const [label, note] = BG_ART_INFO[name];
-      const tier = bgArtTier(name);
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "theme-card bg-style-card";
-      card.dataset.bgStyle = name;
-      card.title = `${label}: ${note.toLowerCase()}. ${tier}, about ${BG_ART_COST[name].toFixed(1)}ms a frame.`;
-      const preview = document.createElement("canvas");
-      preview.className = "theme-preview bg-style-preview";
-      preview.width = 160;
-      preview.height = 90;
-      const title = document.createElement("span");
-      title.className = "theme-name";
-      title.textContent = label;
-      //: The cost is a facts row of its own, so a long name never pushes the
-      //: label onto a second line on some cards and not others.
-      const facts = document.createElement("span");
-      facts.className = "bg-style-facts"; // not a `.row`: a Settings row wraps, and this line never does
-      const ms = document.createElement("span");
-      ms.className = "theme-note";
-      ms.textContent = `${BG_ART_COST[name].toFixed(1)}ms a frame`;
-      facts.append(chip(tier, `item-label${tier === "Light" ? " is-ok" : tier === "Heavy" ? " is-warn" : ""}`), ms);
-      const line = document.createElement("span");
-      line.className = "theme-note";
-      line.textContent = note;
-      card.append(preview, title, facts, line);
-      card.addEventListener("click", () => {
-        prefs.set("bg-style", name);
-        if (!bgArtOn()) toggleBgArt(true);
-        else startBgArt();
-        renderAppearance();
-      });
-      grid.append(card);
-    }
-  }
-  const current = bgArtStyle();
-  for (const card of grid.children) {
-    const on = card.dataset.bgStyle === current;
-    card.classList.toggle("active", on && bgArtOn());
-    card.setAttribute("aria-pressed", String(on && bgArtOn()));
-  }
-  if (!grid.closest("details")?.open) return;
-  const o = {
-    dark: document.documentElement.dataset.mode === "dark",
-    accent: currentAccentHex(),
-    density: Math.max(0.25, (Number(appearancePref("bg-intensity")) || 90) / 90),
-    seedText: bgArtSeedText(),
-  };
-  const key = JSON.stringify(o);
-  if (grid.dataset.drawn === key) return;
-  grid.dataset.drawn = key;
-  //: One preview a frame, so opening the section never holds a frame for
-  //: all eleven at once.
-  const cards = [...grid.children];
-  const next = () => {
-    const card = cards.shift();
-    if (!card || grid.dataset.drawn !== key) return;
-    try {
-      bgArtPreview(card.dataset.bgStyle, o, card.querySelector("canvas"));
-    } catch (err) {
-      console.warn("Background preview failed:", err);
-    }
-    requestAnimationFrame(next);
-  };
-  requestAnimationFrame(next);
-}
 // One source of truth for the chosen style. This used to read a "bgArtStyle"
 // key that nothing writes any more (the picker saves "bg-style"), so the
 // builder always fell back to aurora no matter what was selected.
@@ -1978,16 +1847,6 @@ function startBgArt() {
   });
 }
 
-function toggleBgArt(on) {
-  prefs.set("bgArt", on ? "on" : "off");
-  //: Updates data-bg-art so the cards adjust with it, and, with the art on,
-  //: restarts it: `applyPalette` rebuilds the art from the accent (audit 1029
-  //: X15). A second `startBgArt` here mounted it twice per switch.
-  applyAppearance();
-  if (!on) stopBgArt();
-  //: The constellation moves only with it on (INBOX 1530 d).
-  refreshArtForTheme();
-}
 
 $("theme-btn").addEventListener("click", toggleTheme);
 $("theme-btn").addEventListener("contextmenu", (e) => { e.preventDefault(); openAppearancePanel(); });

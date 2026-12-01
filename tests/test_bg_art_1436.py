@@ -130,7 +130,7 @@ def test_wander_and_drift_follow_the_files_rules():
 
 
 def test_the_new_styles_are_registered_everywhere_a_style_is():
-    settings = SETTINGS.read_text(encoding="utf-8")
+    settings = SETTINGS.read_text(encoding="utf-8") + (FRONTEND / "js" / "settings-appearance.js").read_text(encoding="utf-8")
     text = BG_ART.read_text(encoding="utf-8")
     assert '"wander"' in settings and '"drift"' in settings
     assert re.search(r"\bwander: \[", settings) and re.search(r"\bdrift: \[", settings)

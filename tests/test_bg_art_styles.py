@@ -64,10 +64,10 @@ def _chunks() -> dict[str, str]:
 def _picker() -> list[str]:
     """The cards' names (Brief 95: the select became a grid of cards built
     from `BG_ART_INFO`, each with a preview and its measured cost)."""
-    text = SETTINGS.read_text(encoding="utf-8")
+    text = (FRONTEND / "js" / "settings-appearance.js").read_text(encoding="utf-8")
     body = text[text.index("const BG_ART_INFO = {") :]
-    body = body[: body.index("\n};")]
-    return re.findall(r"^  ([a-z]+): \[", body, flags=re.M)
+    body = body[: body.index("\n  };")]
+    return re.findall(r"^    ([a-z]+): \[", body, flags=re.M)
 
 
 def _costs() -> dict[str, float]:
@@ -199,7 +199,7 @@ def test_bg_art_is_a_lazy_bundle_settings_fetches():
     assert 'src="/js/bg-art.js' not in html
     entries = (FRONTEND / "js" / "lazy-entries.js").read_text(encoding="utf-8")
     assert 'bgArt: ["/js/bg-art.js"]' in entries
-    settings = SETTINGS.read_text(encoding="utf-8")
+    settings = SETTINGS.read_text(encoding="utf-8") + (FRONTEND / "js" / "settings-appearance.js").read_text(encoding="utf-8")
     assert 'typeof bgArtRun !== "function"' in settings and 'ensureModule("bgArt")' in settings
     assert 'typeof BG_ART_COST === "undefined"' in settings
 
