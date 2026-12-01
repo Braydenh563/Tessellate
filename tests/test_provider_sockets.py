@@ -185,8 +185,7 @@ def test_stopping_a_slow_stream_midway_stops_reading_at_once(openai_server, monk
     """Ledger 1530: the stand-in answers in ~150 ms, too fast to press Stop in. With
     `STREAM_DELAY_MS` it takes eight pauses; closing the generator after the first
     piece must return long before the rest arrive, and the server must not stall."""
-    import time as real_time
-    import types
+    import time
 
     module, url = openai_server
     hold = threading.Event()
@@ -201,28 +200,13 @@ def test_stopping_a_slow_stream_midway_stops_reading_at_once(openai_server, monk
 
     monkeypatch.setattr(module, "time", type("Clock", (), {"sleep": staticmethod(pause), "time": time.time}))
     monkeypatch.setattr(module, "STREAM_DELAY_MS", 300)
-    # The server's pauses between pieces: the first goes by, the rest are held
-    # on an event, so "the rest never arrive" is a fact, not a stretch of seconds.
-    gate = threading.Event()
-    pauses = []
-
-    def pause(seconds):
-        pauses.append(seconds)
-        if len(pauses) > 1:
-            gate.wait(30)
-
-    monkeypatch.setattr(module, "time", types.SimpleNamespace(sleep=pause, time=real_time.time))
     stream = OpenAICompatClient(url, timeout=10).chat_stream(module.MODEL_ID, ASK)
     first = next(piece for piece in stream if piece.get("content_delta"))
-    closer = threading.Thread(target=stream.close)
-    closer.start()
-    # A close that read the held pieces out would still be waiting on the gate.
-    closer.join(10)
-    stopped = not closer.is_alive()
-    gate.set()
-    closer.join(10)
+    stream.close()
     assert first["content_delta"]
-    assert stopped, "closing the stream waited for the pieces still to come"
+    # Counted: the server is still on the second pause, the rest never sent.
+    assert len(pauses) <= 2 and not hold.is_set(), pauses
+    hold.set()
     # The server is still healthy for the next request.
     monkeypatch.setattr(module, "STREAM_DELAY_MS", 0)
     again = list(OpenAICompatClient(url, timeout=10).chat_stream(module.MODEL_ID, ASK))

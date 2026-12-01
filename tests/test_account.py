@@ -394,7 +394,6 @@ def test_the_jobs_stream_route_ends_when_its_header_session_is_signed_out(client
     listed: list[int] = []
 
     def list_then_sign_out() -> dict:
-        listed.append(1)
         body = real()
         listed.append(1)
         routes_auth._active_tokens.clear()

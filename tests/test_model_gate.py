@@ -14,33 +14,33 @@ import threading
 import time
 
 from tessellate.core import jobs, model_gate
-from tests._clock import wall_time
 
 
 def test_background_waits_for_an_interactive_call_and_then_goes():
     released = threading.Event()
-    entered = threading.Event()
 
     entered, hold = threading.Event(), threading.Event()
 
     def chat() -> None:
         with model_gate.interactive():
             entered.set()
-            time.sleep(0.4)
+            hold.wait(10)
         released.set()
 
     thread = threading.Thread(target=chat)
     thread.start()
     assert entered.wait(10)
-    with wall_time() as wall:  # a lower bound: load only lengthens the wait
-        assert model_gate.yield_to_interactive(timeout=5)
+    threading.Timer(0.2, hold.set).start()
+    # Ordered, not timed (L-general-70): the way was clear only once the chat had left.
+    assert model_gate.yield_to_interactive(timeout=5)
+    assert released.is_set() or not model_gate.interactive_in_flight()
     thread.join()
-    assert released.is_set() and wall.took >= 0.2
 
 
 def test_background_gives_up_waiting_rather_than_starving():
     with model_gate.interactive():
-        # False is the give-up path; a wait that never ended would not return.
+        # The False is the proof (L-general-70): a wait that ignored its timeout
+        # would still be blocked on the call this block holds open.
         assert model_gate.yield_to_interactive(timeout=0.2) is False
 
 

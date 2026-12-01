@@ -405,17 +405,12 @@ def test_hiding_the_panel_never_waits_on_its_page(over):
 
     release, ran = threading.Event(), threading.Event()
     over.window = FakeWindow()
-    over.window.evaluate_js = lambda script: release.wait(30)
+    over.window.evaluate_js = lambda script: (release.wait(5), ran.set())
     over.panel_shown = True
-    # Event-held: the page call is stuck on `release` (30 s); a hide that
-    # waited on it would not return while the gate is held.
-    hide = threading.Thread(target=over._hide_panel_window, daemon=True)  # noqa: SLF001
-    hide.start()
-    hide.join(10)
-    stuck = hide.is_alive()
+    over._hide_panel_window()  # noqa: SLF001
+    # Held, not timed (L-general-70): the page was still waiting when the hide returned.
+    assert not ran.is_set() and over.panel_shown is False
     release.set()
-    hide.join(10)
-    assert not stuck and over.panel_shown is False
 
 
 def test_the_menu_height_is_capped_and_walk_is_not_offered_when_locked():

@@ -353,18 +353,12 @@ def test_a_slow_app_window_script_never_holds_the_click(monkeypatch, prefs):
     monkeypatch.setattr(launcher, "_focus_window", lambda window: None)
     gate, ran = threading.Event(), threading.Event()
     main = FakeWindow()
-    main.evaluate_js = lambda script: gate.wait(30) and main.calls.append(("js", script))
+    main.evaluate_js = lambda script: (gate.wait(5), ran.set())
     companion = launcher._attach_desk_companion(FakeWebview(), main, object())
-    # Event-held: the page's call is stuck on `gate` (30 s), so a click that
-    # waited on it would not return while the gate is held.
-    result: list[object] = []
-    click = threading.Thread(target=lambda: result.append(dc.DeskApi(companion).open_app("settings")), daemon=True)
-    click.start()
-    click.join(10)
-    stuck = click.is_alive()
+    assert dc.DeskApi(companion).open_app("settings")
+    # Held, not timed (L-general-70): the script was still waiting when the click returned.
+    assert not ran.is_set()
     gate.set()
-    click.join(10)
-    assert not stuck and result == [True]
     _wait(lambda: any(call[0] == "js" for call in main.calls))
 
 
