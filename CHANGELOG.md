@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Private space reminder tests run on the suite's fixed clock: their due time, 2026-12-01 09:00, passed on the real clock and the route refused it (5 posts in 4 tests).
 - Library: opening a file or image reading brings its row up when the grown row would leave the row below off screen.
 - Whiteboard: the View menu is three columns (a map's 667px is 434px) and the map look dialog two (1002px is 598px), both inside their ceilings (L-general-82).
 - Whiteboard: on a tall fishbone a rib no longer cuts across the cause boxes between the head and its topic (L-general-81).
