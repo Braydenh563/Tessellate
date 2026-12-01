@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9286, frontend ids 2883, CSS sections 549, backend routes 743, backend modules 11782, test files 3340, tests 25055, plan headings 699, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9286, frontend ids 2883, CSS sections 549, backend routes 743, backend modules 11785, test files 3340, tests 25055, plan headings 699, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9286)
 
@@ -15639,7 +15639,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (11782)
+## Backend modules (11785)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19943,55 +19943,63 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `asked_title` | src/tessellate/ai/guide_titles.py:19 |
 | `topic` | src/tessellate/ai/guide_titles.py:26 |
 
-### src/tessellate/ai/help_chat.py (45)
+### src/tessellate/ai/guide_ways.py (4)
 
 | Name | File:line |
 |---|---|
-| `_about_the_guide` | src/tessellate/ai/help_chat.py:632 |
+| `answer` | src/tessellate/ai/guide_ways.py:34 |
+| `badge` | src/tessellate/ai/guide_ways.py:40 |
+| `lines` | src/tessellate/ai/guide_ways.py:25 |
+| `prompt` | src/tessellate/ai/guide_ways.py:45 |
+
+### src/tessellate/ai/help_chat.py (44)
+
+| Name | File:line |
+|---|---|
+| `_about_the_guide` | src/tessellate/ai/help_chat.py:630 |
 | `_act_of` | src/tessellate/ai/help_chat.py:358 |
 | `_aliased_topics` | src/tessellate/ai/help_chat.py:397 |
-| `_aware` | src/tessellate/ai/help_chat.py:1081 |
-| `_beyond` | src/tessellate/ai/help_chat.py:910 |
-| `_early_reply` | src/tessellate/ai/help_chat.py:1126 |
+| `_aware` | src/tessellate/ai/help_chat.py:1059 |
+| `_beyond` | src/tessellate/ai/help_chat.py:907 |
+| `_early_reply` | src/tessellate/ai/help_chat.py:1104 |
 | `_forgiven` | src/tessellate/ai/help_chat.py:437 |
-| `_guide_lead` | src/tessellate/ai/help_chat.py:991 |
-| `_guide_opening` | src/tessellate/ai/help_chat.py:1007 |
+| `_guide_lead` | src/tessellate/ai/help_chat.py:971 |
+| `_guide_opening` | src/tessellate/ai/help_chat.py:987 |
 | `_keyword_in` | src/tessellate/ai/help_chat.py:306 |
 | `_keyword_pattern` | src/tessellate/ai/help_chat.py:237 |
 | `_keyword_regex` | src/tessellate/ai/help_chat.py:302 |
-| `_lead_topic_first` | src/tessellate/ai/help_chat.py:1048 |
+| `_lead_topic_first` | src/tessellate/ai/help_chat.py:1028 |
 | `_matching_topics` | src/tessellate/ai/help_chat.py:446 |
 | `_meaning_topics` | src/tessellate/ai/help_chat.py:528 |
 | `_normalise_keys` | src/tessellate/ai/help_chat.py:261 |
-| `_nothing_matched` | src/tessellate/ai/help_chat.py:835 |
-| `_off_topic` | src/tessellate/ai/help_chat.py:676 |
-| `_outside_the_app` | src/tessellate/ai/help_chat.py:644 |
-| `_place` | src/tessellate/ai/help_chat.py:973 |
-| `_preference` | src/tessellate/ai/help_chat.py:1023 |
-| `_prompt_for` | src/tessellate/ai/help_chat.py:739 |
-| `_read_as` | src/tessellate/ai/help_chat.py:1192 |
+| `_nothing_matched` | src/tessellate/ai/help_chat.py:832 |
+| `_off_topic` | src/tessellate/ai/help_chat.py:674 |
+| `_outside_the_app` | src/tessellate/ai/help_chat.py:642 |
+| `_place` | src/tessellate/ai/help_chat.py:953 |
+| `_preference` | src/tessellate/ai/help_chat.py:1003 |
+| `_prompt_for` | src/tessellate/ai/help_chat.py:737 |
+| `_read_as` | src/tessellate/ai/help_chat.py:1170 |
 | `_reading_topics` | src/tessellate/ai/help_chat.py:380 |
 | `_repaired` | src/tessellate/ai/help_chat.py:426 |
-| `_second_sentence` | src/tessellate/ai/help_chat.py:978 |
-| `_stated_lead` | src/tessellate/ai/help_chat.py:1032 |
-| `_tab_topics` | src/tessellate/ai/help_chat.py:725 |
-| `_unplaced` | src/tessellate/ai/help_chat.py:1139 |
-| `answer` | src/tessellate/ai/help_chat.py:1285 |
-| `answer_stream` | src/tessellate/ai/help_chat.py:1208 |
+| `_second_sentence` | src/tessellate/ai/help_chat.py:958 |
+| `_stated_lead` | src/tessellate/ai/help_chat.py:1012 |
+| `_tab_topics` | src/tessellate/ai/help_chat.py:723 |
+| `_unplaced` | src/tessellate/ai/help_chat.py:1117 |
+| `answer` | src/tessellate/ai/help_chat.py:1263 |
+| `answer_stream` | src/tessellate/ai/help_chat.py:1186 |
 | `badges_for` | src/tessellate/ai/help_chat.py:616 |
-| `composed_answer` | src/tessellate/ai/help_chat.py:1059 |
-| `composed_only` | src/tessellate/ai/help_chat.py:1111 |
-| `help_block_for` | src/tessellate/ai/help_chat.py:1368 |
+| `composed_answer` | src/tessellate/ai/help_chat.py:1039 |
+| `composed_only` | src/tessellate/ai/help_chat.py:1089 |
+| `help_block_for` | src/tessellate/ai/help_chat.py:1346 |
 | `help_listing` | src/tessellate/ai/help_chat.py:588 |
-| `names_app` | src/tessellate/ai/help_chat.py:1352 |
-| `offline_answer` | src/tessellate/ai/help_chat.py:1150 |
-| `social_reply` | src/tessellate/ai/help_chat.py:914 |
+| `names_app` | src/tessellate/ai/help_chat.py:1330 |
+| `offline_answer` | src/tessellate/ai/help_chat.py:1128 |
+| `social_reply` | src/tessellate/ai/help_chat.py:911 |
 | `source_names` | src/tessellate/ai/help_chat.py:584 |
 | `system_answer` | src/tessellate/ai/help_chat.py:565 |
 | `topic_title` | src/tessellate/ai/help_chat.py:551 |
-| `topics_for` | src/tessellate/ai/help_chat.py:683 |
-| `ways_for` | src/tessellate/ai/help_chat.py:962 |
-| `with_asks` | src/tessellate/ai/help_chat.py:1100 |
+| `topics_for` | src/tessellate/ai/help_chat.py:681 |
+| `with_asks` | src/tessellate/ai/help_chat.py:1078 |
 
 ### src/tessellate/ai/help_surface.py (2)
 

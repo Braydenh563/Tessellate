@@ -45,7 +45,7 @@ def test_each_way_is_one_line_in_sentence_case_with_no_em_dash() -> None:
     ways = TOPIC_META["links"]["ways"]
     assert len(ways) >= 6
     for _id, _tab, line in ways:
-        assert "\n" not in line and "—" not in line and line[0].isupper() and line.endswith(".")
+        assert "\n" not in line and chr(0x2014) not in line and line[0].isupper() and line.endswith(".")
 
 
 def test_other_link_questions_keep_their_own_answer() -> None:
@@ -56,7 +56,7 @@ def test_other_link_questions_keep_their_own_answer() -> None:
 
 def test_the_model_is_given_the_graph_way_first_when_asked_from_the_graph() -> None:
     messages, _ = help_chat._prompt_for(ASKED, None, "graph", None)
-    told = "\n".join(m["content"] for m in messages if m["role"] == "system")
+    told = "\n".join(m["content"] for m in messages if m["role"] == "system").partition("Every way")[2]
     graph = next(line for _id, tab, line in TOPIC_META["links"]["ways"] if tab == "graph")
     editor = next(line for _id, tab, line in TOPIC_META["links"]["ways"] if tab == "notes")
     assert told.index(graph) < told.index(editor)

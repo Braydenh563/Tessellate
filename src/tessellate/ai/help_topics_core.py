@@ -1546,7 +1546,7 @@ HELP_TOPICS.extend(
                 "then picking it from the list. The link shows on both notes as a "
                 "connection, with a menu to add a reason, open or remove it. Atlas "
                 "also suggests links as you write, and every note's menu has Link "
-                "to. The Graph draws them and links them too: a note's Link, then the other note, or hold Alt and drop one note on another. A note's menu also has Copy wiki "
+                "to. The Graph draws them. A note's menu also has Copy wiki "
                 "link (a [[link]] for another note) and Copy app link (an address "
                 "that opens the note in the app). Delete the [[name]] and its link "
                 "goes with it; rename a note and a toast offers to rename the "
