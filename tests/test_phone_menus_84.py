@@ -1,5 +1,4 @@
 """L-general-84: phone menu findings (menus.js WIDTHS=390 THEME=dark)."""
-import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
