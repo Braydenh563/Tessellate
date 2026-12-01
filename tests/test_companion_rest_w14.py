@@ -91,7 +91,10 @@ def test_input_wakes_in_the_next_frame_and_typing_in_a_field_is_not_input() -> N
     # Intent unchanged, text moved (L184): the delayed wake calls the shared `stir` (input or the desk window leaving its rest).
     # Intent unchanged, text moved (mapperf zoom): the wake is a timer (`rest.soon`), now a short one, so an input
     # that starts a board gesture (a hover then a wheel) holds the loops once instead of playing and pausing them.
-    assert "atlasTailCalm.rest.soon()" in wake and "setTimeout(" not in wake, "the wake is not the input handler's cost"
+    # Intent moved (base merge, L-ui-modernisation-251): a wheel's wake waits for its scroll hold to end and a pointer
+    # move's for a wheel (`ATLAS_REST_MOVE_MS`); any other input still wakes on the short timer, never in the handler.
+    assert "else atlasTailCalm.rest.soon();" in wake, "the wake is not the input handler's cost"
+    assert 'if (type === "wheel") r.stirLater = true;' in wake and "ATLAS_REST_MOVE_MS" in wake
     assert 'type === "keydown" && event.key !== "Enter"' in wake and "input, textarea, select, [contenteditable]" in wake
 
 
@@ -101,14 +104,16 @@ def test_a_key_does_not_rewrite_the_drowsy_class() -> None:
 
 
 def test_a_blink_does_not_wake_the_rig() -> None:
-    assert re.search(r"replace\(/\\batl-blinking\\b/g", MOTION)
+    # The strip grew `atl-easing` beside `atl-blinking` (the mood's ease moves no arm either); a blink is still ignored.
+    assert re.search(r"replace\(/\\batl-\(\?:blinking\|easing\)\\b/g", MOTION)
 
 
 @needs_node
-def test_motion_at_rest_is_a_setting_still_by_default() -> None:
-    # Decision 55: "still" (the default) always rests, "mains" (opt-in) rests on battery only, "always" never rests;
-    # a machine with no battery reading is on mains. Intent moved (L-general-47, 2026-11-21): the default was "mains",
-    # alive on mains, and Atlas then cost +340 to +563 ms/s of main thread idle against a budget of 120; resting, +24.
+def test_motion_at_rest_is_a_setting_still_when_idle_by_default() -> None:
+    # Decision 55: "always" never rests, "mains" rests on battery only, "still" always rests. Intent moved
+    # (the owner, 2026-11-29, L-ui-modernisation-217): the default is "still", since idle Atlas on mains cost
+    # about 135 ms/s against the 120 cap; a machine with no battery reading is on mains for "mains".
+    # Also L-general-47, 2026-11-21: the default was "mains" and Atlas then cost +340 to +563 ms/s of main thread idle; resting, +24.
     code = (
         "const atlasTailCalm = () => {};\n"
         "let clock = 0, stored = null;\nconst performance = { now: () => clock };\n"
@@ -146,6 +151,7 @@ const at = async (mode, onBattery, hasApi = true) => {
 def test_unplugging_stops_the_full_loops_at_once_and_plugging_in_starts_them() -> None:
     # The full mode is the opt-in: it is not held to the idle budget, but a `chargingchange` to battery rests it in that
     # event (the wakers run `sync`, which pauses the loops), not at the next morph tick or the next second's re-read.
+    """Source text: the battery event and the animation loops exist only in a browser; this pins the handler that stops and starts them."""
     code = (
         "const atlasTailCalm = () => {};\n"
         "let clock = 0;\nconst performance = { now: () => clock };\n"
@@ -198,6 +204,7 @@ def test_a_key_rewrites_no_class_on_the_chat_dock_or_its_clear_button() -> None:
 def test_a_new_figure_looks_at_once_whether_it_covers_a_control() -> None:
     # L-general-47: switching the companion kept the old figure's spot, and Atlas's shape over it covered the status
     # bar's Navigation history until the next idle look 7.7 s on; its walk off was the idle window's +340 ms/s.
+    """Source text: covering a control is a layout question for a running page; this pins the call made when a figure is built."""
     swap = _block(AVATARS, "if (buddy.dataset.seed !== seed) {", "//: **Never drawn before it has a place**")
     assert "if (!fresh) queueNameMarkBuddyCheck();" in swap
 

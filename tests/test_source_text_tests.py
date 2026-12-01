@@ -1,4 +1,6 @@
-"""L-general-9: a test that reads file text says why in its docstring, and
+"""Source text: this checks the gate's own rule about test files, so it reads test files and gate.sh as words.
+
+L-general-9: a test that reads file text says why in its docstring, and
 the gate prints the counts and refuses a bare new one."""
 
 import importlib.util

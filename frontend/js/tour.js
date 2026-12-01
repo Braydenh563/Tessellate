@@ -274,11 +274,8 @@
           library: "library-view-documents",
           title: "Make something new",
           text: "Create starts a new note, document, board or mind map.",
-          // An empty library hides the dock's Create for its own (library.js
-          // `offerCreate`), so the step was dropped when reached and the count
-          // went from 4 to 3 under the reader (tour.js sweep, fresh notebook).
           or: "#library-empty-create",
-          orText: "Create, here while the library is empty, starts a new note, document, board or mind map.",
+          orText: "With nothing here yet, Create starts your first note, document, board or mind map.",
         },
         {
           target: "#library-subtab-docs",

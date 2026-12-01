@@ -561,7 +561,7 @@ function revealLibrarySub(selector) {
 //: first and the caller asks again after landing. True when it opened a menu.
 function revealUnfold(el) {
   const dock = el?.closest(".dock[data-dock-name]");
-  if (dock && typeof fitDock === "function") fitDock(dock);
+  if (dock) fitDock(dock); // phone-shell.js loads with the page, before any reveal runs
   const folded = el?.closest("details.dock-menu:not([open])");
   if (folded) folded.open = true;
   return Boolean(folded);

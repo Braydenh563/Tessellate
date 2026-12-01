@@ -959,6 +959,7 @@ def is_internal_address(address) -> bool:  # noqa: ANN001  # an ipaddress object
     half nobody re-read. A NAT64 or IPv4-mapped address is judged by the
     IPv4 address it reaches (`embedded_ipv4`).
     """
+    # The wrapped IPv4 address decides, both ways (IPv4-mapped, NAT64): Python 3.13 calls the prefix itself not global.
     address = embedded_ipv4(address)
     return (
         address.is_private

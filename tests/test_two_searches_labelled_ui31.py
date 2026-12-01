@@ -1,4 +1,6 @@
-"""Ctrl+K and Ctrl+P each say what the other is for (L-ui-modernisation-31).
+"""Source text: the frontend has no JS test runner here; a browser sweep shows the behaviour, and this pins the code path that gives it.
+
+Ctrl+K and Ctrl+P each say what the other is for (L-ui-modernisation-31).
 
 The trust read found two overlapping searches with no stated difference.
 Decision (hub-delegated 2026-11-30): label, not merge. The palette is for

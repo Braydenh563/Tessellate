@@ -1,4 +1,6 @@
-"""L-chat-187 (the owner: "Composer responses just appear, I think there should be an animation or smooth
+"""Source text: the fade is a CSS animation and a reduced-motion rule that pytest cannot play, so the test pins the rules that the measured opacity curve came from.
+
+L-chat-187 (the owner: "Composer responses just appear, I think there should be an animation or smooth
 transition"): every bubble fades in from nothing, and the fade is gone with reduced motion or Interface
 animations off. The bubble's opacity over time is measured in the live app (`scratchpad/ui-sweeps`), not here."""
 

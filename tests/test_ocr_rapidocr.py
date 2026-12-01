@@ -211,3 +211,10 @@ def test_the_routes_say_a_local_reader_is_there(monkeypatch, no_tesseract, clien
     assert ocr_caps["tesseract"] is True and ocr_caps["engine"] == "rapidocr"
     readers = client.get("/ocr-readers").json()
     assert readers["tesseract"] is True and readers["engine"]["engine_name"] == "RapidOCR"
+
+
+def test_a_plain_page_is_read_as_it_came(monkeypatch, no_tesseract, page):
+    _Reader1.calls.clear()
+    _install(monkeypatch, "rapidocr_onnxruntime", _Reader1)
+    ocr._rapidocr_lines(page)
+    assert _Reader1.calls == [str(page)]

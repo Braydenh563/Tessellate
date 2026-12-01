@@ -1328,7 +1328,7 @@ function listFilter(list, { label, threshold = 12, rows = ":scope > li", inside 
 //: the mono font: "there's some overflowing text in some places on
 //: different fonts like mono"; the dashboard ⋯'s "Continue: Here are some
 //: refined, non-corny..." ran into the menu's right padding). The words are
-//: always a `.ph-text` span, which 08-consistency.css lets shrink and end in
+//: always a `.ph-text` span, which 07-whiteboard-misc.css lets shrink and end in
 //: an ellipsis, and a row whose words are cut carries them whole in its
 //: title, with the row's own hint after them.
 function menuRowFits(row, hint) {
@@ -1426,6 +1426,9 @@ kebabMenu.rows = (menu, items) => {
   }
 };
 
+//: `items` null is a stub: the same ⋯ opener (look, label, aria) and no menu, rows, keyboard or escape
+//: wiring. A caller that hears the press itself (the model cards, one click on their pane) swaps in
+//: `kebabMenu(items, label)` then, so the opener stays the one recipe, drawn here.
 function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
   const wrap = document.createElement("span");
   wrap.className = "menu-wrap";
@@ -1436,7 +1439,7 @@ function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
   //: A menu is named (APG menu button); the opener already is, by the same words.
   if (ariaLabel) menu.setAttribute("aria-label", ariaLabel);
 
-  const opener = smallButton(vertical ? "ph:dots-three-vertical" : "ph:dots-three", ariaLabel, () => {
+  const opener = smallButton(vertical ? "ph:dots-three-vertical" : "ph:dots-three", ariaLabel, items && (() => {
     window.objKebabRows?.(menu);
     if (window.matchMedia(PHONE_ACTION_SHEET).matches) {
       openKebabSheet(menu, opener, ariaLabel);
@@ -1448,7 +1451,7 @@ function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
       //: `kebabMenu.beside` is in diagram-library.js, the only file whose menus pass an `anchor`.
       if (anchor) kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener);
     } else closeActionMenus();
-  });
+  }));
   //: **A kebab is one glyph, so it is square.** Reported: "all the chat header
   //: buttons [should] be square, there should be no rectangle single icon
   //: buttons as that is not consistent with the rest of the application."
@@ -1463,10 +1466,14 @@ function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
   //: fill and edge another rule had already cleared, so the ⋯ read as an
   //: outlined square there and as a plain glyph everywhere else. The class is
   //: the one place a surface cannot override: the ghost recipe is written once,
-  //: in 08-consistency.css, DESIGN.md's "A ⋯ or ⋮ that opens a menu" row.
+  //: in 07-whiteboard-misc.css, DESIGN.md's "A ⋯ or ⋮ that opens a menu" row.
   opener.classList.add("icon-only", "kebab-opener");
   opener.setAttribute("aria-haspopup", "menu");
   opener.setAttribute("aria-expanded", "false");
+  if (!items) {
+    wrap.append(opener);
+    return wrap;
+  }
 
   kebabMenu.rows(menu, items);
   wireMenuKeyboard(menu, opener);

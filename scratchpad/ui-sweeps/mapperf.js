@@ -47,7 +47,7 @@
 //
 //   BASE=http://127.0.0.1:8804 SCRATCH=/tmp/mm-mapread \
 //   PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scratchpad/ui-sweeps/mapperf.js
-const { boot, setBuddy } = require("./lib.js");
+const { boot, setBuddy, openBoardsTab } = require("./lib.js");
 
 const VIEWPORT = (() => {
   const raw = process.env.VIEWPORT;
@@ -142,9 +142,9 @@ const r1 = (x) => Math.round(x * 10) / 10;
   if (process.env.INJECT_CSS) await page.evaluate((css) => { const s = new CSSStyleSheet(); s.replaceSync(css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; }, process.env.INJECT_CSS);
 
   // Get to the whiteboard view once; every board below opens inside it.
-  await page.click('[data-tab="library"]');
-  await page.waitForTimeout(700);
-  await page.click('#library-subtabs [data-target="library-view-whiteboard"]');
+  // Wait for the lazy board bundle rather than sleeping for it: on a loaded
+  // runner a fixed 1.2s left `initWhiteboard` undefined (2026-11-14).
+  await openBoardsTab(page);
   await page.waitForFunction(() => typeof window.initWhiteboard === "function" && typeof window.wbFormatSyncSoon === "function", null, { timeout: 30000 });
   await page.evaluate(async () => {
     const v = document.getElementById("library-view-whiteboard");

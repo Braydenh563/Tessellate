@@ -11,6 +11,8 @@ and the panel observer in `tests/test_graph_popup_room.py`.
 
 from __future__ import annotations
 
+from tests._css_paths import FORMER_08, sheets  # 08-consistency.css was dissolved (UI plan 13b)
+
 import re
 from pathlib import Path
 
@@ -78,7 +80,7 @@ def test_a_code_or_table_bar_keeps_its_actions_on_one_row():
     assert "label.title = label.textContent;" in js
 
 
-CONSISTENCY_CSS = (CSS_DIR / "08-consistency.css").read_text(encoding="utf-8")
+CONSISTENCY_CSS = sheets(*FORMER_08)
 FOOT_CSS = (CSS_DIR / "answer-foot-lazy.css").read_text(encoding="utf-8")
 
 

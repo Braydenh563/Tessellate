@@ -1,4 +1,6 @@
-"""L-general-25: the misspelling pairs taken from Wikipedia carry their
+"""Source text: CI configuration and repo files only act on a CI runner; their words are the contract this checks.
+
+L-general-25: the misspelling pairs taken from Wikipedia carry their
 source and licence in their own file, credited in THIRD_PARTY.md, and ship."""
 
 import json

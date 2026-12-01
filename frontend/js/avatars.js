@@ -1,6 +1,6 @@
 // avatars.js: the generated faces. `nameMood` reads a name for what the
 // face should be (mood, creature, costume, hands, limbs, hair, style) and
-// `nameMark` draws it as an SVG; the CSS motion is in 08-consistency.css.
+// `nameMark` draws it as an SVG; the CSS motion is in characters-lazy.css.
 //
 // Split out of app.js on 2026-09-24, when the faces themselves took the
 // gzipped app.js over tests/test_static_compression.py's bound (762,903
@@ -3328,14 +3328,14 @@
   //: two together): the quiet long ones (tea, a journal, fishing, the stars, a blanket nap, knitting, a plant) suit an hour
   //: span, last a few minutes within a range and are likelier in their moods (x1.6), as on the desk. `spell` is the desk's name
   //: for it, `hours` is [from, to) wrapping midnight, `sec` the least and most seconds. The app's `read` stays its short look
-  //: at a book; the desk's reading spell has no counterpart here.
+  //: at a book and `map` its short look at a map; the desk's reading and map spells have no counterpart here.
   const NMB_SPELLS = {
-    tea: { spell: "tea", hours: [5, 12], sec: [120, 270], moods: ["sleepy", "content"] },
-    journal: { spell: "doodle", hours: [10, 20], sec: [120, 360], moods: ["curious", "happy"] },
-    fish: { spell: "fish", hours: [16, 22], sec: [180, 480], moods: ["sleepy", "bored"] },
+    tea: { spell: "tea", hours: [5, 16], sec: [120, 270], moods: ["sleepy", "content"] },
+    journal: { spell: "doodle", hours: [9, 20], sec: [120, 360], moods: ["curious", "happy"] },
+    fish: { spell: "fish", hours: [14, 22], sec: [180, 480], moods: ["sleepy", "bored"] },
     stars: { spell: "stars", hours: [19, 4], sec: [150, 420], moods: ["curious", "sleepy"] },
     blanket: { spell: "doze", hours: [21, 6], sec: [180, 480], moods: ["sleepy"] },
-    knit: { spell: "knit", hours: [17, 22], sec: [120, 300], moods: ["content", "curious"] },
+    knit: { spell: "knit", hours: [13, 22], sec: [120, 300], moods: ["content", "curious"] },
     plant: { spell: "plant", hours: [0, 24], sec: [100, 220], moods: ["happy", "proud"] },
   };
   //: The weight factor a spell has at this hour and mood: 0 out of its hours, 1.6 in one of its moods, else 1.
@@ -4487,11 +4487,10 @@
     //: Standing, the tail is tested down to the soles and no further: it
     //: curls 6px under them (companionchat.js) onto the floor it stands on,
     //: and counted, that floor's own controls were hit (the status bar's
-    //: buttons start 4.9px under it: 19 of 31 stands along the bar "hit").
-    //: Down to the floor itself, not the sunk sole (INBOX 1402 again: a stand sits 1px
-    //: into the edge, so 684.2 met the buttons' 688.1 less the 4px gap by 0.1px and
-    //: no stand along a full bar was ever legal; throws then went across the screen).
-    if (document.querySelector("#nm-buddy .atl-figure-box")) shape.push({ left: x + 30, top: y + drop + 50, right: x + 82, bottom: y + drop + NMB_FEET + (pose === "stand" ? -1 : 4) });
+    //: buttons start 4.9px under it: 19 of 31 stands along the bar "hit"). Short of the soles by the
+    //: hit test's 4px gap (L-ui-modernisation-98): the buttons now start 3.9px under them, and every stand
+    //: over the bar's right-hand buttons "hit", so a toss there came down on a seat 250 to 320px back.
+    if (document.querySelector("#nm-buddy .atl-figure-box")) shape.push({ left: x + 30, top: y + drop + 50, right: x + 82, bottom: y + drop + NMB_FEET + (pose === "stand" ? -4 : 4) });
     return shape;
   }
 
@@ -5349,6 +5348,7 @@
     nmb.ly = r ? y - r.top + nmb.place.client(r.el).st : y;
     buddy.style.transform = `translate(${nmb.lx}px, ${nmb.ly}px)`;
     if (nmb.menuPlace && nameMarkBuddyMenuOpen()) nmb.menuPlace();
+    nameMarkBuddyPointer.mark();
   }
 
   //: The lean of a carried or flying companion, against the pull: the body by
@@ -5515,7 +5515,7 @@
   //: with the README's companion shot: "the atlas avatar gets cut off at the
   //: top"; measured, the figure's top at y=55 against the band's at 77).
   //: Worked out from the size and the pose's pivot (the same origins as the
-  //: CSS in 08-consistency.css, `.nm-buddy-face`), not measured: a placement
+  //: CSS in characters-lazy.css, `.nm-buddy-face`), not measured: a placement
   //: often lands while the figure is mid-way through its appear, and a rect
   //: read then is the small one. `ART_REACH` is the drawing's own reach past
   //: its box at size 1, rings and glow included.
@@ -5552,6 +5552,10 @@
   //: The box a panel scrolls in: its nearest ancestor that scrolls, or the
   //: window.
   function nameMarkBuddyScroller(el) {
+    //: Found by the placement's read, before its writes (`nmb.place.read`): walked again after
+    //: them, each ancestor's overflow and scroll height was a forced restyle (owner log
+    //: 2026-11-30: release 87ms, 77 of it layout; 96 to 209ms of 919 elements at 4x).
+    if (nmb.place.areas?.has(el)) return nmb.place.areas.get(el);
     for (let node = el?.parentElement; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
       const cs = getComputedStyle(node);
       if (/(auto|scroll|overlay)/.test(cs.overflowY) && node.scrollHeight > node.clientHeight + 1) return node;
@@ -5564,7 +5568,14 @@
   //: at the top of it (the Notes sub-tabs, the chat's toolbar), measured
   //: where that bar sticks. Only the panel's own ancestors' earlier siblings
   //: are looked at, so this stays a few dozen reads, once per perch.
+  //: Widest empty strip above the bottom bar treated as part of it: more than
+  //: Timeline's measured 45px, less than a composer or dock.
+  const NMB_STRIP_PX = 48;
   function nameMarkBuddyBand(scroller, el = null) {
+    //: Worked out in the placement's read, before its writes (`nmb.place.read`): the sticky bars'
+    //: styles below, read after them, were the release's forced restyle (377ms at 4x, 2026-11-30).
+    const kept = el && nmb.place.bands?.get(el);
+    if (kept && kept.scroller === scroller) return { lo: kept.lo, hi: kept.hi };
     const { top, bottom } = nameMarkBuddyLedges();
     let lo = top ? top.bottom : 0;
     let hi = bottom ? bottom.top : innerHeight;
@@ -5572,6 +5583,11 @@
     if (box && box.height) {
       lo = Math.max(lo, box.top);
       hi = Math.min(hi, box.bottom);
+      //: An empty strip between the area and the bottom bar (Timeline 45px,
+      //: Notes and Library 15px at 1280x800) hides nothing, so the cut is the
+      //: bar's top: cut at the area, the owner saw a dark band above the bar
+      //: hide the companion's lower half (L-ui-modernisation-253).
+      if (bottom && bottom.top - box.bottom >= 0 && bottom.top - box.bottom <= NMB_STRIP_PX) hi = bottom.top;
     }
     const mine = el ? nmb.place.rect(el) : undefined;
     for (let node = el; mine && node && node !== scroller && node !== document.body; node = node.parentElement) {
@@ -5596,6 +5612,8 @@
   nmb.place = {
     boxes: null,
     sizes: null,
+    areas: null,
+    bands: null,
     rect(el) {
       return this.boxes?.get(el) || el.getBoundingClientRect();
     },
@@ -5614,8 +5632,10 @@
       if (!this.boxes) {
         this.boxes = new Map();
         this.sizes = new Map();
+        this.areas = new Map();
+        this.bands = new Map();
         queueMicrotask(() => {
-          this.boxes = this.sizes = null;
+          this.boxes = this.sizes = this.areas = this.bands = null;
         });
       }
       //: The two ledges the band is cut by (`nameMarkBuddyLedges`).
@@ -5627,10 +5647,12 @@
       if (!el?.isConnected || this.boxes.has(el)) return;
       this.boxes.set(el, el.getBoundingClientRect());
       const scroller = nameMarkBuddyScroller(el);
+      this.areas.set(el, scroller);
       if (scroller && !this.boxes.has(scroller)) {
         this.boxes.set(scroller, scroller.getBoundingClientRect());
         this.sizes.set(scroller, { cl: scroller.clientLeft, cw: scroller.clientWidth, st: scroller.scrollTop });
       }
+      this.bands.set(el, { scroller, ...nameMarkBuddyBand(scroller, el) });
     },
   };
 
@@ -5745,6 +5767,15 @@
           if (nmb.shakenOff?.(buddy, g, sx, sy)) return;
         }
       }
+    }
+    //: The panel's speed on the frame clock, for the next frame's lead (`nameMarkBuddyFollowFrame.lead`): a read
+    //: in the loop's task sees the panel as the frame stamped `turnAt` drew it; any other read is stamped now.
+    if (box) {
+      const ft = nmbFollow.turnAt || at;
+      const L = g.lead;
+      const gap = L ? ft - L.t : 0;
+      const [vx, vy] = L && gap >= 4 && gap < 100 ? [(box.left - L.x) / gap, (box.top - L.y) / gap] : L && gap < 4 ? [L.vx, L.vy] : [0, 0];
+      if (!L || gap >= 4) g.lead = { t: ft, x: box.left, y: box.top, vx, vy };
     }
     if (box && g.fx !== undefined && box.width) g.dx = g.fx * box.width - NMB_W / 2;
     if (box && g.ty !== undefined && box.width) g.dy = g.dy0 + (g.ty * box.width) / g.w0;
@@ -5883,7 +5914,7 @@
   //: both, so a loop in either stage counts as asked for; `cancel` ends whichever it is in.
   nameMarkBuddyFollowFrame.ask = function nameMarkBuddyFollowAsk() {
     nmbFollow.stage = "raf";
-    nmbFollow.frame = requestAnimationFrame(function nameMarkBuddyFollowTurn() {
+    nmbFollow.frame = requestAnimationFrame(function nameMarkBuddyFollowTurn(t) {
       //: **While its panel moves, the look is in the frame** (L-general-37, companionscroll.js): a card moved by a
       //: transform animation is drawn with that frame's value, and a look in the task after it paints the
       //: companion one frame behind (7.6px at the end of a 0.6s return against a 2px budget). Every read
@@ -5893,10 +5924,28 @@
         return;
       }
       nmbFollow.stage = "task";
+      nmbFollow.turnAt = t;
+      nameMarkBuddyFollowFrame.lead(t);
       nmbFollow.frame = setTimeout(function nameMarkBuddyFollowTask() {
         nameMarkBuddyFollowFrame(performance.now());
       }, 0);
     });
+  };
+  //: **On a moving panel it leads by the panel's speed, not a frame behind it** (L-ui-modernisation-94, INBOX
+  //: 1830). The read is a task after the draw, so what it puts is where the panel was a frame ago: 7.6px behind on
+  //: a 0.6s slide. This frame's turn writes, and reads nothing: the last read (`g.lead`, on the frame clock) plus
+  //: the speed between the last two reads times the time since. An ease-in slide stops at full speed, so the lead
+  //: goes no further than the panel's animation's end (`nmbFollow.pm.end`, taken with `getAnimations`); without
+  //: that, the last frame overshot by the same 7px and came back.
+  nameMarkBuddyFollowFrame.lead = function nameMarkBuddyFollowLead(t) {
+    const g = nmb.glue;
+    const L = g && g.lead;
+    if (!nmbFollow.moving || !L || (!L.vx && !L.vy) || g.held || g.lost || nmb.visit || nmb.flight) return;
+    const dt = Math.min(t, nmbFollow.pm.end ?? Infinity) - L.t;
+    if (!(dt > 0 && dt < 100)) return;
+    const buddy = document.getElementById("nm-buddy");
+    if (!buddy || buddy.classList.contains("nm-buddy-dragging")) return;
+    buddy.style.transform = `translate(${nmb.lx + L.vx * dt}px, ${nmb.ly + L.vy * dt}px)`;
   };
   nameMarkBuddyFollowFrame.cancel = function nameMarkBuddyFollowCancel() {
     if (nmbFollow.stage === "raf") cancelAnimationFrame(nmbFollow.frame);
@@ -5946,6 +5995,7 @@
       }
       const [x, y] = [nmb.x, nmb.y];
       nameMarkBuddyFollow();
+      nmbFollow.turnAt = 0;
       nmbFollow.rest = nmb.x === x && nmb.y === y ? nmbFollow.rest + 1 : 0;
       nmbFollow.nap = nmbFollow.rest >= 3 && !nmbFollow.moving ? now + nameMarkBuddyNapMs(nmbFollow.rest, nmb.ride) : 0;
     }
@@ -6020,6 +6070,7 @@
     pm.el = el;
     pm.at = at;
     pm.val = false;
+    pm.end = undefined;
     const buddy = document.getElementById("nm-buddy");
     for (const anim of document.getAnimations()) {
       if (anim.playState !== "running") continue;
@@ -6028,6 +6079,9 @@
       const props = nameMarkBuddyAnimProps(anim);
       if (target.contains(el) ? props.some((p) => NMB_PLACES.test(p)) : props.some((p) => NMB_LAYOUT.test(p)) && Number.isFinite(anim.effect.getComputedTiming?.().endTime)) {
         pm.val = true;
+        //: When it stops, on the frame clock, for the lead (`nameMarkBuddyFollowFrame.lead`); none for one that repeats.
+        const end = anim.effect.getComputedTiming?.().endTime;
+        pm.end = Number.isFinite(end) && anim.startTime !== null ? anim.startTime + end / (anim.playbackRate || 1) : undefined;
         break;
       }
     }
@@ -6087,10 +6141,15 @@
     }
     return g || 1;
   };
-  function nameMarkBuddyPropGaps(anims) {
+  //: **A layer's 10Hz step is a gap of 2** (L-ui-modernisation-95): what steps every other beat (`slow`) lets the beat
+  //: sleep through the one between, so the sitting Atlas (two head lags and the coil) wakes 10 times a second, not 20.
+  function nameMarkBuddyPropGaps(anims, slow) {
     const gaps = new WeakMap();
     for (const anim of anims) {
-      if (anim.id !== "atl-prop") continue;
+      if (anim.id !== "atl-prop") {
+        if (slow?.has(anim)) gaps.set(anim, 2);
+        continue;
+      }
       const ticks = Math.round(anim.effect.getTiming().duration / NMB_PROP_STEPS / NMB_TEMPO_MS);
       gaps.set(anim, Math.max(1, Math.min(NMB_PROP_GAP_MAX, ticks)));
     }
@@ -6117,6 +6176,22 @@
     }
     return true;
   };
+  //: **Nor the hands it holds on by, while they are not shown** (Brief 34
+  //: decision 7). The hold's reach (`.nmb-hold`, shown only hanging,
+  //: carried or in a stretch, a yawn or a cheer) was stepped twenty times
+  //: a second on a figure sitting or standing: each step restyled the
+  //: drawing, and reading the next beat's play states paid for it (a 15s
+  //: profile of the corner Atlas at rest: 494ms in this function). Hidden
+  //: hands are paused where they are, and taken up again within a second
+  //: of showing.
+  function nameMarkBuddyTempoHands() {
+    //: Read every state, then pause (lag log: `nameMarkBuddyTempo` 26ms, forced layout 25ms): a `pause()` ahead of
+    //: the next animation's `playState` made that read settle the figure's style again.
+    const hidden = nmbTempo.anims.filter((a) => a.effect.target.closest(".nmb-hold"));
+    const running = hidden.filter((a) => a.playState === "running");
+    nmbTempo.anims = nmbTempo.anims.filter((a) => !hidden.includes(a));
+    for (const a of running) a.pause();
+  }
   function nameMarkBuddyTempo() {
     nmbTempo.timer = 0;
     const buddy = document.getElementById("nm-buddy");
@@ -6164,23 +6239,8 @@
       //: nor a move let go (`nameMarkBuddyBlend`, 480ms), for the same reason.
       //: Nor Atlas's blink (atlas.js, `atlasBlink`, 320ms): stepped at
       //: 10Hz its lid jumped in three steps.
-      nmbTempo.anims = buddy.getAnimations({ subtree: true }).filter((a) => a.effect?.target instanceof SVGElement && !(a.effect.target instanceof SVGSVGElement) && !(typeof CSSTransition === "function" && a instanceof CSSTransition) && a.id !== "nmb-blend" && a.id !== "atl-blink" && a.playState !== "finished");
-      //: **Nor the hands it holds on by, while they are not shown** (Brief 34
-      //: decision 7). The hold's reach (`.nmb-hold`, shown only hanging,
-      //: carried or in a stretch, a yawn or a cheer) was stepped twenty times
-      //: a second on a figure sitting or standing: each step restyled the
-      //: drawing, and reading the next beat's play states paid for it (a 15s
-      //: profile of the corner Atlas at rest: 494ms in this function). Hidden
-      //: hands are paused where they are, and taken up again within a second
-      //: of showing.
-      if (!buddy.matches(NMB_HOLD_SHOWN)) {
-        //: Read every state, then pause (lag log: `nameMarkBuddyTempo` 26ms, forced layout 25ms): a `pause()` ahead of
-        //: the next animation's `playState` made that read settle the figure's style again.
-        const hidden = nmbTempo.anims.filter((a) => a.effect.target.closest(".nmb-hold"));
-        const running = hidden.filter((a) => a.playState === "running");
-        nmbTempo.anims = nmbTempo.anims.filter((a) => !hidden.includes(a));
-        for (const a of running) a.pause();
-      }
+      nmbTempo.anims = buddy.getAnimations({ subtree: true }).filter((a) => a.effect?.target instanceof SVGElement && !(a.effect.target instanceof SVGSVGElement) && !(typeof CSSTransition === "function" && a instanceof CSSTransition) && a.id !== "nmb-blend" && a.id !== "atl-blink" && a.id !== "atl-breath" && a.playState !== "finished");
+      if (!buddy.matches(NMB_HOLD_SHOWN)) nameMarkBuddyTempoHands();
       //: **What animates inside one of Atlas's layers goes at half that**
       //: (libtl-0926, from the Atlas agent's report): a mood's small effects
       //: (sparkles, the thinking dots, a drop), each step of which is a
@@ -6194,7 +6254,7 @@
       //: whatever animates inside a layer next.)
       //: Not a limb's gesture in a move (`nameMarkBuddyLimbs`): 20Hz, not 10.
       nmbTempo.slow = new WeakSet(nmbTempo.anims.filter((a) => a.id !== "nmb-limb" && a.effect.target.closest("svg.atl-layer")));
-      nmbTempo.gap = nameMarkBuddyPropGaps(nmbTempo.anims);
+      nmbTempo.gap = nameMarkBuddyPropGaps(nmbTempo.anims, nmbTempo.slow);
     }
     //: On the next multiple of the stride, so a gap's beat is the one that runs.
     const stride = nmbTempo.stride;
@@ -6252,6 +6312,7 @@
     //: per animation (measured: 354 layouts a second, interleaved).
     const states = nmbTempo.anims.map((anim) => anim.playState);
     nmbTempo.held = !busy || states.includes("paused");
+    let wrote = 0;
     nmbTempo.anims.forEach((anim, i) => {
       //: **A move that has ended stays ended** (INBOX 669, the owner: "when I
       //: click atlas, it often starts tilting to the left then just snaps
@@ -6267,21 +6328,30 @@
         return;
       }
       if (busy) {
-        if (states[i] === "paused") anim.play();
+        if (states[i] === "paused") {
+          anim.play();
+          wrote += 1;
+        }
         nmbTempo.clock.delete(anim);
       } else if (states[i] !== "paused") {
         anim.pause();
+        wrote += 1;
         nmbTempo.clock.set(anim, anim.currentTime || 0);
       } else if (!still && step > 0) {
         //: At the animation's own rate (a stride's, a manner's).
         const t = (nmbTempo.clock.get(anim) ?? 0) + step * (anim.playbackRate || 1);
         nmbTempo.clock.set(anim, t);
-        if (nameMarkBuddyDue(anim, beat)) anim.currentTime = t;
+        if (nameMarkBuddyDue(anim, beat)) {
+          anim.currentTime = t;
+          wrote += 1;
+        }
       }
     });
     nmbTempo.at = now;
-    //: Drawn once a frame has run and a task after it (the frame's style is resolved by then).
-    if (nmbTempo.anims.length) {
+    //: Drawn once a frame has run and a task after it (the frame's style is resolved by then). Only a beat that wrote
+    //: asks (L-ui-modernisation-95): on an empty beat the look's rAF was a frame of its own, a restyle of every
+    //: running animation of the figure.
+    if (wrote) {
       nmbTempo.wrote = true;
       nmbTempo.drawn = false;
       afterFrames(() => setTimeout(() => (nmbTempo.drawn = true), 0), 1);
@@ -6412,6 +6482,10 @@
       //: A transition or animation elsewhere (a typing dot, a fading line)
       //: moves nothing it perches on: it keeps the loop up without waking it.
       const near = !/^(?:transition|animation)/.test(type) || !(event.target instanceof Node) || event.target.contains(el) || el.contains(event.target);
+      //: One set going on or around its panel is looked for on the next frame, not up to 120ms on (L-ui-modernisation-94):
+      //: an ease-in-out slide moves under half a pixel a frame at first, so three still looks put the loop to a nap
+      //: of 300ms and the companion was left 6px behind before it found the move.
+      if (near && (type === "transitionrun" || type === "animationstart")) nmbFollow.movingAt = 0;
       nameMarkBuddyKeepUp(1500, near);
     }, { passive: true, capture: true });
   }
@@ -6480,6 +6554,17 @@
   }
 
   //: A peek tucks in on arrival, never on the way (INBOX 1300 C01).
+  //: A peek's sink is a transition on `translate`, and none starts while an animation moves that property
+  //: (the settle-in's added bob at arrival): it went 38px in one frame (companionentry). Then it is played here,
+  //: from the top to the tuck over the transition's own 240ms ease-out, replacing (the bob is held under it for
+  //: those 240ms): an added animation is never composited and takes the whole figure off the compositor.
+  function nameMarkBuddyTuck(buddy, char, legs) {
+    buddy.dataset.legs = legs;
+    if (legs !== "peek" || !char?.getAnimations) return;
+    const moving = char.getAnimations().some((a) => !(typeof CSSTransition === "function" && a instanceof CSSTransition) && a.effect?.getKeyframes?.().some((k) => "translate" in k));
+    if (moving) char.animate([{ translate: "0px 0px" }, { translate: `0px ${nmb.edgeLine - 34}px` }], { duration: 240, easing: NMB_CURVE.launch });
+  }
+
   function nameMarkBuddyLegsNow(spot, travels) {
     const legs = spot?.legs || "";
     return travels && legs === "peek" ? "" : legs;
@@ -6601,10 +6686,12 @@
     const moving = nmb.anim;
     moving?.finished.then(() => nmb.anim === moving && nameMarkBuddyState(buddy), () => {});
     if (buddy.dataset.legs !== (spot.legs || "")) {
-      const end = Number(nmb.anim?.effect?.getComputedTiming?.().endTime);
-      nmb.legsTimer = setTimeout(() => {
-        if (nmb.spot === spot) buddy.dataset.legs = spot.legs || "";
-      }, Number.isFinite(end) && end > 0 ? end : 900);
+      //: The tuck waits for the body's own move too: set while a lean on the char holds `translate`, the sink's
+      //: transition never starts and it drops 38px in one frame when the lean ends (companionentry, 1 in 5).
+      const moves = [nmb.anim, nmb.hopAnim].filter(Boolean);
+      const tuck = () => nmb.spot === spot && nameMarkBuddyTuck(buddy, char, spot.legs || "");
+      const end = Math.max(0, ...moves.map((a) => Number(a.effect?.getComputedTiming?.().endTime) || 0));
+      nmb.legsTimer = setTimeout(() => Promise.allSettled(moves.map((a) => a.finished)).then(tuck), end || 900);
     }
     //: Cut off in mid-air (a hop's arc, a float's lift), the figure comes
     //: down from where it was drawn, added to the new way, not snapped to it.
@@ -6653,8 +6740,17 @@
     const band = document.getElementById("nm-buddy-band");
     if (!band) return;
     const kind = nmb.ride ? "" : nmb.perch;
-    const { top, bottom } = on && (kind === "hang" || kind === "bar") ? nameMarkBuddyLedges() : {};
+    const want = on && (kind === "hang" || kind === "bar");
+    //: **The bars are read once per perch and window** (L-ui-modernisation-62): every act's state write calls this
+    //: after the act's class went on, and the bars' box read was the task's first layout read, settling the figure's
+    //: restyle and the page's layout (660ms of it over 30 acts at 4x on Atlas, a CPU profile). The bars' edges move
+    //: with the window; the clip is kept while the perch, the window and the written clip are as they were, 15s at most.
+    const key = want ? `${kind}|${innerWidth}x${innerHeight}` : "";
+    const kept = nameMarkBuddyAloft.kept;
+    if (kept && kept.key === key && kept.clip === band.style.clipPath && performance.now() - kept.at < NMB_COVERS_MAX_MS) return;
+    const { top, bottom } = want ? nameMarkBuddyLedges() : {};
     band.style.clipPath = kind === "hang" && top ? `inset(${Math.ceil(top.bottom)}px -9999px -9999px -9999px)` : kind === "bar" && bottom ? `inset(-9999px -9999px -${Math.floor(bottom.top)}px -9999px)` : "";
+    nameMarkBuddyAloft.kept = { key, clip: band.style.clipPath, at: performance.now() };
   };
 
   //: **How it gets there: by the way its body moves, never a slide** (the
@@ -6841,7 +6937,7 @@
   //: the first and the skirt's root is written to directly.
   function nameMarkBuddyWay(buddy, way) {
     buddy.style.setProperty("--nmb-lean", way);
-    for (const el of buddy.querySelectorAll(".atl-layer-lower")) el.style.setProperty("--nmb-lean", way);
+    for (const el of buddy.querySelectorAll(".atl-lw-root-lower")) el.style.setProperty("--nmb-lean", way);
   }
 
   //: **A body hanging by its hands has no stride** (INBOX 1698, the owner: it "flew across the top of my screen but
@@ -7745,17 +7841,22 @@
   //: idle span and shortens only for input or a toast; none in a hidden window.
   const NMB_IDLE_MARK_MS = 120000;
   const nmbClock = { timer: 0, inputAt: Date.now() };
-  //: UX3: 20 s without input and Atlas's endless loops hold still (`.is-calm`, 08-consistency.css).
+  //: UX3: 20 s without input and Atlas's endless loops hold still (`.is-calm`, 07-whiteboard-misc.css).
   //: **On each figure, not on `<html>`** (L-world-class-126, the at-rest long
   //: task): the class on the root restyled the whole page to pause 73 loops,
   //: 26 to 41 ms at 1x and 130 to 250 ms at 4x CPU, once every calm; on the
   //: figure it restyles the figure alone. The DOM is touched only when the
   //: state changes, so a pointermove that finds it awake costs a timer.
+  //: **On each held part, not the figure** (L-world-class-390): a class on the
+  //: figure restyled all of its 835 elements, an 85 ms task at 4x CPU (108.8
+  //: against 23.9 with no toggle); on the parts that loop it is about 3 ms (37.4 against 34.6). A part drawn
+  //: while calm plays until the next calm.
+  const NMB_CALM_PARTS = ".atl-figure-box :is(.atl-orbits :is(.atl-orbit-arm, .atl-orbiter, .atl-ring-drift, .atl-ring-glint), .atl-lw-hair, .atl-lw-tail, .atl-lw-lower, .atl-lw-body, .atl-lw-breathe, .atl-lw-neb, .atl-lw-neb-front, .atl-lw-root, .atl-lw-wisps, .atl-lw-wisps-back, .atl-lw-glint-a, .atl-lw-glint-b, .atl-lw-drift-box, .atl-lw-pose, .atl-lw-pose > svg)";
   nmbClock.setCalm = (on) => {
     clearTimeout(nmbClock.calm);
     if (on !== nmbClock.isCalm) {
       nmbClock.isCalm = on;
-      for (const box of document.querySelectorAll(".atl-figure-box")) box.classList.toggle("is-calm", on);
+      for (const el of document.querySelectorAll(NMB_CALM_PARTS)) el.classList.toggle("atl-calm", on);
     }
     if (!on) nmbClock.calm = setTimeout(nmbClock.setCalm, 20000, true);
   };
@@ -8713,6 +8814,21 @@
   // --- its behaviours -----------------------------------------------------------
 
   const NMB_RECENT_ACTS = 5;
+  //: **Never the same twice running** (the owner: "also state variations,
+  //: not the exact same animation or mood animation each time"). An act
+  //: with variants plays one it did not play last time (`data-variant`, the
+  //: CSS's), and every act's own animations run a little faster or slower
+  //: this time (`nameMarkBuddyVary`, below). Returns the variant as a string, "" for none.
+  function nameMarkBuddyNextVariant(act) {
+    const variants = NMB_VARIANTS[act] || 0;
+    let variant = "";
+    if (variants) {
+      const v = nameMarkBuddyPickVariant(variants, nmb.variant?.[act] ?? -1);
+      nmb.variant = { ...(nmb.variant || {}), [act]: v };
+      variant = String(v);
+    }
+    return variant;
+  }
   function nameMarkBuddyAct(act, ms) {
     const buddy = document.getElementById("nm-buddy");
     if (!buddy) return;
@@ -8743,7 +8859,15 @@
       if (![...buddy.classList].some((c) => c.startsWith("nmb-act-") && !NMB_FACELESS_ACTS.includes(c.slice(8)))) buddy.classList.remove("nmb-arms");
     };
     let joined = !!was && !!act && act !== was;
-    if (was && !joined) nameMarkBuddyBlend(buddy, leave);
+    //: **A blink, a glance or a turn is not handed over** (L-ui-modernisation-62, buddylag.js: the act hand-over after
+    //: a tab switch forced 24 to 46ms at 4x with Atlas on). Their classes move only the lids (a plain `scale: 0`, or
+    //: the lids' own `scaleY` loop) and `data-turn` is written outside the hand-over, so between them and rest it
+    //: eased nothing in every run (a per-act probe: 0 eases) and read every part twice, 10 to 370ms at 4x on Atlas.
+    const lidsOnly = [was, act].every((a) => !a || ["blink", "glance", "turn"].includes(a));
+    if (was && !joined) {
+      if (lidsOnly) leave();
+      else nameMarkBuddyBlend(buddy, leave);
+    }
     if (was === "lie" && act !== "lie" && !buddy.classList.contains("nmb-sleep")) nameMarkBuddyGetUp(buddy);
     if (act !== "emerge") buddy.classList.remove("nmb-duck");
     if (was === "turn" || was === "glance") delete buddy.dataset.turn;
@@ -8796,18 +8920,7 @@
     }
     if (NMB_SCENE_ACTS.includes(act)) nameMarkBuddyScene(buddy);
     if (act === "lie") nameMarkBuddyLieDown(buddy, lieSide);
-    //: **Never the same twice running** (the owner: "also state variations,
-    //: not the exact same animation or mood animation each time"). An act
-    //: with variants plays one it did not play last time (`data-variant`, the
-    //: CSS's), and every act's own animations run a little faster or slower
-    //: this time (`nameMarkBuddyVary`, below).
-    const variants = NMB_VARIANTS[act] || 0;
-    let variant = "";
-    if (variants) {
-      const v = nameMarkBuddyPickVariant(variants, nmb.variant?.[act] ?? -1);
-      nmb.variant = { ...(nmb.variant || {}), [act]: v };
-      variant = String(v);
-    }
+    const variant = nameMarkBuddyNextVariant(act);
     if (act === "tilt") nameMarkBuddyTilt(Math.random() < 0.5 ? -0.7 : 0.7, (ms || spec.ms) - 400);
     //: **Into an act eased** (INBOX 619): parts mid-swing are handed over from
     //: where they were. Down from a throw nothing swings (its loops restart
@@ -8820,7 +8933,11 @@
     if (act === "land" && nmb.afterLand) {
       if (joined) nameMarkBuddyBlend(buddy, leave);
       into();
-    } else nameMarkBuddyBlend(buddy, joined ? () => (leave(), into()) : into, NMB_CURVE.blend);
+    } else {
+      const change = joined ? () => (leave(), into()) : into;
+      if (lidsOnly) change();
+      else nameMarkBuddyBlend(buddy, change, NMB_CURVE.blend);
+    }
     //: A new act starts with its arms (INBOX 469): a small lift and back.
     if (act !== was && !NMB_FACELESS_ACTS.includes(act) && !NMB_RESTING_ACTS.has(act) && !nameMarkBuddyStill()) nameMarkBuddyLimbs(buddy, "cue", 420);
     nmb.mind?.start(buddy, act, ms || spec?.ms || 1200);
@@ -9032,7 +9149,7 @@
   //: pointerout on div.modal-overlay.nm-viewer`; a30p-1103.md, 113ms a write at 4x CPU). The three
   //: properties were inherited, so each write on `#nm-buddy` restyled all 647 of its descendants
   //: for the four elements that read them. They are registered `inherits: false` now
-  //: (08-consistency.css) and set on those four kinds directly: 0.6ms a write. Properties of the function, not globals
+  //: (07-whiteboard-misc.css) and set on those four kinds directly: 0.6ms a write. Properties of the function, not globals
   //: (`tests/test_global_scope_ratchet.py`).
   nameMarkBuddyAim.readers = ".name-mark .nm-eyes, .nm-char .nm-buddy-head, .atl-layer-lids, .nm-atlas .atl-iris";
   nameMarkBuddyAim.set = (buddy, name, value) => {
@@ -9054,7 +9171,7 @@
   }
 
   //: **Atlas lies down on its nebula and curls up in it** (atlas.js's pose
-  //: hooks, 08-consistency.css: `data-pose` lie-1, lie-2, lie, curl-1,
+  //: hooks, characters-lazy.css: `data-pose` lie-1, lie-2, lie, curl-1,
   //: curl). Its own drawing has these as frames that ease into each other,
   //: so a lie-down is played through them, 450ms apart, and getting up plays
   //: them back to the pose it had (`nmb.pose`, which stays "stand" or "sit"
@@ -9532,8 +9649,11 @@
     const seed = buddy.dataset.seed || "";
     if (isAtlasSeed(seed)) {
       //: The faces Atlas has no name for take the nearest it has: a pout, a grumble or a shake is miffed, a nervous one worried.
-      const face = { unimpressed: "miffed", angry: "miffed", nervous: "worried", sly: "smirk" }[expr] || expr;
-      if ((drift || face !== expr) && typeof setAtlasMood === "function" && typeof atlasMoodNow !== "undefined" && atlasMoodNow === "calm") setAtlasMood(face, ms, { quiet: true });
+      const face = { unimpressed: "miffed", angry: "miffed", nervous: "worried", sly: "smirk", excited: "delighted" }[expr] || expr;
+      //: Any face it has a mood for, not only a drift or a renamed one (L-ui-modernisation-101: a pet's happy never showed);
+      //: a face it has none for is passed over, since `setAtlasMood` would read it as calm.
+      const named = typeof ATLAS_MOODS !== "undefined" && ATLAS_MOODS[face];
+      if (named && (ms || drift) && typeof setAtlasMood === "function" && typeof atlasMoodNow !== "undefined" && atlasMoodNow === "calm") setAtlasMood(face, ms, { quiet: true });
       return;
     }
     if (characterRendererFor(seed)) return;
@@ -10774,7 +10894,7 @@
   ];
   function nameMarkBuddyNameProps(buddy, face) {
     const words = NMB_PROP_WORDS.filter(([cls]) => buddy.classList.contains(cls)).map(([, said]) => said);
-    //: Asked of the classes that show the cap (08-consistency.css, `.nmp-nightcap`), not of its computed
+    //: Asked of the classes that show the cap (characters-lazy.css, `.nmp-nightcap`), not of its computed
     //: opacity: that read settled the whole figure's pending style (INBOX 1667: `BUTTON.onpointerenter`
     //: 99ms of forced layout; 210ms at 4x CPU in the probe).
     const capShown = '.nmb-night:is([data-pose="sit"], [data-pose^="curl"], .nmb-act-lie), :is(.nmb-act-lie, :is([data-pose="sit"], [data-pose^="curl"]):is(.nmb-sleep, .nmb-act-nap)):not(.nmb-cap-off)';
@@ -10839,9 +10959,11 @@
   //: layout is read: its own place is in `nmb`.
   document.addEventListener("pointermove", (event) => {
     nmb.pointer = [event.clientX, event.clientY];
+    nmb.mouse = event.pointerType === "mouse";
     const now = Date.now();
     if (now - nmb.lastInput > 1000) nameMarkBuddyAwake();
     if (!document.getElementById("nm-buddy")) return;
+    nameMarkBuddyPointer.mark();
     //: At most ten a second, and the last move of a burst is never lost: a
     //: pointer that stops inside the burst is looked at a moment later.
     if (now - nmb.shyAt < 100) {
@@ -10864,6 +10986,38 @@
     nameMarkBuddyShy(now);
     nameMarkBuddyRoomSoon(px, py);
   }
+
+  //: **Out of hit testing while the mouse is far** (L-ui-modernisation-201).
+  //: After each frame that lays out, the browser hit-tests the page at the
+  //: pointer for hover and the cursor, and a wheel hit-tests its target; over
+  //: the companion's hundred layers that cost 16 ms/s idle and 1.7 ms a wheel
+  //: step (A/B, pointer still on the page). A mouse further than `farPx` from
+  //: its box marks it `data-nmb-far` (characters-lazy.css: no pointer events),
+  //: looked at on each move (the browser sends a mouse's moves once a frame)
+  //: from `nmb` alone, written only when it changes, so the mouse is near and
+  //: it answers again before it can be reached. Never while it rides a
+  //: scroll area (its place there goes stale), with its menu open, or for a
+  //: touch or a pen, which hit-test where they land.
+  nameMarkBuddyPointer.farPx = 24;
+  nameMarkBuddyPointer.away = (px, py) => {
+    if (!Number.isFinite(nmb.x) || !Number.isFinite(nmb.y) || nmb.ride || nameMarkBuddyMenuOpen()) return false;
+    const s = nmb.scale || 1;
+    const m = nameMarkBuddyPointer.farPx;
+    return px < nmb.x - m || py < nmb.y - m || px > nmb.x + NMB_W * s + m || py > nmb.y + NMB_H * s + m;
+  };
+  nameMarkBuddyPointer.mark = () => {
+    const buddy = document.getElementById("nm-buddy");
+    if (!buddy) return;
+    const far = !!nmb.pointer && nmb.mouse === true && nameMarkBuddyPointer.away(nmb.pointer[0], nmb.pointer[1]);
+    if (buddy.hasAttribute("data-nmb-far") !== far) buddy.toggleAttribute("data-nmb-far", far);
+  };
+  document.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "mouse") {
+      nmb.mouse = false;
+      nameMarkBuddyPointer.mark();
+    }
+  }, { passive: true, capture: true });
+  //: End of the far hit test.
 
   //: **Room for what you reach for** (INBOX 1463, the owner: "a non intrusive
   //: companion"). The pointer within its trait's `room` of it, not on it (on
@@ -11076,6 +11230,35 @@
 
   //: Whether it is out (chosen in Appearance, or still on the page): `nameMarkBuddyShowing`, lazy-entries.js.
 
+  //: **Its little emotes** (the owner: "should there be more emotes like
+  //: zzzz coming off it for sleeping"): a question mark, a sparkle, a sweat
+  //: drop by its head, each played once by `nameMarkBuddyEmote`.
+  function nameMarkBuddyEmoteBox() {
+    const emote = document.createElement("span");
+    emote.className = "nmb-emote";
+    emote.setAttribute("aria-hidden", "true");
+    const q = document.createElement("b");
+    q.className = "nmb-emote-q";
+    q.textContent = "?";
+    const svg = (cls, d, fill) => {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      el.setAttribute("class", cls);
+      el.setAttribute("viewBox", "0 0 12 12");
+      el.setAttribute("width", "12");
+      el.setAttribute("height", "12");
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", fill);
+      el.appendChild(path);
+      return el;
+    };
+    emote.append(
+      q,
+      svg("nmb-emote-spark", "M6 0 L7.3 4.7 L12 6 L7.3 7.3 L6 12 L4.7 7.3 L0 6 L4.7 4.7 Z", "#ffd84a"),
+      svg("nmb-emote-sweat", "M6 0 C8 4 10 6 10 8 A4 4 0 0 1 2 8 C2 6 4 4 6 0 Z", "#7cc4ff"),
+    );
+    return emote;
+  }
   //: A long press opens the menu under the finger, and the click that comes with the lift would land on its first row
   //: (run, then closed). That one click is swallowed, for a moment after the lift (`nameMarkBuddyBuild`).
   function nmbSwallowMenuClick(event) {
@@ -11113,32 +11296,7 @@
     //: The figure itself (`characterFor(seed).figure()`) goes in first, when `syncNameMarkBuddy` knows whose it is.
     char.append(think, sleep);
     face.appendChild(char);
-    //: **Its little emotes** (the owner: "should there be more emotes like zzzz coming off it for sleeping"): a
-    //: question mark, a sparkle, a sweat drop by its head, each played once by `nameMarkBuddyEmote`.
-    const emote = document.createElement("span");
-    emote.className = "nmb-emote";
-    emote.setAttribute("aria-hidden", "true");
-    const q = document.createElement("b");
-    q.className = "nmb-emote-q";
-    q.textContent = "?";
-    const svg = (cls, d, fill) => {
-      const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      el.setAttribute("class", cls);
-      el.setAttribute("viewBox", "0 0 12 12");
-      el.setAttribute("width", "12");
-      el.setAttribute("height", "12");
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      path.setAttribute("d", d);
-      path.setAttribute("fill", fill);
-      el.appendChild(path);
-      return el;
-    };
-    emote.append(
-      q,
-      svg("nmb-emote-spark", "M6 0 L7.3 4.7 L12 6 L7.3 7.3 L6 12 L4.7 7.3 L0 6 L4.7 4.7 Z", "#ffd84a"),
-      svg("nmb-emote-sweat", "M6 0 C8 4 10 6 10 8 A4 4 0 0 1 2 8 C2 6 4 4 6 0 Z", "#7cc4ff"),
-    );
-    face.appendChild(emote);
+    face.appendChild(nameMarkBuddyEmoteBox());
     //: No x on it (the owner: "the x button being on the companion the whole
     //: time is kinda annoying. keep it in the right click or hold popup
     //: menu"): Hide is in its menu, which the keyboard reaches too.
@@ -11206,7 +11364,7 @@
     //: with that scroll. It sits under `<html>`, not in the body (INBOX 1726):
     //: a node added under `<body>` re-asks every `:has()` subject (124 to 213ms
     //: on the Library Images tab at 4x), under `<html>` it is 1 to 9ms; the text
-    //: it took from body is restated in 08-consistency.css. Between them the shutter, which closes the band
+    //: it took from body is restated in 07-whiteboard-misc.css. Between them the shutter, which closes the band
     //: down to the bar its perch has gone under (`nameMarkBuddyRideFrames`).
     const band = document.createElement("div");
     band.id = "nm-buddy-band";
@@ -11878,7 +12036,7 @@
   //: The sweeps' hands on its mind (scratchpad/ui-sweeps: companionlife, wander, perchwords and the
   //: others that read it): its own names, keyed as named, on the object already shared, so the
   //: shared scope does not grow (test_global_scope_ratchet). Nothing in the app reads it.
-  nmb.sweep = { NMB_EXPR_EVENTS, NMB_SLEEP_MS, nameMarkBuddyBand, nameMarkBuddyBeat, nameMarkBuddyBellErrand, nameMarkBuddyChatErrand, nameMarkBuddyCheck, nameMarkBuddyChoose, nameMarkBuddyCovers, nameMarkBuddyDrift, nameMarkBuddyEase, nameMarkBuddyEdges, nameMarkBuddyErrand, nameMarkBuddyHeadAt, nameMarkBuddyHits, nameMarkBuddyKeepUp, nameMarkBuddyObstacles, nameMarkBuddyOrigin, nameMarkBuddyPerches, nameMarkBuddyPet, nameMarkBuddyRideBox, nameMarkBuddyScroller, nameMarkBuddySeen, nameMarkBuddyShape, nameMarkBuddyStillGood, nameMarkBuddySupported, nameMarkBuddyTick, nameMarkBuddyWander, nameMarkBuddyWordsUnder, nameMarkBuddyYoursObstacles };
+  nmb.sweep = { NMB_EXPR_EVENTS, NMB_SLEEP_MS, nameMarkBuddyBand, nameMarkBuddyBeat, nameMarkBuddyBellErrand, nameMarkBuddyChatErrand, nameMarkBuddyCheck, nameMarkBuddyChoose, nameMarkBuddyCovers, nameMarkBuddyDrift, nameMarkBuddyEase, nameMarkBuddyEdges, nameMarkBuddyErrand, nameMarkBuddyHeadAt, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyKeepUp, nameMarkBuddyObstacles, nameMarkBuddyOrigin, nameMarkBuddyPerches, nameMarkBuddyPet, nameMarkBuddyRideBox, nameMarkBuddyScroller, nameMarkBuddySeen, nameMarkBuddyShape, nameMarkBuddyStillGood, nameMarkBuddySupported, nameMarkBuddyTick, nameMarkBuddyWander, nameMarkBuddyWordsUnder, nameMarkBuddyYoursObstacles };
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: The placement's own measures, read-only, for `scratchpad/ui-sweeps/perchall.js` (what a perch covers, what is
   //: free). On `nmb` and not in the list below: this closure's global names are a ratchet (test_global_scope_ratchet).

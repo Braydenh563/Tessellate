@@ -33,7 +33,7 @@ let currentSettingsSection = "models";
 //: seven panes began with a title and eleven began mid-thought, with a
 //: description, a status line or a group's small label). The ones without a
 //: head get the nav's own label as the same heading the others use
-//: (a `.dock.settings-pane-title`, styled in 08-consistency.css), made
+//: (a `.dock.settings-pane-title`, styled in 07-whiteboard-misc.css), made
 //: once and kept, so the word in the list and the word over the pane can
 //: never disagree.
 //: **Arrow keys walk the pane list**, the way a sidebar of sections moves
@@ -318,6 +318,8 @@ function updatePeekAvailability(section) {
 // Preferences: otherwise it's a link to "somewhere in here, scroll and
 // find it yourself", which is what it was before this existed.
 async function openSettingsModal(section = "models", scrollToId = null) {
+  //: Built first: the control lookups below read the lazy body (settings-body.js).
+  surfaceBuild("settings");
   //: **The control names its own section** (INBOX 444). A caller that passes
   //: both used to be right only until the control moved: Search relevance went
   //: from General to Search and index and every link to it opened a section
@@ -328,12 +330,22 @@ async function openSettingsModal(section = "models", scrollToId = null) {
     const holder = $(scrollToId)?.closest(".settings-section");
     if (holder?.id.startsWith("settings-")) section = holder.id.slice("settings-".length);
   }
+  //: **Popped out, Appearance answers its own links** (L-ui-modernisation-19): a help
+  //: badge or the companion's menu landed on the window's "open in its own panel" note,
+  //: not on the control. The panel holds the control, so the panel is where it lands.
+  const popped = $("settings-appearance")?.classList.contains("appearance-popped-out");
+  if (popped && section === "appearance") {
+    const found = scrollToId && $(scrollToId);
+    if (found && (await ensureModule("settingsUi"))) openSettingRow({ el: found, section });
+    else document.querySelector(".appearance-panel button[aria-current]")?.focus();
+    return;
+  }
   overlayReturnFocus = document.activeElement;
   window.uiSettlingUntil = performance.now() + 400;
-  surfaceBuild("settings");
-  //: **The window's own listeners arrive before the window does** (the gzip budget, settings-controls.js). Only the
-  //: first open waits, and only for that file: once its marker constant exists this stays synchronous, so a caller that
-  //: reads the window straight after the call still finds it open.
+  //: **The window's own listeners arrive before the window does** (the gzip
+  //: budget, settings-controls.js). Only the first open waits, and only for
+  //: that file: once its marker constant exists this stays synchronous, so a
+  //: caller that reads the window straight after the call still finds it open.
   if (typeof SETTINGS_CONTROLS_READY === "undefined") {
     await ensureModule("settingsControls");
   }
@@ -346,8 +358,8 @@ async function openSettingsModal(section = "models", scrollToId = null) {
   //: Your face in the head (`#settings-profile-btn`) redrawn on every open:
   //: reported still showing an older look (the owner at release) and not
   //: reproduced, so whatever path changed the look without a repaint, the
-  //: window never opens on a stale one.
-  paintUserMarks();
+  //: window never opens on a stale one. After a drawn frame: a new face's measure paid the window's restyle (L264).
+  afterFrames(() => setTimeout(paintUserMarks), 1);
   //: A frame on: focusing a button in a window just un-hidden lays the whole window out inside
   //: the press (60ms style + 12 layout at 4x), and the reads after it laid out a second time.
   afterFrames(() => $("settings-close").focus(), 1);
@@ -400,15 +412,8 @@ async function openSettingsModal(section = "models", scrollToId = null) {
     companionNote.textContent = "The companion shows on the desktop while the desktop app runs with its window minimised or in the tray; set it here or there.";
     companionHelp.after(companionNote);
   }
-  // Same reasoning as the tray/console rows above: /system/restart can only
-  // ever do something in the packaged desktop app on Windows specifically
-  // (the one platform _spawn_desktop knows how to relaunch), not desktop in
-  // general: but this app's own convention (the console row just above)
-  // is to gate on desktop-ness alone and let the backend's own platform
-  // check be the final word, so a browser tab never even offers the button
-  // while a desktop build on macOS/Linux still can, and finds out only
-  // when it actually tries, rather than a client-side guess going stale
-  // the moment this app ships a real relaunch for those platforms too.
+  // /system/restart only does something in the packaged desktop app: gate on
+  // desktop-ness alone, as the console row does, and let the backend's platform check answer.
   $("about-restart-row").classList.toggle("hidden", !isDesktop);
   $("open-exports-row").classList.toggle("hidden", !isDesktop);
   $("export-save-dir-row").classList.toggle("hidden", !isDesktop);
@@ -462,32 +467,14 @@ async function openSettingsModal(section = "models", scrollToId = null) {
       for (let fold = found.closest("details"); fold; fold = fold.parentElement?.closest("details")) {
         fold.open = true;
       }
-      // **Scroll to what the user can see, not to the element that holds the
-      // value.** Every `<select>` in this app is replaced at runtime by an
-      // opener button plus a menu (`enhanceSelect`), and the native control
-      // is kept only for its value, its label association and the
-      // accessibility tree: as a 1x1 clipped, fully transparent box.
-      //
-      // A deep link that targets a select id therefore scrolled to a point
-      // with no visible control at it, and, worse, because it fails
-      // silently: put the `flash` highlight on an invisible element, so the
-      // "here is the setting you asked for" cue never appeared at all. Found
-      // by measuring: the modal opened on the right section with the select
-      // present and `selectInView: false`.
-      //
-      // `.select-shell` is the wrapper `enhanceSelect` puts around both, so
-      // it is the visible representative of any enhanced select and the
-      // right thing to scroll to and highlight. A select that was never
-      // enhanced has no shell and is its own target, unchanged.
+      // **Scroll to what the user can see.** `enhanceSelect` replaces every
+      // `<select>` with an opener button and keeps the native one as a 1x1
+      // transparent box, so a deep link scrolled to nothing visible and flashed
+      // an invisible element. `.select-shell` wraps both: it is the target; a
+      // select never enhanced has no shell and is its own target.
       const target = found.closest(".select-shell") || found;
-      // A target with no layout box cannot be scrolled to or highlighted, and
-      // trying is a silent no-op that looks like the deep link is broken.
-      // This is a real state, not a defensive guard: several settings are
-      // gated on a backend being present (`#models-config` is hidden outright
-      // when no local model server is detected), so a link into one of them
-      // legitimately lands on a `display: none` control. Opening the section
-      // is still right, it is where the explanation lives, so only the
-      // scroll and flash are skipped.
+      // No layout box (a setting gated on a missing backend is hidden outright):
+      // the section still opens, where the explanation lives; scroll and flash are skipped.
       if (!target.getClientRects().length) return;
       //: **The ring is `flashRevealed`'s now** (app.js), the one every
       //: catalogue row lands with. This used to add `flash` alone, which
@@ -496,19 +483,16 @@ async function openSettingsModal(section = "models", scrollToId = null) {
       //: link to anything else scrolled and drew nothing. Measured while
       //: making the Tools and features rows land on their settings.
       flashRevealed(target);
-      // The helper takes it off again, the way flashEntry and flashReminder both already
-      // do. Reported directly: "the search relevance settings section stays
-      // highlighted permanently and doesn't return to normal."
-      //
-      // This was the one of the three flash call sites with no cleanup, and it
-      // looked harmless because the animation ends on `transparent`, so on an
-      // ordinary machine the highlight does fade and the stuck class is
-      // invisible. Under reduced motion (`data-motion="reduced"`) the stylesheet
-      // deliberately swaps the animation for a *static* outline and background
-      // (see .flash-target.flash there), and with nothing ever removing the
-      // class that static highlight is permanent. A value that is only wrong
-      // under a setting the author does not have on is exactly the shape this
-      // codebase keeps getting caught by.
+      //: **Re-aimed once the scroll ends** (L447: at 390 the row sat at y 1527 of 900, and
+      //: a reopen left a 9,000px row off screen). A smooth scroll aims at where the row was
+      //: when it began, and the pane grows under it; the end is checked and finished instantly.
+      const settle = () => {
+        const at = target.getBoundingClientRect();
+        if (at.top < 0 || at.bottom > innerHeight) target.scrollIntoView({ block: "center" });
+      };
+      document.addEventListener("scrollend", settle, { once: true, capture: true });
+      setTimeout(settle, 2500);
+      // The helper takes the ring off again (a static outline under reduced motion would stay).
     });
   }
 }
@@ -2263,7 +2247,7 @@ function renderCustomThemes() {
   box.classList.toggle("theme-presets-empty", !themes.length);
   if (!themes.length) {
     const empty = document.createElement("p");
-    empty.className = "muted";
+    empty.className = "muted empty-line";
     empty.textContent = "Nothing saved yet: set the app up how you like it, then save it here.";
     box.appendChild(empty);
     return;
@@ -2698,7 +2682,7 @@ function renderThemeToggle() {
   const dark = resolvedTheme() === "dark";
   setLabel(button, dark ? "ph:sun" : "ph:moon");
   const next = dark ? "light" : "dark";
-  button.title = shortcutTitle(`Switch to ${next} mode`, "toggleTheme");
+  button.title = `${shortcutTitle(`Switch to ${next} mode`, "toggleTheme")}. Right-click for Appearance`;
   button.setAttribute("aria-label", `Switch to ${next} mode`);
 }
 
@@ -3823,25 +3807,34 @@ function settingsFoldState() {
 
 function wireSettingsFolds() {
   const state = settingsFoldState();
-  for (const fold of document.querySelectorAll("#settings-modal details.settings-fold[data-fold-key]")) {
+  const root = document.getElementById("settings-modal");
+  for (const fold of root.querySelectorAll("details.settings-fold[data-fold-key]")) {
     const key = fold.dataset.foldKey;
     if (typeof state[key] === "boolean") fold.open = state[key];
-    fold.addEventListener("toggle", () => {
-      const now = settingsFoldState();
-      now[key] = fold.open;
-      try {
-        prefs.set(SETTINGS_FOLDS_KEY, JSON.stringify(now));
-      } catch {
-        // A private window: the fold still works, it just is not remembered.
-      }
-    });
-    //: A '?' on a folded group's head explains what is inside it, so
-    //: pressing it opens the group too. It sits beside the summary rather
-    //: than in it (`placeFoldHelp`), so the press cannot toggle the fold.
-    fold.parentElement?.querySelector(":scope.fold-help-wrap > .fold-help")?.addEventListener("click", () => {
-      fold.open = true;
-    });
   }
+  //: **Two delegated listeners on the dialog, not 19 on the folds** (L-ui-modernisation-206): a
+  //: `toggle` does not bubble, so it is heard in the capture phase.
+  root.addEventListener("toggle", (event) => {
+    const fold = event.target;
+    if (!fold.matches?.("details.settings-fold[data-fold-key]")) return;
+    const now = settingsFoldState();
+    now[fold.dataset.foldKey] = fold.open;
+    try {
+      prefs.set(SETTINGS_FOLDS_KEY, JSON.stringify(now));
+    } catch {
+      // A private window: the fold still works, it just is not remembered.
+    }
+  }, true);
+  //: A '?' on a folded group's head explains what is inside it, so
+  //: pressing it opens the group too. It sits beside the summary rather
+  //: than in it (`placeFoldHelp`), so the press cannot toggle the fold.
+  //: Heard on `window` in the capture phase: menus.js's one capture listener on `document` stops every
+  //: '?' press before anything beneath it runs, so the per-fold listeners this replaces never fired.
+  window.addEventListener("click", (event) => {
+    const help = event.target.closest?.("#settings-modal .fold-help-wrap > .fold-help");
+    const fold = help?.parentElement.querySelector(":scope > details.settings-fold[data-fold-key]");
+    if (fold) fold.open = true;
+  }, true);
 }
 
 //: **A fold head's '?' is beside its `<summary>`, drawn where it was in it**
@@ -3858,7 +3851,7 @@ function wireSettingsFolds() {
 //: `ResizeObserver` on the wrapper and the summary re-places it whenever
 //: either changes size, which is also when a hidden pane is first shown.
 //: **The rects are divided by the dialog's own scale** (INBOX 1514): Settings
-//: rises from `scale: 0.985` over 240ms (08-consistency.css, the dialog
+//: rises from `scale: 0.985` over 240ms (07-whiteboard-misc.css, the dialog
 //: motion), the observer fires on the first laid-out frame, and a bounding
 //: rect is drawn size, so the offsets came out short of the real ones (up to
 //: 9.8px at 1440) and stayed, because a scale changes no layout size and the
