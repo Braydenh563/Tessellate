@@ -22,7 +22,8 @@ from sqlalchemy.orm import Session
 from tessellate import __version__
 from tessellate.ai import backend_hint
 from tessellate.core import deps, events, events_redo, logbuffer, security
-from tessellate.core.database import AuditLog, utcnow
+from tessellate.core.database import utcnow
+from tessellate.core.database_models_more import AuditLog
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.entry import manager_purge

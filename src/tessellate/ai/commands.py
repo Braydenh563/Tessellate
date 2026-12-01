@@ -43,8 +43,9 @@ from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
 from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
 from tessellate.core.lazyre import lazy_compile
+from tessellate.ai import filed_name
 from tessellate.ai.filed_name import filed_listing  # noqa: F401  (chat_said reads it here)
-from tessellate.ai.commands_text import (_ABOUT_WORDS, _APP_NOUNS, _ASKING, _CASUAL, _CLAUSE_WORDS, _MAX_TEXT, _NAME_ONE, _NOTE_HEADS, _NOTE_NUMBER, _ONE_ABOUT, _OTHER_KINDS, _PIN_TAILS, _PIN_VERBS, _POINTERS, _POLITE, _THESE, _TRAILING, _URGENT_TAIL, _VAGUE, _bare_target, _cap, _drop_article, _fold, _fold_urgent, _one_named, _one_target, _pinned_form, _split_last, _tags, _target)  # noqa: F401
+from tessellate.ai.commands_text import (_ABOUT_WORDS, _APP_NOUNS, _ASKING, _CASUAL, _CLAUSE_WORDS, _MAX_TEXT, _NAME_ONE, _NOTE_HEADS, _NOTE_NUMBER, _ONE_ABOUT, _OTHER_KINDS, _PIN_TAILS, _PIN_VERBS, _POINTERS, _POLITE, _THESE, _TRAILING, _URGENT_TAIL, _VAGUE, _bare_target, _cap, _content_words, _drop_article, _fold, _fold_urgent, _one_named, _one_target, _pinned_form, _split_last, _tags, _target)  # noqa: F401
 from tessellate.ai.commands_reminders import (_BARE_CLOCK, _BEFORE_TAIL, _BIN_WORDS, _CLOCK, _DAILY_NOTE, _DANGLING, _DAY_MONTH, _MONTH_DAYS, _MONTH_NAMES, _MOVE_VERBS, _SENTENCE_END, _TAG_PLACING, _WINDOW, _as_typed_case, _bare_reminder, _before_without_a_time, _clock_window, _fact_split, _impossible_day, _move, _move_category, _note_then_tags, _read_when, _reminder, _reminder_gap, _reminder_head, _repeat_of, _split_fact, _tag, _tag_added, _tag_hashed, _tag_placed, _tag_these, _tag_with, _with_colons, _without_dangling, _without_lead)  # noqa: F401
 from tessellate.ai.commands_notes import (_ASKED_FIND, _BARE_NOTE, _BODY_LEAD, _CLOCK_ASK, _CLOCK_UNIT, _FIND_HEADS, _FREE_FIND, _HOLDERS, _HOLDING, _JOIN, _LIST_HEADS, _MEETING, _MENTIONING, _NAMED, _NAMED_MEETING, _NOTES_SCOPE, _NOTE_HEADS_NEW, _NOTE_SETTINGS, _ON_THE_WEB, _OPEN_HEADS, _PLAIN_NAME, _QUOTED_NAME, _SURFACES, _TOPIC_FILLER, _WHATS_IN, _WHOLE_LISTING, _WORD_NOTES, _asks_a_kind, _asks_an_order, _clock_ask, _delete, _find, _find_by_head, _found_object, _listing, _meeting, _name_and_words, _navigate, _new_note, _note_at_the_end, _note_lead, _note_topic, _pin, _plan_clock, _plan_navigate, _sums_money, _word_notes, _wordless_note)  # noqa: F401
 
@@ -580,13 +581,6 @@ def parse(text: str, now: datetime) -> Command | None:
 # --- plan ----------------------------------------------------------------------
 
 
-def _content_words(text: str) -> list[str]:
-    return [w for w in re.findall(r"[\w']+", text.lower()) if len(w) > 1 and w not in _STOP]
-
-
-_STOP = frozenset({"the", "a", "an", "my", "of", "and", "or", "to", "in", "on", "for", "with", "about", "all"})
-
-
 def _notes_about(session: Session, about: str, single: bool) -> list:
     """The notes "about Z" names: every word of Z in the note's text or tags.
 
@@ -1009,6 +1003,23 @@ def _parity_helpers() -> dict:
     return {"card": _card, "confirm": _confirm, "item": _item, "note_title": note_title, "summarise_done": summarise_done, "clip": _clip, "today": lambda: _now_for_plan().date(),
             "resolve_one": _resolve_one, "split_allowed": _split_allowed, "attached": _attached, "words": _content_words, "when_words": lambda due, now: reminder_when(due, now, False)}
 
+
+def asks_a_kind(text: str) -> bool:
+    """"What notes contain a checklist" asks for a kind of note, not a word (audit 1029 C34)."""
+    from tessellate.ai import composer_lists
+    return composer_lists.holding_ask(text) is not None
+
+
+def asks_an_order(text: str) -> bool:
+    """"List my notes in order", "show my goals" (L254): the composer lists them, not a word to find."""
+    from tessellate.ai import composer_lists
+    return (composer_lists.list_order(text) or filed_name.kept_word(text)) is not None
+
+
+def sums_money(text: str) -> bool:
+    """"List my expenses" is the spending sum with its items (INBOX 1456)."""
+    from tessellate.ai import composer_money
+    return composer_money.asks(text)
 
 def _voice() -> str:
     """The composer's voice, the `composer_voice` preference (decision 72)."""

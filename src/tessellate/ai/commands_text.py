@@ -250,3 +250,10 @@ def _pinned_form(text: str) -> dict | None:
         return None
     found = _one_target(text[len(verb): -len(tail)].strip(), bare=True)
     return {"intent": "pin", **found} if found else None
+
+
+def _content_words(text: str) -> list[str]:
+    return [w for w in re.findall(r"[\w']+", text.lower()) if len(w) > 1 and w not in _STOP]
+
+
+_STOP = frozenset({"the", "a", "an", "my", "of", "and", "or", "to", "in", "on", "for", "with", "about", "all"})

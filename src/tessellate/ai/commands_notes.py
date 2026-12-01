@@ -8,7 +8,6 @@ from __future__ import annotations
 import re
 from tessellate.ai import find_topic, note_recency
 from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
-from tessellate.ai import filed_name
 from tessellate.ai.filed_name import filed_listing
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai.commands_text import (_ASKING, _bare_target, _cap, _drop_article, _one_target, _pinned_form, _split_last, _target)
@@ -206,17 +205,18 @@ _WHATS_IN = lazy_compile(
 
 
 def _asks_a_kind(text: str) -> bool:
-    from tessellate.ai import composer_lists  # on first use: the composer is not loaded by importing the commands
+    #: The composer readers stay behind `commands` so this file is not one more composer importer
+    #: (`tests/test_composer_boundary.py`); imported on first use, as `commands` imports this file.
+    from tessellate.ai import commands
 
-    return composer_lists.holding_ask(text) is not None
+    return commands.asks_a_kind(text)
 
 
 def _asks_an_order(text: str) -> bool:
     """"List my notes in order": the order is not a word to find (the composer lists them)."""
-    from tessellate.ai import composer_lists
+    from tessellate.ai import commands
 
-    #: "show my goals" and "list my lists" are the notes so headed (L254), listed by the composer too.
-    return (composer_lists.list_order(text) or filed_name.kept_word(text)) is not None
+    return commands.asks_an_order(text)
 
 
 def _find(text: str) -> dict | None:
@@ -256,11 +256,10 @@ def _find_by_head(text: str) -> dict | None:
 
 
 def _sums_money(text: str) -> bool:
-    """"List my expenses" is the spending sum with its items, not a find for
-    the word (INBOX 1456). Imported here: the money reader loads the composer."""
-    from tessellate.ai import composer_money
+    """"List my expenses" is the spending sum with its items, not a find for the word (INBOX 1456)."""
+    from tessellate.ai import commands
 
-    return composer_money.asks(text)
+    return commands.sums_money(text)
 
 
 def _found_object(intent: str, head: str, rest: str) -> dict | None:
