@@ -84,9 +84,10 @@ def test_the_folded_strips_view_well_is_the_fingers_44px_not_52():
     its 0.25rem padding (44 + 8 = 52, a 60px strip with its own padding). INBOX 568
     gave `#doc-view-seg` the answer below 820: the well is the 44px and its buttons
     that less the padding; the capture strip's own well takes the same."""
-    css = _read("frontend", "css", "10-responsive.css")
+    css = _read("frontend", "css", "07-whiteboard-misc.css")
     # Shared with the document dock's well (one literal height, tests/test_style_scale.py's ratchet).
-    at = css.index("@media (max-width: 819.98px) {\n")
+    # The rule moved from 10-responsive.css in the CSS restructure (#224); the media block that holds it is the one pinned.
+    at = css.rindex("@media (max-width: 819.98px) {\n", 0, css.index("#note-toolbar #entry-view-seg {"))
     block = css[at : css.index("\n}\n", at) + 3]
     assert re.search(
         r"#tab-documents #doc-view-seg,\s*#note-toolbar #entry-view-seg\s*\{\s*height:\s*2\.75rem;", block

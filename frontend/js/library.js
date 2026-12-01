@@ -603,10 +603,10 @@ function renderLibraryFilters() {
     //: the row (a class, not a removal) so the active chip, and a kind that
     //: fills while the tab is open, need no second code path; "Everything"
     //: and whichever chip is selected always show.
+    //: Nor is a record of what was done beside nothing made: "Activity 2"
+    //: by "Everything 0" on a new notebook (L-ui-modernisation-6).
     button.classList.toggle(
       "is-empty",
-      //: Nor is a record of what was done beside nothing made: "Activity 2"
-      //: by "Everything 0" on a new notebook (L-ui-modernisation-6).
       Boolean(((count === 0 || kind.subtab) || (kind.key === "activity" && !everything)) && kind.key !== "all" && libraryKind !== kind.key),
     );
     button.addEventListener("click", () => {
