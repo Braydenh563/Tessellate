@@ -872,7 +872,7 @@ textarea.drag-over {
    took a second line beside the toggle and Stop fell to a third. Tier one is
    the toggle, the whole width, its caption free to wrap because it names a
    note that can be called anything. Tier two is the status (one line, ellipsis,
-   the full text in its `title`, kept by `cmdPaletteStatusTitle`) with the menu
+   the full text in its `title`, set when the pointer arrives, palette.js) with the menu
    and Stop at its right edge, all on one baseline. Stop is the menu's height. */
 .command-palette-foot {
   flex-wrap: wrap;

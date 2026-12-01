@@ -31,7 +31,7 @@ def test_the_status_is_one_line_with_an_ellipsis() -> None:
 
 
 def test_the_status_keeps_its_full_text_in_a_title() -> None:
-    assert "function cmdPaletteStatusTitle" in JS and "status.title = text" in JS
+    assert '$("command-palette-status")?.addEventListener("pointerenter"' in JS and ".title = text" in JS
 
 
 def test_a_tool_label_has_no_trailing_ellipsis() -> None:

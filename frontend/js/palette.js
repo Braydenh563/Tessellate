@@ -420,19 +420,14 @@ composerQueue("agent", {
 // palette on Ctrl+K, and then with the sketch pad on Ctrl+Shift+K, twice
 // without anything noticing.
 //: The status is one line that ellipsises (the foot's second tier), so its
-//: full text rides in `title` for whoever it cut. One observer rather than a
-//: title written beside each of the six places the line is set.
-function cmdPaletteStatusTitle() {
-  const status = $("command-palette-status");
-  if (!status || status.dataset.titled) return;
-  status.dataset.titled = "1";
-  new MutationObserver(() => {
-    const text = status.textContent.trim();
-    if (text) status.title = text;
-    else status.removeAttribute("title");
-  }).observe(status, { childList: true, characterData: true, subtree: true });
-}
-cmdPaletteStatusTitle();
+//: full text rides in `title` for whoever it cut. Read when the pointer
+//: arrives, not by an observer: the line is set in six places and a watcher
+//: would be a new wake source for a tooltip.
+$("command-palette-status")?.addEventListener("pointerenter", (e) => {
+  const text = e.currentTarget.textContent.trim();
+  if (text) e.currentTarget.title = text;
+  else e.currentTarget.removeAttribute("title");
+});
 
 function toggleAgentPalette() {
   surfaceBuild("palette");

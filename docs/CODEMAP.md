@@ -2,9 +2,9 @@
 
 Generated 2026-12-01 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9287, frontend ids 2883, CSS sections 549, backend routes 743, backend modules 11781, test files 3340, tests 25052, plan headings 699, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9286, frontend ids 2883, CSS sections 549, backend routes 743, backend modules 11781, test files 3340, tests 25052, plan headings 699, app scripts 32, boot scripts 41, script files 416.
 
-## Frontend functions (9287)
+## Frontend functions (9286)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1603,46 +1603,45 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleTimelineKind` | frontend/js/timeline.js:431 |
 | `toggleTimelineRow` | frontend/js/timeline.js:1718 |
 
-### frontend/js/palette.js (36)
+### frontend/js/palette.js (35)
 
 | Name | File:line |
 |---|---|
 | `agentActStarters` | frontend/js/palette.js:184 |
-| `agentCommitFiles` | frontend/js/palette.js:1022 |
+| `agentCommitFiles` | frontend/js/palette.js:1017 |
 | `agentCurrentTab` | frontend/js/palette.js:119 |
-| `agentFocusStarter` | frontend/js/palette.js:1614 |
+| `agentFocusStarter` | frontend/js/palette.js:1609 |
 | `agentOpenSubject` | frontend/js/palette.js:260 |
-| `agentPaletteShut` | frontend/js/palette.js:496 |
-| `agentPhoneSheet` | frontend/js/palette.js:464 |
-| `agentRenderChips` | frontend/js/palette.js:961 |
+| `agentPaletteShut` | frontend/js/palette.js:491 |
+| `agentPhoneSheet` | frontend/js/palette.js:459 |
+| `agentRenderChips` | frontend/js/palette.js:956 |
 | `agentScopeForRun` | frontend/js/palette.js:313 |
-| `agentStageFiles` | frontend/js/palette.js:991 |
-| `agentStarterButtons` | frontend/js/palette.js:1610 |
+| `agentStageFiles` | frontend/js/palette.js:986 |
+| `agentStarterButtons` | frontend/js/palette.js:1605 |
 | `agentStarterRecents` | frontend/js/palette.js:147 |
 | `agentTabLabel` | frontend/js/palette.js:134 |
-| `agentUnstage` | frontend/js/palette.js:984 |
-| `agentUploadOne` | frontend/js/palette.js:1006 |
-| `cmdNoteLink` | frontend/js/palette.js:860 |
-| `cmdNoteName` | frontend/js/palette.js:847 |
-| `cmdPaletteAsk` | frontend/js/palette.js:1047 |
-| `cmdPaletteBusy` | frontend/js/palette.js:636 |
-| `cmdPaletteFacts` | frontend/js/palette.js:669 |
-| `cmdPaletteGoToNote` | frontend/js/palette.js:707 |
-| `cmdPaletteGrow` | frontend/js/palette.js:1593 |
-| `cmdPaletteLinkNotes` | frontend/js/palette.js:895 |
-| `cmdPaletteReset` | frontend/js/palette.js:535 |
-| `cmdPaletteSaveAsChat` | frontend/js/palette.js:554 |
-| `cmdPaletteSend` | frontend/js/palette.js:1633 |
-| `cmdPaletteSources` | frontend/js/palette.js:722 |
-| `cmdPaletteStatusTitle` | frontend/js/palette.js:425 |
-| `cmdSourceRow` | frontend/js/palette.js:761 |
+| `agentUnstage` | frontend/js/palette.js:979 |
+| `agentUploadOne` | frontend/js/palette.js:1001 |
+| `cmdNoteLink` | frontend/js/palette.js:855 |
+| `cmdNoteName` | frontend/js/palette.js:842 |
+| `cmdPaletteAsk` | frontend/js/palette.js:1042 |
+| `cmdPaletteBusy` | frontend/js/palette.js:631 |
+| `cmdPaletteFacts` | frontend/js/palette.js:664 |
+| `cmdPaletteGoToNote` | frontend/js/palette.js:702 |
+| `cmdPaletteGrow` | frontend/js/palette.js:1588 |
+| `cmdPaletteLinkNotes` | frontend/js/palette.js:890 |
+| `cmdPaletteReset` | frontend/js/palette.js:530 |
+| `cmdPaletteSaveAsChat` | frontend/js/palette.js:549 |
+| `cmdPaletteSend` | frontend/js/palette.js:1628 |
+| `cmdPaletteSources` | frontend/js/palette.js:717 |
+| `cmdSourceRow` | frontend/js/palette.js:756 |
 | `composerQueue` | frontend/js/palette.js:400 |
-| `paletteLater` | frontend/js/palette.js:1660 |
+| `paletteLater` | frontend/js/palette.js:1655 |
 | `rememberAgentStarter` | frontend/js/palette.js:164 |
 | `renderAgentStarters` | frontend/js/palette.js:197 |
-| `renderCmdPaletteMenu` | frontend/js/palette.js:609 |
+| `renderCmdPaletteMenu` | frontend/js/palette.js:604 |
 | `syncAgentOpenNoteToggle` | frontend/js/palette.js:336 |
-| `toggleAgentPalette` | frontend/js/palette.js:437 |
+| `toggleAgentPalette` | frontend/js/palette.js:432 |
 
 ### frontend/js/settings.js (120)
 
