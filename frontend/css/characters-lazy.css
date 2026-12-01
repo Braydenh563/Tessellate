@@ -1696,7 +1696,7 @@
 
 .nm-atlas .atl-aura { fill: var(--atl-aura); opacity: var(--atl-glow); }
 
-.nm-atlas .atl-skin { fill: var(--atl-skin); }
+.nm-atlas .atl-skin { fill: var(--atl-md); }
 
 .nm-atlas .atl-overlay { stroke: none; pointer-events: none; }
 
@@ -1738,7 +1738,7 @@
 
 .nm-atlas .atl-ink { fill: var(--atl-ink); }
 
-.nm-atlas .atl-iris-fill { fill: var(--atl-iris); }
+.nm-atlas .atl-iris-fill { fill: var(--atl-ink); }
 
 .nm-atlas .atl-iris-foot { fill: var(--atl-glow-c); opacity: 0.55; }
 
@@ -1765,7 +1765,7 @@
 /* The ears, the wisps and the mane: an inner ear of galaxy inside a
    lighter rim, the nebula gathering toward the ends, each lock of the
    mane translucent with a lighter leading edge, a star at each tip. */
-.nm-atlas .atl-ear-in { fill: var(--atl-earin); opacity: 0.55; }
+.nm-atlas .atl-ear-in { fill: var(--atl-navy); opacity: 0.55; }
 
 /* Round 9: the feminine ears are small wings (atlas.js, `earFeathers`,
    `earGlow`): pale feather lines inside, a soft glow behind. */
@@ -1847,7 +1847,7 @@
 /* The tail (atlas.js, `atlasTail`): a flame, the body's blue into navy
    galaxy along its length, a pale glowing edge, star dots and a bright
    comet glow at the tip. */
-.nm-atlas .atl-tail-galaxy { fill: var(--atl-galaxy); }
+.nm-atlas .atl-tail-galaxy { fill: var(--atl-navy); }
 
 /* The feminine look's skin is paler and lilac (the female sheets: white
    and lilac stardust), its hair the same. */
@@ -2077,11 +2077,11 @@
 .nm-atlas .atl-tail { transform: rotate(var(--atl-tail)); }
 
 /* The lower body's paint (atlas.js `atl-lower`): the masculine trail's
-   wisps in the skirt's light fading by their tips (`--atl-skirt`) over a
+   wisps in the skirt's light fading by their tips (`--atl-md`) over a
    haze of the tail's galaxy, a pale stream along each. */
-.nm-atlas .atl-ribbon-veil { fill: var(--atl-skirt); }
+.nm-atlas .atl-ribbon-veil { fill: var(--atl-md); }
 
-.nm-atlas .atl-ribbon-galaxy { fill: var(--atl-galaxy); opacity: 0.3; }
+.nm-atlas .atl-ribbon-galaxy { fill: var(--atl-navy); opacity: 0.3; }
 
 .nm-atlas .atl-st-skirt0 { stop-color: var(--atl-lt); stop-opacity: 0.95; }
 
