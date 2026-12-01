@@ -6,7 +6,9 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- Tests: thirty-one composer and guide-sum linear-time tests no longer assert a wall-clock bound; they read per-thread CPU time through `tests._clock.cpu_now` (process CPU for the streamed one), every budget kept (L-general-93).
 - Tests: eighteen filing, reminder, search and import tests no longer assert a wall-clock bound; they count CPU time (`cpu_time`), hold an event, or move a fake clock, with every budget kept (L-general-97).
+- Tests: sixteen model, provider, job, harness and LAN timing tests no longer assert a wall-clock bound; each asserts an outcome (a held fake still held, a connection or call count, a barrier) or uses per-thread CPU time or a lower-bound wall time (L-general-95).
 - Tests: twelve speed and blocking tests no longer assert a wall-clock bound; they use per-thread CPU time (`tests/_clock.cpu_time`) or an event held open, so load cannot flake them (L-general-96).
 - Tests: nine speed tests (linear-time regex, proofread bound, log scrub) now bound CPU time through `tests._clock.cpu_seconds`, not wall-clock, so a loaded machine cannot flake them; every budget kept (L-general-94).
 - More board commands: rows show the short menu name and keep the sentence as a tooltip, so no label clips on a phone (L-general-84).

@@ -199,3 +199,11 @@ def cpu_seconds() -> float:
     """This process's CPU time: a speed bound on it counts work done, so a
     loaded machine that merely waits cannot fail a linear-time test."""
     return time.process_time()
+
+
+def cpu_now() -> float:
+    """A stopwatch on this thread's CPU time, for a speed budget on pure compute
+    (`start = cpu_now()` ... `assert cpu_now() - start < 0.5`): the same
+    guarantee as `cpu_time` for a test that times several spans or reads the
+    figure in an assert. Never for a block that waits."""
+    return time.thread_time()

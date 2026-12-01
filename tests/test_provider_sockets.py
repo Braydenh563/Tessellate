@@ -185,21 +185,33 @@ def test_stopping_a_slow_stream_midway_stops_reading_at_once(openai_server, monk
     """Ledger 1530: the stand-in answers in ~150 ms, too fast to press Stop in. With
     `STREAM_DELAY_MS` it takes eight pauses; closing the generator after the first
     piece must return long before the rest arrive, and the server must not stall."""
-    import time
+    import time as real_time
+    import types
 
     module, url = openai_server
     monkeypatch.setattr(module, "STREAM_DELAY_MS", 300)
+    # The server's pauses between pieces: the first goes by, the rest are held
+    # on an event, so "the rest never arrive" is a fact, not a stretch of seconds.
+    gate = threading.Event()
+    pauses = []
+
+    def pause(seconds):
+        pauses.append(seconds)
+        if len(pauses) > 1:
+            gate.wait(30)
+
+    monkeypatch.setattr(module, "time", types.SimpleNamespace(sleep=pause, time=real_time.time))
     stream = OpenAICompatClient(url, timeout=10).chat_stream(module.MODEL_ID, ASK)
     first = next(piece for piece in stream if piece.get("content_delta"))
-    started = time.monotonic()
-    stream.close()
-    stopped_after = time.monotonic() - started
+    closer = threading.Thread(target=stream.close)
+    closer.start()
+    # A close that read the held pieces out would still be waiting on the gate.
+    closer.join(10)
+    stopped = not closer.is_alive()
+    gate.set()
+    closer.join(10)
     assert first["content_delta"]
-    # Seven pieces at 300 ms (2.1 s) are still to come after the first, so a
-    # close that read them out could not return this fast. Timed from the
-    # close, not from the request: a loaded runner's wait for the first piece
-    # (3.5 s on CI, 2026-11-01) is not what this test is about.
-    assert stopped_after < 1.2, stopped_after
+    assert stopped, "closing the stream waited for the pieces still to come"
     # The server is still healthy for the next request.
     monkeypatch.setattr(module, "STREAM_DELAY_MS", 0)
     again = list(OpenAICompatClient(url, timeout=10).chat_stream(module.MODEL_ID, ASK))
