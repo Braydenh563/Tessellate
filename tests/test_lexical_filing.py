@@ -12,6 +12,7 @@ import time
 
 from tessellate.ai import lexical_filing
 from tessellate.ai.lexical_filing import tokens
+from tests._clock import cpu_time
 
 
 def _wait_settled(client, entry_id, timeout=240.0):
@@ -145,9 +146,9 @@ def test_it_stays_fast_on_a_large_notebook(client):
         took = 99.0
         for _ in range(3):
             lexical_filing.forget_corpus()
-            started = time.process_time()
-            lexical_filing.lexical_category(session, "alpha gamma note")
-            took = min(took, time.process_time() - started)
+            with cpu_time() as cpu:
+                lexical_filing.lexical_category(session, "alpha gamma note")
+            took = min(took, cpu.took)
         assert took < 0.5, took
 
 

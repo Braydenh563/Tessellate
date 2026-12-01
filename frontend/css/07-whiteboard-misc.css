@@ -18082,9 +18082,11 @@ input[type="file"]:active::file-selector-button {
 /* The Settings nav scrolls on its own and its last section button stood on
    the bottom edge (2px of padding for a 4px ring). */
 .modal-nav {
-  padding-block: var(--ring-room);
+  padding-block: var(--ring-room) var(--space-2);
   scroll-padding-block: var(--ring-room);
 }
+/* The scroll end rounds down to a whole pixel, so a bottom padding equal to the ring left it 0.3 to 0.6px short at
+   1280, 1536 and 960 (measured, About focused at scrollTop max); one step more than the ring clears it (L-world-class-879). */
 
 /* The Settings pane's controls start at its left edge (a link, the field
    under Memory, the profile mark, the help search). */

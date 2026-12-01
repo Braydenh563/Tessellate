@@ -19,6 +19,7 @@ from tessellate.ai.embeddings import EmbeddingService
 from tessellate.core import jobs
 from tessellate.entry import manager
 from tessellate.search import search_manager
+from tests._clock import wall_time
 
 
 class _Service:
@@ -120,13 +121,14 @@ def test_the_load_waits_for_the_app_to_go_quiet(fresh_warmup, monkeypatch):
     monkeypatch.setattr(embeddings, "WARMUP_MAX_WAIT_SECONDS", 10)
     service = _Service()
     embeddings.note_request()
-    embeddings.start_warmup(service, session_factory=lambda: None)
-    for _ in range(4):
-        time.sleep(0.1)
-        embeddings.note_request()
-    # Ordered, not timed (L-general-70): nothing loaded while the requests came, then it went.
-    assert service.calls == 0, "the model loaded while requests were still arriving"
-    assert service.done.wait(3)
+    with wall_time() as wall:  # a lower bound: load only lengthens the hold-off
+        embeddings.start_warmup(service, session_factory=lambda: None)
+        for _ in range(4):
+            time.sleep(0.1)
+            embeddings.note_request()
+        assert service.calls == 0, "the model loaded while requests were still arriving"
+        assert service.done.wait(3)
+    assert wall.took >= 0.6
 
 
 def test_a_never_visited_app_still_warms_within_the_cap(fresh_warmup, monkeypatch):
@@ -185,8 +187,9 @@ def test_a_cold_model_is_not_waited_for(monkeypatch):
     monkeypatch.setattr(jobs, "enqueue", lambda kind, fn, **kw: queued.append(kw.get("dedupe_key", kind)))
     cold = _Cold()
     assert cold.loads_cold()
+    # Not waited for: the 0.3 s load never ran on this call (`loads == 0`).
     assert search_manager.query_vector(cold, "courses and study") is None
-    assert cold.loads == 0  # counted (L-general-70): the 0.3 s load was never started here
+    assert cold.loads == 0
     #: One load, of kind "warm"; L-chat-242 dropped its dedupe key (the
     #: service's own flag is the guard), so the kind is what is recorded.
     assert queued == ["warm"]
@@ -232,7 +235,7 @@ def test_through_the_route_a_cold_model_answers_at_once_and_says_so(client, sess
     body = {"question": "what do I need to buy?", "history": [], "notes_only": True, "use_tools": False, "answer_from": "notes"}
     with client.stream("POST", "/chat/stream", json=body) as response:
         events = [json.loads(line) for line in response.iter_lines() if line.strip()]
-    assert cold.loads == 0  # counted (L-general-70): the answer never waited on a load
+    assert cold.loads == 0  # answered without waiting on the 0.3 s load
     text = "".join(e.get("delta", "") for e in events if e.get("type") == "answer")
     assert composer_digest_sentences.PHRASES["meaning_loading"] in text
     why = next(e for e in events if e.get("type") == "why")

@@ -36,8 +36,7 @@ def test_a_warmed_question_is_not_embedded_again(ai_client, session, fake_embedd
     assert search_manager.warm(session, "what did I buy at the shopping trip", slow) is True
     assert len(slow.calls) == 1
     search_manager.retrieve(session, "what did I buy at the shopping trip", slow)
-    # Counted, not timed (L-general-70): no second embed, so the 200 ms the model
-    # would have taken is not spent after Enter.
+    # The model's 200 ms is not spent after Enter: no second embed call was made.
     assert len(slow.calls) == 1, slow.calls
 
 

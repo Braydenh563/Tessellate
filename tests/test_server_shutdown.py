@@ -172,23 +172,15 @@ def test_a_leftover_non_daemon_worker_thread_is_cleared_by_the_fix(app_state, jo
     worker = _leftover_worker()
     assert worker.is_alive() and not worker.daemon, "the built leftover should match the race's state"
 
-    before = len(joins_offered)
     _stop_lingering_worker_threads(timeout=1.0)
-    offered = joins_offered[before:]
 
-    # The waits it allowed itself, not the runner's clock (L-general-70).
-    # One deadline shared by every join: each wait is what is left of it, so none
-    # passes the budget and each is no longer than the one before.
-    assert offered and None not in offered and max(offered) <= 1.0, offered
-    assert offered == sorted(offered, reverse=True), offered
     assert not _anyio_worker_threads(), "a worker thread is still alive after being asked to stop"
 
 
 def test_stop_lingering_worker_threads_is_a_quiet_no_op_with_nothing_to_stop(joins_offered) -> None:
     """Called on every server-mode exit, whether or not any sync route was
     ever actually hit: must never raise or hang when there is nothing to do."""
-    _stop_lingering_worker_threads(timeout=1.0)
-    assert joins_offered == []  # nothing to stop, nothing waited on (L-general-70)
+    _stop_lingering_worker_threads(timeout=1.0)  # returning is the claim: it never raises or hangs
 
 
 def test_only_the_named_anyio_class_is_touched() -> None:

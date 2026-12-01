@@ -110,6 +110,9 @@ function detect() {
     // A header measured to be too narrow for its tabs gives the strip a row of its own on purpose
     // (`.tabs-wrapped`, 00-tokens-shell.css): the strip is left out, the rest must still share one line.
     const owned = el.classList.contains('tabs-wrapped');
+    // The whiteboard tool dock wraps between its seven labelled sections on purpose (06-timeline-dialogs.css,
+    // `.wb-tool-group { flex-wrap: wrap }`; a short window scrolls one row instead): a stated two-row design (L-general-79).
+    if (el.id === 'wb-tool-group') continue;
     // In a wrapping row a child that takes the whole row (`flex: 1 1 100%`: a description under a
     // title, a persona's prompt) is a line break the CSS asked for, so it is not a wrapped item.
     const innerW = el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
