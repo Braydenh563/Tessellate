@@ -84,7 +84,7 @@ def test_dimmed_labels_are_dimmed_by_colour_not_opacity():
 
 
 def test_a_list_of_button_rows_is_a_group():
-    dash = _read("dashboard.js")
+    dash = frontend_text("dashboard.js")
     assert 'if (!ul.hasAttribute("role")) ul.setAttribute("role", "group");' in _function(dash, "dashActionRow")
     assert 'list.setAttribute("role", "group");' in dash
     assert 'id="ask-history-list" class="ask-history-list" role="group"' in _read("index.html")
@@ -116,7 +116,7 @@ def test_find_anything_is_a_listbox_only_while_it_lists():
 def test_the_keyboard_lands_somewhere_after_every_note_step():
     # notekeys.js: F2 left the focus on <body>, Escape too, and a move by the
     # chooser too; a chooser opened on its X, so Enter closed it.
-    notes = _read("notes-list.js")
+    notes = frontend_text("notes-list.js")
     assert "else focusBodyAfterRender = id;" in _function(notes, "openNoteEditor")
     assert "focusNoteRow(back)" in _function(_read("note-edit-panels.js"), "closeNoteForm")
     # Since notes N11 the guard (only when focus is lost) and the focus call
@@ -126,7 +126,7 @@ def test_the_keyboard_lands_somewhere_after_every_note_step():
     contract = _function(notes, "restoreFocusTo")
     assert "here !== document.body" in contract and "el.focus(" in contract
     assert "if (!many) focusNoteRow(noteIds[0]);" in _js_scope.unwrapped(_read("categories-panel.js"))
-    sheet = _function(_read("phone-shell.js"), "openSheet")
+    sheet = _function(frontend_text("phone-shell.js"), "openSheet")
     assert "'.sheet-row[aria-current=\"true\"]'" in sheet
     assert "ArrowDown: 1, ArrowUp: -1" in sheet
 
@@ -144,7 +144,7 @@ def test_focus_is_never_hidden_under_sticky_or_floating_furniture():
     resp = (CSS / "10-responsive.css").read_text(encoding="utf-8")
     short = resp[resp.index("@media (max-height: 420px) {"):]
     assert ".notes-subtabs,\n  .library-subtabs {\n    position: static;" in short
-    assert 'const PHONE_FAB = "(max-width: 599.98px) and (min-height: 421px)";' in _read("phone-shell.js")
+    assert 'const PHONE_FAB = "(max-width: 599.98px) and (min-height: 421px)";' in frontend_text("phone-shell.js")
 
 
 def test_single_key_shortcuts_can_be_turned_off():
@@ -253,7 +253,7 @@ def test_buttons_js_builds_hidden_are_named_when_they_show():
 def test_a_task_checkbox_in_a_note_card_is_named_by_its_task():
     """axe `label` (critical, 20 boxes, 2026-10-10): the disabled checkbox a
     "- [ ] task" line draws had no name. Done or To do, then the words."""
-    cards = _read("notes-list.js")
+    cards = frontend_text("notes-list.js")
     start = cards.index('box.type = "checkbox";')
     block = cards[start: start + 900]
     assert 'box.setAttribute("aria-label", `${box.checked ? "Done" : "To do"}: ' in block
@@ -262,7 +262,7 @@ def test_a_task_checkbox_in_a_note_card_is_named_by_its_task():
 def test_the_heatmap_scroller_is_a_tab_stop_with_a_ring():
     """axe `scrollable-region-focusable` (serious, 2026-10-10): `.heatmap`
     scrolls sideways and held nothing focusable."""
-    dash = _function(_read("dashboard.js"), "renderHeatmapWidget")
+    dash = _function(frontend_text("dashboard.js"), "renderHeatmapWidget")
     assert "grid.tabIndex = 0;" in dash
     assert 'grid.setAttribute("aria-label"' in dash
     # The ring is the base `:focus-visible` rule's, not a heatmap rule: a tab
@@ -393,7 +393,7 @@ def test_a_toggle_says_it_is_on_to_a_screen_reader_as_well_as_to_the_eye():
 
 
 def test_the_dashboards_hold_or_right_click_mark_menu_names_itself():
-    assert 'holder.title = "Right-click or hold to change this mark"' in _js("dashboard.js")
+    assert 'holder.title = "Right-click or hold to change this mark"' in frontend_text("dashboard.js")
 
 
 def test_a_worded_menu_draws_its_groups_and_the_document_adder_declares_them():
@@ -411,7 +411,7 @@ def test_a_worded_menu_draws_its_groups_and_the_document_adder_declares_them():
 # `aria-activedescendant` sat on the list, which is never focused, so a screen
 # reader heard nothing when the menu opened or the highlight moved.
 def test_the_slash_menu_is_announced_through_the_box_that_has_the_focus():
-    editor = _js("editor.js")
+    editor = frontend_text("editor.js")
     assert "function editorLinkBox(" in editor
     opener = editor[editor.index("function editorOpenMenu(") :][:900]
     assert "editorLinkBox(textarea, true)" in opener

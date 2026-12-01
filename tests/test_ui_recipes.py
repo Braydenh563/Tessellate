@@ -190,7 +190,7 @@ def test_a_submenu_is_a_menu_in_a_menu_with_a_nested_level_where_a_flyout_cannot
     assert "menu-back" in app.split("function openKebabSheet(", 1)[1][:900], "the back row would close the sheet"
     close = app.split("function closeActionMenus(", 1)[1][:1500]
     assert "menu-nested" in close and "menu-group-open" in close, "a closed menu would reopen inside its nested level"
-    lib = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    lib = frontend_text("library.js")
     #: The group's rows are filtered in place now (submenu-1031 compacted it
     #: for the boot budget); the intent, one group holding the text rows, holds.
     assert re.search(r'Text and description", items: (?:words|menuRows\.filter)', lib), "the picture card's text rows are a flat list again"
@@ -436,7 +436,7 @@ def test_a_fixed_filter_set_is_one_well_rather_than_a_row_of_chips() -> None:
 # the caption on the closed button is what says it when the menu is shut.
 def test_a_multi_toggle_filter_set_says_which_of_its_members_are_on() -> None:
     #: timeline.js since the Timeline tab was split out of app.js.
-    app = (ROOT / "frontend" / "js" / "timeline.js").read_text(encoding="utf-8")
+    app = frontend_text("timeline.js")
     start = app.index("function renderTimelineKinds(")
     body = app[start : app.index("\n}\n", start)]
     assert 'type = "checkbox"' in body, (
@@ -1281,7 +1281,7 @@ def test_a_facts_line_chip_opens_a_surface_rather_than_the_card() -> None:
     pressable chip rather than a hand-built one, and the picture card's facts
     line holds no disclosure.
     """
-    library = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     assert 'textChip.className = "library-chip library-image-text-chip"' in library, (
         "the picture card's reading chip is `.library-chip`, the app's own "
         "pressable chip (DESIGN.md, the recipe index)"
@@ -1397,7 +1397,7 @@ def test_every_selection_bar_is_one_sticky_recipe() -> None:
        for exactly that ("the bar is clear so it is hard to see").
     """
     markup = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    library = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     css = "\n".join(path.read_text(encoding="utf-8") for path in CSS)
 
     # Every bar in the markup that shows a selection count, by the two id
@@ -2339,7 +2339,7 @@ def test_every_right_click_menu_has_a_long_press_twin():
     """
     #: whiteboard-map.js since the mind map layer was split out of
     #: whiteboard.js (2026-09-24); its node and edge menus came with it.
-    for name in ("app.js", "documents.js", "graph-canvas.js", "whiteboard.js", "whiteboard-map.js"):
+    for name in ("app.js", "documents.js", "graph-canvas.js", "whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js", "whiteboard-map.js", "whiteboard-map-theme.js", "whiteboard-map-dialogs.js", "whiteboard-map-node.js", "whiteboard-map-link.js", "whiteboard-map-edit.js", "whiteboard-map-tidy.js", "whiteboard-map-radial.js"):
         text = frontend_text(name)
         #: `wbInstances.on` is how the board binds its container's listeners since
         #: L-whiteboard-54 (one copy per board instance); it is a right-click all the same.
@@ -2365,7 +2365,7 @@ def test_a_selection_bubble_returns_on_one_right_click_helper():
         for p in (ROOT / "frontend" / "js").glob("*.js")
         if re.search(r'className = "selection-(?:popup|bar) ', p.read_text(encoding="utf-8"))
     )
-    assert builders == ["editor.js", "selection.js"], f"a new selection bubble must be shown by selectionRestoreOnContextMenu: {builders}"
+    assert builders == ["editor-selection-bar.js", "selection.js"], f"a new selection bubble must be shown by selectionRestoreOnContextMenu: {builders}"
     assert "selectionRestoreOnContextMenu" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
 
 
@@ -2720,7 +2720,7 @@ def test_an_embedded_board_is_the_one_preview_renderer_and_leaves_a_tombstone() 
     saying what was there.
     """
     app = app_js_text()
-    editor = (ROOT / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     css = "\n".join(path.read_text(encoding="utf-8") for path in CSS)
 
     assert "function boardEmbedElement(" in app and "function boardEmbedFill(" in app, (
@@ -2880,7 +2880,7 @@ def test_code_diagnostics_are_drawn_in_the_apps_ink() -> None:
     #: out of documents.js on 2026-09-24), joined.
     docs = "\n".join(
         (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")
-        for name in ("documents.js", "documents-prose-check.js", "documents-complete.js", "documents-suggest-panel.js", "documents-commands.js", "documents-templates.js", "documents-cm-load.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-code.js", "documents-cm.js", "documents-cm-theme.js", "documents-cm-theme-rules.js")
+        for name in ("documents.js", "documents-prose-check.js", "documents-complete.js", "documents-suggest-panel.js", "documents-commands.js", "documents-templates.js", "documents-cm-load.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-code.js", "documents-code-check.js", "documents-code-css.js", "documents-code-emmet.js", "documents-code-tools.js", "documents-code-debug.js", "documents-code-run.js", "documents-cm.js", "documents-cm-theme.js", "documents-cm-theme-rules.js")
     )
     theme = docs.split("function docCmChromeRules() {", 1)[1]
     for selector in (
@@ -3703,7 +3703,7 @@ def test_every_small_dialog_opens_with_the_dialog_head() -> None:
 def test_a_sheet_s_head_and_close_are_the_dialog_head_recipe() -> None:
     """`openSheet` is the one builder of sheets; its head, title and X are the
     recipe's classes, so every sheet's close is the dialog head's close."""
-    text = (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
+    text = frontend_text("phone-shell.js")
     start = text.index("function openSheet(")
     body = text[start : start + 6000]
     assert 'head.className = "sheet-head dialog-head"' in body
@@ -4061,7 +4061,7 @@ def test_a_facts_row_opens_its_lists_below_itself() -> None:
     whose panels sit after the row, so opening one never reflows the row; no
     `<details>` is built into it; every fact is one height; and the cards are
     dealt into columns rather than laid in a grid whose rows stretch."""
-    code = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    code = frontend_text("library.js")
     start = code.index("function skillCard(")
     card = code[start:code.index("\n}\n", start)]
     assert 'createElement("details")' not in card, "a facts row toggle is a button, not a <details>"
@@ -4150,7 +4150,7 @@ def test_an_assistant_head_asks_one_function_for_its_face() -> None:
     #: Atlas's drawing calls belong to the decider, atlas.js and avatars.js
     #: (their own files), the welcome card's large greeting, Settings' find
     #: row (a result's icon, not a reply head) and the palette row's face (`paletteRowParts`, app-features.js).
-    allowed = {"atlas.js", "avatars.js", "chat-agent.js", "settings-wiring.js", "onboarding.js", "settings-panes.js", "app-features.js"}
+    allowed = {"atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "avatars.js", "chat-agent.js", "settings-wiring.js", "onboarding.js", "settings-panes.js", "app-features.js"}
     strays = [
         name
         for name, text in js.items()
@@ -4179,7 +4179,7 @@ def test_an_assistant_head_asks_one_function_for_its_face() -> None:
     #: `assistantHeadRow` moved to help-chat.js (lazy) with its only callers (Brief 101a).
     assert "paintAssistantAvatar(avatar, 20)" in js["help-chat.js"][js["help-chat.js"].index("function assistantHeadRow") :][:600]
     #: The section just shown, not every section (L603): a hidden one fills its own when shown.
-    assert "paintAssistantHeads($(wanted) || document)" in js["navigation.js"], "a section change fills the static heads"
+    assert "paintAssistantHeads($(wanted) || document)" in js["navigation-tabs.js"], "a section change fills the static heads"
     guide = js["help-chat.js"]
     assert guide.count("assistantHeadRow(GUIDE_NAME)") == 4, "a guide row, its pending row, the streamed one and the revealed one each open with the head"
     #: The setting: a default, a control, a live repaint and a reset.
@@ -4202,7 +4202,7 @@ def test_board_text_is_made_editable_in_one_place() -> None:
     read, not a `<div>`) and `wbEndTextEdit` turns it back. An editor that
     sets `contenteditable` itself skips both halves, which is how "start",
     Enter, "- item" once saved as "start- item"."""
-    for name in ("whiteboard.js", "whiteboard-map.js"):
+    for name in ("whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js", "whiteboard-map.js", "whiteboard-map-theme.js", "whiteboard-map-dialogs.js", "whiteboard-map-node.js", "whiteboard-map-link.js", "whiteboard-map-edit.js", "whiteboard-map-tidy.js", "whiteboard-map-radial.js"):
         text = frontend_text(name)
         code = re.sub(r"(?m)^\s*//.*$", "", text)
         makers = [
@@ -4267,7 +4267,8 @@ def test_a_locked_item_is_out_of_reach_in_one_way() -> None:
     assert "!wbIsLocked(memberKind, candidate)" in wb
     assert "if (!withLocked && wbIsLocked(kind, item)) continue;" in wb[wb.index("function wbFrameContents(") :][:800]
     assert "function wbFrameContents(frame, { withLocked = false } = {})" in wb, "a drag passes locked items by; only Export this frame takes them"
-    assert "wbPaintLocks();" in wb[wb.index("function renderWhiteboard()") :]
+    paint = wb[wb.index("function renderWhiteboardPart9()") :]
+    assert "wbPaintLocks();" in paint[: paint.index("\n}\n")]
     assert "Unlock ${locked} locked item" in wb
 
 
@@ -4514,7 +4515,7 @@ def test_sub_views_whose_read_failed_say_so_instead_of_claiming_empty() -> None:
     gzip ratchet (OPEN.md)."""
     js = "\n".join(
         frontend_text(name)
-        for name in ("library.js", "whiteboard.js", "boards-gallery.js", "meetings.js")
+        for name in ("library.js", "whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js", "boards-gallery.js", "meetings.js")
     )
 
     def body(start: str, length: int = 5200) -> str:
@@ -4537,7 +4538,7 @@ def test_the_dashboard_does_not_move_itself_while_it_loads() -> None:
     Get started card removed the "Add your name" offer after the page had
     painted. The outline follows by `translate` (no layout), and the offer is
     not drawn while the card that carries it is, or is about to be, up."""
-    dash = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     at = dash.index("function dashFillingSkeleton(")
     body = dash[at : dash.index("\n}\n", at)]
     assert "outline.style.translate" in body
@@ -4551,7 +4552,7 @@ def test_a_locked_load_is_not_logged_as_a_failure() -> None:
     browser log used to open with `WARN browser: [notes] could not load:
     Locked`. `loadSurface` still shows the surface's failed state (with Retry)
     but logs only a real failure; `api()` marks the 401 `isLockout`."""
-    nav = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     at = nav.index("async function loadSurface(")
     body = nav[at : nav.index("\n}\n", at)]
     assert "if (!error?.isLockout) recordBrowserLog(" in body, (
@@ -4863,7 +4864,7 @@ def test_the_note_edit_form_is_one_composition() -> None:
     panels = (ROOT / "frontend" / "js" / "note-edit-panels.js").read_text(encoding="utf-8")
     assert panels.count('li.insertBefore(panel, li.querySelector(":scope > .note-edit-foot"))') == 2
     assert "foot.prepend(attachButton)" in panels
-    rows = (ROOT / "frontend" / "js" / "note-panels.js").read_text(encoding="utf-8")
+    rows = unwrapped((ROOT / "frontend" / "js" / "note-panels.js").read_text(encoding="utf-8"))
     #: INBOX 709: the + is inside the note's chip, the chip the one control.
     assert 'chip("", "link entry-related-chip", linkIt)' in rows
     assert 'relChip.setAttribute("aria-label", `Link to ${name}`)' in rows
@@ -5184,7 +5185,7 @@ SEG_BUILT_IN_SCRIPT = {
     ("skills.js", "seg seg-compact chat-skill-pace"): "a skill's pace, a value",
     ("whiteboard-export.js", "seg seg-compact wb-export-seg"): "Export this board: the format, a value",
     ("timeline-calendar.js", "seg seg-compact timeline-cal-span"): "not a popup: the calendar head's view mode (Month, Week, Day)",
-    ("dashboard.js", "seg focus-presets-seg"): "not a popup: the focus timer's length, a value (UI_MODERNISATION V8)",
+    ("dashboard-focus.js", "seg focus-presets-seg"): "not a popup: the focus timer's length, a value (UI_MODERNISATION V8)",
 }
 
 
@@ -5254,7 +5255,7 @@ def test_a_library_row_reserves_no_leading_slot_for_a_thumbnail() -> None:
     assert thumb, "the Rows thumbnail rule is missing"
     order = re.search(r"order\s*:\s*(-?\d+)", thumb[0])
     assert order and int(order.group(1)) > 0, "a Rows thumbnail follows the title; it never leads the row"
-    assert "has-thumbs" not in (ROOT / "frontend/js/library.js").read_text(encoding="utf-8")
+    assert "has-thumbs" not in frontend_text("library.js")
 
 
 #: **The hover tick is a control with its icon, not an empty box** (INBOX 722,
@@ -5273,7 +5274,7 @@ def test_the_library_hover_tick_shows_its_check_and_names_itself() -> None:
     assert faint, "an unchecked Library tick draws a faint check (library-lazy.css)"
     assert 'content: ""' in faint[0] and "border-width: 0 2px 2px 0" in faint[0]
     assert re.search(r"border(?:-color)?\s*:[^;]*var\(--(?:muted|faint)", faint[0]) or "border-color: var(--muted)" in faint[0]
-    script = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    script = frontend_text("library.js")
     assert re.search(r'tick\.className = "library-card-tick";\s*tick\.title = "Select"', script), "the tick names itself on hover"
 
 
@@ -5709,9 +5710,11 @@ def test_answer_shape_is_lifted_in_one_place():
 FIRST_LINE_SPLIT = re.compile(r'\.split\("\\n"\)\[0\]')
 FIRST_LINE_NOT_A_NAME = {
     "answer-kit.js": 1,  # a figure caption's own words, not a note (placeAnswerFigures, moved from capture-ask.js)
-    "documents-code.js": 3,  # parser messages and a search seed from code
+    "documents-code-check.js": 1,  # a parser message (split out of documents-code.js, L-world-class-914)
+    "documents-code-run.js": 1,  # a run message
+    "documents-code-tools.js": 1,  # a search seed from code
     "documents-codekit.js": 2,  # a snippet's first line of code
-    "documents-prose.js": 1,  # a prose-check option's text
+    "documents-prose-fill.js": 1,  # a prose-check option's text (split out of documents-prose.js)
     "documents-wiring.js": 1,  # a placeholder (note surfaces, moved out of documents.js, L-documents-117)
     "documents-replace.js": 1,  # the editor selection that seeds the find field (moved out of documents.js, DC13)
     "editor.js": 2,  # the link target a [[wiki link]] resolves by (stored words, brackets stripped)
@@ -6112,7 +6115,7 @@ def test_the_local_chip_shows_the_privacy_verdict_and_opens_the_record() -> None
     assert 'openSettingsModal("privacy")' in status.split("function startPrivacyChip", 1)[1][:600]
     # Its one call site: every unlock, beside the reminder watch.
     assert "startPrivacyChip();" in status.split("function startReminderWatch(", 1)[1][:900]
-    phone = (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
+    phone = frontend_text("phone-shell.js")
     rows = re.search(r"const PHONE_STATUS_ROWS = \[(.*?)\];", phone, re.S).group(1)
     assert '"privacy-chip"' in rows
     responsive = (ROOT / "frontend" / "css" / "10-responsive.css").read_text(encoding="utf-8")
@@ -6418,7 +6421,7 @@ def test_the_popups_save_row_stands_above_the_action_dock() -> None:
     """INBOX 1421, then 1630: the detail panel is a column (head, scrolling body,
     Save row, dock), so the Save row sits above the dock by order and no sticky
     offset is written by `placeGraphPopup` any more."""
-    graph = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    graph = with_pieces("graph.js")
     place = graph[graph.index("function placeGraphPopup(") :]
     place = place[: place.index("\n}\n")]
     assert "saveRow.style.bottom" not in place
@@ -6479,13 +6482,17 @@ PANEL_FIXED_HTML = {
 }
 PANEL_FIXED_JS = {
     "app.js": "confirm and prompt dialogs: small, centred, answered at once",
+    "library-contents-more.js": "the Activity card's read-only detail dialog: small, centred, closed at once (it was masked while library.js held a head elsewhere)",
+    "library-link-groups.js": "the bookmark folder manager: a small centred list dialog, re-rendered in place (same note)",
     "chat-edit.js": "an inline edit overlay",
     "citation-peek.js": "an anchored panel",
-    "documents-code.js": "help bodies and anchored menus",
+    "documents-code-debug.js": "help bodies and anchored menus",
     "documents-export.js": "an anchored overlay (the print setup)",
     "edit-conflict.js": "a blocking choice",
-    "editor.js": "the formatting bar and an anchored overlay",
-    "graph.js": "anchored node popups",
+    "editor-inline-ai.js": "an anchored overlay",
+    "editor-selection-bar.js": "the formatting bar",
+    "graph-popup.js": "anchored node popups",
+    "graph-trace.js": "anchored node popups",
     "icon-picker.js": "an anchored picker",
     "whiteboard-library-more.js": "an anchored picker at the pointer, closed by a pick or Escape",
     "lightbox-actions.js": "the image viewer's overlays",
@@ -6504,7 +6511,8 @@ PANEL_FIXED_JS = {
     "whiteboard-export.js": "the export dialog, moved from whiteboard.js with its anchored panel",
     "whiteboard-map-marks.js": "the marker and filter popovers, moved from whiteboard-map.js",
     "whiteboard-format.js": "an anchored panel",
-    "whiteboard-map.js": "anchored map panels",
+    "whiteboard-map-dialogs.js": "anchored map panels",
+    "whiteboard-map-node.js": "anchored map panels",
     "whiteboard-comments.js": "anchored board panels",
 }
 
@@ -6602,7 +6610,7 @@ def test_the_shared_picture_control_is_in_the_index_and_the_guide() -> None:
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     grip = css[css.index(".cm-md-image-grip {") : css.index("}", css.index(".cm-md-image-grip {"))]
     assert "width: 24px" in grip and "height: 24px" in grip, "a 24px hit area on every pointer"
-    layout = (ROOT / "frontend" / "js" / "image-layout.js").read_text(encoding="utf-8")
+    layout = unwrapped((ROOT / "frontend" / "js" / "image-layout.js").read_text(encoding="utf-8"))
     assert 'addEventListener("focusin"' in layout, "the control exists before the pointer does"
     topics = help_chat_text()
     assert "Tab to the corner and use the arrow keys" in topics
@@ -7038,7 +7046,7 @@ SEG_SHARES_ROW: dict[tuple[str, str], str] = {
     ("skills.js", "seg seg-compact chat-skill-pace"): "`paceRow`: the label, then Auto and Manual",
     ("whiteboard-export.js", "seg seg-compact wb-export-seg"): "a grid of option tiles that spans the dialog's width",
     ("timeline-calendar.js", "seg seg-compact timeline-cal-span"): "the calendar head, beside the month and its arrows",
-    ("dashboard.js", "seg focus-presets-seg"): "`.focus-presets`, beside the stepper",
+    ("dashboard-focus.js", "seg focus-presets-seg"): "`.focus-presets`, beside the stepper",
     ("index.html", "doc-history-filter"): "`.doc-history-bar`, beside Name this version",
     ("index.html", "seg notes-view-toggle"): "the Notes dock, beside Sort and Select",
     ("index.html", "entry-view-seg"): "the new-note box's formatting strip, between its tools and the Insert menu",
@@ -7327,7 +7335,7 @@ def test_a_cards_one_action_sits_left_with_an_icon_and_a_dialogs_primary_stays_f
     one filled button is still `primary`."""
     forms = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
     assert "align-self: flex-start" in _rule_exact(forms, ".dash-body>button")
-    dash = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     assert dash.count('smallButton("ph:sparkle Generate this week\'s digest"') == 2
     kit = _js_scope.unwrapped((ROOT / "frontend" / "js" / "reply-kit.js").read_text(encoding="utf-8"))
     assert 'smallButton("ph:function Insert as equation"' in kit
@@ -7670,7 +7678,7 @@ def test_a_zoom_readout_is_a_value_field():
     assert "A number you read and may type" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
     readout = re.compile(r"textContent = `[^`]*%`")
     frozen = {
-        "documents-instruments.js": 1, "graph.js": 1, "library.js": 2, "settings-controls.js": 5, "settings-panes.js": 1,
+        "documents-instruments.js": 1, "graph.js": 1, "library-ocr-regions.js": 1, "library-ocr-workspace.js": 1, "settings-controls.js": 5, "settings-panes.js": 1,
         "settings.js": 5, "suggestions-inbox.js": 1, "whiteboard-format.js": 2,
     }
     found = {}
@@ -7739,14 +7747,14 @@ def test_a_picked_sidebar_row_keeps_a_row_of_room():
     find = unwrapped((js / "settings-find.js").read_text(encoding="utf-8"))
     follow = find.split("function settingsNavFollow(link) {", 1)[1].split("\n}\n", 1)[0]
     assert "nearestScrollParent.reveal(" in follow and "scrollTo(" not in follow and "scrollIntoView" not in follow
-    library = (js / "library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     tree = library.split("function contentsTreeKeys(event) {", 1)[1].split("\n}\n", 1)[0]
     assert "nearestScrollParent.reveal(target)" in tree and "scrollIntoView" not in tree
 
 
 #: Files that still decorate a built menu's rows by index into `:scope > .menu-item`. A glyph on a menu row rides on its
 #: item (`lead`, the kebabMenu recipe), so a regrouped menu keeps it on the right row; these may only fall, never grow.
-INDEX_MATCHED_MENU_ROWS = {"diagram-builder.js", "diagram-kindbar.js", "library.js"}
+INDEX_MATCHED_MENU_ROWS = {"diagram-builder.js", "diagram-kindbar.js", "library-doc-types.js"}
 
 
 def test_a_menu_rows_glyph_rides_on_its_item_not_on_its_index() -> None:
@@ -7837,14 +7845,14 @@ def test_a_lock_toggle_graph_new_note_head_groups_its_actions_on_the_right():
 
 
 def test_a_lock_toggle_graph_new_note_sends_the_lock_on_create():
-    js = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    js = with_pieces("graph.js")
     save = js.split("async function saveGraphNewNote", 1)[1].split("// --- export as PNG", 1)[0]
     assert "createNoteSafely.lock" in save and ".ask(" in save
     assert "graph-new-private" in js.split("function openGraphNewNote", 1)[1].split("function placeGraphNewNote", 1)[0]
 
 
 def test_a_lock_toggle_keeps_its_space_and_enter_inside_a_graph_popup() -> None:
-    js = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    js = with_pieces("graph.js")
     keys = js.split('box.addEventListener("keydown"', 1)[1][:2600]
     assert 'closest?.(".graph-popup")) return' in keys
 
@@ -8065,7 +8073,7 @@ def test_every_canvas_has_one_zoom_order():
         assert "(Ctrl+-)" in strip and "Ctrl+=" in strip and "(Ctrl+0)" in strip
     widgets = (ROOT / "frontend" / "css" / "03-dashboard-widgets.css").read_text(encoding="utf-8")
     assert re.search(r"\.graph-zoom \{[^}]*flex-direction: row", widgets)
-    graph_js = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    graph_js = with_pieces("graph.js")
     keys = graph_js.split('graphZoomRoving($("graph-zoom"));', 1)[1][:1200]
     assert "event.ctrlKey || event.metaKey" in keys
     assert all(code in keys for code in ("Equal:", "Minus:", "Digit0:"))
@@ -8180,7 +8188,7 @@ def test_each_popup_is_the_kind_the_table_rules() -> None:
 
 
 def test_a_sheet_host_is_lifted_into_the_one_sheet_recipe() -> None:
-    js = (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
+    js = frontend_text("phone-shell.js")
     start = js.index('customElements.define("sheet-host", class extends HTMLElement')
     body = js[start : start + 1800]
     for needed in ("get open()", "showModal()", "close()", "openSheet({", "headless: true", 'variant: panel ? "panel" : "hosted"', "modal: !panel", 'new Event("close")'):
@@ -8380,7 +8388,7 @@ def test_the_capture_strip_recipe_holds() -> None:
 def test_the_map_of_meaning_names_groups_and_draws_ties_with_one_recipe() -> None:
     """Owner 2026-11-22: the Map of meaning is names, nearest-meaning ties and a fallback line, all from
     the one projection route; the layout control carries its own help, and DESIGN.md indexes it."""
-    graph = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    graph = with_pieces("graph.js")
     canvas = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")

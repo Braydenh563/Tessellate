@@ -186,7 +186,7 @@ def _redact_link_audit(session: Session, entry: Entry, key: bytes) -> None:
     content next to it.
     """
     from tessellate.core import crypto
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     own = f"-> entry {entry.id}"
     rows = session.scalars(

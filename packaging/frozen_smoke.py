@@ -72,8 +72,8 @@ EXTRA_ASSETS = (
 )
 
 
-def lazy_module_urls(app_js: str) -> list[str]:
-    """Every file named in `const LAZY_MODULES = { ... };`, in order.
+def lazy_module_urls(app_js: str, entries_js: str = "") -> list[str]:
+    """Every file named in `const LAZY_MODULES = { ... };` and in lazy-entries.js's `Object.assign(LAZY_MODULES, {...});`, in order.
 
     Raises when the table is missing or empty, so renaming it fails the smoke
     and the test loudly rather than checking nothing."""
@@ -84,6 +84,9 @@ def lazy_module_urls(app_js: str) -> list[str]:
     if end == -1:
         raise ValueError("LAZY_MODULES in frontend/js/app.js has no closing `};` at column 0")
     block = app_js[start:end]
+    start = entries_js.find("Object.assign(LAZY_MODULES, {")
+    if start != -1:
+        block += entries_js[start : entries_js.find("\n});", start)]
     urls = [m.group(1) for m in _LITERAL.finditer(block)]
     if not urls:
         raise ValueError("LAZY_MODULES in frontend/js/app.js names no files")
@@ -106,7 +109,8 @@ def page_urls(html: str) -> list[str]:
 def asset_urls() -> list[str]:
     """What the smoke fetches besides the page's own references."""
     app_js = (FRONTEND / "js" / "app.js").read_text(encoding="utf-8")
-    urls = lazy_module_urls(app_js) + code_literal_urls() + list(EXTRA_ASSETS)
+    entries_js = (FRONTEND / "js" / "lazy-entries.js").read_text(encoding="utf-8")
+    urls = lazy_module_urls(app_js, entries_js) + code_literal_urls() + list(EXTRA_ASSETS)
     # The other pages (the capture window, the web clipper) and theirs.
     for page in sorted(FRONTEND.glob("*.html")):
         if page.name == "index.html":

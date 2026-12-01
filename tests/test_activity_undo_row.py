@@ -16,15 +16,15 @@ import subprocess
 import pytest
 
 from tessellate.core import events
-from tessellate.core.database import AuditLog
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
-from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 
 AI = "system:librarian"
 
 
 def _starts(items: list[dict]) -> dict:
-    source = (JS_DIR / "dashboard.js").read_text(encoding="utf-8")
+    source = frontend_text("dashboard.js")
     match = re.search(r"^function activityActorStarts\(items\) \{.*?^\}", source, re.S | re.M)
     assert match, "activityActorStarts is gone from the dashboard script"
     script = (
@@ -86,5 +86,5 @@ def test_a_redo_brings_the_row_back_l805():
 
 def test_both_ai_undos_join_the_stack_with_a_redo_l805():
     for name, marker in (("dashboard.js", "Undid what ${name} changed"), ("note-history.js", "Undid this run")):
-        source = (JS_DIR / name).read_text(encoding="utf-8")
+        source = frontend_text(name)
         assert marker in source and '"/events/redo"' in source, name

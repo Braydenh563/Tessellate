@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 GRAPH = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
@@ -26,7 +27,7 @@ def test_tokens_are_replaced_not_mutated_on_a_theme_change() -> None:
 
 
 def test_the_app_announcement_of_a_theme_change_reaches_the_graph() -> None:
-    dashboard = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dashboard = frontend_text("dashboard.js")
     assert re.search(r"function refreshArtForTheme\(\) \{[^}]*window\.gcThemeChanged\?\.\(\)", dashboard, re.S)
     assert "gcThemeChanged" in GRAPH and "MutationObserver" not in GRAPH
     settings = (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")

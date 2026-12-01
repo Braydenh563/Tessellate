@@ -463,7 +463,7 @@ def _with_ids(notes: list[dict]) -> list[dict]:
 
 
 def _distinctive_words(note_words: list[tuple]) -> list[set]:
-    """Per note, the words no other note has (none when there is only one note to compare)."""
+    """Per note, the words no other note holds (none when there is one note)."""
     if len(note_words) < 2:
         return [set() for _ in note_words]
     counts = Counter(word for _, words in note_words for word in words)

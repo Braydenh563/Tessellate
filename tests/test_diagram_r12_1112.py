@@ -4,6 +4,7 @@ key hints on touch, and a diagram's list and chat words. Source reads; the numbe
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -34,7 +35,7 @@ def test_a_text_box_and_a_board_ask_before_the_builder_and_new_is_empty():
 
 
 def test_the_embed_row_reopens_the_picker_when_the_lists_arrive_late():
-    editor = _js("editor.js")
+    editor = frontend_text("editor.js")
     start = editor.index("function editorOpenMenu(")
     warm = editor[editor.index('if (trigger === "[[") {', start) : editor.index("\n}\n", start)]
     assert 'editorOpenMenu(editorMenuState.textarea, "[[")' in warm
@@ -53,5 +54,5 @@ def test_key_hints_are_not_shown_on_touch():
 
 
 def test_a_diagram_row_says_diagram_not_a_word_count():
-    assert 'doc.file_type === "mmd") return "Diagram"' in _js("library.js")
+    assert 'doc.file_type === "mmd") return "Diagram"' in frontend_text("library.js")
     assert 'row.file_type === "mmd" ? "diagram"' in _js("chat-attach.js")

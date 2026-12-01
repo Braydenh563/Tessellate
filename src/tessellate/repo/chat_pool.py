@@ -14,7 +14,6 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.database import (
     LIKE_ESCAPE,
-    AuditLog,
     Category,
     Conversation,
     Entity,
@@ -23,6 +22,7 @@ from tessellate.core.database import (
     User,
     like_escape,
 )
+from tessellate.core.database_models_more import AuditLog
 
 
 def glossary_key(session: Session) -> tuple:

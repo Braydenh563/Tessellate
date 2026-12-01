@@ -111,7 +111,31 @@ TOP_LEVEL_LETS_CAP = 699
 #: answer-kit.js wrapped whole, 54 exports. Measured 6,326.
 #: ask-compose.js wrapped whole, 10 exports. Measured 6,296.
 #: reveal-targets, tag-manager, onboarding, utility-tools, entry-card, first-run and notes-rail-spy wrapped whole (L-world-class-921), 25 exports in all. Measured 6,186.
-GLOBAL_NAMES_CAP = 6186
+#: companion-travel.js wrapped whole (L-world-class-921). Measured 6,159.
+#: whiteboard-templates.js wrapped whole (L-world-class-921). Measured 6,148.
+#: router.js wrapped whole (L-world-class-921). Measured 6,138.
+#: diag-report.js wrapped whole (L-world-class-921). Measured 6,128.
+#: notifications.js wrapped whole (L-world-class-921). Measured 6,118.
+#: writing-desk.js wrapped whole (L-world-class-921). Measured 6,109.
+#: ask-history.js wrapped whole (L-world-class-921). Measured 6,101.
+#: atlas-micro.js wrapped whole (L-world-class-921). Measured 6,093.
+#: quick-access.js wrapped whole (L-world-class-921). Measured 6,085.
+#: timeline-ticks.js wrapped whole (L-world-class-921). Measured 6,077.
+#: undo-store.js wrapped whole (L-world-class-921). Measured 6,069.
+#: documents-export.js wrapped whole (L-world-class-921). Measured 6,062.
+#: documents-replace.js wrapped whole (L-world-class-921). Measured 6,055.
+#: chat-tasks.js wrapped whole (L-world-class-921). Measured 6,049.
+#: chat-time.js wrapped whole (L-world-class-921). Measured 6,043.
+#: phone-gestures.js wrapped whole (L-world-class-921). Measured 6,037.
+#: batch-space.js wrapped whole (L-world-class-921). Measured 6,032.
+#: citation-peek.js wrapped whole (L-world-class-921). Measured 6,027.
+#: companion-settings.js wrapped whole (L-world-class-921). Measured 6,022.
+#: entry-menu.js wrapped whole (L-world-class-921). Measured 6,017.
+#: image-layout.js wrapped whole (L-world-class-921). Measured 6,012.
+#: note-panels.js wrapped whole (L-world-class-921). Measured 6,007.
+#: note-templates.js wrapped whole (L-world-class-921). Measured 6,002.
+#: Eight exports only an HTML comment named were dropped from four feet, and the tests re-pointed at the wrapped scripts (L-world-class-921). Measured 5,994.
+GLOBAL_NAMES_CAP = 5994
 
 
 @functools.lru_cache(maxsize=None)

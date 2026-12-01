@@ -1496,9 +1496,9 @@
     <div class="dash-editbar hidden" id="dash-editbar">
       <span class="dash-hint" id="dash-hint">
         <span class="dash-hint-badge">Editing layout</span>
-        <span class="dash-hint-item"><i class="ph ph-dots-six-vertical ph-lead" aria-hidden="true"></i>Drag a card to move it</span>
-        <span class="dash-hint-item"><i class="ph ph-arrows-out-line-horizontal ph-lead" aria-hidden="true"></i>Wide or narrow</span>
-        <span class="dash-hint-item"><i class="ph ph-x ph-lead" aria-hidden="true"></i>Remove</span>
+        <span class="dash-hint-item dash-hint-drag">Drag a card to move it</span>
+        <span class="dash-hint-item dash-hint-wide">Wide or narrow</span>
+        <span class="dash-hint-item dash-hint-remove">Remove</span>
       </span>
       <button type="button" id="dash-widgets-open" class="ghost small"><i class="ph ph-squares-four ph-lead" aria-hidden="true"></i> Widgets</button>
       <button type="button" id="dash-edit" class="small">Done</button>
@@ -10954,6 +10954,8 @@ Link to another note with [[its first few words]]."></textarea>
   <script src="/js/selection.js?v=0.7.0"></script>
   <script src="/js/row-window.js?v=0.7.0"></script>
   <script src="/js/notes-list.js?v=0.7.0"></script>
+  <script src="/js/notes-list-view.js?v=0.7.0"></script>
+  <script src="/js/notes-list-load.js?v=0.7.0"></script>
   <script src="/js/capture-ask.js?v=0.7.0"></script>
   <script src="/js/chat.js?v=0.7.0"></script>
   <script src="/js/chat-web.js?v=0.7.0"></script>
@@ -10966,13 +10968,18 @@ Link to another note with [[its first few words]]."></textarea>
   <script src="/js/shell-reminders.js?v=0.7.0"></script>
   <script src="/js/markdown.js?v=0.7.0"></script>
   <script src="/js/navigation.js?v=0.7.0"></script>
+  <script src="/js/navigation-tabs.js?v=0.7.0"></script>
+  <script src="/js/navigation-scroll.js?v=0.7.0"></script>
   <script src="/js/router.js?v=0.7.0"></script>
   <script src="/js/settings-panes.js?v=0.7.0"></script>
   <script src="/js/media.js?v=0.7.0"></script>
   <script src="/js/status-privacy.js?v=0.7.0"></script>
   <script src="/js/status.js?v=0.7.0"></script>
+  <script src="/js/status-bar.js?v=0.7.0"></script>
+  <script src="/js/status-models.js?v=0.7.0"></script>
   <script src="/js/ai-tools.js?v=0.7.0"></script>
   <script src="/js/phone-settings-jump.js?v=0.7.0"></script>
+  <script src="/js/phone-dock-folding.js?v=0.7.0"></script>
   <script src="/js/phone-shell.js?v=0.7.0"></script>
   <script src="/js/wiring.js?v=0.7.0"></script>
   <script src="/js/settings-wiring.js?v=0.7.0"></script>
@@ -10996,6 +11003,8 @@ Link to another note with [[its first few words]]."></textarea>
        read, and a stand-in promise would be truthy). -->
   <script src="/js/rich-picker.js?v=0.7.0"></script>
   <script src="/js/editor.js?v=0.7.0"></script>
+  <script src="/js/editor-selection-bar.js?v=0.7.0"></script>
+  <script src="/js/editor-inline-ai.js?v=0.7.0"></script>
   <!-- Dashboard: widgets, masonry packing, the generative-art widget (§88.3
        of the app.js-split plan). Loaded after app.js and shares its global
        scope; every cross-file call happens at runtime (inside a function or
@@ -11008,6 +11017,10 @@ Link to another note with [[its first few words]]."></textarea>
        documents.js made for `initDocSidebarTabs()`, see dashboard.js's own
        header for the full explanation. -->
   <script src="/js/dashboard.js?v=0.7.0"></script>
+  <script src="/js/dashboard-widgets.js?v=0.7.0"></script>
+  <script src="/js/dashboard-cards.js?v=0.7.0"></script>
+  <script src="/js/dashboard-focus.js?v=0.7.0"></script>
+  <script src="/js/dashboard-activity.js?v=0.7.0"></script>
   <!-- Timeline: the feed, the table view, the density scrubber, the kind
        chips and the daily page (split out of app.js on 2026-09-23, when the
        gzipped app.js crossed test_static_compression.py's bound a third
@@ -11021,6 +11034,7 @@ Link to another note with [[its first few words]]."></textarea>
        settings.js because settings.js's tail is the one that must run last.
        See timeline.js's own header for what stayed in app.js and why. -->
   <script src="/js/timeline.js?v=0.7.0"></script>
+  <script src="/js/timeline-scrubber.js?v=0.7.0"></script>
   <!-- Popup agent (Ctrl+K): split out of app.js on 2026-09-24, when the
        gzipped app.js crossed test_static_compression.py's bound a fourth
        time. Same terms as timeline.js above: its top-level lines only read

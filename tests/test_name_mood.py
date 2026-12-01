@@ -27,6 +27,7 @@ import pytest
 from tests._app_js import app_js_text, with_pieces
 from tests._js_scope import unwrapped
 from tests._css_paths import css08_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
@@ -389,7 +390,7 @@ def test_atlas_has_a_face_of_its_own() -> None:
     body = APP[APP.index("function nameMark(seed") :][:600]
     assert "return atlasMark(size);" in body
     assert "return atlasDraw(size, mood);" in APP
-    atlas = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     assert "registerCharacter({" in atlas
     # And its moods follow the app: thinking while a turn runs, happy or
     # surprised when it ends, and the rest of the fifteen from events.
@@ -452,7 +453,7 @@ def test_the_companion_and_dashboard_fall_back_to_atlas_not_to_you() -> None:
     assert 'document.getElementById("persona-select")?.value || "Atlas"' in buddy
     # dashboardMarkSeed moved to dashboard.js (S3): the dashboard asks it at
     # boot, before avatars.js is in. The rule it holds is unchanged.
-    dashboard = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dashboard = frontend_text("dashboard.js")
     dash = dashboard[dashboard.index("function dashboardMarkSeed(") :][:700]
     assert '|| "Atlas"' in dash
 
@@ -463,7 +464,7 @@ def test_atlas_style_is_a_choice_that_every_atlas_follows() -> None:
     # the character (default) or the classic globe; the draw path, the
     # companion's figure and a mood change all branch on it, and a change of
     # style redraws what is on the page.
-    atlas = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     settings = with_pieces("settings.js")  # the body listeners are in settings-controls.js since INBOX 1501
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert '"atlas-style": "character"' in settings
@@ -482,7 +483,7 @@ def test_atlas_look_says_when_it_follows_face_looks() -> None:
     # default (renamed 2026-09-27, INBOX 429 (d): Auto follows your own face
     # too, not only Face looks, and the owner asked what it meant); picking it, or changing Face looks while it is picked, redraws
     # every Atlas on the page.
-    atlas = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     settings = with_pieces("settings.js")  # the body listeners are in settings-controls.js since INBOX 1501
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     select = index[index.index('<select id="atlas-look"') :]
@@ -514,8 +515,8 @@ def test_atlas_hears_a_saved_note_and_a_streak() -> None:
     # dashboard's streak count reaches Atlas, which celebrates it at most
     # once a day.
     app = app_js_text()
-    dashboard = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
-    atlas = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+    dashboard = frontend_text("dashboard.js")
+    atlas = frontend_text("atlas.js")
     saved = app[app.index('if (path === "/entries" && options.method === "POST") {') :][:260]
     assert 'nameMarkBuddyCue("carry")' in saved and 'atlasOn("saved")' in saved
     assert "atlasStreak(streak)" in dashboard

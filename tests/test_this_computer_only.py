@@ -15,10 +15,11 @@ from starlette.requests import Request
 from tessellate.api.this_computer import is_another_device, this_computer_only
 
 HOST_ONLY = {
-    "routes_auth": {"/lan-certificate", "/recovery-key/save"},
+    "routes_auth_lan": {"/lan-certificate"},  # moved out of routes_auth with its router (L-world-class-914)
+    "routes_auth_recovery": {"/recovery-key/save"},
     "routes_backups": {"/backups/restore", "/backups/bundle/restore"},
     "routes_folder_sync": {"/folder"},  # a path on this computer's disk (CodeQL path injection review)
-    "routes_files": {"/files/open-exports-folder", "/files/save"},
+    "routes_files_exports": {"/files/open-exports-folder", "/files/save"},  # moved out of routes_files
     "routes_maintenance": {"/system/maintenance", "/system/doctor", "/system/reinstall-on-start",
                            "/system/open-logs-folder", "/system/desktop-shortcut"},
     "routes_models": {"/provider", "/pull", "/delete", "/embedding-backend"},

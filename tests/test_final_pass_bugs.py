@@ -12,6 +12,7 @@ import re
 from pathlib import Path
 from tests import _js_scope
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 LIGHTBOX = (ROOT / "frontend" / "js" / "lightbox-view.js").read_text(encoding="utf-8")
@@ -58,7 +59,7 @@ def test_a_companion_shown_again_starts_fresh() -> None:
     assert "nmb.visit = null;" in gone
 
 
-NAV = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+NAV = frontend_text("navigation.js")
 
 
 def test_a_declined_leave_puts_the_history_step_back() -> None:

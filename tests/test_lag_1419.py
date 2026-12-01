@@ -50,7 +50,7 @@ def test_the_digest_words_are_stemmed_on_first_use_not_at_import():
 
     #: The digest is three modules since audit K24; the rule holds across them.
     ai = Path(__file__).resolve().parents[1] / "src/tessellate/ai"
-    src = "".join((ai / f"{name}.py").read_text(encoding="utf-8") for name in ("composer_digest", "composer_digest_lines", "composer_digest_sentences"))
+    src = "".join((ai / f"{name}.py").read_text(encoding="utf-8") for name in ("composer_digest", "composer_digest_lines", "composer_digest_sentences", "composer_digest_offers", "composer_digest_chips", "composer_digest_insight", "composer_digest_tense", "composer_digest_gist", "composer_digest_members"))
     assert "_FRAME_WORDS = frozenset(composer._stem" not in src
     assert "_VERBS = frozenset(composer._stem" not in src
     assert "_FRAME_WORDS()" in src and "_VERBS()" in src and "_ASKING()" in src

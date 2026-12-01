@@ -14,13 +14,15 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from tests._app_js import JS_DIR, LAZY_PIECES, app_js_text
+from tests._app_js import frontend_text
 
-LAYOUT = (JS_DIR / "image-layout.js").read_text(encoding="utf-8")
+LAYOUT = unwrapped((JS_DIR / "image-layout.js").read_text(encoding="utf-8"))
 #: docImageLive moved to documents-embeds.js (DC13 remainder, doc23-1102).
 DOCUMENTS = (JS_DIR / "documents.js").read_text(encoding="utf-8") + "\n" + (JS_DIR / "documents-embeds.js").read_text(encoding="utf-8")
-NOTES_LIST = (JS_DIR / "notes-list.js").read_text(encoding="utf-8")
+NOTES_LIST = frontend_text("notes-list.js")
 TIMELINE_DETAIL = (JS_DIR / "timeline-detail.js").read_text(encoding="utf-8")
 APP = (JS_DIR / "app.js").read_text(encoding="utf-8")
 ROOT = Path(__file__).resolve().parents[1]

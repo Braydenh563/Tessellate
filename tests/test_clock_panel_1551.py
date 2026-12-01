@@ -20,6 +20,7 @@ from pathlib import Path
 import pytest
 from tests import _js_scope
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend/js"
@@ -130,7 +131,7 @@ def test_a_set_an_alarm_row_opens_the_alarm_tab():
 
 
 def test_chat_s_slash_menu_runs_the_row_and_says_it_opens_a_panel():
-    editor = (JS / "editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     # `tool.open(` takes the chat field as its target for the Diagram builder (1588), so the call has an argument now
     assert 'hint: "opens a panel"' in editor and "afterPress(() => tool.open(" in editor
 
@@ -285,7 +286,7 @@ def test_the_dashboard_line_reads_the_same_clocks():
 
 
 def test_the_focus_widget_has_a_row_for_the_clocks_and_opens_the_panel():
-    dash = (JS / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     widget = dash[dash.index("async function renderFocusTimerWidget"):][:6000]
     assert 'ensureModule("utilities").then(() => utilityOps.focusRow(body))' in widget
     row = SRC[SRC.index("function focusRow"):][:900]

@@ -5,6 +5,7 @@ reopen. The browser numbers are in CHANGELOG; these hold the shape that produced
 """
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
@@ -48,6 +49,6 @@ def test_reopen_redraws_nothing_it_already_has():
 
 def test_boot_fetches_the_rest_of_the_notes_in_one_request():
     # perf audit 1108 P10: 500 notes were three /entries fetches; the first page is small, the rest is one request.
-    notes = _src("notes-list.js")
+    notes = frontend_text("notes-list.js")
     assert "Math.min(1000, Math.max(ENTRIES_PAGE_SIZE, total - offset))" in notes
     assert "/entries?limit=${want}${after}&preview=300" in notes

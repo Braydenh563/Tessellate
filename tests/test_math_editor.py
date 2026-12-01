@@ -154,7 +154,7 @@ def test_one_lazy_module_behind_one_stand_in() -> None:
 
 
 def test_every_surface_is_a_thin_caller() -> None:
-    editor = (JS / "editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     assert re.search(r'id: "equation".*run: \(t\) => openMathEditor\(\{ target: t \}\)', editor)
     assert re.search(r'id: "chat-equation".*openMathEditor\(\{ target: document\.getElementById\("chat-input"\) \}\)', editor)
     board = frontend_text("whiteboard.js")

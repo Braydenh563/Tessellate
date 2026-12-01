@@ -367,7 +367,7 @@ def test_the_count_in_the_heading_is_counted_not_typed():
     keeps it that way: a literal in that string would be a promise the file
     stops keeping the moment a row is added.
     """
-    source = _strip_comments(_read("dashboard.js"))
+    source = _strip_comments(frontend_text("dashboard.js"))
     heading = re.search(r"features-count[^;]*?;", source, flags=re.S)
     assert heading, "the features dialog no longer sets #features-count"
     assert "${shown}" in heading.group(0), (

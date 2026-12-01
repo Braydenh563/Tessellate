@@ -23,9 +23,9 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import app_js_text, documents_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-LIBRARY_JS = ROOT / "frontend" / "js" / "library.js"
 def _function_source(text: str, name: str) -> str:
     start = text.find(f"function {name}(")
     assert start != -1, f"{name} is missing"
@@ -47,7 +47,7 @@ def _run_split(cases: list[tuple[str, str, bool]]) -> list[dict]:
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    text = LIBRARY_JS.read_text(encoding="utf-8")
+    text = frontend_text("library.js")
     consts = "\n".join(
         m.group(0) for m in re.finditer(r"^const LIBRARY_(?:TITLE_SENTENCE_MAX|CLIPPED_TITLE) = \d+;", text, re.M)
     )
@@ -97,7 +97,7 @@ def test_the_card_grid_measures_before_it_empties():
     """Reading the grid's width after `replaceChildren()` forces a layout of an
     empty grid, which clamped the section's scroll to 0: the Library came back
     from another tab at the top every time (traced, 400 to 0)."""
-    body = _function_source(LIBRARY_JS.read_text(encoding="utf-8"), "renderLibrary")
+    body = _function_source(frontend_text("library.js"), "renderLibrary")
     update = body[body.index("const updateDOM"):]
     assert update.index("libraryColumnCount(grid)") < update.index("grid.replaceChildren()")
 

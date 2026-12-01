@@ -38,11 +38,11 @@ THROUGH = {
     "api/routes_files.py::attached_file_pdf_unlock",
     "api/routes_files.py::attached_file_pdf_page",
     "api/routes_files.py::attached_file_text",
-    "api/routes_files.py::_caption_picture",
+    "api/routes_files_exports.py::_caption_picture",
     "api/routes_files.py::download_file",
     "api/routes_files.py::get_media",
     "api/routes_files.py::media_text",
-    "api/routes_files.py::ocr_media",
+    "api/routes_files_exports.py::ocr_media",
     "api/routes_files.py::save_attached_file_text",
     "api/routes_files.py::upload_file",
     "api/routes_files.py::upload_media",
@@ -69,7 +69,6 @@ THROUGH = {
 #: Hands the folder or a path in it to a function above (or to one that
 #: refuses a sealed file with a 409), and reads nothing itself.
 HANDS_ON = {
-    "api/routes_files.py::_describe_upload_document": "_extracted_text unseals the path",
     "api/chat_attach.py::_picture_sizes": "core/imagesize reads the header through sealed_files",
     "api/chat_request.py::_image_caption_context": "_caption_of unseals or skips",
     "entry/export_folder.py::write": "_write_attachments seals a private space's file",
@@ -79,8 +78,9 @@ HANDS_ON = {
     "api/routes_documents.py::_process_committed_media": "media_process skips a sealed file",
     "api/routes_documents.py::export_bundle": "docexport.bundle reads through sealed_files",
     "entry/capture.py::process_committed_media": "media_process skips a sealed file",
+    "api/routes_files_exports.py::_describe_media_document": "_extracted_text opens the file with unsealed",
     "api/routes_files.py::_media_upload_path": "its callers open the path with unsealed",
-    "api/routes_files.py::save_media_to_library": "media_process skips a sealed file",
+    "api/routes_files_exports.py::save_media_to_library": "media_process skips a sealed file",
     "api/routes_import.py::folder_zip": "export_folder writes sealed files through sealed_files (the notebook and a space export)",
     "api/routes_recordings.py::label_speakers_by_voice": "_label_in_background reads through sealed_files.for_background",
     "api/routes_recordings.py::start_transcription": "_transcribe_in_background reads through sealed_files.for_background",

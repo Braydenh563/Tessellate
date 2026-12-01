@@ -15,9 +15,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-DASH = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+DASH = frontend_text("dashboard.js")
 
 
 YIELD = DASH[DASH.index("mountWidgetBody.yield = "):].split("\n", 1)[0]

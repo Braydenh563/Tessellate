@@ -3,13 +3,12 @@ your notes, no ai". The composed week was all there, under the card's fold, and
 its first line was the source caption at body size. The week now has its own
 label, the caption is a muted footnote, and a click scrolls the card to it."""
 
-from pathlib import Path
+from tests._app_js import frontend_text
 
-DASH = Path(__file__).resolve().parents[1] / "frontend" / "js" / "dashboard.js"
 
 
 def _widget() -> str:
-    js = DASH.read_text(encoding="utf-8")
+    js = frontend_text("dashboard.js")
     start = js.index("async function renderDigestWidget(")
     return js[start:js.index("\n}\n", start)]
 

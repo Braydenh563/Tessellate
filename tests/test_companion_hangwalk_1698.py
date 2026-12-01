@@ -10,12 +10,13 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 AV = (ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
-TRAVEL = (ROOT / "frontend" / "js" / "companion-travel.js").read_text(encoding="utf-8")
+TRAVEL = unwrapped((ROOT / "frontend" / "js" / "companion-travel.js").read_text(encoding="utf-8"))
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 

@@ -18,6 +18,7 @@ import subprocess
 import pytest
 from tests import _js_scope
 from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -55,7 +56,7 @@ process.stdout.write(JSON.stringify(notePickExcerpt({json.dumps(content)})));
 
 
 def _label(content: str) -> str:
-    source = (JS_DIR / "editor.js").read_text(encoding="utf-8")
+    source = frontend_text("editor.js")
     match = re.search(r"^function editorLinkMatches\(needle\) \{.*?^\}", source, re.S | re.M)
     assert match
     script = f"""

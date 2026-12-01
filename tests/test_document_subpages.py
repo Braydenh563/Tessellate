@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tests._app_js import app_js_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -115,7 +116,7 @@ def test_export_of_a_parent_stays_the_one_document(client):
 
 def test_the_frontend_draws_the_tree_and_offers_the_two_menu_items():
     code = app_js_text() + read_text("frontend/js/documents-subpages.js")
-    library = read_text("frontend/js/library.js")
+    library = frontend_text("library.js")
     assert "New sub-page" in code and "Move under" in code
     assert "doc-tree-toggle" in code and "aria-expanded" in code
     assert "documents-subpages.js" in library

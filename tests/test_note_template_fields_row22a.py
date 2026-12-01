@@ -6,6 +6,8 @@ Reads source text because the template prompt and help text are client strings w
 
 from __future__ import annotations
 
+from tests._help_text import help_more_text
+
 from pathlib import Path
 
 from tests._app_js import app_js_text
@@ -40,7 +42,7 @@ def test_every_caller_of_a_template_stops_when_a_field_is_cancelled():
 
 
 def test_the_help_names_the_new_variables_and_fields():
-    source = (ROOT / "src" / "tessellate" / "ai" / "help_topics_more.py").read_text(encoding="utf-8")
+    source = help_more_text()
     block = source.split('"id": "insert-template"', 1)[1][:1500]
     for word in ("{{weekday}}", "{{title}}", "{{space}}", "${Label}", "{{cursor}}"):
         assert word in block

@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 
 from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 
 NOUNS = (
     "notes|tags|reminders|notifications|items|links|files|boards|documents|words|days|questions|chats|results|entries|cards|"
@@ -40,7 +41,7 @@ def test_the_helper_pluralises():
 def test_the_two_reported_places_use_it():
     cards = (JS_DIR / "note-cards.js").read_text(encoding="utf-8")
     assert 'nounCount(fold.length, "more tag", "more tags")' in cards
-    status = (JS_DIR / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     assert 'nounCount(rest, "more notification", "more notifications")' in status
 
 

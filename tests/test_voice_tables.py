@@ -111,7 +111,7 @@ MOVED = (
 
 
 def _js_voice() -> dict:
-    src = (JS / "status.js").read_text(encoding="utf-8")
+    src = frontend_text("status.js")
     body = src[src.index("const VOICE = {"):src.index("};", src.index("const VOICE = {"))]
     return dict(re.findall(r'^\s*(\w+): "((?:[^"\\]|\\.)*)",', body, re.M))
 
@@ -127,7 +127,7 @@ def test_the_realiser_says_a_failure_in_one_register():
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_the_browser_says_it_the_same():
-    src = (JS / "status.js").read_text(encoding="utf-8")
+    src = frontend_text("status.js")
     table = src[src.index("const VOICE = {"):src.index("};", src.index("const VOICE = {")) + 2]
     start = src.index("function voiceLine(")
     fn = src[start:src.index("\n}\n", start) + 2]

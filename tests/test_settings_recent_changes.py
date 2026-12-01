@@ -22,7 +22,7 @@ from tests._app_js import index_html_text, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-STATUS = (JS / "status.js").read_text(encoding="utf-8")
+STATUS = frontend_text("status.js")
 DATA = frontend_text("settings-data.js")
 INDEX = index_html_text()
 

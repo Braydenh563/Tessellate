@@ -28,7 +28,6 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import chat_view, deps
 from tessellate.core.database import (
-    AuditLog,
     Conversation,
     Goal,
     GoalItem,
@@ -39,6 +38,7 @@ from tessellate.core.database import (
     WhiteboardObject,
     WhiteboardSketch,
 )
+from tessellate.core.database_models_more import AuditLog
 
 from .contracts import CONTRACTS, _loggable, postcondition
 

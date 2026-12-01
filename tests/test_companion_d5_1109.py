@@ -16,7 +16,7 @@ from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parents[1]
 AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
-TRAVEL = (ROOT / "frontend" / "js" / "companion-travel.js").read_text(encoding="utf-8")
+TRAVEL = unwrapped((ROOT / "frontend" / "js" / "companion-travel.js").read_text(encoding="utf-8"))
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 RECT = {"left": 100, "top": 200, "width": 100, "height": 120}  # the head is the top 42 percent: y 200 to 250
 

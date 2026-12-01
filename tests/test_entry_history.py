@@ -218,7 +218,8 @@ def test_making_a_note_private_encrypts_the_history_it_already_had(client, sessi
     from sqlalchemy import select
 
     from tessellate.core import crypto, vault
-    from tessellate.core.database import AuditLog, EntryRevision
+    from tessellate.core.database import EntryRevision
+    from tessellate.core.database_models_more import AuditLog
 
     vault.close()
     vault.create(session, "test-passphrase")

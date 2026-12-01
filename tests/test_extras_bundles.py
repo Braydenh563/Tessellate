@@ -31,6 +31,7 @@ import pytest
 from tessellate.api import routes_tasks
 from tessellate.core import extras, jobs
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 
 @pytest.fixture(autouse=True)
@@ -387,7 +388,7 @@ def test_the_packages_screen_is_a_lazy_bundle_reached_through_its_entry_point():
     lazy = (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
     assert '"/js/settings-packages.js"]' in lazy[lazy.index("  packages: [") :].split("\n", 1)[0]
     assert 'packages: ["renderExtras"]' in app
-    status = (ROOT / "frontend" / "js" / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     assert "function renderExtras(" not in status
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert "settings-packages.js" not in html.split("<body", 1)[1].split("</body>")[0].split('<script src="/js/app.js')[0]

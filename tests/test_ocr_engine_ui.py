@@ -12,6 +12,7 @@ from pathlib import Path
 
 from tests._app_js import app_js_text
 from tests._app_js import index_html_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -27,7 +28,7 @@ def test_the_engine_line_is_a_lazy_piece_not_a_boot_script():
 
 def test_the_workspace_has_the_line_and_mounts_it():
     assert 'id="ocr-engine"' in INDEX
-    library = (JS / "library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     assert 'ocrEngineMount($("ocr-engine")' in library
 
 
@@ -56,7 +57,7 @@ def test_no_copy_sends_anyone_to_a_section_that_is_not_there():
     """The section is Packages. "Optional extras" was its old name. Scoped to the
     OCR files: other messages still carry it and are not this change's to fix."""
     assert "Install the “OCR” extra" not in app_js_text()
-    for name in ("api/routes_files.py", "core/ocr.py", "core/extras.py"):
+    for name in ("api/routes_files.py", "api/routes_files_exports.py", "core/ocr.py", "core/extras.py", "core/extras_table.py", "core/extras_model.py"):
         path = ROOT / "src" / "tessellate" / name
         body = path.read_text(encoding="utf-8")
         assert not re.search(r"Settings\s*→\s*Optional extras", body), path.name
@@ -64,7 +65,7 @@ def test_no_copy_sends_anyone_to_a_section_that_is_not_there():
 
 def test_a_read_goes_through_the_chooser():
     """Every read in the workspace asks which reader can actually run."""
-    library = (JS / "library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     assert library.count("await ocrChooseReader()") >= 4
     # The old shape: the picker's raw value sent as the reader.
     assert "reader=${ocrReader()}" not in library

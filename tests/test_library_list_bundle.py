@@ -17,7 +17,7 @@ import re
 from pathlib import Path
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
-EDITORS = ["undo-store.js", "documents-code.js", "documents-prose.js", "documents.js", "whiteboard-map.js", "whiteboard.js"]
+EDITORS = ["undo-store.js", "documents-code.js", "documents-code-check.js", "documents-code-css.js", "documents-code-emmet.js", "documents-code-tools.js", "documents-code-debug.js", "documents-code-run.js", "documents-prose.js", "documents-prose-grammar.js", "documents-prose-suggest.js", "documents-prose-fill.js", "documents.js", "whiteboard-map.js", "whiteboard-map-theme.js", "whiteboard-map-dialogs.js", "whiteboard-map-node.js", "whiteboard-map-link.js", "whiteboard-map-edit.js", "whiteboard-map-tidy.js", "whiteboard-map-radial.js", "whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js"]
 APP = (JS / "app.js").read_text(encoding="utf-8")
 
 
@@ -32,7 +32,7 @@ def test_the_library_tab_takes_the_list_bundle():
     #: The list's own stylesheet rides with it (library-lazy.css's header).
     #: library-links.js (the Links tab's folders and cards) is list-only too.
     #: undo-store.js since DX11 (audit 1102): a purge from the list forgets the item's stored history.
-    assert re.search(r'libraryList: \[("/css/library-lazy\.css", )?("/js/undo-store\.js", )?"/js/library\.js"(, "/js/library-links\.js")?\]', modules)
+    assert re.search(r'libraryList: \[("/css/library-lazy\.css", )?("/js/undo-store\.js", )?("/js/library-[a-z-]+\.js", )*"/js/library\.js"(, "/js/library-[a-z-]+\.js")*\]', modules)
     library = re.search(r"\n  library: \[(.*?)\]", modules, re.S).group(1)
     assert '"/js/library.js"' in library, "the whole surface still includes the list"
 
@@ -44,7 +44,7 @@ def test_every_editor_call_from_the_list_is_a_stand_in():
     for name in [n for n in EDITORS if f'"/js/{n}"' not in listed]:
         defined |= set(re.findall(r"^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)", frontend_text(name), re.M))
     code = "\n".join(
-        line for line in (JS / "library.js").read_text(encoding="utf-8").splitlines() if not line.lstrip().startswith("//")
+        line for line in frontend_text("library.js").splitlines() if not line.lstrip().startswith("//")
     )
     used = {n for n in defined if re.search(r"(?<![\w$.])" + re.escape(n) + r"(?![\w$])", code)}
     entry = _table("LAZY_ENTRY_POINTS")

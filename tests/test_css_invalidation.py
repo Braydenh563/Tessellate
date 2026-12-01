@@ -238,7 +238,7 @@ def test_timeline_rows_do_not_build_a_date_formatter_each():
     Profiled on a 300-row feed, those calls were 50ms of the 62ms the feed
     took to build. The row builder uses formatters made once.
     """
-    body = _function_body(_js("timeline.js"), "function timelineRowElement(")
+    body = _function_body(frontend_text("timeline.js"), "function timelineRowElement(")
     assert "toLocale" not in body
 
 
@@ -327,7 +327,7 @@ def test_the_loop_detector_knows_the_shape():
 
 
 def test_the_dashboard_measures_its_widgets_in_one_pass():
-    body = _function_body(_js("dashboard.js"), "function sizeDashWidgets()")
+    body = _function_body(frontend_text("dashboard.js"), "function sizeDashWidgets()")
     assert "getBoundingClientRect" in body and ".map(" in body
 
 

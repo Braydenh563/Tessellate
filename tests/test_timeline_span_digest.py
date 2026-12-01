@@ -73,9 +73,9 @@ import re  # noqa: E402
 import shutil  # noqa: E402
 import subprocess  # noqa: E402
 
-from tests._app_js import JS_DIR  # noqa: E402
+from tests._app_js import frontend_text  # noqa: E402
 
-TIMELINE = (JS_DIR / "timeline.js").read_text(encoding="utf-8")
+TIMELINE = frontend_text("timeline.js")
 
 
 def _function(name: str) -> str:

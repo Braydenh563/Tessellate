@@ -10,7 +10,7 @@ bundle; the wiring is read from the source; the drive is in CHANGELOG.
 """
 
 from __future__ import annotations
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, MOVED_OUT
 
 import json
 import shutil
@@ -27,7 +27,7 @@ node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not inst
 
 
 def _read(name: str) -> str:
-    return frontend_text(name) if name == "documents.js" else (JS / name).read_text(encoding="utf-8")
+    return frontend_text(name) if name == "documents.js" or name in MOVED_OUT else (JS / name).read_text(encoding="utf-8")
 
 
 def _function(text: str, name: str) -> str:

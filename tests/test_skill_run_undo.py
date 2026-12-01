@@ -21,7 +21,8 @@ from sqlalchemy import select
 
 from tessellate.ai import skill_runner
 from tessellate.core import events
-from tessellate.core.database import AuditLog, Entry
+from tessellate.core.database import Entry
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
 from tests._app_js import app_js_text
 

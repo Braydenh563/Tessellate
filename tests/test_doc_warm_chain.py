@@ -6,12 +6,13 @@ threw a ReferenceError and the document editor was never pre-built.
 Reads source text because the ReferenceError only fires in the browser's idle callback, which the unit run cannot reach.
 """
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
 
 def test_warm_chain_uses_the_return_value():
-    lib = (JS / "library.js").read_text(encoding="utf-8")
+    lib = frontend_text("library.js")
     assert "docWarmed" not in lib
     assert "window.warmDocumentEngine() && window.loadCodeMirror()" in lib
     js = (JS / "documents-cm-load.js").read_text(encoding="utf-8")

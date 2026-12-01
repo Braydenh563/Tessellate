@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from tests._app_js import documents_text, with_pieces
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
@@ -55,7 +56,7 @@ def test_create_with_an_empty_title_is_answered_and_the_h1_is_not_doubled():
     assert app.count("input.reportValidity() && close(input.value.trim())") == 2
     assert "required = true" in with_pieces("capture-ask.js")
     for name in ("capture-ask.js", "editor.js"):
-        assert "content: `# ${" not in (JS / name).read_text().split("apiJson(\"/documents\"")[1][:200]
+        assert "content: `# ${" not in frontend_text(name).split("apiJson(\"/documents\"")[1][:200]
     assert "A blank line is inside nothing" in documents_text()
 
 
@@ -86,7 +87,7 @@ def test_settings_search_opens_the_first_match():
 
 def test_chat_hint_is_left_off_a_one_row_box_in_a_narrow_window():
     # 20: at 700px "Press / for blocks and commands." was cut to "Press / for bl".
-    assert "innerWidth < 800" in (JS / "editor.js").read_text()
+    assert "innerWidth < 800" in frontend_text("editor.js")
 
 
 def test_a_formatting_toolbar_is_one_tab_stop():

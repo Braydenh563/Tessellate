@@ -14,6 +14,7 @@ from tests._css_paths import CSS_FILES
 from tests._app_js import with_pieces
 from tests import _js_scope
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -233,7 +234,7 @@ def test_b55_the_palette_finds_the_web_clipper():
 # months of notes (216 px wide for a 109 px label), and the box placeholder read
 # "Auto (131,072)" at 207 px wide for a 91 px label.
 def test_b56_timeline_bucket_auto_names_the_bucket_it_chose():
-    js = (ROOT / "frontend" / "js" / "timeline.js").read_text(encoding="utf-8")
+    js = frontend_text("timeline.js")
     paint = js[js.index("function paintTimelineFeed") :][:700]
     assert '$("timeline-scale").options[0].textContent = `Auto (${scale} now)`' in paint
     assert '<option value="auto" selected>Auto</option>' in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")

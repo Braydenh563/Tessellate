@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 
 from tests._app_js import documents_text
+from tests._app_js import frontend_text, with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -44,7 +45,7 @@ def test_the_marker_decorations_ask_only_the_edited_lines():
     cols = (JS / "documents-columns.js").read_text(encoding="utf-8")
     math = (JS / "documents-math.js").read_text(encoding="utf-8")
     mermaid = (JS / "documents-mermaid.js").read_text(encoding="utf-8")
-    prose = (JS / "documents-prose.js").read_text(encoding="utf-8")
+    prose = with_pieces("documents-prose.js")
     assert "docStr.lacks(state, /:::/, tr)" in cols and "build(tr.state, tr)" in cols
     assert "!docStr(state.doc).includes(\":::\")) return" in cols, "only the fallback reads the whole text"
     assert "window.docStr?.lacks?.(state, opener, tr)" in math and "build(tr.state, tr)" in math
@@ -113,7 +114,7 @@ console.log(JSON.stringify(out));
     assert got["wholeReads"] <= got["mayRead"] < 400, got
 
 
-EDITOR = (JS / "editor.js").read_text(encoding="utf-8")
+EDITOR = frontend_text("editor.js")
 
 #: The scan as it was before the caret's line bounded it: the reference the
 #: bounded one must agree with.
@@ -277,7 +278,7 @@ def test_the_completion_list_goes_home_on_a_pause_not_on_each_key():
     assert render.index("clearTimeout(hideDocComplete.home);") < render.index("docLiftToViewport(list);")
 
 
-PROSE = (JS / "documents-prose.js").read_text(encoding="utf-8")
+PROSE = with_pieces("documents-prose.js")
 
 
 def test_the_ghost_is_drawn_in_the_keys_own_transaction():

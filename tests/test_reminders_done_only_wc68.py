@@ -6,11 +6,11 @@ done rows page by cursor on scroll, and the total counts the same filter."""
 from __future__ import annotations
 
 from datetime import timedelta
-from pathlib import Path
 
 import pytest
 
 from tests._frozen_clock import FIXED_NOW, freeze_reminder_clock
+from tests._app_js import frontend_text
 
 
 @pytest.fixture(autouse=True)
@@ -61,6 +61,6 @@ def test_the_tabs_page_on_scroll_and_filters_keep_the_whole_list():
     text = app_js_text()
     assert "only_done=true&limit=" in text and "/reminders?include_done=false" in text
     assert '"/reminders?only_done=true", 200' in text
-    library = (Path(__file__).parents[1] / "frontend/js/library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     assert '!needle && !libraryDocsProperty && libraryDocSort() === "newest"' in library
     assert "libraryDocsScroll.cursor" in library

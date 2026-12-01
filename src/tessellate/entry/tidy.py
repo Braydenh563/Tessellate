@@ -45,7 +45,8 @@ from datetime import timedelta
 from sqlalchemy import func, or_, select
 
 from tessellate.core import events
-from tessellate.core.database import AuditLog, Entry, EntryLink, Reminder, plain_reason, utcnow, writes
+from tessellate.core.database import Entry, EntryLink, Reminder, plain_reason, utcnow, writes
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import link_facts, link_wording, manager
 from tessellate.entry import manager_categories
 from tessellate.entry import manager_links

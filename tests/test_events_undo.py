@@ -23,7 +23,8 @@ import json
 from sqlalchemy import select
 
 from tessellate.core import events, events_redo
-from tessellate.core.database import AuditLog, Entry
+from tessellate.core.database import Entry
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
 
 AI = "system:librarian"

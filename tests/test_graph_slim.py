@@ -20,6 +20,7 @@ from pathlib import Path
 
 from tessellate.core import deps
 from tessellate.core.database import Entry
+from tests._app_js import frontend_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -56,7 +57,7 @@ def test_slim_leaves_out_the_defaults_and_full_is_unchanged(client):
 
 
 def test_the_map_asks_for_it_and_fills_it_back():
-    text = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    text = with_pieces("graph.js")
     endpoint = text[text.index("function graphEndpoint()") :]
     endpoint = endpoint[: endpoint.index("\n}\n")]
     assert "slim=1" in endpoint
@@ -69,7 +70,7 @@ def test_the_map_asks_for_it_and_fills_it_back():
 
 
 def test_the_dashboard_shares_the_maps_payload():
-    dash = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     fetch = dash[dash.index("function fetchDashGraph()") :]
     fetch = fetch[: fetch.index("\n}\n")]
     assert 'apiJson("/graph?slim=1"' in fetch
@@ -91,7 +92,7 @@ def test_slim_also_drops_what_the_map_never_reads(client):
     link = next(e for e in slim["edges"] if e.get("kind") == "link")
     assert "two_way" not in link
     assert next(e for e in full["edges"] if e.get("kind") == "link")["two_way"] is False
-    text = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    text = with_pieces("graph.js")
     fill = text[text.index("function graphFill(") :]
     fill = fill[: fill.index("\n}\n")]
     assert 'n.space_id ??= "default"' in fill and "e.two_way ??= false" in fill

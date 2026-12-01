@@ -26,7 +26,7 @@ node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not avai
 
 
 def _decl(path: str, name: str) -> str:
-    text = _js_scope.unwrapped((JS / path).read_text(encoding="utf-8"))
+    text = _js_scope.unwrapped(frontend_text(path))
     start = re.search(rf"^function {name}\(", text, re.M).start()
     return text[start : text.index("\n}\n", start) + 2]
 
@@ -63,7 +63,7 @@ def test_the_image_notes_share_one_class() -> None:
     css = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "frontend" / "css").glob("*.css"))
     assert ".entry-image-note {" in css
     assert "entry-inline-image-deleted" not in css
-    assert "entry-inline-image-deleted" not in (JS / "notes-list.js").read_text(encoding="utf-8")
+    assert "entry-inline-image-deleted" not in frontend_text("notes-list.js")
 
 
 def test_no_other_thumbnail_asks_the_web_either() -> None:
@@ -73,7 +73,7 @@ def test_no_other_thumbnail_asks_the_web_either() -> None:
     attachment or no thumbnail."""
     row = _decl("dashboard.js", "noteRowImage")
     assert "!isRemoteImage(embedded.url)" in row
-    card = (JS / "library.js").read_text(encoding="utf-8")
+    card = frontend_text("library.js")
     assert "!isRemoteImage(item.thumb_url)" in card
 
 

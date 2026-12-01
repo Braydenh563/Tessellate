@@ -14,6 +14,7 @@ from pathlib import Path
 
 from tests._app_js import APP_JS, INDEX_HTML, LAZY_PIECES, app_js_files
 from tests import _js_scope
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -39,7 +40,7 @@ def test_the_card_is_a_lazy_file_not_a_boot_script():
     assert "capture-card.js" in LAZY_PIECES
     assert "capture-card.js" not in {p.name for p in app_js_files()}
     assert '"/js/capture-card.js"' in (JS / "lazy-entries.js").read_text(encoding="utf-8")
-    assert 'ensureModule("captureCard")' in (JS / "notes-list.js").read_text(encoding="utf-8")
+    assert 'ensureModule("captureCard")' in frontend_text("notes-list.js")
     assert "<script src=\"/js/capture-card" not in INDEX  # fetched on first focus, never a <script>
 
 
@@ -97,7 +98,7 @@ def test_a_todo_saves_as_the_checklist_markdown_the_notes_list_already_draws():
     assert "- [ ] " in _function_body(CARD, "captureItemsToLines")
     assert "withTitle(" in _function_body(CARD, "captureCardContent")
     # the note card draws exactly this line as a round-ish box (`.entry-task`)
-    lists = (JS / "notes-list.js").read_text(encoding="utf-8")
+    lists = frontend_text("notes-list.js")
     assert r"\[([ xX])\]" in lists
 
 
@@ -175,7 +176,7 @@ def test_the_bar_has_a_picture_button_after_the_input_that_opens_the_picker():
     button = re.search(r'<button[^>]*id="capture-bar-picture"[^>]*>', row).group(0)
     assert 'aria-label="Add pictures' in button and 'title="Add pictures or files"' in button
     # the picker opens from the lazy file, on the click that fetched it: no boot bytes
-    notes = (JS / "notes-list.js").read_text(encoding="utf-8")
+    notes = frontend_text("notes-list.js")
     assert "openCaptureCard(event.target, event.type)" in notes
     # a class, not an id: the dashboard's Quick capture carries a copy of the bar (INBOX 1592)
     assert 'from?.closest?.(".capture-bar-picture")' in _function_body(CARD, "openCaptureCard")

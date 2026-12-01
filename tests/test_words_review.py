@@ -10,7 +10,8 @@ from __future__ import annotations
 
 from tessellate.ai import autonomous, janitor
 from tessellate.core import deps
-from tessellate.core.database import AuditLog, Entry
+from tessellate.core.database import Entry
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
 from sqlalchemy import select
 

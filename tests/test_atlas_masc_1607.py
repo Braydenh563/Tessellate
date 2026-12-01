@@ -22,9 +22,10 @@ import math
 import re
 from pathlib import Path
 from tests._css_paths import css08_text
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
-ATLAS = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+ATLAS = with_pieces("atlas.js")
 CSS = css08_text()
 
 

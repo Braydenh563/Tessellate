@@ -10,10 +10,12 @@ are the shapes the suite can see; the behaviour is the browser sweep (7 of 7 at
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
+from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-ROUTER = (JS / "router.js").read_text(encoding="utf-8")
+ROUTER = unwrapped((JS / "router.js").read_text(encoding="utf-8"))
 LAZY = (JS / "router-overlays.js").read_text(encoding="utf-8")
 APP = (JS / "app.js").read_text(encoding="utf-8")
 
@@ -58,7 +60,7 @@ def test_settings_escape_never_steps_off_the_app():
     blank page under it; Escape stepped back onto it. Each entry the router
     writes carries how many of its own sit under it, and Escape steps back only
     onto one of those."""
-    router = (JS / "router.js").read_text(encoding="utf-8")
+    router = unwrapped((JS / "router.js").read_text(encoding="utf-8"))
     assert "history.pushState({ navId: entry.navId, depth: depth + 1 }" in router
     assert "history.replaceState({ navId: entry.navId, depth }" in router
     settle = LAZY[LAZY.index("function routerSettle"):]
@@ -96,7 +98,7 @@ def test_a_dialog_shown_as_a_phone_sheet_closes_by_its_own_x():
     Back was spent on an overlay that stayed open (9 of 10 stayed). Every
     overlay that gets the class is in the table, and the sheet branch falls
     back to the table's button."""
-    phone = (JS / "phone-shell.js").read_text(encoding="utf-8")
+    phone = frontend_text("phone-shell.js")
     sheets = re.search(r"const PHONE_SHEET_DIALOGS = \[(.*?)\];", phone, re.S)
     ids = re.findall(r'"([\w-]+)"', sheets.group(1)) + ["ocr-workspace"]
     table = re.search(r"const OVERLAY_CLOSE_BUTTONS = \{(.*?)\};", LAZY, re.S).group(1)

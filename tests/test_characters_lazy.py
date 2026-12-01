@@ -30,7 +30,7 @@ INDEX = index_html_text()
 ENTRIES = (JS / "lazy-entries.js").read_text(encoding="utf-8")
 APP = (JS / "app.js").read_text(encoding="utf-8")
 
-CHARACTER_FILES = ("avatars.js", "atlas.js")
+CHARACTER_FILES = ("avatars.js", "atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js")
 DECLARED = re.compile(r"^(?:async\s+)?(?:function\s*\*?\s*|(?:const|let|var)\s+)([A-Za-z_$][\w$]*)", re.M)
 
 
@@ -58,7 +58,7 @@ def test_the_characters_are_not_boot_scripts():
     assert len(boot) > 20, "the boot scripts were not found: has index.html moved?"
     for file in CHARACTER_FILES:
         assert file not in boot, f"{file} is back in the boot scripts"
-    assert 'characters: ["/css/characters-lazy.css", "/js/avatars.js", "/js/atlas.js", "/js/characters-ready.js"]' in ENTRIES
+    assert 'characters: ["/css/characters-lazy.css", "/js/avatars.js", "/js/atlas.js", "/js/atlas-geo.js", "/js/atlas-looks.js", "/js/atlas-parts.js", "/js/atlas-body.js", "/js/characters-ready.js"]' in ENTRIES
     assert (JS / "characters-ready.js").read_text(encoding="utf-8").strip() == "charactersArrived();"
 
 

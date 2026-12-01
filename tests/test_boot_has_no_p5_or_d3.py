@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -35,12 +36,12 @@ def test_d3_leads_both_bundles_that_use_it():
     """D22 (2026-11-11): the `library` bundle no longer uses d3; the board code is the `boards`
     bundle (lazy-entries.js), the library files first and then d3 ahead of the first whiteboard file."""
     app = (JS / "app.js").read_text(encoding="utf-8")
+    entries = (JS / "lazy-entries.js").read_text(encoding="utf-8")
     table = app[app.index("const LAZY_MODULES = {") :]
-    graph = re.search(r"graph: \[([^\]]*)\]", table).group(1)
+    graph = re.search(r"graph: \[([^\]]*)\]", entries).group(1)
     assert re.findall(r'"(/[^"]+)"', graph)[0] == "/vendor/d3.v7.min.js", graph
     library = re.search(r"\n  library: \[(.*?)\]", table, re.S).group(1)
     assert "d3" not in library, "a first document open must not fetch d3"
-    entries = (JS / "lazy-entries.js").read_text(encoding="utf-8")
     boards = re.findall(r'"(/[^"]+)"', re.search(r"\n  boards: \[(.*?)\n  \],", entries, re.S).group(1))
     assert boards.index("/vendor/d3.v7.min.js") < min(i for i, n in enumerate(boards) if n.startswith("/js/whiteboard")), boards
 
@@ -52,7 +53,7 @@ def test_a_file_two_bundles_share_is_fetched_once():
 
 
 def test_the_emblem_needs_no_p5():
-    shell = (JS / "phone-shell.js").read_text(encoding="utf-8")
+    shell = frontend_text("phone-shell.js")
     body = _function(shell, "renderEmblem")
     code = "\n".join(line for line in body.splitlines() if not line.lstrip().startswith("//"))
     assert "p5" not in code and "ensureP5" not in code

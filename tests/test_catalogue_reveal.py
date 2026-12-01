@@ -313,6 +313,6 @@ def test_every_target_is_used():
         used |= set(re.findall(r'\breveal:\s*"([^"]+)"', obj))
     #: The AI tool rows are built from the backend's own list at open time
     #: (`renderFeatures`), so their one target is named there.
-    used |= set(re.findall(r'reveal:\s*"([^"]+)"', _strip_comments(_read("dashboard.js"))))
+    used |= set(re.findall(r'reveal:\s*"([^"]+)"', _strip_comments(frontend_text("dashboard.js"))))
     unused = sorted(set(_targets()) - used)
     assert not unused, f"REVEAL_TARGETS entries no row reveals: {unused}"

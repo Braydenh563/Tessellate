@@ -8,6 +8,8 @@ and saves the answer through the same preference the Settings row writes.
 
 from __future__ import annotations
 
+from tests._help_text import help_more_text
+
 from pathlib import Path
 
 from tests._app_js import app_js_text, frontend_text
@@ -52,6 +54,6 @@ def test_it_rides_the_console_question_start_so_it_adds_no_global_name() -> None
 
 def test_help_says_so_where_it_describes_the_setting() -> None:
     page = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    topics = (ROOT / "src" / "tessellate" / "ai" / "help_topics_more.py").read_text(encoding="utf-8")
+    topics = help_more_text()
     assert "asks once" in page[page.index('"Also copy each backup to" sends') :][:900]
     assert "asks once" in topics[topics.index("Also copy each backup to sends") :][:500]

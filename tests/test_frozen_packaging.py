@@ -177,7 +177,8 @@ def test_the_lazy_bundles_are_read_from_app_js():
     The table has to be found and full, or the smoke would check nothing."""
     smoke = _smoke()
     app_js = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
-    lazy = smoke.lazy_module_urls(app_js)
+    entries_js = (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
+    lazy = smoke.lazy_module_urls(app_js, entries_js)
     assert len(lazy) >= 40, lazy
     for name in ("drag-edge.js", "companion-menu.js", "atlas-life.js", "atlas-motion.js",
                  "note-edit-panels.js", "chord-guide.js", "library.js"):

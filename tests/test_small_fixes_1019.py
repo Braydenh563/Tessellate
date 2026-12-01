@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 
 from tests._css_paths import CSS_DIR
+from tests._app_js import frontend_text
 
 
 def _rules(css: str, selector: str) -> list[str]:
@@ -78,9 +79,8 @@ def test_1400_worded_buttons_carry_their_visible_words_in_their_name() -> None:
 
 
 def test_1400_the_timeline_day_strip_name_opens_with_its_face() -> None:
-    from pathlib import Path
 
-    js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "timeline.js").read_text(encoding="utf-8")
+    js = frontend_text("timeline.js")
     assert 'button.setAttribute("aria-label", `${face}, ${label}`)' in js
 
 

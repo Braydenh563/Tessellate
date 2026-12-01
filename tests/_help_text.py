@@ -35,5 +35,6 @@ def agent_text() -> str:
 
 
 def help_more_text() -> str:
-    """`help_topics_more.py` and the middle block moved out of it whole (K24)."""
-    return "\n".join((AI / name).read_text(encoding="utf-8") for name in ("help_topics_more.py", "help_topics_more_mid.py"))
+    """`help_topics_more.py` and the blocks moved out of it whole (K24, L-world-class-914)."""
+    names = ("help_topics_more.py", "help_topics_more_mid.py", "help_topics_more_front.py", "help_topics_more_canvas.py")
+    return "\n".join((AI / name).read_text(encoding="utf-8") for name in names)

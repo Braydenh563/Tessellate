@@ -53,7 +53,7 @@ def _insertable_inline_marks() -> set[str]:
         marks.add("run")
     # The "/" menu's rows that call an inline MD_ACTIONS entry.
     inline_actions = {k for k in marks if k in _action_block()}
-    for kind in re.findall(r"act\(\"(\w+)\"\)", _read("editor.js")):
+    for kind in re.findall(r"act\(\"(\w+)\"\)", frontend_text("editor.js")):
         if kind in inline_actions:
             marks.add(kind)
     return marks

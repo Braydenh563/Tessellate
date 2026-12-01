@@ -16,11 +16,11 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
-GRAPH = (JS / "graph.js").read_text(encoding="utf-8")
+GRAPH = with_pieces("graph.js")
 CANVAS = unwrapped((JS / "graph-canvas.js").read_text(encoding="utf-8"))
 TESS = (JS / "graph-tessellate.js").read_text(encoding="utf-8") if (JS / "graph-tessellate.js").exists() else ""
 HTML = index_html_text()
@@ -239,7 +239,8 @@ console.log(JSON.stringify({
 
 def test_the_view_is_a_lazy_layout_beside_the_others():
     assert TESS, "frontend/js/graph-tessellate.js is the lazy module"
-    assert "/js/graph-tessellate.js" in APP[APP.index("graph: [") : APP.index("graph: [") + 400]
+    entries = (JS / "lazy-entries.js").read_text(encoding="utf-8")
+    assert "/js/graph-tessellate.js" in entries[entries.index("graph: [") : entries.index("graph: [") + 600]
     assert "graph-tessellate.js" not in HTML  # not a boot script
     options = HTML[HTML.index('<select id="graph-layout"') :]
     options = options[: options.index("</select>")]

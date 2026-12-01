@@ -18,11 +18,11 @@ from pathlib import Path
 import pytest
 
 from tests._js_scope import unwrapped
-from tests._app_js import documents_text
+from tests._app_js import documents_text, with_pieces
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 DOCS = documents_text()
-PROSE = (JS / "documents-prose.js").read_text(encoding="utf-8")
+PROSE = with_pieces("documents-prose.js")
 MERMAID = (JS / "documents-mermaid.js").read_text(encoding="utf-8")
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 

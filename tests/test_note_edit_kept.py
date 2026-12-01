@@ -15,6 +15,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 PANELS = JS / "note-edit-panels.js"
@@ -35,7 +36,7 @@ def test_every_change_is_kept_and_save_or_cancel_forgets_it():
     assert "forgetNoteEditLocally()" in save
     assert "forgetNoteEditLocally()" in _function(source, "function closeNoteForm() {")
     # Opening another note's form drops the other note's kept edit.
-    opener = _function((JS / "notes-list.js").read_text(encoding="utf-8"), "async function openNoteEditor(")
+    opener = _function(frontend_text("notes-list.js"), "async function openNoteEditor(")
     assert "forgetNoteEditLocally" in opener
     # And the offer runs when the file arrives.
     assert "\nofferKeptNoteEdit();" in source
