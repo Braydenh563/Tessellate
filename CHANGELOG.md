@@ -36,6 +36,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Interaction budgets (budgets.spec.js): the runner's trace is off for the file, as in tab-budgets and map-budgets; with it on the Atlas idle spec read +140, +192, +174 ms/s over off here and about +105 (median of 12) without. The cap stays 120; the cost itself is L-ui-modernisation-201.
 - Tab CPU budget: the runner's trace snapshot added a 60 to 70 ms task to each repeat visit at 2.5x throttle (library 54 to 61 ms with it, 34 without); the spec reads with the trace off, as the map budgets do. No cap moved.
 ## [Unreleased]
+- Dependencies: certifi 2026.11.20, httpx 0.29.0, SQLAlchemy 2.1.9 and python-multipart 0.0.34 floors; CodeQL action 4.39.5; Playwright 1.65.1 in the E2E suite (Dependabot #276, #277, #278, #307, #309, #310).
 - A note you just opened ranks above one written in the same second: its opened time now carries the UTC offset like every other time, so the browser no longer reads it as local time
 
 - Tests: a lint fails any test that compares a wall or CPU clock difference with a number, with no file list (L-general-70).
