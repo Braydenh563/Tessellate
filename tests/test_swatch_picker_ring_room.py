@@ -28,6 +28,14 @@ def test_the_row_pads_the_reach_of_the_swatch_ring():
     assert offset and width, ring
     reach = int(offset.group(1)) + int(width.group(1))
     row = _block((CSS_DIR / "capture-card-lazy.css").read_text(encoding="utf-8"), ".capture-card-colours .swatch-picker")
-    pad = re.search(r"padding:\s*calc\(var\(--space-1\) \+ (\d+)px\)", row)
-    assert pad, "the colour row's pad is the swatch ring's reach: calc(var(--space-1) + offset + line): " + row
-    assert int(pad.group(1)) >= reach, (pad.group(1), reach)
+    # The pad is written in px or as the ring token times a factor (tokens only, L-ui-modernisation).
+    px = re.search(r"padding:\s*calc\(var\(--space-1\) \+ (\d+)px\)", row)
+    tok = re.search(r"padding:\s*calc\(var\(--space-1\) \+ var\(--ring-room\) \* ([\d.]+)\)", row)
+    assert px or tok, "the colour row's pad is the swatch ring's reach: calc(var(--space-1) + offset + line): " + row
+    if px:
+        pad = float(px.group(1))
+    else:
+        room = re.search(r"--ring-room:\s*(\d+)px;", (CSS_DIR / "00-tokens-shell.css").read_text(encoding="utf-8"))
+        assert room, "--ring-room"
+        pad = float(room.group(1)) * float(tok.group(1))
+    assert pad >= reach, (pad, reach)
