@@ -202,7 +202,7 @@ let wbZoom = d3
   .on("start.companion", (e) => wbCompanionHeld(e.sourceEvent, "zoom"))
   //: The companion holds still from the press, not the first frame (avatars.js, `nameMarkBuddyBoardMoves`).
   .on("start.companionstill", () => {
-    if (typeof nameMarkBuddyBoardMoves === "function") nameMarkBuddyBoardMoves();
+    if (charactersLoaded) nameMarkBuddyBoardMoves();
   })
   .on("end.shield", wbEndPanShield);
 //: Whether the view is where the last "Fit to screen" put it (INBOX 792):

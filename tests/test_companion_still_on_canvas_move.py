@@ -45,6 +45,7 @@ def test_the_carried_rule_holds_the_face_still_for_a_canvas_gesture_too():
 
 
 def test_the_gesture_marker_on_the_companion_keys_no_style_rule():
+    """Source text: the cost is a Blink invalidation set, which no test here can run; only the stylesheets' text can show that no rule keys on the attribute."""
     #: A rule keyed on a mark on `#nm-buddy` with a `*` subject invalidates its whole subtree: Atlas's figure, 1,570
     #: elements and 29ms restyled in the gesture's first frame (a trace with invalidation tracking). The mark is read
     #: by script only; the CSS hold sits on the `.name-mark` itself, so its restyle is that face's few parts.
@@ -81,10 +82,11 @@ def test_its_looks_wait_out_a_board_gesture():
 
 
 def test_the_press_that_starts_a_pan_marks_it_too():
+    """Source text: the d3 zoom wiring and the lazy bundle's export list need the whole board and page to run; mapperf measures the effect."""
     #: The first zoom frame comes after the first move; a beat queued by the press before it read every control on the
     #: board in between (a CPU profile of the pan's first 120ms: 20ms of `nameMarkBuddyObstacles` under the beat).
     wb = frontend_text("whiteboard.js")
-    assert re.search(r'\.on\("start\.companionstill", \(\) => \{?\s*if \(typeof nameMarkBuddyBoardMoves === "function"\) nameMarkBuddyBoardMoves\(\)', wb)
+    assert re.search(r'\.on\("start\.companionstill", \(\) => \{?\s*if \(charactersLoaded\) nameMarkBuddyBoardMoves\(\)', wb)
     zoom = _head(frontend_text("avatars.js"), "function nameMarkBuddyCanvasZoom(", 8)
     assert "nameMarkBuddyBoardMoves();" in zoom
     #: avatars.js is a lazy bundle: what whiteboard.js calls must be on `window`, or the typeof guard skips it silently.

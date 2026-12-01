@@ -567,7 +567,7 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "statistics.js:overlayClosed": "typeof-guarded back-stack note: router-overlays.js is in the quickNote bundle, preloaded three seconds after boot, and without it no overlay entry was pushed to pop",
     "whiteboard-commands.js:renderPalette": "behind `!$(\"palette-overlay\").classList.contains(\"hidden\")`: only openPalette shows it, and its stand-in loads app-palette.js",
     "whiteboard-interchange.js:mermaidKnown": "typeof-guarded with a designed fallback (no picture, the plain placeholder) until mermaid-draw.js is in",
-    "whiteboard.js:nameMarkBuddyBoardMoves": "typeof-guarded: the press that starts a pan or zoom holds the companion still; with no companion loaded there is nothing to hold",
+    "whiteboard.js:nameMarkBuddyBoardMoves": "guarded by `charactersLoaded` (a typeof guard is over the cap): the press that starts a pan or zoom holds the companion still; with no companion loaded there is nothing to hold",
     "whiteboard.js:nameMarkBuddyCanvasZoom": "typeof-guarded sync of the companion's zoom: with no companion loaded there is nothing to scale",
 }
 

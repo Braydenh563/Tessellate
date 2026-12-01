@@ -202,6 +202,7 @@ def test_a_new_figure_looks_at_once_whether_it_covers_a_control() -> None:
 
 @needs_node
 def test_a_board_gesture_also_holds_the_looks_already_easing() -> None:
+    """Runs `rest.sync` itself in node; it reads the function out of atlas-life.js because the file needs a page to load whole."""
     # mapperf, 500 topics, Atlas on, every loop held: a zoom step still read 58 to 66ms against 15 to 34 off. The
     # gaze and lean transitions the pointer had started (the irises' translate, three layers' rotate) repainted the
     # figure every frame of the gesture. Under a board gesture they are held with the loops; at rest they are not.
