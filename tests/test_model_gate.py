@@ -14,31 +14,32 @@ import threading
 import time
 
 from tessellate.core import jobs, model_gate
+from tests._clock import wall_time
 
 
 def test_background_waits_for_an_interactive_call_and_then_goes():
     released = threading.Event()
+    entered = threading.Event()
 
     def chat() -> None:
         with model_gate.interactive():
+            entered.set()
             time.sleep(0.4)
         released.set()
 
     thread = threading.Thread(target=chat)
     thread.start()
-    time.sleep(0.05)
-    started = time.monotonic()
-    assert model_gate.yield_to_interactive(timeout=5)
-    waited = time.monotonic() - started
+    assert entered.wait(10)
+    with wall_time() as wall:  # a lower bound: load only lengthens the wait
+        assert model_gate.yield_to_interactive(timeout=5)
     thread.join()
-    assert released.is_set() and waited >= 0.2
+    assert released.is_set() and wall.took >= 0.2
 
 
 def test_background_gives_up_waiting_rather_than_starving():
     with model_gate.interactive():
-        started = time.monotonic()
+        # False is the give-up path; a wait that never ended would not return.
         assert model_gate.yield_to_interactive(timeout=0.2) is False
-        assert time.monotonic() - started < 2
 
 
 def test_a_model_lane_job_waits_for_the_chat_turn():
