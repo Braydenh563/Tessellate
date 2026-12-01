@@ -926,6 +926,21 @@ function escapeAndCapMenu(menu, opener) {
   menu.style.maxHeight = `${Math.max(120, Math.round(floor - top - margin))}px`;
 }
 
+//: A select's list is at least its trigger's width (escaped, CSS's 100%
+//: would be the viewport's), capped at the window. Not when a stacked
+//: Settings row (a phone) stretches the trigger to the pane: that width
+//: is the row's, not the field's, and the list sizes to its options
+//: (L-general-84: Filing style 264px for 106px of names). True for a select.
+function sizeEscapedSelect(menu, opener, anchor, margin) {
+  const isSelect = menu.classList.contains("select-menu");
+  menu.style.minWidth = "";
+  const row = isSelect ? opener.closest(".setting-row") : null;
+  if (isSelect && !(row && getComputedStyle(row).flexDirection === "column")) {
+    menu.style.minWidth = `${Math.min(anchor.width, innerWidth - 2 * margin)}px`;
+  }
+  return isSelect;
+}
+
 // **Escapes a `kebabMenu()` dropdown from a clipping scroll ancestor.**
 // Reported live, with a screenshot: "the documents popup menu in the
 // library subtab gets cut off." `.library-view-section` is
@@ -1022,11 +1037,7 @@ function wireEscapedActionMenu(wrap) {
     //: `placeEscapedMenu`, which is the site a reader is more likely to reach
     //: first.
     menu.style.maxHeight = "none";
-    //: A select's list is at least its trigger's width (escaped, CSS's 100%
-    //: would be the viewport's), capped at the window.
-    if (menu.classList.contains("select-menu")) {
-      menu.style.minWidth = `${Math.min(anchor.width, innerWidth - 2 * margin)}px`;
-    }
+    sizeEscapedSelect(menu, opener, anchor, margin);
     const box = menu.getBoundingClientRect();
     let left = menuLeftFor(opener, anchor, box);
     let top = anchor.bottom + 4;

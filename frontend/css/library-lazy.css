@@ -17221,6 +17221,18 @@ input[type="color"].wb-mixed {
     display: none;
   }
 }
+/* A code file's bar has one tool more than prose (Format, Run, Assistant): at
+   768x1024 its eight 44px targets were 519px in a 652px dock and the name's
+   128 beside them made 653.4, so the name took a line of its own (94px;
+   L-general-82). Under 820 its help is the kebab's row, as on a phone. */
+@container docdock (max-width: 819.98px) {
+  #tab-documents.doc-is-code .doc-actions > .graph-help-toggle {
+    display: none;
+  }
+  #tab-documents.doc-is-code .doc-phone-only[data-click-proxy*="doc-dock-help"] {
+    display: flex;
+  }
+}
 @media (max-width: 599.98px) {
   #tab-documents .doc-dock {
     flex-wrap: nowrap;
