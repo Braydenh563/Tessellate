@@ -16,6 +16,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._css_paths import FORMER_08, sheets
+
 CSS = Path(__file__).resolve().parents[1] / "frontend" / "css"
 
 
@@ -28,13 +30,13 @@ def test_more_links_takes_the_shared_overhang():
     text = _text("01-forms-settings.css")
     rule = re.search(r"\.chip-interactive::after,([^{]*)\{", text)
     assert rule and ".entry-links-more::after" in rule.group(1)
-    more = re.search(r"\.entry-links > button\.ghost\.entry-links-more \{([^}]*)\}", _text("08-consistency.css"))
+    more = re.search(r"\.entry-links > button\.ghost\.entry-links-more \{([^}]*)\}", sheets(*FORMER_08))
     assert more and "position: relative" in more.group(1)
 
 
 def test_the_facts_row_keeps_clear_of_the_links_under_a_finger():
     """Source text: the spacing is a stylesheet fact; the phone sweep measures the gap in a browser."""
-    text = _text("08-consistency.css")
+    text = sheets(*FORMER_08)
     at = text.index("#entry-list > li:not(.list-window-sentinel):has(> .entry-links) > .entry-meta.note-meta")
     media = text.rfind("@media (pointer: coarse)", 0, at)
     assert media != -1 and "\n}" not in text[media:at]

@@ -15055,7 +15055,9 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 .doc-dock-menu-list .doc-dock-menu-check,
 [data-doc-dock-submenu] .doc-dock-menu-check {
   justify-content: space-between;
-  min-height: var(--control-h-lg);
+  /* The touch floor too: a switch row is a label, which `button`'s floor does not reach, so at 390 it stood 34.5 beside the
+     buttons' 44 (menus.js, Vim keys and Suggest changes; L-general-84). */
+  min-height: max(var(--control-h-lg), var(--target-min));
   /* The flyout sizes itself to its widest row, and a row that does not fill
      it is a row whose switch stops short of the edge the others reach. */
   width: 100%;
