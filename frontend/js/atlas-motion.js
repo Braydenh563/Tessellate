@@ -736,7 +736,9 @@
     //: was drawn every other frame already). A frame under `atlasRigFrame.gapMs` from the last
     //: one waits for the next; the springs take the longer step (`dt`, capped). Carried, it
     //: follows the hand every frame; the large view (no companion host) too.
-    if (live && buddy && rig.at && now - rig.at < atlasRigFrame.gapMs && !buddy.classList.contains("nm-buddy-dragging")) {
+    //: Nor while a shoulder turns fast (`rig.fast`, from the last drawn frame): at 30 a second an arm
+    //: lowering at 200 degrees a second stepped 6.7 degrees at a time (atlas669-clicks, L-general-89).
+    if (live && buddy && rig.at && now - rig.at < atlasRigFrame.gapMs && !rig.fast && !buddy.classList.contains("nm-buddy-dragging")) {
       atlasRigFrame.again(rig);
       return;
     }
@@ -762,6 +764,7 @@
     }
     const { reads, turnMatrix } = rig;
     const toss = atlasTossState(rig, now, live, buddy);
+    let fast = false;
     for (const [i, arm] of rig.arms.entries()) {
       const got = { ...reads[i] };
       //: Unwrap the angle against the last target so a turn past 180
@@ -817,6 +820,7 @@
       for (const k of ["sh", "el", "wr"]) if (Math.abs(j[k].x - j[k].t) > 0.15 || Math.abs(j[k].v) > 3) moving = true;
       if (!moving && live) for (const k of ["sh", "el", "wr", "sy"]) Object.assign(j[k], { x: j[k].t, v: 0 });
       if (moving) busy = true;
+      if (live && Math.abs(j.sh.v) > atlasRigFrame.fastDegS) fast = true;
       if (live && (got.anim || (arm.antic && now < arm.antic.until))) busy = true;
       const t = `rotate(${atlasFix(j.sh.x)}deg)${Math.abs(j.sy.x - 1) > 0.002 ? ` scale(1, ${j.sy.x.toFixed(3)})` : ""}`;
       if (t !== arm.shown) {
@@ -835,6 +839,7 @@
       }
       if (atlasState.rigTrace) atlasState.rigTrace.push([now, rig.look, arm.side, +j.sh.x.toFixed(2), +j.el.x.toFixed(2), +j.wr.x.toFixed(2)]);
     }
+    rig.fast = fast;
     if (atlasRigHead(rig, turnMatrix, live, now, dt)) busy = true;
     //: The lower body's pose for the state, once atlas-life.js has given the
     //: rig its lower body (`atlasRigLowerAttach`).
@@ -855,6 +860,9 @@
   atlasRigFrame.read = atlasRigRead;
   //: The shortest gap between two drawn frames of the corner companion's rig (a property, not a global: `tests/test_global_scope_ratchet.py`).
   atlasRigFrame.gapMs = 24;
+  //: The shoulder speed (degrees a second) past which the corner rig draws every frame: above it a
+  //: 30-a-second step is over 4 degrees, the frame limit atlas669-clicks holds the arms to.
+  atlasRigFrame.fastDegS = 120;
   //: The same loop's next frame, for a frame skipped under the gap (the frame's end asks for the next one itself).
   atlasRigFrame.again = (rig) => {
     rig.raf = atlasRigWake.after((t) => atlasRigFrame(rig, t), 1);

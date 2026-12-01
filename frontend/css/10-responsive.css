@@ -154,6 +154,18 @@
   header#top-bar {
     min-height: calc(max(2.75rem, 44px) + 4px + 2 * var(--header-pad-y) + 1px);
   }
+  /* **A mouse keeps the laptop bar** (WORLD_CLASS_PLAN 22.4, shell pass): the
+     44px strip is for an iPad in landscape. At 1093x614 with a mouse it made
+     the bar 56 against 44 at 1280, 12px of a 614px window, for a pointer
+     that needs no more than the 32px row above 1200. */
+  @media (hover: hover) and (pointer: fine) {
+    #tab-bar {
+      --target-min: 1.75rem;
+    }
+    header#top-bar {
+      min-height: 0;
+    }
+  }
 }
 /* A count on a tab is a badge on its glyph, not a word beside it, wherever the
    strip is narrow enough to care (everything below 1100: band 2's icons, band
@@ -545,4 +557,41 @@
   .ask-composer .ask-controls #ask-btn {
     flex: 1 1 100%;
   }
+}
+
+/* Appearing is a fade, not a cut (L-general-78, `scratchpad/ui-sweeps/motionflag.js`): what the sweep found
+   drawn in one frame when a toggle revealed it. Opacity only, `--ui-fast`, the graph hover card's recipe;
+   an element that has been drawn this way is not flagged when it goes either (it "has been animated").
+   What stays instant, on purpose: a list a re-render replaces (`li.rail-subject`, `li.row-enter`, the
+   timeline's `.timeline-bucket` and `.timeline-trow` on a view switch, the chat's subline and chip on
+   New chat), because the new list is already there in the same frame and a fade on either would show two. */
+.dock-arrange,
+#notes-rail,
+#category-list,
+.legend-toggle.legend-off,
+.graph-pane,
+.doc-back-label,
+.doc-ai-label {
+  animation: ui-fade var(--ui-fast) var(--ease-out);
+}
+
+/* Settings, the same fade (L-general-78, motionflag `settings`, 1440 light, SECTIONS 0:6 to 16:21): what a
+   press there reveals. A status line fades as its words arrive (`:not(:empty)`, which starts the animation
+   when they do); an opened section's body fades as it opens. Left instant on purpose: the side list and the
+   pane's title row when a profile or "Show all" redraws the pane (the new one is there in the same frame),
+   a button's own label while it works (`.ph-text`, the press's answer), and the companion's blink. */
+#settings-modal .settings-reset-section,
+#settings-modal .setting-hint-row,
+#settings-modal .prefs-save-row,
+#settings-modal details[open] > :not(summary),
+#settings-modal .status:not(:empty),
+#learned-check-result,
+#learned-run-note:not(:empty),
+#learned-list:not(:empty),
+#prefs-unsaved:not(.hidden),
+#template-cancel,
+.task-log-lines,
+.log-error-badge,
+.dash-wordmark {
+  animation: ui-fade var(--ui-fast) var(--ease-out);
 }

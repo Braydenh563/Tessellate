@@ -1,10 +1,16 @@
-"""Regenerate frontend/vendor/PROVENANCE.json from docs/THIRD_PARTY.md.
+#!/usr/bin/env python3
+"""Write frontend/vendor/PROVENANCE.json: every vendored browser file with its
+sha256, size, library, version, upstream URL, licence and notice file
+(L-general-4).
 
-One entry per vendored file: path, sha256, size, plus the library's version,
-upstream URL, licence and notice file from the credits table, so a file's
-origin is machine-readable. `tests/test_vendor_provenance.py` recomputes the
-hashes; run `python scripts/vendor_provenance.py` after changing a vendored
-file (L-general-4).
+The library columns come from docs/THIRD_PARTY.md's browser table, so the
+credits stay the one place a version is written; this adds what a reader
+cannot check by eye, that the bytes in the repository are the bytes credited.
+tests/test_vendor_provenance.py recomputes every hash, so a vendored file
+changed without rerunning this fails there.
+
+    python scripts/vendor_provenance.py          # rewrite the manifest
+    python scripts/vendor_provenance.py --check  # exit 1 if it is stale
 """
 
 from __future__ import annotations
@@ -12,69 +18,82 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 VENDOR = ROOT / "frontend" / "vendor"
-OUT = VENDOR / "PROVENANCE.json"
+MANIFEST = VENDOR / "PROVENANCE.json"
+CREDITS = ROOT / "docs" / "THIRD_PARTY.md"
 
 
-def library_rows() -> list[dict]:
-    """The browser table's rows, as {prefix, library, version, licence, notice, source}."""
-    text = (ROOT / "docs" / "THIRD_PARTY.md").read_text(encoding="utf-8")
-    browser = text.split("## Browser (`frontend/vendor/`)", 1)[1].split("\n## ", 1)[0]
-    rows = []
-    for line in browser.splitlines():
+def _libraries() -> dict[str, dict]:
+    """The browser table's rows, keyed by the vendor path in their Files cell."""
+    text = CREDITS.read_text(encoding="utf-8")
+    table = text[text.index("## Browser (`frontend/vendor/`)"):]
+    table = table[: table.index("\n## ", 1)]
+    rows: dict[str, dict] = {}
+    for line in table.splitlines():
         if not line.startswith("| ") or line.startswith("| ---") or line.startswith("| Library"):
             continue
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        prefix = re.match(r"`([^`]+)`", cells[1])[1]
-        notice = re.search(r"`([^`]*(?:LICENSE|COPYING)[^`]*)`", cells[3])
-        rows.append(
-            {
-                "prefix": prefix,
-                "library": cells[0],
-                "version": cells[2],
-                "licence": re.sub(r"\s*\(`[^)]*`\)", "", cells[3]).strip(),
-                "notice": notice[1] if notice else "",
-                "source": cells[4],
-            }
-        )
+        name, files, version, licence, source = [cell.strip() for cell in line.strip("|").split("|")][:5]
+        key = re.search(r"`([^`]+)`", files).group(1)
+        notice = re.search(r"\(`([^`]+)`", licence)
+        rows[key] = {
+            "library": name,
+            "version": version.replace("`", ""),
+            "upstream": source,
+            "licence": re.sub(r"\s*\(`[^`]+`[^)]*\)", "", licence).strip() or licence,
+            "notice": f"frontend/vendor/{notice.group(1)}" if notice else None,
+        }
     return rows
 
 
-def owner(path: str, rows: list[dict]) -> dict | None:
-    for row in rows:
-        prefix = row["prefix"]
-        if path == prefix or (prefix.endswith("/") and path.startswith(prefix)):
+def _library_for(rel: str, rows: dict[str, dict]) -> dict:
+    top = rel.split("/", 1)[0]
+    key = f"{top}/" if "/" in rel else rel
+    if key in rows:
+        return rows[key]
+    stem = rel.split(".LICENSE.txt")[0]
+    for name, row in rows.items():
+        if not name.endswith("/") and name.startswith(stem.split(".")[0]):
             return row
-    for row in rows:  # a licence file named beside a single-file library
-        if row["notice"] and path == row["notice"]:
-            return row
-    return None
+    raise SystemExit(f"frontend/vendor/{rel} has no row in docs/THIRD_PARTY.md's browser table")
 
 
-def build() -> dict:
-    rows = library_rows()
-    files = []
-    for file in sorted(p for p in VENDOR.rglob("*") if p.is_file() and p != OUT):
-        rel = file.relative_to(VENDOR).as_posix()
-        row = owner(rel, rows)
-        files.append(
-            {
-                "path": rel,
-                "sha256": hashlib.sha256(file.read_bytes()).hexdigest(),
-                "size": file.stat().st_size,
-                "library": row["library"] if row else None,
-                "version": row["version"] if row else None,
-                "upstream": row["source"] if row else None,
-                "licence": row["licence"] if row else None,
-                "notice": (row["notice"] if row else None) or None,
-            }
-        )
-    return {"files": files}
+def build() -> list[dict]:
+    rows = _libraries()
+    entries = []
+    for path in sorted(VENDOR.rglob("*")):
+        if not path.is_file() or path == MANIFEST or "__pycache__" in path.parts:
+            continue
+        rel = path.relative_to(VENDOR).as_posix()
+        data = path.read_bytes()
+        entries.append({
+            "path": f"frontend/vendor/{rel}",
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "size": len(data),
+            **_library_for(rel, rows),
+        })
+    return entries
+
+
+def render() -> str:
+    return json.dumps(build(), indent=1, ensure_ascii=False) + "\n"
+
+
+def main(argv: list[str]) -> int:
+    text = render()
+    if "--check" in argv:
+        current = MANIFEST.read_text(encoding="utf-8") if MANIFEST.exists() else ""
+        if current != text:
+            print("frontend/vendor/PROVENANCE.json is stale: run python scripts/vendor_provenance.py")
+            return 1
+        return 0
+    MANIFEST.write_text(text, encoding="utf-8")
+    print(f"wrote {MANIFEST.relative_to(ROOT)}")
+    return 0
 
 
 if __name__ == "__main__":
-    OUT.write_text(json.dumps(build(), indent=1) + "\n", encoding="utf-8")
-    print(f"{len(build()['files'])} files")
+    sys.exit(main(sys.argv[1:]))

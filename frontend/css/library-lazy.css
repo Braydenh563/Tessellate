@@ -3281,6 +3281,26 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   opacity: 1;
   pointer-events: auto;
 }
+/* Where the fade in starts from, now that the grip is absent rather than
+   transparent: without it a `display` change skips the transition and the
+   grips snap in. After the reveal, which it ties with: in 07 it came first
+   and lost, and a hovered card's grips read opacity 1 on their first frame. */
+@starting-style {
+  #whiteboard-container[data-current-tool="select"] .wb-object:hover:not(.wb-in-group) .wb-resize-handle,
+  #whiteboard-container[data-current-tool="select"] .wb-object.wb-selected:not(.wb-in-group) .wb-resize-handle,
+  #whiteboard-container[data-current-tool="select"] .node-card:hover:not(.wb-in-group) .wb-resize-handle,
+  #whiteboard-container[data-current-tool="select"] .node-card.wb-selected:not(.wb-in-group) .wb-resize-handle,
+  #whiteboard-container[data-current-tool="select"] .wb-object:hover:not(.wb-in-group) .wb-rotate-handle,
+  #whiteboard-container[data-current-tool="select"] .wb-object.wb-selected:not(.wb-in-group) .wb-rotate-handle,
+  #whiteboard-container[data-current-tool="select"] .node-card:hover:not(.wb-in-group) .wb-rotate-handle,
+  #whiteboard-container[data-current-tool="select"] .node-card.wb-selected:not(.wb-in-group) .wb-rotate-handle,
+  #whiteboard-container[data-current-tool="select"] .wb-object:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-resize-handle,
+  #whiteboard-container[data-current-tool="select"] .node-card:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-resize-handle,
+  #whiteboard-container[data-current-tool="select"] .wb-object:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-rotate-handle,
+  #whiteboard-container[data-current-tool="select"] .node-card:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-rotate-handle {
+    opacity: 0;
+  }
+}
 
 /* The focus ring is the app's own (every button has it). */
 #whiteboard-container[data-current-tool="select"] .wb-map-node:is(:hover, .wb-selected):not(.wb-in-group) .wb-map-resize-grip,
@@ -6804,6 +6824,7 @@ button.outline-twist {
 }
 
 #wb-html-layer > .wb-culled,
+.wb-map-drag-layer > .wb-culled,
 [data-wb-layer="wb-html-layer"] > .wb-culled {
   content-visibility: hidden;
 }
@@ -8389,6 +8410,11 @@ input.doc-title-input::placeholder {
   color: var(--text);
   background: none;
 }
+/* The chip is 1.5rem with `line-height: 1`, and its words clip for the ellipsis: a 12px line cut the descender of the g in
+   "Changes notes" by a pixel row. A taller line box, kept level by the chip's own centring (K29's fix for Ask's chips). */
+.skill-card .skill-card-facts > :is(.chip, button).skill-fact > .ph-text {
+  line-height: 1.4;
+}
 
 /* Read view: the same rows without the fields. */
 
@@ -9596,7 +9622,8 @@ body.printing-doc #doc-preview p,
   pointer-events: none;
 }
 
-.wb-map-edges > .wb-culled {
+.wb-map-edges > .wb-culled,
+.wb-map-drag-edges > .wb-culled {
   display: none;
 }
 
@@ -12693,7 +12720,8 @@ button.ghost.doc-template-choice.wb-template-choice {
 }
 
 .split-button .split-button-caret {
-  width: calc(var(--control-h) - 4px);
+  /* The touch floor where the control is shorter than a finger (iconfloor.js: 36 wide at 1024 touch); a mouse's 28 is the floor already. */
+  width: max(calc(var(--control-h) - 4px), var(--target-min));
   padding-inline: 0;
   border-start-start-radius: 0;
   border-end-start-radius: 0;
@@ -15262,9 +15290,11 @@ input[type="color"].wb-mixed {
 .ocr-box-heading {
   border-style: dashed;
 }
+/* A floor of the column's own height: the caption and the other readings
+   above crushed it to 0px at 1366x768 (L806); past it the column scrolls. */
 .ocr-region-list {
   flex: 1 1 auto;
-  min-height: 0;
+  min-height: 40%;
   overflow-y: auto;
   list-style: none;
   margin: 0;
@@ -15771,6 +15801,11 @@ input[type="color"].wb-mixed {
   #doc-code-format > .toolbar-word {
     display: none;
   }
+  /* Back is its arrow: a square at the target floor (iconfloor, 1024 touch: 32x44). */
+  .doc-dock-identity > .doc-back {
+    min-width: var(--target-min);
+    justify-content: center;
+  }
   #tab-documents .doc-dock > .doc-dock-identity {
     flex-basis: 8rem;
     min-width: 0;
@@ -16186,6 +16221,14 @@ input[type="color"].wb-mixed {
    its percent sign is wider than a digit, so 4ch was 5px short of it. */
 .whiteboard-floating-panel .wb-zoom-level .value-field-input {
   min-inline-size: 5ch;
+}
+/* A typed field is a finger's target too: on a phone it read 53x28 beside
+   zoom buttons that take the 44px floor (phonechrome.js). */
+@media (pointer: coarse) {
+  .whiteboard-floating-panel .wb-zoom-level .value-field-input {
+    box-sizing: border-box;
+    min-height: var(--target-min);
+  }
 }
 
 /* Reading progress: in the Read view a hairline along the top edge of the
@@ -17838,8 +17881,11 @@ input[type="color"].wb-mixed {
   display: none;
 }
 
-.wb-search-tag {
-  flex: 0 1 7rem;
+/* The enhanced select's shell is the flex item, not the hidden native select the class sits on: left to shrink it was 23px
+   wide in the 30rem bar, "Any tag" cut to a fragment (wrapzoom-docs, wb/board/search; L-world-class-871). */
+.wb-search-tag,
+.wb-search-bar .select-shell:has(> .wb-search-tag) {
+  flex: 0 0 auto;
   min-width: 0;
   width: 7rem;
 }
@@ -18149,6 +18195,38 @@ input[type="color"].wb-mixed {
 }
 .library-image-usage-chip > .ph-lead {
   flex: 0 0 auto;
+}
+
+/* A dragged branch, carried as one (`wbMapDragLayer.open`, L-mindmap-17): at
+   the layer's own origin, so its topics' transforms mean what they meant. */
+.wb-map-drag-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.wb-map-drag-layer > .wb-object {
+  contain-intrinsic-size: auto 250px auto 44px;
+}
+
+/* The goal and findings labels give way before the type picker does
+   (L-general-43: mono at 390 needed 373px of 330); the titles say the rest. */
+#doc-word-goal,
+#doc-prose {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+#doc-goal-label,
+#doc-prose-count {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Rows are 36px with their own inset, so the 4px between them was 40px a row:
+   eleven rows came to 452px, two over the 450px ceiling. */
+.wb-menu-two-col .wb-menu-section {
+  gap: 0;
 }
 
 /* A synced block reads as a copy: the text is the way in (documents-embeds.js), and the marker in the block's own document (documents-cm.js). */

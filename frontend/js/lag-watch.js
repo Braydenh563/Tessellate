@@ -229,7 +229,12 @@
     //: The long-lived streams (chat, logs, events) and the long-poll the
     //: server holds open (`/auth/lan-watch`, 25 s a turn) are slow by design.
     if (!fetched || e.duration < LAG_REQUEST_MS || /\/stream\b|\/events\b|\/lan-watch\b/.test(e.name)) return;
-    lagNote("request", e.duration, new URL(e.name, location.href).pathname);
+    //: The parameter names, never their values (a query can be note text):
+    //: `/insights/day?refine` is the model's rewording, asked after the page
+    //: painted the plain `/insights/day` (INBOX 1848 c read one as the other).
+    const url = new URL(e.name, location.href);
+    const names = [...new Set(url.searchParams.keys())].join("&");
+    lagNote("request", e.duration, names ? `${url.pathname}?${names}` : url.pathname);
   }
 
   function lagObserve(type, handle, options = {}) {

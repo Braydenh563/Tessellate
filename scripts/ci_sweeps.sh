@@ -1,54 +1,83 @@
 #!/usr/bin/env bash
-# The ui sweeps that pass steadily, then deepflows.js, against fresh notebooks
-# (L-general-20). CI runs this on every push; locally:
-#   NODE_PATH=... bash scripts/ci_sweeps.sh /tmp/ci-sweeps
-# The list is the sweeps that exited 0 in under a minute in the 2026-11-12
-# stability run, in the order they ran (some read state an earlier one left).
-# A sweep or flow joins once it passes; L-ui-modernisation-75 repairs the rest (deepflows'
-# note, private, link, graph, settings, tabs and picker among them).
-FLOWS=mindmap,whiteboard,document,ask,notifications,dashboard,palette,select,views,find
+# The stable ui sweeps, run in CI on every push (L-general-20). deepflows.js
+# joins once its 29 of 68 failing flow runs are fixed (same row).
+#
+#   bash scripts/ci_sweeps.sh            # VENV is the python prefix (CI: $pythonLocation)
+#
+# "Stable" is scratchpad/ui-sweeps/stable.txt: the gate's sweeps that passed twice
+# running on a fresh data dir with nothing else on the box. The rest need a seeded
+# notebook, a slow model or an idle machine, and stay on `gate.sh --sweeps`. A sweep
+# that turns flaky is taken off the list with its reason, never retried until green.
+# A line is `name seconds [VAR=value ...]`; one VAR holding `|` makes one run per
+# value, each under its own timeout (errors ran 324s whole, the font matrix 45 minutes).
+#   bash scripts/ci_sweeps.sh --plan     # print the runs, start nothing
+#   SLICE=2/4 bash scripts/ci_sweeps.sh  # the second of four shares (CI's matrix)
 set -uo pipefail
-DIR="${1:?scratch dir}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-STABLE=(docks contrast leaks keyboard diskspace vibecheck graphminimap wbgroupguides
-  phonehead phoneswipe phonenotepage phoneshare phonedocs phonereminders wbphone
-  draftreadonly hoveronly wbtopbar820 docdaily docfallback doctabs mindmapcurve
-  wbtopbar tagoffer imagecardfoot maptwokinds animcost mapdoors libtlscroll wbshapetext
-  touch phonesidebar phonecapture spinners companionbeats companionactease companionblend
-  companioncollapse companionemotes companionentry companionlegs companionsay
-  doccodecopy dockeyboard graphphone slashicons wbexportimage ctrlwheelzoom companionfade companiontabs doctoolbarstate profilelook iconfloor
-  errors@1440,1024 errors@820,390 asktab noteobject canvasconventions
-  maplinkcue maplayouts mapmidpan wbpresent-cursor note-edit-rerender)
-# CI runs two legs at once (SHARD=1 or 2), each with a fresh notebook: leg 1 the
-# list up to SPLIT_AT and then deepflows, leg 2 the rest (about 14 min each on
-# 12a37347, where one job ran 28 min of sweeps against its 30 min limit). Each leg
-# keeps the list's order, so a sweep that reads an earlier one's state still runs
-# after it. No SHARD runs everything, as before.
-SPLIT_AT=companionbeats
-SHARD="${SHARD:-0}"
-run=()
-for name in "${STABLE[@]}"; do
-  [ "$name" = "$SPLIT_AT" ] && leg=2
-  if [ "$SHARD" = 0 ] || [ "$SHARD" = "${leg:-1}" ]; then run+=("$name"); fi
-done
-failed=()
-bash "$ROOT/scratchpad/ui-sweeps/serve.sh" ${SWEEP_PORT:-8781} "$DIR/sweeps" || exit 1
-for name in "${run[@]}"; do
-  start=$SECONDS
-  # `sweep@1440,1024` runs the sweep at those widths only (errors.js takes 205s at four, so it is two entries).
-  file="${name%%@*}"; widths=""; [[ "$name" == *@* ]] && widths="${name#*@}"
-  if env BASE=http://127.0.0.1:${SWEEP_PORT:-8781} ${widths:+WIDTHS=$widths} timeout 180 node "$ROOT/scratchpad/ui-sweeps/$file.js" > "$DIR/${name//[@,]/_}.log" 2>&1; then
-    echo "ok   $name $((SECONDS - start))s"
-  else
-    echo "FAIL $name $((SECONDS - start))s"; tail -n 20 "$DIR/${name//[@,]/_}.log"; failed+=("$name")
-  fi
-done
-[ "$SHARD" != 2 ] || { [ ${#failed[@]} -eq 0 ] || { echo "failed: ${failed[*]}"; exit 1; }; exit 0; }
-bash "$ROOT/scratchpad/ui-sweeps/serve.sh" ${FLOW_PORT:-8802} "$DIR/deepflows" || exit 1
-if BASE=http://127.0.0.1:${FLOW_PORT:-8802} node "$ROOT/scratchpad/ui-sweeps/deepflows-seed.js" > "$DIR/seed.log" 2>&1 \
-  && BASE=http://127.0.0.1:${FLOW_PORT:-8802} ONLY=$FLOWS WIDTHS=1440 THEMES=light timeout 900 node "$ROOT/scratchpad/ui-sweeps/deepflows.js" > "$DIR/deepflows.log" 2>&1; then
-  echo "ok   deepflows"
-else
-  echo "FAIL deepflows"; tail -n 40 "$DIR/seed.log" "$DIR/deepflows.log"; failed+=(deepflows)
+cd "$ROOT"
+
+# One line per run: its seconds, the sweep's name, then its env, a `|` token expanded.
+runs() {
+  while read -r name secs env; do
+    case "$name" in ""|\#*) continue ;; esac
+    secs="${secs%s}" split="" fixed=()
+    for tok in $env; do
+      case "$tok" in *"|"*) split="$tok" ;; *) fixed+=("$tok") ;; esac
+    done
+    if [ -z "$split" ]; then echo "$secs $name ${fixed[*]}"; continue; fi
+    var="${split%%=*}"
+    IFS='|' read -ra values <<< "${split#*=}"
+    for v in "${values[@]}"; do echo "$secs $name ${fixed[*]} $var=$v"; done
+  done < scratchpad/ui-sweeps/stable.txt
+}
+# SLICE=k/n keeps the k-th of n shares (CI runs one job per share): longest
+# run first, each to the share with the fewest seconds so far, so the shares
+# come out within one run of each other. The runs keep the list's order.
+plan() {
+  if [ -z "${SLICE:-}" ]; then runs | cut -d' ' -f2- | sed 's/  */ /g; s/ $//'; return; fi
+  runs | awk -v k="${SLICE%/*}" -v n="${SLICE#*/}" '
+    { secs[NR] = $1; $1 = ""; line[NR] = substr($0, 2) }
+    END {
+      for (i = 1; i <= NR; i++) order[i] = i
+      for (i = 2; i <= NR; i++) for (j = i; j > 1 && secs[order[j]] > secs[order[j-1]]; j--) { t = order[j]; order[j] = order[j-1]; order[j-1] = t }
+      for (s = 1; s <= n; s++) load[s] = 0
+      for (i = 1; i <= NR; i++) { best = 1; for (s = 2; s <= n; s++) if (load[s] < load[best]) best = s; load[best] += secs[order[i]]; mine[order[i]] = (best == k) }
+      for (i = 1; i <= NR; i++) if (mine[i]) print line[i]
+    }' | sed 's/  */ /g; s/ $//'
+}
+if [ "${1:-}" = "--plan" ]; then plan; exit 0; fi
+# --runs NAME: the env of each run of one sweep, one line per run (an empty
+# line for a sweep with no env, or one not on the list), for gate.sh --sweeps.
+if [ "${1:-}" = "--runs" ]; then
+  out=$(SLICE="" plan | awk -v name="$2" '$1 == name { $1 = ""; print substr($0, 2) }')
+  printf '%s\n' "$out"; exit 0
 fi
-[ ${#failed[@]} -eq 0 ] || { echo "failed: ${failed[*]}"; exit 1; }
+
+PORT="${PORT:-8781}"
+DATA="$(mktemp -d)"
+LOGS="${SWEEP_LOGS:-$ROOT/.sweeps}"
+mkdir -p "$LOGS"
+failed=()
+
+bash scratchpad/ui-sweeps/serve.sh "$PORT" "$DATA/sweeps" || exit 1
+export BASE="http://127.0.0.1:$PORT"
+# The seeded sweeps (libreader, libreadingfoot) write their readings into the
+# served notebook's database, so they are told where it is.
+export DATA="$DATA/sweeps"
+n=0
+while read -r name env; do
+  n=$((n + 1)); label="$name${env:+ $env}"; log="$LOGS/$n-$name.log"
+  start=$(date +%s)
+  # shellcheck disable=SC2086  # env is VAR=value words by design
+  if env $env timeout 300 node "scratchpad/ui-sweeps/$name.js" < /dev/null > "$log" 2>&1; then
+    echo "pass  $label  $(( $(date +%s) - start ))s"
+  else
+    echo "FAIL  $label  $(( $(date +%s) - start ))s (log: $log)"
+    tail -20 "$log"
+    failed+=("$label")
+  fi
+done < <(plan)
+
+pgrep -f "[u]vicorn.*--port $PORT" | xargs -r kill
+echo "failed: ${failed[*]:-none}"
+[ "${#failed[@]}" = 0 ]

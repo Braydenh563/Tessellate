@@ -42,21 +42,28 @@ const { boot } = require('./lib.js');
   let r = await rightClick('#library-grid .library-card');
   check('library card right-click opens its menu', r.prevented && r.menus === 1, r);
 
-  await page.evaluate(() => document.querySelector('#library-grid .library-card').focus());
-  const ids = [await page.evaluate(() => document.activeElement.dataset.id)];
+  //: A card's one stop is its title (INBOX 433, `cardOpener`), so the keys move between titles.
+  await page.evaluate(() => document.querySelector('#library-grid .library-card .card-open').focus());
+  const cardId = () => page.evaluate(() => document.activeElement.closest('.library-card')?.dataset.id);
+  const ids = [await cardId()];
   await page.keyboard.press('ArrowRight');
-  ids.push(await page.evaluate(() => document.activeElement.dataset.id));
+  ids.push(await cardId());
   await page.keyboard.press('ArrowDown');
-  ids.push(await page.evaluate(() => document.activeElement.dataset.id));
+  ids.push(await cardId());
   check('arrow keys move between cards', new Set(ids).size === 3, ids);
 
   await page.evaluate(() => document.querySelectorAll('#library-grid .library-card-tick').forEach((t) => { t.style.opacity = '1'; }));
+  //: The range runs in the order the cards are drawn (navigation.js RANGE_TICKS), and the
+  //: Library's columns put DOM order down each column: pick the first and fourth as drawn.
   const ticks = await page.$$('#library-grid .library-card-tick');
-  await ticks[0].click();
-  await ticks[3].click({ modifiers: ['Shift'] });
+  const drawn = await Promise.all(ticks.map(async (t) => ({ t, b: await t.boundingBox() })));
+  drawn.sort((a, b) => (Math.abs(a.b.y - b.b.y) > 8 ? a.b.y - b.b.y : a.b.x - b.b.x));
+  await drawn[0].t.click();
+  await drawn[3].t.click({ modifiers: ['Shift'] });
   await page.waitForTimeout(200);
   const ranged = await page.evaluate(() => document.querySelectorAll('#library-grid .library-card-tick:checked').length);
-  check('Shift+click ticks the run between two cards', ranged > 2, ranged);
+  const at = await page.evaluate(() => [...document.querySelectorAll('#library-grid .library-card-tick')].slice(0, 4).map((t) => { const r = t.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.left)]; }));
+  check('Shift+click ticks the run between two cards', ranged > 2, { ranged, at });
   await page.mouse.click(5, 450);
   await page.keyboard.press('Control+a');
   await page.waitForTimeout(200);
@@ -93,13 +100,13 @@ const { boot } = require('./lib.js');
   await sub(1);
   r = await rightClick('#library-docs-list .doc-list-item');
   check('document row right-click opens its menu', r.prevented && r.menus === 1, r);
-  await page.evaluate(() => document.querySelector('#library-docs-list .doc-list-item').focus());
+  await page.evaluate(() => document.querySelector('#library-docs-list .doc-list-item .card-open').focus());
   await page.keyboard.press('F2');
   await page.waitForTimeout(500);
   check('F2 renames the focused row', await page.evaluate(() => Boolean(document.activeElement.closest('.prompt-card'))));
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
-  check('focus goes back to the row after the dialog', await page.evaluate(() => document.activeElement.classList.contains('doc-list-item')));
+  check('focus goes back to the row after the dialog', await page.evaluate(() => Boolean(document.activeElement.closest('.doc-list-item'))));
 
   await page.evaluate(() => switchTab('notes'));
   await page.waitForTimeout(1200);

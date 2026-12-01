@@ -901,7 +901,13 @@ function mountPhoneSidebarOpeners() {
 //: 390x844). The mount skips a dock that has its opener, so it runs again for
 //: every surface that holds one.
 mountPhoneSidebarOpeners();
-for (const surface of ["notes", "chat", "documents", "library"]) onSurface(surface, mountPhoneSidebarOpeners);
+//: Each dock lives in a lazy surface, built on first use: a mount that ran only
+//: at load found no Notes or Chat dock and never came back, leaving a phone with
+//: no rail and no opener. The function skips a dock that already has its opener.
+onSurface("notes", mountPhoneSidebarOpeners);
+onSurface("chat", mountPhoneSidebarOpeners);
+onSurface("documents", mountPhoneSidebarOpeners);
+onSurface("library", mountPhoneSidebarOpeners);
 
 //: Choosing a category on a phone closes the drawer, so the filtered list it
 //: chose is what shows; the row's ⋯ stops its own click before this.

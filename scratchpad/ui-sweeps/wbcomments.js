@@ -354,7 +354,7 @@ const OY = VW < 600 ? 150 : 0;
   await page.waitForTimeout(700);
   const menuRows = await page.evaluate((id) => {
     selectWbItem("object", id);
-    const menu = wbBuildContextMenu("object");
+    const menu = wbOpenContextMenuFor.sweep.wbBuildContextMenu("object");
     return [...menu.querySelectorAll("[role=menuitem], .menu-item")].map((b) => b.textContent.trim());
   }, topic);
   ok("a topic's menu offers Comment…", menuRows.some((t) => t.includes("Comment…")), JSON.stringify(menuRows));

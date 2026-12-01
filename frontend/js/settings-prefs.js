@@ -49,7 +49,8 @@ async function renderPrefs() {
   $("pref-chat-retention").value = prefsCache.conversation_retention_days ?? 0;
   $("pref-search-min-sim").value = prefsCache.search_min_similarity;
   $("pref-search-z-margin").value = prefsCache.search_relative_z_margin;
-  showCurrencyRates().catch(() => {});
+  //: Defined inside settings-controls.js (loaded after this file); a bare call threw and left every switch below unwired.
+  renderPrefs.currencyRates?.().catch(() => {});
   $("pref-style").value = prefsCache.communication_style;
   $("pref-voice").value = prefsCache.composer_voice;
   //: Like the chat dock's Length picker, these two save on change (`setPreference`), and the dock's picker is read again.
@@ -138,7 +139,7 @@ function renderAutonomousSettings() {
 
 async function renderWebSearch() {
   extraNoticeMount($("searxng-host-state")?.closest(".searxng-host"), "searxng", { fresh: true });
-  prefsCache = await apiJson("/preferences");
+  prefsCache = await setPreference.read();
   $("pref-web-search").checked = Boolean(prefsCache.web_search_enabled);
   $("pref-web-store").checked = prefsCache.web_store_enabled !== false;
   $("pref-searxng").value = prefsCache.searxng_url || "";

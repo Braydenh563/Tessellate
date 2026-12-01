@@ -1321,7 +1321,9 @@ function wireMenuKeyboard(menu, opener) {
         //: person who has just opened a menu will try.
         ':scope > [role="group"] > [role="menuitem"], ' +
         //: and a group inside a layout column (the board's View menu).
-        ':scope > [role="none"] > [role="group"] > [role="menuitem"]'
+        ':scope > [role="none"] > [role="group"] > [role="menuitem"], ' +
+        //: The View menu's two `.wb-menu-col` columns.
+        ':scope > .wb-menu-col > [role="group"] > [role="menuitem"]'
       ),
     ]
       //: An item nobody can see is not one the arrows may land on. It never

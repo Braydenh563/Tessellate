@@ -167,6 +167,7 @@ def test_grouping_by_week_and_folder_puts_a_heading_before_each_group():
 
 
 def test_the_lazy_view_sheet_and_script_are_the_ones_the_sidebar_loads():
-    sidebar = (JS / "sheets-selects.js").read_text(encoding="utf-8")
+    # The sidebar chat list moved to lazy chat-list.js (aa9b6de08), so its loader is read there.
+    sidebar = (JS / "chat-list.js").read_text(encoding="utf-8")
     assert '/js/chat-order.js' in sidebar
     assert "/css/chat-order-lazy.css" in (JS / "chat-order.js").read_text(encoding="utf-8")

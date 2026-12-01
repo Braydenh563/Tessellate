@@ -933,7 +933,7 @@
   }
   function panelTitle(panel) {
     const el = panel.querySelector(".dialog-head-title");
-    return el ? el.textContent.trim().replace(/\s+/g, " ") || "Panel" : "Panel";
+    return el ? el.dataset.panelName || el.textContent.trim().replace(/\s+/g, " ") || "Panel" : "Panel";
   }
   //: **One order for every popup head** (INBOX 1498, the owner: "this order of
   //: buttons on the guide doesnt make sense"): the actions this file adds (move
@@ -1264,6 +1264,8 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { panelId });
+  //: Which panel a head moves, read by `scratchpad/ui-sweeps/panels1030.js`.
+  panelId.sweep = { panelOf, panelAdopt };
   //: Moved here from menus.js for the boot gzip cap: this file loads right after boot (drag-edge.js), before any dialog is clicked.
   //: **One outside-click rule for every modal `<dialog>`** (the owner 2026-11-22: popups "can't be
   //: closed by clicking outside"). A press on the ::backdrop targets the dialog itself, so the point

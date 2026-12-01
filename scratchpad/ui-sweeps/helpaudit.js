@@ -41,7 +41,7 @@ const path = require('path');
 const { boot } = require('./lib.js');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const VENV_PY = process.env.VENV_PY || require('path').resolve(__dirname, '..', '..', '.venv', 'bin', 'python');
+const VENV_PY = process.env.VENV_PY || require('./lib.js').venvPython();
 
 //: What the help says a tab holds. Static labels; the menus a script draws on
 //: press are PRESSED below (section 7).

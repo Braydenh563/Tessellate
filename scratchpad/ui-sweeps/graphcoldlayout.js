@@ -82,7 +82,8 @@ async function coldPage(browser) {
     const after = await page.evaluate(() => ({
       stored: localStorage.getItem('graph-layout'),
       checked: document.getElementById('graph-layout').value === 'tree',
-      dimmed: document.getElementById('graph-physics')?.classList.contains('is-disabled'),
+      //: Tree keeps Gravity and Spread (L-world-class-175): the section is partial, Link force off.
+      dimmed: document.getElementById('graph-physics')?.classList.contains('is-partial') && document.getElementById('graph-link-force').disabled,
       nodes: typeof gcTab !== 'undefined' ? gcTab.nodes.length : -1,
     }));
     check('the change was made before graph.js arrived', before === 'undefined', `typeof graphSimulation (a graph.js let) was ${before}`);

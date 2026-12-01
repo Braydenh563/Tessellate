@@ -679,6 +679,12 @@ passes.register_housekeeping("purge-bin", _purge_step)
 passes.register_housekeeping("compact-history", _compact_step)
 
 
+#: A function, not an alias, so the start-up table's name resolves to a def here
+#: and `passes` can be stood in for in a test (as with the two steps above).
+def _clear_dangling_similar() -> None:
+    passes._clear_dangling_similar()
+
+
 def _install_pending_extras() -> None:
     """The optional packages ticked in Setup (installer.iss writes their ids
     to pending-extras.txt), installed now as one background job with its
@@ -732,6 +738,7 @@ def _startup_maintenance() -> None:
             ("_purge_expired_bin_entries", "Clear expired notes from the bin"),
             ("_compact_event_log", "Tidy the edit history"),
             ("_clear_dangling_filing_pointers", "Clear stale duplicate warnings"),
+            ("_clear_dangling_similar", "Clear near-duplicate marks to deleted notes"),
             ("_backup_if_due", "Back up if today's is due"),
             ("_choose_chat_model_if_missing", "Choose a chat model you have"),
             ("_install_pending_extras", "Install the packages picked in Setup"),
@@ -1815,7 +1822,7 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             body.update(
                 source_commit=build_stamp.source_commit(),
                 started_at=build_stamp.STARTED_AT,
-                data_dir_id=instance_lock.data_dir_id(resolved_data_dir()),
+                data_dir_id=instance_lock.data_dir_id(resolved_data_dir())[:12],
                 data_dir_writable=build_stamp.data_dir_writable(resolved_data_dir()),
             )
         return body

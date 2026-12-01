@@ -78,6 +78,19 @@ def test_the_corner_rig_draws_at_most_every_24_ms_unless_it_is_carried() -> None
     assert frame.count("requestAnimationFrame(") == 1, "one frame loop"
 
 
+def test_the_corner_rig_draws_every_frame_while_a_shoulder_turns_fast() -> None:
+    """L-general-89 (atlas669-clicks, corner companion): at 30 a second an arm
+    lowering at 200 degrees a second moved 6.7 degrees a drawn step, over the
+    4-degree frame limit. Past `fastDegS` (a 30-a-second step over 4 degrees)
+    the gap is not waited for; at rest the rig keeps its 30 a second."""
+    frame = _fn(MOTION, "atlasRigFrame")
+    gate = frame.index("now - rig.at < atlasRigFrame.gapMs")
+    assert "!rig.fast" in frame[gate : gate + 200], "a fast turn is drawn every frame"
+    assert "atlasRigFrame.fastDegS = 120;" in MOTION
+    assert re.search(r"Math\.abs\(j\.sh\.v\) > atlasRigFrame\.fastDegS", frame), "measured on the shoulder spring's own speed"
+    assert "rig.fast = fast;" in frame and frame.index("rig.fast = fast;") > frame.index("for (const [i, arm] of rig.arms.entries())")
+
+
 def test_the_look_is_written_on_what_reads_it_and_does_not_inherit() -> None:
     for name in ("--nmb-ex", "--nmb-ey", "--nmb-hx"):
         assert re.search(rf'@property {name} \{{ syntax: "<number>"; inherits: false; initial-value: 0; \}}', CSS08), name

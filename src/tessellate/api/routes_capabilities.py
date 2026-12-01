@@ -64,6 +64,8 @@ def _mcp() -> dict:
         token = ""
     env = {"TESSELLATE_DATA_DIR": str(resolved_data_dir()), mcp_server.TOKEN_ENV: token}
     data_dir = env["TESSELLATE_DATA_DIR"]
+    #: The same notebook from a shell (`tessellate tool`, L-general-8), as a
+    #: SKILL.md an agent that runs commands can keep.
     if getattr(sys, "frozen", False):
         return {
             "installed": True,

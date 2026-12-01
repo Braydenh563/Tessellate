@@ -42,7 +42,7 @@ const check = (label, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${lab
   console.log(JSON.stringify(before));
   check('rail shown', before.shown);
   check('linked sentence under the incoming row', before.contexts.some((c) => c.mark.includes('[[Kiln schedule')));
-  check('unlinked group present', before.heads.some((h) => h.startsWith('Mentioned, not linked (1)')));
+  check('unlinked group present', before.heads.some((h) => /^Mentioned, not linked\s*\(?1\)?$/.test(h)) /* the count is a badge now, not "(1)" */);
   check('one Link button', before.links.length === 1, before.links.join(','));
   check('count excludes the mention', before.count === '1 link', before.count);
   check('no sideways scroll in the rail', !before.sideways);

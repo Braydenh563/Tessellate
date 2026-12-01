@@ -77,26 +77,7 @@
 /* `:not(.wb-in-group)` above because the reveal now sets `display`, and at
    this specificity it would beat the group rule that hides a member's own
    grips (`.node-card.wb-in-group .wb-resize-handle`, INBOX 278), which only
-   ever had an `opacity` to disagree with before.
-   Where the fade in starts from, now that the grip was absent rather than
-   transparent: without it a `display` change skips the transition and the
-   grips would snap in. */
-@starting-style {
-  #whiteboard-container[data-current-tool="select"] .wb-object:hover:not(.wb-in-group) .wb-resize-handle,
-  #whiteboard-container[data-current-tool="select"] .wb-object.wb-selected:not(.wb-in-group) .wb-resize-handle,
-  #whiteboard-container[data-current-tool="select"] .node-card:hover:not(.wb-in-group) .wb-resize-handle,
-  #whiteboard-container[data-current-tool="select"] .node-card.wb-selected:not(.wb-in-group) .wb-resize-handle,
-  #whiteboard-container[data-current-tool="select"] .wb-object:hover:not(.wb-in-group) .wb-rotate-handle,
-  #whiteboard-container[data-current-tool="select"] .wb-object.wb-selected:not(.wb-in-group) .wb-rotate-handle,
-  #whiteboard-container[data-current-tool="select"] .node-card:hover:not(.wb-in-group) .wb-rotate-handle,
-  #whiteboard-container[data-current-tool="select"] .node-card.wb-selected:not(.wb-in-group) .wb-rotate-handle,
-  #whiteboard-container[data-current-tool="select"] .wb-object:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-resize-handle,
-  #whiteboard-container[data-current-tool="select"] .node-card:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-resize-handle,
-  #whiteboard-container[data-current-tool="select"] .wb-object:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-rotate-handle,
-  #whiteboard-container[data-current-tool="select"] .node-card:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-rotate-handle {
-    opacity: 0;
-  }
-}
+   ever had an `opacity` to disagree with before. The fade in's start sits after the reveal, in library-lazy.css. */
 
 /* ======================= SIDEBAR COLLAPSE & PEEK ======================= */
 .sidebar-collapse-toggle {
@@ -2146,9 +2127,9 @@ body.scroll-top-visible .skills-split > .tab-main {
   left: 0;
   z-index: var(--layer-panel);
   /* Wide enough that a name never sits against the edge, and wide enough that
-     the row's trailing edit/delete buttons do not crowd it. Reported: popup
+     the row's four trailing buttons (hide, rename, export, delete) leave a name room. Reported: popup
      text with no gap from the edge. */
-  min-width: 15rem;
+  min-width: 17rem;
   max-width: min(20rem, calc(100vw - var(--space-8)));
   max-height: 60vh;
   overflow-y: auto;
@@ -5229,8 +5210,22 @@ rect.board-minimap-card,
 }
 
 .chat-toolbar .chat-subline {
-  flex: 0 0 auto;
+  /* Held at its natural width it ran past the head once the title sat on its
+     floor: 330px in a 350px head with the web panel open, the token count
+     under Fork and Compress (wrapzoom-chat, chat-web-panel 1280x720). It
+     shrinks now and each chip below ends in an ellipsis, its words in `title`. */
+  flex: 0 1 auto;
+  min-width: 0;
   white-space: nowrap;
+}
+.chat-toolbar .chat-subline > .chat-usage:not(.chat-context-pill) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The window pill keeps its width: its separator dot is drawn outside its box
+   (04-chat-dock-appearance.css), which a clip would cut. */
+.chat-toolbar .chat-subline > .chat-context-pill {
+  flex-shrink: 0;
 }
 
 /* The error toast's Report this: the toast's own button rule sized it to a
@@ -6183,8 +6178,11 @@ button.connection-row:is(:hover, :focus-visible) {
 /* A heading reads differently, so it is drawn differently, the one place
    the "kind" is more than a label. */
 
+/* Scrolls as one when the caption and the other readings above the list
+   leave it less than its floor (L806: the list was 0px at 1366x768). */
 .ocr-regions {
   min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -6835,7 +6833,8 @@ button.connection-row:is(:hover, :focus-visible) {
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  max-width: min(30rem, 80vw);
+  /* 38rem: the row with the 7rem tag filter and a 168px field (30rem left the filter 23px, its label cut; L-world-class-871). */
+  max-width: min(38rem, 80vw);
 }
 .wb-search-icon {
   color: var(--muted);
@@ -12022,6 +12021,13 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   height: var(--control-h-lg);
   padding: 0;
 }
+/* The Writing room's head is a `.dock` now (DESIGN.md dock recipe): there the
+   '?' is the dock's own control height, 28px beside the More button, not the
+   old head's 32 (dockgrammar621.js measured 32x32 against 28x28). */
+#writing-room .dock .graph-help-toggle {
+  width: var(--control-h);
+  height: var(--control-h);
+}
 
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .graph-help-toggle:not(:hover):not([aria-expanded="true"]) {
   background: transparent;
@@ -13997,6 +14003,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    height on a line of its own too (it wraps there on the Ask tab), and
    `stretch` beside them. */
 .entry-links > button.ghost.entry-links-more {
+  position: relative;
   align-self: stretch;
   min-height: calc(1.5rem + 2px);
   padding: 0 var(--space-3);
@@ -14248,7 +14255,10 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 }
 
 .chat-toolbar .chat-headline > :first-child {
-  flex: 0 1 auto;
+  /* The title gives up its width before the facts beside it do: a shrink
+     weight this far above the subline's own makes the title go first (down
+     to its floor) and the chips share what is left, with an ellipsis each. */
+  flex: 0 1000 auto;
   min-width: 4rem;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -14316,6 +14326,14 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 .entry-meta.note-meta > .note-meta-more {
   font-variant-numeric: tabular-nums;
   min-width: 24px;
+}
+/* A finger's "+N" and the "+ Tag" after it each overhang to the floor, and
+   at 0px apart the later one took the "+N"'s right 10px (iphone1011, 390):
+   the two boxes sit the floor's shortfall apart, gap and margins netted out. */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .entry-meta.note-meta > .note-meta-more:not([hidden]) ~ .chip.tag-add {
+    margin-inline-start: calc(var(--target-min) - 24px - var(--space-6) + var(--space-1));
+  }
 }
 
 /* The note's links and files, the row under the facts: the same quiet
@@ -16365,7 +16383,9 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   }
 }
 
-#nm-buddy.nm-buddy-dragging .name-mark * {
+/* And while the board under it pans or zooms (`nameMarkBuddyCanvasZoom`), so its idle loop does not restyle
+   each frame of the gesture. Two ids: the motion rules' :is() carries #nm-buddy and five more, and outranked one. */
+#nm-buddy#nm-buddy:is(.nm-buddy-dragging, .nm-buddy-canvas-moving) .name-mark * {
   animation-play-state: paused;
 }
 
@@ -17590,10 +17610,18 @@ input[type="file"]:active::file-selector-button {
    its buttons that less its 0.25rem padding each side, so the pill sits in
    it and shares the row's centre line. */
 @media (max-width: 819.98px) {
-  #tab-documents #doc-view-seg {
+  /* The capture strip's Live | Source | Read well (`#entry-view-seg`) is the
+     one control the folded strip holds before the Library bundle lands: its
+     buttons took the 44px floor inside the well's padding, so the well stood
+     52px and the strip 60, then 52 when the tools mounted (capturestrip.js at
+     390, 60 to 52). The same 44px well as the document dock's keeps the strip
+     one height throughout. */
+  #tab-documents #doc-view-seg,
+  #note-toolbar #entry-view-seg {
     height: 2.75rem;
   }
-  #tab-documents #doc-view-seg > button {
+  #tab-documents #doc-view-seg > button,
+  #note-toolbar #entry-view-seg > button {
     min-height: calc(2.75rem - 0.5rem);
   }
   /* The title field is the one control in the dock still at the desktop 32px
@@ -18409,6 +18437,12 @@ input[type="file"]:active::file-selector-button {
   /* The kind chips are one sideways row, as they already are below 820
      (07-whiteboard-misc.css): at 1024 thirteen of them wrapped to two rows,
      48px of the first screen spent on a filter. */
+  /* `margin-right: 0` has to beat the ring-room rule's `:is()`, which takes
+     the specificity of its `#tab-notes ...` argument (1,2,0): the doubled
+     class ties it and this comes later. */
+  #tab-library .library-filters.library-filters {
+    margin-right: 0;
+  }
   #tab-library .library-filters {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -19259,7 +19293,8 @@ header#top-bar[data-scrolled="1"],
 @media (max-width: 1099.98px) {
   .doc-dock .doc-actions button:has(> .toolbar-word),
   #doc-sidebar-list button:has(> .toolbar-word) {
-    width: var(--control-h);
+    /* The finger's floor under touch (iconfloor, 1024 touch: New measured 32x44). */
+    width: max(var(--control-h), var(--target-min));
     padding-inline: 0;
     justify-content: center;
   }

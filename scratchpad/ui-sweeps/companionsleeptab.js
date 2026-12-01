@@ -57,6 +57,9 @@ const { boot } = require('./lib.js');
       window[n] = function () { window.__entries += 1; return o.apply(this, arguments); };
     }
   });
+  //: A tab switch no longer sends it out and back (avatars.js `nameMarkBuddyAppear`, INBOX 1673): an entry
+  //: is a sentinel set before the switches, and any entry the switches cause must be the sleeping fade.
+  await page.evaluate(() => { nmb.enteredBy = 'none'; });
   await page.click('[data-tab="notes"]');
   await page.waitForTimeout(3800);
   await page.click('[data-tab="dashboard"]');
@@ -65,7 +68,10 @@ const { boot } = require('./lib.js');
   const frames = await page.evaluate(() => window.__frames);
   const awake = frames.filter((f) => f.shown && (!f.asleep || f.open > 0.2 || f.walking || f.startle));
   console.log(`tab switches: ${frames.length} frames, ${awake.length} shown awake, walking or startled; entry runs ${entries}`, awake[0] ? JSON.stringify(awake[0]) : '');
-  let bad = awake.length > 0 || entries > 0;
+  //: The sentinel set above: whatever an entry the switches caused wrote must be the sleeping fade, or nothing.
+  const how = await page.evaluate(() => nmb.enteredBy);
+  const quiet = (h) => h === 'none' || h === 'asleep';
+  let bad = awake.length > 0 || entries > 0 || !quiet(how);
   // The pokes.
   const got = [];
   for (let i = 0; i < 3; i += 1) {

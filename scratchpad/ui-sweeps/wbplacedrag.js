@@ -70,7 +70,8 @@ const check = (label, ok, detail) => {
       await page.mouse.move(origin.x + (dx * i) / 8, origin.y + (dy * i) / 8);
       if (peek && i === 4) {
         preview = await page.evaluate(() => {
-          const el = document.querySelector("#whiteboard-container canvas.wb-marquee");
+          //: A placing drag draws the kind's own ghost in the card layer (whiteboard-pointer.js wbBeginPlaceGhost); the canvas is the selection's.
+          const el = document.querySelector(".wb-place-ghost");
           return el ? { shown: true } : { shown: false };
         });
       }

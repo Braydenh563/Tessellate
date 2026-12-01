@@ -117,6 +117,21 @@ def test_it_can_always_be_called_back() -> None:
     assert '$("avatar-buddy-recall").addEventListener("click", () => nameMarkBuddyCallBack());' in SETTINGS
 
 
+def test_a_walk_stopped_by_its_menu_stops_inside_the_window() -> None:
+    """Opening the menu mid-walk stops the companion where it is drawn, held inside the window.
+
+    companionmenu.js in CI (#246): opened from the keyboard at 4,770 while a walk was under
+    way, the face stopped at x -271 (and 1462 at the right edge of a 1440 window), and the
+    menu opened 215px from it. The stop read the drawn box and used it unclamped.
+    """
+    assert "companionMenuStopWalk(buddy);" in _fn("nameMarkBuddyMenu")
+    stop = _fn("companionMenuStopWalk").split('nmb.anim.playState === "running"', 1)[1].split("nameMarkBuddyQueuePlace()", 1)[0]
+    assert "Math.max(0, Math.round(drawn.left))" in stop and "innerWidth - NMB_W" in stop
+    assert "Math.max(0, Math.round(drawn.top))" in stop and "innerHeight - NMB_H" in stop
+    assert "nameMarkBuddyRide(null, x, y)" in stop
+    assert "nameMarkBuddyRide(null, Math.round(drawn.left)" not in stop
+
+
 def test_its_menu_opens_at_it() -> None:
     menu = _fn("nameMarkBuddyMenu")
     assert 'face.getBoundingClientRect()' in menu and "menu.style.translate" in menu
@@ -359,8 +374,11 @@ def test_its_menu_opens_at_the_pointer_and_stops_a_move() -> None:
     # within 24px. A move under way stops where it is drawn; a right-click
     # or a long press opens the menu at the pointer, the keyboard beside it.
     menu = _fn("nameMarkBuddyMenu")
-    assert 'if (nmb.anim && nmb.anim.playState === "running") {' in menu
-    assert "nameMarkBuddyRide(null, Math.round(drawn.left), Math.round(drawn.top));" in menu
+    stop = _fn("companionMenuStopWalk")
+    assert "companionMenuStopWalk(buddy);" in menu
+    assert 'if (!(nmb.anim && nmb.anim.playState === "running")) return;' in stop
+    # Where it is drawn, held inside the window (the clamp is pinned below).
+    assert "Math.round(drawn.left)" in stop and "nameMarkBuddyRide(null, x, y);" in stop
     assert "at ? at[0] : box.left, at ? at[1] : box.top" in menu
     assert "const place = at ? inside : beside;" in menu
     build = _fn("nameMarkBuddyBuild")
@@ -2009,11 +2027,14 @@ def test_a_hold_menu_ignores_the_click_of_the_finger_lifting() -> None:
     one click off the menu, for a short while after the lift.
     """
     start = AV.index("hold = setTimeout(() => {")
-    block = AV[start : AV.index("}, 550);", start)]
-    assert 'document.addEventListener("click", eat, true)' in block
-    assert "nmb.menu?.contains(event.target)" in block
-    assert 'document.removeEventListener("click", eat, true)' in block
-    assert "event.stopPropagation()" in block
+    block = AV[start : AV.index("setTimeout(() => document.removeEventListener", start) + 120]
+    assert "held = true" in block
+    # The lift (pointerup after a hold) arms it. The merge with #224 kept that side's named handler for the same fix (one copy).
+    assert 'document.addEventListener("click", nmbSwallowMenuClick, { capture: true, once: true })' in block
+    assert 'document.removeEventListener("click", nmbSwallowMenuClick, true)' in block
+    swallow = AV[AV.index("function nmbSwallowMenuClick(event)") :][:400]
+    assert "nmb.menu?.contains(event.target)" in swallow
+    assert "event.stopPropagation()" in swallow
 
 
 def test_a_long_note_read_along_counts_a_truncated_preview_as_long() -> None:
@@ -2026,5 +2047,6 @@ def test_a_long_note_read_along_counts_a_truncated_preview_as_long() -> None:
     the whole note is loaded. The flag now counts.
     """
     block = AV[AV.index("function nameMarkBuddyNoteOpened(id)") : AV.index("function nameMarkBuddyNoteOpen(id)")]
-    assert 'entry.content_truncated || String(entry.content || "").length > 1200' in block
+    # The flag now reads the server's word count (the #224 merge kept that form, one copy).
+    assert 'entry.content_truncated ? (entry.word_count || 0) * 6' in block
     assert 'nameMarkBuddyReact("read", row)' in block

@@ -48,7 +48,7 @@ jobs:
       tag: ${{ steps.resolve.outputs.tag }}
       version: ${{ steps.resolve.outputs.version }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
@@ -89,12 +89,13 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
       - name: Extract changelog entry for this version
         id: changelog
+        # Through env, never spliced into the script (template injection).
         env:
           VERSION: ${{ needs.resolve-version.outputs.version }}
         run: |
@@ -148,11 +149,11 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
 
@@ -235,17 +236,19 @@ jobs:
       # (WIX7015, https://wixtoolset.org/osmf/), which stopped this release
       # cold and, worse, took the .exe upload down with it below, since a
       # failed step ends the job before "Upload installers" ever runs. The
-      # owner: comment the MSI out so the .exe still ships. `if: false` on
-      # both WiX steps rather than deleting them, since the fix is either
+      # owner: comment the MSI out so the .exe still ships. Both WiX steps
+      # run only when the repository variable TESSELLATE_MSI is `on` (unset:
+      # off; a constant `if: false` fails actionlint), rather than deleting
+      # them, since the fix is either
       # accepting the EULA (a decision, not a workaround) or pinning an
       # older WiX release that predates it, and the commands are exactly
       # what a future session needs to re-enable one of those.
       - name: Install WiX
-        if: false
+        if: vars.TESSELLATE_MSI == 'on'
         run: dotnet tool install --global wix
 
       - name: Build the .msi installer (WiX)
-        if: false
+        if: vars.TESSELLATE_MSI == 'on'
         shell: pwsh
         env:
           TESSELLATE_VERSION: ${{ needs.resolve-version.outputs.version }}
@@ -276,11 +279,11 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
 

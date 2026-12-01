@@ -1,5 +1,5 @@
 """Source text: the race is between script loads in a browser; it is driven by
-scratchpad/ui-sweeps/note-edit-rerender.js on a cold server, so this pins the code that closes it.
+scratchpad/ui-sweeps/noteeditrerender.js on a cold server, so this pins the code that closes it.
 
 The edit form's gutter mount waits for the whole Library bundle (#224).
 

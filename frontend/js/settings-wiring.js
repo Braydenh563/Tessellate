@@ -234,7 +234,13 @@ $("lock-btn").addEventListener("click", lockNow);
 const lockStash = [];
 let lockReturn;
 const lockSeen = { shown: !$("lock-overlay").classList.contains("hidden") };
+//: `notebook-locked` on the body while the lock screen (not the password prompt over
+//: an open app) is up: the toast box hides under it (01-forms-settings.css). A class,
+//: not a `body:has()` rule, which restyles the page on every change (test_css_body_has).
+lockSeen.quiet = () => document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt");
+lockSeen.quiet();
 new MutationObserver(() => {
+  lockSeen.quiet();
   if (lockSeen.shown === !$("lock-overlay").classList.contains("hidden")) return;
   lockSeen.shown = !lockSeen.shown;
   if (!lockSeen.shown) {
@@ -254,7 +260,7 @@ new MutationObserver(() => {
     // Focus goes to the field here, after closing a dialog hands it back to its opener.
     $("lock-password").focus();
   }
-}).observe($("lock-overlay"), { attributes: true, attributeFilter: ["class"] });
+}).observe($("lock-overlay"), { attributes: true, attributeFilter: ["class", "data-mode"] });
 
 // **Locking has to reach every open tab, not just the one you clicked in.**
 //

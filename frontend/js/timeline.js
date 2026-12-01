@@ -1190,6 +1190,9 @@ async function openDayPage(key) {
     ? await apiJson(`/entries/daily/${key}`, { silent: true }).catch(() => null)
     : null;
   if (note?.id) {
+    //: The dot comes from the server and the list from this page's last read: a note written since (on another device, or by the
+    //: API) is not in it, and `flashEntry` would say "No such note." of a note that is there.
+    if (!allEntries.some((entry) => entry.id === note.id)) await refreshEntries([note.id]);
     flashEntry(note.id);
     return;
   }

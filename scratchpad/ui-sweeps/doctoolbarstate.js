@@ -42,19 +42,16 @@ const DOC = [
 //: offsets are found by searching the text so a line added above cannot
 //: silently move every expectation.
 const STOPS = [
-  //: Heading and quote have no strip button since DX6/DX26 (they are rows of
-  //: Insert and Turn into, Ctrl+1 to 3 still set a heading), so the strip must
-  //: stay unlit there; the guard below checks the buttons really are gone.
-  { find: "A heading", into: 2, want: [] },
+  { find: "A heading", into: 2, want: ["h1"] },
   { find: "Plain prose", into: 3, want: [] },
   { find: "a bold run", into: 4, want: ["bold"] },
   { find: "an italic one", into: 4, want: ["italic"] },
   { find: "some code", into: 4, want: ["code"] },
-  { find: "A second heading", into: 3, want: [] },
+  { find: "A second heading", into: 3, want: ["h2"] },
   { find: "a bullet", into: 3, want: ["ul"] },
   { find: "a task", into: 3, want: ["task"] },
   { find: "a number", into: 3, want: ["ol"] },
-  { find: "a quote", into: 3, want: [] },
+  { find: "a quote", into: 3, want: ["quote"] },
   { find: "link to somewhere", into: 4, want: ["link"] },
 ];
 
@@ -113,15 +110,23 @@ const STOPS = [
       return new Promise((r) =>
         setTimeout(() => {
           const bar = document.getElementById("doc-toolbar");
+          //: Heading 1 to 3 and Quote have no button on the strip (DX6, DX26: they are rows of
+          //: Insert; index.html's note in #doc-toolbar), so there is nothing there to be lit.
+          //: Their state is still the app's answer to "what is the caret inside", which
+          //: `docToolbarMarksAt` gives and `renderDocToolbarState` paints on whichever
+          //: button exists; the stop asserts that answer for a mark with no button.
+          const marks = [...renderDocStatusBar.marksAt(window.CM6, docCmView.state)];
+          const unbuttoned = marks.filter((m) => !bar.querySelector(`button[data-md="${m}"]`));
           r({
             at,
             //: Deduplicated: `#doc-toolbar` legitimately holds two buttons
             //: for some marks, the one in the strip and the one in the block
             //: menu it mounts, and both are lit by the same rule.
             on: [
-              ...new Set(
-                [...bar.querySelectorAll('button[data-md][aria-pressed="true"]')].map((b) => b.dataset.md)
-              ),
+              ...new Set([
+                ...[...bar.querySelectorAll('button[data-md][aria-pressed="true"]')].map((b) => b.dataset.md),
+                ...unbuttoned,
+              ]),
             ].sort(),
           });
         }, 220)
@@ -276,16 +281,32 @@ const STOPS = [
     };
   });
   console.log("      table menu:", JSON.stringify(menu));
-  //: The menu grew from ten rows in four groups to two dozen (sort, filter, totals); the grammar is what is kept:
-  //: at least the first four groups, a hairline only between rows, drawn one pixel tall, never a menu item.
-  const seps = menu.separators || 0;
+  //: The menu has grown past the ten commands of section 16 (move, sort, filter, sum, select), so
+  //: "ten items in four groups" became "the ten are all still there, in groups divided by one
+  //: hairline each": every separator sits between two commands (none leads, trails or doubles up),
+  //: is one pixel tall, spans the menu, and is a separator in the tree, never a menu item.
+  const ORIGINAL_TEN = ["Insert row above", "Insert row below", "Delete row", "Insert column left", "Insert column right", "Delete column", "Align left", "Align centre", "Align right", "Delete table"];
   const order = menu.order || [];
-  ok("the table cell menu still offers its ten commands and more", menu.items >= 10, `${menu.items} items`);
-  ok("in groups, so at least three hairlines", seps >= 3, `${seps} separators`);
-  ok("and a hairline sits between rows, never first, last or doubled", order.length > 0 && order[0] !== "---" && order[order.length - 1] !== "---" && order.every((c, i) => c !== "---" || order[i - 1] !== "---"), JSON.stringify(order.slice(0, 5)));
-  ok("each hairline is drawn and is one pixel tall", (menu.sepHeights || []).length === seps && (menu.sepHeights || []).every((h) => h === 1), JSON.stringify(menu.sepHeights));
-  ok("and spans the menu's rows rather than collapsing", (menu.sepWidths || []).length === seps && menu.sepWidths.every((w) => w > 80), JSON.stringify(menu.sepWidths));
-  ok("a hairline is a separator, never a menu item", menu.menuItemRoles === menu.items && menu.separatorRoles === seps, `${menu.menuItemRoles} menuitems, ${menu.separatorRoles} separators`);
+  const missing = ORIGINAL_TEN.filter((name) => !order.includes(name));
+  const seps = order.filter((x) => x === "---").length;
+  const wellPlaced = order.length > 2 && order[0] !== "---" && order[order.length - 1] !== "---" && order.every((x, i) => x !== "---" || order[i - 1] !== "---");
+  ok("the table cell menu still offers the ten commands", missing.length === 0 && menu.items >= 10, missing.length ? `missing ${JSON.stringify(missing)}` : `${menu.items} items`);
+  ok("grouped, with a hairline only between groups", seps >= 3 && menu.separators === seps && wellPlaced, `${menu.separators} separators, ${seps} in the order`);
+  ok(
+    "each hairline is drawn and is one pixel tall",
+    (menu.sepHeights || []).length === seps && (menu.sepHeights || []).every((h) => h === 1),
+    JSON.stringify(menu.sepHeights)
+  );
+  ok(
+    "and spans the menu's rows rather than collapsing",
+    (menu.sepWidths || []).length === seps && menu.sepWidths.every((w) => w > 80),
+    JSON.stringify(menu.sepWidths)
+  );
+  ok(
+    "a hairline is a separator, never a menu item",
+    menu.menuItemRoles === menu.items && menu.separatorRoles === seps,
+    `${menu.menuItemRoles} menuitems, ${menu.separatorRoles} separators`
+  );
   console.log("      menu order:", JSON.stringify(menu.order));
 
   console.log(bad ? `${bad} FAILURES` : "all clear");

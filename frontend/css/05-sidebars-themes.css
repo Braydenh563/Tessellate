@@ -3975,12 +3975,22 @@ button.is-on {
    strip (`--notes-sticky-top`, the strip's measured height), a layer below
    it, bare at rest and on the opaque ground once notes pass under it, the
    sticky-bar rule (DESIGN.md: never a tint alone). Not on a phone: there the
-   dock wraps to 114px and, with the strip, would hold 234 of 844px. */
-@media (min-width: 600px) {
+   dock wraps to 114px and, with the strip, would hold 234 of 844px. Nor on
+   a short window: at 640x400 (a 1280x800 window at 200 %) it wrapped to
+   108px under the strip and left the list 27px, so a Tab into the capture
+   card scrolled it in under the dock (zoom.js, WCAG 2.4.11). */
+@media (min-width: 600px) and (min-height: 480px) {
   #tab-notes .dock[data-dock-name="notes"] {
     position: sticky;
     top: var(--notes-sticky-top);
     z-index: calc(var(--layer-raised) + 1);
+  }
+  /* While a selection bar is up it takes the dock's band: both were sticky at
+     the strip's height, so the bar sat over the dock (rects 106 to 152 and
+     106 to 156, selstick.js, L-world-class-401). The bar carries Select all and
+     Done itself; the dock is back in flow the moment the selection ends. */
+  #tab-notes #browse:has(> #batch-bar:not(.hidden)) > .dock[data-dock-name="notes"] {
+    position: static;
   }
   #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"] {
     background: var(--modal-bg-opaque);
@@ -4227,9 +4237,9 @@ textarea.autogrow {
 html[data-chrome="native"] #top-bar #brand-logo {
   display: none;
 }
-/* The bar's icon buttons are squares of the bar's one height. */
+/* The bar's icon buttons are squares of the bar's one height, or of the touch floor where that is taller: a finger at 1024 (an iPad) left them 36 wide by 44 tall (iconfloor.js). */
 #top-bar :is(.header-cluster, .notif-wrap) > button.icon-only {
-  width: var(--header-control-h);
+  width: max(var(--header-control-h), var(--target-min));
   min-width: max(var(--header-control-h), var(--target-min));
 }
 /* --- assistant message layout ------------------------------------------------

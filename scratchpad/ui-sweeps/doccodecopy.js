@@ -87,7 +87,9 @@ const DOC = [
     JSON.stringify(read.langs) === JSON.stringify(["python", "code"]),
     JSON.stringify(read.langs)
   );
-  ok("with a Wrap, a Copy and a Save on each", read.copies === 6, `${read.copies} buttons`);
+  //: Each bar also carries the wrap toggle (markdown.js `wrapToggle`; DESIGN.md, the card head:
+  //: "Wrapping is an icon toggle in the shell, beside Copy"), so three buttons a block.
+  ok("with a Copy and a Save on each", read.copies === 6 && read.icons.filter((c) => c === "ph-copy").length === 2 && read.icons.filter((c) => c === "ph-download-simple").length === 2, `${read.copies} buttons`);
   //: The fault this probe actually found. A label that is nothing but words
   //: leaves no `i.ph` behind, so counting the icons is the measurement.
   ok(
@@ -102,7 +104,7 @@ const DOC = [
   );
 
   //: Live view: the language in the corner, by the decision recorded in the
-  //: theme (a `.cm-md-fence-label` widget) and in DOCUMENTS_PLAN
+  //: theme (`.cm-md-fence-open[data-lang]::after`) and in DOCUMENTS_PLAN
   //: section 15. The assertion is that the label is there, not that a button
   //: is: a control inside a contenteditable is a caret trap, and this row is
   //: half a line tall on purpose.
@@ -114,7 +116,9 @@ const DOC = [
         const quiet = opens.filter((n) => n.classList.contains("cm-md-fence-quiet"));
         r({
           opens: opens.length,
-          langs: opens.map((n) => { const b = n.querySelector(".cm-md-fence-label"); return b ? b.textContent : null; }),
+          //: The label is a widget button now (`DocFenceLabelWidget`, documents-cm.js), no longer a
+          //: `data-lang` on the line; its text is the language, or "Language" when there is none.
+          langs: opens.map((n) => (n.querySelector(".cm-md-fence-label") || {}).textContent || null),
           quiet: quiet.length,
           quietHeight: quiet[0] ? Math.round(quiet[0].getBoundingClientRect().height) : null,
           rowHeight: opens[0]

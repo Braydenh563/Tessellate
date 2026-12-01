@@ -517,10 +517,11 @@ function wbRenderLibrary() {
   if (words.length) {
     //: A name that starts with the words first, then a name that holds
     //: them, then a tag: "decision" finds Decision before the diamond whose
-    //: tag says decision.
+    //: tag says decision. The whole name ahead of a longer one: "Decision
+    //: tree" (a draw.io template, listed first) took Enter from Decision.
     const rank = (e) => {
       const name = e.name.toLowerCase();
-      return name.startsWith(query) ? 0 : words.every((w) => name.includes(w)) ? 1 : 2;
+      return name === query ? 0 : name.startsWith(query) ? 1 : words.every((w) => name.includes(w)) ? 2 : 3;
     };
     let found = all.filter(matches).sort((a, b) => rank(a) - rank(b));
     if (!map && wbLibState.libIcons && !wbLibState.isOff("icons")) {

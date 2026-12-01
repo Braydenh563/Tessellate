@@ -21,6 +21,12 @@ const PHONE = process.env.PHONE === '1';
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e).slice(0, 140)));
   await page.waitForTimeout(2500);
+  // The card's preview is now a thumbnail picture (`img.board-embed-picture`, from /media/board-thumb),
+  // not an inline svg: drawn means the picture has loaded, or an svg is there.
+  await page.evaluate(() => {
+    window.previewDrawn = (el) => Boolean(el.querySelector('svg, img.board-minimap'))
+      || [...el.querySelectorAll('img.board-embed-picture')].some((i) => i.complete && i.naturalWidth > 0);
+  });
 
   // Unique names per run: this sweep runs against whatever notebook the gate
   // has (its own earlier runs included), and two boards called "House jobs"
@@ -64,7 +70,7 @@ const PHONE = process.env.PHONE === '1';
   // "loading" (a sweep measuring the load, not the app).
   await page.waitForFunction((id) => {
     const cards = [...document.querySelectorAll(`#entry-list li[data-id="${id}"] .board-embed`)];
-    return cards.length > 0 && cards.every((c) => c.querySelector('svg, img.board-minimap') || c.classList.contains('board-embed-gone'));
+    return cards.length > 0 && cards.every((c) => previewDrawn(c) || c.classList.contains('board-embed-gone'));
   }, ids.note, { timeout: 20000 }).catch(() => {});
 
   const card = await page.evaluate((id) => {
@@ -76,7 +82,7 @@ const PHONE = process.env.PHONE === '1';
         text: el.textContent.trim().slice(0, 80),
         h: Math.round(r.height),
         w: Math.round(r.width),
-        svg: !!el.querySelector('svg, img.board-minimap'),
+        svg: previewDrawn(el),
         gone: el.classList.contains('board-embed-gone'),
         ref: el.dataset.boardRef || '',
       };
@@ -98,7 +104,9 @@ const PHONE = process.env.PHONE === '1';
   let opened = null;
   if (card && card.objects.length) {
     await page.click(`#entry-list li[data-id="${ids.note}"] .board-embed:not(.board-embed-gone)`);
-    await page.waitForTimeout(1800);
+    //: Until the board is the open one: the boards bundle is fetched on this press, and how long that takes
+    //: is the machine's (a fixed 1.8 s left `opened` null on a fresh data dir).
+    await page.waitForFunction(() => window.currentBoardId != null, null, { timeout: 20000 }).catch(() => {});
     opened = await page.evaluate(() => window.currentBoardId ?? null);
     console.log('opened', opened, 'wanted', ids.board);
     await page.evaluate(() => switchTab('notes'));
@@ -131,7 +139,7 @@ const PHONE = process.env.PHONE === '1';
       // Visible ones only: the page carries a dozen `.modal-overlay`
       // elements in its markup, all `.hidden` until something opens them.
       dialog: [...document.querySelectorAll('.modal-overlay')].some((o) => o.offsetParent),
-      // Every toast, not the first: a stack opens with its "+1 more" summary row.
+      //: Every toast: a stack leads with its "+1 more" group, so the first is not always the newest.
       toast: [...document.querySelectorAll('#toast, .toast')].map((t) => t.textContent.trim()).join(' | ').slice(0, 240),
     }));
     console.log('deadLink', JSON.stringify(deadLink));
@@ -277,7 +285,7 @@ const PHONE = process.env.PHONE === '1';
       const el = document.querySelector('#doc-preview .board-embed');
       if (!el) return null;
       const r = el.getBoundingClientRect();
-      return { h: Math.round(r.height), svg: !!el.querySelector('svg, img.board-minimap'), gone: el.classList.contains('board-embed-gone') };
+      return { h: Math.round(r.height), svg: previewDrawn(el), gone: el.classList.contains('board-embed-gone') };
     });
     console.log('inDocument', JSON.stringify(drawn));
     if (!drawn) findingsDoc.push('the board object did not render in a document');
@@ -298,7 +306,7 @@ const PHONE = process.env.PHONE === '1';
     const room = body.getBoundingClientRect();
     const e = embed && embed.getBoundingClientRect();
     return {
-      embed: e && { w: Math.round(e.width), h: Math.round(e.height), svg: !!embed.querySelector('svg, img.board-minimap'), fits: e.left >= room.left - 1 && e.right <= room.right + 1 },
+      embed: e && { w: Math.round(e.width), h: Math.round(e.height), svg: previewDrawn(embed), fits: e.left >= room.left - 1 && e.right <= room.right + 1 },
       docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       bodyW: Math.round(room.width),
     };

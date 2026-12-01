@@ -38,6 +38,12 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.database import ChunkVector
 
+
+def vector_from_blob(blob):  # noqa: ANN001, ANN201  # lazy: ai.embeddings imports this module
+    from tessellate.ai.embeddings import vector_from_blob as parse
+
+    return parse(blob)
+
 if TYPE_CHECKING:
     import numpy as np
 
@@ -365,7 +371,9 @@ def paragraphs_of(session: Session, entry_id: int, backend_id: str) -> list[tupl
     ).all()
     out = []
     for ordinal, start, end, blob in rows:
-        vector = np.frombuffer(blob, dtype="float32")
+        vector = vector_from_blob(blob)
+        if vector is None:  # malformed: skipped, as `search/engine.py` skips a note's
+            continue
         norm = float(np.linalg.norm(vector))
         out.append((int(ordinal), int(start), int(end), vector / norm if norm else vector))
     return out
@@ -415,8 +423,8 @@ def meaning_scorer(session: Session, embeddings):  # noqa: ANN001, ANN201
             )
             whole = None
             if note is not None:
-                whole = np.frombuffer(note, dtype="float32")
-                norm = float(np.linalg.norm(whole))
+                whole = vector_from_blob(note)
+                norm = float(np.linalg.norm(whole)) if whole is not None else 0.0
                 whole = whole / norm if norm else None
             cache[note_id] = (paragraphs_of(session, note_id, backend) if whole is not None else [], whole)
         return cache[note_id]

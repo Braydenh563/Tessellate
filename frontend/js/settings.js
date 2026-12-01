@@ -206,13 +206,24 @@ function showSettingsSection(name) {
   if (name === "personas") renderPersonas(read).catch(() => {});
   if (name === "skills") renderSkillSettings();
   if (name === "templates") renderTemplateSettings();
-  if (name === "tools") renderToolSettings();
+  if (name === "tools") {
+    renderToolSettings();
+    //: `#pref-mcp-writes` is in this section but was only filled by
+    //: `renderAutonomousSettings` (Web search, Background tasks): opened
+    //: straight onto Tools it read off over a saved on, as Models did above.
+    setPreference.read()
+      .then((prefs) => {
+        prefsCache = prefs;
+        $("pref-mcp-writes").checked = Boolean(prefs.mcp_writes_enabled);
+      })
+      .catch(() => {});
+  }
   if (name === "memory") renderMemorySettings().catch(() => {});
   //: The Learned section lives in settings-controls.js (lazy, 2026-11-02, eager gzip headroom).
   if (name === "learned") ensureModule("settingsControls").then(() => renderLearned()).catch(() => {});
   if (name === "tasks") {
     renderAutonomousReview().catch(() => {});
-    apiJson("/preferences")
+    setPreference.read()
       .then((prefs) => {
         prefsCache = prefs;
         renderAutonomousSettings();
@@ -358,9 +369,8 @@ async function openSettingsModal(section = "models", scrollToId = null) {
   const aboutHealth = await apiJson("/health").catch(() => null);
   //: Where it is served from, read from the page itself so it is the address in use (the owner, 2026-11-07).
   const served = `Running at ${location.host}${location.port ? "" : " (the default port)"}.`;
-  const aboutBuild = aboutHealth?.source_commit ? ` Build ${aboutHealth.source_commit.slice(0, 7)}.` : "";
-  const aboutWrite = aboutHealth?.data_dir_writable === false ? " The notebook folder cannot be written to." : "";
-  $("about-version").textContent = `${aboutHealth?.version ? `Version ${aboutHealth.version}.` : "Version not available right now."}${aboutBuild} ${served}${aboutWrite}`;
+  $("about-version").textContent = `${aboutHealth?.version ? `Version ${aboutHealth.version}.` : "Version not available right now."} ${served}`;
+  $("about-build").textContent = aboutHealth?.started_at ? openSettingsModal.buildLine(aboutHealth) : "";
   //: The line waits for the companion's file (`afterCharacters`), not a `typeof` that skipped it.
   afterCharacters(() => {
     const { mode, reason } = nameMarkBuddyMotion();
@@ -486,6 +496,15 @@ async function openSettingsModal(section = "models", scrollToId = null) {
     });
   }
 }
+
+//: The running build (L-general-6): which commit, since when, and whether the notebook folder takes writes.
+//: On `openSettingsModal`, not a top-level name: the shared scope only shrinks (test_global_scope_ratchet).
+openSettingsModal.buildLine = (h) => {
+  const commit = h.source_commit ? `Build ${h.source_commit.slice(0, 10)}` : "Build not stamped";
+  const since = whenText(h.started_at);
+  const folder = h.data_dir_writable ? "the notebook folder takes writes" : "the notebook folder is read-only, so nothing new can be saved";
+  return `${commit}, running since ${since}, notebook ${h.data_dir_id}; ${folder}.`;
+};
 
 // CHANGELOG.md, rendered in Settings, About (§36E). Loaded once per session
 // and only when the settings panel is opened, it is several thousand words
@@ -4032,16 +4051,26 @@ function renderJobOverview() {
   }
 }
 
-// A beat after a button inside a block with a line is pressed, and again once
-// the job has had time to finish: the line then shows "Running…" and keeps
-// itself fresh, or shows the ending of something quick.
+// After a button inside a block with a line is pressed, the line is asked
+// again until it changes: it then shows "Running…" and keeps itself fresh, or
+// shows the ending of something quick. **Until it changes, not twice**: a job
+// can wait its turn on the pool's lane (measured 2026-11-29: a rebuild queued
+// 9 s behind the start-up work, then ran in 9 ms), and the fixed 0.5 s and 3 s
+// looks both read "not run yet", so the line never showed the run.
 document.addEventListener("click", (event) => {
+  const JOB_LINE_WATCH_MS = 30000;
   const button = event.target.closest && event.target.closest("button");
   if (!button) return;
   for (let node = button.parentElement; node && node !== document.body; node = node.parentElement) {
-    if (node.querySelector("[data-job-line]")) {
-      setTimeout(refreshJobRuns, 500);
-      setTimeout(refreshJobRuns, 3000);
+    const line = node.querySelector("[data-job-line]");
+    if (line) {
+      const before = line.textContent;
+      const until = Date.now() + JOB_LINE_WATCH_MS;
+      const look = async () => {
+        await refreshJobRuns();
+        if (line.isConnected && line.textContent === before && Date.now() < until) setTimeout(look, 1500);
+      };
+      setTimeout(look, 500);
       return;
     }
   }

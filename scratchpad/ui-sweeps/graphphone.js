@@ -14,6 +14,7 @@
 //   BASE=http://127.0.0.1:8971 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //     NODE_PATH=/opt/node22/lib/node_modules node scratchpad/ui-sweeps/graphphone.js
 const { chromium } = require('playwright');
+const { quietFirstRun } = require('./lib.js');
 const PW = 'testpassword123';
 const BASE = process.env.BASE || 'http://127.0.0.1:8781';
 const WIDTH = Number(process.env.WIDTH || 390);
@@ -44,6 +45,7 @@ async function touch(cdp, type, points) {
       localStorage.setItem('tourDone', '1');
     } catch (e) {}
   });
+  await quietFirstRun(ctx);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 160)));
@@ -207,6 +209,8 @@ async function touch(cdp, type, points) {
   // --- 2. lasso: hold on empty map, then drag -------------------------------
   if (points.empty) {
     await page.evaluate(() => {
+      // gcSelectionChanged is private to graph-canvas.js's closure; an empty selection
+      // is what it would draw: the dock hidden, the count at zero.
       gcTab.selected.clear();
       renderGraphCanvas.sweep.selectionChanged(gcTab);
     });
@@ -256,6 +260,8 @@ async function touch(cdp, type, points) {
     check(lassoed.selected > 0, `the lasso caught ${lassoed.selected} notes`);
     check(lassoed.dock, 'the selection dock stayed hidden after a lasso');
     await page.evaluate(() => {
+      // gcSelectionChanged is private to graph-canvas.js's closure; an empty selection
+      // is what it would draw: the dock hidden, the count at zero.
       gcTab.selected.clear();
       renderGraphCanvas.sweep.selectionChanged(gcTab);
     });

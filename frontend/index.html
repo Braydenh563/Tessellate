@@ -833,6 +833,7 @@
           in different words still comes back. Each result says which of the
           two found it.
         </p>
+        <p>To run a command or go to a place, the command palette (Ctrl+K) is quicker.</p>
         <p>
           Narrow it with operators, alone or together:
         </p>
@@ -7251,7 +7252,7 @@ Link to another note with [[its first few words]]."></textarea>
             <div class="wb-menu-col">
             <div class="wb-menu-section" role="group" aria-label="Panels">
               <div class="wb-menu-row" id="wb-workspaces" title="Save which panels are open and switch between saved layouts"><span><i class="ph ph-layout ph-lead" aria-hidden="true"></i>Workspaces</span></div>
-              <button type="button" class="wb-menu-item" data-wb-cmd="format-panel"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span>Format panel</span><kbd>Ctrl+Shift+P</kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="format-panel" data-wb-surface="board"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span>Format panel</span><kbd>Ctrl+Shift+P</kbd></button>
               <label class="wb-menu-row wb-snap-label" title="Show the context bar above the selection, and above the rail while a drawing tool is held"><span><i class="ph ph-selection-plus ph-lead" aria-hidden="true"></i>Context bar</span><input type="checkbox" id="wb-panel-props" checked></label>
               <label class="wb-menu-row wb-snap-label" title="The board overview (Shift+N)"><span><i class="ph ph-map-trifold ph-lead" aria-hidden="true"></i>Overview</span><input type="checkbox" id="wb-panel-overview"></label>
               <label class="wb-menu-row wb-snap-label" title="The sidebar: the library, notes and layers"><span><i class="ph ph-sidebar-simple ph-lead" aria-hidden="true"></i>Sidebar</span><input type="checkbox" id="wb-panel-library"></label>
@@ -7293,8 +7294,8 @@ Link to another note with [[its first few words]]."></textarea>
               <label class="wb-menu-row wb-snap-label" title="Snap items to the grid while dragging"><span><i class="ph ph-magnet ph-lead" aria-hidden="true"></i>Snap to grid</span><input type="checkbox" id="wb-snap-toggle"></label>
               <label class="wb-menu-row wb-snap-label" title="Show a ruler along the top and down the left, in this board's unit (Format, Board)"><span><i class="ph ph-ruler ph-lead" aria-hidden="true"></i>Rulers</span><input type="checkbox" id="wb-view-rulers"></label>
               <label class="wb-menu-row wb-snap-label" title="Show a small bar with the zoom, the tool in hand and how much is selected"><span><i class="ph ph-info ph-lead" aria-hidden="true"></i>Status bar</span><input type="checkbox" id="wb-view-status"></label>
-              <label class="wb-menu-row wb-snap-label" title="Show the four arrows round a selected shape that copy it and join the copy"><span><i class="ph ph-arrows-out-cardinal ph-lead" aria-hidden="true"></i>Connection arrows</span><input type="checkbox" id="wb-view-grips" checked></label>
-              <label class="wb-menu-row wb-snap-label" title="Show the dots where a line can join a shape while you draw one; joining still snaps to them when hidden"><span><i class="ph ph-crosshair-simple ph-lead" aria-hidden="true"></i>Connection points</span><input type="checkbox" id="wb-view-ports" checked></label>
+              <label class="wb-menu-row wb-snap-label" data-wb-surface="board" title="Show the four arrows round a selected shape that copy it and join the copy"><span><i class="ph ph-arrows-out-cardinal ph-lead" aria-hidden="true"></i>Connection arrows</span><input type="checkbox" id="wb-view-grips" checked></label>
+              <label class="wb-menu-row wb-snap-label" data-wb-surface="board" title="Show the dots where a line can join a shape while you draw one; joining still snaps to them when hidden"><span><i class="ph ph-crosshair-simple ph-lead" aria-hidden="true"></i>Connection points</span><input type="checkbox" id="wb-view-ports" checked></label>
               <label class="wb-menu-row wb-snap-label" data-wb-surface="board" title="Draw the bottom corner of this board's sticky notes folded over; a note's Format panel can differ"><span><i class="ph ph-note ph-lead" aria-hidden="true"></i>Folded sticky corners</span><input type="checkbox" id="wb-sticky-fold" checked></label>
               <label class="wb-menu-row wb-snap-label" data-wb-surface="board" title="Draw this board's shapes and lines rough, as by hand; a shape's Format panel can differ"><span><i class="ph ph-scribble-loop ph-lead" aria-hidden="true"></i>Hand-drawn look</span><input type="checkbox" id="wb-rough-toggle"></label>
             </div>
@@ -11783,7 +11784,8 @@ Link to another note with [[its first few words]]."></textarea>
             <textarea id="template-body" rows="4" maxlength="2000" aria-label="Template text"
               placeholder="Book: &#10;Author: &#10;Started: &#10;Thoughts:"></textarea>
             <p class="muted">
-              <code>{{date}}</code> and <code>{{time}}</code> fill in now, <code>{{clipboard}}</code>
+              <code>{{date}}</code>, <code>{{weekday}}</code> and <code>{{time}}</code> fill in now,
+              <code>{{space}}</code> the space it lands in, <code>{{clipboard}}</code>
               what you copied, <code>{{cursor}}</code> where typing starts.
             </p>
             <div class="row">
@@ -12849,17 +12851,33 @@ Link to another note with [[its first few words]]."></textarea>
                 </select>
               </div>
               <!-- Whether it keeps moving when nothing is happening (the owner, decision 55; atlas-life.js,
-                   `atlasTailCalm.rest`): two seconds from the last input the drawn loops stop, always, never, or on battery. -->
+                   `atlasTailCalm.rest`): two seconds from the last input the drawn loops stop. Still by default
+                   (L-general-47: alive, Atlas cost +340 to +563 ms/s of main thread); on battery, or never, by choice. -->
               <div class="setting-row" id="avatar-buddy-rest-row">
                 <div class="setting-label">
-                  <span>Motion at rest</span>
+                  <span class="setting-hint-row">
+                    <span>Motion at rest</span>
+                    <button type="button" class="icon-only ghost small graph-help-toggle"
+                      data-help-for="avatar-buddy-rest-help" aria-controls="avatar-buddy-rest-help"
+                      aria-expanded="false" title="About motion at rest" aria-label="About motion at rest">
+                      <i class="ph ph-question" aria-hidden="true"></i>
+                    </button>
+                  </span>
                   <small class="muted">Whether it keeps breathing, swaying and glancing when you are not doing anything.</small>
                 </div>
                 <select id="avatar-buddy-rest" class="small-select setting-control" aria-label="Motion at rest">
+                  <option value="still">Still when idle (default)</option>
                   <option value="mains">Alive on mains power only</option>
                   <option value="always">Always alive</option>
-                  <option value="still">Still when idle (default)</option>
                 </select>
+              </div>
+              <div class="help-body hidden" id="avatar-buddy-rest-help" role="dialog" aria-label="About motion at rest">
+                <p>
+                  Two seconds after your last move the companion goes still to save power, and your next move
+                  wakes it. Still when idle is the default. Alive on mains power only keeps it breathing and
+                  swaying while the computer is plugged in (or has no battery) and stills it the moment you
+                  unplug. Always alive never stills it, which costs the most.
+                </p>
               </div>
               <!-- How it comes in on a new page (INBOX 1463): a short fade or
                    a few steps by default; the glide, walk on, tumble, fall
@@ -14288,7 +14306,7 @@ Link to another note with [[its first few words]]."></textarea>
               <div class="row settings-row-spaced">
                 <label for="export-backup-password" class="muted">Seal the full backup with a password</label>
                 <input id="export-backup-password" type="password" autocomplete="new-password" maxlength="200"
-                  placeholder="Optional, 8 or more characters" aria-label="Password to seal the full backup with">
+                  placeholder="Optional, 8+ characters" aria-label="Password to seal the full backup with">
               </div>
               <!-- Desktop only (shown/hidden by desktopShell() in JS): a graph
                    PNG, a chat export, and the like all land in data_dir/exports
@@ -15765,6 +15783,7 @@ Link to another note with [[its first few words]]."></textarea>
               </p>
               <p class="muted">Tessellate for short. Formerly MemoryMap AI.</p>
               <p class="muted" id="about-version"></p>
+              <p class="muted" id="about-build"></p>
               <p class="muted">Free software, licensed under the GNU Affero General Public License v3.
                 <a id="about-github" href="https://github.com/Braydenh563/Tessellate" target="_blank" rel="noopener">Source and releases on GitHub</a>.</p>              <!-- How much the companion moves and why (`nameMarkBuddyMotion`):
                    checkable here when it seems not to move. -->
@@ -16281,6 +16300,7 @@ Link to another note with [[its first few words]]."></textarea>
     </div>
     <div class="help-body hidden" id="palette-help" role="dialog" aria-label="About these commands">
       <p>Type to find a command, a setting or a note. A few rows are small tools that run right here.</p>
+      <p>To search what you keep, with filters and every match, use Find anything (Ctrl+P).</p>
       <ul>
         <li><strong>Timer.</strong> Type timer 10 minutes (or 90s timer, countdown 2h) and press Enter. The time runs on the status bar; press that chip to stop it, and Undo brings it back.</li>
         <li><strong>Stopwatch.</strong> Start a stopwatch counts up on the status bar; press it to stop.</li>

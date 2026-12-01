@@ -1,37 +1,35 @@
-name: workflow-lint
-
-# Supply-chain check on the workflows themselves (L-general-2): zizmor flags
-# unpinned actions, a checkout that keeps its token, and template injection.
+name: Workflow lint
+# The workflows themselves are supply chain (L-general-2): actionlint checks
+# their syntax and expressions, zizmor their security (unpinned actions,
+# persisted credentials, template injection, permissions); hadolint the
+# Dockerfile (L-general-5).
 on:
-  pull_request:
-    paths: [".github/workflows/**", "docker/**", ".dockerignore"]
   push:
     branches: [main]
     paths: [".github/workflows/**", "docker/**", ".dockerignore"]
+  pull_request:
+    paths: [".github/workflows/**", "docker/**", ".dockerignore"]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  zizmor:
+  lint:
+    name: actionlint and zizmor
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd  # v0.8.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          advanced-security: false
-
-  hadolint:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
-        with:
-          persist-credentials: false
-      - uses: hadolint/hadolint-action@2a66e89f53d0771bb131a7fa31f3136336094aa6  # v3.4.0
-        with:
-          dockerfile: docker/Dockerfile
-          failure-threshold: error
+          python-version: "3.12"
+      - run: python -m pip install actionlint-py==1.7.12.24 zizmor==1.31.1 hadolint-bin==2.15.1
+      - name: actionlint
+        run: actionlint -shellcheck= .github/workflows/*.yml
+      - name: zizmor
+        run: zizmor --offline --min-severity medium .github/workflows
+      - name: hadolint
+        run: hadolint --failure-threshold error docker/Dockerfile

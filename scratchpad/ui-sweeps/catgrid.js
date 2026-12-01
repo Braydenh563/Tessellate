@@ -17,6 +17,15 @@ const { boot } = require('./lib.js');
     await page.evaluate(() => openManageCategories());
     await page.waitForTimeout(900);
   };
+  //: The grid needs four rows to click, ctrl-click and arrow through; a fresh
+  //: notebook has two, so make up to four (POST /categories, the panel's own call).
+  await page.evaluate(async () => {
+    const have = new Set((await apiJson('/categories')).map?.((c) => c.name) || []);
+    for (const name of ['Grid check A', 'Grid check B', 'Grid check C', 'Grid check D']) {
+      if (have.size >= 4) break;
+      if (!have.has(name)) { await apiJson('/categories', { method: 'POST', body: JSON.stringify({ name }) }); have.add(name); }
+    }
+  });
   await open();
   const stop = () => page.evaluate(() => {
     const a = document.activeElement;
@@ -60,8 +69,11 @@ const { boot } = require('./lib.js');
   console.log('tab stops in grid', await page.evaluate(() => document.querySelectorAll('.manage-cat-list [tabindex="0"]').length));
   await page.keyboard.press('Enter'); await page.waitForTimeout(600);
   console.log('enter shows notes', await page.evaluate(() => typeof activeCategory !== 'undefined' ? activeCategory : '?'));
+  //: Enter leaves the panel up over the notes it opened (and Escape does not take a row's menu focus with it); a second
+  //: openManageCategories() stacks a second dialog, which the first then covers. A person cannot do that (the sheet is modal), so remove the old one.
+  await page.evaluate(() => document.querySelectorAll('[data-sheet="categories"]').forEach((d) => d.remove()));
   await open();
-  await page.dblclick(`${rowSel(4)} .manage-cat-name`); await page.waitForTimeout(600);
+  await page.dblclick(`${rowSel(4)} .manage-cat-name >> visible=true`, { timeout: 5000 }); await page.waitForTimeout(600);
   console.log('dblclick shows notes', await page.evaluate(() => activeCategory));
   console.log('page errors', errors.length, errors.slice(0, 2).join(' | '));
   await browser.close();

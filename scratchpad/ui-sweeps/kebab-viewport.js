@@ -38,6 +38,8 @@ async function run(viewport) {
     for (let i = 0; i < 25; i++) {
       await post('/entries', { content: `Sweep note ${i} for kebab-viewport.js, long enough to take a full row in the list.`, tags: ['sweep'] });
     }
+    //: Notes posted through the API reach the list on its next load (2026-11-29: an empty list, no kebab to open).
+    if (typeof loadEntries === 'function') await loadEntries();
   });
 
   // --- Notes: a card near the bottom of the list ---

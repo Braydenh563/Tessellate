@@ -677,8 +677,9 @@
   atlasTailCalm.rest = { at: performance.now(), wake: new Set(), after: 2000 };
   const ATLAS_REST_MOVE_MS = 100;
   //: **Whether the rest may hold now** (the owner, 2026-11-10, decision 55: a setting, the full animation on mains power only): Settings, Appearance,
-  //: "Motion at rest" (`avatar-buddy-rest`): "always" never rests, "mains" rests on battery, "still" (the default since 2026-11-29, the owner, L-ui-modernisation-217) always rests. Read once a second;
-  //: a machine that cannot say (`getBattery`) is on mains, which the "mains" choice treats as awake.
+  //: "Motion at rest" (`avatar-buddy-rest`): "still" (the default, L-general-47: alive at rest was +340 to +563 ms/s of main thread, resting
+  //: +24) always rests, "mains" (opt-in) rests on battery, "always" never rests. Read once a second; a machine that cannot say (`getBattery`)
+  //: is on mains. Unplugging rests it at once: `chargingchange` runs the wakers, whose `sync` pauses the loops in that event.
   atlasTailCalm.rest.holds = () => {
     const r = atlasTailCalm.rest;
     const t = performance.now();
@@ -694,7 +695,10 @@
         navigator.getBattery().then((b) => {
           const read = () => (r.battery = !b.charging);
           read();
-          b.addEventListener("chargingchange", read);
+          b.addEventListener("chargingchange", () => {
+            read();
+            r.wake.forEach((fn) => fn());
+          });
         }, () => {});
       }
     }
@@ -1546,6 +1550,8 @@
   };
   //: Memoised per authored list; a property, not a global (`tests/test_global_scope_ratchet.py`).
   atlasRigLower.blend.cache = new Map();
+  //: The lower-body states, measured by `scratchpad/ui-sweeps/atlasluster.js`.
+  atlasRigLower.sweep = { ATLAS_LOWER_STATES };
   atlasRigLower.blend.of = (rows) => {
     if (!atlasRigLower.blend.cache.has(rows)) atlasRigLower.blend.cache.set(rows, atlasRigLower.blend(rows));
     return atlasRigLower.blend.cache.get(rows);

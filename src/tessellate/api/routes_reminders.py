@@ -426,6 +426,16 @@ def export_one_ics(reminder_id: int, session: Session = Depends(get_session)) ->
     return _ics_response(session, [reminder], f"reminder-{reminder.id}.ics")
 
 
+@router.get("/{reminder_id}/brief")
+def reminder_brief(reminder_id: int, session: Session = Depends(get_session)) -> dict:
+    """The meeting-prep brief (L-general-11): the newest notes about the
+    person or topic the reminder names, for the notice it fires with."""
+    from tessellate.core import reminder_brief as brief_core
+
+    reminder = _existing(session, reminder_id)
+    return brief_core.brief(session, reminder, private=_notice(session, reminder) is not None)
+
+
 @router.get("/{reminder_id}/calendar-links")
 def calendar_links(reminder_id: int, session: Session = Depends(get_session)) -> dict:
     """Where "Add to Google Calendar" and "Add to Outlook" open: the provider's
@@ -801,21 +811,6 @@ def complete_reminder(
     reminder_repo.complete(session, reminder, tz_offset_minutes)
     session.commit()
     return {**_to_out(session, reminder), "was_due_at": was}
-
-
-@router.get("/{reminder_id}/brief")
-def reminder_brief(reminder_id: int, session: Session = Depends(get_session)) -> dict:
-    """A meeting-prep brief (L-general-11): when a reminder fires, the last
-    notes its words point at (a person, a topic), so the meeting starts with
-    what was written last time. Keyword search, so it works with no model;
-    it already leaves out private notes and boards. The reminder's own note
-    is the one being opened anyway, so it is left out too. Newest first."""
-    from tessellate.search import search_manager
-
-    reminder = _existing(session, reminder_id)
-    hits = [e for e in search_manager.keyword_search(session, reminder.text, limit=8) if e.id != reminder.entry_id]
-    hits.sort(key=lambda e: e.updated_at or e.created_at, reverse=True)
-    return {"notes": [{"id": e.id, "title": plain_label(readable_content(e), 60)} for e in hits[:3]]}
 
 
 @router.post("/{reminder_id}/notification-token")

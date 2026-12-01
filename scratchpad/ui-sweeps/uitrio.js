@@ -21,7 +21,7 @@
 //   BASE=http://127.0.0.1:8806 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //     NODE_PATH=/opt/node22/lib/node_modules SCRATCH=/tmp/mm-uitrio \
 //     timeout 115 node scratchpad/ui-sweeps/uitrio.js
-const { boot } = require('./lib.js');
+const { boot, seedLibtextIfEmpty } = require('./lib.js');
 
 let failures = 0;
 const check = (label, ok, detail) => {
@@ -227,6 +227,8 @@ async function statusBar(page) {
   const out = {};
   for (const width of widths) {
     const { browser, page } = await boot({ viewport: { width, height: width === 390 ? 844 : 950 } });
+    // Seeded here, on a fresh data dir, so the Files half has a reading to measure (lib.js).
+    await seedLibtextIfEmpty(page);
 
     console.log(`\n=== ${width} ===`);
     const files = await filesBox(page, width);
@@ -297,8 +299,12 @@ async function statusBar(page) {
     `${fp.boxH}px of ${fp.viewportH}`
   );
 
-  // 296: the three levels read as one sequence, smallest hero at the level that
-  // shows least, and focused still carries the identity and one way in.
+  // 296: the levels. What the owner decided since the report (07-whiteboard-misc.css, the
+  // focused head): INBOX 425 "Two rows again ... Do not remake the one-row head", and INBOX 675
+  // "The Focused hero is a hero again" (a two-column banner with today's glance), so focused is
+  // the TALLEST banner, and its search doorway is a full-width band beneath it, not a row beside it.
+  // What stays asserted: full is taller than compact, focused keeps the identity and the one
+  // number, and the doorway is its own band under the banner, one step apart.
   const [full, compact, focused] = [out['hero-full'], out['hero-compact'], out['hero-focused']];
   // INBOX 675 made Focused "a hero again" (the banner takes two columns with a glance of today, and
   // the search stays on its own full-width row beneath, INBOX 425's decision), so its hero is taller than

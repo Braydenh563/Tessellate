@@ -117,10 +117,7 @@ Nothing else needs it. The script downloads only when you ask, no mode of
   exception; say so in the PR.
 - If you touch the architecture (a new module, table or data flow), update
   `docs/ARCHITECTURE.md` in the same PR.
-- Add a bullet to `CHANGELOG.md` under "Unreleased", and copy the file to
-  `docs/CHANGELOG.md`: the two must be identical, and
-  `tests/test_docs_site.py` checks it. The same goes for `CONTRIBUTING.md` and
-  `SECURITY.md`, which are mirrored into `docs/` for the documentation site.
+- Add a bullet to `CHANGELOG.md` under "Unreleased".
 - A tool, a skill or a version bump changes numbers the README states (the tool
   and skill counts, the version, the optional packages), and
   `tests/test_readme_freshness.py` fails until the README says the same.
@@ -150,6 +147,7 @@ maintainer account or a malicious publish is found and pulled; waiting costs
 little. Pin to the exact version (an Action to its commit SHA, see
 `tests/test_workflow_pins.py`), and note the version and its release date in
 the commit. A security fix may skip the wait, and says so in the commit.
+Dependabot enforces the floor with `cooldown: default-days: 30` in `.github/dependabot.yml`; a bump to `requirements.txt`, `package.json`, an Action or a base image waits it out.
 
 ## Commit and PR conventions
 
