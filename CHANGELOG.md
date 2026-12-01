@@ -73,6 +73,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Frontend (L-whiteboard-78): the five board closures over 900 lines (`wbInitPointer`, `wbInitPan`, `wbInitMenus`, `renderWhiteboard`, `renderWbObjects`) are split into call lists of parts under 150 lines each, and their rows leave the function-size seed; `scripts/carve_js.js` does the splitting.
 - Docs (L787): the copies of CHANGELOG.md, CONTRIBUTING.md and SECURITY.md under `docs/` are retired (the Pages site links the root files); `tests/test_docs_site.py` now fails if one comes back, and the release and contributing notes say one CHANGELOG.
 ## [Unreleased]
+- Private space reminder tests run on the suite's fixed clock: their due time, 2026-12-01 09:00, passed on the real clock and the route refused it (5 posts in 4 tests).
 - Internal: lightbox-view.js (2,544 to 704 lines) now builds one state object per open and hands the filmstrip, zoom and pan, pages, reading and menu, document panel, show and keyboard to lightbox-film.js, lightbox-zoom.js, lightbox-pages.js, lightbox-read.js, lightbox-doc.js and lightbox-keys.js (L-world-class-914).
 - Internal: documents-cm.js (2,326 to 1,621 lines) hands the live preview's widget classes to documents-cm-widgets.js through one DocsCmKit object (L-world-class-914).
 - Internal: reply-kit.js (2,138 to 1,296 lines) hands the calculator's TeX reader and its panes to reply-calc-tex.js and reply-calc-panes.js through one ReplyKit object (L-world-class-914).
