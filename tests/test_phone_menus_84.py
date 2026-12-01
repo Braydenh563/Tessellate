@@ -14,10 +14,11 @@ def _rule(css: str, selector_start: str) -> str:
 def test_a_dock_menu_switch_row_keeps_the_phone_row_height() -> None:
     # The Vim keys row in a document's More menu measured 34.5px at 390 while
     # its neighbours were 44: the switch row's own rule set min-height after
-    # the phone's `--target-min` rule at equal specificity, and won. Its
-    # height comes from the menu row's rule, which the phone raises.
+    # the phone's `--target-min` rule at equal specificity, and won. The base
+    # branch's fix (test_menu_check_row_floor_l84) puts the touch floor on the
+    # row itself, so the intent moved from "no height" to "the floor is there".
     rule = _rule(CONSISTENCY, ".doc-dock-menu-list .doc-dock-menu-check,\n[data-doc-dock-submenu] .doc-dock-menu-check {")
-    assert not re.search(r"min-height", rule), rule
+    assert "var(--target-min)" in rule, rule
 
 
 def test_an_escaped_menu_too_tall_for_either_side_scrolls_beside_its_opener() -> None:
