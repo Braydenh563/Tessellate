@@ -75,6 +75,22 @@ const BUSY = Number(process.env.BUSY || 12);
     const spin = () => { const t = performance.now(); while (performance.now() - t < ms) { /* a heavy page */ } if (window.__busy) requestAnimationFrame(spin); };
     requestAnimationFrame(spin);
   }, BUSY);
+  //: What the page did around each frame (the log below reads it on a run with off frames): each write to the
+  //: companion's own transform (a script move: `nameMarkBuddyPut`, a catch-up) and, once a frame, whether it rides the
+  //: scroll, the area's scrollTop and the ride's play state. Times are the screencast's (epoch seconds).
+  await page.evaluate(() => {
+    const buddy = document.getElementById('nm-buddy');
+    const at = () => +((performance.timeOrigin + performance.now()) / 1000).toFixed(4);
+    const trace = (window.__smoothTrace = []);
+    new MutationObserver((ms) => { for (const m of ms) trace.push({ t: at(), put: m.target.id || m.target.className, v: m.target.style.transform }); })
+      .observe(buddy, { attributes: true, attributeFilter: ['style'] });
+    const tick = () => {
+      const r = nmb.ride;
+      trace.push({ t: at(), ride: !!r, st: r ? Math.round(r.el.scrollTop * 10) / 10 : null, play: nmb.rideAnim?.playState || null, anims: buddy.getAnimations().length });
+      if (window.__busy) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
   await cdp.send('Page.startScreencast', { format: 'png', everyNthFrame: 1 });
   await page.waitForTimeout(400);
   await page.mouse.move(700, 600);
@@ -95,6 +111,7 @@ const BUSY = Number(process.env.BUSY || 12);
   await page.waitForTimeout(400);
   await cdp.send('Page.stopScreencast');
   await page.evaluate(() => { window.__busy = false; });
+  const trace = await page.evaluate(() => window.__smoothTrace || []);
   // Decode each frame and find the card's top edge and the companion's
   // bottom edge: the first and last rows with a run of their colour.
   const out = [];
@@ -142,14 +159,21 @@ const BUSY = Number(process.env.BUSY || 12);
   console.log(JSON.stringify(phases));
   await browser.close();
   const bad = Object.values(phases).some((p) => p.offShare === null || p.offShare > 0.1 || p.framesWhereCardMoved < 3);
-  //: Which frames were off: their place in the phase and the card's move into them, so a failure says whether they
-  //: sit at a gesture's start or turn (the ride's known single frames) or mid-scroll (the ride let go).
-  if (bad) {
+  //: Which frames were off, on every run with any (CI fails at 7 or 8 of about 70 and passes at 2 or 3; locally none):
+  //: their place in the phase and the card's and the companion's moves into them, so the log says whether they sit
+  //: at a gesture's start or turn or mid-scroll, and which of the two moved a frame early or late.
+  if (Object.values(phases).some((p) => p.framesOff)) {
     for (const p of ['wheel', 'smooth', 'flick']) {
       const rows = out.filter((o) => o.phase === p && o.gap !== null && o.buddyBottom - o.buddyTop > 80);
       const t0 = rows[0]?.t || 0;
-      const off = rows.map((o, i) => ({ i, ms: Math.round((o.t - t0) * 1000), gap: o.gap, step: i ? o.cardTop - rows[i - 1].cardTop : 0 })).filter((o) => Math.abs(o.gap - phases[p].gap) > 1);
+      const off = rows.map((o, i) => ({ i, ms: Math.round((o.t - t0) * 1000), gap: o.gap, step: i ? o.cardTop - rows[i - 1].cardTop : 0, bstep: i ? o.buddyBottom - rows[i - 1].buddyBottom : 0 })).filter((o) => Math.abs(o.gap - phases[p].gap) > 1);
       if (off.length) console.log('off', p, JSON.stringify(off));
+      //: The page's own record within 40ms before each off frame: a `put` there is a script move.
+      for (const o of off) {
+        const ft = rows[o.i].t;
+        const near = trace.filter((e) => e.t > ft - 0.04 && e.t <= ft + 0.005).map((e) => ({ ...e, t: Math.round((e.t - ft) * 1000) }));
+        console.log('  near', p, o.i, JSON.stringify(near));
+      }
     }
   }
   console.log(bad ? 'FAIL' : 'PASS');
