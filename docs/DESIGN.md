@@ -1360,8 +1360,9 @@ Lint: `test_no_new_literal_layer` (`Z_LITERALS_LEFT`).
 
 An outer, blurred shadow is `--shadow-sm`, `--shadow-md` (`--glass-shadow`)
 or `--shadow-lg`; an inset edge or a spread-only ring is not elevation and is
-not counted. 19 hand-written drop shadows are left, each a different blur
-that a token would visibly change; they only fall. Lint:
+not counted. 4 hand-written drop shadows are left, glows no elevation token
+draws (the tour halo, the sticky page curl, the map and laser glows); a
+shadow two rules share is a token of its own (`--scroll-edge`); they only fall. Lint:
 `test_a_drop_shadow_is_an_elevation_token` (`DROP_SHADOWS_LEFT`).
 
 ### `!important` only falls (decision 16)

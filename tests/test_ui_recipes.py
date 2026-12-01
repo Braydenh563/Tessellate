@@ -3170,6 +3170,9 @@ def test_a_segmented_track_is_rounded_by_the_table() -> None:
 #: `--radius-pill` fails `test_a_control_is_a_pill_only_where_named`. The key
 #: is the selector as it is written, the value is why it earns the shape.
 PILL_CONTROLS = {
+    ".agent-steps:has(>:nth-child(2))>.tool-chip::before": "the step dot on a tool chip: a square box drawn round (was 50%, L-ui-modernisation-27)",
+    ".entry-meta.note-meta>.chip.category::before": "the category dot on a note's chip: a square box drawn round (was 50%, L-ui-modernisation-27)",
+    ".timeline-row-meta>.chip.category::before": "the category dot on a timeline row: a square box drawn round (was 50%, L-ui-modernisation-27)",
     ".icon-btn": "a round icon button is a circle, not a pill",
     ".att-chip-pill": "the staged attachment chip, one quiet line (INBOX 1476, the owner: very clean and dynamic)",
     ".lightbox-close": "a round button over a photo",

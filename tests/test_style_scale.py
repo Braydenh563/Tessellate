@@ -830,12 +830,7 @@ CIRCLE_ALLOWED = re.compile(
 #: Left at 50% by Brief 57, each a round control `PILL_CONTROLS` (test_ui_recipes)
 #: does not let be a capsule; 13c decides whether they stay round. Only shrinks.
 CIRCLES_LEFT = {
-    ".agent-steps:has(> :nth-child(2))>.agent-step::before": "the step dot on the agent's rail",
-    ".agent-steps:has(> :nth-child(2))>.tool-chip::before": "the step dot on a tool chip",
-    ".agent-steps:has(> :nth-child(2))>.tool-confirm::before": "the step dot on a confirmation",
     ".wb-tool-group button": "the board's round tool buttons",
-    ".entry-meta.note-meta > .chip.category::before": "the category dot on a note's chip",
-    ".timeline-row-meta > .chip.category::before": "the category dot on a timeline row",
 }
 
 
@@ -981,8 +976,10 @@ def test_no_new_literal_layer():
 #: Outer, blurred shadows written by hand instead of `--shadow-sm`, `--shadow-md`
 #: (`--glass-shadow`) or `--shadow-lg`. Inset edges and spread-only rings are
 #: not elevation and are not counted. 19 when Brief 57 measured, 7 after the
-#: 13a shadow pass (the hairline and accent-glow tokens); may only fall.
-DROP_SHADOWS_LEFT = 7
+#: 13a shadow pass (the hairline and accent-glow tokens), 6 when the lightbox took
+#: --shadow-lg (L-ui-modernisation-27), 4 when the two scroll edges read the
+#: whole shadow from `--scroll-edge`; may only fall.
+DROP_SHADOWS_LEFT = 4
 _SHADOW_LEN = r"(?:-?\d*\.?\d+(?:px|rem|em)?|var\(--[\w-]+\)|calc\((?:[^()]|\([^()]*\))*\))"
 
 
