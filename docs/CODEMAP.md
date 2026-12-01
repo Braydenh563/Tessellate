@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-01 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9176, frontend ids 2880, CSS sections 549, backend routes 743, backend modules 11744, test files 3271, tests 24785, plan headings 697, app scripts 32, boot scripts 41, script files 415.
+Counts: frontend functions 9176, frontend ids 2880, CSS sections 549, backend routes 743, backend modules 11744, test files 3273, tests 24792, plan headings 697, app scripts 32, boot scripts 41, script files 415.
 
 ## Frontend functions (9176)
 
@@ -2170,9 +2170,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasMotionOK` | frontend/js/atlas-motion.js:245 |
 | `atlasProbeWatch` | frontend/js/atlas-motion.js:295 |
 | `atlasRigAttach` | frontend/js/atlas-motion.js:253 |
-| `atlasRigFrame` | frontend/js/atlas-motion.js:705 |
+| `atlasRigFrame` | frontend/js/atlas-motion.js:708 |
 | `atlasRigGesture` | frontend/js/atlas-motion.js:346 |
-| `atlasRigHead` | frontend/js/atlas-motion.js:664 |
+| `atlasRigHead` | frontend/js/atlas-motion.js:667 |
 | `atlasRigRead` | frontend/js/atlas-motion.js:311 |
 | `atlasRigSpring` | frontend/js/atlas-motion.js:376 |
 | `atlasRigWake` | frontend/js/atlas-motion.js:399 |
@@ -2350,234 +2350,234 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `characterFor` | frontend/js/avatars.js:1269 |
 | `characterRendererFor` | frontend/js/avatars.js:1252 |
 | `drawCharacter` | frontend/js/avatars.js:1745 |
-| `dropAnimations` | frontend/js/avatars.js:11029 |
+| `dropAnimations` | frontend/js/avatars.js:11051 |
 | `isAtlasSeed` | frontend/js/avatars.js:1263 |
 | `nameCharacterFigure` | frontend/js/avatars.js:3995 |
 | `nameCharacterHeld` | frontend/js/avatars.js:2631 |
 | `nameMark` | frontend/js/avatars.js:1474 |
-| `nameMarkBuddyAct` | frontend/js/avatars.js:8691 |
+| `nameMarkBuddyAct` | frontend/js/avatars.js:8713 |
 | `nameMarkBuddyActOff` | frontend/js/avatars.js:3428 |
 | `nameMarkBuddyActions` | frontend/js/avatars.js:3452 |
 | `nameMarkBuddyActivitiesOff` | frontend/js/avatars.js:3421 |
-| `nameMarkBuddyAdoptScroller` | frontend/js/avatars.js:6374 |
+| `nameMarkBuddyAdoptScroller` | frontend/js/avatars.js:6396 |
 | `nameMarkBuddyAfterWarm` | frontend/js/avatars.js:4194 |
-| `nameMarkBuddyAim` | frontend/js/avatars.js:8957 |
-| `nameMarkBuddyAloft` | frontend/js/avatars.js:6630 |
-| `nameMarkBuddyAnimProps` | frontend/js/avatars.js:5986 |
-| `nameMarkBuddyAppear` | frontend/js/avatars.js:8168 |
-| `nameMarkBuddyAsleep` | frontend/js/avatars.js:10159 |
+| `nameMarkBuddyAim` | frontend/js/avatars.js:8979 |
+| `nameMarkBuddyAloft` | frontend/js/avatars.js:6652 |
+| `nameMarkBuddyAnimProps` | frontend/js/avatars.js:6008 |
+| `nameMarkBuddyAppear` | frontend/js/avatars.js:8190 |
+| `nameMarkBuddyAsleep` | frontend/js/avatars.js:10181 |
 | `nameMarkBuddyAttention` | frontend/js/avatars.js:4157 |
-| `nameMarkBuddyAwake` | frontend/js/avatars.js:10068 |
-| `nameMarkBuddyBand` | frontend/js/avatars.js:5539 |
-| `nameMarkBuddyBeat` | frontend/js/avatars.js:7947 |
-| `nameMarkBuddyBehindCover` | frontend/js/avatars.js:7691 |
-| `nameMarkBuddyBellErrand` | frontend/js/avatars.js:10634 |
-| `nameMarkBuddyBlend` | frontend/js/avatars.js:10189 |
+| `nameMarkBuddyAwake` | frontend/js/avatars.js:10090 |
+| `nameMarkBuddyBand` | frontend/js/avatars.js:5546 |
+| `nameMarkBuddyBeat` | frontend/js/avatars.js:7969 |
+| `nameMarkBuddyBehindCover` | frontend/js/avatars.js:7713 |
+| `nameMarkBuddyBellErrand` | frontend/js/avatars.js:10656 |
+| `nameMarkBuddyBlend` | frontend/js/avatars.js:10211 |
 | `nameMarkBuddyBody` | frontend/js/avatars.js:3956 |
-| `nameMarkBuddyBoredom` | frontend/js/avatars.js:10316 |
-| `nameMarkBuddyBuild` | frontend/js/avatars.js:11109 |
-| `nameMarkBuddyBurst` | frontend/js/avatars.js:7534 |
-| `nameMarkBuddyCalmAllows` | frontend/js/avatars.js:10146 |
-| `nameMarkBuddyCanvasAt` | frontend/js/avatars.js:6441 |
-| `nameMarkBuddyCanvasScale` | frontend/js/avatars.js:6460 |
-| `nameMarkBuddyCanvasZoom` | frontend/js/avatars.js:6464 |
+| `nameMarkBuddyBoredom` | frontend/js/avatars.js:10338 |
+| `nameMarkBuddyBuild` | frontend/js/avatars.js:11131 |
+| `nameMarkBuddyBurst` | frontend/js/avatars.js:7556 |
+| `nameMarkBuddyCalmAllows` | frontend/js/avatars.js:10168 |
+| `nameMarkBuddyCanvasAt` | frontend/js/avatars.js:6463 |
+| `nameMarkBuddyCanvasScale` | frontend/js/avatars.js:6482 |
+| `nameMarkBuddyCanvasZoom` | frontend/js/avatars.js:6486 |
 | `nameMarkBuddyCaret` | frontend/js/avatars.js:4168 |
-| `nameMarkBuddyCatchUp` | frontend/js/avatars.js:5826 |
-| `nameMarkBuddyChatErrand` | frontend/js/avatars.js:10644 |
-| `nameMarkBuddyCheck` | frontend/js/avatars.js:7785 |
+| `nameMarkBuddyCatchUp` | frontend/js/avatars.js:5848 |
+| `nameMarkBuddyChatErrand` | frontend/js/avatars.js:10666 |
+| `nameMarkBuddyCheck` | frontend/js/avatars.js:7807 |
 | `nameMarkBuddyChoose` | frontend/js/avatars.js:4945 |
-| `nameMarkBuddyClickReaction` | frontend/js/avatars.js:10132 |
+| `nameMarkBuddyClickReaction` | frontend/js/avatars.js:10154 |
 | `nameMarkBuddyColours` | frontend/js/avatars.js:3941 |
-| `nameMarkBuddyContext` | frontend/js/avatars.js:10774 |
+| `nameMarkBuddyContext` | frontend/js/avatars.js:10796 |
 | `nameMarkBuddyControlBoxes` | frontend/js/avatars.js:4108 |
 | `nameMarkBuddyControlsIn` | frontend/js/avatars.js:4123 |
-| `nameMarkBuddyCoverCheck` | frontend/js/avatars.js:7674 |
+| `nameMarkBuddyCoverCheck` | frontend/js/avatars.js:7696 |
 | `nameMarkBuddyCoverPoint` | frontend/js/avatars.js:4555 |
-| `nameMarkBuddyCoverWatch` | frontend/js/avatars.js:7694 |
+| `nameMarkBuddyCoverWatch` | frontend/js/avatars.js:7716 |
 | `nameMarkBuddyCovers` | frontend/js/avatars.js:4515 |
-| `nameMarkBuddyCrossfade` | frontend/js/avatars.js:6722 |
-| `nameMarkBuddyCue` | frontend/js/avatars.js:9857 |
-| `nameMarkBuddyCurlUp` | frontend/js/avatars.js:9073 |
-| `nameMarkBuddyCurtained` | frontend/js/avatars.js:8155 |
+| `nameMarkBuddyCrossfade` | frontend/js/avatars.js:6744 |
+| `nameMarkBuddyCue` | frontend/js/avatars.js:9879 |
+| `nameMarkBuddyCurlUp` | frontend/js/avatars.js:9095 |
+| `nameMarkBuddyCurtained` | frontend/js/avatars.js:8177 |
 | `nameMarkBuddyCustom` | frontend/js/avatars.js:384 |
 | `nameMarkBuddyCustomReset` | frontend/js/avatars.js:381 |
-| `nameMarkBuddyDecide` | frontend/js/avatars.js:9269 |
+| `nameMarkBuddyDecide` | frontend/js/avatars.js:9291 |
 | `nameMarkBuddyDodge` | frontend/js/avatars.js:4290 |
 | `nameMarkBuddyDodgeTyping` | frontend/js/avatars.js:4361 |
-| `nameMarkBuddyDrift` | frontend/js/avatars.js:9586 |
+| `nameMarkBuddyDrift` | frontend/js/avatars.js:9608 |
 | `nameMarkBuddyDrop` | frontend/js/avatars.js:5235 |
-| `nameMarkBuddyDue` | frontend/js/avatars.js:6099 |
-| `nameMarkBuddyEase` | frontend/js/avatars.js:10287 |
+| `nameMarkBuddyDue` | frontend/js/avatars.js:6121 |
+| `nameMarkBuddyEase` | frontend/js/avatars.js:10309 |
 | `nameMarkBuddyEdges` | frontend/js/avatars.js:4696 |
 | `nameMarkBuddyEmote` | frontend/js/avatars.js:3438 |
-| `nameMarkBuddyEmoteBox` | frontend/js/avatars.js:11083 |
-| `nameMarkBuddyEnter` | frontend/js/avatars.js:8377 |
-| `nameMarkBuddyErrand` | frontend/js/avatars.js:10616 |
-| `nameMarkBuddyExpress` | frontend/js/avatars.js:9493 |
-| `nameMarkBuddyFeel` | frontend/js/avatars.js:10103 |
-| `nameMarkBuddyFlies` | frontend/js/avatars.js:6705 |
-| `nameMarkBuddyFlip` | frontend/js/avatars.js:7458 |
+| `nameMarkBuddyEmoteBox` | frontend/js/avatars.js:11105 |
+| `nameMarkBuddyEnter` | frontend/js/avatars.js:8399 |
+| `nameMarkBuddyErrand` | frontend/js/avatars.js:10638 |
+| `nameMarkBuddyExpress` | frontend/js/avatars.js:9515 |
+| `nameMarkBuddyFeel` | frontend/js/avatars.js:10125 |
+| `nameMarkBuddyFlies` | frontend/js/avatars.js:6727 |
+| `nameMarkBuddyFlip` | frontend/js/avatars.js:7480 |
 | `nameMarkBuddyFloaters` | frontend/js/avatars.js:4136 |
-| `nameMarkBuddyFollow` | frontend/js/avatars.js:5679 |
-| `nameMarkBuddyFollowFrame` | frontend/js/avatars.js:5915 |
-| `nameMarkBuddyFrames` | frontend/js/avatars.js:9045 |
-| `nameMarkBuddyGait` | frontend/js/avatars.js:6695 |
-| `nameMarkBuddyGetUp` | frontend/js/avatars.js:9077 |
-| `nameMarkBuddyGlanceAtPage` | frontend/js/avatars.js:9259 |
-| `nameMarkBuddyGlue` | frontend/js/avatars.js:5618 |
-| `nameMarkBuddyGlueBand` | frontend/js/avatars.js:5667 |
-| `nameMarkBuddyGo` | frontend/js/avatars.js:6876 |
-| `nameMarkBuddyGone` | frontend/js/avatars.js:11037 |
-| `nameMarkBuddyHalt` | frontend/js/avatars.js:9093 |
-| `nameMarkBuddyHasAtlas` | frontend/js/avatars.js:9042 |
-| `nameMarkBuddyHeadAt` | frontend/js/avatars.js:10461 |
-| `nameMarkBuddyHint` | frontend/js/avatars.js:11787 |
+| `nameMarkBuddyFollow` | frontend/js/avatars.js:5701 |
+| `nameMarkBuddyFollowFrame` | frontend/js/avatars.js:5937 |
+| `nameMarkBuddyFrames` | frontend/js/avatars.js:9067 |
+| `nameMarkBuddyGait` | frontend/js/avatars.js:6717 |
+| `nameMarkBuddyGetUp` | frontend/js/avatars.js:9099 |
+| `nameMarkBuddyGlanceAtPage` | frontend/js/avatars.js:9281 |
+| `nameMarkBuddyGlue` | frontend/js/avatars.js:5640 |
+| `nameMarkBuddyGlueBand` | frontend/js/avatars.js:5689 |
+| `nameMarkBuddyGo` | frontend/js/avatars.js:6898 |
+| `nameMarkBuddyGone` | frontend/js/avatars.js:11059 |
+| `nameMarkBuddyHalt` | frontend/js/avatars.js:9115 |
+| `nameMarkBuddyHasAtlas` | frontend/js/avatars.js:9064 |
+| `nameMarkBuddyHeadAt` | frontend/js/avatars.js:10483 |
+| `nameMarkBuddyHint` | frontend/js/avatars.js:11809 |
 | `nameMarkBuddyHits` | frontend/js/avatars.js:4497 |
-| `nameMarkBuddyHold` | frontend/js/avatars.js:9581 |
-| `nameMarkBuddyHover` | frontend/js/avatars.js:7225 |
-| `nameMarkBuddyHoverReaction` | frontend/js/avatars.js:10308 |
+| `nameMarkBuddyHold` | frontend/js/avatars.js:9603 |
+| `nameMarkBuddyHover` | frontend/js/avatars.js:7247 |
+| `nameMarkBuddyHoverReaction` | frontend/js/avatars.js:10330 |
 | `nameMarkBuddyIndexReset` | frontend/js/avatars.js:4612 |
 | `nameMarkBuddyIndexResized` | frontend/js/avatars.js:4621 |
 | `nameMarkBuddyInsideCard` | frontend/js/avatars.js:4809 |
-| `nameMarkBuddyJoy` | frontend/js/avatars.js:9546 |
-| `nameMarkBuddyKeepFrame` | frontend/js/avatars.js:9084 |
+| `nameMarkBuddyJoy` | frontend/js/avatars.js:9568 |
+| `nameMarkBuddyKeepFrame` | frontend/js/avatars.js:9106 |
 | `nameMarkBuddyKeepSpots` | frontend/js/avatars.js:5094 |
-| `nameMarkBuddyKeepUp` | frontend/js/avatars.js:5849 |
-| `nameMarkBuddyLandNear` | frontend/js/avatars.js:7199 |
-| `nameMarkBuddyLean` | frontend/js/avatars.js:10571 |
-| `nameMarkBuddyLeanSide` | frontend/js/avatars.js:10566 |
+| `nameMarkBuddyKeepUp` | frontend/js/avatars.js:5871 |
+| `nameMarkBuddyLandNear` | frontend/js/avatars.js:7221 |
+| `nameMarkBuddyLean` | frontend/js/avatars.js:10593 |
+| `nameMarkBuddyLeanSide` | frontend/js/avatars.js:10588 |
 | `nameMarkBuddyLedges` | frontend/js/avatars.js:4054 |
-| `nameMarkBuddyLegsNow` | frontend/js/avatars.js:6484 |
-| `nameMarkBuddyLieDown` | frontend/js/avatars.js:9063 |
-| `nameMarkBuddyLieRoom` | frontend/js/avatars.js:8843 |
-| `nameMarkBuddyLimbs` | frontend/js/avatars.js:6817 |
-| `nameMarkBuddyLockSync` | frontend/js/avatars.js:7666 |
-| `nameMarkBuddyLoud` | frontend/js/avatars.js:10151 |
+| `nameMarkBuddyLegsNow` | frontend/js/avatars.js:6506 |
+| `nameMarkBuddyLieDown` | frontend/js/avatars.js:9085 |
+| `nameMarkBuddyLieRoom` | frontend/js/avatars.js:8865 |
+| `nameMarkBuddyLimbs` | frontend/js/avatars.js:6839 |
+| `nameMarkBuddyLockSync` | frontend/js/avatars.js:7688 |
+| `nameMarkBuddyLoud` | frontend/js/avatars.js:10173 |
 | `nameMarkBuddyMade` | frontend/js/avatars.js:3047 |
 | `nameMarkBuddyMeasureOnce` | frontend/js/avatars.js:4208 |
-| `nameMarkBuddyMenuOpen` | frontend/js/avatars.js:7943 |
-| `nameMarkBuddyMind` | frontend/js/avatars.js:8223 |
+| `nameMarkBuddyMenuOpen` | frontend/js/avatars.js:7965 |
+| `nameMarkBuddyMind` | frontend/js/avatars.js:8245 |
 | `nameMarkBuddyMotion` | frontend/js/avatars.js:3874 |
 | `nameMarkBuddyMotionApply` | frontend/js/avatars.js:3908 |
-| `nameMarkBuddyMoveTo` | frontend/js/avatars.js:6489 |
-| `nameMarkBuddyNameProps` | frontend/js/avatars.js:10742 |
-| `nameMarkBuddyNapMs` | frontend/js/avatars.js:5909 |
+| `nameMarkBuddyMoveTo` | frontend/js/avatars.js:6511 |
+| `nameMarkBuddyNameProps` | frontend/js/avatars.js:10764 |
+| `nameMarkBuddyNapMs` | frontend/js/avatars.js:5931 |
 | `nameMarkBuddyNear` | frontend/js/avatars.js:4095 |
-| `nameMarkBuddyNextSpot` | frontend/js/avatars.js:8131 |
-| `nameMarkBuddyNextVariant` | frontend/js/avatars.js:8681 |
+| `nameMarkBuddyNextSpot` | frontend/js/avatars.js:8153 |
+| `nameMarkBuddyNextVariant` | frontend/js/avatars.js:8703 |
 | `nameMarkBuddyNoTravel` | frontend/js/avatars.js:3927 |
-| `nameMarkBuddyNoteOpen` | frontend/js/avatars.js:9785 |
-| `nameMarkBuddyNoteOpened` | frontend/js/avatars.js:9776 |
-| `nameMarkBuddyNotice` | frontend/js/avatars.js:10492 |
-| `nameMarkBuddyNudge` | frontend/js/avatars.js:11668 |
+| `nameMarkBuddyNoteOpen` | frontend/js/avatars.js:9807 |
+| `nameMarkBuddyNoteOpened` | frontend/js/avatars.js:9798 |
+| `nameMarkBuddyNotice` | frontend/js/avatars.js:10514 |
+| `nameMarkBuddyNudge` | frontend/js/avatars.js:11690 |
 | `nameMarkBuddyObstacles` | frontend/js/avatars.js:4064 |
-| `nameMarkBuddyOnBoard` | frontend/js/avatars.js:6457 |
+| `nameMarkBuddyOnBoard` | frontend/js/avatars.js:6479 |
 | `nameMarkBuddyOrigin` | frontend/js/avatars.js:4451 |
 | `nameMarkBuddyOverCanvas` | frontend/js/avatars.js:4798 |
 | `nameMarkBuddyOverhang` | frontend/js/avatars.js:5494 |
 | `nameMarkBuddyPainted` | frontend/js/avatars.js:4690 |
-| `nameMarkBuddyPanelMoving` | frontend/js/avatars.js:6004 |
-| `nameMarkBuddyPerchGone` | frontend/js/avatars.js:7880 |
+| `nameMarkBuddyPanelMoving` | frontend/js/avatars.js:6026 |
+| `nameMarkBuddyPerchGone` | frontend/js/avatars.js:7902 |
 | `nameMarkBuddyPerchShown` | frontend/js/avatars.js:4046 |
 | `nameMarkBuddyPerches` | frontend/js/avatars.js:4885 |
-| `nameMarkBuddyPet` | frontend/js/avatars.js:7247 |
-| `nameMarkBuddyPickVariant` | frontend/js/avatars.js:8863 |
-| `nameMarkBuddyPointer` | frontend/js/avatars.js:10828 |
-| `nameMarkBuddyPoof` | frontend/js/avatars.js:7482 |
+| `nameMarkBuddyPet` | frontend/js/avatars.js:7269 |
+| `nameMarkBuddyPickVariant` | frontend/js/avatars.js:8885 |
+| `nameMarkBuddyPointer` | frontend/js/avatars.js:10850 |
+| `nameMarkBuddyPoof` | frontend/js/avatars.js:7504 |
 | `nameMarkBuddyPopupEls` | frontend/js/avatars.js:4275 |
 | `nameMarkBuddyPopups` | frontend/js/avatars.js:4261 |
-| `nameMarkBuddyPout` | frontend/js/avatars.js:10298 |
-| `nameMarkBuddyPrewarm` | frontend/js/avatars.js:9568 |
-| `nameMarkBuddyPropGaps` | frontend/js/avatars.js:6085 |
+| `nameMarkBuddyPout` | frontend/js/avatars.js:10320 |
+| `nameMarkBuddyPrewarm` | frontend/js/avatars.js:9590 |
+| `nameMarkBuddyPropGaps` | frontend/js/avatars.js:6107 |
 | `nameMarkBuddyPut` | frontend/js/avatars.js:5315 |
-| `nameMarkBuddyQueuePlace` | frontend/js/avatars.js:7932 |
-| `nameMarkBuddyQuietEnter` | frontend/js/avatars.js:8592 |
-| `nameMarkBuddyQuietWay` | frontend/js/avatars.js:8588 |
-| `nameMarkBuddyReact` | frontend/js/avatars.js:9659 |
-| `nameMarkBuddyRefit` | frontend/js/avatars.js:8631 |
-| `nameMarkBuddyRefitClear` | frontend/js/avatars.js:8666 |
-| `nameMarkBuddyRelease` | frontend/js/avatars.js:9122 |
-| `nameMarkBuddyReleaseVelocity` | frontend/js/avatars.js:7157 |
+| `nameMarkBuddyQueuePlace` | frontend/js/avatars.js:7954 |
+| `nameMarkBuddyQuietEnter` | frontend/js/avatars.js:8614 |
+| `nameMarkBuddyQuietWay` | frontend/js/avatars.js:8610 |
+| `nameMarkBuddyReact` | frontend/js/avatars.js:9681 |
+| `nameMarkBuddyRefit` | frontend/js/avatars.js:8653 |
+| `nameMarkBuddyRefitClear` | frontend/js/avatars.js:8688 |
+| `nameMarkBuddyRelease` | frontend/js/avatars.js:9144 |
+| `nameMarkBuddyReleaseVelocity` | frontend/js/avatars.js:7179 |
 | `nameMarkBuddyResetSize` | frontend/js/avatars.js:4421 |
 | `nameMarkBuddyRestore` | frontend/js/avatars.js:5141 |
 | `nameMarkBuddyRide` | frontend/js/avatars.js:5351 |
 | `nameMarkBuddyRideBox` | frontend/js/avatars.js:5435 |
 | `nameMarkBuddyRideClip` | frontend/js/avatars.js:5422 |
 | `nameMarkBuddyRideFrames` | frontend/js/avatars.js:5408 |
-| `nameMarkBuddyRoom` | frontend/js/avatars.js:10888 |
-| `nameMarkBuddyRoomSoon` | frontend/js/avatars.js:10878 |
-| `nameMarkBuddyRoute` | frontend/js/avatars.js:6757 |
-| `nameMarkBuddyRubbed` | frontend/js/avatars.js:7292 |
+| `nameMarkBuddyRoom` | frontend/js/avatars.js:10910 |
+| `nameMarkBuddyRoomSoon` | frontend/js/avatars.js:10900 |
+| `nameMarkBuddyRoute` | frontend/js/avatars.js:6779 |
+| `nameMarkBuddyRubbed` | frontend/js/avatars.js:7314 |
 | `nameMarkBuddyScaleSaved` | frontend/js/avatars.js:4392 |
 | `nameMarkBuddyScaled` | frontend/js/avatars.js:4455 |
-| `nameMarkBuddyScene` | frontend/js/avatars.js:8914 |
-| `nameMarkBuddySchedule` | frontend/js/avatars.js:9140 |
-| `nameMarkBuddyScrollAgo` | frontend/js/avatars.js:10155 |
+| `nameMarkBuddyScene` | frontend/js/avatars.js:8936 |
+| `nameMarkBuddySchedule` | frontend/js/avatars.js:9162 |
+| `nameMarkBuddyScrollAgo` | frontend/js/avatars.js:10177 |
 | `nameMarkBuddyScroller` | frontend/js/avatars.js:5526 |
-| `nameMarkBuddyScrollsWith` | frontend/js/avatars.js:5655 |
+| `nameMarkBuddyScrollsWith` | frontend/js/avatars.js:5677 |
 | `nameMarkBuddySeed` | frontend/js/avatars.js:3000 |
 | `nameMarkBuddySeen` | frontend/js/avatars.js:5514 |
 | `nameMarkBuddySelector` | frontend/js/avatars.js:5104 |
-| `nameMarkBuddySenses` | frontend/js/avatars.js:9809 |
+| `nameMarkBuddySenses` | frontend/js/avatars.js:9831 |
 | `nameMarkBuddySetSize` | frontend/js/avatars.js:4401 |
-| `nameMarkBuddySettle` | frontend/js/avatars.js:8308 |
-| `nameMarkBuddySettleIn` | frontend/js/avatars.js:9244 |
-| `nameMarkBuddySettleKind` | frontend/js/avatars.js:9238 |
+| `nameMarkBuddySettle` | frontend/js/avatars.js:8330 |
+| `nameMarkBuddySettleIn` | frontend/js/avatars.js:9266 |
+| `nameMarkBuddySettleKind` | frontend/js/avatars.js:9260 |
 | `nameMarkBuddyShape` | frontend/js/avatars.js:4462 |
 | `nameMarkBuddyShapeAt1` | frontend/js/avatars.js:4465 |
 | `nameMarkBuddyShown` | frontend/js/avatars.js:4032 |
-| `nameMarkBuddyShowy` | frontend/js/avatars.js:8581 |
-| `nameMarkBuddyShy` | frontend/js/avatars.js:10917 |
+| `nameMarkBuddyShowy` | frontend/js/avatars.js:8603 |
+| `nameMarkBuddyShy` | frontend/js/avatars.js:10939 |
 | `nameMarkBuddySizeSelect` | frontend/js/avatars.js:4430 |
-| `nameMarkBuddySound` | frontend/js/avatars.js:10752 |
+| `nameMarkBuddySound` | frontend/js/avatars.js:10774 |
 | `nameMarkBuddySpellFactor` | frontend/js/avatars.js:3342 |
 | `nameMarkBuddySpellMs` | frontend/js/avatars.js:3350 |
 | `nameMarkBuddySpotFor` | frontend/js/avatars.js:5126 |
 | `nameMarkBuddySpots` | frontend/js/avatars.js:5085 |
-| `nameMarkBuddySquash` | frontend/js/avatars.js:7118 |
+| `nameMarkBuddySquash` | frontend/js/avatars.js:7140 |
 | `nameMarkBuddyStances` | frontend/js/avatars.js:4867 |
-| `nameMarkBuddyState` | frontend/js/avatars.js:9194 |
-| `nameMarkBuddyStateOf` | frontend/js/avatars.js:9187 |
+| `nameMarkBuddyState` | frontend/js/avatars.js:9216 |
+| `nameMarkBuddyStateOf` | frontend/js/avatars.js:9209 |
 | `nameMarkBuddyStepAside` | frontend/js/avatars.js:5189 |
 | `nameMarkBuddyStill` | frontend/js/avatars.js:3924 |
-| `nameMarkBuddyStillGood` | frontend/js/avatars.js:7772 |
-| `nameMarkBuddyStir` | frontend/js/avatars.js:10431 |
-| `nameMarkBuddyStreak` | frontend/js/avatars.js:9741 |
-| `nameMarkBuddyStride` | frontend/js/avatars.js:7104 |
-| `nameMarkBuddyStrokes` | frontend/js/avatars.js:7265 |
-| `nameMarkBuddySupportSoon` | frontend/js/avatars.js:7626 |
-| `nameMarkBuddySupported` | frontend/js/avatars.js:7576 |
+| `nameMarkBuddyStillGood` | frontend/js/avatars.js:7794 |
+| `nameMarkBuddyStir` | frontend/js/avatars.js:10453 |
+| `nameMarkBuddyStreak` | frontend/js/avatars.js:9763 |
+| `nameMarkBuddyStride` | frontend/js/avatars.js:7126 |
+| `nameMarkBuddyStrokes` | frontend/js/avatars.js:7287 |
+| `nameMarkBuddySupportSoon` | frontend/js/avatars.js:7648 |
+| `nameMarkBuddySupported` | frontend/js/avatars.js:7598 |
 | `nameMarkBuddySurfaceWalk` | frontend/js/avatars.js:4634 |
 | `nameMarkBuddySway` | frontend/js/avatars.js:5331 |
 | `nameMarkBuddyTab` | frontend/js/avatars.js:4024 |
-| `nameMarkBuddyTabChanged` | frontend/js/avatars.js:8059 |
-| `nameMarkBuddyTabSide` | frontend/js/avatars.js:8121 |
+| `nameMarkBuddyTabChanged` | frontend/js/avatars.js:8081 |
+| `nameMarkBuddyTabSide` | frontend/js/avatars.js:8143 |
 | `nameMarkBuddyTakeSurfaces` | frontend/js/avatars.js:4227 |
-| `nameMarkBuddyTempo` | frontend/js/avatars.js:6134 |
-| `nameMarkBuddyTempoHands` | frontend/js/avatars.js:6126 |
+| `nameMarkBuddyTempo` | frontend/js/avatars.js:6156 |
+| `nameMarkBuddyTempoHands` | frontend/js/avatars.js:6148 |
 | `nameMarkBuddyTextBoxes` | frontend/js/avatars.js:4576 |
-| `nameMarkBuddyTick` | frontend/js/avatars.js:9364 |
-| `nameMarkBuddyTilt` | frontend/js/avatars.js:9021 |
+| `nameMarkBuddyTick` | frontend/js/avatars.js:9386 |
+| `nameMarkBuddyTilt` | frontend/js/avatars.js:9043 |
 | `nameMarkBuddyToggles` | frontend/js/avatars.js:3432 |
-| `nameMarkBuddyTraits` | frontend/js/avatars.js:9171 |
-| `nameMarkBuddyTravel` | frontend/js/avatars.js:6866 |
-| `nameMarkBuddyTuck` | frontend/js/avatars.js:6477 |
+| `nameMarkBuddyTraits` | frontend/js/avatars.js:9193 |
+| `nameMarkBuddyTravel` | frontend/js/avatars.js:6888 |
+| `nameMarkBuddyTuck` | frontend/js/avatars.js:6499 |
 | `nameMarkBuddyTypingFar` | frontend/js/avatars.js:4355 |
 | `nameMarkBuddyTypingKey` | frontend/js/avatars.js:4351 |
-| `nameMarkBuddyVary` | frontend/js/avatars.js:8884 |
-| `nameMarkBuddyViewChanged` | frontend/js/avatars.js:8018 |
-| `nameMarkBuddyWake` | frontend/js/avatars.js:10391 |
-| `nameMarkBuddyWalkEnter` | frontend/js/avatars.js:8207 |
-| `nameMarkBuddyWalkIn` | frontend/js/avatars.js:8609 |
-| `nameMarkBuddyWander` | frontend/js/avatars.js:10329 |
+| `nameMarkBuddyVary` | frontend/js/avatars.js:8906 |
+| `nameMarkBuddyViewChanged` | frontend/js/avatars.js:8040 |
+| `nameMarkBuddyWake` | frontend/js/avatars.js:10413 |
+| `nameMarkBuddyWalkEnter` | frontend/js/avatars.js:8229 |
+| `nameMarkBuddyWalkIn` | frontend/js/avatars.js:8631 |
+| `nameMarkBuddyWander` | frontend/js/avatars.js:10351 |
 | `nameMarkBuddyWarmUp` | frontend/js/avatars.js:4187 |
-| `nameMarkBuddyWarmthAt` | frontend/js/avatars.js:10099 |
-| `nameMarkBuddyWatch` | frontend/js/avatars.js:6304 |
-| `nameMarkBuddyWay` | frontend/js/avatars.js:6854 |
+| `nameMarkBuddyWarmthAt` | frontend/js/avatars.js:10121 |
+| `nameMarkBuddyWatch` | frontend/js/avatars.js:6326 |
+| `nameMarkBuddyWay` | frontend/js/avatars.js:6876 |
 | `nameMarkBuddyWordsUnder` | frontend/js/avatars.js:4832 |
-| `nameMarkBuddyWork` | frontend/js/avatars.js:9950 |
-| `nameMarkBuddyWorkFor` | frontend/js/avatars.js:9946 |
-| `nameMarkBuddyWorld` | frontend/js/avatars.js:7176 |
+| `nameMarkBuddyWork` | frontend/js/avatars.js:9972 |
+| `nameMarkBuddyWorkFor` | frontend/js/avatars.js:9968 |
+| `nameMarkBuddyWorld` | frontend/js/avatars.js:7198 |
 | `nameMarkBuddyYoursObstacles` | frontend/js/avatars.js:5225 |
 | `nameMarkCompose` | frontend/js/avatars.js:1323 |
 | `nameMarkFigure` | frontend/js/avatars.js:4011 |
@@ -2606,15 +2606,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nmLineFor` | frontend/js/avatars.js:1734 |
 | `nmLuma` | frontend/js/avatars.js:1738 |
 | `nmMix` | frontend/js/avatars.js:1725 |
-| `nmbArmKeys` | frontend/js/avatars.js:6801 |
-| `nmbTick` | frontend/js/avatars.js:7755 |
-| `nmbTickArm` | frontend/js/avatars.js:7734 |
+| `nmbArmKeys` | frontend/js/avatars.js:6823 |
+| `nmbTick` | frontend/js/avatars.js:7777 |
+| `nmbTickArm` | frontend/js/avatars.js:7756 |
 | `ownNameMarkStyle` | frontend/js/avatars.js:355 |
-| `placeNameMarkBuddy` | frontend/js/avatars.js:7555 |
-| `queueNameMarkBuddyCheck` | frontend/js/avatars.js:7902 |
+| `placeNameMarkBuddy` | frontend/js/avatars.js:7577 |
+| `queueNameMarkBuddyCheck` | frontend/js/avatars.js:7924 |
 | `registerCharacter` | frontend/js/avatars.js:1246 |
 | `setOwnNameMarkStyle` | frontend/js/avatars.js:322 |
-| `syncNameMarkBuddy` | frontend/js/avatars.js:11679 |
+| `syncNameMarkBuddy` | frontend/js/avatars.js:11701 |
 | `watchNameMark` | frontend/js/avatars.js:1133 |
 
 ### frontend/js/batch-space.js (7)
@@ -6373,27 +6373,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `lagApi` | frontend/js/lag-watch.js:101 |
 | `lagApiWho` | frontend/js/lag-watch.js:112 |
-| `lagErrorsStart` | frontend/js/lag-watch.js:447 |
+| `lagErrorsStart` | frontend/js/lag-watch.js:448 |
 | `lagFile` | frontend/js/lag-watch.js:68 |
-| `lagFlush` | frontend/js/lag-watch.js:176 |
-| `lagFrame` | frontend/js/lag-watch.js:183 |
-| `lagFrameWhy` | frontend/js/lag-watch.js:193 |
-| `lagInput` | frontend/js/lag-watch.js:217 |
+| `lagFlush` | frontend/js/lag-watch.js:177 |
+| `lagFrame` | frontend/js/lag-watch.js:184 |
+| `lagFrameWhy` | frontend/js/lag-watch.js:194 |
+| `lagInput` | frontend/js/lag-watch.js:218 |
 | `lagNote` | frontend/js/lag-watch.js:118 |
-| `lagNoteError` | frontend/js/lag-watch.js:434 |
-| `lagObserve` | frontend/js/lag-watch.js:234 |
-| `lagRafClose` | frontend/js/lag-watch.js:295 |
-| `lagRafInstall` | frontend/js/lag-watch.js:314 |
-| `lagRafOwner` | frontend/js/lag-watch.js:255 |
-| `lagRafTop` | frontend/js/lag-watch.js:288 |
-| `lagRequest` | frontend/js/lag-watch.js:226 |
+| `lagNoteError` | frontend/js/lag-watch.js:435 |
+| `lagObserve` | frontend/js/lag-watch.js:235 |
+| `lagRafClose` | frontend/js/lag-watch.js:296 |
+| `lagRafInstall` | frontend/js/lag-watch.js:315 |
+| `lagRafOwner` | frontend/js/lag-watch.js:256 |
+| `lagRafTop` | frontend/js/lag-watch.js:289 |
+| `lagRequest` | frontend/js/lag-watch.js:227 |
 | `lagScriptCause` | frontend/js/lag-watch.js:74 |
-| `lagSnapshot` | frontend/js/lag-watch.js:465 |
-| `lagStackOwner` | frontend/js/lag-watch.js:241 |
-| `lagStart` | frontend/js/lag-watch.js:500 |
+| `lagSnapshot` | frontend/js/lag-watch.js:466 |
+| `lagStackOwner` | frontend/js/lag-watch.js:242 |
+| `lagStart` | frontend/js/lag-watch.js:501 |
 | `lagTarget` | frontend/js/lag-watch.js:60 |
 | `lagView` | frontend/js/lag-watch.js:53 |
-| `lagWireSettings` | frontend/js/lag-watch.js:487 |
+| `lagWireSettings` | frontend/js/lag-watch.js:488 |
 
 ### frontend/js/lan-watch.js (19)
 
@@ -7427,33 +7427,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `panelAboveBy` | frontend/js/panel-movable.js:103 |
 | `panelAdopt` | frontend/js/panel-movable.js:570 |
 | `panelApply` | frontend/js/panel-movable.js:357 |
-| `panelChip` | frontend/js/panel-movable.js:1026 |
+| `panelChip` | frontend/js/panel-movable.js:1034 |
 | `panelClamp` | frontend/js/panel-movable.js:393 |
 | `panelClampMove` | frontend/js/panel-movable.js:54 |
 | `panelClampSize` | frontend/js/panel-movable.js:60 |
 | `panelClipBox` | frontend/js/panel-movable.js:156 |
-| `panelCloseBtn` | frontend/js/panel-movable.js:954 |
+| `panelCloseBtn` | frontend/js/panel-movable.js:962 |
 | `panelContains` | frontend/js/panel-movable.js:153 |
 | `panelDock` | frontend/js/panel-movable.js:475 |
 | `panelFit` | frontend/js/panel-movable.js:460 |
 | `panelFull` | frontend/js/panel-movable.js:512 |
-| `panelGripDown` | frontend/js/panel-movable.js:812 |
-| `panelGripKey` | frontend/js/panel-movable.js:877 |
-| `panelGripRoom` | frontend/js/panel-movable.js:670 |
-| `panelHeadDown` | frontend/js/panel-movable.js:679 |
+| `panelGripDown` | frontend/js/panel-movable.js:820 |
+| `panelGripKey` | frontend/js/panel-movable.js:885 |
+| `panelGripRoom` | frontend/js/panel-movable.js:677 |
+| `panelHeadDown` | frontend/js/panel-movable.js:687 |
 | `panelHeadOf` | frontend/js/panel-movable.js:389 |
-| `panelHeadSettle` | frontend/js/panel-movable.js:937 |
+| `panelHeadSettle` | frontend/js/panel-movable.js:945 |
 | `panelId` | frontend/js/panel-movable.js:342 |
 | `panelInset` | frontend/js/panel-movable.js:439 |
 | `panelKeyDelta` | frontend/js/panel-movable.js:267 |
 | `panelLayout` | frontend/js/panel-movable.js:316 |
 | `panelMakesContext` | frontend/js/panel-movable.js:116 |
-| `panelMinHost` | frontend/js/panel-movable.js:923 |
-| `panelMinKey` | frontend/js/panel-movable.js:1122 |
-| `panelMinPlace` | frontend/js/panel-movable.js:1013 |
-| `panelMinTray` | frontend/js/panel-movable.js:999 |
-| `panelMinimise` | frontend/js/panel-movable.js:1053 |
-| `panelModalSync` | frontend/js/panel-movable.js:978 |
+| `panelMinHost` | frontend/js/panel-movable.js:931 |
+| `panelMinKey` | frontend/js/panel-movable.js:1130 |
+| `panelMinPlace` | frontend/js/panel-movable.js:1021 |
+| `panelMinTray` | frontend/js/panel-movable.js:1007 |
+| `panelMinimise` | frontend/js/panel-movable.js:1061 |
+| `panelModalSync` | frontend/js/panel-movable.js:986 |
 | `panelMovableOn` | frontend/js/panel-movable.js:321 |
 | `panelOf` | frontend/js/panel-movable.js:331 |
 | `panelPinned` | frontend/js/panel-movable.js:227 |
@@ -7461,11 +7461,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `panelPushOn` | frontend/js/panel-movable.js:224 |
 | `panelPushSide` | frontend/js/panel-movable.js:236 |
 | `panelPushSync` | frontend/js/panel-movable.js:239 |
-| `panelPushToggle` | frontend/js/panel-movable.js:1132 |
-| `panelReopen` | frontend/js/panel-movable.js:958 |
+| `panelPushToggle` | frontend/js/panel-movable.js:1140 |
+| `panelReopen` | frontend/js/panel-movable.js:966 |
 | `panelReset` | frontend/js/panel-movable.js:516 |
 | `panelResetSize` | frontend/js/panel-movable.js:530 |
-| `panelRestore` | frontend/js/panel-movable.js:1077 |
+| `panelRestore` | frontend/js/panel-movable.js:1085 |
 | `panelRestoreOn` | frontend/js/panel-movable.js:264 |
 | `panelSafe` | frontend/js/panel-movable.js:185 |
 | `panelSave` | frontend/js/panel-movable.js:542 |
@@ -7482,11 +7482,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `panelStoreRead` | frontend/js/panel-movable.js:284 |
 | `panelStoreWrite` | frontend/js/panel-movable.js:292 |
 | `panelSync` | frontend/js/panel-movable.js:487 |
-| `panelTitle` | frontend/js/panel-movable.js:926 |
+| `panelTitle` | frontend/js/panel-movable.js:934 |
 | `panelTopLayer` | frontend/js/panel-movable.js:106 |
 | `panelUnsnap` | frontend/js/panel-movable.js:480 |
 | `panelWatchOpen` | frontend/js/panel-movable.js:494 |
-| `panelWindowResized` | frontend/js/panel-movable.js:1144 |
+| `panelWindowResized` | frontend/js/panel-movable.js:1152 |
 | `panelZoneFor` | frontend/js/panel-movable.js:260 |
 | `panelZoneRect` | frontend/js/panel-movable.js:81 |
 
@@ -30629,7 +30629,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24785)
+## Tests (24792)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -31104,6 +31104,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_commands_own_words.py | 4 |
 | tests/test_companion_acts_l178.py | 12 |
 | tests/test_companion_aloft_bars_1111.py | 4 |
+| tests/test_companion_band_bar_strip.py | 2 |
 | tests/test_companion_band_html_1726.py | 3 |
 | tests/test_companion_bar_stand_1027.py | 2 |
 | tests/test_companion_beats_1108.py | 3 |
@@ -32028,7 +32029,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_followups.py | 20 |
 | tests/test_font_matrix.py | 6 |
 | tests/test_forced_colors_s15.py | 4 |
-| tests/test_forced_layout_1667.py | 14 |
+| tests/test_forced_layout_1667.py | 15 |
 | tests/test_foreign_browser_errors.py | 2 |
 | tests/test_foreign_keys_indexed.py | 1 |
 | tests/test_forgot_password.py | 29 |
@@ -32354,7 +32355,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_lag_panel_moving_1591.py | 4 |
 | tests/test_lag_reader_1716.py | 2 |
 | tests/test_lag_rest_1741.py | 3 |
-| tests/test_lag_rig_seed_1741.py | 2 |
+| tests/test_lag_rig_seed_1741.py | 3 |
+| tests/test_lag_settings_face_264.py | 3 |
 | tests/test_lag_timer_named_1741.py | 4 |
 | tests/test_lag_wblib_1726.py | 2 |
 | tests/test_lan.py | 130 |
@@ -34334,13 +34336,13 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:914 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4434 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4279 |
-| Needs hardware | docs/roadmap/LEDGER.md:278 |
+| Needs hardware | docs/roadmap/LEDGER.md:277 |
 | Next up: retired queues, now the ledger and HANDOVER | docs/ROADMAP.md:214 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:528 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1366 |
-| Owner calls | docs/roadmap/LEDGER.md:274 |
+| Owner calls | docs/roadmap/LEDGER.md:273 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4168 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
 | Phase 10: the Liquid Glass adoptions (½ session) | docs/roadmap/UI_MODERNISATION_PLAN.md:533 |
@@ -34515,7 +34517,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1850 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:4177 |
-| Plan session briefs | docs/roadmap/LEDGER.md:353 |
+| Plan session briefs | docs/roadmap/LEDGER.md:352 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:663 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2610 |
@@ -34575,25 +34577,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:26 |
-| chat | docs/roadmap/LEDGER.md:369 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:453 |
+| chat | docs/roadmap/LEDGER.md:368 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:452 |
 | documents | docs/roadmap/LEDGER.md:33 |
-| documents | docs/roadmap/LEDGER.md:393 |
-| general | docs/roadmap/LEDGER.md:271 |
+| documents | docs/roadmap/LEDGER.md:392 |
+| general | docs/roadmap/LEDGER.md:270 |
 | graph | docs/roadmap/LEDGER.md:24 |
-| graph | docs/roadmap/LEDGER.md:357 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:465 |
+| graph | docs/roadmap/LEDGER.md:356 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:464 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4296 |
 | mindmap | docs/roadmap/LEDGER.md:36 |
-| mindmap | docs/roadmap/LEDGER.md:405 |
-| timeline | docs/roadmap/LEDGER.md:43 |
-| timeline | docs/roadmap/LEDGER.md:429 |
+| mindmap | docs/roadmap/LEDGER.md:404 |
+| timeline | docs/roadmap/LEDGER.md:42 |
+| timeline | docs/roadmap/LEDGER.md:428 |
 | ui-modernisation | docs/roadmap/LEDGER.md:38 |
-| ui-modernisation | docs/roadmap/LEDGER.md:417 |
+| ui-modernisation | docs/roadmap/LEDGER.md:416 |
 | whiteboard | docs/roadmap/LEDGER.md:30 |
-| whiteboard | docs/roadmap/LEDGER.md:381 |
-| world-class | docs/roadmap/LEDGER.md:45 |
-| world-class | docs/roadmap/LEDGER.md:441 |
+| whiteboard | docs/roadmap/LEDGER.md:380 |
+| world-class | docs/roadmap/LEDGER.md:44 |
+| world-class | docs/roadmap/LEDGER.md:440 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2780 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2831 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2938 |

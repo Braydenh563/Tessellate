@@ -34,5 +34,3 @@ below is open work from the night of 2026-09-13 and the morning after,
 with its owner named in the entry.
 
 ## Open items
-
-

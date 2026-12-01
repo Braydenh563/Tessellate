@@ -571,6 +571,13 @@
     if (!panel || !panelMovableOn()) return;
     const st = panelSt(panel);
     if (st.skip) return;
+    //: Every read before the first write (L-ui-modernisation-265): read after the head's buttons and the grip went
+    //: in, these forced a restyle each (5 to 20ms) and a layout on Settings' first open at 4x.
+    const head0 = !st.reset || !st.reset.isConnected;
+    const grip0 = !st.grip || !st.grip.isConnected || st.grip.parentElement !== panel;
+    const pinned = head0 && panelPinned(panel);
+    const cs = grip0 && getComputedStyle(panel);
+    const pad = cs && [parseFloat(cs.paddingRight) || 0, parseFloat(cs.paddingBottom) || 0];
     if (!panel.classList.contains("panel-movable-on")) {
       if (panelFull(panel)) { st.skip = true; return; }
       //: Not laid out yet (a panel touched while hidden): adopt it next time.
@@ -596,7 +603,7 @@
       }
     }
     panelHeadOf(panel)?.classList.add("panel-drag-head");
-    if (!st.reset || !st.reset.isConnected) {
+    if (head0) {
       const head = panelHeadOf(panel);
       const actions = head && head.querySelector(":scope > .dialog-head-actions");
       if (head) {
@@ -628,7 +635,7 @@
         push.appendChild(pushIcon);
         tools.insertBefore(push, btn);
         st.push = push;
-        if (panelPinned(panel)) {
+        if (pinned) {
           const min = document.createElement("button");
           min.type = "button";
           min.className = "icon-only ghost small dialog-head-btn panel-min";
@@ -651,7 +658,7 @@
       st.min.title = `Minimise ${label} (Shift+Escape)`;
     }
     panelSync(panel);
-    if (!st.grip || !st.grip.isConnected || st.grip.parentElement !== panel) {
+    if (grip0) {
       const grip = document.createElement("button");
       grip.type = "button";
       grip.className = "panel-grip";
@@ -659,7 +666,7 @@
       grip.title = "Drag to resize. Double-click resets the size. Arrow keys move, Shift and arrow keys resize, Home resets.";
       panel.appendChild(grip);
       st.grip = grip;
-      panelGripRoom(panel, grip);
+      panelGripRoom(grip, pad);
     }
   }
   //: The grip is the card's last row and hangs into its padding (INBOX 1454):
@@ -667,12 +674,13 @@
   //: and sticky `bottom`, capped at the grip's own size so a deep padding does
   //: not float it. Cards differ (20 by 16 on `.card`, 12.8 on a popup, 0 on the
   //: palette), which is why the CSS cannot say it.
-  function panelGripRoom(panel, grip) {
-    const cs = getComputedStyle(panel);
-    const size = grip.offsetHeight || 28;
-    const cap = (v) => Math.max(0, Math.min(parseFloat(v) || 0, size));
-    const pb = cap(cs.paddingBottom);
-    grip.style.marginRight = `${-cap(cs.paddingRight)}px`;
+  function panelGripRoom(grip, [right, bottom]) {
+    //: The grip is at least 1.75rem, 25.4px at the 14.5px Small root: a padding under that never needs its size,
+    //: which would lay the panel out again (L-ui-modernisation-265).
+    const size = Math.max(right, bottom) > 25 ? grip.offsetHeight || 28 : 28;
+    const cap = (v) => Math.max(0, Math.min(v, size));
+    const pb = cap(bottom);
+    grip.style.marginRight = `${-cap(right)}px`;
     grip.style.marginBottom = `${-pb}px`;
     grip.style.bottom = `${-pb}px`;
   }

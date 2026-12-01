@@ -15,11 +15,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 1 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 0 | 0 | 3 | 0 | 0 |
+| ui-modernisation | 0 | 0 | 0 | 2 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 169 | 54 | 0 | 69 | 353 |
 | general | 0 | 0 | 0 | 0 | 1 | 0 |
-| all | 130 | 169 | 57 | 3 | 70 | 356 |
+| all | 130 | 169 | 57 | 2 | 70 | 356 |
 
 ## graph
 
@@ -36,8 +36,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-253** `ui-modernisation` owner-call, M: Companion top third cut just before the status-bar tuck: not reproduced, needs the owner's viewport and steps. From worker brief, owner bug. Evidence: tuck probes at 600x400, 700x420, 820x520, 420x640: 0 top-clip frames; ancestors measured per frame
-- [ ] **L-ui-modernisation-254** `ui-modernisation` owner-call, M: Desktop companion pink patch above the closed mouth: not reproduced at rest; check the open-to-closed mouth crossfade. From worker brief, owner bug. Evidence: closed mouth clean at rest in 17 moods; tongue pink #ff94aa only under grin, big, laugh; crossfade frames not captured
+- [ ] **L-ui-modernisation-254** `ui-modernisation` owner-call, M: Desktop companion pink patch above the closed mouth: not reproduced at rest; check the open-to-closed mouth crossfade. From worker brief, owner bug. Evidence: closed mouth clean at rest in 17 moods; tongue pink #ff94aa only under grin, big, laugh; crossfade frames not captured; 2026-11-30 owner shots: the small pink circle about 90px above Atlas in the riding and orbit poses is her pink orbiter planet (`.atl-planet-pink`, characters-lazy.css:1844), not a mouth patch; ask the owner which they meant
 - [ ] **L-ui-modernisation-255** `ui-modernisation` owner-call, S: Atlas third eyebrow: not reproduced as a brow; find which stroke the owner reads as one (fringe lock, lid line, eye arc mid-ease). From worker brief, owner bug. Evidence: 2 brow-line paths in 17 moods x 2 looks; tests/test_atlas_two_brows.py pins the source; third stroke not found
 
 ## timeline

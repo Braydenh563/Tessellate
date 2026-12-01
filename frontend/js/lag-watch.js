@@ -162,7 +162,8 @@
     };
     event.t = now;
     if (cause) {
-      recordBrowserLog("WARN", [`Lag: ${kind} ${event.ms}ms on ${event.view}: ${event.cause}`]);
+      //: An input's split (L264).
+      recordBrowserLog("WARN", [`Lag: ${kind} ${event.ms}ms on ${event.view}: ${event.cause}${event.run_ms >= 0 ? ` (wait/run/paint ${event.wait_ms}/${event.run_ms}/${event.paint_ms}ms)` : ""}`]);
       LAG.byCause.set(`${kind}|${cause}`, event);
       if (LAG.byCause.size > 40) LAG.byCause.delete(LAG.byCause.keys().next().value);
     } else {

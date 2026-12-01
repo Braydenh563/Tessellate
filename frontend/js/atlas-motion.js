@@ -626,7 +626,10 @@
   atlasRigWake.look.soon = (rig, ms) => {
     if (rig.looking) return;
     rig.looking = true;
-    setTimeout(atlasRigWake.look, ms, rig);
+    //: Then the task after the next drawn frame: a bare timer could land after any task that dirtied the
+    //: page since the draw (owner log 2026-11-30: atlasRigLook 22ms, 21 of it forced layout, after a
+    //: pointerout on the dashboard's dock), and its reads paid for that task's restyle.
+    setTimeout(() => atlasRigWake.afterPaint(() => atlasRigWake.look(rig), 1), ms);
   };
   //: The walk's arm swing, [shoulder, elbow] offsets in degrees (L82): 1.3 strides a second, 9 masculine, 6 feminine, arms half a stride apart.
   atlasRigFrame.walkSwing = function (side, look, now) {

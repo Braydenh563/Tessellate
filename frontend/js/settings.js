@@ -347,8 +347,8 @@ async function openSettingsModal(section = "models", scrollToId = null) {
   //: Your face in the head (`#settings-profile-btn`) redrawn on every open:
   //: reported still showing an older look (the owner at release) and not
   //: reproduced, so whatever path changed the look without a repaint, the
-  //: window never opens on a stale one.
-  paintUserMarks();
+  //: window never opens on a stale one. After a drawn frame: a new face's measure paid the window's restyle (L264).
+  afterFrames(() => setTimeout(paintUserMarks), 1);
   //: A frame on: focusing a button in a window just un-hidden lays the whole window out inside
   //: the press (60ms style + 12 layout at 4x), and the reads after it laid out a second time.
   afterFrames(() => $("settings-close").focus(), 1);
