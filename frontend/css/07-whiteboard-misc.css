@@ -1540,8 +1540,11 @@ body.scroll-top-visible .skills-split > .tab-main {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* One line where it fits; in a wide-glyph font (mono at 1024: +3px) the words wrap inside the
+     button rather than run past the sidebar, so it never clips. */
   #doc-browse-all {
-    white-space: nowrap;
+    max-width: 100%;
+    white-space: normal;
   }
   #doc-browse-all > .ph-trail {
     display: none;
