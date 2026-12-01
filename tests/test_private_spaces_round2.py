@@ -16,6 +16,8 @@ import sqlite3
 
 import pytest
 
+from tests._frozen_clock import freeze_reminder_clock
+
 from tessellate.core import deps, spacelock
 
 PASSWORD = "first-pass"
@@ -145,7 +147,9 @@ def test_the_chat_inside_keeps_nothing_in_the_clear(ai_signed_in, fake_ollama):
     assert SECRET in got.text
 
 
-def test_a_reminder_made_inside_is_sealed_at_rest(signed_in):
+def test_a_reminder_made_inside_is_sealed_at_rest(signed_in, monkeypatch):
+    #: The due time below is a fixed date: on the real clock it fell into the past at 2026-12-01T09:00 and the route refused it.
+    freeze_reminder_clock(monkeypatch)
     client = signed_in
     space = _space(client)
     _unlock(client)
@@ -236,7 +240,9 @@ def test_open_it_reads_as_itself_again(signed_in):
 # --- 3. The browser's reminder words -----------------------------------------
 
 
-def test_the_browser_announces_a_private_reminder_without_its_words(signed_in):
+def test_the_browser_announces_a_private_reminder_without_its_words(signed_in, monkeypatch):
+    #: The due time below is a fixed date: on the real clock it fell into the past at 2026-12-01T09:00 and the route refused it.
+    freeze_reminder_clock(monkeypatch)
     client = signed_in
     space = _space(client)
     _unlock(client)

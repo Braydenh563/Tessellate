@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 - The side-by-side page fetch test counts concurrent fetches at a barrier instead of timing real sleeps, so a loaded CI runner cannot fail it
+- Private space reminder tests run on the suite's fixed clock: their due time, 2026-12-01 09:00, passed on the real clock and the route refused it (5 posts in 4 tests).
 - More board commands: rows show the short menu name and keep the sentence as a tooltip, so no label clips on a phone (L-general-84).
 - Dashboard More sheet: the Continue row collapses newlines and clips at 30 characters so its label no longer overflows on a phone (L-general-84).
 
