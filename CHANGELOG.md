@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 - Atlas: the dress's top is drawn again in the body's layer and turns with the torso on its own timeline; the JS bend follow and its observer are gone (join step at most 0.15px feminine, 0.04 masculine at MAX 0.5, 5 sweeps; was 0.8-1.3px).
+- Map pan with the companion on is 3x faster again: the lower body's idle drift no longer names `#nm-buddy[class*="nmb-act-"]` as an ancestor (it restyled the whole figure on every buddy class change); the act still wins by specificity.
 - Atlas: the lower body meets the torso at its own width and no longer slides at the join (idle step 2.79px to 0.67-1.15px; posed states still up to 1.2px).
 - Documents at 768: a code file's bar keeps one row (its help is a row of the ⋯ menu under 820 of dock; 94px to 44px).
 - Settings on a phone: a stacked row's dropdown list is as wide as its options and opens under the field (Filing style 264px to 106px at 390).

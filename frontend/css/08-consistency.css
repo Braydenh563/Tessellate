@@ -8452,13 +8452,13 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
        too: under the drift the lower body held the act's still lean while
        the torso swung through it, and slid 2.6 units at the join
        (L-world-class-873, his tail chase). */
-    &.atl-layer-lower:not(#nm-buddy[class*="nmb-act-"] *) { animation: atl-skirt-idle 5.6s ease-in-out infinite alternate; }
+    :where(&.atl-layer-lower) { animation: atl-skirt-idle 5.6s ease-in-out infinite alternate; }
     &:is(.atl-layer-neb, .atl-layer-neb-front) { animation: atl-neb-drift 13s ease-in-out infinite alternate; }
     /* INBOX 577: the stream's drift starts at its middle (the rest pose),
        the near half a beat behind the far one. */
     &:is(.atl-layer-neb, .atl-layer-neb-front) { animation-delay: -6.5s; }
     &.atl-layer-neb-front { animation-delay: -5.4s; }
-    &.atl-layer-lower:not(#nm-buddy[class*="nmb-act-"] *) { animation-delay: -2.8s; }
+    :where(&.atl-layer-lower) { animation-delay: -2.8s; }
     &[data-atlas-mood="happy"].atl-layer-tail, &[data-atlas-mood="delighted"].atl-layer-tail, &[data-atlas-mood="love"].atl-layer-tail, &[data-atlas-mood="laughing"].atl-layer-tail { animation: atl-wag 0.8s ease-in-out infinite alternate; }
     &.atl-layer :is(.atl-rig, .atl-blink.nm-blinks, .atl-blink.nm-blinks .atl-lid, .atl-blink.nm-blinks > :is(.atl-lashes,.atl-liner:not(.atl-liner-low)), .atl-sway, .atl-mane, .atl-tail-swish, .atl-ring-drift, .atl-ring-glint, .atl-aura, .atl-core-glow, .atl-mood, .atl-float) { animation: none; }
     &[data-atlas-mood="love"].atl-layer-fx-1 { animation: atl-rise 2.6s ease-out infinite; }

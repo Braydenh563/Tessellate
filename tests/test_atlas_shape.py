@@ -101,7 +101,10 @@ def test_the_skirt_and_the_nebula_move_in_the_large_view_too():
     # The large view draws the layered figure (atlasFigure), so the loops
     # are written for every layered figure, not for #nm-buddy alone.
     # An act's loop takes the lower layer as it takes the torso's (L-world-class-873).
-    for loop in ('&.atl-layer-lower:not(#nm-buddy[class*="nmb-act-"] *) { animation: atl-skirt-idle', "&:is(.atl-layer-neb, .atl-layer-neb-front) { animation: atl-neb-drift"):
+    # The act wins by specificity (`:where` keeps the idle drift at zero), not by a
+    # `:not(#nm-buddy[class*=...] *)`, whose class-substring ancestor made every
+    # buddy class change restyle the whole figure (map pan 3x slower, L-world-class-873).
+    for loop in (":where(&.atl-layer-lower) { animation: atl-skirt-idle", "&:is(.atl-layer-neb, .atl-layer-neb-front) { animation: atl-neb-drift"):
         assert loop in CSS
     assert "#nm-buddy .atl-layer-neb" not in CSS
 
