@@ -1,4 +1,6 @@
-"""Sorting, grouping and filing the saved chats (L-world-class-180): the view route, the folder route,
+"""Source text: the sidebar's ordering is page JS that needs a browser to render, so the test pins its words alongside the server route and tool it calls.
+
+Sorting, grouping and filing the saved chats (L-world-class-180): the view route, the folder route,
 the `edit_chats` tool with its Undo, the sentences that reach it, and the sidebar's own ordering code."""
 
 from __future__ import annotations

@@ -1,4 +1,6 @@
-"""L151: non-Atlas companions in the desk overlay. Every picker row is choosable (none is greyed), every key the picker offers is
+"""Source text: the overlay picker and the page capture are host and page code that needs a desktop window, so the test pins their source against each other.
+
+L151: non-Atlas companions in the desk overlay. Every picker row is choosable (none is greyed), every key the picker offers is
 one the host accepts, and the page's capture (`desk-frames.js`) names every frame the overlay needs of a figure it has no
 shipped pictures of. Measured on the running app, 'You, from your name': 54 frames asked, 54 drawn, none empty, 19.2 s."""
 

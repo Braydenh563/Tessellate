@@ -13,6 +13,8 @@ package's state changes.
 
 from __future__ import annotations
 
+from tests._css_paths import FORMER_08, sheets  # 08-consistency.css was dissolved (UI plan 13b)
+
 from tests._help_text import help_more_text
 import re
 from pathlib import Path
@@ -80,6 +82,6 @@ def test_a_notice_button_never_shrinks_below_its_word():
     the min-content floor, so `flex: 0 1 auto` could squeeze it; the text
     span wraps instead. A CSS rule, because the fit is only measurable in a
     browser (fontmatrix.js)."""
-    css = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
+    css = sheets(*FORMER_08)
     body = re.search(r"(?m)^\.notice > button \{([^}]*)\}", css)
     assert body and "flex: none" in body.group(1)

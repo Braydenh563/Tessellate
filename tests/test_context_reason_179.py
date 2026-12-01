@@ -1,4 +1,6 @@
-"""L-chat-179 (the owner, 2026-10-10: "why is the token window limit for this model soooo low"): every turn's
+"""Source text: the pill's popover is drawn by page JS that needs a browser, so the test pins the source that shows the stats sentence beside the server's wording of it.
+
+L-chat-179 (the owner, 2026-10-10: "why is the token window limit for this model soooo low"): every turn's
 stats say why the window is the size it is, and the pill's popover shows that sentence."""
 
 from __future__ import annotations

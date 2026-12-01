@@ -1,4 +1,6 @@
-"""L-general-85: a menu opened from a point sits 5px from it, not 15 (the anchor had a line box)."""
+"""Source text: a menu's offset is measured only in a running browser (anchorsmotion.js); this pins the CSS rule that gives it.
+
+L-general-85: a menu opened from a point sits 5px from it, not 15 (the anchor had a line box)."""
 import re
 
 from pathlib import Path
@@ -14,6 +16,7 @@ def _rule(selector: str) -> str:
 
 
 def test_pointer_menu_wrap_and_anchor_are_block_without_a_line_box():
-    wrap = _rule(".pointer-menu-host .menu-wrap")
+    """Source text: the wrap and the anchor are blocks with no line box (the rule L-ui-modernisation-60 wrote for the same fault)."""
+    wrap = _rule(".pointer-menu-host > .menu-wrap")
     assert "display: block" in wrap and "line-height: 0" in wrap
-    assert "display: block" in _rule(".pointer-menu-host .menu-wrap > .pointer-menu-anchor")
+    assert "display: block" in _rule(".pointer-menu-host > .menu-wrap > .pointer-menu-anchor.pointer-menu-anchor")

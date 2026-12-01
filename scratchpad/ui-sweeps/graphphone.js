@@ -13,7 +13,7 @@
 //
 //   BASE=http://127.0.0.1:8971 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //     NODE_PATH=/opt/node22/lib/node_modules node scratchpad/ui-sweeps/graphphone.js
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
 const { quietFirstRun } = require('./lib.js');
 const PW = 'testpassword123';
 const BASE = process.env.BASE || 'http://127.0.0.1:8781';
@@ -144,19 +144,8 @@ async function touch(cdp, type, points) {
         const x = b.left + b.width * fx;
         const y = b.top + b.height * fy;
         if (document.elementFromPoint(x, y) !== canvas) continue;
-        // gcWorldPoint and gcNodeAtWorld are private to graph-canvas.js's closure; gcTab is on
-        // window, so the same hit test is done here: nearest node within its radius plus the
-        // touch slop (GC_SLOP_PX, 20 on a coarse pointer) in world units.
-        const t = gcTab.transform || d3.zoomIdentity;
-        const [wx, wy] = t.invert([x - b.left, y - b.top]);
-        const slop = (matchMedia('(pointer: coarse)').matches ? 20 : 6) / (t.k || 1);
-        let node = null;
-        let best = Infinity;
-        for (const n of gcTab.nodes) {
-          if (!Number.isFinite(n.x) || !Number.isFinite(n.y)) continue;
-          const d = Math.hypot(n.x - wx, n.y - wy);
-          if (d <= (n.r || 4) + slop && d < best) { best = d; node = n; }
-        }
+        const [wx, wy] = renderGraphCanvas.sweep.worldPoint({ clientX: x, clientY: y });
+        const node = renderGraphCanvas.sweep.nodeAtWorld(wx, wy);
         if (node && !node.isGroup && !onNode) onNode = [Math.round(x), Math.round(y), node.id];
         if (!node && !empty) empty = [Math.round(x), Math.round(y)];
       }
@@ -223,8 +212,7 @@ async function touch(cdp, type, points) {
       // gcSelectionChanged is private to graph-canvas.js's closure; an empty selection
       // is what it would draw: the dock hidden, the count at zero.
       gcTab.selected.clear();
-      document.getElementById('graph-selection-dock')?.classList.add('hidden');
-      gcRequestDraw(gcTab);
+      renderGraphCanvas.sweep.selectionChanged(gcTab);
     });
     const [ex, ey] = points.empty;
     await hold(ex, ey);
@@ -275,8 +263,7 @@ async function touch(cdp, type, points) {
       // gcSelectionChanged is private to graph-canvas.js's closure; an empty selection
       // is what it would draw: the dock hidden, the count at zero.
       gcTab.selected.clear();
-      document.getElementById('graph-selection-dock')?.classList.add('hidden');
-      gcRequestDraw(gcTab);
+      renderGraphCanvas.sweep.selectionChanged(gcTab);
     });
   }
 

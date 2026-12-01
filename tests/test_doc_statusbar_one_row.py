@@ -33,6 +33,19 @@ def test_no_stylesheet_lets_the_strip_wrap_again():
             assert "flex-wrap: wrap" not in body, path.name
 
 
+def test_the_strip_tightens_its_gaps_on_a_phone():
+    """Source text: the mono font at 390px put the file type button 7px past
+    the strip (`overflow: hidden` cut it): the buttons keep their words, so
+    the gaps between items give way instead (fontmatrix, 2026-11-14)."""
+    base = (CSS / "05-sidebars-themes.css").read_text(encoding="utf-8")
+    base = re.sub(r"/\*.*?\*/", "", base, flags=re.S)
+    match = re.search(
+        r"@media \(max-width: 599\.98px\) \{\s*#tab-documents \.doc-statusbar \{([^}]*)\}", base
+    )
+    assert match
+    assert "gap: var(--space-1)" in match.group(1)
+
+
 def test_the_goal_and_findings_labels_give_way_before_the_type_picker():
     """L-general-43: with the mono font at 390 the strip's items needed 373px
     of 330 (goal 104, findings 133, type 90), and the type picker ended at 397

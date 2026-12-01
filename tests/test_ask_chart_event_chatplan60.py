@@ -1,4 +1,6 @@
-"""L-chat-60: the Ask box draws the `chart` stream event (CHAT_PLAN F5).
+"""Source text: the chart event is handled by page JS in answer-kit.js and ask-compose.js that needs a browser to draw, so the test pins which callers pass the handler.
+
+L-chat-60: the Ask box draws the `chart` stream event (CHAT_PLAN F5).
 
 Measured before: `answer-kit.js` handled `event.type === "chart"` only when a
 caller passed `onChart`, and `ask-compose.js` passed none, so a no-model answer

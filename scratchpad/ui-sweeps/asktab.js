@@ -197,29 +197,10 @@ function waitForFake() {
     // reads. A count alone would hide *which* one is missing, which is the
     // half of "make sure all the badges show" that decides the fix.
     const entry = mine[0];
-    const want = [];
-    if (entry.is_private) want.push('private');
-    if (entry.pinned) want.push('favourite');
-    if (entry.is_draft) want.push('draft');
-    want.push(entry.category);
-    for (const tag of entry.tags) want.push(tag);
-    // A confident score is quiet text ("72%"); a low one reads "AI 40%: check this".
-    if (entry.ai_confidence > 0 && !entry.user_filed) want.push(`${entry.ai_confidence}%`);
-    for (const doc of entry.documents || []) want.push(doc.title);
-    if (entry.source_url) want.push(entry.source_title || entry.source_url);
-    for (const when of entry.dates || []) want.push(when.phrase);
-    // The space chip's own condition, asked of the API rather than of
-    // `spacesCache`: a top-level `const` in a classic script is not on
-    // `window`, so reading it from a probe silently answers undefined and the
-    // implied count comes back one short of a row that is in fact correct.
-    const spaces = await apiJson('/spaces').catch(() => []);
-    const active = typeof activeSpaceId === 'function' ? activeSpaceId() : null;
-    // Only when more than one space exists and the notes in view span them (entry-card.js).
-    if (entry.workspace_id && spaces.length > 1 && typeof notesSpanSpaces === 'function' && notesSpanSpaces() && (active === 'all' || entry.workspace_id !== Number(active))) {
-      const space = spaces.find((s) => s.id === entry.workspace_id);
-      want.push(space ? space.name : 'a space that no longer exists');
-    }
-    if (entry.source_path) want.push(entry.source_path.split('/').pop());
+    // Ask's Matching records are record cards now (INBOX 1735, DESIGN.md): one facts line,
+    // `.record-meta`, carries the category and the date, and the tags, files and dates stay on the
+    // note itself. So what the data implies for this row is the category and the date.
+    const want = [entry.category];
 
     const liBox = li.getBoundingClientRect();
     // A chip folded into "+N" is [hidden], not a badge that failed to draw.
@@ -234,7 +215,7 @@ function waitForFake() {
       };
     });
     // A tag folded into "+N" is still on the card (its menu lists it).
-    const folded = [...li.querySelectorAll('.entry-meta [data-tag][hidden]')].map((c) => c.dataset.tag);
+    const folded = [];
     const shown = chips.map((c) => c.text).concat(folded).join(' | ');
     // The card says category, date, score and mentions only (DESIGN, the
     // Matching records card: "never an empty slot or a lone icon"); tags and
@@ -289,9 +270,9 @@ function waitForFake() {
       .map((c) => c.text));
     // "Add tags" (a control in Browse) is "No tags yet" in Ask, where the row is read-only.
     const same = (t) => (t === 'Add tags' ? 'No tags yet' : t);
-    // "Add tags" is an empty-slot control; the Ask card never draws an empty
-    // slot (DESIGN: "never an empty slot"), so it has no counterpart there.
-    const lost = browse.filter((b) => !askSame.map(same).includes(same(b)) && !actionOnly.has(b) && b !== 'Add tags');
+    // A record card keeps the category and the date only (INBOX 1735): the tags and the Browse
+    // controls ("Add tags", an empty-slot control the card never draws) are not on it by design, so the category is what must carry across.
+    const lost = browse.slice(0, 1).filter((b) => !askSame.map(same).includes(same(b)) && !actionOnly.has(b) && b !== 'Add tags');
     numbers.badgesInBrowse = browse.length;
     numbers.badgesInAsk = askSame.length;
     numbers.badgesLostInAsk = lost;
@@ -403,10 +384,12 @@ function waitForFake() {
 
   await page.waitForFunction(() => {
     const a = document.getElementById('ai-answer');
-    // Done = the turn's own exit showed Copy; text alone is true while the
-    // "searching" label is up, before the first token.
+    // And Stop gone: the answer box drops `is-streaming` between phases with
+    // words already in it, so that alone read the numbering mid-answer.
+    // Done = the turn's own exit showed Copy; text alone is true while the "searching" label is up, before the first token.
     const copy = document.getElementById('copy-btn');
     return a && a.textContent.trim().length > 20 && !a.classList.contains('is-streaming')
+      && !!document.getElementById('stop-btn')?.classList.contains('hidden')
       && copy && !copy.classList.contains('hidden');
   }, { timeout: 90000 }).catch(() => {});
   await page.waitForTimeout(2500);
@@ -467,7 +450,9 @@ function waitForFake() {
         n: mark ? Number(mark.textContent.replace(/\D/g, '')) : null,
         visible: !!r && r.width > 0 && r.height > 0,
         // Horizontal intersection: the number sits in a gutter on either side.
-        overlap: r && br ? Math.round((Math.min(r.right, br.right) - Math.max(r.left, br.left)) * 10) / 10 : null,
+        // Both axes, against the words' own line boxes: the card puts the number in a corner of a
+        // body box that spans the card (INBOX 1735), so the box overlapping it is not the words.
+        overlap: r && body ? Math.round(Math.max(0, ...[...(() => { const g = document.createRange(); g.selectNodeContents(body); return g.getClientRects(); })()].map((t) => Math.min(r.right, t.right) - Math.max(r.left, t.left) > 0 && Math.min(r.bottom, t.bottom) - Math.max(r.top, t.top) > 0 ? Math.min(r.right, t.right) - Math.max(r.left, t.left) : 0)) * 10) / 10 : null,
       };
     });
     return { marks, rows };

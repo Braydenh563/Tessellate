@@ -1,4 +1,6 @@
-"""A place named in full is the first answer in both searches (L-ui-modernisation-32).
+"""Source text: the frontend has no JS test runner here; a browser sweep shows the behaviour, and this pins the code path that gives it.
+
+A place named in full is the first answer in both searches (L-ui-modernisation-32).
 
 The trust read found the palette and Find anything ranking a place and the
 rows that merely mention it differently for the same kind of query. Measured

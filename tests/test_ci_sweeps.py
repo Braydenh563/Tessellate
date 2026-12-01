@@ -1,4 +1,6 @@
-"""The stable ui sweeps run in CI (L-general-20).
+"""Source text: CI configuration and repo files only act on a CI runner; their words are the contract this checks.
+
+The stable ui sweeps run in CI (L-general-20).
 
 These read the workflow and the list because the job itself runs only on
 GitHub's runner: what can be checked here is that the job calls the script,

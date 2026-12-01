@@ -1,4 +1,6 @@
-"""L729 (owner, 2026-11-12): the answer bubble's label is Atlas's assistant with no model and Atlas, <model> with one;
+"""Source text: the bubble label and the Why trail name are built in page JS that needs a rendered chat, so the test pins the words that choose them.
+
+L729 (owner, 2026-11-12): the answer bubble's label is Atlas's assistant with no model and Atlas, <model> with one;
 the Why trail says the same name."""
 
 from tests._app_js import frontend_text

@@ -454,7 +454,7 @@ document.addEventListener("click", (event) => {
 //: two inside it as themselves. Now the card is only a box, and its title is
 //: the one control that opens it: a button by role, a Tab stop, Enter or
 //: Space to open. Its click area is stretched over the whole card by
-//: `.card-open::after` (08-consistency.css), so a press anywhere on the card
+//: `.card-open::after` (07-whiteboard-misc.css), so a press anywhere on the card
 //: still lands on the title and opens it, and the tick, the ⋯ and a link in
 //: the preview sit above that overlay as controls of their own. The host
 //: keeps its own click listener, which the overlay's press bubbles to, so
@@ -747,8 +747,6 @@ function placeEscapedMenu(menu, opener) {
   if (left + box.width > window.innerWidth - margin) {
     left = Math.max(margin, window.innerWidth - margin - box.width);
   }
-  if (top + box.height > window.innerHeight - margin) {
-    const above = anchor.top - 4 - box.height;
     //: **Both edges, not just the top.** This branch used to accept `above`
     //: on `above >= margin` alone, which is only half the question: with a
     //: trigger below the fold (a card the list has scrolled past, a menu
@@ -758,9 +756,15 @@ function placeEscapedMenu(menu, opener) {
     //: past the window and nothing able to bring that back. The fallback
     //: below, which pins the box to the last position that fits, was always
     //: the right answer for that case.
-    const fits = above >= margin && above + box.height <= window.innerHeight - margin;
-    top = fits ? above : Math.max(margin, foot - margin - box.height);
-  }
+  //: Neither side fits: the one rule (`menuSidePlan`), capped on the roomier side. Pushed up into the
+  //: window instead, Settings Logs More at 390x844 (679px) covered its own button (157 against 281).
+  //: The clamp keeps an opener off the window's edge (the case above) inside it.
+  const plan = menuSidePlan(box.height, anchor, 4, margin);
+  menu.style.overflowY = plan.cap === null ? "" : "auto";
+  if (plan.cap !== null) menu.style.maxHeight = `${plan.cap}px`;
+  const height = plan.cap ?? box.height;
+  if (plan.up) top = anchor.top - 4 - height;
+  top = Math.max(margin, Math.min(top, foot - margin - height));
   menu.style.left = `${Math.round(left)}px`;
   menu.style.top = `${Math.round(top)}px`;
   menu.style.visibility = "";
@@ -1325,6 +1329,8 @@ function wireMenuKeyboard(menu, opener) {
         //: at all and left the focus where it was, which is the one thing a
         //: person who has just opened a menu will try.
         ':scope > [role="group"] > [role="menuitem"], ' +
+        //: and a group inside a layout column (the board's View menu).
+        ':scope > [role="none"] > [role="group"] > [role="menuitem"], ' +
         //: The View menu's two `.wb-menu-col` columns.
         ':scope > .wb-menu-col > [role="group"] > [role="menuitem"]'
       ),
@@ -1423,7 +1429,9 @@ function buildMenuGroupButton(label, subItems) {
   let openedByHoverAt = 0;
   const groupWrap = document.createElement("div");
   groupWrap.className = "menu-group";
-  groupWrap.setAttribute("role", "none"); //: ARIA allows no wrapper in a menu.
+  // A wrapper in a role="menu" must say it is none of the menu's business.
+  groupWrap.setAttribute("role", "none");
+
   const trigger = document.createElement("button");
   trigger.setAttribute("role", "menuitem");
   trigger.setAttribute("aria-haspopup", "menu");
@@ -1555,12 +1563,9 @@ function buildMenuGroupButton(label, subItems) {
   submenu.addEventListener("keydown", (event) => {
     const subItems = [...submenu.querySelectorAll(':scope > [role="menuitem"]')];
     const current = subItems.indexOf(document.activeElement);
-    if (event.key === "ArrowDown") {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      subItems[(current + 1) % subItems.length]?.focus();
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      subItems[(current - 1 + subItems.length) % subItems.length]?.focus();
+      subItems[(current + (event.key === "ArrowDown" ? 1 : -1) + subItems.length) % subItems.length]?.focus();
     } else if (event.key === "ArrowLeft" || event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation(); // don't also close the whole menu on ArrowLeft
@@ -1624,3 +1629,4 @@ function historyActorLabel(actor) {
   }
   return actor;
 }
+

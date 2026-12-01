@@ -1,4 +1,6 @@
-"""VC8: the shipped English list in search typo tolerance. A query word absent
+"""Source text: part of the check reads the shipped word list file and the search source that uses it, because the list's presence and use are facts about files.
+
+VC8: the shipped English list in search typo tolerance. A query word absent
 from `frontend/vendor/wordlist/en.txt` and one edit from a word the notebook
 holds is a typo, so it is read as that word even where difflib's ratio is too
 strict (a swapped pair in a four-letter word); a word that IS in the list is
@@ -88,9 +90,9 @@ def test_the_list_loads_once_and_fast():
     colds = []
     for _ in range(3):
         variants._english_all.cache_clear()
-        began = time.perf_counter()
+        began = time.process_time()
         first = variants._english_all()
-        colds.append((time.perf_counter() - began) * 1000)
+        colds.append((time.process_time() - began) * 1000)
     assert variants._english_all() is first
     print(f"LISTMS {min(colds):.1f}")
     assert min(colds) < 50

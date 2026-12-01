@@ -179,6 +179,19 @@ console.log(JSON.stringify({ walked, loaded, day, saved: asked.length }));
     assert "renderTimelineDayStrip({ fresh: true })" in _function(TIMELINE, "async function renderTimeline(")
 
 
+def test_the_month_picker_is_built_by_the_popover_shell_not_a_click_listener() -> None:
+    # The owner 2026-11-22: "November 2026" opened an empty picker (no title, no days). menus.js's
+    # shared capture listener stops the press before a listener on the trigger runs, so the grid is
+    # built from `_beforeOpen` (measured: title "November 2026", 7 weekday names, 30 days; sweep
+    # scratchpad/ui-sweeps/monthpop.js).
+    wiring = TIMELINE[TIMELINE.index('const button = $("timeline-month-btn");') :][:1200]
+    assert "pop._beforeOpen = () => renderTimelineMonthPop(" in wiring
+    assert "pop._afterOpen = " in wiring
+    assert "button.addEventListener(" not in wiring
+    menus = frontend_text("menus.js")
+    assert "panel._beforeOpen?.();" in menus
+
+
 def test_on_a_phone_the_month_gives_up_its_caret_so_the_year_menu_stays_in_the_run():
     """Measured at 390 (phonechrome.js): arrow 44 + "November 2026" with its caret 156 +
     arrow 44 + "Any year" 102 + three 4px gaps is 358px in a 330px strip, so the year menu wrapped

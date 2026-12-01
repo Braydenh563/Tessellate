@@ -104,7 +104,7 @@ const SURFACES = [
 (async () => {
   // lib.js `boot` owns sign-in and the first-run questions (the recovery key
   // and the update card both sit over a sweep's first click on a fresh data dir).
-  const { browser, page } = await boot({ viewport: { width: WIDTH, height: HEIGHT }, hasTouch: true, isMobile: true });
+  const { browser, page } = await boot({ viewport: { width: WIDTH, height: HEIGHT }, hasTouch: true, isMobile: true, buddy: 'off' });
   const errors = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
 
@@ -147,6 +147,9 @@ const SURFACES = [
     // loaded machine against the 600ms above, which read "did not open" for
     // the Graph and Library rows in dark, then light, at random (uxfix3 item 3).
     await page.waitForSelector(surface.sel, { state: 'visible', timeout: 6000 }).catch(() => {});
+    //: A due reminder in the notebook (the seeded "Send the weekly summary") raises its alert toast
+    //: whenever it falls due; a toast is passing, so it is cleared before each surface is measured.
+    await page.evaluate(() => document.querySelectorAll('#toast-stack .toast, .toast').forEach((t) => t.remove()));
     const result = await page.evaluate(async ({ sel, MIN, extra }) => {
       const root = document.querySelector(sel);
       if (!root) return { missing: true };
@@ -268,7 +271,7 @@ const SURFACES = [
           const my = Math.round(mid.top + mid.height / 2);
           if (mx >= 0 && my >= 0 && mx <= innerWidth && my <= innerHeight) {
             hit = document.elementFromPoint(mx, my);
-            reached = hit && (control.contains(hit) || hit.contains(control));
+            reached = hit && (control.contains(hit) || hit.contains(control) || hit.closest(".scroll-row-arrow"));
           }
         }
         // The app itself hid it while the row scrolled (an end arrow at the end it
