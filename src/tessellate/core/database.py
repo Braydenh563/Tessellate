@@ -591,7 +591,7 @@ class Entry(Base, WorkspaceMixin):
     #: is the right answer rather than a missing one: an entry nobody has
     #: opened *since the app learned to remember* has no opening to report,
     #: and every reader below falls back to `updated_at` for it.
-    last_opened_at: Mapped[datetime | None] = mapped_column(SaDateTime, default=None)
+    last_opened_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
     #: **When a person last changed what the note says**: its text (and so
     #: its title), its tags or its category. Not `updated_at`, which has
     #: `onupdate=stamp` and so moves when the note is merely opened (the
