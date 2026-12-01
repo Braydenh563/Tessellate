@@ -1702,14 +1702,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `syncAgentOpenNoteToggle` | frontend/js/palette.js:336 |
 | `toggleAgentPalette` | frontend/js/palette.js:422 |
 
-### frontend/js/settings.js (62)
+### frontend/js/settings.js (60)
 
 | Name | File:line |
 |---|---|
 | `accentInk` | frontend/js/settings.js:1095 |
 | `accentTone` | frontend/js/settings.js:1099 |
 | `activeAccent` | frontend/js/settings.js:593 |
-| `activePalette` | frontend/js/settings.js:1612 |
+| `activePalette` | frontend/js/settings.js:1583 |
 | `activeThemePreset` | frontend/js/settings.js:935 |
 | `appearancePref` | frontend/js/settings.js:952 |
 | `applyAppearance` | frontend/js/settings.js:1327 |
@@ -1722,9 +1722,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `applyThemeChoice` | frontend/js/settings.js:1450 |
 | `applyThemePreset` | frontend/js/settings.js:972 |
 | `applyZoomVar` | frontend/js/settings.js:1323 |
-| `bgArtOn` | frontend/js/settings.js:1636 |
-| `bgArtRefreshSeed` | frontend/js/settings.js:1630 |
-| `bgArtStyle` | frontend/js/settings.js:1651 |
+| `bgArtOn` | frontend/js/settings.js:1607 |
+| `bgArtRefreshSeed` | frontend/js/settings.js:1601 |
+| `bgArtStyle` | frontend/js/settings.js:1622 |
 | `bgLuma` | frontend/js/settings.js:1081 |
 | `bumpLogErrorBadge` | frontend/js/settings.js:443 |
 | `closeSettingsModal` | frontend/js/settings.js:348 |
@@ -1737,21 +1737,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `hexToHsl` | frontend/js/settings.js:1023 |
 | `hexToRgbParts` | frontend/js/settings.js:1063 |
 | `hslToHex` | frontend/js/settings.js:1044 |
-| `jobDurationWords` | frontend/js/settings.js:1952 |
-| `jobRunLine` | frontend/js/settings.js:1963 |
+| `jobDurationWords` | frontend/js/settings.js:1895 |
+| `jobRunLine` | frontend/js/settings.js:1906 |
 | `lessTransparencyWanted` | frontend/js/settings.js:1214 |
 | `logLevelRank` | frontend/js/settings.js:405 |
 | `measureLabelOptics` | frontend/js/settings.js:1279 |
-| `noticePerfMode` | frontend/js/settings.js:1866 |
+| `noticePerfMode` | frontend/js/settings.js:1838 |
 | `openSettingsModal` | frontend/js/settings.js:209 |
-| `paintJobLine` | frontend/js/settings.js:1995 |
+| `paintJobLine` | frontend/js/settings.js:1938 |
 | `perfModeOn` | frontend/js/settings.js:1220 |
 | `perfModeReason` | frontend/js/settings.js:1229 |
-| `refreshJobRuns` | frontend/js/settings.js:2011 |
+| `refreshJobRuns` | frontend/js/settings.js:1954 |
 | `renderActiveLogView` | frontend/js/settings.js:436 |
-| `renderBgMotionHint` | frontend/js/settings.js:1498 |
 | `renderLogErrorBadge` | frontend/js/settings.js:449 |
-| `renderProgressMotionHint` | frontend/js/settings.js:1483 |
 | `renderThemeToggle` | frontend/js/settings.js:1418 |
 | `repaintThemeAtOnce` | frontend/js/settings.js:504 |
 | `resolvedTheme` | frontend/js/settings.js:1401 |
@@ -1761,9 +1759,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `showSettingsSection` | frontend/js/settings.js:121 |
 | `smallMachine` | frontend/js/settings.js:1207 |
 | `sortLogRecords` | frontend/js/settings.js:411 |
-| `startBgArt` | frontend/js/settings.js:1656 |
-| `stopBgArt` | frontend/js/settings.js:1640 |
-| `taskLogButton` | frontend/js/settings.js:1843 |
+| `startBgArt` | frontend/js/settings.js:1627 |
+| `stopBgArt` | frontend/js/settings.js:1611 |
+| `taskLogButton` | frontend/js/settings.js:1815 |
 | `themeSwatch` | frontend/js/settings.js:920 |
 | `themeValue` | frontend/js/settings.js:945 |
 | `toggleTheme` | frontend/js/settings.js:532 |
@@ -6729,32 +6727,32 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `askAtlas` | frontend/js/help-chat.js:778 |
-| `assistantHeadRow` | frontend/js/help-chat.js:940 |
-| `atlasStartersFor` | frontend/js/help-chat.js:925 |
-| `fillAskBox` | frontend/js/help-chat.js:756 |
-| `guideFirstControl` | frontend/js/help-chat.js:134 |
-| `guideLand` | frontend/js/help-chat.js:139 |
-| `guideOnScreen` | frontend/js/help-chat.js:129 |
-| `guideShown` | frontend/js/help-chat.js:116 |
-| `helpChatAppendRow` | frontend/js/help-chat.js:69 |
-| `helpChatChips` | frontend/js/help-chat.js:732 |
-| `helpChatIsNearBottom` | frontend/js/help-chat.js:63 |
-| `helpChatNewChat` | frontend/js/help-chat.js:639 |
-| `helpChatOnScreenHelp` | frontend/js/help-chat.js:289 |
-| `helpChatOpenButton` | frontend/js/help-chat.js:88 |
-| `helpChatReveal` | frontend/js/help-chat.js:585 |
-| `helpChatSetBusy` | frontend/js/help-chat.js:327 |
-| `helpChatStop` | frontend/js/help-chat.js:348 |
-| `helpChatStreamTurn` | frontend/js/help-chat.js:482 |
-| `openHelpChat` | frontend/js/help-chat.js:817 |
-| `renderAtlasStarters` | frontend/js/help-chat.js:695 |
-| `renderHelpChatAsks` | frontend/js/help-chat.js:749 |
-| `renderHelpChatGreeting` | frontend/js/help-chat.js:728 |
-| `renderHelpChatMenu` | frontend/js/help-chat.js:656 |
-| `renderHelpChatMessage` | frontend/js/help-chat.js:166 |
-| `submitHelpChatQuestion` | frontend/js/help-chat.js:364 |
-| `toggleHelpChat` | frontend/js/help-chat.js:812 |
+| `askAtlas` | frontend/js/help-chat.js:792 |
+| `assistantHeadRow` | frontend/js/help-chat.js:954 |
+| `atlasStartersFor` | frontend/js/help-chat.js:939 |
+| `fillAskBox` | frontend/js/help-chat.js:770 |
+| `guideFirstControl` | frontend/js/help-chat.js:148 |
+| `guideLand` | frontend/js/help-chat.js:153 |
+| `guideOnScreen` | frontend/js/help-chat.js:143 |
+| `guideShown` | frontend/js/help-chat.js:130 |
+| `helpChatAppendRow` | frontend/js/help-chat.js:83 |
+| `helpChatChips` | frontend/js/help-chat.js:746 |
+| `helpChatIsNearBottom` | frontend/js/help-chat.js:77 |
+| `helpChatNewChat` | frontend/js/help-chat.js:653 |
+| `helpChatOnScreenHelp` | frontend/js/help-chat.js:303 |
+| `helpChatOpenButton` | frontend/js/help-chat.js:102 |
+| `helpChatReveal` | frontend/js/help-chat.js:599 |
+| `helpChatSetBusy` | frontend/js/help-chat.js:341 |
+| `helpChatStop` | frontend/js/help-chat.js:362 |
+| `helpChatStreamTurn` | frontend/js/help-chat.js:496 |
+| `openHelpChat` | frontend/js/help-chat.js:831 |
+| `renderAtlasStarters` | frontend/js/help-chat.js:709 |
+| `renderHelpChatAsks` | frontend/js/help-chat.js:763 |
+| `renderHelpChatGreeting` | frontend/js/help-chat.js:742 |
+| `renderHelpChatMenu` | frontend/js/help-chat.js:670 |
+| `renderHelpChatMessage` | frontend/js/help-chat.js:180 |
+| `submitHelpChatQuestion` | frontend/js/help-chat.js:378 |
+| `toggleHelpChat` | frontend/js/help-chat.js:826 |
 
 ### frontend/js/icon-picker-icons.js (2)
 
@@ -8548,7 +8546,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `semanticQuestionText` | frontend/js/semantic-notice.js:22 |
 | `semanticSetAutoInstall` | frontend/js/semantic-notice.js:37 |
 
-### frontend/js/settings-appearance.js (12)
+### frontend/js/settings-appearance.js (14)
 
 | Name | File:line |
 |---|---|
@@ -8556,10 +8554,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `applyAccent` | frontend/js/settings-appearance.js:310 |
 | `manualOverrides` | frontend/js/settings-appearance.js:321 |
 | `renderAppearance` | frontend/js/settings-appearance.js:108 |
+| `renderBgMotionHint` | frontend/js/settings-appearance.js:472 |
 | `renderBgStyleGrid` | frontend/js/settings-appearance.js:368 |
 | `renderBgStyleHint` | frontend/js/settings-appearance.js:328 |
 | `renderGlassRows` | frontend/js/settings-appearance.js:95 |
 | `renderPaletteGrid` | frontend/js/settings-appearance.js:235 |
+| `renderProgressMotionHint` | frontend/js/settings-appearance.js:458 |
 | `renderThemePresets` | frontend/js/settings-appearance.js:12 |
 | `resetAppearance` | frontend/js/settings-appearance.js:287 |
 | `themeDefaultAccent` | frontend/js/settings-appearance.js:71 |

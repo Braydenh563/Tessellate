@@ -1479,35 +1479,6 @@ function applyThemeChoice(choice, remember = true) {
   scheduleThemeArt();
 }
 
-//: the dots through a colour there, so the indicator is never dead.
-function renderProgressMotionHint() {
-  const hint = $("progress-motion-hint");
-  if (!hint) return;
-  const choice = appearancePref("progress-motion");
-  let text = "";
-  if (choice === "always" && reducedMotionWanted()) {
-    text = "Moving anyway: Motion asks for less movement, and this setting overrides it. Choose Auto to follow Motion instead.";
-  } else if (choice === "still") {
-    text = "Held still. The dots step through a colour once a second so you can still tell work is happening.";
-  }
-  hint.textContent = text;
-  hint.classList.toggle("hidden", !text);
-}
-
-
-function renderBgMotionHint() {
-  const hint = $("bg-motion-hint");
-  if (!hint) return;
-  const choice = appearancePref("bg-motion");
-  let text = "";
-  if (choice === "auto" && reducedMotionWanted()) {
-    text = MOTION.cause === "os"
-      ? "Held still because your system asks for reduced motion. Choose Moving here, or set Motion to Always on."
-      : "Held still because Motion is off above. Choose Moving to override it just for the background.";
-  }
-  hint.textContent = text;
-  hint.classList.toggle("hidden", !text);
-}
 
 // --- curated palettes -------------------------------------------------------------
 // The palette is a look; Mode (light/dark/system) is a separate axis. Every
@@ -1733,8 +1704,9 @@ window.matchMedia("(prefers-reduced-transparency: reduce)").addEventListener("ch
 //: The system's request changed under an open page: repaint what reads it.
 document.addEventListener("motionchange", () => {
   applyAppearance();
-  renderBgMotionHint();
-  renderProgressMotionHint();
+  //: Both hints live with the Appearance pane (settings-appearance.js); there is nothing to repaint until Settings has been opened.
+  window.renderBgMotionHint?.();
+  window.renderProgressMotionHint?.();
   if (reducedMotionWanted()) stopBgArt();
   else if (bgArtOn()) startBgArt();
   renderBrandLogo();
@@ -1883,7 +1855,7 @@ if (bgArtOn()) startBgArt();
 renderBrandLogo();
 
 
-// --- the Guide's names (the chat itself is help-chat.js, a lazy bundle) ----
+// --- the Guide's name (the chat itself is help-chat.js, a lazy bundle; its title and line are there too) ----
 //: The guide's name, read from here everywhere the interface says it
 //: (CHAT_PLAN.md decision 15). `help_chat.GUIDE_NAME` is the same word on the
 //: server, where the model is told it.
@@ -1891,35 +1863,6 @@ renderBrandLogo();
 //: index.html loads first; the backend's `AI_NAME` in ai/__init__.py is the
 //: same word. The guide is the same Atlas wearing its "about the app" hat.
 const GUIDE_NAME = AI_NAME;
-
-//: **What the panel calls itself.** The owner, 2026-09-20: "the atlas help
-//: panel needs a better title to make it evident that it is the guide". The
-//: head said "Atlas" and nothing else, which names the speaker and not the
-//: surface: a person who has not read the help does not know whether this is
-//: the chat that reads their notes or the one that does not. "Atlas guide"
-//: says which of the app's two assistants this is in the two words the head
-//: has room for, and it is still derived from the one name, so a rename
-//: still costs one edit. The sheet's accessible label is this same string
-//: rather than the bare name: a visible title and an accessible name that
-//: disagree is a screen reader describing a different panel.
-const GUIDE_TITLE = `${GUIDE_NAME} guide`;
-
-//: The line under it, and the reason it changed with the title: "About the
-//: app, never your notes" says what the guide will not do before it says what
-//: it does. DESIGN.md's rule is one line of description per section, so that
-//: one line is the whole budget, and it was spending it on a disclaimer that
-//: the '?' popover, the empty state and the composer's own hint all carry
-//: too. What it says instead is where the answers come from, which is the
-//: fact that makes the panel worth opening.
-//:
-//: **One line, and it has to fit on one** (INBOX 270 part 4). The previous
-//: wording was 41 characters in a 251px column at `--text-sm` and wrapped at
-//: 1440 and 1024 both, leaving "text" alone on a second line and the head
-//: 63px tall against the agent activity panel's 37. Thirty characters says
-//: the same thing and fits with room to spare; the CSS still ellipsises it,
-//: so a longer translation cannot put the second line back.
-//: Short enough for the head's 172 px at the default width (L-chat-36: the longer line ended in an ellipsis).
-const GUIDE_LINE = "The app's own help";
 
 //: The header's '?' became the status bar's Guide slot with INBOX 207;
 //: app.js binds that one, because the status bar is its markup and it can

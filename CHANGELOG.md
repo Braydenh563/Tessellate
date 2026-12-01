@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Internal: settings.js drops from 3,667 to 1,997 lines; the look and appearance panels, the settings search, hint and changelog tools, and the folds, job overview and currency editor moved into four lazy sibling scripts (settings-looks.js, settings-appearance.js, settings-pane-tools.js, settings-sections.js), and the shared-scope name cap fell to 5,891 (L-world-class-914).
 - Fixed: the resurfacing card now reads a note's score by the note's id, not the score row's own id (L-world-class-917).
 - Internal: the last 19 over-limit functions are split into steps, each with a characterisation test written first (searxng start, document reading and viewing, skill checks, map nodes and maps from notes, category splits, board references, hop reasons, the greeting, front matter, the embedding swap, OCR regions, graph expansion, the SearXNG target, the notes list, the document AI edit and batch node moves), so the complexity seed falls from 19 rows (score 351) to 0; behaviour is unchanged (L-world-class-916).
 - Internal: seven more scripts (reveal targets, the tag manager, the welcome tour, the Clock panel and utility tools, the note card, the first steps and the Notes rail spy) are wrapped so they no longer leak their private names into the shared scope; the global-name cap falls from 6,296 to 6,186 (L-world-class-921).

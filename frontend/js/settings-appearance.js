@@ -453,5 +453,35 @@
     refreshArtForTheme();
   }
 
-  Object.assign(window, { manualOverrides, renderAppearance, renderBgStyleGrid, renderGlassRows, renderThemePresets, resetAppearance, toggleBgArt });
+
+  //: the dots through a colour there, so the indicator is never dead.
+  function renderProgressMotionHint() {
+    const hint = $("progress-motion-hint");
+    if (!hint) return;
+    const choice = appearancePref("progress-motion");
+    let text = "";
+    if (choice === "always" && reducedMotionWanted()) {
+      text = "Moving anyway: Motion asks for less movement, and this setting overrides it. Choose Auto to follow Motion instead.";
+    } else if (choice === "still") {
+      text = "Held still. The dots step through a colour once a second so you can still tell work is happening.";
+    }
+    hint.textContent = text;
+    hint.classList.toggle("hidden", !text);
+  }
+
+  function renderBgMotionHint() {
+    const hint = $("bg-motion-hint");
+    if (!hint) return;
+    const choice = appearancePref("bg-motion");
+    let text = "";
+    if (choice === "auto" && reducedMotionWanted()) {
+      text = MOTION.cause === "os"
+        ? "Held still because your system asks for reduced motion. Choose Moving here, or set Motion to Always on."
+        : "Held still because Motion is off above. Choose Moving to override it just for the background.";
+    }
+    hint.textContent = text;
+    hint.classList.toggle("hidden", !text);
+  }
+
+  Object.assign(window, { manualOverrides, renderAppearance, renderBgMotionHint, renderBgStyleGrid, renderGlassRows, renderProgressMotionHint, renderThemePresets, resetAppearance, toggleBgArt });
 })();
