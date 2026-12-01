@@ -56,7 +56,8 @@ HELP_TOPICS: list[dict] = [
             '"Split into notes", which turns a block of pasted text into several '
             "notes, split by its headings, paragraphs and subjects with no model and by meaning, "
             "auto-linked, with one. The box's formatting toolbar sits under the text and holds Turn into and Ask Atlas "
-            "about the selected words; / opens the blocks menu. A formatting toolbar, here or in a document, is one Tab stop: "
+            "about the selected words; / opens the blocks menu. It folds to a quiet Formatting row: press the word or its "
+            "arrow to open it, and the arrow at its end folds it again; the choice is remembered. A formatting toolbar, here or in a document, is one Tab stop: "
             "Tab reaches it once, Left and Right move between its buttons, and Tab goes on to the page."
         ),
         "badge": {"label": "Notes", "tab": "notes"},

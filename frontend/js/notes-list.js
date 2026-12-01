@@ -30,7 +30,11 @@ function foldNoteToolbarForFirstPaint() {
   //: label with nothing behind it; a press focuses the box, which mounts
   //: the editor and the tools with it.
   bar.addEventListener("click", (event) => {
-    if (!bar.querySelector(".doc-toolbar-tools") && !event.target.closest("button")) startNewNote();
+    //: The path, not `closest`: a button's icon is replaced as it is pressed (`setLabel`), and the
+    //: detached icon no longer has a button above it, so the press fell through to unfold what it had folded.
+    if (event.composedPath().some((node) => node.matches?.("button, select, .seg"))) return;
+    if (!bar.querySelector(".doc-toolbar-tools")) startNewNote();
+    else if (bar.classList.contains("is-collapsed")) setDocToolbarCollapsed(false);
   });
 }
 //: The strip is in the Notes surface's template, built on first use, so it is not in the page when this file loads.

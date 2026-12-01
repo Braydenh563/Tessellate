@@ -2442,9 +2442,23 @@ body.resizing-sidebar {
   margin: 0 var(--space-1);
   background: none;
 }
-.note-toolbar .doc-toolbar-collapse,
-.note-toolbar .doc-toolbar-layout {
+.note-toolbar .doc-toolbar-layout,
+.note-toolbar:not(#note-toolbar) .doc-toolbar-collapse {
   display: none;
+}
+/* The capture strip folds and unfolds (the owner, 2026-12-01: once open there
+   was no way back, and the folded bar was a grey band holding one word and
+   the view buttons). Folded it is a quiet row, not a bar: no fill, the word
+   with its caret as a button's reach, the Live/Source/Read switch at the right. */
+#note-toolbar.is-collapsed {
+  background: none;
+  cursor: pointer;
+}
+#note-toolbar.is-collapsed .doc-toolbar-collapsed-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text);
 }
 /* **One chrome for the whole strip, whatever element a control happens to be.**
    Reported: "the expand toolbar and hide formatting tools dont have curved
