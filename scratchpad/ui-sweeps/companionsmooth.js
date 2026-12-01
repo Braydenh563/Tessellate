@@ -19,7 +19,8 @@
 const fs = require('fs');
 const os = require('os');
 const { boot } = require('./lib.js');
-const OUT = process.env.OUT || `${os.tmpdir()}/companion-smooth.json`;
+//: Beside CI's sweep logs (SWEEP_LOGS, uploaded as an artifact), so a failure there can be read frame by frame.
+const OUT = process.env.OUT || `${process.env.SWEEP_LOGS || os.tmpdir()}/companion-smooth.json`;
 const BUSY = Number(process.env.BUSY || 12);
 (async () => {
   const { browser, page } = await boot({ daytime: true, viewport: { width: 1440, height: 900 } });
@@ -141,6 +142,16 @@ const BUSY = Number(process.env.BUSY || 12);
   console.log(JSON.stringify(phases));
   await browser.close();
   const bad = Object.values(phases).some((p) => p.offShare === null || p.offShare > 0.1 || p.framesWhereCardMoved < 3);
+  //: Which frames were off: their place in the phase and the card's move into them, so a failure says whether they
+  //: sit at a gesture's start or turn (the ride's known single frames) or mid-scroll (the ride let go).
+  if (bad) {
+    for (const p of ['wheel', 'smooth', 'flick']) {
+      const rows = out.filter((o) => o.phase === p && o.gap !== null && o.buddyBottom - o.buddyTop > 80);
+      const t0 = rows[0]?.t || 0;
+      const off = rows.map((o, i) => ({ i, ms: Math.round((o.t - t0) * 1000), gap: o.gap, step: i ? o.cardTop - rows[i - 1].cardTop : 0 })).filter((o) => Math.abs(o.gap - phases[p].gap) > 1);
+      if (off.length) console.log('off', p, JSON.stringify(off));
+    }
+  }
   console.log(bad ? 'FAIL' : 'PASS');
   process.exitCode = bad ? 1 : 0;
 })();
