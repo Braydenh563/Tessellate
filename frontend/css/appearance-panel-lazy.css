@@ -296,8 +296,7 @@
   flex-wrap: wrap;
   min-width: 0;
 }
-#appearance-panel .setting-hint-row,
-#appearance-panel details[open] > :not(summary) {
+#appearance-panel .setting-hint-row {
   animation: ui-fade var(--ui-fast) var(--ease-out);
 }
 #appearance-panel :is(.select-shell > .setting-reset, .select-shell + .setting-reset) {
