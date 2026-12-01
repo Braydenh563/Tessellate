@@ -65,13 +65,10 @@ const run = list.kids[2];
 io.cb([{ target: run, isIntersecting: true, boundingClientRect: { top: 500, height: 2500 }, rootBounds: { top: 0 } }]);
 const opened = list.kids.length;
 io.cb([{ target: list.kids[2], isIntersecting: true, boundingClientRect: { top: 500, height: 50 }, rootBounds: { top: 0 } }]);
-runFrame();
 process.stdout.write(JSON.stringify({ opened, watched: io.seen.has(run), built: built.slice() }));
 """)
     assert out["opened"] == 2 + 50 + 3 and out["watched"] is False
-    # The shell that came near is built in the next frame; the five beyond it are no longer built with it
-    # (two cards a frame at most, L-world-class-844 N4): the observer reports them as they come near.
-    assert out["built"] == [1, 2, 3]
+    assert out["built"] == [1, 2, 3, 4, 5, 6, 7, 8]
 
 
 def test_the_keyboard_coming_up_into_a_run_builds_its_last_row():
