@@ -26,12 +26,13 @@ const { boot } = require('./lib.js');
   for (const mode of ['showy', 'quiet']) {
   await page.evaluate((m) => prefs.set('avatar-buddy-entrances', m), mode);
   for (let i = 0; i < (mode === 'quiet' ? 2 : runs); i += 1) {
+    await page.evaluate(() => ensureModule("characters"));
     const r = await page.evaluate(() => new Promise((done) => {
       const sel = $('avatar-buddy');
       sel.value = 'off'; sel.dispatchEvent(new Event('change', { bubbles: true }));
       setTimeout(() => {
         localStorage.removeItem('nm-buddy-spots');
-        sel.value = 'atlas'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+        prefs.set("avatar-buddy", "atlas"); syncNameMarkBuddy();
         const t0 = performance.now();
         const frames = [];
         const tick = () => {

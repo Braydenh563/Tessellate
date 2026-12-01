@@ -2,49 +2,26 @@
 
 > **The other three:** [ROADMAP.md](../ROADMAP.md) (live work) · [BACKLOG.md](BACKLOG.md) (§1–§29) · [LEDGER.md](LEDGER.md) (every open item outside the plans; licence: AGPL-3.0) · [HISTORY.md](HISTORY.md) (already built).
 
-Split out of `ROADMAP.md`, which had reached 4,500 lines and 47 sections. This
-file is the **standing backlog**: everything that is still work, numbered as it
-always was, so every §-reference elsewhere still resolves.
+Split out of `ROADMAP.md`, which had reached 4,500 lines and 47 sections. This file is the **standing backlog**: everything that is still work, numbered as it always was, so every §-reference elsewhere still resolves.
 
-The live list: what to do next, and the two sections of freshly reported work
-(§35, §36): stays in [ROADMAP.md](../ROADMAP.md). Open items outside the plans
-are in [LEDGER.md](LEDGER.md); finished work is in [HISTORY.md](HISTORY.md).
+The live list: what to do next, and the two sections of freshly reported work (§35, §36): stays in [ROADMAP.md](../ROADMAP.md). Open items outside the plans are in [LEDGER.md](LEDGER.md); finished work is in [HISTORY.md](HISTORY.md).
 
-> **Status, 2026-09-07.** Every UI/UX item in this file (§2 quick wins, §15
-> Appearance, §16 Sweeping UI quality-of-life, §19 Accessibility, §24
-> Dashboard, §29b's visual rows, §64's editor chrome) is now governed by
-> [UI_MODERNISATION_PLAN.md](UI_MODERNISATION_PLAN.md), the top priority in
-> ROADMAP.md: do them through its phases, not one by one from here. §6 and
-> §63 are done (kept for their numbers). Everything else stands.
+> **Status, 2026-09-07.** Every UI/UX item in this file (§2 quick wins, §15 Appearance, §16 Sweeping UI quality-of-life, §19 Accessibility, §24 Dashboard, §29b's visual rows, §64's editor chrome) is now governed by [UI_MODERNISATION_PLAN.md](UI_MODERNISATION_PLAN.md), the top priority in ROADMAP.md: do them through its phases, not one by one from here. §6 and §63 are done (kept for their numbers). Everything else stands.
 
-> **Swept against the code, 2026-10-05.** Every open item was checked: built ones
-> are struck with the file and line that proves it, whiteboard, document, graph and
-> harness items point at the plan row that owns them (WHITEBOARD_PLAN, DOCUMENTS_PLAN,
-> GRAPH_PLAN, WORLD_CLASS_PLAN, `scratchpad/audit1005/features.md`), and each item
-> still open carries a one-line **Next:** naming the files, or says it is the
-> owner's call. Line numbers drift; the names beside them do not.
+> **Swept against the code, 2026-10-05.** Every open item was checked: built ones are struck with the file and line that proves it, whiteboard, document, graph and harness items point at the plan row that owns them (WHITEBOARD_PLAN, DOCUMENTS_PLAN, GRAPH_PLAN, WORLD_CLASS_PLAN, `scratchpad/audit1005/features.md`), and each item still open carries a one-line **Next:** naming the files, or says it is the owner's call. Line numbers drift; the names beside them do not.
 
-> The rule that governs all of it, unchanged: **check the running app before
-> building anything here.** Three sessions independently rebuilt something that
-> already existed, and an audit of §2 found four of its six "quick wins" done.
+> The rule that governs all of it, unchanged: **check the running app before building anything here.** Three sessions independently rebuilt something that already existed, and an audit of §2 found four of its six "quick wins" done.
 
 ## 1. Live log console (started, not finished)
 
 **Why.** Asked for directly: the Logs screen should read "like the terminal
-running in the background, with key errors flagged", not a list you refresh by
-hand.
+running in the background, with key errors flagged", not a list you refresh by hand.
 
 **What exists.** `core/logbuffer.py` is a 500-record ring buffer attached to the
-root logger and uvicorn's. It now sanitises each message to one printable line
-(so a chat question or a page title can't forge a row) and keeps tracebacks in a
-separate `trace` field for a fold.
+root logger and uvicorn's. It now sanitises each message to one printable line (so a chat question or a page title can't forge a row) and keeps tracebacks in a separate `trace` field for a fold.
 
 **What's left.** Streaming (NDJSON over `fetch`, not `EventSource`, see
-HISTORY.md for why), follow/tail with autoscroll, level/text/source
-filters, the `trace` fold, merging in `browserLogs`, and an error badge on
-the nav item are all **done**, see HISTORY.md. Also done: **exporting a
-support bundle** (an allowlist zip of the log buffer, scrubbed
-`preferences.json`, and model status).
+HISTORY.md for why), follow/tail with autoscroll, level/text/source filters, the `trace` fold, merging in `browserLogs`, and an error badge on the nav item are all **done**, see HISTORY.md. Also done: **exporting a support bundle** (an allowlist zip of the log buffer, scrubbed `preferences.json`, and model status).
 
 - **Getting one error OUT of the log** (asked for directly after the console
   landed: "make sure that if there is an error in the log that it can be
@@ -87,39 +64,20 @@ Moved to HISTORY.md ("Moved from the plans, 2026-11-11 (backlog-2: BACKLOG §2, 
 
 ## 3. Chat page: Chat / Agent / Browse sub-tabs
 
-> **Status (audited this session, ROADMAP.md §38 item 5): substantially done,
-> via a different, and, on the evidence, better, shape than "three
-> sub-tabs".** Checked against the actual code rather than re-reading this
-> section's original wording as a spec:
+> **Status (audited this session, ROADMAP.md §38 item 5): substantially done, via a different, and, on the evidence, better, shape than "three sub-tabs".** Checked against the actual code rather than re-reading this section's original wording as a spec:
 >
 > - **Chat vs Agent** → the Ask/Agent mode toggle in the chat dock, not a
 >   tab switch. Same distinction, one click instead of a navigation.
 > - **Browse** → the web panel (§36G), a persistent column beside the
->   conversation rather than a third tab, and §36G's own reasoning
->   ("a reading surface cannot live inside a control strip... as a column it
->   needs no cap and sits beside the composer") is a real argument *against*
->   folding it back into a tab, not just a different implementation of the
->   same idea.
+>   conversation rather than a third tab, and §36G's own reasoning   ("a reading surface cannot live inside a control strip... as a column it   needs no cap and sits beside the composer") is a real argument *against*   folding it back into a tab, not just a different implementation of the   same idea.
 > - **Cross-linking** ("the agent hands a page to Browse, Browse hands a page
->   to chat") → `askAboutPage()` does the Browse-to-chat direction (💬 Ask
->   about this closes the panel, asks the agent to `read_url` the page).
+>   to chat") → `askAboutPage()` does the Browse-to-chat direction (💬 Ask   about this closes the panel, asks the agent to `read_url` the page).
 > - **Visible plan/progress** → `make_plan`'s ticked-step display, built
->   since (§35's "Next session: start here" item 1), satisfies this more
->   generally than a per-tab progress view would have.
+>   since (§35's "Next session: start here" item 1), satisfies this more   generally than a per-tab progress view would have.
 > - **Independent web-search gating** ("works even when the chat/agent
->   web_search tool is off") → there is one `web_search_enabled` pref
->   already, not two competing toggles to decouple; the panel opens
->   regardless and says plainly why a search won't work if it's off, rather
->   than being blocked by a separate "Agent mode" switch.
+>   web_search tool is off") → there is one `web_search_enabled` pref   already, not two competing toggles to decouple; the panel opens   regardless and says plainly why a search won't work if it's off, rather   than being blocked by a separate "Agent mode" switch.
 >
-> **The one genuine, real, small gap:** "which tools are allowed this turn,
-> max rounds" as a **user-facing** Agent-mode control. `agent.py`'s
-> `_agentic_reply` already takes `allowed_tools`/`max_rounds` as real
-> parameters, the backend has the knob, but nothing in `app.js` exposes it;
-> tool selection is automatic (`tools.focus_for`) with no manual override UI.
-> Worth building only if a real use case shows up wanting it (most users want
-> automatic selection, not a per-turn allowlist to manage); not worth a
-> session on its own.
+> **The one genuine, real, small gap:** "which tools are allowed this turn, max rounds" as a **user-facing** Agent-mode control. `agent.py`'s `_agentic_reply` already takes `allowed_tools`/`max_rounds` as real parameters, the backend has the knob, but nothing in `app.js` exposes it; tool selection is automatic (`tools.focus_for`) with no manual override UI. Worth building only if a real use case shows up wanting it (most users want automatic selection, not a per-turn allowlist to manage); not worth a session on its own.
 >
 > **Next:** `routes_chat.py:1595` already takes `allowed_tools` on the request and
 > `agent.py:1600` takes `max_rounds`; the missing piece is one control in the Agent
@@ -471,13 +429,6 @@ still unverified on real macOS/Linux hardware rather than reasoned from the
 code: the honest status is "should work," not "confirmed." The PyInstaller
 builds above are the part with no cross-platform equivalent yet at all.
 
-- (Odysseus, fourth read 2026-10-10) 
-- (Odysseus, fourth read 2026-10-10) 
-- (Odysseus, fourth read 2026-10-10) 
-- (Odysseus, fourth read 2026-10-10) 
-- (Odysseus, fourth read 2026-10-10) 
-- (Odysseus, fourth read 2026-10-10) 
-- (Odysseus, fourth read 2026-10-10) 
 
 ---
 
@@ -965,6 +916,10 @@ block, trimming harder below an 8k-token window; see the retired analysis doc's
 size/risk call (M, take the idea, measure it on a small model before
 trusting it).
 
+### Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions
+Owner lag log 2026-11-22: `#wb-add-note` still lays out 73 SVG tiles. 4x CPU, 3 runs, event/frame median (`scratchpad/lag/probe.js` SCEN=wbnote): as built 376/341 ms (forced 119 to 219); `content-visibility: auto` per tile 560/502 (forced 38 to 65, moved into the frame); thumbnails not drawn at all 480/445. Not drawing them did not shorten the frame, so lazy or raster thumbnails cannot: parked until a quiet-machine trace names the rest.
+Owner lag log 2026-11-22, 4x CPU (`scratchpad/lag/probe.js`). Sub-tabs (AB, event/frame median): the fade mark on the arriving panel, not the page, 272/222 to 416/366 (n 3); `content-visibility: auto` on a section's blocks 352/289 to 328/266 (n 4, noise, and its paint containment would clip a section's menus). Dashboard boot, longest frame median (n 4): as built 320 ms; `content-visibility: auto` on the widgets 433; the Atlas animations paused 282, the one gain, which is L-ui-modernisation-201's. Settings' first open (one attempt): a style recalc of 2,253 elements, 228 to 519 ms, now in the frame and not forced; finding the pane's scroller after the paint instead of with `getComputedStyle` went from frame 270 to 310 ms (AB, n 4 each). The `html.modal-open` toggle is not it (1.5 ms a toggle, unthrottled). Next: which selectors that recalc matches (the long generated `:where(:not(...))` rules are the suspects). OCR regions (one attempt): the owner's 198 ms forced in the regions response was not reproduced on a two-page PDF (4x CPU); the forced read now is the built dialog's first layout, 247 ms, taken by `ocrDockFits` in the fit's frame, which the frame pays anyway (two other readers before it, the selection popup and the dock width, are fixed). The dashboard tab's click: forced 1 to 4 ms of a 38 to 73 ms handler on this head (the owner's build: 39 to 106 forced); its inline timer is Atlas's `step` (up to 150 ms a tick), L-ui-modernisation-201's. The board's `#wb-add-note` fix (845b1ec4) is on this branch, not yet on the owner's build.
+
 ---
 
 ## 12. Does the AI know it is an agent?
@@ -1273,7 +1228,6 @@ history. What's still weak:
   whether the tool registry can get there first before reaching for UI
   automation.
   **Next:** a decision for the owner (it needs its own cancellation and audit story); the `GET /chat/tools` and `POST /chat/tools/execute` registry (WORLD_CLASS_PLAN B8) is the cheaper route and is built.
-- (Odysseus, fourth read 2026-10-10) 
 
 ---
 
@@ -1879,7 +1833,6 @@ them are close to being built:
   worth asking what it would let someone do that the app's own web UI, PWA
   and desktop window don't, before scoping anything. **(needs owner)**
 - ~~**A browser clipper.**~~ **Built 2026-10-05** (WORLD_CLASS_PLAN row 24, D9): `POST /links/clip-page` (`routes_webclip.py`), the "Clip to MemoryMap" bookmarklet and `frontend/clip.html` / `clip.js`, `tests/test_webclip_page.py`. A packaged browser extension is not built; the bookmarklet is the capture path (HISTORY.md, "Moved from the plans, 2026-10-05 (docs hygiene before 0.4.0: BACKLOG)").
-- (Odysseus, fourth read 2026-10-10) 
 
 ## 29c. Whiteboard, brainstormed: not yet triaged
 
@@ -2269,7 +2222,6 @@ need its own answer, not an assumption it behaves like Linux. Worth
 deciding deliberately rather than discovering after building the rest.
 **Next:** `packaging/macos/` does not exist; the Apple Developer account and notarization are the owner's, so nothing is buildable here (the Linux spec, `packaging/linux/memorymap.spec`, is the template).
 
-- (Odysseus, fourth read 2026-10-10) 
 
 ---
 
@@ -4263,6 +4215,25 @@ Owner, verbatim: "also is llama.cpp still on the table?? maybe for later pr at e
 - **Chat acts, check that needs a real model (acts2, 2026-11-12; chatui drove the browser part the same night):** the quality bar of the composer's Improve writing and Generate title against a real model's output (O7, L220; `scratchpad/llama-dev.sh serve`, `pytest -m evals`): `tests/test_composer_ai_actions.py` covers the no-model path only. "Switch to dark mode" is driven (Confirm, Undo, typed yes, Ctrl+Z, redo: `colorScheme` light, dark, light, dark, light, dark, dark).
 - **Chat, checks that need a model that writes or the owner's device (chatui, 2026-11-12):** (1) the Chat plan card and the edit diff (`#chat-plan` is `data-needs-model`; the fake servers never emit a write tool), run with `scratchpad/llama-dev.sh serve`; (2) the next-question chips with a real model's text (L224; the no-model path returns none by design); (3) touch parts of the chat sidebar and message menu on a phone or tablet (L76: hover and long-press need the owner's device).
 - **Chat, L97's other languages (needs a fluent reader or a real model):** the professional chip and citation variants exist in English (`tests/test_voice_variants_l97.py`); their wording in other languages is not written by guess.
+## Device and model checks left from the UI modernisation session (2026-11-12)
+
+Each row is the one step that needs hardware or a real model; everything that runs here is built and tested.
+
+- **"ai is cool" with a real model (L-ui-modernisation-71).** No-model filing is pinned by `tests/test_short_note_filing_l_general_43.py` (AI, then Technology, else nothing; never Sketches). **Check:** `scratchpad/llama-dev.sh serve`, a notebook with Sketches, Work and Technology, save "ai is cool", and confirm it is not filed under Sketches.
+
+- **model2vec potion against bge-small (L-general-19).** The research verdict in docs/ARCHITECTURE.md (search by meaning) has never been measured. **Check:** with a real model set up (`scratchpad/llama-dev.sh serve`), embed the eval notebook with each, run `pytest -m evals` for search by meaning, and record recall at 5 and the embed time per 100 notes; keep bge-small unless potion is within 2 points at a fraction of the time.
+- **0.9 public beta gates (L-general-23, L-general-29).** From ROADMAP's milestone table, each one a person or a device: (1) Windows, macOS and Linux launchers and the Docker image installed on a clean machine by someone who is not the owner, timed, with the first-run queue measured; (2) the phone over HTTPS trusted by the QR and guide flow on iOS and Android; (3) the update path from 0.8 with data in place; (4) a local, opt-in crash and feedback bundle sent by hand; (5) ten testers for two weeks, their reports placed and the bugs closed.
+- **1.0 gates (L-general-23, L-general-29).** (1) 0.9's testers report no data loss and no blocker for a month; (2) the full suite, the sweeps and the scripted session green on the tag; (3) THIRD_PARTY.md complete; (4) the Guide covers every control (test_manual_parity); (5) AGPL notices in place; (6) release notes written for a reader who has never seen the app.
+
+- **Windows lag lines (L983, INBOX 1716, 1726).** Desk overlay hide and show flips, the desk window scan counted as invisible, the avatars.js 1295 ms timer, a 285 ms settings-panes keydown and chat pointerover. None reproduces on Linux at 4x CPU. **Check:** on the owner's Windows desktop, Settings, About, the lag log after a minute of each surface; a line over 50 ms becomes a LEDGER row with its stack.
+
+## Fable whole-app review (owner-named, 2026-11-10; parked 2026-11-12, L-general-31)
+
+The owner named Fable 5.2 for one task: a read-only review and deep dive of the whole app, in a session of its own. It is parked here, not run, because the UI modernisation session runs at tier `pro` (no Opus or Fable agents; CLAUDE.md standing order 4 and section 8). **Run:** in a fresh `max`-tier session the owner opens for it; the `deep-audit` skill's per-surface agents are the shape, findings to one file under `docs/roadmap/agent-remaining/`, each finding then a LEDGER row.
+
+## In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69)
+
+- A browser pane inside Tessellate whose pages an MCP client could read and act on. Parked: a large security surface for a local-first app; web clip and web search cover reading the web now. Revisit only with an owner request.
 
 ## Device and owner checks from the mindmap plan (2026-11-12)
 
@@ -4397,6 +4368,31 @@ Each row is the one step that needs the owner's own machine, a device, a human r
 - **L704, the companion's Tempo look flushes the style other code dirtied.** `nameMarkBuddyTempo`'s `getAnimations` still shows 3 to 11 forced style flushes per tab-flip run (median 17 ms, max 46 ms at 4x). Measured with invalidation tracking: the dirt is the tab's own (timeline rows' class and rule changes, 168 elements in the 21 ms one) plus running animations, not the companion's writes. Three variants changed nothing (look taken inside the idle callback: median 25.7 ms; looks every 4 s when the last found nothing: 30.5 ms; idle callback held while `nmb.pageAt` is under 300 ms old: 38.1 ms, all against 17.4 ms before, n=6 each), so none was kept. **The check:** `scratchpad/w`-style trace (CPU 4, `disabled-by-default-devtools.timeline.stack`), five tab clicks, `UpdateLayoutTree` events whose top frame is `nameMarkBuddyTempo`; the fix must come from the pages that dirty (batch the timeline rows' class writes) or from listing the figure's animations without `getAnimations`.
 - **L707, the companion adds layouts to a tab switch that no listener of its own causes.** With the Atlas companion on, a tab click to chat counts a median 102 Layout events against 25 with it off, reminders 136 against 7 (4x CPU, six fresh loads each). A traced chat switch (four loads) splits 355 Layouts into 266 unforced, the figure's own frame-stepped drawing and walk, and 89 forced, the largest being `atlasRigRead` 10, `check@:7321` 8, the composer's `autoGrow` 20, `nameMarkBuddySupported` 5. Swallowing `transitionrun`, `transitionend`, `transitioncancel`, `animationstart` and `animationend` before the keep-up sees them gave 387 Layouts (305 unforced), so the keep-up is not the cause and no change to it was made. **The check:** `scratchpad/ui-sweeps/companionperf.js`-style trace (CPU 4, stack category), tab clicks with `prefs.set('avatar-buddy','atlas')` against `'off'`, count `Layout`; the fix must come from stepping the figure's layers on the compositor or from the forced readers above (`atlasRigRead`, `nameMarkBuddyBlend`, `rect@avatars.js:5484`).
 - **L708, the phone tab click and the document open: measured, nothing safe to cut.** At 390x844, 4x CPU, companion off: the click on `#tab-btn-dashboard` has 12 to 14 forced layouts totalling 29 ms median (n=10), none above 9 ms: `scrollRowArrows` placement (13 ms), `syncSelectionPopup` (6), `revealTab`'s `tabIndex` write on the focused button (5, ordered first already), `settle@notes-list.js` (4). With the companion on the same click is 468 ms forced (`nameMarkBuddyBlend` 113, `check@:7321` 48, `nameMarkBuddyGo` 35, `atlasRigRead` 31, `nameMarkBuddyTempo` 28, `rect@avatars.js:5484` 27: the candidates listed above). One try, placing the arrows' offsets at the frame, gave click dispatch 113 ms against 71 and was not kept (n=10 each). `openDocument` steady is 30 ms forced (19 to 42), the first one 185 ms, 30 of it `readSelectionRange` inside the vendored CodeMirror and 16 `fitDocToolbarRow`, which measures the strip by design. **The check:** `l708.js`-style trace of the click and `openDocument(id)` at 390 px, forced `Layout` by top frame; a fix would memoise `fitDocToolbarRow` on the strip's width and item signature as `ocrFitDock` does, or fold the companion rows above. The OCR dock is the hardware row (blocked-hardware, plan general).
+- **L-ui-modernisation-202, Atlas scroll cost over off, limit +1 ms/step, four attempts (hub ruling 2026-11-22).** companioncpu.js RUNS=5, two passes each: attempt 1 +3.19, +3.01; attempt 2 +4.05, +3.70; attempt 3 +2.59, +2.11; attempt 4 (b85d8482, new starts wait out the scroll hold) +3.43, +0.67, first pass after the squash +1.60. One pass is under the limit and one is over it, so it is not closed. The remaining cost is the mood-flip transitions of row 201 landing on scroll frames.
+## Device and owner checks from the UI modernisation plan (2026-11-14)
+
+Each row is the one step that needs the owner's own machine, data or a recording, a device or a real model; what a headless check could cover was measured first (L-ui-modernisation-18 closed that way).
+
+- **L897, Measure phone toggle first frames (50-80 ms) on a real phone.** Needs a real phone; headless emulation only. Hardware audit 2026-11-14: genuine, needs absolute first-frame ms on a phone CPU and GPU; headless timing is the host's.
+- **L898, Verify light theme, 390 sidebar sheet and screen reader.** Screen reader needs a human; others sweepable. Hardware audit 2026-11-14: the light theme and 390 sidebar sheet parts split to their own open row; the screen reader alone stays here
+- **L899, Verify phone foot bar touch and scroll-driven animation in webview.** Needs touch device and desktop webview Hardware audit 2026-11-14: genuine, needs a touch device and the desktop webview (pywebview) engine, neither in the container.
+- **L901, Verify the phone action sheet (openKebabSheet) below 600 with touch and a screen reader, plus Settings jump list.** Needs real phone/touch and screen reader Hardware audit 2026-11-14: genuine, needs a person with a screen reader and a real touch sheet.
+- **L902, Judge phone first toggle frame timing and animation jump on a real touch device.** Headless emulation timing; real touch device needed to judge Hardware audit 2026-11-14: genuine, needs judging an animation jump by eye on a real touch device.
+- **L903, Check the dark palette on an OLED panel and other gamma, and re-run glassdepth.js.** Needs a real OLED panel / gamma, a human look Hardware audit 2026-11-14: genuine, needs an OLED panel and another gamma, a human look.
+- **L904, Reproduce the two-finger scroll jump (460) with a real touchpad trace.** Needs a real touchpad trace; not reproduced Hardware audit 2026-11-14: genuine, needs a real touchpad trace; synthetic wheel events did not reproduce 460.
+- **L905, Check logo with real OS install icons, Android maskable and busy lift.** Needs Windows/Android devices and a real model turn Hardware audit 2026-11-14: genuine, needs Windows and Android install icons and a real model turn.
+- **L906, Check real phone safe-area insets and the owner's read on Graph behind More.** Needs a real phone (headless insets are 0) and the owner's judgement of Graph under More; nothing to code. Hardware audit 2026-11-14: genuine, needs real safe-area insets (0 in headless Chromium).
+- **L907, Screen reader pass (needs a person with one). Re-audited 2026-11-14: applyThemeChoice('light') now leaves data-mode light (probed light, dark, light, system: light/light, dark/dark, light/light, -/light); forced colours and 200% zoom were done as L-ui-modernisation-49 (forcedzoom.js). Was: Check forced colours, 200% zoom, screen reader; fix applyThemeChoice('light') leaving data-mode dark.** Screen reader and forced-colours need human/OS; theme data-mode case not re-driven. Hardware audit 2026-11-14: the theme case re-driven at 8781, dark/light/system/dark/light and light under an OS dark scheme: data-mode followed the theme every time (not reproduced); forced colours and 200% zoom are emulable, split to their own open row; the screen reader alone stays here
+- **L908, Reproduce dashboard scroll jump (426 u) with owner's preferences.** Needs the owner's preferences (LS=) to reproduce; scrolljump.js reference Hardware audit 2026-11-14: genuine, needs the owner's own preferences (LS=), owner data rather than a device.
+- **L909, Frame-cost numbers need GPU; background slider effect unmeasured.** Needs real GPU hardware to confirm absolute milliseconds. Hardware audit 2026-11-14: genuine, needs absolute GPU frame ms; the container has no GPU.
+- **L-ui-modernisation-8, Check the composer above a soft keyboard and iPad landscape on real devices.** Open line in the plan's prose a session could miss. A phone gate left unmeasured, with phone.md's real iPad landscape look. There is no hardware row. Hardware audit 2026-11-14: genuine, needs a real soft keyboard (visualViewport resize) and an iPad.
+- **L-ui-modernisation-21, Verify paused background art and freed GPU memory on a minimised Windows window.** Open line in the plan's prose a session could miss. A hardware check from the deleted leftover list, with no row. Hardware audit 2026-11-14: genuine, needs a minimised Windows window and its GPU memory.
+- **L-ui-modernisation-23, Verify the desktop pet on-top, transparency and DPI on Windows and macOS.** Open line in the plan's prose a session could miss. Q34's real-desktop checks have no hardware row. Hardware audit 2026-11-14: genuine, needs the Windows and macOS window manager for on-top, transparency and DPI.
+- **L-ui-modernisation-32, Check Tidy's 'Tags Atlas added' review against tags a real model wrote.** No GGUF or llama-server in the cloud container (scratchpad/llama-dev.sh needs a fetched model); the review is covered by fake-transport tests only Hardware audit 2026-11-14: genuine, needs tags a real model wrote; no GGUF or llama-server in the container.
+- **L-ui-modernisation-34, Check unslop findings 5 to 12 on a real phone in dark.** Emulated 390 measured clean 2026-11-13; no phone in the container Hardware audit 2026-11-14: genuine, needs a real phone in dark; emulated 390 measured clean.
+- **L-ui-modernisation-45, Desk companion: the diagonal resize cursor over the size handle on X11.** Split from L-ui-modernisation-44. Windows has it (runner.py _hit_cursor, host.py _cursor); x11.py sets no cursor, and nothing can verify one without an X11 desktop. Hardware audit 2026-11-14: genuine, needs an X11 desktop session for the resize cursor.
+- **L-ui-modernisation-55, Pat over Atlas's head in the viewer lifts it 30 px (1606): needs the owner's window size and pose, or a recording.** Not reproduced headless: about 8 variations (fast, slow, jitter, 1440 and 2560 wide, float and stand), the figure's top moved at most 9.7 px, the buddy box 0. Recommendation check 2026-11-14: the viewer (companion-menu.js) has no pat handler; its stage answers a click (`nameMarkViewerFace`, an opacity crossfade) and its one pointer reaction is the follow look, at most 2.6 px (characters-lazy.css:497), so no code path in the viewer lifts the figure 30 px; the lift has to be reproduced from the owner's window and pose before anything is changed.
+- **L-ui-modernisation-56, Real Windows check of the desk companion fixes (1670, 1683, 1696, 1719, 1721; W15).** W15: the desk ride, perch gap, idle life, hops and 1696/1719 desk fixes are built and measured on FakeWin32 and Xvfb; none has run on real Windows. Hardware audit 2026-11-14: genuine, needs the real Windows desk companion (W15).
 - **L827b, L828b, L829b, A 1.5B model does not plan, call Calculate or ask a one-option question: needs a larger model.** From L827, L828, L829 (real-model run 2026-11-21). Evidence: Qwen2.5-1.5B-Instruct Q4_K_M on llama-server: `test_a_model_plans_calculates_proposes_and_asks_without_a_dead_end` printed plan 0 of 2 sentences made a plan, calculate 0 of 2 called the tool (both ended in words), ask_user 0 of 2 called it, propose_act 1 of 1 ended in a card; `test_harness_evals` printed engine took 5 of 10 act sentences before the model, tool choice 3 of 10, finished 0 of 10, argument validity 3 of 5 (get_note ids). The Needle engine was not run (no Needle model here). Check: serve a 7B instruct GGUF (Qwen2.5-7B-Instruct Q4_K_M) with `scratchpad/llama-dev.sh serve`, then `TESSELLATE_EVALS_URL=... TESSELLATE_EVALS_MODEL=... pytest -m evals tests/test_chat_model_evals.py tests/test_harness_evals.py`; the bar is plan 2 of 2, calculate 2 of 2, ask_user 2 of 2 with one option drawn. Needs hardware with the memory for a 7B model.
 - **L160b, The noisy-question set needs a human-written set and a human rater.** From L160 (2026-11-21). Evidence: `tests/fixtures/composer/noise_741.json` grew from 85 to 119 questions, all 119 read as intended by `question_noise` (one real miss, btwn, betw and b/w, fixed); the 1.5B cannot grade its own noise and the set was written by the model that built the reader. Check: ask a person to type twenty questions as they would on a phone, add them to the fixture, run `pytest tests/test_question_noise.py`; a miss is a reader bug until shown otherwise.
 - **L-chat-11b, A reopened Ask answer that drops citation markers under a heading list: needs the owner's notebook.** From L-chat-11 (2026-11-21). Evidence: the fake-model reproduction in `tests/test_citation_after_heading.py` keeps the markers and the report came from a notebook that is not here, so the cause is unproven. Check: read the stored `grounding` and `raw_result_ids` of that answer from `/ask-history/{id}` and compare with a fresh `/chat/stream` of the same question; a stored answer with fewer marks than its `raw_result_ids` points at the reopen path.
@@ -4424,6 +4420,8 @@ Moved from LEDGER (the hub: finish, or BACKLOG with two measured attempts). Run 
 - **Board:** mapmorezoom (the More box 42px off the drawn wedge at zoom 100 and 115, both runs); toolgrid (448.72px, both); connlabel (button not shown, both); wbrail (history and present bars draw the card radius and 8px padding while the tool row and zoom are pills at 4px/6.4px: a design call, which shape a one-row bar on the board takes).
 - **Shell and notes:** verify1011 (206: the document AI panel not shown; 218: stepper radii 2.4 on 36px buttons); laptopfold (1093: 3 whole cards for 4); iphone1011 (notes foot 752; sheets with overscroll contain/auto; run 2 timed out at 300s); anchorsmotion (rowmenu and graph surfaces not found at 1440x900 and 1440x600); libtlscroll (table); graphcoldlayout (tree stored and checked, physics not dimmed).
 - **Companion:** companionsleeptab, locomotion, companionsmooth, perchall (16 window-bar perches while a panel is free), companionmenulow (5 of 54 menus), viewerpose (an arm 131 degrees from rest at 300 ms), atlasaura (1), atlasmoodfx (paints/s, above), and the measure exits companionacts, napgait, peekdown, viewerclash; companioneyes (masculine look, lie and hang with thinking: 2 of 16 pupil-edge samples outside the white, 17 cases, worst 0.13).
+
+- **Companion restyle (companion_forced_cpu, two attempts, 2026-11-22):** the cap of 16 ms is not reached. Done: the `[class*=]` svg selector (an unused class 23 to 2 elements; walking 32 to 11; easing 60 to 39; attend 36 to 18; mood 158 to 11; lean 8). Not done: a cheer or any `.nm-atlas` face-number write restyles 386 elements (`atlas-lazy.css` "The face's numbers do not inherit" passes the numbers down by `inherit` through every non-empty group, 143 of the body layer's 372 elements, 71 of them on a path to a reader; a floor of about 150 with that design, so a part-scoped path class set in `atlasDrawFigure` or per-part rules would be the next step). Tried, no gain: flattening the nested `:root:not(...) #nm-buddy { &... }` blocks (07-whiteboard-misc.css 16408, 17037, 17074; companion-travel-lazy.css 206, 374) and splitting `:is(.nmb-act-swing, [data-pose="hang"].nmb-act-cheer)`: cheer stayed 386. The 1,300 to 1,600 element recalcs inside `nameMarkBuddyAfterCleanTask` (the Blend read at avatars.js:10132, the first box read after a move) are mostly the page's own pending invalidation after a tab switch (entry list, `:has()` on #browse, animations), which the first `getComputedStyle` flushes; at 4x the worst call was 464 to 512 ms before and 304 to 464 ms after, run to run.
 
 ## Blocked hardware, parked 2026-11-30
 

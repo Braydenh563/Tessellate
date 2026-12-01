@@ -1,4 +1,6 @@
-"""L-chat-184: skills do not activate or get suggested with no model; one test per state.
+"""Source text: the nudge, menu and run functions are page JS, so the test extracts their source from skills.js and runs it in node without a browser.
+
+L-chat-184: skills do not activate or get suggested with no model; one test per state.
 
 The owner: "I can still activate skills and the suggested skill popup still
 appears when I have no model running". Runs the real nudge, menu and run
@@ -97,3 +99,28 @@ def test_model_up_tools_on_offers_the_skill_and_runs_any_skill():
 def test_no_model_still_runs_a_skill_the_composer_can_read_off_the_notes():
     got = run(off=True, tools=True, draft="", pick="Weekly review")
     assert got["started"] == ["Weekly review"] and got["toasts"] == []
+
+
+def test_research_skill_is_hidden_and_refused_with_the_web_off(client):
+    from tessellate.ai import skills
+
+    names = [s["name"] for s in client.get("/skills").json()["skills"]]
+    assert "Research a question" not in names
+    reason = client.post("/chat", json={"question": "x", "skill": "Research a question", "skill_inputs": {"question": "tides"}})
+    assert reason.status_code == 409 and reason.json()["detail"] == skills.WEB_OFF_REASON
+    client.put("/preferences", json={"web_search_enabled": True})
+    names = [s["name"] for s in client.get("/skills").json()["skills"]]
+    assert "Research a question" in names
+
+
+def test_research_caps_are_three_searches_and_five_pages():
+    from tessellate.ai import budget, skills
+
+    spend = budget.RunBudget(searches=3, pages=5)
+    assert [spend.refusal("web_search") for _ in range(3)] == ["", "", ""]
+    assert "cap of 3 web searches" in spend.refusal("web_search")
+    assert [spend.refusal("read_url") for _ in range(5)] == [""] * 5
+    assert "cap of 5 pages" in spend.refusal("read_url")
+    assert spend.refusal("count_notes") == ""
+    shipped = next(s for s in skills.builtins() if s["name"] == "Research a question")
+    assert shipped["budget"] == {"searches": 3, "pages": 5}

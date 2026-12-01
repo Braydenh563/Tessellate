@@ -228,7 +228,12 @@ function measure({ roots, passB, excl }) {
     }
   }
   // ---- overlap: a control over text that is not its own ----
-  const layerOf = (el) => el.closest('dialog, [popover], .action-menu, .dock-menu-list, .help-body, [role=dialog], [role=menu], [role=listbox], .toast, [class*="tooltip"], [class*="popover"]') || null;
+  // An opaque open drawer is a layer (L-general-82): a fixed or absolute box with a z-index, a solid
+  // background and full opacity hides what it covers, so a control or text on it is judged against its
+  // own layer, not against the page under it. Measured, not a selector: a see-through panel stays a finding.
+  const opaqueBg = (c) => { const m = c.match(/^(?:rgba?|color)\(([^)]+)\)/); if (!m) return false; const parts = m[1].split(/[ ,\/]+/).filter(Boolean); const slash = m[1].includes('/'); const a = slash || /^rgba/.test(c) ? Number(parts[parts.length - 1]) : 1; return a >= 0.98; };
+  const drawerOf = (el) => { for (let s = el; s && s !== document.body; s = s.parentElement) { const cs = getComputedStyle(s); if (/fixed|absolute/.test(cs.position) && cs.zIndex !== 'auto' && Number(cs.opacity) >= 0.98 && opaqueBg(cs.backgroundColor) && !s.matches('#wb-html-layer, #wb-html-layer *')) return s; } return null; };
+  const layerOf = (el) => el.closest('dialog, [popover], .action-menu, .dock-menu-list, .help-body, [role=dialog], [role=menu], [role=listbox], .toast, [class*="tooltip"], [class*="popover"]') || drawerOf(el) || null;
   const texts = [];
   for (const r of rootEls) {
     const tw = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);

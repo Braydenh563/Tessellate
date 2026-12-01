@@ -716,6 +716,8 @@ def _resolve_skill(body: ChatRequest) -> dict | None:
     found = skills.find(deps.get_config(), body.skill, set(tools.TOOLS))
     if found is None:
         raise HTTPException(status_code=404, detail=f"No skill called “{body.skill}”.")
+    if skills.web_refusal(found, bool(deps.get_config().get_preference("web_search_enabled", False))):
+        raise HTTPException(status_code=409, detail="Research needs web search: turn it on in Settings, Web search.")
     missing = skills.missing_inputs(found, body.skill_inputs or {})
     if missing:
         raise HTTPException(

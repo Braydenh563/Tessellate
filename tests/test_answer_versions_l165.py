@@ -1,4 +1,6 @@
-"""L165: regenerate and edit-and-resend keep every version of an answer.
+"""Source text: the version pager and the Regenerate and Edit handlers are page JS that needs a rendered chat to run, so the test pins their source.
+
+L165: regenerate and edit-and-resend keep every version of an answer.
 
 The stored assistant message carries `versions` (text, sources, made_at); the
 latest one shows. A pager "1 of N" shows only when a turn has more than one.

@@ -388,7 +388,7 @@ if [ "$SWEEPS" = 1 ]; then
     done < <(bash scripts/ci_sweeps.sh --runs "$s")
     return "$rc"
   }
-  for s in errors fontmatrix deepflows docks contrast touch leaks keyboard diskspace vibecheck vibefail graphminimap wbgroupguides phonehead phonesidebar phonecapture phoneswipe phonenotepage phoneshare phonedocs phonereminders graphphone wbphone draftreadonly wbexportimage ctrlwheelzoom libreadingfoot libreader hoveronly wbtopbar820 docdaily doccodecopy docfallback doctabs dockeyboard doctoolbarstate mindmapcurve wbtopbar spinners tagoffer imagecardfoot asktab mapperf maptwokinds mapmidpan tourdim toursteps slashicons uitrio animcost noteobject mapdoors maplayouts maptheme canvasconventions mapviewmenu companionscroll companionbeats companionperf companionsmooth companionmenu companionlife deskcpu profilelook companionpin perchall iconfloor companionreact companioninteract libtlscroll wbshapetext maplinkcue calheadalign; do step "sweep-$s" run_sweep "$s"; done
+  for s in errors fontmatrix deepflows docks contrast touch leaks keyboard diskspace vibecheck vibefail graphminimap wbgroupguides phonehead phonesidebar phonecapture phoneswipe phonenotepage phoneshare phonedocs phonereminders graphphone wbphone draftreadonly wbexportimage ctrlwheelzoom libreadingfoot libreader hoveronly wbtopbar820 docdaily doccodecopy docfallback doctabs dockeyboard doctoolbarstate mindmapcurve wbtopbar spinners tagoffer imagecardfoot asktab mapperf maptwokinds mapmidpan tourdim toursteps slashicons uitrio animcost noteobject mapdoors maplayouts maptheme canvasconventions mapviewmenu companionscroll companionbeats companionperf companionsmooth companionmenu companionlife deskcpu profilelook companionpin perchall iconfloor companionreact companioninteract libtlscroll wbshapetext maplinkcue calheadalign companionactease companionblend companioncollapse companionemotes companionentry companionfade companionlegs companionsay companiontabs noteeditrerender wbpresentcursor; do step "sweep-$s" run_sweep "$s"; done
 else
   skipped+=("sweeps (--sweeps, needs BASE)")
 fi
@@ -397,4 +397,5 @@ echo "passed:  ${passed[*]:-none}"
 echo "failed:  ${failed[*]:-none}"
 echo "skipped: ${skipped[*]:-none}"
 echo "logs:    $LOG/<step>.log"
+echo "info:    $("$PY" scripts/source_text_tests.py 2>/dev/null || echo "source-text count unavailable")"
 [ "${#failed[@]}" = 0 ]
