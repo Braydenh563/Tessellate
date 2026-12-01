@@ -3378,6 +3378,15 @@ function atlasDrawFigure(mood) {
         box.appendChild(into);
         //: Her wisps' and glints' drawings turn and drift on a box of their own: `translate` and `rotate` on an svg root are
         //: refused by the compositor (bit 19) and ran on the main thread (L176, atlas-lazy.css `.atl-lw-drift-box`).
+        //: The lower body's chest swell (`atlasBreathFrame`) runs on a box of its own about the join: on the pose box, which
+        //: has its own sway and bob, a second animation cost the map pan 3x (L-world-class-873, mapperf THROTTLE=4).
+        if (name === "lower") {
+          const wrap = document.createElement("span");
+          wrap.className = "atl-lw-join";
+          Object.assign(wrap.style, { position: "absolute", left: "0", top: "0", width: "64px", height: "92px", transformOrigin: `${ox}px ${oy}px`, willChange: "transform" });
+          into.appendChild(wrap);
+          into = wrap;
+        }
         if (name.startsWith("wisps") || name.startsWith("glint")) {
           const wrap = document.createElement("span");
           wrap.className = "atl-lw-drift-box";

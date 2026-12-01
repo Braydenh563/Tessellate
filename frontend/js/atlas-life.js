@@ -1387,10 +1387,10 @@
     const faded = box.closest?.("#nm-buddy");
     if (faded && +getComputedStyle(faded).opacity === 0) return;
     box.atlasTorsos ||= [...box.querySelectorAll(".atl-lw-torso")];
-    //: The lower body swells about the join with the chest (`scale`, the pose being `transform`): the torso alone grew
+    //: The lower body swells about the join with the chest (its own box, `.atl-lw-join`): the torso alone grew
     //: 0.19 units a side at the join (L-world-class-873). The band (the dress's top, `.atl-lower-band`) is in the torso's
     //: own layer, so it takes the torso's box and its swell. Both on the compositor, no per-tick write.
-    box.atlasJoins ||= [...box.querySelectorAll(".atl-lw-pose-lower")];
+    box.atlasJoins ||= [...box.querySelectorAll(".atl-lw-join")];
     if (box.atlasBreath) for (const anim of box.atlasBreath.anims) anim.cancel();
     box.atlasBreath?.rise?.updatePlaybackRate?.(1);
     //: The rise's clock is read here only, at a start or a retune (`getAnimations`
@@ -1401,14 +1401,13 @@
     const period = going ? +rise.effect.getComputedTiming().duration : look === "feminine" ? 4000 : 4600;
     const [sx, sy] = ATLAS_BREATH_SWELL;
     const frames = [{ transform: "scale(1, 1)" }, { transform: `scale(${1 + sx}, ${1 + sy})` }, { transform: "scale(1, 1)" }];
-    const swell = [{ scale: "1 1" }, { scale: `${1 + sx} ${1 + sy}` }, { scale: "1 1" }];
     const start = (el, keys) => {
       const anim = el.animate(keys, { duration: period, iterations: Infinity, easing: NMB_CURVE.inOut, id: "atl-breath" });
       if (going && rise.startTime !== null) anim.startTime = rise.startTime;
       else if (going) anim.currentTime = rise.currentTime;
       return anim;
     };
-    const anims = [...box.atlasTorsos.map((el) => start(el, frames)), ...box.atlasJoins.map((el) => start(el, swell))];
+    const anims = [...box.atlasTorsos.map((el) => start(el, frames)), ...box.atlasJoins.map((el) => start(el, frames))];
     box.atlasBreath = { look, anims, rise: going ? rise : null, rate: 1 };
   }
   //: **The breath quickens and eases** (INBOX 1719 b): a walk, a carry or a lively act leaves the figure out of breath and

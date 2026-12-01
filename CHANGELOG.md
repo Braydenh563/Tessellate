@@ -36,6 +36,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Interaction budgets (budgets.spec.js): the runner's trace is off for the file, as in tab-budgets and map-budgets; with it on the Atlas idle spec read +140, +192, +174 ms/s over off here and about +105 (median of 12) without. The cap stays 120; the cost itself is L-ui-modernisation-201.
 - Tab CPU budget: the runner's trace snapshot added a 60 to 70 ms task to each repeat visit at 2.5x throttle (library 54 to 61 ms with it, 34 without); the spec reads with the trace off, as the map budgets do. No cap moved.
 ## [Unreleased]
+- Atlas: the dress's top is drawn again in the torso's layer and turns with the torso on its own timeline, the lower body swells about the join with the chest, and the hem's sway starts below the join (join step at most 0.15px feminine, 0.04 masculine at MAX 0.5; was 0.8-1.3px). Rebuilt on the layered routing after #224 (map pan unchanged against base, mapperf THROTTLE=4: 59-74 ms).
 - Other devices: the LAN listener's lines (gate open or shut with its reason, a connection closed before its first byte, a failed TLS handshake) now reach the terminal and the launcher's log; before, only the in-app log viewer saw them (L-general-93).
 - Private space reminder tests run on the suite's fixed clock: their due time, 2026-12-01 09:00, passed on the real clock and the route refused it (5 posts in 4 tests).
 - More board commands: rows show the short menu name and keep the sentence as a tooltip, so no label clips on a phone (L-general-84).

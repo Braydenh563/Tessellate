@@ -843,8 +843,9 @@ def test_the_lower_body_moves_about_the_join_and_never_slides_there():
     parts = re.search(r"atlasRigLower\.flowParts = \{([^}]*)\}", life).group(1)
     assert "boxes" not in parts, "no translate drift on the lower body's box"
     assert "put(low.boxes" not in life, "the follow chain does not slide it either"
-    assert 'box.atlasJoins ||= [...box.querySelectorAll(".atl-lw-pose-lower")];' in life
-    assert "start(el, swell)" in life and '{ scale: `${1 + sx} ${1 + sy}` }' in life, "her chest's swell, on the lower body's own `scale`"
+    assert 'box.atlasJoins ||= [...box.querySelectorAll(".atl-lw-join")];' in life
+    assert "...box.atlasJoins.map((el) => start(el, frames))" in life, "her chest's swell, on the lower body's own box about the join"
+    assert 'wrap.className = "atl-lw-join";' in ATLAS
 
 
 def test_the_lower_body_bends_from_the_join_and_does_not_shear_there():

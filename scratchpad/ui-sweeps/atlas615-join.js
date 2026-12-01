@@ -35,7 +35,7 @@ const { boot } = require('./lib.js');
     // and redraw until the torso is the look's.
     const want = { masculine: 'M26.2', feminine: 'M26.4' }[look];
     for (let k = 0; k < 4; k += 1) {
-      const drawn = await page.evaluate(() => document.querySelector('#nm-buddy .atl-layer-body .nmb-torso > path.atl-skin')?.getAttribute('d').slice(0, 5));
+      const drawn = await page.evaluate(() => document.querySelector('#nm-buddy .atl-layer-torso .nmb-torso > path.atl-skin')?.getAttribute('d').slice(0, 5));
       if (!want || drawn === want) break;
       await page.evaluate((look) => {
         prefs.set('atlas-look', look);
@@ -90,8 +90,8 @@ const { boot } = require('./lib.js');
       };
       window.__join = () => {
         const box = document.querySelector('.nm-viewer .atl-figure-box');
-        const torso = box.querySelector('.atl-layer-body .atl-fills .nmb-torso > path.atl-skin');
-        const lower = box.querySelector('.atl-layer-body .atl-fills .atl-lower-band :is(.atl-sower-fill, .atl-ribbon-veil)');
+        const torso = box.querySelector('.atl-layer-torso .atl-fills .nmb-torso > path.atl-skin');
+        const lower = box.querySelector('.atl-layer-torso .atl-fills .atl-lower-band :is(.atl-sower-fill, .atl-ribbon-veil)');
         if (!torso || !lower) return null;
         // Both outlines in the torso's own frame (so a figure lying down is
         // measured along its own rows), the step then in screen px.
@@ -165,7 +165,7 @@ const { boot } = require('./lib.js');
       if (poses[name] > worst.step) worst = { step: poses[name], what: name };
     }
     // The look drawn, by the torso's first point (a stale pref once drew the other one).
-    const drawn = await page.evaluate(() => document.querySelector('.nm-viewer .atl-figure-box .atl-layer-body .nmb-torso > path.atl-skin').getAttribute('d').slice(0, 9));
+    const drawn = await page.evaluate(() => document.querySelector('.nm-viewer .atl-figure-box .atl-layer-torso .nmb-torso > path.atl-skin').getAttribute('d').slice(0, 9));
     console.log(look, drawn, JSON.stringify({ idleMax, poses, worst }));
     if (process.env.TRACE) for (const row of await page.evaluate(() => window.__trace)) console.log('  trace', look, JSON.stringify(row));
     if (worst.step > MAX) fails.push(`${look}: the torso and the lower body step ${worst.step}px apart (${worst.what})`);
