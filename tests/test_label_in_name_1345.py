@@ -15,6 +15,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from tests._js_scope import unwrapped
+
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
@@ -25,7 +27,7 @@ def test_a_status_count_is_named_by_what_it_shows() -> None:
 
 
 def test_a_finished_first_step_is_named_by_its_own_words() -> None:
-    text = (JS / "first-run.js").read_text(encoding="utf-8")
+    text = unwrapped((JS / "first-run.js").read_text(encoding="utf-8"))
     assert "aria-label" not in text.split("function firstStepButton", 1)[1].split("\n}\n", 1)[0].replace("No `aria-label` when done", "")
     assert '"Done.' in text, "the done note says so in words"
 

@@ -27,3 +27,15 @@ def test_counts_read_across_workspaces(session):
     session.add(Document(title="d", workspace_id="lab"))
     session.flush()
     assert spaces.counts(session, "lab") == {"notes": 1, "documents": 1}
+
+
+def test_add_flushes_the_space_and_delete_removes_it_without_committing(session):
+    kept = spaces.add(session, Space(id="kept", name="Kept"))
+    session.commit()
+    assert spaces.find(session, "kept") is kept
+    spaces.add(session, Space(id="fresh", name="Fresh"))
+    assert spaces.find(session, "fresh") is not None
+    spaces.delete(session, kept)
+    session.rollback()
+    assert spaces.find(session, "kept") is not None, "delete must not have committed"
+    assert spaces.find(session, "fresh") is None, "add must not have committed"

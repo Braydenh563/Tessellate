@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 import pytest
 
 from tessellate.ai import consent, consent_store
@@ -58,6 +60,6 @@ def test_the_page_marks_the_handoff_card_open_and_starts_on_a_typed_yes():
     text = Path("frontend/js/chat-turn.js").read_text(encoding="utf-8")
     block = text[text.index("if (t.handoff) {"):][:2600]
     assert "consented" in block and "ask_label" in block, block
-    kit = Path("frontend/js/answer-kit.js").read_text(encoding="utf-8")
+    kit = frontend_text("answer-kit.js")
     card = kit[kit.index("function planProposalCard"):][:1800]
     assert "pendingAct" in card and "consentId" in card, card

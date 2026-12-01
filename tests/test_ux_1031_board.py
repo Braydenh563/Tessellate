@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = frontend_text("whiteboard.js")
-CMDS = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+CMDS = frontend_text("whiteboard-commands.js")
 HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 
 

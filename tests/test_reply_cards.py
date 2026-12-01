@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 
 from tessellate.ai import tools
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, frontend_text
 from tests._app_js import with_pieces
 from tests import _js_scope
 
@@ -98,7 +98,7 @@ def test_web_results_are_cards_and_a_read_page_is_a_fold():
     just a url, and also if it does a url fetch, it has a dropdown that opens
     a semi large panel with the extracted and formatted contents inside as
     well as a link and data"."""
-    kit = (JS / "ask-compose.js").read_text(encoding="utf-8")
+    kit = frontend_text("ask-compose.js")
     assert 'item.className = "web-result-card";' in kit and "web-result-title card-open" in kit
     assert "function renderWebSources(holder, sources, { read = false } = {})" in kit
     #: The reader is the page's blocks as Markdown, with its facts line.

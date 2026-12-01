@@ -293,77 +293,92 @@ def _stage(db, target, target_id: str) -> None:  # noqa: ANN001
 
 
 def _swap(db, live, target, target_id: str, backend: str, model: str) -> None:  # noqa: ANN001
-    from sqlalchemy import delete, insert, select
-
-    from tessellate.ai.embeddings import paragraph_chunks
-    from tessellate.core import deps
-    from tessellate.core.database import EmbeddingRecord, Entry, StagedEmbedding
-    from tessellate.entry.manager import log_action
-
     _check_stop()
     _state.phase = "swap"
     session = db.session()
     try:
-        staged = {
-            row.entry_id: row
-            for row in session.scalars(select(StagedEmbedding).where(StagedEmbedding.model_version == target_id))
-        }
-        live_ids = set(
-            session.scalars(
-                select(Entry.id).where(Entry.is_deleted == False, Entry.is_private == False)  # noqa: E712
-            )
-        )
-        # One transaction: every note on the new model, or none of them.
-        session.execute(delete(EmbeddingRecord))
-        rows = [
-            {
-                "entry_id": entry_id,
-                "embedding": row.embedding,
-                "dim": row.dim,
-                "model_version": target_id,
-            }
-            for entry_id, row in staged.items()
-            if entry_id in live_ids
-        ]
-        if rows:
-            session.execute(insert(EmbeddingRecord), rows)
-        session.execute(delete(StagedEmbedding))
-        deps.get_model_manager().set_embedding_backend(backend, model)
-        log_action(session, "edited", "preferences", detail=f"embedding model -> {target_id}")
-        session.commit()
+        staged, live_ids = _install_staged(session, target_id, backend, model)
         live.adopt(target)
-
-        # Written or edited since its staged vector was made, or never staged.
-        later = live_ids - set(staged)
-        for entry_id, row in staged.items():
-            entry = session.get(Entry, entry_id)
-            if entry is not None and entry.updated_at and row.created_at and _naive(entry.updated_at) > _naive(row.created_at):
-                later.add(entry_id)
-        long_notes = [
-            entry
-            for entry in session.scalars(select(Entry).where(Entry.id.in_(live_ids)))
-            if entry.id not in later and len(paragraph_chunks(entry.content or "")) >= 2
-        ]
-        _state.phase = "paragraphs"
-        _state.total = len(later) + len(long_notes)
-        _state.done = 0
-        redo = list(session.scalars(select(Entry).where(Entry.id.in_(later))))
-        for start in range(0, len(redo), BATCH):
-            live.store_for_entries(session, redo[start : start + BATCH])
-            _state.done += len(redo[start : start + BATCH])
-        records = {r.entry_id: r for r in session.scalars(select(EmbeddingRecord))}
-        for entry in long_notes:
-            record = records.get(entry.id)
-            if record is not None:
-                try:
-                    live._store_chunks(session, entry, record)
-                    session.commit()
-                except Exception:  # noqa: BLE001  # paragraphs refine search; the swap is done
-                    session.rollback()
-                    logger.warning("couldn't store paragraph vectors for entry %s", entry.id, exc_info=True)
-            _state.done += 1
+        _refresh_paragraphs(session, live, staged, live_ids)
     finally:
         session.close()
+
+
+def _install_staged(session, target_id: str, backend: str, model: str) -> tuple[dict, set[int]]:  # noqa: ANN001
+    """Replace the live vectors with the staged ones in one transaction; returns the staged rows and the live note ids."""
+    from sqlalchemy import delete, insert, select
+
+    from tessellate.core import deps
+    from tessellate.core.database import EmbeddingRecord, Entry, StagedEmbedding
+    from tessellate.entry.manager import log_action
+
+    staged = {
+        row.entry_id: row
+        for row in session.scalars(select(StagedEmbedding).where(StagedEmbedding.model_version == target_id))
+    }
+    live_ids = set(
+        session.scalars(
+            select(Entry.id).where(Entry.is_deleted == False, Entry.is_private == False)  # noqa: E712
+        )
+    )
+    # One transaction: every note on the new model, or none of them.
+    session.execute(delete(EmbeddingRecord))
+    rows = [
+        {
+            "entry_id": entry_id,
+            "embedding": row.embedding,
+            "dim": row.dim,
+            "model_version": target_id,
+        }
+        for entry_id, row in staged.items()
+        if entry_id in live_ids
+    ]
+    if rows:
+        session.execute(insert(EmbeddingRecord), rows)
+    session.execute(delete(StagedEmbedding))
+    deps.get_model_manager().set_embedding_backend(backend, model)
+    log_action(session, "edited", "preferences", detail=f"embedding model -> {target_id}")
+    session.commit()
+    return staged, live_ids
+
+
+def _refresh_paragraphs(session, live, staged: dict, live_ids: set[int]) -> None:  # noqa: ANN001
+    """After the swap: redo notes written or edited since their vector was staged (or never staged),
+    then store paragraph vectors for the long ones. A paragraph failure is logged; the swap is done."""
+    from sqlalchemy import select
+
+    from tessellate.ai.embeddings import paragraph_chunks
+    from tessellate.core.database import EmbeddingRecord, Entry
+
+    # Written or edited since its staged vector was made, or never staged.
+    later = live_ids - set(staged)
+    for entry_id, row in staged.items():
+        entry = session.get(Entry, entry_id)
+        if entry is not None and entry.updated_at and row.created_at and _naive(entry.updated_at) > _naive(row.created_at):
+            later.add(entry_id)
+    long_notes = [
+        entry
+        for entry in session.scalars(select(Entry).where(Entry.id.in_(live_ids)))
+        if entry.id not in later and len(paragraph_chunks(entry.content or "")) >= 2
+    ]
+    _state.phase = "paragraphs"
+    _state.total = len(later) + len(long_notes)
+    _state.done = 0
+    redo = list(session.scalars(select(Entry).where(Entry.id.in_(later))))
+    for start in range(0, len(redo), BATCH):
+        live.store_for_entries(session, redo[start : start + BATCH])
+        _state.done += len(redo[start : start + BATCH])
+    records = {r.entry_id: r for r in session.scalars(select(EmbeddingRecord))}
+    for entry in long_notes:
+        record = records.get(entry.id)
+        if record is not None:
+            try:
+                live._store_chunks(session, entry, record)
+                session.commit()
+            except Exception:  # noqa: BLE001  # paragraphs refine search; the swap is done
+                session.rollback()
+                logger.warning("couldn't store paragraph vectors for entry %s", entry.id, exc_info=True)
+        _state.done += 1
 
 
 def _naive(value):  # noqa: ANN001, ANN202

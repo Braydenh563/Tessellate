@@ -548,9 +548,7 @@ def _page_of(session: Session, statement: Select, column, id_column, marks: dict
     clause = _older_than(column, id_column, marks.get(source))
     if clause is not None:
         statement = statement.where(clause)
-    return list(
-        session.scalars(statement.order_by(column.desc(), id_column.desc()).limit(limit + 1))
-    )
+    return timeline_repo.page_of(session, statement, column, id_column, limit)
 
 
 def _source_pages(session: Session, kinds, query: Select, in_range, marks: dict, limit: int) -> tuple[list, list, list]:  # noqa: ANN001

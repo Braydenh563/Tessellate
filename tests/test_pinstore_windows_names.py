@@ -92,7 +92,7 @@ def test_a_store_that_raises_oserror_falls_back_to_the_owner_only_file(tmp_path,
     assert any("refused mcp_token" in r.getMessage() for r in caplog.records)
 
 
-def test_capabilities_answers_when_the_mcp_token_cannot_be_kept(monkeypatch, caplog):
+def test_capabilities_answers_when_the_mcp_token_cannot_be_kept(app_state, monkeypatch, caplog):
     """One field degrades: the rest of the answer still arrives."""
     from tessellate import mcp_server
     from tessellate.api import routes_capabilities

@@ -29,6 +29,8 @@ def _run(script: str) -> dict:
         "const taskEndingWords = () => ({});\n"
         "const agentActivityNotice = (m) => notices.push(m);\n"
         + src[start:end]
+        # The bell record moved to a property of this function (46501716); this test is about the toasts.
+        + "\nnoticeTaskTransitions.recordEndings = () => {};\n"
         + script
         + "\nconsole.log(JSON.stringify({ notices }));\n"
     )

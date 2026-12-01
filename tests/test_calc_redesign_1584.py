@@ -163,7 +163,7 @@ def test_the_pane_runs_the_slot_rules_on_every_edit_and_starts_over_on_a_write()
 
 def test_a_structure_has_a_walk_in_the_real_editor() -> None:
     spec = (ROOT / "tests-e2e" / "specs" / "calc-boxes-1584.spec.js").read_text(encoding="utf-8")
-    assert "mathEditorGroups()" in spec and "moveToNextPlaceholder" not in spec
+    assert "MATH_EDITOR_TEMPLATES" in spec and "moveToNextPlaceholder" not in spec
     assert 'press("Backspace")' in spec and "\\u25a2" in spec
 
 

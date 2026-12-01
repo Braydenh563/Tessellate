@@ -60,6 +60,18 @@ def set_quietly(session: Session, conversation: Conversation, **values) -> None:
     )
 
 
+def add(session: Session, conversation: Conversation) -> Conversation:
+    """Add a chat and flush for its id; the caller logs the event and commits."""
+    session.add(conversation)
+    session.flush()
+    return conversation
+
+
+def delete(session: Session, conversation: Conversation) -> None:
+    """Delete a chat; the caller keeps its Undo row, logs the event and commits."""
+    session.delete(conversation)
+
+
 def exists(session: Session, conversation_id: int) -> bool:
     table = Conversation.__table__
     return bool(session.execute(select(table.c.id).where(table.c.id == conversation_id)).first())

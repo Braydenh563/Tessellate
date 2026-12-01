@@ -24,6 +24,7 @@ from tessellate.core import recordings, sealed_files, transcript
 from tessellate.core.database import Recording
 from tessellate.core.deps import get_session
 from tessellate.entry.manager import log_action
+from tessellate.repo import recordings as recordings_repo
 
 router = APIRouter(prefix="/voice/captions", tags=["voice"])
 log = logging.getLogger("tessellate.captions")
@@ -86,8 +87,7 @@ def _keep_audio(session: captions.Session, db: DbSession, entry_id: int, stamp: 
             state="saved",
         )
         _seal_if_private(db, row, dest)  # before the row exists: a shut door leaves neither
-        db.add(row)
-        db.flush()
+        recordings_repo.add(db, row)
         log_action(db, "created", "recording", row.id, detail="live captions")
         return row.id
     except Exception:  # noqa: BLE001 - the note is the record; the audio is the extra

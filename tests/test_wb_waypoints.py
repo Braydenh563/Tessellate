@@ -19,7 +19,7 @@ from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = frontend_text("whiteboard.js")
-FORMAT = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+FORMAT = frontend_text("whiteboard-format.js")
 INDEX = index_html_text()
 FUNCTIONS = (
     "wbArrowHeadPath", "wbHollowInset", "wbShaftEnd", "wbCapPath", "wbElbowSide", "wbElbowCrosses", "wbElbowLeg", "wbElbowDetour",

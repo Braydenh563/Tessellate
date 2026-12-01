@@ -18,6 +18,8 @@ import re
 import subprocess
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 import pytest
 
 from tests._objmove_node import JS, needs_node, run
@@ -279,7 +281,7 @@ def test_a_chat_source_card_is_a_button_that_still_takes_a_drag() -> None:
 
 
 def test_the_chat_source_card_carries_its_reference_and_the_drag_lists_it() -> None:
-    kit = (JS / "answer-kit.js").read_text(encoding="utf-8")
+    kit = frontend_text("answer-kit.js")
     assert 'card.dataset.obj = `${source.kind}:${source.id}`' in kit
     assert '["note", "document", "board", "map"].includes(source.kind)' in kit
     drag = (JS / "obj-drag.js").read_text(encoding="utf-8")

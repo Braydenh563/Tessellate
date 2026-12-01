@@ -651,11 +651,18 @@ def _read_note_fresh(note: dict, rank: int) -> NoteView | None:
     filed = [str(t) for t in (note.get("tags") or [])] + [str(note.get("category") or "")]
     view.filed_words = set(_words(" ".join(filed)))
     view.words = set(_words(content))
+    _read_title(view, content, front, body_start, title)
+    _read_lines(view, content, body_start)
+    for i, sentence in enumerate(view.sentences):
+        sentence.order = i
+    return view
+
+
+def _read_lines(view: NoteView, content: str, body_start: int) -> None:
     in_fence = False
     in_pictures = False
     item_open: tuple[int, int, str, bool | None] | None = None
     offset = 0
-    _read_title(view, content, front, body_start, title)
     lines = content.splitlines(keepends=True)
     for at, line in enumerate(lines):
         line_start, offset = offset, offset + len(line)
@@ -676,9 +683,6 @@ def _read_note_fresh(note: dict, rank: int) -> NoteView | None:
             item_open = None
             continue
         item_open = _read_line(view, content, line_start, line, item_open)
-    for i, sentence in enumerate(view.sentences):
-        sentence.order = i
-    return view
 
 
 def _line_units(view: NoteView, content: str, line_start: int, line: str) -> None:

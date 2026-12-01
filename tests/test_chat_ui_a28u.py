@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from tests._app_js import JS_DIR
+from tests._app_js import JS_DIR, frontend_text
 from tests._app_js import app_js_text
 
 
@@ -60,7 +60,7 @@ def test_e68_the_transcript_is_busy_while_an_answer_streams():
     done = turn.index("chatController = null;")
     assert '$("chat-messages").removeAttribute("aria-busy")' in turn[done - 200 : done + 300]
     assert 'removeAttribute("aria-busy")' in (JS_DIR / "chat-attach.js").read_text(encoding="utf-8")
-    assert 'setAttribute("aria-busy", "true")' in (JS_DIR / "answer-kit.js").read_text(encoding="utf-8")
+    assert 'setAttribute("aria-busy", "true")' in frontend_text("answer-kit.js")
 
 
 def test_e71_read_aloud_stops_and_has_a_remembered_speed():

@@ -910,6 +910,12 @@ def extract_regions(image_path: Path, choice: str = "") -> dict | None:
     if not width or not height:
         return None
 
+    blocks, heights = _group_blocks(data, scale, width, height)
+    return {"width": width, "height": height, "regions": _regions_from_blocks(blocks, heights, width, height), "source": "tesseract"}
+
+
+def _group_blocks(data: dict, scale: float, width: float, height: float) -> tuple[dict, list[float]]:
+    """Confident words grouped by Tesseract's block numbering, with every word's height for the page median."""
     #: Grouped by Tesseract's own block numbering rather than by clustering
     #: boxes ourselves: it has already done the page analysis, and a second
     #: opinion computed from the boxes it returned would only ever be worse.
@@ -950,7 +956,11 @@ def extract_regions(image_path: Path, choice: str = "") -> dict | None:
         block["y0"] = min(block["y0"], top)
         block["x1"] = max(block["x1"], left + word_w)
         block["y1"] = max(block["y1"], top + word_h)
+    return blocks, heights
 
+
+def _regions_from_blocks(blocks: dict, heights: list[float], width: float, height: float) -> list[dict]:
+    """One typed region per non-empty block, in page then block order."""
     median_height = sorted(heights)[len(heights) // 2] if heights else 0.0
     regions = []
     for key in sorted(blocks):
@@ -981,7 +991,7 @@ def extract_regions(image_path: Path, choice: str = "") -> dict | None:
                 "words": block["boxes"],
             }
         )
-    return {"width": width, "height": height, "regions": regions, "source": "tesseract"}
+    return regions
 
 
 def _word_box(text: str, left: float, top: float, w: float, h: float, width: float, height: float) -> dict:

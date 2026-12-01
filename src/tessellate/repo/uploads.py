@@ -1,4 +1,4 @@
-"""Library uploads (`MediaUpload` rows): the reads the chat's attach paths share, so routers stay ORM-free."""
+"""Library uploads (`MediaUpload` rows): the reads the chat's attach paths share and the media routes' writes, so routers stay ORM-free."""
 from __future__ import annotations
 
 from collections.abc import Iterable
@@ -6,6 +6,7 @@ from collections.abc import Iterable
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
+from tessellate.core import undo_bin
 from tessellate.core.database import Attachment, Entry, MediaUpload
 
 
@@ -87,4 +88,66 @@ def readings(session: Session, source: str, source_id: int) -> list[tuple]:
             text("SELECT kind, page, text, model, ts FROM readings WHERE source = :s AND source_id = :i ORDER BY page, kind"),
             {"s": source, "i": source_id},
         ).all()
+    )
+
+
+def note_of(session: Session, entry_id: int) -> Entry | None:
+    """The note a file belongs to."""
+    return session.get(Entry, entry_id)
+
+
+def attachment_exists(session: Session, attachment_id: int) -> bool:
+    return session.get(Attachment, attachment_id) is not None
+
+
+def restore_attachment(session: Session, row: dict) -> None:
+    """Undo of a file delete: its saved row, back as it was."""
+    session.add(undo_bin.row_from(Attachment, row))
+
+
+def create_upload(session: Session, stored_name: str, original_name: str, size: int, board_only: bool) -> MediaUpload:
+    """A media row for bytes just stored; the route commits."""
+    upload = MediaUpload(filename=stored_name, original_name=original_name, size_bytes=size, board_only=board_only)
+    session.add(upload)
+    return upload
+
+
+def delete_upload(session: Session, upload: MediaUpload) -> None:
+    session.delete(upload)
+
+
+def restore_upload(session: Session, row: dict) -> MediaUpload:
+    """Undo of a media delete: its saved row, back (under its old id when that is free), flushed."""
+    upload = undo_bin.row_from(MediaUpload, row, keep_id=session.get(MediaUpload, row["id"]) is None)
+    session.add(upload)
+    session.flush()
+    return upload
+
+
+def by_filenames(session: Session, filenames: Iterable[str]) -> list[MediaUpload]:
+    """The Library uploads stored under these names."""
+    return list(session.scalars(select(MediaUpload).where(MediaUpload.filename.in_(list(filenames)))))
+
+
+def attachment(session: Session, attachment_id: int) -> Attachment | None:
+    """One note attachment by id, or None."""
+    return session.get(Attachment, attachment_id)
+
+
+def attachment_names(session: Session, entry_ids: Iterable[int]) -> list[tuple[int, str, str | None]]:
+    """(note id, filename, caption) of these notes' attachments, oldest first."""
+    return [
+        tuple(row)
+        for row in session.execute(
+            select(Attachment.entry_id, Attachment.filename, Attachment.caption)
+            .where(Attachment.entry_id.in_(list(entry_ids)))
+            .order_by(Attachment.id)
+        )
+    ]
+
+
+def attachments_of(session: Session, entry_id: int, limit: int) -> list[Attachment]:
+    """A note's first attachments, oldest first."""
+    return list(
+        session.scalars(select(Attachment).where(Attachment.entry_id == entry_id).order_by(Attachment.id).limit(limit))
     )

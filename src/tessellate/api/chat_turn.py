@@ -14,7 +14,6 @@ import logging
 import re
 import time
 from collections.abc import Iterator
-from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
@@ -33,9 +32,9 @@ from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _eve
 from tessellate.api.chat_said import _app_answers, _asks_capability, _cited_titles, _first_cited_has_list, _in_notes
 from tessellate.core import deps, private_turn
 from tessellate.core.config import user_now
-from tessellate.core.database import Entry
 from tessellate.core.logbuffer import safe_value
 from tessellate.entry import manager
+from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import visible_notes
 from tessellate.search import chunks as search_chunks
 
@@ -73,12 +72,7 @@ def _log_question(session: Session, found: "_Found", question: str, surface: str
     # glossary: every note re-read per question, 40 to 130 ms) was dropped by the bump.
     used = list(dict.fromkeys(entry.id for entry in found.entries if getattr(entry, "id", None) is not None))
     if used:
-        session.execute(
-            update(Entry)
-            .where(Entry.id.in_(used))
-            .values(access_count=Entry.access_count + 1, updated_at=Entry.updated_at)
-            .execution_options(synchronize_session=False)
-        )
+        chat_pool_repo.count_reads(session, used)
     manager.log_action(session, "queried", surface, detail=question)
     session.commit()
     logging.getLogger("tessellate.chat").info(

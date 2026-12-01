@@ -11,12 +11,12 @@ import json
 import re
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.repo.content import BOARDS
 from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from collections import OrderedDict
 from sqlalchemy.orm import Session
 from tessellate.core import board_thumbs, deps
-from sqlalchemy import func, select
 from tessellate.core.deps import get_session
 from starlette.concurrency import run_in_threadpool
 from tessellate.api.wb_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
@@ -467,11 +467,11 @@ def _card_label(entry: Entry | None) -> str:
     return (manager_text.extract_title(text) or text.strip().split("\n")[0])[:PREVIEW_LABEL_CHARS]
 
 
-def _card_preview_rows(db: Session, on) -> list[tuple]:  # noqa: ANN001
+def _card_preview_rows(db: Session, board_id: int | None) -> list[tuple]:
     """One preview row per card on the board."""
     rows: list[tuple] = []
-    for node in db.scalars(select(WhiteboardNode).where(on(WhiteboardNode))):
-        label = _card_label(db.get(Entry, node.entry_id))
+    for node in whiteboard_repo.rows_on(db, WhiteboardNode, board_id):
+        label = _card_label(whiteboard_repo.entry(db, node.entry_id))
         rows.append(
             (
                 float(node.x),
@@ -530,22 +530,22 @@ def _link_preview(data: dict, boxes: dict) -> tuple | None:
     )
 
 
-def _sketch_preview_rows(db: Session, on) -> list[tuple]:  # noqa: ANN001
+def _sketch_preview_rows(db: Session, board_id: int | None) -> list[tuple]:
     """One preview row per drawn stroke on the board."""
     rows: list[tuple] = []
     links: list[dict] = []
     #: What a connector's ends can be joined to, by (kind, id): a card is
     #: "node", as the canvas stores it.
     boxes: dict = {}
-    for node in db.scalars(select(WhiteboardNode).where(on(WhiteboardNode))):
+    for node in whiteboard_repo.rows_on(db, WhiteboardNode, board_id):
         boxes[("node", node.id)] = (float(node.x), float(node.y), *_preview_size("card", node.width, node.height))
-    for obj in db.scalars(select(WhiteboardObject).where(on(WhiteboardObject))):
+    for obj in whiteboard_repo.rows_on(db, WhiteboardObject, board_id):
         boxes[("object", obj.id)] = (
             float(obj.x),
             float(obj.y),
             *_preview_size(obj.kind or "object", obj.width, obj.height),
         )
-    for sketch in db.scalars(select(WhiteboardSketch).where(on(WhiteboardSketch))):
+    for sketch in whiteboard_repo.rows_on(db, WhiteboardSketch, board_id):
         try:
             parsed = json.loads(sketch.data or "{}")
         except (TypeError, ValueError):
@@ -578,7 +578,7 @@ def _object_data(obj) -> dict:  # noqa: ANN001
     return parsed if isinstance(parsed, dict) else {}
 
 
-def _object_preview_rows(db: Session, on) -> tuple[list[tuple], list[int | None], dict, dict, dict]:  # noqa: ANN001
+def _object_preview_rows(db: Session, board_id: int | None) -> tuple[list[tuple], list[int | None], dict, dict, dict]:
     """The board's objects as preview rows, with the tree the branch colours need:
     `(rows, owners, parent_of, tree_parents, own_colors)`.
 
@@ -594,8 +594,8 @@ def _object_preview_rows(db: Session, on) -> tuple[list[tuple], list[int | None]
     # Ordered by id so the branch colours fall in the same order the canvas
     # gives them: the client walks the objects in the order `GET /whiteboard`
     # returns them, which is this one.
-    objects = db.scalars(select(WhiteboardObject).where(on(WhiteboardObject)).order_by(WhiteboardObject.id))
-    for obj in list(objects):
+    objects = whiteboard_repo.objects_by_id(db, board_id)
+    for obj in objects:
         data = _object_data(obj)
         label = ""
         if obj.kind == MAP_TOPIC_KIND or obj.kind == "text":
@@ -686,21 +686,16 @@ def _board_preview(
     height: the picture the client letterboxes *is* that span, so a ratio
     measured any other way would be a number that does not match the drawing.
     """
-    def on(model):
-        return (
-            model.board_id.is_(None) if board_id is None else model.board_id == board_id
-        )
-
     #: The eighth slot is a drawn stroke's own tool (`line`, `rect`,
     #: `ellipse`, `pen`, ...), `None` for everything that is not a sketch: a
     #: thumbnail that draws one generic wave for every shape on the board is
     #: the half of INBOX 164 the positions do not explain.
-    rows = _card_preview_rows(db, on) + _sketch_preview_rows(db, on)
+    rows = _card_preview_rows(db, board_id) + _sketch_preview_rows(db, board_id)
     #: Which object each row came from, positionally, `None` for a card or a
     #: sketch, which have no tree. Only map nodes ever claim a parent, so an
     #: ordinary board leaves `parent_of` empty and pays for nothing.
     owners: list[int | None] = [None] * len(rows)
-    object_rows, object_owners, parent_of, tree_parents, own_colors = _object_preview_rows(db, on)
+    object_rows, object_owners, parent_of, tree_parents, own_colors = _object_preview_rows(db, board_id)
     rows += object_rows
     owners += object_owners
 
@@ -772,23 +767,8 @@ def _preview_fingerprint(db: Session, board_id: int | None, stamps: list | None 
     entry: harmless today (both previews are empty) and exactly the sort of
     cross-test leak that is diagnosed at three in the morning.
     """
-    def on(model):
-        return model.board_id.is_(None) if board_id is None else model.board_id == board_id
-
     if stamps is None:
-        stamps = []
-        for model in (WhiteboardNode, WhiteboardSketch, WhiteboardObject):
-            row = db.execute(
-                select(func.count(), func.max(model.updated_at)).where(on(model))
-            ).one()
-            stamps.append((row[0], str(row[1])))
-        cards = db.execute(
-            select(func.count(), func.max(Entry.updated_at))
-            .select_from(WhiteboardNode)
-            .join(Entry, Entry.id == WhiteboardNode.entry_id)
-            .where(on(WhiteboardNode))
-        ).one()
-        stamps.append((cards[0], str(cards[1])))
+        stamps = whiteboard_repo.board_stamps(db, board_id)
     bind = db.get_bind()
     return (
         str(getattr(bind, "url", bind)),
@@ -810,7 +790,7 @@ def _preview_fields(db: Session, board_id: int | None, stamps: list | None = Non
     #: The map's palette is in the key (decision 8): picking one changes the
     #: board's settings and no row on it, so a key of the rows alone would
     #: serve the old colours until something else on the board moved.
-    theme = _board_theme(db.get(Entry, board_id)) if board_id else {}
+    theme = _board_theme(whiteboard_repo.entry(db, board_id)) if board_id else {}
     palette_name = theme.get("palette") or "classic"
     rainbow = bool(theme.get("rainbow"))
     key = (*_preview_fingerprint(db, board_id, stamps), palette_name, rainbow)
@@ -860,16 +840,7 @@ def _thumb_fp(db: Session, key: tuple) -> str:
     """
     scope = key[2]
     stamps = key[3][:3]
-    node_scope = WhiteboardNode.board_id.is_(None) if scope is None else WhiteboardNode.board_id == scope
-    labels = [
-        _card_label(entry)
-        for entry in db.scalars(
-            select(Entry)
-            .join(WhiteboardNode, WhiteboardNode.entry_id == Entry.id)
-            .where(node_scope)
-            .order_by(WhiteboardNode.id)
-        )
-    ]
+    labels = [_card_label(entry) for entry in whiteboard_repo.card_notes(db, scope)]
     return board_thumbs.fingerprint_hash((key[1], scope, stamps, key[4], tuple(labels)))
 
 
@@ -892,7 +863,7 @@ def _thumb_writable(db: Session, board_id: int) -> None:
 
 
 def _current_thumb_fp(db: Session, board_id: int) -> str:
-    entry = db.get(Entry, board_id) if board_id > 0 else None
+    entry = whiteboard_repo.entry(db, board_id) if board_id > 0 else None
     theme = _board_theme(entry)
     palette_name = theme.get("palette") or "classic"
     scope = board_id if board_id != DEFAULT_BOARD_THUMB_ID else None

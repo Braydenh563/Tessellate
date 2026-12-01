@@ -107,9 +107,9 @@ def test_the_board_the_panel_the_command_and_the_help_agree():
     assert 'shape?.route === "loop"' in path and "wbFmtState.drawMore.loopSegs(shape.side, sPt, tPt)" in path
     assert '["er", "iso", "loop"].includes(wbLinkShape(parsed)?.route)' in _function("wbRenderWaypointHandles")
     assert '["er", "iso", "loop"].includes(shape?.route)' in _function("wbWaypointAddSpots")
-    fmt = script_file_text("whiteboard-format.js")
+    fmt = frontend_text("whiteboard-format.js")
     assert '"tip", "loop", "label2"' in fmt and "wbFmtState.drawMore?.syncLoopRow(takes, sharing);" in fmt
-    commands = script_file_text("whiteboard-commands.js")
+    commands = frontend_text("whiteboard-commands.js")
     assert 'id: "loop"' in commands and "wbFmtState.drawMore.addLoop()" in commands and 'needs: "clone"' in commands.split('id: "loop"')[1].split("\n")[0]
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     block = html[html.index('id="wb-fmt-loop"') :]

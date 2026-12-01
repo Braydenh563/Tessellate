@@ -27,6 +27,7 @@ from tessellate.api.edit_conflicts import (
     refuse_unless_match,
 )
 from tessellate.api import entry_out
+from tessellate.api.routes_entries_list import _list_view, _semantic_rows
 from tessellate.api.routes_entries_refs import _reference_rows_batch
 from tessellate.api.schemas import (
     ContextBody,
@@ -101,7 +102,7 @@ def _kept_private(session: Session, entry) -> bool:  # noqa: ANN001
 
 
 def _existing_entry(session: Session, entry_id: int):  # noqa: ANN202
-    # `manager.get_entry` is `session.get(Entry, entry_id)` under the hood
+    # `manager.get_entry` is a plain primary-key read under the hood
     # (memorymap/entry/manager.py); going through `deps.get_or_404` directly
     # is equivalent and consolidates the 404.
     return deps.get_or_404(session, Entry, entry_id, "That note could not be found.")
@@ -376,9 +377,6 @@ def improve_writing(body: ImproveBody) -> dict:
 #: max just stops a client from asking for one absurdly large page.
 ENTRIES_PAGE_SIZE = 1000
 ENTRIES_PAGE_SIZE_MAX = 5000
-#: How many notes one `?ids=` read may name: more than any one change touches
-#: (a bulk action over more falls back to the paged list on the client).
-ENTRIES_BY_IDS_MAX = 200
 
 
 #: The most characters `?preview=` may ask for: past it a caller wants the text.
@@ -393,19 +391,6 @@ ENTRIES_PREVIEW_MAX = 2000
 
 
 
-
-
-def _note_ids(ids: str, aside: bool) -> list[int]:
-    """`?ids=` as numbers (FE-05): at most ENTRIES_BY_IDS_MAX, and only from the notes list."""
-    parts = [part.strip() for part in ids.split(",") if part.strip()]
-    if not all(part.isdigit() for part in parts) or len(parts) > ENTRIES_BY_IDS_MAX:
-        raise HTTPException(
-            status_code=422,
-            detail=f"Ask for up to {ENTRIES_BY_IDS_MAX} note ids, as numbers.",
-        )
-    if aside:
-        raise HTTPException(status_code=422, detail="Note ids are read from the notes list only.")
-    return [int(part) for part in parts]
 
 
 @router.get("", response_model=list[EntryOut])
@@ -475,28 +460,11 @@ def list_entries(
             detail=f"Pick one of these board options: {', '.join(manager.BOARD_MODES)}.",
         )
     if semantic and q:
-        try:
-            matched = listing.semantic(session, q, deleted=deleted, archived=archived, boards=boards)
-        except listing.SemanticNotReady as exc:
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
-        response.headers["X-Total-Count"] = str(len(matched))
-        return entry_out.previewed(entry_out.to_out_bulk(session, matched), preview)
-
-    if ids:
-        entries, total = listing.by_ids(session, _note_ids(ids, deleted or archived), boards=boards)
-    elif q and not (deleted or archived) and (found_text := listing.text_match(session, q, boards=boards, offset=offset, limit=limit)) is not None:
-        #: The filter box's literal match over whole bodies, in list order and paged (L810).
-        entries, total = found_text
-    elif deleted or archived:
-        page = paging.resolve(response, offset=offset, limit=limit, cursor=cursor)
-        entries, total = listing.bin_page(session, deleted=deleted, limit=limit, offset=page.offset)
-        page.finish(len(entries), total)
-    else:
-        after_key = paging.read_keyset(cursor, 3) if cursor else None
-        found = listing.notes_page(session, limit=limit, offset=offset, boards=boards, after=after_key)
-        entries, total = found.entries, found.total
-        if found.next_key is not None:
-            response.headers[paging.NEXT_CURSOR] = paging.keyset_cursor(found.next_key)
+        return _semantic_rows(response, session, q, deleted, archived, boards, preview)
+    entries, total = _list_view(
+        response, session, ids=ids, q=q, deleted=deleted, archived=archived,
+        boards=boards, limit=limit, offset=offset, cursor=cursor,
+    )
     response.headers["X-Total-Count"] = str(total)
     return entry_out.previewed(entry_out.to_out_bulk(session, entries), preview)
 
