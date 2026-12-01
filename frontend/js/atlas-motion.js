@@ -729,22 +729,7 @@
     const live = atlasMotionOK(box) && !box.classList.contains("atl-off") && !rig.fresh;
     rig.fresh = false;
     const buddy = rig.host && rig.host.id === "nm-buddy" ? rig.host : null;
-    //: **The corner companion's rig runs at 30 a second, not at the screen's rate** (the lag log:
-    //: `atlasRigFrame 60 calls/s, 3.7ms each (219ms of every second)` on the library, 36 a second
-    //: on the dashboard). A gesture, a walk or an act keeps it busy and each call restyles and
-    //: repaints the body layer, at 64 by 92 pixels where a half-rate step is not seen (the walk
-    //: was drawn every other frame already). A frame under `atlasRigFrame.gapMs` from the last
-    //: one waits for the next; the springs take the longer step (`dt`, capped). Carried, it
-    //: follows the hand every frame; the large view (no companion host) too.
-    //: Nor while a shoulder turns fast (`rig.fast`, from the last drawn frame): at 30 a second an arm
-    //: lowering at 200 degrees a second stepped 6.7 degrees at a time (atlas669-clicks, L-general-89).
-    //: **Under a board gesture it holds** (`data-board-moving`), a walk aside: a fast shoulder drew every frame of a 500-topic
-    //: zoom (mapperf step 0: 44 to 60ms with Atlas, 22 to 25 without). The springs take the capped step once it stops.
-    if (live && buddy && buddy.hasAttribute?.("data-board-moving") && !buddy.classList.contains("nmb-walking")) {
-      atlasRigFrame.again(rig);
-      return;
-    }
-    if (live && buddy && rig.at && now - rig.at < atlasRigFrame.gapMs && !rig.fast && !buddy.classList.contains("nm-buddy-dragging")) {
+    if (live && buddy && atlasRigFrame.waits(rig, buddy, now)) {
       atlasRigFrame.again(rig);
       return;
     }
@@ -865,6 +850,20 @@
   //: The rig's read of one arm, for the desk frame renderer (scripts/render_desk_frames.js): a property, not a global.
   atlasRigFrame.read = atlasRigRead;
   //: The shortest gap between two drawn frames of the corner companion's rig (a property, not a global: `tests/test_global_scope_ratchet.py`).
+  //: **The corner companion's rig runs at 30 a second, not at the screen's rate** (the lag log:
+  //: `atlasRigFrame 60 calls/s, 3.7ms each (219ms of every second)` on the library, 36 a second
+  //: on the dashboard). A gesture, a walk or an act keeps it busy and each call restyles and
+  //: repaints the body layer, at 64 by 92 pixels where a half-rate step is not seen (the walk
+  //: was drawn every other frame already). A frame under `atlasRigFrame.gapMs` from the last
+  //: one waits for the next; the springs take the longer step (`dt`, capped). Carried, it
+  //: follows the hand every frame; the large view (no companion host) too.
+  //: Nor while a shoulder turns fast (`rig.fast`, from the last drawn frame): at 30 a second an arm
+  //: lowering at 200 degrees a second stepped 6.7 degrees at a time (atlas669-clicks, L-general-89).
+  //: **Under a board gesture it holds** (`data-board-moving`), a walk aside: a fast shoulder drew every frame of a 500-topic
+  //: zoom (mapperf step 0: 44 to 60ms with Atlas, 22 to 25 without). The springs take the capped step once it stops.
+  atlasRigFrame.waits = (rig, buddy, now) =>
+    (buddy.hasAttribute?.("data-board-moving") && !buddy.classList.contains("nmb-walking")) ||
+    (rig.at && now - rig.at < atlasRigFrame.gapMs && !rig.fast && !buddy.classList.contains("nm-buddy-dragging"));
   atlasRigFrame.gapMs = 24;
   //: The shoulder speed (degrees a second) past which the corner rig draws every frame: above it a
   //: 30-a-second step is over 4 degrees, the frame limit atlas669-clicks holds the arms to.

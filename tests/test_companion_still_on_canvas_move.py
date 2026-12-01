@@ -1,4 +1,6 @@
-"""The companion's face holds still while the board under it pans or zooms (L-mindmap-24).
+"""Source text: the hold is a CSS rule and a gesture mark set in script, and a frame-rate effect a unit test cannot see; mapperf measures it.
+
+The companion's face holds still while the board under it pans or zooms (L-mindmap-24).
 
 mapperf at 500 topics with the companion on: its idle animations (breathe, float, body, blinks)
 restyled 137 times in a 30-step pan and the worst pan step went from 35 to 42ms (off) to 94 to
@@ -120,7 +122,12 @@ def test_atlas_arms_hold_under_a_board_gesture_even_when_they_turn_fast():
     the rig redrew the body through the gesture. The hold is checked before the fast-shoulder path, so a fast
     arm cannot draw over it, and a walk still draws (its legs carry it across the board).
     """
-    body = _fn(frontend_text("atlas-motion.js"), "function atlasRigFrame(")
-    hold = re.search(r'if \(live && buddy && buddy\.hasAttribute\?\.\("data-board-moving"\) && !buddy\.classList\.contains\("nmb-walking"\)\) \{\s*atlasRigFrame\.again\(rig\);\s*return;', body)
+    # The wait test moved into `atlasRigFrame.waits` (the function-size cap): the hold is its first clause.
+    js = frontend_text("atlas-motion.js")
+    body = _fn(js, "function atlasRigFrame(")
+    assert re.search(r"if \(live && buddy && atlasRigFrame\.waits\(rig, buddy, now\)\) \{\s*atlasRigFrame\.again\(rig\);\s*return;", body), "the rig does not ask whether to wait"
+    waits = js[js.index("atlasRigFrame.waits = ") :]
+    waits = waits[: waits.index(";\n")]
+    hold = re.search(r'\(buddy\.hasAttribute\?\.\("data-board-moving"\) && !buddy\.classList\.contains\("nmb-walking"\)\) \|\|', waits)
     assert hold, "the rig does not hold under a board gesture"
-    assert hold.start() < body.index("!rig.fast"), "the fast-shoulder path runs before the board hold"
+    assert hold.start() < waits.index("!rig.fast"), "the fast-shoulder path runs before the board hold"
