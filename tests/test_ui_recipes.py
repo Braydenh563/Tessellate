@@ -6759,7 +6759,7 @@ def test_a_pane_tab_row_names_sections_that_exist() -> None:
 
 
 def test_the_theme_tile_is_four_overlapping_dots_over_the_name() -> None:
-    settings = (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
+    settings = with_pieces("settings.js")
     swatch = settings[settings.index("function themeSwatch(preset)") : settings.index("//: A theme under the pointer")]
     assert swatch.count(",") >= 3 and "set.page, set.card, set.accent" in swatch
     tiles = settings[settings.index("function renderThemePresets()") : settings.index("// Say plainly which manual settings")]
@@ -7680,7 +7680,7 @@ def test_a_zoom_readout_is_a_value_field():
     readout = re.compile(r"textContent = `[^`]*%`")
     frozen = {
         "documents-instruments.js": 1, "graph.js": 1, "library-ocr-regions.js": 1, "library-ocr-workspace.js": 1, "settings-controls.js": 1, "settings-controls-appearance.js": 4, "settings-panes.js": 1,
-        "settings.js": 5, "suggestions-inbox.js": 1, "whiteboard-format.js": 2,
+        "settings-appearance.js": 5, "suggestions-inbox.js": 1, "whiteboard-format.js": 2,
     }
     found = {}
     for path in JS:
@@ -7706,7 +7706,7 @@ def test_every_slider_with_a_readout_is_a_value_field():
     assert lazy.count('"[type=range]", "vf"') == 2 and 'warmOnFirst("focusin", "[type=range]", "vf")' in lazy and "input[max]" not in lazy and "vf:" in app
     # A surface that writes a readout in code is re-read on the next reach, or by an explicit refresh.
     assert "valueField.refresh" in field and "vfRefresh" in field
-    for name in ("settings.js", "settings-panes.js"):
+    for name in ("settings-appearance.js", "settings-panes.js"):
         assert "valueField?.refresh()" in (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8"), name
     for needle in ('dispatchEvent(new Event("input"', 'dispatchEvent(new Event("change"', "slider.min", "slider.max", "slider.step", "ArrowUp"):
         assert needle in field, needle

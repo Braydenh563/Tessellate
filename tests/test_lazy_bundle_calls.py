@@ -170,7 +170,7 @@ REACHED_AFTER_LOAD = {
     "wiring.js:wbOpenBoardSearch": "behind `wb-canvas-view` showing, which only a board that is open shows, so the boards bundle is in (D22, 2026-11-11)",
     "editor.js:docTemplateFill": "inside `typeof DOC_TEMPLATES !== \"undefined\"` in editorCommands; DOC_TEMPLATES is defined in documents.js, the same library bundle, so the call runs only once it is in (audit 1102 DX30)",
     "settings.js:closeLogs": "a call made only once the Settings window is open or its Logs section is showing, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-log.js) before either (L-world-class-914)",
-    "settings.js:renderCustomThemes": "a call inside renderAppearance, which runs only once the Settings window is open, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-looks.js) first (L-world-class-914)",
+    "settings.js:renderAppearance": "a call made only once the Appearance pane is showing or being repainted, which only happens with the Settings window open, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-appearance.js) first (L-world-class-914)",
     "settings.js:renderLogs": "a call made only once the Settings window is open or its Logs section is showing, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-log.js) before either (L-world-class-914)",
     "settings.js:renderLogTerminal": "a call made only once the Settings window is open or its Logs section is showing, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-log.js) before either (L-world-class-914)",
     "settings.js:renderLogList": "a call made only once the Settings window is open or its Logs section is showing, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-log.js) before either (L-world-class-914)",
@@ -459,6 +459,8 @@ REACHED_AFTER_LOAD = {
 #: bundle defines. `file:name` keys, each with the line that proves the call is
 #: reached only after the file that defines the name is in.
 LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
+    "settings-data.js:renderAppearance": "a call made only once the Appearance pane is showing or being repainted, which only happens with the Settings window open, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-appearance.js) first (L-world-class-914)",
+    "settings-rows.js:renderAppearance": "a call made only once the Appearance pane is showing or being repainted, which only happens with the Settings window open, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-appearance.js) first (L-world-class-914)",
     "settings-controls-about.js:nameMarkBuddyMotion": "inside the afterCharacters callback (refreshAboutPane, the About motion line, moved from settings.js with the pane refresh, L675), so avatars.js is in",
     "documents-synced.js:docText": "fetched only by a synced block's pencil in documents-embeds.js/documents-cm.js (`ensureModule(\"docSynced\")`), so documents.js is in; the `window.docBlockFind` guard names a global that moved to documents-block-ids.js with the rest of documents.js (L335)",
     "documents-synced.js:docSurface": "fetched only by a synced block's pencil in documents-embeds.js/documents-cm.js (`ensureModule(\"docSynced\")`), so documents.js is in; the `window.docBlockFind` guard names a global that moved to documents-block-ids.js with the rest of documents.js (L335)",
