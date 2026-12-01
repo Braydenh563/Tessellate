@@ -26,10 +26,9 @@ def test_companion_internals_the_sweeps_call_are_on_nmb_sweep():
 
 def test_phone_sidebar_openers_mount_as_each_surface_is_built():
     text = (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
-    assert (
-        'for (const surface of ["notes", "chat", "documents", "library"]) onSurface(surface, mountPhoneSidebarOpeners);'
-        in text
-    )
+    # One call per surface: tests/test_phone_sidebar_openers_lazy.py pins each builder by name.
+    for surface in ("notes", "chat", "documents", "library"):
+        assert f'onSurface("{surface}", mountPhoneSidebarOpeners);' in text
 
 
 def test_notes_sidebar_is_wired_when_its_surface_is_built():
@@ -50,9 +49,18 @@ def test_floating_new_buttons_follow_their_surfaces_for_notes_and_library():
 
 def test_graph_hit_testing_is_reachable_for_the_sweeps():
     text = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
-    line = next(row for row in text.splitlines() if row.startswith("  renderGraphCanvas.sweep = {"))
-    for name in ("gcBowPoint", "gcCurvedLinks", "gcEdgeAtWorld", "gcNodeAtWorld", "gcSelectionChanged", "gcWorldPoint"):
-        assert name in line
+    # The hook is a multi-line object keyed by short names since the sweeps were repointed (L-world-class-412).
+    start = text.index("  renderGraphCanvas.sweep = {")
+    block = text[start : text.index("\n  };", start)]
+    for key, name in (
+        ("bowPoint", "gcBowPoint"),
+        ("curvedLinks", "gcCurvedLinks"),
+        ("edgeAtWorld", "gcEdgeAtWorld"),
+        ("nodeAtWorld", "gcNodeAtWorld"),
+        ("selectionChanged", "gcSelectionChanged"),
+        ("worldPoint", "gcWorldPoint"),
+    ):
+        assert f"{key}: {name}," in block
 
 
 def test_editor_hint_is_applied_as_each_surface_is_built():
