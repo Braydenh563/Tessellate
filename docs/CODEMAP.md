@@ -8209,27 +8209,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `packagesBulk` | frontend/js/settings-packages.js:643 |
-| `packagesBulkFromBar` | frontend/js/settings-packages.js:691 |
-| `packagesCan` | frontend/js/settings-packages.js:282 |
-| `packagesInstallOne` | frontend/js/settings-packages.js:590 |
-| `packagesPaintRows` | frontend/js/settings-packages.js:209 |
-| `packagesPick` | frontend/js/settings-packages.js:428 |
-| `packagesPost` | frontend/js/settings-packages.js:627 |
-| `packagesReinstallOne` | frontend/js/settings-packages.js:607 |
-| `packagesRemoveOne` | frontend/js/settings-packages.js:617 |
-| `packagesRenderBundles` | frontend/js/settings-packages.js:292 |
-| `packagesRow` | frontend/js/settings-packages.js:445 |
-| `packagesRowKey` | frontend/js/settings-packages.js:189 |
-| `packagesRowMenu` | frontend/js/settings-packages.js:565 |
-| `packagesSetBar` | frontend/js/settings-packages.js:197 |
-| `packagesShowStatus` | frontend/js/settings-packages.js:250 |
-| `packagesStatusLine` | frontend/js/settings-packages.js:267 |
-| `packagesStatusRow` | frontend/js/settings-packages.js:235 |
-| `packagesSyncBar` | frontend/js/settings-packages.js:670 |
+| `packagesBulk` | frontend/js/settings-packages.js:639 |
+| `packagesBulkFromBar` | frontend/js/settings-packages.js:687 |
+| `packagesCan` | frontend/js/settings-packages.js:278 |
+| `packagesInstallOne` | frontend/js/settings-packages.js:586 |
+| `packagesPaintRows` | frontend/js/settings-packages.js:205 |
+| `packagesPick` | frontend/js/settings-packages.js:424 |
+| `packagesPost` | frontend/js/settings-packages.js:623 |
+| `packagesReinstallOne` | frontend/js/settings-packages.js:603 |
+| `packagesRemoveOne` | frontend/js/settings-packages.js:613 |
+| `packagesRenderBundles` | frontend/js/settings-packages.js:288 |
+| `packagesRow` | frontend/js/settings-packages.js:441 |
+| `packagesRowKey` | frontend/js/settings-packages.js:185 |
+| `packagesRowMenu` | frontend/js/settings-packages.js:561 |
+| `packagesSetBar` | frontend/js/settings-packages.js:193 |
+| `packagesShowStatus` | frontend/js/settings-packages.js:246 |
+| `packagesStatusLine` | frontend/js/settings-packages.js:263 |
+| `packagesStatusRow` | frontend/js/settings-packages.js:231 |
+| `packagesSyncBar` | frontend/js/settings-packages.js:666 |
 | `renderExtras` | frontend/js/settings-packages.js:31 |
-| `voiceModelsPaint` | frontend/js/settings-packages.js:107 |
-| `voiceModelsWire` | frontend/js/settings-packages.js:131 |
+| `voiceModelsPaint` | frontend/js/settings-packages.js:103 |
+| `voiceModelsWire` | frontend/js/settings-packages.js:127 |
 
 ### frontend/js/settings-prefs.js (7)
 
