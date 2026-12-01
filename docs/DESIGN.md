@@ -531,7 +531,7 @@ the same 1px line, so none of them said anything. Skills, Personas, Templates
 and the Notes list had the same shape at two deep.
 
 ```
---surface-1  the pane: .card, .modal-card, a popover. Glass, and the only
+--card       the pane: .card, .modal-card, a popover. Glass, and the only
              tier that may carry a hairline or a rim.
 --surface-2  a group inside a pane (.settings-group, .entry-list li). A faint
              ink tint, no border.

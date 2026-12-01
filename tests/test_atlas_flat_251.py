@@ -280,6 +280,7 @@ process.stdout.write(JSON.stringify({ same: lent === observer, during, after: { 
 def test_the_rig_reads_only_its_own_records_while_lent() -> None:
     motion = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))
     rig = _block(motion, "rig.onRecords = (all) => {", "rig.targets = new Set(")
-    assert "atlasTailCalm?.flat?.take(all)" in rig
+    #: desktop-companion.html loads atlas-motion.js without atlas-life.js: a bare name threw there.
+    assert "globalThis.atlasTailCalm?.flat?.take(all)" in rig
     assert "rig.targets.has(r.target)" in rig and "attributes.attributeFilter.includes(r.attributeName)" in rig
     assert "new MutationObserver" not in LIFE, "the picture keeps no observer of its own"
