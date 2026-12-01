@@ -212,8 +212,9 @@ MORE_TOPICS: list[dict] = [
             "stretches, yawns, grooms, sniffs, sighs or shakes itself off. With "
             "Motion off, or Interface animations off, it only fades or "
             "stays put. Two seconds after your last move it can go still to save "
-            "power: Motion at rest, in the same place, keeps it always alive, "
-            "alive on mains power only (the default), or still when idle. "
+            "power: Motion at rest, in the same place, is still when idle (the "
+            "default), alive on mains power only (still the moment you unplug), "
+            "or always alive. "
             "To keep it still, set Corner companion to Off in "
             "Settings, Appearance, Atlas and faces."
         ),
@@ -341,14 +342,17 @@ MORE_TOPICS: list[dict] = [
             "small model mode", "run budget", "tool list", "tokens per step",
             "tools offered", "using a tool", "use a tool", "stop atlas using",
             "cut that reply short", "model size", "does atlas do sums",
+            "skill.md", "tool command", "agent that runs commands",
         ),
         "body": (
-            "Settings, Tools it can use lets another app use these tools: a snippet to paste into an MCP client such as Claude Desktop, "
-            "with a Copy button; that client can also read your notes (never "
-            "a private one) and use your skills as prompts. It reads only until "
-            "you tick Let that app add and change notes. "
-            "A number Atlas would work out (a sum, a percentage, a "
-            "count of days) comes from the app's own calculator, Calculate, and a "
+            "Settings, Tools it can use also has Use these tools from another "
+            "app: a snippet, with a Copy button, for an MCP client such as Claude "
+            "Desktop, which can also read your notes (never a private one) and "
+            "use your skills as prompts, read only until you tick Let that app "
+            "add and change notes; Copy skill gives a shell agent a SKILL.md (tool NAME "
+            "--json). "
+            "A sum, a percentage or a count of days "
+            "comes from the app's calculator, Calculate, and a "
             "date in your words from Read text, so a small model computes "
             "nothing in its head; Check answer finds any number its answer "
             "says that the notes do not, and Propose act shows a change as "
@@ -369,11 +373,8 @@ MORE_TOPICS: list[dict] = [
             "cap its own tool calls and steps; a run that passes a cap stops, "
             "says which, and keeps its changes for Undo. With small model mode "
             "on, a skill measured below 80% on small models shows Needs a "
-            "larger model. In Agent mode "
-            "the model's size, read from its name, decides how many tools it "
-            "sees and how long one step may write: below 8B gets "
-            "a short toolbox and a long reply is cut short, 8B and "
-            "up get everything."
+            "larger model. In Agent mode a model below 8B (by its name) "
+            "gets a short toolbox and a shorter step; 8B and up get everything."
         ),
         "badge": {"label": "Tools it can use", "section": "tools"},
     },
@@ -703,7 +704,7 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, About, Health says how the notebook is, each line dated: "
-            "the last backup and when it was taken, the data folder's size, Files on disk (a bar of the notebook, attached files, pictures, backups and optional features), what "
+            "the last backup and when it was taken, the data folder's size, Files on disk (a bar of the notebook, attached files, pictures, backups and optional features), Files nothing uses (uploads no note, document, board or chat points at, counting the bin and older versions; Delete them asks first), what "
             "is running now, the last error in the log, and Integrity, whose "
             "Check now has the database check itself and counts the search index "
             "beside your notes. The palette's Health goes straight there. The "
@@ -984,7 +985,8 @@ MORE_TOPICS: list[dict] = [
             "not fit: a thin bar on a mouse or trackpad, an arrow at the end that has "
             "more, a swipe on touch. It lists the command "
             "palette's actions too, so \"dark\" finds Toggle light/dark, after the "
-            "notes and files. The command palette (Ctrl+K) sends what you type "
+            "notes and files; a place named in full (graph, reminders) comes first, "
+            "under Go to. The command palette (Ctrl+K) is for commands and places, and sends what you type "
             "here: its last row, Search everything for, opens this box with "
             "the words already searched. As you type it suggests your recent searches, "
             "then note titles, tags and categories, with the best match in grey: Tab or "
@@ -1114,7 +1116,8 @@ MORE_TOPICS: list[dict] = [
             "an embedding model on (Settings, Search and index), up to three more found by "
             "meaning follow under Close in meaning. A long section lists its "
             "groups under its own name in that list: press one to go to it, and "
-            "the one you are reading is marked as you scroll. On a phone the "
+            "the one you are reading is marked as you scroll; press On this page "
+            "above them to fold that list away, and each section remembers it. On a phone the "
             "section picker holds the same groups under the section you are in. "
             "A section with several folded groups has Expand all at the top of "
             "its page (Collapse all once every group is open)."
@@ -1251,7 +1254,7 @@ MORE_TOPICS: list[dict] = [
             "then Import N. Closing it imports nothing. After the import, the "
             "toast's Undo moves exactly those notes to the recycle bin. Folders and notebooks become categories, "
             "tags and dates come along where the app wrote them, and links between "
-            "Notion pages become wiki links. Each note remembers where it came from, "
+            "Notion pages become wiki links. Each note remembers where it came from (a chip on its card: the file, the document it was extracted from, the page it was clipped from or the recording it was transcribed from), "
             "so importing the same export again adds nothing twice; the toast counts imported, skipped and failed. Imported text is treated as someone else's "
             "words: Atlas never follows instructions written in it. A note's day "
             "comes from the export where it says one with its year: a daily "
@@ -1675,7 +1678,7 @@ MORE_TOPICS: list[dict] = [
             "Type insert template (or template and part of its name) in the "
             "command palette (Ctrl+K) to list your templates; Enter puts the one "
             "you choose where your cursor was, in any editor, with {date}, "
-            "{{time}} and {{clipboard}} filled in. With no editor open it goes "
+            "{{weekday}}, {{time}}, {{space}} and {{clipboard}} filled in. With no editor open it goes "
             "into the Capture box. The templates, yours and the built-in ones, "
             "are in Settings, Templates, where you write, edit and reset them."
         ),
@@ -1731,7 +1734,9 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Settings, About, Install as an app gives Tessellate its own window "
             "and icon, and adds it to your phone's share sheet, so a page or a "
-            "selection shared to it lands in Capture. The button appears only "
+            "selection shared to it lands in Capture, and so does a picture or a "
+            "file shared from the camera roll or another app, staged to be "
+            "saved with the note. The button appears only "
             "when your browser offers the install and the app is not installed "
             "yet; on an iPhone, tap Share, then Add to Home Screen. It is the "
             "same app, still served by the copy running on this computer. When "
@@ -2750,7 +2755,7 @@ MORE_TOPICS.extend([
             "holding one block. Each row's button shows its fix the same way. A mind map, timeline or sequence has Ask too (add Rent under Budget, add event Launch under 2024, add message Pay from Shop to Bank; rename, move and remove work too), and Suggestions: a topic repeated, a period with no events, a participant that never sends. On a diagram document every Apply is "
             "a named version (AI: added Refund). Versions..., in the ... menu, lists them: tick two to Compare, or "
             "one to compare it with now, and Restore puts one back; Named only hides the plain saves. "
-            "Suggest, Templates, on a diagram with blocks, offers Add its blocks (as ghosts) or Replace the diagram, which Ctrl+Z undoes."
+            "Suggest, Templates lists the ones you use most first; on a diagram with blocks it offers Add its blocks (as ghosts) or Replace the diagram, which Ctrl+Z undoes."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
     },

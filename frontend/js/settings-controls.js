@@ -824,6 +824,19 @@
     renderAutonomousReview();
   });
 
+  //: Discard the whole pass (L-ui-modernisation-73): every row's own Undo, last change
+  //: first, so an edit made twice goes back through its middle state.
+  $("autonomous-review-undo-all")?.addEventListener("click", async () => {
+    const undos = [...document.querySelectorAll("#autonomous-review-list [data-change-undo]")].reverse();
+    if (!undos.length) return toast("Nothing left to undo from the last run.");
+    if (!(await confirmDialog(`Undo all ${nounCount(undos.length, "change")} the last run made?`, { confirmLabel: "Undo all" }))) return;
+    for (const button of undos) {
+      button.click();
+      //: Each Undo is a request; the next waits for this one to settle (the row drops its button).
+      for (let i = 0; i < 50 && button.isConnected; i++) await new Promise((r) => setTimeout(r, 100));
+    }
+  });
+
   $("autonomous-trigger").addEventListener("click", () => {
     api("/tasks/trigger-autonomous", { method: "POST" })
       .then(async (response) => {
@@ -1013,6 +1026,8 @@
       .map(([code, rate]) => `${code} ${rate}`)
       .join("\n");
   }
+  //: settings-prefs.js loads first and calls this from renderPrefs; a nested name is not in its scope, so it goes on renderPrefs.
+  renderPrefs.currencyRates = showCurrencyRates;
   async function saveCurrencyRates(clear) {
     const status = $("currency-rates-status");
     const rates = {};
@@ -1321,13 +1336,18 @@
   // the pane's `refreshSearxngHost().catch(...)` is one call either way.
 
   // Managed SearXNG: show what's there, and start/stop it on request.
-  async function refreshSearxngHost() {
+  async function refreshSearxngHost(tries = 0) {
     const badge = $("searxng-host-state");
     const start = $("searxng-start");
     const stop = $("searxng-stop");
     const info = await apiJson("/websearch/searxng/status", { silent: true }).catch(() => null);
     if (!info) {
-      badge.textContent = "Unknown";
+      //: The first look at Docker can outlast the route's 0.25 s budget, which answers 503 "still
+      //: checking" (routes_websearch.py STATUS_BUDGET): it is asked again while the pane is open
+      //: rather than left at "Unknown" for good.
+      const asking = tries < 4 && badge.isConnected && badge.checkVisibility?.() !== false;
+      badge.textContent = asking ? "Checking" : "Unknown";
+      if (asking) setTimeout(() => refreshSearxngHost(tries + 1).catch(() => {}), 1000);
       return;
     }
     // No usable backend: nothing we can drive, so say so plainly. "Docker is
@@ -2351,6 +2371,19 @@
     const text = JSON.stringify({ mcpServers: { tessellate: mcp.config } }, null, 2);
     pre.textContent = text;
     copy.onclick = () => copyToClipboard(text, copy);
+    //: The same tools for an agent that reads skills (L-general-34): no token, a shell command.
+    const skill = $("mcp-skill-snippet");
+    const skillCopy = $("mcp-skill-copy");
+    skill.textContent = mcp.skill || "";
+    $("mcp-skill-row").classList.toggle("hidden", !mcp.skill);
+    skillCopy.onclick = () => copyToClipboard(mcp.skill, skillCopy);
+    //: Folded: 40 lines of tools would push the rest of the pane a screen down.
+    const toggle = $("mcp-skill-toggle");
+    toggle.onclick = () => {
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      toggle.setAttribute("aria-expanded", String(open));
+      skill.classList.toggle("hidden", !open);
+    };
   }
 
   //: The network pane's state line and certificate facts, lazy with the listeners that
@@ -3737,6 +3770,9 @@
     ]);
     clearSkeletons(list);
     prefsCache = prefs;
+    //: `#pref-mcp-writes` sits here (Other apps) and was filled only by `renderAutonomousSettings`,
+    //: so after a reload it read off over a preference that was on (L-ui-modernisation-82, deepflows).
+    $("pref-mcp-writes").checked = Boolean(prefs.mcp_writes_enabled);
     renderToolFocus(prefs.tool_focus || "auto");
     renderSmallModelMode(prefs.small_model_mode || "auto");
     renderRunBudget(prefs);
@@ -3825,22 +3861,37 @@
   //: the handler used to `await` with nothing to catch it, so a 422 was an
   //: unhandled rejection and the switch stayed where the server disagreed (found
   //: by the deepflows sweep, which turned all the tools off).
-  async function saveToolSwitch(check, name) {
-    const next = new Set(prefsCache.disabled_tools || []);
-    if (check.checked) next.delete(name);
-    else next.add(name);
-    try {
-      prefsCache = await apiJson("/preferences", {
-        method: "PUT",
-        body: JSON.stringify({ disabled_tools: [...next] }),
-      });
-    } catch (error) {
-      check.checked = !check.checked;
-      toast(error.message || voiceLine("failed", "save that tool setting. Try again"), true);
-      return;
-    }
-    // The "N of 51 on" count is only true until someone flips one.
-    applyToolFilter();
+  //: **One save at a time.** Each save is a read-modify-write of `disabled_tools`
+  //: from `prefsCache`, which only the previous save's answer refreshes: two
+  //: presses inside one round trip both started from the same list and the second
+  //: PUT dropped the first's change (found by the deepflows sweep at 390: a tool
+  //: pressed off came back on after a reload, about one run in six). Saves run in
+  //: order, each reading the list the one before it left.
+  let toolSaves = Promise.resolve();
+  const queueToolSave = (save) => {
+    toolSaves = toolSaves.then(save, save);
+    return toolSaves;
+  };
+
+  function saveToolSwitch(check, name) {
+    const wanted = check.checked;
+    return queueToolSave(async () => {
+      const next = new Set(prefsCache.disabled_tools || []);
+      if (wanted) next.delete(name);
+      else next.add(name);
+      try {
+        prefsCache = await apiJson("/preferences", {
+          method: "PUT",
+          body: JSON.stringify({ disabled_tools: [...next] }),
+        });
+      } catch (error) {
+        check.checked = !wanted;
+        toast(error.message || voiceLine("failed", "save that tool setting. Try again"), true);
+        return;
+      }
+      // The "N of 51 on" count is only true until someone flips one.
+      applyToolFilter();
+    });
   }
 
   //: The boxes a group's switch acts on: its rows on screen, so a filter is never
@@ -3865,27 +3916,29 @@
   }
 
   //: A group in one save; the boxes follow the answer and a failure leaves them as they were.
-  async function saveToolGroup(head) {
+  function saveToolGroup(head) {
     const boxes = toolGroupBoxes(head.dataset.group);
-    if (!boxes.length) return;
+    if (!boxes.length) return Promise.resolve();
     const turnOn = !boxes.some((check) => check.checked);
-    const next = new Set(prefsCache.disabled_tools || []);
-    for (const check of boxes) {
-      const name = check.closest("li").dataset.tool;
-      if (turnOn) next.delete(name);
-      else next.add(name);
-    }
-    try {
-      prefsCache = await apiJson("/preferences", {
-        method: "PUT",
-        body: JSON.stringify({ disabled_tools: [...next] }),
-      });
-    } catch (error) {
-      toast(error.message || voiceLine("failed", "save those tool settings. Try again"), true);
-      return;
-    }
-    for (const check of boxes) check.checked = turnOn;
-    applyToolFilter();
+    return queueToolSave(async () => {
+      const next = new Set(prefsCache.disabled_tools || []);
+      for (const check of boxes) {
+        const name = check.closest("li").dataset.tool;
+        if (turnOn) next.delete(name);
+        else next.add(name);
+      }
+      try {
+        prefsCache = await apiJson("/preferences", {
+          method: "PUT",
+          body: JSON.stringify({ disabled_tools: [...next] }),
+        });
+      } catch (error) {
+        toast(error.message || voiceLine("failed", "save those tool settings. Try again"), true);
+        return;
+      }
+      for (const check of boxes) check.checked = turnOn;
+      applyToolFilter();
+    });
   }
 
   //: The four groups, in the order a person scanning for risk reads them.
@@ -4576,7 +4629,7 @@
     host.appendChild(master.row);
 
     //: **The seven live in their own box, and that is a layout decision with a
-    //: rule behind it.** 08-consistency.css makes consecutive `.setting-check`
+    //: rule behind it.** 07-whiteboard-misc.css makes consecutive `.setting-check`
     //: rows one stack: hairline between, square where they meet, rounded only
     //: at the two outer ends. That is right for the seven, which are one set of
     //: choices. It is wrong across the master, which is set apart by a gap, and
@@ -4703,7 +4756,7 @@
     head.className = "row align-center learned-row-head";
     const pick = document.createElement("input");
     pick.type = "checkbox";
-    pick.className = "learned-select";
+    pick.className = "learned-select select-check";
     pick.setAttribute("aria-label", "Select this");
     pick.checked = learnedSelected.has(fact.id);
     pick.addEventListener("change", () => {
@@ -5375,7 +5428,7 @@
     //: A title, a label and facts, not six pills of one weight (owner: "there
     //: is still missing distinguishing between titles that used to be
     //: badges"). The recipe is `.item-title`, `.item-label` and `.item-fact`
-    //: in 08-consistency.css, shared with the personas.
+    //: in 07-whiteboard-misc.css, shared with the personas.
     row.appendChild(chip(skill.name, "item-title"));
     if (skill.builtin) row.appendChild(chip("Built-in", "item-label"));
     if (skill.folder) {

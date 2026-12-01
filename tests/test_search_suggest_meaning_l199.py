@@ -1,4 +1,6 @@
-"""L199 (Brief 86): the search suggestions take meaning.js's words for what was
+"""Source text: the suggestions are built in page JS from meaning.js, which needs a browser, so the test pins the call that takes its words and not a copy.
+
+L199 (Brief 86): the search suggestions take meaning.js's words for what was
 typed (`meaningAlts`), never a copy, after everything that starts with the
 words. Measured 2026-11-13 in the Notes box: "trash" suggested nothing, now
 the note "Old drafts to bin"."""

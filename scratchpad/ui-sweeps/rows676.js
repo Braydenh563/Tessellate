@@ -14,12 +14,16 @@
 //   BASE=http://127.0.0.1:8822 THEME=dark VIEWPORT=1920x1080 node rows676.js
 const {boot}=require('./lib.js');
 const [vw,vh]=(process.env.VIEWPORT||'1440x900').split('x').map(Number);
-const ID=Number(process.env.ID||1);
+//: No fixed id: a seed's first note is not always 1, so the first row is measured unless ID names one.
+const ID0=process.env.ID?Number(process.env.ID):null;
 (async()=>{
   const phone=vw<600;
   const {browser,page}=await boot({viewport:{width:vw,height:vh},...(phone?{hasTouch:true,isMobile:true}:{})});
   await page.evaluate(()=>switchTab('notes')); await page.waitForTimeout(1200);
   await page.evaluate(()=>setNotesViewMode('rows')); await page.waitForTimeout(600);
+  //: The rows draw after the entries load, later than 600ms right after a seed: wait for one.
+  await page.waitForSelector('#entry-list > li[data-id]',{timeout:15000});
+  const ID=ID0??await page.evaluate(()=>document.querySelector('#entry-list > li[data-id]')?.dataset.id);
   const sel=`#entry-list > li[data-id="${ID}"]`;
   const hover=async()=>{ const b=await (await page.$(sel)).boundingBox(); if(!phone){ await page.mouse.move(b.x+b.width*0.4,b.y+Math.min(b.height/2,20)); } await page.waitForTimeout(450); };
   const measure=()=>page.evaluate((sel)=>{

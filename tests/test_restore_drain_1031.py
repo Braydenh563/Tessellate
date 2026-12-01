@@ -8,6 +8,7 @@ notebook untouched."""
 
 from __future__ import annotations
 
+import sys
 import threading
 import time
 
@@ -24,7 +25,11 @@ def _drain_waits(monkeypatch) -> list[bool]:
     real = cond.wait_for
 
     def wait_for(predicate, timeout=None):  # noqa: ANN001, ANN202
-        clear.append(bool(predicate()))
+        # Only the drain's own wait. The stream re-checks its sign-in each tick through the gate, and
+        # a tick that lands during the restore waits on the restore (the reverse of what this asks);
+        # counting that wait failed CI on #314 (3.13, [True, True, False]).
+        if sys._getframe(1).f_code.co_name == "drained":  # noqa: SLF001
+            clear.append(bool(predicate()))
         return real(predicate, timeout=timeout)
 
     monkeypatch.setattr(cond, "wait_for", wait_for)

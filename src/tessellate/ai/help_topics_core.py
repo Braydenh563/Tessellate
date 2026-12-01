@@ -55,7 +55,8 @@ HELP_TOPICS: list[dict] = [
             "note's first sentence and is named Title from its words. A long note's card opens with a one-line gist, its own first sentence under 90 characters. The Writing room has "
             '"Split into notes", which turns a block of pasted text into several '
             "notes, split by its headings, paragraphs and subjects with no model and by meaning, "
-            "auto-linked, with one. A formatting toolbar, here or in a document, is one Tab stop: "
+            "auto-linked, with one. The box's formatting toolbar sits under the text and holds Turn into and Ask Atlas "
+            "about the selected words; / opens the blocks menu. A formatting toolbar, here or in a document, is one Tab stop: "
             "Tab reaches it once, Left and Right move between its buttons, and Tab goes on to the page."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
@@ -125,7 +126,7 @@ HELP_TOPICS: list[dict] = [
             "still run, read straight off your notes with no AI and labelled as such: Summarise my week, "
             "Daily review, Catch up on a topic, Find loose ends, Auto-tag my notes, Link related notes, "
             "Tidy suggestions, Notebook health check and Find notes worth combining. "
-            "Four of the others look back over your notebook: Prepare for a meeting, Monthly look back, Archive stale notes (it archives only the notes you pick) and Everything about a person. "
+            "Research a question searches the web at most three times and reads at most five pages per run; it is hidden while Web search is off in Settings. Four of the others look back over your notebook: Prepare for a meeting, Monthly look back, Archive stale notes (it archives only the notes you pick) and Everything about a person. "
             "The others are greyed and marked (needs a model) in the Skills menu: they are unavailable while no model is connected."
         ),
         "badge": {"label": "Skills", "section": "skills"},
@@ -171,11 +172,11 @@ HELP_TOPICS: list[dict] = [
         #: "recurring" is spelt out rather than left to the inflection rule:
         #: doubling the final consonant is exactly the kind of irregularity
         #: that rule deliberately does not guess at.
-        "keywords": ("reminder", "due date", "snooze", "recur", "recurring", "early alert"),
+        "keywords": ("reminder", "due date", "snooze", "recur", "recurring", "early alert", "meeting prep", "last notes"),
         "body": (
             "The Reminders tab groups items into Overdue / Today / Upcoming / "
-            "Done. To add, make or set a reminder, go to the top of the Reminders tab: type it in plain words on the "
-            'Magic add line and press the sparkle (hedges such as "probably '
+            "Done. To add one, type it in plain words on the Magic add line atop "
+            'the Reminders tab and press the sparkle (hedges such as "probably '
             'around 7pm" are read as the time, and a place like "when I get '
             'home" is left out of the title), or fill in Remind me to, the '
             "date and the time, then Add. Overdue has Triage: keep, drop or reschedule each, or all at once "
@@ -183,24 +184,26 @@ HELP_TOPICS: list[dict] = [
             "(Skip adds nothing). Set a priority, snooze, edit inline, or make one recurring: "
             '"every weekday", "every 2 weeks", "the last Friday of the month", '
             'with an early alert such as "1 day before". '
-            "The date and time fields open a month and the day's times, and "
+            "The date and time fields open a calendar and "
             'read a typed day such as "next friday". '
-            'You can also just say "call mum tomorrow evening" in a note and '
-            'let the AI schedule it. In the chat, "remind me two hours before '
+            'Or write "call mum tomorrow evening" in a note and '
+            'the AI schedules it. In the chat, "remind me two hours before '
             'midnight" works too: Atlas passes your words and the app works '
             "out the time on your own clock. Notifications fire on the minute "
-            "while a tab is open, even in the background, with Done and Snooze "
-            "on them; the desktop app notifies with its window closed. If the "
+            "while a tab is open, even in the background, with Done and Snooze; "
+            "the desktop app notifies with its window closed. A "
+            "reminder naming a person or topic in your notes (Call Sam) "
+            "shows their last notes under its row in the bell. If the "
             "browser blocks them, the list and the "
             "Notifications group in Settings say so, and their ? says how to allow them. "
             "Remind me is on a note's, a document's and a board's ⋯ "
             "menu too (and in a document, the / menu's Remind me about this), and the reminder's row opens what it is about. "
             "Select words in a note and Set a reminder in the selection menu "
-            "reads a reminder out of them, linked to that note. When you tell "
+            "reads a reminder out of them, linked to that note. Tell "
             'the chat you need to do something on a day ("I need to call the '
-            'dentist on Friday"), a Make this a reminder chip appears under '
+            'dentist on Friday") and a Make this a reminder chip appears under '
             "the reply; nothing is made until you press it, and a question or "
-            "something already done gets no chip."
+            "something already done gets none."
         ),
         "badge": {"label": "Reminders", "tab": "reminders"},
     },
@@ -430,7 +433,10 @@ HELP_TOPICS: list[dict] = [
             "see in place, with no reload, so the tray and Undo carry across: an Undo made in another space "
             "(from the list or the toast's own button) takes you back to it first. A second window of the app follows a "
             "switch made in the first, and an answer still on its way from the old space is dropped. "
-            "A space can be private: Private in New space or Edit space seals everything in it."
+            "A space can be private: Private in New space or Edit space seals everything in it. "
+            "Selected notes move with Move to space under the selection bar's More, files and "
+            "reminders with them; when they link to notes staying behind, it asks whether to bring those too. "
+            "Each space exports itself: the export button on its row in the picker saves it as a notebook folder."
         ),
         "badge": {"label": "Account & security", "section": "account"},
     },
@@ -481,7 +487,7 @@ HELP_TOPICS: list[dict] = [
             "background and slows the graph physics, for a slow or small machine; Auto "
             "switches it on by itself on a machine with 2 cores or 4 GB or fewer, "
             "and On or Off overrides that. The Appearance panel (Pop out at the top, "
-            "or Ctrl+K, Appearance) holds the same settings beside the app, with "
+            "or Ctrl+K, Appearance, or right-click the theme button) holds the same settings beside the app, with "
             "a strip of sections and a Peek button. The sliders' numbers (Zoom, "
             "Corner rounding, Glass blur) type in too."
         ),
@@ -532,14 +538,14 @@ HELP_TOPICS: list[dict] = [
             "The first Tab offers Skip to the list. The category list is one Tab stop: "
             "arrows, Home and End walk it, the right arrow reaches a row's menu. "
             "Press ? for the full list; Settings, Keyboard shortcuts rebinds any of "
-            "them (press a shortcut's keys, marked with a pencil, then the keys you want; type in the "
-            "field above the list to find one), and on a Mac "
+            "them (press a shortcut's keys, marked with a pencil, then the new keys; the field "
+            "above the list finds one), and on a Mac "
             "Cmd works in place of Ctrl. A button with a "
             "shortcut shows it in its tooltip, in your own binding. Everywhere: Ctrl+K "
             "the command palette, Ctrl+P find anything, Ctrl+F find on this "
             "page (inside a note you are editing, in that note), / jump to search (the chat box on Chat), Ctrl+Z undo, "
             "Ctrl+Shift+Z redo (on a phone, More then Commands opens the "
-            "palette), Alt+Left and Alt+Right back and forward, a double-click "
+            "palette), Alt+Left and Alt+Right back and forward, F2 rename the item you are on, a double-click "
             "on Notes or Library in the top bar back to its first sub-tab, Ctrl+, "
             "settings, Ctrl+Shift+L light or dark, Ctrl+Shift+Y show or hide the "
             "companion, Ctrl+Alt+R reload clearing "
@@ -556,7 +562,7 @@ HELP_TOPICS: list[dict] = [
             "stop the answer, Ctrl+Shift+P clip a note to your next question. "
             "Press t then a letter to jump to a tab (m works too); the panel that appears lists "
             "Go to and Do with each letter beside its name, marks the tab you are "
-            "on, and takes a click as well."
+            "on and takes a click as well."
         ),
         "badge": {"label": "Keyboard shortcuts", "section": "shortcuts"},
     },
@@ -903,7 +909,9 @@ HELP_TOPICS: list[dict] = [
             "It never deletes anything and skips itself on battery power. It "
             "also gives a second opinion on notes that were filed by your "
             "notebook's own words while no model was available, moving the "
-            "ones the model files elsewhere."
+            "ones the model files elsewhere. After a run, What the last run "
+            "changed lists each change with its lines out and in and an Undo; "
+            "Keep all accepts the run, Undo all puts every change back."
         ),
         "badge": {"label": "Background tasks", "section": "tasks"},
     },
@@ -1795,8 +1803,8 @@ HELP_TOPICS.extend(
                 "address",
             ),
             "body": (
-                "Settings, About says which version you have, the address and port "
-                "the app runs at, and checks for a newer one. When a check finds one, a bar appears at the top with an "
+                "Settings, About says which version and build you have, the address and port "
+                "the app runs at, whether the notebook folder can be written to, and checks for a newer one. When a check finds one, a bar appears at the top with an "
                 "Update button and a close; the Windows app installs it when you "
                 "press Update, and nothing installs before that. Closing the bar "
                 "hides it for that version, and Show the update bar turns it off. "

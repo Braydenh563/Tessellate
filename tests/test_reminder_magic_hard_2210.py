@@ -92,11 +92,10 @@ def test_the_edit_form_controls_share_one_height_and_no_margin():
 def test_condition_and_hedge_patterns_stay_linear_on_long_whitespace():
     """CodeQL 1795-1797: `\\s*` before a word and `[\\s,;]+` in a repeated
     group backtracked over every start inside a run of tabs."""
-    import time
-
     from tessellate.ai import reminder_parser
+    from tests._clock import cpu_time
 
     text = "x" + "\t" * 20000 + "y"
-    start = time.perf_counter()
-    reminder_parser.without_conditions(text)
-    assert time.perf_counter() - start < 0.5
+    with cpu_time() as cpu:
+        reminder_parser.without_conditions(text)
+    assert cpu.took < 0.5

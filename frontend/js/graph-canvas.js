@@ -632,8 +632,7 @@
     //:   room (zoom in, or point at the note: its name is drawn on hover
     //:   whatever it covers). Names asked for by name and landmarks still take
     //:   their least-crossed place, on the plate that hides the line under it
-    //:   (`gcDrawLabels`), because an overview with no hub named is not
-    //:   clearer.
+    //:   (`gcDrawLabels`), because an overview with no hub named is not clearer.
     for (const box of items) {
       const spots = [box, ...(box.alts || []).map((spot) => ({ ...box, ...spot, alts: undefined }))];
       if (box.force) {
@@ -648,7 +647,8 @@
       }
       const clear = (spot) => !clashes(spot) && !coversDisc(spot) && !nearerOther(spot);
       if (box.landmark) {
-        const pick = best(spots, clear);
+        //: No free place beside its dot: the ring (`gcLabelRing`, L-general-88).
+        const pick = best(spots, clear) || best(gcLabelRing(box, own.get(box.id)), clear);
         if (pick) placed.push(pick);
         continue;
       }
@@ -656,6 +656,26 @@
       if (pick && fewest === 0) placed.push(pick);
     }
     return placed;
+  }
+  const GC_RING_ANGLES = [90, 270, 0, 180, 45, 135, 315, 225];
+  //: Places for a hub's name further out round its own dot `mine`, nearest first (L-general-88).
+  function gcLabelRing(box, mine) {
+    if (!mine) return [];
+    const w = box.right - box.left;
+    const h = box.bottom - box.top;
+    const out = [];
+    for (const gap of [2, h * 0.6, h * 1.4]) {
+      for (const deg of GC_RING_ANGLES) {
+        const a = (deg * Math.PI) / 180;
+        const ux = Math.cos(a);
+        const uy = Math.sin(a);
+        const d = mine.r + gap + Math.abs(ux) * (w / 2) + Math.abs(uy) * (h / 2);
+        const dx = mine.x + ux * d - (box.left + box.right) / 2;
+        const dy = mine.y + uy * d - (box.top + box.bottom) / 2;
+        out.push({ ...box, x: box.x + dx, y: box.y + dy, left: box.left + dx, right: box.right + dx, top: box.top + dy, bottom: box.bottom + dy, alts: undefined });
+      }
+    }
+    return out;
   }
   //: A box moved the least it must to lie inside `bounds` (a name asked for by
   //: name, with nowhere clear to go, still reads whole at the canvas's edge).
@@ -3833,8 +3853,9 @@
   function gcSeatLabels(f, labelled, drawn) {
     const { s, ctx, k, t, over, curvedLinks } = f;
     // --- labels -------------------------------------------------------------
-    //: What the debug surface and the fit balance read is the scene's labels.
-    const book = over ? {} : s;
+    //: What the debug surface and the fit balance read is the scene's labels; the
+    //: last hover frame's are kept apart (`hoverLabelBoxes`) so the fit never reads them.
+    const book = over ? (s.hoverBook = {}) : s;
     book.labelsWanted = 0;
     book.labelsDrawn = 0;
     book.labelsPriority = 0;
@@ -6005,7 +6026,11 @@
     // stale worker is invisible, nothing logs, the map just behaves like the
     // build before last. The stamp is the worker file's own, from the map
     // the served page carries (`lazyAssetStamp`, app.js).
-    s.worker = new Worker(`/js/graph-worker.js${lazyAssetStamp("/js/graph-worker.js")}`);
+    //: The tab's map takes the worker its bundle's load started (`ensureModule`, L-general-87).
+    const early = s === gcTab ? ensureModule.graphWorker : null;
+    ensureModule.graphWorker = early ? null : ensureModule.graphWorker;
+    s.worker = early || new Worker(`/js/graph-worker.js${lazyAssetStamp("/js/graph-worker.js")}`);
+    if (early?.failed) s.workerFailed = true;
     s.worker.onerror = () => {
       s.workerFailed = true;
     };
@@ -7418,6 +7443,8 @@
         // Capped: this is a debug read on every frame's worth of geometry, and
         // a 2,000-label frame would put a megabyte through the getter.
         labelBoxes: gcTab.labelBoxes.slice(0, 300).map((b) => Object.freeze({ ...b })),
+        hoverLabelsWanted: gcTab.hoverBook?.labelsWanted || 0,
+        hoverLabelBoxes: (gcTab.hoverBook?.labelBoxes || []).slice(0, 300).map((b) => Object.freeze({ ...b })),
         firstFrameMs: gcTab.timing.firstFrame,
         lastFrameMs: gcTab.timing.lastFrame,
         frames: gcTab.timing.frames,
@@ -7777,6 +7804,21 @@
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: The sweeps' hands on its own names (scratchpad/ui-sweeps/graphlinkpeek), on a name already shared so
   //: the shared scope does not grow (test_global_scope_ratchet). Nothing in the app reads it.
-  renderGraphCanvas.sweep = { curvedLinks: gcCurvedLinks, bowPoint: gcBowPoint, peekKinds: GC_PEEK_KINDS, edgeAtWorld: gcEdgeAtWorld, nodeAtWorld: gcNodeAtWorld };
+  renderGraphCanvas.sweep = {
+    curvedLinks: gcCurvedLinks,
+    bowPoint: gcBowPoint,
+    peekKinds: GC_PEEK_KINDS,
+    edgeAtWorld: gcEdgeAtWorld,
+    nodeAtWorld: gcNodeAtWorld,
+    worldFor: gcWorldFor,
+    saveTopicName: gcSaveTopicName,
+    maxRadius: GC_MAX_RADIUS,
+    worldPoint: gcWorldPoint,
+    selectionChanged: gcSelectionChanged,
+    //: The pane's surface is made on its first open, so it is read when asked.
+    get pane() {
+      return graphPaneSurface;
+    },
+  };
   Object.assign(window, { gcAutoFitTurnedOn, gcCat, gcExportPng, gcFitInsets, gcOpenTopic, gcPost, gcRenameTopicInline, gcRequestDraw, gcReshuffle, gcStill, gcStop, gcTab, gcTogglePin, gcTokens, gcTopicMembers, gcTopicSummaries, gcTreeFrameNodes, gcVisibleAtTime, gcWorkerParams, graphPaneRerender, renderGraphCanvas });
 })();

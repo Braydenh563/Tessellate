@@ -8,7 +8,7 @@ makes independent rows in one transaction and one event, links and groups
 remapped, paths moved and scaled; built-ins (static files) place the same
 way; favourites and recent cover both; a library exports and imports with new
 ids; media cleanup counts what the library holds. The browser half is
-`scratchpad/ui-sweeps/wb1005-library.js`.
+`scratchpad/ui-sweeps/wb1005.js PART=library`.
 """
 
 from __future__ import annotations

@@ -20,6 +20,11 @@ const check = (name, ok, detail) => {
   await page.evaluate(() => openSettingsModal('models'));
   await page.waitForTimeout(3500);
 
+  // A group is a fold and a shut one has no cards yet (HR18, the `details.settings-fold` recipe): only the
+  // first is open at rest. The shape below is the whole catalogue, so open every group first, by its own toggle.
+  await page.evaluate(() => document.querySelectorAll('#suggested-list details.model-group').forEach((d) => { d.open = true; }));
+  await page.waitForTimeout(800);
+
   // 1. The shape.
   const shape = await page.evaluate(() => {
     const groups = [...document.querySelectorAll('#suggested-list .model-group')].map((g) => ({

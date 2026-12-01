@@ -2,7 +2,7 @@
 owner's decision: "dynamic depending on map size and scale").
 
 `dashMapFeatureHeight` is pure and runs here in node; the real widget is
-measured by `scratchpad/ui-sweeps/mmdoc1005-dashmap.js`.
+measured by `scratchpad/ui-sweeps/mmdoc1005.js PART=dashmap`.
 """
 
 from __future__ import annotations

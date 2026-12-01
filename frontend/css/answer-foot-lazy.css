@@ -31,6 +31,13 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
+/* Ask's column has no padding of its own, so the bleed's right half was 4px of
+   scrollable overflow there (client 451, scroll 455 at 1280x720; 726 and 730
+   at 1920, wrapzoom-chat ask-answer). Only the left bleed stays, which is what
+   lines the chips up with the text; the right padding still holds the ring. */
+.chat-half > .answer-foot-bar {
+  margin-right: 0;
+}
 .answer-foot-bar > .answer-foot-chip {
   flex: none;
 }
@@ -137,7 +144,7 @@
 /* **A chip that opens a part reads as a disclosure** (INBOX 1696 o, the owner:
    "their visual style of the buttons doesn indicate that they are a dropdown
    and different from the ask next stuff"): the folds' own caret
-   (`.fold-summary::after` in 08-consistency.css) at the chip's end, turned
+   (`.fold-summary::after` in 01-forms-settings.css) at the chip's end, turned
    down while its part is open. Ask next's chips ask a question and carry none. */
 .answer-foot-chip::after {
   content: "\e136"; /* ph-caret-down, as `.fold-summary::after` */

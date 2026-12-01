@@ -84,7 +84,7 @@ async function dog3d(page, ev, width) {
     const extras = async () => {
       r.extras = {};
       r.extras.tag = await ev(() => { const b = docMathRender('E=mc^2 \\tag{3}', true); return { cls: b.className, num: b.querySelector('.md-math-number')?.textContent, plain: docMathRender('x', true).tagName }; });
-      r.extras.treeLabel = await ev(() => docMathTree('a \\tag{1}', true).label + '|' + docMathTree('a \\tag{1}', false).label + '|' + docMathTree('a', true).label);
+      r.extras.treeLabel = await ev(() => docMathRender.sweep.docMathTree('a \\tag{1}', true).label + '|' + docMathRender.sweep.docMathTree('a \\tag{1}', false).label + '|' + docMathRender.sweep.docMathTree('a', true).label);
       const lines = Array.from({ length: 80 }, (_, i) => `Paragraph ${i} with some words.`).join('\n\n');
       await ev((t) => { const v = docSurface().view; v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: '$$\nE=mc^2 \\tag{3}\n$$\n\n' + t } }); setDocView('rendered'); }, lines);
       await page.waitForTimeout(1200);
@@ -124,18 +124,19 @@ async function dog3d(page, ev, width) {
     await page.keyboard.press('Escape'); await page.waitForTimeout(200);
     r.ctxEscape = { open: (await rows()).length, focusInEditor: await ev(() => !!document.activeElement.closest('.cm-editor')) };
     const clip = (t) => ev((t) => Object.defineProperty(navigator, 'clipboard', { value: { readText: async () => t, writeText: async () => {} }, configurable: true }), t);
-    const pick = async (label) => { await ctx(false); await page.waitForTimeout(300); await ev((label) => [...document.querySelectorAll('.action-menu:not(.hidden) .menu-item')].find((b) => b.textContent.trim() === label).click(), label); await page.waitForTimeout(300); };
+    const pick = async (label) => { await ctx(false); await page.waitForTimeout(300); await ev((label) => { const items = [...document.querySelectorAll('.action-menu:not(.hidden) .menu-item')]; const b = items.find((x) => x.textContent.trim() === label); if (!b) throw new Error(`no menu row "${label}" in: ${items.map((x) => x.textContent.trim()).join(' | ')}`); b.click(); }, label); await page.waitForTimeout(300); };
+    //: The paste variants moved under "Paste as" (a submenu): its rows are picked by their own labels.
     await clip('one\ntwo');
     const tail = async () => (await text()).split('\n\nsecond')[0];
     await pick('Paste'); r.pastePlain = await tail();
     await ev(() => docUndoBreak()); await page.keyboard.press('Control+z'); await page.waitForTimeout(200);
     r.pasteUndoOneStep = await tail();
-    await pick('Paste as a quote'); r.pasteQuote = (await text()).includes('> one\n> two');
+    await pick('Quote'); r.pasteQuote = (await text()).includes('> one\n> two');
     await ev(() => docUndoBreak()); await page.keyboard.press('Control+z'); await page.waitForTimeout(200);
     await clip('# Head **x**');
-    await pick('Paste as Markdown source, no conversion'); r.pasteSource = (await text()).includes('# Head **x**');
+    await pick('Markdown source, no conversion'); r.pasteSource = (await text()).includes('# Head **x**');
     await ev(() => docUndoBreak()); await page.keyboard.press('Control+z'); await page.waitForTimeout(200);
-    await pick('Paste matching the surrounding text'); r.pasteMatch = (await text()).length > 26;
+    await pick('Matching the surrounding text'); r.pasteMatch = (await text()).length > 26;
     await ev(() => docUndoBreak()); await page.keyboard.press('Control+z'); await page.waitForTimeout(200);
     await pick('Select all'); r.selectAll = await ev(() => { const s = docSurface().view.state; return s.selection.main.to === s.doc.length && s.selection.main.from === 0; });
     await pick('Turn into'); r.turnIntoRows = (await rows()).length; await page.keyboard.press('Escape');

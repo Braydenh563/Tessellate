@@ -7,8 +7,7 @@ inside a bound that the old patterns took minutes to meet.
 
 from __future__ import annotations
 
-import time
-
+from tests._clock import cpu_now
 import pytest
 
 from tessellate.ai import composer_write as cw
@@ -31,9 +30,9 @@ PASSES = [cw.sentences, cw.trim, cw.concise, cw.plain, cw.to_bullets, cw.to_pros
 def test_every_pass_is_linear_on_a_long_run_of_tabs(name):
     text = ADVERSARIAL[name]
     for fn in PASSES:
-        started = time.perf_counter()
+        started = cpu_now()
         fn(text)
-        assert time.perf_counter() - started < BOUND_S, fn.__name__
+        assert cpu_now() - started < BOUND_S, fn.__name__
 
 
 def test_the_line_patterns_still_read_headings_bullets_and_checkboxes():

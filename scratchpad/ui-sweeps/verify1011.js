@@ -182,8 +182,8 @@ async function stepperPart() {
   const m = await page.evaluate(() => {
     const btns = [...document.querySelectorAll(".stepper > .stepper-btn")];
     const vis = btns.filter((b) => b.checkVisibility({ checkVisibilityCSS: true }));
-    const radii = vis.map((b) => { const h = b.getBoundingClientRect().height; return { h: Math.round(h), r: parseFloat(getComputedStyle(b).borderTopLeftRadius) }; });
-    const st = document.querySelector(".stepper");
+    const radii = vis.map((b) => { const h = b.getBoundingClientRect().height; return { h: Math.round(h), r: parseFloat(getComputedStyle(b).borderTopLeftRadius), stepperR: parseFloat(getComputedStyle(b.parentElement).borderTopLeftRadius) }; });
+    const st =document.querySelector(".stepper");
     const sh = st ? st.getBoundingClientRect().height : 0;
     return { total: btns.length, visible: vis.length, radii: radii.slice(0, 4), stepperPill: st ? parseFloat(getComputedStyle(st).borderTopLeftRadius) >= sh / 2 - 0.5 : null };
   });
@@ -194,9 +194,12 @@ async function stepperPart() {
   }
   const m2 = m.visible ? m : await page.evaluate(() => {
     const vis = [...document.querySelectorAll(".stepper > .stepper-btn")].filter((b) => b.checkVisibility({ checkVisibilityCSS: true }));
-    return { visible: vis.length, radii: vis.map((b) => ({ h: Math.round(b.getBoundingClientRect().height), r: parseFloat(getComputedStyle(b).borderTopLeftRadius) })) };
+    return { visible: vis.length, radii: vis.map((b) => ({ h: Math.round(b.getBoundingClientRect().height), r: parseFloat(getComputedStyle(b).borderTopLeftRadius), stepperR: parseFloat(getComputedStyle(b.parentElement).borderTopLeftRadius) })) };
   });
-  ok("218: the stepper's buttons are round when on screen", m2.visible > 0 && m2.radii.every((x) => x.r >= x.h / 2 - 0.5), m2);
+  // A pill stepper has round buttons; the reminder form's is a rounded box (08-consistency.css: --radius-md) whose
+  // buttons take the concentric corner inside it (--radius-in-md), so the rule there is "a corner, and no sharper than the box".
+  ok("218: the stepper's buttons are round (or concentric in a box) when on screen",
+    m2.visible > 0 && m2.radii.every((x) => x.r >= x.h / 2 - 0.5 || (x.r > 0 && x.r < x.stepperR && x.stepperR < x.h / 2)), m2);
   await browser.close();
 }
 
@@ -211,14 +214,16 @@ async function glidePart() {
         for (let i = 1; i < ids.length; i++) await api(`/entries/${ids[0]}/links`, { method: "POST", body: JSON.stringify({ target_id: ids[i] }) }).catch(() => {});
       });
     }
-    await page.evaluate(() => switchTab("graph"));
+    // Both runs start from the force layout and go to the tree: the layout is kept (prefs, mirrored to the
+    // server), so the second run used to start from the first run's tree and picked "force", a layout the
+    // worker carries tick by tick, which is not the computed-layout glide this measures.
+    await page.evaluate(() => { prefs.set("graph-layout", "force"); switchTab("graph"); });
     await page.waitForTimeout(3500);
     const still = await page.evaluate(() => gcStill());
     const before = await page.evaluate(() => (graphNodesRef || []).map((n) => [n.x, n.y]));
     await page.evaluate(() => {
       const sel = document.getElementById("graph-layout");
-      const opts = [...sel.options].map((o) => o.value).filter((v) => v !== sel.value);
-      sel.value = opts[0];
+      sel.value = "tree";
       sel.dispatchEvent(new Event("change", { bubbles: true }));
     });
     // Sample every ~40 ms for 8 s and count the frames that sit strictly between
@@ -268,7 +273,9 @@ async function menu390Part() {
   const closed = await m();
   ok("210: no closed document menu list paints at 390", closed.every((c) => c.open || !c.listVisible), closed.filter((c) => c.listVisible));
   const visible = closed.filter((c) => c.summaryVisible && c.items >= 2);
-  ok("210: at least two document menus are reachable in the visible bar at 390", visible.length >= 2, visible.map((c) => [c.id, c.items]));
+  // INBOX 1717: under 600px the view menu folds into the kebab (library-lazy.css hides `.doc-view-menu`), so the one
+  // visible menu is the kebab with every row in it; what is asserted is that a menu in the visible bar is reachable.
+  ok("210: a document menu is reachable in the visible bar at 390, and it holds the folded rows", visible.length >= 1 && visible.some((c) => c.items >= 20), visible.map((c) => [c.id, c.items]));
   for (const target of visible) {
     await page.evaluate(() => { for (const d of document.querySelectorAll("details.doc-dock-menu[open]")) d.open = false; });
     await page.tap(`#${target.id} > summary`).catch(() => page.click(`#${target.id} > summary`));

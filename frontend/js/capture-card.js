@@ -149,8 +149,21 @@
       const mode = event.target.closest(".capture-card-modes button")?.dataset.mode;
       if (mode) setCaptureMode(mode);
     });
-    captureCardField("close").addEventListener("click", closeCaptureCard);
+    captureCardField("close").addEventListener("click", () => closeCaptureCard());
+    document.addEventListener("focusin", captureCardCovers);
     captureCardField("save").addEventListener("click", saveCaptureCard);
+  }
+
+  //: **A Tab out of the card never lands under it** (WCAG 2.4.11; zoom.js at
+  //: 320x256: the empty list's "Capture a note" sat under the open card, 370px
+  //: of a 256px window). The card floats over the list, so a control it covers
+  //: that takes the focus shuts it, the draft kept, the focus left where it went.
+  function captureCardCovers(event) {
+    const { root, host } = captureCard;
+    if (!root || root.hidden || !host || host.contains(event.target) || !event.target.getBoundingClientRect) return;
+    const a = root.getBoundingClientRect();
+    const b = event.target.getBoundingClientRect();
+    if (b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top) closeCaptureCard(false);
   }
 
   function captureCardKeys(event) {
@@ -372,15 +385,17 @@
     captureCard.root.hidden = false;
     captureCard.host.classList.add("is-open");
     //: A bar's To-do icon opens the card as a list; anything else keeps the mode the draft was in.
-    setCaptureMode(from?.closest?.(".capture-bar-todo") ? "todo" : captureCard.mode);
+    setCaptureMode(from?.closest?.(".capture-bar-list") ? "todo" : captureCard.mode);
   }
 
-  function closeCaptureCard() {
+  //: `refocus` false when the focus has already gone on to something else (`captureCardCovers`).
+  function closeCaptureCard(refocus = true) {
     //: The desk's note is a window that rests when it closes: what it held back goes with it.
     if (captureCard.discardOnClose && captureCard.root.dataset.stage) discardCaptureStage();
     keepCaptureDraft();
     captureCard.root.hidden = true;
     captureCard.host.classList.remove("is-open");
+    if (refocus !== true) return captureCard.settle();
     captureCard.returning = true;
     captureCard.host.querySelector(".capture-bar-input")?.focus({ preventScroll: true });
     setTimeout(() => {

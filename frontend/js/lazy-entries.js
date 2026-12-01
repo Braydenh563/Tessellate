@@ -176,7 +176,7 @@ Object.assign(LAZY_MODULES, {
   //: The failed-load state (load-failed.js's header).
   loadFailed: ["/js/load-failed.js"],
   //: The generated faces, the companion and Atlas (see "The characters" below).
-  characters: ["/js/avatars.js", "/js/atlas.js", "/js/characters-ready.js"],
+  characters: ["/css/characters-lazy.css", "/js/avatars.js", "/js/atlas.js", "/js/characters-ready.js"],
   //: What a person does to the companion on purpose: the Settings controls, Show or
   //: hide, Call back, the Look repaint (companion-settings.js's header; audit AI23).
   companionSettings: ["/js/companion-settings.js"],
@@ -383,7 +383,12 @@ function onDomReady(fn) {
 function warmLibraryAfterInput() {
   if (navigator.connection?.saveData || (navigator.hardwareConcurrency || 2) < 4) return;
   let calmAt = 0;
-  const files = [...LAZY_MODULES.graph, ...LAZY_MODULES.library].filter((f) => f[1] > "c");
+  //: Stylesheets stay out (library-lazy.css restyled the Dashboard), all but a script's own: value-field.js upgrades every
+  //: slider as it runs, and without value-field.css the graph options' readouts grew their rows to 51px (2026-11-29).
+  const all = [...LAZY_MODULES.graph, ...LAZY_MODULES.library];
+  const stem = (f) => f.slice(f.lastIndexOf("/") + 1).replace(/\.\w+$/, "");
+  const scripts = new Set(all.filter((f) => f[1] > "c").map(stem));
+  const files = all.filter((f) => f[1] > "c" || scripts.has(stem(f)));
   const warmNext = () =>
     Date.now() < calmAt ? setTimeout(warmNext, 600) : files[0] && lazyScript(files.shift()).then(() => setTimeout(warmNext, 600));
   const warm = (event) => {
@@ -419,3 +424,6 @@ warmOnFirst("focusin", "[type=range]", "vf");
 //: The gallery and the miniature drawer are fetched when the pointer or focus first reaches the Boards & maps sub-tab, so the press finds them in (INBOX 1772). Not the board code: running 2.3 MB just before the press would delay the first card.
 for (const type of ["pointerover", "focusin"]) for (const bundle of ["boardsGallery", "mapPreview"]) warmOnFirst(type, '#library-subtabs [data-target="library-view-whiteboard"]', bundle);
 installStandIns({ chatDocs: ["importChatDocuments", "keepUnreadableChatFile", "commitStagedDocuments"] });
+//: The chat list and opening a chat (chat-list.js, 2026-11-21, the gzip budget).
+LAZY_MODULES.chatList = ["/js/chat-list.js"];
+installStandIns({ chatList: ["loadConversationList", "openConversation"] });

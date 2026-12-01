@@ -133,7 +133,7 @@ def _target(session: Session, reminder) -> tuple[str | None, str | None]:
         return "document", document.title or "Untitled"
     if reminder.entry_id is None:
         return None, None
-    entry = session.get(Entry, reminder.entry_id)
+    entry = reminder_repo.its_note(session, reminder)
     if entry is None or entry.is_deleted:
         return None, None
     text = strip_properties(readable_content(entry))
@@ -164,7 +164,7 @@ def _to_out(session: Session, reminder) -> dict:
     private = False
     target_kind, target_title = _target(session, reminder)
     if reminder.entry_id is not None:
-        entry = session.get(Entry, reminder.entry_id)
+        entry = reminder_repo.its_note(session, reminder)
         private = bool(entry is not None and entry.is_private)
         if entry is not None and not entry.is_deleted:
             # `readable_content`, not the raw column: a private note's
@@ -360,7 +360,7 @@ def _event_details(session: Session, reminder) -> str:
     own text and nothing of the note behind it."""
     if reminder.entry_id is None:
         return ""
-    entry = session.get(Entry, reminder.entry_id)
+    entry = reminder_repo.its_note(session, reminder)
     if entry is None or entry.is_deleted or entry.is_private:
         return ""
     return " ".join(readable_content(entry).split())[:280]
@@ -424,6 +424,16 @@ def export_one_ics(reminder_id: int, session: Session = Depends(get_session)) ->
     """One reminder as a calendar file."""
     reminder = _existing(session, reminder_id)
     return _ics_response(session, [reminder], f"reminder-{reminder.id}.ics")
+
+
+@router.get("/{reminder_id}/brief")
+def reminder_brief(reminder_id: int, session: Session = Depends(get_session)) -> dict:
+    """The meeting-prep brief (L-general-11): the newest notes about the
+    person or topic the reminder names, for the notice it fires with."""
+    from tessellate.core import reminder_brief as brief_core
+
+    reminder = _existing(session, reminder_id)
+    return brief_core.brief(session, reminder, private=_notice(session, reminder) is not None)
 
 
 @router.get("/{reminder_id}/calendar-links")

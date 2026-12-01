@@ -454,7 +454,7 @@ document.addEventListener("click", (event) => {
 //: two inside it as themselves. Now the card is only a box, and its title is
 //: the one control that opens it: a button by role, a Tab stop, Enter or
 //: Space to open. Its click area is stretched over the whole card by
-//: `.card-open::after` (08-consistency.css), so a press anywhere on the card
+//: `.card-open::after` (07-whiteboard-misc.css), so a press anywhere on the card
 //: still lands on the title and opens it, and the tick, the ⋯ and a link in
 //: the preview sit above that overlay as controls of their own. The host
 //: keeps its own click listener, which the overlay's press bubbles to, so
@@ -678,6 +678,15 @@ function menuClippingAncestor(el) {
   return null;
 }
 
+//: Where an escaped menu's left edge goes: right-aligned under its opener, the
+//: app's way, unless the opener asked to start at its own left edge
+//: (`openMenuAtPoint`'s `align: "start"`, for a point that is a button's left
+//: edge). Right-aligned there the menu hung 196px to the left of its button
+//: (L-general-85, measured: menu 928-1128 under an opener at 1124-1227).
+function menuLeftFor(opener, anchor, box) {
+  return opener.dataset.menuAlign === "start" ? anchor.left : anchor.right - box.width;
+}
+
 //: The placement `wireEscapedActionMenu` has always used, factored out so the
 //: automatic path and the hand-wired one cannot drift into placing the same
 //: menu differently. Right-aligned to the opener, flipped above when the whole
@@ -732,14 +741,12 @@ function placeEscapedMenu(menu, opener) {
     menu._fitCap = true;
   }
   const box = menu.getBoundingClientRect();
-  let left = anchor.right - box.width;
+  let left = menuLeftFor(opener, anchor, box);
   let top = anchor.bottom + 4;
   if (left < margin) left = margin;
   if (left + box.width > window.innerWidth - margin) {
     left = Math.max(margin, window.innerWidth - margin - box.width);
   }
-  if (top + box.height > window.innerHeight - margin) {
-    const above = anchor.top - 4 - box.height;
     //: **Both edges, not just the top.** This branch used to accept `above`
     //: on `above >= margin` alone, which is only half the question: with a
     //: trigger below the fold (a card the list has scrolled past, a menu
@@ -749,9 +756,15 @@ function placeEscapedMenu(menu, opener) {
     //: past the window and nothing able to bring that back. The fallback
     //: below, which pins the box to the last position that fits, was always
     //: the right answer for that case.
-    const fits = above >= margin && above + box.height <= window.innerHeight - margin;
-    top = fits ? above : Math.max(margin, foot - margin - box.height);
-  }
+  //: Neither side fits: the one rule (`menuSidePlan`), capped on the roomier side. Pushed up into the
+  //: window instead, Settings Logs More at 390x844 (679px) covered its own button (157 against 281).
+  //: The clamp keeps an opener off the window's edge (the case above) inside it.
+  const plan = menuSidePlan(box.height, anchor, 4, margin);
+  menu.style.overflowY = plan.cap === null ? "" : "auto";
+  if (plan.cap !== null) menu.style.maxHeight = `${plan.cap}px`;
+  const height = plan.cap ?? box.height;
+  if (plan.up) top = anchor.top - 4 - height;
+  top = Math.max(margin, Math.min(top, foot - margin - height));
   menu.style.left = `${Math.round(left)}px`;
   menu.style.top = `${Math.round(top)}px`;
   menu.style.visibility = "";
@@ -913,6 +926,21 @@ function escapeAndCapMenu(menu, opener) {
   menu.style.maxHeight = `${Math.max(120, Math.round(floor - top - margin))}px`;
 }
 
+//: A select's list is at least its trigger's width (escaped, CSS's 100%
+//: would be the viewport's), capped at the window. Not when a stacked
+//: Settings row (a phone) stretches the trigger to the pane: that width
+//: is the row's, not the field's, and the list sizes to its options
+//: (L-general-84: Filing style 264px for 106px of names). True for a select.
+function sizeEscapedSelect(menu, opener, anchor, margin) {
+  const isSelect = menu.classList.contains("select-menu");
+  menu.style.minWidth = "";
+  const row = isSelect ? opener.closest(".setting-row") : null;
+  if (isSelect && !(row && getComputedStyle(row).flexDirection === "column")) {
+    menu.style.minWidth = `${Math.min(anchor.width, innerWidth - 2 * margin)}px`;
+  }
+  return isSelect;
+}
+
 // **Escapes a `kebabMenu()` dropdown from a clipping scroll ancestor.**
 // Reported live, with a screenshot: "the documents popup menu in the
 // library subtab gets cut off." `.library-view-section` is
@@ -1009,13 +1037,9 @@ function wireEscapedActionMenu(wrap) {
     //: `placeEscapedMenu`, which is the site a reader is more likely to reach
     //: first.
     menu.style.maxHeight = "none";
-    //: A select's list is at least its trigger's width (escaped, CSS's 100%
-    //: would be the viewport's), capped at the window.
-    if (menu.classList.contains("select-menu")) {
-      menu.style.minWidth = `${Math.min(anchor.width, innerWidth - 2 * margin)}px`;
-    }
+    sizeEscapedSelect(menu, opener, anchor, margin);
     const box = menu.getBoundingClientRect();
-    let left = anchor.right - box.width;
+    let left = menuLeftFor(opener, anchor, box);
     let top = anchor.bottom + 4;
     if (left < margin) left = margin;
     if (left + box.width > window.innerWidth - margin) {
@@ -1315,7 +1339,11 @@ function wireMenuKeyboard(menu, opener) {
         //: only the class in this list, ArrowDown in those five found no items
         //: at all and left the focus where it was, which is the one thing a
         //: person who has just opened a menu will try.
-        ':scope > [role="group"] > [role="menuitem"]'
+        ':scope > [role="group"] > [role="menuitem"], ' +
+        //: and a group inside a layout column (the board's View menu).
+        ':scope > [role="none"] > [role="group"] > [role="menuitem"], ' +
+        //: The View menu's two `.wb-menu-col` columns.
+        ':scope > .wb-menu-col > [role="group"] > [role="menuitem"]'
       ),
     ]
       //: An item nobody can see is not one the arrows may land on. It never
@@ -1412,6 +1440,8 @@ function buildMenuGroupButton(label, subItems) {
   let openedByHoverAt = 0;
   const groupWrap = document.createElement("div");
   groupWrap.className = "menu-group";
+  // A wrapper in a role="menu" must say it is none of the menu's business.
+  groupWrap.setAttribute("role", "none");
 
   const trigger = document.createElement("button");
   trigger.setAttribute("role", "menuitem");
@@ -1544,12 +1574,9 @@ function buildMenuGroupButton(label, subItems) {
   submenu.addEventListener("keydown", (event) => {
     const subItems = [...submenu.querySelectorAll(':scope > [role="menuitem"]')];
     const current = subItems.indexOf(document.activeElement);
-    if (event.key === "ArrowDown") {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      subItems[(current + 1) % subItems.length]?.focus();
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      subItems[(current - 1 + subItems.length) % subItems.length]?.focus();
+      subItems[(current + (event.key === "ArrowDown" ? 1 : -1) + subItems.length) % subItems.length]?.focus();
     } else if (event.key === "ArrowLeft" || event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation(); // don't also close the whole menu on ArrowLeft
@@ -1613,3 +1640,4 @@ function historyActorLabel(actor) {
   }
   return actor;
 }
+

@@ -444,6 +444,10 @@ function noteTemplateText(raw, clipboard = "[clipboard]") {
   return String(raw || "")
     .replace(/\{\{?date\}\}?/g, stampDate(now))
     .replace(/\{\{?time\}\}?/g, now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))
+    //: The weekday and the space the note lands in (WORLD_CLASS_PLAN 27.1, Notes);
+    //: under All spaces a note lands in the default one.
+    .replaceAll("{{weekday}}", now.toLocaleDateString(undefined, { weekday: "long" }))
+    .replaceAll("{{space}}", (spacesCache.find((s) => s.id === (activeSpaceId() === SPACE_ALL ? "default" : activeSpaceId())) || {}).name || "")
     .replaceAll("{{clipboard}}", clipboard);
 }
 
@@ -1381,7 +1385,11 @@ function showAskAsOf(on) {
   const box = $("ask-as-of");
   if (!row || !box) return;
   row.classList.toggle("hidden", !on);
-  $("ask-time-travel")?.setAttribute("aria-pressed", on ? "true" : "false");
+  const travel = $("ask-time-travel");
+  travel?.setAttribute("aria-pressed", on ? "true" : "false");
+  //: The glyph says the state too (L457): a calendar while a day is picked.
+  const glyph = travel?.querySelector("i");
+  if (glyph) glyph.className = on ? "ph ph-calendar-check" : "ph ph-clock-counter-clockwise";
   if (on) {
     //: Nothing after today: the future has no notes to read.
     const today = new Date();

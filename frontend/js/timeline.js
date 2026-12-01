@@ -1190,6 +1190,9 @@ async function openDayPage(key) {
     ? await apiJson(`/entries/daily/${key}`, { silent: true }).catch(() => null)
     : null;
   if (note?.id) {
+    //: The dot comes from the server and the list from this page's last read: a note written since (on another device, or by the
+    //: API) is not in it, and `flashEntry` would say "No such note." of a note that is there.
+    if (!allEntries.some((entry) => entry.id === note.id)) await refreshEntries([note.id]);
     flashEntry(note.id);
     return;
   }
@@ -1323,7 +1326,21 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
     //: Hidden under two days: one day is not a run.
     const days = journal?.streak;
     const said = Number.isFinite(days) && days >= 2 ? `${nounCount(days, "day")} in a row` : "";
-    streak.textContent = said;
+    //: A flame and the number are the phone's whole badge; the words stay for a reader and for the wide strip.
+    streak.replaceChildren();
+    if (said) {
+      const flame = document.createElement("i");
+      flame.className = "ph ph-flame timeline-streak-icon";
+      flame.setAttribute("aria-hidden", "true");
+      const count = document.createElement("b");
+      count.className = "timeline-streak-n";
+      count.setAttribute("aria-hidden", "true");
+      count.textContent = String(days);
+      const words = document.createElement("span");
+      words.className = "timeline-streak-words";
+      words.textContent = said;
+      streak.append(flame, count, words);
+    }
     streak.classList.toggle("hidden", !said);
   }
 
@@ -2492,25 +2509,17 @@ onSurface("timeline", () => {
       if (box.scrollTop + box.clientHeight > box.scrollHeight - 600) timelineLoadMore();
     });
   }, { passive: true });
-  //: The popover is wired once and its trigger is static markup. The capture
-  //: phase runs before the wiring's own press handler, so the grid is built
-  //: before the popover opens and placed at its real size; the focus follows
-  //: once it is open.
+  //: The popover is wired once and its trigger is static markup. The grid is
+  //: built by the shell's `_beforeOpen`, so it is placed at its real size; a
+  //: listener on the button never ran, because the shared capture listener in
+  //: menus.js stops the press first (the owner 2026-11-22: an empty month).
   (() => {
     const button = $("timeline-month-btn");
     const pop = $("timeline-month-pop");
     if (!button || !pop) return;
     wireHelpPopover(button, pop);
-    button.addEventListener(
-      "click",
-      () => {
-        if (button.getAttribute("aria-expanded") === "true") return;
-        const end = timelineStripEnd || timelineBucketKey(new Date(), "day");
-        renderTimelineMonthPop(timelineMonthStart(end), null);
-        setTimeout(() => pop.querySelector('.timeline-monthday[tabindex="0"]')?.focus({ preventScroll: true }), 0);
-      },
-      true
-    );
+    pop._beforeOpen = () => renderTimelineMonthPop(timelineMonthStart(timelineStripEnd || timelineBucketKey(new Date(), "day")), null);
+    pop._afterOpen = () => pop.querySelector('.timeline-monthday[tabindex="0"]')?.focus({ preventScroll: true });
     pop.addEventListener("keydown", timelineMonthKeys);
     $("timeline-month-prev").addEventListener("click", () => renderTimelineMonthPop(timelineMonthShift(timelineMonth.shown, -1), null));
     $("timeline-month-next").addEventListener("click", () => renderTimelineMonthPop(timelineMonthShift(timelineMonth.shown, 1), null));

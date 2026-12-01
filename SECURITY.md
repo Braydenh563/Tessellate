@@ -90,6 +90,16 @@ Off by default. When you turn on "Allow other devices on this network"
   can see that this notebook exists on the network (the version on
   `/health`).
 
+## Known gaps
+
+What Tessellate does not protect, stated so you can plan around it:
+
+- **The database is a plain SQLite file.** Only private notes are encrypted by the app; use full-disk encryption for the rest.
+- **A snapshot or an unsealed backup is as sensitive as the database.** Seal a full backup with a password, and keep snapshots somewhere you trust.
+- **A signed-in phone that is lost** stays signed in until its timeout; Remove the device or Lock everywhere on this computer.
+- **A device with the password reads everything it is shown**, spaces included, because a space is not a security boundary.
+- **Every test runs against a fake transport**, so the model and tool paths are not audited against a real provider.
+
 ## Supported versions
 
 This is an actively developed `0.x` project. Security fixes land on `main` and
@@ -111,6 +121,22 @@ When you report, please include:
 
 You will get an acknowledgement, and we will work with you on a fix and a
 disclosure timeline. Thank you for helping keep Tessellate safe.
+
+## Known gaps
+
+What is not covered, so nobody has to find out the hard way:
+
+- The database and an unsealed backup are plain files; only private notes are
+  encrypted by the app. Use full-disk encryption (above).
+- A space is not a security boundary. Anyone who can reach the app can read
+  every space.
+- Every test of a model or provider runs against a fake transport, so how a
+  real model resists a hostile note or web page (prompt injection) is
+  unmeasured beyond the opt-in `evals` run.
+- The Docker image is checked as text and by hadolint in CI, but CI does not
+  build or scan it.
+- The self-signed LAN certificate protects against eavesdroppers, not against a
+  device that never checked the fingerprint it was shown.
 
 ## Scope notes
 

@@ -2207,7 +2207,7 @@ onSurface("notes", () => {
 setTimeout(() => navigator.connection?.saveData || ensureModule("captureCard"), 4000);
 //: **One bar, two places** (INBOX 1592): the Notes tab's bar is in index.html and is wired below; the
 //: dashboard's Quick capture card wires a copy of its row (made in the lazy dashboard.js, off the boot budget). Either way the bar opens the one
-//: composer (capture-card.js) and saves the one way. A card left open by a redraw is handed to the new bar.
+//: composer (capture-card.js) and saves the one way. A card kept open by a redraw is handed to the new bar.
 function captureBar(bar) {
   for (const type of ["focusin", "click", "input", "keydown"]) {
     bar.querySelector(".capture-bar-row").addEventListener(type, (event) => {
@@ -2372,6 +2372,11 @@ function renderEntries(appendOnly = false) {
     });
     return renderEntries.waiting;
   }
+  //: A row's open menu would be drawn away under the pointer (its ⋯ is in the row), so the draw
+  //: waits for it to close: a save landing a moment after Make private took the menu that was
+  //: being read (deepflows private and link, 2 of 14 runs at 1440).
+  const heldMenu = document.querySelector('#entry-list > li [aria-haspopup="menu"][aria-expanded="true"]');
+  if (heldMenu) return renderEntries.afterMenu(heldMenu, appendOnly);
   const list = $("entry-list");
   rememberNoteFilter(noteSearch);
   // Drafts stay out of All/category views entirely, user-reported: they
@@ -2391,6 +2396,16 @@ function renderEntries(appendOnly = false) {
   if (!noteSearch && noteSearchWhy.size) noteSearchWhy.clear();
   const empty = $("empty-message");
   const noMatch = $("no-match-message");
+  //: A redraw rebuilds the open edit form, and the caret in it went with the old one: filing's refresh
+  //: just after a capture left the form with nothing focused and its editor never mounted (notes.spec.js:61
+  //: on CI, noteeditrerender.js). The new form's body takes the caret back. Only the body: the tag
+  //: field and the buttons are put back by `restoreNoteControl`, and a late re-focus of the tag field
+  //: reopened its list (notes.spec.js:132).
+  const held = document.activeElement;
+  if (!grown && editingId !== null && held?.closest?.(`#entry-list > li[data-id="${editingId}"]`)
+      && (held.matches(".note-edit-box") || held.closest(".note-surface"))) {
+    focusBodyAfterRender = editingId;
+  }
   const keep = grown ? null : resetNoteList(list);
   // Re-applied on every render, not just on a click: `replaceChildren`
   // above leaves the class alone, but a later render that rebuilt the <ul>
@@ -3010,7 +3025,7 @@ function clearSkeletons(container) {
   //: rows' layout inside the press: 96ms style and 55 layout at 4x on opening Logs, 677 elements (INBOX 1111).
   if (held.length && container.id) setTimeout(skeletonRemember, 80, container);
   //: **What replaces them settles in** (the motion pass, 2026-10-05): the
-  //: first rows fade up a step, staggered (`.ui-settle`, 08-consistency.css),
+  //: first rows fade up a step, staggered (`.ui-settle`, 07-whiteboard-misc.css),
   //: instead of popping in where the skeletons were. Only on this first
   //: swap: the class is gone before any later redraw.
   if (held.length) {
@@ -3049,6 +3064,26 @@ function paintEntriesProgress(list = true) {
 //: The repaint a background change asks for (a page arriving, the spaces or
 //: the map index answering): drawn now if the tab is up, once on reveal if not.
 //: The debt is `data-stale` on the list itself, so it is no module state.
+//: One draw owed after a row's menu closes (or its row goes), whichever draws were asked meanwhile.
+//: A menu closes on a press or a key, so those are when it is looked at again (no observer: the
+//: wake-source ratchet, tests/test_frontend_wake_sources.py).
+renderEntries.afterMenu = function (opener, appendOnly) {
+  const owed = renderEntries.afterMenu.owed;
+  if (owed) { owed.appendOnly &&= appendOnly; return owed.done; }
+  const state = { appendOnly };
+  state.done = new Promise((resolve) => {
+    const look = () => setTimeout(() => {
+      if (opener.isConnected && opener.getAttribute("aria-expanded") === "true") return;
+      for (const kind of ["pointerup", "keyup", "click"]) document.removeEventListener(kind, look, true);
+      renderEntries.afterMenu.owed = null;
+      resolve(renderEntries(state.appendOnly));
+    }, 0);
+    for (const kind of ["pointerup", "keyup", "click"]) document.addEventListener(kind, look, true);
+  });
+  renderEntries.afterMenu.owed = state;
+  return state.done;
+};
+
 function renderEntriesWhenShown(appendOnly = false) {
   if ($("tab-notes").classList.contains("hidden")) {
     const list = document.getElementById("entry-list");

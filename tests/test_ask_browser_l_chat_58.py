@@ -1,4 +1,6 @@
-"""L-chat-58 (INBOX 1743): the Ask tab as a smart browser. Slice 1: thread chips
+"""Source text: the thread chips are page JS and CSS whose behaviour is measured in a browser sweep (askbrowser58.js), so this test only pins the shape of the source.
+
+L-chat-58 (INBOX 1743): the Ask tab as a smart browser. Slice 1: thread chips
 filter Matching records. The behaviour is measured by
 scratchpad/ui-sweeps/askbrowser58.js; these hold the shape."""
 

@@ -4,6 +4,10 @@ const {boot}=require('./lib.js');
 (async()=>{
   const {browser,page}=await boot({viewport:{width:+(process.env.W||1100),height:900}});
   const errors=[];page.on("pageerror",(e)=>errors.push(String(e)));
+  // The "+N" only exists on a note with more tags than its line holds; a fresh notebook has none, so the sweep
+  // brings its own (seed-notemeta.js has the full set of cases).
+  await page.evaluate(async()=>{const tags=["alpha","bravo","charlie","delta","echo","foxtrot","golf","hotel","india","juliet","kilo","lima"].map((t)=>"sweep-meta-"+t);
+    await api("/entries",{method:"POST",body:JSON.stringify({content:"# Twelve tags\n\nA note with more tags than its details line holds.",tags})});});
   await page.evaluate(()=>{switchTab("notes");window.showNotesSection&&showNotesSection("browse");});
   await page.waitForTimeout(1500);
   const more=page.locator("#entry-list > li[data-id] .note-meta-more:not([hidden])").first();

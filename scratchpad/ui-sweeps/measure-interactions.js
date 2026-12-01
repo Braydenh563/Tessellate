@@ -3,7 +3,7 @@
 //   BASE=http://127.0.0.1:8794 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scratchpad/ui-sweeps/measure-interactions.js
 //
 // Phases (PHASE=boot,list,search,keybox): each prints one JSON line. Times are ms, p50 of RUNS runs.
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://127.0.0.1:8794';
 const RUNS = +(process.env.RUNS || 10);
 const PW = 'testpassword123';
@@ -14,6 +14,16 @@ const mk = async (browser) => {
   await ctx.addInitScript(() => { try { localStorage.setItem('theme', 'light'); localStorage.setItem('onboardingDone', '1'); localStorage.setItem('tourDone', '1'); localStorage.setItem('nm-buddy-hint', 'done'); } catch (e) {} });
   return ctx;
 };
+// The list is done changing: 400 ms for the search debounce to fire, then 250 ms with no row change (cap 3 s). Two fixed 1.5 s sleeps per
+// keystroke run, 30 runs, took 100 s of the 150 s the sweep may have.
+const listQuiet = (page) => page.evaluate(() => new Promise((res) => {
+  const t0 = performance.now();
+  const tick = () => {
+    const now = performance.now();
+    if (now - t0 > 3000 || (now - t0 > 400 && now - window.__mut.last > 250)) res(); else setTimeout(tick, 25);
+  };
+  tick();
+}));
 const unlock = async (page) => {
   await page.waitForSelector('#lock-password', { state: 'visible', timeout: 30000 });
   await page.fill('#lock-password', PW);
@@ -62,6 +72,9 @@ const unlock = async (page) => {
     ctx = await mk(browser); page = await ctx.newPage();
     await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
     await unlock(page);
+    //: The app lands on the dashboard, whose widgets are not the note list; open Notes so the list has something to wait for.
+    await page.waitForFunction(() => typeof switchTab === 'function', null, { timeout: 60000 });
+    await page.evaluate(() => switchTab('notes'));
     await page.waitForFunction(() => document.querySelector('#entry-list li'), null, { timeout: 60000 });
     await page.waitForTimeout(4000);
     await page.evaluate(() => { const o = document.getElementById('onboarding-overlay'); if (o) o.classList.add('hidden'); });
@@ -112,14 +125,15 @@ const unlock = async (page) => {
       new MutationObserver(() => { window.__mut.last = performance.now(); }).observe(document.getElementById('entry-list'), { childList: true, subtree: true });
     });
     for (const q of ['garden', 'dentist budget', 'Note 4242']) {
+      const lap = Date.now();
       const first = [], settle = [];
       for (let i = 0; i < RUNS; i++) {
         await page.fill('#note-search', '');
-        await page.waitForTimeout(1500);
+        await listQuiet(page);
         const stem = q.slice(0, -1);
         await page.focus('#note-search');
         await page.keyboard.type(stem, { delay: 0 });
-        await page.waitForTimeout(1500);
+        await listQuiet(page);
         const r = await page.evaluate(async (ch) => {
           const input = document.getElementById('note-search');
           window.__mut.last = 0;
@@ -130,15 +144,19 @@ const unlock = async (page) => {
           await new Promise((res) => {
             const tick = () => {
               if (window.__mut.last && !firstAt) firstAt = window.__mut.last;
-              if (window.__mut.last && performance.now() - window.__mut.last > 250) res(); else if (performance.now() - t0 > 8000) res(); else setTimeout(tick, 10);
+              if (window.__mut.last && performance.now() - window.__mut.last > 250) res();
+              // A query with no hits (the fresh notebook has no "Note 4242") changes no row: after 1 s of quiet it is a result, not a wait for the 8 s cap.
+              else if (!window.__mut.last && performance.now() - t0 > 1000) res();
+              else if (performance.now() - t0 > 8000) res(); else setTimeout(tick, 10);
             };
             tick();
           });
-          return { first: firstAt ? Math.round(firstAt - t0) : null, settle: Math.round(window.__mut.last - t0), rows: document.querySelectorAll('#entry-list li').length };
+          return { first: firstAt ? Math.round(firstAt - t0) : null, settle: window.__mut.last ? Math.round(window.__mut.last - t0) : null, rows: document.querySelectorAll('#entry-list li').length };
         }, q.slice(-1));
-        if (r.first !== null) first.push(r.first); settle.push(r.settle);
+        if (r.first !== null) first.push(r.first);
+        if (r.settle !== null) settle.push(r.settle);
       }
-      console.log('KEYBOX', JSON.stringify(q), 'keystroke->first row change p50', first.length ? p50(first) : null, 'keystroke->settled p50', p50(settle), JSON.stringify(settle));
+      console.log('KEYBOX', JSON.stringify(q), 'keystroke->first row change p50', first.length ? p50(first) : null, 'keystroke->settled p50', settle.length ? p50(settle) : null, JSON.stringify(settle), `(${Math.round((Date.now() - lap) / 1000)} s)`);
     }
   }
   await browser.close();

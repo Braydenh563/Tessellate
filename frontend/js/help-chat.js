@@ -872,6 +872,8 @@ function openHelpChat() {
         line.textContent = GUIDE_LINE;
         words.append(name, line);
         title.replaceChildren(...(mark ? [mark] : []), words);
+        //: The head's name for the controls that say it (Minimise reads it): the text would add the avatar's mood and the line.
+        title.dataset.panelName = GUIDE_TITLE;
       }
       //: Title, '?', kebab, close: the surface, what it is, what else you can
       //: do with it, the way out. Inserted in that order, each before the X,

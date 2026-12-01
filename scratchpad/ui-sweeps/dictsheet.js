@@ -133,13 +133,16 @@ const J = JSON.stringify;
   // Empty state.
   await page.evaluate(async () => {
     prefsCache = await apiJson("/preferences", { method: "PUT", body: JSON.stringify({ writing_dictionary: [] }) });
-    renderDocDictionary();
+    //: The list is private to the lazy sheet now; its field's input repaints it (`documents-dictionary.js`).
+    document.getElementById('doc-dictionary-search').dispatchEvent(new Event('input'));
   });
   v = await page.evaluate(() => ({ empty: document.querySelector(".doc-dictionary-empty")?.className || "", count: document.getElementById("doc-dictionary-count").textContent }));
-  ok("an empty list says what it is for", /empty-state/.test(v.empty) && v.count === "Empty", J(v));
+  //: The count by the title is a fact only when there are words; the empty state says the rest.
+  ok("an empty list says what it is for", /empty-state/.test(v.empty) && v.count === "", J(v));
   await page.evaluate(async () => {
     prefsCache = await apiJson("/preferences", { method: "PUT", body: JSON.stringify({ writing_dictionary: ["idk", "kubernetes", "sqlite"] }) });
-    renderDocDictionary();
+    //: The list is private to the lazy sheet now; its field's input repaints it (`documents-dictionary.js`).
+    document.getElementById('doc-dictionary-search').dispatchEvent(new Event('input'));
   });
   m = await measure();
   console.log("measure:", J(m));
