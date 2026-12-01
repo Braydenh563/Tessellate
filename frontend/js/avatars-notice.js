@@ -383,6 +383,12 @@
     nameMarkBuddyPointer(now);
   }, { passive: true });
 
+  //: A click is something it may notice, if it is near. Here, beside the noticing, not in avatars-work.js:
+  //: the pack loads in order, and a click between the two files threw (E2E pageerror on #333).
+  document.addEventListener("pointerdown", (event) => {
+    if (!event.target?.closest?.("#nm-buddy")) nameMarkBuddyNotice(event.clientX, event.clientY, Date.now(), "click");
+  }, { passive: true, capture: true });
+
   function nameMarkBuddyPointer(now) {
     if (!nmb.pointer) return;
     const [px, py] = nmb.pointer;

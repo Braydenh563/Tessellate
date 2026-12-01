@@ -1443,7 +1443,7 @@ const LAZY_MODULES = {
   //: Notes, Goals (goals-view.js).
   goalsView: ["/css/goals-lazy.css", "/js/goals-view.js"],
   settingsData: ["/js/settings-data.js"],
-  settingsUi: ["/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],
+  settingsUi: ["/js/meaning.js", "/js/settings-pane-tools.js", "/js/settings-find.js", "/js/settings-models.js"],
   tagSuggest: ["/js/tag-suggest.js"],
   //: The NDJSON stream reader (L170), for streamed answers only.
   ndjson: ["/js/ndjson-read.js"],

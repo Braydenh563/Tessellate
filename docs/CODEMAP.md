@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9359, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12714, test files 3444, tests 25931, plan headings 697, app scripts 41, boot scripts 57, script files 590.
+Counts: frontend functions 9359, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12714, test files 3445, tests 25933, plan headings 697, app scripts 41, boot scripts 57, script files 590.
 
 ## Frontend functions (9359)
 
@@ -2570,9 +2570,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyLeanSide` | frontend/js/avatars-notice.js:126 |
 | `nameMarkBuddyNameProps` | frontend/js/avatars-notice.js:302 |
 | `nameMarkBuddyNotice` | frontend/js/avatars-notice.js:52 |
-| `nameMarkBuddyPointer` | frontend/js/avatars-notice.js:386 |
-| `nameMarkBuddyRoom` | frontend/js/avatars-notice.js:414 |
-| `nameMarkBuddyRoomSoon` | frontend/js/avatars-notice.js:404 |
+| `nameMarkBuddyPointer` | frontend/js/avatars-notice.js:392 |
+| `nameMarkBuddyRoom` | frontend/js/avatars-notice.js:420 |
+| `nameMarkBuddyRoomSoon` | frontend/js/avatars-notice.js:410 |
 | `nameMarkBuddySound` | frontend/js/avatars-notice.js:312 |
 
 ### frontend/js/avatars-place.js (18)
@@ -2720,22 +2720,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAsleep` | frontend/js/avatars-work.js:254 |
-| `nameMarkBuddyAwake` | frontend/js/avatars-work.js:163 |
-| `nameMarkBuddyBlend` | frontend/js/avatars-work.js:284 |
-| `nameMarkBuddyBoredom` | frontend/js/avatars-work.js:411 |
-| `nameMarkBuddyCalmAllows` | frontend/js/avatars-work.js:241 |
-| `nameMarkBuddyClickReaction` | frontend/js/avatars-work.js:227 |
-| `nameMarkBuddyEase` | frontend/js/avatars-work.js:382 |
-| `nameMarkBuddyFeel` | frontend/js/avatars-work.js:198 |
-| `nameMarkBuddyHoverReaction` | frontend/js/avatars-work.js:403 |
-| `nameMarkBuddyLoud` | frontend/js/avatars-work.js:246 |
-| `nameMarkBuddyPout` | frontend/js/avatars-work.js:393 |
-| `nameMarkBuddyScrollAgo` | frontend/js/avatars-work.js:250 |
-| `nameMarkBuddyStir` | frontend/js/avatars-work.js:526 |
-| `nameMarkBuddyWake` | frontend/js/avatars-work.js:486 |
-| `nameMarkBuddyWander` | frontend/js/avatars-work.js:424 |
-| `nameMarkBuddyWarmthAt` | frontend/js/avatars-work.js:194 |
+| `nameMarkBuddyAsleep` | frontend/js/avatars-work.js:252 |
+| `nameMarkBuddyAwake` | frontend/js/avatars-work.js:161 |
+| `nameMarkBuddyBlend` | frontend/js/avatars-work.js:282 |
+| `nameMarkBuddyBoredom` | frontend/js/avatars-work.js:409 |
+| `nameMarkBuddyCalmAllows` | frontend/js/avatars-work.js:239 |
+| `nameMarkBuddyClickReaction` | frontend/js/avatars-work.js:225 |
+| `nameMarkBuddyEase` | frontend/js/avatars-work.js:380 |
+| `nameMarkBuddyFeel` | frontend/js/avatars-work.js:196 |
+| `nameMarkBuddyHoverReaction` | frontend/js/avatars-work.js:401 |
+| `nameMarkBuddyLoud` | frontend/js/avatars-work.js:244 |
+| `nameMarkBuddyPout` | frontend/js/avatars-work.js:391 |
+| `nameMarkBuddyScrollAgo` | frontend/js/avatars-work.js:248 |
+| `nameMarkBuddyStir` | frontend/js/avatars-work.js:524 |
+| `nameMarkBuddyWake` | frontend/js/avatars-work.js:484 |
+| `nameMarkBuddyWander` | frontend/js/avatars-work.js:422 |
+| `nameMarkBuddyWarmthAt` | frontend/js/avatars-work.js:192 |
 | `nameMarkBuddyWork` | frontend/js/avatars-work.js:45 |
 | `nameMarkBuddyWorkFor` | frontend/js/avatars-work.js:41 |
 
@@ -33205,7 +33205,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25931)
+## Tests (25933)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -33538,6 +33538,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_card_links_line_95.py | 3 |
 | tests/test_card_open_ring_bs1.py | 2 |
 | tests/test_carve_js.py | 1 |
+| tests/test_carve_load_order_333.py | 2 |
 | tests/test_casual_acts_1507.py | 7 |
 | tests/test_catalogue_reveal.py | 7 |
 | tests/test_catalogue_sliced_1108.py | 5 |

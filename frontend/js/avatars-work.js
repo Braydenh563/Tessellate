@@ -144,12 +144,10 @@
     };
   }
 
-  //: Input keeps the idle clock at zero; a click is also something it may
-  //: notice, if it is near.
+  //: Input keeps the idle clock at zero (a click it may notice is avatars-notice.js's own listener).
   for (const type of ["pointerdown", "keydown"]) {
     document.addEventListener(type, (event) => {
       nameMarkBuddyAwake();
-      if (type === "pointerdown" && !event.target?.closest?.("#nm-buddy")) K.nameMarkBuddyNotice(event.clientX, event.clientY, Date.now(), "click");
       //: Chat's Send: a press on it, or Enter in its box with something typed (bt-compcomp-1109 19: no answer to a send
       //: unless the model ran). Here, not in companion-menu.js: that file loads at its first use.
       const sent = type === "keydown" ? event.key === "Enter" && !event.shiftKey && event.target?.id === "chat-input" && event.target.value.trim() : event.target?.closest?.("#chat-send");
