@@ -135,6 +135,7 @@ const at = async (mode, onBattery, hasApi = true) => {
 def test_unplugging_stops_the_full_loops_at_once_and_plugging_in_starts_them() -> None:
     # The full mode is the opt-in: it is not held to the idle budget, but a `chargingchange` to battery rests it in that
     # event (the wakers run `sync`, which pauses the loops), not at the next morph tick or the next second's re-read.
+    """Source text: the battery event and the animation loops exist only in a browser; this pins the handler that stops and starts them."""
     code = (
         "const atlasTailCalm = () => {};\n"
         "let clock = 0;\nconst performance = { now: () => clock };\n"
@@ -187,5 +188,6 @@ def test_a_key_rewrites_no_class_on_the_chat_dock_or_its_clear_button() -> None:
 def test_a_new_figure_looks_at_once_whether_it_covers_a_control() -> None:
     # L-general-47: switching the companion kept the old figure's spot, and Atlas's shape over it covered the status
     # bar's Navigation history until the next idle look 7.7 s on; its walk off was the idle window's +340 ms/s.
+    """Source text: covering a control is a layout question for a running page; this pins the call made when a figure is built."""
     swap = _block(AVATARS, "if (buddy.dataset.seed !== seed) {", "//: **Never drawn before it has a place**")
     assert "if (!fresh) queueNameMarkBuddyCheck();" in swap

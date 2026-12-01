@@ -139,6 +139,7 @@ def test_the_follow_loop_reads_in_a_task_at_rest_and_in_the_frame_while_moving()
 
 @needs_node
 def test_a_moving_panel_is_looked_at_in_the_frame_and_a_resting_one_after_it() -> None:
+    """Source text: frame timing exists only in a browser; this runs the scheduler under node with stubbed frames and timers."""
     ask = _fn(AV, "nameMarkBuddyFollowFrame.ask = function nameMarkBuddyFollowAsk(")
     script = r"""
 const log = [];

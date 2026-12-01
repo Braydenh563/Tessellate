@@ -19,6 +19,7 @@ def _block(css: str, selector: str) -> str:
 
 
 def test_the_gallery_scrolls_and_the_canvas_still_clips() -> None:
+    """Source text: overflow, clipping and sizes are only measured in a running browser (the sweeps); this pins the CSS rule that gives them."""
     css = CSS.read_text(encoding="utf-8")
     landing = _block(css, "#wb-boards-landing")
     assert "overflow-y: auto" in landing and "height: 100%" in landing

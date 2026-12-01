@@ -192,6 +192,7 @@ def test_the_picker_preview_reads_a_picture_past_the_rows_300_characters() -> No
 def test_the_companion_reads_along_a_long_note_by_the_servers_words_not_the_clipped_row():
     #: companionreact sweep: a list row holds 300 characters, so a length check on it was never over 1200 and the
     #: "reads along" reaction never played for any note.
+    """Source text: the reaction plays on a click in a running page with a companion drawn; this pins the length test it uses."""
     script = f"""
 const reacted = [];
 const nameMarkBuddyReact = (kind) => reacted.push(kind);

@@ -20,6 +20,7 @@ def _block() -> str:
 
 
 def test_one_chip_per_kind_and_none_for_a_typed_note() -> None:
+    """Source text: the chip is drawn in the page from a note's fields; this pins the branch that picks one chip per kind."""
     body = _block()
     for kind in ("url", "document", "file", "audio"):
         assert f"{kind}:" in body, kind

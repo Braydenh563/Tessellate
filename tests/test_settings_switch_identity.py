@@ -23,6 +23,7 @@ def _block(text: str, start: str) -> str:
 
 
 def test_every_microphone_switch_has_an_id_per_host():
+    """Source text: a switch is found and pressed only in a running Settings page; this pins that each has its own id."""
     body = MEETINGS.split("function micControlsInto(host) {", 1)[1].split("\n  }\n", 1)[0]
     loop = body.split("for (const [key, name, hint, fallback = true] of MIC_SWITCHES) {", 1)[1]
     assert "box.id = `mic-${tag}-${key}`;" in loop
@@ -32,6 +33,7 @@ def test_every_microphone_switch_has_an_id_per_host():
 
 
 def test_the_sweep_presses_the_switch_it_found_in_the_same_page_call():
+    """Source text: the race is between page calls in a Playwright sweep; this pins that the find and the press share one call."""
     click = _block(FLOWS, "async function clickSwitch(env, sw) {")
     # No index read in one call and used in a later one.
     assert "querySelectorAll('#settings-modal input[type=\"checkbox\"]')[i]" not in click

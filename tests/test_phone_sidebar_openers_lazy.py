@@ -28,6 +28,7 @@ def _surface_of(element_id: str) -> str:
 
 
 def test_each_sidebar_dock_remounts_its_opener_when_its_surface_is_built():
+    """Source text: the opener is remounted when a lazy surface is built in a running phone page; this pins the call in each builder."""
     src = (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
     rows = re.search(r"const PHONE_SIDEBAR_OPENERS = \[(.*?)\n\];", src, re.S).group(1)
     for aside in re.findall(r'aside: "([^"]+)"', rows):

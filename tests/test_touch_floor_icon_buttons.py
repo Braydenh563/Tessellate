@@ -24,12 +24,14 @@ def _rule(file: str, selector: str) -> str:
 
 
 def test_the_header_squares_are_as_wide_as_the_touch_floor():
+    """Source text: overflow, clipping and sizes are only measured in a running browser (the sweeps); this pins the CSS rule that gives them."""
     body = _rule("05-sidebars-themes.css", "#top-bar :is(.header-cluster, .notif-wrap) > button.icon-only")
     assert "width: max(var(--header-control-h), var(--target-min));" in body
     assert "min-width: max(var(--header-control-h), var(--target-min));" in body
 
 
 def test_the_local_chip_takes_the_touch_floor_wide_and_tall():
+    """Source text: overflow, clipping and sizes are only measured in a running browser (the sweeps); this pins the CSS rule that gives them."""
     text = (CSS / "06-timeline-dialogs.css").read_text(encoding="utf-8")
     assert "min-height: var(--target-min);" in _rule("06-timeline-dialogs.css", "#top-bar .header-cluster > .privacy-chip")
     assert "width: max(var(--header-control-h), var(--target-min));" in text
@@ -49,5 +51,6 @@ def test_the_capture_bar_row_takes_the_touch_floor_under_a_finger():
 
 def test_the_split_buttons_caret_takes_the_touch_floor():
     #: The selector heads two rules (the shared height, then the width): the width is in the second.
+    """Source text: overflow, clipping and sizes are only measured in a running browser (the sweeps); this pins the CSS rule that gives them."""
     text = (CSS / "library-lazy.css").read_text(encoding="utf-8")
     assert re.search(r"\.split-button \.split-button-caret \{[^}]*width: max\(calc\(var\(--control-h\) - 4px\), var\(--target-min\)\);", text)

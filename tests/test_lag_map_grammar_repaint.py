@@ -53,6 +53,7 @@ process.stdout.write(JSON.stringify({ reads, painted: painted.length, matched: p
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_grammar_repaint_indexes_the_objects_once_per_pass(tmp_path: Path) -> None:
+    """Source text: the repaint cost is a browser timing; this pins that the objects are indexed once per pass."""
     case = tmp_path / "case.js"
     case.write_text(CASE.replace("FN", _fn(MORE, "function wbGrammarRepaint(")), encoding="utf-8")
     out = subprocess.run(["node", str(case)], capture_output=True, text=True, timeout=60, check=False)

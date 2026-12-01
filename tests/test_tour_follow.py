@@ -101,6 +101,7 @@ def test_the_library_create_step_falls_back_to_the_empty_states_create() -> None
     # An empty library hides the dock's Create (library.js `offerCreate`), so
     # the step must name the empty state's own button or it is dropped mid-walk
     # and the count goes from 4 to 3 (tour.js sweep, fresh notebook).
+    """Source text: which button the tour finds depends on a running library; this pins the fallback selector."""
     at = TOUR.index('target: "#library-new-doc"')
     step = TOUR[at : TOUR.index("},", at)]
     assert 'or: "#library-empty-create"' in step
@@ -110,6 +111,7 @@ def test_the_library_create_step_falls_back_to_the_empty_states_create() -> None
 def test_the_board_notes_step_is_left_out_of_a_phone_run() -> None:
     # The phone's top bar hides #wb-add-note (max-width 599.98px), so the step
     # carries the matching media query instead of being dropped when reached.
+    """Source text: a phone run is a browser at phone width; this pins the step's phone guard."""
     at = TOUR.index('target: "#wb-add-note"')
     step = TOUR[at : TOUR.index("},", at)]
     assert 'media: "(min-width: 600px)"' in step

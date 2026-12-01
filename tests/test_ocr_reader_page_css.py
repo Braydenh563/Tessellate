@@ -12,6 +12,7 @@ CSS = Path(__file__).resolve().parent.parent / "frontend" / "css"
 
 
 def test_ocr_card_size_yields_to_the_page_variant():
+    """Source text: the cascade between two rules is resolved by a browser; this pins the selector weight and order."""
     lazy = (CSS / "library-lazy.css").read_text()
     rule = re.search(r"(?m)^(\.ocr-card[^{]*)\{([^}]*)\}", lazy)
     assert rule, "the .ocr-card rule moved"

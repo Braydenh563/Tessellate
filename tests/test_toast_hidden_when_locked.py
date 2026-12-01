@@ -19,6 +19,7 @@ CSS = Path(__file__).resolve().parents[1] / "frontend" / "css" / "01-forms-setti
 def test_toast_box_hides_while_locked_but_not_for_the_prompt() -> None:
     # The rule keys on `body.notebook-locked` (was `body:has(#lock-overlay...)`);
     # settings-wiring.js sets the class, and leaves it off for the password prompt.
+    """Source text: visibility under the lock screen is a cascade a browser resolves; this pins the rule and its exception."""
     text = CSS.read_text(encoding="utf-8")
     rule = re.search(r"body\.notebook-locked #toast-box \{([^}]*)\}", text)
     assert rule, "the locked-screen toast rule is gone"

@@ -216,6 +216,7 @@ def test_the_layer_keeps_the_topics_in_their_order(tmp_path: Path) -> None:
 
 
 def test_the_bulk_move_writes_no_member_while_the_layer_carries_them() -> None:
+    """Source text: layout thrash is a browser timing effect; this pins that the move path writes no member while the layer carries them."""
     body = _code(_fn(WB, "function wbApplyBulkMove("))
     # The data still moves (the drop, the cull and the drop target read it); the elements do not.
     assert "entry.item.x = entry.x + dx;" in body
@@ -225,6 +226,7 @@ def test_the_bulk_move_writes_no_member_while_the_layer_carries_them() -> None:
 
 
 def test_the_grabbed_topic_rides_the_layer_and_the_layer_is_closed_before_anything_draws() -> None:
+    """Source text: what rides a drag layer is visible only in a running board; this pins the order of the calls."""
     move = _code(_fn(WB, "function objDragMove("))
     assert "wbMapDragLayer.open(d._bulkOrigin, d, " in move
     assert re.search(r"if \(!d\._bulkOrigin\?\.layer\) d3\.select\(this\.closest\(\"\.wb-object\"\)\)\.style\(\"transform\"", move)
@@ -238,6 +240,7 @@ def test_the_grabbed_topic_rides_the_layer_and_the_layer_is_closed_before_anythi
 
 
 def test_no_layout_read_follows_a_write_on_the_move_path() -> None:
+    """Source text: a forced layout shows only in a browser trace; this pins that every read comes before the first write."""
     move = _code(_fn(WB, "function objDragMove("))
     first_write = move.index('.style("transform"')
     assert not READS.search(move[first_write:]), READS.search(move[first_write:]).group(0)
