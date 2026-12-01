@@ -3,7 +3,6 @@
 
 (() => {
   const kit = window.WbInterchangeKit;
-  const { wbDrawioCells, wbMermaidLayout } = kit;
 
   //: **A `.drawio` file, cell by cell** (INBOX 797, canvasdepth; the draw.io
   //: programme's decision 3 maps each style key to the board's own). A style
@@ -334,7 +333,7 @@
 
   //: **draw.io beyond a single file** (a property of `wbDrawioStyle`, to add no global): a turn, a picture inside
   //: a file, a library file (`mxlibrary`), the CSV import, and a plan as a library entry. Each is pure but the
-  //: ones that read XML or upload, which `wbDrawioCells` and the notebook's media route do.
+  //: ones that read XML or upload, which `kit.wbDrawioCells` and the notebook's media route do.
   wbDrawioStyle.more = {
     //: A turn in degrees from a style (`rotation=`), clockwise as the board's: 0 when absent or whole turns.
     rotation(s) {
@@ -478,7 +477,7 @@
           let made = null;
           try {
             const xml = e.xml.trimStart().startsWith("<") ? e.xml : await wbDrawioStyle.more.inflate(e.xml);
-            const read = e.xml ? await wbDrawioCells(xml) : null;
+            const read = e.xml ? await kit.wbDrawioCells(xml) : null;
             made = read ? wbDrawioStyle.more.payload(wbDrawioPlan(read.cells)) : null;
           } catch {
             made = null;
@@ -626,7 +625,7 @@
           const wide = Math.max(...nodes.map((n) => n.w));
           const high = Math.max(...nodes.map((n) => n.h));
           const graph = { dir: flow || "TB", nodes: nodes.map((n) => ({ id: n.id, h: n.h })), edges: edges.map((e) => ({ from: e.source, to: e.target })) };
-          const place = wbMermaidLayout(graph, { w: wide, h: high, gapX: flow === "LR" ? wide + gapY : wide + gapX, gapY: flow === "LR" ? high + gapX : high + gapY });
+          const place = kit.wbMermaidLayout(graph, { w: wide, h: high, gapX: flow === "LR" ? wide + gapY : wide + gapX, gapY: flow === "LR" ? high + gapX : high + gapY });
           for (const n of nodes) { const c = place.get(n.id); pos.set(n.id, { x: c.x - n.w / 2, y: c.y - n.h / 2 }); }
         } else {
           if (!["auto", "none", ""].includes(named)) dropped[`layout ${named}`] = 1;

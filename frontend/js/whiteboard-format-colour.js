@@ -3,7 +3,7 @@
 
 (() => {
   const kit = window.WbFormatKit;
-  const { WB_FMT_FIELDS, wbFmtAlphaKeys, wbFmtApply, wbFmtEntries, wbFmtFillFirst, wbFmtKind, wbFmtValue, wbFormatSyncSoon } = kit;
+  const { WB_FMT_FIELDS, wbFmtApply, wbFmtEntries, wbFmtKind, wbFmtValue, wbFormatSyncSoon } = kit;
 
   //: --- The colour well (the owner, 2026-10-11) ------------------------------
   //:
@@ -295,9 +295,9 @@
         const v = Math.max(10, pct);
         return wbFmtApply("text", (entry, kind) => (kind === "shape" ? { label_alpha: v >= 100 ? undefined : v / 100 } : { text_alpha: v >= 100 ? undefined : v / 100 }), `Text opacity ${v}%.`);
       }
-      if (field === "fillalpha") return wbFmtApply("fillalpha", (entry) => ({ ...wbFmtFillFirst(entry), [wbFmtAlphaKeys(entry).fill]: pct / 100 }), `Fill ${pct}% solid.`);
+      if (field === "fillalpha") return wbFmtApply("fillalpha", (entry) => ({ ...kit.wbFmtFillFirst(entry), [kit.wbFmtAlphaKeys(entry).fill]: pct / 100 }), `Fill ${pct}% solid.`);
       return wbFmtApply("strokealpha", (entry) => {
-        const key = wbFmtAlphaKeys(entry).line;
+        const key = kit.wbFmtAlphaKeys(entry).line;
         return { [key]: key === "opacity" && pct >= 100 ? undefined : pct / 100 };
       }, `Line ${pct}% solid.`);
     }

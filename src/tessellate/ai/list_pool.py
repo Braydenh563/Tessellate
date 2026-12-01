@@ -184,3 +184,20 @@ def _joined(found: list, entries: list, which: str, question: str) -> list:
     if found and which == "listed" and filed_name.kept_word(question):
         return found
     return found + [e for e in entries if e.id not in have] if found else entries
+
+
+def asks_a_kind(text: str) -> bool:
+    """"What notes contain a checklist" asks for a kind of note, not a word (audit 1029 C34)."""
+    return composer_lists.holding_ask(text) is not None
+
+
+def asks_an_order(text: str) -> bool:
+    """"List my notes in order", "show my goals" (L254): the composer lists them, not a word to find."""
+    return (composer_lists.list_order(text) or filed_name.kept_word(text)) is not None
+
+
+def sums_money(text: str) -> bool:
+    """"List my expenses" is the spending sum with its items (INBOX 1456)."""
+    from tessellate.ai import composer_money  # on use: the money reader is only loaded when asked
+
+    return composer_money.asks(text)

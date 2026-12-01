@@ -3,7 +3,7 @@
 
 (() => {
   const kit = window.WbFormatKit;
-  const { WB_COLOUR_SWATCHES, wbColour, wbColourButton, wbColourHeading, wbColourMenu, wbColourName, wbColourPairOf, wbColourState, wbHexOf, wbRecentColours, wbRememberColour, wbSetColourField, wbWellExpanded, wbWriteColourPair } = kit;
+  const { WB_COLOUR_SWATCHES, wbColour, wbColourHeading, wbColourMenu, wbColourState } = kit;
 
   //: The popover, built for one field each time it opens (the recent row and
   //: the pair's two colours change between opens).
@@ -20,7 +20,7 @@
     //: had no box (wb1025-colourtabs.js). The 0.6.1 fallback only caught the
     //: second case. A press on some other well still places it there.
     const open = !menu.classList.contains("hidden");
-    const partner = open && wbColourState.input ? wbColourPairOf(wbColourState.input) : null;
+    const partner = open && wbColourState.input ? kit.wbColourPairOf(wbColourState.input) : null;
     const own = input.getBoundingClientRect();
     //: And a field with no box (hidden with its group) never anchors it: that
     //: is a panel at 0,0.
@@ -28,10 +28,10 @@
       ? menu.getBoundingClientRect() : null;
     wbStopEyedrop();
     wbColourState.input = input;
-    const name = wbColourName(input);
+    const name = kit.wbColourName(input);
     menu.setAttribute("aria-label", name);
     const pick = (colour) => {
-      wbSetColourField(input, colour);
+      kit.wbSetColourField(input, colour);
       closeActionMenus();
     };
     const head = document.createElement("p");
@@ -39,7 +39,7 @@
     head.id = "wb-colour-head";
     head.textContent = input.classList.contains("wb-mixed") ? `${name}: mixed, a pick sets them all` : name;
     const rows = [head];
-    const pair = wbColourPairOf(input);
+    const pair = kit.wbColourPairOf(input);
     if (pair) {
       //: Which of the two is being set, and the other one press away.
       const seg = document.createElement("div");
@@ -73,19 +73,19 @@
       const onBox = pair.on ? document.getElementById(pair.on) : null;
       const fillOff = Boolean(onBox && !onBox.checked && !onBox.indeterminate);
       const isFill = input === pair.fillEl;
-      const match = wbColourButton("equals", isFill ? "Same as border" : "Same as fill",
+      const match = kit.wbColourButton("equals", isFill ? "Same as border" : "Same as fill",
         isFill ? "Make the fill the border's colour" : "Make the border the fill's colour", () => {
           closeActionMenus();
-          wbWriteColourPair(pair, isFill ? "fill-from-border" : "border-from-fill");
+          kit.wbWriteColourPair(pair, isFill ? "fill-from-border" : "border-from-fill");
         });
       match.classList.add("wb-colour-match");
       if (!isFill && fillOff) {
         match.disabled = true;
         match.title = "The shape has no fill to match: pick a fill first";
       }
-      const swap = wbColourButton("arrows-left-right", "Swap", "Swap the fill and border colours", () => {
+      const swap = kit.wbColourButton("arrows-left-right", "Swap", "Swap the fill and border colours", () => {
         closeActionMenus();
-        wbWriteColourPair(pair, "swap");
+        kit.wbWriteColourPair(pair, "swap");
       });
       swap.classList.add("wb-colour-swap");
       if (pair.selection && fillOff) {
@@ -97,8 +97,8 @@
       actions.append(match, swap);
       rows.push(seg, actions);
     }
-    const current = wbHexOf(input.value);
-    const recent = wbRecentColours();
+    const current = kit.wbHexOf(input.value);
+    const recent = kit.wbRecentColours();
     rows.push(wbColourHeading("Recent"));
     if (recent.length) {
       const row = swatchPicker({ label: "Recent colours", value: current, palette: Object.fromEntries(recent.map((c) => [c, c])), none: null, onChoose: pick });
@@ -122,7 +122,7 @@
     if (opacityRow) rows.push(opacityRow);
     const tools = document.createElement("div");
     tools.className = "wb-colour-actions";
-    const dropper = wbColourButton("eyedropper", "Pick from the board",
+    const dropper = kit.wbColourButton("eyedropper", "Pick from the board",
       "Take a colour from a shape, a line, a text box or any colour button: Alt takes a shape's border", () => {
         if (wbColourState.eyedrop) wbStopEyedrop();
         else wbStartEyedrop();
@@ -131,7 +131,7 @@
     dropper.setAttribute("aria-pressed", "false");
     //: The browser's own eyedropper reads any pixel on the screen; where it
     //: does not exist the board one above is all there is.
-    const screen = "EyeDropper" in window ? wbColourButton("eyedropper", "From screen", "Take any colour on the screen", async () => {
+    const screen = "EyeDropper" in window ? kit.wbColourButton("eyedropper", "From screen", "Take any colour on the screen", async () => {
       try {
         const picked = await new window.EyeDropper().open();
         custom.commit(picked.sRGBHex);
@@ -163,7 +163,7 @@
     menu._escapedOpener = input;
     menu.classList.add("action-menu-escaped");
     menu.classList.remove("hidden");
-    wbWellExpanded(input, true);
+    kit.wbWellExpanded(input, true);
     input.classList.add("wb-colour-target");
     if (keepAt) {
       //: The same corner, pulled back inside the window if the other field's
@@ -231,8 +231,8 @@
     button?.setAttribute("aria-pressed", "true");
     document.getElementById("wb-colour-take")?.classList.remove("hidden");
     const head = document.getElementById("wb-colour-head");
-    if (head) head.textContent = `${wbColourName(wbColourState.input)}: click a shape or a colour`;
-    wbAnnounce(`Picking a colour for the ${wbColourName(wbColourState.input).toLowerCase()}. Click a shape or a colour button; Alt takes a border. Escape stops.`);
+    if (head) head.textContent = `${kit.wbColourName(wbColourState.input)}: click a shape or a colour`;
+    wbAnnounce(`Picking a colour for the ${kit.wbColourName(wbColourState.input).toLowerCase()}. Click a shape or a colour button; Alt takes a border. Escape stops.`);
   }
 
   function wbStopEyedrop() {
@@ -242,37 +242,37 @@
     document.getElementById("wb-colour-eyedrop")?.setAttribute("aria-pressed", "false");
     document.getElementById("wb-colour-take")?.classList.add("hidden");
     const head = document.getElementById("wb-colour-head");
-    if (head && wbColourState.input) head.textContent = wbColourName(wbColourState.input);
+    if (head && wbColourState.input) head.textContent = kit.wbColourName(wbColourState.input);
   }
 
   //: The colour a press would take, or null.
   function wbSampleColour(target, border) {
     if (!(target instanceof Element)) return null;
     const field = target.closest('input[type="color"]');
-    if (field) return wbHexOf(field.value);
+    if (field) return kit.wbHexOf(field.value);
     const swatch = target.closest(".swatch-picker [role='radio'], .wb-paper-trigger, .wb-swatch-dot");
     if (swatch) {
       const style = getComputedStyle(swatch);
-      return wbHexOf(style.getPropertyValue("--swatch") || swatch.dataset.paper || style.backgroundColor);
+      return kit.wbHexOf(style.getPropertyValue("--swatch") || swatch.dataset.paper || style.backgroundColor);
     }
     const sketchEl = target.closest(".sketch-group[data-id]");
     if (sketchEl) {
       const sketch = wbFindItem("sketch", Number(sketchEl.dataset.id));
       const parsed = sketch ? wbSketchParsedData(sketch) || JSON.parse(sketch.data || "{}") : null;
-      if (parsed) return wbHexOf(border || !parsed.fill ? parsed.color : parsed.fill);
+      if (parsed) return kit.wbHexOf(border || !parsed.fill ? parsed.color : parsed.fill);
     }
     const objectEl = target.closest(".wb-object[data-id]");
     if (objectEl) {
       const object = wbFindItem("object", Number(objectEl.dataset.id));
       const d = object?.data || {};
       const picked = border ? d.border_color : (d.bg && d.bg !== "transparent" ? d.bg : d.color);
-      const hex = wbHexOf(picked);
+      const hex = kit.wbHexOf(picked);
       if (hex) return hex;
       const style = getComputedStyle(objectEl);
-      return wbHexOf(border ? style.borderTopColor : style.backgroundColor) || wbHexOf(style.color);
+      return kit.wbHexOf(border ? style.borderTopColor : style.backgroundColor) || kit.wbHexOf(style.color);
     }
     const card = target.closest(".node-card");
-    if (card) return wbHexOf(getComputedStyle(card)[border ? "borderTopColor" : "backgroundColor"]);
+    if (card) return kit.wbHexOf(getComputedStyle(card)[border ? "borderTopColor" : "backgroundColor"]);
     return null;
   }
 
@@ -294,8 +294,8 @@
     wbColourState.swallowClick = true;
     const input = wbColourState.input;
     wbStopEyedrop();
-    wbAnnounce(`${wbColourName(input)} ${colour}.`);
-    wbSetColourField(input, colour);
+    wbAnnounce(`${kit.wbColourName(input)} ${colour}.`);
+    kit.wbSetColourField(input, colour);
     closeActionMenus();
   }, true);
 
@@ -332,7 +332,7 @@
   });
   onDomReady(() => {
     document.addEventListener("change", (e) => {
-      if (e.target instanceof HTMLInputElement && e.target.matches('input[type="color"].wb-color-picker')) wbRememberColour(e.target.value);
+      if (e.target instanceof HTMLInputElement && e.target.matches('input[type="color"].wb-color-picker')) kit.wbRememberColour(e.target.value);
     }, true);
   });
   Object.assign(kit, { wbStopEyedrop });

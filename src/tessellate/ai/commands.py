@@ -43,7 +43,6 @@ from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
 from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai import filed_name
 from tessellate.ai.commands_text import (casual_lead, _bare_target, _cap, _content_words, _drop_article, _fold_urgent, _one_target, _split_last, _tags, _target)
 from tessellate.ai.commands_reminders import (_move, _note_then_tags, _reminder, _tag)
 from tessellate.ai.commands_notes import (_clock_ask, _delete, _find, _meeting, _navigate, _new_note, _pin, _plan_navigate)
@@ -1002,23 +1001,6 @@ def _parity_helpers() -> dict:
     return {"card": _card, "confirm": _confirm, "item": _item, "note_title": note_title, "summarise_done": summarise_done, "clip": _clip, "today": lambda: _now_for_plan().date(),
             "resolve_one": _resolve_one, "split_allowed": _split_allowed, "attached": _attached, "words": _content_words, "when_words": lambda due, now: reminder_when(due, now, False)}
 
-
-def asks_a_kind(text: str) -> bool:
-    """"What notes contain a checklist" asks for a kind of note, not a word (audit 1029 C34)."""
-    from tessellate.ai import composer_lists
-    return composer_lists.holding_ask(text) is not None
-
-
-def asks_an_order(text: str) -> bool:
-    """"List my notes in order", "show my goals" (L254): the composer lists them, not a word to find."""
-    from tessellate.ai import composer_lists
-    return (composer_lists.list_order(text) or filed_name.kept_word(text)) is not None
-
-
-def sums_money(text: str) -> bool:
-    """"List my expenses" is the spending sum with its items (INBOX 1456)."""
-    from tessellate.ai import composer_money
-    return composer_money.asks(text)
 
 def _voice() -> str:
     """The composer's voice, the `composer_voice` preference (decision 72)."""

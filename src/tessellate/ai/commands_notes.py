@@ -204,18 +204,18 @@ _WHATS_IN = lazy_compile(
 
 
 def _asks_a_kind(text: str) -> bool:
-    #: The composer readers stay behind `commands` so this file is not one more composer importer
-    #: (`tests/test_composer_boundary.py`); imported on first use, as `commands` imports this file.
-    from tessellate.ai import commands
+    #: The composer readers live in `list_pool` so this file is not one more composer importer
+    #: (`tests/test_composer_boundary.py`); imported on first use: the commands do not load the composer.
+    from tessellate.ai import list_pool
 
-    return commands.asks_a_kind(text)
+    return list_pool.asks_a_kind(text)
 
 
 def _asks_an_order(text: str) -> bool:
     """"List my notes in order": the order is not a word to find (the composer lists them)."""
-    from tessellate.ai import commands
+    from tessellate.ai import list_pool
 
-    return commands.asks_an_order(text)
+    return list_pool.asks_an_order(text)
 
 
 def _find(text: str) -> dict | None:
@@ -256,9 +256,9 @@ def _find_by_head(text: str) -> dict | None:
 
 def _sums_money(text: str) -> bool:
     """"List my expenses" is the spending sum with its items, not a find for the word (INBOX 1456)."""
-    from tessellate.ai import commands
+    from tessellate.ai import list_pool
 
-    return commands.sums_money(text)
+    return list_pool.sums_money(text)
 
 
 def _found_object(intent: str, head: str, rest: str) -> dict | None:
