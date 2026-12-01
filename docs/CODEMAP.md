@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9257, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11748, test files 3210, tests 24613, plan headings 695, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9257, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11748, test files 3211, tests 24614, plan headings 695, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9257)
 
@@ -9114,68 +9114,68 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `renderWbShortcutSheet` | frontend/js/whiteboard-commands.js:540 |
-| `wbBoardToClient` | frontend/js/whiteboard-commands.js:1387 |
+| `wbBoardToClient` | frontend/js/whiteboard-commands.js:1389 |
 | `wbClickId` | frontend/js/whiteboard-commands.js:134 |
-| `wbCloseHelpSheet` | frontend/js/whiteboard-commands.js:979 |
+| `wbCloseHelpSheet` | frontend/js/whiteboard-commands.js:981 |
 | `wbCommandApplies` | frontend/js/whiteboard-commands.js:390 |
 | `wbCommandMenuRow` | frontend/js/whiteboard-commands.js:447 |
 | `wbCommandOneSketch` | frontend/js/whiteboard-commands.js:37 |
 | `wbCommandSelectionCount` | frontend/js/whiteboard-commands.js:32 |
 | `wbCommandTextTarget` | frontend/js/whiteboard-commands.js:43 |
 | `wbCommandsLive` | frontend/js/whiteboard-commands.js:455 |
-| `wbFacingAnchors` | frontend/js/whiteboard-commands.js:1041 |
-| `wbHelpRows` | frontend/js/whiteboard-commands.js:897 |
-| `wbHelpSections` | frontend/js/whiteboard-commands.js:909 |
+| `wbFacingAnchors` | frontend/js/whiteboard-commands.js:1043 |
+| `wbHelpRows` | frontend/js/whiteboard-commands.js:899 |
+| `wbHelpSections` | frontend/js/whiteboard-commands.js:911 |
 | `wbInitMoreMenu` | frontend/js/whiteboard-commands.js:718 |
-| `wbJoinPlan` | frontend/js/whiteboard-commands.js:1048 |
-| `wbJoinSelection` | frontend/js/whiteboard-commands.js:1060 |
-| `wbJoinableEntries` | frontend/js/whiteboard-commands.js:1025 |
-| `wbJoinedPairs` | frontend/js/whiteboard-commands.js:1031 |
-| `wbMapPasteMake` | frontend/js/whiteboard-commands.js:1624 |
-| `wbMapPasteReading` | frontend/js/whiteboard-commands.js:1366 |
-| `wbMapPasteSpecial` | frontend/js/whiteboard-commands.js:1642 |
-| `wbMapPasteWithChip` | frontend/js/whiteboard-commands.js:1630 |
-| `wbMeasureSelection` | frontend/js/whiteboard-commands.js:1100 |
-| `wbOpenHelpSheet` | frontend/js/whiteboard-commands.js:964 |
+| `wbJoinPlan` | frontend/js/whiteboard-commands.js:1050 |
+| `wbJoinSelection` | frontend/js/whiteboard-commands.js:1062 |
+| `wbJoinableEntries` | frontend/js/whiteboard-commands.js:1027 |
+| `wbJoinedPairs` | frontend/js/whiteboard-commands.js:1033 |
+| `wbMapPasteMake` | frontend/js/whiteboard-commands.js:1626 |
+| `wbMapPasteReading` | frontend/js/whiteboard-commands.js:1368 |
+| `wbMapPasteSpecial` | frontend/js/whiteboard-commands.js:1644 |
+| `wbMapPasteWithChip` | frontend/js/whiteboard-commands.js:1632 |
+| `wbMeasureSelection` | frontend/js/whiteboard-commands.js:1102 |
+| `wbOpenHelpSheet` | frontend/js/whiteboard-commands.js:966 |
 | `wbPaletteActRow` | frontend/js/whiteboard-commands.js:498 |
 | `wbPaletteCommands` | frontend/js/whiteboard-commands.js:478 |
-| `wbPasteAnchor` | frontend/js/whiteboard-commands.js:1532 |
-| `wbPasteBranchItems` | frontend/js/whiteboard-commands.js:1305 |
-| `wbPasteBuild` | frontend/js/whiteboard-commands.js:1330 |
-| `wbPasteBulletShape` | frontend/js/whiteboard-commands.js:1261 |
-| `wbPasteChipChoose` | frontend/js/whiteboard-commands.js:1419 |
-| `wbPasteChipClose` | frontend/js/whiteboard-commands.js:1392 |
-| `wbPasteChipKey` | frontend/js/whiteboard-commands.js:1448 |
-| `wbPasteChipMenu` | frontend/js/whiteboard-commands.js:1433 |
-| `wbPasteChipOffer` | frontend/js/whiteboard-commands.js:1471 |
-| `wbPasteChipPlace` | frontend/js/whiteboard-commands.js:1403 |
-| `wbPasteImageSize` | frontend/js/whiteboard-commands.js:1357 |
-| `wbPasteIntoShape` | frontend/js/whiteboard-commands.js:1588 |
-| `wbPasteLinkLabel` | frontend/js/whiteboard-commands.js:1220 |
-| `wbPasteLook` | frontend/js/whiteboard-commands.js:1381 |
-| `wbPasteMake` | frontend/js/whiteboard-commands.js:1504 |
-| `wbPasteMenuOpen` | frontend/js/whiteboard-commands.js:1441 |
-| `wbPasteObject` | frontend/js/whiteboard-commands.js:1212 |
-| `wbPastePlan` | frontend/js/whiteboard-commands.js:1178 |
-| `wbPasteReadClipboard` | frontend/js/whiteboard-commands.js:1555 |
-| `wbPasteSketch` | frontend/js/whiteboard-commands.js:1216 |
-| `wbPasteSpecialApply` | frontend/js/whiteboard-commands.js:1565 |
-| `wbPasteSpecialMenu` | frontend/js/whiteboard-commands.js:1606 |
-| `wbPasteStickyItems` | frontend/js/whiteboard-commands.js:1236 |
-| `wbPasteTableItem` | frontend/js/whiteboard-commands.js:1251 |
-| `wbPasteText` | frontend/js/whiteboard-commands.js:1540 |
-| `wbPasteTextBoxItem` | frontend/js/whiteboard-commands.js:1229 |
-| `wbPasteTree` | frontend/js/whiteboard-commands.js:1274 |
-| `wbPasteTreeRows` | frontend/js/whiteboard-commands.js:1289 |
-| `wbPasteVariantList` | frontend/js/whiteboard-commands.js:1498 |
-| `wbPasteVariants` | frontend/js/whiteboard-commands.js:1191 |
-| `wbPastedLines` | frontend/js/whiteboard-commands.js:1171 |
+| `wbPasteAnchor` | frontend/js/whiteboard-commands.js:1534 |
+| `wbPasteBranchItems` | frontend/js/whiteboard-commands.js:1307 |
+| `wbPasteBuild` | frontend/js/whiteboard-commands.js:1332 |
+| `wbPasteBulletShape` | frontend/js/whiteboard-commands.js:1263 |
+| `wbPasteChipChoose` | frontend/js/whiteboard-commands.js:1421 |
+| `wbPasteChipClose` | frontend/js/whiteboard-commands.js:1394 |
+| `wbPasteChipKey` | frontend/js/whiteboard-commands.js:1450 |
+| `wbPasteChipMenu` | frontend/js/whiteboard-commands.js:1435 |
+| `wbPasteChipOffer` | frontend/js/whiteboard-commands.js:1473 |
+| `wbPasteChipPlace` | frontend/js/whiteboard-commands.js:1405 |
+| `wbPasteImageSize` | frontend/js/whiteboard-commands.js:1359 |
+| `wbPasteIntoShape` | frontend/js/whiteboard-commands.js:1590 |
+| `wbPasteLinkLabel` | frontend/js/whiteboard-commands.js:1222 |
+| `wbPasteLook` | frontend/js/whiteboard-commands.js:1383 |
+| `wbPasteMake` | frontend/js/whiteboard-commands.js:1506 |
+| `wbPasteMenuOpen` | frontend/js/whiteboard-commands.js:1443 |
+| `wbPasteObject` | frontend/js/whiteboard-commands.js:1214 |
+| `wbPastePlan` | frontend/js/whiteboard-commands.js:1180 |
+| `wbPasteReadClipboard` | frontend/js/whiteboard-commands.js:1557 |
+| `wbPasteSketch` | frontend/js/whiteboard-commands.js:1218 |
+| `wbPasteSpecialApply` | frontend/js/whiteboard-commands.js:1567 |
+| `wbPasteSpecialMenu` | frontend/js/whiteboard-commands.js:1608 |
+| `wbPasteStickyItems` | frontend/js/whiteboard-commands.js:1238 |
+| `wbPasteTableItem` | frontend/js/whiteboard-commands.js:1253 |
+| `wbPasteText` | frontend/js/whiteboard-commands.js:1542 |
+| `wbPasteTextBoxItem` | frontend/js/whiteboard-commands.js:1231 |
+| `wbPasteTree` | frontend/js/whiteboard-commands.js:1276 |
+| `wbPasteTreeRows` | frontend/js/whiteboard-commands.js:1291 |
+| `wbPasteVariantList` | frontend/js/whiteboard-commands.js:1500 |
+| `wbPasteVariants` | frontend/js/whiteboard-commands.js:1193 |
+| `wbPastedLines` | frontend/js/whiteboard-commands.js:1173 |
 | `wbPhoneCarries` | frontend/js/whiteboard-commands.js:631 |
 | `wbPhoneReachable` | frontend/js/whiteboard-commands.js:615 |
-| `wbRenderHelpSheet` | frontend/js/whiteboard-commands.js:915 |
+| `wbRenderHelpSheet` | frontend/js/whiteboard-commands.js:917 |
 | `wbRunBoardAct` | frontend/js/whiteboard-commands.js:520 |
 | `wbRunCommand` | frontend/js/whiteboard-commands.js:400 |
-| `wbSelectMade` | frontend/js/whiteboard-commands.js:1521 |
+| `wbSelectMade` | frontend/js/whiteboard-commands.js:1523 |
 | `wbSetSelectValue` | frontend/js/whiteboard-commands.js:604 |
 | `wbSyncCommandRows` | frontend/js/whiteboard-commands.js:574 |
 | `wbSyncMoreMapRows` | frontend/js/whiteboard-commands.js:684 |
@@ -30682,7 +30682,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24613)
+## Tests (24614)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -33747,6 +33747,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_mermaid_kinds.py | 6 |
 | tests/test_wb_middle_pan.py | 14 |
 | tests/test_wb_more_arrange_groups.py | 3 |
+| tests/test_wb_more_menu_short_labels_l84.py | 1 |
 | tests/test_wb_more_shapes.py | 4 |
 | tests/test_wb_nan_guards_b33.py | 2 |
 | tests/test_wb_native_scroll_1026.py | 3 |
