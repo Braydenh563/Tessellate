@@ -325,6 +325,8 @@ jobs:
       - name: Run the sweeps
         env:
           SWEEP_LOGS: ${{ runner.temp }}/sweeps
+          # lib.js and errors.js require('playwright') by name; this is where it is linked above.
+          NODE_PATH: /opt/node22/lib/node_modules
           SLICE: ${{ matrix.slice }}/4
         run: VENV="$pythonLocation" bash scripts/ci_sweeps.sh
 
