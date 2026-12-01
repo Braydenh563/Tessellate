@@ -2,9 +2,9 @@
 
 Generated 2026-12-01 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9361, frontend ids 2899, CSS sections 532, backend routes 786, backend modules 12719, test files 3456, tests 25960, plan headings 697, app scripts 41, boot scripts 57, script files 590.
+Counts: frontend functions 9363, frontend ids 2899, CSS sections 532, backend routes 786, backend modules 12719, test files 3456, tests 25960, plan headings 697, app scripts 41, boot scripts 57, script files 590.
 
-## Frontend functions (9361)
+## Frontend functions (9363)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1201,7 +1201,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleWebSearch` | frontend/js/wiring.js:1195 |
 | `watchFullscreenSurface` | frontend/js/wiring.js:998 |
 
-### frontend/js/settings-wiring.js (39)
+### frontend/js/settings-wiring.js (41)
 
 | Name | File:line |
 |---|---|
@@ -1234,6 +1234,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderSavedSearches` | frontend/js/settings-wiring.js:17 |
 | `restampShortcutHints` | frontend/js/settings-wiring.js:1137 |
 | `rewriteStagedUrls` | frontend/js/settings-wiring.js:1907 |
+| `runShortcutNow` | frontend/js/settings-wiring.js:1966 |
 | `saveCurrentSearch` | frontend/js/settings-wiring.js:62 |
 | `saveShortcutOverrides` | frontend/js/settings-wiring.js:1238 |
 | `saveWhatIsInFront` | frontend/js/settings-wiring.js:585 |
@@ -1243,6 +1244,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stampShortcutTitles` | frontend/js/settings-wiring.js:1113 |
 | `submitLockForm` | frontend/js/settings-wiring.js:322 |
 | `textCounts` | frontend/js/settings-wiring.js:1558 |
+| `togglePalette` | frontend/js/settings-wiring.js:1961 |
 | `wordCount` | frontend/js/settings-wiring.js:1553 |
 
 ### frontend/js/spaces-find.js (24)
@@ -9073,10 +9075,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `resetShortcuts` | frontend/js/shortcut-run.js:113 |
+| `resetShortcuts` | frontend/js/shortcut-run.js:110 |
 | `runShortcut` | frontend/js/shortcut-run.js:4 |
-| `setShortcutStatus` | frontend/js/shortcut-run.js:124 |
-| `setShortcutStatusError` | frontend/js/shortcut-run.js:131 |
+| `setShortcutStatus` | frontend/js/shortcut-run.js:121 |
+| `setShortcutStatusError` | frontend/js/shortcut-run.js:128 |
 
 ### frontend/js/sketch-pad.js (145)
 
