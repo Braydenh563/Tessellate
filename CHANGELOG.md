@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 - Mind map: panning or zooming a 500-topic map with Atlas on no longer stalls the first frames; its loops rest under the gesture, its perch and dodge looks and its beat wait until the board is still, it does not follow a pointer that is moving the board (its eased looks repainted the figure each frame), the gesture mark no longer restyles the whole figure, its arms hold under a gesture however fast a shoulder turns, and a gesture's own input no longer wakes it (zoom's first step with Atlas 44 to 60ms to 27 to 30ms, off 38; mapperf 500).
+- More board commands: rows show the short menu name and keep the sentence as a tooltip, so no label clips on a phone (L-general-84).
+- Dashboard More sheet: the Continue row collapses newlines and clips at 30 characters so its label no longer overflows on a phone (L-general-84).
+
+- Menus: a switch row (Vim keys, Suggest changes) takes the 44px touch floor on a phone, as the button rows do.
 - Other devices: the LAN listener's lines (gate open or shut with its reason, a connection closed before its first byte, a failed TLS handshake) now reach the terminal and the launcher's log; before, only the in-app log viewer saw them (L-general-92).
 - Learned from you: the filing accuracy read takes the refiled note ids alone instead of loading every correction row (3,000 corrections: 33 to 9 ms, 20 garbage collections a call to 3), so a full collection no longer lands inside it on a busy test worker (2.7 s on CI).
 - The corner companion's arms move smoothly when they swing fast: its rig keeps drawing at 30 a second at rest but draws every frame while a shoulder turns faster than 120 degrees a second (atlas669-clicks largest arm turn a frame 6.7 to 4.5 degrees; L-general-89).
