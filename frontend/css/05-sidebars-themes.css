@@ -5548,20 +5548,15 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   --atl-pale: #d6e2ff;
   --atl-lilac: #b9a8e6;
   /* The drawing's own gradients (atlas.js sets these per drawing). */
-  --atl-skin: var(--atl-md);
   --atl-rimh: none;
   --atl-rimb: none;
   --atl-riml: none;
   --atl-sheen: white;
   --atl-aura: none;
   --atl-core: none;
-  --atl-skirt: var(--atl-md);
   /* A chest star's brightness (atlas.js sets it per star). */
   --atl-b: 0.5;
-  --atl-iris: var(--atl-ink);
-  --atl-galaxy: var(--atl-navy);
   --atl-hneb: none;
-  --atl-earin: var(--atl-navy);
   --atl-bneb: none;
   --atl-bandg: none;
   --atl-cloudp: none;
