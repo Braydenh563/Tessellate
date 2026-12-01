@@ -22,15 +22,15 @@ def test_each_control_outside_background_tasks_is_filled_when_its_pane_opens():
     prefs = (JS / "settings-prefs.js").read_text(encoding="utf-8")
     body = prefs[prefs.index("function renderAutonomousSettings()") :]
     body = body[: body.index("\n}\n")]
-    show = (JS / "settings.js").read_text(encoding="utf-8")
-    show = show[show.index("function showSettingsSection(") :]
-    show = show[: show.index("\n}\n")]
+    show = (JS / "settings-sections.js").read_text(encoding="utf-8")  # fillSettingsSection: what each pane draws when shown
+    show = show[show.index("function fillSettingsSection(") :]
+    show = show[: show.index("\n  }\n")]
     controls = re.findall(r'\$\("(pref-[a-z-]+)"\)', body)
     outside = {c: _pane_of(c) for c in controls if _pane_of(c) != "tasks"}
     assert outside == {"pref-mcp-writes": "tools", "pref-smart-model-routing": "models", "pref-learned-audit": "learned"}
     for control, pane in outside.items():
         branch = show[show.index(f'if (name === "{pane}")') :]
-        branch = branch[: branch.index("\n  }\n")]
+        branch = branch[: branch.index("\n    }\n")]
         assert f'$("{control}").checked' in branch, f"{pane} opens without filling {control}"
 
 
