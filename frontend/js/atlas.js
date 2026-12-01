@@ -103,7 +103,7 @@
 //:   moods, each a combination of all of these plus head tilt, body
 //:   squash, ear, hair, tail and ring lift and star brightness and one
 //:   small extra (sparkles, hearts, a thought, a tear). The combinations
-//:   are CSS (`[data-atlas-mood]` in 08-consistency.css); this file draws
+//:   are CSS (`[data-atlas-mood]` in 05-sidebars-themes.css); this file draws
 //:   the parts and says which mood.
 //: - **Life.** Breathing squash and stretch from the feet, blinks with an
 //:   occasional double blink, the tail swaying (wagging when pleased) with
@@ -222,41 +222,6 @@ function atlasSegsAt(segs, t) {
   const v = t * segs.length - k;
   const u = 1 - v;
   return [0, 1].map((i) => u * u * u * s[i] + 3 * u * u * v * s[2 + i] + 3 * u * v * v * s[4 + i] + v * v * v * s[6 + i]);
-}
-
-//: **The torso's taper** (L-world-class-873): its width at each height,
-//: read off its left flank (every cubic drawn wholly left of the centre
-//: line x 31, sampled 120 to a curve), so a lower body that leaves the
-//: torso takes the torso's own width at the join and its outline carries
-//: straight on. Below the flank it is the widest the hips get.
-function atlasTorsoFlank(path) {
-  const n = path.match(/-?[0-9.]+/g).map(Number);
-  const half = [];
-  let at = n.slice(0, 2);
-  for (let i = 2; i + 5 < n.length; i += 6) {
-    const p = [at, n.slice(i, i + 2), n.slice(i + 2, i + 4), n.slice(i + 4, i + 6)];
-    at = p[3];
-    if (Math.max(...p.map((q) => q[0])) >= 31) continue;
-    for (let s = 0; s <= 120; s += 1) {
-      const u = s / 120;
-      const v = 1 - u;
-      const k = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u];
-      half.push([k.reduce((a, c, j) => a + c * p[j][1], 0), 31 - k.reduce((a, c, j) => a + c * p[j][0], 0)]);
-    }
-  }
-  half.sort((a, b) => a[0] - b[0]);
-  const widest = half.reduce((a, b) => (b[1] > a[1] ? b : a));
-  const width = (y) => {
-    for (let i = 1; i < half.length; i += 1) {
-      if (half[i][0] >= y) {
-        const [y0, h0] = half[i - 1];
-        const [y1, h1] = half[i];
-        return 2 * (h0 + ((h1 - h0) * (y - y0)) / Math.max(1e-6, y1 - y0));
-      }
-    }
-    return 2 * widest[1];
-  };
-  return { width, widest };
 }
 
 //: A run of cubics cut to `t0`..`t1` (de Casteljau), for one part of a
@@ -639,12 +604,11 @@ const ATLAS_LOOKS = {
     //: no join shows. Specks are placed along each centreline as [t, r].
     lowerTaper: "wisp",
     //: **His cloak** (INBOX 564): the main wisp worn as a cloak, [width at
-    //: its fullest, at the hem] (at the hips it is the torso's own width,
-    //: `atlasTorsoFlank`, L-world-class-873), in her dress's material
+    //: the hips, at its fullest, at the hem], in her dress's material
     //: (atlasBuild), the sub-wisps its tatters. Its dust is [t, across, r]
     //: along the cloak, its glints [t, across, size], its motes [dx, dy, r,
     //: glint] about the hem's end.
-    cloak: [12, 2],
+    cloak: [9.4, 12, 2],
     cloakDust: {
       dust: [[0.34, 0.2, 0.18], [0.4, -0.28, 0.14], [0.47, 0.05, 0.26], [0.53, 0.33, 0.12], [0.58, -0.14, 0.2], [0.64, 0.24, 0.13], [0.7, -0.3, 0.17], [0.77, 0.1, 0.22], [0.83, -0.2, 0.12], [0.9, 0.16, 0.15]],
       glints: [[0.49, -0.16, 0.8], [0.72, 0.2, 0.6]],
@@ -1228,24 +1192,14 @@ function atlasBuild() {
         //: third of the way down as cloth falls away from the hips, then
         //: tapering along the same S to a soft lobe (`hemTip`); the
         //: sub-wisps are its trailing tatters, in the same material.
-        //: Its root (the run's first quarter, straight up inside the torso)
-        //: is the torso's own width at each height (L-world-class-873: a
-        //: fixed 9.4 stood half a unit inside the flank at the join), and
-        //: it falls away from the torso's width where it leaves it.
-        const flank = atlasTorsoFlank(spec.torsoNow);
-        const cloak = spec.cloak ? (seg) => {
-          const [peak, tip] = spec.cloak;
-          const hip = flank.width(atlasSegsAt(seg, 0.25)[1]);
-          return (t) => {
-            if (t < 0.25) return flank.width(atlasSegsAt(seg, t)[1]);
-            const u = (t - 0.25) / 0.75;
-            return u < 0.32 ? hip + (peak - hip) * Math.sin((Math.PI / 2) * (u / 0.32)) : tip + (peak - tip) * ((1 - u) / 0.68) ** 1.2;
-          };
-        } : null;
+        const cloak = spec.cloak ? (([hip, peak, tip]) => (t) => {
+          const u = Math.max(0, (t - 0.25) / 0.75);
+          return u < 0.32 ? hip + (peak - hip) * Math.sin((Math.PI / 2) * (u / 0.32)) : tip + (peak - tip) * ((1 - u) / 0.68) ** 1.2;
+        })(spec.cloak) : null;
         const sub = (w) => (t) => 0.9 + (w - 0.9) * (1 - t) ** 0.95;
         const parts = spec.lowers.map(({ main: isMain, side, seg: drawn, w, hip, specks }) => {
           const seg = drawn[0][1] < 62 ? rooted(drawn) : drawn;
-          const width = isMain ? (cloak ? cloak(seg) : main(w, hip)) : sub(w);
+          const width = isMain ? cloak || main(w, hip) : sub(w);
           return {
             side: side || 0,
             seg,
@@ -1306,8 +1260,28 @@ function atlasBuild() {
         //: width where it leaves them, eased (no pinch) to a long taper and
         //: a soft lobe `tip` across.
         const [{ seg, tip, dust, glints, motes }] = spec.lowers;
-        //: The torso's own taper (`atlasTorsoFlank`), down to the hips' widest.
-        const { width: hipAt, widest } = atlasTorsoFlank(spec.torsoNow);
+        //: The torso's left flank below the waist (its second curve), as
+        //: the half-width at each height, down to the hips' widest.
+        const torso = spec.torsoNow.match(/-?[0-9.]+/g).map(Number);
+        const flank = [torso.slice(6, 8), torso.slice(8, 10), torso.slice(10, 12), torso.slice(12, 14)];
+        const half = [];
+        for (let i = 0; i <= 120; i += 1) {
+          const u = i / 120;
+          const v = 1 - u;
+          const k = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u];
+          half.push([k.reduce((a, c, j) => a + c * flank[j][1], 0), 31 - k.reduce((a, c, j) => a + c * flank[j][0], 0)]);
+        }
+        const widest = half.reduce((a, b) => (b[1] > a[1] ? b : a));
+        const hipAt = (y) => {
+          for (let i = 1; i < half.length; i += 1) {
+            if (half[i][0] >= y) {
+              const [y0, h0] = half[i - 1];
+              const [y1, h1] = half[i];
+              return 2 * (h0 + ((h1 - h0) * (y - y0)) / Math.max(1e-6, y1 - y0));
+            }
+          }
+          return 2 * widest[1];
+        };
         let tHip = 0;
         for (let i = 0; i <= 400; i += 1) {
           if (atlasSegsAt(seg, i / 400)[1] >= widest[0]) {
@@ -2591,11 +2565,11 @@ function atlasBody(parent, id, props, look, route = null) {
   const tailAt = route ? pair(route.tail) : layers;
   const tipAt = route && route.tailTip ? pair(route.tailTip) : null;
   const lowerAt = route && route.lower ? pair(route.lower) : layers;
+  const torsoAt = route && route.torso ? pair(route.torso) : layers;
   const legAt = route && route.legs ? { l: pair(route.legs.l), r: pair(route.legs.r) } : null;
   const frontAt = route ? { fill: route.front } : layers;
   const arms = {};
-  //: The companion's glint layers (INBOX 550), each built as the wisps'
-  //: layer is, so the glints hold the same pose: [the dress's group, the top].
+  //: The companion's glint layers (INBOX 550), built as the wisps' layer is, so they hold its pose: [the dress's group, the top].
   const glintRoots = route && route.glints ? route.glints.map((rig) => {
     const top = atlasGroup(rig, "atl-astral");
     return [atlasGroup(atlasGroup(top, "atl-astral-hips", [31, 57]), "atl-lower", spec.lowerPivot), top];
@@ -2627,7 +2601,7 @@ function atlasBody(parent, id, props, look, route = null) {
     //: companion's leg groups stay, empty, so its behaviours find them.
     //: Its pivot is the ribbon's root at the hips (the first point of
     //: `spec.lower`). In the companion the sway is on the layer's root
-    //: (`.atl-layer-lower`, 08-consistency.css) with the same point as its
+    //: (`.atl-layer-lower`, 07-whiteboard-misc.css) with the same point as its
     //: origin, so the group's own pivot is for the lab and the avatar
     //: levels, where there is no layer; the same point in every layer
     //: keeps edge and fill as one.
@@ -2704,7 +2678,7 @@ function atlasBody(parent, id, props, look, route = null) {
       atlasMake("path", { class: edge ? "atl-edge" : "atl-skin", d }, hold);
       if (!edge) atlasMake("path", { class: "atl-overlay atl-rim-body", d }, hold);
     }
-    const torso = atlasGroup(layer, "nmb-torso");
+    const torso = atlasGroup(torsoAt[kind], "nmb-torso");
     //: The look that flows into a skirt has no hem: the torso fades out
     //: over the skirt's top (round 8, the `waist` mask).
     if (spec.lowers) torso.setAttribute("mask", `url(#${id}-waist)`);
@@ -3192,9 +3166,46 @@ function atlasAuraAt(spec) {
 //: Every layer carries the mood and look attributes, so the CSS variables
 //: agree across them, and the lids layer mirrors the head's tilt.
 const ATLAS_ROOT_BOXES = ["body", "tail", "lower", "leg-l", "leg-r", "neb", "neb-front", "wisps", "wisps-back", "glint-a", "glint-b"];
+//: Why the figure is built the way `atlasDrawFigure` builds it, moved out of the function so it stays under the size cap
+//: (js_size_seed.json); each note says which part of the loop or of the tail of the function it explains.
+//: In the layer loop, where each root is put in its box:
+//: **A `rotate` or `translate` loop goes on a box of its own.** The
+//: body's slow sway, the tail's and the nebula's flow, the skirt's and
+//: the legs' limb gestures (`nameMarkBuddyLimbs`, rotate and scale; a
+//: leg's step, kick and dangle are `transform`, which an svg root
+//: does run on the compositor): Chromium never runs those two
+//: properties on the compositor for an `<svg>` root, so each restyled
+//: the page every frame (140 to 500ms of every 2.6s). On a plain HTML
+//: box they do, so the root sits in one (`.atl-lw`).
+//: **The lids breathe and sway with the face** (INBOX 540). The body
+//: layer breathed on its own root and swayed on its box, and the lids
+//: layer did neither, so a blink landed up to a unit off the eye it
+//: covered (measured: 0.9px at 1x, the right eye's white showing past
+//: the lid). Now the body's box holds a breathing box of its own
+//: (`.atl-lw-breathe`, the loop moved there from the root) and both
+//: the body and the lids roots sit in it.
+//: **The hair, a layer of its own** (INBOX 554, 564: secondary motion
+//: on the compositor). The mane is drawn behind the head in a root of
+//: its own, under the body's, in a box (`.atl-lw-hair`) that sways it
+//: about its roots a beat behind the body's sway, so the hair trails
+//: the head; the box is inside the body's breathing box, so it breathes
+//: and sways with the figure as well.
+//: The tip half turns about the joint in a box of its own inside the
+//: tail's box (`.atl-lw-tip`), so the root's sway carries it and its
+//: own sway, a quarter behind, is the wave.
+//: After the loop, where the lower body is seated in the body's breathing box:
+//: **The lower body moves with the torso** (INBOX 615, the owner: "the
+//: atlas masculine main body and lower body are slightly misaligned").
+//: The body's box swayed about the feet and breathed, and the lower
+//: body's box did neither, so at the join, where the torso fades into it,
+//: the two outlines slid apart by up to 3.4px at 2.2x at rest, and further
+//: through a change of pose (atlas615-join.js). Its box now sits in the
+//: body's breathing box, first, under the hair and the body as before, so
+//: every sway and breath moves the two as one; what it does of its own
+//: (its wind, its pose for the state) turns about the join itself.
 //: The extras the head drew in the body layer, the two that rise, moved to their roots (`atlasDrawFigure`).
 function atlasMoveFx(layers) {
-  const extras = layers.body.rig.querySelector(".atl-fx");
+  const extras = layers.head.rig.querySelector(".atl-fx");
   if (extras) {
     for (const [name, late] of [["fx-1", false], ["fx-2", true]]) {
       const fx = atlasGroup(layers[name].rig, "atl-fx");
@@ -3223,6 +3234,7 @@ function atlasDrawFigure(mood) {
   const frag = document.createDocumentFragment();
   const layers = {};
   let hairBox = null;
+  let torsoBox = null;
   const spec = ATLAS_LOOKS[look] || ATLAS_LOOKS.masculine;
   //: The legs are two layers of their own, under the body as the drawing
   //: has them, and each root wears the companion's `nmb-leg-<side>` class:
@@ -3240,7 +3252,24 @@ function atlasDrawFigure(mood) {
   //: compositor, no layout and no paint (`.atl-layer-neb`, the CSS).
   //: `neb-front` (round 9) is the orbit's near half, over the rings, on
   //: the same drift so the two halves move as one ribbon.
-  const names = ["neb", "back", ...(spec.wisps ? ["wisps-back"] : []), "tail", ...(spec.tailWave ? ["tail-tip"] : []), ...(spec.lowers ? ["lower"] : []), ...(legs ? ["leg-l", "leg-r"] : []), "hair", "body", "lidf-1", "lidf-2", "lids", "front", "neb-front", ...(spec.wisps ? ["wisps", "glint-a", "glint-b"] : []), "fx-1", "fx-2"];
+  //: **A root's own loop runs on a box round it** (L-ui-modernisation-201):
+  //: the front's shimmer, the skirt's idle drift and the nebula's drift ran
+  //: on the `<svg>` roots, and Chromium composites no animation on an SVG
+  //: element, the outer `<svg>` included, so each restyled the figure every
+  //: frame. The box (`.atl-lw-root`, the same 64 by 92 at the same place)
+  //: runs the same keyframes on the compositor; the nebula's lean and pose
+  //: turn move to it with its drift, so they compose in the order they did.
+  //: Whole class names, not a template, so the unused-CSS lint can find them.
+  const loopBoxClass = { front: "atl-lw-root-front", lower: "atl-lw-root-lower", neb: "atl-lw-root-neb", "neb-front": "atl-lw-root-neb-front" };
+  const loopBox = (name, svg) => {
+    if (!Object.hasOwn(loopBoxClass, name)) return svg;
+    const box = document.createElement("span");
+    box.className = `atl-lw-root ${loopBoxClass[name]}`;
+    box.dataset.atlasLook = look;
+    box.appendChild(svg);
+    return box;
+  };
+  const names = ["neb", "back", ...(spec.wisps ? ["wisps-back"] : []), "tail", ...(spec.tailWave ? ["tail-tip"] : []), ...(spec.lowers ? ["lower"] : []), ...(legs ? ["leg-l", "leg-r"] : []), "hair", "torso", "body", "head", "lidf-1", "lidf-2", "lids", "front", "neb-front", ...(spec.wisps ? ["wisps", "glint-a", "glint-b"] : []), "fx-1", "fx-2"];
   for (const name of names) {
     const legSide = name.startsWith("leg-") ? name.slice(4) : "";
     //: Her tail's tip half (`tailWave`) is a tail layer too, so every
@@ -3255,30 +3284,6 @@ function atlasDrawFigure(mood) {
     const pose = atlasGroup(svg, "atl-pose", ATLAS_GEO.feet);
     const rig = atlasGroup(atlasGroup(pose, "atl-mood", ATLAS_GEO.feet), "atl-rig", ATLAS_GEO.feet);
     layers[name] = { svg, pose, rig };
-    //: **A `rotate` or `translate` loop goes on a box of its own.** The
-    //: body's slow sway, the tail's and the nebula's flow, the skirt's and
-    //: the legs' limb gestures (`nameMarkBuddyLimbs`, rotate and scale; a
-    //: leg's step, kick and dangle are `transform`, which an svg root
-    //: does run on the compositor): Chromium never runs those two
-    //: properties on the compositor for an `<svg>` root, so each restyled
-    //: the page every frame (140 to 500ms of every 2.6s). On a plain HTML
-    //: box they do, so the root sits in one (`.atl-lw`).
-    //: **The lids breathe and sway with the face** (INBOX 540). The body
-    //: layer breathed on its own root and swayed on its box, and the lids
-    //: layer did neither, so a blink landed up to a unit off the eye it
-    //: covered (measured: 0.9px at 1x, the right eye's white showing past
-    //: the lid). Now the body's box holds a breathing box of its own
-    //: (`.atl-lw-breathe`, the loop moved there from the root) and both
-    //: the body and the lids roots sit in it.
-    //: **The hair, a layer of its own** (INBOX 554, 564: secondary motion
-    //: on the compositor). The mane is drawn behind the head in a root of
-    //: its own, under the body's, in a box (`.atl-lw-hair`) that sways it
-    //: about its roots a beat behind the body's sway, so the hair trails
-    //: the head; the box is inside the body's breathing box, so it breathes
-    //: and sways with the figure as well.
-    //: The tip half turns about the joint in a box of its own inside the
-    //: tail's box (`.atl-lw-tip`), so the root's sway carries it and its
-    //: own sway, a quarter behind, is the wave.
     if (name === "tail-tip" && frag.querySelector(".atl-lw-tail")) {
       const tip = document.createElement("span");
       tip.className = "atl-lw atl-lw-tip";
@@ -3288,16 +3293,13 @@ function atlasDrawFigure(mood) {
       tip.appendChild(svg);
       frag.querySelector(".atl-lw-pose-tail").appendChild(tip);
     } else if (name === "hair") {
-      hairBox = document.createElement("span");
-      hairBox.className = "atl-lw atl-lw-hair";
-      hairBox.dataset.atlasLook = look;
       //: The hair's pose for what it is doing (INBOX 575, the rig).
-      const pose = document.createElement("span");
-      pose.className = "atl-lw-pose atl-lw-pose-hair";
+      const pose = atlasDrawFigure.box("atl-lw-pose atl-lw-pose-hair", look, svg);
       pose.style.transformOrigin = "32px 15px";
-      pose.appendChild(svg);
-      hairBox.appendChild(pose);
-    } else if (name.startsWith("lid") && frag.querySelector(".atl-lw-breathe")) frag.querySelector(".atl-lw-breathe").appendChild(svg);
+      hairBox = atlasDrawFigure.box("atl-lw atl-lw-hair", look, pose);
+    } else if (name === "torso") torsoBox = atlasDrawFigure.box("atl-lw-torso", look, svg);
+    else if (name === "head" && frag.querySelector(".atl-lw-breathe")) frag.querySelector(".atl-lw-breathe").appendChild(atlasDrawFigure.box("atl-lw-head", look, svg));
+    else if (name.startsWith("lid") && frag.querySelector(".atl-lw-head")) frag.querySelector(".atl-lw-head").appendChild(svg);
     else if (ATLAS_ROOT_BOXES.includes(name)) {
       const box = document.createElement("span");
       box.className = `atl-lw atl-lw-${name}`;
@@ -3310,6 +3312,7 @@ function atlasDrawFigure(mood) {
         into.className = "atl-lw-breathe";
         box.appendChild(into);
         if (hairBox) into.appendChild(hairBox);
+        if (torsoBox) into.appendChild(torsoBox);
       }
       //: The lower body's and the tail's pose for what it is doing (INBOX
       //: 575, `atlasLowerState`): a box inside each one's loop box, turned,
@@ -3335,30 +3338,21 @@ function atlasDrawFigure(mood) {
           into = wrap;
         }
       }
-      into.appendChild(svg);
+      into.appendChild(loopBox(name, svg));
       frag.appendChild(box);
-    } else frag.appendChild(svg);
+    } else frag.appendChild(loopBox(name, svg));
   }
-  //: **The lower body moves with the torso** (INBOX 615, the owner: "the
-  //: atlas masculine main body and lower body are slightly misaligned").
-  //: The body's box swayed about the feet and breathed, and the lower
-  //: body's box did neither, so at the join, where the torso fades into it,
-  //: the two outlines slid apart by up to 3.4px at 2.2x at rest, and further
-  //: through a change of pose (atlas615-join.js). Its box now sits in the
-  //: body's breathing box, first, under the hair and the body as before, so
-  //: every sway and breath moves the two as one; what it does of its own
-  //: (its wind, its pose for the state) turns about the join itself.
   atlasLowerIntoBreath(frag);
   const id = `atl-${look}`;
   atlasMake("title", {}, layers.body.svg);
   atlasMake("ellipse", { class: "atl-aura", ...atlasAuraAt(spec) }, layers.back.pose);
   //: The rings, in boxes of their own over and under the figure (`atlasRings`).
   layers.back.svg.after(atlasRings(look, false));
-  atlasBody(layers.body.rig, id, true, look, { neb: layers.neb.rig, back: layers.back.rig, tail: layers.tail.rig, tailTip: layers["tail-tip"]?.rig, lower: layers.lower?.rig, wisps: layers.wisps?.rig, wispsBack: layers["wisps-back"]?.rig, glints: spec.wisps ? [layers["glint-a"].rig, layers["glint-b"].rig] : null, legs: legs ? { l: layers["leg-l"].rig, r: layers["leg-r"].rig } : null, front: layers.front.rig });
+  atlasBody(layers.body.rig, id, true, look, { neb: layers.neb.rig, back: layers.back.rig, torso: layers.torso.rig, tail: layers.tail.rig, tailTip: layers["tail-tip"]?.rig, lower: layers.lower?.rig, wisps: layers.wisps?.rig, wispsBack: layers["wisps-back"]?.rig, glints: spec.wisps ? [layers["glint-a"].rig, layers["glint-b"].rig] : null, legs: legs ? { l: layers["leg-l"].rig, r: layers["leg-r"].rig } : null, front: layers.front.rig });
   //: `atl-head-lag` (the rig, INBOX 564): the head's lag behind a change of
   //: pose, a turn of its own inside every rule that turns the head.
   const headChain = (rig) => atlasGroup(atlasGroup(atlasGroup(rig, "nm-buddy-head", ATLAS_GEO.neck), "atl-head-lag", ATLAS_GEO.neck), "name-mark atl-face");
-  const host = headChain(layers.body.rig);
+  const host = headChain(layers.head.rig);
   //: The hair layer turns as the head does: the same chain of groups, so
   //: every rule that turns, tilts or nods the head moves its hair.
   const hairAt = atlasGroup(atlasGroup(headChain(layers.hair.rig), "atl-head", ATLAS_GEO.neck), "atl-sway", ATLAS_GEO.neck);
@@ -3368,7 +3362,7 @@ function atlasDrawFigure(mood) {
   //: the way down (`atlasBlink`).
   atlasLids(layers["lidf-1"].rig, look, 0.38);
   atlasLids(layers["lidf-2"].rig, look, 0.72);
-  layers.front.svg.after(atlasRings(look, true));
+  layers.front.svg.parentElement.after(atlasRings(look, true));
   atlasBand(layers["neb-front"].rig, id, "front", look);
   //: The head drew its extras in the body layer; the two that rise (the
   //: Zs, the hearts) move to their roots, each pair under the wrappers the
@@ -3379,6 +3373,17 @@ function atlasDrawFigure(mood) {
   frag.appendChild(atlasOrbits());
   return frag;
 }
+//: A layer's HTML box holding `child`. The torso's (`atl-lw-torso`) and the head's (`atl-lw-head`, with the lids in it) are
+//: boxes of their own inside the breath box (L-ui-modernisation-201), so the chest's swell (`atlasBreathFrame`) and the
+//: micro habits' tilt and hum (atlas-micro.js) are a `transform` on an HTML box the compositor runs, not a change on an
+//: SVG group the main thread lays out and repaints every frame (about 80 ms/s while a tilt ran).
+atlasDrawFigure.box = (className, look, child) => {
+  const box = document.createElement("span");
+  box.className = className;
+  box.dataset.atlasLook = look;
+  box.appendChild(child);
+  return box;
+};
 
 //: **The planets go round their rings** (round 7, INBOX 430, the owner:
 //: "the bodies on them slowly orbit, cheaply"). A planet drawn in a layer's
@@ -3595,8 +3600,13 @@ function atlasDraw(size = 20, mood = atlasMoodNow, level = atlasLevelFor(size)) 
   const rig = atlasGroup(moodLoop, "atl-rig", anchor);
   if (spec.body) {
     ATLAS_GEO.rings.forEach((ring, k) => atlasRing(rig, id, ring, k, false));
-    atlasBody(rig, id, figure, look);
   }
+  //: **The mane under the body** (L461): drawn with the head, after the
+  //: body, its locks covered her right arm held out at the full size. It
+  //: takes the layered figure's order, its own `atl-head` and `atl-sway`
+  //: chain under the body, so every rule that turns the head turns it too.
+  const hairAt = spec.body && !figure ? atlasGroup(atlasGroup(rig, "atl-head", ATLAS_GEO.neck), "atl-sway", ATLAS_GEO.neck) : null;
+  if (spec.body) atlasBody(rig, id, figure, look);
   //: The companion turns the head where it sits on the body
   //: (`.nm-buddy-head`) and looks for its face (`.name-mark`, with
   //: `.nm-eyes` and `.nm-blinks` in it).
@@ -3605,7 +3615,7 @@ function atlasDraw(size = 20, mood = atlasMoodNow, level = atlasLevelFor(size)) 
     host = atlasGroup(rig, "nm-buddy-head", ATLAS_GEO.neck);
     host = atlasGroup(host, "name-mark atl-face");
   }
-  atlasHead(host, id, level, look);
+  atlasHead(host, id, level, look, hairAt);
   if (spec.body) {
     ATLAS_GEO.rings.forEach((ring, k) => atlasRing(rig, id, ring, k, true));
     atlasBand(rig, id, "front", look);
@@ -3650,7 +3660,7 @@ function atlasTailWake(box) {
 //: the rig's next wake (a class change on the companion, the away class coming
 //: off: `atlasRigWake`) looks again, and while it fades looks every three frames.
 //: The boot sheet keeps every animation name off the box until `go` adds
-//: `atl-lit` (08-consistency.css).
+//: `atl-lit` (07-whiteboard-misc.css).
 function atlasWhenShown(box, go) {
   if (box.classList.contains("atl-lit")) return;
   const buddy = box.closest("#nm-buddy");
@@ -3745,7 +3755,7 @@ function atlasApply(svg, mood) {
   //: Written only on a change: a same-value write still restyles ancestors' :has() (INBOX 1726).
   if (svg.dataset.atlasMood !== next) svg.dataset.atlasMood = next;
   //: The layered figure's box carries the mood too: a mood's body move
-  //: (08-consistency.css, `.atl-figure-box[data-atlas-mood]`) runs on the
+  //: (characters-lazy.css, `.atl-figure-box[data-atlas-mood]`) runs on the
   //: box, one element on the compositor moving every layer together, not
   //: on the `.atl-mood` group inside each layer's svg.
   const box = svg.classList.contains("atl-layer") ? svg.closest(".atl-figure-box") : null;
@@ -4083,6 +4093,12 @@ function atlasPlay(name, ms = 900) {
   const cls = `atl-play-${name}`;
   for (const svg of marks) svg.classList.remove(cls);
   if (!marks.length || document.hidden) return;
+  //: Not while the page scrolls under the companion (`atlasRigFrame.held`, atlas-motion.js): a nod on the SVG head re-laid
+  //: out its skin, edge and hair paths on every scroll frame; it plays once the hold has ended.
+  if (globalThis.atlasRigFrame?.held && marks.some((svg) => svg.closest("#nm-buddy"))) {
+    setTimeout(() => atlasPlay(name, ms), 250);
+    return;
+  }
   const turns = (atlasPlay.turns ||= {});
   const turn = (turns[name] = (turns[name] || 0) + 1);
   afterFrames(() => {

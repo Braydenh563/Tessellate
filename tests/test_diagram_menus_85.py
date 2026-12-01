@@ -8,6 +8,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._css_paths import FORMER_08, sheets
+
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 CSS = ROOT / "frontend" / "css"
@@ -26,9 +28,9 @@ def _rule(css: str, selector: str) -> str:
 def test_a_menu_at_a_point_opens_four_pixels_from_it_not_fourteen():
     """The anchor sat on a text baseline in the host (9.7px under the point) and its padding made it 8px wide."""
     css = (CSS / "02-chat-graph.css").read_text(encoding="utf-8")
-    wrap = _rule(css, ".pointer-menu-host .menu-wrap")
+    wrap = _rule(css, ".pointer-menu-host > .menu-wrap")
     assert "display: block" in wrap and "line-height: 0" in wrap
-    anchor = _rule(css, ".pointer-menu-host .menu-wrap > .pointer-menu-anchor")
+    anchor = _rule(css, ".pointer-menu-host > .menu-wrap > .pointer-menu-anchor.pointer-menu-anchor")
     assert "display: block" in anchor and "width: 1px" in anchor and "padding: 0" in anchor
 
 
@@ -40,7 +42,7 @@ def test_the_shape_and_suggest_menus_hang_from_the_openers_right_edge():
 
 
 def test_a_menu_row_is_not_squeezed_below_its_neighbours_when_the_menu_is_capped():
-    css = (CSS / "08-consistency.css").read_text(encoding="utf-8")
+    css = sheets(*FORMER_08)  # 08-consistency.css was dissolved (UI plan 13b)
     assert "flex-shrink: 0" in _rule(css, ".action-menu > .menu-item,\n.action-menu > .menu-group > .menu-item")
 
 

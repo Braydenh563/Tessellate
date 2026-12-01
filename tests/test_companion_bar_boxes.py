@@ -1,4 +1,6 @@
-"""The companion's kept control boxes go stale when a window bar's control
+"""Source text: the frontend has no JS test runner here; a browser sweep shows the behaviour, and this pins the code path that gives it.
+
+The companion's kept control boxes go stale when a window bar's control
 changes size (L-general-44).
 
 perchall failed 3 of 6 runs with the companion on the status bar at
@@ -23,6 +25,7 @@ AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf
 
 
 def test_the_bars_the_boxes_read_are_the_bars_watched_for_a_size_change() -> None:
+    """Source text: a ResizeObserver only reports in a browser with layout; this pins that the watched bars are the ones the boxes read."""
     read = re.search(r"function nameMarkBuddyControlBoxes\(tab\) \{.*?\n  \}", AV, re.S).group(0)
     bars = re.search(r"for \(const id of \[`tab-\$\{tab\}`, ([^\]]+)\]\)", read).group(1)
     bar_ids = re.findall(r'"([a-z-]+)"', bars)

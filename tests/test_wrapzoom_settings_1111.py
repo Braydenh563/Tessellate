@@ -105,4 +105,5 @@ def test_a_stacked_settings_select_lists_at_its_options_width():
     size = menus.split("function sizeEscapedSelect", 1)[1].split("\n}\n", 1)[0]
     assert "sizeEscapedSelect(menu, opener, anchor, margin)" in place
     assert 'getComputedStyle(row).flexDirection === "column"' in size, "a stacked row drops the floor"
-    assert "anchor.left" in place, "the list starts under the field"
+    # The start edge is `menuLeftFor` (the opener's `data-menu-align`), not an inline `anchor.left`.
+    assert "menuLeftFor(opener, anchor, box)" in place, "the list starts under the field"

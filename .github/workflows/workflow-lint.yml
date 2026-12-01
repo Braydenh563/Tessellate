@@ -6,9 +6,9 @@ name: Workflow lint
 on:
   push:
     branches: [main]
-    paths: [".github/workflows/**", "docker/**"]
+    paths: [".github/workflows/**", "docker/**", ".dockerignore"]
   pull_request:
-    paths: [".github/workflows/**", "docker/**"]
+    paths: [".github/workflows/**", "docker/**", ".dockerignore"]
   workflow_dispatch:
 
 permissions:

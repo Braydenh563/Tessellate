@@ -1,6 +1,8 @@
 """Pins for the 2026-11-30 polish rows (L-world-class-876, 877, 879; L-general-90, L-world-class-875): each is a measured layout fact kept in CSS or markup."""
 from pathlib import Path
 
+from tests._css_paths import FORMER_08, sheets
+
 ROOT = Path(__file__).resolve().parents[1]
 CSS = ROOT / "frontend" / "css"
 
@@ -22,7 +24,7 @@ def test_the_question_mark_centres_on_the_labels_last_line() -> None:
 
 
 def test_the_settings_nav_keeps_a_step_more_than_the_ring_under_its_last_button() -> None:
-    css = _css("08-consistency.css")
+    css = sheets(*FORMER_08)  # 08-consistency.css was dissolved (UI plan 13b)
     rule = css[css.index(".modal-nav {\n  padding-block") :][:120]
     assert "var(--ring-room) var(--space-2)" in rule, "scroll end rounds down: a ring-sized pad left the focus ring 0.3 to 0.6px short"
 

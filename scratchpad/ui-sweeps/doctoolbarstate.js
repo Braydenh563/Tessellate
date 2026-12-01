@@ -98,6 +98,10 @@ const STOPS = [
     `${shown.stateful} of ${shown.total}`
   );
 
+  const gone = await page.evaluate(() =>
+    ["h1", "h2", "h3", "quote"].filter((m) => document.querySelector(`#doc-toolbar button[data-md="${m}"]`)));
+  ok("the strip has no heading or quote button (Turn into owns those)", gone.length === 0, JSON.stringify(gone));
+
   for (const stop of STOPS) {
     const seen = await page.evaluate((s) => {
       const text = docText();

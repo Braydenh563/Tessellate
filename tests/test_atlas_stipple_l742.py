@@ -1,4 +1,6 @@
-"""L742: the lower body's stipple of stars, both looks (the owner 2026-11-12: "the lower body gets texture").
+"""Source text: the stipple is an SVG path drawn by the companion code and measured in a running page, so the test pins the drawing source for both looks.
+
+L742: the lower body's stipple of stars, both looks (the owner 2026-11-12: "the lower body gets texture").
 
 Measured 2026-11-21 in the running companion (`stippleprobe.js`, port 8803): one stipple path inside `.atl-lw-lower` per
 look, feminine 45 by 55 px over her dress, masculine 25 by 56 px over his trail, at opacity 0.5, each pointing at its

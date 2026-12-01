@@ -2509,19 +2509,16 @@ onSurface("timeline", () => {
       if (box.scrollTop + box.clientHeight > box.scrollHeight - 600) timelineLoadMore();
     });
   }, { passive: true });
-  //: The popover is wired once and its trigger is static markup. The grid is built from the shared
-  //: opener's `_beforeOpen` hook so it is placed at its real size, and the focus follows from
-  //: `_afterOpen`: the document's one capture listener stops the press before any listener on the
-  //: button runs, so a click listener here drew an empty popover.
+  //: The popover is wired once and its trigger is static markup. The grid is
+  //: built by the shell's `_beforeOpen`, so it is placed at its real size; a
+  //: listener on the button never ran, because the shared capture listener in
+  //: menus.js stops the press first (the owner 2026-11-22: an empty month).
   (() => {
     const button = $("timeline-month-btn");
     const pop = $("timeline-month-pop");
     if (!button || !pop) return;
     wireHelpPopover(button, pop);
-    pop._beforeOpen = () => {
-      const end = timelineStripEnd || timelineBucketKey(new Date(), "day");
-      renderTimelineMonthPop(timelineMonthStart(end), null);
-    };
+    pop._beforeOpen = () => renderTimelineMonthPop(timelineMonthStart(timelineStripEnd || timelineBucketKey(new Date(), "day")), null);
     pop._afterOpen = () => pop.querySelector('.timeline-monthday[tabindex="0"]')?.focus({ preventScroll: true });
     pop.addEventListener("keydown", timelineMonthKeys);
     $("timeline-month-prev").addEventListener("click", () => renderTimelineMonthPop(timelineMonthShift(timelineMonth.shown, -1), null));
