@@ -1,4 +1,6 @@
-"""L-mindmap-17: a branch drag moves one layer, and its move handler reads no layout after it writes.
+"""Source text: the frontend has no JS test runner here; a browser sweep shows the behaviour, and this pins the code path that gives it.
+
+L-mindmap-17: a branch drag moves one layer, and its move handler reads no layout after it writes.
 
 `scratchpad/ui-sweeps/mapperf.js` measured the map's drag over its CPU budget at every size (median
 33/92/247ms a step at 50/200/500 topics against 17), and a profile of a 200-topic branch drag put the

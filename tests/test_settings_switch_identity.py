@@ -1,4 +1,6 @@
-"""A settings switch is pressed as itself, not as the n-th checkbox (L-general-74).
+"""Source text: the frontend has no JS test runner here; a browser sweep shows the behaviour, and this pins the code path that gives it.
+
+A settings switch is pressed as itself, not as the n-th checkbox (L-general-74).
 
 The settings sweep listed the switches, then pressed an id-less one by its
 index among every checkbox in the modal. A checkbox drawn above it between

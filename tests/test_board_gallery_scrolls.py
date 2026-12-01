@@ -1,4 +1,6 @@
-"""The board gallery sits inside `#library-view-whiteboard`, which clips (`overflow: clip`, INBOX 421 a: a canvas
+"""Source text: a size, clip or fade is measured only in a running browser (the sweeps); this pins the CSS rule that gives it.
+
+The board gallery sits inside `#library-view-whiteboard`, which clips (`overflow: clip`, INBOX 421 a: a canvas
 never scrolls). Without a scroller of its own a gallery taller than the window was unreachable: at 390x844 with
 about forty boards, `#library-view-whiteboard` was 712px tall over 6809px of cards, and a board past the fold could
 not be scrolled to or opened (deepflows mindmap and whiteboard @390, 2026-11-22). After: the landing scrolls,

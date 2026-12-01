@@ -1,4 +1,6 @@
-"""L-general-46: a re-sync dropped the end of the act in flight.
+"""Source text: the frontend has no JS test runner here; a browser sweep shows the behaviour, and this pins the code path that gives it.
+
+L-general-46: a re-sync dropped the end of the act in flight.
 
 `companionperf.js` failed on fresh data dirs: Atlas +564 ms/s of main thread idle over the page with it off (63
 style recalcs and 63 layouts a second). Traced (a timer log on a fresh boot): `atlasOn` starts the greeting wave

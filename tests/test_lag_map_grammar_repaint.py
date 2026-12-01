@@ -1,4 +1,6 @@
-"""L-mindmap-19: the map's grammar repaint looks each drawn topic up once, not by a scan per topic.
+"""Source text: the frontend has no JS test runner here; a browser sweep shows the behaviour, and this pins the code path that gives it.
+
+L-mindmap-19: the map's grammar repaint looks each drawn topic up once, not by a scan per topic.
 
 A CDP sampling profile of a 500-topic board put 20 to 43ms of self time in each `wbGrammarRepaint`
 pass after the board opened: it ran a `find` over `wbState.objects` for every `.wb-map-node`, so

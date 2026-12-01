@@ -1,4 +1,6 @@
-"""The companion's kept control boxes go stale when a window bar's control
+"""Source text: the frontend has no JS test runner here; a browser sweep shows the behaviour, and this pins the code path that gives it.
+
+The companion's kept control boxes go stale when a window bar's control
 changes size (L-general-44).
 
 perchall failed 3 of 6 runs with the companion on the status bar at

@@ -1,4 +1,6 @@
-"""The reader's phone page must win over the card's desktop size.
+"""Source text: a size, clip or fade is measured only in a running browser (the sweeps); this pins the CSS rule that gives it.
+
+The reader's phone page must win over the card's desktop size.
 
 `.ocr-card` (width 96vw, height 92vh) moved into library-lazy.css, which loads
 after 10-responsive.css, so at equal specificity it beat `.sheet-card-page` and

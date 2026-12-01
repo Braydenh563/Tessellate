@@ -1,4 +1,6 @@
-"""L-general-13: a note row says where the note came from, when that is known.
+"""Source text: the frontend has no JS test runner here; a browser sweep shows the behaviour, and this pins the code path that gives it.
+
+L-general-13: a note row says where the note came from, when that is known.
 
 The server names it (`source_kind`, `source_label`: tests/test_note_provenance.py);
 the card draws one chip from those, with an icon per kind, and a clipped page's

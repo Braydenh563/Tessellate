@@ -1,4 +1,6 @@
-"""A phone's action sheet is not closed by a scroll that was already on its way.
+"""Source text: the frontend has no JS test runner here; a browser sweep shows the behaviour, and this pins the code path that gives it.
+
+A phone's action sheet is not closed by a scroll that was already on its way.
 
 `closeActionMenusOnScroll` ignores a scroll within 200ms of `window._menuOpenedAt`,
 which only `openActionMenu` stamped. `openKebabSheet` (every kebab below 600px,

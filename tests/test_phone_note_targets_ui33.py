@@ -1,4 +1,6 @@
-"""A finger reaches every control on a note card (L-ui-modernisation-33).
+"""Source text: a size, clip or fade is measured only in a running browser (the sweeps); this pins the CSS rule that gives it.
+
+A finger reaches every control on a note card (L-ui-modernisation-33).
 
 The trust read measured three at 390x844 under 44px. Measured again with
 `elementFromPoint` (the overhang counts): More actions already took 44 through

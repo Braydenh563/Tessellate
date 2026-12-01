@@ -1,4 +1,6 @@
-"""The OCR workspace's text column keeps room for what was read (L806, the owner 2026-11-12):
+"""Source text: a size, clip or fade is measured only in a running browser (the sweeps); this pins the CSS rule that gives it.
+
+The OCR workspace's text column keeps room for what was read (L806, the owner 2026-11-12):
 "its bottom scroll section is crushed very short by the sections above it (caption, description,
 model read)". Measured with scratchpad/ui-sweeps/ocrpanelfit.js (a long caption, 28 sections and a
 Tesseract reading beside them): the section list was 0px tall at 1366x768 and 1280x720, 30px at

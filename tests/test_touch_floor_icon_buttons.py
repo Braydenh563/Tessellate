@@ -1,4 +1,6 @@
-"""The icon-only buttons that stood under 44px at 1024x768 touch (iconfloor.js: 51 of 188).
+"""Source text: a size, clip or fade is measured only in a running browser (the sweeps); this pins the CSS rule that gives it.
+
+The icon-only buttons that stood under 44px at 1024x768 touch (iconfloor.js: 51 of 188).
 
 Each takes the floor through `--target-min` (28px for a mouse, 44px under a coarse pointer or below
 820), written as `max(<its own size>, var(--target-min))` so the desktop size is untouched:

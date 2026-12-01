@@ -1,4 +1,6 @@
-"""Documents, Notes and Library keep their rows, rings and labels apart at every
+"""Source text: a size, clip or fade is measured only in a running browser (the sweeps); this pins the CSS rule that gives it.
+
+Documents, Notes and Library keep their rows, rings and labels apart at every
 zoom and resolution (L-world-class-871; the owner, 2026-11-11: "make sure the
 wrapping and ui issues arent an issue anywhere else from zoom or resolution").
 

@@ -1,4 +1,6 @@
-"""The capture card's colour row leaves room for a swatch's focus ring (clip685.js, notes/Your notes).
+"""Source text: a size, clip or fade is measured only in a running browser (the sweeps); this pins the CSS rule that gives it.
+
+The capture card's colour row leaves room for a swatch's focus ring (clip685.js, notes/Your notes).
 
 A swatch's ring is not the base 2px ring: `.swatch-option:focus-visible` draws a 2px outline at
 `calc(var(--space-1) + 4px)` so it clears the 4px halo of the chosen dot, which reaches 10px from the dot at

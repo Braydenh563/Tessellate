@@ -1,4 +1,6 @@
-"""The phone's sidebar openers are mounted into docks that live in lazy surfaces.
+"""Source text: the frontend has no JS test runner here; a browser sweep shows the behaviour, and this pins the code path that gives it.
+
+The phone's sidebar openers are mounted into docks that live in lazy surfaces.
 
 `mountPhoneSidebarOpeners` looks each dock up when it runs. Notes, Chat,
 Documents and the Library are built on first use (`surfaceBuild`), so a mount

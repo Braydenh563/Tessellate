@@ -1,4 +1,6 @@
-"""WORLD_CLASS_PLAN 27.1, the Spaces row and the Notes row's templates
+"""Source text: part of this reads frontend or config text, which only acts in a browser or on a runner; the reason is per test.
+
+WORLD_CLASS_PLAN 27.1, the Spaces row and the Notes row's templates
 (L-world-class-22): moving a note between spaces with its links kept, a
 space's own export, a space's own dashboard line, and template variables.
 

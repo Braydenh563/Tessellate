@@ -1,4 +1,6 @@
-"""Toasts are not drawn over the lock screen (forgotpw.js, 2026-11-29).
+"""Source text: the frontend has no JS test runner here; a browser sweep shows the behaviour, and this pins the code path that gives it.
+
+Toasts are not drawn over the lock screen (forgotpw.js, 2026-11-29).
 
 `#toast-box` sits above every dialog and the lock overlay sits at 50, so the
 search-by-meaning offer covered the forgot-password card at 390 and took its

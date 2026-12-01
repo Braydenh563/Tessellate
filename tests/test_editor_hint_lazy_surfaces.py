@@ -1,4 +1,6 @@
-"""The "/ opens something" placeholder reaches the lazily built editing boxes.
+"""Source text: the frontend has no JS test runner here; a browser sweep shows the behaviour, and this pins the code path that gives it.
+
+The "/ opens something" placeholder reaches the lazily built editing boxes.
 
 `editorHintAllPlaceholders` ran once at DOM ready, before the chat and
 documents surfaces exist (`surfaceBuild`, settings-body.js), so `#chat-input`

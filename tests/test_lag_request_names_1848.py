@@ -1,4 +1,6 @@
-"""INBOX 1848 c: the lag report named `/insights/day` at 6.6 s, read as the
+"""Source text: the frontend has no JS test runner here; a browser sweep shows the behaviour, and this pins the code path that gives it.
+
+INBOX 1848 c: the lag report named `/insights/day` at 6.6 s, read as the
 dashboard waiting on the model, but the page paints the engine's lines from a
 plain `/insights/day` first and only then asks `?refine=1` (dash-day.js). The
 report keeps the query's parameter names (never their values, which can be
