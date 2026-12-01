@@ -7816,6 +7816,9 @@ input.doc-title-input::placeholder {
 .doc-layout > :not(.sidebar-panel) {
     grid-column: 1;
   }
+}
+/* Edit | Read and its chevron are one group at every width: carried inside the 820 query
+   above, the group was a block over 820 and the chevron took a line under Edit (2026-12-01). */
 .doc-view-cluster {
   display: inline-flex;
   align-items: center;
@@ -7823,7 +7826,6 @@ input.doc-title-input::placeholder {
 }
 .doc-view-menu > .doc-dock-menu-list {
   min-width: 10rem;
-}
 }
 .doc-prop-row:hover > .doc-prop-btn,
 .doc-prop-row:focus-within > .doc-prop-btn {
