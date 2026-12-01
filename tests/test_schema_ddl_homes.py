@@ -6,7 +6,7 @@ The owner kept both schema systems on 2026-11-12 (L794, ARCHITECTURE section 8,
 that own a path, so a route, a repository or a feature module cannot grow a
 third one.
 
-Reads source text because: Where DDL is written is a property of the source.
+Reads source text because the rule is about which files write table DDL, so the source is the thing under test.
 """
 
 from __future__ import annotations

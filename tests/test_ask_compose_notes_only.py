@@ -7,7 +7,7 @@ The switch's state must still be right when Notes is shown, so the same bundle
 is asked for by the first status poll that finds Notes open, and by the press
 that opens the tab.
 
-Reads source text because: The switch is wired in script text that runs in a browser, so it is read here: no Python test drives that boot.
+Reads source text because the bundle's lazy loading is decided by what the boot script text names and when, which no unit under Python can run.
 """
 
 from __future__ import annotations
