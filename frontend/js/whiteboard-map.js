@@ -2096,6 +2096,11 @@ const wbMapDragLayer = {
       if (entry.mapEdges) entry.mapEdges = sort(entry.mapEdges, false);
       if (entry.linked) entry.linked = sort(entry.linked, false);
     }
+    //: A line the capture made rigid (both topics moving) is an inside line:
+    //: the layer carries it. Rewritten per move as well, its `d` was 25 to
+    //: 29ms of every step of a 500-topic branch (mapperf drag median 12 to 72ms).
+    for (const rigid of origin.rigidEdges || []) if (inside(rigid.edge)) innerEdges.set(rigid.edge.el, rigid.edge);
+    origin.rigidEdges = (origin.rigidEdges || []).filter((rigid) => !inside(rigid.edge));
     const innerWraps = new Set([...innerEdges.values()].map((edge) => edge.el.parentNode).filter(Boolean));
     const wraps = stay ? [...edgeGroup.children].filter((wrap) => !innerWraps.has(wrap)) : [...innerWraps];
     for (const wrap of wraps) edges.appendChild(wrap);

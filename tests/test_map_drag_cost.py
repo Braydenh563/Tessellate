@@ -323,3 +323,28 @@ def test_a_tidy_entry_without_a_link_list_does_not_stop_the_bulk_move() -> None:
     """
     assert "linked" not in _code("wbMapTidyOrigin")
     assert re.search(r"if \(moved\?\.length\) wbUpdateLinkedSketches\(", _code("wbApplyBulkMove"))
+
+
+def test_a_branch_layer_carries_the_lines_the_capture_made_rigid() -> None:
+    """A rigid tree line (both topics moving) inside a lifted branch rides the drag layer's one translate.
+
+    Two fixes met in a merge: the capture's rigid lines (`d` rewritten per move) and the drag layer
+    (inside lines carried by a translate). Left to the capture, every inside line of a 500-topic branch was
+    rewritten every step: mapperf's drag median went from 12 to 72ms, back to 10ms with the layer carrying them.
+    """
+    layer = frontend_text("whiteboard-map.js")
+    opened = layer[layer.index("const wbMapDragLayer = {") :]
+    opened = opened[: opened.index("\n  move(layer, dx, dy) {")]
+    assert re.search(r"for \(const rigid of origin\.rigidEdges \|\| \[\]\) if \(inside\(rigid\.edge\)\) innerEdges\.set\(rigid\.edge\.el, rigid\.edge\);", opened), "the layer leaves the rigid lines to be rewritten per move"
+    assert "origin.rigidEdges = (origin.rigidEdges || []).filter((rigid) => !inside(rigid.edge));" in opened
+    assert opened.index("innerEdges.set(rigid.edge.el") < opened.index("const innerWraps"), "the rigid lines join after the wraps are moved"
+
+
+def test_a_rigid_line_is_compiled_on_its_first_move_not_at_the_pick_up() -> None:
+    """The capture only tests a rigid line's text; the translator runs on its first move, so a layer that takes it pays nothing."""
+    stacking = frontend_text("whiteboard-stacking.js")
+    capture = stacking[stacking.index("function wbCaptureBulkMoveOrigin(") : stacking.index("function wbCompileRigidEdge(")]
+    assert "wbTransformPathD.translator(el.getAttribute" not in capture, "the pick-up compiles every rigid line"
+    assert "pointsOnly.test(el.getAttribute(\"d\")" in capture
+    apply = stacking[stacking.index("function wbApplyBulkMove(") :]
+    assert "wbCompileRigidEdge(rigid)" in apply

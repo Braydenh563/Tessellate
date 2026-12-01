@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Lag (mapperf red after the #224 base merge): a dragged map branch's drag layer carries the tree lines the move capture made rigid, and those lines compile on their first move, not at the pick-up; every inside line of a 500-topic branch had been rewritten each step (drag median 72 to 10ms, pick-up 198 to 238ms to 89 to 123ms, local)
 - Lag (L-ui-modernisation-265): a panel made movable reads its place and padding before it adds its buttons and grip (Settings' first open: panelAdopt 32 to 36ms, 20 to 28 forced, to 9 to 13ms at 4x CPU).
 - Lag (L-ui-modernisation-264): opening Settings no longer measures your face inside the open (settings-controls.js onload 83 to 128ms, 42 to 64 forced, to 12 to 29ms, 0 forced, at 4x CPU); the face draws in the task after a drawn frame. A slow input's log line gives its wait, run and paint times.
 - Lag (owner log 2026-11-30): a companion drop reads its perch panel's scroll area and band (sticky bars included) before its writes, so the release forces one restyle, not four, and no layout (median 353 to 203ms at 4x CPU); a later rig look waits for a drawn frame rather than a bare timer.
