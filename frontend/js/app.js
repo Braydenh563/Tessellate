@@ -1444,7 +1444,7 @@ const LAZY_MODULES = {
   goalsView: ["/css/goals-lazy.css", "/js/goals-view.js"],
   settingsData: ["/js/settings-data.js"],
   //: settings-pane-tools.js is in settingsControls too: the palette's settings rows (settings-find.js) read `settingsSectionText` without the Settings window.
-  settingsUi: ["/js/meaning.js", "/js/settings-pane-tools.js", "/js/settings-find.js", "/js/settings-models.js"],
+  settingsUi: ["/js/settings-pane-tools.js", "/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],
   tagSuggest: ["/js/tag-suggest.js"],
   //: The NDJSON stream reader (L170), for streamed answers only.
   ndjson: ["/js/ndjson-read.js"],
