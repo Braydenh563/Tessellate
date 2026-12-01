@@ -2,9 +2,9 @@
 
 Generated 2026-12-01 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9345, frontend ids 2899, CSS sections 532, backend routes 786, backend modules 12714, test files 3454, tests 25955, plan headings 697, app scripts 42, boot scripts 58, script files 510.
+Counts: frontend functions 9343, frontend ids 2899, CSS sections 532, backend routes 786, backend modules 12714, test files 3454, tests 25955, plan headings 697, app scripts 42, boot scripts 58, script files 510.
 
-## Frontend functions (9345)
+## Frontend functions (9343)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -156,7 +156,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `noteIsMeeting` | frontend/js/note-cards.js:344 |
 | `showNoteInGraph` | frontend/js/note-cards.js:487 |
 
-### frontend/js/menus.js (30)
+### frontend/js/menus.js (29)
 
 | Name | File:line |
 |---|---|
@@ -183,7 +183,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openActionMenu` | frontend/js/menus.js:532 |
 | `placeEscapedMenu` | frontend/js/menus.js:699 |
 | `placeHelpPopover` | frontend/js/menus.js:188 |
-| `placeMenuFlyout` | frontend/js/menus.js:1405 |
 | `restoreEscapedMenu` | frontend/js/menus.js:818 |
 | `restoreEscapedMenuAfterExit` | frontend/js/menus.js:799 |
 | `wireEscapedActionMenu` | frontend/js/menus.js:929 |
@@ -1389,18 +1388,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `askAboutSelection` | frontend/js/editor-selection-bar.js:461 |
-| `editorChoiceDialog` | frontend/js/editor-selection-bar.js:485 |
-| `editorCloseOrphans` | frontend/js/editor-selection-bar.js:375 |
-| `editorSurfaceGone` | frontend/js/editor-selection-bar.js:371 |
+| `askAboutSelection` | frontend/js/editor-selection-bar.js:463 |
+| `editorChoiceDialog` | frontend/js/editor-selection-bar.js:487 |
+| `editorCloseOrphans` | frontend/js/editor-selection-bar.js:377 |
+| `editorSurfaceGone` | frontend/js/editor-selection-bar.js:373 |
 | `isEditorSurface` | frontend/js/editor-selection-bar.js:334 |
 | `selectionBarElement` | frontend/js/editor-selection-bar.js:159 |
 | `selectionBarHide` | frontend/js/editor-selection-bar.js:240 |
 | `selectionBarShow` | frontend/js/editor-selection-bar.js:245 |
 | `selectionBarSync` | frontend/js/editor-selection-bar.js:338 |
-| `selectionContextFrom` | frontend/js/editor-selection-bar.js:409 |
-| `selectionContextSource` | frontend/js/editor-selection-bar.js:442 |
-| `selectionOffsets` | frontend/js/editor-selection-bar.js:419 |
+| `selectionContextFrom` | frontend/js/editor-selection-bar.js:411 |
+| `selectionContextSource` | frontend/js/editor-selection-bar.js:444 |
+| `selectionOffsets` | frontend/js/editor-selection-bar.js:421 |
 
 ### frontend/js/editor-inline-ai.js (12)
 
@@ -7088,7 +7087,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderSkillsDashboard` | frontend/js/library-skills-docs.js:108 |
 | `seedLibraryDocsAll` | frontend/js/library-skills-docs.js:601 |
 
-### frontend/js/library.js (13)
+### frontend/js/library.js (12)
 
 | Name | File:line |
 |---|---|
@@ -7099,7 +7098,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `libraryMediaBinItem` | frontend/js/library.js:19 |
 | `libraryMediaRepaint` | frontend/js/library.js:24 |
 | `libraryMediaSort` | frontend/js/library.js:198 |
-| `liftOpenedReading` | frontend/js/library.js:310 |
 | `mediaRowDeleteEndpoint` | frontend/js/library.js:12 |
 | `mediaRowKey` | frontend/js/library.js:5 |
 | `renderLibraryImageOrigins` | frontend/js/library.js:259 |

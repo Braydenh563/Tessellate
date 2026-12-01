@@ -307,12 +307,12 @@ function renderLibraryImageOrigins() {
 
 //: Opening a reading grows its row; one near the foot of the view would leave the row below off screen,
 //: so it is brought up to the top when it would not fit (uitrio 289).
-function liftOpenedReading(details) {
+filterLibraryImagesGallery.liftOpened = (details) => {
   //: No frame wait: the toggle event fires after the row has grown, and a rect read lays it out.
   const tile = details.closest(".library-image-tile");
   const r = tile && tile.getBoundingClientRect();
   if (r && (r.bottom > innerHeight - 80 || r.top < 0)) tile.scrollIntoView({ block: "start" });
-}
+};
 
 function filterLibraryImagesGallery() {
   const grid = $("library-images-grid");
@@ -1527,7 +1527,7 @@ function filterLibraryImagesGallery() {
     visionField.addEventListener("toggle", () => {
       if (visionField.open) {
         openRowReadings.add(mediaRowKey(image));
-        liftOpenedReading(visionField);
+        filterLibraryImagesGallery.liftOpened(visionField);
       } else openRowReadings.delete(mediaRowKey(image));
     });
     const readingSummary = document.createElement("summary");

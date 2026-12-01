@@ -238,7 +238,7 @@
     const a = wbMapEdgeAnchors(parent, child, layout);
     const w = wbMapEdgeWaypoint(a, child);
     const style = wbMapEdgeStyle(child);
-    if (style === "elbow") return wbMapElbowHandle(a, w);
+    if (style === "elbow") return wbMapElbow.handle(a, w);
     //: A pinned curve need not pass through the anchors' midpoint (a quarter
     //: turn bows away from it), so its handle is the curve's own middle.
     if (a.pinned && style !== "straight") {
@@ -293,7 +293,7 @@
         ? `M${a.x1} ${a.y1} L${w.x} ${w.y} L${a.x2} ${a.y2}`
         : `M${a.x1} ${a.y1} L${a.x2} ${a.y2}`;
     }
-    if (style === "elbow") return wbMapElbowD(wbMapElbowPoints(a, w));
+    if (style === "elbow") return wbMapElbow.d(wbMapElbow.points(a, w));
     const c = wbMapEdgeCubic(a, child);
     return `M${c.p0.x} ${c.p0.y} C${c.c0.x} ${c.c0.y} ${c.c1.x} ${c.c1.y} ${c.p1.x} ${c.p1.y}`;
   }

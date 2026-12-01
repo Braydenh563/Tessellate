@@ -1402,7 +1402,7 @@ let openGroupSubmenu = null;
 const SUBMENU_STACK = "(max-width: 819.98px), (hover: none)";
 
 //: Where a group's flyout sits: right of its trigger, flipped left when it would leave the window, clamped on both axes.
-function placeMenuFlyout(trigger, submenu) {
+buildMenuGroupButton.place = (trigger, submenu) => {
   const margin = 8;
   const anchor = trigger.getBoundingClientRect();
   submenu.style.marginLeft = "0";
@@ -1423,7 +1423,7 @@ function placeMenuFlyout(trigger, submenu) {
   submenu.style.left = `${Math.round(left)}px`;
   submenu.style.top = `${Math.round(top)}px`;
   submenu.classList.toggle("submenu-left", onLeft);
-}
+};
 
 // A grouped trigger ("Atlas ›") that opens a side flyout of its own items,
 // to cut a 15-item flat list down to something scannable. Hover (150 ms), a
@@ -1464,7 +1464,7 @@ function buildMenuGroupButton(label, subItems) {
   //: A flyout (not a nested level) is reparented to `<body>` while open, like
   //: `escapeMenuIfClipped`, and clamped on both axes from the trigger's rect;
   //: `restoreEscapedMenu` puts it back.
-  const placeSubmenu = () => placeMenuFlyout(trigger, submenu);
+  const placeSubmenu = () => buildMenuGroupButton.place(trigger, submenu);
 
   const stacked = () => window.matchMedia(SUBMENU_STACK).matches;
   //: A nested level: the menu shows only this group, under a back row built

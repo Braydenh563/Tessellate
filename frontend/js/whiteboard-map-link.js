@@ -549,7 +549,7 @@ function wbMapEdgePlusPoint(parent, child, layout) {
     dy = a.horizontal ? a.y2 - a.y1 : 0;
     if (a.pinned) {
       //: The leg the handle is on, read off the corners themselves.
-      const pts = wbMapElbowPoints(a, wbMapEdgeWaypoint(a, child));
+      const pts = wbMapElbow.points(a, wbMapEdgeWaypoint(a, child));
       dx = pts[2].x - pts[1].x;
       dy = pts[2].y - pts[1].y;
     }
