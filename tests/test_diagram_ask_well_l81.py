@@ -1,4 +1,4 @@
-"""L-general-81: the Ask form's well is a minimum, so a 44 px send never stands out of it."""
+"""Source text: a CSS rule's min-height and padding are the contract here, and no browser runs in the unit suite (L-general-81: the Ask form's well is a minimum, so a 44 px send never stands out of it)."""
 import re
 from pathlib import Path
 
