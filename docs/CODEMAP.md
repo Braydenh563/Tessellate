@@ -2,9 +2,9 @@
 
 Generated 2026-12-01 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9278, frontend ids 2882, CSS sections 549, backend routes 743, backend modules 11775, test files 3331, tests 25015, plan headings 699, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9279, frontend ids 2882, CSS sections 549, backend routes 743, backend modules 11775, test files 3331, tests 25015, plan headings 699, app scripts 32, boot scripts 41, script files 416.
 
-## Frontend functions (9278)
+## Frontend functions (9279)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2178,17 +2178,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasTossDraw` | frontend/js/atlas-motion.js:545 |
 | `atlasTossState` | frontend/js/atlas-motion.js:490 |
 
-### frontend/js/atlas.js (103)
+### frontend/js/atlas.js (104)
 
 | Name | File:line |
 |---|---|
 | `atlasAlmond` | frontend/js/atlas.js:1619 |
-| `atlasApply` | frontend/js/atlas.js:3812 |
+| `atlasApply` | frontend/js/atlas.js:3815 |
 | `atlasArmHand` | frontend/js/atlas.js:1070 |
 | `atlasArmPath` | frontend/js/atlas.js:1065 |
 | `atlasArmSegs` | frontend/js/atlas.js:1056 |
 | `atlasAuraAt` | frontend/js/atlas.js:3196 |
-| `atlasAvatar` | frontend/js/atlas.js:3693 |
+| `atlasAvatar` | frontend/js/atlas.js:3696 |
 | `atlasBand` | frontend/js/atlas.js:1966 |
 | `atlasBandPaths` | frontend/js/atlas.js:1543 |
 | `atlasBandSplit` | frontend/js/atlas.js:1565 |
@@ -2196,21 +2196,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasBookProp` | frontend/js/atlas.js:2024 |
 | `atlasBuild` | frontend/js/atlas.js:1153 |
 | `atlasBuildDefs` | frontend/js/atlas.js:2959 |
-| `atlasClassicFigure` | frontend/js/atlas.js:3969 |
-| `atlasClassicMark` | frontend/js/atlas.js:3848 |
+| `atlasClassicFigure` | frontend/js/atlas.js:3972 |
+| `atlasClassicMark` | frontend/js/atlas.js:3851 |
 | `atlasCoilProp` | frontend/js/atlas.js:2057 |
 | `atlasCue` | frontend/js/atlas.js:2407 |
 | `atlasDefs` | frontend/js/atlas.js:2900 |
-| `atlasDraw` | frontend/js/atlas.js:3629 |
-| `atlasDrawFigure` | frontend/js/atlas.js:3282 |
+| `atlasDraw` | frontend/js/atlas.js:3632 |
+| `atlasDrawFigure` | frontend/js/atlas.js:3291 |
 | `atlasDrawWisps` | frontend/js/atlas.js:2523 |
-| `atlasDressMarks` | frontend/js/atlas.js:3697 |
-| `atlasDrift` | frontend/js/atlas.js:4229 |
+| `atlasDressMarks` | frontend/js/atlas.js:3700 |
+| `atlasDrift` | frontend/js/atlas.js:4232 |
 | `atlasDrop` | frontend/js/atlas.js:1609 |
 | `atlasEars` | frontend/js/atlas.js:1880 |
 | `atlasExtras` | frontend/js/atlas.js:1721 |
 | `atlasEye` | frontend/js/atlas.js:1635 |
-| `atlasFigure` | frontend/js/atlas.js:3743 |
+| `atlasFigure` | frontend/js/atlas.js:3746 |
 | `atlasFix` | frontend/js/atlas.js:214 |
 | `atlasFoot` | frontend/js/atlas.js:429 |
 | `atlasGroup` | frontend/js/atlas.js:172 |
@@ -2225,9 +2225,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasHelixSpan` | frontend/js/atlas.js:1532 |
 | `atlasHelixWidth` | frontend/js/atlas.js:1522 |
 | `atlasHemTip` | frontend/js/atlas.js:1081 |
-| `atlasHiddenSync` | frontend/js/atlas.js:3791 |
+| `atlasHiddenSync` | frontend/js/atlas.js:3794 |
+| `atlasJoinBox` | frontend/js/atlas.js:3283 |
 | `atlasLevelFor` | frontend/js/atlas.js:3172 |
-| `atlasLids` | frontend/js/atlas.js:3597 |
+| `atlasLids` | frontend/js/atlas.js:3600 |
 | `atlasLimbShaped` | frontend/js/atlas.js:437 |
 | `atlasLimbTo` | frontend/js/atlas.js:432 |
 | `atlasLimbWidth` | frontend/js/atlas.js:976 |
@@ -2243,16 +2244,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasMirrorPoints` | frontend/js/atlas.js:427 |
 | `atlasMoveFx` | frontend/js/atlas.js:3257 |
 | `atlasNightcap` | frontend/js/atlas.js:1710 |
-| `atlasOn` | frontend/js/atlas.js:4173 |
-| `atlasOrbits` | frontend/js/atlas.js:3463 |
+| `atlasOn` | frontend/js/atlas.js:4176 |
+| `atlasOrbits` | frontend/js/atlas.js:3466 |
 | `atlasPaw` | frontend/js/atlas.js:965 |
 | `atlasPivot` | frontend/js/atlas.js:166 |
-| `atlasPlay` | frontend/js/atlas.js:4150 |
-| `atlasRepaint` | frontend/js/atlas.js:3994 |
-| `atlasRestingMood` | frontend/js/atlas.js:4046 |
+| `atlasPlay` | frontend/js/atlas.js:4153 |
+| `atlasRepaint` | frontend/js/atlas.js:3997 |
+| `atlasRestingMood` | frontend/js/atlas.js:4049 |
 | `atlasRetune` | frontend/js/atlas.js:1439 |
 | `atlasRing` | frontend/js/atlas.js:2493 |
-| `atlasRings` | frontend/js/atlas.js:3535 |
+| `atlasRings` | frontend/js/atlas.js:3538 |
 | `atlasScalePath` | frontend/js/atlas.js:526 |
 | `atlasScalePathX` | frontend/js/atlas.js:1432 |
 | `atlasSegsAt` | frontend/js/atlas.js:219 |
@@ -2265,12 +2266,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasStem` | frontend/js/atlas.js:320 |
 | `atlasStemEdge` | frontend/js/atlas.js:441 |
 | `atlasStemSides` | frontend/js/atlas.js:187 |
-| `atlasStreak` | frontend/js/atlas.js:4252 |
-| `atlasStyle` | frontend/js/atlas.js:3844 |
+| `atlasStreak` | frontend/js/atlas.js:4255 |
+| `atlasStyle` | frontend/js/atlas.js:3847 |
 | `atlasTail` | frontend/js/atlas.js:1928 |
 | `atlasTailJoinMasks` | frontend/js/atlas.js:2944 |
 | `atlasTailMasks` | frontend/js/atlas.js:2866 |
-| `atlasTailWake` | frontend/js/atlas.js:3707 |
+| `atlasTailWake` | frontend/js/atlas.js:3710 |
 | `atlasTaper` | frontend/js/atlas.js:459 |
 | `atlasTipShape` | frontend/js/atlas.js:362 |
 | `atlasTorsoEdge` | frontend/js/atlas.js:1028 |
@@ -2279,12 +2280,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasTuneSegs` | frontend/js/atlas.js:1136 |
 | `atlasTuneStyle` | frontend/js/atlas.js:3180 |
 | `atlasTurnAbout` | frontend/js/atlas.js:1051 |
-| `atlasWake` | frontend/js/atlas.js:4285 |
-| `atlasWatchFigure` | frontend/js/atlas.js:3778 |
-| `atlasWhenShown` | frontend/js/atlas.js:3723 |
+| `atlasWake` | frontend/js/atlas.js:4288 |
+| `atlasWatchFigure` | frontend/js/atlas.js:3781 |
+| `atlasWhenShown` | frontend/js/atlas.js:3726 |
 | `atlasWispMasks` | frontend/js/atlas.js:2918 |
-| `charactersArrived` | frontend/js/atlas.js:4381 |
-| `setAtlasMood` | frontend/js/atlas.js:4068 |
+| `charactersArrived` | frontend/js/atlas.js:4384 |
+| `setAtlasMood` | frontend/js/atlas.js:4071 |
 
 ### frontend/js/attach-to.js (4)
 
