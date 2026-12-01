@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 96 | 109 | 4 | 0 | 0 | 209 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 168 | 54 | 0 | 0 | 352 |
-| general | 0 | 17 | 1 | 0 | 0 | 18 |
-| all | 226 | 294 | 59 | 0 | 0 | 579 |
+| general | 0 | 18 | 1 | 0 | 0 | 19 |
+| all | 226 | 295 | 59 | 0 | 0 | 580 |
 
 ## graph
 
@@ -393,6 +393,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-86** `general` open, S: Reminders: the due date and time pickers open nothing on click at 1440 (menus sweep). From menus.js WIDTHS=1440 light, 2026-11-30. Evidence: reminders #reminder-compose: select 'Due date: Mon, Nov 30' and 'Due time: 6:20 AM' report aria-expanded=false after a click, nothing opened; 1024 did not report it
 - [ ] **L-general-90** `general` open, S: Phone settings: a save toast covers the bottom 113px of the sheet, over a switch scrolled to the bottom edge. From toastcover probe 390 dark, Hub ask on deepflows SHARD=7, 2026-11-30. Evidence: 390x844 dark, General: a switch's save toast sits at y 667 to 780 (371x113, 'Before includes day: off to off' with Undo) or 693 to 780; with the rows as drawn no switch centre was under it (0 of 3 toasts), but a switch scrolled to the bottom edge (where Playwright and a person scrolling down put it) is under the toast for its life; CI deepflows SHARD=7 put-back press landed there
 - [ ] **L-general-91** `general` open, S: Settings change toast: 'Before includes day: off to off' (key not label, stale old value on a quick on and off). From toastcover probe 390 dark, 2026-11-30. Evidence: Pressing 'Count the day itself in before: searches' on then off within about 1 s toasts 'Before includes day: off to off' (settings-data.js:1024 settingChangeWords): the name is the key, not the label, and the diff reads old against a stale answer
+- [ ] **L-general-92** `general` open, S: LAN keep-alive reset on CI: either lanserve._port_step closed the listener after a lantrust.refresh verdict change, or the accepted socket closed before its first byte; read the printed server.log tail at the next failure. From CI #320 (test_lan.py:506). Evidence: ConnectionResetError in the TLS handshake after two good LAN requests; 25 of 25 local passes. The lanserve and lantrust lines now reach server.log and the test prints its tail on failure
 
 ## Owner calls
 
