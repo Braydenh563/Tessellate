@@ -765,9 +765,8 @@
       //: more than the picture saved, companioncpu.js +1.25 ms a step).
       if (type === "wheel") r.stirLater = true;
       else if (type === "pointermove") r.moveAt = setTimeout(() => ((r.moveAt = 0), atlasTailCalm.rest.stir()), ATLAS_REST_MOVE_MS);
-      // After the input, not in it: playing the held loops and the pacer's first beat are the input's own cost otherwise (lag log: input 320ms).
-      //: A short timer (`rest.soon`), so an input that starts a board gesture holds the loops once instead of playing and pausing them.
-      else atlasTailCalm.rest.soon();
+      // In the next frame, not in the input: playing the held loops and the pacer's first beat are the input's own cost otherwise (lag log: input 320ms).
+      else setTimeout(atlasTailCalm.rest.stir, 0);
     }, { passive: true, capture: true });
   }
   //: **Held while the page scrolls** (L-ui-modernisation-202): every scroll frame restyled the figure's running loops
