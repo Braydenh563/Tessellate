@@ -800,9 +800,9 @@ function setTracePanelOpen(open) {
     // resets when a note hyperlink in the trace path is clicked on"). Show
     // whatever's actually true instead of always restarting the script.
     if (!traceFromNode) {
-      showTraceMessage("Click a note to start.");
+      showTraceMessage(traceHint());
     } else if (!traceToNode) {
-      showTraceMessage("Click where to end.");
+      showTraceMessage(traceHint());
     } else if (graphTrace) {
       renderTraceReadout({ ...graphTrace, hops: graphTrace.steps.length });
     }
@@ -849,23 +849,57 @@ document.addEventListener("keydown", (event) => {
 
 function pickTraceEnd(node) {
   if (!node) return;
+  //: A second click on a picked end takes it back (the owner, 2026-11-30: the
+  //: start could only be left by Undo, and clicking it again said it was
+  //: "already the start"). The click that picked it is the click that unpicks.
   if (traceFromNode && String(traceFromNode.id) === String(node.id)) {
-    showTraceMessage("That's already the start, pick a different note to end at.");
+    unpickTraceEnd("from");
     return;
   }
-  if (!traceFromNode || traceToNode) {
+  if (traceToNode && String(traceToNode.id) === String(node.id)) {
+    unpickTraceEnd("to");
+    return;
+  }
+  if (!traceFromNode && traceToNode) {
+    // The start was unpicked and the end kept: this click is the new start.
+    traceFromNode = node;
+  } else if (!traceFromNode || traceToNode) {
     // Starting over: a third click begins a new trace rather than doing
     // nothing, which is what someone who has read the answer wants next.
     traceFromNode = node;
     traceToNode = null;
     graphTrace = null;
-    drawTrace();
-    applyGraphHighlight();
+    graphTraceRoutes = [];
+    graphTraceIndex = 0;
   } else {
     traceToNode = node;
   }
   renderTraceState();
+  //: The ring on the picked note needs a frame whether or not a path follows.
+  drawTrace();
+  applyGraphHighlight();
   if (traceFromNode && traceToNode) runTrace();
+  else showTraceMessage(traceHint());
+}
+
+//: What the next click does, said in the result line.
+function traceHint() {
+  if (traceFromNode) return "Click where to end, or click the start again to unpick it.";
+  return traceToNode ? "Click a note to start from." : "Click a note to start.";
+}
+
+//: Takes one end back and the path with it: a path needs both. The other end
+//: stays picked, so a wrong start costs one click and not two.
+function unpickTraceEnd(which) {
+  if (which === "from") traceFromNode = null;
+  else traceToNode = null;
+  graphTrace = null;
+  graphTraceRoutes = [];
+  graphTraceIndex = 0;
+  renderTraceState();
+  drawTrace();
+  applyGraphHighlight();
+  showTraceMessage(traceHint());
 }
 
 function traceLabel(node) {
@@ -880,11 +914,27 @@ function renderTraceState() {
   if (!holder) return;
   holder.replaceChildren();
 
-  const chip = (node, role) => {
+  const chip = (node, role, which) => {
     const span = document.createElement("span");
     span.className = "trace-chip" + (node ? " is-set" : " is-empty");
-    span.textContent = node ? traceLabel(node) : role;
-    if (node) span.title = node.preview || "";
+    span.dataset.end = which;
+    const label = document.createElement("span");
+    label.className = "trace-chip-label";
+    label.textContent = node ? traceLabel(node) : role;
+    span.append(label);
+    if (node) {
+      span.title = node.preview || "";
+      //: The chip clears itself: the att-chip remove recipe (att-chip.js), a
+      //: quiet X that reddens on hover, named for the note it takes back.
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "att-chip-x";
+      setLabel(remove, "ph:x");
+      remove.title = `Unpick “${traceLabel(node)}”`;
+      remove.setAttribute("aria-label", remove.title);
+      remove.addEventListener("click", () => unpickTraceEnd(which));
+      span.append(remove);
+    }
     return span;
   };
 
@@ -894,8 +944,8 @@ function renderTraceState() {
   const arrow = document.createElement("i");
   arrow.className = "ph ph-arrow-right graph-trace-arrow";
   arrow.setAttribute("aria-hidden", "true");
-  holder.append(chip(traceFromNode, "click a note to start"), arrow,
-                chip(traceToNode, "then click where to end"));
+  holder.append(chip(traceFromNode, "click a note to start", "from"), arrow,
+                chip(traceToNode, "then click where to end", "to"));
 
   if (traceFromNode && traceToNode) {
     const swap = document.createElement("button");
@@ -919,13 +969,7 @@ function renderTraceState() {
     back.addEventListener("click", () => {
       // One step back, not a reset. Mis-clicking the second note should not
       // cost you the first one.
-      if (traceToNode) traceToNode = null;
-      else traceFromNode = null;
-      graphTrace = null;
-      renderTraceState();
-      drawTrace();
-      applyGraphHighlight();
-      showTraceMessage(traceFromNode ? "Click where to end." : "Click a note to start.");
+      unpickTraceEnd(traceToNode ? "to" : "from");
     });
     holder.appendChild(back);
   }
@@ -942,6 +986,7 @@ function setTraceEnd(which, noteId) {
   if (which === "from") traceFromNode = node;
   else traceToNode = node;
   renderTraceState();
+  drawTrace();
   if (traceFromNode && traceToNode) runTrace();
 }
 
@@ -1035,6 +1080,23 @@ async function runTrace() {
   selectTraceRoute(0, { redraw: false });
   drawTrace();
   applyGraphHighlight();
+  fitTraceToView();
+}
+
+//: **The view frames the route** (the owner, 2026-11-30: after a trace the
+//: path could sit off screen or under the panel that names it). Every note on
+//: the selected route is framed, clear of the open panels: `fitGraphToView`
+//: reads their rectangles (`gcFitInsets`: the trace strip and its readout, the
+//: dock, the options and help panels, the topic card). A glide, and none when
+//: motion is reduced (`graphGlideMs`). Run after the readout is drawn, so the
+//: panel it measures is the one the person sees.
+function fitTraceToView() {
+  const s = typeof gcTab !== "undefined" ? gcTab : null;
+  if (!s || !s.svg || !s.zoom || !s.byId || !graphTrace) return;
+  const nodes = graphTrace.ids
+    .map((id) => s.byId.get(id))
+    .filter((n) => n && Number.isFinite(n.x) && Number.isFinite(n.y));
+  if (nodes.length) fitGraphToView(s.svg, s.zoom, nodes, s.dims.w, s.dims.h);
 }
 
 // The chain in words, under the strip. The map shows the shape; this says what
@@ -1071,6 +1133,7 @@ function selectTraceRoute(index, { redraw = true } = {}) {
   if (redraw) {
     drawTrace();
     applyGraphHighlight();
+    fitTraceToView();
   }
 }
 
@@ -1290,6 +1353,8 @@ function renderTraceReadout(result) {
       sendChatMessage(storyPrompt(shape, route), {
         noteIds: graphTrace.ids,
         attachedNotesOnly: true,
+        //: What the person wrote on each link, "" for one the app only inferred: the composer's walk quotes the first and leaves the second out.
+        pathSteps: route.steps.map((step) => /^linked to \((.*)\)$/.exec(step.how || "")?.[1] || ""),
       });
     });
     list.appendChild(item);
@@ -2189,6 +2254,10 @@ function graphFitFrame(box, width, height, insets = null, over = null) {
 // Zoom/pan so every node fits with a margin (Wave N).
 function fitGraphToView(svg, zoomBehavior, nodes, width, height, instant = false) {
   if (!nodes.length) return;
+  //: The minimap's box is drawn from where the notes stood at its last paint
+  //: (throttled while a layout moves). A fit after a reshuffle or a settle
+  //: repaints it, so its viewport rectangle is measured against these notes.
+  graphMinimapQueuePaint();
   //: **A computed layout fits the way it first opened** (the owner,
   //: 2026-11-11, Tessellation: the fit "is too zoomed in and cuts off at the
   //: edges"). The button, 0 and the menu framed the dots, so a treemap's or a
@@ -4043,6 +4112,8 @@ const GRAPH_MINIMAP_CORNERS = ["off", "tl", "tr", "bl", "br"];
 const GRAPH_MINIMAP_CORNER_KEY = "graph-minimap-corner";
 //: Per-device workspace state, beside the corner: see `applyMinimapSize`.
 const GRAPH_MINIMAP_SIZE_KEY = "graph-minimap-size";
+//: Folded to its one button (`wireMinimapFold`); the fit reserves whatever box is showing.
+const GRAPH_MINIMAP_FOLD_KEY = "graph-minimap-collapsed";
 //
 // Both exist for the same reason, named in the roadmap's own words: once a
 // notebook is dense enough that the force layout stops being readable, there
@@ -4786,6 +4857,32 @@ function initGraphMinimap() {
     applyMinimapSize(choice);
   });
 }
+
+//: **The minimap folds to one button** (the owner: it sat over nodes). The fit
+//: counts whichever box is showing as a panel (`GC_FIT_OVERLAYS`), folded or
+//: not and faded or not, so nothing is framed under it and its fade cannot
+//: change the frame.
+function wireMinimapFold() {
+  const box = document.getElementById("graph-minimap");
+  const button = document.getElementById("graph-minimap-toggle");
+  if (!box || !button || button._wired) return;
+  button._wired = true;
+  const apply = (folded) => {
+    box.classList.toggle("graph-minimap-folded", folded);
+    button.setAttribute("aria-expanded", String(!folded));
+    const label = folded ? "Show the minimap" : "Fold the minimap";
+    button.title = label;
+    button.setAttribute("aria-label", label);
+    button.firstElementChild.className = folded ? "ph ph-arrows-out-simple" : "ph ph-arrows-in-simple";
+  };
+  apply(prefs.get(GRAPH_MINIMAP_FOLD_KEY, null) === "1");
+  button.addEventListener("click", () => {
+    const folded = !box.classList.contains("graph-minimap-folded");
+    prefs.set(GRAPH_MINIMAP_FOLD_KEY, folded ? "1" : "0");
+    apply(folded);
+  });
+}
+wireMinimapFold();
 
 // --- saved views -------------------------------------------------------------
 //
