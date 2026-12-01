@@ -307,6 +307,8 @@ installStandIns({
   featureRows: ["renderQuickLinks"],
   loadFailed: ["surfaceFailed"],
   appearancePanel: ["openAppearancePanel"],
+  shortcutRun: ["runShortcut", "resetShortcuts", "setShortcutStatus", "setShortcutStatusError"],
+  captureUpload: ["handleFileUpload", "commitCaptureImages", "uploadStagedFiles"],
 });
 //: A lone Alt is nobody's (INBOX 1422): its release hands focus to the window's
 //: own menu, which stays until blur. Cancelled; Alt+key is untouched.
@@ -505,10 +507,6 @@ warmOnFirst("pointerover", "[type=range]", "vf");
 warmOnFirst("focusin", "[type=range]", "vf");
 //: The gallery and the miniature drawer are fetched when the pointer or focus first reaches the Boards & maps sub-tab, so the press finds them in (INBOX 1772). Not the board code: running 2.3 MB just before the press would delay the first card.
 for (const type of ["pointerover", "focusin"]) for (const bundle of ["boardsGallery", "mapPreview"]) warmOnFirst(type, '#library-subtabs [data-target="library-view-whiteboard"]', bundle);
-installStandIns({
-  shortcutRun: ["runShortcut", "resetShortcuts", "setShortcutStatus", "setShortcutStatusError"],
-  captureUpload: ["handleFileUpload", "commitCaptureImages", "uploadStagedFiles"],
-});
 //: Fetched when it is likely wanted, so the first chord, drop, paste or Save finds it in.
 setTimeout(() => ensureModule("shortcutRun"), 3000);
 warmOnFirst("focusin", "#entry-content, .note-surface, #doc-editor", "captureUpload");

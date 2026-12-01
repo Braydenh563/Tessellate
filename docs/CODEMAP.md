@@ -106,18 +106,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:363 |
-| `charactersLost` | frontend/js/lazy-entries.js:372 |
-| `emblemHead` | frontend/js/lazy-entries.js:380 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:409 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:442 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:403 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:430 |
-| `onDomReady` | frontend/js/lazy-entries.js:453 |
-| `plainHead` | frontend/js/lazy-entries.js:386 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:394 |
-| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:465 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:489 |
+| `afterCharacters` | frontend/js/lazy-entries.js:365 |
+| `charactersLost` | frontend/js/lazy-entries.js:374 |
+| `emblemHead` | frontend/js/lazy-entries.js:382 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:411 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:444 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:405 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:432 |
+| `onDomReady` | frontend/js/lazy-entries.js:455 |
+| `plainHead` | frontend/js/lazy-entries.js:388 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:396 |
+| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:467 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:491 |
 
 ### frontend/js/att-chip.js (8)
 
