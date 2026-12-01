@@ -7,6 +7,7 @@ saved just before the app closed came back "pending" with nothing behind it.
 that has already settled does nothing.
 """
 
+import threading
 import time
 
 import pytest
@@ -69,13 +70,15 @@ def test_a_slow_model_does_not_hold_filing_past_the_deadline(monkeypatch):
 
     class _Slow:
         def chat(self, model, messages, mode=None):
-            time.sleep(5)
+            held.wait(30)
             return {"content": '{"category": "Late"}'}
 
-    started = time.time()
+    held = threading.Event()
     with pytest.raises(TimeoutError):
         janitor._chat_within_deadline(_Slow(), "m", [], deadline=0.3)
-    assert time.time() - started < 2
+    #: Raised while the model was still parked: the deadline, not the answer, ended the wait.
+    assert not held.is_set()
+    held.set()
 
 
 def test_filing_asks_the_model_in_quick_mode():
@@ -286,17 +289,20 @@ def test_a_model_that_stalled_is_not_waited_for_again_note_after_note():
     class _Hung:
         def chat(self, model, messages, mode=None):
             calls.append(1)
-            time.sleep(1.5)
+            release.wait(30)
             return {"content": "{}"}
 
+    release = threading.Event()
     hung = _Hung()
     with pytest.raises(TimeoutError):
         janitor._chat_within_deadline(hung, "m", [], deadline=0.1)
-    started = time.time()
+    #: No clock: a stalled call is refused without asking, so the model was asked once
+    #: and never again while it stayed parked (each ask would have waited its deadline).
     for _ in range(5):
         with pytest.raises(janitor.ModelStalled):
             janitor._chat_within_deadline(hung, "m", [], deadline=0.1)
-    assert time.time() - started < 0.5 and len(calls) == 1
+    assert len(calls) == 1 and not release.is_set()
+    release.set()
     #: A caller that chose to wait for the model (Tidy, the warm-up) still does.
     assert issubclass(janitor.ModelStalled, TimeoutError)
 

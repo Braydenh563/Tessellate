@@ -7,7 +7,6 @@ from __future__ import annotations
 import hashlib
 import io
 import json
-import time
 import zipfile
 
 import pytest
@@ -15,6 +14,7 @@ import pytest
 from tessellate.core import deps
 from tessellate.core.database import Entry
 from tessellate.entry import export_folder
+from tests._clock import cpu_time
 from tests.fixtures import notebook500
 
 #: Measured on the four-core sandbox under three other agents' load; the cap
@@ -53,9 +53,9 @@ def test_the_sidecar_carries_every_column_not_left_out(notebook):
 
 def test_the_500_note_notebook_exports_with_every_attachment(notebook):
     session, made = notebook
-    t0 = time.perf_counter()
-    archive, result = _export(session)
-    took = time.perf_counter() - t0
+    with cpu_time() as cpu:
+        archive, result = _export(session)
+    took = cpu.took
     print(f"\nexport of {made['notes']} notes: {took:.2f} s, zip members {len(archive.namelist())}")
     manifest = json.loads(archive.read("index.json"))
     assert manifest["format"] == export_folder.FORMAT

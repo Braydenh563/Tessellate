@@ -176,15 +176,15 @@ def test_no_part_of_the_lower_body_turns_over_four_degrees_off_the_torso():
 def test_the_picture_cost_stays_inside_the_calm_budget(look):
     """Measured on the box (5 to 6 ms at 96 and 192 dpi); the bound is far over that so a slow runner does not
     flake, and under what a 10 a second tick could ever make a core feel."""
-    import time
+    from tests._clock import cpu_time
 
     s = sprites.SpriteSet(look)
     flow = bh.Flow()
     s.posed("stand", 192, False, (1.0, 1.0, 0.0, 0.0), flow.view(1.0))
-    began = time.perf_counter()
-    for k in range(10):
-        s.posed("stand", 192, False, (1.0, 1.0, 0.0, 0.0), flow.view(2.0 + k * 0.7))
-    assert (time.perf_counter() - began) / 10 < 0.05
+    with cpu_time() as cpu:
+        for k in range(10):
+            s.posed("stand", 192, False, (1.0, 1.0, 0.0, 0.0), flow.view(2.0 + k * 0.7))
+    assert cpu.took / 10 < 0.05
 
 
 def test_a_flow_is_never_asked_of_a_spin_frame():
