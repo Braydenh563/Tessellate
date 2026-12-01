@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9257, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11748, test files 3209, tests 24612, plan headings 695, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9257, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11748, test files 3210, tests 24613, plan headings 695, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9257)
 
@@ -30682,7 +30682,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24612)
+## Tests (24613)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -31566,6 +31566,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_dangling_similar_sweep.py | 2 |
 | tests/test_dash_counts_link_s87.py | 2 |
 | tests/test_dash_map_feature.py | 4 |
+| tests/test_dash_more_preview_l84.py | 1 |
 | tests/test_dash_pie_179.py | 4 |
 | tests/test_dash_widget_markdown_178.py | 2 |
 | tests/test_dash_widget_stall.py | 3 |

@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- Dashboard More sheet: the Continue row collapses newlines and clips at 30 characters so its label no longer overflows on a phone (L-general-84).
 
 - Menus: a switch row (Vim keys, Suggest changes) takes the 44px touch floor on a phone, as the button rows do.
 - The corner companion's arms move smoothly when they swing fast: its rig keeps drawing at 30 a second at rest but draws every frame while a shoulder turns faster than 120 degrees a second (atlas669-clicks largest arm turn a frame 6.7 to 4.5 degrees; L-general-89).
