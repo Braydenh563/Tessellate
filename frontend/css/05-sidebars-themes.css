@@ -2168,7 +2168,7 @@ body.resizing-sidebar {
   left: auto;
   right: auto;
   /* Above the sticky strip (z-index 3) and the panels around it. */
-  z-index: 60;
+  z-index: var(--layer-popover);
 }
 /* Nothing in the strip may shrink, a squeezed button is a button whose glyph
    no longer centres, and the row scrolls precisely so it does not have to. */

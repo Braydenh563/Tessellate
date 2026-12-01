@@ -3900,7 +3900,7 @@ body.printing-doc #doc-preview p,
   font-size: var(--text-xs);
   line-height: 1.5rem;
   text-align: center;
-  z-index: 5;
+  z-index: var(--layer-raised);
 }
 
 /* The keyboard's sector also gets an edge, because an outline on a clipped
@@ -8533,7 +8533,7 @@ input[type="color"].wb-mixed {
   box-sizing: border-box;
   border: 1px solid var(--control-edge);
   border-radius: var(--radius-md);
-  background: var(--surface-1);
+  background: var(--card);
   color: var(--muted);
   font-size: var(--text-sm);
   line-height: 1;

@@ -14226,19 +14226,19 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | 7. Meta looks like meta | frontend/css/08-consistency.css:1203 |
 | 8. A panel head is identity, one fact, then the actions, and it does not | frontend/css/08-consistency.css:2557 |
 | A CALMER TOP, NOTHING TAKEN AWAY (Full view) | frontend/css/03-dashboard-widgets.css:4566 |
-| A card's date is in the same corner on every card (INBOX 719) | frontend/css/08-consistency.css:11116 |
+| A card's date is in the same corner on every card (INBOX 719) | frontend/css/08-consistency.css:11111 |
 | A chip's x: a round target inset evenly (INBOX 403) | frontend/css/08-consistency.css:4898 |
-| A dialog's head: title, its '?', icon-only actions, Close last | frontend/css/08-consistency.css:9452 |
+| A dialog's head: title, its '?', icon-only actions, Close last | frontend/css/08-consistency.css:9447 |
 | A diff of two versions of the same text (DOCUMENTS_PLAN Phase 5 items 2, 3) | frontend/css/09-editor.css:533 |
 | A member of a group selection shows that it is selected, not how to | frontend/css/library-lazy.css:7006 |
-| A note card's text leads; its metadata steps back (INBOX 505) | frontend/css/08-consistency.css:10455 |
-| A note's buttons stay while its own menu is open (INBOX 679) | frontend/css/08-consistency.css:10957 |
-| A note's time: the same corner on every card | frontend/css/08-consistency.css:8820 |
+| A note card's text leads; its metadata steps back (INBOX 505) | frontend/css/08-consistency.css:10450 |
+| A note's buttons stay while its own menu is open (INBOX 679) | frontend/css/08-consistency.css:10952 |
+| A note's time: the same corner on every card | frontend/css/08-consistency.css:8815 |
 | A notification's two controls are a column of their own (INBOX 874) | frontend/css/06-timeline-dialogs.css:3415 |
-| A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/08-consistency.css:11190 |
-| A row is a pointer target (INBOX 719) | frontend/css/08-consistency.css:11100 |
+| A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/08-consistency.css:11185 |
+| A row is a pointer target (INBOX 719) | frontend/css/08-consistency.css:11095 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2871 |
-| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/08-consistency.css:8402 |
+| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/08-consistency.css:8397 |
 | Atlas, the app's guide (INBOX 224) | frontend/css/08-consistency.css:1950 |
 | Atlas, the assistant's own character (atlas.js) | frontend/css/08-consistency.css:6859 |
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/07-whiteboard-misc.css:6246 |
@@ -14248,7 +14248,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Capture: the two labelled rows under the note box | frontend/css/07-whiteboard-misc.css:2750 |
 | Capture: three families, three rows | frontend/css/07-whiteboard-misc.css:4825 |
 | Carbon: near-monochrome, minimal colour, maximum text contrast. | frontend/css/05-sidebars-themes.css:3353 |
-| Chat sources: every card reads from the top | frontend/css/08-consistency.css:8785 |
+| Chat sources: every card reads from the top | frontend/css/08-consistency.css:8780 |
 | Chat: the user's bubble as a quiet surface, not an accent slab | frontend/css/08-consistency.css:5008 |
 | Columns and image options (DOCUMENTS_PLAN Phase 3 item 5) | frontend/css/09-editor.css:332 |
 | Curated palettes (Settings, Appearance, Theme) | frontend/css/05-sidebars-themes.css:3110 |
@@ -14278,8 +14278,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Ocean: cool teal and deep blue. Crisp rather than cosy. | frontend/css/05-sidebars-themes.css:3196 |
 | On paper (DOCUMENTS_PLAN Phase 5 item 4, the print stylesheet) | frontend/css/09-editor.css:807 |
 | On this day | frontend/css/03-dashboard-widgets.css:4343 |
-| One sidebar row recipe for every rail (INBOX 702) | frontend/css/08-consistency.css:11069 |
-| One ⋯ opener, styled once (INBOX 722) | frontend/css/08-consistency.css:11150 |
+| One sidebar row recipe for every rail (INBOX 702) | frontend/css/08-consistency.css:11064 |
+| One ⋯ opener, styled once (INBOX 722) | frontend/css/08-consistency.css:11145 |
 | PLAN.md D1: the documents dock's formatting strip hides entirely | frontend/css/07-whiteboard-misc.css:7889 |
 | Parchment: paper, ink and a little gold. Made for long writing. | frontend/css/05-sidebars-themes.css:3123 |
 | Phase 10, INBOX 100: the scroll edge effect | frontend/css/10-responsive.css:204 |
@@ -14310,7 +14310,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | RESPONSIVE, CONTINUED, AND THE LIQUID GLASS ADOPTIONS | frontend/css/10-responsive.css:1 |
 | Reading and focus (DOCUMENTS_PLAN Phase 5 item 4, PLAN D9) | frontend/css/library-lazy.css:2027 |
 | Reminders: the time at the row's end, actions over it on hover | frontend/css/08-consistency.css:4703 |
-| Ring room (INBOX 685, "a lot of borders get cut off on an edge") | frontend/css/08-consistency.css:10652 |
+| Ring room (INBOX 685, "a lot of borders get cut off on an edge") | frontend/css/08-consistency.css:10647 |
 | Rosewood: dusty rose and wine. Warm without being orange. | frontend/css/05-sidebars-themes.css:3426 |
 | Rows: the default way a list of notes is shown | frontend/css/01-forms-settings.css:1460 |
 | Rules that used to be inline style="" attributes. | frontend/css/06-timeline-dialogs.css:694 |
@@ -14319,7 +14319,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | SIDEBAR COLLAPSE & PEEK | frontend/css/07-whiteboard-misc.css:411 |
 | SKILLS TAB | frontend/css/07-whiteboard-misc.css:774 |
 | Sage: quiet greens. The calmest of the set. | frontend/css/05-sidebars-themes.css:3161 |
-| Sans-serif system font override (macOS fix) | frontend/css/00-tokens-shell.css:1229 |
+| Sans-serif system font override (macOS fix) | frontend/css/00-tokens-shell.css:1235 |
 | Settings at phone width: nothing scrolls sideways (Phase 5.1, 390px) | frontend/css/07-whiteboard-misc.css:7966 |
 | Settings form rows share a label column (Phase 5.1) | frontend/css/07-whiteboard-misc.css:7785 |
 | Settings headings sit at one left edge | frontend/css/08-consistency.css:1601 |
@@ -14336,13 +14336,13 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Templates (INBOX 715) | frontend/css/library-lazy.css:5244 |
 | Text on accent-coloured surfaces (roadmap §7: colour contrast was listed as | frontend/css/05-sidebars-themes.css:3948 |
 | The Activity popup (the Tasks popup) | frontend/css/popup-anatomy-lazy.css:115 |
-| The Ask tab's records speak in the Notes list's voice (INBOX 510) | frontend/css/08-consistency.css:10506 |
+| The Ask tab's records speak in the Notes list's voice (INBOX 510) | frontend/css/08-consistency.css:10501 |
 | The Library's hover tick says what it is (INBOX 722) | frontend/css/library-lazy.css:6091 |
 | The OCR workspace tool row (INBOX 717). Here rather than in the boot | frontend/css/library-lazy.css:5591 |
 | The bordered card | frontend/css/popup-anatomy-lazy.css:59 |
 | The chat header stays one line (INBOX 91) | frontend/css/08-consistency.css:2408 |
-| The compact row: one line, one anchor, one chevron (INBOX 676) | frontend/css/08-consistency.css:10873 |
-| The connection pill's menu button, concentric with the pill | frontend/css/08-consistency.css:8798 |
+| The compact row: one line, one anchor, one chevron (INBOX 676) | frontend/css/08-consistency.css:10868 |
+| The connection pill's menu button, concentric with the pill | frontend/css/08-consistency.css:8793 |
 | The documents editor: layout around the engine (DOCUMENTS_PLAN Phase 2) | frontend/css/09-editor.css:1 |
 | The five whiteboard menus (Insert, Edit, Arrange, View, Board) | frontend/css/08-consistency.css:1426 |
 | The glyph tab row | frontend/css/popup-anatomy-lazy.css:19 |
@@ -14357,7 +14357,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | The reference's glass, the parts that keep the words readable | frontend/css/popup-anatomy-lazy.css:161 |
 | The second level: `.tabs-line` (INBOX 522) | frontend/css/05-sidebars-themes.css:3988 |
 | The surface model pickers on a phone | frontend/css/10-responsive.css:2312 |
-| The target floor (audit 1031 class 28): WCAG 2.5.8's 24 px. Each control | frontend/css/08-consistency.css:11430 |
+| The target floor (audit 1031 class 28): WCAG 2.5.8's 24 px. Each control | frontend/css/08-consistency.css:11425 |
 | The thumb bar (DESIGN.md's recipe index: a bar of actions above the | frontend/css/09-editor.css:667 |
 | The two dialogs reported as off the modal recipe | frontend/css/08-consistency.css:1634 |
 | The two rows that still wrapped at 1024 | frontend/css/08-consistency.css:1500 |
@@ -14393,13 +14393,13 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | [[wiki links]] | frontend/css/05-sidebars-themes.css:770 |
 | `.seg-multi`'s word, and the width that decides it | frontend/css/10-responsive.css:640 |
 | `.seg-multi`: one well, independent toggles | frontend/css/03-dashboard-widgets.css:417 |
-| `.selectbar`: the bar stays with you while the selection does | frontend/css/00-tokens-shell.css:1944 |
+| `.selectbar`: the bar stays with you while the selection does | frontend/css/00-tokens-shell.css:1950 |
 | a Files row's facts line, one register (INBOX 421 f) | frontend/css/08-consistency.css:4217 |
 | a board or a map as an object in a note (INBOX 309) | frontend/css/05-sidebars-themes.css:1668 |
 | a callout that folds (REDESIGN.md §R7.3 item 3) | frontend/css/05-sidebars-themes.css:1313 |
 | a card that opens does not inflate the six beside it | frontend/css/08-consistency.css:2683 |
 | a chip lane scrolls without drawing a scrollbar | frontend/css/07-whiteboard-misc.css:3884 |
-| a chosen radio option is outlined, not only tinted (INBOX 464) | frontend/css/08-consistency.css:9907 |
+| a chosen radio option is outlined, not only tinted (INBOX 464) | frontend/css/08-consistency.css:9902 |
 | a disclosure arrow that matches the app's own carets | frontend/css/07-whiteboard-misc.css:3903 |
 | a disclosure is a control, so it answers the pointer | frontend/css/07-whiteboard-misc.css:3493 |
 | a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/08-consistency.css:5264 |
@@ -14412,7 +14412,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a list of rows reads as a list | frontend/css/07-whiteboard-misc.css:4371 |
 | a map line's end grips and the topic shapes (K31) | frontend/css/library-lazy.css:9431 |
 | a map's levels and a solid fill (MINDMAP_PLAN §14, decisions 38, 39) | frontend/css/library-lazy.css:5147 |
-| a menu is one column: rows, section labels and icons (INBOX 403) | frontend/css/08-consistency.css:9069 |
+| a menu is one column: rows, section labels and icons (INBOX 403) | frontend/css/08-consistency.css:9064 |
 | a model per feature (Settings, Models) | frontend/css/01-forms-settings.css:5652 |
 | a named item in a Settings list: title, label, facts | frontend/css/08-consistency.css:3705 |
 | a narrow measure for prose, wide chrome around it | frontend/css/07-whiteboard-misc.css:5092 |
@@ -14438,7 +14438,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | assistant message layout | frontend/css/05-sidebars-themes.css:4284 |
 | attaching notes to a chat message | frontend/css/04-chat-dock-appearance.css:2844 |
 | audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:10378 |
-| back / forward through pages | frontend/css/00-tokens-shell.css:4137 |
+| back / forward through pages | frontend/css/00-tokens-shell.css:4143 |
 | back-to-top button | frontend/css/04-chat-dock-appearance.css:2664 |
 | band 2 (820 to 1200): the tabs keep their names, set small | frontend/css/10-responsive.css:85 |
 | band 2: 820-1100, iPad landscape and small laptops | frontend/css/07-whiteboard-misc.css:9635 |
@@ -14450,7 +14450,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | band 4: five columns, and the fifth is a sheet | frontend/css/10-responsive.css:702 |
 | band 4: the settings sheet's head may wrap, but not be squashed | frontend/css/10-responsive.css:1021 |
 | board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:11390 |
-| boot splash | frontend/css/00-tokens-shell.css:4159 |
+| boot splash | frontend/css/00-tokens-shell.css:4165 |
 | callouts ("specialised boxes and frames") | frontend/css/05-sidebars-themes.css:1248 |
 | category rename / delete | frontend/css/04-chat-dock-appearance.css:2732 |
 | chat dock density pass (§37C) | frontend/css/04-chat-dock-appearance.css:1285 |
@@ -14460,7 +14460,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | chat tab (Wave C) | frontend/css/02-chat-graph.css:1 |
 | chat, de-vibecoded | frontend/css/08-consistency.css:3284 |
 | chat: an organised sidebar, readable code, correctable answers | frontend/css/05-sidebars-themes.css:2493 |
-| choice controls, the owner's 2026-09-24 pass (INBOX 409, 411) | frontend/css/08-consistency.css:9006 |
+| choice controls, the owner's 2026-09-24 pass (INBOX 409, 411) | frontend/css/08-consistency.css:9001 |
 | column-flex cards keep their full width | frontend/css/07-whiteboard-misc.css:3704 |
 | compressing a long conversation (§35I) | frontend/css/02-chat-graph.css:822 |
 | curated themes | frontend/css/01-forms-settings.css:3526 |
@@ -14508,23 +14508,23 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | meeting notes (§17) | frontend/css/02-chat-graph.css:1584 |
 | model cards: the Models screen's suggested downloads (INBOX 444) | frontend/css/01-forms-settings.css:5912 |
 | motion: a dialog element arrives and leaves like the popup recipe | frontend/css/ui-reveal-lazy.css:94 |
-| motion: a heavy page's first visit (INBOX 580) | frontend/css/08-consistency.css:10230 |
+| motion: a heavy page's first visit (INBOX 580) | frontend/css/08-consistency.css:10225 |
 | motion: a hover card leaves as it came | frontend/css/ui-reveal-lazy.css:85 |
-| motion: a hover eases (2026-10-05) | frontend/css/08-consistency.css:10087 |
-| motion: a list settles in where its skeleton was (2026-10-05) | frontend/css/08-consistency.css:10067 |
+| motion: a hover eases (2026-10-05) | frontend/css/08-consistency.css:10082 |
+| motion: a list settles in where its skeleton was (2026-10-05) | frontend/css/08-consistency.css:10062 |
 | motion: a menu or popover grows from what opened it (INBOX 103, 2026-10-05) | frontend/css/10-responsive.css:277 |
 | motion: a menu that hangs off a button grows from it (INBOX 1565) | frontend/css/ui-reveal-lazy.css:50 |
 | motion: a note's hover card fades in (INBOX 1462) | frontend/css/graph-lazy.css:446 |
-| motion: a page arrives (INBOX 459 (2), 580) | frontend/css/08-consistency.css:10198 |
+| motion: a page arrives (INBOX 459 (2), 580) | frontend/css/08-consistency.css:10193 |
 | motion: a panel or bar that a click shows fades in (INBOX 1565) | frontend/css/ui-reveal-lazy.css:8 |
 | motion: a plus becomes a minus (INBOX 1506 B; the vocabulary is in | frontend/css/library-lazy.css:9999 |
-| motion: a popup arrives, and leaves the way it came (INBOX 580, 2026-10-05) | frontend/css/08-consistency.css:10309 |
-| motion: a sidebar's contents arrive from its edge (INBOX 459 (2)) | frontend/css/08-consistency.css:10128 |
+| motion: a popup arrives, and leaves the way it came (INBOX 580, 2026-10-05) | frontend/css/08-consistency.css:10304 |
+| motion: a sidebar's contents arrive from its edge (INBOX 459 (2)) | frontend/css/08-consistency.css:10123 |
 | motion: an Insert menu's chevron turns open, as a select's does | frontend/css/library-lazy.css:9994 |
-| motion: one sliding indicator for every strip (INBOX 459 (2), 2026-10-05) | frontend/css/08-consistency.css:9948 |
-| motion: one vocabulary for what opens and folds (INBOX 1506 B) | frontend/css/08-consistency.css:10351 |
+| motion: one sliding indicator for every strip (INBOX 459 (2), 2026-10-05) | frontend/css/08-consistency.css:9943 |
+| motion: one vocabulary for what opens and folds (INBOX 1506 B) | frontend/css/08-consistency.css:10346 |
 | motion: the floating panels join the menu's recipe (INBOX 1415) | frontend/css/10-responsive.css:368 |
-| motion: the opening curtain lifts (INBOX 577) | frontend/css/08-consistency.css:10373 |
+| motion: the opening curtain lifts (INBOX 577) | frontend/css/08-consistency.css:10368 |
 | moved from 07-whiteboard-misc.css (boot CSS cap, 2026-10-17): the OCR workspace's own rules, whose selectors name only ocr-* classes and ids that no boot rule | frontend/css/library-lazy.css:8359 |
 | moved from 07-whiteboard-misc.css (canvasui, the boot CSS budget): board-only rules whose class names no boot file draws and no later boot rule competes with, in their old order | frontend/css/library-lazy.css:6815 |
 | moved from the boot sheets (Brief 101a, room under the boot CSS cap): rules whose selectors name only the Library | frontend/css/library-lazy.css:1254 |
@@ -14540,11 +14540,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | one control height per Library header row | frontend/css/07-whiteboard-misc.css:5392 |
 | one gap under every card heading | frontend/css/01-forms-settings.css:4934 |
 | one line of facts: a note's meta row | frontend/css/08-consistency.css:2865 |
-| one popup, three tiers (INBOX 456, DESIGN.md "A popup window or panel") | frontend/css/08-consistency.css:9656 |
+| one popup, three tiers (INBOX 456, DESIGN.md "A popup window or panel") | frontend/css/08-consistency.css:9651 |
 | one size for every dropdown | frontend/css/01-forms-settings.css:4897 |
 | one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2178 |
-| one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:4315 |
-| optional extras (Settings) | frontend/css/00-tokens-shell.css:1702 |
+| one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:4321 |
+| optional extras (Settings) | frontend/css/00-tokens-shell.css:1708 |
 | page margins (Appearance > Page Margins) | frontend/css/07-whiteboard-misc.css:2667 |
 | previews on the Library's document and board cards | frontend/css/library-lazy.css:2937 |
 | radio groups as choices, not as a list of dots (§35L) | frontend/css/06-timeline-dialogs.css:1311 |
@@ -14556,7 +14556,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | resizable sidebars | frontend/css/05-sidebars-themes.css:1821 |
 | results: the list-row recipe | frontend/css/03-dashboard-widgets.css:1243 |
 | rich markdown blocks (tables, quotes, rules, task lists) | frontend/css/01-forms-settings.css:1243 |
-| rows instead of cards | frontend/css/00-tokens-shell.css:2339 |
+| rows instead of cards | frontend/css/00-tokens-shell.css:2345 |
 | rules recovered from inline style attributes (audit of §40) | frontend/css/07-whiteboard-misc.css:1049 |
 | saved filters | frontend/css/05-sidebars-themes.css:663 |
 | screen-reader-only announcements | frontend/css/04-chat-dock-appearance.css:2716 |
@@ -14574,13 +14574,13 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | spacious density (third option alongside comfortable/compact) | frontend/css/04-chat-dock-appearance.css:1961 |
 | status and foot | frontend/css/sketch-pad.css:520 |
 | sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:11254 |
-| tab navigation (Wave A; pill style inside the top bar in Wave L) | frontend/css/00-tokens-shell.css:3557 |
+| tab navigation (Wave A; pill style inside the top bar in Wave L) | frontend/css/00-tokens-shell.css:3563 |
 | text inputs (§36B) | frontend/css/01-forms-settings.css:225 |
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:842 |
 | the "?" head row and its help body | frontend/css/01-forms-settings.css:5461 |
-| the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/08-consistency.css:10383 |
-| the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/08-consistency.css:9861 |
-| the AI status dot | frontend/css/00-tokens-shell.css:1565 |
+| the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/08-consistency.css:10378 |
+| the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/08-consistency.css:9856 |
+| the AI status dot | frontend/css/00-tokens-shell.css:1571 |
 | the Ask box explaining itself (§35A) | frontend/css/06-timeline-dialogs.css:1290 |
 | the Ask box reads as one composer | frontend/css/07-whiteboard-misc.css:3041 |
 | the Connections dialog (REDESIGN.md §R7.3) | frontend/css/07-whiteboard-misc.css:5208 |
@@ -14590,7 +14590,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the Documents editor on a small laptop (INBOX 430's re-scope) | frontend/css/10-responsive.css:2459 |
 | the Graph dock's second row, and the nine pixels that cause it | frontend/css/08-consistency.css:2532 |
 | the HUD: a momentary readout, not a notification | frontend/css/07-whiteboard-misc.css:7547 |
-| the Library (§4, §36F) | frontend/css/00-tokens-shell.css:1851 |
+| the Library (§4, §36F) | frontend/css/00-tokens-shell.css:1857 |
 | the Library on a phone (BACKLOG §116.1 item 3) | frontend/css/07-whiteboard-misc.css:9056 |
 | the Library tab's floating action is not the whiteboard's | frontend/css/07-whiteboard-misc.css:10557 |
 | the Library's Activity rows (library.js, `library-${item.kind}`) | frontend/css/library-lazy.css:4882 |
@@ -14610,7 +14610,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the assistant's head and its three verbs (the owner, 2026-09-24: | frontend/css/04-chat-dock-appearance.css:4769 |
 | the assistant's three verbs (INBOX 192) | frontend/css/library-lazy.css:1141 |
 | the attachment card (INBOX 440 (2), DESIGN.md "A file attached to a | frontend/css/05-sidebars-themes.css:422 |
-| the bar's three zones | frontend/css/00-tokens-shell.css:3303 |
+| the bar's three zones | frontend/css/00-tokens-shell.css:3309 |
 | the bar: colours, size and style, the sheet | frontend/css/sketch-pad.css:115 |
 | the block bar (INBOX 421 b) | frontend/css/09-editor.css:906 |
 | the board panel, sorted into the questions it answers | frontend/css/07-whiteboard-misc.css:4997 |
@@ -14649,13 +14649,13 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the export dialog (WHITEBOARD_PLAN.md Phase 3, decision 4) | frontend/css/board-lazy.css:6 |
 | the faded notes card (WORLD_CLASS_PLAN 15, I4) | frontend/css/03-dashboard-widgets.css:4502 |
 | the field: the glyph inside, Stop only while something is loading | frontend/css/03-dashboard-widgets.css:1072 |
-| the file picker, in the app's own clothes | frontend/css/08-consistency.css:9293 |
+| the file picker, in the app's own clothes | frontend/css/08-consistency.css:9288 |
 | the file type picker (INBOX 1482) | frontend/css/library-lazy.css:9929 |
 | the first steps (first-run.js; the head row, the fold and the bar are | frontend/css/05-sidebars-themes.css:3762 |
 | the flat looks carry no glow on a button | frontend/css/08-consistency.css:3969 |
 | the flat looks: a selected tab is a place, not an action | frontend/css/08-consistency.css:3088 |
 | the formatting strip says what the caret is already in | frontend/css/09-editor.css:885 |
-| the glass card | frontend/css/00-tokens-shell.css:3830 |
+| the glass card | frontend/css/00-tokens-shell.css:3836 |
 | the graph node panel becomes a sheet (GRAPH_PLAN Phase 6) | frontend/css/07-whiteboard-misc.css:9928 |
 | the graph's floating controls clear its New note (INBOX 430) | frontend/css/10-responsive.css:2352 |
 | the graph's legend: one container, not a pill in a box | frontend/css/08-consistency.css:3322 |
@@ -14679,34 +14679,34 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the one map chip (MINDMAP_PLAN.md §5 item 12) | frontend/css/05-sidebars-themes.css:791 |
 | the one popover shell (UI_MODERNISATION_PLAN.md, Phase 2) | frontend/css/07-whiteboard-misc.css:7732 |
 | the orphan-row pattern, everywhere else it appears (§36B) | frontend/css/06-timeline-dialogs.css:1719 |
-| the overview strip | frontend/css/00-tokens-shell.css:1913 |
+| the overview strip | frontend/css/00-tokens-shell.css:1919 |
 | the pad | frontend/css/sketch-pad.css:42 |
 | the page scrollers scroll on the compositor | frontend/css/08-consistency.css:4589 |
-| the page shell (§35L) | frontend/css/00-tokens-shell.css:3647 |
+| the page shell (§35L) | frontend/css/00-tokens-shell.css:3653 |
 | the palette on a touch screen (INBOX 464) | frontend/css/10-responsive.css:2618 |
 | the phone header fits inside the phone | frontend/css/05-sidebars-themes.css:5608 |
 | the picker itself | frontend/css/05-sidebars-themes.css:3643 |
 | the primary action floats, where a dock has one | frontend/css/07-whiteboard-misc.css:10164 |
 | the quick-nav chord's guide | frontend/css/chord-guide-lazy.css:5 |
 | the reader: one scroller, the page set as prose | frontend/css/03-dashboard-widgets.css:1394 |
-| the reply head on Ask's answer, the draft and the guide (INBOX 471) | frontend/css/08-consistency.css:9924 |
+| the reply head on Ask's answer, the draft and the guide (INBOX 471) | frontend/css/08-consistency.css:9919 |
 | the rich picker (rich-picker.js; DESIGN.md's recipe index) | frontend/css/05-sidebars-themes.css:882 |
 | the run list (AGENT_SKILLS_REFORM.md, Phase C) | frontend/css/07-whiteboard-misc.css:1439 |
-| the scroll container (§36A) | frontend/css/00-tokens-shell.css:1086 |
-| the selection tick in Rows (INBOX 426 z, image 91) | frontend/css/08-consistency.css:9413 |
+| the scroll container (§36A) | frontend/css/00-tokens-shell.css:1092 |
+| the selection tick in Rows (INBOX 426 z, image 91) | frontend/css/08-consistency.css:9408 |
 | the selection tick, in the app's own language | frontend/css/07-whiteboard-misc.css:4252 |
 | the settings jump list | frontend/css/07-whiteboard-misc.css:10311 |
 | the settings sheet takes the touch floor | frontend/css/01-forms-settings.css:5594 |
-| the spine | frontend/css/00-tokens-shell.css:2289 |
+| the spine | frontend/css/00-tokens-shell.css:2295 |
 | the spine on the other edge (MINDMAP_PLAN.md §13e) | frontend/css/07-whiteboard-misc.css:8260 |
-| the status bar (§36D) | frontend/css/00-tokens-shell.css:3221 |
+| the status bar (§36D) | frontend/css/00-tokens-shell.css:3227 |
 | the status bar from 820 to 959: one item fewer | frontend/css/10-responsive.css:1289 |
-| the status bar on a small phone | frontend/css/00-tokens-shell.css:3530 |
+| the status bar on a small phone | frontend/css/00-tokens-shell.css:3536 |
 | the status bar's Other devices icon and panel (INBOX 896) | frontend/css/lan-lazy.css:77 |
 | the status line and the recent searches | frontend/css/03-dashboard-widgets.css:1141 |
 | the step group (Perplexity's "Finished N steps") | frontend/css/02-chat-graph.css:4188 |
 | the strip's three doors (MINDMAP_PLAN.md §13b) | frontend/css/07-whiteboard-misc.css:8553 |
-| the strips that appear only when they apply | frontend/css/00-tokens-shell.css:1928 |
+| the strips that appear only when they apply | frontend/css/00-tokens-shell.css:1934 |
 | the structural blocks (INBOX 421 b) | frontend/css/05-sidebars-themes.css:1448 |
 | the suggestion menu, the dictionary, and the goal | frontend/css/05-sidebars-themes.css:4974 |
 | the switch's hit target (MODERNISATION_AUDIT.md Brief 8) | frontend/css/07-whiteboard-misc.css:7868 |
@@ -14728,10 +14728,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | top bar polish | frontend/css/05-sidebars-themes.css:4239 |
 | transcluded notes (![[note]]) | frontend/css/05-sidebars-themes.css:1641 |
 | two-up cards in tablet portrait | frontend/css/07-whiteboard-misc.css:9869 |
-| type to filter a long list (row 1643, `listFilter` in sheets-selects.js) | frontend/css/08-consistency.css:11245 |
+| type to filter a long list (row 1643, `listFilter` in sheets-selects.js) | frontend/css/08-consistency.css:11240 |
 | user-tunable corner rounding | frontend/css/04-chat-dock-appearance.css:1930 |
 | web panel (search + reader) | frontend/css/03-dashboard-widgets.css:977 |
-| what a wide screen is for | frontend/css/00-tokens-shell.css:3657 |
+| what a wide screen is for | frontend/css/00-tokens-shell.css:3663 |
 | what it learned (WORLD_CLASS_PLAN I9; lazy with settings-controls.js, which draws the rows) | frontend/css/settings-controls-lazy.css:342 |
 | what the AI remembers (ROADMAP §39B) | frontend/css/07-whiteboard-misc.css:1979 |
 | what the agent found, as things you can open | frontend/css/07-whiteboard-misc.css:5351 |
@@ -14745,7 +14745,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 
 | File | Lines |
 |---|---|
-| frontend/css/00-tokens-shell.css | 4345 |
+| frontend/css/00-tokens-shell.css | 4351 |
 | frontend/css/01-forms-settings.css | 6318 |
 | frontend/css/02-chat-graph.css | 5277 |
 | frontend/css/03-dashboard-widgets.css | 4964 |
@@ -14753,11 +14753,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/05-sidebars-themes.css | 5993 |
 | frontend/css/06-timeline-dialogs.css | 3697 |
 | frontend/css/07-whiteboard-misc.css | 11685 |
-| frontend/css/08-consistency.css | 11456 |
+| frontend/css/08-consistency.css | 11451 |
 | frontend/css/09-editor.css | 991 |
 | frontend/css/10-responsive.css | 3143 |
 | frontend/css/answer-foot-lazy.css | 230 |
-| frontend/css/appearance-panel-lazy.css | 337 |
+| frontend/css/appearance-panel-lazy.css | 336 |
 | frontend/css/appearance-panel-own-lazy.css | 86 |
 | frontend/css/ask-compose-lazy.css | 382 |
 | frontend/css/atlas-lazy.css | 1468 |

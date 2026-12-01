@@ -18,7 +18,7 @@ def test_revealed_elements_fade_in_by_opacity_alone() -> None:
 
 SETTINGS = [
     "#settings-modal .settings-reset-section", "#settings-modal .setting-hint-row", "#settings-modal .prefs-save-row",
-    "#settings-modal details[open] > :not(summary)", "#settings-modal .status:not(:empty)", "#learned-check-result",
+    "#settings-modal details[open]::details-content", "#settings-modal .status:not(:empty)", "#learned-check-result",
     "#learned-run-note:not(:empty)", "#learned-list:not(:empty)", "#prefs-unsaved:not(.hidden)", "#template-cancel", ".task-log-lines", ".log-error-badge", ".dash-wordmark",
 ]
 
