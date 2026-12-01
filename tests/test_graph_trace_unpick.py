@@ -1,4 +1,4 @@
-"""Trace: a second click on the start (or the end) takes it back, and the minimap folds and is fitted around."""
+"""Source text: the canvas handlers and the minimap fold are read from graph.js and graph-canvas.js, because a click on a drawn canvas cannot be driven without a browser (the sweeps do that). Trace: a second click on the start (or the end) takes it back, and the minimap folds and is fitted around."""
 
 from __future__ import annotations
 

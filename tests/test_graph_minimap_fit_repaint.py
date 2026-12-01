@@ -1,4 +1,4 @@
-"""A fit repaints the minimap, so its viewport rectangle is not measured against stale note positions."""
+"""Source text: the call order inside graph.js `fit` (a minimap paint queued before the camera moves) is not observable from a unit run, so this reads the function body. A fit repaints the minimap, so its viewport rectangle is not measured against stale note positions."""
 from pathlib import Path
 
 GRAPH = Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph.js"
