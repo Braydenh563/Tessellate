@@ -69,10 +69,13 @@ const { boot } = require('./lib.js');
     // remark's roll, under 0.05, comes first), so the roll is held at 0.1 for the one tick.
     const roll = Math.random;
     Math.random = () => 0.1;
+    const b = document.getElementById('nm-buddy');
+    //: What the tick saw, for a run where it did not drift (it returns early on each of these).
+    const saw = { state: b.dataset.state || '', anim: nmb.anim?.playState || '', glide: nmb.glideAnim?.playState || '', react: Date.now() - Math.max(nmb.reactAt || 0, nmb.lastPoke || 0), hour: new Date().getHours(), seed: b.dataset.seed || '', cls: b.className, act: nmb.act || '', away: !!nmb.away, cover: nameMarkBuddyBehindCover(), menu: nameMarkBuddyMenuOpen(), still: nameMarkBuddyStill(), hidden: document.hidden, pose: b.dataset.pose || '', idle: Date.now() - nmb.lastInput, hold: nmb.exprHold || '' };
     try { window.__timerFns.nameMarkBuddyTick(true); } finally { Math.random = roll; }
-    return document.getElementById('nm-buddy').dataset.expr || '';
+    return { expr: b.dataset.expr || '', saw, after: { cls: b.className, act: nmb.act || '', hold: nmb.exprHold || '', timer: !!nmb.exprTimer } };
   });
-  if (!drift) fails.push('drift: no change');
+  if (!drift.expr) fails.push(`drift: no change ${JSON.stringify(drift)}`);
   // Cost of a swap, uncached and cached.
   // Its event faces were drawn ahead in idle time: a swap to any of them is
   // a cached picture. A face never drawn (dramatic) is reported, not judged.
