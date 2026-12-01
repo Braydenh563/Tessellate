@@ -265,30 +265,32 @@ def test_two_searches_in_one_reply_both_run(monkeypatch, app_state):
 
 
 def test_three_pages_in_one_reply_are_fetched_side_by_side(monkeypatch, app_state, session):
-    import time
+    """Concurrency is counted, not timed: each fetch waits at a three-party
+    barrier, which only opens when all three are in flight at once. Fetched in
+    series, the first would wait alone until the barrier times out and the
+    page would fail (a stopwatch on real sleeps failed under CI load)."""
+    import threading
 
     from tessellate.core import deps
     from tessellate.search import websearch
 
     deps.get_config().set_preference("web_search_enabled", True)
     fetched = []
+    together = threading.Barrier(3, timeout=10)
 
     def slow(url):
         fetched.append(url)
-        time.sleep(0.4)
+        together.wait()
         return {"url": url, "title": url, "text": "page text", "links": []}
 
     monkeypatch.setattr(websearch, "fetch_readable", slow)
     monkeypatch.setattr(agent.tools, "ollama_tools", lambda allowed=None: [])
     urls = [f"https://site{i}.example/" for i in range(3)]
     fake = _Fake([[{"name": "read_url", "arguments": {"url": u}} for u in urls], []])
-    started = time.monotonic()
     events = list(agent.run_agent(session, "q", [], _Models(), fake))
-    elapsed = time.monotonic() - started
     oks = [e for e in events if e.get("type") == "tool" and e.get("ok")]
-    assert len(oks) == 3
+    assert len(oks) == 3, "all three pages were in flight together, so the barrier opened"
     assert sorted(fetched) == urls, "each page fetched once, not again by the call"
-    assert elapsed < 1.0, f"three 0.4s pages took {elapsed:.2f}s: fetched in series"
 
 
 def test_no_match_is_not_said_to_be_an_empty_notebook():
