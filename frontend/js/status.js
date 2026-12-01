@@ -942,7 +942,8 @@ function toastStack(box, change) {
   //: the stack hangs from the top.
   for (const t of [...box.children]) if (!before.has(t) && top) box.prepend(t);
   toastLayout(box);
-  if (box.id === "toast-box") (toastYield(), toastClear());
+  if (box.id === "toast-box") toastYield();
+  if (box.id === "toast-box") toastClear();
   const cs = getComputedStyle(box);
   const ms = parseFloat(cs.getPropertyValue("--ui-base")) * 1000;
   if (!ms || toastReduced()) return;

@@ -51,4 +51,4 @@ def test_a_toast_held_at_the_top_or_no_toast_or_a_wide_window_clears_nothing():
 
 def test_the_stack_calls_it_on_every_change():
     src = frontend_text("status.js")
-    assert "toastYield(), toastClear()" in src
+    assert 'if (box.id === "toast-box") toastClear();' in src
