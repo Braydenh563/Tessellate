@@ -1,5 +1,5 @@
 // settings-appearance.js: the Appearance pane's drawing: theme presets, glass rows, the pane render, the palette grid and the reset.
-// Split out of settings.js (L-world-class-914): wrapped, loaded in the `settingsControls` bundle (lazy-entries.js) before settings-controls-appearance.js, so it is here before the Settings window can be drawn.
+// Split out of settings.js (L-world-class-914): wrapped, loaded in the `settingsControls` bundle (lazy-entries.js) before settings-controls-maintenance.js (which wraps `renderThemePresets` at load) and settings-controls-appearance.js, so it is here before the Settings window can be drawn.
 // Shared `let`s stay in settings.js; this file reads and writes them as globals.
 
 (() => {
@@ -106,7 +106,8 @@
   }
 
   function renderAppearance() {
-    renderThemePresets();
+    //: Through `window`: settings-controls-maintenance.js wraps the global to add the cards' preview eyes.
+    window.renderThemePresets();
     const holder = $("accent-swatches");
     holder.replaceChildren();
     for (const accent of ACCENTS) {

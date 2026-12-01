@@ -8551,19 +8551,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `_segActive` | frontend/js/settings-appearance.js:6 |
-| `applyAccent` | frontend/js/settings-appearance.js:310 |
-| `manualOverrides` | frontend/js/settings-appearance.js:321 |
+| `applyAccent` | frontend/js/settings-appearance.js:311 |
+| `manualOverrides` | frontend/js/settings-appearance.js:322 |
 | `renderAppearance` | frontend/js/settings-appearance.js:108 |
-| `renderBgMotionHint` | frontend/js/settings-appearance.js:472 |
-| `renderBgStyleGrid` | frontend/js/settings-appearance.js:368 |
-| `renderBgStyleHint` | frontend/js/settings-appearance.js:328 |
+| `renderBgMotionHint` | frontend/js/settings-appearance.js:473 |
+| `renderBgStyleGrid` | frontend/js/settings-appearance.js:369 |
+| `renderBgStyleHint` | frontend/js/settings-appearance.js:329 |
 | `renderGlassRows` | frontend/js/settings-appearance.js:95 |
-| `renderPaletteGrid` | frontend/js/settings-appearance.js:235 |
-| `renderProgressMotionHint` | frontend/js/settings-appearance.js:458 |
+| `renderPaletteGrid` | frontend/js/settings-appearance.js:236 |
+| `renderProgressMotionHint` | frontend/js/settings-appearance.js:459 |
 | `renderThemePresets` | frontend/js/settings-appearance.js:12 |
-| `resetAppearance` | frontend/js/settings-appearance.js:287 |
+| `resetAppearance` | frontend/js/settings-appearance.js:288 |
 | `themeDefaultAccent` | frontend/js/settings-appearance.js:71 |
-| `toggleBgArt` | frontend/js/settings-appearance.js:445 |
+| `toggleBgArt` | frontend/js/settings-appearance.js:446 |
 
 ### frontend/js/settings-controls-about.js (11)
 
