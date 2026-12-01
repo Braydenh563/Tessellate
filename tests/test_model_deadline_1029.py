@@ -34,6 +34,7 @@ class HangingModel:
         #: Set when a request is held and when a client closes one: the tests
         #: wait on these, not on a wall-clock poll a loaded runner can miss.
         self.holding = threading.Event()
+        self.chat_held = threading.Event()  # an answer call (/api/chat) is held
         self.client_closed = threading.Event()
         self._stop = False
         threading.Thread(target=self._accept, daemon=True).start()
@@ -61,6 +62,8 @@ class HangingModel:
                 return
             self.held += 1
             self.holding.set()
+            if data.startswith(b"POST /api/chat"):
+                self.chat_held.set()
             while True:
                 chunk = conn.recv(65536)  # the rest of the body, then silence
                 if not chunk:
@@ -402,6 +405,22 @@ def test_the_non_streaming_chat_answers_after_its_deadline_and_cuts_the_model(ap
     fired, cut, waited = causes
     for seen in causes:
         seen.clear()  # the filing above refused fast on no model: only /chat counts
+    # The route's 0.6 s deadline goes off once the model holds the answer call,
+    # not before: on a slow runner /chat's own setup (status, /api/show) can
+    # outlast 0.6 s, and the cut then lands before the call is sent (PR 333 CI,
+    # py3.11). The budget is unchanged; only when it starts counting is fixed.
+    counting = deadline.threading.Timer
+
+    class ChatHeldFirst(counting):
+        def __init__(self, seconds, fn, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003
+            def go(*a, **k):  # noqa: ANN002, ANN003, ANN202
+                if seconds == 0.6:
+                    _seen(hanging.chat_held)
+                return fn(*a, **k)
+
+            super().__init__(seconds, go, *args, **kwargs)
+
+    monkeypatch.setattr(deadline.threading, "Timer", ChatHeldFirst)
     # Which answer calls the route itself made (not the app's mm- jobs, nor the
     # status probe): under load the route can answer from the notes alone after
     # its deadline fired, with no model call to cut (PR 333 CI, py3.12).
