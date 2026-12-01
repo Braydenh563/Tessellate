@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 96 | 109 | 4 | 0 | 0 | 209 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 173 | 54 | 1 | 0 | 357 |
-| general | 0 | 12 | 1 | 0 | 0 | 13 |
-| all | 226 | 294 | 59 | 1 | 0 | 579 |
+| general | 0 | 13 | 1 | 0 | 0 | 14 |
+| all | 226 | 295 | 59 | 1 | 0 | 580 |
 
 ## graph
 
@@ -393,6 +393,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-92** `general` open, S: LAN keep-alive reset on CI: either lanserve._port_step closed the listener after a lantrust.refresh verdict change, or the accepted socket closed before its first byte; read the printed server.log tail at the next failure. From CI #320 (test_lan.py:506). Evidence: ConnectionResetError in the TLS handshake after two good LAN requests; 25 of 25 local passes. The lanserve and lantrust lines now reach server.log and the test prints its tail on failure
 - [ ] **L-general-95** `general` open, M: Wall-clock bounds in tests, group C: model, provider, job, harness and LAN timing tests. From L-general-70 split, hub 2026-12-01. Evidence: 16 files: test_ask_wait_1027.py test_audit_1030_ai_web.py test_embedding_warmup.py test_engine_plan.py test_harness_robustness.py test_job_backpressure.py test_jobs_pool.py test_lan.py test_model_deadline_1029.py test_model_gate.py test_provider_sockets.py test_restart_everywhere.py test_searxng_install.py test_server_shutdown.py test_silent_model_probe_l130.py test_speculative_retrieval.py. Convert each wall-clock bound (perf_counter/monotonic/time differences compared with a number) to CPU time, an op count or an event-held fake clock, keeping every budget and the test intent; list found by the AST prototype in the L-70 row. One PR; close this row in it.
 - [ ] **L-general-97** `general` open, M: Wall-clock bounds in tests, group E: filing, reminders, search and other timing tests. From L-general-70 split, hub 2026-12-01. Evidence: 18 files: test_account.py test_background_filing.py test_document_claim_check.py test_duplicates_scan_speed.py test_edit_embeds_off_request.py test_export_folder.py test_flow_1683.py test_import_report.py test_injection_fence.py test_lexical_filing.py test_notebook_stats_chat.py test_reminder_magic_hard_2210.py test_reminder_notifier.py test_reminder_suggest.py test_resurface_spec.py test_search_engine_spec.py test_search_prefix.py test_topics_kg6.py. Convert each wall-clock bound (perf_counter/monotonic/time differences compared with a number) to CPU time, an op count or an event-held fake clock, keeping every budget and the test intent; list found by the AST prototype in the L-70 row. One PR; close this row in it.
+- [ ] **L-general-98** `general` open, S: Documents and map at 768: the code dock wraps to two rows and a map action covers the side-panel stat line (left from L-general-82). From wrapzoom-docs THEME=dark VPS=5-9, L-general-82 remainder, 2026-12-01. Evidence: 768x1024: code/py .doc-dock wraps identity and actions to 2 rows (h94); wb/map/side/map a .wb-map-actions button covers the #wb-side-map-facts stat line. The focus-sidebar-over-text finding was settled as an intended drawer layer in L-general-82.
 
 ## Owner calls
 
