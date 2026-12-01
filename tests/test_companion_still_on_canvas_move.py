@@ -122,12 +122,10 @@ def test_atlas_arms_hold_under_a_board_gesture_even_when_they_turn_fast():
     the rig redrew the body through the gesture. The hold is checked before the fast-shoulder path, so a fast
     arm cannot draw over it, and a walk still draws (its legs carry it across the board).
     """
-    # The wait test moved into `atlasRigFrame.waits` (the function-size cap): the hold is its first clause.
+    # The hold is `atlasRigFrame.boardHeld` (the function-size cap), OR'd into the gap test's condition: a fast
+    # shoulder only clears the gap clause, so it cannot draw over the hold.
     js = frontend_text("atlas-motion.js")
     body = _fn(js, "function atlasRigFrame(")
-    assert re.search(r"if \(live && buddy && atlasRigFrame\.waits\(rig, buddy, now\)\) \{\s*atlasRigFrame\.again\(rig\);\s*return;", body), "the rig does not ask whether to wait"
-    waits = js[js.index("atlasRigFrame.waits = ") :]
-    waits = waits[: waits.index(";\n")]
-    hold = re.search(r'\(buddy\.hasAttribute\?\.\("data-board-moving"\) && !buddy\.classList\.contains\("nmb-walking"\)\) \|\|', waits)
-    assert hold, "the rig does not hold under a board gesture"
-    assert hold.start() < waits.index("!rig.fast"), "the fast-shoulder path runs before the board hold"
+    assert 'atlasRigFrame.boardHeld = (buddy) => buddy.hasAttribute?.("data-board-moving") && !buddy.classList.contains("nmb-walking");' in js, "the rig does not hold under a board gesture"
+    gate = re.search(r"if \(live && buddy && \(\(rig\.at && [^\n]*!rig\.fast[^\n]*\) \|\| atlasRigFrame\.boardHeld\(buddy\)\)\) \{\s*atlasRigFrame\.again\(rig\);\s*return;", body)
+    assert gate, "the fast-shoulder path runs before the board hold"
