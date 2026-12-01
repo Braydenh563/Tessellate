@@ -26,10 +26,9 @@ def test_companion_internals_the_sweeps_call_are_on_nmb_sweep():
 
 def test_phone_sidebar_openers_mount_as_each_surface_is_built():
     text = (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
-    assert (
-        'for (const surface of ["notes", "chat", "documents", "library"]) onSurface(surface, mountPhoneSidebarOpeners);'
-        in text
-    )
+    # One call per surface: tests/test_phone_sidebar_openers_lazy.py pins each builder by name.
+    for surface in ("notes", "chat", "documents", "library"):
+        assert f'onSurface("{surface}", mountPhoneSidebarOpeners);' in text
 
 
 def test_notes_sidebar_is_wired_when_its_surface_is_built():
