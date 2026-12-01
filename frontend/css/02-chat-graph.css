@@ -2370,7 +2370,8 @@ kbd {
 /* The wrap and the pixel are blocks at the host's corner (L-ui-modernisation-60): an
    inline-block wrap set the pixel on its line's baseline, 9px under the
    pointer, and a stronger button rule kept 4px of padding each side, so the
-   menu opened 14px from the pointer (anchorsmotion.js, 1440x600). */
+   menu opened 14px from the pointer (anchorsmotion.js, 1440x600). L-general-85 measured
+   the same line box from the other side: 15px from its opener, not 5. */
 .pointer-menu-host > .menu-wrap {
   display: block;
   line-height: 0;
