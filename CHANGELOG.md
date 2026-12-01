@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- A note you just opened ranks above one written in the same second: its opened time now carries the UTC offset like every other time, so the browser no longer reads it as local time
 - The corner companion's arms move smoothly when they swing fast: its rig keeps drawing at 30 a second at rest but draws every frame while a shoulder turns faster than 120 degrees a second (atlas669-clicks largest arm turn a frame 6.7 to 4.5 degrees; L-general-89).
 - The companion's large face keeps still when it is stroked, booped, tickled, patted, twirled or flipped: the act turns about its own point without moving the face's scale pivot, so the figure no longer jumps 55px in one frame (atlas669-clicks companion steps over the limit 83 to 37 and 182 to 45; L-general-89).
 - The two scroll-edge shadows (header and dock, notes and library sub-tabs) share one token; four hand-written drops are left, all glows (L-ui-modernisation-27).
@@ -196,6 +197,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Docs: ARCHITECTURE.md no longer says documents have no revisions, that the packaged app has no stdio MCP, that the .msi ships, or that assets cannot be cached immutable (each checked against the code); RELEASING.md names the pyproject version test, fastembed as the optional engine, and ROADMAP's milestone table as the 1.0 criteria (L-general-22, L-general-24).
 - Docs: SECURITY.md has a Known gaps list, and CONTRIBUTING.md a 30-day dependency-age floor that dependabot.yml now enforces with a cooldown (L-general-7).
 ## [Unreleased]
+- A note you just opened ranks above one written in the same second: its opened time now carries the UTC offset like every other time, so the browser no longer reads it as local time
 - Documents: the editor no longer throws "setDocView is not defined" on a warm-up that loads the library bundle a file at a time; documents-view.js waits for the whole bundle instead of fetching documents.js alone.
 - Chat dock: the Thinking fold chevron holds its place when the fold opens (the open panel is a ring and the summary keeps its padding, 0 px against 1 and 2.4); the model picker re-places and caps itself to the window each time a group opens or a search narrows it, so Hugging Face plus Ollama lists scroll under a fixed search at 600, 768 and 1080 px high.
 - Ask, thread chips on a phone: wrapped chips keep a finger's row gap, so each reaches a 44px tap area (45px measured at 360 wide, from 35px for the worst) (L-chat-277).
