@@ -831,21 +831,17 @@ function wbMapThemeDialog() {
 
 //: The whole map's rows: decision 8's ten fields and the map's own two.
 function wbMapThemeMapRows() {
-  const out = [];
-  for (const def of WB_MAP_THEME_GROUPS) {
-    //: One block per group, so a wide dialog can run the groups in two columns without cutting one in half.
-    const group = document.createElement("div");
-    group.className = "wb-map-theme-group";
+  //: One block per group, so a wide window can set them in two columns
+  //: (L-ui-modernisation-61: one column was 1002px in a 900px window and scrolled).
+  return WB_MAP_THEME_GROUPS.map((group) => {
+    const block = document.createElement("div");
+    block.className = "wb-map-theme-group";
     const head = document.createElement("h4");
     head.className = "setting-subhead";
-    head.textContent = def.label;
-    group.appendChild(head);
-    for (const field of def.fields) {
-      group.appendChild(field.kind === "check" ? wbMapThemeCheck(field) : wbMapThemeSelect(field));
-    }
-    out.push(group);
-  }
-  return out;
+    head.textContent = group.label;
+    block.append(head, ...group.fields.map((field) => (field.kind === "check" ? wbMapThemeCheck(field) : wbMapThemeSelect(field))));
+    return block;
+  });
 }
 
 //: **One level's own look** (decision 40): the seven fields a level can set,
@@ -1724,12 +1720,18 @@ function wbRelativeLuminance(channels) {
 //: 390). The accent comes from the root's own attributes (the theme, the
 //: palette, Settings' custom colour on its style) and the system scheme, so
 //: those, read without a style pass, say when to read it again.
-function wbMapAccentInk(node) {
+//:
+//: **Read before the render writes, off the root** (L-ui-modernisation-61):
+//: read from the first topic's paint, with every topic just inserted, it
+//: restyled the whole board (13,022 elements, 180ms opening 500 topics)
+//: and the size pass restyled it all again. `renderWbObjects` asks first,
+//: while the page is clean; every `--accent` is set on the root.
+function wbMapAccentInk() {
   const root = document.documentElement;
   let sig = window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "d" : "l";
   for (const attr of root.attributes) sig += `|${attr.name}=${attr.value}`;
   if (wbMapCache.accentInk == null || wbMapCache.accentFor !== sig) {
-    wbMapCache.accentInk = wbCoreInkFor(getComputedStyle(node).getPropertyValue("--accent").trim()) || "";
+    wbMapCache.accentInk = wbCoreInkFor(getComputedStyle(root).getPropertyValue("--accent").trim()) || "";
     wbMapCache.accentFor = sig;
   }
   return wbMapCache.accentInk || null;
@@ -1782,7 +1784,7 @@ function wbPaintMapNode(el, d, index, colors, fills) {
   //: otherwise take the previous node's ink until the next render.
   //: A topic with no branch colour (the centre) is filled in the accent, so
   //: its ink is worked out from that (§14: the centre is solid by default).
-  const ink = colour ? wbCoreInkFor(colour) : wbMapAccentInk(node);
+  const ink = colour ? wbCoreInkFor(colour) : wbMapAccentInk();
   if (ink) node.style.setProperty("--wb-core-ink", ink);
   else node.style.removeProperty("--wb-core-ink");
 
@@ -2945,16 +2947,18 @@ function wbMapEdgeApply(wrap, geom) {
   else path.style.removeProperty("--wb-map-edge-colour");
   const hit = wrap.querySelector(".wb-map-edge-hit");
   hit.setAttribute("d", geom.line);
+  //: The grips only once built (`wbRenderMapEdges.grips`), which places them
+  //: itself from the topics as they are then.
   const handle = wrap.querySelector(".wb-map-edge-handle");
-  handle.setAttribute("cx", String(geom.grip.x));
-  handle.setAttribute("cy", String(geom.grip.y));
-  wbMapPlaceEdgeEnds(path, geom.ends);
-  for (const grip of path._wbEnds || []) {
-    if (geom.colour) grip.style.setProperty("--wb-map-edge-colour", geom.colour);
-    else grip.style.removeProperty("--wb-map-edge-colour");
+  if (handle) {
+    handle.setAttribute("cx", String(geom.grip.x));
+    handle.setAttribute("cy", String(geom.grip.y));
+    wbMapPlaceEdgeEnds(path, geom.ends);
+    for (const grip of [handle, ...(path._wbEnds || [])]) {
+      if (geom.colour) grip.style.setProperty("--wb-map-edge-colour", geom.colour);
+      else grip.style.removeProperty("--wb-map-edge-colour");
+    }
   }
-  if (geom.colour) handle.style.setProperty("--wb-map-edge-colour", geom.colour);
-  else handle.style.removeProperty("--wb-map-edge-colour");
   let text = wrap.querySelector(".wb-map-edge-label");
   if (!geom.label) {
     text?.remove();
@@ -2971,7 +2975,6 @@ function wbMapEdgeApply(wrap, geom) {
     text.setAttribute("dominant-baseline", "central");
     // bounding-box creates a solid hit area matching the text's box, preventing mis-clicks
     text.style.pointerEvents = "bounding-box";
-    text.style.cursor = "move";
     text.addEventListener("dblclick", (e) => {
       e.stopPropagation();
       const childId = Number(wrap.querySelector(".wb-map-edge").dataset.child);
@@ -3550,7 +3553,7 @@ function mapPaletteCommands() {
   for (const [value, name] of WB_MAP_LAYOUT_NAMES) {
     if (value !== wbMapLayout()) row("Map layout", `ph:tree-structure Layout: ${name}`, () => wbMapSetLayout(value));
   }
-  row("This map", "ph:file-text Write this map as a document", () => wbMapWriteDocument());
+  row("This map", "ph:file-text Write as a document", () => wbMapWriteDocument());
   for (const [format, name] of [["markdown", "Markdown outline"], ["opml", "OPML"], ["freemind", "FreeMind (.mm)"], ["xmind", "XMind (.xmind)"], ["text", "plain text"]]) {
     row("Export the map", `ph:export Export as ${name}`, () => wbExportMapText(format));
   }
@@ -4244,19 +4247,18 @@ function wbMapColumnPositions(index, layout) {
   };
   //: Rows from `y` down, or up from `y` (each row's bottom at the cursor),
   //: nearest first either way, so a branch reads away from its topic.
-  //: `flush` lays the rows against a right edge instead of a left one (the
-  //: fishbone's column), each indented leftward from it.
-  const stack = (rows, x, y, up, flush = null) => {
+  //: `edge` set, rows hang from a right edge instead: each indents in from it.
+  const stack = (rows, x, y, up, edge) => {
     let cursor = y;
+    const at = (r, s) => (edge == null ? x + r.depth * WB_MAP_INDENT : edge - r.depth * WB_MAP_INDENT - s.w);
     for (const r of rows) {
       const s = size(r.o);
-      const at = flush == null ? x + r.depth * WB_MAP_INDENT : flush - r.depth * WB_MAP_INDENT - s.w;
       if (up) {
         cursor -= s.h;
-        positions.set(r.o.id, { x: at, y: cursor });
+        positions.set(r.o.id, { x: at(r, s), y: cursor });
         cursor -= gapB;
       } else {
-        positions.set(r.o.id, { x: at, y: cursor });
+        positions.set(r.o.id, { x: at(r, s), y: cursor });
         cursor += s.h + gapB;
       }
     }
@@ -4308,20 +4310,21 @@ function wbMapColumnPositions(index, layout) {
       });
       const w = Math.max(...pair.map((b) => Math.max(b.ks.w, b.ext.w)));
       const x = right - w;
-      //: The column is flush right, the main topic and its causes alike: the
-      //: rib meets the main at its spine-side corner, which is then the column's
-      //: right edge, so the rib passes no cause of its own, and the gap beside the
-      //: column (`gapD`, to the next pair's) is clear for it to run in.
-      const edge = x + w;
+      //: The column hangs from its right edge, so the rib's foot at the main
+      //: topic's spine-side corner stands clear of the causes, which indent
+      //: in from it; hung from the left, a tall stack's right edge reached
+      //: past that corner and a shallow rib clipped it (L-ui-modernisation-105).
       pair.forEach((b, side) => {
         const tall = b.ks.h + (b.rows.length ? gapB + b.ext.h : 0);
+        const edge = x + w;
+        const topX = edge - b.ks.w;
         if (side === 0) {
           const y = spine - gapD - tall;
-          positions.set(b.kid.id, { x: edge - b.ks.w, y });
+          positions.set(b.kid.id, { x: topX, y });
           stack(b.rows, x, y + b.ks.h + gapB, false, edge);
         } else {
           stack(b.rows, x, spine + gapD, false, edge);
-          positions.set(b.kid.id, { x: edge - b.ks.w, y: spine + gapD + tall - b.ks.h });
+          positions.set(b.kid.id, { x: topX, y: spine + gapD + tall - b.ks.h });
           bottom = Math.max(bottom, spine + gapD + tall);
         }
       });
@@ -5363,7 +5366,7 @@ function wbSyncMapEdgeHandles() {
     for (const [key, held] of cache) {
       const cut = key.indexOf(":");
       if (key.slice(0, cut) !== id && key.slice(cut + 1) !== id) continue;
-      const handle = held.wrap.querySelector(".wb-map-edge-handle");
+      const handle = held.wrap.querySelector(".wb-map-edge-handle") || wbRenderMapEdges.grips(held.wrap);
       if (handle) want.add(handle);
     }
   }
@@ -6736,8 +6739,9 @@ async function wbMapExpandFromNote(node) {
 //: taken ones (the one in focus when none is taken), Escape drops them all;
 //: a click takes or lets go. Resolves with the taken rows as `{text, note_id}`,
 //: or null when dropped, so `wbMapAddChosenBranches` is still the one add and
-//: one Undo step takes them back. A layer on `document.body`, fixed at the
-//: topic's screen box, so the canvas never clips it; it closes when the board
+//: one Undo step takes them back. A fixed layer at the topic's screen box,
+//: in the board view (its one stacking context, where the strip's level is 2)
+//: rather than the canvas, so the canvas never clips it; it closes when the board
 //: is moved, zoomed or clicked, since it would no longer sit under its topic.
 function wbMapBranchPicker(rows, { title, about, meta, node }) {
   return new Promise((resolve) => {
@@ -6746,7 +6750,7 @@ function wbMapBranchPicker(rows, { title, about, meta, node }) {
     const layer = document.createElement("div");
     layer.className = "wb-ghosts";
     layer.setAttribute("role", "group");
-    layer.style.zIndex = "22";
+    layer.style.zIndex = "2";
     layer.setAttribute("aria-label", title);
     const taken = new Set();
     const buttons = rows.map((row) => {
@@ -6807,7 +6811,7 @@ function wbMapBranchPicker(rows, { title, about, meta, node }) {
         buttons[(at + { ArrowDown: 1, ArrowUp: -1 }[event.key] + buttons.length) % buttons.length].focus();
       }
     });
-    document.body.append(layer);
+    (document.getElementById("library-view-whiteboard") || document.body).append(layer);
     const room = layer.getBoundingClientRect();
     const left = anchor ? Math.min(Math.max(anchor.left, 8), window.innerWidth - room.width - 8) : 8;
     const top = anchor ? Math.min(anchor.bottom + 8, window.innerHeight - room.height - 8) : 8;

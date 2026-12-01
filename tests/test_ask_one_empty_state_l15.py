@@ -1,4 +1,6 @@
-"""Notes, Ask with no model shows one empty state, not two (L-chat-15).
+"""Source text: the single empty state is a page JS and CSS decision that only a rendered Ask tab shows, so the test pins the source that suppresses the second notice.
+
+Notes, Ask with no model shows one empty state, not two (L-chat-15).
 
 The first-run walk (scratchpad/first-run-472.md row 10), measured again
 2026-11-13 at 390 on the current tree: the no-model notice and its "Try

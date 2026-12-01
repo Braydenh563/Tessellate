@@ -546,17 +546,18 @@ function renderLibraryFilters() {
   const box = $("library-filters");
   if (!box) return;
   box.replaceChildren();
+  // Not `libraryItems.length`: activity is unconditionally excluded from
+  // the "Everything" view itself (see renderLibrary()'s own comment on
+  // why: it would be 93%+ log on a real notebook), so a count that
+  // included it disagreed with what pressing the chip actually shows.
+  const everything = Object.entries(libraryCounts).reduce(
+    (sum, [key, n]) => sum + (key === "activity" || key === "draft" || key === "highlight" ? 0 : n),
+    0,
+  );
   for (const kind of LIBRARY_KINDS) {
-    // Not `libraryItems.length`: activity is unconditionally excluded from
-    // the "Everything" view itself (see renderLibrary()'s own comment on
-    // why: it would be 93%+ log on a real notebook), so a count that
-    // included it disagreed with what pressing the chip actually shows.
     const count =
       kind.key === "all"
-        ? Object.entries(libraryCounts).reduce(
-            (sum, [key, n]) => sum + (key === "activity" || key === "draft" || key === "highlight" ? 0 : n),
-            0,
-          )
+        ? everything
         : kind.key === "meeting"
           ? libraryItems.filter((i) => i.kind === "note" && (i.tags || []).includes("meeting")).length
           : libraryCounts[kind.key] || 0;
@@ -604,7 +605,9 @@ function renderLibraryFilters() {
     //: and whichever chip is selected always show.
     button.classList.toggle(
       "is-empty",
-      Boolean((count === 0 || kind.subtab) && kind.key !== "all" && libraryKind !== kind.key),
+      //: Nor is a record of what was done beside nothing made: "Activity 2"
+      //: by "Everything 0" on a new notebook (L-ui-modernisation-6).
+      Boolean(((count === 0 || kind.subtab) || (kind.key === "activity" && !everything)) && kind.key !== "all" && libraryKind !== kind.key),
     );
     button.addEventListener("click", () => {
       libraryKind = kind.key;
@@ -1366,7 +1369,7 @@ function renderLibraryContextBars() {
   const chosen = [...librarySelection];
   bar.classList.toggle("hidden", chosen.length === 0);
   //: Every tick shows while anything is ticked; see `.is-choosing` in
-  //: 08-consistency.css for why this is a class and not a `:has()`.
+  //: 07-whiteboard-misc.css for why this is a class and not a `:has()`.
   $("library-grid").classList.toggle("is-choosing", chosen.length > 0);
   if (!chosen.length) return;
   $("library-selected-count").textContent =
@@ -6708,7 +6711,12 @@ function ocrKeepCentre(apply) {
 //: says what pressing it does from here: 100%, or back to the fitted page.
 function ocrSyncZoomButtons() {
   const fit = $("ocr-zoom-fit");
-  if (fit) fit.setAttribute("aria-pressed", String(ocrZoom === null));
+  if (fit) {
+    fit.setAttribute("aria-pressed", String(ocrZoom === null));
+    //: The glyph swaps with the state (L457): drawn in while fitted, out while zoomed.
+    const glyph = fit.querySelector("i");
+    if (glyph) glyph.className = ocrZoom === null ? "ph ph-arrows-in" : "ph ph-arrows-out";
+  }
   const level = $("ocr-zoom-level");
   if (level) {
     level.title = ocrZoom === 1 ? "Fit the whole page (0)" : "Show the page at 100%, its own size on paper";
@@ -7693,13 +7701,18 @@ function ocrDockApply(dock, count) {
 
 function ocrFitDock() {
   const dock = $("ocr-dock");
-  if (!dock || dock.offsetParent === null) return;
+  if (!dock) return;
+  //: The width the dock's own ResizeObserver last saw (0 while hidden): reading the
+  //: box here laid the dialog out every frame something asked, 21 to 41 ms forced
+  //: (the owner's lag log 2026-11-22). Read once, before the observer has spoken.
+  const width = ocrUi.dockWidth ?? (dock.offsetParent === null ? 0 : dock.getBoundingClientRect().width);
+  if (!width) return;
   cancelAnimationFrame(ocrUi.dockFrame);
   //: Width, words and which controls are shown (a document's layout pair
   //: comes and goes without changing a word).
   const shown = [...dock.querySelectorAll("button, details, select, input")]
     .filter((el) => !el.closest(".hidden, [hidden]")).length;
-  const key = `${Math.round(dock.getBoundingClientRect().width)}|${dock.textContent.length}|${shown}`;
+  const key = `${Math.round(width)}|${dock.textContent.length}|${shown}`;
   //: Fitted already at this width with these words: the row is as it was
   //: left (its own resize, from that fit, is what asked again).
   if (dock.dataset.fitKey === key) return;
@@ -7722,7 +7735,7 @@ function ocrFitDock() {
   //: recalculation of the whole dialog, 10 to 20 ms at 4x on 300 notes)
   //: where halving from the middle took three. A narrow one starts in the
   //: middle as before.
-  if (lo === 0 && hi === steps && dock.getBoundingClientRect().width >= 720 && fits(0)) hi = 0;
+  if (lo === 0 && hi === steps && width >= 720 && fits(0)) hi = 0;
   while (lo < hi) {
     const mid = Math.floor((lo + hi) / 2);
     if (fits(mid)) hi = mid;
@@ -7753,7 +7766,9 @@ function ocrScheduleFitDock() {
 function ocrWatchDock() {
   const dock = $("ocr-dock");
   if (!dock || ocrUi.dockObserver || typeof ResizeObserver === "undefined") return;
-  ocrUi.dockObserver = new ResizeObserver(() => {
+  ocrUi.dockObserver = new ResizeObserver((entries) => {
+    const entry = entries[entries.length - 1];
+    ocrUi.dockWidth = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
     ocrScheduleFitDock();
   });
   ocrUi.dockObserver.observe(dock);
@@ -9275,6 +9290,11 @@ function renderLibraryImageOrigins() {
   }
 }
 
+//: **The gallery, split along its seams** (Brief 45, UI_MODERNISATION 13.2): one
+//: tile was 1,500 lines inside one function. Each step below builds one part of
+//: a tile and leaves on `t` what a later step reads. The steps hang off the
+//: function as `.steps`, so they add no names to the shared scope, and none of
+//: them is longer than the size ratchet allows (tests/test_js_function_size.py).
 function filterLibraryImagesGallery() {
   const grid = $("library-images-grid");
   const empty = $("library-images-empty");
@@ -9328,7 +9348,12 @@ function filterLibraryImagesGallery() {
   }
   empty?.classList.add("hidden");
   noMatch?.classList.toggle("hidden", images.length > 0);
-  for (const image of images) {
+  for (const image of images) filterLibraryImagesGallery.steps.tile(image, images, grid);
+}
+
+filterLibraryImagesGallery.steps = {
+  thumbMedia(t) {
+    const { image } = t;
     const fig = document.createElement("figure");
     fig.className = "library-image-tile";
     //: A picture is staged by its media row, a note's attachment as `file`, an upload that is no picture (a PDF) as `upload`: the two tables number their rows apart (obj-ref.js).
@@ -9393,6 +9418,11 @@ function filterLibraryImagesGallery() {
       img.setAttribute("role", "img");
       img.setAttribute("aria-label", `${mediaFileKind(image.original_name)}: ${image.original_name}`);
     }
+    Object.assign(t, { fig, img });
+  },
+
+  thumbOpen(t) {
+    const { fig, image, images, img } = t;
     img.addEventListener("error", () => {
       fig.remove();
       // Every tile's click handler closes over this same `images` array by
@@ -9469,7 +9499,11 @@ function filterLibraryImagesGallery() {
       syncLibraryMediaSelectbar();
     });
     fig.appendChild(tick);
+    Object.assign(t, { openThisRow });
+  },
 
+  thumbDelete(t) {
+    const { image, images } = t;
     const del = document.createElement("button");
     del.type = "button";
     del.className = "ghost small icon-button library-image-delete";
@@ -9513,6 +9547,11 @@ function filterLibraryImagesGallery() {
       if (idx !== -1) libraryImagesCache.splice(idx, 1);
       filterLibraryImagesGallery();
     });
+    Object.assign(t, { del });
+  },
+
+  thumbRename(t) {
+    const { del, image, img, openThisRow } = t;
     // Rename. Reported as simply missing: there was no way to rename an image
     // in the Library at all. The stylesheet already had `.library-image-edit`
     // from an earlier attempt, the CSS shipped and the button that would have
@@ -9640,6 +9679,18 @@ function filterLibraryImagesGallery() {
     // written automatically in the background when a vision model is
     // available (routes_files.py's upload trigger), regenerated here only
     // on an explicit click, never silently overwritten.
+    Object.assign(t, { cap, rename });
+  },
+
+  thumb(t) {
+    this.thumbMedia(t);
+    this.thumbOpen(t);
+    this.thumbDelete(t);
+    this.thumbRename(t);
+  },
+
+  captionStage(t) {
+    const { image } = t;
     const captionBtn = document.createElement("button");
     captionBtn.type = "button";
     captionBtn.className = "ghost small icon-button library-image-caption-btn";
@@ -9690,6 +9741,11 @@ function filterLibraryImagesGallery() {
         !captionText.querySelector("textarea"),
       );
     };
+    Object.assign(t, { captionBtn, captionText, syncCaptionClamp });
+  },
+
+  captionProvenance(t) {
+    const { captionBtn, captionText, fig, image, syncCaptionClamp } = t;
     //: **Provenance is one muted line at the foot of the card, not chips.**
     //: Reported (INBOX 56): "chips for provenance that read as actions". Who
     //: described the picture and who read the text out of it were two pills
@@ -9741,10 +9797,10 @@ function filterLibraryImagesGallery() {
     //: build site: `setCaptionState` runs long before that point and has to
     //: be able to ask whether there is a section to hide yet, and reading a
     //: `const` before its own line throws rather than answering `undefined`.
-    let captionField = null;
+    t.captionField = null;
     function syncCaptionVisibility() {
-      if (!captionField) return;
-      captionField.classList.toggle(
+      if (!t.captionField) return;
+      t.captionField.classList.toggle(
         "hidden",
         !(image.caption || "") && !captionText.querySelector("textarea"),
       );
@@ -9776,12 +9832,17 @@ function filterLibraryImagesGallery() {
       syncProvenance();
     };
     setCaptionState(image.caption);
+    Object.assign(t, { provenance, setCaptionState, syncCaptionVisibility, syncProvenance });
+  },
+
+  captionEdit(t) {
+    const { captionText, image, setCaptionState } = t;
     const startEditingCaption = () => {
       if (captionText.querySelector("textarea")) return; // already editing
       //: Reached from the menu on a card whose description is empty, where
       //: the field is not rendered at all: showing it has to come before
       //: focusing it, or the caret lands in a `display: none` box.
-      captionField?.classList.remove("hidden");
+      t.captionField?.classList.remove("hidden");
       // Reported: the caption visibly collapsed the moment you clicked to
       // edit it. The clamp (-webkit-line-clamp, still on captionText from
       // whatever it was displaying a moment ago) treats its child as flowed
@@ -9838,6 +9899,11 @@ function filterLibraryImagesGallery() {
       });
       box.addEventListener("blur", save);
     };
+    Object.assign(t, { startEditingCaption });
+  },
+
+  captionWire(t) {
+    const { captionBtn, captionText, image, setCaptionState, startEditingCaption, syncProvenance } = t;
     captionText.addEventListener("click", startEditingCaption);
     captionText.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
@@ -9902,6 +9968,17 @@ function filterLibraryImagesGallery() {
     // text." Same always-visible, click-to-edit shape as captionText above
     //, `POST /media/{id}/ocr` has no write-once guard, so the retry
     // button always re-reads rather than needing a force flag.
+  },
+
+  caption(t) {
+    this.captionStage(t);
+    this.captionProvenance(t);
+    this.captionEdit(t);
+    this.captionWire(t);
+  },
+
+  ocrField(t) {
+    const { image } = t;
     const ocrBtn = document.createElement("button");
     ocrBtn.type = "button";
     ocrBtn.className = "ghost small icon-button library-image-ocr-btn";
@@ -9947,7 +10024,11 @@ function filterLibraryImagesGallery() {
       ocrText.dispatchEvent(new CustomEvent("mm:changed"));
     };
     setOcrState(image.ocr_text);
+    Object.assign(t, { ocrBtn, ocrText, ocrToggle, setOcrState });
+  },
 
+  ocrEdit(t) {
+    const { image, images, ocrBtn, ocrText, setOcrState } = t;
     const startEditingOcr = () => {
       if (ocrText.querySelector("textarea")) return; // already editing
       // Same reasoning as captionText's own clamp removal above: a <textarea>
@@ -10055,6 +10136,16 @@ function filterLibraryImagesGallery() {
     // this button is the manual re-read. Unlike the caption there is
     // nothing to prompt someone to type by hand here, so it stays hidden
     // until a read has actually happened (automatic or manual).
+    Object.assign(t, { ocrOpenBtn });
+  },
+
+  ocr(t) {
+    this.ocrField(t);
+    this.ocrEdit(t);
+  },
+
+  visionOcrField(t) {
+    const { image, syncProvenance } = t;
     const visionOcrBtn = document.createElement("button");
     visionOcrBtn.type = "button";
     visionOcrBtn.className = "ghost small icon-button library-image-vision-ocr-btn";
@@ -10129,7 +10220,11 @@ function filterLibraryImagesGallery() {
       visionOcrText.dispatchEvent(new CustomEvent("mm:changed"));
     };
     setVisionOcrState(image.vision_ocr_text, image.vision_ocr_model);
+    Object.assign(t, { setVisionOcrState, visionOcrBtn, visionOcrText, visionOcrToggle });
+  },
 
+  visionOcrEdit(t) {
+    const { image, setVisionOcrState, visionOcrText } = t;
     // Click-to-edit, mirroring `startEditingOcr` above. Clearing the box is
     // the case that matters most and is why the empty string is sent rather
     // than skipped: an empty save clears the model badge too, server-side, so
@@ -10189,11 +10284,15 @@ function filterLibraryImagesGallery() {
         startEditingVisionOcr();
       }
     });
+    Object.assign(t, { startEditingVisionOcr });
+  },
 
+  visionOcrRun(t) {
+    const { image, setVisionOcrState, visionOcrBtn, visionOcrText } = t;
     visionOcrBtn.addEventListener("click", async (event) => {
       event.stopPropagation();
       //: Same reason as `ocrBtn`'s: the spinner has to be somewhere visible.
-      revealReading();
+      t.revealReading();
       visionOcrBtn.disabled = true;
       setLabel(visionOcrText, "ph:spin Reading text…");
       try {
@@ -10245,6 +10344,16 @@ function filterLibraryImagesGallery() {
     //: authorised. `download` is what makes a `/media/{name}` row (served
     //: `inline`) save rather than open, and it is same-origin, so it is
     //: honoured.
+  },
+
+  visionOcr(t) {
+    this.visionOcrField(t);
+    this.visionOcrEdit(t);
+    this.visionOcrRun(t);
+  },
+
+  actionsButtons(t) {
+    const { image, openThisRow, startEditingCaption, startEditingVisionOcr } = t;
     const save = document.createElement("button");
     save.type = "button";
     save.className = "ghost small icon-button library-image-download";
@@ -10324,8 +10433,8 @@ function filterLibraryImagesGallery() {
     //: needed. A function declaration, so the click handlers registered above
     //: `fields` can call it once the card is built.
     function revealReading() {
-      if (!visionField.isConnected) fields.append(visionField);
-      visionField.open = true;
+      if (!t.visionField.isConnected) t.fields.append(t.visionField);
+      t.visionField.open = true;
     }
 
     //: Typing a reading by hand on a picture no reader has touched. The
@@ -10350,7 +10459,11 @@ function filterLibraryImagesGallery() {
       event.stopPropagation();
       startEditingCaption();
     });
+    Object.assign(t, { copyRef, openBtn, openUse, revealReading, save, useIcon, writeCaption, writeReading });
+  },
 
+  actionsMenu(t) {
+    const { captionBtn, copyRef, del, image, ocrBtn, ocrOpenBtn, openBtn, openUse, rename, save, useIcon, visionOcrBtn, writeCaption, writeReading } = t;
     const menuActions = [
       {
         button: openBtn,
@@ -10442,6 +10555,16 @@ function filterLibraryImagesGallery() {
     // and are now named as such. `library-image-field` is one block per
     // claim: a small label, the (editable) value, and the byline saying who
     // produced it.
+    Object.assign(t, { actions });
+  },
+
+  actions(t) {
+    this.actionsButtons(t);
+    this.actionsMenu(t);
+  },
+
+  fields(t) {
+    const { image, images, captionText, syncCaptionVisibility, ocrBtn, ocrText, ocrToggle, visionOcrText, visionOcrToggle, revealReading } = t;
     const field = (labelText, ...children) => {
       const section = document.createElement("section");
       section.className = "library-image-field";
@@ -10457,9 +10580,9 @@ function filterLibraryImagesGallery() {
     //: toggle belong together) and loses the "Description" heading: with the
     //: filename now on the picture and the readings folded away, this is the
     //: only prose left on the card and nothing else could be mistaken for it.
-    captionField = document.createElement("section");
-    captionField.className = "library-image-field library-image-describe";
-    captionField.append(captionText);
+    t.captionField = document.createElement("section");
+    t.captionField.className = "library-image-field library-image-describe";
+    t.captionField.append(captionText);
     syncCaptionVisibility();
     //: A PDF is not an image, and the heading said so anyway. Reported: "in
     //: the files tab, the ocr heading still says 'text in this image' when it
@@ -10555,7 +10678,7 @@ function filterLibraryImagesGallery() {
     readingBody.appendChild(ocrField);
     const fields = document.createElement("div");
     fields.className = "library-image-fields";
-    fields.append(captionField, visionField);
+    fields.append(t.captionField, visionField);
 
     // **Where this file is actually used.** Asked for as the Files tab being
     // "properly integrated" rather than just redesigned, and it was the one
@@ -10569,6 +10692,11 @@ function filterLibraryImagesGallery() {
     // (`media_gc.usage_map`), built from the same `referenced_names` the
     // orphan collector uses: if the two disagreed, a file this called "used"
     // could be one the collector deletes.
+    Object.assign(t, { fields, visionField });
+  },
+
+  usage(t) {
+    const { image, grid, fig, img, cap, provenance, actions, fields } = t;
     const usage = document.createElement("div");
     usage.className = "library-image-usage";
     const links = Array.isArray(image.used_by) ? image.used_by : [];
@@ -10698,7 +10826,7 @@ function filterLibraryImagesGallery() {
       facts.append(fileMetaLine(image), strip, usage);
       fig.append(img, actions, cap, facts, fields, provenance);
       grid.appendChild(fig);
-      continue;
+      return true;
     }
     //: **The filename sits on the picture, not under it.** An image card is
     //: a picture and what is known about it; the name is what the picture is
@@ -10706,6 +10834,11 @@ function filterLibraryImagesGallery() {
     //: keeps it legible over a light photograph without a second surface.
     //: Files (the rows layout above) keep the name as a sibling: that layout
     //: puts the thumbnail out of flow and lays the text out beside it.
+    Object.assign(t, { links, usageFact });
+  },
+
+  frame(t) {
+    const { image, images, grid, fig, img, cap, revealReading, actions, fields, links, usageFact } = t;
     const frame = document.createElement("div");
     frame.className = "library-image-frame";
     frame.append(img, cap);
@@ -10789,7 +10922,7 @@ function filterLibraryImagesGallery() {
     //:
     //: `fields` was built above for the Files rows, which stack the same two
     //: blocks unconditionally; an image card composes its own.
-    fields.replaceChildren(captionField);
+    fields.replaceChildren(t.captionField);
     const metaRow = document.createElement("div");
     //: The shared class plus a handle of its own, which is how all three of
     //: the Library's facts lines are built (`metaLine` above does the same for
@@ -10841,8 +10974,20 @@ function filterLibraryImagesGallery() {
 
     fig.append(frame, actions, fields);
     grid.appendChild(fig);
-  }
-}
+  },
+
+  tile(image, images, grid) {
+    const t = { image, images, grid };
+    this.thumb(t);
+    this.caption(t);
+    this.ocr(t);
+    this.visionOcr(t);
+    this.actions(t);
+    this.fields(t);
+    if (this.usage(t)) return; // a file row is complete without the picture frame
+    this.frame(t);
+  },
+};
 
 // The Library's own sub-tab switcher, plus the Documents/Media sub-tabs'
 // refresh, search and upload controls, moved here from whiteboard.js's
@@ -11818,7 +11963,7 @@ function manageBookmarkGroups() {
     const groups = allBookmarkGroups();
     if (!groups.length) {
       const none = document.createElement("p");
-      none.className = "muted";
+      none.className = "muted empty-line";
       none.textContent = "No folders yet. Use “New folder”, or type a folder name when you add a bookmark.";
       list.appendChild(none);
       return;
@@ -12669,10 +12814,13 @@ const contentsOpenDocs = new Set();
 
 //: A heading in a document, or the document, in the editor: the Library's own
 //: card does `switchTab` then `openDocument`, and a heading adds the jump the
-//: editor's Outline row does (`jumpToDocLine`, zero-based).
-function contentsOpenDocument(docId, line) {
+//: editor's Outline row does (`jumpToDocLine`, zero-based). A document with
+//: headings opens on its Outline tab: you came from its outline here, and the
+//: editor's was a fourth click away (L400).
+function contentsOpenDocument(docId, line, outline = false) {
   switchTab("documents");
   openDocument(docId).then(() => {
+    if (outline) showDocSidebarSection("outline");
     if (line !== null && line !== undefined) setTimeout(() => jumpToDocLine(line), 80);
   });
 }
@@ -12815,7 +12963,7 @@ function contentsDocRow(doc, heads, shallowest, forceOpen) {
       row.appendChild(label);
       row.addEventListener("click", (event) => {
         event.preventDefault();
-        contentsOpenDocument(doc.id, head.line);
+        contentsOpenDocument(doc.id, head.line, true);
       });
       item.appendChild(row);
       group.appendChild(item);
@@ -12835,7 +12983,7 @@ function contentsDocRow(doc, heads, shallowest, forceOpen) {
       //: The caret folds; the rest of the row opens the document, so the
       //: pointer has both and the keyboard has Right and Enter.
       if (event.target.closest(".contents-doc-caret")) setOpen(group.hidden);
-      else contentsOpenDocument(doc.id, null);
+      else contentsOpenDocument(doc.id, null, true);
     });
   } else {
     link.addEventListener("click", (event) => {

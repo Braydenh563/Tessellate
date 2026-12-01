@@ -169,7 +169,7 @@ Open a section for the detail.
   your notebook. Anything destructive asks first, as does any change or web
   request after it has read a web page or an imported note. Every step is
   shown.
-- 27 built-in skills (and your own) run multi-step jobs as a visible
+- 28 built-in skills (and your own) run multi-step jobs as a visible
   checklist. Small models are first-class: a small-model mode gives a 4B model
   one step and one tool at a time.
 - A command palette (`Ctrl`/`Cmd`+`K`) runs any command or goes to any place
@@ -537,7 +537,7 @@ share of each against your own notebook.
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | How the pieces fit, and where to change any given thing |
 | [DESIGN](docs/DESIGN.md) | The design system every screen is written against |
 | [RELEASING](docs/RELEASING.md) | How a version is cut and published |
-| [ROADMAP](docs/ROADMAP.md) | The entry point to the plans, and where each kind of work is written down |
+| [ROADMAP](docs/ROADMAP.md) | The entry point to the plans, the plan documents in one list, and where each kind of work is written down |
 | [CHANGELOG](CHANGELOG.md) | What changed, release by release |
 | [SECURITY](SECURITY.md) | How to report a vulnerability |
 
@@ -552,7 +552,7 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: the
 one rule is that every feature must work with no cloud service. In short:
 
 ```
-pytest -n auto                  # 24,000+ tests, fully offline, every AI call faked
+pytest -n auto                  # 25,000+ tests, fully offline, every AI call faked
 bash scripts/gate.sh --changed  # lints, node --check, ruff, and the tests that name your files
 ruff check .                    # what CI lints with
 ```

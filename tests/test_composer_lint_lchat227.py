@@ -1,4 +1,6 @@
-"""L-chat-227 (VC1): Harper underlines on the chat composer and the Ask box.
+"""Source text: the underline mirror is page JS and CSS that needs a browser to lay out over the field, so the test pins the source that paints it.
+
+L-chat-227 (VC1): Harper underlines on the chat composer and the Ask box.
 
 The lint, the findings filter and the fix popover are the documents' own (documents-prose.js);
 composer-lint.js adds only a mirror that paints the underlines over the field, with the text

@@ -1,4 +1,6 @@
-"""A face act's pivot never moves the face's transform-origin (L-general-89).
+"""Source text: the frontend has no JS test runner here; a browser sweep shows the behaviour, and this pins the code path that gives it.
+
+A face act's pivot never moves the face's transform-origin (L-general-89).
 
 atlas669-clicks.js on a quiet machine: in the large view (`--nmb-scale` 2.2) a
 poke, a rub or a tickle on a floating companion moved the whole figure 55px

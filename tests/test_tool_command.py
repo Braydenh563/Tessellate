@@ -1,4 +1,6 @@
-"""L-general-8: `tessellate tool NAME --json ARGS` runs one offered tool from
+"""Source text: part of this reads frontend or config text, which only acts in a browser or on a runner; the reason is per test.
+
+L-general-8: `tessellate tool NAME --json ARGS` runs one offered tool from
 a shell, behind the same token as the MCP server, and Settings hands an agent
 a SKILL.md that routes a request to the right tool."""
 
