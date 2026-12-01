@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 - Graph Trace: the route is framed clear of every open panel (also on Swap and route switches); the start and end carry rings; a second click or a chip x unpicks an end; "Generate story from path" writes a cited walk in path order without the model and without notes outside the path.
 - Graph minimap: folds to one remembered button, and every fit (Fit, Trace, Reshuffle) keeps the notes clear of the box that is showing; a fit repaints it so its viewport rectangle matches the view.
+- Private space reminder tests run on the suite's fixed clock: their due time, 2026-12-01 09:00, passed on the real clock and the route refused it (5 posts in 4 tests).
 - More board commands: rows show the short menu name and keep the sentence as a tooltip, so no label clips on a phone (L-general-84).
 - Dashboard More sheet: the Continue row collapses newlines and clips at 30 characters so its label no longer overflows on a phone (L-general-84).
 
