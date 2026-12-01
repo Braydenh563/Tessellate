@@ -1,4 +1,6 @@
-"""CHAT_PLAN "Proactive" (L-chat-54, 55, 57): the companion's remarks on real
+"""Source text: the remark paths are in companion JS beside the server, so the test reads the page source for the signals it uses.
+
+CHAT_PLAN "Proactive" (L-chat-54, 55, 57): the companion's remarks on real
 signals only, from the notebook and no model, on a fixed clock.
 
 Measured before (scratch probe on this fixture): a reminder due at 18:00 was

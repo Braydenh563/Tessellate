@@ -184,5 +184,5 @@ def test_a_throw_looks_along_its_surface_before_the_tab_wide_chooser():
     assert spot.index("nameMarkBuddyDrop(s.x, s.y, NMB_LAND_REACH, true)") < spot.index("nameMarkBuddyLandNear(s.x") < spot.index("|| nameMarkBuddyDrop(s.x, s.y)")
     drop = _fn("nameMarkBuddyDrop")
     assert drop.index("if (bounded) return null;") < drop.index("nameMarkBuddyChoose(tab, obstacles")
-    assert 'pose === "stand" ? -1 : 4' in AV
+    assert 'pose === "stand" ? -4 : 4' in AV  # L-ui-modernisation-98 took it 3px further, which keeps this test's stand legal
     assert "const NMB_LAND_REACH = 120;" in AV

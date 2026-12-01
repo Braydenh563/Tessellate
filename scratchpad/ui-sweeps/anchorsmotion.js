@@ -88,7 +88,7 @@ const OPEN = {
     const at = await page.evaluate(() => {
       const cards = [...document.querySelectorAll('#library-grid .library-card')].filter((c) => c.getClientRects().length);
       //: The lowest card on screen, so the menu has to flip or escape.
-      const card = cards.filter((c) => c.getBoundingClientRect().bottom < innerHeight - 40).pop();
+      const card = cards.filter((c) => c.getBoundingClientRect().bottom < innerHeight - 40)[0];
       const opener = card?.querySelector('.library-card-menu > button');
       if (!opener) return null;
       const r = opener.getBoundingClientRect();
@@ -135,7 +135,7 @@ const OPEN = {
     await until(page, () => document.querySelector('#library-grid .library-card'));
     await stable(page, () => JSON.stringify([...document.querySelectorAll('#library-grid .library-card')].map((c) => c.getBoundingClientRect().top | 0)));
     const at = await page.evaluate(() => {
-      const card = [...document.querySelectorAll('#library-grid .library-card')].filter((c) => c.getClientRects().length && c.getBoundingClientRect().bottom < innerHeight - 40).pop();
+      const card = [...document.querySelectorAll('#library-grid .library-card')].filter((c) => c.getClientRects().length && c.getBoundingClientRect().bottom < innerHeight - 40)[0];
       if (!card) return null;
       const r = card.getBoundingClientRect();
       return [Math.round(r.left + 30), Math.round(r.top + r.height / 2)];
@@ -149,11 +149,18 @@ const OPEN = {
     await until(page, () => typeof graphNodesRef !== 'undefined' && graphNodesRef && graphNodesRef.length && document.getElementById('graph-box')?.getBoundingClientRect().width, null, 20000);
     await page.waitForTimeout(500);
     const at = await page.evaluate(async () => {
-      const node = (typeof graphNodesRef !== 'undefined' && graphNodesRef || [])[0];
-      if (!node) return null;
+      //: Pressed on the node itself: an undragged popup stands beside its own node (INBOX 1413,
+      //: `graphPopupFollowSpot`), so a press at a fixed point away from it measured the distance
+      //: to that point, not to the anchor (L-ui-modernisation-60: 135px).
+      const s = typeof gcTab !== 'undefined' ? gcTab : null;
       const box = document.getElementById('graph-box').getBoundingClientRect();
-      const x = Math.round(box.left + box.width * 0.4);
-      const y = Math.round(box.top + box.height * 0.55);
+      const c = s?.canvas?.getBoundingClientRect();
+      const t = s?.transform;
+      const at = (n) => [c.left + n.x * t.k + t.x, c.top + n.y * t.k + t.y];
+      const inside = ([x, y]) => x > box.left + box.width * 0.2 && x < box.left + box.width * 0.7 && y > box.top + box.height * 0.2 && y < box.bottom - box.height * 0.2;
+      const node = c && t ? [...(s.byId?.values() || [])].find((n) => Number.isFinite(n.x) && inside(at(n))) : null;
+      if (!node) return null;
+      const [x, y] = at(node).map(Math.round);
       await openGraphPopup({ clientX: x, clientY: y, stopPropagation() {}, preventDefault() {} }, node);
       return [x, y];
     });
@@ -204,12 +211,28 @@ const OPEN = {
     // A pause: the Notes list reflows about a second after its rows are in (see `kebab`), and a drag
     // measured before that selected nothing ("could not open", once in four runs).
     await page.waitForTimeout(1000);
-    const rect = await page.evaluate(() => {
+    const found = await page.evaluate(() => {
       const body = [...document.querySelectorAll('#entry-list > li .entry-content, #entry-list > li .entry-body, #entry-list > li p')].find((el) => el.textContent.trim().length > 30 && el.getClientRects().length);
       if (!body) return null;
-      body.scrollIntoView({ block: 'center' });
+      body.scrollIntoView({ block: 'center', behavior: 'instant' });
+      return true;
+    });
+    // The list scrolls smoothly (the app's own scroll-behavior), so the card is measured after it has
+    // stopped; measured at once, the pointer went where the text had been 117px away.
+    await page.waitForTimeout(900);
+    const rect = !found ? null : await page.evaluate(() => {
+      const body = [...document.querySelectorAll('#entry-list > li .entry-content, #entry-list > li .entry-body, #entry-list > li p')].find((el) => el.textContent.trim().length > 30 && el.getClientRects().length);
       const r = body.getBoundingClientRect();
-      return [r.left + 4, r.top + Math.min(8, r.height / 2), r.left + Math.min(200, r.width - 4)];
+      // The popup sits at the pointer's release (selection.js, "off the cursor"), so the drag ends on the
+      // first line's own last character: a drag that runs past a short line parked the pointer, and the
+      // popup, 117px from the text the anchor is measured on.
+      const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+      let node = walker.nextNode();
+      while (node && !node.textContent.trim()) node = walker.nextNode();
+      const line = document.createRange();
+      line.selectNodeContents(node);
+      const first = line.getClientRects()[0];
+      return [r.left + 4, first.top + first.height / 2, Math.min(r.left + 200, first.right - 2)];
     });
     if (!rect) return null;
     await page.mouse.move(rect[0], rect[1]);

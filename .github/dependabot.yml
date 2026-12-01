@@ -9,9 +9,10 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 5
+    # A new release waits 30 days before a bump (CONTRIBUTING.md, Dependencies).
     cooldown:
       default-days: 30
+    open-pull-requests-limit: 5
     labels:
       - dependencies
     commit-message:
@@ -23,6 +24,9 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    # A new release waits 30 days before a bump (CONTRIBUTING.md, Dependencies).
+    cooldown:
+      default-days: 30
     labels:
       - dependencies
       - github-actions
@@ -45,4 +49,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    # A new release waits 30 days before a bump (CONTRIBUTING.md, Dependencies).
+    cooldown:
+      default-days: 30
     labels: [dependencies]

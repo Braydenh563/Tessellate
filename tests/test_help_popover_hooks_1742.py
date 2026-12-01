@@ -45,6 +45,6 @@ def test_the_timeline_month_popover_fills_from_the_hook_not_from_a_click_listene
     start = src.index('const button = $("timeline-month-btn");')
     wiring = src[start : src.index('pop.addEventListener("keydown", timelineMonthKeys);', start)]
     assert not re.search(r"\bbutton\.addEventListener\(\s*\"click\"", wiring)
-    assert "pop._beforeOpen = () => {" in wiring
-    assert "renderTimelineMonthPop(timelineMonthStart(end), null)" in wiring
+    # Both sides of the #224 merge made this fix; the one-line hook was kept (test_daily_strip pins it too).
+    assert "pop._beforeOpen = () => renderTimelineMonthPop(timelineMonthStart(" in wiring
     assert "pop._afterOpen = () =>" in wiring

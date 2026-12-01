@@ -1,4 +1,6 @@
-"""L-chat-277 (decision 75, parity): a model-written Ask answer sends `support.threads` too.
+"""Source text: the rule is what the frontend script sends to the answer panel, so it reads the script's words; no browser runs in pytest.
+
+L-chat-277 (decision 75, parity): a model-written Ask answer sends `support.threads` too.
 
 The thread chips filter the Matching records column and the column is the same cards either way (a tag every retrieved note carries joins nothing, as in the composer), so a model
 answer that cites notes joined by a tag gets the chips the composer's overview does. A turn that cites no two

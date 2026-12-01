@@ -1,4 +1,6 @@
-"""CI supply chain (L-general-2): every action is pinned to a commit, no
+"""Source text: CI configuration and repo files only act on a CI runner; their words are the contract this checks.
+
+CI supply chain (L-general-2): every action is pinned to a commit, no
 checkout leaves its token in .git/config, and a workflow lints the workflows."""
 
 from __future__ import annotations

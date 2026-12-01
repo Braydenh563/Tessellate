@@ -9,6 +9,7 @@ colour looking wrong is settled here instead.
 
 Usage: python3 scratchpad/pngpixel.py FILE [x y] ...
        python3 scratchpad/pngpixel.py FILE --grid   # every Nth pixel as hex
+       python3 scratchpad/pngpixel.py --diff A B [tol]   # changed-pixel percent (any channel over tol, 8 of 255) and max delta
 """
 import struct
 import sys
@@ -59,6 +60,10 @@ def read_png(path):
 
 
 def main(argv):
+    if argv[1] == "--diff":
+        pct, maxd = diff(argv[2], argv[3], int(argv[4]) if len(argv) > 4 else 8)
+        print(f"changed {pct:.3f}% max channel delta {maxd}")
+        return
     path = argv[1]
     w, h, rows = read_png(path)
     print(f"{path} {w}x{h}")
@@ -72,6 +77,19 @@ def main(argv):
     for i in range(0, len(rest) - 1, 2):
         x, y = int(rest[i]), int(rest[i + 1])
         print(x, y, rows[y][x])
+
+
+def diff(a, b, tol=8):
+    wa, ha, ra = read_png(a)
+    wb, hb, rb = read_png(b)
+    assert (wa, ha) == (wb, hb), f"sizes differ {wa}x{ha} vs {wb}x{hb}"
+    changed = maxd = 0
+    for ya, yb in zip(ra, rb):
+        for pa, pb in zip(ya, yb):
+            d = max(abs(x - y) for x, y in zip(pa, pb))
+            maxd = max(maxd, d)
+            changed += d > tol
+    return 100.0 * changed / (wa * ha), maxd
 
 
 if __name__ == "__main__":

@@ -540,7 +540,8 @@ Tessellate/
 │   ├── task-steps.js · gesture-kit.js · lag-watch.js · screen-context.js # task steps,
 │   │                        #   shared pointer gestures, the slow-frame log, what the Guide sees
 │   ├── sw.js · manifest.webmanifest # PWA
-│   ├── css/                 # eleven files, 00-tokens-shell to 10-responsive;
+│   ├── css/                 # ten boot files, 00-tokens-shell to 10-responsive (no 08;
+│   │                        #   10 holds only the shell bands, UI plan 13b);
 │   │                        #   index.html's <link> order is load-bearing; and
 │   │                        #   about 65 lazy sheets (`*-lazy.css` and a few
 │   │                        #   others: icon-picker, sketch-pad, value-field)
@@ -1586,7 +1587,7 @@ there moves out on the next start (`core/secrets_store.py`).
 
 ## 12. Testing & CI
 
-- **Run locally:** `PYTHONPATH=src pytest -n auto` (about 2,600 files, 23,000+ tests,
+- **Run locally:** `PYTHONPATH=src pytest -n auto` (about 2,900 files, 23,000+ tests,
   under nine minutes on four cores and about 25 serially). Uses a throwaway database and fakes every AI call
   (`tests/fakes.py` + `tests/conftest.py`), so it is fully offline. The
   routine local gate is `bash scripts/gate.sh --changed` (the lint set,
@@ -1706,7 +1707,9 @@ deliberate animation, and turning it down is a design choice rather than a
 bug fix. **Since answered without turning it down:** the emblem is drawn
 once and turned by a CSS rotation (`canvas.emblem-spin`), at the same
 speed, so the compositor does the turning and no p5 loop runs for it at
-all. Not re-measured with `top` since.
+all. Re-measured 2026-11-12 (`scratchpad/ui-sweeps/idlecpu.js`, 90 s after a
+20 s settle, dashboard open): the tab 0.33% of one core, the server 0.32%,
+0.65% together, under ROADMAP 0.5's 1% line.
 
 What was deliberately *not* cut: the 60-second reminder check, because a
 reminder that waits for you to look at the tab is not a reminder, and the

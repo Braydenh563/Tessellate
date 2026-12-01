@@ -35,7 +35,7 @@ HARNESS = r"""
 const vm = require("node:vm");
 const fs = require("node:fs");
 class El { constructor(name) { this.name = name; this.kids = []; } contains(n) { return n === this || this.kids.includes(n); } closest(sel) { return sel === "#panel-min-tray button" && this.tray ? this : null; } }
-const ctx = { JSON, Math, Number, Array, Object, Map, Set, WeakMap, Element: El, prefs: { get: (k, f) => f } };
+const ctx = { JSON, Math, Number, Array, Object, Map, Set, WeakMap, Element: El, HTMLDialogElement: class {}, window: { addEventListener() {} }, prefs: { get: (k, f) => f } };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(process.argv[1], "utf8") + "\n;globalThis.api = { trayPress: panelAdopt.trayPress };", ctx);
 const calls = [];

@@ -139,8 +139,9 @@ const SHOT = process.env.SHOT || '';
   await page.waitForTimeout(2500);
   const awayBack = await page.evaluate((n) => ({ moves: window.__moves.length - n, outOfSight: !!nmb.outOfSight, riding: !!(nmb.ride && nmb.glue) }), awayFrom);
   // A long scroll that takes the card out of sight and leaves it there: it
-  // stays with its panel and is not re-placed (INBOX 1673, standing: a move
-  // nobody sees was a poof; the beat is owed and taken when it is seen).
+  // stays with its panel and is not re-placed while nobody sees it (INBOX 1673,
+  // `nameMarkBuddyBeat`: "owed, and looked at when it is seen"; a move to a perch
+  // in sight on its own beat was a start nobody saw), so it makes no move of its own.
   for (let i = 0; i < 12; i += 1) { await page.mouse.wheel(0, 120); await page.waitForTimeout(30); }
   await page.waitForTimeout(5500);
   const gone = await page.evaluate((n) => ({ moves: window.__moves.length - n, outOfSight: !!nmb.outOfSight }), awayFrom);
@@ -193,7 +194,7 @@ const SHOT = process.env.SHOT || '';
   console.log(JSON.stringify(summary));
   await browser.close();
   // Riding (a ScrollTimeline): out of sight with its panel, still there
-  // when it comes back, and in sight again on its own beat if it does not.
+  // when it comes back, and left alone (no move) while it stays out of sight.
   const rideBad = away.riding && (away.outOfSight !== away.shouldBeOut || awayBack.moves !== 0 || awayBack.outOfSight || (away.shouldBeOut && awayBack.riding && (!gone.outOfSight || gone.moves !== 0)));
   const bad = summary.poofMs > 420 || summary.glueErrorPx > 2 || summary.maxJumpPx > 45 || summary.minOpacity < 1 || rideBad;
   console.log(bad ? 'FAIL' : 'PASS');
