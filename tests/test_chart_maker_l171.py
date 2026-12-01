@@ -1,4 +1,6 @@
-"""L171 and L254: the chart maker, a note block (paste values, SVG, PNG and CSV, a fenced chart block)."""
+"""Source text: the chart maker is a note block built by page JS and CSS that needs a browser, so the test pins the source of its inputs and parsers.
+
+L171 and L254: the chart maker, a note block (paste values, SVG, PNG and CSV, a fenced chart block)."""
 
 from __future__ import annotations
 

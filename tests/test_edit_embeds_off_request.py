@@ -27,6 +27,7 @@ class GatedEmbeddings(FakeEmbeddingService):
         super().__init__(available=True)
         self.texts: list[str] = []
         self.threads: list[str] = []
+        self.finished: list[str] = []
         self.gate = threading.Event()
         self.gate.set()
 
@@ -37,6 +38,7 @@ class GatedEmbeddings(FakeEmbeddingService):
         #: that lets itself go after N s is a wall-clock promise that the test
         #: thread gets to its next line inside N s, which a loaded machine breaks.
         self.gate.wait(120)
+        self.finished.append(text)
         return super().embed_text(text)
 
 

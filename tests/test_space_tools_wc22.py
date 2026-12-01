@@ -1,4 +1,6 @@
-"""WORLD_CLASS_PLAN 27.1, the Spaces row and the Notes row's templates
+"""Source text: part of this reads frontend or config text, which only acts in a browser or on a runner; the reason is per test.
+
+WORLD_CLASS_PLAN 27.1, the Spaces row and the Notes row's templates
 (L-world-class-22): moving a note between spaces with its links kept, a
 space's own export, a space's own dashboard line, and template variables.
 
@@ -73,6 +75,7 @@ def test_a_move_of_both_ends_names_nothing(client):
 
 
 def test_the_move_offers_to_bring_the_linked_notes():
+    """Source text: the offer is a dialog in a running page; this pins the wiring that makes it."""
     body = app_js_text().split("async function moveNotesToSpace(", 1)[1].split("\n}\n", 1)[0]
     assert "moved.linked" in body
     assert "Bring them too" in body
@@ -84,6 +87,7 @@ def test_the_move_offers_to_bring_the_linked_notes():
 
 
 def test_the_space_menu_exports_every_space():
+    """Source text: the menu is built in the page from live spaces; this pins that its export item covers them all."""
     menu = app_js_text().split("function spaceMenuOption(", 1)[1].split("\n}\n", 1)[0]
     assert "Export ${name}" in menu
     #: Not only the deletable ones: the default space is a space too.
@@ -110,6 +114,7 @@ def test_a_space_export_carries_only_that_space(client):
 
 
 def test_the_dashboard_line_names_the_space_it_counts():
+    """Source text: the dashboard line is drawn in the page; this pins the words it is built from."""
     dash = (JS / "dashboard.js").read_text(encoding="utf-8")
     body = dash.split("async function renderDashSubmessage(", 1)[1].split("\n}\n", 1)[0]
     assert '"space"' in body and "In ${" in body
@@ -137,10 +142,12 @@ def _node_fill(template: str, space_name: str) -> str:
 
 
 def test_note_templates_fill_the_weekday_and_the_space():
+    """Source text: the template is filled in the page at the moment a note is made; this pins the variables it fills."""
     out = _node_fill("{{weekday}} in {{space}}", "Work")
     assert re.fullmatch(r"(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day in Work", out), out
 
 
 def test_the_template_hint_names_the_new_variables():
+    """Source text: the hint is help copy in the page; this pins that it names the new variables."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert "<code>{{weekday}}</code>" in html and "<code>{{space}}</code>" in html

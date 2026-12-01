@@ -403,7 +403,7 @@ def test_an_unanswered_read_keeps_the_last_motion_answer(over):
 def test_hiding_the_panel_never_waits_on_its_page(over):
     import threading
 
-    release = threading.Event()
+    release, ran = threading.Event(), threading.Event()
     over.window = FakeWindow()
     over.window.evaluate_js = lambda script: release.wait(30)
     over.panel_shown = True

@@ -271,7 +271,13 @@ def test_three_pages_in_one_reply_are_fetched_side_by_side(monkeypatch, app_stat
     from tessellate.search import websearch
 
     deps.get_config().set_preference("web_search_enabled", True)
+    import threading
+
     fetched = []
+    #: All three must be in flight at once to pass (L-general-70): fetched in series,
+    #: the first waits alone and the barrier breaks.
+    side_by_side = threading.Barrier(3, timeout=10)
+    met = []
 
     together = threading.Barrier(3, timeout=30)
 

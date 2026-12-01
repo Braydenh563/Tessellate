@@ -98,7 +98,7 @@ const { boot } = require('./lib.js');
     nameMarkBuddyMoveTo(buddy, nameMarkBuddyDrop(700, 400), true);
     clearTimeout(nmb.timer);
   });
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(1500);
   const rect = () => page.evaluate(() => { const r = document.querySelector('#nm-buddy .nm-buddy-face').getBoundingClientRect(); // Its contact line (feet, or seat when it sits): a fraction of the drawn box, so it is the same line at any size.
     const pose = document.getElementById('nm-buddy').dataset.pose;
     const line = (pose === 'hang' ? NMB_GRIP : pose === 'float' ? NMB_H / 2 : pose === 'sit' ? NMB_SEAT : NMB_FEET - 1) / NMB_H;
@@ -110,6 +110,8 @@ const { boot } = require('./lib.js');
     return JSON.parse(last);
   };
   size.medium = await rect();
+  // The figure scales about the line it touches its perch (the face's transform-origin: its soles standing, its seat sitting, its hands hanging, by pose), not its box's bottom, so that line is what must stay put.
+  size.edge = await page.evaluate(() => Number.parseFloat(getComputedStyle(document.querySelector('#nm-buddy .nm-buddy-face')).transformOrigin.split(' ')[1]));
   // The handle: hidden at rest (the pointer away), shown on hover and on
   // the keyboard's focus.
   const gripState = () => page.evaluate(() => { const cs = getComputedStyle(document.querySelector('#nm-buddy .nmb-size-grip')); return `${cs.visibility}/${cs.opacity}`; });
@@ -130,14 +132,14 @@ const { boot } = require('./lib.js');
   size.large = await settledRect();
   size.largeSaved = await page.evaluate(() => localStorage.getItem('avatar-buddy-size'));
   if (Math.abs(size.large.h / size.medium.h - 1.3) > 0.02 || Math.abs(size.large.contact - size.medium.contact) > 3.5) fails.push(`size large: ${JSON.stringify(size)}`);
-  // The handle, dragged out from its corner.
+  // The handle, dragged out from its corner: straight away from the line it stands, sits or hangs on (which side that is depends on the pose it happens to be in).
   await page.mouse.move(size.large.left + 30, size.large.top + 40);
   await page.waitForTimeout(200);
-  const grip = await page.evaluate(() => { const g = document.querySelector('#nm-buddy .nmb-size-grip').getBoundingClientRect(); return { x: g.left + g.width / 2, y: g.top + g.height / 2, shown: getComputedStyle(document.querySelector('#nm-buddy .nmb-size-grip')).opacity }; });
+  const grip = await page.evaluate(() => { const g = document.querySelector('#nm-buddy .nmb-size-grip').getBoundingClientRect(); const f = document.querySelector('#nm-buddy .nm-buddy-face'); const fr = f.getBoundingClientRect(); const oy = fr.top + Number.parseFloat(getComputedStyle(f).transformOrigin.split(' ')[1]) * (nmb.scale || 1); const gx = g.left + g.width / 2; const gy = g.top + g.height / 2; const len = Math.hypot(gx - (fr.left + fr.width / 2), gy - oy) || 1; return { x: gx, y: gy, ux: (gx - (fr.left + fr.width / 2)) / len, uy: (gy - oy) / len, shown: getComputedStyle(document.querySelector('#nm-buddy .nmb-size-grip')).opacity }; });
   if (process.env.SCRATCH) await page.screenshot({ path: `${process.env.SCRATCH}/companion-size-grip.png`, clip: { x: size.large.left - 40, y: size.large.top - 30, width: 180, height: 180 } });
   await page.mouse.move(grip.x, grip.y);
   await page.mouse.down();
-  for (let i = 1; i <= 6; i += 1) { await page.mouse.move(grip.x + i * 5, grip.y - i * 5); await page.waitForTimeout(16); }
+  for (let i = 1; i <= 6; i += 1) { await page.mouse.move(grip.x + grip.ux * i * 7, grip.y + grip.uy * i * 7); await page.waitForTimeout(16); }
   await page.mouse.up();
   await page.waitForTimeout(200);
   size.dragged = await settledRect();

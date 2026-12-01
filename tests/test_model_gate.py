@@ -21,6 +21,8 @@ def test_background_waits_for_an_interactive_call_and_then_goes():
     released = threading.Event()
     entered = threading.Event()
 
+    entered, hold = threading.Event(), threading.Event()
+
     def chat() -> None:
         with model_gate.interactive():
             entered.set()

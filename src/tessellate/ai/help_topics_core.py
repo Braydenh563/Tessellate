@@ -55,7 +55,8 @@ HELP_TOPICS: list[dict] = [
             "note's first sentence and is named Title from its words. A long note's card opens with a one-line gist, its own first sentence under 90 characters. The Writing room has "
             '"Split into notes", which turns a block of pasted text into several '
             "notes, split by its headings, paragraphs and subjects with no model and by meaning, "
-            "auto-linked, with one. A formatting toolbar, here or in a document, is one Tab stop: "
+            "auto-linked, with one. The box's formatting toolbar sits under the text and holds Turn into and Ask Atlas "
+            "about the selected words; / opens the blocks menu. A formatting toolbar, here or in a document, is one Tab stop: "
             "Tab reaches it once, Left and Right move between its buttons, and Tab goes on to the page."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
@@ -125,7 +126,7 @@ HELP_TOPICS: list[dict] = [
             "still run, read straight off your notes with no AI and labelled as such: Summarise my week, "
             "Daily review, Catch up on a topic, Find loose ends, Auto-tag my notes, Link related notes, "
             "Tidy suggestions, Notebook health check and Find notes worth combining. "
-            "Four of the others look back over your notebook: Prepare for a meeting, Monthly look back, Archive stale notes (it archives only the notes you pick) and Everything about a person. "
+            "Research a question searches the web at most three times and reads at most five pages per run; it is hidden while Web search is off in Settings. Four of the others look back over your notebook: Prepare for a meeting, Monthly look back, Archive stale notes (it archives only the notes you pick) and Everything about a person. "
             "The others are greyed and marked (needs a model) in the Skills menu: they are unavailable while no model is connected."
         ),
         "badge": {"label": "Skills", "section": "skills"},
@@ -486,7 +487,7 @@ HELP_TOPICS: list[dict] = [
             "background and slows the graph physics, for a slow or small machine; Auto "
             "switches it on by itself on a machine with 2 cores or 4 GB or fewer, "
             "and On or Off overrides that. The Appearance panel (Pop out at the top, "
-            "or Ctrl+K, Appearance) holds the same settings beside the app, with "
+            "or Ctrl+K, Appearance, or right-click the theme button) holds the same settings beside the app, with "
             "a strip of sections and a Peek button. The sliders' numbers (Zoom, "
             "Corner rounding, Glass blur) type in too."
         ),
@@ -537,14 +538,14 @@ HELP_TOPICS: list[dict] = [
             "The first Tab offers Skip to the list. The category list is one Tab stop: "
             "arrows, Home and End walk it, the right arrow reaches a row's menu. "
             "Press ? for the full list; Settings, Keyboard shortcuts rebinds any of "
-            "them (press a shortcut's keys, marked with a pencil, then the keys you want; type in the "
-            "field above the list to find one), and on a Mac "
+            "them (press a shortcut's keys, marked with a pencil, then the new keys; the field "
+            "above the list finds one), and on a Mac "
             "Cmd works in place of Ctrl. A button with a "
             "shortcut shows it in its tooltip, in your own binding. Everywhere: Ctrl+K "
             "the command palette, Ctrl+P find anything, Ctrl+F find on this "
             "page (inside a note you are editing, in that note), / jump to search (the chat box on Chat), Ctrl+Z undo, "
             "Ctrl+Shift+Z redo (on a phone, More then Commands opens the "
-            "palette), Alt+Left and Alt+Right back and forward, a double-click "
+            "palette), Alt+Left and Alt+Right back and forward, F2 rename the item you are on, a double-click "
             "on Notes or Library in the top bar back to its first sub-tab, Ctrl+, "
             "settings, Ctrl+Shift+L light or dark, Ctrl+Shift+Y show or hide the "
             "companion, Ctrl+Alt+R reload clearing "
@@ -561,7 +562,7 @@ HELP_TOPICS: list[dict] = [
             "stop the answer, Ctrl+Shift+P clip a note to your next question. "
             "Press t then a letter to jump to a tab (m works too); the panel that appears lists "
             "Go to and Do with each letter beside its name, marks the tab you are "
-            "on, and takes a click as well."
+            "on and takes a click as well."
         ),
         "badge": {"label": "Keyboard shortcuts", "section": "shortcuts"},
     },
@@ -908,7 +909,9 @@ HELP_TOPICS: list[dict] = [
             "It never deletes anything and skips itself on battery power. It "
             "also gives a second opinion on notes that were filed by your "
             "notebook's own words while no model was available, moving the "
-            "ones the model files elsewhere."
+            "ones the model files elsewhere. After a run, What the last run "
+            "changed lists each change with its lines out and in and an Undo; "
+            "Keep all accepts the run, Undo all puts every change back."
         ),
         "badge": {"label": "Background tasks", "section": "tasks"},
     },
@@ -1800,8 +1803,8 @@ HELP_TOPICS.extend(
                 "address",
             ),
             "body": (
-                "Settings, About says which version you have, the address and port "
-                "the app runs at, and checks for a newer one. When a check finds one, a bar appears at the top with an "
+                "Settings, About says which version and build you have, the address and port "
+                "the app runs at, whether the notebook folder can be written to, and checks for a newer one. When a check finds one, a bar appears at the top with an "
                 "Update button and a close; the Windows app installs it when you "
                 "press Update, and nothing installs before that. Closing the bar "
                 "hides it for that version, and Show the update bar turns it off. "

@@ -1,4 +1,6 @@
-"""The phone's sidebar openers are mounted into docks that live in lazy surfaces.
+"""Source text: the frontend has no JS test runner here; a browser sweep shows the behaviour, and this pins the code path that gives it.
+
+The phone's sidebar openers are mounted into docks that live in lazy surfaces.
 
 `mountPhoneSidebarOpeners` looks each dock up when it runs. Notes, Chat,
 Documents and the Library are built on first use (`surfaceBuild`), so a mount
@@ -28,6 +30,7 @@ def _surface_of(element_id: str) -> str:
 
 
 def test_each_sidebar_dock_remounts_its_opener_when_its_surface_is_built():
+    """Source text: the opener is remounted when a lazy surface is built in a running phone page; this pins the call in each builder."""
     src = (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
     rows = re.search(r"const PHONE_SIDEBAR_OPENERS = \[(.*?)\n\];", src, re.S).group(1)
     for aside in re.findall(r'aside: "([^"]+)"', rows):

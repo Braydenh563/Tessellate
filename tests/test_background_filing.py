@@ -68,6 +68,10 @@ def test_filing_jobs_are_deduplicated_per_note(monkeypatch):
 def test_a_slow_model_does_not_hold_filing_past_the_deadline(monkeypatch):
     from tessellate.ai import janitor
 
+    import threading
+
+    release, answered = threading.Event(), threading.Event()
+
     class _Slow:
         def chat(self, model, messages, mode=None):
             held.wait(30)
@@ -284,7 +288,10 @@ def test_a_model_that_stalled_is_not_waited_for_again_note_after_note():
     meaning at once."""
     from tessellate.ai import janitor
 
+    import threading
+
     calls = []
+    release = threading.Event()
 
     class _Hung:
         def chat(self, model, messages, mode=None):

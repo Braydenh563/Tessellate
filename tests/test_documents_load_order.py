@@ -73,6 +73,7 @@ def _calls_at_load(source: str) -> set[str]:
 
 
 def test_every_name_documents_js_calls_at_load_is_defined_before_it() -> None:
+    """Source text: load order is a property of the classic scripts as the page runs them; this reads them in index.html order."""
     order = _library_order()
     assert "documents.js" in order and "documents-surface.js" in order
     defined: set[str] = set()

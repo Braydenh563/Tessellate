@@ -1,7 +1,12 @@
-"""Which build is running, read once (L-general-6): a report from a copy
-that turned out to be an old checkout, or a notebook folder that went
-read-only, is answered from `/health` and Settings > About instead of
-guessed at."""
+"""Which build is running, since when, and whether its data folder is writable.
+
+`/health` and Settings, About show these (L-general-6) so a report from an old
+checkout, or a notebook folder that went read-only, is answered from the build
+line instead of guessed at. The commit is a stamp, not a measurement: the
+environment variable (set by the Docker build or the packaging step), then a
+`SOURCE_COMMIT` file beside the package, then the checkout's own `.git`, read
+without running `git`. None of those is the person's data.
+"""
 
 from __future__ import annotations
 
@@ -12,10 +17,14 @@ from pathlib import Path
 
 from tessellate.core import clock
 
-#: When this process started serving, UTC, to the second.
-STARTED_AT = clock.utc().isoformat(timespec="seconds")
+#: When this process started, to the second, UTC. Module-level so every call agrees.
+STARTED_AT = clock.utc().strftime("%Y-%m-%dT%H:%M:%SZ")
+
+_PACKAGE = Path(__file__).resolve().parent.parent
 _ROOT = Path(__file__).resolve().parents[3]
+_STAMP_FILES = (_PACKAGE / "SOURCE_COMMIT", _PACKAGE.parent.parent / "SOURCE_COMMIT")
 _SHA = re.compile(r"^[0-9a-f]{40}$")
+_HEX = re.compile(r"^[0-9a-f]+$")
 
 
 def _git_dir(root: Path) -> Path | None:
@@ -50,14 +59,7 @@ def _head_commit(git: Path) -> str:
     return ""
 
 
-@cache
-def source_commit(root: Path = _ROOT) -> str:
-    """The commit this code came from: `TESSELLATE_SOURCE_COMMIT` (a build
-    sets it), else the checkout's HEAD read from `.git` (no `git` process),
-    else "" (an installed build that carries no history)."""
-    stamped = os.getenv("TESSELLATE_SOURCE_COMMIT", "").strip().lower()
-    if _SHA.match(stamped):
-        return stamped
+def _read_git(root: Path) -> str:
     try:
         git = _git_dir(root)
         found = _head_commit(git) if git else ""
@@ -66,7 +68,34 @@ def source_commit(root: Path = _ROOT) -> str:
     return found if _SHA.match(found) else ""
 
 
+def _git_head() -> str:
+    """This checkout's HEAD, or "" for a build that carries no history."""
+    return _read_git(_ROOT)
+
+
+def _clean(value: str) -> str:
+    """A full 40-digit commit as it is; a shorter stamp cut to 12; anything else nothing."""
+    value = value.strip().lower()
+    if _SHA.match(value):
+        return value
+    return value[:12] if _HEX.match(value) else ""
+
+
+@cache
+def source_commit(root: Path = _ROOT) -> str:
+    """The commit this code came from, or "" (an installed build that carries no history)."""
+    found = _clean(os.getenv("TESSELLATE_SOURCE_COMMIT", ""))
+    for stamp in () if found else _STAMP_FILES:
+        try:
+            found = _clean(stamp.read_text(encoding="utf-8"))
+        except OSError:
+            continue
+        if found:
+            break
+    return found or (_git_head() if root == _ROOT else _read_git(root))
+
+
 def data_dir_writable(path: str | os.PathLike[str]) -> bool:
-    """Whether the notebook folder takes writes (a full disk or a read-only
-    mount reads as False)."""
-    return os.access(path, os.W_OK)
+    """Whether the folder exists and this process may create files in it (a full
+    disk or a read-only mount reads as False)."""
+    return Path(path).is_dir() and os.access(path, os.W_OK | os.X_OK)

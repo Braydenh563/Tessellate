@@ -21,18 +21,11 @@ from tessellate.core.overlay import x11, xlib  # noqa: E402
 from tests._clock import wall_time  # noqa: E402
 from tests._x11_fake import FakeX  # noqa: E402
 from tests.test_desk_companion import prefs  # noqa: E402,F401
+from tests._wait import wait_for  # noqa: E402
 
 FRAMES = Path(__file__).resolve().parent.parent / "frontend" / "img" / "desk"
 FULL = "_NET_WM_STATE_FULLSCREEN"
 
-
-def wait_for(cond: Any, timeout: float = 2.0) -> bool:
-    end = time.monotonic() + timeout
-    while time.monotonic() < end:
-        if cond():
-            return True
-        time.sleep(0.005)
-    return False
 
 
 # --- the session ---------------------------------------------------------------------------------
@@ -222,6 +215,15 @@ def test_an_expose_redraws_the_last_frame() -> None:
     w.inject("expose")
     assert wait_for(lambda: "redraw" in w.names())
     h.stop()
+
+
+def test_a_wake_is_due_10_ms_on_at_the_soonest(monkeypatch) -> None:
+    """The deadline the loop waits for, read off a fixed clock (L-general-70): a
+    runner's clock cannot say "never sooner than 10 ms" or "well within 0.5 s"."""
+    h, _w, _sink = host()
+    monkeypatch.setattr(x11, "time", type("Clock", (), {"monotonic": staticmethod(lambda: 100.0)}))
+    h._set_timer(1)  # noqa: SLF001
+    assert h._deadline == pytest.approx(100.010)  # noqa: SLF001
 
 
 def test_a_wake_comes_back_as_one_tick_after_the_time_asked_and_never_sooner_than_10_ms() -> None:

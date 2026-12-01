@@ -15,6 +15,7 @@ from tests._app_js import FRONTEND_DIR
 
 
 def test_the_empty_chip_force_is_a_boolean():
+    """Source text: classList.toggle's force argument misbehaves only in a DOM; this pins that a boolean is passed."""
     js = (FRONTEND_DIR / "js" / "library.js").read_text(encoding="utf-8")
     match = re.search(r'classList\.toggle\(\s*"is-empty",\s*(.+?),?\s*\);', js, re.S)
     assert match, "the library chip's is-empty toggle moved"

@@ -17,8 +17,8 @@
 // Needs a seeded notebook with a board (whiteboard) and a map. Exits
 // 1 on any surface whose gap is over 4px, with no painted edge, or over a
 // control (on a phone, a dock's, a bar's or a floating one, marked `!`), or,
-// on a desktop, on a window bar on a board or map while a panel
-// was free.
+// on a desktop, on a window bar in the Library, on a board or on a map while a panel
+// was free on a visit (at rest the window's bars lead, INBOX 1674).
 const { boot } = require("./lib.js");
 
 const W = Number(process.env.W || 1440);
@@ -139,7 +139,7 @@ async function measure(page) {
       }
     }
     return {
-      perch: nmb.perch, pose, legs, free, claim: name(claim), gap: gap === Infinity ? "air" : Math.round(gap), paint,
+      perch: nmb.perch, pose, legs, free, visit: Boolean(nmb.visit), claim: name(claim), gap: gap === Infinity ? "air" : Math.round(gap), paint,
       over: over.slice(0, 3), at: [Math.round(b.left), Math.round(b.top)],
     };
   });
@@ -154,7 +154,9 @@ const PANELLED = /^(library\/|whiteboard|mind map|switch )/;
 function verdict(r, label = "") {
   if (r.err) return r.err;
   const bad = [];
-  if (PANELLED.test(label) && !phone && !process.env.PANEL_OPTIONAL && r.free) bad.push(`window bar while a panel was free (${r.free})`);
+  //: Only on a visit: a resting cat takes the window's hang and bar first (INBOX 1674, the owner's
+  //: blind run, after this rule was written; `nmb.restOrder`), so a bar at rest is the design (L-ui-modernisation-83).
+  if (PANELLED.test(label) && !phone && !process.env.PANEL_OPTIONAL && r.free && r.visit) bad.push(`window bar while a panel was free (${r.free})`);
   if (r.gap === "air" || Math.abs(r.gap) > 4) bad.push(`gap ${r.gap}`);
   if (!r.paint && r.legs !== "peek") bad.push("no painted edge");
   // On a phone a full list leaves nowhere clear: there it peeks over a row's
@@ -168,6 +170,8 @@ function verdict(r, label = "") {
   const opts = { viewport: { width: W, height: H } };
   if (phone) Object.assign(opts, { hasTouch: true, isMobile: true });
   const { browser, page } = await boot(opts);
+  // The Settings select (#avatar-buddy) is not in the page until Settings opens, so
+  // choose the companion the way the other companion sweeps do: the pref, then the module.
   await page.evaluate(async (k) => {
     localStorage.removeItem("nm-buddy-spots");
     // Settings' body is built on demand and its listeners arrive with settingsControls (settings-body.js).

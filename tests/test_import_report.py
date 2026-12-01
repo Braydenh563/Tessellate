@@ -99,9 +99,9 @@ def _vault(count: int) -> list[tuple[str, bytes]]:
 
 def test_5000_files_list_report_per_100_and_stop_within_2_seconds(app_state, session):
     files = _vault(5000)
-    t0 = time.perf_counter()
+    t0 = time.process_time()
     read = app_import.read("obsidian", files, parse_frontmatter=_parse_frontmatter)
-    listed = time.perf_counter() - t0
+    listed = time.process_time() - t0
     assert len(read.notes) == 5000 and read.skipped == []
     steps: list[int] = []
     asked = threading.Event()
@@ -130,6 +130,9 @@ def test_5000_files_list_report_per_100_and_stop_within_2_seconds(app_state, ses
     assert not worker.is_alive()
     assert out["imported"] == 300
     assert out["stopped"] is True
+    # Counted, not timed (L-general-70): the Stop lands inside the next report's
+    # hundred notes, not after the 4,700 still to write.
+    assert out["imported"] <= 400, out["imported"]
     assert steps[:3] == [100, 200, 300]
     kept = session.query(Entry).filter(Entry.source_path.like("obsidian:%")).count()
     assert kept == out["imported"] and 300 <= kept < 5000

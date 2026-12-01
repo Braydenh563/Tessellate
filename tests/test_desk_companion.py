@@ -351,7 +351,7 @@ def test_a_slow_app_window_script_never_holds_the_click(monkeypatch, prefs):
     import tessellate.__main__ as launcher
 
     monkeypatch.setattr(launcher, "_focus_window", lambda window: None)
-    gate = threading.Event()
+    gate, ran = threading.Event(), threading.Event()
     main = FakeWindow()
     main.evaluate_js = lambda script: gate.wait(30) and main.calls.append(("js", script))
     companion = launcher._attach_desk_companion(FakeWebview(), main, object())

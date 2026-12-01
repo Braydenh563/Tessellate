@@ -193,7 +193,7 @@ async function main() {
           await flows[name](env);
           await env.overflow('end');
         } catch (e) {
-          problem = `${stepAt ? `[${stepAt}] ` : ''}${(process.env.TRACE ? String(e.message || e) : String(e.message || e).split('\n')[0].slice(0, 240))}`;
+          problem = `${stepAt ? `[${stepAt}] ` : ''}${(process.env.TRACE || process.env.DF_FULL ? String(e.message || e).split('\n').slice(0, process.env.DF_FULL ? 12 : undefined).join(' | ').slice(0, process.env.DF_FULL ? 1500 : undefined) : String(e.message || e).split('\n')[0].slice(0, 240))}`;
         }
         const errs = [...new Set(bag)];
         const failed = Boolean(problem) || errs.length > 0;

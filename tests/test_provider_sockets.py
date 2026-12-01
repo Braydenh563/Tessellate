@@ -189,6 +189,17 @@ def test_stopping_a_slow_stream_midway_stops_reading_at_once(openai_server, monk
     import types
 
     module, url = openai_server
+    hold = threading.Event()
+    pauses: list[float] = []
+
+    def pause(seconds: float) -> None:
+        # The first piece goes at once; every later one is held (L-general-70), so a
+        # close that read the rest out would sit through seven held pauses.
+        pauses.append(seconds)
+        if len(pauses) > 1:
+            hold.wait(seconds * 10)
+
+    monkeypatch.setattr(module, "time", type("Clock", (), {"sleep": staticmethod(pause), "time": time.time}))
     monkeypatch.setattr(module, "STREAM_DELAY_MS", 300)
     # The server's pauses between pieces: the first goes by, the rest are held
     # on an event, so "the rest never arrive" is a fact, not a stretch of seconds.
