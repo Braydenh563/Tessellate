@@ -417,7 +417,7 @@
       //: One observer per figure, shared: the flat picture (atlas-life.js `atlasTailCalm.flat`) adds the companion's
       //: subtree and the root to it while it watches (`atlasRigWake.share`), so the rig reads only its own records.
       rig.observer = new MutationObserver((rig.onRecords = (all) => {
-        atlasTailCalm?.flat?.take(all);
+        globalThis.atlasTailCalm?.flat?.take(all);
         const records = rig.shared ? all.filter((r) => r.type === "attributes" && rig.targets.has(r.target) && attributes.attributeFilter.includes(r.attributeName)) : all;
         //: A blink's class (`atl-blinking`, on the lids' layers) and the mood's easing class (`atl-easing`) move no arm: it does not wake the rig either (a read each time, 6ms at 4x).
         const plain = (v) => String(v || "").replace(/\batl-(?:blinking|easing)\b/g, "").replace(/\s+/g, " ").trim();

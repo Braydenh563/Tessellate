@@ -4017,7 +4017,7 @@ mark.lightbox-hit {
   padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--surface-1);
+  background: var(--card);
   color: var(--ink);
   font: inherit;
   font-weight: 400;
