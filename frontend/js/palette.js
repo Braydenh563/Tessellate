@@ -419,6 +419,21 @@ composerQueue("agent", {
 // binding one here is what let this overlay collide with the navigation
 // palette on Ctrl+K, and then with the sketch pad on Ctrl+Shift+K, twice
 // without anything noticing.
+//: The status is one line that ellipsises (the foot's second tier), so its
+//: full text rides in `title` for whoever it cut. One observer rather than a
+//: title written beside each of the six places the line is set.
+function cmdPaletteStatusTitle() {
+  const status = $("command-palette-status");
+  if (!status || status.dataset.titled) return;
+  status.dataset.titled = "1";
+  new MutationObserver(() => {
+    const text = status.textContent.trim();
+    if (text) status.title = text;
+    else status.removeAttribute("title");
+  }).observe(status, { childList: true, characterData: true, subtree: true });
+}
+cmdPaletteStatusTitle();
+
 function toggleAgentPalette() {
   surfaceBuild("palette");
   //: **On a phone the agent is a sheet** (AGENT_SKILLS_REFORM "Deepened
@@ -1412,7 +1427,7 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
         //: only recognised at the start of the string.
         setLabel(
           $("command-palette-status"),
-          event?.label ? `${event.label} …` : "Working…",
+          event?.label || "Working…",
         );
         lastToolLabel = (event?.label || "").replace(/^ph:[\w-]+\s*/, "");
         for (const item of event?.touched || []) {
