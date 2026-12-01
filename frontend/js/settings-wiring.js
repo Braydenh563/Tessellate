@@ -659,7 +659,7 @@ document.addEventListener("keydown", (e) => {
         //: The chord goes through the same `performUndo`/`performRedo` the
         //: status bar's buttons press, which is where the board handoff
         //: lives (`boardHistoryActive`), so all three doors agree.
-        runShortcutNow(id);
+        id === "palette" ? openPalette({ toggle: true }) : runShortcut(id);
         return;
       }
     }
@@ -775,7 +775,7 @@ document.addEventListener("keydown", (e) => {
         //: Any open modal, not a list of three (audit 1029 X1), asked only for a matching key.
         if (activeOverlay() || document.querySelector("dialog[open]")) break;
         e.preventDefault();
-        runShortcutNow(id);
+        id === "palette" ? openPalette({ toggle: true }) : runShortcut(id);
         return;
       }
     }
@@ -1953,26 +1953,12 @@ function singleKeysOn() {
   }
 }
 
-
-//: The palette opens inside its own keydown: `runShortcut` is lazy (shortcut-run.js,
-//: warmed three seconds after boot), and a Ctrl+K pressed before it arrived opened
-//: the palette only once it had loaded, losing the words typed meanwhile (E2E
-//: shell, PR 333). shortcut-run.js's `palette` action is this same function.
-function togglePalette() {
-  if ($("palette-overlay").classList.contains("hidden")) openPalette();
-  else closePalette();
-}
-
-function runShortcutNow(id) {
-  if (id === "palette") togglePalette();
-  else runShortcut(id);
-}
-
-//: Ctrl+K types ahead while the lazy palette loads (CI, 2026-10-06): the
-//: overlay opens at once; app-palette.js keeps the words and runs an Enter.
+//: Ctrl+K types ahead while the lazy palette loads (CI, 2026-10-06): the overlay opens at once, inside the keydown
+//: (`{ toggle }` from the chord: lazy `runShortcut` lost the words, PR 333); app-palette.js keeps them and runs an Enter.
 {
   const load = window.openPalette;
   window.openPalette = (...args) => {
+    if (args[0]?.toggle && !$("palette-overlay").classList.contains("hidden")) return closePalette();
     const input = $("palette-input");
     if (!window.paletteEarly) {
       //: What was selected, before the palette's box takes the focus (Count

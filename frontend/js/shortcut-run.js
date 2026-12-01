@@ -9,7 +9,7 @@ function runShortcut(id) {
     editorMenu: () => {
       editorOpenMenuByShortcut();
     },
-    palette: togglePalette,
+    palette: () => openPalette({ toggle: true }),
     findAnything: () => {
       const overlay = $("finder-overlay");
       if (overlay?.classList.contains("hidden")) openFinder();
