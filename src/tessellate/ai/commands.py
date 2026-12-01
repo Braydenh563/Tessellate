@@ -44,10 +44,9 @@ from tessellate.ai.act_registry import CONFIRM_INTENTS
 from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import filed_name
-from tessellate.ai.filed_name import filed_listing  # noqa: F401  (chat_said reads it here)
-from tessellate.ai.commands_text import (_ABOUT_WORDS, _APP_NOUNS, _ASKING, _CASUAL, _CLAUSE_WORDS, _MAX_TEXT, _NAME_ONE, _NOTE_HEADS, _NOTE_NUMBER, _ONE_ABOUT, _OTHER_KINDS, _PIN_TAILS, _PIN_VERBS, _POINTERS, _POLITE, _THESE, _TRAILING, _URGENT_TAIL, _VAGUE, _bare_target, _cap, _content_words, _drop_article, _fold, _fold_urgent, _one_named, _one_target, _pinned_form, _split_last, _tags, _target)  # noqa: F401
-from tessellate.ai.commands_reminders import (_BARE_CLOCK, _BEFORE_TAIL, _BIN_WORDS, _CLOCK, _DAILY_NOTE, _DANGLING, _DAY_MONTH, _MONTH_DAYS, _MONTH_NAMES, _MOVE_VERBS, _SENTENCE_END, _TAG_PLACING, _WINDOW, _as_typed_case, _bare_reminder, _before_without_a_time, _clock_window, _fact_split, _impossible_day, _move, _move_category, _note_then_tags, _read_when, _reminder, _reminder_gap, _reminder_head, _repeat_of, _split_fact, _tag, _tag_added, _tag_hashed, _tag_placed, _tag_these, _tag_with, _with_colons, _without_dangling, _without_lead)  # noqa: F401
-from tessellate.ai.commands_notes import (_ASKED_FIND, _BARE_NOTE, _BODY_LEAD, _CLOCK_ASK, _CLOCK_UNIT, _FIND_HEADS, _FREE_FIND, _HOLDERS, _HOLDING, _JOIN, _LIST_HEADS, _MEETING, _MENTIONING, _NAMED, _NAMED_MEETING, _NOTES_SCOPE, _NOTE_HEADS_NEW, _NOTE_SETTINGS, _ON_THE_WEB, _OPEN_HEADS, _PLAIN_NAME, _QUOTED_NAME, _SURFACES, _TOPIC_FILLER, _WHATS_IN, _WHOLE_LISTING, _WORD_NOTES, _asks_a_kind, _asks_an_order, _clock_ask, _delete, _find, _find_by_head, _found_object, _listing, _meeting, _name_and_words, _navigate, _new_note, _note_at_the_end, _note_lead, _note_topic, _pin, _plan_clock, _plan_navigate, _sums_money, _word_notes, _wordless_note)  # noqa: F401
+from tessellate.ai.commands_text import (casual_lead, _bare_target, _cap, _content_words, _drop_article, _fold_urgent, _one_target, _split_last, _tags, _target)
+from tessellate.ai.commands_reminders import (_move, _note_then_tags, _reminder, _tag)
+from tessellate.ai.commands_notes import (_clock_ask, _delete, _find, _meeting, _navigate, _new_note, _pin, _plan_navigate)
 
 #: The verbs of the grammar (decision 38), as said in `Command.verb`.
 VERBS = ("remind", "complete", "cancel", "snooze", "tag", "untag", "file", "rename", "restore", "pin", "unpin", "link", "unlink", "delete", "create", "add", "summarise", "find", "open")
@@ -465,7 +464,7 @@ def read(text: str, now: datetime, locale: str | None = None) -> dict | None:
     if binned:
         command = f"delete {binned.group(1)}"
     found = _every_act(command, now, locale) or _read_folded(command, question, polite, urgent, now, locale)
-    lead = next((w for w in _CASUAL if command.lower().startswith(w)), None)
+    lead = casual_lead(command)
     if found is None and lead:
         found = _read_folded(command[len(lead):].lstrip(" ,"), question, True, urgent, now, locale)
     return found

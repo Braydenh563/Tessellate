@@ -6,7 +6,6 @@ Moved out of `commands.py` whole (L-world-class-914, a pure move); `commands` im
 from __future__ import annotations
 
 import re
-from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -31,12 +30,18 @@ _POLITE = ("please ", "pls ", "plz ", "kindly ", "can you ", "could you ", "woul
 _CASUAL = ("i wanna ", "i wana ", "wanna ", "i'd love to ", "i would love to ", "can i ", "could i ", "may i ",
            "lemme ", "let me ", "i need to ", "help me ", "i gotta ", "i have to ", "i'm gonna ", "im gonna ",
            "i'm going to ", "im going to ", "gonna ")
+
+
+def casual_lead(command: str) -> str | None:
+    """The casual wish `command` starts with ("i wanna "), or None."""
+    return next((w for w in _CASUAL if command.lower().startswith(w)), None)
+
 _TRAILING = (" please", " pls", " plz", " for me", " thanks", " thank you so much", " thank you", " ty", " thx", " now", " if you can",
              " when you can", " if you could")
 #: Said of when: it is a due hint, never part of the words an act writes ("call
 #: mum as soon as possible" is a reminder soon, not a title).
 _URGENT_TAIL = (" asap", " as soon as possible", " right now")
-_ASKING = lazy_compile(r"^(?:what|who|where|when|how|why|which|whether|if|of|out)\b", re.IGNORECASE)
+ASKING = lazy_compile(r"^(?:what|who|where|when|how|why|which|whether|if|of|out)\b", re.IGNORECASE)
 
 
 def _fold(text: str) -> tuple[str, bool, bool]:

@@ -257,10 +257,10 @@ def _filed_said(req: _StreamRequest, asked: str, now: datetime) -> tuple[str, st
     """"list my work notes": the Work notes, or the notes tagged work
     (ledger row 442), as (lead, the list under it, its counts); a name that
     is neither is the composer's ("", "", {})."""
-    from tessellate.ai import commands, tool_say
+    from tessellate.ai import tool_say
     from tessellate.ai import tools as agent_tools
 
-    filed = commands.filed_listing(asked)
+    filed = filed_name.filed_listing(asked)
     #: In Ask "show me my X notes" is the overview, not this listing (decision 81).
     if req.body.notes_only and filed_name.shows_the_lot(asked):
         filed = None

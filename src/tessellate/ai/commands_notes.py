@@ -7,10 +7,9 @@ from __future__ import annotations
 
 import re
 from tessellate.ai import find_topic, note_recency
-from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
 from tessellate.ai.filed_name import filed_listing
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai.commands_text import (_ASKING, _bare_target, _cap, _drop_article, _one_target, _pinned_form, _split_last, _target)
+from tessellate.ai.commands_text import (ASKING, _bare_target, _cap, _drop_article, _one_target, _pinned_form, _split_last, _target)
 
 
 _NOTE_HEADS_NEW = (
@@ -132,7 +131,7 @@ def _note_topic(rest: str) -> bool:
     """Whether what follows "search" is a topic in the notes: not a question,
     and not the web ("search the web for trains" is a web search, not a note
     find about "web", INBOX 801)."""
-    return not _ASKING.match(rest) and not _ON_THE_WEB.match(rest)
+    return not ASKING.match(rest) and not _ON_THE_WEB.match(rest)
 
 
 def _listing(text: str, head: str, rest: str) -> dict | None:

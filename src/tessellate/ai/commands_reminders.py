@@ -8,9 +8,9 @@ from __future__ import annotations
 import re
 from datetime import datetime
 from tessellate.ai import reminder_parser, when
-from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
+from tessellate.ai.commands_when import _ahead
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai.commands_text import (_ASKING, _THESE, _bare_target, _cap, _drop_article, _one_target, _split_last, _tags, _target)
+from tessellate.ai.commands_text import (ASKING, _THESE, _bare_target, _cap, _drop_article, _one_target, _split_last, _tags, _target)
 
 
 _reminder_head = reminder_parser.reminder_head
@@ -141,7 +141,7 @@ def _reminder(text: str, now: datetime, locale: str | None = None) -> dict | Non
     if head is None:
         return None
     rest = text[len(head):].strip(" :,-")
-    if head == "remind me" and _ASKING.match(rest):
+    if head == "remind me" and ASKING.match(rest):
         return None
     about = rest.lower().startswith("about ")
     rest = _without_lead(rest, ("to ", "2 ", "about ", "that ", "for "))
