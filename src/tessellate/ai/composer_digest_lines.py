@@ -31,17 +31,13 @@ from tessellate.ai.composer_digest_sentences import (
     _unlinked, _vary, _verb_led, _your_note,
 )
 from tessellate.ai.composer_digest_tense import (  # noqa: F401  (re-exported: callers and tests read them here)
-    PLANNED_MAX,
     _BACKSHIFT,
     _BODY_PART,
     _CLAUSE_SPLICE,
     _DAY_NAME,
-    _DID,
-    _DOING,
     _FINITE,
     _HABIT,
     _HAD_PAST,
-    _HEARD,
     _IMPERATIVES,
     _LABELLED,
     _LIFT,
@@ -50,15 +46,12 @@ from tessellate.ai.composer_digest_tense import (  # noqa: F401  (re-exported: c
     _NOW_WORDS,
     _ORDINALS,
     _PAST_PARTICIPLE,
-    _PINNED,
     _PINNED_DAY,
     _PLACE_NOUN,
-    _PLANNED,
     _PLANNED_FOR,
     _PRESENT,
     _QUOTED_AS,
     _REPORTS,
-    _TASK,
     _WE,
     _WEEKDAYS,
     _WEEKDAY_WORD,
@@ -77,7 +70,6 @@ from tessellate.ai.composer_digest_tense import (  # noqa: F401  (re-exported: c
     _wrote,
 )
 from tessellate.ai.composer_digest_gist import (  # noqa: F401  (re-exported: callers and tests read them here)
-    GIST_ITEMS,
     _ADVICE,
     _CLAUSE_HEAD,
     _DAY_LINE,
@@ -116,7 +108,6 @@ from tessellate.ai.composer_digest_gist import (  # noqa: F401  (re-exported: ca
     _title_said,
 )
 from tessellate.ai.composer_digest_members import (  # noqa: F401  (re-exported: callers and tests read them here)
-    _ABOUT_TASKS,
     _ABOUT_TIME,
     _AUX_BEFORE,
     _BEGINNING,
@@ -161,6 +152,16 @@ from tessellate.ai.composer_digest_members import (  # noqa: F401  (re-exported:
 )
 __all__ = ["_CJK_ENDS", "_CJK_STOP", "_LATEST_ASK", "_NAMES_A_THING", "_WHEN_NOW", "_WHEN_LAST", "_AM_DOING", "_LAST_ONE"]  # read by the digest halves that import them
 
+_PINNED = lazy_compile(r" \(you pinned this as true, [^)]+\)")
+#: What a note's heading names, and how a paragraph opens on it (the owner,
+#: 2026-10-11: "In your first psych lecture you learned that ...").
+_HEARD = lazy_compile(r"\b(lecture|class|seminar|talk|tutorial|lesson|workshop|webinar|podcast|course)\b", re.I)
+_DID = lazy_compile(r"\b(lab|practical|session|workout|training|game|match|meeting|appointment|trip|visit|shift|run|ride|swim)\b", re.I)
+_PLANNED = lazy_compile(r"\b(plan|routine|schedule|goals?|budget|timetable|system)\b", re.I)
+#: A note-to-self ("Read chapters 1 to 3 before next week"), said as the
+#: task the person set: what to do, and to what.
+_TASK = lazy_compile(r"^(read|watch|finish|review|revise|redo|practise|practice|learn|write|do|study|listen to)\s+(.+?)(\s+(?:before|by|until|for|on)\s+.+)?$", re.I)
+_DOING = lazy_compile(r"^(?:ask|call|email|text|book|buy|order|check|remember to|pay|send|bring|look up|try|go|get|sort|plan|start)\b", re.I)
 #: The note's own asides, dropped when its words are said back (the owner,
 #: 2026-10-11: "You just bought a new gaming mouse ... haha" is "you bought a
 #: gaming mouse"): laughter, emoji, and "just" or "literally" before a verb

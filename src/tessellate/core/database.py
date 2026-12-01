@@ -57,7 +57,6 @@ from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers
     SealMe,
     SealedText,
     SealedTitle,
-    SealedWriteRefused,
     WorkspaceMixin,
     _REASON_LINK,
     _REASON_MARKS,
@@ -1807,7 +1806,6 @@ class BoardLibraryMark(Base):
 
 
 from tessellate.core.database_models_more import (  # noqa: E402, F401  (moved whole)
-    AuditLog,
     BinnedReading,
     Document,
     DocumentAiEdit,

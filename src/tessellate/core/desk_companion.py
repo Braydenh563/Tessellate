@@ -43,7 +43,6 @@ from tessellate.core.overlay import capture, sizing
 from tessellate.core.desk_companion_screen import (  # noqa: F401  (re-exported: callers and tests read them here)
     HWND_TOPMOST,
     LOOK_SCRIPT,
-    PANEL_GAP,
     SWP_FLAGS,
     SWP_PLACE,
     SW_HIDE,

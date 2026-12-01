@@ -220,7 +220,7 @@ def merge_with_undo(session: Session, keep: Entity, gone: Entity) -> tuple[int, 
     so they need no record. Kept as an audit row: one store for "what
     happened", and the row says in words what it was.
     """
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     snapshot = {
         "keep": _entity_state(keep),
@@ -299,7 +299,7 @@ def undo_merge(session: Session, undo_id: int) -> Entity:
     Mentions are put back by row id; one the merge dropped as a duplicate
     is written again with its own id and date, unless its note has gone.
     """
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     row = session.get(AuditLog, undo_id)
     if row is None or row.action != MERGE_ACTION or not isinstance(row.payload, dict):

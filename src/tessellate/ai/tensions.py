@@ -351,7 +351,8 @@ def sources_version(session) -> tuple:  # noqa: ANN001
     from sqlalchemy import func, select
 
     from tessellate.core import deps
-    from tessellate.core.database import AuditLog, DerivedFact, EntryLink
+    from tessellate.core.database import DerivedFact, EntryLink
+    from tessellate.core.database_models_more import AuditLog
 
     with _AllSpaces(session):
         return (
@@ -403,7 +404,7 @@ def _read_events(session, found: _Sources) -> None:  # noqa: ANN001
     dismissed and reopened move the pair's verdict in the order they happened."""
     from sqlalchemy import select
 
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     for event in session.scalars(select(AuditLog).where(AuditLog.entity_type == EVENT_TYPE).order_by(AuditLog.id)):
         body = event.payload or {}
@@ -447,7 +448,8 @@ def _read_night_facts(session, found: _Sources) -> None:  # noqa: ANN001
     """2. The night shift's tension facts (a tombstone is a dismissal)."""
     from sqlalchemy import select
 
-    from tessellate.core.database import AuditLog, DerivedFact
+    from tessellate.core.database import DerivedFact
+    from tessellate.core.database_models_more import AuditLog
 
     for fact in session.scalars(select(DerivedFact).where(DerivedFact.kind == "tension").order_by(DerivedFact.id)):
         named = _night_fact_pair(fact)
@@ -483,7 +485,7 @@ def _link_event_id(session, link) -> int | None:  # noqa: ANN001
     """The `linked` event that made this link, or None for a link with none."""
     from sqlalchemy import select
 
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     for event in session.scalars(
         select(AuditLog)

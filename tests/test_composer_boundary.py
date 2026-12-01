@@ -15,7 +15,7 @@ is to hold the edge by number and let it only shrink:
 Lazy imports inside functions count: they are the project's way round a cycle
 and still an edge.
 
-Reads source text because: The boundary is a count of imports between modules, which only the source shows.
+Reads source text because the boundary is a rule about which module imports which, and the import lines are the thing counted.
 """
 
 from __future__ import annotations

@@ -21,7 +21,6 @@ from sqlalchemy.orm import Session
 from tessellate.core import database
 from tessellate.core.database import (
     AskTurn,
-    AuditLog,
     Conversation,
     Document,
     DocumentAiEdit,
@@ -38,6 +37,7 @@ from tessellate.core.database import (
     seal_row,
     unseal_row,
 )
+from tessellate.core.database_models_more import AuditLog
 
 #: The note's Private switch, locked on inside a private space.
 MOVE_OUT_TO_SHARE = "Move it out of this space to share it."

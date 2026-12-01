@@ -78,6 +78,7 @@ def test_a_slow_tick_is_logged_with_the_reads_in_it_and_only_every_few_seconds(c
     e = r.engine
     r.host.on_event = None  # the overlay thread's own ticks (the pace after the first frame) would share the counter below
     e.x, e.y = 1200.0, 300.0
+    r._perf = lambda: 0.0  # the first tick runs on a frozen clock: a loaded runner's real time could log it and start the 5 s rate limit
     r._on_event("tick", 0, 0)
     caplog.clear()
     ticks = iter(range(10_000))

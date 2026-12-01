@@ -80,6 +80,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Internal: answer-kit.js (3,155 to 1,740 lines) hands its citations, grounding view and tool cards to answer-cite.js, answer-ground.js and answer-tools.js through one AnswerKit object, and lightbox-view.js is now a wrapped script (five fewer global names; the cap is 5,962) (L-world-class-914).
 - Internal: the resizable sidebars and the web panel edge leave sheets-selects.js (2,493 to 1,873 lines) for the wrapped sidebar-resize.js, and chat-web.js folds back into chat.js to keep the boot page at its element cap; global names 5,994 to 5,963 (L-world-class-914).
 - Library: the Documents tab no longer asks for `/documents?limit=<function source>` (a 422): the row thumbnail helper took the scroll state's `page` key, now `thumb`. The Dashboard editing hint icons are back to the `.ph` optical size (12 to 13.8 px at a 12 px label).
+- CodeQL on PR 319: a trim of a sealed recording is written sealed (decrypted audio never reaches the plain write), two tests no longer read a file inside an assert, and two `except` blocks drop a stray `pass`.
+- Internal: CodeQL notes on PR 319: imports nothing used are dropped from the carved modules, `AuditLog` and `SealedWriteRefused` are imported from their own modules, and constants live in the module that reads them.
 - Internal: eight more exports that nothing called are dropped from four wrapped scripts; the global-name cap is 5,994, under the 6,000 target (L-world-class-921).
 - Internal: merge fixes after the closure wraps and the file carving (L-world-class-914, 921): tests that read moved code or the lazy tables follow the new files, the packaging smoke reads `lazy-entries.js`, the Dashboard editing hint draws its icons from CSS (boot elements back to 749), the JS size seed is re-keyed to the new files, and the script counts read 42.
 - Internal: `note-templates.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,007 to 6,002 (L-world-class-921).
@@ -149,6 +151,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Frontend size (L-world-class-914): the Contents view, part one moved out of library.js into library-contents.js (782 lines), loaded right after it; behaviour unchanged.
 - Frontend size (L-world-class-914): the Contents view, part two moved out of library.js into library-contents-more.js (452 lines), loaded right after it; behaviour unchanged.
 - Closed L-world-class-915: the route modules hold no ORM calls (cap 0 since L-world-class-918, 7ca009e5).
+- Settings: the Personas pane draws the greeting face a frame after the click, and not again when the persona is unchanged; at 4x CPU, Personas went from 168 to 216 ms to 104 to 168 ms, and all 21 panes are now under 200 ms (SH12, L-world-class-844).
+- Notes: a fast scroll builds one batch of six rows a frame rather than every row that came near in one callback (N4, L-world-class-844).
 - Settings, About: the build stamp's start time follows the 12 or 24 hour setting.
 - Tests: the first-run spec waits for Remove sample notes to drop its categories (the notes bin one commit at a time, so the count reads 0 first).
 - Tests: a new test that greps source text must say why in its docstring (`Reads source text because`), checked against a seed of the 1,823 that predate it, and `scripts/gate.sh` prints the count (L-general-9).

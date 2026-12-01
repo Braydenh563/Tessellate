@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.core import deps, events
-from tessellate.core.database import AuditLog
+from tessellate.core.database_models_more import AuditLog
 
 ROOT = Path(__file__).resolve().parents[1]
 COLUMNS = ["time", "actor", "action", "entity kind", "entity id", "title"]

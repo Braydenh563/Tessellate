@@ -6,7 +6,7 @@ and the pacer's resting second-long sleep was not cut short by input. avatars.js
 now hands the beat to atlas-life.js through `atlasTailCalm.rest.pacer`.
 Fixed clock, fakes.
 
-Reads source text because: The closure names the two scripts share are read from the scripts, and the Node run below cannot see a name the closure hides.
+Reads source text because the wake lives in two browser scripts' closures; the fake-driven checks cover the behaviour and the text checks pin the one name that joins them.
 """
 
 from __future__ import annotations

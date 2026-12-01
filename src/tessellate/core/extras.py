@@ -53,17 +53,11 @@ from tessellate.core.extras_translate_data import (
 from tessellate.core import extra_downloads, jobs, ocr, parse_guard
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.core.extras_table import (  # noqa: F401  (re-exported: callers and tests read them here)
-    CAPTIONS_MODEL_FILE,
     CAPTIONS_MODEL_VERSION,
     EXTRAS,
     Extra,
     NATURAL_VOICE_VERSION,
     VAD_MODEL_VERSION,
-    _CAPTIONS_PLATFORMS,
-    _PIPER_VOICES,
-    _SILERO,
-    _SPELL_PACKS,
-    _VOICE_PLATFORMS,
     _spell_pack_extras,
     _translate_language_extras,
     _translate_megabytes,
@@ -357,7 +351,6 @@ NO_PYTHON_FOUND_MESSAGE = (
 #: The two rows the captions helper reads; changing either stops the helper
 #: first (`_release_captions_helper`).
 CAPTIONS_IDS = ("captions", "captionmodel")
-VOICE_IDS = ("naturalvoice", "naturalvoice-voice")
 _CAPTIONS_NO_BUILD = (
     "No whisper.cpp build for this computer yet. Captions use the Voice notes "
     "engine when it is installed."

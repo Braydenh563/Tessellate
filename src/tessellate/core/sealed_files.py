@@ -412,6 +412,14 @@ def _size(path: Path) -> int:
         return 0
 
 
+def write_new_sealed(path: Path, data: bytes) -> None:
+    """A new file holding `data` sealed, whatever its space wants: for bytes
+    made from a sealed file's plain view, which are never written in clear."""
+    path = path if isinstance(path, Path) else Path(path)
+    with _lock_for(path):
+        _write_new_sealed(path, data)
+
+
 def _write_new_sealed(path: Path, data: bytes) -> None:
     blob = MAGIC + _encrypt(_key(), data, 0)
     with open(path, "wb", buffering=0) as fh:

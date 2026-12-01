@@ -8,7 +8,7 @@ by `core/jobs.py`, or by a file below that has a reason that is not a job (a
 socket server, a helper process, a pool that lives for one request). A new
 caller enqueues a job instead.
 
-Reads source text because: Where a thread or pool is started is a property of the source, not of a run.
+Reads source text because the rule is about which files start a thread, pool or task, and the source calls are the thing counted.
 """
 
 from __future__ import annotations

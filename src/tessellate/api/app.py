@@ -66,7 +66,6 @@ from tessellate.entry import manager_purge
 from tessellate.api.app_guards import (  # noqa: F401  (re-exported: callers and tests read them here)
     RequestPulse,
     SpaceGuard,
-    _ACTS,
     _STATUS_CODES,
     _code_for_status,
     _content_length,

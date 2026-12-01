@@ -33,7 +33,6 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import (
     afterunlock,
-    crypto,  # noqa: F401  (tests patch `routes_auth.crypto.encrypt`)
     diskspace,
     hellostore,
     lantrust,

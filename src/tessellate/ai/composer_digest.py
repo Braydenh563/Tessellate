@@ -63,7 +63,6 @@ from tessellate.ai.composer_digest_lines import (
     asks_for_a_topic,
 )
 from tessellate.ai.composer_digest_offers import (  # noqa: F401  (re-exported: callers and tests read them here)
-    _PLACE,
     _REVIEWED,
     _REVIEW_VERB,
     _TO_TRY,
@@ -81,7 +80,6 @@ from tessellate.ai.composer_digest_offers import (  # noqa: F401  (re-exported: 
     _still_open,
 )
 from tessellate.ai.composer_digest_chips import (  # noqa: F401  (re-exported: callers and tests read them here)
-    _AFTER_PLACE,
     _AFTER_WORDS,
     _CHIP_WORD,
     _CODE_WORD,
@@ -120,7 +118,6 @@ from tessellate.ai.composer_digest_chips import (  # noqa: F401  (re-exported: c
     polish,
 )
 from tessellate.ai.composer_digest_insight import (  # noqa: F401  (re-exported: callers and tests read them here)
-    INSIGHT_BAR,
     INSIGHT_LEVELS,
     INSIGHT_STEP,
     _confirmed_first,

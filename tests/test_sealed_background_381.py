@@ -20,7 +20,8 @@ from tessellate.ai import voice
 from tessellate.core import deps, recordings, sealed_files, spacelock, vault
 
 PASSWORD = "first-pass"
-SECRET = b"the locker code is 4715 behind the boathouse"
+#: Plain bytes each test checks never reach the disk in clear: a canary, not a credential.
+CANARY = b"the locker code is 4715 behind the boathouse"
 WEBM = bytes.fromhex("1a45dfa3") + b"\x00" * 12
 SEGMENTS = [
     {"start": 0, "end": 4000, "text": "Locker four seven."},
@@ -49,7 +50,7 @@ def _recording(client):
     rid = made.json()["id"]
     got = client.post(
         f"/recordings/{rid}/chunk",
-        files={"file": ("c", WEBM + SECRET, "audio/webm")},
+        files={"file": ("c", WEBM + CANARY, "audio/webm")},
         data={"at": "0"},
         headers=client.space,
     )
@@ -92,7 +93,7 @@ def test_a_sealed_recording_is_transcribed_in_the_background_and_kept_sealed(
     assert recordings.wait_transcription(rid, 5)
     body = client.get(f"/recordings/{rid}", headers=client.space).json()
     assert body["transcription"]["state"] == "done", body["transcription"]
-    assert heard == [WEBM + SECRET]
+    assert heard == [WEBM + CANARY]
     lines = client.get(f"/recordings/{rid}/transcript", headers=client.space).json()["segments"]
     assert [line["text"] for line in lines] == [seg["text"] for seg in SEGMENTS]
     raw = _raw_segments(rid)
@@ -171,7 +172,7 @@ def _attach_held(client, monkeypatch):
     note = client.post("/entries", json={"content": "host note"}, headers=client.space).json()
     made = client.post(
         f"/entries/{note['id']}/files",
-        files={"file": ("plan.txt", SECRET, "text/plain")},
+        files={"file": ("plan.txt", CANARY, "text/plain")},
         headers=client.space,
     )
     assert made.status_code == 201, made.text
@@ -449,7 +450,7 @@ def test_a_sealed_write_refused_is_the_modules_own_sentence(signed_in, monkeypat
     """Finding 6: the database's "cannot be written while the vault is
     locked" never reaches the run's failure line."""
     from tessellate.api import routes_recordings
-    from tessellate.core.database import SealedWriteRefused
+    from tessellate.core.database_base import SealedWriteRefused
 
     client = signed_in
     _whisper(monkeypatch)
@@ -765,7 +766,7 @@ def _wav() -> bytes:
         out.setnchannels(1)
         out.setsampwidth(2)
         out.setframerate(8000)
-        out.writeframes(SECRET * 40)
+        out.writeframes(CANARY * 40)
     return buf.getvalue()
 
 
@@ -787,7 +788,7 @@ def test_a_generated_recording_in_a_private_space_is_written_sealed_670(signed_i
         row = db.get(Recording, rid)
         path = recordings.path_of(row)
     assert sealed_files.is_sealed(path)
-    assert SECRET * 40 not in path.read_bytes()
+    assert CANARY * 40 not in path.read_bytes()
     with vault.request_scope(token):
         assert sealed_files.read(path) == wav
 
@@ -815,7 +816,7 @@ def test_an_imported_attachment_for_a_private_space_is_written_sealed_670(signed
     token = client.headers["X-Auth-Token"]
     uploads = deps.get_config().uploads_dir
     note = SimpleNamespace(
-        record={"attachments": [{"file": "a.txt", "filename": "a.txt"}]}, files={"a.txt": SECRET}
+        record={"attachments": [{"file": "a.txt", "filename": "a.txt"}]}, files={"a.txt": CANARY}
     )
     entry = SimpleNamespace(id=1, workspace_id=space)
     with vault.request_scope(token), deps.get_db().session() as db:
@@ -823,8 +824,8 @@ def test_an_imported_attachment_for_a_private_space_is_written_sealed_670(signed
         db.rollback()
         stored = [p for p in uploads.iterdir() if p.is_file() and sealed_files.is_sealed(p)]
         assert len(stored) == 1
-        assert SECRET not in stored[0].read_bytes()
-        assert sealed_files.read(stored[0]) == SECRET
+        assert CANARY not in stored[0].read_bytes()
+        assert sealed_files.read(stored[0]) == CANARY
     spacelock.close_all()
     again = SimpleNamespace(record=note.record, files=note.files)
     with deps.get_db().session() as db, pytest.raises(sealed_files.SealedLocked):
@@ -838,7 +839,7 @@ def test_a_private_space_live_caption_spool_is_sealed_and_still_becomes_a_wav_67
 
     client = signed_in
     token = client.headers["X-Auth-Token"]
-    pcm = (b"\x10\x27" * 800) + SECRET
+    pcm = (b"\x10\x27" * 800) + CANARY
     pcm = pcm[: len(pcm) // 2 * 2]
     spool = recordings.directory() / "captions-670.pcm"
     session = captions.Session(keep_audio=True, sealed=True, spool=spool)
@@ -846,7 +847,7 @@ def test_a_private_space_live_caption_spool_is_sealed_and_still_becomes_a_wav_67
         session._hear(pcm)
         session._hear(pcm)
         assert sealed_files.is_sealed(spool)
-        assert SECRET not in spool.read_bytes()
+        assert CANARY not in spool.read_bytes()
         dest = recordings.directory() / "captions-670.wav"
         session.write_wav(dest)
         with wave.open(str(dest), "rb") as got:
@@ -867,7 +868,7 @@ def test_a_shut_door_drops_the_caption_audio_instead_of_writing_it_plain_670(sig
     assert not spool.exists()
 
 
-PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24 + SECRET
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24 + CANARY
 
 
 def _private_picture(client, monkeypatch):

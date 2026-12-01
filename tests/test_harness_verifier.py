@@ -379,13 +379,13 @@ def test_a_second_move_is_not_a_second_correction(app_state, session):
 
 
 def _actions(session) -> list[str]:
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     return [row.action for row in session.query(AuditLog).order_by(AuditLog.id.desc()).all()]
 
 
 def test_the_correction_carries_both_categories_and_the_note(app_state, session):
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     _correct(session, "ring the landlord back", "Work", "House")
     row = (

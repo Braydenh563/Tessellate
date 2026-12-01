@@ -27,7 +27,7 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.core import extra_downloads, extras
+from tessellate.core import extra_downloads, extras, extras_model
 from tests.native_binaries import elf64
 
 
@@ -527,7 +527,7 @@ def test_the_captions_model_lands_as_the_one_file_the_helper_reads(client, monke
     assert extras.current().outcome == "completed", extras.current().step
     path = captions_process.model_path()
     assert path is not None and path.is_absolute()
-    assert path.name == extras.CAPTIONS_MODEL_FILE and path.read_bytes() == b"ggml-bytes"
+    assert path.name == extras_model.CAPTIONS_MODEL_FILE and path.read_bytes() == b"ggml-bytes"
     assert _row(client, "captionmodel")["installed"] is True
 
 

@@ -12,7 +12,6 @@ import time
 from pathlib import Path
 from tessellate.core import launch_status
 from tessellate.launcher_relaunch import (  # noqa: F401  (re-exported: callers and tests read them here)
-    _BAT_FLAGS,
     _NOT_CARRIED,
     _app_icon_path,
     _launcher_argv,

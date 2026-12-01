@@ -12,7 +12,6 @@ from tessellate.ai.composer_digest_lines import (
     _subject, _topic,
 )
 from tessellate.ai.composer_digest_offers import (  # noqa: F401  (re-exported: callers and tests read them here)
-    _PLACE,
     _REVIEWED,
     _REVIEW_VERB,
     _TO_TRY,
@@ -30,7 +29,6 @@ from tessellate.ai.composer_digest_offers import (  # noqa: F401  (re-exported: 
     _still_open,
 )
 from tessellate.ai.composer_digest_chips import (  # noqa: F401  (re-exported: callers and tests read them here)
-    _AFTER_PLACE,
     _AFTER_WORDS,
     _CHIP_WORD,
     _CODE_WORD,

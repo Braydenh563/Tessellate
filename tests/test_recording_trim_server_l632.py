@@ -135,3 +135,19 @@ def test_a_failed_commit_leaves_no_file(client, monkeypatch):
     with pytest.raises(RuntimeError):
         client.post(f"/recordings/{rid}/trim", json={"start_ms": 0, "end_ms": 1000})
     assert _names() == before
+
+
+def test_a_sealed_take_trims_to_a_sealed_file(client, session, monkeypatch):
+    """Bytes decrypted from a sealed take are never written in clear, even in
+    a space that no longer seals (CodeQL clear-text storage, PR 319)."""
+    from tessellate.core import sealed_files
+
+    monkeypatch.setattr(sealed_files, "_key", lambda: bytes(range(32)))
+    rid = _saved(client, _tone(4))
+    source = recordings.path_of(session.get(Recording, rid))
+    assert sealed_files.seal(source) and sealed_files.is_sealed(source)
+    made = client.post(f"/recordings/{rid}/trim", json={"start_ms": 1000, "end_ms": 3000})
+    assert made.status_code == 201, made.text
+    out = recordings.path_of(session.get(Recording, made.json()["id"]))
+    assert sealed_files.is_sealed(out)
+    assert _frames(sealed_files.read(out))[0] > 0

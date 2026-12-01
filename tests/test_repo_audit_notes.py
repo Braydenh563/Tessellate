@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from tessellate.core.database import AuditLog, Entry, EntryRevision
+from tessellate.core.database import Entry, EntryRevision
+from tessellate.core.database_models_more import AuditLog
 from tessellate.repo import audit, notes
 
 

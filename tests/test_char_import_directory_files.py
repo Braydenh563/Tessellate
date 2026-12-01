@@ -8,7 +8,8 @@ from sqlalchemy import select
 
 from tessellate.api import routes_settings_transfer as rst
 from tessellate.core import deps
-from tessellate.core.database import AuditLog, Entry
+from tessellate.core.database import Entry
+from tessellate.core.database_models_more import AuditLog
 
 
 class _Run:
