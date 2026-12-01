@@ -224,6 +224,41 @@ function atlasSegsAt(segs, t) {
   return [0, 1].map((i) => u * u * u * s[i] + 3 * u * u * v * s[2 + i] + 3 * u * v * v * s[4 + i] + v * v * v * s[6 + i]);
 }
 
+//: **The torso's taper** (L-world-class-873): its width at each height,
+//: read off its left flank (every cubic drawn wholly left of the centre
+//: line x 31, sampled 120 to a curve), so a lower body that leaves the
+//: torso takes the torso's own width at the join and its outline carries
+//: straight on. Below the flank it is the widest the hips get.
+function atlasTorsoFlank(path) {
+  const n = path.match(/-?[0-9.]+/g).map(Number);
+  const half = [];
+  let at = n.slice(0, 2);
+  for (let i = 2; i + 5 < n.length; i += 6) {
+    const p = [at, n.slice(i, i + 2), n.slice(i + 2, i + 4), n.slice(i + 4, i + 6)];
+    at = p[3];
+    if (Math.max(...p.map((q) => q[0])) >= 31) continue;
+    for (let s = 0; s <= 120; s += 1) {
+      const u = s / 120;
+      const v = 1 - u;
+      const k = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u];
+      half.push([k.reduce((a, c, j) => a + c * p[j][1], 0), 31 - k.reduce((a, c, j) => a + c * p[j][0], 0)]);
+    }
+  }
+  half.sort((a, b) => a[0] - b[0]);
+  const widest = half.reduce((a, b) => (b[1] > a[1] ? b : a));
+  const width = (y) => {
+    for (let i = 1; i < half.length; i += 1) {
+      if (half[i][0] >= y) {
+        const [y0, h0] = half[i - 1];
+        const [y1, h1] = half[i];
+        return 2 * (h0 + ((h1 - h0) * (y - y0)) / Math.max(1e-6, y1 - y0));
+      }
+    }
+    return 2 * widest[1];
+  };
+  return { width, widest };
+}
+
 //: A run of cubics cut to `t0`..`t1` (de Casteljau), for one part of a
 //: wisp (INBOX 554): its segments, and `at`, the whole run's t at the
 //: part's own t as `atlasStemSides` samples it (each segment an equal
@@ -604,11 +639,12 @@ const ATLAS_LOOKS = {
     //: no join shows. Specks are placed along each centreline as [t, r].
     lowerTaper: "wisp",
     //: **His cloak** (INBOX 564): the main wisp worn as a cloak, [width at
-    //: the hips, at its fullest, at the hem], in her dress's material
+    //: its fullest, at the hem] (at the hips it is the torso's own width,
+    //: `atlasTorsoFlank`, L-world-class-873), in her dress's material
     //: (atlasBuild), the sub-wisps its tatters. Its dust is [t, across, r]
     //: along the cloak, its glints [t, across, size], its motes [dx, dy, r,
     //: glint] about the hem's end.
-    cloak: [9.4, 12, 2],
+    cloak: [12, 2],
     cloakDust: {
       dust: [[0.34, 0.2, 0.18], [0.4, -0.28, 0.14], [0.47, 0.05, 0.26], [0.53, 0.33, 0.12], [0.58, -0.14, 0.2], [0.64, 0.24, 0.13], [0.7, -0.3, 0.17], [0.77, 0.1, 0.22], [0.83, -0.2, 0.12], [0.9, 0.16, 0.15]],
       glints: [[0.49, -0.16, 0.8], [0.72, 0.2, 0.6]],
@@ -1192,14 +1228,24 @@ function atlasBuild() {
         //: third of the way down as cloth falls away from the hips, then
         //: tapering along the same S to a soft lobe (`hemTip`); the
         //: sub-wisps are its trailing tatters, in the same material.
-        const cloak = spec.cloak ? (([hip, peak, tip]) => (t) => {
-          const u = Math.max(0, (t - 0.25) / 0.75);
-          return u < 0.32 ? hip + (peak - hip) * Math.sin((Math.PI / 2) * (u / 0.32)) : tip + (peak - tip) * ((1 - u) / 0.68) ** 1.2;
-        })(spec.cloak) : null;
+        //: Its root (the run's first quarter, straight up inside the torso)
+        //: is the torso's own width at each height (L-world-class-873: a
+        //: fixed 9.4 stood half a unit inside the flank at the join), and
+        //: it falls away from the torso's width where it leaves it.
+        const flank = atlasTorsoFlank(spec.torsoNow);
+        const cloak = spec.cloak ? (seg) => {
+          const [peak, tip] = spec.cloak;
+          const hip = flank.width(atlasSegsAt(seg, 0.25)[1]);
+          return (t) => {
+            if (t < 0.25) return flank.width(atlasSegsAt(seg, t)[1]);
+            const u = (t - 0.25) / 0.75;
+            return u < 0.32 ? hip + (peak - hip) * Math.sin((Math.PI / 2) * (u / 0.32)) : tip + (peak - tip) * ((1 - u) / 0.68) ** 1.2;
+          };
+        } : null;
         const sub = (w) => (t) => 0.9 + (w - 0.9) * (1 - t) ** 0.95;
         const parts = spec.lowers.map(({ main: isMain, side, seg: drawn, w, hip, specks }) => {
           const seg = drawn[0][1] < 62 ? rooted(drawn) : drawn;
-          const width = isMain ? cloak || main(w, hip) : sub(w);
+          const width = isMain ? (cloak ? cloak(seg) : main(w, hip)) : sub(w);
           return {
             side: side || 0,
             seg,
@@ -1260,28 +1306,8 @@ function atlasBuild() {
         //: width where it leaves them, eased (no pinch) to a long taper and
         //: a soft lobe `tip` across.
         const [{ seg, tip, dust, glints, motes }] = spec.lowers;
-        //: The torso's left flank below the waist (its second curve), as
-        //: the half-width at each height, down to the hips' widest.
-        const torso = spec.torsoNow.match(/-?[0-9.]+/g).map(Number);
-        const flank = [torso.slice(6, 8), torso.slice(8, 10), torso.slice(10, 12), torso.slice(12, 14)];
-        const half = [];
-        for (let i = 0; i <= 120; i += 1) {
-          const u = i / 120;
-          const v = 1 - u;
-          const k = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u];
-          half.push([k.reduce((a, c, j) => a + c * flank[j][1], 0), 31 - k.reduce((a, c, j) => a + c * flank[j][0], 0)]);
-        }
-        const widest = half.reduce((a, b) => (b[1] > a[1] ? b : a));
-        const hipAt = (y) => {
-          for (let i = 1; i < half.length; i += 1) {
-            if (half[i][0] >= y) {
-              const [y0, h0] = half[i - 1];
-              const [y1, h1] = half[i];
-              return 2 * (h0 + ((h1 - h0) * (y - y0)) / Math.max(1e-6, y1 - y0));
-            }
-          }
-          return 2 * widest[1];
-        };
+        //: The torso's own taper (`atlasTorsoFlank`), down to the hips' widest.
+        const { width: hipAt, widest } = atlasTorsoFlank(spec.torsoNow);
         let tHip = 0;
         for (let i = 0; i <= 400; i += 1) {
           if (atlasSegsAt(seg, i / 400)[1] >= widest[0]) {
@@ -2639,7 +2665,7 @@ function atlasBody(parent, id, props, look, route = null) {
       //: skirt veil's top edge at 49 showed through the fading torso as a
       //: band across the hips. The mask is in the group's own space, so it
       //: turns and sways with the wisps in every pose.
-      lower.setAttribute("mask", `url(#${id}-lowerin)`);
+      lower.setAttribute("mask", `url(#${id}-lowerrest)`);
       //: **The dress** (INBOX 535, 559): the fill in the flow's paint (her
       //: skin's light at the hips deepening to the nebula's violet) with a
       //: nebula's clouds in it, two soft sweeps of light for its folds, a
@@ -2677,6 +2703,27 @@ function atlasBody(parent, id, props, look, route = null) {
       if (spec.armPivots) hold.style.transformOrigin = spec.armPivots[side].map((v) => `${v}px`).join(" ");
       atlasMake("path", { class: edge ? "atl-edge" : "atl-skin", d }, hold);
       if (!edge) atlasMake("path", { class: "atl-overlay atl-rim-body", d }, hold);
+    }
+    //: **The band** (L-world-class-873): the dress's top, drawn again in the body's own layer under the torso, so every
+    //: pose, loop and spring that turns the torso turns it, one timeline, no follow. It fades out over `bend` (56.5 to 66)
+    //: as the lower body's own drawing (`lowerrest`) fades in, so the join takes the torso's transform and the hem the box's.
+    if (spec.lowers && !edge && (spec.sower || spec.trail)) {
+      const band = atlasGroup(torsoAt[kind], "atl-lower-band");
+      band.setAttribute("mask", `url(#${id}-bandin)`);
+      if (spec.sower) {
+        const tail = atlasGroup(band, "atl-sower");
+        tail.setAttribute("mask", `url(#${id}-hemfade)`);
+        atlasMake("path", { class: "atl-sower-fill", d: spec.sower.fill }, tail);
+        atlasMake("path", { class: "atl-overlay atl-dress-neb", d: spec.sower.fill }, tail);
+        atlasMake("path", { class: "atl-lower-stipple", d: spec.sower.fill, fill: `url(#${id}-stipple)` }, tail);
+        atlasMake("path", { class: "atl-dress-sheen", d: spec.sower.sheen }, tail);
+        atlasMake("path", { class: "atl-dress-rim", d: spec.sower.rim }, tail);
+      }
+      if (spec.trail) {
+        atlasMake("path", { class: "atl-ribbon-veil", d: spec.trail.fill }, band);
+        atlasMake("path", { class: "atl-overlay atl-ribbon-galaxy", d: spec.trail.fill }, band);
+        atlasMake("path", { class: "atl-lower-stipple", d: spec.trail.fill, fill: `url(#${id}-stipple)` }, band);
+      }
     }
     const torso = atlasGroup(torsoAt[kind], "nmb-torso");
     //: The look that flows into a skirt has no hem: the torso fades out
@@ -3023,6 +3070,9 @@ function atlasBuildDefs(svg, id) {
   const sower = id.endsWith("feminine") || !!lookSpec.cloak;
   fade("waist", sower ? 52 : 54, sower ? 58 : 63);
   fade("lowerin", sower ? 53 : 60, sower ? 50 : 52);
+  //: The band (the body's layer) holds the dress down to 56.5 and gives it to the lower body by 66 (`bend`, atlas-life.js).
+  fade("bandin", 56.5, 66);
+  fade("lowerrest", 66, 56.5);
   //: **The lower body's stipple of stars** (L742, the owner 2026-11-12: "the lower body gets texture"): a tile of uneven
   //: specks that her dress and his trail take over their nebula, so the wisps under `.atl-lw-lower` read as starry cloth in
   //: both looks. A pattern, not more specks: one tile of seven dots, and it moves with the lower body's own morph.
