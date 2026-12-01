@@ -270,7 +270,7 @@ const WB_COMMANDS = [
   { id: "reset-ports", group: "Arrange", icon: "ph:arrow-counter-clockwise", label: "Connection points back to the standard ones", menu: "Reset connection points", keys: "", surface: "board", needs: "swappable", run: () => wbFmtState.drawMore.resetPorts() },
   { id: "replace-library", group: "Arrange", icon: "ph:swap", label: "Replace the shape with one from the library, keeping its words and connectors", menu: "Replace with a library shape…", keys: "", surface: "board", needs: "swappable", run: () => wbFmtState.libraryMore.open({ mode: "replace" }) },
   { id: "change-shape", group: "Arrange", icon: "ph:shapes", label: "Change the shape to another kind…", menu: "Change the shape…", keys: "", surface: "board", needs: "swappable", run: () => wbOpenShapeSwapMenu() },
-  { id: "text-fit", group: "Edit", icon: "ph:arrows-in-simple", label: "Shrink the text to fit the shape (on or off)", keys: "", surface: "board", needs: "swappable", run: () => wbToggleLabelFit() },
+  { id: "text-fit", group: "Edit", icon: "ph:arrows-in-simple", label: "Shrink the text to fit the shape (on or off)", menu: "Shrink text to fit", keys: "", surface: "board", needs: "swappable", run: () => wbToggleLabelFit() },
   { id: "vote", group: "Edit", icon: "ph:circle", label: "Add a vote dot to the selected items", menu: "Add a vote dot", keys: "", surface: "board", needs: "voteable", run: () => wbVoteSelection(1) },
   { id: "unvote", group: "Edit", icon: "ph:circle-dashed", label: "Take a vote dot off the selected items", menu: "Take a vote dot off", keys: "", surface: "board", needs: "voteable", run: () => wbVoteSelection(-1) },
   { id: "sticker-match", group: "Edit", icon: "ph:copy-simple", label: "Make every copy of this icon or emoji look like it", menu: "Match all copies", keys: "", surface: "board", needs: "stickered", run: () => wbMapLazy.stickerMatch() },
@@ -344,7 +344,7 @@ const WB_COMMANDS = [
   { id: "overview", group: "View", icon: "ph:map-trifold", label: "Board overview", keys: "Shift+N", surface: "both", run: () => wbToggleNavigator() },
   //: The View menu's background, grid and colour rows (row 9), each pressing
   //: or setting the menu's own control, so the two cannot disagree.
-  { id: "bg-reset", group: "View", icon: "ph:arrow-counter-clockwise", label: "Reset the background colour to the theme default", keys: "", surface: "both", run: wbClickId("wb-bg-color-reset") },
+  { id: "bg-reset", group: "View", icon: "ph:arrow-counter-clockwise", label: "Reset the background colour to the theme default", menu: "Reset the background colour", keys: "", surface: "both", run: wbClickId("wb-bg-color-reset") },
   { id: "bg-image", group: "View", icon: "ph:image", label: "Set a background image", keys: "", surface: "both", run: wbClickId("wb-bg-image") },
   ...[["none", "None"], ["lines", "Lines"], ["dots", "Dots"], ["iso", "Isometric"]].map(([value, name]) => (
     { id: `grid-${value}`, group: "View", icon: "ph:grid-four", label: `Grid: ${name.toLowerCase()}`, keys: "", surface: "both", run: () => wbSetSelectValue("wb-grid-select", value) })),

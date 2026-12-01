@@ -181,8 +181,10 @@ function detect(rootSel) {
       if (cx) dirs.push(['left', b.left - rr.left, scrollX && a.scrollLeft > 0], ['right', rr.right - b.right, scrollX && a.scrollLeft < maxL - 1]);
       if (cy) dirs.push(['top', b.top - rr.top, scrollY && a.scrollTop > 0], ['bottom', rr.bottom - b.bottom, scrollY && a.scrollTop < maxT - 1]);
       for (const [d, by, canScroll] of dirs) {
+        // A scroller with more content that way excuses a sub-pixel edge too: a row straddling the
+        // scroll edge by 0.9px is cut by the scroll, and the hidden ancestor sharing that edge was reported (L-world-class-878).
+        if (canScroll && by > 0) { excused[d] = true; continue; }
         if (by <= 1) continue;
-        if (canScroll) { excused[d] = true; continue; }
         if (excused[d]) continue;
         cut[d] = R(by);
       }

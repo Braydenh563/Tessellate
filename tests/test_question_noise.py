@@ -8,6 +8,7 @@ as the fallback, and the noise eval's gates.
 
 from __future__ import annotations
 
+from tests._clock import cpu_seconds
 import pytest
 
 from tessellate.ai import composer, intent, question_noise
@@ -270,14 +271,13 @@ def test_the_composer_imports_without_the_database_layer() -> None:
 def test_a_long_run_of_stray_keys_is_stripped_in_linear_time():
     """CodeQL flagged the old end-anchored pattern as polynomial on a run of
     backslashes or slashes; the tail is now a scan from the end."""
-    import time
 
     from tessellate.ai.question_noise import strip_strays
 
-    began = time.process_time()
+    began = cpu_seconds()
     assert strip_strays("x" + "\\" * 50000 + "y").endswith("y")
     assert strip_strays("why" + "/" * 50000 + "z").endswith("z")
-    assert time.process_time() - began < 0.5
+    assert cpu_seconds() - began < 0.5
     assert strip_strays("gaming mouse?\\") == "gaming mouse?"
     assert strip_strays("why?/") == "why?"
     assert strip_strays("a :\\") == "a :\\"

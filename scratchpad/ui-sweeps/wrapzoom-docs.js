@@ -88,6 +88,8 @@ function measure({ roots, passB, excl }) {
         return r.width > 0 && r.height > 0;
       });
       if (kids.length < 2) continue;
+      //: The whiteboard tool dock wraps between its seven labelled sections by design (L-general-79; 06-timeline-dialogs.css).
+      if (el.id === 'wb-tool-group') continue;
       const rs = kids.map((k) => k.getBoundingClientRect());
       const tops = rs.map((r) => Math.round(r.top));
       // A real second line: some child starts at or below another child's bottom.
@@ -296,6 +298,11 @@ function measure({ roots, passB, excl }) {
       if (pointClipped(t.pe, cx, cy) || pointClipped(el, cx, cy)) continue;
       if (!passB && scrolledUnder(el, t.pe)) continue;
       const hit = document.elementFromPoint(cx, cy);
+      // The same panel the other way round: a board item's button panned under
+      // a floating panel is covered by it, when the hit at the overlap is not
+      // the button (L-general-82: a map topic's + under the Map tab's stat
+      // line, the panel's own ground painted there, (30,30,28) dark).
+      if (el.closest('#wb-html-layer') && !t.pe.closest('#wb-html-layer') && !(hit && (el === hit || el.contains(hit)))) continue;
       // A label's <input> sits under its own text on purpose (custom checkbox);
       // a control that is the text's own label target is skipped too.
       if (t.pe.closest('label') && t.pe.closest('label').contains(el)) continue;
