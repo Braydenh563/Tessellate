@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -24,7 +25,7 @@ def _rule(css: str, selector: str) -> str:
 def test_a_note_cards_task_line_is_a_box_not_brackets():
     """'- [x] Beta invite list' was the card's own text, dash and brackets
     included (qa1005-polish.js `tasks`: 1 card, then 0, with 4 boxes)."""
-    src = (JS / "notes-list.js").read_text(encoding="utf-8")
+    src = frontend_text("notes-list.js")
     body = src[src.index("function renderNoteText") : src.index("// The inline half")]
     assert r"/^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/" in body
     assert 'item.className = "entry-task"' in body and "box.disabled = true" in body
@@ -62,7 +63,7 @@ def test_the_library_draws_its_view_switch_and_board_placeholders_before_data():
     0 and 0, then 1 pressed and 4 placeholders; dockgrammar621.js had read
     the unpressed well as a second segment style, skeletons.js the sub-tab as
     BLANK at 390)."""
-    src = (JS / "library.js").read_text(encoding="utf-8")
+    src = frontend_text("library.js")
     load = src[src.index("async function loadLibrary()") :]
     assert load.index("renderLibraryView();") < load.index('apiJson("/library")')
     # Drawn before the gallery's bundle is asked for (the gallery split out, INBOX 1772).

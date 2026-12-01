@@ -12,6 +12,7 @@ entity, a file) is refused with a clear 404, and the client no longer asks.
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -66,7 +67,7 @@ def test_a_node_with_no_row_of_its_own_is_refused_plainly(client):
 
 
 def test_the_client_only_asks_for_pins_it_can_keep() -> None:
-    graph = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    graph = with_pieces("graph.js")
     canvas = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
     assert "function graphPinSave(" in graph
     assert graph.count("`/graph/pin/${") == 1, "every pin write goes through the one helper"

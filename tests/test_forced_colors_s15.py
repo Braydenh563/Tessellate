@@ -13,10 +13,11 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from tests._app_js import index_html_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 SHEET = (ROOT / "frontend" / "css" / "forced-colors-lazy.css").read_text(encoding="utf-8")
-APP = (ROOT / "frontend" / "js" / "status.js").read_text(encoding="utf-8")
+APP = frontend_text("status.js")
 INDEX = index_html_text()
 
 

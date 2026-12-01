@@ -7,10 +7,11 @@ from pathlib import Path
 from tests._app_js import documents_text
 
 from tests import _js_scope
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-LIBRARY = (JS / "library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
 DOCUMENTS = documents_text()
 
 

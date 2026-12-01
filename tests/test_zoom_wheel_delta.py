@@ -22,7 +22,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-APP = (JS / "navigation.js").read_text(encoding="utf-8")  # moved from app.js (its gzip cap)
+APP = frontend_text("navigation.js")  # moved from app.js (its gzip cap)
 
 
 def _delta(event: dict) -> float:

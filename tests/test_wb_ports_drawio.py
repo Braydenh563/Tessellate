@@ -4,6 +4,8 @@ nudge). Pure parts run in node against the source."""
 
 from __future__ import annotations
 
+from tests._help_text import help_more_text
+
 import json
 import re
 import shutil
@@ -244,5 +246,5 @@ def test_add_has_a_keyboard_path_that_puts_a_point_after_the_chosen_one() -> Non
     assert 'getElementById("wb-fmt-port-dx")?.focus()' in body and "editChosenPort(" in body, "one Undo step, queued"
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert "from the keyboard, Enter adds one after the chosen point" in html
-    guide = (ROOT / "src" / "tessellate" / "ai" / "help_topics_more.py").read_text(encoding="utf-8")
+    guide = help_more_text()
     assert "Enter on Add puts one after the chosen point" in guide

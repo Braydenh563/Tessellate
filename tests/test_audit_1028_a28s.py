@@ -7,12 +7,12 @@ measured in the sweep named in its CHANGELOG line.
 
 from __future__ import annotations
 
-from tests._app_js import JS_DIR, app_js_text, frontend_text
+from tests._app_js import JS_DIR, app_js_text, frontend_text, MOVED_OUT
 
 
 def _js(name: str) -> str:
     """A lazy bundle's file, which `app_js_text()` (the boot scripts) does not hold."""
-    return frontend_text(name) if name.startswith("whiteboard") or name == "documents.js" else (JS_DIR / name).read_text(encoding="utf-8")
+    return frontend_text(name) if name.startswith("whiteboard") or name == "documents.js" or name in MOVED_OUT else (JS_DIR / name).read_text(encoding="utf-8")
 
 
 def _between(text: str, start: str, end: str) -> str:
@@ -103,6 +103,6 @@ def test_s92_a_loaded_or_filtered_list_says_its_count_through_the_one_live_regio
     `announce` (the page's `#live-region`), not a region each."""
     text = app_js_text()
     assert 'announce(`${scope}: ${nounCount(visible.length, "note")}`, { settle: 600, once: true })' in text
-    assert 'announce(`Library: ${nounCount(items.length, "item")}`, { settle: 600, once: true })' in _js("library.js")
+    assert 'announce(`Library: ${nounCount(items.length, "item")}`, { settle: 600, once: true })' in frontend_text("library.js")
     head = _between(text, "function announce(message,", "// Jump to an entry")
     assert "settle" in head and "once" in head

@@ -37,7 +37,8 @@ ALLOWED = {
     "boot-guard.js": 1,
     # The server-down banner's own "is anything listening" probes: going
     # through `api()` would raise the banner they exist to lower.
-    "status.js": 2,
+    "status.js": 1,
+    "status-models.js": 1,
     # A staged picture's `blob:` address in this tab, not a request.
     "attachment-actions.js": 1,
     # A pasted picture's `blob:` or `data:` address on the way into a Word
@@ -67,7 +68,7 @@ ALLOWED = {
     # The first document open's warm (L-world-class-40): the Library bundle's
     # stamped /js files and the /vendor editor read into the HTTP cache at low
     # priority, static files from open mounts, not an API request.
-    "library.js": 1,
+    "library-contents-more.js": 1,
 }
 
 #: `fetch(` as a call: not `.fetch(` (a method), not a word ending in fetch.

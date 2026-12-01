@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 from tests._clock import pin_clock
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
-STATUS = (ROOT / "frontend" / "js" / "status.js").read_text(encoding="utf-8")
+STATUS = frontend_text("status.js")
 
 
 def _make(client, text, due="2099-01-01T09:00:00"):

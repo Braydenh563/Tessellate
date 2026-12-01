@@ -17,7 +17,7 @@ from __future__ import annotations
 from sqlalchemy import event as sa_event
 
 from tessellate.core import events
-from tessellate.core.database import AuditLog
+from tessellate.core.database_models_more import AuditLog
 
 
 def _statements(session, fn):

@@ -8,14 +8,13 @@ to do", 1440 and 390).
 Reads source text because the refused press is client-only wiring; the sweep drives it.
 """
 import re
-from pathlib import Path
+from tests._app_js import frontend_text
 
 # library.js is fetched with the Library, after the boot scripts app_js_text reads.
-LIBRARY = Path(__file__).resolve().parents[1] / "frontend" / "js" / "library.js"
 
 
 def _body(name: str) -> str:
-    js = LIBRARY.read_text(encoding="utf-8")
+    js = frontend_text("library.js")
     start = js.index(f"function {name}(")
     end = js.index("\n}\n", start)
     return js[start:end]

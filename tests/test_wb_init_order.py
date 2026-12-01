@@ -21,6 +21,7 @@ import re
 
 from tests import test_lazy_boards_split as split
 from tests._js_functions import blank, function_spans
+from tests._app_js import with_pieces
 
 JS = split.JS
 _DECL = re.compile(
@@ -136,7 +137,7 @@ def test_no_boards_file_reaches_a_later_file_while_loading():
 
 
 def test_init_waits_for_the_whole_bundle():
-    code = (JS / "whiteboard.js").read_text(encoding="utf-8")
+    code = with_pieces("whiteboard.js")
     start = code.index("async function initWhiteboard(")
     body = code[start : code.index("wbInitPan(", start)]
     assert 'await ensureModule("boards")' in body, (
@@ -145,7 +146,7 @@ def test_init_waits_for_the_whole_bundle():
 
 
 def test_opening_a_board_waits_for_the_whole_bundle_first():
-    code = (JS / "whiteboard.js").read_text(encoding="utf-8")
+    code = with_pieces("whiteboard.js")
     start = code.index("async function openWhiteboardBoard(")
     body = code[start : code.index("wbShowCanvasView();", start)]
     assert 'await ensureModule("boards")' in body, (

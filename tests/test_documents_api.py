@@ -6,6 +6,7 @@ The rule that matters: an AI edit never writes to the document by itself.
 from __future__ import annotations
 
 import pytest
+from tests._js_scope import unwrapped
 
 from tests._app_js import documents_text
 
@@ -697,7 +698,7 @@ def test_every_export_format_names_the_file_the_same_way():
     assert names[:5] == ["Sleep-essay.docx", "ab-c.docx", "document.docx", "document.docx", "Caf\u00e9-notes.docx"]
     assert len(names[5]) == 65
     assert "docExportName(" in (root / "documents-word.js").read_text(encoding="utf-8")
-    assert "docExportName(currentDoc.title" in source + (root / "documents-export.js").read_text(encoding="utf-8")
+    assert "docExportName(currentDoc.title" in source + unwrapped((root / "documents-export.js").read_text(encoding="utf-8"))
 
 
 def test_library_preview_reads_a_table_and_markers_as_plain_words(client):

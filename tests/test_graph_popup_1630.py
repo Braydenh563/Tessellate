@@ -34,7 +34,7 @@ def test_the_hover_card_stands_below_the_top_bar_and_flips_below_its_dot():
 
 
 def test_the_popup_room_names_the_floor_under_the_top_bar():
-    graph = frontend_text("js/graph.js")
+    graph = frontend_text("graph.js")
     room = _fn(graph, "graphPanelRoom")
     assert 'getElementById("top-bar")' in room and "floor" in room
     place = _fn(graph, "placeGraphPopup")
@@ -70,7 +70,7 @@ def test_the_grip_is_not_a_strip_under_the_dock():
 
 
 def test_the_placement_waits_out_an_edge_resize():
-    place = _fn(frontend_text("js/graph.js"), "placeGraphPopup")
+    place = _fn(frontend_text("graph.js"), "placeGraphPopup")
     wait = place.index('popup.classList.contains("panel-moving")')
     assert wait < place.index("graphPanelRoom()") and "graphLate.sizing = true;" in place
     assert "graphLate.popupDragged = true;" in place[place.index("if (graphLate.sizing)") :]
@@ -105,7 +105,7 @@ def test_the_floor_is_the_lower_foot_of_the_top_bar_and_the_graph_dock():
     """The owner, 2026-11-08: "the top of popup cards can be cut off by the top bar
     in the graph on hover"; the bar was the graph's dock, over the map's top (a card
     25px under it at 1440, 65px at 390, measured by a throwaway sweep)."""
-    room = _fn(frontend_text("js/graph.js"), "graphPanelRoom")
+    room = _fn(frontend_text("graph.js"), "graphPanelRoom")
     assert 'document.querySelector(\'.dock[data-dock-name="graph"]\')' in room
     assert "floor = Math.max(floor, at.bottom - box.top)" in room
     assert "at.top < box.top + box.height / 2" in room

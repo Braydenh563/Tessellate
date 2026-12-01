@@ -16,7 +16,7 @@ import subprocess
 
 import pytest
 
-from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 
 HARNESS = r"""
 const timelineRenders = { n: 0, pagingFor: 0, total: null };
@@ -53,7 +53,7 @@ const timelineRecall = { hold: () => {} };  // the on-this-day row's hold, outsi
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_an_older_render_landing_last_is_dropped():
-    source = (JS_DIR / "timeline.js").read_text(encoding="utf-8")
+    source = frontend_text("timeline.js")
     func = re.search(r"^async function renderTimeline\(\) \{.*?^\}", source, re.S | re.M)
     assert func, "renderTimeline is gone from the timeline script"
     done = subprocess.run(["node", "-e", HARNESS % func.group(0)], capture_output=True, text=True, check=False)

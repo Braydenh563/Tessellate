@@ -411,7 +411,7 @@ def test_it_notices_the_app_rate_limited_and_never_under_reduced_motion() -> Non
     # The streak: once, and only for a count longer than the last seen.
     # Recorded only once the cheer plays (review 2026-11-12), so a refused one is tried again.
     assert "if (seen && days > seen && !nameMarkBuddyReact(\"streak\")) return;" in _fn("nameMarkBuddyStreak")
-    dashboard = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dashboard = frontend_text("dashboard.js")
     assert "nameMarkBuddyStreak(streak, stats.total_entries)" in dashboard  # P6/N10 (1112): the call carries the note count for the milestone
     # Night: a tick yawns, and the yawn's early return comes after the mood
     # has moved, so a tick that yawns still tires it at night (review, round 6).
@@ -507,7 +507,7 @@ def test_a_change_of_look_does_not_draw_the_shared_defs_as_heads() -> None:
     # height of 0, is one: it was replaced by a whole 20px Atlas, in the
     # page's flow under everything, and the next look's defs made the next
     # head. strayheads.js: one head per change, at x 0 and y 840, 860, 880.
-    atlas = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     start = atlas.index("function atlasRepaint(")
     body = atlas[start : atlas.index("\n}\n", start)]
     loop = body[: body.index("svg.replaceWith(")]
@@ -1049,7 +1049,7 @@ def test_accessories_go_with_the_face_and_a_book_is_held_in_the_hands() -> None:
     assert 'make("path", { d: "M17 55 L32 58 L47 55 L47 67 L32 70 L17 67 Z"' in AV
     assert "#nm-buddy:is(.nmb-act-read, .nmb-reading) .nmb-arm-r { transform: rotate(30deg); }" in CSS08
     assert "#nm-buddy:is(.nmb-reading, .nmb-act-read) .nmp-book," in CSS08
-    atlas = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     assert "atlasBookProp(back.fill)" not in atlas and "atlasBookProp(frontAt.fill);" in atlas
     book = atlas[atlas.index("function atlasBookProp(") :][:900]
     ys = [float(y) for y in re.findall(r"cy: ([\d.]+)", book)]
@@ -1812,14 +1812,14 @@ def test_nothing_runs_behind_the_lock_and_an_idle_page_is_not_polled() -> None:
     unrest = _fn("atlasTailUnrest", life)
     assert "getComputedTiming" in unrest and "tail.swayKeys" in unrest and "getComputedStyle" not in unrest
     assert "tail.swayKeys.map(at)" in rest
-    atlas = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     sync = _fn("atlasHiddenSync", atlas)
     assert "lock-overlay" in sync and "atlasTailWake(box)" in sync
 
 
 def test_atlas_changes_face_on_its_own_and_on_more_events() -> None:
     # INBOX 742: "atlas doesnt seem to change emotions alot if at all".
-    atlas = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     drift = _fn("atlasDrift", atlas)
     assert 'atlasMoodNow !== "calm"' in drift and "data-atlas-hidden" in drift
     #: L180 moved the gap to a per-phase pace (at least 3 moods a minute at rest), so the

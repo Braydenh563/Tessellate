@@ -9,7 +9,8 @@ from __future__ import annotations
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import AuditLog, Category, Entry, EntryOpen
+from tessellate.core.database import Category, Entry, EntryOpen
+from tessellate.core.database_models_more import AuditLog
 
 
 def review_page(session: Session, review_filter, limit: int) -> tuple[int, list[int]]:  # noqa: ANN001

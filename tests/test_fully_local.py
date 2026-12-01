@@ -43,9 +43,9 @@ ALLOWED = {
     # The link a person clicks to install Ollama; opens in their browser.
     ("index.html", "https://ollama.com"),
     # A bookmark's URL field: the example in its placeholder.
-    ("library.js", "https://example.com"),
+    ("library-contents.js", "https://example.com"),
     # A typed address with no scheme, normalised before `new URL`.
-    ("library.js", "https://${raw}"),
+    ("library-docs-images.js", "https://${raw}"),
     # The same normalisation in `bookmarkKind`, moved to selection.js (572).
     ("selection.js", "https://${raw}"),
     # The same, for the duplicate finder's comparison key (library-links.js sameKey).

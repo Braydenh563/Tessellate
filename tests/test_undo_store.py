@@ -12,9 +12,10 @@ from __future__ import annotations
 from tests._app_js import frontend_text, documents_text
 import re
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
-STORE = (JS / "undo-store.js").read_text(encoding="utf-8")
+STORE = unwrapped((JS / "undo-store.js").read_text(encoding="utf-8"))
 APP = (JS / "app.js").read_text(encoding="utf-8")
 WB = frontend_text("whiteboard.js")
 DOCS = documents_text()

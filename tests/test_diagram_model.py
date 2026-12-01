@@ -84,7 +84,7 @@ def _composer_flowcharts() -> list[str]:
 
 
 def _slash_sample() -> str:
-    editor = (ROOT / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     row = re.search(r'add\(\{ id: "flowchart".*?run: \(t\) => editorBlock\(t, "```mermaid\\n(.*?)\\n```"', editor)
     assert row, "the Flowchart row has moved"
     return row.group(1).replace("\\n", "\n")

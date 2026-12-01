@@ -20,6 +20,7 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -127,7 +128,7 @@ def test_links_wear_their_category_and_curve_by_default():
     canvas = unwrapped((JS / "graph-canvas.js").read_text(encoding="utf-8"))
     assert "const GC_EDGE_TINTED" in canvas
     assert 'prefs.get("graph-curved", null) !== "0"' in canvas
-    graph = (JS / "graph.js").read_text(encoding="utf-8")
+    graph = with_pieces("graph.js")
     assert '"graph-curved": true,' in graph
     # Restored when graph.js loads, not only by the SVG render the canvas
     # path never runs (a stored "off" came back on after a reload).
@@ -143,7 +144,7 @@ def test_links_wear_their_category_and_curve_by_default():
 
 
 def test_the_fit_glides_only_for_a_reader_who_has_not_asked_for_less_motion():
-    graph = (JS / "graph.js").read_text(encoding="utf-8")
+    graph = with_pieces("graph.js")
     fit = graph[graph.index("function fitGraphToView") :]
     fit = fit[: fit.index("\n}\n")]
     # Brief 100 (d): the glide (`graphGlide`) is `graphGlideMs` long, 0 under either reduced
@@ -188,7 +189,7 @@ def test_names_stand_on_a_plate_and_the_palette_is_calmer():
     assert "gcPlaceLabels(items, discs, lines ?" in canvas
     assert "s.alpha > 0.03 ? null : gcLineGrid(s, curvedLinks)" in canvas
     # Every automatic palette on the map is the calmed one; a chosen colour is not.
-    graph = (JS / "graph.js").read_text(encoding="utf-8")
+    graph = with_pieces("graph.js")
     assert "c.s *= 0.78;" in graph
     assert "d3.schemeTableau10.concat(d3.schemeSet3)" not in canvas
     assert graph.count("d3.schemeTableau10.concat(d3.schemeSet3)") == 1  # inside graphCalmScheme
@@ -213,6 +214,6 @@ def test_label_backgrounds_are_a_switch_and_off_is_the_old_halo():
     # at 12 screen px, not 12 / k under the zoom); the halo itself is unchanged.
     assert "say(draw.spot.text, x, y, true);" in draw and "ctx.strokeText(text, 0, 0);" in draw
     assert "ctx.lineWidth = 3 / k;" in draw
-    graph = (JS / "graph.js").read_text(encoding="utf-8")
+    graph = with_pieces("graph.js")
     assert '"graph-label-plates": true,' in graph
     assert 'prefs.set("graph-label-plates"' in graph

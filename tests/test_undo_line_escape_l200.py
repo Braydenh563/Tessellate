@@ -9,6 +9,7 @@ read the board's stack: delete a topic (3 to 2 topics, Undo lit), Ctrl+Z (2 to
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -27,7 +28,7 @@ def test_escape_dismisses_the_newest_undo_notice_after_every_overlay_declined():
 
 
 def test_the_bar_walks_the_boards_own_stack_while_a_board_or_map_is_open():
-    text = _src("status.js")
+    text = frontend_text("status.js")
     door = text[text.index("function surfaceHistory"):]
     door = door[: door.index("\n}\n")]
     assert "window.wbUndo()" in door and "canUndo: window.wbCanUndo" in door

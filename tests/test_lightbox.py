@@ -127,7 +127,7 @@ def test_the_upload_list_carries_the_date_the_panel_shows():
     routes = Path("src/tessellate/api/routes_files.py").read_text(encoding="utf-8")
     assert "created_at: str = \"\"" in routes
     assert "created_at=u.created_at.isoformat()" in routes
-    library = Path("frontend/js/library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     assert "addedAt: i.created_at" in library
 
 
@@ -211,7 +211,7 @@ def test_the_workspace_opens_at_the_page_on_screen():
     """Phase 7.1's "a way into the OCR Workspace at that page"."""
     assert "const atPage = docPageCount ? docPage : 0;" in LIGHTBOX
     assert "window.openOcrWorkspace(target, [], atPage);" in LIGHTBOX
-    library = Path("frontend/js/library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     assert "function openOcrWorkspace(image, images, page = 0)" in library
     assert "ocrLoadPage(image, startPage)" in library
 

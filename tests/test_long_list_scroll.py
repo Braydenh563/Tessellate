@@ -9,6 +9,7 @@ nothing else in the suite scrolls a thousand rows.
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
@@ -33,14 +34,14 @@ def function_body(source: str, name: str) -> str:
 
 def test_the_incremental_renderer_can_build_by_time_and_the_library_asks_it_to():
     # In library.js since the Notes list was windowed (audit 1029 N9).
-    source = read("library.js")
+    source = frontend_text("library.js")
     body = function_body(source, "renderIncrementally")
     assert "budgetMs = 0" in body, "opt-in, so a caller that does not ask builds by count"
     assert "performance.now() - started > budgetMs" in body
     # The observer only fires on a *change* of intersection, so a small chunk
     # that leaves the sentinel near must carry on by itself, on frames.
     assert "requestAnimationFrame(pump)" in body
-    assert re.search(r"budgetMs:\s*\d+", read("library.js"))
+    assert re.search(r"budgetMs:\s*\d+", frontend_text("library.js"))
 
 
 def test_a_new_card_does_not_restyle_the_whole_grid():
@@ -50,7 +51,7 @@ def test_a_new_card_does_not_restyle_the_whole_grid():
     css = "\n".join(p.read_text(encoding="utf-8") for p in (FRONTEND / "css").glob("*.css"))
     assert ":has(.library-card-tick:checked)" not in css
     assert ".library-grid.is-choosing .library-card-tick" in css
-    library = read("library.js")
+    library = frontend_text("library.js")
     assert 'classList.toggle("is-choosing", chosen.length > 0)' in library
     assert 'classList.toggle("is-choosing", n > 0)' in library
 
@@ -60,7 +61,7 @@ def test_the_timeline_pages_into_the_shared_window_and_counts_from_the_data():
     # across frames on a 6ms budget (TIMELINE_APPEND_BUDGET_MS) and the DOM
     # grew with every page. It now lands as one-element shells in the same
     # `windowRows` the Notes list uses, and the rows near the reader are built.
-    source = read("timeline.js")
+    source = frontend_text("timeline.js")
     body = function_body(source, "appendTimelineRows")
     assert "TIMELINE_APPEND" not in source
     assert "win.add(list, run.rows)" in body
@@ -70,11 +71,11 @@ def test_the_timeline_pages_into_the_shared_window_and_counts_from_the_data():
     assert "visible.size" in body
     assert "windowRows(" in function_body(source, "newTimelineWindow")
     # The Notes list and the Timeline share the one window (S16, S53).
-    assert "windowRows(" in function_body(read("notes-list.js"), "renderWindowed")
+    assert "windowRows(" in function_body(frontend_text("notes-list.js"), "renderWindowed")
 
 
 def test_the_timeline_keyboard_and_focus_reach_rows_that_are_not_built():
-    source = read("timeline.js")
+    source = frontend_text("timeline.js")
     assert "fill(row)" in function_body(source, "timelineRowByKey")
     assert "timelineRowByKey(key)" in function_body(source, "focusTimelineRow")
     assert "timelineRowEls()" in source[source.index('$("timeline-scroll").addEventListener("keydown"') :][:400]
@@ -83,7 +84,7 @@ def test_the_timeline_keyboard_and_focus_reach_rows_that_are_not_built():
 
 
 def test_the_timeline_scroll_does_its_work_once_a_frame():
-    source = read("timeline.js")
+    source = frontend_text("timeline.js")
     listener = source[source.index('$("timeline-scroll").addEventListener("scroll"') :][:600]
     assert "requestAnimationFrame" in listener
     assert "passive: true" in listener
@@ -96,7 +97,7 @@ def test_the_timeline_scroll_does_its_work_once_a_frame():
 def test_the_strip_window_comes_from_an_observer_not_hit_tests():
     # Up to sixteen `elementFromPoint` probes a frame were half the feed's
     # scripting while scrolling (38 to 20 ms/s measured; the table 39 to 15).
-    source = read("timeline.js")
+    source = frontend_text("timeline.js")
     window_ = function_body(source, "drawTimelineWindow")
     assert "document.elementFromPoint(" not in window_
     assert "timelineOnScreen" in window_
@@ -115,7 +116,7 @@ def test_the_library_first_chunk_is_a_screen_of_cards_and_the_pump_fills_the_res
     # at 4x CPU) when a 1440px window shows about a dozen. The frame pump
     # carries on while the sentinel is within its margin, so the grid still
     # fills before it is scrolled to.
-    source = read("library.js")
+    source = frontend_text("library.js")
     call = source[source.index("renderIncrementally(grid, items, (item, i) =>") :]
     call = call[: call.index("});", call.rindex("initial:"))]
     assert re.search(r"initial:\s*12\b", call)
@@ -129,7 +130,7 @@ def test_a_library_cards_menu_rows_are_built_on_its_first_open():
     selects = read("sheets-selects.js")
     assert "kebabMenu.rows(menu, items);" in function_body(selects, "kebabMenu")
     assert "kebabMenu.rows = (menu, items) => {" in selects
-    library = read("library.js")
+    library = frontend_text("library.js")
     card = library[library.index("const menu = kebabMenu([], label);") :][:700]
     assert "menu.rowMenu = { items: actions, ariaLabel: label };" in card
     # Capture phase, once: it runs before the opener's own handler, and so

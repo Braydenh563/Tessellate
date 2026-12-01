@@ -22,11 +22,12 @@ from pathlib import Path
 import pytest
 from tests._js_scope import unwrapped
 from tests._css_paths import css08_text
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 AVATARS = unwrapped((JS / "avatars.js").read_text(encoding="utf-8"))
-ATLAS = (JS / "atlas.js").read_text(encoding="utf-8")
+ATLAS = with_pieces("atlas.js")
 LAZY = (ROOT / "frontend" / "css" / "atlas-lazy.css").read_text(encoding="utf-8")
 CATALOGUE = json.loads((ROOT / "frontend" / "companion-catalogue.json").read_text(encoding="utf-8"))
 

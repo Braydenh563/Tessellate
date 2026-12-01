@@ -15,9 +15,10 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-PHONE = (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
+PHONE = frontend_text("phone-shell.js")
 CSS = re.sub(r"/\*.*?\*/", "", (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8"), flags=re.S)
 
 

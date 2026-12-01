@@ -21,6 +21,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.ai import embeddings
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -71,7 +72,7 @@ def test_closing_the_builder_frees_the_door_before_anything_awaits():
 
 
 def test_a_quick_access_tile_says_it_is_working_and_takes_no_second_press():
-    text = (JS / "dashboard.js").read_text(encoding="utf-8")
+    text = frontend_text("dashboard.js")
     body = text[text.index("function quickLinkButton(") : text.index("async function saveQuickAccess(")]
     assert re.search(r"setBusy\(button, true\)", body)
     assert re.search(r"setBusy\(button, false\)", body)

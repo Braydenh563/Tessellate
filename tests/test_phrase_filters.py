@@ -11,6 +11,7 @@ from pathlib import Path
 
 from tessellate.ai import filters
 from tessellate.core.database import Category, Entry, EntryLink
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 SET = json.loads((ROOT / "tests/fixtures/composer/filters_1010.json").read_text(encoding="utf-8"))
@@ -73,8 +74,8 @@ def test_the_route_reads_and_resolves(client):
 
 def test_the_surfaces_ask_the_route():
     js = ROOT / "frontend/js"
-    assert '"/read/filter?q="' in (js / "graph.js").read_text(encoding="utf-8")
-    assert '"/read/filter?q="' in (js / "library.js").read_text(encoding="utf-8")
+    assert '"/read/filter?q="' in frontend_text("graph.js")
+    assert '"/read/filter?q="' in frontend_text("library.js")
     #: Every search box's meaning layer (Brief 94), in the Settings bundle.
     assert '"/read/words"' in (js / "meaning.js").read_text(encoding="utf-8")
 

@@ -8,12 +8,14 @@ Reads source text because what a boot fetches is decided by which script text ca
 """
 
 from __future__ import annotations
+from tests._js_scope import unwrapped
 
 from tests._objmove_node import JS
+from tests._app_js import frontend_text
 
 
 def _refresh_body() -> str:
-    text = (JS / "status.js").read_text(encoding="utf-8")
+    text = frontend_text("status.js")
     start = text.index("async function refreshBackgroundTasks(")
     return text[start : text.index("\n}\n", start)]
 
@@ -33,7 +35,7 @@ def test_no_boot_script_calls_a_settingsPanes_function():
     entries = (JS / "lazy-entries.js").read_text(encoding="utf-8")
     assert 'settingsPanes: ["/js/task-steps.js", "/js/chat-tasks.js", "/js/settings-health.js", "/js/personas-pane.js"]' in entries
     # status.js (a boot script) may name renderTasks only inside refreshBackgroundTasks' guard.
-    boot_text = (JS / "status.js").read_text(encoding="utf-8")
+    boot_text = frontend_text("status.js")
     for name in panes - {"renderTasks"}:
         assert f"{name}(" not in boot_text, name
     assert boot_text.count("renderTasks(") == 1
@@ -44,5 +46,5 @@ def test_the_record_lives_in_the_bundle_the_poll_already_loads():
     tasks = (JS / "status-tasks.js").read_text(encoding="utf-8")
     assert "noticeTaskTransitions.recordEndings = function (" in tasks
     assert "noticeTaskTransitions.recordEndings(history);" in tasks[tasks.index("function noticeTaskTransitions(") :]
-    drawn = (JS / "chat-tasks.js").read_text(encoding="utf-8")
+    drawn = unwrapped((JS / "chat-tasks.js").read_text(encoding="utf-8"))
     assert "recordNotification" not in drawn

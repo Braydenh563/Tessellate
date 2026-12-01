@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import gc_frame, unwrapped
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 CANVAS = unwrapped((ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
@@ -222,13 +223,13 @@ def test_the_note_whose_card_is_open_wears_the_focus_ring():
     draw = gc_frame(CANVAS)
     assert 'const openId = s.size === "full" && typeof graphPopupId !== "undefined" ? graphPopupId : null;' in draw
     assert "node.id === gcKeyboardId(s) || node.id === openId" in draw
-    graph = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    graph = with_pieces("graph.js")
     for fn in ("openGraphPopup", "closeGraphPopup"):
         body = re.search(rf"(?:async )?function {fn}\(.*?\n}}\n", graph, re.S).group(0)
         assert "gcRequestDraw(gcTab)" in body
 
 
-GRAPH_JS = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+GRAPH_JS = with_pieces("graph.js")
 
 
 def test_a_fit_centres_on_the_canvas_not_round_the_corner_widgets():

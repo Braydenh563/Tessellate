@@ -15,6 +15,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 from tests._app_js import documents_text
@@ -27,7 +28,7 @@ node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not inst
 
 
 def _region() -> str:
-    text = EXPORT.read_text(encoding="utf-8")
+    text = unwrapped(EXPORT.read_text(encoding="utf-8"))
     start, stop = text.index("// DOC-SLIDES-BEGIN"), text.index("// DOC-SLIDES-END")
     return text[start:stop]
 

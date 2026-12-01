@@ -79,6 +79,78 @@ below). Versioning is `0.x` while the app stabilises.
 - Frontend (L-whiteboard-78): the five board closures over 900 lines (`wbInitPointer`, `wbInitPan`, `wbInitMenus`, `renderWhiteboard`, `renderWbObjects`) are split into call lists of parts under 150 lines each, and their rows leave the function-size seed; `scripts/carve_js.js` does the splitting.
 - Docs (L787): the copies of CHANGELOG.md, CONTRIBUTING.md and SECURITY.md under `docs/` are retired (the Pages site links the root files); `tests/test_docs_site.py` now fails if one comes back, and the release and contributing notes say one CHANGELOG.
 ## [Unreleased]
+- Library: the Documents tab no longer asks for `/documents?limit=<function source>` (a 422): the row thumbnail helper took the scroll state's `page` key, now `thumb`. The Dashboard editing hint icons are back to the `.ph` optical size (12 to 13.8 px at a 12 px label).
+- CodeQL on PR 319: a trim of a sealed recording is written sealed (decrypted audio never reaches the plain write), two tests no longer read a file inside an assert, and two `except` blocks drop a stray `pass`.
+- Internal: CodeQL notes on PR 319: imports nothing used are dropped from the carved modules, `AuditLog` and `SealedWriteRefused` are imported from their own modules, and constants live in the module that reads them.
+- Internal: eight more exports that nothing called are dropped from four wrapped scripts; the global-name cap is 5,994, under the 6,000 target (L-world-class-921).
+- Internal: merge fixes after the closure wraps and the file carving (L-world-class-914, 921): tests that read moved code or the lazy tables follow the new files, the packaging smoke reads `lazy-entries.js`, the Dashboard editing hint draws its icons from CSS (boot elements back to 749), the JS size seed is re-keyed to the new files, and the script counts read 42.
+- Internal: `note-templates.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,007 to 6,002 (L-world-class-921).
+- Internal: `note-panels.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,012 to 6,007 (L-world-class-921).
+- Internal: `image-layout.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,017 to 6,012 (L-world-class-921).
+- Internal: `entry-menu.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,022 to 6,017 (L-world-class-921).
+- Internal: `companion-settings.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,027 to 6,022 (L-world-class-921).
+- Internal: `citation-peek.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,032 to 6,027 (L-world-class-921).
+- Internal: `batch-space.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,037 to 6,032 (L-world-class-921).
+- Internal: `phone-gestures.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,043 to 6,037 (L-world-class-921).
+- Internal: `chat-time.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,049 to 6,043 (L-world-class-921).
+- Internal: `chat-tasks.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,055 to 6,049 (L-world-class-921).
+- Internal: `documents-replace.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,062 to 6,055 (L-world-class-921).
+- Internal: `documents-export.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,069 to 6,062 (L-world-class-921).
+- Internal: `undo-store.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,077 to 6,069 (L-world-class-921).
+- Internal: `timeline-ticks.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,085 to 6,077 (L-world-class-921).
+- Internal: `quick-access.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,093 to 6,085 (L-world-class-921).
+- Internal: `atlas-micro.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,101 to 6,093 (L-world-class-921).
+- Internal: `ask-history.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,109 to 6,101 (L-world-class-921).
+- Internal: `writing-desk.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,118 to 6,109 (L-world-class-921).
+- Internal: `notifications.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,128 to 6,118 (L-world-class-921).
+- Internal: `diag-report.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,138 to 6,128 (L-world-class-921).
+- Internal: `router.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,148 to 6,138 (L-world-class-921).
+- Internal: `whiteboard-templates.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,159 to 6,148 (L-world-class-921).
+- Internal: `companion-travel.js` is wrapped so its private names leave the shared scope; the global-name cap falls from 6,186 to 6,159 (L-world-class-921).
+- Internal (L-world-class-914): five tests read the router-split code from its new modules.
+- Internal (L-world-class-914): routes_auth.py 2420 to 1583, routes_files.py 2343 to 1930, routes_graph.py 2115 to 1743 and app.py 2038 to 1662 lines; the new routers are lazy rows (recovery, LAN, exports, paths) and app_guards.py.
+- Internal (L-world-class-914): ai/composer_digest.py 2341 to 1770 and composer_digest_lines.py 2719 to 1819 lines; six closure modules (offers, chips, insight, tense, gist, members).
+- Internal (L-world-class-914): core/desk_companion.py 2141 to 1932 lines; screen geometry, the look script and the snooze timer move to desk_companion_screen.py.
+- Internal (L-world-class-914): __main__.py 2772 to 1844 lines; the relaunch helpers and the repair and splash tools move to launcher_relaunch.py and launcher_tools.py.
+- Internal (L-world-class-914): core/database.py 2701 to 1823 lines; the base and column types move to database_base.py and a group of models to database_models_more.py.
+- Internal (L-world-class-914): core/extras.py 2638 to 1853 lines; the table and the model helpers move to extras_table.py and extras_model.py.
+- Internal (L-world-class-914): core/overlay/engine.py 2909 to 1793 lines; the hang, command and warp groups move to engine_hang.py, engine_commands.py and engine_warp.py (mixins of Engine).
+- Internal (L-world-class-914): help_topics_more.py 3165 to 1813 lines; its front entries and canvas block move whole to help_topics_more_front.py and help_topics_more_canvas.py, same Guide text and order.
+- L-world-class-914 (JS lane 2): whiteboard-map.js (6549 to 1545 lines), documents-code.js (6022 to 1706), graph.js (5799 to 1492), atlas.js (4456 to 1717), whiteboard.js (3978 to 1908) and documents-prose.js (3604 to 1418) are split into sibling files of 800 lines or fewer, loaded right after the original; caps lowered, tests re-pointed with the same assertions.
+- Frontend size (L-world-class-914): dock folding moved out of phone-shell.js into phone-dock-folding.js (289 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): model status and offline gate moved out of status.js into status-models.js (412 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): status bar and chat mode moved out of status.js into status-bar.js (409 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): timeline scrubber and window moved out of timeline.js into timeline-scrubber.js (787 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): tab switching and skeletons moved out of navigation.js into navigation-tabs.js (485 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): notes sub-tabs and scroll-to-top moved out of navigation.js into navigation-scroll.js (451 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): editor selection bar moved out of editor.js into editor-selection-bar.js (538 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): editor code scanners and inline AI moved out of editor.js into editor-inline-ai.js (558 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): notes list view modes moved out of notes-list.js into notes-list-view.js (644 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): notes list paging and loading moved out of notes-list.js into notes-list-load.js (663 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): dashboard widget layout moved out of dashboard.js into dashboard-widgets.js (639 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): dashboard stats and list widgets moved out of dashboard.js into dashboard-cards.js (699 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): dashboard random note and focus timer moved out of dashboard.js into dashboard-focus.js (631 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): dashboard activity widgets moved out of dashboard.js into dashboard-activity.js (671 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): library.js is 1,887 lines (13,583 before) after 18 pieces moved to library-*.js; tests that read library.js by name read its pieces too, and the image-error listener moved from app.js to media.js to keep app.js under its gzip cap.
+- Frontend size (L-world-class-914): the file reading summary moved out of library.js into library-readings.js (189 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): OCR editing moved out of library.js into library-ocr-edit.js (789 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): OCR tools moved out of library.js into library-ocr-tools.js (254 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): OCR readers moved out of library.js into library-ocr-readers.js (794 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): the OCR workspace moved out of library.js into library-ocr-workspace.js (770 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): OCR page loading moved out of library.js into library-ocr-pages.js (715 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): OCR regions moved out of library.js into library-ocr-regions.js (730 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): OCR read tracking moved out of library.js into library-ocr-reads.js (419 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): the documents render and images poll moved out of library.js into library-docs-images.js (784 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): the skills dashboard and document state moved out of library.js into library-skills-docs.js (741 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): the create picker and skill cards moved out of library.js into library-create-skills.js (758 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): the card and its sizes moved out of library.js into library-cards.js (713 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): the list render and its actions moved out of library.js into library-render.js (770 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): the document type table moved out of library.js into library-doc-types.js (747 lines), loaded right before it; behaviour unchanged.
+- Frontend size (L-world-class-914): the select bars moved out of library.js into library-selectbars.js (792 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): the bookmark groups moved out of library.js into library-link-groups.js (497 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): the Contents view, part one moved out of library.js into library-contents.js (782 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): the Contents view, part two moved out of library.js into library-contents-more.js (452 lines), loaded right after it; behaviour unchanged.
+- Closed L-world-class-915: the route modules hold no ORM calls (cap 0 since L-world-class-918, 7ca009e5).
 - Settings: the Personas pane draws the greeting face a frame after the click, and not again when the persona is unchanged; at 4x CPU, Personas went from 168 to 216 ms to 104 to 168 ms, and all 21 panes are now under 200 ms (SH12, L-world-class-844).
 - Notes: a fast scroll builds one batch of six rows a frame rather than every row that came near in one callback (N4, L-world-class-844).
 - Settings, About: the build stamp's start time follows the 12 or 24 hour setting.

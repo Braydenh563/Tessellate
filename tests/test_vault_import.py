@@ -15,7 +15,8 @@ from __future__ import annotations
 import pytest
 
 from tessellate.api import routes_settings_transfer
-from tessellate.core.database import AuditLog, Entry
+from tessellate.core.database import Entry
+from tessellate.core.database_models_more import AuditLog
 from sqlalchemy import select
 
 from tessellate.entry import manager

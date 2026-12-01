@@ -24,6 +24,7 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -135,7 +136,7 @@ def test_three_notes_stand_apart_and_never_overlap():
     assert min(gaps) > 120, gaps
 
 
-GRAPH = (JS / "graph.js").read_text(encoding="utf-8")
+GRAPH = with_pieces("graph.js")
 
 
 def test_an_open_panel_is_kept_clear_and_a_fitted_map_refits_round_it():

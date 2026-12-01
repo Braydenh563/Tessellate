@@ -27,7 +27,16 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, events, sync_state
-from tessellate.core.database import Attachment, AuditLog, Document, DocumentLink, DocumentRevision, Entry, Space, impersonate_workspace
+from tessellate.core.database import (
+    Attachment,
+    Document,
+    DocumentLink,
+    DocumentRevision,
+    Entry,
+    Space,
+    impersonate_workspace,
+)
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import export_folder, manager, sync_extras, sync_keys
 from tessellate.entry.bin import purge_document
 from tessellate.repo import documents as document_repo

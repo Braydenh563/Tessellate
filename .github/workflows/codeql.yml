@@ -46,3 +46,15 @@ jobs:
         uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           category: "/language:python"
+          output: sarif-results
+
+      # The SARIF holds each alert's source-to-sink path, which the code-scanning
+      # API does not serve to the session's integration (a 403): a reviewer reads
+      # "Show paths" from the artifact instead.
+      - name: Keep the SARIF
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: codeql-sarif
+          path: sarif-results
+          retention-days: 7

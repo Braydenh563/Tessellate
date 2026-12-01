@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.core import pdfpages
+from tests._app_js import frontend_text
 
 needs_pdfium = pytest.mark.skipif(not pdfpages.available(), reason="the pdfpages extra is not installed")
 
@@ -170,7 +171,7 @@ def test_a_locked_pdf_is_never_called_broken():
 
 
 def test_the_workspace_and_the_viewer_ask_once_and_list_contents():
-    library = Path("frontend/js/library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     known = library[library.index("async function ocrKnownPages"):library.index("function ocrRailActive")]
     assert "askPdfPassword(" in known
     lb = Path("frontend/js/lightbox.js").read_text(encoding="utf-8")

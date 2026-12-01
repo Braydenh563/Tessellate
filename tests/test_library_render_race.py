@@ -24,9 +24,9 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
-LIBRARY = ROOT / "frontend" / "js" / "library.js"
 
 
 def _function(source: str, head: str) -> str:
@@ -37,7 +37,7 @@ def _function(source: str, head: str) -> str:
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_a_late_cross_fade_does_not_draw_over_a_newer_render():
-    source = LIBRARY.read_text(encoding="utf-8")
+    source = frontend_text("library.js")
     declarations = "\n".join(
         line for line in source.splitlines() if line.startswith("let libraryRenderGen")
     )

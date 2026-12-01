@@ -20,8 +20,9 @@ import subprocess
 import pytest
 
 from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 
-STATUS = (JS_DIR / "status.js").read_text(encoding="utf-8")
+STATUS = frontend_text("status.js")
 INDEX = (JS_DIR.parent / "index.html").read_text(encoding="utf-8")
 
 

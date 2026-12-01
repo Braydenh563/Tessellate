@@ -201,8 +201,8 @@ class _HtmlToMarkdown(HTMLParser):
     #: carry no text in any case.
     _DROP = {"script", "style", "head", "noscript", "svg", "iframe"}
     _BLOCK = {"p", "div", "section", "article", "header", "footer", "main", "br", "tr"}
-    _HEADINGS = {"h1": 1, "h2": 2, "h3": 3, "h4": 4, "h5": 5, "h6": 6}
     _MARKS = {"strong": "**", "b": "**", "em": "*", "i": "*", "code": "`"}
+    _HEADINGS = {"h1": 1, "h2": 2, "h3": 3, "h4": 4, "h5": 5, "h6": 6}
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -239,6 +239,12 @@ class _HtmlToMarkdown(HTMLParser):
         elif tag in self._BLOCK:
             self._break(2 if tag != "br" else 1)
 
+    def _image(self, attrs) -> None:
+        values = dict(attrs)
+        src = values.get("src") or ""
+        if src and not src.startswith("data:"):
+            self.out.append(f"![{values.get('alt') or 'image'}]({src})")
+
     def _open_link(self, attrs) -> None:
         href = dict(attrs).get("href") or ""
         #: Only an address a markdown reader can follow. `javascript:` and
@@ -248,12 +254,6 @@ class _HtmlToMarkdown(HTMLParser):
         if self._href:
             self.out.append("[")
             self._link_start = len(self.out)
-
-    def _image(self, attrs) -> None:
-        values = dict(attrs)
-        src = values.get("src") or ""
-        if src and not src.startswith("data:"):
-            self.out.append(f"![{values.get('alt') or 'image'}]({src})")
 
     def handle_endtag(self, tag: str) -> None:
         if tag in self._DROP:
@@ -849,8 +849,6 @@ def _extract_converted(path: Path, suffix: str, vision_reader) -> ViewedFile:
     conversion came back with nothing, which is exactly the scanned-page case
     the fallback is for.
     """
-    from tessellate.entry import importer
-
     try:
         converted = _first_conversion(path, suffix)
     except parse_guard.ParseStopped as exc:
@@ -882,6 +880,13 @@ def _extract_converted(path: Path, suffix: str, vision_reader) -> ViewedFile:
             text=text, kind="markdown", source="converted", truncated=truncated
         )
 
+    return _nothing_converted(path, suffix, vision_reader)
+
+
+def _nothing_converted(path: Path, suffix: str, vision_reader) -> ViewedFile:
+    """Why a file gave no text: a damaged PDF, a scan the vision reader read, or the message that says what is missing."""
+    from tessellate.entry import importer
+
     # Nothing usable came out. Before assuming "probably a scan", find out
     # whether PDFium can even open the file, a corrupted, truncated or
     # encrypted PDF fails here with zero pages, which looks identical to a
@@ -903,20 +908,9 @@ def _extract_converted(path: Path, suffix: str, vision_reader) -> ViewedFile:
             ),
         )
 
-    # Two different reasons, and they need two different messages, 
-    # "install markitdown" is unhelpful advice for a scanned page, and "this
-    # looks like a scan" is wrong when the converter was simply not there.
-    if suffix == ".pdf" and vision_reader is not None:
-        read = ""
-        try:
-            read = vision_reader(path) or ""
-        except Exception:  # noqa: BLE001  # a viewer must not 500 on a bad file
-            read = ""
-        if read.strip():
-            text, truncated = _clip(read)
-            return ViewedFile(
-                text=text, kind="plain", source="vision-ocr", truncated=truncated
-            )
+    scanned = _vision_view(path, suffix, vision_reader)
+    if scanned is not None:
+        return scanned
 
     if not importer.markitdown_available():
         return ViewedFile(
@@ -949,3 +943,21 @@ def _extract_converted(path: Path, suffix: str, vision_reader) -> ViewedFile:
             "model. Pick one in Settings, Models."
         ),
     )
+
+
+def _vision_view(path: Path, suffix: str, vision_reader) -> ViewedFile | None:
+    """A scanned PDF read by the vision reader, or None when there is none, it failed or it read nothing."""
+    # Two different reasons, and they need two different messages,
+    # "install markitdown" is unhelpful advice for a scanned page, and "this
+    # looks like a scan" is wrong when the converter was simply not there.
+    if suffix != ".pdf" or vision_reader is None:
+        return None
+    try:
+        read = vision_reader(path) or ""
+    except Exception:  # noqa: BLE001  # a viewer must not 500 on a bad file
+        logging.getLogger(__name__).debug("_vision_view: the vision reader failed on a %s; the viewer falls back", suffix, exc_info=True)
+        return None
+    if not read.strip():
+        return None
+    text, truncated = _clip(read)
+    return ViewedFile(text=text, kind="plain", source="vision-ocr", truncated=truncated)

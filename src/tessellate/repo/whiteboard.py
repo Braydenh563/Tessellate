@@ -14,12 +14,12 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.database import (
     LIKE_ESCAPE,
-    AuditLog,
     Entry,
     WhiteboardNode,
     WhiteboardObject,
     WhiteboardSketch,
 )
+from tessellate.core.database_models_more import AuditLog
 
 
 def preview_stamps(db: Session, entries: list) -> dict[int | None, list]:
@@ -172,7 +172,7 @@ def object_by_id(db: Session, object_id: int) -> WhiteboardObject | None:
 
 def audit_event(db: Session, event_id: int):
     """One audit-log row by id, or None (the board history's narrate route)."""
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     return db.get(AuditLog, event_id)
 

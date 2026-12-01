@@ -149,7 +149,7 @@ def test_a_summary_starter_names_the_category_as_a_place(client):
 def _asked(session, question):
     """One question in the Ask box's history, the row `/chat/recent` reads."""
     from tessellate.api.chat_recent import ASK_SURFACE
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     session.add(AuditLog(action="queried", entity_type=ASK_SURFACE, detail=question))
     session.commit()

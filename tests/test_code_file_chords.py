@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from tests._app_js import documents_text
 
@@ -83,7 +84,7 @@ def test_a_code_files_exports_are_its_source_not_an_empty_page():
     form is empty), named `apppy.html`; the bundle and Word rows were offered
     for it too."""
     source = documents_text()
-    export = (DOCS_JS.parent / "documents-export.js").read_text(encoding="utf-8")
+    export = unwrapped((DOCS_JS.parent / "documents-export.js").read_text(encoding="utf-8"))
     html = export[export.index("async function docExportHtmlRun(") :].split("\n}\n")[0]
     head = html.split("withDocPreviewShown")[0]
     assert "!docFileType().previewable" in head

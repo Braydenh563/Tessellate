@@ -14,12 +14,12 @@ from tessellate.core import events
 from tessellate.core.database import (
     LIKE_ESCAPE,
     Attachment,
-    AuditLog,
     Category,
     Conversation,
     Entry,
     like_escape,
 )
+from tessellate.core.database_models_more import AuditLog
 
 #: The rows the notes list holds, as a where-clause, so its page and its total
 #: can never disagree about what counts as a live note.

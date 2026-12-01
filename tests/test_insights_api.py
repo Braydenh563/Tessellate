@@ -15,6 +15,7 @@ from tessellate.core import deps
 from tessellate.core.database import Entry, utcnow
 import pytest
 from tests._clock import SUITE_NOW, pin_clock
+from tests._app_js import frontend_text
 
 
 @pytest.fixture(autouse=True)
@@ -408,9 +409,8 @@ def test_dashboard_layout_narrowed_widgets_persist(client):
 
 
 def test_the_dashboard_honours_a_narrowed_default_wide_widget():
-    from pathlib import Path
 
-    src = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    src = frontend_text("dashboard.js")
     assert ".filter((n) => !(saved.narrow || []).includes(n))" in src
     toggle = src[src.index("async function toggleDashWidgetWide(name) {"):]
     toggle = toggle[: toggle.index("\n}\n")]

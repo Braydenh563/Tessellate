@@ -463,8 +463,34 @@ def _remember(state: dict, key: str, value) -> None:
         del seen[0]
 
 
-def _absorb_touched(state: dict, event: dict) -> None:
-    for item in event.get("touched") or []:
+def _absorb(state: dict, event: dict) -> None:
+    """Fold one tool event into the run's structured state.
+
+    **The third structural cause of the reported failure** (see this module's
+    header and AGENT_SKILLS_REFORM.md): only prose used to cross a step
+    boundary, so a step told to act on "those notes" got a sentence about them
+    rather than their ids, and either re-searched, finding a different set , 
+    or guessed. What a tool actually touched is already on the event, because
+    the chat transcript needs it for the same reason; this keeps it.
+    """
+    if event.get("type") != "tool":
+        return
+    _absorb_touched(state, event.get("touched"))
+    _absorb_tags(state, event)
+    if not event.get("ok"):
+        # A failed call touched nothing and read nothing. Recording it as
+        # "last tool run" would tell the next step a lie in one word.
+        return
+    _absorb_seen(state, event.get("seen"))
+    if event.get("tool"):
+        state["last_tool"] = event["tool"]
+    summary = event.get("result_summary")
+    if isinstance(summary, str) and summary.strip():
+        state["last_tool_result"] = summary[:STATE_RESULT_CHARS]
+
+
+def _absorb_touched(state: dict, touched) -> None:  # noqa: ANN001
+    for item in touched or []:
         if not isinstance(item, dict) or not isinstance(item.get("id"), int):
             continue
         _remember(state, "document_ids" if item.get("kind") == "document" else "note_ids", item["id"])
@@ -481,50 +507,24 @@ def _absorb_tags(state: dict, event: dict) -> None:
                 _remember(state, "tags", tag.strip())
 
 
-def _absorb_seen(state: dict, event: dict) -> None:
-    """Every note this read returned, uncapped by the chip limit: the ledger a
-    paging step is judged against (`_pages_left`), and the one number the
-    state line carries so the model can tell page one from the whole
-    notebook.
-
-    A list and a linear membership test rather than a set, deliberately:
-    the whole `state` dict is yielded on the `result` event and serialised
-    straight to NDJSON, and a set there is a `TypeError` at the last line of
-    a run that did everything right. Order is also what makes the ledger
-    readable. Two thousand ints against a page of twenty is nothing."""
+def _absorb_seen(state: dict, seen) -> None:  # noqa: ANN001
+    # Every note this read returned, uncapped by the chip limit: the ledger a
+    # paging step is judged against (`_pages_left`), and the one number the
+    # state line carries so the model can tell page one from the whole
+    # notebook.
+    #
+    # A list and a linear membership test rather than a set, deliberately:
+    # the whole `state` dict is yielded on the `result` event and serialised
+    # straight to NDJSON, and a set there is a `TypeError` at the last line of
+    # a run that did everything right. Order is also what makes the ledger
+    # readable. Two thousand ints against a page of twenty is nothing.
     ledger = state.setdefault("seen_ids", [])
-    for note_id in event.get("seen") or []:
+    for note_id in seen or []:
         if not isinstance(note_id, int) or note_id in ledger:
             continue
         if len(ledger) >= MAX_SEEN_TRACKED:
             break
         ledger.append(note_id)
-
-
-def _absorb(state: dict, event: dict) -> None:
-    """Fold one tool event into the run's structured state.
-
-    **The third structural cause of the reported failure** (see this module's
-    header and AGENT_SKILLS_REFORM.md): only prose used to cross a step
-    boundary, so a step told to act on "those notes" got a sentence about them
-    rather than their ids, and either re-searched, finding a different set ,
-    or guessed. What a tool actually touched is already on the event, because
-    the chat transcript needs it for the same reason; this keeps it.
-    """
-    if event.get("type") != "tool":
-        return
-    _absorb_touched(state, event)
-    _absorb_tags(state, event)
-    if not event.get("ok"):
-        # A failed call touched nothing and read nothing. Recording it as
-        # "last tool run" would tell the next step a lie in one word.
-        return
-    _absorb_seen(state, event)
-    if event.get("tool"):
-        state["last_tool"] = event["tool"]
-    summary = event.get("result_summary")
-    if isinstance(summary, str) and summary.strip():
-        state["last_tool_result"] = summary[:STATE_RESULT_CHARS]
 
 
 def _absorb_change(state: dict, change: dict) -> None:
@@ -796,7 +796,7 @@ def _event_mark(session: Session) -> int:
     """The newest event id before a run starts (0 for an empty log)."""
     from sqlalchemy import func, select
 
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     return int(session.scalar(select(func.max(AuditLog.id))) or 0)
 
@@ -811,7 +811,7 @@ def _undo_span(session: Session, mark: int) -> dict | None:
     span too; the plan the person confirms names every note it would touch."""
     from sqlalchemy import select
 
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     rows = session.execute(
         select(AuditLog.id, AuditLog.actor).where(

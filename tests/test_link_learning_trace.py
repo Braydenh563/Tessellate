@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 
 from tests._clock import pin_clock
 from tessellate.ai import learning
-from tessellate.core import database
+from tessellate.core import database_models_more
 
 FIXED_NOW = datetime(2026, 11, 14, 9, 0, 0, tzinfo=timezone.utc)
 
@@ -78,7 +78,7 @@ def test_accepted_neighbourhoods_lift_the_signals_they_were_offered_for(client, 
 def test_a_decision_counts_for_half_after_one_half_life(session, monkeypatch):
     pin_clock(monkeypatch, FIXED_NOW)
     old = learning.record(session, kind="dismiss_link", subject={"a": 1, "b": 2, "signals": ["tags"]})
-    session.get(database.AuditLog, old.id).created_at = FIXED_NOW - timedelta(days=learning.HALF_LIFE_DAYS)
+    session.get(database_models_more.AuditLog, old.id).created_at = FIXED_NOW - timedelta(days=learning.HALF_LIFE_DAYS)
     session.commit()
     # one dismissal at half weight: 2 * (0 + 1) / (0 + 0.5 + 2) = 0.8 (at full weight it would be 2/3)
     assert abs(learning.signal_weights(session)["tags"] - 0.8) < 1e-9

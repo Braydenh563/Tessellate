@@ -9,6 +9,7 @@ from pathlib import Path
 from tests import _js_scope
 from tests._js_scope import unwrapped
 from tests._app_js import index_html_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = unwrapped((ROOT / "frontend/js/meetings.js").read_text(encoding="utf-8"))
@@ -44,7 +45,7 @@ def test_a_recording_is_seekable_before_its_first_seek():
 def test_the_bin_restores_a_recording():
     """The bin's one restore route covers a recording (audit 1031 row 2a);
     `tests/test_content_protocol.py` drives it."""
-    lib = (ROOT / "frontend/js/library.js").read_text(encoding="utf-8")
+    lib = frontend_text("library.js")
     assert 'if (kind === "recording") return { ...one, noun: "recording", bin: `/recordings/${item.id}`' in lib
 
 
@@ -83,7 +84,7 @@ def test_transcription_is_a_background_run_with_stop_and_a_notification():
     assert "/transcribe/start" in JS and "/transcribe/stop" in JS
     ended = JS.split("async function recordingTranscriptionEnded(rec, run, hooks) {")[1].split("\n}\n")[0]
     assert 'action: { open: "recording", id: rec.id }' in ended and "recordNotification(" in ended
-    status = (ROOT / "frontend/js/notifications.js").read_text(encoding="utf-8")
+    status = unwrapped((ROOT / "frontend/js/notifications.js").read_text(encoding="utf-8"))
     assert "recording: [(id) => apiJson(`/recordings/${id}`" in status and "openRecordings(id)" in status
     assert 'id="meeting-stop-transcribe"' in HTML
 

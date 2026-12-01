@@ -25,7 +25,7 @@ def _rule(selector: str) -> str:
 
 
 def test_the_category_list_is_one_tab_stop_with_arrows_home_end_and_the_menu_on_the_right_arrow():
-    text = (JS / "notes-list.js").read_text(encoding="utf-8") + (JS / "notes-sidebar.js").read_text(encoding="utf-8")
+    text = frontend_text("notes-list.js") + (JS / "notes-sidebar.js").read_text(encoding="utf-8")
     assert "sidebarRovingRows(ul);" in text
     roving = text.split("function sidebarRovingRows", 1)[1].split("\n}\n", 1)[0]
     assert "li.tabIndex = li === stop ? 0 : -1" in roving and "button.tabIndex = -1" in roving
@@ -38,7 +38,7 @@ def test_a_skip_link_jumps_past_the_chrome_to_the_list():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'id="skip-to-list" class="skip-link">Skip to the list<' in html
     assert html.index('id="skip-link"') < html.index('id="skip-to-list"') < html.index('id="top-bar"')
-    assert '$("skip-to-list").addEventListener("click"' in (JS / "phone-shell.js").read_text(encoding="utf-8")
+    assert '$("skip-to-list").addEventListener("click"' in frontend_text("phone-shell.js")
 
 
 def test_show_more_the_rail_menus_and_the_board_grips_meet_the_floor():
@@ -63,7 +63,7 @@ def test_a_suggested_tags_controls_are_buttons_not_spans_with_a_role():
 
 
 def test_a_library_or_board_card_is_named_by_its_visible_words_first():
-    lib = (JS / "library.js").read_text(encoding="utf-8")
+    lib = frontend_text("library.js")
     assert "`${title.textContent}, ${kindWord.toLowerCase()}" in lib
     board = "".join(frontend_text(n) for n in ("whiteboard.js", "boards-gallery.js"))  # the gallery split out (INBOX 1772)
     assert '`${board.title}, ${isMapCard ? "map" : "board"}`' in board

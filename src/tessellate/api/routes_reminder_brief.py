@@ -1,0 +1,51 @@
+"""The meeting-prep brief of a reminder, out of routes_reminders.py for its size cap (L-general-11)."""
+
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
+from tessellate.api.routes_reminders import _existing, _notice
+from tessellate.core.deps import get_session
+from tessellate.entry.manager_text import extract_title, plain_label, readable_content
+from tessellate.entry.properties import strip as strip_properties
+
+router = APIRouter(prefix="/reminders", tags=["reminders"])
+
+#: How many notes a brief lists: a glance before a meeting, not a search.
+BRIEF_NOTES = 5
+
+
+@router.get("/{reminder_id}/brief")
+def reminder_brief(reminder_id: int, session: Session = Depends(get_session)) -> dict:
+    """The meeting-prep brief (L-general-11): the people and topics the
+    reminder's words name (the notebook's entities, by name or alias, whole
+    words) and the newest visible notes naming them. A private space's
+    reminder briefs nothing, as its notice says nothing (INBOX 1727)."""
+    reminder = _existing(session, reminder_id)
+    if _notice(session, reminder) is not None:
+        return {"names": [], "notes": []}
+    from tessellate.entry.mentions import names_label
+    from tessellate.repo import entities as entities_repo
+
+    #: A cheap substring test first: the whole-word regex runs only on labels
+    #: the words already hold, so thousands of entities cost one scan each.
+    words = reminder.text.casefold()
+    named = [
+        entity
+        for entity in entities_repo.unmerged(session)
+        if any(
+            label and label.casefold() in words and names_label(reminder.text, label)
+            for label in [entity.name, *(entity.aliases or [])]
+        )
+    ]
+    found = entities_repo.newest_notes_naming(
+        session, [e.id for e in named], reminder.workspace_id, reminder.entry_id, BRIEF_NOTES
+    )
+    out = []
+    for entry, _ in found:
+        text = strip_properties(readable_content(entry))
+        out.append({"id": entry.id, "title": extract_title(text) or plain_label(text, 60), "updated_at": entry.updated_at.isoformat()})
+    #: Only names a listed note names: one whose notes are all hidden is not said.
+    shown = {entity_id for _, ids in found for entity_id in ids}
+    return {"names": [entity.name for entity in named if entity.id in shown], "notes": out}

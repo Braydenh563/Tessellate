@@ -21,6 +21,7 @@ from __future__ import annotations
 from tessellate.core import media_process
 from tessellate.core.database import Entry, MediaUpload
 from tests._app_js import app_js_text
+from tests._app_js import frontend_text
 
 
 def _upload(session, filename="sketch-2026-01-01.png", **fields):
@@ -243,9 +244,8 @@ def test_the_filter_happens_before_the_limit(client):
 
 
 def test_the_panel_asks_the_server_to_filter():
-    from pathlib import Path as _Path
 
-    source = _Path("frontend/js/library.js").read_text(encoding="utf-8")
+    source = frontend_text("library.js")
     block = source.split("async function renderSkillLogs()")[1].split("\n}")[0]
     assert "entity_type=skill" in block
     assert "logs.filter(" not in block, "the browser-side filter is what hid them"

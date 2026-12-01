@@ -615,14 +615,19 @@ def emmet_report(scripts: dict[str, str]) -> Report:
     exports = run_node_exports(VENDOR / "emmet" / "emmet.min.js", "EMMET")
     available = sorted(exports)
     paths: set[str] = set()
-    for text in scripts.values():
+    # `const E = window.EMMET` is read in one file and `E.expand` in another since
+    # documents-code.js was split (L-world-class-914): count the pieces as one text.
+    pieces = ("documents-code.js", "documents-code-check.js", "documents-code-css.js", "documents-code-emmet.js", "documents-code-tools.js", "documents-code-debug.js", "documents-code-run.js")
+    whole = {k: v for k, v in scripts.items() if k not in pieces}
+    whole["documents-code.js"] = "\n".join(scripts.get(k, "") for k in pieces)
+    for text in whole.values():
         paths |= qualified_uses(text, ("EMMET",))
     # Syntaxes Emmet can expand; the app passes four (DOC_EMMET_SYNTAX).
     syntaxes = ["html", "css", "xml", "jsx", "scss", "sass", "stylus", "pug", "haml", "slim"]
     mapped = set(
         re.findall(
             r'\b(\w+):\s*"(\w+)"',
-            _read(FRONTEND / "js" / "documents-code.js")
+            _read(FRONTEND / "js" / "documents-code-css.js")
             .split("DOC_EMMET_SYNTAX = ", 1)[-1]
             .split("}", 1)[0],
         )
@@ -865,9 +870,9 @@ def spelling_report() -> Report:
 #: name's kind, signature and doc line) can drive in a Python document, and
 #: where each use would be read.
 PYSTDLIB_CAPABILITIES = (
-    ("completions after module.", ("frontend/js/documents-code.js",), r"autocomplete:.*docPyStdlibSource"),
-    ("hover card", ("frontend/js/documents-code.js",), r"docPyHover"),
-    ("signature help inside a call", ("frontend/js/documents-code.js",), r"docPySignature"),
+    ("completions after module.", ("frontend/js/documents-code.js", "frontend/js/documents-code-check.js", "frontend/js/documents-code-css.js", "frontend/js/documents-code-emmet.js", "frontend/js/documents-code-tools.js", "frontend/js/documents-code-debug.js", "frontend/js/documents-code-run.js"), r"autocomplete:.*docPyStdlibSource"),
+    ("hover card", ("frontend/js/documents-code.js", "frontend/js/documents-code-check.js", "frontend/js/documents-code-css.js", "frontend/js/documents-code-emmet.js", "frontend/js/documents-code-tools.js", "frontend/js/documents-code-debug.js", "frontend/js/documents-code-run.js"), r"docPyHover"),
+    ("signature help inside a call", ("frontend/js/documents-code.js", "frontend/js/documents-code-check.js", "frontend/js/documents-code-css.js", "frontend/js/documents-code-emmet.js", "frontend/js/documents-code-tools.js", "frontend/js/documents-code-debug.js", "frontend/js/documents-code-run.js"), r"docPySignature"),
 )
 
 

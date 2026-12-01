@@ -17,6 +17,7 @@ there is one list. `scratchpad/ui-sweeps/boardticks.js` drives it in Chromium.
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
@@ -40,7 +41,7 @@ def test_gallery_and_tick_sync_narrow_through_one_function() -> None:
 
 
 def test_tick_sync_reads_the_card_and_fetches_nothing() -> None:
-    library = (JS / "library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     ticks = _body(library, "function syncLibraryBoardsTicks()")
     assert "card.wbBoard" in ticks
     assert "apiPagedList" not in ticks and "apiJson" not in ticks

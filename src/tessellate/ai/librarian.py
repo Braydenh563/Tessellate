@@ -1440,7 +1440,7 @@ def filing_corrections(session, categories: list[str]) -> list[dict]:
     usable when filing a new note, and "notes like this do not belong in A" is
     only usable if the model was about to choose A anyway.
     """
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     wanted = {name.strip().lower() for name in categories if str(name or "").strip()}
     if not wanted:

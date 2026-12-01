@@ -10,6 +10,7 @@ Driven in Chromium (CHANGELOG): the heights, the folded lines and the list.
 from __future__ import annotations
 
 import json
+from tests._app_js import frontend_text, MOVED_OUT
 import shutil
 import subprocess
 from pathlib import Path
@@ -23,7 +24,7 @@ node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not inst
 
 
 def _read(name: str) -> str:
-    return (JS / name).read_text(encoding="utf-8")
+    return frontend_text(name) if name in MOVED_OUT else (JS / name).read_text(encoding="utf-8")
 
 
 @node

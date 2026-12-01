@@ -8,6 +8,7 @@ one-sided entry is on an allow list that may only shrink; a seeded hour over the
 `MIN_ACTS` distinct acts and holds no pose over `MAX_HOLD` s. Fixed seeds, a fixed start hour, no real clock.
 """
 from __future__ import annotations
+from tests._app_js import frontend_text, MOVED_OUT
 
 import json
 import random
@@ -25,7 +26,7 @@ KINDS = {"tail_pose", "lower_sway", "body_position", "transition", "idle_act", "
 PREFIX = {"tail_pose": "tail", "lower_sway": "lower", "body_position": "pos", "transition": "trans", "idle_act": "act",
           "reaction": "react", "interaction": "int", "face": "face", "movement": "move"}
 SIDES = ("app", "desk")
-APP_FILES = ("avatars.js", "atlas.js", "atlas-life.js", "atlas-micro.js", "companion-menu.js")
+APP_FILES = ("avatars.js", "atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "atlas-life.js", "atlas-micro.js", "companion-menu.js")
 MIN_ACTS, MAX_HOLD = 12, 90.0
 MIN_TAILS, MIN_LOWERS, MIN_FACES = 4, 4, 6
 HOURS, SEEDS = (9, 14, 20, 23), (1, 2, 3)
@@ -88,7 +89,7 @@ def test_built_claims_point_at_real_code():
         for s in SIDES:
             if has_side(e, s):
                 path, _, needle = e[s]["at"].partition("#")
-                text = unwrapped((ROOT / path).read_text(encoding="utf-8"))
+                text = frontend_text(Path(path).name) if Path(path).name in MOVED_OUT else unwrapped((ROOT / path).read_text(encoding="utf-8"))
                 assert needle and needle in text, f"{e['id']} {s}: {needle!r} not in {path}"
 
 

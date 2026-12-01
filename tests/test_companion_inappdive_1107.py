@@ -91,7 +91,7 @@ def test_quieter_and_livelier_answer_in_the_companions_voice() -> None:
 
 def test_hiding_from_the_keyboard_leaves_focus_on_the_way_back() -> None:
     # Hide removed the focused face, so focus fell to the page and Tab began at "Skip to content".
-    settings = (JS / "companion-settings.js").read_text(encoding="utf-8")
+    settings = unwrapped((JS / "companion-settings.js").read_text(encoding="utf-8"))
     hide = _body(settings, "function nameMarkBuddyHide")
     assert "buddy.contains(document.activeElement)" in hide
     assert ".toast-action\")?.focus()" in hide

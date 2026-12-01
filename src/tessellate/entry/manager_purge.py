@@ -98,7 +98,7 @@ def seal_private_events(session: Session, ids: list[int]) -> None:
     """
     if not ids:
         return
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     session.flush()
     session.execute(

@@ -9,7 +9,7 @@ from sqlalchemy import select
 from tessellate.ai.tools import _common, tool_run
 from tessellate.ai.tools._common import ToolSpec
 from tessellate.core import activity, events
-from tessellate.core.database import AuditLog
+from tessellate.core.database_models_more import AuditLog
 
 _PARAMS = {"type": "object", "properties": {"n": {"type": "integer"}}, "required": ["n"]}
 

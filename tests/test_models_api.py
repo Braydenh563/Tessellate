@@ -13,6 +13,7 @@ from tessellate.ai.embeddings import EmbeddingService
 from tessellate.core import deps
 from tessellate.core.database import EmbeddingRecord
 from tests.fakes import FakeOllama
+from tests._app_js import frontend_text
 
 
 def _wait_for(client, check, timeout: float = 5.0) -> dict:
@@ -600,7 +601,7 @@ def test_a_start_up_choice_is_said_with_its_reason_until_one_is_picked(client, m
     response = client.post("/models/chat-model", json={"name": "granite4.1:3b"})
     assert response.status_code == 200
     assert client.get("/models/status").json()["chat_model_chosen_why"] == ""
-    js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "status.js").read_text(encoding="utf-8")
+    js = frontend_text("status.js")
     assert "sayChatModelChosen(modelStatus);" in js and 'ensureModule("modelChosen")' in js
     #: L671: the one line names the background and picture models too, from
     #: fields the status already carries, and is shown once per browser. It

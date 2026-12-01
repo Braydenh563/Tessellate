@@ -15,6 +15,7 @@ Each test pins one defect measured in Chromium at 390 with touch:
 import re
 from pathlib import Path
 from tests import _js_scope
+from tests._app_js import frontend_text
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,12 +35,12 @@ def _function(source: str, name: str) -> str:
 
 
 def test_a_tap_is_not_settled_as_a_swipe():
-    swipe = _function((_read("phone-shell.js") + _read("phone-gestures.js")), "initRowSwipe")
+    swipe = _function((frontend_text("phone-shell.js") + frontend_text("phone-gestures.js")), "initRowSwipe")
     end = swipe[swipe.index("const end = "):]
     # The row only settles once the gesture was decided as a horizontal drag;
     # a tap (never decided) leaves the row alone so its click opens the note.
     assert end.index("if (!decided) return;") < end.index("settle(li);")
-    page = _function((_read("phone-shell.js") + _read("phone-gestures.js")), "initNotePage")
+    page = _function((frontend_text("phone-shell.js") + frontend_text("phone-gestures.js")), "initNotePage")
     assert 'classList.contains("is-settling")' in page
 
 
@@ -126,7 +127,7 @@ def test_the_palette_asks_for_the_notes_rows_with_the_query():
 
 
 def test_the_drawer_opener_says_what_it_holds_and_closes_on_a_choice():
-    shell = (_read("phone-shell.js") + _read("phone-gestures.js"))
+    shell = (frontend_text("phone-shell.js") + frontend_text("phone-gestures.js"))
     assert '[data-dock-name="notes"]\', label: "Categories" }' in shell
     assert "Categories and tags" not in shell
     close = shell[shell.index('("category-list")?.addEventListener("click"'):]

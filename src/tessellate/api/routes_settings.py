@@ -30,7 +30,8 @@ from tessellate.ai import backend_hint, librarian, memory, presets, skill_compos
 from tessellate.api.routes_categories import CATEGORY_PALETTE_KEYS
 from tessellate.core import backup, deps, desktop_entry, events, events_redo, logbuffer, security
 from tessellate.core.config import default_preferences
-from tessellate.core.database import AuditLog, utcnow
+from tessellate.core.database import utcnow
+from tessellate.core.database_models_more import AuditLog
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.entry import manager_purge

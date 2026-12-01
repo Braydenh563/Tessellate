@@ -166,8 +166,9 @@ def _move_board_item(session: Session, args: dict) -> dict:
     }
 
 
-def _edit_words_and_colours(kind: str, data: dict, text: object, colour: str | None, fill: str | None, old: dict) -> list[str]:
-    """Apply the text, color and fill of an edit to `data`, noting what each was in `old`; the parts changed."""
+def _apply_words_and_colours(kind: str, data: dict, text, colour, fill) -> tuple[dict, list]:
+    """Write the words and colours into `data`; the old values (for the undo) and what changed."""
+    old: dict = {}
     changed = []
     if text is not None:
         key = "label" if kind == "shape" else "content"
@@ -183,11 +184,12 @@ def _edit_words_and_colours(kind: str, data: dict, text: object, colour: str | N
         old["fill"] = data.get(key) or ""
         data[key] = fill
         changed.append("fill")
-    return changed
+    return old, changed
 
 
-def _edit_fold(kind: str, data: dict, fold: object, old: dict) -> None:
-    """A sticky's folded corner (OPEN row 810): the Format panel's switch, which the assistant could keep but not set."""
+def _apply_fold(kind: str, data: dict, fold, old: dict, changed: list) -> None:
+    """A sticky's folded corner (OPEN row 810): the Format panel's switch,
+    which the assistant could keep but not set."""
     sticky = data.get("sticky") or (data.get("border_color") == "#e8d56a" and data.get("bg"))
     if kind != "object" or not sticky or data.get("sticker"):
         raise ToolError("Only a sticky note has a folded corner.")
@@ -195,10 +197,10 @@ def _edit_fold(kind: str, data: dict, fold: object, old: dict) -> None:
     #: not read here: the undo turns back to the other state.
     old["fold"] = data.get("fold", not bool(fold))
     data["fold"] = bool(fold)
+    changed.append("corner")
 
 
-def _valid_object_data(data: dict) -> dict:
-    """An object's data through its model, so a bad colour or size is refused, not stored."""
+def _checked_object_data(data: dict) -> dict:
     from tessellate.api.routes_whiteboard import WhiteboardObjectData
 
     try:
@@ -214,20 +216,18 @@ def _edit_board_item(session: Session, args: dict) -> dict:
     row = _load(session, kind, args.get("item_id"))
     data = _data(row)
     before = _state(kind, row)
-    old: dict = {}
     colour = _colour(args.get("color"))
     fill = _colour(args.get("fill"))
     if kind == "card":
         raise ToolError("A card shows its note: edit the note itself (update_note) to change what it says.")
-    changed = _edit_words_and_colours(kind, data, args.get("text"), colour, fill, old)
+    old, changed = _apply_words_and_colours(kind, data, args.get("text"), colour, fill)
     fold = args.get("fold")
     if fold is not None:
-        _edit_fold(kind, data, fold, old)
-        changed.append("corner")
+        _apply_fold(kind, data, fold, old, changed)
     if not changed:
         raise ToolError("Nothing to change: give text, color, fill or fold.")
     if kind == "object":
-        data = _valid_object_data(data)
+        data = _checked_object_data(data)
     row.data = json.dumps(data)
     _record(session, "updated", kind, row, before, f"{kind} {row.id} edited by the assistant")
     session.commit()

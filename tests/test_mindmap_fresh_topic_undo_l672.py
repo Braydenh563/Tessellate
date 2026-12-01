@@ -5,11 +5,11 @@ from __future__ import annotations
 
 import re
 
-from tests._app_js import JS_DIR
+from tests._app_js import with_pieces
 
 
 def _keydown_block() -> str:
-    js = (JS_DIR / "whiteboard-map.js").read_text(encoding="utf-8")
+    js = with_pieces("whiteboard-map.js")
     start = js.index('text.on("keydown", function (event) {')
     return js[start : js.index('text.on("pointerdown"', start)]
 

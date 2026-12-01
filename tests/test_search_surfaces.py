@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 
-from tests._app_js import JS_DIR
+from tests._app_js import JS_DIR, frontend_text
 from tests import _js_scope
 
 
@@ -111,14 +111,14 @@ def _function(text: str, name: str) -> str:
 
 def test_the_notes_list_semantic_toggle_asks_the_engine():
     #: Moved out of `_loadEntries` into notes-lazy.js (INBOX 1525, the gzip budget); the ask is the same.
-    body = _function(_read("notes-list.js"), "_loadEntries")
+    body = _function(frontend_text("notes-list.js"), "_loadEntries")
     assert "semantic=true" not in body and "loadSemanticEntries(" in body
     ask = _function(_read("notes-lazy.js"), "loadSemanticEntries")
     assert "semantic=true" not in ask and "/search?q=" in ask
 
 
 def test_the_notes_list_asks_the_engine_for_its_operators():
-    text = _read("notes-list.js")
+    text = frontend_text("notes-list.js")
     parse = _function(text, "parseNoteQuery")
     assert "engine" in parse
     matches = _function(text, "matchesSearch")
@@ -130,7 +130,7 @@ def test_the_notes_list_asks_the_engine_for_its_operators():
 
 
 def test_the_library_semantic_toggle_asks_the_engine():
-    body = _function(_read("library.js"), "refreshLibrarySemantic")
+    body = _function(frontend_text("library.js"), "refreshLibrarySemantic")
     assert "/search?q=" in body
     assert "kind=note" in body
 
@@ -198,7 +198,7 @@ def test_every_operator_the_notes_filter_names_is_one_the_finder_knows():
     warns about, so a query typed in one box means the same in the other."""
     from tessellate.search.query import understand
 
-    text = (JS_DIR / "notes-list.js").read_text(encoding="utf-8")
+    text = frontend_text("notes-list.js")
     bare = re.search(r"if \(/\^\(([^)]*)\)\$/\.test\(lower\)\) continue;", text)
     assert bare, "the filter box's bare-operator line moved"
     names = {alt.rstrip(":#?").rstrip(":") for alt in bare.group(1).split("|") if alt.endswith(":") or alt.endswith(":#?")}
@@ -213,10 +213,10 @@ def test_a_missing_meaning_engine_is_named_where_its_absence_shows():
     nothing said nothing about the engine that was not there. One predicate
     (`meaningEngineMissing`, from `/models/status`: not ready and not still warming)
     feeds the Similar panel, the graph's Similar notes and the toggle."""
-    lists = (JS_DIR / "notes-list.js").read_text(encoding="utf-8")
+    lists = frontend_text("notes-list.js")
     assert "embedding_ready === false" in lists and "!modelStatus.embedding_warming" in lists
     for name, marker in (("note-panels.js", "meaningEngineMissing()"), ("graph.js", "meaningEngineMissing()"), ("phone-shell.js", "MEANING_ENGINE_WORDS")):
-        assert marker in (JS_DIR / name).read_text(encoding="utf-8"), name
+        assert marker in frontend_text(name), name
 
 
 def test_the_filter_words_survive_a_reload_in_the_tab():
@@ -224,7 +224,7 @@ def test_the_filter_words_survive_a_reload_in_the_tab():
     filter box came back empty. sessionStorage holds the words (a new window starts
     clean), written from `renderEntries` so every path that changes the box is covered
     and read at load by notes-list.js, before the first render could forget them."""
-    text = (JS_DIR / "notes-list.js").read_text(encoding="utf-8")
+    text = frontend_text("notes-list.js")
     assert 'sessionStorage.getItem("note-filter")' in text
     assert "rememberNoteFilter(noteSearch);" in _function(text, "renderEntries")
     assert text.index('sessionStorage.getItem("note-filter")') < text.index("function renderEntries(")
@@ -236,7 +236,7 @@ def test_the_sort_survives_a_reload_with_words_in_the_filter_box():
     Notes surface mid-load and ran hooks queued for files not yet loaded (settings-wiring.js then
     stopped before it read `notes-sort`). Both restores now read storage only; the boxes are
     filled under `onSurface`. (Measured in the app: sort az + filter harbor came back az + harbor.)"""
-    lists = (JS_DIR / "notes-list.js").read_text(encoding="utf-8")
+    lists = frontend_text("notes-list.js")
     restore = lists[lists.index('sessionStorage.getItem("note-filter")') : lists.index("function rememberNoteFilter")]
     assert '$("note-search")' in restore and 'onSurface("notes"' in restore
     assert restore.index('onSurface("notes"') < restore.index('$("note-search")')

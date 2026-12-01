@@ -17,6 +17,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 from tests import _js_scope
@@ -223,7 +224,7 @@ def test_a_slash_row_hands_the_calculator_the_box_it_was_typed_in():
     from pathlib import Path
 
     js = Path(__file__).resolve().parents[1] / "frontend" / "js"
-    editor = (js / "editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     assert 'run: (t) => tool.open(t) });' in editor
     panes = (js / "settings-panes.js").read_text(encoding="utf-8")
     assert "open: (t) => ensureModule(\"appPalette\").then(() => popupToolMaths({ target: t || null }))," in panes
@@ -233,7 +234,7 @@ def test_no_live_field_shows_an_error_while_it_is_being_typed() -> None:
     """INBOX 1579: "55*9+" showed "That is not a sum". An unfinished sum clears the preview, any other error waits about 800 ms, and a pattern field holds its error the same way."""
     work = KIT.split("function replyCalcWorkPane", 1)[1].split("function replyCalcEquation", 1)[0]
     assert "calcTex.pending(box.value)" in work and "out._late" in work and "That sum is not finished" in work
-    replace = (JS / "documents-replace.js").read_text(encoding="utf-8")
+    replace = unwrapped((JS / "documents-replace.js").read_text(encoding="utf-8"))
     assert "docReplace.late = setTimeout" in replace
     board = frontend_text("whiteboard.js")
     assert "wbBoardSearch.late = setTimeout" in board

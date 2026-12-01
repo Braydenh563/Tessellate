@@ -37,10 +37,6 @@ with its owner named in the entry.
 
 1867. **Perf targets, 2026-11-29 (TAKEN 2026-11-29 on the hub's order 3: the recommendations below are the decisions, to be built under L-world-class-844; UX3 stays with the Atlas worker; L-world-class-844):** the row and the audit give no figure to meet for PF10, N4 and PF4 (PF4's audit figure 1,557 KB boot is met: 1,194 KB). Recommendations, to be taken as LEDGER rows when the owner or hub agrees: PF10 at most 50 ms a draw at 4x with 1,100 notes (now 194) and the settle done within 3 s of the first draw (now 4.2 s); N4 p95 frame at most 50 ms at 4x on a 199-note flick (now 150 down, 333 up) by building at most 2 cards a frame (`ROW_WINDOW_BATCH` is 6) and learning each row's real height; SH7 closed as not reproduced (10 to 11 built cards for a 2-card first screen); PF4 at most 1,000 KB decoded of lazy scripts in the first 8 s on a Dashboard boot (now 1,095; the 540 KB characters bundle is the big item left and Atlas is another worker's).
 
-1866. **Route queries target, 2026-11-29 (decision asked for, not the owner's words; L-world-class-907):** the row names no target. Measured: routes_*.py 109 to 64 ORM calls this session, api/*.py 282 to 237. Recommendation, taken as LEDGER L-world-class-915: routes_*.py at 0 (the 64 left are in four modules), then the wb_*.py and chat_*.py helpers (173) one resource per commit.
-
-1868. **Global names target, 2026-11-29 (decision asked for, not the owner's words; L-world-class-908):** the row names no target beyond "never raise the cap". Measured: 6,659 names (audit 10,000). Recommendation, taken as LEDGER L-world-class-913: 6,000, by wrapping the four scripts with the most private names (whiteboard-library, whiteboard-commands, whiteboard-format, settings-data: 255 names) after one brace-matching test helper replaces the column-0 anchors 25 tests use.
-
 ## Placed (last 20, newest first)
 - 2026-11-05: 1685 (the shape bar, Filled keeps its colour, the app's own colour popover with hex and opacity) to WHITEBOARD_PLAN "Placed from INBOX, 2026-11-04"; 1686 (Atlas perches on every mind map node) to MINDMAP_PLAN "Placed from INBOX, 2026-11-04".
 

@@ -10,6 +10,7 @@ from pathlib import Path
 
 from tessellate.core import deps
 from tessellate.search import search_manager
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -59,7 +60,7 @@ def test_the_route_warms_and_never_fails(ai_client, monkeypatch):
 
 
 def test_the_boxes_send_their_words_on_a_pause():
-    js = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+    js = frontend_text("navigation.js")
     assert '"/search/warm"' in js
     assert 'box?.id !== "question" && box?.id !== "chat-input"' in js
 

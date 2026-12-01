@@ -13,6 +13,7 @@ import re
 
 from tests._app_js import INDEX_HTML, JS_DIR, app_js_text, lazy_modules_source, stand_ins_source
 from tests._app_js import with_pieces
+from tests._app_js import frontend_text
 
 PRIVATE_JS = (JS_DIR / "chat-private.js").read_text(encoding="utf-8")
 
@@ -84,7 +85,7 @@ def test_leaving_a_private_chat_with_messages_asks_once_then_discards():
     assert leave.index("if (!ok) return;") < leave.index("retry();")
     # closing the tab asks too
     #: the app's one guard (navigation.js), not a second listener here
-    nav = (JS_DIR / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     assert 'addEventListener("beforeunload"' not in PRIVATE_JS
     assert "chatConv.private && chatConv.turns.length" in nav
 

@@ -1692,7 +1692,8 @@ def snapshot(session: Session) -> dict[str, list[dict]]:
     `unforget` can put them back. Taken before, in the same transaction."""
     from sqlalchemy import or_
 
-    from tessellate.core.database import AuditLog, DerivedTension, NightRun, NoteScore
+    from tessellate.core.database import DerivedTension, NightRun, NoteScore
+    from tessellate.core.database_models_more import AuditLog
 
     def rows(model, *where):  # noqa: ANN001, ANN202
         return [undo_bin.row_dict(row) for row in session.scalars(select(model).where(*where))]
@@ -1712,7 +1713,8 @@ def unforget(session: Session, saved: dict[str, list[dict]]) -> dict[str, int]:
     """Put back what `snapshot` took. A row whose id is taken again is left alone."""
     import sys
 
-    from tessellate.core.database import AuditLog, DerivedTension, NightRun, NoteScore
+    from tessellate.core.database import DerivedTension, NightRun, NoteScore
+    from tessellate.core.database_models_more import AuditLog
 
     put: dict[str, int] = {}
     for key, model in (
@@ -1742,7 +1744,8 @@ def forget(session: Session) -> dict[str, int]:
     it is full of rows saying what used to be there. The next run is then free
     to derive from scratch, which is what a person who pressed this asked for.
     """
-    from tessellate.core.database import AuditLog, NightRun, NoteScore
+    from tessellate.core.database import NightRun, NoteScore
+    from tessellate.core.database_models_more import AuditLog
 
     facts = session.query(DerivedFact).delete(synchronize_session=False)
     # The runs go with what they found: a card saying "found 4 claims" over

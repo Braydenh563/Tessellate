@@ -21,6 +21,7 @@ from pathlib import Path
 from tests import _js_scope
 
 from tests._app_js import documents_text
+from tests._app_js import frontend_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -53,7 +54,7 @@ def test_export_and_import_go_through_the_browser_path() -> None:
     export = _function(docs, "exportDocumentDocx")
     assert 'lazyScript("/js/documents-word.js")' in export and "docWordExport()" in export
     assert "export.docx" not in export
-    library = (JS / "library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     imp = _function(library, "importLibraryDocuments")
     assert "docWordImport(file)" in imp and "\\.docx$" in imp
     #: documents-word.js is one closure now (ranked row 37a); these tests slice or run its private functions, so they read it as it was before it was wrapped (`_js_scope.unwrapped`): same code, same assertions.
@@ -83,7 +84,7 @@ def test_a_tracked_change_keeps_its_author_and_date_in_the_word_file(tmp_path) -
     """L-documents-34: the stamp `{>>name, date<<}` after a mark becomes the w:ins / w:del author and date; a mark with no name is
     Tessellate's and one with no stamp takes the export's own moment. Read from the zip's document.xml, with a fixed clock."""
     word = _js_scope.unwrapped((JS / "documents-word.js").read_text(encoding="utf-8"))
-    prose = (JS / "documents-prose.js").read_text(encoding="utf-8")
+    prose = with_pieces("documents-prose.js")
     region = prose[prose.index("// DOC-SUGGEST-BEGIN") : prose.index("// DOC-SUGGEST-END")]
     consts = word[word.index("const DOC_WORD_INS_OPEN") : word.index("//: The width a picture asked for")]
     script = f"""

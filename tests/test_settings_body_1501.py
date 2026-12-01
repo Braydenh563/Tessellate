@@ -23,6 +23,7 @@ from tests._app_js import index_html_text
 
 from tests._js_scope import unwrapped
 from tests._surface_assets import inline_surfaces
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
@@ -140,7 +141,7 @@ def test_every_boot_sweep_over_the_body_is_rerun_at_the_build():
     # surface gets them (row 21 review); `test_surface_templates` holds that shape.
     for sweep in ("hideClosedDockMenuLists", "localizeStaticChords", "stampShortcutTitles"):
         assert f"window.{sweep}?.(host);" in BODY_JS
-    assert 'onSurface("settings", syncNotifBlocked);' in _src("status.js")
+    assert 'onSurface("settings", syncNotifBlocked);' in frontend_text("status.js")
 
 
 def test_the_reveal_targets_and_the_guide_reach_ids_that_exist():

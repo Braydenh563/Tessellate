@@ -4,13 +4,15 @@ Measured in headless Chromium at 4x CPU by scratchpad/ui-sweeps/bootlongtasks.js
 handlerlag.js; these checks hold the shape so a later edit cannot quietly bring the cost back.
 """
 import re
+from tests._app_js import with_pieces, MOVED_OUT
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
 
 def read(name):
-    return (JS / name).read_text(encoding="utf-8")
+    return with_pieces(name) if name in MOVED_OUT else (JS / name).read_text(encoding="utf-8")
 
 
 def test_usage_ledger_wires_inside_onsurface():
@@ -85,7 +87,7 @@ def test_atlas_looks_build_on_first_read():
 
 def test_dashboard_render_yields_between_its_parts():
     # Greeting, menus and the widget grid in one task were 74 ms of a 119 ms boot microtask at 4x.
-    src = read("dashboard.js")
+    src = frontend_text("dashboard.js")
     body = src.split("async function renderDashboard(", 1)[1].split("\n}\n", 1)[0]
     assert body.count("await dashYield();") >= 2
     assert body.index("renderDashboardGreeting();") < body.index("await dashYield();") < body.index("grid.replaceChildren();")
@@ -153,14 +155,14 @@ def test_first_face_is_two_tasks():
 
 def test_dashboard_menus_yield_one_task_each():
     # The post-yield piece was 56-82 ms at 4x: the four menus ran back to back (L-world-class-363).
-    src = read("dashboard.js")
+    src = frontend_text("dashboard.js")
     menus = "renderQuickLinks(); await dashYield(); renderDashMore(); await dashYield(); wireDashDensity(); await dashYield(); renderFirstStepsLazy(); await dashYield();"
     assert menus in " ".join(src.split())
 
 
 def test_dashboard_grid_yields_between_widgets_and_a_newer_render_wins():
     # After the four menus, the widget loop was still one task: 85 ms median at 4x (L-world-class-363).
-    src = read("dashboard.js")
+    src = frontend_text("dashboard.js")
     body = src.split("async function renderDashboard(", 1)[1].split("\n}\n", 1)[0]
     assert "const gen = (renderDashboard.gen = (renderDashboard.gen || 0) + 1);" in body
     loop = body.split("for (const name of layout.order) {", 1)[1].split("grid.appendChild(card);", 1)[0]

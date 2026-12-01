@@ -20,10 +20,10 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import gc_frame, unwrapped
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
-GRAPH = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+GRAPH = with_pieces("graph.js")
 CANVAS = unwrapped((ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
 WIRING = (ROOT / "frontend" / "js" / "wiring.js").read_text(encoding="utf-8")
 HTML = index_html_text()
