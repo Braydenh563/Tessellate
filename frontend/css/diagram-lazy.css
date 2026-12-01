@@ -2637,8 +2637,11 @@
   padding: var(--space-2) var(--space-2) 0;
 }
 
+/* The well is a minimum, not a fixed height: at 768 wide `button.small` puts the send's target floor (44) over `.dgm-ai-send`'s
+   smaller size, and a 32 px well let the 44 px button stand 6 px out of it, so the pane's clip cut its ring 0.4px (L-general-81). */
 .search-field.dgm-ai-form {
-  height: var(--control-h);
+  height: auto;
+  min-height: var(--control-h);
   padding-inline-end: var(--space-1);
 }
 

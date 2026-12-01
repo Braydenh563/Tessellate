@@ -44,6 +44,10 @@ below). Versioning is `0.x` while the app stabilises.
 - More board commands: rows show the short menu name and keep the sentence as a tooltip, so no label clips on a phone (L-general-84).
 - Dashboard More sheet: the Continue row collapses newlines and clips at 30 characters so its label no longer overflows on a phone (L-general-84).
 
+- Diagram: the Ask form's send button ring is no longer cut at the top at 768 wide (the well grows to hold the button).
+- More board commands: rows show the short menu name and keep the sentence as a tooltip, so no label clips on a phone (L-general-84).
+- Dashboard More sheet: the Continue row collapses newlines and clips at 30 characters so its label no longer overflows on a phone (L-general-84).
+
 - Menus: a switch row (Vim keys, Suggest changes) takes the 44px touch floor on a phone, as the button rows do.
 - Diagram menus (Start from, Shape, Kind, Direction, Every block) open 5px from their opener, not 15px, and Start from and Shape line up with its left edge (L-general-85).
 - Other devices: the LAN listener's lines (gate open or shut with its reason, a connection closed before its first byte, a failed TLS handshake) now reach the terminal and the launcher's log; before, only the in-app log viewer saw them (L-general-92).
