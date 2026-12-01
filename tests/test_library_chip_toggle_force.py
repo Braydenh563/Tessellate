@@ -4,12 +4,12 @@
 `kind.subtab` is undefined on a plain kind, so every chip that had items was
 hidden (found by deepflows.js, the note flow's Bin chip).
 
-Reads source text because: the chips are drawn by library.js in a browser and
+Reads source text because: the chips are drawn by library-doc-types.js in a browser and
 the suite has no DOM; deepflows.js's note flow checks the chips live.
 """
 from pathlib import Path
 
-LIBRARY = Path(__file__).resolve().parent.parent / "frontend" / "js" / "library.js"
+LIBRARY = Path(__file__).resolve().parent.parent / "frontend" / "js" / "library-doc-types.js"
 
 
 def test_is_empty_toggle_force_is_a_boolean():

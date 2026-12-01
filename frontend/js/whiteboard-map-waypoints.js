@@ -413,5 +413,5 @@
       : { x: turn.x, y: pts[1].y };
   }
 
-  Object.assign(window, { wbMapElbow: { d: wbMapElbowD, handle: wbMapElbowHandle, points: wbMapElbowPoints }, wbWireMapEdgeHandle, wbMapStraightenEdge, wbMapEdgeEndPoints, wbMapPlaceEdgeEnds, wbWireMapEdgeEnd, wbMapAutoEdgeEnds, wbWireMapEdgeGestures, wbOpenMapLinkRadial, wbOpenMapCrossLinkRadial });
+  Object.assign(window, { wbMapElbow: { pathD: wbMapElbowD, handleAt: wbMapElbowHandle, cornerPoints: wbMapElbowPoints }, wbWireMapEdgeHandle, wbMapStraightenEdge, wbMapEdgeEndPoints, wbMapPlaceEdgeEnds, wbWireMapEdgeEnd, wbMapAutoEdgeEnds, wbWireMapEdgeGestures, wbOpenMapLinkRadial, wbOpenMapCrossLinkRadial });
 })();
