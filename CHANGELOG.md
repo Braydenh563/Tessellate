@@ -63,7 +63,6 @@ below). Versioning is `0.x` while the app stabilises.
 - meetings.js (2,832 lines) is carved into meetings-recordings.js and meetings-recordings-more.js sharing one MeetingsKit; the main file is 1,824 lines.
 - whiteboard-format.js (3,628 lines) is carved into whiteboard-format-table.js, -colour.js, -colour-menu.js and -panels.js sharing one WbFormatKit; the main file is 1,898 lines.
 - Internal: the guided tour's section and step table moves out of `tour.js` into `tour-sections.js` (2,070 to 1,531 lines), sharing one `TourKit` (L-world-class-914).
-- Internal: `navigation.js` is wrapped whole so its 30 private names leave the shared scope; it exports 25. The cap holds six names for the carve kits (L-world-class-914).
 - Internal: `documents-prose.js` is wrapped whole so its 63 private names leave the shared scope; it exports 18 (L-world-class-914).
 - Security (L-world-class-691): each pip extra installs from a universal hashed lock in `requirements/extras/` (`scripts/lock_extras.py`, uv, resolved against requirements.txt and the extra bounds, so no base package moves) with `pip install --require-hashes --no-deps -r`; a file changed on the index fails the hash check, and a build without the lock refuses to install. Both specs bundle the folder; `onnxruntime` gained a bound.
 - Board folder export: an SVG saved with a byte-order mark, a leading comment or a DOCTYPE exports instead of being refused, and the linked notes are written straight into the folder's zip on disk (a 24 MB set of notes peaked at 50.6 MB, now 34.4).
@@ -114,7 +113,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Internal (L-world-class-914): help_topics_more.py 3165 to 1813 lines; its front entries and canvas block move whole to help_topics_more_front.py and help_topics_more_canvas.py, same Guide text and order.
 - L-world-class-914 (JS lane 2): whiteboard-map.js (6549 to 1545 lines), documents-code.js (6022 to 1706), graph.js (5799 to 1492), atlas.js (4456 to 1717), whiteboard.js (3978 to 1908) and documents-prose.js (3604 to 1418) are split into sibling files of 800 lines or fewer, loaded right after the original; caps lowered, tests re-pointed with the same assertions.
 - Frontend size (L-world-class-914): dock folding moved out of phone-shell.js into phone-dock-folding.js (289 lines), loaded right before it; behaviour unchanged.
-- Frontend size (L-world-class-914): model status and offline gate moved out of status.js into status-models.js (412 lines), loaded right after it; behaviour unchanged.
+- Frontend size (L-world-class-914): model status and offline gate moved out of status.js into status-bar.js (799 lines with the status bar), loaded right after it; behaviour unchanged.
 - Frontend size (L-world-class-914): status bar and chat mode moved out of status.js into status-bar.js (409 lines), loaded right after it; behaviour unchanged.
 - Frontend size (L-world-class-914): timeline scrubber and window moved out of timeline.js into timeline-scrubber.js (787 lines), loaded right after it; behaviour unchanged.
 - Frontend size (L-world-class-914): tab switching and skeletons moved out of navigation.js into navigation-tabs.js (485 lines), loaded right after it; behaviour unchanged.

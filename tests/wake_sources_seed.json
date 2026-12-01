@@ -144,7 +144,7 @@
  "sketch-pad.js::raf": 2,
  "sketch-pad.js::resize-observer": 1,
  "spaces-find.js::interval": 0,
- "status-models.js::mutation-observer": 1,
+ "status-bar.js::mutation-observer": 1,
  "status.js::raf": 2,
  "suggestions-inbox.js::raf": 1,
  "tag-manager.js::raf": 1,

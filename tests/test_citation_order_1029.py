@@ -51,6 +51,8 @@ def _run(cases: list[dict]) -> list:
         _fn(agent, "sourcesByFirstMention")
         + _fn(ask, "citeKey")
         + _fn(ask, "citationNumbers")
+        #: answer-kit.js reaches citeKey through its kit since the carve (L-world-class-914).
+        + "\nconst Kit = { citeKey };\n"
         + f"""
 const cases = {json.dumps(cases)};
 console.log(JSON.stringify(cases.map((c) => {{

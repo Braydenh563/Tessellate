@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-01 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9358, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 42, boot scripts 58, script files 584.
+Counts: frontend functions 9358, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12706, test files 3443, tests 25927, plan headings 697, app scripts 41, boot scripts 57, script files 583.
 
 ## Frontend functions (9358)
 
@@ -590,22 +590,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `applySidebarSheetMode` | frontend/js/sidebar-resize.js:219 |
 | `applySidebarWidth` | frontend/js/sidebar-resize.js:96 |
-| `applyWebPanelWidth` | frontend/js/sidebar-resize.js:537 |
+| `applyWebPanelWidth` | frontend/js/sidebar-resize.js:528 |
 | `eachSidebar` | frontend/js/sidebar-resize.js:196 |
-| `initResizableSidebars` | frontend/js/sidebar-resize.js:479 |
+| `initResizableSidebars` | frontend/js/sidebar-resize.js:470 |
 | `initSidebarSheetDismissal` | frontend/js/sidebar-resize.js:282 |
 | `layoutIsStacked` | frontend/js/sidebar-resize.js:42 |
 | `makeSidebarResizable` | frontend/js/sidebar-resize.js:340 |
-| `makeWebPanelResizable` | frontend/js/sidebar-resize.js:574 |
-| `resetWebPanelWidth` | frontend/js/sidebar-resize.js:555 |
+| `makeWebPanelResizable` | frontend/js/sidebar-resize.js:565 |
+| `resetWebPanelWidth` | frontend/js/sidebar-resize.js:546 |
 | `setSidebarSheet` | frontend/js/sidebar-resize.js:213 |
 | `sidebarDefault` | frontend/js/sidebar-resize.js:23 |
 | `sidebarFittedWidth` | frontend/js/sidebar-resize.js:82 |
 | `sidebarWidth` | frontend/js/sidebar-resize.js:25 |
 | `syncSidebarInert` | frontend/js/sidebar-resize.js:209 |
 | `trackSeparatorValue` | frontend/js/sidebar-resize.js:317 |
-| `webPanelIsNarrow` | frontend/js/sidebar-resize.js:521 |
-| `webPanelMaxWidth` | frontend/js/sidebar-resize.js:531 |
+| `webPanelIsNarrow` | frontend/js/sidebar-resize.js:512 |
+| `webPanelMaxWidth` | frontend/js/sidebar-resize.js:522 |
 | `wireInPlaceSheetDismissal` | frontend/js/sidebar-resize.js:264 |
 
 ### frontend/js/sheets-selects.js (35)
@@ -797,41 +797,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `arrowNavTarget` | frontend/js/navigation.js:220 |
-| `backgroundWriteFailed` | frontend/js/navigation.js:1871 |
-| `chatMidStream` | frontend/js/navigation.js:1803 |
-| `closeNavHistoryMenu` | frontend/js/navigation.js:932 |
-| `confirmLeavingUnsavedWork` | frontend/js/navigation.js:1833 |
-| `entryLabel` | frontend/js/navigation.js:1030 |
-| `goToTabHistory` | frontend/js/navigation.js:1121 |
-| `hasUnsavedWork` | frontend/js/navigation.js:1782 |
-| `hideClosedDockMenuLists` | frontend/js/navigation.js:1532 |
-| `insideClosedDetails` | frontend/js/navigation.js:1595 |
-| `loadSurface` | frontend/js/navigation.js:1328 |
-| `mdAppLinkRow` | frontend/js/navigation.js:396 |
-| `menuOfOpener` | frontend/js/navigation.js:1617 |
-| `menuRowsOf` | frontend/js/navigation.js:1602 |
-| `mermaidSoon` | frontend/js/navigation.js:386 |
-| `openHistoryEntry` | frontend/js/navigation.js:1181 |
-| `openNavHistoryMenu` | frontend/js/navigation.js:952 |
-| `openRowMenu` | frontend/js/navigation.js:163 |
-| `openSelectionScope` | frontend/js/navigation.js:333 |
-| `paintTabHistory` | frontend/js/navigation.js:979 |
-| `placeDockMenuInWindow` | frontend/js/navigation.js:1399 |
-| `recordTabVisit` | frontend/js/navigation.js:1067 |
-| `recordingLive` | frontend/js/navigation.js:1810 |
-| `renderMarkdown` | frontend/js/navigation.js:413 |
-| `restoreSettingsScroll` | frontend/js/navigation.js:1168 |
-| `revealTab` | frontend/js/navigation.js:838 |
-| `rowMenuAtEvent` | frontend/js/navigation.js:140 |
-| `stepTabHistory` | frontend/js/navigation.js:1111 |
-| `surfaceRecovered` | frontend/js/navigation.js:1306 |
-| `tabLabel` | frontend/js/navigation.js:1018 |
-| `usageCount` | frontend/js/navigation.js:1881 |
-| `usageFeatureName` | frontend/js/navigation.js:1877 |
-| `usageFlush` | frontend/js/navigation.js:1885 |
-| `watchDockMenuPlacement` | frontend/js/navigation.js:1461 |
-| `wireLongPress` | frontend/js/navigation.js:26 |
+| `arrowNavTarget` | frontend/js/navigation.js:219 |
+| `backgroundWriteFailed` | frontend/js/navigation.js:1870 |
+| `chatMidStream` | frontend/js/navigation.js:1802 |
+| `closeNavHistoryMenu` | frontend/js/navigation.js:931 |
+| `confirmLeavingUnsavedWork` | frontend/js/navigation.js:1832 |
+| `entryLabel` | frontend/js/navigation.js:1029 |
+| `goToTabHistory` | frontend/js/navigation.js:1120 |
+| `hasUnsavedWork` | frontend/js/navigation.js:1781 |
+| `hideClosedDockMenuLists` | frontend/js/navigation.js:1531 |
+| `insideClosedDetails` | frontend/js/navigation.js:1594 |
+| `loadSurface` | frontend/js/navigation.js:1327 |
+| `mdAppLinkRow` | frontend/js/navigation.js:395 |
+| `menuOfOpener` | frontend/js/navigation.js:1616 |
+| `menuRowsOf` | frontend/js/navigation.js:1601 |
+| `mermaidSoon` | frontend/js/navigation.js:385 |
+| `openHistoryEntry` | frontend/js/navigation.js:1180 |
+| `openNavHistoryMenu` | frontend/js/navigation.js:951 |
+| `openRowMenu` | frontend/js/navigation.js:162 |
+| `openSelectionScope` | frontend/js/navigation.js:332 |
+| `paintTabHistory` | frontend/js/navigation.js:978 |
+| `placeDockMenuInWindow` | frontend/js/navigation.js:1398 |
+| `recordTabVisit` | frontend/js/navigation.js:1066 |
+| `recordingLive` | frontend/js/navigation.js:1809 |
+| `renderMarkdown` | frontend/js/navigation.js:412 |
+| `restoreSettingsScroll` | frontend/js/navigation.js:1167 |
+| `revealTab` | frontend/js/navigation.js:837 |
+| `rowMenuAtEvent` | frontend/js/navigation.js:139 |
+| `stepTabHistory` | frontend/js/navigation.js:1110 |
+| `surfaceRecovered` | frontend/js/navigation.js:1305 |
+| `tabLabel` | frontend/js/navigation.js:1017 |
+| `usageCount` | frontend/js/navigation.js:1880 |
+| `usageFeatureName` | frontend/js/navigation.js:1876 |
+| `usageFlush` | frontend/js/navigation.js:1884 |
+| `watchDockMenuPlacement` | frontend/js/navigation.js:1460 |
+| `wireLongPress` | frontend/js/navigation.js:25 |
 
 ### frontend/js/navigation-tabs.js (10)
 
@@ -1035,35 +1035,30 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `voiceLine` | frontend/js/status.js:1175 |
 | `whenText` | frontend/js/status.js:1163 |
 
-### frontend/js/status-bar.js (9)
+### frontend/js/status-bar.js (20)
 
 | Name | File:line |
 |---|---|
 | `agentModeAvailable` | frontend/js/status-bar.js:237 |
+| `aiIsOff` | frontend/js/status-bar.js:523 |
+| `aiOfflineDismissed` | frontend/js/status-bar.js:698 |
+| `aiOfflineNoticeHidden` | frontend/js/status-bar.js:694 |
+| `closeModelGate` | frontend/js/status-bar.js:543 |
+| `dismissAiOffline` | frontend/js/status-bar.js:706 |
 | `kickBackgroundTaskPoll` | frontend/js/status-bar.js:325 |
+| `openModelGate` | frontend/js/status-bar.js:553 |
 | `paintStatusItem` | frontend/js/status-bar.js:19 |
 | `refreshBackgroundTasks` | frontend/js/status-bar.js:344 |
+| `refreshModelStatus` | frontend/js/status-bar.js:389 |
+| `renderAiOfflineNotice` | frontend/js/status-bar.js:721 |
 | `renderChatModeSeg` | frontend/js/status-bar.js:241 |
 | `renderStatusBar` | frontend/js/status-bar.js:68 |
 | `setChatMode` | frontend/js/status-bar.js:287 |
 | `showAgentNoModelHint` | frontend/js/status-bar.js:282 |
+| `syncAgentPaletteAvailability` | frontend/js/status-bar.js:765 |
+| `syncModelGatedControls` | frontend/js/status-bar.js:579 |
 | `toggleAiStatusPopup` | frontend/js/status-bar.js:211 |
-
-### frontend/js/status-models.js (11)
-
-| Name | File:line |
-|---|---|
-| `aiIsOff` | frontend/js/status-models.js:138 |
-| `aiOfflineDismissed` | frontend/js/status-models.js:313 |
-| `aiOfflineNoticeHidden` | frontend/js/status-models.js:309 |
-| `closeModelGate` | frontend/js/status-models.js:158 |
-| `dismissAiOffline` | frontend/js/status-models.js:321 |
-| `openModelGate` | frontend/js/status-models.js:168 |
-| `refreshModelStatus` | frontend/js/status-models.js:4 |
-| `renderAiOfflineNotice` | frontend/js/status-models.js:336 |
-| `syncAgentPaletteAvailability` | frontend/js/status-models.js:380 |
-| `syncModelGatedControls` | frontend/js/status-models.js:194 |
-| `withoutEndStop` | frontend/js/status-models.js:392 |
+| `withoutEndStop` | frontend/js/status-bar.js:777 |
 
 ### frontend/js/ai-tools.js (30)
 

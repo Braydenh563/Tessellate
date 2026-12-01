@@ -159,18 +159,19 @@ def test_fit_scrolls_only_a_scroller_that_is_away_from_its_origin() -> None:
     whose picture was just swapped is a forced layout, for a stage already at
     its origin (375ms of five presses at 4x CPU). The scroll listeners keep
     the answer, so asking costs no layout read."""
-    app = _source("app.js")
-    start = app.index("const applyZoom = () => {")
-    block = app[start : app.index("const setZoom = (next, anchor = null) => {", start)]
-    assert "scrolledAway.has(scroller)" in block
+    #: The lightbox carve (L-world-class-914) moved this onto `lb` in lightbox-zoom.js and lightbox-doc.js.
+    app = _source("lightbox-zoom.js") + _source("lightbox-doc.js")
+    start = app.index("lb.applyZoom = () => {")
+    block = app[start : app.index("lb.setZoom = (next, anchor = null) => {", start)]
+    assert "lb.scrolledAway.has(scroller)" in block
     assert "scrollTarget().scrollTo(" not in block
-    assert "trackScrolledAway(stage);" in block
-    assert "trackScrolledAway(doc);" in app
+    assert "lb.trackScrolledAway(lb.stage);" in block
+    assert "lb.trackScrolledAway(lb.doc);" in app
     # A pan marks it at once, not a frame later at its scroll event.
     pan = app[app.index("const movePan = (e) => {") :]
     # The picture pans by translate (no scroller involved) and returns early;
     # the scroll-based pan below it, for PDF pages, still marks its scroller.
-    assert "scrolledAway.add(scroller);" in pan[: pan.index("\n  };")]
+    assert "lb.scrolledAway.add(scroller);" in pan[: pan.index("\n  };")]
 
 
 # --- 424h and 424i: autogrow on a tab switch and while typing ------------------
