@@ -1953,6 +1953,10 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
 
         routes_models.prewarm_installed()
         _warm_routes(_app)
+        if not os.environ.get("PYTEST_CURRENT_TEST"):
+            from tessellate.api import routes_websearch
+
+            routes_websearch.prewarm_status()
         afterunlock.defer("maintenance", lambda: jobs.enqueue("maintenance", _startup_maintenance, name="startup maintenance"))
         yield
         # Never raises: `stop_all` swallows per-job failures itself, and a

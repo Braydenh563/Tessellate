@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-11-30 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-01 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9334, frontend ids 2899, CSS sections 532, backend routes 786, backend modules 12532, test files 3402, tests 25589, plan headings 697, app scripts 35, boot scripts 44, script files 449.
+Counts: frontend functions 9334, frontend ids 2899, CSS sections 532, backend routes 786, backend modules 12534, test files 3402, tests 25589, plan headings 697, app scripts 35, boot scripts 44, script files 449.
 
 ## Frontend functions (9334)
 
@@ -15733,17 +15733,17 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/warm` | POST | `warm` | src/tessellate/api/routes_search.py:37 |
 | `/warm-filing` | POST | `warm_filing` | src/tessellate/api/routes_models.py:432 |
 | `/websearch` | GET | `web_search` | src/tessellate/api/routes_websearch.py:57 |
-| `/websearch/analyse` | POST | `web_analyse` | src/tessellate/api/routes_websearch.py:258 |
+| `/websearch/analyse` | POST | `web_analyse` | src/tessellate/api/routes_websearch.py:271 |
 | `/websearch/detect-searxng` | POST | `detect_searxng` | src/tessellate/api/routes_websearch.py:105 |
 | `/websearch/providers` | GET | `web_search_providers` | src/tessellate/api/routes_websearch.py:40 |
-| `/websearch/read` | GET | `web_read` | src/tessellate/api/routes_websearch.py:313 |
-| `/websearch/searxng/reinstall` | POST | `searxng_reinstall` | src/tessellate/api/routes_websearch.py:198 |
-| `/websearch/searxng/start` | POST | `searxng_start` | src/tessellate/api/routes_websearch.py:165 |
-| `/websearch/searxng/status` | GET | `searxng_status` | src/tessellate/api/routes_websearch.py:138 |
-| `/websearch/searxng/stop` | POST | `searxng_stop` | src/tessellate/api/routes_websearch.py:229 |
-| `/websearch/stored` | DELETE | `web_stored_clear` | src/tessellate/api/routes_websearch.py:305 |
-| `/websearch/stored/ages` | POST | `web_stored_ages` | src/tessellate/api/routes_websearch.py:280 |
-| `/websearch/stored/refetch` | POST | `web_stored_refetch` | src/tessellate/api/routes_websearch.py:288 |
+| `/websearch/read` | GET | `web_read` | src/tessellate/api/routes_websearch.py:326 |
+| `/websearch/searxng/reinstall` | POST | `searxng_reinstall` | src/tessellate/api/routes_websearch.py:211 |
+| `/websearch/searxng/start` | POST | `searxng_start` | src/tessellate/api/routes_websearch.py:178 |
+| `/websearch/searxng/status` | GET | `searxng_status` | src/tessellate/api/routes_websearch.py:164 |
+| `/websearch/searxng/stop` | POST | `searxng_stop` | src/tessellate/api/routes_websearch.py:242 |
+| `/websearch/stored` | DELETE | `web_stored_clear` | src/tessellate/api/routes_websearch.py:318 |
+| `/websearch/stored/ages` | POST | `web_stored_ages` | src/tessellate/api/routes_websearch.py:293 |
+| `/websearch/stored/refetch` | POST | `web_stored_refetch` | src/tessellate/api/routes_websearch.py:301 |
 | `/when` | POST | `read_when` | src/tessellate/api/routes_reminders.py:588 |
 | `/whiteboard/boards/{board_id}/paste` | POST | `paste_board_items` | src/tessellate/api/routes_board_library.py:1327 |
 | `/whiteboard/boards/{board_id}/place` | POST | `place_library_item` | src/tessellate/api/routes_board_library.py:1210 |
@@ -15883,7 +15883,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12532)
+## Backend modules (12534)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26748,27 +26748,29 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `clip_page` | src/tessellate/api/routes_webclip.py:147 |
 | `fetch_topic_image` | src/tessellate/api/routes_webclip.py:90 |
 
-### src/tessellate/api/routes_websearch.py (17)
+### src/tessellate/api/routes_websearch.py (19)
 
 | Name | File:line |
 |---|---|
-| `AnalyseBody` | src/tessellate/api/routes_websearch.py:254 |
-| `_Block` | src/tessellate/api/routes_websearch.py:248 |
-| `_StoredAges` | src/tessellate/api/routes_websearch.py:272 |
-| `_StoredRefetch` | src/tessellate/api/routes_websearch.py:276 |
+| `AnalyseBody` | src/tessellate/api/routes_websearch.py:267 |
+| `_Block` | src/tessellate/api/routes_websearch.py:261 |
+| `_StoredAges` | src/tessellate/api/routes_websearch.py:285 |
+| `_StoredRefetch` | src/tessellate/api/routes_websearch.py:289 |
 | `_require_web_search` | src/tessellate/api/routes_websearch.py:27 |
+| `_status_probe_for` | src/tessellate/api/routes_websearch.py:138 |
 | `detect_searxng` | src/tessellate/api/routes_websearch.py:106 |
-| `searxng_reinstall` | src/tessellate/api/routes_websearch.py:199 |
-| `searxng_start` | src/tessellate/api/routes_websearch.py:166 |
-| `searxng_status` | src/tessellate/api/routes_websearch.py:139 |
-| `searxng_stop` | src/tessellate/api/routes_websearch.py:230 |
-| `web_analyse` | src/tessellate/api/routes_websearch.py:259 |
-| `web_read` | src/tessellate/api/routes_websearch.py:314 |
+| `prewarm_status` | src/tessellate/api/routes_websearch.py:154 |
+| `searxng_reinstall` | src/tessellate/api/routes_websearch.py:212 |
+| `searxng_start` | src/tessellate/api/routes_websearch.py:179 |
+| `searxng_status` | src/tessellate/api/routes_websearch.py:165 |
+| `searxng_stop` | src/tessellate/api/routes_websearch.py:243 |
+| `web_analyse` | src/tessellate/api/routes_websearch.py:272 |
+| `web_read` | src/tessellate/api/routes_websearch.py:327 |
 | `web_search` | src/tessellate/api/routes_websearch.py:58 |
 | `web_search_providers` | src/tessellate/api/routes_websearch.py:41 |
-| `web_stored_ages` | src/tessellate/api/routes_websearch.py:281 |
-| `web_stored_clear` | src/tessellate/api/routes_websearch.py:306 |
-| `web_stored_refetch` | src/tessellate/api/routes_websearch.py:289 |
+| `web_stored_ages` | src/tessellate/api/routes_websearch.py:294 |
+| `web_stored_clear` | src/tessellate/api/routes_websearch.py:319 |
+| `web_stored_refetch` | src/tessellate/api/routes_websearch.py:302 |
 
 ### src/tessellate/api/run_sandbox.py (13)
 
