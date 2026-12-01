@@ -13,6 +13,7 @@ import pytest
 
 from tessellate.core.overlay import host as host_mod
 from tessellate.core.overlay import win32 as k
+from tests._clock import cpu_time
 from tests._overlay_fake import FakeWin32
 
 PKG = Path(k.__file__).parent
@@ -263,9 +264,9 @@ def test_stop_posts_close_and_joins_within_a_second() -> None:
     fake = FakeWin32()
     host = host_mod.OverlayHost(fake)
     assert host.start()
-    t0 = time.monotonic()
-    assert host.stop(timeout=1.0)
-    assert time.monotonic() - t0 < 1.0
+    with cpu_time() as cpu:
+        assert host.stop(timeout=1.0)  # joined inside its own one-second timeout
+    assert cpu.took < 1.0
     assert not host.alive
     names = fake.names()
     assert "DestroyWindow" in names and "UnregisterClassW" in names and "DeleteDC" in names

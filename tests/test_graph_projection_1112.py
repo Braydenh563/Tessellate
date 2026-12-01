@@ -70,13 +70,13 @@ def test_the_projection_of_a_large_notebook_is_quick():
     """Review 5883476033 (3): float32 and the d x d covariance, not an SVD of
     the whole matrix. 5,000 notes of 384 floats, the cap and the default
     model's width; it took 0.03 s here, so 3 s is room for a loaded runner."""
-    import time
+    from tests._clock import cpu_time
 
     rng = np.random.default_rng(3)
     vectors = {i: row for i, row in enumerate(rng.normal(size=(proj.MAX_PROJECTED, 384)).astype("float32"))}
-    started = time.perf_counter()
-    pts = proj.project(vectors)
-    took = time.perf_counter() - started
+    with cpu_time() as cpu:
+        pts = proj.project(vectors)
+    took = cpu.took
     assert len(pts) == proj.MAX_PROJECTED
     assert took < 3.0, took
 

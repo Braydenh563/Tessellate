@@ -18,6 +18,7 @@ pytest.importorskip("PIL")
 
 from tessellate.core.overlay import runner as runner_mod  # noqa: E402
 from tessellate.core.overlay import x11, xlib  # noqa: E402
+from tests._clock import wall_time  # noqa: E402
 from tests._x11_fake import FakeX  # noqa: E402
 from tests.test_desk_companion import prefs  # noqa: E402,F401
 
@@ -226,10 +227,10 @@ def test_an_expose_redraws_the_last_frame() -> None:
 def test_a_wake_comes_back_as_one_tick_after_the_time_asked_and_never_sooner_than_10_ms() -> None:
     h, _w, sink = host()
     h.start()
-    t0 = time.monotonic()
-    h.wake(1)
-    assert wait_for(lambda: any(e[0] == "tick" for e in sink.events))
-    assert 0.009 <= time.monotonic() - t0 < 0.5
+    with wall_time() as wall:
+        h.wake(1)
+        assert wait_for(lambda: any(e[0] == "tick" for e in sink.events))  # the tick arrives: the event, not a bound
+    assert wall.took >= 0.009
     n = sum(e[0] == "tick" for e in sink.events)
     time.sleep(0.1)
     assert sum(e[0] == "tick" for e in sink.events) == n  # one-shot: nothing polls

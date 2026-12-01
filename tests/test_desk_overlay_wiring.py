@@ -402,16 +402,20 @@ def test_an_unanswered_read_keeps_the_last_motion_answer(over):
 
 def test_hiding_the_panel_never_waits_on_its_page(over):
     import threading
-    import time
 
     release = threading.Event()
     over.window = FakeWindow()
-    over.window.evaluate_js = lambda script: release.wait(5)
+    over.window.evaluate_js = lambda script: release.wait(30)
     over.panel_shown = True
-    t0 = time.monotonic()
-    over._hide_panel_window()  # noqa: SLF001
-    assert time.monotonic() - t0 < 0.5 and over.panel_shown is False
+    # Event-held: the page call is stuck on `release` (30 s); a hide that
+    # waited on it would not return while the gate is held.
+    hide = threading.Thread(target=over._hide_panel_window, daemon=True)  # noqa: SLF001
+    hide.start()
+    hide.join(10)
+    stuck = hide.is_alive()
     release.set()
+    hide.join(10)
+    assert not stuck and over.panel_shown is False
 
 
 def test_the_menu_height_is_capped_and_walk_is_not_offered_when_locked():
