@@ -371,6 +371,9 @@ async function sweepSurface(page, where, scope, out, restore) {
     const name = `${where} :: ${op.kind} "${op.label}"${op.host ? ' in #' + op.host : ''}`;
     if (clicked !== true) { out.push(`${name}: could not click (${clicked})`); continue; }
     await page.waitForTimeout(350);
+    //: A date or time field's first press loads its lazy panel (date-field.js) and presses again, so on a cold
+    //: server the picker opens after the fixed wait: wait for it, up to a load's time (L-general-86).
+    await page.waitForFunction((n) => { const el = document.querySelector(`[data-mm-op="${n}"]`); return !el || el.getAttribute('aria-haspopup') !== 'dialog' || el.getAttribute('aria-expanded') === 'true'; }, op.n, { timeout: 2500 }).catch(() => {});
     await page.mouse.move(2, 2);
     let m = await page.evaluate(measure, op.n);
     if (m.none) {
