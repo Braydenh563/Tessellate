@@ -613,14 +613,16 @@ def help_listing() -> dict:
     return {"groups": groups}
 
 
-def badges_for(topics: list[dict]) -> list[dict]:
+def badges_for(topics: list[dict], tab: str | None = None, question: str = "") -> list[dict]:
     """The quick-access chips for a set of matched topics, de-duplicated by
     label and capped: same cap as `MAX_TOPICS`, since each matched topic
-    contributes at most one badge."""
+    contributes at most one badge. Asked how from a tab with its own way
+    (`ways_for`), the lead topic's chip is that tab's (`tab_badges`)."""
     seen: set[str] = set()
     out: list[dict] = []
-    for topic in topics:
-        badge = topic["badge"]
+    own = TOPIC_META[topics[0]["id"]].get("tab_badges", {}).get(tab or "") if ways_for(question, topics, tab) else None
+    for n, topic in enumerate(topics):
+        badge = own if own and n == 0 else topic["badge"]
         if badge["label"] not in seen:
             out.append(badge)
             seen.add(badge["label"])
@@ -776,6 +778,8 @@ def _prompt_for(
         )
     if topics:
         reference = "\n".join(f"- {topic_title(topic)}: {topic['body']}" for topic in topics)
+        if ways := ways_for(question, topics, tab):
+            reference += "\nEvery way, this tab's first; lead with the first:\n" + "\n".join(ways)
         messages.append(
             {"role": "system", "content": f"Reference notes for this question:\n{reference}"}
         )
@@ -946,6 +950,23 @@ _WHERE_ASKED = re.compile(r"^\s*(?:where(?:'s| is| are| do| can| would)?|which (
 #: own text, a tap away, has it.
 SECOND_SENTENCE_WORDS = 35
 _HOW_ASKED = re.compile(r"^\s*(?:how (?:do|can|should|would) (?:i|you|we)|how to|can i|is there a way)\b", re.I)
+
+#: "How do I link two notes", "ways to connect notes": a how-to about making the
+#: topic's act, which a topic with `ways` answers with all of them, one line each.
+_WAYS_ASKED = re.compile(
+    r"^\W*(?:how (?:do|can|could|should|would) (?:i|you|we)|how to|can i|is there a way to|(?:what are the |other )?ways to)\s+(?:\w+\s+){0,2}?(?:link|connect)\b(?!.*\b(?:type|kind|reason)s?\b)",
+    re.I,
+)
+
+
+def ways_for(question: str, topics: list[dict], tab: str | None) -> list[str]:
+    """The lead topic's `ways` for a how-to about its act, the asking tab's
+    own first; empty for any other question or topic."""
+    ways = TOPIC_META.get(topics[0]["id"], {}).get("ways", ()) if topics else ()
+    if not ways or not _WAYS_ASKED.match(question or ""):
+        return []
+    return [line for _id, own, line in sorted(ways, key=lambda way: way[1] != tab)]
+
 _COUNTS = ("no", "one", "two", "three", "four", "five", "six")
 
 
@@ -1035,11 +1056,13 @@ def _lead_topic_first(question: str, topics: list[dict]) -> list[dict]:
     return [lead, *(t for t in topics if t is not lead)] if lead else topics
 
 
-def composed_answer(question: str, topics: list[dict], led: guide_lead.Led | None = None) -> str:
+def composed_answer(question: str, topics: list[dict], led: guide_lead.Led | None = None, tab: str | None = None) -> str:
     """The Guide's answer composed for `question` from the best topic; `led`
     is a lead the G5 rules chose (`guide_lead.lead_for`)."""
     led = led or guide_lead.Led(_lead_topic_first(question, topics))
     topics, first = led.topics, led.topics[0]
+    if ways := ways_for(question, topics, tab):
+        return "\n\n".join([ways[0], "**Other ways:**\n" + "\n".join(f"- {way}" for way in ways[1:])])
     meta = TOPIC_META.get(first["id"], {})
     path = str(meta.get("path") or "").rstrip(".")
     steps = tuple(meta.get("steps") or ()) if led.steps else ()
@@ -1159,8 +1182,8 @@ def offline_answer(
     #: (INBOX 430's layout), which the client offers as "From the help".
     topics = led.topics if led else topics
     return with_asks({
-        "content": f"{said}{composed_answer(question, topics, led)}",
-        "badges": badges_for(topics),
+        "content": f"{said}{composed_answer(question, topics, led, tab)}",
+        "badges": badges_for(topics, tab, question),
         "sources": source_names(topics),
         "system": system_answer(topics, said),
     })
@@ -1253,7 +1276,7 @@ def answer_stream(
     yield {
         "type": "done",
         **with_asks({"content": content}),
-        "badges": badges_for(topics),
+        "badges": badges_for(topics, tab, question),
         "sources": source_names(topics),
         "system": system_answer(topics),
     }
@@ -1296,7 +1319,7 @@ def answer(
     content = reply["content"].strip()
     return {
         **with_asks({"content": content}),
-        "badges": badges_for(topics),
+        "badges": badges_for(topics, tab, question),
         "sources": source_names(topics),
         "system": system_answer(topics),
     }
