@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- The settings sweep puts away a toast that took a switch press and presses once more, so a slow runner no longer fails "Hide the No model connected notices" (deepflows SHARD=7)
 - Graph Trace: the route is framed clear of every open panel (also on Swap and route switches); the start and end carry rings; a second click or a chip x unpicks an end; "Generate story from path" writes a cited walk in path order without the model and without notes outside the path.
 - Graph minimap: folds to one remembered button, and every fit (Fit, Trace, Reshuffle) keeps the notes clear of the box that is showing; a fit repaints it so its viewport rectangle matches the view.
 - Private space reminder tests run on the suite's fixed clock: their due time, 2026-12-01 09:00, passed on the real clock and the route refused it (5 posts in 4 tests).
@@ -205,6 +206,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Docs: ARCHITECTURE.md no longer says documents have no revisions, that the packaged app has no stdio MCP, that the .msi ships, or that assets cannot be cached immutable (each checked against the code); RELEASING.md names the pyproject version test, fastembed as the optional engine, and ROADMAP's milestone table as the 1.0 criteria (L-general-22, L-general-24).
 - Docs: SECURITY.md has a Known gaps list, and CONTRIBUTING.md a 30-day dependency-age floor that dependabot.yml now enforces with a cooldown (L-general-7).
 ## [Unreleased]
+- The settings sweep puts away a toast that took a switch press and presses once more, so a slow runner no longer fails "Hide the No model connected notices" (deepflows SHARD=7)
 - Documents: the editor no longer throws "setDocView is not defined" on a warm-up that loads the library bundle a file at a time; documents-view.js waits for the whole bundle instead of fetching documents.js alone.
 - Chat dock: the Thinking fold chevron holds its place when the fold opens (the open panel is a ring and the summary keeps its padding, 0 px against 1 and 2.4); the model picker re-places and caps itself to the window each time a group opens or a search narrows it, so Hugging Face plus Ollama lists scroll under a fixed search at 600, 768 and 1080 px high.
 - Ask, thread chips on a phone: wrapped chips keep a finger's row gap, so each reaches a 44px tap area (45px measured at 360 wide, from 35px for the worst) (L-chat-277).

@@ -805,9 +805,21 @@ async function settingsBody(env, toggled) {
       }
       //: Read back by its id (by its words without one): `i` moves when a press redraws a list above it
       //: (Models' gated controls), and the switch then at that index is another (deepflows SHARD=7, 390 dark).
-      const now = sw.id
+      const readBack = async () => (sw.id
         ? { on: await env.js((id) => document.getElementById(id)?.checked, sw.id) }
-        : findSw(await switchesHere(env), sw);
+        : findSw(await switchesHere(env), sw));
+      let now = await readBack();
+      //: A press that changed nothing while a toast is up landed on the toast: the earlier press's toast
+      //: is raised after its save's answer is read, which on a loaded runner is after `settleSaves` looked
+      //: (deepflows SHARD=7, 390 dark, "Hide the No model connected notices" after "Keep Atlas on this
+      //: machine"). Put it away and press once more; a switch that is really dead still fails below.
+      if (now && now.on === sw.on && await env.page.locator('.toast').count()) {
+        await clearToasts(env);
+        await env.wait(150);
+        await clickSwitch(env, sw);
+        await settleSaves(env);
+        now = await readBack();
+      }
       if (!now || now.on === sw.on) throw new Error(`pressing "${sw.label}" in ${section} did not change it (was ${sw.on}, now ${now && now.on}; pressed so far here: ${JSON.stringify(toggled.filter((t) => t.section === section).map((t) => t.label.slice(0, 25)))})`);
       toggled.push({ section, i: sw.i, id: sw.id, label: sw.label, nth: sw.nth, was: sw.on });
       //: A switch that saves to the server says so in a toast once the save lands, after the read-back above.
