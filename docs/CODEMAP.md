@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9278, frontend ids 2882, CSS sections 549, backend routes 743, backend modules 11775, test files 3331, tests 25013, plan headings 699, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9278, frontend ids 2882, CSS sections 549, backend routes 743, backend modules 11775, test files 3331, tests 25014, plan headings 699, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9278)
 
@@ -2347,7 +2347,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `characterFor` | frontend/js/avatars.js:1269 |
 | `characterRendererFor` | frontend/js/avatars.js:1252 |
 | `drawCharacter` | frontend/js/avatars.js:1745 |
-| `dropAnimations` | frontend/js/avatars.js:11151 |
+| `dropAnimations` | frontend/js/avatars.js:11155 |
 | `isAtlasSeed` | frontend/js/avatars.js:1263 |
 | `nameCharacterFigure` | frontend/js/avatars.js:3995 |
 | `nameCharacterHeld` | frontend/js/avatars.js:2631 |
@@ -2372,7 +2372,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyBlend` | frontend/js/avatars.js:10311 |
 | `nameMarkBuddyBody` | frontend/js/avatars.js:3956 |
 | `nameMarkBuddyBoredom` | frontend/js/avatars.js:10438 |
-| `nameMarkBuddyBuild` | frontend/js/avatars.js:11240 |
+| `nameMarkBuddyBuild` | frontend/js/avatars.js:11244 |
 | `nameMarkBuddyBurst` | frontend/js/avatars.js:7647 |
 | `nameMarkBuddyCalmAllows` | frontend/js/avatars.js:10268 |
 | `nameMarkBuddyCanvasAt` | frontend/js/avatars.js:6502 |
@@ -2407,7 +2407,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyEase` | frontend/js/avatars.js:10409 |
 | `nameMarkBuddyEdges` | frontend/js/avatars.js:4719 |
 | `nameMarkBuddyEmote` | frontend/js/avatars.js:3438 |
-| `nameMarkBuddyEmoteBox` | frontend/js/avatars.js:11205 |
+| `nameMarkBuddyEmoteBox` | frontend/js/avatars.js:11209 |
 | `nameMarkBuddyEnter` | frontend/js/avatars.js:8494 |
 | `nameMarkBuddyErrand` | frontend/js/avatars.js:10738 |
 | `nameMarkBuddyExpress` | frontend/js/avatars.js:9616 |
@@ -2424,11 +2424,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyGlue` | frontend/js/avatars.js:5668 |
 | `nameMarkBuddyGlueBand` | frontend/js/avatars.js:5717 |
 | `nameMarkBuddyGo` | frontend/js/avatars.js:6943 |
-| `nameMarkBuddyGone` | frontend/js/avatars.js:11159 |
+| `nameMarkBuddyGone` | frontend/js/avatars.js:11163 |
 | `nameMarkBuddyHalt` | frontend/js/avatars.js:9210 |
 | `nameMarkBuddyHasAtlas` | frontend/js/avatars.js:9159 |
 | `nameMarkBuddyHeadAt` | frontend/js/avatars.js:10583 |
-| `nameMarkBuddyHint` | frontend/js/avatars.js:11912 |
+| `nameMarkBuddyHint` | frontend/js/avatars.js:11916 |
 | `nameMarkBuddyHits` | frontend/js/avatars.js:4497 |
 | `nameMarkBuddyHold` | frontend/js/avatars.js:9704 |
 | `nameMarkBuddyHover` | frontend/js/avatars.js:7322 |
@@ -2467,7 +2467,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyNoteOpen` | frontend/js/avatars.js:9907 |
 | `nameMarkBuddyNoteOpened` | frontend/js/avatars.js:9899 |
 | `nameMarkBuddyNotice` | frontend/js/avatars.js:10614 |
-| `nameMarkBuddyNudge` | frontend/js/avatars.js:11789 |
+| `nameMarkBuddyNudge` | frontend/js/avatars.js:11793 |
 | `nameMarkBuddyObstacles` | frontend/js/avatars.js:4064 |
 | `nameMarkBuddyOnBoard` | frontend/js/avatars.js:6518 |
 | `nameMarkBuddyOrigin` | frontend/js/avatars.js:4451 |
@@ -2503,8 +2503,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyRideBox` | frontend/js/avatars.js:5463 |
 | `nameMarkBuddyRideClip` | frontend/js/avatars.js:5450 |
 | `nameMarkBuddyRideFrames` | frontend/js/avatars.js:5436 |
-| `nameMarkBuddyRoom` | frontend/js/avatars.js:11010 |
-| `nameMarkBuddyRoomSoon` | frontend/js/avatars.js:11000 |
+| `nameMarkBuddyRoom` | frontend/js/avatars.js:11014 |
+| `nameMarkBuddyRoomSoon` | frontend/js/avatars.js:11004 |
 | `nameMarkBuddyRoute` | frontend/js/avatars.js:6824 |
 | `nameMarkBuddyRubbed` | frontend/js/avatars.js:7405 |
 | `nameMarkBuddyScaleSaved` | frontend/js/avatars.js:4392 |
@@ -2526,7 +2526,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyShapeAt1` | frontend/js/avatars.js:4465 |
 | `nameMarkBuddyShown` | frontend/js/avatars.js:4032 |
 | `nameMarkBuddyShowy` | frontend/js/avatars.js:8698 |
-| `nameMarkBuddyShy` | frontend/js/avatars.js:11039 |
+| `nameMarkBuddyShy` | frontend/js/avatars.js:11043 |
 | `nameMarkBuddySizeSelect` | frontend/js/avatars.js:4430 |
 | `nameMarkBuddySound` | frontend/js/avatars.js:10874 |
 | `nameMarkBuddySpellFactor` | frontend/js/avatars.js:3342 |
@@ -2607,7 +2607,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nmLuma` | frontend/js/avatars.js:1738 |
 | `nmMix` | frontend/js/avatars.js:1725 |
 | `nmbArmKeys` | frontend/js/avatars.js:6868 |
-| `nmbSwallowMenuClick` | frontend/js/avatars.js:11233 |
+| `nmbSwallowMenuClick` | frontend/js/avatars.js:11237 |
 | `nmbTick` | frontend/js/avatars.js:7868 |
 | `nmbTickArm` | frontend/js/avatars.js:7847 |
 | `ownNameMarkStyle` | frontend/js/avatars.js:355 |
@@ -2615,7 +2615,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `queueNameMarkBuddyCheck` | frontend/js/avatars.js:8015 |
 | `registerCharacter` | frontend/js/avatars.js:1246 |
 | `setOwnNameMarkStyle` | frontend/js/avatars.js:322 |
-| `syncNameMarkBuddy` | frontend/js/avatars.js:11800 |
+| `syncNameMarkBuddy` | frontend/js/avatars.js:11804 |
 | `watchNameMark` | frontend/js/avatars.js:1133 |
 
 ### frontend/js/batch-space.js (8)
@@ -30774,7 +30774,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25013)
+## Tests (25014)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -31281,7 +31281,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_edges_kept_1696.py | 2 |
 | tests/test_companion_events_feed.py | 27 |
 | tests/test_companion_fall_split_1463.py | 3 |
-| tests/test_companion_far_201.py | 4 |
+| tests/test_companion_far_201.py | 5 |
 | tests/test_companion_hangwalk_1698.py | 2 |
 | tests/test_companion_i21_1112.py | 5 |
 | tests/test_companion_idle_1107.py | 3 |

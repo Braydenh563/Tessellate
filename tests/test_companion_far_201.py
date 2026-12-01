@@ -123,3 +123,13 @@ def test_the_css_takes_every_part_out_of_hit_testing_the_grip_included() -> None
     # not match) must both lose to it: each is an id, an attribute or two and a class.
     assert ".nmb-size-grip" in sel and ".nm-buddy-face::after" in sel
     assert sel.count(":is([data-pose])") >= 2, "outranks the pose rules without !important"
+
+
+def test_a_walking_or_poofing_companion_is_never_far() -> None:
+    # nmb.x and nmb.y are where it is going: a mouse on the drawn figure mid-walk read as far from the destination and the
+    # right-click reached the page behind it (companionmenu.js: right-click mid-walk, mid-poof).
+    far = _block(AV, "nameMarkBuddyPointer.farPx = ", "//: End of the far hit test.")
+    moving = _block(far, "nameMarkBuddyPointer.moving = ", "\n")
+    assert "nmb.anim" in moving and "nmb.hopAnim" in moving and "nmb.glideAnim" in moving
+    assert '"running"' in moving and '"paused"' in moving
+    assert "nameMarkBuddyPointer.moving()" in _block(far, "nameMarkBuddyPointer.away = ", "};")
