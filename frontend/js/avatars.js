@@ -6466,7 +6466,7 @@
     nameMarkBuddyBoardMoves.timer = setTimeout(() => {
       buddy?.removeAttribute("data-board-moving");
       buddy?.querySelector(".name-mark:not(.atl-face)")?.classList.remove("nm-board-held");
-      window.atlasTailCalm?.rest.stir();
+      window.atlasTailCalm?.rest.soon();
     }, 250);
   }
   //: From the board's zoom (whiteboard.js, `wbZoomFrameWork`).

@@ -200,10 +200,9 @@ let wbZoom = d3
   .filter(wbZoomFilter)
   .on("zoom", handleWbZoom)
   .on("start.companion", (e) => wbCompanionHeld(e.sourceEvent, "zoom"))
-  //: The companion holds still from the press, not the first frame (avatars.js, `nameMarkBuddyBoardMoves`).
-  .on("start.companionstill", () => {
-    if (charactersLoaded) nameMarkBuddyBoardMoves();
-  })
+  //: The companion holds still from the press, not the first frame (avatars.js, `nameMarkBuddyBoardMoves`). No semicolon in the
+  //: chain: tests/test_wb_instances.py reads it to the first one, to check an embed's copy carries every listener.
+  .on("start.companionstill", () => { if (charactersLoaded) nameMarkBuddyBoardMoves() })
   .on("end.shield", wbEndPanShield);
 //: Whether the view is where the last "Fit to screen" put it (INBOX 792):
 //: the destination, and until when the fit's own animation is running.

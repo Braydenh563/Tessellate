@@ -89,7 +89,9 @@ def test_the_drawn_loops_ask_whether_it_rests() -> None:
 def test_input_wakes_in_the_next_frame_and_typing_in_a_field_is_not_input() -> None:
     wake = _block(LIFE, 'for (const type of typeof document.addEventListener', "//: On the function, not the shared scope")
     # Intent unchanged, text moved (L184): the delayed wake calls the shared `stir` (input or the desk window leaving its rest).
-    assert "setTimeout(atlasTailCalm.rest.stir, 0)" in wake, "the wake is not the input handler's cost"
+    # Intent unchanged, text moved (mapperf zoom): the wake is a timer (`rest.soon`), now a short one, so an input
+    # that starts a board gesture (a hover then a wheel) holds the loops once instead of playing and pausing them.
+    assert "atlasTailCalm.rest.soon()" in wake and "setTimeout(" not in wake, "the wake is not the input handler's cost"
     assert 'type === "keydown" && event.key !== "Enter"' in wake and "input, textarea, select, [contenteditable]" in wake
 
 
@@ -233,3 +235,24 @@ process.stdout.write(JSON.stringify({ board: run(true), rest: run(false) }));
         "board": {"held": ["paused", "paused", "running"], "after": ["running", "running", "running"]},
         "rest": {"held": ["paused", "running", "running"], "after": ["running", "running", "running"]},
     }
+
+
+def test_a_wake_waits_a_moment_and_does_not_play_what_a_board_gesture_holds() -> None:
+    """The pointer arriving just before a wheel woke the rest: about 103 loops played, then paused by the zoom's start,
+    each a restyle of the figure in the zoom's first step (mapperf, 500 topics: 41 to 60ms with Atlas, 22 to 25
+    without). `soon` waits `wakeMs` and skips the wake while the board moves (its start already ran `stir`).
+    """
+    soon = _block(LIFE, "atlasTailCalm.rest.soon = ", "\n//: ")
+    assert "clearTimeout(r.soonTimer)" in soon and "atlasTailCalm.rest.wakeMs" in soon
+    assert re.search(r'hasAttribute\?\.\("data-board-moving"\)\) atlasTailCalm\.rest\.stir\(\)', soon), soon
+    assert 0 < int(re.search(r"wakeMs: (\d+)", LIFE).group(1)) <= 300, "a wake slower than 300ms reads as a lag"
+
+
+def test_a_board_gesture_is_not_input_to_the_rest() -> None:
+    """Counted as input, a pan's own pointer moves ended it awake: its end played the 103 held loops, and the zoom's
+    first step paused them again (mapperf, 500 topics, Atlas: zoom step 0 at 39 to 145ms, 22 to 28 without).
+    """
+    wake = _block(LIFE, 'for (const type of typeof document.addEventListener', "//: On the function, not the shared scope")
+    skip = wake.find('hasAttribute?.("data-board-moving")) return;')
+    assert skip != -1, "input under a board gesture still counts as the companion's input"
+    assert skip < wake.find("r.at = performance.now()"), "the skip must come before the rest's clock moves"

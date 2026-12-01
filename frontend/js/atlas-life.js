@@ -636,7 +636,7 @@
   //: second, 20 to 27 restyles a second at rest, the dress morph alone 35 path writes a second). The CSS loops (sway,
   //: breath, glow) stay on the compositor; what stops is the script that rewrites SVG paths. `rest.at` is the last
   //: pointer, key, wheel or touch; the first input after a rest calls every waker, so a stopped loop starts within a frame.
-  atlasTailCalm.rest = { at: performance.now(), wake: new Set(), after: 2000 };
+  atlasTailCalm.rest = { at: performance.now(), wake: new Set(), after: 2000, wakeMs: 300 };
   //: **Whether the rest may hold now** (the owner, 2026-11-10, decision 55: a setting, the full animation on mains power only): Settings, Appearance,
   //: "Motion at rest" (`avatar-buddy-rest`): "still" (the default, L-general-47: alive at rest was +340 to +563 ms/s of main thread, resting
   //: +24) always rests, "mains" (opt-in) rests on battery, "always" never rests. Read once a second; a machine that cannot say (`getBattery`)
@@ -704,16 +704,30 @@
     document.addEventListener(type, (event) => {
       if (type === "keydown" && event.key !== "Enter" && event.target?.closest?.("input, textarea, select, [contenteditable]")) return;
       const r = atlasTailCalm.rest;
+      //: A board's own pan or zoom is not input to the companion either (`resting`): counted, it ended every gesture by
+      //: playing the 103 loops, and the next gesture's first step paused them again (mapperf zoom step 0, 39 to 145ms).
+      if (globalThis.document?.querySelector?.("#nm-buddy")?.hasAttribute?.("data-board-moving")) return;
       const was = performance.now() - r.at > r.after;
       r.at = performance.now();
-      // In the next frame, not in the input: playing the held loops and the pacer's first beat are the input's own cost otherwise (lag log: input 320ms).
-      if (was) setTimeout(atlasTailCalm.rest.stir, 0);
+      // After the input, not in it: playing the held loops and the pacer's first beat are the input's own cost otherwise (lag log: input 320ms).
+      if (was) atlasTailCalm.rest.soon();
     }, { passive: true, capture: true });
   }
   //: Every waker, now: input, or the desk window leaving its rest (desk-companion.js `show`).
   atlasTailCalm.rest.stir = () => [...atlasTailCalm.rest.wake].forEach((fn) => fn());
   //: On the function, not the shared scope (test_global_scope_ratchet): only it reads them.
   atlasTailCalm.states = new Set(["idle", "sit", "lie", "think", "sad", "hang", "coil", "ripple_calm", "pool", "heavy"]);
+  //: **A wake waits `wakeMs`, and none plays what a board gesture holds.** The pointer arriving on a board just before
+  //: its wheel woke the rest: about 103 loops played, then the zoom's start paused them, each a restyle of the figure
+  //: in the zoom's first step (mapperf, 500 topics: 41 to 60ms with Atlas, 22 to 25 without). The gesture's start
+  //: runs `stir` itself; its end comes here, so a gesture that follows within the wait finds the loops still held.
+  atlasTailCalm.rest.soon = () => {
+    const r = atlasTailCalm.rest;
+    clearTimeout(r.soonTimer);
+    r.soonTimer = setTimeout(() => {
+      if (!globalThis.document?.querySelector?.("#nm-buddy")?.hasAttribute?.("data-board-moving")) atlasTailCalm.rest.stir();
+    }, atlasTailCalm.rest.wakeMs);
+  };
   //: **At rest the tail goes to the compositor** (Brief 34 continues, step 2;
   //: decision 7, under 1ms a minute beyond the face): fifteen path draws a
   //: second were about 770 layouts and 2s of script a minute at rest in the

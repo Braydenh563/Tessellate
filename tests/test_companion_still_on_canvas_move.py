@@ -34,7 +34,8 @@ def test_a_canvas_frame_marks_the_companion_for_the_gesture():
 
 def test_the_carried_rule_holds_the_face_still_for_a_canvas_gesture_too():
     css = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
-    rule = re.search(r"#nm-buddy#nm-buddy\.nm-buddy-dragging \.name-mark \*,\s*#nm-buddy#nm-buddy \.name-mark\.nm-board-held \* \{\s*animation-play-state: paused;", css)
+    #: One selector for the carry and the gesture (the universal bucket's cap): the same elements, specificity 2,2,0.
+    rule = re.search(r"#nm-buddy#nm-buddy :is\(\.nm-buddy-dragging \.name-mark, \.name-mark\.nm-board-held\) \* \{\s*animation-play-state: paused;", css)
     #: Two ids: the motion rules (`:is(... #nm-buddy .nm-live .name-mark) .nm-body`) outrank it; measured
     #: in the page, `animationPlayState` read "running" under the rule without it.
     assert rule, "the face's pause rule does not cover a canvas gesture"
@@ -55,10 +56,11 @@ def test_the_gesture_marker_on_the_companion_keys_no_style_rule():
 
 def test_the_gesture_holds_and_frees_atlas_loops_through_its_rest():
     body = _fn(frontend_text("avatars.js"), "function nameMarkBuddyBoardMoves(")
-    #: Once at the start (the mark going on) and once at the end (in the timer, after the mark comes off).
-    assert body.count("atlasTailCalm?.rest.stir()") == 2
+    #: Once at the start (the mark going on), at once; at the end (in the timer, after the mark comes off) through the
+    #: rest's short wait (`soon`), so a gesture that follows within it holds the loops without playing them between.
+    assert body.count("atlasTailCalm?.rest.stir()") == 1 and body.count("atlasTailCalm?.rest.soon()") == 1
     assert body.index("atlasTailCalm?.rest.stir()") > body.index('setAttribute("data-board-moving", "")')
-    end = re.search(r'setTimeout\(\(\) => \{[^}]*removeAttribute\("data-board-moving"\);[^}]*atlasTailCalm\?\.rest\.stir\(\)', body)
+    end = re.search(r'setTimeout\(\(\) => \{[^}]*removeAttribute\("data-board-moving"\);[^}]*atlasTailCalm\?\.rest\.soon\(\)', body)
     assert end, "the end of the gesture does not free the held loops"
 
 
@@ -107,3 +109,16 @@ def test_the_pointer_over_a_moving_board_is_not_followed():
     #: those eased transitions repainted the figure through the gesture (mapperf zoom steps 58 to 66ms, 15 to 34 off).
     notice = _head(frontend_text("avatars.js"), "function nameMarkBuddyNotice(", 4)
     assert re.search(r'if \(!buddy \|\| [^\n]*buddy\.hasAttribute\("data-board-moving"\)\) return;', notice), notice
+
+
+def test_atlas_arms_hold_under_a_board_gesture_even_when_they_turn_fast():
+    """The rig draws every frame while a shoulder turns fast (L-general-89); under a board gesture it holds instead.
+
+    With that change merged, mapperf's first 500-topic zoom step read 44 to 60ms with Atlas (22 to 25 without):
+    the rig redrew the body through the gesture. The hold is checked before the fast-shoulder path, so a fast
+    arm cannot draw over it, and a walk still draws (its legs carry it across the board).
+    """
+    body = _fn(frontend_text("atlas-motion.js"), "function atlasRigFrame(")
+    hold = re.search(r'if \(live && buddy && buddy\.hasAttribute\?\.\("data-board-moving"\) && !buddy\.classList\.contains\("nmb-walking"\)\) \{\s*atlasRigFrame\.again\(rig\);\s*return;', body)
+    assert hold, "the rig does not hold under a board gesture"
+    assert hold.start() < body.index("!rig.fast"), "the fast-shoulder path runs before the board hold"

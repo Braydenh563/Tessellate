@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9258, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11748, test files 3208, tests 24618, plan headings 695, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9258, frontend ids 2874, CSS sections 528, backend routes 743, backend modules 11748, test files 3208, tests 24621, plan headings 695, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9258)
 
@@ -2120,24 +2120,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `atlasBreathFrame` | frontend/js/atlas-life.js:935 |
+| `atlasBreathFrame` | frontend/js/atlas-life.js:949 |
 | `atlasFrameBudget` | frontend/js/atlas-life.js:494 |
-| `atlasPropLoops` | frontend/js/atlas-life.js:847 |
-| `atlasPropsFrame` | frontend/js/atlas-life.js:875 |
-| `atlasRigLower` | frontend/js/atlas-life.js:1504 |
-| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1479 |
+| `atlasPropLoops` | frontend/js/atlas-life.js:861 |
+| `atlasPropsFrame` | frontend/js/atlas-life.js:889 |
+| `atlasRigLower` | frontend/js/atlas-life.js:1518 |
+| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1493 |
 | `atlasRingLoops` | frontend/js/atlas-life.js:21 |
 | `atlasTailAttach` | frontend/js/atlas-life.js:383 |
 | `atlasTailBend` | frontend/js/atlas-life.js:134 |
 | `atlasTailCalm` | frontend/js/atlas-life.js:632 |
-| `atlasTailDraw` | frontend/js/atlas-life.js:773 |
+| `atlasTailDraw` | frontend/js/atlas-life.js:787 |
 | `atlasTailFollow` | frontend/js/atlas-life.js:145 |
 | `atlasTailFrame` | frontend/js/atlas-life.js:520 |
 | `atlasTailKit` | frontend/js/atlas-life.js:256 |
 | `atlasTailPick` | frontend/js/atlas-life.js:457 |
-| `atlasTailRest` | frontend/js/atlas-life.js:732 |
+| `atlasTailRest` | frontend/js/atlas-life.js:746 |
 | `atlasTailShape` | frontend/js/atlas-life.js:223 |
-| `atlasTailUnrest` | frontend/js/atlas-life.js:751 |
+| `atlasTailUnrest` | frontend/js/atlas-life.js:765 |
 
 ### frontend/js/atlas-micro.js (8)
 
@@ -11237,63 +11237,63 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addBoardToNote` | frontend/js/whiteboard.js:4304 |
-| `dragging` | frontend/js/whiteboard.js:3719 |
-| `handleWbZoom` | frontend/js/whiteboard.js:605 |
-| `highlighterBlend` | frontend/js/whiteboard.js:4324 |
-| `initWhiteboard` | frontend/js/whiteboard.js:1989 |
-| `openWhiteboardBoard` | frontend/js/whiteboard.js:3982 |
-| `pickNotesDialog` | frontend/js/whiteboard.js:4216 |
-| `renderWbGestureHints` | frontend/js/whiteboard.js:4085 |
-| `renderWhiteboard` | frontend/js/whiteboard.js:3534 |
-| `renderWhiteboardNow` | frontend/js/whiteboard.js:2624 |
-| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:4141 |
-| `wbAlignTol` | frontend/js/whiteboard.js:1041 |
-| `wbApplyZoomTransform` | frontend/js/whiteboard.js:451 |
-| `wbBoardToScreen` | frontend/js/whiteboard.js:532 |
-| `wbCancelBoardTimers` | frontend/js/whiteboard.js:3961 |
-| `wbCanvasOrigin` | frontend/js/whiteboard.js:514 |
-| `wbCanvasOriginRect` | frontend/js/whiteboard.js:482 |
-| `wbCardMoreNeeded` | frontend/js/whiteboard.js:368 |
-| `wbClearCanvasRectCache` | frontend/js/whiteboard.js:477 |
-| `wbClearGuideBoxCache` | frontend/js/whiteboard.js:1176 |
-| `wbClearSelectionOverlays` | frontend/js/whiteboard.js:259 |
-| `wbClientToBoard` | frontend/js/whiteboard.js:537 |
+| `addBoardToNote` | frontend/js/whiteboard.js:4303 |
+| `dragging` | frontend/js/whiteboard.js:3718 |
+| `handleWbZoom` | frontend/js/whiteboard.js:604 |
+| `highlighterBlend` | frontend/js/whiteboard.js:4323 |
+| `initWhiteboard` | frontend/js/whiteboard.js:1988 |
+| `openWhiteboardBoard` | frontend/js/whiteboard.js:3981 |
+| `pickNotesDialog` | frontend/js/whiteboard.js:4215 |
+| `renderWbGestureHints` | frontend/js/whiteboard.js:4084 |
+| `renderWhiteboard` | frontend/js/whiteboard.js:3533 |
+| `renderWhiteboardNow` | frontend/js/whiteboard.js:2623 |
+| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:4140 |
+| `wbAlignTol` | frontend/js/whiteboard.js:1040 |
+| `wbApplyZoomTransform` | frontend/js/whiteboard.js:450 |
+| `wbBoardToScreen` | frontend/js/whiteboard.js:531 |
+| `wbCancelBoardTimers` | frontend/js/whiteboard.js:3960 |
+| `wbCanvasOrigin` | frontend/js/whiteboard.js:513 |
+| `wbCanvasOriginRect` | frontend/js/whiteboard.js:481 |
+| `wbCardMoreNeeded` | frontend/js/whiteboard.js:367 |
+| `wbClearCanvasRectCache` | frontend/js/whiteboard.js:476 |
+| `wbClearGuideBoxCache` | frontend/js/whiteboard.js:1175 |
+| `wbClearSelectionOverlays` | frontend/js/whiteboard.js:258 |
+| `wbClientToBoard` | frontend/js/whiteboard.js:536 |
 | `wbCompanionHeld` | frontend/js/whiteboard.js:113 |
-| `wbCullNow` | frontend/js/whiteboard.js:767 |
-| `wbEndPanShield` | frontend/js/whiteboard.js:573 |
-| `wbFlushZoomFrame` | frontend/js/whiteboard.js:700 |
-| `wbGridType` | frontend/js/whiteboard.js:1007 |
-| `wbGuideBoxes` | frontend/js/whiteboard.js:1078 |
-| `wbInvZoomRules` | frontend/js/whiteboard.js:1000 |
+| `wbCullNow` | frontend/js/whiteboard.js:766 |
+| `wbEndPanShield` | frontend/js/whiteboard.js:572 |
+| `wbFlushZoomFrame` | frontend/js/whiteboard.js:699 |
+| `wbGridType` | frontend/js/whiteboard.js:1006 |
+| `wbGuideBoxes` | frontend/js/whiteboard.js:1077 |
+| `wbInvZoomRules` | frontend/js/whiteboard.js:999 |
 | `wbIsBareCanvas` | frontend/js/whiteboard.js:189 |
-| `wbLeaveFullscreen` | frontend/js/whiteboard.js:3946 |
-| `wbMarkMoving` | frontend/js/whiteboard.js:596 |
-| `wbMultiKey` | frontend/js/whiteboard.js:1461 |
-| `wbPublishInvZoom` | frontend/js/whiteboard.js:975 |
-| `wbRefreshHighlighterBlend` | frontend/js/whiteboard.js:1286 |
-| `wbRefreshRaster` | frontend/js/whiteboard.js:966 |
-| `wbRememberBoardView` | frontend/js/whiteboard.js:1563 |
-| `wbRotatedBounds` | frontend/js/whiteboard.js:1049 |
-| `wbRoundedPathD` | frontend/js/whiteboard.js:1339 |
-| `wbSaveExpandedNodes` | frontend/js/whiteboard.js:315 |
-| `wbScheduleCardClampSync` | frontend/js/whiteboard.js:378 |
-| `wbScheduleCull` | frontend/js/whiteboard.js:739 |
-| `wbScreenToBoard` | frontend/js/whiteboard.js:505 |
-| `wbShapeAt` | frontend/js/whiteboard.js:1201 |
-| `wbShapePoly` | frontend/js/whiteboard.js:1202 |
-| `wbShowBoardsLanding` | frontend/js/whiteboard.js:3909 |
-| `wbShowCanvasView` | frontend/js/whiteboard.js:3896 |
-| `wbShowZoomLevel` | frontend/js/whiteboard.js:673 |
-| `wbSnap` | frontend/js/whiteboard.js:1024 |
-| `wbSnapOn` | frontend/js/whiteboard.js:1011 |
-| `wbStartPanShield` | frontend/js/whiteboard.js:566 |
-| `wbSyncCardClamps` | frontend/js/whiteboard.js:345 |
-| `wbSyncGridToTransform` | frontend/js/whiteboard.js:879 |
+| `wbLeaveFullscreen` | frontend/js/whiteboard.js:3945 |
+| `wbMarkMoving` | frontend/js/whiteboard.js:595 |
+| `wbMultiKey` | frontend/js/whiteboard.js:1460 |
+| `wbPublishInvZoom` | frontend/js/whiteboard.js:974 |
+| `wbRefreshHighlighterBlend` | frontend/js/whiteboard.js:1285 |
+| `wbRefreshRaster` | frontend/js/whiteboard.js:965 |
+| `wbRememberBoardView` | frontend/js/whiteboard.js:1562 |
+| `wbRotatedBounds` | frontend/js/whiteboard.js:1048 |
+| `wbRoundedPathD` | frontend/js/whiteboard.js:1338 |
+| `wbSaveExpandedNodes` | frontend/js/whiteboard.js:314 |
+| `wbScheduleCardClampSync` | frontend/js/whiteboard.js:377 |
+| `wbScheduleCull` | frontend/js/whiteboard.js:738 |
+| `wbScreenToBoard` | frontend/js/whiteboard.js:504 |
+| `wbShapeAt` | frontend/js/whiteboard.js:1200 |
+| `wbShapePoly` | frontend/js/whiteboard.js:1201 |
+| `wbShowBoardsLanding` | frontend/js/whiteboard.js:3908 |
+| `wbShowCanvasView` | frontend/js/whiteboard.js:3895 |
+| `wbShowZoomLevel` | frontend/js/whiteboard.js:672 |
+| `wbSnap` | frontend/js/whiteboard.js:1023 |
+| `wbSnapOn` | frontend/js/whiteboard.js:1010 |
+| `wbStartPanShield` | frontend/js/whiteboard.js:565 |
+| `wbSyncCardClamps` | frontend/js/whiteboard.js:344 |
+| `wbSyncGridToTransform` | frontend/js/whiteboard.js:878 |
 | `wbTrackpadPan` | frontend/js/whiteboard.js:89 |
 | `wbZoomFilter` | frontend/js/whiteboard.js:126 |
-| `wbZoomFrameWork` | frontend/js/whiteboard.js:618 |
-| `wbZoomSettle` | frontend/js/whiteboard.js:759 |
+| `wbZoomFrameWork` | frontend/js/whiteboard.js:617 |
+| `wbZoomSettle` | frontend/js/whiteboard.js:758 |
 
 ### frontend/js/writing-desk.js (15)
 
@@ -30683,7 +30683,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (24618)
+## Tests (24621)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -31201,14 +31201,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_release_warm_1111.py | 3 |
 | tests/test_companion_remarks_743.py | 3 |
 | tests/test_companion_rest_bars_1111.py | 4 |
-| tests/test_companion_rest_w14.py | 11 |
+| tests/test_companion_rest_w14.py | 13 |
 | tests/test_companion_ride_late_scroller.py | 2 |
 | tests/test_companion_scan_1716.py | 11 |
 | tests/test_companion_screen_1107.py | 4 |
 | tests/test_companion_shaken_1107.py | 12 |
 | tests/test_companion_stacking.py | 4 |
 | tests/test_companion_state_1463.py | 7 |
-| tests/test_companion_still_on_canvas_move.py | 8 |
+| tests/test_companion_still_on_canvas_move.py | 9 |
 | tests/test_companion_taskbar_1107.py | 7 |
 | tests/test_companion_throw.py | 9 |
 | tests/test_companion_throw_fates.py | 17 |
