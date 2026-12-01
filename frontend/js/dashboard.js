@@ -1452,7 +1452,7 @@ function dashMoreItems(entries) {
   if (last) {
     // Cut at a word with an ellipsis: a bare slice ended on "responds to the
     // blu", which reads as a typo rather than as more text.
-    const preview = clipText(notePreviewText(last.content || ""), 36) || "your last note";
+    const preview = clipText(notePreviewText(last.content || "").replace(/\s+/g, " ").trim(), 30) || "your last note";
     items.push({
       label: `ph:arrow-u-up-left Continue: ${preview}`,
       title: "Opens the note you opened or edited most recently",
