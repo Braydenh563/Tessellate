@@ -364,14 +364,6 @@
 .menu-item > .menu-item-words > .ph-lead {
   margin-inline-end: 0;
 }
-/* A row is not squeezed when its menu is capped (L-general-85): the shell is a
-   column flex, and a plain row's `min-height` floor let it shrink to 32px
-   while a submenu row, wrapped in `.menu-group`, kept its 34.5px, so one menu
-   drew two row heights. A capped menu scrolls instead. */
-.action-menu > .menu-item,
-.action-menu > .menu-group > .menu-item {
-  flex-shrink: 0;
-}
 .menu-item .ph-text {
   min-width: 0;
   overflow: hidden;
@@ -1880,8 +1872,9 @@ summary > .ph-lead,
 .doc-dock-menu-list .doc-dock-menu-check,
 [data-doc-dock-submenu] .doc-dock-menu-check {
   justify-content: space-between;
-  /* No height of its own: the menu row's rule gives it, and the phone's
-     raises it to the touch target (L-general-84: Vim keys was 34.5 at 390). */
+  /* The touch floor too: a switch row is a label, which `button`'s floor does not reach, so at 390 it stood 34.5 beside the
+     buttons' 44 (menus.js, Vim keys and Suggest changes; L-general-84). */
+  min-height: max(var(--control-h-lg), var(--target-min));
   /* The flyout sizes itself to its widest row, and a row that does not fill
      it is a row whose switch stops short of the edge the others reach. */
   width: 100%;
@@ -8446,18 +8439,14 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
     /* Round 6: the feminine skirt's slow drift and the nebula's, wherever
        the layered figure is drawn (the companion and the large view); the
        companion's walk, carry and kick out-rank the skirt's with their own
-       rules (they name #nm-buddy). An act's own loop on every layer
-       (`--atl-lean`, `--atl-sx`, `--atl-sy`, atlas-lazy.css) out-ranks it
-       too: under the drift the lower body held the act's still lean while
-       the torso swung through it, and slid 2.6 units at the join
-       (L-world-class-873, his tail chase). */
-    &.atl-layer-lower:not(#nm-buddy[class*="nmb-act-"] *) { animation: atl-skirt-idle 5.6s ease-in-out infinite alternate; }
+       rules (they name #nm-buddy). */
+    &.atl-layer-lower { animation: atl-skirt-idle 5.6s ease-in-out infinite alternate; }
     &:is(.atl-layer-neb, .atl-layer-neb-front) { animation: atl-neb-drift 13s ease-in-out infinite alternate; }
     /* INBOX 577: the stream's drift starts at its middle (the rest pose),
        the near half a beat behind the far one. */
     &:is(.atl-layer-neb, .atl-layer-neb-front) { animation-delay: -6.5s; }
     &.atl-layer-neb-front { animation-delay: -5.4s; }
-    &.atl-layer-lower:not(#nm-buddy[class*="nmb-act-"] *) { animation-delay: -2.8s; }
+    &.atl-layer-lower { animation-delay: -2.8s; }
     &[data-atlas-mood="happy"].atl-layer-tail, &[data-atlas-mood="delighted"].atl-layer-tail, &[data-atlas-mood="love"].atl-layer-tail, &[data-atlas-mood="laughing"].atl-layer-tail { animation: atl-wag 0.8s ease-in-out infinite alternate; }
     &.atl-layer :is(.atl-rig, .atl-blink.nm-blinks, .atl-blink.nm-blinks .atl-lid, .atl-blink.nm-blinks > :is(.atl-lashes,.atl-liner:not(.atl-liner-low)), .atl-sway, .atl-mane, .atl-tail-swish, .atl-ring-drift, .atl-ring-glint, .atl-aura, .atl-core-glow, .atl-mood, .atl-float) { animation: none; }
     &[data-atlas-mood="love"].atl-layer-fx-1 { animation: atl-rise 2.6s ease-out infinite; }
@@ -10806,11 +10795,9 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 /* The Settings nav scrolls on its own and its last section button stood on
    the bottom edge (2px of padding for a 4px ring). */
 .modal-nav {
-  padding-block: var(--ring-room) var(--space-2);
+  padding-block: var(--ring-room);
   scroll-padding-block: var(--ring-room);
 }
-/* The scroll end rounds down to a whole pixel, so a bottom padding equal to the ring left it 0.3 to 0.6px short at
-   1280, 1536 and 960 (measured, About focused at scrollTop max); one step more than the ring clears it (L-world-class-879). */
 /* The Settings pane's controls start at its left edge (a link, the field
    under Memory, the profile mark, the help search). */
 .modal-content {
