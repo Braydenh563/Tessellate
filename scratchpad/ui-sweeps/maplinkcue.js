@@ -34,7 +34,7 @@ function ok(label, good, detail) {
     const b = await wbMapCreateNode({ parentId: root.id, text: "Branch B" });
     await wbMapTidy({ quiet: true });
     const loose = await wbMapCreateNode({ text: "Loose idea" });
-    loose.x = a.x + 420;
+    loose.x = a.x + 300; // the tidied map is wider now: +420 left the topic off a 1440 screen
     loose.y = a.y + 40;
     loose.data = { ...loose.data, pinned: true };
     await wbSaveObject(loose);

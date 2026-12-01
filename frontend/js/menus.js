@@ -1402,6 +1402,30 @@
   //: group then opens as a level of its own in the same menu, with a back row.
   const SUBMENU_STACK = "(max-width: 819.98px), (hover: none)";
 
+  //: Where a group's flyout sits: right of its trigger, flipped left when it would leave the window, clamped on both axes.
+  buildMenuGroupButton.place = (trigger, submenu) => {
+    const margin = 8;
+    const anchor = trigger.getBoundingClientRect();
+    submenu.style.marginLeft = "0";
+    submenu.style.left = "0px";
+    submenu.style.top = "0px";
+    const box = submenu.getBoundingClientRect();
+    let left = anchor.right + 8;
+    let onLeft = false;
+    if (left + box.width > window.innerWidth - margin) {
+      left = anchor.left - 8 - box.width;
+      onLeft = true;
+    }
+    left = Math.max(margin, left);
+    let top = anchor.top;
+    if (top + box.height > window.innerHeight - margin) {
+      top = Math.max(margin, window.innerHeight - margin - box.height);
+    }
+    submenu.style.left = `${Math.round(left)}px`;
+    submenu.style.top = `${Math.round(top)}px`;
+    submenu.classList.toggle("submenu-left", onLeft);
+  };
+
   // A grouped trigger ("Atlas ›") that opens a side flyout of its own items,
   // to cut a 15-item flat list down to something scannable. Hover (150 ms), a
   // click, Right arrow or Enter opens it; Left arrow or Escape closes it back to
@@ -1411,6 +1435,7 @@
     let openedByHoverAt = 0;
     const groupWrap = document.createElement("div");
     groupWrap.className = "menu-group";
+    groupWrap.setAttribute("role", "none");
 
     const trigger = document.createElement("button");
     trigger.setAttribute("role", "menuitem");
@@ -1440,28 +1465,7 @@
     //: A flyout (not a nested level) is reparented to `<body>` while open, like
     //: `escapeMenuIfClipped`, and clamped on both axes from the trigger's rect;
     //: `restoreEscapedMenu` puts it back.
-    const placeSubmenu = () => {
-      const margin = 8;
-      const anchor = trigger.getBoundingClientRect();
-      submenu.style.marginLeft = "0";
-      submenu.style.left = "0px";
-      submenu.style.top = "0px";
-      const box = submenu.getBoundingClientRect();
-      let left = anchor.right + 8;
-      let onLeft = false;
-      if (left + box.width > window.innerWidth - margin) {
-        left = anchor.left - 8 - box.width;
-        onLeft = true;
-      }
-      left = Math.max(margin, left);
-      let top = anchor.top;
-      if (top + box.height > window.innerHeight - margin) {
-        top = Math.max(margin, window.innerHeight - margin - box.height);
-      }
-      submenu.style.left = `${Math.round(left)}px`;
-      submenu.style.top = `${Math.round(top)}px`;
-      submenu.classList.toggle("submenu-left", onLeft);
-    };
+    const placeSubmenu = () => buildMenuGroupButton.place(trigger, submenu);
 
     const stacked = () => window.matchMedia(SUBMENU_STACK).matches;
     //: A nested level: the menu shows only this group, under a back row built

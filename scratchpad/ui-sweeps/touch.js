@@ -22,7 +22,7 @@
 //
 // Prints one line per surface and a non-zero exit if anything fails, so it can
 // gate a commit. No screenshots.
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('./lib.js').playwright;
 const PW = 'testpassword123';
 const BASE = process.env.BASE || 'http://127.0.0.1:8781';
 const WIDTH = Number(process.env.WIDTH || 390);
@@ -145,6 +145,9 @@ async function main() {
   //: The offer arrives on a status poll, so give it a moment, then close what is on screen.
   await page.waitForSelector('.semantic-install-toast', { timeout: 4000 }).catch(() => {});
   await page.evaluate(() => { document.querySelectorAll('.semantic-install-toast .toast-close, .semantic-install-toast button:last-child').forEach((b) => b.click()); });
+  //: Answering it raises a second toast ("Semantic choice made: off", Undo) over the Dashboard row; it is the answer's echo, not something under test, so it is cleared too.
+  await page.waitForTimeout(500);
+  await page.evaluate(() => document.querySelectorAll('.toast').forEach((t) => t.remove()));
   for (const dlg of await page.$$('.confirm-overlay:not(.hidden)')) {
     console.log(`note: a confirm dialog was open after unlock and was closed: ${(await dlg.innerText()).replace(/\s+/g, ' ').slice(0, 120)}`);
     await page.keyboard.press('Escape');

@@ -340,7 +340,9 @@ function selectionBarSync() {
   //: *selected* on purpose, so without this the two bars stack on top of each
   //: other the moment an answer lands, and the one underneath is the one with
   //: Keep and Undo on it.
-  if (inlineAiState.phase !== "idle") return selectionBarHide();
+  //: `selectionchange` can fire while the page is still loading, before
+  //: editor-inline-ai.js has run; there is no inline bar to defer to yet.
+  if (typeof inlineAiState === "object" && inlineAiState.phase !== "idle") return selectionBarHide();
   //: **A caret in a plain box asks nothing of the adapters.** `selectionchange`
   //: fires when a composer takes focus, and resolving the surface fetched the
   //: whole Library bundle there (`editorSurfaceFor`) just to find that nothing

@@ -1215,6 +1215,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_graph_projection", "router", LOCKED, "/graph"),
     Row("routes_help", "router", LOCKED, "/help"),
     Row("routes_reminders", "router", LOCKED, "/reminders"),
+    Row("routes_reminder_brief", "router", LOCKED, "/reminders"),
     # A notification's Done and Snooze, pressed by the service worker with a
     # token scoped to one reminder and those two actions (core/reminder_token.py)
     # instead of a session: the one route here outside the gate, and why is in
@@ -1601,6 +1602,10 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
 
         routes_models.prewarm_installed()
         _warm_routes(_app)
+        if not os.environ.get("PYTEST_CURRENT_TEST"):
+            from tessellate.api import routes_websearch
+
+            routes_websearch.prewarm_status()
         afterunlock.defer("maintenance", lambda: jobs.enqueue("maintenance", _startup_maintenance, name="startup maintenance"))
         yield
         # Never raises: `stop_all` swallows per-job failures itself, and a

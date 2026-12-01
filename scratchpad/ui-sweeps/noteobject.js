@@ -59,9 +59,10 @@ const PHONE = process.env.PHONE === '1';
   // each one is filled by a request for the boards index, and on a loaded
   // machine that took longer than three seconds, which read as cards stuck on
   // "loading" (a sweep measuring the load, not the app).
+  // A board with a stored thumbnail draws it as an <img> (mapRaster), else an svg.
   await page.waitForFunction((id) => {
     const cards = [...document.querySelectorAll(`#entry-list li[data-id="${id}"] .board-embed`)];
-    return cards.length > 0 && cards.every((c) => c.querySelector('svg') || c.classList.contains('board-embed-gone'));
+    return cards.length > 0 && cards.every((c) => c.querySelector('svg, img.board-minimap') || c.classList.contains('board-embed-gone'));
   }, ids.note, { timeout: 20000 }).catch(() => {});
 
   const card = await page.evaluate((id) => {
@@ -73,7 +74,7 @@ const PHONE = process.env.PHONE === '1';
         text: el.textContent.trim().slice(0, 80),
         h: Math.round(r.height),
         w: Math.round(r.width),
-        svg: !!el.querySelector('svg'),
+        svg: !!el.querySelector('svg, img.board-minimap'),
         gone: el.classList.contains('board-embed-gone'),
         ref: el.dataset.boardRef || '',
       };
@@ -128,7 +129,9 @@ const PHONE = process.env.PHONE === '1';
       // Visible ones only: the page carries a dozen `.modal-overlay`
       // elements in its markup, all `.hidden` until something opens them.
       dialog: [...document.querySelectorAll('.modal-overlay')].some((o) => o.offsetParent),
-      toast: (document.querySelector('#toast, .toast')?.textContent || '').trim().slice(0, 80),
+      // Every card in the stack: one at rest shows, the rest sit behind it or
+      // fold into the "+N more" card, which is not a message (INBOX 1300 C33).
+      toast: [...document.querySelectorAll('#toast, .toast:not(.toast-more)')].map((t) => t.textContent.trim()).join(' | ').slice(0, 200),
     }));
     console.log('deadLink', JSON.stringify(deadLink));
     await page.keyboard.press('Escape');
@@ -201,6 +204,10 @@ const PHONE = process.env.PHONE === '1';
   await page.waitForTimeout(2500);
   await page.click('button[aria-controls="wb-board-menu"]').catch(() => {});
   await page.waitForTimeout(600);
+  // "Share and save" is a submenu now (INBOX 1627): open the group row that
+  // holds the row before measuring it.
+  await page.evaluate(() => document.getElementById('wb-add-to-note')?.closest('.submenu')?.parentElement?.firstElementChild?.click());
+  await page.waitForTimeout(600);
   const boardSide = await page.evaluate(() => {
     const el = document.getElementById('wb-add-to-note');
     if (!el) return null;
@@ -269,7 +276,7 @@ const PHONE = process.env.PHONE === '1';
       const el = document.querySelector('#doc-preview .board-embed');
       if (!el) return null;
       const r = el.getBoundingClientRect();
-      return { h: Math.round(r.height), svg: !!el.querySelector('svg'), gone: el.classList.contains('board-embed-gone') };
+      return { h: Math.round(r.height), svg: !!el.querySelector('svg, img.board-minimap'), gone: el.classList.contains('board-embed-gone') };
     });
     console.log('inDocument', JSON.stringify(drawn));
     if (!drawn) findingsDoc.push('the board object did not render in a document');
@@ -290,7 +297,7 @@ const PHONE = process.env.PHONE === '1';
     const room = body.getBoundingClientRect();
     const e = embed && embed.getBoundingClientRect();
     return {
-      embed: e && { w: Math.round(e.width), h: Math.round(e.height), svg: !!embed.querySelector('svg'), fits: e.left >= room.left - 1 && e.right <= room.right + 1 },
+      embed: e && { w: Math.round(e.width), h: Math.round(e.height), svg: !!embed.querySelector('svg, img.board-minimap'), fits: e.left >= room.left - 1 && e.right <= room.right + 1 },
       docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       bodyW: Math.round(room.width),
     };

@@ -747,8 +747,9 @@
   }
 
   function wbGrammarRepaint() {
+    const byId = new Map((wbState.objects || []).map((o) => [String(o.id), o])); //: not a `find` per node: 500 x 500 compares
     for (const el of wbInstances.queryAll(".wb-map-node")) {
-      const datum = (wbState.objects || []).find((o) => String(o.id) === el.dataset.id);
+      const datum = byId.get(el.dataset.id);
       if (datum) wbGrammarPaint(el, datum);
     }
   }

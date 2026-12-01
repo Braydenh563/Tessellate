@@ -333,5 +333,86 @@
   }
 
   //: The file's surface: what other files call (L286).
-  Object.assign(window, { wbWireMapEdgeHandle, wbMapStraightenEdge, wbMapEdgeEndPoints, wbMapPlaceEdgeEnds, wbWireMapEdgeEnd, wbMapAutoEdgeEnds, wbWireMapEdgeGestures, wbOpenMapLinkRadial, wbOpenMapCrossLinkRadial });
+  //: The elbow line's geometry (moved from whiteboard-map-edges.js to keep it under its cap; called at draw time only).
+  //: Where an elbow turns, which is the one thing a right-angled line has to
+  //: give a waypoint. Held between the two anchors on both axes: a turn outside
+  //: the span is a line that doubles back on itself, and the point it returns is
+  //: then guaranteed to sit on the elbow's own crossing leg, which is what lets
+  //: the handle be drawn on the line for this shape as well as the other two.
+  function wbMapEdgeElbowTurn(a, w) {
+    const hold = (value, p, q) => Math.max(Math.min(p, q), Math.min(Math.max(p, q), value));
+    return { x: hold(w.x, a.x1, a.x2), y: hold(w.y, a.y1, a.y2) };
+  }
+
+  //: An elbow as its corner points, every leg on an axis (K31). Unpinned, the
+  //: three legs it has always drawn. Pinned, each end leaves along its own
+  //: side: two sides across one another meet at one corner; two sides on
+  //: one axis cross at the turn, or, both facing the same way (right to
+  //: right), run out past the further end first so the line never cuts back
+  //: through a topic.
+  const WB_MAP_ELBOW_STUB = 20;
+
+  function wbMapElbowPoints(a, w) {
+    const p0 = { x: a.x1, y: a.y1 };
+    const p1 = { x: a.x2, y: a.y2 };
+    const turn = wbMapEdgeElbowTurn(a, w);
+    if (!a.pinned) {
+      return a.horizontal
+        ? [p0, { x: turn.x, y: a.y1 }, { x: turn.x, y: a.y2 }, p1]
+        : [p0, { x: a.x1, y: turn.y }, { x: a.x2, y: turn.y }, p1];
+    }
+    const [, , ux1, uy1] = WB_MAP_SIDES[a.s1];
+    const [, , ux2, uy2] = WB_MAP_SIDES[a.s2];
+    const h1 = ux1 !== 0;
+    const h2 = ux2 !== 0;
+    if (h1 !== h2) return h1 ? [p0, { x: a.x2, y: a.y1 }, p1] : [p0, { x: a.x1, y: a.y2 }, p1];
+    if (h1) {
+      let x = turn.x;
+      if (ux1 === ux2) x = ux1 > 0 ? Math.max(a.x1, a.x2) + WB_MAP_ELBOW_STUB : Math.min(a.x1, a.x2) - WB_MAP_ELBOW_STUB;
+      return [p0, { x, y: a.y1 }, { x, y: a.y2 }, p1];
+    }
+    let y = turn.y;
+    if (uy1 === uy2) y = uy1 > 0 ? Math.max(a.y1, a.y2) + WB_MAP_ELBOW_STUB : Math.min(a.y1, a.y2) - WB_MAP_ELBOW_STUB;
+    return [p0, { x: a.x1, y }, { x: a.x2, y }, p1];
+  }
+
+  //: The elbow's `d`: straight legs (`L`) with each corner rounded by a
+  //: quarter of a curve (`Q`, the corner as its control), the radius held to
+  //: half of the shorter leg so a short leg is never overshot.
+  const WB_MAP_ELBOW_RADIUS = 10;
+
+  function wbMapElbowD(points) {
+    const pts = points.filter((pt, i) => i === 0 || pt.x !== points[i - 1].x || pt.y !== points[i - 1].y);
+    let d = `M${pts[0].x} ${pts[0].y}`;
+    for (let i = 1; i < pts.length - 1; i += 1) {
+      const prev = pts[i - 1];
+      const at = pts[i];
+      const next = pts[i + 1];
+      const inLen = Math.hypot(at.x - prev.x, at.y - prev.y);
+      const outLen = Math.hypot(next.x - at.x, next.y - at.y);
+      const r = Math.min(WB_MAP_ELBOW_RADIUS, inLen / 2, outLen / 2);
+      if (!r) continue;
+      const ax = at.x - ((at.x - prev.x) / inLen) * r;
+      const ay = at.y - ((at.y - prev.y) / inLen) * r;
+      const bx = at.x + ((next.x - at.x) / outLen) * r;
+      const by = at.y + ((next.y - at.y) / outLen) * r;
+      d += ` L${ax} ${ay} Q${at.x} ${at.y} ${bx} ${by}`;
+    }
+    const end = pts[pts.length - 1];
+    return `${d} L${end.x} ${end.y}`;
+  }
+
+  //: Where the elbow's handle sits: on its crossing leg, at the turn.
+  function wbMapElbowHandle(a, w) {
+    const pts = wbMapElbowPoints(a, w);
+    if (pts.length === 3) return pts[1];
+    const turn = wbMapEdgeElbowTurn(a, w);
+    const sideways = a.pinned ? WB_MAP_SIDES[a.s1][2] !== 0 : a.horizontal;
+    return sideways
+      ? { x: pts[1].x, y: turn.y }
+      : { x: turn.x, y: pts[1].y };
+  }
+
+  const wbMapElbow = { pathD: wbMapElbowD, handleAt: wbMapElbowHandle, cornerPoints: wbMapElbowPoints };
+  Object.assign(window, { wbMapElbow, wbWireMapEdgeHandle, wbMapStraightenEdge, wbMapEdgeEndPoints, wbMapPlaceEdgeEnds, wbWireMapEdgeEnd, wbMapAutoEdgeEnds, wbWireMapEdgeGestures, wbOpenMapLinkRadial, wbOpenMapCrossLinkRadial });
 })();

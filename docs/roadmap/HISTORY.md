@@ -57081,6 +57081,20 @@ keystroke-to-margin update.
 
 ## Moved from the LEDGER
 - [x] **L-world-class-914** `world-class` partly, L: Files over 800 lines: make the size ratchet green at head, then none over 2,000. From L-world-class-905 and 911 (INBOX 1865). Evidence: 2026-11-29 (wc-rows-ai-3): 95 py and 94 js files over 800 lines; 18 py and 32 js over 2,000 (largest library.js 13,579, avatars.js 11,823, graph-canvas.js 8,013). tests/test_file_size_ratchet_l624.py is red at the base head: 19 capped files are over their cap (ask-compose.js +46, documents-prose-check.js +80, whiteboard-items.js +54, whiteboard-menus.js +51, whiteboard.js +56, commands.py +41, composer_tables.py +57, help_topics_more.py +68, extras.py +63 and ten smaller) and three files over the bar have no cap (composer_ask.py, chat_service.py, chat_turn.py). Caps now sit 2 percent over each length (slack 20,143 to 4,465 lines); no cap raised 2026-11-30 (wc-arch-rest): size ratchet green at head; 26 files brought under 2,000 by sibling carves (12 py: help_topics_more, overlay/engine, __main__, composer_digest(_lines), database, extras, routes_auth, routes_files, desk_companion, routes_graph, app; 14 js: library 13,583 to 1,891, dashboard, notes-list, editor, navigation, timeline, status, phone-shell, whiteboard-map, documents-code, graph, atlas, whiteboard, documents-prose), 64 new siblings each under 800, caps lowered. Still over 2,000 (21): avatars.js 11,827, graph-canvas.js 8,023 and whiteboard-format.js 3,628 (wrapped IIFEs: a carve needs new window exports, so private state must move into one exported namespace object first); lightbox-view.js 2,544 (one 2,384-line openLightbox function); tour.js 2,070 (one closure); graph-worker.js 4,688 (Worker, needs importScripts); not started: answer-kit.js 3,155, chat-turn.js 3,155, bg-art.js 2,893, meetings.js 2,832, whiteboard-library.js 2,623, sheets-selects.js 2,493, documents-cm.js 2,326, reply-kit.js 2,138, whiteboard-interchange.js 2,100; owned by PR 302 (wait for it): settings-controls.js, settings.js, settings-wiring.js, commands.py, help_topics_core.py, routes_settings.py. Built: 2026-12-01 (wc-arch-rest-2): size ratchet green and no app file over 2,000 lines (only vendored mermaid, mathlive and harper bundles are). Last carves: settings.js 3,667 to 1,997, settings-wiring.js 2,302 to 1,989, settings-controls.js 5,783 to 1,918, avatars.js 11,827 to 1,197, graph-canvas 1,333, whiteboard-format 1,898, lightbox-view 706, tour 1,531, graph-worker 1,844, answer-kit 1,740, chat-turn 1,666, bg-art 1,783, meetings 1,824, whiteboard-library 1,944, sheets-selects 1,873, documents-cm 1,622, reply-kit 1,296, whiteboard-interchange 1,463, commands.py 1,478, help_topics_core.py 1,406, routes_settings.py 1,694; caps lowered, none raised.
+- [x] **L-general-82** `general` open, M: Map look dialog and View menus outgrew their fit ceilings. From L-general-80 maptheme, mapviewmenu sweeps 2026-11-30. Evidence: maptheme: map look dialog is 438x1002 at a 900px viewport and scrolls in its card since the Edge bar and Arrowhead rows; mapviewmenu: map View menu 667px (28 rows of 36px, columns 492 and 652) and board View menu 467px, ceiling 450. Recommendation: balance the columns and group rows so both fit; never raise the ceiling Hub decided 2026-11-30: rebalance the columns, keep the 450 ceiling. Built: mapviewmenu 8/8 (map View 434px, board 371px, three grid columns) and maptheme 24/24 (dialog 662x598, two columns); hub decided to rebalance and keep the 450 ceiling
+- [x] **L-general-81** `general` open, M: Fishbone ribs cross cause boxes on a tall map (wbMapEdgePathD slant). From L-general-80 maplayouts sweep 2026-11-30. Evidence: maplayouts 39/40: 'fishbone ribs run behind no cause box' fails, 4 ribs cross another topic's box by a few px in a 200-topic fishbone about 5900px tall; wbMapEdgePathD slant = |dy|*0.5 collapses the spine run to 0 Built: maplayouts 40/40: a collapsed fishbone rib drops down a lane off the head (whiteboard-map-edges.js wbMapEdgePathD); tests/test_fishbone_rib_lane_l81.py
+- [x] **L-general-80** `general` open, L: Triage the 31 sweeps left out of the UI flows workflow. From L-general-20, gate.sh --sweeps 2026-11-30. Evidence: 31 sweeps failed one run on a loaded machine (two agents' browsers alongside), logs in .gate/sweep-NAME.log: fontmatrix touch wbgroupguides phonesidebar phonecapture graphphone wbphone libreadingfoot libreader docfallback dockeyboard wbtopbar spinners asktab mapperf slashicons uitrio noteobject maplayouts maptheme canvasconventions mapviewmenu companionperf companionsmooth companionmenu companionlife deskcpu perchall iconfloor companioninteract maplinkcue . Rerun each alone first; a pass alone joins SWEEPS in .github/workflows/ui-sweeps.yml, a fail is fixed at the cause or its sweep retired Built: Triaged 31: 20 pass alone and joined .github/workflows/ui-sweeps.yml; 8 app bugs fixed with tests (sweepsA, sweepsB merges); the rest are L-general-81 to 83
+- [x] **L-general-20** `general` open, M: Run the stable ui sweeps and deepflows.js in CI on every merge. From open-work sweep 2026-11-12, docs/ROADMAP.md:161. Evidence: deepflows.js is not called by scripts/gate.sh or by any workflow. The ui-sweeps run only through the local `gate.sh --sweeps`, never in CI. ARCHITECTURE.md:1799 also says "move the 20 stable sweeps in Built: UI flows workflow (.github/workflows/ui-sweeps.yml): deepflows on a seeded notebook plus the 39 sweeps that passed gate.sh --sweeps; the 31 others are L-general-80
+- [x] **L-general-61** `general` open, M: Find what lays out 10 times a second while the companion idles (tempo steps on SVG). From agent E, L707 probe. Evidence: avatars.js nameMarkBuddyTempo: Atlas idle on the dashboard at 4x, 1093x614: 12 to 16 layouts per 1.2 s with the companion on, 0 with it off (MODE probe, 3 runs) Built: found: not the pacer (all animations paused still left ~11 layouts/s) but the lower-body morph, atlasRigLower.morph step at tick 100 ms (atlas-life.js:1184): one task a tick writing path d for the wisp ribbons, glints and band clouds (80, 70, 40 writes per 2 s), so one layout a tick, 10/s. It runs because Motion at rest defaults to 'mains' (decision 55: full animation on mains); with 'still' rest.on holds and writes drop to 3 class changes per 2 s. Measured 2026-11-30, 1093x614, 4x CPU, /tmp/x/sw/idle61d.js. No change: the cost is the owner's chosen setting and already one layout per tick
+- [x] **L-general-25** `general` open, S: Confirm or replace the question_noise misspelling table's source. From open-work sweep 2026-11-12, docs/THIRD_PARTY.md:101. Evidence: The question_noise.py misspelling table may be CC BY-SA 4.0 from Wikipedia. Its provenance is unconfirmed, and nothing tracks confirming or replacing it. This is a licence risk under AGPL. Built: confirmed: 4,048 of 4,938 entries match Wikipedia's machine-readable misspellings list word for word; split into data/noise_misspellings_wikipedia.json under CC BY-SA 4.0 with attribution in THIRD_PARTY; INBOX 1865 records the decision; the 330 spelling and noise test files pass
+- [x] **L-general-74** `general` open, M: Sealed recording trim: stream the decrypt, no plaintext temp copy. From L685 review. Evidence: routes_recordings.py:244 trim_recording (L632's route, kept at the CD merge): sealed_files.readable decrypts the whole file into RAM and writes a plaintext copy to data_dir/tmp until the block ends; a kill mid-trim leaves it. Same helper has 10 call sites; check startup sweeps OPEN_PREFIX, then stream-decrypt. Built: trim reads a sealed take through sealed_files.open_reader (a seekable frame-at-a-time stream, one frame in memory); readable() and its data_dir/tmp plain copy are no longer on the trim path; tests/test_sealed_trim_stream_l_general_74.py (5, mkdtemp refused)
+- [x] **L-general-32** `general` open, S: Retire IDEAS.md into HISTORY, BACKLOG and LEDGER. From open-work sweep 2026-11-12, IDEAS.md:1. Evidence: The whole file is a parking lot of open ideas outside BACKLOG. Built entries should move to HISTORY and open ones to BACKLOG or LEDGER, so the file can be retired. Built: IDEAS.md retired: verbatim to HISTORY 'Moved from the plans, 2026-11-30 (IDEAS.md retired)'; its five open items to BACKLOG 'Placed from IDEAS.md, 2026-11-30'; the highlighter item was already fixed (alpha 0.4)
+- [x] **L-general-31** `general` open, L: Run or park the Fable whole-app review the owner named. From open-work sweep 2026-11-12, docs/roadmap/HANDOVER.md:20. Evidence: The owner asked for this next-session task, but it is not in any plan, LEDGER row or BACKLOG entry Built: parked in BACKLOG 'Parked from LEDGER, 2026-11-30': Fable starts only when the owner names it in the session that runs it (standing order 4)
+- [x] **L-general-30** `general` open, S: Retire the stale open sections of ROADMAP.md and repoint the README link. From open-work sweep 2026-11-12, docs/ROADMAP.md:212. Evidence: ROADMAP still has open-looking queues (lines 212, 268-280, 292 and 341), and README line 521 describes the file as 'What is open'. Those items are now in LEDGER or the plans, so the file presents open Built: ROADMAP's three old queues (Next PR first, How to proceed after PR 149, Next up) moved verbatim to HISTORY 'Moved from the plans, 2026-11-30' with a pointer; the plan table's column says 'Where it stood'; README line 557 no longer says 'What is open'
+- [x] **L-general-28** `general` open, S: Move the placed INBOX items to HISTORY and correct the stale 904 statuses. From open-work sweep 2026-11-12, docs/roadmap/INBOX.md:36. Evidence: Five items are still listed under Open items although each has a Placed id. INBOX is intake only, so they should be in HISTORY. The 904 text also still says 'not built' for B03, B11, B15, B18, B20, B2 Built: 1779 and 904 (both Placed) moved to HISTORY by inbox_resolve.py on 2026-11-30; the 904 B-rows no longer say 'not built' (grep: 0)
+- [x] **L-general-16** `general` partly, M: Session briefs W5 and W16 to W18 have no outcome record; W32 left E9, E10 and E12. From ledger-1112 X23. Evidence: no record of W5, W16 to W18 found at the migration; W32 left E9 (hardware), E10 BK6, BK10, BK12, K36, E12 owner Built: Records found 2026-11-30: W5 landed (HISTORY Now 2026-11-10c, line 56681), W17 done (Now 2026-11-11d, 56665), W18 in two Moved-from-the-plans blocks (s9-1110 and s9b-1110, lines 1988 and 1995), W16 ran inside the verify sweep (Now 2026-11-11a, 56669). W32 leftovers: BK6 built (core/update_verify.py) and BK12 measured and kept (HISTORY 57295), BK10 done (56665). E9 hardware and E12 owner as the row says; E10 and K36 have no text in any file in the repo (ledger-1112 is not here, the same finding as L253), so moot.
+- [x] **L-general-15** `general` partly, L: W34 L1 remainder: 265 true, 125 owner-call, 22 hardware-only and 153 unverifiable rows by spoke, each confirmed as a LEDGER row or built. From ledger-1112 X20. Evidence: the w34-*.md spoke lists were retired into LEDGER rows (OPEN.md and w34 sources); recheck that each of the 265 true rows has its row Built: Closed as moot by L253's taken recommendation (2026-11-14): w34-L1-1111.md and OPEN.md are not in the repo or its reachable history (shallow clone), so the 265 true rows cannot be matched one by one. Counted 2026-11-30: 1,101 distinct OPEN.md lines are cited across LEDGER (95 open rows), BACKLOG (81) and HISTORY (636), more than the 565 W34 rows; 38 rows cite a w34-*-1111.md spoke list. Restoring w34-L1-1111.md is the only remaining step and is not tracked work.
+- [x] **L-general-11** `general` open, M: Build a meeting-prep brief: a reminder naming a person or topic pulls the last related notes into a card at fire time. From ANALYSIS.md:1217. Evidence: grep meeting.prep in src and frontend/js returns nothing Built: GET /reminders/{id}/brief (entities named in the words, aliases, whole words; newest 5 visible notes, the target left out; private space empty) and the toast's Brief opening a sheet of connection rows (reminder-notify.js). Driven at 1440 and 390: toast 'Meet Sam Lee about the kiln | Brief', sheet 2 rows 53 px, transparent, left-aligned, a row opened #/notes/2. tests/test_reminder_brief_l_general_11.py (7)
 - [x] **L-world-class-921** `world-class` open, L: Global names: from 6,296 toward 6,000 (wrap the next files; move shared let state into const objects). From L-world-class-913. Evidence: GLOBAL_NAMES_CAP is 6,186 (from 6,296; reveal-targets, tag-manager, onboarding, utility-tools, entry-card, first-run and notes-rail-spy wrapped, 25 exports); 6,000 needs about 186 more names. Next wrappable, no exported let, by names saved: menus.js 12, math-editor.js 12, note-edit-panels.js 12, run-core.js 12, writing-desk.js 11, whiteboard-templates.js 11, companion-travel.js 11, router.js 10 (rank: private = top-level names minus names other files use). The big files (library.js 333 private names, documents-code.js 211, documents-prose.js 142, dashboard.js 140, atlas.js 129 (Atlas worker's), graph.js 127, timeline.js, settings.js, status.js) are blocked: other scripts read or assign their top-level let/var, so each needs its mutable state moved into one const object first. Tests read wrapped files through frontend_text(name) in tests/_js_scope.py. Built: 8c5e029d: GLOBAL_NAMES_CAP 6,186 to 5,994 (23 scripts wrapped); left: menus.js and app-import.js wrap clean, note-edit-panels.js needs its window.startApp override rewritten first
 - [x] **L-world-class-915** `world-class` open, M: Move the last 64 ORM calls out of the route modules into repo/. From L-world-class-907 (INBOX 1866). Evidence: 2026-11-29 (wc-rows-ai-3): routes_*.py hold 64 ORM calls (routes_map_suggest.py 8, routes_conversations.py 6, routes_spaces.py 5, routes_properties.py 4, rest smaller), api/*.py 237 (cap 237); the narrow select(/session.query/session.execute count is already 0 Built: already met by 7ca009e5 (L-world-class-918): routes_*.py and api/*.py ORM_CALLS_CAP and ROUTE_QUERIES_CAP are 0 in tests/test_repo_boundaries.py
 - [x] **L-world-class-917** `world-class` open, S: Resurface: the score lookup reads NoteScore by its own id, not the note's id. From L-world-class-844. Evidence: Found by the ORM agent: routes_resurface.py reads session.get(NoteScore, entry.id), the score row's primary key, not entry_id; kept as repo/resurface.score_by_id and documented. Reproduce with two notes whose ids differ from their score rows, then fix by querying entry_id. Built: resurface_repo.score_for_note selects NoteScore by entry_id; pinned by test_resurface_score_for_note_reads_by_entry_id_not_the_row_id
@@ -59246,3 +59260,408 @@ Built blocks moved out of BACKLOG to keep it under its cap; text unchanged.
 
 1866. **Route queries target, 2026-11-29 (decision asked for, not the owner's words; L-world-class-907):** the row names no target. Measured: routes_*.py 109 to 64 ORM calls this session, api/*.py 282 to 237. Recommendation, taken as LEDGER L-world-class-915: routes_*.py at 0 (the 64 left are in four modules), then the wb_*.py and chat_*.py helpers (173) one resource per commit.
 
+1779. **Graph spoke, 2026-11-11 ~17:50Z (decision asked for, not the owner's words):** the composer panel with a model on (Qwen2.5-1.5B, one blind tester, 25 questions) rated the model's answer 12.2 of 20 against the composer's 16.1, worse on 17 and tied or better on 8; the existing validator flags only 4 of the 17. Asked: at 3B and below, should plain Ask answer from notes (the composer) by default? Recommendation (taken, standing order 3): keep decision 75 (the model leads when one is on) for PR 216, since changing it remakes a decision; the figures are in CHAT_PLAN "Open from Phase 6" for the owner to overrule. **Placed: CHAT_PLAN, Open from Phase 6.**
+904. **The owner, 2026-10-17, verbatim** (a OneNote bug list pasted into a Word document, 86 items, screenshots described in `bugs-1017.md` (git history); the pasted model-thinking transcript under B42 is elided). Triage and per-bug status: `bugs-1017.md` (git history). **Placed: LEDGER** (the open B rows from the E18 triage were swept into LEDGER; B04, B36, B83 and B86 are L-world-class-1, L-documents-1, L-world-class-2 and L-chat-1).
+
+     B01. A first install setup popup showed as I was looking through the app but I accidentally clicked off it and idk what it was, there should be some way to access it, like a get started dropdown checklist to complete and maybe they can go in the notifications as well?? **E18 fixed.** 0b082cb; frontend/js/first-run.js (Get started).
+     B02. The composer needs more understanding, it still has a lot of flaws **E18 true.** Coverage answer fixed (src/tessellate/ai/notebook_stats.py:948); the composer's general understanding is open (W7, O3).
+     B03. Use composer to refine magic add on reminders like with bad sentence grammar and spelling mistakes and intent etc **E18 true.** Composer refining magic add was placed (row O8, bugs-1017.md).
+     B04. Autocorrect on reminders and other app surfaces with harper, maybe other libraries and the composer, but also subtly highlight or colour the change for the user to notice in case it is wrong, then the user can hover over it and confirm it, edit it, or rewind the change. **E18 true.** Harper runs in the note boxes (frontend/js/autocorrect.js); no harper hook on reminders or magic add.
+     B05. I think the connect a model buttons in the no ai available popups should have a mini dropdown arrow on the side of the button so the user can click it as the connect a model button, or they can click the dropdown menu and press a shortcut button for hiding the popups instead of having to go into settings to manually find and toggle it. **E18 fixed.** 86cb8e0; frontend/js/offline-split.js:31 and :39 (Hide these popups).
+     B06. When adding tags in the edit notes form, the tag textbox just keeps getting shorter and shortyer until it eventually goes to a new line, I feel like it should just permanently be on the line below with the tags being placed above **E18 fixed.** e70f11e (tag input sits on its own line below the chips).
+     B07. Should this have an '?'?? I want the composer to have more variation, could it be more dynamic and actually come up with responses like an ai and not just preprepared responses?? idk **E18 true.** Variation placed: replies come from fixed tables (src/tessellate/ai/composer_smalltalk.py); the '?' is an owner question.
+     B08. This is alright but I feel like it should have acknowledged that it could be a test note?? Don't just account for this exact example, the composer needs to respond well to anything like this or similar scenarios. Like what if the user just button mashes or does a random string of keyboard charracters?? The composer needs to be like apple's siri with the same utility and usefullness and decent responses but better **E18 fixed.** src/tessellate/ai/intent.py:341 is_mash and :366 is_test, used at :278 and composer_smalltalk.py:250.
+     B09. It autocorrected my spelling, and it underlined it blue which is good, but when I clicked the word that was underlinedd, it instantly reverted, it should probablu show a little undo icon popup button near the word for confirming or reverting if the word is clicked on instead. **E18 fixed.** fc388f3; frontend/js/autocorrect.js:238-239 (Put back, Edit the word).
+     B10. Also the composer is "Atlas's Assistant" and the ai models are Atlas themselves, it shouldn stay composer. Also it should probably tell the user that it is the assistant and if they want to talk to atlas, they should connect a model. And it should also give a composed general rundown of capabilities. This should be composed and not a set response, with variations, longer or shorter based on response style and user request etc. if the user asks about specific features or more yk?? **E18 fixed.** 008594fa5 and a9d427ce9 (Atlas's assistant; composed rundown).
+     B11. The guide should alo consider that some queries may not be related to the current page the user is on and needs to bnetter detect intent **E18 true.** Guide intent off the current page is W22 (open).
+     B12. Why does the quick access look so small on the full view?? **E18 fixed.** cec4e74 (a short window keeps Full).
+     B13. Unchecking a quick access option in the edit quick access panel navigates me to the unchecked option and then if I want to uncheck multiple I have to keep scrolling up. **E18 fixed.** ba7df45 (unticking keeps the manager's scroll).
+     B14. Each settings page should have an expand and collapse all sections button at the top **E18 fixed.** a29dfab; frontend/js/settings-controls.js:3260-3264 (Expand all / Collapse all in a pane's dock).
+     B15. I think we should market the application as "Tessellate Notes" but it is Tessellate for short… **E18 true.** No 'Tessellate Notes' string in frontend/ or src/ (0 hits); the About text bugs-1017 cites is not on base.
+     B16. The properties panel popups like with the date select arent the custom style like sued in the reminders tab **E18 fixed.** 513f237 (custom picker on book type documents).
+     B17. When making ned documents, I shouldn’t have to enter a title, it should fill it with "Untitled Document #[number}" and then have it preselected and highlighted for the user to replace it. That way if the user cant be bothered or cant think of a name they don’t have to. Also there should be an option in the editor to have the composer and ai if it is available suggest and rename the document. This should be the same for boards and maps as well. **E18 true.** Names and selection fixed (787f8a9); the AI rename option in the editor is still placed in DOCUMENTS_PLAN.
+     B18. On the document editor, I want a library of prefileld templates and curated text sections and stuff like the code snippets but for general documents as well **E18 true.** Curated template library placed in DOCUMENTS_PLAN).
+     B19. Also there needs to be more debugging and running tools for the other offered document types and languages, and also there needs to be code snippets and prewritten code examples and skeletons for all document types and code languages. And I want to be able to have it like it is now  where I select somehwere in the document and click the snippet and it pastes there, but also I can drag the snippet from the library and paste it whwere I drag it to and there'll be a ghose cursor under my dragging cursor where it will place and if I drag my mouse to the bottom or top of the document then it wills begin to scroll up or down if the document is long and scrollable. **E18 true.** Snippet drag with ghost cursor placed in DOCUMENTS_PLAN).
+     B20. On lined documents I want there to be a togglable temporary manage or edit mode or smth where it allows me to rearrange content by line and or elements **E18 true.** Manage mode on lined documents placed in DOCUMENTS_PLAN).
+     B21. I switched from a md document to a code document and then back to md but it still thought it was and treated it like a code document. **E18 fixed.** 9b9580c (a forced Source is no longer stored).
+     B22. Also live view on the document editor for md files should be default not source. **E18 fixed.** 9b9580c (live view is the default).
+     B23. Also the tables in the live view for document editor should have more management capability, like lines on the edges and rows and columns on the outside etc to select whole rows or columns, or to add new rows or columns or even dragging icons to drag and rearrange coumns and rows if they are selected yk?? I cant even highlight select the live view table or multiple rows, columns or cells, and Im not given a popup menu for tables when I righ click them. This needs expansion and probably the same for other elements and the whole luve view for md as well. **E18 true.** Live-view table row and column management placed in DOCUMENTS_PLAN).
+     B24. Awkward popup in board **E18 fixed.** a6bc16d (one row of actions).
+     B25. I want to be able to make wireframes and diagrams like erd, orm, uml, class and other diagrams on the boards so I want the proper elements available for them and templates **E18 fixed.** frontend/board-library/templates.json:2349 (Class diagram), :2803 (erd), :3193 (wireframe).
+     B26. These dropdowns don’t show anything **E18 fixed.** 25f4a69 (the library list keeps its scroll on redraw).
+     B27. I shouldn’t be able to uninstall the desktop view in the packaged windows app **E18 fixed.** 04a1a7e; src/tessellate/core/extras.py:1118 removal_locked.
+     B28. Is it possible for tessellate to run on its own hosted and managed local server instead of on local host?? **E18 true.** Own managed local server placed in ROADMAP and research).
+     B29. The whiteboard needs a lot of work, like the ungroup button on the popup tools doesn’t change, I cant widen objects on one axis when grouped, resizing or moving objects doesn’t update their xywh values in the format panel in real time, the popup controls are all over the place, it just needs soo much fixing, refining, redesigning and more. **E18 fixed.** 183ec07 (Group/Ungroup follow the selection; W/H scale; x/y/w/h live).
+     B30. Composer still needs a lot of refining and fixing. It is still very buggy, lacks a lot of understanding, and just straight up gives me the note back to me without any actual composing in the ask tab. **E18 true.** Composer answers and the note-back reply are O1 (open); recency alone does not close the row.
+     B31. Add tessellate as a taxonomy option **E18 fixed.** src/tessellate/ai/data/taxonomy/memorymap_taxonomy.json:1087 (Tessellate topic).
+     B32. It filed my newest note about uni assignments in the about tessellate category?? That's wrong and now I need to go and manually change it and probably make a uni or studies or smth category idk **E18 true.** Not reproducible from code; needs the model that filed the note (bugs-1017 question).
+     B33. Can the comoposer do these ai actions well and just as good?? And they arent ai actions If the comoser does them when the ai isnt available **E18 true.** Composer running AI actions without a model is O7 (open).
+     B34. More workflows and actions?? **E18 true.** Placed in AGENT_SKILLS_REFORM.
+     B35. Companion doesn’t scroll with what it is perched on if the thing it is perched on is scrollable sometimes on the dashboard. **E18 fixed.** 89cfc4e (scroll area adopted after the perch).
+     B36. On draw.io I can pan by holding down my right mouse button and dragging, scrolling on the mouse is zoom. **E18 true.** No right-button pan in the diagram code (grep of frontend/js for button 2 finds companion and whiteboard lines only).
+     B37. Pressing down the scroll wheel and dragging sometimes glitches a little initially when starting to drag. **E18 fixed.** f013e84 (wheel press pans; default prevented).
+     B38. Attaching a file or thing to a mind map node makes a node that I cant edit or even go to the thing attached. **E18 fixed.** de37669ac (mind map file and bookmark nodes open; captions).
+     B39. Rebuild or vendor jupyter notebook in tessellate document editor?? **E18 true.** Jupyter in the document editor placed in DOCUMENTS_PLAN).
+     B40. The ai should be aware of the user's current time in its responses through ai harness context. **E18 fixed.** src/tessellate/ai/librarian.py:647 clock_hint, used at :454.
+     B41. No numbers on matching records while the ai is thinking **E18 true.** Not reproduced; the owner's question on numbers while thinking is open.
+     B42. I used plan mode and the model didn’t have access to the make_plan tool **E18 fixed.** src/tessellate/ai/tools/tool_sets.py:142 (make_plan in the plan tool set).
+     B43. Thinking **E18 stale.** A bare word from the paste with no behaviour; 5c0b10a60 already re-driven it as stale.
+     B44. The user wants me to plan a development of an app that acts as a "backpack on screen" - like Microsoft Sticky Notes, but where the user can store things (copy and paste regularly), then press one click "copy" on stored content to easily copy it. **E18 stale.** A pasted prompt for a different app, not a Tessellate behaviour.
+     B45. They say "Plan this before you do any of it. Call make_plan with the goal and the steps, then carry the plan out." **E18 stale.** A pasted prompt; its behaviour is B42 (fixed).
+     B46. […elided: the pasted model-thinking transcript, 82 paragraphs; its point: plan mode was on, the task said "Call make_plan", and the model's tool list had no make_plan, so it spent its turns reasoning about the missing tool and created no plan…] **E18 stale.** Elided transcript placeholder; its point is B42 (fixed).
+     B47. Poor agent harness design and needs a lot of improvement. **E18 true.** Harness design open (O10).
+     B48. Use composer to custom name tool calls?? The way tools are offered and other parts of the agentic harness need to be refined and improved. **E18 true.** Tool naming and offer refinement open (O10).
+     B49. The agent failed **E18 fixed.** The label 'Failed due to error' is gone from src/ and frontend/js; why it failed needs the model (bugs-1017 question).
+     B50. I think the splash needs a bit of refining in how it l;oosk and works visually, and I can't minimise it (if that is possible) **E18 true.** Minimise exists (scripts/splash.ps1:440-457); the visual refinement is open; Windows only, not run here.
+     B51. I think the user's should have a button or way to access the project's github from the settings pages. **E18 fixed.** frontend/index.html:14839 (about-github link).
+     B52. Easier way to set up docker and mcp server and get a link or smth I can use to connect claude or another ai to it if I wish. Can we give the mcp server the ability to restrict access to certain notes or things?? Like a custom settings or token that the user can use to give other ai's access through the mcp server but one that the user can control that the ai's have access to in their notebook through that token or url etc. **E18 true.** MCP is stdio only; a restricted token and remote access were placed (ROADMAP).
+     B53. Cant set up mcp server in settings?? **E18 fixed.** frontend/js/settings-controls.js:2214 (mcp-config-snippet in Settings, Tools).
+     B54. Is that side selection line on the right wrong?? **E18 true.** Not reproduced; the owner's question on which line is open.
+     B55. Idk how to use the web clipper, it is unintuitive to use and hidden in settings, can you redesign the ui and ux of how it can be used and accessed?? Also the button in the dropdown for starting searxng in the web sidebar in the chat tab is gone. **E18 true.** Web menu fix 1784757; the clipper redesign built in 8be5e1b46 (L692: three steps in Settings > Import, Try it, a Web menu entry, an excerpt in the clip window).
+     B56. When settings are on auto, I cant tell what it autoed to… **E18 fixed.** dd53c5f; tests/test_settings_bugs_1017.py:64 and :227 (Auto names its answer).
+     B57. If I change the app's appearance colour and then try to change back to default, it changes to indigo instead… **E18 fixed.** 5567c10be (Default no longer paints indigo).
+     B58. I want the hover time to preview themes to be slightly longer or add like a small eye icon button in the corner to preview. Also across the app, there are quite a few instances where clicking an icon button to toggle smth doesn’t change the icon's look so it is hard to tell if it worked or not. **E18 fixed.** 4f7f073e0 and 35b100d15 (theme eye; icon toggles swap their glyph).
+     B59. The app seemingly redownloaded the embedding model (I already had It but idk), except it still says it is connected to the internet which it isnt really right?? Idk **E18 true.** embeddings.py:1079 still fetches again when a stored copy fails to load; the owner's question is open.
+     B60. This dropdown combobox and the text next to it arent aligned properly **E18 fixed.** b0c7e36 (OCR caption centres on its select).
+     B61. For the dictation model size there is no idication for which ones are installed, does the app check which modesl are stored even if they arent offered?? Also gemma 2 embeddings doesn’t need the lisence if you use the unsloth version, unsloth versions I find are a lot better than the main versions. Also if I click a different dictation model size, does it download immediately?? What if I change my mind?? Can I delete or uninstall models like for dictation and embedding etc that I don’t want?? **E18 true.** Installed markers and Remove exist (settings-packages.js:110, :122); the unsloth licence variant is not offered.
+     B62. The profile avatar in the enlarged popup from double clicking the profile picture doesn’t have any life to it. **E18 fixed.** 7d9c563; tests/test_companion_viewer_face.py.
+     B63. When I change the theme or colour in settings, the animated app logo in the dashboard hero doesn’t update to the new colour until I reload or switch tabs and go back **E18 fixed.** ae7fc72; tests/test_settings_bugs_1017.py (crimson accent case).
+     B64. The quick access sometimes loses it's full form and then goes really small and short. **E18 fixed.** cec4e74 (see B12).
+     B65. Stop th emodel options should probs be disabled when no ai model is running **E18 fixed.** 6cb4ef988 (Use this model and Stop the model follow what exists).
+     B66. I didn’t even have the app running the whole day until less than 26 minutes ago **E18 fixed.** 94db83d73 (an interrupted run keeps its own start time).
+     B67. The top of the suggested models section should show the detected hardware of the user and allow the user to adjust or edit it if it is incorrect. Also I feel like the "fits" or "tight" suggestions etc should take into account the user's current memory and stuff if possible and what and how many ai models they already have installed. **E18 true.** 4f7f073e0 names the cores and free memory; editing the detected hardware was placed (LEDGER, the E18 sweep).
+     B68. Gemma4 26b is a4b **E18 fixed.** cc91af39d; src/tessellate/ai/model_manager.py:131 label 'gemma4:26b (a4b)'.
+     B69. Can the composer run skills and do them well?? The composer needs a lot of work and upgrading and making better. **E18 true.** Composer skills are O7 (open).
+     B70. Why does this node wanna be all  the way down there?? The graph force structuring is still a bit messy and uncool looking **E18 true.** tetherForce is a partial leash (frontend/js/graph-worker.js); the owner's data is not reproduced.
+     B71. This image is me separating them out as it was soo messy and stuck together before I couldn’t read it. **E18 stale.** An image of the owner's separated nodes; no behaviour to check.
+     B72. Have the timeline calendar on the timelone act and be more usable as a calendar, I wanna be able to double click on a date and be able to add an event and set a reminder and stuff. Also on the timeline I wanna be able to scroll above today's date to see future dates and also I want the app to be able to recognise future date and time mentions and suggest to use magic add to add it to the timeline, calendar and as a reminder **E18 fixed.** 1c7182d, f06de1e, 69064a7 (calendar add, week ahead, future-date offer).
+     B73. Cant select on separate attachment nodes in the graph?? **E18 fixed.** 0cf90ce13 (a graph click opens file and document nodes).
+     B74. Could there be a way to print out or render a document or attachment in the whiteboard?? Like a pdf or document viewer object that the user can resize and move around, or even print the documents as separate pages like images that the user can move around, like dragging a document on onenote and having the option to print it out or place as an attachment **E18 true.** No document or PDF object on the whiteboard (frontend/js/whiteboard-commands.js); placed in WHITEBOARD_PLAN.
+     B75. The text size in tooltip dropdowns across the app are always different and arent consistent (I think) **E18 fixed.** 24cf030e3 (one text size for help popovers).
+     B76. Should the drafting rotating animation and text be at the top of the ai side not the bottom of the user input side in the writing room?? **E18 fixed.** af021363d (drafting spinner at the top of the Atlas side).
+     B77. **Fixed 4261fca** (the late answer's row is "Waiting for a late filing answer" and ends on every way out; finished runs show "Finished in 2 ms at 12:03 AM"). The agent run still says the note is filing but it is finished. Though there needs to be some more metrics like how long it took to file and similar across the app. **E18 fixed.** 4261fca; frontend/js/activity-panel.js:103 ('Finished in'); src/tessellate/ai/janitor.py:713 (late filing end).
+     B78. 9:57:12 pm INFO:    tessellate.embeddings: retrieval matrix warm with 46 vector(s) **E18 fixed.** da49e08; src/tessellate/core/database.py:549-550 graph_pin_x and graph_pin_y.
+          10:02:29 pm ERROR:   browser: [HTTP 422] PUT /graph/pin/document:2: Check the entry id and try again.
+          10:04:57 pm INFO:    tessellate.jobruns: [run-7] Drafting started
+          10:05:27 pm INFO:    tessellate.jobruns: [run-7] Thinking.
+          10:07:01 pm INFO:    tessellate.jobruns: [run-7] Writing the answer.
+          10:07:03 pm INFO:    tessellate.jobruns: [run-7] Done: 1 word.
+          10:07:03 pm INFO:    tessellate.jobruns: [run-7] Drafting finished
+          10:08:18 pm INFO:    tessellate.jobruns: [run-8] Filing a note started
+          10:08:30 pm INFO:    tessellate.janitor: janitor: the model said 95% for 'Thoughts & Ideas'; shown as 78%
+     B79. The writing room translated note I filed got filed as a draft, is that intentional?? **E18 fixed.** e7bb5ff8c (Save files a note; the caret keeps a draft).
+     B80. Tag with atlas didn’t work right, it didn’t suggest tags, it doesn’t have a field for me to add more tags, it didn’t suggest alternate categories to make or move to if they  were viable, and all it gave me were suggested links… **E18 fixed.** e7bb5ff8c; frontend/js/tag-suggest.js:539 (categories and a tag field).
+     B81. Can you add the japanese emoticons library to the available emojis library?? **E18 fixed.** 5350dcd (Japanese emoticons group).
+     B82. Some emojis don’t appear in the search when the user tries to look for them and uses the wrong name like🙏 this is called folded hands but It should be both high five and pray orsmth yk?? **E18 fixed.** frontend/js/icon-picker.js:212-213 (aliases for folded hands).
+     B83. The composer written weekly digest sentences count as a clickable button in the weekly digest **E18 true.** Digest sentences as buttons is O9 (open); not re-driven.
+     B84. Do the patterns ever change?? What's the meaning or use of them?? Can I view them or smth?? {" **E18 fixed.** frontend/js/settings-controls.js:2659-2680 (confirmed patterns list); src/tessellate/ai/help_topics_more.py:3624 (meaning).
+          Patterns: university, 4 times since 16 July"}
+     B85. Composer's wording and grammar, especially around dates is a bit off and hard to read. And other things could be improved as well **E18 true.** Composer wording and dates are O4 (open).
+     B86. The compsoer guide didn’t answer my question :( **E18 true.** Guide answer gap is W22 (open).
+
+1865. **Decision, 2026-11-30 (L-general-25, not the owner's words):** the slang table's misspellings measured as Wikipedia's "Lists of common misspellings" (4,048 of 4,938 entries matched its machine list word for word), CC BY-SA 4.0. Removing them broke 14 repair tests ("teh", "thier", "wierd"; the speller alone fixed 103 of a 150 sample). Recommendation (taken, standing order 3): keep them in their own file, `noise_misspellings_wikipedia.json`, under CC BY-SA 4.0 with attribution in THIRD_PARTY; the project's own 890 stay in `noise_slang.json`. The owner may overrule by asking for the list as an optional download (decision D30's shape). **Fixed.**
+
+## Moved from the plans, 2026-11-30 (ROADMAP's old queues)
+
+From docs/ROADMAP.md, verbatim (L-general-30).
+
+## Next PR, first (the owner, 2026-10-05: "maybe push these to next pr at the top of the roadmap")
+
+Moved out of release 0.4.0, which no longer waits for them. In this order,
+each an Opus agent that audits what exists first (CLAUDE.md section 1):
+
+1. **OneNote ideas and the meeting notes redesign** (INBOX 643, 644 below).
+2. **The code editor to VS Code standard, and writing checks everywhere**
+   (INBOX 646; the audit and target are DOCUMENTS_PLAN section 21).
+3. **What is left of the Coggle, Miro, Illustrator and Photoshop ideas**
+   (INBOX 641) once the map-nodes and icon-library agent of 2026-10-05 has
+   landed: read its LEDGER rows first.
+
+The owner's words, moved here from INBOX whole:
+
+643. **The owner, 2026-10-05, verbatim.** "Can we take anything from
+     Microsoft onenote??" Placed: with 641, as a research pass over notes,
+     pages, sections, ink and tags, compared with what Tessellate has.
+
+644. **The owner, 2026-10-05, verbatim.** "Can you also redesign and expand
+     and improve the meeting notes feature?? I feel like it is neglected and a
+     bit left behind and tucked away." With it: "Hold the release until these
+     things are done. Just make sure all the open items are completed as well,
+     that there are no bugs, and that everything is polished." Placed: the
+     Opus research and design pass with 641 to 643, then a build agent.
+     Decision taken (superseded the same day: these moved to the next PR): release 0.4.0 waits for 640 to 644 and every buildable
+     non-backlog open item.
+
+646. **The owner, 2026-10-05, verbatim.** "Can you also make sure the code
+     editor and and grammar checker etc are really good and used across the
+     app and also cover a large range of code languages?? I want the code
+     editor to be on par with and even surpass vs code. With also styling and
+     formatting options, small things the user takes for granted and expects
+     to be there but aren't, code suggested prefills, shortcuts, key binds,
+     options for specific code elements like for example what css options are
+     available for a specific css feature, python, java, js, c#, c, c++,
+     Visual Basic, p5.js, and more" Placed: DOCUMENTS_PLAN section 21, an
+     Opus audit-then-build agent after the 641 to 644 design pass. Moved to
+     the next PR with 641's remainder, 643 and 644.
+
+641. **The owner, 2026-10-05, verbatim.** "can we take anything more from
+     applications like coggle.it, adobe illustrator, adobe photoshop, and miro
+     for the whiteboard and mind map?? I'm still not happy on the mindmap with
+     how the core nodes work and can be customised as well as with the icons
+     in them." Placed: an Opus research and design pass. It compares those
+     four apps against the board and the map, then redesigns the map's core
+     nodes and node icons, and writes the result into MINDMAP_PLAN and
+     WHITEBOARD_PLAN with decisions, before anything is built.
+     **Map-node part fixed 08d5829 to 87241de (mc1).** Measured before: the
+     centre, a branch and a leaf at 13.6px, weight 400, 31px tall; after,
+     22px/700 solid pill, 17px/700 tinted, 13.6px/400 (`mc1-maplevels.js`
+     13/13); per-level looks, Redefine and copy/paste style (`mc1-maplook.js`
+     13/13); a topic's icon from 1,530 Phosphor icons or 476 emoji
+     (`mc1-iconpicker.js` 12/12). Illustrator's linked symbols,
+     Photoshop's layer effects, Miro's reactions and the whiteboard half of
+     the research: built since (MINDMAP_PLAN §14.4, HISTORY.md).
+
+## How to proceed after PR 149 (written 2026-09-14; the live order is CLAUDE.md standing order 1 and HANDOVER's Now line)
+
+PR 144 (0.3.0) closed the UI modernisation, the per-surface redesigns, the
+audit of 2026-09-13 and the owner's reports to INBOX 222. **PR 149 closed
+the week of outside changes and a night of measured fixes**: the whiteboard
+restored from a codemod that deleted ten live functions, the Windows console
+windows, the Tesseract probe, INBOX 225, 226, 232, 238, 246, 256, 257, 259
+and 260, and I9's Settings section, which had a complete backend and no
+screen at all.
+
+**The thing that PR taught, worth carrying into the next one.** A scan of
+every route the app serves against every path the frontend fetches
+(`scratchpad/probe_dead_routes.py`) found a whole plan item built, tested
+and unreachable, plus three more routes with no caller. Nothing in the
+suite could see it, because every piece of it passed. Run that probe at the
+start of a session that is about to build something new, and run the three
+sweeps that were added with it: `keyboard.js` walks the tab order,
+`requests.js` fails on a request that answers 4xx where nobody is told, and
+`leaks.js` watches listeners and nodes per round.
+
+What comes next, in order, each its own PR:
+
+1. **Read, in this order, at the start of every session:** `CLAUDE.md`,
+   HANDOVER's standing orders and "Now" line, INBOX, `LEDGER.md` for the
+   surface in hand, the plan for that surface. Merge any agent worktree
+   with commits not on the branch before anything else.
+2. **The speed budget first** (WORLD_CLASS_PLAN 18, H7): boot JS under
+   1 MB compressed, first paint under 300 ms, every long list virtualised.
+   It makes every later measurement honest.
+3. **The professional-use block** (BACKLOG 115, WORLD_CLASS_PLAN H6):
+   import from Obsidian, Notion and Apple Notes; print and PDF export;
+   keyboard-complete; WCAG AA; bulk operations; encrypted export. Rows 1,
+   2, 7 and 10 first.
+4. **Empty `LEDGER.md` plan by plan**, taking the plan's open phase
+   with it: Documents (Phase 4), Graph (Phase 5, the node panel), the phone
+   (UI Phase 11), then Chat Phase 1's other half once Brief 12's fixtures
+   exist.
+5. **The horizon** (WORLD_CLASS_PLAN 18): H1 the night shift finished, H2
+   evidence cards and open questions, H3 the model bench, H4 the notebook
+   as a local service, H8 time travel and the margin reader, H5 sync.
+6. **Section 9's dev-only llama.cpp runner** at the first quiet moment: it
+   is the single blocker behind every "not verified against a real model"
+   line in the plans.
+
+The rules that do not change: decisions in a plan's "Decisions made" are
+not remade; a mid-work report goes into INBOX verbatim and is triaged at
+the next boundary; a built phase's block moves to HISTORY the same commit;
+no new plan documents; every claim carries a number from a sweep.
+
+## Next up, ranked by what it unlocks
+
+1. H7 the speed budget (unlocks honest numbers for everything after).
+2. BACKLOG 115 rows 1, 2, 7, 10 (unlocks trust for daily professional use).
+   Row 7, keyboard-complete and WCAG AA, has its first tool now:
+   `scratchpad/ui-sweeps/keyboard.js` walks the tab order and passes, so
+   that row starts from a measured baseline rather than from nothing.
+3. `LEDGER.md` documents and graph sections with their plan phases.
+4. UI Phase 11, the phone done properly.
+5. H1 to H4 in that order; H8; H5 last. H1's manual half is wired now
+   ("Read my notes now", Settings, "What it learned"), so H1 is the
+   remaining kinds (tensions, duplicates, entities, dates) and the bulk
+   routes I9's table has buttons waiting for.
+6. The three things PR 149 left deliberately undone, each with its reason
+   written where it belongs: right-drag to pan the board (INBOX 258, the
+   acceptance test is written and failing in
+   `scratchpad/ui-sweeps/wbrightpan.js`), the faded-notes-near-this route
+   with nowhere to put it (INBOX 261, it wants a note detail view this app
+   does not have), and B1's event feed with no activity strip reading it.
+
+## Moved from the plans, 2026-11-30 (IDEAS.md retired)
+
+IDEAS.md, verbatim, as it stood when it was retired (L-general-32). Its open
+items are in BACKLOG "Placed from IDEAS.md, 2026-11-30"; the built ones stay
+here so their wording can still be searched.
+
+### Ideas parking lot
+
+Good ideas that are **out of scope right now** are written here instead of
+built (build plan section 0: never expand scope mid-phase). The list is the
+owner's own, tidied on 2026-10-05: grouped, spelling fixed, and checked against
+the app.
+
+**Check the app before building anything here.** Most of this list has been built
+since it was written, and the common mistake in this project is rebuilding
+something that exists (CLAUDE.md, section 1). The built items stay, with where
+they live, because their wording is what a future session will search for.
+
+- [Built](#built)
+- [Partly built](#partly-built)
+- [Filed as LEDGER rows](#filed-as-ledger-rows)
+- [Where the rest stands](#where-the-rest-stands)
+- [From the audits](#from-the-audits)
+
+#### Built
+
+**Capture and the shell**
+
+- Handle image and file uploads, with drag and drop: attachments, the Library's
+  Images and Files views, captions, vision reads, Tesseract text and the OCR
+  workspace.
+- A guided setup on first install: the welcome card and the guided tour (Settings,
+  Help), which walks through the real controls.
+- A mini bar at the bottom with statuses and quick access to the command palette:
+  the status bar at the foot of the window, and the palette on `Ctrl`/`Cmd`+`K`.
+- Allow saving custom appearances and themes: thirteen themes and saved looks, in
+  Settings, Appearance.
+- Collapsible sidebars.
+- Make Tessellate cross-platform: a Windows installer and a Linux package, and
+  macOS from source.
+- Package the application, and improve the Settings models page: the installers,
+  and Settings, Models with fit badges and a model per feature.
+- Improve start.bat: no console window to keep open, and a tray icon. The launcher
+  has `--doctor`, `--logs` and `--shortcut`, and the desktop window has a tray menu
+  with Open, View logs, Restart and Quit.
+- A way to exit the app and quit the backend: Quit in the header, and Settings,
+  Background tasks.
+- An interface for managing the application (backend, console, update, packages,
+  restart, health): Settings, Background tasks, Packages, Logs and About.
+- Improve the console in settings and show all console messages: Settings, Logs.
+- A way to run the application on a phone: a layout built for the phone, the
+  Share to Tessellate action, and, for a phone on your own network, LAN mode over
+  HTTPS (Settings, Account & security).
+- The help area in settings has an ask-AI feature that knows the program's
+  documentation: the Guide, and Ask Atlas about the app (`Ctrl`+`Shift`+`H`).
+- A full security sweep: the audit of 2026-10-05 and its fixes are in the
+  changelog under Security, and [`SECURITY.md`](../../SECURITY.md) states the model.
+- Update the readme: rewritten on 2026-10-05, with every document in `docs/`.
+
+**The AI**
+
+- More tools, including managing categories (create, rename, merge, delete), and
+  better agentic workflow: 65 tools, a visible plan, a confirm card for anything
+  that changes or deletes.
+- More skills, and a way to make new ones, including a full audit and clean-up of
+  the notebook: 21 built-in skills (Notebook health check, Clean up my tags,
+  Reorganise my categories, Fix my links, Find notes worth combining, Build a
+  skill), and your own as Markdown files.
+- Quick, normal and detailed modes for chat and agent: response presets.
+- Reduce token usage in every AI interaction: the per-turn context budget, the
+  small-model mode and schema compaction.
+- Optimise outputs for what the current model can do: the small-model mode, and
+  per-model sampling defaults.
+- A nudge for the semantic search so "what did I save in the last two days" works:
+  date-aware search operators and time travel over meaning.
+- Reduce the cap on semantic search results, based on the model's context:
+  `search_notes` scales its default result count with the model's window. The
+  ceiling deliberately does not scale, because letting it do so meant a 128k model
+  could pull 768 note previews into one tool result.
+- Have the agent reachable from anywhere in the program: the popup agent
+  (`Ctrl`+`Shift`+`A`) over every tab, and the agent activity monitor.
+- Dynamically change models based on the task: background work uses the utility
+  model so it does not tie up the chat model (`smart_model_routing_enabled`).
+- Chat message metadata that survives a reload: the whole stats block is stored
+  per turn, and every message says how full the model's window got.
+- Make the notebook constellation regenerate on a light or dark change: it is
+  rebuilt on every mode, accent and palette change, keeping the same arrangement.
+- The background librarian: runs on an interval, tags, links and flags
+  duplicates, off by default, never deletes. The category work (rename, merge,
+  move) is done by the skills above.
+
+**Notes, documents and boards**
+
+- Expand and improve the sketches board, maybe a whiteboard tab: boards and mind
+  maps in the Library's Boards & maps view, with shapes, connectors, an object
+  library and mind maps.
+- Better documents UI and usability, and make notes and documents two halves of a
+  whole: the long-form editor, document links, backlinks and the Contents tree.
+- A visual timeline: the Timeline tab with feed, table and scrubber.
+- More dashboard widgets: the dashboard's widget set, including Boards & maps.
+
+#### Partly built
+
+- **Agent asks for permission in chat and documents, with before-and-after
+  comparison.** The confirm card exists for destructive and outside-text-triggered
+  changes. A before-and-after comparison for every edit does not.
+- **The agent controls the app on screen, with a visible border and a cancel.** The
+  popup agent and the activity monitor exist. The monitor is fixed bottom-right
+  rather than movable or dockable, and the agent does not drive the interface.
+- **Dynamic model choice by task complexity.** Routing is by caller, not by how
+  hard the task is.
+- **Better agentic web search through chat.** `web_search` and `read_url` exist,
+  with a SearXNG option. A research mode that plans several searches does not.
+
+#### Filed as LEDGER rows
+
+These sixteen ideas are LEDGER rows L-world-class-172 to L-world-class-187
+(`docs/roadmap/LEDGER.md`), where they are sized and worked in order.
+#### Where the rest stands
+
+Checked against the app on 2026-11-14. Each idea is built, or has its place in
+BACKLOG with the reason it waits.
+
+- Manually group notes together, separate from the main sorting: BACKLOG §23
+  (tags may already serve; a `collections` table if not).
+- A note with more than one category: BACKLOG §23, the same entry.
+- Compress notes and data on disk: BACKLOG, "Compressing the notebook on disk".
+- Gravity and spread on the graph's other layouts: built (L-world-class-175,
+  `tests/test_graph_physics_layouts_175.py`).
+- A visual timeline drawn as a branching line with off-shoots: built
+  (L-world-class-176, `tests/test_timeline_branch_176.py`).
+- Settings pages on a narrow phone view: measured at 360 and 320 wide, 21
+  sections, none cut off (L-world-class-177,
+  `scratchpad/ui-sweeps/settings-phone-177.js`).
+- Markdown in the dashboard's widgets: built (L-world-class-178,
+  `tests/test_dash_widget_markdown_178.py`).
+- Pie charts for the dashboard: built, the Category mix widget
+  (L-world-class-179, `tests/test_dash_pie_179.py`).
+- Different ways to sort chats: built (`#chat-sidebar-sort`: recent, most turns,
+  most tokens, A to Z; pinned chats first). Grouping chats with an agent tool
+  and a skill: BACKLOG, "Grouping saved chats".
+- An agent's edit proposed as a suggestion you can accept: built in documents
+  (`documents-ai.js`, a diff with a box per change, then Replace, Insert or
+  Remove) and in chat (a tool that writes asks first and is parked until you
+  confirm).
+- An in-built browser with MCP tool abilities: BACKLOG, "On the in-built
+  browser" (an iframe fails on the sites worth opening). The stdio MCP server
+  over the app's own tools is built, `python -m tessellate.mcp_server`.
+- A VS Code extension: BACKLOG, "A VS Code extension" (no purpose stated yet).
+- The status dot's error state can be reached: checked
+  (L-world-class-184, `tests/test_ai_status_error_reachable.py`).
+- Streamline and optimise the backend and every AI interaction: closed as a
+  measured list of seven (L-world-class-185, HISTORY 2026-11-22); new work goes
+  through `tests/test_ai_wire_budget_185.py` and the perf ratchets.
+- "I wrote 'ai is cool' as a note and it was filed under sketches": checked
+  (`tests/test_filing_ai_is_cool.py`).
+- `docs/index.html`'s text against the README: checked (L-world-class-187,
+  `tests/test_docs_site_matches_readme.py`).
+
+#### From the audits
+
+- **A dry run for the background librarian.** It edits notes unattended and there
+  is no way to see what it would do first. `taskhistory` already records each run;
+  what is missing is "here is the diff, apply or discard".
+- **Sweep for orphans on a schedule, not just vectors.** `clean_orphaned_vectors`
+  is the right pattern, and `clean_orphaned_board_cards` follows it; attachments
+  want it too.
+- **The sketch highlighter is at 5% opacity**, which is roughly twenty passes
+  before anything shows. Almost certainly a mistyped value, but it is a taste call,
+  so it was left alone rather than changed during an audit.
+- **A memory-stream screen.** Built: Settings, What it remembers lists everything
+  the AI has saved, says how much of it reaches the model, and lets each one be
+  edited, switched off or forgotten.
+- **Whiteboard cards should die with their note.** Built: they are swept with the
+  orphaned vectors on the background pass.

@@ -3955,6 +3955,26 @@ body.printing-doc #doc-preview p,
 .wb-map-theme-row > select {
   width: min(11rem, 45vw);
 }
+/* L-general-82: thirteen selects and five switches ran 1002px in one column
+   and scrolled inside the card at a 900px window. Wide enough, the group rows
+   flow in two balanced columns; a head stays with the row under it. */
+@media (min-width: 820px) {
+  .wb-info-card:has(.wb-map-theme) {
+    width: min(44rem, calc(100vw - var(--space-8) * 2));
+  }
+  .wb-map-theme-rows {
+    display: block;
+    column-count: 2;
+    column-gap: var(--space-6);
+  }
+  .wb-map-theme-rows > * {
+    break-inside: avoid;
+    margin-bottom: var(--space-2);
+  }
+  .wb-map-theme-rows > .setting-subhead {
+    break-after: avoid;
+  }
+}
 .wb-map-theme-looks {
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -6660,6 +6680,8 @@ button.ghost.doc-template-choice.wb-template-choice {
 .split-button > .split-button-main,
 .split-button .split-button-caret {
   height: var(--control-h);
+  /* A half that shows only an icon still has the finger floor on its width. */
+  min-width: var(--target-min);
   margin: 0;
   padding-block: 0;
 }
@@ -9211,6 +9233,14 @@ input[type="color"].wb-mixed {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+/* On a phone the reader is the page variant of the sheet recipe, the whole screen; this file loads
+   after 10-responsive.css, so the card's own size above would otherwise win. */
+@media (max-width: 599.98px) {
+  .ocr-card.sheet-card-page {
+    width: 100%;
+    height: 100dvh;
+  }
 }
 .ocr-head-right {
   flex: none;

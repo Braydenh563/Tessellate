@@ -9,7 +9,7 @@
 // Three scrolls, each with the main thread kept busy 12ms a frame (a heavy
 // page): 8 to 16px wheel steps every frame, a programmatic smooth scroll
 // (`scrollTo({behavior: "smooth"})`), and a long fast wheel flick.
-// Env: TAB (notes), CARD (#tab-notes li), BUSY (12, ms a frame), OUT (json).
+// Env: TAB (notes), CARD (#entry-list li[data-id]), BUSY (12, ms a frame), OUT (json).
 // Exits 1 when more than a tenth of a phase's frames have the gap off its
 // usual value by more than 1px. Measured: riding the scroll (a
 // ScrollTimeline), 2 to 6% off, each a single frame at a gesture's start
@@ -36,7 +36,7 @@ const BUSY = Number(process.env.BUSY || 12);
   await page.evaluate((t) => revealTab(t), process.env.TAB || 'notes');
   await page.waitForTimeout(3000);
   const setup = await page.evaluate((sel) => {
-    const card = [...document.querySelectorAll(sel)].find((el) => { const r = el.getBoundingClientRect(); return r.width > 200 && r.top > 330 && r.top < 520; });
+    const card = [...document.querySelectorAll(sel)].find((el) => { const r = el.getBoundingClientRect(); return r.width > 200 && r.top > 300 && r.top < 560; });
     if (!card) return { error: 'no card' };
     card.dataset.probeCard = '1';
     const r = card.getBoundingClientRect();
@@ -51,7 +51,7 @@ const BUSY = Number(process.env.BUSY || 12);
     nmb.pinned = false;
     clearTimeout(nmb.timer);
     return { x: nmb.x, y: nmb.y, cardTop: r.top, riding: !!nmb.ride, glued: !!nmb.glue };
-  }, process.env.CARD || '#tab-notes li');
+  }, process.env.CARD || '#entry-list li[data-id]');
   console.log('setup', JSON.stringify(setup));
   if (setup.error) { await browser.close(); process.exitCode = 1; return; }
   const cdp = await page.context().newCDPSession(page);

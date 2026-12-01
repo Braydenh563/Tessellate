@@ -8,6 +8,32 @@ below). Versioning is `0.x` while the app stabilises.
 - Faster: the first board after an update opens in about 0.5 s instead of 1.4 s here; the server strips and compresses every script and stylesheet at start, behind the lock screen, instead of on the first fetch of each of the board code's 186 files (PR 333).
 - Internal: settings-wiring.js drops from 2,302 to 1,989 lines, the last script over 2,000; what a shortcut does (`runShortcut`, Reset, the status line) moved to the lazy shortcut-run.js and the composer's file drop, paste and upload code to the lazy capture-upload.js, both with stand-ins so a first chord, drop or Save loads them. Boot gzip total 248,668 bytes; globals unchanged at 5,834.
 - Internal: settings.js drops from 3,667 to 1,997 lines; the look and appearance panels, the settings search, hint and changelog tools, and the folds, job overview and currency editor moved into four lazy sibling scripts (settings-looks.js, settings-appearance.js, settings-pane-tools.js, settings-sections.js), and the shared-scope name cap fell to 5,891 (L-world-class-914).
+- Private space reminder tests run on the suite's fixed clock: their due time, 2026-12-01 09:00, passed on the real clock and the route refused it (5 posts in 4 tests).
+- Library: opening a file or image reading brings its row up when the grown row would leave the row below off screen.
+- Whiteboard: the View menu is three columns (a map's 667px is 434px) and the map look dialog two (1002px is 598px), both inside their ceilings (L-general-82).
+- Whiteboard: on a tall fishbone a rib no longer cuts across the cause boxes between the head and its topic (L-general-81).
+- Map: the grammar repaint after a check looks each topic up by id instead of scanning every object per node (a 500-topic map spent 262ms of script in it during a zoom).
+- CI: the UI flows reach Find on a phone through the header's App menu (the flow pressed the tab bar's More, which has no Find), expect the SearXNG status 503 its Docker probe designs, and seed the two library reading rows the Files box check (289) reads.
+- CI: the UI flows workflow runs 20 more sweeps after L-general-80's triage (8 app bugs fixed); the map fit, fishbone and flaky ones are L-general-81 to 83.
+- Notes, Chat and Documents: the "Press / for blocks and commands" hint is on every editing box as soon as its page is built, not only after the box is focused (slashicons sweep).
+- Whiteboard: the Arrange, View and Board menus own only menu parts for assistive tech (their submenu wrappers and the View menu's columns are marked presentational; wbtopbar sweep).
+- Phone: the page reader fills the screen again (the Library stylesheet's card size had overridden the page sheet's; libreader sweep).
+- Phone: the floating New note and New document buttons float on first open of their page too, not only after another page had been built (phonecapture sweep).
+- Notes: the sidebar is wired when its page is built, so on a phone its sheet has a closer and on any screen a resize handle before the Chat tab has been opened (phonesidebar sweep).
+- Touch: the header's icon buttons, the Local chip, the New document split button, the document back crumb and the capture bar's icons are 44px wide and tall under a finger, not 36 by 44 (iconfloor sweep, L-general-80).
+- Desktop companion: its page no longer logs two "userMarkSeed is not defined" errors at start (the idle face warm-up needed a file that page never loads; deskcpu sweep, L-general-80).
+- Companion: Escape on its menu after a right-click while it walks no longer leaves it faded and unpressable; the menu's invisible anchor is not a control it steps away from (companionmenu sweep, L-general-80).
+- CI: a "UI flows" workflow runs deepflows.js and the 39 stable sweeps on main and on changes to the flows (L-general-20); the 31 others wait on L-general-80.
+- Companion: the ten layouts a second at idle are traced to the lower-body morph's 100 ms tick, which runs on mains power by the Motion at rest setting; no change (L-general-61).
+- Licences: the misspelling table is confirmed as Wikipedia's list (4,048 entries) and kept in its own CC BY-SA 4.0 file, credited in THIRD_PARTY (L-general-25).
+- Health: the build stamp reads its start time through the app's clock seam, so the fixed-clock lint passes again.
+- Docs: IDEAS.md retired; its built entries are in HISTORY and its five open ones in BACKLOG (L-general-32).
+- Docs: the Fable whole-app review is parked in BACKLOG until the owner names it again (L-general-31).
+- Docs: ROADMAP.md's three old open-looking queues moved to HISTORY with a pointer, and the README describes ROADMAP as the direction and plan index (L-general-30).
+- Docs: the two placed INBOX items (1779 and 904) moved to HISTORY, so INBOX lists no open items (L-general-28).
+- Library: kind chips that had items (Notes, Bin, Everything) were hidden, because `classList.toggle("is-empty", undefined)` flips the class on; the force is now a boolean (deepflows.js note flow; the flows also follow the named Edit and More buttons and the Share and export group).
+- Library: the Documents list loads again; it asked `/documents?limit=` with a function's source (a 422) and then called a helper it no longer had, so it stayed empty since 2026-11-22 (deepflows.js).
+- Reminders: a reminder that names a person or topic your notes know offers Brief on its fire-time toast, a sheet of the last five notes about them (`GET /reminders/{id}/brief`; L-general-11).
 - Fixed: the resurfacing card now reads a note's score by the note's id, not the score row's own id (L-world-class-917).
 - Internal: the last 19 over-limit functions are split into steps, each with a characterisation test written first (searxng start, document reading and viewing, skill checks, map nodes and maps from notes, category splits, board references, hop reasons, the greeting, front matter, the embedding swap, OCR regions, graph expansion, the SearXNG target, the notes list, the document AI edit and batch node moves), so the complexity seed falls from 19 rows (score 351) to 0; behaviour is unchanged (L-world-class-916).
 - Internal: seven more scripts (reveal targets, the tag manager, the welcome tour, the Clock panel and utility tools, the note card, the first steps and the Notes rail spy) are wrapped so they no longer leak their private names into the shared scope; the global-name cap falls from 6,296 to 6,186 (L-world-class-921).

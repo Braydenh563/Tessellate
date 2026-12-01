@@ -173,20 +173,21 @@ HELP_TOPICS: list[dict] = [
         #: "recurring" is spelt out rather than left to the inflection rule:
         #: doubling the final consonant is exactly the kind of irregularity
         #: that rule deliberately does not guess at.
-        "keywords": ("reminder", "due date", "snooze", "recur", "recurring", "early alert"),
+        "keywords": ("reminder", "due date", "snooze", "recur", "recurring", "early alert", "meeting prep", "brief"),
         "body": (
             "The Reminders tab groups items into Overdue / Today / Upcoming / "
-            "Done. To add or set a reminder, at the top of Reminders, type it in plain words on the "
+            "Done. To add one, at the top of Reminders, type it in plain words on the "
             'Magic add line and press the sparkle (hedges such as "probably '
             'around 7pm" are read as the time, and a place like "when I get '
             'home" is left out of the title), or fill in Remind me to, the '
             "date and the time, then Add. Overdue has Triage: keep, drop or reschedule each, or all at once "
             "(Undo restores). Ticking off a reminder from a note asks how it went and adds that line to it "
-            "(Skip adds nothing). Set a priority, snooze, edit inline, or make one recurring: "
+            "(Skip adds nothing). One naming a person or topic your notes know offers Brief "
+            "on its toast when it fires: the last notes about them. Set a priority, snooze, edit inline, or make one recurring: "
             '"every weekday", "every 2 weeks", "the last Friday of the month", '
             'with an early alert such as "1 day before". '
-            "The date and time fields open a month and the day's times, and "
-            'read a typed day such as "next friday". '
+            "The date and time fields open a month and the day's times, and read "
+            '"next friday". '
             'Or say "call mum tomorrow evening" in a note and '
             'let the AI schedule it. The chat reads "remind me two hours before '
             'midnight" on your own clock. Notifications fire on the minute '

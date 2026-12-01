@@ -34,7 +34,7 @@ import difflib
 import re
 
 from tessellate.core.lazyre import lazy_compile
-from tessellate.data import LazyTable
+from tessellate.data import LazyTable, table
 from tessellate.ai.question_meaning import EMBED_FLOOR, EXAMPLES, MARGIN, TRIGRAM_FLOOR, _EMBED_CACHE, _EXAMPLE_GRAMS, _cosine, _example_grams, _trigrams, _vector_cosine, guess_kind  # noqa: F401
 
 from tessellate.ai import act_registry, composer_aboutme, repair_turn, spelling, typo_context, variants
@@ -45,14 +45,14 @@ from tessellate.ai.spelling import distance  # noqa: F401 - re-exported: the spe
 #: Every entry a word people type for a longer one. Only words that are never
 #: anything else in a question: "4" and "2" (numbers in "4 weeks"), "ill",
 #: "sat", "sun", "mar" and "may" are left out on purpose.
-SLANG: dict[str, str] = LazyTable("noise_slang.json")
-#: `noise_slang.json` holds four tables merged in this order: the hand-written one, the
-#: 2026-10-06 expansion (misspellings, dropped letters, text-speak), the 2026-10-10 Gemini
-#: branch additions (3973 entries; a key that is itself a word in `REAL_WORDS` or the shipped
-#: word list is left out, since repairing it would "correct" a correctly spelt word, and so is a
-#: key with a space, which `repair` never looks up) and the first table's tail. The common
-#: misspellings look to come from Wikipedia's "Lists of common misspellings" (CC BY-SA):
-#: see docs/THIRD_PARTY.md.
+SLANG: dict[str, str] = LazyTable("noise_slang.json", lambda own: {**own, **table("noise_misspellings_wikipedia.json")})
+#: `noise_slang.json` is the project's own: the hand-written table, the 2026-10-06 expansion
+#: (dropped letters, text-speak) and the 2026-10-10 additions (a key that is itself a word in
+#: `REAL_WORDS` or the shipped word list is left out, since repairing it would "correct" a
+#: correctly spelt word, and so is a key with a space, which `repair` never looks up).
+#: `noise_misspellings_wikipedia.json` is Wikipedia's "Lists of common misspellings" (4,048
+#: entries matched its machine-readable list word for word on 2026-11-30), CC BY-SA 4.0, kept in
+#: its own file under its own licence: see docs/THIRD_PARTY.md (L-general-25).
 
 #: Words that are small talk on their own: a message made only of these is
 #: answered as small talk (`composer.social`), never searched for. The value

@@ -1,7 +1,17 @@
 // library-docs-images.js: the Documents list render, its select bar and the images poll, out of library.js (L-world-class-914 size cap).
 // Classic script, loaded right before library.js, so top-level order is unchanged.
 
+//: One element with a class and (optionally) text: a document row is a dozen of them. The row and its
+//: thumbnail left `renderLibraryDocuments` (0de63553), whose local `mk` they still called.
+libraryDocsScroll.el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+
 libraryDocsScroll.item = function (doc) {
+  const mk = libraryDocsScroll.el;
     const item = document.createElement("li");
     // Reported: "can't rename, multi select, or delete documents in the
     // library subtab" - this row used to be nothing but the Open button
@@ -145,6 +155,7 @@ libraryDocsScroll.item = function (doc) {
 };
 //: The page thumbnail of a document row, split from `libraryDocsScroll.item`.
 libraryDocsScroll.thumb = (doc, docPreview) => {
+  const mk = libraryDocsScroll.el;
   const page = document.createElement("span");
   page.className = "doc-list-page";
   page.setAttribute("aria-hidden", "true");
