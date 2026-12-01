@@ -148,6 +148,10 @@ async function newBoard(page, name, type) {
     const t = d3.zoomTransform(d3.select('#whiteboard-container').node());
     return { k: +t.k.toFixed(4), x: +t.x.toFixed(1), y: +t.y.toFixed(1), tool: window.currentTool };
   });
+  //: The update-check confirm can arrive after the board is up (a fresh data dir, a slow runner) and sits over the canvas, so it is answered again before the fingers go down.
+  await dismissRecovery(page);
+  await page.waitForTimeout(500);
+  await dismissRecovery(page);
   const cx = shape.canvas[0] + shape.canvas[2] / 2;
   const cy = shape.canvas[1] + shape.canvas[3] / 2;
   let gap = 40;
