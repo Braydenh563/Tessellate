@@ -4850,7 +4850,6 @@ function initGraphMinimap() {
     prefs.set(GRAPH_MINIMAP_SIZE_KEY, choice);
     applyMinimapSize(choice);
   });
-  wireMinimapFold();
 }
 
 //: **The minimap folds to one button** (the owner: it sat over nodes). The fit
@@ -4860,7 +4859,8 @@ function initGraphMinimap() {
 function wireMinimapFold() {
   const box = document.getElementById("graph-minimap");
   const button = document.getElementById("graph-minimap-toggle");
-  if (!box || !button) return;
+  if (!box || !button || button._wired) return;
+  button._wired = true;
   const apply = (folded) => {
     box.classList.toggle("graph-minimap-folded", folded);
     button.setAttribute("aria-expanded", String(!folded));
@@ -4876,6 +4876,7 @@ function wireMinimapFold() {
     apply(folded);
   });
 }
+wireMinimapFold();
 
 // --- saved views -------------------------------------------------------------
 //
