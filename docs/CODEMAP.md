@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9359, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12714, test files 3444, tests 25930, plan headings 697, app scripts 41, boot scripts 57, script files 590.
+Counts: frontend functions 9359, frontend ids 2899, CSS sections 532, backend routes 785, backend modules 12714, test files 3444, tests 25931, plan headings 697, app scripts 41, boot scripts 57, script files 590.
 
 ## Frontend functions (9359)
 
@@ -33205,7 +33205,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25930)
+## Tests (25931)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36028,7 +36028,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sketch_recent_remove.py | 6 |
 | tests/test_sketch_ring_colour.py | 4 |
 | tests/test_sketch_swatch_1447.py | 5 |
-| tests/test_skill_composer.py | 11 |
+| tests/test_skill_composer.py | 12 |
 | tests/test_skill_evals.py | 4 |
 | tests/test_skill_fixtures.py | 11 |
 | tests/test_skill_gating_lchat184.py | 5 |
