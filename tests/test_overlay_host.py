@@ -13,7 +13,6 @@ import pytest
 
 from tessellate.core.overlay import host as host_mod
 from tessellate.core.overlay import win32 as k
-from tests._clock import cpu_time
 from tests._overlay_fake import FakeWin32
 
 PKG = Path(k.__file__).parent
@@ -260,13 +259,18 @@ def test_all_win32_calls_run_on_the_overlay_thread_except_post(started) -> None:
         assert ids and here not in ids, fn
 
 
-def test_stop_posts_close_and_joins_within_a_second() -> None:
+def test_stop_posts_close_and_joins_within_a_second(caplog: pytest.LogCaptureFixture) -> None:
+    """The close arrives as WM_CLOSE and the thread ends on it: `stop` returns True inside
+    its own one-second join, the thread is gone, and the "did not end" warning, which
+    only the timeout path logs, never fires. No wall clock."""
     fake = FakeWin32()
     host = host_mod.OverlayHost(fake)
     assert host.start()
-    with cpu_time() as cpu:
-        assert host.stop(timeout=1.0)  # joined inside its own one-second timeout
-    assert cpu.took < 1.0
+    thread = host._thread
+    with caplog.at_level("WARNING"):
+        assert host.stop(timeout=1.0)
+    assert thread is not None and not thread.is_alive()
+    assert "did not end" not in caplog.text
     assert not host.alive
     names = fake.names()
     assert "DestroyWindow" in names and "UnregisterClassW" in names and "DeleteDC" in names
