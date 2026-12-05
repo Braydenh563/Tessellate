@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- A Library card that arrives after the first paint fades in (L462, `windowRows.keyed(true)`: ids only, cards are still rebuilt); never on first render, a search, a kind chip or a page change.
+- The saved chats list keys its rows by id (L462): a refresh re-creates 0 of 8 rows (was 8); a chat that arrives or goes after first paint fades, never on first render or a search.
 - Reminders key their rows by id (L462, `windowRows.keyed`): a refresh re-creates 0 of 120 rows (was 120); a row added after first paint fades in and one removed fades out on `--ui-fast` (opacity only, off under reduced motion), never on first render or a filter flip.
 - Chat bubble metadata and Library card metadata take the note line gaps (4px row, 16px column; L456).
 - Doc AI panel measured at 320 to 1440, light and dark (L455): no control off the edge, no horizontal overflow.
