@@ -620,7 +620,7 @@ function paletteCommands() {
     { label: "ph:bell Open notifications", keywords: "bell unread", about: notificationsUnreadSaid(), act: () => openNotifications() },
     { label: "ph:squares-four Switch space", act: () => $("space-switcher-btn")?.click() },
     { label: "ph:shield-check Privacy record", keywords: "local offline online chip what left this device", about: "What has and has not left this device.", act: () => openSettingsModal("privacy") },
-    { label: "ph:circle-notch What Atlas is doing", keywords: "ai status dot model busy idle", about: "The status dot: what the model is doing right now.", act: () => $("ai-status")?.click() },
+    { label: "ph:pulse What Atlas is doing", keywords: "ai status dot model busy idle", about: "The status dot: what the model is doing right now.", act: () => $("ai-status")?.click() },
     { label: "ph:power Quit Tessellate", act: () => quitApp() },
   ].map(catalogueRun);
 }

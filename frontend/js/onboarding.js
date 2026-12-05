@@ -65,7 +65,45 @@
     // to the tour, and Settings, help and guide offers them separately.
   ];
 
+  //: The recovery offer's slide, present only while a fresh setup's password waits for it (account-recovery.js
+  //: `offerRecoveryKey.pending`). Put in before "Your preferences" and taken out again on every open.
+  const RECOVERY_SLIDE = {
+    icon: "ph:key",
+    title: "A recovery key",
+    text: "If you forget your password, a recovery key gets you back in. It is shown once, so keep it somewhere safe. You can also make one later in Settings, Account and security.",
+    recovery: true,
+  };
   const onboardingRun = { index: 0, diagnosticsToken: 0 };
+  onboardingRun.renderRecovery = () => {
+    const pending = window.offerRecoveryKey?.pending;
+    if (pending) pending.visited = true;
+    const box = $("onboarding-actions");
+    const make = document.createElement("button");
+    make.type = "button";
+    make.className = "small";
+    make.textContent = "Make a recovery key";
+    make.addEventListener("click", async () => {
+      if (!pending?.password) return;
+      setBusy(make, true, "Making…");
+      try {
+        const body = await apiJson("/auth/recovery-key", {
+          method: "POST",
+          body: JSON.stringify({ current_password: pending.password }),
+          ownsAuthErrors: true,
+        });
+        pending.password = "";
+        make.textContent = "Key made";
+        make.disabled = true;
+        showRecoveryKey(body.recovery_key);
+      } catch (error) {
+        toast(error.message || voiceLine("failed", "make a recovery key"), true);
+      } finally {
+        if (!make.disabled) setBusy(make, false);
+      }
+    });
+    box.replaceChildren(make);
+    box.classList.remove("hidden");
+  };
   // A stale diagnostics fetch (the user clicked Next or Skip before it
   // resolved) must never overwrite whichever slide is showing by the time it
   // lands: this is what tells a resolved probe whether it still applies.
@@ -362,6 +400,7 @@
       $("onboarding-text").textContent = slide.text;
       onboardingRun.diagnosticsToken += 1;
       if (slide.prefs) onboardingRun.renderPrefs();
+      else if (slide.recovery) onboardingRun.renderRecovery();
       else $("onboarding-actions").classList.add("hidden");
     }
     const dots = $("onboarding-dots");
@@ -386,7 +425,18 @@
     //: "Skip" beside a primary that says "Start the tour", so the one thing it
     //: was answering was the one thing it did not name. It names it there.
     const skip = $("onboarding-skip");
-    skip.textContent = last && tourOn ? "Skip the tour" : "Skip";
+    //: "the tour" folds away on phones (`.onboarding-skip-tail`): "Skip the tour", Back and "Start the tour" were 302px in a
+    //: 278px footer at 360, so the row wrapped and left Skip alone above the other two (L-ui-modernisation-278).
+    skip.textContent = "Skip";
+    if (last && tourOn) {
+      const tail = document.createElement("span");
+      tail.className = "onboarding-skip-tail";
+      tail.textContent = " the tour";
+      skip.append(tail);
+      skip.setAttribute("aria-label", "Skip the tour");
+    } else {
+      skip.removeAttribute("aria-label");
+    }
     skip.title = last
       ? "Go straight to the app. You can start the tour any time from Settings, Help."
       : "Close the welcome and go straight to the app";
@@ -534,6 +584,9 @@
   function showOnboarding() {
     lazyScript("/css/first-run-lazy.css");
     onboardingRun.index = 0;
+    const at = ONBOARDING_SLIDES.indexOf(RECOVERY_SLIDE);
+    if (at >= 0) ONBOARDING_SLIDES.splice(at, 1);
+    if (window.offerRecoveryKey?.pending?.password) ONBOARDING_SLIDES.splice(2, 0, RECOVERY_SLIDE);
     overlayReturnFocus = document.activeElement;
     renderOnboardingSlide();
     $("onboarding-overlay").classList.remove("hidden");

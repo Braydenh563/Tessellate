@@ -209,6 +209,7 @@ function updatePeekAvailability(section) {
 async function openSettingsModal(section = "models", scrollToId = null) {
   //: Built first: the control lookups below read the lazy body (settings-body.js).
   surfaceBuild("settings");
+  if (scrollToId && window.openAppearancePanel?.reveal?.($(scrollToId))) return; // a setting the panel holds is shown there
   //: **The control names its own section** (INBOX 444). A caller that passes
   //: both used to be right only until the control moved: Search relevance went
   //: from General to Search and index and every link to it opened a section
@@ -244,7 +245,6 @@ async function openSettingsModal(section = "models", scrollToId = null) {
   }
   $("settings-modal").classList.remove("hidden");
   document.body.classList.add("settings-open");
-  //: The window's own selects outside a pane; each pane wraps its own when shown (L-world-class-14).
   for (const select of $("settings-modal").querySelectorAll("select")) if (!select.closest(".settings-section")) enhanceSelect(select);
   // Runs on open rather than once at load: several sections are built
   // lazily, and a pass that ran before they existed would leave exactly the

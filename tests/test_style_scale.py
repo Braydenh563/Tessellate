@@ -844,12 +844,14 @@ def test_the_nested_surfaces_are_concentric():
 #: rules from 00, which this count skips, stayed in boot).
 #: 2026-12-05, the two branches merged: each sheet set to what it serves, 261 to 250;
 #: the companion rules the other branch had moved went back to characters-lazy (07 57 to 43, characters 12 to 20).
+#: 2026-12-05, the second merge (L-ui-modernisation-3, the other branch's token pass ported onto the split sheets): each
+#: sheet set to what it serves, 250 to 240.
 LITERAL_HEIGHTS = {
-    "01-forms-settings.css": 24, "02-chat-graph.css": 31, "03-dashboard-widgets.css": 18,
-    "04-chat-dock-appearance.css": 22, "05-sidebars-themes.css": 30, "06-timeline-dialogs.css": 22,
-    "07-whiteboard-misc.css": 42, "09-editor.css": 3,
-    "library-lazy.css": 31, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1, "reply-kit-lazy.css": 1,
-    "inbox-lazy.css": 1, "chord-guide-lazy.css": 3, "characters-lazy.css": 20,
+    "01-forms-settings.css": 21, "02-chat-graph.css": 31, "03-dashboard-widgets.css": 18,
+    "04-chat-dock-appearance.css": 22, "05-sidebars-themes.css": 28, "06-timeline-dialogs.css": 21,
+    "07-whiteboard-misc.css": 40, "09-editor.css": 3,
+    "library-lazy.css": 31, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
+    "inbox-lazy.css": 1, "chord-guide-lazy.css": 3, "characters-lazy.css": 19,
 }
 LITERAL_HEIGHT = re.compile(r"(?<![-\w])(?:min-|max-)?height:\s*[0-9.]+(?:rem|px)\s*[;}]")
 

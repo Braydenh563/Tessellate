@@ -1219,6 +1219,9 @@ class DeskCompanion:
         perch_free = getattr(engine, "perch_free", None)
         if callable(perch_free):
             out["perch"] = perch_free()  # "Sit on a window" greyed when it cannot be done (L-ui-modernisation-22)
+        left = int(self.snooze_until - self._now())
+        if left > 0:
+            out["snooze_left"] = left  # seconds; the menu says how long the figure is still away
         doing = getattr(engine, "doing", None)
         if callable(doing) and (said := doing()):
             out["doing"] = said  # the menu's first line while a prop or spell is in hand (INBOX 1718 b)

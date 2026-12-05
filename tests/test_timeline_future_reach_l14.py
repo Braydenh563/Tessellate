@@ -15,7 +15,8 @@ from datetime import timedelta
 
 import pytest
 
-from tessellate.core.database import Entry, utcnow
+from tessellate.core import database
+from tessellate.core.database import Entry
 from tests._clock import SUITE_NOW, pin_clock
 
 
@@ -29,13 +30,13 @@ def _seed(client, session) -> str:
         response = client.post("/entries", json={"content": f"Past note {index}"})
         assert response.status_code == 201
         entry = session.get(Entry, response.json()["id"])
-        entry.created_at = utcnow() - timedelta(days=index + 1)
+        entry.created_at = database.utcnow() - timedelta(days=index + 1)
         session.commit()  # a pending write would lock the next request out
     for text, days in (("a week ahead", 7), ("a month ahead", 31)):
-        due = (utcnow() + timedelta(days=days)).isoformat()
+        due = (database.utcnow() + timedelta(days=days)).isoformat()
         made = client.post("/reminders", json={"text": text, "due_at": due})
         assert made.status_code in (200, 201)
-    return (utcnow() + timedelta(days=31)).date().isoformat()
+    return (database.utcnow() + timedelta(days=31)).date().isoformat()
 
 
 @pytest.mark.parametrize("scale", ["day", "week", "month"])

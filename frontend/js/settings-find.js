@@ -68,13 +68,10 @@
     //: Asked for its side effect: the observer that marks a pane stale (settings.js).
     settingsSectionText(null);
     const rows = [];
-    //: Popped out, Appearance's rows sit in its panel (L-ui-modernisation-19), outside
-    //: the window the observer watches, so they are read fresh on each scan.
-    for (const pane of document.querySelectorAll("#settings-modal .settings-section, .appearance-panel-body")) {
-      const loose = pane.matches(".appearance-panel-body");
-      let part = loose ? null : settingRowsScan.panes.get(pane);
-      if (!part) part = settingRowsScan.pane(pane);
-      if (!loose) settingRowsScan.panes.set(pane, part);
+    //: The Appearance panel's body counts as the Appearance pane while it hosts the page (empty otherwise; L-ui-modernisation-19).
+    for (const pane of document.querySelectorAll("#settings-modal .settings-section, #appearance-panel .appearance-panel-body")) {
+      let part = settingRowsScan.panes.get(pane);
+      if (!part) settingRowsScan.panes.set(pane, (part = settingRowsScan.pane(pane)));
       rows.push(...part);
     }
     return rows;
@@ -92,7 +89,7 @@
       if (until) settingRowsScan.partial.set(pane, run);
     }
     const { rows, list } = run;
-    const name = pane.matches(".appearance-panel-body") ? "appearance" : pane.id.slice("settings-".length);
+    const name = pane.dataset.rowsAs || pane.id.slice("settings-".length);
     const nav = document.querySelector(`#settings-nav [data-section="${name}"]`);
     const sectionLabel = nav ? nav.textContent.trim() : name;
     while (run.at < list.length) {
@@ -291,10 +288,8 @@
   //: only when it is not already in the window and draws the same ring every
   //: catalogue deep link draws.
   function openSettingRow(row) {
-    //: Popped out, the row is in the Appearance panel: the window steps aside for it.
-    const panel = row.el.closest(".appearance-panel-body");
-    if (!panel) showSettingsSection(row.section);
-    else if (settingsModalOpen()) closeSettingsModal();
+    if (row.el.isConnected && window.openAppearancePanel?.reveal?.(row.el)) return;
+    showSettingsSection(row.section);
     requestAnimationFrame(() => {
       const el = row.el;
       if (!el.isConnected) return;
@@ -1101,5 +1096,5 @@
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: One property of the scan object, not a global of its own (the global-name cap).
   settingRowsScan.warmSoon = settingRowsWarmSoon;
-  Object.assign(window, { findSettings, openSettingRow, renderCredits, renderHelpTopics, renderSettingResults, settingQueryAlts, settingResultsKey, settingRowIsTopic, settingRowText, settingRowsScan, settingsIndexWatchSection });
+  Object.assign(window, { settingRowsDrop: (el) => settingRowsScan.panes.delete(el), findSettings, openSettingRow, renderCredits, renderHelpTopics, renderSettingResults, settingQueryAlts, settingResultsKey, settingRowIsTopic, settingRowText, settingRowsScan, settingsIndexWatchSection });
 })();

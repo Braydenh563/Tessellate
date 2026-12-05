@@ -19,7 +19,7 @@ from tessellate.ai import (
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_extra
+from tessellate.api import chat_extra, study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.api.chat_attach import _attached_notes
@@ -144,7 +144,7 @@ def _act_events(req: _StreamRequest, prepared: dict) -> Iterator[dict]:
     if app_verb:
         yield {"type": "answer", "delta": act_registry.app_verb_line(app_verb)}
         return
-    if req.body.notes_only and (parsed or {}).get("intent") != "find":
+    if req.body.notes_only and (parsed or {}).get("intent") not in ("find", "open_object"):
         yield {"type": "answer", "delta": acts.ask_line(parsed)}
         return
     if parsed is None:
@@ -181,6 +181,9 @@ def _act_planned_events(req: _StreamRequest, parsed: dict) -> Iterator[dict]:
     yield {"type": "answer", "delta": planned["line"]}
     if card:
         yield {**card, "_say": say}
+    elif planned.get("open"):
+        #: A button per thing the name matched, drawn as a reply panel (reply-kit.js `replyOpenPanel`).
+        yield {"type": "panel", "panel": "open_items", "items": planned["open"]}
     elif planned.get("navigate"):
         yield {"type": "navigate", "surface": planned["navigate"], **({"minutes": planned.get("minutes"), "tab": planned["tab"]} if planned.get("tab") else {})}
 
@@ -194,6 +197,10 @@ def _forced_notes(req: _StreamRequest, follow: object) -> bool:
         return True
     if not req.body.notes_only:
         return False
+    from tessellate.ai import open_acts
+
+    if open_acts.read(req.question or ""):
+        return False  # "show me the test board" is the open act's, not a listing of notes
     if composer_lists.computed_kind(req.question) is not None or composer_digest_sentences.shows_the_lot(req.question):
         return True
     #: "summarise my gym notes": a look-up, and Ask is where look-ups are
@@ -232,12 +239,14 @@ def _this_note_said(req: _StreamRequest) -> str | None:
 
 def _extra_events(req: _StreamRequest, follow) -> list[dict] | None:  # noqa: ANN001
     """`chat_extra`'s readers (a study, a plan, a sum) on this turn."""
-    return chat_extra.events(
+    found = chat_extra.events(
         req.session, follow.question if follow else req.question, req.history or [], now=user_now(deps.get_config()).replace(tzinfo=None),
         seed=_reply_seed(req)[1], open_ids=[i for i in [req.body.open_note_id, *req.body.note_ids] if i],
         follow_kind=follow.kind if follow else "", said=follow.said if follow else "", asked=req.body.question, ask=bool(req.body.notes_only),
         voice=_cs()._chat_voice(req),
     )
+    #: A quiz or deck made this turn is kept in the Library (L-chat-285).
+    return study_sets.keep(req.session, found) if found else found
 
 
 def _this_note_events(req: _StreamRequest) -> list[dict] | None:
@@ -250,7 +259,7 @@ def _quiz_said(events: list[dict]) -> bool:
     score, an ask for a source or a deck), not an older reader's answer to a
     message that only looked like a reply."""
     said = "".join(str(e.get("delta") or "") for e in events if e.get("type") == "answer")
-    return any(k in said for k in ("**Quiz on ", "Quiz finished", "flashcards", "cards from", "a tag or", "a tag, or", "quiz yet", "to study from", "run in Chat now"))
+    return any(k in said for k in ("**Quiz on ", "Quiz finished", "flashcards", "cards from", "a tag or", "a tag, or", "quiz yet", "to study from", "run in Chat now", "to retry", "**Flashcards from ", "Deck done"))
 
 
 def _quiz_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001

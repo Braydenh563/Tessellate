@@ -354,6 +354,12 @@ let libraryCounts = {};
 let libraryOverview = {};
 let libraryKind = "all";
 
+//: The Library kinds stored as documents: renamed, deleted and restored by
+//: the document routes (a diagram 1546 D5, a quiz or deck L-chat-285).
+function libraryIsDoc(kind) {
+  return ["document", "diagram", "quiz", "deck"].includes(kind);
+}
+
 //: The kinds the server cut at its per-kind page (`truncated` in GET
 //: /library), and the full payload as it came, so a search can swap in the
 //: server's own matches for those kinds and clearing it can put the page
@@ -398,6 +404,10 @@ const LIBRARY_KINDS = [
   //: A Mermaid diagram is a document of the `mmd` type (1546 D5); the server lists it as
   //: its own kind, and it opens in the Documents editor like any document.
   { key: "diagram", icon: "ph:flow-arrow", label: "Diagrams" },
+  //: A quiz or flashcard deck Chat keeps (L-chat-285, CHAT_PLAN decision 82): a
+  //: marked document, opened by taking it again in Chat.
+  { key: "quiz", icon: "ph:exam", label: "Quizzes" },
+  { key: "deck", icon: "ph:cards", label: "Flashcards" },
   // Drafts used to be a Library sub-tab of its own. It is a *filter over
   // notes*, not a separate kind of thing, and it only sat up there because
   // this chip row did not exist when it was added, so it moved here, which

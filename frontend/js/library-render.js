@@ -111,7 +111,6 @@ function renderLibrary(options) {
     //: the top every time (traced: the offset was still 400 when the tab
     //: showed, then 0 on the re-render's first layout).
     const cols = libraryColumnCount(grid);
-    //: A card whose id was not drawn last time fades in (L462), never on the first draw or a changed view.
     renderLibrary.rows.begin(`${libraryKind}|${query}|${libraryCurrentPage}|${libraryView()}`, grid);
     grid.replaceChildren();
     grid.classList.toggle("library-list", libraryView() === "list");
@@ -124,12 +123,10 @@ function renderLibrary(options) {
       columns.push(col);
     }
     grid.append(...columns);
-    // Same incremental renderer the Notes list uses. The Library holds notes,
-    // documents, images, chats and skills together, so it is the one list that
-    // can be larger than any single collection in the app.
-    //: In columns, card i goes to column i mod n and the renderer is handed an
-    //: empty fragment for it, so a chunk that lands later still deals its
-    //: cards across the same columns in the same order.
+    // Same incremental renderer the Notes list uses. The Library holds notes, documents, images, chats and
+    // skills together, so it is the one list that can be larger than any single collection in the app.
+    //: In columns, card i goes to column i mod n and the renderer is handed an empty fragment for it, so a
+    //: chunk that lands later still deals its cards across the same columns in the same order.
     renderIncrementally(grid, items, (item, i) => {
       const card = renderLibrary.rows.row(libraryKeyOf(item), "", () => libraryCard(item));
       if (!columns.length) return card;
@@ -224,6 +221,7 @@ function renderLibrary(options) {
   }
 }
 
+//: A card whose id was not drawn last time fades in (L462), never on the first draw or a changed view.
 renderLibrary.rows = windowRows.keyed(true);
 
 // What you can do to a thing without leaving the surface you found it on. A
@@ -242,13 +240,14 @@ renderLibrary.rows = windowRows.keyed(true);
 // thing in this app (INBOX 483, `appLinkMenuItem`, router.js). A note has no
 // wiki link here: an untitled one is named by its first sixty characters,
 // which is not a name a link can be trusted to find.
-function libraryCopyActions(kind, title, id) {
+//: A property, not a global name (the scope ratchet): only the wrapper below calls it.
+withLibraryCopyActions.copies = function libraryCopyActions(kind, title, id) {
   const name = String(title || "").replace(/^#{1,6}\s+/, "").trim();
   if (!name || kind === "activity" || kind === "tag" || kind === "highlight") return [];
   const out = [
     makeMenuItem("ph:copy Copy title", "Copy the name to the clipboard", () => copyToClipboard(name)),
   ];
-  if (kind === "document" || kind === "diagram") {
+  if (libraryIsDoc(kind)) {
     out.push(
       makeMenuItem("ph:brackets-square Copy wiki link", "Copy a [[wiki link]] to paste into a note or a document", () =>
         copyToClipboard(`[[${name}]]`)
@@ -256,14 +255,20 @@ function libraryCopyActions(kind, title, id) {
     );
   }
   if (id != null && ["note", "document", "chat", "board", "map"].includes(kind)) out.push(appLinkMenuItem(kind, id));
-  else if (id != null && kind === "diagram") out.push(appLinkMenuItem("document", id));
+  else if (id != null && libraryIsDoc(kind)) out.push(appLinkMenuItem("document", id));
   return out;
-}
+};
+
+//: A quiz or deck's first row (L-chat-285): take it again in Chat, from the notes as they are now.
+libraryActions.retake = (item) =>
+  item.kind === "quiz" || item.kind === "deck"
+    ? [makeMenuItem(item.kind === "quiz" ? "ph:exam Retake in Chat" : "ph:cards Study in Chat", "Take it again in Chat, from the notes as they are now", () => openLibraryItem(item))]
+    : [];
 
 //: Before the first destructive row, so Delete stays the last thing in the
 //: menu, where every menu in the app keeps it.
 function withLibraryCopyActions(items, kind, title, id) {
-  const copies = libraryCopyActions(kind, title, id);
+  const copies = withLibraryCopyActions.copies(kind, title, id);
   //: Before Archive as well as Delete, so the rows that put a thing away stay
   //: together at the end rather than the copies splitting them.
   const put = /\b(Delete|Move to bin|Remove|Archive|Unarchive)\b/;
@@ -289,8 +294,8 @@ function libraryActions(item) {
   if (item.kind === "chat") {
     return libraryActions.chat(item, reload);
   }
-  if (item.kind === "document" || item.kind === "diagram") {
-    return [
+  if (libraryIsDoc(item.kind)) {
+    return [...libraryActions.retake(item),
       makeMenuItem("ph:pencil-simple Rename", "Rename this document", async () => {
         const next = await promptDialog("Rename this document", item.title);
         if (!next) return;
