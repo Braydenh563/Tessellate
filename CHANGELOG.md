@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Sheets: a form sheet (quick note, other `<sheet-host>` dialogs) closed and opened again inside its exit fade came back blank, because the old sheet's cleanup hid the host the new sheet held (L-ui-modernisation-30; the quick-add sweep's note surface scored 1 of 10, the sweep reopened the sheet at once). The cleanup now acts only for the current sheet; `tests/test_sheet_host_reopen.py`.
 - Welcome footer on phones (L-ui-modernisation-33): the last slide's Skip, Back and Start the tour share one row at 360 and 320 (Skip tops 633.8 vs 687.4 before, equal now); "Skip the tour" reads "Skip" on phones with the full name kept as its label, and the footer gaps tighten.
 - Note row menu (L-ui-modernisation-32): the 32px painted ⋯ button on phones keeps its 44px hit area (measured with `elementFromPoint`); pinned by `tests/test_entry_menu_target_phone.py`.
 - Open by name (owner): `Open "Test Document"`, "go to the budget board" and "find the mind map Roadmap" in Ask or Chat now answer with a line and an Open button per match (one clear match, or a short list of up to five), through `openLibraryItem`; before, the open was answered as a topic summary. No model needed; private items are never offered. `ai/open_acts.py`, the `open_items` reply panel, `tests/test_open_acts.py`.
