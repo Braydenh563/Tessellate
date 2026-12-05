@@ -17,8 +17,7 @@ from collections.abc import Iterator
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
-from tessellate.ai import composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, question_noise, verdicts, why
-from tessellate.ai import composer_digest_insight
+from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, question_noise, verdicts, why
 from tessellate.ai import cite_marks, composer_digest_sentences
 from tessellate.ai import composer_dialogue, task_routing
 from tessellate.ai.answer_trim import trim_assistant_padding
@@ -225,7 +224,7 @@ def _insight_level() -> str:
     except Exception:  # noqa: BLE001  # no preference is the default
         logging.getLogger(__name__).debug("_insight_level: no preference is the default", exc_info=True)
         return "one"
-    return value if value in composer_digest_insight.INSIGHT_LEVELS else "one"
+    return value if value in composer_digest.INSIGHT_LEVELS else "one"
 
 
 def _meaning_loading() -> bool:

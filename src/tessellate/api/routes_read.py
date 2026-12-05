@@ -240,10 +240,10 @@ def answer_flashcards(title: str = Query("Answer", max_length=200), text: str = 
     nowhere, the page saves it as a document with an undo. `count` 0 says the
     answer holds nothing to ask about."""
     from tessellate.ai import study
-    from tessellate.ai import composer_decks
+    from tessellate.ai import composer_study
 
     deck = study.cards(text)
-    return {"count": len(deck), "text": composer_decks.deck_text_titled(title.strip() or "Answer", deck) if deck else ""}
+    return {"count": len(deck), "text": composer_study.deck_text_titled(title.strip() or "Answer", deck) if deck else ""}
 
 
 class EditBody(BaseModel):

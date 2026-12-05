@@ -84,11 +84,10 @@ from tessellate.ai.composer_digest_chips import (  # noqa: F401  (re-exported: c
     _result,
 )
 from tessellate.ai.composer_digest_insight import (  # noqa: F401  (re-exported: callers and tests read them here)
+    INSIGHT_LEVELS as INSIGHT_LEVELS,
     _confirmed_first,
     _volunteer,
 )
-
-
 
 
 def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fact | None:

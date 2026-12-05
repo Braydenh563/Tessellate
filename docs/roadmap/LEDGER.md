@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 1 | 0 | 0 | 0 | 1 |
 | whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
-| documents | 0 | 0 | 0 | 0 | 0 | 0 |
+| documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
 | ui-modernisation | 0 | 4 | 1 | 2 | 3 | 5 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 4 | 0 | 0 | 5 | 4 |
-| all | 0 | 12 | 1 | 2 | 8 | 13 |
+| all | 0 | 13 | 1 | 2 | 8 | 14 |
 
 ## graph
 
@@ -28,7 +28,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-whiteboard-83** `whiteboard` open, S: Whiteboard: resetting a rotated frame (double-click the rotate handle) leaves its stickies rotated. From owner 2026-12-05 screenshot. Evidence: Owner: 'I rotated the whole frame but when I double click reset the rotation, the sticky notes didnt change back with the rest'. Screenshot: Frame 1 back at 0 degrees with its cards, but the sticky 'test note' (and its handles) still tilted about 10 degrees and nudged out of the frame top-left.
 
 ## documents
-
+- [ ] **L-documents-122** `documents` open, S: Diagram builder's Open an existing diagram misses diagrams saved in documents. From owner 2026-12-05 screenshot. Evidence: Owner: 'I have at least one other diagram saved in my documents editor but it isnt showing here'. Diagram builder, Open an existing diagram, Choose a diagram lists only 'Diagram 2026-11-11 07:10 l0xb, Changed 3 weeks ago'. A diagram (mermaid block or .mmd/diagram document) saved inside the documents editor is missing: the picker likely lists only standalone diagram files, not diagrams embedded in documents.
 
 ## mindmap
 - [ ] **L-mindmap-30** `mindmap` open, S: Mind map topic colour popover overflows the bottom of the window. From owner 2026-12-05 screenshot. Evidence: Owner: 'the menu went off the screen for colour picking on the mind map'. Topic colour popover (Recent, Colours, Preset colours, More colours, Custom hex/RGB, Pick from the board, From screen, Take a shape's border) runs past the window bottom at about 1280x752 logical: the toggle row is cut off under the taskbar.

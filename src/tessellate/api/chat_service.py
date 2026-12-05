@@ -193,7 +193,6 @@ def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
     )
 
 
-
 def _chat_images(session: Session, body: ChatRequest, model_manager, ollama) -> tuple[list, list[str], str]:  # noqa: ANN001
     """The attached pictures, those the chat model sees itself, and the
     captions written for a model that cannot see them."""
@@ -364,11 +363,8 @@ def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterato
     said under it. The agent path checks its own (`agent.py`, H2). A model that
     stopped leaves the composed answer under MODEL_STOPPED_NOTE: the engine's
     words, not the model's."""
-    if MODEL_STOPPED_NOTE in t.answer_text or t.exact_grounding is not None or not t.answer_text:
-        return
-    #: No model and no tool fallback ran: the words are the engine's ("The last
-    #: thing you wrote was 3 October" read its date from the row, in no note).
-    if not t.ollama_running and not t.tools_only:
+    #: No model and no tool fallback ran: the words are the engine's, dates read from rows (L-chat-299).
+    if MODEL_STOPPED_NOTE in t.answer_text or t.exact_grounding is not None or not t.answer_text or not (t.ollama_running or t.tools_only):
         return
     if not _checks_grounding(prepared, t.agentic, t.composing, t.conversational):
         return
