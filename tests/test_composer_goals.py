@@ -3,7 +3,11 @@
 while the Goals tab held "Finish Snipdeck" (no steps) and "Finish Tessellate"
 (0 of 5). The composer now reads the Goals table: the list with X of Y done,
 one goal's open steps, and with a model up the same answer is handed over as
-facts (CHAT_PLAN decision 75, parity)."""
+facts (CHAT_PLAN decision 75, parity).
+
+Reads source text because: the Dashboard Goals widget is opt-in wiring across three
+scripts, and its presence in the widget list is a load-order fact a unit test cannot
+render; the bar width is measured in the CHANGELOG line."""
 
 from __future__ import annotations
 
