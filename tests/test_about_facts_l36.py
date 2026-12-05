@@ -32,7 +32,7 @@ def test_one_lead_paragraph_holds_the_old_name():
     #: tests/test_about_name_904.py), so the sentence is looked for inside that paragraph.
     lead = hero.split('class="muted about-lead"', 1)[1].split("</p>", 1)[0]
     assert "Formerly MemoryMap AI." in lead and "<p" not in lead
-    assert hero.count("MemoryMap AI") == 1
+    assert hero.count("MemoryMap AI") == 1  # brand: keep
 
 
 def test_every_fact_is_a_tile_and_the_licence_links_to_github():
