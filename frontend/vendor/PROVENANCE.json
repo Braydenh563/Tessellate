@@ -382,8 +382,8 @@
   },
   "phosphor/Phosphor.woff2": {
    "library": "Phosphor Icons",
-   "sha256": "a38df027e077a74ffb4033acdb922a34e8d79b6f9403ffc2c64a99b1e541581f",
-   "size": 56812
+   "sha256": "7c4857ad13775e976a55e973ad88851ec740fd23e421d628aec34dcdeaa3fdf5",
+   "size": 56868
   },
   "phosphor/style.css": {
    "library": "Phosphor Icons",
