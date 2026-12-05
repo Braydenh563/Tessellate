@@ -26,9 +26,7 @@ for th in ("light", "dark"):
         steps = sorted(max(abs(p[i] - ground[i]) for i in range(3)) for p in ring)
         typ = steps[len(steps) // 2] if steps else 0
         cover = len(ring) / len(px)
-        best = best if best and best[0] >= ratio else (ratio, step, ground, far, typ, cover)
-        continue
         if best is None or ratio > best[0]:
-            best = (ratio, step, ground, far)
+            best = (ratio, step, ground, far, typ, cover)
     if best:
         print(f"{th}: peak ratio {best[0]:.2f} step {best[1]} | typical step {best[4]} of 255, ring pixels {best[5]*100:.2f}% | ground {best[2]} peak {best[3]}")
