@@ -1152,16 +1152,20 @@ def extract_and_store(upload_id: int, image_path: Path) -> None:
     # ai.embeddings`, and this is its wrong-direction edge: `deps` is the
     # container that builds the embedding service, so nothing it builds
     # should name it back. Runtime behaviour is identical.
+    #: One conditional UPDATE, not a read then a write: a reading asked for
+    #: or typed by hand while this pass ran stands ("Read with RapidOCR" came
+    #: back with this pass's Tesseract text, PR 211 CI, and again on a loaded
+    #: runner 2026-12-05 when that check and this write were two statements).
+    #: A deleted upload matches no row.
+    from sqlalchemy import or_, update
+
     with deps.get_db().session() as session:
-        upload = session.get(MediaUpload, upload_id)
-        if upload is None:
-            return  # deleted (or its upload never committed) before OCR finished
-        if upload.ocr_text:
-            #: Read again or typed by hand while this pass ran: that reading
-            #: stands ("Read with RapidOCR" came back with this pass's
-            #: Tesseract text, PR 211 CI).
-            return
-        upload.ocr_text = text
+        session.execute(
+            update(MediaUpload)
+            .where(MediaUpload.id == upload_id)
+            .where(or_(MediaUpload.ocr_text.is_(None), MediaUpload.ocr_text == ""))
+            .values(ocr_text=text)
+        )
         session.commit()
 
 

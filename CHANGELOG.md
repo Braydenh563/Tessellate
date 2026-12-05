@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- OCR: the background reading writes with one conditional update, so a "Read with RapidOCR" or a hand-typed reading made while it ran is never overwritten (flaky `test_an_image_read_with_rapidocr_by_name` on a loaded runner)
 - Chat agent (L-chat-276): an accepted document edit, a board item's new text and a renamed tag show their lines out and in under the change row, as a note edit did; the old value is the Undo's argument
 - Agent popup (owner, 2026-12-01): the footer is two tiers. The "Use this note" toggle has the width to itself, and the status (wrapping, never cut, held to two lines by cutting the question at 36 characters) sits beside the menu and Stop. A tool label no longer ends in a stray "…". Stop is the menu's height. Measured at card widths 360, 480 and 640, light and dark: status 3, 2 and 1 lines to 2, 1 and 1, none clipped; foot 71, 61 and 61 to 71, 61 and 61 with no note, 114, 106 and 83 with one open; Stop 28px beside the menu's 28; nothing under the resize grip.
 - Lag (mapperf, links do not double a branch drag): a rigid link inside a dragged branch is the drag layer's alone, so the drop's save no longer compiles and rewrites its path in the drop frame (300 links: the save's 57ms of script gone from the drop; CI drop 25.2ms without links, 57.8 with)

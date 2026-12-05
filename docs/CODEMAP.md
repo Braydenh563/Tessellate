@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9290, frontend ids 2883, CSS sections 549, backend routes 743, backend modules 11785, test files 3343, tests 25087, plan headings 699, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9290, frontend ids 2883, CSS sections 549, backend routes 743, backend modules 11785, test files 3343, tests 25088, plan headings 699, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9290)
 
@@ -27960,7 +27960,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_adopt_tesseract` | src/tessellate/core/ocr.py:136 |
-| `_binary_install_attempt` | src/tessellate/core/ocr.py:1210 |
+| `_binary_install_attempt` | src/tessellate/core/ocr.py:1214 |
 | `_block_regions` | src/tessellate/core/ocr.py:566 |
 | `_extra_size` | src/tessellate/core/ocr.py:675 |
 | `_image_size` | src/tessellate/core/ocr.py:507 |
@@ -27987,7 +27987,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_region_data` | src/tessellate/core/ocr.py:851 |
 | `_registry_tesseract_dir` | src/tessellate/core/ocr.py:75 |
 | `_word_box` | src/tessellate/core/ocr.py:986 |
-| `attempt_binary_install` | src/tessellate/core/ocr.py:1235 |
+| `attempt_binary_install` | src/tessellate/core/ocr.py:1239 |
 | `clear_language_cache` | src/tessellate/core/ocr.py:251 |
 | `effective_language` | src/tessellate/core/ocr.py:314 |
 | `engine` | src/tessellate/core/ocr.py:381 |
@@ -27995,7 +27995,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `engine_status` | src/tessellate/core/ocr.py:616 |
 | `extra_size` | src/tessellate/core/ocr.py:667 |
 | `extract_and_store` | src/tessellate/core/ocr.py:1114 |
-| `extract_in_background` | src/tessellate/core/ocr.py:1168 |
+| `extract_in_background` | src/tessellate/core/ocr.py:1172 |
 | `extract_region_text` | src/tessellate/core/ocr.py:813 |
 | `extract_regions` | src/tessellate/core/ocr.py:868 |
 | `extract_text` | src/tessellate/core/ocr.py:734 |
@@ -30807,7 +30807,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25087)
+## Tests (25088)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -32960,7 +32960,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_obj_review_1031.py | 24 |
 | tests/test_obj_tray.py | 14 |
 | tests/test_object_actions.py | 8 |
-| tests/test_ocr.py | 20 |
+| tests/test_ocr.py | 21 |
 | tests/test_ocr_clean_loops.py | 7 |
 | tests/test_ocr_edit.py | 3 |
 | tests/test_ocr_engine.py | 12 |
