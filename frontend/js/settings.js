@@ -207,6 +207,7 @@ function updatePeekAvailability(section) {
 // Preferences: otherwise it's a link to "somewhere in here, scroll and
 // find it yourself", which is what it was before this existed.
 async function openSettingsModal(section = "models", scrollToId = null) {
+  if (scrollToId && window.openAppearancePanel?.reveal?.($(scrollToId))) return; // a setting the panel holds is shown there
   //: **The control names its own section** (INBOX 444). A caller that passes
   //: both used to be right only until the control moved: Search relevance went
   //: from General to Search and index and every link to it opened a section
@@ -232,7 +233,6 @@ async function openSettingsModal(section = "models", scrollToId = null) {
   }
   $("settings-modal").classList.remove("hidden");
   document.body.classList.add("settings-open");
-  //: The window's own selects outside a pane; each pane wraps its own when shown (L-world-class-14).
   for (const select of $("settings-modal").querySelectorAll("select")) if (!select.closest(".settings-section")) enhanceSelect(select);
   // Runs on open rather than once at load: several sections are built
   // lazily, and a pass that ran before they existed would leave exactly the
@@ -1421,7 +1421,7 @@ function renderThemeToggle() {
   const dark = resolvedTheme() === "dark";
   setLabel(button, dark ? "ph:sun" : "ph:moon");
   const next = dark ? "light" : "dark";
-  button.title = shortcutTitle(`Switch to ${next} mode`, "toggleTheme");
+  button.title = `${shortcutTitle(`Switch to ${next} mode`, "toggleTheme")}. Right-click for Appearance`;
   button.setAttribute("aria-label", `Switch to ${next} mode`);
 }
 

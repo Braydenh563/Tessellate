@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 21 | 2 | 4 | 19 | 119 |
+| ui-modernisation | 96 | 20 | 2 | 4 | 19 | 118 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 38 | 5 | 4 | 27 | 139 |
+| all | 96 | 37 | 5 | 4 | 27 | 138 |
 
 ## graph
 
@@ -41,7 +41,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-10** `ui-modernisation` open, M: Draw the missing desk frames: hang by feet, sloth, chair, lean, tail-curl pot. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:873. Evidence: Open line in the plan's prose a session could miss. compalive-1109.md (git history) still lists missing desk frames with no LEDGER row: hang_by_feet, sloth, chair, lean, back_float, the pot in the tail curl, and a card box for the card nap. dangle and kick were built in W31.
 - [ ] **L-ui-modernisation-14** `ui-modernisation` open, M: Bring hidden key handlers into the shortcut table and palette. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1008. Evidence: Open line in the plan's prose a session could miss. A 13.1 recognition-over-recall finding with no decision or row.
 - [ ] **L-ui-modernisation-17** `ui-modernisation` open, L: Split filterLibraryImagesGallery along its seams. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1033. Evidence: Open line in the plan's prose a session could miss. A 13.2 Library row not in 13c, with no LEDGER row.
-- [ ] **L-ui-modernisation-19** `ui-modernisation` open, M: Finish the Appearance panel leftovers: deep links, door, search, peek. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1262. Evidence: Open line in the plan's prose a session could miss. The deleted list holds six untracked leftovers: deep links while popped out, a visible theme-button door, Settings search while popped out, peek dimming, panel height, a committed sweep.
 - [ ] **L-ui-modernisation-20** `ui-modernisation` open, M: Apply cheaper-equivalent passes to microbes, aurora and mycelium art. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1264. Evidence: Open line in the plan's prose a session could miss. L460 covers contrast only. The microbes, aurora and mycelium cheaper-equivalent changes are untracked.
 - [ ] **L-ui-modernisation-24** `ui-modernisation` open, S: Move stale UI plan pointers and empty headings to HISTORY. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:778. Evidence: Open line in the plan's prose a session could miss. Stale 'Open' pointers will mislead the session into rebuilding: - 5b is built (HISTORY, TIMELINE Brief 55). - The selection ticks (line 684) were built 2026-09-23. - 1695 (line 1285) is fully built. - Decision 6's countjs 'future pass' (line 213) is done. - Empty headings sit at lines 781, 1251, 1253 and 1270.
 - [ ] **L-ui-modernisation-25** `ui-modernisation` open, M: Verify the 28 remaining 1028 shell rows against the running app. From L623 audit-1028-shell S3 S23 S24 S25 S30 S31 S33 S35 S37 S39 S41 S45 S46 S48 S51 S57 S64 S65 S70 S76 S77 S78 S79 S80 S81 S82 S89 S93. Evidence: Siblings S27 S28 S29 S32 S34 S36 S49 S59 S60 S71 S73 S74 S75 were found built in L623, so most of these likely are too, but no pointer found for these; check each against the app (palette recents, cheat sheet on ?, lock throttle hint, pin to top, bulk tag, saved searches, first-run sample, go back after jump, tag rename, manual sort, precache trim, flashEntry test) and close or fix.

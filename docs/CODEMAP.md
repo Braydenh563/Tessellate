@@ -2,9 +2,9 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9368, frontend ids 2906, CSS sections 538, backend routes 786, backend modules 12738, test files 3491, tests 26070, plan headings 697, app scripts 41, boot scripts 57, script files 590.
+Counts: frontend functions 9369, frontend ids 2906, CSS sections 538, backend routes 786, backend modules 12738, test files 3492, tests 26074, plan headings 697, app scripts 41, boot scripts 57, script files 590.
 
-## Frontend functions (9368)
+## Frontend functions (9369)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2013,7 +2013,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `quitApp` | frontend/js/app-reset.js:9 |
 | `toggleAutonomousPanel` | frontend/js/app-reset.js:57 |
 
-### frontend/js/appearance-panel.js (16)
+### frontend/js/appearance-panel.js (17)
 
 | Name | File:line |
 |---|---|
@@ -2024,15 +2024,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `appearanceJump` | frontend/js/appearance-panel.js:71 |
 | `appearanceMark` | frontend/js/appearance-panel.js:63 |
 | `appearancePaintRows` | frontend/js/appearance-panel.js:95 |
+| `appearanceReveal` | frontend/js/appearance-panel.js:264 |
 | `appearanceSchedulePaint` | frontend/js/appearance-panel.js:103 |
 | `appearanceSectionAt` | frontend/js/appearance-panel.js:44 |
 | `appearanceSetPeek` | frontend/js/appearance-panel.js:108 |
 | `appearanceSpy` | frontend/js/appearance-panel.js:83 |
 | `appearanceTarget` | frontend/js/appearance-panel.js:53 |
 | `appearanceTop` | frontend/js/appearance-panel.js:58 |
-| `appearanceUnhost` | frontend/js/appearance-panel.js:249 |
-| `closeAppearancePanel` | frontend/js/appearance-panel.js:283 |
-| `openAppearancePanel` | frontend/js/appearance-panel.js:256 |
+| `appearanceUnhost` | frontend/js/appearance-panel.js:252 |
+| `closeAppearancePanel` | frontend/js/appearance-panel.js:302 |
+| `openAppearancePanel` | frontend/js/appearance-panel.js:275 |
 
 ### frontend/js/ask-browser.js (11)
 
@@ -8827,45 +8828,45 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `findSettings` | frontend/js/settings-find.js:218 |
-| `helpAlternation` | frontend/js/settings-find.js:769 |
-| `helpApplySearch` | frontend/js/settings-find.js:903 |
-| `helpEmphasis` | frontend/js/settings-find.js:775 |
-| `helpFill` | frontend/js/settings-find.js:796 |
-| `helpMarks` | frontend/js/settings-find.js:809 |
-| `helpMatches` | frontend/js/settings-find.js:887 |
-| `helpQueryTerms` | frontend/js/settings-find.js:879 |
-| `helpSearchBind` | frontend/js/settings-find.js:960 |
-| `helpTopicLink` | frontend/js/settings-find.js:736 |
-| `helpTopicPaint` | frontend/js/settings-find.js:823 |
-| `helpTopicRow` | frontend/js/settings-find.js:845 |
-| `helpTopicsDrop` | frontend/js/settings-find.js:727 |
-| `openSettingRow` | frontend/js/settings-find.js:289 |
-| `renderCredits` | frontend/js/settings-find.js:983 |
-| `renderHelpTopics` | frontend/js/settings-find.js:1031 |
-| `renderSettingResults` | frontend/js/settings-find.js:336 |
-| `settingNearAdd` | frontend/js/settings-find.js:353 |
-| `settingQueryAlts` | frontend/js/settings-find.js:199 |
-| `settingResultItem` | frontend/js/settings-find.js:319 |
-| `settingResultsKey` | frontend/js/settings-find.js:373 |
-| `settingRowIsTopic` | frontend/js/settings-find.js:214 |
+| `findSettings` | frontend/js/settings-find.js:219 |
+| `helpAlternation` | frontend/js/settings-find.js:771 |
+| `helpApplySearch` | frontend/js/settings-find.js:905 |
+| `helpEmphasis` | frontend/js/settings-find.js:777 |
+| `helpFill` | frontend/js/settings-find.js:798 |
+| `helpMarks` | frontend/js/settings-find.js:811 |
+| `helpMatches` | frontend/js/settings-find.js:889 |
+| `helpQueryTerms` | frontend/js/settings-find.js:881 |
+| `helpSearchBind` | frontend/js/settings-find.js:962 |
+| `helpTopicLink` | frontend/js/settings-find.js:738 |
+| `helpTopicPaint` | frontend/js/settings-find.js:825 |
+| `helpTopicRow` | frontend/js/settings-find.js:847 |
+| `helpTopicsDrop` | frontend/js/settings-find.js:729 |
+| `openSettingRow` | frontend/js/settings-find.js:290 |
+| `renderCredits` | frontend/js/settings-find.js:985 |
+| `renderHelpTopics` | frontend/js/settings-find.js:1033 |
+| `renderSettingResults` | frontend/js/settings-find.js:338 |
+| `settingNearAdd` | frontend/js/settings-find.js:355 |
+| `settingQueryAlts` | frontend/js/settings-find.js:200 |
+| `settingResultItem` | frontend/js/settings-find.js:321 |
+| `settingResultsKey` | frontend/js/settings-find.js:375 |
+| `settingRowIsTopic` | frontend/js/settings-find.js:215 |
 | `settingRowText` | frontend/js/settings-find.js:34 |
 | `settingRows` | frontend/js/settings-find.js:51 |
 | `settingRowsScan` | frontend/js/settings-find.js:67 |
-| `settingRowsWarm` | frontend/js/settings-find.js:135 |
-| `settingRowsWarmSoon` | frontend/js/settings-find.js:169 |
-| `settingVocab` | frontend/js/settings-find.js:185 |
-| `settingsIndexBuild` | frontend/js/settings-find.js:580 |
-| `settingsIndexClear` | frontend/js/settings-find.js:546 |
-| `settingsIndexGo` | frontend/js/settings-find.js:460 |
-| `settingsIndexHeads` | frontend/js/settings-find.js:421 |
-| `settingsIndexJump` | frontend/js/settings-find.js:555 |
-| `settingsIndexList` | frontend/js/settings-find.js:452 |
-| `settingsIndexMark` | frontend/js/settings-find.js:509 |
-| `settingsIndexOffset` | frontend/js/settings-find.js:446 |
-| `settingsIndexWatchSection` | frontend/js/settings-find.js:676 |
-| `settingsNavFollow` | frontend/js/settings-find.js:488 |
-| `settingsPaneTitleHead` | frontend/js/settings-find.js:438 |
+| `settingRowsWarm` | frontend/js/settings-find.js:136 |
+| `settingRowsWarmSoon` | frontend/js/settings-find.js:170 |
+| `settingVocab` | frontend/js/settings-find.js:186 |
+| `settingsIndexBuild` | frontend/js/settings-find.js:582 |
+| `settingsIndexClear` | frontend/js/settings-find.js:548 |
+| `settingsIndexGo` | frontend/js/settings-find.js:462 |
+| `settingsIndexHeads` | frontend/js/settings-find.js:423 |
+| `settingsIndexJump` | frontend/js/settings-find.js:557 |
+| `settingsIndexList` | frontend/js/settings-find.js:454 |
+| `settingsIndexMark` | frontend/js/settings-find.js:511 |
+| `settingsIndexOffset` | frontend/js/settings-find.js:448 |
+| `settingsIndexWatchSection` | frontend/js/settings-find.js:678 |
+| `settingsNavFollow` | frontend/js/settings-find.js:490 |
+| `settingsPaneTitleHead` | frontend/js/settings-find.js:440 |
 
 ### frontend/js/settings-health.js (5)
 
@@ -33272,7 +33273,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26070)
+## Tests (26074)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -33352,6 +33353,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_api_locked_by_hand_l529.py | 1 |
 | tests/test_app_import.py | 12 |
 | tests/test_app_questions_182.py | 4 |
+| tests/test_appearance_leftovers_l19.py | 4 |
 | tests/test_appearance_panel.py | 11 |
 | tests/test_appearance_sync.py | 8 |
 | tests/test_arc_fit_floor_l770.py | 1 |
@@ -37189,12 +37191,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/DOCUMENTS_PLAN.md:1231 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4427 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4214 |
-| Needs hardware | docs/roadmap/LEDGER.md:70 |
+| Needs hardware | docs/roadmap/LEDGER.md:69 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:512 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:65 |
+| Owner calls | docs/roadmap/LEDGER.md:64 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4103 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4470 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
@@ -37376,7 +37378,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:127 |
+| Plan session briefs | docs/roadmap/LEDGER.md:126 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:648 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2581 |
@@ -37438,25 +37440,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:143 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:227 |
+| chat | docs/roadmap/LEDGER.md:142 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:226 |
 | documents | docs/roadmap/LEDGER.md:30 |
-| documents | docs/roadmap/LEDGER.md:167 |
-| general | docs/roadmap/LEDGER.md:58 |
+| documents | docs/roadmap/LEDGER.md:166 |
+| general | docs/roadmap/LEDGER.md:57 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:131 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:239 |
+| graph | docs/roadmap/LEDGER.md:130 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:238 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4231 |
 | mindmap | docs/roadmap/LEDGER.md:33 |
-| mindmap | docs/roadmap/LEDGER.md:179 |
-| timeline | docs/roadmap/LEDGER.md:50 |
-| timeline | docs/roadmap/LEDGER.md:203 |
+| mindmap | docs/roadmap/LEDGER.md:178 |
+| timeline | docs/roadmap/LEDGER.md:49 |
+| timeline | docs/roadmap/LEDGER.md:202 |
 | ui-modernisation | docs/roadmap/LEDGER.md:35 |
-| ui-modernisation | docs/roadmap/LEDGER.md:191 |
+| ui-modernisation | docs/roadmap/LEDGER.md:190 |
 | whiteboard | docs/roadmap/LEDGER.md:28 |
-| whiteboard | docs/roadmap/LEDGER.md:155 |
-| world-class | docs/roadmap/LEDGER.md:52 |
-| world-class | docs/roadmap/LEDGER.md:215 |
+| whiteboard | docs/roadmap/LEDGER.md:154 |
+| world-class | docs/roadmap/LEDGER.md:51 |
+| world-class | docs/roadmap/LEDGER.md:214 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2749 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2800 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2907 |
