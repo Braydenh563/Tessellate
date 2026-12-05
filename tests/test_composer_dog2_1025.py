@@ -38,7 +38,7 @@ def test_an_answer_is_still_graded(ask):
 
 
 def test_every_quiz_question_offers_a_stop(client, ask):
-    out = _ask(client, "quiz me on lecture 5", notes_only=True, answer_from="notes", history=[])
+    out = _ask(client, "quiz me on lecture 5", answer_from="notes", history=[])  # a quiz runs in Chat (decision 82)
     asks = out["offer"][0]["offer"]["asks"]
     assert "Stop the quiz" in asks and "Hint" in asks and "Skip" in asks
 

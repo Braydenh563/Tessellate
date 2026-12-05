@@ -669,7 +669,8 @@ HELP_TOPICS: list[dict] = [
         ),
         "body": (
             "With no model running, Ask and Chat still help you study from your own notes. "
-            "Say “quiz me on lecture 5” for questions built from its definitions, bold terms and lists (a request that is not an answer, or the Stop the quiz chip, ends it): "
+            "Quizzes run in Chat, model or none (Ask points there): “quiz me on lecture 5” asks from its definitions, bold terms and lists, "
+            "and “quiz me” alone asks which topic, category, tag or note (a request that is not an answer, or the Stop the quiz chip, ends it): "
             "answer in your own words, and “hint”, “skip” or “stop” work at any time; the score is kept in the "
             "conversation. “Make flashcards from this note” (or from a category such as “Uni”) writes question and answer cards and offers to save "
             "them as a note. “What are the key terms in lecture 5” lists them with the note's own definitions, and "

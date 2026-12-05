@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 14 | 0 | 0 | 0 | 14 |
+| chat | 0 | 13 | 0 | 0 | 0 | 13 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 42 | 5 | 4 | 28 | 143 |
+| all | 96 | 41 | 5 | 4 | 28 | 142 |
 
 ## graph
 
@@ -27,7 +27,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-280** `chat` open, M: A goal step with a day becomes a reminder ('remind me about <step> friday'); ticking the reminder ticks the step. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
 - [ ] **L-chat-281** `chat` open, M: Goal target days join the agenda: composer_plan 'what's due this week', the Timeline and the Dashboard due count. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
 - [ ] **L-chat-282** `chat` open, M: No-model goal acts: 'add <step> to <goal>', 'tick <step>', 'make a goal called X' in Chat with Undo (decision 38), parity with edit_goals. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
-- [ ] **L-chat-283** `chat` open, M: Quiz act moves from Ask to Chat: 'quiz me' in Chat starts it, Ask points to Chat; model-on and model-off parity (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; in Chat "quiz me" and "quiz" were answered "Counted your notes" (42 notes and a category table) plus a "quiz" checklist step, though the owner meant the quiz feature. The Chat intent router sends "quiz", "quiz me", "quiz me on X", "make flashcards" and "test me" to the quiz flow, ahead of count and list and before note search; with no topic it asks which topic, category, tags or notes
 - [ ] **L-chat-284** `chat` open, M: Quiz source picker: topic, category, note group, selected notes or tags, asked for in Chat when the ask is vague, with chips (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; no stored kind
 - [ ] **L-chat-285** `chat` open, M: Quizzes and flashcard decks as a stored Library kind (library kind recipe): reopen, retake, delete, last score (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; no stored kind
 - [ ] **L-chat-286** `chat` open, M: Answer a quiz in Chat one question at a time: mark each, score at the end, offer a retry of the wrong ones (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; no stored kind
