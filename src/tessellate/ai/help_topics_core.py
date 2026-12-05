@@ -388,7 +388,7 @@ HELP_TOPICS: list[dict] = [
             "an Add for a reminder or an event. It shows as a "
             "feed, as a sortable table or as a calendar of a month, a week or a "
             "day. Kinds chooses notes, boards and maps, documents, "
-            "reminders and goals (an open goal with a target day sits on that day); Options sets the grouping, Group by (category, tag "
+            "reminders and goals (on their target day); Options sets the grouping, Group by (category, tag "
             "or thread) and Show group, and the Time range, where On this day "
             "shows today's date in earlier months and years. In the feed, Ctrl and "
             "the mouse wheel, or a pinch, makes the date groups finer or coarser, "

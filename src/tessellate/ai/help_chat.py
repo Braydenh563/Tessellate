@@ -368,7 +368,7 @@ def _act_of(question: str) -> tuple[str, bool] | None:
     if act_registry.reader is None:
         return None
     got = act_registry.reader(inner, now=clock.wall())
-    if got.intent in act_registry.ACTS and got.intent not in ("navigate", "open", "find"):
+    if got.intent in act_registry.ACTS and got.intent not in ("navigate", "open", "open_object", "find"):
         return got.intent, True
     first = inner.split()[0].lower()
     for act in act_registry.ACTS.values():

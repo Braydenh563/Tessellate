@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Fixed: the Guide no longer reads "how do I go to a definition in code" as the open-by-name act (a how-to about opening is the topic's, as for open and navigate), the first-run recovery-key slide names the Settings pane as the nav does ("Account & security"), and the Timeline help topic stays under its length budget.
 - Timeline: an open goal with a target day is a Goals row on that day (a target icon, steps done of total, a button to the Goals list), with its own Kinds entry; a reader whose kinds were saved before it gets it switched on once (L-timeline-15, `tests/test_timeline_goal_rows_l15.py`).
 - Fixed: three scripts read a name at load that a later script declares, so Atlas sweeps threw `NMB_COVERS_MAX_MS is not defined` and the graph threw `GRAPH_MINIMAP_FOLD_KEY is not defined` on every open; each name is now declared where it is first read, and two tests pin the order (`tests/test_avatar_free_names.py`).
 - Dashboard: one category pie. The opt-in Notes by category donut duplicated Category mix and is gone; a dashboard that showed it shows Category mix (L-ui-modernisation-267).
