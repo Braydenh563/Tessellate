@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Library-only CSS (155 rules from 00, 05, 06, 07, 08 and 10) moved to library-lazy.css (L459): computed styles identical at 320, 390, 820 and 1440, light and dark (256,762 element-states compared); boot CSS 152,557 to 150,276 bytes gzipped, cap now 150,800.
 - Chat bubble metadata and Library card metadata take the note line gaps (4px row, 16px column; L456).
 - Doc AI panel measured at 320 to 1440, light and dark (L455): no control off the edge, no horizontal overflow.
 - Density decision 1 re-measured (L450): Notes dock stays one row at 1440 (46px, light and dark); panel padding 12.8px and gutter 8px hold.
