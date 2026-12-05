@@ -61,6 +61,11 @@ def start_it(ctx: Ctx) -> Reply | None:
     return Reply(said["text"], offer=said["offer"])
 
 
+def goals_answer(ctx: Ctx) -> Reply | None:
+    """The Goals table's answer, through this front door so the chat routes name one more composer module, not two."""
+    return composer_goals.answer(ctx)
+
+
 def answer(ctx: Ctx) -> Reply | None:
     for first in (open_it, start_it, composer_switch.answer, composer_study.open_named, composer_goals.answer):
         if opened := first(ctx):
