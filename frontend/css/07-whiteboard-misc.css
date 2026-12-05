@@ -867,20 +867,20 @@ textarea.drag-over {
      that reads as "not quite right" without ever being seen. */
   border-top: 1px solid var(--glass-border);
 }
-/* **Nothing in the foot is cut** (INBOX 1778 a; it supersedes INBOX 208's one
-   line). The toggle names the open note, which can be called anything, and the
-   status is a sentence the agent writes mid-run ("Done, 1 step, last: ..."): both
-   ellipsised, and the status measured 0px wide at every viewport, so it never
-   showed. Now the row wraps: a long toggle takes a line of its own and wraps its
-   caption, the status takes the rest of the second line, and Stop and the menu
-   keep their size. scrollWidth equals clientWidth on each, 360 to 2560 wide. */
+/* **Two tiers, nothing cut** (the owner, 2026-12-01: the foot was "unclean and
+   squashed"; INBOX 1778 a's rule that nothing in it is clipped stands, so no
+   ellipsis). Tier one is the toggle, the whole width, its caption free to wrap
+   because it names a note that can be called anything. Tier two is the status,
+   which wraps (at most two lines: `shortAsk` in palette.js holds the question
+   to 36 characters), with the menu and Stop at its right edge, centred on it.
+   It had been squeezed to 209px beside Stop and wrapped to three lines. */
 .command-palette-foot {
   flex-wrap: wrap;
+  row-gap: var(--space-2);
 }
 .command-palette-foot > #command-palette-use-note-label {
   min-width: 0;
-  flex: 0 1 auto;
-  max-width: 100%;
+  flex: 1 0 100%;
   flex-wrap: nowrap;
 }
 .command-palette-foot > #command-palette-use-note-label > #command-palette-use-note-text,
@@ -889,11 +889,18 @@ textarea.drag-over {
   overflow-wrap: anywhere;
 }
 .command-palette-foot > #command-palette-status {
-  flex: 1 1 8rem;
+  flex: 1 1 0;
 }
 .command-palette-foot > :is(#command-palette-stop, #command-palette-menu) {
   flex: none;
   white-space: nowrap;
+}
+/* Stop is the menu's height, not a taller control beside it (32 against 28
+   measured). */
+.command-palette-foot > #command-palette-stop {
+  height: var(--control-h-dense);
+  min-height: 0;
+  padding-block: 0;
 }
 /* The agent activity monitor. */
 /* The head is the handle (activity-drag.js); its buttons keep their own cursor. */
