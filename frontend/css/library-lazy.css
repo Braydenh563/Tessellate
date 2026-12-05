@@ -16725,7 +16725,7 @@ input[type="color"].wb-mixed {
    a selection's bar was hit-tested as the heading line below it). Raised
    only while the mode is on. Equal to the page's 1000 and later in the DOM,
    so they paint over it. */
-:root[data-fullscreen~="documents"] :is(.selection-bar, .editor-menu, .inline-ai, .doc-block-bar, #doc-suggest-menu, #doc-complete-list) {
+:root[data-fullscreen~="documents"] :is(.selection-bar, .editor-menu, .doc-block-bar, #doc-suggest-menu, #doc-complete-list) {
   z-index: var(--layer-sheet);
 }
 

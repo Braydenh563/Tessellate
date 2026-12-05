@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Editor: Ask Atlas to write here opens as a row inside the selection bar instead of a second floating card (one element, `#selection-bar` with `is-ai`; 76px tall at 1440, 93px at 390, as before); Tab now cycles the row (it used to leave for the page body, where Esc stopped working), and Ctrl+J opens it in the document editor, where it did nothing (L-ui-modernisation-283).
 - Timeline: an open goal with a target day is a Goals row on that day (a target icon, steps done of total, a button to the Goals list), with its own Kinds entry; a reader whose kinds were saved before it gets it switched on once (L-timeline-15, `tests/test_timeline_goal_rows_l15.py`).
 - Fixed: three scripts read a name at load that a later script declares, so Atlas sweeps threw `NMB_COVERS_MAX_MS is not defined` and the graph threw `GRAPH_MINIMAP_FOLD_KEY is not defined` on every open; each name is now declared where it is first read, and two tests pin the order (`tests/test_avatar_free_names.py`).
 - Dashboard: one category pie. The opt-in Notes by category donut duplicated Category mix and is gone; a dashboard that showed it shows Category mix (L-ui-modernisation-267).
