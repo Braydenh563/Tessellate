@@ -1671,7 +1671,7 @@
       shine: "M18 1 C25 -3 34 -4 42 -3",
     },
     spiky: {
-      front: "M5 31 C3 24 3 17 6 12 L3 5 L11 7 L10 -2 L18 3 L20 -7 L27 0 L32 -9 L37 0 L44 -7 L46 3 L54 -2 L53 7 L61 5 L58 12 C61 19 61 25 59 31 L56.5 31 C56 26 54.5 22 52 19.5 L49 16 L45 19 L41 15 L37 18.5 L32 15 L27 18.5 L23 15 L19 19 L15 16 L12.5 19.5 C9.5 22 8 26 7.5 31 Z",
+      front: "M5 31 C3 24 3 17 6 12 L3 5 L11 7 L10 -2 L18 3 L20 -7 L27 0 L32 -9 L37 0 L44 -7 L46 3 L54 -2 L53 7 L61 5 L58 12 C61 19 61 25 59 31 L56.5 31 C56 26 54.5 22 52 17.5 L49.5 14.5 L46.5 16.5 L43.5 14 L40.5 16.5 L37.5 14 L34.5 16.5 L31.5 14 L28.5 16.5 L25.5 14 L22.5 16.5 L19.5 14 L16.5 16.5 L14 14.5 L12.5 17.5 C9.5 22 8 26 7.5 31 Z",
       strands: ["M20 10 L19 2", "M32 9 L32 -3", "M44 10 L45 2"],
       shine: "M13 9 L19 3",
     },
@@ -2201,13 +2201,16 @@
       } else if (s === "narrow" || s === "evil") {
         white(4.6, 3.4);
         pupil(2.2, index === 0 ? 0.8 : -0.8, 0.4);
-        make("path", { d: `M${x - 5.4} ${y - (index === 0 ? 3.6 : 1)} L${x + 5.4} ${y - (index === 0 ? 1 : 3.6)} L${x + 5.4} ${y - 6} L${x - 5.4} ${y - 6} Z`, fill: base }, eye);
-        stroke(`M${x - 5} ${y - (index === 0 ? 3.4 : 1.2)} L${x + 5} ${y - (index === 0 ? 1.2 : 3.4)}`, eye, 1.4);
+        make("path", { d: `M${x - 4.9} ${y - (index === 0 ? 3.6 : 1)} L${x + 4.9} ${y - (index === 0 ? 1 : 3.6)} A4.9 3.7 0 0 0 ${x - 4.9} ${y - (index === 0 ? 3.6 : 1)} Z`, fill: base }, eye);
+        //: The lid is the eye's own top, its edge in the skin's outline: a flat box wider than the eye
+        //: (unshaded on a shaded face) and an ink line wider than the brow read as a second brow under
+        //: the first (owner 2026-12-05, "three sets of brows").
+        stroke(`M${x - 4.6} ${y - (index === 0 ? 3.3 : 1.3)} L${x + 4.6} ${y - (index === 0 ? 1.3 : 3.3)}`, eye, 1, nmLineFor(base));
       } else if (s === "halflid") {
         white(4.4, 4.8);
         pupil(2.3, 0, 1.2);
-        make("path", { d: `M${x - 5.4} ${y + 0.4} L${x + 5.4} ${y + 0.4} L${x + 5.4} ${y - 6} L${x - 5.4} ${y - 6} Z`, fill: base }, eye);
-        stroke(`M${x - 4.8} ${y + 0.4} L${x + 4.8} ${y + 0.4}`, eye, 1.3);
+        make("path", { d: `M${x - 4.7} ${y + 0.4} A4.7 5.1 0 0 1 ${x + 4.7} ${y + 0.4} Z`, fill: base }, eye);
+        stroke(`M${x - 4.4} ${y + 0.4} Q${x} ${y + 1.2} ${x + 4.4} ${y + 0.4}`, eye, 1, nmLineFor(base));
       } else if (s === "mismatch") {
         white(index ? 3.4 : 5, index ? 3.8 : 5.6);
         pupil(index ? 1.6 : 2.4);
