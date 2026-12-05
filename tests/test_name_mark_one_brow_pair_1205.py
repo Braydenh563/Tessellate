@@ -74,21 +74,40 @@ def _path_points(d: str) -> list[tuple[float, float]]:
     return out
 
 
+def _hair_table() -> dict[str, str]:
+    """Every style in `NM_HAIR_STYLES`, name to its source text: read from the table, never a list kept here."""
+    start = SOURCE.index("const NM_HAIR_STYLES = {")
+    block = SOURCE[start : SOURCE.index("const NM_CHAR_INK", start)]
+    return {m.group(1): m.group(2) for m in re.finditer(r"\n    (\w+): \{(.*?)\n    \},", block, re.S)}
+
+
+def test_the_hair_table_is_read_whole() -> None:
+    names = set(_hair_table())
+    assert len(names) >= 20 and {"crop", "fringe", "messy", "undercut", "mohawk", "wavy", "bob"} <= names
+
+
 def test_no_hair_style_draws_a_line_in_the_brow_band() -> None:
     """L-general-110: the curls' hairline sat flat at y 19 from x 16 to 48 (its shadow at 21, on the brows at
     21.5) and the inner row of curls reached 18.2 to 19.7 (outlined to 19.8 to 21.3): a second, curly brow.
-    Over the brows (x 16 to 48; they span 18.4 to 45.6) a style's edge stops at 17.5, as the spiky fringe's teeth do."""
-    for name in ("curls", "longcurls", "quiff", "slick", "buzzline", "spiky"):
-        body = _style(name)
-        for key in ("front", "sides", "line"):
-            d = re.search(key + r': "([^"]+)"', body)
+    Over the brows (x 16 to 48; they span 18.4 to 45.6) a style's edge stops at 17.5, as the spiky fringe's teeth do.
+    Every style in the table, not a list: measured before the fix, crop 19.1, sweep 20.1, curtains 19.8, messy 21.2,
+    wavy 20.5, long 19.5, waves 20.7, bob 19.9, locs 19.1, undercut 19.4, mohawk 18.1, fringe 21.0."""
+    for name, body in _hair_table().items():
+        for key in ("front", "sides", "line", "tail"):
+            d = re.search(r'\n      ' + key + r': "([^"]+)"', body)
             if d:
-                low = max(y for x, y in _path_points(d.group(1)) if 16 <= x <= 48)
+                low = max([y for x, y in _path_points(d.group(1)) if 16 <= x <= 48] or [0])
                 assert low <= 17.5, (name, key, round(low, 2))
         strands = re.search(r"strands: \[([^\]]*)\]", body)
         for d in re.findall(r'"([^"]+)"', strands.group(1)) if strands else []:
             assert max([y for x, y in _path_points(d) if 16 <= x <= 48] or [0]) <= 17.5, (name, d)
-        curls = re.search(r"\n      curls: (\[\[.*?\]\]),", body)
-        for cx, cy, r in json.loads(curls.group(1)) if curls else []:
-            if 16 - r <= cx <= 48 + r:
-                assert cy + r <= 17.5, (name, cx, cy, r)
+        for key in ("curls", "bun"):
+            rows = re.search(r"\n      " + key + r": (\[\[.*?\]\]|\[[^\]]*\]),", body)
+            data = json.loads(rows.group(1)) if rows else []
+            for cx, cy, r in data if data and isinstance(data[0], list) else ([data] if data else []):
+                if 16 - r <= cx <= 48 + r:
+                    assert cy + r <= 17.5, (name, key, cx, cy, r)
+        for key in ("locs", "frontLocs"):  # [x, y0, y1]: a lock hangs from y0 to y1
+            rows = re.search(r"\n      " + key + r": (\[\[.*?\]\]),", body)
+            for x, y0, y1 in json.loads(rows.group(1)) if rows else []:
+                assert not (16 <= x <= 48) or y1 <= 17.5, (name, key, x, y1)

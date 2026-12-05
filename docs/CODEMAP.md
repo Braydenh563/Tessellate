@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9425, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12934, test files 3730, tests 26997, plan headings 700, app scripts 43, boot scripts 59, script files 616.
+Counts: frontend functions 9425, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12934, test files 3730, tests 26998, plan headings 700, app scripts 43, boot scripts 59, script files 616.
 
 ## Frontend functions (9425)
 
@@ -33810,7 +33810,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26997)
+## Tests (26998)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36075,7 +36075,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_motion_resolved.py | 8 |
 | tests/test_motion_tokens.py | 15 |
 | tests/test_move_notes_tool.py | 7 |
-| tests/test_name_mark_one_brow_pair_1205.py | 3 |
+| tests/test_name_mark_one_brow_pair_1205.py | 4 |
 | tests/test_name_mood.py | 40 |
 | tests/test_name_use_20_turns_l241.py | 2 |
 | tests/test_namemark_follow_cost.py | 2 |

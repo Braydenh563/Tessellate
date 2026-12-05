@@ -248,7 +248,7 @@ here is new" is a fact rather than a guess.
 ## 7. Working here
 
 - **Do not install torch or `sentence-transformers`.** Set up by hand:
-  `python3 -m venv .venv && .venv/bin/pip install fastapi "uvicorn[standard]" SQLAlchemy alembic python-dotenv requests numpy "fsspec[http]" bcrypt cryptography python-multipart pytest pytest-xdist httpx ruff defusedxml rapidfuzz inflect`
+  `python3 -m venv .venv && .venv/bin/pip install fastapi "uvicorn[standard]" SQLAlchemy alembic python-dotenv requests numpy "fsspec[http]" bcrypt cryptography python-multipart pytest pytest-xdist httpx ruff defusedxml rapidfuzz inflect Pillow` (Pillow: the overlay and desk tests draw frames with it)
 - The suite collects 52,983 tests (`pytest --collect-only -q`, measured
   2026-11-21); the old "under 9 minutes with `python -m pytest -n auto
   tests/` on four cores, about 25 serial" was timed at about 12,500. When to
