@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9363, frontend ids 2900, CSS sections 538, backend routes 786, backend modules 12724, test files 3479, tests 26022, plan headings 697, app scripts 41, boot scripts 57, script files 590.
+Counts: frontend functions 9363, frontend ids 2900, CSS sections 538, backend routes 786, backend modules 12724, test files 3480, tests 26025, plan headings 697, app scripts 41, boot scripts 57, script files 590.
 
 ## Frontend functions (9363)
 
@@ -1168,38 +1168,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `askAtlasAbout` | frontend/js/wiring.js:133 |
-| `chatRecallStep` | frontend/js/wiring.js:680 |
-| `clearDueNudges` | frontend/js/wiring.js:1354 |
-| `closeGlobalFind` | frontend/js/wiring.js:539 |
-| `copyWebLink` | frontend/js/wiring.js:1320 |
-| `dashboardGreetingPersona` | frontend/js/wiring.js:798 |
+| `chatRecallStep` | frontend/js/wiring.js:683 |
+| `clearDueNudges` | frontend/js/wiring.js:1357 |
+| `closeGlobalFind` | frontend/js/wiring.js:542 |
+| `copyWebLink` | frontend/js/wiring.js:1323 |
+| `dashboardGreetingPersona` | frontend/js/wiring.js:801 |
 | `escapeForFind` | frontend/js/wiring.js:322 |
 | `globalFindClearHighlights` | frontend/js/wiring.js:374 |
 | `globalFindRun` | frontend/js/wiring.js:385 |
 | `globalFindShowActive` | frontend/js/wiring.js:457 |
 | `globalFindStep` | frontend/js/wiring.js:470 |
 | `globalFindWalkableRoot` | frontend/js/wiring.js:355 |
-| `initGraphOptionFolds` | frontend/js/wiring.js:892 |
+| `initGraphOptionFolds` | frontend/js/wiring.js:895 |
 | `initHelpToggles` | frontend/js/wiring.js:144 |
-| `noteSourceOn` | frontend/js/wiring.js:750 |
-| `nudgeDueShown` | frontend/js/wiring.js:1358 |
+| `noteSourceOn` | frontend/js/wiring.js:753 |
+| `nudgeDueShown` | frontend/js/wiring.js:1361 |
 | `openGlobalFind` | frontend/js/wiring.js:476 |
-| `openReminderCompose` | frontend/js/wiring.js:1337 |
-| `openWebPageExternally` | frontend/js/wiring.js:1315 |
-| `paintDashboardPersonaMark` | frontend/js/wiring.js:807 |
+| `openReminderCompose` | frontend/js/wiring.js:1340 |
+| `openWebPageExternally` | frontend/js/wiring.js:1318 |
+| `paintDashboardPersonaMark` | frontend/js/wiring.js:810 |
 | `reflectOnlineState` | frontend/js/wiring.js:16 |
-| `renameCurrentConversation` | frontend/js/wiring.js:629 |
-| `renderPlanToggle` | frontend/js/wiring.js:1160 |
-| `setFullscreenSurface` | frontend/js/wiring.js:992 |
-| `setGraphOptionsOpen` | frontend/js/wiring.js:913 |
-| `setNoteSource` | frontend/js/wiring.js:768 |
+| `renameCurrentConversation` | frontend/js/wiring.js:632 |
+| `renderPlanToggle` | frontend/js/wiring.js:1163 |
+| `setFullscreenSurface` | frontend/js/wiring.js:995 |
+| `setGraphOptionsOpen` | frontend/js/wiring.js:916 |
+| `setNoteSource` | frontend/js/wiring.js:771 |
 | `settingsSectionContaining` | frontend/js/wiring.js:368 |
-| `startNewNote` | frontend/js/wiring.js:1052 |
-| `syncNoteSourceButtons` | frontend/js/wiring.js:758 |
-| `timelineSelectableRows` | frontend/js/wiring.js:1103 |
-| `toggleSelectAllRows` | frontend/js/wiring.js:1087 |
-| `toggleWebSearch` | frontend/js/wiring.js:1195 |
-| `watchFullscreenSurface` | frontend/js/wiring.js:998 |
+| `startNewNote` | frontend/js/wiring.js:1055 |
+| `syncNoteSourceButtons` | frontend/js/wiring.js:761 |
+| `timelineSelectableRows` | frontend/js/wiring.js:1106 |
+| `toggleSelectAllRows` | frontend/js/wiring.js:1090 |
+| `toggleWebSearch` | frontend/js/wiring.js:1198 |
+| `watchFullscreenSurface` | frontend/js/wiring.js:1001 |
 
 ### frontend/js/settings-wiring.js (39)
 
@@ -9075,10 +9075,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `resetShortcuts` | frontend/js/shortcut-run.js:110 |
+| `resetShortcuts` | frontend/js/shortcut-run.js:111 |
 | `runShortcut` | frontend/js/shortcut-run.js:4 |
-| `setShortcutStatus` | frontend/js/shortcut-run.js:121 |
-| `setShortcutStatusError` | frontend/js/shortcut-run.js:128 |
+| `setShortcutStatus` | frontend/js/shortcut-run.js:122 |
+| `setShortcutStatusError` | frontend/js/shortcut-run.js:129 |
 
 ### frontend/js/sketch-pad.js (145)
 
@@ -33237,7 +33237,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26022)
+## Tests (26025)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34680,6 +34680,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_filing_standin_watch.py | 1 |
 | tests/test_filter_meaning_l628.py | 7 |
 | tests/test_final_pass_bugs.py | 5 |
+| tests/test_find_every_tab.py | 3 |
 | tests/test_find_it.py | 8 |
 | tests/test_find_lone_year_l254.py | 2 |
 | tests/test_find_repaint_1526.py | 6 |
