@@ -687,15 +687,19 @@ async function countWrites(env) {
       const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
       if (method === 'GET' || method === 'HEAD') return send.apply(this, arguments);
       window.__dfWrites++;
-      return send.apply(this, arguments).finally(() => { window.__dfWrites--; });
+      //: Counted down in a later task, not in the answer's own: the app reads the body and raises its
+      //: toast in microtasks that run before it, so a zero means the save's toast is already on the page
+      //: (deepflows SHARD=7, 390 dark: "Keep Atlas on this machine" raised its toast after the count
+      //: reached zero and the toast took the next press).
+      return send.apply(this, arguments).finally(() => setTimeout(() => { window.__dfWrites--; }, 0));
     };
   });
 }
 
 async function settleSaves(env) {
   await env.page.waitForFunction(() => window.__dfWrites === 0, null, { timeout: 8000, polling: 50 }).catch(() => {});
-  //: The toast is raised in the same task as the save's answer; one frame lets it draw.
-  await env.wait(60);
+  //: The count above reaches zero after the toast is raised; one frame lets it draw.
+  await env.js(() => new Promise((done) => requestAnimationFrame(() => done())));
   if (env.phone && await env.page.locator('.toast').count()) await clearToasts(env);
 }
 

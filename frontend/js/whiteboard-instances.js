@@ -18,7 +18,7 @@
   //: The page behaviour's settings an embed's copy takes over
   //: (tests/test_wb_instances.py checks whiteboard.js's chain uses no other).
   const ZOOM_SETTINGS = ["scaleExtent", "wheelDelta", "filter", "clickDistance", "tapDistance", "duration"];
-  const ZOOM_EVENTS = ["zoom", "start.companion", "end.shield"];
+  const ZOOM_EVENTS = ["zoom", "start.companion", "start.companionstill", "end.shield"];
   const list = [];
   let active = null;
   let made = 0;

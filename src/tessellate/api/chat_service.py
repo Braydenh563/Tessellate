@@ -58,7 +58,7 @@ from tessellate.api.chat_pool import _Found, _NoteCtx, _chat_payload, _composer_
 from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
 from tessellate.api.chat_web import WEB_PAGES, _can_start_searxng, _torn_events, _home_place, _link_events, _offer_events, _search_service, _unmatched_recents, _web_allowed, _web_chip, _web_first, _web_page_row, _web_pref_on
 from tessellate.api.chat_agent import stop_when_gone, _agent_events, consent_events, run_card_events, _first_agent_event, _starter_read
-from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _capability_answer, _miss_events, acts_on_listed_task, _says_cannot, _ROWS_KEPT, _app_answers, _asked_before, _asks_capability, _asks_only_a_time, _awareness, _chart_line, _cited_titles, _cited_bodies, _composed_lines, _current_notes, _older_dates, _diagram_events, _engine_counts, _engine_stands, _filed_or_counted_events, _first_cited_has_list, _held_reply, _help_events, _in_notes, _late_panel, _linked_notes, _listed_below, _model_said, _name_documents, _newest_titles, _newest_word, _open_note_answer, _ping_offer, _related_elsewhere, _related_sentence, _remember_rows, _reminder_window, _reply_seed, _row_source, _rows_key, _run_title, _said_events, _save_ask_turn, _saved_joke_reply, _search_footer, _sees, _slash_chart, _stats_chart, _stats_listed, _suggest_events, _with_words_only, reply_panel
+from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _capability_answer, _miss_events, acts_on_listed_task, _says_cannot, _ROWS_KEPT, _app_answers, _asked_before, _asks_capability, _asks_only_a_time, _awareness, _chart_line, _cited_titles, _cited_bodies, _composed_lines, _current_notes, _older_dates, _diagram_events, _engine_counts, _engine_stands, _filed_or_counted_events, _first_cited_has_list, _held_reply, _help_events, _in_notes, _late_panel, _linked_unless_walk, _listed_below, _model_said, _name_documents, _newest_titles, _newest_word, _open_note_answer, _ping_offer, _related_elsewhere, _related_sentence, _remember_rows, _reminder_window, _reply_seed, _row_source, _rows_key, _run_title, _said_events, _save_ask_turn, _saved_joke_reply, _search_footer, _sees, _slash_chart, _stats_chart, _stats_listed, _suggest_events, _with_words_only, reply_panel
 from tessellate.api import chat_turn
 from tessellate.api.chat_turn import _find_act_facts, _composed_support, _frame_events, _not_again, _with_frame, _asks_change, _chat_reply, _checks_grounding, _cited_scope, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _engine_answers, _facts_turn, _insight_level, _insight_memory, _is_composing, _log_question, _may_digest, _meaning_loading, model_chips, _model_stream_events, _note_with_hint, _notes_first, _notes_messages, _relay_events, _searched_question, _social_line, _trim_answer, _uncut, _verdicts, _why, _will_answer
 
@@ -1233,6 +1233,20 @@ def _compose_over(req: _StreamRequest, prepared: dict, follow, current: list, to
     )
 
 
+def _path_walk(req: _StreamRequest, current: list, today) -> dict | None:  # noqa: ANN001
+    """Trace's "Generate from path" with no model: the path's notes read in the
+    order the route visits them (`note_ids`), not the order the instruction's
+    words rank them (`ai/composer_walk.py`). Only for a request that says so."""
+    steps = req.body.path_steps
+    if steps is None or not req.body.note_ids:
+        return None
+    from tessellate.ai import composer_walk
+
+    by_id = {n.get("id"): n for n in current}
+    ordered = [by_id[i] for i in req.body.note_ids if i in by_id]
+    return composer_walk.walk(ordered, steps, today=today)
+
+
 def _composed_result(req: _StreamRequest, prepared: dict) -> tuple:
     """The composer's result with the follow-on it answered, the notes it read
     and the older ones those replaced."""
@@ -1242,7 +1256,7 @@ def _composed_result(req: _StreamRequest, prepared: dict) -> tuple:
     today = user_now(deps.get_config()).date()
     #: O11: a newer note on the same thing is the current one.
     current, older = _current_notes(req, prepared["notes"])
-    answer = lambda f, r: _open_note_answer(req, f, current, today) or _digest_for(req, prepared, f, current, r, today) or _compose_for(req, prepared, f, current, today)  # noqa: E731
+    answer = lambda f, r: _path_walk(req, current, today) or _open_note_answer(req, f, current, today) or _digest_for(req, prepared, f, current, r, today) or _compose_for(req, prepared, f, current, today)  # noqa: E731
     result, follow = _not_again(answer, follow, restated, req)
     _with_frame(result, follow, req, current, today)
     if follow is not None and follow.kind == "more" and not result.get("grounding"):
@@ -1346,7 +1360,7 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
         _name_documents(req.session, result["grounding"])
         events.append(_composed_grounding_event(req, result, [*asks, *suggested]))
         #: The notes linked to the ones it cited: the related row (INBOX 1466).
-        related = _linked_notes(req.session, result)
+        related = _linked_unless_walk(req, result)
         if related:
             events.append({"type": "related", "items": related})
     elif suggested or asks:
