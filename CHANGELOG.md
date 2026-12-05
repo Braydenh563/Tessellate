@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Density decision 1 re-measured (L450): Notes dock stays one row at 1440 (46px, light and dark); panel padding 12.8px and gutter 8px hold.
 - Help audit closed (68 popovers, 0 dead). Settings, Extras help ring no longer clipped at the top of the modal (4px room). The ring sweep now ignores a clipper edge that is the window edge, and the chat input ring (held on its wrapper) and the 390 end-of-scroll findings are closed as sweep readings, not defects.
 - Code output panel: the resize grip takes a 44px hit area under touch (was 24px). Closed as measured, no change needed: Dashboard search doorway touch height, Notes dock one row at 1280 to 1500, opened row chevron alignment, dark-theme axe at 1024.
 - Phone tab count sits on the corner of its glyph (it was 7px clear at 390 and touching at 320). The Notes dock word clip is now pinned as the one visually-hidden recipe. More closed rows with measured numbers.

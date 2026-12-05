@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 33 | 2 | 1 | 17 | 131 |
+| ui-modernisation | 96 | 32 | 2 | 1 | 17 | 130 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 37 | 5 | 1 | 25 | 138 |
+| all | 96 | 36 | 5 | 1 | 25 | 137 |
 
 ## graph
 
@@ -107,7 +107,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-27** `ui-modernisation` open, S: Notes at 1440: 22px gap between #browse and #notes-rail against the 8px gutter. From wc-lane-d-2026-12-05. Evidence: ux-auditor 2026-12-05: #notes-rail left 1129.6 vs #browse right 1107.6 at 1440 (#browse capped at 832px); the sidebar-to-browse gap is 8. Fix: #browse fills to the rail, or the cap moves to the card content.
 - [ ] **L-ui-modernisation-28** `ui-modernisation` open, S: Notes: the panel tops break alignment because #notes-subtabs sits above #browse only. From wc-lane-d-2026-12-05. Evidence: ux-auditor 2026-12-05: #browse top 97.6 vs #sidebar/#notes-rail 52 at 1440 (109.6 vs 64 at 1024); #notes-subtabs (52 to 88) sits above #browse only. Pre-existing.
 - [ ] **L-ui-modernisation-29** `ui-modernisation` open, S: Dashboard .digest-day-open buttons are 18px tall. From wc-lane-d-2026-12-05. Evidence: ux-auditor 2026-12-05: three buttons 168x18, 113x18, 101x18 at 1440, under the 24px WCAG 2.2 target minimum.
-- [ ] **L450** `ui-modernisation` open, M: Density decision 1: apply panel padding 12 and gutter 8 and fix Notes dock wrap at 1440. From OPEN.md:1845; OPEN.md:3806. Evidence: Design decision pending; Notes dock wrap tied to row 1830 Stays (lane A, 2026-12-05): design recommendation taken: panel padding 12, gutter 8; a global density change that needs its own before/after sweep at 1440, not started.
 - [ ] **L451** `ui-modernisation` open, M: Reduce the first-run queue (welcome, recovery key, updates) from 3 acts before dashboard. From OPEN.md:1805; OPEN.md:2600. Evidence: No change found to the first-run queue; row stands Stays (lane A, 2026-12-05): recommendation: fold welcome and recovery key into one first-run card, updates deferred to the dashboard; not started. Measured 2026-12-05 on a fresh data dir at 1440 (scratch sweep): after the password, welcome overlay at 7.0s, then on Skip the recovery-key dialog at once, then nothing: 2 acts, not 3 (the update question already waits out a fresh run, update-dialogs.js `firstRun.fresh`). Remaining work: fold the recovery offer into the welcome card; not started.
 - [ ] **L455** `ui-modernisation` open, M: Brief 56 measures: 1024/820, dark counts, chat, doc AI panel. From OPEN.md:2920. Evidence: Measures not taken; sweep work Stays (lane A, 2026-12-05): sweep work: 1024/820, dark counts, chat and doc AI panel measures not yet taken. Sweep 2026-12-05 (320/390/820/1024/1440, light and dark, 8 tabs): page scroll 0px everywhere; controls past the right edge at 320 (dashboard 3, notes 3, library 7, documents 2) and 390 (3, 2, 5), none at 820 and up; chat 0 off-edge; under-24px controls: library 1 (820 to 1440), reminders 4 (1440). Doc AI panel not measured; scrollable containers not excluded.
 - [ ] **L456** `ui-modernisation` open, M: Density decision 7: chat bubble metadata and library cards. From OPEN.md:3805. Evidence: Only note cards changed Stays (lane A, 2026-12-05): recommendation: chat bubble metadata and library cards take the note-card density; not started.
