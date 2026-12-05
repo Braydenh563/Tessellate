@@ -100,8 +100,13 @@ const { boot, PW } = require('./lib.js');
     }
     window.__timerFns.nameMarkBuddyBeat();
     queueNameMarkBuddyCheck();
-    if (typeof nameMarkBuddyBellErrand === 'function') nameMarkBuddyBellErrand();
-    if (typeof nameMarkBuddyChatErrand === 'function') nameMarkBuddyChatErrand();
+    //: The errands moved onto the companion's kit (window.AvatarKit); a bare-name guard skipped them silently.
+    const kit = window.AvatarKit || {};
+    for (const errand of ['nameMarkBuddyBellErrand', 'nameMarkBuddyChatErrand']) {
+      const fn = kit[errand] || window[errand];
+      if (typeof fn !== 'function') throw new Error(`${errand} is not reachable from the page`);
+      fn();
+    }
     // nameMarkBuddySeen(false) is private to avatars.js: its two effects, from the public nmb.
     nmb.outOfSight = true;
     if (!nmb.away) nmb.lonelyTouch(true);
