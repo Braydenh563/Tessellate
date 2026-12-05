@@ -94,9 +94,10 @@ def test_the_companion_takes_no_pointer_over_a_tour_or_a_tab_it_is_still_settlin
     (deepflows SHARD 6: note, private, link, picker, find). Measured: the
     companion at 314,714 (64x92) over More actions 312,712 and New note 267,729."""
     css = (JS.parent / "css" / "characters-lazy.css").read_text(encoding="utf-8")
-    m = re.search(r"\n:root\[data-touring\] #nm-buddy,([^{]*)\{([^}]*)\}", css)
-    assert m and "pointer-events: none !important" in m.group(2)
-    for sel in ("#nm-buddy[data-nmb-hush] .nm-buddy-face::after", ":root[data-touring] #nm-buddy .nm-buddy-face::after"):
+    # The doubled id outranks every one-id rule that turns hits back on, without `!important` (test_style_scale).
+    m = re.search(r"\n:root\[data-touring\] #nm-buddy#nm-buddy,([^{]*)\{([^}]*)\}", css)
+    assert m and m.group(2).strip() == "pointer-events: none;"
+    for sel in ("#nm-buddy#nm-buddy[data-nmb-hush] .nm-buddy-face::after", ":root[data-touring] #nm-buddy#nm-buddy .nm-buddy-face::after"):
         assert sel in m.group(0)
     tour = (JS / "tour.js").read_text(encoding="utf-8")
     assert tour.count('toggleAttribute("data-touring"') == 2  # on in openTour, off in tourClose

@@ -1663,14 +1663,13 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    step ("4 cards walked of 5") and a tap on the control landed on the companion. Out of hit testing while
    a tour is up (tour.js sets `data-touring`); the dodge still fades it off the ring, and the handle is
    back the moment the tour closes. */
-:root[data-touring] #nm-buddy,
-:root[data-touring] #nm-buddy *,
-:root[data-touring] #nm-buddy .nm-buddy-face::after,
-:root[data-touring] #nm-buddy .nmb-size-grip,
-#nm-buddy[data-nmb-hush],
-#nm-buddy[data-nmb-hush] *,
-#nm-buddy[data-nmb-hush] .nm-buddy-face::after,
-#nm-buddy[data-nmb-hush] .nmb-size-grip { pointer-events: none !important; }
+/* The doubled id outranks every one-id rule that turns hits back on (the grip, the face on hover). */
+:root[data-touring] #nm-buddy#nm-buddy,
+:root[data-touring] #nm-buddy#nm-buddy *,
+:root[data-touring] #nm-buddy#nm-buddy .nm-buddy-face::after,
+#nm-buddy#nm-buddy[data-nmb-hush],
+#nm-buddy#nm-buddy[data-nmb-hush] *,
+#nm-buddy#nm-buddy[data-nmb-hush] .nm-buddy-face::after { pointer-events: none; }
 
 #nm-buddy .nm-buddy-face:active { cursor: grabbing; }
 
