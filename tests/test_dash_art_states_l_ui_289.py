@@ -5,8 +5,6 @@ the Notebook constellation: a new notebook got a wide card of a near-empty sky,
 and a failed count drew the same sky.
 """
 
-from pathlib import Path
-
 from tests._app_js import frontend_text
 
 
@@ -42,5 +40,5 @@ def test_the_error_state_offers_retry_and_drops_the_controls():
 def test_help_says_when_it_appears():
     from tessellate.ai import help_topics_more
 
-    text = Path(help_topics_more.__file__).read_text(encoding="utf-8")
-    assert "once three notes are written" in text
+    art = next(t for t in help_topics_more.MORE_TOPICS if t["id"] == "background-art")
+    assert "once three notes are written" in art["body"]
