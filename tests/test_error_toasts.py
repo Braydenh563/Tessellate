@@ -269,6 +269,9 @@ for _name, _messages in EXPECTED_RULE4.items():
 #: fault. Anything that passes `true` and is not a failed request's own
 #: `.message` has to appear here.
 FAULTS = {
+    'shared-intake.js': {
+        'voiceLine("failed", "take the shared image", "share it again")': 'the share target\'s cached files could not be read back or uploaded',
+    },
     'whiteboard-format.js': {
         'err?.message || "The picture could not be saved to the Library."': 'the Save to Library request failed (the server gave no message)',
     },

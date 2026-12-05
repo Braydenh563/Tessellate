@@ -114,7 +114,6 @@ function renderLibrary(options) {
     //: the top every time (traced: the offset was still 400 when the tab
     //: showed, then 0 on the re-render's first layout).
     const cols = libraryColumnCount(grid);
-    //: A card whose id was not drawn last time fades in (L462), never on the first draw or a changed view.
     renderLibrary.rows.begin(`${libraryKind}|${query}|${libraryCurrentPage}|${libraryView()}`, grid);
     grid.replaceChildren();
     grid.classList.toggle("library-list", libraryView() === "list");
@@ -127,12 +126,10 @@ function renderLibrary(options) {
       columns.push(col);
     }
     grid.append(...columns);
-    // Same incremental renderer the Notes list uses. The Library holds notes,
-    // documents, images, chats and skills together, so it is the one list that
-    // can be larger than any single collection in the app.
-    //: In columns, card i goes to column i mod n and the renderer is handed an
-    //: empty fragment for it, so a chunk that lands later still deals its
-    //: cards across the same columns in the same order.
+    // Same incremental renderer the Notes list uses. The Library holds notes, documents, images, chats and
+    // skills together, so it is the one list that can be larger than any single collection in the app.
+    //: In columns, card i goes to column i mod n and the renderer is handed an empty fragment for it, so a
+    //: chunk that lands later still deals its cards across the same columns in the same order.
     renderIncrementally(grid, items, (item, i) => {
       const card = renderLibrary.rows.row(libraryKeyOf(item), "", () => libraryCard(item));
       if (!columns.length) return card;
@@ -227,6 +224,7 @@ function renderLibrary(options) {
   }
 }
 
+//: A card whose id was not drawn last time fades in (L462), never on the first draw or a changed view.
 renderLibrary.rows = windowRows.keyed(true);
 
 // What you can do to a thing without leaving the surface you found it on. A

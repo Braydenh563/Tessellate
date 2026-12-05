@@ -375,7 +375,6 @@
     const geo = MAP_PREVIEW_SIZES[size] || MAP_PREVIEW_SIZES.card;
     const items = Array.isArray(board?.preview_items) ? board.preview_items : [];
     const NS = "http://www.w3.org/2000/svg";
-
     //: **The board's own shape, letterboxed into the card's box.** The viewBox
     //: is drawn at `preview_aspect` (the board's width/height, which
     //: normalising the positions into 0..1 threw away) and `meet` fits it

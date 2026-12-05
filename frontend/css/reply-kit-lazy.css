@@ -30,6 +30,32 @@
   color: var(--ink);
 }
 
+.reply-open-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.reply-open-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.reply-open-kind {
+  flex: 0 0 4.5rem;
+  font-size: var(--text-sm);
+}
+
+.reply-open-button {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .reply-panel-empty {
   margin: 0;
   font-size: var(--text-sm);
@@ -828,8 +854,8 @@ button.reply-by {
 button.answer-grounding-thumb {
   display: inline-grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: var(--control-h-lg);
+  height: var(--control-h-lg);
   min-height: 0;
   padding: 0;
   overflow: hidden;

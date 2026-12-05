@@ -200,6 +200,14 @@ PLAIN_ACTS: dict[str, tuple[bh.Activity, float, str]] = {
     "balance_walk": (_act("wave", (4.0, 8.0), ((0, 1, 1, 0), (0.2, 1, 1, 0.07), (0.4, 1, 1, -0.07), (0.6, 1, 1, 0.06), (0.8, 1, 1, -0.06), (1, 1, 1, 0)), (("play", -0.2),), "proud"), L178_WEIGHT, "focus"),
     "stargaze_awake": (_act("look", (10.0, 40.0), ((0, 1, 1, 0), (0.15, 1.03, 0.95, -0.1), (0.9, 1.03, 0.95, -0.1), (1, 1, 1, 0)), (("curiosity", -0.2), ("rest", -0.1)), "curious"), L178_WEIGHT, "content"),
 }
+#: L-ui-modernisation-11: the props the note and search reactions wear, as the app's do (reading glasses on a long note, hands over
+#: the eyes for a private one, a bubble when it says something). Reaction acts (`extras.REACT_ACTS`), so they are not in the mind's own
+#: choice; the anchor is the eyes (0.33 of the drawn height down, measured on the shipped `stand`), the bubble above the head.
+REACT_SPECS: dict[str, Spec] = {
+    "read_closely": Spec("glasses", 2.0, 2, "focus", (0.0, 0.33)),
+    "cover_eyes": Spec("hands", 2.0, 2, "shy", (0.0, 0.33)),
+    "remark_say": Spec("bubble", 2.0, 3, "smile", (0.2, -0.02)),
+}
 #: What the menu says it is doing during a prop, spell or plain act (INBOX 1718 b: a figure holding a gridded panel
 #: gave no hint it was reading a map). Acts not listed read as their own name, spaces for underscores.
 DOING = {
@@ -243,7 +251,9 @@ def _add(name: str, act: bh.Activity, weight: float, face: str) -> None:
 def spec_of(act: str | None) -> Spec | None:
     if act in PROP_ACTS:
         return PROP_ACTS[act][0]
-    return SPELL_ACTS[act][0] if act in SPELL_ACTS else None
+    if act in SPELL_ACTS:
+        return SPELL_ACTS[act][0]
+    return REACT_SPECS.get(act) if act else None
 
 
 def _fetch(length: float) -> float:
@@ -285,12 +295,22 @@ WARM = (240, 196, 120)
 INK = (*sp.LID_INK,)
 
 
+def _spec_for(name: str) -> Any:
+    """The spec of the prop called `name`, whichever table holds it (an act, a spell, a wind prop or a reaction)."""
+    return (
+        next((sp_ for sp_, _a, _w in PROP_ACTS.values() if sp_.prop == name), None)
+        or next((sp_ for sp_, _a in SPELL_ACTS.values() if sp_.prop == name), None)
+        or WIND_SPECS.get(name)
+        or next((sp_ for sp_ in REACT_SPECS.values() if sp_.prop == name), None)
+    )
+
+
 def draw(frame: sp.Frame, prop: tuple[str, int, int], flip: bool) -> sp.Frame:
     """`frame` with the prop drawn on it (under the figure for a bean bag or a mat, over it otherwise)."""
     from PIL import Image, ImageDraw
 
     name, phase, size = prop
-    spec = next((sp_ for sp_, _a, _w in PROP_ACTS.values() if sp_.prop == name), None) or next((sp_ for sp_, _a in SPELL_ACTS.values() if sp_.prop == name), None) or WIND_SPECS.get(name)
+    spec = _spec_for(name)
     if spec is None or frame.box[2] <= frame.box[0]:
         return frame
     lx, t, r, b = frame.box
@@ -307,7 +327,7 @@ def draw(frame: sp.Frame, prop: tuple[str, int, int], flip: bool) -> sp.Frame:
     {
         "book": _book, "beanbag": _beanbag, "rod": _rod, "mat": _mat, "map": _map, "lantern": _lantern,
         "dumbbell": _dumbbell, "cup": _cup, "journal": _journal, "stars": _stars, "blanket": _blanket, "plant": _plant,
-        "bowl": _bowl, "wand": _wand, "knit": _knit, "cloud": _cloud, "plane": _plane, "baton": _baton, "sketch": _sketch, "speck": _speck, "ledge": _ledge, "chair": _chair, "gust": _gust, "spiral": _spiral, "eddy": _eddy,
+        "bowl": _bowl, "wand": _wand, "knit": _knit, "cloud": _cloud, "plane": _plane, "baton": _baton, "sketch": _sketch, "speck": _speck, "ledge": _ledge, "chair": _chair, "glasses": _glasses, "hands": _hands, "bubble": _bubble, "gust": _gust, "spiral": _spiral, "eddy": _eddy,
     }[name](g, ax, ay, u, d, phase)
     if size >= TIPPED and name in TIP_PROPS:
         # over on its side, set down on the floor line: turned about its own anchor, then dropped to the feet
@@ -618,3 +638,42 @@ def _chair(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
     for lx in (x - 13 * u, x - 5 * u, x + 5 * u, x + 13 * u):
         g.line((lx, y + 3 * u, lx + (lx - x) * 0.08, y + 22 * u), fill=(*INDIGO, 255), width=max(2, int(u * 1.2)))
     g.rounded_rectangle((x - 16 * u, y - 1 * u + sink, x + 16 * u, y + 4 * u), radius=2 * u, fill=(*WARM, 255), outline=(*INDIGO, 255), width=lw)
+
+
+def _glasses(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
+    """Reading glasses on the eyes (`faces.EYE_GAP` apart): two rimmed lenses, a bridge, a glint that crosses them, and a tilt down the nose on the second step."""
+    lw = max(1, int(u * 0.9))
+    y += (phase % 2) * 0.8 * u
+    for side in (-1, 1):
+        cx = x + side * faces.EYE_GAP * u
+        g.ellipse((cx - 7.5 * u, y - 7 * u, cx + 7.5 * u, y + 7 * u), fill=(*LILAC, 70), outline=(*INDIGO, 255), width=lw)
+        g.line((cx - 3.5 * u, y - 3 * u, cx - 1.5 * u, y - 5 * u), fill=(*CREAM, 230), width=lw)
+    g.arc((x - 4 * u, y - 3 * u, x + 4 * u, y + 2 * u), 200, 340, fill=(*INDIGO, 255), width=lw)
+    for side in (-1, 1):  # the arms
+        g.line((x + side * (faces.EYE_GAP + 7.5) * u, y - 1 * u, x + side * (faces.EYE_GAP + 13) * u, y - 3 * u), fill=(*INDIGO, 255), width=lw)
+
+
+def _hands(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
+    """Both hands over the eyes; on the second step the fingers part a little (a peek)."""
+    lw = max(1, int(u * 0.9))
+    gap = (phase % 2) * 1.4 * u
+    for side in (-1, 1):
+        cx = x + side * faces.EYE_GAP * u
+        g.ellipse((cx - 8 * u, y - 7 * u, cx + 8 * u, y + 7 * u), fill=(*LILAC, 255), outline=(*INDIGO, 255), width=lw)
+        for i in (-1, 0, 1):  # three finger lines, parted on the peek
+            fx = cx + i * 3.2 * u
+            g.line((fx, y - 6 * u, fx + i * gap * 0.4, y + 5 * u - gap * 0.3), fill=(*INDIGO, 200), width=max(1, int(u * 0.6)))
+
+
+def _bubble(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
+    """A speech bubble over the head with a tail to it and dots that fill in one by one (the app's remark says its words in its own bubble)."""
+    lw = max(1, int(u * 0.9))
+    bx = x + d * 4 * u
+    g.rounded_rectangle((bx - 15 * u, y - 18 * u, bx + 15 * u, y - 2 * u), radius=7 * u, fill=(*CREAM, 255), outline=(*INDIGO, 255), width=lw)
+    g.polygon([(bx - d * 4 * u, y - 2.5 * u), (bx - d * 9 * u, y + 4 * u), (bx - d * 9 * u, y - 2.5 * u)], fill=(*CREAM, 255), outline=(*INDIGO, 255))
+    g.line((bx - d * 8.4 * u, y - 2.5 * u, bx - d * 4.6 * u, y - 2.5 * u), fill=(*CREAM, 255), width=lw + 1)
+    for i in range(3):
+        on = i <= phase
+        r = 1.6 * u
+        cx = bx + (i - 1) * 6 * u
+        g.ellipse((cx - r, y - 10 * u - r, cx + r, y - 10 * u + r), fill=(*(INDIGO if on else LILAC), 255))

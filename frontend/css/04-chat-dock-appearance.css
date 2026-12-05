@@ -2417,6 +2417,20 @@ label.setting-check,
   display: none;
 }
 
+/* On phones the last slide's "Skip the tour" is "Skip" and the footer's gaps tighten, so Skip, Back and Start the tour
+   share one row (L-ui-modernisation-33: 302px of buttons in a 278px footer at 360, 248px in 238px at 320). The aria-label
+   keeps the full name. */
+@media (max-width: 599.98px) {
+  .onboarding-skip-tail {
+    display: none;
+  }
+
+  .onboarding-footer,
+  .onboarding-footer > .row {
+    gap: var(--space-1);
+  }
+}
+
 /* The preferences card: a label and its select per row; a row wraps, the select under its label, where it does not fit beside it. */
 .onboarding-prefs {
   display: flex;

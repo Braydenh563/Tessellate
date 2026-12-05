@@ -3,7 +3,7 @@
 
 (() => {
   const kit = window.BgArtKit;
-  const { BG_ALPHAS, BG_ALPHA_STEPS, BG_ART_BUILDERS, bgAlpha, bgArtGenome, bgArtSeedOf, bgArtSpeciesName, bgArtStrainCount, bgArtStrains, bgClamp, bgFlowFill, bgGlowSprite, bgGrid, bgHsla, bgSprite } = kit;
+  const { BG_ALPHAS, BG_ALPHA_STEPS, BG_ART_BUILDERS, bgAlpha, bgArtFrameRate, bgArtGenome, bgArtSeedOf, bgArtSpeciesName, bgArtStrainCount, bgArtStrains, bgClamp, bgFlowFill, bgGlowSprite, bgGrid, bgHsla, bgSprite } = kit;
 
   const BG_MICROBE_BLOB = new Float32Array(16); // the amoeba's outline, reused
   // The microbes' bodies, drawn as vector paths batched per species: every
@@ -113,7 +113,10 @@
     // when there is room, and fade out with age, so the population holds
     // steady while its members turn over. Every organism is a slot in a set
     // of typed arrays; division takes the next free slot and a death swaps
-    // the last slot into its place, so nothing is allocated per frame.
+    // the last slot into its place, so nothing is allocated per frame. It
+    // draws 15 frames a second, each standing for the steps of the old 30:
+    // a draw is the dear part (3ms of raster against 0.4ms of script,
+    // L-ui-modernisation-20).
     microbes(p, ctx) {
       const FORMS = ["coccus", "bacillus", "vibrio", "diatom", "amoeba", "flagellate"];
       const MOVES = ["drift", "flock", "orbit", "lissajous", "colony"];
@@ -386,7 +389,7 @@
 
       return {
         background: "clear",
-        seeded: true,
+        seeded: true, fps: 15,
         init() {
           W = p.width; H = p.height;
           const seed = bgArtSeedOf(ctx.seedText);
@@ -466,7 +469,7 @@
           for (let i = 0; i < 90; i++) step();
         },
         frame() {
-          step();
+          for (let s = Math.round(Math.min(30, bgArtFrameRate()) / Math.min(15, bgArtFrameRate())); s > 0; s--) step();
           const g = p.drawingContext;
           // Motes in three strengths, one path each.
           g.fillStyle = moteFill;

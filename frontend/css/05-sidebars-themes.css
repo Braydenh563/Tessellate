@@ -4327,8 +4327,8 @@ textarea.autogrow {
    instead of competing with them. */
 #top-bar #brand-logo {
   flex: 0 0 auto;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: var(--control-h-dense);
+  height: var(--control-h-dense);
 }
 /* **In the desktop window the title bar is the icon** (INBOX 705, "the title
    bar's app icon and the header's logo clash"). The OS frame shows the app's

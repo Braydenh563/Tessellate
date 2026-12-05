@@ -198,9 +198,7 @@
       }]),
       //: L763 (owner, 2026-11-12): every act the AI does lives here; these three moved from Connect and Add.
       { label: "ph:approximate-equals Similar notes", run: () => toggleRelated(entry) },
-      {
-        label: "ph:plus Add context",
-        title: "Append detail: Atlas may refile it",
+      { label: "ph:plus Add context", title: "Append detail: Atlas may refile it",
         run: () => {
           inlineAction = inlineActionIs(entry.id, "context") ? null : { id: entry.id, kind: "context" };
           renderEntries();

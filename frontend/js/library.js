@@ -376,109 +376,7 @@ function filterLibraryImagesGallery() {
     // PDF a "file" with no icon or label. `mediaFileIcon`/`mediaFileKind`
     // below read `original_name` for the same reason: it carries the real
     // extension on both kinds of row, where the url only does for one.
-    const isImage = image._isImage;
-    const img = document.createElement(isImage ? "img" : "div");
-    if (isImage) {
-      img.src = mediaSrc(image.url);
-      img.alt = image.original_name;
-      img.loading = "lazy";
-    } else {
-      img.className = "library-file-thumb";
-      // **A PDF shows its first page.** Reported: "in the files tab, there
-      // is no preview", every non-image tile was a glyph and an extension,
-      // which tells you nothing you could not read from the filename. The
-      // page renderer already exists for the viewer (`/files/{id}/pdf-page`,
-      // `/media/pdf-page/{name}`); this is the same call at thumbnail size.
-      // The glyph stays underneath as the fallback for everything without
-      // pages, and for a PDF whose render fails.
-      // Only when the server says it can draw one (`has_pages`): a name
-      // ending in .pdf on an install without the render extra was four 404s
-      // per render of the Files sub-tab, one per document row.
-      if (image.has_pages) {
-        const page = document.createElement("img");
-        page.className = "library-file-page";
-        page.loading = "lazy";
-        page.alt = "";
-        page.src = mediaSrc(
-          image._isAttachment
-            ? `/files/${image.id}/pdf-page/0`
-            : `/media/pdf-page/${encodeURIComponent((image.url || "").split("/").pop())}/0`
-        );
-        page.addEventListener("error", () => page.remove());
-        img.appendChild(page);
-      }
-      const glyph = document.createElement("i");
-      glyph.className = `ph ${mediaFileIcon(image.original_name)}`;
-      glyph.setAttribute("aria-hidden", "true");
-      const kind = document.createElement("span");
-      kind.className = "library-file-thumb-kind";
-      kind.textContent = mediaFileKind(image.original_name);
-      img.append(glyph, kind);
-      img.setAttribute("role", "img");
-      img.setAttribute("aria-label", `${mediaFileKind(image.original_name)}: ${image.original_name}`);
-    }
-    img.addEventListener("error", () => {
-      fig.remove();
-      // Every tile's click handler closes over this same `images` array by
-      // reference and re-reads it at click time, not a snapshot taken here
-      //, so removing the broken entry from it is what every *other* tile's
-      // "N of M" and prev/next actually see. Without this, a gallery whose
-      // underlying file was deleted from disk (but not from the DB) would
-      // hide the broken tile yet still count it: reported live as "it says
-      // 1 of 2 when I only have one image" on a gallery with exactly one
-      // real tile and one 404ing one.
-      const idx = images.indexOf(image);
-      if (idx !== -1) images.splice(idx, 1);
-    });
-    //: **What a click on a row opens**, asked for on 2026-09-09: "I want the
-    //: file to be opened in the ocr workspace if I click on the main top part
-    //: of the panel and not an element and when I click the file title".
-    //:
-    //: A picture opens in the lightbox, which is the view that answers "what
-    //: is this": a document opens in the OCR workspace, which is the view
-    //: that answers the same question about a document, page beside text. A
-    //: PDF in a lightbox was always the compromise, and the workspace
-    //: rasterises its pages server-side (`_pdf_regions_for`), so there is no
-    //: longer a reason to send a document to the image viewer.
-    const openThisRow = () => {
-      if (image._isImage) openLightbox(libraryLightboxItems(images), images.indexOf(image));
-      else openOcrWorkspace(image, images);
-    };
-    img.addEventListener("click", openThisRow);
-    //: **The card's own action was pointer-only** (INBOX 164, the fourth report
-    //: on these cards: "the image cards in the library images subtab need a
-    //: massive improvement in ui and ux"). Opening the picture is the whole
-    //: point of a gallery, and it was a click handler on an `<img>` and another
-    //: on the filename: neither focusable, neither announced, no key binding.
-    //: Measured with `scratchpad/ui-sweeps/imagecard4.js`: the two controls a
-    //: keyboard could reach on a resting card were the selection tick and the
-    //: Rename button, so a keyboard could select a picture and rename it but
-    //: could not open one, and a screen reader was read the file's `alt` with
-    //: nothing to say it did anything.
-    //:
-    //: So the thumbnail becomes the control it already behaved like. `role` and
-    //: `tabindex` on the picture rather than a `<button>` wrapped round it: the
-    //: frame positions the image absolutely at `inset: 0` (00-tokens-shell.css)
-    //: and a wrapper would need that geometry copied onto it, and the filename
-    //: inside the same frame is its own click target, which may not be nested
-    //: inside a button. The name is the file's, with the verb in front, because
-    //: "card4-full.png" announced on a control says what it is about and not
-    //: what pressing it does.
-    img.setAttribute("role", "button");
-    img.setAttribute("tabindex", "0");
-    img.setAttribute(
-      "aria-label",
-      image._isImage ? `Open ${image.original_name}` : `Read ${image.original_name}`
-    );
-    //: Enter *and* Space, because a `role="button"` element gets neither for
-    //: free: a real `<button>` is what turns those keys into a click, and the
-    //: whole reason this is an attribute is that it is not one. Space is
-    //: prevented from scrolling the gallery out from under the card.
-    img.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      openThisRow();
-    });
+    const { img, openThisRow } = filterLibraryImagesGallery.thumb(image, images, fig);
     // The tick. Same control the Documents list already uses, so selecting
     // works the same way wherever you are in the Library.
     const tick = document.createElement("input");
@@ -1880,6 +1778,114 @@ function filterLibraryImagesGallery() {
     grid.appendChild(fig);
   }
 }
+//: The tile's thumbnail and what a click, or Enter and Space, on it opens. Split from the loop in `filterLibraryImagesGallery` (L-ui-modernisation-17):
+//: it reads only the row and the `images` array it removes a broken entry from, and hands back the control and its opener.
+filterLibraryImagesGallery.thumb = (image, images, fig) => {
+  const isImage = image._isImage;
+  const img = document.createElement(isImage ? "img" : "div");
+  if (isImage) {
+    img.src = mediaSrc(image.url);
+    img.alt = image.original_name;
+    img.loading = "lazy";
+  } else {
+    img.className = "library-file-thumb";
+    // **A PDF shows its first page.** Reported: "in the files tab, there
+    // is no preview", every non-image tile was a glyph and an extension,
+    // which tells you nothing you could not read from the filename. The
+    // page renderer already exists for the viewer (`/files/{id}/pdf-page`,
+    // `/media/pdf-page/{name}`); this is the same call at thumbnail size.
+    // The glyph stays underneath as the fallback for everything without
+    // pages, and for a PDF whose render fails.
+    // Only when the server says it can draw one (`has_pages`): a name
+    // ending in .pdf on an install without the render extra was four 404s
+    // per render of the Files sub-tab, one per document row.
+    if (image.has_pages) {
+      const page = document.createElement("img");
+      page.className = "library-file-page";
+      page.loading = "lazy";
+      page.alt = "";
+      page.src = mediaSrc(
+        image._isAttachment
+          ? `/files/${image.id}/pdf-page/0`
+          : `/media/pdf-page/${encodeURIComponent((image.url || "").split("/").pop())}/0`
+      );
+      page.addEventListener("error", () => page.remove());
+      img.appendChild(page);
+    }
+    const glyph = document.createElement("i");
+    glyph.className = `ph ${mediaFileIcon(image.original_name)}`;
+    glyph.setAttribute("aria-hidden", "true");
+    const kind = document.createElement("span");
+    kind.className = "library-file-thumb-kind";
+    kind.textContent = mediaFileKind(image.original_name);
+    img.append(glyph, kind);
+    img.setAttribute("role", "img");
+    img.setAttribute("aria-label", `${mediaFileKind(image.original_name)}: ${image.original_name}`);
+  }
+  img.addEventListener("error", () => {
+    fig.remove();
+    // Every tile's click handler closes over this same `images` array by
+    // reference and re-reads it at click time, not a snapshot taken here
+    //, so removing the broken entry from it is what every *other* tile's
+    // "N of M" and prev/next actually see. Without this, a gallery whose
+    // underlying file was deleted from disk (but not from the DB) would
+    // hide the broken tile yet still count it: reported live as "it says
+    // 1 of 2 when I only have one image" on a gallery with exactly one
+    // real tile and one 404ing one.
+    const idx = images.indexOf(image);
+    if (idx !== -1) images.splice(idx, 1);
+  });
+  //: **What a click on a row opens**, asked for on 2026-09-09: "I want the
+  //: file to be opened in the ocr workspace if I click on the main top part
+  //: of the panel and not an element and when I click the file title".
+  //:
+  //: A picture opens in the lightbox, which is the view that answers "what
+  //: is this": a document opens in the OCR workspace, which is the view
+  //: that answers the same question about a document, page beside text. A
+  //: PDF in a lightbox was always the compromise, and the workspace
+  //: rasterises its pages server-side (`_pdf_regions_for`), so there is no
+  //: longer a reason to send a document to the image viewer.
+  const openThisRow = () => {
+    if (image._isImage) openLightbox(libraryLightboxItems(images), images.indexOf(image));
+    else openOcrWorkspace(image, images);
+  };
+  img.addEventListener("click", openThisRow);
+  //: **The card's own action was pointer-only** (INBOX 164, the fourth report
+  //: on these cards: "the image cards in the library images subtab need a
+  //: massive improvement in ui and ux"). Opening the picture is the whole
+  //: point of a gallery, and it was a click handler on an `<img>` and another
+  //: on the filename: neither focusable, neither announced, no key binding.
+  //: Measured with `scratchpad/ui-sweeps/imagecard4.js`: the two controls a
+  //: keyboard could reach on a resting card were the selection tick and the
+  //: Rename button, so a keyboard could select a picture and rename it but
+  //: could not open one, and a screen reader was read the file's `alt` with
+  //: nothing to say it did anything.
+  //:
+  //: So the thumbnail becomes the control it already behaved like. `role` and
+  //: `tabindex` on the picture rather than a `<button>` wrapped round it: the
+  //: frame positions the image absolutely at `inset: 0` (00-tokens-shell.css)
+  //: and a wrapper would need that geometry copied onto it, and the filename
+  //: inside the same frame is its own click target, which may not be nested
+  //: inside a button. The name is the file's, with the verb in front, because
+  //: "card4-full.png" announced on a control says what it is about and not
+  //: what pressing it does.
+  img.setAttribute("role", "button");
+  img.setAttribute("tabindex", "0");
+  img.setAttribute(
+    "aria-label",
+    image._isImage ? `Open ${image.original_name}` : `Read ${image.original_name}`
+  );
+  //: Enter *and* Space, because a `role="button"` element gets neither for
+  //: free: a real `<button>` is what turns those keys into a click, and the
+  //: whole reason this is an attribute is that it is not one. Space is
+  //: prevented from scrolling the gallery out from under the card.
+  img.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    openThisRow();
+  });
+  return { img, openThisRow };
+};
 //: The files or images this sub-tab shows, before the search box; split from `filterLibraryImagesGallery`.
 filterLibraryImagesGallery.ofKind = () => {
   const readState = libraryMediaKind === "files" ? $("library-media-read")?.value || "all" : "all";

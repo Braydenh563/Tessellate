@@ -2985,8 +2985,8 @@ li.link-source {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 1.7rem;
-  height: 1.7rem;
+  width: var(--control-h-dense);
+  height: var(--control-h-dense);
   padding: 0;
   background: none;
   border: none;

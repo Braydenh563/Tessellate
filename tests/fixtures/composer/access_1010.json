@@ -123,6 +123,7 @@
     "append": "add buy chalk to the gym note",
     "delete": "delete the boiler note",
     "find": "find my note about the passport",
+    "open_object": "open the document Test Document",
     "open": "open the note about the boiler",
     "navigate": "open settings",
     "summarise": "summarise my gym notes",
@@ -152,6 +153,15 @@
     "chat_group": "group my chats by week",
     "chat_rename": "rename the chat about Paris to Trip plans",
     "chat_pin": "pin the chat about Paris",
-    "chat_folder": "move the chat about Paris to the folder Trips"
+    "chat_folder": "move the chat about Paris to the folder Trips",
+    "make_template": "make a template from Weekly review",
+    "make_goal": "make a goal called Learn Spanish with steps vocab and verbs",
+    "goal_step": "add grammar to the Learn Spanish goal",
+    "goal_tick": "tick vocab on the Learn Spanish goal",
+    "goal_finish": "finish the Learn Spanish goal",
+    "goal_delete": "delete the Learn Spanish goal",
+    "show_template": "show the template Weekly review",
+    "delete_template": "delete the template Weekly review",
+    "template_section": "add a section Risks to the template Weekly review"
   }
 }

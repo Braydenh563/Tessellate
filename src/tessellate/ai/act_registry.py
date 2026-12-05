@@ -247,6 +247,8 @@ _ACTS = (
     Act("find", "find", "find a note", "Lists the notes that match.", "find my note about the passport", (), writes=False),
     Act("similar", "find", "find similar notes", "Lists the notes closest in meaning to the one named, from the notes.", "find notes similar to the boiler note", (), writes=False),
     Act("open", "open", "open a note", "Opens the one note named.", "open the note about the boiler", (), writes=False),
+    Act("open_object", "open", "open a document, board or mind map", "Names a note, document, board or mind map; a button opens it (several matches give one button each).",
+        "open the document Test Document", ("name",), writes=False),
     Act("navigate", "open", "open a part of the app", "Goes to Settings, the graph, the timeline and the rest.",
         "open settings", ("surface",), writes=False),
     Act("summarise", "summarise", "summarise notes", "Says what a set of notes holds, from the notes.",
