@@ -119,6 +119,9 @@ def test_an_already_read_scan_is_described_from_that_reading_not_recaptioned(
         raise AssertionError("the vision reader ran despite an existing vision_ocr_text reading")
 
     monkeypatch.setattr(routes_files.vision_ocr, "pdf_vision_reader", _must_not_be_called)
+    # A scan has no text layer; pinned as in the sibling scan test, because the optional markitdown
+    # "converts" the stub's bytes into a table, which the attach-time reading can store first.
+    monkeypatch.setattr(docview, "extract", lambda path, vision_reader=None: docview.ViewedFile("", "plain", "file"))
     file_id = _attach(client, entry_id, "scan.pdf", b"%PDF-1.4\n" + b"0" * 64, "application/pdf")
     with deps.get_db().session() as session:
         row = session.get(routes_files.Attachment, file_id)
