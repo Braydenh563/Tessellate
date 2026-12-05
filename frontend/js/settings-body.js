@@ -191,7 +191,12 @@ const SURFACES = Object.assign(new Map(), {
     const entry = SURFACES.get(name);
     (entry.fills ||= new Map()).set(id, apply);
     entry.flush ||= () => {
-      entry.fills.forEach((run, key) => run(document.getElementById(key)));
+      //: A control in a nested template is not in its parent's build: the nested surface it now registers takes the fill.
+      entry.fills.forEach((run, key) => {
+        const live = document.getElementById(key);
+        if (live) run(live);
+        else SURFACES.fill(key, run);
+      });
       entry.fills.clear();
     };
     onSurface(name, entry.flush);
