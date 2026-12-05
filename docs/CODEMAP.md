@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9363, frontend ids 2900, CSS sections 538, backend routes 786, backend modules 12724, test files 3480, tests 26025, plan headings 697, app scripts 41, boot scripts 57, script files 590.
+Counts: frontend functions 9363, frontend ids 2900, CSS sections 538, backend routes 786, backend modules 12724, test files 3481, tests 26027, plan headings 697, app scripts 41, boot scripts 57, script files 590.
 
 ## Frontend functions (9363)
 
@@ -33237,7 +33237,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26025)
+## Tests (26027)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36079,6 +36079,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_shortcuts_focus_s58.py | 1 |
 | tests/test_sidebar_head_1311.py | 2 |
 | tests/test_sidebar_peek_head.py | 2 |
+| tests/test_sidebar_peek_width.py | 2 |
 | tests/test_sidebar_rail_selector.py | 3 |
 | tests/test_silent_model_probe_l130.py | 1 |
 | tests/test_silent_mutations.py | 2 |
