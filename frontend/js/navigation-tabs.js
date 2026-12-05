@@ -461,9 +461,20 @@ function showNotesSection(name, { focus = false } = {}) {
   if ((prefs.get("activeTab", null) || "dashboard") === "notes") {
     recordTabVisit("notes", wanted);
   }
+  //: A panel that was hidden and is on a Notes page already shown fades in; an
+  //: arrival is the page's own fade (`@starting-style` cannot tell the two apart).
+  const arriving = $(wanted);
+  const wasHidden = !!arriving && arriving.classList.contains("hidden");
+  const pageShown = !$("tab-notes")?.classList.contains("hidden") && !$("tab-notes")?.classList.contains("tab-loading");
   for (const id of NOTES_SECTIONS) {
     const card = $(id);
     if (card) card.classList.toggle("hidden", id !== wanted);
+  }
+  if (wasHidden && pageShown) {
+    arriving.classList.remove("section-arriving");
+    void arriving.offsetWidth;
+    arriving.classList.add("section-arriving");
+    arriving.addEventListener("animationend", () => arriving.classList.remove("section-arriving"), { once: true });
   }
   for (const button of document.querySelectorAll("#notes-subtabs button")) {
     const active = button.dataset.section === wanted;

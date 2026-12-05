@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 102 | 4 | 0 | 16 | 202 |
+| ui-modernisation | 96 | 49 | 1 | 0 | 17 | 146 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 6 | 0 | 0 | 0 | 6 |
 | general | 0 | 4 | 3 | 0 | 8 | 7 |
-| all | 96 | 112 | 7 | 0 | 24 | 215 |
+| all | 96 | 59 | 4 | 0 | 25 | 159 |
 
 ## graph
 
@@ -32,46 +32,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## ui-modernisation
 
-- [ ] **L380** `ui-modernisation` open, S: Fix capture box moving 2.4px/1.6px on first click. From OPEN.md:1452. Evidence: No fix test found (grep 2.4px hits only an unrelated test_reply_cards note)
-- [ ] **L381** `ui-modernisation` open, S: Pixel-sample the 6 of 31 topic elements culled at 390. From OPEN.md:3903. Evidence: Verification gap: contrast measured from computed styles only; culled topics not measured. Low risk.
-- [ ] **L382** `ui-modernisation` open, S: Fix help popovers closing at once (exit transition cancelled, 1419). From a30c-1102.md Still open small. Evidence: No fix commit found; menus.js:302 handles only graph exit
-- [ ] **L383** `ui-modernisation` open, S: Replace bespoke #search-help and #capture-help toggles (1123). From a30c-1102.md Still open small. Evidence: reveal-targets.js:265 still clicks #search-help directly
-- [ ] **L384** `ui-modernisation` open, S: Fix Ask head model picker sitting on its own short line at 390. From OPEN.md:835; OPEN.md:3516. Evidence: Pre-existing layout, no fix found; cosmetic
-- [ ] **L385** `ui-modernisation` open, S: Give #chat-results second half a head with actions or drop the panel-head. From OPEN.md:953. Evidence: No change found; index.html:2339 #chat-results head unchanged; no-op until a head wants a control
-- [ ] **L386** `ui-modernisation` open, S: Share one recipe between web link cards in chat/web reader and markdown.js linkCard. From OPEN.md:988. Evidence: markdown.js linkCard still separate; no recipe lint found in test_ui_recipes
-- [ ] **L387** `ui-modernisation` open, S: Fix single focus ring at 1:1 in Chat (button.active outline takes ground colour). From OPEN.md:994. Evidence: Bug recorded from focusring.js; no fix commit found
-- [ ] **L388** `ui-modernisation` open, S: Stop the topic bar wrapping to two rows at 390. From OPEN.md:1952. Evidence: Measured identical on base; no fix
-- [ ] **L389** `ui-modernisation` open, S: Isolate and fix .skill-fact-reads chip dy +4px at 1440. From OPEN.md:3471. Evidence: Instance not isolated; no fix commit found.
-- [ ] **L390** `ui-modernisation` open, S: Measure 390 px layout of Tidy Patterns rows and Chat pattern line. From OPEN.md:3730. Evidence: Never measured at 390; no recorded sweep
-- [ ] **L391** `ui-modernisation` open, S: Check and fix the chat dock settings button radius (Brief 91, E19). From SESSION_BRIEFS.md:285. Evidence: E19 not checked; no fix commit found
-- [ ] **L392** `ui-modernisation` open, S: Measure broom accent contrast and run the automatic contrast pass in a browser; check Tags Atlas review with a real model. From OPEN.md:624; OPEN.md:3562. Evidence: contrast.js measurement and browser run not recorded; pytest only
-- [ ] **L393** `ui-modernisation` open, S: Fix phone collapsed row buttons overflowing the right edge by 87.8px. From OPEN.md:744; OPEN.md:3549. Evidence: Measured, unchanged per row; no fix commit found
-- [ ] **L394** `ui-modernisation` open, S: Fix .skill-fact-reads chip 4px vertical offset and rerun badgealign sweep. From OPEN.md:978. Evidence: Selector still in library.js; no fix commit found; badgealign sweep not rerun
-- [ ] **L395** `ui-modernisation` open, S: Fix select-btn and notes-filter-menu dock-word clipping at 320-1024. From OPEN.md:1837. Evidence: No CSS rule for these selectors found by grep
-- [ ] **L396** `ui-modernisation` open, S: Fix rail-dot alignment at 390. From OPEN.md:1955. Evidence: 0px at 1440; 390 not fixed
-- [ ] **L397** `ui-modernisation` open, S: Stop the Capture box shifting 2.4px/1.6px on first click. From OPEN.md:2539. Evidence: Measured open item (Brief 93 follow-up)
-- [ ] **L398** `ui-modernisation` open, S: Show the Categories head at 390 so it can fold. From OPEN.md:3880. Evidence: Existing <600 rule; found not fixed
-- [ ] **L399** `ui-modernisation` open, S: Fix notes-tidy button and tab-notes 4px overflow. From OPEN.md:3700. Evidence: Sweep finding; no fix commit found
-- [ ] **L400** `ui-modernisation` open, S: Flatten Library > Contents > Probe document > Outline from depth 4. From OPEN.md:3706. Evidence: One destination at depth 4; no flattening commit found
-- [ ] **L401** `ui-modernisation` open, S: Measure closed .doc-dock-menu-list paint at 390 and record the number. From OPEN.md:613; OPEN.md:3453. Evidence: Rules exist in 02-chat-graph.css:2477,5080; closed-paint measurement not recorded
-- [ ] **L402** `ui-modernisation` open, S: Redesign code document dock at 390 (238px, four rows). From OPEN.md:1454; OPEN.md:2616. Evidence: Measurement; no redesign found in HISTORY
-- [ ] **L403** `ui-modernisation` open, S: Drive and fix doc-focus panels covering the page at 720-819px. From OPEN.md:1825; OPEN.md:3477. Evidence: tests/test_doc_focus_resize_1408.py, test_doc_panels_154x exist; 720-819 sweep not confirmed
-- [ ] **L404** `ui-modernisation` open, S: Fix focus ring touching viewport edge on body-level fixed sheet (phone Writing room draft textarea). From OPEN.md:3506. Evidence: No measured fix; phone Writing room draft textarea.
-- [ ] **L405** `ui-modernisation` open, S: Measure documents sidebar and board zoom pill at 390. From OPEN.md:3544. Evidence: Measurement gap; sidebar is a sheet at 390.
-- [ ] **L406** `ui-modernisation` open, S: Raise output grip to the 44px touch floor at 390 and cover run panel. From OPEN.md:3681. Evidence: No touch.js in frontend/js now; grip rule not found raised; unmeasured at 390
-- [ ] **L407** `ui-modernisation` open, S: Measure and record radius of PILL_CONTROLS (chat dock, board context bar, stepper, map strip). From OPEN.md:621; OPEN.md:3545. Evidence: PILL_CONTROLS measurement not recorded; drivable in browser
-- [ ] **L408** `ui-modernisation` open, S: Run the dark-theme axe sweep for target size and scrollable regions at 1024. From OPEN.md:627. Evidence: Measurable by axe sweep in dark at 1024; not recorded
-- [ ] **L409** `ui-modernisation` open, S: Check moved rules in dark and phone width, and first bell press on a slow link. From OPEN.md:638. Evidence: errors.js at 390 clean; dark and slow-link checks not recorded
-- [ ] **L410** `ui-modernisation` open, S: Measure nav history popup placement on a phone at 390 (status-bar button not drawn). From OPEN.md:728; OPEN.md:2239. Evidence: Status-bar button not drawn at 390; placement on a real phone unmeasured
-- [ ] **L411** `ui-modernisation` open, S: Check the Settings voice row in dark theme (only light checked). From OPEN.md:833; OPEN.md:3513. Evidence: Only light checked per row; THEME=dark run not recorded
-- [ ] **L412** `ui-modernisation` open, S: Re-measure Logs More menu .dock-menu-check rows and board Start/End menus against other menu items. From OPEN.md:1207; OPEN.md:2523. Evidence: 07-whiteboard-misc.css:9720 .dock-menu-check now token padding; re-measure of Logs menu and board menus not shown.
-- [ ] **L413** `ui-modernisation` open, S: Measure the 390 px layout of Tidy Patterns rows and the Chat pattern line. From OPEN.md:991. Evidence: Only 1440 measured; no 390 measure recorded
-- [ ] **L414** `ui-modernisation` open, S: Cross-fade the sub-tab panel (showNotesSection must set a switch class). From OPEN.md:1823; OPEN.md:3469. Evidence: Needs a class set by the switch; no commit found
-- [ ] **L415** `ui-modernisation` open, S: Measure the status ring under 'auto' motion. From OPEN.md:1758. Evidence: No later measurement found; needs a sweep of the status ring in auto motion
-- [ ] **L416** `ui-modernisation` open, S: Stop the Bin row's long label wrapping when its reset appears; add per-row marker. From OPEN.md:1761; OPEN.md:2592. Evidence: No change found in settings rows for the bin reset label; unverified fix absent
-- [ ] **L417** `ui-modernisation` open, S: Background jobs Report button waits for boot room; make Activity panel opaque at 390. From OPEN.md:1809; OPEN.md:2686. Evidence: No change found; row stands (unverified fix absent)
 - [ ] **L418** `ui-modernisation` open, S: Sweep other sheets' h3 titles for the same rank clash as .card h3 over .tidy-title. From OPEN.md:1989. Evidence: Tidy fix present (tidy-lazy.css:61 .tidy-nav .tidy-title); no sweep of other h3 titles found
-- [ ] **L419** `ui-modernisation` open, S: Fix focus ring clipping: header buttons, Library sub-tab, chat composer at 390. From OPEN.md:2546. Evidence: Mechanical clipping open per row
 - [ ] **L421** `ui-modernisation` open, S: Restyle sidebar Comments, Linked from and Notes rows. From OPEN.md:2694. Evidence: Verified open 2026-11-10
 - [ ] **L423** `ui-modernisation` open, S: Let help popovers play an exit transition instead of closing at once. From OPEN.md:3468. Evidence: menus.js closeHelpPopovers removes panel on close; no exit transition path found.
 - [ ] **L425** `ui-modernisation` open, S: Verify CSS blank-line tests, picker and 390 layout. From OPEN.md:3810. Evidence: No recorded follow-up sweep
@@ -93,23 +54,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L442** `ui-modernisation` open, M: Decide and build a non-modal Guide sheet so the scrim stops dimming the app. From OPEN.md:973; OPEN.md:3016. Evidence: Only appearance-panel is non-modal (appearance-panel-own-lazy.css:3); Guide sheet scrim unchanged, no commit found
 - [ ] **L443** `ui-modernisation` open, M: Decide and fix the Notes dock wrapping to two rows at 1280-1500 with the rail open. From OPEN.md:1486; OPEN.md:1830. Evidence: Row calls it a judgement vs DESIGN.md seven-at-most; needs owner decision
 - [ ] **L444** `ui-modernisation` open, M: Align opened row first line with the chevron (2.6px offset, use 1lh line box). From OPEN.md:1951; OPEN.md:3546. Evidence: 2.6px offset, no fix recorded
-- [ ] **L446** `ui-modernisation` open, M: Drive the phone More-sheet paths (agent, Guide, timeline, reminders) at 390. From OPEN.md:746; OPEN.md:3573. Evidence: Touch phone walkthrough; headless drive left toggleAgentPalette hidden at 390
-- [ ] **L447** `ui-modernisation` open, M: Fix Settings scrollToId and notice go:{settings,focus} not scrolling to the control at 390. From OPEN.md:749; OPEN.md:3796. Evidence: Row measured y 1527 of 900 at 390; no fix commit found
-- [ ] **L448** `ui-modernisation` open, M: Rework Band 3 (600-820) header, two rows and 128px at 819. From OPEN.md:1451. Evidence: No change to the band design found in CHANGELOG/HISTORY; design call recorded in row
-- [ ] **L449** `ui-modernisation` open, M: Give the 110 controls with no keyboard focus change a visible focus state (a11yname.js, status-item, ghost.small). From OPEN.md:1815; OPEN.md:1833; OPEN.md:2917. Evidence: No HISTORY/test closing it found by grep; repeats row 1833 (1430). Not re-run
-- [ ] **L450** `ui-modernisation` open, M: Density decision 1: apply panel padding 12 and gutter 8 and fix Notes dock wrap at 1440. From OPEN.md:1845; OPEN.md:3806. Evidence: Design decision pending; Notes dock wrap tied to row 1830
-- [ ] **L451** `ui-modernisation` open, M: Reduce the first-run queue (welcome, recovery key, updates) from 3 acts before dashboard. From OPEN.md:1805; OPEN.md:2600. Evidence: No change found to the first-run queue; row stands
-- [ ] **L454** `ui-modernisation` open, M: Make the eight dialogs bottom sheets at 390 (Brief 59). From OPEN.md:2918. Evidence: Brief 59; no bottom-sheet rule found for those dialogs in 10-responsive.css
-- [ ] **L455** `ui-modernisation` open, M: Brief 56 measures: 1024/820, dark counts, chat, doc AI panel. From OPEN.md:2920. Evidence: Measures not taken; sweep work
-- [ ] **L456** `ui-modernisation` open, M: Density decision 7: chat bubble metadata and library cards. From OPEN.md:3805. Evidence: Only note cards changed
-- [ ] **L458** `ui-modernisation` open, M: Name and fix dashboard overflow at 320/390/820+ by rerunning the sweep. From OPEN.md:1839; OPEN.md:3701. Evidence: Selectors not named; no fix recorded
-- [ ] **L459** `ui-modernisation` open, M: Move 381 Library-only CSS rules out of the base bundle. From OPEN.md:675. Evidence: Optional follow-up not done; tie on specificity noted
-- [ ] **L461** `ui-modernisation` open, M: Draw the Atlas feminine right arm in front of the hair. From agent-remaining/libtl-0926.md. Evidence: Atlas: the feminine right arm (held out, sowing seeds) sits behind the
-- [ ] **L462** `ui-modernisation` open, L: Fade rows added or removed after first render (needs keyed rendering). From OPEN.md:1941; OPEN.md:3467. Evidence: Needs keyed rendering first; lists redraw whole
-- [ ] **L463** `ui-modernisation` open, L: Dissolve 08-consistency.css and 10-responsive.css (Brief 58). From SESSION_BRIEFS.md:194. Evidence: frontend/css/08-consistency.css still exists (header 'one recipe per repeated shape')
-- [ ] **L464** `ui-modernisation` partly, M: uipolish leftovers: rows-view 28px meta button, tool-confirm pair, lower BOOT_CSS_CAP. From OPEN.md:1806; OPEN.md:2609. Evidence: BOOT_CSS_CAP lowered 2026-10-11 (test_boot_budget.py:68-79); tool-confirm (02-chat-graph.css:601) and meta button remain
-- [ ] **L465** `ui-modernisation` partly, M: Add a lint measuring every rail and top-bar control has a data-help-for popover and palette row. From OPEN.md:1813. Evidence: app-features.js:563-567 added top-bar palette rows (ledger 1410); the 0-missing coverage lint/measure not found
-- [ ] **L466** `ui-modernisation` partly, M: C4 Connect words on sideways phone (no 480 step) and door dialog repeat (design); Versions 'Named only' filter. From ledger-1112 O19.
 - [ ] **L469** `ui-modernisation` partly, L: Finish the uipolish-0924 surface-by-surface pass (item D). From OPEN.md:1914; OPEN.md:2314. Evidence: Icon-only floor done (iconfloor.js); the per-surface pass not recorded done
 - [ ] **L-ui-modernisation-1** `ui-modernisation` open, M: Adopt CSS cascade layers (@layer tokens, base, components, surfaces, overrides) so 08-consistency.css stops winning by specificity. From ANALYSIS.md:3680. Evidence: grep @layer frontend/css returns 0; UI_MODERNISATION_PLAN item 18 dissolves 08 into components but never names layers or the 'only shrinks' lint
 - [ ] **L763** `ui-modernisation` open, S: Decide the card menu taxonomy for AI acts. From OPEN.md:4292. Evidence: Menu taxonomy is a design call. Owner decided 2026-11-12: One rule per group (AI actions holds every act the AI does; Connect holds links and places; Add holds things attached to the note). Build: entry-menu.js grouped menu (~line 370-392): move Explain, Add context, Continue thought, Make a mind map, Similar, Ask Atlas into aiItems; update menu tests and Guide topics.
@@ -193,6 +137,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-62** `general` blocked-hardware, S: Measure ocrScheduleFitDock with real Tesseract reading a page. From L708 (INBOX 1716). Evidence: library.js:7787 ocrScheduleFitDock is one rAF per frame already; no Tesseract binary in the cloud box, so the real-reader cost is unmeasured
 - [ ] **L-general-76** `general` blocked-hardware, S: Build docker/Dockerfile and run docker/compose.yaml on a machine with a daemon: image offline, /mcp and the OAuth metadata answer the host through the published loopback port (TESSELLATE_PUBLISHED_ON_LOOPBACK). From L-world-class-560 leftover (d1b586e89, was L-general-63). Evidence: Needs the owner's machine with a Docker daemon; the agent's container had a CLI and no daemon. Owner decided 2026-11-29: the owner runs it; steps in docs/DOCKER.md, Check a build on your machine
 - [ ] **L-general-77** `general` blocked-hardware, S: Sign in from a real remote client such as claude.ai through a tunnel and approve in Settings. From L-world-class-560 leftover (d1b586e89, was L-general-64). Evidence: Needs the owner's machine and a real remote client; only TestClient tests and scratchpad/ui-sweeps/mcp-scope-560.js (light, 1440) ran. Owner decided 2026-11-29: the owner runs it; steps in docs/MCP.md, Check a remote sign-in
+- [ ] **L392** `ui-modernisation` blocked-hardware, S: Measure broom accent contrast and run the automatic contrast pass in a browser; check Tags Atlas review with a real model. From OPEN.md:624; OPEN.md:3562. Evidence: contrast.js measurement and browser run not recorded; pytest only Contrast pass done (clean, light and dark). Stays: no llama-server binary or GGUF in this sandbox (llama-dev.sh check: both missing); needs a llama.cpp build and the 1.1 GB model, then pytest -m evals.
 
 ## Plan session briefs
 
