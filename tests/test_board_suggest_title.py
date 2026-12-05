@@ -76,7 +76,8 @@ def test_a_binned_cards_title_stays_out_of_the_name(client, session):
     binned = client.post("/entries", json={"content": "# Old shed\nGone."}).json()["id"]
     for eid in (kept, binned):
         client.post("/whiteboard/nodes", json={"entry_id": eid, "board_id": board["id"], "x": 0, "y": 0})
-    assert client.delete(f"/entries/{binned}").status_code in (200, 204)
+    gone = client.delete(f"/entries/{binned}")
+    assert gone.status_code in (200, 204)
     session.expire_all()
     words = wb_boards._board_words(session, board["id"])
     assert "Garden plan" in words and "Old shed" not in words
