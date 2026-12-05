@@ -7,6 +7,23 @@ below). Versioning is `0.x` while the app stabilises.
 
 - A pattern you confirm or mark not right in Tidy keeps an Undo on its row.
 - The app starts about 200 ms lighter on a slow machine: the companion picks its first perch after the page has drawn.
+- A Timeline feed row that arrives after the first paint fades in (L462, `windowRows.keyed(true)`): 0 of 61 rows fade on first paint, an unchanged refresh, a scale flip or a next page; 1 when a note is added.
+- A Library card that arrives after the first paint fades in (L462, `windowRows.keyed(true)`: ids only, cards are still rebuilt); never on first render, a search, a kind chip or a page change.
+- The saved chats list keys its rows by id (L462): a refresh re-creates 0 of 8 rows (was 8); a chat that arrives or goes after first paint fades, never on first render or a search.
+- Reminders key their rows by id (L462, `windowRows.keyed`): a refresh re-creates 0 of 120 rows (was 120); a row added after first paint fades in and one removed fades out on `--ui-fast` (opacity only, off under reduced motion), never on first render or a filter flip.
+- Chat bubble metadata and Library card metadata take the note line gaps (4px row, 16px column; L456).
+- Doc AI panel measured at 320 to 1440, light and dark (L455): no control off the edge, no horizontal overflow.
+- Density decision 1 re-measured (L450): Notes dock stays one row at 1440 (46px, light and dark); panel padding 12.8px and gutter 8px hold.
+- Help audit closed (68 popovers, 0 dead). Settings, Extras help ring no longer clipped at the top of the modal (4px room). The ring sweep now ignores a clipper edge that is the window edge, and the chat input ring (held on its wrapper) and the 390 end-of-scroll findings are closed as sweep readings, not defects.
+- Code output panel: the resize grip takes a 44px hit area under touch (was 24px). Closed as measured, no change needed: Dashboard search doorway touch height, Notes dock one row at 1280 to 1500, opened row chevron alignment, dark-theme axe at 1024.
+- Phone tab count sits on the corner of its glyph (it was 7px clear at 390 and touching at 320). The Notes dock word clip is now pinned as the one visually-hidden recipe. More closed rows with measured numbers.
+- Settings: opening Settings before it had been parsed no longer throws at the Ask answerer select; a fill for a control in a nested pane now waits for that pane (settings-models.js:839).
+- Toggles can swap their glyph with the state: a documented recipe (data-glyph-on and data-glyph-off) with a lint, used by Answer as of a date and the OCR Fit the page button.
+- Notes list: a long unbroken string in a note row no longer widens the row at phone width (it ran 526px in a 358px row at 390).
+- Measured the dashboard text contrast over the Wander and Drift backgrounds: no element falls under AA because of the art (3 under AA in both, the same as with the art off).
+- Confirm and prompt dialogs opened from a native dialog (the recovery key) now appear above it instead of beneath.
+- Chat composer: the attach-image button keeps the control corner radius at phone width (was a full pill beside the square attach-note button).
+- Closed three ui-modernisation rows already built (L422 settings find lands on the control, L424 chosen chat mode keeps its focus ring, L452 worded small buttons keep their own names) and guarded the last with a test.
 - Back off the manual or Statistics no longer redraws the page under it.
 - The palette works out an answer once you stop typing, keeps it steady meanwhile, and reads it out.
 - Fix: opening Settings after using the palette no longer logs an error from the Ask answerer choice.
@@ -19,6 +36,18 @@ below). Versioning is `0.x` while the app stabilises.
 - UI modernisation: twelve items from the owner's 2026-10-10 list verified built and moved to HISTORY; the layer scale (13a decision 12) parked as a patch pending a token-budget call (L-ui-modernisation-26).
 - Density: panels pad 12px instead of 16 by 20, and the gutter around the floating sidebar and between panels is 8px instead of 16 at desktop widths (Phase 12 decision 1, the VS Code reference).
 - Spaces: New space and Edit space choose the icon from the one icon picker (all 1,530 Phosphor glyphs, searchable) instead of an 18-icon grid (VC9).
+- Owner bugs (ported from the sharp-hypatia PR 346): the lightbox picture button wears the copy glyph; glass opacity moves the solid palettes too; Appearance sliders only restyle (the art rebuilds 0 times in a drag, once on the intensity release); ripples read better (ring peak step 18 to 37 of 255 in light, 24 to 41 in dark).
+- Guide (owner report 2026-12-01): "How do I link two notes?" lists all seven ways, one line each, the asking tab's way first; on the Graph it leads with Link and Alt-drop, and its button, Start a link, starts the graph's link mode (the next two notes clicked).
+- Every top-bar control has a title and a palette row (lint `test_topbar_palette_map.py`); the AI status dot gained its title, and Privacy record and What Atlas is doing got rows (L465).
+- Native dialogs (recovery key, delete space) are bottom sheets under 600px (L454); lane B overflow rows L446 to L449, L458 measured clean and closed.
+- Notes sub-tab panels fade in on a switch (opacity only, `--ui-base`); 33 ui-modernisation ledger rows closed with 390/1440 measurements, 8 stay with reasons.
+- Internal: L-world-class-904 and 894 closed (both built earlier, now with their tests named); 920 carries its measured state.
+- Internal: ledger rows L787, L-general-11, L-general-70 and L-general-78 closed after audit (already built or not applicable); L773 and others carry their measured reasons.
+- Graph: an arc opens no smaller than 0.5 zoom, so a large notebook's arc stays readable at 1024x768 and pans from its start (L770).
+- Empty lines a script draws (22 sites: dashboard, library, graph, whiteboard, quick access and others) now use the `.empty-line` recipe; a lint holds the rule (L765).
+- Notes and Library: the Notes card view and the Library cards share one fill, hairline and corner (`--card`, `--glass-border`, `--radius-lg`) (L767).
+- Notes: the card menu's Atlas group holds every act the AI does; Similar notes, Add context and Continue thought moved into it from Connect and Add (L763).
+- Dashboard: a map taller than the widget's picture is cropped to a readable window around its root instead of drawn as a sliver (L778; `mapPreviewCrop`, window aspect 0.6).
 - Faster: the first board after an update opens in about 0.5 s instead of 1.4 s here; the server strips and compresses every script and stylesheet at start, behind the lock screen, instead of on the first fetch of each of the board code's 186 files (PR 333).
 - Internal: settings-wiring.js drops from 2,302 to 1,989 lines, the last script over 2,000; what a shortcut does (`runShortcut`, Reset, the status line) moved to the lazy shortcut-run.js and the composer's file drop, paste and upload code to the lazy capture-upload.js, both with stand-ins so a first chord, drop or Save loads them. Boot gzip total 248,668 bytes; globals unchanged at 5,834.
 - Internal: settings.js drops from 3,667 to 1,997 lines; the look and appearance panels, the settings search, hint and changelog tools, and the folds, job overview and currency editor moved into four lazy sibling scripts (settings-looks.js, settings-appearance.js, settings-pane-tools.js, settings-sections.js), and the shared-scope name cap fell to 5,891 (L-world-class-914).
@@ -114,6 +143,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Frontend (L-whiteboard-78): the five board closures over 900 lines (`wbInitPointer`, `wbInitPan`, `wbInitMenus`, `renderWhiteboard`, `renderWbObjects`) are split into call lists of parts under 150 lines each, and their rows leave the function-size seed; `scripts/carve_js.js` does the splitting.
 - Docs (L787): the copies of CHANGELOG.md, CONTRIBUTING.md and SECURITY.md under `docs/` are retired (the Pages site links the root files); `tests/test_docs_site.py` now fails if one comes back, and the release and contributing notes say one CHANGELOG.
 ## [Unreleased]
+- Capture's formatting strip folds back from the caret at its end (remembered), and folded it is a quiet row, not a filled bar with one word.
 - Private space reminder tests run on the suite's fixed clock: their due time, 2026-12-01 09:00, passed on the real clock and the route refused it (5 posts in 4 tests).
 - Internal: lightbox-view.js (2,544 to 704 lines) now builds one state object per open and hands the filmstrip, zoom and pan, pages, reading and menu, document panel, show and keyboard to lightbox-film.js, lightbox-zoom.js, lightbox-pages.js, lightbox-read.js, lightbox-doc.js and lightbox-keys.js (L-world-class-914).
 - Internal: documents-cm.js (2,326 to 1,621 lines) hands the live preview's widget classes to documents-cm-widgets.js through one DocsCmKit object (L-world-class-914).

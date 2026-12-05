@@ -190,14 +190,12 @@ const SURFACES = Object.assign(new Map(), {
     if (!name) return;
     const entry = SURFACES.get(name);
     (entry.fills ||= new Map()).set(id, apply);
+    //: Asked again, not run: a parent's ids include its nested surfaces', so once the parent is built a
+    //: control can still be in a nested one not yet drawn, and the fill waits for that one (a null here threw).
     entry.flush ||= () => {
-      //: A control in a nested template is not in its parent's build: the nested surface it now registers takes the fill.
-      entry.fills.forEach((run, key) => {
-        const live = document.getElementById(key);
-        if (live) run(live);
-        else SURFACES.fill(key, run);
-      });
+      const pending = [...entry.fills];
       entry.fills.clear();
+      pending.forEach(([key, run]) => SURFACES.fill(key, run));
     };
     onSurface(name, entry.flush);
   },

@@ -360,7 +360,7 @@
   function linkCancel() {
     linkSource = null;
     for (const note of document.querySelectorAll("#toast-box .toast")) {
-      if (note.textContent.startsWith("Now click Link")) dismissToast(note);
+      if (note.textContent.startsWith("Now click")) dismissToast(note);
     }
     renderEntries();
   }
@@ -395,9 +395,12 @@
         return;
       }
     }
+    //: Started from the Guide's "Start a link" with no note yet (help-chat.js): this one is the first end.
+    const picked = linkSource === "pick";
+    if (picked) linkSource = null;
     if (linkSource === null) {
       linkSource = entry.id;
-      toast("Now click Link on the entry you want to connect it to (Esc cancels).");
+      toast(picked ? "Now click the note to link it to (Esc cancels)." : "Now click Link on the entry you want to connect it to (Esc cancels).");
       renderEntries();
       return;
     }

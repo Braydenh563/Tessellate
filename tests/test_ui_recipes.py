@@ -4889,11 +4889,15 @@ def test_the_note_edit_forms_attach_a_link_opens_the_picker() -> None:
     assert "note-edit-related-toggle" in related and "list.hidden = true" in related
 
 
-def test_a_notes_strip_is_one_icon_row_that_never_folds() -> None:
+def test_a_notes_strip_is_one_icon_row_and_only_capture_folds() -> None:
     """INBOX 616: the folded strip was an empty band with three icons and a
     caret, and B, I, S were typed letters beside Phosphor icons. The note
-    strip (Capture's and the edit form's clone) is icons only, at every width,
-    and `applyDocToolbarCollapsed` leaves it out of the fold."""
+    strip (Capture's and the edit form's clone) is icons only, at every width.
+    **Intent moved 2026-12-01 (the owner: once open it could not be folded
+    again, and folded it was an empty grey bar):** Capture's strip
+    (`#note-toolbar`) now folds from a visible caret, remembered, and folds to
+    a quiet row with no fill; only the edit form's clone (no id) is left out of
+    the fold, which is what INBOX 616 protected."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     strip = html[html.index('id="note-toolbar"'):]
     strip = strip[: strip.index("</div>")]
@@ -4901,7 +4905,8 @@ def test_a_notes_strip_is_one_icon_row_that_never_folds() -> None:
     for icon in ("ph-text-b", "ph-text-italic", "ph-text-strikethrough", "ph-code-simple"):
         assert icon in strip
     docs = _function_body(documents_text(), "applyDocToolbarCollapsed")
-    assert 'collapsed && !bar.classList.contains("note-toolbar")' in docs
+    assert 'bar.classList.contains("note-toolbar") && bar.id !== "note-toolbar"' in docs
+    assert 'collapsed && !keepsOpen' in docs
     css = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
     rule = css.index(".note-toolbar .toolbar-word {")
     assert "@media" not in css[css.rfind("}", 0, rule) : rule]
@@ -8408,3 +8413,66 @@ def test_the_map_of_meaning_names_groups_and_draws_ties_with_one_recipe() -> Non
     assert 'data-help-for="graph-layout-help"' in html and 'id="graph-layout-help"' in html
     assert "The meaning map" in design and "gcDrawMeaningNames" in design
     assert "mapLinks" not in canvas.replace("graphLate.mapLinks", "")  # one tie builder, in graph.js
+
+
+def test_a_glyph_swapping_toggle_is_complete() -> None:
+    """L457: `data-glyph-on` needs its `-off`, `aria-pressed` and a glyph that is one of the two."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1] / "frontend"
+    files = [root / "index.html", *(root / "surfaces").glob("*.html")]
+    found = 0
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        for tag in re.finditer(r"<button\b[^>]*data-glyph-on=[^>]*>.*?</button>", text, re.S):
+            found += 1
+            html = tag.group(0)
+            on = re.search(r'data-glyph-on="([^"]+)"', html).group(1)
+            off = re.search(r'data-glyph-off="([^"]+)"', html)
+            assert off and "aria-pressed=" in html, f"{path.name}: {on} needs data-glyph-off and aria-pressed"
+            icon = re.search(r'<i class="ph ([^" ]+)', html)
+            assert icon and icon.group(1) in (on, off.group(1)), f"{path.name}: glyph is neither state"
+    assert found >= 2
+
+
+def test_a_muted_empty_line_built_in_js_is_the_recipe():
+    """L765 (owner 2026-11-12: align to the recipe): an element a script gives `muted` and then fills
+    with "No ..." or "Nothing ..." is `.empty-line`, as the static `<p id="...-empty">` lines are."""
+    off = []
+    for path in sorted((ROOT / "frontend" / "js").glob("*.js")):
+        lines = path.read_text(encoding="utf-8").split("\n")
+        for i, line in enumerate(lines):
+            made = re.match(r'\s*(\w+)\.className = "(muted[^"]*)";', line)
+            if not made or "empty-line" in made.group(2):
+                continue
+            if re.search(rf'\b{made.group(1)}\.textContent = [`"\'](No |Nothing )', "\n".join(lines[i + 1 : i + 5])):
+                off.append(f"{path.name}:{i + 1}")
+    assert not off, f"an empty line off the recipe: {off}"
+
+
+def test_a_row_added_or_removed_after_first_paint_fades_and_the_first_paint_never_does():
+    """L462: lists key their rows (`windowRows.keyed`, row-window.js) so a refresh reuses the nodes it
+    already drew; only a row that arrives after the first paint wears `.row-enter`, a row that goes
+    wears `.row-leave` for a beat, and both are opacity only, on `--ui-fast`, off under reduced motion."""
+    css = {p.name: re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S) for p in CSS}
+    rules = "".join(b for n, b in css.items() if n != "motion-still.css")
+    for name in ("row-enter", "row-leave"):
+        assert re.search(rf"\.{name}\s*\{{[^}}]*animation:\s*row-fade-(?:in|out) var\(--ui-fast\) var\(--ease-out\)", rules), f".{name} is one opacity fade on --ui-fast"
+    for frames in ("row-fade-in", "row-fade-out"):
+        body = re.search(rf"@keyframes {frames}\s*\{{(.*?)\}}\s*\}}", rules, re.S).group(1)
+        assert set(re.findall(r"([a-z-]+)\s*:", body)) == {"opacity"}, f"{frames} moves only opacity"
+    assert re.search(r'data-motion="reduced"\][^{]*\.row-enter[^{]*\{\s*animation:\s*none;', css["motion-still.css"])
+    assert re.search(r'data-motion="reduced"\][^{]*\.row-leave', css["motion-still.css"])
+    keyed = (ROOT / "frontend" / "js" / "row-window.js").read_text(encoding="utf-8")
+    assert "windowRows.keyed" in keyed, "the keyed-rows helper lives on windowRows (no new global name)"
+    # Never on the first render: the class is added only once something was painted and the list is on screen.
+    assert re.search(r"live = painted &&", keyed) and re.search(r"if \(live && !old\)[^\n]*row-enter", keyed), "row-enter waits for the first paint"
+    reminders = (ROOT / "frontend" / "js" / "shell-reminders.js").read_text(encoding="utf-8")
+    assert "windowRows.keyed" in reminders and "reminderRows.row(" in reminders, "Reminders keys its rows by id"
+    chats = (ROOT / "frontend" / "js" / "sheets-selects.js").read_text(encoding="utf-8")
+    assert "windowRows.keyed" in chats and "loadConversationList.rows.row(" in chats, "the chat list keys its rows by id"
+    library = (ROOT / "frontend" / "js" / "library-render.js").read_text(encoding="utf-8")
+    assert "windowRows.keyed(true)" in library and "renderLibrary.rows.row(" in library, "the Library fades a new card in (ids only, no node reuse)"
+    timeline = (ROOT / "frontend" / "js" / "timeline.js").read_text(encoding="utf-8")
+    assert "windowRows.keyed(true)" in timeline and "timelineWindow.rows.row(" in timeline, "the Timeline feed fades a new row in"
+    assert "timelineWindow.rows.end(feed, [...visible], true)" in timeline, "a later page is marked seen, never new"

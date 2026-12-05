@@ -642,7 +642,7 @@
     sections.className = "wb-help-sections";
     sections.id = "doc-keys-sections";
     const none = document.createElement("p");
-    none.className = "muted wb-help-none hidden";
+    none.className = "muted wb-help-none hidden empty-line";
     none.id = "doc-keys-none";
     none.setAttribute("role", "status");
     none.textContent = "Nothing matches. Try a word like run, fold or bold.";

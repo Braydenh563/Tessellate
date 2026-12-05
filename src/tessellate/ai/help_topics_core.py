@@ -56,7 +56,8 @@ HELP_TOPICS: list[dict] = [
             "note's first sentence and is named Title from its words. A long note's card opens with a one-line gist, its own first sentence under 90 characters. The Writing room has "
             '"Split into notes", which turns a block of pasted text into several '
             "notes, split by its headings, paragraphs and subjects with no model and by meaning, "
-            "auto-linked, with one. A formatting toolbar, here or in a document, is one Tab stop: "
+            "auto-linked, with one. The box's formatting toolbar folds to a quiet Formatting row: press the word or its "
+            "arrow to open it, and the arrow at its end folds it again; the choice is remembered. A formatting toolbar, here or in a document, is one Tab stop: "
             "Tab reaches it once, Left and Right move between its buttons, and Tab goes on to the page."
         ),
         "badge": {"label": "Notes", "tab": "notes"},

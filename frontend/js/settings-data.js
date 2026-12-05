@@ -1353,7 +1353,7 @@
     const entries = settingsHistoryLoad();
     if (!entries.length) {
       const none = document.createElement("li");
-      none.className = "muted recent-change-empty";
+      none.className = "muted recent-change-empty empty-line";
       none.textContent = "Nothing changed yet. Changes you make in Settings appear here.";
       list.replaceChildren(none);
       return;

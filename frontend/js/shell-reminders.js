@@ -950,6 +950,8 @@ appState.subscribe("reminders", (rows) => {
   updateReminderBadge(rows);
 });
 
+const reminderRows = windowRows.keyed();
+
 async function loadReminders() {
   //: A sentinel, not `[]`: "you have no reminders" and "the reminders could
   //: not be read" are different facts and only one of them is about the
@@ -978,6 +980,7 @@ async function loadReminders() {
   remindersDone.cursor = wantDone ? donePage.cursor : null;
   reminderCountsCache.clear();
   const groupsBox = $("reminder-groups");
+  reminderRows.begin(reminderFilter, groupsBox);
   groupsBox.replaceChildren();
   const reminders = [...(reminderFilter === "done" ? [] : openRows), ...(wantDone ? donePage.rows : [])];
   const everything = openRows.length + donePage.total;
@@ -1028,10 +1031,17 @@ async function loadReminders() {
     groupsBox.appendChild(heading);
     const ul = document.createElement("ul");
     ul.className = "entry-list";
-    for (const reminder of items) ul.appendChild(reminderItem(reminder, label));
+    ul.dataset.group = label;
+    //: Keyed by id (L462): an unchanged row is the node already drawn, so only a changed row is rebuilt.
+    //: The signature carries what the row shows that the reminder does not: its group, its "in 5 minutes", the edit form.
+    for (const reminder of items) {
+      const sig = `${label}|${editingReminderId === reminder.id}|${relativeWhen(reminder.due_at)}|${JSON.stringify(reminder)}`;
+      ul.appendChild(reminderRows.row(reminder.id, sig, () => reminderItem(reminder, label)));
+    }
     groupsBox.appendChild(ul);
     if (label === "Done") remindersDone.watch(ul);
   }
+  reminderRows.end(groupsBox);
 }
 
 //: The next page of done reminders when the end of the list scrolls into view

@@ -879,3 +879,27 @@ def test_answer_length_personas_off_supersedes_and_tools_are_in_the_guide_and_se
     ):
         assert f'data-help-for="{control}"' in html and said in guide, control
     assert "Supersedes marks the newer note" in guide and "/tools [n]" in (Path(__file__).resolve().parents[1] / "src/tessellate/ai/slash_table.py").read_text(encoding="utf-8")
+
+
+#: way id -> (file, a line proving it exists): every way the Guide lists to link two notes (hub, 2026-12-01).
+LINK_WAYS = {
+    "editor": ("editor.js", 'label: "Link to a note", about: "Pick a note, document or board to link", keys: "[["'),
+    "graph": ("graph-popup-more.js", 'title: "Link: start linking this note to another"'),
+    "note-menu": ("entry-menu.js", '{ label: "ph:link Link to another", run: () => beginOrCompleteLink(entry) }'),
+    "library": ("library-render.js", 'makeMenuItem("ph:link Link to…", "Connect this note to another one"'),
+    "mentions": ("connections.js", '["ph:link-break Mentioned, not linked", data.mentions, mentionRow, "unlinked"]'),
+    "suggestions": ("dash-orphans.js", 'connect.append(connectIcon, "Find links to add");'),
+    "chat": ("../../src/tessellate/ai/act_registry.py", '"link": "link_notes"'),
+}
+
+
+def test_every_way_the_guide_lists_to_link_two_notes_exists() -> None:
+    from tessellate.ai.help_topics_more import TOPIC_META
+
+    ways = TOPIC_META["links"]["ways"]
+    assert {way_id for way_id, _tab, _line in ways} == set(LINK_WAYS)
+    for way_id, (name, proof) in LINK_WAYS.items():
+        text = (FRONTEND / "js" / name).read_text(encoding="utf-8")
+        assert proof in text, f"{way_id}: {name} no longer has {proof!r}"
+    #: The Graph's Alt-drag, the second half of its line.
+    assert "node._dragAlt" in (FRONTEND / "js" / "graph-canvas-pointer.js").read_text(encoding="utf-8")

@@ -35,10 +35,13 @@ function answerTags(entry, body) {
 //: gzip ratchet). The svg comes back empty at once, so every caller can class and
 //: place it, and the drawing lands in it when the file is in (a microtask later
 //: once it is). An empty board draws the empty state there, not nothing.
-function mapPreview(board, { size = "card" } = {}) {
+function mapPreview(board, { size = "card", crop = 0 } = {}) {
+  //: `crop`: the window aspect a map taller than it is cropped to around its root (L778); drawn, never the stored raster.
+  const cropped = crop > 0 && board?.type === "map" && board.preview_aspect < crop;
   //: The stored thumbnail (board-raster.js, lazy) when this board has a current one.
-  if (board?.thumb_v && window.mapRaster) return mapRaster(board, size);
+  if (!cropped && board?.thumb_v && window.mapRaster) return mapRaster(board, size);
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  if (cropped) svg.dataset.crop = String(crop);
   svg.setAttribute("class", `board-minimap board-minimap-${size}`);
   svg.setAttribute("aria-hidden", "true");
   mapPreview.queue.push([svg, board, size]);

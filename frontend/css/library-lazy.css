@@ -7129,6 +7129,14 @@ button.ghost.doc-template-choice.wb-template-choice {
   inset: calc((var(--space-2) - 24px) / 2) 0;
 }
 
+/* Under touch the hit area takes the floor (44px, `--target-min`): the 24px
+   for a hand was measured at 390 as half of what a thumb needs (L430). */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .cm-run-panel > .doc-run-resize.sidebar-resize::before {
+    inset: calc((var(--space-2) - var(--target-min)) / 2) 0;
+  }
+}
+
 /* The board's snapshots sheet (whiteboard-history.js, Brief 77): each row is
    the Library card's picture, the name and when, then Restore and Delete. */
 .wb-snapshots-card #wb-snapshot-save {

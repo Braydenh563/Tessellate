@@ -278,7 +278,7 @@
       shown = card.previous;
       counts = card.previous.counts || {};
       const earlier = document.createElement("p");
-      earlier.className = "muted";
+      earlier.className = "muted empty-line";
       const ago = relativeTime(shown.finished_at || shown.started_at);
       earlier.textContent = `Nothing new last time. ${ago.charAt(0).toUpperCase()}${ago.slice(1)}, it found:`;
       body.appendChild(earlier);

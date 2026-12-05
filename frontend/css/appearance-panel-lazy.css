@@ -266,6 +266,9 @@
     min-height: var(--target-min);
   }
 }
+#appearance-panel .settings-section > .fold-help-wrap:first-child {
+  margin-top: var(--space-1);
+}
 #appearance-panel .settings-section > details.settings-fold > summary {
   padding-inline-end: var(--space-6);
 }

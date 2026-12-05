@@ -414,7 +414,7 @@
       run: () => {
         const now = paletteWorked.get(asked);
         if (pending && !(now && now.answer)) return toast("Still working that out.");
-        copyToClipboard((pending ? now : got).answer.replace(/\.$/, "")).then((ok) => ok && toast("Copied the answer."));
+        copyToClipboard((pending ? now : got).answer.replace(/\.$/, "")).then((ok) => ok && toast(voiceLine("done", "Copied the answer")));
       } };
   }
 

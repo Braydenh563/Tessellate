@@ -560,12 +560,12 @@ function renderReevaluateResult(entry, wrap) {
 
   if (!tags.length && !links.length && !categories.length) {
     const none = document.createElement("p");
-    none.className = "muted";
+    none.className = "muted empty-line";
     none.textContent = "No new tags, links or categories to suggest right now.";
     wrap.appendChild(none);
   } else if (!tags.length) {
     const noTags = document.createElement("p");
-    noTags.className = "muted";
+    noTags.className = "muted empty-line";
     noTags.textContent = "No tags to suggest for this one.";
     wrap.appendChild(noTags);
   }

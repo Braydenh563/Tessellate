@@ -1455,6 +1455,13 @@ input.md-task-inline:disabled,
      larger gap between notes"). */
   margin-bottom: var(--space-3);
 }
+/* The card view wears the Library card's fill, hairline and corner, the same three variables (L767); `:where` keeps this under
+   the selected and flash rules, which only recolour the border. */
+:where(#entry-list):not(.is-rows) li:not(:has(textarea)) {
+  background: var(--card);
+  border-color: var(--glass-border);
+  border-radius: var(--radius-lg);
+}
 /* ---- Rows: the default way a list of notes is shown --------------------
    Reported directly: "half the screen is taken up by poor ui choices or
    structuring." Measured before this existed, at 1440x900: a two-line note
@@ -1747,6 +1754,11 @@ input.md-task-inline:disabled,
 /* A note's own leading `# Heading`, shown as what it is rather than as the
    first line of plain body text (asked for directly). `--text-lg`, not a
    card's own `--text-body` h2: this sits inside a list row, not a panel. */
+/* L445: the gist is the first line of the note; an unbroken string (a URL, a
+   path) ran 526px in a 358px row at 390. It wraps anywhere instead. */
+.entry-gist {
+  overflow-wrap: anywhere;
+}
 .entry-title {
   margin: 0 0 var(--space-2);
   font-size: var(--text-lg);

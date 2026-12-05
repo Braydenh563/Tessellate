@@ -871,7 +871,9 @@ header#top-bar select,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  /* The note line's gaps (08-consistency.css, `.entry-meta.note-meta`): 16px
+     between facts, a quiet row gap (L456). */
+  gap: var(--space-1) var(--space-6);
   margin-top: var(--space-2);
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
@@ -2900,6 +2902,11 @@ button.answer-figure-open {
 }
 
 /* Group headings read as section labels with their count beside them. */
+/* L462: a row that arrives after the first paint fades in, one that goes fades out (windowRows.keyed). Opacity only. */
+@keyframes row-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes row-fade-out { from { opacity: 1; } to { opacity: 0; } }
+.row-enter { animation: row-fade-in var(--ui-fast) var(--ease-out); }
+.row-leave { animation: row-fade-out var(--ui-fast) var(--ease-out) forwards; pointer-events: none; }
 .reminder-group-head {
   display: flex;
   align-items: center;
