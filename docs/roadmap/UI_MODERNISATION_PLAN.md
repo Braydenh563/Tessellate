@@ -72,6 +72,7 @@ one of them and is judged by a count, not by looking at a screenshot.
 Standing order 3: a decision recorded here is not re-opened. A missing one
 becomes an INBOX entry with a one-line recommendation, which is then taken.
 
+- **The formatting bar stays at the bottom of the editor card** (owner, 2026-12-05, via the hub): the same place as the phone's bottom dock (HISTORY 2840) and the chat composer; it does not move to the top. Folded or open it keeps one control order, mode switch, then outline, then the fold chevron last at the far right (L-ui-modernisation-34).
 - **A note's time ends its details line, and the line never wraps** (INBOX
   455 (1), 2026-10-03). Chosen over the head row beside the actions: Linear
   and Notion draw a row's date as its last property on the one line of
