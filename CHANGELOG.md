@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Answer chip: a composed answer now reads "Composer, from your notes" in Ask, Chat and the Why trail (it said Atlas's assistant); the model chip stays "Atlas, <model>". Guide topics, the Ask help and CHAT_PLAN decision 76 say so (L-chat-278).
+- Timeline reach (L-timeline-14): not reproduced at head 3d58ad6a. Future reminders a week and a month ahead sit at the top of the list at day, week and month scales, scrollTop 0 shows the farthest week and wheel-up reaches it; a8952c6e only adds an enter fade. A fixed-clock test pins the feed order (`tests/test_timeline_future_reach_l14.py`) and `scratchpad/ui-sweeps/timeline-future.js` re-measures the paint.
 - Note formatting bar: folded, the fold chevron no longer jumps left of the Live, Source and Read switch; one order in both states (switch, outline, chevron last). The chevron's right edge is 1390.4 at 1440 and 332.4 at 390 folded and open (L-ui-modernisation-34).
 - Toolbar and menu rows read the control height tokens: 16 literal 1.75rem, 2rem and 32px heights (whiteboard bar, board menu, map strip, help toggles, table menu, lock-screen link, agent ask field) are `--control-h-dense` and `--control-h-lg`, same measured heights (28 and 32px); the literal-heights ratchet fell 8 files, 7 caps lowered by their slack (L-ui-modernisation-3).
 - Whiteboard help card: its section heads sat under `.card h3` (one class lost to 0,1,1), so they read 600 weight with an 8px gap; the rule now takes two classes and measures 700 weight with a 4px gap. The skill card title was already fixed (L418).

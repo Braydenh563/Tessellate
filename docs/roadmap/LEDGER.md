@@ -9,20 +9,19 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 2 | 0 | 0 | 0 | 2 |
+| chat | 0 | 1 | 0 | 0 | 0 | 1 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 26 | 2 | 1 | 18 | 124 |
-| timeline | 0 | 1 | 0 | 0 | 0 | 1 |
+| timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 33 | 5 | 1 | 26 | 134 |
+| all | 96 | 31 | 5 | 1 | 26 | 132 |
 
 ## graph
 
 ## chat
-- [ ] **L-chat-278** `chat` open, S: Ask badge names the composer when it answered, the model only when a model did. From owner bug via hub 2026-12-05. Evidence: Ask badge reads Atlas's assistant when the composer answered
 - [ ] **L-chat-279** `chat` open, S: Skills tab disables model-needing skills with the chat picker's predicate. From owner bug via hub 2026-12-05. Evidence: Skills tab keeps every skill enabled with no model; chat picker disables them
 
 ## whiteboard
@@ -54,7 +53,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-36** `ui-modernisation` open, M: Settings About card as a lead paragraph and a facts grid with Copy details. From owner bug via hub 2026-12-05. Evidence: About card is six plain paragraphs; hub decision: lead paragraph plus facts grid
 
 ## timeline
-- [ ] **L-timeline-14** `timeline` open, M: Timeline list reaches future dates again. From owner bug via hub 2026-12-05. Evidence: List view cannot scroll up to future dates; suspect a8952c6e
 
 ## world-class
 

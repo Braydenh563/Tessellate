@@ -2293,10 +2293,16 @@ body.resizing-sidebar {
 .doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) > .doc-toolbar-tools {
   display: contents;
 }
-.doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) > .doc-toolbar-tools > * {
-  order: 3;
+.doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) {
+  --folded-tools-order: 3;
 }
-.doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) > .doc-toolbar-tools > .doc-toolbar-collapsed-name {
+/* A `:has()` anchor must not end in a universal child (tests/test_tab_entry_cost.py:
+   every insert under it restyles every descendant), so the anchor sets the
+   order as a property and the children read it. */
+.doc-toolbar.is-collapsed > .doc-toolbar-tools > * {
+  order: var(--folded-tools-order);
+}
+.doc-toolbar.is-collapsed > .doc-toolbar-tools > .doc-toolbar-collapsed-name {
   order: 0;
 }
 /* (The open menu's own positioning now lives with the row-mode rule above,
