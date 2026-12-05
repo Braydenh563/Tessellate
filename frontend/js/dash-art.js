@@ -48,7 +48,9 @@
   // note counts, so the same notebook always grows the same sky (until
   // you hit Regenerate). Purely decorative; nothing depends on it.
 
-  let artInstance = null; // the one live sketch (p5's, or the still one below), if any
+  //: The still sky's canvas, from dash-art-still.js (loaded before this file by the `dashArt` bundle).
+  const { dashArtStill: artStill } = window;
+  let artInstance = null; // the one live sketch (p5's, or the still one), if any
   let artNonce = 0; // bumped by "Regenerate" for a fresh arrangement
   //: The drift reads a page-lifetime clock, so a rebuilt sketch (theme change,
   //: INBOX 838) carries on instead of restarting every star's drift at phase 0.
@@ -812,85 +814,6 @@
       if (!ok || run !== artRun || !holder.isConnected) return;
     }
     artInstance = live ? new p5(sketch, holder) : artStill(sketch, holder);
-  }
-
-  //: **The few p5 calls the sketch makes, over a plain canvas** (INBOX 1530 d),
-  //: for the still sky. The random numbers are p5's own generator (the same
-  //: LCG and seed), so the still and the moving sky are one arrangement; the
-  //: canvas is sized and scaled as p5 sizes it (`pixelDensity` is the ceiling
-  //: of the device ratio). A loop runs only while a Regenerate cross-fades.
-  function artStill(sketch, holder) {
-    const M = 4294967296;
-    const born = performance.now();
-    let seed = (Math.random() * M) >>> 0;
-    let canvas = null;
-    let frame = 0;
-    let looping = true;
-    let fps = 60;
-    let last = 0;
-    const p = { TWO_PI: Math.PI * 2, HSL: "hsl" };
-    const size = (w, h) => {
-      const k = Math.ceil(window.devicePixelRatio) || 1;
-      canvas.width = Math.floor(w * k);
-      canvas.height = Math.floor(h * k);
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-      p.drawingContext.setTransform(k, 0, 0, k, 0, 0);
-    };
-    const next = () => requestAnimationFrame(tick);
-    const tick = (now) => {
-      frame = looping ? next() : 0;
-      if (!looping || now - last < 1000 / fps - 2) return;
-      last = now;
-      p.draw?.();
-    };
-    Object.assign(p, {
-      randomSeed: (value) => { seed = value >>> 0; },
-      random(min, max) {
-        seed = (1664525 * seed + 1013904223) % M;
-        const r = seed / M;
-        if (min === undefined) return r;
-        if (max === undefined) return r * min;
-        return min > max ? r * (min - max) + max : r * (max - min) + min;
-      },
-      millis: () => performance.now() - born,
-      colorMode() {},
-      frameRate: (n) => { fps = n; },
-      loop() {
-        looping = true;
-        frame ||= next();
-      },
-      noLoop() {
-        looping = false;
-        cancelAnimationFrame(frame);
-        frame = 0;
-      },
-      createCanvas(w, h) {
-        canvas = document.createElement("canvas");
-        p.drawingContext = canvas.getContext("2d");
-        size(w, h);
-        holder.appendChild(canvas);
-      },
-      resizeCanvas(w, h) {
-        size(w, h);
-        p.draw?.();
-      },
-      saveCanvas(name, ext) {
-        canvas.toBlob((blob) => {
-          const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `${name}.${ext}` });
-          link.click();
-          setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-        });
-      },
-      remove() {
-        p.noLoop();
-        canvas?.remove();
-      },
-    });
-    sketch(p);
-    p.setup();
-    if (looping) p.loop();
-    return p;
   }
 
   //: The file's whole surface: what the stand-in and dashboard.js call (ranked row 37a).

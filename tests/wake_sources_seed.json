@@ -1,7 +1,7 @@
 {
  "account-recovery.js::mutation-observer": 1,
  "answer-kit.js::interval": 1,
- "answer-kit.js::mutation-observer": 1,
+ "answer-foot.js::mutation-observer": 1,
  "answer-kit.js::raf": 2,
  "appearance-panel.js::raf": 1,
  "ask-chart.js::resize-observer": 1,
@@ -43,7 +43,7 @@
  "companion-menu.js::mutation-observer": 1,
  "companion-menu.js::raf": 3,
  "companion-throw.js::raf": 1,
- "dash-art.js::raf": 1,
+ "dash-art-still.js::raf": 1,
  "dash-art.js::resize-observer": 1,
  "dash-boards.js::resize-observer": 1,
  "dashboard.js::mutation-observer": 1,

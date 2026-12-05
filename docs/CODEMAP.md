@@ -2,9 +2,9 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9418, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12934, test files 3730, tests 26997, plan headings 700, app scripts 43, boot scripts 59, script files 616.
+Counts: frontend functions 9424, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12934, test files 3730, tests 26997, plan headings 700, app scripts 44, boot scripts 60, script files 619.
 
-## Frontend functions (9418)
+## Frontend functions (9424)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -948,80 +948,74 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `refreshPrivacyChip` | frontend/js/status-privacy.js:31 |
 | `startPrivacyChip` | frontend/js/status-privacy.js:41 |
 
-### frontend/js/status.js (94)
+### frontend/js/status.js (88)
 
 | Name | File:line |
 |---|---|
 | `agentActivityNotice` | frontend/js/status.js:741 |
 | `agentActivityQuiet` | frontend/js/status.js:733 |
 | `announcedReminders` | frontend/js/status.js:37 |
-| `appStackIsNewer` | frontend/js/status.js:1686 |
+| `appStackIsNewer` | frontend/js/status.js:1582 |
 | `armReminderTimer` | frontend/js/status.js:521 |
 | `askNotificationPermission` | frontend/js/status.js:383 |
-| `boardHistoryActive` | frontend/js/status.js:1651 |
+| `boardHistoryActive` | frontend/js/status.js:1547 |
 | `checkDueReminders` | frontend/js/status.js:587 |
 | `closeNotifications` | frontend/js/status.js:355 |
 | `dismissToast` | frontend/js/status.js:959 |
 | `dismissedNotificationIds` | frontend/js/status.js:221 |
 | `forcedReadIds` | frontend/js/status.js:176 |
 | `forcedUnreadIds` | frontend/js/status.js:145 |
-| `insightLine` | frontend/js/status.js:1568 |
-| `insightSend` | frontend/js/status.js:1539 |
-| `insightVerdictItems` | frontend/js/status.js:1534 |
-| `insightVerdicts` | frontend/js/status.js:1545 |
+| `insightLine` | frontend/js/status.js:1464 |
+| `insightSend` | frontend/js/status.js:1435 |
+| `insightVerdictItems` | frontend/js/status.js:1430 |
+| `insightVerdicts` | frontend/js/status.js:1441 |
 | `integrityWords` | frontend/js/status.js:1367 |
 | `isNotificationUnread` | frontend/js/status.js:200 |
-| `jobsRunning` | frontend/js/status.js:1925 |
+| `jobsRunning` | frontend/js/status.js:1821 |
 | `keepToastAction` | frontend/js/status.js:324 |
 | `lockFieldWants` | frontend/js/status.js:1015 |
 | `noteDamagedNotebook` | frontend/js/status.js:1371 |
-| `noteServerDown` | frontend/js/status.js:1430 |
-| `noteServerUp` | frontend/js/status.js:1439 |
 | `notificationsMuted` | frontend/js/status.js:718 |
 | `notificationsReadAt` | frontend/js/status.js:132 |
 | `notify` | frontend/js/status.js:464 |
-| `offerUndo` | frontend/js/status.js:1593 |
+| `offerUndo` | frontend/js/status.js:1489 |
 | `openLanPanel` | frontend/js/status.js:669 |
 | `openReminderList` | frontend/js/status.js:568 |
 | `paintReminderList` | frontend/js/status.js:556 |
 | `paintTitle` | frontend/js/status.js:497 |
-| `paintUndoDoor` | frontend/js/status.js:1788 |
-| `performRedo` | frontend/js/status.js:1707 |
-| `performRedoNow` | frontend/js/status.js:1738 |
-| `performUndo` | frontend/js/status.js:1701 |
-| `performUndoNow` | frontend/js/status.js:1713 |
+| `paintUndoDoor` | frontend/js/status.js:1684 |
+| `performRedo` | frontend/js/status.js:1603 |
+| `performRedoNow` | frontend/js/status.js:1634 |
+| `performUndo` | frontend/js/status.js:1597 |
+| `performUndoNow` | frontend/js/status.js:1609 |
 | `plainHttpError` | frontend/js/status.js:1115 |
 | `playReminderChime` | frontend/js/status.js:426 |
 | `pollReminders` | frontend/js/status.js:550 |
-| `pollServerHealth` | frontend/js/status.js:1467 |
 | `primeReminderAudio` | frontend/js/status.js:399 |
-| `pushEntryPutUndo` | frontend/js/status.js:1626 |
-| `pushUndo` | frontend/js/status.js:1504 |
+| `pushEntryPutUndo` | frontend/js/status.js:1522 |
+| `pushUndo` | frontend/js/status.js:1400 |
 | `recordNotification` | frontend/js/status.js:91 |
 | `rememberAnnounced` | frontend/js/status.js:45 |
 | `reminderNoticeKey` | frontend/js/status.js:217 |
 | `renderAgentActivityMode` | frontend/js/status.js:798 |
 | `renderNotifMuteToggle` | frontend/js/status.js:256 |
 | `renderNotificationBadge` | frontend/js/status.js:236 |
-| `renderUndoBar` | frontend/js/status.js:1770 |
-| `renderWebSearchToggle` | frontend/js/status.js:1957 |
+| `renderUndoBar` | frontend/js/status.js:1666 |
+| `renderWebSearchToggle` | frontend/js/status.js:1853 |
 | `reopenAnswerPanel` | frontend/js/status.js:776 |
-| `resetStatusCadence` | frontend/js/status.js:1877 |
-| `retryServerNow` | frontend/js/status.js:1480 |
-| `sayChatModelChosen` | frontend/js/status.js:1845 |
-| `scheduleServerDownRetry` | frontend/js/status.js:1454 |
-| `scheduleUndoBar` | frontend/js/status.js:1762 |
+| `resetStatusCadence` | frontend/js/status.js:1773 |
+| `sayChatModelChosen` | frontend/js/status.js:1741 |
+| `scheduleUndoBar` | frontend/js/status.js:1658 |
 | `setForcedReadIds` | frontend/js/status.js:185 |
 | `setForcedUnreadIds` | frontend/js/status.js:154 |
 | `setTitleCount` | frontend/js/status.js:502 |
 | `setTitleView` | frontend/js/status.js:507 |
-| `settingsOpen` | frontend/js/status.js:1893 |
+| `settingsOpen` | frontend/js/status.js:1789 |
 | `settleNotification` | frontend/js/status.js:110 |
-| `settleUndoFromToast` | frontend/js/status.js:1614 |
-| `showServerDownBanner` | frontend/js/status.js:1411 |
+| `settleUndoFromToast` | frontend/js/status.js:1510 |
 | `startReminderWatch` | frontend/js/status.js:680 |
 | `storedNotifications` | frontend/js/status.js:78 |
-| `surfaceHistory` | frontend/js/status.js:1668 |
+| `surfaceHistory` | frontend/js/status.js:1564 |
 | `syncNotifBlocked` | frontend/js/status.js:373 |
 | `taskEndingWords` | frontend/js/status.js:124 |
 | `toast` | frontend/js/status.js:1196 |
@@ -1047,30 +1041,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `voiceLine` | frontend/js/status.js:1186 |
 | `whenText` | frontend/js/status.js:1174 |
 
-### frontend/js/status-bar.js (20)
+### frontend/js/status-banners.js (10)
+
+| Name | File:line |
+|---|---|
+| `aiOfflineDismissed` | frontend/js/status-banners.js:124 |
+| `aiOfflineNoticeHidden` | frontend/js/status-banners.js:120 |
+| `dismissAiOffline` | frontend/js/status-banners.js:132 |
+| `noteServerDown` | frontend/js/status-banners.js:53 |
+| `noteServerUp` | frontend/js/status-banners.js:62 |
+| `pollServerHealth` | frontend/js/status-banners.js:90 |
+| `renderAiOfflineNotice` | frontend/js/status-banners.js:147 |
+| `retryServerNow` | frontend/js/status-banners.js:103 |
+| `scheduleServerDownRetry` | frontend/js/status-banners.js:77 |
+| `showServerDownBanner` | frontend/js/status-banners.js:34 |
+
+### frontend/js/status-bar.js (16)
 
 | Name | File:line |
 |---|---|
 | `agentModeAvailable` | frontend/js/status-bar.js:239 |
 | `aiIsOff` | frontend/js/status-bar.js:528 |
-| `aiOfflineDismissed` | frontend/js/status-bar.js:703 |
-| `aiOfflineNoticeHidden` | frontend/js/status-bar.js:699 |
 | `closeModelGate` | frontend/js/status-bar.js:548 |
-| `dismissAiOffline` | frontend/js/status-bar.js:711 |
 | `kickBackgroundTaskPoll` | frontend/js/status-bar.js:330 |
 | `openModelGate` | frontend/js/status-bar.js:558 |
 | `paintStatusItem` | frontend/js/status-bar.js:19 |
 | `refreshBackgroundTasks` | frontend/js/status-bar.js:349 |
 | `refreshModelStatus` | frontend/js/status-bar.js:394 |
-| `renderAiOfflineNotice` | frontend/js/status-bar.js:726 |
 | `renderChatModeSeg` | frontend/js/status-bar.js:243 |
 | `renderStatusBar` | frontend/js/status-bar.js:68 |
 | `setChatMode` | frontend/js/status-bar.js:292 |
 | `showAgentNoModelHint` | frontend/js/status-bar.js:287 |
-| `syncAgentPaletteAvailability` | frontend/js/status-bar.js:770 |
+| `syncAgentPaletteAvailability` | frontend/js/status-bar.js:693 |
 | `syncModelGatedControls` | frontend/js/status-bar.js:584 |
 | `toggleAiStatusPopup` | frontend/js/status-bar.js:213 |
-| `withoutEndStop` | frontend/js/status-bar.js:782 |
+| `withoutEndStop` | frontend/js/status-bar.js:705 |
 
 ### frontend/js/ai-tools.js (30)
 
@@ -1848,6 +1853,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `scheduleCitationPeek` | frontend/js/answer-cite.js:362 |
 | `showCitedPassage` | frontend/js/answer-cite.js:377 |
 
+### frontend/js/answer-foot.js (6)
+
+| Name | File:line |
+|---|---|
+| `answerFootChipLabel` | frontend/js/answer-foot.js:71 |
+| `answerFootGather` | frontend/js/answer-foot.js:78 |
+| `answerFootToggle` | frontend/js/answer-foot.js:170 |
+| `answerFootWatch` | frontend/js/answer-foot.js:184 |
+| `footGroup` | frontend/js/answer-foot.js:61 |
+| `footGroupLabel` | frontend/js/answer-foot.js:62 |
+
 ### frontend/js/answer-ground.js (16)
 
 | Name | File:line |
@@ -2318,43 +2334,44 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasTossDraw` | frontend/js/atlas-toss.js:93 |
 | `atlasTossState` | frontend/js/atlas-toss.js:38 |
 
-### frontend/js/atlas.js (33)
+### frontend/js/atlas.js (34)
 
 | Name | File:line |
 |---|---|
-| `atlasApply` | frontend/js/atlas.js:1089 |
-| `atlasAuraAt` | frontend/js/atlas.js:471 |
-| `atlasAvatar` | frontend/js/atlas.js:971 |
-| `atlasBuildDefs` | frontend/js/atlas.js:233 |
+| `atlasApply` | frontend/js/atlas.js:1094 |
+| `atlasAuraAt` | frontend/js/atlas.js:476 |
+| `atlasAvatar` | frontend/js/atlas.js:976 |
+| `atlasBodyMasks` | frontend/js/atlas.js:234 |
+| `atlasBuildDefs` | frontend/js/atlas.js:263 |
 | `atlasDefs` | frontend/js/atlas.js:174 |
-| `atlasDraw` | frontend/js/atlas.js:907 |
-| `atlasDrawFigure` | frontend/js/atlas.js:566 |
-| `atlasDressMarks` | frontend/js/atlas.js:975 |
-| `atlasDrift` | frontend/js/atlas.js:1344 |
-| `atlasFigure` | frontend/js/atlas.js:1020 |
-| `atlasHiddenSync` | frontend/js/atlas.js:1068 |
-| `atlasJoinBox` | frontend/js/atlas.js:558 |
-| `atlasLevelFor` | frontend/js/atlas.js:447 |
-| `atlasLids` | frontend/js/atlas.js:875 |
-| `atlasLowerIntoBreath` | frontend/js/atlas.js:548 |
-| `atlasMoveFx` | frontend/js/atlas.js:532 |
-| `atlasOn` | frontend/js/atlas.js:1288 |
-| `atlasOrbits` | frontend/js/atlas.js:741 |
-| `atlasPlay` | frontend/js/atlas.js:1265 |
-| `atlasRepaint` | frontend/js/atlas.js:1108 |
-| `atlasRestingMood` | frontend/js/atlas.js:1160 |
-| `atlasRings` | frontend/js/atlas.js:813 |
-| `atlasStreak` | frontend/js/atlas.js:1367 |
+| `atlasDraw` | frontend/js/atlas.js:912 |
+| `atlasDrawFigure` | frontend/js/atlas.js:571 |
+| `atlasDressMarks` | frontend/js/atlas.js:980 |
+| `atlasDrift` | frontend/js/atlas.js:1349 |
+| `atlasFigure` | frontend/js/atlas.js:1025 |
+| `atlasHiddenSync` | frontend/js/atlas.js:1073 |
+| `atlasJoinBox` | frontend/js/atlas.js:563 |
+| `atlasLevelFor` | frontend/js/atlas.js:452 |
+| `atlasLids` | frontend/js/atlas.js:880 |
+| `atlasLowerIntoBreath` | frontend/js/atlas.js:553 |
+| `atlasMoveFx` | frontend/js/atlas.js:537 |
+| `atlasOn` | frontend/js/atlas.js:1293 |
+| `atlasOrbits` | frontend/js/atlas.js:746 |
+| `atlasPlay` | frontend/js/atlas.js:1270 |
+| `atlasRepaint` | frontend/js/atlas.js:1113 |
+| `atlasRestingMood` | frontend/js/atlas.js:1165 |
+| `atlasRings` | frontend/js/atlas.js:818 |
+| `atlasStreak` | frontend/js/atlas.js:1372 |
 | `atlasTailJoinMasks` | frontend/js/atlas.js:218 |
 | `atlasTailMasks` | frontend/js/atlas.js:140 |
-| `atlasTailWake` | frontend/js/atlas.js:985 |
-| `atlasTuneStyle` | frontend/js/atlas.js:455 |
-| `atlasWake` | frontend/js/atlas.js:1400 |
-| `atlasWatchFigure` | frontend/js/atlas.js:1055 |
-| `atlasWhenShown` | frontend/js/atlas.js:1000 |
+| `atlasTailWake` | frontend/js/atlas.js:990 |
+| `atlasTuneStyle` | frontend/js/atlas.js:460 |
+| `atlasWake` | frontend/js/atlas.js:1405 |
+| `atlasWatchFigure` | frontend/js/atlas.js:1060 |
+| `atlasWhenShown` | frontend/js/atlas.js:1005 |
 | `atlasWispMasks` | frontend/js/atlas.js:192 |
-| `charactersArrived` | frontend/js/atlas.js:1496 |
-| `setAtlasMood` | frontend/js/atlas.js:1181 |
+| `charactersArrived` | frontend/js/atlas.js:1501 |
+| `setAtlasMood` | frontend/js/atlas.js:1186 |
 
 ### frontend/js/attach-to.js (4)
 
@@ -3396,32 +3413,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openConnections` | frontend/js/connections.js:11 |
 | `withBacklinks` | frontend/js/connections.js:100 |
 
-### frontend/js/dash-art.js (22)
+### frontend/js/dash-art.js (21)
 
 | Name | File:line |
 |---|---|
-| `artBucket` | frontend/js/dash-art.js:410 |
-| `artCoreLight` | frontend/js/dash-art.js:221 |
-| `artCss` | frontend/js/dash-art.js:398 |
-| `artDrawLines` | frontend/js/dash-art.js:416 |
-| `artDrawStars` | frontend/js/dash-art.js:441 |
-| `artDriftMs` | frontend/js/dash-art.js:58 |
-| `artEaseOut` | frontend/js/dash-art.js:241 |
-| `artEaseSoft` | frontend/js/dash-art.js:248 |
-| `artFailed` | frontend/js/dash-art.js:283 |
-| `artHexHue` | frontend/js/dash-art.js:93 |
-| `artLineFade` | frontend/js/dash-art.js:256 |
-| `artRetarget` | frontend/js/dash-art.js:266 |
-| `artSeed` | frontend/js/dash-art.js:110 |
-| `artStill` | frontend/js/dash-art.js:822 |
-| `buildArtParticles` | frontend/js/dash-art.js:169 |
-| `categoryHue` | frontend/js/dash-art.js:85 |
+| `artBucket` | frontend/js/dash-art.js:412 |
+| `artCoreLight` | frontend/js/dash-art.js:223 |
+| `artCss` | frontend/js/dash-art.js:400 |
+| `artDrawLines` | frontend/js/dash-art.js:418 |
+| `artDrawStars` | frontend/js/dash-art.js:443 |
+| `artDriftMs` | frontend/js/dash-art.js:60 |
+| `artEaseOut` | frontend/js/dash-art.js:243 |
+| `artEaseSoft` | frontend/js/dash-art.js:250 |
+| `artFailed` | frontend/js/dash-art.js:285 |
+| `artHexHue` | frontend/js/dash-art.js:95 |
+| `artLineFade` | frontend/js/dash-art.js:258 |
+| `artRetarget` | frontend/js/dash-art.js:268 |
+| `artSeed` | frontend/js/dash-art.js:112 |
+| `buildArtParticles` | frontend/js/dash-art.js:171 |
+| `categoryHue` | frontend/js/dash-art.js:87 |
 | `ensureP5` | frontend/js/dash-art.js:20 |
-| `hueFor` | frontend/js/dash-art.js:75 |
-| `refreshArtForTheme` | frontend/js/dash-art.js:138 |
-| `renderArtWidget` | frontend/js/dash-art.js:300 |
-| `startArt` | frontend/js/dash-art.js:472 |
-| `stopArt` | frontend/js/dash-art.js:118 |
+| `hueFor` | frontend/js/dash-art.js:77 |
+| `refreshArtForTheme` | frontend/js/dash-art.js:140 |
+| `renderArtWidget` | frontend/js/dash-art.js:302 |
+| `startArt` | frontend/js/dash-art.js:474 |
+| `stopArt` | frontend/js/dash-art.js:120 |
 
 ### frontend/js/dash-boards.js (4)
 

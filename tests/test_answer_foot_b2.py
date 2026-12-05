@@ -20,10 +20,11 @@ from pathlib import Path
 
 
 from tests._app_js import frontend_text
-from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parent.parent
-KIT = unwrapped((Path(__file__).resolve().parent.parent / "frontend/js/answer-kit.js").read_text(encoding="utf-8"))  # the foot is this file's own closure, not a kit sibling
+#: The foot is its own closure, out of answer-kit.js into answer-foot.js (function size seed), which answer-kit.js fetches.
+FOOT_FILE = (Path(__file__).resolve().parent.parent / "frontend/js/answer-foot.js").read_text(encoding="utf-8")
+KIT = FOOT_FILE  # raw, so the closure body keeps the two-space indent these tests slice by
 CSS = (ROOT / "frontend/css/answer-foot-lazy.css").read_text(encoding="utf-8")
 POP = (ROOT / "frontend/css/popup-anatomy-lazy.css").read_text(encoding="utf-8")
 
@@ -72,8 +73,9 @@ def test_a_chip_says_what_it_opens_and_one_part_is_open_at_a_time() -> None:
 
 def test_the_foot_adds_no_names_to_the_shared_scope() -> None:
     """Nothing here is called from another file, so it is one closure."""
-    start = KIT.index("//: **One answer foot**")
-    assert KIT[start:].count("\n(() => {\n") == 1 and re.sub(r"\nObject\.assign\(Kit, \{[^}]*\}\);?\s*$", "", KIT).rstrip().endswith("})();")
+    #: The file is the closure now: one wrapper, ending the file, and nothing exported.
+    assert FOOT_FILE.count("\n(() => {\n") == 1 and FOOT_FILE.rstrip().endswith("})();")
+    assert "Object.assign(window" not in FOOT_FILE and "window." not in FOOT_FILE
 
 
 def test_the_observer_cannot_hear_itself() -> None:

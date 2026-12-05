@@ -230,6 +230,36 @@ function atlasTailJoinMasks(defs, id, look, stops) {
   atlasMake("ellipse", { cx: jx, cy: jy, rx: jr * 0.8, ry: jr * 0.8, fill: `url(#${id}-shoulderg)` }, cap);
 }
 
+//: The shoulder joins' mask, then each eye's almond clip and blink lid's, out of `atlasBuildDefs` (function size seed).
+function atlasBodyMasks(defs, id, stops) {
+  //: The shoulder joins (round 9, `atl-shoulders` in `atlasBody`): the
+  //: torso's paint over each arm root, full at the joint and gone by the
+  //: ellipse's rim. **On each look's own roots** (INBOX 1607 c, the owner:
+  //: "the connection between the sholders and the arms could be
+  //: smoother"): one placing on his roots, full only to y 43.5, left his
+  //: arm's shaded inner edge crossing the torso below it (16 of 28 points a
+  //: line at 1x, atlasm1108.js) and sat 1.8 off hers; now each look's, and
+  //: full to y 46.2, past where an arm's inner edge leaves the torso.
+  const shoulderFade = atlasMake("radialGradient", { id: `${id}-shoulderg` }, defs);
+  stops(shoulderFade, [[0, "atl-st-white"], [0.55, "atl-st-white"], [1, "atl-st-white-0"]]);
+  const shoulders = atlasMake("mask", { id: `${id}-shoulders`, maskUnits: "userSpaceOnUse", x: -30, y: -30, width: 124, height: 150 }, defs);
+  const roots = ATLAS_LOOKS[id.slice(4)];
+  for (const cx of roots ? [roots.armL[0][0], roots.arm[0][0]] : [25.6, 36.4]) atlasMake("ellipse", { cx, cy: 42.6, rx: 4.8, ry: 6.6, fill: `url(#${id}-shoulderg)` }, shoulders);
+  for (const [cx, cy, side] of ATLAS_GEO.eyes) {
+    const clip = atlasMake("clipPath", { id: `${id}-e${side > 0 ? "l" : "r"}` }, defs);
+    atlasMake("path", { d: atlasAlmond(cx, cy, side).d }, clip);
+    //: The blink's lid (`atlasLids`): the almond, enlarged up and out (about a
+    //: point low in the eye, so it stops at the lid's shut edge, clear of the
+    //: blush) to cover the
+    //: liner's width round it, and with lashes, the three lashes flicked up
+    //: off its outer corner (an oval clear of the brow's outer end), which
+    //: would otherwise stand over a closed eye.
+    const lid = atlasMake("clipPath", { id: `${id}-lid${side > 0 ? "l" : "r"}` }, defs);
+    atlasMake("path", { d: atlasScalePath(atlasAlmond(cx, cy, side).d, 1.3, cx, cy + 1.6) }, lid);
+    if (ATLAS_LOOKS[id.slice(4)]?.lashes) atlasMake("ellipse", { cx: cx - 5.4 * side, cy: cy - 2.7, rx: 2.5, ry: 2.8 }, lid);
+  }
+}
+
 function atlasBuildDefs(svg, id) {
   const defs = atlasMake("defs", {}, svg);
   const stops = (grad, list) => {
@@ -373,32 +403,7 @@ function atlasBuildDefs(svg, id) {
   if (lookSpec.wisps) atlasWispMasks(defs, id, lookSpec, stops);
   const tip = atlasMake("radialGradient", { id: `${id}-tip` }, defs);
   stops(tip, [[0, "atl-st-white"], [0.4, "atl-st-white-mid"], [1, "atl-st-white-0"]]);
-  //: The shoulder joins (round 9, `atl-shoulders` in `atlasBody`): the
-  //: torso's paint over each arm root, full at the joint and gone by the
-  //: ellipse's rim. **On each look's own roots** (INBOX 1607 c, the owner:
-  //: "the connection between the sholders and the arms could be
-  //: smoother"): one placing on his roots, full only to y 43.5, left his
-  //: arm's shaded inner edge crossing the torso below it (16 of 28 points a
-  //: line at 1x, atlasm1108.js) and sat 1.8 off hers; now each look's, and
-  //: full to y 46.2, past where an arm's inner edge leaves the torso.
-  const shoulderFade = atlasMake("radialGradient", { id: `${id}-shoulderg` }, defs);
-  stops(shoulderFade, [[0, "atl-st-white"], [0.55, "atl-st-white"], [1, "atl-st-white-0"]]);
-  const shoulders = atlasMake("mask", { id: `${id}-shoulders`, maskUnits: "userSpaceOnUse", x: -30, y: -30, width: 124, height: 150 }, defs);
-  const roots = ATLAS_LOOKS[id.slice(4)];
-  for (const cx of roots ? [roots.armL[0][0], roots.arm[0][0]] : [25.6, 36.4]) atlasMake("ellipse", { cx, cy: 42.6, rx: 4.8, ry: 6.6, fill: `url(#${id}-shoulderg)` }, shoulders);
-  for (const [cx, cy, side] of ATLAS_GEO.eyes) {
-    const clip = atlasMake("clipPath", { id: `${id}-e${side > 0 ? "l" : "r"}` }, defs);
-    atlasMake("path", { d: atlasAlmond(cx, cy, side).d }, clip);
-    //: The blink's lid (`atlasLids`): the almond, enlarged up and out (about a
-    //: point low in the eye, so it stops at the lid's shut edge, clear of the
-    //: blush) to cover the
-    //: liner's width round it, and with lashes, the three lashes flicked up
-    //: off its outer corner (an oval clear of the brow's outer end), which
-    //: would otherwise stand over a closed eye.
-    const lid = atlasMake("clipPath", { id: `${id}-lid${side > 0 ? "l" : "r"}` }, defs);
-    atlasMake("path", { d: atlasScalePath(atlasAlmond(cx, cy, side).d, 1.3, cx, cy + 1.6) }, lid);
-    if (ATLAS_LOOKS[id.slice(4)]?.lashes) atlasMake("ellipse", { cx: cx - 5.4 * side, cy: cy - 2.7, rx: 2.5, ry: 2.8 }, lid);
-  }
+  atlasBodyMasks(defs, id, stops);
   //: **The tail grows out of the body** (INBOX 601, the owner: "make the
   //: tail seem more integrated with the body instead of just coming out
   //: from the butt"). Its root is inside the lower body now, wide, and every
