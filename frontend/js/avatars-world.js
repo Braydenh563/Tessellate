@@ -361,6 +361,7 @@
     }, { passive: true, capture: true });
   }
   Object.assign(K, { NMB_COVERS_MAX_MS, nameMarkBuddyAfterWarm, nameMarkBuddyLedges, nameMarkBuddyMeasureOnce, nameMarkBuddyNear, nameMarkBuddyObstacles, nameMarkBuddyPerchShown, nameMarkBuddyShown, nameMarkBuddyTab });
-  nmb.measure.obstacles = nameMarkBuddyObstacles;
+  //: avatars-shape.js loads after this file and fills the rest of `nmb.measure`; whichever runs first makes it.
+  (nmb.measure ||= {}).obstacles = nameMarkBuddyObstacles;
   Object.assign(window, { nameMarkBuddyLedges, nameMarkBuddyMeasureOnce, nameMarkBuddyTab, nameMarkBuddyTakeSurfaces });
 })();

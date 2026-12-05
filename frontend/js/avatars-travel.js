@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NMB_CURVE, NMB_FEET, NMB_H, NMB_PLACES, NMB_SEAT, NMB_W, isAtlasSeed, nameMarkBuddyFollow, nameMarkBuddyGlue, nameMarkBuddyGlueBand, nameMarkBuddyKeepUp, nameMarkBuddyLedges, nameMarkBuddyPut, nameMarkBuddyRide, nameMarkBuddyRideBox, nameMarkBuddyScaleSaved, nameMarkBuddyScroller, nameMarkBuddyScrollsWith, nameMarkBuddySetSize, nameMarkBuddyShown, nameMarkBuddyTab, nameMarkBuddyTempo, nmb, nmbFollow, nmbTempo } = K;
+  const { NMB_COVERS_MAX_MS, NMB_CURVE, NMB_FEET, NMB_H, NMB_PLACES, NMB_SEAT, NMB_W, isAtlasSeed, nameMarkBuddyFollow, nameMarkBuddyGlue, nameMarkBuddyGlueBand, nameMarkBuddyKeepUp, nameMarkBuddyLedges, nameMarkBuddyPut, nameMarkBuddyRide, nameMarkBuddyRideBox, nameMarkBuddyScaleSaved, nameMarkBuddyScroller, nameMarkBuddyScrollsWith, nameMarkBuddySetSize, nameMarkBuddyShown, nameMarkBuddyTab, nameMarkBuddyTempo, nmb, nmbFollow, nmbTempo } = K;
   function nameMarkBuddyWatch() {
     const g = nmb.glue;
     if (typeof ResizeObserver === "function") {

@@ -586,7 +586,6 @@ function wireMinimapFold() {
     apply(folded);
   });
 }
-wireMinimapFold();
 
 // --- saved views -------------------------------------------------------------
 //
