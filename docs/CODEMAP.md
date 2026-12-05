@@ -2,9 +2,9 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9423, frontend ids 2918, CSS sections 557, backend routes 785, backend modules 12932, test files 3734, tests 27009, plan headings 700, app scripts 42, boot scripts 58, script files 604.
+Counts: frontend functions 9440, frontend ids 2918, CSS sections 557, backend routes 789, backend modules 12947, test files 3735, tests 27018, plan headings 700, app scripts 42, boot scripts 58, script files 605.
 
-## Frontend functions (9423)
+## Frontend functions (9440)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -3084,6 +3084,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renameConversationNow` | frontend/js/chat-edit.js:306 |
 | `showCopyFallback` | frontend/js/chat-edit.js:143 |
 
+### frontend/js/chat-folders.js (17)
+
+| Name | File:line |
+|---|---|
+| `closedSet` | frontend/js/chat-folders.js:16 |
+| `deleteChoice` | frontend/js/chat-folders.js:100 |
+| `deleteFolder` | frontend/js/chat-folders.js:148 |
+| `draw` | frontend/js/chat-folders.js:251 |
+| `dropTarget` | frontend/js/chat-folders.js:174 |
+| `fileChat` | frontend/js/chat-folders.js:30 |
+| `folderMenuItems` | frontend/js/chat-folders.js:166 |
+| `folderRow` | frontend/js/chat-folders.js:217 |
+| `foldersLoad` | frontend/js/chat-folders.js:21 |
+| `makeFolder` | frontend/js/chat-folders.js:38 |
+| `manage` | frontend/js/chat-folders.js:288 |
+| `mount` | frontend/js/chat-folders.js:276 |
+| `plural` | frontend/js/chat-folders.js:17 |
+| `post` | frontend/js/chat-folders.js:18 |
+| `renameFolder` | frontend/js/chat-folders.js:91 |
+| `renameInline` | frontend/js/chat-folders.js:56 |
+| `wireRow` | frontend/js/chat-folders.js:195 |
+
 ### frontend/js/chat-ghost.js (6)
 
 | Name | File:line |
@@ -3111,23 +3133,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chatListEmptyState` | frontend/js/chat-list.js:9 |
 | `conversationMenuItems` | frontend/js/chat-list.js:31 |
 | `loadConversationList` | frontend/js/chat-list.js:110 |
-| `openConversation` | frontend/js/chat-list.js:359 |
-| `replaySavedAssistantMessage` | frontend/js/chat-list.js:237 |
+| `openConversation` | frontend/js/chat-list.js:380 |
+| `replaySavedAssistantMessage` | frontend/js/chat-list.js:258 |
 
 ### frontend/js/chat-order.js (10)
 
 | Name | File:line |
 |---|---|
-| `chatGroupOf` | frontend/js/chat-order.js:75 |
-| `chatGroupRow` | frontend/js/chat-order.js:106 |
-| `chatListLimit` | frontend/js/chat-order.js:38 |
-| `chatListRows` | frontend/js/chat-order.js:91 |
-| `chatMoveToFolder` | frontend/js/chat-order.js:145 |
-| `chatViewChange` | frontend/js/chat-order.js:115 |
-| `chatViewLoad` | frontend/js/chat-order.js:28 |
-| `chatViewMount` | frontend/js/chat-order.js:128 |
-| `chatWeekStart` | frontend/js/chat-order.js:67 |
-| `sortConversations` | frontend/js/chat-order.js:45 |
+| `chatGroupOf` | frontend/js/chat-order.js:74 |
+| `chatGroupRow` | frontend/js/chat-order.js:105 |
+| `chatListLimit` | frontend/js/chat-order.js:37 |
+| `chatListRows` | frontend/js/chat-order.js:90 |
+| `chatMoveToFolder` | frontend/js/chat-order.js:144 |
+| `chatViewChange` | frontend/js/chat-order.js:114 |
+| `chatViewLoad` | frontend/js/chat-order.js:27 |
+| `chatViewMount` | frontend/js/chat-order.js:127 |
+| `chatWeekStart` | frontend/js/chat-order.js:66 |
+| `sortConversations` | frontend/js/chat-order.js:44 |
 
 ### frontend/js/chat-private.js (5)
 
@@ -15884,6 +15906,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 204 |
 | frontend/css/characters-lazy.css | 4528 |
+| frontend/css/chat-folders-lazy.css | 81 |
 | frontend/css/chat-groups-lazy.css | 21 |
 | frontend/css/chat-order-lazy.css | 20 |
 | frontend/css/chat-private-lazy.css | 18 |
@@ -15952,7 +15975,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/web-lazy.css | 88 |
 | frontend/css/writing-desk-lazy.css | 27 |
 
-## Backend routes (785)
+## Backend routes (789)
 
 `@router.<method>(`, `@<name>_router.<method>(` and `@app.<method>(` decorators in `src/tessellate/api/*.py`, sorted by path. The line is the decorator's.
 
@@ -15971,6 +15994,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | GET | `list_entities` | src/tessellate/api/routes_entities.py:68 |
 |  | GET | `list_entries` | src/tessellate/api/routes_entries.py:397 |
 |  | GET | `list_facts` | src/tessellate/api/routes_learned.py:219 |
+|  | GET | `list_folders` | src/tessellate/api/routes_chat_folders.py:63 |
 |  | GET | `list_goals` | src/tessellate/api/routes_goals.py:47 |
 |  | GET | `list_questions` | src/tessellate/api/routes_questions.py:26 |
 |  | GET | `list_reminders` | src/tessellate/api/routes_reminders.py:518 |
@@ -15994,6 +16018,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | POST | `create_goal` | src/tessellate/api/routes_goals.py:58 |
 |  | POST | `create_reminder` | src/tessellate/api/routes_reminders.py:555 |
 |  | POST | `create_type` | src/tessellate/api/routes_relations.py:54 |
+|  | POST | `make_folder` | src/tessellate/api/routes_chat_folders.py:68 |
 |  | POST | `start` | src/tessellate/api/routes_bench.py:197 |
 |  | PUT | `keep` | src/tessellate/api/routes_kept_words.py:44 |
 | `/` | GET | `get_whiteboard_state` | src/tessellate/api/wb_board.py:115 |
@@ -16112,6 +16137,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/daily/{day}` | GET | `daily_note` | src/tessellate/api/routes_entries.py:216 |
 | `/daily/{day}` | POST | `open_daily_note` | src/tessellate/api/routes_entries.py:232 |
 | `/day` | GET | `day_digest_lines` | src/tessellate/api/routes_insights.py:392 |
+| `/delete` | POST | `delete_folder` | src/tessellate/api/routes_chat_folders.py:105 |
 | `/delete` | POST | `delete_model` | src/tessellate/api/routes_models.py:1421 |
 | `/delete` | POST | `delete_tag` | src/tessellate/api/routes_tags.py:95 |
 | `/desktop/fullscreen` | GET | `desktop_fullscreen_state` | src/tessellate/api/routes_tasks.py:860 |
@@ -16459,6 +16485,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/reindex` | POST | `rebuild_search_index` | src/tessellate/api/routes_models.py:1381 |
 | `/releases` | GET | `list_releases` | src/tessellate/api/routes_update.py:653 |
 | `/remarks` | GET | `remarks` | src/tessellate/api/routes_insights.py:457 |
+| `/rename` | POST | `rename_folder` | src/tessellate/api/routes_chat_folders.py:87 |
 | `/rename` | POST | `rename_tag` | src/tessellate/api/routes_tags.py:72 |
 | `/reset` | POST | `reset` | src/tessellate/api/routes_auth_recovery.py:441 |
 | `/reset-code` | POST | `request_reset_code` | src/tessellate/api/routes_auth_recovery.py:380 |
@@ -16744,7 +16771,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12932)
+## Backend modules (12947)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -25993,6 +26020,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `chat_stream` | src/tessellate/api/routes_chat.py:66 |
 | `run_command` | src/tessellate/api/routes_chat.py:41 |
 
+### src/tessellate/api/routes_chat_folders.py (10)
+
+| Name | File:line |
+|---|---|
+| `DeleteBody` | src/tessellate/api/routes_chat_folders.py:40 |
+| `MakeBody` | src/tessellate/api/routes_chat_folders.py:27 |
+| `RenameBody` | src/tessellate/api/routes_chat_folders.py:35 |
+| `_chats_in` | src/tessellate/api/routes_chat_folders.py:46 |
+| `_listing` | src/tessellate/api/routes_chat_folders.py:58 |
+| `_used` | src/tessellate/api/routes_chat_folders.py:50 |
+| `delete_folder` | src/tessellate/api/routes_chat_folders.py:106 |
+| `list_folders` | src/tessellate/api/routes_chat_folders.py:64 |
+| `make_folder` | src/tessellate/api/routes_chat_folders.py:69 |
+| `rename_folder` | src/tessellate/api/routes_chat_folders.py:88 |
+
 ### src/tessellate/api/routes_chat_meta.py (10)
 
 | Name | File:line |
@@ -28571,6 +28613,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_read_git` | src/tessellate/core/build_stamp.py:62 |
 | `data_dir_writable` | src/tessellate/core/build_stamp.py:98 |
 | `source_commit` | src/tessellate/core/build_stamp.py:85 |
+
+### src/tessellate/core/chat_folders.py (5)
+
+| Name | File:line |
+|---|---|
+| `clean_name` | src/tessellate/core/chat_folders.py:11 |
+| `kept` | src/tessellate/core/chat_folders.py:16 |
+| `known` | src/tessellate/core/chat_folders.py:31 |
+| `save` | src/tessellate/core/chat_folders.py:22 |
+| `unused_name` | src/tessellate/core/chat_folders.py:36 |
 
 ### src/tessellate/core/chat_view.py (3)
 
@@ -33740,7 +33792,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27009)
+## Tests (27018)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34207,6 +34259,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_files_staged_1122.py | 3 |
 | tests/test_chat_flashcards_l287.py | 7 |
 | tests/test_chat_flows_1031.py | 4 |
+| tests/test_chat_folders_300.py | 8 |
 | tests/test_chat_followups.py | 14 |
 | tests/test_chat_followups_race.py | 2 |
 | tests/test_chat_foot_1706.py | 7 |
@@ -37117,7 +37170,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_uax_probes_x_1114.py | 4 |
 | tests/test_ui_1017b.py | 7 |
 | tests/test_ui_batch_726.py | 13 |
-| tests/test_ui_recipes.py | 331 |
+| tests/test_ui_recipes.py | 332 |
 | tests/test_ui_signatures.py | 2 |
 | tests/test_ui_state.py | 7 |
 | tests/test_ui_targets_1029b.py | 9 |
@@ -37905,12 +37958,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:46 |
+| Needs hardware | docs/roadmap/LEDGER.md:48 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:42 |
+| Owner calls | docs/roadmap/LEDGER.md:44 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38090,7 +38143,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:64 |
+| Plan session briefs | docs/roadmap/LEDGER.md:66 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38152,25 +38205,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:80 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:164 |
-| documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:104 |
-| general | docs/roadmap/LEDGER.md:40 |
+| chat | docs/roadmap/LEDGER.md:82 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:166 |
+| documents | docs/roadmap/LEDGER.md:30 |
+| documents | docs/roadmap/LEDGER.md:106 |
+| general | docs/roadmap/LEDGER.md:42 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:68 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:176 |
+| graph | docs/roadmap/LEDGER.md:70 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:178 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
-| mindmap | docs/roadmap/LEDGER.md:31 |
-| mindmap | docs/roadmap/LEDGER.md:116 |
-| timeline | docs/roadmap/LEDGER.md:36 |
-| timeline | docs/roadmap/LEDGER.md:140 |
-| ui-modernisation | docs/roadmap/LEDGER.md:33 |
-| ui-modernisation | docs/roadmap/LEDGER.md:128 |
-| whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:92 |
-| world-class | docs/roadmap/LEDGER.md:38 |
-| world-class | docs/roadmap/LEDGER.md:152 |
+| mindmap | docs/roadmap/LEDGER.md:33 |
+| mindmap | docs/roadmap/LEDGER.md:118 |
+| timeline | docs/roadmap/LEDGER.md:38 |
+| timeline | docs/roadmap/LEDGER.md:142 |
+| ui-modernisation | docs/roadmap/LEDGER.md:35 |
+| ui-modernisation | docs/roadmap/LEDGER.md:130 |
+| whiteboard | docs/roadmap/LEDGER.md:28 |
+| whiteboard | docs/roadmap/LEDGER.md:94 |
+| world-class | docs/roadmap/LEDGER.md:40 |
+| world-class | docs/roadmap/LEDGER.md:154 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |
