@@ -855,13 +855,7 @@ inside a 4,000px section.
    card like the others, with the same progress and Cancel. `/models/pull`
    refuses what the check refuses. Only ollama.com and Hugging Face names are
    accepted; a name carrying another registry's address is refused.
-10. **Not done, left open:** the Tools and Appearance panes are still long
-    (4,247px and 1,296px at desktop width) and are indexed rather than
-    split. (The Installed models list is model cards now, and the
-    background-job "duplicate" was two settings, the utility model and the
-    autonomous pass's own override, whose default now names the model it
-    falls back to: HISTORY.md, "Moved from the plans, 2026-10-05 (444
-    decision 10: the installed models as model cards)".)
+10. **Closed 2026-12-05 (wc-lane-d): the Tools and Appearance panes stay one indexed pane each, not split;** moved to HISTORY.md ("W34 gap5, Back off the manual or Statistics").
 
 ## Placed from INBOX, 2026-11-11 (tray at its cap)
 
@@ -1251,7 +1245,7 @@ Rows: T3 (learnaudit); T1, T2 and T4 are built (HISTORY.md, "Moved from the plan
 
 ## Placed from W34, 2026-11-11 (gap5: open perf and tooling rows, sized)
 
-- **Settings body as per-pane templates (L; perfset-1108).** The body is one template of 2,700 nodes (settings-body.js), model cards attach 16 x 6 listeners per open (settings-models.js:327, 440), `wireSettingsFolds` attaches 19 fold toggles (settings.js), and a search match that moves to another pane re-runs `showSettingsSection`. First step: delegate the model-card and fold clicks from the pane root, then split the body into one `<template>` per pane built on first view (`onSurface`, settings-body.js:63). Check: Settings open frame 138 ms (settings.js onclick 97 ms, 4x CPU, w34-fix2) to under 100 ms, with `test_frontend_ids` and `test_manual_parity` green. Needs a quiet machine to measure (load 10 hid it).
+- **Settings body as per-pane templates (L; perfset-1108).** The body is one template of 2,700 nodes (settings-body.js), model cards attach 16 x 6 listeners per open (settings-models.js:327, 440), `wireSettingsFolds` attaches 19 fold toggles (settings.js), and a search match that moves to another pane re-runs `showSettingsSection`. First step: delegate the model-card and fold clicks from the pane root, then split the body into one `<template>` per pane built on first view (`onSurface`, settings-body.js:63). Check: Settings open frame 138 ms (settings.js onclick 97 ms, 4x CPU, w34-fix2) to under 100 ms, with `test_frontend_ids` and `test_manual_parity` green. Needs a quiet machine to measure (load 10 hid it). Measured 2026-12-05 (wc-lane-d, 4x CPU, quiet machine, 21 panes already per-pane surfaces since L675): first open 48 to 56 ms (the body is fetched async); a reopen 200 to 370 ms, click handler 72 to 180 ms, of which `showSettingsSection` 53 to 86 ms (its `scrollTop = 0` forces the modal's layout, 49.8 ms; moving it after the toggles measured no gain, new 200 to 368 vs old 216 to 352, so not landed), `recordTabVisit` 9 to 18 ms (`pushState`), `collapseLongSettingHints` 3 to 12 ms; `settingRowsWarm` 72 ms runs after the frame. Next step: what the reopen lays out (the whole body, 21 panes, while one shows), not the handlers.
 - **Style cost of the 3.5 MB sheet (L; owner-asks-audit-1108 1667 m, 1643 b, lag-1109:9).** Tab clicks at 4x are 32 to 112 ms of script inside 142 to 551 ms frames (Notes 32 to 58, Dashboard 73 to 81, Library 48, Chat 112) against 678 `:has(` selectors; the rest is native style and layout, and no handler is over 100 ms. First step: a per-selector style profile (Chromium's selector stats through a trace) on the Notes tab, then rewrite the costliest `:has(` selectors as a class set by script. Done when the Notes tab click frame falls under 200 ms at 4x. Not yet profiled: the first step may show the sheet is not the cost.
 - **Backdrop click walks the router back and re-opens the Dashboard:** built 2026-12-05 (wc-lane-d); moved to HISTORY.md ("W34 gap5, Back off the manual or Statistics").
 - **Meeting recorder wired at load:** closed 2026-12-05 (wc-lane-d), already met; moved to HISTORY.md ("W34 gap5, Back off the manual or Statistics").
