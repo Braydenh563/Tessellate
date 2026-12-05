@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Notes sidebar (owner 2026-12-05, fold carets gone): a press on the Notes tab keeps the list's stale debt for its deferred draw, so the category rows and the Categories and Most used carets are drawn (after boot on the dashboard: 0 rows and 0 carets before, carets 32 and 28px after).
 - Startup (owner report 2026-12-05): a notebook whose `alembic_version` holds more than one row (opened by builds from different branches) no longer logs "more than one head present" and leaves migrations off. Startup settles the rows itself: a row this build does not know is set aside in `alembic_version_set_aside` and returns as applied once a later build knows it (so no migration runs twice), a row already below another is dropped, and a notebook stamped only by a newer build is left alone.
 - OCR: the background reading writes with one conditional update, so a "Read with RapidOCR" or a hand-typed reading made while it ran is never overwritten (flaky `test_an_image_read_with_rapidocr_by_name` on a loaded runner)
 - Background art: ripples read better (ring alpha 0.5 to 1, stroke 1.5 to 2.5px, darker light-theme ink, dark cap 0.1 to 0.22); ring-only peak step 18 to 37 of 255 (light), 24 to 41 (dark).

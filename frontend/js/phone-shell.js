@@ -356,7 +356,12 @@ for (const button of document.querySelectorAll("#tab-bar button")) {
     //: tab after it (INBOX 1516: the draw was inside the press, 650 ms at 4x before the page showed).
     if (button.dataset.tab === "notes" && $("entry-list").dataset.stale) {
       $("entry-list").dataset.stale = "";
-      afterFrames(renderEntries);
+      //: The debt is owed again at the draw: `renderEntries` draws the sidebar (its category rows
+      //: and fold carets) only for a stale list, and "" read as paid (owner 2026-12-05, no carets).
+      afterFrames(() => {
+        $("entry-list").dataset.stale = "1";
+        renderEntries();
+      });
     }
     switchTab(button.dataset.tab);
     if (again) tabPageScroller(button.dataset.tab)?.scrollTo({ top: 0, behavior: reducedMotionWanted() ? "auto" : "smooth" });
