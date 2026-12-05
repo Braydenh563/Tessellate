@@ -196,6 +196,24 @@
         title: "Open this note in the Writing room, set to translate",
         run: () => translateNoteInDesk(entry),
       }]),
+      //: L763 (owner, 2026-11-12): every act the AI does lives here; these three moved from Connect and Add.
+      { label: "ph:approximate-equals Similar notes", run: () => toggleRelated(entry) },
+      {
+        label: "ph:plus Add context",
+        title: "Append detail: Atlas may refile it",
+        run: () => {
+          inlineAction = inlineActionIs(entry.id, "context") ? null : { id: entry.id, kind: "context" };
+          renderEntries();
+        },
+      },
+      {
+        label: "ph:arrow-bend-down-right Continue thought",
+        title: "Start or extend a thread from this note",
+        run: () => {
+          inlineAction = inlineActionIs(entry.id, "continue") ? null : { id: entry.id, kind: "continue" };
+          renderEntries();
+        },
+      },
     ];
 
     const connectItems = [
@@ -240,7 +258,6 @@
         },
       },
       appLinkMenuItem("note", entry.id),
-      { label: "ph:approximate-equals Similar notes", run: () => toggleRelated(entry) },
       {
         label: "ph:arrow-u-up-left Referenced by",
         title: "Documents, notes, boards and maps that point at this note",
@@ -294,22 +311,6 @@
           },
         }]
         : []),
-      {
-        label: "ph:plus Add context",
-        title: "Append detail: Atlas may refile it",
-        run: () => {
-          inlineAction = inlineActionIs(entry.id, "context") ? null : { id: entry.id, kind: "context" };
-          renderEntries();
-        },
-      },
-      {
-        label: "ph:arrow-bend-down-right Continue thought",
-        title: "Start or extend a thread from this note",
-        run: () => {
-          inlineAction = inlineActionIs(entry.id, "continue") ? null : { id: entry.id, kind: "continue" };
-          renderEntries();
-        },
-      },
       {
         label: "ph:alarm Remind me",
         run: () => {
