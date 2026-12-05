@@ -27,7 +27,7 @@ import logging
 import base64
 import binascii
 import threading
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 from functools import partial
 
 from fastapi import APIRouter, Depends, HTTPException, Query
