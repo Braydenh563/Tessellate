@@ -2502,7 +2502,16 @@ button.scroll-row-arrow[hidden] {
 .status-zone[data-status-zone="tools"],
 .status-zone[data-status-zone="control"] {
   flex: 0 0 auto;
+}/* **The state zone has three states, not nine items** (UI_MODERNISATION
+   13.2 Shell, L-ui-modernisation-295). Rest: the AI dot, the notebook's size
+   and the open reminders. Busy (a job or a timer runs): the dot and what
+   runs. Attention (reminders due, offline, battery saver): the dot and what
+   needs you. Outside rest the counts give way, so the zone says one thing at
+   a time; a count of none is not drawn (renderStatusBar). */
+#status-bar:has(#status-task:not(.hidden), #status-timer:not(.hidden), #status-reminders.status-due, #offline-indicator:not(.hidden), #power-saver-indicator:not(.hidden)) :is(#status-notes, #status-reminders:not(.status-due)) {
+  display: none;
 }
+
 /* The seam that says the right end is a different kind of thing: everything
    left of it opens something, everything right of it moves you or changes what
    you already have. The same divider `.status-nav` uses one group further in,

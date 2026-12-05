@@ -71,6 +71,11 @@
 .answer-foot-part[hidden] {
   display: none;
 }
+/* Among several in one chip (the Evidence group, decision 22) each fold keeps
+   its own head, so the reader can tell the parts apart and open one. */
+.answer-foot-part.answer-foot-many > summary {
+  display: flex;
+}
 
 /* An open part, or the evidence view its chip pressed, one group gap under
    the row on every surface. Measured at 1440 before this rule: 4px under

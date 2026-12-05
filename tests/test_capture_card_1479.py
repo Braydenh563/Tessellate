@@ -221,3 +221,14 @@ def test_a_reset_clears_the_pictures():
     assert "discardCaptureStage()" in reset
     discard = _function_body(STAGE, "discardCaptureStage")
     assert "captureCard.pictures" in discard and "captureCard.files = []" in discard and "URL.revokeObjectURL" in discard
+
+
+def test_the_words_come_first_and_the_adders_below():
+    """UI_MODERNISATION 13.2, Note editor and capture (L-ui-modernisation-297):
+    the text first, the adders below. Measured at 1440 with the card open:
+    title 194, body 238, tags 302, colours 348, the foot's adders 435 px."""
+    build = CARD[CARD.index("function buildCaptureCard() {") :]
+    composer = build[: build.index("const status")]
+    assert composer.index('"capture-card-title"') < composer.index('"capture-card-body"') < composer.index('"capture-card-tags"')
+    root = build[build.index("root.append(") :]
+    assert root.index("composer,") < root.index('"colours"') < root.index("foot,")
