@@ -855,13 +855,7 @@ inside a 4,000px section.
    card like the others, with the same progress and Cancel. `/models/pull`
    refuses what the check refuses. Only ollama.com and Hugging Face names are
    accepted; a name carrying another registry's address is refused.
-10. **Not done, left open:** the Tools and Appearance panes are still long
-    (4,247px and 1,296px at desktop width) and are indexed rather than
-    split. (The Installed models list is model cards now, and the
-    background-job "duplicate" was two settings, the utility model and the
-    autonomous pass's own override, whose default now names the model it
-    falls back to: HISTORY.md, "Moved from the plans, 2026-10-05 (444
-    decision 10: the installed models as model cards)".)
+10. **Closed 2026-12-05 (wc-lane-d): the Tools and Appearance panes stay one indexed pane each, not split;** moved to HISTORY.md ("W34 gap5, Back off the manual or Statistics").
 
 ## Placed from INBOX, 2026-11-11 (tray at its cap)
 
@@ -1109,7 +1103,7 @@ sums and conversions, PowerToys Run.
 
 | # | Kind | Row | Measure | Rules |
 | --- | --- | --- | --- | --- |
-| 1 | expansion | Utilities inline in the palette and the chat from one module: "15% of 240", "5 km in miles", "days until 25 Dec", "3pm Tokyo in London"; the answer is the first row, Enter copies (CHAT_PLAN decisions 47, 54, 56) | a 40-phrase set at 1.0 in both; 0 to 40 | 12, 2 |
+| 1 | expansion | Utilities inline in the palette and the chat: built | Built 2026-12-05 (wc-lane-d); moved to HISTORY.md ("Utilities row 1, the palette answers") | |
 | 2 | expansion | Timer and stopwatch: built | Built by Brief 89; moved to HISTORY.md ("Moved from the plans, 2026-10-10 (UI_MODERNISATION statistics and utilities, Brief 89)") | |
 | 3 | expansion | Selection counts: built | Built by Brief 89; moved to HISTORY.md ("Moved from the plans, 2026-10-10 (UI_MODERNISATION statistics and utilities, Brief 89)") | |
 | 4 | expansion | Templates from the palette: built | Built by Brief 89; moved to HISTORY.md ("Moved from the plans, 2026-10-10 (UI_MODERNISATION statistics and utilities, Brief 89)") | |
@@ -1138,11 +1132,11 @@ context-aware actions, VS Code's prefixes.
 | # | Kind | Row | Measure | Rules |
 | --- | --- | --- | --- | --- |
 | 1 | fix | **Built 2026-10-10 (Brief 90; HISTORY "UI_MODERNISATION the palette, Brief 90")**: typed text reaches every catalogue feature, act and setting (`paletteFeatureRows`, `paletteActRows`, `paletteSettingRows`) | 7 of 18 words empty to 0 at 1440 and 390 (the other 4 of the 11 were found by rows added since the sweep); 0 catalogue features missing (`tests/test_palette_coverage.py`) | 2, 6 |
-| 2 | optimisation | Find anything 544 to 851 ms after the last keystroke: under 150 ms per keystroke at 96 notes, under 300 ms at 5,000 | the sweep's per-query ms | 25g budget |
+| 2 | optimisation | **Built 2026-12-05 (wc-lane-d; HISTORY "Find anything rows 2, 4 and 6")**: Find anything under 150 ms from the last key | the sweep's per-query ms (`tests/test_finder_latency_row2.py`) | 25g budget |
 | 3 | fix | **Built 2026-10-10 (Brief 90; HISTORY "UI_MODERNISATION the palette, Brief 90")**: the palette's Nearest row and the handoff's why; Find anything's empty state with one way on (kind, dictionary spelling, nearest feature) | "ocr" finds the OCR workspace in both; calculater, remidner, ocrr, statstics 0 to 1 nearest | 4, 6 |
-| 4 | fix | "last week", "in March" are windows through the one reading (decision 47) | every result dated inside the window | 10, 12 |
+| 4 | fix | **Built 2026-12-05 (wc-lane-d; HISTORY "Find anything rows 2, 4 and 6")**: date windows through the one reading | every result dated inside the window (`tests/test_find_windows_row4.py`) | 10, 12 |
 | 5 | expansion | **Built 2026-10-10 (Brief 90; HISTORY "UI_MODERNISATION the palette, Brief 90")**: `palettePick` (prefs `palette-picks`), `PALETTE_ALIASES`, the reason in each row's title | the row run before is first for 0 of 10 repeated queries to 10 of 10 | 2 |
-| 6 | expansion | Utilities inline (the utilities block above) and the quick-add grammar's parsed act as the first row (CHAT_PLAN F2) | Brief 66's gate | 12, 2 |
+| 6 | expansion | **Built 2026-12-05 (wc-lane-d; HISTORY "Find anything rows 2, 4 and 6")**: the utility answer and the quick-add act lead the palette | Brief 66's gate | 12, 2 |
 | 7 | fix | **Built 2026-10-10 (Brief 90; HISTORY "UI_MODERNISATION the palette, Brief 90")**: the field is the band's hit area | 2 to 0 under 24 px at 1440 and 390; touch.js Find anything 0 under 44 px at 390 | 9 |
 
 **Briefs.** 47 (rows 2, 4), 66 (row 6), 90 (rows 1, 3, 5, 7).
@@ -1251,14 +1245,14 @@ Rows: T3 (learnaudit); T1, T2 and T4 are built (HISTORY.md, "Moved from the plan
 
 ## Placed from W34, 2026-11-11 (gap5: open perf and tooling rows, sized)
 
-- **Settings body as per-pane templates (L; perfset-1108).** The body is one template of 2,700 nodes (settings-body.js), model cards attach 16 x 6 listeners per open (settings-models.js:327, 440), `wireSettingsFolds` attaches 19 fold toggles (settings.js), and a search match that moves to another pane re-runs `showSettingsSection`. First step: delegate the model-card and fold clicks from the pane root, then split the body into one `<template>` per pane built on first view (`onSurface`, settings-body.js:63). Check: Settings open frame 138 ms (settings.js onclick 97 ms, 4x CPU, w34-fix2) to under 100 ms, with `test_frontend_ids` and `test_manual_parity` green. Needs a quiet machine to measure (load 10 hid it).
+- **Settings body as per-pane templates (L; perfset-1108).** The body is one template of 2,700 nodes (settings-body.js), model cards attach 16 x 6 listeners per open (settings-models.js:327, 440), `wireSettingsFolds` attaches 19 fold toggles (settings.js), and a search match that moves to another pane re-runs `showSettingsSection`. First step: delegate the model-card and fold clicks from the pane root, then split the body into one `<template>` per pane built on first view (`onSurface`, settings-body.js:63). Check: Settings open frame 138 ms (settings.js onclick 97 ms, 4x CPU, w34-fix2) to under 100 ms, with `test_frontend_ids` and `test_manual_parity` green. Needs a quiet machine to measure (load 10 hid it). Measured 2026-12-05 (wc-lane-d, 4x CPU, quiet machine, 21 panes already per-pane surfaces since L675): first open 48 to 56 ms (the body is fetched async); a reopen 200 to 370 ms, click handler 72 to 180 ms, of which `showSettingsSection` 53 to 86 ms (its `scrollTop = 0` forces the modal's layout, 49.8 ms; moving it after the toggles measured no gain, new 200 to 368 vs old 216 to 352, so not landed), `recordTabVisit` 9 to 18 ms (`pushState`), `collapseLongSettingHints` 3 to 12 ms; `settingRowsWarm` 72 ms runs after the frame. Next step: what the reopen lays out (the whole body, 21 panes, while one shows), not the handlers.
 - **Style cost of the 3.5 MB sheet (L; owner-asks-audit-1108 1667 m, 1643 b, lag-1109:9).** Tab clicks at 4x are 32 to 112 ms of script inside 142 to 551 ms frames (Notes 32 to 58, Dashboard 73 to 81, Library 48, Chat 112) against 678 `:has(` selectors; the rest is native style and layout, and no handler is over 100 ms. First step: a per-selector style profile (Chromium's selector stats through a trace) on the Notes tab, then rewrite the costliest `:has(` selectors as a class set by script. Done when the Notes tab click frame falls under 200 ms at 4x. Not yet profiled: the first step may show the sheet is not the cost.
-- **Backdrop click walks the router back and re-opens the Dashboard (M; owner-asks-audit-1108 1620).** One 580 ms frame: router.js:223 `onpopstate` 223 ms of script, then `renderDashboard` (about 69 ms) via `goToTabHistory` (navigation.js:1094). First step: when the entry being returned to is the tab already on screen and nothing changed, skip `openHistoryEntry`'s render and only restore scroll. Check: the same sweep, frame under 250 ms; the blind-tester on Back, Forward and the history menu.
-- **Meeting recorder wired at load (M; row21-1109:43).** meetings.js:2441 to 2514 wires the recorder and recordings list when the bundle loads (61 elements); the openers are `openMeetingRecorder` (:961) and `openVoiceNote` (:986). First step: move the recorder wiring into `onSurface("meeting")` and call it from both openers. Check: a trace on a 5,000-note notebook showing the boot-time cost it saves (not yet measured: if under 5 ms, close the row as not worth it).
-- **Graph options panel read at boot (M; row21-1109:44).** `#graph-options` ids are read by prefs.js, navigation.js:1995, wiring.js:1125 and avatars.js at boot (249 elements). First step: move those reads behind a `graphOptionsReady()` that builds the panel on first need; `tests/test_frontend_ids.py` is the check.
-- **Boot CSS cap room and p5 (M; row21-1109:45).** A ratchet change: an owner call on cap room before any work.
-- **Lazy-bundle call lint is blind to bare function names and destructured bindings (L; lzc-1101).** `tests/test_lazy_bundle_calls.py` `reads` (:850) has no scope, so widening `_top_level_bindings` (:736) gave about 30 false reads (2026-11-02 attempt). First step: block-scope tracking in `reads` (a brace-depth stack of declared names), then widen the bindings. Done when a fixture with a shadowing `const` in a block passes and the real tree shows no new failures.
-- **The board step in the perf probe (M; owner-asks-audit-1108 1667 f).** No probe step opens a board. First step: add one step that opens a 300-item board and records the first-paint long tasks. Needs a large seeded board (`seed-boards.js`).
+- **Backdrop click walks the router back and re-opens the Dashboard:** built 2026-12-05 (wc-lane-d); moved to HISTORY.md ("W34 gap5, Back off the manual or Statistics").
+- **Meeting recorder wired at load:** closed 2026-12-05 (wc-lane-d), already met; moved to HISTORY.md ("W34 gap5, Back off the manual or Statistics").
+- **Graph options panel read at boot:** closed 2026-12-05 (wc-lane-d), already met; moved to HISTORY.md ("W34 gap5, Back off the manual or Statistics").
+- **Boot CSS cap room and p5:** built 2026-12-05 (wc-lane-d); moved to HISTORY.md ("W34 gap5, Back off the manual or Statistics").
+- **Lazy-bundle call lint is blind to bare function names and destructured bindings:** closed 2026-12-05 (wc-lane-d), already built; moved to HISTORY.md ("W34 gap5, Back off the manual or Statistics").
+- **The board step in the perf probe:** built 2026-12-05 (wc-lane-d); moved to HISTORY.md ("W34 gap5, Back off the manual or Statistics").
 
 ## Placed from INBOX, 2026-11-11 (the tray at its cap: companion motion items and the chat Sources rows)
 

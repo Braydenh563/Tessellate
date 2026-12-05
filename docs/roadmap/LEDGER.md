@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 32 | 2 | 1 | 17 | 130 |
+| ui-modernisation | 96 | 33 | 2 | 1 | 17 | 131 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 36 | 5 | 1 | 25 | 137 |
+| all | 96 | 37 | 5 | 1 | 25 | 138 |
 
 ## graph
 
@@ -116,6 +116,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L463** `ui-modernisation` open, L: Dissolve 08-consistency.css and 10-responsive.css (Brief 58). From SESSION_BRIEFS.md:194. Evidence: frontend/css/08-consistency.css still exists (header 'one recipe per repeated shape') Stays (lane A, 2026-12-05): L size: dissolving two CSS files is a multi-session move; not started.
 - [ ] **L466** `ui-modernisation` partly, M: C4 Connect words on sideways phone (no 480 step) and door dialog repeat (design); Versions 'Named only' filter. From ledger-1112 O19. Stays (lane A, 2026-12-05): design items (Connect words at sideways phone, Versions Named only filter) not started. Verified 2026-12-05: Versions "Named" filter exists (index.html:1283); Connect words hidden under container 600px (diagram-lazy.css:1338); sideways-phone case not measured.
 - [ ] **L469** `ui-modernisation` partly, L: Finish the uipolish-0924 surface-by-surface pass (item D). From OPEN.md:1914; OPEN.md:2314. Evidence: Icon-only floor done (iconfloor.js); the per-surface pass not recorded done Not closed 2026-12-05: the per-surface pass is open-ended and every defect it finds is its own row (L380 to L437, other lanes); no single reproducible item is left to build here.
+- [ ] **L-ui-modernisation-30** `ui-modernisation` open, S: Quick-add sweep: the quick note sheet scores 1 of 10 (no chips, empty save); find whether the sheet or the sweep moved and fix the one that is wrong. From wc-lane-d quickadd.js sweep 2026-12-05. Evidence: SCORE 51/60: note surface 1/10 (save payload {} and no chips on #quick-note-text); reminder 24/24, meeting 10/10, timeline 8/8, palette 8/8; latency max 71 ms
 
 ## Plan session briefs
 

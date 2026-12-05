@@ -123,6 +123,8 @@
     //: meanwhile stays, and an Enter pressed meanwhile runs the first row.
     const early = window.paletteEarly;
     window.paletteEarly = null;
+    //: "days until 25 Dec" is a different answer tomorrow: each opening asks again.
+    paletteWorked.clear();
     if (early) $("palette-input").removeEventListener("keydown", early.onKey);
     overlayReturnFocus = early ? early.returnFocus : document.activeElement;
     //: A text box keeps its own caret through a blur; a rich editor's lives in
@@ -316,7 +318,9 @@
   //: utilities rows 2 and 4): a timer of the length named, and the templates
   //: (Settings, Templates) for "insert template" or "template meeting".
   function utilityPaletteRows(lowered) {
-    const rows = [];
+    //: The worked answer leads (Utilities row 1): "15% of 240" is 36 before any command.
+    const worked = paletteUtilityAnswer(lowered);
+    const rows = worked ? [worked] : [];
     const timer = lowered.match(PALETTE_TIMER);
     if (timer) {
       const amount = Number(timer[1] || timer[3]);
@@ -365,6 +369,36 @@
       }
     }
     return rows;
+  }
+
+  //: Words with a number in them, or a share, a root or a clock said in words: the
+  //: rest never reach the server. The answer itself is the chat's `calculate` tool
+  //: (`/utilities/work`), so the palette and the chat cannot disagree (CHAT_PLAN decision 47).
+  const PALETTE_WORKABLE = /\d|\b(?:half|third|quarter|sqrt|cbrt|noon|midnight|christmas|time is it|days? until|days? till)\b|[√∛]/;
+  //: Each phrase asked once a palette session: its answer, null for none, or the promise in flight.
+  const paletteWorked = new Map();
+
+  function paletteUtilityAnswer(lowered) {
+    const asked = lowered.trim();
+    if (!asked || asked.length > 120 || !PALETTE_WORKABLE.test(asked) || PALETTE_TIMER.test(asked)) return null;
+    const got = paletteWorked.get(asked);
+    if (got === undefined) {
+      paletteWorked.set(asked, apiJson(`/utilities/work?q=${encodeURIComponent(asked)}`)
+        .then((reply) => {
+          paletteWorked.set(asked, reply && reply.answer ? reply : null);
+          //: Redraw only while the same words are in the box; a later keystroke has its own call.
+          if ($("palette-input").value.trim().toLowerCase() === asked) renderPalette($("palette-input").value);
+        })
+        .catch(() => paletteWorked.set(asked, null)));
+      return null;
+    }
+    if (!got || got instanceof Promise) return null;
+    return {
+      group: "Answer",
+      label: `ph:calculator ${got.answer}`,
+      about: `Read as ${got.read_as}. Enter copies it.`,
+      run: () => copyToClipboard(got.answer.replace(/\.$/, "")).then((ok) => ok && toast("Copied the answer.")),
+    };
   }
 
   // ---- generated rows (UI_MODERNISATION "the command palette", rows 1, 3 and 5; Brief 90) ----
