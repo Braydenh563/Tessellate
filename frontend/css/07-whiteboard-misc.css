@@ -17437,14 +17437,14 @@ header#top-bar button.space-switcher-btn:focus-visible {
    and `box-shadow` replaces rather than adds. */
 header#top-bar[data-scrolled="1"],
 .dock[data-scrolled="1"] {
-  box-shadow: var(--shadow-scroll-edge);
+  box-shadow: var(--scroll-edge);
 }
 
 .notes-subtabs[data-scrolled="1"],
 .library-subtabs[data-scrolled="1"] {
   box-shadow:
     inset 0 -1px 0 var(--ghost-btn-border),
-    var(--shadow-scroll-edge);
+    var(--scroll-edge);
 }
 
 /* Card chrome is not copy (dogfood): a drag across a grid of cards selected

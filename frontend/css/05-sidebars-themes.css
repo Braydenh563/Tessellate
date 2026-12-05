@@ -5866,22 +5866,21 @@ button.ghost.doc-template-choice[aria-checked="true"] {
    them has anything passing behind it.
    A token of its own rather than a shadow: `--glass-shadow` is a drop shadow
    around a whole surface, and what this needs is a one-sided fall-off from
-   the bar into the content. Its light value is the border ink at a tenth;
+   the bar into the content, so the token holds the whole shadow and the two
+   strips and the docks name it once. Its light value is the border ink at a tenth;
    its dark value is real black, because on a dark page a translucent grey
    lightens what it covers and the effect inverts into a glow. */
 :root {
-  --scroll-edge: rgba(31, 36, 48, 0.10);
-  /* The fall-off itself, so the two strips and the docks name it once. */
-  --shadow-scroll-edge: 0 var(--space-2) var(--space-6) calc(-1 * var(--space-3)) var(--scroll-edge);
+  --scroll-edge: 0 var(--space-2) var(--space-6) calc(-1 * var(--space-3)) rgba(31, 36, 48, 0.10);
 }
 
 :root[data-mode="dark"] {
-  --scroll-edge: rgba(0, 0, 0, 0.38);
+  --scroll-edge: 0 var(--space-2) var(--space-6) calc(-1 * var(--space-3)) rgba(0, 0, 0, 0.38);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --scroll-edge: rgba(0, 0, 0, 0.38);
+    --scroll-edge: 0 var(--space-2) var(--space-6) calc(-1 * var(--space-3)) rgba(0, 0, 0, 0.38);
   }
 }
 

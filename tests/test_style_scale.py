@@ -1004,7 +1004,7 @@ def test_colour_literals_live_in_the_two_colour_files():
 #: keeps out of the rules. A merge that lowers it lowers this too.
 #: 408 (L-ui-modernisation-266): `--bg` and `--font-sans`, root-only aliases of
 #: `--page` and `--ui-font`, gave their sites to the tokens they named.
-TOKEN_BUDGET = 408
+TOKEN_BUDGET = 407
 
 
 def test_the_token_count_only_falls():
