@@ -4,6 +4,8 @@ The hair is its own layer, placed inside the body's breathing box before the
 body drawing (which holds both arms), so every arm paints over the hair; and
 the right arm now hangs beside the hip (INBOX 567, 568) instead of reaching out
 across the hair to sow. These pin both, so a reorder cannot put it back.
+
+Reads source text because the arm and hair layer order is how `atlas.js` draws the SVG; paint order is a drawing fact no unit can run without a browser, so the text pins the order a sweep measured.
 """
 import re
 from pathlib import Path

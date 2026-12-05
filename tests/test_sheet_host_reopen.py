@@ -2,7 +2,10 @@
 
 The old sheet's `onGone` ran after the fade and hid the host, sending it home, though the new sheet held it (the quick
 note sweep scored 1 of 10: after the first note the box was display none, so nothing typed reached it). `onGone` now
-acts only for the sheet that is still the host's current one."""
+acts only for the sheet that is still the host's current one.
+
+Reads source text because `<sheet-host>` timing (a fade, then `onGone`) needs a real browser clock; the text pins the guard a quick-note sweep measured.
+"""
 
 from __future__ import annotations
 

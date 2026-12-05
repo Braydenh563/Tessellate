@@ -42,8 +42,7 @@ def test_the_logo_tile_is_smaller_than_the_controls():
     body = "".join(_rules("#top-bar #brand-logo"))
     # L-ui-modernisation-3 put the literal on the dense control token (1.75rem), still below the body control (2.25rem).
     assert "width: var(--control-h-dense);" in body and "height: var(--control-h-dense);" in body
-    tokens = "".join(p.read_text(encoding="utf-8") for p in (Path(__file__).resolve().parents[1] / "frontend" / "css").glob("00-tokens-shell.css"))
-    assert "--control-h-dense: 1.75rem;" in tokens and "--control-h-body: 2.25rem;" in tokens
+    assert "--control-h-dense: 1.75rem;" in CSS and "--control-h-body: 2.25rem;" in CSS
 
 
 def test_quit_is_at_full_strength_like_its_neighbours():

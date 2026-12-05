@@ -1,5 +1,8 @@
 """The desk menu says what it could not do (L-ui-modernisation-22): a refused figure request keeps the menu open with
-one line, "Sit on a window" is greyed when the last scan found no window, and the menu says how long a snooze has left."""
+one line, "Sit on a window" is greyed when the last scan found no window, and the menu says how long a snooze has left.
+
+Reads source text because the menu wording and its greyed row are drawn by `desk-companion.js` in the desk overlay window, which cannot run here; the Python half is asserted as behaviour.
+"""
 
 from __future__ import annotations
 

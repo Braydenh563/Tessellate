@@ -1,4 +1,7 @@
-"""Voice endpoints: graceful without Whisper, working with it."""
+"""Voice endpoints: graceful without Whisper, working with it.
+
+Reads source text because the voice button's wiring is in browser script that no unit can run; the endpoints are asserted as behaviour and one test pins the client call.
+"""
 
 from __future__ import annotations
 

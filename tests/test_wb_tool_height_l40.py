@@ -1,7 +1,10 @@
 """L-ui-modernisation-40: the whiteboard's round tools read `--control-h-body`
 (36px at the root size) instead of a 36px literal. The 1.5rem hit square has no
 token: the token budget (tests/test_style_scale.py, 417) is full and a new one
-needs a retired one (see INBOX)."""
+needs a retired one (see INBOX).
+
+Reads source text because a token in a stylesheet is a CSS fact; the computed size needs a browser and the text pins the declaration a sweep measured.
+"""
 
 from __future__ import annotations
 
