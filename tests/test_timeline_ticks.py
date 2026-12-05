@@ -1,4 +1,6 @@
-"""The density strip's year and month labels, from D3's time scale (TIMELINE_PLAN
+"""Source text: timeline-ticks.js is a lazy browser file that loads d3, which pytest cannot run, so the test holds how it is loaded and written.
+
+The density strip's year and month labels, from D3's time scale (TIMELINE_PLAN
 10 row 6, VC2).
 
 `timeline-ticks.js` is a lazy file: it loads d3 (the graph's copy, fetched once)

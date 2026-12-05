@@ -1,4 +1,6 @@
-"""A call the server handed out is signed (L566): a parked card's tool, and
+"""Source text: only the app JS line that sends the signed Undo is read as text; the signing and the execute route are run in Python.
+
+A call the server handed out is signed (L566): a parked card's tool, and
 the Undo that comes back from a change. `/chat/tools/execute` runs only what
 still matches the tag; changed arguments are refused with a 400 and nothing
 runs."""
