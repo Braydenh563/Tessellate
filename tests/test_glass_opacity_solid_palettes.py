@@ -1,4 +1,4 @@
-"""Source text: the palette mix is a CSS rule that only a browser cascade resolves.
+"""Source text: this test reads the palette CSS as text, because the rule it keeps is which selectors mix each solid colour by --glass-opacity, measured elsewhere in a browser.
 
 The Glass opacity slider must reach the solid palettes (owner, 2026-12-01).
 

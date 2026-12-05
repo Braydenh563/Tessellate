@@ -1675,8 +1675,10 @@ function startBgArt() {
     requested: bgMotion === "moving",
     restart: () => { if (bgArtOn()) startBgArt(); },
   };
-  //: **A slider restyles; it never regenerates the picture** (the owner, 2026-12-01: an 11-step drag rebuilt it 11 times).
-  //: Drawn anew only when what it is drawn from changed; density is left out (the intensity slider's release rebuilds).
+  //: **A slider restyles; it never regenerates the picture** (the owner, 2026-12-01: every move of an Appearance slider
+  //: rebuilt the background, 11 rebuilds for an 11-step drag). Every appearance change re-applies the palette, which
+  //: asks for the art again; it is drawn anew only when what it is drawn from differs from what is on screen.
+  //: Density is left out of what counts: it follows the intensity slider, whose release rebuilds on purpose (settings-controls.js).
   const { restart, density, ...drawnFrom } = run;
   const key = JSON.stringify(drawnFrom);
   if (key === startBgArt.drawn && document.querySelector(".bg-art-canvas")) return;
