@@ -22,7 +22,8 @@ def _src(name):
 
 def test_escape_dismisses_the_newest_undo_notice_after_every_overlay_declined():
     text = _src("settings-wiring.js")
-    tail = text[text.index('if (e.key === "Escape" && linkSource !== null) linkCancel();'):]
+    # Escape also closes the action menus first (the line gained `closeActionMenus()`); the anchor follows it.
+    tail = text[text.index('if (e.key === "Escape") { closeActionMenus(); if (linkSource !== null) linkCancel(); }'):]
     tail = tail[: tail.index("\n});")]
     # nothing in front took the key, and only a notice that carries an Undo button goes
     assert 'e.key === "Escape" && !e.defaultPrevented' in tail
