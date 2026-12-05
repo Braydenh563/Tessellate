@@ -900,16 +900,10 @@ Entries are the owner's words, then the recommendation. Bugs come first, then de
 
 ### Bugs
 
-- Nine owner-list items verified built 2026-12-05 (package progress, PDF install button, custom metadata, metadata rows, help-button shape, density, topbar and WCAG, background logs, OCR in quick access): HISTORY.md, "Moved from the plans, 2026-12-05 (wc-lane-d: UI_MODERNISATION)".
+- Twelve owner-list items verified built 2026-12-05 (Done starts the tour, Settings tabs do not overlap, Done removes the first-steps card, package progress, PDF install button, custom metadata, metadata rows, help-button shape, density, topbar and WCAG, background logs, OCR in quick access): HISTORY.md, "Moved from the plans, 2026-12-05 (wc-lane-d: UI_MODERNISATION)".
 - The first-run popups bullet is built (uiset): HISTORY.md, "Moved from the plans, 2026-10-11 (uiset, the first-run queue)".
-- "I pressed done and it just didnt give me the tour at all??"
-  Recommendation: Done starts the tour or closes it cleanly, with the handoff in Brief 37 (INBOX 745 (d)). Also carried by Brief 37 (tour handoff).
-- "says done but the bar is still there??"
-  Recommendation: the bar goes when Done is pressed, and the first-run state is checked on reload. Also carried by Brief 37 (first-run queue).
 - "that's the box in the corner I was telling you temporarily appeared"
   Recommendation: reproduce on a fresh profile and name the box in the owner's terms before fixing it; the first-run queue in Brief 37 is the likely owner. Also carried by Brief 37.
-- "There's overlap on these settings tabs in the sidebar"
-  Recommendation: measure the overlap of the settings tabs at the sidebar width, then fix the layout. Also carried by Brief 41 (Settings two-pane).
 
 ### Design requests
 
