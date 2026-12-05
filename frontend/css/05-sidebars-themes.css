@@ -2274,7 +2274,10 @@ body.resizing-sidebar {
 .doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) > .doc-toolbar-tools {
   display: contents;
 }
-.doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) > .doc-toolbar-tools > :is(.doc-toolbar-more, .doc-toolbar-layout, .doc-toolbar-gutter, .doc-toolbar-collapse) {
+.doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) > .doc-toolbar-tools > .doc-toolbar-more,
+.doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) > .doc-toolbar-tools > .doc-toolbar-layout,
+.doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) > .doc-toolbar-tools > .doc-toolbar-gutter,
+.doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) > .doc-toolbar-tools > .doc-toolbar-collapse {
   order: 3;
 }
 /* The controls are named, not `> *`: a `:has()` anchor ending in a universal

@@ -76,9 +76,11 @@ def test_the_library_chip_and_the_open_path_know_the_kind():
     assert keys.index("diagram") == keys.index("map") + 1
     opener = library[library.index("function openLibraryItem(item) {") :]
     opener = opener[: opener.index("\n}\n")]
-    assert 'item.kind === "document" || item.kind === "diagram"' in opener
+    # L-chat-285 folded the per-site `document || diagram` tests into one predicate.
+    assert "libraryIsDoc(item.kind)" in opener
+    assert re.search(r'function libraryIsDoc\(kind\) \{\s*return \["document", "diagram"', library)
     # The menu, delete and its undo take the same document routes.
-    assert library.count('item.kind === "document" || item.kind === "diagram"') >= 4
+    assert library.count("libraryIsDoc(item.kind)") >= 4
 
 
 def test_an_mmd_document_opens_in_blocks_and_its_view_is_never_stored():

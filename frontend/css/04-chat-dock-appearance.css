@@ -161,7 +161,6 @@
   padding: var(--space-2) var(--space-4);
   --button-ground: var(--accent-surface);
   background: var(--button-ground);
-  box-shadow: var(--shadow-accent-glow);
   color: var(--on-accent);
   border-radius: var(--radius-md);
   font-weight: 600;

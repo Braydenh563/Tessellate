@@ -40,7 +40,10 @@ def test_the_selected_tab_is_not_drawn_heavier():
 
 def test_the_logo_tile_is_smaller_than_the_controls():
     body = "".join(_rules("#top-bar #brand-logo"))
-    assert "width: 1.75rem;" in body and "height: 1.75rem;" in body
+    # L-ui-modernisation-3 put the literal on the dense control token (1.75rem), still below the body control (2.25rem).
+    assert "width: var(--control-h-dense);" in body and "height: var(--control-h-dense);" in body
+    tokens = "".join(p.read_text(encoding="utf-8") for p in (Path(__file__).resolve().parents[1] / "frontend" / "css").glob("00-tokens-shell.css"))
+    assert "--control-h-dense: 1.75rem;" in tokens and "--control-h-body: 2.25rem;" in tokens
 
 
 def test_quit_is_at_full_strength_like_its_neighbours():

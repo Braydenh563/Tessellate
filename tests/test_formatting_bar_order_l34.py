@@ -28,7 +28,11 @@ def test_folded_bar_lays_the_cluster_out_with_the_switch():
 
 def test_folded_order_is_word_then_switch_then_cluster_controls():
     word = int(re.search(r"\.doc-toolbar\.is-collapsed > \.doc-toolbar-tools > \.doc-toolbar-collapsed-name \{\s*order:\s*(\d+)", CSS).group(1))
-    named = r" > .doc-toolbar-tools > :is(.doc-toolbar-more, .doc-toolbar-layout, .doc-toolbar-gutter, .doc-toolbar-collapse)"
+    # One selector per control (the list-:is() ratchet, tests/test_css_rule_buckets.py), the last one anchors the rule.
+    named = r" > .doc-toolbar-tools > .doc-toolbar-collapse"
+    controls = [".doc-toolbar-more", ".doc-toolbar-layout", ".doc-toolbar-gutter", ".doc-toolbar-collapse"]
+    for control in controls:
+        assert re.search(HAS + re.escape(" > .doc-toolbar-tools > " + control) + r"\s*[,{]", CSS), control
     rest = int(re.search(r"order:\s*(\d+)", _body(named)).group(1))
     switch = int(re.search(r"\.doc-toolbar\.is-collapsed > #entry-view-seg \{\s*order:\s*(\d+)", CSS).group(1))
     assert word < switch < rest, "folded: word, then the mode switch, then the cluster (outline, chevron last)"
