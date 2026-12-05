@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9420, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12930, test files 3715, tests 26946, plan headings 700, app scripts 41, boot scripts 57, script files 596.
+Counts: frontend functions 9420, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12930, test files 3716, tests 26949, plan headings 700, app scripts 41, boot scripts 57, script files 596.
 
 ## Frontend functions (9420)
 
@@ -2306,42 +2306,42 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `atlasApply` | frontend/js/atlas.js:1090 |
-| `atlasAuraAt` | frontend/js/atlas.js:471 |
-| `atlasAvatar` | frontend/js/atlas.js:971 |
+| `atlasApply` | frontend/js/atlas.js:1091 |
+| `atlasAuraAt` | frontend/js/atlas.js:472 |
+| `atlasAvatar` | frontend/js/atlas.js:972 |
 | `atlasBuildDefs` | frontend/js/atlas.js:234 |
-| `atlasClassicFigure` | frontend/js/atlas.js:1247 |
-| `atlasClassicMark` | frontend/js/atlas.js:1126 |
+| `atlasClassicFigure` | frontend/js/atlas.js:1248 |
+| `atlasClassicMark` | frontend/js/atlas.js:1127 |
 | `atlasDefs` | frontend/js/atlas.js:175 |
-| `atlasDraw` | frontend/js/atlas.js:907 |
-| `atlasDrawFigure` | frontend/js/atlas.js:566 |
-| `atlasDressMarks` | frontend/js/atlas.js:975 |
-| `atlasDrift` | frontend/js/atlas.js:1509 |
-| `atlasFigure` | frontend/js/atlas.js:1021 |
-| `atlasHiddenSync` | frontend/js/atlas.js:1069 |
-| `atlasJoinBox` | frontend/js/atlas.js:558 |
-| `atlasLevelFor` | frontend/js/atlas.js:447 |
-| `atlasLids` | frontend/js/atlas.js:875 |
-| `atlasLowerIntoBreath` | frontend/js/atlas.js:548 |
-| `atlasMoveFx` | frontend/js/atlas.js:532 |
-| `atlasOn` | frontend/js/atlas.js:1453 |
-| `atlasOrbits` | frontend/js/atlas.js:741 |
-| `atlasPlay` | frontend/js/atlas.js:1430 |
-| `atlasRepaint` | frontend/js/atlas.js:1272 |
-| `atlasRestingMood` | frontend/js/atlas.js:1324 |
-| `atlasRings` | frontend/js/atlas.js:813 |
-| `atlasStreak` | frontend/js/atlas.js:1532 |
-| `atlasStyle` | frontend/js/atlas.js:1122 |
+| `atlasDraw` | frontend/js/atlas.js:908 |
+| `atlasDrawFigure` | frontend/js/atlas.js:567 |
+| `atlasDressMarks` | frontend/js/atlas.js:976 |
+| `atlasDrift` | frontend/js/atlas.js:1510 |
+| `atlasFigure` | frontend/js/atlas.js:1022 |
+| `atlasHiddenSync` | frontend/js/atlas.js:1070 |
+| `atlasJoinBox` | frontend/js/atlas.js:559 |
+| `atlasLevelFor` | frontend/js/atlas.js:448 |
+| `atlasLids` | frontend/js/atlas.js:876 |
+| `atlasLowerIntoBreath` | frontend/js/atlas.js:549 |
+| `atlasMoveFx` | frontend/js/atlas.js:533 |
+| `atlasOn` | frontend/js/atlas.js:1454 |
+| `atlasOrbits` | frontend/js/atlas.js:742 |
+| `atlasPlay` | frontend/js/atlas.js:1431 |
+| `atlasRepaint` | frontend/js/atlas.js:1273 |
+| `atlasRestingMood` | frontend/js/atlas.js:1325 |
+| `atlasRings` | frontend/js/atlas.js:814 |
+| `atlasStreak` | frontend/js/atlas.js:1533 |
+| `atlasStyle` | frontend/js/atlas.js:1123 |
 | `atlasTailJoinMasks` | frontend/js/atlas.js:219 |
 | `atlasTailMasks` | frontend/js/atlas.js:141 |
-| `atlasTailWake` | frontend/js/atlas.js:985 |
-| `atlasTuneStyle` | frontend/js/atlas.js:455 |
-| `atlasWake` | frontend/js/atlas.js:1565 |
-| `atlasWatchFigure` | frontend/js/atlas.js:1056 |
-| `atlasWhenShown` | frontend/js/atlas.js:1001 |
+| `atlasTailWake` | frontend/js/atlas.js:986 |
+| `atlasTuneStyle` | frontend/js/atlas.js:456 |
+| `atlasWake` | frontend/js/atlas.js:1566 |
+| `atlasWatchFigure` | frontend/js/atlas.js:1057 |
+| `atlasWhenShown` | frontend/js/atlas.js:1002 |
 | `atlasWispMasks` | frontend/js/atlas.js:193 |
-| `charactersArrived` | frontend/js/atlas.js:1661 |
-| `setAtlasMood` | frontend/js/atlas.js:1346 |
+| `charactersArrived` | frontend/js/atlas.js:1662 |
+| `setAtlasMood` | frontend/js/atlas.js:1347 |
 
 ### frontend/js/attach-to.js (4)
 
@@ -2743,18 +2743,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyAsleep` | frontend/js/avatars-work.js:252 |
 | `nameMarkBuddyAwake` | frontend/js/avatars-work.js:161 |
 | `nameMarkBuddyBlend` | frontend/js/avatars-work.js:282 |
-| `nameMarkBuddyBoredom` | frontend/js/avatars-work.js:409 |
+| `nameMarkBuddyBoredom` | frontend/js/avatars-work.js:431 |
 | `nameMarkBuddyCalmAllows` | frontend/js/avatars-work.js:239 |
 | `nameMarkBuddyClickReaction` | frontend/js/avatars-work.js:225 |
-| `nameMarkBuddyEase` | frontend/js/avatars-work.js:380 |
+| `nameMarkBuddyEase` | frontend/js/avatars-work.js:402 |
 | `nameMarkBuddyFeel` | frontend/js/avatars-work.js:196 |
-| `nameMarkBuddyHoverReaction` | frontend/js/avatars-work.js:401 |
+| `nameMarkBuddyHoverReaction` | frontend/js/avatars-work.js:423 |
 | `nameMarkBuddyLoud` | frontend/js/avatars-work.js:244 |
-| `nameMarkBuddyPout` | frontend/js/avatars-work.js:391 |
+| `nameMarkBuddyPout` | frontend/js/avatars-work.js:413 |
 | `nameMarkBuddyScrollAgo` | frontend/js/avatars-work.js:248 |
-| `nameMarkBuddyStir` | frontend/js/avatars-work.js:524 |
-| `nameMarkBuddyWake` | frontend/js/avatars-work.js:484 |
-| `nameMarkBuddyWander` | frontend/js/avatars-work.js:422 |
+| `nameMarkBuddyStir` | frontend/js/avatars-work.js:546 |
+| `nameMarkBuddyWake` | frontend/js/avatars-work.js:506 |
+| `nameMarkBuddyWander` | frontend/js/avatars-work.js:444 |
 | `nameMarkBuddyWarmthAt` | frontend/js/avatars-work.js:192 |
 | `nameMarkBuddyWork` | frontend/js/avatars-work.js:45 |
 | `nameMarkBuddyWorkFor` | frontend/js/avatars-work.js:41 |
@@ -15289,7 +15289,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:17320 |
 | A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:17176 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2805 |
-| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4064 |
+| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4067 |
 | Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:14776 |
 | Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5537 |
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/07-whiteboard-misc.css:6371 |
@@ -15465,11 +15465,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a chosen radio option is outlined, not only tinted (INBOX 464) | frontend/css/07-whiteboard-misc.css:13562 |
 | a disclosure arrow that matches the app's own carets | frontend/css/07-whiteboard-misc.css:3484 |
 | a disclosure is a control, so it answers the pointer | frontend/css/07-whiteboard-misc.css:3047 |
-| a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/characters-lazy.css:1466 |
+| a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/characters-lazy.css:1469 |
 | a file tile shows what it has, not what it lacks | frontend/css/07-whiteboard-misc.css:3015 |
 | a file tile shows what it has, not what it lacks | frontend/css/library-lazy.css:749 |
 | a fold head's '?', beside its <summary> (INBOX 433) | frontend/css/07-whiteboard-misc.css:15318 |
-| a generated face that moves (the owner: "can they be animated as a | frontend/css/characters-lazy.css:1359 |
+| a generated face that moves (the owner: "can they be animated as a | frontend/css/characters-lazy.css:1362 |
 | a help popover opens over the surface that asked for it (INBOX 205) | frontend/css/07-whiteboard-misc.css:15211 |
 | a label that lost its capitals keeps its rank | frontend/css/07-whiteboard-misc.css:11364 |
 | a list of rows reads as a list | frontend/css/07-whiteboard-misc.css:4367 |
@@ -15841,11 +15841,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/appearance-panel-lazy.css | 364 |
 | frontend/css/appearance-panel-own-lazy.css | 86 |
 | frontend/css/ask-compose-lazy.css | 392 |
-| frontend/css/atlas-lazy.css | 1421 |
+| frontend/css/atlas-lazy.css | 1422 |
 | frontend/css/board-lazy.css | 89 |
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 204 |
-| frontend/css/characters-lazy.css | 4491 |
+| frontend/css/characters-lazy.css | 4494 |
 | frontend/css/chat-groups-lazy.css | 21 |
 | frontend/css/chat-order-lazy.css | 20 |
 | frontend/css/chat-private-lazy.css | 18 |
@@ -33691,7 +33691,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26946)
+## Tests (26949)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34270,6 +34270,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_beats_1108.py | 3 |
 | tests/test_companion_beats_1463.py | 3 |
 | tests/test_companion_blend_identity_413.py | 2 |
+| tests/test_companion_blend_span_924.py | 1 |
 | tests/test_companion_blink_1107.py | 2 |
 | tests/test_companion_board_layer.py | 3 |
 | tests/test_companion_board_pan_1432.py | 3 |
@@ -37125,7 +37126,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_vendor_utilisation.py | 4 |
 | tests/test_verdicts_b31.py | 5 |
 | tests/test_version_agreement.py | 5 |
-| tests/test_viewer_hop_speed_l137.py | 1 |
+| tests/test_viewer_hop_speed_l137.py | 3 |
 | tests/test_vision_ocr.py | 27 |
 | tests/test_vision_rows_row11.py | 10 |
 | tests/test_vocatives.py | 12 |
@@ -37837,12 +37838,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4347 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:49 |
+| Needs hardware | docs/roadmap/LEDGER.md:50 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:45 |
+| Owner calls | docs/roadmap/LEDGER.md:46 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4263 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4415 |
@@ -38022,7 +38023,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:82 |
+| Plan session briefs | docs/roadmap/LEDGER.md:81 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38084,25 +38085,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:98 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:182 |
+| chat | docs/roadmap/LEDGER.md:97 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:181 |
 | documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:122 |
-| general | docs/roadmap/LEDGER.md:42 |
+| documents | docs/roadmap/LEDGER.md:121 |
+| general | docs/roadmap/LEDGER.md:43 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:86 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:194 |
+| graph | docs/roadmap/LEDGER.md:85 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:193 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:31 |
-| mindmap | docs/roadmap/LEDGER.md:134 |
+| mindmap | docs/roadmap/LEDGER.md:133 |
 | timeline | docs/roadmap/LEDGER.md:36 |
-| timeline | docs/roadmap/LEDGER.md:158 |
+| timeline | docs/roadmap/LEDGER.md:157 |
 | ui-modernisation | docs/roadmap/LEDGER.md:33 |
-| ui-modernisation | docs/roadmap/LEDGER.md:146 |
+| ui-modernisation | docs/roadmap/LEDGER.md:145 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:110 |
+| whiteboard | docs/roadmap/LEDGER.md:109 |
 | world-class | docs/roadmap/LEDGER.md:38 |
-| world-class | docs/roadmap/LEDGER.md:170 |
+| world-class | docs/roadmap/LEDGER.md:169 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

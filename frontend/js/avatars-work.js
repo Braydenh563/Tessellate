@@ -338,6 +338,28 @@
     //: pose, so not a move (else a lie-down's 240ms delay was bridged by a 300ms ease to its end pose,
     //: then snapped back to start, 20px in one frame: companionacts.js).
     const same = (x, y) => x === y || ((x === "none" || x === "matrix(1, 0, 0, 1, 0, 0)") && (y === "none" || y === "matrix(1, 0, 0, 1, 0, 0)"));
+    //: **A long turn is a longer hand-over** (L-world-class-924): a hang by one hand cut short by a facepalm turned
+    //: the body back 18 degrees in the 480ms ease, 6px a frame at its head in the large view (atlas669-clicks.js
+    //: acts-float-f). Each part's ease lasts `ms` for every 6 degrees it turns back, up to three times `ms`.
+    const deg = (v) => {
+      if (!v || v === "none") return 0;
+      const m = /^matrix\(([^,]+),\s*([^,]+)/.exec(v);
+      if (m) return (Math.atan2(+m[2], +m[1]) * 180) / Math.PI;
+      const d = /(-?[\d.]+)deg\s*$/.exec(v);
+      return d ? +d[1] : 0;
+    };
+    //: And for every 7px it travels back (a hop cut short at its top by a hang, 14px: 4px a frame at 2.2x).
+    const at = (v) => {
+      const m = /^matrix\((?:[^,]+,){4}\s*([^,]+),\s*([^)]+)\)/.exec(v || "");
+      if (m) return [+m[1], +m[2]];
+      const t = /^(-?[\d.]+)px(?:\s+(-?[\d.]+)px)?/.exec(v || "");
+      return t ? [+t[1], +(t[2] || 0)] : [0, 0];
+    };
+    const span = (style, moved) => {
+      const turn = Math.max(0, ...["rotate", "transform"].filter((k) => k in moved).map((k) => Math.abs(((deg(style[k]) - deg(moved[k]) + 540) % 360) - 180)));
+      const path = Math.max(0, ...["translate", "transform"].filter((k) => k in moved).map((k) => Math.hypot(...at(style[k]).map((v, i) => v - at(moved[k])[i]))));
+      return Math.min(3 * ms, Math.max(ms, (ms * turn) / 6, (ms * path) / 7));
+    };
     //: **The read after `change()` cannot be made cheaper** (lag 1111, 4x CPU, Documents with 30k nodes): it pays
     //: the act's own restyle (20ms median, 95 for a cheer or a read, whose custom properties restyle the whole
     //: figure). `document.getAnimations()`, one element's `getAnimations()` and `getComputedStyle` cost the same,
@@ -355,7 +377,7 @@
       if (!Object.keys(moved).length) continue;
       for (const key of Object.keys(moved)) done.add(key);
       eased.set(el, done);
-      eases.push({ el, moved });
+      eases.push({ el, moved, ms: span(style, moved) });
     }
     //: A part eased above is read again, not passed over: what that loop
     //: eased now reads as it was, and anything else it moved is eased here
@@ -369,11 +391,11 @@
       //: pinned there for the whole blend and then jumped (atlas669-blendcheck.js).
       const moved = Object.fromEntries(BODY.filter((key) => !same(style[key], from[key])).filter((key) => !done?.has(key)).map((key) => [key, from[key]]));
       if (!Object.keys(moved).length) continue;
-      eases.push({ el, moved });
+      eases.push({ el, moved, ms: span(style, moved) });
     }
-    for (const { el, moved } of eases) {
+    for (const { el, moved, ms: duration } of eases) {
       //: `offset: 0`: a lone keyframe with none is the end, not the start.
-      el.animate([{ ...moved, offset: 0 }], { duration: ms, easing: NMB_CURVE.settle, id: "nmb-blend" });
+      el.animate([{ ...moved, offset: 0 }], { duration, easing: NMB_CURVE.settle, id: "nmb-blend" });
     }
   }
 
