@@ -1,8 +1,9 @@
-"""The sleeping companion's z's must reach full opacity mid-drift.
+"""Source text: the frontend has no JS runner here; companionemotes.js measures it live.
+
+The sleeping companion's z's must reach full opacity mid-drift.
 
 `nmb-z` lost its `30% { opacity: 1; }` stop when the rules moved into characters-lazy.css, so it ran 0 to 0 and the
-three z's were never visible (`companionemotes.js`: z opacities [0,0,0] at 1.4 s asleep). Source text, since the
-frontend has no JS runner here.
+three z's were never visible (`companionemotes.js`: z opacities [0,0,0] at 1.4 s asleep).
 """
 
 from __future__ import annotations

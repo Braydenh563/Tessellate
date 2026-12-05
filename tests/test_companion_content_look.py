@@ -1,9 +1,10 @@
-"""A perched companion looks again when content is added under it, and when a walk dropped the look.
+"""Source text: the frontend has no JS runner here, and the timing is covered live by perchall.js.
+
+A perched companion looks again when content is added under it, and when a walk dropped the look.
 
 `perchall.js` "content grew": a list filled a scrolling section, so no size changed and no size observer fired; a card
 title slid under the figure on the status bar and was found only on the next beat. The views observer now queues a
-throttled look for child changes, and the look dropped while the figure walks is asked again on a timer. Source text,
-since the frontend has no JS runner here.
+throttled look for child changes, and the look dropped while the figure walks is asked again on a timer.
 """
 
 from __future__ import annotations
