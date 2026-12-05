@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 10 | 2 | 2 | 3 | 12 |
+| ui-modernisation | 0 | 9 | 2 | 2 | 3 | 11 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 2 | 1 | 0 | 0 | 3 |
 | general | 0 | 3 | 1 | 0 | 4 | 4 |
-| all | 0 | 15 | 5 | 2 | 7 | 20 |
+| all | 0 | 14 | 5 | 2 | 7 | 19 |
 
 ## graph
 
@@ -31,7 +31,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-303** `ui-modernisation` open, M: Selection bar wraps to two rows at 390 in a document (102px over the text). From L-ui-modernisation-283 sweep. Evidence: frontend/js/editor-selection-bar.js selectionBarShow; 390 source view: 8 controls wrap to two rows, 102px tall, 377 wide (base and head alike)
 
 ## timeline
 

@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Documents on a phone: the selection bar leaves out Turn into and Quote, which the foot bar's Turn into already holds, so it is one row (54px at 390, was two rows and 102px over the text; L-ui-modernisation-303).
 - Gate: three ratchets green again: board_restore no longer imports board_acts (the restore plan lives in board_acts, one lazy cycle again), the timeline route lends its cursor and goal-density steps to two helpers (complexity under 15), and the Timeline help topic is 1,875 characters (was 1,914 of a 1,920 reply cap).
 - Editor: Ask Atlas to write here opens as a row inside the selection bar instead of a second floating card (one element, `#selection-bar` with `is-ai`; 76px tall at 1440, 93px at 390, as before); Tab now cycles the row (it used to leave for the page body, where Esc stopped working), and Ctrl+J opens it in the document editor, where it did nothing (L-ui-modernisation-283).
 - Timeline: an open goal with a target day is a Goals row on that day (a target icon, steps done of total, a button to the Goals list), with its own Kinds entry; a reader whose kinds were saved before it gets it switched on once (L-timeline-15, `tests/test_timeline_goal_rows_l15.py`).

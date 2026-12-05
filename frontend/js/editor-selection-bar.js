@@ -285,6 +285,15 @@ function selectionBarShow(textarea) {
   const foot = editorSurfaceKind(textarea) === "document" ? $("doc-phone-bar") : null;
   if (!code && foot && getComputedStyle(foot).display !== "none") {
     const onFoot = new Set([...foot.querySelectorAll("[data-md]")].map((b) => b.dataset.md));
+    //: The foot's Turn into holds Quote among its rows, so with it there the
+    //: bar's Turn into and Quote are copies too: eight 44px buttons ran 403px
+    //: in a 377px cap and wrapped to two rows, 102px over the text
+    //: (L-ui-modernisation-303); six fit one row.
+    const footTurn = foot.querySelector("#doc-phone-turn");
+    if (footTurn && getComputedStyle(footTurn).display !== "none") {
+      onFoot.add("quote");
+      if (turn) turn.hidden = true;
+    }
     for (const button of bar.querySelectorAll("[data-md]")) button.hidden = onFoot.has(button.dataset.md);
   }
   if (typeof wbSelectionBarFit === "function") wbSelectionBarFit(bar, textarea);
