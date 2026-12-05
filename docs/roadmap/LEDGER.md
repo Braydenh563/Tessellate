@@ -9,20 +9,21 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 13 | 0 | 0 | 0 | 13 |
+| chat | 0 | 12 | 0 | 0 | 0 | 12 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 24 | 2 | 4 | 19 | 122 |
+| ui-modernisation | 96 | 23 | 2 | 4 | 19 | 121 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 41 | 5 | 4 | 27 | 142 |
+| all | 96 | 39 | 5 | 4 | 27 | 140 |
 
 ## graph
 
 ## chat
 - [ ] **L-chat-293** `chat` open, M: Composer voices: Playful and Plain read differently from Natural and Professional (concise and detailed were built in L-chat-295). From owner 2026-12-05 (hub). Evidence: communication_style (friendly, concise, detailed; routes_settings.py:318) reaches only the model (librarian.build_facts_messages style=); composer.compose takes voice and register but no style; _composer_voice (chat_service_assist.py:59) folds Playful into Natural and Plain into Professional, so four answer voices give two composer registers
+- [ ] **L-chat-279** `chat` open, M: A goal and its steps can link to notes: the card lists linked notes, and 'what notes are on <goal>' answers (composer and agent). From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
 - [ ] **L-chat-287** `chat` open, M: Flashcards in Chat and the Library: flip, got it or again, the again pile repeats (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; no stored kind
 
 ## whiteboard
@@ -115,8 +116,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-33** `ui-modernisation` open, M: Welcome footer wraps to two rows at 360 and 320 on the last slide (Skip the tour alone on the first). From A6 row 5 measure 2026-12-05. Evidence: welcome last slide, #onboarding-skip 111 + back 60 + next 112 + gaps 302px in a 278px footer at 360 (card 310): Skip tops 633.8 vs 687.4; at 320 657.9 vs 711.5
 - [ ] **L-chat-281** `chat` open, M: Goal target days join the agenda: composer_plan 'what's due this week', the Timeline and the Dashboard due count. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
 - [ ] **L-chat-282** `chat` open, M: No-model goal acts: 'add <step> to <goal>', 'tick <step>', 'make a goal called X' in Chat with Undo (decision 38), parity with edit_goals. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
-- [ ] **L-chat-283** `chat` open, M: Quiz act moves from Ask to Chat: 'quiz me' in Chat starts it, Ask points to Chat; model-on and model-off parity (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; in Chat "quiz me" and "quiz" were answered "Counted your notes" (42 notes and a category table) plus a "quiz" checklist step, though the owner meant the quiz feature. The Chat intent router sends "quiz", "quiz me", "quiz me on X", "make flashcards" and "test me" to the quiz flow, ahead of count and list and before note search; with no topic it asks which topic, category, tags or notes
-- [ ] **L-chat-284** `chat` open, M: Quiz source picker: topic, category, note group, selected notes or tags, asked for in Chat when the ask is vague, with chips (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; no stored kind
 - [ ] **L-chat-285** `chat` open, M: Quizzes and flashcard decks as a stored Library kind (library kind recipe): reopen, retake, delete, last score (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; no stored kind
 - [ ] **L-chat-286** `chat` open, M: Answer a quiz in Chat one question at a time: mark each, score at the end, offer a retry of the wrong ones (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; no stored kind
 - [ ] **L-ui-modernisation-38** `ui-modernisation` blocked-hardware, S: Phone bar and More sheet on a real phone: safe-area insets and the smooth scroll-to-top under reduced motion. From UI_MODERNISATION_PLAN, INBOX 1314. Evidence: headless Chromium resolves safe-area insets to 0; built 2026-10-19 (phone-more.js, the five-column bar)

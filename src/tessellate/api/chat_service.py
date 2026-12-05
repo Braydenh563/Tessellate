@@ -337,7 +337,7 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
     events = _first_events(req, prepared, t.ollama_running, t.tools_only)
     can_agent = (
         not t.composed
-        and not prepared.get("tool_read") and not prepared.get("charted")
+        and not prepared.get("tool_read") and prepared.get("early_events") is None  # a chart, or a quiz (L-chat-283)
         and (t.ollama_running or t.tools_only)
         and req.use_tools
         and intent.needs_retrieval(prepared["intent"])
