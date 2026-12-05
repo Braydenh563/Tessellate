@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Empty lines a script draws (22 sites: dashboard, library, graph, whiteboard, quick access and others) now use the `.empty-line` recipe; a lint holds the rule (L765).
 - Notes and Library: the Notes card view and the Library cards share one fill, hairline and corner (`--card`, `--glass-border`, `--radius-lg`) (L767).
 - Notes: the card menu's Atlas group holds every act the AI does; Similar notes, Add context and Continue thought moved into it from Connect and Add (L763).
 - Dashboard: a map taller than the widget's picture is cropped to a readable window around its root instead of drawn as a sliver (L778; `mapPreviewCrop`, window aspect 0.6).

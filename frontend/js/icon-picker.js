@@ -763,7 +763,7 @@
         addGroup(`${found.length} found`, found.slice(0, 240), "found");
         if (!found.length) {
           const none = document.createElement("p");
-          none.className = "muted icon-picker-empty";
+          none.className = "muted icon-picker-empty empty-line";
           none.textContent = `No ${current} by that name.${kinds.length > 1 ? " Try another tab." : ""}`;
           parts.push(none);
         }

@@ -8408,3 +8408,18 @@ def test_the_map_of_meaning_names_groups_and_draws_ties_with_one_recipe() -> Non
     assert 'data-help-for="graph-layout-help"' in html and 'id="graph-layout-help"' in html
     assert "The meaning map" in design and "gcDrawMeaningNames" in design
     assert "mapLinks" not in canvas.replace("graphLate.mapLinks", "")  # one tie builder, in graph.js
+
+
+def test_a_muted_empty_line_built_in_js_is_the_recipe():
+    """L765 (owner 2026-11-12: align to the recipe): an element a script gives `muted` and then fills
+    with "No ..." or "Nothing ..." is `.empty-line`, as the static `<p id="...-empty">` lines are."""
+    off = []
+    for path in sorted((ROOT / "frontend" / "js").glob("*.js")):
+        lines = path.read_text(encoding="utf-8").split("\n")
+        for i, line in enumerate(lines):
+            made = re.match(r'\s*(\w+)\.className = "(muted[^"]*)";', line)
+            if not made or "empty-line" in made.group(2):
+                continue
+            if re.search(rf'\b{made.group(1)}\.textContent = [`"\'](No |Nothing )', "\n".join(lines[i + 1 : i + 5])):
+                off.append(f"{path.name}:{i + 1}")
+    assert not off, f"an empty line off the recipe: {off}"

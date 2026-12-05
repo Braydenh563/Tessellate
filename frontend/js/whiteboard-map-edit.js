@@ -320,7 +320,7 @@ function wbMapMoveUnder(id) {
     const rows = options.filter((n) => !term || (wbMapLabel(n) || "").toLowerCase().includes(term)).slice(0, 80);
     if (!rows.length) {
       const none = document.createElement("li");
-      none.className = "muted entry-pick-about";
+      none.className = "muted entry-pick-about empty-line";
       none.textContent = "No topic matches.";
       shell.list.replaceChildren(none);
       return;
