@@ -128,3 +128,30 @@ def test_a_head_has_a_plain_face_when_the_bundle_cannot_be_fetched():
     assert "() => plainHead(holder, name)" in chat_agent
     assert "() => plainHead(mark, userMarkSeed())" in chat_agent
     assert "() => plainHead(holder, name)" in with_pieces("chat.js")
+
+
+def test_nmb_sub_objects_exist_before_a_sibling_writes_into_them():
+    """The carve (L-world-class-914) left `nmb.measure.obstacles = ...` in
+    avatars-world.js, which loads before avatars-shape.js made `nmb.measure`:
+    the bundle threw "Cannot set properties of undefined" and the rest of
+    avatars-world.js never ran, so your own companion fell back to Atlas
+    (owner report, 2026-12-05). A write into `nmb.X` must come after a file,
+    in bundle order, that makes `nmb.X` (`nmb.X =` or `nmb.X ||=`)."""
+    order = re.search(r"characters:\s*\[([^\]]*)\]", ENTRIES).group(1)
+    files = [p.rsplit("/", 1)[-1] for p in re.findall(r'"(/js/[^"]+\.js)"', order)]
+    made: set[str] = set()
+    bad = []
+    for name in files:
+        text = strip_js_comments((JS / name).read_text(encoding="utf-8"))
+        here = set(re.findall(r"\bnmb\.(\w+)\s*(?:\|\|)?=(?!=)", text))
+        here |= set(re.findall(r"\(nmb\.(\w+)\s*\|\|=", text))
+        if name == "avatars-state.js":
+            literal = re.search(r"const nmb = \{(.*?)\n  \};", text, re.S).group(1)
+            here |= set(re.findall(r"^    (\w+):", literal, re.M))
+        # Load time only: each sibling is one `(() => { ... })()` indented two
+        # spaces, so a write at that depth runs as the file loads.
+        for sub in re.findall(r"^  nmb\.(\w+)\.\w+\s*=(?!=)", text, re.M):
+            if sub not in made and sub not in here:
+                bad.append(f"{name}: nmb.{sub}.… before nmb.{sub} exists")
+        made |= here
+    assert not bad, bad
