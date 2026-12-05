@@ -5,7 +5,9 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
-- Every top-bar control has a title and a palette row (lint `test_topbar_palette_map.py`); the AI status dot gained its title, and Privacy record and What Atlas is doing got rows (L465).
+- Help audit closed (68 popovers, 0 dead). Settings, Extras help ring no longer clipped at the top of the modal (4px room). The ring sweep now ignores a clipper edge that is the window edge, and the chat input ring (held on its wrapper) and the 390 end-of-scroll findings are closed as sweep readings, not defects.
+- Code output panel: the resize grip takes a 44px hit area under touch (was 24px). Closed as measured, no change needed: Dashboard search doorway touch height, Notes dock one row at 1280 to 1500, opened row chevron alignment, dark-theme axe at 1024.
+- Phone tab count sits on the corner of its glyph (it was 7px clear at 390 and touching at 320). The Notes dock word clip is now pinned as the one visually-hidden recipe. More closed rows with measured numbers.
 - Settings: opening Settings before it had been parsed no longer throws at the Ask answerer select; a fill for a control in a nested pane now waits for that pane (settings-models.js:839).
 - Toggles can swap their glyph with the state: a documented recipe (data-glyph-on and data-glyph-off) with a lint, used by Answer as of a date and the OCR Fit the page button.
 - Notes list: a long unbroken string in a note row no longer widens the row at phone width (it ran 526px in a 358px row at 390).
@@ -13,6 +15,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Confirm and prompt dialogs opened from a native dialog (the recovery key) now appear above it instead of beneath.
 - Chat composer: the attach-image button keeps the control corner radius at phone width (was a full pill beside the square attach-note button).
 - Closed three ui-modernisation rows already built (L422 settings find lands on the control, L424 chosen chat mode keeps its focus ring, L452 worded small buttons keep their own names) and guarded the last with a test.
+- Statistics charts on a phone: the first month or feature name no longer runs into the axis's 0.
+- The Guide answers "how do I write my first note", "import my notes from another app", "attach a picture to a note" and "keep a note private" with the right topic first (twenty first-week tasks, 20 of 20).
 - Ask and Statistics charts write axis numbers with a thousands separator (1,500, not 1500).
 - The selected tab's icon draws filled on phone and narrow tab bars (Phosphor's fill weight, a 1.5 KB subset of seven icons).
 - UI modernisation: twelve items from the owner's 2026-10-10 list verified built and moved to HISTORY; the layer scale (13a decision 12) parked as a patch pending a token-budget call (L-ui-modernisation-26).
@@ -20,6 +24,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Spaces: New space and Edit space choose the icon from the one icon picker (all 1,530 Phosphor glyphs, searchable) instead of an 18-icon grid (VC9).
 - Owner bugs (ported from the sharp-hypatia PR 346): the lightbox picture button wears the copy glyph; glass opacity moves the solid palettes too; Appearance sliders only restyle (the art rebuilds 0 times in a drag, once on the intensity release); ripples read better (ring peak step 18 to 37 of 255 in light, 24 to 41 in dark).
 - Guide (owner report 2026-12-01): "How do I link two notes?" lists all seven ways, one line each, the asking tab's way first; on the Graph it leads with Link and Alt-drop, and its button, Start a link, starts the graph's link mode (the next two notes clicked).
+- Every top-bar control has a title and a palette row (lint `test_topbar_palette_map.py`); the AI status dot gained its title, and Privacy record and What Atlas is doing got rows (L465).
 - Native dialogs (recovery key, delete space) are bottom sheets under 600px (L454); lane B overflow rows L446 to L449, L458 measured clean and closed.
 - Notes sub-tab panels fade in on a switch (opacity only, `--ui-base`); 33 ui-modernisation ledger rows closed with 390/1440 measurements, 8 stay with reasons.
 - Internal: L-world-class-904 and 894 closed (both built earlier, now with their tests named); 920 carries its measured state.

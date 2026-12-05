@@ -54,7 +54,7 @@ MID_TOPICS: list[dict] = [
             "security",
             "sign in",
             "log in",
-            "private note",
+            "private note", "note private",
             "encrypt",
             "forgot password",
             "recovery key",

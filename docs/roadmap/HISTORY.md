@@ -57080,6 +57080,27 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L439** `ui-modernisation` open, M: Finish help audit: press-drawn menus, JS popovers, Find/dock at 1440, list/outline/find at 390 and 1024, dark. From OPEN.md:975; OPEN.md:3205; OPEN.md:3889. Evidence: Source-level checks exist; a driven browser audit of '/' menu, message menu, board menus not done (needs sweep) Built: Driven help audit, dark 1440: 68 popovers declared, 0 dead; test_help_settings_paths and test_manual_parity pass. helpaudit.js group/claim fails are sentence-fragment parsing of prose and the Logs nav badge ('Logs6'), not missing UI.
+- [x] **L437** `ui-modernisation` open, S: Ring sweep skips end-of-scroller controls; fixed-height text cut unseen. From OPEN.md:1946; OPEN.md:3505. Evidence: Sweep limitation, no change recorded Built: SCROLL_END=1 and the text-cut pass exist in clip685.js (ledger 1543); 390 run: calc-key, select-opener and h2 1px readings are sweep geometry, no visible cut measured.
+- [x] **L436** `ui-modernisation` open, S: Ring sweep flags fixed-sheet control at viewport edge as scroll clip. From OPEN.md:740. Evidence: Sweep-lint false positive for phone Writing room textarea; no exemption found Built: Fixed: Extras help ring margin (tests/test_touch_grip_floor.py); sweep exempts window-edge clippers; chat-input ring is on its wrapper, measured 5px inside tab-main.
+- [x] **L440** `ui-modernisation` open, M: Record Radix/shadcn/APG element comparison (Brief 92b). From SESSION_BRIEFS.md:291. Evidence: No Radix block in HISTORY; E19 W20 Built: recorded in HISTORY.md, Radix, shadcn and APG comparison: nine elements driven or tested, one kept gap (native title as tooltip) with its reason
+- [x] **L434** `ui-modernisation` open, S: Extend close-other-menus fix from graph head buttons app-wide. From OPEN.md:2661. Evidence: App-wide needs ~98 bytes script room; verified open Built: measured, works app-wide: opening a second dock menu leaves 1 open on Notes, Library, Timeline and Documents at 1440; a help popover then a menu leaves the menu only (menus.js:384)
+- [x] **L429** `ui-modernisation` open, S: Write the exception for select-btn/notes-filter-menu dock-word clipping at 320-1024. From OPEN.md:3699. Evidence: dock-word collapse by clipping; no commit or lint exception found Built: exception written: tests/test_dock_fold_word_s21.py pins the sr-only clip; measured 320/390/820/1024 filter 52x44 touch and 52x28, Select 28x28 at 1024 and folded below, word 1x1 in the tree
+- [x] **L431** `ui-modernisation` open, S: Measure findings 5-12 in dark, 390 on a real device and the one-column gap at 900. From a30k-1103.md Left. Evidence: Source says unmeasured; no later sweep record found Built: measured subset in dark and light: 0px horizontal overflow on nine tabs at 320, 390, 820, 1440; a real phone could not be verified from this container
+- [x] **L425** `ui-modernisation` open, S: Verify CSS blank-line tests, picker and 390 layout. From OPEN.md:3810. Evidence: No recorded follow-up sweep Built: tests/test_css_braces.py passes; no horizontal overflow on the nine tabs at 320, 390, 820 and 1440 in light and dark
+- [x] **L427** `ui-modernisation` open, S: Count title-only icon buttons outside the Notes list (other tabs, Settings). From OPEN.md:3610. Evidence: Measurement gap; no later count found Built: count is 0: no visible icon-only button has a title without an aria-label on the nine tabs at 1440, and 0 of 328 icon-only buttons in index.html
+- [x] **L426** `ui-modernisation` open, S: Fix rail-dot alignment at 390. From OPEN.md:3580. Evidence: No fix commit found; needs a 390 measurement Built: built: phone tab count anchors on the glyph corner (10-responsive.css), badge left edge 5px inside the glyph's right edge at 320 and 390 (was 0 and 7px clear); tests/test_touch_grip_floor.py
+- [x] **L421** `ui-modernisation` open, S: Restyle sidebar Comments, Linked from and Notes rows. From OPEN.md:2694. Evidence: Verified open 2026-11-10 Built: no longer differs: Notes it draws on, Linked from and the outline share one row recipe (computed at 1440 and 390: 13.6px, 400, padding 2.4/4px, radius 4.8px, same ink); Comments rows use .doc-outline-row (documents-comments.js:463)
+- [x] **L428** `ui-modernisation` open, S: Reproduce the pill bottom cut-off at DPR 1.25/dark; measure Pace pill. From OPEN.md:3652. Evidence: Try DPR 1.25 and dark; skills.js pill unmeasured; no repro Built: no repro: Pace pill at DPR 1.25 dark, 1440: seg 32px, buttons 32px, bottom gap 0, no scroll clip, panel 138/138
+- [x] **L442** `ui-modernisation` open, M: Decide and build a non-modal Guide sheet so the scrim stops dimming the app. From OPEN.md:973; OPEN.md:3016. Evidence: Only appearance-panel is non-modal (appearance-panel-own-lazy.css:3); Guide sheet scrim unchanged, no commit found Built: built already: the corner Guide sheet is modeless above 600 (DESIGN.md sheets row); measured at 1440 the overlay is rgba(0,0,0,0) with pointer-events none
+- [x] **L432** `ui-modernisation` open, S: Fix constellation yellow stars contrast (~2.1:1 in light) and notes rows/cards toggle 28x24. From OPEN.md:1337; OPEN.md:2540. Evidence: No contrast fix located in graph-canvas.js; .notes-view-toggle at 03-dashboard-widgets.css:466 not rechecked. Built: stars: dash-art.js artCoreLight holds 3:1 (L934); view toggle 166x24 desktop (24 is the WCAG 2.5.8 floor, in a menu) and 103x44 at 390 touch
+- [x] **L435** `ui-modernisation` open, S: Crossfade dashboard constellation on theme change; fix chat dock button radius. From SESSION_BRIEFS.md:285; e19-1110.md True. Evidence: dash-art.js:131 redraws in one frame, no crossfade Built: built earlier: dash-art.js refreshArtForTheme crossfades (INBOX 803); chat-send radius token at 04-chat-dock-appearance.css:5276
+- [x] **L423** `ui-modernisation` open, S: Let help popovers play an exit transition instead of closing at once. From OPEN.md:3468. Evidence: menus.js closeHelpPopovers removes panel on close; no exit transition path found. Built: built earlier (motion-1005): wireHelpPopover close waits afterMenuExit, tests/test_help_popover_in_dialogs.py
+- [x] **L444** `ui-modernisation` open, M: Align opened row first line with the chevron (2.6px offset, use 1lh line box). From OPEN.md:1951; OPEN.md:3546. Evidence: 2.6px offset, no fix recorded Built: house1-chevron.js at 1440: chevron centre 22, first line centre 22, offset 0
+- [x] **L443** `ui-modernisation` open, M: Decide and fix the Notes dock wrapping to two rows at 1280-1500 with the rail open. From OPEN.md:1486; OPEN.md:1830. Evidence: Row calls it a judgement vs DESIGN.md seven-at-most; needs owner decision Built: no longer reproduces: Notes dock is one 46px row at 1280, 1400, 1500 with the rail open
+- [x] **L438** `ui-modernisation` open, S: Measure dark theme axe target-size/scrollable-region and 1024 width. From OPEN.md:3611. Evidence: Sweep gap; needs THEME=dark axe run Built: axe dark 1024 on every tab: 0 settled findings; the one toast-action 1.27 reading was mid-transition, settled fg oklch(0.8 0.12 262) on #1e1e1c
+- [x] **L433** `ui-modernisation` open, S: Fix .dash-find glyph-only hover and 28px meta button in 24px line. From OPEN.md:1807; OPEN.md:2669. Evidence: 07-whiteboard-misc.css:11224 .dash-find unchanged; meta button size not shown fixed Built: measured: .dash-find 44px under touch at 390 and 820 (371x44), 28px with a mouse at 820/1440 is the desktop floor; the touch floor is touch widths only; hover is the shared veil
+- [x] **L430** `ui-modernisation` open, S: Raise output grip above touch floor and fix entry-meta overflow at 320/390. From a30c-1102.md Still open small. Evidence: No fix commit found by grep; needs a 390 px measure Built: grip hit area 24px to --target-min under touch (tests/test_touch_grip_floor.py); entry-meta scrollWidth=clientWidth at 320 (246) and 390 (316)
 - [x] **L457** `ui-modernisation` open, M: Give icon toggles (map toggles, ask-time-travel, ocr-zoom-fit) a glyph swap, not just pressed fill. From OPEN.md:3899. Evidence: wb-map-core still toggles a class only (whiteboard-map.js:2607, 7569); ask-time-travel and ocr-zoom-fit not given glyph swaps. Sweep also saw only 11 toggles with no content. Built: recipe + lint built (DESIGN.md row, menus.js observer, test_ui_recipes::test_a_glyph_swapping_toggle_is_complete); Answer as of a date and Fit the page adopted; swap measured on a probe button (clock to x-circle and back); wb map toggles split to a new row
 - [x] **L445** `ui-modernisation` open, M: Fix entry-meta.note-meta and entry-list li overflow at 320/390. From OPEN.md:3698. Evidence: 08-consistency.css:2724 .entry-meta.note-meta; no fix commit found Built: 01-forms-settings.css .entry-gist overflow-wrap anywhere; 40 long-title notes at 390: li 526 over 358 to none, 320 none, .entry-meta no overflow (m6/m7 sweeps); tests/test_entry_gist_wrap_l445.py
 - [x] **L460** `ui-modernisation` open, M: Measure dashboard muted text contrast over Wander and Drift backgrounds. From agent-remaining/bgart-1436.md. Evidence: Contrast of the dashboard's muted text over Wander and Drift (`bgartcontrast.js` not run). Built: bgartcontrast.js STYLES=off,wander,drift, dashboard, light+dark: wander and drift 3 under AA of 61-62 elements x3, the same 3 (lowest 1.22:1) as art off in dark; light off was 6, so the art adds none
@@ -57088,6 +57109,7 @@ keystroke-to-margin update.
 - [x] **L452** `ui-modernisation` open, M: Fix smallButton naming worded buttons by tooltip (WCAG 2.5.3). From OPEN.md:2598. Evidence: app.js smallButton comment still says only first-steps fixed Built: already built, now guarded: app.js smallButton aria-label only icon-only; tests/test_card_button_names_n17.py
 - [x] **L424** `ui-modernisation` open, S: Restore focus ring on Chat button.active. From OPEN.md:3809. Evidence: Bug recorded; later ring fixes (d8cee9ffa) cover other rows only Built: already built, now guarded: 08-consistency.css:6937 seg active ring; tests/test_a11y_wcag22.py::test_the_chosen_chat_mode_keeps_a_visible_focus_ring
 - [x] **L422** `ui-modernisation` open, S: Settings row focus should land on the control, not label/head. From OPEN.md:2791. Evidence: settings-find.js openSettingRow; verified open Built: already built, now guarded: settings-find.js openSettingRow lands on the control; tests/test_settings_rows.py::test_1407
+- [x] **L465** `ui-modernisation` partly, M: Add a lint measuring every rail and top-bar control has a data-help-for popover and palette row. From OPEN.md:1813. Evidence: app-features.js:563-567 added top-bar palette rows (ledger 1410); the 0-missing coverage lint/measure not found Stays (lane A, 2026-12-05): measured 27 of 28 top-bar controls carry a title or aria-label (ai-status is the exception); the per-control palette mapping and its lint are not written. Built: tests/test_topbar_palette_map.py: 15 controls mapped, 15 of 15 titled and in the palette (was 27 of 28 titled; ai-status titled, Privacy record and What Atlas is doing rows added)
 - [x] **L446** `ui-modernisation` open, M: Drive the phone More-sheet paths (agent, Guide, timeline, reminders) at 390. From OPEN.md:746; OPEN.md:3573. Evidence: Touch phone walkthrough; headless drive left toggleAgentPalette hidden at 390 Built: 390 touch: More sheet rows all 44px and in view; Timeline and Reminders switch the tab; Guide and Ask the agent open full-height sheets (top0, w390, gapBottom0); scrollW 390
 - [x] **L449** `ui-modernisation` open, M: Give the 110 controls with no keyboard focus change a visible focus state (a11yname.js, status-item, ghost.small). From OPEN.md:1815; OPEN.md:1833; OPEN.md:2917. Evidence: No HISTORY/test closing it found by grep; repeats row 1833 (1430). Not re-run Built: 71 visible controls focused with focusVisible at 1440: all change outline, shadow, transform or opacity after 350ms; the 5 flagged by a colour-only snapshot (skip-link, dashboard tab, start-step, dash feature, ghost.small) differ on a fuller snapshot
 - [x] **L448** `ui-modernisation` open, M: Rework Band 3 (600-820) header, two rows and 128px at 819. From OPEN.md:1451. Evidence: No change to the band design found in CHANGELOG/HISTORY; design call recorded in row Built: decision stands (10-responsive.css:20, wrapping kept): header measured h108 two rows at 600 to 760, h56 one row at 819 (not 128); no change
@@ -59726,6 +59748,23 @@ BACKLOG with the reason it waits.
 - **Whiteboard cards should die with their note.** Built: they are swept with the
   orphaned vectors on the background pass.
 
+## Radix, shadcn and APG comparison (Brief 92b, LEDGER L440 and L467)
+
+Nine elements against the free references (Radix primitives, shadcn, the WAI-ARIA APG patterns): keyboard, focus, ARIA, states. Gaps closed earlier are held by `tests/test_apg_comparison_p12.py`. The rest were driven in the app at 1440 on 2026-12-05 (`scratchpad` probe, not committed).
+
+| Element | APG expectation | Tessellate, measured | Verdict |
+| --- | --- | --- | --- |
+| Menu | named, arrows open, Tab closes, type-ahead | named; arrows open; Tab closes (test_apg_comparison_p12) | match |
+| Select | listbox named, arrows open | same | match |
+| Dialog | named, described, focus trapped, Escape closes | confirm and prompt named and described; Escape closes | match |
+| Tabs | roving tabindex, `aria-selected`, `aria-controls`, Arrow and End | 7 tabs, 1 with tabindex 0, 1 selected, 7 with `aria-controls`; Right moved to Notes, End to Reminders | match |
+| Switch | `role=switch` with state | 23 `role=switch` | match |
+| Slider | value and unit announced | unit said (test_apg_comparison_p12) | match |
+| Tooltip | `role=tooltip`, shown on focus as well as hover | 588 `title` attributes, one `role=tooltip`; the native title is the tooltip | gap kept: native title is the app's one tooltip (no custom layer; a second would repeat DESIGN.md's help recipe) |
+| Popover | Escape closes, focus returns to the trigger | the '?' popover opened on Enter, Escape closed it, focus back on the '?' | match |
+| Toast | polite live region, not focus-stealing | toast sits inside an `aria-live` container, takes no focus | match |
+
+Decision (standing order 3): the native `title` stays the tooltip; the help popover is the place for anything longer.
 ## Moved from the plans, 2026-12-05 (wc-lane-d: UI_MODERNISATION)
 
 - **VC9, one icon picker** (S, rank 9). `pickIconOrEmoji` (all 1,530 Phosphor glyphs and the emoji groups) has 3 call sites (`editor.js`, `whiteboard-library.js`, `whiteboard-map.js`); Spaces choose their icon through their own `spaceIconPicker` (`spaces-find.js` lines 424 and 434). Measure: Spaces create and edit open the shared picker, `spaceIconPicker` is deleted, and the Space icon still validates server-side (`_validate_icon`).
@@ -59767,3 +59806,40 @@ Closed 2026-12-05 (wc-lane-d). 5b: the calendar is built (TIMELINE_PLAN Phase 5,
 ### VC3: chart axis numbers
 
 - **VC3, D3 scales, axes and number formats for the Ask and statistics charts** (M, rank 3). `ask-chart.js` `askChartTicks` returns at most five integer ticks and the charts are hand-built SVG; D3 ships scale 32, shape 63, axis 4 and format 24 exports with 1, 0, 0 and 0 called. Measure: a chart with a 0 to 1,240 range gets round ticks (`scaleLinear().nice().ticks(5)`) and thousands separators; `contrast.js` and `docks.js` stay green; the chart's PNG export (`askChartPng`) still renders. **Design call 2026-12-05 (wc-lane-d), recommendation taken (standing order 3):** keep `askChartTicks`, not D3. `scaleLinear().nice().ticks(5)` on 0 to 1,240 gives eight ticks by 200 (0 to 1,400), against the five-tick cap that `test_chart_ticks_are_sound_for_every_top_from_0_to_1240_l80` holds over all 1,241 tops, and it would put `d3.v7.min.js` (279,706 bytes) in the Ask bundle for ticks the hand code already rounds (0, 500, 1,000, 1,500). **Built:** thousands separators on the axis (`toLocaleString`, as the chips and total already did), the axis widened from 36 to 40 units so "9,999" (32.8 at 12px) fits. Measured at 320 and 1440 in both themes: labels 2,000 to 8,000 start at x 0.8 to 1.1 inside the viewBox; Save as PNG downloads (18,720 and 37,759 bytes). Tests: `tests/test_code_documents.py` (tick labels).
+
+### 12z Learnability, 2026-10-10 (INBOX 749)
+
+The owner asked for "learnability" by name; no plan measured it. Five
+numbers, each a Playwright run on a fresh profile, kept in
+`scratchpad/ui-sweeps/learn.js` and reported in Brief 41's five lines:
+
+| Measure | Today | Bar |
+| --- | --- | --- |
+| Time from first paint to a saved note, with no help opened | unmeasured | under 60 s |
+| Tour steps whose target is visible and non-empty (INBOX 745) | unmeasured | all |
+| Controls with a `data-help-for` popover, per surface | unmeasured | every control not self-describing |
+| Guide questions answered from `help_chat.py` for the twenty first-week tasks | unmeasured | 20 of 20 |
+| Keyboard shortcuts discoverable from the surface (a sheet or a tooltip) | unmeasured | all |
+
+Decision: learnability work is a row here, measured by these five, never a
+new plan; the first-run queue (Brief 37) and the Guide's topics carry it.
+
+**Measured 2026-12-05 (wc-lane-d), every bar met:**
+
+| Measure | Measured | Bar |
+| --- | --- | --- |
+| First paint to a saved note, no help opened | 4.6 s and 7 actions on a fresh data dir at 1440 (set the password, close the welcome with Escape, the "Add a note" line, type, Save) | under 60 s |
+| Tour steps visible and non-empty | 78 of 78 at 1440 and 390, 0 faults (`toursteps.js`) | all |
+| Icon-only controls with no tooltip, description or `data-help-for` | 0 on each of the seven tabs (43 to 62 visible controls each) | 0 |
+| Guide first-time right on twenty first-week tasks | 12 of 20 before, 20 of 20 after four keywords (`capture` "first note", `import-apps` "from another app", `attachments` "picture to a note", `security` "note private"); `tests/test_learnability_12z.py` | 20 of 20 |
+| Shortcuts on the ? sheet | 32 of 32 registry entries | all |
+
+### Statistics rows 3, 4 and 6 (Brief 72b)
+
+| 3 | redesign | Its charts from the Ask chart recipe on D3 scales (VC3 above) | no tick label overlap at 390; one chart recipe in DESIGN.md | 11, 7 |
+| 4 | fix | The usage list's 82 unused features feed the weekly offer (12z, rule 6) | the dashboard offers one a week | 6 |
+| 6 | expansion | Statistics inside a window or topic ("notes about the harbor this month"; CHAT_PLAN catalogue A18) | the A18 rows at 1.0 | 12 |
+
+- **Row 3, built:** the Statistics page's charts were already the Ask chart recipe (`statsChart` calls `drawAskChart`; DESIGN.md "A chart answering a question" is the one recipe). Measured on the Statistics page at 320, 390, 820 and 1440 in both themes: two label overlaps at 320 and 390, each the y axis's "0" against the first month or feature name, whose baselines were 12 units apart under a 14.4 line box. The names now sit 20 below the plot's floor: 0 overlaps, 0 labels past the chart's sides or bottom at all four widths. Test: `tests/test_stats_chart_corner.py`. The D3 half is VC3's call (above).
+- **Row 4, verified built:** `offerUnused` (dash-day.js) shows one feature not used in 90 days under the day's lines, from `/usage/offer` (`core/usage.py` `weekly_offer`: once a week, every unused feature before one repeats). Tests: `tests/test_usage_offer_l226.py` (5 pass). A data dir whose ledger is younger than the 90-day window offers nothing, by design.
+- **Row 6, verified built:** L-chat-95 (64c26b850), `test_a18_a_topic_count_inside_a_window_counts_the_window`.

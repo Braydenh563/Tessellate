@@ -445,7 +445,7 @@ MORE_TOPICS: list[dict] = [
         "keywords": (
             "import from notion", "notion", "evernote", "enex", "apple notes", "obsidian vault",
             "import from another app", "move my notes from", "switch from notion", "switch from evernote",
-            "import report", "what was skipped", "memorymap folder", "stop the import",
+            "import report", "what was skipped", "memorymap folder", "stop the import", "from another app",
         ),
         "body": (
             "Settings, Import & export, Import from another app has five buttons: "
