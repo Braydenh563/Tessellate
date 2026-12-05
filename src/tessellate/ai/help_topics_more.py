@@ -221,7 +221,8 @@ MORE_TOPICS: list[dict] = [
             "how strong it is. Page background in Theme & colour sets the "
             "colour under it. Performance mode and Battery-efficient mode both "
             "stop it, and so does Motion off. The dashboard's constellation "
-            "moves only while it is on; off, it is a still picture."
+            "moves only while it is on; off, it is a still picture. It appears "
+            "once three notes are written and one is filed in a category."
         ),
         "badge": {"label": "Animated background", "section": "appearance", "target": "bg-style-row"},
     },

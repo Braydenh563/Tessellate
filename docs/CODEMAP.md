@@ -2,9 +2,9 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9420, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12930, test files 3716, tests 26949, plan headings 700, app scripts 41, boot scripts 57, script files 596.
+Counts: frontend functions 9421, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12930, test files 3719, tests 26957, plan headings 700, app scripts 41, boot scripts 57, script files 596.
 
-## Frontend functions (9420)
+## Frontend functions (9421)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -892,27 +892,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `autoGrowLimit` | frontend/js/settings-panes.js:32 |
 | `autoGrowStillFits` | frontend/js/settings-panes.js:170 |
 | `autoGrowVisible` | frontend/js/settings-panes.js:203 |
-| `catalogueRun` | frontend/js/settings-panes.js:943 |
+| `catalogueRun` | frontend/js/settings-panes.js:945 |
 | `chatDockReleaseRing` | frontend/js/settings-panes.js:353 |
 | `chatDockSuppressRing` | frontend/js/settings-panes.js:334 |
-| `checkForSourceUpdateNotice` | frontend/js/settings-panes.js:627 |
-| `currentZoom` | frontend/js/settings-panes.js:844 |
-| `downloadExport` | frontend/js/settings-panes.js:818 |
+| `checkForSourceUpdateNotice` | frontend/js/settings-panes.js:629 |
+| `currentZoom` | frontend/js/settings-panes.js:846 |
+| `downloadExport` | frontend/js/settings-panes.js:820 |
 | `fitChatEmpty` | frontend/js/settings-panes.js:292 |
 | `fitComposerToDock` | frontend/js/settings-panes.js:246 |
-| `hud` | frontend/js/settings-panes.js:890 |
+| `hud` | frontend/js/settings-panes.js:892 |
 | `initAutoGrow` | frontend/js/settings-panes.js:455 |
 | `initComposerResize` | frontend/js/settings-panes.js:369 |
-| `loadPreferences` | frontend/js/settings-panes.js:602 |
-| `markPrefsDirty` | frontend/js/settings-panes.js:793 |
-| `markPrefsSaved` | frontend/js/settings-panes.js:809 |
-| `nudgeZoom` | frontend/js/settings-panes.js:911 |
-| `paletteCaughtNow` | frontend/js/settings-panes.js:1009 |
+| `loadPreferences` | frontend/js/settings-panes.js:604 |
+| `markPrefsDirty` | frontend/js/settings-panes.js:795 |
+| `markPrefsSaved` | frontend/js/settings-panes.js:811 |
+| `nudgeZoom` | frontend/js/settings-panes.js:913 |
+| `paletteCaughtNow` | frontend/js/settings-panes.js:1011 |
 | `refitComposer` | frontend/js/settings-panes.js:271 |
 | `reportTimezone` | frontend/js/settings-panes.js:546 |
-| `savePrefs` | frontend/js/settings-panes.js:686 |
-| `setPreference` | frontend/js/settings-panes.js:650 |
-| `setZoom` | frontend/js/settings-panes.js:848 |
+| `savePrefs` | frontend/js/settings-panes.js:688 |
+| `setPreference` | frontend/js/settings-panes.js:652 |
+| `setZoom` | frontend/js/settings-panes.js:850 |
 | `watchOverlays` | frontend/js/settings-panes.js:467 |
 
 ### frontend/js/media.js (10)
@@ -3383,30 +3383,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openConnections` | frontend/js/connections.js:11 |
 | `withBacklinks` | frontend/js/connections.js:100 |
 
-### frontend/js/dash-art.js (21)
+### frontend/js/dash-art.js (22)
 
 | Name | File:line |
 |---|---|
-| `artBucket` | frontend/js/dash-art.js:358 |
+| `artBucket` | frontend/js/dash-art.js:410 |
 | `artCoreLight` | frontend/js/dash-art.js:221 |
-| `artCss` | frontend/js/dash-art.js:346 |
-| `artDrawLines` | frontend/js/dash-art.js:364 |
-| `artDrawStars` | frontend/js/dash-art.js:389 |
+| `artCss` | frontend/js/dash-art.js:398 |
+| `artDrawLines` | frontend/js/dash-art.js:416 |
+| `artDrawStars` | frontend/js/dash-art.js:441 |
 | `artDriftMs` | frontend/js/dash-art.js:58 |
 | `artEaseOut` | frontend/js/dash-art.js:241 |
 | `artEaseSoft` | frontend/js/dash-art.js:248 |
+| `artFailed` | frontend/js/dash-art.js:283 |
 | `artHexHue` | frontend/js/dash-art.js:93 |
 | `artLineFade` | frontend/js/dash-art.js:256 |
 | `artRetarget` | frontend/js/dash-art.js:266 |
 | `artSeed` | frontend/js/dash-art.js:110 |
-| `artStill` | frontend/js/dash-art.js:770 |
+| `artStill` | frontend/js/dash-art.js:822 |
 | `buildArtParticles` | frontend/js/dash-art.js:169 |
 | `categoryHue` | frontend/js/dash-art.js:85 |
 | `ensureP5` | frontend/js/dash-art.js:20 |
 | `hueFor` | frontend/js/dash-art.js:75 |
 | `refreshArtForTheme` | frontend/js/dash-art.js:138 |
-| `renderArtWidget` | frontend/js/dash-art.js:278 |
-| `startArt` | frontend/js/dash-art.js:420 |
+| `renderArtWidget` | frontend/js/dash-art.js:300 |
+| `startArt` | frontend/js/dash-art.js:472 |
 | `stopArt` | frontend/js/dash-art.js:118 |
 
 ### frontend/js/dash-boards.js (4)
@@ -21364,9 +21365,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1318 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1312 |
-| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1476 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1319 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1313 |
+| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1477 |
 
 ### src/tessellate/ai/help_words.py (6)
 
@@ -33691,7 +33692,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26949)
+## Tests (26957)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34708,6 +34709,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_daily_journal.py | 13 |
 | tests/test_daily_strip.py | 14 |
 | tests/test_dangling_similar_sweep.py | 2 |
+| tests/test_dash_art_states_l_ui_289.py | 4 |
 | tests/test_dash_backup_widget.py | 5 |
 | tests/test_dash_boot_sorts_354.py | 2 |
 | tests/test_dash_counts_link_s87.py | 2 |
@@ -35241,6 +35243,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_first_open_fetch.py | 10 |
 | tests/test_first_run_472.py | 15 |
 | tests/test_first_run_done.py | 3 |
+| tests/test_first_run_no_corner_toast_l_ui_288.py | 1 |
 | tests/test_first_run_prefs_q25.py | 3 |
 | tests/test_first_run_recovery_slide_l451.py | 3 |
 | tests/test_first_run_update_on_welcome_l451.py | 3 |
@@ -35977,6 +35980,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_night_pairs.py | 12 |
 | tests/test_night_runs.py | 12 |
 | tests/test_nm_boot_sheet_l685.py | 2 |
+| tests/test_nmb_measure_load_order.py | 3 |
 | tests/test_no_bare_fetch.py | 3 |
 | tests/test_no_dead_runner_message_l68.py | 1 |
 | tests/test_no_em_dashes.py | 2 |
@@ -38023,7 +38027,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:80 |
+| Plan session briefs | docs/roadmap/LEDGER.md:78 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38085,25 +38089,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:96 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:180 |
+| chat | docs/roadmap/LEDGER.md:94 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:178 |
 | documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:120 |
+| documents | docs/roadmap/LEDGER.md:118 |
 | general | docs/roadmap/LEDGER.md:42 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:84 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:192 |
+| graph | docs/roadmap/LEDGER.md:82 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:190 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:31 |
-| mindmap | docs/roadmap/LEDGER.md:132 |
+| mindmap | docs/roadmap/LEDGER.md:130 |
 | timeline | docs/roadmap/LEDGER.md:36 |
-| timeline | docs/roadmap/LEDGER.md:156 |
+| timeline | docs/roadmap/LEDGER.md:154 |
 | ui-modernisation | docs/roadmap/LEDGER.md:33 |
-| ui-modernisation | docs/roadmap/LEDGER.md:144 |
+| ui-modernisation | docs/roadmap/LEDGER.md:142 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:108 |
+| whiteboard | docs/roadmap/LEDGER.md:106 |
 | world-class | docs/roadmap/LEDGER.md:38 |
-| world-class | docs/roadmap/LEDGER.md:168 |
+| world-class | docs/roadmap/LEDGER.md:166 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |
