@@ -2,9 +2,9 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9424, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12934, test files 3730, tests 26997, plan headings 700, app scripts 45, boot scripts 61, script files 619.
+Counts: frontend functions 9431, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12934, test files 3730, tests 26997, plan headings 700, app scripts 44, boot scripts 60, script files 619.
 
-## Frontend functions (9424)
+## Frontend functions (9431)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1041,25 +1041,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `voiceLine` | frontend/js/status.js:1186 |
 | `whenText` | frontend/js/status.js:1174 |
 
-### frontend/js/status-server-down.js (6)
+### frontend/js/status-banners.js (10)
 
 | Name | File:line |
 |---|---|
-| `noteServerDown` | frontend/js/status-server-down.js:51 |
-| `noteServerUp` | frontend/js/status-server-down.js:60 |
-| `pollServerHealth` | frontend/js/status-server-down.js:88 |
-| `retryServerNow` | frontend/js/status-server-down.js:101 |
-| `scheduleServerDownRetry` | frontend/js/status-server-down.js:75 |
-| `showServerDownBanner` | frontend/js/status-server-down.js:32 |
-
-### frontend/js/status-offline-notice.js (4)
-
-| Name | File:line |
-|---|---|
-| `aiOfflineDismissed` | frontend/js/status-offline-notice.js:18 |
-| `aiOfflineNoticeHidden` | frontend/js/status-offline-notice.js:14 |
-| `dismissAiOffline` | frontend/js/status-offline-notice.js:26 |
-| `renderAiOfflineNotice` | frontend/js/status-offline-notice.js:41 |
+| `aiOfflineDismissed` | frontend/js/status-banners.js:124 |
+| `aiOfflineNoticeHidden` | frontend/js/status-banners.js:120 |
+| `dismissAiOffline` | frontend/js/status-banners.js:132 |
+| `noteServerDown` | frontend/js/status-banners.js:53 |
+| `noteServerUp` | frontend/js/status-banners.js:62 |
+| `pollServerHealth` | frontend/js/status-banners.js:90 |
+| `renderAiOfflineNotice` | frontend/js/status-banners.js:147 |
+| `retryServerNow` | frontend/js/status-banners.js:103 |
+| `scheduleServerDownRetry` | frontend/js/status-banners.js:77 |
+| `showServerDownBanner` | frontend/js/status-banners.js:34 |
 
 ### frontend/js/status-bar.js (16)
 
@@ -1858,6 +1853,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `scheduleCitationPeek` | frontend/js/answer-cite.js:362 |
 | `showCitedPassage` | frontend/js/answer-cite.js:377 |
 
+### frontend/js/answer-foot.js (6)
+
+| Name | File:line |
+|---|---|
+| `answerFootChipLabel` | frontend/js/answer-foot.js:71 |
+| `answerFootGather` | frontend/js/answer-foot.js:78 |
+| `answerFootToggle` | frontend/js/answer-foot.js:170 |
+| `answerFootWatch` | frontend/js/answer-foot.js:184 |
+| `footGroup` | frontend/js/answer-foot.js:61 |
+| `footGroupLabel` | frontend/js/answer-foot.js:62 |
+
 ### frontend/js/answer-ground.js (16)
 
 | Name | File:line |
@@ -2328,43 +2334,44 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasTossDraw` | frontend/js/atlas-toss.js:93 |
 | `atlasTossState` | frontend/js/atlas-toss.js:38 |
 
-### frontend/js/atlas.js (33)
+### frontend/js/atlas.js (34)
 
 | Name | File:line |
 |---|---|
-| `atlasApply` | frontend/js/atlas.js:1089 |
-| `atlasAuraAt` | frontend/js/atlas.js:471 |
-| `atlasAvatar` | frontend/js/atlas.js:971 |
-| `atlasBuildDefs` | frontend/js/atlas.js:233 |
+| `atlasApply` | frontend/js/atlas.js:1094 |
+| `atlasAuraAt` | frontend/js/atlas.js:476 |
+| `atlasAvatar` | frontend/js/atlas.js:976 |
+| `atlasBodyMasks` | frontend/js/atlas.js:234 |
+| `atlasBuildDefs` | frontend/js/atlas.js:263 |
 | `atlasDefs` | frontend/js/atlas.js:174 |
-| `atlasDraw` | frontend/js/atlas.js:907 |
-| `atlasDrawFigure` | frontend/js/atlas.js:566 |
-| `atlasDressMarks` | frontend/js/atlas.js:975 |
-| `atlasDrift` | frontend/js/atlas.js:1344 |
-| `atlasFigure` | frontend/js/atlas.js:1020 |
-| `atlasHiddenSync` | frontend/js/atlas.js:1068 |
-| `atlasJoinBox` | frontend/js/atlas.js:558 |
-| `atlasLevelFor` | frontend/js/atlas.js:447 |
-| `atlasLids` | frontend/js/atlas.js:875 |
-| `atlasLowerIntoBreath` | frontend/js/atlas.js:548 |
-| `atlasMoveFx` | frontend/js/atlas.js:532 |
-| `atlasOn` | frontend/js/atlas.js:1288 |
-| `atlasOrbits` | frontend/js/atlas.js:741 |
-| `atlasPlay` | frontend/js/atlas.js:1265 |
-| `atlasRepaint` | frontend/js/atlas.js:1108 |
-| `atlasRestingMood` | frontend/js/atlas.js:1160 |
-| `atlasRings` | frontend/js/atlas.js:813 |
-| `atlasStreak` | frontend/js/atlas.js:1367 |
+| `atlasDraw` | frontend/js/atlas.js:912 |
+| `atlasDrawFigure` | frontend/js/atlas.js:571 |
+| `atlasDressMarks` | frontend/js/atlas.js:980 |
+| `atlasDrift` | frontend/js/atlas.js:1349 |
+| `atlasFigure` | frontend/js/atlas.js:1025 |
+| `atlasHiddenSync` | frontend/js/atlas.js:1073 |
+| `atlasJoinBox` | frontend/js/atlas.js:563 |
+| `atlasLevelFor` | frontend/js/atlas.js:452 |
+| `atlasLids` | frontend/js/atlas.js:880 |
+| `atlasLowerIntoBreath` | frontend/js/atlas.js:553 |
+| `atlasMoveFx` | frontend/js/atlas.js:537 |
+| `atlasOn` | frontend/js/atlas.js:1293 |
+| `atlasOrbits` | frontend/js/atlas.js:746 |
+| `atlasPlay` | frontend/js/atlas.js:1270 |
+| `atlasRepaint` | frontend/js/atlas.js:1113 |
+| `atlasRestingMood` | frontend/js/atlas.js:1165 |
+| `atlasRings` | frontend/js/atlas.js:818 |
+| `atlasStreak` | frontend/js/atlas.js:1372 |
 | `atlasTailJoinMasks` | frontend/js/atlas.js:218 |
 | `atlasTailMasks` | frontend/js/atlas.js:140 |
-| `atlasTailWake` | frontend/js/atlas.js:985 |
-| `atlasTuneStyle` | frontend/js/atlas.js:455 |
-| `atlasWake` | frontend/js/atlas.js:1400 |
-| `atlasWatchFigure` | frontend/js/atlas.js:1055 |
-| `atlasWhenShown` | frontend/js/atlas.js:1000 |
+| `atlasTailWake` | frontend/js/atlas.js:990 |
+| `atlasTuneStyle` | frontend/js/atlas.js:460 |
+| `atlasWake` | frontend/js/atlas.js:1405 |
+| `atlasWatchFigure` | frontend/js/atlas.js:1060 |
+| `atlasWhenShown` | frontend/js/atlas.js:1005 |
 | `atlasWispMasks` | frontend/js/atlas.js:192 |
-| `charactersArrived` | frontend/js/atlas.js:1496 |
-| `setAtlasMood` | frontend/js/atlas.js:1181 |
+| `charactersArrived` | frontend/js/atlas.js:1501 |
+| `setAtlasMood` | frontend/js/atlas.js:1186 |
 
 ### frontend/js/attach-to.js (4)
 

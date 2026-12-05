@@ -8,7 +8,7 @@ from pathlib import Path
 from tessellate.ai.grounding import composed_support
 from tessellate.api.chat_turn import _composed_support
 from tessellate.api.routes_conversations import TurnBody, _turn_messages
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS = (ROOT / "frontend/css/answer-foot-lazy.css").read_text(encoding="utf-8")
@@ -65,7 +65,7 @@ def test_live_and_reopened_turns_count_sources_the_same_way():
 
 
 def test_the_foot_buttons_are_quiet_text_buttons_not_suggestion_chips():
-    js = app_js_text()
+    js = app_js_text() + frontend_text("answer-foot.js")  # the foot row moved to answer-foot.js (function size seed)
     assert 'button.className = "ghost quiet answer-foot-chip"' in js
     assert "chip-interactive answer-foot-chip" not in js
     #: the hit-target overhang of `.chip-interactive::after` was what the caret fought

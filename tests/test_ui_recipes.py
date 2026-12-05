@@ -7771,19 +7771,19 @@ def test_what_an_answer_carries_is_one_foot_row() -> None:
     parts in `ANSWER_FOOT_PARTS`. A new fold under an answer joins that list
     (or NOT_FOOT_FOLDS, with why), never a row of its own."""
     js = ROOT / "frontend" / "js"
-    kit = frontend_text("answer-kit.js")
+    kit = (js / "answer-foot.js").read_text(encoding="utf-8")  # the foot moved out of answer-kit.js (function size seed)
     parts = kit[kit.index("const ANSWER_FOOT_PARTS = [") :]
     parts = parts[: parts.index("\n  ];\n")]
     finds = set(re.findall(r'find: "\.([\w-]+)', parts))
     finds |= {FOOT_HOLDERS[f] for f in finds if f in FOOT_HOLDERS}
     folds = set()
-    for name in ("answer-kit.js", "ask-compose.js", "chat-turn.js", "palette.js", "reply-kit.js"):
+    for name in ("answer-kit.js", "answer-foot.js", "ask-compose.js", "chat-turn.js", "palette.js", "reply-kit.js"):
         for classes in re.findall(r'className = "([^"]*-fold[^"]*)"', (js / name).read_text(encoding="utf-8")):
             folds |= {c for c in classes.split() if c.endswith("-fold")}
     loose = folds - finds - NOT_FOOT_FOLDS
     assert not loose, f"a fold under an answer that is not a foot part: {sorted(loose)}"
     makers = [p.name for p in JS if '"answer-foot-bar"' in p.read_text(encoding="utf-8")]
-    assert makers == ["answer-kit.js"], makers
+    assert makers == ["answer-foot.js"], makers
     assert kit.count('bar.className = "answer-foot-bar"') == 1
     design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
     assert "**An answer's foot**" in design and "`answerFootGather`" in design
