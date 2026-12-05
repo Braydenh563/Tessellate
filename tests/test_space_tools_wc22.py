@@ -92,9 +92,12 @@ def test_the_space_menu_exports_every_space():
     assert "Export ${name}" in menu
     #: Not only the deletable ones: the default space is a space too.
     assert menu.index("Export ${name}") < menu.index("if (deletable)")
-    lazy = (JS / "batch-space.js").read_text(encoding="utf-8")
-    body = lazy.split("async function exportSpace(", 1)[1].split("\n}\n", 1)[0]
-    assert '"/export/folder"' in body and '"X-Workspace-ID": id' in body
+    #: One way to export a space (L-world-class-923): the menu row runs the zip export Edit space uses.
+    assert 'privateSpaces("export", id)' in menu
+    private = (JS / "private-spaces.js").read_text(encoding="utf-8")
+    body = private.split("async function exportSpace(", 1)[1].split("\n  }\n", 1)[0]
+    assert "/export`" in body
+    assert "exportSpace" not in (JS / "batch-space.js").read_text(encoding="utf-8")
 
 
 def test_a_space_export_carries_only_that_space(client):
