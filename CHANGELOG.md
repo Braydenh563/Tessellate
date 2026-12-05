@@ -6,6 +6,14 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 - A Timeline feed row that arrives after the first paint fades in (L462, `windowRows.keyed(true)`): 0 of 61 rows fade on first paint, an unchanged refresh, a scale flip or a next page; 1 when a note is added.
+- Docs: removed 11 empty "Odysseus, fourth read" bullets from the UI plan and BACKLOG (L-ui-modernisation-9).
+- A new Library no longer shows an Activity count beside "Everything 0": the chip's count is hidden while nothing has been made (Activity 3 before, none after; it returns once a note exists) (L-ui-modernisation-6).
+- Closed as already met (L-ui-modernisation-5): the welcome footer is one row at 390 on all three slides (button tops equal). It still wraps at 360 and 320 on the last slide, now its own row (L-ui-modernisation-33).
+- Lock screen setup: the note under the password field is 25 words (was 54), 54px tall at 1440 and 390 (was 90 and 108), and the button reads "Set password" (was "Set password & start") (L-ui-modernisation-4).
+- Closed as already built (L-ui-modernisation-13): note card task checkboxes carry their state and words as a name (3 of 3 named) and the dashboard heatmap scroller has tabindex 0, role img and a label.
+- The spacing lint now reads px: a margin, padding or gap of more than 2px must be a `--space-*` step (calc, min and negative centring offsets are not gaps). It found and fixed four: the modal nav padding, the activity strip gap (3px to 4px), the whiteboard background picker margin and the monitor log item indent (L-ui-modernisation-12).
+- The literal 44px hit targets (lock Forgot link, phone entry buttons, thumb bar, graph popup thumb, diagram handles and versions row, code search close) now read `--target-min`, which is 44px under touch and below 820px: at 390 touch the token resolves to max(2.75rem, 44px) and the entry list's wide buttons measure 44px; four tests pin the token instead of the number (L-ui-modernisation-15).
+- Dashboard day digest links (`.digest-day-open`) take the 28px target floor: 28px tall, were 18px; the sentence row is unchanged at 30px (L-ui-modernisation-29).
 - A Library card that arrives after the first paint fades in (L462, `windowRows.keyed(true)`: ids only, cards are still rebuilt); never on first render, a search, a kind chip or a page change.
 - The saved chats list keys its rows by id (L462): a refresh re-creates 0 of 8 rows (was 8); a chat that arrives or goes after first paint fades, never on first render or a search.
 - Reminders key their rows by id (L462, `windowRows.keyed`): a refresh re-creates 0 of 120 rows (was 120); a row added after first paint fades in and one removed fades out on `--ui-fast` (opacity only, off under reduced motion), never on first render or a filter flip.
