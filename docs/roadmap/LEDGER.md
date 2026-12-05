@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 31 | 2 | 1 | 18 | 129 |
+| ui-modernisation | 96 | 30 | 2 | 1 | 18 | 128 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 35 | 5 | 1 | 26 | 136 |
+| all | 96 | 34 | 5 | 1 | 26 | 135 |
 
 ## graph
 
@@ -106,7 +106,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L392** `ui-modernisation` blocked-hardware, S: Measure broom accent contrast and run the automatic contrast pass in a browser; check Tags Atlas review with a real model. From OPEN.md:624; OPEN.md:3562. Evidence: contrast.js measurement and browser run not recorded; pytest only Contrast pass done (clean, light and dark). Stays: no llama-server binary or GGUF in this sandbox (llama-dev.sh check: both missing); needs a llama.cpp build and the 1.1 GB model, then pytest -m evals.
 - [ ] **L-ui-modernisation-27** `ui-modernisation` open, S: Notes at 1440: 22px gap between #browse and #notes-rail against the 8px gutter. From wc-lane-d-2026-12-05. Evidence: ux-auditor 2026-12-05: #notes-rail left 1129.6 vs #browse right 1107.6 at 1440 (#browse capped at 832px); the sidebar-to-browse gap is 8. Fix: #browse fills to the rail, or the cap moves to the card content.
 - [ ] **L-ui-modernisation-28** `ui-modernisation` open, S: Notes: the panel tops break alignment because #notes-subtabs sits above #browse only. From wc-lane-d-2026-12-05. Evidence: ux-auditor 2026-12-05: #browse top 97.6 vs #sidebar/#notes-rail 52 at 1440 (109.6 vs 64 at 1024); #notes-subtabs (52 to 88) sits above #browse only. Pre-existing.
-- [ ] **L-ui-modernisation-29** `ui-modernisation` open, S: Dashboard .digest-day-open buttons are 18px tall. From wc-lane-d-2026-12-05. Evidence: ux-auditor 2026-12-05: three buttons 168x18, 113x18, 101x18 at 1440, under the 24px WCAG 2.2 target minimum.
 - [ ] **L451** `ui-modernisation` open, M: Reduce the first-run queue (welcome, recovery key, updates) from 3 acts before dashboard. From OPEN.md:1805; OPEN.md:2600. Evidence: No change found to the first-run queue; row stands Stays (lane A, 2026-12-05): recommendation: fold welcome and recovery key into one first-run card, updates deferred to the dashboard; not started. Measured 2026-12-05 on a fresh data dir at 1440 (scratch sweep): after the password, welcome overlay at 7.0s, then on Skip the recovery-key dialog at once, then nothing: 2 acts, not 3 (the update question already waits out a fresh run, update-dialogs.js `firstRun.fresh`). Remaining work: fold the recovery offer into the welcome card; not started.
 - [ ] **L459** `ui-modernisation` open, M: Move 381 Library-only CSS rules out of the base bundle. From OPEN.md:675. Evidence: Optional follow-up not done; tie on specificity noted Stays (lane A, 2026-12-05): optional: moving 381 Library-only rules needs a specificity audit first; not started. Plan (lane A3, 2026-12-05, not built): 340 line-start .library-/#library- selectors counted in the base bundle (00:128, 07:87, 08:93, 06:11, 05:8, 10:6, 01:5, 03:2). Steps: (1) a script lists each rule with its file:line and every other rule that shares its element and property; (2) move in order into one library-lazy.css loaded by the Library tab's lazy map (app.js:1423 style), 08/10 rules last so later-wins order is kept; (3) per move, compare getComputedStyle of every .library-* node at 320/390/820/1440, light+dark, before and after (0 differences) and the gzip number; (4) tests/test_css_braces and test_style_scale green. Blocker: 08 and 10 rules override 00 rules by order, so they must move together.
 - [ ] **L461** `ui-modernisation` open, M: Draw the Atlas feminine right arm in front of the hair. From agent-remaining/libtl-0926.md. Evidence: Atlas: the feminine right arm (held out, sowing seeds) sits behind the Stays (lane A, 2026-12-05): art change in the Atlas avatar (arm layer order); needs a pixel check; not started. Measured 2026-12-05: hair layer is under the body layer in the DOM (atlas.js:608) so the arm is already in front; overlap seen is likely skin translucency; pixel diff inconclusive while animating.
