@@ -22,6 +22,7 @@
     statistics: () => replyStatsPanel(),
     timeline: (event) => replyTimelinePanel(event),
     calculator: (event) => replyCalcPanel(event),
+    open_items: (event) => replyOpenPanel(event),
   };
 
   function renderReplyPanel(holder, event) {
@@ -260,6 +261,38 @@
         chart: replyCompare(thisWeek.notes || 0, lastWeek.notes || 0, `Notes this week ${thisWeek.notes || 0}, last week ${lastWeek.notes || 0}`),
       },
     ];
+  }
+
+  //: "Open the document Test Document" (owner, 2026-12-05): one button per thing the name matched, each opened by the
+  //: Library's own path (`openLibraryItem`: a note flashes in the list, a document and a board open where they are worked).
+  const OPEN_KIND = { note: "Note", document: "Document", board: "Board", map: "Mind map" };
+  function replyOpenPanel(event) {
+    const items = event.items || [];
+    const { panel } = replyPanelShell("reply-open", items.length === 1 ? "Open it" : "Open one", "ph:arrow-square-out");
+    const rows = document.createElement("div");
+    rows.className = "reply-open-rows";
+    for (const item of items) {
+      const row = document.createElement("div");
+      row.className = "reply-open-row";
+      const kind = document.createElement("span");
+      kind.className = "muted reply-open-kind";
+      kind.textContent = OPEN_KIND[item.kind] || "Item";
+      const open = document.createElement("button");
+      open.type = "button";
+      open.className = items.length === 1 ? "small reply-open-button" : "ghost small reply-open-button";
+      open.dataset.openKind = item.kind;
+      open.dataset.openId = item.id;
+      open.title = `Open the ${(OPEN_KIND[item.kind] || "item").toLowerCase()}`;
+      setLabel(open, `ph:arrow-square-out Open ${item.title}`);
+      open.addEventListener("click", async () => {
+        await ensureModule("libraryList").catch(() => {});
+        openLibraryItem({ kind: item.kind, id: item.id });
+      });
+      row.append(kind, open);
+      rows.appendChild(row);
+    }
+    panel.appendChild(rows);
+    return panel;
   }
 
   function replyStatsPanel() {

@@ -144,7 +144,7 @@ def _act_events(req: _StreamRequest, prepared: dict) -> Iterator[dict]:
     if app_verb:
         yield {"type": "answer", "delta": act_registry.app_verb_line(app_verb)}
         return
-    if req.body.notes_only and (parsed or {}).get("intent") != "find":
+    if req.body.notes_only and (parsed or {}).get("intent") not in ("find", "open_object"):
         yield {"type": "answer", "delta": acts.ask_line(parsed)}
         return
     if parsed is None:
@@ -181,6 +181,9 @@ def _act_planned_events(req: _StreamRequest, parsed: dict) -> Iterator[dict]:
     yield {"type": "answer", "delta": planned["line"]}
     if card:
         yield {**card, "_say": say}
+    elif planned.get("open"):
+        #: A button per thing the name matched, drawn as a reply panel (reply-kit.js `replyOpenPanel`).
+        yield {"type": "panel", "panel": "open_items", "items": planned["open"]}
     elif planned.get("navigate"):
         yield {"type": "navigate", "surface": planned["navigate"], **({"minutes": planned.get("minutes"), "tab": planned["tab"]} if planned.get("tab") else {})}
 
@@ -194,6 +197,10 @@ def _forced_notes(req: _StreamRequest, follow: object) -> bool:
         return True
     if not req.body.notes_only:
         return False
+    from tessellate.ai import open_acts
+
+    if open_acts.read(req.question or ""):
+        return False  # "show me the test board" is the open act's, not a listing of notes
     if composer_lists.computed_kind(req.question) is not None or composer_digest_sentences.shows_the_lot(req.question):
         return True
     #: "summarise my gym notes": a look-up, and Ask is where look-ups are
