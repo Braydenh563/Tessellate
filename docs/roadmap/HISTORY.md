@@ -59735,6 +59735,25 @@ new plan; the first-run queue (Brief 37) and the Guide's topics carry it.
 | Guide first-time right on twenty first-week tasks | 12 of 20 before, 20 of 20 after four keywords (`capture` "first note", `import-apps` "from another app", `attachments` "picture to a note", `security` "note private"); `tests/test_learnability_12z.py` | 20 of 20 |
 | Shortcuts on the ? sheet | 32 of 32 registry entries | all |
 
+### Find anything rows 2, 4 and 6 (Brief 72b)
+
+| 2 | optimisation | Find anything 544 to 851 ms after the last keystroke: under 150 ms per keystroke at 96 notes, under 300 ms at 5,000 | the sweep's per-query ms | 25g budget |
+| 4 | fix | "last week", "in March" are windows through the one reading (decision 47) | every result dated inside the window | 10, 12 |
+| 6 | expansion | Utilities inline (the utilities block above) and the quick-add grammar's parsed act as the first row (CHAT_PLAN F2) | Brief 66's gate | 12, 2 |
+
+- **Row 2, built:** measured at 96 notes (data1, 1440, ten queries typed 40 ms a key): the route answered in 10 to 14 ms and the list redrew 145 to 157 ms after the last key, so the 180 ms wait before asking was the whole cost. The wait is 90 ms (`search.js` input handler). After: median 62 ms, max 75 at 1440 dark and 76 at 390 light; the first query after opening is about 170 ms cold. At 5,000 notes the route takes 13 to 31 ms (test client), so the 300 ms bar holds with room. Test: `tests/test_finder_latency_row2.py`.
+- **Row 4, verified built:** `search/query.understand` reads the window (`recognise.class_window`, `recognise_questions.question_range` and `question_day`, the one reading of decision 47) and `engine._narrow` filters on the index's `written` day. Measured on nine notes written from today back to March a year ago: 12 queries ("harbor last week", "in March", "what did I write in March", "harbor in the last two weeks" and eight more) each found notes, and every hit was dated inside its window, 12 of 12. On data1 (all written today) "this month" and "last year" returned only today's items, both inside. Test: `tests/test_find_windows_row4.py`.
+- **Row 6, built:** the utility answer is the palette's first row (Utilities row 1, below); the quick-add act already led (`quickAddPaletteRow`). Brief 66's sweep (`scratchpad/ui-sweeps/quickadd.js`): palette 8 of 8, chips max 71 ms, saved = chip 60 of 60. The same run scored the quick note sheet 1 of 10, logged as L-ui-modernisation-30.
+
+### Utilities row 1, the palette answers (Briefs 65 and 66)
+
+| 1 | expansion | Utilities inline in the palette and the chat from one module: "15% of 240", "5 km in miles", "days until 25 Dec", "3pm Tokyo in London"; the answer is the first row, Enter copies (CHAT_PLAN decisions 47, 54, 56) | a 40-phrase set at 1.0 in both; 0 to 40 | 12, 2 |
+
+- **Built:** the palette's first row is the worked answer (`paletteUtilityAnswer`, app-palette.js), read from `/utilities/work`, the chat's own `calculate` tool over `ai/utilities.answer` and `ai/arithmetic`, so the two cannot disagree. Enter copies it ("Copied the answer."). Only words with a number, a share, a root or a clock word reach the server; each phrase is asked once per opening.
+- **Measured before:** 34 of 40 through `utilities.answer`, 35 of 40 through the route (sqrt 144, 18% tip on 64, half of 90, date in 30 days and 25% off 80 found nothing); the chat said "notes about 100" for 100/7. The palette had no answer row: 0 of 40.
+- **Added:** "sqrt" and "√" roots, "% off" and "% tip on", half, thirds and quarters of a number, "date in 30 days", and an unspaced divide that cannot be a day (100/7; 3/11 stays a date).
+- **After:** 40 of 40 through the route, 40 of 40 in the no-model chat, 40 of 40 as the palette's first row at 1440 dark and 390 light (Playwright); Enter put "15% of 240 is 36" on the clipboard. Tests: `tests/test_utilities_inline_40.py` (83). Help: the command-palette Guide topic.
+
 ### Statistics rows 3, 4 and 6 (Brief 72b)
 
 | 3 | redesign | Its charts from the Ask chart recipe on D3 scales (VC3 above) | no tick label overlap at 390; one chart recipe in DESIGN.md | 11, 7 |

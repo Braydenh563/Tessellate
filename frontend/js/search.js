@@ -742,11 +742,13 @@ function wireFinder() {
       finderQuery = input.value;
       syncFinderStar();
       clearTimeout(finderState.timer);
-      //: Long enough that a typist does not fire a query per letter, short
-      //: enough that the list feels attached to the keyboard. The abort is the
+      //: Long enough that a typist does not fire a query per letter (keys land
+      //: about 150 ms apart), short enough for the list under 150 ms from the last
+      //: key: the route answers in 10 to 30 ms, so 180 here was the whole wait
+      //: (UI_MODERNISATION Find anything row 2). The abort is the
       //: `finderState.run` counter rather than an AbortController because the route
       //: is cheap and a cancelled fetch mid-index-read is not.
-      finderState.timer = setTimeout(finderSearch, 180);
+      finderState.timer = setTimeout(finderSearch, 90);
     });
     input.addEventListener("keydown", (event) => {
       if (event.key === "ArrowDown") { event.preventDefault(); finderMove(1); }

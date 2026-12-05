@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 112 | 4 | 1 | 16 | 212 |
+| ui-modernisation | 96 | 113 | 4 | 1 | 16 | 213 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 6 | 0 | 0 | 0 | 6 |
 | general | 0 | 4 | 3 | 0 | 8 | 7 |
-| all | 96 | 122 | 7 | 1 | 24 | 225 |
+| all | 96 | 123 | 7 | 1 | 24 | 226 |
 
 ## graph
 
@@ -148,6 +148,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-27** `ui-modernisation` open, S: Notes at 1440: 22px gap between #browse and #notes-rail against the 8px gutter. From wc-lane-d-2026-12-05. Evidence: ux-auditor 2026-12-05: #notes-rail left 1129.6 vs #browse right 1107.6 at 1440 (#browse capped at 832px); the sidebar-to-browse gap is 8. Fix: #browse fills to the rail, or the cap moves to the card content.
 - [ ] **L-ui-modernisation-28** `ui-modernisation` open, S: Notes: the panel tops break alignment because #notes-subtabs sits above #browse only. From wc-lane-d-2026-12-05. Evidence: ux-auditor 2026-12-05: #browse top 97.6 vs #sidebar/#notes-rail 52 at 1440 (109.6 vs 64 at 1024); #notes-subtabs (52 to 88) sits above #browse only. Pre-existing.
 - [ ] **L-ui-modernisation-29** `ui-modernisation` open, S: Dashboard .digest-day-open buttons are 18px tall. From wc-lane-d-2026-12-05. Evidence: ux-auditor 2026-12-05: three buttons 168x18, 113x18, 101x18 at 1440, under the 24px WCAG 2.2 target minimum.
+- [ ] **L-ui-modernisation-30** `ui-modernisation` open, S: Quick-add sweep: the quick note sheet scores 1 of 10 (no chips, empty save); find whether the sheet or the sweep moved and fix the one that is wrong. From wc-lane-d quickadd.js sweep 2026-12-05. Evidence: SCORE 51/60: note surface 1/10 (save payload {} and no chips on #quick-note-text); reminder 24/24, meeting 10/10, timeline 8/8, palette 8/8; latency max 71 ms
 
 ## timeline
 
