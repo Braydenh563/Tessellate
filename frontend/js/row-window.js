@@ -386,6 +386,8 @@
     let painted = false;
     let scope = null;
     let live = false;
+    //: Enter-only: ids that arrived in the last paint, for a list that builds its rows later (windowed shells).
+    let fresh = new Set();
     return {
       begin(next, box) {
         live = painted && next === scope && box.offsetParent !== null;
@@ -402,7 +404,7 @@
         used.add(id);
         if (enterOnly) {
           const node = make();
-          if (live && !old) node.classList.add("row-enter");
+          if (live && (!old || fresh.has(id))) node.classList.add("row-enter");
           return node;
         }
         if (old && old.sig === sig) {
@@ -414,9 +416,11 @@
         seen.set(id, { node, sig, at: null });
         return node;
       },
-      end(box, ids) {
+      end(box, ids, quiet = false) {
         if (enterOnly) {
-          seen.clear();
+          //: `quiet` marks a later page as seen without calling it new (the timeline's next page).
+          if (!quiet) fresh = new Set(live ? ids.filter((id) => !seen.has(id)) : []);
+          if (!quiet) seen.clear();
           for (const id of ids) seen.set(id, {});
           painted = true;
           return;

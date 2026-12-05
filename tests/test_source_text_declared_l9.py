@@ -25,7 +25,9 @@ def test_a_new_source_text_test_declares_why():
 
 def test_the_seed_only_lists_files_that_still_read_source():
     seed = json.loads(stt.SEED.read_text(encoding="utf-8"))
-    gone = [n for n in seed if n not in set(stt.source_text_tests())]
+    #: Built once: inside the comprehension it rescanned every test file per seed entry.
+    found = set(stt.source_text_tests())
+    gone = [n for n in seed if n not in found]
     assert not gone, f"{gone} no longer read source text: remove them from tests/source_text_seed.json (python scripts/source_text_tests.py --seed)"
 
 
