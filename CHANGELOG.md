@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Closed as already built (L-ui-modernisation-13): note card task checkboxes carry their state and words as a name (3 of 3 named) and the dashboard heatmap scroller has tabindex 0, role img and a label.
 - The spacing lint now reads px: a margin, padding or gap of more than 2px must be a `--space-*` step (calc, min and negative centring offsets are not gaps). It found and fixed four: the modal nav padding, the activity strip gap (3px to 4px), the whiteboard background picker margin and the monitor log item indent (L-ui-modernisation-12).
 - The literal 44px hit targets (lock Forgot link, phone entry buttons, thumb bar, graph popup thumb, diagram handles and versions row, code search close) now read `--target-min`, which is 44px under touch and below 820px: at 390 touch the token resolves to max(2.75rem, 44px) and the entry list's wide buttons measure 44px; four tests pin the token instead of the number (L-ui-modernisation-15).
 - Dashboard day digest links (`.digest-day-open`) take the 28px target floor: 28px tall, were 18px; the sentence row is unchanged at 30px (L-ui-modernisation-29).
