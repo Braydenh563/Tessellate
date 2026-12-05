@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
 | ui-modernisation | 0 | 3 | 1 | 2 | 3 | 4 |
-| timeline | 0 | 0 | 0 | 0 | 0 | 0 |
+| timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 3 | 0 | 0 | 5 | 3 |
-| all | 0 | 10 | 1 | 2 | 8 | 11 |
+| all | 0 | 11 | 1 | 2 | 8 | 12 |
 
 ## graph
 
@@ -39,6 +39,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-305** `ui-modernisation` open, S: Capture format bar: right-hand More, line numbers and collapse buttons start invisible until the box is focused; bar position question. From owner 2026-12-05 screenshot. Evidence: Owner: on the capture a thought page, should the formatting bar be at the top? also the three buttons on the right for the line numbers collapsing and more button only appeared and became visible after I clicked in the textbox but they started invisible.
 
 ## timeline
+- [ ] **L-timeline-16** `timeline` open, M: Timeline still cannot scroll above today: with a set range and a timezone ahead of UTC the feed starts at last week. From owner 2026-12-05 screenshot (repeat of closed L-timeline-14). Evidence: Owner: 'I still cant scroll above today's date on the timeline'. L-timeline-14 was closed as not reproduced at day/week/month on fresh data. Owner's state: list view, week strip Mon 30 Nov to Sun 6 Dec with today Sun 6 (owner is in Australia, ahead of UTC: the server's UTC date was 5 Dec), range picker 'Nov to Dec 2026', 'Any year', Kinds: all, 55 items (42 notes, 3 maps, 8 documents, 2 reminders), 17 weeks. The feed's top row is 'Week of 23 Nov' (a reminder, Go to the Commonwealth Bank, 23 Nov), then 'Nothing written for 7 days'; no current week, no week ahead, nothing above. Reproduce with the owner's range, year and kind settings and a client timezone ahead of the server (Playwright timezoneId Australia/Sydney), not only fresh defaults.
 
 ## world-class
 
