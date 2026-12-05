@@ -97,7 +97,8 @@ def test_no_new_board_key_takes_an_app_shortcut() -> None:
     #: F2 acts only with the focus on a list row (`closest(ROW_MENU_HOSTS)`), the board's only with the keys on a
     #: board, so the two never meet; any other shared key is still a theft.
     assert shared <= {"F2"}, shared
-    assert "document.activeElement.closest(ROW_MENU_HOSTS)" in WIRING
+    # The app's F2 runs in shortcut-run.js now (split out of settings-wiring.js).
+    assert "document.activeElement.closest(ROW_MENU_HOSTS)" in (JS / "shortcut-run.js").read_text(encoding="utf-8")
     # Taken in the capture phase, ahead of the app's document listener, and only while a board has the keys.
     assert "wbBoardHasFocus()" in KEYS and "e.stopImmediatePropagation()" in KEYS
 

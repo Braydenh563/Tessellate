@@ -173,7 +173,8 @@ def test_code_document_tools_fold_into_the_kebab_by_the_docks_own_width():
 def test_dock_title_shrinks_with_its_ellipsis_on_a_phone():
     """Rule 13: the 08 base is `flex: 0 0 auto`, so the title spilled 31px out of a shrunk identity zone at 390 and 480."""
     phone = "\n".join(re.findall(r"@media \(max-width: 599\.98px\)\s*\{\n(.*?)\n\}\n", CLEAN, flags=re.S))
-    rules = re.findall(r"\.dock \.dock-identity > :is\(h1, h2, h3\)\s*\{([^}]*)\}", phone)
+    # Written per heading since a merge follow-up (a573d07e): `h1, h2, h3` listed, not `:is()`; the same rule.
+    rules = re.findall(r"\.dock \.dock-identity > (?::is\(h1, h2, h3\)|h1,\s*\.dock \.dock-identity > h2,\s*\.dock \.dock-identity > h3)\s*\{([^}]*)\}", phone)
     assert rules and "flex: 0 1 auto" in rules[-1]
     band = re.search(r"\.dock \.dock-identity > :is\(h1, h2, h3, \.dock-chip\)\s*\{([^}]*)\}", phone).group(1)
     assert "text-overflow: ellipsis" in band and "min-width: 0" in band

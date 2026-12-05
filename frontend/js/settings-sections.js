@@ -53,8 +53,9 @@
       renderToolSettings();
       //: `#pref-mcp-writes` sits in Tools and was filled only by
       //: `renderAutonomousSettings`, so Tools opened first showed it unchecked
-      //: over a preference that was on (L523, the Models case below over again).
-      apiJson("/preferences")
+      //: over a preference that was on (L523, the Models case below over again). Through `setPreference.read`,
+      //: which a press inside it cannot lose (L-general-73).
+      setPreference.read()
         .then((prefs) => {
           prefsCache = prefs;
           $("pref-mcp-writes").checked = Boolean(prefs.mcp_writes_enabled);

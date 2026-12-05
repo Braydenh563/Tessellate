@@ -618,35 +618,35 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `aiNameNow` | frontend/js/sheets-selects.js:1291 |
+| `aiNameNow` | frontend/js/sheets-selects.js:1292 |
 | `annotateSliders` | frontend/js/sheets-selects.js:464 |
-| `builtinPersonas` | frontend/js/sheets-selects.js:1390 |
-| `builtinThinkingWords` | frontend/js/sheets-selects.js:1340 |
-| `clampToolbarMenu` | frontend/js/sheets-selects.js:929 |
+| `builtinPersonas` | frontend/js/sheets-selects.js:1391 |
+| `builtinThinkingWords` | frontend/js/sheets-selects.js:1341 |
+| `clampToolbarMenu` | frontend/js/sheets-selects.js:930 |
 | `dateFieldFace` | frontend/js/sheets-selects.js:494 |
-| `editedMarker` | frontend/js/sheets-selects.js:1209 |
+| `editedMarker` | frontend/js/sheets-selects.js:1210 |
 | `enhanceAllSelects` | frontend/js/sheets-selects.js:475 |
 | `enhanceDateField` | frontend/js/sheets-selects.js:504 |
 | `enhanceSelect` | frontend/js/sheets-selects.js:126 |
-| `focusBackTo` | frontend/js/sheets-selects.js:1416 |
+| `focusBackTo` | frontend/js/sheets-selects.js:1417 |
 | `focusSelect` | frontend/js/sheets-selects.js:567 |
-| `formatTokens` | frontend/js/sheets-selects.js:1157 |
+| `formatTokens` | frontend/js/sheets-selects.js:1158 |
 | `kebabMenu` | frontend/js/sheets-selects.js:829 |
 | `labelledMenu` | frontend/js/sheets-selects.js:31 |
-| `lightboxReadingsFor` | frontend/js/sheets-selects.js:1128 |
+| `lightboxReadingsFor` | frontend/js/sheets-selects.js:1129 |
 | `listFilter` | frontend/js/sheets-selects.js:664 |
-| `loadChatSuggestions` | frontend/js/sheets-selects.js:1218 |
+| `loadChatSuggestions` | frontend/js/sheets-selects.js:1219 |
 | `makeMenuItem` | frontend/js/sheets-selects.js:11 |
 | `menuRowFits` | frontend/js/sheets-selects.js:731 |
-| `parseServerTime` | frontend/js/sheets-selects.js:1166 |
-| `personaDisplayName` | frontend/js/sheets-selects.js:1297 |
-| `relativeTime` | frontend/js/sheets-selects.js:1176 |
-| `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:1037 |
+| `parseServerTime` | frontend/js/sheets-selects.js:1167 |
+| `personaDisplayName` | frontend/js/sheets-selects.js:1298 |
+| `relativeTime` | frontend/js/sheets-selects.js:1177 |
+| `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:1038 |
 | `rowActions` | frontend/js/sheets-selects.js:639 |
 | `selectFaceText` | frontend/js/sheets-selects.js:115 |
-| `shortModelName` | frontend/js/sheets-selects.js:1083 |
-| `thinkingWordsFor` | frontend/js/sheets-selects.js:1356 |
-| `wantsThinkingWords` | frontend/js/sheets-selects.js:1377 |
+| `shortModelName` | frontend/js/sheets-selects.js:1084 |
+| `thinkingWordsFor` | frontend/js/sheets-selects.js:1357 |
+| `wantsThinkingWords` | frontend/js/sheets-selects.js:1378 |
 | `watchForSelects` | frontend/js/sheets-selects.js:579 |
 
 ### frontend/js/skills.js (49)
@@ -9128,11 +9128,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `ensureSettingsPaneTitle` | frontend/js/settings-sections.js:6 |
 | `fillSettingsSection` | frontend/js/settings-sections.js:41 |
-| `placeFoldHelp` | frontend/js/settings-sections.js:210 |
-| `renderJobOverview` | frontend/js/settings-sections.js:251 |
-| `settingsFoldState` | frontend/js/settings-sections.js:149 |
-| `wireFoldHelps` | frontend/js/settings-sections.js:223 |
-| `wireSettingsFolds` | frontend/js/settings-sections.js:158 |
+| `placeFoldHelp` | frontend/js/settings-sections.js:211 |
+| `renderJobOverview` | frontend/js/settings-sections.js:252 |
+| `settingsFoldState` | frontend/js/settings-sections.js:150 |
+| `wireFoldHelps` | frontend/js/settings-sections.js:224 |
+| `wireSettingsFolds` | frontend/js/settings-sections.js:159 |
 
 ### frontend/js/shared-intake.js (3)
 

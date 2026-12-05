@@ -10,11 +10,14 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 _JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def _body(name: str) -> str:
-    source = (_JS / "dashboard.js").read_text(encoding="utf-8") + (_JS / "notes-list.js").read_text(encoding="utf-8")
+    # notes-list.js with the pieces split out of it (notes-list-view.js holds `openDrafts`).
+    source = frontend_text("dashboard.js") + frontend_text("notes-list.js")
     found = re.search(rf"function {name}\(.*?\) \{{(.*?)\n\}}", source, re.S)
     assert found, f"{name} is gone"
     return found.group(1)
@@ -34,4 +37,5 @@ def test_the_row_opens_the_same_state_as_the_sidebar_filter():
 
 def test_continue_still_skips_drafts():
     # A draft is not "where you left off": it has no card in the list to flash.
-    assert "!entry.is_draft" in _body("dashContinueNote")
+    # One pass now, not a filter (L-world-class-354): a draft is skipped by `continue`.
+    assert "entry.is_draft) continue;" in _body("dashContinueNote")

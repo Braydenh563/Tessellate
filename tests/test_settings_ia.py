@@ -200,8 +200,8 @@ def test_tools_section_fills_the_mcp_writes_switch_on_open():
     opened straight onto Tools read the raw HTML default, off, over a saved on
     (the deepflows sweep: reload, open Tools, the switch read off while
     `/preferences` said true). Opening Tools reads the preference itself."""
-    text = (JS_DIR / "settings.js").read_text(encoding="utf-8")
+    text = (JS_DIR / "settings-sections.js").read_text(encoding="utf-8")  # moved out of settings.js in its split
     start = text.index('if (name === "tools")')
-    branch = text[start : text.index("\n  if (name ===", start + 10)]
+    branch = text[start : text.index("\n    if (name ===", start + 10)]
     #: Through `setPreference.read`, the read of /preferences that a press inside it cannot lose (L-general-73).
     assert "pref-mcp-writes" in branch and "setPreference.read()" in branch

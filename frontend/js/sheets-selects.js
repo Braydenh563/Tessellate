@@ -836,7 +836,8 @@ function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
   //: A menu is named (APG menu button); the opener already is, by the same words.
   if (ariaLabel) menu.setAttribute("aria-label", ariaLabel);
 
-  const opener = smallButton(vertical ? "ph:dots-three-vertical" : "ph:dots-three", ariaLabel, () => {
+  //: A stub (`kebabMenu(null, label)`) gets no press handler: its owner's delegated listener builds the real menu.
+  const opener = smallButton(vertical ? "ph:dots-three-vertical" : "ph:dots-three", ariaLabel, items && (() => {
     window.objKebabRows?.(menu);
     if (window.matchMedia(PHONE_ACTION_SHEET).matches) {
       openKebabSheet(menu, opener, ariaLabel);
@@ -848,7 +849,7 @@ function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
       //: `kebabMenu.beside` is in diagram-library.js, the only file whose menus pass an `anchor`.
       if (anchor) kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener);
     } else closeActionMenus();
-  });
+  }));
   //: **A kebab is one glyph, so it is square.** Reported: "all the chat header
   //: buttons [should] be square, there should be no rectangle single icon
   //: buttons as that is not consistent with the rest of the application."

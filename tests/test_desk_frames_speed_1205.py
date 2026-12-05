@@ -1,4 +1,6 @@
-"""Owner 2026-12-05: "drew 48 frames ... in 70.2 s" for the desktop companion's own frames.
+"""Source text: lifts desk-frames.js functions into node with stand-ins for the DOM, because pytest runs no browser.
+
+Owner 2026-12-05: "drew 48 frames ... in 70.2 s" for the desktop companion's own frames.
 
 Two costs in `frontend/js/desk-frames.js`, measured in Chromium on a name-mark figure (59 elements, 54 frames):
 every computed value of every element was baked inline, 968 KB of markup a frame to serialise and parse back as an
