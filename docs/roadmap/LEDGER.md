@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 3 | 0 | 0 | 0 | 3 |
+| chat | 0 | 3 | 1 | 0 | 0 | 4 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 9 | 1 | 5 | 19 | 106 |
+| ui-modernisation | 96 | 8 | 3 | 8 | 3 | 107 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 2 | 0 | 0 | 0 | 2 |
-| general | 0 | 1 | 1 | 0 | 8 | 2 |
-| all | 96 | 15 | 2 | 5 | 27 | 113 |
+| world-class | 0 | 3 | 1 | 0 | 0 | 4 |
+| general | 0 | 4 | 1 | 0 | 4 | 5 |
+| all | 96 | 18 | 6 | 8 | 7 | 120 |
 
 ## graph
 
