@@ -6032,7 +6032,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openChatModelPanel` | frontend/js/gesture-kit.js:55 |
 | `openKebabSheet` | frontend/js/gesture-kit.js:469 |
 | `showAskAsOf` | frontend/js/gesture-kit.js:369 |
-| `toggleDictation` | frontend/js/gesture-kit.js:390 |
+| `toggleDictation` | frontend/js/gesture-kit.js:388 |
 
 ### frontend/js/goals-view.js (12)
 
