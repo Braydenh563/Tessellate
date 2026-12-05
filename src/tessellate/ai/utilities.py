@@ -136,7 +136,10 @@ _TODAY = lazy_compile(
 )
 _YEAR = lazy_compile(r"^what (?:year|month) is it(?: now)?$", re.I)
 #: "15% of 240" (CHAT_PLAN section 7 row 1: it quoted a note instead of 36).
-_PERCENT = lazy_compile(r"^(?:what(?:'s| is)\s+|whats\s+|how much is\s+|work out\s+|calculate\s+)?(-?\d+(?:\.\d+)?)\s*(?:%|percent|per cent)\s+of\s+(-?\d[\d,]*(?:\.\d+)?)$", re.I)
+_PERCENT = lazy_compile(r"^(?:what(?:'s| is)\s+|whats\s+|how much is\s+|work out\s+|calculate\s+)?(?:an?\s+)?(-?\d+(?:\.\d+)?)\s*(?:%|percent|per cent)\s+(of|off|tip on|tip for|tip of)\s+(-?\d[\d,]*(?:\.\d+)?)$", re.I)
+#: "half of 90", "a third of 240", "three quarters of 60": a share said in words.
+_SHARE = lazy_compile(r"^(?:what(?:'s| is)\s+|whats\s+|how much is\s+)?(half|a third|a quarter|two thirds|three quarters) of (-?\d[\d,]*(?:\.\d+)?)$", re.I)
+_SHARES = {"half": (1, 2), "a third": (1, 3), "a quarter": (1, 4), "two thirds": (2, 3), "three quarters": (3, 4)}
 #: "how many days between 1 March and 2 April" (INBOX 1550): two days the
 #: device can count between, so never the web or the notes.
 _BETWEEN = lazy_compile(r"^(?:how many\s+)?(days|weeks)\s+(?:are there\s+)?(?:between|from)\s+(\S.*?)\s+(?:and|to|until|till)\s+(\S.*)$", re.I)
@@ -469,6 +472,8 @@ _LIST_OF = lazy_compile(
 )
 _LIST_WORDS = {"average": "mean", "biggest": "largest", "max": "largest", "maximum": "largest", "smallest": "smallest", "min": "smallest", "minimum": "smallest", "total": "sum"}
 _ROOT = lazy_compile(r"^(?:what(?:'?s| is) )?(?:the )?(square|cube) root of (-?\d+(?:\.\d+)?)$", re.I)
+#: "sqrt 144", "√2", "cbrt 27": the calculator's own spelling of a root (Utilities row 1, the 40-phrase set).
+_ROOT_SIGN = lazy_compile(r"^(sqrt|√|cbrt|∛)\s*\(?\s*(-?\d+(?:\.\d+)?)\s*\)?$", re.I)
 #: "what is 7!", "factorial of 5": `_clean` drops a closing "!", so this reads the question (L-chat-22).
 _FACTORIAL = lazy_compile(r"^(?:what(?:'?s| is) )?(?:(\d{1,3})!|(?:the )?factorial of (\d{1,3}))$", re.I)
 #: 17! is the last below `arithmetic.MAX_MAGNITUDE`.
@@ -594,7 +599,7 @@ def _calculation_kind(question: str, text: str) -> str | None:
         return "age"
     if _clock_swap(text):
         return "clock_swap"
-    if _PERCENT.match(text):
+    if _is_percent(text):
         return "percent"
     if _is_clock(text):
         return "clock"
@@ -605,9 +610,14 @@ def _calculation_kind(question: str, text: str) -> str | None:
     return None
 
 
+def _is_percent(text: str) -> bool:
+    """Whether the words are a share: "15% of 240", "25% off 80", "an 18% tip on 64" or "half of 90"."""
+    return bool(_PERCENT.match(text) or _SHARE.match(text))
+
+
 def _function_kind(question: str, text: str) -> str | None:
     """A root or a factorial: a function of one number."""
-    if _ROOT.match(text):
+    if _ROOT.match(text) or _ROOT_SIGN.match(text):
         return "root"
     return "factorial" if _factorial_of(question) is not None else None
 
@@ -941,7 +951,8 @@ def _answer_sum(ask: _Ask) -> list[tuple]:
 
 
 def _answer_root(ask: _Ask) -> list[tuple] | None:
-    which, raw = _ROOT.match(ask.text).groups()
+    sign = _ROOT_SIGN.match(ask.text)
+    which, raw = (("square" if sign.group(1).lower() in {"sqrt", "√"} else "cube"), sign.group(2)) if sign else _ROOT.match(ask.text).groups()
     number = float(raw)
     if which.lower() == "square" and number < 0:
         return None
@@ -970,8 +981,24 @@ def _answer_age(ask: _Ask) -> list[tuple] | None:
 
 
 def _answer_percent(ask: _Ask) -> list[tuple]:
-    share, whole = _PERCENT.match(ask.text).groups()
-    worked = arithmetic.evaluate(f"{share} / 100 * {whole.replace(',', '')}")
+    said = _SHARE.match(ask.text)
+    if said:
+        name, whole = said.group(1).lower(), said.group(2)
+        top, bottom = _SHARES[name]
+        worked = arithmetic.evaluate(f"{whole.replace(',', '')} * {top} / {bottom}")
+        return [("computed", f"{name[0].upper()}{name[1:]} of {whole} is {arithmetic.spoken(worked)}."),
+                ("computed", f"\nRead as {whole} times {top}, divided by {bottom}.")]
+    share, how, whole = _PERCENT.match(ask.text).groups()
+    plain = whole.replace(",", "")
+    worked = arithmetic.evaluate(f"{share} / 100 * {plain}")
+    if how.lower() == "off":
+        left = arithmetic.evaluate(f"{plain} - {share} / 100 * {plain}")
+        return [("computed", f"{share}% off {whole} is {arithmetic.spoken(left)}, a saving of {arithmetic.spoken(worked)}."),
+                ("computed", f"\nRead as {whole} less {share} hundredths of it.")]
+    if how.lower().startswith("tip"):
+        total = arithmetic.evaluate(f"{plain} + {share} / 100 * {plain}")
+        return [("computed", f"A {share}% tip on {whole} is {arithmetic.spoken(worked)}, {arithmetic.spoken(total)} in all."),
+                ("computed", f"\nRead as {share} hundredths of {whole}, added to it.")]
     return [("computed", f"{share}% of {whole} is {arithmetic.spoken(worked)}."),
             ("computed", f"\nRead as {share} hundredths of {whole}.")]
 

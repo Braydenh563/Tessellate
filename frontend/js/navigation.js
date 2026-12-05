@@ -1192,8 +1192,9 @@ async function openHistoryEntry(entry, { from = null } = {}) {
     return;
   }
   if (settingsModalOpen()) closeSettingsModal();
-  //: Settings closed onto the tab it was under: that page never left, so no switchTab (580ms at 4x).
-  if (from?.tab === "settings" && entry.tab === prefs.get("activeTab", null)) return;
+  //: Settings, the manual or Statistics closed onto the tab it was under: that page never left, so no switchTab (580ms at 4x; `renderDashboard` about 69 ms at 5,000 notes). `typeof`: router-overlays.js is lazy.
+  const overOverlay = from?.tab === "settings" || (typeof OVERLAY_TABS !== "undefined" && OVERLAY_TABS[from?.tab]);
+  if (overOverlay && entry.tab === prefs.get("activeTab", null)) return;
   //: Awaited: every branch below reaches straight into the tab's own file
   //: (`openWhiteboardBoard`, `openDocument`, `graphFocusModeId`), and two of
   //: those are lazily loaded now (A1). `graphFocusModeId` in particular is a

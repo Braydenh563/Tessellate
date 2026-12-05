@@ -18,6 +18,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Confirm and prompt dialogs opened from a native dialog (the recovery key) now appear above it instead of beneath.
 - Chat composer: the attach-image button keeps the control corner radius at phone width (was a full pill beside the square attach-note button).
 - Closed three ui-modernisation rows already built (L422 settings find lands on the control, L424 chosen chat mode keeps its focus ring, L452 worded small buttons keep their own names) and guarded the last with a test.
+- Back off the manual or Statistics no longer redraws the page under it.
+- Find anything shows results about 60 ms after the last key, down from about 150.
+- The command palette answers sums, conversions, dates and clocks in its first row ("15% of 240", "3pm Tokyo in London"); Enter copies the answer. Chat and the palette also read "sqrt 144", "25% off 80", "half of 90", "date in 30 days" and "100/7".
 - Statistics charts on a phone: the first month or feature name no longer runs into the axis's 0.
 - The Guide answers "how do I write my first note", "import my notes from another app", "attach a picture to a note" and "keep a note private" with the right topic first (twenty first-week tasks, 20 of 20).
 - Ask and Statistics charts write axis numbers with a thousands separator (1,500, not 1500).
