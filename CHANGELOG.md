@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Notes and Library: the Notes card view and the Library cards share one fill, hairline and corner (`--card`, `--glass-border`, `--radius-lg`) (L767).
 - Notes: the card menu's Atlas group holds every act the AI does; Similar notes, Add context and Continue thought moved into it from Connect and Add (L763).
 - Dashboard: a map taller than the widget's picture is cropped to a readable window around its root instead of drawn as a sliver (L778; `mapPreviewCrop`, window aspect 0.6).
 - Faster: the first board after an update opens in about 0.5 s instead of 1.4 s here; the server strips and compresses every script and stylesheet at start, behind the lock screen, instead of on the first fetch of each of the board code's 186 files (PR 333).

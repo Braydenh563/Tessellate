@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 107 | 4 | 0 | 16 | 207 |
+| ui-modernisation | 96 | 106 | 4 | 0 | 16 | 206 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 5 | 0 | 0 | 0 | 5 |
 | general | 0 | 4 | 3 | 0 | 8 | 7 |
-| all | 96 | 116 | 7 | 0 | 24 | 219 |
+| all | 96 | 115 | 7 | 0 | 24 | 218 |
 
 ## graph
 
@@ -120,7 +120,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L466** `ui-modernisation` partly, M: C4 Connect words on sideways phone (no 480 step) and door dialog repeat (design); Versions 'Named only' filter. From ledger-1112 O19.
 - [ ] **L469** `ui-modernisation` partly, L: Finish the uipolish-0924 surface-by-surface pass (item D). From OPEN.md:1914; OPEN.md:2314. Evidence: Icon-only floor done (iconfloor.js); the per-surface pass not recorded done
 - [ ] **L-ui-modernisation-1** `ui-modernisation` open, M: Adopt CSS cascade layers (@layer tokens, base, components, surfaces, overrides) so 08-consistency.css stops winning by specificity. From ANALYSIS.md:3680. Evidence: grep @layer frontend/css returns 0; UI_MODERNISATION_PLAN item 18 dissolves 08 into components but never names layers or the 'only shrinks' lint
-- [ ] **L767** `ui-modernisation` open, S: Decide whether Library and Notes card shadows, borders and radius should match. From OPEN.md:4243. Evidence: Measured 1111: differing border/tint/radius, design call whether to match. Owner decided 2026-11-12: Match them (Both use one card token for border, fill and corner radius). Build: library.js and note-cards.js card CSS onto one card token (border, tint, radius); measure both at 1440 light and dark.
 - [ ] **L770** `ui-modernisation` open, M: Tablet layouts: decide on Documents dock two rows at 1024, arc framing and Notes sub-tabs. From OPEN.md:1233; OPEN.md:3223. Evidence: No tablet-specific fix found; 07-whiteboard-misc.css:9656 only notes 1024 measurement for notes dock. Owner decided 2026-11-12: Fix the arc zoom only (The arc opens no smaller than a readable zoom, like the mind map; the two toolbars stay as they are). Build: graph arc layout: minimum readable zoom on first frame (reuse the mind map fit-floor); sweep at 1024x768.
 - [ ] **L773** `ui-modernisation` open, M: Rethink Notes dock wrapping (nine controls at 1440, two rows at 1280-1500 with rail open). From OPEN.md:3480; OPEN.md:3559. Evidence: Judgement for the dock grammar's owner; same dock as 3559. Owner decided 2026-11-12: Fewer worded buttons (Some buttons show icons only above 1400px or move into the menu, so the bar keeps one row). Build: Notes .dock: fold two worded controls to icon-only or the dock kebab; sweep docks.js at 1280, 1440, 1500 with rail open.
 - [ ] **L765** `ui-modernisation` open, M: Design pass to unify empty-state tone and illustration across views. From OPEN.md:4241. Evidence: Design pass across views, not a reproducible defect. Owner decided 2026-11-12: Align to the recipe. Build: inventory every .empty-state and ad hoc empty line, convert to the DESIGN.md Empty state recipe, add a lint in tests/test_ui_recipes.py.
