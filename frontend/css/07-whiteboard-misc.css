@@ -10621,6 +10621,15 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   #tab-bar button:not(.active) .tab-label {
     display: none;
   }
+  /* INBOX 1859: the selected Dashboard tab reads "Home" here too; the full word
+     is 62.6px and the active column is the one that shows a caption. */
+  #tab-btn-dashboard .tab-label {
+    font-size: 0;
+  }
+  #tab-btn-dashboard .tab-label::after {
+    content: attr(data-short);
+    font-size: var(--text-xs);
+  }
   /* `0 1 auto`, not `0 0 auto`: at 320 with the longest caption selected the
      strip is within a few pixels of the window, and a column that may not
      shrink is how a bar starts scrolling sideways. It shrinks last, because
