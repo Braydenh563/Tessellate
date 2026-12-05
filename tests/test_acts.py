@@ -125,8 +125,8 @@ _BY_NAME = frozenset({"delete_category", "merge_categories"})
 @pytest.mark.parametrize("act", WRITES, ids=[a.intent for a in WRITES])
 def test_every_write_act_has_an_inverse_that_restores_the_notebook(client, session, act, monkeypatch):
     _seed(session)
-    if act.intent == "delete_document":
-        session.add(Document(title="Harbor report", content="Findings for the harbor."))
+    if act.intent in ("delete_document", "doc_append", "doc_replace"):
+        session.add(Document(title="Harbor report", content="Findings for the harbor.\n\nBudget: 400 euros."))
         session.commit()
     if act.intent == "delete_skill":
         from tessellate.core import deps

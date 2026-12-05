@@ -1310,6 +1310,8 @@ TAIL_TOPICS.extend(
                 "reject atlas's change",
                 "suggested edit in the document",
                 "review atlas's edit",
+                "add text to a document from chat",
+                "replace words in a document from chat",
             ),
             "body": (
                 "When Atlas wants to change the document you have open, the change is "
@@ -1319,7 +1321,9 @@ TAIL_TOPICS.extend(
                 "all in the bar over the page. The editor waits while you decide. The "
                 "last decision saves the changes you accepted, as Allow on the card "
                 "does; rejecting every change declines it and nothing is saved. Undo "
-                "puts the text back."
+                "puts the text back. Without a model, Chat edits a document too: say "
+                "\"add <text> to the <Title> document\" or \"replace <old> with <new> in "
+                "the <Title> document\" and a card waits for Confirm."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

@@ -77,7 +77,7 @@ CONFIRM_INTENTS = frozenset({
     "board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "board_restore", "map_node", "map_link", "make_diagram", "make_document", "make_skill", "check_learned",
     "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder",
     "make_template", "template_section", "delete_template",
-    "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete",
+    "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "doc_append", "doc_replace",
 })
 
 
@@ -236,6 +236,10 @@ _ACTS = (
     Act("delete_template", "delete", "delete a template", "Names a saved template; it goes after you confirm, and Undo saves it again.",
         "delete the Lab report template", ("name",), "save_template"),
     Act("show_template", "open", "show a template", "Shows a saved template's text, to read before you change it.", "show the Lab report template", (), writes=False),
+    Act("doc_append", "add", "add a line to a document", "Names the text and the document; it goes at the end after you confirm, and Undo puts the old text back.",
+        "add Check the tide tables to the Harbor report document", ("text", "name"), "edit_document"),
+    Act("doc_replace", "change", "replace words in a document", "Names the old and the new words and the document; every match changes after you confirm, and Undo puts the old text back.",
+        "replace 400 euros with 450 euros in the Harbor report document", ("old", "new", "name"), "edit_document"),
     Act("make_goal", "create", "make a goal", "Say its name and, after with steps, its steps; it is made after you confirm, and Undo deletes it.",
         "make a goal called Learn Spanish with steps vocab and verbs", ("name",), "edit_goals"),
     Act("goal_step", "add", "add a step to a goal", "Names the step and the goal; it is added after you confirm, and Undo takes it off.",
@@ -272,7 +276,7 @@ TOOL_ACTS: dict[str, tuple[str, ...] | str] = {
     "delete_document": ("delete_document",), "delete_note": ("delete",), "delete_skill": ("delete_skill",),
     "delete_tag": ("delete_tag",), "edit_board_item": ("board_words",),
     "edit_chats": ("chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder"),
-    "edit_document": "L-chat-296", "edit_goals": ("make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete"), "edit_note": ("edit_text", "append", "rename", "to_reminders"),
+    "edit_document": ("doc_append", "doc_replace"), "edit_goals": ("make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete"), "edit_note": ("edit_text", "append", "rename", "to_reminders"),
     "generate_diagram": ("make_diagram",), "link_map_nodes": ("map_link",), "link_notes": ("link",),
     "map_from_note": ("make_map",), "merge_categories": ("merge_categories",), "move_board_item": ("board_move",),
     "move_notes": ("move",), "pin_note": ("pin", "unpin"), "place_library_item": ("board_library",),
@@ -549,7 +553,7 @@ ACT_HELP_TOPICS: dict[str, tuple[str, ...]] = {
     "rename_tag": ("tags-categories", "tag-manager"), "rename_category": ("tags-categories",), "create_category": ("tags-categories",), "delete_category": ("tags-categories",), "merge_categories": ("tags-categories",), "delete_tag": ("tags-categories", "tag-manager"), "edit_text": ("undo-bin",), "to_reminders": ("reminders",),
     "make_template": ("templates",), "template_section": ("templates",), "delete_template": ("templates",), "show_template": ("templates",),
     "make_goal": ("goals-lists",), "goal_step": ("goals-lists",), "goal_tick": ("goals-lists",), "goal_finish": ("goals-lists",), "goal_delete": ("goals-lists",),
-    "delete_document": ("documents",), "delete_skill": ("skills",), "board_card": ("whiteboard",), "make_map": ("mind-maps",), "board_shape": ("whiteboard",), "board_library": ("whiteboard",), "board_link": ("whiteboard",), "board_move": ("whiteboard",), "board_words": ("whiteboard",), "board_remove": ("whiteboard",), "board_restore": ("whiteboard",), "map_node": ("mind-maps",), "map_link": ("mind-maps",), "make_diagram": ("whiteboard",), "make_document": ("documents",), "make_skill": ("skills",), "check_learned": ("memory",), "set_theme": ("appearance",), "remember": ("memory",), "counter": ("capture",),
+    "delete_document": ("documents",), "doc_append": ("documents",), "doc_replace": ("documents",), "delete_skill": ("skills",), "board_card": ("whiteboard",), "make_map": ("mind-maps",), "board_shape": ("whiteboard",), "board_library": ("whiteboard",), "board_link": ("whiteboard",), "board_move": ("whiteboard",), "board_words": ("whiteboard",), "board_remove": ("whiteboard",), "board_restore": ("whiteboard",), "map_node": ("mind-maps",), "map_link": ("mind-maps",), "make_diagram": ("whiteboard",), "make_document": ("documents",), "make_skill": ("skills",), "check_learned": ("memory",), "set_theme": ("appearance",), "remember": ("memory",), "counter": ("capture",),
     #: Not pin: Favourites says what a pinned note is, not how to pin one, so
     #: the act's line leads "how do I pin a note" and Favourites follows.
     "find": ("ask-chat",), "similar": ("ask-chat",), "summarise": ("ask-chat",),

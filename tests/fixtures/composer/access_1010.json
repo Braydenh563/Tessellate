@@ -156,6 +156,8 @@
     "chat_folder": "move the chat about Paris to the folder Trips",
     "make_template": "make a template from Weekly review",
     "board_restore": "put the Launch shape back on the whiteboard",
+    "doc_append": "add Check the tide tables to the Harbor report document",
+    "doc_replace": "replace 400 euros with 450 euros in the Harbor report document",
     "make_goal": "make a goal called Learn Spanish with steps vocab and verbs",
     "goal_step": "add grammar to the Learn Spanish goal",
     "goal_tick": "tick vocab on the Learn Spanish goal",
