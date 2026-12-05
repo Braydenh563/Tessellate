@@ -23,7 +23,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from tests._js_scope import GRAPH_CANVAS_FILES, unwrapped
+from tests._js_scope import FOLDED, GRAPH_CANVAS_FILES, js_text, unwrapped
 
 FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
 #: The scripts live in `frontend/js/` (2026-10-03); `sw.js` alone stays at the
@@ -186,12 +186,12 @@ def with_pieces(name: str) -> str:
 
     def piece_text(piece: str) -> str:
         if piece not in MOVED_OUT:
-            return _flat(unwrapped((JS_DIR / piece).read_text(encoding="utf-8")))
+            return _flat(unwrapped(js_text(JS_DIR / piece)))
         inner = [q for q in MOVED_OUT[piece] if q not in listed]
-        return "\n".join([_flat(unwrapped((JS_DIR / piece).read_text(encoding="utf-8")))] + [_flat(unwrapped((JS_DIR / q).read_text(encoding="utf-8"))) for q in inner])
+        return "\n".join([_flat(unwrapped(js_text(JS_DIR / piece)))] + [_flat(unwrapped(js_text(JS_DIR / q))) for q in inner])
 
     parts = [piece_text(piece) for piece in before]
-    parts.append(_flat(unwrapped((JS_DIR / name).read_text(encoding="utf-8"))))
+    parts.append(_flat(unwrapped(js_text(JS_DIR / name))))
     parts += [piece_text(piece) for piece in after]
     text = "\n".join(parts)
     return "const kit = { state: {} };\n" + text if "kit.state" in text else text
@@ -217,15 +217,15 @@ def frontend_text(name: str) -> str:
     if name in MOVED_OUT:
         return with_pieces(name)
     path = JS_DIR / name
-    if not path.exists():  # sw.js, the one script that stays at the root
+    if not path.exists() and name not in FOLDED:  # sw.js, the one script that stays at the root
         path = FRONTEND_DIR / name
-    return unwrapped(path.read_text(encoding="utf-8"))
+    return unwrapped(js_text(path))
 
 
 def script_file_text(name: str) -> str:
     """A script as written, wrapper and all: the scope tests ask whether the file is one closure,
     which `frontend_text` hides by unwrapping."""
-    return (JS_DIR / name).read_text(encoding="utf-8")
+    return js_text(JS_DIR / name)
 
 
 def app_js_family(path: Path) -> bool:
@@ -276,7 +276,7 @@ DOCUMENTS_PIECES = ("documents.js", "documents-threads.js", "documents-prose-che
 
 
 def documents_text() -> str:
-    return "\n".join(unwrapped((JS_DIR / name).read_text(encoding="utf-8")) for name in DOCUMENTS_PIECES)
+    return "\n".join(unwrapped(js_text(JS_DIR / name)) for name in DOCUMENTS_PIECES)
 
 
 def carved_body(source: str, *names: str) -> str:
@@ -299,4 +299,4 @@ def carved_body(source: str, *names: str) -> str:
 
 def raw_with_pieces(name: str) -> str:
     """`with_pieces` without the unwrapping, for a test that reads indentation (a statement at the closure's top level)."""
-    return "\n".join((JS_DIR / piece).read_text(encoding="utf-8") for piece in (name, *MOVED_OUT.get(name, ())))
+    return "\n".join(js_text(JS_DIR / piece) for piece in (name, *MOVED_OUT.get(name, ())))

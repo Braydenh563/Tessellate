@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 1 | 2 | 3 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 0 | 1 |
-| general | 0 | 2 | 1 | 0 | 5 | 3 |
-| all | 0 | 4 | 2 | 2 | 8 | 6 |
+| general | 0 | 1 | 1 | 0 | 5 | 2 |
+| all | 0 | 3 | 2 | 2 | 8 | 5 |
 
 ## graph
 
@@ -39,7 +39,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-926** `world-class` open, M: Three clicks to anything (trust rule 2): reach finds about 80 destinations at depth 4; check each for a shorter route or add one. From L-general-89 reach runs, 2026-12-05 (wc-lane-w). Evidence: scratchpad/ui-sweeps/reach.js, 51-note fixture, six runs (recipe in its header): depth-4 destinations, grouped by first two steps: 33 under 'Open the board Probe board > Library', 29 under 'More actions > Everything the app can do, searchable', 9 under 'First steps > Every help topic on one page', 4 'Library > Boards & maps', 3 'Chat > More actions for this conversation', 1 each from the Timeline, Reminders and Graph Guide buttons and the Local status chip. 'No palette command' 0 or 1 per run, so each is named; the crawl's route may just be long (it does not see shortcuts or right-click).
 
 ## general
-- [ ] **L-general-111** `general` open, M: Boards pack back to 186 files after the L624 carves (two ratchets meet: 800-line bar and request count). From hub wc-batch, lane f6a 2026-12-05. Evidence: tests/test_static_warm_333.py::test_boards_pack_request_count_only_goes_down: 200 files vs BOARDS_PACK_FILES 186; the 14 are d9db49da3's L624 siblings (whiteboard-map-chrome, -multi, -ribbons, -crosslink, -grammar, -drag, -propose, whiteboard-cull, -path-move, -ctxmenu-wire, -help-sheet, library-ocr-dock, library-media-select, documents-block-move, documents-format-bar; minus whiteboard-plantuml folded). Recommendation: fold the small new siblings into each other (wrapped, run-time-only names; check test_carve_load_order_333 and a board open in the app), never raise the ratchet
 
 ## Owner calls
 

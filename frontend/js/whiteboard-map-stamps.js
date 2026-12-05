@@ -418,3 +418,230 @@
     setBox: wbBoundarySetBox,
   });
 })();
+
+// Folded in whole from whiteboard-map-crosslink.js (L-general-111: the boards pack's request count); nothing below runs before this file loads.
+(() => {
+  // the recorded cross-link commands: turn one around, make it a branch, cut it.
+  // Split out of whiteboard-map-record.js (LEDGER L624, the 800-line bar); loads right after it, wrapped, each command
+  // bound once through `wbRecorded` (whiteboard-map.js); nothing here runs at load.
+  //: Turn a cross-link around. The row's two ends swap, which is the whole of
+  //: it: a cross-link is not stored on either topic, so nothing in the tree
+  //: moves and nothing has to be tidied. The anchors swap with them, or a line
+  //: turned around would leave from the edge its far end used to arrive at.
+  //: One Undo step on the board's history (INBOX 898): the rows and the map's
+  //: settings are compared before and after, whatever the act wrote.
+  const wbMapReverseCrossLink = wbRecorded("wbMapReverseCrossLink",
+  function wbMapReverseCrossLink(...args) {
+    return wbMapReverseCrossLinkNow(...args);
+  });
+
+  async function wbMapReverseCrossLinkNow(sketchId) {
+    const info = wbMapCrossLinkInfo(sketchId);
+    if (!info) return;
+    const data = {
+      ...info.data,
+      sourceId: info.data.targetId,
+      targetId: info.data.sourceId,
+      sourceKind: info.data.targetKind,
+      targetKind: info.data.sourceKind,
+      sourceAnchor: info.data.targetAnchor,
+      targetAnchor: info.data.sourceAnchor,
+    };
+    const sketch = info.sketch;
+    try {
+      //: The whole row, not the one field: `PUT /sketches/{id}` takes a
+      //: `WhiteboardSketchBase`, so a body of `{data}` alone is a 422 rather
+      //: than a partial update.
+      const saved = await apiJson(`/whiteboard/sketches/${sketchId}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          data: JSON.stringify(data), board_id: sketch.board_id,
+          x: sketch.x, y: sketch.y, z: sketch.z, group_id: sketch.group_id ?? null,
+        }),
+      });
+      Object.assign(info.sketch, saved);
+    } catch (err) {
+      toast(err.message || voiceLine("failed", "turn that cross-link around"), true);
+      return;
+    }
+    renderWhiteboardNow();
+    toast(voiceLine("done", "Turned the cross-link around"));
+  }
+
+  //: **A cross-link promoted to a branch** (§13c). The one action that teaches
+  //: the difference between the map's two kinds of connection by undoing a
+  //: choice the gesture made for you: `wbMapJoinByLink` decides between the two
+  //: from whether the far end is already in the tree, which is invisible, so
+  //: this is the way back for the case it guessed wrong. The far end moves
+  //: under the near one, its own branch comes with it, and the cross-link row
+  //: goes: keeping it would draw a dashed line over the branch it just became.
+  //: One Undo step on the board's history (INBOX 898): the rows and the map's
+  //: settings are compared before and after, whatever the act wrote.
+  const wbMapCrossLinkToBranch = wbRecorded("wbMapCrossLinkToBranch",
+  function wbMapCrossLinkToBranch(...args) {
+    return wbMapCrossLinkToBranchNow(...args);
+  });
+
+  async function wbMapCrossLinkToBranchNow(sketchId) {
+    const info = wbMapCrossLinkInfo(sketchId);
+    if (!info) return;
+    const { source, target, index } = info;
+    const descendants = new Set(wbMapSubtree(index, target.id).map((o) => o.id));
+    if (descendants.has(source.id)) {
+      toast(`"${wbMapLabel(source)}" is already under "${wbMapLabel(target)}": turn the cross-link around first.`, "info");
+      return;
+    }
+    if (!(await wbMapTransplant(target, source.id, false, { via: "link" }))) return;
+    try {
+      await apiJson(`/whiteboard/sketches/${sketchId}`, { method: "DELETE" });
+      wbState.sketches = (wbState.sketches || []).filter((x) => x.id !== sketchId);
+    } catch (err) {
+      toast(err.message || "The branch was made, but the cross-link is still there.", true);
+    }
+    await wbRefreshMapState();
+    renderWhiteboardNow();
+  }
+
+  //: Cut a cross-link: the row goes and neither topic is touched, which is the
+  //: difference between this and cutting a branch (that one re-parents).
+  //: One Undo step on the board's history (INBOX 898): the rows and the map's
+  //: settings are compared before and after, whatever the act wrote.
+  const wbMapCutCrossLink = wbRecorded("wbMapCutCrossLink",
+  function wbMapCutCrossLink(...args) {
+    return wbMapCutCrossLinkNow(...args);
+  });
+
+  async function wbMapCutCrossLinkNow(sketchId) {
+    const info = wbMapCrossLinkInfo(sketchId);
+    if (!info) return;
+    try {
+      await apiJson(`/whiteboard/sketches/${sketchId}`, { method: "DELETE" });
+    } catch (err) {
+      toast(err.message || voiceLine("failed", "cut that cross-link"), true);
+      return;
+    }
+    wbState.sketches = (wbState.sketches || []).filter((x) => x.id !== sketchId);
+    await wbRefreshMapState();
+    renderWhiteboardNow();
+    toast(voiceLine("done", "Cut the cross-link. Both topics kept their branches"));
+  }
+  Object.assign(window, { wbMapReverseCrossLink, wbMapCrossLinkToBranch, wbMapCutCrossLink });
+})();
+
+// Folded in whole from whiteboard-map-grammar.js (L-general-111: the boards pack's request count); nothing below runs before this file loads.
+(() => {
+  // grammar on a map topic's label (VC12), joined to `wbMapLazy`.
+  // Split out of whiteboard-map-more.js (LEDGER L624, the 800-line bar); loads right after it.
+  // --- Grammar on labels (VC12) --------------------------------------------
+  //
+  //: The documents' Harper worker (`docGrammarAsk`, documents-prose.js) takes
+  //: any string, so a topic's label is asked once per distinct text and the
+  //: answer is kept by text (a bounded map). Only agreement lints are kept: a
+  //: label is a fragment, and Harper's capital-letter and sentence rules would
+  //: flag nearly every one. The ask is made after a quiet pause and never
+  //: while a pointer is down, so a drag, which repaints every frame, costs no
+  //: lint call; the paint itself only reads the kept answers. A flagged label
+  //: wears a double line and the topic menu offers each suggestion, applied
+  //: through `wbMapSetNodeStyle` as one Undo step.
+  const WB_GRAMMAR_QUIET_MS = 900;
+  const WB_GRAMMAR_KEPT = 400;
+  const WB_GRAMMAR_PER_PASS = 24;
+  const wbGrammar = { found: new Map(), queue: new Set(), timer: 0, down: false, asks: 0 };
+  document.addEventListener("pointerdown", () => { wbGrammar.down = true; }, true);
+  document.addEventListener("pointerup", () => { wbGrammar.down = false; }, true);
+  document.addEventListener("pointercancel", () => { wbGrammar.down = false; }, true);
+
+  function wbGrammarAvailable() {
+    //: documents-prose.js is in the `library` files this bundle starts with, so no guard.
+    return docGrammarEnabled();
+  }
+
+  async function wbGrammarRun() {
+    wbGrammar.timer = 0;
+    if (wbGrammar.down) return wbGrammarSoon();
+    if (!wbGrammarAvailable()) return wbGrammar.queue.clear();
+    const texts = [...wbGrammar.queue].slice(0, WB_GRAMMAR_PER_PASS);
+    for (const text of texts) wbGrammar.queue.delete(text);
+    if (wbGrammar.found.size > WB_GRAMMAR_KEPT) wbGrammar.found.clear();
+    for (const text of texts) {
+      wbGrammar.asks += 1;
+      //: Harper's answer is kept at once and repainted; LanguageTool's replaces it when it joins.
+      const keep = (lints) => {
+        const hits = docGrammarFindings(lints, text).filter((f) => f.harperKind === "Agreement" && f.alternatives.length);
+        wbGrammar.found.set(text, hits[0] || null);
+      };
+      const lints = await docGrammarAsk(text, (first) => { keep(first); wbGrammarRepaint(new Set([text])); }).catch(() => null);
+      //: No answer (the worker is off or failed): leave the text unasked so the next check asks again.
+      if (lints === null) continue;
+      keep(lints);
+    }
+    wbGrammarRepaint(new Set(texts));
+    if (wbGrammar.queue.size) wbGrammarSoon();
+  }
+
+  function wbGrammarSoon() {
+    clearTimeout(wbGrammar.timer);
+    wbGrammar.timer = setTimeout(wbGrammarRun, WB_GRAMMAR_QUIET_MS);
+  }
+
+  //: Wear (or drop) the mark on one drawn label from the kept answer; a text
+  //: with no answer yet is queued, and nothing else is done here.
+  //:
+  //: **A label with no finding and no mark is not read** (L-mindmap-27). Each
+  //: Harper answer repaints every drawn topic, and the label's lookup and its
+  //: `isContentEditable` (a style read) cost the first pan frame of a
+  //: 500-topic map 40 to 46ms. `_wbGrammarMark` says this node's label wears
+  //: one; a node drawn afresh starts without it, and so does its label.
+  function wbGrammarPaint(node, datum) {
+    if (datum.kind !== "topic") return;
+    const text = String(datum.data?.content || "").trim();
+    const kept = text.length > 3 ? wbGrammar.found.get(text) : null;
+    const el = kept || node._wbGrammarMark ? node.querySelector(".wb-map-text") : null;
+    const hit = el && !el.isContentEditable ? wbGrammar.found.get(text) : null;
+    if (hit) {
+      el.dataset.grammar = hit.message;
+      node._wbGrammarMark = true;
+      return;
+    }
+    if (el?.dataset.grammar) delete el.dataset.grammar;
+    node._wbGrammarMark = false;
+    if (text.length > 3 && !wbGrammar.found.has(text) && wbGrammarAvailable()) {
+      wbGrammar.queue.add(text);
+      if (!wbGrammar.timer) wbGrammarSoon();
+    }
+  }
+
+  //: `texts`: the labels just answered, so one answer repaints the topics that
+  //: wear it, not all 500 (mapcpu: a 60ms zoom task at 4x). The objects are
+  //: indexed once a pass; a `find` per label was 250,000 compares at 500.
+  function wbGrammarRepaint(texts) {
+    const byId = new Map((wbState.objects || []).map((o) => [String(o.id), o]));
+    for (const el of wbInstances.queryAll(".wb-map-node")) {
+      const datum = byId.get(el.dataset.id);
+      if (!datum || (texts && !texts.has(String(datum.data?.content || "").trim()))) continue;
+      wbGrammarPaint(el, datum);
+    }
+  }
+
+  //: The menu rows for one topic: a suggestion each, "Use “has”" style.
+  function wbGrammarFixes(node) {
+    const text = String(node?.data?.content || "").trim();
+    const hit = node?.kind === "topic" ? wbGrammar.found.get(text) : null;
+    if (!hit) return [];
+    return hit.alternatives.slice(0, 3).map((option) => ({
+      label: option === "" ? `Remove “${hit.text}”` : `Use “${text.slice(0, hit.start) + option + text.slice(hit.end)}”`,
+      title: hit.message,
+      run: () => wbGrammarApply(node, hit, option),
+    }));
+  }
+
+  async function wbGrammarApply(node, hit, option) {
+    const live = (wbState.objects || []).find((o) => o.id === node.id) || node;
+    const text = String(live.data?.content || "").trim();
+    if (text.slice(hit.start, hit.end) !== hit.text) return toast("That label has changed since it was checked.", "info");
+    await wbMapSetNodeStyle(live, { content: text.slice(0, hit.start) + option + text.slice(hit.end) });
+    renderWhiteboardNow();
+    wbAnnounce("Label corrected.");
+  }
+  Object.assign(wbMapLazy, { paintGrammar: wbGrammarPaint, grammarFixes: wbGrammarFixes, grammarState: wbGrammar });
+})();

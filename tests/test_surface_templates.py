@@ -191,7 +191,9 @@ def _files(globs: tuple[str, ...]) -> list[Path]:
     #: `<boot>` stands for the scripts loaded at boot; names beside it are lazy files a Documents open runs
     #: (L-documents-83), which must not build the Notes or Library page at their load either.
     globs = tuple(g2 for g in globs for g2 in (_boot_scripts() if g == "<boot>" else (g,)))
-    return sorted({p for g in globs for p in JS.glob(g)})
+    found = {p for g in globs for p in JS.glob(g)}
+    #: A file folded whole into another (L-general-111) is read as its own file, as before the fold.
+    return sorted(found | {JS / name for name, host in _js_scope.FOLDED.items() if JS / host in found})
 
 
 def _src(name: str) -> str:
@@ -201,7 +203,7 @@ def _src(name: str) -> str:
 def _unwrapped(path: Path) -> str:
     """The file with its one outer `(() => {` ... `})();` wrapper taken off and its body dedented, so the
     statements that run at load, and the functions they call, are top-level again for the checks below."""
-    return _js_scope.unwrapped(path.read_text(encoding="utf-8"))
+    return _js_scope.unwrapped(_js_scope.js_text(path))
 
 
 @pytest.mark.parametrize("name", SURFACES)

@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9421, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12934, test files 3731, tests 27000, plan headings 700, app scripts 42, boot scripts 58, script files 618.
+Counts: frontend functions 9421, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12934, test files 3731, tests 27000, plan headings 700, app scripts 42, boot scripts 58, script files 604.
 
 ## Frontend functions (9421)
 
@@ -4209,15 +4209,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docCopyBlockRef` | frontend/js/documents-block-ids.js:204 |
 | `docRevealBlock` | frontend/js/documents-block-ids.js:208 |
 
-### frontend/js/documents-block-move.js (4)
-
-| Name | File:line |
-|---|---|
-| `docBlockMoveCommand` | frontend/js/documents-block-move.js:217 |
-| `docBlockMoveEdit` | frontend/js/documents-block-move.js:52 |
-| `docBlockMoveRun` | frontend/js/documents-block-move.js:200 |
-| `docMoveBlocks` | frontend/js/documents-block-move.js:7 |
-
 ### frontend/js/documents-blockref.js (4)
 
 | Name | File:line |
@@ -4248,7 +4239,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `unmount` | frontend/js/documents-board.js:363 |
 | `words` | frontend/js/documents-board.js:126 |
 
-### frontend/js/documents-callouts.js (18)
+### frontend/js/documents-callouts.js (20)
 
 | Name | File:line |
 |---|---|
@@ -4270,6 +4261,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docSetCalloutHead` | frontend/js/documents-callouts.js:101 |
 | `docTocJump` | frontend/js/documents-callouts.js:76 |
 | `docToggleCalloutFold` | frontend/js/documents-callouts.js:296 |
+| `mountEditorToolbarExtras` | frontend/js/documents-callouts.js:423 |
+| `wireMarkdownToolbar` | frontend/js/documents-callouts.js:514 |
 
 ### frontend/js/documents-check-ai.js (4)
 
@@ -4936,13 +4929,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `setDocWidth` | frontend/js/documents-focus.js:118 |
 | `toggleDocFocus` | frontend/js/documents-focus.js:448 |
 | `toggleDocWidth` | frontend/js/documents-focus.js:127 |
-
-### frontend/js/documents-format-bar.js (2)
-
-| Name | File:line |
-|---|---|
-| `mountEditorToolbarExtras` | frontend/js/documents-format-bar.js:46 |
-| `wireMarkdownToolbar` | frontend/js/documents-format-bar.js:137 |
 
 ### frontend/js/documents-graph.js (12)
 
@@ -5698,10 +5684,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `saveOwn` | frontend/js/documents-synced.js:111 |
 | `writeSource` | frontend/js/documents-synced.js:27 |
 
-### frontend/js/documents-tablemenu.js (5)
+### frontend/js/documents-tablemenu.js (9)
 
 | Name | File:line |
 |---|---|
+| `docBlockMoveCommand` | frontend/js/documents-tablemenu.js:749 |
+| `docBlockMoveEdit` | frontend/js/documents-tablemenu.js:584 |
+| `docBlockMoveRun` | frontend/js/documents-tablemenu.js:732 |
+| `docMoveBlocks` | frontend/js/documents-tablemenu.js:539 |
 | `docTableCommand` | frontend/js/documents-tablemenu.js:216 |
 | `docTableCommandRun` | frontend/js/documents-tablemenu.js:522 |
 | `docTableGripsPlugin` | frontend/js/documents-tablemenu.js:258 |
@@ -7125,27 +7115,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wireRow` | frontend/js/library-links.js:399 |
 | `withLook` | frontend/js/library-links.js:24 |
 
-### frontend/js/library-media-select.js (7)
-
-| Name | File:line |
-|---|---|
-| `bulkDeleteLibraryMedia` | frontend/js/library-media-select.js:49 |
-| `clearLibraryMediaSelection` | frontend/js/library-media-select.js:43 |
-| `libraryMediaBinItem` | frontend/js/library-media-select.js:18 |
-| `libraryMediaRepaint` | frontend/js/library-media-select.js:23 |
-| `mediaRowDeleteEndpoint` | frontend/js/library-media-select.js:11 |
-| `mediaRowKey` | frontend/js/library-media-select.js:4 |
-| `syncLibraryMediaSelectbar` | frontend/js/library-media-select.js:28 |
-
-### frontend/js/library-ocr-dock.js (4)
-
-| Name | File:line |
-|---|---|
-| `ocrDockApply` | frontend/js/library-ocr-dock.js:47 |
-| `ocrDockFits` | frontend/js/library-ocr-dock.js:23 |
-| `ocrFitDock` | frontend/js/library-ocr-dock.js:57 |
-| `ocrScheduleFitDock` | frontend/js/library-ocr-dock.js:108 |
-
 ### frontend/js/library-ocr-edit.js (14)
 
 | Name | File:line |
@@ -7252,20 +7221,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `ocrShowRegionResult` | frontend/js/library-ocr-regions.js:579 |
 | `ocrStoredPageReads` | frontend/js/library-ocr-regions.js:728 |
 
-### frontend/js/library-ocr-tools.js (15)
+### frontend/js/library-ocr-tools.js (19)
 
 | Name | File:line |
 |---|---|
 | `ocrAllText` | frontend/js/library-ocr-tools.js:256 |
 | `ocrAskRange` | frontend/js/library-ocr-tools.js:145 |
 | `ocrCloseEdit` | frontend/js/library-ocr-tools.js:250 |
+| `ocrDockApply` | frontend/js/library-ocr-tools.js:698 |
+| `ocrDockFits` | frontend/js/library-ocr-tools.js:674 |
 | `ocrEmptyLine` | frontend/js/library-ocr-tools.js:191 |
+| `ocrFitDock` | frontend/js/library-ocr-tools.js:708 |
 | `ocrOpenEdit` | frontend/js/library-ocr-tools.js:240 |
 | `ocrOpenReaderSettings` | frontend/js/library-ocr-tools.js:75 |
 | `ocrPaintEmpty` | frontend/js/library-ocr-tools.js:164 |
 | `ocrReadMenuItems` | frontend/js/library-ocr-tools.js:90 |
 | `ocrRoveKeys` | frontend/js/library-ocr-tools.js:211 |
 | `ocrRoveSync` | frontend/js/library-ocr-tools.js:202 |
+| `ocrScheduleFitDock` | frontend/js/library-ocr-tools.js:759 |
 | `ocrSetZoom` | frontend/js/library-ocr-tools.js:80 |
 | `ocrStageRead` | frontend/js/library-ocr-tools.js:140 |
 | `ocrSyncReadMenu` | frontend/js/library-ocr-tools.js:111 |
@@ -7312,12 +7285,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `pickMediaDialog` | frontend/js/library-pick.js:199 |
 | `pickerRememberedSource` | frontend/js/library-pick.js:19 |
 
-### frontend/js/library-readings.js (2)
+### frontend/js/library-readings.js (9)
 
 | Name | File:line |
 |---|---|
 | `buildFileReadingSummary` | frontend/js/library-readings.js:67 |
+| `bulkDeleteLibraryMedia` | frontend/js/library-readings.js:242 |
+| `clearLibraryMediaSelection` | frontend/js/library-readings.js:236 |
 | `libraryLightboxItems` | frontend/js/library-readings.js:11 |
+| `libraryMediaBinItem` | frontend/js/library-readings.js:211 |
+| `libraryMediaRepaint` | frontend/js/library-readings.js:216 |
+| `mediaRowDeleteEndpoint` | frontend/js/library-readings.js:204 |
+| `mediaRowKey` | frontend/js/library-readings.js:197 |
+| `syncLibraryMediaSelectbar` | frontend/js/library-readings.js:221 |
 
 ### frontend/js/library-render.js (9)
 
@@ -10281,13 +10261,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `puText` | frontend/js/whiteboard-convert.js:90 |
 | `puWords` | frontend/js/whiteboard-convert.js:85 |
 
-### frontend/js/whiteboard-ctxmenu-wire.js (2)
-
-| Name | File:line |
-|---|---|
-| `wbIsEditingTarget` | frontend/js/whiteboard-ctxmenu-wire.js:14 |
-| `wbWireContextMenu` | frontend/js/whiteboard-ctxmenu-wire.js:19 |
-
 ### frontend/js/whiteboard-ctxmenu.js (10)
 
 | Name | File:line |
@@ -10302,14 +10275,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbOpenContextMenuFor` | frontend/js/whiteboard-ctxmenu.js:721 |
 | `wbOpenMapNodeMenu` | frontend/js/whiteboard-ctxmenu.js:583 |
 | `wbSetMenuSpot` | frontend/js/whiteboard-ctxmenu.js:692 |
-
-### frontend/js/whiteboard-cull.js (3)
-
-| Name | File:line |
-|---|---|
-| `wbCullNow` | frontend/js/whiteboard-cull.js:61 |
-| `wbScheduleCull` | frontend/js/whiteboard-cull.js:33 |
-| `wbZoomSettle` | frontend/js/whiteboard-cull.js:53 |
 
 ### frontend/js/whiteboard-drag.js (7)
 
@@ -10724,16 +10689,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbToolCaps` | frontend/js/whiteboard-handles.js:131 |
 | `wbWaypointAddSpots` | frontend/js/whiteboard-handles.js:549 |
 
-### frontend/js/whiteboard-help-sheet.js (5)
-
-| Name | File:line |
-|---|---|
-| `wbCloseHelpSheet` | frontend/js/whiteboard-help-sheet.js:182 |
-| `wbHelpRows` | frontend/js/whiteboard-help-sheet.js:100 |
-| `wbHelpSections` | frontend/js/whiteboard-help-sheet.js:112 |
-| `wbOpenHelpSheet` | frontend/js/whiteboard-help-sheet.js:167 |
-| `wbRenderHelpSheet` | frontend/js/whiteboard-help-sheet.js:118 |
-
 ### frontend/js/whiteboard-hints.js (3)
 
 | Name | File:line |
@@ -10899,13 +10854,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbThumbFlush` | frontend/js/whiteboard-interchange.js:1049 |
 | `wbThumbMark` | frontend/js/whiteboard-interchange.js:1043 |
 
-### frontend/js/whiteboard-items-drag.js (3)
+### frontend/js/whiteboard-items-drag.js (5)
 
 | Name | File:line |
 |---|---|
 | `objDragEnd` | frontend/js/whiteboard-items-drag.js:129 |
 | `objDragMove` | frontend/js/whiteboard-items-drag.js:36 |
 | `objDragStart` | frontend/js/whiteboard-items-drag.js:9 |
+| `wbPathBBox` | frontend/js/whiteboard-items-drag.js:413 |
+| `wbTransformPathD` | frontend/js/whiteboard-items-drag.js:265 |
 
 ### frontend/js/whiteboard-items.js (35)
 
@@ -10947,7 +10904,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbStickyRemind` | frontend/js/whiteboard-items.js:596 |
 | `wbTakeMoveRun` | frontend/js/whiteboard-items.js:529 |
 
-### frontend/js/whiteboard-keys.js (12)
+### frontend/js/whiteboard-keys.js (17)
 
 | Name | File:line |
 |---|---|
@@ -10963,6 +10920,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `record` | frontend/js/whiteboard-keys.js:83 |
 | `repeat` | frontend/js/whiteboard-keys.js:99 |
 | `viewAt` | frontend/js/whiteboard-keys.js:11 |
+| `wbCloseHelpSheet` | frontend/js/whiteboard-keys.js:389 |
+| `wbHelpRows` | frontend/js/whiteboard-keys.js:307 |
+| `wbHelpSections` | frontend/js/whiteboard-keys.js:319 |
+| `wbOpenHelpSheet` | frontend/js/whiteboard-keys.js:374 |
+| `wbRenderHelpSheet` | frontend/js/whiteboard-keys.js:325 |
 
 ### frontend/js/whiteboard-label-rich.js (12)
 
@@ -11213,24 +11175,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbSketchHiddenOnBoard` | frontend/js/whiteboard-locks.js:112 |
 | `wbUnlockAll` | frontend/js/whiteboard-locks.js:100 |
 
-### frontend/js/whiteboard-map-chrome.js (2)
-
-| Name | File:line |
-|---|---|
-| `wbSyncMapChrome` | frontend/js/whiteboard-map-chrome.js:69 |
-| `wbSyncMapEdgeHandles` | frontend/js/whiteboard-map-chrome.js:20 |
-
-### frontend/js/whiteboard-map-crosslink.js (6)
-
-| Name | File:line |
-|---|---|
-| `wbMapCrossLinkToBranch` | frontend/js/whiteboard-map-crosslink.js:59 |
-| `wbMapCrossLinkToBranchNow` | frontend/js/whiteboard-map-crosslink.js:63 |
-| `wbMapCutCrossLink` | frontend/js/whiteboard-map-crosslink.js:88 |
-| `wbMapCutCrossLinkNow` | frontend/js/whiteboard-map-crosslink.js:92 |
-| `wbMapReverseCrossLink` | frontend/js/whiteboard-map-crosslink.js:12 |
-| `wbMapReverseCrossLinkNow` | frontend/js/whiteboard-map-crosslink.js:16 |
-
 ### frontend/js/whiteboard-map-dialogs.js (26)
 
 | Name | File:line |
@@ -11319,18 +11263,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapTreeMarkdown` | frontend/js/whiteboard-map-edit.js:48 |
 | `wbMapWriteDocument` | frontend/js/whiteboard-map-edit.js:124 |
 | `wbRectEscapes` | frontend/js/whiteboard-map-edit.js:429 |
-
-### frontend/js/whiteboard-map-grammar.js (7)
-
-| Name | File:line |
-|---|---|
-| `wbGrammarApply` | frontend/js/whiteboard-map-grammar.js:107 |
-| `wbGrammarAvailable` | frontend/js/whiteboard-map-grammar.js:23 |
-| `wbGrammarFixes` | frontend/js/whiteboard-map-grammar.js:96 |
-| `wbGrammarPaint` | frontend/js/whiteboard-map-grammar.js:64 |
-| `wbGrammarRepaint` | frontend/js/whiteboard-map-grammar.js:86 |
-| `wbGrammarRun` | frontend/js/whiteboard-map-grammar.js:28 |
-| `wbGrammarSoon` | frontend/js/whiteboard-map-grammar.js:51 |
 
 ### frontend/js/whiteboard-map-link.js (21)
 
@@ -11443,16 +11375,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbTemplatePick` | frontend/js/whiteboard-map-more.js:579 |
 | `wbTopicImageFromLink` | frontend/js/whiteboard-map-more.js:604 |
 
-### frontend/js/whiteboard-map-multi.js (5)
-
-| Name | File:line |
-|---|---|
-| `wbMapMultiState` | frontend/js/whiteboard-map-multi.js:64 |
-| `wbMapMultiTopics` | frontend/js/whiteboard-map-multi.js:26 |
-| `wbMapStyleMany` | frontend/js/whiteboard-map-multi.js:43 |
-| `wbSyncMapMulti` | frontend/js/whiteboard-map-multi.js:114 |
-| `wbWireMapMulti` | frontend/js/whiteboard-map-multi.js:135 |
-
 ### frontend/js/whiteboard-map-node.js (13)
 
 | Name | File:line |
@@ -11471,23 +11393,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbReadableInk` | frontend/js/whiteboard-map-node.js:333 |
 | `wbRelativeLuminance` | frontend/js/whiteboard-map-node.js:292 |
 
-### frontend/js/whiteboard-map-notes.js (6)
+### frontend/js/whiteboard-map-notes.js (13)
 
 | Name | File:line |
 |---|---|
 | `wbMapCloseNote` | frontend/js/whiteboard-map-notes.js:45 |
+| `wbMapCubicAt` | frontend/js/whiteboard-map-notes.js:434 |
+| `wbMapEdgeHasArrow` | frontend/js/whiteboard-map-notes.js:427 |
+| `wbMapEdgeIsRibbon` | frontend/js/whiteboard-map-notes.js:555 |
+| `wbMapEdgeWeight` | frontend/js/whiteboard-map-notes.js:414 |
 | `wbMapOpenLink` | frontend/js/whiteboard-map-notes.js:256 |
+| `wbMapRibbonD` | frontend/js/whiteboard-map-notes.js:446 |
 | `wbMapSetTask` | frontend/js/whiteboard-map-notes.js:74 |
+| `wbMapSmoothThrough` | frontend/js/whiteboard-map-notes.js:532 |
 | `wbMapStartResizeDrag` | frontend/js/whiteboard-map-notes.js:296 |
+| `wbMapTenth` | frontend/js/whiteboard-map-notes.js:524 |
 | `wbMapToggleTaskDone` | frontend/js/whiteboard-map-notes.js:83 |
 | `wbPaintMapNodeStyle` | frontend/js/whiteboard-map-notes.js:98 |
-
-### frontend/js/whiteboard-map-propose.js (2)
-
-| Name | File:line |
-|---|---|
-| `wbGenerateMapFromNotes` | frontend/js/whiteboard-map-propose.js:23 |
-| `wbReviewMapProposal` | frontend/js/whiteboard-map-propose.js:71 |
 
 ### frontend/js/whiteboard-map-radial.js (25)
 
@@ -11560,19 +11482,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapToggleCollapse` | frontend/js/whiteboard-map-record.js:717 |
 | `wbMapUseLookForLevel` | frontend/js/whiteboard-map-record.js:1033 |
 
-### frontend/js/whiteboard-map-ribbons.js (7)
-
-| Name | File:line |
-|---|---|
-| `wbMapCubicAt` | frontend/js/whiteboard-map-ribbons.js:65 |
-| `wbMapEdgeHasArrow` | frontend/js/whiteboard-map-ribbons.js:58 |
-| `wbMapEdgeIsRibbon` | frontend/js/whiteboard-map-ribbons.js:186 |
-| `wbMapEdgeWeight` | frontend/js/whiteboard-map-ribbons.js:45 |
-| `wbMapRibbonD` | frontend/js/whiteboard-map-ribbons.js:77 |
-| `wbMapSmoothThrough` | frontend/js/whiteboard-map-ribbons.js:163 |
-| `wbMapTenth` | frontend/js/whiteboard-map-ribbons.js:155 |
-
-### frontend/js/whiteboard-map-stamps.js (17)
+### frontend/js/whiteboard-map-stamps.js (30)
 
 | Name | File:line |
 |---|---|
@@ -11582,6 +11492,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbBoundaryDraw` | frontend/js/whiteboard-map-stamps.js:397 |
 | `wbBoundarySetBox` | frontend/js/whiteboard-map-stamps.js:371 |
 | `wbBoundaryTargets` | frontend/js/whiteboard-map-stamps.js:386 |
+| `wbGrammarApply` | frontend/js/whiteboard-map-stamps.js:638 |
+| `wbGrammarAvailable` | frontend/js/whiteboard-map-stamps.js:554 |
+| `wbGrammarFixes` | frontend/js/whiteboard-map-stamps.js:627 |
+| `wbGrammarPaint` | frontend/js/whiteboard-map-stamps.js:595 |
+| `wbGrammarRepaint` | frontend/js/whiteboard-map-stamps.js:617 |
+| `wbGrammarRun` | frontend/js/whiteboard-map-stamps.js:559 |
+| `wbGrammarSoon` | frontend/js/whiteboard-map-stamps.js:582 |
+| `wbMapCrossLinkToBranch` | frontend/js/whiteboard-map-stamps.js:481 |
+| `wbMapCrossLinkToBranchNow` | frontend/js/whiteboard-map-stamps.js:485 |
+| `wbMapCutCrossLink` | frontend/js/whiteboard-map-stamps.js:510 |
+| `wbMapCutCrossLinkNow` | frontend/js/whiteboard-map-stamps.js:514 |
+| `wbMapReverseCrossLink` | frontend/js/whiteboard-map-stamps.js:434 |
+| `wbMapReverseCrossLinkNow` | frontend/js/whiteboard-map-stamps.js:438 |
 | `wbStampClear` | frontend/js/whiteboard-map-stamps.js:91 |
 | `wbStampMenu` | frontend/js/whiteboard-map-stamps.js:83 |
 | `wbStampPaint` | frontend/js/whiteboard-map-stamps.js:40 |
@@ -11682,7 +11605,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbTidyNextLeft` | frontend/js/whiteboard-map-tidy.js:146 |
 | `wbTidyNextRight` | frontend/js/whiteboard-map-tidy.js:150 |
 
-### frontend/js/whiteboard-map-waypoints.js (15)
+### frontend/js/whiteboard-map-waypoints.js (22)
 
 | Name | File:line |
 |---|---|
@@ -11692,15 +11615,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapElbowD` | frontend/js/whiteboard-map-waypoints.js:384 |
 | `wbMapElbowHandle` | frontend/js/whiteboard-map-waypoints.js:406 |
 | `wbMapElbowPoints` | frontend/js/whiteboard-map-waypoints.js:355 |
+| `wbMapMultiState` | frontend/js/whiteboard-map-waypoints.js:657 |
+| `wbMapMultiTopics` | frontend/js/whiteboard-map-waypoints.js:619 |
 | `wbMapPlaceEdgeEnds` | frontend/js/whiteboard-map-waypoints.js:123 |
 | `wbMapStraightenEdge` | frontend/js/whiteboard-map-waypoints.js:97 |
+| `wbMapStyleMany` | frontend/js/whiteboard-map-waypoints.js:636 |
 | `wbOpenMapCrossLinkRadial` | frontend/js/whiteboard-map-waypoints.js:265 |
 | `wbOpenMapLinkOrMenu` | frontend/js/whiteboard-map-waypoints.js:238 |
 | `wbOpenMapLinkRadial` | frontend/js/whiteboard-map-waypoints.js:242 |
+| `wbSyncMapChrome` | frontend/js/whiteboard-map-waypoints.js:489 |
+| `wbSyncMapEdgeHandles` | frontend/js/whiteboard-map-waypoints.js:440 |
 | `wbSyncMapLinkRadial` | frontend/js/whiteboard-map-waypoints.js:288 |
+| `wbSyncMapMulti` | frontend/js/whiteboard-map-waypoints.js:707 |
 | `wbWireMapEdgeEnd` | frontend/js/whiteboard-map-waypoints.js:137 |
 | `wbWireMapEdgeGestures` | frontend/js/whiteboard-map-waypoints.js:212 |
 | `wbWireMapEdgeHandle` | frontend/js/whiteboard-map-waypoints.js:13 |
+| `wbWireMapMulti` | frontend/js/whiteboard-map-waypoints.js:728 |
 
 ### frontend/js/whiteboard-map.js (48)
 
@@ -11866,13 +11796,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbInitPanPart7` | frontend/js/whiteboard-pan.js:549 |
 | `wbInitPanPart8` | frontend/js/whiteboard-pan.js:687 |
 
-### frontend/js/whiteboard-path-move.js (2)
-
-| Name | File:line |
-|---|---|
-| `wbPathBBox` | frontend/js/whiteboard-path-move.js:180 |
-| `wbTransformPathD` | frontend/js/whiteboard-path-move.js:32 |
-
 ### frontend/js/whiteboard-pdf.js (11)
 
 | Name | File:line |
@@ -11889,7 +11812,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `placePdf` | frontend/js/whiteboard-pdf.js:76 |
 | `upload` | frontend/js/whiteboard-pdf.js:25 |
 
-### frontend/js/whiteboard-place.js (16)
+### frontend/js/whiteboard-place.js (18)
 
 | Name | File:line |
 |---|---|
@@ -11902,6 +11825,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbCutSelection` | frontend/js/whiteboard-place.js:433 |
 | `wbDuplicateSelection` | frontend/js/whiteboard-place.js:415 |
 | `wbFreeCanvasRect` | frontend/js/whiteboard-place.js:59 |
+| `wbIsEditingTarget` | frontend/js/whiteboard-place.js:466 |
 | `wbLayoutCloneGrips` | frontend/js/whiteboard-place.js:386 |
 | `wbNum` | frontend/js/whiteboard-place.js:95 |
 | `wbOnBoardCopy` | frontend/js/whiteboard-place.js:36 |
@@ -11909,6 +11833,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbRenderCloneGrips` | frontend/js/whiteboard-place.js:334 |
 | `wbViewCentre` | frontend/js/whiteboard-place.js:101 |
 | `wbVisibleCanvasRect` | frontend/js/whiteboard-place.js:81 |
+| `wbWireContextMenu` | frontend/js/whiteboard-place.js:471 |
 
 ### frontend/js/whiteboard-pointer-more.js (2)
 
@@ -11931,11 +11856,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbInitPointerPart7` | frontend/js/whiteboard-pointer.js:845 |
 | `wbInitPointerPart8` | frontend/js/whiteboard-pointer.js:932 |
 
-### frontend/js/whiteboard-present.js (14)
+### frontend/js/whiteboard-present.js (16)
 
 | Name | File:line |
 |---|---|
 | `wbFramesInOrder` | frontend/js/whiteboard-present.js:17 |
+| `wbGenerateMapFromNotes` | frontend/js/whiteboard-present.js:535 |
 | `wbLaserLeave` | frontend/js/whiteboard-present.js:402 |
 | `wbLaserTrail` | frontend/js/whiteboard-present.js:378 |
 | `wbPresentApplyFold` | frontend/js/whiteboard-present.js:113 |
@@ -11947,15 +11873,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbPresentLaserButton` | frontend/js/whiteboard-present.js:332 |
 | `wbPresentShow` | frontend/js/whiteboard-present.js:127 |
 | `wbPresentSteps` | frontend/js/whiteboard-present.js:38 |
+| `wbReviewMapProposal` | frontend/js/whiteboard-present.js:583 |
 | `wbStartPresenting` | frontend/js/whiteboard-present.js:55 |
 | `wbStopPresenting` | frontend/js/whiteboard-present.js:407 |
 
-### frontend/js/whiteboard-render.js (2)
+### frontend/js/whiteboard-render.js (5)
 
 | Name | File:line |
 |---|---|
 | `initWhiteboard` | frontend/js/whiteboard-render.js:8 |
 | `renderWhiteboardNow` | frontend/js/whiteboard-render.js:606 |
+| `wbCullNow` | frontend/js/whiteboard-render.js:693 |
+| `wbScheduleCull` | frontend/js/whiteboard-render.js:665 |
+| `wbZoomSettle` | frontend/js/whiteboard-render.js:685 |
 
 ### frontend/js/whiteboard-search.js (19)
 
@@ -37973,12 +37903,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:48 |
+| Needs hardware | docs/roadmap/LEDGER.md:47 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:44 |
+| Owner calls | docs/roadmap/LEDGER.md:43 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38158,7 +38088,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:67 |
+| Plan session briefs | docs/roadmap/LEDGER.md:66 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38220,25 +38150,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:83 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:167 |
+| chat | docs/roadmap/LEDGER.md:82 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:166 |
 | documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:107 |
+| documents | docs/roadmap/LEDGER.md:106 |
 | general | docs/roadmap/LEDGER.md:41 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:71 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:179 |
+| graph | docs/roadmap/LEDGER.md:70 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:178 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:31 |
-| mindmap | docs/roadmap/LEDGER.md:119 |
+| mindmap | docs/roadmap/LEDGER.md:118 |
 | timeline | docs/roadmap/LEDGER.md:36 |
-| timeline | docs/roadmap/LEDGER.md:143 |
+| timeline | docs/roadmap/LEDGER.md:142 |
 | ui-modernisation | docs/roadmap/LEDGER.md:33 |
-| ui-modernisation | docs/roadmap/LEDGER.md:131 |
+| ui-modernisation | docs/roadmap/LEDGER.md:130 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:95 |
+| whiteboard | docs/roadmap/LEDGER.md:94 |
 | world-class | docs/roadmap/LEDGER.md:38 |
-| world-class | docs/roadmap/LEDGER.md:155 |
+| world-class | docs/roadmap/LEDGER.md:154 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |
