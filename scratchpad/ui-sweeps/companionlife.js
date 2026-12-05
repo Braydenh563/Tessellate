@@ -63,7 +63,8 @@ const { boot } = require('./lib.js');
   await page.waitForTimeout(2500);
   // A drift at rest, and back. A reacting buddy's tick does nothing by design (a toast, the hour's chime or a window
   // change lands a reaction of its own, and a slow runner delivers one late), so it is waited out by its state, not a sleep.
-  await page.waitForFunction(() => nameMarkBuddyState() !== 'reacting', null, { timeout: 8000 });
+  //: The state reader is on the companion's kit (window.AvatarKit), not a global.
+  await page.waitForFunction(() => window.AvatarKit.nameMarkBuddyState() !== 'reacting', null, { timeout: 8000 });
   const drift = await page.evaluate(async () => {
     nmb.exprHold = '';
     clearTimeout(nmb.exprTimer);

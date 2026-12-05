@@ -30,7 +30,7 @@
     }, Math.max(0, nmbContentLookAt + 300 - Date.now()));
   }
   if (globalThis.MutationObserver) {
-    const views =new MutationObserver((records) => {
+    const views = new MutationObserver((records) => {
       //: The tab's controls are measured again on the next look (`nmb.covers`),
       //: after a frame that has drawn this change (`nmb.afterClean`).
       nmb.covers = null;
