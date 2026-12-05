@@ -1,4 +1,6 @@
-"""L-chat-281: an open goal's target day is on the agenda. "What's due this week" lists it
+"""Source text: dashGlanceFacts is a function inside dashboard.js with no module to import, so the test cuts it out of the source to run it; the rest is run in Python.
+
+L-chat-281: an open goal's target day is on the agenda. "What's due this week" lists it
 beside the reminders, a finished goal and a goal with no day are not there, and the
 Dashboard's due count (`/api/due` reading `due_summary`) counts a goal due today."""
 

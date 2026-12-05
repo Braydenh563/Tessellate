@@ -1,4 +1,6 @@
-"""L514: a run its own page watches (a transcription) that is still running
+"""Source text: the first poll after a reload is status JS in the browser, which pytest cannot run, so the test holds the code that handles it.
+
+L514: a run its own page watches (a transcription) that is still running
 on the first poll after a reload has no page watching it any more, so its
 ending is announced. One started on this page stays quiet."""
 

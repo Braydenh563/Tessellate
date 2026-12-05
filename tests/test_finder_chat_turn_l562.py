@@ -1,4 +1,7 @@
-"""L562: a chat hit in Find anything opens the chat at the turn that holds the words."""
+"""Source text: opening a chat at a turn is search.js behaviour in a browser, which pytest cannot run.
+
+L562: a chat hit in Find anything opens the chat at the turn that holds the words.
+"""
 from __future__ import annotations
 
 from pathlib import Path

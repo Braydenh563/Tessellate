@@ -1,4 +1,6 @@
-"""The diagram builder's ... menu is five submenus, not 15 flat rows (the owner, 2026-11).
+"""Source text: the menu's submenus and rows are built by frontend JS that pytest cannot run, so the check is the menu definitions in those files.
+
+The diagram builder's ... menu is five submenus, not 15 flat rows (the owner, 2026-11).
 
 Spacing and Lines are radio rows (the chosen one is `current`, pressing it again goes back to the usual), Look holds two
 checkbox rows, Save as and Copy as hold the exports, and Keyboard shortcuts and a danger Clear close the top level.

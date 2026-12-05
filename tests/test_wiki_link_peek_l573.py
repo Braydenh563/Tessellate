@@ -1,4 +1,6 @@
-"""L573: a note's `[[link]]` previews its note on hover or focus.
+"""Source text: the hover and focus peek is frontend JS (wiki-peek.js, app.js) that pytest cannot run; the help text is read from its Python source.
+
+L573: a note's `[[link]]` previews its note on hover or focus.
 
 The peek is the citation peek's one panel (citation-peek.js), loaded lazily by
 a delegate in app.js, so the boot scripts carry three lines, not a card.

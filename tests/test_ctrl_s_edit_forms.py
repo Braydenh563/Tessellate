@@ -1,4 +1,6 @@
-"""Ctrl+S saves the edit form that is open (L-world-class-102).
+"""Source text: the Ctrl+S handlers are frontend key handlers and no browser runs in pytest, so the test holds the code that catches the chord.
+
+Ctrl+S saves the edit form that is open (L-world-class-102).
 
 Audit, driven 2026-11-14 at 1440 on Dashboard, Chat, Graph, Reminders, Timeline,
 Notes and Boards: Ctrl+S is always taken (default prevented, so the browser's

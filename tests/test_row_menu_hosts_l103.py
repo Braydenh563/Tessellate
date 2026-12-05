@@ -1,4 +1,6 @@
-"""L-world-class-103: a right-click, and a hold on touch, on every card and row
+"""Source text: one delegated listener handles right-click and touch hold, which is frontend JS that pytest cannot run, so the test holds the host selectors it covers.
+
+L-world-class-103: a right-click, and a hold on touch, on every card and row
 that has its own ⋯.
 
 One delegated listener (navigation.js `ROW_MENU_HOSTS`) answers both, so the

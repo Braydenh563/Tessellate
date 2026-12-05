@@ -1,4 +1,7 @@
-"""L544: the own-file link rule (a markdown link to `/media/` or `/files/`) has one home, att-chip.js."""
+"""Source text: the rule is that the own-file link logic has one home (att-chip.js) and no copy elsewhere, which is a fact about the source.
+
+L544: the own-file link rule (a markdown link to `/media/` or `/files/`) has one home, att-chip.js.
+"""
 
 from __future__ import annotations
 

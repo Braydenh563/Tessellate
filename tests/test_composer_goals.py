@@ -1,4 +1,6 @@
-"""Owner, 2026-12-05: "the agent and composer cant interact with or see goals".
+"""Source text: the dashboard's opt-in goals widget is frontend JS that pytest cannot run; the composer's goal answers are run for behaviour in the other tests.
+
+Owner, 2026-12-05: "the agent and composer cant interact with or see goals".
 "what goals do I have?" was answered "I couldn't find anything on 'goals'"
 while the Goals tab held "Finish Snipdeck" (no steps) and "Finish Tessellate"
 (0 of 5). The composer now reads the Goals table: the list with X of Y done,

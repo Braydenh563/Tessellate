@@ -1,4 +1,6 @@
-"""Every PREFS_FILLS reader is called with no argument (renderPrefs: `read()`),
+"""Source text: the PREFS_FILLS readers are functions in app JS that pytest cannot run, so the test holds that each takes no argument.
+
+Every PREFS_FILLS reader is called with no argument (renderPrefs: `read()`),
 so one that takes `(p)` threw "Cannot read properties of undefined (reading
 'notifications_muted_except_reminders')" on every opening of a Settings pane
 that holds the switch, and stopped the fills after it."""

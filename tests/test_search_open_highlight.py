@@ -1,4 +1,6 @@
-"""A note opened from the finder's results keeps the search terms marked
+"""Source text: flashEntry and the highlight are app JS that pytest cannot run, so the test holds that the search terms survive the filter clear.
+
+A note opened from the finder's results keeps the search terms marked
 (WORLD_CLASS_PLAN 22.2). `flashEntry` clears the Notes filter so the card can
 be found, and with it the highlight the filter's own cards have; the finder
 now hands its terms over, `noteEngine.opened` holds them for that one note, and

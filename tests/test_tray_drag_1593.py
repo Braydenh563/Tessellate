@@ -1,4 +1,6 @@
-"""INBOX 1593: "it is hard to drag notes and other objects into the tray and the
+"""Source text: the drag and the tray popup are pointer handling in menus.js and obj-drag.js that pytest cannot run, so the test holds the shared flag and its one owner.
+
+INBOX 1593: "it is hard to drag notes and other objects into the tray and the
 tray popup closes as well when I try to do so". The class, not the case:
 
 - a live drag of any kind never closes a popover (menus.js: one drag flag,

@@ -1,4 +1,6 @@
-"""The process ledger (INBOX 805): every AI, composer and background run, with
+"""Source text: only the last check reads the routes_*.py source, to hold that every job_run names its title; the ledger itself is run for behaviour above.
+
+The process ledger (INBOX 805): every AI, composer and background run, with
 a plain title, who started it, timed lines, and its ending kept with them.
 
 The owner: "all things that use the ai or composer and all background

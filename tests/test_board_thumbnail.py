@@ -1,4 +1,6 @@
-"""Raster board thumbnails: stored as files, served with an ETag, current only
+"""Source text: whether an async route keeps file and database work off the event loop is a property of its code (an AST walk), not of one request; the other tests run the endpoints.
+
+Raster board thumbnails: stored as files, served with an ETag, current only
 while the board has not moved (INBOX 1317)."""
 
 from __future__ import annotations

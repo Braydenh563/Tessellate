@@ -1,4 +1,6 @@
-"""L675 and L676: each Settings pane is a surface of its own, and a closed window parks them.
+"""Source text: each pane being its own surface and a closed window parking them is frontend JS and markup that pytest cannot run.
+
+L675 and L676: each Settings pane is a surface of its own, and a closed window parks them.
 
 The window's body was one surface: the first open (or the first `$` of any of its
 784 ids) put all 21 panes in the page, 5,000 to 7,000 elements, and the ~240

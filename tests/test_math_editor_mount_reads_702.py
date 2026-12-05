@@ -1,4 +1,6 @@
-"""L702: the equation editor's mount reads no layout, and its jump strip hears the pane that scrolls.
+"""Source text: the mount reading no layout and the strip hearing the right pane are properties of frontend JS and CSS that pytest cannot run.
+
+L702: the equation editor's mount reads no layout, and its jump strip hears the pane that scrolls.
 
 Measured at 4x on the chat box (1093x614): the mount's `mark` forced 675ms of layout and 571ms
 of style, reading 21 group headings before the pane had ever been laid out; afterwards 0.

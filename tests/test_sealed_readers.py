@@ -1,4 +1,6 @@
-"""No raw read of a stored file outside `sealed_files` (L-world-class-52 review).
+"""Source text: the rule is that no source file reads a stored file raw outside sealed_files, which is a fact about the code and not of any one request.
+
+No raw read of a stored file outside `sealed_files` (L-world-class-52 review).
 
 A private space's recordings, library uploads and note files are sealed on
 disk, so a reader handed the raw path reads ciphertext: an OCR pass, a

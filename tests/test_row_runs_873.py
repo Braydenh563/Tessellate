@@ -1,4 +1,6 @@
-"""Rows not built fold into one spacer per fifty (L-world-class-873).
+"""Source text: the spacer folding is frontend JS list code that pytest cannot run, so the test holds the source shape (the 4,628-note case is measured in a sweep).
+
+Rows not built fold into one spacer per fifty (L-world-class-873).
 
 A Notes switch at 4,628 notes styled and laid out 4,380 one-element shells
 every time the tab showed (74 to 100ms of style recalc). `windowRows` with

@@ -1,4 +1,6 @@
-"""Menu keys the menus.js sweep found broken (L-world-class-875).
+"""Source text: the menu key handling is frontend JS in the browser, which pytest cannot run; a menus.js sweep drives it.
+
+Menu keys the menus.js sweep found broken (L-world-class-875).
 
 Each was measured in the running app (scratchpad/ui-sweeps/menus.js at 1440,
 light): these pin the shape of each fix so it cannot quietly come back. The submenu-row

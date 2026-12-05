@@ -1,4 +1,6 @@
-"""Every outbound call site names what it is for (trust contract rule, L659).
+"""Source text: the rule is about the words around each outbound call in the Python source (a named purpose), which cannot be seen by running the call.
+
+Every outbound call site names what it is for (trust contract rule, L659).
 
 `test_egress_call_sites.py` looks at files, so one named call hid a second
 unnamed one beside it. This looks at call sites: each function that opens a

@@ -1,4 +1,6 @@
-"""Static shapes behind the boot long-task and handler-lag fixes (L-world-class-354, 355).
+"""Source text: the long-task fixes are shapes in the JS source (a yield, a split mark) whose timing a headless Chromium sweep measures; pytest has no browser.
+
+Static shapes behind the boot long-task and handler-lag fixes (L-world-class-354, 355).
 
 Measured in headless Chromium at 4x CPU by scratchpad/ui-sweeps/bootlongtasks.js and
 handlerlag.js; these checks hold the shape so a later edit cannot quietly bring the cost back.
