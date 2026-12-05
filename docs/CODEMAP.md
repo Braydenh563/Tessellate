@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9362, frontend ids 2900, CSS sections 532, backend routes 786, backend modules 12723, test files 3474, tests 26009, plan headings 697, app scripts 41, boot scripts 57, script files 590.
+Counts: frontend functions 9362, frontend ids 2900, CSS sections 532, backend routes 786, backend modules 12723, test files 3475, tests 26012, plan headings 697, app scripts 41, boot scripts 57, script files 590.
 
 ## Frontend functions (9362)
 
@@ -1930,12 +1930,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `paletteCommands` | frontend/js/app-features.js:357 |
 | `paletteFilterRows` | frontend/js/app-features.js:327 |
 | `paletteKeys` | frontend/js/app-features.js:16 |
-| `paletteRowParts` | frontend/js/app-features.js:710 |
+| `paletteRowParts` | frontend/js/app-features.js:712 |
 | `popupToolMaths` | frontend/js/app-features.js:291 |
-| `quickAccessCurrent` | frontend/js/app-features.js:678 |
-| `quickAccessItems` | frontend/js/app-features.js:669 |
-| `quickCatalogue` | frontend/js/app-features.js:647 |
-| `renderQuickLinks` | frontend/js/app-features.js:683 |
+| `quickAccessCurrent` | frontend/js/app-features.js:680 |
+| `quickAccessItems` | frontend/js/app-features.js:671 |
+| `quickCatalogue` | frontend/js/app-features.js:649 |
+| `renderQuickLinks` | frontend/js/app-features.js:685 |
 | `renderToolShortcutList` | frontend/js/app-features.js:307 |
 
 ### frontend/js/app-import.js (6)
@@ -33229,7 +33229,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26009)
+## Tests (26012)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36325,6 +36325,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_tools_benches.py | 2 |
 | tests/test_toolwords.py | 14 |
 | tests/test_topbar_mode.py | 3 |
+| tests/test_topbar_palette_map.py | 3 |
 | tests/test_topic_edits.py | 13 |
 | tests/test_topic_names.py | 9 |
 | tests/test_topic_summary_kg6.py | 7 |

@@ -24,6 +24,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Spaces: New space and Edit space choose the icon from the one icon picker (all 1,530 Phosphor glyphs, searchable) instead of an 18-icon grid (VC9).
 - Owner bugs (ported from the sharp-hypatia PR 346): the lightbox picture button wears the copy glyph; glass opacity moves the solid palettes too; Appearance sliders only restyle (the art rebuilds 0 times in a drag, once on the intensity release); ripples read better (ring peak step 18 to 37 of 255 in light, 24 to 41 in dark).
 - Guide (owner report 2026-12-01): "How do I link two notes?" lists all seven ways, one line each, the asking tab's way first; on the Graph it leads with Link and Alt-drop, and its button, Start a link, starts the graph's link mode (the next two notes clicked).
+- Every top-bar control has a title and a palette row (lint `test_topbar_palette_map.py`); the AI status dot gained its title, and Privacy record and What Atlas is doing got rows (L465).
 - Native dialogs (recovery key, delete space) are bottom sheets under 600px (L454); lane B overflow rows L446 to L449, L458 measured clean and closed.
 - Notes sub-tab panels fade in on a switch (opacity only, `--ui-base`); 33 ui-modernisation ledger rows closed with 390/1440 measurements, 8 stay with reasons.
 - Internal: L-world-class-904 and 894 closed (both built earlier, now with their tests named); 920 carries its measured state.
