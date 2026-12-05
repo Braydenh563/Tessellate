@@ -69,9 +69,10 @@
     }
     box.focus();
     if (withFiles) {
-      sharedFiles()
+      const take = () => sharedFiles()
         .then((files) => files.length && handleFileUpload(box, files))
-        .catch(() => toast(voiceLine("failed", "take the shared image", "share it again"), "error"));
+        .catch(() => toast(voiceLine("failed", "take the shared image", "share it again"), true, { action: ["Try again", take] }));
+      take();
     }
     //: app.js's door fetches the library bundle first; a bare mountNoteSurface is documents.js's, which may not be in yet.
     mountNoteSurfaceNow(box).then((surface) => surface?.focus()).catch(() => {});

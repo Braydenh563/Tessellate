@@ -113,7 +113,10 @@
     // when there is room, and fade out with age, so the population holds
     // steady while its members turn over. Every organism is a slot in a set
     // of typed arrays; division takes the next free slot and a death swaps
-    // the last slot into its place, so nothing is allocated per frame.
+    // the last slot into its place, so nothing is allocated per frame. It
+    // draws 15 frames a second, each standing for the steps of the old 30:
+    // a draw is the dear part (3ms of raster against 0.4ms of script,
+    // L-ui-modernisation-20).
     microbes(p, ctx) {
       const FORMS = ["coccus", "bacillus", "vibrio", "diatom", "amoeba", "flagellate"];
       const MOVES = ["drift", "flock", "orbit", "lissajous", "colony"];
@@ -386,11 +389,7 @@
 
       return {
         background: "clear",
-        seeded: true,
-        // The ecosystem steps a frame at a time, and a draw is the dear part
-        // (3ms of raster against 0.4ms of script, L-ui-modernisation-20): 15
-        // draws a second, each standing for the steps of the old 30.
-        fps: 15,
+        seeded: true, fps: 15,
         init() {
           W = p.width; H = p.height;
           const seed = bgArtSeedOf(ctx.seedText);

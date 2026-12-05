@@ -461,10 +461,12 @@
     // cleared, converted and put back. The first version drew each ray as a scaled sprite:
     // about 400 `drawImage` calls a frame, 7.7ms in the dark theme, most of it
     // per-call overhead. Each ray's colour profile is a lookup table built once.
+    // PDY is half that again: a ray changes slowly along its length, so
+    // ninety rows carry the same curtain as a hundred and eighty, and the
+    // per-pixel loop is the whole cost of this style. It draws 15 frames a
+    // second, which show the same drift (L-ui-modernisation-20): `k` is how
+    // many of the old 30 one draw stands for, so folds and motes keep speed.
     aurora(p, ctx) {
-      // Half that again vertically: a ray changes slowly along its length,
-      // so ninety rows carry the same curtain as a hundred and eighty, and
-      // the per-pixel loop below is the whole cost of this style.
       const PD = 0.2, PDY = 0.1;
       const OFFSETS = [-26, 18, 52];
       const LUT = 96; // steps in a ray's colour profile, top to bottom
@@ -506,9 +508,6 @@
         pixelDensityY: PDY,
         darkCap: 0.1,
         lightFloor: 0.35,
-        // A curtain folds over seconds: 15 frames a second show the same
-        // drift (L-ui-modernisation-20). `k` is how many of the old frames
-        // one draw stands for, so the folds and the motes keep their speed.
         fps: 15,
         init() {
           W = p.width; H = p.height;
@@ -540,8 +539,7 @@
         },
         frame(t0) {
           const g = p.drawingContext;
-          const k = Math.min(30, bgArtFrameRate()) / Math.min(15, bgArtFrameRate());
-          const t = t0 * k;
+          const k = Math.min(30, bgArtFrameRate()) / Math.min(15, bgArtFrameRate()), t = t0 * k;
           // Only the rows written last frame hold anything to clear.
           if (prevBottom >= prevTop) acc.fill(0, prevTop * bw * 4, (prevBottom + 1) * bw * 4);
           let rowTop = bh, rowBottom = -1;
