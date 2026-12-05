@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Performance: the Notes flick meets its 50 ms p95 frame target on a quiet machine (notesflick.js, 4x CPU, 199 notes: 33 ms in 6 of 7 reps, 50 in 1; the 117 to 367 ms before were measured under load), so its row closes on evidence (L-world-class-920).
 - Fixed: the Guide no longer reads "how do I go to a definition in code" as the open-by-name act (a how-to about opening is the topic's, as for open and navigate), the first-run recovery-key slide names the Settings pane as the nav does ("Account & security"), and the Timeline help topic stays under its length budget.
 - Fixed: the companion could not be clicked, dragged or right-clicked (a merge dropped `#nm-buddy .nm-buddy-face`'s own rule, so the face inherited `pointer-events: none`), and its menu threw on every open (avatars-world.js wrote into `nmb.measure` before avatars-shape.js made it); companionmenu went from 70 failures to 0 (L-general-103).
 - Fixed: the companion threw a ReferenceError resting on a bar or hanging perch (avatars-travel.js took no `NMB_COVERS_MAX_MS` from the kit) and when reaching for your own spot (avatars-go.js lacked `nameMarkBuddyYoursObstacles`); tests/test_avatar_kit_names.py reads every kit name a carved file uses (L-general-103, found by the companionmenu sweep).
