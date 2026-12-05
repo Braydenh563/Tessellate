@@ -21,7 +21,12 @@ import pytest
 from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parents[1]
-LIFE = unwrapped((ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8"))
+_JS = ROOT / "frontend" / "js"
+# The flat figure moved to atlas-flat.js (L624, the 800-line bar); read back in its old place so the blocks below still cut it.
+_LIFE = unwrapped((_JS / "atlas-life.js").read_text(encoding="utf-8"))
+_FLAT = unwrapped((_JS / "atlas-flat.js").read_text(encoding="utf-8"))
+_AT = _LIFE.rindex("\n", 0, _LIFE.index("//: Every waker, now")) + 1
+LIFE = _LIFE[:_AT] + _FLAT + "\n" + _LIFE[_AT:]
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 

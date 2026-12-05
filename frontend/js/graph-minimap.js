@@ -129,8 +129,6 @@ const GRAPH_MINIMAP_CORNER_KEY = "graph-minimap-corner";
 
 //: Per-device workspace state, beside the corner: see `applyMinimapSize`.
 const GRAPH_MINIMAP_SIZE_KEY = "graph-minimap-size";
-//: Folded to its one button (`wireMinimapFold`); the fit reserves whatever box is showing.
-const GRAPH_MINIMAP_FOLD_KEY = "graph-minimap-collapsed";
 
 const GRAPH_MINIMAP_W = 168;
 
@@ -686,5 +684,5 @@ initGraphRailToken();
 
 initGraphToastClearance();
 
-//: Run here, not in graph.js: its key is declared in this file, which loads after graph.js (a split left the call ahead of it).
+//: Run once the whole minimap is in: this file loads after graph.js, which declares the fold key.
 wireMinimapFold();
