@@ -102,6 +102,27 @@
     return usageFeatureName(match.label);
   }
 
+  //: **Recent commands** (L-ui-modernisation-43): the last few names run, newest
+  //: first, kept per browser like the learned order. With nothing typed they
+  //: sit in their own group above the rest.
+  const PALETTE_RECENT_MAX = 4;
+  function paletteRecentPush(name) {
+    const kept = prefs.json("palette-recent", []).filter((n) => n !== name);
+    prefs.setJSON("palette-recent", [name, ...kept].slice(0, PALETTE_RECENT_MAX));
+  }
+
+  //: The recent rows copied out of `base` (a run row may sit in no other
+  //: group), and the rest. A name no longer in the list is skipped.
+  function paletteRecentRows(base) {
+    const names = prefs.json("palette-recent", []);
+    const rows = [];
+    for (const name of names) {
+      const row = base.find((c) => !c.handoff && paletteFeature(c) === name);
+      if (row) rows.push({ ...row, group: "Recent" });
+    }
+    return rows;
+  }
+
   //: Every run goes through here, so a command run by click and by Enter is
   //: counted once either way. The handoff row ("Search everything for") is a
   //: way into another surface, not a feature, and is not counted.
@@ -110,7 +131,10 @@
     closePalette();
     if (!match.handoff) {
       const name = paletteFeature(match);
-      if (name) usageCount(name);
+      if (name) {
+        usageCount(name);
+        paletteRecentPush(name);
+      }
       if (name && typed) palettePick(typed, name);
     }
     //: The caught box is live for the row's own synchronous start only (`paletteCaughtNow`, settings-panes.js): a row run from the shortcuts dialog or the Guide, long after, finds none (INBOX 1530 g).
@@ -252,8 +276,11 @@
       //: Most used first, within each group, so a group's heading still
       //: comes once; ties keep the registry's own order (a stable sort).
       const used = (c) => paletteUsage.get(paletteFeature(c)) || 0;
-      const groups = [...new Set(base.map((c) => c.group))];
-      return groups.flatMap((g) => base.filter((c) => c.group === g).sort((a, b) => used(b) - used(a)));
+      const recent = paletteRecentRows(base);
+      const seen = new Set(recent.map((c) => paletteFeature(c)));
+      const rest = base.filter((c) => !seen.has(paletteFeature(c)));
+      const groups = [...new Set(rest.map((c) => c.group))];
+      return [...recent, ...groups.flatMap((g) => rest.filter((c) => c.group === g).sort((a, b) => used(b) - used(a)))];
     }
     //: Typed text reaches the generated rows too (Brief 90): every feature,
     //: every act and every setting, ranked by `paletteRanked`. At rest the
