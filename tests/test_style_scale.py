@@ -831,12 +831,13 @@ def test_the_nested_surfaces_are_concentric():
 #: 2026-12-05 (L-ui-modernisation-3): toolbar and menu rows on --control-h-dense and -lg (whiteboard
 #: bar, board menu, map strip, help toggles, table menu); caps lowered to the counts.
 #: 2026-12-05 (L459): Library-only rules went from 07 and 08 to library-lazy.css: after L-ui-modernisation-3, 07 is 31 to 28, 08 22 to 21, the new home 24 to 28.
+#: 2026-12-05 (L-ui-modernisation-3, second pass): the app icon, the Atlas mark in the help head, `.icon-btn` and the grounding thumbnail read --control-h-dense and -lg; 01 20 to 19, 05 32 to 31, 08 21 to 20, reply-kit 1 to 0.
 #: The total did not move; rules holding a literal height in 00 or 05 (which this ratchet does not count) stayed where they were.
 LITERAL_HEIGHTS = {
-    "01-forms-settings.css": 20, "02-chat-graph.css": 30, "03-dashboard-widgets.css": 17,
-    "04-chat-dock-appearance.css": 23, "05-sidebars-themes.css": 32, "06-timeline-dialogs.css": 22,
-    "07-whiteboard-misc.css": 28, "08-consistency.css": 21, "09-editor.css": 5, "10-responsive.css": 6,
-    "library-lazy.css": 28, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1, "reply-kit-lazy.css": 1,
+    "01-forms-settings.css": 19, "02-chat-graph.css": 30, "03-dashboard-widgets.css": 17,
+    "04-chat-dock-appearance.css": 23, "05-sidebars-themes.css": 31, "06-timeline-dialogs.css": 22,
+    "07-whiteboard-misc.css": 28, "08-consistency.css": 20, "09-editor.css": 5, "10-responsive.css": 6,
+    "library-lazy.css": 28, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
     "inbox-lazy.css": 1, "chord-guide-lazy.css": 3, "characters-lazy.css": 20,
 }
 LITERAL_HEIGHT = re.compile(r"(?<![-\w])(?:min-|max-)?height:\s*[0-9.]+(?:rem|px)\s*[;}]")
