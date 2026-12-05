@@ -73,6 +73,8 @@ def _state(session, categories: bool = False, by_name: bool = False) -> tuple:
         tuple(sorted((s.board_id or 0, re.sub(r"(\d+)\.0\b", r"\1", s.data)) for s in session.scalars(select(WhiteboardSketch)) if s.board_id in live)),
         #: A suggested preference (remember, L114) is a row that waits for an answer; its Undo drops it.
         tuple(sorted(p.content for p in session.scalars(select(UserPreference)))),
+        #: Saved templates (L-chat-289), a preference list like the skills.
+        tuple(sorted((str(t.get("name")), str(t.get("content"))) for t in deps.get_config().get_preference("custom_templates", []) or [])),
     )
     #: The chat acts (L-world-class-180): each chat's name, pin and folder, and the sidebar's stored view.
     chats = tuple((c.id, c.title, c.pinned, c.folder or "") for c in session.scalars(select(Conversation).order_by(Conversation.id)))
@@ -103,6 +105,9 @@ _BEFORE = {
     "board_move": ("draw a rectangle that says Launch on the whiteboard",), "board_words": ("draw a rectangle that says Launch on the whiteboard",),
     "board_remove": ("draw a rectangle that says Launch on the whiteboard",),
     "board_link": ("put the boiler note on the whiteboard", "put the gym log note on the whiteboard"),
+    #: Template acts (L-chat-289): a saved template to change or delete.
+    "template_section": ("make a template called Lab report with sections Aim, Method and Results",),
+    "delete_template": ("make a template called Lab report with sections Aim, Method and Results",),
 }
 #: A check of what it learned retires only what no longer holds, and a fresh seed holds nothing stale (tests/test_board_acts_1114.py runs it on a stale claim).
 _PAGE_SIDE = frozenset({"set_theme", "check_learned"})
@@ -194,7 +199,8 @@ def test_the_capability_line_is_the_registry_said():
 
 def test_the_guide_topic_is_generated_from_the_registry():
     #: The chat-list sentences are in the "chat-list" topic beside the sort menu they drive (L-world-class-180).
-    body = " ".join(t["body"] for t in help_chat.HELP_TOPICS if t["id"] in ("chat-acts", "chat-acts-boards", "chat-list"))
+    #: The template sentences are in the "templates" topic beside Settings, Templates (L-chat-289), which kept chat-acts in the reply budget.
+    body = " ".join(t["body"] for t in help_chat.HELP_TOPICS if t["id"] in ("chat-acts", "chat-acts-boards", "chat-list", "templates"))
     for act in acts.ACTS.values():
         assert act.example in body
     assert help_chat.topics_for("what can chat do with no model")[0]["id"] == "chat-acts"

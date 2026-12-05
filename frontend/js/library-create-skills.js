@@ -84,7 +84,7 @@ onSurface("library", () => {
           ? [binRoutes(item).purge, "DELETE"]
           : item.kind === "note"
             ? [`/entries/${item.id}`, "DELETE"]
-            : item.kind === "document" || item.kind === "diagram"
+            : libraryIsDoc(item.kind)
               ? [`/documents/${item.id}`, "DELETE"]
               : item.kind === "chat"
                 ? [`/conversations/${item.id}`, "DELETE"]
@@ -97,7 +97,7 @@ onSurface("library", () => {
         deleted++;
         if (item.kind === "archived") undoStoreClear.purged(binRoutes(item).noun, item.id);
         if (item.kind === "note") comeBack.push({ route, back: [`/entries/${item.id}/restore`, "POST"] });
-        else if (item.kind === "document" || item.kind === "diagram") comeBack.push({ route, back: [`/documents/${item.id}/restore`, "POST"] });
+        else if (libraryIsDoc(item.kind)) comeBack.push({ route, back: [`/documents/${item.id}/restore`, "POST"] });
         else if (item.kind === "chat" && answer?.restore) comeBack.push({ route, chat: answer.restore });
       } catch {
         // counted below
