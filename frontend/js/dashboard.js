@@ -529,7 +529,7 @@ async function renderDashSubmessage() {
   //: Not in "All spaces", which is no one space.
   const spaceId = activeSpaceId();
   const spaceLine = spaceId === SPACE_ALL ? Promise.resolve(null) : dashSpaceLine(spaceId).catch(() => null);
-  const [stats, reminders, patterns, composed, space] = await Promise.all([
+  const [stats, reminders, patterns, composed, space, goals] = await Promise.all([
     fetchDashStats().catch(() => null),
     // To the end: `/reminders` is `due_at` ascending, so a first page of
     // old, ticked-off rows would hide everything upcoming from this count
@@ -541,6 +541,7 @@ async function renderDashSubmessage() {
     apiJson("/insights/patterns", { silent: true }).catch(() => null),
     dashTodayLine(dashLine.bucket).catch(() => ""),
     spaceLine,
+    apiJson("/goals?kind=goal&state=open", { silent: true }).then((data) => data?.goals || []).catch(() => []),
   ]);
   const bits = [];
   if (space) bits.push(["space", space]);
@@ -550,7 +551,7 @@ async function renderDashSubmessage() {
     bits.push(["notes", n === 0 ? "No notes yet" : `You have ${nounCount(n, "note")}`]);
   }
   //: One count for every surface that says it (ai/due_summary.py, audit 2 G3).
-  const counted = dashGlanceFacts({ reminders }).find((f) => f.id === "due");
+  const counted = dashGlanceFacts({ reminders, goals }).find((f) => f.id === "due");
   if (counted.today + counted.overdue) bits.push(["reminders", counted.say]);
   else if (counted.later) bits.push(["reminders", `${nounCount(counted.later, "reminder")} coming up`]);
   if (stats && stats.per_day) {
@@ -632,7 +633,13 @@ function renderDashboardGreeting() {
 //:
 //: Pure, so the arithmetic runs in node (tests/test_inbox_675_hero.py); `go`
 //: is a token `renderDashGlance` turns into the press, not a closure.
-function dashGlanceFacts({ reminders = [], stats = null, entries = [], now = new Date() } = {}) {
+function dashGlanceFacts({ reminders = [], goals = [], stats = null, entries = [], now = new Date() } = {}) {
+  //: An open goal's target day counts as due that day (L-chat-281, `ai/goal_agenda.py` is its twin).
+  const goalDays = (goals || []).filter((g) => g && g.kind !== "list" && !g.done_at && /^\d{4}-\d{2}-\d{2}$/.test(g.target_date || "")).map((g) => {
+    const [y, m, d] = g.target_date.split("-").map(Number);
+    return { text: g.title, due_at: new Date(y, m - 1, d).toISOString(), done: false };
+  });
+  reminders = [...(reminders || []), ...goalDays];
   const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   const time = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
   const byDue = (a, b) => new Date(a.due_at) - new Date(b.due_at);
@@ -760,13 +767,14 @@ async function renderDashGlance() {
       host.append(hold);
     }
   }
-  const [reminders, stats, entries] = await Promise.all([
+  const [reminders, stats, entries, goals] = await Promise.all([
     openReminders().catch(() => []),
     fetchDashStats().catch(() => null),
     dashEntries().catch(() => []),
+    apiJson("/goals?kind=goal&state=open").then((data) => data?.goals || []).catch(() => []),
   ]);
   if (serial !== host.dataset.glanceDraw || !host.isConnected) return;
-  const facts = dashGlanceFacts({ reminders, stats, entries });
+  const facts = dashGlanceFacts({ reminders, goals, stats, entries });
   const press = {
     reminders: () => switchTab("reminders"),
     meetings: () => showNotesFilter("tag:meeting"),

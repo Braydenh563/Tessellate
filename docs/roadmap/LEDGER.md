@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 3 | 1 | 0 | 0 | 4 |
+| chat | 0 | 0 | 1 | 0 | 0 | 1 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 8 | 3 | 8 | 3 | 11 |
-| timeline | 0 | 0 | 0 | 0 | 0 | 0 |
+| timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 3 | 1 | 0 | 0 | 4 |
 | general | 0 | 4 | 1 | 0 | 4 | 5 |
-| all | 0 | 18 | 6 | 8 | 7 | 24 |
+| all | 0 | 16 | 6 | 8 | 7 | 22 |
 
 ## graph
 
@@ -52,9 +52,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 
 - [ ] **L-general-62** `general` blocked-hardware, S: Measure ocrScheduleFitDock with real Tesseract reading a page. From L708 (INBOX 1716). Evidence: library.js:7787 ocrScheduleFitDock is one rAF per frame already; no Tesseract binary in the cloud box, so the real-reader cost is unmeasured
 - [ ] **L-general-77** `general` blocked-hardware, S: Sign in from a real remote client such as claude.ai through a tunnel and approve in Settings. From L-world-class-560 leftover (d1b586e89, was L-general-64). Evidence: Needs the owner's machine and a real remote client; only TestClient tests and scratchpad/ui-sweeps/mcp-scope-560.js (light, 1440) ran. Owner decided 2026-11-29: the owner runs it; steps in docs/MCP.md, Check a remote sign-in
-- [ ] **L-chat-281** `chat` open, M: Goal target days join the agenda: composer_plan 'what's due this week', the Timeline and the Dashboard due count. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
-- [ ] **L-chat-292** `chat` open, M: A goal step with a day becomes a reminder ('remind me about <step> friday'); ticking the reminder ticks the step. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
-- [ ] **L-chat-296** `chat` open, M: A goal and its steps can link to notes: the card lists linked notes, and 'what notes are on <goal>' answers (composer and agent). From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
 - [ ] **L-ui-modernisation-283** `ui-modernisation` open, M: Fold the editor's inline AI row into the selection bar so the editor has two surfaces (bar and slash). From L-ui-modernisation-16, docs/roadmap/UI_MODERNISATION_PLAN.md:979. Evidence: frontend/js/editor-selection-bar.js:160 (#selection-bar, 11 buttons), editor-inline-ai.js:182 (#inline-ai, its own bar with input, scope line and review row), editor-selection-bar.js ('#editor-menu' slash), and the fixed #note-toolbar: four surfaces; 9 test files pin inline-ai ids and 15 pin selection-bar. Plan decision: fold into two (bar and slash): the inline AI row opens inside the selection bar's own box instead of a second positioned bar
 - [ ] **L-ui-modernisation-282** `ui-modernisation` open, M: Decide tokens for the 1.5rem and 36px toolbar heights, then convert the last toolbar literals. From L-ui-modernisation-3 second pass 2026-12-05. Evidence: Remaining toolbar literals with no matching token: .wb-tool-group button 36px, .activity-strip 38px, 1.5rem hit squares (notif read toggle, link-connection menu button, map-chip), #doc-view-seg 2.75rem; 1px sr-only .toolbar-word and 1px/2px rules are not controls. Done 2026-12-05 (wc-lane-f): .wb-tool-group button reads --control-h-body (36px, no new token). Left: the 1.5rem hit squares need `--control-h-hit` and the token budget (417) is full; INBOX has the recommendation (raise to 418). .activity-strip 38px and #doc-view-seg 2.75rem stay literals (no matching token, one rule each).
 - [ ] **L-ui-modernisation-286** `ui-modernisation` owner-call, S: Diagram door dialog repeat: what repeats?. From lane E row 10, L466. Evidence: The ledger-1112 O19 text is not in the repo, so 'door dialog repeat' (diagramDoor, documents-mermaid.js:482 opens one door) cannot be told from the row alone. Which dialog repeats, and when?
@@ -88,6 +85,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-280** `ui-modernisation` blocked-hardware, S: Phone bar and More sheet on a real phone: safe-area insets and the smooth scroll-to-top under reduced motion. From UI_MODERNISATION_PLAN, INBOX 1314. Evidence: headless Chromium resolves safe-area insets to 0; built 2026-10-19 (phone-more.js, the five-column bar)
 - [ ] **L-ui-modernisation-281** `ui-modernisation` open, S: Capture a thought: caret reported 3 lines tall on an empty body. From owner bug, hub 2026-12-05. Evidence: Not reproduced at head: caret in the empty #entry-content measured 20px tall (line-height 23.2px) at 1440, 800 and 390, on first focus, refocus, programmatic clear and Esc. Needs the owner's browser and build.
 - [ ] **L-chat-280** `chat` partly, M: Choose the model by task complexity, not only by caller. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: routing is by caller. Verify in code first.
+- [ ] **L-timeline-15** `timeline` open, M: Timeline: open goals' target days placed as a goal row (feed kind, calendar glyph, detail, filter). From L-chat-281 (owner 2026-12-05 goals integration). Evidence: Chat agenda and the Dashboard due count read goal target days (ai/goal_agenda.py); the Timeline feed has no goal kind yet (routes_timeline._place_reminders, the frontend kind sites in timeline-*.js)
 
 ## Plan session briefs
 

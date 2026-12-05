@@ -18,7 +18,7 @@ import re
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
-from tessellate.ai import composer_done, composer_event_verdict, composer_frame, question_noise, realise, recognise, study
+from tessellate.ai import composer_done, composer_event_verdict, composer_frame, goal_agenda, question_noise, realise, recognise, study
 from tessellate.ai import recognise_questions
 from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
@@ -129,7 +129,7 @@ _LIGHT_STEMS = frozenset(study.stem(w) for w in "go goes going out happen happen
 class Event:
     day: date
     text: str
-    kind: str  # reminder | note
+    kind: str  # reminder | note | goal
     note_id: int | None = None
     title: str = ""
     at: str = ""
@@ -143,6 +143,8 @@ class Event:
         if self.kind == "reminder":
             when = f"was due {_short(self.day)}, {self.at}" if overdue else self.at
             tail = f" (reminder{', ' + when if when else ''}{', high priority' if self.priority == 'high' else ''})"
+        elif self.kind == "goal":
+            tail = f" (goal, was due {_short(self.day)})" if overdue else " (goal)"
         elif self.note_id is not None and self.title:
             if self._is_title():
                 #: The row is the note's own first line, so the link wraps all of it; a second, shortened name beside it would say it twice.
@@ -444,9 +446,16 @@ def _merge(reminders: list[Event], notes: list[Event]) -> list[Event]:
     return sorted(kept, key=lambda e: (e.day, e.kind != "reminder", e.at, e.text.lower()))
 
 
+def _goal_events(ctx: Ctx, start: date, end: date) -> tuple[list[Event], list[Event]]:
+    """The open goals' target days as agenda events (L-chat-281)."""
+    coming, overdue = goal_agenda.days(ctx.goals, ctx.now.date(), start, end)
+    return [Event(d, t, "goal") for d, t in coming], [Event(d, t, "goal") for d, t in overdue]
+
+
 def events(ctx: Ctx, start: date, end: date) -> tuple[list[Event], list[Event]]:
     coming, overdue = _reminder_events(ctx, start, end)
-    return _merge(coming, note_events(ctx, start, end)), overdue
+    goal_coming, goal_overdue = _goal_events(ctx, start, end)
+    return _merge(coming + goal_coming, note_events(ctx, start, end)), overdue + goal_overdue
 
 
 # --- the answers ------------------------------------------------------------------------
@@ -561,11 +570,11 @@ AHEAD_CHIPS = ["What's due this week?", "What's due next week?"]
 
 def _overdue(ctx: Ctx) -> Reply:
     """The reminders past their day, oldest first; nothing else."""
-    late = sorted(_reminder_events(ctx, ctx.now.date(), ctx.now.date())[1], key=lambda e: (e.day, e.at))
+    late = sorted(_reminder_events(ctx, ctx.now.date(), ctx.now.date())[1] + _goal_events(ctx, ctx.now.date(), ctx.now.date())[1], key=lambda e: (e.day, e.at))
     if not late:
         return Reply("Nothing is overdue.", asks=AHEAD_CHIPS)
     n = len(late)
-    lines = [f"{n} reminder{'s are' if n != 1 else ' is'} overdue:", ""]
+    lines = [f"{n} item{'s are' if n != 1 else ' is'} overdue:" if any(e.kind == "goal" for e in late) else f"{n} reminder{'s are' if n != 1 else ' is'} overdue:", ""]
     lines += [e.line(overdue=True) for e in late[:MAX_ITEMS]]
     if n > MAX_ITEMS:
         lines += ["", f"And {n - MAX_ITEMS} more."]
