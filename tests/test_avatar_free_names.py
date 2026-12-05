@@ -37,3 +37,13 @@ def test_nothing_writes_into_nmb_measure_before_shape_creates_it():
     shape = pos["avatars-shape.js"]
     early = [p.name for p in FILES if pos.get(p.name, 10**6) < shape and re.search(r"\bnmb\.measure\.\w+\s*=", _code(p))]
     assert not early, f"{early} write nmb.measure.x before avatars-shape.js creates nmb.measure"
+
+
+def test_a_name_graph_js_reads_at_load_is_declared_no_later_than_graph_js():
+    """`wireMinimapFold()` runs as graph.js loads, so the key it reads cannot
+    live in graph-minimap.js, which loads after it (a pageerror on every open of
+    the graph, found by driving the Documents tab on the merged head)."""
+    graph = (JS / "graph.js").read_text(encoding="utf-8")
+    later = (JS / "graph-minimap.js").read_text(encoding="utf-8")
+    assert "const GRAPH_MINIMAP_FOLD_KEY" in graph
+    assert "const GRAPH_MINIMAP_FOLD_KEY" not in later

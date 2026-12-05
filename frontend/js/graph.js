@@ -566,6 +566,8 @@ function initGraphMinimap() {
 //: counts whichever box is showing as a panel (`GC_FIT_OVERLAYS`), folded or
 //: not and faded or not, so nothing is framed under it and its fade cannot
 //: change the frame.
+//: Declared here, not with the other minimap keys in graph-minimap.js: `wireMinimapFold()` runs at the foot of this file, before that one loads.
+const GRAPH_MINIMAP_FOLD_KEY = "graph-minimap-collapsed";
 function wireMinimapFold() {
   const box = document.getElementById("graph-minimap");
   const button = document.getElementById("graph-minimap-toggle");
