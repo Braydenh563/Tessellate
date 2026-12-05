@@ -628,7 +628,9 @@ async function openSettingsByGear(env) {
 //: Simple mode hides sections of Settings itself and the Graph, Timeline and Reminders tabs, so a run that
 //: turned it on could not go back to read the other switches (the nav buttons are display:none).
 //: The read-back and put-back could not reach What it learned behind it either; tests/test_usage_ledger.py covers it.
-const SETTINGS_SKIP = /pref-simple-mode|password when the app opens|other devices on this network|newer version|Update automatically|newest changes|SearXNG|autonomous optimization/i;
+//: `#mcp-client-*` are the Make a link form's fields, read once when the link is made and cleared after:
+//: not a saved preference, so a reload resets them by design.
+const SETTINGS_SKIP = /pref-simple-mode|mcp-client-|password when the app opens|other devices on this network|newer version|Update automatically|newest changes|SearXNG|autonomous optimization/i;
 
 //: Every switch visible in the current section: its index, label and state.
 //: With `want` ({ label, nth }), the element of that switch instead, found in the
