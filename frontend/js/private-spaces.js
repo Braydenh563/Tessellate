@@ -209,7 +209,8 @@
   }
 
   //: One space as a zip: its notes, documents and boards and nothing from
-  //: another space (L-world-class-22). A locked private space asks to unlock first.
+  //: another space (L-world-class-22); the one way a space leaves, from the
+  //: space menu's row and Edit space alike (L-world-class-923). A locked private space asks to unlock first.
   async function exportSpace(id) {
     const send = () => api(`/spaces/${encodeURIComponent(id)}/export`, { silent: true });
     let got = await send();
@@ -227,7 +228,7 @@
     api("/private-spaces/lock", { method: "POST", keepalive: true, silent: true, readOnly: true }).catch(backgroundWriteFailed);
   });
 
-  const ACTIONS = { edit, enter, unlock, askKeep, mount, save };
+  const ACTIONS = { edit, enter, unlock, askKeep, mount, save, export: exportSpace };
   function privateSpaces(action, ...args) {
     return ACTIONS[action]?.(...args);
   }

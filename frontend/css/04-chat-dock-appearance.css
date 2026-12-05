@@ -3798,8 +3798,8 @@ span > .chip {
   background: transparent;
   box-shadow: none;
   padding: 0;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
   min-height: 0;
   flex: 0 0 auto;
 }

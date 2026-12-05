@@ -13,6 +13,7 @@ import tempfile
 from pathlib import Path
 from tests._app_js import with_pieces, frontend_text
 from tests._js_scope import unwrapped
+from tests._js_scope import raw_whole, unwrapped_whole
 from tests._css_paths import css08_text
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -849,7 +850,7 @@ def test_the_lower_body_moves_about_the_join_and_never_slides_there():
     morph slid the torso's rows 54 to 56 by up to 4.7 units (10.8 px idle);
     the flow and the follow chain slid the whole box up to 0.77 units; and
     the chest swelled 0.19 units a side past a lower body that did not."""
-    life = (ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8")
+    life = raw_whole(ROOT / "frontend" / "js" / "atlas-life.js")
     assert "atlasRigLower.join = [31, 55.5];" in life
     assert "y0: Math.max(b.y0, atlasRigLower.join[1])," in life
     parts = re.search(r"atlasRigLower\.flowParts = \{([^}]*)\}", life).group(1)
@@ -870,7 +871,7 @@ def test_the_lower_body_bends_from_the_join_and_does_not_shear_there():
     layer (`.atl-lower-band`), which takes the torso's transform on the
     torso's own timeline, and fades out over 56.5 to 66 as the lower body's
     drawing (`lowerrest`) fades in. The intent, no shear at the join, stands."""
-    life = (ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8")
+    life = raw_whole(ROOT / "frontend" / "js" / "atlas-life.js")
     for gone in ("morph.unbend", "morph.bend", "MutationObserver", "transitionrun", "setTimeout(frame"):
         assert gone not in life, f"{gone}: the follow is the browser's own timeline now"
     assert "atl-lower-band" in ATLAS and "-bandin" in ATLAS and "-lowerrest" in ATLAS
@@ -1483,7 +1484,7 @@ def test_the_living_tail_varies_each_behaviour_and_is_never_held_still():
     taken up jitters its swing, speed, curl and wave count about the table,
     and a third ripple on its own clock (1.73s) keeps the two main waves
     from reaching their turning points with nothing else moving."""
-    life = unwrapped((ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8"))
+    life = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-life.js")
     pick = life[life.index("function atlasTailPick"):life.index("function atlasTailFrame")]
     for k in ("curl:", "amp:", "period:", "k:"):
         assert k in pick.split("tail.goal = {")[1].split("};")[0]

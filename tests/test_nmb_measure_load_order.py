@@ -23,7 +23,7 @@ def test_world_adds_to_measure_without_assuming_it():
 def test_shape_keeps_what_world_added():
     shape = frontend_text("avatars-shape.js")
     assert "nmb.measure = {" not in shape
-    assert "nmb.measure = Object.assign(nmb.measure || {}, {" in shape
+    assert "Object.assign(nmb.measure ||= {}, {" in shape, "shape adds to the measure world may have made"
 
 
 def test_world_still_runs_before_shape():

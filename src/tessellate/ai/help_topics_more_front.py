@@ -477,7 +477,8 @@ FRONT_TOPICS: list[dict] = [
             "am I on my goals. With no model, "
             "what goals do I have lists each with X of Y done, and what's left on a goal "
             "names its open steps; with no goals here, notes tagged or titled goal answer. "
-            "The Dashboard's Goals widget, added under Widgets, shows each open goal's progress."
+            "The Dashboard's Goals widget, added under Widgets, shows each open goal's progress. An open goal's target day is on the agenda (what's due this week, what's overdue) and in the Dashboard's due count. "
+            "Say a step with a day, like remind me about Fix the graph friday, and it becomes a reminder; ticking the reminder ticks the step. Link a note with link the Harbor report note to the Learn Spanish goal (or to a step: to vocab on the goal; unlink takes it off); a card lists its notes, and what notes are on the Learn Spanish goal answers."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },
