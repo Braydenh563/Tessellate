@@ -4,6 +4,7 @@ L-world-class-17: find and replace inside a note, through the engine's own searc
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from tests._app_js import documents_text
@@ -30,4 +31,8 @@ def test_a_note_box_carries_the_search_panel_and_its_chords():
 
 def test_the_panel_is_styled_in_a_note_as_it_is_in_a_document():
     assert ":is(.doc-editor, .note-surface) .cm-search" in LAZY_CSS
-    assert "  .doc-editor .cm-search" not in LAZY_CSS
+    #: No rule is the document's alone: a `.doc-editor .cm-search` selector is the second of a pair
+    #: that names `.note-surface .cm-search` on the line before it (the touch close button's rule).
+    for found in re.finditer(r"^[ \t]+\.doc-editor \.cm-search", LAZY_CSS, re.M):
+        before = LAZY_CSS[: found.start()].rstrip().rsplit("\n", 1)[-1]
+        assert ".note-surface .cm-search" in before, before
