@@ -8408,3 +8408,24 @@ def test_the_map_of_meaning_names_groups_and_draws_ties_with_one_recipe() -> Non
     assert 'data-help-for="graph-layout-help"' in html and 'id="graph-layout-help"' in html
     assert "The meaning map" in design and "gcDrawMeaningNames" in design
     assert "mapLinks" not in canvas.replace("graphLate.mapLinks", "")  # one tie builder, in graph.js
+
+
+def test_a_glyph_swapping_toggle_is_complete() -> None:
+    """L457: `data-glyph-on` needs its `-off`, `aria-pressed` and a glyph that is one of the two."""
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1] / "frontend"
+    files = [root / "index.html", *(root / "surfaces").glob("*.html")]
+    found = 0
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        for tag in re.finditer(r"<button\b[^>]*data-glyph-on=[^>]*>.*?</button>", text, re.S):
+            found += 1
+            html = tag.group(0)
+            on = re.search(r'data-glyph-on="([^"]+)"', html).group(1)
+            off = re.search(r'data-glyph-off="([^"]+)"', html)
+            assert off and "aria-pressed=" in html, f"{path.name}: {on} needs data-glyph-off and aria-pressed"
+            icon = re.search(r'<i class="ph ([^" ]+)', html)
+            assert icon and icon.group(1) in (on, off.group(1)), f"{path.name}: glyph is neither state"
+    assert found >= 2

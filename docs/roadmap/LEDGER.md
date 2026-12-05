@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 109 | 4 | 0 | 16 | 209 |
+| ui-modernisation | 96 | 102 | 4 | 0 | 16 | 202 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 6 | 0 | 0 | 0 | 6 |
 | general | 0 | 4 | 3 | 0 | 8 | 7 |
-| all | 96 | 119 | 7 | 0 | 24 | 222 |
+| all | 96 | 112 | 7 | 0 | 24 | 215 |
 
 ## graph
 
@@ -73,9 +73,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L418** `ui-modernisation` open, S: Sweep other sheets' h3 titles for the same rank clash as .card h3 over .tidy-title. From OPEN.md:1989. Evidence: Tidy fix present (tidy-lazy.css:61 .tidy-nav .tidy-title); no sweep of other h3 titles found
 - [ ] **L419** `ui-modernisation` open, S: Fix focus ring clipping: header buttons, Library sub-tab, chat composer at 390. From OPEN.md:2546. Evidence: Mechanical clipping open per row
 - [ ] **L421** `ui-modernisation` open, S: Restyle sidebar Comments, Linked from and Notes rows. From OPEN.md:2694. Evidence: Verified open 2026-11-10
-- [ ] **L422** `ui-modernisation` open, S: Settings row focus should land on the control, not label/head. From OPEN.md:2791. Evidence: settings-find.js openSettingRow; verified open
 - [ ] **L423** `ui-modernisation` open, S: Let help popovers play an exit transition instead of closing at once. From OPEN.md:3468. Evidence: menus.js closeHelpPopovers removes panel on close; no exit transition path found.
-- [ ] **L424** `ui-modernisation` open, S: Restore focus ring on Chat button.active. From OPEN.md:3809. Evidence: Bug recorded; later ring fixes (d8cee9ffa) cover other rows only
 - [ ] **L425** `ui-modernisation` open, S: Verify CSS blank-line tests, picker and 390 layout. From OPEN.md:3810. Evidence: No recorded follow-up sweep
 - [ ] **L426** `ui-modernisation` open, S: Fix rail-dot alignment at 390. From OPEN.md:3580. Evidence: No fix commit found; needs a 390 measurement
 - [ ] **L427** `ui-modernisation` open, S: Count title-only icon buttons outside the Notes list (other tabs, Settings). From OPEN.md:3610. Evidence: Measurement gap; no later count found
@@ -92,26 +90,20 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L438** `ui-modernisation` open, S: Measure dark theme axe target-size/scrollable-region and 1024 width. From OPEN.md:3611. Evidence: Sweep gap; needs THEME=dark axe run
 - [ ] **L439** `ui-modernisation` open, M: Finish help audit: press-drawn menus, JS popovers, Find/dock at 1440, list/outline/find at 390 and 1024, dark. From OPEN.md:975; OPEN.md:3205; OPEN.md:3889. Evidence: Source-level checks exist; a driven browser audit of '/' menu, message menu, board menus not done (needs sweep)
 - [ ] **L440** `ui-modernisation` open, M: Record Radix/shadcn/APG element comparison (Brief 92b). From SESSION_BRIEFS.md:291. Evidence: No Radix block in HISTORY; E19 W20
-- [ ] **L441** `ui-modernisation` open, M: Unify #attach-image 999px radius with #attach-note at 390 px. From OPEN.md:803; OPEN.md:2236. Evidence: 07-whiteboard-misc.css:3634 comment on spread; 04-chat-dock-appearance.css:2852 only has-attachments; radius equality unverified
 - [ ] **L442** `ui-modernisation` open, M: Decide and build a non-modal Guide sheet so the scrim stops dimming the app. From OPEN.md:973; OPEN.md:3016. Evidence: Only appearance-panel is non-modal (appearance-panel-own-lazy.css:3); Guide sheet scrim unchanged, no commit found
 - [ ] **L443** `ui-modernisation` open, M: Decide and fix the Notes dock wrapping to two rows at 1280-1500 with the rail open. From OPEN.md:1486; OPEN.md:1830. Evidence: Row calls it a judgement vs DESIGN.md seven-at-most; needs owner decision
 - [ ] **L444** `ui-modernisation` open, M: Align opened row first line with the chevron (2.6px offset, use 1lh line box). From OPEN.md:1951; OPEN.md:3546. Evidence: 2.6px offset, no fix recorded
-- [ ] **L445** `ui-modernisation` open, M: Fix entry-meta.note-meta and entry-list li overflow at 320/390. From OPEN.md:3698. Evidence: 08-consistency.css:2724 .entry-meta.note-meta; no fix commit found
 - [ ] **L446** `ui-modernisation` open, M: Drive the phone More-sheet paths (agent, Guide, timeline, reminders) at 390. From OPEN.md:746; OPEN.md:3573. Evidence: Touch phone walkthrough; headless drive left toggleAgentPalette hidden at 390
 - [ ] **L447** `ui-modernisation` open, M: Fix Settings scrollToId and notice go:{settings,focus} not scrolling to the control at 390. From OPEN.md:749; OPEN.md:3796. Evidence: Row measured y 1527 of 900 at 390; no fix commit found
 - [ ] **L448** `ui-modernisation` open, M: Rework Band 3 (600-820) header, two rows and 128px at 819. From OPEN.md:1451. Evidence: No change to the band design found in CHANGELOG/HISTORY; design call recorded in row
 - [ ] **L449** `ui-modernisation` open, M: Give the 110 controls with no keyboard focus change a visible focus state (a11yname.js, status-item, ghost.small). From OPEN.md:1815; OPEN.md:1833; OPEN.md:2917. Evidence: No HISTORY/test closing it found by grep; repeats row 1833 (1430). Not re-run
 - [ ] **L450** `ui-modernisation` open, M: Density decision 1: apply panel padding 12 and gutter 8 and fix Notes dock wrap at 1440. From OPEN.md:1845; OPEN.md:3806. Evidence: Design decision pending; Notes dock wrap tied to row 1830
 - [ ] **L451** `ui-modernisation` open, M: Reduce the first-run queue (welcome, recovery key, updates) from 3 acts before dashboard. From OPEN.md:1805; OPEN.md:2600. Evidence: No change found to the first-run queue; row stands
-- [ ] **L452** `ui-modernisation` open, M: Fix smallButton naming worded buttons by tooltip (WCAG 2.5.3). From OPEN.md:2598. Evidence: app.js smallButton comment still says only first-steps fixed
-- [ ] **L453** `ui-modernisation` open, M: Mount confirmDialog/promptDialog above modals instead of beneath. From OPEN.md:2758. Evidence: Verified open; app.js at gzip ratchet
 - [ ] **L454** `ui-modernisation` open, M: Make the eight dialogs bottom sheets at 390 (Brief 59). From OPEN.md:2918. Evidence: Brief 59; no bottom-sheet rule found for those dialogs in 10-responsive.css
 - [ ] **L455** `ui-modernisation` open, M: Brief 56 measures: 1024/820, dark counts, chat, doc AI panel. From OPEN.md:2920. Evidence: Measures not taken; sweep work
 - [ ] **L456** `ui-modernisation` open, M: Density decision 7: chat bubble metadata and library cards. From OPEN.md:3805. Evidence: Only note cards changed
-- [ ] **L457** `ui-modernisation` open, M: Give icon toggles (map toggles, ask-time-travel, ocr-zoom-fit) a glyph swap, not just pressed fill. From OPEN.md:3899. Evidence: wb-map-core still toggles a class only (whiteboard-map.js:2607, 7569); ask-time-travel and ocr-zoom-fit not given glyph swaps. Sweep also saw only 11 toggles with no content.
 - [ ] **L458** `ui-modernisation` open, M: Name and fix dashboard overflow at 320/390/820+ by rerunning the sweep. From OPEN.md:1839; OPEN.md:3701. Evidence: Selectors not named; no fix recorded
 - [ ] **L459** `ui-modernisation` open, M: Move 381 Library-only CSS rules out of the base bundle. From OPEN.md:675. Evidence: Optional follow-up not done; tie on specificity noted
-- [ ] **L460** `ui-modernisation` open, M: Measure dashboard muted text contrast over Wander and Drift backgrounds. From agent-remaining/bgart-1436.md. Evidence: Contrast of the dashboard's muted text over Wander and Drift (`bgartcontrast.js` not run).
 - [ ] **L461** `ui-modernisation` open, M: Draw the Atlas feminine right arm in front of the hair. From agent-remaining/libtl-0926.md. Evidence: Atlas: the feminine right arm (held out, sowing seeds) sits behind the
 - [ ] **L462** `ui-modernisation` open, L: Fade rows added or removed after first render (needs keyed rendering). From OPEN.md:1941; OPEN.md:3467. Evidence: Needs keyed rendering first; lists redraw whole
 - [ ] **L463** `ui-modernisation` open, L: Dissolve 08-consistency.css and 10-responsive.css (Brief 58). From SESSION_BRIEFS.md:194. Evidence: frontend/css/08-consistency.css still exists (header 'one recipe per repeated shape')
@@ -145,6 +137,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-22** `ui-modernisation` open, S: Give the desk companion menu feedback, greyed rows, a snooze countdown and a resize cursor. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1308. Evidence: Open line in the plan's prose a session could miss. The g3-size-1107 leftovers it points to have no row: figure_do refusal has no feedback, 'Sit on a window' is not greyed, the snooze has no countdown, and the resize cursor is missing.
 - [ ] **L-ui-modernisation-24** `ui-modernisation` open, S: Move stale UI plan pointers and empty headings to HISTORY. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:778. Evidence: Open line in the plan's prose a session could miss. Stale 'Open' pointers will mislead the session into rebuilding: - 5b is built (HISTORY, TIMELINE Brief 55). - The selection ticks (line 684) were built 2026-09-23. - 1695 (line 1285) is fully built. - Decision 6's countjs 'future pass' (line 213) is done. - Empty headings sit at lines 781, 1251, 1253 and 1270.
 - [ ] **L-ui-modernisation-25** `ui-modernisation` open, M: Verify the 28 remaining 1028 shell rows against the running app. From L623 audit-1028-shell S3 S23 S24 S25 S30 S31 S33 S35 S37 S39 S41 S45 S46 S48 S51 S57 S64 S65 S70 S76 S77 S78 S79 S80 S81 S82 S89 S93. Evidence: Siblings S27 S28 S29 S32 S34 S36 S49 S59 S60 S71 S73 S74 S75 were found built in L623, so most of these likely are too, but no pointer found for these; check each against the app (palette recents, cheat sheet on ?, lock throttle hint, pin to top, bulk tag, saved searches, first-run sample, go back after jump, tag rename, manual sort, precache trim, flashEntry test) and close or fix.
+- [ ] **L-ui-modernisation-26** `ui-modernisation` open, M: Adopt the glyph-swap recipe (data-glyph-on/off) on the whiteboard map toggles. From L457 split. Evidence: whiteboard-map.js:2607,7569 toggle a class only; recipe is DESIGN.md glyph-swap row
 
 ## timeline
 

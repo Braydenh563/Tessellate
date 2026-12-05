@@ -5288,6 +5288,11 @@ span > .chip {
   border-radius: var(--radius-md);
   padding-inline: var(--space-5);
 }
+/* L441: at 390 the tool-group pill rule (above) made the attach-image button
+   999px beside the attach-note button at the control radius; one shape. */
+.chat-dock-controls #attach-image {
+  border-radius: var(--radius-md);
+}
 
 /* **Capabilities left, mode right.** Asked for: "in the bottom dock, maybe
    have skills, plan and web on the left, with the mode select and settings on

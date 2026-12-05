@@ -6,6 +6,12 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 - Settings: opening Settings before it had been parsed no longer throws at the Ask answerer select; a fill for a control in a nested pane now waits for that pane (settings-models.js:839).
+- Toggles can swap their glyph with the state: a documented recipe (data-glyph-on and data-glyph-off) with a lint, used by Answer as of a date and the OCR Fit the page button.
+- Notes list: a long unbroken string in a note row no longer widens the row at phone width (it ran 526px in a 358px row at 390).
+- Measured the dashboard text contrast over the Wander and Drift backgrounds: no element falls under AA because of the art (3 under AA in both, the same as with the art off).
+- Confirm and prompt dialogs opened from a native dialog (the recovery key) now appear above it instead of beneath.
+- Chat composer: the attach-image button keeps the control corner radius at phone width (was a full pill beside the square attach-note button).
+- Closed three ui-modernisation rows already built (L422 settings find lands on the control, L424 chosen chat mode keeps its focus ring, L452 worded small buttons keep their own names) and guarded the last with a test.
 - Faster: the first board after an update opens in about 0.5 s instead of 1.4 s here; the server strips and compresses every script and stylesheet at start, behind the lock screen, instead of on the first fetch of each of the board code's 186 files (PR 333).
 - Internal: settings-wiring.js drops from 2,302 to 1,989 lines, the last script over 2,000; what a shortcut does (`runShortcut`, Reset, the status line) moved to the lazy shortcut-run.js and the composer's file drop, paste and upload code to the lazy capture-upload.js, both with stand-ins so a first chord, drop or Save loads them. Boot gzip total 248,668 bytes; globals unchanged at 5,834.
 - Internal: settings.js drops from 3,667 to 1,997 lines; the look and appearance panels, the settings search, hint and changelog tools, and the folds, job overview and currency editor moved into four lazy sibling scripts (settings-looks.js, settings-appearance.js, settings-pane-tools.js, settings-sections.js), and the shared-scope name cap fell to 5,891 (L-world-class-914).
