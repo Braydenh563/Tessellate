@@ -926,20 +926,7 @@ Entries are the owner's words, then the recommendation. Bugs come first, then de
 
 ### 12z Learnability, 2026-10-10 (INBOX 749)
 
-The owner asked for "learnability" by name; no plan measured it. Five
-numbers, each a Playwright run on a fresh profile, kept in
-`scratchpad/ui-sweeps/learn.js` and reported in Brief 41's five lines:
-
-| Measure | Today | Bar |
-| --- | --- | --- |
-| Time from first paint to a saved note, with no help opened | unmeasured | under 60 s |
-| Tour steps whose target is visible and non-empty (INBOX 745) | unmeasured | all |
-| Controls with a `data-help-for` popover, per surface | unmeasured | every control not self-describing |
-| Guide questions answered from `help_chat.py` for the twenty first-week tasks | unmeasured | 20 of 20 |
-| Keyboard shortcuts discoverable from the surface (a sheet or a tooltip) | unmeasured | all |
-
-Decision: learnability work is a row here, measured by these five, never a
-new plan; the first-run queue (Brief 37) and the Guide's topics carry it.
+Measured and met 2026-12-05 (wc-lane-d): see HISTORY.md, "Moved from the plans, 2026-12-05 (wc-lane-d: UI_MODERNISATION)". The decision stands: learnability work is a row here, measured by `scratchpad/ui-sweeps/learn.js`, never a new plan.
 
 ## Phase 13: the design review, every surface against the principles (Fable, 2026-10-10)
 
@@ -1097,10 +1084,10 @@ Obsidian's vault statistics.
 | --- | --- | --- | --- | --- |
 | 1 | expansion | Statistics page: built | Built by Brief 89; moved to HISTORY.md ("Moved from the plans, 2026-10-10 (UI_MODERNISATION statistics and utilities, Brief 89)") | |
 | 2 | expansion | Weekly review card: built | Built by Brief 89; moved to HISTORY.md ("Moved from the plans, 2026-10-10 (UI_MODERNISATION statistics and utilities, Brief 89)") | |
-| 3 | redesign | Its charts from the Ask chart recipe on D3 scales (VC3 above) | no tick label overlap at 390; one chart recipe in DESIGN.md | 11, 7 |
-| 4 | fix | The usage list's 82 unused features feed the weekly offer (12z, rule 6) | the dashboard offers one a week | 6 |
+| 3 | redesign | Its charts: built | Built or verified 2026-12-05 (wc-lane-d); moved to HISTORY.md ("Moved from the plans, 2026-12-05 (wc-lane-d: UI_MODERNISATION)") | |
+| 4 | fix | The weekly offer of an unused feature: built | Built or verified 2026-12-05 (wc-lane-d); moved to HISTORY.md ("Moved from the plans, 2026-12-05 (wc-lane-d: UI_MODERNISATION)") | |
 | 5 | optimisation | Chat's statistics answers: built | Built by Brief 89; moved to HISTORY.md ("Moved from the plans, 2026-10-10 (UI_MODERNISATION statistics and utilities, Brief 89)") | |
-| 6 | expansion | Statistics inside a window or topic ("notes about the harbor this month"; CHAT_PLAN catalogue A18) | the A18 rows at 1.0 | 12 |
+| 6 | expansion | Statistics inside a window or topic: built | Built or verified 2026-12-05 (wc-lane-d); moved to HISTORY.md ("Moved from the plans, 2026-12-05 (wc-lane-d: UI_MODERNISATION)") | |
 
 **Briefs.** 37 (row 4), 65 (row 6), 75 (row 3), 89 (rows 1, 2, 5).
 

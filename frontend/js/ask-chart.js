@@ -226,7 +226,9 @@
     rows.forEach((row, i) => {
       const cx = xAt(i);
       if (i % every === 0 && (chart.kind !== "scatter" || i === 0 || i === rows.length - 1)) {
-        const text = askChartSvgEl("text", { x: cx, y: ASK_CHART_H - pb + 16, "text-anchor": "middle", class: "ask-chart-axis" });
+        //: 20 below the floor, so a name reaching back under the axis clears
+        //: the "0" tick's 12px line box (statistics row 3, 320 and 390).
+        const text = askChartSvgEl("text", { x: cx, y: ASK_CHART_H - pb + 20, "text-anchor": "middle", class: "ask-chart-axis" });
         text.textContent = askChartFit(askChartLabel(chart, row.label), chart.kind === "scatter" ? 80 : slot * every - 6);
         svg.appendChild(text);
       }

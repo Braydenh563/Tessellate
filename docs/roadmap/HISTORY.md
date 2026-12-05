@@ -59805,3 +59805,40 @@ Closed 2026-12-05 (wc-lane-d). 5b: the calendar is built (TIMELINE_PLAN Phase 5,
 ### VC3: chart axis numbers
 
 - **VC3, D3 scales, axes and number formats for the Ask and statistics charts** (M, rank 3). `ask-chart.js` `askChartTicks` returns at most five integer ticks and the charts are hand-built SVG; D3 ships scale 32, shape 63, axis 4 and format 24 exports with 1, 0, 0 and 0 called. Measure: a chart with a 0 to 1,240 range gets round ticks (`scaleLinear().nice().ticks(5)`) and thousands separators; `contrast.js` and `docks.js` stay green; the chart's PNG export (`askChartPng`) still renders. **Design call 2026-12-05 (wc-lane-d), recommendation taken (standing order 3):** keep `askChartTicks`, not D3. `scaleLinear().nice().ticks(5)` on 0 to 1,240 gives eight ticks by 200 (0 to 1,400), against the five-tick cap that `test_chart_ticks_are_sound_for_every_top_from_0_to_1240_l80` holds over all 1,241 tops, and it would put `d3.v7.min.js` (279,706 bytes) in the Ask bundle for ticks the hand code already rounds (0, 500, 1,000, 1,500). **Built:** thousands separators on the axis (`toLocaleString`, as the chips and total already did), the axis widened from 36 to 40 units so "9,999" (32.8 at 12px) fits. Measured at 320 and 1440 in both themes: labels 2,000 to 8,000 start at x 0.8 to 1.1 inside the viewBox; Save as PNG downloads (18,720 and 37,759 bytes). Tests: `tests/test_code_documents.py` (tick labels).
+
+### 12z Learnability, 2026-10-10 (INBOX 749)
+
+The owner asked for "learnability" by name; no plan measured it. Five
+numbers, each a Playwright run on a fresh profile, kept in
+`scratchpad/ui-sweeps/learn.js` and reported in Brief 41's five lines:
+
+| Measure | Today | Bar |
+| --- | --- | --- |
+| Time from first paint to a saved note, with no help opened | unmeasured | under 60 s |
+| Tour steps whose target is visible and non-empty (INBOX 745) | unmeasured | all |
+| Controls with a `data-help-for` popover, per surface | unmeasured | every control not self-describing |
+| Guide questions answered from `help_chat.py` for the twenty first-week tasks | unmeasured | 20 of 20 |
+| Keyboard shortcuts discoverable from the surface (a sheet or a tooltip) | unmeasured | all |
+
+Decision: learnability work is a row here, measured by these five, never a
+new plan; the first-run queue (Brief 37) and the Guide's topics carry it.
+
+**Measured 2026-12-05 (wc-lane-d), every bar met:**
+
+| Measure | Measured | Bar |
+| --- | --- | --- |
+| First paint to a saved note, no help opened | 4.6 s and 7 actions on a fresh data dir at 1440 (set the password, close the welcome with Escape, the "Add a note" line, type, Save) | under 60 s |
+| Tour steps visible and non-empty | 78 of 78 at 1440 and 390, 0 faults (`toursteps.js`) | all |
+| Icon-only controls with no tooltip, description or `data-help-for` | 0 on each of the seven tabs (43 to 62 visible controls each) | 0 |
+| Guide first-time right on twenty first-week tasks | 12 of 20 before, 20 of 20 after four keywords (`capture` "first note", `import-apps` "from another app", `attachments` "picture to a note", `security` "note private"); `tests/test_learnability_12z.py` | 20 of 20 |
+| Shortcuts on the ? sheet | 32 of 32 registry entries | all |
+
+### Statistics rows 3, 4 and 6 (Brief 72b)
+
+| 3 | redesign | Its charts from the Ask chart recipe on D3 scales (VC3 above) | no tick label overlap at 390; one chart recipe in DESIGN.md | 11, 7 |
+| 4 | fix | The usage list's 82 unused features feed the weekly offer (12z, rule 6) | the dashboard offers one a week | 6 |
+| 6 | expansion | Statistics inside a window or topic ("notes about the harbor this month"; CHAT_PLAN catalogue A18) | the A18 rows at 1.0 | 12 |
+
+- **Row 3, built:** the Statistics page's charts were already the Ask chart recipe (`statsChart` calls `drawAskChart`; DESIGN.md "A chart answering a question" is the one recipe). Measured on the Statistics page at 320, 390, 820 and 1440 in both themes: two label overlaps at 320 and 390, each the y axis's "0" against the first month or feature name, whose baselines were 12 units apart under a 14.4 line box. The names now sit 20 below the plot's floor: 0 overlaps, 0 labels past the chart's sides or bottom at all four widths. Test: `tests/test_stats_chart_corner.py`. The D3 half is VC3's call (above).
+- **Row 4, verified built:** `offerUnused` (dash-day.js) shows one feature not used in 90 days under the day's lines, from `/usage/offer` (`core/usage.py` `weekly_offer`: once a week, every unused feature before one repeats). Tests: `tests/test_usage_offer_l226.py` (5 pass). A data dir whose ledger is younger than the 90-day window offers nothing, by design.
+- **Row 6, verified built:** L-chat-95 (64c26b850), `test_a18_a_topic_count_inside_a_window_counts_the_window`.
