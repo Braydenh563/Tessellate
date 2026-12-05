@@ -160,7 +160,7 @@ async function restore(page, node) {
   const now = await look(page);
   if (now.sig === node.sig && JSON.stringify(now.candidates) === JSON.stringify(node.candidates)) { restores++; return true; }
   replays++;
-  return replay(page, node.path);
+  return replay(page, node);
 }
 // L-general-89: the first step of a path that landed on a tab page is a direct
 // route (switchTab, the call the tab button makes), not home plus a click: the
@@ -284,8 +284,8 @@ const clickKey = timed('click', 'nClick', clickKey0);
         inPlace = now.sig === node.sig && JSON.stringify(now.candidates) === JSON.stringify(node.candidates);
         if (seen.has(now.sig)) continue;
         const path = [...node.path, key];
-        const pg = now.sig.split(' | ')[0].split('~')[0];
-        if (depth === 1 && /^tab-/.test(pg) && !/ \| ON:/.test(now.sig)) tabOf.set(key, pg);
+        const pageId = now.sig.split(' | ')[0].split('~')[0];
+        if (depth === 1 && /^tab-/.test(pageId) && !/ \| ON:/.test(now.sig)) tabOf.set(key, pageId);
         seen.set(now.sig, { depth, path, name: path.map((k) => k.split('|').slice(1).join('|')).join(' > ') });
         if (depth < MAXD) next.push({ path, sig: now.sig, candidates: now.candidates, page: now.sig.split(' | ')[0] });
       }
