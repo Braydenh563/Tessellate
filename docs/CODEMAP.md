@@ -2,9 +2,9 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9424, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12934, test files 3731, tests 27000, plan headings 700, app scripts 44, boot scripts 60, script files 619.
+Counts: frontend functions 9421, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12934, test files 3731, tests 27000, plan headings 700, app scripts 42, boot scripts 58, script files 618.
 
-## Frontend functions (9424)
+## Frontend functions (9421)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -100,12 +100,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openReminders` | frontend/js/store.js:89 |
 | `publishNotes` | frontend/js/store.js:68 |
 | `setEditingNote` | frontend/js/store.js:77 |
-
-### frontend/js/lock-prompt.js (1)
-
-| Name | File:line |
-|---|---|
-| `askPasswordPrompt` | frontend/js/lock-prompt.js:11 |
 
 ### frontend/js/lazy-entries.js (12)
 
@@ -940,14 +934,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `speakText` | frontend/js/media.js:291 |
 | `startMicLevelMeter` | frontend/js/media.js:206 |
 
-### frontend/js/status-privacy.js (3)
-
-| Name | File:line |
-|---|---|
-| `paintPrivacyChip` | frontend/js/status-privacy.js:17 |
-| `refreshPrivacyChip` | frontend/js/status-privacy.js:31 |
-| `startPrivacyChip` | frontend/js/status-privacy.js:41 |
-
 ### frontend/js/status.js (88)
 
 | Name | File:line |
@@ -1045,16 +1031,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `aiOfflineDismissed` | frontend/js/status-banners.js:124 |
-| `aiOfflineNoticeHidden` | frontend/js/status-banners.js:120 |
-| `dismissAiOffline` | frontend/js/status-banners.js:132 |
-| `noteServerDown` | frontend/js/status-banners.js:53 |
-| `noteServerUp` | frontend/js/status-banners.js:62 |
-| `pollServerHealth` | frontend/js/status-banners.js:90 |
-| `renderAiOfflineNotice` | frontend/js/status-banners.js:147 |
-| `retryServerNow` | frontend/js/status-banners.js:103 |
-| `scheduleServerDownRetry` | frontend/js/status-banners.js:77 |
-| `showServerDownBanner` | frontend/js/status-banners.js:34 |
+| `aiOfflineDismissed` | frontend/js/status-banners.js:174 |
+| `aiOfflineNoticeHidden` | frontend/js/status-banners.js:170 |
+| `dismissAiOffline` | frontend/js/status-banners.js:182 |
+| `noteServerDown` | frontend/js/status-banners.js:103 |
+| `noteServerUp` | frontend/js/status-banners.js:112 |
+| `pollServerHealth` | frontend/js/status-banners.js:140 |
+| `renderAiOfflineNotice` | frontend/js/status-banners.js:197 |
+| `retryServerNow` | frontend/js/status-banners.js:153 |
+| `scheduleServerDownRetry` | frontend/js/status-banners.js:127 |
+| `showServerDownBanner` | frontend/js/status-banners.js:84 |
 
 ### frontend/js/status-bar.js (16)
 
@@ -7466,6 +7452,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `surfaceFailed` | frontend/js/load-failed.js:9 |
+
+### frontend/js/lock-prompt.js (1)
+
+| Name | File:line |
+|---|---|
+| `askPasswordPrompt` | frontend/js/lock-prompt.js:11 |
 
 ### frontend/js/manual.js (7)
 
