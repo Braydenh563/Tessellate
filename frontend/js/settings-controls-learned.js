@@ -31,10 +31,8 @@
   //: still renders, under its own name, rather than vanishing: a switch the
   //: person cannot see is a switch they cannot turn off, which is the one
   //: thing this section exists to prevent.
-  //: The third word is what a model changes, read from the code (L-chat-294): "works" runs by rule with none
-  //: (`margin.read` without `judge`, `resurface`, the grounding check, the correction memory); "better" has a rule
-  //: pass and asks a model for more (`facts.run_pass` claims, the open-question pairing); "needs" cannot run
-  //: without one (the bench compares installed models).
+  //: The third word is what a model changes, read from the code (L-chat-294): "works" runs by rule with none, "better" has a
+  //: rule pass and asks a model for more, "needs" cannot run without one (the bench compares installed models).
   const LEARNED_SWITCH_COPY = {
     night_shift: ["Night shift", "Reads notes you have added or changed and works out what they claim.", "better"],
     margin_reader: ["Margin reader", "Adds notes in the margin of a note as you read it.", "works"],
@@ -160,11 +158,7 @@
       const noModel = needs === "needs" && aiIsOff();
       const { row, box } = learnedRow(title, [hint, LEARNED_MODEL_LINE[needs], noModel ? "No model is connected, so it cannot run." : ""].filter(Boolean).join(" "));
       box.checked = Boolean(value);
-      if (noModel) {
-        box.disabled = true;
-        row.classList.add("disabled-row");
-        row.dataset.needsModelOff = "1";
-      }
+      if (noModel) row.dataset.needsModelOff = "1";
       //: Disabled rather than hidden while paused: the master says these are
       //: off, and a row that disappeared would leave no way to see what the
       //: master is holding down. `.disabled-row` is the app's own class for

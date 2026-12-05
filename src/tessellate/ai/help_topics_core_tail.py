@@ -966,7 +966,7 @@ TAIL_TOPICS.extend(
                 "The layout picker: tree, radial, logic chart, "
                 "timeline, fishbone, tree table or free; Tidy lays every unpinned topic out again. "
                 "View sets Colour by (branch, category, age, note) and opens every "
-                "folded branch (Alt+1: fold every branch); Present branches shows it branch by branch. A topic's menu, "
+                "folded branch (Alt+1: fold every branch); Present (top bar) shows it branch by branch. A topic's menu, "
                 "Content, Markers sets a priority (1 to 5), progress, a "
                 "flag, a start day, a due day (and time) and up to six icons; View, Gantt chart draws "
                 "a bar from start to due for each topic with both; "
@@ -1527,7 +1527,7 @@ TAIL_TOPICS.extend(
                 "the tag, person or word its notes share most, and its legend entry "
                 "finds those notes and opens its card, where Summarise asks your "
                 "local model for one sentence (with none, Summary (no AI)), "
-                "File as a category files its notes under one category (the card names where most sit), "
+                "File as a category files its notes under one category, "
                 "and the pencil renames it (the arrow restores it). "
                 "Its dots hold Merge with and Remove topic; the legend's Reset topic edits undoes both. "
                 "On the map, drag a topic's name to move all its notes together "
@@ -1537,7 +1537,7 @@ TAIL_TOPICS.extend(
                 "kind of link on the map (press one to take those links off, again "
                 "to bring them back) and per property value (press to light those "
                 "notes). Colour: Note type paints each note its type's colour (Person, Project, Meeting, Book and Place come built in). "
-                "In Trace, a step marked +2 has two more reasons its notes relate; point at it to read them."
+                "In Trace, arrows show the way, a click on a dashed route reads it, and a step marked +2 has two more reasons (point at it)."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },

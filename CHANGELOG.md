@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Quiz sources (L-chat-284): a Chat quiz draws from a topic, a note, a category ("quiz me on my Uni notes"), a tag ("#exam") or several notes named together, keeps its place across turns, and the bare ask offers a chip per kind of source.
 - Quiz in Chat (L-chat-283): "quiz", "quiz me", "test me", "quiz me on X" and "make flashcards" start the quiz flow with a model or none (a model once answered "Counted your notes"); with no topic Chat asks which topic, category, tag or note, and the Ask box points a quiz to Chat with a button that sends it there.
+- Keyboard shortcuts sheet (L-ui-modernisation-14): Always available now lists F2 rename, the arrow, Home and End keys between cards, Shift+click range ticking, and Ctrl+A, Esc and Delete in a selection.
+- Board and mind map: a Present button in the top bar (L-whiteboard-79; a Present branches row in the palette for a map); the presentation bar's page number and picker are one compact control reading "1 of 4 · title" in body colour (L-whiteboard-80; 603px to 381px at 1440).
+- Graph, Trace (L-graph-22, L-graph-23; L-graph-24 theme switch not reproduced): Generate from path is a filled accent button (contrast 7.69 light, 8.01 dark; it read as disabled under the generic summary rules); a trace frames every route's notes, a click on a dashed route reads it, and an arrowhead on each step shows the way, in its route's colour. Guide topic and help updated.
 - Chat answers "what goals do I have" and "what's left on <goal>" from the Goals tab, with a model or without; the Dashboard has an opt-in Goals widget.
 - A pattern you confirm or mark not right in Tidy keeps an Undo on its row.
 - The app starts about 200 ms lighter on a slow machine: the companion picks its first perch after the page has drawn.

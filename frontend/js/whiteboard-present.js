@@ -94,13 +94,13 @@
     steps[at].enter?.();
     wbPresentCaption(at, steps);
     //: **The page number, typeable** (INBOX 1694 b, value-field.js): a small field before the page picker, "2" then
-    //: "of 5: Title". Type a number and Enter to go there; Escape puts it back. Built on a presentation's first step,
+    //: "of 5 · Title". Type a number and Enter to go there; Escape puts it back. Built on a presentation's first step,
     //: removed with it; the picker beside it is the list of every page with its title.
     if (!wbPresent.pageField) {
       const slot = document.getElementById("wb-present-count");
       const host = document.createElement("span");
       host.className = "wb-present-page";
-      slot?.before(host);
+      slot?.prepend(host);
       wbPresent.pageField = valueField(host, {
         value: at + 1,
         min: 1,
@@ -146,7 +146,7 @@
     if (wbStudy.on) wbMapStudySyncBar();
     if (!slot) return;
     //: The page number is the bar's typeable field (`wbPresentPageField`); the opener says the rest.
-    const caption = `of ${steps.length}: ${steps[at].title()}`;
+    const caption = `of ${steps.length} \u00b7 ${steps[at].title()}`;
     const items = steps.map((step, i) => ({
       label: `${i + 1}. ${step.title()}`,
       run: () => wbPresentShow(i),
@@ -428,6 +428,11 @@
     else if (event.key === "End") wbPresentShow(wbPresent.steps.length - 1);
     else if (step) wbPresentShow(wbPresent.at + step);
   }, true);
+
+  //: The top bar's Present: the View menu's row, one click from the canvas.
+  document.addEventListener("click", (event) => {
+    if (event.target.closest?.("#wb-present-btn") && !wbPresent) wbStartPresenting();
+  });
 
   //: The bar's three, by delegation: the script can run before the bar is parsed.
   document.addEventListener("click", (event) => {

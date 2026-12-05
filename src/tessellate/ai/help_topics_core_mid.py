@@ -427,8 +427,8 @@ MID_TOPICS: list[dict] = [
             "address",
         ),
         "body": (
-            "Settings, About says which version you have, the build and when it started, the address and port "
-            "the app runs at, and whether the data folder is writable, as a grid of facts; Copy details puts them on the clipboard for a bug report. It also checks for a newer one. When a check finds one, a bar appears at the top with an "
+            "Settings, About says which version you have and has the Check for updates button, with the build and when it started, the address and port "
+            "the app runs at, and whether the data folder is writable, as a grid of facts; Copy details puts them on the clipboard for a bug report. When a check finds one, a bar appears at the top with an "
             "Update button and a close; the Windows app installs it when you "
             "press Update, and nothing installs before that. Closing the bar "
             "hides it for that version, and Show the update bar turns it off. "
