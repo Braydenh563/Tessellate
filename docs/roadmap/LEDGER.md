@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 6 | 0 | 0 | 0 | 6 |
+| chat | 0 | 3 | 0 | 0 | 0 | 3 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 0 | 2 |
 | general | 0 | 1 | 1 | 0 | 8 | 2 |
-| all | 96 | 18 | 2 | 5 | 27 | 116 |
+| all | 96 | 15 | 2 | 5 | 27 | 113 |
 
 ## graph
 
@@ -93,10 +93,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-35** `ui-modernisation` owner-call, S: Some numbered rows under a chat answer run 300 px wider than the rest (1712). From UI_MODERNISATION_PLAN 1712 (INBOX). Evidence: Numbered answer rows with a picture ran about 300 px wider. Not reproduced 1100 to 1920 px: the Chat Sources grid, the popup agent's cmdSourceRow list and the Ask records all draw equal widths, and none puts a picture in a numbered row. Recommendation: ask the owner for the window width and whether it was the popup agent, the Chat tab or the Ask tab. Text in HISTORY.md ("What 1698 left, placed as rows, 2026-12-05").
 - [ ] **L-ui-modernisation-37** `ui-modernisation` owner-call, S: Examples of the composer's remaining response issues (1719 c). From UI_MODERNISATION_PLAN 1719(c) (INBOX). Evidence: The composer deep-audit rounds are built (CHANGELOG). The owner was to give examples of the remaining response issues and has not yet. Recommendation: ask for two or three questions with the answers they got. Text in HISTORY.md ("Desk companion items, placed as rows, 2026-12-05").
 - [ ] **L-chat-281** `chat` open, M: Goal target days join the agenda: composer_plan 'what's due this week', the Timeline and the Dashboard due count. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
-- [ ] **L-chat-282** `chat` open, M: No-model goal acts: 'add <step> to <goal>', 'tick <step>', 'make a goal called X' in Chat with Undo (decision 38), parity with edit_goals. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
 - [ ] **L-ui-modernisation-38** `ui-modernisation` blocked-hardware, S: Phone bar and More sheet on a real phone: safe-area insets and the smooth scroll-to-top under reduced motion. From UI_MODERNISATION_PLAN, INBOX 1314. Evidence: headless Chromium resolves safe-area insets to 0; built 2026-10-19 (phone-more.js, the five-column bar)
-- [ ] **L-chat-290** `chat` open, L: Chat acts for goals, quizzes, reminders and boards on the same registry as templates, the highest-value gaps from the audit first. From owner 2026-12-05 smart assistant over the notebook, via hub. Evidence: no template act in Chat; acts are split between composer and agent tools
-- [ ] **L-chat-291** `chat` open, M: Composer writes persona greetings with no model: per-persona voice tables (frames plus the day's facts: reminders due, recent notes, goals); Regenerate rotates frames and stays enabled, its tooltip says a model would write it; a custom persona gets the nearest built-in voice with its own name; test_voice_tables covers every built-in persona. The owner adds: the greeting follows each persona's prompt text, not its name; a custom prompt's cues (role nouns such as pirate captain, tone words such as cheerful, dry, formal, tired, the {name} placeholder) pick or blend frames, nearest built-in only with no cue; tests: every built-in plus three custom prompts (pirate, formal, no cues), each different, none quoting the prompt. From owner 2026-12-05 persona greetings with no model, hub call. Evidence: Dashboard greeting needs a model; persona picker has 7 built-ins
 - [ ] **L-chat-292** `chat` open, M: A goal step with a day becomes a reminder ('remind me about <step> friday'); ticking the reminder ticks the step. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
 - [ ] **L-ui-modernisation-39** `ui-modernisation` open, S: Capture a thought: caret reported 3 lines tall on an empty body. From owner bug, hub 2026-12-05. Evidence: Not reproduced at head: caret in the empty #entry-content measured 20px tall (line-height 23.2px) at 1440, 800 and 390, on first focus, refocus, programmatic clear and Esc. Needs the owner's browser and build.
 - [ ] **L-ui-modernisation-42** `ui-modernisation` open, L: Split the rest of filterLibraryImagesGallery's tile loop into builders. From lane E row 7, frontend/js/library.js filterLibraryImagesGallery. Evidence: thumb, tick, deleter, renamer and actionMenu split out as filterLibraryImagesGallery.* builders (seed 1568 to 1217 lines, measured by tests/_js_sizes.py). Still one closure of 1,217 lines; next seams in order: caption field (syncCaptionClamp, provenance, setCaptionState, startEditingCaption), OCR text (ocrBtn, line ~650 to 800), vision OCR (~800 to 1090), reading and uses (revealReading, uses, ~1190 to 1450). Each shares image and its fields through closure locals, so pass them as arguments. Each shares image and its fields through closure locals, so pass them as arguments.
