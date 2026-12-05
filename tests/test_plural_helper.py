@@ -1,4 +1,6 @@
-"""Sweep 1028b W14: a count in words goes through `nounCount(n, one, many)`
+"""Source text: the rule is that no template literal in the frontend source always pluralises, which is a fact about the code, not a behaviour.
+
+Sweep 1028b W14: a count in words goes through `nounCount(n, one, many)`
 (prefs.js), never a template literal that always pluralises. "1 more tags" was
 on the note card's tag fold and "1 more notifications" in the bell; the same
 shape sat in nine more places. The remaining unguarded literals are ones whose

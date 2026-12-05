@@ -1,4 +1,6 @@
-"""Saved searches are drawn when the Notes surface is built (L-world-class-160).
+"""Source text: when saved searches are drawn is decided in search.js and the notes surface code, which pytest cannot run.
+
+Saved searches are drawn when the Notes surface is built (L-world-class-160).
 
 `search.js` loads lazily, after the preferences say there are saved searches,
 and its closing `renderSavedFinds()` ran before the Notes surface (and so
