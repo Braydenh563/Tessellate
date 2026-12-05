@@ -1,9 +1,9 @@
-"""L-general-106: the companion's own placement check leaves it alone while its size grip is held.
+"""Source text: `nameMarkBuddyCheck` is a browser-global function over live DOM and pointer state; the text pins the guard a companion sweep measured.
+
+L-general-106: the companion's own placement check leaves it alone while its size grip is held.
 
 `nameMarkBuddyCheck` stepped the figure aside mid-pull, so the grip's origin moved under the pointer and the size read
 low (companionlife sweep: 1.24 against 1.3). Dragging and walking were already excused; sizing now is too.
-
-Reads source text because `nameMarkBuddyCheck` is a browser-global function over live DOM and pointer state; the text pins the guard a companion sweep measured.
 """
 
 from __future__ import annotations

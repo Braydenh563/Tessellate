@@ -34,7 +34,6 @@ test_asset_cache_busting.py
 test_asset_strip.py
 test_atlas_acts_1589.py
 test_atlas_breath_687.py
-test_atlas_carry_and_holds_1589.py
 test_atlas_composite_1101.py
 test_atlas_cover_1587.py
 test_atlas_daylife_1719.py
@@ -414,7 +413,6 @@ test_doc_toolbar_reach.py
 test_doc_type_fields.py
 test_doc_type_picker.py
 test_doc_typing_dx1.py
-test_dock_fold_word_s21.py
 test_dock_grammar.py
 test_dock_help_507.py
 test_dock_menu_switch_1110.py
@@ -565,7 +563,6 @@ test_guide_social_1414.py
 test_harness_plan_card.py
 test_has_invalidation.py
 test_headings_1029b.py
-test_health_build_stamp.py
 test_heatmap_end_1578.py
 test_hello_ui.py
 test_hello_unlock.py
@@ -624,7 +621,6 @@ test_kept_suggestions.py
 test_label_in_name_1029b.py
 test_label_in_name_1345.py
 test_labels_1031.py
-test_lag2_1109.py
 test_lag_1419.py
 test_lag_attribution_1031.py
 test_lag_companion_1778.py

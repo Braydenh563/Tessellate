@@ -1,10 +1,10 @@
-"""The note formatting bar keeps one control order, folded or open (L-ui-modernisation-34).
-
-Reads source text because the order is a CSS fact: folded, the tools cluster was
+"""Source text: the order is a CSS fact: folded, the tools cluster was
 one flex item with the mode switch pushed after it, so the fold chevron sat left
 of the switch. Measured at 1440 and 390: the chevron's right edge is the same
 folded and open (1390.4 and 332.4), the switch before the outline button before
 the chevron in both.
+
+The note formatting bar keeps one control order, folded or open (L-ui-modernisation-34).
 """
 
 from __future__ import annotations

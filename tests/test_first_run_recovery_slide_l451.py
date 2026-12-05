@@ -1,7 +1,7 @@
-"""L451: the recovery offer is a slide of the welcome card, so a person who reads the welcome meets two first-run
-acts (the card, the key they asked for), not three. A welcome skipped from its first card still gets the dialog.
+"""Source text: the welcome card is built in `onboarding.js` from browser globals; the text pins the call sites that a first-run sweep drove.
 
-Reads source text because the welcome card is built in `onboarding.js` from browser globals; the text pins the call sites that a first-run sweep drove.
+L451: the recovery offer is a slide of the welcome card, so a person who reads the welcome meets two first-run
+acts (the card, the key they asked for), not three. A welcome skipped from its first card still gets the dialog.
 """
 from pathlib import Path
 
