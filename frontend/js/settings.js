@@ -4,20 +4,17 @@
 //
 // Load order: everything here that reaches into another file is a runtime
 // call inside a function or a listener, never a parse-time reference. The
-// one exception ran the other way, and is why `applyAppearance()` (with
-// `startBgArt()`) and `renderBrandLogo()` are called at the very end of this
-// file rather than from app.js: they read functions defined here, so called
-// from app.js's top level they threw before this file had loaded. The
-// head's pre-paint script already applied the saved look, so this later
-// call changes nothing a person can see.
+// exception is `applyAppearance()` (with `startBgArt()`) and
+// `renderBrandLogo()`, called at the very end of this file: they read
+// functions defined here, so from app.js's top level they threw. The head's
+// pre-paint script already applied the saved look, so the later call
+// changes nothing a person can see.
 //
-// Deliberately left in app.js: `applyPalette()` (the whole app's palette),
-// the brand emblem (used by the lock screen, the tour, the chat avatar),
-// the UI-state mirroring (`watchMirroredUiKeys`, run at app.js's top level)
-// with `LOOK_KEYS`, and the AI status pill (app-shell chrome with callers
-// everywhere). The other Settings sections (account, web search, models,
-// skills, tools, memory, templates, tasks, backups, shortcuts) render inside
-// the modal this file drives, from wherever their code lives.
+// Deliberately left in app.js: `applyPalette()`, the brand emblem, the
+// UI-state mirroring (`watchMirroredUiKeys`) with `LOOK_KEYS`, and the AI
+// status pill (app-shell chrome with callers everywhere). The other Settings
+// sections render inside the modal this file drives, from wherever their
+// code lives.
 
 //: Every section id, and a new one is invisible until it is in this list, 
 //: `showSettingsSection` un-hides by iterating it, so a section left out is

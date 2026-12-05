@@ -172,7 +172,7 @@
  "src/tessellate/core/jobs.py": 1116,
  "src/tessellate/core/lantrust.py": 887,
  "src/tessellate/core/ocr.py": 1373,
- "src/tessellate/core/overlay/behaviour.py": 1083,
+ "src/tessellate/core/overlay/behaviour.py": 710,
  "src/tessellate/core/overlay/engine.py": 1827,
  "src/tessellate/core/overlay/runner.py": 1124,
  "src/tessellate/core/overlay/sprites.py": 1069,
