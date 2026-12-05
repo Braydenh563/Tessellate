@@ -1111,7 +1111,7 @@ TOPIC_META: dict[str, dict] = {
     #: link" from a tab, that tab's way leads and `tab_badges` is its button (hub, 2026-12-01:
     #: on the Graph the answer named only [[ and its button was Notes).
     "links": {"title": "Linking notes", "path": "Type [[ in a note", "ways": (
-        ("editor", "notes", "Link one note to another by typing [[ and the start of its title, then picking it from the list."),
+        ("editor", "notes", "Link one note to another by typing [[ and picking its title from the list."),
         ("graph", "graph", "On the Graph, click a note, choose Link, then click the other note; or hold Alt and drag one note onto the other."),
         ("note-menu", "", "A note's menu, Link to another, then Link on the other note."),
         ("library", "library", "In the Library, a note's menu, Link to…, then pick the other note."),
