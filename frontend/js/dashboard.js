@@ -84,8 +84,6 @@ const DASH_WIDGETS = {
   "tag-cloud": { title: "ph:cloud Tag cloud", description: "All your tags sized by how often they're used.", render: (...args) => renderTagCloudWidget(...args) },
   categories: { title: "ph:folders Categories", description: "Every category with its note count, click to filter.", render: (...args) => renderCategoriesWidget(...args) },
   mix: { title: "ph:chart-pie Category mix", description: "What share of your notes each category holds, as a pie; a slice opens its notes.", render: (body) => renderCategoriesWidget(body, true) },
-  //: L-ui-modernisation-68: the share of each category as a donut, beside the Categories widget's counts.
-  pie: { title: "ph:chart-pie Notes by category", description: "A donut of your notes by category, the five biggest and the rest.", render: (body) => renderCategoriesWidget.pie(body) },
   //: The key stays `random`, it is a stored widget id and renaming it would
   //: drop the widget off every dashboard that has it turned on. What it does
   //: changed (WORLD_CLASS_PLAN 15, I4): over ten notes it shows the three
@@ -166,7 +164,7 @@ const DASH_DEFAULT_SHOWN = [
 //: offered in the picker rather than appended to every existing dashboard.
 //: Applied only while a saved layout has never seen the widget: once anybody
 //: adds it, or saves a layout with it hidden, the saved layout decides.
-const DASH_OPT_IN = ["activity", "night", "week", "pie", "backups", "goals"];
+const DASH_OPT_IN = ["activity", "night", "week", "backups", "goals"];
 
 //: **The popup tools as widgets** (INBOX 1558, the owner: "cant add the timer,
 //: calculator, converter, stopwatch etc"). A widget draws the tool itself, not
@@ -195,10 +193,13 @@ function dashLayout() {
   //: `{order: [], hidden: []}`, and Reset writes the same, so Reset returns to
   //: this set too.
   const fresh = !saved.order?.length && !saved.hidden?.length;
-  const order = [...(fresh ? DASH_DEFAULT_SHOWN : saved.order || [])];
+  //: The opt-in "Notes by category" donut was a second Category mix
+  //: (L-ui-modernisation-267): a layout that showed it shows Category mix.
+  const pieOn = (saved.order || []).includes("pie") && !(saved.hidden || []).includes("pie");
+  const order = [...new Set((fresh ? DASH_DEFAULT_SHOWN : saved.order || []).map((n) => (n === "pie" ? "mix" : n)))];
   const hidden = fresh
     ? Object.keys(DASH_WIDGETS).filter((n) => !DASH_DEFAULT_SHOWN.includes(n))
-    : [...(saved.hidden || [])];
+    : (saved.hidden || []).filter((n) => n !== "pie" && !(pieOn && n === "mix"));
   for (const name of Object.keys(DASH_WIDGETS)) {
     if (!order.includes(name)) {
       order.push(name); // new widgets append

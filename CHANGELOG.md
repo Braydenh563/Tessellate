@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Dashboard: one category pie. The opt-in Notes by category donut duplicated Category mix and is gone; a dashboard that showed it shows Category mix (L-ui-modernisation-267).
+- Plans: UI_MODERNISATION Phase 12 to 12z checked against the code and the running app; built items moved to HISTORY, what is left is rows L-ui-modernisation-287 to 292.
 - Fixed: a menu opened by a touch hold (the companion's, the graph's, any pointer menu) no longer runs the row under your finger when you lift it; a pointer click counts only after a press that began on the menu.
 - Notes on a goal (L-chat-279): "link the Harbor report note to the Learn Spanish goal" (or "to the step vocab of") waits for Confirm and links the note, "unlink" takes it off; the goal card lists its notes as links, and "what notes are on Learn Spanish" answers in the composer and the agent (new `goal_notes` table, `repo/goal_notes.py`, `edit_goals` actions link_note and unlink_note). Binned and private notes are never listed.
 - Fixed: a tossed companion could end its flight in mid-air when its placement check ran during the throw; the check now waits for the landing.

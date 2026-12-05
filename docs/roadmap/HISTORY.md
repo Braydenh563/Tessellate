@@ -57244,6 +57244,9 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-ui-modernisation-292** `ui-modernisation` partly, M: First-run tour: spotlight steps that keep the neighbouring features visible. From docs/roadmap/UI_MODERNISATION_PLAN.md:930 (owner list 2026-10-10). Evidence: Built: one first-run queue, Done starts the tour, Done removes the first-steps card (HISTORY 'Moved from the plans, 2026-10-11 (uiset, the first-run queue)'). Left: spotlight steps that leave the neighbouring features visible, measured on a fresh profile. Built: Met: tour dim is 60% of the scrim (alpha 0.27, 04-chat-dock-appearance .tour-block-panel); measured 6 basics steps at 1440, light and dark (port 8791, scratch tourn probe): 0 neighbouring labels within 240px of the spot fall from 4.5:1 or better to under 4.5:1 under the dim (median neighbour contrast 4.6 to 9.5)
+- [x] **L-ui-modernisation-291** `ui-modernisation` open, S: Quick access: measure findability, then add a kebabMenu on its title line if needed. From docs/roadmap/UI_MODERNISATION_PLAN.md:928 (owner list 2026-10-10). Evidence: Owner: a subtle meatball icon on the Quick access title line, right-aligned. Recommendation taken: build with kebabMenu only if the census shows the quick access buttons are hard to find; measure first. Built: Already built: app-features.js:695 kebabMenu 'Quick access options' on the title line; measured at 1440 (port 8791): 28x28 button centred on the label's line (both y 200), right edge 1432 = the head's right edge
+- [x] **L-ui-modernisation-267** `ui-modernisation` open, S: Keep one dashboard widget for notes per category (Category mix or Notes by category). From merge of sharp-hypatia into world-class-plan, 2026-12-05. Evidence: frontend/js/dashboard.js:84: ours' Category mix and theirs' opt-in Notes by category both draw notes per category Built: Category mix kept (chart recipe, category colours, slice opens notes); the opt-in Notes by category donut and renderCategoriesWidget.pie removed, a saved layout that showed it shows Category mix (dashLayout, tests/test_dash_one_category_pie_l_ui_267.py)
 - [x] **L466** `ui-modernisation` partly, M: C4 Connect words on sideways phone (no 480 step) and door dialog repeat (design); Versions 'Named only' filter. From ledger-1112 O19. Stays (lane A, 2026-12-05): design items (Connect words at sideways phone, Versions Named only filter) not started. Verified 2026-12-05: Versions "Named" filter exists (index.html:1283); Connect words hidden under container 600px (diagram-lazy.css:1338); sideways-phone case not measured. Built: Measured Connect to... at 844x390 with touch (isMobile, pointer coarse, list pane 560 px): the words are display:none on every row, tapped row included (diagram-lazy.css:1421 under the 600 px container rule hides them unless .dgm-connecting, which a tap never sets), the name has 344 px and none is cut, the arrow is 44 px wide. So no 480 step is needed: the premise (words cutting the name) cannot occur there. Versions 'Named only' exists (index.html:1283). The door dialog repeat is not identifiable from the repo: filed as owner call L-ui-modernisation-286.
 - [x] **L-ui-modernisation-268** `ui-modernisation` open, M: Verify the 28 remaining 1028 shell rows against the running app. From L623 audit-1028-shell S3 S23 S24 S25 S30 S31 S33 S35 S37 S39 S41 S45 S46 S48 S51 S57 S64 S65 S70 S76 S77 S78 S79 S80 S81 S82 S89 S93. Evidence: Siblings S27 S28 S29 S32 S34 S36 S49 S59 S60 S71 S73 S74 S75 were found built in L623, so most of these likely are too, but no pointer found for these; check each against the app (palette recents, cheat sheet on ?, lock throttle hint, pin to top, bulk tag, saved searches, first-run sample, go back after jump, tag rename, manual sort, precache trim, flashEntry test) and close or fix. Built: Checked the 12 features the row names against the running app (8781) or source: shortcuts sheet opens on ?, notes sort has Custom order, #save-search present, tag rename (tag-manager.js:156,219), bulk tags (library-bulk.js:57), sample notebook (first-run.js, POST /help/sample-notebook), lock throttle hint ('Try again in N seconds', settings-wiring.js:294, Retry-After at routes_auth.py:537), back and forward list (nav-history.js), pin in the entry footer (entry-card.js:1112), flashEntry pinned by tests/test_announce_saved_note_z7.py, no precache list exists in sw.js (allow-list runtime cache only). One gap: palette recents, filed as L-ui-modernisation-285. Not done: the S-number audit file is not in the repo, so the 28 ids could not be mapped one to one; I judged by the feature words in the row.
 - [x] **L-general-105** `general` open, S: Fix test_a_late_cross_fade_does_not_draw_over_a_newer_render harness. From lane E, tests/test_library_render_race.py. Evidence: Fails on the hub-wc-batch head without lane E changes: renderLibrary.rows is undefined in the node harness (TypeError reading 'begin', renderLibrary updateDOM). Built: Passes at 3fcf7a649: the harness stands in renderLibrary.rows (begin, row, end) and libraryKeyOf, from the lane D merge; tests/test_library_render_race.py 1 passed.
@@ -61332,6 +61335,41 @@ Built on agent/uimod-224:
 
 1867. **Perf targets, 2026-11-29 (TAKEN 2026-11-29 on the hub's order 3: the recommendations below are the decisions, to be built under L-world-class-844; UX3 stays with the Atlas worker; L-world-class-844):** the row and the audit give no figure to meet for PF10, N4 and PF4 (PF4's audit figure 1,557 KB boot is met: 1,194 KB). Recommendations, to be taken as LEDGER rows when the owner or hub agrees: PF10 at most 50 ms a draw at 4x with 1,100 notes (now 194) and the settle done within 3 s of the first draw (now 4.2 s); N4 p95 frame at most 50 ms at 4x on a 199-note flick (now 150 down, 333 up) by building at most 2 cards a frame (`ROW_WINDOW_BATCH` is 6) and learning each row's real height; SH7 closed as not reproduced (10 to 11 built cards for a 2-card first screen); PF4 at most 1,000 KB decoded of lazy scripts in the first 8 s on a Dashboard boot (now 1,095; the 540 KB characters bundle is the big item left and Atlas is another worker's).
 
+## Moved from the plans, 2026-12-05 (wc-lane-h1: UI_MODERNISATION)
+
+### Steps
+1. The census: today's control heights, gaps, radii, hover boxes, topbar height,
+   per surface (the numbers in this phase).
+2. Tokens and the scale (1), topbar and docks first.
+3. The hover grammar and radius classes (2, 3) with their lints.
+4. The WCAG 2.2 sweep (4) and its fixes, surface by surface.
+5. Pickers (5), then the calendar mode (6).
+6. Metadata rows (7); the editor's active line (8).
+7. DESIGN.md, help, CHANGELOG; the Built block to HISTORY.
+
+Steps 1 to 4 and 6, and step 5's pickers, built 2026-10-10 (Brief 41): moved to HISTORY.md ("Moved from the plans, 2026-10-10 (UI_MODERNISATION Phase 12)"). The three left open (5b, 7 on bubbles and cards, 1's padding and gutter) are closed: HISTORY.md, "Moved from the plans, 2026-12-05 (wc-lane-d: UI_MODERNISATION)".
+
+Verified 2026-12-05 (wc-lane-h1): steps 1 to 4, 6 and 5's pickers in HISTORY 'Moved from the plans, 2026-10-10 (UI_MODERNISATION Phase 12)'; 5b and 7 closed by wc-lane-d. Step 7 (DESIGN.md, help, CHANGELOG, Built block) met by those moves.
+
+**Before:** 20 sections; 30,557px of settings at desktop width and 51,331px at
+390; 65 groups, 1,097 controls (253 of them Logs rows), 44 help popovers; 47
+one-line descriptions that wrap at 1440, 170 at 390. Models 4,737px at 1440
+and 10,275px at 390, with the search engine, the search index and (two
+sections away, in General) the search relevance floor that tunes them. Nine
+concerns set from two or three sections (a background job's model: Models and
+Tasks; web search: Tools and Web search; search relevance and the index:
+Models and General; clearing old data: General and Import & export; how Atlas
+answers: Models, Tools and General). Suggested downloads: 31 rows, 29
+identical filled Download buttons, a 2,237px box (6,313px at 390), no
+mention of memory or of whether a model fits this computer. The nav had four
+groups, a search that only hid nav buttons, arrow-key walking, and no index
+inside a 4,000px section.
+
+Verified built 2026-12-05 (wc-lane-h1): `searchindex` section present in the running app (8791); GET/PUT /models/hardware and POST /models/inspect at routes_models.py:1047, 1055, 1080; settings-find.js sticky index with aria-current (settings-find.js:509); model cards with 'Our starting pick' (settings-models.js:361) and 'Hide models too big for this computer' (settings-models.js:658); tests/test_settings_ia.py passes.
+
+- **Partly built (compalive-1109, 1 commit each).** In-app: hour chime, idle return, battery low, window maximised and restored; desk: eleven acts; desk-only left: window opened, closed, dragged (no browser meaning); app-only left 35 (see `compalive-1109.md` (git history)). **Owner, 2026-11-09:** "also does the in-app companion have the same life and complex mechanics and actions and things it can do as the desktop companion?? they need to be just as good as each other". Measured (tests/test_companion_catalogue_1108.py): 8 entries are desk-only (battery low, hour chime, idle return, five window events) and 49 are app-only (juggle, meditate, lounge, hangs, sloth, the note and search reactions and their transitions); acts an hour, app 39.1 against desk 35.7 (test_companion_weights). **desklane-1109:** (a) desk reactions window_opened, window_closed and window_dragged built 9c989e9 (tests/test_overlay_react_1700.py); (b) the in-app-only acts that need frames before the desk can draw them, none rendered: dangle, kick_legs (legs-over frames on a window top), hang_one_hand, hang_by_feet, sloth (arm and inverted hang frames), chair (a chair prop), the positions lean, lounge, cross_legged, edge_dangle, back_float (a frame each) and lower.drift, move.afield; the note and search reactions (graph_laid, long_note, note_binned, private_note, remark, reminder_bell, search_found, search_nothing) need an events feed from the app's server to the overlay, not frames. Window events stay desk-only (no browser meaning).
+
+Verified 2026-12-05 (wc-lane-h1): the note and search reactions read the app server's feed (`core.companion_events`, extras.py:134 to 143; tests/test_companion_events_feed.py passes). Desk frames still absent: hang_by_feet, sloth, back_float, cross_legged, edge_dangle, move.afield (0 files in core/overlay); placed as L-ui-modernisation-287.
 ## Moved from the plans, 2026-12-05 (UI plan task 17 recount)
 
 UI_MODERNISATION_PLAN's open text recounted: every open item is a LEDGER row (L-ui-modernisation-287 to 293); the built or closed text below was in the plan.
@@ -61360,6 +61398,7 @@ UI_MODERNISATION_PLAN's open text recounted: every open item is a LEDGER row (L-
      a scrollTop under a wheel, no scroller snaps or smooth-scrolls. Left:
      a real precision touchpad's momentum phase, which CDP cannot send.
 
+Placed 2026-12-05 (wc-lane-h1): blocked on hardware, L904 ('Reproduce the two-finger scroll jump (460) with a real touchpad trace').
 Closed with L904 (blocked-hardware, HISTORY): no real-touchpad trace possible here.
 
 - **Partly built (compalive-1109, 1 commit each).** In-app: hour chime, idle return, battery low, window maximised and restored; desk: eleven acts; desk-only left: window opened, closed, dragged (no browser meaning); app-only left 35 (see `compalive-1109.md` (git history)). **Owner, 2026-11-09:** "also does the in-app companion have the same life and complex mechanics and actions and things it can do as the desktop companion?? they need to be just as good as each other". Measured (tests/test_companion_catalogue_1108.py): 8 entries are desk-only (battery low, hour chime, idle return, five window events) and 49 are app-only (juggle, meditate, lounge, hangs, sloth, the note and search reactions and their transitions); acts an hour, app 39.1 against desk 35.7 (test_companion_weights). **desklane-1109:** (a) desk reactions window_opened, window_closed and window_dragged built 9c989e9 (tests/test_overlay_react_1700.py); (b) the in-app-only acts that need frames before the desk can draw them, none rendered: dangle, kick_legs (legs-over frames on a window top), hang_one_hand, hang_by_feet, sloth (arm and inverted hang frames), chair (a chair prop), the positions lean, lounge, cross_legged, edge_dangle, back_float (a frame each) and lower.drift, move.afield; the note and search reactions (graph_laid, long_note, note_binned, private_note, remark, reminder_bell, search_found, search_nothing) need an events feed from the app's server to the overlay, not frames. Window events stay desk-only (no browser meaning).
@@ -61367,6 +61406,26 @@ Closed with L904 (blocked-hardware, HISTORY): no real-touchpad trace possible he
 - "that's the box in the corner I was telling you temporarily appeared"
   Recommendation: reproduce on a fresh profile and name the box in the owner's terms before fixing it; the first-run queue in Brief 37 is the likely owner. Also carried by Brief 37.
 
+Placed 2026-12-05 (wc-lane-h1): L-ui-modernisation-288 (owner names the box).
+
+- "very messy"
+  Recommendation: the owner has not named the surface; ask for the screen when the next session starts, and meanwhile run the Brief 41 density census to find the worst surface. No brief carries it by name.
+- "this panel looks like a demo and not professional"
+  Recommendation: name the panel, then give it the designed empty, error and first-run states that ROADMAP Direction (reliability gate) asks for. Also carried by Brief 41.
+- "No vertical gap"
+  Recommendation: the owner has not named the surface; find the gap by the density census and fix it under the spacing tokens. Also carried by Brief 41 (gaps).
+- "Ive been screenhotting parts of the perplexity interface and others but there are soo many more modern examples and ways to structure stuff. I think that all the controls and docks on each page and dropdown menus and popup menus and stuff just need a major polish and refinement and they all need to be consistent across the app. think maximum learnability, minimalist and instinctive to use. refined"
+  Recommendation: one control recipe for every dock, dropdown and popup (kebabMenu, .dock, the tokens in DESIGN.md), checked by the ratchets in test_ui_recipes.py. Also carried by Brief 41 (UI density and refinement).
+- "feel like there should be a subtle like meatball icon in the top right on the same line as the quick access title on aligned to the right above the quick access menu to allow for easier and more intuitive access to these buttons?? maybe not idk"
+  Recommendation: build it only if the density census shows the quick access buttons are hard to find; use the kebabMenu recipe. No brief carries it; Brief 41 is the nearest.
+- "The whole begin the app for the first time workflow is a mess, popups and notifications  clash with each other, the tour gets cancelled, to much goes on, and on the tour it is hard to see the other features  around the things highlighted."
+  Recommendation: one first-run flow with a single queue, a tour that can be finished, and spotlight steps that leave the neighbouring features visible; measured on a fresh profile. Also carried by Brief 37 (first-run queue and tour handoff).
+- "The packages install progress bars and stuff are very messy and need refinement and better information architecture and ux needs to be done for when features aren’t accessible because of an uninstalled package"
+  Recommendation: one install panel with per-package progress and a link from any locked feature to it. Also carried by Brief 37 (packages progress).
+- "There needs to be more utility on all features app wide and more ui/ux cleansing"
+  Recommendation: this is the Brief 41 refinement pass plus the Brief 38 topic and note-property work applied on every surface. Also carried by Brief 41 and Brief 38.
+
+Verified 2026-12-05 (wc-lane-h1). Very messy, demo panel, no vertical gap: no surface named, L-ui-modernisation-289 and 290. Controls polish: one recipe (kebabMenu, .dock, tokens), tests/test_ui_recipes.py passes (menu, dock, flyout lints at :109, :133, :201). Quick access meatball: built, app-features.js:695 `kebabMenu(..., "Quick access options")`; measured at 1440 on the dashboard: a 28x28 button on the title's line (both centred at y 200), right edge 1432 = the head's right edge. First-run workflow: HISTORY 'uiset, the first-run queue' (Brief 37), tests/test_first_run_done.py and the tour tests pass. Packages progress: closed by wc-lane-d (owner list, settings-packages.js). More utility app wide: Brief 41 (HISTORY 'UI_MODERNISATION Phase 12') and Brief 38's rows, all moved to HISTORY.
 - "this panel looks like a demo and not professional"
   Recommendation: name the panel, then give it the designed empty, error and first-run states that ROADMAP Direction (reliability gate) asks for. Also carried by Brief 41.
 
