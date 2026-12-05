@@ -2138,7 +2138,7 @@ button:not(.ghost) > .spinner {
    loaded when it is pressed. */
 .lock-card .lock-forgot {
   display: block;
-  min-height: 32px;
+  min-height: var(--control-h-lg);
   margin: var(--space-2) auto 0;
   padding: 0 var(--space-2);
   font-size: var(--text-sm);
@@ -2152,7 +2152,7 @@ button:not(.ghost) > .spinner {
 }
 @media (pointer: coarse) {
   .lock-card .lock-forgot {
-    min-height: 44px;
+    min-height: var(--target-min);
   }
 }
 /* The lock card over the network (INBOX 867): the certificate link and its
@@ -2179,7 +2179,7 @@ button:not(.ghost) > .spinner {
 }
 /* The setup note (index.html, `#lock-setup-note`): the length rule, what the
    password unlocks and what a reset costs, said before the field is filled.
-   Left-aligned inside a centred card on purpose, it is three lines of prose
+   Left-aligned inside a centred card on purpose, it is two lines of prose
    rather than a caption, and centred prose is read a word at a time. Smaller
    and quieter than the line above it, which is the promise; this is the
    detail under the promise. */
@@ -3429,7 +3429,7 @@ mark.global-find-hit.global-find-current {
      §3), so with zero horizontal padding the focus ring's own
      `outline-offset` (2px, on top of a 2px outline) was clipped flat
      against the left edge on the active/focused section button. */
-  padding: 2px 4px;
+  padding: 2px var(--space-1);
 }
 .modal-nav>div {
   display: flex;
@@ -4091,7 +4091,7 @@ html.modal-open body {
 }
 .activity-strip {
   display: flex;
-  gap: 3px;
+  gap: var(--space-1);
   align-items: flex-end;
   height: 38px;
   margin-bottom: 0.6rem;

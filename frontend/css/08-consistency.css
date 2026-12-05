@@ -3593,7 +3593,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 .fold-help-slot {
   flex: 0 0 auto;
   width: 2rem;
-  height: 2rem;
+  height: var(--control-h-lg);
   min-width: var(--target-min);
   min-height: var(--target-min);
   margin-left: auto;

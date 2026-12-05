@@ -3939,7 +3939,7 @@ body.printing-doc #doc-preview p,
 }
 
 .wb-map-theme-check {
-  min-height: 2rem;
+  min-height: var(--control-h-lg);
 }
 
 /* The rows the scope select swaps in are their own column: without its own
@@ -4619,7 +4619,9 @@ body.printing-doc #doc-preview p,
   margin: 0 0 var(--space-4);
 }
 
-.wb-help-section-head {
+/* Two classes: `.card h3` (0,1,1) outranked one, so the section heads read
+   at the card's margin and size, not these (L418). */
+.wb-help-section .wb-help-section-head {
   margin: 0 0 var(--space-1);
   font-size: var(--text-xs);
   font-weight: 700;
@@ -9905,7 +9907,7 @@ input[type="color"].wb-mixed {
 .cm-editor .cm-md-table-menu > button,
 .cm-editor .cm-md-table-menu > summary {
   width: 1.75rem;
-  height: 1.75rem;
+  height: var(--control-h-dense);
   min-width: 0;
   min-height: 0;
   padding: 0;
@@ -10643,8 +10645,8 @@ input[type="color"].wb-mixed {
 
 @media (pointer: coarse) {
   :is(.doc-editor, .note-surface) .cm-search button[name="close"] {
-    min-width: 44px;
-    min-block-size: 44px;
+    min-width: var(--target-min);
+    min-block-size: var(--target-min);
   }
 }
 

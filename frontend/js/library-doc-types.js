@@ -549,6 +549,8 @@ function renderLibraryFilters() {
   const box = $("library-filters");
   if (!box) return;
   box.replaceChildren();
+  //: "Everything" comes first in the list; Activity reads it below.
+  let everything = 0;
   for (const kind of LIBRARY_KINDS) {
     // Not `libraryItems.length`: activity is unconditionally excluded from
     // the "Everything" view itself (see renderLibrary()'s own comment on
@@ -563,7 +565,10 @@ function renderLibraryFilters() {
         : kind.key === "meeting"
           ? libraryItems.filter((i) => i.kind === "note" && (i.tags || []).includes("meeting")).length
           : libraryCounts[kind.key] || 0;
-    if (kind.key === "all") nounCount.dock("library", count, "item");
+    if (kind.key === "all") {
+      nounCount.dock("library", count, "item");
+      everything = count;
+    }
     const button = document.createElement("button");
     button.type = "button";
     button.className =
@@ -597,6 +602,10 @@ function renderLibraryFilters() {
     const badge = document.createElement("span");
     badge.className = "library-chip-count";
     badge.textContent = count;
+    //: A new notebook has nothing made but already has log lines, so "Everything 0"
+    //: sat beside "Activity 2" (first-run walk row 14). The record's count says
+    //: nothing until there is something it is a record of.
+    badge.hidden = kind.key === "activity" && everything === 0;
     button.append(icon, label, badge);
     //: **An empty kind is not offered** (the owner's de-vibecoding pass:
     //: thirteen chips over two rows at 1440, six of them reading 0). The

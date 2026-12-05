@@ -565,7 +565,7 @@ body.has-agent-monitor #timeline-scroll {
 .monitor-log-item {
   animation: fade-in var(--ui-slow) ease-out;
   border-left: 3px solid var(--accent);
-  padding-left: 8px;
+  padding-left: var(--space-3);
 }
 .monitor-log-item.error {
   border-left-color: var(--error);
@@ -2813,7 +2813,7 @@ button.setting-hint-toggle {
 button.graph-help-toggle,
 button.setting-hint-toggle {
   width: 2rem;
-  height: 2rem;
+  height: var(--control-h-lg);
 }
 /* --- a file tile shows what it has, not what it lacks ---------------------
    Every card in Files & Images rendered four lines of chrome before it
@@ -5598,7 +5598,7 @@ body.library-media-selecting
 .wb-topbar #wb-board-select {
   max-width: 14rem;
   min-width: 6rem;
-  height: 2rem;
+  height: var(--control-h-lg);
 }
 .wb-topbar .wb-panel-primary.is-on {
   background: var(--accent-soft);
@@ -5711,10 +5711,10 @@ body.library-media-selecting
 }
 .wb-board-menu select {
   flex: 1 1 8rem;
-  height: 2rem;
+  height: var(--control-h-lg);
 }
 .wb-board-menu button {
-  height: 2rem;
+  height: var(--control-h-lg);
 }
 /* The tool dock: centred on the bottom edge, one row of icons with a thin
    rule between groups: the shape every app the user named uses. The
@@ -5847,7 +5847,7 @@ body.library-media-selecting
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-3);
-  min-height: 2rem;
+  min-height: var(--control-h-lg);
   font-size: var(--text-sm);
   color: var(--ink);
   cursor: default;
@@ -6040,7 +6040,7 @@ body.library-media-selecting
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   width: 100%;
-  height: 2rem;
+  height: var(--control-h-lg);
   padding: 0 var(--space-2);
   border: none;
   border-radius: var(--radius-sm);
@@ -7397,7 +7397,7 @@ input[type="file"] {
    dress a control one way in place and another way escaped. Inside a door,
    the board menus' own row styling applies, wherever the door is. */
 .wb-map-strip > button.icon-only {
-  height: 1.75rem;
+  height: var(--control-h-dense);
   width: 1.75rem;
   min-width: 0;
   border-radius: var(--radius-pill);
@@ -7464,7 +7464,7 @@ input[type="file"] {
    rather than as a button that does something), brought to the strip's own
    1.75rem control height so it sits on the same line as the colour well. */
 .wb-map-strip .wb-menu-toggle {
-  height: 1.75rem;
+  height: var(--control-h-dense);
   /* `button.small`'s floor (32px) beat the height above, so the three doors
      stood 4px taller than the well and the steppers (INBOX 1354 item 5);
      the touch floor still lifts all of them to 44 under 820. */
