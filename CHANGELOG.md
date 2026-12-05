@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Changed: the dashboard's Notebook constellation has its own states: under three notes, or with none filed, it says how many notes are left and offers Write a note instead of drawing a near-empty sky; when its counts or drawing library fail it says so with Retry instead of an empty sky (L-ui-modernisation-289).
 - Fixed: loading the companion threw "Cannot set properties of undefined (setting 'obstacles')": avatars-world.js runs before avatars-shape.js and wrote into a measure set shape had not made yet; each now adds to the one set.
 - Fixed: on first run an Undo toast ("Season locale: empty to en-US and 1 more") came and went in the corner though nobody changed a setting; the app's own locale report no longer counts as a Settings change (L-ui-modernisation-288).
 - Dashboard: one category pie. The opt-in Notes by category donut duplicated Category mix and is gone; a dashboard that showed it shows Category mix (L-ui-modernisation-267).
