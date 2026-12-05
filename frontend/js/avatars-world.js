@@ -105,9 +105,15 @@
     nmb.warming = true;
     afterFrames(() => setTimeout(() => {
       nmb.warming = false;
-      if (nmb.flight || document.getElementById("nm-buddy")?.classList.contains("nm-buddy-dragging")) nameMarkBuddyControlBoxes(nameMarkBuddyTab());
+      if (!nmb.flight && !document.getElementById("nm-buddy")?.classList.contains("nm-buddy-dragging")) return;
+      if (nmb.coversCool()) nmb.covers = null;
+      nameMarkBuddyControlBoxes(nameMarkBuddyTab());
     }), 1);
   };
+  //: **Kept warm the whole flight, whatever dropped them** (wc-lane-cp: a 36-read landing frame, 130ms at 4x, 1 run in 3): a
+  //: bar's new size and an index reset drop the boxes without the views observer's warm, and boxes kept from before the
+  //: throw can age past `NMB_COVERS_MAX_MS` in the air. Asked by the flight's frame; cheap when warm.
+  nmb.coversCool = () => !nmb.warming && (!nmb.covers || performance.now() - nmb.covers.at >= NMB_COVERS_MAX_MS - 3000);
   function nameMarkBuddyControlsIn(root, boxes) {
     if (!root) return;
     const found = root.matches(NAME_MARK_BUDDY_NEVER_COVER) ? [root] : [];

@@ -95,8 +95,10 @@ __all__ = [
     "NOTICE_COOLDOWN", "PERCH_THROW", "SLIP_SPEED", "SPIN_DRAG", "SPIN_OMEGA", "TAIL_LAYER_MS",
     "TAIL_TOUCHED_FOR", "THROW_MAX", "THROW_MIN", "TITLE_BAR", "WALL_SCRABBLE", "WAVE_FOR",
     "perch_room", "LAND_FOR", "ld", "wisps",
-    "CARD_FOR", "HANG_HANDS", "PEEK_BEHIND", "PEEK_OPEN", "HANG_TRIP_WEIGHT", "TRIP_EVERY", "PEEK_SIDE", "STROLL", "COME_FOR", "COME_GAP", "COME_WAIT", "HANG_KICK_FOR", "WANDER_MIN", "PEEK_TOP_PEER", "PEEK_TUCK", "PERCH_MOVED", "TUCK_FRESH", "WARP_MIN",
+    "CARD_FOR", "HANG_HANDS", "PEEK_BEHIND", "PEEK_OPEN", "HANG_TRIP_WEIGHT", "TRIP_EVERY", "PEEK_SIDE", "STROLL", "COME_FOR", "COME_GAP", "COME_WAIT", "HANG_KICK_FOR", "WANDER_MIN", "PEEK_TOP_PEER", "PEEK_TUCK", "PERCH_MOVED", "TUCK_FRESH", "WARP_MIN", "FLOAT_BAND", "FLOAT_LEG", "FLOAT_SPEED", "FLOAT_TURN", "REACHED",
 ]
+from .engine_afield import AfieldMixin
+from .engine_drift import DriftMixin
 from .engine_beats import BeatsMixin
 from .engine_commands import CommandsMixin
 from .engine_deskacts import SIT_REGISTERED, DeskActsMixin
@@ -116,7 +118,7 @@ IDLE_SIT = 600.0
 IDLE_SLEEP = 1200.0
 
 
-class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputMixin, BeatsMixin, FramesMixin, DeskActsMixin, SpellsMixin, TouchMixin):
+class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputMixin, BeatsMixin, FramesMixin, DeskActsMixin, SpellsMixin, TouchMixin, AfieldMixin, DriftMixin):
     def __init__(
         self,
         size: tuple[int, int],
@@ -619,7 +621,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         self._drop_holds(state)
         self.trip = False
         if state != "warp":
-            self.warp = None
+            self.warp = self.afield_until = None
         if state == "stand":
             self.idle_start, self._edges = now, [0.0]  # the cycle starts from its first picture
         if state == "stand" and self.presence and self.roam and not self.reduced:
@@ -1121,6 +1123,8 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             return
         if self._gap_or_home(now):
             return
+        if self._afield_ok(now, idle):
+            return self._go_afield(now)
         self._tell_mind(now, idle)
         self._perform(self._pick_act(now, idle), now)
 
@@ -1435,6 +1439,8 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             self._arrive_card(now)
         elif then in ("edgeexit", "edgein"):
             self._arrive_edge(now, then == "edgeexit")
+        elif then in ("afieldout", "afieldin"):
+            self._afield_out(now) if then == "afieldout" else self._afield_in(now)
         elif then in ("climbside", "climbtop", "climb", "perch"):
             self._arrive_climb(then, now)
         elif then == "hang":
@@ -1523,69 +1529,6 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             self._place_on_floor()
             self._enter("stand", now)
 
-    def _do_drift(self, now: float, dt: float) -> None:
-        """Float: steer toward a point with a limited turn rate (so the path curves),
-        slowing in as it gets there; wandering picks a new point each time."""
-        m = self.current_monitor()
-        left, top, right, _b = m.area
-        scale = self._scale()
-        if self.goal is None:
-            rest = self.ground_y(m)
-            self.goal = (self._leg_x(left, right), self.rng.uniform(max(top, rest - FLOAT_BAND * self.size[1]), rest))
-            wandering = True
-        else:
-            wandering = not self.trip
-        gx, gy = self.goal
-        dx, dy = gx - self.x, gy - self.y
-        dist = math.hypot(dx, dy)
-        if dist <= REACHED * scale:
-            self.x, self.y = gx, gy
-            if wandering and now < self.state_until:
-                self.goal = None
-            else:
-                self._arrive(now)
-            return
-        want = math.atan2(dy, dx)
-        if dist < 30 * scale:
-            self.heading = want
-        else:
-            diff = (want - self.heading + math.pi) % (2 * math.pi) - math.pi
-            self.heading += max(-FLOAT_TURN * dt, min(FLOAT_TURN * dt, diff))
-        if self._turning(now):
-            self.walk_started, self.pace_last = now, 0.0  # the pace eases in from when it moves, not from when it was told
-            return
-        pace = self._brake(now, dt) if self._yields(now, math.cos(self.heading) * 90 * scale) else self._pace(now, dist)
-        if pace <= 0.0:
-            return
-        self._drift_move(m, min(dist, FLOAT_SPEED * scale * pace * dt))  # never past the goal: it stepped over and back (L-ui-140)
-        if abs(math.cos(self.heading)) > 0.5:
-            self._face(1 if math.cos(self.heading) > 0 else -1, now)
-        if wandering and now >= self.state_until:
-            self.goal = None
-            self._enter("stand", now)
-
-    def _drift_move(self, m: Monitor, step: float) -> None:
-        """Move `step` px along the heading, inside the work area and (a wander) the hover band."""
-        left, top, right, _b = m.area
-        self.x = min(max(self.x + math.cos(self.heading) * step, left), right - self.size[0])
-        high = top - (self._lift() if self.then == "hang" and self.trip else 0.0)
-        if not self.trip:  # a wander turns wide, so the band is held by the clamp too, not only by the goal
-            high = max(high, self.ground_y(m) - FLOAT_BAND * self.size[1])
-        self.y = min(max(self.y + math.sin(self.heading) * step, high), self.floor_y(m))
-
-    def _leg_x(self, left: float, right: float) -> float:
-        """The far end of a drift leg: a good way across the work area (FLOAT_LEG of its
-        width), toward the side with more room, never a short shuffle."""
-        span = right - left - self.size[0]
-        room_l, room_r = self.x - left, right - self.size[0] - self.x
-        go_right = self.rng.random() < room_r / max(1.0, room_l + room_r)
-        room = room_r if go_right else room_l
-        want = self.rng.uniform(*FLOAT_LEG) * span
-        if room < FLOAT_LEG[0] * span:  # not enough that way: the other
-            go_right, room = not go_right, room_l if go_right else room_r
-        step = min(want, room)
-        return self.x + step if go_right else self.x - step
-
     def _wake(self, now: float) -> int | None:
         """When to draw next: the state's own pace, and never later than the streams' (`FLOW_TICK_MS`, a calm
         drift's `FLOW_CALM_MS` under reduced motion), so no part of the figure is still for a second."""
@@ -1609,7 +1552,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         if self.reduced:
             return None
         if s in ("walk", "held", "drift", "hang", "rise", "peek", "emerge", "crouch", "warp", "land") or self.turn_to:  # land: its squash eases at 60 Hz (INBOX 1683 j: one 170 ms draw jumped it 18 px)
-            return self._moving_wake(s)
+            return self._moving_wake(s, now)
         if s == "act":
             soonest = min(self.state_until, self._next_pose_change(now, 0.5), self._spell_beat_wake(now))
             return max(REST_DRAW_MS if self.ex.calm(self.act) else TICK_WALK_MS, int(math.ceil((soonest - now) * 1000)) + 1)
@@ -1635,7 +1578,9 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             return None
         return max(MIN_WAKE_MS, int(math.ceil((soonest - now) * 1000)) + 1)
 
-    def _moving_wake(self, s: str) -> int:
+    def _moving_wake(self, s: str, now: float) -> int:
+        if self.afield_until is not None and now < self.afield_until - 0.1:  # out (a warp's gap), unseen: nothing to draw till it comes back
+            return max(MIN_WAKE_MS, min(POLL_QUIET_MS, int((self.afield_until - now) * 1000)))
         if s == "hang" and not self.turn_to:  # the picture swings from the grip; the window does not move
             return HANG_TICK_MS
         if s in ("stand", "act") and self.turn_to:  # a turn in place (scan_horizon's) stays under the rest cap of 12 draws a second

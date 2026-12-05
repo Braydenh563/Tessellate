@@ -145,6 +145,8 @@ def _longest_hold(seed: int, gait: str, secs: float = 600.0, force: str = "") ->
         t += 0.25
         e.update(t, None)
         cur = (e.state, e.act, e.facing, e.mind.shifts, round(e.x / 4), round(e.y / 4))
+        if e.afield_until is not None:  # out (L-ui-modernisation-287): unseen, so no picture held; a new one each tick
+            cur = (t,)
         if cur != sig:
             if sig is not None and t - since > longest:
                 longest, who = t - since, sig

@@ -219,7 +219,8 @@ class WarpMixin:
             w["moved"] = True
             self.x, self.y = w["dst"]
             if kind == "edge":
-                self.peek_edge = "right" if w["side"] < 0 else "left"  # in from the far edge
+                far = not w.get("back")  # in from the far edge; back from out by the side it left (`engine_afield`)
+                self.peek_edge = ("right" if w["side"] < 0 else "left") if far else ("left" if w["side"] < 0 else "right")
                 self.facing = -w["side"]
         if kind == "edge":
             self.sink = bh.smooth(t / wp.out) if t < wp.out else 1.0 if t < wp.out + wp.gap else 1.0 - bh.smooth((t - wp.out - wp.gap) / wp.back)

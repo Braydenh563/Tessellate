@@ -19,13 +19,24 @@ const SPY = () => {
     spy.in = kind;
     const t = performance.now();
     const r0 = spy.reads;
-    try { return cb(now); } finally { spy.in = ''; if (kind === 'flight') { spy.frames += 1; spy.ms.push(performance.now() - t); if (spy.reads > r0 || performance.now() - t > 8) (spy.slow ||= []).push([spy.frames, +(performance.now() - t).toFixed(1), spy.reads - r0]); } }
+    spy.asked = false;
+    // A turn that hands no look to a task looked in the frame itself (its panel moving: `nmbFollow.moving`).
+    try { return cb(now); } finally { spy.in = ''; if (kind === 'follow' && !spy.asked) spy.follow.push([Math.round(performance.now()), performance.now() - t]); if (kind === 'flight') { spy.frames += 1; spy.ms.push(performance.now() - t); if (spy.reads > r0 || performance.now() - t > 8) (spy.slow ||= []).push([spy.frames, +(performance.now() - t).toFixed(1), spy.reads - r0]); } }
   });
   // The follow loop looks in a task after a drawn frame (`nameMarkBuddyFollowTask`); time those too.
   const st = window.setTimeout.bind(window);
-  window.setTimeout = (cb, ms, ...rest) => typeof cb === 'function' && cb.name === 'nameMarkBuddyFollowTask'
-    ? st(function wrapped() { spy.in = 'follow'; const t = performance.now(); try { return cb(); } finally { spy.in = ''; spy.follow.push([Math.round(performance.now()), performance.now() - t]); } }, ms, ...rest)
-    : st(cb, ms, ...rest);
+  const look = (cb) => function wrapped(...a) { spy.in = 'follow'; const t = performance.now(); try { return cb(...a); } finally { spy.in = ''; spy.follow.push([Math.round(performance.now()), performance.now() - t]); } };
+  window.setTimeout = (cb, ms, ...rest) => {
+    if (typeof cb !== 'function' || cb.name !== 'nameMarkBuddyFollowTask') return st(cb, ms, ...rest);
+    spy.asked = true;
+    return st(look(cb), ms, ...rest);
+  };
+  // After a nap the look is taken in a task after a clean frame (`nmb.afterClean`, `nameMarkBuddyNapLook`); count it too.
+  const clean = nmb.afterClean;
+  nmb.afterClean = function (fn, tries, snap, ...rest) {
+    if (fn?.name === 'nameMarkBuddyNapLook' && !fn.spied) { const w = look(fn); w.spied = true; if (snap === undefined || snap === fn) snap = w; fn = w; }
+    return clean.call(this, fn, tries, snap, ...rest);
+  };
 };
 
 (async () => {
@@ -147,7 +158,8 @@ const SPY = () => {
   await page.evaluate(() => document.activeElement?.blur());
 
   // L143: the throw's own frame callback, at RATE x CPU: what it costs and how many page reads it makes.
-  await page.evaluate(() => { window.__spy.frames = 0; window.__spy.ms = []; window.__spy.reads = 0; });
+  // `slow` too: the flights of the scroll throws above are not this measure's (they read 4 to 12 rects a frame).
+  await page.evaluate(() => { window.__spy.frames = 0; window.__spy.ms = []; window.__spy.reads = 0; window.__spy.slow = []; });
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: RATE });
   for (let run = 0; run < 3; run += 1) {
     const [x, y] = await face();
