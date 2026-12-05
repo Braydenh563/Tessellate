@@ -31,7 +31,11 @@ def test_the_font_stack_is_subset_first_then_the_full_font():
     stack = re.search(r"\.ph \{[^}]*font-family:\s*([^;]+);", CSS).group(1)
     assert re.sub(r"\s*!important", "", stack) == '"Phosphor", "Phosphor Full"'
     faces = dict(re.findall(r'font-family: "([^"]+)";\s*src:\s*url\("\./([^"]+)"\)', CSS))
-    assert faces == {"Phosphor": "Phosphor.woff2", "Phosphor Full": "Phosphor-full.woff2"}
+    assert faces == {
+        "Phosphor": "Phosphor.woff2",
+        "Phosphor Full": "Phosphor-full.woff2",
+        "Phosphor Fill": "Phosphor-fill.woff2",
+    }
 
 
 def test_the_boot_face_is_the_small_file():
@@ -50,3 +54,31 @@ def test_the_subset_holds_every_icon_the_code_names():
     full = set(ttlib.TTFont(DIR / "Phosphor-full.woff2").getBestCmap())
     assert set(points.values()) <= full, "the fallback face must hold every icon in style.css"
     assert len(have) < len(full) // 2
+
+
+# VC14 (UI_MODERNISATION): the selected tab's glyph draws in Phosphor's fill
+# weight. The fill face is a vendored subset of the seven tab-bar icons (about
+# 1.5 KB against 131,744 for the whole fill font); the regular faces follow it in
+# the stack, so a tab icon the subset lacks still draws, in the regular weight.
+TAB_ICONS = {"bell", "books", "chat-circle", "clock-counter-clockwise", "graph", "layout", "note"}
+
+
+def test_the_selected_tab_glyph_uses_the_fill_face_first():
+    rule = re.search(r'#tab-bar \[aria-selected="true"\] \.ph \{[^}]*font-family:\s*([^;]+);', CSS)
+    assert rule, "no fill rule for the selected tab's glyph"
+    assert re.sub(r"\s*!important", "", rule.group(1)) == '"Phosphor Fill", "Phosphor", "Phosphor Full"'
+
+
+def test_the_fill_face_holds_every_tab_icon_and_stays_small():
+    from fontTools.ttLib import TTFont
+
+    face = DIR / "Phosphor-fill.woff2"
+    assert face.stat().st_size < 4_000
+    cmap = TTFont(str(face)).getBestCmap()
+    points = _script().codepoints()
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    bar = html[html.index('id="tab-bar"') :]
+    bar = bar[: bar.index("</nav>")] if "</nav>" in bar else bar[:6000]
+    used = set(re.findall(r"ph ph-([a-z0-9-]+) tab-icon", bar))
+    assert used and used <= TAB_ICONS
+    assert all(points[n] in cmap for n in TAB_ICONS)
