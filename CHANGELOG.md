@@ -6,6 +6,8 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 - Timeline: an open goal with a target day is a Goals row on that day (a target icon, steps done of total, a button to the Goals list), with its own Kinds entry; a reader whose kinds were saved before it gets it switched on once (L-timeline-15, `tests/test_timeline_goal_rows_l15.py`).
+- Chat: the empty chat's one muted line names the mode in use (Ask, Agent, Agent with app tools only) and changes with the segment; the bubble keeps its one facts line (L-ui-modernisation-299, `tests/test_chat_mode_line.py`).
+- Design: the six reference reads of decision 23 (a notes app, a task app, a browser, a code editor, a whiteboard, HIG and Material 3) in DESIGN.md, each with the numbers it sets; every 13.2 row of UI_MODERNISATION cites one (L-ui-modernisation-302, `tests/test_design_references.py`).
 - Fixed: three scripts read a name at load that a later script declares, so Atlas sweeps threw `NMB_COVERS_MAX_MS is not defined` and the graph threw `GRAPH_MINIMAP_FOLD_KEY is not defined` on every open; each name is now declared where it is first read, and two tests pin the order (`tests/test_avatar_free_names.py`).
 - Dashboard: one category pie. The opt-in Notes by category donut duplicated Category mix and is gone; a dashboard that showed it shows Category mix (L-ui-modernisation-267).
 - Plans: UI_MODERNISATION Phase 12 to 12z checked against the code and the running app; built items moved to HISTORY, what is left is rows L-ui-modernisation-287 to 292.
