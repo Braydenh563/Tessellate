@@ -98,9 +98,14 @@
   //: **Read while it is carried, not at the release** (lag-1109: the release read was the first read after the drag,
   //: 49 to 119 ms at 4x). Once the frame that drew the pick-up is done the page is clean and the 142 boxes are cheap;
   //: the release then finds them kept (`nmb.covers`) and only the figure's own box is read.
+  //: Also in flight: a change to the page drops the boxes (`nmb.covers = null`), and the landing frame then read
+  //: them all, 297 to 323 boxes and 92 ms at 4x; it is read again after the next clean frame instead.
   nmb.warmCovers = () => {
+    if (nmb.warming) return;
+    nmb.warming = true;
     afterFrames(() => setTimeout(() => {
-      if (document.getElementById("nm-buddy")?.classList.contains("nm-buddy-dragging")) nameMarkBuddyControlBoxes(nameMarkBuddyTab());
+      nmb.warming = false;
+      if (nmb.flight || document.getElementById("nm-buddy")?.classList.contains("nm-buddy-dragging")) nameMarkBuddyControlBoxes(nameMarkBuddyTab());
     }), 1);
   };
   function nameMarkBuddyControlsIn(root, boxes) {

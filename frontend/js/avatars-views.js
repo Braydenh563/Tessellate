@@ -24,6 +24,7 @@
       //: The tab's controls are measured again on the next look (`nmb.covers`),
       //: after a frame that has drawn this change (`nmb.afterClean`).
       nmb.covers = null;
+      if (nmb.flight) nmb.warmCovers();
       nmb.pageAt = performance.now();
       for (const r of records) {
         const el = r.target;
