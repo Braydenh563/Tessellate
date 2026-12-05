@@ -1,4 +1,6 @@
-"""Decision 23 (UI_MODERNISATION_PLAN 13.3): six reference reads, each naming
+"""Source text: the design reference is prose in docs/DESIGN.md, so the only thing to assert is that it is written.
+
+Decision 23 (UI_MODERNISATION_PLAN 13.3): six reference reads, each naming
 the pattern taken and the number it sets, and every 13.2 row citing one."""
 import re
 from pathlib import Path
