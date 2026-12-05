@@ -1,4 +1,4 @@
-// Runs the pull-grab block of frontend/js/avatars.js (INBOX 1696 bb) against a fake document,
+// Runs the pull-grab block of frontend/js/avatars-sync.js (carved out of avatars.js) (INBOX 1696 bb) against a fake document,
 // for tests/test_pull_grab_1696.py. Prints one JSON object per scenario.
 //
 //   node tests/_pull_grab_harness.js
@@ -9,7 +9,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const src = fs.readFileSync(path.resolve(__dirname, "..", "frontend", "js", "avatars.js"), "utf8");
+const src = fs.readFileSync(path.resolve(__dirname, "..", "frontend", "js", "avatars-sync.js"), "utf8");
 const block = src.slice(src.indexOf("// pull-grab:begin"), src.indexOf("// pull-grab:end"));
 if (!block) throw new Error("pull-grab block missing");
 

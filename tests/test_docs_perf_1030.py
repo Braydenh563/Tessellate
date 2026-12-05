@@ -106,7 +106,7 @@ def test_entering_the_tab_runs_a_stale_pass():
 def test_the_live_view_reads_the_text_through_the_per_version_cache():
     """D18: a table or [TOC] in view joined the whole document on every keystroke
     (and again for the facts pass); `docStr` makes it one join per version."""
-    cm = (JS / "documents-cm.js").read_text(encoding="utf-8")
+    cm = frontend_text("documents-cm.js")
     assert not re.search(r"\bdoc\.toString\(\)", cm), "documents-cm.js reads the text through docStr(doc)"
     assert "sourceText = docStr(doc)" in cm and "mdTocEntries(docStr(doc))" in cm
 

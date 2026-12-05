@@ -239,7 +239,7 @@ def test_one_set_of_actions_for_settings_tidy_and_the_dashboard():
     assert "confirmedPatternItems(" in day[day.index("function dashPatternBit(") :][:1600]
     #: Lazy (the boot gzip budget): each caller loads it before drawing one.
     for caller in ("settings-controls.js", "tidy.js", "dash-day.js"):
-        text = (ROOT / "frontend" / "js" / caller).read_text(encoding="utf-8")
+        text = with_pieces(caller)
         assert 'lazyScript("/js/confirmed-patterns.js")' in text, caller
 
 

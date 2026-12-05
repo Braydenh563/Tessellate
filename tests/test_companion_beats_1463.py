@@ -18,10 +18,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped, nmb_curve_js
+from tests._js_scope import nmb_curve_js
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 
 
 def _fn(name: str) -> str:

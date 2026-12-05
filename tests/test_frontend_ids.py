@@ -16,6 +16,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from tests._css_paths import css_text
 from tests._app_js import app_js_text, frontend_text
@@ -107,10 +108,10 @@ def _frontend_js() -> str:
     settings = (INDEX.parent / "js" / "settings.js").read_text(encoding="utf-8")
     timeline = (INDEX.parent / "js" / "timeline.js").read_text(encoding="utf-8")
     palette = (INDEX.parent / "js" / "palette.js").read_text(encoding="utf-8")
-    avatars = (INDEX.parent / "js" / "avatars.js").read_text(encoding="utf-8")
+    avatars = frontend_text("avatars.js")
     avatars += "\n" + (INDEX.parent / "js" / "atlas.js").read_text(encoding="utf-8")
     documents_code = (INDEX.parent / "js" / "documents-code.js").read_text(encoding="utf-8")
-    documents_prose = (INDEX.parent / "js" / "documents-prose.js").read_text(encoding="utf-8")
+    documents_prose = unwrapped((INDEX.parent / "js" / "documents-prose.js").read_text(encoding="utf-8"))
     whiteboard_map = frontend_text("whiteboard-map.js")
     #: The board's command table and its sidebar (2026-10-05).
     whiteboard_extras = "\n".join(

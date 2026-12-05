@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from tests._js_scope import unwrapped
+from tests._js_scope import unwrapped, canvas_text
 
 from tests._app_js import documents_text
 from tests._app_js import frontend_text
@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def _js(name: str) -> str:
     if name == "documents.js":
         return documents_text()
+    if name == "graph-canvas.js":
+        return canvas_text()
     return unwrapped((ROOT / "frontend" / "js" / name).read_text(encoding="utf-8"))
 
 

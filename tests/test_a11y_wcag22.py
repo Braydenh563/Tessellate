@@ -23,7 +23,7 @@ CSS = FRONTEND / "css"
 
 
 def _read(name: str) -> str:
-    text = frontend_text(name) if name.startswith("whiteboard") else (FRONTEND / ("js/" + name if name.endswith(".js") else name)).read_text(encoding="utf-8")
+    text = frontend_text(name) if name.startswith("whiteboard") or name == "note-edit-panels.js" else (FRONTEND / ("js/" + name if name.endswith(".js") else name)).read_text(encoding="utf-8")
     #: documents.js and its CodeMirror view glue (documents-view.js, D21) are one file to these checks.
     if name == "documents.js":
         from tests._app_js import documents_text
@@ -53,7 +53,7 @@ def test_one_main_landmark_wraps_the_tab_pages():
 
 
 def test_every_resize_grip_states_its_value():
-    sheets = _read("sheets-selects.js")
+    sheets = frontend_text("sheets-selects.js")
     track = _function(sheets, "trackSeparatorValue")
     for attr in ("aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext"):
         assert attr in track
@@ -163,7 +163,7 @@ def test_a_select_opener_name_contains_the_words_on_its_face():
     every sort and model picker was named "Sort notes" while its face read
     "Newest first". Label in Name (2.5.3) wants the visible words inside the
     accessible name; the opener's aria-label is rewritten with the value."""
-    selects = _read("sheets-selects.js")
+    selects = frontend_text("sheets-selects.js")
     sync = selects[selects.index("const syncValue = () => {"):]
     sync = sync[: sync.index("opener.disabled = select.disabled;")]
     assert 'opener.setAttribute(' in sync and '`${label}: ${shown}`' in sync
@@ -399,7 +399,7 @@ def test_the_dashboards_hold_or_right_click_mark_menu_names_itself():
 def test_a_worded_menu_draws_its_groups_and_the_document_adder_declares_them():
     # menus.js: "Add this note to a document" was 7 rows with no groups because
     # `labelledMenu` ignored the `group` an item carries (kebabMenu honours it).
-    sheets = _js("sheets-selects.js")
+    sheets = frontend_text("sheets-selects.js")
     at = sheets.index("function labelledMenu(")
     assert 'rule.className = "menu-sep"' in sheets[at : at + 2600]
     capture = _js("capture-ask.js")

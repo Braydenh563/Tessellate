@@ -7,14 +7,14 @@ import array
 import io
 import math
 import wave
-from pathlib import Path
 
 import pytest
 
 from tessellate.core import recording_trim, recordings
 from tessellate.core.database import Recording
+from tests._app_js import frontend_text
 
-JS = (Path(__file__).resolve().parents[1] / "frontend/js/meetings.js").read_text(encoding="utf-8")
+JS = frontend_text("meetings.js")
 RATE = 8000
 
 
@@ -89,7 +89,7 @@ def test_the_route_refuses_a_bad_span(client):
 
 def test_the_page_no_longer_decodes_the_take_to_trim():
     start = JS.index("async function trimRecording")
-    block = JS[start : JS.index("\n  }\n", start)]
+    block = JS[start : JS.index("\n}\n", start)]
     assert "decodeAudioData" not in block and "recordingWav" not in block
     assert "/trim" in block
 

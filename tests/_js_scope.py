@@ -164,7 +164,59 @@ def _unwrapped(source: str) -> str:
     body = [
         line for line in body if not re.match(r"Object\.assign\(window, \{ [\w$, ]+ \}\);$", line)
     ]
-    return "\n".join([*lines[:first], *body, *lines[last + 1 :]])
+    if _KIT_LINE in source:
+        body = _without_kit(body)
+    if _SC_LINE in source:
+        body = _without_sc_kit(body)
+    return _without_avatar_kit("\n".join([*lines[:first], *body, *lines[last + 1 :]]))
+
+
+#: The character files share one `window.AvatarKit` (L-world-class-914). Unwrapped, they read as the one closure they were
+#: carved from: the kit's plumbing lines go, `window.AvatarKit.st`'s entries become the `let`s they were, and `K.name` and
+#: `kst.name` are `name` again, so a test that slices a function or runs the joined files in a vm checks the same code.
+_AVATAR_KIT_LINES = re.compile(r"^(?:const K = window\.AvatarKit;|const kst = K\.st;|const \{[^}]*\} = K;|Object\.assign\(K, \{[^}]*\}\);)$", re.M)
+_AVATAR_KIT_STATE = re.compile(r"^window\.AvatarKit = \{\n  st: \{\n(.*?)\n  \},\n\};$", re.M | re.S)
+
+
+def _without_avatar_kit(text: str) -> str:
+    if "const K = window.AvatarKit;" not in text:
+        return text
+    text = _AVATAR_KIT_STATE.sub(
+        lambda m: "\n".join(re.sub(r"^\s+([\w$]+): (.*),$", r"let \1 = \2;", row) for row in m.group(1).split("\n")),
+        text,
+    )
+    text = _AVATAR_KIT_LINES.sub("", text)
+    return re.sub(r"\b(?:K|kst)\.(?=[A-Za-z_$])", "", text)
+
+
+#: The graph canvas is one kit shared by `graph-canvas*.js` (L-world-class-914): a sibling reaches
+#: another's function as `GC.name` (or destructures it from the kit at its top) and the three `let`s two
+#: files both write live on `GC.s`. Unwrapped, the text reads as the one closure it was, so a test that
+#: slices a function or asserts what a body does or does not call checks the same code.
+_KIT_LINE = "const GC = window.GraphCanvasKit;"
+_KIT_DECL = re.compile(r"^(?:window\.GraphCanvasKit = \{ s: \{\} \};|const GC = window\.GraphCanvasKit;|const \{ [\w$, ]+ \} = GC;|Object\.assign\(GC, \{ [\w$, ]+ \}\);)$")
+
+
+def _without_kit(body: list[str]) -> list[str]:
+    text = "\n".join(line for line in body if not _KIT_DECL.match(line))
+    text = re.sub(r"^GC\.s\.(gcTokens|graphPaneSurface|graphPaneShownId) = ", r"let \1 = ", text, flags=re.M)
+    text = re.sub(r"\bGC\.s\.", "", text)
+    text = re.sub(r"\b([\w$]+): GC\.\1\b", r"\1", text)
+    text = re.sub(r"\bGC\.(?=[A-Za-z_$])", "", text)
+    return text.split("\n")
+
+
+#: The Settings listeners are one kit too (`settings-controls*.js`, L-world-class-914): a sibling reaches
+#: another's function as `SC.name` or destructures it from `SettingsControlsKit` at its top.
+_SC_LINE = "const SC = window.SettingsControlsKit;"
+_SC_DECL = re.compile(r"^\s*(?:window\.SettingsControlsKit = \{\};|const SC = window\.SettingsControlsKit;|const \{ [\w$, ]+ \} = SC;|Object\.assign\(SC, \{ [\w$, ]+ \}\);)$")
+
+
+def _without_sc_kit(body: list[str]) -> list[str]:
+    text = "\n".join(line for line in body if not _SC_DECL.match(line))
+    text = re.sub(r"\b([\w$]+): SC\.\1\b", r"\1", text)
+    text = re.sub(r"\bSC\.(?=[A-Za-z_$])", "", text)
+    return text.split("\n")
 
 
 _COPIES: dict = {}
@@ -232,3 +284,42 @@ def nmb_curve_js() -> str:
     src = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
     start = src.index("const NMB_CURVE = {")
     return src[start : src.index("\n  };", start) + 5] + "\n"
+
+
+#: `graph-canvas.js` and the siblings it loads before they run, in the order `lazy-entries.js` lists them.
+GRAPH_CANVAS_FILES = (
+    "graph-canvas.js",
+    "graph-canvas-regions.js",
+    "graph-canvas-legend.js",
+    "graph-canvas-motion.js",
+    "graph-canvas-scene.js",
+    "graph-canvas-frame.js",
+    "graph-canvas-frame-more.js",
+    "graph-canvas-overlays.js",
+    "graph-canvas-pointer.js",
+    "graph-canvas-select.js",
+    "graph-canvas-card.js",
+    "graph-canvas-worker.js",
+    "graph-canvas-render.js",
+    "graph-canvas-pane.js",
+)
+
+
+def canvas_text() -> str:
+    """The graph canvas renderer's code (`graph-canvas.js` and its siblings) as one unwrapped text,
+    for the tests that read a function of it by name."""
+    js = Path(__file__).resolve().parents[1] / "frontend" / "js"
+    return "\n".join(unwrapped((js / name).read_text(encoding="utf-8")) for name in GRAPH_CANVAS_FILES)
+
+
+def worker_text() -> str:
+    """`graph-worker.js` as the worker runs it: each `importScripts("/js/graph-*-worker.js")` line replaced by that
+    sibling's text, so a test that reads a function of the simulation by name finds it where it always was."""
+    js = Path(__file__).resolve().parents[1] / "frontend" / "js"
+    text = (js / "graph-worker.js").read_text(encoding="utf-8")
+    return re.sub(
+        r'^importScripts\("/js/(graph-[\w-]+-worker\.js)"\);$',
+        lambda m: (js / m.group(1)).read_text(encoding="utf-8").rstrip("\n"),
+        text,
+        flags=re.M,
+    )

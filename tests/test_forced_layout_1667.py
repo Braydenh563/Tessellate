@@ -19,7 +19,7 @@ JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def _src(name: str) -> str:
-    return unwrapped((JS / name).read_text(encoding="utf-8"))
+    return frontend_text(name)
 
 
 def _body(src: str, head: str) -> str:

@@ -63,6 +63,8 @@ EXPECTED = {
     'chat-turn.js': [
         # Moved with `askSkillInputs` from skills.js (the boot gzip cap); the same toast.
         '`“${skill.name}” needs ${item.label || item.name}.`',
+    ],
+    'chat-turn-after.js': [
         '"The model returned nothing that time. Try again."',
     ],
     'web-panel.js': [
@@ -166,11 +168,15 @@ EXPECTED = {
         '"Reading is paused in Settings, What it learned."',
     ],
     'settings-controls.js': [
-        '"Nothing to copy: the filters above are hiding every record."',
-        '"Pick an embedding model first, e.g. nomic-embed-text."',
         '"No skills found in that file."',
         '"No personas found in that file."',
         '"Restart isn\'t available in this build, close and reopen Tessellate by hand."',
+    ],
+    'settings-controls-appearance.js': [
+        '"Nothing to copy: the filters above are hiding every record."',
+    ],
+    'settings-controls-about.js': [
+        '"Pick an embedding model first, e.g. nomic-embed-text."',
     ],
     'settings-models.js': [
         'voiceLine("failed", "copy it from here")',
@@ -188,7 +194,7 @@ EXPECTED = {
         'voiceLine("failed", "read the clipboard here", "paste into Capture instead")',
         '"There is no text on the clipboard to save."',
     ],
-    'settings.js': [
+    'settings-looks.js': [
         '"Give the look a name first."',
         '`You can keep ${MAX_CUSTOM_THEMES} saved looks: delete one first.`',
     ],
@@ -281,8 +287,10 @@ FAULTS = {
         '"Can\'t reach the Tessellate server. Is it running?"': 'network failure: the server cannot be reached',
     },
     'chat-turn.js': {
-        'voiceLine("failed", "save this chat turn")': 'saving a chat turn failed after the model answered: lost data',
         'voiceLine("failed", "delete that message")': 'delete request failed',
+    },
+    'chat-turn-after.js': {
+        'voiceLine("failed", "save this chat turn")': 'saving a chat turn failed after the model answered: lost data',
     },
     'chat-attach.js': {
         'voiceLine("failed", "delete this chat")': 'delete request failed',
@@ -329,9 +337,13 @@ FAULTS = {
     'documents-suggest-panel.js': {
         '"The suggestions could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
-    'graph-canvas.js': {
+    'graph-canvas-pointer.js': {
         '"The moved notes were not pinned where you left them."': 'the pin save after a group drag failed: the places shown are not the places kept',
+    },
+    'graph-canvas-select.js': {
         '"The pins were not saved."': 'the selection bar\'s Pin or Unpin write failed: the pins shown are not the pins kept',
+    },
+    'graph-canvas-regions.js': {
         '`The topics were not changed: ${e?.message || e}`': 'a topic merge, removal or reset request failed: the grouping shown is not the grouping kept',
     },
     'library-contents-more.js': {
@@ -366,10 +378,12 @@ FAULTS = {
     'settings-controls.js': {
         '"The last review was not cleared. Try again."': 'the clear-review request failed',
         '"The dashboard greeting was not saved. Try again."': 'the preferences write failed',
-        'voiceLine("failed", "reset those settings")': 'resetting settings failed',
         '(status && status.textContent) || voiceLine("failed", "apply the update")': "the update step failed; the text is the step's own error",
         'status.textContent || voiceLine("failed", "install that version")': "the install step failed; the text is the step's own error",
         'wentAway ? "The app hasn\'t come back yet. Start it again by hand." : "The app didn\'t restart. Close and reopen it by hand."': "the restart did not happen or the app did not return; Try again restarts it",
+    },
+    'settings-controls-appearance.js': {
+        'voiceLine("failed", "reset those settings")': 'resetting settings failed',
     },
     'settings-health.js': {
         'voiceLine("failed", "save that setting")': 'saving a setting failed',

@@ -6,8 +6,22 @@
 // `askAtlas` and `renderAtlasStarters` fetch it and call the real ones. The
 // chat's markup is parked in `#atlas-host`, reachable only through
 // `openHelpChat`, so its handlers are bound here, when it arrives. The Guide's
-// names (`GUIDE_NAME` and the rest) stay in settings.js: the status bar reads
-// them at boot.
+// `GUIDE_NAME` stays in settings.js (the status bar reads it at boot); its
+// title and line, which only this file reads, live below.
+
+//: **What the panel calls itself** (owner, 2026-09-20: the head said only
+//: "Atlas", naming the speaker and not the surface). Derived from the one name
+//: so a rename costs one edit; the sheet's accessible label is this same
+//: string, since a visible title and an accessible name that disagree describe
+//: different panels.
+const GUIDE_TITLE = `${GUIDE_NAME} guide`;
+
+//: The line under it: one line of description per section (DESIGN.md), saying
+//: where the answers come from. It has to fit on one line (INBOX 270 part 4;
+//: L-chat-36: 172 px at the default width), and the CSS ellipsises it, so a
+//: longer translation cannot put the second line back.
+const GUIDE_LINE = "The app's own help";
+
 
 // --- Help mini AI chat (ROADMAP.md item 40's second half) -------------------
 // App-guidance only, backed by /help/ask. Deliberately not persisted: the

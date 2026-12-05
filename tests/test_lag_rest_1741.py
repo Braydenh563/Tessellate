@@ -10,7 +10,7 @@ from pathlib import Path
 from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
-AVATARS = (JS / "avatars.js").read_text(encoding="utf-8")
+AVATARS = frontend_text("avatars.js")
 MOTION = (JS / "atlas-motion.js").read_text(encoding="utf-8")
 DASH = frontend_text("dashboard.js")
 

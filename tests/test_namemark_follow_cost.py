@@ -7,9 +7,9 @@ cost of a graph drag and a board pan. The on-screen faces are now a set kept
 by the IntersectionObserver that already marks them: 20ms for the same sweep.
 """
 
-from pathlib import Path
+from tests._app_js import frontend_text
 
-SRC = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+SRC = frontend_text("avatars.js")
 
 
 def _follow_handler() -> str:

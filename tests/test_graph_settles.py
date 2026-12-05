@@ -14,10 +14,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._js_scope import canvas_text, worker_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
-WORKER = (JS / "graph-worker.js").read_text(encoding="utf-8")
-CANVAS = (JS / "graph-canvas.js").read_text(encoding="utf-8")
+WORKER = worker_text()
+CANVAS = canvas_text()
 
 
 def test_the_layout_ends_within_its_budget():

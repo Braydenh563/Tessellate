@@ -6,6 +6,7 @@ undo stack, built from `kebabMenu` (DESIGN.md: a menu behind a button).
 from __future__ import annotations
 
 from tests._app_js import app_js_text
+from tests._js_scope import canvas_text
 
 
 def _body(name: str) -> str:
@@ -31,8 +32,7 @@ def test_each_keep_is_undoable():
 
 def test_the_map_is_made_from_the_cited_notes_on_a_route_that_exists():
     """The same call the graph's Make a mind map has made since it shipped."""
-    from pathlib import Path
 
-    graph = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+    graph = canvas_text()
     assert "/whiteboard/maps/from-notes" in _body("askKeepAsMap")
     assert '"/whiteboard/maps/from-notes"' in graph

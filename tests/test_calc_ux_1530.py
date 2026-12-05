@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from tests import _js_scope
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -60,7 +61,7 @@ def test_only_the_palette_and_its_reader_name_the_caught_const() -> None:
 
 
 def _kit() -> str:
-    return _read("reply-kit.js")
+    return frontend_text("reply-kit.js")
 
 
 def test_the_three_tabs_share_one_action_row() -> None:

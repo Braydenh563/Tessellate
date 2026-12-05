@@ -29,7 +29,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._app_js import app_js_text, frontend_text, with_pieces
+from tests._app_js import MOVED_OUT, app_js_text, frontend_text, with_pieces
 from tests._js_scope import unwrapped
 from tests._css_paths import css08_text
 from tests._app_js import index_html_text
@@ -37,7 +37,7 @@ from tests._app_js import index_html_text
 ROOT = Path(__file__).resolve().parents[1]
 #: avatars.js and its lazy half, companion-menu.js (the menu and the enlarged
 #: view), read as one.
-AV = "\n".join(unwrapped((ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")) for name in ("avatars.js", "companion-menu.js", "companion-settings.js", "companion-throw.js"))
+AV = "\n".join(frontend_text(name) for name in ("avatars.js", "companion-menu.js", "companion-settings.js", "companion-throw.js"))
 APP = app_js_text()
 SETTINGS = with_pieces("settings.js")  # the body listeners are in settings-controls.js since INBOX 1501
 HTML = index_html_text()
@@ -150,7 +150,7 @@ def test_what_a_face_holds_shows_in_its_head_mark() -> None:
     # INBOX 426 f: the first faces drew the held thing in a raised hand at
     # the mark's lower right; the head-only mark had dropped it. Back, with
     # the figure's own drawing, and never in the small mark's one cue.
-    draw = _fn("drawCharacter")
+    draw = _fn("drawCharacterFront")  # drawCharacter's last layer (L-world-class-914)
     assert "if (!full && !mini && reading.hand) {" in draw
     block = draw[draw.index("if (!full && !mini && reading.hand) {") :]
     assert "nameCharacterHeld(reading.hand, hand," in block[: block.index("\n  }\n")]
@@ -448,7 +448,7 @@ def test_a_scroll_already_on_its_way_does_not_close_a_new_menu() -> None:
     # momentum, a smooth scroll) opened a menu that closeActionMenusOnScroll
     # shut a moment later: 17 of 20 such right-clicks showed no menu, 0 of
     # 80 after this.
-    menus = (ROOT / "frontend" / "js" / "menus.js").read_text(encoding="utf-8")
+    menus = frontend_text("menus.js")
     on_scroll = menus[menus.index("function closeActionMenusOnScroll(") :]
     on_scroll = on_scroll[: on_scroll.index("\n}\n")]
     assert "performance.now() - (window._menuOpenedAt || 0) < 200" in on_scroll
@@ -516,7 +516,7 @@ def test_a_change_of_look_does_not_draw_the_shared_defs_as_heads() -> None:
 
 def test_the_companion_shows_and_hides_from_anywhere() -> None:
     # INBOX 430: a hotkey, a palette action, and so a Find anything action.
-    wiring = (ROOT / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8")
+    wiring = "\n".join((ROOT / "frontend" / "js" / n).read_text(encoding="utf-8") for n in ("settings-wiring.js", "shortcut-run.js"))
     assert 'toggleCompanion: { keys: "Ctrl+Shift+Y"' in wiring
     assert "nameMarkBuddyToggle()" in wiring
     panes = (ROOT / "frontend" / "js" / "settings-panes.js").read_text(encoding="utf-8") + (ROOT / "frontend" / "js" / "app-features.js").read_text(encoding="utf-8")
@@ -749,7 +749,7 @@ def test_it_settles_in_with_props_and_each_doing_can_be_turned_off() -> None:
     assert "const NMB_RESTING_ACTS = new Set([" in AV
     # Every doing has a switch, and what is off is never picked.
     assert 'id="avatar-buddy-activities"' in HTML
-    assert "mountBuddyActivities()" in (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
+    assert "mountBuddyActivities()" in SETTINGS
     assert "if (nameMarkBuddyActOff(act, off)) continue;" in _fn("nameMarkBuddyDecide")
     table = AV[AV.index("const NMB_ACTIVITIES = [") : AV.index("];", AV.index("const NMB_ACTIVITIES = ["))]
     for act in ("wave", "peek", "peekdown", "lie", "read", "beanbag", "chair", "facepalm", "shrug"):
@@ -1153,7 +1153,7 @@ def test_companions_can_be_saved_applied_renamed_and_deleted() -> None:
     for key in ('"avatar-buddy"', '"atlas-look"', '"avatar-buddy-custom"', '"avatar-buddy-size"', '"avatar-buddy-acts-off"', '"avatar-buddy-motion"'):
         assert key in AV[AV.index("const NMB_PRESET_KEYS = [") :][:400], key
     assert "p.name !== nmbPresetRenaming" in _fn("nameMarkBuddySavePreset")
-    assert "afterCharacters(mountBuddyPresets)" in (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
+    assert "afterCharacters(mountBuddyPresets)" in SETTINGS
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -1412,7 +1412,7 @@ def test_it_does_what_the_apps_model_work_is_doing() -> None:
     assert "nod: { ms: 1200, w: 0" in AV and "&.nmb-act-nod .nm-buddy-head" in CSS08
     # No feature file calls it: the hook is the only way in.
     for path in (ROOT / "frontend" / "js").glob("*.js"):
-        if path.name != "avatars.js":
+        if path.name not in {"avatars.js", *MOVED_OUT["avatars.js"]}:
             assert "nameMarkBuddyWork(" not in path.read_text(encoding="utf-8"), path.name
 
 
@@ -1838,7 +1838,7 @@ def test_the_companion_steps_off_a_dock_more_menu():
     companion still covers some parts of the ui and doesnt move out of the
     way". A dock's "more" menu is an open `<details>`, which the popup list
     missed (measured: the figure now ends clear of the open menu's box)."""
-    js = unwrapped((Path(__file__).resolve().parent.parent / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+    js = frontend_text("avatars.js")
     # Found by tag and role since INBOX 1465 (one selector over the whole document cost 15 to 50ms a look).
     popups = js[js.index("function nameMarkBuddyPopupEls("):].split("\n}\n", 1)[0]
     assert 'getElementsByTagName("details")' in popups and "d.open && /menu/.test(d.className)" in popups and 'c.tagName !== "SUMMARY"' in popups
@@ -1853,7 +1853,7 @@ def test_the_companions_words_check_counts_only_drawn_text():
     # INBOX 812: the walk's 400-node cap was spent on text nobody can see (the
     # Ask card's closed history list sits ahead of the answer), so the words
     # under Atlas read as 0 over the "You asked:" line.
-    js = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+    js = frontend_text("avatars.js")
     body = js[js.index("function nameMarkBuddyWordsUnder("):].split("\nconst NMB_WORDS_PX", 1)[0]
     body += js[js.index("  rootWords(root) {") : js.index("\n  },", js.index("  rootWords(root) {"))]  # the walk moved to nmb.rootWords (INBOX 1575)
     assert "checkVisibility()" in body and "FILTER_REJECT" in body

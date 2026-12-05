@@ -28,11 +28,11 @@ from pathlib import Path
 import pytest
 from tests._app_js import app_js_text
 
-from tests._js_scope import unwrapped_copy
+from tests._app_js import joined_file
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
-BG_ART = unwrapped_copy(FRONTEND / "js" / "bg-art.js")
+BG_ART = Path(joined_file("bg-art.js"))
 SETTINGS = FRONTEND / "js" / "settings.js"
 INDEX = FRONTEND / "index.html"
 CSS = FRONTEND / "css" / "03-dashboard-widgets.css"
@@ -48,7 +48,8 @@ def _styles_const() -> list[str]:
 
 def _builders_body() -> str:
     text = BG_ART.read_text(encoding="utf-8")
-    return text[text.index("const BG_ART_BUILDERS = {") : text.index("// --- the runtime")]
+    #: The styles carved into bg-art-microbes.js and bg-art-webs.js are `Object.assign(BG_ART_BUILDERS, {...})` after the object.
+    return text[text.index("const BG_ART_BUILDERS = {") : text.index("// --- the runtime")] + text[text.index("Object.assign(BG_ART_BUILDERS, {") :]
 
 
 def _builders() -> list[str]:
@@ -64,10 +65,10 @@ def _chunks() -> dict[str, str]:
 def _picker() -> list[str]:
     """The cards' names (Brief 95: the select became a grid of cards built
     from `BG_ART_INFO`, each with a preview and its measured cost)."""
-    text = SETTINGS.read_text(encoding="utf-8")
+    text = (FRONTEND / "js" / "settings-appearance.js").read_text(encoding="utf-8")
     body = text[text.index("const BG_ART_INFO = {") :]
-    body = body[: body.index("\n};")]
-    return re.findall(r"^  ([a-z]+): \[", body, flags=re.M)
+    body = body[: body.index("\n  };")]
+    return re.findall(r"^    ([a-z]+): \[", body, flags=re.M)
 
 
 def _costs() -> dict[str, float]:
@@ -79,8 +80,9 @@ def _costs() -> dict[str, float]:
 
 def test_the_three_lists_agree():
     styles = _styles_const()
-    assert styles == _builders(), "BG_ART_STYLES and BG_ART_BUILDERS name different styles"
-    assert styles == _picker(), "the background cards (BG_ART_INFO) offer a different list"
+    # the moved builders are appended after the object, so the key order differs; the names are the same
+    assert sorted(styles) == sorted(_builders()), "BG_ART_STYLES and BG_ART_BUILDERS name different styles"
+    assert sorted(styles) == sorted(_picker()), "the background cards (BG_ART_INFO) offer a different list"
     assert {"microbes", "mycelium"} <= set(styles)
     html = INDEX.read_text(encoding="utf-8")
     assert 'id="bg-art-style" role="group"' in html
@@ -198,8 +200,8 @@ def test_bg_art_is_a_lazy_bundle_settings_fetches():
     html = INDEX.read_text(encoding="utf-8")
     assert 'src="/js/bg-art.js' not in html
     entries = (FRONTEND / "js" / "lazy-entries.js").read_text(encoding="utf-8")
-    assert 'bgArt: ["/js/bg-art.js"]' in entries
-    settings = SETTINGS.read_text(encoding="utf-8")
+    assert 'bgArt: ["/js/bg-art.js", "/js/bg-art-microbes.js", "/js/bg-art-webs.js"]' in entries
+    settings = SETTINGS.read_text(encoding="utf-8") + (FRONTEND / "js" / "settings-appearance.js").read_text(encoding="utf-8")
     assert 'typeof bgArtRun !== "function"' in settings and 'ensureModule("bgArt")' in settings
     assert 'typeof BG_ART_COST === "undefined"' in settings
 
@@ -223,7 +225,7 @@ const box = {
 vm.createContext(box);
 vm.runInContext(src + `
 this.out = { bgArtGenome, bgArtStrains, bgArtSpeciesName, bgArtStrainCount, bgColourHue, bgP5Rgba };
-bgLumCap = 0.1; this.capped = [bgHsla(200, 85, 68, 1), bgHsla(120, 90, 60, 0.5)]; bgLumCap = 0;
+kit.state.bgLumCap = 0.1; this.capped = [bgHsla(200, 85, 68, 1), bgHsla(120, 90, 60, 0.5)]; kit.state.bgLumCap = 0;
 bgLumFloor = 0.35; this.floored = [bgHsla(260, 72, 50, 1), bgHsla(300, 80, 30, 0.4)]; bgLumFloor = 0;
 this.plain = bgHsla(200, 85, 68, 1);
 `, box);

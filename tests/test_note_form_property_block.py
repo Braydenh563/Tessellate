@@ -22,7 +22,9 @@ JS = ROOT / "frontend" / "js"
 
 
 def _function(file: str, name: str) -> str:
-    text = (JS / file).read_text(encoding="utf-8")
+    from tests._app_js import frontend_text
+
+    text = frontend_text(file)
     start = text.index(f"function {name}(")
     return text[start : text.index("\n}\n", start) + 3]
 

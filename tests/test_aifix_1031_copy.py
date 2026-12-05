@@ -217,7 +217,7 @@ def test_hr18_a_shut_model_group_builds_no_cards_until_it_opens():
 def test_hr23_the_log_list_draws_the_newest_window_and_offers_the_rest():
     """500 records were 500 rows built on open (90 to 126 ms); the list draws the
     newest 200 and a row offers earlier ones, so follow mode still ends on the newest (HR23)."""
-    js = (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
+    js = with_pieces("settings.js")
     body = js[js.index("function renderLogList()") :][:1800]
     assert "LOG_WINDOW" in js and "visible.slice(-cap)" in body, body
     assert "earlier record" in body, "the rest is one press away"

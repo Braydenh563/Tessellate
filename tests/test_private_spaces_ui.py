@@ -12,8 +12,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from tessellate.ai import help_topics_more
-from tests._js_scope import unwrapped
-from tests._app_js import index_html_text
+from tests._js_scope import unwrapped, canvas_text
+from tests._app_js import index_html_text, with_pieces
 from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,7 +72,7 @@ def test_a_notes_private_row_is_locked_on_inside():
 
 def test_the_idle_minutes_are_in_settings():
     assert 'id="account-private-idle"' in INDEX
-    assert 'setPreference("private_space_idle_minutes"' in unwrapped((JS / "settings-controls.js").read_text(encoding="utf-8"))
+    assert 'setPreference("private_space_idle_minutes"' in with_pieces("settings-controls.js")
 
 
 def test_the_guide_explains_private_spaces():
@@ -89,7 +89,7 @@ def test_a_private_reminder_is_announced_by_its_notice():
 
 
 def test_the_graph_draws_a_sealed_link_end_as_a_muted_dashed_node():
-    canvas = (JS / "graph-canvas.js").read_text(encoding="utf-8")
+    canvas = canvas_text()
     assert "private: [1, 2]" in canvas
     assert 'node.type === "private") return `${node.preview}\\nIn a locked private space`' in canvas
     assert 'node.type === "unresolved" || node.type === "private") return gcTokens.muted' in canvas

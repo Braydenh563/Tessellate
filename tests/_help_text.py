@@ -20,7 +20,7 @@ def after_path(text: str) -> str:
 
 def help_core_text() -> str:
     """`help_topics_core.py` and the second half moved out of it whole (K24)."""
-    return "\n".join((AI / name).read_text(encoding="utf-8") for name in ("help_topics_core.py", "help_topics_core_tail.py"))
+    return "\n".join((AI / name).read_text(encoding="utf-8") for name in ("help_topics_core.py", "help_topics_core_mid.py", "help_topics_core_tail.py"))
 
 
 def help_chat_text() -> str:

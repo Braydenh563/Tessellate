@@ -33,7 +33,7 @@ def test_every_ask_chart_follows_its_cards_width():
 
 
 def test_a_parked_phone_sidebar_is_inert_without_an_observer():
-    text = _js("sheets-selects.js")
+    text = frontend_text("sheets-selects.js")
     body = text.split("function syncSidebarInert()", 1)[1].split("\n}\n", 1)[0]
     assert "aside.inert = phone && !aside.classList.contains(\"sidebar-sheet-open\")" in body
     # Every open and close is one function, so nothing watches the class.

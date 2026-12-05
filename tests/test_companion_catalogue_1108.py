@@ -26,7 +26,7 @@ KINDS = {"tail_pose", "lower_sway", "body_position", "transition", "idle_act", "
 PREFIX = {"tail_pose": "tail", "lower_sway": "lower", "body_position": "pos", "transition": "trans", "idle_act": "act",
           "reaction": "react", "interaction": "int", "face": "face", "movement": "move"}
 SIDES = ("app", "desk")
-APP_FILES = ("avatars.js", "atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "atlas-life.js", "atlas-micro.js", "companion-menu.js")
+APP_FILES = ("avatars.js", "avatars-mark.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js", "atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "atlas-life.js", "atlas-micro.js", "companion-menu.js")
 MIN_ACTS, MAX_HOLD = 12, 90.0
 MIN_TAILS, MIN_LOWERS, MIN_FACES = 4, 4, 6
 HOURS, SEEDS = (9, 14, 20, 23), (1, 2, 3)

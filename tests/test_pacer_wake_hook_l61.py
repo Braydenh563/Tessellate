@@ -17,9 +17,10 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
-AV = unwrapped((JS / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 LIFE = unwrapped((JS / "atlas-life.js").read_text(encoding="utf-8"))
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 

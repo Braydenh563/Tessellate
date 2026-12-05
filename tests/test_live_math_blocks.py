@@ -14,6 +14,7 @@ from tests._app_js import frontend_text, MOVED_OUT
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 
@@ -29,7 +30,7 @@ def _read(name: str) -> str:
 
 @node
 def test_a_label_key_is_the_typed_word_after_ref_or_eqref() -> None:
-    text = _read("documents-prose.js")
+    text = unwrapped(_read("documents-prose.js"))
     start = text.index("docPairInput.refTyped = ")
     code = text[start : text.index("\n};\n", start) + 4]
     script = (
@@ -44,11 +45,11 @@ def test_a_label_key_is_the_typed_word_after_ref_or_eqref() -> None:
 
 def test_the_completion_is_wired_into_the_markdown_sources() -> None:
     assert "docPairInput.refSource(CM)" in _read("documents-code.js")
-    assert "labels.index(docStr(context.state.doc))" in _read("documents-prose.js")
+    assert "labels.index(docStr(context.state.doc))" in unwrapped(_read("documents-prose.js"))
 
 
 def test_a_multi_line_formula_is_drawn_over_its_first_line_and_folds_the_rest() -> None:
-    cm = _read("documents-cm.js")
+    cm = frontend_text("documents-cm.js")
     assert "mdMathBlockFrom(blockLines, at)" in cm
     assert 'class: "cm-md-math-fold"' in cm
     assert '".cm-md-math-fold": { display: "none" }' in _read("documents-cm-theme-rules.js")

@@ -16,6 +16,7 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 
@@ -36,7 +37,7 @@ def _function(text: str, name: str) -> str:
 
 
 def _region() -> str:
-    text = _read("documents-prose.js")
+    text = unwrapped(_read("documents-prose.js"))
     start, stop = text.index("// DOC-FENCE-BEGIN"), text.index("// DOC-FENCE-END")
     return text[start:stop]
 
@@ -99,7 +100,7 @@ def test_the_wiring_is_in_place() -> None:
 def test_code_inside_a_block_is_still_code_to_the_prose_checks() -> None:
     # a Python string sits twelve levels under its FencedCode, so the climb
     # out of the block's own tree must be deeper than the old six
-    assert "k < 48" in _read("documents-prose.js")
+    assert "k < 48" in unwrapped(_read("documents-prose.js"))
 
 
 def test_nothing_is_added_to_the_boot_scripts() -> None:
@@ -125,7 +126,7 @@ def test_the_info_string_splits_into_language_and_title() -> None:
 
 
 def test_live_draws_the_title_and_a_language_button() -> None:
-    cm = _read("documents-cm.js")
+    cm = frontend_text("documents-cm.js")
     assert "docPairInput.fenceParts(" in cm
     assert "DocFenceLabelWidget" in cm
     assert "data-lang]::after" not in _read("documents-cm-theme.js")

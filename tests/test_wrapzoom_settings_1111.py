@@ -88,5 +88,5 @@ def test_a_background_style_cards_facts_keep_one_line():
     block = _block("02-chat-graph.css", ".bg-style-facts")
     assert "flex-wrap: nowrap;" in block
     assert "text-overflow: ellipsis;" in _block("02-chat-graph.css", ".bg-style-facts > .theme-note")
-    js = (CSS_DIR.parent / "js" / "settings.js").read_text(encoding="utf-8")
+    js = (CSS_DIR.parent / "js" / "settings-appearance.js").read_text(encoding="utf-8")
     assert 'facts.className = "bg-style-facts";' in js

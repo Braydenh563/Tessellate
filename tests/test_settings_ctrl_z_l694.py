@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from tests._app_js import JS_DIR
+from tests._app_js import JS_DIR, with_pieces
 
 WIRING = (JS_DIR / "settings-wiring.js").read_text(encoding="utf-8")
-CONTROLS = (JS_DIR / "settings-controls.js").read_text(encoding="utf-8")
+CONTROLS = with_pieces("settings-controls.js")
 
 
 def test_the_settings_dialog_is_not_a_pause_for_undo():

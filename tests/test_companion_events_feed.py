@@ -12,6 +12,7 @@ import pytest
 
 from tessellate.core import companion_events as ce
 from tessellate.core.overlay import extras, screenwatch
+from tests._app_js import frontend_text
 
 NOTE_KINDS = ("graph_laid", "long_note", "note_binned", "private_note", "remark", "reminder_bell", "search_found", "search_nothing", "note_milestone")
 
@@ -193,9 +194,8 @@ def test_the_ring_kinds_and_the_reactions_are_the_same_nine() -> None:  # intent
 
 def test_only_a_round_note_count_is_a_cheer_and_it_matches_the_apps_list() -> None:
     import re  # noqa: PLC0415
-    from pathlib import Path  # noqa: PLC0415
 
-    js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+    js = frontend_text("avatars.js")
     app = [int(n) for n in re.search(r"NMB_MILESTONES = \[([\d, ]+)\]", js).group(1).split(",")]
     assert list(ce.MILESTONES) == app
     # counted in order, as a growing notebook calls it: only the round numbers rise past the highest one cheered

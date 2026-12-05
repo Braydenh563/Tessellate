@@ -13,9 +13,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from tests._app_js import frontend_text
+from tests._js_scope import canvas_text
 
 ROOT = Path(__file__).resolve().parent.parent
-GRAPH = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+GRAPH = canvas_text()
 
 
 def test_tokens_are_replaced_not_mutated_on_a_theme_change() -> None:
@@ -38,5 +39,5 @@ def test_theme_redraw_does_not_poll_or_read_styles_per_frame() -> None:
  fn = GRAPH[GRAPH.index("function gcThemeChanged") :][:1500]
  assert "setInterval" not in fn
  start = GRAPH.index("function gcDraw(")
- draw = GRAPH[start : GRAPH.index("\n  function ", start + 10)]
+ draw = GRAPH[start : GRAPH.index("\nfunction ", start + 10)]
  assert "gcReadTokens(" not in draw

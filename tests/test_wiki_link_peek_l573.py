@@ -42,5 +42,7 @@ def test_the_peek_previews_notes_only_and_waits_on_hover():
 def test_help_says_a_link_previews():
     from tessellate.ai import help_topics_core
 
-    body = next(t["body"] for t in help_topics_core.TOPICS if t["id"] == "links") if hasattr(help_topics_core, "TOPICS") else Path(help_topics_core.__file__).read_text(encoding="utf-8")
+    from tessellate.ai import help_topics_core_mid
+
+    body = Path(help_topics_core.__file__).read_text(encoding="utf-8") + Path(help_topics_core_mid.__file__).read_text(encoding="utf-8")
     assert "Hover or focus a [[link]] to preview its note." in body

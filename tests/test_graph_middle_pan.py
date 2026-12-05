@@ -13,10 +13,10 @@ drag. The browser half is the sweep; this pins the two guards.
 """
 
 from pathlib import Path
-from tests._js_scope import unwrapped
+from tests._js_scope import canvas_text
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = unwrapped((ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
+SOURCE = canvas_text()
 
 
 def _wiring() -> str:

@@ -4,6 +4,7 @@ Measured at 4x CPU on 500 notes: 921 listeners and +2,721 nodes on the first ope
 reopen. The browser numbers are in CHANGELOG; these hold the shape that produced the drop.
 """
 
+from tests._app_js import with_pieces
 from pathlib import Path
 from tests._app_js import frontend_text
 
@@ -11,6 +12,8 @@ JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
 
 def _src(name: str) -> str:
+    if name == "settings-controls.js":
+        return with_pieces(name)
     return (JS / name).read_text(encoding="utf-8")
 
 

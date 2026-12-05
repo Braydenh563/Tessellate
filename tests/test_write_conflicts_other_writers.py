@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from tests._app_js import frontend_text
 from tests.test_file_editing import _attach
+from tests._js_scope import canvas_text
 
 
 def test_a_file_read_carries_the_hash_of_its_text(client):
@@ -69,7 +70,7 @@ def test_the_three_writers_send_their_base():
     lightbox = lightbox[lightbox.index("const saveFileBtn") :]
     lightbox = lightbox[: lightbox.index("saveFileBtn.classList.add")]
     assert "base_hash" in lightbox and "isEditConflict" in lightbox
-    js = frontend_text("graph-canvas.js")
+    js = canvas_text()
     graph = js[js.index('on("graph-selection-tag"') :]
     graph = graph[: graph.index('on("graph-selection-link"')]
     assert "base_tags" in graph and "isEditConflict" in graph

@@ -17,10 +17,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import gc_frame, unwrapped
+from tests._js_scope import gc_frame, canvas_text
 
 ROOT = Path(__file__).resolve().parent.parent
-CANVAS = unwrapped((ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
+CANVAS = canvas_text()
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 

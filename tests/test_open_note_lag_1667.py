@@ -12,6 +12,8 @@ turn; the readers named here read first (or only read) and write after.
 
 from __future__ import annotations
 
+from tests._app_js import frontend_text
+
 import re
 from pathlib import Path
 
@@ -72,7 +74,7 @@ NAMED = [
 
 def test_the_readers_an_opened_note_wakes_do_not_read_in_a_write_loop() -> None:
     for name, head in NAMED:
-        body = _function((JS / name).read_text(encoding="utf-8"), head)
+        body = _function(frontend_text(name), head)
         assert not mixed_loops(body), f"{name} {head}: a loop over querySelectorAll reads layout and writes the DOM"
 
 

@@ -10,6 +10,8 @@ typing with it at rest costs what typing with it off costs. Fixed clock, fakes.
 
 from __future__ import annotations
 
+from tests._app_js import with_pieces
+
 import json
 import re
 import shutil
@@ -18,11 +20,12 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 LIFE = unwrapped((JS / "atlas-life.js").read_text(encoding="utf-8"))
-AVATARS = (JS / "avatars.js").read_text(encoding="utf-8")
+AVATARS = frontend_text("avatars.js")
 MICRO = unwrapped((JS / "atlas-micro.js").read_text(encoding="utf-8"))
 ATLAS = (JS / "atlas.js").read_text(encoding="utf-8")
 MOTION = (JS / "atlas-motion.js").read_text(encoding="utf-8")
@@ -125,11 +128,11 @@ const at = async (mode, onBattery) => {
 
 def test_the_setting_is_wired_and_reset_clears_it() -> None:
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    controls = unwrapped((JS / "settings-controls.js").read_text(encoding="utf-8"))
-    settings = (JS / "settings.js").read_text(encoding="utf-8")
+    controls = with_pieces("settings-controls.js")
+    settings = (JS / "settings-appearance.js").read_text(encoding="utf-8")
     assert 'id="avatar-buddy-rest"' in html and html.count('<option value="mains">') == 1
     assert 'prefs.set("avatar-buddy-rest", e.target.value)' in controls
-    reset = settings[settings.index("function resetAppearance()") : settings.index("// --- generative background")]
+    reset = settings[settings.index("function resetAppearance()") : settings.index("Object.assign(window")]
     for key in ("avatar-buddy-motion", "avatar-buddy-rest", "avatar-buddy-entrances"):
         assert f'"{key}"' in reset, f"Reset appearance clears {key} (B60)"
 

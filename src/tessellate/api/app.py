@@ -511,6 +511,21 @@ def _static_gzip(path: str, mtime_ns: int, size: int, strip: bool = False) -> by
     return body
 
 
+def warm_static() -> None:
+    """Strip and compress every script and stylesheet once, behind the lock screen (PR 333).
+
+    A file was stripped and gzipped on its first fetch, so the first board after an update or on a
+    new data dir paid that for 191 files at once (1.3 s cold against 0.47 s warm here; 6 to 10 s on
+    a CI runner). Same cache, same key as `RevalidatedStatic._precompressed` (Starlette's realpath)."""
+    cache = RevalidatedStatic._gzip_cache
+    for path in sorted([*FRONTEND_DIR.glob("js/*.js"), *FRONTEND_DIR.glob("css/*.css")]):
+        key = os.path.realpath(path)
+        stat = os.stat(key)
+        held = cache.get(key)
+        if not (held and held[:2] == (stat.st_mtime_ns, stat.st_size)):
+            cache[key] = (stat.st_mtime_ns, stat.st_size, _static_gzip(key, stat.st_mtime_ns, stat.st_size, True))
+
+
 def clear_static_cache() -> int:
     """Drop the compressed static files, in memory and on disk (INBOX 487).
 
@@ -844,6 +859,7 @@ def _warm_routes(app) -> None:
             if lazy is not None:
                 lazy.load_all()
             asyncio.run(app(scope, receive, send))
+            warm_static()
         except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
             logging.getLogger("tessellate.startup").debug("route warm-up did not run", exc_info=True)
 
@@ -1134,7 +1150,9 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_chat_meta", "router", LOCKED, "/chat"),  # its side routes (L624)
     Row("routes_ask_history", "router", LOCKED, "/ask-history"),
     Row("routes_models", "router", LOCKED, "/models"),
-    Row("routes_settings", "router", LOCKED, "/audit /events /memory /personas /preferences /recycle-bin /skills /support-bundle /system /templates"),
+    Row("routes_settings", "router", LOCKED, "/personas /preferences /skills /system /templates"),
+    Row("routes_settings_memory", "router", LOCKED, "/memory"),  # the memory stream (L-world-class-914)
+    Row("routes_settings_audit", "router", LOCKED, "/audit /events /recycle-bin /support-bundle"),  # audit, activity feed, recycle bin, support bundle (L-world-class-914)
     Row("routes_settings_transfer", "router", LOCKED, "/export /import"),  # export and import routes (K24)
     Row("routes_settings_extras", "router", LOCKED, "/embedding-models /extras"),  # optional extras and embedding models (K24)
     Row("routes_settings_logs", "router", LOCKED, "/logs"),  # the log viewer (K24)

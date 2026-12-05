@@ -188,7 +188,7 @@ def test_every_section_that_holds_a_preference_fills_it_on_open():
     """`renderPrefs` fills `pref-search-*` and `pref-style`; it only ran for
     Profile and General, so Search and index and Personas would have shown the
     raw HTML defaults for settings that ship on."""
-    text = (JS_DIR / "settings.js").read_text(encoding="utf-8")
+    text = (JS_DIR / "settings-sections.js").read_text(encoding="utf-8")
     line = next(row for row in text.splitlines() if "renderPrefs()" in row and "includes(name)" in row)
     for name in ("preferences", "general", "searchindex", "personas"):
         assert f'"{name}"' in line, f"{name} opens without filling its preferences"

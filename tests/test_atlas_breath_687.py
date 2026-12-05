@@ -37,6 +37,7 @@ from pathlib import Path
 import pytest
 from tests._js_scope import unwrapped
 from tests._css_paths import css08_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = css08_text()
@@ -185,6 +186,6 @@ def test_a_hanging_companion_rests_its_tail_on_the_compositor():
 def test_the_pacer_has_no_breath_animation_to_step():
     # The companion's pacer (avatars.js, `nameMarkBuddyTempo`) steps what animates inside a drawing;
     # the breath is no animation now, so it has nothing to skip for it.
-    av = (ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+    av = frontend_text("avatars.js")
     assert 'a.id !== "atl-breath"' not in av
     assert 'id: "atl-breath"' not in LIFE

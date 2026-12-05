@@ -6,7 +6,7 @@ from pathlib import Path
 from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
-TURN = (ROOT / "frontend" / "js" / "chat-turn.js").read_text(encoding="utf-8")
+TURN = frontend_text("chat-turn.js")
 KIT = frontend_text("answer-kit.js")
 
 

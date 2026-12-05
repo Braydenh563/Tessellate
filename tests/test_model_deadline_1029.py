@@ -93,6 +93,7 @@ def _seen(event: threading.Event) -> bool:
     return event.wait(HANG_GUARD)
 
 
+
 @pytest.fixture()
 def causes(monkeypatch):
     """Why a call ended, not how long it took (L-general-70). `fired` holds the
@@ -391,15 +392,50 @@ def test_the_non_streaming_chat_answers_after_its_deadline_and_cuts_the_model(ap
 
     assert deadline.seconds_for("POST", "/chat") == 60.0
     monkeypatch.setitem(deadline.DEADLINES, ("POST", "/chat"), 0.6)
-    deps.override_ai(ollama=ollama_client.OllamaClient(base_url=hanging.url))
     api = TestClient(create_app(), raise_server_exceptions=False)
+    # The note is filed before the held model is set: its filing call, held
+    # until the fake's socket timeout, reads as a refusal and marks the server
+    # down, and /chat then answers from the notes without asking the model.
     api.post("/entries", json={"content": "The sourdough starter needs feeding every morning."})
+    deps.override_ai(ollama=ollama_client.OllamaClient(base_url=hanging.url))
+    assert ollama_client.OllamaClient(base_url=hanging.url).is_running()
     fired, cut, waited = causes
+    for seen in causes:
+        seen.clear()  # the filing above refused fast on no model: only /chat counts
+    # The route's 0.6 s deadline goes off once the model holds one of its
+    # calls, not before: on a slow runner /chat's own setup can outlast 0.6 s,
+    # and the cut then lands before any call reaches the model (PR 333 CI,
+    # py3.11, held == 0). The budget is unchanged; only its start is fixed.
+    counting = deadline.threading.Timer
+
+    class ChatHeldFirst(counting):
+        def __init__(self, seconds, fn, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003
+            def go(*a, **k):  # noqa: ANN002, ANN003, ANN202
+                if seconds == 0.6:
+                    _seen(hanging.holding)
+                return fn(*a, **k)
+
+            super().__init__(seconds, go, *args, **kwargs)
+
+    monkeypatch.setattr(deadline.threading, "Timer", ChatHeldFirst)
+    # Which answer calls the route itself made (not the app's mm- jobs, nor the
+    # status probe): under load the route can answer from the notes alone after
+    # its deadline fired, with no model call to cut (PR 333 CI, py3.12).
+    asked: list[str] = []
+    counted = provider_http._send
+
+    def spy(method, url, kwargs):  # noqa: ANN001, ANN202
+        if not threading.current_thread().name.startswith("mm-") and url.endswith(("/api/chat", "/api/generate")):
+            asked.append(url)
+        return counted(method, url, kwargs)
+
+    monkeypatch.setattr(provider_http, "_send", spy)
     response = api.post("/chat", json={"question": "what did I write about the starter", "use_tools": False})
     assert response.status_code in (200, 504), response.text[:200]
-    # The route either asked the model and was cut on its deadline, or did not
-    # ask; it never waited for the held model to let go.
-    assert not waited and (0.6 in fired) == bool(cut)
+    # The route asked the model, its deadline cut the call, and it never
+    # waited for the held model to let go.
+    assert asked and cut and 0.6 in fired and not waited
+    assert bool(asked) == bool(cut)
     assert hanging.held >= 1 and _seen(hanging.client_closed)
 
 

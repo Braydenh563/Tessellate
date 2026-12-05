@@ -15,11 +15,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._js_scope import canvas_text, worker_text
 
 ROOT = Path(__file__).resolve().parent.parent
-CANVAS = unwrapped((ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
-WORKER = (ROOT / "frontend" / "js" / "graph-worker.js").read_text(encoding="utf-8")
+CANVAS = canvas_text()
+WORKER = worker_text()
 
 
 def _function(text: str, name: str) -> str:

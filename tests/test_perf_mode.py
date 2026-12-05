@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import with_pieces
+from tests._js_scope import canvas_text, worker_text
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS = ROOT / "frontend" / "css"
@@ -44,11 +46,11 @@ def test_floating_surfaces_keep_the_blur() -> None:
 
 
 def test_performance_mode_is_wired_end_to_end() -> None:
-    settings = (FRONTEND / "js" / "settings.js").read_text(encoding="utf-8")
+    settings = with_pieces("settings.js")
     boot = (FRONTEND / "js" / "theme-boot.js").read_text(encoding="utf-8")
     html = (FRONTEND / "index.html").read_text(encoding="utf-8")
-    canvas = (FRONTEND / "js" / "graph-canvas.js").read_text(encoding="utf-8")
-    worker = (FRONTEND / "js" / "graph-worker.js").read_text(encoding="utf-8")
+    canvas = canvas_text()
+    worker = worker_text()
     # The preference, its default, and its place on the reset list.
     assert 'perf: "auto"' in settings
     assert '"perf", "motion"' in settings

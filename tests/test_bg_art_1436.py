@@ -11,12 +11,12 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from tests._js_scope import unwrapped_copy
+from tests._app_js import joined_file
 
 import pytest
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
-BG_ART = unwrapped_copy(FRONTEND / "js" / "bg-art.js")
+BG_ART = Path(joined_file("bg-art.js"))
 SETTINGS = FRONTEND / "js" / "settings.js"
 
 _SCRIPT = r"""
@@ -110,7 +110,11 @@ def _chunk(name: str) -> str:
     text = BG_ART.read_text(encoding="utf-8")
     start = text.index(f"\n  {name}(p, ctx) {{")
     nxt = re.search(r"\n  [a-z]+\(p, ctx\) \{", text[start + 10 :])
-    end = start + 10 + nxt.start() if nxt else text.index("\n};\n", start)
+    # a method ends at the next method or at the object's close (moved builders sit in later Object.assign blocks)
+    stops = [text.find("\n  },\n", start) + 5]
+    if nxt:
+        stops.append(start + 10 + nxt.start())
+    end = min(stops)
     return text[start:end]
 
 
@@ -130,7 +134,7 @@ def test_wander_and_drift_follow_the_files_rules():
 
 
 def test_the_new_styles_are_registered_everywhere_a_style_is():
-    settings = SETTINGS.read_text(encoding="utf-8")
+    settings = SETTINGS.read_text(encoding="utf-8") + (FRONTEND / "js" / "settings-appearance.js").read_text(encoding="utf-8")
     text = BG_ART.read_text(encoding="utf-8")
     assert '"wander"' in settings and '"drift"' in settings
     assert re.search(r"\bwander: \[", settings) and re.search(r"\bdrift: \[", settings)

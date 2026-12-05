@@ -10,6 +10,7 @@ note's type and the type's own colour.
 
 from __future__ import annotations
 from tests._app_js import with_pieces
+from tests._js_scope import canvas_text
 
 BUILT_IN = {"Person", "Project", "Meeting", "Book", "Place"}
 
@@ -56,7 +57,7 @@ def test_the_graph_offers_the_type_rule():
     root = Path(__file__).resolve().parents[1]
     html = (root / "frontend" / "index.html").read_text(encoding="utf-8")
     graph = with_pieces("graph.js")
-    canvas = (root / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+    canvas = canvas_text()
     assert '<option value="type">Note type</option>' in html
     assert '"type"' in graph.split("const GRAPH_COLOUR_RULES", 1)[1].split("\n", 1)[0]
     assert 'rule === "type"' in canvas

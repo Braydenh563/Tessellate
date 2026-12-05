@@ -8,12 +8,12 @@ source-level check can hold; the numbers are in the commit that added it.
 
 import re
 from pathlib import Path
-from tests._js_scope import unwrapped
+from tests._js_scope import canvas_text
 from tests._css_paths import css08_text
 from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
-CANVAS = unwrapped((JS / "graph-canvas.js").read_text(encoding="utf-8"))
+CANVAS = canvas_text()
 
 
 def _body(source: str, signature: str) -> str:

@@ -39,7 +39,7 @@ import functools
 import re
 import sys
 from pathlib import Path
-from tests._js_scope import unwrapped
+from tests._js_scope import canvas_text
 from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -161,6 +161,10 @@ def _declared_anywhere(path: Path) -> set[str]:
 #: been loaded, with the reason each one is safe. A name here is a promise that
 #: somebody checked the path, not a way to quiet the test.
 REACHED_AFTER_LOAD = {
+    "settings.js:ensureSettingsPaneTitle": "a call made only once the Settings window is open and a section is being shown, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-sections.js) first (L-world-class-914)",
+    "settings.js:fillSettingsSection": "a call made only once the Settings window is open and a section is being shown, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-sections.js) first (L-world-class-914)",
+    "settings.js:filterSettings": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
+    "settings.js:focusSettingsHeading": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
     #: `file:name` keys (INBOX 1521): the same name is safe in one boot file and
     #: not in another, so these are per file. Every one is a call that only runs
     #: once the bundle is in, with the line that proves it.
@@ -169,6 +173,11 @@ REACHED_AFTER_LOAD = {
     "wiring.js:openDocReplace": "a click on the Replace in all button in the find bar, shown only while the Documents tab is visible, so the library bundle is in (L341, 2026-11-12)",
     "wiring.js:wbOpenBoardSearch": "behind `wb-canvas-view` showing, which only a board that is open shows, so the boards bundle is in (D22, 2026-11-11)",
     "editor.js:docTemplateFill": "inside `typeof DOC_TEMPLATES !== \"undefined\"` in editorCommands; DOC_TEMPLATES is defined in documents.js, the same library bundle, so the call runs only once it is in (audit 1102 DX30)",
+    "settings.js:closeLogs": "a call made only once the Settings window is open or its Logs section is showing, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-log.js) before either (L-world-class-914)",
+    "settings.js:renderAppearance": "a call made only once the Appearance pane is showing or being repainted, which only happens with the Settings window open, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-appearance.js) first (L-world-class-914)",
+    "settings.js:renderLogs": "a call made only once the Settings window is open or its Logs section is showing, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-log.js) before either (L-world-class-914)",
+    "settings.js:renderLogTerminal": "a call made only once the Settings window is open or its Logs section is showing, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-log.js) before either (L-world-class-914)",
+    "settings.js:renderLogList": "a call made only once the Settings window is open or its Logs section is showing, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-log.js) before either (L-world-class-914)",
     "settings-wiring.js:docFileDropBox": "inside `el?.closest?.(\"#doc-editor\")` in fileDropBox: the element exists only while the Documents page, and so the library bundle, is mounted (audit 161 D24)",
     "chat-attach.js:importChatDocuments": "stand-in installed by lazy-entries.js (installStandIns) for the chatDocs bundle; the call is awaited",
     "chat-attach.js:keepUnreadableChatFile": "stand-in installed by lazy-entries.js (installStandIns) for the chatDocs bundle; the call is awaited",
@@ -454,7 +463,12 @@ REACHED_AFTER_LOAD = {
 #: bundle defines. `file:name` keys, each with the line that proves the call is
 #: reached only after the file that defines the name is in.
 LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
-    "settings-controls.js:nameMarkBuddyMotion": "inside the afterCharacters callback (refreshAboutPane, the About motion line, moved from settings.js with the pane refresh, L675), so avatars.js is in",
+    "shortcut-run.js:closeFinder": "search, the findAnything shortcut, only while the box openFinder drew is open",
+    "settings-health.js:loadSamplingSettings": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
+    "settings-health.js:paintIntegrity": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
+    "settings-data.js:renderAppearance": "a call made only once the Appearance pane is showing or being repainted, which only happens with the Settings window open, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-appearance.js) first (L-world-class-914)",
+    "settings-rows.js:renderAppearance": "a call made only once the Appearance pane is showing or being repainted, which only happens with the Settings window open, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-appearance.js) first (L-world-class-914)",
+    "settings-controls-about.js:nameMarkBuddyMotion": "inside the afterCharacters callback (refreshAboutPane, the About motion line, moved from settings.js with the pane refresh, L675), so avatars.js is in",
     "documents-synced.js:docText": "fetched only by a synced block's pencil in documents-embeds.js/documents-cm.js (`ensureModule(\"docSynced\")`), so documents.js is in; the `window.docBlockFind` guard names a global that moved to documents-block-ids.js with the rest of documents.js (L335)",
     "documents-synced.js:docSurface": "fetched only by a synced block's pencil in documents-embeds.js/documents-cm.js (`ensureModule(\"docSynced\")`), so documents.js is in; the `window.docBlockFind` guard names a global that moved to documents-block-ids.js with the rest of documents.js (L335)",
     "documents-synced.js:docTableDispatch": "fetched only by a synced block's pencil in documents-embeds.js/documents-cm.js (`ensureModule(\"docSynced\")`), so documents.js is in; the `window.docBlockFind` guard names a global that moved to documents-block-ids.js with the rest of documents.js (L335)",
@@ -465,7 +479,7 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "documents-csvgrid.js:docViewState": "fetched only by documents.js's Grid button (`ensureModule(\"docCsvGrid\")`), so documents.js has loaded",
     "reveal-targets.js:wbToggleNavigator": "the `board-overview` target runs it after `await revealBoard()`, which awaits ensureModule(\"boards\") first (D22)",
     "reveal-targets.js:wbOpenBoardSearch": "the `board-find` target runs it after `await revealBoard()`, which awaits ensureModule(\"boards\") first (D22)",
-    "whiteboard-format.js:swatchPicker": "wbColourPalettes fills its rows in the .then of ensureModule('categories'), which carries categories-panel.js",
+    "whiteboard-format-colour.js:swatchPicker": "wbColourPalettes fills its rows in the .then of ensureModule('categories'), which carries categories-panel.js",
     "library-links.js:swatchPicker": "swatches() draws its row in the .then of ensureModule('categories'), which carries categories-panel.js",
     "answer-kit.js:agentTimeline": "addAssistantBubble has two callers: chat-turn.js (its own file) and sheets-selects.js's replay, after `await ensureModule(\"chatTurn\")` (line 1991)",
     "answer-kit.js:nameMark": "inside the afterCharacters callback (avatarHead and chatHead paths) or reached from it",
@@ -480,7 +494,7 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "ask-compose.js:wbMapTidyFresh": "after `await openWhiteboardBoard(...)`, a stand-in that loads the library bundle (whiteboard-map.js) first",
     "atlas-motion.js:atlasRigLower": "`if (rig.lower)`: only atlasRigLowerAttach (atlas-life.js) sets it, and the atlasLife bundle carries atlas-motion.js",
     "atlas.js:atlasTailFrame": "reached only through a tail atlasTailAttach (atlas-life.js) made, as the line above says",
-    "avatars.js:companionPathPlan": "typeof-guarded (INBOX 1305): a far move walks until the companion's mind has fetched companion-menu.js",
+    "avatars-go.js:companionPathPlan": "typeof-guarded (INBOX 1305): a far move walks until the companion's mind has fetched companion-menu.js",
     "captions.js:translateAsk": "captionTranslate.on is set only after `await ensureModule(\"translate\")` in captionToggleTranslate",
     "capture-card.js:discardCaptureStage": "behind `captureCard.root.dataset.stage`, which only mountCaptureStage (capture-stage.js) sets",
     "capture-card.js:attachCaptureFiles": "behind `captureCard.files.length`: a file is staged only by capture-stage.js",
@@ -509,8 +523,8 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "documents-mermaid.js:mermaidSettled": "after `await lazyModuleLoads.get(\"mermaid\")`: undefined (never asked for) skips it, a pending load is awaited",
     "documents-mermaid.js:docStr": "the Live figure and the fence renderer run inside the document editor (docRenderMermaidIn, docMermaidField's widgets), which exists only once documents.js is in; the diagramDoor module (INBOX 1722) loads this file without the editor and never calls them",
     "documents-mermaid.js:wbEditDiagram": "behind `window.wbCommandsLive?.()` in diagramDoor (true only once the board's files are in); the Diagram builder door (INBOX 1722) loads this file alone, with no board",
-    "graph-canvas.js:refreshBoardList": "typeof-guarded refresh of a list that exists only once the library bundle is on screen (lazy-entries.js rule 2)",
-    "graph-canvas.js:wbMapTidyFresh": "after `await openWhiteboardBoard(...)`, a stand-in that loads the library bundle (whiteboard-map.js) first",
+    "graph-canvas-select.js:refreshBoardList": "typeof-guarded refresh of a list that exists only once the library bundle is on screen (lazy-entries.js rule 2)",
+    "graph-canvas-select.js:wbMapTidyFresh": "after `await openWhiteboardBoard(...)`, a stand-in that loads the library bundle (whiteboard-map.js) first",
     "lan-watch.js:popoverHead": "lanDrawPanel's only caller is the panel's opener, which awaits ensureModule(\"statusPanels\") with settingsControls before it draws",
     "obj-tray.js:popoverHead": "the tray's wiring awaits ensureModule(\"statusPanels\") before its first paint; a change before that draws nothing until it, by design (INBOX 1603)",
     "lan-watch.js:lanAllowHere": "lanDrawPanel's only caller is the panel's opener, which awaits ensureModule(\"settingsControls\") (line 289) before it draws",
@@ -529,8 +543,8 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "lan-watch.js:renderLanAddresses": "lanDrawPanel's only caller is the panel's opener, which awaits ensureModule(\"settingsControls\") (line 289) before it draws",
     "library-contents-more.js:showTopicInGraph": "after `await switchTab(\"graph\")`, which fetches the graph bundle first",
     "lightbox-view.js:loadLibrary": "typeof-guarded refresh of the Library's list: skipping is right when it was never opened, and opening it loads and renders it (lazy-entries.js rule 2)",
-    "lightbox-view.js:renderLibrary": "typeof-guarded refresh of the Library's list: skipping is right when it was never opened, and opening it loads and renders it (lazy-entries.js rule 2)",
-    "lightbox-view.js:renderLibraryImagesGallery": "typeof-guarded refresh of the Library's list: skipping is right when it was never opened, and opening it loads and renders it (lazy-entries.js rule 2)",
+    "lightbox-read.js:renderLibrary": "typeof-guarded refresh of the Library's list: skipping is right when it was never opened, and opening it loads and renders it (lazy-entries.js rule 2)",
+    "lightbox-read.js:renderLibraryImagesGallery": "typeof-guarded refresh of the Library's list: skipping is right when it was never opened, and opening it loads and renders it (lazy-entries.js rule 2)",
     "manual.js:meaningAlts": "meaning.js is fetched by openManual (`await lazyScript(\"/js/meaning.js\")`, line 149) before the search box can be typed in",
     "manual.js:meaningHolds": "meaning.js is fetched by openManual (`await lazyScript(\"/js/meaning.js\")`, line 149) before the search box can be typed in",
     "manual.js:meaningNamed": "meaning.js is fetched by openManual (`await lazyScript(\"/js/meaning.js\")`, line 149) before the search box can be typed in",
@@ -566,7 +580,7 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "reveal-targets.js:wbNewUntitledBoard": "a reveal target: `await switchTab(target.tab)` (line 563), revealDocument, revealBoard or revealBoardsGallery has loaded the library bundle first",
     "run-core.js:docCsvTableHtml": "the run bundle is fetched only by documents-code.js (`ensureModule(\"run\")`, runDocument), which defines it",
     "search.js:paletteFind": "finderActions is called after `await ensureModule(\"appPalette\")` (search.js lines 187 and 357)",
-    "settings-controls.js:atlasLookReason": "inside the afterCharacters callback",
+    "settings-controls-panes.js:atlasLookReason": "inside the afterCharacters callback",
     "settings-data.js:helpChatHistory": "restoreGuideTurns' one caller awaits ensureModule(\"helpChat\") first (the undo handler, `kept.kind === \"guide\"`)",
     "settings-data.js:helpChatNewChat": "restoreGuideTurns' one caller awaits ensureModule(\"helpChat\") first (the undo handler, `kept.kind === \"guide\"`)",
     "settings-data.js:renderHelpChatMessage": "restoreGuideTurns' one caller awaits ensureModule(\"helpChat\") first (the undo handler, `kept.kind === \"guide\"`)",
@@ -771,9 +785,8 @@ def test_the_graph_canvas_is_not_desynchronized():
     """INBOX 430: a desynchronized 2D context is handed to the screen as an
     opaque overlay on a GPU, so the map's transparent background drew black
     until a menu over it forced ordinary compositing."""
-    from pathlib import Path
 
-    source = unwrapped((Path(__file__).resolve().parent.parent / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
+    source = canvas_text()
     code = "\n".join(line for line in source.splitlines() if not line.lstrip().startswith("//"))
     assert "desynchronized" not in code
 

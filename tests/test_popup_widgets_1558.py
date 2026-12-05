@@ -66,7 +66,7 @@ def test_the_clock_and_the_calculator_mount_through_the_popups_own_build():
     assert "openClockPanel.inline = (tab, host, { only = false } = {}) =>" in clock
     assert "clockPanelBuild(host, tab, { inline: true, only })" in clock
     assert "clockPanelBuild(card, tab)" in clock
-    kit = _read("reply-kit.js")
+    kit = frontend_text("reply-kit.js")
     assert kit.count("function replyCalcBuild(") == 1
     assert 'openCalculator.inline = (host, mode = "work", { only = false } = {}) => replyCalcBuild(host, "", mode, { inline: true, only })' in kit
     assert "build: (card, close) => replyCalcBuild(card, input, mode, { target, close })" in kit

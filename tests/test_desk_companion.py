@@ -11,6 +11,8 @@ staying above the taskbar, and the position on a scaled screen.
 
 from __future__ import annotations
 
+from tests._app_js import with_pieces
+
 import re
 import time
 from pathlib import Path
@@ -397,7 +399,7 @@ def test_settings_has_the_switch_with_its_help_and_the_tray_names_it():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'id="pref-desktop-companion"' in html
     assert 'data-help-for="desktop-companion-help"' in html and 'id="desktop-companion-help"' in html
-    controls = unwrapped((ROOT / "frontend" / "js" / "settings-controls.js").read_text(encoding="utf-8"))
+    controls = with_pieces("settings-controls.js")
     assert 'setPreference("desktop_companion", checked)' in controls
     assert "Show desktop companion" in (ROOT / "src" / "tessellate" / "core" / "desk_companion.py").read_text(encoding="utf-8")
 
@@ -806,7 +808,8 @@ def test_the_idle_warm_up_does_not_need_the_chat_file_the_overlay_page_never_loa
     # page, whose scripts stop short of chat-agent.js where the seed is defined.
     page = (ROOT / "frontend" / "desktop-companion.html").read_text(encoding="utf-8")
     assert "chat-agent.js" not in page
-    av = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+    # The warm-up lives in avatars-mark.js since the avatars carve (PR 333, L-world-class-914).
+    av = unwrapped((ROOT / "frontend" / "js" / "avatars-mark.js").read_text(encoding="utf-8"))
     warm = av[av.index("function nameMarkWarmOwn(") :]
     warm = warm[: warm.index("\n}\n") + 2]
     assert 'typeof userMarkSeed !== "function"' in warm

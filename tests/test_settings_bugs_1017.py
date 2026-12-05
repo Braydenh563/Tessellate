@@ -47,7 +47,7 @@ def test_b60_ocr_language_picker_centres_its_caption_in_settings():
 
 
 def _fn(js_name: str, name: str) -> str:
-    text = unwrapped((ROOT / "frontend" / "js" / js_name).read_text(encoding="utf-8"))
+    text = with_pieces(js_name) if js_name == "settings-controls.js" else unwrapped((ROOT / "frontend" / "js" / js_name).read_text(encoding="utf-8"))
     start = text.index(f"function {name}(")
     end = text.index("\n}\n", start)
     return text[start:end]
@@ -67,7 +67,7 @@ def test_b65_chat_model_buttons_follow_what_there_is_to_act_on():
 # must say what Auto resolved to (probe p/b56.js: density-seg shown "Auto" at
 # 900px and at 600px tall).
 def test_b56_every_auto_choice_says_what_it_resolved_to():
-    text = (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
+    text = with_pieces("settings.js")
     # In the lazy settings-controls.js: the boot budget has no room for it.
     body = _fn("settings-controls.js", "renderAutoChoices")
     for select in ("density-seg", "perf-mode", "progress-motion", "bg-motion", "atlas-look"):
@@ -77,7 +77,7 @@ def test_b56_every_auto_choice_says_what_it_resolved_to():
     # needs no `typeof` guard on a function that may not exist yet.
     assert "settingsReadouts.auto?.()" in text.split("function renderAppearance", 1)[1]
     assert "settingsReadouts.auto?.()" in text.split("DENSITY_SHORT.addEventListener", 1)[1][:400]
-    controls = unwrapped((ROOT / "frontend" / "js" / "settings-controls.js").read_text(encoding="utf-8"))
+    controls = with_pieces("settings-controls.js")
     assert "settingsReadouts.auto = renderAutoChoices;" in controls
 
 
@@ -100,7 +100,7 @@ def _run_node(script: str) -> str:
 
 
 def _js_function(path: str, name: str) -> str:
-    src = unwrapped((ROOT / "frontend" / "js" / path).read_text(encoding="utf-8"))
+    src = with_pieces(path) if path == "settings-controls.js" else unwrapped((ROOT / "frontend" / "js" / path).read_text(encoding="utf-8"))
     start = src.index(f"function {name}(")
     if src[max(0, start - 6) : start] == "async ":
         start -= 6

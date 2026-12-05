@@ -16,6 +16,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._js_scope import worker_text
 
 ROOT = Path(__file__).resolve().parent.parent
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -125,7 +126,7 @@ def test_with_tidy_spacing_off_ten_releases_leave_the_map_its_size(n: int, dist:
         assert out["mostMove"] <= 0.01, out
 
 
-WORKER = (ROOT / "frontend" / "js" / "graph-worker.js").read_text(encoding="utf-8")
+WORKER = worker_text()
 
 
 def test_the_hold_is_a_force_and_every_new_layout_clears_it() -> None:

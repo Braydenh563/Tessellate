@@ -14,6 +14,8 @@ moves the same nodes back. The numbers are in CHANGELOG.md.
 
 from __future__ import annotations
 
+from tests._app_js import raw_with_pieces
+
 import json
 import re
 import shutil
@@ -26,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 BODY_JS = (JS / "settings-body.js").read_text(encoding="utf-8")
-CONTROLS = (JS / "settings-controls.js").read_text(encoding="utf-8")
+CONTROLS = raw_with_pieces("settings-controls.js")
 SETTINGS = (JS / "settings.js").read_text(encoding="utf-8")
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -65,8 +67,9 @@ def test_no_listener_in_settings_controls_asks_for_its_control_at_load():
 def test_a_visit_builds_its_pane_and_a_search_builds_every_pane():
     show = SETTINGS[SETTINGS.index("function showSettingsSection(") :]
     assert "surfaceBuild(`settings-${name}`)" in show[:400], "a visit no longer builds its own pane first"
-    search = SETTINGS[SETTINGS.index("function filterSettings(") :]
-    search = search[: search.index("\n}\n")]
+    search = (JS / "settings-pane-tools.js").read_text(encoding="utf-8")
+    search = search[search.index("function filterSettings(") :]
+    search = search[: search.index("\n  }\n")]
     assert "for (const name of SETTINGS_SECTIONS) surfaceBuild(`settings-${name}`)" in search
 
 
