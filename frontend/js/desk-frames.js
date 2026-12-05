@@ -86,21 +86,54 @@ function deskFramesPseudo(el, which) {
   return box;
 }
 
+//: A bare element of each kind (tag and namespace), its computed values the defaults a baked copy can leave
+//: out. It sits in a shadow root, where the page's own rules (a `*` box-sizing, an `svg` overflow) do not
+//: reach, as they do not reach the picture. Owner 2026-12-05 ("drew 48 frames in 70.2 s"): every computed
+//: value of 59 elements was written inline, about 968 KB of markup a frame to serialise, encode and parse back.
+function deskFramesBare(el, host) {
+  const key = el.namespaceURI + " " + el.localName;
+  const bare = deskFrames.bare || (deskFrames.bare = new Map());
+  if (!bare.has(key)) {
+    let root = host.querySelector(":scope > .dfb-bare");
+    if (!root) {
+      root = host.appendChild(document.createElement("div"));
+      root.className = "dfb-bare";
+      root.attachShadow({ mode: "open" });
+    }
+    const svg = el.namespaceURI === "http://www.w3.org/2000/svg";
+    let home = root.shadowRoot;
+    if (svg) home = home.querySelector("svg") || home.appendChild(document.createElementNS(el.namespaceURI, "svg"));
+    const node = home.appendChild(document.createElementNS(el.namespaceURI, el.localName));
+    const cs = getComputedStyle(node);
+    const values = new Map();
+    for (const prop of cs) values.set(prop, cs.getPropertyValue(prop));
+    bare.set(key, values);
+  }
+  return bare.get(key);
+}
+
 //: The element's subtree as a detached copy that carries what it looks like now, as inline
-//: declarations (set through the CSSOM, which the CSP allows), pseudo-elements made real.
-function deskFramesBake(el, withPseudo = true) {
+//: declarations (set through the CSSOM, which the CSP allows), pseudo-elements made real. A value is
+//: left out only when it is the bare default and also the parent's, so whether the property inherits
+//: or not, the copy computes the same; the root keeps every value (its parent is the picture's).
+function deskFramesBake(el, withPseudo = true, parent = null, host = null) {
   const copy = el.cloneNode(false);
   if (el.nodeType !== 1) return copy;
   const cs = getComputedStyle(el);
   copy.removeAttribute("style");
   copy.removeAttribute("id");
-  for (const prop of cs) copy.style.setProperty(prop, cs.getPropertyValue(prop));
+  const bare = parent && host ? deskFramesBare(el, host) : null;
+  for (const prop of cs) {
+    const value = cs.getPropertyValue(prop);
+    if (bare && bare.get(prop) === value && parent.getPropertyValue(prop) === value) continue;
+    copy.style.setProperty(prop, value);
+  }
   if (withPseudo && el.namespaceURI === "http://www.w3.org/1999/xhtml") {
     const before = deskFramesPseudo(el, "::before");
     if (before) copy.appendChild(before);
   }
   for (const child of el.childNodes) {
-    if (child.nodeType === 1) copy.appendChild(deskFramesBake(child, withPseudo));
+    if (child.nodeType === 1) copy.appendChild(deskFramesBake(child, withPseudo, cs, host));
     else if (child.nodeType === 3) copy.appendChild(child.cloneNode());
   }
   if (withPseudo && el.namespaceURI === "http://www.w3.org/1999/xhtml") {
@@ -169,7 +202,7 @@ function deskFramesPose(clone, frame) {
 //: The posed clone as one transparent PNG (base64) of the capture box.
 async function deskFramesShot(clone) {
   const { width, height } = DESK_FRAME_BOX;
-  const baked = deskFramesBake(clone);
+  const baked = deskFramesBake(clone, true, null, clone.parentNode);
   baked.style.setProperty("position", "absolute", "important");
   const wrap = document.createElementNS("http://www.w3.org/1999/xhtml", "div");
   wrap.style.setProperty("position", "relative");
@@ -197,7 +230,7 @@ function deskFramesStart(names) {
   if (deskFrames.job && !deskFrames.job.done) return "busy";
   const want = Array.isArray(names) && names.length ? DESK_FRAME_SPECS.filter((f) => names.includes(f.name)) : DESK_FRAME_SPECS.slice();
   const { host, clone } = deskFramesBuild();
-  deskFrames.job = { host, clone, queue: want, done: false, result: "", busy: false };
+  deskFrames.job = { host, clone, queue: want, done: false, results: [], error: "", busy: false };
   return String(want.length);
 }
 
@@ -206,39 +239,48 @@ function deskFramesEnd(job) {
   job.host.remove();
 }
 
-//: The next frame, by polling: `wait` while one is being drawn (started by the call before it), then
-//: JSON `{name, png, width, height}` once, `{done: true}` at the end, or `{error}`. Each call is
-//: synchronous because the host's `evaluate_js` returns one value and does not wait for a promise.
+//: Frames one poll takes at most: about 50 KB of PNG each, so an answer stays well under a few hundred KB.
+const DESK_FRAMES_PER_POLL = 8;
+
+//: Pose and draw the queued frames one after another; each answer waits in `job.results` for a poll.
+function deskFramesDraw(job) {
+  const frame = job.queue.shift();
+  job.busy = true;
+  const fail = (e) => {
+    deskFramesEnd(job);
+    job.busy = false;
+    job.error = JSON.stringify({ error: `${frame.name}: ${e && e.message ? e.message : e}` });
+  };
+  try {
+    deskFramesPose(job.clone, frame);
+    deskFramesShot(job.clone).then((png) => {
+      job.busy = false;
+      job.results.push(JSON.stringify({ name: frame.name, png, width: DESK_FRAME_BOX.width * DESK_FRAME_SCALE, height: DESK_FRAME_BOX.height * DESK_FRAME_SCALE }));
+      if (!job.done && job.queue.length) deskFramesDraw(job);
+    }, fail);
+  } catch (e) {
+    fail(e);
+  }
+}
+
+//: The frames drawn so far, by polling: `wait` while none is ready, else a JSON list of up to
+//: `DESK_FRAMES_PER_POLL` `{name, png, width, height}`, then `{done: true}` at the end, or `{error}`.
+//: Each call is synchronous because the host's `evaluate_js` returns one value and does not wait for a
+//: promise. The page draws on without waiting for a poll, and a poll takes every frame ready (owner
+//: 2026-12-05, "drew 48 frames in 70.2 s": a frame was begun only by the poll after the last was taken,
+//: two host round trips or more a frame).
 function deskFramesNext() {
   const job = deskFrames.job;
   if (!job) return JSON.stringify({ error: "not started" });
-  if (job.result) {
-    const out = job.result;
-    job.result = "";
-    return out;
-  }
+  if (job.results.length) return "[" + job.results.splice(0, DESK_FRAMES_PER_POLL).join(",") + "]";
+  if (job.error) return job.error;
   if (job.busy) return "wait";
   if (job.done) return JSON.stringify({ done: true });
   if (!job.queue.length) {
     deskFramesEnd(job);
     return JSON.stringify({ done: true });
   }
-  const frame = job.queue.shift();
-  job.busy = true;
-  const fail = (e) => {
-    deskFramesEnd(job);
-    job.busy = false;
-    job.result = JSON.stringify({ error: `${frame.name}: ${e && e.message ? e.message : e}` });
-  };
-  try {
-    deskFramesPose(job.clone, frame);
-    deskFramesShot(job.clone).then((png) => {
-      job.busy = false;
-      job.result = JSON.stringify({ name: frame.name, png, width: DESK_FRAME_BOX.width * DESK_FRAME_SCALE, height: DESK_FRAME_BOX.height * DESK_FRAME_SCALE });
-    }, fail);
-  } catch (e) {
-    fail(e);
-  }
+  deskFramesDraw(job);
   return "wait";
 }
 

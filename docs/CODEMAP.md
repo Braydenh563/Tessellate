@@ -2,9 +2,9 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9290, frontend ids 2884, CSS sections 549, backend routes 743, backend modules 11790, test files 3348, tests 25103, plan headings 699, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9292, frontend ids 2884, CSS sections 549, backend routes 743, backend modules 11791, test files 3349, tests 25106, plan headings 699, app scripts 32, boot scripts 41, script files 416.
 
-## Frontend functions (9290)
+## Frontend functions (9292)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -3268,21 +3268,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggle` | frontend/js/desk-companion.js:217 |
 | `token` | frontend/js/desk-companion.js:45 |
 
-### frontend/js/desk-frames.js (12)
+### frontend/js/desk-frames.js (14)
 
 | Name | File:line |
 |---|---|
-| `deskFramesBake` | frontend/js/desk-frames.js:91 |
-| `deskFramesBuild` | frontend/js/desk-frames.js:114 |
-| `deskFramesEnd` | frontend/js/desk-frames.js:204 |
-| `deskFramesNext` | frontend/js/desk-frames.js:212 |
-| `deskFramesPose` | frontend/js/desk-frames.js:134 |
+| `deskFramesBake` | frontend/js/desk-frames.js:119 |
+| `deskFramesBare` | frontend/js/desk-frames.js:93 |
+| `deskFramesBuild` | frontend/js/desk-frames.js:147 |
+| `deskFramesDraw` | frontend/js/desk-frames.js:246 |
+| `deskFramesEnd` | frontend/js/desk-frames.js:237 |
+| `deskFramesNext` | frontend/js/desk-frames.js:272 |
+| `deskFramesPose` | frontend/js/desk-frames.js:167 |
 | `deskFramesPseudo` | frontend/js/desk-frames.js:77 |
 | `deskFramesSheet` | frontend/js/desk-frames.js:54 |
-| `deskFramesShot` | frontend/js/desk-frames.js:170 |
-| `deskFramesStart` | frontend/js/desk-frames.js:196 |
-| `deskFramesStop` | frontend/js/desk-frames.js:246 |
-| `fail` | frontend/js/desk-frames.js:228 |
+| `deskFramesShot` | frontend/js/desk-frames.js:203 |
+| `deskFramesStart` | frontend/js/desk-frames.js:229 |
+| `deskFramesStop` | frontend/js/desk-frames.js:288 |
+| `fail` | frontend/js/desk-frames.js:249 |
 | `walk` | frontend/js/desk-frames.js:57 |
 
 ### frontend/js/diag-report.js (11)
@@ -15644,7 +15646,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (11790)
+## Backend modules (11791)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -28089,24 +28091,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `utility` | src/tessellate/core/overlay/behaviour.py:463 |
 | `vary` | src/tessellate/core/overlay/behaviour.py:142 |
 
-### src/tessellate/core/overlay/capture.py (14)
+### src/tessellate/core/overlay/capture.py (15)
 
 | Name | File:line |
 |---|---|
 | `CaptureError` | src/tessellate/core/overlay/capture.py:77 |
-| `_frame_of` | src/tessellate/core/overlay/capture.py:81 |
-| `_started` | src/tessellate/core/overlay/capture.py:102 |
-| `cache_root` | src/tessellate/core/overlay/capture.py:149 |
-| `common_box` | src/tessellate/core/overlay/capture.py:201 |
-| `complete` | src/tessellate/core/overlay/capture.py:154 |
-| `decode` | src/tessellate/core/overlay/capture.py:186 |
-| `draw_card` | src/tessellate/core/overlay/capture.py:160 |
-| `fetch_frames` | src/tessellate/core/overlay/capture.py:114 |
-| `is_key` | src/tessellate/core/overlay/capture.py:145 |
-| `key_for` | src/tessellate/core/overlay/capture.py:136 |
-| `prune` | src/tessellate/core/overlay/capture.py:258 |
-| `touches_edge` | src/tessellate/core/overlay/capture.py:215 |
-| `write_set` | src/tessellate/core/overlay/capture.py:221 |
+| `_frame_of` | src/tessellate/core/overlay/capture.py:97 |
+| `_frames_of` | src/tessellate/core/overlay/capture.py:81 |
+| `_started` | src/tessellate/core/overlay/capture.py:114 |
+| `cache_root` | src/tessellate/core/overlay/capture.py:161 |
+| `common_box` | src/tessellate/core/overlay/capture.py:213 |
+| `complete` | src/tessellate/core/overlay/capture.py:166 |
+| `decode` | src/tessellate/core/overlay/capture.py:198 |
+| `draw_card` | src/tessellate/core/overlay/capture.py:172 |
+| `fetch_frames` | src/tessellate/core/overlay/capture.py:126 |
+| `is_key` | src/tessellate/core/overlay/capture.py:157 |
+| `key_for` | src/tessellate/core/overlay/capture.py:148 |
+| `prune` | src/tessellate/core/overlay/capture.py:270 |
+| `touches_edge` | src/tessellate/core/overlay/capture.py:227 |
+| `write_set` | src/tessellate/core/overlay/capture.py:233 |
 
 ### src/tessellate/core/overlay/catalogue.py (5)
 
@@ -30813,7 +30816,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25103)
+## Tests (25106)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -31780,6 +31783,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_desk_fit_set_size_1107.py | 2 |
 | tests/test_desk_frames_hold_l_ui_151.py | 12 |
 | tests/test_desk_frames_pose_arrangement_l_ui_57.py | 6 |
+| tests/test_desk_frames_speed_1205.py | 3 |
 | tests/test_desk_handle_cursor_1107.py | 3 |
 | tests/test_desk_look_1107.py | 11 |
 | tests/test_desk_look_locked_1670.py | 5 |
