@@ -12644,7 +12644,7 @@ Link to another note with [[its first few words]]."></textarea>
               <div class="setting-row" id="glass-blur-row">
                 <div class="setting-label">
                   <span>Blur strength</span>
-                  <small class="muted">How frosted the glass looks.</small>
+                  <small class="muted">Higher is more frosted.</small>
                 </div>
                 <div class="row setting-control">
                   <input id="glass-blur" type="range" min="2" max="30" value="18"
@@ -12655,14 +12655,28 @@ Link to another note with [[its first few words]]."></textarea>
 
               <div class="setting-row" id="glass-opacity-row">
                 <div class="setting-label">
-                  <span>Glass opacity</span>
-                  <small class="muted">How clear the glass looks, lower sees further through it.</small>
+                  <span class="setting-hint-row">
+                    <span>Glass opacity</span>
+                    <button type="button" class="icon-only ghost small graph-help-toggle"
+                      data-help-for="glass-opacity-help" aria-controls="glass-opacity-help"
+                      aria-expanded="false" title="About glass opacity" aria-label="About glass opacity">
+                      <i class="ph ph-question" aria-hidden="true"></i>
+                    </button>
+                  </span>
+                  <small class="muted">Higher is more solid.</small>
                 </div>
                 <div class="row setting-control">
                   <input id="glass-opacity" type="range" min="5" max="100" value="100"
                     aria-label="Glass opacity">
                   <span class="slider-value" id="glass-opacity-value">100%</span>
                 </div>
+              </div>
+              <div class="help-body hidden" id="glass-opacity-help" role="dialog" aria-label="About glass opacity">
+                <p>
+                  At 100% panels, the top bar and fields are solid. Lower it and they thin out, so the page and the
+                  background art show through them; at 5% they are nearly clear. Blur strength sets how frosted
+                  the top bar, status bar and floating buttons look behind them. Moving either slider turns the glass on.
+                </p>
               </div>
 
               <label class="setting-check">

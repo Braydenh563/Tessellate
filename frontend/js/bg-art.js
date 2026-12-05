@@ -2021,12 +2021,12 @@
         background: "clear",
         pixelDensity: 0.5,
         fps: 20,
-        darkCap: 0.1,
-        lightFloor: 0.35,
+        darkCap: 0.22,
+        lightFloor: 0.2,
         init() {
           W = p.width; H = p.height;
           rand = bgRandom(Math.round(ctx.baseHue * 7) + 11);
-          ink = bgHsla(ctx.baseHue, 60, ctx.dark ? 60 : 45, 1);
+          ink = bgHsla(ctx.baseHue, 60, ctx.dark ? 60 : 22, 1);
           for (let i = 0; i < N; i++) { respawn(i); age[i] = rand() * life[i]; }
         },
         frame() {
@@ -2034,7 +2034,7 @@
           const n = Math.max(3, Math.round(N * ctx.density));
           const step = 1 / Math.min(20, bgArtFrameRate());
           g.strokeStyle = ink;
-          g.lineWidth = 1.5;
+          g.lineWidth = 2.5;
           for (let i = 0; i < n; i++) {
             age[i] += step;
             if (age[i] > life[i]) respawn(i);
@@ -2043,7 +2043,7 @@
             for (let ring = 0; ring < 3; ring++) {
               const r = (k * 180) - ring * 22;
               if (r <= 2) continue;
-              g.globalAlpha = (1 - k) * (0.5 - ring * 0.13);
+              g.globalAlpha = (1 - k) * (1 - ring * 0.25);
               g.beginPath();
               g.arc(rx[i], ry[i], r, 0, Math.PI * 2);
               g.stroke();

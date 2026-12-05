@@ -4189,8 +4189,12 @@
       toggleBgArt(true);
       renderAppearance();
     }
-    applyAppearance();
-    startBgArt(); // intensity also drives particle density
+    applyAppearance(); // the picture's opacity follows the thumb; its density waits for the release
+  });
+  //: Density is how many things are drawn, which only a rebuild changes: once, on release, not on every step of a drag.
+  $("bg-intensity").addEventListener("change", () => {
+    startBgArt.drawn = null;
+    startBgArt();
   });
   // Corner rounding + glass blur: live sliders over CSS custom properties.
   $("radius-slider").addEventListener("input", (e) => {
