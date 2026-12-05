@@ -1,12 +1,14 @@
-"""Every AvatarKit name a carved avatars file uses is one it took from the kit.
+"""Source text: the files are closures loaded lazily, so no browser test reaches
+every line; this reads the names.
+
+Every AvatarKit name a carved avatars file uses is one it took from the kit.
 
 The companion's files share `window.AvatarKit` (K): each puts its names on K
 and takes the ones it calls with `const { ... } = K;`. A name used and never
 taken is a ReferenceError only when that line runs: `NMB_COVERS_MAX_MS` in
 avatars-travel.js (`nameMarkBuddyAloft.rest`) threw on every bar or hang
 perch, and the companionmenu sweep died on it (L-general-103, 2026-12-05).
-Source text: the files are closures loaded lazily, so no browser test reaches
-every line; this reads the names."""
+"""
 
 import re
 from pathlib import Path
