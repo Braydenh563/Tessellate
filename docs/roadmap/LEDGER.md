@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 9 | 1 | 5 | 19 | 106 |
+| ui-modernisation | 96 | 10 | 1 | 7 | 19 | 107 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 0 | 2 |
 | general | 0 | 1 | 1 | 0 | 8 | 2 |
-| all | 96 | 18 | 2 | 5 | 27 | 116 |
+| all | 96 | 19 | 2 | 7 | 27 | 117 |
 
 ## graph
 
@@ -38,6 +38,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-10** `ui-modernisation` open, M: Draw the missing desk frames: hang by feet, sloth, chair, lean, tail-curl pot. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:873. Evidence: Open line in the plan's prose a session could miss. compalive-1109.md (git history) still lists missing desk frames with no LEDGER row: hang_by_feet, sloth, chair, lean, back_float, the pot in the tail curl, and a card box for the card nap. dangle and kick were built in W31.
 - [ ] **L-ui-modernisation-41** `ui-modernisation` open, M: Fold the editor's inline AI row into the selection bar so the editor has two surfaces (bar and slash). From L-ui-modernisation-16, docs/roadmap/UI_MODERNISATION_PLAN.md:979. Evidence: frontend/js/editor-selection-bar.js:160 (#selection-bar, 11 buttons), editor-inline-ai.js:182 (#inline-ai, its own bar with input, scope line and review row), editor-selection-bar.js ('#editor-menu' slash), and the fixed #note-toolbar: four surfaces; 9 test files pin inline-ai ids and 15 pin selection-bar. Plan decision: fold into two (bar and slash): the inline AI row opens inside the selection bar's own box instead of a second positioned bar
 - [ ] **L-ui-modernisation-40** `ui-modernisation` open, M: Decide tokens for the 1.5rem and 36px toolbar heights, then convert the last toolbar literals. From L-ui-modernisation-3 second pass 2026-12-05. Evidence: Remaining toolbar literals with no matching token: .wb-tool-group button 36px, .activity-strip 38px, 1.5rem hit squares (notif read toggle, link-connection menu button, map-chip), #doc-view-seg 2.75rem; 1px sr-only .toolbar-word and 1px/2px rules are not controls. Done 2026-12-05 (wc-lane-f): .wb-tool-group button reads --control-h-body (36px, no new token). Left: the 1.5rem hit squares need `--control-h-hit` and the token budget (417) is full; INBOX has the recommendation (raise to 418). .activity-strip 38px and #doc-view-seg 2.75rem stay literals (no matching token, one rule each).
+- [ ] **L-ui-modernisation-45** `ui-modernisation` open, M: Draw the desk frames L-ui-modernisation-10 does not name: cross_legged, edge_dangle, move.afield. From docs/roadmap/UI_MODERNISATION_PLAN.md:873 (compalive-1109, desklane-1109 b). Evidence: grep -rlw over src/tessellate/core/overlay: cross_legged 0, edge_dangle 0, afield 0 files (2026-12-05); hang_by_feet, sloth, chair, back_float are L-ui-modernisation-10's
 
 ## timeline
 
@@ -55,6 +56,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 Rows only the owner can decide. A recommendation is taken per standing order 3 unless the row says it remakes a decision.
 - [ ] **L-ui-modernisation-26** `ui-modernisation` owner-call, M: 13a decision 12 layer scale: eight --layer-* tokens need the token budget raised from 417 to 424, or 7 retirements. From wc-lane-d-2026-12-05. Evidence: Patch built, at scratchpad/patches/layers-13a.patch (all 129 CSS literals plus 5 JS inline layers mapped to calc(var(--layer-*) + n), order kept exactly; the Z ratchet goes to 0). It needs +7 on TOKEN_BUDGET (417), which is a cap widening, so it was refused. Recommendation: allow 424, since each layer token is read 3+ times, per the budget's own new-token rule.
+- [ ] **L-ui-modernisation-46** `ui-modernisation` owner-call, S: Name the box that briefly appeared in the corner (owner list bug). From docs/roadmap/UI_MODERNISATION_PLAN.md:888 (owner list 2026-10-10, Bugs). Evidence: The owner: "that's the box in the corner I was telling you temporarily appeared". The first-run queue is built (HISTORY 'uiset, the first-run queue'; tests/test_first_run_done.py passes); the box is not named. Recommendation: ask the owner for a screenshot or the moment it appears
+- [ ] **L-ui-modernisation-47** `ui-modernisation` owner-call, S: Name the surfaces for three unnamed owner design requests (very messy, demo panel, no vertical gap). From docs/roadmap/UI_MODERNISATION_PLAN.md:892-897 (owner list 2026-10-10, Design requests). Evidence: The owner: "very messy"; "this panel looks like a demo and not professional"; "No vertical gap". No surface named; the Brief 41 density census and Phase 12 are closed (HISTORY 'UI_MODERNISATION Phase 12'). Recommendation: ask the owner for the three screens
 
 ## Needs hardware
 

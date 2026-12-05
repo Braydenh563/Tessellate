@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Plans: UI_MODERNISATION Phase 12 to 12z checked against the code and the running app; built items moved to HISTORY, three owner calls and one frame row placed (L-ui-modernisation-45 to 47).
 - Fixed: a tossed companion could end its flight in mid-air when its placement check ran during the throw; the check now waits for the landing.
 - Companion: the placement check no longer steps it aside while its size grip is held, so a size pull is measured against a fixed origin (L-general-83: companionlife drag read 1.24 against 1.3; passes twice alone); the icon-floor sweep measures the hit span a finger reaches, not the painted box (0 under 44px at 390, was 9).
 - Sheets: a form sheet (quick note, other `<sheet-host>` dialogs) closed and opened again inside its exit fade came back blank, because the old sheet's cleanup hid the host the new sheet held (L-ui-modernisation-30; the quick-add sweep's note surface scored 1 of 10, the sweep reopened the sheet at once). The cleanup now acts only for the current sheet; `tests/test_sheet_host_reopen.py`.
