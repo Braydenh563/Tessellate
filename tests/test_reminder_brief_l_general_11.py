@@ -140,3 +140,13 @@ def test_the_fire_time_toast_offers_the_brief():
     #: The toast never waits on a stalled server: the brief races BRIEF_WAIT_MS, then the plain toast shows.
     asked = notify[notify.index("async function reminderBrief") :]
     assert "Promise.race(" in asked[: asked.index("function reminderBriefSheet")] and "BRIEF_WAIT_MS = 1500" in notify
+
+
+def test_a_reminder_on_a_tagged_note_does_not_name_the_tag_as_a_topic(client, session):
+    """L-general-102: the brief reads the reminder's words only; the target note's tag is not a topic."""
+    target = _note(client, session, "# Kiln plan\n#pottery firing schedule", 3)
+    other = _note(client, session, "# Glaze shelf\n#pottery blue glaze", 1)
+    _entity(session, "pottery", [other])
+    reminder = _remind(client, "Call the supplier", entry_id=target)
+    brief = client.get(f"/reminders/{reminder}/brief").json()
+    assert brief == {"names": [], "notes": []}

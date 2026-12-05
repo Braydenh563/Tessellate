@@ -683,3 +683,6 @@ initGraphDockHeightToken();
 initGraphRailToken();
 
 initGraphToastClearance();
+
+//: Run here, not in graph.js: its key is declared in this file, which loads after graph.js (a split left the call ahead of it).
+wireMinimapFold();
