@@ -5,6 +5,9 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Help audit closed (68 popovers, 0 dead). Settings, Extras help ring no longer clipped at the top of the modal (4px room). The ring sweep now ignores a clipper edge that is the window edge, and the chat input ring (held on its wrapper) and the 390 end-of-scroll findings are closed as sweep readings, not defects.
+- Code output panel: the resize grip takes a 44px hit area under touch (was 24px). Closed as measured, no change needed: Dashboard search doorway touch height, Notes dock one row at 1280 to 1500, opened row chevron alignment, dark-theme axe at 1024.
+- Phone tab count sits on the corner of its glyph (it was 7px clear at 390 and touching at 320). The Notes dock word clip is now pinned as the one visually-hidden recipe. More closed rows with measured numbers.
 - Settings: opening Settings before it had been parsed no longer throws at the Ask answerer select; a fill for a control in a nested pane now waits for that pane (settings-models.js:839).
 - Toggles can swap their glyph with the state: a documented recipe (data-glyph-on and data-glyph-off) with a lint, used by Answer as of a date and the OCR Fit the page button.
 - Notes list: a long unbroken string in a note row no longer widens the row at phone width (it ran 526px in a 358px row at 390).

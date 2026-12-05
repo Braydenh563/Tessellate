@@ -200,6 +200,10 @@ const MEASURE = () => {
           // The control itself past the edge on a scrolling axis is scroll,
           // not a ring problem; on the start side at rest it is a cut.
           if (ctrl[s] > TOL) { gone[s] = true; continue; }
+          // A clipper whose edge is the window's own (a full-bleed phone sheet or
+          // composer): the window cuts the ring there whatever overflow says, so
+          // it is not a clip to fix (L436, the phone Writing room textarea).
+          if (Math.abs(edge - ({ left: 0, top: 0, right: innerWidth, bottom: innerHeight }[s])) <= 1) continue;
           sides.push(`${s} ${o[s].toFixed(1)}`);
         }
         if (sides.length) {
