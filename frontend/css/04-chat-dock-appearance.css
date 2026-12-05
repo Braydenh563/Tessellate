@@ -4020,12 +4020,13 @@ span > .chip {
   padding-right: 0;
   margin-top: var(--ring-room);
 }
+/* New keeps its plus at every width and gives up only its word (owner bug on #257: the plus was
+   hidden everywhere and the word below 16rem, so at the default 260 New was a blank 26px box). */
 @container doc-sidebar (max-width: 16rem) {
   .doc-sidebar .doc-new-split .toolbar-word {
     display: none;
   }
-
-.doc-sidebar .doc-new-split #doc-new .ph-lead {
+  .doc-sidebar .doc-new-split #doc-new .ph-lead {
     margin-inline-end: 0;
   }
   #doc-sidebar-list .doc-head-tools > :where(.graph-help-toggle):is(.graph-help-toggle, #doc-new-template),
