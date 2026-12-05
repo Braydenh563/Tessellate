@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 8 | 3 | 8 | 3 | 11 |
+| ui-modernisation | 0 | 6 | 2 | 8 | 3 | 8 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 3 | 1 | 0 | 0 | 4 |
 | general | 0 | 4 | 1 | 0 | 4 | 5 |
-| all | 0 | 16 | 6 | 8 | 7 | 22 |
+| all | 0 | 14 | 5 | 8 | 7 | 19 |
 
 ## graph
 
