@@ -431,7 +431,7 @@
       const wrap = (native) => (fn, ms, ...rest) => {
         if (typeof fn !== "function") return native(fn, ms, ...rest);
         const owner = lagRafOwner(fn);
-        return native((...args) => {
+        const timed = (...args) => {
           const t0 = performance.now();
           try {
             return fn(...args);
@@ -441,13 +441,17 @@
             s.ms += performance.now() - t0;
             by.set(owner, s);
           }
-        }, ms, ...rest);
+        };
+        //: Keeps the callback's name, which a wrapper under this one reads to know whose timer it is.
+        Object.defineProperty(timed, "name", { value: fn.name });
+        return native(timed, ms, ...rest);
       };
-      window.setTimeout = wrap(I.timers.st);
-      window.setInterval = wrap(I.timers.si);
+      I.timers.wst = window.setTimeout = wrap(I.timers.st);
+      I.timers.wsi = window.setInterval = wrap(I.timers.si);
     } else if (!on && I.timers) {
-      window.setTimeout = I.timers.st;
-      window.setInterval = I.timers.si;
+      //: Only its own wrapper is taken off: a wrapper put on over it since (a measure's spy) stays, and so does this one under it.
+      if (window.setTimeout === I.timers.wst) window.setTimeout = I.timers.st;
+      if (window.setInterval === I.timers.wsi) window.setInterval = I.timers.si;
       I.timers = null;
     }
   };

@@ -349,5 +349,5 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbArrangeMindMap, wbMindMapAddCard, wbEditNodeText, wbMindMapAddChild, wbMindMapAddSibling });
+  Object.assign(window, { wbArrangeMindMap, wbEditNodeText, wbMindMapAddChild, wbMindMapAddSibling });
 })();
