@@ -123,7 +123,10 @@ def test_first_run_surfaces_take_turns():
     onboarding = frontend_text("onboarding.js")
     assert "function firstRunTurn(show, slot)" in onboarding
     assert 'document.addEventListener("tour-closed"' in onboarding
-    assert 'firstRunTurn(() => showRecoveryOffer(password), "recovery")' in frontend_text("account-recovery.js")
+    # L451: the turn is still the "recovery" slot; it asks through `showRecoveryOffer` unless the welcome's slide already did.
+    recovery_js = frontend_text("account-recovery.js")
+    assert "return firstRunTurn(async () => {" in recovery_js and "}, \"recovery\");" in recovery_js
+    assert "showRecoveryOffer(word)" in recovery_js
     assert 'firstRunTurn(ask, "updates")' in frontend_text("update-dialogs.js")
     tour = frontend_text("tour.js")
     assert tour.count('document.dispatchEvent(new Event("tour-closed"))') == 2, (

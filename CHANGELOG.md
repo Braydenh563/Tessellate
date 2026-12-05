@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- The welcome card carries the recovery key offer as a slide on a fresh setup, so reading the welcome no longer ends in a second dialog asking the same thing; skipping the card from its first slide still gets the dialog (L451).
 - Four more literal control heights read the control tokens (app icon, Atlas mark in the help head, icon buttons, answer thumbnail); the literal-heights ratchet drops by four (L-ui-modernisation-3).
 - A setting the popped-out Appearance panel holds is found and shown there: a deep link, a Settings search hit or a palette row opens its fold, scrolls and rings it in the panel and closes Settings; the search index reads the panel as Appearance (L-ui-modernisation-19). The theme button tip names the right-click door.
 - The desk companion wears what the app's does on a note or search: reading glasses on a long note, both hands over its eyes for a private one, a bubble with dots over its head when it has a remark (L-ui-modernisation-11).

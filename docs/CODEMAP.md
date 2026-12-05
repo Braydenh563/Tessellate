@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9369, frontend ids 2906, CSS sections 538, backend routes 786, backend modules 12738, test files 3492, tests 26074, plan headings 697, app scripts 41, boot scripts 57, script files 590.
+Counts: frontend functions 9369, frontend ids 2906, CSS sections 538, backend routes 786, backend modules 12738, test files 3493, tests 26077, plan headings 697, app scripts 41, boot scripts 57, script files 590.
 
 ## Frontend functions (9369)
 
@@ -1762,17 +1762,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `closeForgotPassword` | frontend/js/account-recovery.js:109 |
 | `forgotChoose` | frontend/js/account-recovery.js:41 |
 | `forgotError` | frontend/js/account-recovery.js:118 |
-| `makeRecoveryKey` | frontend/js/account-recovery.js:395 |
-| `offerRecoveryKey` | frontend/js/account-recovery.js:340 |
+| `makeRecoveryKey` | frontend/js/account-recovery.js:406 |
+| `offerRecoveryKey` | frontend/js/account-recovery.js:345 |
 | `openForgotPassword` | frontend/js/account-recovery.js:90 |
 | `openResetLogs` | frontend/js/account-recovery.js:200 |
-| `recoveryAccountRow` | frontend/js/account-recovery.js:432 |
+| `recoveryAccountRow` | frontend/js/account-recovery.js:443 |
 | `recoveryFields` | frontend/js/account-recovery.js:31 |
 | `requestResetCode` | frontend/js/account-recovery.js:177 |
 | `saveRecoveryKeyFile` | frontend/js/account-recovery.js:263 |
 | `showRecoveryKey` | frontend/js/account-recovery.js:319 |
-| `showRecoveryOffer` | frontend/js/account-recovery.js:345 |
-| `showRestoreOffer` | frontend/js/account-recovery.js:446 |
+| `showRecoveryOffer` | frontend/js/account-recovery.js:356 |
+| `showRestoreOffer` | frontend/js/account-recovery.js:457 |
 | `submitPasswordReset` | frontend/js/account-recovery.js:210 |
 | `submitRecovery` | frontend/js/account-recovery.js:126 |
 | `syncResetSubmit` | frontend/js/account-recovery.js:168 |
@@ -8032,22 +8032,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeOnboarding` | frontend/js/onboarding.js:503 |
-| `firstRunPump` | frontend/js/onboarding.js:440 |
-| `firstRunSurfaceOpen` | frontend/js/onboarding.js:388 |
-| `firstRunToastsGone` | frontend/js/onboarding.js:408 |
-| `firstRunTurn` | frontend/js/onboarding.js:425 |
-| `firstRunWelcomeDue` | frontend/js/onboarding.js:432 |
-| `loadOnboardingDiagnostics` | frontend/js/onboarding.js:77 |
-| `maybeShowConsoleViewIntro` | frontend/js/onboarding.js:557 |
-| `onboardingBack` | frontend/js/onboarding.js:539 |
-| `onboardingNext` | frontend/js/onboarding.js:520 |
-| `openOnboarding` | frontend/js/onboarding.js:490 |
-| `renderOnboardingActions` | frontend/js/onboarding.js:138 |
-| `renderOnboardingSlide` | frontend/js/onboarding.js:293 |
-| `showOnboarding` | frontend/js/onboarding.js:495 |
-| `showOnboardingTurn` | frontend/js/onboarding.js:473 |
-| `whenFirstRunClear` | frontend/js/onboarding.js:401 |
+| `closeOnboarding` | frontend/js/onboarding.js:545 |
+| `firstRunPump` | frontend/js/onboarding.js:479 |
+| `firstRunSurfaceOpen` | frontend/js/onboarding.js:427 |
+| `firstRunToastsGone` | frontend/js/onboarding.js:447 |
+| `firstRunTurn` | frontend/js/onboarding.js:464 |
+| `firstRunWelcomeDue` | frontend/js/onboarding.js:471 |
+| `loadOnboardingDiagnostics` | frontend/js/onboarding.js:115 |
+| `maybeShowConsoleViewIntro` | frontend/js/onboarding.js:599 |
+| `onboardingBack` | frontend/js/onboarding.js:581 |
+| `onboardingNext` | frontend/js/onboarding.js:562 |
+| `openOnboarding` | frontend/js/onboarding.js:529 |
+| `renderOnboardingActions` | frontend/js/onboarding.js:176 |
+| `renderOnboardingSlide` | frontend/js/onboarding.js:331 |
+| `showOnboarding` | frontend/js/onboarding.js:534 |
+| `showOnboardingTurn` | frontend/js/onboarding.js:512 |
+| `whenFirstRunClear` | frontend/js/onboarding.js:440 |
 
 ### frontend/js/origin-bridge.js (4)
 
@@ -33273,7 +33273,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26074)
+## Tests (26077)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34736,6 +34736,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_first_run_472.py | 15 |
 | tests/test_first_run_done.py | 3 |
 | tests/test_first_run_prefs_q25.py | 3 |
+| tests/test_first_run_recovery_slide_l451.py | 3 |
 | tests/test_first_steps_ask_count.py | 1 |
 | tests/test_fishbone_rib_lane_l81.py | 1 |
 | tests/test_fixa2_1025.py | 5 |
@@ -37378,7 +37379,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:126 |
+| Plan session briefs | docs/roadmap/LEDGER.md:125 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:648 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2581 |
@@ -37440,25 +37441,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:142 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:226 |
+| chat | docs/roadmap/LEDGER.md:141 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:225 |
 | documents | docs/roadmap/LEDGER.md:30 |
-| documents | docs/roadmap/LEDGER.md:166 |
+| documents | docs/roadmap/LEDGER.md:165 |
 | general | docs/roadmap/LEDGER.md:57 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:130 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:238 |
+| graph | docs/roadmap/LEDGER.md:129 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:237 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4231 |
 | mindmap | docs/roadmap/LEDGER.md:33 |
-| mindmap | docs/roadmap/LEDGER.md:178 |
+| mindmap | docs/roadmap/LEDGER.md:177 |
 | timeline | docs/roadmap/LEDGER.md:49 |
-| timeline | docs/roadmap/LEDGER.md:202 |
+| timeline | docs/roadmap/LEDGER.md:201 |
 | ui-modernisation | docs/roadmap/LEDGER.md:35 |
-| ui-modernisation | docs/roadmap/LEDGER.md:190 |
+| ui-modernisation | docs/roadmap/LEDGER.md:189 |
 | whiteboard | docs/roadmap/LEDGER.md:28 |
-| whiteboard | docs/roadmap/LEDGER.md:154 |
+| whiteboard | docs/roadmap/LEDGER.md:153 |
 | world-class | docs/roadmap/LEDGER.md:51 |
-| world-class | docs/roadmap/LEDGER.md:214 |
+| world-class | docs/roadmap/LEDGER.md:213 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2749 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2800 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2907 |
