@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NAME_MARK_BUDDY_ACTS, NMB_CURVE, NMB_FACELESS_ACTS, NMB_FAR_SIZES, NMB_FEET, NMB_GAIT_PACE, NMB_H, NMB_W, isAtlasSeed, nameMarkBuddyActOff, nameMarkBuddyCrossfade, nameMarkBuddyDrop, nameMarkBuddyEdges, nameMarkBuddyFlies, nameMarkBuddyHits, nameMarkBuddyLedges, nameMarkBuddyLimbs, nameMarkBuddyNoTravel, nameMarkBuddyObstacles, nameMarkBuddyRoute, nameMarkBuddyStill, nameMarkBuddyTab, nameMarkBuddyTempo, nameMarkBuddyTravel, nameMarkBuddyWay, nameMarkSay, nmb, nmbTempo } = K;
+  const { NAME_MARK_BUDDY_ACTS, NMB_CURVE, NMB_FACELESS_ACTS, NMB_FAR_SIZES, NMB_FEET, NMB_GAIT_PACE, NMB_GRIP, NMB_H, NMB_SEAT, NMB_W, isAtlasSeed, nameMarkBuddyActOff, nameMarkBuddyCrossfade, nameMarkBuddyDrop, nameMarkBuddyEdges, nameMarkBuddyFlies, nameMarkBuddyHits, nameMarkBuddyLedges, nameMarkBuddyLimbs, nameMarkBuddyNoTravel, nameMarkBuddyObstacles, nameMarkBuddyRoute, nameMarkBuddyStill, nameMarkBuddyTab, nameMarkBuddyTempo, nameMarkBuddyTravel, nameMarkBuddyWay, nameMarkSay, nmb, nmbTempo, nameMarkBuddyYoursObstacles } = K;
   function nameMarkBuddyGo(buddy, dx, dy, spot = {}, poseChanged = false, was = { x: nmb.x + dx, y: nmb.y + dy }, underway = false) {
     nmb.ghost?.remove();
     nmb.hopAnim?.cancel();

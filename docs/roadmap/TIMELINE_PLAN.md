@@ -284,6 +284,11 @@ disagree.
     (decision 21), each filterable by kind. A fourth kind that the person
     must create separately, with a second place to record the same
     appointment, is the duplication decision 2 exists to prevent.
+28. **A reminder's brief names only what its own words name** (L-general-102,
+    taken by standing order 3): a tag is a filing label on the target note, not
+    a person or topic the reminder says, and a broad tag ("work") would pull
+    the newest notes of the whole notebook into a meeting card. The target note
+    is already left out of the brief; a test pins that tags add nothing.
 
 ### Gates
 

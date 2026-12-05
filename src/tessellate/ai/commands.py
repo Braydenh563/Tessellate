@@ -51,7 +51,7 @@ from tessellate.ai.commands_notes import (_clock_ask, _delete, _find, _meeting, 
 VERBS = ("remind", "complete", "cancel", "snooze", "tag", "untag", "file", "rename", "restore", "pin", "unpin", "link", "unlink", "delete", "create", "add", "summarise", "find", "open")
 #: The intents `read` gives, each with its verb.
 _VERB_OF = {
-    "doc_append": "add", "doc_replace": "change", "make_goal": "create", "goal_step": "add", "goal_tick": "change", "goal_finish": "change", "goal_delete": "delete",
+    "doc_append": "add", "doc_replace": "change", "make_goal": "create", "goal_step": "add", "goal_tick": "change", "goal_finish": "change", "goal_delete": "delete", "goal_link": "link",
     "make_template": "create", "template_section": "change", "delete_template": "delete", "show_template": "open",
     "chat_sort": "change", "chat_group": "change", "chat_rename": "rename", "chat_pin": "pin", "chat_folder": "file",
     "reminder": "remind", "tag": "tag", "untag": "untag", "move": "file", "rename": "rename", "rename_tag": "rename", "rename_category": "rename", "create_category": "create", "delete_category": "delete", "merge_categories": "rename", "delete_tag": "delete", "edit_text": "rename", "to_reminders": "remind", "run_skill": "open", "delete_document": "delete", "delete_skill": "delete", "board_card": "add", "make_map": "create", "board_shape": "add", "board_library": "add", "board_link": "link", "board_move": "move", "board_words": "rename", "board_remove": "delete", "board_restore": "restore", "map_node": "add", "map_link": "link", "make_diagram": "create", "make_document": "create", "make_skill": "add", "check_learned": "open", "remember": "add", "restore": "restore", "pin": "pin",
@@ -59,7 +59,7 @@ _VERB_OF = {
     "meeting": "create", "append": "add", "complete": "complete", "uncomplete": "complete", "cancel": "cancel", "snooze": "snooze", "reschedule": "snooze", "archive": "file", "unarchive": "file", "tag_many": "tag", "make_board": "create", "set_name": "rename", "set_theme": "change", "summarise": "summarise", "find": "find", "similar": "find", "open": "open", "navigate": "open", "open_object": "open",
 }
 #: The intents that write: each is shown as a card.
-WRITE_INTENTS = frozenset({"doc_append", "doc_replace", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "make_template", "template_section", "delete_template", "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder", "reminder", "tag", "untag", "move", "rename", "rename_tag", "rename_category", "create_category", "delete_category", "merge_categories", "delete_tag", "edit_text", "to_reminders", "restore", "pin", "unpin", "link", "unlink", "delete", "new_note", "meeting", "append", "complete", "uncomplete", "cancel", "snooze", "reschedule", "set_name"}) | surface_acts.INTENTS | library_acts.INTENTS | board_acts.INTENTS | chat_acts.INTENTS
+WRITE_INTENTS = frozenset({"doc_append", "doc_replace", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "make_template", "template_section", "delete_template", "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder", "reminder", "tag", "untag", "move", "rename", "rename_tag", "rename_category", "create_category", "delete_category", "merge_categories", "delete_tag", "edit_text", "to_reminders", "restore", "pin", "unpin", "link", "unlink", "delete", "new_note", "meeting", "append", "complete", "uncomplete", "cancel", "snooze", "reschedule", "set_name"}) | surface_acts.INTENTS | library_acts.INTENTS | board_acts.INTENTS | chat_acts.INTENTS
 #: Read only: answered at once, nothing to confirm.
 READ_INTENTS = frozenset({"find", "similar", "open", "navigate", "summarise", "open_object"})
 #: The writes that wait for Confirm: anything that removes, renames, moves or
@@ -792,6 +792,8 @@ def _plan_reminder(session: Session, parsed: dict, note_ids: list[int] | None) -
     if note is not None:
         arguments["note_id"] = note.id
     steps = [{"name": "set_reminder", "arguments": arguments}]
+    #: A goal's step said with a day is that step's reminder (L-chat-292), so ticking it ticks the step.
+    label, steps = (label, steps) if again else goal_acts.reminder_step(session, parsed["text"], due.isoformat(), label, steps)
     card = _card(label, steps, items=[_item(note)] if note is not None else None)
     if _open_reminder_at(session, parsed["text"], due):
         #: The same words at the same time exist: said, with nothing to confirm (audit 1028 E29).
