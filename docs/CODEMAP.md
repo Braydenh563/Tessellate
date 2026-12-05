@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9419, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12900, test files 3707, tests 26906, plan headings 700, app scripts 41, boot scripts 57, script files 592.
+Counts: frontend functions 9419, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12900, test files 3707, tests 26906, plan headings 700, app scripts 41, boot scripts 57, script files 594.
 
 ## Frontend functions (9419)
 
@@ -47,18 +47,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearApiCache` | frontend/js/app.js:479 |
 | `confirmDialog` | frontend/js/app.js:1173 |
 | `confirmVerb` | frontend/js/app.js:1161 |
-| `ensureModule` | frontend/js/app.js:1684 |
+| `ensureModule` | frontend/js/app.js:1682 |
 | `enterWithoutPassword` | frontend/js/app.js:558 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:765 |
 | `initAuth` | frontend/js/app.js:778 |
-| `installStandIns` | frontend/js/app.js:1870 |
-| `lazyAssetStamp` | frontend/js/app.js:1641 |
-| `lazyScript` | frontend/js/app.js:1659 |
+| `installStandIns` | frontend/js/app.js:1868 |
+| `lazyAssetStamp` | frontend/js/app.js:1639 |
+| `lazyScript` | frontend/js/app.js:1657 |
 | `lockFieldForPin` | frontend/js/app.js:674 |
 | `lockNow` | frontend/js/app.js:737 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1716 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1714 |
 | `promptDialog` | frontend/js/app.js:1276 |
 | `purgeLockedContent` | frontend/js/app.js:716 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
@@ -77,7 +77,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:827 |
 | `startWithoutPassword` | frontend/js/app.js:543 |
-| `whenScriptsLoaded` | frontend/js/app.js:1622 |
+| `whenScriptsLoaded` | frontend/js/app.js:1620 |
 | `wireBackdropClose` | frontend/js/app.js:1392 |
 
 ### frontend/js/prefs.js (8)
@@ -106,18 +106,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:367 |
-| `charactersLost` | frontend/js/lazy-entries.js:376 |
-| `emblemHead` | frontend/js/lazy-entries.js:384 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:413 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:446 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:407 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:434 |
-| `onDomReady` | frontend/js/lazy-entries.js:457 |
-| `plainHead` | frontend/js/lazy-entries.js:390 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:398 |
-| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:469 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:498 |
+| `afterCharacters` | frontend/js/lazy-entries.js:369 |
+| `charactersLost` | frontend/js/lazy-entries.js:378 |
+| `emblemHead` | frontend/js/lazy-entries.js:386 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:415 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:448 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:409 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:436 |
+| `onDomReady` | frontend/js/lazy-entries.js:459 |
+| `plainHead` | frontend/js/lazy-entries.js:392 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:400 |
+| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:471 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:500 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -2199,25 +2199,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `atlasBreathFrame` | frontend/js/atlas-life.js:1404 |
+| `atlasBreathFrame` | frontend/js/atlas-life.js:1070 |
 | `atlasCornerCovered` | frontend/js/atlas-life.js:528 |
 | `atlasFrameBudget` | frontend/js/atlas-life.js:493 |
-| `atlasPropLoops` | frontend/js/atlas-life.js:1310 |
-| `atlasPropsFrame` | frontend/js/atlas-life.js:1338 |
-| `atlasRigLower` | frontend/js/atlas-life.js:2058 |
-| `atlasRigLowerAttach` | frontend/js/atlas-life.js:2033 |
+| `atlasPropLoops` | frontend/js/atlas-life.js:976 |
+| `atlasPropsFrame` | frontend/js/atlas-life.js:1004 |
+| `atlasRigLower` | frontend/js/atlas-life.js:1380 |
+| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1355 |
 | `atlasRingLoops` | frontend/js/atlas-life.js:21 |
 | `atlasTailAttach` | frontend/js/atlas-life.js:382 |
 | `atlasTailBend` | frontend/js/atlas-life.js:134 |
 | `atlasTailCalm` | frontend/js/atlas-life.js:675 |
-| `atlasTailDraw` | frontend/js/atlas-life.js:1236 |
+| `atlasTailDraw` | frontend/js/atlas-life.js:902 |
 | `atlasTailFollow` | frontend/js/atlas-life.js:145 |
 | `atlasTailFrame` | frontend/js/atlas-life.js:531 |
 | `atlasTailKit` | frontend/js/atlas-life.js:255 |
 | `atlasTailPick` | frontend/js/atlas-life.js:456 |
-| `atlasTailRest` | frontend/js/atlas-life.js:1195 |
+| `atlasTailRest` | frontend/js/atlas-life.js:861 |
 | `atlasTailShape` | frontend/js/atlas-life.js:222 |
-| `atlasTailUnrest` | frontend/js/atlas-life.js:1214 |
+| `atlasTailUnrest` | frontend/js/atlas-life.js:880 |
 
 ### frontend/js/atlas-looks.js (4)
 

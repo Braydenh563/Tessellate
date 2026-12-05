@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from tests._js_scope import unwrapped, unwrapped_copy
+from tests._js_scope import raw_whole
 from tests._css_paths import css08_text
 from tests._app_js import with_pieces, frontend_text
 from tests._css_paths import FORMER_08, sheets
@@ -254,7 +255,7 @@ def test_desk_renderer_captures_every_frame_at_full_size_l150():
     js = (ROOT / "scripts/render_desk_frames.js").read_text(encoding="utf-8")
     assert 'name: "tumble"' in js and "spin: 115" in js
     assert '#nm-buddy .nm-buddy-face { scale: 1 !important; transition: none !important; }' in js
-    life = (ROOT / "frontend/js/atlas-life.js").read_text(encoding="utf-8")
+    life = raw_whole(ROOT / "frontend/js/atlas-life.js")
     assert "atlasTailFrame.kit = {" in life and "if (atlasTailFrame.kit.hold === tail) return;" in life
 
 

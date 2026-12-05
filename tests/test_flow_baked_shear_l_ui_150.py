@@ -18,9 +18,10 @@ from pathlib import Path
 
 import pytest
 from tessellate.core.overlay import behaviour as bh, sprites
+from tests._js_scope import raw_whole
 
 ROOT = Path(__file__).resolve().parents[1]
-LIFE = (ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8")
+LIFE = raw_whole(ROOT / "frontend" / "js" / "atlas-life.js")
 #: The lower state the app gives each frame family while the desk captures it (`atlasRigLower.spell` on the frame's pose
 #: and classes, read from the rig's `lower.state` after each frame's takes, 2026-11-14): asleep a lie is a curl, a
 #: meditation coils, the desk's wave is no act of the app's (idle), and held hangs from the grip (L-ui-modernisation-170).
