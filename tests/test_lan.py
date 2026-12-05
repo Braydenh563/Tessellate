@@ -534,7 +534,7 @@ def test_turning_lan_mode_on_and_off_applies_without_a_restart(tmp_path, network
         # (gate verdicts, closed connections, failed handshakes) is printed so
         # the next failure names its cause.
         _stop(proc)
-        print("server.log tail:\n" + "\n".join(log.read_text(errors="replace").splitlines()[-60:]))
+        _print_log_tail(log)
         raise
     finally:
         _stop(proc)
@@ -932,6 +932,13 @@ def _free_port() -> int:
         return s.getsockname()[1]
 
 
+def _print_log_tail(log: Path) -> None:
+    """The server's own account of the LAN port (gate verdicts, closed
+    connections, failed handshakes), printed when a LAN test fails so a CI
+    reset that never reproduces locally names its cause (L-general-93)."""
+    print("server.log tail:\n" + "\n".join(log.read_text(errors="replace").splitlines()[-60:]))
+
+
 def _start(tmp_path: Path, preferences: dict) -> tuple[subprocess.Popen, int, Path]:
     """The real launcher. The HTTPS port other devices use is `port + 1000`,
     pinned through `TESSELLATE_LAN_PORT` (see `_lan_port`)."""
@@ -1218,6 +1225,12 @@ def test_lan_mode_answers_on_ipv6_and_ipv4_from_one_server(tmp_path):
         assert status == 200
         assert receipt["listening"]["other_devices"] is True
         assert receipt["listening"]["host"] == "::"
+    except BaseException:
+        # The same TLS reset on the third request reached this test in CI
+        # (L-general-93): print the server's account before the log is gone.
+        _stop(proc)
+        _print_log_tail(log)
+        raise
     finally:
         _stop(proc)
     assert "token=" not in log.read_text().replace("token=[redacted]", "")
