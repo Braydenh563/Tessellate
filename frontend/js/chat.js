@@ -226,6 +226,28 @@ function chatEmptySettle(empty) {
   suggest.classList.toggle("hidden", !suggest.children.length);
 }
 
+//: One explanation line per mode (UI_MODERNISATION 13.2, Chat). The first
+//: person is Atlas's voice; a persona keeps the plain form. `appTools` is
+//: Agent with no model, which runs the app's own tools (CHAT_PLAN 22a).
+const CHAT_MODE_LINES = {
+  chat: ["Ask me anything, and I'll show you the notes behind the answer.", "Ask anything; the answers come from your saved notes."],
+  agent: ["Tell me what to do; I ask before I change a note.", "Agent mode acts on your notes and asks before a change."],
+  appTools: ["Agent, app tools only, until a model is connected.", "Agent, app tools only, until a model is connected."],
+};
+
+//: The mode the segment shows (`renderChatModeSeg` keeps `data-line-mode`).
+function chatModeLine(own) {
+  const mode = document.getElementById("chat-mode-seg")?.dataset.lineMode || "chat";
+  return (CHAT_MODE_LINES[mode] || CHAT_MODE_LINES.chat)[own ? 0 : 1];
+}
+
+function syncChatModeLine() {
+  const line = document.querySelector("#chat-messages .chat-empty-line[data-mode-line]");
+  if (!line) return;
+  const own = personaDisplayName(prefsCache && prefsCache.active_persona) === aiNameNow();
+  line.textContent = chatModeLine(own);
+}
+
 // The welcome shown in an empty chat so the page isn't a blank box.
 function renderChatEmptyState() {
   const box = $("chat-messages");
@@ -265,13 +287,10 @@ function renderChatEmptyState() {
   //: capped at 52ch and the sentence it replaced was 95 characters, two lines
   //: at 1024, 1280, 1366 and 1440 alike (measured, 529px wide each time).
   //: This one is 518px at all four, one line.
-  blurb.append(
-    document.createTextNode(
-      activePersona === aiName
-        ? "Ask me anything, and I'll show you the notes behind the answer."
-        : "Ask anything; the answers come from your saved notes."
-    )
-  );
+  //: The line names the mode in use (L-ui-modernisation-299): the Ask and
+  //: Agent segment explained nothing at rest; `syncChatModeLine` rewrites it.
+  blurb.dataset.modeLine = "";
+  blurb.textContent = chatModeLine(activePersona === aiName);
   //: The '?' is the dock's now (INBOX 479; INBOX 236 had taken it out of
   //: the middle of this welcome to its corner). Its words name the persona.
   const helpText = $("chat-help-text");

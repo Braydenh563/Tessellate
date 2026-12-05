@@ -1,4 +1,6 @@
-"""Chat acts over the notebook, the audit (L-chat-288, CHAT_PLAN decision 75).
+"""Source text: the open gaps are rows in LEDGER.md and HISTORY.md, so the check is that each unmapped write tool is named there.
+
+Chat acts over the notebook, the audit (L-chat-288, CHAT_PLAN decision 75).
 
 `act_registry.TOOL_ACTS` names, for every agent tool that writes, the acts
 that do the same from words (the composer's, which the agent's

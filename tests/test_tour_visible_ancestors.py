@@ -1,4 +1,6 @@
-"""L685's sweep pass: scratchpad/ui-sweeps/toursteps.js at 1440 found the graph section's "Moving around" ring round
+"""Source text: tourVisible is a function in app JS that pytest cannot run, so the test cuts it out of the source to hold its ancestor check.
+
+L685's sweep pass: scratchpad/ui-sweeps/toursteps.js at 1440 found the graph section's "Moving around" ring round
 `#graph-zoom` while `#graph-card` stood at opacity 0 (about 800ms after the tab opens). `tourVisible` read the
 control's own opacity, which is 1; opacity multiplies down the tree, so the wait now reads the product."""
 

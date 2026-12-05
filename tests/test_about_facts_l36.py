@@ -1,4 +1,6 @@
-"""About reads as one lead paragraph and a grid of fact tiles (L-ui-modernisation-36).
+"""Source text: the About lead and tile grid are markup and CSS (settings.html, a stylesheet); no layout engine runs in pytest.
+
+About reads as one lead paragraph and a grid of fact tiles (L-ui-modernisation-36).
 
 Reads source text because the layout is markup and CSS (a lead, a tile grid) that a unit test cannot render; the owner found About a wall of muted lines (version, build, address, motion and licence run
 together, "Formerly MemoryMap AI." on a line of its own). Now one lead, a tile per fact, one Copy details action.

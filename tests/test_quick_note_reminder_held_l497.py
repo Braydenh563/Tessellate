@@ -1,4 +1,6 @@
-"""L497: a quick note held in the outbox (server gone) keeps its reminder
+"""Source text: the outbox that holds a quick note and its reminder chip is frontend JS that pytest cannot run, so the test holds how it is wired.
+
+L497: a quick note held in the outbox (server gone) keeps its reminder
 chip: the reminder is held with the note, never sent as part of it, and set
 when the outbox delivers the note and it has an id."""
 

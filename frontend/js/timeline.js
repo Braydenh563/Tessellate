@@ -284,6 +284,8 @@ const TIMELINE_KINDS = [
   { key: "board", label: "Boards and maps", glyph: "ph-tree-structure" },
   { key: "document", label: "Documents", glyph: "ph-file-text" },
   { key: "reminder", label: "Reminders", glyph: "ph-bell" },
+  //: An open goal with a target day, on that day (L-timeline-15).
+  { key: "goal", label: "Goals", glyph: "ph-target" },
 ];
 const TIMELINE_KIND_GLYPHS = Object.fromEntries(
   TIMELINE_KINDS.map((kind) => [kind.key, kind.glyph])
@@ -296,10 +298,14 @@ const TIMELINE_KIND_NAMES = {
   board: "Map",
   document: "Document",
   reminder: "Reminder",
+  goal: "Goal",
 };
 const TIMELINE_KINDS_STORE = "timeline-kinds";
+//: Set the first time the reader picks kinds with Goals in the list: a choice stored before it
+//: (four kinds) predates goals, so they come on for it instead of staying hidden by an old list.
+const TIMELINE_KINDS_GOALS_SEEN = "timeline-kinds-goals";
 
-//: All four unless this browser has been told otherwise. Stored rather than
+//: All of them unless this browser has been told otherwise. Stored rather than
 //: reset per visit: which kinds you read the journal for is a preference, and
 //: re-ticking three chips on every visit to the tab is the kind of thing that
 //: makes a filter not worth having.
@@ -310,8 +316,14 @@ function timelineKindChoice() {
   } catch {
     chosen = null;
   }
+  let goalsSeen = true;
+  try {
+    goalsSeen = prefs.get(TIMELINE_KINDS_GOALS_SEEN, "") === "1";
+  } catch {
+    goalsSeen = true;
+  }
   const kept = Array.isArray(chosen)
-    ? TIMELINE_KINDS.map((kind) => kind.key).filter((key) => chosen.includes(key))
+    ? TIMELINE_KINDS.map((kind) => kind.key).filter((key) => chosen.includes(key) || (key === "goal" && !goalsSeen))
     : [];
   //: Never empty. A feed with every kind switched off is a blank tab whose
   //: cause is four chips the reader cannot see the state of from the rows, so
@@ -420,7 +432,7 @@ function syncTimelineKindsLabel(chosen = timelineKindChoice()) {
   const button = $("timeline-kinds-btn");
   if (button) {
     button.title = all
-      ? "Which kinds of thing the journal shows: all four"
+      ? "Which kinds of thing the journal shows: all of them"
       : `Showing ${words.join(", ")}. Press to change which kinds the journal shows`;
   }
 }
@@ -434,6 +446,7 @@ async function toggleTimelineKind(key) {
   if (!next.length) return;
   try {
     prefs.set(TIMELINE_KINDS_STORE, JSON.stringify(next));
+    prefs.set(TIMELINE_KINDS_GOALS_SEEN, "1");
   } catch {
     /* a browser refusing storage still gets the filter for this visit */
   }

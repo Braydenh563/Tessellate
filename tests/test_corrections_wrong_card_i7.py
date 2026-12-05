@@ -1,4 +1,6 @@
-"""WORLD_CLASS_PLAN I7's last half: "wrong" on an evidence card.
+"""Source text: the evidence cards' verdict buttons are drawn by app JS that pytest cannot run; the filing rules are run for behaviour in the other tests.
+
+WORLD_CLASS_PLAN I7's last half: "wrong" on an evidence card.
 
 The person marks the passage an evidence card shows as wrong (the same
 verdict a cited line's peek sends, `ai/verdicts.py`). It is a correction

@@ -1,4 +1,6 @@
-"""The Notes tab's category list is drawn when the tab is shown (L499).
+"""Source text: when the sidebar is drawn is decided in app JS functions that pytest cannot run, so the test holds their bodies.
+
+The Notes tab's category list is drawn when the tab is shown (L499).
 
 `renderSidebar` skips a hidden Notes tab and marked the debt on the list's own
 `data-stale`. A page of notes arriving behind the dashboard drew the list and

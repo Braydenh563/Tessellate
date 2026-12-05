@@ -1,4 +1,6 @@
-"""The companion's files share one namespace (`AvatarKit`), so a constant a file
+"""Source text: a name used before it is declared fails only in the browser's shared global scope, which pytest cannot run; the check is declarations and load order in the files.
+
+The companion's files share one namespace (`AvatarKit`), so a constant a file
 uses must be declared there or pulled from it. A file that reads
 `NMB_COVERS_MAX_MS` without the pull throws on its first call, and its sibling
 that sets `nmb.measure.x` before `nmb.measure` exists throws at load (both on

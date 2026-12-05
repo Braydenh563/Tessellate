@@ -1,4 +1,6 @@
-"""L591: the backup schedule and its last success on the dashboard, not only
+"""Source text: only the widget's opt-in registration and lazy stand-in are read from JS source; its wording logic is run in node and the rest of the file.
+
+L591: the backup schedule and its last success on the dashboard, not only
 in Settings, About and Health. `dashBackupWords` is pure and runs in node."""
 
 from __future__ import annotations

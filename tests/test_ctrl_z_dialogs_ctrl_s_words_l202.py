@@ -1,4 +1,6 @@
-"""L-world-class-202: Ctrl+Z inside a dialog's text field, and what Ctrl+S says with nothing to save.
+"""Source text: the dialog key handling and the Ctrl+S wording are frontend JS that pytest cannot run.
+
+L-world-class-202: Ctrl+Z inside a dialog's text field, and what Ctrl+S says with nothing to save.
 
 Driven at 1440 on :8870 (2026-11-14), promptDialog opened over a pushed app step:
 typed "Old name extra words", Ctrl+Z gave "Old name", Ctrl+Shift+Z gave it

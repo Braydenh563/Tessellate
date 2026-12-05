@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+
 from tests._js_scope import raw_whole
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,7 +40,7 @@ def test_source_text_the_still_path_is_the_first_row_and_no_drift() -> None:
     assert "const pick = live ? Math.floor(Math.random() * spec.v.length) : 0;" in LIFE
     assert "if (!live || !rig.box.isConnected || !rig.box.animate) {" in LIFE
     assert re.search(r"Object\.assign\(window, \{[^}]*\batlasRigLower\b", LIFE)
-    motion = (ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8")
+    motion = raw_whole(ROOT / "frontend" / "js" / "atlas-motion.js")
     assert "if (rig.lower) atlasRigLower(rig, now, live, buddy);" in motion
 
 

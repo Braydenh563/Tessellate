@@ -18,15 +18,15 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import nmb_curve_js
-from tests._js_scope import raw_whole, unwrapped_whole
+
 from tests._app_js import frontend_text
 from tests._css_paths import sheets
+from tests._js_scope import nmb_curve_js, raw_whole, unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 AV = frontend_text("avatars.js")
-MOTION = nmb_curve_js() + (JS / "atlas-motion.js").read_text(encoding="utf-8")
+MOTION = nmb_curve_js() + raw_whole(JS / "atlas-motion.js")
 ATLAS = (JS / "atlas.js").read_text(encoding="utf-8")
 CSS08 = sheets("07-whiteboard-misc.css", "characters-lazy.css")
 

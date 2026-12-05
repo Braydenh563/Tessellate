@@ -1,4 +1,6 @@
-"""L632: a trim is cut on the server (PyAV), so the page no longer decodes the
+"""Source text: only the call that passes workspace_id is read from a function's source (inspect.getsource); the trim itself runs in Python above.
+
+L632: a trim is cut on the server (PyAV), so the page no longer decodes the
 whole take; the new recording keeps the part, its marks and its original."""
 
 from __future__ import annotations

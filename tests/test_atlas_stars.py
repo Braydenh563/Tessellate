@@ -14,18 +14,19 @@ Reduced motion keeps the drawn stars where they are.
 
 from __future__ import annotations
 
-from tests._js_scope import nmb_curve_js, unwrapped
 import json
 import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
+
 from tests._css_paths import css_glob_text
+from tests._js_scope import nmb_curve_js, unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-MOTION = nmb_curve_js() + unwrapped((JS / "atlas-motion.js").read_text(encoding="utf-8"))
+MOTION = nmb_curve_js() + unwrapped_whole(JS / "atlas-motion.js")
 CSS = css_glob_text()
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -152,7 +153,7 @@ def test_the_layered_stars_are_the_rigs_not_a_css_turn() -> None:
     assert "& .atl-juggle-0 { animation: atl-juggle 1.8s linear infinite; }" in CSS
     frame = MOTION[MOTION.index("function atlasRigFrame(") :]
     frame = frame[: frame.index("\n}\n")]
-    assert "atlasTossDraw(" in frame and frame.count("requestAnimationFrame(") == 1
+    assert "atlasRigFrame.toss.draw(" in frame and frame.count("requestAnimationFrame(") == 1
 
 
 FADE = r"""

@@ -1,4 +1,6 @@
-"""The `[[` picker names a note once and previews it without repeating it (INBOX 784).
+"""Source text: the [[ picker's preview is frontend JS that no runtime runs in pytest, so the test cuts functions out of the source to hold their shape.
+
+The `[[` picker names a note once and previews it without repeating it (INBOX 784).
 
 A note the sketch pad saves is its title, then the drawing with the title as
 its alt text. The picker's row was the whole note flattened to one line

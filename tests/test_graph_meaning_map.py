@@ -1,4 +1,6 @@
-"""The Map of meaning reads as a map (owner, 2026-11-22: "scattered dots,
+"""Source text: the layout control's label and help box are markup in index.html that pytest cannot render; the map placement itself is run in Python.
+
+The Map of meaning reads as a map (owner, 2026-11-22: "scattered dots,
 almost no labels, no links"): it places notes by their meaning, or by their
 words when no embedding model has made a vector, draws nearest-meaning ties
 and names its clusters, and the layout control says what distance means."""

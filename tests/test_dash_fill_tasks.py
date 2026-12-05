@@ -1,4 +1,6 @@
-"""Each dashboard widget fills in its own task, and the skeleton follows without a timer read (L701).
+"""Source text: how the widgets yield between tasks and when the skeleton follows is the structure of frontend JS, which no runtime runs in pytest (a sweep measures the timing).
+
+Each dashboard widget fills in its own task, and the skeleton follows without a timer read (L701).
 
 Measured at 4x CPU on the 500-note budget notebook: the grid loop's continuation ran every widget's
 render in one microtask checkpoint (renderDashboard resolve-promise 56 ms), and `dashSkeletonFollowTask`

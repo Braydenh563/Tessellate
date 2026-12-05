@@ -1,4 +1,6 @@
-"""L692 (INBOX B55): the web clipper is easy to learn, to reach and to read.
+"""Source text: the clipper's reach and wording are markup and frontend JS that pytest cannot run.
+
+L692 (INBOX B55): the web clipper is easy to learn, to reach and to read.
 
 "Idk how to use the web clipper, it is unintuitive to use and hidden in
 settings". Settings, Import & export says it in three numbered steps, the Web
