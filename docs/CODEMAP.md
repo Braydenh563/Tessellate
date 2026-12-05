@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9372, frontend ids 2907, CSS sections 538, backend routes 786, backend modules 12753, test files 3502, tests 26117, plan headings 694, app scripts 41, boot scripts 57, script files 591.
+Counts: frontend functions 9372, frontend ids 2907, CSS sections 538, backend routes 786, backend modules 12754, test files 3502, tests 26117, plan headings 694, app scripts 41, boot scripts 57, script files 591.
 
 ## Frontend functions (9372)
 
@@ -16620,7 +16620,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12753)
+## Backend modules (12754)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -30042,44 +30042,45 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `pick_spell` | src/tessellate/core/overlay/presence.py:51 |
 | `spells_for` | src/tessellate/core/overlay/presence.py:46 |
 
-### src/tessellate/core/overlay/props.py (38)
+### src/tessellate/core/overlay/props.py (39)
 
 | Name | File:line |
 |---|---|
 | `Spec` | src/tessellate/core/overlay/props.py:38 |
 | `_act` | src/tessellate/core/overlay/props.py:49 |
 | `_add` | src/tessellate/core/overlay/props.py:244 |
-| `_baton` | src/tessellate/core/overlay/props.py:573 |
-| `_beanbag` | src/tessellate/core/overlay/props.py:354 |
-| `_blanket` | src/tessellate/core/overlay/props.py:432 |
-| `_book` | src/tessellate/core/overlay/props.py:340 |
-| `_bowl` | src/tessellate/core/overlay/props.py:458 |
+| `_baton` | src/tessellate/core/overlay/props.py:583 |
+| `_beanbag` | src/tessellate/core/overlay/props.py:364 |
+| `_blanket` | src/tessellate/core/overlay/props.py:442 |
+| `_book` | src/tessellate/core/overlay/props.py:350 |
+| `_bowl` | src/tessellate/core/overlay/props.py:468 |
 | `_breath` | src/tessellate/core/overlay/props.py:53 |
-| `_bubble` | src/tessellate/core/overlay/props.py:658 |
-| `_chair` | src/tessellate/core/overlay/props.py:622 |
-| `_cloud` | src/tessellate/core/overlay/props.py:549 |
-| `_cup` | src/tessellate/core/overlay/props.py:405 |
-| `_dumbbell` | src/tessellate/core/overlay/props.py:398 |
-| `_eddy` | src/tessellate/core/overlay/props.py:537 |
+| `_bubble` | src/tessellate/core/overlay/props.py:668 |
+| `_chair` | src/tessellate/core/overlay/props.py:632 |
+| `_cloud` | src/tessellate/core/overlay/props.py:559 |
+| `_cup` | src/tessellate/core/overlay/props.py:415 |
+| `_dumbbell` | src/tessellate/core/overlay/props.py:408 |
+| `_eddy` | src/tessellate/core/overlay/props.py:547 |
 | `_fetch` | src/tessellate/core/overlay/props.py:259 |
-| `_glasses` | src/tessellate/core/overlay/props.py:633 |
-| `_gust` | src/tessellate/core/overlay/props.py:512 |
-| `_hands` | src/tessellate/core/overlay/props.py:646 |
-| `_journal` | src/tessellate/core/overlay/props.py:414 |
-| `_knit` | src/tessellate/core/overlay/props.py:495 |
-| `_lantern` | src/tessellate/core/overlay/props.py:389 |
-| `_ledge` | src/tessellate/core/overlay/props.py:613 |
-| `_map` | src/tessellate/core/overlay/props.py:378 |
-| `_mat` | src/tessellate/core/overlay/props.py:372 |
-| `_plane` | src/tessellate/core/overlay/props.py:559 |
-| `_plant` | src/tessellate/core/overlay/props.py:442 |
-| `_rod` | src/tessellate/core/overlay/props.py:361 |
-| `_sketch` | src/tessellate/core/overlay/props.py:584 |
-| `_speck` | src/tessellate/core/overlay/props.py:600 |
-| `_spiral` | src/tessellate/core/overlay/props.py:524 |
-| `_stars` | src/tessellate/core/overlay/props.py:422 |
-| `_wand` | src/tessellate/core/overlay/props.py:475 |
-| `draw` | src/tessellate/core/overlay/props.py:298 |
+| `_glasses` | src/tessellate/core/overlay/props.py:643 |
+| `_gust` | src/tessellate/core/overlay/props.py:522 |
+| `_hands` | src/tessellate/core/overlay/props.py:656 |
+| `_journal` | src/tessellate/core/overlay/props.py:424 |
+| `_knit` | src/tessellate/core/overlay/props.py:505 |
+| `_lantern` | src/tessellate/core/overlay/props.py:399 |
+| `_ledge` | src/tessellate/core/overlay/props.py:623 |
+| `_map` | src/tessellate/core/overlay/props.py:388 |
+| `_mat` | src/tessellate/core/overlay/props.py:382 |
+| `_plane` | src/tessellate/core/overlay/props.py:569 |
+| `_plant` | src/tessellate/core/overlay/props.py:452 |
+| `_rod` | src/tessellate/core/overlay/props.py:371 |
+| `_sketch` | src/tessellate/core/overlay/props.py:594 |
+| `_spec_for` | src/tessellate/core/overlay/props.py:298 |
+| `_speck` | src/tessellate/core/overlay/props.py:610 |
+| `_spiral` | src/tessellate/core/overlay/props.py:534 |
+| `_stars` | src/tessellate/core/overlay/props.py:432 |
+| `_wand` | src/tessellate/core/overlay/props.py:485 |
+| `draw` | src/tessellate/core/overlay/props.py:308 |
 | `next_step` | src/tessellate/core/overlay/props.py:275 |
 | `register` | src/tessellate/core/overlay/props.py:228 |
 | `spec_of` | src/tessellate/core/overlay/props.py:251 |
@@ -37225,7 +37226,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/DOCUMENTS_PLAN.md:1231 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4427 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4214 |
-| Needs hardware | docs/roadmap/LEDGER.md:64 |
+| Needs hardware | docs/roadmap/LEDGER.md:65 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:512 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |

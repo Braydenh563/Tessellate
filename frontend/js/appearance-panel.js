@@ -265,10 +265,10 @@
     if (!APPEARANCE_PANEL.open || !el?.closest("#appearance-panel")) return false;
     if (settingsModalOpen()) closeSettingsModal();
     for (let fold = el.closest("details"); fold; fold = fold.parentElement?.closest("details")) fold.open = true;
-    requestAnimationFrame(() => {
+    setTimeout(() => {
       const target = el.closest(".select-shell") || el;
       if (target.getClientRects().length) flashRevealed(target);
-    });
+    }, 0);
     return true;
   }
 
