@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Toolbar and menu rows read the control height tokens: 16 literal 1.75rem, 2rem and 32px heights (whiteboard bar, board menu, map strip, help toggles, table menu, lock-screen link, agent ask field) are `--control-h-dense` and `--control-h-lg`, same measured heights (28 and 32px); the literal-heights ratchet fell 8 files, 7 caps lowered by their slack (L-ui-modernisation-3).
 - Whiteboard help card: its section heads sat under `.card h3` (one class lost to 0,1,1), so they read 600 weight with an 8px gap; the rule now takes two classes and measures 700 weight with a 4px gap. The skill card title was already fixed (L418).
 - Docs: removed 11 empty "Odysseus, fourth read" bullets from the UI plan and BACKLOG (L-ui-modernisation-9).
 - A new Library no longer shows an Activity count beside "Everything 0": the chip's count is hidden while nothing has been made (Activity 3 before, none after; it returns once a note exists) (L-ui-modernisation-6).

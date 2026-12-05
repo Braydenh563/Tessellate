@@ -4256,7 +4256,7 @@ textarea.autogrow {
      `min-height`, so the two sat on one row at two heights. This was the only
      mixed-height button row left in the app (312 visible buttons walked
      across seven tabs). */
-  height: 1.75rem;
+  height: var(--control-h-dense);
   padding-block: 0;
   padding-inline: 0.6rem;
 }

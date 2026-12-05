@@ -3939,7 +3939,7 @@ body.printing-doc #doc-preview p,
 }
 
 .wb-map-theme-check {
-  min-height: 2rem;
+  min-height: var(--control-h-lg);
 }
 
 /* The rows the scope select swaps in are their own column: without its own
@@ -9907,7 +9907,7 @@ input[type="color"].wb-mixed {
 .cm-editor .cm-md-table-menu > button,
 .cm-editor .cm-md-table-menu > summary {
   width: 1.75rem;
-  height: 1.75rem;
+  height: var(--control-h-dense);
   min-width: 0;
   min-height: 0;
   padding: 0;
