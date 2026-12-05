@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._css_paths import FORMER_08, sheets
 
 CSS = Path(__file__).resolve().parent.parent / "frontend" / "css"
 MOVED = ("--nmb-tilt", "--nmb-lean", "--nmb-ex", "--nmb-ey", "--nmb-hx", "--atl-lean-dir", "--nmb-lean-pose",
@@ -23,7 +24,7 @@ BETWEEN = ("09-editor.css", "10-responsive.css", "atlas-lazy.css", "companion-tr
 
 
 def test_the_moved_block_is_at_the_top_of_the_lazy_sheet_only():
-    boot = (CSS / "08-consistency.css").read_text()
+    boot = sheets(*(n for n in FORMER_08 if n != "characters-lazy.css"))
     lazy = (CSS / "characters-lazy.css").read_text()
     for name in MOVED:
         assert f"@property {name} " not in boot, name

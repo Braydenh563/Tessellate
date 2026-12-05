@@ -8,9 +8,9 @@ that does it is named buttons at `max-width: 72rem`; this holds its shape.
 from __future__ import annotations
 
 import re
-from pathlib import Path
+from tests._css_paths import css08_text
 
-CSS = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
+CSS = css08_text()
 TOOLS = ("entry-attach-file", "entry-attach-existing", "sketch-btn", "mic-note", "improve-btn")
 
 

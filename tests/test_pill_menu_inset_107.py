@@ -7,9 +7,9 @@ the end. Measured before: 1, 1 and 3 (`scratchpad/ui-sweeps/pill-inset-107.js`).
 from __future__ import annotations
 
 import re
-from pathlib import Path
+from tests._css_paths import css08_text
 
-CSS = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
+CSS = css08_text()
 
 
 def test_the_pill_menu_button_is_concentric_with_a_mouse():

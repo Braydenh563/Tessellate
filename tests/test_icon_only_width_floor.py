@@ -10,12 +10,13 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._css_paths import css08_text
 
 CSS = Path(__file__).resolve().parents[1] / "frontend" / "css"
 
 
 def _rule(file: str, selector: str) -> str:
-    text = (CSS / file).read_text(encoding="utf-8")
+    text = css08_text() if file == "08-consistency.css" else (CSS / file).read_text(encoding="utf-8")
     start = text.index(selector + " {")
     return text[start : text.index("}", start)]
 

@@ -15,10 +15,11 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._css_paths import css08_text
 
 ROOT = Path(__file__).resolve().parents[1]
 LAZY = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
-RECIPE = (ROOT / "frontend/css/08-consistency.css").read_text(encoding="utf-8")
+RECIPE = css08_text()
 
 
 def _body(css: str, selector: str) -> str:

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._css_paths import css08_text
 
 CSS_DIR = Path("frontend/css")
 
@@ -36,7 +37,7 @@ def test_doc_dock_keeps_the_dock_recipe_padding_on_a_phone_371():
     dock at 8px 9.6px; both now take the recipe's tokens."""
     css = _css("10-responsive.css")
     assert not re.search(r"#tab-documents \.dock\.doc-dock \{[^}]*padding", css)
-    assert "padding: var(--space-3) var(--space-4);" in _rule(_css("08-consistency.css"), ".dock")
+    assert "padding: var(--space-3) var(--space-4);" in _rule(css08_text(), ".dock")
 
 
 def test_collapsed_doc_dock_icons_are_as_wide_as_the_row_is_tall_372():

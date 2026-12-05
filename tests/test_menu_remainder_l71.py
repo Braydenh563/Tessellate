@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._css_paths import css08_text
 from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +23,7 @@ def _rule(text: str, selector: str) -> str:
 
 
 def test_a_switch_row_in_a_dock_menu_is_a_menu_row() -> None:
-    css = (CSS / "08-consistency.css").read_text(encoding="utf-8")
+    css = css08_text()
     row = _rule(css, ".doc-dock-menu-list .dock-menu-check,\n.doc-dock-menu-list .doc-dock-menu-check")
     #: The button floor itself, so touch and phone widths get the 44px target too (390 stood at 34.5 against 44).
     assert "min-height: max(var(--target-min), var(--button-min-h))" in row
@@ -34,7 +35,7 @@ def test_a_switch_row_in_a_dock_menu_is_a_menu_row() -> None:
 
 
 def test_a_board_submenu_row_has_the_command_rows_icon_box() -> None:
-    css = (CSS / "08-consistency.css").read_text(encoding="utf-8")
+    css = css08_text()
     assert ":is(.action-menu, .doc-dock-menu-list, .wb-board-menu)\n  .menu-item > span:first-child > .ph:first-child" in css
 
 
