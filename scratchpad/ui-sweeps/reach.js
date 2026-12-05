@@ -11,6 +11,11 @@
 // Under the 600 s cap (L-general-89, 2026-12-05, quiet machine): SHARD=0/4, 2/4 and 3/4 whole
 // (337 s for 0/4), and 1/4 in thirds, SHARD=1/4 SHARD2=0/3, 1/3, 2/3 (512, 409, 505 s): its
 // depth-2 frontier is 42 nodes (Settings), the others 9 to 20. Six runs in all.
+// **A shard's deeper-than-3 list is not the answer** (L-world-class-926): a shard only crawls its own slice of the
+// depth-1 frontier, so a Settings section or a Library sub-tab it reaches at depth 4 through some other door is
+// depth 2 in the shard that holds the real door. Save each shard's output to a file and merge them by signature at the
+// least depth: `REACH_UNION=<dir of reach_*.txt> node reach.js`. PROBE=1 then types each deep destination's label
+// into the live palette and prints its rank (a rank of 1 to 5 is a chord, the words and Enter).
 // **What it does not see:** right-click menus, keyboard-only routes, controls
 // that appear only while something is selected, and anything behind a label
 // the allow-list below does not call navigation. A destination missing here is
@@ -70,6 +75,22 @@ function inFlow(name, byName, cmds) {
   const byName = new Map([['Notes', { depth: 1, sig: 'tab-notes | Notes | ' }], ['Notes > Writing room', { depth: 2, sig: 'tab-notes | Notes+Writing room | ' }], ['Chat', { depth: 1, sig: 'tab-chat | Chat | ' }]]);
   const flows = [['Notes > Writing room > Write from notes', true], ['Chat > Opens Atlas with this question', false], ['Notes > Quantum flux', false]];
   for (const [name, ok] of flows) if (inFlow(name, byName, cmds.concat('guide writing room')) !== ok) throw new Error(`reach.js self-check: "${name}" should ${ok ? '' : 'not '}be a step in a named flow`);
+}
+if (process.env.REACH_UNION) {
+  const fs = require('fs'), dir = process.env.REACH_UNION, best = new Map();
+  for (const f of fs.readdirSync(dir).filter((n) => /^(reach|probe)_.*\.txt$/.test(n))) {
+    const t = fs.readFileSync(dir + '/' + f, 'utf8'), i = t.lastIndexOf('ALL DESTINATIONS (depth, path)');
+    if (i < 0) continue;
+    for (const m of t.slice(i).split('\n\nDEEPER')[0].matchAll(/^(\d)  (.*?)   \[(.*)\]$/gm)) {
+      const [, d, name, sig] = m;
+      if (!best.has(sig) || Number(d) < best.get(sig).d) best.set(sig, { d: Number(d), name });
+    }
+  }
+  const by = {};
+  for (const v of best.values()) by[v.d] = (by[v.d] || 0) + 1;
+  console.log(`UNION of ${dir}: ${best.size} destinations by depth ${JSON.stringify(by)}`);
+  for (const v of best.values()) if (v.d > 3) console.log(`${v.d}  ${v.name}`);
+  process.exit(0);
 }
 const MAXD = Number(process.env.MAXD || 4);
 const NAVISH = /^(open|go to|manage|customi[sz]e|settings|tools|history|browse|view|show|see|details|properties|more|help|guide|tour|templates?|new|edit|find|filter|select|sort|search|bin|trash|activity|tidy|tags|categories|spaces?|notifications?|account|appearance|import|export|backup|about|shortcuts|recent|quick|capture|compose|ask|write|record|read|library|dashboard|notes|chat|graph|timeline|reminders|documents?|boards?|maps?|skills|images|files|links|bookmarks|contents)/i;
@@ -288,6 +309,27 @@ const clickKey = timed('click', 'nClick', clickKey0);
     const byDepth = {};
     for (const r of rows) byDepth[r.depth] = (byDepth[r.depth] || 0) + 1;
     console.log(`\nSUMMARY (${process.env.THEME || 'light'}): destinations ${rows.length}, by depth ${JSON.stringify(byDepth)}, deeper than 3: ${deep.length}, no palette command: ${missing.length}, steps in a named flow: ${steps.length}, palette commands ${cmds.length - guide.length}, Guide topics ${guide.length}`);
+    // PROBE=1 (L-world-class-926): the word match above is a guess about the palette; this types each deep
+    // destination's own label into the real palette (Ctrl+K) and reads the rows it draws. Rank 1 to 5 is a
+    // chord, the words and Enter: inside three. 'none' is a real gap.
+    if (process.env.PROBE && doneDepth === MAXD) {
+      const ranks = [];
+      for (const r of deep) {
+        const label = r.path[r.path.length - 1].split('|').slice(1).join('|').replace(/[›»]/g, '').replace(/^(Open|Actions for) /, '').trim();
+        const want = stems(label.split(/[:.]\s/)[0]);
+        await home(page);
+        await page.keyboard.press('Control+k');
+        await page.waitForSelector('#palette-input', { state: 'visible', timeout: 2000 }).catch(() => {});
+        await page.fill('#palette-input', label.split(/[:.]\s/)[0]);
+        await page.waitForTimeout(500);
+        const rowsText = await page.evaluate(() => [...document.querySelectorAll('#palette-list li[data-index]')].slice(0, 5).map((li) => li.textContent.replace(/\s+/g, ' ').trim().toLowerCase()));
+        const at = rowsText.findIndex((t) => want.length && want.filter((x) => t.includes(x)).length >= Math.ceil(want.length * 0.7));
+        ranks.push(at);
+        console.log(`PROBE ${at < 0 ? 'none' : 'rank ' + (at + 1)}  ${r.name}   typed "${label.split(/[:.]\s/)[0]}" -> ${rowsText.slice(0, 2).join(' | ').slice(0, 110)}`);
+        await page.keyboard.press('Escape');
+      }
+      console.log(`PROBE SUMMARY: ${deep.length} deeper than 3, in the palette's top 5: ${ranks.filter((x) => x >= 0).length}, none: ${ranks.filter((x) => x < 0).length}`);
+    }
   };
   let frontier = [{ path: [], sig: start.sig, candidates: start.candidates, page: start.sig.split(' | ')[0] }];
   // The header and the tab bar are on every page: pressed from the first page
