@@ -15,7 +15,7 @@ def _rule(text: str, selector: str) -> str:
 
 
 def test_the_notes_card_uses_the_library_cards_tokens():
-    library = _rule((CSS / "00-tokens-shell.css").read_text(), "\n.library-card")
+    library = _rule((CSS / "library-lazy.css").read_text(), "\n.library-card")  # moved from 00 with its bundle (694f3702)
     forms = (CSS / "01-forms-settings.css").read_text()
     notes = _rule(forms, "#entry-list:not(.is-rows) li")
     edge = _rule(forms, ".entry-list:where(#entry-list:not(.is-rows)) li")

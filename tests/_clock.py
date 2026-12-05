@@ -87,6 +87,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.entry.tidy", "utcnow"),
     ("tessellate.repo.bookmarks", "utcnow"),
     ("tessellate.repo.documents", "utcnow"),
+    ("tessellate.repo.goal_reminders", "utcnow"),
     ("tessellate.repo.goals", "utcnow"),
     ("tessellate.repo.reminders", "utcnow"),
     ("tessellate.search.webstore", "utcnow"),

@@ -56,7 +56,7 @@
     }
   }
 
-  async function wbGroupSelection() {
+  const wbGroupSelection = wbRecorded("wbGroupSelection", async function wbGroupSelection() {
     const entries = wbSelectionEntries();
     if (entries.length < 2) {
       toast("Select more than one item to group them.");
@@ -82,7 +82,7 @@
       toast(voiceLine("done", "Grouped"));
     });
     wbUpdateContextBar();
-  }
+  });
 
   //: **Which of Group and Ungroup the selection can use** (B29: "the ungroup
   //: button on the popup tools doesn't change"). Both buttons stayed on the bar
@@ -104,7 +104,7 @@
 
   //: Takes the innermost group the selection shares off each member, so the
   //: groups inside it stay groups. One Undo step.
-  async function wbUngroupSelection() {
+  const wbUngroupSelection = wbRecorded("wbUngroupSelection", async function wbUngroupSelection() {
     const lone = wbSelectedItem && (wbState[WB_LIST_BY_KIND[wbSelectedItem.kind]] || []).find((i) => i.id === wbSelectedItem.id);
     const entries = wbMultiSelection.size ? wbSelectionEntries() : lone ? [{ kind: wbSelectedItem.kind, item: lone }] : [];
     const prefix = wbCommonGroupPrefix(entries.map((e) => e.item));
@@ -120,7 +120,7 @@
     });
     toast(voiceLine("done", "Ungrouped"));
     wbUpdateContextBar();
-  }
+  });
 
   function wbItemElIndexed(key, retry = true) {
     const layer = wbInstances.layer("wb-html-layer");

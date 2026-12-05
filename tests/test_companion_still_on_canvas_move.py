@@ -93,7 +93,7 @@ def test_the_press_that_starts_a_pan_marks_it_too():
     #: The first zoom frame comes after the first move; a beat queued by the press before it read every control on the
     #: board in between (a CPU profile of the pan's first 120ms: 20ms of `nameMarkBuddyObstacles` under the beat).
     wb = frontend_text("whiteboard.js")
-    assert re.search(r'\.on\("start\.companionstill", \(\) => \{?\s*if \(charactersLoaded\) nameMarkBuddyBoardMoves\(\)', wb)
+    assert re.search(r'\.on\("start\.companionstill", \(\) => \{?\s*if \(charactersLoaded\) (window\.)?nameMarkBuddyBoardMoves(\?\.)?\(\)', wb)  # the window form since f2cc5506; the export is checked below
     zoom = _head(frontend_text("avatars.js"), "function nameMarkBuddyCanvasZoom(", 8)
     assert "nameMarkBuddyBoardMoves();" in zoom
     #: avatars.js is a lazy bundle: what whiteboard.js calls must be on `window`, or the typeof guard skips it silently.

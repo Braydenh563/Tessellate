@@ -45,9 +45,12 @@ _SET_ASIDE = "alembic_version_set_aside"
 
 def _revision_known(script, rev: str) -> bool:  # noqa: ANN001
     """Whether this build's migration scripts hold `rev`."""
+    from alembic.script.revision import RevisionError
+    from alembic.util import CommandError
+
     try:
         return script.get_revision(rev) is not None
-    except Exception:  # noqa: BLE001  # alembic raises for an unknown id
+    except (CommandError, RevisionError):  # an id this build has no script for
         return False
 
 

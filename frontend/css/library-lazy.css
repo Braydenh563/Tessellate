@@ -16131,10 +16131,26 @@ input[type="color"].wb-mixed {
 .ocr-box-heading {
   border-style: dashed;
 }
+/* Scrolls as one when the caption and the other readings above the list
+   leave it less than its floor (L806: the list was 0px at 1366x768). */
+.ocr-regions {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  overscroll-behavior: contain;
+}
+.ocr-card .ocr-regions-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
 /* A floor of the column's own height: the caption and the other readings
    above crushed it to 0px at 1366x768 (L806); past it the column scrolls. */
 .ocr-region-list {
   flex: none;
+  min-height: 40%;
   list-style: none;
   margin: 0;
   padding: 0;

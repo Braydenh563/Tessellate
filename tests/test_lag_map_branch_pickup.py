@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.test_lag_layout_reads_map_drag import FAKE_DOM, HARNESS, JS
+from tests.test_lag_layout_reads_map_drag import FAKE_DOM, HARNESS, MAP_FILES
 
 #: A trunk (1) and a loose topic (99) outside the drag; the grabbed topic (2) and 39 topics under
 #: it, a chain of three levels. Lines: 1:2 crosses the branch's edge, 1:99 is outside it, the rest
@@ -127,7 +127,7 @@ def test_a_branch_that_is_most_of_the_board_stays_and_the_rest_is_carried(tmp_pa
     for name, text in files.items():
         (tmp_path / name).write_text(text, encoding="utf-8")
     out = subprocess.run(
-        ["node", str(tmp_path / "h.js"), str(tmp_path / "dom.js"), str(JS / "whiteboard-map.js"), str(tmp_path / "case.js")],
+        ["node", str(tmp_path / "h.js"), str(tmp_path / "dom.js"), MAP_FILES, str(tmp_path / "case.js")],
         capture_output=True, text=True, timeout=60, check=False,
     )
     assert out.returncode == 0, out.stderr[-3000:]
