@@ -295,12 +295,18 @@ WARM = (240, 196, 120)
 INK = (*sp.LID_INK,)
 
 
+def _spec_drawn(name: str) -> Spec | None:
+    """The spec a drawn prop takes its anchor and size from: a prop act's, a spell's, a wind's or a reaction's (complexity cap)."""
+    specs = [sp_ for sp_, _a, _w in PROP_ACTS.values()] + [sp_ for sp_, _a in SPELL_ACTS.values()]
+    return next((sp_ for sp_ in specs if sp_.prop == name), None) or WIND_SPECS.get(name) or next((sp_ for sp_ in REACT_SPECS.values() if sp_.prop == name), None)
+
+
 def draw(frame: sp.Frame, prop: tuple[str, int, int], flip: bool) -> sp.Frame:
     """`frame` with the prop drawn on it (under the figure for a bean bag or a mat, over it otherwise)."""
     from PIL import Image, ImageDraw
 
     name, phase, size = prop
-    spec = next((sp_ for sp_, _a, _w in PROP_ACTS.values() if sp_.prop == name), None) or next((sp_ for sp_, _a in SPELL_ACTS.values() if sp_.prop == name), None) or WIND_SPECS.get(name) or next((sp_ for sp_ in REACT_SPECS.values() if sp_.prop == name), None)
+    spec = _spec_drawn(name)
     if spec is None or frame.box[2] <= frame.box[0]:
         return frame
     lx, t, r, b = frame.box
