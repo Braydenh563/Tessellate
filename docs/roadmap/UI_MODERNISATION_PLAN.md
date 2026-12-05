@@ -1245,7 +1245,7 @@ Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the W
 ## Placed from W34, 2026-11-11 (gap5: open perf and tooling rows, sized)
 
 - **Settings body as per-pane templates:** closed 2026-12-05 (wc-lane-d), the steps already built and the shell measured under budget; moved to HISTORY.md ("W34 gap5, Back off the manual or Statistics").
-- **Style cost of the 3.5 MB sheet (L; owner-asks-audit-1108 1667 m, 1643 b, lag-1109:9).** Tab clicks at 4x are 32 to 112 ms of script inside 142 to 551 ms frames (Notes 32 to 58, Dashboard 73 to 81, Library 48, Chat 112) against 678 `:has(` selectors; the rest is native style and layout, and no handler is over 100 ms. First step: a per-selector style profile (Chromium's selector stats through a trace) on the Notes tab, then rewrite the costliest `:has(` selectors as a class set by script. Done when the Notes tab click frame falls under 200 ms at 4x. Not yet profiled: the first step may show the sheet is not the cost.
+- **Style cost of the 3.5 MB sheet:** closed 2026-12-05 (wc-lane-d), its check already met; moved to HISTORY.md ("W34 gap5, Back off the manual or Statistics").
 - **Backdrop click walks the router back and re-opens the Dashboard:** built 2026-12-05 (wc-lane-d); moved to HISTORY.md ("W34 gap5, Back off the manual or Statistics").
 - **Meeting recorder wired at load:** closed 2026-12-05 (wc-lane-d), already met; moved to HISTORY.md ("W34 gap5, Back off the manual or Statistics").
 - **Graph options panel read at boot:** closed 2026-12-05 (wc-lane-d), already met; moved to HISTORY.md ("W34 gap5, Back off the manual or Statistics").
