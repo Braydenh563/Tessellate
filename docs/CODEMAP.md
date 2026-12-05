@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9419, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12900, test files 3708, tests 26907, plan headings 700, app scripts 41, boot scripts 57, script files 592.
+Counts: frontend functions 9419, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12900, test files 3709, tests 26910, plan headings 700, app scripts 41, boot scripts 57, script files 592.
 
 ## Frontend functions (9419)
 
@@ -33595,7 +33595,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26907)
+## Tests (26910)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35874,6 +35874,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_night_pairs.py | 12 |
 | tests/test_night_runs.py | 12 |
 | tests/test_nm_boot_sheet_l685.py | 2 |
+| tests/test_nmb_measure_load_order.py | 3 |
 | tests/test_no_bare_fetch.py | 3 |
 | tests/test_no_dead_runner_message_l68.py | 1 |
 | tests/test_no_em_dashes.py | 2 |
