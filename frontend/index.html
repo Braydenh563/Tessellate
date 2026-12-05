@@ -4691,7 +4691,7 @@ Link to another note with [[its first few words]]."></textarea>
             <summary><span class="muted dock-menu-label" id="graph-minimap-label">Minimap</span></summary>
             <div class="help-body hidden" id="graph-minimap-help" role="dialog" aria-label="What the Minimap does">
               <p>The minimap is a small picture of the whole map in one corner, with a box for the part you are looking at. Click or drag on it to move the view.</p>
-              <p>Position picks the corner, or Off hides it. Size makes it small or large.</p>
+              <p>Position picks the corner, or Off hides it. Size makes it small or large. Its fold button shrinks it to one button, and a fit keeps nodes clear of it.</p>
             </div>
             <div class="graph-option-row">
               <label for="graph-minimap-corner">Position</label>
@@ -4778,7 +4778,11 @@ Link to another note with [[its first few words]]."></textarea>
       <div id="graph-box">
           <!-- Floats over the canvas, bottom-right. Inside #graph-box rather
                than beside it so it moves with the map in fullscreen too. -->
-          <div id="graph-minimap" class="graph-minimap" aria-hidden="true">
+          <div id="graph-minimap" class="graph-minimap">
+            <!-- Folds the map to this one button, so it can be kept out of
+                 the way; the choice is remembered (`graph-minimap-collapsed`). -->
+            <button id="graph-minimap-toggle" class="ghost small icon-only graph-minimap-toggle" type="button"
+              aria-expanded="true" aria-controls="graph-minimap-svg" title="Fold the minimap" aria-label="Fold the minimap"><i class="ph ph-arrows-in-simple" aria-hidden="true"></i></button>
             <!-- Four layers, bottom to top, and the order is the whole of why
                  they are separate groups: the links are the shape of the map
                  and belong under the notes, the ring marking the note in hand
@@ -4786,7 +4790,7 @@ Link to another note with [[its first few words]]."></textarea>
                  viewport rectangle is a lid over all three. Each group is
                  replaced on its own, so a pan repaints none of them (see
                  `graphMinimapFrame` in graph.js). -->
-            <svg id="graph-minimap-svg" viewBox="0 0 168 112" width="168" height="112"
+            <svg id="graph-minimap-svg" viewBox="0 0 168 112" width="168" height="112" aria-hidden="true"
               title="Drag to move around the map, scroll to zoom">
               <g id="graph-minimap-edges"></g>
               <g id="graph-minimap-dots"></g>
@@ -11494,8 +11498,8 @@ Link to another note with [[its first few words]]."></textarea>
                 </select>
               </div>
               <p class="muted voice-sample" id="pref-voice-sample" aria-live="polite"></p>
-              <p class="muted">
-                With no model, Atlas answers from your notes in this voice; the facts are the same in each.
+              <p class="muted setting-hint-row">
+                <span>With no model, Atlas answers from your notes in this voice; the facts are the same in each.</span>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="composer-voice-help" aria-controls="composer-voice-help" aria-expanded="false"
                   title="About this setting" aria-label="About how Atlas sounds with no model">

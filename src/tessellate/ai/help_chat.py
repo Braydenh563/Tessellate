@@ -53,7 +53,7 @@ from tessellate.core import clock
 from tessellate import SUPPORT_EMAIL
 from tessellate.ai import AI_NAME
 from tessellate.ai.provider import ProviderError
-from tessellate.ai import act_registry, guide_lead, guide_titles, help_words, presets, variants
+from tessellate.ai import act_registry, guide_lead, guide_titles, guide_ways, help_words, presets, variants
 from tessellate.ai.guide_lead import help_sentences  # the sentence cutter, a leaf with the lead rules (G5)
 from tessellate.ai.help_topics_core import HELP_TOPICS  # the table, moved out whole (AI23)
 from tessellate.ai import guide_outside
@@ -613,14 +613,14 @@ def help_listing() -> dict:
     return {"groups": groups}
 
 
-def badges_for(topics: list[dict]) -> list[dict]:
+def badges_for(topics: list[dict], tab: str | None = None, question: str = "") -> list[dict]:
     """The quick-access chips for a set of matched topics, de-duplicated by
     label and capped: same cap as `MAX_TOPICS`, since each matched topic
-    contributes at most one badge."""
+    contributes at most one badge; the lead's is the tab's own (`guide_ways.badge`)."""
     seen: set[str] = set()
     out: list[dict] = []
-    for topic in topics:
-        badge = topic["badge"]
+    for n, topic in enumerate(topics):
+        badge = (n == 0 and guide_ways.badge(question, topics, tab)) or topic["badge"]
         if badge["label"] not in seen:
             out.append(badge)
             seen.add(badge["label"])
@@ -776,6 +776,7 @@ def _prompt_for(
         )
     if topics:
         reference = "\n".join(f"- {topic_title(topic)}: {topic['body']}" for topic in topics)
+        reference += guide_ways.prompt(question, topics, tab)
         messages.append(
             {"role": "system", "content": f"Reference notes for this question:\n{reference}"}
         )
@@ -1159,8 +1160,8 @@ def offline_answer(
     #: (INBOX 430's layout), which the client offers as "From the help".
     topics = led.topics if led else topics
     return with_asks({
-        "content": f"{said}{composed_answer(question, topics, led)}",
-        "badges": badges_for(topics),
+        "content": f"{said}{guide_ways.answer(question, topics, tab, lambda: composed_answer(question, topics, led))}",
+        "badges": badges_for(topics, tab, question),
         "sources": source_names(topics),
         "system": system_answer(topics, said),
     })
@@ -1253,7 +1254,7 @@ def answer_stream(
     yield {
         "type": "done",
         **with_asks({"content": content}),
-        "badges": badges_for(topics),
+        "badges": badges_for(topics, tab, question),
         "sources": source_names(topics),
         "system": system_answer(topics),
     }
@@ -1296,7 +1297,7 @@ def answer(
     content = reply["content"].strip()
     return {
         **with_asks({"content": content}),
-        "badges": badges_for(topics),
+        "badges": badges_for(topics, tab, question),
         "sources": source_names(topics),
         "system": system_answer(topics),
     }

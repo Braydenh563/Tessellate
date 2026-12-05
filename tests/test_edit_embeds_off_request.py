@@ -100,9 +100,10 @@ def test_an_edit_returns_before_its_text_is_embedded(gated):
     fake.threads.clear()
     response = client.put(f"/entries/{note['id']}", json={"content": "the work budget for spring"})
     assert response.status_code == 200
-    #: Held, not timed (L-general-70): the embedder is parked on the gate, so a PUT
-    #: that embedded on the request could only return once that embed had finished.
-    assert not any("work budget" in text for text in fake.finished), "the PUT waited for the embedder"
+    #: The embedder is parked on the gate, so a PUT that embedded on the request
+    #: would still be waiting here; no embed may have started on any thread but a
+    #: job's (the embed records its thread before it parks). No clock.
+    assert all(name.startswith("mm-job-") for name in fake.threads), "the PUT embedded on the request"
     # The old meaning is gone at once; the new one arrives from the job.
     assert _vector_count(note["id"]) == 0
     fake.gate.set()

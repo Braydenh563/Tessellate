@@ -2673,11 +2673,20 @@ kbd {
     position: static;
     width: auto;
     min-width: 100%;
-    margin: 0;
-    padding: 0;
+    /* The ring room of the rows, as padding with the same negative margin (08-consistency.css): the nested rows clip
+       (overflow clip/auto) and their focus ring stood 0.2px short at the right, L-general-80. */
+    margin: 0 calc(-1 * var(--ring-room));
+    padding: 0 var(--ring-room);
     border: 0;
     box-shadow: none;
     background: none;
+  }
+  /* The submenu above reaches ring-room past the group on both sides, which the group's own padding takes in: the
+     overflow stays inside its padding box, so nothing scrolls (the sweep read 4px of it, L-general-80). */
+  .menu-nested > .menu-group-open,
+  .wb-menu-section.menu-nested {
+    margin-inline: calc(-1 * var(--ring-room));
+    padding-inline: var(--ring-room);
   }
   .action-menu.menu-nested > :not(.menu-group-open),
   .wb-board-menu.menu-nested > :not(.menu-group-open),
@@ -3080,6 +3089,14 @@ mark.lightbox-hit {
 }
 .menu-item > .menu-item-words > .ph-lead {
   margin-inline-end: 0;
+}
+/* A row is not squeezed when its menu is capped (L-general-85): the shell is a
+   column flex, and a plain row's `min-height` floor let it shrink to 32px
+   while a submenu row, wrapped in `.menu-group`, kept its 34.5px, so one menu
+   drew two row heights. A capped menu scrolls instead. */
+.action-menu > .menu-item,
+.action-menu > .menu-group > .menu-item {
+  flex-shrink: 0;
 }
 
 .action-menu .menu-item.menu-item-unavailable:hover,
@@ -3581,6 +3598,29 @@ mark.lightbox-hit {
 .graph-minimap.hidden {
   display: none;
 }
+/* Folded: the one button, the map gone from the layout so it covers nothing.
+   The button sits over the map's corner when open and never fades with it. */
+.graph-minimap-toggle {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  z-index: 1;
+  opacity: 1;
+}
+.graph-minimap-folded {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.graph-minimap-folded > svg {
+  display: none;
+}
+.graph-minimap-folded .graph-minimap-toggle {
+  position: static;
+  border: 1px solid var(--border);
+  background: var(--modal-bg-opaque);
+}
 /* One class per corner. Both axes are set on every modifier rather than
    relying on defaults, so switching corners cannot leave a stale offset from
    the previous one pinning it to two edges at once. */
@@ -4017,7 +4057,7 @@ mark.lightbox-hit {
   padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--surface-1);
+  background: var(--card);
   color: var(--ink);
   font: inherit;
   font-weight: 400;

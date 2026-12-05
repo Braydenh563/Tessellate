@@ -673,7 +673,7 @@
   //: second, 20 to 27 restyles a second at rest, the dress morph alone 35 path writes a second). The CSS loops (sway,
   //: breath, glow) stay on the compositor; what stops is the script that rewrites SVG paths. `rest.at` is the last
   //: pointer, key, wheel or touch; the first input after a rest calls every waker, so a stopped loop starts within a frame.
-  atlasTailCalm.rest = { at: performance.now(), wake: new Set(), after: 2000 };
+  atlasTailCalm.rest = { at: performance.now(), wake: new Set(), after: 2000, wakeMs: 300 };
   const ATLAS_REST_MOVE_MS = 100;
   //: **Whether the rest may hold now** (the owner, 2026-11-10, decision 55: a setting, the full animation on mains power only): Settings, Appearance,
   //: "Motion at rest" (`avatar-buddy-rest`): "still" (the default, L-general-47: alive at rest was +340 to +563 ms/s of main thread, resting
@@ -704,9 +704,15 @@
     return r.mode === "still" || (r.mode === "mains" && (!!r.battery || !!globalThis.document?.body?.classList.contains("desk-page")));
   };
   //: At rest: a corner companion, in a calm lower-body state, not walking, doing no act, and two seconds from the last input.
+  //: **A board panned or zoomed under it is not its input** (`nameMarkBuddyCanvasZoom`): the pan's pointer moves woke the
+  //: rest and played its loops by script, which a CSS pause cannot hold (mapperf, 500 topics: worst pan frame 114 to 151ms).
   atlasTailCalm.resting = (box, state) => {
     const buddy = box.closest("#nm-buddy, #desk-pet");
-    return !!buddy && atlasTailCalm.states.has(state) && !/\bnmb-(walking|act-|think|music|reading|poofing|dodge|stir|fitting)/.test(buddy.className) && atlasTailCalm.rest.quiet() && atlasTailCalm.rest.holds() && (buddy.id !== "desk-pet" || (document.body.dataset.state || "rest") === "rest");
+    if (!buddy) return false;
+    //: Under a board gesture, in any state but a walk and whatever the motion setting, as the CSS hold on a name mark is:
+    //: mid-fit (`nmb-fitting`) its 106 loops ran through a pan (mapperf: 206ms of native work in its first 250ms).
+    if (buddy.hasAttribute?.("data-board-moving")) return !/\bnmb-walking\b/.test(buddy.className);
+    return atlasTailCalm.states.has(state) && !/\bnmb-(walking|act-|think|music|reading|poofing|dodge|stir|fitting)/.test(buddy.className) && atlasTailCalm.rest.quiet() && atlasTailCalm.rest.holds() && (buddy.id !== "desk-pet" || (document.body.dataset.state || "rest") === "rest");
   };
   //: Two seconds from the last input, or an input whose wake is left waiting (a wheel's, a pointer move's): until it
   //: comes, the once-a-second frames that ask must not wake it themselves.
@@ -724,7 +730,11 @@
     const resting = atlasTailCalm.resting(box, state);
     r.on = resting;
     if (resting && !r.held) {
-      r.held = box.closest("#nm-buddy, #desk-pet").getAnimations({ subtree: true }).filter((a) => a.playState === "running" && a.effect?.getComputedTiming().iterations === Infinity);
+      const host = box.closest("#nm-buddy, #desk-pet");
+      //: Under a board gesture the looks already easing are held too (a gaze's translate, a lean's rotate): each eased
+      //: frame repainted the figure, a zoom step 58 to 66ms with every loop held (15 to 34 with no companion).
+      const board = host.hasAttribute?.("data-board-moving");
+      r.held = host.getAnimations({ subtree: true }).filter((a) => a.playState === "running" && (a.effect?.getComputedTiming().iterations === Infinity || (board && !!a.transitionProperty)));
       for (const a of r.held) a.pause();
       atlasTailCalm.flat?.soon(box.closest("#nm-buddy"));
     } else if (!resting && r.held) {
@@ -740,6 +750,9 @@
     document.addEventListener(type, (event) => {
       if (type === "keydown" && event.key !== "Enter" && event.target?.closest?.("input, textarea, select, [contenteditable]")) return;
       const r = atlasTailCalm.rest;
+      //: A board's own pan or zoom is not input to the companion either (`resting`): counted, it ended every gesture by
+      //: playing the 103 loops, and the next gesture's first step paused them again (mapperf zoom step 0, 39 to 145ms).
+      if (globalThis.document?.querySelector?.("#nm-buddy")?.hasAttribute?.("data-board-moving")) return;
       const was = performance.now() - r.at > r.after;
       r.at = performance.now();
       //: Any other input wakes it now, a move's wait or not.
@@ -1147,6 +1160,17 @@
   atlasTailCalm.rest.stir = () => [...atlasTailCalm.rest.wake].forEach((fn) => fn());
   //: On the function, not the shared scope (test_global_scope_ratchet): only it reads them.
   atlasTailCalm.states = new Set(["idle", "sit", "lie", "think", "sad", "hang", "coil", "ripple_calm", "pool", "heavy"]);
+  //: **A wake waits `wakeMs`, and none plays what a board gesture holds.** The pointer arriving on a board just before
+  //: its wheel woke the rest: about 103 loops played, then the zoom's start paused them, each a restyle of the figure
+  //: in the zoom's first step (mapperf, 500 topics: 41 to 60ms with Atlas, 22 to 25 without). The gesture's start
+  //: runs `stir` itself; its end comes here, so a gesture that follows within the wait finds the loops still held.
+  atlasTailCalm.rest.soon = () => {
+    const r = atlasTailCalm.rest;
+    clearTimeout(r.soonTimer);
+    r.soonTimer = setTimeout(() => {
+      if (!globalThis.document?.querySelector?.("#nm-buddy")?.hasAttribute?.("data-board-moving")) atlasTailCalm.rest.stir();
+    }, atlasTailCalm.rest.wakeMs);
+  };
   //: **At rest the tail goes to the compositor** (Brief 34 continues, step 2;
   //: decision 7, under 1ms a minute beyond the face): fifteen path draws a
   //: second were about 770 layouts and 2s of script a minute at rest in the

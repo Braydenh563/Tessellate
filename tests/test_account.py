@@ -385,14 +385,13 @@ def test_the_jobs_stream_route_ends_when_its_header_session_is_signed_out(client
     and the `X-Auth-Token` header (EventSource cannot send one, so none is
     used), the same source `require_unlock` reads; the per-tick check reads it
     too. The session is signed out once the stream has passed its opening check."""
-
     from tessellate.api import routes_auth, routes_tasks
 
     monkeypatch.setattr(routes_tasks, "_STREAM_POLL_SECONDS", 0.02)
     headers = _setup(client)
     real = routes_tasks.list_tasks
 
-    listed = []
+    listed: list[int] = []
 
     def list_then_sign_out() -> dict:
         body = real()
@@ -405,6 +404,6 @@ def test_the_jobs_stream_route_ends_when_its_header_session_is_signed_out(client
         assert reply.status_code == 200
         body = "".join(reply.iter_text())
     assert "event: jobs" in body
-    # Counted, not timed (L-general-70): 30 s at 0.02 s a tick is 1,500 ticks; a
-    # stream that ends at the first tick after the sign-out lists the jobs once.
-    assert len(listed) <= 2, len(listed)
+    #: Event, not a clock: a stream that kept running would list the tasks again
+    #: on its second look, so one listing means it ended at the first check.
+    assert len(listed) == 1

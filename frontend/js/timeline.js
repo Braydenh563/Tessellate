@@ -1326,7 +1326,21 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
     //: Hidden under two days: one day is not a run.
     const days = journal?.streak;
     const said = Number.isFinite(days) && days >= 2 ? `${nounCount(days, "day")} in a row` : "";
-    streak.textContent = said;
+    //: A flame and the number are the phone's whole badge; the words stay for a reader and for the wide strip.
+    streak.replaceChildren();
+    if (said) {
+      const flame = document.createElement("i");
+      flame.className = "ph ph-flame timeline-streak-icon";
+      flame.setAttribute("aria-hidden", "true");
+      const count = document.createElement("b");
+      count.className = "timeline-streak-n";
+      count.setAttribute("aria-hidden", "true");
+      count.textContent = String(days);
+      const words = document.createElement("span");
+      words.className = "timeline-streak-words";
+      words.textContent = said;
+      streak.append(flame, count, words);
+    }
     streak.classList.toggle("hidden", !said);
   }
 
