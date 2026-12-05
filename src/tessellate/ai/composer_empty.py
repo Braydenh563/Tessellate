@@ -9,11 +9,10 @@ the layer list in `composer.py`'s docstring, never back to `composer`.
 
 from __future__ import annotations
 
-import contextvars
 import re
 from datetime import date
 
-from tessellate.ai import composer_compose, composer_lines, composer_tables, grounding, realise, recognise as rec, recognise_windows
+from tessellate.ai import composer_compose, composer_flavor, composer_lines, composer_tables, grounding, realise, recognise as rec, recognise_windows
 from tessellate.ai.composer_answer import _Answer, _SESSION
 from tessellate.ai.composer_ask import _holds, _stem, user_today
 from tessellate.ai.composer_help import _result
@@ -28,7 +27,7 @@ from tessellate.ai.composer_unfound import _MISSING_MIN, _NOT_A_NOUN, _is_unfoun
 #: The chat's own voice (natural, professional, playful or plain, a persona's
 #: cue included) while `compose` runs: the no-answer is composed in it
 #: (composer8). Empty means the two registers the callers already pass.
-_REGISTER: contextvars.ContextVar[str] = contextvars.ContextVar("composer_register", default="")
+_REGISTER = composer_flavor.REGISTER
 
 
 def _filtered(views: list[NoteView], p: Plan) -> tuple[list[NoteView], tuple | None]:
