@@ -279,7 +279,9 @@
   //: next beat (`nameMarkBuddyQueuePlace`).
   function nameMarkBuddyCheck() {
     const buddy = document.getElementById("nm-buddy");
-    if (!buddy || nmb.pinned || nmb.away || nmb.visit || nameMarkBuddyBehindCover() || buddy.classList.contains("nm-buddy-dragging") || buddy.classList.contains("nmb-walking")) return;
+    //: Not while the size grip is held either (`nmb-sizing`): stepping aside moves the figure out from under the pointer
+    //: mid-pull, so the pull sized against a moving origin (L-general-83: companionlife read 1.24 against 1.3).
+    if (!buddy || nmb.pinned || nmb.away || nmb.visit || nameMarkBuddyBehindCover() || buddy.classList.contains("nm-buddy-dragging") || buddy.classList.contains("nmb-walking") || buddy.classList.contains("nmb-sizing")) return;
     //: Not while an answer is being written: its transcript dirties the layout
     //: every frame and the sweep reads every control (the lag log: 94 to 160ms).
     const thinking = buddy.classList.contains("nmb-think");
