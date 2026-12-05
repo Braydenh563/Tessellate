@@ -11,16 +11,6 @@ import random
 from typing import Any
 
 from tessellate.core.overlay import wisps
-from tessellate.core.overlay.behaviour import ACTIVITIES, Keys
-
-
-def _amplitude(keys: Keys) -> float:
-    return max(max(abs(k[1] - 1), abs(k[2] - 1), abs(k[3]) * 0.8) for k in keys)
-
-
-#: How much each activity moves the body (the engine redraws a calm one less often).
-AMPLITUDE = {name: _amplitude(a.keys) for name, a in ACTIVITIES.items()}
-
 
 # --- the lower body's own life: wisps and nebula streams (INBOX 1683 c) ---------------------------------
 #: Strands across the figure's width. Each has its own octave periods, so no two move together and none

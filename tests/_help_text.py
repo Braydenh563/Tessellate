@@ -29,8 +29,9 @@ def help_chat_text() -> str:
 
 def agent_text() -> str:
     """The agent loop's source, as the tests that read it as text mean it: the two
-    layers moved out of it and the hub (`agent_policy.py`, `agent_turn.py`, AI23)."""
-    names = ("agent_policy.py", "agent_turn.py", "agent.py")
+    layers moved out of it and the hub (`agent_policy.py`, `agent_turn.py`, AI23),
+    plus the event helpers split from the hub (`agent_events.py`)."""
+    names = ("agent_policy.py", "agent_turn.py", "agent_events.py", "agent.py")
     return "\n".join((AI / name).read_text(encoding="utf-8") for name in names)
 
 

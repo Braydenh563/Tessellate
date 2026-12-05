@@ -30123,54 +30123,54 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `reset_for_tests` | src/tessellate/core/origin.py:71 |
 | `run_deferred` | src/tessellate/core/origin.py:58 |
 
-### src/tessellate/core/overlay/behaviour.py (30)
+### src/tessellate/core/overlay/behaviour.py (31)
 
 | Name | File:line |
 |---|---|
-| `Activity` | src/tessellate/core/overlay/behaviour.py:178 |
-| `Chain` | src/tessellate/core/overlay/behaviour.py:426 |
-| `Mind` | src/tessellate/core/overlay/behaviour.py:480 |
-| `Pose` | src/tessellate/core/overlay/behaviour.py:52 |
-| `SecondOrder` | src/tessellate/core/overlay/behaviour.py:63 |
-| `Trail` | src/tessellate/core/overlay/behaviour.py:637 |
-| `Variation` | src/tessellate/core/overlay/behaviour.py:133 |
+| `Activity` | src/tessellate/core/overlay/behaviour.py:173 |
+| `Chain` | src/tessellate/core/overlay/behaviour.py:418 |
+| `Mind` | src/tessellate/core/overlay/behaviour.py:472 |
+| `Pose` | src/tessellate/core/overlay/behaviour.py:49 |
+| `SecondOrder` | src/tessellate/core/overlay/behaviour.py:60 |
+| `Trail` | src/tessellate/core/overlay/behaviour.py:629 |
+| `Variation` | src/tessellate/core/overlay/behaviour.py:128 |
 | `__getattr__` | src/tessellate/core/overlay/behaviour.py:702 |
-| `_from_catalogue` | src/tessellate/core/overlay/behaviour.py:314 |
-| `_k` | src/tessellate/core/overlay/behaviour.py:195 |
-| `_perch_boost` | src/tessellate/core/overlay/behaviour.py:473 |
-| `activity_frame` | src/tessellate/core/overlay/behaviour.py:624 |
-| `catalogue_factor` | src/tessellate/core/overlay/behaviour.py:347 |
-| `cell` | src/tessellate/core/overlay/behaviour.py:102 |
-| `curve` | src/tessellate/core/overlay/behaviour.py:456 |
-| `idle_tier` | src/tessellate/core/overlay/behaviour.py:412 |
-| `mood_of` | src/tessellate/core/overlay/behaviour.py:379 |
-| `phase_of` | src/tessellate/core/overlay/behaviour.py:339 |
-| `quantise` | src/tessellate/core/overlay/behaviour.py:91 |
-| `quantised` | src/tessellate/core/overlay/behaviour.py:108 |
-| `sample` | src/tessellate/core/overlay/behaviour.py:171 |
-| `sample3` | src/tessellate/core/overlay/behaviour.py:154 |
-| `scaled` | src/tessellate/core/overlay/behaviour.py:146 |
-| `shift_every` | src/tessellate/core/overlay/behaviour.py:362 |
-| `sine_ease` | src/tessellate/core/overlay/behaviour.py:123 |
-| `smooth` | src/tessellate/core/overlay/behaviour.py:113 |
-| `smoother` | src/tessellate/core/overlay/behaviour.py:118 |
-| `tier_factor` | src/tessellate/core/overlay/behaviour.py:417 |
-| `utility` | src/tessellate/core/overlay/behaviour.py:462 |
-| `vary` | src/tessellate/core/overlay/behaviour.py:141 |
+| `_amplitude` | src/tessellate/core/overlay/behaviour.py:694 |
+| `_from_catalogue` | src/tessellate/core/overlay/behaviour.py:306 |
+| `_k` | src/tessellate/core/overlay/behaviour.py:190 |
+| `_perch_boost` | src/tessellate/core/overlay/behaviour.py:465 |
+| `activity_frame` | src/tessellate/core/overlay/behaviour.py:616 |
+| `catalogue_factor` | src/tessellate/core/overlay/behaviour.py:339 |
+| `cell` | src/tessellate/core/overlay/behaviour.py:98 |
+| `curve` | src/tessellate/core/overlay/behaviour.py:448 |
+| `idle_tier` | src/tessellate/core/overlay/behaviour.py:404 |
+| `mood_of` | src/tessellate/core/overlay/behaviour.py:371 |
+| `phase_of` | src/tessellate/core/overlay/behaviour.py:331 |
+| `quantise` | src/tessellate/core/overlay/behaviour.py:87 |
+| `quantised` | src/tessellate/core/overlay/behaviour.py:104 |
+| `sample` | src/tessellate/core/overlay/behaviour.py:166 |
+| `sample3` | src/tessellate/core/overlay/behaviour.py:149 |
+| `scaled` | src/tessellate/core/overlay/behaviour.py:141 |
+| `shift_every` | src/tessellate/core/overlay/behaviour.py:354 |
+| `sine_ease` | src/tessellate/core/overlay/behaviour.py:119 |
+| `smooth` | src/tessellate/core/overlay/behaviour.py:109 |
+| `smoother` | src/tessellate/core/overlay/behaviour.py:114 |
+| `tier_factor` | src/tessellate/core/overlay/behaviour.py:409 |
+| `utility` | src/tessellate/core/overlay/behaviour.py:454 |
+| `vary` | src/tessellate/core/overlay/behaviour.py:136 |
 
-### src/tessellate/core/overlay/behaviour_flow.py (9)
+### src/tessellate/core/overlay/behaviour_flow.py (8)
 
 | Name | File:line |
 |---|---|
-| `Flow` | src/tessellate/core/overlay/behaviour_flow.py:276 |
-| `TailLayer` | src/tessellate/core/overlay/behaviour_flow.py:207 |
-| `_amplitude` | src/tessellate/core/overlay/behaviour_flow.py:17 |
-| `_arr_pick` | src/tessellate/core/overlay/behaviour_flow.py:269 |
-| `_frac` | src/tessellate/core/overlay/behaviour_flow.py:263 |
-| `flow_baked` | src/tessellate/core/overlay/behaviour_flow.py:98 |
-| `lower_moving` | src/tessellate/core/overlay/behaviour_flow.py:139 |
-| `tail_bend` | src/tessellate/core/overlay/behaviour_flow.py:186 |
-| `tail_points` | src/tessellate/core/overlay/behaviour_flow.py:194 |
+| `Flow` | src/tessellate/core/overlay/behaviour_flow.py:266 |
+| `TailLayer` | src/tessellate/core/overlay/behaviour_flow.py:197 |
+| `_arr_pick` | src/tessellate/core/overlay/behaviour_flow.py:259 |
+| `_frac` | src/tessellate/core/overlay/behaviour_flow.py:253 |
+| `flow_baked` | src/tessellate/core/overlay/behaviour_flow.py:88 |
+| `lower_moving` | src/tessellate/core/overlay/behaviour_flow.py:129 |
+| `tail_bend` | src/tessellate/core/overlay/behaviour_flow.py:176 |
+| `tail_points` | src/tessellate/core/overlay/behaviour_flow.py:184 |
 
 ### src/tessellate/core/overlay/capture.py (14)
 
