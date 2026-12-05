@@ -1109,84 +1109,12 @@ function filterLibraryImagesGallery() {
       startEditingCaption();
     });
 
-    const menuActions = [
-      {
-        button: openBtn,
-        label: image._isImage ? "ph:arrows-out Open full size" : "ph:book-open-text Open reader",
-      },
-      ...(image._isAttachment
-        ? []
-        : [{ button: copyRef, label: "ph:code Copy markdown reference" }]),
-      { button: rename, label: "ph:pencil-simple Rename" },
-      { button: save, label: "ph:download-simple Save a copy" },
-      { button: writeCaption, label: "ph:pencil-line Write a description", text: true },
-      ...(image._isImage
-        ? [{ button: writeReading, label: "ph:keyboard Type the text in this picture", text: true }]
-        : []),
-      { button: captionBtn, label: "ph:sparkle Describe with AI", text: true },
-      { button: visionOcrBtn, label: "ph:sparkle Read text with AI", text: true },
-      //: Left out entirely, not greyed, when the binary is missing, the
-      //: lightbox menu (app.js) does the same, for the same report: "make
-      //: sure all the fila and document ocr worfs with ai ocr models, I dont
-      //: use tesseract." This app never installs that binary (by
-      //: instruction), so a disabled row here can never become enabled.
-      ...(modelStatus && modelStatus.tesseract_available === false
-        ? []
-        : [{ button: ocrBtn, label: `ph:scan Read text (${modelStatus?.ocr_engine || "Tesseract"} OCR)`, text: true }]),
-      //: Images and PDFs. Tesseract cannot open a PDF, but the workspace no
-      //: longer needs it to: `_pdf_regions_for` (routes_files.py) rasterises
-      //: the page first and the workspace reads it with the vision model,
-      //: which is what *"is the document ocr even working??"* was about.
-      ...(image._isImage || ocrIsPdf(image)
-        ? [{ button: ocrOpenBtn, label: "ph:selection-all See text on the page", text: true }]
-        : []),
-      //: **Every place this picture is used, by name.** Reported as the gap
-      //: in INBOX 115 ("no way to see which notes use it beyond one chip")
-      //: and sharpened by 118: where a file is used is a count you read at a
-      //: glance, not a row of chips the card pays for. The count stays on the
-      //: card as one line of plain text; the places themselves are rows of
-      //: the menu the card already has, which costs the card nothing at rest
-      //: and lifts the old four-chip cap at the same time.
-      ...(Array.isArray(image.used_by) ? image.used_by : []).slice(0, 6).map((use) => {
-        const go = document.createElement("button");
-        go.type = "button";
-        go.className = "ghost small library-image-goto";
-        go.title = `Open the ${use.kind} this file is used in`;
-        go.addEventListener("click", (event) => {
-          event.stopPropagation();
-          openUse(use);
-        });
-        return { button: go, label: `${useIcon(use)} Go to “${use.label}”` };
-      }),
-      { button: del, label: "ph:trash Delete", danger: true },
-    ];
-    //: The row of controls the kebab lives in. Declared here because the
-    //: `<details>` version this replaced created it a few lines further down,
-    //: and taking that block out took the declaration with it.
-    const actions = document.createElement("div");
-    actions.className = "library-image-actions";
-    //: **Fifteen rows became ten** (INBOX 1469): the six that write or read a
-    //: picture's words sit behind one row, at the place the first of them was.
-    const menuRows = menuActions.map(({ button, label, danger, text }) => ({
-        label,
-        text,
-        title: button.title,
-        //: The button's own disabled state carries through as the menu row's
-        //: muted state: `ocrBtn` is disabled when Tesseract is missing, and a
-        //: row that looks live and does nothing is worse than one that says so.
-        disabled: button.disabled,
-        danger,
-        //: `run` clicks the original button, so its handler, rename's inline
-        //: field, the two readers' spinners, delete's confirm: is still the
-        //: one thing that decides what happens.
-        run: () => button.click(),
-      }));
-    const rows = menuRows.filter((row) => !row.text);
-    rows.splice(menuRows.findIndex((row) => row.text), 0, { label: "ph:text-aa Text and description", items: menuRows.filter((row) => row.text) });
-    //: The picture itself on the clipboard (INBOX 1775); the right-click on a tile opens this same menu (obj-ref.js).
-    if (image._isImage) rows.unshift({ label: "ph:image Copy image", title: `Copy “${image.original_name}” as a picture`, run: () => attachmentAction("copy-image", { url: image.url, name: image.original_name }) });
-    const menu = kebabMenu(rows, `More actions for “${image.original_name}”`);
-    actions.append(menu);
+    const actions = filterLibraryImagesGallery.actionMenu(
+      image,
+      { openBtn, copyRef, rename, save, writeCaption, writeReading, captionBtn, visionOcrBtn, ocrBtn, ocrOpenBtn, del },
+      openUse,
+      useIcon,
+    );
 
     // **Labelled, and separated.** Reported directly: "I feel the image
     // captions and ocr extractions should be separated and labeled, for the
@@ -1603,6 +1531,92 @@ function filterLibraryImagesGallery() {
     grid.appendChild(fig);
   }
 }
+// The tile's kebab: the rows for what the card's own buttons do (`run` clicks the original button, so
+// each handler stays the one thing that decides what happens), and the row that holds them
+// (L-ui-modernisation-42). `b` is the card's buttons; `openUse` and `useIcon` read one `used_by` row.
+filterLibraryImagesGallery.actionMenu = (image, b, openUse, useIcon) => {
+  const { openBtn, copyRef, rename, save, writeCaption, writeReading, captionBtn, visionOcrBtn, ocrBtn, ocrOpenBtn, del } = b;
+  const menuActions = [
+    {
+      button: openBtn,
+      label: image._isImage ? "ph:arrows-out Open full size" : "ph:book-open-text Open reader",
+    },
+    ...(image._isAttachment
+      ? []
+      : [{ button: copyRef, label: "ph:code Copy markdown reference" }]),
+    { button: rename, label: "ph:pencil-simple Rename" },
+    { button: save, label: "ph:download-simple Save a copy" },
+    { button: writeCaption, label: "ph:pencil-line Write a description", text: true },
+    ...(image._isImage
+      ? [{ button: writeReading, label: "ph:keyboard Type the text in this picture", text: true }]
+      : []),
+    { button: captionBtn, label: "ph:sparkle Describe with AI", text: true },
+    { button: visionOcrBtn, label: "ph:sparkle Read text with AI", text: true },
+    //: Left out entirely, not greyed, when the binary is missing, the
+    //: lightbox menu (app.js) does the same, for the same report: "make
+    //: sure all the fila and document ocr worfs with ai ocr models, I dont
+    //: use tesseract." This app never installs that binary (by
+    //: instruction), so a disabled row here can never become enabled.
+    ...(modelStatus && modelStatus.tesseract_available === false
+      ? []
+      : [{ button: ocrBtn, label: `ph:scan Read text (${modelStatus?.ocr_engine || "Tesseract"} OCR)`, text: true }]),
+    //: Images and PDFs. Tesseract cannot open a PDF, but the workspace no
+    //: longer needs it to: `_pdf_regions_for` (routes_files.py) rasterises
+    //: the page first and the workspace reads it with the vision model,
+    //: which is what *"is the document ocr even working??"* was about.
+    ...(image._isImage || ocrIsPdf(image)
+      ? [{ button: ocrOpenBtn, label: "ph:selection-all See text on the page", text: true }]
+      : []),
+    //: **Every place this picture is used, by name.** Reported as the gap
+    //: in INBOX 115 ("no way to see which notes use it beyond one chip")
+    //: and sharpened by 118: where a file is used is a count you read at a
+    //: glance, not a row of chips the card pays for. The count stays on the
+    //: card as one line of plain text; the places themselves are rows of
+    //: the menu the card already has, which costs the card nothing at rest
+    //: and lifts the old four-chip cap at the same time.
+    ...(Array.isArray(image.used_by) ? image.used_by : []).slice(0, 6).map((use) => {
+      const go = document.createElement("button");
+      go.type = "button";
+      go.className = "ghost small library-image-goto";
+      go.title = `Open the ${use.kind} this file is used in`;
+      go.addEventListener("click", (event) => {
+        event.stopPropagation();
+        openUse(use);
+      });
+      return { button: go, label: `${useIcon(use)} Go to “${use.label}”` };
+    }),
+    { button: del, label: "ph:trash Delete", danger: true },
+  ];
+  //: The row of controls the kebab lives in. Declared here because the
+  //: `<details>` version this replaced created it a few lines further down,
+  //: and taking that block out took the declaration with it.
+  const actions = document.createElement("div");
+  actions.className = "library-image-actions";
+  //: **Fifteen rows became ten** (INBOX 1469): the six that write or read a
+  //: picture's words sit behind one row, at the place the first of them was.
+  const menuRows = menuActions.map(({ button, label, danger, text }) => ({
+      label,
+      text,
+      title: button.title,
+      //: The button's own disabled state carries through as the menu row's
+      //: muted state: `ocrBtn` is disabled when Tesseract is missing, and a
+      //: row that looks live and does nothing is worse than one that says so.
+      disabled: button.disabled,
+      danger,
+      //: `run` clicks the original button, so its handler, rename's inline
+      //: field, the two readers' spinners, delete's confirm: is still the
+      //: one thing that decides what happens.
+      run: () => button.click(),
+    }));
+  const rows = menuRows.filter((row) => !row.text);
+  rows.splice(menuRows.findIndex((row) => row.text), 0, { label: "ph:text-aa Text and description", items: menuRows.filter((row) => row.text) });
+  //: The picture itself on the clipboard (INBOX 1775); the right-click on a tile opens this same menu (obj-ref.js).
+  if (image._isImage) rows.unshift({ label: "ph:image Copy image", title: `Copy “${image.original_name}” as a picture`, run: () => attachmentAction("copy-image", { url: image.url, name: image.original_name }) });
+  const menu = kebabMenu(rows, `More actions for “${image.original_name}”`);
+  actions.append(menu);
+  return actions;
+};
+
 // The tile's tick, delete and rename builders (L-ui-modernisation-42): each takes the row and
 // returns what the loop in `filterLibraryImagesGallery` appends or wires.
 filterLibraryImagesGallery.tick = (image) => {
