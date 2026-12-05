@@ -584,6 +584,8 @@ select optgroup {
   /* Phase 12 decision 1: docks, toolbars and sub-menu bars are dense, a finger gets 40. */
   --control-h-dense: 1.75rem;
   --control-h-touch: 2.5rem;
+  /* The small hit square: a close, a menu dot, a calendar head, a swatch. */
+  --control-h-hit: 1.5rem;
   --topbar-h: 2.75rem;
   /* The composers' own control height, one step above the strips (INBOX
      446 (5)): Capture, Write with AI, Ask, the note composer, a document's

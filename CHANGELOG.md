@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- The 1.5rem hit squares (draft source drop, callout icon, calendar head, capture swatch and four more) read one `--control-h-hit` token that replaced `--cal-head` and `--swatch-dot`; token budget 411 to 410 (L-ui-modernisation-282).
 - Fixed: a menu opened by a touch hold (the companion's, the graph's, any pointer menu) no longer runs the row under your finger when you lift it; a pointer click counts only after a press that began on the menu.
 - Fixed: a tossed companion could end its flight in mid-air when its placement check ran during the throw; the check now waits for the landing.
 - Companion: the placement check no longer steps it aside while its size grip is held, so a size pull is measured against a fixed origin (L-general-83: companionlife drag read 1.24 against 1.3; passes twice alone); the icon-floor sweep measures the hit span a finger reaches, not the painted box (0 under 44px at 390, was 9).
