@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Fixed: Atlas's mood change at wake is written in slices of about 150 elements a frame apart (owner 2026-12-05, 100 to 157 ms traced): at 4x CPU the one restyle of the figure's 25 layers was a 50 to 77 ms task in 6 of 6 runs, now none over 50 ms in 8 of 8
 - Fixed: no name mark hair style draws an edge below y 17.5 between x 16 and 48 (owner 2026-12-05, three pairs of brows): crop, sweep, curtains, messy, wavy, long, waves, bob, locs, undercut, mohawk and fringe were 18.1 to 21.8, now at most 17.7 (shadow 2 lower, 2.7 to 17.8 px clear of the brows at 256 px); the test reads every style in the table; the venv recipe in WORKING.md gains Pillow
 - Fixed: the corner companion's arms no longer jump 4 to 6 degrees in a frame as a move starts (L-world-class-925): at its 30 a second rate a half-rate step is held to one frame's travel and the next step is predicted, so it draws every frame in time (atlas669-clicks acts-float-f/m: arms' own turn 4.14 to 6.16 down to 3.35 degrees a frame, limit 4; `tests/test_atlas_rig_step_925.py`).
 - companionlife sweep: the away step clears a peek's hand-over emerge too, so the wave check no longer fails on a random peek.

@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9425, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12934, test files 3730, tests 26998, plan headings 700, app scripts 43, boot scripts 59, script files 616.
+Counts: frontend functions 9425, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12934, test files 3731, tests 27000, plan headings 700, app scripts 43, boot scripts 59, script files 616.
 
 ## Frontend functions (9425)
 
@@ -2330,7 +2330,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasDraw` | frontend/js/atlas.js:907 |
 | `atlasDrawFigure` | frontend/js/atlas.js:566 |
 | `atlasDressMarks` | frontend/js/atlas.js:975 |
-| `atlasDrift` | frontend/js/atlas.js:1344 |
+| `atlasDrift` | frontend/js/atlas.js:1366 |
 | `atlasFigure` | frontend/js/atlas.js:1020 |
 | `atlasHiddenSync` | frontend/js/atlas.js:1068 |
 | `atlasJoinBox` | frontend/js/atlas.js:558 |
@@ -2338,22 +2338,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasLids` | frontend/js/atlas.js:875 |
 | `atlasLowerIntoBreath` | frontend/js/atlas.js:548 |
 | `atlasMoveFx` | frontend/js/atlas.js:532 |
-| `atlasOn` | frontend/js/atlas.js:1288 |
+| `atlasOn` | frontend/js/atlas.js:1310 |
 | `atlasOrbits` | frontend/js/atlas.js:741 |
-| `atlasPlay` | frontend/js/atlas.js:1265 |
+| `atlasPlay` | frontend/js/atlas.js:1287 |
 | `atlasRepaint` | frontend/js/atlas.js:1108 |
 | `atlasRestingMood` | frontend/js/atlas.js:1160 |
 | `atlasRings` | frontend/js/atlas.js:813 |
-| `atlasStreak` | frontend/js/atlas.js:1367 |
+| `atlasStreak` | frontend/js/atlas.js:1389 |
 | `atlasTailJoinMasks` | frontend/js/atlas.js:218 |
 | `atlasTailMasks` | frontend/js/atlas.js:140 |
 | `atlasTailWake` | frontend/js/atlas.js:985 |
 | `atlasTuneStyle` | frontend/js/atlas.js:455 |
-| `atlasWake` | frontend/js/atlas.js:1400 |
+| `atlasWake` | frontend/js/atlas.js:1422 |
 | `atlasWatchFigure` | frontend/js/atlas.js:1055 |
 | `atlasWhenShown` | frontend/js/atlas.js:1000 |
 | `atlasWispMasks` | frontend/js/atlas.js:192 |
-| `charactersArrived` | frontend/js/atlas.js:1496 |
+| `charactersArrived` | frontend/js/atlas.js:1518 |
 | `setAtlasMood` | frontend/js/atlas.js:1181 |
 
 ### frontend/js/attach-to.js (4)
@@ -33810,7 +33810,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26998)
+## Tests (27000)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -33971,6 +33971,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_masculine_1607.py | 10 |
 | tests/test_atlas_micro.py | 11 |
 | tests/test_atlas_mood_no_rig_wake_217.py | 4 |
+| tests/test_atlas_mood_slices_1205.py | 2 |
 | tests/test_atlas_morph_1709.py | 6 |
 | tests/test_atlas_morph_tick_rest_idle.py | 3 |
 | tests/test_atlas_named_face_l_ui_101.py | 3 |

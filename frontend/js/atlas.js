@@ -1192,20 +1192,42 @@ function setAtlasMood(mood, forMs = 0, { quiet = false, easeMs = 0, backEaseMs =
   //: ease's class and custom property written first made that read settle
   //: style on its own, then the change settled it again (a mood's return at
   //: 4x CPU: two restyles of 160 to 210ms in one timer, INBOX 1534).
+  //: **In slices of about 150 elements, a frame apart** (wake at 4x CPU: one `latest()` restyled the
+  //: figure's 25 layers, 541 elements, in a single frame, a task of 55 to 77ms; the hand-over's reads were
+  //: 0 to 3ms, so the restyle was the cost). The figure box and the first layers go at once, where the
+  //: hand-over reads them; the rest follow on the next frames, under the ease that already runs for 0.6 s.
+  //: A hidden tab has no frames, so it goes whole; a newer mood's `apply` covers every mark, so an older
+  //: chain stops.
   const apply = () => {
-    for (const svg of marks) {
+    const one = (svg) => {
       svg.classList.toggle("atl-easing", !!easeMs);
-    }
-    if (easeMs) {
-      atlasState.easeTimer = setTimeout(() => {
-        for (const svg of document.querySelectorAll(".nm-atlas.atl-easing")) svg.classList.remove("atl-easing");
-      }, easeMs + 100);
-    }
-    for (const svg of marks) {
       //: The classic globe draws a mood rather than easing into one.
       if (svg.classList.contains("atl-classic")) svg.replaceWith(atlasClassicMark(Number(svg.getAttribute("width")) || 20, next));
       else atlasApply(svg, next);
+    };
+    const slices = [[]];
+    let weight = 0;
+    for (const svg of marks) {
+      const size = document.hidden ? 0 : svg.getElementsByTagName("*").length;
+      if (weight && weight + size > 150) {
+        slices.push([]);
+        weight = 0;
+      }
+      slices[slices.length - 1].push(svg);
+      weight += size;
     }
+    const run = (at) => {
+      if (at && seq !== setAtlasMood.seq) return;
+      for (const svg of slices[at]) one(svg);
+      if (at + 1 < slices.length) afterFrames(() => run(at + 1), 1);
+      else if (easeMs) {
+        clearTimeout(atlasState.easeTimer);
+        atlasState.easeTimer = setTimeout(() => {
+          for (const svg of document.querySelectorAll(".nm-atlas.atl-easing")) svg.classList.remove("atl-easing");
+        }, easeMs + 100);
+      }
+    };
+    run(0);
   };
   //: **A mood's move hands back, never snaps** (INBOX 600, the owner: "when
   //: I click on atlas in the enlarged view, it might sway or do something
