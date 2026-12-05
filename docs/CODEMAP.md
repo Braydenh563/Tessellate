@@ -7228,16 +7228,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `binRoutes` | frontend/js/library-render.js:580 |
-| `keepLibraryScroll` | frontend/js/library-render.js:710 |
-| `libraryActions` | frontend/js/library-render.js:285 |
-| `libraryCopyActions` | frontend/js/library-render.js:243 |
-| `librarySelectedItems` | frontend/js/library-render.js:668 |
-| `linkNoteFromLibrary` | frontend/js/library-render.js:598 |
+| `binRoutes` | frontend/js/library-render.js:585 |
+| `keepLibraryScroll` | frontend/js/library-render.js:715 |
+| `libraryActions` | frontend/js/library-render.js:290 |
+| `libraryCopyActions` | frontend/js/library-render.js:248 |
+| `librarySelectedItems` | frontend/js/library-render.js:673 |
+| `linkNoteFromLibrary` | frontend/js/library-render.js:603 |
 | `renderLibrary` | frontend/js/library-render.js:4 |
-| `renderLibraryContextBars` | frontend/js/library-render.js:617 |
-| `toggleLibrarySelection` | frontend/js/library-render.js:672 |
-| `withLibraryCopyActions` | frontend/js/library-render.js:263 |
+| `renderLibraryContextBars` | frontend/js/library-render.js:622 |
+| `toggleLibrarySelection` | frontend/js/library-render.js:677 |
+| `withLibraryCopyActions` | frontend/js/library-render.js:268 |
 
 ### frontend/js/library-selectbars.js (13)
 

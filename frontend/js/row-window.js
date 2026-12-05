@@ -377,7 +377,10 @@
   //: since the last pass wears `.row-enter`, and one that is gone stays a beat as `.row-leave` at its old
   //: place. **Never on the first render**: nothing fades until a pass has painted, after a change of
   //: `scope` (a filter flip is another list, not rows arriving) or while the box is not on screen.
-  windowRows.keyed = function keyed() {
+  //: `enterOnly` keeps ids, not nodes (the Library: cards read the selection, the thumbnails and the
+  //: columns, so a node is never reused and nothing leaves): only the fade in of a new id, and `end(box, ids)`
+  //: is told every id of the pass because its rows arrive in chunks.
+  windowRows.keyed = function keyed(enterOnly = false) {
     const seen = new Map();
     let used = new Set();
     let painted = false;
@@ -390,13 +393,18 @@
         scope = next;
         used = new Set();
         for (const [, e] of seen) {
-          const ul = e.node.parentNode;
+          const ul = e.node?.parentNode;
           e.at = ul ? { group: ul.dataset.group, index: [...ul.children].indexOf(e.node) } : null;
         }
       },
       row(id, sig, make) {
         const old = seen.get(id);
         used.add(id);
+        if (enterOnly) {
+          const node = make();
+          if (live && !old) node.classList.add("row-enter");
+          return node;
+        }
         if (old && old.sig === sig) {
           old.node.classList.remove("row-enter");
           return old.node;
@@ -406,7 +414,13 @@
         seen.set(id, { node, sig, at: null });
         return node;
       },
-      end(box) {
+      end(box, ids) {
+        if (enterOnly) {
+          seen.clear();
+          for (const id of ids) seen.set(id, {});
+          painted = true;
+          return;
+        }
         for (const [id, e] of [...seen]) {
           if (used.has(id)) continue;
           seen.delete(id);

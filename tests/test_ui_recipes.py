@@ -8471,3 +8471,5 @@ def test_a_row_added_or_removed_after_first_paint_fades_and_the_first_paint_neve
     assert "windowRows.keyed" in reminders and "reminderRows.row(" in reminders, "Reminders keys its rows by id"
     chats = (ROOT / "frontend" / "js" / "sheets-selects.js").read_text(encoding="utf-8")
     assert "windowRows.keyed" in chats and "loadConversationList.rows.row(" in chats, "the chat list keys its rows by id"
+    library = (ROOT / "frontend" / "js" / "library-render.js").read_text(encoding="utf-8")
+    assert "windowRows.keyed(true)" in library and "renderLibrary.rows.row(" in library, "the Library fades a new card in (ids only, no node reuse)"
