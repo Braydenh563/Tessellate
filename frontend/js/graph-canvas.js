@@ -2086,12 +2086,11 @@
   //: panels are currently showing and the screen resolution/size"). Each is
   //: counted against the edge it costs the least of the map's width or height
   //: to clear. A closed panel has no box and costs nothing.
-  //: **Not the minimap or the zoom strip** (INBOX 802, "why's the graph so
-  //: positioned to the right and not in the middle??"): a 178px corner box
-  //: reserved a 190px column down the whole left side, so a fitted map sat
-  //: 132px right of centre (margins 418 and 286 on a 1406px canvas). They are
-  //: small corner furniture, not panels; a map centred on the canvas clears
-  //: them except at its very corners, as in every other graph view.
+  //: **The minimap is one, folded or not** (the owner, 2026-11-30: it hid
+  //: nodes). INBOX 802 kept it out because a 178px box reserved a column and
+  //: put a fitted map 132px off centre; it folds to one button now and the
+  //: fit takes the box that is showing (its fade does not count, so the frame
+  //: never depends on it). The zoom strip stays corner furniture.
   const GC_FIT_OVERLAYS = [
     "#graph-card > .graph-overlay > .dock",
     "#graph-card .graph-legend-row",
@@ -2101,6 +2100,7 @@
     "#graph-trace",
     "#graph-trace-result",
     "#graph-topic",
+    "#graph-minimap",
   ];
   //: **A menu is not a panel** (the owner, 2026-10-11: "opening and closing
   //: the graph settings button dropdown and the menu button move the graph a
@@ -3652,7 +3652,10 @@
     // The ordinary ring (`.graph-core { stroke: var(--card) }`) in one pass.
     ctx.globalAlpha = 1;
 
-    if (!over) gcDrawSelection(ctx, k, s);
+    if (!over) {
+      gcDrawSelection(ctx, k, s);
+      gcDrawTraceEnds(ctx, k, s);
+    }
     for (const item of ringed) {
       const node = item.node;
       ctx.globalAlpha = litAlpha(node._lit) * item.ringFade;
@@ -5190,6 +5193,33 @@
     };
     s.canvas.addEventListener("pointerup", finish);
     s.canvas.addEventListener("pointercancel", finish);
+  }
+
+  //: **The two ends of a trace wear their own rings** (the owner, 2026-11-30:
+  //: the picked start had no mark while the end was being chosen). Outside the
+  //: accent ring a note on the path wears, so an end is still readable on its
+  //: route: the start in `--ok`, the end in `--ink`, each over a `--card` halo
+  //: so neither disappears into a dark or a light map. Drawn from the pickers
+  //: in graph.js, which hold the notes before there is a path at all.
+  function gcDrawTraceEnds(ctx, k, s = gcTab) {
+    if (s.size !== "full" || typeof traceFromNode === "undefined" || !s.byId) return;
+    const ends = [[traceFromNode, gcTokens.ok], [traceToNode, gcTokens.ink]];
+    ctx.save();
+    ctx.globalAlpha = 1;
+    ctx.setLineDash([]);
+    for (const [picked, colour] of ends) {
+      const node = picked && (s.byId.get(picked.id) || picked);
+      if (!node || !Number.isFinite(node.x) || !Number.isFinite(node.y)) continue;
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, node.r + 9 / k, 0, Math.PI * 2);
+      ctx.strokeStyle = gcTokens.card;
+      ctx.lineWidth = 6 / k;
+      ctx.stroke();
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = 3 / k;
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   function gcDrawSelection(ctx, k, s = gcTab) {
@@ -7432,6 +7462,7 @@
         hiddenCategories: Object.freeze([...graphHiddenCategories]),
         timeCutoff: gcTab.timeCutoff,
         trace: graphTrace ? Object.freeze([...graphTrace.ids]) : null,
+        traceEnds: Object.freeze([traceFromNode?.id ?? null, traceToNode?.id ?? null]),
         highlight: graphHighlightIds ? graphHighlightIds.size : 0,
         alpha: gcTab.alpha,
         ticks: gcTab.ticks,
