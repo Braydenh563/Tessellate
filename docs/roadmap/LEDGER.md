@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 96 | 21 | 2 | 4 | 19 | 119 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 0 | 2 |
-| general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 36 | 5 | 4 | 27 | 137 |
+| general | 0 | 1 | 2 | 0 | 8 | 3 |
+| all | 96 | 36 | 4 | 4 | 27 | 136 |
 
 ## graph
 
@@ -59,7 +59,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-2** `general` partly, S: Harden CI supply chain: pin the remaining actions to a commit SHA and add an actionlint/zizmor workflow. From ANALYSIS.md:4348. Evidence: persist-credentials false is on every checkout and tested (test_workflow_action_pins.py, 2026-11-30). Write-scoped third-party actions are pinned; 30 first-party and read-only `uses:` lines still name a tag, and their SHAs need a lookup in other repositories, which this session's GitHub scope does not allow; no zizmor/actionlint workflow Open 2026-12-05: pinning needs SHA lookups in other repositories, outside this session's GitHub scope; owner or a session with that access.
 - [ ] **L-general-83** `general` open, L: Flaky, perf-bound and seed-bound sweeps kept out of UI flows. From L-general-80 sweeps 2026-11-30, machine load about 2.7. Evidence: Out of the UI flows workflow until each passes twice alone: mapperf 35/39 (worst zoom frame 100-117ms at 500 nodes, limit 50; headless frames quantised to 16.7ms); 2026-11-30 trace: 262ms of JS was wbGrammarRepaint's find per node (fixed, id map); the rest is one UpdateLayoutTree of 9,941 elements (166-264ms) when wbPublishInvZoom replaces the sheet mid-gesture (a :not(.wb-culled) scope changed nothing, all nodes drawn at 500), so the zoom frame stays 150-180ms; companionsmooth (offShare smooth 0.18-0.82, flick 0.70-0.86); perchall (1-2 flakes a run: mid-move read at library/All, status-bar tuck over a card title); companioninteract (1 of 5 failed, output lost); companionmenu (1280x800@1.5 long-press, CDP touchEnd clicks the item); companionlife size drag (nameMarkBuddyCheck, avatars.js about 7863, steps the companion aside mid-drag, size 1.24 vs over 1.3); iconfloor at 390 (5 buttons under 44px in 4 patterns); libreadingfoot needs the seed-libtext seeds in CI Not attempted 2026-12-05 (lane C): each sweep must pass twice alone on a quiet machine and the fix is a perf rework of wbPublishInvZoom; stays open.
 - [ ] **L-general-15** `general` partly, L: W34 L1 remainder: 265 true, 125 owner-call, 22 hardware-only and 153 unverifiable rows by spoke, each confirmed as a LEDGER row or built. From ledger-1112 X20. Evidence: the w34-*.md spoke lists were retired into LEDGER rows (OPEN.md and w34 sources); recheck that each of the 265 true rows has its row Open 2026-12-05: reconciling 265 true rows by spoke is audit work spread over the lanes that own those rows; not started in lane C.
-- [ ] **L-general-16** `general` partly, M: Session briefs W5 and W16 to W18 have no outcome record; W32 left E9, E10 and E12. From ledger-1112 X23. Evidence: no record of W5, W16 to W18 found at the migration; W32 left E9 (hardware), E10 BK6, BK10, BK12, K36, E12 owner Open 2026-12-05: W5 and W16 to W18 have no record to reconstruct; E9 is hardware and E12 the owner's.
 
 ## Owner calls
 
