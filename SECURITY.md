@@ -90,6 +90,16 @@ Off by default. When you turn on "Allow other devices on this network"
   can see that this notebook exists on the network (the version on
   `/health`).
 
+## Known gaps
+
+What Tessellate does not protect, stated so you can plan around it:
+
+- **The database is a plain SQLite file.** Only private notes are encrypted by the app; use full-disk encryption for the rest.
+- **A snapshot or an unsealed backup is as sensitive as the database.** Seal a full backup with a password, and keep snapshots somewhere you trust.
+- **A signed-in phone that is lost** stays signed in until its timeout; Remove the device or Lock everywhere on this computer.
+- **A device with the password reads everything it is shown**, spaces included, because a space is not a security boundary.
+- **Every test runs against a fake transport**, so the model and tool paths are not audited against a real provider.
+
 ## Supported versions
 
 This is an actively developed `0.x` project. Security fixes land on `main` and
@@ -111,6 +121,22 @@ When you report, please include:
 
 You will get an acknowledgement, and we will work with you on a fix and a
 disclosure timeline. Thank you for helping keep Tessellate safe.
+
+## Known gaps
+
+What is not covered, so nobody has to find out the hard way:
+
+- The database and an unsealed backup are plain files; only private notes are
+  encrypted by the app. Use full-disk encryption (above).
+- A space is not a security boundary. Anyone who can reach the app can read
+  every space.
+- Every test of a model or provider runs against a fake transport, so how a
+  real model resists a hostile note or web page (prompt injection) is
+  unmeasured beyond the opt-in `evals` run.
+- The Docker image is checked as text and by hadolint in CI, but CI does not
+  build or scan it.
+- The self-signed LAN certificate protects against eavesdroppers, not against a
+  device that never checked the fingerprint it was shown.
 
 ## Scope notes
 
@@ -137,3 +163,26 @@ is its key, not the space it sits in. The areas most worth scrutiny are:
   that lets an outside client change notes (off by default);
 - the installers for optional packages and the update path, which download and run
   code.
+
+## Known gaps
+
+What this release does not yet do, so nobody has to find it by surprise. Each
+has an open row in `docs/roadmap/LEDGER.md`.
+
+- **No operating-system code signing.** The Windows installer carries the
+  app's own update signature (`packaging/sign_release.py`, checked by the
+  updater before it runs anything), but it is not Authenticode-signed, so
+  Windows SmartScreen warns on a first download. The Docker image is built
+  from source, not published.
+- **CI actions pinned by tag, not commit.** The workflows in
+  `.github/workflows/` name their actions by version tag, so a moved tag would
+  change what runs (L-general-2).
+- **Vendored scripts without a provenance file.** `frontend/vendor/` holds
+  third-party code served to the page; its versions and licences are listed in
+  `docs/THIRD_PARTY.md`, but there is no recorded hash per file yet
+  (L-general-4).
+- **Daily snapshots are not sealed.** The automatic snapshot in the data folder
+  is a plain copy of the database. Only a backup made from Settings can be
+  sealed with a password.
+- **The database is not encrypted by the app.** Only private notes are; the rest
+  relies on your disk's encryption (see the model above).

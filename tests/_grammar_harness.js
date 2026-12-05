@@ -29,9 +29,13 @@ function unwrapped(src) {
   return [...lines.slice(0, first), ...body, ...lines.slice(last + 1)].join("\n");
 }
 
-const SOURCES = ["documents.js", "documents-prose.js", "prefs.js", "autocorrect.js"].map((name) =>
-  unwrapped(fs.readFileSync(path.join(root, "frontend", "js", name), "utf8"))
-);
+const SOURCES = [
+  // documents.js and the pieces split out of it (L335), joined: the first source is "the documents editor".
+  ["documents.js", "documents-prose-check.js", "documents-suggest-panel.js", "documents-commands.js", "documents-templates.js", "documents-cm-load.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-instruments.js"],
+  ["documents-prose.js"],
+  ["prefs.js"],
+  ["autocorrect.js"],
+].map((names) => names.map((name) => unwrapped(fs.readFileSync(path.join(root, "frontend", "js", name), "utf8"))).join("\n"));
 
 // A top-level declaration: from its first line to the closing line at column 0.
 function declaration(name) {
@@ -55,7 +59,7 @@ function declaration(name) {
 
 const NAMES = options.names || [
   "DOC_PROSE_RULES", "AUTOCORRECT_TYPOS", "autocorrectRefused", "autocorrectState", "autocorrectFind", "DOC_AUTOCORRECT", "DOC_LONG_SENTENCE_WORDS", "DOC_PROSE_SKIP", "docProseSkipMask",
-  "docProseFindings", "docSpellable", "docWordKnown", "docSpellRoot", "docEditsOnce", "docSpellConfident",
+  "docProseFindings", "docLongSentences", "docSpellable", "docWordKnown", "docSpellRoot", "docEditsOnce", "docSpellConfident",
   "docSpellLookup", "DOC_CONFIDENT_MIN", "DOC_ALPHABET", "DOC_EDIT_SWAP", "DOC_EDIT_DROP", "DOC_EDIT_ADD",
   "DOC_EDIT_SWAP_LETTER", "docMatchCase", "docWordlistReady", "DOC_VARIANT_LABEL",
   "DOC_GRAMMAR_SKIP_KINDS", "DOC_GRAMMAR_DASH", "docGrammarMessage", "docGrammarFindings", "DOC_GRAMMAR_WIKI", "docGrammarOutside",
@@ -72,6 +76,11 @@ const LANG_OF = (() => {
   return SOURCES[0].slice(i, SOURCES[0].indexOf("\n  },", i) + 5).replace(/,\s*$/, "");
 })();
 
+const WORDS = (() => {
+  const i = SOURCES[0].indexOf("  words(sentence) {");
+  return SOURCES[0].slice(i, SOURCES[0].indexOf("\n  },", i) + 5).replace(/,\s*$/, "");
+})();
+
 const wordlist = new Set(
   fs.readFileSync(path.join(root, "frontend", "vendor", "wordlist", "en.txt"), "utf8").split("\n").map((w) => w.trim()).filter(Boolean)
 );
@@ -85,7 +94,7 @@ const factory = new Function(
   let docSpellCache = new Map();
   let docGrammarCache = { text: null, findings: [] };
   const docProseIgnored = new Set();
-  const docProse = { ${LANG_OF} };
+  const docProse = { ${LANG_OF}, ${WORDS} };
   const prefsCache = __env.prefs;
   const currentDoc = null;
   const docDictionary = () => __env.dictionary;

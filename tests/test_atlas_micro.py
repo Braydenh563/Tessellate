@@ -12,6 +12,7 @@ companion. It uses Web Animations and timers only: no frame loop.
 
 from __future__ import annotations
 
+from tests._js_scope import nmb_curve_js
 import json
 import shutil
 import subprocess
@@ -20,7 +21,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-MICRO = (ROOT / "frontend" / "js" / "atlas-micro.js").read_text(encoding="utf-8")
+MICRO = nmb_curve_js() + (ROOT / "frontend" / "js" / "atlas-micro.js").read_text(encoding="utf-8")
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 HARNESS = r"""
@@ -39,7 +40,8 @@ const buddy = { id: "nm-buddy", dataset: { pose: "stand" }, classList: { contain
 const box = {
   isConnected: true, dataset: { atlasMood: "calm", atlasLook: "feminine" }, atlasRig: { heads, arms: [{ side: "r", hand, geo: { segs: [[0, 0, 0, 0, 0, 0, 40, 30], [0, 0, 0, 0, 0, 0, 46, 38]] } }, { side: "l", hand: null, geo: { segs: [[0, 0, 0, 0, 0, 0, 20, 30], [0, 0, 0, 0, 0, 0, 14, 38]] } }] }, classList: { contains: () => false },
   closest: () => buddy,
-  querySelector: (s) => (s.includes("atl-lw-body") ? body : null),
+  //: The tilt and the hum turn the head's and the hair's HTML boxes (L-ui-modernisation-201).
+  querySelector: (s) => (s.includes("atl-lw-body") ? body : s.includes("atl-lw-head") ? heads[0] : s.includes("atl-lw-hair") ? heads[1] : null),
   querySelectorAll: (s) => (s.includes("atl-ear") ? ears : []),
 };
 let ok = true;
@@ -249,3 +251,20 @@ process.stdout.write(JSON.stringify({ casts: calls.anim.filter((a) => /atl-cast-
 """
     )
     assert out["casts"] > 0
+
+
+@needs_node
+def test_an_ear_flick_gives_the_ear_its_own_pivot_back_when_it_ends() -> None:
+    # L-ui-modernisation-171: the flick tips the ear about its root (fill-box, 50% 90%) and left that pivot on it for
+    # good, so every later mood's turn of the ear pivoted 35 to 47 px from its drawn one (a desk capture of a sleep).
+    out = _run(
+        r"""
+for (const e of ears) e.style.transformOrigin = "21px 7px";
+vm.runInContext("atlasMicroDo('ear', document.querySelector())", ctx);
+const during = ears.map((e) => [e.style.transformBox || "", e.style.transformOrigin]);
+ends.splice(0).forEach((done) => done());
+setTimeout(() => process.stdout.write(JSON.stringify({ during, after: ears.map((e) => [e.style.transformBox || "", e.style.transformOrigin]) })), 0);
+"""
+    )
+    assert ["fill-box", "50% 90%"] in out["during"], out
+    assert out["after"] == [["", "21px 7px"], ["", "21px 7px"]], out

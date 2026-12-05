@@ -7,7 +7,7 @@ my computer" and "do a really deep security and bug scan". The route guard
 itself is `api/this_computer.py`; tests/test_this_computer_only.py lists the
 routes. These are the cases a route list cannot see: a preference that
 points the computer somewhere, a page that thought it was the desktop app,
-a notebook with no password while the network port is still open.
+a notebook with no password while the network port is listening.
 """
 
 from __future__ import annotations
@@ -70,9 +70,11 @@ def test_health_says_the_desktop_only_to_this_computer(app, monkeypatch):
     assert mine["desktop"] is True and mine["this_computer"] is True
     assert theirs["desktop"] is False and theirs["this_computer"] is False
     assert theirs["os_notify"] is False
+    #: The build stamp names the exact code: this computer only (L-general-6).
+    assert "source_commit" in mine and "source_commit" not in theirs and "data_dir_writable" not in theirs
 
 
-# --- no password, network still open -----------------------------------------
+# --- no password, network listening ------------------------------------------
 
 
 def test_a_notebook_with_no_password_answers_no_other_device(app):

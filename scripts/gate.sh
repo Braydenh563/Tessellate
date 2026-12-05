@@ -80,6 +80,11 @@ step() {  # name, command...
   else failed+=("$name"); fi
 }
 LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_braces.py
+  # Repo-wide ratchets no one file's name selects for --changed: each went red
+  # only on CI on PR 225 (2026-11-12) after targeted tests and lints passed.
+  tests/test_silent_mutations.py tests/test_undo_coverage.py tests/test_add_column_sites_1031.py
+  tests/test_server_detail_wording.py tests/test_list_routes_by_shape.py tests/test_css_regex_anchor.py
+  tests/test_plural_helper.py
   tests/test_css_invalidation.py
   tests/test_frontend_ids.py tests/test_frontend_handlers.py tests/test_dock_grammar.py
   tests/test_status_bar_grammar.py
@@ -150,11 +155,9 @@ LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_brac
   # 30 seconds, most of it the complexity walk.
   tests/test_complexity.py tests/test_error_toasts.py tests/test_icon_conventions.py
   tests/test_prefs_module.py tests/test_module_line_caps.py
-  # Mirror drift (docs/CHANGELOG.md and friends) belongs here rather than in
-  # --changed: the file that goes stale is a `.md` at the repo root, and the
-  # changed-test heuristic matches on a test naming a changed *source* file, so
-  # it never selects this one. A full local run caught six edits' worth of
-  # drift on 2026-09-12 that every `--changed` gate that day had passed. One
+  # The site's links to root files (SECURITY.md, CONTRIBUTING.md, CHANGELOG.md)
+  # belong here rather than in --changed: a rename of a root `.md` names no
+  # source file, so the changed-test heuristic never selects this test. One
   # second.
   tests/test_docs_site.py)
 # **The code map regenerates itself here**, never by hand: `docs/CODEMAP.md`
@@ -333,6 +336,16 @@ changed_tests() {
     esac
   done | sort -u
 }
+# A per-test limit when pytest-timeout is there: a hung test (the full suite
+# stopped twice at 92% and 99% under -q, ledger 2026-11-12b) fails by name,
+# with every thread's stack, instead of running into the shell's timeout and
+# naming nothing. Five minutes is far past any one test's run here.
+TIMEOUT=(); "$PY" -c "import pytest_timeout" 2>/dev/null && TIMEOUT=(--timeout=300)
+# Source-text tests (L-general-9): the counts on every run, and under
+# --changed a refusal of any test added since the base that reads file text
+# without a docstring saying why behaviour cannot be asserted instead.
+"$PY" scripts/source_text_tests.py
+if [ "$CHANGED" = 1 ]; then step source-text "$PY" scripts/source_text_tests.py --new "$(changed_base 2>/dev/null)"; fi
 if [ "$CHANGED" = 1 ]; then
   mapfile -t TARGETED < <(changed_tests)
   # A selection this large is not a targeted run any more, and pretending
@@ -345,14 +358,14 @@ if [ "$CHANGED" = 1 ]; then
   if [ "${#TARGETED[@]}" = 0 ]; then skipped+=("changed-tests (none matched)");
   else
     [ "${#TARGETED[@]}" -le 40 ] && echo "changed-tests: ${TARGETED[*]}"
-    step changed-tests "$PY" -m pytest -q -p no:warnings "${TARGETED[@]}"
+    step changed-tests "$PY" -m pytest -q -p no:warnings "${TIMEOUT[@]}" "${TARGETED[@]}"
   fi
 else skipped+=("changed-tests (--changed)"); fi
 # Across every core when pytest-xdist is there (requirements.txt): the suite
 # is 25 minutes serial and under 9 on four cores, and each test already runs
 # in its own data dir, so nothing is shared between workers.
 XDIST=(); "$PY" -c "import xdist" 2>/dev/null && XDIST=(-n auto)
-if [ "$FULL" = 1 ]; then step full-suite "$PY" -m pytest -q -p no:warnings "${XDIST[@]}" tests/; else skipped+=("full-suite (--full)"); fi
+if [ "$FULL" = 1 ]; then step full-suite "$PY" -m pytest -q -p no:warnings "${TIMEOUT[@]}" "${XDIST[@]}" tests/; else skipped+=("full-suite (--full)"); fi
 if [ "$SWEEPS" = 1 ]; then
   export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-/opt/pw-browsers}"
   export BASE="${BASE:-http://127.0.0.1:8781}"
@@ -364,7 +377,18 @@ if [ "$SWEEPS" = 1 ]; then
   # dochighlight, spinnershape, featuremodels, btnrows, answersupport, listenerrounds)
   # outlived their files in the sweep cleanup and failed this mode for good;
   # `tests/test_gate_lint_set.py` keeps the list and the folder in step.
-  for s in errors fontmatrix docks contrast touch leaks keyboard diskspace vibecheck vibefail graphminimap wbgroupguides phonehead phonesidebar phonecapture phoneswipe phonenotepage phoneshare phonedocs phonereminders graphphone wbphone draftreadonly wbexportimage ctrlwheelzoom libreadingfoot libreader hoveronly wbtopbar820 docdaily doccodecopy docfallback doctabs dockeyboard doctoolbarstate mindmapcurve wbtopbar spinners tagoffer imagecardfoot asktab mapperf maptwokinds mapmidpan tourdim toursteps slashicons uitrio animcost noteobject mapdoors maplayouts maptheme canvasconventions mapviewmenu companionscroll companionbeats companionperf companionsmooth companionmenu companionlife profilelook companionpin perchall iconfloor companionreact companioninteract libtlscroll wbshapetext maplinkcue; do step "sweep-$s" node "scratchpad/ui-sweeps/$s.js"; done
+  # Each run as stable.txt shards it (errors by widths, fontmatrix by SHARD), so
+  # no run is past the 300s a sweep gets in CI; an empty env is one plain run.
+  run_sweep() {
+    local s="$1" env rc=0
+    while read -r env; do
+      echo "== $s${env:+ $env}"
+      # shellcheck disable=SC2086  # env is VAR=value words by design
+      env $env node "scratchpad/ui-sweeps/$s.js" < /dev/null || rc=1
+    done < <(bash scripts/ci_sweeps.sh --runs "$s")
+    return "$rc"
+  }
+  for s in errors fontmatrix deepflows docks contrast touch leaks keyboard diskspace vibecheck vibefail graphminimap wbgroupguides phonehead phonesidebar phonecapture phoneswipe phonenotepage phoneshare phonedocs phonereminders graphphone wbphone draftreadonly wbexportimage ctrlwheelzoom libreadingfoot libreader hoveronly wbtopbar820 docdaily doccodecopy docfallback doctabs dockeyboard doctoolbarstate mindmapcurve wbtopbar spinners tagoffer imagecardfoot asktab mapperf maptwokinds mapmidpan tourdim toursteps slashicons uitrio animcost noteobject mapdoors maplayouts maptheme canvasconventions mapviewmenu companionscroll companionbeats companionperf companionsmooth companionmenu companionlife deskcpu profilelook companionpin perchall iconfloor companionreact companioninteract libtlscroll wbshapetext maplinkcue calheadalign companionactease companionblend companioncollapse companionemotes companionentry companionfade companionlegs companionsay companiontabs noteeditrerender wbpresentcursor; do step "sweep-$s" run_sweep "$s"; done
 else
   skipped+=("sweeps (--sweeps, needs BASE)")
 fi
@@ -373,4 +397,5 @@ echo "passed:  ${passed[*]:-none}"
 echo "failed:  ${failed[*]:-none}"
 echo "skipped: ${skipped[*]:-none}"
 echo "logs:    $LOG/<step>.log"
+echo "info:    $("$PY" scripts/source_text_tests.py 2>/dev/null || echo "source-text count unavailable")"
 [ "${#failed[@]}" = 0 ]

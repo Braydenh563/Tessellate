@@ -41,6 +41,8 @@ function prefsStore() {
 }
 
 const prefs = {
+  //: Counts writes, so a reader may keep a value until it moves (docGutterPref).
+  writes: 0,
   //: The stored string, the schema's default, or `fallback`, in that order.
   get(key, fallback = "") {
     let raw = null;
@@ -97,6 +99,7 @@ const prefs = {
     try {
       const store = prefsStore();
       if (!store) return false;
+      prefs.writes += 1;
       store.setItem(key, String(value));
       return true;
     } catch {
@@ -113,6 +116,7 @@ const prefs = {
     return prefs.set(key, text);
   },
   remove(key) {
+    prefs.writes += 1;
     try {
       prefsStore()?.removeItem(key);
     } catch {
@@ -201,4 +205,12 @@ function shortcutTitle(base, action) {
 //: A count in words goes through this, never `${n} notes` (tests/test_plural_helper.py).
 function nounCount(n, one, many = `${one}s`) {
   return `${n} ${n === 1 ? one : many}`;
+}
+
+//: `fn` once `count` animation frames have passed: the first has painted what was just changed. The one frame loop for
+//: "after it has drawn" (tests/test_frontend_wake_sources.py counts them). **Here, with the first file both pages load**
+//: (ledger L744): the desk companion's page loads avatars.js and atlas.js, which call it after every mood change, but
+//: not dashboard.js, where it was declared ("afterFrames is not defined" on the desk, found measuring its CPU).
+function afterFrames(fn, count = 2) {
+  requestAnimationFrame(() => (count > 1 ? afterFrames(fn, count - 1) : fn()));
 }

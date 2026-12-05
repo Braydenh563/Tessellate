@@ -15,14 +15,14 @@ const rect = (page, sel, i = 0) => page.evaluate(([sel, i]) => {
   const r = [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length)[i]?.getBoundingClientRect();
   return r && { x: r.left + r.width / 2, y: r.top + r.height / 2, left: r.left, top: r.top, right: r.right, bottom: r.bottom, w: r.width, h: r.height };
 }, [sel, i]);
-const held = (page) => page.evaluate(() => objTray.length);
+const held = (page) => page.evaluate(() => OBJ_RENDERERS.tray.sweep.held);
 
 async function prepare(page, kind) {
   const k = KINDS[kind];
   await page.evaluate(k.tab); await page.waitForTimeout(1500);
   await page.evaluate((sel) => { [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length)?.scrollIntoView({ block: 'center' }); }, k.sel);
   await page.waitForTimeout(800);
-  await page.evaluate(() => { objTray = []; sessionStorage.removeItem('obj-tray'); objTrayPaint(); closeHelpPopovers(); getSelection().removeAllRanges(); });
+  await page.evaluate(() => { sessionStorage.removeItem('obj-tray'); OBJ_RENDERERS.tray.sweep.clear(); closeHelpPopovers(); getSelection().removeAllRanges(); });
   await page.waitForTimeout(300);
   return k;
 }

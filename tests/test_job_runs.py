@@ -23,6 +23,13 @@ from tessellate.core.database import EmbeddingRecord, JobRun
 from tests._app_js import frontend_text
 from tests._pool_wait import pool_idle
 from tests._repo_files import repo_files
+from tests._clock import SUITE_NOW, pin_clock
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -608,10 +615,10 @@ def test_an_interrupted_run_keeps_when_it_started_and_claims_no_finish_time(clie
     stamped finished at the moment the next start settled it, so the line read
     the start-up time as the run's time. The run's own start is the only time
     anyone knows; there is no finish."""
-    from datetime import datetime, timedelta
+    from datetime import timedelta
 
     jobruns.begin("reindex")
-    long_ago = datetime.utcnow() - timedelta(days=2)
+    long_ago = SUITE_NOW.replace(tzinfo=None) - timedelta(days=2)
     with deps.get_db().session() as session:
         session.get(JobRun, "reindex").started_at = long_ago
         session.commit()
@@ -620,3 +627,12 @@ def test_an_interrupted_run_keeps_when_it_started_and_claims_no_finish_time(clie
     assert row["status"] == "failed"
     assert row["finished_at"] is None
     assert row["started_at"].startswith(long_ago.strftime("%Y-%m-%dT%H"))
+
+
+def test_a_pressed_jobs_line_is_asked_again_until_it_changes():
+    """A job queued behind the pool's start-up work finished after both fixed looks (2026-11-29,
+    joblines.js: a rebuild waited 9 s, ran in 9 ms, and the line kept "not run yet")."""
+    text = frontend_text("settings.js")
+    assert "const JOB_LINE_WATCH_MS = 30000;" in text
+    assert "line.textContent === before && Date.now() < until) setTimeout(look, 1500);" in text
+    assert "setTimeout(refreshJobRuns, 3000);" not in text

@@ -114,7 +114,8 @@ def test_a_settled_layout_is_held_when_nothing_it_depends_on_changed() -> None:
     inputs are signed; the same signature as the last layout to settle, with
     every note starting where it left off, starts at rest."""
     canvas = _source("graph-canvas.js")
-    start = _body(canvas, "gcStartWorker")
+    # gcStartWorker with the pieces L14 split out of it (the end handler holds the settle).
+    start = "\n".join(_body(canvas, n) for n in ("gcStartWorker", "gcOnWorkerTick", "gcFitOnTick", "gcOnWorkerEnd", "gcWorkerInit"))
     assert "viewSeed?.holdIfSettled && s.settledSig === sig" in start
     assert "s.settledSig = null;" in start
     # Only a layout that really came to rest may be held.
@@ -138,8 +139,11 @@ def test_a_folded_topic_is_taken_back_not_rebuilt() -> None:
     render = _body(wb, "renderWbObjects")
     assert ".append((d) => wbMapNodeTakeBack(d) || document.createElement(\"div\"))" in render
     assert "wbMapNodePool.set(d.id, this)" in render
-    assert "if (this._wbTakenBack) {" in render
-    assert "this._wbPaintKey = undefined;" in render
+    #: The taken-back branch is in the build (`wbBuildObject`), called from the enter (L-whiteboard-78).
+    build = _body(wb, "wbBuildObject")
+    assert "if (this._wbTakenBack) {" in build
+    assert "this._wbPaintKey = undefined;" in build
+    assert "wbBuildObject.call(this, d, gripDrag)" in render
     # The pool is trimmed after the enter, never before it: trimming first
     # dropped every element the expand was about to take back.
     assert render.index("wbMapNodePool.delete(id)") > render.index("wbMapNodePool.set(d.id, this)")

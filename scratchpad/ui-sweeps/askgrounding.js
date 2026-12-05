@@ -20,9 +20,8 @@
 //
 //   BASE=http://127.0.0.1:8803 FAKE=http://127.0.0.1:8809/v1 \
 //     PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node askgrounding.js
-const { boot } = require('./lib.js');
+const { boot, fakeAnswerer } = require('./lib.js');
 
-const FAKE = process.env.FAKE || 'http://127.0.0.1:8809/v1';
 
 // Distinctive on purpose: grounding scores by shared meaningful words, so
 // notes that share vocabulary would make a wrong attribution look right.
@@ -33,6 +32,7 @@ const NOTES = [
 ];
 
 (async () => {
+  const FAKE = await fakeAnswerer();
   const { page, browser } = await boot({});
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e).slice(0, 140)));
@@ -59,7 +59,7 @@ const NOTES = [
     window.__ground = [];
     // Who rebuilds the answer element after the markers are in it. A
     // MutationObserver says *when* they vanished, never *who*, and the whole
-    // question here is which later pass throws them away.
+    // question here is which step after that throws them away.
     window.__rebuilds = [];
     const rm = window.renderMarkdown;
     window.renderMarkdown = function (el, text) {

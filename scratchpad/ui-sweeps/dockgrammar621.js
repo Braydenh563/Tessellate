@@ -12,7 +12,46 @@
 //
 // Prints one line per dock and a FAIL list against the grammar; exit 1 on a fail.
 const { boot } = require('./lib.js');
-const STOPS = require('./dockstops621.js');
+//: The stops, once dockstops621.js (78a0fd9c2), inline here: the file was lost and this is its only reader.
+// INBOX 621: every dock in the app and how to reach it, for
+// dockgrammar621.js. Each stop is [name, go(page), selector].
+const tab = (t, sub) => async (page) => {
+  // On a phone the tab strip is the bottom dock; a click by evaluate reaches
+  // the button wherever the shell has put it.
+  await page.evaluate((t) => document.querySelector(`[data-tab="${t}"]`)?.click(), t);
+  await page.waitForTimeout(700);
+  if (sub) {
+    await page.evaluate((s) => document.querySelector(s)?.click(), sub);
+    await page.waitForTimeout(1200);
+  }
+};
+const settings = (pane) => async (page) => {
+  await page.evaluate(() => document.getElementById('settings-btn')?.click());
+  await page.waitForTimeout(900);
+  await page.evaluate((p) => {
+    const b = document.querySelector(`#settings-modal [data-settings-tab="${p}"], #settings-modal [data-pane="${p}"]`);
+    b?.click();
+  }, pane);
+  await page.waitForTimeout(600);
+};
+const STOPS = [
+  ['dashboard', tab('dashboard'), '[data-dock-name="dashboard"]'],
+  ['notes', tab('notes', '[data-section="browse"]'), '[data-dock-name="notes"]'],
+  ['questions', tab('notes', '[data-section="questions"]'), '[data-dock-name="questions"]'],
+  ['writing-room', tab('notes', '[data-section="writing-room"]'), '[data-dock-name="writing-room"]'],
+  ['chat', tab('chat'), '[data-dock-name="chat"]'],
+  ['graph', tab('graph'), '[data-dock-name="graph"]'],
+  ['library', tab('library', '[data-target="library-view-documents"]'), '[data-dock-name="library"]'],
+  ['library-docs', tab('library', '[data-target="library-view-docs"]'), '[data-dock-name="library-docs"]'],
+  ['library-boards', tab('library', '[data-target="library-view-whiteboard"]'), '[data-dock-name="library-boards"]'],
+  ['library-media', tab('library', '[data-target="library-view-media"]'), '[data-dock-name="library-media"]'],
+  ['library-skills', tab('library', '[data-target="library-view-skills"]'), '[data-dock-name="library-skills"]'],
+  ['library-links', tab('library', '[data-target="library-view-links"]'), '[data-dock-name="library-links"]'],
+  ['library-contents', tab('library', '[data-target="library-view-contents"]'), '[data-dock-name="library-contents"]'],
+  ['timeline', tab('timeline'), '[data-dock-name="timeline"]'],
+  ['reminders', tab('reminders'), '[data-dock-name="reminders"]'],
+];
+STOPS.settings = settings;
 const W = +(process.env.W || 1440);
 (async () => {
   const opts = { viewport: { width: W, height: W < 600 ? 844 : 900 } };
@@ -67,11 +106,14 @@ const W = +(process.env.W || 1440);
       });
       const filledOf = (c) => {
         if (c.tagName !== 'BUTTON' && c.tagName !== 'SUMMARY') return false;
+        //: A split button's caret is the same one action as its main half (docs/DESIGN.md, split button).
+        if (c.matches('.split-button-caret')) return false;
         if (c.matches('.ghost, .icon-only, .linklike, .library-chip, .select-opener')) return c.matches('.dock-menu-primary');
         return c.tagName === 'BUTTON' || c.matches('.dock-menu-primary');
       };
       const filled = ctrls.filter(filledOf);
-      const lastCtrl = ctrls[ctrls.length - 1];
+      //: A split button's arrow (its `.split-button-slot`) ends the same one action, so the last control is its main half.
+      const lastCtrl = ctrls.filter((c) => !c.closest('.split-button-slot')).at(-1);
       // On a phone the filled action floats out as the FAB (FAB_IDS); then the
       // rule is simply that none is left mid-row.
       const filledLast = filled.length === 0 || filled[filled.length - 1] === lastCtrl;
@@ -117,7 +159,8 @@ const W = +(process.env.W || 1440);
     if (r.search && !r.search.icon) f('the search field has no leading icon');
     if (!r.filledLast) f(`the filled action is not last: ${r.filled}`);
     if (r.filled.length > 1) f(`${r.filled.length} filled actions`);
-    if (W >= 820 && r.iconSizes.some((s) => s !== '32x32')) f(`icon buttons ${r.iconSizes} (32x32 wanted)`);
+    //: The dock recipe's icon run is `--control-h`, 28px (docs/DESIGN.md, a tab's control bar); it was 32.
+    if (W >= 820 && r.iconSizes.some((s) => s !== '28x28')) f(`icon buttons ${r.iconSizes} (28x28 wanted)`);
     if (!r.iconsGhost) f('an icon button has a fill or an edge at rest');
     if (r.iconsOutside.length) f(`icon buttons outside the trailing group: ${r.iconsOutside}`);
     if (r.hscroll) f('the dock scrolls sideways');

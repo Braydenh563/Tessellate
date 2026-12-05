@@ -30,10 +30,15 @@ function foldNoteToolbarForFirstPaint() {
   //: label with nothing behind it; a press focuses the box, which mounts
   //: the editor and the tools with it.
   bar.addEventListener("click", (event) => {
-    if (!bar.querySelector(".doc-toolbar-tools") && !event.target.closest("button")) startNewNote();
+    //: The path, not `closest`: a button's icon is replaced as it is pressed (`setLabel`), and the
+    //: detached icon no longer has a button above it, so the press fell through to unfold what it had folded.
+    if (event.composedPath().some((node) => node.matches?.("button, select, .seg"))) return;
+    if (!bar.querySelector(".doc-toolbar-tools")) startNewNote();
+    else if (bar.classList.contains("is-collapsed")) setDocToolbarCollapsed(false);
   });
 }
-foldNoteToolbarForFirstPaint();
+//: The strip is in the Notes surface's template, built on first use, so it is not in the page when this file loads.
+onSurface("notes", foldNoteToolbarForFirstPaint);
 
 //: Read by navigation.js's `hasUnsavedWork` (WORLD_CLASS_PLAN 22.1 item 4).
 //: `editingId` alone says a form is *open*, not that anything in it has
@@ -835,9 +840,12 @@ function safeHref(url) {
 //: applies afterwards; the point of the check here is to leave anything else
 //: (an HTML tag, `<3`, a generic like `Array<T>`) exactly as it was.
 function expandAngleAutolinks(text) {
+  //: Not after `](`: `[text](<url>)` is CommonMark's angle destination, the
+  //: form the slash menu's Web link writes on a line of its own so the lone
+  //: link card rule (CHAT_PLAN decision 12) leaves it an inline link.
   return String(text || "").replace(
-    /<(https?:\/\/[^\s<>]{1,500})>/g,
-    (whole, url) => `[${url}](${url})`,
+    /(\]\()?<(https?:\/\/[^\s<>]{1,500})>/g,
+    (whole, dest, url) => (dest ? whole : `[${url}](${url})`),
   );
 }
 
@@ -960,21 +968,20 @@ function appendInlineRun(element, text, terms, compact, options) {
   const pattern = new RegExp((underscoreSyntax ? INLINE_MD_LEGACY : INLINE_MD).source, "g");
   let cursor = 0;
   let match;
+  // Same reasoning as the clear-first skip above: appendInline appended
+  // plain prose as a bare text node, never wrapped in a <span> (it never
+  // had search terms to mark). Keeping that distinction means neither
+  // mode's DOM shape moves for its own callers.
+  const appendProse = (prose) => {
+    if (underscoreSyntax) return appendPlainText(element, prose);
+    const span = document.createElement("span");
+    highlightIconsInto(span, prose, terms);
+    element.appendChild(span);
+  };
   while ((match = pattern.exec(text)) !== null) {
-    if (match.index > cursor) {
-      const chunk = text.slice(cursor, match.index);
-      // Same reasoning as the clear-first skip above: appendInline appended
-      // plain prose as a bare text node, never wrapped in a <span> (it never
-      // had search terms to mark). Keeping that distinction means neither
-      // mode's DOM shape moves for its own callers.
-      if (underscoreSyntax) {
-        appendPlainText(element, chunk);
-      } else {
-        const before = document.createElement("span");
-        highlightIconsInto(before, chunk, terms);
-        element.appendChild(before);
-      }
-    }
+    if (match.index > cursor) appendProse(text.slice(cursor, match.index));
+    // Every branch below consumes the whole match, so the cursor moves now.
+    cursor = pattern.lastIndex;
     let code, bold, strike, markColour, mark, inkColour, ink, italic, imageAlt, imageUrl, linkText, linkUrl, bareUrl, runSpec, runText;
     if (underscoreSyntax) {
       let boldStar, boldUnderscore, italicStar, italicUnderscore;
@@ -987,6 +994,8 @@ function appendInlineRun(element, text, terms, compact, options) {
     } else {
       [, code, bold, strike, markColour, mark, inkColour, ink, italic, imageAlt, imageUrl, linkText, linkUrl, runSpec, runText] = match;
     }
+    //: `[text](<url>)`, the angle destination expandAngleAutolinks leaves alone.
+    if (linkUrl && /^<[^<>]+>$/.test(linkUrl)) linkUrl = linkUrl.slice(1, -1);
     // Images and links are their own element kinds, not a wrap-in-a-tag like
     // the four above: built and appended directly rather than falling
     // through to the generic `tag`/`node` shape below, since neither one
@@ -998,6 +1007,11 @@ function appendInlineRun(element, text, terms, compact, options) {
         element.appendChild(document.createTextNode(imageAlt || "Image"));
       } else if (isRemoteImage(imageUrl)) {
         appendPictureBox(element, remoteImageNote(imageUrl));
+      } else if (isRenderableUrl(imageUrl) && window.imageLayout?.isVideo(imageUrl)) {
+        appendPictureBox(element, window.imageLayout.video(imageUrl, imageAlt));
+      } else if (isRenderableUrl(imageUrl) && !window.imageLayout && /\.(?:mp4|webm)(?:[?#]|$)/i.test(imageUrl)) {
+        //: Drawn before the library bundle (image-layout.js) has loaded: a bare player, never a broken <img> (L-documents-75).
+        element.appendChild(Object.assign(document.createElement("video"), { controls: true, preload: "metadata", src: mediaSrc(imageUrl) }));
       } else if (isRenderableUrl(imageUrl)) {
         const img = document.createElement("img");
         img.src = mediaSrc(imageUrl);
@@ -1007,7 +1021,6 @@ function appendInlineRun(element, text, terms, compact, options) {
         if (!dismissible) {
           element.appendChild(img);
           window.imageLayout?.(img);
-          cursor = pattern.lastIndex;
           continue;
         }
         const wrapper = document.createElement("span");
@@ -1057,7 +1070,6 @@ function appendInlineRun(element, text, terms, compact, options) {
       } else {
         element.appendChild(document.createTextNode(match[0]));
       }
-      cursor = pattern.lastIndex;
       continue;
     }
     if (linkUrl !== undefined) {
@@ -1109,7 +1121,6 @@ function appendInlineRun(element, text, terms, compact, options) {
       } else {
         element.appendChild(document.createTextNode(match[0]));
       }
-      cursor = pattern.lastIndex;
       continue;
     }
     if (bareUrl !== undefined) {
@@ -1128,7 +1139,6 @@ function appendInlineRun(element, text, terms, compact, options) {
         highlightInto(span, bareUrl, terms);
         element.appendChild(span);
       }
-      cursor = pattern.lastIndex;
       continue;
     }
     //: A run (`{{size=24 ink=red|words}}`, documents.js `mdRunNode`): its words
@@ -1139,7 +1149,6 @@ function appendInlineRun(element, text, terms, compact, options) {
       const [node, host] = typeof mdRunNode === "function" ? mdRunNode(runSpec) : Array(2).fill(document.createElement("span"));
       appendInlineRun(host, runText, terms, compact, options);
       element.appendChild(node);
-      cursor = pattern.lastIndex;
       continue;
     }
     const tag = code
@@ -1180,18 +1189,8 @@ function appendInlineRun(element, text, terms, compact, options) {
     if (code) node.textContent = code;
     else highlightInto(node, bold || strike || mark || ink || italic, terms);
     element.appendChild(node);
-    cursor = pattern.lastIndex;
   }
-  if (cursor < text.length) {
-    const rest = text.slice(cursor);
-    if (underscoreSyntax) {
-      appendPlainText(element, rest);
-    } else {
-      const restSpan = document.createElement("span");
-      highlightIconsInto(restSpan, rest, terms);
-      element.appendChild(restSpan);
-    }
-  }
+  if (cursor < text.length) appendProse(text.slice(cursor));
 }
 
 // Inline formatting: **bold**/__bold__, *italic*/_italic_, `code`, ~~strike~~,
@@ -1853,8 +1852,9 @@ function windowRows(root, o) {
     for (const name of ROW_WINDOW_CARRY) if (from.classList.contains(name)) to.classList.add(name);
     return to;
   };
+  //: `o.shell` names the shell's tag: a `<tbody>` takes `tr` (L491, the Timeline table).
   const shellFor = (items, i, from) => {
-    const li = document.createElement("li");
+    const li = document.createElement(o.shell || "li");
     li.className = "row-shell";
     li.setAttribute("aria-hidden", "true");
     //: Hidden inline, not by a rule: the boot stylesheets are at their cap.
@@ -2188,6 +2188,17 @@ function setNotesViewMode(mode) {
 const expandedRows = new Set();
 
 onSurface("notes", () => {
+  //: **The open note on card view is the last card clicked or focused**
+  //: (L709, the owner 2026-11-12): it stays open until another card is
+  //: clicked or Notes is left (`switchTab`), and search ranks its linked
+  //: notes higher (`refreshNoteSearchWhy`).
+  const list = $("entry-list");
+  const remember = (event) => {
+    const li = event.target.closest?.("li[data-id]");
+    if (li && list?.contains(li)) list.dataset.lastCard = li.dataset.id;
+  };
+  list?.addEventListener("pointerdown", remember);
+  list?.addEventListener("focusin", remember);
   $("notes-expand-all")?.addEventListener("click", toggleExpandAllRows);
   $("notes-view-rows")?.addEventListener("click", () => setNotesViewMode("rows"));
   $("notes-view-cards")?.addEventListener("click", () => setNotesViewMode("cards"));
@@ -2200,7 +2211,7 @@ onSurface("notes", () => {
 setTimeout(() => navigator.connection?.saveData || ensureModule("captureCard"), 4000);
 //: **One bar, two places** (INBOX 1592): the Notes tab's bar is in index.html and is wired below; the
 //: dashboard's Quick capture card wires a copy of its row (made in the lazy dashboard.js, off the boot budget). Either way the bar opens the one
-//: composer (capture-card.js) and saves the one way. A card left open by a redraw is handed to the new bar.
+//: composer (capture-card.js) and saves the one way. A card kept open by a redraw is handed to the new bar.
 function captureBar(bar) {
   for (const type of ["focusin", "click", "input", "keydown"]) {
     bar.querySelector(".capture-bar-row").addEventListener(type, (event) => {
@@ -2365,6 +2376,11 @@ function renderEntries(appendOnly = false) {
     });
     return renderEntries.waiting;
   }
+  //: A row's open menu would be drawn away under the pointer (its ⋯ is in the row), so the draw
+  //: waits for it to close: a save landing a moment after Make private took the menu that was
+  //: being read (deepflows private and link, 2 of 14 runs at 1440).
+  const heldMenu = document.querySelector('#entry-list > li [aria-haspopup="menu"][aria-expanded="true"]');
+  if (heldMenu) return renderEntries.afterMenu(heldMenu, appendOnly);
   const list = $("entry-list");
   rememberNoteFilter(noteSearch);
   // Drafts stay out of All/category views entirely, user-reported: they
@@ -2384,6 +2400,16 @@ function renderEntries(appendOnly = false) {
   if (!noteSearch && noteSearchWhy.size) noteSearchWhy.clear();
   const empty = $("empty-message");
   const noMatch = $("no-match-message");
+  //: A redraw rebuilds the open edit form, and the caret in it went with the old one: filing's refresh
+  //: just after a capture left the form with nothing focused and its editor never mounted (notes.spec.js:61
+  //: on CI, noteeditrerender.js). The new form's body takes the caret back. Only the body: the tag
+  //: field and the buttons are put back by `restoreNoteControl`, and a late re-focus of the tag field
+  //: reopened its list (notes.spec.js:132).
+  const held = document.activeElement;
+  if (!grown && editingId !== null && held?.closest?.(`#entry-list > li[data-id="${editingId}"]`)
+      && (held.matches(".note-edit-box") || held.closest(".note-surface"))) {
+    focusBodyAfterRender = editingId;
+  }
   const keep = grown ? null : resetNoteList(list);
   // Re-applied on every render, not just on a click: `replaceChildren`
   // above leaves the class alone, but a later render that rebuilt the <ul>
@@ -2628,6 +2654,17 @@ async function loadCategories() {
   //: Only when a colour moved: this runs after every category change, and the
   //: map and the dashboard redraw when told.
   if (rows.some((c) => (c.colour || null) !== (was.get(c.name)?.colour || null))) categoryColoursChanged();
+}
+
+//: The Drafts filter, opened from outside the sidebar (the dashboard menu's "Drafts" row): a draft
+//: saved to clear the box is one press from where it waits (INBOX 1748, row 22).
+function openDrafts() {
+  draftsOnly = true;
+  favouritesOnly = false;
+  activeCategory = null;
+  showNotesSection("browse");
+  renderSidebar();
+  renderEntries();
 }
 
 function renderSidebar() {
@@ -2992,7 +3029,7 @@ function clearSkeletons(container) {
   //: rows' layout inside the press: 96ms style and 55 layout at 4x on opening Logs, 677 elements (INBOX 1111).
   if (held.length && container.id) setTimeout(skeletonRemember, 80, container);
   //: **What replaces them settles in** (the motion pass, 2026-10-05): the
-  //: first rows fade up a step, staggered (`.ui-settle`, 08-consistency.css),
+  //: first rows fade up a step, staggered (`.ui-settle`, 07-whiteboard-misc.css),
   //: instead of popping in where the skeletons were. Only on this first
   //: swap: the class is gone before any later redraw.
   if (held.length) {
@@ -3031,6 +3068,26 @@ function paintEntriesProgress(list = true) {
 //: The repaint a background change asks for (a page arriving, the spaces or
 //: the map index answering): drawn now if the tab is up, once on reveal if not.
 //: The debt is `data-stale` on the list itself, so it is no module state.
+//: One draw owed after a row's menu closes (or its row goes), whichever draws were asked meanwhile.
+//: A menu closes on a press or a key, so those are when it is looked at again (no observer: the
+//: wake-source ratchet, tests/test_frontend_wake_sources.py).
+renderEntries.afterMenu = function (opener, appendOnly) {
+  const owed = renderEntries.afterMenu.owed;
+  if (owed) { owed.appendOnly &&= appendOnly; return owed.done; }
+  const state = { appendOnly };
+  state.done = new Promise((resolve) => {
+    const look = () => setTimeout(() => {
+      if (opener.isConnected && opener.getAttribute("aria-expanded") === "true") return;
+      for (const kind of ["pointerup", "keyup", "click"]) document.removeEventListener(kind, look, true);
+      renderEntries.afterMenu.owed = null;
+      resolve(renderEntries(state.appendOnly));
+    }, 0);
+    for (const kind of ["pointerup", "keyup", "click"]) document.addEventListener(kind, look, true);
+  });
+  renderEntries.afterMenu.owed = state;
+  return state.done;
+};
+
 function renderEntriesWhenShown(appendOnly = false) {
   if ($("tab-notes").classList.contains("hidden")) {
     const list = document.getElementById("entry-list");
@@ -3621,21 +3678,11 @@ async function renderNotesRail() {
     return;
   }
   rail.hidden = false;
-  //: **The reading column comes first.** The rail's width is set against the
-  //: default sidebar; a sidebar dragged to its widest (24% of the window,
-  //: `applySidebarWidth`) left the list 573px at 1280 with the rail beside
-  //: it (`notesrail.js` with SIDEBAR=wide). So the rail measures the list
-  //: once it is in, in the same task and so before anything is painted, and
-  //: gives way to the note's Connections sheet when the list would be
-  //: narrower than NOTES_RAIL_MIN_READING, exactly as it does below 1280.
-  const list = $("entry-list");
-  if (list && list.getBoundingClientRect().width < NOTES_RAIL_MIN_READING) {
-    rail.hidden = true;
-    rail.dataset.cramped = "1";
-    mark(null);
-    return;
-  }
+  //: The reading column comes first: a list under NOTES_RAIL_MIN_READING (a sidebar dragged wide) takes the rail's
+  //: place for the Connections sheet (the observer in `onSurface("notes")` decides, after layout).
   delete rail.dataset.cramped;
+  //: Observing delivers the list's size at once (and again whenever the rail's width or a sidebar drag moves it).
+  renderNotesRail.ro?.observe($("entry-list"));
   const subject = $("notes-rail-subject");
   subject.textContent = entry.is_private ? "Private note" : entry.title || notePreviewText(entry.content);
   subject.title = subject.textContent;
@@ -3725,18 +3772,23 @@ onSurface("notes", () => {
       next?.focus();
     });
     notesRailWide.addEventListener("change", renderNotesRail);
-    //: A sidebar dragged wider or narrower, or collapsed, changes the room the
-    //: list has, which is what decides whether the rail fits. Observed on the
-    //: sidebar itself rather than on the window, because the window does not
-    //: change when the sidebar is dragged.
+    //: A sidebar dragged or collapsed changes the list's room, which decides whether the rail fits; the window
+    //: does not change then, so the sidebar is observed (and the list, for the rail's own width check).
     if (typeof ResizeObserver === "function" && $("sidebar")) {
       let last = 0;
-      new ResizeObserver((entries) => {
-        const w = Math.round(entries[0].contentRect.width);
-        if (w === last) return;
-        last = w;
-        scheduleNotesRail();
-      }).observe($("sidebar"));
+      renderNotesRail.ro = new ResizeObserver((entries) => {
+        for (const { target, contentRect } of entries) {
+          //: L705: read after layout.
+          if (target.id === "entry-list") {
+            if (target.getBoundingClientRect().width >= NOTES_RAIL_MIN_READING) continue;
+            const rail = $("notes-rail");
+            rail.hidden = true;
+            rail.dataset.cramped = "1";
+            window.notesRailMark?.();
+          } else if (last !== (last = Math.round(contentRect.width))) scheduleNotesRail();
+        }
+      });
+      renderNotesRail.ro.observe($("sidebar"));
     }
     syncNotesRailToggle();
 });
@@ -3754,7 +3806,7 @@ function offerWikiRename(entryId, saved) {
       toast(`Updated ${nounCount(done.rewritten, "note")}.`);
       await loadEntries().catch(() => {});
     } catch (error) {
-      toast(error.message || "Couldn't update those links.", true);
+      toast(error.message || voiceLine("failed", "update those links"), true);
     }
   });
 }

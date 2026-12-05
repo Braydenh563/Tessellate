@@ -56,7 +56,12 @@ LIBRARY_KEYS = {
     "Mermaid": "mermaid",
     "MathLive": "mathlive",
     "docx": "docx",
+    "perfect-freehand": "perfectfreehand",
     "draw.io stencils": "stencils",
+    #: Python packages the composer imports (L-chat-64), counted by the calls made.
+    "holidays": "holidays",
+    "inflect": "inflect",
+    "rapidfuzz": "rapidfuzz",
     #: A download extra (Settings, Packages), not vendored JS: the engine, its
     #: model and the parts compiled into its WASM are one capability, counted once.
     "Bergamot translator": "translate",
@@ -775,10 +780,10 @@ def phosphor_report() -> Report:
 
 #: Public surfaces a spelling word list could serve: (label, files, pattern).
 WORDLIST_CAPABILITIES = (
-    ("spell check in the documents editor", ("frontend/js/documents.js",), r"wordlist/en\.txt"),
+    ("spell check in the documents editor", ("frontend/js/documents.js", "frontend/js/documents-instruments.js"), r"wordlist/en\.txt"),
     (
         "ranked suggestions in the documents editor",
-        ("frontend/js/documents.js",),
+        ("frontend/js/documents.js", "frontend/js/documents-instruments.js", "frontend/js/documents-suggest-panel.js"),
         r"docSpellGuesses",
     ),
     (
@@ -805,12 +810,12 @@ WORDLIST_CAPABILITIES = (
     (
         "question noise real-word check (question_noise.py)",
         ("src/tessellate/ai/question_noise.py",),
-        r"wordlist|en\.txt",
+        r"is_english",
     ),
     (
         "search typo tolerance",
-        ("src/tessellate/api/routes_search.py", "src/tessellate/core/search.py"),
-        r"wordlist|en\.txt",
+        ("src/tessellate/api/routes_search.py", "src/tessellate/core/search.py", "src/tessellate/search/search_manager.py"),
+        r"wordlist|en\.txt|is_english",
     ),
 )
 
@@ -877,6 +882,31 @@ def pystdlib_report() -> Report:
     )
 
 
+PYPKG_CAPABILITIES = {
+    "holidays": (
+        ("named holidays by country and year", ("src/tessellate/ai/recognise_windows.py",), r"country_holidays\(.*get_named"),
+        ("state and province holidays", ("src/tessellate/ai/recognise_windows.py",), r"subdiv="),
+        ("financial market calendars", ("src/tessellate/ai/recognise_windows.py",), r"financial_holidays\("),
+    ),
+    "inflect": (
+        ("plural nouns", ("src/tessellate/ai/realise.py",), r"\.plural_noun\("),
+        ("a or an by sound", ("src/tessellate/ai/realise.py",), r"_engine\(\)\.a\("),
+        ("ordinals", ("src/tessellate/ai/realise.py",), r"\.ordinal\("),
+        ("numbers to words", ("src/tessellate/ai/realise.py",), r"\.number_to_words\("),
+        ("singular nouns", ("src/tessellate/ai/realise.py",), r"\.singular_noun\("),
+    ),
+    "rapidfuzz": (
+        ("close names by weighted ratio", ("src/tessellate/ai/object_acts.py",), r"process\.extract\(.*fuzz\.WRatio"),
+        ("edit distance metrics", ("src/tessellate/ai/object_acts.py",), r"rapidfuzz\.distance"),
+        ("token set ratio", ("src/tessellate/ai/object_acts.py",), r"token_set_ratio"),
+    ),
+}
+
+
+def pypkg_reports() -> list[Report]:
+    return [_capability_report(key, key, caps, ["a pip dependency, not vendored"]) for key, caps in PYPKG_CAPABILITIES.items()]
+
+
 def atkinson_report() -> Report:
     """Each face shipped under `atkinson/` is available; one an @font-face names is called."""
     css = "\n".join(_read(path) for path in sorted((ROOT / "frontend" / "css").glob("*.css")))
@@ -900,6 +930,16 @@ def mammoth_report(scripts: dict[str, str]) -> Report:
     text = scripts.get("documents-word.js", "")
     called = [name for name in MAMMOTH_API if re.search(rf"\bmammoth\.{name}\b", text)]
     return Report("mammoth", "Mammoth", list(MAMMOTH_API), called, {}, ["read in documents-word.js, a .docx brought into the Library"])
+
+
+#: perfect-freehand's exports (window.perfectFreehand); the whiteboard's ink calls getStroke (whiteboard-ink-more.js).
+PERFECT_FREEHAND_API = ["getStroke", "getStrokePoints", "getStrokeOutlinePoints"]
+
+
+def perfectfreehand_report(scripts: dict[str, str]) -> Report:
+    text = scripts.get("whiteboard-ink-more.js", "")
+    called = [name for name in PERFECT_FREEHAND_API if re.search(rf"\.{name}\b", text)]
+    return Report("perfectfreehand", "perfect-freehand", list(PERFECT_FREEHAND_API), called, {}, ["read in whiteboard-ink-more.js, the smoothed pen"])
 
 
 #: Mermaid's public API (mermaid.esm default export), read in mermaid-frame.js.
@@ -1122,7 +1162,9 @@ def collect() -> dict[str, Report]:
         mermaid_report(scripts),
         mathlive_report(),
         docx_report(scripts),
+        perfectfreehand_report(scripts),
         translate_report(scripts),
+        *pypkg_reports(),
     ]
     return {r.key: r for r in reports}
 

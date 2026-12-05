@@ -65,7 +65,7 @@ for (const level of ["log", "info", "warn", "error"]) {
   };
 }
 //: "ResizeObserver loop completed with undelivered notifications" is the
-//: browser saying it deferred a resize callback one frame, not an
+//: browser saying it delayed a resize callback one frame, not an
 //: exception (no `e.error`, nothing thrown): logged as ERROR it filled the
 //: owner's console from the Library's Files view (release, 2026-09-27).
 //: The observer behind it is in the carry-over list; this only stops the
@@ -720,7 +720,7 @@ function showLockScreen(setupMode) {
     if (setupMode) note.textContent = note.dataset.text;
     note.classList.toggle("hidden", !setupMode);
   }
-  $("lock-submit").textContent = setupMode ? "Set password & start" : "Unlock";
+  $("lock-submit").textContent = setupMode ? "Set password and start" : "Unlock";
   $("lock-overlay").dataset.mode = setupMode ? "setup" : "unlock";
   lockFieldForPin(setupMode ? false : pinHere);
   // One field in two modes (no separate setup form), autocomplete has to
@@ -777,7 +777,6 @@ const LOCK_PURGE_IDS = [
   "timeline-table-body",
   "reminder-groups", // reminders
   "timeline-calendar",
-  "graph-svg", // node labels are note titles
   "palette-list", // whatever was last searched for
   "palette-preview", // and the note it was showing
   "dash-glance", // the dashboard's recent note titles
@@ -942,12 +941,12 @@ function startApp() {
           // The lock screen already said what happened; a toast under it
           // repeating "Couldn't X: Locked" for every parallel step is noise
           // about one state dressed up as several failures.
-          if (!error.isLockout) toast(`Couldn't ${label}: ${error.message}`, true);
+          if (!error.isLockout) toast(voiceLine("failed", label, error.message), true);
         });
       }
       return Promise.resolve(result);
     } catch (error) {
-      if (!error.isLockout) toast(`Couldn't ${label}: ${error.message}`, true);
+      if (!error.isLockout) toast(voiceLine("failed", label, error.message), true);
       return Promise.resolve();
     }
   };
@@ -1256,11 +1255,9 @@ function setBusy(button, busy, label = null) {
 // the button silently did nothing ("the recycle bin empty now button doesn't
 // work either"). This dialog is styled like the app and can mark danger.
 //: `checkbox` (`{label, title, checked}`) adds one optional second decision ("also take this picture out of the notes that show it") and resolves to `{ok, checked}`; without it callers still get a plain boolean. **The button says what it does**, never "OK" where a verb fits: with no label, the question's first word is used when it is one of these actions.
-const CONFIRM_VERBS = new Set([
-  "delete", "remove", "clear", "discard", "reset", "replace", "archive", "leave",
-  "disconnect", "overwrite", "restore", "empty", "forget", "unlink", "stop",
-  "merge", "move", "rename", "revert", "undo", "lock",
-]);
+const CONFIRM_VERBS = new Set(
+  "delete remove clear discard reset replace archive leave disconnect overwrite restore empty forget unlink stop merge move rename revert undo lock".split(" ")
+);
 function confirmVerb(message) {
   const first = String(message || "").trim().split(/\s+/)[0]?.replace(/[^A-Za-z]/g, "") || "";
   return CONFIRM_VERBS.has(first.toLowerCase())
@@ -1270,6 +1267,9 @@ function confirmVerb(message) {
 
 // One confirm at a time (HR20): a second ask waits for the first to close, so
 // each takes focus and Esc answers the one the person can see.
+//: `host`: inside the open modal `<dialog>` (top layer, makes the rest inert), else the page: a confirm on <body> sat beneath it (L453). A property, not a global (the scope ratchet).
+confirmDialog.host = () => [...document.querySelectorAll("dialog:modal")].pop() || document.body;
+
 function confirmDialog(message, options = {}) {
   confirmDialog.n = confirmDialog.n || 0;
   const {
@@ -1355,7 +1355,7 @@ function confirmDialog(message, options = {}) {
     // Clicking the backdrop cancels, the way every other overlay here behaves.
     wireBackdropClose(overlay, () => close());
     document.addEventListener("keydown", onKey, true);
-    document.body.appendChild(overlay);
+    confirmDialog.host().appendChild(overlay);
     // Cancel takes focus, not the dangerous one: a stray Enter or Space
     // arriving with the dialog must not be the thing that deletes the notes.
     cancel.focus();
@@ -1374,7 +1374,7 @@ function confirmDialog(message, options = {}) {
 // Resolves to the trimmed text, or "" for cancel/empty. "" rather than null so
 // every caller's guard is the same shape as the confirm one.
 //: `segment`, when given, adds **one** segmented control under the field: `{label, options: [{value, label, title}], value}`. The dialog then resolves `{text, choice}` instead of a bare string.  One extra control in the dialog that already exists, rather than a second dialog after this one. CLAUDE.md records why in as many words: bookmark URL editing was reported broken five times while working end-to-end every time, and the fault was never the handler, "a second modal that only appears *after* you commit the first is a bad way to expose a second field". Naming a new board and saying what kind of board it is are one decision.
-function promptDialog(message, initial = "", { confirmLabel = "Save", segment = null } = {}) {
+function promptDialog(message, initial = "", { confirmLabel = "Save", segment = null, cancelLabel = "Cancel" } = {}) {
   return new Promise((resolve) => {
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay confirm-overlay";
@@ -1472,7 +1472,7 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
     const row = document.createElement("div");
     row.className = "row confirm-actions";
     row.append(
-      smallButton("Cancel", "Cancel", () => close("")),
+      smallButton(cancelLabel, cancelLabel, () => close("")),
       smallButton(confirmLabel, confirmLabel, () => input.reportValidity() && close(input.value.trim()), false)
     );
     card.append(head, input);
@@ -1481,7 +1481,7 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
     overlay.appendChild(card);
     wireBackdropClose(overlay, () => close(""));
     document.addEventListener("keydown", onKey, true);
-    document.body.appendChild(overlay);
+    confirmDialog.host().appendChild(overlay);
     // The text, selected: a rename usually replaces the name rather than
     // editing it, and a caret at position 0 makes you clear it by hand first.
     input.focus();
@@ -1494,6 +1494,7 @@ function wireBackdropClose(overlay, close, alsoBackdrop = "") {
   const isBackdrop = (target) =>
     target === overlay || (alsoBackdrop && target instanceof Element && target.matches(alsoBackdrop));
   let downOnBackdrop = false;
+  overlay._backdropWired = true;
   overlay.addEventListener("mousedown", (e) => {
     downOnBackdrop = isBackdrop(e.target);
   });
@@ -1524,7 +1525,9 @@ function smallButton(label, title, onClick, ghost = true) {
 //: **A tab's code arrives when the tab does** (WORLD_CLASS_PLAN A1). Measured on this head before the change: 13 blocking scripts and 1,699 KB of compressed JS parsed before the first tab could draw, of which whiteboard (678 KB), documents (640 KB), library (404 KB) and the two graph files (334 KB) are surfaces most sessions never open. `ensureP5` above is the same idea for the one decoration that was bigger than all of them.  Two bundles, not five, because the five files are not five independent modules: library.js renders the boards gallery from whiteboard.js and the documents list from documents.js, whiteboard.js calls back into both, and documents.js renders the library's own filters. That cycle is real (it is one surface split across three files, not three surfaces), so splitting it further would only mean loading two thirds of it and waiting for the rest. The graph pair has no edge into it at all once `formatFileSize` moved to this file, so it stands alone.  `async = false` on a dynamically inserted script is what keeps them in document order: a dynamic script defaults to async, and library.js running before documents.js would be a different program.
 const LAZY_MODULES = {
   //: d3 (90 KB gzipped) comes with the two surfaces that use it, not at boot (audit FE-07); `ensureModule` fetches a file once whichever bundle names it first.
-  graph: ["/vendor/d3.v7.min.js", "/css/graph-lazy.css", "/js/graph.js", "/js/graph-canvas.js", "/js/graph-tessellate.js"],
+  //: graph-tessellate.js before graph-canvas.js: it only defines `gcTess` at load, and the bundle's files run one by one with
+  //: frames between them, so a draw graph-canvas.js scheduled could run first (undo.js: "gcTess is not defined" in gcDraw, 30 times).
+  graph: ["/vendor/d3.v7.min.js", "/css/graph-lazy.css", "/js/graph-tessellate.js", "/js/graph.js", "/js/graph-canvas.js"],
   //: The image viewer (2026-09-27, the boot-script gzip budget): see lightbox-view.js's header.
   lightbox: ["/css/lightbox-lazy.css", "/css/value-field.css", "/js/value-field.js", "/js/lightbox-view.js"],
   //: Run, preview and test for a code document (DOCUMENTS_PLAN 23, D1): the protocol and its languages, loaded on the first Run.
@@ -1536,15 +1539,22 @@ const LAZY_MODULES = {
   //: The menus a note card's category and tag chips open: see chip-menus.js.
   chipMenus: ["/js/chip-menus.js"],
   noteHistory: ["/js/note-history.js"],
+  //: The chart maker and the ```chart block it saves (ask-chart.js, `drawAskChart.maker`).
+  chartMaker: ["/css/utilities-lazy.css", "/js/ask-chart.js"],
   askHistory: ["/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/ask-history.js", "/js/ask-chart.js"],
   //: The Ask box's Use AI switch (ask-compose.js), preloaded below.
-  askCompose: ["/css/ask-compose-lazy.css", "/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/ask-compose.js"],
+  askCompose: ["/css/ask-compose-lazy.css", "/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/ask-compose.js", "/js/ask-browser.js"],
   //: Notes, Questions (questions-view.js), behind two stand-ins.
   questionsView: ["/css/questions-lazy.css", "/js/questions-view.js"],
+  //: Notes, Goals (goals-view.js, Brief 98), loaded by showNotesSection.
+  goalsView: ["/css/goals-lazy.css", "/js/goals-view.js"],
   settingsData: ["/js/settings-data.js"],
   settingsUi: ["/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],
   tagSuggest: ["/js/tag-suggest.js"],
-  searchSuggest: ["/js/search-suggest.js"],
+  //: The NDJSON stream reader (L170): only a streamed answer needs it, so it is not boot code.
+  ndjson: ["/js/ndjson-read.js"],
+  //: meaning.js first: the suggestions take its words for what was typed (L199, Brief 86).
+  searchSuggest: ["/js/meaning.js", "/js/search-suggest.js"],
   //: The writing desk's model passes (compose, title, save as note); see writing-desk.js.
   writingDesk: ["/css/writing-desk-lazy.css", "/js/writing-desk.js"],
   //: An attachment card's click (INBOX 440 (2)): attachment-actions.js.
@@ -1554,7 +1564,7 @@ const LAZY_MODULES = {
   //: The "needs an optional package" notice (INBOX 1748): extra-notice.js.
   extraNotice: ["/js/extra-notice.js"],
   //: Quick note and the note outbox (INBOX 434): see quick-note.js. router-overlays.js rides with the quick note: Back closes an open overlay first, and Settings' close settles the address. Both preloaded below; boot code is at its cap.
-  quickNote: ["/js/quick-note.js", "/js/router-overlays.js"],
+  quickNote: ["/js/quick-note.js", "/js/router-overlays.js", "/js/chat-ghost.js", "/js/composer-lint.js"],
   fieldClear: ["/js/field-clear.js"],
   //: A date or time field's panel (Phase 12): see date-field.js.
   dateField: ["/js/date-field.js"],
@@ -1589,7 +1599,7 @@ const LAZY_MODULES = {
   appImport: ["/js/app-import.js"],
   usageLedger: ["/css/usage-lazy.css", "/js/usage-ledger.js"],
   //: The Library list without the editors (audit FE-03(c)): they were about 900 KB gzipped. A document or a board brings the whole `library` surface.
-  libraryList: ["/css/library-lazy.css", "/js/undo-store.js", "/js/library.js"],
+  libraryList: ["/css/library-lazy.css", "/js/undo-store.js", "/js/library.js", "/js/library-links.js"],
   //: The Capture box's template picker (note-templates.js's header).
   noteTemplates: ["/js/note-templates.js"],
   meetings: ["/css/meetings-lazy.css", "/js/meetings.js"],
@@ -1614,8 +1624,6 @@ const LAZY_MODULES = {
   undoKit: ["/js/undo-kit.js"],
   //: Settings, Tasks (chat-tasks.js's header).
   sharedIntake: ["/js/shared-intake.js"],
-  //: Settings, Packages: the extras, their bundles and bulk actions (INBOX 595).
-  packages: ["/js/settings-packages.js"],
   //: Settings, Search and index's embedding models (INBOX 700, embed-choices.js).
   embedChoices: ["/js/embed-choices.js"],
   //: The panel the "m" chord opens: chord-guide.js says why it is preloaded.
@@ -1639,6 +1647,7 @@ const LAZY_MODULES = {
   semanticNotice: ["/css/semantic-notice-lazy.css", "/js/semantic-notice.js"],
   //: The order the `<script>` tags had, kept: every cross-file call between these three is inside a function rather than at parse time, so it is not load-bearing, but it is the order the three files' own headers describe. documents-code.js and documents-prose.js were split out of documents.js (2026-09-24) and go *before* it, and that position is load-bearing: their own top level reads nothing from documents.js, while documents.js's top-level wiring names their functions, and each file here is followed by a microtask checkpoint before the next one runs. See their headers. The other documents-*.js files (DC13) go before it likewise. The whiteboard files and d3 are the `boards` bundle (lazy-entries.js), which lists these files first.
   library: [
+    "/js/documents-warm.js", //: First: the Documents open starts its list, file types, first document and engine fetches while the rest of the bundle is still arriving.
     "/css/library-lazy.css", //: The styles only this bundle's surfaces draw, out of the boot budget.
     "/js/undo-store.js", //: First: both editors and the list read it.
     "/js/pick-row.js", //: The Attach picker's row, drawn synchronously by the board pickers.
@@ -1665,6 +1674,33 @@ const LAZY_MODULES = {
     "/js/documents-columns.js",
     "/js/autocorrect.js",
     "/js/documents-view.js", //: Before documents.js: the editor mount and keymap; its top level only declares, and documents.js calls into it at load.
+    //: Wrapped pieces of documents.js (L335), before it: each only declares, and documents.js calls them (at load too).
+    "/js/documents-prose-check.js",
+    "/js/documents-suggest-panel.js",
+    "/js/documents-commands.js",
+    "/js/documents-templates.js",
+    "/js/documents-cm-load.js",
+    "/js/documents-tablemenu.js",
+    "/js/documents-preview.js",
+    "/js/documents-edit-keys.js",
+    "/js/documents-richpaste.js",
+    "/js/documents-block-ids.js",
+    "/js/documents-links-panels.js",
+    "/js/documents-save.js",
+    "/js/documents-scroll-status.js",
+    "/js/documents-check-ai.js",
+    "/js/documents-live-table.js",
+    "/js/documents-undo.js",
+    "/js/documents-surface.js",
+    "/js/documents-file-kind.js",
+    "/js/documents-export-ops.js",
+    "/js/documents-md-actions.js",
+    "/js/documents-toolbar.js",
+    "/js/documents-ai-edit.js",
+    "/js/documents-findings.js",
+    "/js/documents-focus.js",
+    "/js/documents-instruments.js",
+    "/js/documents-wiring.js",
     "/js/documents.js",
     "/js/documents-callouts.js", //: After documents.js: its top level binds through `docListen`.
     "/js/documents-tabs.js", //: After documents.js: the open code files as a strip; documents.js calls it only once a document opens.
@@ -1735,14 +1771,32 @@ function lazyScript(file) {
   return lazyFileLoads.get(file);
 }
 
+//: Bundles whose every file has run. A bundle's real functions replace their stand-ins file by file,
+//: so a caller in the gap between can reach one whose neighbours have not run yet (the edit form's
+//: `mountGutterFor` before `docGutterPref`, note-edit-panels.js).
 function ensureModule(name) {
   const files = LAZY_MODULES[name];
   if (!files) return Promise.resolve(false);
   if (!lazyModuleLoads.has(name)) {
-    lazyModuleLoads.set(name, Promise.all(files.map(lazyScript)).then((results) => results.every(Boolean) || !lazyModuleLoads.delete(name)));
+    //: The map's layout worker starts with its bundle, not after it (L-general-87): started
+    //: by `renderGraphCanvas` it loaded through the busy tab switch, 394 to 572 ms from data to
+    //: first frame. `gcSpawnWorker` adopts it; an error before then is kept on it.
+    if (name === "graph" && !ensureModule.graphWorker) {
+      const worker = new Worker(`/js/graph-worker.js${lazyAssetStamp("/js/graph-worker.js")}`);
+      worker.onerror = () => { worker.failed = true; };
+      ensureModule.graphWorker = worker;
+    }
+    lazyModuleLoads.set(name, Promise.all(files.map(lazyScript)).then((results) => {
+      const ok = results.every(Boolean);
+      if (ok) ensureModule.ready.add(name);
+      else lazyModuleLoads.delete(name);
+      return ok;
+    }));
   }
   return lazyModuleLoads.get(name);
 }
+//: Append-only by design: a bundle, once run, stays for the tab's life (no unload or hot reload).
+ensureModule.ready = new Set();
 
 //: **The note editor's door, kept at boot.** The rendering editor every note box gets (documents.js's `NOTE_SURFACES` table and `mountNoteSurface`) mounts on the box's first focus through a listener *in documents.js*, which is in the Library bundle now. So on a fresh boot the capture box, the edit form, the draft and the graph's popup all stayed bare textareas until the Library tab had been visited once (the owner: "the graph popup panels no longer auto render the md and images"). This listener is the half that has to live in the file that is always loaded: it fetches the bundle on the first focus of a note box and hands the mount over. Once the bundle is in, its own listener runs on every later focus and this one steps aside. `NOTE_SURFACE_IDS` mirrors the table's keys, and `tests/test_note_surface.py` fails when the two drift.
 const NOTE_SURFACE_IDS = new Set([
@@ -1835,7 +1889,7 @@ const LAZY_ENTRY_POINTS = {
   //: The icon and emoji picker: reached through `pickIconOrEmoji` (editor.js).
   iconPicker: ["openIconPicker"],
   //: Async, and reached from a Settings pane drawn before the window's own await.
-  settingsControls: ["refreshSearxngHost", "renderPrefs", "renderWebSearch", "syncEmbeddingPickerState", "renderStatusBarSettings", "renderLanAccess", "renderMemorySettings", "renderAccount", "renderAutonomousReview", "renderToolSettings", "renderSkillSettings"],
+  settingsControls: ["ensureSettingsFoldAll", "refreshSearxngHost", "renderPrefs", "renderWebSearch", "syncEmbeddingPickerState", "renderStatusBarSettings", "renderLanAccess", "renderMemorySettings", "renderAccount", "renderAutonomousReview", "renderToolSettings", "renderSkillSettings"],
   settingsData: ["renderPrivacyRange", "renderPrivacyReceipt", "renderBackups", "renderBackupRetention", "backupNow", "importDirectory", "importMarkdown", "importDocument"],
   tagSuggest: ["openTagSuggest", "renderReevaluateResult"],
   writingDesk: ["addDraftSource", "composeDraft", "suggestDraftTitle", "saveDraftAsNote", "draftSaveMenuInit"],
@@ -1844,7 +1898,7 @@ const LAZY_ENTRY_POINTS = {
   companionMenu: ["nameMarkBuddyMenu", "openNameMarkViewer", "mountBuddyPresets"],
   //: Opened, asked or drawn for their effect; `openHelpChat`'s close is read by no caller.
   helpChat: ["openHelpChat", "toggleHelpChat", "askAtlas", "renderAtlasStarters"],
-  batchSpace: ["batchMoveToSpace", "rmSpace", "moveNotesToSpace"],
+  batchSpace: ["batchMoveToSpace", "rmSpace", "moveNotesToSpace", "exportSpace"],
   notifications: ["openNotifications"],
   webClip: ["runWebSearch", "renderWebSearchHistory", "startSearxng"],
   sharedIntake: ["takeSharedIntake"],
@@ -1870,7 +1924,7 @@ const LAZY_ENTRY_POINTS = {
   meetings: ["openNewMeeting", "openMeetingSheet", "openMeetingRecorder"],
   askHistory: ["toggleAskHistoryPanel", "loadAskHistoryPage", "clearAskHistory", "viewAskHistoryTurn"],
   categories: ["openManageCategories", "mergeCategoryFromPanel", "splitCategoryFromPanel", "deleteCategoryFromPanel", "renameCategory", "chooseNoteCategory", "showCategoryNotes", "moveNotesToCategory", "pickCategoryColour", "foldSide"],
-  tagManager: ["openTagsSheet", "openBulkTags", "renameTagEverywhere", "removeTagFromNote"],
+  tagManager: ["openTagsSheet", "openBulkTags", "openBulkProperty", "renameTagEverywhere", "removeTagFromNote"],
   chipMenus: ["openCategoryChipMenu", "openTagChipMenu"],
   attachments: ["attachmentAction"],
   ocrEngine: ["ocrEngineMount"],
@@ -1928,4 +1982,5 @@ installStandIns(LAZY_ENTRY_POINTS);
 //: Fetched soon after boot, not on first use: the outbox is for the moment
 //: the server is gone, when no script can be fetched (quick-note.js).
 //: The library bundle is warmed after the first touch (lazy-entries.js), not here.
-setTimeout(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments"].forEach(ensureModule), 3000);
+//: The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409).
+setTimeout(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications"].forEach(ensureModule), 3000);

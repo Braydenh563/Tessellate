@@ -87,6 +87,84 @@ function notificationActionButton(item) {
   return button;
 }
 
+//: **Done on a reminder's row** (TIMELINE_PLAN, W7-3): the reminders tab's own
+//: complete route, so a repeating one rolls to its next time. The row stays,
+//: saying what happened, instead of offering the button a second time.
+function reminderDoneButton(item) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "ghost small quiet notif-cta notif-reminder-done";
+  button.textContent = "Done";
+  button.setAttribute("aria-label", `Done: ${item.title}`);
+  //: The row's own stored line, set to `done` (or back) so the panel says what happened.
+  const mark = (done, detail) => {
+    const items = storedNotifications();
+    const row = items.find((n) => n.id === item.id);
+    if (row) {
+      if (done) row.reminderDone = true;
+      else delete row.reminderDone;
+      row.detail = detail;
+      prefs.set(NOTIFICATIONS_KEY, JSON.stringify(items));
+    }
+  };
+  const was = item.detail;
+  //: After Done the row re-renders without its button, so focus goes to the
+  //: line that now says what happened, and the live region says it too.
+  const land = (detail) => {
+    announce(detail);
+    openNotifications({ keepWatermark: true }).then(() => {
+      const li = [...$("notif-list").children].find((el) => el.dataset.at === String(item.at));
+      const meta = li?.querySelector(".notif-meta");
+      if (meta) {
+        meta.tabIndex = -1;
+        meta.focus();
+      } else $("notif-close")?.focus();
+    }).catch(() => $("notif-close")?.focus());
+  };
+  button.addEventListener("click", async (event) => {
+    event.stopPropagation();
+    button.disabled = true;
+    let rolled;
+    //: `expected_due_at`: the occurrence this row was raised for. Ticked in
+    //: the Reminders tab or on another device since, a repeat would roll on a
+    //: second time; the route answers 409 instead and the row says where the
+    //: reminder is now.
+    const seen = item.reminderDue ? `&expected_due_at=${encodeURIComponent(item.reminderDue)}` : "";
+    try {
+      rolled = await apiJson(`/reminders/${item.reminderId}/complete?tz_offset_minutes=${-new Date().getTimezoneOffset()}${seen}`, { method: "POST" });
+    } catch (error) {
+      if (error?.status === 409) {
+        const now = error.detail?.reminder;
+        const detail = !now || now.done ? "Already done" : `Already done, next ${whenText(now.due_at)}`;
+        mark(true, detail);
+        loadReminders().catch(() => {});
+        land(detail);
+        return;
+      }
+      button.disabled = false;
+      toast(voiceLine("failed", "complete that reminder. Press Done to try again"), "info");
+      return;
+    }
+    const said = rolled.done ? "Done" : `Done, next ${whenText(rolled.due_at)}`;
+    mark(true, said);
+    //: Undo puts the due time back and reopens it (`restore`: that time is past);
+    //: redo sets the rolled time, the same pair the Reminders tab's tick pushes.
+    const put = (body, done, detail) => async () => {
+      await apiJson(`/reminders/${item.reminderId}`, { method: "PUT", body: JSON.stringify({ ...body, restore: true }) });
+      mark(done, detail);
+      loadReminders().catch(() => {});
+    };
+    if (item.reminderDue) {
+      pushUndo(rolled.done ? "Completed a reminder" : "Rescheduled a reminder",
+        put({ due_at: item.reminderDue, done: false }, false, was),
+        put({ due_at: rolled.due_at, done: rolled.done }, true, said));
+    }
+    loadReminders().catch(() => {});
+    land(said);
+  });
+  return button;
+}
+
 //: `keepWatermark`: a re-render from a row's own read/unread toggle must
 //: not also stamp the "seen everything" watermark: that is what made one
 //: tick mark every unread row as read (reported twice).
@@ -113,6 +191,8 @@ async function openNotifications({ keepWatermark = false } = {}) {
       detail: `Due ${relativeTime(reminder.due_at)}`,
       key: reminderNoticeKey(reminder),
       action: { tab: "reminders" },
+      reminderId: reminder.id,
+      reminderDue: reminder.due_at,
     });
   }
 
@@ -205,7 +285,7 @@ async function openNotifications({ keepWatermark = false } = {}) {
     }
     const foot = document.createElement("div");
     foot.className = "notif-foot";
-    body.append(foot);
+    body.append(...openNotifications.brief(item), foot);
     row.append(dot, icon, body);
 
     //: The dot is the control. A row is either new or it is not, so this is a
@@ -259,6 +339,7 @@ async function openNotifications({ keepWatermark = false } = {}) {
     foot.append(time);
     const cta = notificationActionButton(item);
     if (cta) foot.append(cta);
+    if (item.kind === "reminder" && item.reminderId && !item.reminderDone) foot.append(reminderDoneButton(item));
     //: The third column of the row, centred on it (INBOX 874): not on the
     //: meta line, where a two-line row put them at its bottom.
     row.append(actions);
@@ -313,6 +394,39 @@ async function openNotifications({ keepWatermark = false } = {}) {
   if (fresh) focusFirstIn(panel, ".notif-row button, #notif-close");
 }
 
+//: **The meeting-prep brief** (L-general-11): the newest notes about what a
+//: fired reminder names, under its row as connection rows (`connectionRowEl`,
+//: connections.js, brought on first use; on `openNotifications`, as the shared
+//: scope only shrinks; outside it, as its size only shrinks, test_js_function_size). A row opens its note, not the row's
+//: own target, so it stops the click there.
+openNotifications.brief = (item) => {
+  const brief = item.brief;
+  if (!brief?.notes?.length) return [];
+  const box = document.createElement("div");
+  box.className = "notif-brief";
+  const head = document.createElement("div");
+  head.className = "connection-heading";
+  head.textContent = `Last notes on ${brief.subjects.join(" and ")}`;
+  const list = document.createElement("div");
+  list.setAttribute("role", "list");
+  list.setAttribute("aria-label", head.textContent);
+  box.append(head, list);
+  lazyScript("/js/connections.js").then((ok) => {
+    if (!ok) return;
+    for (const note of brief.notes) {
+      const row = connectionRowEl("ph:note", note.title, `Open ${note.title}`, "", (event) => {
+        event.stopPropagation();
+        closeNotifications();
+        runNotificationGo({ open: "entry", id: note.id });
+      });
+      row.setAttribute("role", "listitem");
+      list.append(row);
+    }
+  });
+  return [box];
+};
+
+
 function setNotificationUnread(id, unread) {
   const unreadIds = forcedUnreadIds();
   const readIds = forcedReadIds();
@@ -346,9 +460,20 @@ function dismissNotification(item) {
 async function openExportsFromNotification() {
   if (await desktopShell()) {
     apiJson("/files/open-exports-folder", { method: "POST" }).catch((error) => {
-      toast(error.message || "Couldn't open the exports folder.", true);
+      toast(error.message || voiceLine("failed", "open the exports folder"), true);
     });
     return;
   }
   openSettingsModal("data", "exports-recent");
+}
+
+//: The first thing worth typing into or pressing in a dialog: `preferred`
+//: (selector) when it is there, else the first field, else the first button.
+function focusFirstIn(root, preferred = null) {
+  const pick = (selector) => [...root.querySelectorAll(selector)].find((el) => !el.disabled && el.getClientRects().length);
+  const el = (preferred && pick(preferred))
+    || pick("input:not([type=hidden]), textarea, select, [contenteditable=true]")
+    || pick("button, [href], [tabindex]:not([tabindex='-1'])");
+  el?.focus();
+  return !!el;
 }

@@ -6,8 +6,8 @@
 //
 //   head     the gap from the head row (title, close) to the toolbar at least
 //            16px (12 at 390)
-//   toolbar  quiet: no edge and no card fill of its own on the card (a tint
-//            at most), no drawn rule between its groups, the labels muted
+//   toolbar  quiet: the `.dock` recipe (its edge is the recipe's), no drawn rule
+//            between its groups
 //   one row  at 1440, the toolbar on one row
 //
 //   BASE=http://127.0.0.1:8794 VIEWPORT=390x844 THEME=dark node sketch620.js
@@ -28,10 +28,13 @@ const touch = vw < 600;
     const clear = (c) => /rgba\(\d+, \d+, \d+, 0\)|transparent/.test(c);
     const card = document.getElementById("sketch-card");
     const head = card.querySelector(".dialog-head");
-    const bar = document.getElementById("sketch-toolbar");
-    const sections = [...bar.querySelectorAll(".wb-tool-section")].filter((s) => s.checkVisibility());
+    //: The pad was rebuilt (sketch-pad.js): the toolbar is the `.dock` recipe, `.sp-bar`, its
+    //: groups its direct children. Its edge is the dock recipe's own (CLAUDE.md order 11), so
+    //: the edge check below went with the rebuild; the gap, the rules and the one row stay.
+    const bar = card.querySelector(".sp-bar");
+    const sections = [...bar.children].filter((s) => s.checkVisibility());
     const rules = sections.filter((s) => ["Left", "Right"].some((k) => parseFloat(cs(s)[`border${k}Width`]) > 0 && !clear(cs(s)[`border${k}Color`]))).length;
-    const label = bar.querySelector(".wb-tool-section-label");
+    const label = null;
     const barEdge = ["Top", "Bottom", "Left", "Right"].some((k) => parseFloat(cs(bar)[`border${k}Width`]) > 0 && !clear(cs(bar)[`border${k}Color`]));
     return {
       gap: Math.round(r(bar).top - r(head).bottom),
@@ -46,7 +49,6 @@ const touch = vw < 600;
   });
   const f = [];
   if (m.gap < (touch ? 12 : 16)) f.push(`head to toolbar ${m.gap}px`);
-  if (m.bar.edge) f.push("toolbar has an edge");
   if (m.rules) f.push(`${m.rules} drawn rules between groups`);
   if (!touch && m.bar.rows > 1) f.push(`toolbar on ${m.bar.rows} rows`);
   if (m.sw > 0) f.push(`page scrolls sideways ${m.sw}`);

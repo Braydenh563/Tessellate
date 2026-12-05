@@ -31,10 +31,15 @@
     { key: "search_relative_z_margin", id: "pref-search-z-margin" },
     { key: "communication_style", id: "pref-style" },
     { key: "composer_voice", id: "pref-voice" },
+    { key: "response_mode", id: "pref-answer-length" },
+    { key: "personas_off", id: "pref-personas-off" },
+    { key: "personal_wording", id: "pref-personal-wording" },
+    { key: "writing_style", id: "pref-writing-style" },
     { key: "week_start", id: "pref-week-start" },
     { key: "season_hemisphere", id: "pref-season-hemisphere" },
     { key: "before_includes_day", id: "pref-before-includes-day" },
     { key: "date_order", id: "pref-date-order" },
+    { key: "birthday", id: "pref-birthday" },
     { key: "insight_level", id: "pref-insight" },
     { key: "smart_punctuation", id: "pref-smart-punctuation" },
     { key: "link_offers", id: "pref-link-offers" },
@@ -637,4 +642,6 @@
   }
 
   Object.assign(window, { paintSettingRow, settingDefaults, settingRowsIn, settingRowsWatch });
+  //: Read by scratchpad/ui-sweeps/settingsrows.js; a property, not a name in the shared scope.
+  paintSettingRow.sweep = { SETTING_ROWS, LOOK_ROWS, settingRowEl, settingRowName, settingNow, settingsFileSnapshot, importSettingsFile };
 })();

@@ -12,6 +12,7 @@ at load wires its elements except through `onSurface`.
 
 from __future__ import annotations
 
+from tests._app_js import frontend_text
 import json
 import re
 import shutil
@@ -21,11 +22,12 @@ from pathlib import Path
 import pytest
 
 from tests import _js_scope
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
 JS = FRONTEND / "js"
-INDEX = (FRONTEND / "index.html").read_text(encoding="utf-8")
+INDEX = index_html_text()
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 #: surface -> (its live root's id, globs of the files whose load-time wiring may
@@ -81,13 +83,13 @@ SURFACES = {
     ),
     "library": (
         "tab-library",
-        ("<boot>",),
+        ("<boot>", "library.js", "boards-gallery.js"),
         ("switchTab",),
         ("library-subtabs", "library-boards-grid", "library-bulk-delete", "library-binbar", "library-activitybar"),
     ),
     "notes": (
         "tab-notes",
-        ("<boot>",),
+        ("<boot>", "documents-focus.js", "library.js", "boards-gallery.js"),
         ("switchTab",),
         ("entry-content", "entry-list", "sidebar", "category-list", "note-sort"),
     ),
@@ -130,8 +132,9 @@ def _boot_scripts() -> tuple[str, ...]:
 
 
 def _files(globs: tuple[str, ...]) -> list[Path]:
-    if globs == ("<boot>",):
-        globs = _boot_scripts()
+    #: `<boot>` stands for the scripts loaded at boot; names beside it are lazy files a Documents open runs
+    #: (L-documents-83), which must not build the Notes or Library page at their load either.
+    globs = tuple(g2 for g in globs for g2 in (_boot_scripts() if g == "<boot>" else (g,)))
     return sorted({p for g in globs for p in JS.glob(g)})
 
 
@@ -182,15 +185,18 @@ def test_opening_the_surface_builds_it_before_reading_it(name):
 
 def _load_time_blocks(text: str):
     """Top-level statements that run when the file loads: `onDomReady(...)`
-    blocks, bare `document.getElementById(...)` and `$(...)` lines and IIFEs, with their text."""
+    blocks, bare `document.getElementById(...)` and `$(...)` lines, IIFEs and top-level `for` loops, with their text.
+
+    The loop is the owner's 2026-11-22 report: `for (const button of document.querySelectorAll("#chat-mode-seg
+    button"))` ran at load over the unbuilt chat surface, bound nothing, and Ask could not be chosen."""
     lines = text.split("\n")
     i = 0
     while i < len(lines):
         line = lines[i]
-        if line.startswith(("onDomReady(", "document.getElementById(", "$(", "onSurface(", "(function", "(() =>", "try {")):
-            # The statement ends at the first unindented line closing it (a `try`, at its closing brace).
+        if line.startswith(("onDomReady(", "document.getElementById(", "$(", "onSurface(", "(function", "(() =>", "try {", "for (")):
+            # The statement ends at the first unindented line closing it (a `try` or a `for`, at its closing brace).
             j = i
-            if line.startswith("try {"):
+            if line.startswith(("try {", "for (")) and line.rstrip().endswith("{"):
                 while j < len(lines) - 1 and not (lines[j] == "}" and j > i):
                     j += 1
             else:
@@ -240,12 +246,16 @@ def test_load_time_wiring_of_the_surface_waits_for_it(name):
         text = _unwrapped(path)
         functions = _top_level_functions(text)
         for number, head, block in _load_time_blocks(text):
-            if head.startswith(f'onSurface("{name}"'):
+            if head.startswith((f'onSurface("{name}"', f'onDomReady(() => onSurface("{name}"')):
                 continue
             if (path.name, name) in INSIDE_FUNCTIONS:
                 continue
             reached = block + "".join(functions.get(f, "") for f in set(re.findall(r"\b(\w+)\(", block)))
-            if head.startswith("onSurface("):
+            if head.startswith("for ("):
+                # Only a query in the loop's head runs over the page at load; its body binds handlers that
+                # run later, and a selector handed on (`warmOnFirst`) is matched at event time.
+                reached = " ".join(re.findall(r"""querySelector(?:All)?\(\s*["'`].*?["'`]\s*\)""", head))
+            if head.startswith(("onSurface(", "onDomReady(() => onSurface(")):
                 # Another surface's hook runs later, when a user opens it, and what its handlers call runs later
                 # still: only the hook's own text counts. `document.getElementById` never builds this one, so only `$` is the harm.
                 reached = block
@@ -327,17 +337,28 @@ def test_the_sweeps_the_page_runs_at_boot_take_the_stamped_host():
 def test_a_resize_before_the_first_board_open_does_not_read_the_unbuilt_canvas():
     """e2e editor-keys at 700 px: a window resize ran `wbScheduleCull`, whose canvas read threw on the board's
     template not yet stamped (`getBoundingClientRect` of null, two page errors per resize)."""
-    js = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
+    js = frontend_text("whiteboard.js")
     body = js[js.index("function wbCanvasOriginRect() {") :][:500]
-    assert 'getElementById("whiteboard-container")?.getBoundingClientRect() ?? null' in body
+    assert 'wbInstances.container()?.getBoundingClientRect() ?? null' in body
     assert "if (rect) wbCullNow(undefined, { width: rect.width, height: rect.height });" in js
 
 
 def test_unlocking_does_not_build_the_notes_pane_to_look_at_its_strip():
     """audit 1030 Y5: `resetNavigationToDefaults` runs from `lockOpened` and asked `$("notes-subtabs")`, which builds
-    the Notes template (about 1,000 nodes) on every unlock. A strip that is not in the page is not built, so there
+    the Notes template (about 1,000 nodes) on every unlock. A strip that is not in the page is not made, so there
     is nothing to put back on its front page: the question is `getElementById`, which builds nothing."""
     nav = _src("navigation.js")
     body = nav[nav.index("function resetNavigationToDefaults() {") :][:1400]
     assert 'document.getElementById("notes-subtabs")?.dataset.ready' in body
     assert '$("notes-subtabs")' not in body
+
+
+def test_a_documents_open_does_not_build_the_notes_or_library_pages():
+    """L-documents-83: `switchTab` forgot the last card with `$("entry-list")`, which built the Notes page (1,092
+    elements) on any other tab, and the Documents files wired notes and library ids with a bare `$` at load.
+    The load-time lint above reads those files; these are the two calls it cannot see."""
+    nav = _src("navigation.js")
+    assert 'document.getElementById("entry-list")?.dataset.lastCard' in nav
+    assert '$("entry-list")?.dataset.lastCard' not in nav
+    focus = _src("documents-focus.js")
+    assert 'onSurface("notes", () => {' in focus and "#tab-notes .doc-toolbar" in focus

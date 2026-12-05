@@ -18,7 +18,9 @@ because they are made from the note's text.
 
 from __future__ import annotations
 
+from bisect import bisect_left
 from functools import lru_cache
+
 from tessellate.core.lazyre import lazy_compile
 
 #: (UK pattern, US replacement), tried on the word's end or middle.
@@ -79,10 +81,11 @@ def _us_forms(word: str, words: frozenset) -> list[str]:
     return out
 
 
-def _wordlist_path():  # noqa: ANN202
+def _wordlist_path(name: str = "en.txt"):  # noqa: ANN202
     """`frontend/vendor/wordlist/en.txt`, the documents editor's English list
-    (tier 60, US and UK spellings both; `docs/THIRD_PARTY.md`), wherever the
-    app is run from: the checkout, or a frozen bundle's root."""
+    (tier 60, US and UK spellings both; `docs/THIRD_PARTY.md`), or its
+    four-letter part `en4.txt`, wherever the app is run from: the checkout, or
+    a frozen bundle's root."""
     import sys
     from pathlib import Path
 
@@ -90,25 +93,119 @@ def _wordlist_path():  # noqa: ANN202
     if getattr(sys, "frozen", False):
         roots.insert(0, Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent)))
     for root in roots:
-        path = root / "frontend" / "vendor" / "wordlist" / "en.txt"
+        path = root / "frontend" / "vendor" / "wordlist" / name
         if path.is_file():
             return path
     return None
 
 
 @lru_cache(maxsize=1)
-def english() -> frozenset:
+def _english_all() -> tuple[str, ...]:
     """The general English list (Brief 104, INBOX 895: "insanely" read as
     "in sanely", "expansive" as "expensive"): every alphabetic word of four
-    letters or more. Shorter entries are left out on purpose: the list holds
-    "nd", "ny" and "od" as abbreviations, which are the owner's slips for
+    letters or more, sorted. Shorter entries are left out on purpose: the list
+    holds "nd", "ny" and "od" as abbreviations, which are the owner's slips for
     "and", "any" and "of". Empty when the list is missing (the speller then
     runs on its own lists, as before)."""
-    path = _wordlist_path()
+    #: Prefiltered and sorted by `wordlist/build.sh` (`en4.txt`), and kept a sorted tuple, not a set: search
+    #: asks one word at a time (`is_english`, by bisection), and hashing 91k words was most of a cold load that
+    #: CI ran at 67 ms against the 50 ms cap. The dialect lists build their set (`_english_set`) when first asked.
+    path = _wordlist_path("en4.txt")
     if path is None:
-        return frozenset()
+        return ()
     with open(path, encoding="utf-8") as handle:
-        return frozenset(w for w in (line.strip() for line in handle) if len(w) >= 4 and w.isalpha() and w.isascii())
+        return tuple(handle.read().split())
+
+
+@lru_cache(maxsize=1)
+def _english_set() -> frozenset:
+    """`_english_all` as a set, for the spelling pairs and the dialect lists, which test words by the thousand."""
+    return frozenset(_english_all())
+
+
+def is_english(word: str) -> bool:
+    """`word` (four letters or more) is in the shipped English list; a word of
+    fewer letters, or with the list missing, is never claimed (VC8)."""
+    words = _english_all()
+    low = word.lower()
+    at = bisect_left(words, low)
+    return at < len(words) and words[at] == low
+
+
+#: A UK spelling and its US one, by the rule that made the pair: (uk, us, rule). `rule` is the
+#: index into `_RULES` ("ize" 0, "yze" 1, "our" 2, "re" 3 to 5, "ogue" 6, "ence" 7, "ae" 8 and 9),
+#: "ll" for the doubled l, "named" for the pairs no rule makes.
+_FAMILY_UK = frozenset({"uk", "au", "in"})
+#: Canada keeps Britain's -our, -re, -yse, -ogue, -ence and doubled l, and America's -ize.
+_CA_AMERICAN_RULES = frozenset({0})
+#: The US forms Britain uses as well, so the UK list keeps them: "practice" is the British noun,
+#: "program" a British computer program, "judgment" and "aging" are both used there.
+_BOTH_COUNTRIES = frozenset("practice practiced practicing practices program programs judgment aging".split())
+#: Pairs of two words that are not two spellings of one: a plural, which both countries write.
+_PLURALS = frozenset({"knives", "shelves", "loaves", "wives", "leaves"})
+_NAMED_AMERICAN_IN_CANADA = frozenset({"programme", "programmes", "aluminium"})
+
+
+def _pair_for(word: str, words: frozenset):
+    """The first rule (or the doubled l) that turns `word` into another word on the list, as (candidate, rule)."""
+    for index, ((pattern, replacement), guard) in enumerate(zip(_RULES, _GUARDS)):
+        if guard(word):
+            candidate = pattern.sub(replacement, word, count=1)
+            if candidate != word and candidate in words:
+                return candidate, index
+    double = _DOUBLE_L.match(word) if "ll" in word else None
+    if double and double.group(1) + "l" in words and double.group(1) + "ll" not in words:
+        candidate = double.group(1) + "l" + double.group(2)
+        if candidate in words:
+            return candidate, "ll"
+    return None
+
+
+@lru_cache(maxsize=1)
+def _spelling_pairs() -> tuple[tuple[str, str, object], ...]:
+    words = _english_set()
+    out: list[tuple[str, str, object]] = []
+    for word in sorted(words):
+        if len(word) < _MIN or word in _NOT_PAIRS:
+            continue
+        if found := _pair_for(word, words):
+            out.append((word, *found))
+    out.extend((uk, us, "named") for uk, us in NAMED if uk not in _PLURALS)
+    return tuple(out)
+
+
+#: A document's language tag to the dialect list (the client's `docProse.variantOf`, same table).
+_LANG_VARIANT = {"en-gb": "uk", "en-us": "us", "en-au": "au", "en-nz": "au", "en-ca": "ca", "en-in": "in"}
+
+
+def variant_of_lang(tag: str) -> str | None:
+    """The dialect a language tag names ("en-GB" is "uk"); "all" for a bare "en"; None for any
+    other language, which no English list is read against (L-chat-259)."""
+    low = str(tag or "").strip().replace("_", "-").lower()
+    if low == "en":
+        return "all"
+    return _LANG_VARIANT.get(low)
+
+
+@lru_cache(maxsize=8)
+def english(variant: str = "all") -> frozenset:
+    """The English list for one dialect (L-chat-236, D30): "us" without the British-only spellings,
+    "uk" (and "au", "in") without the American-only ones, "ca" with Britain's -our, -re and doubled l
+    and America's -ize, anything else ("all", "off", "auto") the whole list. The same stock either
+    way: a word the two countries share is in both, and a US form Britain also writes
+    ("practice", "program") stays in the British list."""
+    words = _english_set()
+    if variant == "us":
+        return words - {uk for uk, _us, _rule in _spelling_pairs() if uk not in _BOTH_COUNTRIES}
+    if variant in _FAMILY_UK:
+        return words - {us for _uk, us, _rule in _spelling_pairs() if us not in _BOTH_COUNTRIES and us in words}
+    if variant == "ca":
+        drop = set()
+        for uk, us, rule in _spelling_pairs():
+            american = rule in _CA_AMERICAN_RULES or (rule == "named" and uk in _NAMED_AMERICAN_IN_CANADA)
+            drop.add(uk if american else us)
+        return words - (drop - _BOTH_COUNTRIES)
+    return words
 
 
 @lru_cache(maxsize=1)

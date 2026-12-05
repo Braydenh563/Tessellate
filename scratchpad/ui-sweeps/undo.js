@@ -24,7 +24,7 @@ const WAIT = Number(process.env.WAIT || 1500);
 
 // A label that says the control changes data. Over-inclusive on purpose: the
 // snapshot decides whether it did.
-const MUT = /\b(delete|remove|bin|trash|archive|rename|move|merge|clear|add|new|create|duplicate|pin|unpin|favourite|favorite|tag|untag|link|unlink|reset|restore|resolve|dismiss|accept|reject|done|complete|snooze|mark|set|change|edit|save|apply|group|ungroup|lock|unlock|align|distribute|flip|rotate|bold|italic|underline|strike|strikethrough|heading|list|quote|code|indent|outdent|colou?r|fill|sort|arrange|tidy|replace|split|join|convert|insert|paste|cut|toggle|hide|enable|disable|turn|bring|send|front|back|forward|branch|child|sibling|topic|sticky|card|note|text|shape|frame|task|checkbox|todo|reminder|bookmark|skill|category|tags?)\b/i;
+const MUT = /\b(delete|remove|bin|trash|archive|rename|move|merge|clear|add|new|create|duplicate|pin|unpin|favourite|favorite|tag|untag|link|unlink|reset|restore|resolve|dismiss|accept|reject|done|complete|snooze|mark|set|change|edit|save|apply|group|ungroup|lock|unlock|align|distribute|flip|rotate|bold|italic|underline|strike|strikethrough|heading|list|quote|code|indent|outdent|colou?r|fill|sort|arrange|tidy|replace|split|join|convert|insert|paste|cut|toggle|hide|enable|disable|turn|bring|send|front|back|forward|branch|child|sibling|topic|sticky|card|note|text|shape|frame|task|checkbox|t[o]do|reminder|bookmark|skill|category|tags?)\b/i;
 // Controls whose action leaves the notebook or the screen's data, or would
 // lock, wipe or download: never pressed.
 const SKIP = /(export|download|import|print|share|open|go to|close|cancel|help|about|search|find|zoom|fit|sidebar|filter|view|expand|collapse|customi[sz]e|more actions|copy|speak|dictat|record|upload|attach|wipe|erase|factory|password|encrypt|vault|recover|uninstall|install|update|restart|quit|sign out|log ?out|lock the|emergency|new window|ask atlas|generate|summar|rewrite|ai |model)/i;
@@ -48,7 +48,7 @@ async function snapshot(page, withStorage) {
     const H = { 'X-Auth-Token': localStorage.getItem('token') || '' };
     const get = async (p) => { try { return await (await fetch(base + p, { headers: H })).json(); } catch (e) { return null; } };
     const out = {};
-    for (const p of ['/entries?limit=500', '/documents', '/reminders', '/bookmarks', '/whiteboard/boards', '/tags', '/categories', '/skills', '/preferences', '/entities', '/chat/tools', '/learned/switches', '/models/sampling', '/websearch/providers', '/models/utility-model', '/conversations']) out[p] = await get(p);
+    for (const p of ['/entries?limit=500', '/documents', '/reminders', '/bookmarks', '/whiteboard/boards', '/tags', '/categories', '/skills', '/preferences', '/entities', '/chat/tools', '/learned/switches', '/models/sampling', '/websearch/providers', '/conversations']) out[p] = await get(p);
     const docs = out['/documents'] || [];
     for (const d of docs.slice(0, 6)) out['/documents/' + d.id] = await get('/documents/' + d.id);
     for (const b of (out['/whiteboard/boards'] || []).filter((b) => /^Probe/.test(b.title || ''))) out['/whiteboard/?board_id=' + b.id] = await get('/whiteboard/?board_id=' + b.id);
@@ -59,6 +59,7 @@ async function snapshot(page, withStorage) {
   for (const k of Object.keys(raw)) parts[k] = crypto.createHash('sha1').update(JSON.stringify(canon(raw[k]))).digest('hex').slice(0, 8);
   const snap = new String(crypto.createHash('sha1').update(JSON.stringify(parts)).digest('hex'));
   snap.parts = parts;
+  snap.raw = raw;
   return snap;
 }
 // Which lists moved between two snapshots, for the report: a probe that moves
@@ -73,14 +74,14 @@ async function closeMenus(page) {
 async function clearStacks(page) {
   await page.evaluate(() => {
     try { undoStack.length = 0; redoStack.length = 0; } catch (e) {}
-    try { wbUndoStack = []; wbRedoStack = []; wbUpdateUndoRedoButtons(); } catch (e) {}
+    try { wbStacks.undo = []; wbStacks.redo = []; wbUpdateUndoRedoButtons(); } catch (e) {}
   });
 }
 async function stackState(page) {
   return page.evaluate(() => {
     let a = 0, w = 0;
     try { a = undoStack.length; } catch (e) {}
-    try { w = wbUndoStack.length; } catch (e) {}
+    try { w = wbStacks.undo.length; } catch (e) {}
     const bar = document.getElementById('status-undo');
     const toastUndo = [...document.querySelectorAll('.toast button, #toast button, .toast-action')].some((b) => /undo/i.test(b.textContent));
     return { app: a, board: w, bar: !!bar && !bar.disabled, toastUndo };
@@ -126,7 +127,9 @@ async function inventory(page, rootSel) {
 async function press(page, ctl, rootSel) {
   if (ctl.via === 'direct') {
     const ok = await page.evaluate(({ label, rootSel }) => {
-      const vis = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
+      // The same test as inventory(): a hidden capture-bar twin has a box but
+      // is visibility:hidden, and pressing it timed out as "not visible".
+      const vis = (e) => { const b = e.getBoundingClientRect(); const s = getComputedStyle(e); return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
       for (const r of [...document.querySelectorAll(rootSel)].filter(vis)) {
         for (const e of r.querySelectorAll('button, [role="button"], input[type="checkbox"], [role="switch"]')) {
           const l = (e.getAttribute('aria-label') || e.title || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60);
@@ -137,17 +140,38 @@ async function press(page, ctl, rootSel) {
     }, { label: ctl.label, rootSel });
     if (!ok) return false;
     // A form's required text, so Add and Save have something to add and save.
-    await page.evaluate(() => {
+    await page.evaluate(async () => {
       const el = document.querySelector('[data-probe="1"]');
-      const scope = el.closest('form, .card, section, .row, .dock') || el.parentElement;
-      for (const i of scope.querySelectorAll('input[type="text"], input:not([type]), textarea')) {
+      // The card is built the first time it opens, so it is looked up again after the fill.
+      const before = document.getElementById('capture-card');
+      const cardWasOpen = Boolean(before && !before.hidden);
+      // Its own form, card, row or dock only: `section` took the whole notes
+      // page (7 to 12 fields), so the capture box grew over its own buttons
+      // and the open note was rewritten (L-general-83).
+      const scope = el.closest('form, .card, .row, .dock');
+      const filled = [];
+      const put = (i, v) => { i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); };
+      for (const i of scope ? scope.querySelectorAll('input[type="text"], input:not([type]), textarea') : []) {
         const b = i.getBoundingClientRect();
-        if (b.width > 0 && !i.value && !i.readOnly && !/search|find|filter/i.test(i.id + i.placeholder + (i.getAttribute('aria-label') || ''))) {
-          i.value = 'Probe text'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true }));
-        }
+        if (b.width > 0 && !i.value && !i.readOnly && !/search|find|filter/i.test(i.id + i.placeholder + (i.getAttribute('aria-label') || ''))) { put(i, 'Probe text'); filled.push(i); }
       }
+      // Text in the capture bar's box opens the capture card, which by design
+      // hides the bar's own buttons (Start a to-do list, Add pictures: each
+      // starts a fresh note and needs no text) and lies over the list's top
+      // rows. A fill that opened it is taken back and the card closed, as a
+      // person would; measured at failure, the card was open over all three.
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const card = document.getElementById('capture-card');
+      if (filled.length && card && !card.hidden && !cardWasOpen) {
+        for (const i of filled) put(i, '');
+        card.querySelector('[data-cc="close"]')?.click();
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      }
+      // Centred, so the sticky capture bar at the top of the notes page is not
+      // over it (Playwright scrolls only to the nearest edge, under the bar).
+      el.scrollIntoView({ block: 'center', inline: 'nearest' });
     });
-    const done = await page.click('[data-probe="1"]', { timeout: 4000 }).then(() => (ok === 'stateful' ? 'stateful' : true)).catch((e) => { if (process.env.DEBUG) console.log('   click failed:', e.message.split('\n')[0].slice(0, 90), (e.message.match(/intercepts pointer events/) ? e.message.split('\n').find((l) => /subtree intercepts/.test(l) || /<.*>/.test(l) ) : '').slice(0, 160)); return false; });
+    const done = await page.click('[data-probe="1"]', { timeout: 4000 }).then(() => (ok === 'stateful' ? 'stateful' : true)).catch(async (e) => { if (process.env.DEBUG) console.log('   over it:', await page.evaluate(() => [...document.querySelectorAll('.confirm-overlay:not(.hidden)')].map((d) => d.textContent.trim().replace(/\s+/g, ' ').slice(0, 120)).join(' | ')).catch(() => '')); if (process.env.DEBUG) console.log('   click failed:', e.message.replace(/\s+/g, ' ').slice(0, 900)); if (process.env.DEBUG) console.log('   state:', JSON.stringify(await page.evaluate(() => { const el = document.querySelector('[data-probe="1"]'); const b = el && el.getBoundingClientRect(); const anc = []; for (let p = el; p && p !== document.body; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility !== 'visible' || p.hidden) anc.push((p.id || p.className) + ':' + c.display + '/' + c.visibility); } const at = b && document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return { b: b && [b.x, b.y, b.width, b.height].map(Math.round), anc, at: at && (at.id || at.className), card: !document.getElementById('capture-card')?.hidden, hostOpen: document.querySelector('.is-open')?.id || null }; }).catch((x) => String(x)))); return false; });
     await page.evaluate(() => document.querySelectorAll('[data-probe]').forEach((e) => e.removeAttribute('data-probe')));
     return done;
   }
@@ -166,7 +190,7 @@ async function press(page, ctl, rootSel) {
       return false;
     }, ctl.label);
     if (ok) {
-      const done = await page.click('[data-probe="1"]', { timeout: 4000 }).then(() => true).catch((e) => { if (process.env.DEBUG) console.log('   click failed:', e.message.split('\n')[0].slice(0, 90), (e.message.match(/intercepts pointer events/) ? e.message.split('\n').find((l) => /subtree intercepts/.test(l) || /<.*>/.test(l) ) : '').slice(0, 160)); return false; });
+      const done = await page.click('[data-probe="1"]', { timeout: 4000 }).then(() => true).catch((e) => { if (process.env.DEBUG) console.log('   click failed:', e.message.split('\n')[0].slice(0, 90), (e.message.match(/intercepts pointer events/) ? (e.message.split('\n').filter((l) => /intercepts pointer events/.test(l)).pop() || '') : '').slice(0, 160)); return false; });
       await page.evaluate(() => document.querySelectorAll('[data-probe]').forEach((e) => e.removeAttribute('data-probe')));
       return done;
     }
@@ -243,11 +267,31 @@ async function probe(page, surface, ctl, storage) {
   if (needSeed) { await L.ensureSeed(page); needSeed = false; }
   await L.closeOverlays(page);
   await surface.open(page);
+  // The last probe's edit (Bold on the open note) asks "Discard your changes
+  // to this note?" when the surface opens again; left up, it took the next
+  // click (7 of 36 note editor probes read as unfound).
+  await page.click('.confirm-overlay:not(.hidden) button:text-is("Discard")', { timeout: 600 }).then(() => page.waitForTimeout(300)).catch(() => {});
+  // A capture card a probe left open (Start a new note opens it) stays open
+  // across probes: it hides the capture bar's buttons, by design, and its text
+  // box lies over the list's top rows. Each probe starts with it closed, as a
+  // person would close it (its own close button; the draft is kept).
+  await page.click('[data-cc="close"]:visible', { timeout: 600 }).then(() => page.waitForTimeout(250)).catch(() => {});
   CURRENT = surface;
   await clearStacks(page);
   const s0 = await snapshot(page, storage);
   const saved = await L.saveLocal(page);
-  const pressed = await press(page, ctl, surface.root);
+  let pressed = await press(page, ctl, surface.root);
+  // The last probe can leave its target gone (the edited row has no Edit
+  // button, the toolbar closed): the page is loaded afresh, the surface opened
+  // again, and the target looked for once more (L-general-83).
+  if (!pressed) {
+    await L.reboot(page, saved);
+    await L.closeOverlays(page);
+    await surface.open(page);
+    await page.click('.confirm-overlay:not(.hidden) button:text-is("Discard")', { timeout: 600 }).then(() => page.waitForTimeout(300)).catch(() => {});
+    await clearStacks(page);
+    pressed = await press(page, ctl, surface.root);
+  }
   if (!pressed) { await L.reboot(page, saved); return { label: ctl.label, status: 'unfound' }; }
   const dlg = await answerDialogs(page);
   await page.waitForTimeout(WAIT);
@@ -263,10 +307,14 @@ async function probe(page, surface, ctl, storage) {
   needSeed = true;
   const row = { label: ctl.label, via: ctl.via, dlg, ...st, undone: String(s2) === String(s0), redone: null, moved: [...new Set(moved(s0, s1))].join(',') };
   if (!row.undone) row.left = [...new Set(moved(s0, s2))].join(',');
+  //: DEBUG: the first fields that differ, so a NOT UNDONE row says what stayed.
+  if (!row.undone && process.env.DEBUG) for (const k of Object.keys(s0.raw)) { const a = JSON.stringify(canon(s0.raw[k])), b = JSON.stringify(canon(s2.raw[k])); if (a === b) continue; let i = 0; while (i < a.length && a[i] === b[i]) i++; console.log('    left', k, a.length, b.length, a.slice(Math.max(0, i - 60), i + 140), '\n     now', b.slice(Math.max(0, i - 60), i + 140)); }
   if (row.undone) {
     await page.keyboard.press('Control+Shift+z');
     await page.waitForTimeout(WAIT);
-    row.redone = String(await snapshot(page, storage)) === String(s1);
+    const s3 = await snapshot(page, storage);
+    row.redone = String(s3) === String(s1);
+    if (!row.redone && process.env.DEBUG) for (const k of Object.keys(s1.raw)) { const a = JSON.stringify(canon(s1.raw[k])), b = JSON.stringify(canon(s3.raw[k])); if (a === b) continue; let i = 0; while (i < a.length && a[i] === b[i]) i++; console.log('    redo', k, a.length, b.length, a.slice(Math.max(0, i - 60), i + 140), '\n     now', b.slice(Math.max(0, i - 60), i + 140)); }
   }
   return row;
 }
@@ -306,6 +354,10 @@ async function touchSetting(page, key) {
 (async () => {
   const { browser, page } = await L.boot();
   await L.ensureSeed(page);
+  // The page read its lists before the seed went in by the API: on a fresh data
+  // dir the notes list was empty, the note editor never opened and only 20
+  // controls were seen (L-general-83). Loaded again, it shows what was seeded.
+  await L.reboot(page, await L.saveLocal(page));
   const total = { actions: 0, undoable: 0, redoable: 0, exposed: 0 };
   const rows = [];
   for (const surface of [...L.SURFACES, ...EXTRA]) {
@@ -352,10 +404,14 @@ async function touchSetting(page, key) {
             const st = await stackState(page); const s1 = await snapshot(page, true);
             if (String(s1) === String(s0)) r = { label: ctl.label, status: 'nochange' };
             else {
-              await page.keyboard.press('Control+z'); await page.waitForTimeout(WAIT);
+              //: Behind the Settings modal Ctrl+Z is a pause, not a step (settings-wiring.js
+              //: `behindModal`); a setting's door is its toast's Undo, so that is what is pressed.
+              const viaToast = st.toastUndo && await page.evaluate(() => { const b = [...document.querySelectorAll('.toast button, #toast button, .toast-action')].find((x) => /undo/i.test(x.textContent)); if (b) b.click(); return !!b; });
+              if (!viaToast) await page.keyboard.press('Control+z');
+              await page.waitForTimeout(WAIT);
               const s2 = await snapshot(page, true);
               r = { label: ctl.label, ...st, undone: String(s2) === String(s0), redone: null };
-              if (r.undone) { await page.keyboard.press('Control+Shift+z'); await page.waitForTimeout(WAIT); r.redone = String(await snapshot(page, true)) === String(s1); }
+              if (r.undone && !viaToast) { await page.keyboard.press('Control+Shift+z'); await page.waitForTimeout(WAIT); r.redone = String(await snapshot(page, true)) === String(s1); }
             }
           }
         } else r = await probe(page, surface, ctl, false);
@@ -370,6 +426,7 @@ async function touchSetting(page, key) {
     console.log(`${surface.name}: actions ${acts.length}, undoable ${undo.length}, redoable ${redo.length} (probed ${results.length}, no change ${results.filter((r) => r.status === 'nochange').length}, unfound/error ${results.filter((r) => r.status && r.status !== 'nochange').length}, skipped ${skipped}${ctls.length > LIMIT ? ', capped at ' + LIMIT : ''})`);
     for (const r of acts.filter((r) => !r.undone)) console.log(`  NOT UNDONE: ${r.label}  [moved ${r.moved || 'settings'}; stack app ${r.app} board ${r.board}, bar ${r.bar}, toast ${r.toastUndo}]`);
     for (const r of acts.filter((r) => r.undone && !r.redone)) console.log(`  NO REDO: ${r.label}`);
+    for (const r of results.filter((r) => r.status && r.status !== 'nochange')) console.log(`  UNFOUND: ${r.label} (${r.status})`);
     rows.push({ surface: surface.name, acts: acts.length, undo: undo.length });
   }
   console.log(`TOTAL: actions ${total.actions}, undoable ${total.undoable}, redoable ${total.redoable}, controls exposed ${total.exposed} (${process.env.THEME || 'light'})`);

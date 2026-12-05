@@ -95,6 +95,9 @@ class MoveBody(BaseModel):
     category: str = Field(min_length=1, max_length=100)
     #: An undo's own: how the notes were filed before the move it reverses.
     user_filed: bool | None = None
+    #: An undo's own too: who filed them (`previous[].filing_state`). Never
+    #: `pending`, which would start the composer's poller on a settled note.
+    filing_state: str | None = Field(default=None, pattern="^(done|failed|auto|standin|words)$")
 
 
 class SplitBody(BaseModel):
@@ -128,9 +131,11 @@ def _ids_in(session: Session, category_id: int) -> list[int]:
     return list(session.scalars(select(Entry.id).where(Entry.category_id == category_id)))
 
 
-def _move(session: Session, entries: list, name: str, user_filed: bool | None = None) -> list[dict]:
+def _move(
+    session: Session, entries: list, name: str, user_filed: bool | None = None, filing_state: str | None = None
+) -> list[dict]:
     """Move notes into a category by name (made if new); `entry/moving.py`."""
-    return moving.to_category(session, entries, name, user_filed)
+    return moving.to_category(session, entries, name, user_filed, filing_state)
 
 
 #: Same reasoning as the tag list: this feeds the sidebar and every filing
@@ -165,7 +170,7 @@ def create_category(body: CreateBody, session: Session = Depends(get_session)) -
 def move_notes(body: MoveBody, session: Session = Depends(get_session)) -> dict:
     """Move chosen notes into a category, made if it does not exist yet."""
     entries = list(session.scalars(select(Entry).where(Entry.id.in_(body.entry_ids), Entry.is_deleted == False)))  # noqa: E712
-    previous = _move(session, entries, body.category.strip(), body.user_filed)
+    previous = _move(session, entries, body.category.strip(), body.user_filed, body.filing_state)
     return {"category": body.category.strip(), "moved": len(previous), "previous": previous}
 
 

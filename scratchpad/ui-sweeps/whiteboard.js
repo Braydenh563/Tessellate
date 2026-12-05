@@ -10,7 +10,7 @@
 // panel with one control height; no tool button has its own border.
 //
 // VIEWPORT=390x844 and THEME=dark both work (lib.js reads the theme).
-const { boot, OUT } = require("./lib.js");
+const { boot, OUT, newBoard: libNewBoard } = require("./lib.js");
 const { execSync } = require("child_process");
 
 const [VW, VH] = (process.env.VIEWPORT || "1440x900").split("x").map(Number);
@@ -33,16 +33,7 @@ function ok(name, good, detail) {
 // never opens (archive/agent-remaining/mindmap.md, "what the next run should not
 // repeat").
 async function newBoard(page, name, type) {
-  await page.click('[data-tab="library"]');
-  await page.waitForTimeout(500);
-  await page.click('[data-target="library-view-whiteboard"]');
-  await page.waitForTimeout(700);
-  await page.evaluate(() => document.getElementById("wb-boards-new").click());
-  await page.waitForTimeout(700);
-  await page.fill("#wb-template-name", name);
-  if (type === "map") await page.click('#wb-template-kind button[data-value="map"]');
-  await page.click("#wb-template-create");
-  await page.waitForTimeout(2500);
+  await libNewBoard(page, name, type);
   await page.keyboard.press("Escape");
 }
 
@@ -52,7 +43,13 @@ async function newBoard(page, name, type) {
 // slider and Playwright retries it for thirty seconds (Phase 2 removes the
 // drawer; until then the sweep aims around it).
 async function clickCanvas(page) {
-  await page.click("#whiteboard-container", { position: { x: 40, y: 300 } });
+  // The board sidebar's rail now sits on the container's left edge, so aim just past it.
+  const x = await page.evaluate(() => {
+    const c = document.getElementById("whiteboard-container").getBoundingClientRect();
+    const side = document.getElementById("wb-sidebar")?.getBoundingClientRect();
+    return Math.round((side && side.width ? Math.max(c.left, side.right) - c.left : 0) + 40);
+  });
+  await page.click("#whiteboard-container", { position: { x, y: 300 } });
   await page.waitForTimeout(150);
 }
 
@@ -68,6 +65,9 @@ async function clickCanvas(page) {
     const out = [];
     for (const b of document.querySelectorAll("#wb-tools-panel [data-tool], #wb-tools-panel [data-wb-key]")) {
       if (b.closest('[data-wb-surface="map"]')) continue;
+      // The flyout's More group (the owner, 2026-10-11) is reached by a click
+      // in the flyout, with no letters left for it (noted on L-world-class-399): keys stay on the rail and the four.
+      if (b.closest(".wb-shape-menu-more")) continue;
       out.push({
         tool: b.dataset.tool || b.id,
         key: b.dataset.wbKey || null,
@@ -444,7 +444,11 @@ async function clickCanvas(page) {
         hidden: bar.classList.contains("hidden"),
         size: `${Math.round(box.width)}x${Math.round(box.height)}`,
         controls: [...bar.querySelectorAll("button, input, select, .seg")].filter((c) => c.offsetParent !== null && !c.closest(".wb-board-menu")).length,
-        groups: [...bar.querySelectorAll(":scope > [data-wb-ctx]")].filter((g) => !g.classList.contains("hidden")).map((g) => g.dataset.wbCtx),
+        // A wrapped bar folds groups into More's own section (whiteboard-bar.js
+        // wbFoldContextBar), the same controls: they count as the bar's, in the table's order.
+        groups: [...bar.querySelectorAll(":scope > [data-wb-ctx]"), ...document.querySelectorAll("#wb-context-overflow > [data-wb-ctx]")]
+          .filter((g) => !g.classList.contains("hidden")).map((g) => g.dataset.wbCtx)
+          .sort((a, b) => ["ink", "route", "caps", "stroke", "fill", "text", "arrange", "order", "common"].indexOf(a) - ["ink", "route", "caps", "stroke", "fill", "text", "arrange", "order", "common"].indexOf(b)),
         more: [...document.querySelectorAll("#wb-context-menu [data-wb-ctx]")].filter((g) => !g.classList.contains("hidden")).map((g) => g.dataset.wbCtx),
         startcap: document.getElementById("wb-prop-startcap").value,
         endcap: document.getElementById("wb-prop-endcap").value,
@@ -454,7 +458,9 @@ async function clickCanvas(page) {
   };
 
   const want = {
-    line: ["ink", "stroke", "order", "common"],
+    // A straight line takes ends whether or not it has one yet (the owner,
+    // 2026-10-11, whiteboard-handles.js wbSketchTakesCaps): this said no ends before.
+    line: ["ink", "caps", "stroke", "order", "common"],
     arrow: ["ink", "caps", "stroke", "order", "common"],
     shape: ["ink", "stroke", "fill", "order", "common"],
     text: ["ink", "text", "order", "common"],
@@ -473,8 +479,8 @@ async function clickCanvas(page) {
     Object.entries(seen).map(([k, v]) => `${k}: ${v.groups.join("+")} (${v.controls} controls, ${v.size})`).join("; "),
   );
   ok(
-    "a plain line offers no line ends, an arrow does",
-    !seen.line.groups.includes("caps") && seen.arrow.groups.includes("caps"),
+    "a plain line and an arrow both offer line ends",
+    seen.line.groups.includes("caps") && seen.arrow.groups.includes("caps"),
     `line ${seen.line.groups.join("+")}, arrow ${seen.arrow.groups.join("+")}`,
   );
   // The caps come off the object, never off the tool's default: the arrow was

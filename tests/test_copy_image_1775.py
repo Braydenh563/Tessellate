@@ -45,6 +45,8 @@ const ctx = {
   location: { href: "http://x.test/app", origin: "http://x.test" },
   toasts,
   toast: (message, kind) => toasts.push([message, kind]),
+  //: The realiser's done line ("{what}.") around the words (status.js).
+  voiceLine: (key, what) => `${what}.`,
   mediaSrc: (url) => url,
   api: async (path) => { log.push(["api", path]); return { blob: async () => ({ type: scenario.includes("jpeg") ? "image/jpeg" : "image/png", size: 3 }) }; },
   saveFile: async () => {},
@@ -251,3 +253,13 @@ def test_a_picture_in_a_note_card_is_not_claimed_by_the_notes_row_menu():
     claimed = json.loads(out.stdout)
     #: The row keeps its right-click; a bare picture inside it goes to the picture menu (Copy image); a file card keeps its own.
     assert claimed == {"row": True, "row img": False, "row img att-card": True}
+
+
+def test_the_lightbox_picture_button_wears_the_copy_glyph_and_the_text_button_does_not_share_it():
+    #: The owner: the copy-image button showed a picture icon. It takes the app's copy glyph; the read-text button, which
+    #: sits beside it, takes the text glyph so the two are not the same drawing.
+    from tests._app_js import app_js_text
+
+    lightbox = app_js_text()
+    assert 'actionBtn("ph:copy", "Copy image (Ctrl+C)"' in lightbox
+    assert 'actionBtn("ph:text-aa", "Copy the text read from this image"' in lightbox

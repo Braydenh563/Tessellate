@@ -7,8 +7,10 @@
    recorder named for what it makes, its transcript saved as a plain note.
    Here rather than beside `.meeting-into` (02-chat-graph.css) for the boot
    budget: the recorder opens only after this bundle has loaded. */
-#meeting-overlay.voice-note :is(.meeting-kind-meeting, .meeting-save-new),
-#meeting-overlay:not(.voice-note) :is(.meeting-kind-voice, .meeting-save-voice) {
+#meeting-overlay.voice-note .meeting-kind-meeting,
+#meeting-overlay.voice-note .meeting-save-new,
+#meeting-overlay:not(.voice-note) .meeting-kind-voice,
+#meeting-overlay:not(.voice-note) .meeting-save-voice {
   display: none;
 }
 
@@ -501,7 +503,7 @@
 
 /* **The device as a chip** (V7): the microphone in use, pressed to fold
    out its controls, rather than a line of grey text. By id: the fold
-   recipe's own summary rule (08-consistency.css) is three classes deep. */
+   recipe's own summary rule (a component file (08-consistency.css until UI plan 13b)) is three classes deep. */
 #meeting-mic > summary {
   display: inline-flex;
   width: fit-content;

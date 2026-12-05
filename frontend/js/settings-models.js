@@ -202,7 +202,7 @@
     try {
       await api(`/models/jobs/cancel?kind=pull&name=${encodeURIComponent(model.name)}`, { method: "POST" });
       //: The row used to vanish with nothing said (HR19).
-      toast(`Stopped downloading ${model.name}.`);
+      toast(voiceLine("done", `Stopped downloading ${model.name}`));
     } catch (error) {
       toast(error.message, true);
     }
@@ -235,7 +235,7 @@
     if (!(await confirmDialog(`Remove “${installedName}” from Ollama? This frees its disk space, you can re-download it any time.`))) return;
     try {
       await api("/models/delete", { method: "POST", body: JSON.stringify({ name: installedName }) });
-      toast(`Removed ${installedName}.`);
+      toast(voiceLine("done", `Removed ${installedName}`));
       refreshModelStatus();
     } catch (error) {
       toast(error.message, true);
@@ -283,8 +283,8 @@
       run: async () => {
         //: The shared helper: it falls back where the clipboard API is absent
         //: (the desktop window over plain http), as every copy path does.
-        if (await copyToClipboard(model.name)) toast("Copied the name.");
-        else toast("Couldn't copy it from here.", "info");
+        if (await copyToClipboard(model.name)) toast(voiceLine("done", "Copied the name"));
+        else toast(voiceLine("failed", "copy it from here"), "info");
       },
     });
     if (state.installed) {
@@ -324,6 +324,47 @@
       state.pull ? [state.pull.status, state.pull.error] : null, modelHardwareGb,
     ]);
   }
+
+  //: **A card carries no listeners of its own** (L-ui-modernisation-206: 16 cards x 6 listeners per open).
+  //: Its buttons are plain buttons whose action sits in a WeakMap, and one `click` on the pane root runs
+  //: it. The ⋯ is a stub until pressed: the first press builds the real `kebabMenu` (rows, keyboard,
+  //: escape wiring) in its place and opens it, so a card nobody opens a menu on never builds one.
+  const modelActs = new WeakMap(); // button -> (button) => void
+  const modelMenus = new WeakMap(); // stub wrap -> { model, state }
+
+  function modelAction(label, title, run, ghost) {
+    const button = smallButton(label, title, null, ghost);
+    modelActs.set(button, run);
+    return button;
+  }
+
+  function modelMenuStub(model, state) {
+    const wrap = kebabMenu(null, `More for ${model.name}`);
+    modelMenus.set(wrap, { model, state });
+    return wrap;
+  }
+
+  function wireModelCards() {
+    document.getElementById("settings-models")?.addEventListener("click", (event) => {
+      const button = event.target.closest?.(".model-card button");
+      if (!button) return;
+      const run = modelActs.get(button);
+      if (run) {
+        run(button);
+        return;
+      }
+      const stub = button.parentElement;
+      const info = modelMenus.get(stub);
+      if (!info || !button.classList.contains("kebab-opener")) return;
+      const real = kebabMenu(modelMenuItems(info.model, info.state), `More for ${info.model.name}`);
+      //: Stopped here: this press's target is gone from the page, and a document-level outside-click
+      //: closer would read it as a click away from the menu the nested press just opened.
+      event.stopPropagation();
+      stub.replaceWith(real);
+      real.querySelector("button").click();
+    });
+  }
+  onSurface("settings", wireModelCards);
 
   function buildModelCard(model, state) {
     const card = document.createElement("article");
@@ -418,16 +459,16 @@
     const filled = !!model.recommended || !!model.custom;
     let primary = null;
     if (state.kind === "downloading") {
-      primary = smallButton("Cancel download", `Stop downloading ${model.name}`, (event) => modelCancel(model, event.currentTarget), true);
+      primary = modelAction("Cancel download", `Stop downloading ${model.name}`, (button) => modelCancel(model, button), true);
     } else if (state.kind === "installed") {
       const purpose = model.custom ? null : model.purpose_key;
       const use = purpose && MODEL_USE[purpose];
       if (use && !state.roles.includes(use.role)) {
-        primary = smallButton(use.label, `Use ${state.installed} for ${use.role}`, (event) => modelUse(model, purpose, state.installed, event.currentTarget), !filled);
+        primary = modelAction(use.label, `Use ${state.installed} for ${use.role}`, (button) => modelUse(model, purpose, state.installed, button), !filled);
       }
     } else {
       const label = state.kind === "failed" ? "Retry" : "Download";
-      primary = smallButton(label, `Download ${model.name} with Ollama`, (event) => modelDownload(model, event.currentTarget), !filled || model.fit === "too_big");
+      primary = modelAction(label, `Download ${model.name} with Ollama`, (button) => modelDownload(model, button), !filled || model.fit === "too_big");
       primary.dataset.thisComputer = "";
       if (state.offline) {
         primary.disabled = true;
@@ -438,7 +479,7 @@
       primary.classList.add("model-card-primary");
       actions.appendChild(primary);
     }
-    const menu = state.kind !== "downloading" && kebabMenu(modelMenuItems(model, state), `More for ${model.name}`);
+    const menu = state.kind !== "downloading" && modelMenuStub(model, state);
     //: **No main button: the menu sits in the head, top right** (the owner,
     //: 2026-10-06, "wierd gaps on model cards"). An installed card's foot held
     //: only the ⋯, pinned to the bottom under an empty band.
@@ -708,7 +749,7 @@
     try {
       await putModelHardware(body);
     } catch (error) {
-      toast(error.message || "Couldn't save the hardware override.", true);
+      toast(error.message || voiceLine("failed", "save the hardware override"), true);
       return;
     }
     openModelHardwareForm(false);
@@ -817,6 +858,16 @@
       if (modelLastStatus) renderSuggested(modelLastStatus);
     }
   });
+  //: **Who answers plain Ask** (L737, the owner, 2026-11-12): the Ask box's AI switch as a Settings choice, one stored value
+  //: (`ask-answer-from`, "ai" by default). Ask's own file listens for the change event, so nothing here calls into it.
+  const answerer = $("ask-answerer-select");
+  if (answerer) {
+    answerer.value = prefs.get("ask-answer-from") === "notes" ? "notes" : "ai";
+    answerer.addEventListener("change", () => {
+      prefs.set("ask-answer-from", answerer.value === "notes" ? "notes" : "ai");
+      document.dispatchEvent(new Event("ask-answerer-changed"));
+    });
+  }
   $("suggested-hide-big")?.addEventListener("change", (event) => {
     try {
       prefs.set("hideBigModels", event.target.checked ? "1" : "0");

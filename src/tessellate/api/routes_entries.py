@@ -26,6 +26,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from tessellate.ai import (
+    composer_gist,
     extractor,
     filing_certainty,
     janitor,
@@ -73,6 +74,7 @@ from tessellate.entry import manager_text
 from tessellate.entry import manager_purge
 from tessellate.entry import manager_private
 from tessellate.entry import meetings as meeting_shape
+from tessellate.entry import provenance
 from tessellate.entry import properties as note_properties
 from tessellate.entry.tagnames import inline_tags, normalise_tags
 from tessellate.repo import content as content_repo
@@ -111,6 +113,7 @@ def _to_out(
     documents: list | None = None,
     links: list | None = None,
     attachments: list | None = None,
+    transcribed: bool | None = None,
 ) -> EntryOut:
     # Decrypted here if private and the vault is open, every read of a
     # note's text goes through this one helper.
@@ -129,6 +132,13 @@ def _to_out(
     resolved_links = manager_links.links_for_entry(session, entry) if links is None else links
     resolved_attachments = (
         manager_purge.attachments_for(session, entry) if attachments is None else attachments
+    )
+    #: Where the note came from (`entry/provenance.py`); the audio check is one query unless a list pre-fetched it.
+    source_kind, source_label = provenance.source_kind(
+        getattr(entry, "source_url", None),
+        getattr(entry, "source_path", None),
+        bool(provenance.transcribed_ids(session, [entry.id])) if transcribed is None and entry.id else bool(transcribed),
+        provenance.origin_label(session, getattr(entry, "origin_document_id", None)),
     )
     return EntryOut(
         id=entry.id,
@@ -163,6 +173,8 @@ def _to_out(
         source_url=getattr(entry, "source_url", None),
         source_title=getattr(entry, "source_title", None),
         source_path=getattr(entry, "source_path", "") or "",
+        source_kind=source_kind,
+        source_label=source_label,
         is_board=bool(getattr(entry, "is_board", False)),
         board_kind=getattr(entry, "board_kind", None),
         map_topic=bool(getattr(entry, "map_topic", False)),
@@ -319,6 +331,18 @@ def _keep_suggestions(session: Session, entry, filed_by: str | None) -> None:  #
     entry.suggested_tags = json.dumps(keep[: tagging.TAG_LIMIT])
 
 
+def _keep_suggestions_safely(session: Session, entry, entry_id: int, filed_by: str | None) -> None:  # noqa: ANN001
+    """`_keep_suggestions` in a savepoint: a database error in it (a failed
+    flush, a locked table) rolls back the suggestions alone, so the commit
+    after it still settles the filing (PR 242 review: the session was left
+    in a failed transaction and the whole filing was marked failed)."""
+    try:
+        with session.begin_nested():
+            _keep_suggestions(session, entry, filed_by)
+    except Exception:
+        logger.warning("couldn't keep tag suggestions for entry %s", entry_id, exc_info=True)
+
+
 def _engine_tags(session: Session, content: str, have: list[str], model: list[str], entry_id: int | None) -> list[str]:
     """One engine on every path (INBOX 781): a model's tags kept only where
     the note has a word for them (WORLD_CLASS 23, decision 5: its reply to
@@ -342,6 +366,7 @@ def _to_out_bulk(session: Session, entries: list) -> list[EntryOut]:
     documents_by_id = manager.documents_for_entries_bulk(session, ids)
     links_by_id = manager.links_for_entries_bulk(session, ids)
     attachments_by_id = manager_purge.attachments_for_entries_bulk(session, ids)
+    heard = provenance.transcribed_ids(session, ids)
     return [
         _to_out(
             session,
@@ -351,6 +376,7 @@ def _to_out_bulk(session: Session, entries: list) -> list[EntryOut]:
             documents=documents_by_id.get(e.id, []),
             links=links_by_id.get(e.id, []),
             attachments=attachments_by_id.get(e.id, []),
+            transcribed=e.id in heard,
         )
         for e in entries
     ]
@@ -551,8 +577,13 @@ def _settle_filed_entry(session, entry, entry_id: int, late, category, confidenc
 
 
 def _embed_and_tidy(session, entry, entry_id: int, filed_by, run) -> None:
-    """Embed the settled note, look for a near duplicate, keep tag
-    suggestions and run Tidy's automatic reviews."""
+    """Embed the settled note, look for a near duplicate and run Tidy's
+    automatic reviews (its tag suggestions are kept before it settles).
+
+    Off the request path only: Tidy's reviews run inline here, so the one
+    caller is the filing job's worker (`_file_entry_in_background`, jobstore
+    "file-entry"); a route calling this would hold its request for them
+    (`tests/test_kept_suggestions.py`)."""
     deps.store_quietly(session, entry)
     duplicate = _find_near_duplicate(session, entry)
     if duplicate is not None:
@@ -560,12 +591,6 @@ def _embed_and_tidy(session, entry, entry_id: int, filed_by, run) -> None:
     session.commit()
     if run is not None:
         run.say("Saved its search vector and checked for a near duplicate.")
-    try:
-        _keep_suggestions(session, entry, filed_by)
-        session.commit()
-    except Exception:
-        logger.warning("couldn't keep tag suggestions for entry %s", entry_id, exc_info=True)
-        session.rollback()
     # Tidy's reviews a person switched on (INBOX 691, off by
     # default): after filing, as `system:tidy`, each run undoable
     # from Tidy's history. Never raises.
@@ -587,7 +612,7 @@ def _mark_filing_failed(entry_id: int) -> None:
 
 
 def _file_entry_in_background(entry_id: int, workspace_id: str) -> None:
-    """Decide a deferred note's category after its POST has already returned.
+    """Decide a background-filed note's category after its POST has already returned.
 
     Runs on its own daemon thread with its own session, the same shape
     `core/ocr.py`'s `extract_in_background` uses and for the same reason:
@@ -650,6 +675,13 @@ def _file_entry_in_background(entry_id: int, workspace_id: str) -> None:
                 if (getattr(entry, "filing_state", "") or "") != "pending":
                     return
                 run = _settle_filed_entry(session, entry, entry_id, late, category, confidence, filed_by)
+                # **Suggestions in the same commit as the settled state.**
+                # Kept after it, a reader polling `/entries/{id}/filing`
+                # saw the note settled and read `suggested_tags` as []
+                # (review of PR 240). The notebook's own only: the model's
+                # are a round-trip, and the state must not wait for one
+                # (PR 242 review); they land in a second commit below.
+                _keep_suggestions_safely(session, entry, entry_id, None)
                 # **Settled first, embedded after.** The vector and the
                 # near-duplicate search used to land before `filing_state`
                 # did, so the card said "Filing…" for as long as the
@@ -659,6 +691,9 @@ def _file_entry_in_background(entry_id: int, workspace_id: str) -> None:
                 # anything to compare against; a duplicate found after the
                 # poller has stopped is simply not toasted.
                 session.commit()
+                if filed_by == "llm":
+                    _keep_suggestions_safely(session, entry, entry_id, filed_by)
+                    session.commit()
                 _embed_and_tidy(session, entry, entry_id, filed_by, run)
     except Exception:
         logger.warning("background filing failed for entry %s", entry_id, exc_info=True)
@@ -822,7 +857,7 @@ def _apply_flags(session: Session, entry, body) -> None:  # noqa: ANN001
 
 def _decide_filing(session: Session, body: EntryCreate, parent) -> tuple[str, int, str, bool]:  # noqa: ANN001
     """`(category, confidence, filed_by, defer)` for a new note."""
-    # Deferred only when nothing else already decides the category: with an
+    # Filed in the background only when nothing else already decides the category: with an
     # explicit `category` or a `parent_id` there is no model call to wait
     # for, so deferring would add a round trip and buy nothing.
     defer = body.defer_filing and not body.category and parent is None
@@ -871,7 +906,7 @@ def _finish_new_entry(session: Session, entry, body: EntryCreate, defer: bool) -
     """Everything after the commit that must never cost someone their note."""
     if not defer:
         #: Filed already: keep its tag suggestions now, from the notebook's
-        #: own tags (no second model call on the request; a deferred note
+        #: own tags (no second model call on the request; a background-filed note
         #: gets the model's in the background pass).
         try:
             _keep_suggestions(session, entry, None)
@@ -885,7 +920,7 @@ def _finish_new_entry(session: Session, entry, body: EntryCreate, defer: bool) -
     # rather than swallowed, so a backend that has stopped working shows up in
     # Settings, Logs instead of quietly shrinking search.
     #
-    # Skipped when filing is deferred: the same background thread does it,
+    # Skipped when filing runs in the background: the same background thread does it,
     # right before the near-duplicate search that depends on it.
     if not defer:
         deps.store_quietly(session, entry)
@@ -914,6 +949,26 @@ def _finish_new_entry(session: Session, entry, body: EntryCreate, defer: bool) -
     # content may already be encrypted at rest, and this is the plaintext
     # that was actually just submitted, before that happens.
     _process_committed_media(session, body.content)
+    # Filed on the request: Tidy's switched-on reviews run after it, as the
+    # background pass runs them for a deferred note (L392: only that pass
+    # called them, so a note filed with no model never did). Off the request
+    # and in their own session (review 5899359161): inline, a failing review
+    # rolled back the request's session and the save waited on every review.
+    if not defer:
+        jobs.future("tidy", _tidy_in_background, session.info.get("workspace_id") or "default")
+
+
+def _tidy_in_background(workspace_id: str) -> None:
+    """Tidy's switched-on reviews for a note filed on its request, in the note's space."""
+    from tessellate.core.database import impersonate_workspace
+    from tessellate.entry import tidy
+
+    try:
+        with deps.get_db().session() as session:
+            with impersonate_workspace(session, workspace_id):
+                tidy.run_automatic(session)
+    except Exception:
+        logger.warning("automatic tidy after a save failed", exc_info=True)
 
 
 def _starts_sealed(session: Session, body: EntryCreate) -> tuple[bool, bool]:
@@ -1367,7 +1422,7 @@ def _filing_why(session: Session, entry, category: str) -> str:  # noqa: ANN001
 
 @router.get("/{entry_id}/filing")
 def filing_status(entry_id: int, session: Session = Depends(get_session)) -> dict:
-    """Where a deferred note ended up, the one thing the composer polls.
+    """Where a background-filed note ended up, the one thing the composer polls.
 
     Deliberately not `GET /entries/{id}`: that serialises links, documents,
     dates and attachments through four more queries, and a poller running
@@ -1777,6 +1832,7 @@ def _previewed(rows: list[EntryOut], preview: int) -> list[EntryOut]:
         row.tasks_done = len(_TASK_DONE.findall(row.content))
         row.wiki_linked = bool(_WIKI_LINK.search(row.content))
         row.heading_count = _heading_count(row.content)
+        row.gist = "" if row.is_private else composer_gist.gist(row.content)
         #: A meeting's card reads its sections from the whole text (`meetingGlance`), so a meeting is sent whole. So is
         #: a private note: the index never reads one, so the list's filter box matches it on the text the list holds
         #: (INBOX 1525 review). Locked, its text is the short placeholder anyway.
@@ -2968,6 +3024,8 @@ def extract_commit(body: ExtractCommitBody, session: Session = Depends(get_sessi
         if document is not None:
             for entry in created:
                 manager.link_document(session, document.id, entry.id)
+                entry.origin_document_id = document.id
+            session.commit()
 
     links_created = 0
     for link in body.links:

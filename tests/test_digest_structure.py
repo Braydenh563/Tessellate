@@ -20,6 +20,14 @@ from datetime import timedelta
 
 from tessellate.api.routes_insights import digest_structure_note
 from tessellate.core.database import Entry, EntryLink, utcnow
+import pytest
+from tests._clock import SUITE_NOW, pin_clock
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
 
 
 def _note(session, content, days_ago=0, private=False):
@@ -144,7 +152,7 @@ def test_digest_never_sends_a_private_note_to_the_model(ai_client, fake_ollama):
 
 
 def test_digest_empty_week_is_cacheable(client):
-    # An empty week is a stable fact → safe to cache (Wave J follow-up).
+    # An empty week is a stable fact → safe to cache (from Wave J).
     assert client.post("/insights/digest").json()["cacheable"] is True
 
 
@@ -180,7 +188,8 @@ def test_digest_streams_in_chunks(ai_client, fake_ollama):
 def test_digest_stream_handles_an_empty_week(ai_client):
     events = _ndjson(ai_client.post("/insights/digest/stream"))
     answer = "".join(e["delta"] for e in events if e["type"] == "answer")
-    assert "Nothing was saved" in answer
+    # L-chat-270: the line is composed in the chat voice now, so the test reads the fact (nothing saved, a week), not one wording.
+    assert "saved" in answer.lower() and ("7 days" in answer or "week" in answer.lower() or "seven days" in answer)
     assert events[-1]["cacheable"] is True
 
 

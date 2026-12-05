@@ -11,17 +11,19 @@ import hashlib
 import json
 import logging
 import os
+import re
 import tempfile
 import zipfile
 from pathlib import Path
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Query, Response, UploadFile
+from fastapi.responses import FileResponse, StreamingResponse
 
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import clock
 from tessellate import __version__
 from tessellate.core import backup_bundle, deps, jobruns, jobs, logbuffer, paths
 from tessellate.core.database import Entry, utcnow
@@ -157,6 +159,16 @@ def build_markdown_export(session: Session, ids: list[int] | None = None) -> byt
     is recorded too: "where did this zip come from" is the same question
     either way.
     """
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        write_markdown_notes(session, ids, archive)
+    return buffer.getvalue()
+
+
+def write_markdown_notes(session: Session, ids: list[int] | None, archive: zipfile.ZipFile, prefix: str = "") -> None:
+    """The export's .md files written into `archive` under `prefix`, and its
+    audit line. The board folder writes them straight into its spool (review
+    of #222): it used to build this zip in memory and copy it note by note."""
     _categories, entries, _links = _export_rows(session)
     #: A selection (WORLD_CLASS_PLAN 5 item 6, section 8 row 30): the same
     #: files the whole export writes, for these notes only.
@@ -164,41 +176,37 @@ def build_markdown_export(session: Session, ids: list[int] | None = None) -> byt
         wanted = set(ids)
         entries = [entry for entry in entries if entry.id in wanted]
     category_names = manager.bulk_category_names(session, entries)
-    
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-        for entry in entries:
-            cat_name = category_names.get(entry.category_id, manager.UNCATEGORISED)
-            folder = (
-                "_recycle-bin"
-                if entry.is_deleted
-                else paths.slug(cat_name)
-            )
-            tags = manager.entry_tags(entry)
-            front = [
-                "---",
-                f"category: {cat_name}",
-                f"created: {entry.created_at.isoformat()}",
-            ]
-            if tags:
-                front.append(f"tags: [{', '.join(tags)}]")
-            if entry.pinned:
-                front.append("pinned: true")
-            readable = manager_text.readable_content(entry)
-            #: KG4: the note's own properties join the app's in one block.
-            from tessellate.entry import properties as note_properties
+    for entry in entries:
+        cat_name = category_names.get(entry.category_id, manager.UNCATEGORISED)
+        folder = (
+            "_recycle-bin"
+            if entry.is_deleted
+            else paths.slug(cat_name)
+        )
+        tags = manager.entry_tags(entry)
+        front = [
+            "---",
+            f"category: {cat_name}",
+            f"created: {entry.created_at.isoformat()}",
+        ]
+        if tags:
+            front.append(f"tags: [{', '.join(tags)}]")
+        if entry.pinned:
+            front.append("pinned: true")
+        readable = manager_text.readable_content(entry)
+        #: KG4: the note's own properties join the app's in one block.
+        from tessellate.entry import properties as note_properties
 
-            end = note_properties.block_end(readable)
-            if end:
-                front.extend(line for line in readable[:end].rstrip("\n").split("\n")[1:-1] if line.strip())
-                readable = readable[end:].lstrip("\n")
-            front.append("---")
-            body = "\n".join(front) + f"\n\n{readable}\n"
-            archive.writestr(f"{folder}/{entry.id}-{paths.slug(readable, 30)}.md", body)
+        end = note_properties.block_end(readable)
+        if end:
+            front.extend(line for line in readable[:end].rstrip("\n").split("\n")[1:-1] if line.strip())
+            readable = readable[end:].lstrip("\n")
+        front.append("---")
+        body = "\n".join(front) + f"\n\n{readable}\n"
+        archive.writestr(f"{prefix}{folder}/{entry.id}-{paths.slug(readable, 30)}.md", body)
     detail = "markdown" if ids is None else f"markdown, {len(entries)} selected"
     manager.log_action(session, "exported", "data", detail=detail)
     session.commit()
-    return buffer.getvalue()
 
 
 @router.get("/export/markdown")
@@ -215,6 +223,141 @@ def export_markdown(
         content=build_markdown_export(session, chosen),
         media_type="application/zip",
         headers={"Content-Disposition": "attachment; filename=tessellate-markdown.zip"},
+    )
+
+
+#: A board's picture as uploads, not JSON (review 5907752577): a board with
+#: its pictures inlined passes the 16 MB JSON cap (`security.JSON_BODY_BYTES`)
+#: and met a 413; an upload keeps the large cap, and the PNG goes as bytes.
+BOARD_SVG_MAX = 64 * 1024 * 1024
+BOARD_PNG_MAX = 96 * 1024 * 1024
+
+
+#: The zip spills to disk past this, and the uploads are copied in chunks of
+#: `_CHUNK` (review 6008796874, finding 7): read whole, a 64 MB picture and a
+#: 96 MB PNG were held as bytes, then again inside an in-memory zip and once
+#: more as the response body, over 300 MB at the peak.
+_SPOOL_MAX = 4 * 1024 * 1024
+_CHUNK = 1024 * 1024
+
+
+def _upload_size(upload: UploadFile) -> int:
+    upload.file.seek(0, os.SEEK_END)
+    size = upload.file.tell()
+    upload.file.seek(0)
+    return size
+
+
+def _check_upload(upload: UploadFile, limit: int, what: str, magic) -> bool:
+    """The cap, then whether the first bytes are the kind asked for, without
+    reading the file into memory. The caller names the refusal, a fixed sentence."""
+    if _upload_size(upload) > limit:
+        raise HTTPException(status_code=413, detail=f"The {what} is too large to export.")
+    head = upload.file.read(_SVG_HEAD_BYTES)
+    upload.file.seek(0)
+    return bool(magic(head))
+
+
+#: What may come before an SVG's `<svg`: an XML declaration, comments and a
+#: DOCTYPE (review of #222: an editor's file with a BOM, its "Generator"
+#: comment or the SVG 1.1 DOCTYPE was refused). Skipped, never trusted: what
+#: follows must still be `<svg`.
+_SVG_PROLOGUE = re.compile(rb"\s*(?:<\?xml[^>]{0,400}\?>|<!--.{0,4000}?-->|<!DOCTYPE[^>\[]{0,400}(?:\[[^\]]{0,4000}\])?\s*>)", re.S | re.I)
+_SVG_HEAD_BYTES = 16 * 1024
+
+
+def _is_svg(head: bytes) -> bool:
+    head = head.removeprefix(b"\xef\xbb\xbf")
+    at = 0
+    while match := _SVG_PROLOGUE.match(head, at):
+        at = match.end()
+    return head[at:].lstrip().startswith(b"<svg")
+
+
+def _is_png(head: bytes) -> bool:
+    return head.startswith(b"\x89PNG")
+
+
+def _copy_into(archive: zipfile.ZipFile, arcname: str, source, *, utf8: bool = False) -> None:
+    """One upload into the zip, a chunk at a time. `utf8` checks the text as it
+    goes (an SVG that is not UTF-8 is refused, as the whole-file decode did)."""
+    import codecs
+
+    decoder = codecs.getincrementaldecoder("utf-8")() if utf8 else None
+    with archive.open(arcname, "w") as out:
+        while chunk := source.read(_CHUNK):
+            if decoder is not None:
+                try:
+                    decoder.decode(chunk)
+                except UnicodeDecodeError:
+                    raise HTTPException(status_code=422, detail="That is not an SVG picture.") from None
+            out.write(chunk)
+    if decoder is not None:
+        try:
+            decoder.decode(b"", final=True)
+        except UnicodeDecodeError:
+            raise HTTPException(status_code=422, detail="That is not an SVG picture.") from None
+
+
+def build_board_folder(svg, png, slug: str, write_notes=None):  # noqa: ANN001, ANN201
+    """The folder's zip in a SpooledTemporaryFile, rewound; the caller closes
+    it. `svg` and `png` are readable binary files (PNG may be None);
+    `write_notes(archive, prefix)` writes the linked notes into the same zip."""
+    spool = tempfile.SpooledTemporaryFile(max_size=_SPOOL_MAX)
+    try:
+        with zipfile.ZipFile(spool, "w", zipfile.ZIP_DEFLATED) as archive:
+            _copy_into(archive, f"{slug}/{slug}.svg", svg, utf8=True)
+            if png is not None:
+                _copy_into(archive, f"{slug}/{slug}.png", png)
+            if write_notes is not None:
+                write_notes(archive, f"{slug}/notes/")
+    except BaseException:
+        spool.close()
+        raise
+    spool.seek(0)
+    return spool
+
+
+def _stream_and_close(spool):
+    try:
+        while chunk := spool.read(_CHUNK):
+            yield chunk
+    finally:
+        spool.close()
+
+
+@router.post("/export/board-folder")
+def export_board_folder(
+    svg: UploadFile,
+    png: UploadFile | None = None,
+    name: str = Form(default="", max_length=200),
+    ids: str = Form(default="", max_length=60_000),
+    session: Session = Depends(get_session),
+) -> Response:
+    """A board or map as a folder (WORLD_CLASS_PLAN decision 66): its picture
+    as SVG and PNG, and every note it links as Markdown, the same files the
+    selection's Export writes, under `notes/`. One zip, one folder inside.
+    `ids` is the note ids, comma separated; a browser that could not draw a
+    PNG sends none and still exports. Built on disk past 4 MB and streamed."""
+    try:
+        note_ids = sorted({int(part) for part in ids.split(",") if part.strip()})
+    except ValueError:
+        raise HTTPException(status_code=422, detail="The note list could not be read.") from None
+    if len(note_ids) > 5000:
+        raise HTTPException(status_code=422, detail="That is too many notes for one export.")
+    if not _check_upload(svg, BOARD_SVG_MAX, "picture", _is_svg):
+        raise HTTPException(status_code=422, detail="That is not an SVG picture.")
+    if png is not None:
+        if not _check_upload(png, BOARD_PNG_MAX, "PNG", _is_png):
+            raise HTTPException(status_code=422, detail="The PNG could not be read.")
+    #: The ASCII form: it names the download in a header, which is Latin-1.
+    slug = paths.slug(name, 60, ascii_only=True, fallback="board")
+    write_notes = (lambda archive, prefix: write_markdown_notes(session, note_ids, archive, prefix)) if note_ids else None
+    spool = build_board_folder(svg.file, png.file if png is not None else None, slug, write_notes)
+    return StreamingResponse(
+        _stream_and_close(spool),
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{slug}.zip"'},
     )
 
 
@@ -247,7 +390,7 @@ def _exported_created(values: list[str] | None):
         return None
     if parsed.tzinfo is not None:
         parsed = parsed.astimezone(timezone.utc).replace(tzinfo=None)
-    return parsed if parsed <= datetime.now(timezone.utc).replace(tzinfo=None) else None
+    return parsed if parsed <= clock.utc().replace(tzinfo=None) else None
 
 
 def _keep_exported_state(session: Session, entry, meta: dict) -> None:

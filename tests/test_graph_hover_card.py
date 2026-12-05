@@ -16,13 +16,14 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._js_scope import gc_frame, unwrapped
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
 CANVAS = unwrapped((JS / "graph-canvas.js").read_text(encoding="utf-8"))
 GRAPH = (JS / "graph.js").read_text(encoding="utf-8")
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+HTML = index_html_text()
 CSS = (ROOT / "frontend" / "css" / "graph-lazy.css").read_text(encoding="utf-8")
 
 
@@ -88,7 +89,7 @@ console.log(JSON.stringify(gcHoverCardFacts({ id: "e1", type: "entity", preview:
 def test_the_card_follows_the_pointer_and_the_keyboard_and_the_title_is_gone() -> None:
     frame = _function(CANVAS, "gcHoverCardFrame")
     assert "gcKeyboardId(s)" in frame and "s.hoveredId" in frame
-    assert "gcHoverCardFrame(s)" in _function(CANVAS, "gcDraw")
+    assert "gcHoverCardFrame(s)" in gc_frame(CANVAS)
     # The native tooltip no longer doubles the card for a note on the tab.
     assert "s.canvas.title = node ? gcTooltip(node, s)" not in CANVAS
     card = _function(CANVAS, "gcHoverCardEl")

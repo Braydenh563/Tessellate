@@ -288,6 +288,24 @@ def _run_server() -> None:
     _stop_lingering_worker_threads()
 
 
+#: The loggers whose INFO lines say what the LAN port did: opened, closed,
+#: dropped a connection, a handshake that failed. The root logger feeds only
+#: the in-app log viewer, so without this they never reached the terminal or
+#: a launcher's log file, and a reset connection could not be traced (L133 LAN row).
+LAN_LOGGERS = ("tessellate.core.lanserve", "tessellate.core.lanlive", "tessellate.core.lantrust")
+
+
+def _lan_logs_to_terminal() -> None:
+    for name in LAN_LOGGERS:
+        logger = logging.getLogger(name)
+        if not any(getattr(h, "_tessellate_lan", False) for h in logger.handlers):
+            handler = logging.StreamHandler(sys.stderr)
+            handler.setFormatter(logging.Formatter("%(levelname)s:     %(message)s"))
+            handler._tessellate_lan = True  # noqa: SLF001
+            logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
+
+
 def _serve_with_lan(uvicorn, app, config) -> None:  # noqa: ANN001
     """Plain http on loopback as always, and LAN mode beside it, live.
 
@@ -309,6 +327,7 @@ def _serve_with_lan(uvicorn, app, config) -> None:  # noqa: ANN001
     from tessellate.core import deps, lanlive, netbind
 
     local = uvicorn.Server(uvicorn.Config(app, host=HOST, port=PORT, log_level="info"))
+    _lan_logs_to_terminal()
     listener = lanlive.Listener(uvicorn, app, config, local_port=PORT)
 
     def wanted() -> bool:
@@ -793,8 +812,8 @@ def _boot_and_swap(window) -> None:
         # here first and the owner asked for it back ("remove the delay on the
         # other splash loading screen in the main window"): the list a person
         # watches finish is the launcher's splash (`scripts/splash.ps1`), or on
-        # a packaged build the bootloader's (`_close_bootloader_splash`). A
-        # later pass added a 1.5s sleep here for packaged builds; it only made
+        # a packaged build the bootloader's (`_close_bootloader_splash`). One
+        # change added a 1.5s sleep here for packaged builds; it only made
         # every launch 1.5s slower, and the missing splash it was aimed at is
         # the pre-Python one, which this page cannot be.
         _mark_start_step_done(window)
@@ -1968,7 +1987,7 @@ def _attach_desk_companion(webview, window, tray_icon):  # noqa: ANN001
         window,
         _open_main,
         lambda: f"http://{window_host(PORT)}:{PORT}/desktop-companion.html",
-        on_change=getattr(tray_icon, "update_menu", None),
+        on_change=desk_companion.tray_marshal(tray_icon),
     )
 
 
@@ -2331,6 +2350,7 @@ def _start_tray(
         # The corner companion (core/desk_companion.py): the same switch as
         # Settings, so a person who finds the tray first can turn it on there.
         desk_companion.tray_menu_item(pystray),
+        desk_companion.tray_snooze_item(pystray),
     ]
     if console_hwnd is not None:
         menu_items.append(
@@ -2352,6 +2372,7 @@ def _start_tray(
         "Tessellate",
         pystray.Menu(*menu_items),
     )
+    desk_companion.set_tray_refresh(desk_companion.tray_marshal(icon))
     threading.Thread(target=_run_tray_loop, args=(icon,), daemon=True).start()
     return icon
 
@@ -2577,6 +2598,16 @@ def _capture() -> int:
 
 def main() -> None:
     _ensure_std_streams()
+    #: `tessellate tool NAME --json ARGS` (L-general-8): a subcommand ahead of
+    #: the flags, so it is read before argparse sees an unknown positional.
+    if sys.argv[1:2] == ["tool"]:
+        _close_bootloader_splash()
+        from tessellate import mcp_server
+
+        #: Descriptor 1, as `_run_mcp` does: a windowed build has pointed
+        #: `sys.stdout` at a log file, and the caller reads the pipe.
+        with open(1, "w", encoding="utf-8", newline="\n", closefd=False) as out:  # noqa: SIM115
+            raise SystemExit(mcp_server.run_tool_command(sys.argv[2:], stdout=out))
     parser = argparse.ArgumentParser(prog="tessellate", description="Tessellate")
     parser.add_argument(
         "--desktop",

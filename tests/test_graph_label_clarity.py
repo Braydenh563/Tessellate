@@ -36,7 +36,7 @@ def _run(script: str) -> dict:
     return json.loads(run.stdout)
 
 
-PLACE = _function(CANVAS, "gcPlaceLabels") + _function(CANVAS, "gcClampBox")
+PLACE = _function(CANVAS, "gcPlaceLabels") + _function(CANVAS, "gcClampBox") + _function(CANVAS, "gcLabelRing") + "const GC_RING_ANGLES = [90, 270, 0, 180, 45, 135, 315, 225];\n"
 
 
 def _box(id_, x, y, w=40, h=10, alts=()):
@@ -99,3 +99,35 @@ def test_a_line_between_two_categories_is_quieter_in_every_force_shape() -> None
     look = _function(CANVAS, "gcEdgeLook")
     assert "_bridgeCat" in look
     assert "node._bridgeCat" in CANVAS
+
+
+def test_a_hub_with_no_free_place_beside_it_takes_one_further_out_on_the_ring() -> None:
+    """L-general-88: under, above, right and left are all taken (boxes no name may take); a landmark
+    is named at a diagonal a little out, still on its own dot's side, instead of being left off."""
+    hub = _box(1, 0, 15, alts=[(0, -15), (30, 0), (-30, 0)])
+    hub["landmark"] = True
+    blocked = [
+        {"left": -20, "right": 20, "top": 10, "bottom": 20},
+        {"left": -20, "right": 20, "top": -20, "bottom": -10},
+        {"left": 10, "right": 50, "top": -5, "bottom": 5},
+        {"left": -50, "right": -10, "top": -5, "bottom": 5},
+    ]
+    discs = [{"id": 1, "x": 0, "y": 0, "r": 5}]
+    out = _run(PLACE + f"console.log(JSON.stringify(gcPlaceLabels({json.dumps([hub])}, {json.dumps(discs)}, null, {json.dumps(blocked)})))")
+    assert len(out) == 1, out
+    box = out[0]
+    assert not any(box["left"] < b["right"] and box["right"] > b["left"] and box["top"] < b["bottom"] and box["bottom"] > b["top"] for b in blocked)
+    assert (box["x"] != 0 or box["y"] != 15) and abs(box["x"]) > 5 and abs(box["y"]) > 5, box
+
+
+def test_an_ordinary_name_does_not_use_the_ring() -> None:
+    plain = _box(1, 0, 15, alts=[(0, -15), (30, 0), (-30, 0)])
+    blocked = [
+        {"left": -20, "right": 20, "top": 10, "bottom": 20},
+        {"left": -20, "right": 20, "top": -20, "bottom": -10},
+        {"left": 10, "right": 50, "top": -5, "bottom": 5},
+        {"left": -50, "right": -10, "top": -5, "bottom": 5},
+    ]
+    discs = [{"id": 1, "x": 0, "y": 0, "r": 5}]
+    out = _run(PLACE + f"console.log(JSON.stringify(gcPlaceLabels({json.dumps([plain])}, {json.dumps(discs)}, null, {json.dumps(blocked)})))")
+    assert out == []

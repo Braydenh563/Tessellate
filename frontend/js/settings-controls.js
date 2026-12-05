@@ -143,7 +143,7 @@
       renderLanState(await apiJson("/auth/lan-certificate", { method: "POST" }));
       toast("New certificate made. Compare its fingerprint on the other device.");
     } catch (error) {
-      toast(error.message || "Couldn't make a new certificate.", true);
+      toast(error.message || voiceLine("failed", "make a new certificate"), true);
     }
   });
 
@@ -436,7 +436,7 @@
     try {
       done = await apiJson("/websearch/stored", { method: "DELETE" });
     } catch (error) {
-      return toast(`Couldn't clear the kept pages: ${error.message}`, "info");
+      return toast(voiceLine("failed", "clear the kept pages", error.message), "info");
     }
     toast(`Cleared ${done.cleared} kept page${done.cleared === 1 ? "" : "s"}.`, "info");
   });
@@ -463,7 +463,7 @@
       // button stuck disabled over a real network error someone can just
       // retry once they're back online.
       button.disabled = false;
-      toast((status && status.textContent) || "Couldn't apply the update.", true);
+      toast((status && status.textContent) || voiceLine("failed", "apply the update"), true);
     }
   });
 
@@ -545,7 +545,7 @@
     if (!ok) {
       button.disabled = false;
       select.disabled = false;
-      toast(status.textContent || "Couldn't install that version.", true);
+      toast(status.textContent || voiceLine("failed", "install that version"), true);
     }
   });
 
@@ -569,7 +569,7 @@
       );
     } catch (error) {
       e.target.checked = !checked; // the change didn't take: don't leave the switch lying
-      toast(error.message || "Couldn't switch view.", true);
+      toast(error.message || voiceLine("failed", "switch view"), true);
     }
   });
 
@@ -628,7 +628,7 @@
       const result = await apiJson("/files/open-exports-folder", { method: "POST" });
       toast(`Opened ${result.path}`);
     } catch (error) {
-      toast(error.message || "Couldn't open the exports folder.", true);
+      toast(error.message || voiceLine("failed", "open the exports folder"), true);
     }
   });
 
@@ -664,9 +664,11 @@
   $("pref-warm-search-model").addEventListener("change", (e) =>
     setPreference("warm_search_model_at_launch", e.target.checked)
   );
+  $("pref-writing-style").addEventListener("change", (e) => setPreference("writing_style", e.target.value));
   $("pref-week-start").addEventListener("change", (e) => setPreference("week_start", e.target.value));
   $("pref-date-order").addEventListener("change", (e) => setPreference("date_order", e.target.value));
   $("pref-before-includes-day").addEventListener("change", (e) => setPreference("before_includes_day", e.target.checked));
+  $("pref-birthday").addEventListener("change", (e) => setPreference("birthday", e.target.value));
   $("pref-season-hemisphere").addEventListener("change", (e) => setPreference("season_hemisphere", e.target.value));
   //: The voice's live sample (CHAT_PLAN decision 72): the same three lines
   //: `composer_digest.sample` writes, kept equal by tests/test_answer_voice.py.
@@ -822,6 +824,19 @@
     renderAutonomousReview();
   });
 
+  //: Discard the whole pass (L-ui-modernisation-73): every row's own Undo, last change
+  //: first, so an edit made twice goes back through its middle state.
+  $("autonomous-review-undo-all")?.addEventListener("click", async () => {
+    const undos = [...document.querySelectorAll("#autonomous-review-list [data-change-undo]")].reverse();
+    if (!undos.length) return toast("Nothing left to undo from the last run.");
+    if (!(await confirmDialog(`Undo all ${nounCount(undos.length, "change")} the last run made?`, { confirmLabel: "Undo all" }))) return;
+    for (const button of undos) {
+      button.click();
+      //: Each Undo is a request; the next waits for this one to settle (the row drops its button).
+      for (let i = 0; i < 50 && button.isConnected; i++) await new Promise((r) => setTimeout(r, 100));
+    }
+  });
+
   $("autonomous-trigger").addEventListener("click", () => {
     api("/tasks/trigger-autonomous", { method: "POST" })
       .then(async (response) => {
@@ -853,6 +868,18 @@
     }
     prefs.set("read-aloud-voice", e.target.value);
   });
+  //: The browser voice (L333): this computer's own voices, filled when the browser has listed them (it
+  //: lists late, so again on `voiceschanged`). Kept on this device by name; `speakText` and the document's
+  //: read aloud look it up each time and fall back to Automatic when the voice is gone.
+  const voiceName = $("pref-read-aloud-voice-name");
+  const fillVoices = () => {
+    const voices = ("speechSynthesis" in window ? speechSynthesis.getVoices() : []).filter((v) => v.localService !== false);
+    voiceName.replaceChildren(new Option("Automatic", ""), ...voices.map((v) => new Option(`${v.name} (${v.lang})`, v.name)));
+    voiceName.value = prefs.get("read-aloud-voice-name", "");
+  };
+  fillVoices();
+  if ("speechSynthesis" in window) speechSynthesis.addEventListener("voiceschanged", fillVoices);
+  voiceName.addEventListener("change", (e) => prefs.set("read-aloud-voice-name", e.target.value));
   $("pref-read-aloud-rate").value = prefs.get("read-aloud-rate", "1");
   $("pref-read-aloud-rate").addEventListener("change", (e) => prefs.set("read-aloud-rate", e.target.value));
   $("voice-language-select").addEventListener("change", (e) =>
@@ -989,6 +1016,50 @@
     $("pref-search-z-margin").value = 0.5;
     savePrefs();
   });
+
+  //: Currency rates (CHAT_PLAN decision 43): lines of "EUR 0.88" and the day they are from.
+  async function showCurrencyRates() {
+    const got = await apiJson("/utilities/units");
+    $("currency-rates-date").value = got.rates_date || "";
+    $("currency-rates-text").value = Object.entries(got.rates || {})
+      .filter(([code]) => code !== "USD")
+      .map(([code, rate]) => `${code} ${rate}`)
+      .join("\n");
+  }
+  //: settings-prefs.js loads first and calls this from renderPrefs; a nested name is not in its scope, so it goes on renderPrefs.
+  renderPrefs.currencyRates = showCurrencyRates;
+  async function saveCurrencyRates(clear) {
+    const status = $("currency-rates-status");
+    const rates = {};
+    for (const line of $("currency-rates-text").value.split("\n")) {
+      const [code, rate] = line.trim().split(/[\s:=,]+/);
+      if (code && Number(rate) > 0) rates[code.toUpperCase()] = Number(rate);
+    }
+    const day = $("currency-rates-date").value;
+    if (!clear && !day) {
+      status.textContent = "Pick the day these rates are from.";
+      return;
+    }
+    //: The rates kept before this save, so Undo puts them back (or the built-in table).
+    const before = (await apiJson("/preferences").catch(() => ({})))?.currency_rates || null;
+    const put = async (value) => {
+      await apiJson("/preferences", {
+        method: "PUT",
+        body: JSON.stringify(value ? { currency_rates: value } : { unset: ["currency_rates"] }),
+      });
+      await showCurrencyRates();
+    };
+    const after = clear ? null : { date: day, rates };
+    try {
+      await put(after);
+      status.textContent = clear ? "Back to the built-in table." : "Saved.";
+      offerUndo("Currency rates", clear ? "Built-in rates back." : "Rates saved.", () => put(before), () => put(after));
+    } catch (e) {
+      status.textContent = "Couldn't save the currency rates. Check each line reads like EUR 0.92.";
+    }
+  }
+  $("currency-rates-save").addEventListener("click", () => saveCurrencyRates(false));
+  $("currency-rates-reset").addEventListener("click", () => saveCurrencyRates(true));
 
   $("searxng-reinstall").addEventListener("click", async () => {
     if (
@@ -1182,7 +1253,7 @@
   $("import-dir")?.addEventListener("click", importDirectory);
 
   $("export-backup-zip")?.addEventListener("click", () =>
-    exportFullBackup().catch((error) => toast(error.message || "Couldn't save the backup.", true))
+    exportFullBackup().catch((error) => toast(error.message || voiceLine("failed", "save the backup"), true))
   );
 
   $("restore-bundle")?.addEventListener("click", () => $("restore-bundle-file").click());
@@ -1265,13 +1336,18 @@
   // the pane's `refreshSearxngHost().catch(...)` is one call either way.
 
   // Managed SearXNG: show what's there, and start/stop it on request.
-  async function refreshSearxngHost() {
+  async function refreshSearxngHost(tries = 0) {
     const badge = $("searxng-host-state");
     const start = $("searxng-start");
     const stop = $("searxng-stop");
     const info = await apiJson("/websearch/searxng/status", { silent: true }).catch(() => null);
     if (!info) {
-      badge.textContent = "Unknown";
+      //: The first look at Docker can outlast the route's 0.25 s budget, which answers 503 "still
+      //: checking" (routes_websearch.py STATUS_BUDGET): it is asked again while the pane is open
+      //: rather than left at "Unknown" for good.
+      const asking = tries < 4 && badge.isConnected && badge.checkVisibility?.() !== false;
+      badge.textContent = asking ? "Checking" : "Unknown";
+      if (asking) setTimeout(() => refreshSearxngHost(tries + 1).catch(() => {}), 1000);
       return;
     }
     // No usable backend: nothing we can drive, so say so plainly. "Docker is
@@ -1440,7 +1516,7 @@
       renderModelSpec(modelContextModel);
       toast(value ? `${modelContextModel} will run at ${value.toLocaleString()} tokens.` : `${modelContextModel} is back on auto.`);
     } catch (e) {
-      toast(e.message || "Couldn't save that window.", true);
+      toast(e.message || voiceLine("failed", "save that window"), true);
     }
   }
 
@@ -1532,10 +1608,10 @@
         method: "POST",
         body: JSON.stringify({ backend: "ollama", model: EMBEDDING_FALLBACK_MODEL }),
       });
-      toast(`Switched to ${EMBEDDING_FALLBACK_MODEL}: re-indexing your notes now.`);
+      toast(voiceLine("done", `Switched to ${EMBEDDING_FALLBACK_MODEL}: re-indexing your notes now`));
       setStatus("");
     } catch (error) {
-      toast(error.message || `Couldn't switch to ${EMBEDDING_FALLBACK_MODEL}.`, true);
+      toast(error.message || voiceLine("failed", `switch to ${EMBEDDING_FALLBACK_MODEL}`), true);
       setStatus("");
     } finally {
       embeddingFallbackRunning = false;
@@ -1557,7 +1633,7 @@
       );
       refreshModelStatus();
     } catch (error) {
-      toast(error.message || "Couldn't reset those models.", true);
+      toast(error.message || voiceLine("failed", "reset those models"), true);
     }
   }
 
@@ -1592,7 +1668,7 @@
       );
       refreshModelStatus();
     } catch (error) {
-      toast(error.message || "Couldn't set that model.", true);
+      toast(error.message || voiceLine("failed", "set that model"), true);
     }
   }
 
@@ -1763,7 +1839,7 @@
         toast("Restart isn't available in this build, close and reopen Tessellate by hand.", "info");
       }
     } catch (error) {
-      toast(error.message || "Couldn't restart.", true);
+      toast(error.message || voiceLine("failed", "restart"), true);
     }
   }
 
@@ -1832,7 +1908,7 @@
       toast(value ? `Exports will now be saved to ${prefsCache.export_save_dir}` : "Exports will save to the default location.");
     } catch (error) {
       input.value = prefsCache?.export_save_dir || "";
-      toast(error.message || "Couldn't save that folder.", true);
+      toast(error.message || voiceLine("failed", "save that folder"), true);
     }
   }
 
@@ -1914,7 +1990,7 @@
       aiBox.type = "checkbox";
       aiBox.id = `merge-ai-${group.entries[0].id}`;
       // Only offer the AI when it can actually do the job.
-      const aiReady = !modelStatus || modelStatus.ollama_running !== false;
+      const aiReady = !aiIsOff(true);
       aiBox.checked = aiReady;
       aiBox.disabled = !aiReady;
       useAi.append(aiBox, document.createTextNode(
@@ -2295,6 +2371,19 @@
     const text = JSON.stringify({ mcpServers: { tessellate: mcp.config } }, null, 2);
     pre.textContent = text;
     copy.onclick = () => copyToClipboard(text, copy);
+    //: The same tools for an agent that reads skills (L-general-34): no token, a shell command.
+    const skill = $("mcp-skill-snippet");
+    const skillCopy = $("mcp-skill-copy");
+    skill.textContent = mcp.skill || "";
+    $("mcp-skill-row").classList.toggle("hidden", !mcp.skill);
+    skillCopy.onclick = () => copyToClipboard(mcp.skill, skillCopy);
+    //: Folded: 40 lines of tools would push the rest of the pane a screen down.
+    const toggle = $("mcp-skill-toggle");
+    toggle.onclick = () => {
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      toggle.setAttribute("aria-expanded", String(open));
+      skill.classList.toggle("hidden", !open);
+    };
   }
 
   //: The network pane's state line and certificate facts, lazy with the listeners that
@@ -2365,7 +2454,7 @@
     try {
       blob = await (await api(`/privacy/lan-qr.svg?address=${encodeURIComponent(address)}`, { silent: true })).blob();
     } catch (error) {
-      toast(`Couldn't draw the QR code: ${error.message}`, true);
+      toast(voiceLine("failed", "draw the QR code", error.message), true);
       button.setAttribute("aria-expanded", "false");
       settingsControlState.lanQrShown = "";
       return;
@@ -2731,7 +2820,7 @@
       try {
         await apply(data);
       } catch (error) {
-        toast(error?.message || "Couldn't import that file.", "info");
+        toast(error?.message || voiceLine("failed", "import that file"), "info");
       }
     };
     input.click();
@@ -2914,7 +3003,7 @@
             await apiJson(`/memory/${pref.id}/answer`, {
               method: "POST",
               body: JSON.stringify({ accept }),
-            }).catch((error) => toast(error.message || "Couldn't save that answer.", true));
+            }).catch((error) => toast(error.message || voiceLine("failed", "save that answer"), true));
             renderMemorySettings();
           };
           const yes = document.createElement("button");
@@ -2942,7 +3031,7 @@
           const flipped = await apiJson(`/memory/${pref.id}`, {
             method: "PATCH",
             body: JSON.stringify({ active: !pref.active }),
-          }).catch((error) => toast(error.message || "Couldn't change that.", true));
+          }).catch((error) => toast(error.message || voiceLine("failed", "change that"), true));
           if (flipped) {
             pushRequestUndo(pref.active ? "Turned a memory off" : "Turned a memory on", `/memory/${pref.id}`, "PATCH", { active: pref.active }, { active: !pref.active }, () => renderMemorySettings());
           }
@@ -2978,7 +3067,7 @@
               }
             );
           } catch (error) {
-            toast(error.message || "Couldn't forget that.", true);
+            toast(error.message || voiceLine("failed", "forget that"), true);
           }
           renderMemorySettings();
         });
@@ -3681,6 +3770,9 @@
     ]);
     clearSkeletons(list);
     prefsCache = prefs;
+    //: `#pref-mcp-writes` sits here (Other apps) and was filled only by `renderAutonomousSettings`,
+    //: so after a reload it read off over a preference that was on (L-ui-modernisation-82, deepflows).
+    $("pref-mcp-writes").checked = Boolean(prefs.mcp_writes_enabled);
     renderToolFocus(prefs.tool_focus || "auto");
     renderSmallModelMode(prefs.small_model_mode || "auto");
     renderRunBudget(prefs);
@@ -3769,22 +3861,37 @@
   //: the handler used to `await` with nothing to catch it, so a 422 was an
   //: unhandled rejection and the switch stayed where the server disagreed (found
   //: by the deepflows sweep, which turned all the tools off).
-  async function saveToolSwitch(check, name) {
-    const next = new Set(prefsCache.disabled_tools || []);
-    if (check.checked) next.delete(name);
-    else next.add(name);
-    try {
-      prefsCache = await apiJson("/preferences", {
-        method: "PUT",
-        body: JSON.stringify({ disabled_tools: [...next] }),
-      });
-    } catch (error) {
-      check.checked = !check.checked;
-      toast(error.message || "Couldn't save that tool setting. Try again.", true);
-      return;
-    }
-    // The "N of 51 on" count is only true until someone flips one.
-    applyToolFilter();
+  //: **One save at a time.** Each save is a read-modify-write of `disabled_tools`
+  //: from `prefsCache`, which only the previous save's answer refreshes: two
+  //: presses inside one round trip both started from the same list and the second
+  //: PUT dropped the first's change (found by the deepflows sweep at 390: a tool
+  //: pressed off came back on after a reload, about one run in six). Saves run in
+  //: order, each reading the list the one before it left.
+  let toolSaves = Promise.resolve();
+  const queueToolSave = (save) => {
+    toolSaves = toolSaves.then(save, save);
+    return toolSaves;
+  };
+
+  function saveToolSwitch(check, name) {
+    const wanted = check.checked;
+    return queueToolSave(async () => {
+      const next = new Set(prefsCache.disabled_tools || []);
+      if (wanted) next.delete(name);
+      else next.add(name);
+      try {
+        prefsCache = await apiJson("/preferences", {
+          method: "PUT",
+          body: JSON.stringify({ disabled_tools: [...next] }),
+        });
+      } catch (error) {
+        check.checked = !wanted;
+        toast(error.message || voiceLine("failed", "save that tool setting. Try again"), true);
+        return;
+      }
+      // The "N of 51 on" count is only true until someone flips one.
+      applyToolFilter();
+    });
   }
 
   //: The boxes a group's switch acts on: its rows on screen, so a filter is never
@@ -3809,27 +3916,29 @@
   }
 
   //: A group in one save; the boxes follow the answer and a failure leaves them as they were.
-  async function saveToolGroup(head) {
+  function saveToolGroup(head) {
     const boxes = toolGroupBoxes(head.dataset.group);
-    if (!boxes.length) return;
+    if (!boxes.length) return Promise.resolve();
     const turnOn = !boxes.some((check) => check.checked);
-    const next = new Set(prefsCache.disabled_tools || []);
-    for (const check of boxes) {
-      const name = check.closest("li").dataset.tool;
-      if (turnOn) next.delete(name);
-      else next.add(name);
-    }
-    try {
-      prefsCache = await apiJson("/preferences", {
-        method: "PUT",
-        body: JSON.stringify({ disabled_tools: [...next] }),
-      });
-    } catch (error) {
-      toast(error.message || "Couldn't save those tool settings. Try again.", true);
-      return;
-    }
-    for (const check of boxes) check.checked = turnOn;
-    applyToolFilter();
+    return queueToolSave(async () => {
+      const next = new Set(prefsCache.disabled_tools || []);
+      for (const check of boxes) {
+        const name = check.closest("li").dataset.tool;
+        if (turnOn) next.delete(name);
+        else next.add(name);
+      }
+      try {
+        prefsCache = await apiJson("/preferences", {
+          method: "PUT",
+          body: JSON.stringify({ disabled_tools: [...next] }),
+        });
+      } catch (error) {
+        toast(error.message || voiceLine("failed", "save those tool settings. Try again"), true);
+        return;
+      }
+      for (const check of boxes) check.checked = turnOn;
+      applyToolFilter();
+    });
   }
 
   //: The four groups, in the order a person scanning for risk reads them.
@@ -3959,7 +4068,7 @@
   //: 69), kept on this device: absent reads as on.
   $("pref-search-suggest")?.addEventListener("change", (event) => {
     prefs.set("searchSuggest", event.target.checked ? "on" : "off");
-    toast(event.target.checked ? "Search boxes suggest as you type." : "Search boxes no longer suggest.");
+    toast(event.target.checked ? "Search and chat boxes suggest as you type." : "Search and chat boxes no longer suggest.");
   });
   $("bg-art-toggle").addEventListener("change", (e) => {
     toggleBgArt(e.target.checked);
@@ -4080,8 +4189,12 @@
       toggleBgArt(true);
       renderAppearance();
     }
-    applyAppearance();
-    startBgArt(); // intensity also drives particle density
+    applyAppearance(); // the picture's opacity follows the thumb; its density waits for the release
+  });
+  //: Density is how many things are drawn, which only a rebuild changes: once, on release, not on every step of a drag.
+  $("bg-intensity").addEventListener("change", () => {
+    startBgArt.drawn = null;
+    startBgArt();
   });
   // Corner rounding + glass blur: live sliders over CSS custom properties.
   $("radius-slider").addEventListener("input", (e) => {
@@ -4379,7 +4492,7 @@
       });
       toast("Back to what each model recommends.");
     } catch {
-      toast("Couldn't reset those settings.", true);
+      toast(voiceLine("failed", "reset those settings"), true);
     }
     await loadSamplingSettings();
   });
@@ -4520,7 +4633,7 @@
     host.appendChild(master.row);
 
     //: **The seven live in their own box, and that is a layout decision with a
-    //: rule behind it.** 08-consistency.css makes consecutive `.setting-check`
+    //: rule behind it.** 07-whiteboard-misc.css makes consecutive `.setting-check`
     //: rows one stack: hairline between, square where they meet, rounded only
     //: at the two outer ends. That is right for the seven, which are one set of
     //: choices. It is wrong across the master, which is set apart by a gap, and
@@ -4647,7 +4760,7 @@
     head.className = "row align-center learned-row-head";
     const pick = document.createElement("input");
     pick.type = "checkbox";
-    pick.className = "learned-select";
+    pick.className = "learned-select select-check";
     pick.setAttribute("aria-label", "Select this");
     pick.checked = learnedSelected.has(fact.id);
     pick.addEventListener("change", () => {
@@ -4711,6 +4824,7 @@
       danger: true,
     });
     const actions = rowActions(acts, "More for this fact");
+    actions.classList.add("learned-acts");
     li.appendChild(actions);
     return li;
   }
@@ -4774,7 +4888,7 @@
         body: JSON.stringify({ text: next.trim() }),
       });
       pushRequestUndo("Edited a learned claim", `/learned/${fact.id}`, "PATCH", { text: fact.text }, { text: next.trim() }, () => renderLearnedList());
-      toast("Saved. No later run will overwrite it.");
+      toast(voiceLine("done", "Saved. No later run will overwrite it"));
       renderLearnedList();
     } catch (error) {
       toast(error.message, true);
@@ -4795,7 +4909,7 @@
           renderLearnedList();
         }
       );
-      toast("Put the model's own words back.");
+      toast(voiceLine("done", "Put the model's own words back"));
       renderLearnedList();
     } catch (error) {
       toast(error.message, true);
@@ -4961,6 +5075,20 @@
     const text = learnedFromYouText(sum);
     line.textContent = text;
     line.classList.toggle("hidden", !text);
+    //: Answers marked not right (L225): a count and one button, kept only on this device.
+    const marks = (await apiJson("/learned/answer-verdicts").catch(() => null))?.count || 0;
+    let row = line.parentElement.querySelector(".learned-not-right");
+    if (!marks) return void row?.remove();
+    if (!row) {
+      row = document.createElement("p");
+      row.className = "muted row learned-not-right";
+      line.after(row);
+    }
+    const clear = smallButton("ph:eraser Clear answers marked not right", "Forget every answer you marked not right", async () => {
+      await api("/learned/answer-verdicts", { method: "DELETE" });
+      renderLearnedFromYou();
+    }, true);
+    row.replaceChildren(`${nounCount(marks, "answer mark")} kept on this device. `, clear);
   }
 
   async function renderLearned() {
@@ -5304,7 +5432,7 @@
     //: A title, a label and facts, not six pills of one weight (owner: "there
     //: is still missing distinguishing between titles that used to be
     //: badges"). The recipe is `.item-title`, `.item-label` and `.item-fact`
-    //: in 08-consistency.css, shared with the personas.
+    //: in 07-whiteboard-misc.css, shared with the personas.
     row.appendChild(chip(skill.name, "item-title"));
     if (skill.builtin) row.appendChild(chip("Built-in", "item-label"));
     if (skill.folder) {

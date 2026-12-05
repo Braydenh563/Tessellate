@@ -9,12 +9,12 @@
 // Loaded on first use by `LAZY_MODULES.appPalette` (app.js), whose stand-in
 // for `openPalette` fetches this file and then calls the real one.
 //
-// **What stayed at boot, and why.** `paletteCommands` (the registry of rows),
-// `catalogueRun`, `paletteKeys`, `paletteAbouts` and `paletteRowParts` are
-// read synchronously by other surfaces that are not the palette: Quick access
+// **What stayed at boot, and why.** `paletteCommands` (the registry of rows)
+// and `catalogueRun` are read synchronously by other surfaces that are not the palette: Quick access
 // on the dashboard, Find anything's action rows, and the Tools and features
 // dialog. A stand-in returns a promise, so those could not be lazy without
-// making their callers asynchronous. `closePalette` and `renderPalette` are
+// making their callers asynchronous; `paletteKeys` and `paletteAbouts`
+// are in app-features.js, which every one of them loads first. `closePalette` and `renderPalette` are
 // called from boot code only behind a "the palette is open" check, and only
 // `openPalette` opens it, so the file is always in by then.
 //
@@ -379,7 +379,7 @@
   //: `memo`: the last words ranked and what they ranked (`paletteMatches`); opening the palette, the meaning
   //: tables and the usage counts drop it, as anything that can change the order. `words`: a row's words for
   //: the nearest-word scan, split once per distinct text.
-  const paletteGen = { acts: null, actsAsked: false, settings: false, settingsAsked: false, near: null, nearAsked: "", memo: { q: "", at: 0, pool: null, commands: [] }, words: new Map() };
+  const paletteGen = { acts: null, actsAsked: false, settings: false, settingsAsked: false, near: null, nearAsked: "", typed: { q: "", act: null, timer: 0 }, memo: { q: "", at: 0, pool: null, commands: [] }, words: new Map() };
 
   //: Other words for a row, by where it lands: the words people type that the
   //: row's own name does not use. A key is a reveal target, `tab:<tab>` or
@@ -400,6 +400,7 @@
     "extra-row": "ocr tesseract rapidocr",
     "widget-focus": "timer pomodoro countdown stopwatch",
     "widget-pace": "statistics stats",
+    "widget-mix": "pie chart categories share statistics",
     "widget-heatmap": "statistics stats",
     "widget-streak": "statistics stats",
     "doc-word-goal": "word count reading time",
@@ -420,7 +421,7 @@
   //: Everything typed text can reach: the hand-written rows and the three
   //: generated sets.
   function palettePool(base, lowered) {
-    return [...base, ...paletteFeatureRows(base), ...paletteActRows(), ...paletteSettingRows(lowered)];
+    return [...base, ...paletteFeatureRows(base), ...paletteActRows(), ...paletteTypedActRows(lowered), ...paletteSettingRows(lowered)];
   }
 
   //: Where a row lands, the key `PALETTE_ALIASES` is read by.
@@ -478,6 +479,51 @@
       keywords: act.example,
       run: () => paletteStartAct(act.stem || `${String(act.example || "").split(" ")[0]} `),
     }));
+  }
+
+  //: **What the typed sentence would do** (CHAT_PLAN B24: "remind me Tuesday 9am
+  //: lecture" acts from the palette): the server reads it as Chat would
+  //: (`GET /read/act`, no model, nothing written) and the row says the exact
+  //: act. Enter sends the sentence to Chat, where the card still waits for
+  //: Confirm, so the preview is never the act. Asked 250ms after the last key,
+  //: for three words or more; a sentence that is not an act shows no row.
+  function paletteTypedActRows(query) {
+    const typed = paletteGen.typed;
+    //: As typed, capitals and all: the act's words are the person's own.
+    const text = ($("palette-input")?.value || query).trim();
+    if (text.split(/\s+/).length < 3) {
+      typed.q = "";
+      typed.act = null;
+      return [];
+    }
+    if (typed.q !== text) {
+      typed.q = text;
+      typed.act = null;
+      clearTimeout(typed.timer);
+      typed.timer = setTimeout(() => {
+        apiJson(`/read/act?q=${encodeURIComponent(text)}&tz_offset_minutes=${-new Date().getTimezoneOffset()}`, { silent: true })
+          .then((got) => {
+            if (typed.q !== text) return;
+            typed.act = got.act || null;
+            if (typed.act) paletteRefresh();
+          })
+          .catch(() => {});
+      }, 250);
+    }
+    const act = typed.q === text ? typed.act : null;
+    if (!act) return [];
+    return [
+      {
+        group: "Say it in Chat",
+        label: `ph:lightning ${act.label || act.line}`,
+        about: "Preview only: Enter sends it to Chat, where the card waits for your Confirm.",
+        keywords: text,
+        run: async () => {
+          await switchTab("chat");
+          sendChatMessage(text);
+        },
+      },
+    ];
   }
 
   //: Chat, with the act's opening words typed and the caret after them. After
@@ -538,6 +584,11 @@
   //: other words hold that way scores as another word for it (2).
   function paletteScore(row, phrase, words, things = null) {
     const label = paletteText(row.label).replace(/(^|\s)ph:[\w-]+\s*/g, " ").trim();
+    //: 5: the place these words name in full, one or many ("reminder" is Go to
+    //: Reminders), before every act and note that only mentions it (L-ui-
+    //: modernisation-32: the chat acts tied it at 4 and list position won).
+    const place = row.tab ? label.replace(/^go to /, "") : "";
+    if (place && (place === phrase || place === `${phrase}s` || `${place}s` === phrase)) return 5;
     if (label.startsWith(phrase) || label.includes(` ${phrase}`)) return 4;
     if (label.includes(phrase)) return 3;
     const named = `${label} ${paletteText(row.keywords)} ${PALETTE_ALIASES[paletteTarget(row)] || ""}`;
@@ -593,7 +644,7 @@
     });
     scored.sort((a, b) => b.picked - a.picked || a.tier - b.tier || b.score - a.score || b.near - a.near || b.used - a.used || a.index - b.index);
     const groups = [...new Set(scored.map((s) => s.row.group))];
-    return groups.flatMap((g) => scored.filter((s) => s.row.group === g).map((s) => ({ ...s.row, why: paletteWhy(s, lowered) })));
+    return groups.flatMap((g) => scored.filter((s) => s.row.group === g).map((s) => ({ ...s.row, why: paletteWhy(s, lowered), place: s.score === 5 })));
   }
 
   //: **Learned ranking** (row 5): the row a person ran for these exact words
@@ -632,7 +683,7 @@
 
   //: Why a row is where it is, in one line: the row's title, so the order can
   //: be asked about with a hover rather than guessed.
-  const PALETTE_WHY = ["", "Its description has these words", "Another word for it matches", "Its name holds these words", "A word of its name starts with these letters"];
+  const PALETTE_WHY = ["", "Its description has these words", "Another word for it matches", "Its name holds these words", "A word of its name starts with these letters", "It is the place these words name"];
   function paletteWhy({ score, picked, used }, typed) {
     const times = (n) => (n === 1 ? "once" : `${n} times`);
     const reason = picked ? `First because you chose it for \u201c${typed}\u201d ${times(picked)}` : PALETTE_WHY[score];
@@ -965,4 +1016,6 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { closePalette, openPalette, paletteCaught, paletteFind, paletteNearestCommand, renderPalette });
+  //: Read by scratchpad/ui-sweeps/richpicker.js; a property, not a name in the shared scope.
+  renderPalette.sweep = { paletteMatches };
 })();

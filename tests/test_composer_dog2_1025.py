@@ -11,6 +11,7 @@ import pytest
 from tessellate.core.database import Reminder
 from tests.test_composer_four_1025 import NOW, ask  # noqa: F401
 from tests.test_composer_route_688 import _ask
+from tests._clock import pin_clock
 
 
 def _turn(ask, history, q):
@@ -85,10 +86,7 @@ def test_whats_left_lists_open_items_and_reminders(ask, q):
 
 
 def test_whats_left_with_nothing_open(client, session, monkeypatch):
-    from tessellate.api import routes_chat
-    from tessellate.core import config
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
     said = _ask(client, "what's left to do", notes_only=True, answer_from="notes", history=[])["text"]
     #: The "left_none" lines rotate (composer_lines.py); any of them says nothing is open.
     assert "general knowledge" not in said
@@ -143,10 +141,10 @@ def test_quiz_openings_differ_between_rounds(ask):
 
 
 def test_an_app_answered_turn_does_not_pay_for_the_note_search(client, ask, monkeypatch):
-    from tessellate.api import routes_chat
+    from tessellate.api import chat_service
     calls = []
-    real = routes_chat._retrieve_for
-    monkeypatch.setattr(routes_chat, "_retrieve_for", lambda *a, **k: (calls.append(1), real(*a, **k))[1])
+    real = chat_service._retrieve_for
+    monkeypatch.setattr(chat_service, "_retrieve_for", lambda *a, **k: (calls.append(1), real(*a, **k))[1])
     ask("what's left to do")
     assert calls == []
     ask("tell me about scheduling")

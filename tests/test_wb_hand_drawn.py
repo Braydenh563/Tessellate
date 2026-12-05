@@ -6,12 +6,14 @@ renders, is `scratchpad/ui-sweeps/wbdepth2.js wbrough`."""
 
 from __future__ import annotations
 
+from tests._app_js import frontend_text
 from pathlib import Path
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
-WB = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
+WB = frontend_text("whiteboard.js")
 FMT = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+HTML = index_html_text()
 
 
 def _body(src: str, name: str) -> str:
@@ -30,7 +32,7 @@ def test_the_board_look_stores_only_on_and_a_patch_turns_it_off(ai_client):
 
 
 def test_only_the_drawn_line_is_roughened_and_seeded_by_the_item():
-    render = WB[WB.index('d3.select(this).select(".sketch-hitbox").attr("d", hitboxData ?? pathData);') :][:1600]
+    render = WB[WB.index('d3.select(node).select(".sketch-hitbox").attr("d", hitboxData ?? pathData);') :][:1600]
     assert render.index(".sketch-hitbox") < render.index("wbRoughD(pathData, d.id)")
     rough = _body(FMT, "function wbRoughD(")
     assert "wbRoughRandom(" in rough and "WB_ROUGH_CACHE.set(key, out)" in rough

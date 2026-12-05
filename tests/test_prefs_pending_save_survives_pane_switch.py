@@ -61,3 +61,12 @@ def test_with_nothing_waiting_there_is_just_the_read():
 def test_a_save_already_on_its_way_is_still_waited_for():
     order = _run(dirty=False, in_flight=True)
     assert order == ["in flight settled", "get"]
+
+
+def test_render_prefs_calls_no_name_nested_in_a_later_file():
+    """`showCurrencyRates` lives inside a function in settings-controls.js; renderPrefs
+    called it bare, threw, and every switch after it had no handler (deepflows, settings @390).
+    The stub that stood in for it above is gone, so the run tests the real scope."""
+    source = app_js_text()
+    body = re.search(r"^async function renderPrefs\(\) \{.*?^\}", source, re.S | re.M).group(0)
+    assert "showCurrencyRates(" not in body

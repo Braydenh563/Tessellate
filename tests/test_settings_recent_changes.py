@@ -18,12 +18,13 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 STATUS = (JS / "status.js").read_text(encoding="utf-8")
 DATA = (JS / "settings-data.js").read_text(encoding="utf-8")
-INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+INDEX = index_html_text()
 
 
 def _slice(source: str, start: str, end: str) -> str:
@@ -215,3 +216,20 @@ def test_a_recent_change_row_is_text_beside_a_quiet_action_that_never_wraps() ->
     action = css[css.index(".entry-list .recent-change .row-actions {") :].split("}")[0]
     assert "flex: none" in action and "white-space: nowrap" in action
     assert "opacity: 1" in action, "the entry list hides row actions until hover; this one is there at rest"
+
+
+def test_on_then_off_inside_the_window_says_nothing_and_drops_the_first_tick() -> None:
+    """L-general-91: the toast read "Before includes day: off to off" (the first old kept, the last new)."""
+    out = _run(
+        """
+const dropped = [];
+globalThis.settingsHistoryDropLast = (sig) => dropped.push(sig);
+noteSettingChange({ kind: "prefs", changes: [{ key: "before_includes_day", old: false, new: true }] });
+noteSettingChange({ kind: "prefs", changes: [{ key: "before_includes_day", old: true, new: false }] });
+flush();
+console.log(JSON.stringify({ toasts: toasts.length, dropped: dropped.length }));
+"""
+    )
+    got = json.loads(out)
+    assert got["toasts"] == 0, "no offer to undo a change that nets to nothing"
+    assert got["dropped"] == 1, "the first tick's entry leaves the list"

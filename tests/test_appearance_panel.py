@@ -21,12 +21,14 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import index_html_text
+from tests._layers import Z_VALUE, resolve_z, z_in
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 CSS = ROOT / "frontend" / "css"
 PANEL = unwrapped((JS / "appearance-panel.js").read_text(encoding="utf-8"))
-INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+INDEX = index_html_text()
 LAZY = (JS / "lazy-entries.js").read_text(encoding="utf-8")
 
 node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not available")
@@ -112,10 +114,13 @@ def test_it_is_non_modal_and_on_panel_movable():
     #: notes dock at 19 drew over it at 2, INBOX 1453), under the menus (50
     #: and up), dialogs (1010) and toasts; later in the page, it wins a tie.
     boot = (ROOT / "frontend" / "css" / "02-chat-graph.css").read_text(encoding="utf-8")
-    layer = int(re.search(r"\.chat-model-panel,\n\.appearance-panel \{\n  z-index: (\d+);", boot).group(1))
-    sticky = [int(z) for sheet in (ROOT / "frontend" / "css").glob("*.css")
-              for z in re.findall(r"position: sticky;[^}]*?z-index: (\d+);", sheet.read_text(encoding="utf-8"))]
-    assert max(sticky) <= layer < 50, (max(sticky), layer)
+    layer = resolve_z(None, re.search(r"\.chat-model-panel,\n\.appearance-panel \{\n  z-index: " + Z_VALUE + ";", boot).group(1))
+    sticky = [resolve_z(None, z) for sheet in (ROOT / "frontend" / "css").glob("*.css")
+              for z in re.findall(r"position: sticky;[^}]*?z-index: " + Z_VALUE + ";", sheet.read_text(encoding="utf-8"))]
+    # "The menus (50 and up)" is the lock overlay's old 50, the lowest of them.
+    forms = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
+    menus = z_in(forms[forms.index("\n.lock-overlay {") :])
+    assert max(sticky) <= layer < menus, (max(sticky), layer, menus)
     assert "scrim" not in css and "inset: 0" not in css
     # The foot of the file is the phone's sheet.
     assert "@media (max-width: 599.98px)" in css

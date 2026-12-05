@@ -16,7 +16,7 @@
 //
 //   BASE=http://127.0.0.1:8932 SCRATCH=/tmp/mm-wb4 \
 //   PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scratchpad/ui-sweeps/wbphase4.js
-const { boot } = require("./lib.js");
+const { boot, newBoard: libNewBoard } = require("./lib.js");
 
 const VIEWPORT = (() => {
   const raw = process.env.VIEWPORT;
@@ -34,16 +34,7 @@ function check(label, ok, detail) {
 // Clicks through the real UI, `openWhiteboardBoard(id)` from page.evaluate
 // leaves the boards landing showing (mindmap.md).
 async function newBoard(page, name, type) {
-  await page.click('[data-tab="library"]');
-  await page.waitForTimeout(500);
-  await page.click('[data-target="library-view-whiteboard"]');
-  await page.waitForTimeout(700);
-  await page.evaluate(() => document.getElementById("wb-boards-new").click());
-  await page.waitForTimeout(700);
-  await page.fill("#wb-template-name", name);
-  if (type === "map") await page.click('#wb-template-kind button[data-value="map"]');
-  await page.click("#wb-template-create");
-  await page.waitForTimeout(2500);
+  await libNewBoard(page, name, type);
   await page.keyboard.press("Escape");
 }
 
@@ -65,6 +56,14 @@ const EDGE_PROBE = () => {
     const dy = Math.max(o.y - p.y, 0, p.y - (o.y + s.h));
     return Math.hypot(dx, dy);
   };
+  // A branch drag carries its lines in a layer's translate (whiteboard-map.js
+  // wbMapDragLayer.move), so a path's own points are read through every
+  // transform between it and the board group the model's x and y are in.
+  const board = document.querySelector(".wb-map-edges")?.parentNode;
+  const onBoard = (el, pts) => {
+    const m = board.getScreenCTM().inverse().multiply(el.getScreenCTM());
+    return pts.map((p) => new DOMPoint(p.x, p.y).matrixTransform(m));
+  };
   const out = [];
   for (const el of document.querySelectorAll(".wb-map-edges .wb-map-edge")) {
     const parent = objs.get(Number(el.dataset.parent));
@@ -78,15 +77,14 @@ const EDGE_PROBE = () => {
     const samples = [];
     const steps = Math.min(600, Math.ceil(len)); // about a pixel apart, so a sample lands on each end
     for (let i = 0; i <= steps; i += 1) samples.push(el.getPointAtLength((len * i) / steps));
+    samples.splice(0, samples.length, ...onBoard(el, samples));
     const twin = document.querySelector(
       `.wb-map-edges .wb-map-edge-hit[data-parent="${parent.id}"][data-child="${child.id}"]`
     );
     let twinOk = true;
     if (twin) {
       const tl = twin.getTotalLength();
-      const t0 = twin.getPointAtLength(0);
-      const t1 = twin.getPointAtLength(tl);
-      const tm = twin.getPointAtLength(tl / 2);
+      const [t0, t1, tm] = onBoard(twin, [twin.getPointAtLength(0), twin.getPointAtLength(tl), twin.getPointAtLength(tl / 2)]);
       const nearRibbon = Math.min(...samples.map((p) => Math.hypot(p.x - tm.x, p.y - tm.y)));
       twinOk = gap(parent, t0) <= 1.5 && gap(child, t1) <= 1.5 && nearRibbon <= 8;
     }
@@ -320,9 +318,11 @@ async function nodeCentre(page, id) {
   await page.evaluate(() => { wbMultiSelection.clear(); wbApplySelectionHighlight(); });
 
   // --- E. Root placement when a big map is re-opened -----------------------
-  await page.click('[data-tab="library"]');
+  // A click on the subtab waited 30 s on a hidden button with a board open, so the
+  // Library is reached the way bm1005-mapmulti.js does.
+  await page.evaluate(() => switchTab('library'));
   await page.waitForTimeout(600);
-  await page.click('[data-target="library-view-whiteboard"]');
+  await page.evaluate(() => document.querySelector('#library-subtabs [data-target="library-view-whiteboard"]')?.click());
   await page.waitForTimeout(900);
   // By name, not by position: the gallery's first card is the default board,
   // which is not a map at all, and clicking it opened an empty whiteboard.

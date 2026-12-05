@@ -42,6 +42,6 @@ def test_keydown_toggles_nod_only_on_change():
 
 def test_rig_observer_skips_a_class_record_that_changed_nothing():
     start = MOTION.index("rig.observer = new MutationObserver(")
-    chunk = MOTION[start : start + 900]
+    chunk = MOTION[start : start + 2400]  # the observer body grew with its why-comments; the options follow it
     assert "attributeOldValue: true" in chunk
     assert "oldValue" in chunk and 'attributeName !== "class"' in chunk

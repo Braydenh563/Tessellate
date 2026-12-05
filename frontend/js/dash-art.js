@@ -60,12 +60,15 @@
   // waiting knows it was superseded and must not mount its canvas, see the
   // comment in startArt for the stacking bug this fixes (§35G).
   let artRun = 0;
+  //: A new sketch starts at the last one's width (300 the first time); `resync` corrects it after layout.
+  //: `setup` read `clientWidth`: a forced layout of 5 to 26ms at 4x in each flip to the dashboard (L705).
+  let artLastWidth = 0;
   // Where the constellation is drawn, kept so a theme change can rebuild it.
   //
   // The sketch reads light-or-dark ONCE, when it is built, and paints its wash
   // from that. Nothing rebuilt it when the mode changed, so toggling to dark left
   // the one panel on the dashboard still wearing the light background until you
-  // pressed Regenerate: reported, and listed in IDEAS.md.
+  // pressed Regenerate: reported, and listed in the retired IDEAS.md.
   let artHolder = null;
 
   // Stable 0–359 hue from a category name, so a category keeps its colour.
@@ -238,6 +241,13 @@
   function artEaseOut(u) {
     const k = 1 - Math.min(1, Math.max(0, u));
     return 1 - k * k * k;
+  }
+
+  //: The ease of a glide that interrupts another: it leaves at rest, so a second Regenerate has no kick
+  //: (the ease-out's first step is 3 times the average, 13 to 16 px against 7; this one peaks at 1.5 times).
+  function artEaseSoft(u) {
+    const k = Math.min(1, Math.max(0, u));
+    return k * k * (3 - 2 * k);
   }
 
   //: The lines' strength through a glide: from wherever they were (a glide
@@ -537,7 +547,7 @@
           glide.last = now;
         }
         const u = glide && !settled ? Math.min(1, glide.elapsed / ART_GLIDE_MS) : 1;
-        const e = artEaseOut(u);
+        const e = glide?.soft ? artEaseSoft(u) : artEaseOut(u);
         //: The drift goes on under the glide: a star eases from where it was
         //: drawn towards its new place as that place drifts, so it arrives on
         //: the moving point rather than on a still one and then lurching.
@@ -591,7 +601,7 @@
         const u = glide ? Math.min(1, glide.elapsed / ART_GLIDE_MS) : 1;
         const lineFrom = glide && u < 1 ? artLineFade(glide.lineFrom, u) : 1;
         const leaving = artRetarget(particles, glide && u < 1 ? glide.leaving : [], next);
-        glide = { elapsed: 0, last: null, lineFrom, leaving };
+        glide = { elapsed: 0, last: null, lineFrom, leaving, soft: u < 1 && !!glide };
         particles = next;
         p.frameRate(ART_GLIDE_FPS);
       };
@@ -607,7 +617,7 @@
       p.artStars = () => particles;
 
       p.setup = () => {
-        width = holder.clientWidth || 300;
+        width = artLastWidth || 300;
         p.createCanvas(width, height);
         p.colorMode(p.HSL, 360, 100, 100, 1);
         p.randomSeed(artSeed(categories) + artNonce * 997);
@@ -689,7 +699,7 @@
         // Guarded the same reason `holder.clientWidth || 300` is in setup: a
         // transient 0 mid-reflow must not shrink the canvas to nothing.
         if (!next || next === width) return;
-        width = next;
+        width = artLastWidth = next;
         p.resizeCanvas(width, height);
         glide = null;
         particles = buildArtParticles(p, categories, total, width, height);
@@ -833,4 +843,6 @@
 
   //: The file's whole surface: what the stand-in and dashboard.js call (ranked row 37a).
   Object.assign(window, { renderArtWidget, dashArtStop: stopArt, dashArtRefresh: refreshArtForTheme });
+  //: Read by scratchpad/ui-sweeps/constellation686.js; a property, not a name in the shared scope.
+  renderArtWidget.sweep = { get artInstance() { return artInstance; } };
 })();

@@ -11,7 +11,7 @@
 // person's own typing is not timed (it is the same in every app); the app's
 // waits are. Prints each step's milliseconds and the total. Needs a data
 // folder that has never been opened: it is the first run that is measured.
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
 
 const BASE = process.env.BASE || 'http://127.0.0.1:8866';
 const NOTE = 'The spare key for the shed is under the blue flower pot by the back door.';
@@ -57,6 +57,11 @@ const QUESTION = 'Where is the spare key for the shed?';
     await page.waitForTimeout(300);
   }
   lap('welcome');
+  //: The recovery-key offer opens after the welcome, queued behind it (2026-11-29: it sat over Capture and the run timed out); a person in a
+  //: hurry skips it, and that press is part of the path.
+  const offer = await page.waitForSelector('#recovery-key-skip', { state: 'visible', timeout: 6000 }).catch(() => null);
+  if (offer) { await offer.click(); await page.waitForFunction(() => !document.getElementById('recovery-key-dialog').open, null, { timeout: 5000 }); }
+  lap('recovery key offer');
   await page.evaluate(() => { switchTab('notes'); showNotesSection('capture'); });
   await page.waitForSelector('#entry-content', { state: 'visible' });
   await type('#entry-content', NOTE);

@@ -133,7 +133,7 @@ function editorSurfaceFor(box) {
 //: Fetch the bundle that carries the surface adapters, once, and pick the
 //: interrupted work back up when it lands.
 //:
-//: `retry` is what makes a fast typist's first "/" still open a menu: the
+//: `retry` is what makes a fast typist's first "/" open a menu all the same: the
 //: keystroke that found no adapter is replayed against the surface once there
 //: is one, so the menu opens a moment late rather than not at all. Without it
 //: the first "/" of a session would always be the one that did nothing, which
@@ -240,6 +240,8 @@ if (document.readyState === "loading") {
   editorHintAllPlaceholders();
 }
 document.addEventListener("focusin", (event) => editorHintPlaceholder(event.target), true);
+//: And as each lazy surface is built, so a box in it says so before it is focused (the Documents box did not).
+for (const surface of ["notes", "documents", "chat", "quickNote"]) onSurface(surface, editorHintAllPlaceholders);
 
 //: And warmed on focus, so the bundle is usually already there by the time
 //: anything is typed. Focusing an editing surface is the earliest honest
@@ -303,7 +305,7 @@ const CALLOUT_KINDS = {
   note: { icon: "ph:note", label: "Note", about: "A point worth setting apart" },
   abstract: { icon: "ph:clipboard-text", label: "Summary", about: "The short version, up front", aliases: ["summary", "tldr"] },
   info: { icon: "ph:info", label: "Info", about: "Background the reader may need" },
-  todo: { icon: "ph:check-square", label: "To do", about: "Something still to be done" },
+  "todo": { icon: "ph:check-square", label: "To do", about: "Something still to be done" },
   tip: { icon: "ph:lightbulb", label: "Tip", about: "A better way to do it", aliases: ["hint", "important"] },
   success: { icon: "ph:check-circle", label: "Success", about: "What worked, or what is done", aliases: ["check", "done"] },
   question: { icon: "ph:question", label: "Question", about: "An open question", aliases: ["help", "faq"] },
@@ -386,7 +388,7 @@ function editorFuzzyRank(rows, query) {
 }
 //: What an empty callout body says until something is written in it.
 function calloutHint(kind) {
-  const own = { todo: "Write the task", toggle: "Write what folds away", success: "Write what worked", failure: "Write what failed" };
+  const own = { "todo": "Write the task", toggle: "Write what folds away", success: "Write what worked", failure: "Write what failed" };
   const meta = CALLOUT_KINDS[kind];
   return own[kind] || `Write the ${meta ? meta.label.toLowerCase() : "note"}`;
 }
@@ -430,6 +432,23 @@ function editorNotifyHost(textarea) {
   if (textarea.classList.contains("autogrow")) {
     autoGrow(textarea.el);
   }
+}
+
+//: The slash menu's Web link (INBOX L-mindmap-7, the owner 2026-11-12: inline
+//: syntax). Inside a sentence it is `[text](url)`; on a line of its own that
+//: form is a Link card (CHAT_PLAN decision 12), so there it writes the
+//: CommonMark angle destination `[text](<url>)`, which the card rule skips.
+function editorWebLink(t) {
+  const { selectionStart: s, selectionEnd: e, value } = t;
+  const label = value.slice(s, e) || "link text";
+  const lineStart = value.lastIndexOf("\n", s - 1) + 1;
+  const nl = value.indexOf("\n", e);
+  const lineEnd = nl === -1 ? value.length : nl;
+  const alone = !(value.slice(lineStart, s) + value.slice(e, lineEnd)).trim();
+  const open = alone ? "(<" : "(";
+  const close = alone ? ">)" : ")";
+  const scheme = "https://";
+  editorSplice(t, s, e, `[${label}]${open}${scheme}${close}`, { from: label.length + 2 + open.length, to: label.length + 10 + open.length });
 }
 
 // Replace [start, end) with `text`, then place the caret. `select` picks which
@@ -523,7 +542,7 @@ function editorApplyAction(textarea, action) {
       .map((line) => (line.startsWith(action.line) ? line : action.line + line))
       .join("\n");
     //: An empty line has nothing to select: the caret goes after the
-    //: marker, so "/todo" then typing writes the item (measured on a board
+    //: marker, so the to-do slash item then typing writes the item (measured on a board
     //: text box, 2026-10-10: the selected "- [ ] " was typed over).
     editorSplice(textarea, lineStart, Math.max(lineEnd, end), prefixed, {
       from: target.trim() ? 0 : prefixed.length,
@@ -809,7 +828,7 @@ function skillCommands() {
 //: properties block, a block reference, an anchored comment, the document
 //: AI); every block that renders in a note is offered in a note.
 const EDITOR_GROUP_ORDER = [
-  "Recent", "Basic", "Structure", "Callouts", "Media", "Embeds", "Advanced", "AI", "Templates",
+  "Recent", "Basic", "Structure", "Callouts", "Media", "Embeds", "Advanced", "Edit", "AI", "Templates",
 ];
 
 //: How many recent blocks lead the menu, and how many are remembered.
@@ -887,6 +906,40 @@ function editorCodeLanguageRows() {
   }));
 }
 
+//: **Edits with no model** (CHAT_PLAN B26): tighten or summarise the selection, or
+//: continue the list the caret ends. The route (`POST /read/edit`) only takes from
+//: the text it is given. A textarea takes the result as typed text, so the browser's
+//: own Undo puts the original back in one step; CodeMirror gets a transaction.
+async function editorNoModelEdit(textarea, op) {
+  const from = textarea.selectionStart;
+  const to = textarea.selectionEnd;
+  const value = String(textarea.value || "");
+  const source = op === "continue" ? value.slice(Math.max(0, from - 2000), from) : value.slice(from, to);
+  if (!source.trim()) return toast(op === "continue" ? "Put the caret at the end of a list first." : "Select some text first.", "info");
+  const got = await apiJson("/read/edit", { method: "POST", body: JSON.stringify({ op, text: source }) }).catch((e) => toast(e.message, true));
+  if (!got) return;
+  const nothing = { tighten: "Nothing to tighten in that.", summarise: "There is no sentence there to summarise.", continue: "The caret is not at the end of a list." }[op];
+  if (got.same) return toast(nothing, "info");
+  const text = op === "continue" ? `\n${got.text}` : got.text;
+  const end = op === "continue" ? from : to;
+  const old = value.slice(from, end);
+  const put = (was, now) => {
+    editorSplice(textarea, from, from + was.length, now, null);
+    editorNotifyHost(textarea);
+  };
+  if (textarea.kind === "codemirror" || typeof textarea.setRangeText !== "function") {
+    editorSplice(textarea, from, end, text, null);
+  } else {
+    textarea.focus();
+    textarea.setSelectionRange(from, end);
+    if (!document.execCommand("insertText", false, text)) editorSplice(textarea, from, end, text, null);
+  }
+  editorNotifyHost(textarea);
+  //: The app's Undo too (Ctrl+Z works in the box; the toast works from anywhere).
+  const [label, said] = { tighten: ["Tighten", "Tightened the selection."], summarise: ["Summarise", "Summarised the selection."], continue: ["Continue the list", "Added the next line."] }[op];
+  offerUndo(label, said, () => put(text, old), () => put(old, text));
+}
+
 function editorBlockRows(context) {
   const inDocument = context === "document";
   const rows = [];
@@ -957,8 +1010,12 @@ function editorBlockRows(context) {
     add({ id: "flowchart", group: "Media", icon: "ph:flow-arrow", label: "Flowchart", about: "Boxes and arrows, drawn from the text", keys: "```mermaid", keywords: ["flowchart", "diagram", "mermaid", "chart", "boxes", "arrows", "process"], sample: "flowchart TD\n  A[Start] --> B[Next]", run: (t) => editorBlock(t, "```mermaid\nflowchart TD\n  A[Start] --> B[Next]\n```", "", "") });
     //: DOCUMENTS_PLAN 16: a plot with sliders, drawn by documents-graph.js (lazy) in Read and in Live.
     add({ id: "base", group: "Media", icon: "ph:table", label: "Notes table", about: "A table of the notes that have a property", keys: "```base", keywords: ["base", "database", "table", "notes", "properties", "query"], sample: "type: Book\ncolumns: author, rating", run: (t) => editorBlock(t, "```base\ntype: Book\ncolumns: author, rating\n```", "", "") });
+    add({ id: "query", group: "Media", icon: "ph:list-magnifying-glass", label: "Saved search", about: "A saved search, live", keys: "```query", keywords: ["saved search"], sample: "saved: Reading list", run: (t) => editorBlock(t, "```query\nsaved: Reading list\n```", "", "") });
+    //: L-documents-49: the graph of this document's labelled sections (^name) and the [[#^name|why]] links between them.
+    add({ id: "sections", group: "Media", icon: "ph:graph", label: "Section graph", about: "This document's labelled sections and their links", keys: "```sections", keywords: ["sections", "local graph", "linked ideas", "labels"], run: (t) => editorBlock(t, "```sections\ntitle: Linked ideas\n```", "", "") });
     add({ id: "graph", group: "Media", icon: "ph:chart-line", label: "Graph", about: "Plot y = f(x) with sliders you can move", keys: "```graph", keywords: ["graph", "plot", "function", "curve", "desmos", "slider", "equation", "chart", "axes"], sample: "y = sin(a x)\na = 1 [0, 5]", run: (t) => editorBlock(t, "```graph\ny = sin(a x)\na = 1 [0, 5]\n```", "", "") });
   }
+  add({ id: "chart", group: "Media", icon: "ph:chart-bar", label: "Chart", about: "Paste values, get a bar, line, area, pie, scatter, histogram or table chart", keys: "```chart", keywords: ["chart", "graph", "plot"], run: (t) => ensureModule("chartMaker").then((ok) => ok && drawAskChart.maker.open({ onInsert: (block) => editorBlock(t, block, "", "") })) });
   add({ id: "math", group: "Media", icon: "ph:function", label: "Maths block", about: "A formula on its own line, typeset", keys: "$$ ... $$", keywords: ["math", "maths", "formula", "equation", "latex", "tex", "block"], sample: "$$ e^{i\\pi} + 1 = 0 $$", run: (t) => editorBlock(t, "$$ ", "x^2 + y^2 = z^2", " $$") });
   add({ id: "math-inline", group: "Media", icon: "ph:math-operations", label: "Inline maths", about: "A formula inside a sentence", keys: "$ ... $", keywords: ["math", "inline", "formula", "latex", "tex"], run: act("math") });
   //: DOCUMENTS_PLAN 16: the guided editor (math-editor.js, lazy), Word's Alt+=.
@@ -979,9 +1036,13 @@ function editorBlockRows(context) {
   //: text areas as well, like the / menu").
   add({ id: "bookmark-link", group: "Embeds", icon: "ph:bookmark-simple", label: "Bookmark link", about: "Pick a saved bookmark and link it here", keys: "[Title](url)", keywords: ["bookmark", "link", "reference", "url", "web", "saved", "source"], run: (t) => editorInsertBookmarkLink(t) });
   add({ id: "link-card", group: "Embeds", icon: "ph:cursor-click", label: "Link card", about: "A web link drawn as a card you press", keys: "[Title](url)", keywords: ["link", "card", "button", "bookmark", "url", "web", "preview"], run: (t) => editorBlock(t, "[", "Title", "](https://)") });
-  add({ id: "weblink", group: "Embeds", icon: "ph:globe", label: "Web link", about: "A link inside the sentence", keys: "[text](url)", keywords: ["url", "web", "href", "external", "link"], run: (t) => { const { selectionStart: s, selectionEnd: e, value } = t; const label = value.slice(s, e) || "link text"; editorSplice(t, s, e, `[${label}](https://)`, { from: label.length + 3, to: label.length + 11 }); } });
+  add({ id: "weblink", group: "Embeds", icon: "ph:globe", label: "Web link", about: "A link inside the sentence", keys: "[text](url)", keywords: ["url", "web", "href", "external", "link"], run: (t) => editorWebLink(t) });
   if (inDocument) {
     add({ id: "blockref", group: "Embeds", icon: "ph:link-simple", label: "Link to this block", about: "Copies [[Title#^id]] for this paragraph", keys: "#^", keywords: ["block", "reference", "anchor", "paragraph", "permalink", "copy link", "^"], run: (t) => editorApplyNamed(t, "blockref") });
+    add({ id: "syncedcopy", group: "Embeds", icon: "ph:copy", label: "Copy as synced block", about: "Copies ![[Title#^id]] for this paragraph; paste it in another document", keys: "![[#^]]", keywords: ["synced", "block", "transclude", "embed", "copy", "paragraph", "mirror", "^"], run: (t) => editorApplyNamed(t, "syncedcopy") });
+    //: D14: a document under this one, linked here (documents-subpages.js, loaded with the Library).
+    add({ id: "subpage", group: "Embeds", icon: "ph:file-plus", label: "Sub-page", about: "A new document under this one, linked here", keys: "", keywords: ["subpage", "child", "nested", "page"], run: (t) => window.docSubpagesPiece?.slash(t) });
+    add({ id: "syncedpaste", group: "Embeds", icon: "ph:clipboard-text", label: "Paste synced block", about: "Shows the paragraph you last copied as a synced block, editable here", keys: "![[#^]]", keywords: ["synced", "block", "paste", "insert", "embed", "transclude", "paragraph"], run: (t) => editorApplyNamed(t, "syncedpaste") });
   }
 
   // --- Advanced --------------------------------------------------------------
@@ -990,7 +1051,10 @@ function editorBlockRows(context) {
   add({ id: "comment", group: "Advanced", icon: "ph:eye-slash", label: "Private comment", about: "Kept in the file, never shown", keys: "%% %%", keywords: ["comment", "private", "hidden", "note to self"], run: (t) => editorApplyNamed(t, "comment") });
   if (inDocument) {
     add({ id: "remind", group: "Advanced", icon: "ph:bell", label: "Remind me about this", about: "Opens this document when due", keys: "", keywords: ["remind", "reminder", "follow up"], run: () => (currentDoc?.id ? ensureModule("library").then((ok) => ok && remindAbout({ title: currentDoc.title || "this document", documentId: currentDoc.id })) : toast("Save the document first.", "info")) });
-    add({ id: "annotate", group: "Advanced", icon: "ph:chat-circle", label: "Comment on this", about: "A remark on these words, listed in the sidebar", keys: "==text== %%", keywords: ["comment", "annotate", "remark", "review", "feedback", "margin"], run: (t) => editorApplyNamed(t, "annotate") });
+    add({ id: "edit-tighten", group: "Edit", icon: "ph:scissors", label: "Tighten the selection", about: "Wordy phrases and fillers out, nothing added; Undo puts it back", keywords: ["tighten", "shorten", "concise", "wordy", "edit"], run: (t) => editorNoModelEdit(t, "tighten") });
+  add({ id: "edit-summarise", group: "Edit", icon: "ph:text-align-left", label: "Summarise the selection", about: "Its first and last sentence in place of the whole; Undo puts it back", keywords: ["summarise", "summarize", "summary", "shorten", "edit"], run: (t) => editorNoModelEdit(t, "summarise") });
+  add({ id: "edit-continue", group: "Edit", icon: "ph:list-plus", label: "Continue the list", about: "The next line of the list the caret ends, with days, months and counting filled in", keywords: ["continue", "list", "next", "more", "edit"], run: (t) => editorNoModelEdit(t, "continue") });
+  add({ id: "annotate", group: "Advanced", icon: "ph:chat-circle", label: "Comment on this", about: "A remark on these words, listed in the sidebar", keys: "==text== %%", keywords: ["comment", "annotate", "remark", "review", "feedback", "margin"], run: (t) => editorApplyNamed(t, "annotate") });
   }
   const now = new Date();
   const date = stampDate(now);
@@ -1219,7 +1283,7 @@ function editorCloseMenu(reason = "") {
   editorMenuState.items = [];
   $("editor-menu")?.classList.add("hidden");
   editorHomeMenu(null);
-  //: **A code fence is never left open.** The language step starts from a
+  //: **A code fence is never left unclosed.** The language step starts from a
   //: written "```", and an unclosed fence turns the rest of the page into
   //: code in every view. Closed any way but by choosing (Escape, a click
   //: elsewhere), the block is finished with whatever language was typed.
@@ -1246,8 +1310,23 @@ function editorFinishFence(textarea, fence) {
 // "/" only counts at the start of a line or after whitespace, so "and/or",
 // "24/7" and a URL never open the menu. "[[" can appear anywhere, because
 // there is nothing else it could plausibly mean.
+//: The caret's line only (L-documents-26): a token never spans a line break, and
+//: slicing a 130,000-character document up to the caret, twice a key, cost about
+//: 2.4 ms a key at 4x CPU. The engine's surface hands over the line itself, so a
+//: key does not join the whole text either. `start` stays an offset into the text.
 function editorTokenAt(textarea, trigger) {
-  const upto = textarea.value.slice(0, textarea.selectionStart);
+  const caret = textarea.selectionStart;
+  const doc = textarea.view?.state?.doc;
+  let lineStart, upto;
+  if (doc) {
+    const line = doc.lineAt(caret);
+    lineStart = line.from;
+    upto = line.text.slice(0, caret - line.from);
+  } else {
+    const text = textarea.value;
+    lineStart = caret > 0 ? text.lastIndexOf("\n", caret - 1) + 1 : 0;
+    upto = text.slice(lineStart, caret);
+  }
   const open = upto.lastIndexOf(trigger);
   if (open === -1) return null;
   const fragment = upto.slice(open + trigger.length);
@@ -1266,7 +1345,7 @@ function editorTokenAt(textarea, trigger) {
     if (open > 0 && upto[open - 1] !== "\n") return null;
     if (/\s/.test(fragment)) return null;
   }
-  return { start: open, fragment };
+  return { start: lineStart + open, fragment };
 }
 
 //: **Two or three words are one command** (DX7, audit 1102): "/page break",
@@ -1337,7 +1416,7 @@ function editorLinkMatches(needle) {
         .replace(/\[\[|\]\]/g, "")
         .replace(/\s+/g, " ")
         .trim()
-        //: The whole title, up to what a link can hold (the card's and the document's pattern take 120): a cut at 60 left `[[Atlas project line 183: remember to follow up about Atlas pr]]` in the note (audit 1029 N19).
+        //: The whole title, up to what a link can hold (the card's and the document's pattern take 120): a cut at 60 left `[[Atlas project line 183: remember to ask again about Atlas pr]]` in the note (audit 1029 N19).
         .slice(0, 120),
     }))
     .filter((item) => item.value);
@@ -1699,6 +1778,8 @@ function editorRunItem(position) {
   }
 }
 
+//: The `[[` list opens on notes alone and gains documents and files a moment later; an empty first list closes the menu, so the
+//: late arrival reopens it while the token is still under the caret (the Embed row opened it with nothing cached: bare `![[`, R12).
 function editorOpenMenu(textarea, trigger) {
   //: The word list the documents editor draws at the caret gives way.
   if (typeof hideDocComplete === "function") hideDocComplete();
@@ -1707,6 +1788,28 @@ function editorOpenMenu(textarea, trigger) {
   editorLinkBox(textarea, true);
   editorMenuState.trigger = trigger;
   editorMenuState.index = 0;
+  if (trigger === "[[") {
+    const again = () => {
+      if (editorMenuState.open) editorRefreshMenu();
+      else if (editorMenuState.trigger === "[[" && editorMenuState.textarea && editorTokenAt(editorMenuState.textarea, "[[")) editorOpenMenu(editorMenuState.textarea, "[[");
+    };
+    if (editorDocumentCache === null) {
+      editorDocumentCache = [];
+      //: Paged to the end: a document missing from this list is a `[[link]]` the menu cannot offer, silently.
+      apiPagedList("/documents", DOCUMENTS_PAGE_SIZE)
+        .then((docs) => {
+          editorDocumentCache = Array.isArray(docs) ? docs : [];
+          again();
+        })
+        .catch(() => {
+          editorDocumentCache = [];
+        });
+    }
+    if (editorFileCache === null) {
+      editorFileCache = [];
+      editorLoadFiles().then(again);
+    }
+  }
   const pane = $("editor-menu-preview");
   if (pane) delete pane.dataset.for;
   editorRefreshMenu();
@@ -1811,33 +1914,6 @@ function editorHandleInput(textarea) {
   //: caret by `editorPlaceMenu`.
   for (const trigger of ["/", "[["]) {
     if (editorTokenAt(textarea, trigger)) {
-      if (trigger === "[[") {
-        // Fetch documents once, then redraw, the list opens on notes alone
-        // and gains documents a moment later rather than blocking on a fetch.
-        if (editorDocumentCache === null) {
-          editorDocumentCache = [];
-          //: Paged to the end, same reason as the file cache above: a
-          //: document missing from this list is a `[[link]]` the menu
-          //: cannot offer, silently.
-          apiPagedList("/documents", DOCUMENTS_PAGE_SIZE)
-            .then((docs) => {
-              editorDocumentCache = Array.isArray(docs) ? docs : [];
-              if (editorMenuState.open) editorRefreshMenu();
-            })
-            .catch(() => {
-              editorDocumentCache = [];
-            });
-        }
-        //: Files and images the same way: the menu opens on what is already
-        //: in memory and gains the rest a moment later, rather than making
-        //: the first keystroke wait on two requests.
-        if (editorFileCache === null) {
-          editorFileCache = [];
-          editorLoadFiles().then(() => {
-            if (editorMenuState.open) editorRefreshMenu();
-          });
-        }
-      }
       editorOpenMenu(textarea, trigger);
       return;
     }
@@ -1866,7 +1942,7 @@ document.addEventListener(
       //: the bundle lands after the first focus: a "/" typed in that gap
       //: opened the menu on the textarea, and every key after the mount came
       //: from the engine and was ignored here (measured: Tab wrote two
-      //: spaces into the note with the menu still open). Same id, same box:
+      //: spaces into the note with the menu still showing). Same id, same box:
       //: the menu follows it.
       if (!surface || !editorMenuState.textarea || !surface.id || surface.id !== editorMenuState.textarea.id) return;
       editorMenuState.textarea = surface;
@@ -1987,6 +2063,8 @@ const SELECTION_BAR_ACTIONS = [
   { md: "h2", label: "ph:text-h", title: "Heading" },
   { md: "quote", label: "ph:quotes", title: "Quote" },
   { turn: true, label: "ph:swap", title: "Turn into" },
+  //: INBOX 1728: documents only (hidden elsewhere in `selectionBarShow`); opens the two note rows.
+  { note: true, label: "ph:note-pencil", title: "Selection to a note" },
   //: **Not a formatting action, and it says so with a rule beside it.**
   //: REDESIGN.md §R7.1 item 1, quoted from the request: *"able to highlight
   //: text and say something in the chat and the agent gets the context of
@@ -2007,7 +2085,7 @@ const SELECTION_BAR_ACTIONS = [
 const selectionBarState = { textarea: null };
 
 function selectionBarElement() {
-  let bar = $("selection-bar");
+  let bar = document.getElementById("selection-bar");
   if (bar) return bar;
   //: Built once, lazily, rather than sitting in index.html: it belongs to this
   //: file's behaviour, and a hidden bar in the markup would be one more thing
@@ -2037,6 +2115,7 @@ function selectionBarElement() {
     }
     if (action.md) button.dataset.md = action.md;
     if (action.turn) button.dataset.turn = "1";
+    if (action.note) button.dataset.note = "1";
     button.title = action.title;
     button.setAttribute("aria-label", action.title);
     setLabel(button, action.label);
@@ -2049,6 +2128,10 @@ function selectionBarElement() {
       if (!textarea) return;
       if (action.turn) {
         if (typeof docTurnIntoMenu === "function") docTurnIntoMenu(textarea.id, button);
+        return;
+      }
+      if (action.note) {
+        docSelectionNoteMenu(textarea, button);
         return;
       }
       if (action.ask) {
@@ -2084,10 +2167,20 @@ function selectionBarElement() {
 
 function selectionBarHide() {
   selectionBarState.textarea = null;
-  $("selection-bar")?.classList.add("hidden");
+  document.getElementById("selection-bar")?.classList.add("hidden");
 }
 
 function selectionBarShow(textarea) {
+  //: **A note box with its own bar gets no second one** (UI_MODERNISATION 13.2,
+  //: L-ui-modernisation-39: the bar, the selection bar, the inline AI and the
+  //: slash menu were four surfaces for one task). Capture's strip and the edit
+  //: form's clone carry every action this bar had (Turn into holds Heading and
+  //: Quote, Ask is the strip's own button); a note box with no strip (the quick
+  //: note, the capture card) keeps this one. False tells a caller it stood down.
+  if (editorSurfaceKind(textarea) === "note" && document.querySelector(`[data-md-target="${textarea.id}"]`)?.getClientRects().length) {
+    selectionBarHide();
+    return false;
+  }
   const bar = selectionBarElement();
   selectionBarState.textarea = textarea;
   //: Shown only where it can run. A control that is present and refuses is
@@ -2102,6 +2195,8 @@ function selectionBarShow(textarea) {
   //: rewrite in place; the formatting eight and their rule are hidden.
   const code = editorSurfaceKind(textarea) === "document" && editorDocIsCode();
   for (const button of bar.querySelectorAll("[data-md], [data-turn], .selection-bar-rule")) button.hidden = code;
+  const note = bar.querySelector("[data-note]");
+  if (note) note.hidden = editorSurfaceKind(textarea) !== "document" || typeof docSelectionNoteItems !== "function";
   const turn = bar.querySelector("[data-turn]");
   if (turn && !code) turn.hidden = typeof docTurnIntoMenu !== "function";
   //: **Never a second copy of the phone's formatting bar.** Below 600 the
@@ -2428,7 +2523,7 @@ async function offerToCreateWikiTarget(name) {
       });
       await refreshEntries([entry.id]);
       pushEntryCreateUndo(entry, `Created the note “${wanted}”`);
-      toast(`Created “${wanted}”.`);
+      toast(voiceLine("done", `Created “${wanted}”`));
       if (entry?.id) flashEntry(entry.id);
       return;
     }
@@ -2442,11 +2537,11 @@ async function offerToCreateWikiTarget(name) {
     if (doc) {
       editorDocumentCache = [...(editorDocumentCache || []), doc];
       offerCreateUndo(doc);
-      toast(`Created “${wanted}”.`);
+      toast(voiceLine("done", `Created “${wanted}”`));
       openDocument(doc.id);
     }
   } catch (error) {
-    toast(error.message || "Couldn't create that.", true);
+    toast(error.message || voiceLine("failed", "create that"), true);
   }
 }
 
@@ -2551,6 +2646,9 @@ const inlineAiState = {
   instruction: "",
   phase: "idle", // idle | asking | working | review
   controller: null,
+  //: The app's undo-stack entry for the answer in the text (rule 1.8), so the
+  //: bar's Undo, the status bar's Undo and Ctrl+Z are one step, not three.
+  action: null,
 };
 
 //: The bar is one element reused for every invocation, built lazily for the
@@ -2773,23 +2871,31 @@ function inlineAiClose() {
   textarea?.focus();
 }
 
-function inlineAiUndo() {
-  const { textarea, before, start, end } = inlineAiState;
+async function inlineAiUndo() {
+  const { textarea, action } = inlineAiState;
+  inlineAiState.action = null;
   if (!textarea) return inlineAiClose();
-  textarea.value = before;
-  textarea.setSelectionRange(start, end);
-  editorNotifyHost(textarea);
+  if (action && undoStack.at(-1) === action) await performUndo();
+  else if (action && undoStack.includes(action)) {
+    await action.undo();
+    settleUndoFromToast(action);
+  }
   inlineAiClose();
 }
 
 function inlineAiRetry() {
-  const { textarea, before, start, end, instruction } = inlineAiState;
+  const { textarea, before, start, end, instruction, action } = inlineAiState;
   if (!textarea) return;
   //: Put the text back *before* re-asking, or the second answer is written on
-  //: top of the first and the third on top of that.
+  //: top of the first and the third on top of that. The stale stack entry goes
+  //: too: the next answer pushes its own.
   textarea.value = before;
   textarea.setSelectionRange(start, end);
   editorNotifyHost(textarea);
+  const at = undoStack.indexOf(action);
+  if (at !== -1) undoStack.splice(at, 1);
+  inlineAiState.action = null;
+  renderUndoBar();
   inlineAiOpen(textarea, instruction);
 }
 
@@ -2851,6 +2957,14 @@ async function inlineAiSubmit() {
     //: two would drift.
     const to = data.replaced_selection ? end : start;
     editorSplice(textarea, start, to, revised, { from: 0, to: revised.length });
+    //: One stack entry (rule 1.8, decided 2026-11-12 under standing order 3):
+    //: the change is a range swap, so undo and redo are the same swap reversed.
+    const original = before.slice(start, to);
+    inlineAiState.action = pushUndo(
+      "AI edit",
+      () => editorSplice(textarea, start, start + revised.length, original, { from: 0, to: original.length }),
+      () => editorSplice(textarea, start, start + original.length, revised, { from: 0, to: revised.length }),
+    );
     //: The inserted text ends up *selected*. That is the highlight, a
     //: textarea cannot paint a range any other way, and it also means the
     //: next thing typed replaces it, which is what "try it and see" should

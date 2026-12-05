@@ -12,6 +12,7 @@ import subprocess
 
 import pytest
 from tests._js_scope import unwrapped
+from tests._app_js import index_html_text
 
 
 # A more intentional force layout and a Reshuffle: the real worker run in node, settled geometry measured (browser half: scratchpad/ui-sweeps/graph692.js).
@@ -383,7 +384,7 @@ def test_shape_is_dimmed_with_its_reason_off_the_force_layout():
 
 
 CANVAS = unwrapped((ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+HTML = index_html_text()
 CSS = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
 
 
@@ -533,12 +534,12 @@ FIT_SCRIPT = "\n".join(
     [
         _function(GRAPH, "graphMinimapFinite"),
         _function(GRAPH, "frameTree"),
-        _function(GRAPH, "graphGlideMs"),
         """
 let got = null;
+const graphGlide = (_svg, _zoom, _method, args) => { got = args[0]; return { on() {} }; };
 const gcStill = () => false;
 const d3 = { zoomIdentity: { translate(x, y) { return { scale(k) { return { x, y, k }; } }; } } };
-const svg = { transition() { return { duration() { return { call(_f, t) { got = t; } }; } }; } };
+const svg = {};
 // A ring of twelve notes round (600, 400), every one at radius 150.
 const ring = Array.from({ length: 12 }, (_, i) => ({
   x: 600 + 150 * Math.cos((i / 12) * 2 * Math.PI),

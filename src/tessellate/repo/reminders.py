@@ -14,7 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import recognise_reminders
-from tessellate.core.database import Reminder, utcnow
+from tessellate.core.database import Entry, Reminder, utcnow
 from tessellate.entry.manager import log_action
 from tessellate.repo import Conflict, NotFound
 
@@ -27,6 +27,12 @@ ORDER = (Reminder.due_at, Reminder.id)
 
 def find(session: Session, reminder_id: int) -> Reminder | None:
     return session.get(Reminder, reminder_id)
+
+
+def its_note(session: Session, reminder: Reminder) -> Entry | None:
+    """The note a reminder is about, or None (no note, or a missing id).
+    Deleted and private notes come back as they are: callers decide."""
+    return session.get(Entry, reminder.entry_id) if reminder.entry_id is not None else None
 
 
 def get(session: Session, reminder_id: int) -> Reminder:
@@ -55,6 +61,7 @@ def page(
     entry_id: int | None = None,
     document_id: int | None = None,
     include_done: bool = True,
+    due_before: datetime | None = None,
 ) -> tuple[list[Reminder], int]:
     """A page soonest first and the total of the same filtered set: a total
     that answers a different question from the rows is worse than none."""
@@ -65,6 +72,8 @@ def page(
         filters.append(Reminder.document_id == document_id)
     if not include_done:
         filters.append(Reminder.done.is_(False))
+    if due_before is not None:
+        filters.append(Reminder.due_at <= due_before)
     total = session.scalar(select(func.count(Reminder.id)).where(*filters)) or 0
     rows = session.scalars(select(Reminder).where(*filters).order_by(*ORDER).limit(limit).offset(offset))
     return list(rows), total
@@ -147,7 +156,7 @@ def due_by(session: Session, today: date, limit: int = 10) -> list[dict]:
         .order_by(Reminder.due_at)
         .limit(limit)
     ).all()
-    return [{"id": r.id, "text": r.text, "due_at": r.due_at.date().isoformat(), "done": False, "entry_id": r.entry_id} for r in due]
+    return [{"id": r.id, "text": r.text, "due_at": r.due_at.date().isoformat(), "due_time": r.due_at.isoformat(), "done": False, "entry_id": r.entry_id, "recurring": r.recurring} for r in due]
 
 
 def twin(session: Session, text: str, due_at: datetime) -> int | None:

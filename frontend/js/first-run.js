@@ -137,7 +137,7 @@ async function firstStepsSample(host, add, event) {
       const gone = await apiJson("/help/sample-notebook", { method: "DELETE" });
       ids = gone.ids || [];
       //: In the bin, so the bin's Restore is the undo (rule 1.9: no new undo).
-      toast(`Moved ${gone.binned} sample notes to the bin.`);
+      toast(voiceLine("done", `Moved ${gone.binned} sample notes to the bin`));
     }
   } catch (err) {
     toast(`The sample notes could not be ${add ? "added" : "removed"}: ${err.message}`, true);
@@ -367,8 +367,8 @@ async function firstStepsBellRow() {
   title.className = "notif-title";
   //: Names what is left: "2 of 3 done" with no name set read as wrong to
   //: a blind tester (2026-10-31) when it was true (a note and an answer).
-  const todo = steps.filter((step) => !step.done).map((step) => step.label.toLowerCase());
-  title.textContent = `First steps, ${steps.length - left} of ${steps.length} done. Left: ${todo.join(", ")}`;
+  const unfinished = steps.filter((step) => !step.done).map((step) => step.label.toLowerCase());
+  title.textContent = `First steps, ${steps.length - left} of ${steps.length} done. Left: ${unfinished.join(", ")}`;
   const list = document.createElement("ul");
   list.className = "notif-start-steps";
   for (const step of steps) {

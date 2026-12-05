@@ -199,6 +199,7 @@ const REVEAL_TARGETS = {
   "notes-ask": { tab: "notes", open: () => showNotesSection("ask"), el: "question", focus: true },
   //: UX-08: the bin is the Library with its own "Include the bin" ticked.
   "notes-questions": { tab: "notes", open: () => showNotesSection("questions"), el: "questions", flash: false },
+  "notes-goals": { tab: "notes", open: () => showNotesSection("goals"), el: "goals", flash: false },
   "library-bin": {
     tab: "library",
     //: The bin itself, not the Library home with a box ticked (audit 1031
@@ -401,7 +402,8 @@ const REVEAL_TARGETS = {
     open: () => revealBoardsGallery(),
     el: "wb-boards-new-menu",
   },
-  "board-create": { open: () => createNewBoard(), sel: ".prompt-card", built: "promptDialog", flash: false },
+  //: New board opens the template gallery (decision 25), not a name prompt.
+  "board-create": { open: () => createNewBoard(), el: "wb-template-dialog", flash: false },
   "map-create": { open: async () => { await revealBoardsGallery(); await wbNewUntitledBoard("map"); }, el: "whiteboard-container", flash: false },
   "map-keyboard": { open: () => revealBoard(true), el: "whiteboard-container", fallback: "wb-boards-new-menu" },
   "map-templates": { open: () => revealBoard(true), el: "wb-map-templates", fallback: "wb-boards-new-menu" },
@@ -489,6 +491,7 @@ const REVEAL_TARGETS = {
   "widget-rediscover": { open: () => revealDashWidget("random"), sel: '[data-widget="random"]', built: "renderDashboard" },
   "widget-orphans": { open: () => revealDashWidget("orphans"), sel: '[data-widget="orphans"]', built: "renderDashboard" },
   "widget-unfinished": { open: () => revealDashWidget("unfinished"), sel: '[data-widget="unfinished"]', built: "renderDashboard" },
+  "widget-mix": { open: () => revealDashWidget("mix"), sel: '[data-widget="mix"]', built: "renderDashboard" },
   "widget-pace": { open: () => revealDashWidget("pace"), sel: '[data-widget="pace"]', built: "renderDashboard" },
   "widget-week": { open: () => revealDashWidget("week"), sel: '[data-widget="week"]', built: "renderDashboard" },
   statistics: { open: () => openStatistics(), sel: ".stats-card", built: "openStatistics", flash: false },
@@ -551,6 +554,19 @@ function revealLibrarySub(selector) {
   document.querySelector(`#library-subtabs button${selector}`)?.click();
 }
 
+//: Below its width a dock folds its arrange zone into the More menu (`foldDockArrange`):
+//: a control in there is shown by opening the menu, or it is ringed where nobody sees it
+//: ("Forgotten first" at 1440, deeplinks 2026-11-29). The fold runs in a ResizeObserver report
+//: after the tab shows and again when a late count widens the dock, so the dock is settled
+//: first and the caller asks again after landing. True when it opened a menu.
+function revealUnfold(el) {
+  const dock = el?.closest(".dock[data-dock-name]");
+  if (dock) fitDock(dock); // phone-shell.js loads with the page, before any reveal runs
+  const folded = el?.closest("details.dock-menu:not([open])");
+  if (folded) folded.open = true;
+  return Boolean(folded);
+}
+
 async function revealFeature(key, arg = "") {
   let target = REVEAL_TARGETS[key];
   //: `settings:<section>` is a row that names a whole pane ("Settings →
@@ -577,6 +593,7 @@ async function revealFeature(key, arg = "") {
     if (target.flash !== false) flashRevealed(el);
     if (target.focus) el.focus({ preventScroll: true });
   };
+  revealUnfold(find());
   const found = await revealWait(find);
   if (!found) {
     const fallback = target.fallback ? await revealWait(() => $(target.fallback), 800) : null;
@@ -593,7 +610,11 @@ async function revealFeature(key, arg = "") {
   let current = found;
   for (const pause of [350, 550]) {
     await new Promise((resolve) => setTimeout(resolve, pause));
-    if (current.isConnected) continue;
+    //: Still there, but a late fold can have moved it into a closed menu since it was ringed.
+    if (current.isConnected) {
+      if (revealUnfold(current)) land(current);
+      continue;
+    }
     let again = await revealWait(find, 1000);
     //: A menu goes with the row it was opened on, so a menu row that left
     //: is opened again rather than looked for.
@@ -778,6 +799,39 @@ function buildShortcutList(list) {
 }
 
 function openShortcuts() {
+  //: **The "t then" rows come from the chord's own tables** (L-world-class-120:
+  //: "the sheet must be generated from the table"). They were typed into the
+  //: sheet and listed ten of the chord's keys after the tables had grown to
+  //: seventeen; `TAB_JUMP_KEYS` and `CHORD_ACTIONS` are what the keyboard and
+  //: the chord guide read, so a key added there is on the sheet too.
+  function renderChordShortcutRows(list) {
+    if (!list || typeof TAB_JUMP_KEYS === "undefined" || typeof CHORD_ACTIONS === "undefined") return;
+    const actions = Object.entries(CHORD_ACTIONS);
+    const groups = [
+      ["Go to", Object.entries(TAB_JUMP_KEYS).map(([key, tab]) => [key, tab[0].toUpperCase() + tab.slice(1)]).concat(actions.filter(([, a]) => a.group === "go").map(([key, a]) => [key, a.label]))],
+      ["Do", actions.filter(([, a]) => a.group !== "go").map(([key, a]) => [key, a.label])],
+    ];
+    list.replaceChildren();
+    for (const [verb, rows] of groups) {
+      const li = document.createElement("li");
+      const keys = document.createElement("span");
+      keys.className = "shortcut-keys";
+      const first = document.createElement("kbd");
+      first.textContent = "t";
+      keys.append(first, " then ");
+      rows.forEach(([key], n) => {
+        if (n) keys.append("/");
+        const kbd = document.createElement("kbd");
+        kbd.textContent = key;
+        keys.append(kbd);
+      });
+      const what = document.createElement("span");
+      what.textContent = `${verb}: ${rows.map(([, label]) => label).join(" / ")}`;
+      li.append(keys, what);
+      list.append(li);
+    }
+  }
+
   surfaceBuild("shortcuts");
   capturingShortcut = null;
   setShortcutStatus("");
@@ -787,6 +841,7 @@ function openShortcuts() {
   //: same table so the two cannot disagree"). documents.js is lazily loaded,
   //: so the section says where its contents are rather than sitting empty
   //: when this dialog is opened before that bundle has ever been fetched.
+  renderChordShortcutRows($("shortcut-list-chord"));
   ensureModule("appPalette").then(() => renderToolShortcutList($("shortcut-list-tools")));
   const editorList = $("shortcut-list-documents");
   const editorNote = $("shortcut-list-documents-note");
@@ -835,7 +890,14 @@ function flashRevealed(target) {
   //: page under a resting pointer, and the hover that follows closed a menu
   //: group the reveal had just opened (measured on the phone's note sheet).
   const box = shown.getBoundingClientRect();
-  const inView = box.top >= 0 && box.left >= 0 && box.bottom <= window.innerHeight && box.right <= window.innerWidth;
+  //: In view means inside the box that scrolls it, not only the window (L85: a control under Settings' head passed `top >= 0`).
+  const clip = nearestScrollParent(shown);
+  const edge = clip && clip !== document.documentElement && clip !== document.body ? clip.getBoundingClientRect() : null;
+  const inView =
+    box.top >= Math.max(0, edge?.top ?? 0) &&
+    box.left >= 0 &&
+    box.bottom <= Math.min(window.innerHeight, edge?.bottom ?? Infinity) &&
+    box.right <= window.innerWidth;
   //: Inside an open menu only the menu's own list scrolls: a scroll of the
   //: page closes every open menu (`closeActionMenusOnScroll`), which took the
   //: document's Export group away the moment it was ringed on a phone.

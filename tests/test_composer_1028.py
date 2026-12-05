@@ -11,11 +11,11 @@ import re
 
 import pytest
 
-from tessellate.api import routes_chat
-from tessellate.core import config
+from tessellate.api import chat_turn
 from tessellate.core.database import Entry
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
+from tests._clock import pin_clock
 
 NOW = dt.datetime(2026, 10, 28, 10, 0, 0)
 
@@ -36,8 +36,7 @@ _DUMP = os.environ.get("COMPOSER_1028_DUMP")
 
 @pytest.fixture
 def ask(client, session, monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
     for text, category, when in NOTES:
         entry = manager.create_entry(session, text, category)
         entry.created_at = entry.updated_at = when
@@ -124,7 +123,7 @@ def test_a_missing_search_engine_is_not_loading(app_state, monkeypatch):
 
     monkeypatch.setattr(embeddings, "_package_present", lambda: False)
     monkeypatch.setattr(embeddings, "warmup_running", lambda: True)
-    assert routes_chat._meaning_loading() is False
+    assert chat_turn._meaning_loading() is False
 
 
 @pytest.mark.parametrize("question", ["what is my wifi password", "tell me about quantum chess", "who is my landlord"])

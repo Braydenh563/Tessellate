@@ -464,5 +464,135 @@ def _serve_lines(stdin: TextIO, stdout: TextIO) -> None:
             stdout.flush()
 
 
+def skill_md(command: list[str], data_dir: str) -> str:
+    """A SKILL.md an agent (Claude Code and the like) keeps in its skills folder
+    (L-general-34): its description routes "my notes" intents here, and its body
+    runs `tool NAME --json` per offered tool. No token: the CLI runs in the
+    person's own shell, the same boundary as stdio."""
+    import shlex
+
+    rows = "\n".join(
+        f"- `{spec.name}`: {spec.description.strip().splitlines()[0]}" for spec in offered_tools()
+    )
+    #: Shell-quoted, not wrapped in double quotes: a `"`, `$` or backtick in
+    #: the folder or the interpreter's path broke out of them (review).
+    command, env = shlex.join(command), shlex.quote(f"TESSELLATE_DATA_DIR={data_dir}")
+    return (
+        "---\nname: tessellate\ndescription: Read and search the person's Tessellate "
+        "notebook. Use when they ask about their notes, what they wrote, or what is due.\n---\n\n"
+        f"Run with {env} set:\n\n"
+        f"    {command} tool NAME --json '{{\"key\": \"value\"}}'\n\n"
+        f"`{command} tool --list` lists every tool with its arguments. "
+        f"{TOKEN_ENV} must also be set, to the token Settings, Tools it can use, shows; it is not written here. "
+        "Output is one JSON line; exit 1 means the tool failed.\n\n"
+        f"Tools:\n{rows}\n"
+    )
+
+
+def cli(argv: list[str], out: TextIO) -> int:
+    """`python -m tessellate tool [NAME] [--args JSON] [--json]`: list the
+    offered tools, or run one and print its result. Always JSON on `out`
+    (`--json` is accepted so a script states what it expects). Exit 0 on
+    success, 1 for a tool that is unavailable or errored, 2 for bad arguments.
+    The shell already has the notebook's files, the same boundary as stdio."""
+    import argparse
+
+    parser = argparse.ArgumentParser(prog="tessellate tool", add_help=False)
+    parser.add_argument("name", nargs="?")
+    parser.add_argument("--args", default="{}")
+    parser.add_argument("--json", action="store_true")
+    try:
+        given = parser.parse_args(argv)
+    except SystemExit:
+        out.write(json.dumps({"error": "usage: tool [NAME] [--args JSON] [--json]"}) + "\n")
+        return 2
+    deps.init_app_state()
+    if not given.name:
+        out.write(json.dumps({"tools": _tool_list_payload()}) + "\n")
+        return 0
+    try:
+        arguments = json.loads(given.args)
+    except json.JSONDecodeError:
+        arguments = None
+    if not isinstance(arguments, dict):
+        out.write(json.dumps({"error": "--args must be a JSON object"}) + "\n")
+        return 2
+    reply = _call_tool(given.name, arguments)
+    text = json.loads(reply["content"][0]["text"]) if not reply["isError"] or reply["content"][0]["text"].startswith("{") else None
+    if text is None:
+        out.write(json.dumps({"tool": given.name, "error": reply["content"][0]["text"]}) + "\n")
+        return 1
+    out.write(json.dumps({"tool": given.name, "result": text}) + "\n")
+    return 1 if reply["isError"] else 0
+
+
 if __name__ == "__main__":
     serve()
+
+
+def run_tool_command(argv: list[str], stdout: TextIO = sys.stdout) -> int:
+    """`tessellate tool NAME [--json ARGS]` (L-general-8): one tool call from a
+    shell, for an agent that runs commands but speaks no MCP. The same tools
+    and the same token as the server: the ones `offered_tools()` lists, and
+    `TESSELLATE_MCP_TOKEN` set to this notebook's token. `tool --list` prints
+    them. The result is the tool's own JSON on one line; exit 1 on an error."""
+    import argparse
+
+    parser = argparse.ArgumentParser(prog="tessellate tool", description="Run one of this notebook's tools and print its JSON result.")
+    parser.add_argument("name", nargs="?", help="the tool to run (tool --list names them)")
+    parser.add_argument("--json", default="{}", metavar="ARGS", help="the tool's arguments as one JSON object")
+    parser.add_argument("--list", action="store_true", help="list the tools this notebook offers, one JSON line each")
+    args = parser.parse_args(argv)
+    deps.init_app_state()
+    denied = _check_token(os.environ.get(TOKEN_ENV, ""))
+    if denied:
+        print(json.dumps({"error": denied}), file=stdout)
+        return 2
+    if args.list or not args.name:
+        for spec in offered_tools():
+            print(json.dumps({"name": spec.name, "description": spec.description, "parameters": spec.parameters}), file=stdout)
+        return 0
+    try:
+        arguments = json.loads(args.json)
+    except json.JSONDecodeError as error:
+        print(json.dumps({"error": f"--json is not JSON: {error.msg}"}), file=stdout)
+        return 2
+    if not isinstance(arguments, dict):
+        print(json.dumps({"error": "--json must be one JSON object"}), file=stdout)
+        return 2
+    _client["name"] = _client["name"] or "command line"
+    result = _call_tool(args.name, arguments)
+    text = result["content"][0]["text"]
+    if result["isError"] and not text.startswith("{"):
+        text = json.dumps({"error": text})
+    print(text, file=stdout)
+    return 1 if result["isError"] else 0
+
+
+def skill_snippet(command: list[str], env: dict[str, str]) -> str:
+    """A SKILL.md an agent that runs shell commands can keep (Settings, Tools
+    it can use): when to reach for this notebook, then which tool a request
+    maps to, one line each, and the command that runs it."""
+    import shlex
+
+    prefix = " ".join([*(f"{key}={shlex.quote(value)}" for key, value in env.items()), *map(shlex.quote, command)])
+    lines = [
+        "---",
+        "name: tessellate-notebook",
+        (
+            "description: Read and search the person's Tessellate notebook (their notes, reminders and documents). "
+            "Use when they ask what they wrote, saved or planned, or to find a note."
+        ),
+        "---",
+        "",
+        "Run one tool and read its JSON result:",
+        "",
+        f"    {prefix} tool NAME --json '{{\"argument\": \"value\"}}'",
+        "",
+        f"`{prefix} tool --list` prints each tool's arguments. Pick the tool by what is asked:",
+        "",
+    ]
+    for spec in offered_tools():
+        first = re.split(r"(?<=\.)\s", spec.description.strip(), maxsplit=1)[0]
+        lines.append(f"- {spec.name}: {first}")
+    return "\n".join(lines) + "\n"

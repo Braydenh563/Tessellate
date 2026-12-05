@@ -19,13 +19,14 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._js_scope import gc_frame, unwrapped
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parent.parent
 GRAPH = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
 CANVAS = unwrapped((ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
 WIRING = (ROOT / "frontend" / "js" / "wiring.js").read_text(encoding="utf-8")
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+HTML = index_html_text()
 
 
 def _function(text: str, name: str) -> str:
@@ -106,7 +107,7 @@ def test_a_search_is_drawn_over_the_dimmed_scene_not_as_a_whole_new_frame() -> N
     body = _function(CANVAS, "gcHighlight")
     assert 'paintMode === "rest"' in body or 'paintMode === "dim"' in body
     # A node or a line is lit in the over layer by being a match, with no hover to light it.
-    draw = _function(CANVAS, "gcDraw")
+    draw = gc_frame(CANVAS)
     assert "s.searchOver" in draw
 
 

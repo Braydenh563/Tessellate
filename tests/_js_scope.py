@@ -12,7 +12,9 @@ Not named `test_*.py` on purpose, as `_app_js.py` and `_repo_files.py`.
 
 from __future__ import annotations
 
+import hashlib
 import re
+from pathlib import Path
 
 from tessellate.api.asset_strip import strip_js_comments
 
@@ -125,7 +127,21 @@ def template_lines(src: str) -> set[int]:
     return inside
 
 
+#: One result per distinct script text, keyed by its digest (not the text, which would keep a second
+#: copy alive): about 400 modules unwrap the same scripts, and each held its own result (98 MB a worker).
+_UNWRAPPED: dict[bytes, str] = {}
+
+
 def unwrapped(source: str) -> str:
+    """The shared copy of `_unwrapped(source)`."""
+    key = hashlib.blake2b(source.encode("utf-8", "surrogatepass"), digest_size=20).digest()
+    hit = _UNWRAPPED.get(key)
+    if hit is None:
+        hit = _UNWRAPPED[key] = _unwrapped(source)
+    return hit
+
+
+def _unwrapped(source: str) -> str:
     """A wrapped script's text as it was before it was wrapped: the closure
     lines off and the two-space indent taken back (not inside a template
     literal, which the wrapper never indented), so a test that slices a
@@ -168,3 +184,51 @@ def unwrapped_copy(path):
         copy.write_text(unwrapped(path.read_text(encoding="utf-8")), encoding="utf-8")
         _COPIES[path] = copy
     return _COPIES[path]
+
+
+#: `gcDraw` hands one frame to these, in the order they follow it in graph-canvas.js
+#: (L14 split the 855-line function; nothing in them is new).
+GC_FRAME_PIECES = (
+    "gcDraw",
+    "gcDrawEdges",
+    "gcCollectNodes",
+    "gcAddLandmarkLabels",
+    "gcPaintNodes",
+    "gcDrawRings",
+    "gcLabelAlts",
+    "gcLabelItems",
+    "gcSeatLabels",
+    "gcDrawScorePills",
+    "gcFrameEnd",
+)
+
+
+def gc_fns(canvas: str, *names: str) -> str:
+    """The text of the named (unwrapped) functions of graph-canvas.js, joined."""
+    out = []
+    for name in names:
+        start = re.search(rf"^function {name}\(", canvas, re.M).start()
+        out.append(canvas[start : canvas.index("\n}\n", start) + 2])
+    return "\n".join(out)
+
+
+def gc_frame(canvas: str) -> str:
+    """The text of `gcDraw` and the helpers it hands the frame to, for a test that
+    asserts a string was drawn somewhere in a frame and not where in the split."""
+    return gc_fns(canvas, *GC_FRAME_PIECES)
+
+
+#: `gcStartWorker` and the pieces of it split out in L14 (the worker's tick and end
+#: handlers, the fit on a tick, the `init` message).
+GC_WORKER_PIECES = ("gcStartWorker", "gcOnWorkerTick", "gcFitOnTick", "gcOnWorkerEnd", "gcWorkerInit")
+
+
+def gc_worker(canvas: str) -> str:
+    return gc_fns(canvas, *GC_WORKER_PIECES)
+
+
+def nmb_curve_js() -> str:
+    """avatars.js's `NMB_CURVE` table, for a node harness that runs a companion file's code alone."""
+    src = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+    start = src.index("const NMB_CURVE = {")
+    return src[start : src.index("\n  };", start) + 5] + "\n"

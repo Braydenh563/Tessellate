@@ -246,7 +246,40 @@ async function renderStorageBreakdown() {
   sum.className = "storage-total";
   sum.textContent = `Together ${humanBytes(total)}`;
   legend.appendChild(sum);
+  renderStorageBreakdown.orphans();
 }
+
+//: **Files nothing uses** (L-ui-modernisation-74), a property rather than a new global name. Counted when About opens, deleted only
+//: when asked: a picture uploaded to the gallery alone is one of these and may be
+//: wanted, so the background pass never deletes uploads. The server counts the
+//: bin and older versions as uses, and refuses while a private note is locked.
+renderStorageBreakdown.orphans = async () => {
+  const row = $("media-orphans-row");
+  if (!row) return;
+  const found = await apiJson("/media/orphans?limit=1", { silent: true }).catch(() => null);
+  const total = Number(found?.total) || 0;
+  row.classList.toggle("hidden", !found || (total === 0 && !found.skipped_private));
+  if (!found) return;
+  const line = $("media-orphans-line");
+  const button = $("media-orphans-delete");
+  if (found.skipped_private) {
+    line.textContent = "Unlock private notes to check which files are unused.";
+    button.classList.add("hidden");
+    return;
+  }
+  line.textContent = `${nounCount(total, "file", "files")} no note, document, board or chat points at, counting the bin and older versions.`;
+  button.classList.remove("hidden");
+  button.onclick = async () => {
+    if (!(await confirmDialog(`Delete ${nounCount(total, "file", "files")} nothing uses?\n\nThis cannot be undone.`))) return;
+    try {
+      const done = await apiJson("/media/orphans", { method: "DELETE" });
+      toast(done.skipped_private ? "Nothing deleted: unlock private notes first." : `Deleted ${nounCount(done.deleted || 0, "file", "files")}.`);
+    } catch (error) {
+      toast(error.message, true);
+    }
+    renderStorageBreakdown();
+  };
+};
 
 //: The schedule with its last success (WORLD_CLASS 25e, the Backups row): what
 //: the automatic backup is, when it last ran and whether that worked, and when
@@ -303,7 +336,7 @@ async function saveBackupCopyDir(value) {
     toast(value ? `Each backup is also copied to ${prefsCache.backup_copy_dir}` : "Backups stay on this computer only.");
   } catch (error) {
     input.value = prefsCache?.backup_copy_dir || "";
-    toast(error.message || "Couldn't use that folder.", true);
+    toast(error.message || voiceLine("failed", "use that folder"), true);
   }
 }
 
@@ -390,7 +423,7 @@ async function renderBackups() {
           try {
             await apiJson(`/backups/${item.name}`, { method: "DELETE" });
           } catch (error) {
-            toast(error.message || "Couldn't delete that backup.", true);
+            toast(error.message || voiceLine("failed", "delete that backup"), true);
           }
           renderBackups();
         },
@@ -848,7 +881,7 @@ async function renderSettingsClear() {
           `Restored “${item.label}”: it can be offered again.`
         );
       } catch (error) {
-        toast(error.message || "Couldn't restore that suggestion.", true);
+        toast(error.message || voiceLine("failed", "restore that suggestion"), true);
       }
     }
   }
@@ -952,7 +985,7 @@ $("clear-dismissed")?.addEventListener("click", async () => {
       `Cleared ${settingsClearCount(done.cleared, "dismissed suggestion", "dismissed suggestions")}: they can be offered again.`
     );
   } catch (error) {
-    toast(error.message || "Couldn't clear the dismissed suggestions.", true);
+    toast(error.message || voiceLine("failed", "clear the dismissed suggestions"), true);
   }
 });
 
@@ -1015,13 +1048,26 @@ function settingListWords(change) {
   return `${added.length ? "Added" : "Removed"} ${nameOf(item)} ${added.length ? "to" : "from"} ${where}`;
 }
 
+//: The words the settings form shows for a stored key (`pref-<key>` with dashes), when it is a short one-liner;
+//: "" otherwise, and the key's own words stand in (L-general-91: a toast named "Before includes day").
+function settingLabelFor(key) {
+  const input = typeof document === "undefined" ? null : document.getElementById(`pref-${String(key).replace(/_/g, "-")}`);
+  const label = input && (input.closest("label") || document.querySelector(`label[for="${input.id}"]`));
+  const said = label ? label.textContent.replace(/\s+/g, " ").trim() : "";
+  return said && said.length <= 48 ? said : "";
+}
+
 function settingChangeWords(change) {
   if (change.words) return change.words;
   const [first] = change.changes;
   const said = change.changes.length === 1 ? settingListWords(first) : "";
   if (said) return said;
   const more = change.changes.length > 1 ? ` and ${change.changes.length - 1} more` : "";
-  return `${settingName(first.key)}: ${settingShown(first.old)} to ${settingShown(first.new)}${more}`;
+  const label = change.kind === "prefs" ? settingLabelFor(first.key) : "";
+  const moved = `${settingShown(first.old)} to ${settingShown(first.new)}${more}`;
+  //: A label with its own colon ("Count the day itself in before: searches") cannot take a second one.
+  if (label) return label.includes(":") ? `${label} changed from ${moved}` : `${label}: ${moved}`;
+  return `${settingName(first.key)}: ${moved}`;
 }
 
 //: A `/preferences` PUT, diffed against the answer before it (status.js hands
@@ -1061,12 +1107,21 @@ function noteSettingChange(change, { quiet = false } = {}) {
   //: A slider or a typed field is one change, however many ticks: the first
   //: value it had stays the way back.
   const last = settingFresh.last;
+  let joined = false;
   if (last && last.change.sig === change.sig && change.at - last.change.at < 2500) {
     change.changes.forEach((c, i) => {
       const before = last.change.changes.find((p) => p.key === c.key);
       if (before) change.changes[i] = { ...c, old: before.old };
     });
     clearTimeout(last.timer);
+    joined = true;
+  }
+  //: On, then off again inside the window: the way back is where it started, so there is nothing to say or to undo
+  //: (the toast read "off to off", L-general-91). The first tick's history entry goes too.
+  if (joined && change.changes.every((c) => JSON.stringify(c.old) === JSON.stringify(c.new))) {
+    settingsHistoryDropLast(last.change.sig);
+    settingFresh.last = null;
+    return;
   }
   change.label = settingChangeWords(change);
   settingFresh.last = { change, timer: 0 };
@@ -1154,6 +1209,15 @@ function settingsHistoryAdd(change) {
   renderSettingsHistory();
 }
 
+//: The entry a coalescing tick made, when it is still the newest of that kind.
+function settingsHistoryDropLast(sig) {
+  const list = settingsHistoryLoad();
+  if (!list[0] || list[0].sig !== sig) return;
+  list.shift();
+  settingsHistorySave(list);
+  renderSettingsHistory();
+}
+
 function settingsHistoryFind(change) {
   return settingsHistoryLoad().find((entry) => entry.id === change.id) || null;
 }
@@ -1236,7 +1300,7 @@ async function settingsHistoryUndo(change) {
     settleUndoFromToast(action);
     toast(`Undone: ${change.label}`);
   } catch (error) {
-    toast(error.message || "Couldn't undo that setting change.", true);
+    toast(error.message || voiceLine("failed", "undo that setting change"), true);
   }
 }
 
@@ -1249,7 +1313,7 @@ async function settingsHistoryRedo(change) {
     renderUndoBar();
     toast(`Done again: ${change.label}`);
   } catch (error) {
-    toast(error.message || "Couldn't do that again.", true);
+    toast(error.message || voiceLine("failed", "do that again"), true);
   }
 }
 

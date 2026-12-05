@@ -135,8 +135,10 @@ def test_the_panel_is_readable_over_whatever_is_behind_it():
     """At 0.45 the Library grid showed straight through a paragraph of
     transcribed text."""
     block = CSS.split(".lightbox-info {")[1].split("}")[0]
-    assert "rgba(10, 12, 20, 0.86)" in block
     assert "backdrop-filter" in block
+    # Its colours live in the themes file with the lightbox's other fixed inks (L-ui-modernisation-256).
+    themes = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
+    assert "rgba(10, 12, 20, 0.86)" in themes.split("\n.lightbox-info {")[1].split("}")[0]
 
 
 def test_every_other_caller_still_passes_only_what_it_always_did():
@@ -287,3 +289,12 @@ def test_actual_size_shows_pressed_when_the_picture_is_already_there():
     as Back to fit does at fit, and the dock's pressed style shows it."""
     assert 'actualBtn.setAttribute("aria-pressed", String(Math.abs(zoom - actualZoom()) < 0.01));' in JS
     assert '.lightbox .lightbox-dock button[aria-pressed="true"]' in CSS
+
+
+def test_escape_closing_the_viewer_marks_the_event_spent_for_the_full_screen_handler():
+    """L-graph-13: the viewer closes in the capture phase, so by the bubble the
+    graph's own Escape handler saw no overlay and left full screen too."""
+    onkey = JS[JS.index("const onKey = (e) => {") :][:900]
+    assert "e.overlaySpent = true" in onkey
+    wiring = frontend_text("js/wiring.js")
+    assert "event.overlaySpent" in wiring[wiring.index("Escape leaves full screen") :][:900]

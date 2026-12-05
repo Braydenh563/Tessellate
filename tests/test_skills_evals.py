@@ -194,7 +194,7 @@ def test_no_step_is_ticked_without_its_contract(notebook):
     for index, event in sorted(outcomes.items()):
         spec = specs[index]
         if event["state"] != "done":
-            # Not done is fine, and is half of what the acceptance line asks
+            # An unfinished answer is fine, and is half of what the acceptance line asks
             # for. What is not fine is a step that stops without saying why.
             assert event.get("reason"), (
                 f"step {index + 1} ended as {event['state']} with no reason; "
@@ -379,13 +379,13 @@ def test_a_skill_fixture_on_the_eval_model(real_model, name, case):
     if RATES_OUT:
         _record(name, report)
     print(f"{name}:{case['id']} {report['outcome']} {report['checks']} "
-          f"step {report['failed_step']} {report['reason']!r} {report['seconds']}s "
+          f"step {report['failed_step']} {report['reason']!r} rounds {report['failed_rounds']} {report['seconds']}s "
           f"first step {report['first_step_seconds']}s")
     if SKILL_FIXTURES[name]["small_class"]:
         assert report["outcome"] == "pass", (
             f"{name} is marked for the small class and {case['id']} came back "
             f"{report['outcome']} on {EVALS_MODEL}: {report['checks']}, first "
-            f"unfinished step {report['failed_step']} ({report['reason']})"
+            f"unfinished step {report['failed_step']} ({report['reason']}), its rounds {report['failed_rounds']}"
         )
 
 
@@ -424,3 +424,23 @@ def test_the_evals_seam_is_the_only_thing_that_reaches_the_runner():
     # `evals` is a registered marker, so `pytest -m evals` is a selection
     # rather than a typo that silently matches nothing.
     assert "evals:" in (ROOT / "pytest.ini").read_text(encoding="utf-8")
+
+
+def test_the_dev_runner_script_parses_and_offers_the_documented_commands():
+    """Read, never run: the runner needs a binary and a model, so the suite only
+    proves the script is well formed and prints the two variables this file
+    reads (LEDGER L975; the real-model run itself is in BACKLOG)."""
+    import re
+    import shutil
+    import subprocess
+
+    script = ROOT / "scratchpad" / "llama-dev.sh"
+    body = script.read_text(encoding="utf-8")
+    cases = set(re.findall(r"^  (check|fetch|build|serve|env|stop)\)", body, flags=re.M))
+    assert cases == {"check", "fetch", "build", "serve", "env", "stop"}
+    env_fn = body[body.index("cmd_env() {") : body.index("cmd_serve() {")]
+    assert "TESSELLATE_EVALS_URL" in env_fn and "TESSELLATE_EVALS_MODEL" in env_fn
+    assert "will not download a" in body, "the script must never fetch a binary on its own"
+    bash = shutil.which("bash")
+    if bash:
+        subprocess.run([bash, "-n", str(script)], check=True)

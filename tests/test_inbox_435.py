@@ -14,7 +14,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tests._app_js import app_js_text, documents_text
+from tests._app_js import app_js_text, documents_text, frontend_text
+from tests._css_paths import sheets
+from tests._layers import z_in
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS = ROOT / "frontend" / "css"
@@ -31,11 +33,13 @@ def test_the_checking_dot_is_drawn_and_centred_by_the_grid():
 
 
 def test_a_bar_with_an_open_popup_stands_above_the_companion():
-    css = (CSS / "08-consistency.css").read_text(encoding="utf-8")
+    css = sheets("00-tokens-shell.css", "05-sidebars-themes.css", "07-whiteboard-misc.css")
     at = css.index("#status-bar:has(.ai-status-wrap:hover")
     rule = css[at:css.index("}", at)]
-    assert "header#top-bar:has(" in rule and "z-index: 51;" in rule
-    assert "#nm-buddy-band {" in css and "z-index: 44;" in css[css.index("#nm-buddy-band {"):][:900]
+    assert "header#top-bar:has(" in rule
+    band = css[css.index("#nm-buddy-band {"):][:900]
+    # Order, not digits: the bar with a popup open is above the companion's band.
+    assert z_in(rule, css) > z_in(band, css)
 
 
 def test_models_says_cannot_reach_only_when_the_server_is_down():
@@ -50,10 +54,11 @@ def test_models_says_cannot_reach_only_when_the_server_is_down():
     assert 'modelStatusProblem = up ? "error" : "down";' in poll
     assert '"TimeoutError"' in poll
     # A slow answer keeps the last good status and flags itself (ledger 1520);
-    # only a fault or an unreachable server drops it.
+    # a fault with the server up keeps it too (L70, L79); only an unreachable server drops it.
     slow = poll[poll.index('modelStatusProblem = "slow"'):]
     assert "modelStatus = null" not in poll[: poll.index('modelStatusProblem = "slow"')]
     assert slow.index("modelStatus = null") > slow.index("else {")
+    assert "if (!up) modelStatus = null;" in slow
     assert 'if (modelStatusProblem === "slow") {' in render
     assert "Showing the last answer." in render
 
@@ -92,7 +97,7 @@ def test_lazily_loaded_lists_show_placeholders_while_they_load():
     # skeletons.js with every request held 1.5s: 1 of 11 views showed
     # placeholders before (the Timeline); 9 after, the other two answered.
     code = app_js_text() + "\n".join(
-        (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8") for name in ("documents.js", "library.js", "whiteboard.js", "boards-gallery.js")
+        frontend_text(name) for name in ("documents.js", "library.js", "whiteboard.js", "boards-gallery.js")
     )
     for container, fetch in (
         ('showSkeletons(list, 4, "li");\n  if (!list.children.length', '"/conversations"'),

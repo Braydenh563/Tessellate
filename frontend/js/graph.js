@@ -13,7 +13,7 @@
 // cluster, and half a dozen like it, popup close/save, new-note save, the
 // resize handler) passes functions and reads `let`s defined below *as bare
 // identifiers, evaluated the moment that line of app.js runs*, not inside a
-// closure, not deferred to a later event. In the original single file this
+// closure, not put off to a later event. In the original single file this
 // worked regardless of position because function declarations hoist across
 // the whole script; split into two <script> tags, each tag is its own
 // hoisting scope, so if app.js ran first those lines would throw
@@ -170,7 +170,7 @@ function graphNodeRadius(node) {
 
 function graphLayout() {
   const saved = prefs.get("graph-layout", null);
-  return ["force", "tree", "radial", "arc", "treemap", "tessellation"].includes(saved) ? saved : "force";
+  return ["force", "tree", "radial", "arc", "map", "treemap", "tessellation"].includes(saved) ? saved : "force";
 }
 
 //: **Tree, Radial and Arc compute every position, so nothing in them moves.**
@@ -204,30 +204,36 @@ function setGraphPhysicsEnabled(layoutKind) {
   const applies = layoutKind === "force";
   const box = $("graph-physics");
   if (!box) return;
-  const why = applies
-    ? ""
-    : "Only applies to the Force (web) layout: the other layouts' positions come from the filing hierarchy, not physics.";
-  box.classList.toggle("is-disabled", !applies);
+  //: Gravity and Spread shape Tree and Radial too, Spread the Arc
+  //: (L-world-class-175, `layoutHierarchy`); Link force and the other
+  //: layouts' sliders stay dimmed with the reason.
+  const live = {
+    force: ["graph-gravity", "graph-spread", "graph-link-force"],
+    tree: ["graph-gravity", "graph-spread"],
+    radial: ["graph-gravity", "graph-spread"],
+    arc: ["graph-spread"],
+  }[layoutKind] || [];
+  const why = "Only applies to the Force (web) layout here: this layout's positions come from the filing hierarchy, not physics.";
+  box.classList.toggle("is-disabled", !live.length);
+  box.classList.toggle("is-partial", Boolean(live.length) && !applies);
   for (const id of ["graph-gravity", "graph-spread", "graph-link-force"]) {
     const slider = $(id);
     if (!slider) continue;
-    slider.disabled = !applies;
+    const on = live.includes(id);
+    slider.disabled = !on;
     // Restore the slider's own description when it applies again, rather than
     // leaving the explanation of why it did not.
-    if (applies) {
-      slider.title = {
-        "graph-gravity": "How strongly notes pull together",
-        "graph-spread": "How far apart linked notes sit",
-        "graph-link-force": "How hard each link pulls its two notes together",
-      }[id];
-    } else {
-      slider.title = why;
-    }
-  }
-  // The labels are separate elements, so they need the attribute too or the
-  // hover explanation is missing on exactly the words being greyed out.
-  for (const label of box.querySelectorAll("label[for]")) {
-    label.title = why;
+    slider.title = on
+      ? {
+          "graph-gravity": "How strongly notes pull together",
+          "graph-spread": "How far apart linked notes sit",
+          "graph-link-force": "How hard each link pulls its two notes together",
+        }[id]
+      : why;
+    // The labels are separate elements, so they need the attribute too or the
+    // hover explanation is missing on exactly the words being greyed out.
+    const label = box.querySelector(`label[for="${id}"]`);
+    if (label) label.title = on ? "" : why;
   }
   //: The View section's Shape is the Force layout's too (the owner,
   //: 2026-10-10: "the graph shape options shouldnt be enabled when on a view
@@ -405,7 +411,21 @@ function layoutTreemap(nodes, width, height, info) {
   return done;
 }
 
-function layoutHierarchy(nodes, kind, width, height, info) {
+function layoutHierarchy(nodes, kind, width, height, info, physics) {
+  //: **Gravity and Spread shape these layouts too** (L-world-class-175, IDEAS.md
+  //: "Gravity and spread have no effect on the graph's other layouts"). Spread
+  //: is the room between neighbouring notes (a tree's rows, the radial's notes
+  //: ring, the arc's step); Gravity is how close a note sits to what it is
+  //: filed under (a tree's columns, the radial's category ring). 50 is the
+  //: layout as it was; 0 is three quarters of it, 100 twice, the floor kept
+  //: where a row would get shorter than a label is tall.
+  const scale = (value) => {
+    const v = Math.min(100, Math.max(0, Number(value ?? 50)));
+    return v <= 50 ? 1 - (0.25 * (50 - v)) / 50 : 1 + (v - 50) / 50;
+  };
+  const spreadBy = scale(physics?.spread);
+  const nearBy = scale(100 - Number(physics?.gravity ?? 50));
+  if (kind === "map") return graphLate.layoutMap(nodes, width, height);
   if (kind === "treemap") return layoutTreemap(nodes, width, height, info);
   if (kind === "tessellation") return gcTess.layout(nodes, width, height, info, prefs.get("graph-tess-look", null));
   // Build parent → children from the notes themselves.
@@ -452,8 +472,8 @@ function layoutHierarchy(nodes, kind, width, height, info) {
     // layouts a different way.
     let slot = 0;
     laid.eachBefore((point) => {
-      point.x = vertical ? 0 : slot * ARC_STEP;
-      point.y = vertical ? slot * ARC_STEP : 0;
+      point.x = vertical ? 0 : slot * ARC_STEP * spreadBy;
+      point.y = vertical ? slot * ARC_STEP * spreadBy : 0;
       slot += 1;
     });
   } else if (radial) {
@@ -481,6 +501,12 @@ function layoutHierarchy(nodes, kind, width, height, info) {
       width,
       height
     );
+    //: Spread opens the notes ring (never below the circumference its notes
+    //: need); Gravity moves the category ring out toward its notes or back in.
+    const around = (((laid.leaves().length || 1) + groups.size) * RADIAL_ARC) / (2 * Math.PI);
+    rings.notes = Math.max(around, rings.inner + RADIAL_GAP, rings.notes * spreadBy);
+    rings.outer = rings.notes + (rings.outer - rings.notes) * nearBy;
+    rings.inner = Math.max(24, rings.notes - (rings.notes - rings.inner) * nearBy);
     const deep = Math.max((laid.height || 1) - 2, 1);
     laid.each((point) => {
       if (!point.depth) point.y = 0;
@@ -490,7 +516,7 @@ function layoutHierarchy(nodes, kind, width, height, info) {
       }
     });
   } else {
-    d3.tree().nodeSize([TREE_ROW, TREE_COL])(laid);
+    d3.tree().nodeSize([Math.max(24, TREE_ROW * spreadBy), TREE_COL * nearBy])(laid);
   }
 
   const placed = [];
@@ -671,7 +697,13 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   const fit = radial || arc || whole || both >= 0.4 ? both : (width - 20) / spanX;
   //: A radial the same (measured before: 1,051px across a 362px phone map
   //: and a 997px tablet one at the 0.35 floor).
-  const scale = arc || radial || whole ? Math.min(1, fit) : Math.max(0.35, Math.min(1, fit));
+  //: **An arc opens no smaller than a readable zoom** (L770, the owner
+  //: 2026-11-12: like the mind map). Framed whole, a long line opened at
+  //: 0.26 at 1024x768, its dots specks; the floor is the mind map's open
+  //: floor (`WB_MAP_OPEN_MIN_SCALE`, 0.45), and a line still too long is
+  //: centred and panned along.
+  const floor = arc ? 0.45 : radial || whole ? 0 : 0.35;
+  const scale = Math.max(floor, Math.min(1, fit));
   //: Where it does not fit, **the root is centred** (INBOX 430, the owner:
   //: "the Tree view sits at the top instead of centred"). A tree's root is
   //: the middle of its column, not its top, so anchoring the top edge put
@@ -680,7 +712,7 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   //: shape the view is named for, with its branches going off either way.
   const root = nodes.find((n) => n.depth === 0);
   const tx =
-    spanX * scale <= width - 20
+    spanX * scale <= width - 20 || arc
       ? width / 2 - scale * (minX + maxX) / 2
       : 10 - scale * minX;
   const ty =
@@ -697,7 +729,7 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   //: As long as the notes' own glide (`GC_LAYOUT_MS`), so frame and notes
   //: arrive together.
   if (instant) svg.interrupt().call(zoomBehavior.transform, framed);
-  else svg.transition().duration(graphGlideMs(700)).call(zoomBehavior.transform, framed);
+  else graphGlide(svg, zoomBehavior, "transform", [framed], 700);
 }
 
 // --- tracing a path between two notes (§9) -----------------------------------
@@ -768,9 +800,9 @@ function setTracePanelOpen(open) {
     // resets when a note hyperlink in the trace path is clicked on"). Show
     // whatever's actually true instead of always restarting the script.
     if (!traceFromNode) {
-      showTraceMessage("Click a note to start.");
+      showTraceMessage(traceHint());
     } else if (!traceToNode) {
-      showTraceMessage("Click where to end.");
+      showTraceMessage(traceHint());
     } else if (graphTrace) {
       renderTraceReadout({ ...graphTrace, hops: graphTrace.steps.length });
     }
@@ -817,23 +849,57 @@ document.addEventListener("keydown", (event) => {
 
 function pickTraceEnd(node) {
   if (!node) return;
+  //: A second click on a picked end takes it back (the owner, 2026-11-30: the
+  //: start could only be left by Undo, and clicking it again said it was
+  //: "already the start"). The click that picked it is the click that unpicks.
   if (traceFromNode && String(traceFromNode.id) === String(node.id)) {
-    showTraceMessage("That's already the start, pick a different note to end at.");
+    unpickTraceEnd("from");
     return;
   }
-  if (!traceFromNode || traceToNode) {
+  if (traceToNode && String(traceToNode.id) === String(node.id)) {
+    unpickTraceEnd("to");
+    return;
+  }
+  if (!traceFromNode && traceToNode) {
+    // The start was unpicked and the end kept: this click is the new start.
+    traceFromNode = node;
+  } else if (!traceFromNode || traceToNode) {
     // Starting over: a third click begins a new trace rather than doing
     // nothing, which is what someone who has read the answer wants next.
     traceFromNode = node;
     traceToNode = null;
     graphTrace = null;
-    drawTrace();
-    applyGraphHighlight();
+    graphTraceRoutes = [];
+    graphTraceIndex = 0;
   } else {
     traceToNode = node;
   }
   renderTraceState();
+  //: The ring on the picked note needs a frame whether or not a path follows.
+  drawTrace();
+  applyGraphHighlight();
   if (traceFromNode && traceToNode) runTrace();
+  else showTraceMessage(traceHint());
+}
+
+//: What the next click does, said in the result line.
+function traceHint() {
+  if (traceFromNode) return "Click where to end, or click the start again to unpick it.";
+  return traceToNode ? "Click a note to start from." : "Click a note to start.";
+}
+
+//: Takes one end back and the path with it: a path needs both. The other end
+//: stays picked, so a wrong start costs one click and not two.
+function unpickTraceEnd(which) {
+  if (which === "from") traceFromNode = null;
+  else traceToNode = null;
+  graphTrace = null;
+  graphTraceRoutes = [];
+  graphTraceIndex = 0;
+  renderTraceState();
+  drawTrace();
+  applyGraphHighlight();
+  showTraceMessage(traceHint());
 }
 
 function traceLabel(node) {
@@ -848,11 +914,27 @@ function renderTraceState() {
   if (!holder) return;
   holder.replaceChildren();
 
-  const chip = (node, role) => {
+  const chip = (node, role, which) => {
     const span = document.createElement("span");
     span.className = "trace-chip" + (node ? " is-set" : " is-empty");
-    span.textContent = node ? traceLabel(node) : role;
-    if (node) span.title = node.preview || "";
+    span.dataset.end = which;
+    const label = document.createElement("span");
+    label.className = "trace-chip-label";
+    label.textContent = node ? traceLabel(node) : role;
+    span.append(label);
+    if (node) {
+      span.title = node.preview || "";
+      //: The chip clears itself: the att-chip remove recipe (att-chip.js), a
+      //: quiet X that reddens on hover, named for the note it takes back.
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "att-chip-x";
+      setLabel(remove, "ph:x");
+      remove.title = `Unpick “${traceLabel(node)}”`;
+      remove.setAttribute("aria-label", remove.title);
+      remove.addEventListener("click", () => unpickTraceEnd(which));
+      span.append(remove);
+    }
     return span;
   };
 
@@ -862,8 +944,8 @@ function renderTraceState() {
   const arrow = document.createElement("i");
   arrow.className = "ph ph-arrow-right graph-trace-arrow";
   arrow.setAttribute("aria-hidden", "true");
-  holder.append(chip(traceFromNode, "click a note to start"), arrow,
-                chip(traceToNode, "then click where to end"));
+  holder.append(chip(traceFromNode, "click a note to start", "from"), arrow,
+                chip(traceToNode, "then click where to end", "to"));
 
   if (traceFromNode && traceToNode) {
     const swap = document.createElement("button");
@@ -887,13 +969,7 @@ function renderTraceState() {
     back.addEventListener("click", () => {
       // One step back, not a reset. Mis-clicking the second note should not
       // cost you the first one.
-      if (traceToNode) traceToNode = null;
-      else traceFromNode = null;
-      graphTrace = null;
-      renderTraceState();
-      drawTrace();
-      applyGraphHighlight();
-      showTraceMessage(traceFromNode ? "Click where to end." : "Click a note to start.");
+      unpickTraceEnd(traceToNode ? "to" : "from");
     });
     holder.appendChild(back);
   }
@@ -910,6 +986,7 @@ function setTraceEnd(which, noteId) {
   if (which === "from") traceFromNode = node;
   else traceToNode = node;
   renderTraceState();
+  drawTrace();
   if (traceFromNode && traceToNode) runTrace();
 }
 
@@ -947,7 +1024,17 @@ function clearTrace({ quiet = false } = {}) {
   applyGraphHighlight();
 }
 
+//: The layers the map shows are stops on a route too (L-graph-14): the same
+//: Show switches that widen `/graph` widen the trace, and an end that is a
+//: `document:N` / `entity:N` node needs its layer on or the server refuses it.
 async function runTrace() {
+  function graphPathLayerQuery() {
+    const on = (id) => Boolean(document.getElementById(id)?.checked);
+    const ends = [traceFromNode, traceToNode].map((n) => String(n?.id ?? ""));
+    const documents = on("graph-documents") || ends.some((id) => id.startsWith("document:"));
+    const entities = on("graph-entities") || ends.some((id) => id.startsWith("entity:"));
+    return `${documents ? "&documents=true" : ""}${entities ? "&entities=true" : ""}`;
+  }
   if (!traceFromNode || !traceToNode) {
     showTraceMessage("Pick two notes to trace between.");
     return;
@@ -965,7 +1052,7 @@ async function runTrace() {
   }
   showTraceMessage("Tracing…");
   const result = await apiJson(
-    `/graph/path?source=${encodeURIComponent(from)}&target=${encodeURIComponent(to)}`
+    `/graph/path?source=${encodeURIComponent(from)}&target=${encodeURIComponent(to)}${graphPathLayerQuery()}`
   ).catch(() => null);
   if (!result) {
     showTraceMessage("Couldn't trace that: the server didn't answer.");
@@ -993,6 +1080,23 @@ async function runTrace() {
   selectTraceRoute(0, { redraw: false });
   drawTrace();
   applyGraphHighlight();
+  fitTraceToView();
+}
+
+//: **The view frames the route** (the owner, 2026-11-30: after a trace the
+//: path could sit off screen or under the panel that names it). Every note on
+//: the selected route is framed, clear of the open panels: `fitGraphToView`
+//: reads their rectangles (`gcFitInsets`: the trace strip and its readout, the
+//: dock, the options and help panels, the topic card). A glide, and none when
+//: motion is reduced (`graphGlideMs`). Run after the readout is drawn, so the
+//: panel it measures is the one the person sees.
+function fitTraceToView() {
+  const s = typeof gcTab !== "undefined" ? gcTab : null;
+  if (!s || !s.svg || !s.zoom || !s.byId || !graphTrace) return;
+  const nodes = graphTrace.ids
+    .map((id) => s.byId.get(id))
+    .filter((n) => n && Number.isFinite(n.x) && Number.isFinite(n.y));
+  if (nodes.length) fitGraphToView(s.svg, s.zoom, nodes, s.dims.w, s.dims.h);
 }
 
 // The chain in words, under the strip. The map shows the shape; this says what
@@ -1029,6 +1133,7 @@ function selectTraceRoute(index, { redraw = true } = {}) {
   if (redraw) {
     drawTrace();
     applyGraphHighlight();
+    fitTraceToView();
   }
 }
 
@@ -1248,6 +1353,8 @@ function renderTraceReadout(result) {
       sendChatMessage(storyPrompt(shape, route), {
         noteIds: graphTrace.ids,
         attachedNotesOnly: true,
+        //: What the person wrote on each link, "" for one the app only inferred: the composer's walk quotes the first and leaves the second out.
+        pathSteps: route.steps.map((step) => /^linked to \((.*)\)$/.exec(step.how || "")?.[1] || ""),
       });
     });
     list.appendChild(item);
@@ -1316,7 +1423,7 @@ function drawTrace() {
 //:, dragging reheats the simulation, so everything else keeps moving while
 //: you aim. Fourteen makes it a comfortable 23px and is still far short of the
 //: nearest neighbour, so a drop in open space still links nothing.
-const DROP_SLOP = 14;
+//: The slop is the 14 in `graphNodeRadius(other) + 14` below (a constant of its own cost a shared-scope name).
 
 
 
@@ -1328,7 +1435,7 @@ function graphNodeUnder(dragged, event) {
     // Squared, not `Math.hypot`. This runs over every node on every pointer
     // event of a drag, so the square root is one transcendental call per note
     // per event for a comparison that does not need it.
-    const reach = graphNodeRadius(other) + DROP_SLOP;
+    const reach = graphNodeRadius(other) + 14;
     if (dx * dx + dy * dy <= reach * reach) return other;
   }
   return null;
@@ -1348,6 +1455,7 @@ const GRAPH_LINK_TYPES = [
   ["supports", "Supports", "This is evidence for that"],
   ["contradicts", "Contradicts", "These disagree"],
   ["example_of", "Example of", "This is an instance of that"],
+  ["supersedes", "Supersedes", "Replaces it"],
 ];
 
 // Ask what kind of link this is before making it. Resolves to
@@ -1639,7 +1747,7 @@ function graphRenderGroups() {
   const groups = graphGroups();
   if (!groups.length) {
     const empty = document.createElement("p");
-    empty.className = "muted graph-groups-empty";
+    empty.className = "muted empty-line graph-groups-empty";
     empty.textContent = "No groups yet. Add a search and its notes take one colour.";
     list.appendChild(empty);
     return;
@@ -1788,11 +1896,12 @@ async function renderGraph() {
 
 //: The local graph's query (GRAPH_PLAN 514 (1)): depth and the three
 //: switches, stored per surface ("focus" in the gear, "pane" beside a note).
+//: Boards ride the map's own Maps switch on both (L-graph-8).
 function graphLocalQuery(prefix, depth) {
   const on = (id) => prefs.get(`graph-${prefix}-${id}`, null) !== "0";
   const stored = Number(prefs.get(`graph-${prefix}-depth`, null));
   const hops = stored >= 1 && stored <= 5 ? stored : depth;
-  return `depth=${hops}&incoming=${on("in")}&outgoing=${on("out")}&neighbours=${on("neighbours")}`;
+  return `depth=${hops}&incoming=${on("in")}&outgoing=${on("out")}&neighbours=${on("neighbours")}&include_maps=${Boolean(document.getElementById("graph-maps")?.checked)}`;
 }
 
 //: What the map asks for, from the Show switches; focus mode asks for one
@@ -1997,7 +2106,7 @@ function initGraphKeyboard() {
     const zoomKeys = { "+": 1.3, "=": 1.3, "-": 1 / 1.3, _: 1 / 1.3 };
     if (Object.prototype.hasOwnProperty.call(zoomKeys, event.key) && graphSvg && graphZoom) {
       event.preventDefault();
-      graphSvg.transition().duration(graphGlideMs(200)).call(graphZoom.scaleBy, zoomKeys[event.key]);
+      graphGlide(graphSvg, graphZoom, "scaleBy", [zoomKeys[event.key]], 200);
       announce(zoomKeys[event.key] > 1 ? "Zoomed in." : "Zoomed out.");
       return;
     }
@@ -2015,7 +2124,7 @@ function initGraphKeyboard() {
       // fixed step would move a hair at high zoom and half the map at low.
       // Dividing by k keeps the movement a constant number of screen pixels.
       const k = d3.zoomTransform(graphSvg.node()).k || 1;
-      graphSvg.transition().duration(graphGlideMs(150)).call(graphZoom.translateBy, dx / k, dy / k);
+      graphGlide(graphSvg, graphZoom, "translateBy", [dx / k, dy / k], 150);
       return;
     }
 
@@ -2145,6 +2254,10 @@ function graphFitFrame(box, width, height, insets = null, over = null) {
 // Zoom/pan so every node fits with a margin (Wave N).
 function fitGraphToView(svg, zoomBehavior, nodes, width, height, instant = false) {
   if (!nodes.length) return;
+  //: The minimap's box is drawn from where the notes stood at its last paint
+  //: (throttled while a layout moves). A fit after a reshuffle or a settle
+  //: repaints it, so its viewport rectangle is measured against these notes.
+  graphMinimapQueuePaint();
   //: **A computed layout fits the way it first opened** (the owner,
   //: 2026-11-11, Tessellation: the fit "is too zoomed in and cuts off at the
   //: edges"). The button, 0 and the menu framed the dots, so a treemap's or a
@@ -2218,7 +2331,7 @@ function fitGraphToView(svg, zoomBehavior, nodes, width, height, instant = false
   if (instant) {
     svg.interrupt().call(zoomBehavior.transform, framed);
     balance();
-  } else svg.transition().duration(graphGlideMs(500)).call(zoomBehavior.transform, framed).on("end", balance);
+  } else graphGlide(svg, zoomBehavior, "transform", [framed], 500).on("end", balance);
 }
 
 // Dim everything except nodes that match the search box AND (when hovering)
@@ -2384,7 +2497,7 @@ function graphPanToNode(node) {
   const target = d3.zoomIdentity.translate(graphDims.w / 2, graphDims.h / 2).scale(k).translate(-node.x, -node.y);
   //: Moved by hand as far as the settle fit is concerned (INBOX 792).
   if (typeof gcTab !== "undefined" && gcTab.svg === graphSvg) gcTab.userZoomed = true;
-  graphSvg.transition().duration(graphGlideMs(300)).call(graphZoom.transform, target);
+  graphGlide(graphSvg, graphZoom, "transform", [target], 300);
 }
 
 function graphSearchGo(dir) {
@@ -2711,7 +2824,7 @@ function openGraphLinkPeek(edge, event, nodes) {
       try {
         await apiJson(`/entries/${sourceId}/links/${edge.id}`, { method: "PATCH", body: JSON.stringify({ two_way: next }) });
       } catch (error) {
-        toast(error.message || "Couldn't change the link's direction.", true);
+        toast(error.message || voiceLine("failed", "change the link's direction"), true);
         return;
       }
       pushRequestUndo(
@@ -2855,7 +2968,7 @@ function openGraphLinkPanel(edge, nodes) {
       method: "PUT",
       body: JSON.stringify({ reason: textarea.value.trim() || null }),
     }).catch((e) => toast(e.message, true));
-    toast("Saved.");
+    toast(voiceLine("done", "Saved"));
     close();
     renderGraph();
   });
@@ -3037,6 +3150,56 @@ const graphLate = {
   //: An edge resize is under way (`placeGraphPopup` waits it out).
   sizing: false,
 };
+//: **The map of my notes** (L-graph-2): the Map layout places each note where
+//: `/graph/projection` puts it (its meaning flattened to a plane), so notes
+//: that mean alike sit together. The layout is synchronous, so the first call
+//: starts the fetch and draws the notes in a row until it arrives; a note the
+//: server has no point for (no vector yet, private) stays in that row below
+//: the map. No lines: the picture is about distance.
+graphLate.projection = null;
+graphLate.layoutMap = function (nodes, width, height) {
+  const done = { nodes: [], links: [], radial: false, arc: false, vertical: false };
+  const fresh = graphLate.projection && Date.now() - graphLate.projection.at < 60000;
+  if (!graphLate.projection || (!fresh && !graphLate.projection.busy)) {
+    const held = graphLate.projection;
+    graphLate.projection = { at: held ? held.at : 0, busy: true, points: held ? held.points : new Map() };
+    apiJson("/graph/projection")
+      .then((data) => {
+        const points = new Map(data.points.map((p) => [p.id, p]));
+        graphLate.projection = { at: Date.now(), busy: false, points };
+        if (graphLayout() === "map") renderGraph();
+      })
+      .catch(() => {
+        graphLate.projection.busy = false;
+        graphLate.projection.at = Date.now();
+      });
+  }
+  const points = graphLate.projection.points;
+  const pad = 40;
+  const side = Math.max(60, Math.min(width, height * 0.9) - pad * 2);
+  const left = (width - side) / 2;
+  const loose = [];
+  for (const node of nodes) {
+    const p = points.get(node.id);
+    if (p) {
+      node.x = left + p.x * side;
+      node.y = pad + p.y * side;
+    } else loose.push(node);
+  }
+  loose.forEach((node, i) => {
+    node.x = pad + ((i + 0.5) / loose.length) * (width - pad * 2);
+    node.y = height - pad / 2;
+  });
+  for (const node of nodes) {
+    node.fx = node.x;
+    node.fy = node.y;
+    node.depth = 2;
+    node.isLeaf = true;
+    node.shared = false;
+    done.nodes.push(node);
+  }
+  return done;
+};
 function watchGraphPopupSize(popup, place) {
   if (typeof ResizeObserver !== "function" || popup.dataset.placeWatch) return;
   popup.dataset.placeWatch = "1";
@@ -3156,13 +3319,23 @@ function graphPopupFollowSpot(box, room, size, floor = 0) {
     [sx - w / 2, sy - r - gap - h],
   ];
   const clear = (x, y) => x + w < sx - r || x > sx + r || y + h < sy - r || y > sy + r;
+  //: The floating chrome that stays put (minimap, zoom strip, legend) is kept clear too: a card
+  //: on the right edge sat over the zoom buttons (graph gsweep, 2250 px2 at 1440x900).
+  const chrome = ["graph-minimap", "graph-zoom", "graph-legend"].map((id) => $(id)).filter((el) => el && el.offsetParent !== null)
+    .map((el) => el.getBoundingClientRect()).filter((q) => q.width > 0 && q.height > 0)
+    .map((q) => ({ l: q.left - box.left, t: q.top - box.top, r: q.right - box.left, b: q.bottom - box.top }));
+  const free = (x, y) => chrome.every((q) => x + w <= q.l || x >= q.r || y + h <= q.t || y >= q.b);
   let best = null;
+  let clearOnly = null;
   for (const [x, y] of tries) {
     const spot = { left: clampX(x), top: clampY(y) };
-    if (clear(spot.left, spot.top)) return spot;
+    if (clear(spot.left, spot.top)) {
+      if (free(spot.left, spot.top)) return spot;
+      clearOnly = clearOnly || spot;
+    }
     best = best || spot;
   }
-  return best;
+  return clearOnly || best;
 }
 
 //: The head drags the popup (pointer and touch); the buttons and fields keep
@@ -3244,7 +3417,7 @@ async function graphShowNote(id, { document: isDocument = false } = {}) {
   }
   focusGraphNode(node);
   if (typeof graphSvg !== "undefined" && graphSvg && typeof graphZoom !== "undefined" && graphZoom) {
-    graphSvg.transition().duration(graphGlideMs(400)).call(graphZoom.translateTo, node.x, node.y);
+    graphGlide(graphSvg, graphZoom, "translateTo", [node.x, node.y], 400);
   }
 }
 
@@ -3764,7 +3937,7 @@ async function saveGraphPopup() {
     if (graphPopupId === id) {
       status.textContent = "Saved.";
       //: What was just written is the new clean state, so the button puts
-      //: itself away for the 600ms the panel is still open.
+      //: itself away for the 600ms the panel stays up.
       graphPopupClean = { content, tags: tagsText };
       syncGraphPopupSave();
     }
@@ -3924,7 +4097,7 @@ async function exportGraphPng() {
     await saveFile("graph.png", blob);
     toast("Graph exported as PNG.");
   } catch (error) {
-    toast(error.message || "Couldn't export the graph.", true);
+    toast(error.message || voiceLine("failed", "export the graph"), true);
   }
 }
 
@@ -3939,6 +4112,8 @@ const GRAPH_MINIMAP_CORNERS = ["off", "tl", "tr", "bl", "br"];
 const GRAPH_MINIMAP_CORNER_KEY = "graph-minimap-corner";
 //: Per-device workspace state, beside the corner: see `applyMinimapSize`.
 const GRAPH_MINIMAP_SIZE_KEY = "graph-minimap-size";
+//: Folded to its one button (`wireMinimapFold`); the fit reserves whatever box is showing.
+const GRAPH_MINIMAP_FOLD_KEY = "graph-minimap-collapsed";
 //
 // Both exist for the same reason, named in the roadmap's own words: once a
 // notebook is dense enough that the force layout stops being readable, there
@@ -3959,7 +4134,7 @@ const GRAPH_MINIMAP_H = 112;
 //: render rather than once per paint (a cooling layout paints every eighth
 //: tick), drawn at a hard cap, and a line is two coordinates with no hit
 //: testing, which is a different thing from the canvas's own edge pass.
-const GRAPH_MINIMAP_MAX_EDGES = 600;
+//: The cap is the 600 in `edgeStride` below.
 let graphMinimapPairs = null;
 let graphMinimapPairsFrom = null; // the adjacency map those pairs were built from
 
@@ -4133,7 +4308,7 @@ function graphMinimapPaint() {
   if (edgesGroup) {
     const byId = new Map(nodes.map((n) => [n.id, n]));
     const pairs = graphMinimapEdgePairs();
-    const edgeStride = Math.max(1, Math.ceil(pairs.length / GRAPH_MINIMAP_MAX_EDGES));
+    const edgeStride = Math.max(1, Math.ceil(pairs.length / 600));
     const ends = [];
     for (let i = 0; i < pairs.length; i += edgeStride) {
       const from = byId.get(pairs[i][0]);
@@ -4241,6 +4416,99 @@ function graphGlideMs(base) {
   if (typeof gcStill === "function" && gcStill()) return 0;
   const token = typeof gcTokens !== "undefined" && gcTokens.hoverMs != null ? gcTokens.hoverMs : 200;
   return Math.round((base * token) / 200);
+}
+
+//: **An interrupted glide hands its speed to the next** (LEDGER L10). A camera
+//: glide cut off by another (a second arrow key, a zoom button pressed in the
+//: middle of a fit) started the new one from rest on d3's cubic ease, so the
+//: view stalled at the join and then ramped up again. The new glide's ease is
+//: a critically damped spring entered at the speed the old one had: progress
+//: `1 - (1 + (w - s) t) e^(-w t)`, `s` the opening slope along the way to the
+//: new target (`graphGlideKit.slope`), `w` such that it has settled by the end of
+//: the glide. A glide that interrupts nothing keeps the cubic ease. The view
+//: is the vector (x, y, k * 400): a zoom step weighs about as much as a pan.
+const graphGlideKit = {
+  settle: 9,
+  kscale: 400,
+  last: { node: null, t: 0, tPrev: 0, view: null, live: false },
+  vec(view) {
+    return [view.x, view.y, view.k * graphGlideKit.kscale];
+  },
+  //: The opening slope, per second as a share of the way, of a glide from `from`
+  //: to `to` (views as vectors) entered at velocity `vel` (units per second).
+  slope(vel, from, to) {
+    const way = to.map((v, i) => v - from[i]);
+    const along = way.reduce((sum, v) => sum + v * v, 0);
+    if (along < 1e-6) return 0;
+    return way.reduce((sum, v, i) => sum + v * vel[i], 0) / along;
+  },
+  //: The spring as an ease: 0 at 0, 1 at 1, slope `slope` per second at the start.
+  spring(slope, ms) {
+    const omega = graphGlideKit.settle / (ms / 1000);
+    const open = Math.max(-omega, Math.min(2 * omega, slope));
+    return (t) => {
+      if (t <= 0) return 0;
+      if (t >= 1) return 1;
+      const tau = (t * ms) / 1000;
+      return 1 - (1 + (omega - open) * tau) * Math.exp(-omega * tau);
+    };
+  },
+  //: Where a glide of this kind ends, worked out the way d3-zoom does, to aim the
+  //: slope; d3 still computes its own end and the glide arrives there.
+  target(node, zoom, method, args, view) {
+    if (method === "transform") return args[0];
+    if (method === "translateBy") return view.translate(args[0], args[1]);
+    const [[x0, y0], [x1, y1]] = zoom.extent().call(node);
+    const cx = (x0 + x1) / 2;
+    const cy = (y0 + y1) / 2;
+    if (method === "translateTo") return d3.zoomIdentity.translate(cx - args[0] * view.k, cy - args[1] * view.k).scale(view.k);
+    const [lo, hi] = zoom.scaleExtent();
+    const k = Math.max(lo, Math.min(hi, view.k * args[0]));
+    const [px, py] = view.invert([cx, cy]);
+    return d3.zoomIdentity.translate(cx - px * k, cy - py * k).scale(k);
+  },
+  //: The speed the last glide had when this one began, or null when none was
+  //: running (it ended, or the view has been still for a while).
+  entry(node, view, now) {
+    const last = graphGlideKit.last;
+    const span = last.t - last.tPrev;
+    if (last.node !== node || !last.live || !last.view || now - last.t > 100 || span < 2 || span > 100) return null;
+    const before = graphGlideKit.vec(last.view);
+    const here = graphGlideKit.vec(view);
+    return here.map((v, i) => ((v - before[i]) * 1000) / span);
+  },
+};
+//: Glide the view: `zoom[method](...args)` on a transition of `base` ms (on the
+//: motion token, 0 for less motion), entering at the speed of a glide it cut off.
+function graphGlide(svg, zoom, method, args, base) {
+  const ms = graphGlideMs(base);
+  const trans = svg.transition().duration(ms);
+  if (ms <= 0) return trans.call(zoom[method], ...args);
+  const node = svg.node();
+  let ease = null;
+  let from = 0;
+  trans.ease((t) => {
+    const now = performance.now();
+    const view = d3.zoomTransform(node);
+    if (!ease) {
+      ease = d3.easeCubicInOut;
+      const vel = graphGlideKit.entry(node, view, now);
+      if (vel && Math.hypot(...vel) > 20) {
+        const kit = graphGlideKit;
+        const slope = kit.slope(vel, kit.vec(view), kit.vec(kit.target(node, zoom, method, args, view)));
+        //: The first frame's elapsed time was already spent by the glide cut off,
+        //: so the spring counts from there (else that frame moves twice).
+        if (slope !== 0) {
+          ease = kit.spring(slope, ms);
+          from = Math.min(t, 0.99);
+        }
+      }
+    }
+    const last = graphGlideKit.last;
+    Object.assign(last, { node, tPrev: last.node === node ? last.t : 0, t: now, view, live: t < 1 });
+    return ease(from ? (t - from) / (1 - from) : t);
+  });
+  return trans.call(zoom[method], ...args);
 }
 
 //: Every number that reaches an SVG attribute goes through here first. Named
@@ -4460,8 +4728,8 @@ function initGraphMinimap() {
       .translate(graphDims.w / 2, graphDims.h / 2)
       .scale(scale)
       .translate(-cx, -cy);
-    const sel = animate ? graphSvg.transition().duration(graphGlideMs(250)) : graphSvg;
-    sel.call(graphZoom.transform, target);
+    if (animate) graphGlide(graphSvg, graphZoom, "transform", [target], 250);
+    else graphSvg.call(graphZoom.transform, target);
   };
 
   const jump = (event, animate = true) => {
@@ -4590,6 +4858,32 @@ function initGraphMinimap() {
   });
 }
 
+//: **The minimap folds to one button** (the owner: it sat over nodes). The fit
+//: counts whichever box is showing as a panel (`GC_FIT_OVERLAYS`), folded or
+//: not and faded or not, so nothing is framed under it and its fade cannot
+//: change the frame.
+function wireMinimapFold() {
+  const box = document.getElementById("graph-minimap");
+  const button = document.getElementById("graph-minimap-toggle");
+  if (!box || !button || button._wired) return;
+  button._wired = true;
+  const apply = (folded) => {
+    box.classList.toggle("graph-minimap-folded", folded);
+    button.setAttribute("aria-expanded", String(!folded));
+    const label = folded ? "Show the minimap" : "Fold the minimap";
+    button.title = label;
+    button.setAttribute("aria-label", label);
+    button.firstElementChild.className = folded ? "ph ph-arrows-out-simple" : "ph ph-arrows-in-simple";
+  };
+  apply(prefs.get(GRAPH_MINIMAP_FOLD_KEY, null) === "1");
+  button.addEventListener("click", () => {
+    const folded = !box.classList.contains("graph-minimap-folded");
+    prefs.set(GRAPH_MINIMAP_FOLD_KEY, folded ? "1" : "0");
+    apply(folded);
+  });
+}
+wireMinimapFold();
+
 // --- saved views -------------------------------------------------------------
 //
 // A "view" is every control that changes *what the map shows and how*, plus
@@ -4618,6 +4912,8 @@ function graphCaptureView() {
     colour: prefs.get("graph-colour", null) || "",
     hiddenCategories: [...graphHiddenCategories],
     hiddenKeys: [...graphHiddenKeys],
+    //: The link-kind chips (a view saved with Contradicts off came back with it on).
+    hiddenLinkKinds: prefs.json("graph-hidden-link-kinds", []),
     groups: graphGroups(),
     // graph.md section 1: `#graph-physics` is the Physics *section*
     // (`.dock-menu-section`, index.html), not a checkbox -- it was never
@@ -4662,7 +4958,7 @@ async function graphSaveCurrentView() {
   views.push({ name, ...graphCaptureView() });
   prefs.set(GRAPH_VIEWS_KEY, JSON.stringify(views));
   renderGraphViews();
-  toast(`Saved the view “${name}”.`);
+  toast(voiceLine("done", `Saved the view “${name}”`));
 }
 
 function graphApplyView(view) {
@@ -4716,6 +5012,8 @@ function graphApplyView(view) {
   set("graph-time-slider", view.time);
   graphHiddenCategories = new Set(view.hiddenCategories || []);
   graphHiddenKeys = new Set(view.hiddenKeys || []);
+  //: Stored, then read back by `gcRenderFilterChips` on the render the changes above kick off.
+  if (Array.isArray(view.hiddenLinkKinds)) prefs.set("graph-hidden-link-kinds", JSON.stringify(view.hiddenLinkKinds));
   if (Array.isArray(view.groups)) {
     prefs.set(GRAPH_GROUPS_KEY, JSON.stringify(view.groups));
     graphRenderGroups();
@@ -4765,6 +5063,29 @@ function renderGraphViews() {
   }
 }
 
+//: The selection dock's ⋯ (`kebabMenu`): rows that act on the selected notes
+//: and are too many for the dock itself. "Compose into a draft" makes one
+//: document from them (`expandNoteIntoDocument` takes a list of ids).
+graphLate.wireSelectionMore = function () {
+  const slot = document.getElementById("graph-selection-more");
+  if (!slot || slot.firstChild) return;
+  slot.appendChild(
+    kebabMenu(
+      [
+        {
+          label: "ph:file-text Compose into a draft",
+          title: "Make one document from the selected notes, a section each; the notes stay as they are",
+          run: () => {
+            const ids = [...gcSelected].filter((id) => Number.isInteger(id));
+            if (!ids.length) return toast("Select some notes first.");
+            expandNoteIntoDocument(ids);
+          },
+        },
+      ],
+      "More actions for the selected notes"
+    )
+  );
+};
 function initGraphViews() {
   const select = document.getElementById("graph-view-picker");
   if (!select || select._wired) return;
@@ -4800,6 +5121,7 @@ function initGraphViews() {
 initGraphDockHeightToken();
 initGraphRailToken();
 initGraphToastClearance();
+graphLate.wireSelectionMore();
 //: Tidy spacing (INBOX 1529) is drawn on the first visit, beside Group by
 //: category, not shipped in index.html (the boot element cap, test_boot_diet3).
 (function graphTidyRow() {
@@ -4922,7 +5244,7 @@ function graphZoomBy(factor) {
   //: The zoom buttons move the camera as a gesture does: no settle fit or
   //: panel refit may take it back (INBOX 792).
   if (typeof gcTab !== "undefined" && gcTab.svg === graphSvg) gcTab.userZoomed = true;
-  graphSvg.transition().duration(graphGlideMs(200)).call(graphZoom.scaleBy, factor);
+  graphGlide(graphSvg, graphZoom, "scaleBy", [factor], 200);
 }
 //: **The zoom strip is one Tab stop** (audit 1031 G20: Tab from the map's box
 //: walked zoom in, zoom out, fit and full screen, four stops, before the status
@@ -5162,6 +5484,7 @@ const GRAPH_DEFAULTS = {
   "graph-minimap-size": "sm",
   hiddenCategories: [],
   hiddenKeys: [],
+  hiddenLinkKinds: [],
 };
 
 //: The same shape as `GRAPH_DEFAULTS`, read off the controls as they stand,
@@ -5175,6 +5498,8 @@ function graphCaptureSettings() {
       out.hiddenCategories = [...graphHiddenCategories];
     } else if (key === "hiddenKeys") {
       out.hiddenKeys = [...graphHiddenKeys];
+    } else if (key === "hiddenLinkKinds") {
+      out.hiddenLinkKinds = prefs.json("graph-hidden-link-kinds", []);
     } else {
       const el = document.getElementById(key);
       if (!el) out[key] = fallback;
@@ -5205,8 +5530,9 @@ function graphApplySettings(settings) {
   }
   graphHiddenCategories = new Set(settings.hiddenCategories || []);
   graphHiddenKeys = new Set(settings.hiddenKeys || []);
+  prefs.set("graph-hidden-link-kinds", JSON.stringify(settings.hiddenLinkKinds || []));
   for (const [key, value] of Object.entries(settings)) {
-    if (key === "layout" || key === "hiddenCategories" || key === "hiddenKeys") continue;
+    if (key === "layout" || key === "hiddenCategories" || key === "hiddenKeys" || key === "hiddenLinkKinds") continue;
     const el = document.getElementById(key);
     if (!el) continue;
     if (el.type === "checkbox") {
@@ -5284,7 +5610,7 @@ for (const id of ["graph-unpin-all", "graph-unpin-all-menu"]) document.getElemen
       () => graphUnpinAllNow()
     );
   } catch (error) {
-    toast(error.message || "Couldn't unpin the graph.", true);
+    toast(error.message || voiceLine("failed", "unpin the graph"), true);
   }
 });
 
@@ -5429,7 +5755,7 @@ onSurface("graph", () => {
     recordTabVisit("graph", null);
     $("graph-focus-clear").classList.add("hidden");
     renderGraph();
-    toast("Exited Focus Mode.");
+    toast(voiceLine("done", "Exited Focus Mode"));
   });
   $("graph-highlight-clear").addEventListener("click", () => {
     graphHighlightIds = null;
@@ -5496,15 +5822,6 @@ onSurface("graph", () => {
   $("graph-popup-save").addEventListener("click", () => saveGraphPopup());
   // "Open in Notes" now lives in the popup's action row (renderGraphPopupActions).
   // Clicking empty canvas dismisses the popups.
-  $("graph-svg").addEventListener("click", () => {
-    closeGraphPopup();
-    closeGraphNewNote();
-  });
-  // Grow the map: double-click empty space to add a note right there.
-  $("graph-svg").addEventListener("dblclick", (event) => {
-    if (event.target.closest(".graph-node")) return; // node dblclick pins it
-    openGraphNewNote(event);
-  });
   $("graph-add-node").addEventListener("click", () => openGraphNewNote(null));
   $("graph-new-close").addEventListener("click", closeGraphNewNote);
   $("graph-new-save").addEventListener("click", saveGraphNewNote);

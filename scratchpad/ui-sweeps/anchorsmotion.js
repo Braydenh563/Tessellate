@@ -28,7 +28,7 @@ const { spawn } = require('child_process');
 const { boot } = require('./lib.js');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PY = process.env.SWEEP_PY || require('path').resolve(__dirname, '..', '..', '.venv', 'bin', 'python');
+const PY = process.env.SWEEP_PY || require('./lib.js').venvPython();
 const FAKE_PORT = Number(process.env.FAKE_PORT || 8932);
 const FAKE = `http://127.0.0.1:${FAKE_PORT}/v1`;
 const SIZES = (process.env.SIZES || '1440x900,1440x600').split(',');
@@ -49,9 +49,25 @@ const LIMIT = { kebab: 8, libkebab: 8, select: 8, help: 14, rowmenu: 4, graph: 1
 //: Each opener runs in the page, opens its surface, and returns
 //: { anchor: [l, t, r, b] } or { point: [x, y] }, plus how to find the
 //: surface; `surface` below reads it once things have settled.
+// Wait for what the next step needs, not for a count of seconds: this sweep ran 2 motions x 2 sizes x
+// 12 surfaces with a fixed pause before each, most of it spent looking at a page that was ready.
+const until = (page, fn, arg, timeout = 15000) => page.waitForFunction(fn, arg, { timeout, polling: 25 }).catch(() => null);
+// A page is ready when what the step will measure has stopped moving: `key` returns a string for the
+// thing (its rect, say) and it must read the same for five polls in a row (200 ms). A list that re-renders
+// once its rows have come, a modal growing in, a smooth scroll, all read as "there" to `until` alone and
+// then moved the opener out from under the click (kebab 1440x600 gap 115, the help popover 100px low).
+const stable = (page, key) => page.waitForFunction(({ src }) => {
+  const k = String(new Function(`return (${src})()`)());
+  const w = window.__sweepStable || (window.__sweepStable = { k: '', n: 0 });
+  w.n = k === w.k && k !== '' && k !== 'null' ? w.n + 1 : 0;
+  w.k = k;
+  return w.n >= 5;
+}, { src: key.toString() }, { timeout: 8000, polling: 40 }).catch(() => null);
 const OPEN = {
   async kebab(page) {
     await page.evaluate(() => switchTab('notes'));
+    // A pause, not a condition: the Notes list reflows a second after its rows are in (the first opener
+    // moves from x=1184 to x=869 at 1440x600), and a condition that read "there" took the early one.
     await page.waitForTimeout(1200);
     const at = await page.evaluate(() => {
       const opener = [...document.querySelectorAll('#entry-list > li .menu-wrap > button[aria-haspopup]')].find((b) => b.getClientRects().length);
@@ -67,11 +83,12 @@ const OPEN = {
   },
   async libkebab(page) {
     await page.evaluate(() => switchTab('library'));
-    await page.waitForTimeout(1500);
+    await until(page, () => document.querySelector('#library-grid .library-card .library-card-menu > button'));
+    await stable(page, () => JSON.stringify([...document.querySelectorAll('#library-grid .library-card')].map((c) => c.getBoundingClientRect().top | 0)));
     const at = await page.evaluate(() => {
       const cards = [...document.querySelectorAll('#library-grid .library-card')].filter((c) => c.getClientRects().length);
       //: The lowest card on screen, so the menu has to flip or escape.
-      const card = cards.filter((c) => c.getBoundingClientRect().bottom < innerHeight - 40).pop();
+      const card = cards.filter((c) => c.getBoundingClientRect().bottom < innerHeight - 40)[0];
       const opener = card?.querySelector('.library-card-menu > button');
       if (!opener) return null;
       const r = opener.getBoundingClientRect();
@@ -79,13 +96,13 @@ const OPEN = {
     });
     if (!at) return null;
     await page.mouse.move(at[0], at[1]);
-    await page.waitForTimeout(150);
+    await page.waitForTimeout(100);
     await page.mouse.click(at[0], at[1]);
     return { anchorSel: '#library-grid [aria-expanded="true"]', surfaceSel: '.action-menu:not(.hidden)' };
   },
   async select(page) {
     await page.evaluate(() => switchTab('library'));
-    await page.waitForTimeout(1000);
+    await until(page, () => document.getElementById('library-sort')?.closest('.select-shell')?.querySelector('.select-opener')?.getClientRects().length);
     const ok = await page.evaluate(() => Boolean(document.getElementById('library-sort')?.closest('.select-shell')?.querySelector('.select-opener')?.getClientRects().length));
     if (!ok) return null;
     await page.click('#library-sort ~ .select-opener');
@@ -96,6 +113,8 @@ const OPEN = {
     //: window, which is what the popover clamps itself to. The lowest one
     //: whose button is on screen and on top, so it has to choose a side.
     await page.evaluate(() => openSettingsModal('models'));
+    // A pause: the Models page builds its lower sections lazily and the lowest '?' on screen is the one
+    // this picks, so reading early chose a different trigger (the popover 100px higher).
     await page.waitForTimeout(1200);
     const id = await page.evaluate(() => {
       const shown = [...document.querySelectorAll('#settings-modal [data-help-for]')].filter((b) => {
@@ -113,9 +132,10 @@ const OPEN = {
   },
   async rowmenu(page) {
     await page.evaluate(() => switchTab('library'));
-    await page.waitForTimeout(1200);
+    await until(page, () => document.querySelector('#library-grid .library-card'));
+    await stable(page, () => JSON.stringify([...document.querySelectorAll('#library-grid .library-card')].map((c) => c.getBoundingClientRect().top | 0)));
     const at = await page.evaluate(() => {
-      const card = [...document.querySelectorAll('#library-grid .library-card')].filter((c) => c.getClientRects().length && c.getBoundingClientRect().bottom < innerHeight - 40).pop();
+      const card = [...document.querySelectorAll('#library-grid .library-card')].filter((c) => c.getClientRects().length && c.getBoundingClientRect().bottom < innerHeight - 40)[0];
       if (!card) return null;
       const r = card.getBoundingClientRect();
       return [Math.round(r.left + 30), Math.round(r.top + r.height / 2)];
@@ -126,18 +146,43 @@ const OPEN = {
   },
   async graph(page) {
     await page.evaluate(() => switchTab('graph'));
-    await page.waitForTimeout(3500);
+    await until(page, () => typeof graphNodesRef !== 'undefined' && graphNodesRef && graphNodesRef.length && document.getElementById('graph-box')?.getBoundingClientRect().width, null, 20000);
+    await page.waitForTimeout(500);
     const at = await page.evaluate(async () => {
-      const node = (typeof graphNodesRef !== 'undefined' && graphNodesRef || [])[0];
-      if (!node) return null;
+      //: Pressed on the node itself: an undragged popup stands beside its own node (INBOX 1413,
+      //: `graphPopupFollowSpot`), so a press at a fixed point away from it measured the distance
+      //: to that point, not to the anchor (L-ui-modernisation-60: 135px).
+      const s = typeof gcTab !== 'undefined' ? gcTab : null;
       const box = document.getElementById('graph-box').getBoundingClientRect();
-      const x = Math.round(box.left + box.width * 0.4);
-      const y = Math.round(box.top + box.height * 0.55);
+      const c = s?.canvas?.getBoundingClientRect();
+      const t = s?.transform;
+      const at = (n) => [c.left + n.x * t.k + t.x, c.top + n.y * t.k + t.y];
+      const inside = ([x, y]) => x > box.left + box.width * 0.2 && x < box.left + box.width * 0.7 && y > box.top + box.height * 0.2 && y < box.bottom - box.height * 0.2;
+      const node = c && t ? [...(s.byId?.values() || [])].find((n) => Number.isFinite(n.x) && inside(at(n))) : null;
+      if (!node) return null;
+      const [x, y] = at(node).map(Math.round);
       await openGraphPopup({ clientX: x, clientY: y, stopPropagation() {}, preventDefault() {} }, node);
       return [x, y];
     });
     if (!at) return null;
-    return { point: at, surfaceSel: '#graph-popup:not(.hidden)' };
+    //: An undragged popup stands beside its own node, not at the click (INBOX 1413, `graphPopupFollowSpot`:
+    //: the node's radius plus 12px, on the right, else the left, under, over), and follows it as the map
+    //: settles. The click point was the anchor until then and read 107 to 132px off. The anchor is the
+    //: node's own box on screen, read in the same breath as the surface.
+    return {
+      anchorFn: () => {
+        const s = gcTab;
+        const node = s && s.byId && graphPopupId != null ? s.byId.get(graphPopupId) : null;
+        if (!node) return null;
+        const c = s.canvas.getBoundingClientRect();
+        const t = s.transform;
+        const x = c.left + node.x * t.k + t.x;
+        const y = c.top + node.y * t.k + t.y;
+        const r = Math.max(4, (node.r || 6) * t.k);
+        return [x - r, y - r, x + r, y + r].map((v) => Math.round(v));
+      },
+      surfaceSel: '#graph-popup:not(.hidden)',
+    };
   },
   async tour(page) {
     await page.evaluate(() => switchTab('dashboard'));
@@ -147,29 +192,47 @@ const OPEN = {
     await page.waitForTimeout(1500);
     //: A step that points at a control (the first one may be a welcome).
     for (let i = 0; i < 4; i += 1) {
-      const has = await page.evaluate(() => Boolean(tourRun && tourRun.el));
+      const has = await page.evaluate(() => Boolean(openTour.sweep.run && openTour.sweep.run.el));
       if (has) break;
       await page.click('#tour-next').catch(() => null);
       await page.waitForTimeout(1200);
     }
-    await page.evaluate(() => { if (tourRun?.el) tourRun.el.dataset.sweepTour = '1'; });
+    await page.evaluate(() => { const run = openTour.sweep.run; if (run?.el) run.el.dataset.sweepTour = '1'; });
     return { anchorSel: '[data-sweep-tour="1"]', surfaceSel: '#tour-card:not(.hidden)', close: async () => { await page.evaluate(() => { document.querySelector('[data-sweep-tour]')?.removeAttribute('data-sweep-tour'); if (typeof closeTour === 'function') closeTour(); else document.getElementById('tour-skip')?.click(); }); } };
   },
   async palette(page) {
     await page.evaluate(() => switchTab('dashboard'));
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(200);
     await page.evaluate(() => openPalette());
     return { surfaceSel: '#palette-overlay:not(.hidden) .palette-card, #palette-overlay:not(.hidden) > *' };
   },
   async selection(page) {
     await page.evaluate(() => switchTab('notes'));
+    // A pause: the Notes list reflows about a second after its rows are in (see `kebab`), and a drag
+    // measured before that selected nothing ("could not open", once in four runs).
     await page.waitForTimeout(1000);
-    const rect = await page.evaluate(() => {
+    const found = await page.evaluate(() => {
       const body = [...document.querySelectorAll('#entry-list > li .entry-content, #entry-list > li .entry-body, #entry-list > li p')].find((el) => el.textContent.trim().length > 30 && el.getClientRects().length);
       if (!body) return null;
-      body.scrollIntoView({ block: 'center' });
+      body.scrollIntoView({ block: 'center', behavior: 'instant' });
+      return true;
+    });
+    // The list scrolls smoothly (the app's own scroll-behavior), so the card is measured after it has
+    // stopped; measured at once, the pointer went where the text had been 117px away.
+    await page.waitForTimeout(900);
+    const rect = !found ? null : await page.evaluate(() => {
+      const body = [...document.querySelectorAll('#entry-list > li .entry-content, #entry-list > li .entry-body, #entry-list > li p')].find((el) => el.textContent.trim().length > 30 && el.getClientRects().length);
       const r = body.getBoundingClientRect();
-      return [r.left + 4, r.top + Math.min(8, r.height / 2), r.left + Math.min(200, r.width - 4)];
+      // The popup sits at the pointer's release (selection.js, "off the cursor"), so the drag ends on the
+      // first line's own last character: a drag that runs past a short line parked the pointer, and the
+      // popup, 117px from the text the anchor is measured on.
+      const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+      let node = walker.nextNode();
+      while (node && !node.textContent.trim()) node = walker.nextNode();
+      const line = document.createRange();
+      line.selectNodeContents(node);
+      const first = line.getClientRects()[0];
+      return [r.left + 4, first.top + first.height / 2, Math.min(r.left + 200, first.right - 2)];
     });
     if (!rect) return null;
     await page.mouse.move(rect[0], rect[1]);
@@ -187,7 +250,11 @@ const OPEN = {
   },
   async companion(page) {
     await page.evaluate(() => switchTab('dashboard'));
-    await page.waitForTimeout(600);
+    await until(page, () => document.querySelector('#nm-buddy .nm-buddy-face') && !(nmb.anim && nmb.anim.playState === 'running'));
+    //: The ledge it is dropped on is the nearest one, and the Dashboard's widgets fill in for a second
+    //: (a ledge appears at x=660): dropped before that, 'reduced' put it 360px from where 'full' did.
+    await stable(page, () => JSON.stringify([...document.querySelectorAll('#tab-dashboard .card')].map((c) => { const r = c.getBoundingClientRect(); return [r.left | 0, r.top | 0, r.height | 0]; })));
+    await page.waitForTimeout(500);
     const at = await page.evaluate(() => {
       const buddy = document.getElementById('nm-buddy');
       if (!buddy || typeof nameMarkBuddyDrop !== 'function') return null;
@@ -198,9 +265,12 @@ const OPEN = {
       return true;
     });
     if (!at) return null;
-    await page.waitForTimeout(300);
+    await until(page, () => !(nmb.anim && nmb.anim.playState === 'running'), null, 8000);
+    await page.waitForTimeout(100);
     const face = await page.evaluate(() => { const r = document.querySelector('#nm-buddy .nm-buddy-face').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.45]; });
     await page.mouse.click(face[0], face[1], { button: 'right' });
+    // The menu is lazy (companion-menu.js): read it once its file has come.
+    await page.waitForFunction(() => nmb.menu && !nmb.menu.classList.contains('hidden'), null, { timeout: 15000 }).catch(() => null);
     return { anchorSel: '#nm-buddy .nm-buddy-face', surfaceSel: '.action-menu:not(.hidden)' };
   },
 };
@@ -231,7 +301,11 @@ async function closeAll(page) {
     document.getElementById('graph-popup')?.classList.add('hidden');
     if (typeof closePalette === 'function' && !document.getElementById('palette-overlay')?.classList.contains('hidden')) closePalette();
   }).catch(() => null);
-  await page.waitForTimeout(200);
+  //: The pointer parked in the corner: the selection drag leaves it over the list, and the companion
+  //: (which looks and walks toward a pointer) was then found 360px from where the next step put it.
+  const vp = page.viewportSize();
+  if (vp) await page.mouse.move(vp.width - 3, 3);
+  await page.waitForTimeout(120);
 }
 
 function waitForFake() {
@@ -247,17 +321,18 @@ function waitForFake() {
 
 async function openPeek(page) {
   await page.evaluate(() => switchTab('chat'));
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(300);
   const found = await page.evaluate(async () => {
     const list = await apiJson('/conversations?limit=20');
     for (const conv of list.items || list) {
       await openConversation(conv.id);
-      await new Promise((r) => setTimeout(r, 400));
+      for (let i = 0; i < 20 && !document.querySelector('#chat-messages .answer-citation-link'); i += 1) await new Promise((r) => setTimeout(r, 25));
       if (document.querySelector('#chat-messages .answer-citation-link')) return true;
     }
     return false;
   });
   if (!found) return null;
+  await stable(page, () => JSON.stringify(document.querySelector('#chat-messages .answer-citation-link')?.getBoundingClientRect()));
   const at = await page.evaluate(() => {
     const link = document.querySelector('#chat-messages .answer-citation-link');
     link.scrollIntoView({ block: 'center' });
@@ -269,6 +344,7 @@ async function openPeek(page) {
 }
 
 (async () => {
+  const T0 = Date.now();
   let fake = null;
   const peek = !process.env.NOPEEK && (!ONLY || ONLY.has('peek'));
   if (peek) {
@@ -287,7 +363,7 @@ async function openPeek(page) {
           //: settings-wiring.js), so the setup is tried again after one.
           const ready = async () => {
             await page.waitForFunction(() => typeof switchTab === 'function' && typeof apiJson === 'function', null, { timeout: 20000 });
-            await page.waitForTimeout(1500);
+            await page.waitForTimeout(600);
           };
           await ready();
           const setup = (args) => page.evaluate(async ({ notes, base, withPeek }) => {
@@ -298,7 +374,7 @@ async function openPeek(page) {
             const have = await apiJson('/entries?limit=10').catch(() => []);
             const n = (have.items || have).length;
             for (let i = n; i < notes.length; i += 1) await api('/entries', { method: 'POST', body: JSON.stringify({ content: notes[i] }) });
-            const b = document.getElementById('avatar-buddy');
+            const b = $('avatar-buddy');
             if (b) { b.value = 'atlas'; b.dispatchEvent(new Event('change', { bubbles: true })); }
             if (withPeek) {
               await api('/models/provider', { method: 'POST', body: JSON.stringify({ provider: 'openai', base_url: base }) }).catch(() => null);
@@ -340,9 +416,19 @@ async function openPeek(page) {
               results[key][motion] = { skipped: how?.error || 'could not open' };
               continue;
             }
-            await page.waitForTimeout(450);
+            // The surface is there and has stopped moving (two frames the same), not a fixed 450 ms.
+            await page.evaluate(() => { window.__sweepKey = null; });
+            await page.waitForFunction((sel) => {
+              const el = [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length && e.getBoundingClientRect().width);
+              if (!el) return false;
+              const r = el.getBoundingClientRect();
+              const key = [r.left, r.top, r.width, r.height].map((v) => v.toFixed(1)).join();
+              const same = window.__sweepKey === key && el.getAnimations().length === 0;
+              window.__sweepKey = key;
+              return same;
+            }, how.surfaceSel, { timeout: 4000, polling: 50 }).catch(() => null);
             const surface = await box(page, how.surfaceSel);
-            const anchor = how.point ? [how.point[0], how.point[1], how.point[0], how.point[1]] : how.anchor || (how.anchorSel ? await box(page, how.anchorSel) : null);
+            const anchor = how.point ? [how.point[0], how.point[1], how.point[0], how.point[1]] : how.anchor || (how.anchorFn ? await page.evaluate(how.anchorFn) : how.anchorSel ? await box(page, how.anchorSel) : null);
             results[key][motion] = {
               surface,
               anchor,
@@ -383,6 +469,7 @@ async function openPeek(page) {
     if (problems.length) failed += 1;
     console.log(`${problems.length ? 'FAIL' : 'ok  '} ${key}: gap ${on.gap ?? '-'} / ${off.gap ?? '-'} (reduced / full), surface ${JSON.stringify(on.surface)} / ${JSON.stringify(off.surface)}${problems.length ? `: ${problems.join('; ')}` : ''}`);
   }
+  console.log(`${Math.round((Date.now() - T0) / 1000)} s`);
   console.log(failed ? `FAIL ${failed}` : 'PASS');
   process.exitCode = failed ? 1 : 0;
 })();

@@ -32,7 +32,7 @@
     };
     const shapeBtn = tool("diamond", "Shape", "Give every selected box one shape", () => {
       const r = shapeBtn.getBoundingClientRect();
-      openMenuAtPoint(ops.SHAPES.map((shape) => ({ label: ops.LABEL[shape], run: () => shapeAll(shape) })), "Shape of the selected blocks", r.left, r.bottom, shapeBtn);
+      openMenuAtPoint(ops.SHAPES.map((shape) => ({ label: ops.LABEL[shape], group: ops.FAMILY[shape], run: () => shapeAll(shape) })), "Shape of the selected blocks", r.left, r.bottom, shapeBtn);
     });
     shapeBtn.setAttribute("aria-haspopup", "menu");
     //: Colour (K) is the lazy style sheet over the picked boxes; Connect joins the first picked to the second (1679 slice 10).

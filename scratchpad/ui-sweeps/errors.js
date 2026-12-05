@@ -14,7 +14,7 @@
 // content cut off with no way to reach it. A scroller (`auto`) is reachable,
 // and counting it reported the phone's categories drawer, which scrolls, as
 // clipped (2026-10-03).
-const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+const {chromium}=require('playwright');
 const PW='testpassword123'; const BASE=process.env.BASE||'http://127.0.0.1:8781';
 // Every tab page, not the seven with a button in the tab bar. Documents and
 // the whiteboard are reached from a dock or a Library row, so clicking
@@ -82,6 +82,8 @@ async function runWidth(browser,width){
     // reproduced them (INBOX 259).
     //: THEME=dark sweeps the other theme: named before the script below, which reads it.
     await ctx.addInitScript((t)=>{window.__sweepTheme=t;}, process.env.THEME||'light');
+    // CAL=1: the Timeline tab opens as the calendar (month), the one view the default tab pass never draws.
+    if(process.env.CAL)await ctx.addInitScript(()=>{try{localStorage.setItem('timeline-view','calendar');localStorage.setItem('timeline-cal-span','month');}catch(e){}});
     //: FONT=<name> sweeps one Appearance font (system, serif, mono, arial; the
     //: owner 2026-10-11: "there's some overflowing text in some places on
     //: different fonts like mono"). Set before boot and again after the unlock,
@@ -105,7 +107,10 @@ async function runWidth(browser,width){
     const page=await ctx.newPage(); const errs=[]; let where='boot';
     page.on('crash',()=>errs.push(`[${where}] the renderer crashed (out of memory or /dev/shm)`));
     page.on('pageerror',e=>errs.push(`[${where}] ${e.message}`));
-    page.on('response',r=>{if(r.status()>=500)errs.push(`[${where}] HTTP ${r.status()} ${r.request().method()} ${r.url().replace(BASE,'')}`);});
+    //: The web search status answers 503 "still checking" by design while its first Docker probe is out
+    //: (routes_websearch.py STATUS_BUDGET; deepflows expects it too); a slow CI runner hit it (fontmatrix SHARD=1).
+    const designed=(r)=>r.status()===503&&r.url().includes('/websearch/searxng/status');
+    page.on('response',r=>{if(r.status()>=500&&!designed(r))errs.push(`[${where}] HTTP ${r.status()} ${r.request().method()} ${r.url().replace(BASE,'')}`);});
     page.on('console',m=>{if(m.type()==='error'&&!/401|Failed to load resource/.test(m.text()))errs.push(`[${where}] console: ${m.text().slice(0,140)}`);});
     //: SLOW=1 (a loaded machine): longer waits for the boot and every step.
     if(process.env.SLOW)page.setDefaultTimeout(90000);
@@ -116,7 +121,7 @@ async function runWidth(browser,width){
     await page.evaluate(()=>{const o=document.getElementById('onboarding-overlay');if(o)o.classList.add('hidden');}); await page.waitForTimeout(500);
     if(FONT) await page.evaluate((f)=>{try{localStorage.setItem('font',f);}catch(e){} document.documentElement.dataset.font=f;},FONT);
     const findings=[]; page_=page; findings_=findings;
-    const check=async(label)=>{const r=await page.evaluate(()=>{const vis=e=>e.checkVisibility&&e.checkVisibility({visibilityProperty:true,opacityProperty:true,contentVisibilityAuto:true});const over=document.documentElement.scrollWidth>window.innerWidth+1;const clipped=[...document.querySelectorAll('.card, .tab-page:not(.hidden) button, .tab-page:not(.hidden) h2, .tab-page:not(.hidden) h3')].filter(e=>vis(e)&&/^(hidden|clip)$/.test(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight+2&&!e.matches('textarea, .tab-page, [class*="scroll"], .entry-list, ul, ol')).slice(0,4).map(e=>`${e.tagName.toLowerCase()}#${e.id}.${[...e.classList].slice(0,2).join('.')} ${e.scrollHeight}>${e.clientHeight}`);const inStrip=e=>{for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const o=getComputedStyle(p).overflowX;if((o==='auto'||o==='scroll')&&p.scrollWidth>p.clientWidth+1)return true;}return false;};const off=[...document.querySelectorAll('.tab-page:not(.hidden) button, .tab-page:not(.hidden) input')].filter(e=>vis(e)&&!inStrip(e)).filter(e=>{const r=e.getBoundingClientRect();return r.right>window.innerWidth+1||r.left<-1;}).slice(0,4).map(e=>`${e.tagName.toLowerCase()}#${e.id}.${[...e.classList].slice(0,2).join('.')}`);return {over,clipped,off};});
+    const check=async(label)=>{const r=await page.evaluate(()=>{const vis=e=>e.checkVisibility&&e.checkVisibility({visibilityProperty:true,opacityProperty:true,contentVisibilityAuto:true});const over=document.documentElement.scrollWidth>window.innerWidth+1;const clipped=[...document.querySelectorAll('.card, .tab-page:not(.hidden) button, .tab-page:not(.hidden) h2, .tab-page:not(.hidden) h3')].filter(e=>vis(e)&&/^(hidden|clip)$/.test(getComputedStyle(e).overflowY)&&e.clientHeight>0&&e.scrollHeight>e.clientHeight+2&&!e.matches('textarea, .tab-page, [class*="scroll"], .entry-list, ul, ol, .visually-hidden')).slice(0,4).map(e=>`${e.tagName.toLowerCase()}#${e.id}.${[...e.classList].slice(0,2).join('.')} ${e.scrollHeight}>${e.clientHeight}`);const inStrip=e=>{for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const o=getComputedStyle(p).overflowX;if((o==='auto'||o==='scroll')&&p.scrollWidth>p.clientWidth+1)return true;}return false;};const off=[...document.querySelectorAll('.tab-page:not(.hidden) button, .tab-page:not(.hidden) input')].filter(e=>vis(e)&&!inStrip(e)).filter(e=>{const r=e.getBoundingClientRect();return r.right>window.innerWidth+1||r.left<-1;}).slice(0,4).map(e=>`${e.tagName.toLowerCase()}#${e.id}.${[...e.classList].slice(0,2).join('.')}`);return {over,clipped,off};});
       if(TEXTFIT){const t=await page.evaluate(TEXT_FIT_SRC); for(const f of t)findings.push(`[${label}] text: ${f}`);}
       if(r.over)findings.push(`[${label}] page scrolls horizontally`); if(r.clipped.length)findings.push(`[${label}] clipped: ${r.clipped.join(', ')}`); if(r.off.length)findings.push(`[${label}] off-screen: ${r.off.join(', ')}`);};
     try{

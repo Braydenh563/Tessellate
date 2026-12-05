@@ -79,6 +79,7 @@ const DASH_WIDGETS = {
   heatmap: { title: "ph:calendar-check Activity heatmap", description: "A calendar-style heatmap of note activity over the past months.", render: renderHeatmapWidget },
   "tag-cloud": { title: "ph:cloud Tag cloud", description: "All your tags sized by how often they're used.", render: renderTagCloudWidget },
   categories: { title: "ph:folders Categories", description: "Every category with its note count, click to filter.", render: renderCategoriesWidget },
+  mix: { title: "ph:chart-pie Category mix", description: "What share of your notes each category holds, as a pie; a slice opens its notes.", render: (body) => renderCategoriesWidget(body, true) },
   //: The key stays `random`, it is a stored widget id and renaming it would
   //: drop the widget off every dashboard that has it turned on. What it does
   //: changed (WORLD_CLASS_PLAN 15, I4): over ten notes it shows the three
@@ -121,6 +122,8 @@ const DASH_WIDGETS = {
   //: Brief 89 (statistics row 2): Screen Time's weekly report, drawn by
   //: statistics.js, which also holds the page it opens.
   week: { title: "ph:calendar-dots This week", description: "Notes made, words written and reminders done this week, against last week.", render: (body) => renderWeekWidget(body) },
+  //: L-ui-modernisation-68: the share of each category as a donut, beside the Categories widget's counts.
+  pie: { title: "ph:chart-pie Notes by category", description: "A donut of your notes by category, the five biggest and the rest.", render: (body) => renderCategoriesWidget.pie(body) },
   pace: { title: "ph:chart-line-up Writing pace", description: "How many words you have written each day this fortnight.", render: renderPaceWidget },
 };
 
@@ -159,7 +162,7 @@ const DASH_DEFAULT_SHOWN = [
 //: offered in the picker rather than appended to every existing dashboard.
 //: Applied only while a saved layout has never seen the widget: once anybody
 //: adds it, or saves a layout with it hidden, the saved layout decides.
-const DASH_OPT_IN = ["activity", "night", "week"];
+const DASH_OPT_IN = ["activity", "night", "week", "pie"];
 
 //: **The popup tools as widgets** (INBOX 1558, the owner: "cant add the timer,
 //: calculator, converter, stopwatch etc"). A widget draws the tool itself, not
@@ -520,6 +523,10 @@ async function renderDashSubmessage() {
     dashTodayLine(dashLine.bucket).catch(() => ""),
   ]);
   const bits = [];
+  //: **A space's own line** (WORLD_CLASS_PLAN 27.1, Spaces): every count here
+  //: is that space's, so the line says whose they are.
+  const space = activeSpaceId() !== SPACE_ALL && spacesCache.find((s) => s.id === activeSpaceId());
+  if (space && spacesCache.length > 1) bits.push(["space", `In ${space.name}`]);
   if (composed) bits.push(["notes", composed]);
   else if (stats) {
     const n = stats.total_entries;
@@ -964,8 +971,10 @@ const QUICK_START = [
     icon: "ph:alarm",
     label: "Remind me",
     hint: "Say when, in plain words",
-    run: () => {
-      switchTab("reminders");
+    //: Awaited: `switchTab` finishes drawing the tab first, and a same-turn
+    //: `focus()` landed on a page not yet shown (the caret stayed on the body).
+    run: async () => {
+      await switchTab("reminders");
       $("reminder-magic").focus();
     },
   },
@@ -1445,12 +1454,21 @@ function dashMoreItems(entries) {
   if (last) {
     // Cut at a word with an ellipsis: a bare slice ended on "responds to the
     // blu", which reads as a typo rather than as more text.
-    const preview = clipText(notePreviewText(last.content || ""), 36) || "your last note";
+    const preview = clipText(notePreviewText(last.content || "").replace(/\s+/g, " ").trim(), 30) || "your last note";
     items.push({
       label: `ph:arrow-u-up-left Continue: ${preview}`,
       title: "Opens the note you opened or edited most recently",
       group: "resume",
       run: () => flashEntry(last.id),
+    });
+  }
+  const drafts = (entries || []).filter((entry) => entry && entry.is_draft && !entry.is_deleted);
+  if (drafts.length) {
+    items.push({
+      label: `ph:pencil-simple-line Drafts: ${drafts.length} waiting`,
+      title: "Notes you saved as drafts, newest first, to finish later",
+      group: "resume",
+      run: () => openDrafts(),
     });
   }
   for (const link of recentSkillLinks()) {
@@ -1820,7 +1838,7 @@ async function renderDashboard({ refresh = false } = {}) {
   grid.dataset.shape = shape;
   grid.replaceChildren();
   //: Unseen while its widgets draw and their spans settle, then faded in
-  //: whole (`dashSettled` below; `.dash-filling`, 08-consistency.css).
+  //: whole (`dashSettled` below; `.dash-filling`, 07-whiteboard-misc.css).
   grid.classList.add("dash-filling");
   $("dash-editbar").classList.toggle("hidden", !dashEditMode); // only while editing
   const drawing = [];
@@ -1985,13 +2003,6 @@ async function renderDashboard({ refresh = false } = {}) {
     grid.classList.remove("dash-filling");
     dashFillingSkeletonDone(outline);
   }));
-}
-
-//: `fn` once `count` animation frames have passed: the first has painted what
-//: was just changed. The one frame loop for "after it has drawn" in this file
-//: (tests/test_frontend_wake_sources.py counts them).
-function afterFrames(fn, count = 2) {
-  requestAnimationFrame(() => (count > 1 ? afterFrames(fn, count - 1) : fn()));
 }
 
 //: **While the grid fills unseen, its outline shows** (INBOX 596, the owner:
@@ -2200,7 +2211,7 @@ function dashWidgetRow(name, layout, position = null) {
 const DASH_WIDGET_GROUPS = {
   stats: "overview", streak: "overview", heatmap: "overview", pace: "overview", week: "overview",
   digest: "overview", art: "overview",
-  pinned: "notes", random: "notes", categories: "notes", "on-this-day": "notes",
+  pinned: "notes", random: "notes", categories: "notes", mix: "notes", "on-this-day": "notes",
   unfinished: "notes", orphans: "notes", tensions: "notes", boards: "notes",
   documents: "notes",
   capture: "doing", reminders: "doing", focus: "doing", questions: "doing",
@@ -2509,7 +2520,8 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
     // the preview, the same shape the timeline card uses. It is what a person
     // calls the note, and without it every row in a widget starts with the
     // same three words of body text.
-    const flat = raw.replace(/^\s*(?:#{1,6}\s+|>\s?|[-*+]\s+|\d+\.\s+)/gm, "").trim();
+    //: A task's box goes with its bullet (L-world-class-178: "- [ ] email Sam" read "[ ] email Sam").
+    const flat = raw.replace(/^\s*(?:#{1,6}\s+|>\s?|[-*+]\s+(?:\[[ xX]\]\s+)?|\d+\.\s+)/gm, "").trim();
     const split = flat.indexOf("\n");
     const heading = (split === -1 ? flat : flat.slice(0, split)).trim();
     const rest = split === -1 ? "" : flat.slice(split + 1).replace(/\s+/g, " ").trim();
@@ -2518,7 +2530,7 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
       const title = document.createElement("span");
       title.className = "dash-list-title";
       const cut = safeMdSlice(heading, 70);
-      renderInlineMarkdown(title, cut.text, [], true);
+      renderInlineMarkdown(title, cut.text, [], true, { underscoreSyntax: true });
       if (cut.truncated) title.appendChild(document.createTextNode("…"));
       textEl.appendChild(title);
     }
@@ -2526,7 +2538,7 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
       const preview = document.createElement("span");
       preview.className = "dash-list-preview";
       const cut = safeMdSlice(rest, 110);
-      renderInlineMarkdown(preview, cut.text, [], true);
+      renderInlineMarkdown(preview, cut.text, [], true, { underscoreSyntax: true });
       if (cut.truncated) preview.appendChild(document.createTextNode("…"));
       textEl.appendChild(preview);
     }
@@ -2674,7 +2686,7 @@ async function renderQuestionsWidget(body) {
   body.appendChild(box);
 }
 
-// Weekly digest caching (Wave J follow-up). The AI digest is expensive,
+// Weekly digest caching (Wave J, second pass). The AI digest is expensive,
 // so once it's generated it STAYS until you regenerate, and it resets
 // itself each day. Generation is a module-level promise, so switching
 // away from the dashboard never cancels it, whenever it finishes, the
@@ -2719,28 +2731,15 @@ function generateDigest(onDelta) {
   return digestPromise;
 }
 
+//: `streamDigest.source` is the caption the last streamed digest came with ("" when a model wrote it).
 async function streamDigest(onDelta) {
   const response = await api("/insights/digest/stream", { method: "POST" });
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
   let text = "";
   let cacheable = true;
+  streamDigest.source = "";
   // NDJSON: one JSON object per line, same shape as the chat stream.
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split("\n");
-    buffer = lines.pop() ?? "";
-    for (const line of lines) {
-      if (!line.trim()) continue;
-      let event;
-      try {
-        event = JSON.parse(line);
-      } catch {
-        continue; // a partial line: the next chunk completes it
-      }
+  await ensureModule("ndjson");
+  await api.ndjson(response, (event) => {
       if (event.type === "answer") {
         text += event.delta;
         if (onDelta) onDelta(text);
@@ -2752,9 +2751,11 @@ async function streamDigest(onDelta) {
         if (onDelta) onDelta(text);
       } else if (event.type === "done") {
         cacheable = event.cacheable !== false;
+      } else if (event.type === "source") {
+        //: With no model the server says so ("Your notes, no AI", CHAT_PLAN P7).
+        streamDigest.source = event.label || "";
       }
-    }
-  }
+  }, { label: "Digest stream" });
   return { text, cacheable };
 }
 
@@ -2772,11 +2773,7 @@ async function renderDigestWidget(outer) {
   //: there, under the card's fold, and its first line was the source caption at body size, so the
   //: one line in view read as the whole answer. Now "This week" labels it, the caption is a muted
   //: footnote, and a click scrolls the card to the week.
-  const weekParts = (text) => {
-    const source = "From your notes.";
-    const trimmed = String(text || "").trimStart();
-    return trimmed.startsWith(source) ? { words: trimmed.slice(source.length).trimStart(), source } : { words: trimmed, source: "" };
-  };
+  const weekParts = (text) => ({ words: String(text || "").trimStart(), source: streamDigest.source || "" });
   const weekHead = () => {
     const head = document.createElement("p");
     head.className = "eyebrow";
@@ -2899,7 +2896,9 @@ async function renderRemindersWidget(body) {
     //: the time read as part of the sentence.
     const what = document.createElement("span");
     what.className = "dash-reminder-text";
-    what.textContent = reminder.text;
+    //: Its words as inline Markdown, as the note rows above draw theirs (L-world-class-178:
+    //: a reminder made from a note showed "**Sam**" and "[the venue](https://...)" raw).
+    renderInlineMarkdown(what, reminder.text, [], true);
     const at = document.createElement("span");
     at.className = "dash-reminder-when muted";
     at.textContent = when;
@@ -3030,11 +3029,31 @@ async function renderHeatmapWidget(body) {
 
 // --- category breakdown ------------------------------------------------------
 
-async function renderCategoriesWidget(body) {
+//: `asPie` is the Category mix widget (L-world-class-179): the same counts drawn
+//: by the chart recipe (`drawAskChart`, kind "pie", ask-chart.js), never a
+//: second chart; each slice wears its category's dot colour and a click shows
+//: that category's notes, as a bar here does.
+async function renderCategoriesWidget(body, asPie = false) {
   const stats = await fetchDashStats().catch(() => null);
-  const categories = (stats && stats.categories) || [];
+  const categories = ((stats && stats.categories) || []).filter((row) => !asPie || row.count > 0);
   if (!categories.length) {
-    dashEmpty(body, "Save a few notes and your categories appear here.", { label: "ph:plus New note", run: "capture" });
+    dashEmpty(body, asPie ? "Save a few notes and the share each category holds appears here." : "Save a few notes and your categories appear here.", { label: "ph:plus New note", run: "capture" });
+    return;
+  }
+  if (asPie) {
+    const host = document.createElement("div");
+    host.className = "ask-chart dash-mix";
+    body.replaceChildren(host);
+    await ensureModule("askHistory");
+    const rows = categories.map(({ name, count }) => ({ label: name, value: count, colour: categoryDotColour(name) }));
+    drawAskChart(host, {
+      kind: "pie",
+      by: "category",
+      title: "Notes by category",
+      rows,
+      total: rows.reduce((sum, row) => sum + row.value, 0),
+      onPick: (row) => (row.other ? switchTab("notes") : showCategoryNotes(row.label)),
+    });
     return;
   }
   const max = categories[0].count || 1;
@@ -3222,7 +3241,8 @@ async function renderRandomShuffle(body) {
     // paragraph early, which drops the styling this class carries.
     const text = document.createElement("div");
     text.className = "random-note";
-    renderMarkdown(text, truncateMarkdownSafe(stripFrontmatter(note.content), 239));
+    //: renderMarkdown has no `[[...]]`; the list rows unwrap it the same way (L-ui-modernisation-67).
+    renderMarkdown(text, truncateMarkdownSafe(stripFrontmatter(note.content).replace(/\[\[([^[\]]{1,120})\]\]/g, "$1"), 239));
     body.appendChild(text);
 
     // A sketch's picture is never in `note.content` at all: the sketch pad
@@ -3900,7 +3920,7 @@ async function undoActorFrom(actor, since, byId, rerender) {
   try {
     plan = await apiJson("/events/undo", { method: "POST", body: JSON.stringify({ actor, since }) });
   } catch (error) {
-    toast(error.message || "Couldn't read what would be undone.", true);
+    toast(error.message || voiceLine("failed", "read what would be undone"), true);
     return;
   }
   const undoable = plan.items.filter((item) => item.status === "undo").length;
@@ -3923,7 +3943,7 @@ async function undoActorFrom(actor, since, byId, rerender) {
     await loadEntries().catch(() => {});
     rerender();
   } catch (error) {
-    toast(error.message || `Couldn't undo what ${name} changed.`, true);
+    toast(error.message || voiceLine("failed", `undo what ${name} changed`), true);
   }
 }
 
@@ -4191,7 +4211,7 @@ function dashTensionRow(tension, onGone) {
       onGone();
     } catch (error) {
       pressed.disabled = false;
-      toast(error.message || "Couldn't save that decision.", true);
+      toast(error.message || voiceLine("failed", "save that decision"), true);
     }
   };
   actions.append(
@@ -4283,6 +4303,74 @@ function renderOnThisDayWidget(body) {
 //: A fortnight rather than a week: seven bars cannot show a trend, and a month
 //: of bars in a widget column is a picket fence.
 const DASH_PACE_DAYS = 14;
+
+//: The pie widget (L-ui-modernisation-68). SVG circles with a dash per slice, so no
+//: path maths; colours set through the CSSOM (`style.stroke`), which the CSP
+//: allows where a `style` attribute is refused. The legend is the Categories
+//: widget's own share rows (`.cat-row`), each bar in its slice's colour.
+renderCategoriesWidget.pie = async function (body) {
+  const stats = await fetchDashStats().catch(() => null);
+  const all = ((stats && stats.categories) || []).filter((c) => c.count > 0);
+  if (!all.length) {
+    dashEmpty(body, "Save a few notes and their categories appear here.", { label: "ph:plus New note", run: "capture" });
+    return;
+  }
+  const slices = all.slice(0, 5).map((c) => ({ ...c, colour: categoryDotColour(c.name) }));
+  const rest = all.slice(5).reduce((sum, c) => sum + c.count, 0);
+  if (rest) slices.push({ name: "Other", count: rest, colour: "var(--muted)", other: true });
+  const total = slices.reduce((sum, c) => sum + c.count, 0);
+  const pct = (n) => `${Math.round((n / total) * 100)}%`;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 120 120");
+  svg.setAttribute("width", "100%");
+  svg.setAttribute("height", "120");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", `Notes by category: ${slices.map((c) => `${c.name} ${pct(c.count)}`).join(", ")}`);
+  const r = 44;
+  const round = 2 * Math.PI * r;
+  let at = 0;
+  for (const c of slices) {
+    const arc = document.createElementNS(NS, "circle");
+    for (const [k, v] of Object.entries({ cx: 60, cy: 60, r, fill: "none", "stroke-width": 22, transform: "rotate(-90 60 60)" })) arc.setAttribute(k, v);
+    const len = (c.count / total) * round;
+    //: A hair of gap between slices, none for a single full ring.
+    arc.setAttribute("stroke-dasharray", `${Math.max(0, len - (slices.length > 1 ? 1 : 0))} ${round}`);
+    arc.setAttribute("stroke-dashoffset", String(-at));
+    arc.style.stroke = c.colour;
+    at += len;
+    svg.appendChild(arc);
+  }
+  body.appendChild(svg);
+  const list = document.createElement("div");
+  list.className = "cat-bars";
+  for (const c of slices) {
+    const row = document.createElement(c.other ? "div" : "button");
+    if (!c.other) {
+      row.type = "button";
+      row.title = `Show the ${c.name} notes`;
+      row.addEventListener("click", () => showCategoryNotes(c.name));
+    }
+    row.className = "cat-row";
+    const label = document.createElement("span");
+    label.className = "cat-name";
+    label.textContent = c.name;
+    const track = document.createElement("span");
+    track.className = "cat-track";
+    const fill = document.createElement("span");
+    fill.className = "cat-fill";
+    fill.style.setProperty("--cat-fill", c.colour);
+    fill.style.width = pct(c.count);
+    track.appendChild(fill);
+    const num = document.createElement("span");
+    num.className = "cat-count";
+    num.textContent = pct(c.count);
+    num.title = nounCount(c.count, "note");
+    row.append(label, track, num);
+    list.appendChild(row);
+  }
+  body.appendChild(list);
+};
 
 function renderPaceWidget(body) {
   const entries = typeof allEntries !== "undefined" ? allEntries : [];

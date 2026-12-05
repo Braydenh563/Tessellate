@@ -76,9 +76,14 @@ def test_the_idle_warm_fetches_scripts_only_so_it_restyles_nothing():
     """library-lazy.css is 288 KB: adding it to the page restyled the Dashboard in whatever the person was
     doing (125 to 159ms of style at 4x). Its first real ask (`ensureModule`) still brings every stylesheet."""
     entries = frontend_text("lazy-entries.js")
-    assert 'LAZY_MODULES.library].filter((f) => f[1] > "c")' in entries
+    assert "const files = all.filter((f) => f[1] > \"c\" || scripts.has(stem(f)));" in entries
     lazy = APP_JS.read_text(encoding="utf-8")
     for name in ("graph", "library"):
         assert re.search(rf"{name}: \[[^\]]*\"/css/\w+-lazy\.css\"", lazy), name
-    sample = ["/js/a.js", "/vendor/d3.js", "/css/a.css"]
-    assert [f for f in sample if f[1] > "c"] == ["/js/a.js", "/vendor/d3.js"]
+    # The same rule in Python: a stylesheet comes only with a script of its own name
+    # (value-field.js upgrades sliders as it runs and needs its sheet, 2026-11-29).
+    stem = lambda f: f.rsplit("/", 1)[-1].rsplit(".", 1)[0]  # noqa: E731
+    sample = ["/js/a.js", "/vendor/d3.js", "/css/library-lazy.css", "/css/value-field.css", "/js/value-field.js"]
+    scripts = {stem(f) for f in sample if f[1] > "c"}
+    warmed = [f for f in sample if f[1] > "c" or stem(f) in scripts]
+    assert warmed == ["/js/a.js", "/vendor/d3.js", "/css/value-field.css", "/js/value-field.js"]

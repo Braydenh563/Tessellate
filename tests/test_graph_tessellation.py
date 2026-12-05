@@ -16,13 +16,14 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
 GRAPH = (JS / "graph.js").read_text(encoding="utf-8")
 CANVAS = unwrapped((JS / "graph-canvas.js").read_text(encoding="utf-8"))
 TESS = (JS / "graph-tessellate.js").read_text(encoding="utf-8") if (JS / "graph-tessellate.js").exists() else ""
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+HTML = index_html_text()
 APP = (JS / "app.js").read_text(encoding="utf-8")
 D3 = ROOT / "frontend" / "vendor" / "d3.v7.min.js"
 
@@ -258,7 +259,8 @@ def test_the_drawing_and_hit_test_are_wired():
     assert "gcTess.titleAt(" in CANVAS
     assert "gcTess.fit(" in _function(CANVAS, "gcDrawTreemap")
     assert "gcEllipsize(" not in _function(CANVAS, "gcDrawTreemap")
-    assert "layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, width, height, gcTess.info(visibleEdges))" in CANVAS
+    # L-world-class-175 added the sliders as a sixth argument; the info still rides fifth.
+    assert "layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, width, height, gcTess.info(visibleEdges), gcWorkerParams(s))" in CANVAS
 
 
 def test_the_module_adds_one_name_to_the_shared_scope():
@@ -433,3 +435,14 @@ console.log(JSON.stringify({
 """
     )
     assert r["hub"] == 0.38 and r["neighbour"] == 0.27 and r["other"] and r["coldAll"] and r["hasNear"]
+
+
+def test_tessellate_is_defined_before_the_canvas_can_draw() -> None:
+    """`gcTess` exists before graph-canvas.js runs.
+
+    The lazy bundle's files execute one by one with frames between them; with
+    graph-tessellate.js last, a draw graph-canvas.js had scheduled ran first
+    and threw "gcTess is not defined" in gcDraw (undo.js, 30 page errors).
+    """
+    bundle = APP[APP.index("graph: [") : APP.index("]", APP.index("graph: ["))]
+    assert bundle.index("/js/graph-tessellate.js") < bundle.index("/js/graph-canvas.js")

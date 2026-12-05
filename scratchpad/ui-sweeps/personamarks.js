@@ -7,7 +7,7 @@
 // one as the app's own voice. Checks, live and again after the conversation
 // is reopened: each bubble's name and `data-persona` are its writer's, a
 // persona's avatar is the same SVG `nameMark(name, 20)` draws, the app's own
-// voice keeps the live emblem (a canvas, no face), the saved turns carry the
+// voice keeps its own avatar (Atlas or the live emblem, never a name face), the saved turns carry the
 // persona (null for the app's own voice), and switching the picker repaints
 // nothing already on the page. Light and dark, 1440 and 390.
 //
@@ -64,7 +64,8 @@ function readBubbles(page) {
   return page.evaluate(() =>
     [...document.querySelectorAll("#chat-messages .msg.assistant")].map((bubble) => {
       const avatar = bubble.querySelector(".msg-role-assistant .msg-avatar");
-      const svg = avatar && avatar.querySelector("svg.name-mark");
+      //: A face is the cached name mark (a span now, `nm-char`); the app's own voice wears Appearance, Assistant avatar (`paintAssistantAvatar`: Atlas by default, the live emblem canvas if chosen).
+      const svg = avatar && avatar.querySelector(".name-mark.nm-char");
       const name = bubble.querySelector(".msg-role-assistant > span:not(.msg-avatar)");
       const persona = bubble.dataset.persona || null;
       //: The clip id is a page-wide serial (avatars.js), so two draws of one
@@ -77,7 +78,7 @@ function readBubbles(page) {
         name: name ? name.textContent.trim() : null,
         face: Boolean(svg),
         faceMatches: Boolean(svg) && expected !== null && norm(svg.outerHTML) === expected,
-        emblem: Boolean(avatar && avatar.querySelector("canvas")),
+        emblem: Boolean(avatar && avatar.querySelector("canvas, .nm-atlas")),
         size: box ? [Math.round(box.width), Math.round(box.height)] : null,
       };
     })

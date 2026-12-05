@@ -13,6 +13,8 @@ package's state changes.
 
 from __future__ import annotations
 
+from tests._css_paths import FORMER_08, sheets  # 08-consistency.css was dissolved (UI plan 13b)
+
 from tests._help_text import help_more_text
 import re
 from pathlib import Path
@@ -56,7 +58,7 @@ def test_the_notice_is_the_recipe_and_dismissal_ends_on_a_state_change() -> None
 def test_surfaces_mount_it_and_nobody_builds_a_second_one() -> None:
     lightbox = (ROOT / "frontend" / "js" / "lightbox-view.js").read_text(encoding="utf-8")
     library = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
-    chat = (ROOT / "frontend" / "js" / "chat.js").read_text(encoding="utf-8")
+    chat = (ROOT / "frontend" / "js" / "chat-web.js").read_text(encoding="utf-8")
     assert 'extraNoticeMount(doc, "pdfpages")' in lightbox
     assert re.search(r'extraNoticeMount\([^)]*"rapidocr"', library)
     assert 'extraNoticeMount(' in chat and '"searxng"' in chat
@@ -72,3 +74,14 @@ def test_help_and_the_guide_name_the_notice() -> None:
     assert "notice with Install" in topic and "Install" in topic
     #: The long half lives in the button's title, as the no-model notice does.
     assert "install.title" in JS
+
+
+def test_a_notice_button_never_shrinks_below_its_word():
+    """L-general-43: with the mono font at 390 the voice notice's Install
+    button was 6px narrower than its word. Its `min-width: 44px` replaces
+    the min-content floor, so `flex: 0 1 auto` could squeeze it; the text
+    span wraps instead. A CSS rule, because the fit is only measurable in a
+    browser (fontmatrix.js)."""
+    css = sheets(*FORMER_08)
+    body = re.search(r"(?m)^\.notice > button \{([^}]*)\}", css)
+    assert body and "flex: none" in body.group(1)

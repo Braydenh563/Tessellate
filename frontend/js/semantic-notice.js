@@ -2,7 +2,7 @@
 // downloaded. Lazy (app.js `LAZY_MODULES.semanticNotice`), reached from the
 // model status poll (status.js) only when /models/status says `semantic_offer`
 // (a save wanted the model, nothing is on this computer and the question is
-// still open), so the boot scripts carry a few lines of it and nothing else.
+// not yet answered), so the boot scripts carry a few lines of it and nothing else.
 //
 // The owner, 2026-10-27: nothing downloads without a yes. The model came from
 // huggingface.co on the first saved note, unasked. Now the app asks once, in
@@ -98,7 +98,7 @@
     no.addEventListener("click", () => answer(false));
     const close = toastCloseButton(note, null);
     //: Closing is a no, the answer that touches nothing (as the update question).
-    close.addEventListener("click", () => semanticSetAutoInstall(false).catch((error) => toast(error.message || "Couldn't save that choice. Settings, Search and index has the switch.", true)));
+    close.addEventListener("click", () => semanticSetAutoInstall(false).catch((error) => toast(error.message || voiceLine("failed", "save that choice. Settings, Search and index has the switch"), true)));
     note.append(text, toastActions(yes, no), close);
     const host = toastHost();
     toastStack(host, () => host.appendChild(note));

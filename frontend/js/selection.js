@@ -90,13 +90,13 @@ async function appendSelectionToNote(text, { jump = true, message = null, what =
     pushEntryPutUndo(entry.id, "Added text to a note", { content: before }, { content: after });
     await refreshEntries([entry.id]);
     if (jump) {
-      toast("Added to the note.");
+      toast(voiceLine("done", "Added to the note"));
       flashEntry(entry.id);
     } else {
       toastAction("Added to the note.", "Open it", () => flashEntry(entry.id), { go: { open: "entry", id: entry.id } });
     }
   } catch (error) {
-    toast(error.message || `Couldn't add ${what} to the note.`, true);
+    toast(error.message || voiceLine("failed", `add ${what} to the note`), true);
   }
 }
 
@@ -444,7 +444,7 @@ async function remindFromSelection(text, entryId = null) {
     // stale out of the Reminders tab's in-memory list.
     loadReminders();
   } catch (error) {
-    toast(error.message || "Couldn't read a reminder from that.", true);
+    toast(error.message || voiceLine("failed", "read a reminder from that"), true);
   }
 }
 
@@ -561,7 +561,7 @@ function selectionMenuItems() {
     // runs in. (`tests/test_log_console.py` enforces this, and caught the
     // direct call that was here first.)
     makeMenuItem("ph:copy Copy", "Copy the selected text", async () => {
-      if (await copyToClipboard(text)) toast("Copied.");
+      if (await copyToClipboard(text)) toast(voiceLine("done", "Copied"));
     }),
     makeMenuItem("ph:magnifying-glass Search the notebook", "Find notes that match this", () => {
       switchTab("notes");
@@ -747,6 +747,14 @@ function selectionIsActionable(selection) {
 let selectionPointerPoint = null;
 
 function syncSelectionPopup() {
+  //: Focus inside a panel first, before any selection getter: those lay the page
+  //: out for a selection in a field, and the popup never shows inside these anyway
+  //: (`fieldSelection`, `SELECTION_POPUP_EXCLUDED`). Opening the OCR workspace paid
+  //: 350 to 419 ms of forced layout here (4x CPU; the owner's lag log 2026-11-22).
+  if (document.activeElement?.closest?.(".lock-overlay, .modal-overlay, #sketch-overlay, .command-palette")) {
+    if (!selectionPopupEl?.querySelector(".action-menu:not(.hidden)")) hideSelectionPopup();
+    return;
+  }
   // Text fields first. Asked for twice ("the ellipse button doesnt appear
   // when I highlight text in textboxes"), the editor is a <textarea>, whose
   // selection lives on the element rather than in the DOM selection, so the
@@ -871,8 +879,7 @@ function selectionRestoreOnContextMenu(event) {
   if (inHost && hit) {
     const surface = typeof editorSurfaceFor === "function" ? editorSurfaceFor(host) : null;
     if (surface && isEditorSurface(surface) && surface.selectionStart !== surface.selectionEnd && inlineAiState.phase === "idle") {
-      selectionBarShow(surface);
-      shown = true;
+      shown = selectionBarShow(surface) !== false;
     }
   }
   const field = fieldSelection();

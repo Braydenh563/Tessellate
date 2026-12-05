@@ -138,7 +138,7 @@
       window.wbLastCreatedBoard = null;
     },
     documents() {
-      if (typeof docs === "undefined") return;
+      if (typeof docsMadeThisSession === "undefined") return;
       docs = [];
       docBlockTextCache.clear();
       docHistories.clear();
@@ -155,6 +155,7 @@
   async function spaceLeave() {
     if (typeof docDirty !== "undefined" && docDirty) await saveDocument({ silent: true }).catch(() => {});
     if (typeof wbFlushNudge === "function") await wbFlushNudge().catch(() => {});
+    if (typeof docLastTranslateLanguage !== "undefined") docLastTranslateLanguage = "";
     if (typeof currentDoc !== "undefined" && currentDoc) {
       docDirty = false;
       showNoDocument();
@@ -185,7 +186,7 @@
         Promise.resolve()
           .then(run)
           .catch((error) => {
-            if (!error?.isLockout) toast(`Couldn't load ${label}: ${error.message}`, true);
+            if (!error?.isLockout) toast(voiceLine("failed", `load ${label}`, error.message), true);
           })
       )
     );
@@ -243,7 +244,7 @@
     try {
       await refreshActiveTab();
     } catch (error) {
-      toast(`Couldn't load this tab: ${error.message}`, true);
+      toast(voiceLine("failed", "load this tab", error.message), true);
     }
   }
 

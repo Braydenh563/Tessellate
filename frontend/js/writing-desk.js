@@ -127,6 +127,10 @@ async function composeDraft() {
           ? "Folded your thoughts into the draft, your notes above are untouched."
           : "Draft updated: edit it, or add more thoughts."
     );
+    //: L-documents-77: a small model invents times and numbers despite the
+    //: prompt; the server names those no thought, note or old draft holds.
+    const unsourced = done?.unsourced || [];
+    if (unsourced.length) setDraftStatus(`Check before sending, not in your thoughts or notes: ${unsourced.slice(0, 6).join(", ")}.`, true);
     //: Only when it moved: a pass that left the draft alone says why in
     //: the status line (a live region), and "updated" would contradict it.
     if ($("draft-text").value !== draft) announce("The draft has been updated.");
@@ -173,24 +177,16 @@ async function streamDraft(body, signal, onEvent) {
     body: JSON.stringify(body),
     signal,
   });
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffered = "";
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffered += decoder.decode(value, { stream: true });
-    const lines = buffered.split("\n");
-    buffered = lines.pop(); // the last piece may be half a line
-    for (const line of lines) {
-      if (!line.trim()) continue;
-      try {
-        onEvent(JSON.parse(line));
-      } catch {
-        recordBrowserLog("WARN", [`[Draft stream] Unparseable line: ${line.slice(0, 80)}`]);
-      }
+  //: A handler that throws on one frame is logged, not allowed to end a draft that is half written.
+  const safely = (event) => {
+    try {
+      onEvent(event);
+    } catch (err) {
+      recordBrowserLog("WARN", [`[Draft stream] A handler threw on a ${event?.type} line: ${err?.message}`]);
     }
-  }
+  };
+  await ensureModule("ndjson");
+  await api.ndjson(response, safely, { label: "Draft stream" });
 }
 
 //: **Name the draft.** `POST /drafts/title` shipped with the writing room

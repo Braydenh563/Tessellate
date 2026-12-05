@@ -26,7 +26,7 @@ function offerJumpToNewNote(saved, status) {
   if (allEntries.length === 1) status.append(" ", smallButton("ph:chat-circle Ask about it", "Ask your notebook; the answer comes from your notes", openAskFromDashboard));
 }
 
-// A deferred note's filing runs after its POST returns, so the composer has
+// A note's put-off filing runs after its POST returns, so the composer has
 // to find out where it landed some other way. It polls this one endpoint, 
 // three fields, no joins, on a widening interval, because the answer
 // arrives either in well under a second (a semantic match, no model call)
@@ -232,7 +232,7 @@ function filedByText(saved) {
     //: UX-17 (audit 2026-10-05): with no model known to be running, the
     //: background filing is by the notes already filed, so it says so rather
     //: than promising the AI the status bar says is off.
-    return modelStatus?.ollama_running
+    return modelStatus?.model_ready
       ? "Saved. Filing it in the background, keep writing."
       : "Saved. Filing it by your other notes, keep writing.";
   }
@@ -444,6 +444,10 @@ function noteTemplateText(raw, clipboard = "[clipboard]") {
   return String(raw || "")
     .replace(/\{\{?date\}\}?/g, stampDate(now))
     .replace(/\{\{?time\}\}?/g, now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))
+    //: The weekday and the space the note lands in (WORLD_CLASS_PLAN 27.1, Notes);
+    //: under All spaces a note lands in the default one.
+    .replaceAll("{{weekday}}", now.toLocaleDateString(undefined, { weekday: "long" }))
+    .replaceAll("{{space}}", (spacesCache.find((s) => s.id === (activeSpaceId() === SPACE_ALL ? "default" : activeSpaceId())) || {}).name || "")
     .replaceAll("{{clipboard}}", clipboard);
 }
 
@@ -457,7 +461,7 @@ async function noteTemplateForUse(template) {
     try {
       clipboard = (await navigator.clipboard.readText()) || "";
     } catch {
-      toast("Couldn't read the clipboard, so that part of the template is empty.", "info");
+      toast(voiceLine("failed", "read the clipboard") + " That part of the template is empty.", "info");
     }
   }
   const full = noteTemplateText(raw, clipboard);
@@ -689,6 +693,9 @@ async function saveEntry() {
     payload.content = rewriteStagedUrls(content, stagedUrls);
     const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload) });
     clearStagedImages();
+    //: Whoever keeps an answer a new note changes hears of it: the timeline's
+    //: streak, when this is the day's note (review 5907787263).
+    document.dispatchEvent(new CustomEvent("tessellate:note-saved", { detail: { id: saved.id } }));
     status.textContent = filedByText(saved);
     //: Which note this line is about: three notes saved in a row each poll
     //: for their own filing, and the first answer used to overwrite the
@@ -799,11 +806,11 @@ async function saveEntryAsDraft() {
 
 // --- ask ----------------------------------------------------------------------
 
-// Follow-up memory (Round 1): the running conversation, sent back so the
+// Conversation memory (Round 1): the running conversation, sent back so the
 // model can handle "and what about…". Capped so requests stay small.
 let conversation = [];
 //: Indexes into `conversation` the question on screen followed on from, and
-//: the chain a pressed follow-up chip hands the next question (INBOX 490).
+//: the chain a pressed next-question chip hands the next question (INBOX 490).
 let askTrail = [];
 let askTrailPending = null;
 const MAX_CLIENT_HISTORY = 4;
@@ -1115,7 +1122,7 @@ function holdPictureTokens(text) {
 //: **What the Ask tab draws under an answer** (CHAT_PLAN Phase 3, decision 8:
 //: "Ask = Chat in single-turn mode"). Three components, none of them written
 //: for this surface: `renderRelatedElsewhere`, `chatSourcesPanel` and the
-//: follow-up strip are the Chat tab's, called here with the same object.
+//: next-question strip are the Chat tab's, called here with the same object.
 //:
 //: Each gets its own container, which is the fix for a bug this restructuring
 //: found: related items and grounding chips were both written into
@@ -1142,7 +1149,7 @@ function clearAskAnswerFoot() {
   }
 }
 
-//: **A follow-up is a question that keeps the answer above it** (decision 8:
+//: **A next question is a question that keeps the answer above it** (decision 8:
 //: "'Ask again' chips become follow-ups that carry the previous answer as
 //: context"). The chips themselves are `/chat/followups`, the same second
 //: model call the Chat tab makes after a turn is on screen, and clicking one
@@ -1378,7 +1385,11 @@ function showAskAsOf(on) {
   const box = $("ask-as-of");
   if (!row || !box) return;
   row.classList.toggle("hidden", !on);
-  $("ask-time-travel")?.setAttribute("aria-pressed", on ? "true" : "false");
+  const travel = $("ask-time-travel");
+  travel?.setAttribute("aria-pressed", on ? "true" : "false");
+  //: The glyph says the state too (L457): a calendar while a day is picked.
+  const glyph = travel?.querySelector("i");
+  if (glyph) glyph.className = on ? "ph ph-calendar-check" : "ph ph-clock-counter-clockwise";
   if (on) {
     //: Nothing after today: the future has no notes to read.
     const today = new Date();
@@ -1394,7 +1405,7 @@ function showAskAsOf(on) {
 // --- capture templates (Wave B) ---------------------------------------------------
 
 const BUILTIN_TEMPLATES = [
-  { name: "Journal", content: "Journal: {date}\n\nToday I " },
+  { name: "Journal", content: "Journal: {weekday} {date}\n\nToday I " },
   { name: "Recipe", content: "Recipe: \n\nIngredients:\n- \n\nSteps:\n1. " },
   { name: "Contact", content: "Contact: \nPhone/email: \nWhere we met: \nNotes: " },
   { name: "Meeting", content: "---\ntype: Meeting\n---\n## Agenda\n\n1. {{cursor}}\n\n## Notes\n\n## Decisions\n\n- \n\n## Action items\n\n- [ ] \n" },

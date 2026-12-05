@@ -4,6 +4,7 @@ the composer", on "What have I saved about courses & study?". Fixed by class
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import json
 import os
 import re
@@ -11,11 +12,10 @@ from datetime import datetime
 
 import pytest
 
-from tessellate.api import routes_chat
-from tessellate.core import config
 from tessellate.entry import manager
 from tessellate.entry import manager_links
 from tests import _courses_1665 as fx
+from tests._clock import pin_clock
 
 NOW = datetime(2026, 11, 4, 10, 5)
 QUESTION = "What have I saved about courses & study?"
@@ -23,8 +23,7 @@ QUESTION = "What have I saved about courses & study?"
 
 @pytest.fixture
 def notebook(session, monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
     made = []
     for content, category, tags, when, _links in fx.NOTES:
         entry = manager.create_entry(session, content, category, tags)
@@ -301,8 +300,7 @@ GOLF = [
 
 @pytest.fixture
 def golf(session, monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
     made = []
     for content, category, tags, when in GOLF:
         entry = manager.create_entry(session, content, category, tags)
@@ -353,15 +351,14 @@ def test_the_end_emoticon_strip_is_linear_on_many_tabs() -> None:
     """CodeQL, polynomial regex: `\\s*(face)\\s*$` re-scanned every run of
     whitespace from each start, so a title of tabs took quadratic time. One
     helper serves the title reader and the first-line namer."""
-    import time
 
     from tessellate.ai import composer_frame
 
     title = "Uni is done" + "\t" * 50_000 + "x"
-    started = time.perf_counter()
+    started = cpu_now()
     assert composer_frame.strip_end_emoticon(title) == title
     assert composer_frame.strip_end_emoticon("\t" * 50_000) == "\t" * 50_000
-    assert time.perf_counter() - started < 0.5
+    assert cpu_now() - started < 0.5
     assert composer_frame.strip_end_emoticon("Uni is done :)  ") == "Uni is done"
     assert composer_frame.strip_end_emoticon("Trains <3") == "Trains"
     assert composer_frame.strip_end_emoticon("Trains") == "Trains"

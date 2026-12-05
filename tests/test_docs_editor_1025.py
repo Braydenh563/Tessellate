@@ -36,9 +36,16 @@ def test_read_view_tasks_are_wired_to_their_source_lines():
 
 
 def test_full_screen_popups_stack_above_the_page():
-    m = re.search(r":root\[data-fullscreen~=\"documents\"\] :is\(([^)]*)\)\s*\{\s*--doc-focus-layer:\s*(\d+)", LAZY_CSS)
+    # The popups' layer was a hidden `--doc-focus-layer: 1000`; it now reads the
+    # layer token directly (L-ui-modernisation-224), and the test compares numbers.
+    from tests._layers import resolve_z, z_in
+
+    m = re.search(r":root\[data-fullscreen~=\"documents\"\] :is\(([^)]*)\)\s*\{([^}]*)\}", LAZY_CSS)
     assert m, "the focus-mode stacking rule is gone"
-    assert int(m.group(2)) >= 1000  # equal to the page (1000) and later in the DOM
+    page = FOCUS_CSS[FOCUS_CSS.index("#tab-documents.doc-focus {") :]
+    page = page[: page.index("}")]
+    assert z_in(m.group(2)) >= z_in(page)  # equal to the page and later in the DOM
+    assert z_in(page) == resolve_z(None, "var(--layer-sheet)")
     for name in (".selection-bar", ".editor-menu", ".doc-block-bar"):
         assert name in m.group(1)
 
@@ -61,7 +68,7 @@ def test_a_colour_pick_on_a_highlight_switches_it(tmp_path):
     script = """
 const src = require('fs').readFileSync(process.argv[1], 'utf8');
 const a = src.indexOf('function mdColourEdit');
-eval(src.slice(a, src.indexOf('\\n}\\n', a) + 3));
+eval(src.slice(a, src.indexOf('\\n  }\\n', a) + 5));
 const t = (v, sub, k, c) => { const s = v.indexOf(sub); const r = mdColourEdit(v, s, s + sub.length, k, c); return v.slice(0, r.from) + r.insert + v.slice(r.to); };
 console.log(JSON.stringify([
   t('a ==yellow text== b', 'yellow', 'highlight', 'blue'),
@@ -70,7 +77,7 @@ console.log(JSON.stringify([
   t('a plain b', 'plain', 'highlight', 'pink'),
 ]));
 """
-    out = subprocess.run([node, "-e", script, str(ROOT / "frontend" / "js" / "documents.js")], capture_output=True, text=True, check=True)
+    out = subprocess.run([node, "-e", script, str(ROOT / "frontend" / "js" / "documents-wiring.js")], capture_output=True, text=True, check=True)
     import json
 
     assert json.loads(out.stdout) == [
@@ -92,7 +99,7 @@ def test_list_markers_are_a_fixed_hanging_indent():
     # bullets, numbers and tasks all start the words at the hang (0px apart; 11px, 9px and 4px before).
     assert '".cm-md-li-bullet": { display: "inline-block", width: "1.6em", textIndent: "0" }' in DOCS_JS
     assert '".cm-md-li-num": { display: "inline-block", minWidth: "1.6em", textIndent: "0" }' in DOCS_JS
-    css = (ROOT / "frontend" / "css" / "09-editor.css").read_text(encoding="utf-8")
+    css = "\n".join((ROOT / "frontend" / "css" / n).read_text(encoding="utf-8") for n in ("09-editor.css", "library-lazy.css"))  # L459
     hit = css[css.index(".cm-md-task-hit {") :]
     assert "width: 1.6em;" in hit[: hit.index("}")]
 

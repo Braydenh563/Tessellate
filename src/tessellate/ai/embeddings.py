@@ -36,7 +36,7 @@ if TYPE_CHECKING:
     # method that actually calls `np.*`, so importing this module (which
     # `core/deps.py` always does, to wire up the `EmbeddingService` class)
     # never pulls numpy into a process that has not embedded anything yet.
-    # Same shape as `_load_builtin_model`'s own deferred `fastembed` import
+    # Same shape as `_load_builtin_model`'s own lazy `fastembed` import
     # just below, one step further out.
     import numpy as np
 
@@ -166,7 +166,7 @@ def start_warmup(service: "EmbeddingService", session_factory=None) -> None:  # 
 
     The session factory is passed in rather than looked up. This module is
     imported by the dependency container, so reaching back into it would make
-    the import cycle real instead of merely deferred.
+    the import cycle real instead of merely loaded late.
     """
     if _warmup["started"]:
         return
@@ -335,7 +335,7 @@ def warm_then_backfill(service, session_factory) -> int:  # noqa: ANN001
 
 
 def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa: ANN001
-    from sqlalchemy import select
+    from sqlalchemy import func, select
 
     from tessellate.core import jobruns
     from tessellate.core.database import EmbeddingRecord, Entry
@@ -353,6 +353,11 @@ def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa
         #: model chosen earlier that now reads as the default) is filled here
         #: like a note with none.
         current = service.backend_id()
+        #: A malformed blob (empty, or not a whole number of float32s) is
+        #: skipped by search and so is missing too; `_write_vector` replaces it.
+        malformed = (func.length(EmbeddingRecord.embedding) == 0) | (
+            func.length(EmbeddingRecord.embedding) % 4 != 0
+        )
         missing = session.scalars(
             select(Entry)
             .outerjoin(
@@ -362,7 +367,7 @@ def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa
             .where(
                 Entry.is_deleted == False,  # noqa: E712
                 Entry.is_private == False,  # noqa: E712
-                EmbeddingRecord.id.is_(None),
+                EmbeddingRecord.id.is_(None) | malformed,
             )
             .limit(limit)
         ).all()
@@ -633,6 +638,31 @@ def bytes_to_vector(blob: bytes) -> np.ndarray:
     return np.frombuffer(blob, dtype="float32")
 
 
+def vector_from_blob(blob: bytes | None) -> np.ndarray | None:
+    """The stored vector, or None for a blob that is not one.
+
+    An empty blob, or one whose length is not a whole number of float32s,
+    made `np.frombuffer` raise and took the whole retrieval matrix down with
+    it (owner's log, 2026-11-30). The caller skips it; the backfill counts the
+    row as missing (`_backfill_missing`) and embeds the note again.
+    """
+    import numpy as np
+
+    if not blob or len(blob) % 4:
+        return None
+    return np.frombuffer(blob, dtype="float32")
+
+
+def usable_vector(vector: np.ndarray | None) -> bool:
+    """A one-dimensional vector with something in it: the only kind stored.
+
+    An embedding backend that answers `[]` (an Ollama model that does not
+    embed) gave an empty vector, which `_write_vector` stored as an empty
+    blob that every later load then had to survive.
+    """
+    return vector is not None and getattr(vector, "ndim", 0) == 1 and vector.shape[0] > 0
+
+
 def cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
     """1.0 = same direction, 0.0 = unrelated. Zero vectors score 0."""
     import numpy as np
@@ -718,6 +748,80 @@ def similar_pairs(
 
     found.sort(key=lambda pair: pair[2], reverse=True)
     return found
+
+
+def _same_width(derived: dict, notes: dict) -> tuple[list[int], list[str]]:
+    """Note ids and derived keys whose vectors have the commonest note width."""
+    widths: dict[int, int] = {}
+    for vector in notes.values():
+        widths[vector.shape[0]] = widths.get(vector.shape[0], 0) + 1
+    width = max(widths, key=lambda w: widths[w])
+    dropped = sum(n for w, n in widths.items() if w != width) + sum(1 for v in derived.values() if v.shape[0] != width)
+    if dropped:
+        # Two backends' vectors side by side (a model switch mid-re-embed):
+        # the minority is left out of the lines, which should show somewhere.
+        logger.info("similarity: left out %d vectors not %d wide (widths seen: %s)", dropped, width, sorted(widths))
+    return sorted(i for i, v in notes.items() if v.shape[0] == width), sorted(k for k, v in derived.items() if v.shape[0] == width)
+
+
+def _keep_best(best: dict[tuple, float], key: str, scores, candidates: list, threshold: float, per_node: int) -> None:
+    """One derived node's `per_node` best partners at or above `threshold`, into `best`."""
+    import numpy as np
+
+    keep = min(per_node, len(candidates) - 1)
+    for col in np.argpartition(-scores, keep - 1)[:keep]:
+        score = float(scores[col])
+        if score < threshold:
+            continue
+        other = candidates[int(col)]
+        pair = (key, other) if isinstance(other, int) or key < other else (other, key)
+        best[pair] = max(score, best.get(pair, -1.0))
+
+
+def derived_pairs(
+    derived: dict[str, np.ndarray],
+    notes: dict[int, np.ndarray],
+    threshold: float,
+    per_node: int,
+    skip: set[tuple[str, int]] = frozenset(),
+) -> list[tuple[str, int | str, float]]:
+    """Pairs scoring at or above `threshold` where at least one end is a
+    derived vector (a document's or an entity's, the mean of its notes').
+
+    A separate sweep from `similar_pairs`: it keeps each derived node's own
+    `per_node` best partners, so the note-to-note pairs never use up its
+    places. `skip` holds (node, note) pairs already joined by what made the
+    vector, a document is trivially like the notes attached to it. Best first;
+    a derived-to-derived pair is kept once, the lower key as the source.
+    """
+    import numpy as np
+
+    if not derived or not notes:
+        return []
+    note_ids, keys = _same_width(derived, notes)
+    if not note_ids or not keys:
+        return []
+
+    def unit(rows: list[np.ndarray]) -> np.ndarray:
+        matrix = np.stack(rows).astype("float32")
+        norms = np.linalg.norm(matrix, axis=1, keepdims=True)
+        return matrix / np.where(norms == 0, 1.0, norms)
+
+    candidates: list[int | str] = [*note_ids, *keys]
+    everything = unit([*(notes[i] for i in note_ids), *(derived[k] for k in keys)])
+    column = {note: col for col, note in enumerate(note_ids)}
+    joined: dict[str, set[int]] = {}
+    for node, note in skip:
+        joined.setdefault(node, set()).add(note)
+    best: dict[tuple, float] = {}
+    for start in range(0, len(keys), SIMILARITY_BLOCK):
+        block = keys[start : start + SIMILARITY_BLOCK]
+        scores = everything[len(note_ids) + start : len(note_ids) + start + len(block)] @ everything.T
+        for row, key in enumerate(block):
+            scores[row, len(note_ids) + start + row] = -np.inf
+            scores[row, [column[n] for n in joined.get(key, ()) if n in column]] = -np.inf
+            _keep_best(best, key, scores[row], candidates, threshold, per_node)
+    return sorted(((a, b, s) for (a, b), s in best.items()), key=lambda t: t[2], reverse=True)
 
 
 #: How many times a model whose files would not load is fetched again before
@@ -1013,9 +1117,13 @@ class EmbeddingService:
             import numpy as np
 
             try:
-                vector = self._ollama.embed(self._models.embedding_model(), text)
+                vector = np.asarray(self._ollama.embed(self._models.embedding_model(), text), dtype="float32")
+                if not usable_vector(vector):
+                    # Stored, an empty answer became an empty blob (see `usable_vector`).
+                    self.last_error = "the embedding model answered with no vector"
+                    return None
                 self.last_error = None
-                return np.asarray(vector, dtype="float32")
+                return vector
             except OllamaError as exc:
                 self.last_error = str(exc)
                 return None
@@ -1180,7 +1288,7 @@ class EmbeddingService:
                 return None  # don't re-stall every save while it's broken
         try:
             if self._st_model is None:
-                # Deferred so the app starts fast and still runs if the
+                # Loaded on first use so the app starts fast and still runs if the
                 # package is missing.
                 self._st_model = self._load_builtin_model()
                 self._was_loaded = True
@@ -1322,7 +1430,7 @@ class EmbeddingService:
         if getattr(entry, "is_private", False):
             return False
         vector = self.embed_text(embedding_text(session, entry))
-        if vector is None:
+        if not usable_vector(vector):
             return False
         self._write_vector(session, entry, vector)
         session.commit()
@@ -1345,7 +1453,7 @@ class EmbeddingService:
         vectors = self.embed_many([embedding_text(session, entry) for entry in eligible])
         stored = 0
         for entry, vector in zip(eligible, vectors):
-            if vector is None:
+            if not usable_vector(vector):
                 continue
             self._write_vector(session, entry, vector)
             stored += 1

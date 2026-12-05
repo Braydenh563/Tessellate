@@ -27,7 +27,12 @@ FETCH_S = 6.0
 #: The room a prop gets round the figure, as a share of its drawn height: a fishing line, a plant, a sky of stars.
 ROOM = 0.18
 #: The size of each step of a fetch (index into `faces.LEVELS`-like steps: 1 small, 2 most, 3 whole).
-SIZES = (0.0, 0.5, 0.85, 1.0)
+SIZES = (0.0, 0.5, 0.85, 1.0, 1.0, 0.6)
+#: L145: a size of `TIPPED` is the prop lying on its side at the figure's feet (a hand-held one a grab knocked out of its hands);
+#: `TIPPED + 1` is the same shrinking away.
+TIPPED = 4
+TIP_PROPS = frozenset({"book", "rod", "map", "lantern", "dumbbell", "cup", "journal", "bowl", "wand", "knit", "plant"})
+TIP_ANGLE = 80.0
 
 
 class Spec(NamedTuple):
@@ -50,7 +55,10 @@ def _breath(depth: float) -> tuple:
 
 
 #: The prop acts: name -> (spec, activity, base weight).
-PROP_ACTS: dict[str, tuple[Spec, bh.Activity, int]] = {
+#: The L178 acts' hour weight (see the note in PROP_ACTS).
+L178_WEIGHT = 0.15
+
+PROP_ACTS: dict[str, tuple[Spec, bh.Activity, float]] = {
     "read_book": (
         Spec("book", 0.5, 4, "focus", (0.12, 0.66)),
         _act("sit", (25.0, 55.0), ((0, 1, 1, 0), (0.1, 1, 0.98, 0.03), (0.9, 1, 0.98, 0.03), (1, 1, 1, 0)), (("curiosity", -0.25), ("rest", -0.1)), "curious"),
@@ -113,6 +121,47 @@ PROP_ACTS: dict[str, tuple[Spec, bh.Activity, int]] = {
         _act("sit", (30.0, 60.0), ((0, 1, 1, 0), (0.1, 1, 0.97, 0.05), (0.9, 1, 0.97, 0.05), (1, 1, 1, 0)), (("rest", -0.15), ("curiosity", -0.1)), "content"),
         2,
     ),
+    #: L178: the catalogue's idle acts with a prop (`act.cloud_pillow` and the rest; the hour weights are the catalogue's;
+    #: each at L178_WEIGHT: the Mind's freshness term lifts a rare act to most hours (facepalm 12 of 12 against the table's 4), so at 1
+    #: these eleven put 5.0 more distinct acts an hour on the desk than the table (1.5 at 0.25), and at 0.5 the seed-1
+    #: walk hour drew 540 wakes a minute against the 500 bar (475 at 0.25; tests/test_overlay_rest_1670.py). At 0.25, after the
+    #: L152 spell weighting merged, seed-2 walk drew 514 and three fidgets; at 0.15 every seed is 310 to 468 and at most one.
+    "cloud_pillow": (
+        Spec("cloud", 0.4, 2, "content", (0.0, 0.82), under=True),
+        _act("land", (15.0, 60.0), ((0, 1, 1, 0), (0.12, 1.04, 0.9, 0.03), (0.9, 1.04, 0.9, 0.03), (1, 1, 1, 0)), (("rest", -0.4),), "sleepy"),
+        L178_WEIGHT,
+    ),
+    "paper_plane": (
+        Spec("plane", 2.0, 4, "happy", (0.2, 0.42)),
+        _act("wave", (3.0, 6.0), ((0, 1, 1, 0), (0.3, 1, 1.02, -0.03), (0.55, 1, 1.03, 0.06), (1, 1, 1, 0)), (("play", -0.3), ("novelty", -0.1)), "happy"),
+        L178_WEIGHT,
+    ),
+    "conduct": (
+        Spec("baton", 3.0, 4, "content", (0.22, 0.4)),
+        _act("wave", (4.0, 7.0), ((0, 1, 1, 0), (0.25, 1, 1.01, 0.04), (0.5, 1, 1.01, -0.04), (0.75, 1, 1.01, 0.04), (1, 1, 1, 0)), (("play", -0.2),), "happy"),
+        L178_WEIGHT,
+    ),
+    "sketch_view": (
+        Spec("sketch", 1.0, 4, "focus", (0.12, 0.68)),
+        _act("sit", (15.0, 60.0), ((0, 1, 1, 0), (0.1, 1, 0.97, 0.05), (0.5, 1, 0.99, -0.02), (0.9, 1, 0.97, 0.05), (1, 1, 1, 0)), (("curiosity", -0.3),), "curious"),
+        L178_WEIGHT,
+    ),
+    "kneel_look": (
+        Spec("speck", 2.0, 4, "curious", (0.18, 0.96)),
+        _act("land", (3.0, 8.0), ((0, 1, 1, 0), (0.2, 1.02, 0.86, 0.08), (0.8, 1.02, 0.86, 0.08), (1, 1, 1, 0)), (("curiosity", -0.25),), "curious"),
+        L178_WEIGHT,
+    ),
+    "lean_on_edge": (
+        Spec("ledge", 0.2, 2, "content", (-0.3, 0.56), under=True),
+        _act("stand", (8.0, 30.0), ((0, 1, 1, 0), (0.15, 1, 0.99, -0.12), (0.9, 1, 0.99, -0.12), (1, 1, 1, 0)), (("rest", -0.15),), "bored"),
+        L178_WEIGHT,
+    ),
+    #: The app's `chair` (catalogue `act.chair`): a small chair pulled up and sat in, the tail round its leg.
+    "chair": (
+        Spec("chair", 0.25, 2, "content", (0.0, 0.66), under=True),
+        _act("sit", (20.0, 40.0), ((0, 1, 1, 0), (0.1, 1, 0.98, 0.02), (0.9, 1, 0.98, 0.02), (1, 1, 1, 0)), (("rest", -0.3),), "sleepy"),
+        L178_WEIGHT,
+    ),
 }
 #: Acts with no prop that the app has and the desk had not.
 #: What a presence spell (INBOX 1692) uses that the short acts do not: a sky, a blanket, a plant. Weight 0: the mind never
@@ -127,7 +176,8 @@ SPELL_ACTS: dict[str, tuple[Spec, bh.Activity]] = {
         _act("sit", (60.0, 120.0), ((0, 1, 1, 0), (0.1, 1, 0.96, 0.02), (0.9, 1, 0.96, 0.02), (1, 1, 1, 0)), (("rest", -0.5),), "sleepy"),
     ),
     "water_plant": (
-        Spec("plant", 1.0, 4, "content", (0.34, 0.74)),
+        #: L-ui-modernisation-42: under the figure, so its tail curl lies over the pot's lower edge and holds it (the app's pot in the tail curl).
+        Spec("plant", 1.0, 4, "content", (0.30, 0.70), under=True),
         _act("stand", (60.0, 120.0), ((0, 1, 1, 0), (0.1, 1.01, 0.99, 0.04), (0.9, 1.01, 0.99, 0.04), (1, 1, 1, 0)), (("play", -0.15),), "curious"),
     ),
 }
@@ -139,12 +189,30 @@ WIND_SPECS: dict[str, Spec] = {
     "spiral": Spec("spiral", 8.0, 4, "", (0.0, 0.5)),
     "eddy": Spec("eddy", 6.0, 4, "", (0.0, 0.92)),
 }
-PLAIN_ACTS: dict[str, tuple[bh.Activity, int, str]] = {
+#: What the notebook's reactions wear (L-ui-modernisation-11, the app's `nmp-glasses`, the `hide` hands and the speech bubble): reading
+#: glasses on a long note, both hands over the eyes for a private one, a bubble of dots for a remark (the feed carries no
+#: words, so the desk's is wordless). Reaction acts, not prop acts: `view` and `draw` look here, the mind never picks them.
+#: `at` is the eyes' height, about a third of the figure from its top, and a little left of its middle.
+REACT_PROPS: dict[str, Spec] = {
+    "read_glasses": Spec("glasses", 1.0, 2, "", (-0.035, 0.33)),
+    "cover_eyes": Spec("hands", 2.0, 2, "", (-0.035, 0.33)),
+    "remark_say": Spec("bubble", 2.5, 3, "", (0.3, 0.04)),
+}
+#: Acts the mind has already that gain a prop (L-ui-modernisation-42): the nap curled on a note card, drawn under the sleeper.
+ACT_PROPS: dict[str, Spec] = {
+    "card_nap": Spec("notecard", 0.3, 2, "", (0.0, 0.86), under=True),
+}
+PLAIN_ACTS: dict[str, tuple[bh.Activity, float, str]] = {
     "hum": (_act("stand", (4.0, 7.0), ((0, 1, 1, 0), (0.25, 1, 1.01, 0.04), (0.75, 1, 1.01, -0.04), (1, 1, 1, 0)), (("play", -0.15),), "happy"), 3, "content"),
     "tiptoe": (_act("look", (2.0, 3.2), ((0, 1, 1, 0), (0.3, 0.98, 1.06, 0.03), (0.7, 0.98, 1.06, 0.03), (1, 1, 1, 0)), (("curiosity", -0.15),), "curious"), 3, "curious"),
     "stargaze": (_act("look", (6.0, 10.0), ((0, 1, 1, 0), (0.2, 0.98, 1.04, -0.05), (0.85, 0.98, 1.04, -0.05), (1, 1, 1, 0)), (("curiosity", -0.2), ("rest", -0.1)), "sleepy"), 2, "content"),
     "daydream": (_act("sit", (10.0, 20.0), ((0, 1, 1, 0), (0.2, 1, 0.98, 0.02), (1, 1, 0.98, 0.02)), (("rest", -0.2),), "sleepy"), 2, "sleepy"),
     "puzzle": (_act("look", (5.0, 9.0), ((0, 1, 1, 0), (0.2, 0.98, 0.99, -0.04), (0.55, 0.98, 0.99, 0.04), (1, 1, 1, 0)), (("curiosity", -0.2),), "curious"), 2, "focus"),
+    #: L178: the catalogue's idle acts without a prop: a turn after the tail, a long stretch, a walk with the arms out, a float face up.
+    "tail_chase": (_act("stand", (2.0, 4.0), ((0, 1, 1, 0), (0.2, -1, 1, 0.08), (0.45, 1, 1, -0.08), (0.7, -1, 1, 0.08), (1, 1, 1, 0)), (("play", -0.3),), "happy"), L178_WEIGHT, "happy"),
+    "tail_stretch": (_act("stand", (2.0, 3.5), ((0, 1, 1, 0), (0.35, 0.97, 1.05, -0.05), (0.7, 0.97, 1.05, -0.05), (1, 1, 1, 0)), (("rest", -0.1),), "sleepy"), L178_WEIGHT, "content"),
+    "balance_walk": (_act("wave", (4.0, 8.0), ((0, 1, 1, 0), (0.2, 1, 1, 0.07), (0.4, 1, 1, -0.07), (0.6, 1, 1, 0.06), (0.8, 1, 1, -0.06), (1, 1, 1, 0)), (("play", -0.2),), "proud"), L178_WEIGHT, "focus"),
+    "stargaze_awake": (_act("look", (10.0, 40.0), ((0, 1, 1, 0), (0.15, 1.03, 0.95, -0.1), (0.9, 1.03, 0.95, -0.1), (1, 1, 1, 0)), (("curiosity", -0.2), ("rest", -0.1)), "curious"), L178_WEIGHT, "content"),
 }
 #: What the menu says it is doing during a prop, spell or plain act (INBOX 1718 b: a figure holding a gridded panel
 #: gave no hint it was reading a map). Acts not listed read as their own name, spaces for underscores.
@@ -153,7 +221,11 @@ DOING = {
     "read_map": "reading a map", "hold_lantern": "holding a lantern", "lift_weights": "lifting weights", "sip_tea": "sipping tea",
     "write_journal": "writing in a journal", "watch_stars": "watching the stars", "blanket_nap": "napping under a blanket",
     "water_plant": "watering a plant", "stargaze": "stargazing", "daydream": "daydreaming", "puzzle": "working on a puzzle",
-    "eat_dinner": "eating dinner", "blow_bubbles": "blowing bubbles", "knit_starlight": "knitting a strand of starlight",
+    "eat_dinner": "eating dinner", "card_nap": "napping on a note card", "blow_bubbles": "blowing bubbles", "knit_starlight": "knitting a strand of starlight",
+    "cloud_pillow": "resting its chin on a cloud", "paper_plane": "throwing a paper plane", "conduct": "conducting a tune",
+    "sketch_view": "sketching the view", "kneel_look": "kneeling to look at something small", "lean_on_edge": "leaning on the edge",
+    "tail_chase": "chasing its tail", "tail_stretch": "stretching its tail", "balance_walk": "balancing along the top",
+    "stargaze_awake": "floating on its back", "chair": "sitting in a chair",
 }
 #: Act name -> the face it wears for its length (the props' and the plain ones'), added to `faces.ACT_FACES`.
 _REGISTERED: set[str] = set()
@@ -175,7 +247,7 @@ def register() -> None:
     bh.FACTORED.update(n for n in (*PROP_ACTS, *SPELL_ACTS, *PLAIN_ACTS) if n in catalogue.by_desk_name())
 
 
-def _add(name: str, act: bh.Activity, weight: int, face: str) -> None:
+def _add(name: str, act: bh.Activity, weight: float, face: str) -> None:
     bh.ACTIVITIES[name] = act
     bh.BASE_WEIGHT[name] = weight
     bh.AMPLITUDE[name] = bh._amplitude(act.keys)
@@ -185,7 +257,7 @@ def _add(name: str, act: bh.Activity, weight: int, face: str) -> None:
 def spec_of(act: str | None) -> Spec | None:
     if act in PROP_ACTS:
         return PROP_ACTS[act][0]
-    return SPELL_ACTS[act][0] if act in SPELL_ACTS else None
+    return SPELL_ACTS[act][0] if act in SPELL_ACTS else ACT_PROPS.get(act or "")
 
 
 def _fetch(length: float) -> float:
@@ -194,7 +266,7 @@ def _fetch(length: float) -> float:
 
 def view(act: str | None, u: float, now_in: float, length: float = 0.0) -> tuple[str, int, int] | None:
     """The prop to draw for `act` at `u` (0 to 1 through it) and `now_in` seconds into it: `(name, phase, size)`."""
-    spec = spec_of(act)
+    spec = spec_of(act) or REACT_PROPS.get(act or "")
     if spec is None or not 0.0 <= u < 1.0:
         return None
     edge = min(u, 1.0 - u) / _fetch(length)
@@ -227,36 +299,84 @@ WARM = (240, 196, 120)
 INK = (*sp.LID_INK,)
 
 
-def draw(frame: sp.Frame, prop: tuple[str, int, int], flip: bool) -> sp.Frame:
-    """`frame` with the prop drawn on it (under the figure for a bean bag or a mat, over it otherwise)."""
+def _spec_of(name: str) -> Any:
+    """The spec that draws prop `name`: an act's, a spell's, the wind's, or a reaction's (None for none)."""
+    return (
+        next((sp_ for sp_, _a, _w in PROP_ACTS.values() if sp_.prop == name), None)
+        or next((sp_ for sp_, _a in SPELL_ACTS.values() if sp_.prop == name), None)
+        or WIND_SPECS.get(name)
+        or next((r for r in (*REACT_PROPS.values(), *ACT_PROPS.values()) if r.prop == name), None)
+    )
+
+
+#: Prop layers kept (L-general-72): the supersampled draw and its resize took 21 ms at dpi 192, redone on most act
+#: ticks because a picture is also its figure frame and face; the layer depends only on the prop and the box.
+LAYER_KEEP = 32
+_LAYERS: dict[tuple, Any] = {}
+
+
+def clear_layers() -> None:
+    _LAYERS.clear()
+
+
+def layer_count() -> int:
+    return len(_LAYERS)
+
+
+def _layer(spec: Any, prop: tuple[str, int, int], flip: bool, shape: tuple, m: int) -> Any:
+    """The prop alone at the picture's size plus its room, drawn at `S` times and brought down once per key."""
     from PIL import Image, ImageDraw
 
-    name, phase, size = prop
-    spec = next((sp_ for sp_, _a, _w in PROP_ACTS.values() if sp_.prop == name), None) or next((sp_ for sp_, _a in SPELL_ACTS.values() if sp_.prop == name), None) or WIND_SPECS.get(name)
+    key = (prop, flip, shape)
+    kept = _LAYERS.pop(key, None)
+    if kept is None:
+        name, phase, size = prop
+        width, height, (lx, t, r, b) = shape
+        h = max(1.0, float(b - t))
+        d = -1 if flip else 1
+        cw, ch = width + 2 * m, height + 2 * m
+        big = Image.new("RGBA", (cw * S, ch * S), (0, 0, 0, 0))
+        g = ImageDraw.Draw(big)
+        u = h / 100.0 * S * SIZES[size]
+        ax = ((lx + r) / 2.0 + m + d * spec.at[0] * h) * S
+        ay = (t + m + spec.at[1] * h) * S
+        {
+            "book": _book, "beanbag": _beanbag, "rod": _rod, "mat": _mat, "map": _map, "lantern": _lantern,
+            "dumbbell": _dumbbell, "cup": _cup, "journal": _journal, "stars": _stars, "blanket": _blanket, "plant": _plant,
+            "bowl": _bowl, "wand": _wand, "knit": _knit, "cloud": _cloud, "plane": _plane, "baton": _baton, "sketch": _sketch, "speck": _speck, "ledge": _ledge, "chair": _chair, "gust": _gust, "spiral": _spiral, "eddy": _eddy,
+            "glasses": _glasses, "hands": _hands, "bubble": _bubble, "notecard": _notecard,
+        }[name](g, ax, ay, u, d, phase)
+        if size >= TIPPED and name in TIP_PROPS:
+            # over on its side, set down on the floor line: turned about its own anchor, then dropped to the feet
+            big = big.rotate(-TIP_ANGLE * d, resample=Image.Resampling.BICUBIC, center=(ax, ay))
+            lying = big.getchannel("A").getbbox()
+            if lying is not None:
+                big = big.transform(big.size, Image.Transform.AFFINE, (1, 0, 0, 0, 1, -((b + m) * S - lying[3])), resample=Image.Resampling.BICUBIC)
+        kept = big.resize((cw, ch), Image.Resampling.LANCZOS)
+    _LAYERS[key] = kept
+    while len(_LAYERS) > LAYER_KEEP:
+        del _LAYERS[next(iter(_LAYERS))]
+    return kept
+
+
+def draw(frame: sp.Frame, prop: tuple[str, int, int], flip: bool) -> sp.Frame:
+    """`frame` with the prop drawn on it (under the figure for a bean bag or a mat, over it otherwise)."""
+    from PIL import Image
+
+    name = prop[0]
+    spec = _spec_of(name)
     if spec is None or frame.box[2] <= frame.box[0]:
         return frame
     lx, t, r, b = frame.box
     h = max(1.0, float(b - t))
-    d = -1 if flip else 1
-    k = SIZES[size]
     m = int(h * ROOM)  # the canvas grows so a line, a plant or a sky is never cut at the picture's edge (the window keeps its place)
     cw, ch = frame.width + 2 * m, frame.height + 2 * m
-    layer = Image.new("RGBA", (cw * S, ch * S), (0, 0, 0, 0))
-    g = ImageDraw.Draw(layer)
-    u = h / 100.0 * S * k
-    ax = ((lx + r) / 2.0 + m + d * spec.at[0] * h) * S
-    ay = (t + m + spec.at[1] * h) * S
-    {
-        "book": _book, "beanbag": _beanbag, "rod": _rod, "mat": _mat, "map": _map, "lantern": _lantern,
-        "dumbbell": _dumbbell, "cup": _cup, "journal": _journal, "stars": _stars, "blanket": _blanket, "plant": _plant,
-        "bowl": _bowl, "wand": _wand, "knit": _knit, "gust": _gust, "spiral": _spiral, "eddy": _eddy,
-    }[name](g, ax, ay, u, d, phase)
+    layer = _layer(spec, prop, flip, (frame.width, frame.height, frame.box), m)
     whole = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
     whole.paste(Image.frombytes("RGBA", (frame.width, frame.height), frame.bgra, "raw", "BGRa"), (m, m))
-    layer = layer.resize((cw, ch), Image.Resampling.LANCZOS)
     if spec.under:
-        layer.alpha_composite(whole)
-        done = layer
+        done = layer.copy()
+        done.alpha_composite(whole)
     else:
         done = whole
         done.alpha_composite(layer)
@@ -277,11 +397,61 @@ def _book(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
         g.polygon([(x, y - 3 * u), (x + w * 0.8, y - lift * u), (x + w * 0.8, y + h - lift * u), (x, y + h - 3 * u)], fill=(*CREAM, 235), outline=(*INDIGO, 255))
 
 
+def _glasses(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
+    """Round lenses about the eyes with a bridge between them and a glint that shifts as the page does."""
+    gap, r = 4.6 * u, 4.3 * u
+    for sx in (-1, 1):
+        g.ellipse((x + sx * gap - r, y - r, x + sx * gap + r, y + r), fill=(*TEAL, 60), outline=(*INDIGO, 255), width=max(1, int(u * 0.9)))
+        gx = x + sx * gap - r * (0.45 - 0.2 * (phase % 2))
+        g.ellipse((gx - 0.7 * u, y - 0.6 * r - 0.7 * u, gx + 0.7 * u, y - 0.6 * r + 0.7 * u), fill=(*CREAM, 255))
+    g.line((x - gap + r, y - 0.3 * u, x + gap - r, y - 0.3 * u), fill=(*INDIGO, 255), width=max(1, int(u * 0.9)))
+
+
+def _hands(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
+    """Both hands flat over the eyes, the fingers showing; the second phase lets one pair of fingers part (a peek)."""
+    gap, w, h = 4.6 * u, 4.6 * u, 4.0 * u
+    for sx in (-1, 1):
+        cx = x + sx * gap
+        g.ellipse((cx - w, y - h, cx + w, y + h), fill=(*LILAC, 255), outline=(*INDIGO, 255), width=max(1, int(u * 0.8)))
+        for k in (-1, 0, 1):
+            g.line((cx + k * 1.8 * u, y - h * 0.9, cx + k * 1.8 * u, y - h * 0.1), fill=(*INDIGO, 200), width=max(1, int(u * 0.5)))
+    if phase % 2:
+        g.line((x + gap - 1.8 * u, y - h * 0.9, x + gap - 1.8 * u, y + h * 0.4), fill=(*CREAM, 255), width=max(1, int(u * 0.9)))
+
+
+def _bubble(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
+    """A speech bubble by the head with three dots that fill in one after another (no words: the feed carries none)."""
+    w, h = 12 * u, 7 * u
+    g.rounded_rectangle((x - w, y - h, x + w, y + h), radius=4 * u, fill=(*CREAM, 255), outline=(*INDIGO, 255), width=max(1, int(u * 0.9)))
+    g.polygon([(x - d * 6 * u, y + h - 0.5 * u), (x - d * 10 * u, y + h + 5 * u), (x - d * 2 * u, y + h - 0.5 * u)], fill=(*CREAM, 255), outline=(*INDIGO, 255))
+    g.line((x - d * 5.4 * u, y + h - 0.2 * u, x - d * 2.6 * u, y + h - 0.2 * u), fill=(*CREAM, 255), width=max(1, int(u * 1.2)))
+    for i in range(3):
+        cx = x + (i - 1) * 6 * u
+        on = i <= phase % 3
+        g.ellipse((cx - 1.5 * u, y - 1.5 * u, cx + 1.5 * u, y + 1.5 * u), fill=(*(INDIGO if on else LILAC), 255))
+
+
 def _beanbag(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
     sag = 0.8 * (phase % 2)
     g.ellipse((x - 40 * u, y - 20 * u + sag * u, x + 40 * u, y + 12 * u), fill=(*TEAL, 255), outline=(*INDIGO, 255), width=max(1, int(u * 0.8)))
     g.arc((x - 30 * u, y - 15 * u, x + 30 * u, y + 6 * u), 200, 340, fill=(*CREAM, 200), width=max(1, int(u * 0.8)))
     g.line((x, y - 20 * u, x, y - 6 * u), fill=(*INDIGO, 160), width=max(1, int(u * 0.7)))
+
+
+WOOD = (176, 128, 92)
+
+
+def _notecard(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
+    """A note card lying flat under the sleeper, a ruled line or two on it and a folded corner; its near edge lifts a hair on the second beat."""
+    w = max(1, int(u * 0.8))
+    lift = 0.8 * (phase % 2)
+    pts = [(x - 38 * u, y), (x + 34 * u, y - 3 * u), (x + 40 * u, y + 11 * u - lift * u), (x - 32 * u, y + 14 * u - lift * u)]
+    g.polygon([(px, py + 2.2 * u) for px, py in pts], fill=(*INDIGO, 90))
+    g.polygon(pts, fill=(*CREAM, 255), outline=(*INDIGO, 255))
+    for k, frac in enumerate((0.38, 0.66)):
+        ax, ay = x - 32 * u + 6 * u * frac, y + (3 + 8 * frac) * u
+        g.line((ax - 4 * u, ay - 1.2 * u, ax + (48 - 14 * k) * u, ay - 3.2 * u - lift * 0.3 * u), fill=(*TEAL, 230), width=w)
+    g.polygon([(x + 34 * u, y - 3 * u), (x + 28 * u, y - 2.6 * u), (x + 33 * u, y + 3 * u)], fill=(*LILAC, 255), outline=(*INDIGO, 255))
 
 
 def _rod(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
@@ -470,3 +640,87 @@ def _eddy(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
     for i in range(3):
         th = phase * 0.9 + i * 2.1
         g.ellipse((x + d * math.cos(th) * r * 0.9 - u, y + math.sin(th) * r * 0.25 - 2 * u - u, x + d * math.cos(th) * r * 0.9 + u, y + math.sin(th) * r * 0.25 - 2 * u + u), fill=(*CREAM, a))
+
+
+def _cloud(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
+    """A cloud pulled out of the nebula, under the chin: four puffs that breathe a little, a beat a step."""
+    lw = max(1, int(u * 0.8))
+    puff = (0.0, 1.0)[phase % 2] * u
+    for cx, cy, r in ((-14, 2, 7), (-4, -2, 9), (8, -1, 8), (17, 3, 6)):
+        rr = r * u + puff
+        g.ellipse((x + d * cx * u - rr, y + cy * u - rr, x + d * cx * u + rr, y + cy * u + rr), fill=(*CREAM, 235), outline=(*LILAC, 255), width=lw)
+    g.line((x - 18 * u, y + 7 * u, x + 20 * u, y + 7 * u), fill=(*LILAC, 255), width=lw)
+
+
+def _plane(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
+    """A folded paper plane: in the hand, let go, gliding off and away, a dotted trail behind it."""
+    lw = max(1, int(u * 0.8))
+    far = (0.0, 10.0, 22.0, 34.0)[phase % 4]
+    px, py = x + d * far * u, y - (far * 0.35 - (phase == 3) * 2) * u
+    nose, tail_top, tail_low, keel = (px + d * 9 * u, py), (px - d * 6 * u, py - 5 * u), (px - d * 6 * u, py + 2 * u), (px - d * 2 * u, py + 3 * u)
+    g.polygon((nose, tail_top, keel), fill=(*CREAM, 255), outline=(*INDIGO, 255))
+    g.polygon((nose, keel, tail_low), fill=(*LILAC, 255), outline=(*INDIGO, 255))
+    for i in range(int(far // 10)):
+        tx = x + d * (i * 10 + 2) * u
+        g.ellipse((tx - 0.8 * u, py + 1 * u + i * u - 0.8 * u, tx + 0.8 * u, py + 1 * u + i * u + 0.8 * u), fill=(*TEAL, 200))
+    g.line((nose, keel), fill=(*INDIGO, 255), width=lw)
+
+
+def _baton(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
+    """A conductor's baton beating a four, a note rising off its tip on the down beat."""
+    ang = math.radians((-60, -20, -45, 10)[phase % 4])
+    tx, ty = x + d * math.cos(ang) * 16 * u, y + math.sin(ang) * 16 * u
+    g.line((x, y, tx, ty), fill=(*CREAM, 255), width=max(2, int(u * 0.9)))
+    g.ellipse((x - 1.6 * u, y - 1.6 * u, x + 1.6 * u, y + 1.6 * u), fill=(*INDIGO, 255))
+    nx, ny = tx + d * 4 * u, ty - (4 + phase * 2) * u
+    g.ellipse((nx - 2 * u, ny - 1.4 * u, nx + 2 * u, ny + 1.4 * u), fill=(*WARM, 255))
+    g.line((nx + 1.8 * u, ny, nx + 1.8 * u, ny - 7 * u), fill=(*WARM, 255), width=max(1, int(u * 0.8)))
+
+
+def _sketch(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
+    """A sketchbook on the lap and a pencil; the drawing grows a stroke a step (a hill, a sun, a tree)."""
+    lw = max(1, int(u * 0.8))
+    g.rectangle((x - 13 * u, y - 7 * u, x + 13 * u, y + 9 * u), fill=(*CREAM, 255), outline=(*INDIGO, 255), width=lw)
+    g.line((x, y - 7 * u, x, y + 9 * u), fill=(*LILAC, 255), width=lw)
+    strokes = (
+        (x + 1.5 * u, y + 6 * u, x + 6 * u, y + 1 * u, x + 11 * u, y + 6 * u),
+        (x + 9 * u, y - 4 * u, x + 10 * u, y - 3 * u, x + 9 * u, y - 2 * u),
+        (x - 11 * u, y + 7 * u, x - 6 * u, y + 2 * u, x - 2 * u, y + 7 * u),
+    )
+    for st in strokes[: phase % 4]:
+        g.line(st, fill=(*INDIGO, 255), width=lw)
+    tip = (x + d * (2 + 3 * (phase % 4)) * u, y + 3 * u)
+    g.line((tip[0], tip[1], tip[0] + d * 6 * u, tip[1] - 11 * u), fill=(*WARM, 255), width=max(2, int(u * 1.1)))
+
+
+def _speck(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
+    """Something small on the floor: a tiny glowing sprout that turns its leaf, and a glint over it."""
+    lw = max(1, int(u * 0.8))
+    g.line((x, y, x, y - 5 * u), fill=(*TEAL, 255), width=max(1, int(u * 0.9)))
+    lean = (-1, 0, 1, 0)[phase % 4] * 2 * u
+    g.ellipse((x + lean - 3 * u, y - 8 * u, x + lean + 1 * u, y - 4 * u), fill=(*TEAL, 255), outline=(*INDIGO, 255), width=lw)
+    g.ellipse((x - 4 * u, y - 1 * u, x + 4 * u, y + 1.4 * u), fill=(*LILAC, 200))
+    r = (1.2, 2.2, 1.2, 0.6)[phase % 4] * u
+    gx, gy = x + 4 * u, y - 11 * u
+    g.line((gx - r, gy, gx + r, gy), fill=(*WARM, 255), width=lw)
+    g.line((gx, gy - r, gx, gy + r), fill=(*WARM, 255), width=lw)
+
+
+def _ledge(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
+    """The window edge it leans on: a sill at elbow height and the frame going down from it, a mote on the sill now and then."""
+    lw = max(1, int(u * 0.8))
+    g.rectangle((x - 9 * u, y - 2 * u, x + 9 * u, y + 2 * u), fill=(*LILAC, 255), outline=(*INDIGO, 255), width=lw)
+    g.rectangle((x + d * 5 * u - 2 * u, y + 2 * u, x + d * 5 * u + 2 * u, y + 40 * u), fill=(*LILAC, 200), outline=(*INDIGO, 255), width=lw)
+    if phase % 2:
+        g.ellipse((x - d * 5 * u - u, y - 4.5 * u, x - d * 5 * u + u, y - 2.5 * u), fill=(*WARM, 255))
+
+
+def _chair(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
+    """A small chair under the seat: a back behind the figure, four legs, a cushion that sinks a little when it settles."""
+    lw = max(1, int(u * 0.9))
+    sink = (phase % 2) * 0.8 * u
+    bx = x - d * 14 * u
+    g.rectangle((bx - 2 * u, y - 26 * u, bx + 2 * u, y + 2 * u), fill=(*LILAC, 255), outline=(*INDIGO, 255), width=lw)
+    for lx in (x - 13 * u, x - 5 * u, x + 5 * u, x + 13 * u):
+        g.line((lx, y + 3 * u, lx + (lx - x) * 0.08, y + 22 * u), fill=(*INDIGO, 255), width=max(2, int(u * 1.2)))
+    g.rounded_rectangle((x - 16 * u, y - 1 * u + sink, x + 16 * u, y + 4 * u), radius=2 * u, fill=(*WARM, 255), outline=(*INDIGO, 255), width=lw)

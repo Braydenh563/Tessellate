@@ -324,7 +324,7 @@
         if (asked) return meetingRemind(entryId, item, button, redraw, asked);
         return;
       }
-      toast(error.message || "Couldn't make that reminder.", true);
+      toast(error.message || voiceLine("failed", "make that reminder"), true);
     }
   }
 
@@ -337,7 +337,7 @@
     try {
       data = await apiJson(`/entries/${entryId}/meeting`);
     } catch (error) {
-      toast(error.message || "Couldn't open that meeting.", true);
+      toast(error.message || voiceLine("failed", "open that meeting"), true);
       return;
     }
     const entry = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === entryId);
@@ -503,7 +503,7 @@
         redraw();
       } catch (error) {
         add.disabled = false;
-        toast(error.message || "Couldn't add that.", true);
+        toast(error.message || voiceLine("failed", "add that"), true);
       }
     }, false);
     add.classList.add("accent");
@@ -581,7 +581,7 @@
   //: through openMeetingRecorder, a stand-in in LAZY_ENTRY_POINTS.meetings.
   // --- meeting notes (§17) -------------------------------------------------------------
   //
-  // The backlog's own "highest-value single addition still unbuilt": the quick
+  // What the backlog called its "highest-value single addition", built here: the quick
   // microphone button above is sized for a spoken note (server caps it at 25MB,
   // `routes_voice.py`'s own comment says "a spoken note, not a podcast"), a
   // meeting or a lecture needs a separate flow with its own recording cap, a
@@ -1363,7 +1363,7 @@
     try {
       await meetingTakeFinish();
     } catch (error) {
-      toast(`Couldn't finish the discarded recording (${error.message || "the request failed"}). It is still in Library, Recordings.`, true);
+      toast(voiceLine("failed", `finish the discarded recording (${error.message || "the request failed"}). It is still in Library, Recordings`), true);
       return;
     }
     await meetingTakeBin(id);
@@ -1377,7 +1377,7 @@
     try {
       await apiJson(`/recordings/${id}`, { method: "DELETE" });
     } catch (error) {
-      toastAction(`Couldn't discard the recording (${error.message || "the request failed"}). It is still in Library, Recordings.`, "Try again", () => meetingTakeBin(id), { sticky: true });
+      toastAction(voiceLine("failed", "discard the recording", `${error.message || "the request failed"}. It is still in Library, Recordings.`), "Try again", () => meetingTakeBin(id), { sticky: true });
       return;
     }
     pushBinPairUndo("Discarded a recording", `/recordings/${id}`, `/recordings/${id}/restore`, false, () => (typeof loadLibrary === "function" ? loadLibrary() : null));
@@ -1553,6 +1553,56 @@
     if (!rows.length) list.appendChild(recordingsEmpty(q ? "match" : "none"));
   }
 
+  //: **Import audio** (L2): a file already on this computer becomes a recording the
+  //: same way a take does (create, one slice, finish), so it plays, transcribes and
+  //: trims like any other. The browser decodes it for its length; a type the
+  //: server will not keep says so in a toast.
+  async function importAudioFiles(files) {
+    let made = 0;
+    const ids = [];
+    for (const file of files) {
+      try {
+        let duration = 0;
+        try {
+          const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100);
+          duration = Math.round((await ctx.decodeAudioData(await file.arrayBuffer())).duration * 1000);
+        } catch {
+          duration = 0;
+        }
+        const row = await apiJson("/recordings", {
+          method: "POST",
+          body: JSON.stringify({ title: file.name.replace(/\.[^.]+$/, "").slice(0, 200), mime: file.type }),
+        });
+        const form = new FormData();
+        form.append("file", file, file.name);
+        form.append("duration_ms", String(duration));
+        await api.upload(`/recordings/${row.id}/chunk`, form);
+        await apiJson(`/recordings/${row.id}/finish`, { method: "POST", body: JSON.stringify({ duration_ms: duration }) });
+        made++;
+        ids.push(row.id);
+      } catch (error) {
+        toast(error.message || voiceLine("failed", `keep ${file.name}`), true);
+      }
+    }
+    if (made) {
+      toast(`Imported ${nounCount(made, "recording")}.`);
+      //: One Undo bins the whole import, one Redo brings it back.
+      const each = (path, method) => () => Promise.all(ids.map((id) => apiJson(`/recordings/${id}${path}`, { method }))).then(renderRecordings);
+      pushUndo(`Imported ${nounCount(made, "recording")}`, each("", "DELETE"), each("/restore", "POST"));
+    }
+    renderRecordings();
+  }
+  onDomReady(() => {
+    const input = $("recordings-import-file");
+    const door = $("recordings-import");
+    door?.addEventListener("click", () => input?.click());
+    input?.addEventListener("change", () => {
+      const picked = [...input.files];
+      input.value = "";
+      if (picked.length) importAudioFiles(picked);
+    });
+  });
+
   //: **The empty state recipe** (DESIGN.md: icon, title, one sentence, one
   //: action), not a grey line: the owner, 2026-10-11, of the bare sentence that
   //: was here, "can you add like an icon or smth to this page so it doesnt look
@@ -1560,7 +1610,7 @@
   //: "failed" (the list did not load, the recipe's warn mood).
   function recordingsEmpty(kind) {
     const copy = {
-      none: ["ph-microphone", "Nothing recorded yet", "Record keeps a voice note here; a meeting's recording lands here too."],
+      none: ["ph-microphone", "Nothing recorded yet", "Record a voice note, or import audio you already have."],
       match: ["ph-magnifying-glass", "No recordings match", "No recording has that in its name or its transcript."],
     }[kind];
     const li = document.createElement("li");
@@ -1577,17 +1627,31 @@
     const line = document.createElement("p");
     line.textContent = copy[2];
     li.append(icon, title, line);
-    //: The one action: what the header's Record does.
+    //: Two actions (L2): Open recorder, as the header's button says, labelled by outcome; Import audio keeps a file already on this computer.
     if (kind === "none") {
+      const actions = document.createElement("div");
+      actions.className = "row empty-actions";
       const record = document.createElement("button");
       record.type = "button";
-      record.className = "ghost small";
+      record.className = "small";
       const mic = document.createElement("i");
       mic.className = "ph ph-microphone ph-lead";
       mic.setAttribute("aria-hidden", "true");
       record.append(mic, " Open recorder");
       record.addEventListener("click", () => openVoiceNote());
-      li.appendChild(record);
+      const pick = document.createElement("button");
+      pick.type = "button";
+      pick.className = "ghost small";
+      const up = document.createElement("i");
+      up.className = "ph ph-upload-simple ph-lead";
+      up.setAttribute("aria-hidden", "true");
+      pick.append(up, " Import audio");
+      pick.addEventListener("click", () => $("recordings-import-file")?.click());
+      actions.append(record, pick);
+      const more = document.createElement("p");
+      more.className = "muted text-sm";
+      more.textContent = "A meeting's recording and its transcript land here too.";
+      li.append(actions, more);
     }
     return li;
   }
@@ -1921,7 +1985,7 @@
     try {
       await saveRecordingMarks(li, after);
     } catch (error) {
-      return toast(error.message || "Couldn't add that mark.", true);
+      return toast(error.message || voiceLine("failed", "add that mark"), true);
     }
     pushUndo("Added a mark", () => saveRecordingMarks(li, before), () => saveRecordingMarks(li, after));
   }
@@ -1943,7 +2007,7 @@
     try {
       await saveRecordingMarks(li, after);
     } catch (error) {
-      return toast(error.message || "Couldn't remove that mark.", true);
+      return toast(error.message || voiceLine("failed", "remove that mark"), true);
     }
     pushUndo("Removed a mark", () => saveRecordingMarks(li, before), () => saveRecordingMarks(li, after));
     toastAction(`Removed the mark at ${meetingClockText(mark.at)}.`, "Undo", () => saveRecordingMarks(li, before));
@@ -2116,7 +2180,7 @@
           watchRecordingTranscription(rec, {});
           recordingCardsRun(rec.id, started.transcription);
         } catch (error) {
-          toast(error.message || "Couldn't label the speakers.", true);
+          toast(error.message || voiceLine("failed", "label the speakers"), true);
         }
       }));
       //: Row 11: offered only with a model on; with none, no label is shown.
@@ -2154,7 +2218,7 @@
       await put(from, to.trim());
       pushUndo("Renamed a speaker", () => put(to.trim() || from, from), () => put(from, to.trim()));
     } catch (error) {
-      toast(error.message || "Couldn't rename that speaker.", true);
+      toast(error.message || voiceLine("failed", "rename that speaker"), true);
     }
   }
 
@@ -2164,7 +2228,7 @@
       await renderRecordings();
       toast(body.speakers ? "Named the speakers; open Transcript to see them." : "The local AI could not tell the speakers apart.", "info");
     } catch (error) {
-      toast(error.message || "Couldn't name the speakers.", true);
+      toast(error.message || voiceLine("failed", "name the speakers"), true);
     }
   }
 
@@ -2183,7 +2247,7 @@
     try {
       await redo();
     } catch (error) {
-      toast(error.message || "Couldn't delete that recording.", true);
+      toast(error.message || voiceLine("failed", "delete that recording"), true);
       return;
     }
     pushUndo("Deleted a recording", undo, redo);
@@ -2208,7 +2272,7 @@
       });
       toast("Transcribing in the background; you will be told when it is done.", "info");
     } catch (error) {
-      toast(error.message || "Couldn't transcribe that recording.", true);
+      toast(error.message || voiceLine("failed", "transcribe that recording"), true);
     }
   }
 
@@ -2236,7 +2300,7 @@
       const body = await apiJson(`/recordings/${id}/transcribe/stop`, { method: "POST" });
       if (!body.stopped) toast(body.detail, "info");
     } catch (error) {
-      toast(error.message || "Couldn't stop that.", true);
+      toast(error.message || voiceLine("failed", "stop that"), true);
     }
   }
 
@@ -2273,7 +2337,7 @@
       } else if (run.state === "done") toast(`“${name}” sounds like one voice, so nothing was labelled.`, "info");
       else {
         recordNotification({ kind: "error", title: `Couldn't label the speakers in “${name}”`, detail: run.error, key: `voices:${rec.id}:${Date.now()}`, action: { open: "recording", id: rec.id } });
-        toastAction(`Couldn't label the speakers in “${name}”: ${run.error}`, "Open", () => openRecordings(rec.id));
+        toastAction(voiceLine("failed", `label the speakers in “${name}”`, run.error), "Open", () => openRecordings(rec.id));
       }
     } else if (run.state === "done") {
       await hooks.done?.(run);
@@ -2284,7 +2348,7 @@
     } else if (run.state === "failed") {
       hooks.ended?.(run);
       recordNotification({ kind: "error", title: `Couldn't transcribe “${name}”`, detail: run.error, key: `transcription:${rec.id}:${Date.now()}`, action: { open: "recording", id: rec.id } });
-      if (!here) toastAction(`Couldn't transcribe “${name}”: ${run.error}`, "Open", () => openRecordings(rec.id));
+      if (!here) toastAction(voiceLine("failed", `transcribe “${name}”`, run.error), "Open", () => openRecordings(rec.id));
     } else {
       hooks.ended?.(run);
       if (!here) toast(`Stopped transcribing “${name}”.`, "info");
@@ -2580,7 +2644,8 @@
   function micControlsInto(host) {
     host.replaceChildren();
     host.classList.add("mic-controls");
-    const id = `mic-device-${host.id || Math.random().toString(36).slice(2, 7)}`;
+    const tag = host.id || Math.random().toString(36).slice(2, 7);
+    const id = `mic-device-${tag}`;
     const select = document.createElement("select");
     select.id = id;
     select.className = "mic-device";
@@ -2603,6 +2668,8 @@
       const box = document.createElement("input");
       box.type = "checkbox";
       box.dataset.micPref = key;
+      //: An id of its own, per host: found again as itself, not as the n-th checkbox (L-general-74).
+      box.id = `mic-${tag}-${key}`;
       box.checked = prefs.bool(key, fallback);
       box.addEventListener("change", () => {
         prefs.set(key, box.checked ? "1" : "0");

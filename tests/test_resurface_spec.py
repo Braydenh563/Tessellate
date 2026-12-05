@@ -8,6 +8,16 @@ vector and drops anything marked "never again" (a correction, I7).
 
 from __future__ import annotations
 
+import pytest
+
+from tests._clock import SUITE_LOCAL, SUITE_NOW, cpu_seconds, pin_clock
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
+
 #: Kept as a header rather than a marker: every one of these passes now
 #: (`ai/resurface.py`, `api/routes_resurface.py`), and the file stays the
 #: contract they have to keep passing against.
@@ -15,14 +25,13 @@ BUILT = "WORLD_CLASS 15 I4: resurfacing, built 2026-09-12"
 
 
 def test_an_old_unlinked_unopened_note_outranks_a_linked_recent_one(session):
-    from datetime import datetime, timedelta
+    from datetime import timedelta
 
     from tessellate.ai import resurface
-    from tessellate.entry import manager
-    from tessellate.entry import manager_links
+    from tessellate.entry import manager, manager_links
 
     old = manager.create_entry(session, "interview prep notes from the spring", tags=[])
-    old.created_at = datetime.now() - timedelta(days=120)
+    old.created_at = SUITE_LOCAL - timedelta(days=120)
     fresh = manager.create_entry(session, "notes from today's standup", tags=[])
     other = manager.create_entry(session, "a note linked to today's", tags=[])
     # `create_link` is what this is called; the spec guessed a name.
@@ -84,8 +93,6 @@ def test_a_small_notebook_returns_nothing_rather_than_the_same_three_forever(ai_
 
 
 def test_the_endpoint_is_fast_because_scores_are_precomputed(ai_client):
-    import time
-
     for i in range(500):
         ai_client.post("/entries", json={"content": f"idea {i} about topic {i % 20}"})
     ai_client.post("/resurface/compute")
@@ -104,9 +111,9 @@ def test_the_endpoint_is_fast_because_scores_are_precomputed(ai_client):
     #: endpoint's cost, not the machine's worst moment (as `test_engine_budgets` does).
     elapsed = 1.0
     for _ in range(3):
-        start = time.perf_counter()
+        start = cpu_seconds()
         reply = ai_client.get("/resurface")
-        elapsed = min(elapsed, time.perf_counter() - start)
+        elapsed = min(elapsed, cpu_seconds() - start)
         assert reply.status_code == 200 and len(reply.json()["items"]) == 3
     assert elapsed < 0.05
 
@@ -352,11 +359,12 @@ def test_scoring_survives_a_row_written_by_a_concurrent_request(session, monkeyp
     two requests both found the table stale: each read "no row yet", then both
     inserted. A second session writes the row after this one has read the
     existing rows and before it flushes."""
+    from sqlalchemy import select
+
     from tessellate.ai import resurface
     from tessellate.core import deps
     from tessellate.core.database import NoteScore
     from tessellate.entry import manager
-    from sqlalchemy import select
 
     entry = manager.create_entry(session, "a note two requests both score", tags=[])
     session.commit()

@@ -33,6 +33,7 @@ from tessellate.ai.provider import (
     _ThinkTagSplitter,
     _ToolTextGate,
     _ns_to_ms,
+    drop_tool_call_blocks,
     extract_text_tool_calls,
     is_transient_server_error,
     known_context,
@@ -179,6 +180,15 @@ def _is_down(base_url: str) -> bool:
     return True
 
 
+def hold_off(key: str, seconds: float) -> None:
+    """A caller's own back-off after finding the model down (`held_off`), kept in this map so one reset clears all."""
+    _down_until[f"hold:{key}"] = _clock() + seconds
+
+
+def held_off(key: str) -> bool:
+    return _is_down(f"hold:{key}")
+
+
 #: How long a server that accepted the connection and then never answered
 #: the probe is taken as off. Unlike a refusal this is not proof, so it only
 #: short-circuits `is_running` (the many liveness checks of one turn), never a
@@ -243,6 +253,16 @@ def _note_failure(base_url: str, exc: BaseException) -> None:
     _down_until.pop(_up_key(base_url), None)
     if _is_refusal(exc):
         _mark_down(base_url)
+
+
+def _failed(base_url: str, what: str, exc: BaseException) -> OllamaError:
+    """The error a failed request raises: "not running" when the connection
+    was refused, the same words the down mark gives the calls after it. The
+    owner closed Ollama mid warm-up (INBOX 1848) and the first call said
+    "failed: [WinError 10061] ..." where the next said it was not running."""
+    if _is_refusal(exc):
+        return OllamaError(f"Ollama is not running at {base_url}")
+    return OllamaError(f"{what} failed: {exc}")
 
 
 def _is_refusal(exc: BaseException) -> bool:
@@ -683,7 +703,7 @@ class OllamaClient(Provider):
                 raise OllamaError(describe_http_error(exc, model)) from exc
             except (requests.RequestException, KeyError, TypeError, ValueError) as exc:
                 _note_failure(self.base_url, exc)
-                raise OllamaError(f"Chat with '{model}' failed: {exc}") from exc
+                raise _failed(self.base_url, f"Chat with '{model}'", exc) from exc
         # Unreachable: every branch above either returns or raises. Only here
         # so the function reads as exhaustive rather than implicitly
         # returning None (CodeQL: "mixed implicit/explicit returns", #320).
@@ -741,7 +761,7 @@ class OllamaClient(Provider):
                 raise OllamaError(describe_http_error(exc, model)) from exc
             except (requests.RequestException, KeyError, TypeError, ValueError) as exc:
                 _note_failure(self.base_url, exc)
-                raise OllamaError(f"Chat with '{model}' failed: {exc}") from exc
+                raise _failed(self.base_url, f"Chat with '{model}'", exc) from exc
 
     # Both dialects normalise the same way, see `provider.normalise_tool_calls`.
     _normalise_tool_calls = staticmethod(normalise_tool_calls)
@@ -762,6 +782,8 @@ class OllamaClient(Provider):
             "total_ms": _ns_to_ms(payload.get("total_duration")),
             "eval_ms": _ns_to_ms(payload.get("eval_duration")),
             "context_tokens": self.usable_context(model),
+            #: Why the window is that size, for the token pill's popover (L-chat-179).
+            "context_reason": self.context_explanation(model),
             # Ollama counts tokens itself, so these are measured rather than
             # guessed. The OpenAI path cannot always say the same, and the UI
             # marks an estimate as one.
@@ -997,7 +1019,8 @@ class OllamaClient(Provider):
                     {"function": {"name": c["name"], "arguments": c["arguments"]}}
                     for c in recovered
                 ]
-        held = gate.flush()
+        # An unparsed `<tool_call>` block in the held text is markup, not prose (L-general-65).
+        held = drop_tool_call_blocks(gate.flush())
         if held and not calls:
             # Gated text that turned out to be ordinary prose (a short answer
             # that merely started with "{"). Show it rather than lose it.
@@ -1166,4 +1189,4 @@ class OllamaClient(Provider):
             ValueError,
         ) as exc:
             _note_failure(self.base_url, exc)
-            raise OllamaError(f"Embedding with '{model}' failed: {exc}") from exc
+            raise _failed(self.base_url, f"Embedding with '{model}'", exc) from exc

@@ -269,7 +269,8 @@ def test_the_skills_endpoint_serves_built_ins_and_your_own(client, app_state):
     body = client.get("/skills").json()
     names = [skill["name"] for skill in body["skills"]]
     assert "Mine" in names
-    assert len(names) == len(skills.BUILTIN_SKILLS) + 1
+    web = [b for b in skills.BUILTIN_SKILLS if skills.web_refusal(b, False)]
+    assert len(names) == len(skills.BUILTIN_SKILLS) - len(web) + 1
     assert body["limits"]["steps"] == skills.MAX_STEPS
 
 
@@ -623,7 +624,7 @@ def test_what_changed_comes_back_as_a_list_with_a_way_to_undo_it(
 # --- manual (step-through) mode ----------------------------------------------
 #
 # "a manual mode", asked for directly, and named in ROADMAP.md as "the
-# single most-requested unbuilt thing on the list": a pause after every
+# single most-requested missing thing on the list": a pause after every
 # completed step with a Continue button, so a person can add what the agent
 # missed or answer a question it raised before the next step starts, rather
 # than the run barrelling straight through five steps unattended.
@@ -1256,7 +1257,7 @@ def test_a_skill_that_needs_a_model_is_greyed_with_why() -> None:
     my categories and it didnt work": a disabled row looked like the others and said nothing on a
     pick. The row is greyed, its tooltip says why, and the menu says it in a line under the list."""
     fill = app_js_text().split("function fillSkillSelect(", 1)[1].split("\nfunction ", 1)[0]
-    assert "Unavailable while no model is connected" in fill
+    assert "option.title = runSkill.why" in fill and 'runSkill.why = "Unavailable while no model is connected' in app_js_text()
     assert "chat-skills-note" in fill
     css = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
     rule = css.split("select option:disabled", 1)[1].split("}", 1)[0]

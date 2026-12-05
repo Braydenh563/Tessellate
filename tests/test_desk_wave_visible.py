@@ -14,8 +14,9 @@ Image = pytest.importorskip("PIL.Image")
 ROOT = Path(__file__).resolve().parent.parent
 FRAMES = ROOT / "frontend" / "img" / "desk"
 SOLID = 128
-#: Rows from the top of the head to the shoulder in the shipped frames (source px).
-ARM_ROWS = (85, 150)
+#: Rows from the top of the head to the shoulder in the shipped frames (source px). Re-registered 2026-11-14 (L150): the
+#: new feminine frame's shoulder starts on row 149 (4 solid px at x 93 to 96), so the window ends one row above it.
+ARM_ROWS = (85, 149)
 
 
 def _solid(look: str, name: str):
@@ -40,5 +41,5 @@ def test_the_wave_frame_has_a_raised_hand_clear_of_the_head(look):
 def test_the_render_script_waves_the_arm_that_is_not_against_the_hair():
     js = (ROOT / "scripts" / "render_desk_frames.js").read_text(encoding="utf-8")
     assert '{ name: "wave", pose: "stand", classes: ["nmb-desk-wave"]' in js
-    css = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
     assert "#nm-buddy.nmb-desk-wave .atl-figure .nmb-arm-l { transform: rotate(" in css

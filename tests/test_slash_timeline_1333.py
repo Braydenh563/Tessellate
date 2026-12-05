@@ -11,11 +11,10 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.api import routes_chat
-from tessellate.core import config
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
 from tests import _js_scope
+from tests._clock import pin_clock
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 10, 30, 9, 0)
@@ -23,8 +22,7 @@ NOW = datetime(2026, 10, 30, 9, 0)
 
 @pytest.fixture()
 def clock(monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
 
 
 def _note(session, when: datetime, text: str = "A note") -> None:
@@ -111,7 +109,9 @@ def test_every_chart_shows_its_values_and_fits_its_labels():
     js = (ROOT / "frontend" / "js" / "ask-chart.js").read_text(encoding="utf-8")
     draw = js.split("function drawAskChart", 1)[1].split("\n  }\n", 1)[0]
     assert "interactive: true" in draw
-    assert "askChartFit(askChartLabel(chart, row.label), slot * every" in js
+    # The scatter kind (L-chat-229) got its own fixed room, so the call is a ternary now; the intent (an x label is cut
+    # to the slot it owns, `slot * every`) is unchanged.
+    assert "askChartFit(askChartLabel(chart, row.label), chart.kind === \"scatter\" ? 80 : slot * every" in js
     css = (ROOT / "frontend" / "css" / "03-dashboard-widgets.css").read_text(encoding="utf-8")
     assert ".ask-chart-tip {" in css and ".ask-chart-hit {" in css
 

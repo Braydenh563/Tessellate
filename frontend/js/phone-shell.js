@@ -356,7 +356,12 @@ for (const button of document.querySelectorAll("#tab-bar button")) {
     //: tab after it (INBOX 1516: the draw was inside the press, 650 ms at 4x before the page showed).
     if (button.dataset.tab === "notes" && $("entry-list").dataset.stale) {
       $("entry-list").dataset.stale = "";
-      afterFrames(renderEntries);
+      //: The debt is owed again at the draw: `renderEntries` draws the sidebar (its category rows
+      //: and fold carets) only for a stale list, and "" read as paid (owner 2026-12-05, no carets).
+      afterFrames(() => {
+        $("entry-list").dataset.stale = "1";
+        renderEntries();
+      });
     }
     switchTab(button.dataset.tab);
     if (again) tabPageScroller(button.dataset.tab)?.scrollTo({ top: 0, behavior: reducedMotionWanted() ? "auto" : "smooth" });
@@ -895,8 +900,19 @@ function mountPhoneSidebarOpeners() {
   }
 }
 
+//: Each opener's dock lives in a surface built on first open, not at boot
+//: (chat's toolbar was not in the page, so a phone's chat had no way to its
+//: conversations and the tour dropped that card: 4 planned, 3 shown at
+//: 390x844). The mount skips a dock that has its opener, so it runs again for
+//: every surface that holds one.
 mountPhoneSidebarOpeners();
+//: Each dock lives in a lazy surface, built on first use: a mount that ran only
+//: at load found no Notes or Chat dock and never came back, leaving a phone with
+//: no rail and no opener. The function skips a dock that already has its opener.
+onSurface("notes", mountPhoneSidebarOpeners);
+onSurface("chat", mountPhoneSidebarOpeners);
 onSurface("documents", mountPhoneSidebarOpeners);
+onSurface("library", mountPhoneSidebarOpeners);
 
 //: Choosing a category on a phone closes the drawer, so the filtered list it
 //: chose is what shows; the row's ⋯ stops its own click before this.
@@ -1400,6 +1416,26 @@ onSurface("chat", initPhoneChatRow);
 //: is a class rather than a second recipe so everything else about a sheet,
 //: the scrim, the tier, the head with its X, Escape and the backdrop press,
 //: stays the one thing it already is.
+function sheetOverOpener(overlay, returnFocus) {
+  //: **Above whatever it was opened from.** A sheet is a `.modal-overlay`
+  //: (1010), and a surface drawn higher than that opened its sheet behind
+  //: itself: the lightbox (1020) on a phone, whose ⋯ "does nothing (no
+  //: popup)" (INBOX 430, measured with `lightboxphone.js`: the sheet was
+  //: open, and the point at its first row was the lightbox's). The opener's
+  //: highest layer is read off its ancestors and the sheet takes the next
+  //: one up, through the CSSOM, which the CSP allows.
+  let layer = 0;
+  for (let el = returnFocus; el instanceof Element && el !== document.body; el = el.parentElement) {
+    const z = +getComputedStyle(el).zIndex; // "auto" is NaN, never greater
+    if (z > layer) layer = z;
+  }
+  //: The dialogs sit one above `--layer-sheet`, a base step (a plain integer
+  //: once read), so the number is read from the token and never written here
+  //: (docs/DESIGN.md, Layers).
+  const modalLayer = (+getComputedStyle(document.documentElement).getPropertyValue("--layer-sheet") || 52) + 1;
+  if (layer >= modalLayer) overlay.style.zIndex = layer + 1;
+}
+
 function openSheet({ label, sub = "", name, build, variant = "", modal = true, returnFocus = document.activeElement, onClose = null, onGone = null, hasWork = null }) {
   const overlay = document.createElement("div");
   overlay.className = `modal-overlay sheet-overlay${variant ? ` sheet-${variant}` : ""}`;
@@ -1423,19 +1459,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   };
   applyModeless();
   if (modal === false) wide.addEventListener("change", applyModeless);
-  //: **Above whatever it was opened from.** A sheet is a `.modal-overlay`
-  //: (1010), and a surface drawn higher than that opened its sheet behind
-  //: itself: the lightbox (1020) on a phone, whose ⋯ "does nothing (no
-  //: popup)" (INBOX 430, measured with `lightboxphone.js`: the sheet was
-  //: open, and the point at its first row was the lightbox's). The opener's
-  //: highest layer is read off its ancestors and the sheet takes the next
-  //: one up, through the CSSOM, which the CSP allows.
-  let layer = 0;
-  for (let el = returnFocus instanceof Element ? returnFocus : null; el && el !== document.body; el = el.parentElement) {
-    const z = parseInt(getComputedStyle(el).zIndex);
-    if (Number.isFinite(z)) layer = Math.max(layer, z);
-  }
-  if (layer >= 1010) overlay.style.zIndex = layer + 1;
+  sheetOverOpener(overlay, returnFocus);
 
   const card = document.createElement("div");
   card.className = `card modal-card sheet-card${variant ? ` sheet-card-${variant}` : ""}`;
@@ -1927,7 +1951,7 @@ function initPrimaryFab() {
   const query = window.matchMedia(PHONE_FAB);
   floatPrimaryActions(query.matches);
   query.addEventListener("change", (event) => floatPrimaryActions(event.matches));
-  for (const name of ["reminders", "timeline", "graph"]) onSurface(name, () => floatPrimaryActions(query.matches));
+  for (const name of ["notes", "library", "reminders", "timeline", "graph"]) onSurface(name, () => floatPrimaryActions(query.matches));
 }
 
 initPrimaryFab();
@@ -2277,9 +2301,13 @@ async function quitApp() {
     "<p>Your notes are saved. You can close this tab.</p></div>";
 }
 $("quit-btn")?.addEventListener("click", quitApp);
-for (const button of document.querySelectorAll("#chat-mode-seg button")) {
-  button.addEventListener("click", () => setChatMode(button.dataset.chatMode));
-}
+//: When the chat surface is built, not at load: at load it is still a template, the query found no
+//: button, and Ask could not be chosen (the owner, 2026-11-22: "clicking it does nothing").
+onSurface("chat", () => {
+  for (const button of document.querySelectorAll("#chat-mode-seg button")) {
+    button.addEventListener("click", () => setChatMode(button.dataset.chatMode));
+  }
+});
 
 // ROADMAP item C: "several extras only take effect on restart and the app
 // says so without offering one." This is that offer, a plain restart, not
@@ -2339,7 +2367,7 @@ async function renderExportsList() {
         const response = await api(`/files/exports/${encodeURIComponent(file.filename)}`);
         downloadBlob(await response.blob(), file.filename);
       } catch (error) {
-        toast(error.message || `Couldn't fetch ${file.filename}.`, true);
+        toast(error.message || voiceLine("failed", `fetch ${file.filename}`), true);
       }
     });
     get.classList.add("ghost");

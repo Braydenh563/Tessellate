@@ -27,6 +27,8 @@ const MD = [
     return { table: [t.scrollWidth, t.clientWidth], code: [p.scrollWidth, p.clientWidth], view: document.querySelector('#doc-preview .md-table-block').dataset.tableView };
   });
   console.log('before', JSON.stringify(await m()));
+  //: A table's bar is drawn on hover or focus (09-editor.css), so the pointer goes there first.
+  await page.hover('#doc-preview .md-table-block');
   await page.locator('#doc-preview .md-table-block .wrap-toggle').click();
   await page.locator('#doc-preview .code-block:not(.md-table-block) .wrap-toggle').click();
   await page.waitForTimeout(200);

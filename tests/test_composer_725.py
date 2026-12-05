@@ -291,7 +291,7 @@ def test_a_question_that_stands_alone_is_left_alone(question):
 
 def test_a_composed_answers_next_questions_are_drawn_as_its_chips():
     """The composed answer's `next` rides on its grounding event and is drawn
-    by the follow-up strips that already exist, in Ask and in Chat, with no
+    by the next-step strips that already exist, in Ask and in Chat, with no
     model call for them."""
     from pathlib import Path
 
@@ -301,7 +301,7 @@ def test_a_composed_answers_next_questions_are_drawn_as_its_chips():
     chat_js = with_pieces("chat-attach.js")
     assert "composedNext = Array.isArray(event.next) ? event.next : [];" in chat_js
     assert "offerFollowups(bubble, question, answerRaw, t.meta?.composed ? t.composedNext : null);" in chat_js
-    routes = Path("src/tessellate/api/routes_chat.py").read_text(encoding="utf-8")
+    routes = Path("src/tessellate/api/chat_service.py").read_text(encoding="utf-8")
     assert '"next": result["next"],' in routes
 
 
@@ -383,7 +383,7 @@ def test_days_until_something_no_note_dates_is_not_counted():
     ["what is still open on the harbor launch", "whats left to do for harbor", "wat's stil open on the harbor launch", "what do i still need to do for the harbor launch"],
 )
 def test_what_is_still_open_lists_the_unticked_items(question):
-    """Row 444 (P16): "what is still open on X" quoted the whole checklist
+    """Row 444 (P16): asking which items on X are unticked quoted the whole checklist
     and ended "None of these notes say anything about “open”"; it says how
     many are open and lists only those."""
     from datetime import date

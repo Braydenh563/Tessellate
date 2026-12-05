@@ -133,8 +133,15 @@ FORCED_PROSE_NUDGE = (
     "tool that does what I asked now."
 )
 
+#: Sent, with the tools withdrawn, by `agent._settle`: a skill step's tool
+#: already ran, and the round after it was only repeats or refused calls.
+SETTLE_NUDGE = (
+    "The tool results above already hold what this step needs. Answer now, "
+    "without calling a tool: say what you found."
+)
+
 #: Sent, with the tools withdrawn, when a turn runs out of rounds (see the end
-#: of `run_agent`): what it found is worth an answer even if the job is not done.
+#: of `run_agent`): what it found is worth an answer even if the job is unfinished.
 WRAP_UP_NUDGE = (
     "You have used all your tool calls for this turn. Answer my request now, "
     "from what your tool results above show. Say plainly what you did and "
@@ -231,11 +238,18 @@ def _check_sources(answer: str, messages: list[dict], wanted: bool):
         yield {"type": "answer", "delta": source_check.heads_up(claims)}
 
 
-def _labelled(gen, labels: list[str]):
-    """Re-yield a `_dispatch_call` generator, noting each tool row's label."""
+def _labelled(gen, labels: list[str], round_number: int | None = None, name: str = ""):
+    """Re-yield a `_dispatch_call` generator, noting each tool row's label.
+
+    Each tool row also carries its round and the name the model called, a
+    refused one included, so an eval report can say what each round of a
+    stalled step did rather than leave it to be inferred."""
     try:
         event = next(gen)
         while True:
+            if event.get("type") == "tool" and round_number is not None:
+                event.setdefault("round", round_number)
+                event.setdefault("call", name)
             if event.get("type") == "tool" and event.get("label"):
                 labels.append(str(event["label"]))
             event = gen.send((yield event))
@@ -1035,6 +1049,7 @@ _NOTE_ID_FIELD = {
     "edit_note": "id",
     "tag_note": "tagged",
     "pin_note": "id",
+    "archive_note": "archived",
     "restore_note": "id",
     "link_notes": "linked",  # [source_id, target_id]: the note the call was made on
     "unlink_notes": "unlinked",
@@ -1313,7 +1328,7 @@ def claims_a_write(answer: str) -> bool:
     return bool(_CLAIM_PATTERN.search(answer))
 
 
-#: **Which pages a tainted turn may still open without a card** (SEC-02's last
+#: **Which pages a tainted turn may keep opening without a card** (SEC-02's last
 #: step). Parking every `read_url` once outside text is in the turn stopped a
 #: page sending the notebook anywhere, and made every research turn a stack of
 #: cards. Two addresses carry nothing the model could have put there:

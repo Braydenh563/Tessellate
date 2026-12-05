@@ -90,3 +90,23 @@ def edit_diff(before: str, after: str) -> dict:
 
 #: The agent reaches this module through the leaf (act_registry.py says why).
 act_registry.plans = sys.modules[__name__]
+
+
+#: The text field each editing tool's call and its Undo (the same tool, back to before)
+#: both carry, so the diff is read from the two without reading the database again.
+_DIFF_FIELD = {"edit_note": "content", "edit_document": "content", "edit_board_item": "text"}
+
+
+def change_diff(name: str, arguments: dict, undo: dict | None) -> dict | None:
+    """An agent edit's lines out and in, drawn under its change row: every agent edit,
+    not only a note's (L-chat-276). None for a write with no old value to show."""
+    if not isinstance(undo, dict) or undo.get("tool") != name:
+        return None
+    old, arguments = undo.get("arguments") or {}, arguments or {}
+    if name == "rename_tag":
+        before, after = f"#{old.get('new') or ''}", f"#{arguments.get('new') or ''}"
+        return edit_diff(before, after) if before != after else None
+    field = _DIFF_FIELD.get(name)
+    if field is None or field not in arguments or field not in old:
+        return None
+    return edit_diff(str(old.get(field) or ""), str(arguments[field]))

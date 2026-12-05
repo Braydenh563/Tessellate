@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._css_paths import FORMER_08, sheets
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -19,7 +20,7 @@ NAV = (JS / "navigation.js").read_text(encoding="utf-8")
 AV = (JS / "avatars.js").read_text(encoding="utf-8")
 MOTION = (JS / "atlas-motion.js").read_text(encoding="utf-8")
 LIFE_BOOT = (JS / "atlas.js").read_text(encoding="utf-8")
-CSS08 = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
+CSS08 = sheets(*FORMER_08)
 
 
 def _fn(source: str, name: str) -> str:
@@ -75,6 +76,19 @@ def test_the_corner_rig_draws_at_most_every_24_ms_unless_it_is_carried() -> None
     assert "atlasRigFrame.again(rig);" in frame[gate : gate + 260] and gate < frame.index("const dt =")
     assert "atlasRigFrame.gapMs = 24;" in MOTION
     assert frame.count("requestAnimationFrame(") == 1, "one frame loop"
+
+
+def test_the_corner_rig_draws_every_frame_while_a_shoulder_turns_fast() -> None:
+    """L-general-89 (atlas669-clicks, corner companion): at 30 a second an arm
+    lowering at 200 degrees a second moved 6.7 degrees a drawn step, over the
+    4-degree frame limit. Past `fastDegS` (a 30-a-second step over 4 degrees)
+    the gap is not waited for; at rest the rig keeps its 30 a second."""
+    frame = _fn(MOTION, "atlasRigFrame")
+    gate = frame.index("now - rig.at < atlasRigFrame.gapMs")
+    assert "!rig.fast" in frame[gate : gate + 200], "a fast turn is drawn every frame"
+    assert "atlasRigFrame.fastDegS = 120;" in MOTION
+    assert re.search(r"Math\.abs\(j\.sh\.v\) > atlasRigFrame\.fastDegS", frame), "measured on the shoulder spring's own speed"
+    assert "rig.fast = fast;" in frame and frame.index("rig.fast = fast;") > frame.index("for (const [i, arm] of rig.arms.entries())")
 
 
 def test_the_look_is_written_on_what_reads_it_and_does_not_inherit() -> None:

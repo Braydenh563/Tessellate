@@ -205,7 +205,7 @@ def test_who_wrote_a_reply_is_one_badge_on_every_surface():
     assert 'chip.className = "chip item-label answer-model reply-by";' in kit
     assert "if (opts.head && list.some((answer) => answer.textContent.trim())) replyByline(opts.head, opts);" in kit
     facts = kit[kit.index("function replyBylineFacts(") :].split("\n}\n", 1)[0]
-    assert '"From your notes"' in facts and '"Composer"' in facts and '"From the help"' in facts
+    assert '"Atlas\'s assistant, from your notes"' in facts and "`Atlas, ${model}`" in facts and '"Composer"' in facts and '"From the help"' in facts
     chat = with_pieces("chat-attach.js")
     assert 'const head = bubble.querySelector(".msg-role");' in chat and "who.textContent" not in chat
     palette = (JS / "palette.js").read_text(encoding="utf-8")
@@ -242,9 +242,11 @@ def test_the_slash_menu_clears_the_agent_popup_overlay_1333a():
     layer, not a second menu."""
     css = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
     rule = css[css.index("\n.editor-menu {") :].split("}", 1)[0]
-    assert "z-index: 2550;" in rule
+    from tests._layers import z_in
+
     overlay = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-    assert "z-index: 2000;" in overlay
+    palette = overlay[overlay.index(".command-palette-overlay,\n.finder-overlay {") :].split("}", 1)[0]
+    assert z_in(rule) > z_in(palette), "the slash menu is drawn over the Agent popup's overlay"
 
 
 def test_the_badge_panel_waits_inside_the_head_not_between_the_bubbles_blocks():

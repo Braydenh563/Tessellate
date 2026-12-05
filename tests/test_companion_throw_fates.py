@@ -24,6 +24,7 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 #: The companion's code: avatars.js and the lazy files its settings and throw moved to (audit AI23).
@@ -31,7 +32,7 @@ AV = "\n".join(unwrapped((ROOT / "frontend" / "js" / n).read_text(encoding="utf-
 THROW = unwrapped((ROOT / "frontend" / "js" / "companion-throw.js").read_text(encoding="utf-8"))
 CSS = (ROOT / "frontend" / "css" / "companion-throw-lazy.css").read_text(encoding="utf-8")
 APP = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
-INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+INDEX = index_html_text()
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -236,7 +237,7 @@ def test_a_throw_that_lands_on_a_surface_stays_on_it():
     it, and past that the nearest open air (tests/test_companion_land_1402.py)."""
     spot = _fn(AV, "nameMarkBuddyThrowSpot")
     assert 'fate?.kind === "splat"' not in spot
-    assert "if (s.on && spot.y < s.y - 40)" in spot and "NMB_LAND_NEAR" in spot and "innerWidth" not in spot
+    assert "NMB_LAND_REACH" in spot and "innerWidth" not in spot
     assert "far = 320" in _fn(AV, "nameMarkBuddyStepAside")
     assert "Math.max(320, reach)" in _fn(AV, "nameMarkBuddyDrop")
 

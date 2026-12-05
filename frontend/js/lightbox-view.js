@@ -207,7 +207,7 @@ function openLightbox(items, startIndex = 0, opts = {}) {
           }
         );
       } catch (err) {
-        toast(err.message || "Couldn't delete that reading.", true);
+        toast(err.message || voiceLine("failed", "delete that reading"), true);
       } finally {
         self.disabled = false;
       }
@@ -1070,7 +1070,7 @@ function openLightbox(items, startIndex = 0, opts = {}) {
   //: Copy has to hand over what is on screen: copying every page while the
   //: panel shows page 4 is the app disagreeing with itself about "this text".
   let lightboxShownText = "";
-  const copyBtn = actionBtn("ph:copy", "Copy the text read from this image", async (b) => {
+  const copyBtn = actionBtn("ph:text-aa", "Copy the text read from this image", async (b) => {
     const value = (lightboxShownText || items[index].text || "").trim();
     if (!value) return;
     await copyToClipboard(value, b);
@@ -1082,7 +1082,7 @@ function openLightbox(items, startIndex = 0, opts = {}) {
     if (img.classList.contains("hidden") || item.kind) return;
     attachmentAction("copy-image", { src: img.currentSrc || img.src, name: item.filename });
   };
-  const copyPictureBtn = actionBtn("ph:image", "Copy image (Ctrl+C)", copyPictureNow, topActions);
+  const copyPictureBtn = actionBtn("ph:copy", "Copy image (Ctrl+C)", copyPictureNow, topActions);
 
   // Save the original file. `download` needs a same-origin href to name the
   // file, which `mediaSrc()` gives us: it is this app's own /media route.
@@ -1107,7 +1107,7 @@ function openLightbox(items, startIndex = 0, opts = {}) {
       a.click();
       a.remove();
     } catch {
-      toast("Couldn't save that file.", true);
+      toast(voiceLine("failed", "save that file"), true);
     }
   }, topActions);
   //: "Open in": the browser's own viewer, in a tab of its own, for a file
@@ -1266,12 +1266,12 @@ function openLightbox(items, startIndex = 0, opts = {}) {
       lightboxEditTarget.text = saved.text || "";
       setLightboxEditing(false);
       lightboxLoadExtractedText?.();
-      toast("Saved.");
+      toast(voiceLine("done", "Saved"));
     } catch (error) {
       //: A 409 is the server declining to overwrite (`docview.editability`),
       //: and its `detail` is written to be read by a person, so it is shown
       //: rather than replaced with a generic failure.
-      toast(error.message || "Couldn't save that file.", true);
+      toast(error.message || voiceLine("failed", "save that file"), true);
     } finally {
       button.disabled = false;
     }
@@ -1303,7 +1303,7 @@ function openLightbox(items, startIndex = 0, opts = {}) {
       const extension = kind === "markdown" ? "md" : "txt";
       await saveFile(`${stem}.${extension}`, new Blob([text], { type: "text/plain" }));
     } catch (error) {
-      toast(error.message || "Couldn't export that text.", true);
+      toast(error.message || voiceLine("failed", "export that text"), true);
     } finally {
       button.disabled = false;
     }
@@ -1362,7 +1362,7 @@ function openLightbox(items, startIndex = 0, opts = {}) {
   let lightboxPreviewSource = null;
 
   // **The AI/manage actions: gated on a media id, and only ever visible
-  // when one is present.** Reported directly, and left open on purpose the
+  // when one is present.** Reported directly, and left for later on purpose the
   // first time this bar was built: rename, describe with AI, read text (two
   // ways) and delete all need a real `MediaUpload` row, and of nine
   // `openLightbox` callers only the Library's own gallery has one to pass.
@@ -1529,7 +1529,7 @@ function openLightbox(items, startIndex = 0, opts = {}) {
               item.filename = updated.original_name;
               renderInfo(item, true);
             } catch (err) {
-              toast(err.message || "Couldn't rename that image.", true);
+              toast(err.message || voiceLine("failed", "rename that image"), true);
             }
           },
         },
@@ -1548,7 +1548,7 @@ function openLightbox(items, startIndex = 0, opts = {}) {
               }
               show(index);
             } catch (err) {
-              toast(err.message || "Couldn't delete that image.", true);
+              toast(err.message || voiceLine("failed", "delete that image"), true);
             }
           },
         },
@@ -2340,7 +2340,8 @@ function openLightbox(items, startIndex = 0, opts = {}) {
     const above = document.querySelector(".action-menu:not(.hidden), .help-popover:not(.hidden), .confirm-overlay:not(.hidden)");
     if (e.key === "Escape") {
       //: Escape in the zoom field puts its number back (value-field.js); it does not close the viewer.
-      if (!above && !e.target.closest?.(".value-field")) close();
+      //: Spent: closed in capture, the full screen map must not also leave (L-graph-13).
+      if (!above && !e.target.closest?.(".value-field")) (close(), (e.overlaySpent = true));
       return;
     }
     if (copyKey(e, above)) return;

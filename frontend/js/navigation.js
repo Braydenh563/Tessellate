@@ -47,7 +47,7 @@ function wireLongPress(target, handler, { selector = null } = {}) {
         //: about: measured on the graph at 390, holding a node opened its menu
         //: and lifting the finger opened that node's panel underneath it, so
         //: the gesture did two things and the second one took the focus the
-        //: menu had just been given (the menu was still open, and Escape
+        //: menu had just been given (the menu was still showing, and Escape
         //: closed the panel instead of it). Captured, so it never reaches the
         //: surface, and `once` so only that one click is taken; the timer is
         //: the belt for a press that ends in a `pointercancel` and therefore
@@ -174,16 +174,9 @@ wireLongPress(
 //: here because a double-click cannot: a single click on every one of these
 //: rows opens it, so the first half of a double-click would already have
 //: left the list. Runs the row's own Rename item, so there is one rename.
-document.addEventListener("keydown", (event) => {
-  if (event.key !== "F2" || event.defaultPrevented) return;
-  const host = event.target instanceof Element ? event.target.closest(ROW_MENU_HOSTS) : null;
-  if (!host) return;
-  const wrap = host.querySelector(".menu-wrap");
-  const item = wrap?.rowMenu?.items.find((it) => /^ph:\S+ Rename\b/.test(it.label || ""));
-  if (!item) return;
-  event.preventDefault();
-  item.run();
-});
+//: The key is the `renameRow` row of the shortcut table (settings-wiring.js).
+//: The function itself lives on the table's `renameRow` row (settings-wiring.js),
+//: not as a global name (the scope ratchet).
 
 //: **Arrow keys between cards and rows, Home and End to the ends.** Chosen by
 //: where the items are drawn rather than by their order in the DOM: the
@@ -365,6 +358,7 @@ document.addEventListener("keydown", (event) => {
   else scope.remove();
 });
 
+
 //: A ```mermaid fence is drawn by the lazy `mermaid` module (mermaid-draw.js).
 //: After a settle, and only if the block is still on the page: a streaming
 //: reply renders again per chunk, and the blocks it throws away are not drawn.
@@ -376,6 +370,24 @@ function mermaidSoon(block) {
       if (ok && block.isConnected) mermaidDrawBlock(block);
     });
   }, 400);
+}
+
+//: A line of only this app's links is a row of ghost buttons; true when it drew one (`renderMarkdown`).
+function mdAppLinkRow(container, para) {
+  const appLinks = para.length === 1 ? [...para[0].matchAll(/\[([^[\]\n]+)\]\((#\/[^)\s]+)\)/g)] : [];
+  if (appLinks[0] && !para[0].replace(/\[[^[\]\n]*\]\(#[^()\n]*\)|[\s·]/g, "")) {
+    const row = container.appendChild(document.createElement("div"));
+    row.className = "row";
+    row.style.flexWrap = "wrap";
+    for (const [, label, address] of appLinks) {
+      const button = row.appendChild(document.createElement("button"));
+      button.className = "ghost small";
+      button.textContent = label;
+      button.onclick = () => { location.hash = address; };
+    }
+    return true;
+  }
+  return false;
 }
 
 function renderMarkdown(container, text, depth = 0) {
@@ -497,6 +509,7 @@ function renderMarkdown(container, text, depth = 0) {
       block.append(bar, pre);
       container.appendChild(block);
       if (language === "mermaid") mermaidSoon(block);
+      else if (language === "chart") ensureModule("chartMaker").then((ok) => ok && drawAskChart.maker.swap(block, text));
       //: Coloured by the lazy `codeColour` module (code-colour.js) after the same settle.
       else if (language) setTimeout(() => block.isConnected && ensureModule("codeColour").then((ok) => ok && block.dispatchEvent(new Event("codecolour", { bubbles: true }))), 400);
       continue;
@@ -698,7 +711,7 @@ function renderMarkdown(container, text, depth = 0) {
       }
       const li = document.createElement("li");
       let itemText = entry.text;
-      // GFM task list: "- [ ] todo" / "- [x] done" → a real checkbox.
+      // GFM task list: "- [ ] item" / "- [x] done" → a real checkbox.
       const task = itemText.match(/^\[([ xX])\]\s+(.*)$/);
       if (task) {
         li.className = "md-task";
@@ -749,19 +762,7 @@ function renderMarkdown(container, text, depth = 0) {
       i++;
     }
     //: A line of only this app's links is a row of ghost buttons.
-    const appLinks = para.length === 1 ? [...para[0].matchAll(/\[([^[\]\n]+)\]\((#\/[^)\s]+)\)/g)] : [];
-    if (appLinks[0] && !para[0].replace(/\[[^[\]\n]*\]\(#[^()\n]*\)|[\s·]/g, "")) {
-      const row = container.appendChild(document.createElement("div"));
-      row.className = "row";
-      row.style.flexWrap = "wrap";
-      for (const [, label, address] of appLinks) {
-        const button = row.appendChild(document.createElement("button"));
-        button.className = "ghost small";
-        button.textContent = label;
-        button.onclick = () => { location.hash = address; };
-      }
-      continue;
-    }
+    if (mdAppLinkRow(container, para)) continue;
     //: **A link on a line of its own is a card** (CHAT_PLAN.md decision 12,
     //: INBOX 172: web links the AI writes, "better and more modern cool").
     //: A link inside a sentence stays inline, because a card in the middle of
@@ -830,7 +831,7 @@ function revealTab(name) {
   // and restored when that was reversed, the real fix for "documents feel
   // inaccessible" was giving them their own section in the Library instead of
   // leaving them inside a catch-all view called "Documents" that showed
-  // everything. Worth the note so the next session does not re-derive it.
+  // everything. Worth the note so nobody has to re-derive it.
   const activeTabName = name === "documents" ? "library" : name;
   for (const button of document.querySelectorAll("#tab-bar button")) {
     const active = button.dataset.tab === activeTabName;
@@ -934,10 +935,15 @@ async function openNavHistoryMenu(anchorEl) {
   // status bar): only `left` needs computing, and only after the menu is
   // visible and populated, so its real width is known.
   const margin = 8;
+  //: **On a phone the opener can be a row in a sheet** (L410): Recent places
+  //: in the bar's sheet clicks a button with no box at 390, which put the menu
+  //: flush on the left edge. It anchors to Back, as the header's long press
+  //: does, so nav-history-lazy.css's phone shift lands it under the header.
+  if (!anchorEl?.getClientRects().length) anchorEl = $("status-back") || anchorEl;
   const anchor = anchorEl.getBoundingClientRect();
   menu.style.left = "0px";
   const box = menu.getBoundingClientRect();
-  let left = anchor.left;
+  let left = Math.max(margin, anchor.left);
   if (left + box.width > window.innerWidth - margin) {
     left = Math.max(margin, window.innerWidth - margin - box.width);
   }
@@ -1161,7 +1167,7 @@ async function openHistoryEntry(entry, { from = null } = {}) {
   // ever called recordTabVisit for it. Restoring a settings entry opens the
   // modal (or moves it to a different section) instead of going through
   // switchTab at all; restoring anything else closes it first if it was
-  // left open, the same way clicking Close would.
+  // kept open, the same way clicking Close would.
   if (entry.tab === "settings") {
     await openSettingsModal(entry.section || "models");
     paintTabHistory();
@@ -1530,13 +1536,17 @@ document.addEventListener(
     if (!open) return;
     event.preventDefault();
     event.stopPropagation();
+    //: A popup opened from inside it (a select's list, a row's own menu) is the innermost and closes
+    //: first, focus back on its opener: closing the dock menu here left the Logs More's "Which log"
+    //: list on screen, and the next Escape closed Settings (menus.js at 1440).
+    if ([...document.querySelectorAll(".action-menu:not(.hidden)")].some((m) => m.checkVisibility?.() && !open.contains(m))) return closeActionMenus();
     open.open = false;
     open.querySelector("summary")?.focus();
   },
   true
 );
 
-//: **The arrow keys, in every menu that is not built by `kebabMenu`.**
+//: **The arrow keys, in every menu `kebabMenu` does not make.**
 //: `wireMenuKeyboard` gives a built menu ↑, ↓, Home and End once the focus is
 //: inside it, and nothing gave any of that to the two other shapes: a
 //: `details` dock menu (twenty-odd of them, every ⋯ and Options in every dock)
@@ -1616,7 +1626,10 @@ document.addEventListener("keydown", (event) => {
     }
   }
   const opener = target.closest("summary, [aria-haspopup]:not([aria-haspopup='false'])");
-  if (opener === target && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+  //: A row that opens a flyout (`role="menuitem"`, the dashboard Customise's View) is walked
+  //: by its own menu; ArrowRight opens it (APG). Taken for a closed menu button, ArrowDown
+  //: opened its flyout and left the focus on it (menus.js at 1440).
+  if (opener === target && opener.getAttribute("role") !== "menuitem" && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
     const menu = menuOfOpener(opener);
     const rows = menu ? menuRowsOf(menu) : [];
     //: A closed select standing as a row in a dock menu (the document's
@@ -1627,7 +1640,10 @@ document.addEventListener("keydown", (event) => {
       return;
     }
     //: The other half of the APG menu button: ↓ on a closed one opens it on the first row, ↑ on the last (Enter and Space already open it).
-    if (opener.tagName === "BUTTON" && opener.getAttribute("aria-haspopup") === "menu" && opener.getAttribute("aria-expanded") === "false") {
+    //: Not a closed ⋯ standing as a row of an open menu (the board View's Workspaces): ArrowDown
+    //: walks past it to the next row, as past any row; it opened the ⋯ and trapped the focus
+    //: in its one row (menus.js at 1440).
+    if (opener.tagName === "BUTTON" && opener.getAttribute("aria-haspopup") === "menu" && opener.getAttribute("aria-expanded") === "false" && !opener.parentElement?.closest('[role="menu"]')) {
       event.preventDefault();
       opener.click();
       const opened = menuOfOpener(opener) || document.activeElement?.closest('[role="menu"]');
@@ -1888,6 +1904,9 @@ async function switchTab(name) {
   // creates a fresh simulation on the next visit regardless of whether the
   // old one was still running or already stopped.
   const leavingGraph = prefs.get("activeTab", null) === "graph" && name !== "graph";
+  //: Leaving Notes forgets the last card clicked (L709): it is the open note only while you are there.
+  //: `getElementById`, not `$`: an unbuilt Notes surface has no card to forget, and `$` would build it (1,092 elements) on a Documents open.
+  if (name !== "notes") delete document.getElementById("entry-list")?.dataset.lastCard;
   recordTabVisit(name);
   //: The next 400ms belong to the page arriving (INBOX 580): the companion's
   //: paced animations hold still through them (`nameMarkBuddyTempo`), so the
@@ -2004,18 +2023,13 @@ async function switchTab(name) {
     const layoutSelect = $("graph-layout");
     if (layoutSelect) layoutSelect.value = layout;
     
-    // Same for what the colours mean: a saved setting the control does not
-    // show is a control that lies about the map beside it.
-    const savedColour = prefs.get("graph-colour", null);
-    const colourSelect = $("graph-colour");
-    if (savedColour && colourSelect && [...colourSelect.options].some((o) => o.value === savedColour)) {
-      colourSelect.value = savedColour;
-    }
-    //: And what the sizes mean (INBOX 430), the same way.
-    const savedSize = prefs.get("graph-size", null);
-    const sizeSelect = $("graph-size");
-    if (savedSize && sizeSelect && [...sizeSelect.options].some((o) => o.value === savedSize)) {
-      sizeSelect.value = savedSize;
+    // Same for what the colours mean (and, INBOX 430, what the sizes mean): a
+    // saved setting the control does not show is a control that lies about the
+    // map beside it.
+    for (const id of ["graph-colour", "graph-size"]) {
+      const saved = prefs.get(id, null);
+      const select = $(id);
+      if (saved && select && [...select.options].some((o) => o.value === saved)) select.value = saved;
     }
     // Match the saved layout on arrival, not only on change, otherwise a
     // notebook left on Tree comes back with two live-looking dead sliders.
@@ -2057,7 +2071,7 @@ async function switchTab(name) {
 //: 1440) four frames with nothing of the page under any of nine points,
 //: 488 to 550ms before it was whole. Now the page's own controls wait
 //: hidden under one skeleton the size of the page, which fades as they
-//: fade in (`.tab-loading`, `.tab-revealing`, 08-consistency.css).
+//: fade in (`.tab-loading`, `.tab-revealing`, 07-whiteboard-misc.css).
 //:
 //: **The page's shape, and its name when it is slow** (INBOX 598, the owner:
 //: "the loading screen on features like the graph tab and library is a blank
@@ -2222,7 +2236,7 @@ function stripMarkdownPreview(text) {
 // Notes sections not collapsing at all a few sessions ago, one implementation
 // quietly undoing the other.
 
-const NOTES_SECTIONS = ["browse", "capture", "writing-room", "ask", "questions"];
+const NOTES_SECTIONS = ["browse", "capture", "writing-room", "ask", "questions", "goals"];
 const NOTES_SECTION_STORE = "notesSection";
 
 // --- a new session starts at the front of every tab ----------------------------
@@ -2284,7 +2298,7 @@ function resetNavigationToDefaults() {
   if (allTab && !allTab.classList.contains("active")) allTab.click();
   // If the Notes strip is already built, put it back on its front page now;
   // on a cold load it has not been built yet and will read the cleared key.
-  //: `getElementById`, not `$`: `$` would build the unbuilt Notes pane on every unlock (audit 1030 Y5).
+  //: `getElementById`, not `$`: `$` would build the Notes pane before it exists on every unlock (audit 1030 Y5).
   if (document.getElementById("notes-subtabs")?.dataset.ready) {
     showNotesSection("browse");
   }
@@ -2308,6 +2322,10 @@ function showNotesSection(name, { focus = false } = {}) {
     initQuestionsView();
     loadQuestions();
   }
+  //: Goals (Brief 98) re-reads too: the agent may have ticked an item in Chat.
+  if (name === "goals") {
+    ensureModule("goalsView").then((ok) => ok && document.dispatchEvent(new Event("goals:show")));
+  }
   const wanted = NOTES_SECTIONS.includes(name) ? name : "browse";
   // A sub-tab move is a navigation, so it becomes a history step too. Recorded
   // against the Notes tab specifically because that is the tab these sections
@@ -2327,6 +2345,13 @@ function showNotesSection(name, { focus = false } = {}) {
   // runs, so by the time a real arrival calls this, it reads "notes".
   if ((prefs.get("activeTab", null) || "dashboard") === "notes") {
     recordTabVisit("notes", wanted);
+  }
+  //: A switch inside Notes cross-fades the panel (L414): marked on the page for the frame that
+  //: shows it, since `@starting-style` cannot tell this from the page arriving (05-sidebars-themes.css).
+  const page = $("tab-notes");
+  if (page && !page.classList.contains("hidden") && $(wanted)?.classList.contains("hidden")) {
+    page.classList.add("section-switch");
+    setTimeout(() => page.classList.remove("section-switch"), 400);
   }
   for (const id of NOTES_SECTIONS) {
     const card = $(id);

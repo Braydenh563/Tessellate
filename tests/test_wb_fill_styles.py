@@ -9,17 +9,19 @@ shape's own group, so the board's export, which clones each group, carries
 them with it and the picture keeps what the board shows. Pure functions run
 in node here; the app measures the rest."""
 
+from tests._app_js import frontend_text
 import json
 import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+HTML = index_html_text()
 FMT = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
-WB = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
+WB = frontend_text("whiteboard.js")
 
 
 def test_the_style_tab_has_the_rows():
@@ -53,8 +55,8 @@ def test_the_renderer_draws_them_inside_the_group():
     assert '":scope > defs.wb-fill-defs"' in body
     assert "createElementNS" in body
     assert "innerHTML" not in body
-    paint = WB[WB.index("sketchUpdate.each(function(d)"):]
-    assert "wbSyncFillDefs(this" in paint
+    paint = WB[WB.index("renderWhiteboard.parts.wbSketchLook ="):]
+    assert "wbSyncFillDefs(node" in paint
     # A patterned fill is mostly board, so the label keeps the theme's ink.
     assert 'parsed.fillStyle' in WB[WB.index("function wbShapeLabelInk"):][:500]
 

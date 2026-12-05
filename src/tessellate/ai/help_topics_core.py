@@ -10,7 +10,7 @@ this list.
 
 from __future__ import annotations
 
-from tessellate.ai import spelling
+from tessellate.ai import help_targets, spelling
 from tessellate.ai.help_topics_core_tail import TAIL_TOPICS
 from tessellate.ai.help_topics_more import MORE_TOPICS
 
@@ -52,10 +52,12 @@ HELP_TOPICS: list[dict] = [
             "Use a template, dictate with the microphone icon, sketch with the "
             'palette icon, or run "Improve" to proofread first, which needs no model (rewording does). '
             "A note's ... menu has Generate title, which with no model takes the title from the "
-            "note's first sentence and is named Title from its words. The Writing room has "
+            "note's first sentence and is named Title from its words. A long note's card opens with a one-line gist, its own first sentence under 90 characters. The Writing room has "
             '"Split into notes", which turns a block of pasted text into several '
             "notes, split by its headings, paragraphs and subjects with no model and by meaning, "
-            "auto-linked, with one. A formatting toolbar, here or in a document, is one Tab stop: "
+            "auto-linked, with one. The box's formatting toolbar sits under the text and holds Turn into and Ask Atlas "
+            "about the selected words; / opens the blocks menu. It folds to a quiet Formatting row: press the word or its "
+            "arrow to open it, and the arrow at its end folds it again; the choice is remembered. A formatting toolbar, here or in a document, is one Tab stop: "
             "Tab reaches it once, Left and Right move between its buttons, and Tab goes on to the page."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
@@ -80,10 +82,10 @@ HELP_TOPICS: list[dict] = [
         "body": (
             '"Ask your notebook" (Notes tab) and the Chat tab both answer from '
             "saved notes, with the raw notes beside the answer, each saying why "
-            "it is there; in Ask, "
+            "it is there; "
             "Enter asks and Escape clears the question, and the clock button "
             "answers from your notes as they were on a day you pick. Its AI switch "
-            "picks who answers: off, the answer is From your notes, quoted from your "
+            "picks who answers: off, the answer is marked Atlas's assistant, from your notes, quoted from your "
             "notes' own sentences with no AI, and it is the answer when no model runs, "
             "in Ask and in Chat. "
             "They also see your tab and last actions, locally. "
@@ -95,9 +97,9 @@ HELP_TOPICS: list[dict] = [
             "model, Chat also acts (remind me to..., pin or delete the X note), with Undo. "
             "An answer can end with an offer as a link, or a chart (see Offers and charts in an answer). "
             "A note's "
-            "... menu, under AI actions, has Explain this note: read aloud, then what it links to "
+            "... menu, under Atlas, has Explain this note: read aloud, then what it links to "
             "and why. Agent mode "
-            "(a toggle in Chat) lets the assistant use its tools to search, link, "
+            "(a toggle in Chat) needs a model, and lets the assistant use its tools to search, link, "
             "tag, organise and create; changing or removing asks first, "
             "and after it reads a web page or a clipped or imported note, so "
             "does every change and web request. "
@@ -125,6 +127,7 @@ HELP_TOPICS: list[dict] = [
             "still run, read straight off your notes with no AI and labelled as such: Summarise my week, "
             "Daily review, Catch up on a topic, Find loose ends, Auto-tag my notes, Link related notes, "
             "Tidy suggestions, Notebook health check and Find notes worth combining. "
+            "Research a question searches the web at most three times and reads at most five pages per run; it is hidden while Web search is off in Settings. Four of the others look back over your notebook: Prepare for a meeting, Monthly look back, Archive stale notes (it archives only the notes you pick) and Everything about a person. "
             "The others are greyed and marked (needs a model) in the Skills menu: they are unavailable while no model is connected."
         ),
         "badge": {"label": "Skills", "section": "skills"},
@@ -170,34 +173,38 @@ HELP_TOPICS: list[dict] = [
         #: "recurring" is spelt out rather than left to the inflection rule:
         #: doubling the final consonant is exactly the kind of irregularity
         #: that rule deliberately does not guess at.
-        "keywords": ("reminder", "due date", "snooze", "recur", "recurring", "early alert"),
+        "keywords": ("reminder", "due date", "snooze", "recur", "recurring", "early alert", "meeting prep", "last notes"),
         "body": (
             "The Reminders tab groups items into Overdue / Today / Upcoming / "
-            "Done. To add, make or set a reminder, go to the top of the Reminders tab: type it in plain words on the "
-            'Magic add line and press the sparkle (hedges such as "probably '
+            "Done. To add one, type it in plain words on the Magic add line atop "
+            'the Reminders tab and press the sparkle (hedges such as "probably '
             'around 7pm" are read as the time, and a place like "when I get '
             'home" is left out of the title), or fill in Remind me to, the '
-            "date and the time, then Add. Set a priority, snooze, edit inline, or make one recurring: "
+            "date and the time, then Add. Overdue has Triage: keep, drop or reschedule each, or all at once "
+            "(Undo restores). Ticking off a reminder from a note asks how it went and adds that line to the note "
+            "(Skip adds nothing). Set a priority, snooze, edit inline, or make one recurring: "
             '"every weekday", "every 2 weeks", "the last Friday of the month", '
             'with an early alert such as "1 day before". '
-            "The date and time fields open a month and the day's times, and "
+            "The date and time fields open a calendar and "
             'read a typed day such as "next friday". '
-            'You can also just say "call mum tomorrow evening" in a note and '
-            'let the AI schedule it. In the chat, "remind me two hours before '
+            'Or write "call mum tomorrow evening" in a note and '
+            'the AI schedules it. In the chat, "remind me two hours before '
             'midnight" works too: Atlas passes your words and the app works '
             "out the time on your own clock. Notifications fire on the minute "
-            "while a tab is open, even in the background, with Done and Snooze "
-            "on them; the desktop app notifies with its window closed. If the "
+            "while a tab is open, even in the background, with Done and Snooze; "
+            "the desktop app notifies with its window closed. A "
+            "reminder naming a person or topic in your notes (Call Sam) "
+            "shows their last notes under its row in the bell. If the "
             "browser blocks them, the list and the "
             "Notifications group in Settings say so, and their ? says how to allow them. "
             "Remind me is on a note's, a document's and a board's ⋯ "
             "menu too (and in a document, the / menu's Remind me about this), and the reminder's row opens what it is about. "
             "Select words in a note and Set a reminder in the selection menu "
-            "reads a reminder out of them, linked to that note. When you tell "
+            "reads a reminder out of them, linked to that note. Tell "
             'the chat you need to do something on a day ("I need to call the '
-            'dentist on Friday"), a Make this a reminder chip appears under '
+            'dentist on Friday") and a Make this a reminder chip appears under '
             "the reply; nothing is made until you press it, and a question or "
-            "something already done gets no chip."
+            "something already done gets none."
         ),
         "badge": {"label": "Reminders", "tab": "reminders"},
     },
@@ -221,7 +228,7 @@ HELP_TOPICS: list[dict] = [
             "Most opened this month and Filings to check. The Digest widget is your day "
             "with no AI: what is due, open questions, what changed since "
             "yesterday and topics gone quiet, each line a count or a quote that "
-            "opens its note. The Digest's week, on request, is written by Atlas or, with no model, composed from your notes: what you made, edited and binned, what is overdue and coming. Customise, beside the search box, has Edit "
+            "opens its note. With a model running and Save power off, it rewords the counted lines once the page has shown, and only where every number and link stays the same; quotes are never reworded. The Digest's week, on request, is written by Atlas or, with no model, composed from your notes: what you made, edited and binned, what is overdue and coming. Customise, beside the search box, has Edit "
             "layout and Widgets to show, hide and rearrange them; the layout is "
             "remembered per user."
         ),
@@ -246,7 +253,8 @@ HELP_TOPICS: list[dict] = [
             "filterable place: notes, documents, chats, files and tags, plus "
             "Bookmarks (a shelf for websites you visit often), Contents (a "
             "hyperlinked outline of the whole notebook) and Skills. "
-            "The other sub-tabs are Documents, Boards & maps (whiteboards "
+            "The other sub-tabs are Documents (each card shows its first "
+            "lines on a small page, or its first picture), Boards & maps (whiteboards "
             "and mind maps), Images and Files. Each sub-tab's top bar ends "
             "with a ? that says what it holds. The Highlights chip lists every "
             "passage you marked in a note, each with its note. The Activity chip "
@@ -255,7 +263,8 @@ HELP_TOPICS: list[dict] = [
             "hand over. Events about private notes are left out of it. The "
             "Library's search reads the same filters as the Graph's: "
             '"connected to Harbor", "untouched since June", "tagged '
-            'work", "pinned", "filed under Cooking". Drop files anywhere in '
+            'work", "pinned", "filed under Cooking". A chat found by words inside '
+            'it opens at the message that has them. Drop files anywhere in '
             "the app to add them: pictures and PDFs go to Images, anything "
             "else becomes a document. On the Notes tab, .md and .txt "
             "files become notes instead, with Undo."
@@ -281,12 +290,12 @@ HELP_TOPICS: list[dict] = [
             "in the title moves to the body. The Library list's ... menu has Suggest a name. Code "
             "files get line numbers, Tab/Shift+Tab indenting and Ctrl+/ "
             "commenting, in a monospace face. Insert opens the / menu (Image opens a "
-            'file picker). Unsaved words are kept per document for two weeks. "Check with AI" reviews a document for wording issues '
+            'file picker; it takes MP4 or WebM video as a player). Unsaved words are kept per document for two weeks. "Check with AI" reviews a document for wording issues '
             "a spellchecker can't catch. The menu's Map the headings turns its "
             'headings into a new mind map. A mermaid code block (the "/" menu\'s '
-            "Flowchart, or any Mermaid diagram: sequence, class, state, entity relationship, Gantt, pie, "
-            "mind map, timeline and the rest) draws as a picture in Read and Live, in chat and Ask replies, "
-            "in a print and in the HTML export; press "
+            "Flowchart, or any Mermaid diagram: sequence, class, state, ER, Gantt, pie, "
+            "mind map, timeline and the rest) draws as a picture in Read and Live, chat and Ask replies, "
+            "prints and the HTML export; press "
             "it in Live to edit its text, and a block Mermaid cannot read stays as code with the reason under it. Print or "
             "save as PDF first asks for the page size, orientation, margins and "
             "page numbers, and a plain Ctrl+P uses the last choice; a code file prints "
@@ -294,14 +303,13 @@ HELP_TOPICS: list[dict] = [
             "and in the graph popup, drag the corner of a picture to resize it (or "
             "Tab to the corner and use the arrow keys), and its align button puts it "
             "left, centre or right. A note card and the timeline's note view have "
-            "the same align button (and the corner, apart from a card's small "
-            "thumbnails); a picture set in one place looks the same in all. "
+            "the same align button and corner; a picture set in one place looks the same in all. "
             "The status bar counts characters, words, lines and reading time as "
             "the note composer does (an emoji is one character); a code file "
-            "shows lines, characters and the language instead. The type button (and New's arrow) lists file types; Markdown is rich text, "
+            "shows lines, characters and the language instead; past 200 lines the "
+            "caret's place adds a percent through. The type button (and New's arrow) lists file types; Markdown is rich text, "
             "a .mmd diagram opens beside its picture (Library, Diagrams). Search "
-            'documents reads a window: "harbor last week" finds the harbor '
-            "ones edited last week."
+            'documents reads a time window: "harbor last week".'
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -324,11 +332,11 @@ HELP_TOPICS: list[dict] = [
         ),
         "body": (
             "The whiteboard (Library, Boards & maps) is a pannable canvas for "
-            "freehand sketches and note cards together. Hover (or focus) a Library tile to see a larger preview beside the sidebar; Escape or starting a drag hides it. Freehand sketches also "
+            "freehand sketches and note cards together. Hover (or focus) a Library tile for a larger preview beside the sidebar; Escape or a drag hides it. Freehand sketches also "
             "appear in the Library's Images sub-tab. A board's background colour "
             "and image are kept with the board. Board, Share and save, Export saves a PNG (1x, 2x "
             "or 3x, with a transparent background if you like), JPG, WebP, SVG or PDF named "
-            "after the board, or Copy image puts the picture on the clipboard (also Copy as an image in Ctrl+K), or Copy as SVG in Ctrl+K puts the SVG on the clipboard as text (right-click a selection for Export selection, Copy as image and Copy as SVG). Paste text from another app onto a board: a link "
+            "after the board (PDF: A4 or Letter, per frame or tiled), a zip with its notes, or Copy image (also in Ctrl+K) puts the picture on the clipboard, and Copy as SVG in Ctrl+K puts the SVG there as text (right-click a selection for Export selection, Copy as image and Copy as SVG). Paste text from another app onto a board: a link "
             "becomes a link box, one line a text box, a list a grid of stickies. "
             "In the command palette over a board, say what to do with the "
             'selection (or the whole board): "arrange as a grid of 3", '
@@ -386,12 +394,16 @@ HELP_TOPICS: list[dict] = [
             "as do + and - on a row. The thin strip at the feed's right edge shows how "
             "much you wrote over the whole range, labelled by month or year (Options, "
             "Dates beside the strip, hides the labels and remembers it); click or "
-            "drag it to jump. The strip under the bar walks your daily pages, and the "
+            "drag it to jump; Shift and drag reads a span, what you wrote in those days with the notes beside it; Options, Review some days asks for the two days, by keyboard or on a phone. The strip under the bar walks your daily pages, and the "
             "chip under it offers On this day, and the year menu beside the month narrows the list to one year. A note that names a "
             'day ("on Friday") sits on that day and says All day; one that '
             'names a time too ("on Friday at 3pm") shows that time. '
+            'A range ("away 3 to 7 March") sits on its first day and runs through the last in the calendar. '
             "A daily note is an ordinary note whose title is its day, such as 2026-09-13; "
-            "the strip under the bar opens or starts one, and its head steps to the day before and after."
+            "the strip under the bar opens or starts one, and its head steps to the day before and after; "
+            "after two days running with a daily note, the strip's head says how many days in a row. "
+            "A week or more with nothing written shows a line between the dates; its What happened here? "
+            "starts a page for the first empty day. A follow-on note branches off the line."
         ),
         "badge": {"label": "Timeline", "tab": "timeline"},
     },
@@ -422,7 +434,10 @@ HELP_TOPICS: list[dict] = [
             "see in place, with no reload, so the tray and Undo carry across: an Undo made in another space "
             "(from the list or the toast's own button) takes you back to it first. A second window of the app follows a "
             "switch made in the first, and an answer still on its way from the old space is dropped. "
-            "A space can be private: Private in New space or Edit space seals everything in it."
+            "A space can be private: Private in New space or Edit space seals everything in it. "
+            "Selected notes move with Move to space under the selection bar's More, files and "
+            "reminders with them; when they link to notes staying behind, it asks whether to bring those too. "
+            "Each space exports itself: the export button on its row in the picker saves it as a notebook folder."
         ),
         "badge": {"label": "Account & security", "section": "account"},
     },
@@ -473,7 +488,7 @@ HELP_TOPICS: list[dict] = [
             "background and slows the graph physics, for a slow or small machine; Auto "
             "switches it on by itself on a machine with 2 cores or 4 GB or fewer, "
             "and On or Off overrides that. The Appearance panel (Pop out at the top, "
-            "or Ctrl+K, Appearance) holds the same settings beside the app, with "
+            "or Ctrl+K, Appearance, or right-click the theme button) holds the same settings beside the app, with "
             "a strip of sections and a Peek button. The sliders' numbers (Zoom, "
             "Corner rounding, Glass blur) type in too."
         ),
@@ -524,14 +539,14 @@ HELP_TOPICS: list[dict] = [
             "The first Tab offers Skip to the list. The category list is one Tab stop: "
             "arrows, Home and End walk it, the right arrow reaches a row's menu. "
             "Press ? for the full list; Settings, Keyboard shortcuts rebinds any of "
-            "them (press a shortcut's keys, marked with a pencil, then the keys you want; type in the "
-            "field above the list to find one), and on a Mac "
+            "them (press a shortcut's keys, marked with a pencil, then the new keys; the field "
+            "above the list finds one), and on a Mac "
             "Cmd works in place of Ctrl. A button with a "
             "shortcut shows it in its tooltip, in your own binding. Everywhere: Ctrl+K "
             "the command palette, Ctrl+P find anything, Ctrl+F find on this "
-            "page, / jump to search (the chat box on Chat), Ctrl+Z undo, "
+            "page (inside a note you are editing, in that note), / jump to search (the chat box on Chat), Ctrl+Z undo, "
             "Ctrl+Shift+Z redo (on a phone, More then Commands opens the "
-            "palette), Alt+Left and Alt+Right back and forward, a double-click "
+            "palette), Alt+Left and Alt+Right back and forward, F2 rename the item you are on, a double-click "
             "on Notes or Library in the top bar back to its first sub-tab, Ctrl+, "
             "settings, Ctrl+Shift+L light or dark, Ctrl+Shift+Y show or hide the "
             "companion, Ctrl+Alt+R reload clearing "
@@ -548,7 +563,7 @@ HELP_TOPICS: list[dict] = [
             "stop the answer, Ctrl+Shift+P clip a note to your next question. "
             "Press t then a letter to jump to a tab (m works too); the panel that appears lists "
             "Go to and Do with each letter beside its name, marks the tab you are "
-            "on, and takes a click as well."
+            "on and takes a click as well."
         ),
         "badge": {"label": "Keyboard shortcuts", "section": "shortcuts"},
     },
@@ -602,6 +617,8 @@ HELP_TOPICS: list[dict] = [
         "id": "storage",
         "keywords": (
             "backup",
+            "auto backup",
+            "backup setting",
             "storage",
             "data dir",
             "where is my",
@@ -684,14 +701,14 @@ HELP_TOPICS: list[dict] = [
             "Web results fold under the answer; press a title to read one there, "
             "as text, or the arrow to open it outside. "
             "Paste a link and ask to read it: with web search on and no model "
-            "the page is fetched and told back as its main points, key terms "
-            "and sections; with it off you are told so and given the setting. "
+            "the page comes back as its main points, key terms "
+            "and sections; with it off you are told and given the setting. "
             "If a web search cannot run because SearXNG is down, the reply and the Web panel offer "
             '"Start SearXNG" ("Install SearXNG" when absent; the reply also has "Set it up in '
-            'Settings", "Open the web panel" and "Use another provider"), and the panel '
+            'Settings", "Open the web panel", "Use another provider" and "Search my notes instead"), and the panel '
             "searches again once it answers; where this app cannot start it, it says why "
-            "and links Web search settings. Banter, slang or a single word is never sent to the web: "
-            "you are asked, with a chip for your notes and one for the web (also for a question both fit). To start it "
+            "and links Web search settings. Banter, slang, a single word or a question both fit "
+            "is never sent to the web unasked: Did you mean your notes or the web?, a chip for each. To start it "
             "yourself with Docker, run: docker run -d --name searxng -p 8888:8080 "
             "-v searxng:/etc/searxng searxng/searxng, then press Auto-detect there. "
             "With SearXNG chosen and no address saved, the reply says it is not "
@@ -742,7 +759,9 @@ HELP_TOPICS: list[dict] = [
             "Archiving keeps a note, chat or document but gets it out of your "
             "everyday lists: different from the bin, since nothing archived "
             "is ever auto-cleared or at risk of being deleted. The action is "
-            "in each item's own menu (next to Delete, not grouped with it); "
+            "in each item's own menu (next to Delete, not grouped with it), and "
+            "for notes Chat does it from a sentence, such as archive the old trip notes "
+            "(the card counts them first; Undo brings them back); "
             "everything archived is still reachable from the Library's "
             "Archived filter, where Unarchive brings it straight back."
         ),
@@ -809,14 +828,14 @@ HELP_TOPICS: list[dict] = [
             "notification says when it is done; Stop ends it) and the "
             "transcript is offered to save; saved, the recorder shows its "
             "first lines with Open. "
-            "Library, Recordings searches names and transcripts (a hit plays from its line) and plays them "
-            "at 0.5 to 2x with a playhead and the time; drag the waveform to "
+            "Library, Recordings searches names and transcripts (a hit plays from its line), Import audio keeps a file; "
+            "play at 0.5 to 2x with a playhead and the time; drag the waveform to "
             "seek, press M to mark a moment with a comment, Trim, and Download audio (in the more menu); a "
             "transcribed one lists its lines with their times (press one to "
             "play from it; a line's copy button copies it, Shift-click picks a run of "
             "lines, and the transcript's more menu copies the picked lines or all of "
             "them, with or without times) and downloads them as SRT or VTT subtitles; with "
-            "the Speakers bundle (Settings, Packages) a transcript labels who speaks by voice, as Speaker 1, 2 and so on (Label speakers by voice in the menu does an old one); "
+            "the Speakers bundle (Settings, Packages) a transcript labels who speaks by voice, as Speaker 1, 2 and so on (Label speakers by voice does an old one); "
             "with only the AI on, turns are labelled from what is said. Rename a speaker names a label for good. "
             "In a document, ![[a recording's name]] plays it there. "
             "Read aloud plays an answer back to you; its item turns to Stop "
@@ -847,7 +866,7 @@ HELP_TOPICS: list[dict] = [
             'who (a title like "Sync with Ana friday 2pm" fills When and '
             "Who from its chips), then opens the meeting as a note with Agenda, Notes, Decisions "
             "and Action items; Start and open recorder does the same and opens the "
-            'recorder, writing into its Notes; press Record there (Ctrl+Shift+R opens it too). Write an action item as "- [ ] Send the deck '
+            'recorder, writing into its Notes; press Record in the recorder (Ctrl+Shift+R opens it too). Write an action item as "- [ ] Send the deck '
             '@Sam by Friday": @Name is its owner, the plain words its due. '
             "The meeting chip on the note (or its ... menu, Meeting) opens the "
             "meeting sheet: Remind me makes an action item a reminder, asking "
@@ -891,7 +910,9 @@ HELP_TOPICS: list[dict] = [
             "It never deletes anything and skips itself on battery power. It "
             "also gives a second opinion on notes that were filed by your "
             "notebook's own words while no model was available, moving the "
-            "ones the model files elsewhere."
+            "ones the model files elsewhere. After a run, What the last run "
+            "changed lists each change with its lines out and in and an Undo; "
+            "Keep all accepts the run, Undo all puts every change back."
         ),
         "badge": {"label": "Background tasks", "section": "tasks"},
     },
@@ -930,8 +951,10 @@ HELP_TOPICS: list[dict] = [
             "while smart model routing is on, on the chat model while that is "
             "off, and Settings, Models can give the guide a model of its "
             "own. With no model running it still answers from the help: "
-            "Atlas's answer is put together for your question, and the From "
-            "the help tab above it shows the topic word for word. "
+            "the answer is put together for your question, and the Help "
+            "topic tab above it shows the topic word for word. "
+            "Advice questions (should I use categories or tags?) get a "
+            "recommendation first, then the topics it comes from. "
             "It cannot read your notes or documents (ask the "
             "Chat or Ask tab for those), and nothing said to it is saved: the "
             'conversation is gone on reload, and "New chat" clears it now. '
@@ -965,7 +988,10 @@ HELP_TOPICS: list[dict] = [
             "(Ctrl/Cmd+Shift+A): this one runs fixed commands, that one "
             "answers and acts on an open-ended request. Typed as a "
             'reminder ("remind me friday 9 dentist"), its first row is '
-            "that reminder, with its chips under the box."
+            "that reminder, with its chips under the box. A typed act "
+            '("merge these notes") gets a row that shows what it would do '
+            "before you run it. In the Today digest, the counts in each "
+            "sentence are links to the notes they count."
         ),
         "badge": {"label": "Keyboard shortcuts", "section": "shortcuts"},
     },
@@ -981,7 +1007,9 @@ HELP_TOPICS: list[dict] = [
             "The Writing room is for turning rough, unstructured thoughts into "
             "a proper note before it's saved: Suggest a title there takes the "
             "title from your own words with no model, while Draft and Refine "
-            "need one and say so when pressed. A document's menu, a selection of "
+            "need one and say so when pressed. After a Draft the status line "
+            "names any time, number or [placeholder] your thoughts and notes do not hold, to check before sending. "
+            "A document's menu, a selection of "
             "text, a note under review and a selection of cards on a board have "
             "Extract notes, which does the same for a document, the text or those cards."
         ),
@@ -1053,6 +1081,8 @@ HELP_TOPICS: list[dict] = [
         "id": "document-history",
         "keywords": (
             "history",
+            "history of a document",
+            "document history",
             "version",
             "revision",
             "restore",
@@ -1124,15 +1154,15 @@ HELP_TOPICS: list[dict] = [
             "one scrolls to it and opens its answers, the check on a row accepts "
             "its one clear fix and the crossed eye ignores it, and the arrow keys "
             "walk the rows. Fix applies every clear fix at once; the ... in the "
-            "panel's head holds Check with AI, Hide all suggestions (quiets every "
-            "underline and the list until shown), Dismissed (the "
-            "suggestions put away in this document, each with a Restore), the "
+            "panel's head holds Check with AI, Check claims against my notes "
+            "(each sentence marked supported, contradicted or not found, with "
+            "its note), Hide all suggestions, Dismissed, the "
             "Dictionary and which side the panel docks on. For an awkward "
             'sentence with no mechanical fix, "Ask the AI for wordings" offers '
             "two or three alternatives; nothing changes until you choose. "
             "Manage the dictionary and the spelling preference (American, "
-            "British, Australian, Canadian or Indian) from the editor's own "
-            "dictionary dialog. LanguageTool, an optional second grammar "
+            "British, Australian, Canadian or Indian) from the "
+            "dictionary dialog (names are known). LanguageTool, an optional second grammar "
             "checker, is in Settings, Packages."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
@@ -1181,7 +1211,7 @@ HELP_TOPICS: list[dict] = [
             "gets a question back with choices you can press; an instruction "
             "the app does not understand is matched to the closest things it can do. "
             "With no model running, an answer ends with a line pointing at what to do next, "
-            "from your newest note; the Length picker applies (Quick keeps the first line only, "
+            "from your newest note; the Length picker applies (Short keeps the first line only, "
             "Detailed keeps everything). A persona is an instruction for a model, so with no "
             "model it changes nothing: the app answers in its own voice."
         ),
@@ -1378,7 +1408,7 @@ HELP_TOPICS.extend(
                 "make it formal",
             ),
             "body": (
-                "Notes tab, Writing room: pick what to write (draft a note, "
+                "The Writing room (Notes tab) drafts, rewrites and translates: pick what to write (draft a note, "
                 "continue or rewrite the draft, bullets to prose, prose to bullets, "
                 "a diagram, or translate), add notes as sources if you want it grounded in "
                 "them (a note dropped or pasted from the Tray into Your thoughts is added "
@@ -1517,7 +1547,7 @@ HELP_TOPICS.extend(
                 "then picking it from the list. The link shows on both notes as a "
                 "connection, with a menu to add a reason, open or remove it. Atlas "
                 "also suggests links as you write, and every note's menu has Link "
-                "to. The Graph draws all of them. A note's menu also has Copy wiki "
+                "to. The Graph draws them. A note's menu also has Copy wiki "
                 "link (a [[link]] for another note) and Copy app link (an address "
                 "that opens the note in the app). Delete the [[name]] and its link "
                 "goes with it; rename a note and a toast offers to rename the "
@@ -1531,17 +1561,17 @@ HELP_TOPICS.extend(
                 "worth connecting with every reason (similar wording, people or "
                 "things both name, a note both link with, a rare tag both carry) "
                 "and how sure it is (Link all above 70% over the list links every pair at "
-                "least that sure, after asking, and the More menu beside it has Suggest reasons "
+                "least that sure, after asking, and the More menu has Suggest reasons "
                 "and Explain your existing links); Tensions, notes that may disagree; Names, one "
                 "person or thing named two ways, with Merge; and Link types, a link whose own "
                 'sentence says "for example" or "continues". Accepting or '
-                "dismissing any of them teaches it which reasons to trust in your "
-                "notebook, and a dismissed one does not come back. A link's ⋮ has "
+                "dismissing any of them teaches it which reasons to trust, "
+                "and a dismissed one does not come back. A link's ⋮ has "
                 "Kind and properties: a kind says what the link is (Supports, Part "
                 "of, your own) and reads from the other note by its other name "
-                "(Supported by, Has part); Kinds of link in the command palette "
+                "(Supported by, Has part); Supersedes marks the newer note, and the older one shows Superseded by. Kinds of link in the command palette "
                 "adds, renames and deletes your own. The assistant can link two "
-                "notes with any of these kinds too, yours included."
+                "notes with these kinds."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -1713,7 +1743,8 @@ HELP_TOPICS.extend(
                 "letter, report, essay, CV and one-page proposal), planning ones, "
                 "and code ones that open in the code view (a Python script, a command "
                 "line tool, a FastAPI endpoint, JavaScript with tests, an HTML page, a "
-                "SQL schema, a README, a notebook of cells and a p5.js sketch). In a "
+                "SQL schema, a README, a notebook of cells and a p5.js sketch). The Today "
+                "button in Library, Documents opens today's document, or starts it from the Daily template. In a "
                 'document, the "/" menu\'s Templates group inserts the writing and planning ones.'
             ),
             "badge": {"label": "Templates", "section": "templates"},
@@ -1773,8 +1804,8 @@ HELP_TOPICS.extend(
                 "address",
             ),
             "body": (
-                "Settings, About says which version you have, the address and port "
-                "the app runs at, and checks for a newer one. When a check finds one, a bar appears at the top with an "
+                "Settings, About says which version and build you have, the address and port "
+                "the app runs at, whether the notebook folder can be written to, and checks for a newer one. When a check finds one, a bar appears at the top with an "
                 "Update button and a close; the Windows app installs it when you "
                 "press Update, and nothing installs before that. Closing the bar "
                 "hides it for that version, and Show the update bar turns it off. "
@@ -1824,6 +1855,8 @@ HELP_TOPICS.extend(
                 "Each row has two controls at its right edge: the circle "
                 "marks it read or unread, the cross removes just that one; the bin at the bottom "
                 "clears them all. "
+                "A reminder's row also has Done, which completes it here (a repeating "
+                "one moves to its next time). "
                 "Reminders also pop up on their own while a tab or the "
                 "desktop app is open."
             ),
@@ -1853,15 +1886,15 @@ HELP_TOPICS.extend(
             #: (documents-code.js); the chords are checked against the first.
             "body": (
                 "A document can be code: give it the extension (fix.py, index.html). "
-                "You get syntax colours, error underlines listed in the Problems "
+                "You get syntax colours (PHP loads on first open), error underlines listed in the Problems "
                 "panel, hover notes, colour swatches, indent guides and brackets "
                 "that close themselves. Spelling covers comments and strings only. Completions and snippets open as you type "
-                "(the Code completions topic). HTML and CSS have Emmet: type ! or ul>li*3 "
+                "(the Code completions topic). HTML, CSS, SCSS, Sass, Stylus and Less have Emmet: type ! or ul>li*3 "
                 "and press Enter or Tab; the command palette (Ctrl+K) has Emmet "
                 "wrap and balance inward or outward. Keys: Shift+Alt+F formats, "
                 "Ctrl+/ toggles a line comment, Shift+Alt+A a block comment, Alt+Z "
-                "wraps long lines, Ctrl+G goes to a line (on a phone the bar at the foot "
-                "has Tab, Undo and the brackets), F8 and Shift+F8 step through problems, "
+                "wraps long lines, Ctrl+G goes to a line (on a phone a bar has Tab, "
+                "Undo and the brackets), F8 and Shift+F8 step through problems, "
                 "Alt+Enter offers quick fixes, F12 goes to a definition, Shift+F12 "
                 "lists every use, Ctrl+Shift+F finds in every document, and Go to "
                 "a symbol is in the palette. Ctrl+Shift+Enter runs the file (the "
@@ -1869,18 +1902,18 @@ HELP_TOPICS.extend(
                 "output in a panel under the editor; F5 debugs it (the Debugging "
                 "code topic: F9 a breakpoint, F10 steps over, F11 while debugging "
                 "steps in (Focus mode otherwise), Shift+F11 steps out, Shift+F5 "
-                "stops); Stop ends it, and the panel's top edge drags its height "
-                "(kept for each tab). Blocks fold from the "
-                "gutter (Ctrl+Shift+[ and Ctrl+Shift+] fold and unfold, Ctrl+Alt+[ "
+                "stops); Stop ends it, and the panel's top edge drags its height. "
+                "Blocks fold from the "
+                "gutter (Ctrl+Shift+[ and Ctrl+Shift+] fold and unfold, Ctrl+Alt+. toggles one, Ctrl+Alt+[ "
                 "and Ctrl+Alt+] all of them). "
                 "Its tabs: Output, Problems, Tests, Console (Python or JavaScript, "
                 "in what the run left) and Debug. Ctrl+J shows it, Ctrl+Shift+M "
                 "Problems, Ctrl+Shift+Y the Console, Ctrl+Shift+D Debug; "
                 "Ctrl+Shift+P or F1 runs a command by name (words that match none offer Search notes for), Ctrl+\\ splits the "
-                "editor, Ctrl+K Ctrl+S lists every key, and Outline follows the "
-                "caret. Minimap (Editor and layout, "
-                "off at first) maps the whole file; Compare with a saved version "
-                "(palette) shows the changes inline, with Reject to put a hunk back."
+                "editor, Ctrl+K Ctrl+S lists the keys here, and Outline follows the "
+                "caret. Minimap (Editor and layout) "
+                "maps the whole file; Compare with a saved version or another document "
+                "(palette) shows changes inline; Reject undoes a hunk."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1904,6 +1937,28 @@ HELP_TOPICS.extend(
                 "first and reopens where you were. Close file ends the open tab and "
                 "shows its neighbour, and a middle-click closes any tab. A prose "
                 "document never shows the strip."
+            ),
+            "badge": {"label": "Library", "tab": "library"},
+        },
+        {
+            "id": "vim-keys",
+            "keywords": (
+                "vim",
+                "vim keys",
+                "vim mode",
+                "vi keys",
+                "modal editing",
+                "normal mode",
+                "insert mode",
+                "visual mode",
+                "dd",
+            ),
+            #: Written from `documents-ide.js` (L-documents-41).
+            "body": (
+                "Vim keys, in the document's ... menu, gives the editor Vim's modes and keys in "
+                "code and in documents. It is off until you turn it on, and the choice is kept in "
+                "this browser. Esc goes to Normal, i inserts, v selects, dd deletes a line, u undoes, "
+                ":w saves. The bar shows the mode while it is on: NORMAL, INSERT or VISUAL."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1965,7 +2020,7 @@ HELP_TOPICS.extend(
             "body": (
                 "Mind maps live in the Library, under Boards & maps; New's arrow, then Mind "
                 "map, opens Untitled map N with its central topic ready to type over "
-                "(what you type names the map too). A note's ⋮ menu, under AI actions, Make a mind map, "
+                "(what you type names the map too). A note's ⋮ menu, under Atlas, Make a mind map, "
                 "builds one from that note: its title in the centre, its headings and "
                 "lists as branches. In Chat, an answer's Mind map this and the chat menu's "
                 "Make a mind map of this chat do the same for the answer or the whole "
@@ -1999,5 +2054,6 @@ HELP_TOPICS.extend(TAIL_TOPICS)
 #: (INBOX 430): the second half of the reference, in its own module
 #: (help_topics_more.py) so this one stays about how an answer is found.
 HELP_TOPICS.extend(MORE_TOPICS)
+help_targets.apply(HELP_TOPICS)  # each tab-level topic rings its own control (L51)
 # The speller reads the help text for the app's own vocabulary (see spelling.set_topic_source).
 spelling.set_topic_source(lambda: [*HELP_TOPICS, *MORE_TOPICS])

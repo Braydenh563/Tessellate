@@ -19,7 +19,7 @@
   /* The `.modal-overlay` tier (01-forms-settings.css): the confirm dialog a
      close raises is a `.modal-overlay` appended later, so it stacks above
      this by DOM order. */
-  z-index: 1010;
+  z-index: calc(var(--layer-sheet) + 1);
 }
 #sketch-overlay.hidden {
   display: none;
@@ -53,7 +53,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin: 0;
+  /* The owner asked for more room under the title row (INBOX 620): the root's gap plus this is 16px. */
+  margin: 0 0 var(--space-3);
 }
 .sp-title {
   display: flex;
@@ -572,7 +573,8 @@
 .sp-message.sp-error {
   color: var(--error);
 }
-.sp-foot :is(.sp-download, .sp-save) {
+.sp-foot .sp-download,
+.sp-foot .sp-save {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);

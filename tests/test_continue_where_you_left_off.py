@@ -94,3 +94,23 @@ def test_a_plain_read_is_not_an_open(client):
     peeked = client.get(f"/entries/{made['id']}").json()
     assert peeked["access_count"] == 0 and peeked["last_opened_at"] is None
     assert client.get(f"/entries/{made['id']}?open=1").json()["access_count"] == 1
+
+
+def test_the_opened_stamp_carries_its_offset_like_every_other_time(client, monkeypatch):
+    """CI failure 2026-12-01: `last_opened_at` came back with no offset
+    ("...:30.011989") while `created_at` said "...:30Z". A string compare put
+    the opened note behind one written in the same second, and the browser read
+    the offset-less stamp as local time. Both land in one pinned second here."""
+    from datetime import datetime, timezone
+
+    from tests._clock import pin_clock
+
+    pin_clock(monkeypatch, datetime(2026, 8, 1, 12, 0, 30, tzinfo=timezone.utc))
+    first = client.post("/entries", json={"content": "The older note"}).json()
+    client.post("/entries", json={"content": "The newer note"})
+
+    client.get(f"/entries/{first['id']}?open=1")
+    # Read back from disk: the open response still holds the in-memory value.
+    rows = {r["id"]: r for r in client.get("/entries", params={"limit": 50}).json()}
+    stamp = rows[first["id"]]["last_opened_at"]
+    assert stamp.endswith(("Z", "+00:00")), stamp

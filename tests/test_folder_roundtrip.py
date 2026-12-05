@@ -19,6 +19,13 @@ from tessellate.api.routes_settings_transfer import _parse_frontmatter
 from tessellate.core import deps
 from tessellate.entry import app_import, export_folder
 from tests.fixtures import notebook500
+from tests._clock import SUITE_NOW, pin_clock
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
 
 
 def first_difference(a: object, b: object, path: str = "") -> str | None:
@@ -111,9 +118,9 @@ def _import(data: bytes):
 
 def test_the_500_note_notebook_comes_back_equal_on_every_field(exported):
     before, data = exported
-    t0 = time.perf_counter()
+    t0 = time.process_time()
     session, result, written = _import(data)
-    took = time.perf_counter() - t0
+    took = time.process_time() - t0
     after = export_folder.snapshot(session, deps.get_config().uploads_dir)
     session.close()
     print(f"\nimport of {len(result.notes)} notes and boards: {took:.2f} s; skipped {len(result.skipped)}")
@@ -241,7 +248,7 @@ def test_a_connector_and_a_map_reference_come_back_joined_to_their_items(client,
 def test_a_note_binned_long_ago_comes_in_with_a_fresh_bin_period(exported):
     """It used to keep its old date, so the next start purged what the import
     had just made. A note still inside the bin's days keeps its own date."""
-    from datetime import datetime, timedelta, timezone
+    from datetime import timedelta, timezone
 
     from sqlalchemy import select
 
@@ -252,7 +259,7 @@ def test_a_note_binned_long_ago_comes_in_with_a_fresh_bin_period(exported):
     try:
         binned = list(session.scalars(select(Entry).where(Entry.is_deleted.is_(True))))
         assert len(binned) == len([r for r in before["notes"].values() if r["is_deleted"]]) > 0
-        floor = datetime.now(timezone.utc) - timedelta(minutes=5)
+        floor = SUITE_NOW - timedelta(minutes=5)
         for entry in binned:
             stamp = entry.deleted_at if entry.deleted_at.tzinfo else entry.deleted_at.replace(tzinfo=timezone.utc)
             assert stamp > floor, (entry.id, entry.deleted_at)

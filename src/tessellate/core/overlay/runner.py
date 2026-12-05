@@ -62,7 +62,7 @@ BLEND_S = 0.12
 BLEND_LOOK_S = 0.24
 BLEND_STEPS = 7
 BLEND_TICK_MS = 16
-BLENDED = ("stand", "walk", "idle", "look", "sit", "sleep", "wave", "land", "hang", "hang_one", "dangle", "kick", "meditate")
+BLENDED = ("stand", "walk", "idle", "look", "sit", "sleep", "wave", "land", "hang", "hang_one", "hang_sloth", "hang_feet", "dangle", "kick", "meditate", "lean", "back_float")
 BUSY_EVERY = 2.0
 #: A flight or a fall holds the periodic reads back this long at most (s): longer than any throw is in the air, so it is a
 #: bound, not a pace (`OverlayRunner._aloft`).
@@ -365,6 +365,9 @@ class OverlayRunner:
 
     def stop(self) -> None:
         self._stopped = True
+        counts = self.engine.warp_counts() if self.engine is not None else {}
+        if counts:  # L152: how its far moves went, counts only, so the log shows whether one way of moving dominates
+            logger.info("overlay: far moves by kind %s, perch spells %d", counts, self.engine.perch_spells)
         if self.host:
             self.host.stop()
         self.host = None

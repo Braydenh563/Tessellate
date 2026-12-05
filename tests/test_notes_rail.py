@@ -20,13 +20,14 @@ import re
 from pathlib import Path
 
 from tests._app_js import app_js_text
-from tests._css_paths import CSS_DIR
+from tests._app_js import index_html_text
+from tests._css_paths import css_glob_text
 
 ROOT = Path(__file__).resolve().parent.parent
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+HTML = index_html_text()
 LIST_JS = (ROOT / "frontend" / "js" / "notes-list.js").read_text(encoding="utf-8")
 CONNECTIONS_JS = (ROOT / "frontend" / "js" / "connections.js").read_text(encoding="utf-8")
-CSS = "\n".join(p.read_text(encoding="utf-8") for p in sorted(CSS_DIR.glob("*.css")))
+CSS = css_glob_text()
 
 
 def _rail_markup() -> str:
@@ -92,7 +93,11 @@ def test_the_rail_gives_way_before_the_list_drops_under_600():
     and re-decides when the sidebar is resized."""
     assert "const NOTES_RAIL_MIN_READING = 600;" in LIST_JS
     body = LIST_JS.split("async function renderNotesRail(")[1].split("\n}\n")[0]
-    assert "NOTES_RAIL_MIN_READING" in body and "getBoundingClientRect().width" in body
+    assert 'renderNotesRail.ro?.observe($("entry-list"))' in body
+    # L705: the measure moved into a resize observer (it runs after layout), so the render forces none.
+    assert "getBoundingClientRect" not in body
+    watcher = LIST_JS.split("renderNotesRail.ro = new ResizeObserver(")[1].split("\n      });\n")[0]
+    assert "NOTES_RAIL_MIN_READING" in watcher and "getBoundingClientRect().width" in watcher
     assert "new ResizeObserver(" in LIST_JS and '.observe($("sidebar"))' in LIST_JS
 
 

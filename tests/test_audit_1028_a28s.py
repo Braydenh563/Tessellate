@@ -7,12 +7,12 @@ measured in the sweep named in its CHANGELOG line.
 
 from __future__ import annotations
 
-from tests._app_js import JS_DIR, app_js_text
+from tests._app_js import JS_DIR, app_js_text, frontend_text
 
 
 def _js(name: str) -> str:
     """A lazy bundle's file, which `app_js_text()` (the boot scripts) does not hold."""
-    return (JS_DIR / name).read_text(encoding="utf-8")
+    return frontend_text(name) if name.startswith("whiteboard") or name == "documents.js" else (JS_DIR / name).read_text(encoding="utf-8")
 
 
 def _between(text: str, start: str, end: str) -> str:
@@ -46,7 +46,7 @@ def test_u38_a_document_title_another_has_is_said_once_and_left_as_typed():
 
 def test_u48_the_export_dialog_opens_on_the_whole_board_when_nothing_is_selected():
     """U48: "On screen" was the first export's scope and put "(view)" in its file name."""
-    block = _between(_js("whiteboard.js"), "function wbExportBoard()", "const overlay = ")
+    block = _between(_js("whiteboard.js"), "function wbExportBoard(", "const overlay = ")  # takes { branch } since L267
     assert 'let scope = hasSelection ? "selection" : "whole";' in block
 
 
@@ -63,7 +63,7 @@ def test_b28_a_picture_pasted_as_markup_or_an_address_is_placed_or_refused_with_
     """B28: the board's paste took files and text only, and no picture was checked
     against the upload cap before the request."""
     source = _js("whiteboard.js")
-    assert "const wbPictureCap = 50 * 1024 * 1024;" in source
+    assert "wbPictureCap = 50 * 1024 * 1024;" in source
     assert "if (file.size > wbPictureCap) return wbPictureTooBig();" in source
     handler = _between(source, 'document.addEventListener("paste", (e) => {', 'document.addEventListener("copy"')
     assert "wbPastedPictureAddress(data, html)" in handler

@@ -17,7 +17,7 @@ the case. Read-only: no repo edits except your one findings file.
    touch emulation.
 3. Skip what `docs/roadmap/LEDGER.md`,
    `docs/roadmap/INBOX.md` and the plans already hold, unless it is still
-   broken on this head (then say "still open, re-verified").
+   broken on this head (then say "open, re-verified").
 
 ## Lenses (every one, every surface)
 
@@ -80,4 +80,4 @@ Findings are LEDGER rows (`python scripts/ledger.py add`, one per finding, plan 
 3. What is already good (one line each) and what you could not verify.
 
 Report to the orchestrator in five lines: counts by severity and kind, the
-top five, the file path.
+top five, the row ids.

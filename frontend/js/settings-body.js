@@ -57,7 +57,7 @@ const SURFACES = Object.assign(new Map(), {
     return entry.frag;
   },
 
-  //: Whether the unbuilt surface holds the id: its parsed fragment when it has one, else the ids named in
+  //: Whether the surface not yet drawn holds the id: its parsed fragment when it has one, else the ids named in
   //: its raw text, listed once (a pass over 700 KB at the first miss, then a lookup).
   holds(name, entry, id) {
     if (entry.frag || entry.tpl.content) return !!SURFACES.fragment(name, entry).getElementById(id);
@@ -111,6 +111,10 @@ function surfaceBuild(name) {
   window.hideClosedDockMenuLists?.(host);
   window.localizeStaticChords?.(host);
   window.stampShortcutTitles?.(host);
+  //: And the scrolling strips' fade and reveal (L419: the Library tabs had neither).
+  for (const bar of host.querySelectorAll?.(".edge-fade") || []) window.edgeFadeWire?.(bar);
+  //: The "Press / for blocks" hint went on the boxes present at DOM ready; this surface's are new.
+  window.editorHintAllPlaceholders?.();
   for (const run of entry.after.splice(0)) try { run(); } catch (error) { console.error(error); }
   return true;
 }

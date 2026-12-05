@@ -5,10 +5,11 @@ with it"). The card's drag left the four arrows on the old box until release
 every step after the fix, measured by a one-off sweep).
 """
 
+from tests._app_js import frontend_text
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
+SOURCE = frontend_text("whiteboard.js")
 
 
 def _block(opener: str, closer: str) -> str:
@@ -17,7 +18,7 @@ def _block(opener: str, closer: str) -> str:
 
 
 def test_card_resize_drag_updates_arrows_and_links_each_frame():
-    drag = _block("  function nodeResizeDrag(handle) {", "  function nodeRotateDrag()")
+    drag = _block("renderWhiteboard.parts.nodeResizeDrag = function nodeResizeDrag(handle) {", "renderWhiteboard.parts.nodeRotateDrag =")
     assert '_linkedSketches = wbLinkedSketchesFor(d.id, "node")' in drag
     assert "wbUpdateLinkedSketches(d.id, d._linkedSketches)" in drag
     assert "wbQueueSelectionBar()" in drag
@@ -25,7 +26,7 @@ def test_card_resize_drag_updates_arrows_and_links_each_frame():
 
 
 def test_object_resize_drag_updates_arrows_and_links_each_frame():
-    drag = _block("  function resizeDrag(handle) {", "  function objectRotateDrag()")
+    drag = _block("function resizeDrag(handle) {", "function objectRotateDrag()")
     assert "wbUpdateLinkedSketches(d.id, d._linkedSketches)" in drag
     assert "wbQueueSelectionBar()" in drag
 

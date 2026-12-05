@@ -51,8 +51,9 @@ With default settings the server offers **28 tools**, all of them reads (of 73 i
 | `add_whiteboard_card` | write | Place an existing note as a card on a whiteboard board. |
 | `add_whiteboard_link` | write | Draw a link between two cards already on a whiteboard board (add_whiteboard_card first). |
 | `audit_link_reasons` | write | Audits vague graph link reasons (like 'similar in meaning') and rewrites them by deducing a specific reason based on both notes. |
+| `restore_link_reasons` | write | Put back link reasons an audit rewrote. Pass the log_id its undo gave; only for undoing an audit. |
 | `check_learned` | write | Check what the app learned about the user: re-read every claim and question it worked out against its note as written now, retire what no longer holds (note edited or deleted, a joke, quote or draft, marked wrong, repeated) and flag what needs a look (two notes disagree, a date that has passed). The retired ones can be undone in Settings, What it learned. |
-| `complete_reminder` | write | Mark a reminder done (or not done). |
+| `complete_reminder` | write | Mark a reminder done, or open again. |
 | `create_category` | write | Make a new category. |
 | `create_document` | write | Write a new long-form document (an essay, a report, a write-up) and save it. |
 | `create_mindmap` | write | Create an empty mindmap with one root topic on it, for 'start a mind map about X'. |
@@ -62,6 +63,10 @@ With default settings the server offers **28 tools**, all of them reads (of 73 i
 | `link_map_nodes` | write | Draw a cross-link between two existing nodes on one mindmap, what a tree can't express ('this depends on that'); read_mindmap gives their ids. |
 | `link_notes` | write | Connect a note to one or more related notes. |
 | `map_from_note` | write | Make a mind map from one note in one call, for 'turn this note into a map': its title is the centre, its headings and lists the branches. |
+| `archive_note` | write | Archive notes, or bring them back (archived false). Archived notes are kept, never deleted. |
+| `find_stale_notes` | read | Notes not written, edited or opened for a span, oldest first. Favourites and archived notes are left out. |
+| `count_month_figures` | read | A month in numbers: notes written, reminders finished, what the notes record as spent, each with its note ids. |
+| `get_person_page` | read | Everything the notes hold about one person: the notes naming them, the notes linked to those, and open reminders that name them. |
 | `pin_note` | write | Add a note to Favourites (or remove it). |
 | `place_library_item` | write | Place a library item (a ref from list_library) on a board, centred at x, y. |
 | `rename_category` | write | Rename a category; merges if the new name is already taken. |
@@ -130,6 +135,7 @@ Packaged app (the in-app snippet fills in the real executable path):
 
 - **Claude Desktop:** Settings, Developer, Edit config opens `claude_desktop_config.json`; merge the `mcpServers` entry in and restart Claude Desktop.
 - **Claude Code:** `claude mcp add tessellate -e TESSELLATE_DATA_DIR=/path/to/your/data -e TESSELLATE_MCP_TOKEN=<token> -- /path/to/python -m tessellate.mcp_server`, or put the same entry in a project `.mcp.json`.
+- **VS Code:** no extension is needed: VS Code runs MCP servers itself. Put the same command, arguments and environment in `.vscode/mcp.json` under `"servers": {"tessellate": {"type": "stdio", "command": ..., "args": [...], "env": {...}}}`, or run MCP: Add Server from the Command Palette, then pick the Tessellate tools in Copilot Chat's agent mode.
 - **Other clients:** any client that can launch a stdio server takes the same command, arguments and environment. The server speaks MCP protocol versions 2025-06-18, 2025-03-26 and 2024-11-05.
 
 ## Security model

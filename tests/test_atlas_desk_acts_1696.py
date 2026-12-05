@@ -67,6 +67,17 @@ ACTS = {
     "dinner": ("act.dinner", ["nmp-bowl", "nmp-spoon"], 8),
     "bubbles": ("act.blow_bubbles", ["nmp-wand"], 5),
     "knit": ("act.knit_starlight", ["nmp-needles"], 6),
+    #: L178 (2026-11-21): the catalogue's ten idle acts built on both sides.
+    "cloudpillow": ("act.cloud_pillow", ["nmp-cloud"], 6),
+    "plane": ("act.paper_plane", ["nmp-plane"], 5),
+    "conduct": ("act.conduct", ["nmp-baton"], 1.5),
+    "sketch": ("act.sketch_view", ["nmp-sketch"], 7),
+    "kneel": ("act.kneel_look", ["nmp-speck"], 2.4),
+    "leanedge": ("act.lean_on_edge", ["nmp-ledge"], 8),
+    "tailchase": ("act.tail_chase", [], 1.6),
+    "tailstretch": ("act.tail_stretch", [], 3),
+    "balance": ("act.balance_walk", [], 2),
+    "skyfloat": ("act.stargaze_awake", [], 7),
 }
 
 
@@ -149,9 +160,10 @@ def test_the_face_smiles_now_and_then_and_never_frowns(key):
 
 
 SAMPLER = r"""
-const css = process.argv[1];
-const act = process.argv[2];
-const cycle = +process.argv[3];
+// The sheet comes on stdin: past 128 KB it no longer fits in one argument (E2BIG, L178).
+const css = require("fs").readFileSync(0, "utf8");
+const act = process.argv[1];
+const cycle = +process.argv[2];
 const frames = (name) => {
   const at = css.indexOf("@keyframes " + name + " {");
   let depth = 0, i = css.indexOf("{", at), start = i + 1, out = [];
@@ -187,7 +199,7 @@ console.log(JSON.stringify(out));
 @needs_node
 @pytest.mark.parametrize("key", sorted(ACTS))
 def test_over_a_cycle_the_arm_the_eyes_and_the_tail_have_moved(key):
-    run = subprocess.run(["node", "-e", SAMPLER, LAZY, key, str(ACTS[key][2])], capture_output=True, text=True)
+    run = subprocess.run(["node", "-e", SAMPLER, key, str(ACTS[key][2])], input=LAZY, capture_output=True, text=True)
     assert run.returncode == 0, run.stderr[-1500:]
     got = json.loads(run.stdout)
     for part, samples in got.items():
@@ -214,7 +226,7 @@ def test_the_pick_is_the_weighted_choice_and_never_repeats_back_to_back():
 
 def test_miffed_and_smirk_are_atlas_faces_with_a_cue_a_look_and_a_trigger():
     """D4: the desk's two attitude faces. Each is a mood (words, cue, face rules, arms per look) and something reaches it."""
-    css = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
     for mood in ("miffed", "smirk"):
         assert re.search(rf'^  {mood}: \{{ words: "[^"]+", cue: "rest" \}},$', ATLAS, re.M), mood
         assert f"  {mood}: (g) =>" in ATLAS and f'[data-atlas-mood="{mood}"] .atl-cue-{mood}' in LAZY, mood
@@ -226,7 +238,8 @@ def test_miffed_and_smirk_are_atlas_faces_with_a_cue_a_look_and_a_trigger():
     smirk = re.search(r'\.nm-atlas\[data-atlas-mood="smirk"\] \{([^}]*)\}', css).group(1)
     assert "--atl-m-smug: 1" in smirk and "--atl-bl-y: -" in smirk
     # What reaches them: a pout, a grumble, a shake and a facepalm (miffed), a shrug (smirk).
-    assert re.search(r'\{ unimpressed: "miffed", angry: "miffed", nervous: "worried", sly: "smirk" \}', AVATARS)
+    # (L-ui-modernisation-101 added `excited: "delighted"` to the same map.)
+    assert re.search(r'\{ unimpressed: "miffed", angry: "miffed", nervous: "worried", sly: "smirk", excited: "delighted" \}', AVATARS)
     assert 'shrug: "sly"' in AVATARS and "isAtlasSeed(buddy.dataset.seed" in AVATARS
 
 
@@ -262,7 +275,7 @@ def test_asleep_the_rings_dim_the_nebula_draws_in_and_the_pose_says_so():
 def test_the_slow_down_keeps_the_planets_where_they_are_and_the_waking_rings_ease_back():
     """A longer `animation-duration` on a running loop jumped the planets up to 50 degrees (measured), so the nap changes the
     playback rate instead, and the rings' opacity is a transition both ways."""
-    css08 = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
+    css08 = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
     assert re.search(r"#nm-buddy \.atl-figure-box > \.atl-orbits \{[^}]*transition: [^;}]*opacity", css08)
     life = unwrapped((JS / "atlas-life.js").read_text(encoding="utf-8"))
     assert 'classList.contains("nmb-act-blanket") ? 1 / 3 : 1' in life

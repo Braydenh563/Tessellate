@@ -92,7 +92,9 @@ async function askUpdateChoiceOnce() {
   //: last in `FIRST_RUN_ORDER` (onboarding.js). Measured before: on a first
   //: start it took the welcome's Skip from under the pointer, and it opened
   //: with the tour's first card in the same 0.4 s.
-  const ask = () => confirmDialog(
+  //: Answered while it waited its turn in the first-run queue (another tab, or
+  //: Settings, About): never asked twice; `undefined` stores nothing below.
+  const ask = () => prefsCache?.update_choice_made !== false ? Promise.resolve(undefined) : confirmDialog(
     "Check for updates automatically?\n\nTessellate can look for a newer version each time it starts. " +
       "Nothing about your notes is sent. You can change this in Settings, About.",
     { confirmLabel: "Check automatically", cancelLabel: "Don't check", danger: false }
@@ -109,7 +111,7 @@ async function askUpdateChoiceOnce() {
     if ($("pref-update-check")) $("pref-update-check").checked = Boolean(saved.update_check_enabled);
     if ($("pref-auto-update")) $("pref-auto-update").checked = Boolean(saved.auto_update_enabled);
   } catch (error) {
-    toast(error.message || "Couldn't save that answer.", true);
+    toast(error.message || voiceLine("failed", "save that answer"), true);
     return;
   }
   if (yes) await checkForUpdate(true);
@@ -195,7 +197,7 @@ async function showUpdateBar(result) {
     // success the app exits itself shortly after (routes_update.py).
     if (!ok) {
       update.disabled = false;
-      toast(text.textContent || "Couldn't apply the update.", true);
+      toast(text.textContent || voiceLine("failed", "apply the update"), true);
     }
   }, false);
   // Closable notice recipe (DESIGN.md): the icon-only ghost button is the last child.

@@ -29,7 +29,7 @@ def test_deleting_a_turn_recounts_the_header_a20():
 
 
 def test_a_reopened_chat_recounts_its_header_a20():
-    js = (Path(__file__).resolve().parents[1] / "frontend/js/sheets-selects.js").read_text(encoding="utf-8")
+    js = (Path(__file__).resolve().parents[1] / "frontend/js/chat-list.js").read_text(encoding="utf-8")
     assert "renderChatTurnCount();\n  lazyScript(\"/js/chat-time.js\")" in js
 
 
@@ -81,7 +81,7 @@ def test_a_rename_is_bounded_and_a_blank_one_cannot_be_saved_a33():
 
 def test_naming_with_atlas_speaks_once_a34():
     js = app_js_text()
-    assert "Kept the first question as the title." in js
+    assert 'voiceLine("done", "Kept the first question as the title")' in js
     assert "Used the first question as the title.\"," not in js
 
 

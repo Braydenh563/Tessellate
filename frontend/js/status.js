@@ -94,14 +94,14 @@ function storedNotifications() {
 // runs every thirty seconds and must not add the same fired reminder twice.
 //: Returns the row's id (null when nothing was recorded), so a toast's live
 //: action can be tied to its row (`keepToastAction`).
-function recordNotification({ kind, title, detail = "", key = "", action = null, runId = "" }) {
+function recordNotification({ kind, title, detail = "", key = "", action = null, runId = "", reminderId = null, reminderDue = null, brief = null }) {
   if (kind !== "reminder" && notificationsMuted()) return null;
   const items = storedNotifications();
   const id = key || `${kind}:${title}:${Date.now()}`;
   if (key && items.some((n) => n.id === id)) return null;
   if (key && dismissedNotificationIds().has(id)) return null;
   //: `runId` ties a "Started:" row to its run, so the ending can replace it.
-  items.push({ id, kind, title, detail, at: Date.now(), action, ...(runId ? { runId } : {}) });
+  items.push({ id, kind, title, detail, at: Date.now(), action, ...(runId ? { runId } : {}), ...(reminderId ? { reminderId, reminderDue } : {}), ...(brief ? { brief } : {}) });
   if (!prefs.set(NOTIFICATIONS_KEY, JSON.stringify(items.slice(-MAX_NOTIFICATIONS)))) {
     return null; // storage refused: the toast still shows, the row is not kept
   }
@@ -298,7 +298,7 @@ $("notif-activity-mode")?.addEventListener("change", async (event) => {
       body: JSON.stringify({ agent_activity_notices: value }),
     });
   } catch (error) {
-    toast(error.message || "Couldn't save that notification setting.", true);
+    toast(error.message || voiceLine("failed", "save that notification setting"), true);
   }
   renderAgentActivityMode();
 });
@@ -344,7 +344,7 @@ function keepToastAction(message, label, run, { go = null, record = true, kind =
     run = async function backThenRun() {
       if (await spaceEnterFor({ space })) return inner();
       //: The space may have been deleted since: a situation, not a fault.
-      toast("Couldn't go back to the space it was made in.", "info", { action: ["Try again", backThenRun] });
+      toast(voiceLine("failed", "go back to the space it was made in"), "info", { action: ["Try again", backThenRun] });
     };
   }
   if (!record) return () => run();
@@ -388,7 +388,10 @@ function syncNotifBlocked() {
   for (const line of document.querySelectorAll(".notif-blocked")) line.classList.toggle("hidden", !blocked);
 }
 
+//: Both lines are built lazily, so each surface syncs when it is built; the Reminders
+//: one stayed hidden until the next poll before (L914).
 onSurface("settings", syncNotifBlocked);
+onSurface("reminders", syncNotifBlocked);
 
 function askNotificationPermission() {
   if ("Notification" in window && Notification.permission === "default") {
@@ -581,13 +584,14 @@ const openReminderList = (() => {
   let cache = { stamp: "", all: null };
   return async () => {
     const look = await apiJson("/reminders/due", { silent: true }).catch(() => null);
-    if (look?.stamp && cache.all && look.stamp === cache.stamp) return { all: cache.all, fetched: false };
-    const all = await apiJson("/reminders?include_done=false", { silent: true }).catch(() => null);
+    if (look?.stamp && cache.all && look.stamp === cache.stamp) return { all: cache.all, fetched: false, open: look?.open };
+    //: A month covers the longest early alert (43200 minutes); later ones are not announced yet.
+    const all = await apiJson("/reminders?include_done=false&due_within_days=31", { silent: true }).catch(() => null);
     if (!all) return null;
     //: The stamp was read first, so a change in between leaves the cache looking
     //: older than the list, and the next look fetches again: the safe side.
     cache = { stamp: look?.stamp || "", all };
-    return { all, fetched: true };
+    return { all, fetched: true, open: look?.open };
   };
 })();
 
@@ -610,6 +614,11 @@ async function checkDueReminders() {
   if (!looked) return; // server asleep or locked, say nothing rather than guess
   const all = looked.all;
   const due = paintReminderList(all);
+  //: The list is a month's window; the status bar's open count is the whole notebook's.
+  if (Number.isInteger(looked.open) && reminderCounts.open !== looked.open) {
+    reminderCounts = { ...reminderCounts, open: looked.open };
+    renderStatusBar();
+  }
   //: Painting only: announcing stays with the tab that asked. An unchanged
   //: list was already sent when it was fetched.
   if (looked.fetched) reminderChannel?.postMessage(all);
@@ -630,6 +639,14 @@ async function checkDueReminders() {
   //: The companion holds up a small bell (avatars.js).
   if (typeof nameMarkBuddyCue === "function") nameMarkBuddyCue("bell");
 
+  //: The meeting-prep brief (L-general-11): a due reminder that names a
+  //: person or topic the notebook knows brings its newest notes, looked up
+  //: now, at fire time. Three lookups at most; a private one asks nothing.
+  const briefs = await Promise.all(fresh.map((r, i) => (r.early || r.notice || i >= 3
+    ? null
+    : apiJson(`/reminders/${r.id}/brief`, { silent: true }).then((b) => (b?.notes?.length ? { subjects: b.subjects, notes: b.notes.map(({ id, title }) => ({ id, title })) } : null)).catch(() => null))));
+  fresh.forEach((r, i) => { if (briefs[i]) r.brief = briefs[i]; });
+
   // Into the centre as well as onto the screen (§36E). A toast and a system
   // notification are both moments; this is the record that outlives them, and
   // it is the difference between "I think something was due" and knowing what.
@@ -640,6 +657,10 @@ async function checkDueReminders() {
       detail: `${reminder.early ? "Coming up" : "Came due"}${reminder.target_title ? `, about ${toastName(reminder.target_title)}` : ""}`,
       key: reminderNoticeKey(reminder),
       action: { tab: "reminders" },
+      //: Done from the bell (an early alert is not due yet, so it has none).
+      reminderId: reminder.early ? null : reminder.id,
+      reminderDue: reminder.due_at,
+      brief: reminder.brief || null,
     });
   }
 
@@ -922,6 +943,7 @@ function toastStack(box, change) {
   for (const t of [...box.children]) if (!before.has(t) && top) box.prepend(t);
   toastLayout(box);
   if (box.id === "toast-box") toastYield();
+  if (box.id === "toast-box") toastClear();
   const cs = getComputedStyle(box);
   const ms = parseFloat(cs.getPropertyValue("--ui-base")) * 1000;
   if (!ms || toastReduced()) return;
@@ -1042,12 +1064,31 @@ function toastYield(target = document.activeElement) {
   //: In a dialog a timed toast steps aside too: the pointer resting on it
   //: holds its timer, so the last import's Undo sat on the next preview's
   //: Import for as long as the press was tried (E2E import, 2026-11-01).
+  //: And the guided tour's lit control (L-general-14): focus is on the step
+  //: card's Next, so the control the step points at was not counted, and at
+  //: 1440 a toast sat on Chat's mode switch and gear for their whole steps.
+  const spot = $("tour-spot");
+  const lit = spot && !spot.classList.contains("hidden") ? spot.getBoundingClientRect() : null;
   box.classList.toggle("is-yielding", [...box.children].some((el) => {
     const b = el.getBoundingClientRect();
-    return (!wide && meets(b, focused)) || ((area?.role == "dialog" || !el.toastTimer) && work.some((r) => meets(b, r)));
+    return (!wide && meets(b, focused)) || (lit && meets(b, lit)) || ((area?.role == "dialog" || !el.toastTimer) && work.some((r) => meets(b, r)));
   }));
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
+
+//: **A toast never sits over a Settings switch on a phone** (L-general-94, owner 2026-12-01): at 390 the
+//: toast stands on the bottom of the window, where Settings' last switches scroll to, and a tap on its
+//: words dismisses it instead of reaching the switch. Settings' scroller gets bottom padding equal to the
+//: toast's reach from the window's foot, so every row can scroll clear of it (written inline, from
+//: `toastStack`: a new custom property would break the token budget). A toast held at the top (the Chat
+//: tab, wide windows) clears nothing.
+function toastClear() {
+  const box = $("toast-box"), pane = document.querySelector("#settings-modal .modal-content");
+  const r = box?.children.length ? box.getBoundingClientRect() : null;
+  const pad = r && innerWidth < 600 && r.top > innerHeight / 2 ? `calc(var(--space-7) + ${Math.ceil(innerHeight - r.top)}px)` : "";
+  pane?.style.setProperty("padding-bottom", pad);
+  pane?.style.setProperty("scroll-padding-bottom", pad);
+}
 
 //: **Where a toast goes** (INBOX 470): inside the open modal dialog while
 //: there is one, because a modal makes everything outside it inert and draws
@@ -1133,6 +1174,7 @@ let lastToastKey = "";
 const VOICE = {
   failed: "Couldn't {what}.",
   failed_why: "Couldn't {what}: {why}",
+  done: "{what}.",
 };
 
 //: **A toast names the thing** (CHAT_PLAN section 1 row 3): `“Passport
@@ -1154,10 +1196,10 @@ function toastName(text, fallback = "it", limit = 48) {
   return `“${flat.length > limit ? `${flat.slice(0, limit - 1).trimEnd()}…` : flat}”`;
 }
 
-function voiceLine(key, slots = {}) {
-  const why = slots.why ? String(slots.why).trim() : "";
-  const shape = VOICE[key === "failed" && why ? "failed_why" : key] || "";
-  return shape.replace(/\{(\w+)\}/g, (_, name) => (name === "why" ? why : String(slots[name] ?? "")));
+function voiceLine(key, what = "", why = "") {
+  //: `voiceLine("failed", "open that", why)`: the sentence the realiser's table says, "Couldn't open that: why".
+  why = String(why || "").trim();
+  return VOICE[key === "failed" && why ? "failed_why" : key].replace(/\{(\w+)\}/g, (_, name) => (name === "why" ? why : what));
 }
 
 function toast(message, isError = false, { exempt = false, action = null } = {}) {
@@ -1183,6 +1225,9 @@ function toast(message, isError = false, { exempt = false, action = null } = {})
   if (isError && typeof nameMarkBuddyCue === "function") nameMarkBuddyCue("startle", "error");
   const note = document.createElement("div");
   note.className = isError ? "toast error" : "toast";
+  //: A failure is said at once, as the app's other failures are (load-failed.js); the
+  //: nearest live region wins, so it is not said twice by #toast-box (APG record, L440).
+  if (isError) note.setAttribute("role", "alert");
   const text = document.createElement("span");
   text.className = "toast-msg";
   text.textContent = message;
@@ -1691,7 +1736,7 @@ async function performUndoNow() {
     // Nothing changed: put it back rather than silently dropping it off
     // the stack, so a transient network error doesn't cost the undo itself.
     undoStack.push(action);
-    toast(error.message || `Couldn't undo “${action.label}”.`, true);
+    toast(error.message || voiceLine("failed", `undo “${action.label}”`), true);
   }
   renderUndoBar();
 }
@@ -1712,7 +1757,7 @@ async function performRedoNow() {
     toast(`Redone: ${action.label}`);
   } catch (error) {
     redoStack.push(action);
-    toast(error.message || "Couldn't redo that.", true);
+    toast(error.message || voiceLine("failed", "redo that"), true);
   }
   renderUndoBar();
 }
@@ -1753,7 +1798,8 @@ function paintUndoDoor(button, verb, surface, stack) {
   if (surface) {
     const can = redo ? surface.canRedo?.() : surface.canUndo?.();
     const where = surface.where === "board" ? "on this board" : "in this document";
-    button.disabled = !can;
+    //: Written only on a change (L342): a same-value write still re-checks the bar's `:has()` rules.
+    if (button.disabled === !!can) button.disabled = !can;
     paintStatusItem(button.id, {
       icon,
       title: can ? `${Verb} the last change ${where}` : `Nothing to ${verb} ${where}`,
@@ -1762,7 +1808,7 @@ function paintUndoDoor(button, verb, surface, stack) {
     return;
   }
   const top = stack[stack.length - 1];
-  button.disabled = !top;
+  if (button.disabled === !!top) button.disabled = !top;
   paintStatusItem(button.id, {
     icon,
     title: top ? `${Verb}: ${top.label}` : `Nothing to ${verb}`,
@@ -2030,8 +2076,10 @@ async function refreshModelStatus() {
     //: status as before, so the pill shows the worst case.
     if (err?.name === "TimeoutError" || err?.name === "AbortError") modelStatusProblem = "slow";
     else {
-      modelStatus = null; // locked or unreachable: pill shows the worst case
+      //: A failed poll while the server answers keeps the last known status (L70, L79): nulling it greyed the Agent
+      //: panel until the next poll. Only a server that does not answer at all drops it, so the pill shows the worst case.
       const up = await fetch("/health", { signal: AbortSignal.timeout(3000) }).then((r) => r.ok).catch(() => false);
+      if (!up) modelStatus = null;
       modelStatusProblem = up ? "error" : "down";
     }
   }
@@ -2119,10 +2167,12 @@ const AI_OFFLINE_HINT = "Connect a model in Settings";
 //: INBOX 778: a reachable server with no chat model installed answers
 //: nothing). `model_ready` is the server's own verdict; the Needle engine
 //: (`tools_engine`) answers without one, so it keeps the gate open.
-function aiIsOff() {
-  if (!modelStatus) return false;
-  if (modelStatus.ollama_running === false) return true;
-  return modelStatus.model_ready === false && !modelStatus.tools_engine;
+//: `strict` (L128): no model can write a reply, the Needle engine not holding it open, for a control only a model can
+//: serve (Tag with Atlas, the merge assist, the nudge): `ollama_running` alone is true for a server with nothing installed.
+function aiIsOff(strict = false, status = modelStatus) {
+  if (!status) return false;
+  if (status.ollama_running === false) return true;
+  return status.model_ready === false && (strict || !status.tools_engine);
 }
 
 //: **Why this restores rather than enables.** The status poll runs this every
@@ -2175,7 +2225,7 @@ onSurface("chat", () => { syncModelGatedControls(); renderChatActiveModelBadge()
 onSurface("notes", syncModelGatedControls);
 onSurface("palette", () => { syncModelGatedControls(); syncAgentPaletteAvailability(); });
 function syncModelGatedControls(status = modelStatus) {
-  const off = status ? status.ollama_running === false : false;
+  const off = aiIsOff(true, status);
   for (const control of document.querySelectorAll("[data-needs-model]")) {
     const reason = control.dataset.needsModel;
     if (off) {
@@ -2642,6 +2692,13 @@ function paintStatusItem(id, { icon, value, label, title, tone = "", shortcut = 
   if (title && shortcut) title = shortcutTitle(title, shortcut);
   //: A gesture named after the chord ("right-click for the last 3").
   if (title && rest) title = `${title}: ${rest}`;
+  //: The same words again change nothing: the Undo and Redo pair repaints on every document keystroke, and rebuilding the buttons cost
+  //: style and layout work a bare editor does not pay (L323: UpdateLayoutTree 7.7 ms a key at 4x, 2.3 bare). The last paint is kept on the
+  //: function, not a new global, and dropped if the button's children were replaced from outside.
+  const seen = (paintStatusItem.last ||= new WeakMap());
+  const sig = [icon, value, label, title, tone].join("\u0001");
+  if (seen.get(button) === sig && button.firstChild) return;
+  seen.set(button, sig);
   button.replaceChildren();
   if (icon) {
     const glyph = document.createElement("span");
@@ -3071,7 +3128,7 @@ function renderSettings() {
   if (typeof renderEmbeddingPicker === "function") renderEmbeddingPicker(status);
   //: Always, not only while a backend answers: the rows come from saved
   //: settings, and a person with the server down still needs to see and clear
-  //: an override (WORLD_CLASS_PLAN 20, "Still open").
+  //: an override (WORLD_CLASS_PLAN 20, built).
   renderFeatureModels(status);
   settingsReadouts.smallModel?.();
   if (status.ollama_running) {

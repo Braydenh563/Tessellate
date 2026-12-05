@@ -5,15 +5,15 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from tessellate.api import routes_insights
 from tessellate.core.database import Reminder
 from tessellate.entry import manager
+from tests._clock import pin_clock
 
 NOW = datetime(2026, 11, 1, 9, 0)
 
 
 def _clock(monkeypatch) -> None:
-    monkeypatch.setattr(routes_insights, "user_now", lambda _config: NOW)
+    pin_clock(monkeypatch, NOW)
 
 
 def test_a_reminder_due_today_and_a_note_from_this_day_last_year_are_remarks(client, session, monkeypatch):
@@ -54,5 +54,5 @@ def test_the_page_says_a_remark_once_through_a_lazy_file_and_a_switch():
     assert 'nameMarkBuddyActOff("remark") && nameMarkBuddyReact("remark")' in boot
     assert "remark: { cool: 3 * 60 * 60 * 1000" in boot
     assert '["remark", "Say something from your notes now and then", ["remark"]]' in boot
-    # Never one it has said, and held as long as it takes to read.
-    assert "!seen.includes(r.key)" in lazy and "nameMarkSay(buddy, next.text, Math.min(12000" in lazy
+    # Never one it has said (by its fact, for 7 days, L-chat-54), and held as long as it takes to read.
+    assert "said[r.fact || r.key]" in lazy and "nameMarkSay(buddy, next.text, Math.min(12000" in lazy

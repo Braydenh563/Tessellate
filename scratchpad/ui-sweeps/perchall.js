@@ -5,7 +5,7 @@
 // Visits every tab, every Library sub-tab, an open whiteboard and an open
 // mind map, and on each measures, from the drawn box (not `nmb`):
 //   gap   the px between the line it touches its perch on (soles, seat or
-//         hands, `nameMarkBuddyOrigin`) and the edge of the surface it says
+//         hands, `nmb.sweep.nameMarkBuddyOrigin`) and the edge of the surface it says
 //         it is on (top edge, or underside when hanging);
 //   paint whether a painted surface actually starts within 4px of that line
 //         under its middle (elementsFromPoint, not the claim);
@@ -17,8 +17,8 @@
 // Needs a seeded notebook with a board (whiteboard) and a map. Exits
 // 1 on any surface whose gap is over 4px, with no painted edge, or over a
 // control (on a phone, a dock's, a bar's or a floating one, marked `!`), or,
-// on a desktop, on a window bar in the Library or on a board while a panel
-// was free.
+// on a desktop, on a window bar in the Library, on a board or on a map while a panel
+// was free on a visit (at rest the window's bars lead, INBOX 1674).
 const { boot } = require("./lib.js");
 
 const W = Number(process.env.W || 1440);
@@ -53,7 +53,9 @@ async function measure(page) {
     const b = buddy.getBoundingClientRect();
     const pose = buddy.dataset.pose || nmb.pose;
     const legs = buddy.dataset.legs || nmb.legs || "";
-    const [cx, line] = nameMarkBuddyOrigin(b.left, b.top, pose);
+    // nameMarkBuddyOrigin is private to avatars.js (one closure); its three lines, from the constants it exports.
+    const origin = (x, y, p) => [x + NMB_W / 2, y + (p === "hang" ? NMB_GRIP : p === "float" ? NMB_H / 2 : p === "sit" ? NMB_SEAT : NMB_FEET - 1)];
+    const [cx, line] = origin(b.left, b.top, pose);
     const name = (el) => (el ? `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}${el.classList.length ? `.${[...el.classList].slice(0, 2).join(".")}` : ""}` : "-");
     const glue = nmb.glue?.el;
     let claim = null;
@@ -94,7 +96,7 @@ async function measure(page) {
       }
       if (paint) break;
     }
-    const shape = nameMarkBuddyShape(b.left, b.top, pose, legs);
+    const shape = nmb.measure.shape(b.left, b.top, pose, legs);
     const over = [];
     const sel = "button, a[href], input:not([type='hidden']), select, textarea, [role='tab'], [role='button']";
     for (const el of document.querySelectorAll(sel)) {
@@ -125,31 +127,36 @@ async function measure(page) {
     if (["bar", "hang", "corner"].includes(nmb.perch)) {
       const tab = nameMarkBuddyTab();
       nameMarkBuddyIndexReset();
-      const ob = nameMarkBuddyObstacles(tab);
-      for (const p of nameMarkBuddyPerches(tab)) {
-        if (["bar", "hang"].includes(p.kind) || p.y < 0 || p.y + NMB_H > innerHeight) continue;
-        if (nameMarkBuddyHits(p.x, p.y, p.pose, ob, p.legs) || nameMarkBuddyCovers(p.x, p.y, p.pose, p.legs)) continue;
-        if (nameMarkBuddyWordsUnder(p.x, p.y, p.pose, p.legs) > 12) continue;
+      const ob = nmb.measure.obstacles(tab);
+      for (const p of nmb.measure.perches(tab)) {
+        // A resting companion takes a window-level perch over a tab's own dock, card or underside on purpose
+        // (INBOX 1674, a decision: a tab change must not leave it out of view); only a visit goes to those.
+        if (["bar", "hang", "dock", "card", "under"].includes(p.kind) || p.y < 0 || p.y + NMB_H > innerHeight) continue;
+        if (nmb.measure.hits(p.x, p.y, p.pose, ob, p.legs) || nmb.measure.covers(p.x, p.y, p.pose, p.legs)) continue;
+        if (nmb.measure.wordsUnder(p.x, p.y, p.pose, p.legs) > 12) continue;
         free = `${p.kind} ${name(p.edge.el)} at ${p.x},${Math.round(p.y)}`;
         break;
       }
     }
     return {
-      perch: nmb.perch, pose, legs, free, claim: name(claim), gap: gap === Infinity ? "air" : Math.round(gap), paint,
+      perch: nmb.perch, pose, legs, free, visit: Boolean(nmb.visit), claim: name(claim), gap: gap === Infinity ? "air" : Math.round(gap), paint,
       over: over.slice(0, 3), at: [Math.round(b.left), Math.round(b.top)],
     };
   });
 }
 
-// A Library sub-tab, a board and a map have panels of their own (the brief:
-// "the visible card or the dock"): a window bar there fails when a panel
-// perch was free by the app's own measure (no control, no words, nothing
-// covered), unless PANEL_OPTIONAL is set or on a phone.
+// A board and a map have panels of their own: a window bar there fails when a
+// panel perch was free by the app's own measure (no control, no words, nothing
+// covered), unless PANEL_OPTIONAL is set or on a phone. The Library's dock and
+// cards do not count as free: a resting companion keeps to the window's perches
+// (INBOX 1674), so its tab's own dock or card is for a visit.
 const PANELLED = /^(library\/|whiteboard|mind map|switch )/;
 function verdict(r, label = "") {
   if (r.err) return r.err;
   const bad = [];
-  if (PANELLED.test(label) && !phone && !process.env.PANEL_OPTIONAL && r.free) bad.push(`window bar while a panel was free (${r.free})`);
+  //: Only on a visit: a resting cat takes the window's hang and bar first (INBOX 1674, the owner's
+  //: blind run, after this rule was written; `nmb.restOrder`), so a bar at rest is the design (L-ui-modernisation-83).
+  if (PANELLED.test(label) && !phone && !process.env.PANEL_OPTIONAL && r.free && r.visit) bad.push(`window bar while a panel was free (${r.free})`);
   if (r.gap === "air" || Math.abs(r.gap) > 4) bad.push(`gap ${r.gap}`);
   if (!r.paint && r.legs !== "peek") bad.push("no painted edge");
   // On a phone a full list leaves nowhere clear: there it peeks over a row's
@@ -163,9 +170,13 @@ function verdict(r, label = "") {
   const opts = { viewport: { width: W, height: H } };
   if (phone) Object.assign(opts, { hasTouch: true, isMobile: true });
   const { browser, page } = await boot(opts);
-  await page.evaluate((k) => {
+  // The Settings select (#avatar-buddy) is not in the page until Settings opens, so
+  // choose the companion the way the other companion sweeps do: the pref, then the module.
+  await page.evaluate(async (k) => {
     localStorage.removeItem("nm-buddy-spots");
-    const b = document.getElementById("avatar-buddy");
+    // Settings' body is built on demand and its listeners arrive with settingsControls (settings-body.js).
+    await ensureModule("settingsControls");
+    const b = $("avatar-buddy");
     b.value = k;
     b.dispatchEvent(new Event("change", { bubbles: true }));
   }, process.env.KIND || "atlas");

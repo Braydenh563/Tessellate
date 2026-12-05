@@ -24,7 +24,7 @@
 // notes it retrieved like any other, so the citation marks on screen are the
 // app's own. It runs only for those two shots, so nothing else on screen
 // (the dashboard's greeting, a digest) is ever written by it.
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
@@ -35,7 +35,7 @@ const PW = 'testpassword123';
 const BASE = process.env.BASE || 'http://127.0.0.1:8861';
 const OUT = process.env.OUT || 'docs/screenshots';
 const ROOT = path.resolve(__dirname, '..', '..');
-const PY = process.env.SWEEP_PY || require('path').resolve(__dirname, '..', '..', '.venv', 'bin', 'python');
+const PY = process.env.SWEEP_PY || require('./lib.js').venvPython();
 const FAKE_PORT = Number(process.env.FAKE_PORT || 8872);
 const MODEL = 'local-model';
 const only = new Set((process.env.ONLY || '').split(',').filter(Boolean));
@@ -182,11 +182,11 @@ async function openBoard(page, name) {
 async function setBuddy(page, value) {
   await page.evaluate((v) => {
     openSettingsModal('appearance');
-    const select = document.getElementById('avatar-buddy');
+    const select = $('avatar-buddy');
     select.value = v;
     select.dispatchEvent(new Event('change', { bubbles: true }));
     if (v !== 'off') {
-      const size = document.getElementById('avatar-buddy-size');
+      const size = $('avatar-buddy-size');
       size.value = '1.3';
       size.dispatchEvent(new Event('change', { bubbles: true }));
     }

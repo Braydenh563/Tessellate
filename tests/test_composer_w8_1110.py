@@ -89,7 +89,7 @@ def test_a_habit_is_not_a_deadline_in_a_week_list(btask):
 
 def test_a_day_with_nothing_says_the_next_one_without_a_stray_stop(btask):
     text = btask("is there anything on Sunday")
-    assert "launch. (" not in text and "The next one is Deadline" in text, text
+    assert "launch. (" not in text and "Coming up after that: Deadline: Monday 16 November 2026 for the launch." in text, text
 
 
 # --- B15 an event question is answered from the notes' own sentences first --------------------------------
@@ -165,7 +165,8 @@ def test_a_numeric_day_is_spelled_by_the_locale(text, locale, said):
     assert recognise.spell_numeric_days(text, date(2026, 11, 9), locale) == said
 
 
-@pytest.mark.parametrize("locale, day", [("en-GB", "Thursday 12 November"), ("en-US", "Friday 11 December")])
+#: Intent unchanged (12/11 in en-US is 11 December): since L563 an en-US answer words the day month first.
+@pytest.mark.parametrize("locale, day", [("en-GB", "Thursday 12 November"), ("en-US", "Friday December 11")])
 def test_chat_reads_a_numeric_day_in_the_locale_it_carries(client, btask, locale, day):
     events = _stream(client, "what's due on 12/11", locale)
     assert day in "".join(e["delta"] for e in events if e["type"] == "answer")
@@ -188,7 +189,7 @@ def test_a_month_is_not_a_synonym_of_the_other_months(r5):
 
 def test_before_a_holiday_is_a_window_that_ends_the_day_before(r5):
     text = r5("what is due before Christmas")["text"]
-    assert text.startswith("For Sat 7 Nov to Thu 24 Dec you have four dated items") and "christmas" not in text.lower().replace("christmas", "", 0)[40:], text
+    assert text.startswith("Coming up, Sat 7 Nov to Thu 24 Dec: four dated items.") and "christmas" not in text.lower().replace("christmas", "", 0)[40:], text
 
 
 def test_the_next_two_weeks_and_overdue_read_right(r5):

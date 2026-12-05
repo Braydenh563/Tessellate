@@ -10,10 +10,11 @@ import re
 from pathlib import Path
 
 from tessellate.core import extras
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+HTML = index_html_text()
 
 
 def _read(name: str) -> str:
@@ -25,7 +26,7 @@ def test_every_remaining_feature_mounts_its_notice() -> None:
     where = {
         "voice": "navigation.js",
         "translate": "translate.js",
-        "languagetool": "documents.js",
+        "languagetool": "documents-dictionary.js",  # the sheet moved out of documents.js (L327)
         "pyodide": "documents-code.js",
         "documents": "settings-prefs.js",
         "semantic": "settings-prefs.js",

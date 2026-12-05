@@ -518,7 +518,12 @@ const ok = (pass) => (pass ? "PASS" : "FAIL");
     // "the control did nothing" when the answer had simply not arrived.
     14000
   );
-  await control(
+  //: **"Off" can only change the drawing if "on" put lines in it** (L-general-87): on a notebook whose notes
+  //: have no near matches (the fixture's, or one with the meaning index off) the server derives no similarity
+  //: edge, so the box changes nothing either way, and the step read that as a dead control. Said, not failed.
+  const similarityEdges = await page.evaluate(() => gcTab.edges.filter((e) => e.kind === "similarity").length);
+  if (!similarityEdges) console.log("5. similarity off: skipped (the 'on' step derived 0 similarity edges, so there is nothing to take away)");
+  else await control(
     "similarity off",
     () =>
       page.evaluate(() => {
@@ -553,7 +558,7 @@ const ok = (pass) => (pass ? "PASS" : "FAIL");
   //: taken from one either traces or has found a real bug.
   const tracePair = await page.evaluate(() => {
     const numeric = (v) => Number.isInteger(Number(v));
-    const edge = (gcEdges || []).find(
+    const edge = (gcTab.edges || []).find(
       (e) =>
         (e.kind === "link" || e.kind === "thread") &&
         e.source &&

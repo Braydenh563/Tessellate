@@ -22,10 +22,11 @@ from pathlib import Path
 
 from tessellate.api.asset_strip import strip_js_comments
 from tests._app_js import with_pieces
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+INDEX = index_html_text()
 ENTRIES = (JS / "lazy-entries.js").read_text(encoding="utf-8")
 APP = (JS / "app.js").read_text(encoding="utf-8")
 
@@ -57,7 +58,9 @@ def test_the_characters_are_not_boot_scripts():
     assert len(boot) > 20, "the boot scripts were not found: has index.html moved?"
     for file in CHARACTER_FILES:
         assert file not in boot, f"{file} is back in the boot scripts"
-    assert 'characters: ["/js/avatars.js", "/js/atlas.js", "/js/characters-ready.js"]' in ENTRIES
+    # The bundle carries its own stylesheet first (UI plan 13b moved the
+    # characters' rules out of the boot CSS); the three scripts stay lazy.
+    assert 'characters: ["/css/characters-lazy.css", "/js/avatars.js", "/js/atlas.js", "/js/characters-ready.js"]' in ENTRIES
     assert (JS / "characters-ready.js").read_text(encoding="utf-8").strip() == "charactersArrived();"
 
 

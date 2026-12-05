@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS = ROOT / "frontend" / "css"
@@ -199,7 +200,7 @@ def test_the_format_panel_leaves_the_selection_bar_and_the_zoom_cluster_clear():
     assert "calc(100% - 18.5rem - 5rem)" in _rule(wide, "#wb-format:not(.hidden)) > #wb-context")
     mid = "".join(_at_blocks(css, "@media (min-width: 600px) and (max-width: 819.98px)"))
     assert "var(--target-min) + 2 * var(--space-1)" in _rule(mid, ".wb-format")
-    js = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
+    js = frontend_text("whiteboard.js")
     sig = next(line for line in js.splitlines() if "const foldSig =" in line)
     assert "fmtOpen" in sig
 
@@ -210,3 +211,16 @@ def test_the_arrange_rows_put_four_touch_targets_under_their_name():
     touch = "".join(_at_blocks(css, "@media (max-width: 819.98px), (pointer: coarse)"))
     assert "minmax(0, 1fr)" in _rule(touch, ".wb-fmt-commands > .wb-fmt-row")
     assert "flex-wrap: nowrap" in _rule(css, ".wb-fmt-commands .wb-fmt-buttons")
+
+
+def test_a_code_documents_dock_folds_its_help_under_820():
+    """L-general-82: at 768x1024 a .py file's dock is 652px, its actions 519
+    (eight 44px targets) and the name asks 128 beside them: 653.4, so the name
+    took a line of its own (dock 94px tall). Under 820 of dock a code file's
+    "About these controls" is the kebab's row (the phone fold), not the bar's ?."""
+    lazy = _css("library-lazy.css")
+    blocks = "\n".join(_at_blocks(lazy, "@container docdock (max-width: 819.98px)"))
+    assert re.search(r"#tab-documents\.doc-is-code \.doc-actions > \.graph-help-toggle\s*\{\s*display: none;", blocks)
+    assert re.search(r'#tab-documents\.doc-is-code \.doc-phone-only\[data-click-proxy\*="doc-dock-help"\]\s*\{\s*display: flex;', blocks)
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    assert 'data-click-proxy="#tab-documents .doc-actions > [data-help-for=doc-dock-help]"' in html

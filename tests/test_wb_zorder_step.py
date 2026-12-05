@@ -6,19 +6,21 @@ the bottom to the top. Every competitor's `]` and `[` are one step;
 Ctrl+] and Ctrl+[ are to the front and to the back. `wbZOrderStepPlan` is
 the pure half: given the layer's peers and one item, the z values to write.
 Run in node against the source; the browser half is
-`scratchpad/ui-sweeps/wb1005-zorder.js`.
+`scratchpad/ui-sweeps/wb1005.js PART=zorder`.
 """
 
+from tests._app_js import frontend_text
 import json
 import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
-INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+SOURCE = frontend_text("whiteboard.js")
+INDEX = index_html_text()
 
 
 def _function(name: str) -> str:

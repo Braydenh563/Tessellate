@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._frozen_clock import freeze_reminder_clock
+
 from tessellate.core import crypto, deps, spacelock, vault
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -133,7 +135,9 @@ def test_everything_in_a_private_space_is_ciphertext_at_rest(signed_in):
     assert any(d.get("title") == "Boathouse plan" for d in listed)
 
 
-def test_a_locked_private_space_shows_nothing_anywhere(signed_in):
+def test_a_locked_private_space_shows_nothing_anywhere(signed_in, monkeypatch):
+    #: The due time below is a fixed date: on the real clock it fell into the past at 2026-12-01T09:00 and the route refused it.
+    freeze_reminder_clock(monkeypatch)
     client = signed_in
     space = _space(client)
     _unlock(client)
@@ -372,7 +376,9 @@ def test_a_backup_carries_a_private_space_still_encrypted(signed_in):
     assert blobs and SECRET.encode() not in blobs
 
 
-def test_a_reminder_from_a_private_space_fires_as_a_private_reminder(signed_in):
+def test_a_reminder_from_a_private_space_fires_as_a_private_reminder(signed_in, monkeypatch):
+    #: The due time below is a fixed date: on the real clock it fell into the past at 2026-12-01T09:00 and the route refused it.
+    freeze_reminder_clock(monkeypatch)
     from tessellate.core import reminder_notifier
 
     client = signed_in

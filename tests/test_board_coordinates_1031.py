@@ -80,3 +80,19 @@ def test_an_old_row_out_of_range_is_clamped_when_the_board_loads(client):
     state = client.get("/whiteboard/").json()
     far = next(o for o in state["objects"] if o["id"] == created["id"])
     assert far["x"] == LIMIT and far["y"] == -LIMIT
+
+
+def test_a_map_node_keeps_the_size_the_app_drew_it_at(client):
+    """Undo sweep 2026-11-30: a one-line topic drawn 56 tall was stored at the
+    120 default, so its Redo (which sends the drawn size) never matched the add."""
+    board = client.post("/whiteboard/boards", json={"name": "Map", "type": "map"}).json()
+    sized = client.post(
+        f"/whiteboard/boards/{board['id']}/nodes",
+        json={"text": "New topic", "x": 0, "y": 0, "width": 200, "height": 56},
+    )
+    assert sized.status_code == 201, sized.text
+    assert (sized.json()["width"], sized.json()["height"]) == (200, 56)
+    bare = client.post(f"/whiteboard/boards/{board['id']}/nodes", json={"text": "Two"})
+    assert bare.json()["height"] == 120
+    tiny = client.post(f"/whiteboard/boards/{board['id']}/nodes", json={"text": "x", "height": 1})
+    assert tiny.status_code == 422, tiny.text

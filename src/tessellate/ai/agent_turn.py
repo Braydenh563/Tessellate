@@ -19,12 +19,18 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import cards, context, fence, librarian, memory, tools
 from tessellate.ai.agent_policy import (
+    SETTLE_NUDGE,
+    TURN_ROW_WRAP_UP,
+    WRAP_UP_NUDGE,
+    _check_sources,
+    _TurnCard,
     _OUTBOUND_TOOLS,
     _WRITE_TOOLS,
     AGENT_GROUNDING,
     FOCUS_NOTE,
     SMALL_WINDOW_TOKENS,
     SizeTier,
+    claims_a_write,
     _bare_host,
     _page_key,
     _result_summary,
@@ -32,10 +38,11 @@ from tessellate.ai.agent_policy import (
     _tool_sources,
     _touched_items,
     size_tier,
+    unsupported_claims,
     tools_guide,
 )
 from tessellate.ai.model_manager import ModelManager
-from tessellate.ai.ollama_client import OllamaClient
+from tessellate.ai.ollama_client import OllamaClient, OllamaError, ToolsUnsupportedError
 
 
 def _now_hint() -> str:
@@ -779,6 +786,11 @@ class _TurnState:
     fresh_reads: set[tuple[str, str]] = field(default_factory=set)
     #: Did this round do something new? Reset at the top of each round.
     progressed: bool = False
+    #: Calls this round that a retry cannot turn into progress: a repeat, or a
+    #: tool the turn may not use. Reset with `progressed`.
+    dead_ends: int = 0
+    #: This turn's round, from 1, for the tool rows (`_labelled`).
+    round: int = 0
     #: SEC-02: the sites the person named, and the exact addresses this
     #: turn's searches returned (`_cleared_page`).
     named_hosts: set[str] = field(default_factory=set)
@@ -787,6 +799,9 @@ class _TurnState:
     #: delete names (worked out at the first delete; {} when there is none).
     asked: str = ""
     whole_card: dict | None = None
+    #: L-chat-274: the registry's card for the sentence when it reads it exactly (worked out at the
+    #: first write call; {} when it does not), and whether it has been parked.
+    act_card: dict | None = None
 
     def count_failure(self, tool_name: str) -> int:
         self.tool_failures[tool_name] = self.tool_failures.get(tool_name, 0) + 1
@@ -1140,6 +1155,54 @@ def _whole_card(session: Session, asked: str, now) -> dict:  # noqa: ANN001
     return {"card": card, "ids": ids, "sent": False} if len(ids) > 1 else {}
 
 
+#: What replaces a reply that claimed an act no tool ran, above the act's own card.
+CLAIMED_ACT_LINE = "That is not done yet. Confirm the card below and it will be."
+
+
+def unrun_act_events(session: Session, state: _TurnState, called_any: bool, answer: str, now) -> list[dict]:  # noqa: ANN001
+    """**An act sentence the model did not run is the act's own card** (L114, qwen2.5-1.5b: "Make a
+    board called Launch" answered "I've created a new board" with no call; "Make a mind map of Trips"
+    answered with invented XML; "Remember that I prefer short answers" with "Understood"). When the
+    sentence is an act the registry reads (the reader the no-model path uses) and no tool ran, the card
+    waits for Confirm: a reply that claims a write is replaced ([answer_final, card]), any other reply
+    stays and the card follows it. [] otherwise."""
+    from tessellate.ai import act_registry
+
+    if called_any or state.did_write or not state.asked or act_registry.proposer is None:
+        return []
+    card = (act_registry.propose(session, state.asked, now) or {}).get("card")
+    if not card:
+        return []
+    if unsupported_claims(answer, state.ran_writes | state.implied) or claims_a_write(answer):
+        return [{"type": "answer_final", "text": CLAIMED_ACT_LINE}, card]
+    return [card]
+
+
+def exact_act_instead(session: Session, state: _TurnState, name: str, now) -> tuple[dict, list[dict]] | None:  # noqa: ANN001
+    """**A wrong write call for an act sentence the registry reads exactly parks the registry's
+    card** (L-chat-274, 1.5B: "Make a board called Launch" called add_board_shape, a frame, and its own
+    card was parked; the registry reads create_mindmap kind board). A call whose tool is a step of that
+    card keeps its own card; any other write call waits on the registry's, once. `now` is the plan clock."""
+    from tessellate.ai import act_registry
+
+    if not state.asked or act_registry.proposer is None:
+        return None
+    if state.act_card is None:
+        card = {}
+        if act_registry.typed_reader(state.asked, now()):
+            card = (act_registry.propose(session, state.asked, now()) or {}).get("card") or {}
+        state.act_card = {"card": card, "names": {s.get("name") for s in card.get("steps") or ()}, "sent": False} if card else {}
+    act = state.act_card
+    if not act or name in act["names"]:
+        return None
+    state.did_write = True
+    state.ran_writes.add(name)
+    if act["sent"]:
+        return AWAITING_CONFIRMATION, []
+    act["sent"] = True
+    return AWAITING_CONFIRMATION, [act["card"]]
+
+
 def all_it_names(session: Session, state: _TurnState, name: str, arguments: dict, now) -> tuple[dict, list[dict]] | None:  # noqa: ANN001
     """**"Delete all" is every match, on one card** (audit 1028 E66). A model
     asked to delete all notes about a thing queued the one best match, and the
@@ -1177,3 +1240,78 @@ def _cleared_page(state: _TurnState, name: str, arguments: dict) -> bool:
         return True
     host = _bare_host(urlsplit("https://" + page).hostname or "")
     return host in state.named_hosts
+
+
+# --- the end of a turn's rounds (moved from agent.py, which is at its line cap) ---
+
+
+def _wrap_up_round(
+    ollama, agent_model: str, mode, state: "_TurnState", card: _TurnCard, show_plan: bool
+) -> Iterator[dict]:  # noqa: ANN001
+    """One more round with the tools withdrawn, for an answer, when a turn
+    runs out of rounds; yields the answer as it streams and returns its
+    text. Lifted from `run_agent` with no behaviour change (audit
+    2026-10-05, ARCH-22)."""
+    wrapped = ""
+    # **One more round, with the tools withdrawn, for an answer** (INBOX
+    # 527). Before, a turn that ran out handed the user only "I stopped
+    # after 4 rounds", however much it had found: a small model capped at
+    # four rounds that had read the right note gave no answer from it.
+    # A skill step passes its own note and is left alone: the runner
+    # reads the stop, not prose, to mark the step stalled.
+    state.messages.append({"role": "user", "content": WRAP_UP_NUDGE})
+    try:
+        for piece in ollama.chat_tools_stream(agent_model, state.messages, [], mode=mode):
+            if "content_delta" in piece:
+                wrapped += piece["content_delta"]
+                yield {"type": "answer", "delta": piece["content_delta"]}
+            elif "final" in piece and not piece["final"].get("streamed"):
+                late = (piece["final"].get("content") or "").strip()
+                if late and not wrapped:
+                    wrapped = late
+                    yield {"type": "answer", "delta": late}
+    except (OllamaError, ToolsUnsupportedError) as exc:
+        logging.getLogger("tessellate.agent").info("wrap-up round failed: %s", exc)
+    if card.drawn:
+        yield from card.end_round(TURN_ROW_WRAP_UP)
+    yield from _check_sources(wrapped, state.messages, show_plan)
+    unsupported = unsupported_claims(wrapped, state.ran_writes | state.implied)
+    if unsupported:
+        yield {
+            "type": "answer",
+            "delta": f"\n\nHeads up: I said I {', '.join(unsupported)}, but that tool never ran, so it did not happen.",
+        }
+    return wrapped
+
+
+def settle_round(state: "_TurnState", loop, calls: list[dict]) -> None:  # noqa: ANN001
+    """**A skill step that has what it came for answers** (owner's eval,
+    2026-11-29). Three get_note steps over two or three notes ran out of
+    rounds (Auto-tag, Link related, Summarise my week): the reads worked, then
+    a 3B kept reaching for the next step's tool (refused, not offered) or
+    repeating a read, none of which buys a round. After a round of only such
+    calls, once a call has worked, the tools are withdrawn so the next round
+    is the answer, and a limit reached that way is `stuck`, not cut off. An
+    argument error is not a dead end: its retry can still work."""
+    if not (loop.settle and state.done_calls) or state.progressed:
+        return
+    if not calls or state.dead_ends < len(calls):
+        return
+    loop.stuck = True
+    if state.offered:
+        state.offered = []
+        state.messages.append({"role": "user", "content": SETTLE_NUDGE})
+
+
+def stuck_answer(ollama, agent_model: str, mode, state: "_TurnState", card: _TurnCard, show_plan: bool, limit: dict):  # noqa: ANN001
+    """**Stopped, not cut off** (`settle_round`): the last round was only
+    repeats and refused calls after one that worked, so the step gets its
+    answer round, and if it answers the runner judges it by its contract
+    (owner's eval, 2026-11-29: three get_note steps over two or three notes
+    stalled). True when it answered; no words is the ordinary stop."""
+    if state.messages[-1].get("content") == SETTLE_NUDGE:
+        state.messages.pop()
+    wrapped = yield from _wrap_up_round(ollama, agent_model, mode, state, card, show_plan)
+    if wrapped.strip():
+        yield {**limit, "stuck": True}
+    return bool(wrapped.strip())

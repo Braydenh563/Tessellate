@@ -136,7 +136,7 @@
           reminderMadeUndo(made);
           toast(`Reminder set for ${card.phrase}.`);
         } catch (error) {
-          toast(error.message || "Couldn't make that reminder.", true);
+          toast(error.message || voiceLine("failed", "make that reminder"), true);
           event.currentTarget.disabled = false;
         }
       });
@@ -187,7 +187,7 @@
       exclude: [...marginDismissed].filter(Number.isInteger),
       judge,
     };
-    let followUp = false;
+    let askAgain = false;
     try {
       const reply = await apiJson("/editor/read", { method: "POST", body: JSON.stringify(body) });
       const now = marginParagraphAtCaret();
@@ -199,14 +199,14 @@
       const cards = (reply.cards || []).filter((c) => !marginDismissed.has(marginCardKey(c)));
       marginRender(cards);
       const judgeable = cards.some((c) => c.kind === "related" || c.kind === "repeats");
-      followUp = !judge && judgeable;
+      askAgain = !judge && judgeable;
     } catch (error) {
       // A margin that cannot read says nothing rather than a toast per pause.
       marginLogError(error);
     } finally {
       marginState.inFlight = false;
     }
-    if (followUp) marginAsk(true);
+    if (askAgain) marginAsk(true);
   }
 
   function marginOffNote() {

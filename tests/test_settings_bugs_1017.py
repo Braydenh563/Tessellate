@@ -208,7 +208,7 @@ def test_b55_the_web_menu_still_offers_to_start_searxng_on_duckduckgo():
         "async function apiJson() { return { backend: 'source', state: 'stopped', responding: false, installing: false }; }\n"
         "function setWebEngineDot(state, provider) { calls.dot.push(state); }\n"
         "function renderWebPanelMenu(engine) { calls.menu.push(engine); }\n"
-        + _js_function("chat.js", "refreshWebSearxngStrip")
+        + _js_function("chat-web.js", "refreshWebSearxngStrip")
         + "\nrefreshWebSearxngStrip().then(() => console.log(JSON.stringify(calls)));\n"
     )
     calls = json.loads(_run_node(script))
@@ -219,7 +219,7 @@ def test_b55_the_web_menu_still_offers_to_start_searxng_on_duckduckgo():
 # B55 (first half, the smallest honest part of "hard to find"): the clipper's
 # bookmark lived only in Settings, Import & export. Typing clip, clipper or
 # bookmarklet in the palette now offers a row that opens it. A redesign of the
-# clipper's flow is not done.
+# clipper's flow is unfinished.
 def test_b55_the_palette_finds_the_web_clipper():
     palette = _js_scope.unwrapped((ROOT / "frontend" / "js" / "app-palette.js").read_text(encoding="utf-8"))
     assert "Web clipper" in palette and 'openSettingsModal("data", "web-clip-box")' in palette

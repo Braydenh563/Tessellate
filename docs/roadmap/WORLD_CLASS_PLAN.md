@@ -2485,7 +2485,9 @@ twenty). It is the bar every pass in this plan is measured against.
     standing bar for every pass (INBOX 399's hole-poke and refinement briefs
     carry it). Named: the connection pill's x inset, orchestrator; menus
     (widths, spacing, alignment), a sweep of every menu for width, padding
-    and row alignment.
+    and row alignment (built: L-world-class-107, HISTORY; the pill's button
+    concentric with its end, submenu rows' words on the plain rows' column;
+    `scratchpad/ui-sweeps/menu-rows.js` measures every reachable menu).
 
 ## Placed from INBOX, 2026-10-03 (INBOX 391, 392)
 
@@ -3972,7 +3974,7 @@ sources; three export shapes per document and one per note.
 
 | Feature | Offers today | Expected and missing | Place |
 | --- | --- | --- | --- |
-| Notes | capture, filing, tags, categories, spaces, properties, relations, wiki links, backlinks, history, duplicate, translate, remind, attach, move, download `.md`, explain, improve, expand into a document, add to a board | find and replace in a note; bulk edit (tags, category, properties) from a selection; pin and archive as first-class states; a note's versions visible (25e); templates with variables | 25a (bulk), 25e, Brief 42 |
+| Notes | capture, filing, tags, categories, spaces, properties, relations, wiki links, backlinks, history, duplicate, translate, remind, attach, move, download `.md`, explain, improve, expand into a document, add to a board | find and replace in a note; bulk edit (tags, category, properties) from a selection; a note's versions visible (25e); pin, archive and templates: HISTORY "wc22-1122" | 25a (bulk), 25e, Brief 42 |
 | The note menu | about 30 items in one list | a menu under nine items or grouped (1.3); the AI items as one "Atlas" group, the structure items as one, the destructive at the end | Brief 59 |
 | Filing | taxonomy votes to existing categories, model filing, the no-model keyword map, explanations in section 23 | confidence shown and a one-press correction that teaches (23); suggested merges of near-duplicate categories; a "why here" on every card | Brief 39b |
 | Search | hybrid retrieval, graph expansion, learned order | one box, operators, kinds, saved searches (25a) | Brief 47 |
@@ -3993,7 +3995,7 @@ sources; three export shapes per document and one per note.
 | Backups | create, list, restore, bundle, schedule line, second-copy folder | the tested restore, the boot check (25e, built) | Brief 51 |
 | Help | Guide chat, popovers, manual parity, the manual (25c) | none open here | Brief 49, built |
 | Skills and tools | 67 tools, 30 skills, MCP | Phase E; one file per tool family (26) | Briefs 54, 63 |
-| Spaces | create, edit, delete dialogs, the space guard | a space's own dashboard line and its export; moving a note between spaces with its links kept | Brief 59 row |
+| Spaces | create, edit, delete dialogs, the space guard | built: HISTORY "wc22-1122" | Brief 59 row |
 | Meetings | notes, summary | the redesign (INBOX 643, 644; ROADMAP "Next PR" item 1) | Brief 59 row |
 
 ### 27.2 The popups, one by one
@@ -4189,3 +4191,9 @@ Brief 74 measured rules 1, 2 and 7 on 12 surfaces (`undo.js`, `reach.js`, `overl
 
 1357. **The owner, 2026-10-26, verbatim.** "Can the composer be improved insanely more? Like I want world class improvements to the composer. Poke holes in every aspect of the app, add all the small and large abilities and functions that the app doesn't yet feature but should have. There are still A LOT of issues on the whiteboard, document editor and chat etc. MAJORLY MAJORLY improve the composer and integrate it into every aspect of the app you can and make it really good at what it does for each, improve understanding, improve capability, improve needle. Improve the agentic harness, use all latest research. MASSIVE MASSIVE FOCUS ON UX. Maximise learnability, maximise reliability, maximise speed. No bugs or security issues. Keep hacking away at the main features. Improve the editors. The grammar and spellchecker need a major upgrade. And any more libraries and repos be vendored or anything else be added to get the most high impact changes, enhancements, additions and fixes?? What are the most high impact items open?? What's on the backlog? Can you list ABSOLUTELY everything open?? ... Also each time I show an issue for the composer, I think you are only fixing for that specific case scenario, I need you to take all my highlighted issues and then see if there are any ither similar or related issues stemming from that for all future prompts. I need you to go deeper and truly refine and optimise the app. Make it fast, make it clean. Make it reliable I'll give you to 40% usage, if you hit it you can finish off, let me know what is still open and what you suggest doing"
      Placed: (1) full open inventory (every plan, BACKLOG, INBOX, OPEN ledger, HANDOVER) ranked by impact, sent to the owner; (2) composer: every past owner report clustered into failure classes, a class-level eval set, the worst classes fixed as classes (CHAT_PLAN); (3) grammar and spelling: K4, K4b, K11 with the vendoring call (Harper); (4) stop at 40% weekly, report open items and a recommendation. The "fix the class, not the case" rule is standing (HANDOVER owner block).
+
+## Placed from L746, 2026-11-14: Atlas-only and generated-only acts, for the owner's review
+Measured from `NAME_MARK_BUDDY_ACTS` (avatars.js) and `ACTIVITIES` (behaviour.py). The picker keeps `atlas: true` acts off generated faces (companion-menu.js:191); nothing keeps an act off Atlas. The owner reviews the list; a row moves by flipping `generated` on its act.
+- Atlas-only (34): juggle, map, meditate, pushups, weights, tea, snack, fish, journal, stars, blanket, plant, puzzle, agree, dance, proud, lookdown, tiptoe, sneeze, hiccup, hug, tap, firefly, starpile, cardnap, wavepointer, dinner, bubbles, knit, daydream, pace, game, tinker, dust
+- Both (56): blink, look, turn, glance, stretch, yawn, nap, hop, wave, scratch, dangle, kick, shrug, facepalm, the 56 `any` rows
+- Generated-only (7): groom, sniff, shake (built: `generated: true`); ear twitch, tail flick, crouch_watch, lie_down (the ground gait or a part Atlas lacks; behaviour.py)

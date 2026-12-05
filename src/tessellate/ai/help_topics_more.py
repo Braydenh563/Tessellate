@@ -97,24 +97,26 @@ MORE_TOPICS: list[dict] = [
             "companion looks down", "companion daydreams", "companion tinkers", "companion miffed face",
             "companion smirk", "pat the companion", "pet the companion", "companion bonk", "swipe the companion", "companion twirl", "companion cloud", "companion grabs an edge",
             "companion eats dinner", "companion blows bubbles", "companion knits", "companion rides the wind",
+            "companion paper plane", "companion conducts", "companion sketches", "companion chases its tail", "companion leans on the edge",
         ),
         "body": (
             "On its own, Atlas does the same small things as the desktop companion: "
-            "push-ups, dumbbells, tea, a biscuit, fishing, a journal, the stars, a nap (a blanket draped over a pillow, "
-            "a small z rising, the rings dimmed to a faint halo and slowed until it wakes), watering a plant and a puzzle, "
+            "push-ups, dumbbells, tea, a biscuit, fishing, a journal, the stars, a blanket nap, watering a plant and a puzzle, "
             "a bowl of dinner, bubbles from a wand and knitting a strand of starlight, each with its eyes on the prop, and short "
             "gestures: a nod, a little dance, posing proud, a look down and tiptoeing, then a daydream, "
             "pacing, a made-up game, tinkering with a gear and dusting off, and a sneeze, a hiccup, a hug "
-            "round itself and a foot tap, then a firefly chase, a little pile of stars counted, a nap on a note card and a wave at the pointer. A shake or a pout leaves it "
+            "round itself and a foot tap, then a firefly chase, a little pile of stars counted, a nap on a note card and a wave at the pointer, "
+            "a cloud pillow, a paper plane, conducting, sketching, kneeling to a sprout, leaning on the edge, a tail chase and "
+            "stretch, a balance and a back float. A shake or a pout leaves it "
             "miffed for a moment, and a shrug a smirk. "
             "The loud ones (push-ups, dumbbells) wait for a lull. They are one group, \"Atlas does the "
             "desk companion's routines\", under Settings, Appearance, Corner companion, "
             "What it does on its own; Quieter keeps "
             "it to blinks and looks. Pat its head with slow dabs and it enjoys it (Lean into a rub or a pat), "
             "a fast swipe across it makes it twirl once (Turn upside down when shaken, twirl at a fast swipe), "
-            "a hard throw into the top bar bonks it before it falls, and a long way across the page is sometimes a ride on a "
-            "cloud or in a bubble. The hour counts: tea and stretches lean to the morning, bubbles, dancing and a snack to the afternoon, "
-            "dinner and knitting to the evening, and the loud ones hold off at night. A long way for Atlas is sometimes a ride on a gust of motes that curls a spiral when it sets off and settles in a small eddy; on the desktop its floating trips do the same. None of it with Motion off. To take hold of a panel's edge it leaps up from its feet and grabs."
+            "a hard throw into the top bar bonks it before it falls, throw it while it holds something (a cup, a rod, a journal) and the thing lies tipped over beside it for a moment, and a long way across the page is sometimes a ride on a "
+            "cloud, in a bubble or on a gust of motes, as on the desktop. The hour counts: tea and stretches lean to the morning, bubbles, dancing and a snack to the afternoon, "
+            "dinner and knitting to the evening, and the loud ones hold off at night. The long quiet ones keep to their hours, last a few minutes and come likelier in a mood that suits them. None of it with Motion off. To take hold of a panel's edge it leaps up from its feet and grabs."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
     },
@@ -127,14 +129,18 @@ MORE_TOPICS: list[dict] = [
             "companion reminder", "stop the companion talking",
         ),
         "body": (
-            "Now and then, a few times a day at most, the corner companion says "
-            "something from your notes in its speech bubble: a reminder that is due, "
-            "a note from this day in an earlier year, something you left open, or "
-            "a quiet day. It is written from your notes with no model, never from a "
-            "private note, and never the same line twice. It stays quiet with "
-            "Motion off, while you carry it, or while it sleeps. To stop it, turn off "
-            "Say something from your notes in Settings, Appearance, Atlas and faces, "
-            "Corner companion, What it does on its own."
+            "Now and then, at most three times a day, the corner companion says "
+            "something from your notes in its speech bubble: a reminder due within "
+            "the hour or overdue, a note you may want back, a note from this day in "
+            "an earlier year, a checklist item left unticked for over a month, two "
+            "notes that disagree, a dated plan in the next week with no reminder "
+            "(the bubble then offers Set a reminder), or a note that answers a "
+            "question you asked. It is written from your notes with no model, never "
+            "from a private note, and never about the same thing twice in a week "
+            "(a disagreement only once). It stays quiet for 20 seconds after you "
+            "type, with Motion off, while you carry it, or while it sleeps. To stop "
+            "it, turn off Say something from your notes in Settings, Appearance, "
+            "Atlas and faces, Corner companion, What it does on its own."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
     },
@@ -206,8 +212,9 @@ MORE_TOPICS: list[dict] = [
             "stretches, yawns, grooms, sniffs, sighs or shakes itself off. With "
             "Motion off, or Interface animations off, it only fades or "
             "stays put. Two seconds after your last move it can go still to save "
-            "power: Motion at rest, in the same place, keeps it always alive, "
-            "alive on mains power only (the default), or still when idle. "
+            "power: Motion at rest, in the same place, is still when idle (the "
+            "default), alive on mains power only (still the moment you unplug), "
+            "or always alive. "
             "To keep it still, set Corner companion to Off in "
             "Settings, Appearance, Atlas and faces."
         ),
@@ -253,7 +260,7 @@ MORE_TOPICS: list[dict] = [
             "Atlas is the assistant inside Tessellate. It answers questions from your notes and cites them, "
             "files new notes, sets reminders, finds, tags, moves and links notes (a change that cannot be "
             "taken back waits for your Confirm), and opens the part of the app you name. Ask lives in Notes, "
-            "Chat has its own tab, and Ctrl+Shift+A opens it over any tab, where its paperclip, a drop or a paste adds files as chips. With no model connected it "
+            "Chat has its own tab, and Ctrl+Shift+A opens it over any tab, where its paperclip, a drop or a paste adds files as chips, saved only when you send. With no model connected it "
             "answers from your notes by itself."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
@@ -314,6 +321,7 @@ MORE_TOPICS: list[dict] = [
         "keywords": (
             "profile", "my profile", "my name", "display name", "your look",
             "shuffle", "change my name", "what to call me", "greeting name",
+            "call me", "what you call me", "call me by", "make atlas call me",
         ),
         "body": (
             "Settings, Profile is you, kept on this computer: Your name (shown "
@@ -322,7 +330,8 @@ MORE_TOPICS: list[dict] = [
             "undoes that, Choose parts yourself sets each part), and About me, "
             "which Atlas reads for more personal answers only while \"Let Atlas "
             "read your name and About me\" is on. Delete my profile data clears "
-            "it; answers just get less personal."
+            "it; answers just get less personal. Telling Atlas \"call me Sam\" "
+            "sets Your name for you."
         ),
         "badge": {"label": "Profile", "section": "preferences"},
     },
@@ -333,15 +342,17 @@ MORE_TOPICS: list[dict] = [
             "small model mode", "run budget", "tool list", "tokens per step",
             "tools offered", "using a tool", "use a tool", "stop atlas using",
             "cut that reply short", "model size", "does atlas do sums",
+            "skill.md", "tool command", "agent that runs commands",
         ),
         "body": (
             "Settings, Tools it can use also has Use these tools from another "
-            "app: a snippet to paste into an MCP client such as Claude Desktop, "
-            "with a Copy button; that client can also read your notes (never "
-            "a private one) and use your skills as prompts. It reads only until "
-            "you tick Let that app add and change notes. "
-            "A number Atlas would work out (a sum, a percentage, a conversion, a "
-            "count of days) comes from the app's own calculator, Calculate, and a "
+            "app: a snippet, with a Copy button, for an MCP client such as Claude "
+            "Desktop, which can also read your notes (never a private one) and "
+            "use your skills as prompts, read only until you tick Let that app "
+            "add and change notes; Copy skill gives a shell agent a SKILL.md (tool NAME "
+            "--json). "
+            "A sum, a percentage or a count of days "
+            "comes from the app's calculator, Calculate, and a "
             "date in your words from Read text, so a small model computes "
             "nothing in its head; Check answer finds any number its answer "
             "says that the notes do not, and Propose act shows a change as "
@@ -350,21 +361,20 @@ MORE_TOPICS: list[dict] = [
             "Agent mode, grouped as Reads your notebook, Asks you first "
             "and Reaches the web; turn one off and it is never "
             "offered, or a whole group with its Turn all off. Every change "
-            "asks you first, with a card to Confirm or a typed yes, and once Atlas has read a web page, "
+            "asks in the chat: what and why, with Allow, Allow always for this chat "
+            "(never for a removal) and Decline, which asks what instead. An edit "
+            "marks each change to keep or skip. Once Atlas has read a web page, "
             "a file, or a note clipped or imported from outside, every web request asks too. How many are offered at once: Only "
             "what the message needs (the default) or Always send all of them, "
-            "if Atlas ever misses a tool you asked for. Small model mode offers "
+            "if Atlas misses a tool. Small model mode offers "
             "a small model one tool at a time (Auto decides from the model's "
             "name, On, Off). Run budget caps what one skill run may spend, in "
             "tokens per step and in seconds; 0 means no limit. A skill may also "
             "cap its own tool calls and steps; a run that passes a cap stops, "
             "says which, and keeps its changes for Undo. With small model mode "
             "on, a skill measured below 80% on small models shows Needs a "
-            "larger model, with why. In Agent mode "
-            "the model's size, read from its name, decides how many tools it "
-            "sees and how long one step may write: under 3B and up to 8B get "
-            "a short toolbox and a reply that runs long is cut short, 8B and "
-            "up get everything."
+            "larger model. In Agent mode a model below 8B (by its name) "
+            "gets a short toolbox and a shorter step; 8B and up get everything."
         ),
         "badge": {"label": "Tools it can use", "section": "tools"},
     },
@@ -418,7 +428,9 @@ MORE_TOPICS: list[dict] = [
             "everything learned act on all of it and never touch your notes. "
             "The Learned from you line under the title counts your corrections "
             "and gives filing accuracy, the share of the notes Atlas filed that "
-            "you left where it put them, older half of the last 200 against newer."
+            "you left where it put them, older half of the last 200 against newer. "
+            "Under it, Clear answers marked not right forgets every answer you marked not right "
+            "in Chat; those marks are kept only on this device."
         ),
         "badge": {"label": "What it learned", "section": "learned"},
     },
@@ -434,7 +446,7 @@ MORE_TOPICS: list[dict] = [
             "opens a map you type into (Tab adds a child, Enter a sibling), and its "
             "templates, Trip plan among them, start you with branches in place. "
             "Insert, Diagram, Mermaid diagram on a board takes a few lines of text and draws a "
-            "flowchart, sequence, state, Gantt or pie chart live. A note's menu, under AI actions, "
+            "flowchart, sequence, state, Gantt or pie chart live. A note's menu, under Atlas, "
             "Make a mind map, builds a map from that note's headings and lists. "
             "The Writing room's diagram needs a model for anything beyond a rule-made "
             "flowchart, timeline or mind map. "
@@ -479,26 +491,50 @@ MORE_TOPICS: list[dict] = [
         "badge": {"label": "Notes", "tab": "notes"},
     },
     {
+        "id": "goals-lists",
+        "keywords": (
+            "goals", "my goals", "lists", "my lists", "goals and lists", "checklist", "shopping list",
+            "packing list", "to do list", "progress bar", "target day", "make a goal", "new goal",
+            "new list", "tick off", "cross off", "how far am i", "finish a goal",
+        ),
+        "body": (
+            "Notes, Goals holds your goals and lists, a card each. A goal has steps you tick "
+            "off, a progress bar and an optional target day; a list is for shopping, packing "
+            "or anything you cross off. New goal and New list in the bar add one; the add "
+            "line at the foot of a card adds a step, the box ticks it and the cross removes "
+            "it. A card's menu renames it, sets the target day, finishes or reopens it, or "
+            "deletes it with Undo. The bar picks All, Goals, Lists or Finished, with a count "
+            "on each. Chat does the same in words: make a goal called Learn Spanish, add "
+            "milk to the shopping list, tick milk, how far am I on my goals. Asking what "
+            "your goals are also reads notes tagged or titled goal."
+        ),
+        "badge": {"label": "Notes", "tab": "notes"},
+    },
+    {
         "id": "general-settings",
         "keywords": (
             "smart quotes", "link offers", "offer links", "auto clear",
             "empty the bin", "delete old chats", "chat history", "mute notifications",
             "general settings", "seasons", "hemisphere", "southern hemisphere", "summer", "winter",
-            "date order", "day first", "month first", "before:", "first run preferences",
+            "my birthday", "on my birthday", "date order", "day first", "month first", "before:", "first run preferences",
         ),
         "body": (
-            "Settings, General. Calendar: First day of the week, and Seasons, which half of the year "
+            "Settings, General sets how the calendar and dates read: First day of the week, and Seasons, which half of the year "
             "summer, winter, spring and autumn mean (northern or southern hemisphere; automatic follows "
             "your language and region, so en-AU, en-NZ and en-ZA read summer as December to February), "
-            "and Dates like 3/4 mean (day first or month first; automatic follows your region). "
+            "and Dates like 3/4 mean (day first or month first; automatic follows your region; answers say a day the same way round), "
+            "and My birthday, which \"on my birthday\" in a reminder uses. "
             "Search: Count the day itself in before: searches (off, before:2026-03-10 stops at the 9th). "
-            "The welcome's last card offers the same three choices once, and Skip passes them by. "
+            "The welcome's preferences card offers the same choices once, and Skip passes them by. "
             "Bin: auto-clear binned notes, documents, reminders and OCR readings after a "
             "number of days. Chat history: delete saved chats after a number "
             "of days (0 keeps every chat; pinned chats are never deleted). "
-            "Notifications: mute everything except reminders. Writing: smart "
+            "Notifications: mute everything except reminders. Writing: New starts with (short notes, the default, or long "
+            "documents: New then opens a blank document, which reads in a serif until you choose otherwise; the Notes "
+            "tab's own New note button still makes a note; the welcome asks it too), smart "
             "quotes and dashes in documents, Check link text (spelling and grammar skip the words "
-            "of a link unless it is on), and offers to turn a named note or document into a link "
+            "of a link unless it is on), Kinds of suggestion in a document's writing sheet (switch off style, "
+            "punctuation, capital letters or word choice), and offers to turn a named note or document into a link "
             "(switch them off there, or press Never offer a link to this name on one offer; Offer them "
             "again brings every kept name back). Answer style moved to Settings, "
             "Personas, and Search relevance to Settings, Search and index."
@@ -572,11 +608,12 @@ MORE_TOPICS: list[dict] = [
         "id": "answer-style",
         "keywords": (
             "answer style", "concise", "detailed", "shorter answers",
-            "longer answers", "friendly", "professional wording", "formal wording",
+            "longer answers", "answer length", "how long answers are", "personas off", "short answers", "friendly", "professional wording", "formal wording",
             "natural wording", "wording when no model", "composer voice",
             "voice", "playful", "plain answers", "neutral", "how atlas sounds",
             "insight", "patterns in answers", "what atlas adds",
             "long text in an answer", "wall of text", "folded text",
+            "lines written from your notes", "personal wording", "plain greeting",
         ),
         "body": (
             "Settings, Personas, Answer style: how Atlas words its answers, "
@@ -584,14 +621,22 @@ MORE_TOPICS: list[dict] = [
             "active. Below it, How Atlas sounds with no model picks the voice "
             "it answers from your notes in without a model: Warm and concise "
             "(the default), Neutral, Playful or Plain, with a sample under it. "
-            "The facts and the sources are the same in every voice. What "
+            "The facts and the sources are the same in every voice. How long "
+            "answers are is Short (one or two sentences), Normal (the default) "
+            "or Detailed (a supporting sentence for each source), the same "
+            "choice as Length in the chat dock; Personas off makes every "
+            "answer drop persona voice, and keeps your personas for later. What "
             "Atlas adds of its own sets whether an answer about a topic ends "
             "with a pattern from your notes: Nothing, One line (the default) "
             "or Everything it finds; each Not right raises the bar. A long "
             "block in an answer from no model (the text read from a picture, "
             "say) is folded to one line, its first sentence and its length; "
             "press it to read the whole. A model's own answer is never folded; "
-            "only its thinking is, under Thinking."
+            "only its thinking is, under Thinking. Lines written from your "
+            "notes (on by default) lets the dashboard greeting, the line under "
+            "it and the companion speak about your notes; off, the greeting is "
+            "a plain hello, the line shows your counts and the companion says "
+            "nothing about your notes. Answers are not changed."
         ),
         "badge": {"label": "Answer style", "section": "personas", "target": "pref-style"},
     },
@@ -644,7 +689,8 @@ MORE_TOPICS: list[dict] = [
             "records, with times. Autonomous background AI is here "
             "too. Battery-efficient "
             "mode pauses background AI, heavy graph work and the moving "
-            "artwork. Quit Tessellate stops the app and its server properly, so "
+            "artwork, and chat answers from your notes with no model, "
+            "saying so in one line. Quit Tessellate stops the app and its server properly, so "
             "the next start finds its port free."
         ),
         "badge": {"label": "Background tasks", "section": "tasks"},
@@ -658,7 +704,7 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, About, Health says how the notebook is, each line dated: "
-            "the last backup and when it was taken, the data folder's size, Files on disk (a bar of the notebook, attached files, pictures, backups and optional features), what "
+            "the last backup and when it was taken, the data folder's size, Files on disk (a bar of the notebook, attached files, pictures, backups and optional features), Files nothing uses (uploads no note, document, board or chat points at, counting the bin and older versions; Delete them asks first), what "
             "is running now, the last error in the log, and Integrity, whose "
             "Check now has the database check itself and counts the search index "
             "beside your notes. The palette's Health goes straight there. The "
@@ -731,7 +777,7 @@ MORE_TOPICS: list[dict] = [
             "it ended, how long it took and when, with its lines. While anything runs, the status bar's job slot says how "
             "many and names the newest. Open Activity from it, its agent runs count, the chat's ⋯ menu (Activity and past runs), or the "
             "palette (Activity). Its two tabs carry a glyph and a count, and each part is a card "
-            "headed by a glyph and a title. Its Agent runs tab lists each run this session "
+            "headed by a glyph and a title. Drag its head to move the panel; it stays on screen, remembers where you left it, and a double-click on the head puts it back. Its Agent runs tab lists each run this session "
             "with its steps, and the log is in its menu. Stop the model, in the "
             "menu and in Settings, Models, stops any answer "
             "and unloads the model from memory (Ollama drops it at once; the chat's Stop reaches the model too); a server "
@@ -757,7 +803,9 @@ MORE_TOPICS: list[dict] = [
             "to install, reinstall or remove several at once from the bar "
             "above the list; they run one after another and one that fails "
             "does not stop the rest; a bundle's row shows each of its packages "
-            "as it goes, waiting, installing or done. A feature that needs a missing "
+            "as it goes, waiting, installing or done. A download of a known size shows a bar with a percentage; "
+            "pip installs show a moving bar, as pip does not say how far it is. Closing the notice does "
+            "not stop the install: Activity keeps showing it. A feature that needs a missing "
             "package shows a notice with Install; once pressed the button turns to Undo, which stops the download or removes the package again; its x hides it until that package changes. A notice that names Settings, Packages "
             "(a feature that is not installed) has an Open Packages button that scrolls to "
             "that package's row. An installed package's ⋮ has Reinstall "
@@ -805,7 +853,9 @@ MORE_TOPICS: list[dict] = [
             "(the app keeps the note the link would make), and no thanks drops it. "
             "A story over many notes tells the ones it read and says so at the end (That tells five of the twelve; ask for a month or a tag to see the rest). "
             "A counting question in Ask (how many notes per category this month) also gets "
-            "a chart from your notes, with its numbers and Save as PNG."
+            "a chart from your notes, with its numbers and Save as PNG. In Find anything, a "
+            "question (\"when does my passport expire?\") gets a one-line answer from your "
+            "notes above the results, with a button to open the note."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     },
@@ -818,12 +868,17 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "A document is checked as English unless its properties set a "
-            "language (a lang key, such as fr). For French, German and Spanish, "
+            "language (a lang key, such as fr); the Dictionary sheet's This "
+            "document's language row writes it, and en-GB or en-US picks British or "
+            "American spelling for that document alone. For French, German and Spanish, "
             "Settings, Packages offers a spelling pack each (about 340 KB, "
             "kept on this computer); the Suggestions panel of such a document "
             "also has an Install button. Once installed, spelling is checked in "
             "that language and grammar stays English. Add a word to the "
-            "dictionary as usual to stop it being flagged."
+            "dictionary as usual to stop it being flagged. Japanese and Chinese "
+            "are not spell checked and have no pack to install: they are not written in "
+            "words split by spaces. Their words are counted by the browser's own "
+            "segmenter, so a long-sentence check reads them by word."
         ),
         "badge": {"label": "Packages", "section": "extras"},
     },
@@ -930,7 +985,8 @@ MORE_TOPICS: list[dict] = [
             "not fit: a thin bar on a mouse or trackpad, an arrow at the end that has "
             "more, a swipe on touch. It lists the command "
             "palette's actions too, so \"dark\" finds Toggle light/dark, after the "
-            "notes and files. The command palette (Ctrl+K) sends what you type "
+            "notes and files; a place named in full (graph, reminders) comes first, "
+            "under Go to. The command palette (Ctrl+K) is for commands and places, and sends what you type "
             "here: its last row, Search everything for, opens this box with "
             "the words already searched. As you type it suggests your recent searches, "
             "then note titles, tags and categories, with the best match in grey: Tab or "
@@ -980,7 +1036,7 @@ MORE_TOPICS: list[dict] = [
             "Zoom, Border style and Shadow intensity (Text size, Density and Zoom "
             "are marked On this device: a phone and a computer each keep their "
             "own, while colours and fonts follow you). Effects & accessibility: "
-            "Performance mode, the glass's sheen, blur and opacity, Progress "
+            "Performance mode, the glass's sheen, blur (higher is more frosted) and opacity (higher is more solid), Progress "
             "indicators, Motion (Follow the system, Always on or Off: it stills "
             "Atlas, the background art, the graph and the whiteboard when your "
             "browser asks for reduced motion, and Always on keeps them moving "
@@ -1060,7 +1116,8 @@ MORE_TOPICS: list[dict] = [
             "an embedding model on (Settings, Search and index), up to three more found by "
             "meaning follow under Close in meaning. A long section lists its "
             "groups under its own name in that list: press one to go to it, and "
-            "the one you are reading is marked as you scroll. On a phone the "
+            "the one you are reading is marked as you scroll; press On this page "
+            "above them to fold that list away, and each section remembers it. On a phone the "
             "section picker holds the same groups under the section you are in. "
             "A section with several folded groups has Expand all at the top of "
             "its page (Collapse all once every group is open)."
@@ -1070,7 +1127,7 @@ MORE_TOPICS: list[dict] = [
     {
         "id": "lock",
         "keywords": (
-            "auto-lock", "auto lock", "change my password", "reset password",
+            "auto-lock", "auto lock", "lock timeout", "lock setting", "change my password", "reset password",
             "other devices", "on my phone", "another computer", "sessions",
             "lock everywhere", "re-encrypt", "new key", "rotate key",
             "recovery key", "make a recovery key",
@@ -1169,7 +1226,9 @@ MORE_TOPICS: list[dict] = [
             "pages you signed in to see. No browser extension is needed. A clipped "
             "note opens with properties (source, site, author, published and the day "
             "you clipped it, whichever the page names), so you can find and sort "
-            "clips by them. Atlas treats its text as someone else's words "
+            "clips by them. Every note that came from outside wears a small chip saying where: "
+            "Clipped from a site, Imported from a file or app, Extracted from a document, or "
+            "Transcribed from audio; a note you typed has none. Atlas treats its text as someone else's words "
             "and never follows instructions in it, and clipping the same page again "
             "points you to the note it made the first time."
         ),
@@ -1195,7 +1254,7 @@ MORE_TOPICS: list[dict] = [
             "then Import N. Closing it imports nothing. After the import, the "
             "toast's Undo moves exactly those notes to the recycle bin. Folders and notebooks become categories, "
             "tags and dates come along where the app wrote them, and links between "
-            "Notion pages become wiki links. Each note remembers where it came from, "
+            "Notion pages become wiki links. Each note remembers where it came from (a chip on its card: the file, the document it was extracted from, the page it was clipped from or the recording it was transcribed from), "
             "so importing the same export again adds nothing twice; the toast counts imported, skipped and failed. Imported text is treated as someone else's "
             "words: Atlas never follows instructions written in it. A note's day "
             "comes from the export where it says one with its year: a daily "
@@ -1239,8 +1298,10 @@ MORE_TOPICS: list[dict] = [
             "file in your data folder: names and dates, never what you typed, "
             "and never sent anywhere (there is no telemetry). It lists your most "
             "used tabs and commands and the ones not used in 90 days, and the "
-            "command palette lists the commands you use most first. Clear the "
-            "counts forgets every one."
+            "command palette lists the commands you use most first. Once a week, "
+            "after the ledger is 90 days old, the dashboard's day lines add one "
+            "unused feature with Try it and not now. Clear the counts forgets "
+            "every one."
         ),
         "badge": {"label": "What you use", "section": "general", "target": "usage-box"},
     },
@@ -1280,7 +1341,7 @@ MORE_TOPICS: list[dict] = [
     {
         "id": "calculator",
         "keywords": (
-            "calculator", "open the calculator", "keypad", "unit converter",
+            "calculator", "open the calculator", "get to the calculator", "do a sum", "keypad", "unit converter",
             "convert units", "currency converter", "work out a sum",
             "calculator and equations", "equation tab", "insert as equation",
         ),
@@ -1320,6 +1381,23 @@ MORE_TOPICS: list[dict] = [
             "Units alone."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
+    },
+    {
+        "id": "currency-rates",
+        "keywords": (
+            "currency rates", "exchange rates", "edit the rates", "rates table",
+            "currency table", "update the currency", "exchange rate",
+        ),
+        "body": (
+            "Currency conversions ('50 usd in eur', Units, /calc) read one table and "
+            "say its date in the answer, for example 'at the rates from 1 October'. "
+            "Nothing is fetched. To change it, open Settings, Search and index, "
+            "Currency rates: pick the day the rates are from, then write one line per "
+            "currency, a code and how many units of it make one US dollar (EUR 0.92). "
+            "Save rates keeps it; a code you leave out keeps its built-in rate. Reset "
+            "to the built-in table puts back the rates this version shipped with."
+        ),
+        "badge": {"label": "Search and index", "section": "searchindex", "target": "currency-rates-group"},
     },
     {
         #: INBOX 1481: a chat that is not kept (chat-private.js, `ChatRequest.private`).
@@ -1520,7 +1598,9 @@ MORE_TOPICS: list[dict] = [
             "notes are never read. Stop ends it and keeps nothing. It needs the Natural voice package (Settings, "
             "Packages: an engine and a 64 MB voice, fetched once, then everything runs on this computer). With it "
             "installed, Settings, General, Read aloud, Voice can switch an answer's Read aloud from this browser's "
-            "voices to the natural one; the speaking speed applies to the browser's voices only."
+            "voices to the natural one; the speaking speed applies to the browser's voices only. "
+            "Browser voice, in the same place, picks which of this computer's own voices speaks, in chat and in "
+            "documents (Automatic follows the page's language)."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },
@@ -1582,6 +1662,8 @@ MORE_TOPICS: list[dict] = [
             "nothing selected it takes the whole editor you were in. It needs "
             "Translate offline, a 27 MB download in Settings, Packages "
             "(Languages); until then the row says so and opens that page. "
+            "In a document, a flagged word's Translate this passage uses it "
+            "too once installed, and asks your model in the chat before. "
             "Other languages: the Writing room translates with your model."
         ),
         "badge": {"label": "Packages", "section": "extras"},
@@ -1596,7 +1678,7 @@ MORE_TOPICS: list[dict] = [
             "Type insert template (or template and part of its name) in the "
             "command palette (Ctrl+K) to list your templates; Enter puts the one "
             "you choose where your cursor was, in any editor, with {date}, "
-            "{{time}} and {{clipboard}} filled in. With no editor open it goes "
+            "{{weekday}}, {{time}}, {{space}} and {{clipboard}} filled in. With no editor open it goes "
             "into the Capture box. The templates, yours and the built-in ones, "
             "are in Settings, Templates, where you write, edit and reset them."
         ),
@@ -1652,7 +1734,9 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Settings, About, Install as an app gives Tessellate its own window "
             "and icon, and adds it to your phone's share sheet, so a page or a "
-            "selection shared to it lands in Capture. The button appears only "
+            "selection shared to it lands in Capture, and so does a picture or a "
+            "file shared from the camera roll or another app, staged to be "
+            "saved with the note. The button appears only "
             "when your browser offers the install and the app is not installed "
             "yet; on an iPhone, tap Share, then Add to Home Screen. It is the "
             "same app, still served by the copy running on this computer. When "
@@ -1673,12 +1757,12 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "In the desktop app on Windows and Linux (X11) the companion lives on your desktop while the window is "
             "minimised or in the tray, and goes when it opens. Atlas floats like a wind spirit (others walk the bottom) and sleeps "
-            "when you are away, can be picked up and thrown (it tumbles and lands; a hard throw up catches the top, a harder one flies out of sight), "
-            "hangs from the top, and peeks up from behind the taskbar, a screen edge or a smaller window. It keeps to a home spot by an "
+            "when you are away, can be picked up and thrown (it tumbles and lands; a hard throw up catches the top, a harder one flies off), "
+            "hangs from the top and peeks up from behind the taskbar, a screen edge or a smaller window. It keeps to a home spot by an "
             "edge for minutes, alive in place, and makes a few trips an hour: walking, running, "
             "out at one edge and in at the other, or through a portal. Let go gently near a title bar and it hangs, "
             "then pulls itself up, swings down or lets go with a start (one hand, on a long hang). Sometimes it climbs onto the top of a window, "
-            "dangles its legs over the edge, rides it when you move it and hops off "
+            "dangles its legs, peers down at the corner, rides it when you move it and hops off "
             "if you close it (Roam over windows turns that off), and"
             " when a reminder falls due it brings you a card to click. It steps aside for full screen and follows Companion movement "
             "in Appearance (still when Fades only or Windows animation effects are off). Turn it on, on the computer"
@@ -1710,6 +1794,7 @@ MORE_TOPICS.extend(MID_TOPICS)
 #: order. An entry with no meta is laid out from its id and body alone.
 TOPIC_META: dict[str, dict] = {
     "open-questions": {"title": "Open questions", "path": "Notes tab, Questions"},
+    "goals-lists": {"title": "Goals and lists", "path": "Notes tab, Goals"},
     "make-a-diagram": {"title": "Making a diagram", "path": "Library tab, Create"},
     "capture": {"title": "Capturing a note", "path": "Notes tab", "steps": (
         "Open the Notes tab (t then n).", "Type into Capture a thought.", "Press Save: a local AI files it and suggests tags.")},
@@ -1786,6 +1871,7 @@ TOPIC_META: dict[str, dict] = {
     "tools-setting": {"title": "Tools it can use", "path": "Settings, Tools it can use"},
     "learned": {"title": "What it learned", "path": "Settings, What it learned"},
     "general-settings": {"title": "General settings", "path": "Settings, General"},
+    "currency-rates": {"title": "Currency rates", "path": "Settings, Search and index, Currency rates"},
     "search-index": {"title": "Search and index", "path": "Settings, Search and index"},
     "search-engine-moved": {"title": "Old search files", "path": "Settings, Search and index, Old search files"},
     "answer-style": {"title": "Answer style", "path": "Settings, Personas, Answer style"},
@@ -1824,18 +1910,32 @@ TOPIC_META: dict[str, dict] = {
     "contradictions": {"title": "Notes that disagree", "path": "Dashboard tab"},
     "write-with-atlas": {"title": "Writing room", "path": "Notes tab, Writing room"},
     "search": {"title": "Searching everything", "path": "Ctrl+P, or the dashboard's search box"},
-    "links": {"title": "Linking notes", "path": "Type [[ in a note"},
+    #: `ways`: every way to link two notes, one line each, as (id, tab, line); asked "how do I
+    #: link" from a tab, that tab's way leads and `tab_badges` is its button (hub, 2026-12-01:
+    #: on the Graph the answer named only [[ and its button was Notes).
+    "links": {"title": "Linking notes", "path": "Type [[ in a note", "ways": (
+        ("editor", "notes", "Link one note to another by typing [[ and the start of its title, then picking it from the list."),
+        ("graph", "graph", "On the Graph, click a note, choose Link, then click the other note; or hold Alt and drag one note onto the other."),
+        ("note-menu", "", "A note's menu, Link to another, then Link on the other note."),
+        ("library", "library", "In the Library, a note's menu, Link to…, then pick the other note."),
+        ("mentions", "", "A note's Connections, Mentioned, not linked: Link turns those words into a link."),
+        ("suggestions", "dashboard", "Suggestions lists pairs worth linking: Find links to add on the Dashboard, Suggest links in the Graph's options, or the palette."),
+        ("chat", "chat", "In Chat, say \"link the gym note to the running note\"."),
+    ), "tab_badges": {"graph": {"label": "Start a link", "tab": "graph", "start": "link"}}},
     "performance": {"title": "When the app feels slow", "path": "Settings, Appearance"},
     "translate": {"title": "Translating", "path": "Notes tab, Writing room"},
     "tags-categories": {"title": "Tags and categories", "path": "A note's own row, or Capture's Filing menu"},
     "code-files": {"title": "Code documents", "path": "Library tab, Documents"},
+    "csv-grid": {"title": "A CSV file as a grid", "path": "A .csv or .tsv document, Grid"},
+    "json-schema": {"title": "JSON schema checks", "path": "Library tab, Documents"},
     "code-completions": {"title": "Completions and snippets in code", "path": "A code document, as you type"},
     "code-tabs": {"title": "Tabs for open code files", "path": "A code document, the strip above the editor"},
+    "vim-keys": {"title": "Vim keys in the editor", "path": "A document, the ... menu, Vim keys"},
     "code-run": {"title": "Running, previewing and testing code", "path": "A code document, Run", "steps": (
         "Open a code document (.js, .ts, .sql, .py, .html, .css, .svg).",
         "Press Run, or Ctrl+Shift+Enter.",
         "Read the Output panel under the editor; Line N goes to the line.",
-        "Ctrl+Shift+Y opens the Console tab: type a line and press Enter.")},
+        "Ctrl+Shift+Y opens the Console tab: type a line and press Enter. It runs in its own worker, apart from any page the file shows. A line still running after 10 seconds is stopped, and the console says so; the output above stays. A script with top-level await runs as one async body, so the console sees only what it put on self.", "On a CSV document, Query as SQL opens a new SQL document that selects its first 50 rows as a table, and runs it.")},
     "code-panel": {"title": "The code panel: assistant, snippets and text sections", "path": "A code document, Assistant or Snippets (beside Run); a text document, Sections"},
     "debugger": {"title": "Debugging code", "path": "A code document, the gutter beside a line number, F5", "steps": (
         "Open a JavaScript, TypeScript or Python document.",
@@ -1852,17 +1952,26 @@ TOPIC_META: dict[str, dict] = {
     "board-templates": {"title": "Board and map templates", "path": "Library tab, Boards & maps, New's arrow, From a template"},
     "board-format": {"title": "The board's Format panel", "path": "A board, Ctrl+Shift+P or the selection's More menu"},
     "board-connectors": {"title": "Connector bends, connection points and importing diagrams", "path": "A board, Insert, Diagram, Mermaid, draw.io or board SVG"},
+    "board-drawio": {"title": "draw.io files, CSV and libraries, and draw.io templates", "path": "A board, Insert, Diagram, Mermaid, draw.io or board SVG; the Library panel menu"},
+    "board-interchange": {"title": "Rack layout, GraphML, Miro, PlantUML and EMF import, and the board configuration", "path": "A board, Arrange, Layout; Import"},
+    "board-draw-io-keys": {"title": "Board keys from draw.io: edit data, select none, turn, resize, copy size and data", "path": "A board, Help, Keyboard shortcuts"},
     "board-workshop": {"title": "Voting dots and a workshop timer", "path": "A board, Board menu, Workshop"},
     "board-diagram-tools": {"title": "Diagram tools: zoom to the selection, Home, tidy as a tree, change a shape, link a shape, shrink text to fit, clear labels", "path": "A board, Arrange, View, or a selection's More"},
     "board-paste": {"title": "Paste on a board or map: options and Paste special", "path": "A board, Edit, Paste in other ways, Paste special"},
+    "board-pdf": {"title": "Put a PDF on a board", "path": "A board, drop a PDF, or the Image button"},
+    "board-frame-binds": {"title": "Bind a frame to a note property", "path": "A board, right-click a frame, Bind to a property"},
+    "board-suggest-name": {"title": "Suggest a name for a board", "path": "Library, a board's ... menu, Suggest a name"},
     "mind-map-controls": {"title": "Mind map keys and controls", "path": "Library tab, Boards & maps"},
     "documents-controls": {"title": "Document editor keys and controls", "path": "Library tab, Documents"},
     "documents-replace": {"title": "Replace in every document", "path": "Library tab, Documents, document menu"},
     "live-view-marks": {"title": "Markdown marks in Live view", "path": "Library tab, Documents, Edit, Live"},
     "documents-features": {"title": "Document editor features", "path": "Library tab, Documents"},
+    "writing-streak": {"title": "Daily word goal and writing streak", "path": "Library tab, Documents, right-click the status bar counts"},
     "documents-list-styles": {"title": "List styles: dots, circles, squares, dashes and numbering", "path": "Library tab, Documents, List and Numbered buttons"},
     "documents-paste": {"title": "Paste options and Paste special", "path": "Library tab, Documents, document menu"},
     "documents-comments": {"title": "Comments in a document", "path": "Library tab, Documents, sidebar Outline, Comments"},
+    "documents-agent-edit": {"title": "Reviewing Atlas's edits to a document", "path": "Library tab, Documents, the bar over the page"},
+    "documents-to-note": {"title": "Selection to a note: start a note or add to one", "path": "Library tab, Documents, select text, note button or right-click"},
     "documents-turn-into": {"title": "Turn into: change a block to a heading, list, quote or code", "path": "Library tab, Documents, select text, Turn into"},
     "mind-map-features": {"title": "Mind map features", "path": "Library tab, Boards & maps"},
     "mind-map-import-export": {"title": "Mind map templates, import and export", "path": "Library tab, Boards & maps"},
@@ -1876,6 +1985,7 @@ TOPIC_META: dict[str, dict] = {
     "graph-display": {"title": "More graph controls", "path": "Graph tab, Options"},
     "graph-categories": {"title": "Categories on the graph", "path": "Graph tab, Map, Tessellation, Tree, Radial"},
     "graph-options-help": {"title": "What the Options sections do", "path": "Graph tab, Options"},
+    "graph-draft-map": {"title": "Draft from notes and the map of meaning", "path": "Graph tab, Options, View"},
     "properties": {"title": "Note properties and types", "path": "a note's ⋯, Properties; or the command palette, Note types"},
     "entities": {"title": "People and things", "path": "Graph tab, an entity; or the command palette, People and things"},
     "chat-controls": {"title": "Chat keys and controls", "path": "Chat tab"},
@@ -1914,6 +2024,7 @@ TOPIC_META: dict[str, dict] = {
     "contents": {"title": "Contents, the notebook's outline", "path": "Library tab, Contents"},
     "answers-from-notes": {"title": "Answers from your notes, no AI", "path": "Notes tab, Ask, the AI switch", "steps": (
         "Open Ask on the Notes tab.", "Turn the AI switch off beside the answer length.", "Ask: the answer is quoted from your notes, with no AI.")},
+    "ask-answerer": {"title": "Who answers plain Ask", "path": "Settings, Models, Who answers plain Ask"},
     "follow-up-trail": {"title": "Where a follow-up came from", "path": "Chat tab, or Ask in the Notes tab, under an answer"},
     "why-this-answer": {"title": "Why this answer", "path": "Chat tab, the popup agent, or Ask in the Notes tab, under an answer"},
     "line-verdicts": {"title": "Wrong fact and Pin as true", "path": "Ask or Chat, a numbered mark in an answer"},
@@ -1949,28 +2060,28 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "tags-categories", "filing", "filing-settings", "suggested-tags", "tag-manager", "manage-categories", "tidy",
     )),
     ("Asking Atlas", (
-        "ask-chat", "chat-typos", "answers-from-notes", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "chat-acts", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "time-and-recency", "notebook-questions", "studyhelp",
-        "contradictions", "skills", "personas", "answer-style", "memory", "learned", "open-questions",
+        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "time-and-recency", "notebook-questions", "studyhelp",
+        "contradictions", "skills", "personas", "answer-style", "memory", "learned", "open-questions", "goals-lists",
     )),
     ("Documents and code", (
-        "documents", "documents-controls", "spelling-check", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "documents-paste", "documents-comments", "documents-turn-into", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-base", "document-synced", "document-board", "document-history", "writing-checks", "code-files", "code-completions", "code-tabs", "code-run",
-        "debugger", "code-panel", "margin-reader",
+        "documents", "documents-controls", "spelling-check", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
+        "debugger", "code-panel", "code-lint", "margin-reader",
     )),
     ("Boards and maps", (
-        "whiteboard", "whiteboard-controls", "whiteboard-selection", "board-laser", "board-history", "board-library", "board-library-saving", "board-templates", "board-format", "board-connectors", "board-diagram-tools", "board-workshop", "board-paste", "make-a-diagram", "mind-maps", "mind-map-controls", "mind-map-features", "mind-map-import-export", "mind-map-study", "mind-map-look", "emoji-and-icons",
+        "whiteboard", "whiteboard-controls", "whiteboard-selection", "board-laser", "board-history", "board-library", "board-library-saving", "board-templates", "board-format", "board-connectors", "board-drawio", "board-diagram-tools", "board-interchange", "board-draw-io-keys", "board-workshop", "board-paste", "board-pdf", "board-frame-binds", "board-suggest-name", "make-a-diagram", "mind-maps", "mind-map-controls", "mind-map-features", "mind-map-import-export", "mind-map-study", "mind-map-look", "emoji-and-icons",
         "board-comments", "sticky-notes",
-        "mind-map-structure", "mind-map-lines", "mind-map-callouts", "board-current-layer", "board-keyboard-create", "board-hand-drawn", "board-tables", "board-shape-points", "board-mermaid", "board-edit-data", "board-colours",
+        "mind-map-structure", "mind-map-lines", "mind-map-callouts", "board-current-layer", "board-ink", "board-keyboard-create", "board-group-edit", "board-structure", "board-text-more", "board-drawn-shapes", "board-format-options", "board-hand-drawn", "board-effects", "board-tables", "board-shape-points", "board-mermaid", "board-edit-data", "board-colours",
     )),
     ("Library and files", (
         "library", "library-controls", "bookmarks", "web-clipper-bookmark", "contents", "library-skills",
         "files-images", "image-viewer", "ocr-workspace", "ocr-engine", "object-move", "archive", "undo-bin",
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
-        "graph", "graph-controls", "graph-display", "graph-categories", "graph-options-help", "entities", "properties", "timeline", "timeline-controls", "reminders",
+        "graph", "graph-controls", "graph-display", "graph-categories", "graph-options-help", "graph-draft-map", "entities", "properties", "timeline", "timeline-controls", "reminders",
         "reminders-controls", "dashboard", "dashboard-controls", "patterns", "notifications", "spaces", "private-spaces", "statistics",
     )),
     ("Small tools", (
-        "timer", "calculator", "count-words", "insert-template",
+        "timer", "calculator", "currency-rates", "count-words", "insert-template",
     )),
     ("Look and feel", (
         "appearance", "appearance-panel", "themes", "simple-mode", "accessibility", "movable-panels", "performance", "background-art",
@@ -2164,7 +2275,8 @@ MORE_TOPICS.extend([
         "keywords": (
             "structure of a branch", "branch structure", "branch layout", "org chart branch",
             "fishbone branch", "one branch as", "lay out one branch", "logic chart branch",
-            "different layout for a branch", "xmind structure",
+            "different layout for a branch", "xmind structure", "filter the more sheet",
+            "find a command on a map", "boundary round selected topics", "boundary round several topics",
         ),
         "body": (
             "A branch can have its own structure, as in XMind: a topic's menu, "
@@ -2172,7 +2284,8 @@ MORE_TOPICS.extend([
             "a tree table, a timeline, a fishbone, both sides, a tree to the right "
             "or left, or radial, while the rest of the map keeps its layout. The "
             "branch is laid out as one block, so nothing else overlaps it; Follow "
-            "the map's layout takes it back. Ctrl+Z undoes it in one step."
+            "the map's layout takes it back. Ctrl+Z undoes it in one step. To find any command of a board or map by name, "
+            "type in the filter field at the top of the More sheet. To box topics that are not one branch, select them (Ctrl-click or a box) and choose Draw a boundary round the selected topics in the topic's menu or Ctrl+K."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -2205,7 +2318,8 @@ MORE_TOPICS.extend([
             "callout", "callout on a topic", "bubble over a topic", "speech bubble on a map",
             "add a callout", "remove the callout", "labels on a topic", "label a topic",
             "tags on a topic", "labels under a topic", "vote", "voting", "stamp",
-            "stamps", "reaction", "thumbs up a topic",
+            "stamps", "reaction", "thumbs up a topic", "grammar on a topic",
+            "agreement error in a label",
         ),
         "body": (
             "A callout is a few words in a bubble over a topic, as in XMind: a "
@@ -2220,7 +2334,9 @@ MORE_TOPICS.extend([
             "beside it): Remove one takes one off the count, Clear all takes "
             "the stamp off, and Undo brings either back. Clear the stamps, in "
             "the topic's menu, takes them all off. The map makes room for all three when it is "
-            "laid out, and the exports keep them."
+            "laid out, and the exports keep them. A label with a verb that does not "
+            "agree (He have a plan) gets a double line, and the topic's menu offers "
+            "the fix as one Undo step; it is checked on this computer."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -2243,6 +2359,74 @@ MORE_TOPICS.extend([
         "badge": {"label": "Library", "tab": "library"},
     },
     {
+        "id": "board-group-edit",
+        "keywords": (
+            "edit inside a group", "enter a group", "leave a group", "dim the rest of the board", "board workspace",
+            "save panel layout", "workspaces", "which panels are open",
+        ),
+        "body": (
+            "Double-click a grouped item (or Ctrl+K, Edit inside the group) to edit inside it: the rest "
+            "of the board dims and cannot be clicked, swept or reached with Select all or Tab; the group's own "
+            "items select one at a time. Escape leaves it. Workspaces, in the View menu's Panels, save which "
+            "panels are open (the context bar, overview, search, Format and the sidebar with its tab) under a "
+            "name, and switch between up to eight; they are kept on this device."
+        ),
+        "badge": {"label": "Library", "tab": "library"},
+    },
+    {
+        "id": "board-structure",
+        "keywords": (
+            "tags on a shape", "tag a board item", "filter the board by tag", "show only one tag", "collapse a frame",
+            "expand a frame", "fold a frame", "find in this frame", "drop highlight on a frame",
+        ),
+        "body": (
+            "Tags: select a shape, drawing, connector or object and type words in the Format panel's Data tab "
+            "(Enter adds, a comma adds several, press a tag to remove it), or use Ctrl+K, Edit tags. In the "
+            "find bar (Ctrl+F) the tag list shows only one tag and dims everything without it; closing the bar "
+            "clears it. Collapse a frame with its Collapsed box in the Format panel or Ctrl+K, Collapse this "
+            "frame: it folds to its title bar, hides what it holds and shows a count; Expand puts it back, each "
+            "as one Undo step, and export and presenting skip what is hidden. A frame outlines while you carry "
+            "an item over it. The find bar's frame button limits matches and Replace all to the frame holding "
+            "the selection or the middle of the view."
+        ),
+        "badge": {"label": "Library", "tab": "library"},
+    },
+    {
+        "id": "board-text-more",
+        "keywords": (
+            "subscript", "superscript", "h2o on a board", "x squared on a board", "small raised text",
+            "maths on a board", "latex on a board", "equation in a shape", "dollar sign maths", "rich text in a shape", "list in a shape", "link in a shape", "bold in a shape label",
+        ),
+        "body": (
+            "Subscript and superscript on a board, in a text box that shows its markdown and in a shape's text: "
+            "write H~2~O for a lowered 2 and x^2^ for a raised one (no spaces between the marks; a doubled ~~ is still "
+            "strikethrough). To add them without typing the marks, select the words and choose Text style, then Subscript or Superscript. While you type you see the marks; when you finish they turn into small raised or lowered "
+            "characters, and an SVG or PNG export keeps them. Maths: put a formula between dollar signs, like $x^2 + \\frac{a}{b}$, in a "
+            "text box or a shape's text and it is typeset on the board (no space just inside the dollars, so \"$5 or $10\" stays plain); "
+            "an export carries the source words instead. Rich text in a shape: select a drawn shape, open Format, Label, and tick Rich text. "
+            "Its words are then read as markdown, so a dash starts a list, a deeper indent nests it, two stars on each side make "
+            "bold, one star makes italic, a backtick on each side makes code, and [words](address) makes a link; links open in a new tab and only web, mail and phone addresses work. Labels you "
+            "have not ticked stay plain. An SVG, PNG or PDF export draws rich words as they look: rows, bullets, bold and italic."
+        ),
+        "badge": {"label": "Library", "tab": "library"},
+    },
+    {
+        "id": "board-drawn-shapes",
+        "keywords": (
+            "cylinder", "cube", "database shape", "uml actor", "lifeline", "folder shape", "step shape", "chevron",
+            "tape", "document shape", "process shape", "drawn shapes", "resize keeps corners", "shape picker",
+            "isometric cube", "curly bracket", "uml component", "double arrow", "data storage",
+        ),
+        "body": (
+            "Drawn shapes are a set of 40 outlines in the shape picker (Insert, Shape picker, or Ctrl+K and type the name) and in the "
+            "Library tab under Drawn shapes: cylinder, tube, cube, callout, step, UML actor and lifeline, folder, note, tape, document, "
+            "process, the flowchart and UML sets, arrows, brackets and isometric tiles. Unlike a stretched picture, one is drawn again when you resize it, so a step keeps the size "
+            "of its notch and a folder its tab. Edit a point or turn it and it is stretched like any other shape from then on. A draw.io "
+            "file with shape=cylinder3, cube, step, umlActor and the rest brings them in as these shapes, and Export, draw.io writes them back."
+        ),
+        "badge": {"label": "Library", "tab": "library"},
+    },
+    {
         "id": "board-keyboard-create",
         "keywords": (
             "keyboard only board", "make a sticky with the keyboard", "enter on a board",
@@ -2253,7 +2437,32 @@ MORE_TOPICS.extend([
             "the Sticky note, Text or Frame tool, then Enter to drop one in the middle "
             "of the view (Insert, Sticky note does too). Tab walks the items; Enter on a selected "
             "text box or sticky puts the caret at the end of its words, and Enter on a "
-            "selected shape writes in it. Escape leaves the words."
+            "selected shape writes in it. Escape leaves the words. Ctrl+Alt+Y (Edit, Repeat last move, "
+            "turn or resize) does the last move, turn or resize again to what is selected now. "
+            "The first time you hold each tool a one-line hint says what it does; it shows once per tool on this device."
+        ),
+        "badge": {"label": "Library", "tab": "library"},
+    },
+    {
+        "id": "board-ink",
+        "keywords": (
+            "pen", "marker", "smooth", "smoothed", "pressure", "stylus", "apple pencil", "freehand",
+            "ink", "draw a line", "wobbly pen", "thick and thin", "clean up", "replay", "gif",
+        ),
+        "body": (
+            "The pen and the marker draw smoothed ink: the line you make is evened out, "
+            "and with a pen or stylus it is thicker where you press harder. With a mouse or "
+            "a finger the width follows how fast you draw. A dashed pen keeps the plain "
+            "stroke. A free line or arrow with a hollow end (diamond, circle, square) stops "
+            "at the end's edge instead of running through it. To tidy a rough shape, select the "
+            "pen stroke and choose Edit, Clean up the drawn shape (or find it in the command "
+            "palette): a stroke drawn as a line, arrow, rectangle, ellipse, triangle or diamond "
+            "becomes that shape in the same colour and width, as one Undo step. A scribble that "
+            "is none of them stays as it is. To watch a board being drawn, choose Edit, Replay "
+            "the pen drawing: the pen strokes disappear and come back one by one in the order "
+            "you drew them (with reduced motion on, it skips to the finished board). Export, "
+            "GIF saves the same thing as an animated picture. The Format panel's width control "
+            "and turning a pen stroke work on smoothed ink too, each as one Undo step."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -2273,11 +2482,29 @@ MORE_TOPICS.extend([
         "badge": {"label": "Library", "tab": "library"},
     },
     {
+        "id": "board-effects",
+        "keywords": (
+            "text shadow", "glass", "gloss", "picture fill", "image fill", "flip", "mirror",
+            "frame opacity", "status bar", "board zoom", "selection count",
+        ),
+        "body": (
+            "Finishing touches on a board, in the Format panel. Text shadow puts a soft shadow "
+            "behind the words of a shape or a text box. Glass adds a glossy sheen to a drawn "
+            "shape, next to Shadow. Picture fill pours an image you choose into a drawn shape, "
+            "cut to its outline; Clear takes it out. Flip mirrors a sticky, a picture or a "
+            "frame left to right or top to bottom, and a sticky's words stay readable. A frame "
+            "has an Opacity slider. The View menu's Status bar shows the zoom, the tool and "
+            "how many items are selected; it is off until you switch it on."
+        ),
+        "badge": {"label": "Library", "tab": "library"},
+    },
+    {
         "id": "board-tables",
         "keywords": (
             "table", "tables", "add a table", "table on a board", "rows and columns",
             "add a row", "add a column", "delete a row", "delete a column", "grid of cells",
             "connect to a table row", "table row connection point",
+            "merge cells", "split a cell", "striped rows", "resize a row", "paste a markdown table",
         ),
         "body": (
             "A table on a board, as in draw.io: Insert, Table places three rows of "
@@ -2285,9 +2512,17 @@ MORE_TOPICS.extend([
             "Tab and Shift+Tab go to the next and previous cell, Enter keeps the "
             "words, Escape drops them. Right-click the table for Add a row below or "
             "above, Add a column to the right or left, Widen or Narrow this column, "
-            "Equal column widths, Delete this row or column (at the cell you "
-            "pressed last) and First row as a header. Resize it by its handles; "
-            "columns share the width equally until you widen or narrow one. "
+            "Equal column widths, Taller or Shorter row, Equal row heights, "
+            "Delete this row or column (at the cell you pressed last), First row "
+            "as a header and Striped rows. Drag a line between two columns or two "
+            "rows to size them, one Undo step per drag; the menu rows do the same "
+            "from the keyboard. Shift-click a second cell to pick a block, then "
+            "Merge cells in the menu joins them into one cell with their words; "
+            "Split cell on a merged cell undoes it. Striped rows (also in the Format "
+            "panel) tints every other body row, on the board and in an export. "
+            "Paste a Markdown table (pipes and a dashed rule) or cells copied from a "
+            "sheet onto the board and it becomes a table. Resize it by its handles; "
+            "columns and rows share the size equally until you drag a line. "
             "Pointing at a table while you drag a connector's end shows a connection point at each side of every row, so "
             "a connector can join one row; add or delete a row and the connectors on the rows below it stay on the same row."
         ),
@@ -2298,13 +2533,18 @@ MORE_TOPICS.extend([
         "keywords": (
             "edit shape points", "edit polygon points", "move a corner of a shape", "add a corner to a shape",
             "take a corner out", "reshape a polygon", "change the corners of a shape", "edit points",
+            "draw a polygon", "insert polygon", "polygon tool", "click the corners of a shape",
         ),
         "body": (
+            "Insert, Polygon draws a new one: click each corner, double-click or press Enter to close it (Backspace takes the last corner back, Escape cancels). It is one Undo step and its corners are connection points. "
             "Edit shape points, in a straight-sided shape's More, the right-click Arrange and Ctrl+K, shows a square "
             "handle on each corner. Drag a handle to move that corner (it snaps to the grid when the grid is on), "
             "press the outline to add a corner there and drag it, press a corner without moving to take it out "
             "(three stay). The connectors on the shape follow. Each change is one Undo, Escape during a drag puts the corner "
-            "back, and Escape otherwise finishes. A shape with curves, an open line or two outlines has no corners to edit."
+            "back, and Escape otherwise finishes. A shape with curves, an open line or two outlines has no corners to edit. "
+            "Connection points are separate: Format, Position and size lists a shape's connection points. Pick one to hold it on the outline (On outline) "
+            "so it stays on the edge when the shape is resized, nudge it by pixels, add one or remove the chosen one (Enter on Add puts one after the chosen point), each change one Undo step; "
+            "a draw.io file's points, with their pixel offsets, come in and go back out."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -2327,7 +2567,7 @@ MORE_TOPICS.extend([
             "box instead of a picture. Turn into shapes, in the editor's ... menu, replaces "
             "a flowchart, state, class or sequence diagram with shapes and connectors "
             "you can move one by one (Ctrl+Z puts the diagram back). Insert, Diagram, Mermaid, "
-            "draw.io or board SVG brings a diagram in as shapes straight away."
+            "draw.io or board SVG brings a diagram in as shapes straight away; a Mermaid style line's fill and stroke colour the shape, a linkStyle stroke its connector."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -2338,19 +2578,19 @@ MORE_TOPICS.extend([
             "mmd", "flowchart", "insert a diagram", "diagram in a note", "diagram on a board", "mind map diagram",
         ),
         "body": (
-            "The Diagram builder makes a flowchart, mind map, timeline or sequence diagram from "
-            "blocks. Mermaid is only its file format (.mmd). Every door is the same row, "
-            "Diagram builder, with the same icon; in Documents and the Library's document list it is the flow arrow button beside New. Ctrl+K, Diagram builder, and Find anything, Tools "
-            "and features and Quick access list it too. Over a note, a document or a Chat box, "
+            "The Diagram builder makes a flowchart, mind map, timeline, sequence, Gantt, pie, state, class or ER diagram "
+            "from blocks. Mermaid is only its file format. Every door is the same row, "
+            "Diagram builder, with the same icon; in Documents and the Library's document list, the flow arrow button beside New. Ctrl+K, Diagram builder, and Find anything, Tools "
+            "and features and Quick access list it too. Over a note, document or Chat box, "
             "Insert (or / then diagram) opens the builder and Done saves a diagram file and writes a link to it, "
             "[[Title]] after a !, which draws the diagram. Over a board or a mind map, Insert, Diagram, Diagram builder adds a diagram object "
             "to double-click later. Anywhere else, and in the Library's Create, New, Diagram, it "
-            "opens the builder empty, and Done saves it as a new diagram file; Open an existing diagram there lists yours. Cancel changes nothing. "
+            "opens the builder empty, and Done saves a new diagram file; Open an existing diagram there lists yours. Cancel changes nothing. "
             "On a flowchart, the picture outlines the block you point at and the ones picked. "
             "You can drag a shape from the Add strip onto the picture (onto a block to add it after that block and connect them), "
-            "drag a block on the picture to move it, and drag on empty space to pick the blocks you touch (Shift adds, Shift+click toggles, Space and drag pans). "
+            "drag a block on the picture to move it, and drag on empty space to pick the blocks you touch (Shift adds, Shift+click toggles, Space and drag, or right-drag, pans). "
             "Drop onto a group's box to add or move into it. Pick or point at a block and its four round handles show: drag the round handle on any side to another block "
-            "or a group to connect them, or to empty space for a new connected block; a click on one adds a joined block (Enter, then click, connects; Escape cancels). "
+            "or a group to connect them, or to empty space for a new connected block; a click on one adds a joined block (Enter, then click, connects). "
             "Double-click a block, an arrow or a group's border or title to rename it in place; click a group's border or title to pick it. Right-click any of them (long press on a phone) for a menu; a picked arrow takes Enter to change its words and Delete, and a dot at either end drags to another block. A connector row's words (or Enter) go to its block; its ... opens the menu."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
@@ -2369,18 +2609,18 @@ MORE_TOPICS.extend([
             "Source and Split show text; Ctrl+Z undoes "
             "either. Add shows the last shape you used: press it to add one, or press its arrow "
             "for every shape and its key. Connect to... on a block draws an "
-            "arrow: pick a block, or type a new name to make it; a decision's arrows ask for yes or no. Drag a block: "
+            "arrow: pick a block, or type a new name to make it. Drag a block: "
             "another's top or bottom puts it before or after, its middle joins "
-            "them, a group's body takes it inside. Under a block, "
-            "a connector reads Start to Next and its label. "
+            "them, a group's body takes it inside. A block's "
+            "connector reads Start to Next and its label. "
             "The shape swatch picks it. A divider sizes the blocks and the picture (drag or "
-            "arrows; Shift for more). Direction (a menu) turns the flow. An empty one lists "
+            "arrows; Shift for more). Direction (a menu) turns the flow (... on a phone). An empty one lists "
             "three steps: Add a shape, Name it, Connect it. "
             "The corner bar zooms (Zoom in, Zoom out, Fit), as do Ctrl+wheel and a pinch; "
             "its percentage is typeable and 100% is the drawing's own size; Shift+arrow keys pan. "
             "Shift+click picks a range, Ctrl+click adds one; Escape lets go of the pick; a bar offers Delete, "
             "Duplicate, Box them, Select all, Clear; any picked grip moves all. "
-            "Press or drag a block from the shelf onto the picture to join the nearest box (touch: hold); long press a block for its menu. "
+            "Press or drag a block from the shelf onto the picture to join the nearest box (touch: hold); long press one for its menu. "
             "Keys "
             "on a block: arrows walk, Enter renames, N adds a Box, 1 to 9 the other shapes, Shift+N the last one, G adds a group, C or J joins, "
             "K colours, ? lists keys, Delete removes, Alt+Up and Alt+Down reorder, Alt+Right nests, Alt+Left lifts. "
@@ -2388,7 +2628,7 @@ MORE_TOPICS.extend([
             "Templates (then Use this template), "
             "From my notes "
             "and Describe it (a model; dimmed with none). A blank diagram becomes "
-            "the suggestion; otherwise blocks arrive as ghosts: "
+            "the suggestion; else blocks arrive as ghosts: "
             "Tab takes one, Shift+Tab lets it go, Enter adds those taken and "
             "Escape drops them; Ctrl+Z undoes the whole addition. "
             "Kind asks before it clears blocks. More: next topic."
@@ -2412,6 +2652,21 @@ MORE_TOPICS.extend([
             "In Source, Tab indents and Shift+Tab takes it back, Escape leaves the text, Ctrl+Z steps the blocks' history, and a red line number is the line an error names; its note has Undo the last edit. Ctrl+Space lists words; Enter takes one. "
             "In the bar Left and Right walk the buttons; the ... menu has the look, Save as PNG and Save to Library. On the picture Enter names the picked box, Shift+Enter adds a joined box and Alt+Enter a sister, Ctrl+D copies, Ctrl+A picks all, Delete removes, Ctrl+F or / finds by name, and a double press on empty space adds a box. "
             "The New diagram window's Title names the document Done makes (blank dates it) and the files you export."
+        ),
+        "badge": {"label": "Documents", "tab": "documents"},
+    },
+    {
+        "id": "chart-maker",
+        "keywords": (
+            "chart maker", "make a chart", "bar chart", "line chart", "chart block", "paste values chart",
+            "chart from csv", "save chart as svg", "save chart as png", "slash chart", "chart this", "chart my notes", "graph my notes",
+        ),
+        "body": (
+            "The \"/\" menu's Chart takes pasted values (a label and a number a line, or CSV), draws a bar, line, area, pie, scatter, histogram or table chart, "
+            "and adds it to the note as a chart block that draws in the note view. Press a drawn chart to change its values or "
+            "its kind. Save as SVG, PNG or CSV is under the chart. Chat and Ask draw one too: \"chart this:\" with the values after it "
+            "(or after an answer that lists them), or \"chart my notes on running\" for the measure those notes share, one point a note; "
+            "the answer's Save as a note keeps it as a chart block."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
     },
@@ -2445,6 +2700,23 @@ MORE_TOPICS.extend([
         "badge": {"label": "Documents", "tab": "documents"},
     },
     {
+        "id": "diagram-chart-kinds",
+        "keywords": (
+            "gantt blocks", "pie chart blocks", "state diagram blocks", "class diagram blocks", "er diagram blocks",
+            "gantt title", "date format", "pie title", "chart title", "ask for a pie slice", "ask for a transition",
+        ),
+        "body": (
+            "A Gantt chart, pie chart, state, class or ER diagram is blocks too, and the bar offers that kind's own. "
+            "On a Gantt chart and a pie chart, Title is a block of its own, and a Gantt chart's Date format is another: "
+            "press Title or Date format in the bar, then rename it like any block. The source keeps what you wrote until you change that block. "
+            "The Ask box works on all five: add task Test under Build, add slice Cats 30, set Review to 5d, add transition from Idle to Done, "
+            "add relation from Order to Customer. Suggestions list a slice named twice, an empty section, a second title, "
+            "or a state, class or entity with nothing joined to it, each with a button that removes it. "
+            "Suggest, Templates has one starter for each kind: Launch plan, Where the time goes, Order states, Shop classes and Shop data."
+        ),
+        "badge": {"label": "Documents", "tab": "documents"},
+    },
+    {
         "id": "diagram-elsewhere",
         "keywords": (
             "edit as blocks", "diagram in a document", "mermaid figure", "open as a diagram",
@@ -2456,21 +2728,22 @@ MORE_TOPICS.extend([
             "a diagram has an Edit as blocks button on its corner (always there on a touch screen): "
             "it opens the editor in a window you can move and size, and Done puts the changes back "
             "between that diagram's own fence marks and nothing else. Cancel, Escape and the X "
-            "ask before they drop changes. On a board, double-click a diagram object. In Chat or Ask, "
-            "a diagram in a reply has Open as a diagram under it, which makes it a diagram document. "
-            "Type ![[name]] in a note or a document to draw that diagram document there, with a "
-            "line that opens it, and Back there returns to it. The ... menu in the editor's bar has Save as SVG, Save as PNG, "
+            "ask before dropping changes. On a board, double-click a diagram object. In Chat or Ask, "
+            "a reply's diagram has Open as a diagram under it. "
+            "Type ![[name]] in a note or a document to draw that diagram there, with a "
+            "line that opens it. The ... menu in the editor's bar has Save as SVG, Save as PNG, "
             "Copy as picture, Copy as Mermaid and Copy as SVG. A diagram's Library card "
             "has the same pictures in its menu; its page has Export in its head, and Download .mmd, in the ... menu, saves the text. Source, beside Cancel, shows "
             "the text with the picture; a diagram the blocks cannot draw, or one over 120 blocks, opens there. "
-            "The New diagram window opens on a three-box starter; Clear, in the ... menu, empties it. "
+            "/diagram and a board's Insert list your diagrams, then New diagram: an empty builder whose Done embeds that file. "
+            "The palette's New diagram window opens on a three-box starter; Clear, in the ... menu, empties it. "
             "On the last box, Tab adds a joined box; on any other, Tab moves on. Shift+Tab selects its source, F6 leaves the blocks and Ctrl+Enter keeps the diagram. "
             "The Keys button in its foot, or ? outside a text field, lists every key. "
-            "On a phone, and in Sequence, Mind map and Timeline, the shapes are one Add button that opens a sheet of them; pinch the picture to "
-            "zoom, drag it to move, and double tap to fit it again. Save to Library, in the ... menu "
+            "On a phone, and in Sequence, Mind map and Timeline, the shapes are one Add button that opens a sheet of them; pinch to "
+            "zoom, drag to move, double tap to fit. Save to Library, in the ... menu "
             "and on a diagram's corner beside Edit as blocks, keeps a copy as a diagram in the Library; "
-            "a notice then offers to replace the fence with a link, or to link a board's diagram to it, "
-            "and nothing changes until you press that. Attach a Library diagram to Chat and the model "
+            "a notice offers to replace the fence with a link, or to link a board's diagram to it; "
+            "nothing changes until you press it. Attach a Library diagram to Chat and the model "
             "reads its source; its card opens it."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
@@ -2490,9 +2763,10 @@ MORE_TOPICS.extend([
             "and changed in amber. Apply makes it (Ctrl+Z undoes it in one step); Discard leaves the diagram as it was. "
             "Suggestions, under Ask, opens like a fold (its arrow turns) and lists what looks wrong: an arrow out of a decision with no words, a decision with "
             "one way out, a block with no way out or joined to nothing, blocks with the same words (one row numbers them), a group "
-            "holding one block. Each row's button shows its fix the same way. On a diagram document every Apply is "
+            "holding one block. Each row's button shows its fix the same way. A mind map, timeline or sequence has Ask too (add Rent under Budget, add event Launch under 2024, add message Pay from Shop to Bank; rename, move and remove work too), and Suggestions: a topic repeated, a period with no events, a participant that never sends. On a diagram document every Apply is "
             "a named version (AI: added Refund). Versions..., in the ... menu, lists them: tick two to Compare, or "
-            "one to compare it with now, and Restore puts one back."
+            "one to compare it with now, and Restore puts one back; Named only hides the plain saves. "
+            "Suggest, Templates lists the ones you use most first; on a diagram with blocks it offers Add its blocks (as ghosts) or Replace the diagram, which Ctrl+Z undoes."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
     },
@@ -2560,10 +2834,17 @@ TOPIC_META.update({
     "diagram-blocks": {"title": "Editing a diagram as blocks", "path": "A diagram document, Blocks"},
     "diagram-reading": {"title": "Reading a diagram: list order, fit and direction", "path": "A diagram document, Blocks"},
     "diagram-kinds": {"title": "Mind maps, timelines and sequence diagrams as blocks", "path": "A diagram document, Blocks"},
+    "chart-maker": {"title": "Make a chart", "path": "A note, the / menu, Chart"},
     "diagram-elsewhere": {"title": "Editing a diagram in a document, on a board or from a reply, and saving its picture", "path": "A diagram in Live view, Edit as blocks"},
-    "diagram-ai": {"title": "Asking the diagram builder for a change, its suggestions and versions", "path": "A flowchart's blocks list, Ask; the ... menu, Versions..."},
+    "diagram-ai": {"title": "Asking the diagram builder for a change, its suggestions and versions", "path": "A diagram's blocks list, Ask; the ... menu, Versions..."},
+    "board-effects": {"title": "Text shadow, glass, picture fill, flip, frame opacity and the status bar", "path": "A board's Format panel, Style tab; the View menu, Status bar"},
     "board-hand-drawn": {"title": "The hand-drawn look", "path": "A board's View menu, Hand-drawn look"},
     "board-current-layer": {"title": "The current layer", "path": "A board's sidebar, Layers"},
+    "board-group-edit": {"title": "Edit inside a group, and workspaces", "path": "A board's View menu, Panels, Workspaces"},
+    "board-drawn-shapes": {"title": "Drawn shapes: cylinder, cube, step, actor", "path": "A board's Insert menu, Shape picker, or the Library tab, Drawn shapes"},
+    "board-text-more": {"title": "Subscript, superscript and maths on a board", "path": "A text box or a shape's text, type H~2~O or x^2^"},
+    "board-structure": {"title": "Tags, collapsing a frame and finding in one frame", "path": "A board's Format panel, Data tab"},
+    "board-ink": {"title": "Smoothed pen, Clean up, replay and GIF", "path": "A board's pen or marker; the Edit menu, Clean up the drawn shape or Replay the pen drawing"},
     "board-keyboard-create": {"title": "Making and writing without a mouse", "path": "A board, Keys and controls"},
     "mind-map-structure": {"title": "A structure per branch", "path": "A map topic's menu, Structure"},
     "mind-map-lines": {"title": "Map line style, line ends and topic shapes", "path": "A map, Layout, the line style picker"},
@@ -2575,6 +2856,12 @@ def _act_topic() -> dict:
     from tessellate.ai import act_registry
 
     return act_registry.guide_topic()
+
+
+def _act_boards_topic() -> dict:
+    from tessellate.ai import act_registry
+
+    return act_registry.guide_topic_boards()
 
 
 MORE_TOPICS.append({
@@ -2604,6 +2891,8 @@ MORE_TOPICS.append({
 TOPIC_META["nicknames"] = {"title": "Calling Atlas by any name", "path": "Chat tab"}
 MORE_TOPICS.append(_act_topic())
 TOPIC_META["chat-acts"] = {"title": "Things Chat does for you", "path": "Chat tab"}
+MORE_TOPICS.append(_act_boards_topic())
+TOPIC_META["chat-acts-boards"] = {"title": "Boards, maps and documents by sentence", "path": "Chat tab"}
 MORE_TOPICS.append({
     "id": "tasks",
     "title": "Tasks in Chat",
@@ -2624,6 +2913,7 @@ MORE_TOPICS.append({
         "If more than one task fits the words, Chat asks which one before it changes anything, and a name that fits only in part "
         "is asked about too. Each of these waits for Confirm (press it, or type yes or go ahead; Cancel or no drops it), then has Undo on the card, or Ctrl+Z: a ticked task is reopened, a cancelled "
         "one comes back from the bin, a snoozed reminder returns to its old time. Small typos in the sentence are read through. "
+        "A change to many notes lists the first five on the card, with Show all for the rest (up to 50 at a time); a note it cannot change is named after Done, with why. "
         "A card, or an offer such as Gather them, stays in its chat when you leave and come back: a waiting one lasts about half an hour, then shows as expired, and an answered one shows what was done."
     ),
 })
@@ -2643,7 +2933,9 @@ MORE_TOPICS.append({
         "lists) and what the last answer was about, so \"notes form last week\" is from and \"fill in the form\" "
         "stays form. When two readings stay close it answers the likelier and offers the other as a Did you mean "
         "chip; press it to ask again with that word. A word that is one of your own titles or tags is left as it is. "
-        "A numeric date like 11/09 follows your locale, and a fraction is a rating only beside a rating word."
+        "A numeric date like 11/09 follows your locale, and a fraction is a rating only beside a rating word. "
+        "The chat box and the Ask box underline a grammar slip as you pause (a double line); click it for the fix "
+        "or Ignore this one. The Grammar check switch in a document's writing panel turns it off."
     ),
 })
 TOPIC_META["chat-typos"] = {"title": "How Chat reads a slip", "path": "Chat tab"}
@@ -2706,7 +2998,7 @@ MORE_TOPICS.append({
     ),
     "body": (
         "Patterns are what your notes keep coming back to, counted from the notes "
-        "themselves with no AI: a subject that came up again and again (\"university "
+        "themselves with no AI. Each is a subject that came up again and again (\"university "
         "came up 4 times since 16 July\"), one written about every week, a plan "
         "still open, a decision you went back on, or a busy week. They change as you write, "
         "since each is counted again whenever the dashboard draws. Press the "
@@ -2827,7 +3119,29 @@ MORE_TOPICS.append({
 TOPIC_META["document-graph"] = {"title": "Graph a function in a document", "path": "A document, the / menu, Graph"}
 
 
-#: DOCUMENTS_PLAN gap row 6: the base block (documents-base.js), a read-only table of notes by property.
+#: L-documents-49: labelled and linked sections, and the sections block (documents-sections.js).
+MORE_TOPICS.append({
+    "id": "document-sections",
+    "keywords": (
+        "label a section", "link sections", "section links", "linked ideas", "local graph of a document",
+        "section graph", "connect ideas", "topics in a document", "```sections", "link with a reason",
+    ),
+    "body": (
+        "Label a section by ending its heading or paragraph with ^ and a name, such as # Method ^method "
+        "(or use Link to this block in the / menu, which adds one). Link to it from another labelled section with "
+        "[[#^method|the numbers come from it]]: the words after the bar are the reason, and are what the link shows. "
+        "Press the link to go to that section; in Read the block is ringed where it is and the view stays Read. The Outline "
+        "tab's Section links lists every link with its reason; hover a row or a graph arrow to mark both sections, press a row "
+        "to select them. Type /section graph, or write a code block marked sections, to draw the labelled "
+        "sections as boxes and the links as arrows with their reasons; press a box to go to it. A title: line in the "
+        "block is its caption. A link to a name that is not in the document is listed and not drawn."
+    ),
+    "badge": {"label": "Documents", "tab": "documents"},
+})
+TOPIC_META["document-sections"] = {"title": "Label, link and graph a document's sections", "path": "A document, the / menu, Section graph"}
+
+
+#: DOCUMENTS_PLAN gap row 6: the base block (documents-base.js), a table, board or calendar of notes by property.
 MORE_TOPICS.append({
     "id": "document-base",
     "keywords": (
@@ -2839,13 +3153,32 @@ MORE_TOPICS.append({
         "type: Book lists the notes whose properties say type: Book. where: status = read narrows it (any number of "
         "these, all must hold; a list property matches any of its values). columns: author, rating chooses what to show, "
         "sort: rating desc orders it (numbers and dates sort as such), and limit: 50 caps the rows at 300. "
-        "The first column is the note's name: press it to open the note. The table is read-only: a value is changed in "
-        "the note's own properties, and the refresh button reads the notes again. Private notes never appear. "
-        "It is a table only; boards and calendars are not built."
+        "The first column is the note's name: press it to open the note. Table, Board and Calendar on the block "
+        "switch the view and are kept in a view: line. A board groups by group: status (a select or a list such as tags); drag "
+        "a card to another column, or use its menu, to change that property in the note. A calendar places notes by date: due. "
+        "Private notes never appear."
     ),
     "badge": {"label": "Documents", "tab": "documents"},
 })
-TOPIC_META["document-base"] = {"title": "A table of notes in a document", "path": "A document, the / menu, Notes table"}
+TOPIC_META["document-base"] = {"title": "A table, board or calendar of notes", "path": "A document, the / menu, Notes table"}
+
+
+#: L-documents-43: the query block (documents-base.js), a saved search kept live in a document.
+MORE_TOPICS.append({
+    "id": "document-query",
+    "keywords": (
+        "query block", "saved search in a document", "live search", "search results in a document", "```query",
+        "saved search block", "live list of notes",
+    ),
+    "body": (
+        "Type /saved search in a document, or write a code block marked query, to keep a search's results as a list "
+        "in the page. Write the name of one of your saved searches (saved: Reading list), or search: and the words or "
+        "operators to look for, and limit: 20 to show more or fewer (50 at most). The list shows notes and documents; "
+        "press a title to open it. It reads again each time the document saves, and the refresh button reads it on demand."
+    ),
+    "badge": {"label": "Documents", "tab": "documents"},
+})
+TOPIC_META["document-query"] = {"title": "A saved search in a document", "path": "A document, the / menu, Saved search"}
 
 
 #: OPEN W18 (s9-1110): the diagram's line shape, spacing and page menu.
@@ -2860,7 +3193,7 @@ MORE_TOPICS.append({
         "A flowchart's ... menu sets how arrows are drawn (Straight lines, Curved lines, "
         "Stepped lines, Usual lines) and how far apart the blocks sit (Compact, Roomy, "
         "Normal spacing). Both are kept in the diagram's own text as front matter and Undo "
-        "takes them back; the picture is then drawn by the dagre layout. A diagram's page "
+        "takes them back; the picture is then drawn by the dagre layout. Wrap long lines, in the ... menu or by the Wrap button beside Source, folds long Source lines onto the next row and hides their numbers. A diagram's page "
         "menu keeps Download or print, Connections and History, and leaves out the "
         "writing switches, Read aloud and Extract notes. Export, beside Picture, List and "
         "Source, saves it as a PNG or an SVG, or copies it as a picture, as Mermaid or as SVG. "
@@ -2871,6 +3204,25 @@ MORE_TOPICS.append({
     "badge": {"label": "Documents", "tab": "documents"},
 })
 TOPIC_META["diagram-lines"] = {"title": "Arrow lines, spacing, the page menu and the overview of a diagram", "path": "A diagram document, the ... menu"}
+
+
+MORE_TOPICS.append({
+    "id": "diagram-styling",
+    "keywords": (
+        "diagram markdown text", "sequence autonumber", "sequence box", "create participant", "destroy participant", "diagram line break", "group direction", "subgraph direction", "diagram class", "classdef", "diagram link", "click link in diagram", "diagram class shorthand", "diagram icon", "animate an arrow", "arrow animation", "diagram bold name", "br in a diagram",
+    ),
+    "body": (
+        "A block's menu has Markdown text, which draws bold (two asterisks each side) and italic (one) in its name; write <br/> in a name for a line break. "
+        "A group's menu has Direction: its blocks flow that way inside it (Mermaid ignores it when a block in the group is joined to one outside). "
+        "A block's menu also has Class (a name; a new one gets a pale blue look, written as a classDef line you can edit in Source) and Link (an https address or [[a note]]); Open link follows it. "
+        "In a document, a block with a link is a button on the picture: it opens the link the same way. A callback or javascript: click line stays a locked line. "
+        "Name:::class after a block is read as its class. A node written with @{ icon: ... } is drawn with its label and its line is kept as written: no icon pack is bundled, so the icon itself is not drawn. "
+        "An arrow's menu has Animation (still, moving, slowly or quickly), written as e1@--> and an e1@{ animate: true } line; the picture holds still when motion is reduced. Mermaid has no setting for where an arrow's label sits. "
+        "On a sequence diagram, a participant's menu has Box (a named frame round it) and Number the messages; a message's menu has Lifetime (it creates or destroys a participant); a highlight block has Colour."
+    ),
+    "badge": {"label": "Documents", "tab": "documents"},
+})
+TOPIC_META["diagram-styling"] = {"title": "Names, groups and styles of a diagram's blocks", "path": "A diagram document, Blocks, a block's menu"}
 
 
 #: DOCUMENTS_PLAN 16: the guided equation editor (math-editor.js).
@@ -2927,25 +3279,51 @@ MORE_TOPICS.append({
     ),
     "body": (
         "A paragraph can live in one document and be shown in others. In its own document, put the caret in it and "
-        "choose Link to this block in the / menu: it gets a short id at the end of its last line. In another document "
-        "write ![[Document title#^the-id]] and the paragraph appears there, quoted, with a line naming where it comes "
-        "from (press it to open that document). Hover the quote and press the pencil to change the paragraph where "
-        "you are: Save writes it into the document it lives in, so there is only ever one copy, every other place that "
-        "shows it follows, and that document's History has the change. Other edits to that document in the meantime "
-        "stay; if the paragraph itself was changed somewhere else, Save is refused and your text stays in the box. A paragraph is one block: a blank line in it is "
-        "not allowed, and an empty one cannot be saved. In the document the paragraph lives in, the pencil is not "
-        "shown: there the text is simply the text."
+        "choose Copy as synced block in the / menu (or Link to this block for a plain link): it gets a short id at the "
+        "end of its last line and ![[Document title#^the-id]] is copied. In another document paste it, or choose Paste "
+        "synced block, and the paragraph appears there as text you can press to edit; the line under it names where it "
+        "comes from (press that to open the document). Save writes it into the document it lives in, so there is only "
+        "ever one copy, every other place that shows it follows at once (in other open windows too), and that "
+        "document's History has the change. In the paragraph's own document, a small pencil with a number appears where "
+        "the id is hidden when other documents or notes show it: it opens the same box, and Save changes the text you "
+        "are writing. Other edits to a document in the meantime stay; if the paragraph itself was changed somewhere "
+        "else, Save is refused and your text stays in the box. A paragraph is one block: a blank line in it is not "
+        "allowed, and an empty one cannot be saved."
     ),
     "badge": {"label": "Documents", "tab": "documents"},
 })
-TOPIC_META["document-synced"] = {"title": "A paragraph shown in two documents", "path": "A document, the / menu, Link to this block"}
+TOPIC_META["document-synced"] = {"title": "A paragraph shown in two documents", "path": "A document, the / menu, Copy as synced block"}
+
+#: DOCUMENTS_PLAN D14 (L-documents-44): sub-pages, the Library's tree and the head's breadcrumb (documents-subpages.js).
+MORE_TOPICS.append({
+    "id": "document-subpages",
+    "keywords": (
+        "sub-page", "sub-pages", "subpage", "child page", "nested pages", "page tree", "move under",
+        "new sub-page", "parent document", "breadcrumb", "/subpage",
+    ),
+    "body": (
+        "A document can sit under another one. In the Library's Documents list, a document's ... menu has New sub-page "
+        "(a document under it, opened at once) and Move under (pick the document to put it under; "
+        "Move to the top level takes it out again). In a document, type /subpage: it makes a sub-page and puts a link to it where you "
+        "typed. A document with sub-pages has a small arrow before it in the list: press it to show or hide the pages "
+        "under it (the list starts with them hidden, and remembers which you opened). A search shows its matches as a "
+        "flat list. At the top of a sub-page, its parents are shown after Documents: press one to open it (on a phone the "
+        "nearest parent shows on a line under the title, and its ... menu lists them all). A page cannot "
+        "go under itself or one of its own sub-pages, and Move under does not list them. Sub-pages stay under their "
+        "parents when two computers sync. Deleting a document moves its sub-pages to the bin with it, and "
+        "restoring it brings them back; deleting it for good leaves its sub-pages at the top level. Each move and each "
+        "new sub-page can be undone."
+    ),
+    "badge": {"label": "Documents", "tab": "documents"},
+})
+TOPIC_META["document-subpages"] = {"title": "Sub-pages", "path": "Library tab, Documents, a document's ... menu, New sub-page or Move under; type /subpage in a document"}
 
 #: DOCUMENTS_PLAN 26, gap row 10: a board shown in a document is edited from it (documents-board.js).
 MORE_TOPICS.append({
     "id": "document-board",
     "keywords": (
         "board in a document", "embed a board", "edit a board here", "whiteboard in a document", "mind map in a document",
-        "![[board", "![[map", "edit here", "canvas block",
+        "![[board", "![[map", "edit here", "canvas block", "edit in place", "show live", "board window",
     ),
     "body": (
         "A whiteboard or a mind map can sit in a document as a card: choose Board or mind map in the / menu, or write "
@@ -2955,8 +3333,43 @@ MORE_TOPICS.append({
         "Escape when the board has nothing of its own to cancel (a menu, a selection, full screen), to close the panel: "
         "the card shows the board as it now is and the Edit here button has the focus again. The Library keeps one board "
         "window, so while the panel is open the board is in it and not in the Library; closing puts the Library back as it "
-        "was, on the board it had open or on its list of boards."
+        "was, on the board it had open or on its list of boards. Edit in place, beside Edit here, opens the board in the "
+        "document itself with the board's own tools, saved as you make each change. Each card has its own board, so two "
+        "cards keep their own zoom, selection and undo, and two cards of one board show each other's edits. Typing there "
+        "never goes into the document's undo; Escape returns to the button, and pressing Edit in place again closes it. "
+        "If the board's tools cannot load, the card shows the board to read instead: zoom and pan it with the corner "
+        "buttons, Ctrl and the wheel or plus and minus, and press Refresh to read it again. The other way: a board's Board menu, Write as a document, "
+        "makes a draft with a heading for each frame and a paragraph for each sticky, text box or note card in it."
     ),
     "badge": {"label": "Documents", "tab": "documents"},
 })
-TOPIC_META["document-board"] = {"title": "A board shown in a document", "path": "A document, a board card, Edit here"}
+TOPIC_META["document-board"] = {"title": "A board shown in a document", "path": "A document, a board card, Edit here or Edit in place"}
+
+#: WHITEBOARD_PLAN, wbformat2: the board's own format options, one topic that grows with each row.
+MORE_TOPICS.append({
+    "id": "board-format-options",
+    "keywords": (
+        "picture border", "image border", "border on a picture", "outline a picture",
+        "grid size", "grid colour", "grid color", "change the grid", "board options",
+        "rulers", "show rulers", "units", "millimetres", "inches", "centimetres", "points", "png resolution", "png dpi", "include a copy of the diagram", "reopen a png", "html export", "export as a web page", "paper size", "page size", "landscape", "A3", "Legal", "custom paper", "alignment guides", "turn off guides", "page view", "page frames", "default shadow", "shadow for new shapes",
+    ),
+    "body": (
+        "Picture border: select a picture, then in the Format panel set Border to a width in pixels and pick its colour; "
+        "an empty width takes the border off. The border is drawn inside the picture's edge, follows its rounded corners, "
+        "and is kept in SVG, PNG and PDF exports and in a .drawio file (as imageBorder and strokeWidth). "
+        "Board options: with nothing selected, the Format panel's Style tab has a Board section. Grid size (4 to 200 pixels whatever the units, empty is 24) "
+        "and Grid colour belong to this board; Snap to grid, Shift with the arrow keys and the drawn grid all use that size. "
+        "The same section has three switches, each kept on the board: Guides (the alignment lines while you drag, on by default), "
+        "Page view (dashed frames for the printed pages, drawn under the cards) and Shadow (new shapes and text boxes start with a shadow). "
+        "Paper and Direction (A4, A3, Letter, Legal or a custom size in millimetres; portrait or landscape) set the page frames and are where a PDF export starts. "
+        "Export: PNG adds Border (space round the picture), Resolution (72, 96, 150 or 300 dots per inch, written into the file) and "
+        "Include a copy of the diagram, which puts the board inside the PNG so Insert, Diagram can open it again; HTML saves one web page "
+        "of the board that opens offline in any browser, with scroll to zoom and drag to pan. "
+        "Rulers and units: View, Rulers shows a ruler along the top and down the left that follows pan and zoom; Units in the Board section "
+        "(pixels, millimetres, centimetres, inches or points, 96 pixels to the inch) sets what the rulers and the Format panel's position and size fields show."
+    ),
+    "badge": {"label": "Whiteboard", "tab": "library"},
+})
+TOPIC_META["board-format-options"] = {"title": "Board format options", "path": "Whiteboard, Format panel"}
+TOPIC_META["code-lint"] = {"title": "Lint warnings in a code file", "path": "A .js, .ts or .py file in the Library; Settings, Packages for Ruff"}
+TOPIC_META["diagram-chart-kinds"] = {"title": "Blocks for Gantt, pie, state, class and ER diagrams", "path": "A diagram document, Blocks"}

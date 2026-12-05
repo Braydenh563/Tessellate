@@ -31,6 +31,13 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
+/* Ask's column has no padding of its own, so the bleed's right half was 4px of
+   scrollable overflow there (client 451, scroll 455 at 1280x720; 726 and 730
+   at 1920, wrapzoom-chat ask-answer). Only the left bleed stays, which is what
+   lines the chips up with the text; the right padding still holds the ring. */
+.chat-half > .answer-foot-bar {
+  margin-right: 0;
+}
 .answer-foot-bar > .answer-foot-chip {
   flex: none;
 }
@@ -70,11 +77,15 @@
    Sources and Why (`.msg.assistant details`), 23 to 28 under Cites and the
    patterns (their holder's margin, padding and divider added on). Three
    classes, to beat that `details` rule; the holders draw nothing. */
-.answer-foot-bar ~ * :is(.answer-foot-part:not([hidden]), .answer-evidence),
-.answer-foot-bar ~ :is(.answer-foot-part:not([hidden]), .answer-evidence) {
+.answer-foot-bar ~ * :is(.answer-foot-part:not([hidden])),
+.answer-foot-bar ~ * :where(.answer-evidence):is(.answer-evidence, .answer-foot-part:not([hidden])),
+.answer-foot-bar ~ :is(.answer-foot-part:not([hidden])),
+.answer-foot-bar ~ :where(.answer-evidence):is(.answer-evidence, .answer-foot-part:not([hidden])) {
   margin-top: var(--space-4);
 }
-.answer-foot-bar ~ :is(.answer-grounding, .why-trail, #ask-notes):has(.answer-foot-part),
+.answer-foot-bar ~ :where(.answer-grounding):is(.answer-grounding, #ask-notes):has(.answer-foot-part),
+.answer-foot-bar ~ :where(.why-trail):is(.why-trail, #ask-notes):has(.answer-foot-part),
+.answer-foot-bar ~ #ask-notes:has(.answer-foot-part),
 #ask-answer-foot > :has(.answer-foot-part) {
   margin-top: 0;
   padding-top: 0;
@@ -133,7 +144,7 @@
 /* **A chip that opens a part reads as a disclosure** (INBOX 1696 o, the owner:
    "their visual style of the buttons doesn indicate that they are a dropdown
    and different from the ask next stuff"): the folds' own caret
-   (`.fold-summary::after` in 08-consistency.css) at the chip's end, turned
+   (`.fold-summary::after` in 01-forms-settings.css) at the chip's end, turned
    down while its part is open. Ask next's chips ask a question and carry none. */
 .answer-foot-chip::after {
   content: "\e136"; /* ph-caret-down, as `.fold-summary::after` */
@@ -158,4 +169,62 @@
 }
 :where(:root[data-motion="reduced"]) .answer-foot-chip::after {
   transition: none;
+}
+
+/* A chat answer's version pager (L165) and a skill run's budget line: drawn only in a chat answer, so they ride this sheet, not boot. */
+.answer-version-pager {
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.skill-budget {
+  margin-top: 0.4rem;
+  font-size: var(--text-sm);
+}
+
+/* The agent asking before a change (L-world-class-181, tool-consent.js): drawn only in a chat
+   turn, so it rides this sheet. The suggested edit is `docRenderDiff`'s; the few rules the
+   library sheet gives it elsewhere are repeated here under the card, which loads no library. */
+.tool-consent-why {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+.tool-consent-head {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+}
+.tool-consent-diff {
+  max-height: min(16rem, 50vh);
+  overflow-y: auto;
+  margin-bottom: var(--space-2);
+}
+.tool-consent .doc-diff .diff-removed {
+  margin-bottom: 0;
+  background: var(--error-soft);
+  text-decoration: none;
+}
+.tool-consent .doc-diff .diff-added {
+  background: var(--ok-soft);
+}
+.tool-consent .doc-diff-hunk-head:first-child {
+  margin-top: 0;
+  border-top: none;
+}
+.tool-consent .doc-diff-line.is-skipped {
+  opacity: 0.45;
+}
+.tool-consent-actions {
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.tool-consent-instead {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+.tool-consent-instead input {
+  flex: 1 1 auto;
+  min-width: 0;
 }

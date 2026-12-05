@@ -8,16 +8,16 @@ error message that echoes a path) took quadratic time: 28,000 slashes took
 
 from __future__ import annotations
 
-import time
 
+from tests._clock import cpu_seconds
 from tessellate.core import logbuffer
 
 
 def test_a_long_run_of_slashes_after_a_question_mark_is_not_quadratic():
     text = "what? " + "/" * 20_000
-    started = time.perf_counter()
+    started = cpu_seconds()
     assert logbuffer.scrub_query_strings(text) == text
-    assert time.perf_counter() - started < 0.5
+    assert cpu_seconds() - started < 0.5
 
 
 def test_the_same_lines_are_still_redacted():

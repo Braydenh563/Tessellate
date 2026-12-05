@@ -317,19 +317,19 @@ function similarNoteRow(entry, other, onLinked) {
         body: JSON.stringify({ target_id: other.id }),
       });
       pushLinkCreateUndo(entry.id, other.id, made, { target_id: other.id });
-      toast("Linked.");
+      toast(voiceLine("done", "Linked"));
       wrap.remove();
       onLinked?.();
     } catch (error) {
       relChip.removeAttribute("aria-disabled");
-      toast(error.message || "Couldn't link those notes.", true);
+      toast(error.message || voiceLine("failed", "link those notes"), true);
     }
   };
   const relChip = chip("", "link entry-related-chip", linkIt);
   //: Named by the note's first line, the way a person calls it.
   const name = noteNamePlain(preview) || preview;
   relChip.setAttribute("aria-label", `Link to ${name}`);
-  relChip.title = `Link this note to “${preview}”`;
+  relChip.title = `Link this note to “${preview}”${other.link_reason ? `: ${other.link_reason}` : ""}`;
   //: The same mark the menu item that opens this row wears, drawn the same
   //: way: an `<i class="ph">` rather than the character U+2248, which came
   //: out in the page font at the text's own weight beside Phosphor icons in
@@ -359,7 +359,7 @@ function similarNoteRow(entry, other, onLinked) {
 function linkCancel() {
   linkSource = null;
   for (const note of document.querySelectorAll("#toast-box .toast")) {
-    if (note.textContent.startsWith("Now click Link")) dismissToast(note);
+    if (note.textContent.startsWith("Now click")) dismissToast(note);
   }
   renderEntries();
 }
@@ -394,9 +394,12 @@ function beginOrCompleteLink(entry) {
       return;
     }
   }
+  //: Started from the Guide's "Start a link" with no note yet (help-chat.js): this one is the first end.
+  const picked = linkSource === "pick";
+  if (picked) linkSource = null;
   if (linkSource === null) {
     linkSource = entry.id;
-    toast("Now click Link on the entry you want to connect it to (Esc cancels).");
+    toast(picked ? "Now click the note to link it to (Esc cancels)." : "Now click Link on the entry you want to connect it to (Esc cancels).");
     renderEntries();
     return;
   }
@@ -412,7 +415,7 @@ function beginOrCompleteLink(entry) {
     body: JSON.stringify({ target_id: target }),
   })
     .then((updated) => {
-      toast("Linked.");
+      toast(voiceLine("done", "Linked"));
       let liveLinkId = updated.links.find((l) => l.entry_id === target)?.link_id;
       pushUndo(
         "Linked two notes",

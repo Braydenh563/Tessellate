@@ -215,6 +215,15 @@ def _fixed_day(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _unpin_clock():
+    """A module imported under `pin_clock` keeps the pinned clock past the test."""
+    yield
+    from tests._clock import unpin_late_imports
+
+    unpin_late_imports()
+
+
+@pytest.fixture(autouse=True)
 def _forget_the_reported_locale():
     """A request's locale is kept in memory for readers that take none (`recognise.note_locale`); a test that
     posted "en-US" must not make the next test's "3/4" month first."""
@@ -269,6 +278,12 @@ def app_state(tmp_path, monkeypatch):
     # "Installing ... (needle)" in `/tasks`.
     extras.reset_for_tests()
     deps.init_app_state(data_dir=tmp_path / "data")
+    # The last confirmed card's Undo is process-global: a card a test confirmed
+    # answered the next test's bare "undo" ("Undone: add the note ..."), so the
+    # keys line it asserts depended on what ran before it.
+    from tessellate.ai import consent_store
+
+    consent_store.reset_for_tests()
     # A sign-in from a new device on the network is held up to 45 s for this
     # computer's Allow. No test answers it unless it means to, so each one
     # that reached the hold sat out the whole wait (47 s for the IPv6 throttle
@@ -543,6 +558,20 @@ def _forget_asked_image_readers():
     yield
     if module is not None:
         module._ASKED.clear()
+
+
+@pytest.fixture(autouse=True)
+def _forget_span_reviews():
+    """`routes_timeline` keeps a span's model review per process; a test's
+    note ids repeat in the next test's notebook."""
+    module = sys.modules.get("tessellate.api.routes_timeline")
+    if module is not None:
+        module._SPAN_SAID.clear()
+        module._SPAN_FLIGHTS.clear()
+    yield
+    if module is not None:
+        module._SPAN_SAID.clear()
+        module._SPAN_FLIGHTS.clear()
 
 
 @pytest.fixture(autouse=True)

@@ -33,7 +33,7 @@ let currentSettingsSection = "models";
 //: seven panes began with a title and eleven began mid-thought, with a
 //: description, a status line or a group's small label). The ones without a
 //: head get the nav's own label as the same heading the others use
-//: (a `.dock.settings-pane-title`, styled in 08-consistency.css), made
+//: (a `.dock.settings-pane-title`, styled in 07-whiteboard-misc.css), made
 //: once and kept, so the word in the list and the word over the pane can
 //: never disagree.
 //: **Arrow keys walk the pane list**, the way a sidebar of sections moves
@@ -206,13 +206,24 @@ function showSettingsSection(name) {
   if (name === "personas") renderPersonas(read).catch(() => {});
   if (name === "skills") renderSkillSettings();
   if (name === "templates") renderTemplateSettings();
-  if (name === "tools") renderToolSettings();
+  if (name === "tools") {
+    renderToolSettings();
+    //: `#pref-mcp-writes` is in this section but was only filled by
+    //: `renderAutonomousSettings` (Web search, Background tasks): opened
+    //: straight onto Tools it read off over a saved on, as Models did above.
+    setPreference.read()
+      .then((prefs) => {
+        prefsCache = prefs;
+        $("pref-mcp-writes").checked = Boolean(prefs.mcp_writes_enabled);
+      })
+      .catch(() => {});
+  }
   if (name === "memory") renderMemorySettings().catch(() => {});
   //: The Learned section lives in settings-controls.js (lazy, 2026-11-02, eager gzip headroom).
   if (name === "learned") ensureModule("settingsControls").then(() => renderLearned()).catch(() => {});
   if (name === "tasks") {
     renderAutonomousReview().catch(() => {});
-    apiJson("/preferences")
+    setPreference.read()
       .then((prefs) => {
         prefsCache = prefs;
         renderAutonomousSettings();
@@ -307,6 +318,8 @@ function updatePeekAvailability(section) {
 // Preferences: otherwise it's a link to "somewhere in here, scroll and
 // find it yourself", which is what it was before this existed.
 async function openSettingsModal(section = "models", scrollToId = null) {
+  //: Built first: the control lookups below read the lazy body (settings-body.js).
+  surfaceBuild("settings");
   //: **The control names its own section** (INBOX 444). A caller that passes
   //: both used to be right only until the control moved: Search relevance went
   //: from General to Search and index and every link to it opened a section
@@ -317,9 +330,18 @@ async function openSettingsModal(section = "models", scrollToId = null) {
     const holder = $(scrollToId)?.closest(".settings-section");
     if (holder?.id.startsWith("settings-")) section = holder.id.slice("settings-".length);
   }
+  //: **Popped out, Appearance answers its own links** (L-ui-modernisation-19): a help
+  //: badge or the companion's menu landed on the window's "open in its own panel" note,
+  //: not on the control. The panel holds the control, so the panel is where it lands.
+  const popped = $("settings-appearance")?.classList.contains("appearance-popped-out");
+  if (popped && section === "appearance") {
+    const found = scrollToId && $(scrollToId);
+    if (found && (await ensureModule("settingsUi"))) openSettingRow({ el: found, section });
+    else document.querySelector(".appearance-panel button[aria-current]")?.focus();
+    return;
+  }
   overlayReturnFocus = document.activeElement;
   window.uiSettlingUntil = performance.now() + 400;
-  surfaceBuild("settings");
   //: **The window's own listeners arrive before the window does** (the gzip
   //: budget, settings-controls.js). Only the first open waits, and only for
   //: that file: once its marker constant exists this stays synchronous, so a
@@ -336,8 +358,8 @@ async function openSettingsModal(section = "models", scrollToId = null) {
   //: Your face in the head (`#settings-profile-btn`) redrawn on every open:
   //: reported still showing an older look (the owner at release) and not
   //: reproduced, so whatever path changed the look without a repaint, the
-  //: window never opens on a stale one.
-  paintUserMarks();
+  //: window never opens on a stale one. After a drawn frame: a new face's measure paid the window's restyle (L264).
+  afterFrames(() => setTimeout(paintUserMarks), 1);
   //: A frame on: focusing a button in a window just un-hidden lays the whole window out inside
   //: the press (60ms style + 12 layout at 4x), and the reads after it laid out a second time.
   afterFrames(() => $("settings-close").focus(), 1);
@@ -348,6 +370,7 @@ async function openSettingsModal(section = "models", scrollToId = null) {
   //: Where it is served from, read from the page itself so it is the address in use (the owner, 2026-11-07).
   const served = `Running at ${location.host}${location.port ? "" : " (the default port)"}.`;
   $("about-version").textContent = `${aboutHealth?.version ? `Version ${aboutHealth.version}.` : "Version not available right now."} ${served}`;
+  $("about-build").textContent = aboutHealth?.started_at ? openSettingsModal.buildLine(aboutHealth) : "";
   //: The line waits for the companion's file (`afterCharacters`), not a `typeof` that skipped it.
   afterCharacters(() => {
     const { mode, reason } = nameMarkBuddyMotion();
@@ -389,15 +412,8 @@ async function openSettingsModal(section = "models", scrollToId = null) {
     companionNote.textContent = "The companion shows on the desktop while the desktop app runs with its window minimised or in the tray; set it here or there.";
     companionHelp.after(companionNote);
   }
-  // Same reasoning as the tray/console rows above: /system/restart can only
-  // ever do something in the packaged desktop app on Windows specifically
-  // (the one platform _spawn_desktop knows how to relaunch), not desktop in
-  // general: but this app's own convention (the console row just above)
-  // is to gate on desktop-ness alone and let the backend's own platform
-  // check be the final word, so a browser tab never even offers the button
-  // while a desktop build on macOS/Linux still can, and finds out only
-  // when it actually tries, rather than a client-side guess going stale
-  // the moment this app ships a real relaunch for those platforms too.
+  // /system/restart only does something in the packaged desktop app: gate on
+  // desktop-ness alone, as the console row does, and let the backend's platform check answer.
   $("about-restart-row").classList.toggle("hidden", !isDesktop);
   $("open-exports-row").classList.toggle("hidden", !isDesktop);
   $("export-save-dir-row").classList.toggle("hidden", !isDesktop);
@@ -451,32 +467,14 @@ async function openSettingsModal(section = "models", scrollToId = null) {
       for (let fold = found.closest("details"); fold; fold = fold.parentElement?.closest("details")) {
         fold.open = true;
       }
-      // **Scroll to what the user can see, not to the element that holds the
-      // value.** Every `<select>` in this app is replaced at runtime by an
-      // opener button plus a menu (`enhanceSelect`), and the native control
-      // is kept only for its value, its label association and the
-      // accessibility tree: as a 1x1 clipped, fully transparent box.
-      //
-      // A deep link that targets a select id therefore scrolled to a point
-      // with no visible control at it, and, worse, because it fails
-      // silently: put the `flash` highlight on an invisible element, so the
-      // "here is the setting you asked for" cue never appeared at all. Found
-      // by measuring: the modal opened on the right section with the select
-      // present and `selectInView: false`.
-      //
-      // `.select-shell` is the wrapper `enhanceSelect` puts around both, so
-      // it is the visible representative of any enhanced select and the
-      // right thing to scroll to and highlight. A select that was never
-      // enhanced has no shell and is its own target, unchanged.
+      // **Scroll to what the user can see.** `enhanceSelect` replaces every
+      // `<select>` with an opener button and keeps the native one as a 1x1
+      // transparent box, so a deep link scrolled to nothing visible and flashed
+      // an invisible element. `.select-shell` wraps both: it is the target; a
+      // select never enhanced has no shell and is its own target.
       const target = found.closest(".select-shell") || found;
-      // A target with no layout box cannot be scrolled to or highlighted, and
-      // trying is a silent no-op that looks like the deep link is broken.
-      // This is a real state, not a defensive guard: several settings are
-      // gated on a backend being present (`#models-config` is hidden outright
-      // when no local model server is detected), so a link into one of them
-      // legitimately lands on a `display: none` control. Opening the section
-      // is still right, it is where the explanation lives, so only the
-      // scroll and flash are skipped.
+      // No layout box (a setting gated on a missing backend is hidden outright):
+      // the section still opens, where the explanation lives; scroll and flash are skipped.
       if (!target.getClientRects().length) return;
       //: **The ring is `flashRevealed`'s now** (app.js), the one every
       //: catalogue row lands with. This used to add `flash` alone, which
@@ -485,22 +483,28 @@ async function openSettingsModal(section = "models", scrollToId = null) {
       //: link to anything else scrolled and drew nothing. Measured while
       //: making the Tools and features rows land on their settings.
       flashRevealed(target);
-      // The helper takes it off again, the way flashEntry and flashReminder both already
-      // do. Reported directly: "the search relevance settings section stays
-      // highlighted permanently and doesn't return to normal."
-      //
-      // This was the one of the three flash call sites with no cleanup, and it
-      // looked harmless because the animation ends on `transparent`, so on an
-      // ordinary machine the highlight does fade and the stuck class is
-      // invisible. Under reduced motion (`data-motion="reduced"`) the stylesheet
-      // deliberately swaps the animation for a *static* outline and background
-      // (see .flash-target.flash there), and with nothing ever removing the
-      // class that static highlight is permanent. A value that is only wrong
-      // under a setting the author does not have on is exactly the shape this
-      // codebase keeps getting caught by.
+      //: **Re-aimed once the scroll ends** (L447: at 390 the row sat at y 1527 of 900, and
+      //: a reopen left a 9,000px row off screen). A smooth scroll aims at where the row was
+      //: when it began, and the pane grows under it; the end is checked and finished instantly.
+      const settle = () => {
+        const at = target.getBoundingClientRect();
+        if (at.top < 0 || at.bottom > innerHeight) target.scrollIntoView({ block: "center" });
+      };
+      document.addEventListener("scrollend", settle, { once: true, capture: true });
+      setTimeout(settle, 2500);
+      // The helper takes the ring off again (a static outline under reduced motion would stay).
     });
   }
 }
+
+//: The running build (L-general-6): which commit, since when, and whether the notebook folder takes writes.
+//: On `openSettingsModal`, not a top-level name: the shared scope only shrinks (test_global_scope_ratchet).
+openSettingsModal.buildLine = (h) => {
+  const commit = h.source_commit ? `Build ${h.source_commit.slice(0, 10)}` : "Build not stamped";
+  const since = whenText(h.started_at);
+  const folder = h.data_dir_writable ? "the notebook folder takes writes" : "the notebook folder is read-only, so nothing new can be saved";
+  return `${commit}, running since ${since}, notebook ${h.data_dir_id}; ${folder}.`;
+};
 
 // CHANGELOG.md, rendered in Settings, About (§36E). Loaded once per session
 // and only when the settings panel is opened, it is several thousand words
@@ -519,7 +523,7 @@ let changelogLoaded = false;
 //: The fetch stays eager, because its answer decides whether the control is
 //: shown at all: a packaged build may not ship the file, and offering a
 //: disclosure that opens onto nothing is worse than not offering one. Only
-//: the render is deferred, since that is the expensive half.
+//: the render waits, since that is the expensive half.
 //:
 //: `toggle` rather than `click`: a `<details>` can also be opened by the
 //: keyboard, by find-in-page, and programmatically, and `toggle` is the one
@@ -1261,7 +1265,7 @@ async function clearLogs() {
     const cleared = await api("/logs", { method: "DELETE" }).then(
       () => true,
       (error) => {
-        toast(error.message || "Couldn't clear the server log.", true);
+        toast(error.message || voiceLine("failed", "clear the server log"), true);
         return false;
       }
     );
@@ -1287,7 +1291,7 @@ async function downloadSupportBundle() {
     await saveFile("tessellate-support-bundle.zip", await response.blob());
     toast("Support bundle saved. Have a look inside before you send it.");
   } catch (error) {
-    toast(error.message || "Couldn't build the support bundle.", true);
+    toast(error.message || voiceLine("failed", "build the support bundle"), true);
   } finally {
     setBusy(button, false);
   }
@@ -2123,7 +2127,7 @@ settingsLook.lookFile = (() => {
     toastAction(message, "Undo", () => {
       settleUndoFromToast(action);
       restoreLook(before);
-      toast("Put your look back.");
+      toast(voiceLine("done", "Put your look back"));
     });
   }
 
@@ -2199,7 +2203,7 @@ async function saveCurrentLook() {
   if (prefsCache) prefsCache.custom_themes = next;
   input.value = "";
   renderCustomThemes();
-  toast(`Saved “${name}”.`);
+  toast(voiceLine("done", `Saved “${name}”`));
 }
 
 function applySavedTheme(theme, announce = true) {
@@ -2216,7 +2220,7 @@ function applySavedTheme(theme, announce = true) {
   // The same functions startup uses, so a restored look is applied by exactly
   // the path that would have applied it on a fresh load.
   settingsLook.lookFile.repaint();
-  if (announce) toast(`Applied “${theme.name}”.`);
+  if (announce) toast(voiceLine("done", `Applied “${theme.name}”`));
 }
 
 async function deleteSavedTheme(name) {
@@ -2227,7 +2231,7 @@ async function deleteSavedTheme(name) {
   });
   if (prefsCache) prefsCache.custom_themes = next;
   renderCustomThemes();
-  toast(`Deleted “${name}”.`);
+  toast(voiceLine("done", `Deleted “${name}”`));
 }
 
 function renderCustomThemes() {
@@ -2243,7 +2247,7 @@ function renderCustomThemes() {
   box.classList.toggle("theme-presets-empty", !themes.length);
   if (!themes.length) {
     const empty = document.createElement("p");
-    empty.className = "muted";
+    empty.className = "muted empty-line";
     empty.textContent = "Nothing saved yet: set the app up how you like it, then save it here.";
     box.appendChild(empty);
     return;
@@ -2678,7 +2682,7 @@ function renderThemeToggle() {
   const dark = resolvedTheme() === "dark";
   setLabel(button, dark ? "ph:sun" : "ph:moon");
   const next = dark ? "light" : "dark";
-  button.title = shortcutTitle(`Switch to ${next} mode`, "toggleTheme");
+  button.title = `${shortcutTitle(`Switch to ${next} mode`, "toggleTheme")}. Right-click for Appearance`;
   button.setAttribute("aria-label", `Switch to ${next} mode`);
 }
 
@@ -2892,7 +2896,7 @@ function renderAppearance() {
   } catch (e) {
     $("avatar-buddy-motion").value = "follow";
   }
-  $("avatar-buddy-rest").value = prefs.get("avatar-buddy-rest", null) || "mains";
+  $("avatar-buddy-rest").value = prefs.get("avatar-buddy-rest", null) || "still";
   nameMarkBuddyMotionApply();
   nameMarkBuddySizeSelect();
   $("atlas-style").value = appearancePref("atlas-style");
@@ -3211,6 +3215,7 @@ function bgArtOn() {
 function stopBgArt() {
   //: Nothing to halt until bg-art.js has been fetched.
   if (typeof bgArtHalt === "function") bgArtHalt();
+  startBgArt.drawn = null;
 }
 
 // Which generative background to paint. Persisted like the other
@@ -3374,7 +3379,7 @@ function startBgArt() {
   //: arrive before p5 had loaded and wait for it.
   // Intensity drives how much is on screen, not just the CSS opacity.
   const intensity = Number(appearancePref("bg-intensity")) || 90;
-  bgArtRun({
+  const run = {
     style: bgStyle,
     dark: document.documentElement.dataset.mode === "dark",
     // Whatever colour the app is wearing, accent picker or curated palette.
@@ -3387,7 +3392,16 @@ function startBgArt() {
     still: reduceMotion,
     requested: bgMotion === "moving",
     restart: () => { if (bgArtOn()) startBgArt(); },
-  });
+  };
+  //: **A slider restyles; it never regenerates the picture** (the owner, 2026-12-01: every move of an Appearance slider
+  //: rebuilt the background, 11 rebuilds for an 11-step drag). Every appearance change re-applies the palette, which
+  //: asks for the art again; it is drawn anew only when what it is drawn from differs from what is on screen.
+  //: Density is left out of what counts: it follows the intensity slider, whose release rebuilds on purpose (settings-controls.js).
+  const { restart, density, ...drawnFrom } = run;
+  const key = JSON.stringify(drawnFrom);
+  if (key === startBgArt.drawn && document.querySelector(".bg-art-canvas")) return;
+  startBgArt.drawn = key;
+  bgArtRun(run);
 }
 
 function toggleBgArt(on) {
@@ -3769,7 +3783,8 @@ const GUIDE_TITLE = `${GUIDE_NAME} guide`;
 //: 63px tall against the agent activity panel's 37. Thirty characters says
 //: the same thing and fits with room to spare; the CSS still ellipsises it,
 //: so a longer translation cannot put the second line back.
-const GUIDE_LINE = "Answers from the app's own help";
+//: Short enough for the head's 172 px at the default width (L-chat-36: the longer line ended in an ellipsis).
+const GUIDE_LINE = "The app's own help";
 
 //: The header's '?' became the status bar's Guide slot with INBOX 207;
 //: app.js binds that one, because the status bar is its markup and it can
@@ -3802,25 +3817,34 @@ function settingsFoldState() {
 
 function wireSettingsFolds() {
   const state = settingsFoldState();
-  for (const fold of document.querySelectorAll("#settings-modal details.settings-fold[data-fold-key]")) {
+  const root = document.getElementById("settings-modal");
+  for (const fold of root.querySelectorAll("details.settings-fold[data-fold-key]")) {
     const key = fold.dataset.foldKey;
     if (typeof state[key] === "boolean") fold.open = state[key];
-    fold.addEventListener("toggle", () => {
-      const now = settingsFoldState();
-      now[key] = fold.open;
-      try {
-        prefs.set(SETTINGS_FOLDS_KEY, JSON.stringify(now));
-      } catch {
-        // A private window: the fold still works, it just is not remembered.
-      }
-    });
-    //: A '?' on a folded group's head explains what is inside it, so
-    //: pressing it opens the group too. It sits beside the summary rather
-    //: than in it (`placeFoldHelp`), so the press cannot toggle the fold.
-    fold.parentElement?.querySelector(":scope.fold-help-wrap > .fold-help")?.addEventListener("click", () => {
-      fold.open = true;
-    });
   }
+  //: **Two delegated listeners on the dialog, not 19 on the folds** (L-ui-modernisation-206): a
+  //: `toggle` does not bubble, so it is heard in the capture phase.
+  root.addEventListener("toggle", (event) => {
+    const fold = event.target;
+    if (!fold.matches?.("details.settings-fold[data-fold-key]")) return;
+    const now = settingsFoldState();
+    now[fold.dataset.foldKey] = fold.open;
+    try {
+      prefs.set(SETTINGS_FOLDS_KEY, JSON.stringify(now));
+    } catch {
+      // A private window: the fold still works, it just is not remembered.
+    }
+  }, true);
+  //: A '?' on a folded group's head explains what is inside it, so
+  //: pressing it opens the group too. It sits beside the summary rather
+  //: than in it (`placeFoldHelp`), so the press cannot toggle the fold.
+  //: Heard on `window` in the capture phase: menus.js's one capture listener on `document` stops every
+  //: '?' press before anything beneath it runs, so the per-fold listeners this replaces never fired.
+  window.addEventListener("click", (event) => {
+    const help = event.target.closest?.("#settings-modal .fold-help-wrap > .fold-help");
+    const fold = help?.parentElement.querySelector(":scope > details.settings-fold[data-fold-key]");
+    if (fold) fold.open = true;
+  }, true);
 }
 
 //: **A fold head's '?' is beside its `<summary>`, drawn where it was in it**
@@ -3837,7 +3861,7 @@ function wireSettingsFolds() {
 //: `ResizeObserver` on the wrapper and the summary re-places it whenever
 //: either changes size, which is also when a hidden pane is first shown.
 //: **The rects are divided by the dialog's own scale** (INBOX 1514): Settings
-//: rises from `scale: 0.985` over 240ms (08-consistency.css, the dialog
+//: rises from `scale: 0.985` over 240ms (07-whiteboard-misc.css, the dialog
 //: motion), the observer fires on the first laid-out frame, and a bounding
 //: rect is drawn size, so the offsets came out short of the real ones (up to
 //: 9.8px at 1440) and stayed, because a scale changes no layout size and the
@@ -4037,16 +4061,26 @@ function renderJobOverview() {
   }
 }
 
-// A beat after a button inside a block with a line is pressed, and again once
-// the job has had time to finish: the line then shows "Running…" and keeps
-// itself fresh, or shows the ending of something quick.
+// After a button inside a block with a line is pressed, the line is asked
+// again until it changes: it then shows "Running…" and keeps itself fresh, or
+// shows the ending of something quick. **Until it changes, not twice**: a job
+// can wait its turn on the pool's lane (measured 2026-11-29: a rebuild queued
+// 9 s behind the start-up work, then ran in 9 ms), and the fixed 0.5 s and 3 s
+// looks both read "not run yet", so the line never showed the run.
 document.addEventListener("click", (event) => {
+  const JOB_LINE_WATCH_MS = 30000;
   const button = event.target.closest && event.target.closest("button");
   if (!button) return;
   for (let node = button.parentElement; node && node !== document.body; node = node.parentElement) {
-    if (node.querySelector("[data-job-line]")) {
-      setTimeout(refreshJobRuns, 500);
-      setTimeout(refreshJobRuns, 3000);
+    const line = node.querySelector("[data-job-line]");
+    if (line) {
+      const before = line.textContent;
+      const until = Date.now() + JOB_LINE_WATCH_MS;
+      const look = async () => {
+        await refreshJobRuns();
+        if (line.isConnected && line.textContent === before && Date.now() < until) setTimeout(look, 1500);
+      };
+      setTimeout(look, 500);
       return;
     }
   }

@@ -117,7 +117,7 @@ def _check(since_last: int):
             "const setTimeout = (fn, ms) => { timers.push(ms); return 1; }; const clearTimeout = () => {};",
             "const performance = { now: () => 9e6 };",
             "const nmbFollow = { scrollAt: 0, recheck: 0 };",
-            "const buddy = { classList: { contains: () => false } };",
+            "const buddy = { classList: { contains: () => false }, hasAttribute: () => false };",
             "const nmb = { pinned: false, away: false, visit: false, tab: 'reminders', glue: null, x: 100, y: 600, unheldAt: NOW - " + str(since_last) + " };",
             "const document = { getElementById: () => buddy };",
             "function nameMarkBuddyMenuOpen() { return false; }",

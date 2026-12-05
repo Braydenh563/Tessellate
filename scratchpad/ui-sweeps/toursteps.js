@@ -26,17 +26,31 @@ function ok(label, pass, detail) {
     const { page, browser } = await boot({ viewport: vp, isMobile: vp.width < 500 });
     // tour.js is a lazy bundle now; load it before reading its table.
     await page.evaluate(() => (typeof ensureModule === "function" ? ensureModule("tour") : null));
-    const sections = await page.evaluate(() => TOUR_SECTIONS.map((s) => s.id));
+    const sections = await page.evaluate(async () => { await lazyScript("/js/tour.js"); return openTour.inspect().sections.map((s) => s.id); });
     for (const sec of sections) {
       const res = await page.evaluate(async (sec) => {
         const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const table = openTour.inspect().sections;
+        const mine = new Set(table.find((t) => t.id === sec).steps.map((st) => st.title));
+        const others = new Set(table.flatMap((t) => t.steps.map((st) => st.title)));
         openTour(sec);
         await wait(700);
         const out = [];
         for (let i = 0; i < 40; i += 1) {
           const spot = document.getElementById("tour-spot");
           const card = document.getElementById("tour-card");
+          //: A card that is busy (a tab still loading) is not a step yet: it
+          //: shows Next's spinner and no ring (tourBusy). Measured once it
+          //: settles, the section's first card too (Graph's tab took longer
+          //: than the 700ms after openTour, so "Highlight notes" read unlit).
+          for (let t = 0; t < 40 && card.getAttribute("aria-busy") === "true"; t += 1) await wait(200);
           if (card.classList.contains("hidden")) break;
+          // The last card of a section hands over to the next one by name, so
+          // Next would walk every later section again from here (the run took
+          // longer than five minutes that way): a card that belongs to another
+          // section is that section's own turn, walked there.
+          const here = document.getElementById("tour-title").textContent;
+          if (!mine.has(here) && others.has(here)) break;
           const s = spot.getBoundingClientRect();
           const c = card.getBoundingClientRect();
           const w = window.innerWidth;
@@ -75,13 +89,15 @@ function ok(label, pass, detail) {
             // control has to be the thing at its own centre (nothing drawn
             // over it), or the ring frames an empty square.
             target: (() => {
-              const el = typeof tourRun !== "undefined" && tourRun && tourRun.el;
+              const el = openTour.inspect().run && openTour.inspect().run.el;
               if (!el) return null;
               let o = 1;
               for (let n = el; n && n !== document.documentElement; n = n.parentElement) o *= Number(getComputedStyle(n).opacity || "1");
               const r = el.getBoundingClientRect();
               const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-              return { o: Math.round(o * 100) / 100, hit: Boolean(hit && (el.contains(hit) || hit.contains(el))), w: Math.round(r.width), h: Math.round(r.height) };
+              //: What is in front, named, so a miss says what covered it.
+              const by = hit ? (hit.closest("[id]")?.id || hit.className || hit.tagName) : "nothing";
+              return { o: Math.round(o * 100) / 100, hit: Boolean(hit && (el.contains(hit) || hit.contains(el))), by, w: Math.round(r.width), h: Math.round(r.height) };
             })(),
           });
           const next = document.getElementById("tour-next");
@@ -91,6 +107,10 @@ function ok(label, pass, detail) {
         }
         return out;
       }, sec);
+      // Every card the count names is walked: a step dropped mid-section, or
+      // a handover that ended a section early, is a fault, not a shorter run.
+      const of = res.length ? Number((res[0].n.match(/of (\d+)/) || [])[1]) : 0;
+      if (res.length && of && res.length !== of) faults.push(`${vp.width} ${sec}: ${res.length} cards walked of ${of} (${res.map((r) => r.n).join(", ")})`);
       for (const r of res) {
         steps += 1;
         const tag = `${vp.width} ${sec} "${r.title}" ${r.n}`;
@@ -101,7 +121,7 @@ function ok(label, pass, detail) {
         if (!r.lit) faults.push(`${tag}: nothing lit`);
         if (r.scrolls) faults.push(`${tag}: card scrolls, the text does not fit`);
         if (r.target && r.target.o < 0.5) faults.push(`${tag}: target faded (opacity ${r.target.o})`);
-        if (r.target && !r.target.hit) faults.push(`${tag}: target is not what is drawn at its centre`);
+        if (r.target && !r.target.hit) faults.push(`${tag}: target is not what is drawn at its centre (${r.target.by} is)`);
         if (r.target && (r.target.w < 4 || r.target.h < 4)) faults.push(`${tag}: target is empty (${r.target.w}x${r.target.h})`);
       }
     }

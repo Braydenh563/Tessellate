@@ -45,6 +45,7 @@ from tessellate.api import (
     routes_capabilities,
     routes_auth,
     routes_bookmarks,
+    routes_goals,
     routes_categories,
     routes_chat,
     routes_conversations,
@@ -119,11 +120,17 @@ from tessellate.api import (
     routes_websearch,
     routes_whiteboard,
     routes_board_library,
+    routes_board_convert,
     routes_code_snippets,
     routes_code_assist,
     routes_board_history,
+    routes_board_affinity,
+    routes_document_claims,
+    routes_document_story,
     routes_map_suggest,
     routes_map_from_notes,
+    routes_graph_projection,
+    routes_documents_from_notes,
 )
 from tessellate.ai.provider import ProviderError
 from tessellate.api.routes_auth import require_unlock
@@ -607,6 +614,7 @@ def _purge_expired_bin_entries() -> None:
                 from tessellate.entry import bin as other_bin
 
                 other_bin.purge_expired(session, days)
+            manager_purge.clear_dangling_filing_similar(session)
         finally:
             session.close()
     except Exception:  # noqa: BLE001  # a failed purge must never block startup
@@ -671,6 +679,12 @@ passes.register_housekeeping("purge-bin", _purge_step)
 passes.register_housekeeping("compact-history", _compact_step)
 
 
+#: A function, not an alias, so the start-up table's name resolves to a def here
+#: and `passes` can be stood in for in a test (as with the two steps above).
+def _clear_dangling_similar() -> None:
+    passes._clear_dangling_similar()
+
+
 def _install_pending_extras() -> None:
     """The optional packages ticked in Setup (installer.iss writes their ids
     to pending-extras.txt), installed now as one background job with its
@@ -723,6 +737,8 @@ def _startup_maintenance() -> None:
             ("_check_data_folder", "Check the data folder"),
             ("_purge_expired_bin_entries", "Clear expired notes from the bin"),
             ("_compact_event_log", "Tidy the edit history"),
+            ("_clear_dangling_filing_pointers", "Clear stale duplicate warnings"),
+            ("_clear_dangling_similar", "Clear near-duplicate marks to deleted notes"),
             ("_backup_if_due", "Back up if today's is due"),
             ("_choose_chat_model_if_missing", "Choose a chat model you have"),
             ("_install_pending_extras", "Install the packages picked in Setup"),
@@ -739,6 +755,17 @@ def _startup_maintenance() -> None:
                 run.say(f"That step did not finish: {words.lower()}. The server log has the detail.")
             run.step(index + 1)
         run.result = "at start"
+
+
+def _clear_dangling_filing_pointers() -> None:
+    """Drop `filing_similar_id` values whose note is gone (`entry/filing_sweep.py`)."""
+    from tessellate.entry import filing_sweep
+
+    session = deps.get_db().session()
+    try:
+        filing_sweep.clear_dangling(session)
+    finally:
+        session.close()
 
 
 def _read_note_dates() -> None:
@@ -848,7 +875,7 @@ def _warm_routes(app) -> None:
     router under one lock: about 0.9 s here for ~240 paths, so the browser's
     boot burst (`/models/status` among them) all waited on it, 3.9 s on the
     owner's machine. One in-process `/health` takes that cost while the lock
-    screen is still open. On the pool's thread Jobs, not the event loop; a
+    screen is still up. On the pool's thread Jobs, not the event loop; a
     failure only means the first real request pays as before. Skipped under
     pytest, where every test app would pay a second for nothing.
     """
@@ -1325,6 +1352,8 @@ def _start_services() -> Path:
     #: gone (core/afterunlock.py), never beside it.
     if _has_password():
         afterunlock.arm()
+    else:
+        afterunlock.disarm()
     # The durable jobs (core/jobstore.py): the readings and filings a closed
     # or killed process left queued or half done are queued again, once.
     afterunlock.defer("resume-jobs", jobs.resume)
@@ -1362,6 +1391,9 @@ def _start_services() -> Path:
     from tessellate.search import query as search_query
 
     recognise.configure_date_order(deps.get_config().get_preference("date_order", "auto"))
+    from tessellate.ai import utilities
+
+    utilities.configure_rates(deps.get_config().get_preference("currency_rates", {}))
     search_query.configure_before(deps.get_config().get_preference("before_includes_day", False))
     if deps.get_config().get_preference("warm_search_model_at_launch", True):
         afterunlock.defer("search-warmup", _warm_search_at_launch)
@@ -1587,6 +1619,7 @@ ROUTERS: tuple[tuple[APIRouter, str], ...] = (
     (routes_resurface.router, LOCKED),
     (routes_insights.router, LOCKED),
     (routes_graph.router, LOCKED),
+    (routes_graph_projection.router, LOCKED),
     (routes_help.router, LOCKED),
     (routes_reminders.router, LOCKED),
     # A notification's Done and Snooze, pressed by the service worker with a
@@ -1595,6 +1628,7 @@ ROUTERS: tuple[tuple[APIRouter, str], ...] = (
     # `routes_reminders.act_from_notification` and tests/test_every_route_is_locked.py.
     (routes_reminders.open_router, OPEN),
     (routes_bookmarks.router, LOCKED),
+    (routes_goals.router, LOCKED),
     (routes_voice.router, LOCKED),
     (routes_studio.router, LOCKED),
     (routes_folder_sync.router, LOCKED),
@@ -1607,11 +1641,16 @@ ROUTERS: tuple[tuple[APIRouter, str], ...] = (
     (routes_whiteboard.router, LOCKED),
     (routes_whiteboard.media_router, MEDIA),
     (routes_board_library.router, LOCKED),
+    (routes_board_convert.router, LOCKED),
     (routes_code_snippets.router, LOCKED),
     (routes_code_assist.router, LOCKED),
     (routes_board_history.router, LOCKED),
     (routes_map_suggest.router, LOCKED),
+    (routes_board_affinity.router, LOCKED),
+    (routes_document_claims.router, LOCKED),
+    (routes_document_story.router, LOCKED),
     (routes_map_from_notes.router, LOCKED),
+    (routes_documents_from_notes.router, LOCKED),
     (routes_debug.router, LOCKED),
     (routes_privacy.router, LOCKED),
     (routes_capabilities.router, LOCKED),
@@ -1746,14 +1785,15 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
 
     @app.get("/health", tags=["system"])
     async def health(request: Request) -> dict[str, str | bool]:
-        from tessellate.core import instance_lock, reminder_notifier
+        from tessellate.core import build_stamp, instance_lock, reminder_notifier, security
+        from tessellate.core.config import resolved_data_dir
 
         #: The desktop shell and its notifier belong to this computer. A phone
         #: that read `desktop: true` saved its exports onto this disk and
         #: offered "Open folder", which opened Explorer here (the owner,
         #: 2026-10-11); now it downloads to itself like any browser tab.
         here = not is_another_device(request)
-        return {
+        body = {
             "status": "ok",
             "app": "Tessellate",
             "version": __version__,
@@ -1773,6 +1813,19 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             #: holds its port from a leftover record of one that is gone.
             "instance": instance_lock.current_instance_id(),
         }
+        #: The running build (L-general-6): the commit it came from, when this
+        #: process started, which notebook folder (a hash, never the path) and
+        #: whether that folder can be written to. Only to this computer or a
+        #: signed-in session (review): the route is open, so any device on the
+        #: LAN read which commit ran and since when.
+        if here or security._session_is_live(request.headers.get("x-auth-token") or ""):
+            body.update(
+                source_commit=build_stamp.source_commit(),
+                started_at=build_stamp.STARTED_AT,
+                data_dir_id=instance_lock.data_dir_id(resolved_data_dir())[:12],
+                data_dir_writable=build_stamp.data_dir_writable(resolved_data_dir()),
+            )
+        return body
 
     _add_instance_routes(app)
 

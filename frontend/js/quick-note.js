@@ -514,7 +514,7 @@
     try {
       text = ((await navigator.clipboard.readText()) || "").trim();
     } catch {
-      toast("Couldn't read the clipboard here. Paste into Capture instead.", "info");
+      toast(voiceLine("failed", "read the clipboard here. Paste into Capture instead"), "info");
       return;
     }
     if (!text) return toast("There is no text on the clipboard to save.", "info");
@@ -523,7 +523,7 @@
       return null;
     });
     if (!result) return;
-    if (result.queued) return toast("Saved here; it is sent when the app's server is back.");
+    if (result.queued) return toast(voiceLine("done", "Saved here; it is sent when the app's server is back"));
     const id = result.saved.id;
     refreshEntries([id]);
     const bin = async () => {
@@ -572,7 +572,7 @@
         openDocument(doc.id);
       }, { go: { open: "doc", id: doc.id } });
     } catch (error) {
-      toast(error.message || "Couldn't save that document.", true);
+      toast(error.message || voiceLine("failed", "save that document"), true);
     }
   }
 
@@ -590,10 +590,57 @@
         body: JSON.stringify({ name: name || "", text: body }),
       });
       pushBinPairUndo("Made a mind map from a chat", `/entries/${board.id}`, `/entries/${board.id}/restore`, true, () => refreshEntries([board.id]));
-      toastAction(`Mind map \u201c${board.title}\u201d made.`, "Open", () => openWhiteboardBoard(board.id), { go: { open: "board", id: board.id } });
+      //: Opened in the map editor as a proposal (MINDMAP_PLAN 12.3 item 3):
+      //: the topics are the map's own, and the bar over them keeps or
+      //: discards the whole proposal (discard is the bin, so Undo still has it).
+      await openWhiteboardBoard(board.id);
+      chatProposalBar(board);
     } catch (error) {
-      toast(error.message || "Couldn't make a mind map from this chat.", true);
+      toast(error.message || voiceLine("failed", "make a mind map from this chat"), true);
     }
+  }
+
+  function chatProposalBar(board) {
+    document.querySelector(".wb-map-proposal")?.remove();
+    const host = document.getElementById("whiteboard-container");
+    if (!host) return;
+    const bar = document.createElement("div");
+    bar.className = "wb-map-proposal dock";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", "A proposed map");
+    const words = document.createElement("span");
+    words.textContent = `A proposed map: ${board.title}`;
+    const keep = document.createElement("button");
+    keep.type = "button";
+    keep.className = "btn btn-primary btn-sm";
+    keep.textContent = "Keep the map";
+    keep.addEventListener("click", () => {
+      bar.remove();
+      toast(voiceLine("done", `Kept \u201c${board.title}\u201d`));
+    });
+    const drop = document.createElement("button");
+    drop.type = "button";
+    drop.className = "btn btn-ghost btn-sm";
+    drop.textContent = "Discard it";
+    drop.addEventListener("click", async () => {
+      try {
+        await apiJson(`/entries/${board.id}`, { method: "DELETE" });
+        bar.remove();
+        await refreshEntries([board.id]);
+        switchTab("chat");
+        offerUndo(
+          "Discarded a proposed map",
+          "Discarded the proposed map.",
+          () => apiJson(`/entries/${board.id}/restore`, { method: "POST" }).then(() => refreshEntries([board.id])),
+          () => apiJson(`/entries/${board.id}`, { method: "DELETE" }).then(() => refreshEntries([board.id])),
+        );
+      } catch (error) {
+        toast(error.message || "The proposed map could not be discarded.", true);
+      }
+    });
+    bar.append(words, keep, drop);
+    host.append(bar);
+    keep.focus({ preventScroll: true });
   }
 
   async function saveChatAnswerAsNote(question, answer) {
@@ -604,7 +651,7 @@
         body: JSON.stringify({ content, tags: ["chat"], is_draft: true, defer_filing: true }),
       });
       pushEntryCreateUndo(made, "Saved a chat answer as a note");
-      toast("Saved as a draft note.");
+      toast(voiceLine("done", "Saved as a draft note"));
       // Unconditional, not gated on the Notes tab being the one currently
       // open. Reported: a note saved from Chat "didn't show up in the
       // drafts" - it *was* saved, but `entries` (the in-memory list Notes
@@ -614,7 +661,7 @@
       // already calls this with no such guard, for the same reason.
       loadEntries();
     } catch (error) {
-      toast(error.message || "Couldn't save that note.", true);
+      toast(error.message || voiceLine("failed", "save that note"), true);
     }
   }
 
@@ -647,7 +694,7 @@
         return flashReminder(reminder.id);
       }, { go: { open: "reminder", id: reminder.id } });
     } catch (error) {
-      toast(error.message || "Couldn't set a reminder.", true);
+      toast(error.message || voiceLine("failed", "set a reminder"), true);
     }
   }
 

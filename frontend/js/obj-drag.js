@@ -39,8 +39,8 @@
     const ghost = document.createElement("div");
     ghost.className = "obj-ghost";
     ghost.setAttribute("aria-hidden", "true");
-    //: Above the sheets and popovers it crosses; set here so it is not a layer in the stylesheets' budget.
-    ghost.style.zIndex = "3100";
+    //: Above the sheets, menus and toasts it crosses, under the boot splash (docs/DESIGN.md, Layers).
+    ghost.style.zIndex = "calc(var(--layer-lock) - 1)";
     const icon = document.createElement("i");
     icon.className = `ph ${OBJ_ICON[ref.kind]}`;
     const words = document.createElement("span");
@@ -329,8 +329,8 @@
         grip.dataset.objGrip = "";
         grip.setAttribute("aria-hidden", "true");
         grip.title = "Drag to move this card";
-        //: Above the cards and their sticky heads, under the drag ghost (3100); set here so it is not a layer in the stylesheets' budget.
-        grip.style.zIndex = "3050";
+        //: Above the cards and their sticky heads, one step under the drag ghost (docs/DESIGN.md, Layers).
+        grip.style.zIndex = "calc(var(--layer-lock) - 2)";
         const dots = document.createElement("i");
         dots.className = "ph ph-dots-six-vertical";
         grip.append(dots);
