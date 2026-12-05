@@ -2,9 +2,9 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9362, frontend ids 2899, CSS sections 532, backend routes 786, backend modules 12720, test files 3465, tests 25984, plan headings 697, app scripts 41, boot scripts 57, script files 590.
+Counts: frontend functions 9363, frontend ids 2899, CSS sections 532, backend routes 786, backend modules 12720, test files 3465, tests 25986, plan headings 697, app scripts 41, boot scripts 57, script files 590.
 
-## Frontend functions (9362)
+## Frontend functions (9363)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1949,58 +1949,59 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `importReportSection` | frontend/js/app-import.js:214 |
 | `openImportReport` | frontend/js/app-import.js:248 |
 
-### frontend/js/app-palette.js (49)
+### frontend/js/app-palette.js (50)
 
 | Name | File:line |
 |---|---|
-| `chatPaletteRows` | frontend/js/app-palette.js:967 |
+| `chatPaletteRows` | frontend/js/app-palette.js:987 |
 | `closePalette` | frontend/js/app-palette.js:168 |
-| `notesPaletteCommands` | frontend/js/app-palette.js:978 |
+| `notesPaletteCommands` | frontend/js/app-palette.js:998 |
 | `openPalette` | frontend/js/app-palette.js:121 |
-| `paletteActRows` | frontend/js/app-palette.js:499 |
-| `paletteArrow` | frontend/js/app-palette.js:920 |
+| `paletteActRows` | frontend/js/app-palette.js:517 |
+| `paletteAnswerRow` | frontend/js/app-palette.js:409 |
+| `paletteArrow` | frontend/js/app-palette.js:940 |
 | `paletteAskNotes` | frontend/js/app-palette.js:61 |
-| `paletteBase` | frontend/js/app-palette.js:451 |
-| `paletteDistance` | frontend/js/app-palette.js:762 |
-| `paletteDrawRows` | frontend/js/app-palette.js:833 |
+| `paletteBase` | frontend/js/app-palette.js:469 |
+| `paletteDistance` | frontend/js/app-palette.js:780 |
+| `paletteDrawRows` | frontend/js/app-palette.js:851 |
 | `paletteEditorMatches` | frontend/js/app-palette.js:214 |
 | `paletteFeature` | frontend/js/app-palette.js:97 |
-| `paletteFeatureRows` | frontend/js/app-palette.js:482 |
-| `paletteFind` | frontend/js/app-palette.js:808 |
+| `paletteFeatureRows` | frontend/js/app-palette.js:500 |
+| `paletteFind` | frontend/js/app-palette.js:826 |
 | `paletteFuzzyScore` | frontend/js/app-palette.js:194 |
-| `paletteGoToCategory` | frontend/js/app-palette.js:1085 |
-| `paletteKeydown` | frontend/js/app-palette.js:929 |
-| `paletteLight` | frontend/js/app-palette.js:894 |
+| `paletteGoToCategory` | frontend/js/app-palette.js:1105 |
+| `paletteKeydown` | frontend/js/app-palette.js:949 |
+| `paletteLight` | frontend/js/app-palette.js:914 |
 | `paletteMatches` | frontend/js/app-palette.js:228 |
-| `paletteName` | frontend/js/app-palette.js:624 |
-| `paletteNearRows` | frontend/js/app-palette.js:788 |
-| `paletteNearest` | frontend/js/app-palette.js:739 |
-| `paletteNearestCommand` | frontend/js/app-palette.js:813 |
-| `paletteNearestRows` | frontend/js/app-palette.js:777 |
+| `paletteName` | frontend/js/app-palette.js:642 |
+| `paletteNearRows` | frontend/js/app-palette.js:806 |
+| `paletteNearest` | frontend/js/app-palette.js:757 |
+| `paletteNearestCommand` | frontend/js/app-palette.js:831 |
+| `paletteNearestRows` | frontend/js/app-palette.js:795 |
 | `paletteNoteAbout` | frontend/js/app-palette.js:39 |
 | `paletteNoteRows` | frontend/js/app-palette.js:46 |
-| `paletteNotesInHand` | frontend/js/app-palette.js:1075 |
-| `palettePick` | frontend/js/app-palette.js:714 |
-| `palettePicks` | frontend/js/app-palette.js:695 |
-| `palettePool` | frontend/js/app-palette.js:457 |
-| `palettePrefixPicks` | frontend/js/app-palette.js:703 |
-| `paletteRanked` | frontend/js/app-palette.js:668 |
-| `paletteRefresh` | frontend/js/app-palette.js:474 |
+| `paletteNotesInHand` | frontend/js/app-palette.js:1095 |
+| `palettePick` | frontend/js/app-palette.js:732 |
+| `palettePicks` | frontend/js/app-palette.js:713 |
+| `palettePool` | frontend/js/app-palette.js:475 |
+| `palettePrefixPicks` | frontend/js/app-palette.js:721 |
+| `paletteRanked` | frontend/js/app-palette.js:686 |
+| `paletteRefresh` | frontend/js/app-palette.js:492 |
 | `paletteRun` | frontend/js/app-palette.js:104 |
-| `paletteScore` | frontend/js/app-palette.js:628 |
-| `paletteSettingRows` | frontend/js/app-palette.js:579 |
-| `paletteShown` | frontend/js/app-palette.js:915 |
-| `paletteStartAct` | frontend/js/app-palette.js:566 |
-| `paletteTarget` | frontend/js/app-palette.js:462 |
+| `paletteScore` | frontend/js/app-palette.js:646 |
+| `paletteSettingRows` | frontend/js/app-palette.js:597 |
+| `paletteShown` | frontend/js/app-palette.js:935 |
+| `paletteStartAct` | frontend/js/app-palette.js:584 |
+| `paletteTarget` | frontend/js/app-palette.js:480 |
 | `paletteText` | frontend/js/app-palette.js:185 |
-| `paletteTier` | frontend/js/app-palette.js:659 |
-| `paletteTypedActRows` | frontend/js/app-palette.js:524 |
-| `paletteUtilityAnswer` | frontend/js/app-palette.js:381 |
-| `paletteVocab` | frontend/js/app-palette.js:644 |
-| `paletteWhy` | frontend/js/app-palette.js:728 |
-| `paletteWords` | frontend/js/app-palette.js:610 |
-| `renderPalette` | frontend/js/app-palette.js:859 |
-| `scrollPaletteToActive` | frontend/js/app-palette.js:950 |
+| `paletteTier` | frontend/js/app-palette.js:677 |
+| `paletteTypedActRows` | frontend/js/app-palette.js:542 |
+| `paletteUtilityAnswer` | frontend/js/app-palette.js:385 |
+| `paletteVocab` | frontend/js/app-palette.js:662 |
+| `paletteWhy` | frontend/js/app-palette.js:746 |
+| `paletteWords` | frontend/js/app-palette.js:628 |
+| `renderPalette` | frontend/js/app-palette.js:877 |
+| `scrollPaletteToActive` | frontend/js/app-palette.js:970 |
 | `utilityPaletteRows` | frontend/js/app-palette.js:320 |
 
 ### frontend/js/app-reset.js (4)
@@ -33220,7 +33221,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25984)
+## Tests (25986)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36374,7 +36375,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_user_profile_context.py | 8 |
 | tests/test_utilities_gaps_1114.py | 12 |
 | tests/test_utilities_gate_60_l135.py | 2 |
-| tests/test_utilities_inline_40.py | 5 |
+| tests/test_utilities_inline_40.py | 7 |
 | tests/test_utilities_zones.py | 4 |
 | tests/test_utility_leads_1550.py | 5 |
 | tests/test_utility_timers_1029.py | 10 |
