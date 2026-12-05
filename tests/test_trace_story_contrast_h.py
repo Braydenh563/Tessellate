@@ -1,5 +1,7 @@
 """Generate from path is the filled button recipe (owner bug H).
 
+Reads source text because the cascade outcome is a CSS fact.
+
 Reported as reading disabled: a grey outline, low-contrast text, icon and
 chevron crammed against the label. Measured in the running app on a traced
 route: the summary drew as the tonal ghost because the generic

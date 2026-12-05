@@ -1,6 +1,6 @@
 """K: a visible Present button in the board and map top bar. L: the presentation bar's page control is one compact piece.
 
-Source-text test, because both are markup and CSS facts. Measured in the running app (scratchpad/ui-sweeps/present-button.js):
+Reads source text because both are markup and CSS facts (no unit can assert a rendered width). Measured in the running app (a throwaway Playwright probe, since removed for the scratchpad cap):
 the bar went from 603px to 381px at 1440, both themes; the page control is 143px (it was a 37px field beside a 320px
 pill); the five icon buttons are 36 x 36 with 8px gaps; the picker reads in body colour.
 """
