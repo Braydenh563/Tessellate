@@ -538,8 +538,8 @@ _NAMED_KINDS = ("topic", "frame", "text", "sticky")
 
 def _board_words(db: Session, board_id: int) -> str:
     """What is written on a board, a map's centre topic first: the text a name
-    is taken from. Pinned cards add their notes' titles; a private note's
-    never (its words, title included, stay out of a name the model sees)."""
+    is taken from. Pinned cards add their notes' titles; a private or binned
+    note's never (its words, title included, stay out of a name the model sees)."""
     rows = whiteboard_repo.objects_of_kinds(db, board_id, _NAMED_KINDS)
     rows = sorted(rows, key=lambda o: (o.parent_id is not None, o.kind != "topic", o.kind != "frame", o.z or 0, o.id))
     lines = []
@@ -551,7 +551,7 @@ def _board_words(db: Session, board_id: int) -> str:
         if isinstance(content, str) and content.strip():
             lines.append(content.strip())
     for entry in whiteboard_repo.entries(db, [node.entry_id for node in whiteboard_repo.board_nodes(db, board_id)]):
-        if entry.is_private:
+        if entry.is_private or entry.is_deleted:
             continue
         title = extract_title(entry.content or "")
         if title:
