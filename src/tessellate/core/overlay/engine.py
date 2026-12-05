@@ -87,7 +87,7 @@ from .engine_consts import (  # re-exported: tests and `runner` read them as `en
     CLIMB_EVERY, CLIMB_SOON, FLING_SPEED, IDLE_FPS, NOTICE_COOLDOWN, PERCH_THROW,
     SLIP_SPEED, SPIN_DRAG, SPIN_OMEGA, TAIL_LAYER_MS, TAIL_TOUCHED_FOR, THROW_MAX, THROW_MIN,
     TITLE_BAR, WALL_SCRABBLE, WAVE_FOR, LAND_FOR, perch_room,
-    CARD_FOR, HANG_HANDS, PEEK_BEHIND, PEEK_OPEN, HANG_TRIP_WEIGHT, TRIP_EVERY, PEEK_SIDE, STROLL, COME_FOR, COME_GAP, COME_WAIT, HANG_KICK_FOR, WANDER_MIN, PEEK_TOP_PEER, PEEK_TUCK, PERCH_MOVED, TUCK_FRESH,
+    CARD_FOR, HANG_HANDS, PEEK_BEHIND, PEEK_OPEN, HANG_TRIP_WEIGHT, TRIP_EVERY, PEEK_SIDE, STROLL, COME_FOR, COME_GAP, COME_WAIT, HANG_KICK_FOR, WANDER_MIN, PEEK_TOP_PEER, PEEK_TUCK, PERCH_MOVED, TUCK_FRESH, WARP_MIN,
 )
 __all__ = [
     "AWAY_DRIFT", "AWAY_FALL", "AWAY_FOR", "BOUNCE_DAMP", "Bar", "CEIL_CATCH", "CEIL_LEAVE",
@@ -95,7 +95,7 @@ __all__ = [
     "NOTICE_COOLDOWN", "PERCH_THROW", "SLIP_SPEED", "SPIN_DRAG", "SPIN_OMEGA", "TAIL_LAYER_MS",
     "TAIL_TOUCHED_FOR", "THROW_MAX", "THROW_MIN", "TITLE_BAR", "WALL_SCRABBLE", "WAVE_FOR",
     "perch_room", "LAND_FOR", "ld", "wisps",
-    "CARD_FOR", "HANG_HANDS", "PEEK_BEHIND", "PEEK_OPEN", "HANG_TRIP_WEIGHT", "TRIP_EVERY", "PEEK_SIDE", "STROLL", "COME_FOR", "COME_GAP", "COME_WAIT", "HANG_KICK_FOR", "WANDER_MIN", "PEEK_TOP_PEER", "PEEK_TUCK", "PERCH_MOVED", "TUCK_FRESH",
+    "CARD_FOR", "HANG_HANDS", "PEEK_BEHIND", "PEEK_OPEN", "HANG_TRIP_WEIGHT", "TRIP_EVERY", "PEEK_SIDE", "STROLL", "COME_FOR", "COME_GAP", "COME_WAIT", "HANG_KICK_FOR", "WANDER_MIN", "PEEK_TOP_PEER", "PEEK_TUCK", "PERCH_MOVED", "TUCK_FRESH", "WARP_MIN",
 ]
 from .engine_beats import BeatsMixin
 from .engine_commands import CommandsMixin
@@ -344,6 +344,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         #: there is one, or the person is typing, the figure is busy: no trip, and it keeps clear of it.
         self.caret: Rect | None = None
         self.evade_ready = 0.0
+        self.evade_blocked: tv.Rect | None = None  # the caret a step aside found nowhere clear from (`_step_aside`)
         self.warp: dict[str, Any] | None = None
         self.edge_plan: tuple[tuple[float, float], str] | None = None
         #: What it did to get about: `modes` the chosen ones, `legs` every move `(mode, x0, x1, t)`.
@@ -1337,7 +1338,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
     def _keep_off_caret(self, now: float) -> None:
         """Over the foreground window's text box (padded): step aside on the taskbar line (`_step_aside`), in a blink,
         a portal or a puff (a fade when reduced), inside a second."""
-        if now < self.evade_ready or self.caret is None or self.nap_until:
+        if now < self.evade_ready or self.caret is None or self.nap_until or self.caret == self.evade_blocked:
             return
         k = self._scale()
         frame = self._frame(now)
@@ -1367,17 +1368,35 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         k, m = self._scale(), self.current_monitor()
         ground = self.ground_y(m) if self.perch is None else m.area[3] - self.size[1]
         goal, then = self._trip_ahead()
-        if goal is not None and self.perch is None and then in PLAIN_THENS and not tv.overlaps(self._box_at(goal[0], ground), keep):
+        if goal is not None and self.perch is None and then in PLAIN_THENS and self._clear_at(goal[0], ground, keep):
             self.target = self.pending = None
             self._start_warp("fade" if self.reduced else tv.caret_move(self.rng, self.modes), (goal[0], ground), then, now)
             return
         toward = goal[0] if goal is not None else self.x
         for side in sorted((-1, 1), key=lambda sd: abs(tv.edge_x(sd, m.area, self.size[0]) - toward)):
             tx = tv.edge_x(side, m.area, self.size[0], 4 * k)
-            if not tv.overlaps(self._box_at(tx, ground), keep):
+            if self._clear_at(tx, ground, keep):
                 self.perch = self.target = self.pending = None
                 self._start_warp("fade" if self.reduced else tv.caret_move(self.rng, self.modes), (tx, ground), "evade", now)
                 return
+        # Nowhere clear: dropped until the caret moves, not retried each second (owner 2026-12-05, in-place warps).
+        self.evade_blocked = self.caret
+
+    def _clear_at(self, x: float, y: float, keep: tv.Rect) -> bool:
+        """Whether a step aside to (x, y) ends clear of `keep` and somewhere else. The reach is the stand's and the
+        whole idle cycle's in both facings, what `_keep_off_caret` reads there: the stand box alone (4 px narrower
+        than an idle frame at 96 dpi) called the corner it stood in clear and warped it there once a second (owner
+        2026-12-05). A spot under `WARP_MIN` figure widths away is where it is already, never a far move."""
+        if math.hypot(x - self.x, y - self.y) < WARP_MIN * self.size[0]:
+            return False
+        names = ("stand", *(f"idle{i}" for i in range(self.idle_frames)))
+        for flip in (False, True):
+            dx = self._flip_dx("stand", flip)
+            for n in names:
+                left, top, right, bottom = self._box(n, flip)
+                if tv.overlaps((x + left + dx, y + top + self._dy(n), x + right + dx, y + bottom + self._dy(n)), keep):
+                    return False
+        return True
 
     def doing(self) -> str:
         """What a prop or presence act is, in words, for the menu ('' when it is only standing about): INBOX 1718 b."""

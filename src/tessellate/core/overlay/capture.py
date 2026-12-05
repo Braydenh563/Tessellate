@@ -78,12 +78,24 @@ class CaptureError(Exception):
     """The app window could not give the frames; the message says why, for the log."""
 
 
-def _frame_of(answer: str) -> tuple[str, Any] | None:
-    """One poll's answer as (name, image), None at the end; CaptureError for anything else."""
+def _frames_of(answer: str) -> list[tuple[str, Any]] | None:
+    """One poll's answer as [(name, image), ...] (the page answers every frame it has ready, owner 2026-12-05:
+    a round trip a frame took 70 s for 48), None at the end; CaptureError for anything else."""
     try:
         data = json.loads(answer)
     except (TypeError, ValueError) as exc:
         raise CaptureError("a frame answer was not readable") from exc
+    if isinstance(data, list) and data:
+        got = [_frame_of(item) for item in data]
+        if any(g is None for g in got):
+            raise CaptureError("a frame list held an end")
+        return got  # type: ignore[return-value]
+    one = _frame_of(data)
+    return None if one is None else [one]
+
+
+def _frame_of(data: Any) -> tuple[str, Any] | None:
+    """One frame's object as (name, image), None at the end; CaptureError for anything else."""
     if not isinstance(data, dict):
         raise CaptureError("a frame answer was not an object")
     if data.get("error"):
@@ -127,10 +139,10 @@ def fetch_frames(ask: Callable[[str], Any], sleep: Callable[[float], Any] = time
             sleep(POLL_EVERY)
             continue
         waiting = now
-        got = _frame_of(answer)
+        got = _frames_of(answer)
         if got is None:
             return frames
-        frames[got[0]] = got[1]
+        frames.update(got)
 
 
 def key_for(signature: Any) -> str | None:

@@ -2,9 +2,9 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9422, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12930, test files 3722, tests 26975, plan headings 700, app scripts 41, boot scripts 57, script files 596.
+Counts: frontend functions 9424, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12931, test files 3726, tests 26983, plan headings 700, app scripts 41, boot scripts 57, script files 596.
 
-## Frontend functions (9422)
+## Frontend functions (9424)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1124,47 +1124,47 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeNotePageIfGone` | frontend/js/phone-shell.js:961 |
-| `dockChatAttachments` | frontend/js/phone-shell.js:1072 |
-| `dockChatTools` | frontend/js/phone-shell.js:1130 |
-| `dockPhoneStatus` | frontend/js/phone-shell.js:818 |
-| `dockTabBar` | frontend/js/phone-shell.js:657 |
+| `closeNotePageIfGone` | frontend/js/phone-shell.js:966 |
+| `dockChatAttachments` | frontend/js/phone-shell.js:1077 |
+| `dockChatTools` | frontend/js/phone-shell.js:1135 |
+| `dockPhoneStatus` | frontend/js/phone-shell.js:823 |
+| `dockTabBar` | frontend/js/phone-shell.js:662 |
 | `emblemArt` | frontend/js/phone-shell.js:86 |
 | `emblemHsl` | frontend/js/phone-shell.js:36 |
 | `emblemPalette` | frontend/js/phone-shell.js:57 |
 | `emblemSetBusy` | frontend/js/phone-shell.js:132 |
-| `floatPrimaryActions` | frontend/js/phone-shell.js:1680 |
-| `focusTabPage` | frontend/js/phone-shell.js:383 |
-| `initBottomTabBar` | frontend/js/phone-shell.js:688 |
-| `initHeaderHeightToken` | frontend/js/phone-shell.js:552 |
-| `initKeyboardInset` | frontend/js/phone-shell.js:1595 |
-| `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:587 |
-| `initOcrPhonePage` | frontend/js/phone-shell.js:1030 |
-| `initPhoneChatRow` | frontend/js/phone-shell.js:1185 |
-| `initPhoneHeaderMore` | frontend/js/phone-shell.js:732 |
-| `initPhoneStatus` | frontend/js/phone-shell.js:854 |
-| `initPrimaryFab` | frontend/js/phone-shell.js:1706 |
-| `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:888 |
-| `ocrPhonePage` | frontend/js/phone-shell.js:994 |
-| `openSheet` | frontend/js/phone-shell.js:1245 |
-| `phoneMoreDueCount` | frontend/js/phone-shell.js:1548 |
-| `phoneMoreRunCount` | frontend/js/phone-shell.js:1513 |
-| `phoneSheetDialogs` | frontend/js/phone-shell.js:1051 |
-| `refreshNotePage` | frontend/js/phone-shell.js:956 |
+| `floatPrimaryActions` | frontend/js/phone-shell.js:1685 |
+| `focusTabPage` | frontend/js/phone-shell.js:388 |
+| `initBottomTabBar` | frontend/js/phone-shell.js:693 |
+| `initHeaderHeightToken` | frontend/js/phone-shell.js:557 |
+| `initKeyboardInset` | frontend/js/phone-shell.js:1600 |
+| `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:592 |
+| `initOcrPhonePage` | frontend/js/phone-shell.js:1035 |
+| `initPhoneChatRow` | frontend/js/phone-shell.js:1190 |
+| `initPhoneHeaderMore` | frontend/js/phone-shell.js:737 |
+| `initPhoneStatus` | frontend/js/phone-shell.js:859 |
+| `initPrimaryFab` | frontend/js/phone-shell.js:1711 |
+| `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:893 |
+| `ocrPhonePage` | frontend/js/phone-shell.js:999 |
+| `openSheet` | frontend/js/phone-shell.js:1250 |
+| `phoneMoreDueCount` | frontend/js/phone-shell.js:1553 |
+| `phoneMoreRunCount` | frontend/js/phone-shell.js:1518 |
+| `phoneSheetDialogs` | frontend/js/phone-shell.js:1056 |
+| `refreshNotePage` | frontend/js/phone-shell.js:961 |
 | `releaseDetachedEmblems` | frontend/js/phone-shell.js:168 |
 | `releaseEmblem` | frontend/js/phone-shell.js:151 |
 | `renderBrandLogo` | frontend/js/phone-shell.js:218 |
 | `renderEmblem` | frontend/js/phone-shell.js:174 |
 | `renderEmblemWhenShown` | frontend/js/phone-shell.js:255 |
-| `sheetOverOpener` | frontend/js/phone-shell.js:1197 |
-| `sheetRow` | frontend/js/phone-shell.js:1443 |
+| `sheetOverOpener` | frontend/js/phone-shell.js:1202 |
+| `sheetRow` | frontend/js/phone-shell.js:1448 |
 | `syncEmblemBusy` | frontend/js/phone-shell.js:122 |
-| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1557 |
-| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1522 |
-| `tabFromTop` | frontend/js/phone-shell.js:484 |
-| `tabPageScroller` | frontend/js/phone-shell.js:399 |
+| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1562 |
+| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1527 |
+| `tabFromTop` | frontend/js/phone-shell.js:489 |
+| `tabPageScroller` | frontend/js/phone-shell.js:404 |
 | `watchEmblemVisibility` | frontend/js/phone-shell.js:16 |
-| `watchStatusBarIdle` | frontend/js/phone-shell.js:800 |
+| `watchStatusBarIdle` | frontend/js/phone-shell.js:805 |
 
 ### frontend/js/wiring.js (33)
 
@@ -2465,11 +2465,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `drawCharacterExtras` | frontend/js/avatars-draw-face.js:227 |
+| `drawCharacterExtras` | frontend/js/avatars-draw-face.js:230 |
 | `drawCharacterEyes` | frontend/js/avatars-draw-face.js:7 |
-| `drawCharacterHats` | frontend/js/avatars-draw-face.js:325 |
-| `drawCharacterMouth` | frontend/js/avatars-draw-face.js:152 |
-| `drawCharacterSpecs` | frontend/js/avatars-draw-face.js:269 |
+| `drawCharacterHats` | frontend/js/avatars-draw-face.js:328 |
+| `drawCharacterMouth` | frontend/js/avatars-draw-face.js:155 |
+| `drawCharacterSpecs` | frontend/js/avatars-draw-face.js:272 |
 
 ### frontend/js/avatars-draw-held.js (3)
 
@@ -3498,21 +3498,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggle` | frontend/js/desk-companion.js:228 |
 | `token` | frontend/js/desk-companion.js:45 |
 
-### frontend/js/desk-frames.js (12)
+### frontend/js/desk-frames.js (14)
 
 | Name | File:line |
 |---|---|
-| `deskFramesBake` | frontend/js/desk-frames.js:91 |
-| `deskFramesBuild` | frontend/js/desk-frames.js:114 |
-| `deskFramesEnd` | frontend/js/desk-frames.js:204 |
-| `deskFramesNext` | frontend/js/desk-frames.js:212 |
-| `deskFramesPose` | frontend/js/desk-frames.js:134 |
+| `deskFramesBake` | frontend/js/desk-frames.js:119 |
+| `deskFramesBare` | frontend/js/desk-frames.js:93 |
+| `deskFramesBuild` | frontend/js/desk-frames.js:147 |
+| `deskFramesDraw` | frontend/js/desk-frames.js:246 |
+| `deskFramesEnd` | frontend/js/desk-frames.js:237 |
+| `deskFramesNext` | frontend/js/desk-frames.js:272 |
+| `deskFramesPose` | frontend/js/desk-frames.js:167 |
 | `deskFramesPseudo` | frontend/js/desk-frames.js:77 |
 | `deskFramesSheet` | frontend/js/desk-frames.js:54 |
-| `deskFramesShot` | frontend/js/desk-frames.js:170 |
-| `deskFramesStart` | frontend/js/desk-frames.js:196 |
-| `deskFramesStop` | frontend/js/desk-frames.js:246 |
-| `fail` | frontend/js/desk-frames.js:228 |
+| `deskFramesShot` | frontend/js/desk-frames.js:203 |
+| `deskFramesStart` | frontend/js/desk-frames.js:229 |
+| `deskFramesStop` | frontend/js/desk-frames.js:288 |
+| `fail` | frontend/js/desk-frames.js:249 |
 | `walk` | frontend/js/desk-frames.js:57 |
 
 ### frontend/js/diag-report.js (11)
@@ -16709,7 +16711,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12930)
+## Backend modules (12931)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -30173,24 +30175,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `tail_bend` | src/tessellate/core/overlay/behaviour_flow.py:176 |
 | `tail_points` | src/tessellate/core/overlay/behaviour_flow.py:184 |
 
-### src/tessellate/core/overlay/capture.py (14)
+### src/tessellate/core/overlay/capture.py (15)
 
 | Name | File:line |
 |---|---|
 | `CaptureError` | src/tessellate/core/overlay/capture.py:77 |
-| `_frame_of` | src/tessellate/core/overlay/capture.py:81 |
-| `_started` | src/tessellate/core/overlay/capture.py:102 |
-| `cache_root` | src/tessellate/core/overlay/capture.py:149 |
-| `common_box` | src/tessellate/core/overlay/capture.py:201 |
-| `complete` | src/tessellate/core/overlay/capture.py:154 |
-| `decode` | src/tessellate/core/overlay/capture.py:186 |
-| `draw_card` | src/tessellate/core/overlay/capture.py:160 |
-| `fetch_frames` | src/tessellate/core/overlay/capture.py:114 |
-| `is_key` | src/tessellate/core/overlay/capture.py:145 |
-| `key_for` | src/tessellate/core/overlay/capture.py:136 |
-| `prune` | src/tessellate/core/overlay/capture.py:258 |
-| `touches_edge` | src/tessellate/core/overlay/capture.py:215 |
-| `write_set` | src/tessellate/core/overlay/capture.py:221 |
+| `_frame_of` | src/tessellate/core/overlay/capture.py:97 |
+| `_frames_of` | src/tessellate/core/overlay/capture.py:81 |
+| `_started` | src/tessellate/core/overlay/capture.py:114 |
+| `cache_root` | src/tessellate/core/overlay/capture.py:161 |
+| `common_box` | src/tessellate/core/overlay/capture.py:213 |
+| `complete` | src/tessellate/core/overlay/capture.py:166 |
+| `decode` | src/tessellate/core/overlay/capture.py:198 |
+| `draw_card` | src/tessellate/core/overlay/capture.py:172 |
+| `fetch_frames` | src/tessellate/core/overlay/capture.py:126 |
+| `is_key` | src/tessellate/core/overlay/capture.py:157 |
+| `key_for` | src/tessellate/core/overlay/capture.py:148 |
+| `prune` | src/tessellate/core/overlay/capture.py:270 |
+| `touches_edge` | src/tessellate/core/overlay/capture.py:227 |
+| `write_set` | src/tessellate/core/overlay/capture.py:233 |
 
 ### src/tessellate/core/overlay/catalogue.py (5)
 
@@ -33693,7 +33696,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26975)
+## Tests (26983)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34767,6 +34770,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_desk_fit_set_size_1107.py | 2 |
 | tests/test_desk_frames_hold_l_ui_151.py | 12 |
 | tests/test_desk_frames_pose_arrangement_l_ui_57.py | 6 |
+| tests/test_desk_frames_speed_1205.py | 3 |
 | tests/test_desk_handle_cursor_1107.py | 3 |
 | tests/test_desk_look_1107.py | 11 |
 | tests/test_desk_look_locked_1670.py | 5 |
@@ -35955,6 +35959,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_motion_resolved.py | 8 |
 | tests/test_motion_tokens.py | 15 |
 | tests/test_move_notes_tool.py | 7 |
+| tests/test_name_mark_one_brow_pair_1205.py | 2 |
 | tests/test_name_mood.py | 40 |
 | tests/test_name_use_20_turns_l241.py | 2 |
 | tests/test_namemark_follow_cost.py | 2 |
@@ -36059,6 +36064,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_notes_live_sync_l585.py | 5 |
 | tests/test_notes_menu_1518.py | 4 |
 | tests/test_notes_or_web_1696s.py | 11 |
+| tests/test_notes_press_sidebar_debt.py | 1 |
 | tests/test_notes_query_hint_ui16.py | 2 |
 | tests/test_notes_rail.py | 7 |
 | tests/test_notes_rail_resize.py | 4 |
@@ -36159,6 +36165,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_overlay_bob_1670.py | 3 |
 | tests/test_overlay_bounce_variety_l148.py | 3 |
 | tests/test_overlay_capture_pixels.py | 2 |
+| tests/test_overlay_caret_in_place_1205.py | 2 |
 | tests/test_overlay_catalogue_1108.py | 9 |
 | tests/test_overlay_clip_1699.py | 1 |
 | tests/test_overlay_come_1683.py | 5 |
@@ -38031,7 +38038,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:72 |
+| Plan session briefs | docs/roadmap/LEDGER.md:76 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38093,25 +38100,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:88 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:172 |
+| chat | docs/roadmap/LEDGER.md:92 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:176 |
 | documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:112 |
+| documents | docs/roadmap/LEDGER.md:116 |
 | general | docs/roadmap/LEDGER.md:42 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:76 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:184 |
+| graph | docs/roadmap/LEDGER.md:80 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:188 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:31 |
-| mindmap | docs/roadmap/LEDGER.md:124 |
+| mindmap | docs/roadmap/LEDGER.md:128 |
 | timeline | docs/roadmap/LEDGER.md:36 |
-| timeline | docs/roadmap/LEDGER.md:148 |
+| timeline | docs/roadmap/LEDGER.md:152 |
 | ui-modernisation | docs/roadmap/LEDGER.md:33 |
-| ui-modernisation | docs/roadmap/LEDGER.md:136 |
+| ui-modernisation | docs/roadmap/LEDGER.md:140 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:100 |
+| whiteboard | docs/roadmap/LEDGER.md:104 |
 | world-class | docs/roadmap/LEDGER.md:38 |
-| world-class | docs/roadmap/LEDGER.md:160 |
+| world-class | docs/roadmap/LEDGER.md:164 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

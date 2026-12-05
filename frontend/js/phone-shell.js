@@ -351,9 +351,14 @@ for (const button of document.querySelectorAll("#tab-bar button")) {
     //: **The tab you are on, pressed again, goes to the top of its page** (INBOX 1314): on a long list the bar is always under the thumb.
     const again = button.classList.contains("active") && matchMedia(PHONE_TABS).matches;
     //: A press on Notes paints first, then draws a list gone stale behind another tab (INBOX 1516: 650 ms at 4x).
-    if (button.dataset.tab === "notes" && ($("entry-list").dataset.stale || renderSidebar.owed)) {
+    if (button.dataset.tab === "notes" && ($("entry-list").dataset.stale || window.notesSidebarOwed)) {
       $("entry-list").dataset.stale = "";
-      afterFrames(renderEntries);
+      //: The debt is owed again at the draw: `renderEntries` draws the sidebar (its category rows
+      //: and fold carets) only for a stale list, and "" read as paid (owner 2026-12-05, no carets).
+      afterFrames(() => {
+        $("entry-list").dataset.stale = "1";
+        renderEntries();
+      });
     }
     switchTab(button.dataset.tab);
     if (again) tabPageScroller(button.dataset.tab)?.scrollTo({ top: 0, behavior: reducedMotionWanted() ? "auto" : "smooth" });

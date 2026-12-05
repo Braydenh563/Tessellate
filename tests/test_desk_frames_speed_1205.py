@@ -1,0 +1,99 @@
+"""Owner 2026-12-05: "drew 48 frames ... in 70.2 s" for the desktop companion's own frames.
+
+Two costs in `frontend/js/desk-frames.js`, measured in Chromium on a name-mark figure (59 elements, 54 frames):
+every computed value of every element was baked inline, 968 KB of markup a frame to serialise and parse back as an
+SVG picture (173 KB now, the frames pixel-identical, the whole draw 8.7 s to 4.5 s); and a frame was begun only by
+the poll after the last one was taken, so each frame cost the host two round trips or more of its `evaluate_js`
+(at 250 ms a round trip, see the CHANGELOG line). The functions run in node with stand-ins for the DOM.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+
+import pytest
+
+from tests._app_js import JS_DIR
+
+pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+
+
+def _fn(source: str, name: str) -> str:
+    match = re.search(rf"^(async )?function {name}\(.*?^\}}", source, re.S | re.M)
+    assert match, f"{name} is gone from desk-frames.js"
+    return match.group(0)
+
+
+def _node(script: str) -> dict:
+    return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+
+
+SOURCE = (JS_DIR / "desk-frames.js").read_text(encoding="utf-8")
+
+
+def test_the_page_draws_on_and_a_poll_takes_every_frame_ready() -> None:
+    """The page draws without waiting for a poll and a poll takes up to eight ready frames: 12 frames in 4 polls (a
+    wait, 8, 4, the done), where a frame begun only by a poll took two polls (a wait, then the frame)."""
+    draw = _fn(SOURCE, "deskFramesDraw") if "function deskFramesDraw(" in SOURCE else ""
+    script = (
+        "const DESK_FRAME_BOX = {width: 1, height: 1}; const DESK_FRAME_SCALE = 2; const deskFrames = {job: null};\n"
+        + re.search(r"^const DESK_FRAMES_PER_POLL = .*$", SOURCE, re.M).group(0) + "\n"
+        "function deskFramesPose() {} function deskFramesEnd(job) { job.done = true; }\n"
+        "let pending = []; function deskFramesShot() { return {then(ok) { pending.push(() => ok('png')); }}; }\n"
+        + draw + "\n" + _fn(SOURCE, "deskFramesNext") + "\n"
+        "deskFrames.job = {queue: Array.from({length: 12}, (_, i) => ({name: 'f' + i})), done: false, results: [], error: '', busy: false};\n"
+        "let polls = 0, frames = 0;\n"
+        "for (;;) {\n"
+        "  const answer = deskFramesNext(); polls += 1;\n"
+        "  while (pending.length) pending.shift()();  /* a host round trip outlasts the draws */\n"
+        "  if (answer === 'wait') continue;\n"
+        "  const data = JSON.parse(answer); if (data.done) break; frames += Array.isArray(data) ? data.length : 1;\n"
+        "}\n"
+        "process.stdout.write(JSON.stringify({polls, frames}));"
+    )
+    assert _node(script) == {"polls": 4, "frames": 12}  # measured before the fix: 25 polls
+
+
+def test_a_baked_copy_leaves_out_what_it_would_compute_anyway() -> None:
+    """A value is written only when it differs from the bare default or from the parent's; the root keeps all."""
+    script = (
+        "const deskFrames = {};\n"
+        "function el(name, values, kids = []) { return {nodeType: 1, namespaceURI: 'http://www.w3.org/2000/svg', localName: name,\n"
+        "  values, childNodes: kids, cloneNode() { const c = {written: {}, kids: [], style: {setProperty(k, v) { c.written[k] = v; }},\n"
+        "  removeAttribute() {}, appendChild(k) { c.kids.push(k); return k; }}; return c; }}; }\n"
+        "function getComputedStyle(e) { const v = e.values; return Object.assign(Object.keys(v), {getPropertyValue: (k) => v[k]}); }\n"
+        "function deskFramesBare() { return new Map([['fill', 'black'], ['opacity', '1'], ['box-sizing', 'content-box']]); }\n"
+        + _fn(SOURCE, "deskFramesBake") + "\n"
+        "const child = el('path', {fill: 'black', opacity: '0.5', 'box-sizing': 'content-box'});\n"
+        "const root = el('g', {fill: 'red', opacity: '1', 'box-sizing': 'content-box'}, [child]);\n"
+        "const out = deskFramesBake(root, false, null, {});\n"
+        "process.stdout.write(JSON.stringify({root: Object.keys(out.written).sort(), child: Object.keys(out.kids[0].written).sort()}));"
+    )
+    got = _node(script)
+    assert got["root"] == ["box-sizing", "fill", "opacity"]
+    # fill: the default, but the parent's is red, so it is written (it would inherit red); opacity: not the default
+    assert got["child"] == ["fill", "opacity"]
+
+
+def test_the_host_takes_a_list_of_frames_in_one_answer() -> None:
+    """`capture.fetch_frames` reads a poll's list: 48 frames in 6 answers of 8 and the done."""
+    from tessellate.core.overlay import capture
+    from tests.test_desk_own_companion_1684 import Clock, figure_png
+
+    names, polls = list(capture.CAPTURED), []
+
+    def page(script: str):
+        if script == capture.LOAD_SCRIPT:
+            return "ready"
+        if script == capture.START_SCRIPT:
+            return str(len(names))
+        polls.append(script)
+        batch, names[:8] = names[:8], []
+        return json.dumps([{"name": n, "png": figure_png(n)} for n in batch]) if batch else json.dumps({"done": True})
+
+    clock = Clock()
+    frames = capture.fetch_frames(page, sleep=clock.sleep, clock=clock)
+    assert len(frames) == 48 and len(polls) == 7
