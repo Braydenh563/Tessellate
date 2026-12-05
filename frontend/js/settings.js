@@ -1614,12 +1614,9 @@ function stopBgArt() {
   startBgArt.drawn = null;
 }
 
-// Which generative background to paint. Persisted like the other
-// appearance prefs (user asked for more variety of art).
+// Which generative background to paint, persisted like the other appearance prefs (more variety of art).
 const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift"];
-// One source of truth for the chosen style. This used to read a "bgArtStyle"
-// key that nothing writes any more (the picker saves "bg-style"), so the
-// builder always fell back to aurora no matter what was selected.
+// One source of truth for the chosen style: it once read a "bgArtStyle" key nothing writes (the picker saves "bg-style").
 function bgArtStyle() {
   const saved = appearancePref("bg-style");
   return BG_ART_STYLES.includes(saved) ? saved : "aurora";
@@ -1673,18 +1670,13 @@ function startBgArt() {
     return;
   }
   const bgStyle = bgArtStyle();
-  //: No p5: the art draws on its own canvas (bg-art.js), so it mounts at
-  //: once, including the one boot-time call to this function that used to
-  //: arrive before p5 had loaded and wait for it.
-  // Intensity drives how much is on screen, not just the CSS opacity.
+  //: No p5: the art draws on its own canvas (bg-art.js) and mounts at once. Intensity drives how much is on screen.
   const intensity = Number(appearancePref("bg-intensity")) || 90;
   const run = {
     style: bgStyle,
     dark: document.documentElement.dataset.mode === "dark",
-    // Whatever colour the app is wearing, accent picker or curated palette.
-    accent: currentAccentHex(),
-    // The intensity slider scales how much is actually on screen, so each
-    // style decides its own population from one number.
+    accent: currentAccentHex(), // whatever colour the app is wearing, accent picker or curated palette
+    // The intensity slider scales how much is on screen; each style decides its own population from one number.
     density: Math.max(0.25, intensity / 90),
     // The seeded styles (microbes, mycelium) grow their species from it.
     seedText: bgArtSeedText(),
@@ -1692,10 +1684,8 @@ function startBgArt() {
     requested: bgMotion === "moving",
     restart: () => { if (bgArtOn()) startBgArt(); },
   };
-  //: **A slider restyles; it never regenerates the picture** (the owner, 2026-12-01: every move of an Appearance slider
-  //: rebuilt the background, 11 rebuilds for an 11-step drag). Every appearance change re-applies the palette, which
-  //: asks for the art again; it is drawn anew only when what it is drawn from differs from what is on screen.
-  //: Density is left out of what counts: it follows the intensity slider, whose release rebuilds on purpose (settings-controls-appearance.js).
+  //: **A slider restyles; it never regenerates the picture** (the owner, 2026-12-01: an 11-step drag rebuilt it 11 times).
+  //: Drawn anew only when what it is drawn from changed; density is left out (the intensity slider's release rebuilds).
   const { restart, density, ...drawnFrom } = run;
   const key = JSON.stringify(drawnFrom);
   if (key === startBgArt.drawn && document.querySelector(".bg-art-canvas")) return;

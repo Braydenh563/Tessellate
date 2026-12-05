@@ -154,8 +154,7 @@ async function guideLand(link) {
   closeOverlaysForChord();
   if (link.section) await openSettingsModal(link.section, link.target || null);
   else await switchTab(link.tab);
-  //: "Start a link" on the Graph starts its link gesture, not the tab's top (hub, 2026-12-01):
-  //: the next note clicked is one end (`beginOrCompleteLink`), the one after it the other.
+  //: "Start a link" on the Graph starts its link gesture (hub, 2026-12-01): the next two notes clicked are its ends.
   if (link.start === "link") {
     linkSource = "pick";
     toast("Now click the first note, then the note to link it to (Esc cancels).");

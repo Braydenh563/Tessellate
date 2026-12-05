@@ -15,12 +15,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Confirm and prompt dialogs opened from a native dialog (the recovery key) now appear above it instead of beneath.
 - Chat composer: the attach-image button keeps the control corner radius at phone width (was a full pill beside the square attach-note button).
 - Closed three ui-modernisation rows already built (L422 settings find lands on the control, L424 chosen chat mode keeps its focus ring, L452 worded small buttons keep their own names) and guarded the last with a test.
+- Ask and Statistics charts write axis numbers with a thousands separator (1,500, not 1500).
+- The selected tab's icon draws filled on phone and narrow tab bars (Phosphor's fill weight, a 1.5 KB subset of seven icons).
+- UI modernisation: twelve items from the owner's 2026-10-10 list verified built and moved to HISTORY; the layer scale (13a decision 12) parked as a patch pending a token-budget call (L-ui-modernisation-26).
 - Density: panels pad 12px instead of 16 by 20, and the gutter around the floating sidebar and between panels is 8px instead of 16 at desktop widths (Phase 12 decision 1, the VS Code reference).
 - Spaces: New space and Edit space choose the icon from the one icon picker (all 1,530 Phosphor glyphs, searchable) instead of an 18-icon grid (VC9).
 - Owner bugs (ported from the sharp-hypatia PR 346): the lightbox picture button wears the copy glyph; glass opacity moves the solid palettes too; Appearance sliders only restyle (the art rebuilds 0 times in a drag, once on the intensity release); ripples read better (ring peak step 18 to 37 of 255 in light, 24 to 41 in dark).
 - Guide (owner report 2026-12-01): "How do I link two notes?" lists all seven ways, one line each, the asking tab's way first; on the Graph it leads with Link and Alt-drop, and its button, Start a link, starts the graph's link mode (the next two notes clicked).
 - Native dialogs (recovery key, delete space) are bottom sheets under 600px (L454); lane B overflow rows L446 to L449, L458 measured clean and closed.
 - Notes sub-tab panels fade in on a switch (opacity only, `--ui-base`); 33 ui-modernisation ledger rows closed with 390/1440 measurements, 8 stay with reasons.
+- Internal: L-world-class-904 and 894 closed (both built earlier, now with their tests named); 920 carries its measured state.
 - Internal: ledger rows L787, L-general-11, L-general-70 and L-general-78 closed after audit (already built or not applicable); L773 and others carry their measured reasons.
 - Graph: an arc opens no smaller than 0.5 zoom, so a large notebook's arc stays readable at 1024x768 and pans from its start (L770).
 - Empty lines a script draws (22 sites: dashboard, library, graph, whiteboard, quick access and others) now use the `.empty-line` recipe; a lint holds the rule (L765).

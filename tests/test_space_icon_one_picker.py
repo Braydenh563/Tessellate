@@ -3,11 +3,13 @@ one icon picker (`pickIconOrEmoji`, all the Phosphor glyphs), not from an
 eighteen-glyph grid of its own. The server still refuses anything that is not
 a `ph-` name (`_validate_icon`), so the wider choice opens no class injection.
 
-Reads source text because the picker wiring is static markup and script that
-no unit route renders."""
+Reads source text because: the picker opens on a press inside a dialog, and what
+must hold is that only one picker exists in the code (no second grid); the server
+side is asserted as behaviour.
+"""
 
-import re
 from pathlib import Path
+import re
 
 from tests._app_js import app_js_text
 
