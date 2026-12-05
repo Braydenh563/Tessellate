@@ -8622,3 +8622,17 @@ def test_a_row_added_or_removed_after_first_paint_fades_and_the_first_paint_neve
     timeline = (ROOT / "frontend" / "js" / "timeline.js").read_text(encoding="utf-8")
     assert "windowRows.keyed(true)" in timeline and "timelineWindow.rows.row(" in timeline, "the Timeline feed fades a new row in"
     assert "timelineWindow.rows.end(feed, [...visible], true)" in timeline, "a later page is marked seen, never new"
+
+
+def test_the_sidebar_is_a_hierarchy_of_two() -> None:
+    """L-ui-modernisation-296: the Notes sidebar drew Categories, Most used and
+    Saved searches all at 16px/600 ink, three rival titles. The title stays the
+    heading; the two groups under it are the eyebrow (12px/600 muted, measured
+    at 1440). The h2 markup stays, so the fold carets still find their heads."""
+    forms = (ROOT / "frontend/css/01-forms-settings.css").read_text(encoding="utf-8")
+    eyebrow = forms[forms.index(".card h3,\n.eyebrow,") :]
+    eyebrow = eyebrow[: eyebrow.index("}")]
+    assert "#sidebar :is(#most-used-box, #saved-finds-box) > h2 {" in eyebrow
+    folds = frontend_text("categories-panel.js")
+    assert 'head: () => document.querySelector("#most-used-box h2")' in folds
+    assert 'head: () => document.querySelector("#saved-finds-box h2")' in folds

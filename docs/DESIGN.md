@@ -1240,6 +1240,7 @@ section title was the same size as the subsections beneath it.
 | --- | --- | --- |
 | `.card h2` | `--text-body` | weight 600, tight tracking, **a heading: names a thing** (was 650, which a font with static weights, Segoe UI and most system faces, resolves to Bold 700: every card title drew a step heavier than designed) |
 | `.card h3`, `.eyebrow`, `.nav-group-label`, `.launch-label` | `--text-sm` | weight 600, muted, uppercase, 0.04em, **an eyebrow: labels a section of controls** |
+| `#sidebar` Most used, Saved searches heads | `--text-sm` | the eyebrow: the sidebar is a hierarchy of two, its title (Categories, 16px/600 ink) over its groups (12px/600 muted, measured at 1440; were three 16px titles, L-ui-modernisation-296); the rails (`.notes-rail-head`, `.graph-pane-head`) are one recipe, `h3.panel-head` |
 | `h4.setting-subhead` | `--text-md` | weight 600, sentence case, a subdivision inside an eyebrow's group |
 | `.dash-getting-started h2` | `--text-h3` | titles a whole panel, not a card |
 

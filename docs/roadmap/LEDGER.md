@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 9 | 2 | 2 | 3 | 11 |
+| ui-modernisation | 0 | 8 | 2 | 2 | 3 | 10 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 2 | 1 | 0 | 0 | 3 |
 | general | 0 | 3 | 1 | 0 | 4 | 4 |
-| all | 0 | 15 | 5 | 2 | 7 | 20 |
+| all | 0 | 14 | 5 | 2 | 7 | 19 |
 
 ## graph
 
@@ -72,7 +72,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-281** `ui-modernisation` open, S: Capture a thought: caret reported 3 lines tall on an empty body. From owner bug, hub 2026-12-05. Evidence: Not reproduced at head: caret in the empty #entry-content measured 20px tall (line-height 23.2px) at 1440, 800 and 390, on first focus, refocus, programmatic clear and Esc. Needs the owner's browser and build.
 - [ ] **L-chat-280** `chat` partly, M: Choose the model by task complexity, not only by caller. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: routing is by caller. Verify in code first.
 - [ ] **L-timeline-15** `timeline` open, M: Timeline: open goals' target days placed as a goal row (feed kind, calendar glyph, detail, filter). From L-chat-281 (owner 2026-12-05 goals integration). Evidence: Chat agenda and the Dashboard due count read goal target days (ai/goal_agenda.py); the Timeline feed has no goal kind yet (routes_timeline._place_reminders, the frontend kind sites in timeline-*.js)
-- [ ] **L-ui-modernisation-296** `ui-modernisation` open, M: 13c sidebar hierarchy of two (spaces over categories) and one rail recipe. From docs/roadmap/UI_MODERNISATION_PLAN.md:1081. Evidence: 13.2 Sidebar row; the rail duplicates the sidebar on the phone (phone-shell.js, 41 functions). Needs hierarchy.js numbers first.
 - [ ] **L-ui-modernisation-299** `ui-modernisation` open, M: 13c chat bubble recipe with one meta line and one explanation line per mode. From docs/roadmap/UI_MODERNISATION_PLAN.md:1081. Evidence: 13.2 Chat row; sendChatMessage and the Ask/Chat/Agent segment explain nothing at rest; CHAT_PLAN owns the bubbles.
 - [ ] **L-ui-modernisation-300** `ui-modernisation` open, M: 13c three notification channels (decision 21): toast, undo bar, panel. From docs/roadmap/UI_MODERNISATION_PLAN.md:1081. Evidence: toast status.js:1181, undo bar renderUndoBar status.js:1752 and #notif-panel exist; server-down banner is a toast class (status.js:1398); the AI-offline notice as a toast with Keep and the six-second life are unverified.
 - [ ] **L-ui-modernisation-301** `ui-modernisation` open, M: 13c eight dialogs become bottom sheets at 390. From docs/roadmap/UI_MODERNISATION_PLAN.md:1081. Evidence: 13.2 Dialogs row: extract 218 px, history 97, connections 126, binned 196, run a skill 155, board keys 168, meeting 294, features 157; openSheet() phone-shell.js:1217 is the recipe; none converted (scout 2026-12-05).
