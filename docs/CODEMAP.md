@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9375, frontend ids 2907, CSS sections 538, backend routes 786, backend modules 12837, test files 3518, tests 26205, plan headings 694, app scripts 41, boot scripts 57, script files 591.
+Counts: frontend functions 9375, frontend ids 2907, CSS sections 538, backend routes 786, backend modules 12837, test files 3519, tests 26206, plan headings 694, app scripts 41, boot scripts 57, script files 591.
 
 ## Frontend functions (9375)
 
@@ -763,10 +763,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `boardEmbedMarkdown` | frontend/js/markdown.js:789 |
 | `columnAlign` | frontend/js/markdown.js:63 |
 | `isTableSeparator` | frontend/js/markdown.js:15 |
-| `linkAtEvent` | frontend/js/markdown.js:1017 |
+| `linkAtEvent` | frontend/js/markdown.js:1029 |
 | `linkCard` | frontend/js/markdown.js:885 |
 | `linkCardPath` | frontend/js/markdown.js:853 |
-| `linkMenuItems` | frontend/js/markdown.js:974 |
+| `linkMenuItems` | frontend/js/markdown.js:986 |
 | `mdBlockEnd` | frontend/js/markdown.js:50 |
 | `mdCalloutElement` | frontend/js/markdown.js:227 |
 | `mdCalloutHead` | frontend/js/markdown.js:208 |
@@ -33444,7 +33444,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26205)
+## Tests (26206)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35963,6 +35963,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_plan_hygiene.py | 8 |
 | tests/test_plans_at_5000.py | 1 |
 | tests/test_plural_helper.py | 3 |
+| tests/test_pointer_menu_press.py | 1 |
 | tests/test_poke_line_g8_l252.py | 2 |
 | tests/test_polish5_1031.py | 5 |
 | tests/test_polish_1028b.py | 4 |
