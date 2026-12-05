@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 64 | 4 | 0 | 17 | 164 |
+| ui-modernisation | 96 | 64 | 3 | 0 | 17 | 163 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 6 | 0 | 0 | 0 | 6 |
 | general | 0 | 4 | 3 | 0 | 8 | 7 |
-| all | 96 | 74 | 7 | 0 | 25 | 177 |
+| all | 96 | 74 | 6 | 0 | 25 | 176 |
 
 ## graph
 
@@ -71,7 +71,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L462** `ui-modernisation` open, L: Fade rows added or removed after first render (needs keyed rendering). From OPEN.md:1941; OPEN.md:3467. Evidence: Needs keyed rendering first; lists redraw whole Stays (lane A, 2026-12-05): needs keyed rendering first (L size); not started.
 - [ ] **L463** `ui-modernisation` open, L: Dissolve 08-consistency.css and 10-responsive.css (Brief 58). From SESSION_BRIEFS.md:194. Evidence: frontend/css/08-consistency.css still exists (header 'one recipe per repeated shape') Stays (lane A, 2026-12-05): L size: dissolving two CSS files is a multi-session move; not started.
 - [ ] **L464** `ui-modernisation` partly, M: uipolish leftovers: rows-view 28px meta button, tool-confirm pair, lower BOOT_CSS_CAP. From OPEN.md:1806; OPEN.md:2609. Evidence: BOOT_CSS_CAP lowered 2026-10-11 (test_boot_budget.py:68-79); tool-confirm (02-chat-graph.css:601) and meta button remain Stays (lane A, 2026-12-05): remaining: rows-view 28px meta button and tool-confirm pair (02-chat-graph.css:601); not started.
-- [ ] **L465** `ui-modernisation` partly, M: Add a lint measuring every rail and top-bar control has a data-help-for popover and palette row. From OPEN.md:1813. Evidence: app-features.js:563-567 added top-bar palette rows (ledger 1410); the 0-missing coverage lint/measure not found Stays (lane A, 2026-12-05): measured 27 of 28 top-bar controls carry a title or aria-label (ai-status is the exception); the per-control palette mapping and its lint are not written.
 - [ ] **L466** `ui-modernisation` partly, M: C4 Connect words on sideways phone (no 480 step) and door dialog repeat (design); Versions 'Named only' filter. From ledger-1112 O19. Stays (lane A, 2026-12-05): design items (Connect words at sideways phone, Versions Named only filter) not started.
 - [ ] **L469** `ui-modernisation` partly, L: Finish the uipolish-0924 surface-by-surface pass (item D). From OPEN.md:1914; OPEN.md:2314. Evidence: Icon-only floor done (iconfloor.js); the per-surface pass not recorded done
 - [ ] **L-ui-modernisation-1** `ui-modernisation` open, M: Adopt CSS cascade layers (@layer tokens, base, components, surfaces, overrides) so 08-consistency.css stops winning by specificity. From ANALYSIS.md:3680. Evidence: grep @layer frontend/css returns 0; UI_MODERNISATION_PLAN item 18 dissolves 08 into components but never names layers or the 'only shrinks' lint

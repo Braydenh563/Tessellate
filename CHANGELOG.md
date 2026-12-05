@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Every top-bar control has a title and a palette row (lint `test_topbar_palette_map.py`); the AI status dot gained its title, and Privacy record and What Atlas is doing got rows (L465).
 - Native dialogs (recovery key, delete space) are bottom sheets under 600px (L454); lane B overflow rows L446 to L449, L458 measured clean and closed.
 - Notes sub-tab panels fade in on a switch (opacity only, `--ui-base`); 33 ui-modernisation ledger rows closed with 390/1440 measurements, 8 stay with reasons.
 - Faster: the first board after an update opens in about 0.5 s instead of 1.4 s here; the server strips and compresses every script and stylesheet at start, behind the lock screen, instead of on the first fetch of each of the board code's 186 files (PR 333).
