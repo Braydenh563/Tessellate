@@ -629,6 +629,7 @@
         char.animate(e.frames, { duration: e.ms, easing: NMB_CURVE.out });
       }
       companionThrowFlat(buddy, char, s);
+      if (nmb.coversCool?.()) nmb.warmCovers();
       if (s.bonk && !flight.bonked) nmb.throwBonk(buddy, char, flight);
       //: Coming down and not on anything: the lower body streams up (`lower.fall`, atlas-motion.js reads the class).
       const falling = !s.rest && !s.splat && s.vy > 0.3;
@@ -735,9 +736,11 @@ function companionThrowTipOver(buddy) {
   //: started.
   function companionThrowSettleSoon(buddy, s, spot, rand) {
     const act = companionThrowSettle(s.fate?.arrive === "tumble" ? "tumble" : s.fate?.kind || "", spot.pose, rand());
-    if (!NAME_MARK_BUDDY_ACTS[act] || nameMarkBuddyActOff(act) || (act === "lie" && !nameMarkBuddyLieRoom())) return;
+    if (!NAME_MARK_BUDDY_ACTS[act] || nameMarkBuddyActOff(act)) return;
+    //: Room to lie is asked in the timer, not the landing frame (wc-lane-cp: its obstacle sweep read the floaters' 33
+    //: boxes there, a 36-read landing frame at 141ms at 4x); 900ms on, it is also the room as it is then.
     setTimeout(() => {
-      if (nmb.spot === spot && !nmb.act && !nmb.flight && !nameMarkBuddyStill() && buddy.isConnected) nameMarkBuddyAct(act);
+      if (nmb.spot === spot && !nmb.act && !nmb.flight && !nameMarkBuddyStill() && buddy.isConnected && (act !== "lie" || nameMarkBuddyLieRoom())) nameMarkBuddyAct(act);
     }, 900);
   }
 

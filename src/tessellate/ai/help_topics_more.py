@@ -961,8 +961,8 @@ MORE_TOPICS: list[dict] = [
             "when you are away, can be picked up and thrown (it tumbles and lands; a hard throw up catches the top, a harder one flies off), "
             "hangs from the top and peeks up from behind the taskbar, a screen edge or a smaller window. It keeps to a home spot by an "
             "edge for minutes, alive in place, and makes a few trips an hour: walking, running, "
-            "out at one edge and in at the other, or through a portal. Let go gently near a title bar and it hangs, "
-            "then pulls itself up, swings down or lets go with a start (one hand, on a long hang). Sometimes it climbs onto the top of a window, "
+            "out at one edge and in at the other, or through a portal. Left alone, it goes out a while. Let go gently near a title bar and it hangs, "
+            "then pulls itself up, swings down or lets go with a start. Sometimes it climbs onto the top of a window, "
             "dangles its legs, rides it when you move it and hops off "
             "if you close it (Roam over windows turns that off), and"
             " when a reminder falls due it brings you a card to click. It steps aside for full screen and follows Companion movement "
@@ -970,7 +970,7 @@ MORE_TOPICS: list[dict] = [
             " Tessellate runs on: Settings, Appearance, Show the companion on the desktop, or the tray icon's menu. It works while the desktop app runs. Click it for Quick note (pictures and files wait as removable chips until Save), "
             "Quick search, New reminder, Open today, Open Tessellate, Come here, Take a nap, Sit on a window (greyed with no window)"
             " or Hide for 10 minutes. Right-click it for Companion (Atlas masculine or feminine, your own or a saved one, summoned once),"
-            " Stay here or Roam, Activity (Calm, Usual or Lively; calm takes fewer trips), Settings or Turn off; settings keep it open. Drag it. Menu: Small, Medium, Large; or pull its corner handle (bottom right while it hangs), double-click to reset. Locked, it "
+            " Stay here or Roam, Activity (Calm, Usual or Lively; calm takes fewer trips), Settings or Turn off; settings keep it open. Menu: Small, Medium, Large; or pull its corner handle (bottom right while it hangs), double-click to reset. Locked, it "
             "shows only Open Tessellate. On Wayland it stays in the app."
         ),
         "badge": {"label": "Desktop companion", "section": "appearance", "target": "desktop-companion-row"},

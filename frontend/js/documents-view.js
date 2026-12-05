@@ -336,8 +336,8 @@ function docIdeCall(name, ...args) {
   return lazyScript("/js/documents-ide.js").then((ok) => ok && window[name](...args));
 }
 
-//: Fetched once the whole library bundle has run, not documents.js alone (it called `setDocView` from documents-surface.js, which had not landed: "setDocView is not defined") and not as this file runs: the idle warm-up puts the bundle on the page one file at a time, so a fetch started here ran documents-ide.js before documents.js had defined `docToolPref` and `docCmView` (two ReferenceErrors, and the IDE's setup stopped at its first line). `typeof` because the bundle may have failed to load.
-ensureModule("library").then(() => lazyScript("/js/documents-ide.js")).then(() => {
+//: Fetched once the whole library bundle has run (`ensureModule.when`: run by a visit, never started here, L-general-109), not documents.js alone (it called `setDocView` from documents-surface.js, which had not landed: "setDocView is not defined") and not as this file runs: the idle warm-up puts the bundle on the page one file at a time, so a fetch started here ran documents-ide.js before documents.js had defined `docToolPref` and `docCmView` (two ReferenceErrors, and the IDE's setup stopped at its first line). `typeof` because the bundle may have failed to load.
+ensureModule.when("library").then(() => lazyScript("/js/documents-ide.js")).then(() => {
   const CM = window.CM6;
   //: Here, not at the IDE script's top level: that script can run before documents.js has declared `docToolPref` (page error "docToolPref is not defined").
   if (typeof docToolPref === "function") {
