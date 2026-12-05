@@ -25,4 +25,5 @@ def test_the_view_menus_columns_are_presentational() -> None:
     js = frontend_text("whiteboard.js")
     start = js.index("function wbStampMenuRoles")
     body = js[start : start + 1400]
-    assert '".wb-menu-col"' in body and '"none"' in body.split('".wb-menu-col"')[1][:200]
+    # the selector reads `:scope > .wb-menu-col` since the clipboard split; the column still gets `none`
+    assert '.wb-menu-col")' in body and '"none"' in body.split('.wb-menu-col")')[1][:200]
