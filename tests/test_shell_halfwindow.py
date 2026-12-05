@@ -7,6 +7,7 @@ text because the suite cannot see a layout; the sweep is the measurement.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from tests._css_paths import FORMER_10, sheets
@@ -43,7 +44,8 @@ def test_note_row_end_cluster_is_in_the_flow_under_600():
 def test_answer_folds_are_flat_not_boxed_buttons():
     """Sources, Grounded in and Why this answer sit in a framed card: no resting box."""
     text = _css("07-whiteboard-misc.css")
-    assert ":not(.fold-summary, .chat-sources-summary) {" in text
+    # The other branch adds `.story-mode-btn` to the same list.
+    assert re.search(r":not\(\.fold-summary, \.chat-sources-summary[^)]*\) \{", text)
 
 
 def test_chat_suggestions_wrap_under_600_instead_of_fading():
@@ -66,7 +68,7 @@ def test_documents_dock_closes_up_so_the_more_menu_stays_on_the_row():
 
 
 def test_companion_blocks_browser_touch_scroll_so_a_drag_is_not_cancelled():
-    text = "\n".join(_css(n) for n in ("02-chat-graph.css", "03-dashboard-widgets.css", "07-whiteboard-misc.css"))
+    text = _css("characters-lazy.css")  # the companion rules moved there (L-world-class-350)
     assert "#nm-buddy { transition: opacity var(--motion-base) var(--ease-out); touch-action: none; }" in text
 
 

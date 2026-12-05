@@ -99,6 +99,19 @@
 @property --atl-sy { syntax: "<number>"; inherits: false; initial-value: 1; }
 
 @property --atl-tail { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@media all {
+  /* One-off plays: a poke, a nod, a hop, a spin, a wave, and a full-size
+     Atlas says hello with a wave when it appears. Off and Reduce motion
+     keep it still. */
+  :root:not([data-avatar-motion="off"]):not([data-motion="reduced"]) {
+    & .nm-atlas.nm-react .atl-mood,
+    & .atl-face.nm-react .atl-sway { animation: atl-boing 0.7s var(--ease-spring); }
+    & .nm-atlas.atl-play-nod .atl-head { animation: atl-nod 0.9s ease-in-out; }
+    & .nm-atlas.atl-play-hop .atl-mood { animation: atl-hop-once 0.8s ease-out; }
+    & .nm-atlas.atl-play-spin .atl-mood { animation: atl-spin 0.9s ease-in-out; }
+    & .nm-atlas:is(.atl-play-wave, .atl-full) .nmb-arm-r { animation: atl-wave 1.6s ease-in-out 0.4s; }
+  }
+}
 
 /* The mark wears Atlas's own face once atlas.js has drawn it (the host
    carries `data-atlas-avatar`): the disc's tint goes, the drawing fills it.
@@ -175,6 +188,11 @@
   box-shadow: var(--shadow-md);
 }
 
+/* Over a popup (avatars.js, `nameMarkBuddyDodge`): faded out at once and
+   kept from the pointer, so the popup is readable and usable that frame;
+   it steps aside and fades back. Opacity only: the compositor's. A touch
+   drag is the companion's, never the browser's scroll. */
+#nm-buddy { transition: opacity var(--motion-base) var(--ease-out); touch-action: none; }
 #nm-buddy.nmb-dodge { opacity: 0.12; }
 
 :where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy.nmb-act-sway .atl-figure-box { animation: none; }
@@ -4132,17 +4150,6 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
     & .atl-figure .nm-buddy-head { animation: nmb-groove 0.5s ease-in-out infinite alternate; }
     & .atl-figure .atl-ring-glint { animation: atl-beat 0.5s ease-in-out infinite alternate; }
     & .atl-figure .atl-prop-note { animation: atl-rise 1.8s ease-out infinite; }
-  }
-  /* One-off plays: a poke, a nod, a hop, a spin, a wave, and a full-size
-     Atlas says hello with a wave when it appears. Off and Reduce motion
-     keep it still. */
-  :root:not([data-avatar-motion="off"]):not([data-motion="reduced"]) {
-    & .nm-atlas.nm-react .atl-mood,
-    & .atl-face.nm-react .atl-sway { animation: atl-boing 0.7s var(--ease-spring); }
-    & .nm-atlas.atl-play-nod .atl-head { animation: atl-nod 0.9s ease-in-out; }
-    & .nm-atlas.atl-play-hop .atl-mood { animation: atl-hop-once 0.8s ease-out; }
-    & .nm-atlas.atl-play-spin .atl-mood { animation: atl-spin 0.9s ease-in-out; }
-    & .nm-atlas:is(.atl-play-wave, .atl-full) .nmb-arm-r { animation: atl-wave 1.6s ease-in-out 0.4s; }
   }
 }
 
