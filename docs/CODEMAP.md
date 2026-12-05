@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9290, frontend ids 2884, CSS sections 549, backend routes 743, backend modules 11790, test files 3347, tests 25101, plan headings 699, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9290, frontend ids 2884, CSS sections 549, backend routes 743, backend modules 11790, test files 3348, tests 25103, plan headings 699, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9290)
 
@@ -30813,7 +30813,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25101)
+## Tests (25103)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -33030,6 +33030,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_overlay_bob_1670.py | 3 |
 | tests/test_overlay_bounce_variety_l148.py | 3 |
 | tests/test_overlay_capture_pixels.py | 2 |
+| tests/test_overlay_caret_in_place_1205.py | 2 |
 | tests/test_overlay_catalogue_1108.py | 9 |
 | tests/test_overlay_clip_1699.py | 1 |
 | tests/test_overlay_come_1683.py | 5 |
