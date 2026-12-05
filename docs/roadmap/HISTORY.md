@@ -59734,3 +59734,13 @@ new plan; the first-run queue (Brief 37) and the Guide's topics carry it.
 | Icon-only controls with no tooltip, description or `data-help-for` | 0 on each of the seven tabs (43 to 62 visible controls each) | 0 |
 | Guide first-time right on twenty first-week tasks | 12 of 20 before, 20 of 20 after four keywords (`capture` "first note", `import-apps` "from another app", `attachments` "picture to a note", `security` "note private"); `tests/test_learnability_12z.py` | 20 of 20 |
 | Shortcuts on the ? sheet | 32 of 32 registry entries | all |
+
+### Statistics rows 3, 4 and 6 (Brief 72b)
+
+| 3 | redesign | Its charts from the Ask chart recipe on D3 scales (VC3 above) | no tick label overlap at 390; one chart recipe in DESIGN.md | 11, 7 |
+| 4 | fix | The usage list's 82 unused features feed the weekly offer (12z, rule 6) | the dashboard offers one a week | 6 |
+| 6 | expansion | Statistics inside a window or topic ("notes about the harbor this month"; CHAT_PLAN catalogue A18) | the A18 rows at 1.0 | 12 |
+
+- **Row 3, built:** the Statistics page's charts were already the Ask chart recipe (`statsChart` calls `drawAskChart`; DESIGN.md "A chart answering a question" is the one recipe). Measured on the Statistics page at 320, 390, 820 and 1440 in both themes: two label overlaps at 320 and 390, each the y axis's "0" against the first month or feature name, whose baselines were 12 units apart under a 14.4 line box. The names now sit 20 below the plot's floor: 0 overlaps, 0 labels past the chart's sides or bottom at all four widths. Test: `tests/test_stats_chart_corner.py`. The D3 half is VC3's call (above).
+- **Row 4, verified built:** `offerUnused` (dash-day.js) shows one feature not used in 90 days under the day's lines, from `/usage/offer` (`core/usage.py` `weekly_offer`: once a week, every unused feature before one repeats). Tests: `tests/test_usage_offer_l226.py` (5 pass). A data dir whose ledger is younger than the 90-day window offers nothing, by design.
+- **Row 6, verified built:** L-chat-95 (64c26b850), `test_a18_a_topic_count_inside_a_window_counts_the_window`.
