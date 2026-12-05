@@ -27,6 +27,9 @@ import logging
 import math
 import re
 
+from tessellate.ai.currency_rates import (  # noqa: F401 (re-exported; decision 43: a dated table, never fetched)
+    RATES, RATES_DATE, RATES_PREFERENCE, configure_rates, current_rates, saved_rates,
+)
 from tessellate.core import clock
 from tessellate.core.lazyre import lazy_compile
 import sys
@@ -59,9 +62,6 @@ def _compile_convert() -> tuple:
 
 # --- currency (decision 43: a dated table, never fetched) ----------------------------
 
-from tessellate.ai.currency_rates import (  # noqa: F401 (re-exported)
-    RATES, RATES_DATE, RATES_PREFERENCE, configure_rates, current_rates, saved_rates,
-)
 _CURRENCY_NAMES = recognise_units.CURRENCY_NAMES
 _MONEY_NAMES = "|".join(sorted((re.escape(n) for n in _CURRENCY_NAMES), key=len, reverse=True))
 def _compile_money() -> tuple:
