@@ -119,7 +119,6 @@ class TemplateItem(BaseModel):
 # `_validated_templates` used to refuse these names outright, which is what
 # made the built-ins uneditable; now the only collision it refuses is two
 # items with one name.
-BUILTIN_TEMPLATE_NAMES = {"Journal", "Recipe", "Contact", "Meeting"}
 
 
 #: The em dash, kept as a lookup rather than written literally so this file
@@ -1588,7 +1587,7 @@ def _validated_templates(raw: list[dict]) -> list[dict]:
     name was reused would be a surprise deletion of someone's own text,
     which a skill's shorter prompt doesn't risk in the same way. A name that
     is a built-in's is not a collision: it is how a built-in is edited
-    (`BUILTIN_TEMPLATE_NAMES` above), and there can be one such edit per
+    (`template_acts.BUILTIN_TEMPLATE_NAMES`), and there can be one such edit per
     built-in for the same reason there can be one template per name.
     """
     seen: set[str] = set()

@@ -339,7 +339,11 @@ onSurface("library", () => $("library-grid").addEventListener("focusin", (event)
 // Each kind opens where it is actually worked on. The Library finds things; it
 // is not a fifth editor.
 function openLibraryItem(item) {
-  if (item.kind === "document" || item.kind === "diagram") {
+  if (item.kind === "quiz" || item.kind === "deck") {
+    //: A quiz or deck opens in Chat, taken again from its notes (decision 82).
+    switchTab("chat");
+    sendChatMessage(item.retake || `Quiz me on ${item.title}`);
+  } else if (libraryIsDoc(item.kind)) {
     openDocumentFromNote(item.id); // the Documents page, on this document
   } else if (item.kind === "chat") {
     switchTab("chat");
