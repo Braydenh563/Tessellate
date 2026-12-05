@@ -4,7 +4,8 @@ from pathlib import Path
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 FEATURES = (JS / "app-features.js").read_text(encoding="utf-8")
-PALETTE = (JS / "app-palette.js").read_text(encoding="utf-8")
+# The note-in-hand rows moved to palette-notes.js (a piece of the palette window); read both.
+PALETTE = (JS / "app-palette.js").read_text(encoding="utf-8") + (JS / "palette-notes.js").read_text(encoding="utf-8")
 REVEAL = (JS / "reveal-targets.js").read_text(encoding="utf-8")
 
 
