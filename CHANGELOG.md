@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Changed: custom properties 408 to 407 (L-ui-modernisation-266): `--scroll-edge` holds the whole scroll-edge shadow in light, dark and prefers-dark, so `--shadow-scroll-edge` is gone; computed box-shadow on `header#top-bar` and `.dock` unchanged in both themes (TOKEN_BUDGET 407).
 - Fixed: dash-art.js, status-bar.js and status.js are back under their file size caps (L624): the still sky's canvas moves to dash-art-still.js (lazy, ahead of dash-art.js), the offline-model and server-down banners to status-banners.js; answer-kit's foot row to answer-foot.js and two atlas mask groups out of atlasBuildDefs (function size seeds); no behaviour change.
 - Fixed: Atlas's mood change at wake is written in slices of about 150 elements a frame apart (owner 2026-12-05, 100 to 157 ms traced): at 4x CPU the one restyle of the figure's 25 layers was a 50 to 77 ms task in 6 of 6 runs, now none over 50 ms in 8 of 8
 - Fixed: no name mark hair style draws an edge below y 17.5 between x 16 and 48 (owner 2026-12-05, three pairs of brows): crop, sweep, curtains, messy, wavy, long, waves, bob, locs, undercut, mohawk and fringe were 18.1 to 21.8, now at most 17.7 (shadow 2 lower, 2.7 to 17.8 px clear of the brows at 256 px); the test reads every style in the table; the venv recipe in WORKING.md gains Pillow
