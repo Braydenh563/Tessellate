@@ -15723,7 +15723,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/10-responsive.css | 3196 |
 | frontend/css/agent-runs-lazy.css | 223 |
 | frontend/css/answer-foot-lazy.css | 223 |
-| frontend/css/appearance-panel-lazy.css | 343 |
+| frontend/css/appearance-panel-lazy.css | 346 |
 | frontend/css/appearance-panel-own-lazy.css | 86 |
 | frontend/css/ask-compose-lazy.css | 387 |
 | frontend/css/atlas-lazy.css | 1468 |

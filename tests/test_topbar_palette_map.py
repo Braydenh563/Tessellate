@@ -4,6 +4,9 @@ Measured 2026-12-05: 27 of 28 top-bar and status-bar doorways carried a title
 or aria-label (`#ai-status` did not), and the per-control palette mapping was
 not written. This holds both: each control in `CONTROLS` is named by the
 palette row that does the same thing, and the page's own controls carry a name.
+
+Reads source text because the palette rows and the top-bar markup are wired in browser
+script that no unit route renders.
 """
 
 from __future__ import annotations
