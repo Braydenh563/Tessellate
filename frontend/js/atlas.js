@@ -1221,8 +1221,14 @@ function setAtlasMood(mood, forMs = 0, { quiet = false, easeMs = 0, backEaseMs =
       slices[slices.length - 1].push(svg);
       weight += size;
     }
+    //: **Every box takes the mood in the first slice** (L-general-112: a delighted to laughing swap snapped the large
+    //: view's figure 10.7px, a confused to sad one 7.2px). A box's mood writes with its first layer's, and the
+    //: corner companion's layers come first in the document, so the viewer's box landed in a later slice, a frame
+    //: after the hand-over (`nameMarkBuddyBlend`) had read it: it saw no change, eased nothing, and the cut loop's
+    //: pose went in one frame. The box's mood only moves its own loop and its orbits' opacity, so it costs no restyle.
     const run = (at) => {
       if (at && seq !== setAtlasMood.seq) return;
+      if (!at) for (const box of boxes) if (box.dataset.atlasMood !== next) box.dataset.atlasMood = next;
       for (const svg of slices[at]) one(svg);
       if (at + 1 < slices.length) afterFrames(() => run(at + 1), 1);
       else if (easeMs) {

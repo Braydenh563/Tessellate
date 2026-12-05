@@ -38,7 +38,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## world-class
 
 ## general
-- [ ] **L-general-112** `general` open, S: Mood change while a looping mood animation is mid-cycle snaps Atlas up to 10px (large view). From wc-lane-r atlas669-clicks acts-float-m, 2026-12-05. Evidence: scratchpad/ui-sweeps/atlas669-clicks.js CASES=acts-float-m, quiet machine (load 2): 109 steps over, all positions: 10.67px at 47914 (mood delighted to laughing: atl-hop replaced by atl-giggle on .atl-mood, characters-lazy.css:4142 and 4268) and 7.18px at 59913 (confused to sad: atl-ponder replaced by atl-float); the loop's transform is cut mid-cycle and the next one starts at its own 0. Arms 3.9deg a frame at most.
 
 ## Owner calls
 
