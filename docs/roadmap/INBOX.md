@@ -35,6 +35,8 @@ with its owner named in the entry.
 
 ## Open items
 
+- 2026-12-05 (wc-lane-f, L-ui-modernisation-40): a `--control-h-hit: 1.5rem` token would take the count to 418 against the budget of 417 (tests/test_style_scale.py), and no token is retirable: the only single-read CSS-only tokens are `--motion-exit`/`--motion-step` (test_motion_tokens pins the `--ui-*` pairing), `--glide-w`/`--glide-h` (written by the glide script) and `--wb-map-lift` (a drop shadow must be an elevation token). Recommendation: raise the budget by one to 418 for `--control-h-hit` (three rules read it, so it passes the "used twice" bar; eight literals go: notif read toggle and dismiss, link-connection menu button twice, map edge plus, lock mark) and lower it again when a single-use token goes. 36px (`.wb-tool-group button`) is done on the existing `--control-h-body`; the rest stays in L-ui-modernisation-40.
+
 ## Placed (last 20, newest first)
 - 2026-11-05: 1685 (the shape bar, Filled keeps its colour, the app's own colour popover with hex and opacity) to WHITEBOARD_PLAN "Placed from INBOX, 2026-11-04"; 1686 (Atlas perches on every mind map node) to MINDMAP_PLAN "Placed from INBOX, 2026-11-04".
 

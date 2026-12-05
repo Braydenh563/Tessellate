@@ -835,7 +835,7 @@ def test_the_nested_surfaces_are_concentric():
 #: The total did not move; rules holding a literal height in 00 or 05 (which this ratchet does not count) stayed where they were.
 LITERAL_HEIGHTS = {
     "01-forms-settings.css": 19, "02-chat-graph.css": 30, "03-dashboard-widgets.css": 17,
-    "04-chat-dock-appearance.css": 23, "05-sidebars-themes.css": 31, "06-timeline-dialogs.css": 22,
+    "04-chat-dock-appearance.css": 23, "05-sidebars-themes.css": 31, "06-timeline-dialogs.css": 21,
     "07-whiteboard-misc.css": 28, "08-consistency.css": 20, "09-editor.css": 5, "10-responsive.css": 6,
     "library-lazy.css": 28, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
     "inbox-lazy.css": 1, "chord-guide-lazy.css": 3, "characters-lazy.css": 20,
