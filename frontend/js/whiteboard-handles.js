@@ -317,7 +317,7 @@
   // fill set, since that's the area a bucket click reads as "inside" of;
   // anything else (line/arrow/pen stroke) has no interior, so its stroke is
   // recoloured instead, the same colour the rail's ink swatch shows.
-  async function wbBucketFillSketch(sketch) {
+  const wbBucketFillSketch = wbRecorded("wbBucketFillSketch", async function wbBucketFillSketch(sketch) {
     const color = document.getElementById("wb-rail-ink")?.value || "#3355ff";
     let parsed;
     try {
@@ -331,7 +331,7 @@
       await wbSaveSketchProps(sketch, { color });
     }
     wbScheduleRender();
-  }
+  });
 
   //: True once a sketch's `d` has more than one `M`, every shape this app's
   //: own tools ever draw uses exactly one *except* an arrow (shaft + one or

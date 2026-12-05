@@ -1529,9 +1529,10 @@ const WB_RECORDED = [
   "wbMapToggleCollapse", "wbMapCopyBranch", "wbMapRemoveKeepingBranch", "wbMapSever",
   "wbMapReverseCrossLink", "wbMapCrossLinkToBranch", "wbMapCutCrossLink", "wbMapReverseEdge",
   "wbMapSetLayout", "wbMapInsertBetween", "wbMapOutdent", "wbMapMoveAmongSiblings", "wbMapSortChildren",
-  "wbMapTidy", "wbGroupSelection", "wbUngroupSelection",
-  "wbPasteCopiedStyle", "wbMapUseLookForLevel", "wbArrangeMindMap", "wbMindMapAddCard", "wbBucketFillSketch", "wbFitToText",
+  "wbMapTidy", "wbMapUseLookForLevel",
 ];
+//: A gesture in a file that loads after this one (group, ungroup, paste style, arrange and add to a mind map, bucket
+//: fill, fit to text) is not on `window` yet when this loop runs: it binds itself through `wbRecorded` in its own file.
 for (const name of WB_RECORDED) {
   if (wbRecordedNames.has(name)) continue; //: Already bound through `wbRecorded` in its own file.
   const plain = window[name];

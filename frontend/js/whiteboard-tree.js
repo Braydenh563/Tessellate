@@ -64,7 +64,7 @@
     return { parentOf, childrenOf };
   }
 
-  async function wbArrangeMindMap(rootId, kind) {
+  const wbArrangeMindMap = wbRecorded("wbArrangeMindMap", async function wbArrangeMindMap(rootId, kind) {
     const root = wbState.nodes.find((n) => n.id === rootId);
     if (!root) return;
     const { parentOf, childrenOf } = wbMindMapSpanningTree(rootId);
@@ -125,7 +125,7 @@
     window.wbMindMap = { rootId, parentOf, childrenOf, kind };
     wbScheduleRender();
     toast(`Arranged ${nounCount(parentOf.size, "card")} as a ${kind === "radial" ? "radial" : "tree"} mind map.`);
-  }
+  });
 
   //: Tab/Enter branch entry (item 25's second piece) needs to know a card's
   //: "parent" in mind-map terms, which a whiteboard link doesn't carry on its
@@ -145,7 +145,7 @@
   //: Creates a real note, a whiteboard card for it, and a link from
   //: `parentId`, the one operation both Tab and Enter reduce to, differing
   //: only in which card counts as the parent.
-  async function wbMindMapAddCard(parentId, x, y) {
+  const wbMindMapAddCard = wbRecorded("wbMindMapAddCard", async function wbMindMapAddCard(parentId, x, y) {
     const entry = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: "New branch", map_topic: true, defer_filing: true }) });
     wbPushUndo({ action: "noteMade", entryId: entry.id });
     const nodeRes = await apiJson("/whiteboard/nodes", {
@@ -189,7 +189,7 @@
     // exist rather than assuming it does.
     requestAnimationFrame(() => wbEditNodeText(nodeRes.id));
     return nodeRes;
-  }
+  });
 
   function wbEditNodeText(nodeId, firstKey = "", whole = null) {
     wbAddGate.cardRetypeId = null;

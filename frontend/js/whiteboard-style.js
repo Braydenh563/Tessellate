@@ -62,7 +62,7 @@
     toast("Select a shape, link, text box or topic first.");
   }
 
-  async function wbPasteCopiedStyle() {
+  const wbPasteCopiedStyle = wbRecorded("wbPasteCopiedStyle", async function wbPasteCopiedStyle() {
     if (!wbCopiedStyle) return toast("Copy a style first (Ctrl+Alt+C).");
     // Every item in a multi-selection, so restyling a diagram is one action
     // rather than one per shape, the same reach `wbApplyBulkMove` already has.
@@ -103,7 +103,7 @@
     toast(skipped
       ? `Style pasted onto ${applied}. ${skipped} skipped: a different kind of item.`
       : `Style pasted onto ${applied}.`);
-  }
+  });
 
   //: The reset fields for one sketch, or null for a drawing with nothing to
   //: reset (a highlighter's look is its tool). A line whose ends are drawn in

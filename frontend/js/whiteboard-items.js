@@ -278,7 +278,7 @@
     toast(voiceLine("done", "Fitted to the picture"));
   }
 
-  async function wbFitToText(el) {
+  const wbFitToText = wbRecorded("wbFitToText", async function wbFitToText(el) {
     if (!el) return;
     const id = Number(el.dataset.id);
     const isNode = el.classList.contains("node-card");
@@ -373,7 +373,7 @@
     wbPushUndo({ action: "move", kind: isNode ? "node" : "object", id: item.id, before });
     wbScheduleRender();
     toast(voiceLine("done", "Sized to its text"));
-  }
+  });
 
   //: `boardId` is read when the save starts: a caller that awaited first (wbSaveMany) passes the one it began on.
   async function wbSaveNode(node, boardId = window.currentBoardId ?? null) {
