@@ -124,9 +124,9 @@ function ok(name, condition, detail) {
   await page.evaluate(() => inlineAiOpen(docSurface()));
   await page.waitForTimeout(500);
   const inline = await page.evaluate(() => {
-    const bar = document.getElementById("inline-ai");
-    const scope = document.getElementById("inline-ai-scope");
-    return { open: Boolean(bar) && !bar.classList.contains("hidden"), scope: scope.textContent };
+    const bar = document.getElementById("selection-bar");
+    const scope = document.getElementById("selection-bar-ai-scope");
+    return { open: Boolean(bar) && bar.classList.contains("is-ai") && !bar.classList.contains("hidden"), scope: scope.textContent };
   });
   ok("the inline AI bar opens and describes the selection",
     inline.open && /Rewrites the word/.test(inline.scope), JSON.stringify(inline));

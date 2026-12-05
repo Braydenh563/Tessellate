@@ -238,6 +238,9 @@ function selectionBarElement() {
 }
 
 function selectionBarHide() {
+  //: The AI row is inside this bar (L-ui-modernisation-283), so hiding the bar
+  //: while it is open closes it properly: its request, its state, the focus.
+  if (typeof inlineAiState === "object" && inlineAiState.phase !== "idle") return inlineAiClose();
   selectionBarState.textarea = null;
   document.getElementById("selection-bar")?.classList.add("hidden");
 }
@@ -292,7 +295,7 @@ function selectionBarShow(textarea) {
   const { top, left, lineHeight } = editorCaretPoint(textarea);
   //: A bar that wrapped (CSS caps it at the window's width) is two rows, and
   //: a pill's round ends do not fit two rows of round buttons.
-  const shown = [...bar.querySelectorAll("button")].filter((b) => !b.hidden);
+  const shown = [...bar.querySelectorAll(":scope > button")].filter((b) => !b.hidden);
   bar.classList.toggle("is-wrapped", shown.length > 1 && shown.at(-1).offsetTop > shown[0].offsetTop);
   const size = bar.getBoundingClientRect();
   const margin = 8;
@@ -346,13 +349,12 @@ function isEditorSurface(node) {
 }
 
 function selectionBarSync() {
-  //: The inline AI bar anchors to the same caret and leaves its answer
-  //: *selected* on purpose, so without this the two bars stack on top of each
-  //: other the moment an answer lands, and the one underneath is the one with
-  //: Keep and Undo on it.
-  //: `selectionchange` can fire while the page is still loading, before
-  //: editor-inline-ai.js has run; there is no inline bar to defer to yet.
-  if (typeof inlineAiState === "object" && inlineAiState.phase !== "idle") return selectionBarHide();
+  //: While the AI row is open the bar is that row (L-ui-modernisation-283):
+  //: its answer lands *selected* on purpose, and that must not swap the row
+  //: with Keep and Undo for the formatting one. It re-anchors instead, so a
+  //: scroll carries it with the text. `selectionchange` can fire before
+  //: editor-inline-ai.js has run, hence the guard.
+  if (typeof inlineAiState === "object" && inlineAiState.phase !== "idle") return inlineAiPosition();
   //: **A caret in a plain box asks nothing of the adapters.** `selectionchange`
   //: fires when a composer takes focus, and resolving the surface fetched the
   //: whole Library bundle there (`editorSurfaceFor`) just to find that nothing
