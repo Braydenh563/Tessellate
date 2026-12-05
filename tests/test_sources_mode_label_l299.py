@@ -24,5 +24,5 @@ def test_every_mode_the_chat_pool_sends_has_words():
 
 def test_the_mode_is_said_only_over_sources_the_search_found():
     text = app_js_text()
-    assert re.search(r"const how = mode && mode !== \"none\" && fromSearch \?", text)
+    assert re.search(r"return mode && mode !== \"none\" && fromSearch \?", text)
     assert "searched.has(s.id)" in text

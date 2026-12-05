@@ -1094,6 +1094,15 @@
   //: card is "[3] arxiv.org", so an answer that says "[3]" has somewhere to
   //: point. A web card is a real `<a href>`, middle-click, copy link address
   //: and open-in-new-tab all work, which no button can offer.
+  //: How the search found them, said only when a source came from it: notes a
+  //: tool listed were not found "written then" (L-chat-299).
+  function sourcesFoundBy(input, sources) {
+    const mode = input.meta?.search_mode;
+    const searched = new Set((input.meta?.raw_results || []).map((r) => r.id));
+    const fromSearch = sources.some((s) => ["note", "board", "map"].includes(s.kind) && searched.has(s.id));
+    return mode && mode !== "none" && fromSearch ? ` · ${SEARCH_MODE_LABELS[mode] || mode}` : "";
+  }
+
   function chatSourcesPanel(input) {
     //: `input.sources` when the caller has already built the list, so the
     //: numbers on these rows are the same numbers the inline citations used.
@@ -1122,12 +1131,7 @@
       const n = sources.filter((s) => s.kind === g.key).length;
       return n ? `${n} ${n === 1 ? g.one : g.many}` : null;
     }).filter(Boolean);
-    const mode = input.meta?.search_mode;
-    //: How the search found them, said only when a source came from it: notes a
-    //: tool listed were not found "written then" (L-chat-299).
-    const searched = new Set((input.meta?.raw_results || []).map((r) => r.id));
-    const fromSearch = sources.some((s) => ["note", "board", "map"].includes(s.kind) && searched.has(s.id));
-    const how = mode && mode !== "none" && fromSearch ? ` · ${SEARCH_MODE_LABELS[mode] || mode}` : "";
+    const how = sourcesFoundBy(input, sources);
     setLabel(summary, `ph:books Sources: ${counts.join(" · ")}${how}`);
     summary.title = "What this answer drew on, click to see each source";
     details.appendChild(summary);
