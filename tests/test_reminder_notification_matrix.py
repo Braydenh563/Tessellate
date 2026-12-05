@@ -1,4 +1,6 @@
-"""What a due reminder produces under each notification permission (LEDGER L913).
+"""Source text: the notification branches are frontend JS that depends on window.Notification, which pytest has not got, so the test holds the branches in reminder-notify.js.
+
+What a due reminder produces under each notification permission (LEDGER L913).
 
 Measured in Chromium with `window.Notification` stubbed (granted, denied,
 default) and a reminder due 5 s ahead, with and without the service worker:

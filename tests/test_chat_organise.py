@@ -1,4 +1,6 @@
-"""L-world-class-180: sort, group and pin saved chats from the agent, and the
+"""Source text: only the lazy loading of chat-groups.js (kept out of index.html) is checked as text; sorting and grouping are run for behaviour in the other tests.
+
+L-world-class-180: sort, group and pin saved chats from the agent, and the
 chat list's Group by control. The model is a fake transport; the clock is fixed."""
 
 from __future__ import annotations

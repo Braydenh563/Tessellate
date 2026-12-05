@@ -22,7 +22,7 @@ import pytest
 
 from tessellate.ai import captioning
 from tessellate.api import routes_files
-from tessellate.core import deps
+from tessellate.core import deps, docview
 
 
 class _Ollama:
@@ -91,7 +91,9 @@ def test_a_scan_with_no_text_layer_still_falls_back_to_the_vision_reader(
         "pdf_vision_reader",
         lambda model, ollama: (lambda path: "Page one is a photograph of a whiteboard."),
     )
-    # docview finds nothing in this stub PDF, which is exactly a scan.
+    # docview finds nothing in this stub PDF, which is exactly a scan. Pinned, not left to chance: with the optional
+    # markitdown installed it "converts" the stub's bytes into a table and the describer runs instead.
+    monkeypatch.setattr(routes_files.docview, "extract", lambda path, vision_reader=None: docview.ViewedFile("", "plain", "file"))
     file_id = _attach(client, entry_id, "scan.pdf", b"%PDF-1.4\n" + b"0" * 64, "application/pdf")
     got = client.post(f"/files/{file_id}/analyse", json={"kind": "caption"})
     assert got.status_code == 200, got.text

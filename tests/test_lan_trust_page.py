@@ -1,4 +1,6 @@
-"""Brief 40's leftovers: the trust page a QR code opens, the plain-http choice,
+"""Source text: the Settings controls for the trust page and plain-http choice are frontend JS that pytest cannot run; the page and the handshake count are run in Python.
+
+Brief 40's leftovers: the trust page a QR code opens, the plain-http choice,
 and the count of failed TLS handshakes.
 
 The phone installs the authority once (`/lan/trust`, plain http, served only

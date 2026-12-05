@@ -1,4 +1,7 @@
-"""`core/background.py`: one registry of named workers with start, stop and status (decision 58)."""
+"""Source text: the shutdown wiring (the lifespan and __main__ stopping the registry) is only visible in their source; the registry itself is run for behaviour in the other tests.
+
+`core/background.py`: one registry of named workers with start, stop and status (decision 58).
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,7 @@
-"""L-documents-121: `docLivePlugin` is the plugin class only; the build, the patch and the click handler are their own functions."""
+"""Source text: the rule is about how documents-cm.js is cut into functions, which is a property of the source, not of its behaviour.
+
+L-documents-121: `docLivePlugin` is the plugin class only; the build, the patch and the click handler are their own functions.
+"""
 
 import re
 from pathlib import Path

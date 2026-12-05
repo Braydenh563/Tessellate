@@ -1,4 +1,6 @@
-"""Every warning chip in the status bar says what it means on hover and on click
+"""Source text: the chips' hover text and click wiring are markup and frontend JS that pytest cannot run.
+
+Every warning chip in the status bar says what it means on hover and on click
 (L-world-class-104). The AI dot's "!" already opens its popup; the two amber
 chips (Saver on, Offline) had a short title and nothing on click, and a touch
 screen has no hover.

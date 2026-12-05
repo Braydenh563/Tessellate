@@ -12,17 +12,16 @@ import json
 import re
 import shutil
 import subprocess
-
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
-from tests._js_scope import unwrapped_whole
+
 from tests._app_js import frontend_text
 from tests._css_paths import sheets
+from tests._js_scope import unwrapped, unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
-MOTION = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))
+MOTION = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-motion.js")
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 

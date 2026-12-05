@@ -1,4 +1,6 @@
-"""Settings' selects are wrapped as their pane is shown, not at boot
+"""Source text: when selects are wrapped is decided in settings.js and app JS that pytest cannot run, so the test holds the call sites.
+
+Settings' selects are wrapped as their pane is shown, not at boot
 (WORLD_CLASS_PLAN 19: the boot pass wrapped 99 selects, about 50 ms, most in
 panes nobody opened; L-world-class-14)."""
 from __future__ import annotations

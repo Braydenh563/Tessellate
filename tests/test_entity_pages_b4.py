@@ -1,4 +1,6 @@
-"""WORLD_CLASS_PLAN B4: person and project pages, derived from the entity layer.
+"""Source text: the entity page's open items, timeline and links are drawn by app JS that pytest cannot run; the data behind them is run in the other tests.
+
+WORLD_CLASS_PLAN B4: person and project pages, derived from the entity layer.
 
 KG5's entity page said where a name is said, what it is named with and the
 dates its notes resolve. B4 adds what makes it a page about a person or a

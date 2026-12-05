@@ -1,4 +1,6 @@
-"""L-general-71: what scratchpad/ui-sweeps/menus.js left on the 5k showcase after the keyboard pass.
+"""Source text: the fixes are JS handlers and CSS rules that the browser sweep (menus.js) measures; pytest has no browser, so these hold their source shapes.
+
+L-general-71: what scratchpad/ui-sweeps/menus.js left on the 5k showcase after the keyboard pass.
 
 The sweep needs a browser; these are the source-level ratchets on each cause (numbers are the sweep's, 1440 unless
 said): a switch row in a dock menu stood 34.5px against the buttons' 32 and drew its icon 34px right of theirs; a

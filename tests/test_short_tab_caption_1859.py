@@ -1,4 +1,6 @@
-"""Below 480px the Dashboard tab reads "Home" (INBOX 1859, L-world-class-83).
+"""Source text: the Home caption below 480px is a CSS rule and markup, and pytest has no layout engine (measured with getBoundingClientRect).
+
+Below 480px the Dashboard tab reads "Home" (INBOX 1859, L-world-class-83).
 
 Measured 2026-11-14 with getBoundingClientRect on the phone dock at 390, 360
 and 320 (Playwright, `.tab-label` text range): the Dashboard caption is the

@@ -1,37 +1,31 @@
-// settings-controls.js: the click, change and input listeners of every control
-// inside the Settings window. They were top-level element `addEventListener`
+// settings-controls.js: the click, change and input listeners of every control inside the Settings window. They were top-level `addEventListener`
 // statements spread over skills.js, settings-panes.js, ai-tools.js,
 // phone-shell.js, wiring.js, settings-wiring.js and spaces-find.js, and moved
-// here on 2026-10-05 (the boot-script gzip budget, ratchet in
-// tests/test_static_compression.py): a control inside the window cannot be
-// pressed before the window opens, so nothing here is needed to draw the
-// first screen.
+// here on 2026-10-05 (the boot-script gzip budget, tests/test_static_compression.py):
+// a control inside the window cannot be pressed before it opens.
 //
 // **Why this is safe.** The window opens in exactly one place,
 // `openSettingsModal` (settings.js), and its first line awaits
-// `ensureModule("settingsControls")`, before the window is unhidden, so there
-// is no moment in which a control is on screen without its listener. Each
-// statement is moved whole, with the comment that sat on it, in the order the
-// files loaded, so two listeners on one element (`pref-export-dir` has two)
-// still run in the order they did. No other file adds a listener to any of
-// these elements (checked by listing every `addEventListener` on each id), and
-// nothing in the boot files clicks or dispatches on them, so no listener is
-// reached before the window is.
+// `ensureModule("settingsControls")` before the window is unhidden, so no
+// control is on screen without its listener. Each statement is moved whole,
+// with its comment, in the order the files loaded, so two listeners on one
+// element (`pref-export-dir` has two) run in the order they did. No other
+// file adds a listener to these elements, and nothing in the boot files
+// clicks or dispatches on them.
 //
 // Only element listeners are here. The handlers they call (`savePrefs`,
 // `applyBackendChoice`, ...) stay in the boot files, because other code calls
-// them too, and document-level listeners (Ctrl+S on Preferences, the
-// `storage` event) stay because they run with the window closed.
+// them too, as do document-level listeners (Ctrl+S on Preferences, the
+// `storage` event), which run with the window closed.
 //
-// Split on 2026-11-30 (L-world-class-914): seven wrapped siblings, `settings-controls-<topic>.js`, share
-// `window.SettingsControlsKit` (`SC`) and load after this file in the `settingsControls` bundle (lazy-entries.js).
+// Split on 2026-11-30 (L-world-class-914): seven wrapped siblings share `window.SettingsControlsKit` (`SC`)
+// and load after this file in the `settingsControls` bundle (lazy-entries.js).
 //: The marker `openSettingsModal` looks for, so it only waits for this file once.
 (() => {
   window.SettingsControlsKit = {};
   const SC = window.SettingsControlsKit;
   const SETTINGS_CONTROLS_READY = true;
-  //: The body these listeners wire is built here if nothing asked for a control
-  //: first (settings-body.js; INBOX 1501): every `$` below finds its element.
+  //: Built here if nothing asked for a control first (settings-body.js; INBOX 1501), so every `$` finds its element.
   surfaceBuild("settings");
   //: The panes are surfaces of their own (L675): a control's listener waits for its pane to be built.
   const wire = (id) => ({ addEventListener: (...args) => SURFACES.wire(id, ...args) });

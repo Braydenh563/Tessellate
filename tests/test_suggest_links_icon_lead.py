@@ -1,4 +1,6 @@
-"""The Suggest links rows put the note icon on the words' cap-height centre.
+"""Source text: the icon's alignment on the words' cap height is a CSS and markup fact, and pytest has no layout engine.
+
+The Suggest links rows put the note icon on the words' cap-height centre.
 
 Owner: the note icon sits higher than the title in each option row. An icon
 beside words takes `.ph-lead` (DESIGN.md, "An icon beside words"): in a font

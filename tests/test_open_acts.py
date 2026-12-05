@@ -1,6 +1,9 @@
-"""Open a thing by name (owner, 2026-12-05): `Open "Test Document"` was answered as a topic summary. The reader
+"""Source text: the reply panel is drawn by `reply-kit.js` in a browser; the planner half is asserted as behaviour and the text pins the one drawing call.
+
+Open a thing by name (owner, 2026-12-05): `Open "Test Document"` was answered as a topic summary. The reader
 (`ai/open_acts.py`) finds the verb, the kind and the name; the planner answers with a button per match
-(`open_items` reply panel, reply-kit.js `replyOpenPanel`). No model is involved, so Ask and Chat agree."""
+(`open_items` reply panel, reply-kit.js `replyOpenPanel`). No model is involved, so Ask and Chat agree.
+"""
 
 from __future__ import annotations
 

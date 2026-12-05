@@ -1,4 +1,6 @@
-"""L-world-class-760: Settings' body is a file fetched on the first open, not 355 KB of the page.
+"""Source text: the Settings body being a fetched file is a fact about index.html, the surface file and the service worker's cache list, not a behaviour pytest can run.
+
+L-world-class-760: Settings' body is a file fetched on the first open, not 355 KB of the page.
 
 `<script type="text/x-surface" data-surface="settings" data-src="/surfaces/settings.html?v=...">` stays in
 index.html as an empty stub that names the file and lists the body's ids (`data-ids`), so `$`, `SURFACES.wire`

@@ -1,4 +1,6 @@
-"""Tags, a category and properties on documents and files (decision 65, L-world-class-392 and 393).
+"""Source text: only the lazy-load table entry in lazy-entries.js is read as text; the storage and routes are run in Python.
+
+Tags, a category and properties on documents and files (decision 65, L-world-class-392 and 393).
 
 The storage (three columns on `documents` and `media_uploads`, migration
 a3d7c1e9b5f4) and the one endpoint the Library's Documents and Media selection

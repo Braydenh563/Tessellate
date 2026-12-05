@@ -1,4 +1,6 @@
-"""The graph repaints on a theme change.
+"""Source text: the repaint on a theme change is frontend JS in the browser, which pytest cannot run, so the test holds the call that triggers it.
+
+The graph repaints on a theme change.
 
 Toggling light and dark left node outlines and label chips in the old theme: `gcReadTokens` ran only when a map was rendered, and every
 cache (the scene, the label copy, each node's sprite) is keyed on the

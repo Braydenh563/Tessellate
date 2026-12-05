@@ -1,4 +1,6 @@
-"""L-general-72: an escaped menu taller than either side of its opener was pinned to the window's foot, over its own
+"""Source text: menu placement is frontend JS and layout, and pytest has no layout engine; the test holds the cap logic's conditions.
+
+L-general-72: an escaped menu taller than either side of its opener was pinned to the window's foot, over its own
 button (390x844, Settings, Logs, Sort and view: a 677px list at 157..836 over its opener at 281..325). It now takes the
 taller side, capped to that side's room, and scrolls. The sweep (scratchpad/ui-sweeps/menus.js) needs a browser; this
 is the source-level ratchet on the cause."""

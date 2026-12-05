@@ -1,4 +1,6 @@
-"""L-world-class-354: board miniatures waiting on map-preview.js drew in the one task its load ended
+"""Source text: how map-preview.js splits its drawing into tasks is the structure of frontend JS, and no browser runs in pytest.
+
+L-world-class-354: board miniatures waiting on map-preview.js drew in the one task its load ended
 (92 to 119ms at 4x CPU at dashboard boot, 5,000 notes). They now draw from a queue that yields every 12ms."""
 
 from tests._app_js import app_js_text

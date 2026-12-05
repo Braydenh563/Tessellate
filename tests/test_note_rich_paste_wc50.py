@@ -1,4 +1,6 @@
-"""L-world-class-50: pasted HTML becomes Markdown in the note composers, through the
+"""Source text: the paste handlers in the note composers are frontend JS that pytest cannot run, so the test holds that they call the document's converter.
+
+L-world-class-50: pasted HTML becomes Markdown in the note composers, through the
 document's own converter (`docHtmlToMarkdown`), not a second one.
 
 The converter needs a DOM, so the behaviour was driven in the app: a text/html paste of a

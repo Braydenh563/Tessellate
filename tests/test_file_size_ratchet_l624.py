@@ -1,4 +1,6 @@
-"""LEDGER L624: the 800-line bar. A file over it has a cap in file_size_caps.json
+"""Source text: the rule is a file's line count against its cap in file_size_caps.json, so the check reads the files' text.
+
+LEDGER L624: the 800-line bar. A file over it has a cap in file_size_caps.json
 (its length on 2026-11-12 plus a tenth, room for other sessions' work); the cap
 only falls, and a new file stays under the bar.
 Splits land one file at a time; this keeps the total from growing back."""

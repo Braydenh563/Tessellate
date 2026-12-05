@@ -1,4 +1,6 @@
-"""The boot sweep runs in CI (WORLD_CLASS_PLAN H9): `boottime.js` was the named
+"""Source text: what CI runs is the workflow's YAML and the sweep library's text; the job cannot run inside pytest.
+
+The boot sweep runs in CI (WORLD_CLASS_PLAN H9): `boottime.js` was the named
 gate for boot cost and nothing ran it. The e2e job has the headless Chromium, so
 the step lives there and must fail on a page error."""
 

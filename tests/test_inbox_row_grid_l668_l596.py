@@ -1,4 +1,7 @@
-"""L668 rowActions in tidy rows, L596 inbox grid rows."""
+"""Source text: the row actions and grid are drawn by frontend JS that pytest cannot run.
+
+L668 rowActions in tidy rows, L596 inbox grid rows.
+"""
 
 from pathlib import Path
 

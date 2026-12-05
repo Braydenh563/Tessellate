@@ -1,4 +1,6 @@
-"""L-world-class-901: the map is a canvas, so its search matches get a hidden
+"""Source text: the hidden list a screen reader walks is markup in index.html, and no browser or screen reader runs in pytest.
+
+L-world-class-901: the map is a canvas, so its search matches get a hidden
 list a screen reader can walk. One item per highlighted note, empty and
 hidden when there is no search."""
 from pathlib import Path

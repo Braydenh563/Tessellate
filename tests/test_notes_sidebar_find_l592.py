@@ -1,4 +1,7 @@
-"""L592: a search field in the Notes sidebar that hands its words to Find anything."""
+"""Source text: the sidebar search field is markup and JS in the browser, which pytest cannot run.
+
+L592: a search field in the Notes sidebar that hands its words to Find anything.
+"""
 from __future__ import annotations
 
 from pathlib import Path
