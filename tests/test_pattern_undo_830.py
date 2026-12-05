@@ -59,3 +59,11 @@ def test_a_pattern_answered_in_tidy_keeps_an_undo_on_its_row():
     assert "ph:arrow-counter-clockwise Undo" in frontend_text("tidy.js")
     #: A pattern confirmed here keeps an Undo on its confirmed row too.
     assert "state.answered" in body and 'method: "DELETE"' in body
+
+
+def test_focus_returns_to_the_restored_row_after_undo():
+    """The ux-auditor found focus on BODY after Undo; it goes to the row's first button."""
+    text = frontend_text("tidy.js")
+    undo = text[text.index("function tidyPatternUndo(") :][:900]
+    assert "line.dataset.key === key" in undo and ".focus()" in undo
+    assert "row.dataset.key = body.patterns[i]?.key" in _tidy_patterns()

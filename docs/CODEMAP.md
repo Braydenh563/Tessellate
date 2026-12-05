@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9366, frontend ids 2900, CSS sections 532, backend routes 786, backend modules 12724, test files 3482, tests 26031, plan headings 696, app scripts 41, boot scripts 57, script files 590.
+Counts: frontend functions 9366, frontend ids 2900, CSS sections 532, backend routes 786, backend modules 12724, test files 3482, tests 26032, plan headings 696, app scripts 41, boot scripts 57, script files 590.
 
 ## Frontend functions (9366)
 
@@ -9471,27 +9471,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `openTidySheet` | frontend/js/tidy.js:85 |
-| `tidyAfterChange` | frontend/js/tidy.js:664 |
-| `tidyApply` | frontend/js/tidy.js:625 |
-| `tidyApplyWords` | frontend/js/tidy.js:612 |
+| `tidyAfterChange` | frontend/js/tidy.js:669 |
+| `tidyApply` | frontend/js/tidy.js:630 |
+| `tidyApplyWords` | frontend/js/tidy.js:617 |
 | `tidyBadge` | frontend/js/tidy.js:36 |
-| `tidyCounts` | frontend/js/tidy.js:288 |
-| `tidyDismiss` | frontend/js/tidy.js:538 |
-| `tidyFoot` | frontend/js/tidy.js:558 |
-| `tidyHead` | frontend/js/tidy.js:251 |
-| `tidyHistory` | frontend/js/tidy.js:682 |
-| `tidyOverview` | frontend/js/tidy.js:358 |
-| `tidyOverviewDraw` | frontend/js/tidy.js:307 |
-| `tidyOverviewRow` | frontend/js/tidy.js:316 |
-| `tidyPatternSettled` | frontend/js/tidy.js:187 |
-| `tidyPatternUndo` | frontend/js/tidy.js:168 |
-| `tidyPatterns` | frontend/js/tidy.js:204 |
-| `tidyRow` | frontend/js/tidy.js:484 |
-| `tidyRows` | frontend/js/tidy.js:471 |
-| `tidyRunLinkReasons` | frontend/js/tidy.js:673 |
-| `tidyShow` | frontend/js/tidy.js:370 |
-| `tidyTitle` | frontend/js/tidy.js:297 |
-| `tidyTools` | frontend/js/tidy.js:402 |
+| `tidyCounts` | frontend/js/tidy.js:293 |
+| `tidyDismiss` | frontend/js/tidy.js:543 |
+| `tidyFoot` | frontend/js/tidy.js:563 |
+| `tidyHead` | frontend/js/tidy.js:256 |
+| `tidyHistory` | frontend/js/tidy.js:687 |
+| `tidyOverview` | frontend/js/tidy.js:363 |
+| `tidyOverviewDraw` | frontend/js/tidy.js:312 |
+| `tidyOverviewRow` | frontend/js/tidy.js:321 |
+| `tidyPatternSettled` | frontend/js/tidy.js:190 |
+| `tidyPatternUndo` | frontend/js/tidy.js:170 |
+| `tidyPatterns` | frontend/js/tidy.js:208 |
+| `tidyRow` | frontend/js/tidy.js:489 |
+| `tidyRows` | frontend/js/tidy.js:476 |
+| `tidyRunLinkReasons` | frontend/js/tidy.js:678 |
+| `tidyShow` | frontend/js/tidy.js:375 |
+| `tidyTitle` | frontend/js/tidy.js:302 |
+| `tidyTools` | frontend/js/tidy.js:407 |
 | `tidyWatchList` | frontend/js/tidy.js:60 |
 
 ### frontend/js/timeline-cal-add.js (9)
@@ -33234,7 +33234,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26031)
+## Tests (26032)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35678,7 +35678,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_paste_null_file_1031.py | 1 |
 | tests/test_path_alternatives.py | 7 |
 | tests/test_path_explain_kg8.py | 4 |
-| tests/test_pattern_undo_830.py | 3 |
+| tests/test_pattern_undo_830.py | 4 |
 | tests/test_patterns_g12_1110.py | 4 |
 | tests/test_pdf_first_page_only_when_renderable.py | 3 |
 | tests/test_pdf_password_133.py | 7 |
