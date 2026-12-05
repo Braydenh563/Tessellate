@@ -179,7 +179,7 @@
   display: none;
 }
 .digest-table .md-table {
-  font-family: var(--font-sans);
+  font-family: var(--ui-font);
   font-size: inherit;
 }
 .digest-table .md-table tbody td:first-child {

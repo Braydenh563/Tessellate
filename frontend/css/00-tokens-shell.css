@@ -791,10 +791,11 @@ select optgroup {
      Aliased at first; the token pass of 1111 (OPEN F6, the budget) rewrote
      the sites of `--panel`, `--card-bg`, `--card-bg-hover` and `--border-light`
      to the tokens they named (all four are declared on the root only, so the
-     value is the same everywhere); the three left are read by a script too. */
-  --bg: var(--page);
+     value is the same everywhere); L-ui-modernisation-266 did the same for
+     `--bg` (now `--page`) and `--font-sans` (now `--ui-font`). `--text` stays:
+     `.md-base` and `.md-sections` set `--ink` again, so its sites would
+     change there, and a script reads it. */
   --text: var(--ink);
-  --font-sans: var(--ui-font);
   /* **Light's shadows are cast in the app's own ink** (`--ink`, 31 36 48).
      They were `rgba(31, 38, 135, ...)`, the blue-violet that glassmorphism
      generators print by default, one of the recognisable tells of a

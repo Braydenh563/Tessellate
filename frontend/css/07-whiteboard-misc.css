@@ -6153,7 +6153,7 @@ body.library-media-selecting
   height: 100dvh;
   margin: 0;
   padding: 0;
-  background: var(--bg);
+  background: var(--page);
 }
 /* The sidebar's width is an inline `grid-template-columns` on this grid (the
    resizer writes it, app.js), which no stylesheet track list beats without
@@ -11787,7 +11787,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   stroke: var(--card);
   stroke-width: 4;
   paint-order: stroke;
-  font-family: var(--font-sans);
+  font-family: var(--ui-font);
   font-size: var(--text-md);
   user-select: none;
 }
