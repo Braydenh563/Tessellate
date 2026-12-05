@@ -3,12 +3,13 @@ one icon picker (`pickIconOrEmoji`, all the Phosphor glyphs), not from an
 eighteen-glyph grid of its own. The server still refuses anything that is not
 a `ph-` name (`_validate_icon`), so the wider choice opens no class injection."""
 
+from pathlib import Path
 import re
 
 from tests._app_js import app_js_text
 
 JS = app_js_text()
-HTML = open("frontend/index.html", encoding="utf-8").read()
+HTML = Path("frontend/index.html").read_text(encoding="utf-8")
 
 
 def _body(name):
@@ -28,7 +29,7 @@ def test_create_and_edit_open_the_shared_picker():
     # The pick is stored as the server's `ph-` name.
     assert "`ph-${value}`" in body
     assert "spaceIconChoice($(\"space-create-icon-picker\")" in JS
-    edit = open("frontend/js/private-spaces.js", encoding="utf-8").read()
+    edit = Path("frontend/js/private-spaces.js").read_text(encoding="utf-8")
     assert "spaceIconChoice($(\"space-edit-icon-picker\")" in edit
 
 
