@@ -171,6 +171,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Frontend (L-whiteboard-78): the five board closures over 900 lines (`wbInitPointer`, `wbInitPan`, `wbInitMenus`, `renderWhiteboard`, `renderWbObjects`) are split into call lists of parts under 150 lines each, and their rows leave the function-size seed; `scripts/carve_js.js` does the splitting.
 - Docs (L787): the copies of CHANGELOG.md, CONTRIBUTING.md and SECURITY.md under `docs/` are retired (the Pages site links the root files); `tests/test_docs_site.py` now fails if one comes back, and the release and contributing notes say one CHANGELOG.
 ## [Unreleased]
+- CI: every action is pinned to a commit, release write access moved to the jobs that publish, and a zizmor workflow audits workflow changes (L-general-2).
 - Settings, Health, Speed lists all six speed budgets with their limits and test times, and has a help popover (L-world-class-878).
 - A photo shared from a phone's share sheet lands in Capture as a staged image: the installed app's share target is now the POST form, answered by the service worker (L-ui-modernisation-7).
 - Internal: the palette's note, tag and category rows move to palette-notes.js (app-palette.js 1,113 to 990 lines).
