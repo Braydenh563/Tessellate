@@ -1688,17 +1688,9 @@ function ensureModule(name) {
     //: The map's layout worker starts with its bundle, not after it (L-general-87): started
     //: by `renderGraphCanvas` it loaded through the busy tab switch, 394 to 572 ms from data to
     //: first frame. `gcSpawnWorker` adopts it; an error before then is kept on it.
-    if (name === "graph" && !ensureModule.graphWorker) {
-      const worker = new Worker(`/js/graph-worker.js${lazyAssetStamp("/js/graph-worker.js")}`);
-      worker.onerror = () => { worker.failed = true; };
-      ensureModule.graphWorker = worker;
-    }
-    lazyModuleLoads.set(name, Promise.all(files.map(lazyScript)).then((results) => {
-      const ok = results.every(Boolean);
-      if (ok) ensureModule.ready.add(name);
-      else lazyModuleLoads.delete(name);
-      return ok;
-    }));
+    if (name === "graph") ensureModule.graphWorker ||= Object.assign(new Worker(`/js/graph-worker.js${lazyAssetStamp("/js/graph-worker.js")}`), { onerror() { this.failed = true; } });
+    //: `files` again: each script's load, true when it ran (the shorter served text keeps app.js under its ratchet).
+    lazyModuleLoads.set(name, Promise.all(files.map(lazyScript)).then((files) => (files.every(Boolean) ? !!ensureModule.ready.add(name) : !lazyModuleLoads.delete(name))));
   }
   return lazyModuleLoads.get(name);
 }

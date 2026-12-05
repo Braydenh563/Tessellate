@@ -1314,5 +1314,5 @@
   //: The file's surface: what other files call (L634).
   //: Private names a sweep drives (scratchpad/ui-sweeps), on an exported name so the shared scope does not grow.
   renderWbObjects.sweep = { wbResizeHandleTitle, wbScheduleStickyDates };
-  Object.assign(window, { wbScheduleRender, wbScheduleStickyDates, wbCloseOrphanedPopovers, wbDeleteSketch, wbDeleteNode, wbDeleteObject, wbResetRotation, wbCardFitHeight, wbFitImage, wbFitToText, wbSaveNode, wbSaveObject, wbSaveMany, wbSketchSetD, wbSketchSetProps, wbTakeMoveRun, wbApplyMoveRun, renderWbObjects });
+  Object.assign(window, { wbScheduleRender, wbCloseOrphanedPopovers, wbDeleteSketch, wbDeleteNode, wbDeleteObject, wbResetRotation, wbCardFitHeight, wbFitImage, wbFitToText, wbSaveNode, wbSaveObject, wbSaveMany, wbSketchSetD, wbSketchSetProps, wbTakeMoveRun, wbApplyMoveRun, renderWbObjects });
 })();

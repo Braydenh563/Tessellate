@@ -34,7 +34,7 @@ def test_asking_for_the_graph_bundle_starts_its_worker_before_the_scripts() -> N
 
 def test_the_map_adopts_the_early_worker_and_keeps_its_error() -> None:
     """Source text: adoption needs a real Worker and canvas; the graph sweep drives the map in a browser."""
-    canvas = (JS / "graph-canvas.js").read_text(encoding="utf-8")
+    canvas = (JS / "graph-canvas-worker.js").read_text(encoding="utf-8")
     body = _body(canvas, "  function gcSpawnWorker(")
     assert "ensureModule.graphWorker" in body
     assert "s === gcTab" in body

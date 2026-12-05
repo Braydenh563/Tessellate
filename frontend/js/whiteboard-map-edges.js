@@ -976,7 +976,7 @@
   wbRenderMapEdges.grips = wbMapEdgeElement.grips;
   //: The file's surface: what other files call (L286).
   Object.assign(window, { WB_MAP_SIDES, wbMapFacingSide, wbMapEdgeAnchors, wbMapEdgeWaypoint, wbMapEdgeFractions, wbMapEdgeCubic, WB_MAP_EDGE_CONTROL_GAP, wbMapEdgeHandlePoint, wbMapEdgePathD, wbMapEdgeWeight, wbMapEdgeHasArrow, wbMapCubicAt, wbMapRibbonD, wbMapEdgeIsRibbon, wbMapEdgeContext, wbMapEdgesFor, wbUpdateMapEdges, wbMapDropStale, wbRenderMapEdges });
-  Object.assign(window, { WB_MAP_SIDES, wbMapFacingSide, wbMapEdgeAnchors, wbMapEdgeWaypoint, wbMapEdgeFractions, wbMapEdgeCubic, wbMapElbowPoints, WB_MAP_EDGE_CONTROL_GAP, wbMapEdgeHandlePoint, wbMapEdgePathD, wbMapEdgeWeight, wbMapEdgeHasArrow, wbMapCubicAt, wbMapRibbonD, wbMapEdgeIsRibbon, wbMapEdgeContext, wbMapEdgesFor, wbUpdateMapEdges, wbMapDropStale, wbRenderMapEdges });
+  Object.assign(window, { WB_MAP_SIDES, wbMapFacingSide, wbMapEdgeAnchors, wbMapEdgeWaypoint, wbMapEdgeFractions, wbMapEdgeCubic, WB_MAP_EDGE_CONTROL_GAP, wbMapEdgeHandlePoint, wbMapEdgePathD, wbMapEdgeWeight, wbMapEdgeHasArrow, wbMapCubicAt, wbMapRibbonD, wbMapEdgeIsRibbon, wbMapEdgeContext, wbMapEdgesFor, wbUpdateMapEdges, wbMapDropStale, wbRenderMapEdges });
   //: On the drawing function rather than a name of its own (the global-scope ratchet).
   wbUpdateMapEdges.drawHeld = wbMapDrawStaleEdges;
 })();
