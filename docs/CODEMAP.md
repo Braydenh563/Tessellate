@@ -2725,16 +2725,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAppear` | frontend/js/avatars-views.js:169 |
-| `nameMarkBuddyCurtained` | frontend/js/avatars-views.js:156 |
-| `nameMarkBuddyEnter` | frontend/js/avatars-views.js:381 |
-| `nameMarkBuddyMind` | frontend/js/avatars-views.js:224 |
-| `nameMarkBuddyNextSpot` | frontend/js/avatars-views.js:132 |
-| `nameMarkBuddySettle` | frontend/js/avatars-views.js:309 |
-| `nameMarkBuddyTabChanged` | frontend/js/avatars-views.js:56 |
-| `nameMarkBuddyTabSide` | frontend/js/avatars-views.js:122 |
+| `nameMarkBuddyAppear` | frontend/js/avatars-views.js:170 |
+| `nameMarkBuddyCurtained` | frontend/js/avatars-views.js:157 |
+| `nameMarkBuddyEnter` | frontend/js/avatars-views.js:382 |
+| `nameMarkBuddyMind` | frontend/js/avatars-views.js:225 |
+| `nameMarkBuddyNextSpot` | frontend/js/avatars-views.js:133 |
+| `nameMarkBuddySettle` | frontend/js/avatars-views.js:310 |
+| `nameMarkBuddyTabChanged` | frontend/js/avatars-views.js:57 |
+| `nameMarkBuddyTabSide` | frontend/js/avatars-views.js:123 |
 | `nameMarkBuddyViewChanged` | frontend/js/avatars-views.js:15 |
-| `nameMarkBuddyWalkEnter` | frontend/js/avatars-views.js:208 |
+| `nameMarkBuddyWalkEnter` | frontend/js/avatars-views.js:209 |
 
 ### frontend/js/avatars-work.js (18)
 
@@ -2763,27 +2763,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAfterWarm` | frontend/js/avatars-world.js:177 |
-| `nameMarkBuddyAttention` | frontend/js/avatars-world.js:140 |
-| `nameMarkBuddyCaret` | frontend/js/avatars-world.js:151 |
+| `nameMarkBuddyAfterWarm` | frontend/js/avatars-world.js:182 |
+| `nameMarkBuddyAttention` | frontend/js/avatars-world.js:145 |
+| `nameMarkBuddyCaret` | frontend/js/avatars-world.js:156 |
 | `nameMarkBuddyControlBoxes` | frontend/js/avatars-world.js:91 |
-| `nameMarkBuddyControlsIn` | frontend/js/avatars-world.js:106 |
-| `nameMarkBuddyDodge` | frontend/js/avatars-world.js:273 |
-| `nameMarkBuddyDodgeTyping` | frontend/js/avatars-world.js:344 |
-| `nameMarkBuddyFloaters` | frontend/js/avatars-world.js:119 |
+| `nameMarkBuddyControlsIn` | frontend/js/avatars-world.js:111 |
+| `nameMarkBuddyDodge` | frontend/js/avatars-world.js:278 |
+| `nameMarkBuddyDodgeTyping` | frontend/js/avatars-world.js:349 |
+| `nameMarkBuddyFloaters` | frontend/js/avatars-world.js:124 |
 | `nameMarkBuddyLedges` | frontend/js/avatars-world.js:37 |
-| `nameMarkBuddyMeasureOnce` | frontend/js/avatars-world.js:191 |
+| `nameMarkBuddyMeasureOnce` | frontend/js/avatars-world.js:196 |
 | `nameMarkBuddyNear` | frontend/js/avatars-world.js:78 |
 | `nameMarkBuddyObstacles` | frontend/js/avatars-world.js:47 |
 | `nameMarkBuddyPerchShown` | frontend/js/avatars-world.js:29 |
-| `nameMarkBuddyPopupEls` | frontend/js/avatars-world.js:258 |
-| `nameMarkBuddyPopups` | frontend/js/avatars-world.js:244 |
+| `nameMarkBuddyPopupEls` | frontend/js/avatars-world.js:263 |
+| `nameMarkBuddyPopups` | frontend/js/avatars-world.js:249 |
 | `nameMarkBuddyShown` | frontend/js/avatars-world.js:15 |
 | `nameMarkBuddyTab` | frontend/js/avatars-world.js:7 |
-| `nameMarkBuddyTakeSurfaces` | frontend/js/avatars-world.js:210 |
-| `nameMarkBuddyTypingFar` | frontend/js/avatars-world.js:338 |
-| `nameMarkBuddyTypingKey` | frontend/js/avatars-world.js:334 |
-| `nameMarkBuddyWarmUp` | frontend/js/avatars-world.js:170 |
+| `nameMarkBuddyTakeSurfaces` | frontend/js/avatars-world.js:215 |
+| `nameMarkBuddyTypingFar` | frontend/js/avatars-world.js:343 |
+| `nameMarkBuddyTypingKey` | frontend/js/avatars-world.js:339 |
+| `nameMarkBuddyWarmUp` | frontend/js/avatars-world.js:175 |
 
 ### frontend/js/avatars.js (14)
 
