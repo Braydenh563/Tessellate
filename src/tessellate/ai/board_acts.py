@@ -260,13 +260,27 @@ def _plan_diagram(parsed: dict, c: dict) -> dict:
     return _say(c, f"Draw “{parsed['root']}” with {len(nodes) - 1} notes under it on the whiteboard", _step("generate_diagram", nodes=nodes))
 
 
+def _plan_restore(session: Session, parsed: dict, c: dict) -> dict:
+    """Put a removed item back (L-chat-297). board_restore reads the log; the plan is here so that module imports
+    nothing from this one."""
+    from tessellate.ai import board_restore
+
+    kind, wanted = parsed["kind"], parsed["name"]
+    pick, why = _pick(board_restore.removed(session, kind, _first_line), wanted, f"removed {kind}")
+    if pick is None:
+        return {"line": why}
+    if pick[0].casefold() in {r[0].casefold() for r in _board_items(session, kind)}:
+        return {"line": f"“{pick[0]}” is already on the whiteboard."}
+    keep = {"kind": board_restore._TOOL_KIND[kind], "old_id": pick[1], "state": pick[2], "links": []}
+    label = f"Put “{pick[0]}” back on the whiteboard (its connectors stay off)"
+    return _say(c, label, _step("restore_board_item", item=json.dumps(keep)))
+
+
 def plan(session: Session, parsed: dict, c: dict) -> dict:
     """The line and card for one of `INTENTS`. `c` is `commands`' lending (`commands._parity_helpers`)."""
     intent = parsed["intent"]
     if intent == "board_restore":
-        from tessellate.ai import board_restore
-
-        return board_restore.plan(session, parsed, c)
+        return _plan_restore(session, parsed, c)
     if intent in ("board_move", "board_words", "board_remove"):
         return _plan_item(session, parsed, c)
     if intent == "board_shape":

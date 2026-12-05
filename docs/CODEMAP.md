@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9421, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12930, test files 3716, tests 26953, plan headings 700, app scripts 41, boot scripts 57, script files 596.
+Counts: frontend functions 9421, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12932, test files 3716, tests 26953, plan headings 700, app scripts 41, boot scripts 57, script files 596.
 
 ## Frontend functions (9421)
 
@@ -15945,7 +15945,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | GET | `state` | src/tessellate/api/routes_bench.py:237 |
 |  | GET | `suggestions` | src/tessellate/api/routes_inbox.py:119 |
 |  | GET | `tidy_summary` | src/tessellate/api/routes_tidy.py:50 |
-|  | GET | `timeline` | src/tessellate/api/routes_timeline.py:431 |
+|  | GET | `timeline` | src/tessellate/api/routes_timeline.py:447 |
 |  | GET | `today` | src/tessellate/api/routes_resurface.py:106 |
 |  | POST | `chat` | src/tessellate/api/routes_chat.py:58 |
 |  | POST | `count` | src/tessellate/api/routes_usage.py:30 |
@@ -16082,7 +16082,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/desktop/fullscreen` | POST | `desktop_fullscreen_toggle` | src/tessellate/api/routes_tasks.py:875 |
 | `/diagnostics` | GET | `diagnostics` | src/tessellate/api/routes_diag.py:76 |
 | `/diagram-ask` | POST | `diagram_ask_ops` | src/tessellate/api/routes_drafts.py:229 |
-| `/digest` | GET | `span_digest` | src/tessellate/api/routes_timeline.py:931 |
+| `/digest` | GET | `span_digest` | src/tessellate/api/routes_timeline.py:941 |
 | `/digest` | POST | `weekly_digest` | src/tessellate/api/routes_insights.py:928 |
 | `/digest/stream` | POST | `weekly_digest_stream` | src/tessellate/api/routes_insights.py:849 |
 | `/dismiss` | POST | `dismiss_insight` | src/tessellate/api/routes_insights.py:544 |
@@ -16708,7 +16708,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12930)
+## Backend modules (12932)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -17183,7 +17183,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `fingerprint` | src/tessellate/ai/bench.py:268 |
 | `run` | src/tessellate/ai/bench.py:363 |
 
-### src/tessellate/ai/board_acts.py (25)
+### src/tessellate/ai/board_acts.py (26)
 
 | Name | File:line |
 |---|---|
@@ -17201,25 +17201,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_plan_library` | src/tessellate/ai/board_acts.py:194 |
 | `_plan_link` | src/tessellate/ai/board_acts.py:226 |
 | `_plan_map` | src/tessellate/ai/board_acts.py:239 |
-| `_refuse_drop` | src/tessellate/ai/board_acts.py:335 |
+| `_plan_restore` | src/tessellate/ai/board_acts.py:263 |
+| `_refuse_drop` | src/tessellate/ai/board_acts.py:349 |
 | `_say` | src/tessellate/ai/board_acts.py:190 |
 | `_shaped` | src/tessellate/ai/board_acts.py:65 |
 | `_step` | src/tessellate/ai/board_acts.py:186 |
 | `_titled` | src/tessellate/ai/board_acts.py:69 |
 | `_tree` | src/tessellate/ai/board_acts.py:73 |
-| `plan` | src/tessellate/ai/board_acts.py:263 |
+| `plan` | src/tessellate/ai/board_acts.py:279 |
 | `read` | src/tessellate/ai/board_acts.py:105 |
-| `run_step` | src/tessellate/ai/board_acts.py:309 |
-| `undo_for` | src/tessellate/ai/board_acts.py:293 |
+| `run_step` | src/tessellate/ai/board_acts.py:323 |
+| `undo_for` | src/tessellate/ai/board_acts.py:307 |
 | `words` | src/tessellate/ai/board_acts.py:23 |
 
-### src/tessellate/ai/board_restore.py (3)
+### src/tessellate/ai/board_restore.py (2)
 
 | Name | File:line |
 |---|---|
-| `_removed` | src/tessellate/ai/board_restore.py:40 |
 | `_words` | src/tessellate/ai/board_restore.py:21 |
-| `plan` | src/tessellate/ai/board_restore.py:57 |
+| `removed` | src/tessellate/ai/board_restore.py:40 |
 
 ### src/tessellate/ai/budget.py (6)
 
@@ -27803,46 +27803,48 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `tidy_undismiss` | src/tessellate/api/routes_tidy.py:107 |
 | `tidy_undo` | src/tessellate/api/routes_tidy.py:71 |
 
-### src/tessellate/api/routes_timeline.py (36)
+### src/tessellate/api/routes_timeline.py (38)
 
 | Name | File:line |
 |---|---|
 | `_MeetingAt` | src/tessellate/api/routes_timeline.py:273 |
-| `_add_source_density` | src/tessellate/api/routes_timeline.py:650 |
+| `_add_goal_density` | src/tessellate/api/routes_timeline.py:441 |
+| `_add_source_density` | src/tessellate/api/routes_timeline.py:660 |
 | `_also_on` | src/tessellate/api/routes_timeline.py:263 |
 | `_bucket_start` | src/tessellate/api/routes_timeline.py:159 |
-| `_check_params` | src/tessellate/api/routes_timeline.py:566 |
-| `_cut_page` | src/tessellate/api/routes_timeline.py:700 |
-| `_dates_of` | src/tessellate/api/routes_timeline.py:665 |
+| `_check_params` | src/tessellate/api/routes_timeline.py:576 |
+| `_cut_page` | src/tessellate/api/routes_timeline.py:710 |
+| `_dates_of` | src/tessellate/api/routes_timeline.py:675 |
 | `_decode_cursor` | src/tessellate/api/routes_timeline.py:73 |
 | `_decode_marks` | src/tessellate/api/routes_timeline.py:129 |
-| `_density` | src/tessellate/api/routes_timeline.py:801 |
+| `_density` | src/tessellate/api/routes_timeline.py:811 |
 | `_encode_marks` | src/tessellate/api/routes_timeline.py:112 |
-| `_entries_in_window` | src/tessellate/api/routes_timeline.py:772 |
-| `_first_line` | src/tessellate/api/routes_timeline.py:723 |
+| `_entries_in_window` | src/tessellate/api/routes_timeline.py:782 |
+| `_first_line` | src/tessellate/api/routes_timeline.py:733 |
 | `_goal_days_in` | src/tessellate/api/routes_timeline.py:403 |
 | `_goal_page` | src/tessellate/api/routes_timeline.py:418 |
-| `_in_range` | src/tessellate/api/routes_timeline.py:598 |
+| `_in_range` | src/tessellate/api/routes_timeline.py:608 |
+| `_marks_from` | src/tessellate/api/routes_timeline.py:431 |
 | `_meeting_dates` | src/tessellate/api/routes_timeline.py:284 |
-| `_naive` | src/tessellate/api/routes_timeline.py:734 |
+| `_naive` | src/tessellate/api/routes_timeline.py:744 |
 | `_older_than` | src/tessellate/api/routes_timeline.py:151 |
-| `_page_of` | src/tessellate/api/routes_timeline.py:613 |
+| `_page_of` | src/tessellate/api/routes_timeline.py:623 |
 | `_place_documents` | src/tessellate/api/routes_timeline.py:294 |
 | `_place_goals` | src/tessellate/api/routes_timeline.py:366 |
 | `_place_notes` | src/tessellate/api/routes_timeline.py:170 |
 | `_place_reminders` | src/tessellate/api/routes_timeline.py:330 |
-| `_placed_rows` | src/tessellate/api/routes_timeline.py:677 |
-| `_ranged_entries` | src/tessellate/api/routes_timeline.py:759 |
+| `_placed_rows` | src/tessellate/api/routes_timeline.py:687 |
+| `_ranged_entries` | src/tessellate/api/routes_timeline.py:769 |
 | `_requested_kinds` | src/tessellate/api/routes_timeline.py:91 |
-| `_source_pages` | src/tessellate/api/routes_timeline.py:628 |
-| `_span_key` | src/tessellate/api/routes_timeline.py:907 |
-| `_span_landed` | src/tessellate/api/routes_timeline.py:917 |
-| `_span_said_by_model` | src/tessellate/api/routes_timeline.py:840 |
-| `_span_said_in_time` | src/tessellate/api/routes_timeline.py:877 |
-| `_window` | src/tessellate/api/routes_timeline.py:580 |
-| `_with_placement` | src/tessellate/api/routes_timeline.py:742 |
-| `span_digest` | src/tessellate/api/routes_timeline.py:932 |
-| `timeline` | src/tessellate/api/routes_timeline.py:432 |
+| `_source_pages` | src/tessellate/api/routes_timeline.py:638 |
+| `_span_key` | src/tessellate/api/routes_timeline.py:917 |
+| `_span_landed` | src/tessellate/api/routes_timeline.py:927 |
+| `_span_said_by_model` | src/tessellate/api/routes_timeline.py:850 |
+| `_span_said_in_time` | src/tessellate/api/routes_timeline.py:887 |
+| `_window` | src/tessellate/api/routes_timeline.py:590 |
+| `_with_placement` | src/tessellate/api/routes_timeline.py:752 |
+| `span_digest` | src/tessellate/api/routes_timeline.py:942 |
+| `timeline` | src/tessellate/api/routes_timeline.py:448 |
 
 ### src/tessellate/api/routes_translate.py (2)
 

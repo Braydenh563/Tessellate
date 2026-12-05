@@ -18,9 +18,9 @@ _TOOL_KIND = {"card": "card", "shape": "shape", "text": "object", "frame": "obje
 _SEEN = 60
 
 
-def _words(kind: str, before: dict, session: Session) -> str:
-    """The words a removed item showed, as `board_acts._board_items` shows its live ones."""
-    from tessellate.ai.board_acts import _first_line
+def _words(kind: str, before: dict, session: Session, _first_line) -> str:
+    """The words a removed item showed, as `board_acts._board_items` shows its live ones. `_first_line` is lent by
+    board_acts (its caller), so this module imports nothing back from it (the lazy import cycle ratchet)."""
     from tessellate.core.database import Entry
 
     if kind == "card":
@@ -37,7 +37,7 @@ def _words(kind: str, before: dict, session: Session) -> str:
     return _first_line(str(data.get("content") or "")) if (before.get("kind") == "frame") == (kind == "frame") else ""
 
 
-def _removed(session: Session, kind: str) -> list[tuple]:
+def removed(session: Session, kind: str, first_line) -> list[tuple]:
     """(words, log row id, state) of what Chat took off the default whiteboard, newest first, one per words."""
     from tessellate.core.database_models_more import AuditLog
 
@@ -48,22 +48,7 @@ def _removed(session: Session, kind: str) -> list[tuple]:
     out: dict[str, tuple] = {}
     for row in rows:
         before = (row.payload or {}).get("before") or {}
-        words = _words(kind, before, session) if before.get("board_id") is None else ""
+        words = _words(kind, before, session, first_line) if before.get("board_id") is None else ""
         if words:
             out.setdefault(words.casefold(), (words, row.entity_id, before))
     return list(out.values())
-
-
-def plan(session: Session, parsed: dict, c: dict) -> dict:
-    from tessellate.ai import board_acts
-
-    kind, wanted = parsed["kind"], parsed["name"]
-    pick, why = board_acts._pick(_removed(session, kind), wanted, f"removed {kind}")
-    if pick is None:
-        return {"line": why}
-    here = {r[0].casefold() for r in board_acts._board_items(session, kind)}
-    if pick[0].casefold() in here:
-        return {"line": f"“{pick[0]}” is already on the whiteboard."}
-    keep = {"kind": _TOOL_KIND[kind], "old_id": pick[1], "state": pick[2], "links": []}
-    label = f"Put “{pick[0]}” back on the whiteboard (its connectors stay off)"
-    return board_acts._say(c, label, board_acts._step("restore_board_item", item=json.dumps(keep)))

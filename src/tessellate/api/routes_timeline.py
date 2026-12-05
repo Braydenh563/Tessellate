@@ -428,6 +428,22 @@ def _goal_page(session: Session, marks: dict, limit: int, since, until, on, toda
     return kept[: limit + 1]
 
 
+def _marks_from(cursor: str | None) -> dict[str, tuple[datetime, int]]:
+    """The page marks a cursor carries, none for the first page; a bad one is a clean 422, not a 500."""
+    if not cursor:
+        return {}
+    try:
+        return _decode_marks(cursor)
+    except (ValueError, binascii.Error, TypeError):
+        raise HTTPException(status_code=422, detail="That page marker is not valid. Reload the timeline and try again.")
+
+
+def _add_goal_density(session: Session, window: tuple, density: dict) -> None:
+    """One tick on each day an open goal is due in the window (since, until, on, today_here)."""
+    for _goal, _progress, day in _goal_days_in(session, *window):
+        density[day.isoformat()] = density.get(day.isoformat(), 0) + 1
+
+
 @router.get("")
 def timeline(
     # Days by default: a month bucket puts a whole month of notes in one
@@ -511,12 +527,7 @@ def timeline(
     #: offset: an offset shifts under a note saved while someone is reading,
     #: which shows a row twice or skips one, and a single mark cannot describe
     #: where a merge of three tables got to (see `_encode_marks`).
-    marks: dict[str, tuple[datetime, int]] = {}
-    if cursor:
-        try:
-            marks = _decode_marks(cursor)
-        except (ValueError, binascii.Error, TypeError):
-            raise HTTPException(status_code=422, detail="That page marker is not valid. Reload the timeline and try again.")
+    marks = _marks_from(cursor)
 
     found = _source_pages(session, kinds, query, in_range, marks, limit)
     goals_found: list = []
@@ -527,8 +538,7 @@ def timeline(
     if not cursor:
         _add_source_density(session, kinds, in_range, density)
         if "goal" in kinds:
-            for _goal, _progress, day in _goal_days_in(session, since, until, on, today_here):
-                density[day.isoformat()] = density.get(day.isoformat(), 0) + 1
+            _add_goal_density(session, (since, until, on, today_here), density)
 
     placed = _placed_rows(session, entries_found, documents_found, reminders_found, scale)
     _place_goals(goals_found, placed, scale)
