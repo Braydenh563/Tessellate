@@ -12,6 +12,7 @@ order, so a place names the same card on every turn.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 
 from tessellate.core.lazyre import lazy_compile
 
@@ -54,41 +55,33 @@ def owns(question: str, history: list[dict]) -> bool:
     return bool(_START.match(" ".join((question or "").split()))) or _running(_last(history)) is not None
 
 
-def _deck(ctx, topic: str) -> list[tuple[str, str]]:  # noqa: ANN001  (composer_study.Ctx; that module imports this one)
-    from tessellate.ai import composer_study
-
-    made = composer_study.flashcards(ctx, topic)
+def _cards(made) -> list[tuple[str, str]]:  # noqa: ANN001  (composer_study.Reply)
     return list((made.study or {}).get("cards") or []) if made is not None else []
 
 
-def answer(ctx):  # noqa: ANN001, ANN201  (composer_study.Ctx and Reply)
-    """The cards run's reply this turn, or None when the turn is not one."""
+def Reply(text: str, *, asks: list[str]) -> tuple[str, list[str]]:  # noqa: N802  (reads as composer_study's Reply, which wraps it)
+    return text, asks
+
+
+def answer(ctx, make: Callable):  # noqa: ANN001, ANN201  (composer_study.Ctx)
+    """The cards run's reply this turn as (text, chips), the deck reader's own
+    answer when a source has no cards, or None when the turn is not one.
+    `make(ctx, topic)` is composer_study's deck reader, passed in because that
+    module imports this one."""
     question = " ".join((ctx.asked or ctx.question or "").split())  # the words said, not a follow-on's rewrite
     start = _START.match(question)
     if start:
-        return _begin(ctx, start.group("t"))
+        made = make(ctx, start.group("t"))
+        deck = _cards(made)
+        #: A source with no cards gets the deck reader's own answer (which note, or why there are none).
+        return Reply(f"{_header(start.group('t'), 1, len(deck), [], [])}\n\n{deck[0][0]}", asks=FRONT_CHIPS) if deck else made
     head = _running(ctx.last_answer)
-    return _turn(ctx, head, question) if head is not None else None
+    return _turn(_cards(make(ctx, head.group("topic"))), head, question) if head is not None else None
 
 
-def _begin(ctx, topic: str):  # noqa: ANN001, ANN202
-    """The deck's first card; a source with no cards gets the deck reader's
-    own answer (which note, or why there are none)."""
-    from tessellate.ai import composer_study
-
-    made = composer_study.flashcards(ctx, topic)
-    deck = list((made.study or {}).get("cards") or []) if made is not None else []
-    if not deck:
-        return made
-    return composer_study.Reply(f"{_header(topic, 1, len(deck), [], [])}\n\n{deck[0][0]}", asks=FRONT_CHIPS)
-
-
-def _turn(ctx, head: re.Match, question: str):  # noqa: ANN001, ANN202
-    from tessellate.ai.composer_study import Reply
-
+def _turn(deck: list[tuple[str, str]], head: re.Match, question: str):  # noqa: ANN202
     topic, n = head.group("topic"), int(head.group("n"))
     again, pile = _places(head.group("again")), _places(head.group("pile"))
-    deck = _deck(ctx, topic)
     order = pile or list(range(1, len(deck) + 1))
     if not deck or n > len(order) or order[n - 1] > len(deck):
         return None
@@ -105,8 +98,6 @@ def _turn(ctx, head: re.Match, question: str):  # noqa: ANN001, ANN202
 
 
 def _next(topic: str, deck: list[tuple[str, str]], order: list[int], n: int, again: list[int], pile: list[int]):  # noqa: ANN202
-    from tessellate.ai.composer_study import Reply
-
     if n < len(order):
         return Reply(f"{_header(topic, n + 1, len(order), again, pile)}\n\n{deck[order[n] - 1][0]}", asks=FRONT_CHIPS)
     if not again:
@@ -116,8 +107,6 @@ def _next(topic: str, deck: list[tuple[str, str]], order: list[int], n: int, aga
 
 
 def _finish(topic: str, size: int, *, stopped: tuple[int, int] | None = None):  # noqa: ANN202
-    from tessellate.ai.composer_study import Reply
-
     if stopped:
         text = f"{DONE} for now: stopped at card {stopped[0]} of {stopped[1]} from **{topic}**."
     else:

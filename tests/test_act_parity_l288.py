@@ -1,0 +1,34 @@
+"""Chat acts over the notebook, the audit (L-chat-288, CHAT_PLAN decision 75).
+
+`act_registry.TOOL_ACTS` names, for every agent tool that writes, the acts
+that do the same from words (the composer's, which the agent's
+`propose_act` runs too), or the LEDGER row that builds the missing one. A
+new write tool, or an act renamed, fails here until the map says how Chat
+reaches it."""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from tessellate.ai import act_registry
+from tessellate.ai.tools import WRITE_TOOLS
+
+LEDGER = Path(__file__).resolve().parents[1] / "docs" / "roadmap" / "LEDGER.md"
+
+
+def test_every_write_tool_is_mapped():
+    assert set(WRITE_TOOLS) == set(act_registry.TOOL_ACTS), set(WRITE_TOOLS) ^ set(act_registry.TOOL_ACTS)
+
+
+def test_every_mapped_act_exists():
+    named = {i for v in act_registry.TOOL_ACTS.values() if isinstance(v, tuple) for i in v}
+    assert named <= set(act_registry.ACTS), named - set(act_registry.ACTS)
+
+
+def test_every_gap_has_an_open_row():
+    """Reads the LEDGER because a gap is only owned while its row exists."""
+    text = LEDGER.read_text(encoding="utf-8") + (LEDGER.parent / "HISTORY.md").read_text(encoding="utf-8")
+    gaps = [v for v in [*act_registry.TOOL_ACTS.values(), *act_registry.FEATURE_GAPS.values()] if isinstance(v, str) and v != "agent"]
+    assert gaps, "the audit names its gaps"
+    for row in gaps:
+        assert re.search(rf"\*\*{re.escape(row)}\*\*", text), row

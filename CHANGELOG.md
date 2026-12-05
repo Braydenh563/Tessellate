@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Templates from Chat (L-chat-289): "make a template called Lab report with sections Aim, Method and Results", "add a section called Discussion to the Lab report template", "show" and "delete" it, each after Confirm with Undo, model or none; the capture picker sees it at once.
+- Act audit (L-chat-288): every write tool the agent has maps to a Chat act or a ledger row; gaps are rows L-chat-290, 293 and 294.
 - Flashcards in Chat (L-chat-287): "Study flashcards from lecture 5" shows a card at a time; Flip shows the answer, Got it moves on, Again puts the card on a pile that comes round once the deck is through. A deck made in Chat, and its Library card, open this run.
 - Retry the ones you missed (L-chat-286): a Chat quiz with misses ends with "Retry the N I missed", which asks only those again; the misses are graded again from the dialogue, so nothing new is stored.
 - Quizzes and flashcards in the Library (L-chat-285): a quiz started in Chat and a deck made there are kept under Quizzes and Flashcards, one per source with the last score; the card lists the questions only, and opening one takes it again in Chat.

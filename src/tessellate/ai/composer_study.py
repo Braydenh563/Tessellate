@@ -318,7 +318,10 @@ def owns(question: str, history: list[dict]) -> bool:
 
 def answer(ctx: Ctx) -> Reply | None:
     """A flashcard run's turn (composer_cards), else a study reader's."""
-    return composer_cards.answer(ctx) or _answer(ctx)
+    got = composer_cards.answer(ctx, _flashcards)
+    if isinstance(got, tuple):
+        return Reply(got[0], asks=got[1])
+    return got or _answer(ctx)
 
 
 def _answer(ctx: Ctx) -> Reply | None:
