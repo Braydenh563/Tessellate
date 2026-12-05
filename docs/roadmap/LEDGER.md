@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 78 | 4 | 0 | 16 | 178 |
+| ui-modernisation | 96 | 70 | 4 | 0 | 17 | 170 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 6 | 0 | 0 | 0 | 6 |
 | general | 0 | 4 | 3 | 0 | 8 | 7 |
-| all | 96 | 88 | 7 | 0 | 24 | 191 |
+| all | 96 | 80 | 7 | 0 | 25 | 183 |
 
 ## graph
 
@@ -32,14 +32,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## ui-modernisation
 
-- [ ] **L381** `ui-modernisation` open, S: Pixel-sample the 6 of 31 topic elements culled at 390. From OPEN.md:3903. Evidence: Verification gap: contrast measured from computed styles only; culled topics not measured. Low risk. Stays: needs a 31-topic map seed; contrast is clean from computed styles, pixel sampling still to do.
-- [ ] **L390** `ui-modernisation` open, S: Measure 390 px layout of Tidy Patterns rows and Chat pattern line. From OPEN.md:3730. Evidence: Never measured at 390; no recorded sweep Stays: needs Tidy patterns data seeded to measure at 390.
-- [ ] **L392** `ui-modernisation` open, S: Measure broom accent contrast and run the automatic contrast pass in a browser; check Tags Atlas review with a real model. From OPEN.md:624; OPEN.md:3562. Evidence: contrast.js measurement and browser run not recorded; pytest only Stays: needs the real-model Tags Atlas check (scratchpad/llama-dev.sh serve, pytest -m evals).
-- [ ] **L402** `ui-modernisation` open, S: Redesign code document dock at 390 (238px, four rows). From OPEN.md:1454; OPEN.md:2616. Evidence: Measurement; no redesign found in HISTORY Stays: needs a seeded code document to measure the 238px dock at 390; redesign not started.
-- [ ] **L409** `ui-modernisation` open, S: Check moved rules in dark and phone width, and first bell press on a slow link. From OPEN.md:638. Evidence: errors.js at 390 clean; dark and slow-link checks not recorded Stays: needs a throttled link for the first bell press; dark and 390 are clean.
-- [ ] **L412** `ui-modernisation` open, S: Re-measure Logs More menu .dock-menu-check rows and board Start/End menus against other menu items. From OPEN.md:1207; OPEN.md:2523. Evidence: 07-whiteboard-misc.css:9720 .dock-menu-check now token padding; re-measure of Logs menu and board menus not shown. Stays: menu re-measure of Logs More and board Start/End not yet driven.
-- [ ] **L413** `ui-modernisation` open, S: Measure the 390 px layout of Tidy Patterns rows and the Chat pattern line. From OPEN.md:991. Evidence: Only 1440 measured; no 390 measure recorded Stays: same measurement as L390; needs Tidy patterns data at 390.
-- [ ] **L415** `ui-modernisation` open, S: Measure the status ring under 'auto' motion. From OPEN.md:1758. Evidence: No later measurement found; needs a sweep of the status ring in auto motion Stays: status ring under motion auto not yet swept; no ring element found by id.
 - [ ] **L418** `ui-modernisation` open, S: Sweep other sheets' h3 titles for the same rank clash as .card h3 over .tidy-title. From OPEN.md:1989. Evidence: Tidy fix present (tidy-lazy.css:61 .tidy-nav .tidy-title); no sweep of other h3 titles found
 - [ ] **L421** `ui-modernisation` open, S: Restyle sidebar Comments, Linked from and Notes rows. From OPEN.md:2694. Evidence: Verified open 2026-11-10
 - [ ] **L422** `ui-modernisation` open, S: Settings row focus should land on the control, not label/head. From OPEN.md:2791. Evidence: settings-find.js openSettingRow; verified open
@@ -169,6 +161,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-62** `general` blocked-hardware, S: Measure ocrScheduleFitDock with real Tesseract reading a page. From L708 (INBOX 1716). Evidence: library.js:7787 ocrScheduleFitDock is one rAF per frame already; no Tesseract binary in the cloud box, so the real-reader cost is unmeasured
 - [ ] **L-general-76** `general` blocked-hardware, S: Build docker/Dockerfile and run docker/compose.yaml on a machine with a daemon: image offline, /mcp and the OAuth metadata answer the host through the published loopback port (TESSELLATE_PUBLISHED_ON_LOOPBACK). From L-world-class-560 leftover (d1b586e89, was L-general-63). Evidence: Needs the owner's machine with a Docker daemon; the agent's container had a CLI and no daemon. Owner decided 2026-11-29: the owner runs it; steps in docs/DOCKER.md, Check a build on your machine
 - [ ] **L-general-77** `general` blocked-hardware, S: Sign in from a real remote client such as claude.ai through a tunnel and approve in Settings. From L-world-class-560 leftover (d1b586e89, was L-general-64). Evidence: Needs the owner's machine and a real remote client; only TestClient tests and scratchpad/ui-sweeps/mcp-scope-560.js (light, 1440) ran. Owner decided 2026-11-29: the owner runs it; steps in docs/MCP.md, Check a remote sign-in
+- [ ] **L392** `ui-modernisation` blocked-hardware, S: Measure broom accent contrast and run the automatic contrast pass in a browser; check Tags Atlas review with a real model. From OPEN.md:624; OPEN.md:3562. Evidence: contrast.js measurement and browser run not recorded; pytest only Contrast pass done (clean, light and dark). Stays: no llama-server binary or GGUF in this sandbox (llama-dev.sh check: both missing); needs a llama.cpp build and the 1.1 GB model, then pytest -m evals.
 
 ## Plan session briefs
 
