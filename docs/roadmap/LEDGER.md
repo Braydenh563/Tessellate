@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 113 | 4 | 1 | 16 | 213 |
+| ui-modernisation | 96 | 113 | 4 | 1 | 17 | 213 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 6 | 0 | 0 | 0 | 6 |
 | general | 0 | 4 | 3 | 0 | 8 | 7 |
-| all | 96 | 123 | 7 | 1 | 24 | 226 |
+| all | 96 | 123 | 7 | 1 | 25 | 226 |
 
 ## graph
 
@@ -204,6 +204,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-62** `general` blocked-hardware, S: Measure ocrScheduleFitDock with real Tesseract reading a page. From L708 (INBOX 1716). Evidence: library.js:7787 ocrScheduleFitDock is one rAF per frame already; no Tesseract binary in the cloud box, so the real-reader cost is unmeasured
 - [ ] **L-general-76** `general` blocked-hardware, S: Build docker/Dockerfile and run docker/compose.yaml on a machine with a daemon: image offline, /mcp and the OAuth metadata answer the host through the published loopback port (TESSELLATE_PUBLISHED_ON_LOOPBACK). From L-world-class-560 leftover (d1b586e89, was L-general-63). Evidence: Needs the owner's machine with a Docker daemon; the agent's container had a CLI and no daemon. Owner decided 2026-11-29: the owner runs it; steps in docs/DOCKER.md, Check a build on your machine
 - [ ] **L-general-77** `general` blocked-hardware, S: Sign in from a real remote client such as claude.ai through a tunnel and approve in Settings. From L-world-class-560 leftover (d1b586e89, was L-general-64). Evidence: Needs the owner's machine and a real remote client; only TestClient tests and scratchpad/ui-sweeps/mcp-scope-560.js (light, 1440) ran. Owner decided 2026-11-29: the owner runs it; steps in docs/MCP.md, Check a remote sign-in
+- [ ] **L-ui-modernisation-31** `ui-modernisation` blocked-hardware, M: Owner's 2026-10-27 Windows lag lines not reproduced: Timeline first load 1180 ms, app.js Response.json.then layout, tab button onclick 85 to 135 ms, boot status.js build 1295 ms. From INBOX 1415. Evidence: Needs the owner's Windows lag log; at 4x CPU here the lag budget sweep holds every tab under 100 ms input and 50 ms blocked frame (lagbudget.js, 2026-12-05)
 
 ## Plan session briefs
 

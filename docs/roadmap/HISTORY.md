@@ -59768,6 +59768,20 @@ new plan; the first-run queue (Brief 37) and the Guide's topics carry it.
 - **ux-auditor pass, 2026-12-05 (lane D):** typing "3pm tokyo in london" sent 16 requests and flipped the Answer header five times (a 28 px jump under it). Now asked once the words settle (150 ms), the last answer holds the row while the new one is asked (Enter on it waits), the label drops its full stop (the aria-label read ".,"), the row title holds the whole answer, "Read as" shows only when it differs from the words typed, and `#palette-count` says the answer. Measured (Playwright, 390 and 1440): 1 request, 0 Answer flips, no page errors. Tests: `tests/test_utilities_inline_40.py`.
 - **Same pass, a Settings error:** typing in the palette and then opening Settings logged "Cannot set properties of null" at `ask-answerer-select`'s fill: a waiting fill ran on its parent surface's build, before the nested template holding the control. The flush now hands a missing control to the surface that holds it. Measured: 0 errors at 390 and 1440; the select reads "ai" once built. Test: `tests/test_surface_fill_nested.py`.
 
+### Lag 1415 closed, 2026-12-05 (UI_MODERNISATION_PLAN, wc-lane-d)
+
+- (2) already met: `/models/status` serves the runner's last list under `INSTALLED_REFRESH_BUDGET` with the call on its own thread (`_installed_state`, routes_models.py; INBOX 1516 measured 3 ms a poll against a runner taking 5 s), `/models/suggested` asks the same list with `patient=False`, and `/models/warm-filing` moves the graphics card probe to a pool thread; its runner probe is capped at 1 s connect plus 1 s read and remembered, and the page never awaits it (app.js). Measured here: 8 to 12 ms, 6 to 9 ms and 7 ms.
+- (3) already met: DESIGN.md "Motion" holds the one recipe (three durations, three curves, a menu or popover grows from what opened it and leaves the way it came, reduced motion), linted by `tests/test_motion_tokens.py`.
+- (4) already met: `surfaceFailed(el, what, retry)` and `loadSurface` (load-failed.js, DESIGN.md recipe index, `scratchpad/ui-sweeps/vibefail.js`) on 28 surfaces.
+- (6) built: see "W34 gap5, Back off the manual or Statistics".
+- Not reproduced here, the owner's Windows lines: L-ui-modernisation-31.
+- The plan block as it stood:
+
+> ## Placed from INBOX, 2026-10-27 (speed and smoothness, 1415)
+>
+> **The owner, 2026-10-27, verbatim.** "can you work on optimising everything, making transitions and adjustments smoother, dropdown panels and popups that appear smoother, better transitions, fail states, no glitches or visible lag etc, very very fast to use and flick between everything". With a lag log from their machine (Windows, 2026-10-27 08:13 to 08:21 UTC).
+>      Done (HISTORY, lag 1415): the forced layouts in the zoom keydown, dashboard map size, OCR fit and pinch, boot emblems and Settings focus. Open: (2) take `/models/status` 4.3 s, `/models/suggested` 4.1 s, `/models/warm-filing` 3.2 s off the request path or cache it, (3) one motion recipe for popovers, dropdowns and panels in DESIGN.md (enter and exit, reduced motion), (4) fail states per surface with a retry. (6) built 2026-12-05 (wc-lane-d; HISTORY "W34 gap5, Back off the manual or Statistics"). Not reproduced, needs the owner's Windows data: Timeline first load 1180 ms, `app.js` `Response.json.then` layout, tab button onclick 85 to 135 ms, boot `status.js` build 1295 ms.
+
 ### Statistics rows 3, 4 and 6 (Brief 72b)
 
 | 3 | redesign | Its charts from the Ask chart recipe on D3 scales (VC3 above) | no tick label overlap at 390; one chart recipe in DESIGN.md | 11, 7 |

@@ -1207,8 +1207,7 @@ Rows: T3 (learnaudit); T1, T2 and T4 are built (HISTORY.md, "Moved from the plan
 
 ## Placed from INBOX, 2026-10-27 (speed and smoothness, 1415)
 
-**The owner, 2026-10-27, verbatim.** "can you work on optimising everything, making transitions and adjustments smoother, dropdown panels and popups that appear smoother, better transitions, fail states, no glitches or visible lag etc, very very fast to use and flick between everything". With a lag log from their machine (Windows, 2026-10-27 08:13 to 08:21 UTC).
-     Done (HISTORY, lag 1415): the forced layouts in the zoom keydown, dashboard map size, OCR fit and pinch, boot emblems and Settings focus. Open: (2) take `/models/status` 4.3 s, `/models/suggested` 4.1 s, `/models/warm-filing` 3.2 s off the request path or cache it, (3) one motion recipe for popovers, dropdowns and panels in DESIGN.md (enter and exit, reduced motion), (4) fail states per surface with a retry. (6) built 2026-12-05 (wc-lane-d; HISTORY "W34 gap5, Back off the manual or Statistics"). Not reproduced, needs the owner's Windows data: Timeline first load 1180 ms, `app.js` `Response.json.then` layout, tab button onclick 85 to 135 ms, boot `status.js` build 1295 ms.
+Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the Windows-only lines are L-ui-modernisation-31.
 
 ## Placed from INBOX, 2026-10-29 (1435 Appearance panel, 1436 sketch and noise art)
 
