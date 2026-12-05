@@ -5854,7 +5854,6 @@ body.library-media-selecting
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  overflow-y: auto;
   overscroll-behavior: contain;
 }
 
@@ -14535,7 +14534,9 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
     flex: 0 0 auto;
     min-width: 0;
   }
-  .dock .dock-identity > :is(h1, h2, h3) {
+  .dock .dock-identity > h1,
+  .dock .dock-identity > h2,
+  .dock .dock-identity > h3 {
     flex: 0 1 auto;
   }
   .dock[data-dock-name="library-boards"] .dock-identity > h2 {
@@ -17845,55 +17846,6 @@ header#top-bar[data-scrolled="1"],
   .note-edit-foot,
   .ocr-card .ocr-regions-foot,
   #capture .capture-commit-row,
-  .agent-monitor > .monitor-header {
-    container-type: scroll-state;
-  }
-  @container scroll-state(stuck: top) or scroll-state(stuck: bottom) {
-    #sidebar > .sidebar-head::before,
-    .contents-heading::before,
-    .timeline-bucket-head::before,
-    .note-edit-foot::before,
-    .ocr-card .ocr-regions-foot::before,
-    #capture .capture-commit-row::before,
-    .agent-monitor > .monitor-header::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      border-radius: inherit;
-      background: var(--modal-bg-opaque);
-    }
-    .contents-heading:is(:hover, :focus-visible)::before {
-      background-image: linear-gradient(var(--row-hover-bg), var(--row-hover-bg));
-    }
-  }
-}
-
-@supports not (container-type: scroll-state) {
-  #sidebar > .sidebar-head,
-  .contents-heading,
-  .timeline-bucket-head,
-  .note-edit-foot,
-  .ocr-card .ocr-regions-foot,
-  #capture .capture-commit-row,
-  .agent-monitor > .monitor-header {
-    background: var(--card);
-  }
-}
-
-/* **A sticky head is bare until it sticks** (INBOX 1489, "faint box behind the
-   header of the notes page"). The card is the surface; a head painting
-   `--card` again inside it stacked two translucent washes. A head needs a
-   ground only while rows pass under it: none at rest, the opaque modal ground
-   once stuck, per head (scroll-state container), as a `::before` so a hover
-   tint stays above it. Without scroll-state queries the old ground stays.
-   `tests/test_nested_surfaces_1489.py` holds the list. */
-@supports (container-type: scroll-state) {
-  #sidebar > .sidebar-head,
-  .contents-heading,
-  .timeline-bucket-head,
-  .note-edit-foot,
-  #capture .capture-commit-row,
   .agent-monitor > .monitor-header,
   .timeline-table thead th,
   .doc-prose-panel > .doc-prose-head {
@@ -17904,6 +17856,7 @@ header#top-bar[data-scrolled="1"],
     .contents-heading::before,
     .timeline-bucket-head::before,
     .note-edit-foot::before,
+    .ocr-card .ocr-regions-foot::before,
     #capture .capture-commit-row::before,
     .agent-monitor > .monitor-header::before,
     .timeline-table thead th::before,
@@ -17926,6 +17879,7 @@ header#top-bar[data-scrolled="1"],
   .contents-heading,
   .timeline-bucket-head,
   .note-edit-foot,
+  .ocr-card .ocr-regions-foot,
   #capture .capture-commit-row,
   .agent-monitor > .monitor-header,
   .timeline-table thead th,
