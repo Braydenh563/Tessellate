@@ -2,9 +2,9 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9418, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12923, test files 3712, tests 26934, plan headings 700, app scripts 41, boot scripts 57, script files 595.
+Counts: frontend functions 9420, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12923, test files 3713, tests 26937, plan headings 700, app scripts 41, boot scripts 57, script files 595.
 
-## Frontend functions (9418)
+## Frontend functions (9420)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -432,32 +432,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `watchFiling` | frontend/js/capture-ask.js:52 |
 | `withTitle` | frontend/js/capture-ask.js:510 |
 
-### frontend/js/chat.js (22)
+### frontend/js/chat.js (24)
 
 | Name | File:line |
 |---|---|
 | `CLIP_LIMITS` | frontend/js/chat.js:51 |
-| `applyCompression` | frontend/js/chat.js:503 |
+| `applyCompression` | frontend/js/chat.js:522 |
 | `atlasSuggestion` | frontend/js/chat.js:198 |
 | `bodyTextWithCitations` | frontend/js/chat.js:83 |
 | `chatEmptySettle` | frontend/js/chat.js:220 |
-| `chatTranscriptText` | frontend/js/chat.js:434 |
-| `clearChatEmptyState` | frontend/js/chat.js:349 |
+| `chatModeLine` | frontend/js/chat.js:239 |
+| `chatTranscriptText` | frontend/js/chat.js:453 |
+| `clearChatEmptyState` | frontend/js/chat.js:368 |
 | `clipFor` | frontend/js/chat.js:57 |
 | `compactTokens` | frontend/js/chat.js:97 |
-| `compressChatContext` | frontend/js/chat.js:463 |
-| `compressSizeText` | frontend/js/chat.js:484 |
+| `compressChatContext` | frontend/js/chat.js:482 |
+| `compressSizeText` | frontend/js/chat.js:503 |
 | `copyToClipboard` | frontend/js/chat.js:148 |
 | `copyViaTextarea` | frontend/js/chat.js:108 |
 | `flashCopied` | frontend/js/chat.js:130 |
-| `mountChatActionsMenu` | frontend/js/chat.js:378 |
+| `mountChatActionsMenu` | frontend/js/chat.js:397 |
 | `regenerateFromBubble` | frontend/js/chat.js:186 |
 | `regenerateLastAnswer` | frontend/js/chat.js:191 |
-| `renderChatEmptyState` | frontend/js/chat.js:230 |
-| `renderCompressionState` | frontend/js/chat.js:516 |
-| `showCompressReview` | frontend/js/chat.js:491 |
-| `webPageMarkdown` | frontend/js/chat.js:549 |
-| `webReaderIsOpen` | frontend/js/chat.js:535 |
+| `renderChatEmptyState` | frontend/js/chat.js:252 |
+| `renderCompressionState` | frontend/js/chat.js:535 |
+| `showCompressReview` | frontend/js/chat.js:510 |
+| `syncChatModeLine` | frontend/js/chat.js:244 |
+| `webPageMarkdown` | frontend/js/chat.js:568 |
+| `webReaderIsOpen` | frontend/js/chat.js:554 |
 
 ### frontend/js/chat-model-panel.js (9)
 
@@ -1040,25 +1042,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `agentModeAvailable` | frontend/js/status-bar.js:237 |
-| `aiIsOff` | frontend/js/status-bar.js:523 |
-| `aiOfflineDismissed` | frontend/js/status-bar.js:698 |
-| `aiOfflineNoticeHidden` | frontend/js/status-bar.js:694 |
-| `closeModelGate` | frontend/js/status-bar.js:543 |
-| `dismissAiOffline` | frontend/js/status-bar.js:706 |
-| `kickBackgroundTaskPoll` | frontend/js/status-bar.js:325 |
-| `openModelGate` | frontend/js/status-bar.js:553 |
+| `aiIsOff` | frontend/js/status-bar.js:526 |
+| `aiOfflineDismissed` | frontend/js/status-bar.js:701 |
+| `aiOfflineNoticeHidden` | frontend/js/status-bar.js:697 |
+| `closeModelGate` | frontend/js/status-bar.js:546 |
+| `dismissAiOffline` | frontend/js/status-bar.js:709 |
+| `kickBackgroundTaskPoll` | frontend/js/status-bar.js:328 |
+| `openModelGate` | frontend/js/status-bar.js:556 |
 | `paintStatusItem` | frontend/js/status-bar.js:19 |
-| `refreshBackgroundTasks` | frontend/js/status-bar.js:344 |
-| `refreshModelStatus` | frontend/js/status-bar.js:389 |
-| `renderAiOfflineNotice` | frontend/js/status-bar.js:721 |
+| `refreshBackgroundTasks` | frontend/js/status-bar.js:347 |
+| `refreshModelStatus` | frontend/js/status-bar.js:392 |
+| `renderAiOfflineNotice` | frontend/js/status-bar.js:724 |
 | `renderChatModeSeg` | frontend/js/status-bar.js:241 |
 | `renderStatusBar` | frontend/js/status-bar.js:68 |
-| `setChatMode` | frontend/js/status-bar.js:287 |
-| `showAgentNoModelHint` | frontend/js/status-bar.js:282 |
-| `syncAgentPaletteAvailability` | frontend/js/status-bar.js:765 |
-| `syncModelGatedControls` | frontend/js/status-bar.js:579 |
+| `setChatMode` | frontend/js/status-bar.js:290 |
+| `showAgentNoModelHint` | frontend/js/status-bar.js:285 |
+| `syncAgentPaletteAvailability` | frontend/js/status-bar.js:768 |
+| `syncModelGatedControls` | frontend/js/status-bar.js:582 |
 | `toggleAiStatusPopup` | frontend/js/status-bar.js:211 |
-| `withoutEndStop` | frontend/js/status-bar.js:777 |
+| `withoutEndStop` | frontend/js/status-bar.js:780 |
 
 ### frontend/js/ai-tools.js (30)
 
@@ -33637,7 +33639,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26934)
+## Tests (26937)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34115,6 +34117,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_maps_l112.py | 2 |
 | tests/test_chat_measures_l219.py | 3 |
 | tests/test_chat_metadata.py | 10 |
+| tests/test_chat_mode_line.py | 3 |
 | tests/test_chat_model_evals.py | 8 |
 | tests/test_chat_new_chat_row.py | 2 |
 | tests/test_chat_no_model_tools_l110.py | 2 |
@@ -37965,7 +37968,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:84 |
+| Plan session briefs | docs/roadmap/LEDGER.md:83 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38027,25 +38030,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:100 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:184 |
+| chat | docs/roadmap/LEDGER.md:99 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:183 |
 | documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:124 |
+| documents | docs/roadmap/LEDGER.md:123 |
 | general | docs/roadmap/LEDGER.md:42 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:88 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:196 |
+| graph | docs/roadmap/LEDGER.md:87 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:195 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:31 |
-| mindmap | docs/roadmap/LEDGER.md:136 |
+| mindmap | docs/roadmap/LEDGER.md:135 |
 | timeline | docs/roadmap/LEDGER.md:36 |
-| timeline | docs/roadmap/LEDGER.md:160 |
+| timeline | docs/roadmap/LEDGER.md:159 |
 | ui-modernisation | docs/roadmap/LEDGER.md:33 |
-| ui-modernisation | docs/roadmap/LEDGER.md:148 |
+| ui-modernisation | docs/roadmap/LEDGER.md:147 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:112 |
+| whiteboard | docs/roadmap/LEDGER.md:111 |
 | world-class | docs/roadmap/LEDGER.md:38 |
-| world-class | docs/roadmap/LEDGER.md:172 |
+| world-class | docs/roadmap/LEDGER.md:171 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |
