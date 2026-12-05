@@ -1,7 +1,13 @@
-// L-ui-modernisation-19 sweep: the Appearance panel's leftovers, measured. Run:
-//   SCRATCH=<dir> node scratchpad/ui-sweeps/appearance-leftovers.js   (server from serve.sh 8781 <dir>)
-// Prints one JSON object; every check names its number. Exit 1 when one fails.
+// Two sweeps from the ui-modernisation lane (2026-12-05), one file. Server from serve.sh, then:
+//   SWEEP=appearance SCRATCH=<dir> node lane-e.js
+//     L-ui-modernisation-19: the Appearance panel's leftovers measured (panel fits at three viewports, deep link
+//     and Settings search land in the panel, peek ground alpha, theme-button door); exit 1 when one fails.
+//   SWEEP=firstrun BASE=http://127.0.0.1:8782 MODE=walk|skip MAKE=0|1 node lane-e.js
+//     L451: fresh data dir each run; prints the first-run acts in order (walk: welcome, recovery slide, key
+//     dialog on Make; skip: welcome, then the recovery offer dialog).
 const { boot } = require("./lib.js");
+const { chromium } = require("/opt/node22/lib/node_modules/playwright");
+const SWEEP_NAME = process.env.SWEEP || "appearance";
 
 async function panelFits(viewport) {
   const { browser, page } = await boot({ viewport });
@@ -15,7 +21,7 @@ async function panelFits(viewport) {
   return { ...box, fits: box.top >= 0 && box.bottom <= box.vh };
 }
 
-(async () => {
+async function appearance() {
   const out = { height: {} };
   for (const [name, viewport] of [["1440x900", { width: 1440, height: 900 }], ["1280x720", { width: 1280, height: 720 }], ["390x844", { width: 390, height: 844 }]]) {
     out.height[name] = await panelFits(viewport);
@@ -58,4 +64,49 @@ async function panelFits(viewport) {
     && out.searchHits > 0 && out.searchLand.ring && !out.searchLand.settingsOpen && /Right-click/.test(out.door) && out.peek.groundAlpha < 0.3;
   console.log(JSON.stringify({ ok, ...out }, null, 1));
   process.exit(ok ? 0 : 1);
-})();
+}
+const BASE = process.env.BASE || "http://127.0.0.1:8782";
+const MODE = process.env.MODE || "walk";
+const MAKE = process.env.MAKE !== "0";
+async function firstRun() {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("#lock-password", { state: "visible", timeout: 20000 });
+  await page.waitForTimeout(800);
+  await page.fill("#lock-password", "testpassword123");
+  await page.click("#lock-submit");
+  const acts = [];
+  const seen = () => page.evaluate(() => ({
+    welcome: !document.getElementById("onboarding-overlay").classList.contains("hidden"),
+    title: document.getElementById("onboarding-title").textContent,
+    dialog: !!document.querySelector("dialog[open]#recovery-key-dialog"),
+    offer: !document.getElementById("recovery-key-offer")?.classList.contains("hidden") && !!document.querySelector("dialog[open]#recovery-key-dialog"),
+    keyShown: !document.getElementById("recovery-key-show")?.classList.contains("hidden") && !!document.querySelector("dialog[open]#recovery-key-dialog"),
+  }));
+  const log = (what) => { acts.push(what); };
+  let s;
+  for (let i = 0; i < 40; i++) { await page.waitForTimeout(500); s = await seen(); if (s.welcome) break; }
+  log("welcome:" + s.title);
+  if (MODE === "skip") await page.click("#onboarding-skip");
+  else {
+    for (let i = 0; i < 6; i++) {
+      s = await seen();
+      if (/recovery/i.test(s.title)) {
+        log("slide:" + s.title);
+        if (MAKE) { await page.click("#onboarding-actions button"); await page.waitForTimeout(1500); s = await seen(); log("key dialog:" + s.keyShown); await page.click("#recovery-key-done").catch(() => {}); await page.waitForTimeout(500); }
+      }
+      if (/preferences/i.test(s.title)) break;
+      await page.click("#onboarding-next"); await page.waitForTimeout(600);
+    }
+    await page.click("#onboarding-skip").catch(() => {});
+  }
+  await page.waitForTimeout(6000);
+  s = await seen();
+  log("after the welcome: offer dialog " + s.offer);
+  console.log(JSON.stringify(acts));
+  await browser.close();
+}
+
+(SWEEP_NAME === "firstrun" ? firstRun : appearance)();
