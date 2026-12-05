@@ -17,13 +17,13 @@ _PNG = base64.b64decode(
 )
 
 
-def _upload(client) -> int:
+def _upload(client, direct: bool = False) -> int:
     response = client.post(
         "/media/upload",
         files={"file": ("page.png", _PNG, "image/png")},
         #: Not `direct`: that starts the OCR, caption and vision readers on background threads, and a late one
         #: writes its text back after a test has cleared it (CI: source "reading" where "none" was asked).
-        data={"direct": "false"},
+        data={"direct": "true" if direct else "false"},
     )
     assert response.status_code == 200, response.text
     return response.json()["id"]
@@ -117,7 +117,7 @@ def test_a_read_queued_before_a_clear_never_puts_the_text_back(monkeypatch, clie
 
     monkeypatch.setattr(ocr, "extract_text", held_read)
     monkeypatch.setattr(ocr, "extract_and_store", store_then_signal)
-    media_id = _upload(client)
+    media_id = _upload(client, direct=True)  # this one wants the upload's own read, held past the clear
     client.post(f"/media/{media_id}/ocr", json={"text": ""})
     release.set()
     assert done.wait(10), "the background read never ran"
