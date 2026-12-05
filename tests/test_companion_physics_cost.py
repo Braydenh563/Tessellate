@@ -29,15 +29,13 @@ import json
 import re
 import shutil
 import subprocess
-
 from pathlib import Path
-
-from tests._js_scope import unwrapped
 
 import pytest
 
-from tests.test_companion_landing_1683k import landing_js
 from tests._app_js import frontend_text
+from tests._js_scope import unwrapped_whole
+from tests.test_companion_landing_1683k import landing_js
 
 ROOT = Path(__file__).resolve().parents[1]
 #: The companion's code: the throw itself moved to the lazy companion-throw.js (INBOX 1301 D6).
@@ -130,7 +128,7 @@ def test_the_atlas_rig_reads_style_once_before_it_writes_any() -> None:
     # A thrown Atlas ran at 29 fps at 1x CPU and 5 fps at 4x: each arm read its
     # probe and then wrote its transform, so the next arm's read (and the
     # head's) forced another restyle, on top of the flight's own writes.
-    motion = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))
+    motion = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-motion.js")
     # (Since INBOX 1766 the reads are the look's, a task after a drawn frame; the frame reads nothing.)
     start = motion.index("atlasRigWake.look = function atlasRigLook(")
     body = motion[start : motion.index("\n};\n", start)]
