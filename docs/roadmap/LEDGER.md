@@ -9,19 +9,20 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 0 | 0 | 0 | 0 | 0 |
+| chat | 0 | 1 | 0 | 0 | 0 | 1 |
 | whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
-| ui-modernisation | 0 | 4 | 1 | 2 | 3 | 5 |
+| ui-modernisation | 0 | 6 | 1 | 2 | 3 | 7 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 4 | 0 | 0 | 5 | 4 |
-| all | 0 | 12 | 1 | 2 | 8 | 13 |
+| all | 0 | 15 | 1 | 2 | 8 | 16 |
 
 ## graph
 
 ## chat
+- [ ] **L-chat-301** `chat` open, M: Quiz me: a bare request picks one thin note, explains parser formats, and a following sure is read as a search. From owner 2026-12-06 screenshot. Evidence: Owner: 'the quizes are unintuitive to use'. 'quiz me' picked one 23-word note (IT and Design subjects) and replied it 'has too little I can ask about: I look for definitions (X is Y, Term: meaning), bold terms, lists under headings and Q: / A: pairs. Add a few and ask again.' The owner then said 'sure' and got 'Understood. Just say what you want to look up. Say more if you want to see other notes on quiz.' Expected: a bare quiz me offers subjects or quizzes across notes with enough material; no format jargon; a yes after an offer continues the quiz.
 
 ## whiteboard
 - [ ] **L-whiteboard-83** `whiteboard` open, S: Whiteboard: resetting a rotated frame (double-click the rotate handle) leaves its stickies rotated. From owner 2026-12-05 screenshot. Evidence: Owner: 'I rotated the whole frame but when I double click reset the rotation, the sticky notes didnt change back with the rest'. Screenshot: Frame 1 back at 0 degrees with its cards, but the sticky 'test note' (and its handles) still tilted about 10 degrees and nudged out of the frame top-left.
@@ -36,6 +37,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-304** `ui-modernisation` open, S: Dashboard layout menu: Unpin all and Reshuffle layout back on one line. From owner 2026-12-05 screenshot. Evidence: Owner: the reshuffle and unpin buttons used to be on the same line I thought? (dashboard layout menu: Unpin all and Reshuffle layout stacked on two rows).
 - [ ] **L-ui-modernisation-305** `ui-modernisation` open, S: Capture format bar: right-hand More, line numbers and collapse buttons start invisible until the box is focused; bar position question. From owner 2026-12-05 screenshot. Evidence: Owner: on the capture a thought page, should the formatting bar be at the top? also the three buttons on the right for the line numbers collapsing and more button only appeared and became visible after I clicked in the textbox but they started invisible.
 - [ ] **L-ui-modernisation-306** `ui-modernisation` open, S: Confirmed patterns cards: empty left action column pushes the text right; Exercise and Gym duplicate patterns. From owner 2026-12-05 screenshot. Evidence: Owner: 'the confirmed patterns look wierd and there is massive blank space on the left'. Confirmed patterns cards: a ~360px empty left column where the actions sit (Edit and the more menu show on the hovered card only, at its top left), text starts far right; Exercise and Gym are near-duplicates with the same four notes.
+- [ ] **L-ui-modernisation-307** `ui-modernisation` open, S: Background preview: bgMyceliumColony is not defined (bg-art.js export gap). From owner 2026-12-05 lag log. Evidence: Owner log: 'Background preview failed: ReferenceError: bgMyceliumColony is not defined'. bg-art-webs.js:457 calls bgMyceliumColony, defined inside wrapped bg-art.js:360 and missing from its Object.assign(window, ...) export. Check every other bg-art name a sibling file calls.
+- [ ] **L-ui-modernisation-308** `ui-modernisation` open, M: Owner lag log 12-05: forced layouts and slow /jobs/last-runs. From owner 2026-12-05 lag log. Evidence: Owner log forced layouts: phone-shell tab click 129 ms, router popstate 172 ms, ocrScheduleFitDock 169 ms, ocr-regions json 371 ms, diagram-suggest onload/onclick ~190 ms, settings-btn 107 ms, nameMarkBuddyAfterCleanTask 89-103 ms, atlasRigWakeFirstLook 52 ms, avatars-notice onpointermove 62 ms, atlas-motion idle 838 ms/s on reminders, /jobs/last-runs 3025 ms.
 
 ## timeline
 - [ ] **L-timeline-16** `timeline` open, M: Timeline still cannot scroll above today: with a set range and a timezone ahead of UTC the feed starts at last week. From owner 2026-12-05 screenshot (repeat of closed L-timeline-14). Evidence: Owner: 'I still cant scroll above today's date on the timeline'. L-timeline-14 was closed as not reproduced at day/week/month on fresh data. Owner's state: list view, week strip Mon 30 Nov to Sun 6 Dec with today Sun 6 (owner is in Australia, ahead of UTC: the server's UTC date was 5 Dec), range picker 'Nov to Dec 2026', 'Any year', Kinds: all, 55 items (42 notes, 3 maps, 8 documents, 2 reminders), 17 weeks. The feed's top row is 'Week of 23 Nov' (a reminder, Go to the Commonwealth Bank, 23 Nov), then 'Nothing written for 7 days'; no current week, no week ahead, nothing above. Reproduce with the owner's range, year and kind settings and a client timezone ahead of the server (Playwright timezoneId Australia/Sydney), not only fresh defaults.
