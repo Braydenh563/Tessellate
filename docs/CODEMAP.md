@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9424, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12931, test files 3726, tests 26983, plan headings 700, app scripts 41, boot scripts 57, script files 596.
+Counts: frontend functions 9424, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12934, test files 3727, tests 26988, plan headings 700, app scripts 41, boot scripts 57, script files 596.
 
 ## Frontend functions (9424)
 
@@ -2764,27 +2764,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAfterWarm` | frontend/js/avatars-world.js:182 |
-| `nameMarkBuddyAttention` | frontend/js/avatars-world.js:145 |
-| `nameMarkBuddyCaret` | frontend/js/avatars-world.js:156 |
+| `nameMarkBuddyAfterWarm` | frontend/js/avatars-world.js:188 |
+| `nameMarkBuddyAttention` | frontend/js/avatars-world.js:151 |
+| `nameMarkBuddyCaret` | frontend/js/avatars-world.js:162 |
 | `nameMarkBuddyControlBoxes` | frontend/js/avatars-world.js:91 |
-| `nameMarkBuddyControlsIn` | frontend/js/avatars-world.js:111 |
-| `nameMarkBuddyDodge` | frontend/js/avatars-world.js:278 |
-| `nameMarkBuddyDodgeTyping` | frontend/js/avatars-world.js:349 |
-| `nameMarkBuddyFloaters` | frontend/js/avatars-world.js:124 |
+| `nameMarkBuddyControlsIn` | frontend/js/avatars-world.js:117 |
+| `nameMarkBuddyDodge` | frontend/js/avatars-world.js:284 |
+| `nameMarkBuddyDodgeTyping` | frontend/js/avatars-world.js:355 |
+| `nameMarkBuddyFloaters` | frontend/js/avatars-world.js:130 |
 | `nameMarkBuddyLedges` | frontend/js/avatars-world.js:37 |
-| `nameMarkBuddyMeasureOnce` | frontend/js/avatars-world.js:196 |
+| `nameMarkBuddyMeasureOnce` | frontend/js/avatars-world.js:202 |
 | `nameMarkBuddyNear` | frontend/js/avatars-world.js:78 |
 | `nameMarkBuddyObstacles` | frontend/js/avatars-world.js:47 |
 | `nameMarkBuddyPerchShown` | frontend/js/avatars-world.js:29 |
-| `nameMarkBuddyPopupEls` | frontend/js/avatars-world.js:263 |
-| `nameMarkBuddyPopups` | frontend/js/avatars-world.js:249 |
+| `nameMarkBuddyPopupEls` | frontend/js/avatars-world.js:269 |
+| `nameMarkBuddyPopups` | frontend/js/avatars-world.js:255 |
 | `nameMarkBuddyShown` | frontend/js/avatars-world.js:15 |
 | `nameMarkBuddyTab` | frontend/js/avatars-world.js:7 |
-| `nameMarkBuddyTakeSurfaces` | frontend/js/avatars-world.js:215 |
-| `nameMarkBuddyTypingFar` | frontend/js/avatars-world.js:343 |
-| `nameMarkBuddyTypingKey` | frontend/js/avatars-world.js:339 |
-| `nameMarkBuddyWarmUp` | frontend/js/avatars-world.js:175 |
+| `nameMarkBuddyTakeSurfaces` | frontend/js/avatars-world.js:221 |
+| `nameMarkBuddyTypingFar` | frontend/js/avatars-world.js:349 |
+| `nameMarkBuddyTypingKey` | frontend/js/avatars-world.js:345 |
+| `nameMarkBuddyWarmUp` | frontend/js/avatars-world.js:181 |
 
 ### frontend/js/avatars.js (14)
 
@@ -3321,30 +3321,30 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `companionThrowArrive` | frontend/js/companion-throw.js:134 |
 | `companionThrowAt` | frontend/js/companion-throw.js:283 |
 | `companionThrowAtTime` | frontend/js/companion-throw.js:418 |
-| `companionThrowClimb` | frontend/js/companion-throw.js:706 |
+| `companionThrowClimb` | frontend/js/companion-throw.js:707 |
 | `companionThrowDown` | frontend/js/companion-throw.js:255 |
-| `companionThrowFlat` | frontend/js/companion-throw.js:675 |
+| `companionThrowFlat` | frontend/js/companion-throw.js:676 |
 | `companionThrowHold` | frontend/js/companion-throw.js:275 |
 | `companionThrowLedges` | frontend/js/companion-throw.js:101 |
 | `companionThrowLift` | frontend/js/companion-throw.js:363 |
-| `companionThrowMiffed` | frontend/js/companion-throw.js:898 |
+| `companionThrowMiffed` | frontend/js/companion-throw.js:901 |
 | `companionThrowPick` | frontend/js/companion-throw.js:328 |
 | `companionThrowPlan` | frontend/js/companion-throw.js:376 |
 | `companionThrowRng` | frontend/js/companion-throw.js:62 |
 | `companionThrowSettle` | frontend/js/companion-throw.js:299 |
-| `companionThrowSettleSoon` | frontend/js/companion-throw.js:736 |
+| `companionThrowSettleSoon` | frontend/js/companion-throw.js:737 |
 | `companionThrowSide` | frontend/js/companion-throw.js:165 |
 | `companionThrowSlide` | frontend/js/companion-throw.js:206 |
 | `companionThrowStep` | frontend/js/companion-throw.js:79 |
-| `companionThrowTipOver` | frontend/js/companion-throw.js:724 |
+| `companionThrowTipOver` | frontend/js/companion-throw.js:725 |
 | `companionThrowUp` | frontend/js/companion-throw.js:226 |
 | `companionThrowWrapOn` | frontend/js/companion-throw.js:188 |
-| `nameMarkBuddyFlightStep` | frontend/js/companion-throw.js:768 |
-| `nameMarkBuddyShaken` | frontend/js/companion-throw.js:878 |
+| `nameMarkBuddyFlightStep` | frontend/js/companion-throw.js:771 |
+| `nameMarkBuddyShaken` | frontend/js/companion-throw.js:881 |
 | `nameMarkBuddyThrow` | frontend/js/companion-throw.js:551 |
-| `nameMarkBuddyThrowFeel` | frontend/js/companion-throw.js:749 |
-| `nameMarkBuddyThrowLand` | frontend/js/companion-throw.js:853 |
-| `nameMarkBuddyThrowSpot` | frontend/js/companion-throw.js:841 |
+| `nameMarkBuddyThrowFeel` | frontend/js/companion-throw.js:752 |
+| `nameMarkBuddyThrowLand` | frontend/js/companion-throw.js:856 |
+| `nameMarkBuddyThrowSpot` | frontend/js/companion-throw.js:844 |
 
 ### frontend/js/companion-travel.js (7)
 
@@ -16711,7 +16711,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12931)
+## Backend modules (12934)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -30209,7 +30209,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Engine` | src/tessellate/core/overlay/engine.py:119 |
+| `Engine` | src/tessellate/core/overlay/engine.py:121 |
+
+### src/tessellate/core/overlay/engine_afield.py (2)
+
+| Name | File:line |
+|---|---|
+| `AfieldMixin` | src/tessellate/core/overlay/engine_afield.py:26 |
+| `afield_for` | src/tessellate/core/overlay/engine_afield.py:21 |
 
 ### src/tessellate/core/overlay/engine_beats.py (1)
 
@@ -30243,6 +30250,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `DeskActsMixin` | src/tessellate/core/overlay/engine_deskacts.py:24 |
+
+### src/tessellate/core/overlay/engine_drift.py (1)
+
+| Name | File:line |
+|---|---|
+| `DriftMixin` | src/tessellate/core/overlay/engine_drift.py:10 |
 
 ### src/tessellate/core/overlay/engine_flight.py (1)
 
@@ -33696,7 +33709,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26983)
+## Tests (26988)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36159,6 +36172,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_outbound_inventory.py | 4 |
 | tests/test_output_forms.py | 8 |
 | tests/test_outside_text_taints_chat.py | 3 |
+| tests/test_overlay_afield_287.py | 5 |
 | tests/test_overlay_air_reads_1696a.py | 5 |
 | tests/test_overlay_alive_1670.py | 12 |
 | tests/test_overlay_back_no_rerender.py | 2 |

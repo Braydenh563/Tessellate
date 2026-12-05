@@ -208,6 +208,9 @@ class CommandsMixin:
         if self.state == "hang" and not self.reduced:
             self._let_go()
             return True
+        if self.state == "warp" and self.afield_until is not None:  # out for a while: a request calls it back in
+            self._afield_end(now)
+            return True
         if self.state == "warp" and self.spell is not None and not self.reduced:  # a request ends the puff to a spell's spot: it is taken at once
             self.spell = None
             self._enter("stand", now)
