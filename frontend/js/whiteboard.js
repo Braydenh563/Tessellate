@@ -141,9 +141,9 @@ let wbZoom = d3
   .filter(wbZoomFilter)
   .on("zoom", handleWbZoom)
   .on("start.companion", (e) => wbCompanionHeld(e.sourceEvent, "zoom"))
-  //: The companion holds still from the press, not the first frame (avatars.js, `nameMarkBuddyBoardMoves`). No semicolon in the
+  //: The companion holds still from the press, not the first frame (avatars-travel.js, `nameMarkBuddyBoardMoves`, defined only once the faces are in). No semicolon in the
   //: chain: tests/test_wb_instances.py reads it to the first one, to check an embed's copy carries every listener.
-  .on("start.companionstill", () => { if (charactersLoaded) nameMarkBuddyBoardMoves() })
+  .on("start.companionstill", () => { if (typeof nameMarkBuddyBoardMoves === "function") nameMarkBuddyBoardMoves() })
   .on("end.shield", wbEndPanShield);
 let wbState = { nodes: [], sketches: [], objects: [] };
 let wbHintForcedOpen = false; // the "?" help button's override: see renderWhiteboard
