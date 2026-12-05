@@ -10999,8 +10999,12 @@
   //: scroll area (its place there goes stale), with its menu open, or for a
   //: touch or a pen, which hit-test where they land.
   nameMarkBuddyPointer.farPx = 24;
+  //: Not while it is going somewhere: `nmb.x` and `nmb.y` are where it is going, not where it is drawn, so a mouse on the
+  //: walking figure read as far from it and the right-click went through to the page behind (companionmenu.js,
+  //: "right-click mid-walk" and "mid-poof": the face answered 'pointer-events: none').
+  nameMarkBuddyPointer.moving = () => [nmb.anim, nmb.hopAnim, nmb.glideAnim].some((a) => a && (a.playState === "running" || a.playState === "paused"));
   nameMarkBuddyPointer.away = (px, py) => {
-    if (!Number.isFinite(nmb.x) || !Number.isFinite(nmb.y) || nmb.ride || nameMarkBuddyMenuOpen()) return false;
+    if (!Number.isFinite(nmb.x) || !Number.isFinite(nmb.y) || nmb.ride || nameMarkBuddyMenuOpen() || nameMarkBuddyPointer.moving()) return false;
     const s = nmb.scale || 1;
     const m = nameMarkBuddyPointer.farPx;
     return px < nmb.x - m || py < nmb.y - m || px > nmb.x + NMB_W * s + m || py > nmb.y + NMB_H * s + m;
