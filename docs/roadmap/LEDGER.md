@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 12 | 2 | 2 | 3 | 14 |
-| timeline | 0 | 1 | 0 | 0 | 0 | 1 |
+| timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 2 | 1 | 0 | 0 | 3 |
 | general | 0 | 3 | 1 | 0 | 4 | 4 |
-| all | 0 | 18 | 5 | 2 | 7 | 23 |
+| all | 0 | 17 | 5 | 2 | 7 | 22 |
 
 ## graph
 
@@ -71,7 +71,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-280** `ui-modernisation` blocked-hardware, S: Phone bar and More sheet on a real phone: safe-area insets and the smooth scroll-to-top under reduced motion. From UI_MODERNISATION_PLAN, INBOX 1314. Evidence: headless Chromium resolves safe-area insets to 0; built 2026-10-19 (phone-more.js, the five-column bar)
 - [ ] **L-ui-modernisation-281** `ui-modernisation` open, S: Capture a thought: caret reported 3 lines tall on an empty body. From owner bug, hub 2026-12-05. Evidence: Not reproduced at head: caret in the empty #entry-content measured 20px tall (line-height 23.2px) at 1440, 800 and 390, on first focus, refocus, programmatic clear and Esc. Needs the owner's browser and build.
 - [ ] **L-chat-280** `chat` partly, M: Choose the model by task complexity, not only by caller. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: routing is by caller. Verify in code first.
-- [ ] **L-timeline-15** `timeline` open, M: Timeline: open goals' target days placed as a goal row (feed kind, calendar glyph, detail, filter). From L-chat-281 (owner 2026-12-05 goals integration). Evidence: Chat agenda and the Dashboard due count read goal target days (ai/goal_agenda.py); the Timeline feed has no goal kind yet (routes_timeline._place_reminders, the frontend kind sites in timeline-*.js)
 - [ ] **L-ui-modernisation-295** `ui-modernisation` open, M: 13c shell weights and the status bar's three states. From docs/roadmap/UI_MODERNISATION_PLAN.md:1081. Evidence: 13.2 Shell row: one weight for brand, seven tabs, search, model pill and status; status bar 12 items in 37 px at 1440. Measure with scratchpad/ui-sweeps/hierarchy.js and docks.js before and after; no code for the three states found (scout 2026-12-05).
 - [ ] **L-ui-modernisation-296** `ui-modernisation` open, M: 13c sidebar hierarchy of two (spaces over categories) and one rail recipe. From docs/roadmap/UI_MODERNISATION_PLAN.md:1081. Evidence: 13.2 Sidebar row; the rail duplicates the sidebar on the phone (phone-shell.js, 41 functions). Needs hierarchy.js numbers first.
 - [ ] **L-ui-modernisation-297** `ui-modernisation` open, M: 13c capture form order: the text first, adders below. From docs/roadmap/UI_MODERNISATION_PLAN.md:1081. Evidence: 13.2 Note editor and capture row; four surfaces for one task (bar, selection bar, inline AI, slash) fold to two; L-ui-modernisation-41 owns the inline AI fold.

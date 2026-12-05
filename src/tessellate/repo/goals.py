@@ -8,7 +8,7 @@ transaction), `NotFound` and `Invalid` for what cannot be. The listing, the rout
 from __future__ import annotations
 
 import re
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import delete as sa_delete
 from sqlalchemy import func, select
@@ -102,6 +102,28 @@ def shape(goal: Goal, items: list[GoalItem]) -> dict:
         "items": [{"id": i.id, "text": i.text, "done": i.done_at is not None} for i in items],
         "progress": progress(items),
     }
+
+
+def targeted(session: Session) -> list[tuple[Goal, dict, date]]:
+    """Open goals with a target day, each with its progress and the day: what the timeline places by
+    that day (L-timeline-15). A list has no target; a goal marked achieved has left the timeline."""
+    rows = list(
+        session.scalars(
+            select(Goal).where(Goal.kind == "goal", Goal.done_at.is_(None), Goal.target_date != "").order_by(Goal.id.desc()).limit(MAX_GOALS)
+        )
+    )
+    by_goal: dict[int, list[GoalItem]] = {row.id: [] for row in rows}
+    if rows:
+        for item in session.scalars(select(GoalItem).where(GoalItem.goal_id.in_(by_goal))):
+            by_goal[item.goal_id].append(item)
+    placed = []
+    for row in rows:
+        try:
+            day = datetime.strptime(row.target_date, "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        placed.append((row, progress(by_goal[row.id]), day))
+    return placed
 
 
 def page(session: Session, kind: str | None = None, state: str = "open", limit: int = MAX_GOALS) -> dict:
