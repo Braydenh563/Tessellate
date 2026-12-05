@@ -1,4 +1,7 @@
-"""OCR workspace page reads: ranges, single pages, background tasks and persisted readings."""
+"""Source text: only the activity panel's source is read as text; the OCR page reads themselves run in Python.
+
+OCR workspace page reads: ranges, single pages, background tasks and persisted readings.
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,6 @@
-"""A note's details line is one line (INBOX 455 (1)).
+"""Source text: the one-line details row is a CSS and JS layout rule, and pytest has no layout engine.
+
+A note's details line is one line (INBOX 455 (1)).
 
 The owner: "note metadata wraps now and needs a better redesign and
 structure. also I think the note date should be consistent in where it is on

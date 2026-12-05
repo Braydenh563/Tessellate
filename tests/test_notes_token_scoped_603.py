@@ -1,4 +1,6 @@
-"""L603: the Notes strip's height token is written into a rule on the bars
+"""Source text: where a CSS token is written (a rule, never #tab-notes) is a fact about the stylesheet and app JS, and pytest has no browser.
+
+L603: the Notes strip's height token is written into a rule on the bars
 that read it, never onto `#tab-notes`. The token is inherited, so a write on
 the page restyled every row of the list on the first Notes press (3,467
 elements, 83 to 117ms at 1x on a loaded host, 5,000 notes)."""

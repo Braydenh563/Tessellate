@@ -1,4 +1,7 @@
-"""L-world-class-17: find and replace inside a note, through the engine's own search panel."""
+"""Source text: the find-and-replace panel is the editor engine's in the browser, which pytest cannot run, so the test holds the wiring and its CSS.
+
+L-world-class-17: find and replace inside a note, through the engine's own search panel.
+"""
 from __future__ import annotations
 
 from pathlib import Path
