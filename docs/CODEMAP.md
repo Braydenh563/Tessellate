@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9418, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12923, test files 3711, tests 26931, plan headings 700, app scripts 41, boot scripts 57, script files 595.
+Counts: frontend functions 9418, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12923, test files 3711, tests 26932, plan headings 700, app scripts 41, boot scripts 57, script files 595.
 
 ## Frontend functions (9418)
 
@@ -33637,7 +33637,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26931)
+## Tests (26932)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34065,7 +34065,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_char_tidy_similar_categories.py | 5 |
 | tests/test_char_transform_path.py | 2 |
 | tests/test_char_turn_messages.py | 7 |
-| tests/test_characters_lazy.py | 7 |
+| tests/test_characters_lazy.py | 8 |
 | tests/test_chart_kinds_1114.py | 3 |
 | tests/test_chart_maker_l171.py | 5 |
 | tests/test_chat_act_card_once.py | 1 |
