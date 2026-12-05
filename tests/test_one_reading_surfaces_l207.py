@@ -1,4 +1,6 @@
-"""CHAT_PLAN decision 47 (L-chat-207): one typed reading per input. Chat reads
+"""Source text: the rule is that each surface reads through the same function, which is a fact about call sites in the source of the Python and JS.
+
+CHAT_PLAN decision 47 (L-chat-207): one typed reading per input. Chat reads
 through `reading.read`; quick add reads `GET /read`; the palette's act rows
 read `GET /read/act`; the search box's phrase reads through `filters.read`,
 which takes the same `query.understand` the reading's question step takes, so

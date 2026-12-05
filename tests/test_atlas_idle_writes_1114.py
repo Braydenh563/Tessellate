@@ -1,4 +1,6 @@
-"""What the in-app Atlas writes and reads at idle, per frame (L176, L138, L231).
+"""Source text: the per-frame style writes were counted in a headless browser and cannot be counted here, so the test pins the JS that keeps them out of the idle loop.
+
+What the in-app Atlas writes and reads at idle, per frame (L176, L138, L231).
 
 Measured 2026-11-14 (headless, feminine Atlas on the dashboard, mains setting, 20 s; every
 style write, `getComputedStyle` and `setAttribute` counted by caller): no `getComputedStyle`
@@ -30,7 +32,9 @@ def _block(start: str) -> str:
 
 
 def test_the_per_frame_draws_read_no_style_and_write_no_custom_property() -> None:
-    for start in ("function atlasTailDraw(", "atlasRigLower.morph.draw = ", "atlasRigLower.morph.run = ", "atlasBreathFrame.put = "):
+    # `atlasBreathFrame.put` (L138's per-tick chest writes) left at the #230 merge: the chest is one compositor animation on its
+    # own HTML layer (L-ui-modernisation-201, tests/test_atlas_breath_687.py), so no frame writes it at all.
+    for start in ("function atlasTailDraw(", "atlasRigLower.morph.draw = ", "atlasRigLower.morph.run = "):
         body = _block(start)
         for read in READS:
             assert read not in body, f"{start} reads {read} on its frame"
@@ -39,4 +43,7 @@ def test_the_per_frame_draws_read_no_style_and_write_no_custom_property() -> Non
 
 def test_no_web_animation_runs_on_an_element_inside_an_atlas_drawing_at_idle() -> None:
     # An svg child's animation is never composited (a `<g>`'s `transform`: 3,150 "Style changed" a minute in a trace).
-    assert not re.search(r"atlasTorsos\.map\(\(el\) => \{\s*const anim = el\.animate", LIFE)
+    # The chest's one animation runs on `.atl-lw-torso`, the HTML layer round the torso drawing (L-ui-modernisation-201), not
+    # on a child of the svg: the torsos it animates are that layer and nothing inside a drawing.
+    assert "box.atlasTorsos ||= [...box.querySelectorAll(\".atl-lw-torso\")];" in LIFE
+    assert '"atl-lw-torso"' in (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")

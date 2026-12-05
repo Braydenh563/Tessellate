@@ -1,12 +1,12 @@
-"""LEDGER L-world-class-906 (audit 1028 K26): schema changes have named homes.
+"""Source text: the rule is about which files write table DDL, so the source is the thing under test.
+
+LEDGER L-world-class-906 (audit 1028 K26): schema changes have named homes.
 
 The owner kept both schema systems on 2026-11-12 (L794, ARCHITECTURE section 8,
 "Which schema path a change takes"). This holds the rule: table and index DDL
 (`create_all`, CREATE/ALTER/DROP TABLE or INDEX) is written only by the files
 that own a path, so a route, a repository or a feature module cannot grow a
 third one.
-
-Reads source text because the rule is about which files write table DDL, so the source is the thing under test.
 """
 
 from __future__ import annotations

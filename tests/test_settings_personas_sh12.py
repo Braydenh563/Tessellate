@@ -1,4 +1,6 @@
-"""SH12 (audit 1031, L-world-class-844): the Personas pane's press drew the greeting face in the press.
+"""Source text: the saving is a frame's timing in a real browser at 4x CPU (measured with Event Timing, numbers on the ledger row); the call shape that gives it, the later draw and the unchanged-face skip, is what a unit can hold.
+
+SH12 (audit 1031, L-world-class-844): the Personas pane's press drew the greeting face in the press.
 
 Opening Settings, Personas was the one pane over 200 ms from click to paint at 4x
 CPU (168 to 216 ms over three visits; every other pane 72 to 184). The press drew
@@ -6,10 +8,6 @@ the dashboard greeting's face (`paintDashboardPersonaMark`, an Atlas face, 20 to
 58 ms at 4x) inside the click, again on every visit, though the face had not
 changed. The rows' faces were already drawn a frame on (INBOX 1696 f); the greeting
 face now is too, and a face already showing that persona is not drawn again.
-
-Reads source text because the saving is a frame's timing in a real browser at 4x
-CPU (measured with Event Timing, numbers on the ledger row); the call shape that
-gives it, the later draw and the unchanged-face skip, is what a unit can hold.
 """
 
 from __future__ import annotations

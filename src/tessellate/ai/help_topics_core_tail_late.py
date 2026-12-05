@@ -29,7 +29,7 @@ TAIL_LATE_TOPICS.extend(
             ),
             "body": (
                 "Under the greeting is the search box (Ctrl+P), then Customise and a ... menu. The ... menu is for doing: "
-                "Continue (the note you opened or edited last), your two most "
+                "Continue (the note you opened or edited last), Drafts (when notes are saved as drafts, one press opens them), your two most "
                 "recent skills and All skills, Tools & features (a searchable "
                 "list of everything the app can do) and Commands (the command "
                 "palette). Customise arranges the page: View (Full, Compact or Focused), Widgets and Edit layout, which show, hide and "

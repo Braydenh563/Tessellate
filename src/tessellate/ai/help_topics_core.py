@@ -56,7 +56,8 @@ HELP_TOPICS: list[dict] = [
             "note's first sentence and is named Title from its words. A long note's card opens with a one-line gist, its own first sentence under 90 characters. The Writing room has "
             '"Split into notes", which turns a block of pasted text into several '
             "notes, split by its headings, paragraphs and subjects with no model and by meaning, "
-            "auto-linked, with one. The box's formatting toolbar folds to a quiet Formatting row: press the word or its "
+            "auto-linked, with one. The box's formatting toolbar sits under the text and holds Turn into and Ask Atlas "
+            "about the selected words; / opens the blocks menu. It folds to a quiet Formatting row: press the word or its "
             "arrow to open it, and the arrow at its end folds it again; the choice is remembered. A formatting toolbar, here or in a document, is one Tab stop: "
             "Tab reaches it once, Left and Right move between its buttons, and Tab goes on to the page."
         ),
@@ -127,7 +128,7 @@ HELP_TOPICS: list[dict] = [
             "still run, read straight off your notes with no AI and labelled as such: Summarise my week, "
             "Daily review, Catch up on a topic, Find loose ends, Auto-tag my notes, Link related notes, "
             "Tidy suggestions, Notebook health check and Find notes worth combining. "
-            "Four of the others look back over your notebook: Prepare for a meeting, Monthly look back, Archive stale notes (it archives only the notes you pick) and Everything about a person. "
+            "Research a question searches the web at most three times and reads at most five pages per run; it is hidden while Web search is off in Settings. Four of the others look back over your notebook: Prepare for a meeting, Monthly look back, Archive stale notes (it archives only the notes you pick) and Everything about a person. "
             "The others are greyed and marked (needs a model) in the Skills menu, and their Run button on the Library's Skills tab is greyed with the reason on the card: they are unavailable while no model is connected."
         ),
         "badge": {"label": "Skills", "section": "skills"},
@@ -200,11 +201,11 @@ HELP_TOPICS: list[dict] = [
             "menu too (and in a document, the / menu's Remind me about this), and the reminder's row opens what it is about; "
             "right-click a row, or hold it on a phone, for its ⋯ menu. "
             "Select words in a note and Set a reminder in the selection menu "
-            "reads a reminder out of them, linked to that note. When you tell "
+            "reads a reminder out of them, linked to that note. Tell "
             'the chat you need to do something on a day ("I need to call the '
-            'dentist on Friday"), a Make this a reminder chip appears under '
+            'dentist on Friday") and a Make this a reminder chip appears under '
             "the reply; nothing is made until you press it, and a question or "
-            "something already done gets no chip."
+            "something already done gets none."
         ),
         "badge": {"label": "Reminders", "tab": "reminders"},
     },
@@ -437,7 +438,10 @@ HELP_TOPICS: list[dict] = [
             "A space can be private: Private in New space or Edit space seals everything in it. "
             "In a space the dashboard line under the greeting names it and counts its notes, documents and boards "
             "(not in All spaces). Export this space, in Edit space, downloads that space's notes, documents and boards "
-            "as a zip with nothing from another space; a locked private space asks to unlock first. "
+            "as a zip with nothing from another space; a locked private space asks to unlock first. The export button "
+            "on a space's row in the picker saves it as a notebook folder. "
+            "Selected notes move with Move to space under the selection bar's More, files and "
+            "reminders with them; when they link to notes staying behind, it asks whether to bring those too. "
             "Moving notes to another space keeps every link: the link's chip names the other space, and both notes list it."
         ),
         "badge": {"label": "Account & security", "section": "account"},
@@ -489,7 +493,7 @@ HELP_TOPICS: list[dict] = [
             "background and slows the graph physics, for a slow or small machine; Auto "
             "switches it on by itself on a machine with 2 cores or 4 GB or fewer, "
             "and On or Off overrides that. The Appearance panel (Pop out at the top, "
-            "or Ctrl+K, Appearance) holds the same settings beside the app, with "
+            "or Ctrl+K, Appearance, or right-click the theme button) holds the same settings beside the app, with "
             "a strip of sections and a Peek button. The sliders' numbers (Zoom, "
             "Corner rounding, Glass blur) type in too. Settings, Appearance has its own row of "
             "section buttons (Themes, Colour, Type, Effects, Faces) that opens a section and goes to it."
@@ -542,14 +546,14 @@ HELP_TOPICS: list[dict] = [
             "The first Tab offers Skip to the list. The category list is one Tab stop: "
             "arrows, Home and End walk it, the right arrow reaches a row's menu. "
             "Press ? for the full list; Settings, Keyboard shortcuts rebinds any of "
-            "them (press a shortcut's keys, marked with a pencil, then the keys you want; type in the "
-            "field above the list to find one), and on a Mac "
+            "them (press a shortcut's keys, marked with a pencil, then the new keys; the field "
+            "above the list finds one), and on a Mac "
             "Cmd works in place of Ctrl. A button with a "
             "shortcut shows it in its tooltip, in your own binding. Everywhere: Ctrl+K "
             "the command palette, Ctrl+P find anything, Ctrl+F find on this "
             "page (in a note you are editing, that note), / jump to search (the chat box on Chat), Ctrl+Z undo, "
             "Ctrl+Shift+Z redo (on a phone, More then Commands opens the "
-            "palette), Alt+Left and Alt+Right back and forward, a double-click "
+            "palette), Alt+Left and Alt+Right back and forward, F2 rename the item you are on, a double-click "
             "on Notes or Library in the top bar back to its first sub-tab, Ctrl+, "
             "settings, Ctrl+Shift+L light or dark, Ctrl+Shift+Y show or hide the "
             "companion, Ctrl+Alt+R reload clearing "
@@ -566,7 +570,7 @@ HELP_TOPICS: list[dict] = [
             "stop the answer, Ctrl+Shift+P clip a note to your next question. "
             "Press t then a letter to jump to a tab (m works too); the panel lists "
             "Go to and Do with each letter, marks the tab you are "
-            "on, and takes a click."
+            "on and takes a click."
         ),
         "badge": {"label": "Keyboard shortcuts", "section": "shortcuts"},
     },
@@ -920,7 +924,9 @@ HELP_TOPICS: list[dict] = [
             "It never deletes anything and skips itself on battery power. It "
             "also gives a second opinion on notes that were filed by your "
             "notebook's own words while no model was available, moving the "
-            "ones the model files elsewhere."
+            "ones the model files elsewhere. After a run, What the last run "
+            "changed lists each change with its lines out and in and an Undo; "
+            "Keep all accepts the run, Undo all puts every change back."
         ),
         "badge": {"label": "Background tasks", "section": "tasks"},
     },

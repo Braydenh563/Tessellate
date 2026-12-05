@@ -278,11 +278,10 @@ def goal_events(session: Session, question: str, *, now: datetime) -> list[dict]
     """What the Goals table answers to `question` ("what goals do I have",
     "what's left on X"), as an answer event, or None: the composer's answer
     with no model, the model's facts with one (decision 75 parity)."""
-    from tessellate.ai import composer_goals
     from tessellate.ai.composer_study import Ctx
 
-    try:
-        reply = composer_goals.answer(Ctx(question=" ".join((question or "").split()), notes=[], now=now, goals=_goals(session)))
+    try:  # through composer_extra, the composer's front door for these asks (tests/test_composer_boundary.py)
+        reply = composer_extra.composer_goals.answer(Ctx(question=" ".join((question or "").split()), notes=[], now=now, goals=_goals(session)))
     except Exception:  # noqa: BLE001  # the model answers as before
         log.exception("chat: the goals reader failed")
         return None

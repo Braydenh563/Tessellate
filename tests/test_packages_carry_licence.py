@@ -1,4 +1,6 @@
-"""Every build ships the AGPL text and the bundled parts' notices (L-general-3).
+"""Source text: the packaging recipes are build files that cannot be run in a test, so the test reads their text for the licence and notice entries.
+
+Every build ships the AGPL text and the bundled parts' notices (L-general-3).
 
 A copy of the program is a copy under AGPL-3.0, and docs/THIRD_PARTY.md names the licences of what
 is bundled. Before, no build file named either. Each package is built from PyInstaller's folder, so

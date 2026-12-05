@@ -12,7 +12,9 @@ tests on it."""
 from __future__ import annotations
 
 import sys
-from collections.abc import Callable
+import time
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from datetime import datetime, timezone
 
 from tessellate.core import clock, config, database, database_base
@@ -161,3 +163,57 @@ def unpin_late_imports() -> None:
         module = sys.modules.get(name)
         if module is not None and getattr(getattr(module, attr, None), "pinned", False) is True:
             setattr(module, attr, reals[attr])
+
+
+class Wall:
+    """Wall seconds the `with wall_time()` block took (`took`), set on exit."""
+
+    took = 0.0
+
+
+@contextmanager
+def wall_time() -> Iterator[Wall]:
+    """For a LOWER bound only ("never sooner than 10 ms"): load only lengthens
+    the wall clock, so `took >= floor` cannot flake. An upper bound waits on
+    an event (`wait_for`) or uses `cpu_time`."""
+    wall = Wall()
+    started = time.monotonic()
+    try:
+        yield wall
+    finally:
+        wall.took = time.monotonic() - started
+
+
+class Cpu:
+    """CPU seconds (this thread) the `with cpu_time()` block used (`took`), set on exit."""
+
+    took = 0.0
+
+
+@contextmanager
+def cpu_time() -> Iterator[Cpu]:
+    """Measure a speed budget in CPU time, not wall time: a loaded runner
+    stretches the wall clock but not the work, so a bound on `took` is a bound
+    on the algorithm (L-general-96). Per thread: BLAS workers spin and would
+    inflate a process-wide figure. Waiting costs none, so never use it for a
+    block that is meant to wait."""
+    cpu = Cpu()
+    started = time.thread_time()
+    try:
+        yield cpu
+    finally:
+        cpu.took = time.thread_time() - started
+
+
+def cpu_seconds() -> float:
+    """This process's CPU time: a speed bound on it counts work done, so a
+    loaded machine that merely waits cannot fail a linear-time test."""
+    return time.process_time()
+
+
+def cpu_now() -> float:
+    """A stopwatch on this thread's CPU time, for a speed budget on pure compute
+    (`start = cpu_now()` ... `assert cpu_now() - start < 0.5`): the same
+    guarantee as `cpu_time` for a test that times several spans or reads the
+    figure in an assert. Never for a block that waits."""
+    return time.thread_time()

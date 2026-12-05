@@ -4,8 +4,7 @@ rows share (the pool the route builds, the act cues, the history) sit in front o
 
 from __future__ import annotations
 
-import time
-
+from tests._clock import cpu_now
 import pytest
 
 from tests import _r5_1108 as r5
@@ -42,6 +41,6 @@ def test_r3_6_the_new_count_opener_is_linear():
     from tessellate.ai import composer_overview
 
     for run in ("number of notes about " + "a " * 5000, "count " * 2000 + "notes about x", "the number of " * 800, "total notes on " + " " * 9000):
-        t0 = time.thread_time()
+        t0 = cpu_now()
         composer_overview.topic(run)
-        assert time.thread_time() - t0 < 1.0, run[:30]
+        assert cpu_now() - t0 < 1.0, run[:30]

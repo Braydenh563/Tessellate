@@ -148,7 +148,8 @@ def test_one_landing_measures_the_obstacles_once() -> None:
 
 def test_the_popup_check_waits_until_it_is_down() -> None:
     dodge = _fn(AV, "nameMarkBuddyDodge")
-    wait = dodge.index('if (nmb.flight || buddy.classList.contains("nm-buddy-dragging")) {')
+    #: The board gesture's mark joined the wait (mapperf: a dodge inside a pan's frames); the drag wait is the same one.
+    wait = dodge.index('if (nmb.flight || buddy.classList.contains("nm-buddy-dragging") || buddy.hasAttribute("data-board-moving")) {')
     assert wait < dodge.index("nameMarkBuddyDodge.box(") and "setTimeout(nameMarkBuddyDodge, 400)" in dodge[wait:]
 
 

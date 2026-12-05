@@ -366,6 +366,7 @@ def test_a_slow_app_window_script_never_holds_the_click(monkeypatch, prefs):
     # Held by an event, not timed (L-general-70): the click came back while the
     # script was still held; a click that waited returns only after the hold ends.
     assert dc.DeskApi(companion).open_app("settings")
+    # Held, not timed (L-general-70): the script was still waiting when the click returned.
     assert not ran.is_set()
     gate.set()
     _wait(lambda: any(call[0] == "js" for call in main.calls))

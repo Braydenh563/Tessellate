@@ -415,7 +415,6 @@
   function setAgentMonitorVisible(visible) {
     if (visible) surfaceBuild("agentMonitor");
     agentMonitor.classList.toggle("hidden", !visible);
-    document.body.classList.toggle("has-agent-monitor", visible);
     if (visible) ensureModule("activityDrag");
     if (!visible) clearTimeout(agentMonitorIdleTimer);
   }

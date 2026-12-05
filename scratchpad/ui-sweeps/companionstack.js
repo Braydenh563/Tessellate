@@ -183,7 +183,10 @@ const CARD = {
       };
       results.push(sum);
       console.log(JSON.stringify(sum));
-      if (!ride.length || sum.overTopMax > 0 || sum.overBotMax > 0 || sum.pastClipMax > 0) bad += 1;
+      //: Dropped low over a card that ends near the bottom bar, it can perch on the bar (`edge: "bar"`), which
+      //: does not scroll: nothing rides, so that drop is reported and the ride is asked of the other.
+      const onBar = sum.landed?.edge === 'bar';
+      if ((!ride.length && !onBar) || sum.overTopMax > 0 || sum.overBotMax > 0 || sum.pastClipMax > 0) bad += 1;
       await page.evaluate(() => { const s = nmb.sweep.nameMarkBuddyScroller(document.querySelector('[data-probe-card]')); if (s) s.scrollTop = 0; });
       await page.waitForTimeout(400);
     }
@@ -210,6 +213,8 @@ const CARD = {
   console.log('bar', JSON.stringify(bar));
   if (bar.error || bar.riding || bar.bandZ <= bar.barZ) bad += 1;
   await browser.close();
+  //: Every tab still has a perch that rides.
+  for (const tab of new Set(results.map((r) => r.tab))) if (results.filter((r) => r.tab === tab).every((r) => !r.ridingFrames)) bad += 1;
   console.log(bad ? `FAIL ${bad}` : 'ok');
   process.exit(bad ? 1 : 0);
 })();

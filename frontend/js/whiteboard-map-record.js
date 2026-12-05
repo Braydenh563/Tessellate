@@ -498,7 +498,7 @@
     try {
       made = await apiJson(`/whiteboard/boards/${row.board_id}/nodes`, {
         method: "POST",
-        body: JSON.stringify({ kind: "topic", parent_id: row.parent_id, text: WB_MAP_NEW_TOPIC, x: row.x, y: row.y }),
+        body: JSON.stringify({ kind: "topic", parent_id: row.parent_id, text: WB_MAP_NEW_TOPIC, x: row.x, y: row.y, width: row.width || undefined, height: row.height || undefined }),
       });
     } catch (err) {
       delete row._creating;
@@ -515,6 +515,7 @@
     if (wbSelectedItem?.kind === "object" && wbSelectedItem.id === tempId) wbSelectedItem.id = made.id;
     const size = wbMapNodeSizeCache?.get(tempId);
     if (size) wbMapNodeSizeCache.set(made.id, size);
+    if (wbMapCache.levelById.has(tempId)) wbMapCache.levelById.set(made.id, wbMapCache.levelById.get(tempId));
     wbRemapUndoIds(new Map([[tempId, made.id]]));
     delete row._creating;
     //: What the server knows that this row does not (its timestamps), without

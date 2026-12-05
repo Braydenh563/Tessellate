@@ -19,9 +19,11 @@ SEARCH = (ROOT / "frontend" / "js" / "search.js").read_text(encoding="utf-8")
 
 
 def _z(selector: str) -> int:
-    m = re.search(re.escape(selector) + r" \{[^}]*?z-index: (\d+)", CSS)
+    from tests._layers import Z_VALUE, resolve_z
+
+    m = re.search(re.escape(selector) + r" \{[^}]*?z-index: " + Z_VALUE, CSS)
     assert m, selector
-    return int(m.group(1))
+    return resolve_z(None, m.group(1))
 
 
 def test_a_prompt_opened_from_the_finder_sits_above_it():

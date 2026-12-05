@@ -12,10 +12,10 @@ lid's own sweep, `atlasLids`) passes through the middle, and briefly.
 import math
 import re
 from pathlib import Path
-from tests._css_paths import css08_text
+from tests._css_paths import FORMER_08, sheets
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS = css08_text()
+CSS = sheets(*FORMER_08)
 ATLAS = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
 EYE_H = 7.4
 

@@ -43,9 +43,7 @@ function renderLibrary(options) {
     items = items.filter((i) => i.kind !== "shelved");
   }
   if (query) {
-    // Title *and* preview, for the same reason the conversation search reads
-    // message text: you remember what a thing was about far more often than
-    // what it ended up being called.
+    // Title *and* preview, as the conversation search reads message text: you remember what a thing was about.
     const heldWords = libraryPhrase.q === query ? libraryPhrase.words : null;
     const wordMatch = (i) =>
       i.serverMatch === query ||
@@ -83,8 +81,7 @@ function renderLibrary(options) {
       : "";
   }
 
-  // Sliced after filtering/sorting and before the render loop below, same
-  // point renderLibraryDocuments() slices at.
+  // Sliced after filtering/sorting and before the render loop, as renderLibraryDocuments() does.
   const pageBar = $("library-pagination");
   if (libraryPageSize === "all" || !items.length) {
     pageBar?.classList.add("hidden");
@@ -651,7 +648,7 @@ function renderLibraryContextBars() {
   const chosen = [...librarySelection];
   bar.classList.toggle("hidden", chosen.length === 0);
   //: Every tick shows while anything is ticked; see `.is-choosing` in
-  //: 08-consistency.css for why this is a class and not a `:has()`.
+  //: 07-whiteboard-misc.css for why this is a class and not a `:has()`.
   $("library-grid").classList.toggle("is-choosing", chosen.length > 0);
   if (!chosen.length) return;
   $("library-selected-count").textContent =

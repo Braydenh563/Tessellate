@@ -1,10 +1,10 @@
-"""L-world-class-780 (rule 2, three clicks): the reach.js depth-4 crawl found the
+"""Source text: the palette commands are registered in client script with no server surface.
+
+L-world-class-780 (rule 2, three clicks): the reach.js depth-4 crawl found the
 activity panel's Running and History tabs four presses deep (Chat > More actions >
 Activity and past runs > tab; Library > Documents > Images > Running). Each of the
 panel's three tabs gets a palette command that opens it on that tab, so each is
 one chord and one pick away.
-
-Reads source text because the palette commands are registered in client script with no server surface.
 """
 
 from __future__ import annotations

@@ -66,7 +66,7 @@
     );
     if (!language) return;
     docLastTranslateLanguage = language;
-    const box = document.getElementById("chat-input");
+    const box = $("chat-input");
     if (!box) return toast("The chat isn't available right now.", "info");
     switchTab("chat");
     box.value = `Translate this into ${language}, and keep the formatting:\n\n${text}`;
@@ -127,7 +127,7 @@
     const box = docSurface();
     const text = (box?.text || "").trim();
     if (!text) return toast("Nothing to discuss yet.", "info");
-    const input = document.getElementById("chat-input");
+    const input = $("chat-input");
     if (!input) return toast("The chat isn't available right now.", "info");
     const range = box ? box.selection() : null;
     const selection = range ? box.text.slice(range.from, range.to).trim() : "";

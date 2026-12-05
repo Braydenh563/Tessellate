@@ -6,7 +6,9 @@
 function ocrWatchDock() {
   const dock = $("ocr-dock");
   if (!dock || ocrUi.dockObserver || typeof ResizeObserver === "undefined") return;
-  ocrUi.dockObserver = new ResizeObserver(() => {
+  ocrUi.dockObserver = new ResizeObserver((entries) => {
+    const entry = entries[entries.length - 1];
+    ocrUi.dockWidth = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
     ocrScheduleFitDock();
   });
   ocrUi.dockObserver.observe(dock);

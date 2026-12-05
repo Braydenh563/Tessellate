@@ -33,7 +33,7 @@ let currentSettingsSection = "models";
 //: seven panes began with a title and eleven began mid-thought, with a
 //: description, a status line or a group's small label). The ones without a
 //: head get the nav's own label as the same heading the others use
-//: (a `.dock.settings-pane-title`, styled in 08-consistency.css), made
+//: (a `.dock.settings-pane-title`, styled in 07-whiteboard-misc.css), made
 //: once and kept, so the word in the list and the word over the pane can
 //: never disagree.
 //: **Arrow keys walk the pane list**, the way a sidebar of sections moves
@@ -207,6 +207,8 @@ function updatePeekAvailability(section) {
 // Preferences: otherwise it's a link to "somewhere in here, scroll and
 // find it yourself", which is what it was before this existed.
 async function openSettingsModal(section = "models", scrollToId = null) {
+  //: Built first: the control lookups below read the lazy body (settings-body.js).
+  surfaceBuild("settings");
   if (scrollToId && window.openAppearancePanel?.reveal?.($(scrollToId))) return; // a setting the panel holds is shown there
   //: **The control names its own section** (INBOX 444). A caller that passes
   //: both used to be right only until the control moved: Search relevance went
@@ -222,6 +224,16 @@ async function openSettingsModal(section = "models", scrollToId = null) {
   if (scrollToId) {
     const holder = $(scrollToId)?.closest(".settings-section");
     if (holder?.id.startsWith("settings-")) section = holder.id.slice("settings-".length);
+  }
+  //: **Popped out, Appearance answers its own links** (L-ui-modernisation-19): a help
+  //: badge or the companion's menu landed on the window's "open in its own panel" note,
+  //: not on the control. The panel holds the control, so the panel is where it lands.
+  const popped = $("settings-appearance")?.classList.contains("appearance-popped-out");
+  if (popped && section === "appearance") {
+    const found = scrollToId && $(scrollToId);
+    if (found && (await ensureModule("settingsUi"))) openSettingRow({ el: found, section });
+    else document.querySelector(".appearance-panel button[aria-current]")?.focus();
+    return;
   }
   surfaceBuild("settings");
   //: **The window's own listeners arrive before the window does** (the gzip
@@ -242,8 +254,8 @@ async function openSettingsModal(section = "models", scrollToId = null) {
   //: Your face in the head (`#settings-profile-btn`) redrawn on every open:
   //: reported still showing an older look (the owner at release) and not
   //: reproduced, so whatever path changed the look without a repaint, the
-  //: window never opens on a stale one.
-  paintUserMarks();
+  //: window never opens on a stale one. After a drawn frame: a new face's measure paid the window's restyle (L264).
+  afterFrames(() => setTimeout(paintUserMarks), 1);
   //: A frame on: focusing a button in a window just un-hidden lays the whole window out inside
   //: the press (60ms style + 12 layout at 4x), and the reads after it laid out a second time.
   afterFrames(() => $("settings-close").focus(), 1);
@@ -279,32 +291,14 @@ async function openSettingsModal(section = "models", scrollToId = null) {
       for (let fold = found.closest("details"); fold; fold = fold.parentElement?.closest("details")) {
         fold.open = true;
       }
-      // **Scroll to what the user can see, not to the element that holds the
-      // value.** Every `<select>` in this app is replaced at runtime by an
-      // opener button plus a menu (`enhanceSelect`), and the native control
-      // is kept only for its value, its label association and the
-      // accessibility tree: as a 1x1 clipped, fully transparent box.
-      //
-      // A deep link that targets a select id therefore scrolled to a point
-      // with no visible control at it, and, worse, because it fails
-      // silently: put the `flash` highlight on an invisible element, so the
-      // "here is the setting you asked for" cue never appeared at all. Found
-      // by measuring: the modal opened on the right section with the select
-      // present and `selectInView: false`.
-      //
-      // `.select-shell` is the wrapper `enhanceSelect` puts around both, so
-      // it is the visible representative of any enhanced select and the
-      // right thing to scroll to and highlight. A select that was never
-      // enhanced has no shell and is its own target, unchanged.
+      // **Scroll to what the user can see.** `enhanceSelect` replaces every
+      // `<select>` with an opener button and keeps the native one as a 1x1
+      // transparent box, so a deep link scrolled to nothing visible and flashed
+      // an invisible element. `.select-shell` wraps both: it is the target; a
+      // select never enhanced has no shell and is its own target.
       const target = found.closest(".select-shell") || found;
-      // A target with no layout box cannot be scrolled to or highlighted, and
-      // trying is a silent no-op that looks like the deep link is broken.
-      // This is a real state, not a defensive guard: several settings are
-      // gated on a backend being present (`#models-config` is hidden outright
-      // when no local model server is detected), so a link into one of them
-      // legitimately lands on a `display: none` control. Opening the section
-      // is still right, it is where the explanation lives, so only the
-      // scroll and flash are skipped.
+      // No layout box (a setting gated on a missing backend is hidden outright):
+      // the section still opens, where the explanation lives; scroll and flash are skipped.
       if (!target.getClientRects().length) return;
       //: **The ring is `flashRevealed`'s now** (app.js), the one every
       //: catalogue row lands with. This used to add `flash` alone, which
@@ -313,19 +307,16 @@ async function openSettingsModal(section = "models", scrollToId = null) {
       //: link to anything else scrolled and drew nothing. Measured while
       //: making the Tools and features rows land on their settings.
       flashRevealed(target);
-      // The helper takes it off again, the way flashEntry and flashReminder both already
-      // do. Reported directly: "the search relevance settings section stays
-      // highlighted permanently and doesn't return to normal."
-      //
-      // This was the one of the three flash call sites with no cleanup, and it
-      // looked harmless because the animation ends on `transparent`, so on an
-      // ordinary machine the highlight does fade and the stuck class is
-      // invisible. Under reduced motion (`data-motion="reduced"`) the stylesheet
-      // deliberately swaps the animation for a *static* outline and background
-      // (see .flash-target.flash there), and with nothing ever removing the
-      // class that static highlight is permanent. A value that is only wrong
-      // under a setting the author does not have on is exactly the shape this
-      // codebase keeps getting caught by.
+      //: **Re-aimed once the scroll ends** (L447: at 390 the row sat at y 1527 of 900, and
+      //: a reopen left a 9,000px row off screen). A smooth scroll aims at where the row was
+      //: when it began, and the pane grows under it; the end is checked and finished instantly.
+      const settle = () => {
+        const at = target.getBoundingClientRect();
+        if (at.top < 0 || at.bottom > innerHeight) target.scrollIntoView({ block: "center" });
+      };
+      document.addEventListener("scrollend", settle, { once: true, capture: true });
+      setTimeout(settle, 2500);
+      // The helper takes the ring off again (a static outline under reduced motion would stay).
     });
   }
 }
@@ -1684,8 +1675,10 @@ function startBgArt() {
     requested: bgMotion === "moving",
     restart: () => { if (bgArtOn()) startBgArt(); },
   };
-  //: **A slider restyles; it never regenerates the picture** (the owner, 2026-12-01: an 11-step drag rebuilt it 11 times).
-  //: Drawn anew only when what it is drawn from changed; density is left out (the intensity slider's release rebuilds).
+  //: **A slider restyles; it never regenerates the picture** (the owner, 2026-12-01: every move of an Appearance slider
+  //: rebuilt the background, 11 rebuilds for an 11-step drag). Every appearance change re-applies the palette, which
+  //: asks for the art again; it is drawn anew only when what it is drawn from differs from what is on screen.
+  //: Density is left out of what counts: it follows the intensity slider, whose release rebuilds on purpose (settings-controls.js).
   const { restart, density, ...drawnFrom } = run;
   const key = JSON.stringify(drawnFrom);
   if (key === startBgArt.drawn && document.querySelector(".bg-art-canvas")) return;
@@ -1980,16 +1973,26 @@ async function refreshJobRuns() {
 }
 
 
-// A beat after a button inside a block with a line is pressed, and again once
-// the job has had time to finish: the line then shows "Running…" and keeps
-// itself fresh, or shows the ending of something quick.
+// After a button inside a block with a line is pressed, the line is asked
+// again until it changes: it then shows "Running…" and keeps itself fresh, or
+// shows the ending of something quick. **Until it changes, not twice**: a job
+// can wait its turn on the pool's lane (measured 2026-11-29: a rebuild queued
+// 9 s behind the start-up work, then ran in 9 ms), and the fixed 0.5 s and 3 s
+// looks both read "not run yet", so the line never showed the run.
 document.addEventListener("click", (event) => {
+  const JOB_LINE_WATCH_MS = 30000;
   const button = event.target.closest && event.target.closest("button");
   if (!button) return;
   for (let node = button.parentElement; node && node !== document.body; node = node.parentElement) {
-    if (node.querySelector("[data-job-line]")) {
-      setTimeout(refreshJobRuns, 500);
-      setTimeout(refreshJobRuns, 3000);
+    const line = node.querySelector("[data-job-line]");
+    if (line) {
+      const before = line.textContent;
+      const until = Date.now() + JOB_LINE_WATCH_MS;
+      const look = async () => {
+        await refreshJobRuns();
+        if (line.isConnected && line.textContent === before && Date.now() < until) setTimeout(look, 1500);
+      };
+      setTimeout(look, 500);
       return;
     }
   }

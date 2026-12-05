@@ -1,4 +1,6 @@
-"""L78: a Library search that finds words inside a chat says which turn has them."""
+"""Source text: the turn label in Library results is drawn by page JS that needs a browser, so the test pins the source that shows it.
+
+L78: a Library search that finds words inside a chat says which turn has them."""
 
 from __future__ import annotations
 

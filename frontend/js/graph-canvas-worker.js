@@ -134,7 +134,11 @@
     // stale worker is invisible, nothing logs, the map just behaves like the
     // build before last. The stamp is the worker file's own, from the map
     // the served page carries (`lazyAssetStamp`, app.js).
-    s.worker = new Worker(`/js/graph-worker.js${lazyAssetStamp("/js/graph-worker.js")}`);
+    //: The tab's map takes the worker its bundle's load started (`ensureModule`, L-general-87).
+    const early = s === gcTab ? ensureModule.graphWorker : null;
+    ensureModule.graphWorker = early ? null : ensureModule.graphWorker;
+    s.worker = early || new Worker(`/js/graph-worker.js${lazyAssetStamp("/js/graph-worker.js")}`);
+    if (early?.failed) s.workerFailed = true;
     s.worker.onerror = () => {
       s.workerFailed = true;
     };

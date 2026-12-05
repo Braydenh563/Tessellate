@@ -106,7 +106,7 @@ def _touched_clause(label: str, ids: list[int]) -> str:
     return f" [{label} touched this step: {text}]"
 
 
-def _step_answer(answer: str, step_changes: list[dict], truncated: str = "") -> str:
+def _step_answer(answer: str, step_changes: list[dict], truncated: str = "", limit: int = STEP_ANSWER_CHARS) -> str:
     """What the next step's history records for this one: the model's own
     words, plus which notes and documents it actually touched, if any did.
 
@@ -137,11 +137,11 @@ def _step_answer(answer: str, step_changes: list[dict], truncated: str = "") -> 
     if truncated:
         summary += f" [{truncated}]"
     if not summary:
-        return (answer[:STEP_ANSWER_CHARS] if answer else "") or "(nothing said)"
+        return (answer[:limit] if answer else "") or "(nothing said)"
     # Truncate the model's own words first, not the ids, a next step that
     # cannot see what happened is guessing; the prose is what it can afford
     # to lose.
-    base = answer[: max(0, STEP_ANSWER_CHARS - len(summary))] if answer else ""
+    base = answer[: max(0, limit - len(summary))] if answer else ""
     return (base or "(nothing said)") + summary
 
 
@@ -454,10 +454,16 @@ def _tag_arguments(event: dict) -> tuple[str, ...]:
 
 
 def _remember(state: dict, key: str, value) -> None:
-    """Add one value to a list in the state, keeping order and no duplicates."""
+    """Add one value to a list in the state, newest last and no duplicates.
+
+    A value seen again moves to the end: the state line names the newest
+    (`skills.state_line`), and a note a later step read is the one it is
+    talking about. Kept in first-seen order, Find loose ends' write-up was
+    shown the first page of `list_notes` instead of the eight candidates it
+    had just read, and fetched those (owner's eval, 2026-11-29)."""
     seen = state.setdefault(key, [])
     if value in seen:
-        return
+        seen.remove(value)
     seen.append(value)
     if len(seen) > MAX_STATE_TRACKED:
         del seen[0]
@@ -732,6 +738,10 @@ def _plan_step_offer(setup: _RunSetup, index: int, offered: list[str] | None) ->
     return named[0] if offered is None and named and named[0] else offered
 
 
+#: The tools a write-up step keeps: asking the person changes nothing.
+ASKS = frozenset({"ask_user"})
+
+
 def _step_tools(spec: dict, allowed: list[str] | None, small_model: bool) -> list[str] | None:
     """Which tools this one step is offered.
 
@@ -746,6 +756,13 @@ def _step_tools(spec: dict, allowed: list[str] | None, small_model: bool) -> lis
     if not small_model:
         return allowed
     named = [name for name in (spec.get("tools") or []) if allowed is None or name in allowed]
+    if spec.get("expects") == "answer_only":
+        # **A write-up step is offered only what it names** (owner's eval,
+        # 2026-11-29): handed the whole list and told to use it, a 3B re-read
+        # notes 70, 69 and 68 until "List each loose end" ran out of rounds,
+        # and "Offer to save the explanation" called create_note. Asking the
+        # person is not a write, so it stays.
+        return named + [name for name in allowed or [] if name in ASKS and name not in named]
     return named or allowed
 
 
@@ -948,6 +965,7 @@ class _Seen:
     said: list[str] = dc_field(default_factory=list)
     failures: list[str] = dc_field(default_factory=list)
     ran_out: bool = False
+    stuck: bool = False
     called: set[str] = dc_field(default_factory=set)
     #: Every tool event of the turn, in order, so the paging check can ask what
     #: the *last* call of the step's own tool came back with.
@@ -1049,8 +1067,11 @@ def _note_event(seen: _Seen, run: _RunState, event: dict) -> None:
             seen.failures.append(str(event.get("error") or event.get("label")))
     elif kind == "limit":
         # The step used every round it had and was still calling tools.
-        # Whatever it says next is a stopping notice, not the step's result.
-        seen.ran_out = True
+        # Whatever it says next is a stopping notice, not the step's result,
+        # unless the step had stopped: its last round only repeated or reached
+        # for tools it was not offered (`agent._settle`), and it answered.
+        seen.stuck = bool(event.get("stuck"))
+        seen.ran_out = not seen.stuck
         #: **A budget stop is not a rounds stop.** Out of rounds means "this
         #: step is bigger than a step": Resume it, split it, try again. Out of
         #: budget means the *run* is over, so re-planning this step would spend
@@ -1162,6 +1183,10 @@ def _judge_turn(run: _RunState, st: _StepState, seen: _Seen) -> Iterator[dict]:
     is over, and leaves it None when the step is to be tried again."""
     answer = "".join(seen.said).strip()
     step_changes = run.changes[seen.changes_before :]
+    if seen.stuck and st.spec.get("expects") == "notes_changed":
+        # A write step that stopped may have stopped half way through the
+        # notebook: Resume, not a tick (`tests/test_long_runs.py`).
+        seen.ran_out = True
     stop = _stop_reason(run, seen, answer)
     if stop is not None:
         state, reason, fail_reason, replannable = stop
@@ -1194,7 +1219,7 @@ def _judge_turn(run: _RunState, st: _StepState, seen: _Seen) -> Iterator[dict]:
         st.truncated = _truncation_note(run)
     if seen.handed_over or _contract_met(st.spec, seen.called, step_changes, answer):
         yield _done_event(st, step_changes, seen.called)
-        run.step_history.append({"question": st.step, "answer": _step_answer(answer, step_changes, st.truncated)})
+        run.step_history.append({"question": st.step, "answer": _step_answer(answer, step_changes, st.truncated), "whole": True})
         st.outcome = "done"
         return
     if st.attempt < st.attempts:
@@ -1438,6 +1463,7 @@ def _run_skill(
     only_step = _clamp_only_step(only_step, steps)
     if only_step is not None and step_text:
         skill, steps, specs = _reword_step(skill, steps, specs, only_step, step_text)
+    steps, specs = _filled_steps(skill, values, steps, specs)
     allowed = skill.get("tools") or None
     if small_model is None:
         # "Auto": the model's own name is the only size hint available before a
@@ -1522,6 +1548,17 @@ def _reword_step(
     return {**skill, "steps": steps, "step_specs": specs}, steps, specs
 
 
+def _filled_steps(skill: dict, values: dict | None, steps: list[str], specs: list[dict]) -> tuple[list[str], list[dict]]:
+    """The steps as the person and the log read them, inputs filled in: the
+    prompt was already filled (`skills.step_instruction`), but the plan card
+    and every step event showed "notes on {{concept}}" (owner's eval run,
+    2026-11-29)."""
+    filled = skills.input_values(skill, values)
+    steps = [skills.fill(step, filled) for step in steps]
+    specs = [{**spec, "text": skills.fill(spec["text"], filled)} if isinstance(spec.get("text"), str) else spec for spec in specs]
+    return steps, specs
+
+
 def _plan_event(
     session: Session,
     skill: dict,
@@ -1576,6 +1613,10 @@ def _turn_for(
         offered: list[str] | None = allowed,
         must_call: bool = False,
     ) -> Iterator[dict]:
+        # An empty offer means no tool at all (`_step_tools`), but an empty
+        # allowlist means the whole registry to `run_agent`: every tool is
+        # barred instead, off the wire and refused if written as text.
+        none = offered is not None and not offered
         return agent.run_agent(
             session,
             question,
@@ -1586,15 +1627,18 @@ def _turn_for(
             profile=profile,
             history=turn_history,
             persona_prompt=persona_prompt,
-            allowed_tools=offered,
+            allowed_tools=(allowed or sorted(tools.TOOLS)) if none else offered,
             # A run may not start another run. A skill that *declares* its
             # tools is already safe (`skills.NEVER_IN_A_SKILL` refuses these at
             # save time), but a skill with no allowlist, and every ad-hoc plan
             #, is offered the whole registry, `make_plan` included. A plan
             # step that plans again would nest runs with fresh rounds each.
-            blocked_tools=tools.RUN_STARTERS,
+            blocked_tools=tools.RUN_STARTERS | set(tools.TOOLS) if none else tools.RUN_STARTERS,
             max_rounds=STEP_ROUNDS if has_steps else agent.MAX_ROUNDS,
             earned_rounds=STEP_EARNED_ROUNDS if has_steps else agent.EARNED_ROUNDS,
+            # A step that has its result and only repeats or reaches for a
+            # tool it was not offered is told to answer (`agent._settle`).
+            settle=has_steps,
             exhausted_note=note,
             # The run draws its own card; a step's rounds are not a second one.
             show_plan=False,

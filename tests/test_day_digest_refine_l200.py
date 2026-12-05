@@ -64,3 +64,19 @@ def test_the_route_refines_count_lines_when_a_model_runs(client, monkeypatch) ->
     got = client.get("/insights/day", params={"refine": "1"}).json()
     assert got["lines"][0]["text"].startswith("Today One reminder")
     assert client.get("/insights/day").json()["lines"][0]["text"] == LINES[0]["text"]
+
+
+def test_a_model_that_failed_is_not_asked_again_in_the_same_digest() -> None:
+    """Owner's log, 2026-11-30 (INBOX 1848 b): the first line's call failed
+    after 6.1 s and the next line asked again and failed in 1 ms (the client's
+    down mark). One failure ends the refinement; every line keeps the engine's
+    words."""
+    calls: list[str] = []
+    lines = [dict(LINES[0]), {**LINES[0], "text": "3 notes changed since yesterday.", "links": []}]
+
+    def boom(prompt: str) -> str:
+        calls.append(prompt)
+        raise RuntimeError("down")
+
+    assert day_digest.refine(lines, boom) == lines
+    assert len(calls) == 1

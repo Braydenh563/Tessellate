@@ -269,6 +269,9 @@ for _name, _messages in EXPECTED_RULE4.items():
 #: fault. Anything that passes `true` and is not a failed request's own
 #: `.message` has to appear here.
 FAULTS = {
+    'reminder-edit.js': {
+        'voiceLine("failed", "add the outcome to its note", e.message)': 'the read or the save of the note failed (a refused write, a locked note)',
+    },
     'shared-intake.js': {
         'voiceLine("failed", "take the shared image", "share it again")': 'the share target\'s cached files could not be read back or uploaded',
     },

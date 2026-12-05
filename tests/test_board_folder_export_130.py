@@ -83,7 +83,7 @@ def test_the_export_dialog_offers_it():
     js = frontend_text("whiteboard.js")
     start = js.index("const WB_EXPORT_FORMATS = [")
     table = js[start : js.index("\n];\n", start)]
-    assert 'value: "folder", label: "Folder with notes"' in table
+    assert 'value: "folder", label: "Notes folder"' in table
     assert '"/export/board-folder"' in table
 
 

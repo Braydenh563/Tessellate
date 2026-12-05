@@ -16,10 +16,12 @@
 // been asked for before it, and whether the gesture did its thing.
 //   BASE=... FIRST=1 [W=390] [THEME=dark] [ONLY=edit] node search1005-lazy.js
 const { boot, PW } = require('./lib.js');
+// The sweep asserts the lazy names are NOT real at boot; the re-run list's SWEEP_EAGER=1 loads every module first.
+delete process.env.SWEEP_EAGER;
 if (process.env.FIRST) { firstUse(); return; }
 
 async function firstUse() {
-  const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+  const { chromium } = require('playwright');
   const BASE = process.env.BASE || 'http://127.0.0.1:8781';
   const width = Number(process.env.W || 1440);
   const phone = width < 600;
@@ -103,7 +105,7 @@ async function firstUse() {
         await page.evaluate(() => document.activeElement?.blur?.());
         await page.keyboard.press('m');
       },
-      result: () => { const el = document.getElementById('chord-guide'); return { ok: Boolean(el) && !el.classList.contains('hidden') && el.querySelectorAll('.chord-guide-row').length === 12 }; },
+      result: () => { const el = document.getElementById('chord-guide'); return { ok: Boolean(el) && !el.classList.contains('hidden') && el.querySelectorAll('.chord-guide-row').length === Object.keys(TAB_JUMP_KEYS).length + Object.keys(CHORD_ACTIONS).length }; },
     },
     // Four more doors a person reaches in the first seconds: Ctrl+K, the
     // status bar's Guide, a note card's category chip, and Manage categories.
@@ -222,7 +224,9 @@ async function firstUse() {
 }
 
 const W = Number(process.env.W || 1440);
-const SETTINGS = ['runEmbeddingFallback', 'resetAllFeatureModels', 'applyChatModel', 'applyOcrModel', 'applyUtilityModel', 'applyVisionModel', 'addTemplate', 'saveRunBudget', 'saveWebSearchSettings', 'restartMemoryMap', 'findDuplicates', 'renderDuplicateGroups', 'mergeDuplicateGroup', 'saveExportSaveDir', 'addMemoryByHand', 'refreshSearxngHost', 'applyBackendChoice', 'saveModelContextWindow', 'addPersona'];
+//: The settings handlers (runEmbeddingFallback, saveRunBudget, addPersona, ...) are private to settings-controls.js's closure now, so
+//: the window's names are the bundle's exported ones (app.js LAZY_ENTRY_POINTS); the handlers are exercised below (Find duplicates, the run budget).
+const SETTINGS = ['refreshSearxngHost', 'renderPrefs', 'renderWebSearch', 'syncEmbeddingPickerState', 'renderStatusBarSettings', 'renderLanAccess', 'renderMemorySettings', 'renderAccount', 'renderAutonomousReview', 'renderToolSettings', 'renderSkillSettings'];
 const LIBRARY = ['showDetailDialog', 'calloutMenuItems', 'pickNotesDialog', 'addBoardToNote'];
 
 (async () => {
@@ -231,8 +235,9 @@ const LIBRARY = ['showDetailDialog', 'calloutMenuItems', 'pickNotesDialog', 'add
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
   page.on('requestfailed', (r) => errors.push('requestfailed: ' + r.url()));
+  page.on('response', (r) => { if (r.status() === 404) console.log('404', r.url()); });
   const checks = {};
-  const types = (names) => page.evaluate((ns) => Object.fromEntries(ns.map((n) => [n, typeof window[n] === 'function' ? (window[n].toString().length < 220 ? 'stand-in' : 'real') : typeof window[n]])), names);
+  const types = (names) => page.evaluate((ns) => Object.fromEntries(ns.map((n) => [n, typeof window[n] === 'function' ? (/ensureModule\(module\)/.test(window[n].toString()) ? 'stand-in' : 'real') : typeof window[n]])), names);
   const allReal = (t) => Object.values(t).every((v) => v === 'real');
   const noneReal = (t) => Object.values(t).every((v) => v !== 'real');
 
@@ -287,10 +292,13 @@ const LIBRARY = ['showDetailDialog', 'calloutMenuItems', 'pickNotesDialog', 'add
   // The bundle split since: showDetailDialog stays with the Library,
   // calloutMenuItems is documents.js's and pickNotesDialog and addBoardToNote
   // whiteboard.js's (lazy-entries.js), so each tab is opened in turn.
-  for (const tab of ['library', 'documents', 'whiteboard']) {
+  //: The boards are a Library sub-tab now (there is no whiteboard tab), so that is the third door.
+  for (const tab of ['library', 'documents']) {
     await page.evaluate((t) => switchTab(t), tab);
     await page.waitForTimeout(3500);
   }
+  await page.evaluate(() => { switchTab('library'); document.querySelector('#library-subtabs [data-target="library-view-whiteboard"]')?.click(); });
+  await page.waitForTimeout(3500);
   const lAfter = await types(LIBRARY);
   console.log('library after', JSON.stringify(lAfter));
   checks['library bundle: every moved name is real once the tab is open'] = allReal(lAfter);
@@ -319,16 +327,19 @@ const LIBRARY = ['showDetailDialog', 'calloutMenuItems', 'pickNotesDialog', 'add
   checks['library bundle: calloutMenuItems returns menu items'] = typeof callout === 'number' && callout > 0;
 
   // --- The "m" chord --------------------------------------------------------------------------
+  //: Off the boards: an open board's M is its highlighter, not the tab chord (`wbOwnsChord`).
+  await page.evaluate(() => switchTab('dashboard'));
   await page.waitForTimeout(3500);
   await page.evaluate(() => { document.activeElement?.blur?.(); });
   await page.keyboard.press('m');
   await page.waitForTimeout(400);
   const guide = await page.evaluate(() => {
     const el = document.getElementById('chord-guide');
-    return { shown: Boolean(el) && !el.classList.contains('hidden'), rows: el ? el.querySelectorAll('.chord-guide-row').length : 0 };
+    //: One row per chord target (settings-wiring.js: the tab jumps and the actions), not a fixed 12 the guide has outgrown.
+    return { shown: Boolean(el) && !el.classList.contains('hidden'), rows: el ? el.querySelectorAll('.chord-guide-row').length : 0, want: Object.keys(TAB_JUMP_KEYS).length + Object.keys(CHORD_ACTIONS).length };
   });
   console.log('chord guide', JSON.stringify(guide));
-  checks['chord: m draws the 12-row guide'] = guide.shown && guide.rows === 12;
+  checks['chord: m draws a row for every target'] = guide.shown && guide.rows === guide.want;
 
   checks['zero console / page errors'] = errors.length === 0;
   if (errors.length) console.log('ERRORS', JSON.stringify(errors.slice(0, 8)));

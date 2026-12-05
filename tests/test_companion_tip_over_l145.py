@@ -1,4 +1,6 @@
-"""L145 in the app: a thrown companion drops what it holds. Grabbed in a prop act, the prop lies tipped over at its feet for
+"""Source text: the tipped prop is a CSS class and a JS timer in the page that need a browser to show, so the test pins their source against the desk's table.
+
+L145 in the app: a thrown companion drops what it holds. Grabbed in a prop act, the prop lies tipped over at its feet for
 `NMB_THROW.tip` once it has landed (`companionThrowTip`, `nmb-tip-<act>` in atlas-lazy.css), as the desk's does (`props.TIP_PROPS`)."""
 
 from __future__ import annotations

@@ -43,6 +43,9 @@ function measure(sel) {
   const layout = bar.querySelector('.doc-toolbar-layout');
   return {
     controls: rects.length, outside, overlaps,
+    //: Where the strip and each stray control sit, so a failing line says by how much.
+    bar: [Math.round(br.left), Math.round(br.right)],
+    at: rects.filter(({ name }) => outside.includes(name)).map(({ name, r }) => [name, Math.round(r.left), Math.round(r.right)]),
     sideways: bar.scrollWidth - bar.clientWidth,
     h: Math.round(br.height), w: Math.round(br.width),
     folded: over, more: more ? !more.hidden : null,
@@ -165,7 +168,9 @@ function check(label, m) {
       const fp = await page.$('#doc-focus-prose');
       if (fp) {
         // The grip's width, set on the page, carries into focus mode.
-        const gripW = await page.evaluate(() => docProseApplyWidth(400));
+        //: What `docProseApplyWidth` does (private to its module now, and the grip needs the panel open):
+        //: the property on the tab page and the saved width, which focus mode then reads.
+        const gripW = await page.evaluate(() => { document.getElementById('tab-documents').style.setProperty('--doc-prose-w', '400px'); prefs.set('docProseWidth', '400'); return 400; });
         await fp.click();
         await page.waitForTimeout(500);
         const p2 = await page.evaluate(prose);
@@ -175,11 +180,11 @@ function check(label, m) {
           const barR = bar.checkVisibility() ? bar.getBoundingClientRect().right : 0;
           return { panelLeft: Math.round(panel.left), barRight: Math.round(barR) };
         });
-        // Above 720 the grip width, held to half the window; on a phone the
+        // From 820 (the focus panel's phone breakpoint) the grip width, held to half the window; on a phone the
         // window less its two --space-4 gutters.
-        const want = width > 720 ? Math.min(gripW, width / 2) : width - 2 * 9.6;
+        const want = width >= 820 ? Math.min(gripW, width / 2) : width - 2 * 9.6;
         p2.gripW = gripW; p2.want = Math.round(want); Object.assign(p2, geo);
-        const under = width > 720 && geo.barRight > geo.panelLeft + 0.5;
+        const under = width >= 820 && geo.barRight > geo.panelLeft + 0.5;
         const bad = p2.hidden || p2.sideways > 0 || p2.cut.length || Math.abs(p2.w - want) > 1.5 || under;
         if (bad) failures++;
         console.log(`${bad ? 'FAIL' : 'ok  '} ${mode} ${width} focus suggestions`, JSON.stringify(p2));

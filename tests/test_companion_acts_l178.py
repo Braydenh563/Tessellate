@@ -1,4 +1,6 @@
-"""L178: the catalogue's ten idle acts that neither companion had, built on both from the one table.
+"""Source text: the acts are drawn by two companions' JS and Python code from one catalogue, and the check is that each act has a builder on both sides, which is a fact about source.
+
+L178: the catalogue's ten idle acts that neither companion had, built on both from the one table.
 
 Definition of done (L178): every `idle_act` in `frontend/companion-catalogue.json` is built on both sides (it was 10
 missing on both before this), each prop act draws its prop in phases on the desk and in the app, each has its pose in
@@ -49,8 +51,9 @@ def _registered() -> None:
     extras.register()
 
 
-#: Played inside the desk's hang (the engine's one-hand path, not the Mind's table): BACKLOG section 15, "Desk hang acts".
-IN_THE_HANG = {"act.sloth", "act.hang_by_feet"}
+#: Was {"act.sloth", "act.hang_by_feet"} (BACKLOG section 15, "Desk hang acts"); the desk frames for both were drawn
+#: (L-ui-modernisation-10) and arrived at the #230 merge, so no idle act is missing on either side now.
+IN_THE_HANG: set[str] = set()
 
 
 def test_no_idle_act_in_the_catalogue_is_missing_on_either_side() -> None:

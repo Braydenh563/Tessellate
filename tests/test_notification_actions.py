@@ -7,7 +7,7 @@ toast builder that did not use `.toast-action`), and "all notifiactions that
 contain links or buttons need to show and be accessible in the notifications
 panel" (a toast's action lived for eight seconds and was gone).
 
-These pin the shape in the source; `scratchpad/ui-sweeps/notif1005-sweep.js`
+These pin the shape in the source; `scratchpad/ui-sweeps/notif1005.js PART=sweep`
 measures it in a browser (the gap, the centre line, the panel rows, five
 kinds of action toast and their rows) at 1440 and 390, light and dark.
 """

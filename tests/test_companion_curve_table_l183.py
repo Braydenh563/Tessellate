@@ -1,4 +1,6 @@
-"""Brief 34's rules for the companion's motion, as built (L183, 2026-11-14).
+"""Source text: the rule is that no animation file holds a literal easing, which is a fact about the words in the source and not about any one run.
+
+Brief 34's rules for the companion's motion, as built (L183, 2026-11-14).
 
 - One curve table: every Web Animation the companion files start eases through `NMB_CURVE`
   (avatars.js), never a literal. Measured: 18 distinct easing literals across eight files became

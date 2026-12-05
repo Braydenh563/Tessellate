@@ -9,7 +9,7 @@
 // Three scrolls, each with the main thread kept busy 12ms a frame (a heavy
 // page): 8 to 16px wheel steps every frame, a programmatic smooth scroll
 // (`scrollTo({behavior: "smooth"})`), and a long fast wheel flick.
-// Env: TAB (notes), CARD (#entry-list li[data-id]), BUSY (12, ms a frame), OUT (json).
+// Env: TAB (notes), CARD (#entry-list > li, the note cards; the sidebar category rows are li too), BUSY (12, ms a frame), OUT (json).
 // Exits 1 when more than a tenth of a phase's frames have the gap off its
 // usual value by more than 1px. Measured: riding the scroll (a
 // ScrollTimeline), 2 to 6% off, each a single frame at a gesture's start
@@ -19,10 +19,11 @@
 const fs = require('fs');
 const os = require('os');
 const { boot } = require('./lib.js');
-const OUT = process.env.OUT || `${os.tmpdir()}/companion-smooth.json`;
+//: Beside CI's sweep logs (SWEEP_LOGS, uploaded as an artifact), so a failure there can be read frame by frame.
+const OUT = process.env.OUT || `${process.env.SWEEP_LOGS || os.tmpdir()}/companion-smooth.json`;
 const BUSY = Number(process.env.BUSY || 12);
 (async () => {
-  const { browser, page } = await boot({ viewport: { width: 1440, height: 900 } });
+  const { browser, page } = await boot({ daytime: true, viewport: { width: 1440, height: 900 } });
   const decoder = await page.context().newPage();
   await decoder.setContent('<canvas id="c"></canvas>');
   const have = await page.evaluate(async () => (await apiJson('/entries?limit=50')).length || 0).catch(() => -1);
@@ -30,8 +31,16 @@ const BUSY = Number(process.env.BUSY || 12);
     await page.evaluate(async (n) => {
       for (let i = 0; i < n; i += 1) await apiJson('/entries', { method: 'POST', body: JSON.stringify({ content: `Smooth probe note ${i}. A line of words so the card has a body to it, and a second sentence for height.` }) });
     }, 16 - have);
+    // The app polls for changes made elsewhere and re-renders the list when it finds them (/entries/changes, about
+    // every 10s): notes this run just made would replace the stamped card mid-measure on a fresh data dir. Load the
+    // page again, so it has them from the start and there is nothing for the poll to find.
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(800);
+    if (await page.isVisible('#lock-password')) { await page.fill('#lock-password', 'testpassword123'); await page.click('#lock-submit'); }
+    await page.waitForFunction(() => typeof revealTab === 'function' && typeof ensureModule === 'function', null, { timeout: 20000 });
+    await page.waitForTimeout(1500);
   }
-  await page.evaluate(() => { const b = $('avatar-buddy'); b.value = 'me'; b.dispatchEvent(new Event('change', { bubbles: true })); });
+  await page.evaluate(async () => { await ensureModule('settingsControls'); const b = $('avatar-buddy'); b.value = 'me'; b.dispatchEvent(new Event('change', { bubbles: true })); });
   await page.evaluate(() => localStorage.removeItem('nm-buddy-spots'));
   await page.evaluate((t) => revealTab(t), process.env.TAB || 'notes');
   await page.waitForTimeout(3000);
@@ -61,7 +70,7 @@ const BUSY = Number(process.env.BUSY || 12);
     nmb.pinned = false;
     clearTimeout(nmb.timer);
     return { x: nmb.x, y: nmb.y, cardTop: r.top, riding: !!nmb.ride, glued: !!nmb.glue };
-  }, process.env.CARD || '#entry-list li[data-id]');
+  }, process.env.CARD || '#entry-list > li');
   console.log('setup', JSON.stringify(setup));
   if (setup.error) { await browser.close(); process.exitCode = 1; return; }
   const cdp = await page.context().newCDPSession(page);
@@ -76,6 +85,22 @@ const BUSY = Number(process.env.BUSY || 12);
     const spin = () => { const t = performance.now(); while (performance.now() - t < ms) { /* a heavy page */ } if (window.__busy) requestAnimationFrame(spin); };
     requestAnimationFrame(spin);
   }, BUSY);
+  //: What the page did around each frame (the log below reads it on a run with off frames): each write to the
+  //: companion's own transform (a script move: `nameMarkBuddyPut`, a catch-up) and, once a frame, whether it rides the
+  //: scroll, the area's scrollTop and the ride's play state. Times are the screencast's (epoch seconds).
+  await page.evaluate(() => {
+    const buddy = document.getElementById('nm-buddy');
+    const at = () => +((performance.timeOrigin + performance.now()) / 1000).toFixed(4);
+    const trace = (window.__smoothTrace = []);
+    new MutationObserver((ms) => { for (const m of ms) trace.push({ t: at(), put: m.target.id || m.target.className, v: m.target.style.transform }); })
+      .observe(buddy, { attributes: true, attributeFilter: ['style'] });
+    const tick = () => {
+      const r = nmb.ride;
+      trace.push({ t: at(), ride: !!r, st: r ? Math.round(r.el.scrollTop * 10) / 10 : null, play: nmb.rideAnim?.playState || null, anims: buddy.getAnimations().length });
+      if (window.__busy) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
   await cdp.send('Page.startScreencast', { format: 'png', everyNthFrame: 1 });
   await page.waitForTimeout(400);
   await page.mouse.move(700, 600);
@@ -84,16 +109,19 @@ const BUSY = Number(process.env.BUSY || 12);
   for (let i = 0; i < 40; i += 1) { await page.mouse.wheel(0, -(8 + (i % 9))); await page.waitForTimeout(16); }
   await page.waitForTimeout(300);
   current = 'smooth';
-  await page.evaluate(() => { const c = document.querySelector('[data-probe-card]'); let s = c.parentElement; while (s && !(s.scrollHeight > s.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(s).overflowY))) s = s.parentElement; (s || document.scrollingElement).scrollBy({ top: 260, behavior: 'smooth' }); });
-  await page.waitForTimeout(900);
-  await page.evaluate(() => { const c = document.querySelector('[data-probe-card]'); let s = c.parentElement; while (s && !(s.scrollHeight > s.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(s).overflowY))) s = s.parentElement; (s || document.scrollingElement).scrollBy({ top: -260, behavior: 'smooth' }); });
-  await page.waitForTimeout(900);
+  for (let rep = 0; rep < 3; rep += 1) {
+    await page.evaluate(() => { const c = document.querySelector('[data-probe-card]'); let s = c.parentElement; while (s && !(s.scrollHeight > s.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(s).overflowY))) s = s.parentElement; (s || document.scrollingElement).scrollBy({ top: 260, behavior: 'smooth' }); });
+    await page.waitForTimeout(900);
+    await page.evaluate(() => { const c = document.querySelector('[data-probe-card]'); let s = c.parentElement; while (s && !(s.scrollHeight > s.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(s).overflowY))) s = s.parentElement; (s || document.scrollingElement).scrollBy({ top: -260, behavior: 'smooth' }); });
+    await page.waitForTimeout(900);
+  }
   current = 'flick';
   for (let i = 0; i < 6; i += 1) { await page.mouse.wheel(0, 40); await page.waitForTimeout(16); }
   for (let i = 0; i < 6; i += 1) { await page.mouse.wheel(0, -40); await page.waitForTimeout(16); }
   await page.waitForTimeout(400);
   await cdp.send('Page.stopScreencast');
   await page.evaluate(() => { window.__busy = false; });
+  const trace = await page.evaluate(() => window.__smoothTrace || []);
   // Decode each frame and find the card's top edge and the companion's
   // bottom edge: the first and last rows with a run of their colour.
   const out = [];
@@ -148,6 +176,23 @@ const BUSY = Number(process.env.BUSY || 12);
   console.log(JSON.stringify(phases));
   await browser.close();
   const bad = Object.values(phases).some((p) => p.offShare === null || p.offShare > 0.1 || p.framesWhereCardMoved < 3);
+  //: Which frames were off, on every run with any (CI fails at 7 or 8 of about 70 and passes at 2 or 3; locally none):
+  //: their place in the phase and the card's and the companion's moves into them, so the log says whether they sit
+  //: at a gesture's start or turn or mid-scroll, and which of the two moved a frame early or late.
+  if (Object.values(phases).some((p) => p.framesOff)) {
+    for (const p of ['wheel', 'smooth', 'flick']) {
+      const rows = out.filter((o) => o.phase === p && o.gap !== null && o.buddyBottom - o.buddyTop > 80);
+      const t0 = rows[0]?.t || 0;
+      const off = rows.map((o, i) => ({ i, ms: Math.round((o.t - t0) * 1000), gap: o.gap, step: i ? o.cardTop - rows[i - 1].cardTop : 0, bstep: i ? o.buddyBottom - rows[i - 1].buddyBottom : 0 })).filter((o) => Math.abs(o.gap - phases[p].gap) > 1);
+      if (off.length) console.log('off', p, JSON.stringify(off));
+      //: The page's own record within 40ms before each off frame: a `put` there is a script move.
+      for (const o of off) {
+        const ft = rows[o.i].t;
+        const near = trace.filter((e) => e.t > ft - 0.04 && e.t <= ft + 0.005).map((e) => ({ ...e, t: Math.round((e.t - ft) * 1000) }));
+        console.log('  near', p, o.i, JSON.stringify(near));
+      }
+    }
+  }
   console.log(bad ? 'FAIL' : 'PASS');
   process.exitCode = bad ? 1 : 0;
 })();

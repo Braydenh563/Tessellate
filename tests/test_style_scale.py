@@ -320,7 +320,7 @@ PAGE_CONTAINERS = (
 #: `.dash-toolbar` moved off this list when it became a bar. It was a pure
 #: wrapper: transparent, no edge, no radius, two 28px controls sitting loose
 #: between the stats strip and the grid, which is what docks.md section 3 left
-#: open about it. 08-consistency.css now gives it the same surface every other
+#: open about it. The consistency rules (07-whiteboard-misc.css since UI plan 13b) give it the same surface every other
 #: head row in the app draws, so it paints, and by this list's own stated
 #: distinction a container that paints owns its padding. The membership test is
 #: "does it have a background", not "is it on the Dashboard": moving it is the
@@ -421,7 +421,7 @@ FALLBACK_ALLOWED = {
 VAR_WITH_FALLBACK = re.compile(r"var\(\s*(--[\w-]+)\s*,")
 #: A registered property (`@property --x { initial-value: ... }`) is declared
 #: on every element, so it counts: the Atlas companion's pose and lean
-#: properties are registered not to inherit (08-consistency.css says why).
+#: properties are registered not to inherit (07-whiteboard-misc.css says why).
 DECLARED = re.compile(r"(?m)^\s*(?:@property\s+)?(--[\w-]+)\s*[:{]")
 
 
@@ -476,9 +476,9 @@ def test_every_token_the_stylesheet_uses_is_declared_somewhere():
     """
     text = _stylesheet()
     declared = set(DECLARED.findall(text))
-    # Set from JavaScript rather than in the stylesheet. Each one is written
+    # Set from JavaScript rather than in the stylesheet (`--glide-w`, `--glide-h`: glideStrip, shell-reminders.js:344, paid for the five `--layer-*` bases). Each one is written
     # with `setProperty` on an element, so the sheet never declares it.
-    SET_BY_JS = {"--zoom", "--density", "--glass-blur", "--radius", "--page", "--bg-art-opacity"}
+    SET_BY_JS = {"--zoom", "--density", "--glass-blur", "--radius", "--page", "--bg-art-opacity", "--glide-w", "--glide-h"}
     missing = sorted({n for n in VAR_NO_FALLBACK.findall(text) if n not in declared} - SET_BY_JS)
     assert not missing, (
         "These tokens are used but declared nowhere, so they render as nothing "
@@ -828,17 +828,30 @@ def test_the_nested_surfaces_are_concentric():
 #: 2026-11-21 (L-world-class-364): the node radial block went from 07 to library-lazy.css: 07 is 40 to 39, the new home 25 to 26. The total did not move.
 #: 2026-11-14 (L-world-class-350): three of the whiteboard blocks went from 07 to library-lazy.css (22 to 25) and one
 #: of the run list to agent-runs-lazy.css; 07 is 44 to 40. The total did not move.
-#: 2026-12-05 (L-ui-modernisation-3): toolbar and menu rows on --control-h-dense and -lg (whiteboard
-#: bar, board menu, map strip, help toggles, table menu); caps lowered to the counts.
-#: 2026-12-05 (L459): Library-only rules went from 07 and 08 to library-lazy.css: after L-ui-modernisation-3, 07 is 31 to 28, 08 22 to 21, the new home 24 to 28.
-#: 2026-12-05 (L-ui-modernisation-3, second pass): the app icon, the Atlas mark in the help head, `.icon-btn` and the grounding thumbnail read --control-h-dense and -lg; 01 20 to 19, 05 32 to 31, 08 21 to 20, reply-kit 1 to 0.
-#: The total did not move; rules holding a literal height in 00 or 05 (which this ratchet does not count) stayed where they were.
+#: 2026-11-12: 08 dissolved (UI plan 13b); its 43 moved with their rules, none
+#: added: 01 21 to 26, 02 32 to 36, 03 19 to 20, 06 23 to 24, 07 44 to 64,
+#: characters-lazy.css 0 to 12 (296 in all before and after).
+#: 2026-11-12: 10's component rules moved beside their components (UI plan
+#: 13b, decision 19); its six moved with them, none added: 07 64 to 68, 09 6
+#: to 8, 10 6 to 0 (296 in all before and after).
+#: 2026-11-13: bar controls whose literal equalled a token read it
+#: (L-ui-modernisation-3: the board menus, the floating panel's select, the
+#: help toggles, the lightbox arrows), and the ceilings drop to what is
+#: served, which had slack in eight sheets: 296 to 264.
+#: 2026-11-14: 148 Library-only boot rules moved to library-lazy.css (UI plan
+#: 13b, L-ui-modernisation-31) and their literals went with them: 02 34 to 33,
+#: 06 23 to 22, 07 62 to 57, 09 7 to 3, library-lazy 22 to 30 (264 to 261; the
+#: rules from 00, which this count skips, stayed in boot).
+#: 2026-12-05, the two branches merged: each sheet set to what it serves, 261 to 250;
+#: the companion rules the other branch had moved went back to characters-lazy (07 57 to 43, characters 12 to 20).
+#: 2026-12-05, the second merge (L-ui-modernisation-3, the other branch's token pass ported onto the split sheets): each
+#: sheet set to what it serves, 250 to 240.
 LITERAL_HEIGHTS = {
-    "01-forms-settings.css": 19, "02-chat-graph.css": 30, "03-dashboard-widgets.css": 17,
-    "04-chat-dock-appearance.css": 23, "05-sidebars-themes.css": 31, "06-timeline-dialogs.css": 21,
-    "07-whiteboard-misc.css": 28, "08-consistency.css": 20, "09-editor.css": 5, "10-responsive.css": 6,
-    "library-lazy.css": 28, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
-    "inbox-lazy.css": 1, "chord-guide-lazy.css": 3, "characters-lazy.css": 20,
+    "01-forms-settings.css": 21, "02-chat-graph.css": 31, "03-dashboard-widgets.css": 18,
+    "04-chat-dock-appearance.css": 22, "05-sidebars-themes.css": 28, "06-timeline-dialogs.css": 21,
+    "07-whiteboard-misc.css": 40, "09-editor.css": 3,
+    "library-lazy.css": 31, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
+    "inbox-lazy.css": 1, "chord-guide-lazy.css": 3, "characters-lazy.css": 19,
 }
 LITERAL_HEIGHT = re.compile(r"(?<![-\w])(?:min-|max-)?height:\s*[0-9.]+(?:rem|px)\s*[;}]")
 
@@ -876,14 +889,7 @@ CIRCLE_ALLOWED = re.compile(
 
 #: Left at 50% by Brief 57, each a round control `PILL_CONTROLS` (test_ui_recipes)
 #: does not let be a capsule; 13c decides whether they stay round. Only shrinks.
-CIRCLES_LEFT = {
-    ".agent-steps:has(> :nth-child(2))>.agent-step::before": "the step dot on the agent's rail",
-    ".agent-steps:has(> :nth-child(2))>.tool-chip::before": "the step dot on a tool chip",
-    ".agent-steps:has(> :nth-child(2))>.tool-confirm::before": "the step dot on a confirmation",
-    ".wb-tool-group button": "the board's round tool buttons",
-    ".entry-meta.note-meta > .chip.category::before": "the category dot on a note's chip",
-    ".timeline-row-meta > .chip.category::before": "the category dot on a timeline row",
-}
+CIRCLES_LEFT: dict[str, str] = {}
 
 
 def test_a_circle_is_a_face_a_colour_or_a_drawn_shape():
@@ -916,17 +922,38 @@ COLOUR_HOMES = {"00-tokens-shell.css", "05-sidebars-themes.css"}
 #: The literals still outside them, per file, as Brief 57 left them: a ratchet
 #: that only goes down. A file not named here may hold none.
 COLOUR_LITERALS_LEFT = {
-    #: 2026-11-21 (L533) recount: 156 outside the two colour files; four files lowered to what they hold.
-    "02-chat-graph.css": 33,
-    #: 2026-11-21 (L-world-class-364): 51 of 08's 63 are the Atlas and companion's own colours, now in characters-lazy.css. The total did not move.
-    "08-consistency.css": 7,
-    "characters-lazy.css": 51,
-    "library-lazy.css": 31,
-    "06-timeline-dialogs.css": 9,
-    "03-dashboard-widgets.css": 6,
-    "10-responsive.css": 9,
-    "09-editor.css": 4,
-    "04-chat-dock-appearance.css": 4,
+    #: L-ui-modernisation-258: characters-lazy's 28 (the companion's shadow and
+    #: cloud bed, the planet highlight, the nebula stops, the feminine skin, the
+    #: accent glow's relative-colour set) to 05 with their selectors: 666,972
+    #: computed values, light and dark, three load orders (desktop-companion.html
+    #: one of them), same.
+    #: 2026-11-30, L-ui-modernisation-257: library-lazy's 29 (the sticky's paper,
+    #: ink, edge and lift, the map topic's shadow, the photo tick, the frame tints
+    #: and the map picture's branch palette) to 05 with their selectors: 445,176
+    #: computed values over a fixture, light and dark, two lazy orders, same.
+    #: 2026-11-30, L-ui-modernisation-261: 03's six (the bg-art glass cards, a
+    #: theme-level override of --card and --inner) moved to the top of 05, the
+    #: themes file: 624 attribute states x 2 colour schemes compute the same.
+    #: L-ui-modernisation-260: 06's seven (the log terminal's inks, the switch
+    #: knob's white, the Peek card's edge) to 05's fixed-colours block: 210
+    #: computed values over light, dark and two palettes are the same.
+    #: L-ui-modernisation-259: 09's thirteen (the scroll edge and dark glass
+    #: tokens to the end of 05; plain-view paper, minimap label inks and print
+    #: ink to its fixed colours): 1872 states, screen and print, same.
+    #: L-ui-modernisation-256: 02's 33 (--muted folded into 00's own values;
+    #: the lightbox's white ladder, the danger row wash, the popup thumb and
+    #: the graph cards to 05): 384 states with hover and focus-visible forced
+    #: through CDP, animations finished before each read, same.
+    #: 2026-11-30, L-ui-modernisation-227: 134 to 120. Counts set to what the
+    #: files hold (the allowance had 5 spare); `transparent` for a #0000, and
+    #: `black` in alpha-only masks and one darken-mix, where the hue is not a theme's.
+    #: 2026-11-14, L-ui-modernisation-31: Library-only rules moved to
+    #: library-lazy.css with their literals: 02 45 to 34, 06 23 to 9,
+    #: library-lazy 31 to 32 (158 to 134 in all; one came from 05, a colour file).
+    #: 08 dissolved (UI plan 13b, 2026-11-12): its 58 moved with their rules,
+    #: 23 into the two colour files, 28 to the faces, five to 07 (the Ring room
+    #: section), one each to 02 and 04.
+    "04-chat-dock-appearance.css": 2,
     #: Moved from 07-whiteboard-misc.css with the lightbox CSS (4668f1456): the
     #: HTML preview's white page ground, on purpose.
     "lightbox-lazy.css": 1,
@@ -973,7 +1000,7 @@ def test_colour_literals_live_in_the_two_colour_files():
 #: the element and are read twice or more, 251 already; the rest are recipe
 #: tokens a test pins, state a selector sets, or values a literal ratchet
 #: keeps out of the rules. A merge that lowers it lowers this too.
-TOKEN_BUDGET = 417
+TOKEN_BUDGET = 411
 
 
 def test_the_token_count_only_falls():
@@ -1008,23 +1035,125 @@ def test_every_declared_token_is_read():
 # --- layers (UI_MODERNISATION Phase 13 decision 12) ----------------------------------
 
 #: Literal z-index values above 2, as Brief 57 measured them (49 distinct values
-#: from 3 to 100000, about thirty of them global layers). The decision's scale
-#: (`--layer-raised` 2 to `--layer-lock` 80) folds them in with an order map
-#: (agent-remaining/grammar57-1011.md); until then the count may only fall.
-Z_LITERALS_LEFT = 115
+#: from 3 to 100000, about thirty of them global layers). Stage B1 folded the root
+#: stacking context's values (30 up to 1042) onto the `--layer-*` tokens in one
+#: order-preserving map, 105 down to 53. What is left is named below, and only the
+#: stage B2 raises (INBOX-tracked) and the board and graph's own layers remain, so
+#: the count may only fall. 33 once the board's chrome compressed into -2..4
+#: (L-ui-modernisation-263: four levels, ties settled by document order); 18 once
+#: stage B2 put the 1045 to 3100 band on the over-modal, menu and lock tiers
+#: (L-ui-modernisation-262).
+Z_LITERALS_LEFT = 18
+
+#: Layers that stay literal because they rank siblings inside one component's own
+#: stacking context (the board's chrome and objects are ranked by script with
+#: unbounded integers, the graph card and the sidebar are `.card` contexts), so a
+#: root token means nothing there. Key `file:selector=value`; a family compresses to
+#: -1..2 later, one component per commit (LEDGER, ui-modernisation).
+LOCAL_LAYERS = {
+    "02-chat-graph:.graph-minimap=5": "graph card, own context",
+    "02-chat-graph:.graph-overlay=6": "graph card, own context",
+    "02-chat-graph:.graph-legend-row=5": "graph card, own context",
+    "02-chat-graph:.graph-node-menu=80": "graph card, own context: above its popups, and no root value sits between",
+    "04-chat-dock-appearance:.doc-dock-menu-list=5": "inside the dock's own context",
+    "06-timeline-dialogs:#wb-back-to-boards=20": "board chrome",
+    "06-timeline-dialogs:.wb-shape-menu=20": "board chrome",
+    "07-whiteboard-misc:.sidebar-collapse-toggle=20": "sidebar card, own context",
+    "07-whiteboard-misc:.layout-sidebar-collapsed>.sidebar-collapsed:hover, .layout-=100": "sidebar card, own context",
+    "07-whiteboard-misc:.wb-board-menu=30": "board chrome",
+    "library-lazy:.wb-resize-handle=5": "board objects, ranked by script",
+    "library-lazy:.wb-rotate-handle=5": "board objects, ranked by script",
+    "library-lazy:.wb-map-resize-grip=5": "board objects, ranked by script",
+    "library-lazy:.wb-object-grip:where(:not(.wb-map-resize-grip, .wb-resize-h=6": "board objects, ranked by script",
+    "library-lazy:.wb-card:active=100": "board objects, ranked by script",
+    "library-lazy:.wb-map-collapse=6": "board chrome",
+    "library-lazy:.wb-map-count=5": "board chrome",
+    "library-lazy:.wb-shape-label-editor=100000": "above every card: ranks against unbounded script integers",
+}
+
+#: Root-context layers above the B1 band waiting on a deliberate stage B2 change.
+#: Empty since L-ui-modernisation-262 (2026-11-30): the 1045 to 3100 band is the
+#: over-modal (62), menu (68) and lock (80) tiers; the list stays so a new raise
+#: has to be named here first (docs/DESIGN.md, Layers).
+B2_PENDING: dict[str, str] = {}
+
+
+def _z_literals() -> list[str]:
+    """Every `z-index` above 2 in absolute value, as `file:selector=value`."""
+    from tests._css_paths import CSS_DIR
+
+    keys = []
+    for p in sorted(CSS_DIR.glob("*.css")):
+        text = re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S)
+        for m in re.finditer(r"\bz-index\s*:\s*(-?\d+)", text):
+            if abs(int(m.group(1))) <= 2:
+                continue
+            brace = text.rfind("{", 0, m.start())
+            start = max(text.rfind("}", 0, brace), text.rfind(";", 0, brace), text.rfind("{", 0, brace)) + 1
+            selector = re.sub(r"\s+", " ", text[start:brace]).strip()[:60]
+            keys.append(f"{p.stem}:{selector}={m.group(1)}")
+    return keys
+
+
+def test_layer_tokens_live_in_the_token_block():
+    """`--layer-*` is the one scale (docs/DESIGN.md, Layers); a second place
+    declaring a step is a second scale. Components read `var(--layer-*)`, with
+    at most `calc(... +/- 1|2)` on it."""
+    from tests._css_paths import CSS_DIR
+
+    stray = []
+    for p in sorted(CSS_DIR.glob("*.css")):
+        if p.name == "00-tokens-shell.css":
+            continue
+        text = re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S)
+        stray += [f"{p.name}: {m}" for m in re.findall(r"(?:^|[;{\s])(--layer-[\w-]+)\s*:", text)]
+    assert not stray, f"--layer-* declared outside 00-tokens-shell.css: {stray}"
+    text = _stylesheet()
+    for v in re.findall(r"\bz-index\s*:\s*calc\(\s*var\(--layer-[\w-]+\)\s*([+-])\s*(\d+)\s*\)", text):
+        assert int(v[1]) in (1, 2), f"layer offset {v[0]}{v[1]}: only +/- 1 or 2 on a component (token block takes more)"
 
 
 def test_no_new_literal_layer():
-    text = _stylesheet()
-    found = [
-        v for v in re.findall(r"\bz-index\s*:\s*(-?\d+)", text) if abs(int(v)) > 2
-    ]
-    assert len(found) <= Z_LITERALS_LEFT, (
-        f"{len(found)} literal z-index values above 2 (ratchet {Z_LITERALS_LEFT}); "
-        "a new layer takes its place in the existing order (docs/DESIGN.md, the stylesheet's grammar)"
+    """A literal z-index above 2 outside the token block fails unless it is a
+    named local layer or a pending stage B2 change. Both ways: a stale entry
+    fails too, so the lists cannot outlive the layer they name."""
+    found = _z_literals()
+    named = set(LOCAL_LAYERS) | set(B2_PENDING)
+    assert not (set(found) - named), (
+        f"literal z-index values above 2 that are not named: {sorted(set(found) - named)}; "
+        "a layer reads `var(--layer-*)` (docs/DESIGN.md, Layers)"
     )
+    assert not (named - set(found)), f"allowlisted layers that no longer exist: {sorted(named - set(found))}"
+    assert len(found) <= Z_LITERALS_LEFT == len(named), (len(found), Z_LITERALS_LEFT, len(named))
 
 
+def test_no_integer_layer_hides_in_a_custom_property():
+    """`--doc-focus-layer: 1000` was a literal the z-index scan could not see."""
+    text = _stylesheet()
+    hidden = [
+        (n, v)
+        for n, v in re.findall(r"(--[\w-]*-layer)\s*:\s*(-?\d+)\s*;", text)
+        if abs(int(v)) > 2
+    ]
+    assert not hidden, f"an integer layer in a custom property (use var(--layer-*)): {hidden}"
+
+
+#: JS that writes a z-index above 2 as a number (an inline style takes `var(--layer-*)`
+#: too): the stage B2 drag ghost and grip (obj-drag.js) and the board map's own layer.
+JS_LAYER_LITERALS: dict[str, int] = {}  # obj-drag.js's ghost and grip read --layer-lock since L-ui-modernisation-262
+
+
+def test_no_new_literal_layer_in_script():
+    from tests._css_paths import FRONTEND_DIR
+
+    found: dict[str, int] = {}
+    pat = re.compile(r"""(?:\.zIndex\s*=\s*|z-index:\s*)["'`]?(-?\d+)\b""")
+    for p in sorted((FRONTEND_DIR / "js").glob("*.js")):
+        text = re.sub(r"^\s*//.*$", "", p.read_text(encoding="utf-8"), flags=re.M)
+        n = sum(1 for v in pat.findall(text) if abs(int(v)) > 2)
+        if n:
+            found[p.name] = n
+    assert found == JS_LAYER_LITERALS, found
 
 
 # --- shadows (UI_MODERNISATION Phase 13 decision 13) ---------------------------------
@@ -1032,8 +1161,11 @@ def test_no_new_literal_layer():
 #: Outer, blurred shadows written by hand instead of `--shadow-sm`, `--shadow-md`
 #: (`--glass-shadow`) or `--shadow-lg`. Inset edges and spread-only rings are
 #: not elevation and are not counted. 19 when Brief 57 measured, 7 after the
-#: 13a shadow pass (the hairline and accent-glow tokens); may only fall.
-DROP_SHADOWS_LEFT = 7
+#: 13a shadow pass (the hairline and accent-glow tokens), 3 after the scroll-edge,
+#: tour-spot and reversed-hairline tokens, 2 once `.lightbox img` read
+#: `--shadow-lg` (L-ui-modernisation-228). Left: the board's drawn glow and the
+#: laser dot (drawn content, not elevation); may only fall.
+DROP_SHADOWS_LEFT = 2
 _SHADOW_LEN = r"(?:-?\d*\.?\d+(?:px|rem|em)?|var\(--[\w-]+\)|calc\((?:[^()]|\([^()]*\))*\))"
 
 
@@ -1077,20 +1209,126 @@ def test_a_drop_shadow_is_an_elevation_token():
 #: the ambient canvas, the status-bar slots and the print reset went by
 #: specificity, 87 after the dead `.dock-native-hidden` rule (no markup or script
 #: ever applied the class) and the emblem mark's size (the script already draws
-#: it at the same 24px inline) went. The count is of declarations outside comments (`grep -c` reads
+#: it at the same 24px inline) went, then 13 outside IMPORTANT_ALLOWED (L-ui-modernisation-226: the legitimate switches and script-set overrides named by reason and count, the board's context-bar hide won by its two ids), 12 after the OCR dock's fold rule went by specificity (L-ui-modernisation-242: no display changed at any fold step). The count is of declarations outside comments (`grep -c` reads
 #: the lines that explain them too, which is why it says 166). Most left are
 #: the motion switches overriding every element's own animation (02, 08,
 #: motion-still), the Appearance border-style and the `.hidden` utility they
 #: answer, the native selects kept out of flow whose id rules outrank a class,
 #: print, the companion's states and inline styles set by script; each goes by
 #: specificity, and the count only falls.
-IMPORTANT_LEFT = 87
+IMPORTANT_LEFT = 12
+
+#: `!important` that is the right tool, by name, each with its reason and the
+#: number of declarations it covers (L-ui-modernisation-226). The pattern is read
+#: against the chain of enclosing selectors of a declaration; an entry whose
+#: count moves, up or down, fails, so a pattern cannot widen or go stale unseen.
+#: Everything else is the residual IMPORTANT_LEFT counts, and that only falls.
+IMPORTANT_ALLOWED = [
+    ("motion switches", r"data-motion=|data-progress-motion|data-ui-motion|data-buddy-motion|theme-switching", 50,
+     "a motion switch has to beat every element's own animation and transition, whatever its specificity"),
+    ("atlas pause", r"data-atlas-lite|data-atlas-hidden|atl-off|atl-calm|atl-lit|#nm-buddy\.nmb-away|#nm-buddy\.nm-buddy-dragging", 6,
+     "the pause switches of the figure's loops (class and root flags) must beat the loops' own play-state and animation"),
+    ("print", r"printing-doc|printing-code|manual-print|^@media print", 9,
+     "print hides the app around the page and must beat every screen rule"),
+    ("hidden utility", r"^\.hidden$|^\[hidden\]$", 2,
+     "the utility that hides an element has to win over any display a component sets"),
+    ("glass off", r"data-glass=\"off\"", 2,
+     "the glass switch removes every blur, whatever the component asked for"),
+    ("perch inline style", r"nm-viewer-figure > #nm-buddy$", 3,
+     "overrides inline style avatars.js writes on #nm-buddy (:5321 style.transform, :11251 style.translate, "
+     ":4404 --nmb-scale), which is kept there for when it goes home"),
+    ("editor column widths", r"doc-layout:has", 1,
+     "overrides the inline grid-template-columns sheets-selects.js applySidebarWidth writes (:120, :124)"),
+]
+
+
+def _important_declarations():
+    """(file name, chain of enclosing selectors) for each `!important` outside comments."""
+    from tests._css_paths import CSS_FILES
+
+    found = []
+    for p in CSS_FILES:
+        s = re.sub(r"/\*.*?\*/", lambda m: " " * len(m.group(0)), p.read_text(encoding="utf-8"), flags=re.S)
+        for m in re.finditer(r"!important", s):
+            stack = []
+            for b in re.finditer(r"[{}]", s[: m.start()]):
+                if b.group() == "}":
+                    stack.pop()
+                else:
+                    j = max(s.rfind("}", 0, b.start()), s.rfind(";", 0, b.start()), s.rfind("{", 0, b.start()))
+                    stack.append(" ".join(s[j + 1 : b.start()].split()))
+            found.append((p.name, " | ".join(stack)))
+    return found
 
 
 def test_important_only_falls():
+    found = _important_declarations()
+    for name, pattern, count, _reason in IMPORTANT_ALLOWED:
+        got = sum(1 for _f, chain in found if re.search(pattern, chain))
+        assert got == count, f"allowlist entry {name!r} covers {got} declarations, not {count}: name what it needs"
+    rest = [(f, c) for f, c in found if not any(re.search(p, c) for _n, p, _k, _r in IMPORTANT_ALLOWED)]
+    assert len(rest) <= IMPORTANT_LEFT, (
+        f"{len(rest)} !important outside the allowlist (ratchet {IMPORTANT_LEFT}): win by specificity instead\n  "
+        + "\n  ".join(f"{f}: {c[:100]}" for f, c in rest)
+    )
+
+
+#: **The px escape, closed** (L-ui-modernisation-12; UI_MODERNISATION_PLAN
+#: 13.1 row 3: "spacing literals off the scale ... the scale lint allows them
+#: because they are not in the spacing properties it reads"). The rem check
+#: above never saw a px value. Above a 2px hairline offset, a px margin,
+#: padding or gap is a --space-* step, or one of these, each with its reason.
+PX_FILES_DRAWN = {
+    # The companion's travel effects: sprites placed round a figure drawn in
+    # px, so their offsets are the drawing's own geometry, not spacing.
+    "companion-travel-lazy.css",
+    # The diagram's resize and join handles: each margin is minus half the
+    # handle's own px size, centring it on the point it marks.
+    "diagram-lazy.css",
+}
+PX_ALLOWED = {
+    # The help popover's caret: minus half its 10px square.
+    ("03-dashboard-widgets.css", "margin-left: -5px"),
+    # The companion's burst ring and dots: minus half their 56px and 9px.
+    ("characters-lazy.css", "margin: -28px"),
+    ("characters-lazy.css", "margin: -4.5px"),
+    # The phone document bar's own height: a 44px touch target, its padding
+    # and its rule, which the card's margin has to equal.
+    ("07-whiteboard-misc.css", "margin-bottom: calc(44px + 2 * var(--space-1) + 1px)"),
+    # Scroll room under a list, a share of the window capped in px.
+    ("library-lazy.css", "padding-bottom: min(24dvh, 220px)"),
+    ("library-lazy.css", "padding-bottom: min(52dvh, 460px)"),
+}
+PX = re.compile(r"(?<![\w.-])(-?[0-9]*\.?[0-9]+)px\b")
+#: `overflow-clip-margin` is how far paint may spill, not space between things.
+PX_SPACING = re.compile(
+    r"(?<![\w-])((?:margin|padding|gap|row-gap|column-gap)"
+    r"(?:-top|-right|-bottom|-left|-inline|-block)?\s*:\s*[^;{}]+);"
+)
+
+
+def test_no_spacing_is_written_in_px():
     from tests._css_paths import CSS_FILES
 
-    total = sum(
-        re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S).count("!important") for p in CSS_FILES
-    )
-    assert total <= IMPORTANT_LEFT, f"{total} !important (ratchet {IMPORTANT_LEFT}): win by specificity instead"
+    found = []
+    for path in CSS_FILES:
+        name = path.name
+        if name in PX_FILES_DRAWN:
+            continue
+        text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
+        for declaration in PX_SPACING.findall(text):
+            declaration = " ".join(declaration.split())
+            if any(abs(float(v)) > 2 for v in PX.findall(declaration)) and (name, declaration) not in PX_ALLOWED:
+                found.append(f"{name}: {declaration}")
+    assert not found, "Spacing in px, off the --space-* scale:\n  " + "\n  ".join(found)
+
+
+def test_every_px_exception_is_still_there():
+    from tests._css_paths import CSS_FILES
+
+    seen = set()
+    for path in CSS_FILES:
+        text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
+        for declaration in PX_SPACING.findall(text):
+            seen.add((path.name, " ".join(declaration.split())))
+    assert not PX_ALLOWED - seen, PX_ALLOWED - seen

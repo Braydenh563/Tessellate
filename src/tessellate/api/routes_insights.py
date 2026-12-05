@@ -470,8 +470,38 @@ def day_digest_lines(now: str = "", refine: bool = False, session: Session = Dep
         #: One short call, never on a quote; Save power and a stopped model skip it.
         provider = deps.get_ollama()
         model = deps.get_model_manager().chat_model()
-        got["lines"] = day_digest.refine(got["lines"], lambda prompt: (provider.chat(model, [{"role": "user", "content": prompt}], mode=presets.BACKGROUND_MODE).get("content") or ""))
+        got["lines"] = _refine_within(got["lines"], lambda prompt: (provider.chat(model, [{"role": "user", "content": prompt}], mode=presets.BACKGROUND_MODE).get("content") or ""))
     return got
+
+
+#: The rewording in flight, by the engine's lines it rewords: a slow model
+#: held `/insights/day?refine=1` for 6.6 s (INBOX 1848 c).
+_REFINE_FLIGHT: dict[tuple, Future] = {}
+
+
+def _refine_within(lines: list[dict], say) -> list[dict]:  # noqa: ANN001
+    """The reworded lines if they come within `GREETING_WAIT`, the dashboard's
+    model wait, else the engine's now. As `_greeting_within`: a late call is
+    not cancelled, the next ask for the same lines takes its result, and no
+    second starts while it runs. Lines that changed meanwhile drop it."""
+    from tessellate.ai import day_digest
+
+    key = tuple(line.get("text") or "" for line in lines)
+    for other in [k for k in _REFINE_FLIGHT if k != key]:
+        if _REFINE_FLIGHT[other].done():
+            _REFINE_FLIGHT.pop(other, None)
+    flight = _REFINE_FLIGHT.get(key)
+    if flight is None:
+        flight = jobs.future("day-digest-refine", day_digest.refine, lines, say)
+        _REFINE_FLIGHT[key] = flight
+    try:
+        result = flight.result(timeout=GREETING_WAIT)
+    except FutureTimeout:
+        return lines
+    except Exception:  # noqa: BLE001  # refine keeps the engine's lines on failure; this is belt and braces
+        result = lines
+    _REFINE_FLIGHT.pop(key, None)
+    return result
 
 
 @router.get("/patterns")

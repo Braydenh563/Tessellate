@@ -323,8 +323,10 @@
            where somebody deciding whether to trust an app is looking.
 
            Shown only while setting up, hidden on the ordinary unlock, where it
-           would be furniture. -->
-      <p id="lock-setup-note" class="muted lock-setup-note hidden">At least eight characters; a few unrelated words work well. Notes you mark private are locked with this password and cannot be recovered without it.</p>
+           would be furniture. Two lines since L-ui-modernisation-4 (it was 58
+           words, five lines at 1440): the rule and what the password locks;
+           what a reset costs is on the Forgot your password card. -->
+      <p id="lock-setup-note" class="muted lock-setup-note hidden">At least eight characters; a few unrelated words are best. Private notes are locked with it.</p>
       <button id="lock-submit">Unlock</button>
       <!-- Shown only when the card is asking for the password for one action
            (unlocking private notes, turning sign-in off), never on the lock
@@ -474,7 +476,7 @@
        put in `#recovery-key-value` while this is open and taken out when it
        closes: it is never stored, so this is the only place it ever is.
        Wired in account-recovery.js. -->
-  <dialog id="recovery-key-dialog" class="card space-dialog recovery-key-dialog" aria-labelledby="recovery-key-title">
+  <dialog id="recovery-key-dialog" data-keep-open class="card space-dialog recovery-key-dialog" aria-labelledby="recovery-key-title">
     <!-- Built when the key is first shown or offered (`surfaceBuild("recoveryKey")` in wireRecoveryDialog, account-recovery.js). -->
     <script type="text/x-surface" data-surface="recoveryKey">
     <div class="dialog-head">
@@ -820,6 +822,7 @@
           in different words still comes back. Each result says which of the
           two found it. A note you open from a result has your words marked.
         </p>
+        <p>To run a command or go to a place, the command palette (Ctrl+K) is quicker.</p>
         <p>
           Narrow it with operators, alone or together:
         </p>
@@ -1394,7 +1397,7 @@
   <!-- The one main landmark (WCAG 1.3.1 and 2.4.1, INBOX 433): the tab
        pages are the page's content, and before this a screen reader's "jump
        to main" found nothing on five tabs and a different region on the
-       other three. `display: contents` (08-consistency.css) keeps the tab
+       other three. `display: contents` (05-sidebars-themes.css) keeps the tab
        pages laid out as children of <body>, exactly as before. -->
   <main id="app-main">
   <!-- ======================= DASHBOARD TAB ======================= -->
@@ -1639,11 +1642,6 @@
                 title="What can I type in a note?" aria-label="What can I type in a note?">
                 <i class="ph ph-question" aria-hidden="true"></i>
               </button>
-              <!-- A button that opens the picker (`openNoteTemplateDialog`),
-                   not a select that fills the box on every name it passes
-                   (INBOX 410: choosing is not making). -->
-              <button id="entry-template" class="ghost small" type="button" aria-haspopup="dialog"
-                title="Start from a template"><i class="ph ph-layout ph-lead" aria-hidden="true"></i> Template</button>
             </span>
           </div>
           <!-- Syntax that exists is useless if nobody knows it does. Every
@@ -1664,10 +1662,14 @@
               <li><code>**bold**</code>, <code>*italic*</code>,
                 <code>`code`</code>, <code>~~struck~~</code>, <code>==highlight==</code>
                 (or <code>==green|highlight==</code>, also blue, pink,
-                purple, orange; or select the words and use the
-                <i class="ph ph-dots-three" aria-hidden="true"></i> button),
+                purple, orange; or select the words and pick a colour on
+                the formatting bar under the box),
                 <code>[text](url)</code> and <code>$x^2$</code> all render
                 on the saved note.</li>
+              <li>The formatting bar under the box opens when you write in
+                it: select words, then Turn into makes the lines a heading,
+                list, quote or callout, and Ask Atlas asks about just those
+                words in the chat.</li>
               <li><code>#word</code> anywhere in the text tags the note
                 with that word when it is saved (<code>#project/garden</code>
                 nests). The tags field below takes them too, comma
@@ -1715,6 +1717,11 @@
             <input id="entry-title" data-autocorrect type="text" maxlength="200"
               placeholder="Optional title"
               aria-label="Optional title: becomes the note's leading heading">
+            <textarea id="entry-content" data-autocorrect rows="3" class="autogrow" aria-label="New note"
+              placeholder="Type anything: a joke, a shopping list, a race result…
+Link to another note with [[its first few words]]."></textarea>
+            <!-- Read (L-documents-53): the finished note, drawn by renderNoteText as a card is; the editor is hidden meanwhile and keeps its text. -->
+            <div id="entry-read" class="entry-read entry-content hidden" role="region" aria-label="The note as it reads" tabindex="0"></div>
             <!-- Asked for directly: "can you add like a toolbar like in the
                  documents but for notes and stuff as well". Deliberately the
                  same `.doc-toolbar` markup and the same `data-md` contract as
@@ -1723,7 +1730,9 @@
                  two editors cannot drift into behaving differently. Shorter
                  than the document one on purpose: a note is a short thing, so
                  headings, tables and code blocks are left to the document
-                 editor rather than crowding a three-row box. -->
+                 editor rather than crowding a three-row box. Under the text, not
+                 over it (UI_MODERNISATION 13.2: the capture box shows the text
+                 first), folded to its word until the box has the focus. -->
             <div class="doc-toolbar note-toolbar is-collapsed" id="note-toolbar" role="toolbar"
               aria-label="Formatting" data-md-target="entry-content">
               <!-- Icons, not typed letters (INBOX 616: "one quiet icon-only
@@ -1758,6 +1767,11 @@
               <button type="button" class="icon-only" data-md="emoji" title="Emoji or icon" aria-label="Emoji or icon"><i class="ph ph-smiley" aria-hidden="true"></i></button>
               <button type="button" class="icon-only" data-md="symbol" title="Symbol" aria-label="Symbol"><i class="ph ph-pi" aria-hidden="true"></i></button>
               <button type="button" class="icon-only" data-md="equation" title="Equation (Alt+=)" aria-label="Equation"><i class="ph ph-function" aria-hidden="true"></i></button>
+              <!-- The two the selection bar carried and the strip did not (L-ui-modernisation-39):
+                   Turn into (Heading and Quote are its rows) and Ask, after a rule, as on that bar. -->
+              <button type="button" class="icon-only" data-turn="1" title="Turn into a heading, list, quote or callout" aria-label="Turn into"><i class="ph ph-swap" aria-hidden="true"></i></button>
+              <span class="doc-toolbar-sep" aria-hidden="true"></span>
+              <button type="button" class="icon-only" data-ask="1" title="Ask Atlas about this selection" aria-label="Ask Atlas about this selection"><i class="ph ph-chat-teardrop-text" aria-hidden="true"></i></button>
               <span class="doc-toolbar-sep" aria-hidden="true"></span>
               <!-- Live, Source or Read (INBOX 430, L-documents-53): Live renders as you type (the
                    default); Source shows the markdown as typed; Read shows the finished note, as a
@@ -1775,11 +1789,6 @@
                   title="Read: the finished note, as a card shows it"><i class="ph ph-book-open ph-lead" aria-hidden="true"></i> <span class="toolbar-word">Read</span></button>
               </div>
             </div>
-            <textarea id="entry-content" data-autocorrect rows="3" class="autogrow" aria-label="New note"
-              placeholder="Type anything: a joke, a shopping list, a race result…
-Link to another note with [[its first few words]]."></textarea>
-            <!-- Read (L-documents-53): the finished note, drawn by renderNoteText as a card is; the editor is hidden meanwhile and keeps its text. -->
-            <div id="entry-read" class="entry-read entry-content hidden" role="region" aria-label="The note as it reads" tabindex="0"></div>
             <!-- The box's own foot: Clear all (field-clear.js, INBOX 466) at the left, the count at the right; the title and the note have their own x (INBOX 1567). -->
             <div class="note-composer-foot">
               <button type="button" id="capture-clear" class="ghost icon-only small field-clear hidden" title="Clear all" aria-label="Clear all"><i class="ph ph-eraser" aria-hidden="true"></i></button>
@@ -1824,6 +1833,12 @@ Link to another note with [[its first few words]]."></textarea>
                  These two attach files rather than filing the note, which is
                  the same "attach a thing to this note" family as the document
                  picker on this row, not the "commit the note" family below. -->
+            <!-- A button that opens the picker (`openNoteTemplateDialog`),
+                 not a select that fills the box on every name it passes
+                 (INBOX 410: choosing is not making). With the other adders,
+                 not above the text (UI_MODERNISATION 13.2). -->
+            <button id="entry-template" class="ghost" type="button" aria-haspopup="dialog"
+              title="Start from a template"><i class="ph ph-layout ph-lead" aria-hidden="true"></i> Template</button>
             <button id="entry-attach-file" class="ghost" type="button"
               title="Attach an image or file" aria-label="Attach an image or file"><i class="ph ph-paperclip ph-lead" aria-hidden="true"></i> Attach</button>
             <input id="entry-attach-file-input" aria-label="Attach a file to this note" title="Attach a file to this note" type="file" multiple class="hidden">
@@ -2771,7 +2786,7 @@ Link to another note with [[its first few words]]."></textarea>
                 placeholder="Add a note…" aria-label="Add a note: opens the note card">
               <!-- The Note / To-do seg left the row (INBOX 1572): at rest the bar is one quiet line, and
                    To-do is an icon that opens the card in that mode. The card keeps the seg. -->
-              <button type="button" id="capture-bar-todo" class="ghost icon-only capture-bar-icon capture-bar-todo" data-mode="todo" title="Write a to-do list" aria-label="Start a to-do list"><i class="ph ph-check-square" aria-hidden="true"></i></button>
+              <button type="button" id="capture-bar-list" class="ghost icon-only capture-bar-icon capture-bar-list" title="Write a to-do list" aria-label="Start a to-do list"><i class="ph ph-check-square" aria-hidden="true"></i></button>
               <button type="button" id="capture-bar-picture" class="ghost icon-only capture-bar-icon capture-bar-picture" title="Add pictures or files" aria-label="Add pictures or files to a new note"><i class="ph ph-image" aria-hidden="true"></i></button>
             </div>
           </div>
@@ -4091,7 +4106,7 @@ Link to another note with [[its first few words]]."></textarea>
             <!-- The label is in a span so it can come off below 1200, where
                  this dock's three zones overflow their row by nine pixels and
                  the whole actions group wraps to a second line. See
-                 `#graph-concept-maps .dock-link-label` in 08-consistency.css.
+                 `#graph-concept-maps .dock-link-label` in 07-whiteboard-misc.css.
                  `aria-label` is written out because a button whose only
                  remaining content is a decorative icon has no accessible name
                  otherwise, and `title` is a tooltip, not a name. -->
@@ -4729,7 +4744,7 @@ Link to another note with [[its first few words]]."></textarea>
             <summary><span class="muted dock-menu-label" id="graph-minimap-label">Minimap</span></summary>
             <div class="help-body hidden" id="graph-minimap-help" role="dialog" aria-label="What the Minimap does">
               <p>The minimap is a small picture of the whole map in one corner, with a box for the part you are looking at. Click or drag on it to move the view.</p>
-              <p>Position picks the corner, or Off hides it. Size makes it small or large.</p>
+              <p>Position picks the corner, or Off hides it. Size makes it small or large. Its fold button shrinks it to one button, and a fit keeps nodes clear of it.</p>
             </div>
             <div class="graph-option-row">
               <label for="graph-minimap-corner">Position</label>
@@ -4816,7 +4831,11 @@ Link to another note with [[its first few words]]."></textarea>
       <div id="graph-box">
           <!-- Floats over the canvas, bottom-right. Inside #graph-box rather
                than beside it so it moves with the map in fullscreen too. -->
-          <div id="graph-minimap" class="graph-minimap" aria-hidden="true">
+          <div id="graph-minimap" class="graph-minimap">
+            <!-- Folds the map to this one button, so it can be kept out of
+                 the way; the choice is remembered (`graph-minimap-collapsed`). -->
+            <button id="graph-minimap-toggle" class="ghost small icon-only graph-minimap-toggle" type="button"
+              aria-expanded="true" aria-controls="graph-minimap-svg" title="Fold the minimap" aria-label="Fold the minimap"><i class="ph ph-arrows-in-simple" aria-hidden="true"></i></button>
             <!-- Four layers, bottom to top, and the order is the whole of why
                  they are separate groups: the links are the shape of the map
                  and belong under the notes, the ring marking the note in hand
@@ -4824,7 +4843,7 @@ Link to another note with [[its first few words]]."></textarea>
                  viewport rectangle is a lid over all three. Each group is
                  replaced on its own, so a pan repaints none of them (see
                  `graphMinimapFrame` in graph.js). -->
-            <svg id="graph-minimap-svg" viewBox="0 0 168 112" width="168" height="112"
+            <svg id="graph-minimap-svg" viewBox="0 0 168 112" width="168" height="112" aria-hidden="true"
               title="Drag to move around the map, scroll to zoom">
               <g id="graph-minimap-edges"></g>
               <g id="graph-minimap-dots"></g>
@@ -7242,6 +7261,7 @@ Link to another note with [[its first few words]]."></textarea>
               <button type="button" class="wb-menu-item" data-wb-cmd="join-fan"><i class="ph ph-share-network ph-lead" aria-hidden="true"></i><span>All to the first picked</span></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="measure"><i class="ph ph-ruler ph-lead" aria-hidden="true"></i><span>Measure with a dimension line</span></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="parallel-edges"><i class="ph ph-equals ph-lead" aria-hidden="true"></i><span>Space parallel connectors</span></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="loop"><i class="ph ph-arrow-u-up-left ph-lead" aria-hidden="true"></i><span>Loop on the shape</span></button>
             </div>
             <div class="wb-menu-section" data-wb-submenu="ph:link Group and lock" data-wb-submenu-title="Group, ungroup and lock">
               <button type="button" class="wb-menu-item" data-wb-cmd="group" data-wb-either><i class="ph ph-link ph-lead" aria-hidden="true"></i><span>Group</span><kbd>Ctrl+G</kbd></button>
@@ -7271,7 +7291,7 @@ Link to another note with [[its first few words]]."></textarea>
             <div class="wb-menu-col">
             <div class="wb-menu-section" role="group" aria-label="Panels">
               <div class="wb-menu-row" id="wb-workspaces" title="Save which panels are open and switch between saved layouts"><span><i class="ph ph-layout ph-lead" aria-hidden="true"></i>Workspaces</span></div>
-              <button type="button" class="wb-menu-item" data-wb-cmd="format-panel"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span>Format panel</span><kbd>Ctrl+Shift+P</kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="format-panel" data-wb-surface="board"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span>Format panel</span><kbd>Ctrl+Shift+P</kbd></button>
               <label class="wb-menu-row wb-snap-label" title="Show the context bar above the selection, and above the rail while a drawing tool is held"><span><i class="ph ph-selection-plus ph-lead" aria-hidden="true"></i>Context bar</span><input type="checkbox" id="wb-panel-props" checked></label>
               <label class="wb-menu-row wb-snap-label" title="The board overview (Shift+N)"><span><i class="ph ph-map-trifold ph-lead" aria-hidden="true"></i>Overview</span><input type="checkbox" id="wb-panel-overview"></label>
               <label class="wb-menu-row wb-snap-label" title="The sidebar: the library, notes and layers"><span><i class="ph ph-sidebar-simple ph-lead" aria-hidden="true"></i>Sidebar</span><input type="checkbox" id="wb-panel-library"></label>
@@ -7313,8 +7333,8 @@ Link to another note with [[its first few words]]."></textarea>
               <label class="wb-menu-row wb-snap-label" title="Snap items to the grid while dragging"><span><i class="ph ph-magnet ph-lead" aria-hidden="true"></i>Snap to grid</span><input type="checkbox" id="wb-snap-toggle"></label>
               <label class="wb-menu-row wb-snap-label" title="Show a ruler along the top and down the left, in this board's unit (Format, Board)"><span><i class="ph ph-ruler ph-lead" aria-hidden="true"></i>Rulers</span><input type="checkbox" id="wb-view-rulers"></label>
               <label class="wb-menu-row wb-snap-label" title="Show a small bar with the zoom, the tool in hand and how much is selected"><span><i class="ph ph-info ph-lead" aria-hidden="true"></i>Status bar</span><input type="checkbox" id="wb-view-status"></label>
-              <label class="wb-menu-row wb-snap-label" title="Show the four arrows round a selected shape that copy it and join the copy"><span><i class="ph ph-arrows-out-cardinal ph-lead" aria-hidden="true"></i>Connection arrows</span><input type="checkbox" id="wb-view-grips" checked></label>
-              <label class="wb-menu-row wb-snap-label" title="Show the dots where a line can join a shape while you draw one; joining still snaps to them when hidden"><span><i class="ph ph-crosshair-simple ph-lead" aria-hidden="true"></i>Connection points</span><input type="checkbox" id="wb-view-ports" checked></label>
+              <label class="wb-menu-row wb-snap-label" data-wb-surface="board" title="Show the four arrows round a selected shape that copy it and join the copy"><span><i class="ph ph-arrows-out-cardinal ph-lead" aria-hidden="true"></i>Connection arrows</span><input type="checkbox" id="wb-view-grips" checked></label>
+              <label class="wb-menu-row wb-snap-label" data-wb-surface="board" title="Show the dots where a line can join a shape while you draw one; joining still snaps to them when hidden"><span><i class="ph ph-crosshair-simple ph-lead" aria-hidden="true"></i>Connection points</span><input type="checkbox" id="wb-view-ports" checked></label>
               <label class="wb-menu-row wb-snap-label" data-wb-surface="board" title="Draw the bottom corner of this board's sticky notes folded over; a note's Format panel can differ"><span><i class="ph ph-note ph-lead" aria-hidden="true"></i>Folded sticky corners</span><input type="checkbox" id="wb-sticky-fold" checked></label>
               <label class="wb-menu-row wb-snap-label" data-wb-surface="board" title="Draw this board's shapes and lines rough, as by hand; a shape's Format panel can differ"><span><i class="ph ph-scribble-loop ph-lead" aria-hidden="true"></i>Hand-drawn look</span><input type="checkbox" id="wb-rough-toggle"></label>
             </div>
@@ -7323,7 +7343,6 @@ Link to another note with [[its first few words]]."></textarea>
                  the same rule the top bar's map controls follow: a control
                  that can never apply here is not one worth reading past. -->
             <div class="wb-menu-section" id="wb-view-map-section" role="group" aria-label="Map" hidden>
-              <button type="button" class="wb-menu-item" data-wb-fn="present" data-wb-surface="map" title="Show the map one branch at a time, full screen"><i class="ph ph-presentation ph-lead" aria-hidden="true"></i><span>Present branches</span><kbd>arrows · Esc</kbd></button>
               <div class="wb-menu-row" hidden>
                 <span><i class="ph ph-swatches ph-lead" aria-hidden="true"></i>Colour by</span>
                 <select id="wb-map-perspective" class="ghost small" aria-label="What a node's colour means" title="What a node's colour means">
@@ -7341,14 +7360,19 @@ Link to another note with [[its first few words]]."></textarea>
                    half of this section that was already built. -->
               <!-- Numbered branches (MINDMAP_PLAN.md decision 17): a map-wide
                    on/off, the menu's own switch row, like the Panels group. -->
-              <label class="wb-menu-row wb-snap-label" hidden title="Number every topic by its place in the outline: 1, 1.1, 1.2"><span><i class="ph ph-list-numbers ph-lead" aria-hidden="true"></i>Number the branches</span><input type="checkbox" id="wb-map-numbered"></label>
-              <label class="wb-menu-row wb-snap-label" hidden title="Dim every topic outside the selected topic's branch and the path to its trunk"><span><i class="ph ph-circle-half ph-lead" aria-hidden="true"></i>Dim all but the selected branch</span><input type="checkbox" id="wb-map-dim"></label>
               <button type="button" class="wb-menu-item" id="wb-map-theme-item" hidden><i class="ph ph-palette ph-lead" aria-hidden="true"></i><span>How this map looks</span></button>
-              <button type="button" class="wb-menu-item" id="wb-map-expand-all" hidden><i class="ph ph-arrows-out-line-vertical ph-lead" aria-hidden="true"></i><span>Open every folded branch</span></button>
-              <button type="button" class="wb-menu-item" id="wb-map-fold-all" hidden title="Show the trunks only (Alt+1)"><i class="ph ph-arrows-in-line-vertical ph-lead" aria-hidden="true"></i><span>Fold every branch</span></button>
-              <button type="button" class="wb-menu-item" id="wb-map-filter-item" data-wb-surface="map" hidden title="Dim every topic that carries none of the markers or labels you pick"><i class="ph ph-funnel ph-lead" aria-hidden="true"></i><span>Filter by marker…</span></button>
-              <button type="button" class="wb-menu-item" id="wb-map-gantt-item" data-wb-surface="map" hidden title="A bar from start to due for each topic that has both"><i class="ph ph-chart-bar-horizontal ph-lead" aria-hidden="true"></i><span>Gantt chart…</span></button>
-              <button type="button" class="wb-menu-item" id="wb-map-stats-item" hidden><i class="ph ph-chart-bar ph-lead" aria-hidden="true"></i><span>What this map is made of</span></button>
+              <button type="button" class="wb-menu-item" data-wb-fn="present" data-wb-surface="map" title="Show the map one branch at a time, full screen"><i class="ph ph-presentation ph-lead" aria-hidden="true"></i><span>Present branches</span><kbd>arrows · Esc</kbd></button>
+              <!-- Seven rows behind one (L-ui-modernisation-61: the map's View menu was 587px
+                   against the 450 ceiling): the branch switches and the reports. -->
+              <div class="wb-menu-section" data-wb-submenu="ph:git-branch Branches and reports" data-wb-submenu-title="Number, dim, open, fold or filter the branches; the Gantt chart and what the map is made of">
+                <label class="wb-menu-row wb-snap-label" hidden title="Number every topic by its place in the outline: 1, 1.1, 1.2"><span><i class="ph ph-list-numbers ph-lead" aria-hidden="true"></i>Number the branches</span><input type="checkbox" id="wb-map-numbered"></label>
+                <label class="wb-menu-row wb-snap-label" hidden title="Dim every topic outside the selected topic's branch and the path to its trunk"><span><i class="ph ph-circle-half ph-lead" aria-hidden="true"></i>Dim all but the selected branch</span><input type="checkbox" id="wb-map-dim"></label>
+                <button type="button" class="wb-menu-item" id="wb-map-expand-all" hidden><i class="ph ph-arrows-out-line-vertical ph-lead" aria-hidden="true"></i><span>Open every folded branch</span></button>
+                <button type="button" class="wb-menu-item" id="wb-map-fold-all" hidden title="Show the trunks only (Alt+1)"><i class="ph ph-arrows-in-line-vertical ph-lead" aria-hidden="true"></i><span>Fold every branch</span></button>
+                <button type="button" class="wb-menu-item" id="wb-map-filter-item" data-wb-surface="map" hidden title="Dim every topic that carries none of the markers or labels you pick"><i class="ph ph-funnel ph-lead" aria-hidden="true"></i><span>Filter by marker…</span></button>
+                <button type="button" class="wb-menu-item" id="wb-map-gantt-item" data-wb-surface="map" hidden title="A bar from start to due for each topic that has both"><i class="ph ph-chart-bar-horizontal ph-lead" aria-hidden="true"></i><span>Gantt chart…</span></button>
+                <button type="button" class="wb-menu-item" id="wb-map-stats-item" hidden><i class="ph ph-chart-bar ph-lead" aria-hidden="true"></i><span>What this map is made of</span></button>
+              </div>
             </div>
             </div>
           </div>
@@ -7862,14 +7886,16 @@ Link to another note with [[its first few words]]."></textarea>
       <button type="button" id="wb-history-end" class="ghost small icon-only" title="Back to now (Esc)" aria-label="Back to now"><i class="ph ph-x" aria-hidden="true"></i></button>
     </div>
     <div id="wb-present-bar" class="whiteboard-floating-panel wb-present-bar card glass hidden" role="toolbar" aria-label="Presentation">
-      <button type="button" id="wb-present-prev" class="ghost small icon-only" title="Previous frame (Left arrow)" aria-label="Previous frame"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
+      <button type="button" id="wb-present-prev" class="ghost small icon-only" title="Previous frame (Left arrow or Page Up; Home for the first)" aria-label="Previous frame"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
       <span id="wb-present-count" class="wb-present-count wb-present-pick-slot" aria-live="polite"></span>
-      <button type="button" id="wb-present-next" class="ghost small icon-only" title="Next frame (Right arrow or Space)" aria-label="Next frame"><i class="ph ph-caret-right" aria-hidden="true"></i></button>
+      <button type="button" id="wb-present-next" class="ghost small icon-only" title="Next frame (Right arrow, Space or Page Down; End for the last)" aria-label="Next frame"><i class="ph ph-caret-right" aria-hidden="true"></i></button>
       <button type="button" id="wb-study-show" class="accent small hidden" title="Draw what is under this branch (Enter)">Show</button>
       <button type="button" id="wb-study-knew" class="ghost small hidden" title="You recalled it: on to the next branch">Knew it</button>
       <button type="button" id="wb-study-missed" class="ghost small hidden" title="Marked for next time: on to the next branch">Not yet</button>
+      <button type="button" id="wb-present-fold" class="ghost small icon-only" title="Hide the bar (H)" aria-label="Hide the bar" aria-controls="wb-present-bar" aria-expanded="true"><i class="ph ph-caret-down" aria-hidden="true"></i></button>
       <button type="button" id="wb-present-end" class="ghost small icon-only" title="End the presentation (Esc)" aria-label="End the presentation"><i class="ph ph-x" aria-hidden="true"></i></button>
     </div>
+    <button type="button" id="wb-present-handle" class="whiteboard-floating-panel wb-present-bar wb-present-handle card glass icon-only hidden" title="Show the bar (H)" aria-label="Show the presentation bar" aria-controls="wb-present-bar" aria-expanded="false"><i class="ph ph-caret-up" aria-hidden="true"></i></button>
 
     <div id="wb-status-bar" class="dock wb-status-bar hidden" role="status" aria-label="Board status">
       <span id="wb-status-zoom" class="dock-chip" title="Zoom"></span>
@@ -8411,13 +8437,13 @@ Link to another note with [[its first few words]]."></textarea>
             <div class="wb-menu-row">
               <span>Dashed</span>
               <span class="wb-menu-controls">
-                <button type="button" id="wb-map-edge-dashed" class="ghost small icon-only" title="Dash the line into this topic" aria-label="Dash the line into this topic" aria-pressed="false"><i class="ph ph-rectangle-dashed" aria-hidden="true"></i></button>
+                <button type="button" id="wb-map-edge-dashed" class="ghost small icon-only" title="Dash the line into this topic" aria-label="Dash the line into this topic" aria-pressed="false"><i class="ph ph-line-segment" aria-hidden="true"></i></button>
               </span>
             </div>
             <div class="wb-menu-row">
               <span>Arrowhead</span>
               <span class="wb-menu-controls">
-                <button type="button" id="wb-map-edge-arrow" class="ghost small icon-only" title="Put an arrowhead on the line into this topic" aria-label="Put an arrowhead on the line into this topic" aria-pressed="false"><i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+                <button type="button" id="wb-map-edge-arrow" class="ghost small icon-only" title="Put an arrowhead on the line into this topic" aria-label="Put an arrowhead on the line into this topic" aria-pressed="false"><i class="ph ph-minus" aria-hidden="true"></i></button>
               </span>
             </div>
             <div class="wb-menu-row">
@@ -8606,7 +8632,7 @@ Link to another note with [[its first few words]]."></textarea>
             </button>
           </div>
           <div class="help-body hidden" id="wb-side-map-help" role="dialog" aria-label="Where are the templates?">
-            <p>Templates to drag in are in the Library tab.</p>
+            <p>Templates are under the arrow beside New in the board list (From a template), and on a map that is still empty.</p>
           </div>
         </section>
         <section class="wb-side-section" data-side-panel="outline" aria-label="Outline" hidden>
@@ -9995,6 +10021,9 @@ Link to another note with [[its first few words]]."></textarea>
       <button id="doc-dictionary-add" class="ghost small" type="button" hidden>Add</button>
     </div>
     <p id="doc-dictionary-field-hint" class="visually-hidden">Typing filters the list. Enter adds the word.</p>
+    <!-- The list and the checks scroll under the head, the count line and the
+         field, which stay put (the owner 2026-11-22: they scrolled away). -->
+    <div class="doc-dictionary-body">
     <ul id="doc-dictionary-list" class="doc-dictionary-list" aria-label="Words in your dictionary"></ul>
     <input id="doc-dictionary-file" type="file" accept=".txt,text/plain" hidden>
     <h3 class="doc-dictionary-section">Checks</h3>
@@ -10321,6 +10350,7 @@ Link to another note with [[its first few words]]."></textarea>
     </div>
     <div class="help-body hidden" id="palette-help" role="dialog" aria-label="About these commands">
       <p>Type to find a command, a setting or a note. A few rows are small tools that run right here.</p>
+      <p>To search what you keep, with filters and every match, use Find anything (Ctrl+P).</p>
       <ul>
         <li><strong>Timer.</strong> Type timer 10 minutes (or 90s timer, countdown 2h) and press Enter. The time runs on the status bar; press that chip to stop it, and Undo brings it back.</li>
         <li><strong>Stopwatch.</strong> Start a stopwatch counts up on the status bar; press it to stop.</li>
@@ -10413,7 +10443,7 @@ Link to another note with [[its first few words]]."></textarea>
   <!-- What a skill asks for before it runs (§21). One dialog for all of a
        skill's inputs: a skill with two of them used to mean two prompt()
        boxes in a row, and the second one arrived with no context. -->
-  <div id="skill-run-overlay" class="modal-overlay hidden" role="dialog"
+  <div data-keep-open id="skill-run-overlay" class="modal-overlay hidden" role="dialog"
     aria-modal="true" aria-label="Run a skill">
     <div class="card modal-card" id="skill-run-card">
       <div class="row space-between dialog-head">
@@ -10473,6 +10503,9 @@ Link to another note with [[its first few words]]."></textarea>
         <li><span class="shortcut-keys"><kbd>Enter</kbd></span><span>Send a chat message, or run the selected command</span></li>
         <li><span class="shortcut-keys"><kbd>Tab</kbd></span><span>Move focus; cycles inside an open dialog</span></li>
         <li><span class="shortcut-keys"><kbd>Alt</kbd> <kbd>↑</kbd> <kbd>↓</kbd></span><span>Move the focused card one place up or down in its list</span></li>
+        <li><span class="shortcut-keys"><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd></span><span>Move through an open menu or list</span></li>
+        <li><span class="shortcut-keys"><kbd>Ctrl</kbd> <kbd>A</kbd></span><span>Select every row of a list that has ticks (Library, Notes)</span></li>
+        <li><span class="shortcut-keys"><kbd>Esc</kbd> / <kbd>Delete</kbd></span><span>Clear the selection, or delete what is selected</span></li>
         <li><span class="shortcut-keys"><kbd>Ctrl</kbd> <kbd>C</kbd></span><span>Copy the focused card; Ctrl+V then attaches it in the chat box or places it on a board</span></li>
         <li><span class="shortcut-keys"><kbd>F2</kbd></span><span>Rename the focused card or row, when its menu has Rename</span></li>
         <li><span class="shortcut-keys"><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd></span><span>Move between the Library's cards and rows, and the Web results</span></li>
@@ -10794,7 +10827,7 @@ Link to another note with [[its first few words]]."></textarea>
   </div>
 
   <!-- First-run welcome tour (learnability). Re-runnable from Settings, Help. -->
-  <div id="onboarding-overlay" class="modal-overlay hidden" role="dialog"
+  <div data-keep-open id="onboarding-overlay" class="modal-overlay hidden" role="dialog"
     aria-modal="true" aria-label="Welcome to Tessellate">
     <div class="card modal-card" id="onboarding-card">
       <div class="onboarding-slide" id="onboarding-slide">
@@ -10939,7 +10972,6 @@ Link to another note with [[its first few words]]."></textarea>
   <link rel="stylesheet" href="/css/05-sidebars-themes.css?v=0.7.0">
   <link rel="stylesheet" href="/css/06-timeline-dialogs.css?v=0.7.0">
   <link rel="stylesheet" href="/css/07-whiteboard-misc.css?v=0.7.0">
-  <link rel="stylesheet" href="/css/08-consistency.css?v=0.7.0">
   <!-- The documents editor's own layout, last so it is the final word on the
        panes it lays out. CodeMirror's *internals* are styled from the theme
        object in documents.js instead: adopted stylesheets sort after document

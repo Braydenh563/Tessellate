@@ -137,7 +137,7 @@ onSurface("notes", () => {
 setTimeout(() => navigator.connection?.saveData || ensureModule("captureCard"), 4000);
 //: **One bar, two places** (INBOX 1592): the Notes tab's bar is in index.html and is wired below; the
 //: dashboard's Quick capture card wires a copy of its row (made in the lazy dashboard.js, off the boot budget). Either way the bar opens the one
-//: composer (capture-card.js) and saves the one way. A card left open by a redraw is handed to the new bar.
+//: composer (capture-card.js) and saves the one way. A card kept open by a redraw is handed to the new bar.
 function captureBar(bar) {
   for (const type of ["focusin", "click", "input", "keydown"]) {
     bar.querySelector(".capture-bar-row").addEventListener(type, (event) => {
@@ -301,6 +301,11 @@ function renderEntries(appendOnly = false) {
     });
     return renderEntries.waiting;
   }
+  //: A row's open menu would be drawn away under the pointer (its ⋯ is in the row), so the draw
+  //: waits for it to close: a save landing a moment after Make private took the menu that was
+  //: being read (deepflows private and link, 2 of 14 runs at 1440).
+  const heldMenu = document.querySelector('#entry-list > li [aria-haspopup="menu"][aria-expanded="true"]');
+  if (heldMenu) return renderEntries.afterMenu(heldMenu, appendOnly);
   const list = $("entry-list");
   rememberNoteFilter(noteSearch);
   // Drafts stay out of All/category views entirely, user-reported: they
@@ -320,6 +325,17 @@ function renderEntries(appendOnly = false) {
   if (!noteSearch && noteSearchWhy.size) noteSearchWhy.clear();
   const empty = $("empty-message");
   const noMatch = $("no-match-message");
+  //: A redraw rebuilds the open edit form, and the caret in it went with the old one: filing's refresh
+  //: just after a capture left the form with nothing focused and its editor never mounted (notes.spec.js:61
+  //: on CI, noteeditrerender.js). The new form's body takes the caret back. Only the body: the tag
+  //: field and the buttons are put back by `restoreNoteControl`, and a late re-focus of the tag field
+  //: reopened its list (notes.spec.js:132).
+  const held = document.activeElement;
+  const editing = appState.get("note"); // the note slice replaced the `editingId` global (store.js)
+  if (!grown && editing !== null && held?.closest?.(`#entry-list > li[data-id="${editing}"]`)
+      && (held.matches(".note-edit-box") || held.closest(".note-surface"))) {
+    focusBodyAfterRender = editing;
+  }
   const keep = grown ? null : resetNoteList(list);
   // Re-applied on every render, not just on a click: `replaceChildren`
   // above leaves the class alone, but a later render that rebuilt the <ul>
@@ -488,6 +504,17 @@ async function loadCategories() {
   //: Only when a colour moved: this runs after every category change, and the
   //: map and the dashboard redraw when told.
   if (rows.some((c) => (c.colour || null) !== (was.get(c.name)?.colour || null))) categoryColoursChanged();
+}
+
+//: The Drafts filter, opened from outside the sidebar (the dashboard menu's "Drafts" row): a draft
+//: saved to clear the box is one press from where it waits (INBOX 1748, row 22).
+function openDrafts() {
+  draftsOnly = true;
+  favouritesOnly = false;
+  activeCategory = null;
+  showNotesSection("browse");
+  renderSidebar();
+  renderEntries();
 }
 
 function renderSidebar() {

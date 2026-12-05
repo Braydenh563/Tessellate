@@ -125,7 +125,7 @@
     //: A title, a label and facts, not six pills of one weight (owner: "there
     //: is still missing distinguishing between titles that used to be
     //: badges"). The recipe is `.item-title`, `.item-label` and `.item-fact`
-    //: in 08-consistency.css, shared with the personas.
+    //: in 07-whiteboard-misc.css, shared with the personas.
     row.appendChild(chip(skill.name, "item-title"));
     if (skill.builtin) row.appendChild(chip("Built-in", "item-label"));
     if (skill.folder) {
@@ -214,7 +214,7 @@
   // that is built and at the build for one that is not, so an open builds only the pane it shows (reading
   // these there built About, Data and Appearance on every first open). `onSurface` queues a function once.
   //: The build stamp (L-general-6), as the facts grid's values (L-ui-modernisation-36): the commit this server runs,
-  //: when it started, and a read-only data folder said plainly. One object feeds the tiles and the copied text.
+  //: when it started, and a read-only data folder said plainly, with the notebook's id (which copy answers). One object feeds the tiles and the copied text.
   let aboutFactsNow = [];
 
   function aboutFacts(health) {
@@ -228,7 +228,7 @@
       ["Address", `${location.host}${location.port ? "" : " (the default port)"}`],
       ["Build", health?.source_commit ? health.source_commit.slice(0, 7) : "Not available right now"],
       ["Running since", startedText],
-      ["Data folder", health ? (health.data_dir_writable === false ? "Read-only" : "Writable") : "Not available right now"],
+      ["Data folder", health ? `${health.data_dir_writable === false ? "Read-only, so nothing new can be saved" : "Writable"}${health.data_dir_id ? `, notebook ${health.data_dir_id.slice(0, 12)}` : ""}` : "Not available right now"],
       ["Companion motion", motion],
     ];
   }

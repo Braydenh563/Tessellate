@@ -108,6 +108,21 @@
   // --- its behaviours -----------------------------------------------------------
 
   const NMB_RECENT_ACTS = 5;
+  //: **Never the same twice running** (the owner: "also state variations,
+  //: not the exact same animation or mood animation each time"). An act
+  //: with variants plays one it did not play last time (`data-variant`, the
+  //: CSS's), and every act's own animations run a little faster or slower
+  //: this time (`nameMarkBuddyVary`, below). Returns the variant as a string, "" for none.
+  function nameMarkBuddyNextVariant(act) {
+    const variants = NMB_VARIANTS[act] || 0;
+    let variant = "";
+    if (variants) {
+      const v = nameMarkBuddyPickVariant(variants, nmb.variant?.[act] ?? -1);
+      nmb.variant = { ...(nmb.variant || {}), [act]: v };
+      variant = String(v);
+    }
+    return variant;
+  }
   function nameMarkBuddyAct(act, ms) {
     const buddy = document.getElementById("nm-buddy");
     if (!buddy) return;
@@ -138,7 +153,15 @@
       if (![...buddy.classList].some((c) => c.startsWith("nmb-act-") && !NMB_FACELESS_ACTS.includes(c.slice(8)))) buddy.classList.remove("nmb-arms");
     };
     let joined = !!was && !!act && act !== was;
-    if (was && !joined) nameMarkBuddyBlend(buddy, leave);
+    //: **A blink, a glance or a turn is not handed over** (L-ui-modernisation-62, buddylag.js: the act hand-over after
+    //: a tab switch forced 24 to 46ms at 4x with Atlas on). Their classes move only the lids (a plain `scale: 0`, or
+    //: the lids' own `scaleY` loop) and `data-turn` is written outside the hand-over, so between them and rest it
+    //: eased nothing in every run (a per-act probe: 0 eases) and read every part twice, 10 to 370ms at 4x on Atlas.
+    const lidsOnly = [was, act].every((a) => !a || ["blink", "glance", "turn"].includes(a));
+    if (was && !joined) {
+      if (lidsOnly) leave();
+      else nameMarkBuddyBlend(buddy, leave);
+    }
     if (was === "lie" && act !== "lie" && !buddy.classList.contains("nmb-sleep")) nameMarkBuddyGetUp(buddy);
     if (act !== "emerge") buddy.classList.remove("nmb-duck");
     if (was === "turn" || was === "glance") delete buddy.dataset.turn;
@@ -191,18 +214,7 @@
     }
     if (NMB_SCENE_ACTS.includes(act)) nameMarkBuddyScene(buddy);
     if (act === "lie") nameMarkBuddyLieDown(buddy, lieSide);
-    //: **Never the same twice running** (the owner: "also state variations,
-    //: not the exact same animation or mood animation each time"). An act
-    //: with variants plays one it did not play last time (`data-variant`, the
-    //: CSS's), and every act's own animations run a little faster or slower
-    //: this time (`nameMarkBuddyVary`, below).
-    const variants = NMB_VARIANTS[act] || 0;
-    let variant = "";
-    if (variants) {
-      const v = nameMarkBuddyPickVariant(variants, nmb.variant?.[act] ?? -1);
-      nmb.variant = { ...(nmb.variant || {}), [act]: v };
-      variant = String(v);
-    }
+    const variant = nameMarkBuddyNextVariant(act);
     if (act === "tilt") nameMarkBuddyTilt(Math.random() < 0.5 ? -0.7 : 0.7, (ms || spec.ms) - 400);
     //: **Into an act eased** (INBOX 619): parts mid-swing are handed over from
     //: where they were. Down from a throw nothing swings (its loops restart
@@ -215,7 +227,11 @@
     if (act === "land" && nmb.afterLand) {
       if (joined) nameMarkBuddyBlend(buddy, leave);
       into();
-    } else nameMarkBuddyBlend(buddy, joined ? () => (leave(), into()) : into, NMB_CURVE.blend);
+    } else {
+      const change = joined ? () => (leave(), into()) : into;
+      if (lidsOnly) change();
+      else nameMarkBuddyBlend(buddy, change, NMB_CURVE.blend);
+    }
     //: A new act starts with its arms (INBOX 469): a small lift and back.
     if (act !== was && !NMB_FACELESS_ACTS.includes(act) && !NMB_RESTING_ACTS.has(act) && !nameMarkBuddyStill()) nameMarkBuddyLimbs(buddy, "cue", 420);
     nmb.mind?.start(buddy, act, ms || spec?.ms || 1200);
@@ -427,7 +443,7 @@
   //: pointerout on div.modal-overlay.nm-viewer`; a30p-1103.md, 113ms a write at 4x CPU). The three
   //: properties were inherited, so each write on `#nm-buddy` restyled all 647 of its descendants
   //: for the four elements that read them. They are registered `inherits: false` now
-  //: (08-consistency.css) and set on those four kinds directly: 0.6ms a write. Properties of the function, not globals
+  //: (07-whiteboard-misc.css) and set on those four kinds directly: 0.6ms a write. Properties of the function, not globals
   //: (`tests/test_global_scope_ratchet.py`).
   nameMarkBuddyAim.readers = ".name-mark .nm-eyes, .nm-char .nm-buddy-head, .atl-layer-lids, .nm-atlas .atl-iris";
   nameMarkBuddyAim.set = (buddy, name, value) => {
@@ -449,7 +465,7 @@
   }
 
   //: **Atlas lies down on its nebula and curls up in it** (atlas.js's pose
-  //: hooks, 08-consistency.css: `data-pose` lie-1, lie-2, lie, curl-1,
+  //: hooks, characters-lazy.css: `data-pose` lie-1, lie-2, lie, curl-1,
   //: curl). Its own drawing has these as frames that ease into each other,
   //: so a lie-down is played through them, 450ms apart, and getting up plays
   //: them back to the pose it had (`nmb.pose`, which stays "stand" or "sit"
@@ -542,6 +558,12 @@
     const buddy = document.getElementById("nm-buddy");
     clearTimeout(nmb.releaseTimer);
     nmb.releaseTimer = 0;
+    //: Not under a board pan or zoom: letting go restyles the whole figure (the class and its `--nmb-*`), and its
+    //: timer landed in a pan's first frame at random (mapperf, Atlas on). It lets go once the board is still.
+    if (buddy?.hasAttribute("data-board-moving")) {
+      nmb.releaseTimer = setTimeout(nameMarkBuddyRelease, 300);
+      return;
+    }
     nmb.target = null;
     nmb.ex = nmb.ey = 0;
     nmb.leanSide = "";
@@ -556,13 +578,19 @@
     if (!buddy.classList.contains("nmb-walking") && nmb.act !== "turn") delete buddy.dataset.turn;
   }
 
+  //: **An act in flight keeps its own end** (L-general-46): `nmb.timer` is then the act's end, and a re-sync (choosing
+  //: the companion in Settings while its greeting wave played) cleared it, so the wave held for the 20 to 60 s to the
+  //: next tick and the pacer ran every loop in the drawing at full rate meanwhile (Atlas +564ms/s of main thread idle).
   function nameMarkBuddySchedule() {
-    clearTimeout(nmb.timer);
-    nmb.timer = 0;
+    const acting = !!nmb.act && !!nmb.timer;
+    if (!acting) {
+      clearTimeout(nmb.timer);
+      nmb.timer = 0;
+    }
     nmb.cat.load();
     const buddy = document.getElementById("nm-buddy");
     nameMarkBuddyState(buddy);
-    if (!buddy || document.hidden || (nameMarkBuddyStill() && !nmb.fadeComes()) || (buddy.classList.contains("nmb-sleep") && !nmb.absent)) return;
+    if (acting || !buddy || document.hidden || (nameMarkBuddyStill() && !nmb.fadeComes()) || (buddy.classList.contains("nmb-sleep") && !nmb.absent)) return;
     //: Calm (the owner: "fewer, longer, calmer behaviours at rest"):
     //: something every 20 to 60 seconds; between them it breathes and blinks
     //: on the compositor and nothing runs here. **In its large view, every 2.5

@@ -10,15 +10,9 @@
     // The note's own actions; the assembly at the end picks them into
     // decision 64's four groups by label.
     const topLevel = [
-      // Direct instruction: a way into multi-select from the row itself,
-      // not only the toolbar's own "Select" button: which is real and
-      // already works, but requires knowing it exists and is above the
-      // list rather than on the note someone actually wants to start
-      // selecting from. Reuses that exact same mode (`enterSelectMode`,
-      // `selectedIds`) rather than inventing a second one, and seeds it
-      // with this note already checked, so choosing "Select" here is a
-      // head start rather than an empty selection identical to the
-      // toolbar button's own.
+      // Direct instruction: a way into multi-select from the row itself, not only
+      // the toolbar's "Select". It reuses that mode (`enterSelectMode`,
+      // `selectedIds`) and seeds it with this note already checked.
       {
         label: "ph:check-square Select",
         title: "Start selecting multiple notes, beginning with this one",
@@ -190,13 +184,9 @@
         title: "Start a chat about this note and what it connects to",
         run: () => askAtlasAboutNote(entry),
       },
-      //: Left off with no model: translating needs one (INBOX 1488).
-      ...(aiIsOff() ? [] : [{
-        label: "ph:translate Translate",
-        title: "Open this note in the Writing room, set to translate",
-        run: () => translateNoteInDesk(entry),
-      }]),
-      //: L763 (owner, 2026-11-12): every act the AI does lives here; these three moved from Connect and Add.
+      //: **One rule per group** (L763, the owner 2026-11-12): AI actions holds
+      //: every act the AI does, so Similar, Add context (Atlas may refile it) and
+      //: Continue thought live here, not in Connect or Add.
       { label: "ph:approximate-equals Similar notes", run: () => toggleRelated(entry) },
       { label: "ph:plus Add context", title: "Append detail: Atlas may refile it",
         run: () => {
@@ -212,6 +202,12 @@
           renderEntries();
         },
       },
+      //: Left off with no model: translating needs one (INBOX 1488).
+      ...(aiIsOff() ? [] : [{
+        label: "ph:translate Translate",
+        title: "Open this note in the Writing room, set to translate",
+        run: () => translateNoteInDesk(entry),
+      }]),
     ];
 
     const connectItems = [

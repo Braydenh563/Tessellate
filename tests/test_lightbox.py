@@ -135,8 +135,10 @@ def test_the_panel_is_readable_over_whatever_is_behind_it():
     """At 0.45 the Library grid showed straight through a paragraph of
     transcribed text."""
     block = CSS.split(".lightbox-info {")[1].split("}")[0]
-    assert "rgba(10, 12, 20, 0.86)" in block
     assert "backdrop-filter" in block
+    # Its colours live in the themes file with the lightbox's other fixed inks (L-ui-modernisation-256).
+    themes = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
+    assert "rgba(10, 12, 20, 0.86)" in themes.split("\n.lightbox-info {")[1].split("}")[0]
 
 
 def test_every_other_caller_still_passes_only_what_it_always_did():

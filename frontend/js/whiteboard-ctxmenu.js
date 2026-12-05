@@ -882,5 +882,6 @@
   }
 
   //: The file's surface: what other files call (L286).
+  wbOpenContextMenuFor.sweep = { wbBuildContextMenu };
   Object.assign(window, { wbKeepMenuBesideBar, wbCloseContextMenu, wbMenuAnchorOk, wbMapNodeScreenBox, wbOpenMapNodeMenu, wbIsEditingTarget, wbWireContextMenu, wbOpenContextMenuFor });
 })();

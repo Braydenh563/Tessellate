@@ -1,4 +1,4 @@
-"""Edit a document's text from Chat with no model (L-chat-296): "add <text> to the <Title> document" and
+"""Edit a document's text from Chat with no model (L-chat-298): "add <text> to the <Title> document" and
 "replace <old> with <new> in the <Title> document" draw a card over the agent's `edit_document`, nothing
 changes before Confirm, and Undo is the tool's own (the old text). Clock: Tuesday 10 November 2026, 09:00."""
 

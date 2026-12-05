@@ -21,10 +21,23 @@ ROOT = Path(__file__).resolve().parent.parent
 CSS = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
 
 
+#: The board's chrome is on the layer token (L-ui-modernisation-263): a level
+#: is a number or `calc(var(--layer-raised) +/- n)`, read here as a number.
+RAISED = int(re.search(r"--layer-raised:\s*(\d+);", (ROOT / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")).group(1))
+Z_VALUE = r"z-index:\s*(\d+|calc\(var\(--layer-raised\)\s*[+-]\s*\d+\))"
+
+
+def _level(value: str) -> int:
+    if value.isdigit():
+        return int(value)
+    sign, n = re.search(r"([+-])\s*(\d+)", value).groups()
+    return RAISED + int(n) * (1 if sign == "+" else -1)
+
+
 def _z(selector: str) -> int:
-    match = re.search(re.escape(selector) + r"\s*\{[^}]*?z-index:\s*(\d+)", CSS)
+    match = re.search(re.escape(selector) + r"\s*\{[^}]*?" + Z_VALUE, CSS)
     assert match, f"no z-index rule for {selector}"
-    return int(match.group(1))
+    return _level(match.group(1))
 
 
 def test_the_top_bar_with_a_menu_open_stacks_above_every_floating_bar() -> None:
@@ -32,7 +45,7 @@ def test_the_top_bar_with_a_menu_open_stacks_above_every_floating_bar() -> None:
         r"\.wb-topbar:has\(\[data-wb-menu-toggle\]\[aria-expanded=\"true\"\]\)\s*\{([^}]*)\}", CSS
     )
     assert rule, "the top bar must lift itself while one of its menus is open"
-    lifted = int(re.search(r"z-index:\s*(\d+)", rule.group(1)).group(1))
+    lifted = _level(re.search(Z_VALUE, rule.group(1)).group(1))
     assert lifted > _z(".wb-map-strip")
     assert lifted > _z(".wb-context")
 

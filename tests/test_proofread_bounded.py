@@ -5,8 +5,8 @@ typed, and says so; no 4xx for a long note."""
 from __future__ import annotations
 
 
+from tests._clock import cpu_seconds
 from tessellate.ai import proofread
-from tests._cpu_window import cpu_window
 
 LINE = "teh meeting shoud be on mondey, we recieve the pakage and i went to teh shop.\n"
 
@@ -17,9 +17,9 @@ def _note(chars: int) -> str:
 
 def test_a_long_note_is_proofread_in_bounded_time(client):
     text = _note(40_000)
-    with cpu_window() as window:
-        response = client.post("/entries/improve", json={"text": text, "mode": "proofread"})
-    elapsed = window.elapsed
+    started = cpu_seconds()
+    response = client.post("/entries/improve", json={"text": text, "mode": "proofread"})
+    elapsed = cpu_seconds() - started
     assert response.status_code == 200
     body = response.json()
     assert elapsed < 8.0, f"proofreading took {elapsed:.1f}s"

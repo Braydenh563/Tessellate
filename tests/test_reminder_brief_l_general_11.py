@@ -1,13 +1,10 @@
-"""L-general-11: a reminder that names a person or topic brings the last notes
+"""Source text: the toast and the sheet run only when the minute poll fires a reminder in a browser; the last test checks the wiring is there, and the sweep that drove it (toast, Brief, sheet rows, the note opened) is recorded on the LEDGER row.
+
+L-general-11: a reminder that names a person or topic brings the last notes
 about them when it fires. `GET /reminders/{id}/brief` answers with the names
 the reminder's words hold (the notebook's entities, aliases included) and the
 newest visible notes naming them; the fire-time toast offers Brief only when
 there is something to show, and the sheet lists the notes.
-
-Reads source text because: the toast and the sheet run only when the minute
-poll fires a reminder in a browser; the last test checks the wiring is there,
-and the sweep that drove it (toast, Brief, sheet rows, the note opened) is
-recorded on the LEDGER row.
 """
 
 from __future__ import annotations

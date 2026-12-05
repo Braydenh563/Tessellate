@@ -1,4 +1,6 @@
-"""CHAT_PLAN decision 56 (L-chat-212): no network in the deterministic layer.
+"""Source text: the rule is that no engine module imports a network library, which is a fact about import lines in source and not about a run.
+
+CHAT_PLAN decision 56 (L-chat-212): no network in the deterministic layer.
 No module of the engine (composer, recogniser, reading, acts, realiser,
 validators, utilities, filters) imports a network library, so a currency
 or a unit is a dated table that says its date, never a lookup. Checked

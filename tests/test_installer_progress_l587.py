@@ -1,4 +1,6 @@
-"""Installer progress for optional package downloads, and the filing model's
+"""Source text: the splash and the installer scripts are build and platform files that cannot run here, so the test pins their words beside the progress maths.
+
+Installer progress for optional package downloads, and the filing model's
 warm-up when its download ends (LEDGER L587; Windows splash part in BACKLOG).
 
 A pinned download knows its bytes, so its bar is a real fraction that runs 0

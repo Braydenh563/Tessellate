@@ -129,7 +129,7 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
       const title = document.createElement("span");
       title.className = "dash-list-title";
       const cut = safeMdSlice(heading, 70);
-      renderInlineMarkdown(title, cut.text, [], true);
+      renderInlineMarkdown(title, cut.text, [], true, { underscoreSyntax: true });
       if (cut.truncated) title.appendChild(document.createTextNode("…"));
       textEl.appendChild(title);
     }
@@ -137,7 +137,7 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
       const preview = document.createElement("span");
       preview.className = "dash-list-preview";
       const cut = safeMdSlice(rest, 110);
-      renderInlineMarkdown(preview, cut.text, [], true);
+      renderInlineMarkdown(preview, cut.text, [], true, { underscoreSyntax: true });
       if (cut.truncated) preview.appendChild(document.createTextNode("…"));
       textEl.appendChild(preview);
     }

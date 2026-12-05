@@ -370,4 +370,6 @@
 
   //: The file's whole surface: what documents.js and documents-cm.js call.
   Object.assign(window, { docCalloutFold, docCalloutFolded, docTocJump, docBlockBarClose, docCalloutKindMenu, docToggleCalloutFold, docFoldMarkedCallouts, docGoToFootnote, docHeadingFold });
+  //: The block the bar stands on, read by `scratchpad/ui-sweeps/blockbar.js`.
+  docBlockBarClose.sweep = { get for() { return docBlockBarFor; } };
 })();

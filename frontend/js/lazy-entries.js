@@ -6,7 +6,9 @@ Object.assign(LAZY_MODULES, {
   //: Every listener inside the Settings window, awaited on first open: settings-controls.js and its seven siblings (L-world-class-914), listed here because app.js is at its gzip cap.
   settingsControls: ["/css/settings-controls-lazy.css", "/js/settings-prefs.js", "/js/settings-controls.js", "/js/settings-controls-data.js", "/js/settings-controls-lan.js", "/js/settings-looks.js", "/js/settings-appearance.js", "/js/settings-controls-maintenance.js", "/js/settings-controls-panes.js", "/js/settings-log.js", "/js/settings-pane-tools.js", "/js/settings-sections.js", "/js/settings-controls-appearance.js", "/js/settings-controls-learned.js", "/js/settings-controls-about.js"],
   //: d3 (90 KB gzipped) comes with the two surfaces that use it, not at boot (audit FE-07); `ensureModule` fetches a file once whichever bundle names it first. Listed here, not in app.js (its gzip cap), with graph.js's split-out pieces (L-world-class-914).
-  graph: ["/vendor/d3.v7.min.js", "/css/graph-lazy.css", "/js/graph.js", "/js/graph-layout.js", "/js/graph-trace.js", "/js/graph-render.js", "/js/graph-popup.js", "/js/graph-popup-more.js", "/js/graph-minimap.js", "/js/graph-canvas.js", "/js/graph-tessellate.js", "/js/graph-canvas-regions.js", "/js/graph-canvas-legend.js", "/js/graph-canvas-motion.js", "/js/graph-canvas-scene.js", "/js/graph-canvas-frame.js", "/js/graph-canvas-frame-more.js", "/js/graph-canvas-overlays.js", "/js/graph-canvas-pointer.js", "/js/graph-canvas-select.js", "/js/graph-canvas-card.js", "/js/graph-canvas-worker.js", "/js/graph-canvas-render.js", "/js/graph-canvas-pane.js"],
+  //: graph-tessellate.js before graph.js: it only defines `gcTess` at load, and the bundle's files run one by one with
+  //: frames between them, so a draw graph-canvas.js scheduled could run first (undo.js: "gcTess is not defined" in gcDraw, 30 times).
+  graph: ["/vendor/d3.v7.min.js", "/css/graph-lazy.css", "/js/graph-tessellate.js", "/js/graph.js", "/js/graph-layout.js", "/js/graph-trace.js", "/js/graph-render.js", "/js/graph-popup.js", "/js/graph-popup-more.js", "/js/graph-minimap.js", "/js/graph-canvas.js", "/js/graph-canvas-regions.js", "/js/graph-canvas-legend.js", "/js/graph-canvas-motion.js", "/js/graph-canvas-scene.js", "/js/graph-canvas-frame.js", "/js/graph-canvas-frame-more.js", "/js/graph-canvas-overlays.js", "/js/graph-canvas-pointer.js", "/js/graph-canvas-select.js", "/js/graph-canvas-card.js", "/js/graph-canvas-worker.js", "/js/graph-canvas-render.js", "/js/graph-canvas-pane.js"],
   //: A background job starting and finishing, said out loud (status-tasks.js, out of status.js; L698). Nobody reads a return value.
   statusTasks: ["/js/status-tasks.js"],
   //: The Settings pane's model-status draw (status-settings.js, out of status.js; L-world-class-631). Nobody reads a return value.
@@ -467,7 +469,12 @@ function onDomReady(fn) {
 function warmLibraryAfterInput() {
   if (navigator.connection?.saveData || (navigator.hardwareConcurrency || 2) < 4) return;
   let calmAt = 0;
-  const files = [...LAZY_MODULES.graph, ...LAZY_MODULES.library].filter((f) => f[1] > "c");
+  //: Stylesheets stay out (library-lazy.css restyled the Dashboard), all but a script's own: value-field.js upgrades every
+  //: slider as it runs, and without value-field.css the graph options' readouts grew their rows to 51px (2026-11-29).
+  const all = [...LAZY_MODULES.graph, ...LAZY_MODULES.library];
+  const stem = (f) => f.slice(f.lastIndexOf("/") + 1).replace(/\.\w+$/, "");
+  const scripts = new Set(all.filter((f) => f[1] > "c").map(stem));
+  const files = all.filter((f) => f[1] > "c" || scripts.has(stem(f)));
   //: Calm is asked again in an idle slot, just before the file: a file's eval
   //: is 50 to 200 ms at 4x CPU, and one that started as a pane opened landed
   //: inside its first show (graph.js in Settings -> Data, L-world-class-355).
@@ -511,3 +518,6 @@ for (const type of ["pointerover", "focusin"]) for (const bundle of ["boardsGall
 setTimeout(() => ensureModule("shortcutRun"), 3000);
 warmOnFirst("focusin", "#entry-content, .note-surface, #doc-editor", "captureUpload");
 installStandIns({ chatDocs: ["importChatDocuments", "keepUnreadableChatFile", "commitStagedDocuments"] });
+//: The chat list and opening a chat (chat-list.js, 2026-11-21, the gzip budget).
+LAZY_MODULES.chatList = ["/js/chat-list.js"];
+installStandIns({ chatList: ["loadConversationList", "openConversation"] });

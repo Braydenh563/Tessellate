@@ -32,7 +32,7 @@ function clearSkeletons(container) {
   //: rows' layout inside the press: 96ms style and 55 layout at 4x on opening Logs, 677 elements (INBOX 1111).
   if (held.length && container.id) setTimeout(skeletonRemember, 80, container);
   //: **What replaces them settles in** (the motion pass, 2026-10-05): the
-  //: first rows fade up a step, staggered (`.ui-settle`, 08-consistency.css),
+  //: first rows fade up a step, staggered (`.ui-settle`, 07-whiteboard-misc.css),
   //: instead of popping in where the skeletons were. Only on this first
   //: swap: the class is gone before any later redraw.
   if (held.length) {
@@ -71,6 +71,26 @@ function paintEntriesProgress(list = true) {
 //: The repaint a background change asks for (a page arriving, the spaces or
 //: the map index answering): drawn now if the tab is up, once on reveal if not.
 //: The debt is `data-stale` on the list itself, so it is no module state.
+//: One draw owed after a row's menu closes (or its row goes), whichever draws were asked meanwhile.
+//: A menu closes on a press or a key, so those are when it is looked at again (no observer: the
+//: wake-source ratchet, tests/test_frontend_wake_sources.py).
+renderEntries.afterMenu = function (opener, appendOnly) {
+  const owed = renderEntries.afterMenu.owed;
+  if (owed) { owed.appendOnly &&= appendOnly; return owed.done; }
+  const state = { appendOnly };
+  state.done = new Promise((resolve) => {
+    const look = () => setTimeout(() => {
+      if (opener.isConnected && opener.getAttribute("aria-expanded") === "true") return;
+      for (const kind of ["pointerup", "keyup", "click"]) document.removeEventListener(kind, look, true);
+      renderEntries.afterMenu.owed = null;
+      resolve(renderEntries(state.appendOnly));
+    }, 0);
+    for (const kind of ["pointerup", "keyup", "click"]) document.addEventListener(kind, look, true);
+  });
+  renderEntries.afterMenu.owed = state;
+  return state.done;
+};
+
 function renderEntriesWhenShown(appendOnly = false) {
   if ($("tab-notes").classList.contains("hidden")) {
     const list = document.getElementById("entry-list");

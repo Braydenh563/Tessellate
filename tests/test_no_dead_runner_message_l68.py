@@ -1,4 +1,6 @@
-"""L68: the app starts no managed runner, so no message may say one was killed."""
+"""Source text: the rule is that no message in the source says a runner was killed, which is a fact about words in the code.
+
+L68: the app starts no managed runner, so no message may say one was killed."""
 
 from __future__ import annotations
 

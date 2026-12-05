@@ -20,7 +20,7 @@ from tests._app_js import index_html_text
 ROOT = Path(__file__).resolve().parents[1]
 JS = unwrapped((ROOT / "frontend" / "js" / "settings-find.js").read_text(encoding="utf-8"))
 HTML = index_html_text()
-CSS = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
+CSS = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
 
 #: meaning.js first: the Settings bundle loads the two together (Brief 94).
 HARNESS = """

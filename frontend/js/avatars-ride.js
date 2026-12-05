@@ -3,7 +3,7 @@
 (() => {
   const K = window.AvatarKit;
   const { NMB_CURVE, NMB_FEET, NMB_GRIP, NMB_H, NMB_SEAT, NMB_W, nameMarkBuddyChoose, nameMarkBuddyEdges, nameMarkBuddyHits, nameMarkBuddyLedges, nameMarkBuddyObstacles, nameMarkBuddySelector, nameMarkBuddyStances, nameMarkBuddyStepAside, nameMarkBuddyTab, nameMarkBuddyYoursObstacles, nmb } = K;
-  function nameMarkBuddyDrop(x, y, reach = 48) {
+  function nameMarkBuddyDrop(x, y, reach = 48, bounded = false) {
     //: Put somewhere by you: no wander to come back from.
     nmb.home = null;
     const tab = nameMarkBuddyTab();
@@ -65,6 +65,10 @@
     //: go (the chooser, a toss's weight of 4, never over words). Only a tab
     //: with no perch at all (the chooser has none) leaves it in open air, as
     //: before: stepped aside from a control, or just above the bar's buttons.
+    //: `bounded` (a thrown landing, INBOX 1402 again: the chooser took it 245 to
+    //: 594px across the screen): no tab-wide search, null for the caller to
+    //: widen on its own terms (`nameMarkBuddyThrowSpot`).
+    if (bounded) return null;
     const near = nameMarkBuddyChoose(tab, obstacles, [x, y], 4, true);
     if (near) return near;
     const at = { kind: "yours", pose: "float", legs: "", x, y: Math.min(y, lowest) };
@@ -91,6 +95,8 @@
     nmb.ly = r ? y - r.top + nmb.place.client(r.el).st : y;
     buddy.style.transform = `translate(${nmb.lx}px, ${nmb.ly}px)`;
     if (nmb.menuPlace && nameMarkBuddyMenuOpen()) nmb.menuPlace();
+    //: Read at call time: avatars-notice.js, which owns the pointer watch, loads after this file.
+    K.nameMarkBuddyPointer?.mark();
   }
 
   //: The lean of a carried or flying companion, against the pull: the body by
@@ -257,7 +263,7 @@
   //: with the README's companion shot: "the atlas avatar gets cut off at the
   //: top"; measured, the figure's top at y=55 against the band's at 77).
   //: Worked out from the size and the pose's pivot (the same origins as the
-  //: CSS in 08-consistency.css, `.nm-buddy-face`), not measured: a placement
+  //: CSS in characters-lazy.css, `.nm-buddy-face`), not measured: a placement
   //: often lands while the figure is mid-way through its appear, and a rect
   //: read then is the small one. `ART_REACH` is the drawing's own reach past
   //: its box at size 1, rings and glow included.
@@ -294,6 +300,10 @@
   //: The box a panel scrolls in: its nearest ancestor that scrolls, or the
   //: window.
   function nameMarkBuddyScroller(el) {
+    //: Found by the placement's read, before its writes (`nmb.place.read`): walked again after
+    //: them, each ancestor's overflow and scroll height was a forced restyle (owner log
+    //: 2026-11-30: release 87ms, 77 of it layout; 96 to 209ms of 919 elements at 4x).
+    if (nmb.place.areas?.has(el)) return nmb.place.areas.get(el);
     for (let node = el?.parentElement; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
       const cs = getComputedStyle(node);
       if (/(auto|scroll|overlay)/.test(cs.overflowY) && node.scrollHeight > node.clientHeight + 1) return node;
@@ -306,7 +316,14 @@
   //: at the top of it (the Notes sub-tabs, the chat's toolbar), measured
   //: where that bar sticks. Only the panel's own ancestors' earlier siblings
   //: are looked at, so this stays a few dozen reads, once per perch.
+  //: Widest empty strip above the bottom bar treated as part of it: more than
+  //: Timeline's measured 45px, less than a composer or dock.
+  const NMB_STRIP_PX = 48;
   function nameMarkBuddyBand(scroller, el = null) {
+    //: Worked out in the placement's read, before its writes (`nmb.place.read`): the sticky bars'
+    //: styles below, read after them, were the release's forced restyle (377ms at 4x, 2026-11-30).
+    const kept = el && nmb.place.bands?.get(el);
+    if (kept && kept.scroller === scroller) return { lo: kept.lo, hi: kept.hi };
     const { top, bottom } = nameMarkBuddyLedges();
     let lo = top ? top.bottom : 0;
     let hi = bottom ? bottom.top : innerHeight;
@@ -314,6 +331,11 @@
     if (box && box.height) {
       lo = Math.max(lo, box.top);
       hi = Math.min(hi, box.bottom);
+      //: An empty strip between the area and the bottom bar (Timeline 45px,
+      //: Notes and Library 15px at 1280x800) hides nothing, so the cut is the
+      //: bar's top: cut at the area, the owner saw a dark band above the bar
+      //: hide the companion's lower half (L-ui-modernisation-253).
+      if (bottom && bottom.top - box.bottom >= 0 && bottom.top - box.bottom <= NMB_STRIP_PX) hi = bottom.top;
     }
     const mine = el ? nmb.place.rect(el) : undefined;
     for (let node = el; mine && node && node !== scroller && node !== document.body; node = node.parentElement) {
@@ -338,6 +360,8 @@
   nmb.place = {
     boxes: null,
     sizes: null,
+    areas: null,
+    bands: null,
     rect(el) {
       return this.boxes?.get(el) || el.getBoundingClientRect();
     },
@@ -356,8 +380,10 @@
       if (!this.boxes) {
         this.boxes = new Map();
         this.sizes = new Map();
+        this.areas = new Map();
+        this.bands = new Map();
         queueMicrotask(() => {
-          this.boxes = this.sizes = null;
+          this.boxes = this.sizes = this.areas = this.bands = null;
         });
       }
       //: The two ledges the band is cut by (`nameMarkBuddyLedges`).
@@ -369,10 +395,12 @@
       if (!el?.isConnected || this.boxes.has(el)) return;
       this.boxes.set(el, el.getBoundingClientRect());
       const scroller = nameMarkBuddyScroller(el);
+      this.areas.set(el, scroller);
       if (scroller && !this.boxes.has(scroller)) {
         this.boxes.set(scroller, scroller.getBoundingClientRect());
         this.sizes.set(scroller, { cl: scroller.clientLeft, cw: scroller.clientWidth, st: scroller.scrollTop });
       }
+      this.bands.set(el, { scroller, ...nameMarkBuddyBand(scroller, el) });
     },
   };
 

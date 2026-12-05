@@ -351,9 +351,11 @@ def history_messages(history: list[dict] | None) -> list[dict]:
     ]
     messages: list[dict] = []
     for i, turn in enumerate(recent):
-        limit = (
-            LAST_ANSWER_CHARS if i == len(recent) - 1 else MAX_HISTORY_ANSWER_CHARS
-        )
+        # A skill step's answer is bounded where it is made (`skill_runner`
+        # `_step_answer`) and later steps act on it: Find loose ends' list
+        # reached its write-up cut to 600 characters.
+        whole = i == len(recent) - 1 or turn.get("whole")
+        limit = LAST_ANSWER_CHARS if whole else MAX_HISTORY_ANSWER_CHARS
         messages.append({"role": "user", "content": str(turn["question"]).strip()})
         messages.append(
             {"role": "assistant", "content": str(turn["answer"]).strip()[:limit]}

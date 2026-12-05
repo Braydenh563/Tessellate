@@ -154,7 +154,8 @@ async function guideLand(link) {
   closeOverlaysForChord();
   if (link.section) await openSettingsModal(link.section, link.target || null);
   else await switchTab(link.tab);
-  //: "Start a link" on the Graph starts its link gesture (hub, 2026-12-01): the next two notes clicked are its ends.
+  //: "Start a link" on the Graph starts its link gesture, not the tab's top (hub, 2026-12-01):
+  //: the next note clicked is one end (`beginOrCompleteLink`), the one after it the other.
   if (link.start === "link") {
     linkSource = "pick";
     toast("Now click the first note, then the note to link it to (Esc cancels).");
@@ -892,6 +893,8 @@ function openHelpChat() {
         line.textContent = GUIDE_LINE;
         words.append(name, line);
         title.replaceChildren(...(mark ? [mark] : []), words);
+        //: The head's name for the controls that say it (Minimise reads it): the text would add the avatar's mood and the line.
+        title.dataset.panelName = GUIDE_TITLE;
       }
       //: Title, '?', kebab, close: the surface, what it is, what else you can
       //: do with it, the way out. Inserted in that order, each before the X,

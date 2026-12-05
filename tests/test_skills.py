@@ -269,7 +269,8 @@ def test_the_skills_endpoint_serves_built_ins_and_your_own(client, app_state):
     body = client.get("/skills").json()
     names = [skill["name"] for skill in body["skills"]]
     assert "Mine" in names
-    assert len(names) == len(skills.BUILTIN_SKILLS) + 1
+    web = [b for b in skills.BUILTIN_SKILLS if skills.web_refusal(b, False)]
+    assert len(names) == len(skills.BUILTIN_SKILLS) - len(web) + 1
     assert body["limits"]["steps"] == skills.MAX_STEPS
 
 

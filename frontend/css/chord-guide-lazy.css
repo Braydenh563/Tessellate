@@ -7,14 +7,14 @@
    mid-pair): centred over a scrim that says the next key means something.
    The scrim lets clicks through; the panel takes them, since its rows are
    buttons (the owner: "make these popup options when I press m, actual
-   clickable nav buttons"). The panel itself is in 08-consistency.css. */
+   clickable nav buttons"). The panel itself is in 03-dashboard-widgets.css. */
 .chord-guide {
   position: fixed;
   inset: 0;
   /* Above every surface it is meant to navigate out of (modals sit at 1040
      to 1050, the highest fixed layer at 3000): the chord works while
      Settings is open, so its guide must not draw under it. */
-  z-index: 3100;
+  z-index: calc(var(--layer-lock) - 2);
   display: flex;
   flex-direction: column;
   align-items: center;

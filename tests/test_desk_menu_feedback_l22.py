@@ -12,16 +12,6 @@ from tests.test_desk_overlay_wiring import FakeRunner, over  # noqa: F401, F811
 JS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "desk-companion.js").read_text(encoding="utf-8")
 
 
-def test_the_panel_says_whether_a_window_is_there_to_sit_on(over) -> None:  # noqa: F811
-    over.set_main_hidden(True)
-    runner = FakeRunner.started[0]
-    assert "perch" not in over.panel_motion()  # an engine that cannot say adds nothing, so the row stays live
-    runner.engine = type("E", (), {"state": "stand", "can_sit_on_window": lambda self: False})()
-    assert over.panel_motion()["perch"] is False
-    runner.engine = type("E", (), {"state": "stand", "can_sit_on_window": lambda self: True})()
-    assert over.panel_motion()["perch"] is True
-
-
 def test_the_panel_counts_the_snooze_down_in_seconds(over) -> None:  # noqa: F811
     clock = {"t": 1000.0}
     over._now = lambda: clock["t"]  # noqa: SLF001
@@ -44,5 +34,5 @@ def test_a_refused_request_keeps_the_menu_open_and_says_so() -> None:
 
 
 def test_the_perch_row_is_greyed_with_a_reason_and_the_snooze_line_is_drawn() -> None:
-    assert "motion.perch === false" in JS and "No window to sit on right now" in JS
+    assert "none: \"No window to sit on right now\"" in JS  # the perch row itself: test_desk_menu_feedback_ui22.py
     assert "motion?.snooze_left > 0" in JS and "more min." in JS

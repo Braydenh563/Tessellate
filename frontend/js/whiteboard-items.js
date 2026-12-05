@@ -608,8 +608,16 @@
     }
   }
 
-  function renderWbObjectsPart3({ objDragEnd, objDragMove, objDragStart }) {
-    const objDrag = d3.drag()
+  function wbObjectHeight(d) {
+    // A map node is `height: auto`, its own text decides how tall it is, so a
+    // long topic grows its box instead of being sliced by `overflow: hidden`,
+    // which is the failure CLAUDE.md records costing six rounds on one popup.
+    return WB_MAP_KINDS.has(d.kind) ? "auto" : `${d.height}px`;
+  }
+
+  function wbObjectDrag() {
+    const { start: objDragStart, move: objDragMove, end: objDragEnd } = wbItemsDrag;
+    return d3.drag()
       // A resize handle owns its own drag (below); a text box's own text
       // needs plain clicks/selection to reach it, not a canvas-wide drag. And,
       // same reasoning as the card drag's own filter above: a brush tool must
@@ -666,8 +674,11 @@
     // The grip's own drag instance (see the comment above), `stopPropagation`
     // on start is the same fix `resizeDrag`/`objectRotateDrag` already use to
     // keep their own handle grabs from also bubbling into the object's own
-    // `objDrag` listener.
-    const gripDrag = d3.drag()
+  }
+
+  function wbObjectGripDrag() {
+    const { start: objDragStart, move: objDragMove, end: objDragEnd } = wbItemsDrag;
+    return d3.drag()
       // The grip sits inside the box it moves, see `wbStableDragContainer`.
       .container(wbStableDragContainer(".wb-object"))
       .filter((event) => !wbIsSecondTouch(event) && !event.button && !WB_BRUSH_TOOLS.has(window.currentTool) && window.currentTool !== "lasso")
@@ -677,151 +688,516 @@
       })
       .on("drag", objDragMove)
       .on("end", objDragEnd);
-
-    function resizeDrag(handle) {
-      return d3.drag()
-        // The handle sits inside the object it resizes, see
-        // `wbStableDragContainer`. Matters for `w`/`n`, which move x/y too.
-        .container(wbStableDragContainer(".wb-object"))
-        .on("start", function (event, d) {
-          event.sourceEvent.stopPropagation(); // don't also start objDrag
-          d._resizeUndoBefore = WB_KIND_INFO.object.payload(d);
-          //: From where the gesture began rather than frame on frame, like the
-          //: card's resize: a proportion held with Shift is a proportion of the
-          //: box you took hold of, and a per-frame delta has no memory of it.
-          d._resizeStart = { x: d.x, y: d.y, w: d.width, h: d.height, dx: 0, dy: 0 };
-          d._linkedSketches = wbLinkedSketchesFor(d.id, "object");
-          d._gesture = wbBeginGesture(() => wbRestoreBox("object", d, d._resizeUndoBefore));
-        })
-        .on("drag", function (event, d) {
-          const start = d._resizeStart;
-          if (!start || d._gesture?.cancelled) return;
-          const transform = d3.zoomTransform(wbInstances.container());
-          start.dx += event.dx / transform.k;
-          start.dy += event.dy / transform.k;
-          const box = wbResizeBox(start, handle, start.dx, start.dy,
-            event.sourceEvent.shiftKey || wbKeepsRatio("object", d), event.sourceEvent.altKey, WB_OBJECT_MIN_SIZE);
-          let newWidth = box.w, newHeight = box.h, newX = box.x, newY = box.y;
-          if (!event.sourceEvent.shiftKey && !event.sourceEvent.altKey) {
-            ({ width: newWidth, height: newHeight } = wbGuidedResize("object", d, handle, start, newWidth, newHeight, { off: false }));
-            newX = handle.includes("w") ? start.x + start.w - newWidth : start.x;
-            newY = handle.includes("n") ? start.y + start.h - newHeight : start.y;
-          } else {
-            //: Shift (keep the ratio) and Alt (no guides) skip the guided
-            //: resize, which is what draws the size readout; it shows anyway.
-            wbShowAlignmentGuides([]);
-            wbShowSizeReadout({ x: newX, y: newY, w: newWidth, h: newHeight });
-          }
-          d.x = newX;
-          d.y = newY;
-          d.width = newWidth;
-          d.height = newHeight;
-          const el = d3.select(this.closest(".wb-object"));
-          el.style("width", `${d.width}px`)
-            .style("height", `${d.height}px`)
-            .style("transform", wbItemTransform(d));
-          //: A sticker's glyph is its box (decision 44), so it grows with the
-          //: grip, not on the next render (the 22-10 bug doc: "Emojis don't
-          //: size or scale with its borders").
-          if (d.data?.sticker) el.select(".wb-text-content").style("font-size", `${wbStickerSize(d)}px`);
-          //: **The lines and the clone arrows follow a resize as they follow a
-          //: move** (INBOX 746's "the arrows dont resize either"). The box a
-          //: link aims at is read from the measured size the last render
-          //: cached, so that entry goes first; without both lines a stretched
-          //: sticky kept its links ending where its old sides were until the
-          //: next render (measured 14.7 and 48 board units off the outline).
-          wbMapNodeSizeCache?.delete(d.id);
-          if (d._linkedSketches?.length) wbUpdateLinkedSketches(d.id, d._linkedSketches);
-          wbQueueSelectionBar();
-        })
-        .on("end", async (event, d) => {
-          wbClearAlignmentGuides();
-          delete d._resizeStart;
-          delete d._linkedSketches;
-          const before = d._resizeUndoBefore;
-          delete d._resizeUndoBefore;
-          const cancelled = wbEndGesture(d._gesture);
-          delete d._gesture;
-          if (cancelled || (before && before.width === d.width && before.height === d.height)) return;
-          await wbSaveObject(d);
-          if (before) wbPushUndo({ action: "move", kind: "object", id: d.id, before });
-          //: The save repaints nothing, and what a box draws from its size (a
-          //: sticker's glyph, a frame's title, a table's grid) waited for some
-          //: later render to catch up.
-          wbScheduleRender();
-        });
-    }
-    return { gripDrag, objDrag, resizeDrag };
   }
 
-  function renderWbObjectsPart4({ canvas, objDrag, resizeDrag, stackRank }) {
-    //: Same as `nodeRotateDrag` above: kept as two small copies rather than
-    //: one shared function because they close over different elements/PUT
-    //: helpers (`.node-card` vs `.wb-object`, `wbSaveNode` vs `wbSaveObject`),
-    //: the same reasoning `nodeResizeDrag`'s own comment already gives for not
-    //: sharing with `resizeDrag`.
-    function objectRotateDrag() {
-      //: Not d3's default filter, which refuses a Ctrl press: Ctrl is how a
-      //: frame is turned without what it holds.
-      return d3.drag()
-        .clickDistance(WB_CLICK_SLOP)
-        .filter((event) => !event.button)
-        .on("start", (event, d) => {
-          event.sourceEvent.stopPropagation();
-          d._rotateUndoBefore = WB_KIND_INFO.object.payload(d);
-          //: The links touching it, found once: a turn moves their endpoints
-          //: as much as a move does, and without this they stayed where the
-          //: unturned box had them until the next move (INBOX 647).
-          d._linkedSketches = wbLinkedSketchesFor(d.id, "object");
-          //: Decided here, not per frame: the set a turn carries is the set
-          //: inside the frame when the grip was taken.
-          const alone = Boolean(event.sourceEvent.ctrlKey || event.sourceEvent.metaKey);
-          d._turnFrom = d.rotation || 0;
-          d._turnOrigin = wbFrameTurnOrigin(d, alone);
-          d._gesture = wbBeginGesture(() => {
-            wbRestoreBox("object", d, d._rotateUndoBefore);
-            wbFrameTurnRevert(d);
-          });
-        })
-        .on("drag", (event, d) => {
-          if (d._gesture?.cancelled) return;
-          const el = wbInstances.query(`.wb-object[data-id="${d.id}"]`);
-          if (!el) return;
-          const rect = el.getBoundingClientRect();
-          d.rotation = wbAngleFromCenterDeg(
-            rect.left + rect.width / 2, rect.top + rect.height / 2,
-            event.sourceEvent.clientX, event.sourceEvent.clientY,
-            event.sourceEvent.shiftKey
-          );
-          el.style.transform = wbItemTransform(d);
-          wbFrameTurnLive(d);
-          if (d._linkedSketches?.length) wbUpdateLinkedSketches(d.id, d._linkedSketches);
-          wbQueueSelectionBar();
-        })
-        .on("end", async (event, d) => {
-          const before = d._rotateUndoBefore;
-          delete d._rotateUndoBefore;
-          delete d._linkedSketches;
-          const cancelled = wbEndGesture(d._gesture);
-          delete d._gesture;
-          if (cancelled || (before && (before.rotation || 0) === (d.rotation || 0))) {
-            wbFrameTurnRevert(d);
-            return;
-          }
-          await wbSaveObject(d);
-          wbFmtState.keys?.record({ kind: "turn", deg: (d.rotation || 0) - (before?.rotation || 0) });
-          if (!d._turnOrigin) {
-            if (before) wbPushUndo({ action: "move", kind: "object", id: d.id, before });
-            return;
-          }
-          await wbFrameTurnEnd(d, before && { action: "move", kind: "object", id: d.id, before });
-        });
-    }
+  function resizeDrag(handle) {
+    return d3.drag()
+      // The handle sits inside the object it resizes, see
+      // `wbStableDragContainer`. Matters for `w`/`n`, which move x/y too.
+      .container(wbStableDragContainer(".wb-object"))
+      .on("start", function (event, d) {
+        event.sourceEvent.stopPropagation(); // don't also start objDrag
+        d._resizeUndoBefore = WB_KIND_INFO.object.payload(d);
+        //: From where the gesture began rather than frame on frame, like the
+        //: card's resize: a proportion held with Shift is a proportion of the
+        //: box you took hold of, and a per-frame delta has no memory of it.
+        d._resizeStart = { x: d.x, y: d.y, w: d.width, h: d.height, dx: 0, dy: 0 };
+        d._linkedSketches = wbLinkedSketchesFor(d.id, "object");
+        d._gesture = wbBeginGesture(() => wbRestoreBox("object", d, d._resizeUndoBefore));
+      })
+      .on("drag", function (event, d) {
+        const start = d._resizeStart;
+        if (!start || d._gesture?.cancelled) return;
+        const transform = d3.zoomTransform(wbInstances.container());
+        start.dx += event.dx / transform.k;
+        start.dy += event.dy / transform.k;
+        const box = wbResizeBox(start, handle, start.dx, start.dy,
+          event.sourceEvent.shiftKey || wbKeepsRatio("object", d), event.sourceEvent.altKey, WB_OBJECT_MIN_SIZE);
+        let newWidth = box.w, newHeight = box.h, newX = box.x, newY = box.y;
+        if (!event.sourceEvent.shiftKey && !event.sourceEvent.altKey) {
+          ({ width: newWidth, height: newHeight } = wbGuidedResize("object", d, handle, start, newWidth, newHeight, { off: false }));
+          newX = handle.includes("w") ? start.x + start.w - newWidth : start.x;
+          newY = handle.includes("n") ? start.y + start.h - newHeight : start.y;
+        } else {
+          //: Shift (keep the ratio) and Alt (no guides) skip the guided
+          //: resize, which is what draws the size readout; it shows anyway.
+          wbShowAlignmentGuides([]);
+          wbShowSizeReadout({ x: newX, y: newY, w: newWidth, h: newHeight });
+        }
+        d.x = newX;
+        d.y = newY;
+        d.width = newWidth;
+        d.height = newHeight;
+        const el = d3.select(this.closest(".wb-object"));
+        el.style("width", `${d.width}px`)
+          .style("height", `${d.height}px`)
+          .style("transform", wbItemTransform(d));
+        //: A sticker's glyph is its box (decision 44), so it grows with the
+        //: grip, not on the next render (the 22-10 bug doc: "Emojis don't
+        //: size or scale with its borders").
+        if (d.data?.sticker) el.select(".wb-text-content").style("font-size", `${wbStickerSize(d)}px`);
+        //: **The lines and the clone arrows follow a resize as they follow a
+        //: move** (INBOX 746's "the arrows dont resize either"). The box a
+        //: link aims at is read from the measured size the last render
+        //: cached, so that entry goes first; without both lines a stretched
+        //: sticky kept its links ending where its old sides were until the
+        //: next render (measured 14.7 and 48 board units off the outline).
+        wbMapNodeSizeCache?.delete(d.id);
+        if (d._linkedSketches?.length) wbUpdateLinkedSketches(d.id, d._linkedSketches);
+        wbQueueSelectionBar();
+      })
+      .on("end", async (event, d) => {
+        wbClearAlignmentGuides();
+        delete d._resizeStart;
+        delete d._linkedSketches;
+        const before = d._resizeUndoBefore;
+        delete d._resizeUndoBefore;
+        const cancelled = wbEndGesture(d._gesture);
+        delete d._gesture;
+        if (cancelled || (before && before.width === d.width && before.height === d.height)) return;
+        await wbSaveObject(d);
+        if (before) wbPushUndo({ action: "move", kind: "object", id: d.id, before });
+        //: The save repaints nothing, and what a box draws from its size (a
+        //: sticker's glyph, a frame's title, a table's grid) waited for some
+        //: later render to catch up.
+        wbScheduleRender();
+      });
+  }
 
+  //: Same as `nodeRotateDrag` above: kept as two small copies rather than
+  //: one shared function because they close over different elements/PUT
+  //: helpers (`.node-card` vs `.wb-object`, `wbSaveNode` vs `wbSaveObject`),
+  //: the same reasoning `nodeResizeDrag`'s own comment already gives for not
+  //: sharing with `resizeDrag`.
+  function objectRotateDrag() {
+    //: Not d3's default filter, which refuses a Ctrl press: Ctrl is how a
+    //: frame is turned without what it holds.
+    return d3.drag()
+      .clickDistance(WB_CLICK_SLOP)
+      .filter((event) => !event.button)
+      .on("start", (event, d) => {
+        event.sourceEvent.stopPropagation();
+        d._rotateUndoBefore = WB_KIND_INFO.object.payload(d);
+        //: The links touching it, found once: a turn moves their endpoints
+        //: as much as a move does, and without this they stayed where the
+        //: unturned box had them until the next move (INBOX 647).
+        d._linkedSketches = wbLinkedSketchesFor(d.id, "object");
+        //: Decided here, not per frame: the set a turn carries is the set
+        //: inside the frame when the grip was taken.
+        const alone = Boolean(event.sourceEvent.ctrlKey || event.sourceEvent.metaKey);
+        d._turnFrom = d.rotation || 0;
+        d._turnOrigin = wbFrameTurnOrigin(d, alone);
+        d._gesture = wbBeginGesture(() => {
+          wbRestoreBox("object", d, d._rotateUndoBefore);
+          wbFrameTurnRevert(d);
+        });
+      })
+      .on("drag", (event, d) => {
+        if (d._gesture?.cancelled) return;
+        const el = wbInstances.query(`.wb-object[data-id="${d.id}"]`);
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        d.rotation = wbAngleFromCenterDeg(
+          rect.left + rect.width / 2, rect.top + rect.height / 2,
+          event.sourceEvent.clientX, event.sourceEvent.clientY,
+          event.sourceEvent.shiftKey
+        );
+        el.style.transform = wbItemTransform(d);
+        wbFrameTurnLive(d);
+        if (d._linkedSketches?.length) wbUpdateLinkedSketches(d.id, d._linkedSketches);
+        wbQueueSelectionBar();
+      })
+      .on("end", async (event, d) => {
+        const before = d._rotateUndoBefore;
+        delete d._rotateUndoBefore;
+        delete d._linkedSketches;
+        const cancelled = wbEndGesture(d._gesture);
+        delete d._gesture;
+        if (cancelled || (before && (before.rotation || 0) === (d.rotation || 0))) {
+          wbFrameTurnRevert(d);
+          return;
+        }
+        await wbSaveObject(d);
+        wbFmtState.keys?.record({ kind: "turn", deg: (d.rotation || 0) - (before?.rotation || 0) });
+        if (!d._turnOrigin) {
+          if (before) wbPushUndo({ action: "move", kind: "object", id: d.id, before });
+          return;
+        }
+        await wbFrameTurnEnd(d, before && { action: "move", kind: "object", id: d.id, before });
+      });
+  }
+
+  //: The eight sizes and the turn grip of one object, built on first need
+  //: (`wbArmHandles`).
+  function wbBuildObjectHandles(el, kind) {
+    for (const handle of ["nw", "n", "ne", "e", "se", "s", "sw", "w"]) {
+      el.append("div")
+        .attr("class", "wb-resize-handle")
+        .attr("data-handle", handle)
+        //: **The gesture says it exists.** The rotate grip beside these has
+        //: carried a title explaining its own modifier since it was built;
+        //: these had none, so double-tapping to fit was real and invisible,
+        //: which is indistinguishable from missing and was duly reported as
+        //: missing.
+        .attr("title", wbResizeHandleTitle(kind))
+        .call(resizeDrag(handle));
+    }
+    //: A table's grid holds nothing square once turned. A frame does turn
+    //: (INBOX 1327, reversing decision 14's "no rotation"), and what lies
+    //: wholly inside it turns with it (decision 42, `wbFrameTurnOrigin`).
+    if (kind === "table") return;
+    el.append("div")
+      .attr("class", "wb-rotate-handle")
+      .attr("title", wbRotateGripTitle(kind))
+      .call(objectRotateDrag());
+  }
+
+  function wbBuildObjectImage(el, d) {
+    // Asked for directly: an image deleted out from under a board (via
+    // the Library gallery's own delete, or by hand off disk) left a
+    // plain broken-image glyph: "there should probably be a placeholder
+    // or closable box that says it is deleted in its place." The close
+    // button removes the object outright rather than leaving a
+    // permanently-broken box on the board.
+    el.append("img").attr("src", mediaSrc(d.data.url) || "").attr("alt", "")
+      .on("error", function () {
+        d3.select(this).remove();
+        if (el.select(".wb-object-deleted").empty()) {
+          const placeholder = el.append("div").attr("class", "wb-object-deleted");
+          placeholder.append("span").text("Image deleted");
+          placeholder.append("button")
+            .attr("type", "button")
+            .attr("class", "ghost small icon-button")
+            .attr("title", "Remove this")
+            .attr("aria-label", "Remove this")
+            //: `setLabel`, not `.text("\u2715")`: a typed cross renders in
+            //: the page font at the text's own weight beside Phosphor icons
+            //: everywhere else in this bar. d3 has no icon idiom, so the
+            //: element is handed to the app's own one.
+            .each(function () { setLabel(this, "ph:x"); })
+            .on("click", (event) => { event.stopPropagation(); wbDeleteObject(d); });
+        }
+      });
+  }
+
+  function wbBuildObjectText(el, d, gripDrag) {
+    // Fill/border, asked for directly (the properties panel): set on the
+    // outer object div, which is what `.wb-object-text`'s own default
+    // background/border style, so an unset value falls back to the CSS
+    // default rather than an empty override.
+    el.style("background", wbPaperPaint(d.data)).style("border-color", d.data.border_color || "");
+    // Asked for directly ("objects are also difficult and annoying to
+    // move around"): `.wb-text-content` fills the entire box and both
+    // the filter above and its own pointerdown handler below correctly
+    // keep drag away from it while typing, which meant the *only*
+    // draggable surface left was the ~0.5rem padding strip around the
+    // text, the same width as the resize handles that sit right on top
+    // of it. A dedicated grip, same convention as the panels' own
+    // `.wb-panel-grip`, gives a guaranteed, adequately-sized place to
+    // grab regardless of how much text is in the box. Text objects only: 
+    // an image has no competing contenteditable claim on its body, so it
+    // was already fully draggable once the resize-handle bug above was
+    // fixed.
+    el.append("div")
+      .attr("class", "wb-object-grip")
+      .attr("title", "Drag to move")
+      .text("⠿")
+      .call(gripDrag);
+    const content = el.append("div")
+      .attr("class", "wb-text-content")
+      // Not editable until asked, see `wbBeginTextEdit` for why.
+      .attr("contenteditable", "false")
+      .style("color", d.data.color ? wbReadableInk(d.data.color, d.data.bg || wbBoardBg()) : "")
+      .style("font-size", d.data.font_size ? `${d.data.font_size}px` : "")
+      .text(d.data.content || "");
+    // Saved on blur, not on every keystroke, a PUT per character would
+    // flood the server and make undo/redo of everything *else* land
+    // between two half-typed states.
+    content.on("blur", function () {
+      wbEndTextEdit(this);
+      const edited = wbEditedText(this);
+      //: Unchanged: nothing to save or record, but the box still goes back
+      //: from its raw source to the rendered view.
+      //: Formatted from the selection bar or Ctrl+B: shown rendered (K24).
+      const formatted = this.dataset.wbFormatted === "1";
+      delete this.dataset.wbFormatted;
+      const grownFrom = this.wbBeforeGrow;
+      delete this.wbBeforeGrow;
+      if (d.data.content === edited) {
+        if (grownFrom) {
+          wbPushUndo({ action: "move", kind: "object", id: d.id, before: grownFrom });
+          wbSaveObject(d);
+        }
+        wbScheduleRender();
+        return;
+      }
+      wbPushUndo({ action: "move", kind: "object", id: d.id, before: grownFrom || WB_KIND_INFO.object.payload(d) });
+      d.data = formatted ? { ...d.data, content: edited, md: true } : { ...d.data, content: edited };
+      wbGrowBoxToWords(this, d);
+      wbSaveObject(d);
+      //: A formatted edit is shown rendered (K24), and nothing else asked for
+      //: that: the box kept its raw `**x**` or `{{size=24|x}}` source on
+      //: screen until some other change repainted the board.
+      if (formatted) wbScheduleRender();
+    });
+    content.on("input", function () {
+      if (this.isContentEditable) wbGrowBoxToWords(this, d);
+    });
+    // Typing is text-box business, not the canvas's: Delete/Backspace
+    // here must edit the text, not delete the whole box the way the same
+    // keys do when an object is merely *selected*. Both of these are gated
+    // on actually being in edit mode now: a box that is not being edited
+    // has to let the pointer through to the object's own drag, and its
+    // Delete key belongs to the canvas again.
+    content.on("keydown", function (event) {
+      if (!this.isContentEditable) return;
+      event.stopPropagation();
+      //: **Escape ends the edit and leaves the box selected** (INBOX 445),
+      //: what Excalidraw, tldraw and Figma all do. The line above stopped
+      //: every key, Escape with them, so the caret stayed in the box after
+      //: Escape and the next tool letter (T, R) was typed into the sticky
+      //: instead of picking the tool. Blurring runs the save above.
+      if (event.key === "Escape") {
+        event.preventDefault();
+        this.blur();
+        selectWbItem("object", d.id);
+        wbInstances.container()?.focus({ preventScroll: true });
+        return;
+      }
+      if (event.key === "Tab" && !event.ctrlKey && !event.altKey && !event.metaKey) {
+        if (wbIndentEditableLines(this, event.shiftKey)) event.preventDefault();
+      }
+      if (wbTextFormatKey(event)) return;
+      //: **Sticky chain** (WHITEBOARD_PLAN gap row 6, Miro's Tab): Ctrl+Enter
+      //: ends this sticky and starts the next beside it, same paper and size.
+      //: Not Tab, which indents a sticky's lines here.
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && wbIsSticky(d)) {
+        event.preventDefault();
+        this.blur();
+        wbCreateSticky(0, 0, { x: d.x + d.width + 24, y: d.y, w: d.width, h: d.height }, d);
+      }
+    });
+    content.on("pointerdown", function (event) {
+      if (this.isContentEditable) event.stopPropagation();
+    });
+    content.on("dblclick", function (event) {
+      event.stopPropagation();
+      if (wbJustDrilled()) return;
+      wbBeginTextEdit(this);
+    });
+  }
+
+  // One object entering: its body by kind, then the handles. `this` is its element (call with `.call`).
+  function wbBuildObject(d, gripDrag) {
+    const el = d3.select(this);
+    //: A topic coming back out of a fold keeps the body it was built with
+    //: (`wbMapNodeTakeBack`): its handlers close over this same datum. The
+    //: class line above reset its classes, so the one the build adds goes
+    //: back on, and the paint below runs in full because its key is gone.
+    if (this._wbTakenBack) {
+      delete this._wbTakenBack;
+      el.classed("wb-map-node", true);
+      this._wbPaintKey = undefined;
+      return;
+    }
+    if (d.kind === "image") {
+      wbBuildObjectImage(el, d);
+    } else if (d.kind === "frame") {
+      wbBuildFrame(el, d);
+    } else if (d.kind === "table") {
+      wbBuildTable(el, d);
+    } else if (d.kind === "diagram") {
+      wbBuildDiagram(el, d);
+    } else if (WB_MAP_KINDS.has(d.kind)) {
+      // A map node, not a text box. Checked before the `else` below because
+      // that branch is "everything that isn't an image", which is what drew a
+      // topic as a bare, unlabelled text box for as long as the kinds existed
+      // without this: stored, served, and on screen as nothing recognisable.
+      wbBuildMapNode(el, d);
+    } else {
+      wbBuildObjectText(el, d, gripDrag);
+    }
+    // A map node gets neither. Its height is its text's (see `objectHeight`),
+    // so a vertical resize handle would fight the content and lose; and a
+    // rotated node is a node whose edges no longer meet its anchors, which
+    // makes the tree unreadable for no gain a mind-mapper has ever asked for.
+    // The eight handles and the rotate grip also sit exactly where the
+    // chevron and the `+` do, and would swallow both.
+    if (WB_MAP_KINDS.has(d.kind)) return;
+    wbArmHandles(this, () => wbBuildObjectHandles(el, d.kind));
+  }
+
+  // One object repainted when its key changed (call with `.call`: `this` is its element); `pass` is the render pass's shared state.
+  function wbPaintObject(d, pass) {
+    const { stackRank, paintCtx, movesLater, repainted } = pass;
+    const { index: mapIndex, colors: mapColors, fills: mapFills } = paintCtx;
+    //: Before the paint-key skip: another item's order command moves this
+    //: one's rank without changing anything this one would repaint.
+    //: Kept on the element: this pass and the enter above are the only writers of an object's z-index, and
+    //: reading it back off `style` cost 0.6 ms for 500.
+    const rank = stackRank.get(`object:${d.id}`) ?? "";
+    if (this._wbRank !== rank) {
+      this.style.zIndex = String(rank);
+      this._wbRank = rank;
+    }
+    const key = wbObjectPaintKey(d, paintCtx);
+    //: **A move is a transform, not a repaint** (audit FEAT-02): the key left
+    //: out x and y so a tidy that shifts two hundred topics down for one new
+    //: one writes two hundred transforms, not two hundred full repaints
+    //: (measured: 409ms of `setAttribute` in one Tab at 301 topics).
+    if (this._wbPaintKey === key) {
+      const place = wbItemTransform(d);
+      if (this.style.transform !== place) movesLater.push([this, place]);
+      return;
+    }
+    repainted.add(this);
+    this._wbPaintKey = key;
+    //: Drawn live for this pass, so the measure below reads what the new
+    //: content really needs rather than the size it was culled at. The next
+    //: cull (queued at the end of the render) puts it back if it is still
+    //: off screen.
+    if (this.classList.contains("wb-culled")) this.classList.remove("wb-culled");
+    const el = d3.select(this);
+    this.style.transform = wbItemTransform(d);
+    this.style.width = `${(WB_MAP_KINDS.has(d.kind) && wbMapNodeSize.narrow(d)) || d.width}px`;
+    this.style.height = wbObjectHeight(d);
+    if (!WB_MAP_KINDS.has(d.kind)) {
+      this.style.opacity = d.data?.alpha != null && d.data.alpha < 1 ? String(d.data.alpha) : "";
+      this.style.filter = wbShadowCss(d.data) || "";
+      this.style.borderRadius = Array.isArray(d.data?.radii) ? d.data.radii.map((r) => `${r}px`).join(" ") : "";
+      if (d.kind === "text") this.style.padding = d.data?.pad != null ? `${d.data.pad}px` : "";
+      wbPaintVotes(this, d);
+    }
+    if (d.kind === "image") {
+      const pix = wbPixel(d.data, d.width, d.height);
+      const turned = pix.turn === 90 || pix.turn === 270;
+      //: The border is an outline drawn inside the box, so the picture keeps its size.
+      const edge = d.data.border_width > 0 ? d.data.border_width : 0;
+      this.style.outline = edge ? `${edge}px solid ${d.data.border_color && d.data.border_color !== "transparent" ? d.data.border_color : "#333333"}` : "";
+      this.style.outlineOffset = edge ? `-${edge}px` : "";
+      el.select("img").attr("src", mediaSrc(d.data.url) || "").style("border-radius", d.data.radii ? "inherit" : null)
+        .style("clip-path", wbCropClip(d.data.crop, d.data.trim) || null)
+        .style("transform", pix.transform || null).style("filter", pix.filter || null)
+        .style("position", turned ? "absolute" : null).style("left", turned ? "50%" : null).style("top", turned ? "50%" : null)
+        .style("width", turned ? `${pix.w}px` : null).style("height", turned ? `${pix.h}px` : null);
+    } else if (WB_MAP_KINDS.has(d.kind)) {
+      wbPaintMapNode(el, d, mapIndex, mapColors, mapFills);
+      //: The topic an add is about to type in is made editable here, before
+      //: the measure below reads, so the read is the one flush (`wbBeginTextEdit`).
+      const typing = wbAddGate.renderHold?.editId === d.id ? this.querySelector(".wb-map-text") : null;
+      if (typing) {
+        //: Selected, the old selection let go, in the same pass and before the
+        //: editable attribute (which restyles at once): the `selectWbItem` that
+        //: follows then finds the classes already right.
+        for (const old of wbApplySelectionHighlight.marked || []) old.classList.remove("wb-selected", "wb-in-group");
+        this.classList.add("wb-selected");
+        (wbApplySelectionHighlight.marked ??= new Set()).add(this);
+        wbBeginTextEdit(typing, undefined, true);
+      }
+    } else if (d.kind === "frame") {
+      const title = this.querySelector(".wb-frame-title");
+      if (title && !title.isContentEditable) title.textContent = wbFrameTitle(d);
+      wbPaintFrame(this, d);
+    } else if (d.kind === "table") {
+      wbPaintTable(this, d);
+    } else if (d.kind === "diagram") {
+      wbPaintDiagram(this, d);
+    } else {
+      const sticky = wbIsSticky(d);
+      el.classed("wb-sticky", sticky);
+      el.classed("wb-no-fold", sticky && !wbStickyFolds(d));
+      //: The paper's colour is the fold's too (`.wb-sticky::after`); a
+      //: sticky's edge is its lift, never a drawn border.
+      if (sticky) this.style.setProperty("--wb-paper", d.data.bg || WB_STICKY_PAPERS[0].value);
+      else this.style.removeProperty("--wb-paper");
+      el.style("background", wbPaperPaint(d.data)).style("border-color", sticky ? "" : d.data.border_color || "");
+      const textEl = el.select(".wb-text-content");
+      //: **A sticker** (MINDMAP_PLAN.md decision 44): an emoji with no card,
+      //: its glyph sized to its box, so resizing it is resizing the emoji.
+      const sticker = Boolean(d.data.sticker);
+      el.classed("wb-sticker", sticker);
+      //: Up and down the box (the Format panel's Vertical row): the
+      //: stylesheet centres or bottoms the text from this.
+      if (d.data.valign === "middle" || d.data.valign === "bottom") this.dataset.valign = d.data.valign;
+      else delete this.dataset.valign;
+      //: A card with a fill and no ink of its own takes the ink that reads
+      //: on that fill (`wbCoreInkFor`), not the theme's: a dark blue card in
+      //: the light theme drew dark text on it (the owner at release, the
+      //: README's board shot).
+      textEl.style("color", d.data.color || (d.data.bg && wbCoreInkFor(d.data.bg)) || "")
+        .style("font-size", sticker ? `${wbStickerSize(d)}px` : d.data.font_size ? `${d.data.font_size}px` : "")
+        .style("text-align", d.data.align || "")
+        .style("line-height", d.data.line_height || "")
+        .style("letter-spacing", d.data.letter_spacing ? `${d.data.letter_spacing}px` : "")
+        .style("font-weight", d.data.bold ? "700" : "")
+        .style("font-style", d.data.italic ? "italic" : "")
+        .style("text-decoration", [d.data.underline && "underline", d.data.strike && "line-through"].filter(Boolean).join(" "))
+        .style("font-family", WB_ITEM_FONTS[d.data.font_family] || "");
+      wbPaintTextDir(textEl.node(), d.data.text_dir, d.data.text_alpha);
+      if (document.activeElement !== textEl.node()) wbPaintTextContent(textEl.node(), d);
+    }
+    wbFmtState.effects?.paintObject(this, d); // a sticky's flip side and its words' shadow (whiteboard-effects.js)
+  }
+
+  function wbMeasureMapNodes(objectUpdate, repainted) {
+    //: **Every topic measured in one pass, after every write, never between
+    //: them** (MINDMAP_PLAN.md §13a). This loop used to be the last two lines
+    //: of the `.each` above, one `offsetHeight` read per node interleaved with
+    //: that node's own style writes. A style write invalidates layout for the
+    //: whole document, so each of those reads flushed a fresh layout of the
+    //: entire board: 500 nodes cost 500 full layouts, which is where this
+    //: render's superlinearity actually lived (renderWbObjects: 405.6ms of a
+    //: 527ms render at 500 topics, against 32.1ms for the painting itself).
+    //: Reads on their own flush once and are then free, so the same
+    //: information now costs one layout.
+    //:
+    //: The stored `height` is what the bounds, the alignment guides and the
+    //: tidy layout all read, and a map node's real height is whatever its text
+    //: needed; the value rides along to the server on the node's next real
+    //: save. The size cache is filled from the same reads because
+    //: `wbRenderMapEdges` runs next and asks for both ends of every edge: that
+    //: is what keeps `wbMapNodeSize` off `document.querySelector` for a board
+    //: whose elements this pass is holding already.
+    if (!wbMapNodeSizeCache) wbMapNodeSizeCache = new Map();
+    objectUpdate.each(function (d) {
+      if (!WB_MAP_KINDS.has(d.kind)) return;
+      //: A topic this pass did not repaint is the size it last measured (a
+      //: move is not a resize), and a culled one was not repainted either.
+      if (!repainted.has(this) || this.classList.contains("wb-culled")) {
+        //: **The height it was last measured at, not the stored one.** A state
+        //: fetched from the server hands every topic back the server's
+        //: placeholder height (120), while the element on screen is what its
+        //: text needs (44 for one line): a topic this pass did not repaint
+        //: took the 120 into the cache, and `wbMapNodeSize` then put a pan,
+        //: a ring and an edge end 38px off the box (`mapstrip.js` at 1440, 12px
+        //: at 390: the "94px" row, 2 x 47). An element measured once keeps its
+        //: own number; one never measured and not culled is read now below.
+        const known = this._wbMeasuredH;
+        if (d.width && (known || (d.height && this.classList.contains("wb-culled")))) {
+          wbMapNodeSizeCache.set(d.id, { w: d.width, h: known || d.height });
+          if (known) d.height = known;
+          return;
+        }
+        if (this.classList.contains("wb-culled")) return;
+      }
+      const h = this.offsetHeight;
+      if (!h) return;
+      wbMapNodeSizeCache.set(d.id, { w: this.offsetWidth, h });
+      this._wbMeasuredH = h;
+      d.height = h;
+    });
+  }
+
+  function renderWbObjects(canvas, stackRank = wbStackRanks()) {
+    wbScheduleStickyDates();
+    const objDrag = wbObjectDrag();
+    const gripDrag = wbObjectGripDrag();
     // The map facts for this render pass, computed once here rather than per
     // node: `wbMapColors` walks the whole tree by design (see its own comment),
     // and calling it from inside a per-node callback would walk it once per node.
     const mapIndex = wbIsMap() ? wbMapIndex() : null;
+    //: The accent's ink, read while the page is still clean (`wbMapAccentInk`).
+    if (mapIndex) wbMapAccentInk();
     //: Each topic's level (MINDMAP_PLAN.md decision 38), before anything is
     //: painted or measured: its look, and so its size, depend on it.
     if (mapIndex) wbMapLevels(mapIndex);
@@ -842,18 +1218,13 @@
     const objectSelection = canvas.selectAll(".wb-object")
       .data(objectData, (d) => d.id);
 
-    // A map node is `height: auto`, its own text decides how tall it is, so a
-    // long topic grows its box instead of being sliced by `overflow: hidden`,
-    // which is the failure CLAUDE.md records costing six rounds on one popup.
-    const objectHeight = (d) => (WB_MAP_KINDS.has(d.kind) ? "auto" : `${d.height}px`);
-
     const objectEnter = objectSelection.enter()
       .append((d) => wbMapNodeTakeBack(d) || document.createElement("div"))
       .attr("class", (d) => `wb-object wb-object-${d.kind}`)
       .attr("data-id", (d) => d.id)
       .style("transform", wbItemTransform)
       .style("width", (d) => `${(WB_MAP_KINDS.has(d.kind) && wbMapNodeSize.narrow(d)) || d.width}px`)
-      .style("height", objectHeight)
+      .style("height", wbObjectHeight)
       .style("z-index", (d) => stackRank.get(`object:${d.id}`))
       .call(objDrag)
       .on("click", (event, d) => {
@@ -873,222 +1244,8 @@
         if (window.currentTool === "eraser" && wbErasing) wbDeleteObject(d);
       });
 
-    //: The eight sizes and the turn grip of one object, built on first need
-    //: (`wbArmHandles`).
-    function wbBuildObjectHandles(el, kind) {
-      for (const handle of ["nw", "n", "ne", "e", "se", "s", "sw", "w"]) {
-        el.append("div")
-          .attr("class", "wb-resize-handle")
-          .attr("data-handle", handle)
-          //: **The gesture says it exists.** The rotate grip beside these has
-          //: carried a title explaining its own modifier since it was built;
-          //: these had none, so double-tapping to fit was real and invisible,
-          //: which is indistinguishable from missing and was duly reported as
-          //: missing.
-          .attr("title", wbResizeHandleTitle(kind))
-          .call(resizeDrag(handle));
-      }
-      //: A table's grid holds nothing square once turned. A frame does turn
-      //: (INBOX 1327, reversing decision 14's "no rotation"), and what lies
-      //: wholly inside it turns with it (decision 42, `wbFrameTurnOrigin`).
-      if (kind === "table") return;
-      el.append("div")
-        .attr("class", "wb-rotate-handle")
-        .attr("title", wbRotateGripTitle(kind))
-        .call(objectRotateDrag());
-    }
-    return { mapColors, mapFills, mapHidden, mapIndex, objectEnter, objectHeight, objectSelection, wbBuildObjectHandles };
-  }
+    objectEnter.each(function (d) { wbBuildObject.call(this, d, gripDrag); });
 
-  function wbObjectsPassPart1({ thisArg }) {
-      const el = d3.select(thisArg);
-      //: A topic coming back out of a fold keeps the body it was built with
-      //: (`wbMapNodeTakeBack`): its handlers close over this same datum. The
-      //: class line above reset its classes, so the one the build adds goes
-      //: back on, and the paint below runs in full because its key is gone.
-      if (thisArg._wbTakenBack) {
-        delete thisArg._wbTakenBack;
-        el.classed("wb-map-node", true);
-        thisArg._wbPaintKey = undefined;
-        return null;
-      }
-      return { el };
-  }
-
-  function wbObjectsPassPart2({ d, el, gripDrag }) {
-      if (d.kind === "image") {
-        // Asked for directly: an image deleted out from under a board (via
-        // the Library gallery's own delete, or by hand off disk) left a
-        // plain broken-image glyph: "there should probably be a placeholder
-        // or closable box that says it is deleted in its place." The close
-        // button removes the object outright rather than leaving a
-        // permanently-broken box on the board.
-        el.append("img").attr("src", mediaSrc(d.data.url) || "").attr("alt", "")
-          .on("error", function () {
-            d3.select(this).remove();
-            if (el.select(".wb-object-deleted").empty()) {
-              const placeholder = el.append("div").attr("class", "wb-object-deleted");
-              placeholder.append("span").text("Image deleted");
-              placeholder.append("button")
-                .attr("type", "button")
-                .attr("class", "ghost small icon-button")
-                .attr("title", "Remove this")
-                .attr("aria-label", "Remove this")
-                //: `setLabel`, not `.text("\u2715")`: a typed cross renders in
-                //: the page font at the text's own weight beside Phosphor icons
-                //: everywhere else in this bar. d3 has no icon idiom, so the
-                //: element is handed to the app's own one.
-                .each(function () { setLabel(this, "ph:x"); })
-                .on("click", (event) => { event.stopPropagation(); wbDeleteObject(d); });
-            }
-          });
-      } else if (d.kind === "frame") {
-        wbBuildFrame(el, d);
-      } else if (d.kind === "table") {
-        wbBuildTable(el, d);
-      } else if (d.kind === "diagram") {
-        wbBuildDiagram(el, d);
-      } else if (WB_MAP_KINDS.has(d.kind)) {
-        // A map node, not a text box. Checked before the `else` below because
-        // that branch is "everything that isn't an image", which is what drew a
-        // topic as a bare, unlabelled text box for as long as the kinds existed
-        // without this: stored, served, and on screen as nothing recognisable.
-        wbBuildMapNode(el, d);
-      } else {
-        // Fill/border, asked for directly (the properties panel): set on the
-        // outer object div, which is what `.wb-object-text`'s own default
-        // background/border style, so an unset value falls back to the CSS
-        // default rather than an empty override.
-        el.style("background", wbPaperPaint(d.data)).style("border-color", d.data.border_color || "");
-        // Asked for directly ("objects are also difficult and annoying to
-        // move around"): `.wb-text-content` fills the entire box and both
-        // the filter above and its own pointerdown handler below correctly
-        // keep drag away from it while typing, which meant the *only*
-        // draggable surface left was the ~0.5rem padding strip around the
-        // text, the same width as the resize handles that sit right on top
-        // of it. A dedicated grip, same convention as the panels' own
-        // `.wb-panel-grip`, gives a guaranteed, adequately-sized place to
-        // grab regardless of how much text is in the box. Text objects only: 
-        // an image has no competing contenteditable claim on its body, so it
-        // was already fully draggable once the resize-handle bug above was
-        // fixed.
-        el.append("div")
-          .attr("class", "wb-object-grip")
-          .attr("title", "Drag to move")
-          .text("⠿")
-          .call(gripDrag);
-        const content = el.append("div")
-          .attr("class", "wb-text-content")
-          // Not editable until asked, see `wbBeginTextEdit` for why.
-          .attr("contenteditable", "false")
-          .style("color", d.data.color ? wbReadableInk(d.data.color, d.data.bg || wbBoardBg()) : "")
-          .style("font-size", d.data.font_size ? `${d.data.font_size}px` : "")
-          .text(d.data.content || "");
-        // Saved on blur, not on every keystroke, a PUT per character would
-        // flood the server and make undo/redo of everything *else* land
-        // between two half-typed states.
-        content.on("blur", function () {
-          wbEndTextEdit(this);
-          const edited = wbEditedText(this);
-          //: Unchanged: nothing to save or record, but the box still goes back
-          //: from its raw source to the rendered view.
-          //: Formatted from the selection bar or Ctrl+B: shown rendered (K24).
-          const formatted = this.dataset.wbFormatted === "1";
-          delete this.dataset.wbFormatted;
-          const grownFrom = this.wbBeforeGrow;
-          delete this.wbBeforeGrow;
-          if (d.data.content === edited) {
-            if (grownFrom) {
-              wbPushUndo({ action: "move", kind: "object", id: d.id, before: grownFrom });
-              wbSaveObject(d);
-            }
-            wbScheduleRender();
-            return;
-          }
-          wbPushUndo({ action: "move", kind: "object", id: d.id, before: grownFrom || WB_KIND_INFO.object.payload(d) });
-          d.data = formatted ? { ...d.data, content: edited, md: true } : { ...d.data, content: edited };
-          wbGrowBoxToWords(this, d);
-          wbSaveObject(d);
-          //: A formatted edit is shown rendered (K24), and nothing else asked for
-          //: that: the box kept its raw `**x**` or `{{size=24|x}}` source on
-          //: screen until some other change repainted the board.
-          if (formatted) wbScheduleRender();
-        });
-        content.on("input", function () {
-          if (this.isContentEditable) wbGrowBoxToWords(this, d);
-        });
-        // Typing is text-box business, not the canvas's: Delete/Backspace
-        // here must edit the text, not delete the whole box the way the same
-        // keys do when an object is merely *selected*. Both of these are gated
-        // on actually being in edit mode now: a box that is not being edited
-        // has to let the pointer through to the object's own drag, and its
-        // Delete key belongs to the canvas again.
-        content.on("keydown", function (event) {
-          if (!this.isContentEditable) return;
-          event.stopPropagation();
-          //: **Escape ends the edit and leaves the box selected** (INBOX 445),
-          //: what Excalidraw, tldraw and Figma all do. The line above stopped
-          //: every key, Escape with them, so the caret stayed in the box after
-          //: Escape and the next tool letter (T, R) was typed into the sticky
-          //: instead of picking the tool. Blurring runs the save above.
-          if (event.key === "Escape") {
-            event.preventDefault();
-            this.blur();
-            selectWbItem("object", d.id);
-            wbInstances.container()?.focus({ preventScroll: true });
-            return;
-          }
-          if (event.key === "Tab" && !event.ctrlKey && !event.altKey && !event.metaKey) {
-            if (wbIndentEditableLines(this, event.shiftKey)) event.preventDefault();
-          }
-          if (wbTextFormatKey(event)) return;
-          //: **Sticky chain** (WHITEBOARD_PLAN gap row 6, Miro's Tab): Ctrl+Enter
-          //: ends this sticky and starts the next beside it, same paper and size.
-          //: Not Tab, which indents a sticky's lines here.
-          if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && wbIsSticky(d)) {
-            event.preventDefault();
-            this.blur();
-            wbCreateSticky(0, 0, { x: d.x + d.width + 24, y: d.y, w: d.width, h: d.height }, d);
-          }
-        });
-        content.on("pointerdown", function (event) {
-          if (this.isContentEditable) event.stopPropagation();
-        });
-        content.on("dblclick", function (event) {
-          event.stopPropagation();
-          if (wbJustDrilled()) return;
-          wbBeginTextEdit(this);
-        });
-      }
-      return {};
-  }
-
-  function wbObjectsPassPart3({ d, el, thisArg, wbBuildObjectHandles }) {
-      // A map node gets neither. Its height is its text's (see `objectHeight`),
-      // so a vertical resize handle would fight the content and lose; and a
-      // rotated node is a node whose edges no longer meet its anchors, which
-      // makes the tree unreadable for no gain a mind-mapper has ever asked for.
-      // The eight handles and the rotate grip also sit exactly where the
-      // chevron and the `+` do, and would swallow both.
-      if (WB_MAP_KINDS.has(d.kind)) return null;
-      wbArmHandles(thisArg, () => wbBuildObjectHandles(el, d.kind));
-      return {};
-  }
-
-  function renderWbObjectsPart5({ gripDrag, objectEnter, wbBuildObjectHandles }) {
-    objectEnter.each(function (d) {
-      const r1 = wbObjectsPassPart1({ thisArg: this });
-      if (!r1) return;
-      const { el } = r1;
-      const r2 = wbObjectsPassPart2({ d, el, gripDrag });
-      if (!r2) return;
-      const r3 = wbObjectsPassPart3({ d, el, thisArg: this, wbBuildObjectHandles });
-      if (!r3) return;
-    });
-    return {};
-  }
-
-  function renderWbObjectsPart6({ mapColors, mapFills, mapIndex, objectEnter, objectSelection }) {
     wbWireContextMenu(objectEnter, "object");
 
     const objectUpdate = objectEnter.merge(objectSelection);
@@ -1134,118 +1291,7 @@
     //: after it, to be restyled once with the rest of the frame.
     const movesLater = [];
     const repainted = new Set();
-    return { movesLater, objectUpdate, paintCtx, repainted };
-  }
-
-  function renderWbObjectsPart7({ mapColors, mapFills, mapHidden, mapIndex, movesLater, objectHeight, objectSelection, objectUpdate, paintCtx, repainted, stackRank }) {
-    objectUpdate.each(function (d) {
-      //: Before the paint-key skip: another item's order command moves this
-      //: one's rank without changing anything this one would repaint.
-      //: Kept on the element: this pass and the enter above are the only writers of an object's z-index, and
-      //: reading it back off `style` cost 0.6 ms for 500.
-      const rank = stackRank.get(`object:${d.id}`) ?? "";
-      if (this._wbRank !== rank) {
-        this.style.zIndex = String(rank);
-        this._wbRank = rank;
-      }
-      const key = wbObjectPaintKey(d, paintCtx);
-      //: **A move is a transform, not a repaint** (audit FEAT-02): the key left
-      //: out x and y so a tidy that shifts two hundred topics down for one new
-      //: one writes two hundred transforms, not two hundred full repaints
-      //: (measured: 409ms of `setAttribute` in one Tab at 301 topics).
-      if (this._wbPaintKey === key) {
-        const place = wbItemTransform(d);
-        if (this.style.transform !== place) movesLater.push([this, place]);
-        return;
-      }
-      repainted.add(this);
-      this._wbPaintKey = key;
-      //: Drawn live for this pass, so the measure below reads what the new
-      //: content really needs rather than the size it was culled at. The next
-      //: cull (queued at the end of the render) puts it back if it is still
-      //: off screen.
-      if (this.classList.contains("wb-culled")) this.classList.remove("wb-culled");
-      const el = d3.select(this);
-      this.style.transform = wbItemTransform(d);
-      this.style.width = `${(WB_MAP_KINDS.has(d.kind) && wbMapNodeSize.narrow(d)) || d.width}px`;
-      this.style.height = objectHeight(d);
-      if (!WB_MAP_KINDS.has(d.kind)) {
-        this.style.opacity = d.data?.alpha != null && d.data.alpha < 1 ? String(d.data.alpha) : "";
-        this.style.filter = wbShadowCss(d.data) || "";
-        this.style.borderRadius = Array.isArray(d.data?.radii) ? d.data.radii.map((r) => `${r}px`).join(" ") : "";
-        if (d.kind === "text") this.style.padding = d.data?.pad != null ? `${d.data.pad}px` : "";
-        wbPaintVotes(this, d);
-      }
-      if (d.kind === "image") {
-        const pix = wbPixel(d.data, d.width, d.height);
-        const turned = pix.turn === 90 || pix.turn === 270;
-        //: The border is an outline drawn inside the box, so the picture keeps its size.
-        const edge = d.data.border_width > 0 ? d.data.border_width : 0;
-        this.style.outline = edge ? `${edge}px solid ${d.data.border_color && d.data.border_color !== "transparent" ? d.data.border_color : "#333333"}` : "";
-        this.style.outlineOffset = edge ? `-${edge}px` : "";
-        el.select("img").attr("src", mediaSrc(d.data.url) || "").style("border-radius", d.data.radii ? "inherit" : null)
-          .style("clip-path", wbCropClip(d.data.crop, d.data.trim) || null)
-          .style("transform", pix.transform || null).style("filter", pix.filter || null)
-          .style("position", turned ? "absolute" : null).style("left", turned ? "50%" : null).style("top", turned ? "50%" : null)
-          .style("width", turned ? `${pix.w}px` : null).style("height", turned ? `${pix.h}px` : null);
-      } else if (WB_MAP_KINDS.has(d.kind)) {
-        wbPaintMapNode(el, d, mapIndex, mapColors, mapFills);
-        //: The topic an add is about to type in is made editable here, before
-        //: the measure below reads, so the read is the one flush (`wbBeginTextEdit`).
-        const typing = wbAddGate.renderHold?.editId === d.id ? this.querySelector(".wb-map-text") : null;
-        if (typing) {
-          //: Selected, the old selection let go, in the same pass and before the
-          //: editable attribute (which restyles at once): the `selectWbItem` that
-          //: follows then finds the classes already right.
-          for (const old of wbApplySelectionHighlight.marked || []) old.classList.remove("wb-selected", "wb-in-group");
-          this.classList.add("wb-selected");
-          (wbApplySelectionHighlight.marked ??= new Set()).add(this);
-          wbBeginTextEdit(typing, undefined, true);
-        }
-      } else if (d.kind === "frame") {
-        const title = this.querySelector(".wb-frame-title");
-        if (title && !title.isContentEditable) title.textContent = wbFrameTitle(d);
-        wbPaintFrame(this, d);
-      } else if (d.kind === "table") {
-        wbPaintTable(this, d);
-      } else if (d.kind === "diagram") {
-        wbPaintDiagram(this, d);
-      } else {
-        const sticky = wbIsSticky(d);
-        el.classed("wb-sticky", sticky);
-        el.classed("wb-no-fold", sticky && !wbStickyFolds(d));
-        //: The paper's colour is the fold's too (`.wb-sticky::after`); a
-        //: sticky's edge is its lift, never a drawn border.
-        if (sticky) this.style.setProperty("--wb-paper", d.data.bg || WB_STICKY_PAPERS[0].value);
-        else this.style.removeProperty("--wb-paper");
-        el.style("background", wbPaperPaint(d.data)).style("border-color", sticky ? "" : d.data.border_color || "");
-        const textEl = el.select(".wb-text-content");
-        //: **A sticker** (MINDMAP_PLAN.md decision 44): an emoji with no card,
-        //: its glyph sized to its box, so resizing it is resizing the emoji.
-        const sticker = Boolean(d.data.sticker);
-        el.classed("wb-sticker", sticker);
-        //: Up and down the box (the Format panel's Vertical row): the
-        //: stylesheet centres or bottoms the text from this.
-        if (d.data.valign === "middle" || d.data.valign === "bottom") this.dataset.valign = d.data.valign;
-        else delete this.dataset.valign;
-        //: A card with a fill and no ink of its own takes the ink that reads
-        //: on that fill (`wbCoreInkFor`), not the theme's: a dark blue card in
-        //: the light theme drew dark text on it (the owner at release, the
-        //: README's board shot).
-        textEl.style("color", d.data.color || (d.data.bg && wbCoreInkFor(d.data.bg)) || "")
-          .style("font-size", sticker ? `${wbStickerSize(d)}px` : d.data.font_size ? `${d.data.font_size}px` : "")
-          .style("text-align", d.data.align || "")
-          .style("line-height", d.data.line_height || "")
-          .style("letter-spacing", d.data.letter_spacing ? `${d.data.letter_spacing}px` : "")
-          .style("font-weight", d.data.bold ? "700" : "")
-          .style("font-style", d.data.italic ? "italic" : "")
-          .style("text-decoration", [d.data.underline && "underline", d.data.strike && "line-through"].filter(Boolean).join(" "))
-          .style("font-family", WB_ITEM_FONTS[d.data.font_family] || "");
-        wbPaintTextDir(textEl.node(), d.data.text_dir, d.data.text_alpha);
-        if (document.activeElement !== textEl.node()) wbPaintTextContent(textEl.node(), d);
-      }
-      wbFmtState.effects?.paintObject(this, d); // a sticky's flip side and its words' shadow (whiteboard-effects.js)
-    });
+    objectUpdate.each(function (d) { wbPaintObject.call(this, d, { stackRank, paintCtx, movesLater, repainted }); });
 
     objectSelection.exit()
       .each(function (d) {
@@ -1259,76 +1305,14 @@
     for (const id of wbMapNodePool.keys()) {
       if (!mapHidden?.has(id)) wbMapNodePool.delete(id);
     }
-    return {};
-  }
 
-  function renderWbObjectsPart8({ mapIndex, movesLater, objectUpdate, repainted }) {
-    //: **Every topic measured in one pass, after every write, never between
-    //: them** (MINDMAP_PLAN.md §13a). This loop used to be the last two lines
-    //: of the `.each` above, one `offsetHeight` read per node interleaved with
-    //: that node's own style writes. A style write invalidates layout for the
-    //: whole document, so each of those reads flushed a fresh layout of the
-    //: entire board: 500 nodes cost 500 full layouts, which is where this
-    //: render's superlinearity actually lived (renderWbObjects: 405.6ms of a
-    //: 527ms render at 500 topics, against 32.1ms for the painting itself).
-    //: Reads on their own flush once and are then free, so the same
-    //: information now costs one layout.
-    //:
-    //: The stored `height` is what the bounds, the alignment guides and the
-    //: tidy layout all read, and a map node's real height is whatever its text
-    //: needed; the value rides along to the server on the node's next real
-    //: save. The size cache is filled from the same reads because
-    //: `wbRenderMapEdges` runs next and asks for both ends of every edge: that
-    //: is what keeps `wbMapNodeSize` off `document.querySelector` for a board
-    //: whose elements this pass is holding already.
-    if (mapIndex) {
-      if (!wbMapNodeSizeCache) wbMapNodeSizeCache = new Map();
-      objectUpdate.each(function (d) {
-        if (!WB_MAP_KINDS.has(d.kind)) return;
-        //: A topic this pass did not repaint is the size it last measured (a
-        //: move is not a resize), and a culled one was not repainted either.
-        if (!repainted.has(this) || this.classList.contains("wb-culled")) {
-          //: **The height it was last measured at, not the stored one.** A state
-          //: fetched from the server hands every topic back the server's
-          //: placeholder height (120), while the element on screen is what its
-          //: text needs (44 for one line): a topic this pass did not repaint
-          //: took the 120 into the cache, and `wbMapNodeSize` then put a pan,
-          //: a ring and an edge end 38px off the box (`mapstrip.js` at 1440, 12px
-          //: at 390: the "94px" row, 2 x 47). An element measured once keeps its
-          //: own number; one never measured and not culled is read now below.
-          const known = this._wbMeasuredH;
-          if (d.width && (known || (d.height && this.classList.contains("wb-culled")))) {
-            wbMapNodeSizeCache.set(d.id, { w: d.width, h: known || d.height });
-            if (known) d.height = known;
-            return;
-          }
-          if (this.classList.contains("wb-culled")) return;
-        }
-        const h = this.offsetHeight;
-        if (!h) return;
-        wbMapNodeSizeCache.set(d.id, { w: this.offsetWidth, h });
-        this._wbMeasuredH = h;
-        d.height = h;
-      });
-    }
+    if (mapIndex) wbMeasureMapNodes(objectUpdate, repainted);
     if (wbAddGate.renderHold) wbAddGate.renderHold.moves.push(...movesLater);
     else for (const [el, place] of movesLater) el.style.transform = place;
-    return {};
-  }
-
-  function renderWbObjects(canvas, stackRank = wbStackRanks()) {
-    const { objDragMove, objDragStart } = wbItemsDrag.part1();
-    const { objDragEnd } = wbItemsDrag.part2();
-    const { gripDrag, objDrag, resizeDrag } = renderWbObjectsPart3({ objDragEnd, objDragMove, objDragStart });
-    const { mapColors, mapFills, mapHidden, mapIndex, objectEnter, objectHeight, objectSelection, wbBuildObjectHandles } = renderWbObjectsPart4({ canvas, objDrag, resizeDrag, stackRank });
-    renderWbObjectsPart5({ gripDrag, objectEnter, wbBuildObjectHandles });
-    const { movesLater, objectUpdate, paintCtx, repainted } = renderWbObjectsPart6({ mapColors, mapFills, mapIndex, objectEnter, objectSelection });
-    renderWbObjectsPart7({ mapColors, mapFills, mapHidden, mapIndex, movesLater, objectHeight, objectSelection, objectUpdate, paintCtx, repainted, stackRank });
-    renderWbObjectsPart8({ mapIndex, movesLater, objectUpdate, repainted });
   }
 
   //: The file's surface: what other files call (L634).
   //: Private names a sweep drives (scratchpad/ui-sweeps), on an exported name so the shared scope does not grow.
   renderWbObjects.sweep = { wbResizeHandleTitle, wbScheduleStickyDates };
-  Object.assign(window, { wbScheduleRender, wbScheduleStickyDates, wbCloseOrphanedPopovers, wbDeleteSketch, wbDeleteNode, wbDeleteObject, wbResetRotation, wbCardFitHeight, wbFitImage, wbFitToText, wbSaveNode, wbSaveObject, wbSaveMany, wbSketchSetD, wbSketchSetProps, wbTakeMoveRun, wbApplyMoveRun, renderWbObjects });
+  Object.assign(window, { wbScheduleRender, wbCloseOrphanedPopovers, wbDeleteSketch, wbDeleteNode, wbDeleteObject, wbResetRotation, wbCardFitHeight, wbFitImage, wbFitToText, wbSaveNode, wbSaveObject, wbSaveMany, wbSketchSetD, wbSketchSetProps, wbTakeMoveRun, wbApplyMoveRun, renderWbObjects });
 })();

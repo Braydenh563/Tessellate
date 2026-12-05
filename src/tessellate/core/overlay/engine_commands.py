@@ -149,10 +149,10 @@ class CommandsMixin:
     def command(self, name: str, now: float) -> bool:
         """A choice from the companion's menu, on the engine's own thread. True when it took
         effect; False when it cannot be done now (carried, no window to sit on, motion off), and it looks sad."""
-        took = self._command(name, now)
-        if not took:
-            self.ex.fire("refused", now)
-        return took
+        done = self._command(name, now)
+        if not done:
+            self.ex.fire("declined", now)
+        return done
 
     def _command(self, name: str, now: float) -> bool:
         if name == "come" and self.come is not None:  # a second "Come here" ends the following
@@ -226,7 +226,6 @@ class CommandsMixin:
         if self.reduced:
             self._enter("sit", now)
             return
-        self.nap_req = True
         spot = self._nap_spot()
         if spot is not None and self.gait == "walk":
             self._go(spot, "nap", now, plain=True)  # to a corner first, on foot
@@ -242,9 +241,10 @@ class CommandsMixin:
         return x, self.ground_y(m)
 
     def _settle_to_sleep(self, now: float) -> None:
-        """A turn (to face the way it came, tail to the room) and a curl, then asleep."""
+        """A turn (to face the way it came, tail to the room) and a curl, then a nap with an end of its own."""
         if self.metrics:
             self._face(-self.facing, now)
+        self.nap_req = True
         self._enter("sleep", now)
 
     def _wake_up(self, now: float) -> None:
@@ -388,13 +388,13 @@ class CommandsMixin:
         if abs(gx - self.x) >= 12 * self._scale():
             self._go((gx, self.ground_y(m)), str(carried.get("then") or "home"), now)
 
-    def can_sit_on_window(self) -> bool:
-        """Whether "Sit on a window" would do anything now (the menu greys the row when not)."""
-        return bool(self.roam_windows and self.roam and self.perch is None and self._candidates())
+    def perch_free(self) -> str:
+        """Whether "Sit on a window" can be done now, for the menu: "on" (sitting on one), "none" (no top fits), "" (yes)."""
+        return "on" if self.perch is not None else "" if self._candidates() else "none"
 
     def _sit_on_window(self, now: float) -> bool:
         """Climb to a window's top edge the last scan found. False when there is none to sit on."""
-        if not self.can_sit_on_window():
+        if not (self.roam_windows and self.roam) or self.perch is not None or not self._candidates():
             return False
         self._wake_for(now)
         self.climb_ready = 0.0

@@ -570,9 +570,6 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
 
   $("doc-new-template")?.addEventListener("click", openDocTemplateDialog);
 
-  //: The Diagram builder's one door (documents-mermaid.js), as a button beside New: it was a row behind New's caret, two clicks and easy to miss (INBOX 1679).
-  $("doc-new-diagram")?.addEventListener("click", () => diagramModel.door({ doc: true }));
-
   $("doc-template-list")?.addEventListener("keydown", docTemplateListKeys);
 
   $("doc-template-use")?.addEventListener("click", useDocTemplate);

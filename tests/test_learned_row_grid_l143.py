@@ -1,4 +1,6 @@
-"""L-chat-143: a derived fact's row is one line (chip, text and meta, actions) on a
+"""Source text: the row layout is a CSS grid and a media rule that only a browser lays out, so the test pins the rules that the measurement came from.
+
+L-chat-143: a derived fact's row is one line (chip, text and meta, actions) on a
 wide screen and stacks below 600px. Measured in the app: 142px a row before, 63px."""
 import re
 from pathlib import Path

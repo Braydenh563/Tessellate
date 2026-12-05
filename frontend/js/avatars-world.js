@@ -275,8 +275,8 @@
     if (!buddy || nmb.visit || nameMarkBuddyBehindCover()) return;
     //: Not mid-flight or carried: the press that let it go is a click too,
     //: and its look (a layout read, 7 to 56ms) landed in the flight's frames
-    //: (the owner's lag log, 2026-10-27). Looked at once it is down.
-    if (nmb.flight || buddy.classList.contains("nm-buddy-dragging")) {
+    //: (the owner's lag log, 2026-10-27). Looked at once it is down; and not under a board gesture (mapperf).
+    if (nmb.flight || buddy.classList.contains("nm-buddy-dragging") || buddy.hasAttribute("data-board-moving")) {
       clearTimeout(nmbDodgeTimer);
       nmbDodgeTimer = setTimeout(nameMarkBuddyDodge, 400);
       return;
@@ -361,5 +361,6 @@
     }, { passive: true, capture: true });
   }
   Object.assign(K, { NMB_COVERS_MAX_MS, nameMarkBuddyAfterWarm, nameMarkBuddyLedges, nameMarkBuddyMeasureOnce, nameMarkBuddyNear, nameMarkBuddyObstacles, nameMarkBuddyPerchShown, nameMarkBuddyShown, nameMarkBuddyTab });
+  nmb.measure.obstacles = nameMarkBuddyObstacles;
   Object.assign(window, { nameMarkBuddyLedges, nameMarkBuddyMeasureOnce, nameMarkBuddyTab, nameMarkBuddyTakeSurfaces });
 })();

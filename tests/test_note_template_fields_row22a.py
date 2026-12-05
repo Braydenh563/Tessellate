@@ -1,7 +1,7 @@
-"""L-world-class-22 (note templates): the variables a template fills and the
-prompted `${Label}` fields, and that the help says so.
+"""Source text: the template prompt and help text are client strings with no server behaviour to call.
 
-Reads source text because the template prompt and help text are client strings with no server behaviour to call.
+L-world-class-22 (note templates): the variables a template fills and the
+prompted `${Label}` fields, and that the help says so.
 """
 
 from __future__ import annotations

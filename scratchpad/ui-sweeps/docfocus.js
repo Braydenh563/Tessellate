@@ -29,7 +29,8 @@ async function room(page) {
     for (let x = 8; x < innerWidth; x += 48) {
       for (let y = 8; y < innerHeight; y += 48) {
         const el = document.elementFromPoint(x, y);
-        if (el && !el.closest('#tab-documents')) strays.add(el.id || el.className || el.tagName);
+        //: The block bar (library-lazy.css: drawn above the focus layer on purpose) belongs to the block under a resting pointer.
+        if (el && !el.closest('#tab-documents, .doc-block-bar')) strays.add(el.id || el.className || el.tagName);
       }
     }
     return {
@@ -37,6 +38,9 @@ async function room(page) {
       lineLeft: r ? +r.left.toFixed(1) : null,
       lineW: r ? +r.width.toFixed(1) : null,
       centreOff: r ? +Math.abs(r.left + r.width / 2 - innerWidth / 2).toFixed(1) : null,
+      //: The rendered pane keeps a right gutter for the block bar (10-responsive.css, "The block bar's gutter") on a device
+      //: that hovers, so its text column stands half that gutter left of the pane's centre by design; the pane itself is centred.
+      skew: line && line.closest('#doc-preview') ? Math.abs(parseFloat(getComputedStyle(line.closest('#doc-preview')).paddingRight) - parseFloat(getComputedStyle(line.closest('#doc-preview')).paddingLeft)) / 2 : 0,
       barTop: +br.top.toFixed(1),
       barBottom: +br.bottom.toFixed(1),
       barH: +br.height.toFixed(1),
@@ -75,7 +79,7 @@ async function room(page) {
     await page.waitForTimeout(400);
     const v = await room(page);
     check(`${view}: still in focus, no strays`, v.barDisplay === 'flex' && v.strays.length === 0, v.strays);
-    if (view !== 'split') check(`${view}: centred`, v.centreOff <= 2, v.centreOff);
+    if (view !== 'split') check(`${view}: centred`, Math.abs(v.centreOff - v.skew) <= 2, { off: v.centreOff, gutter: v.skew });
     console.log(view, JSON.stringify({ firstTop: v.firstTop, lineW: v.lineW, centreOff: v.centreOff }));
   }
 

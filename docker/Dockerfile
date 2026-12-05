@@ -26,12 +26,17 @@ COPY frontend ./frontend
 COPY migrations ./migrations
 COPY alembic.ini ./
 # The AGPL text and the bundled parts' notices travel with the code they cover
-# (L-general-3): a copy of the image is a copy of the program.
-COPY LICENSE README.md ./
-COPY docs/THIRD_PARTY.md ./docs/
+# (L-general-3): a copy of the image is a copy of the program. README.md is
+# the readme pyproject names, which the editable install reads.
+COPY LICENSE ./
+COPY README.md ./
+COPY docs/THIRD_PARTY.md ./
 RUN /venv/bin/pip install --no-cache-dir --no-deps -e .
 
 FROM python:3.13-slim
+# Image builds also stamp the commit for /health (L-general-6).
+ARG SOURCE_COMMIT=""
+ENV TESSELLATE_SOURCE_COMMIT=$SOURCE_COMMIT
 RUN useradd --create-home --uid 1000 mm \
  && mkdir -p /data /models \
  && chown mm:mm /data /models
@@ -56,8 +61,8 @@ USER mm
 # TESSELLATE_ALLOWED_HOSTS (comma-separated, names only) or the app answers 421.
 ENV TESSELLATE_BIND=0.0.0.0 \
     TESSELLATE_PORT=8000
-# The slim image has no curl: the interpreter the app runs on asks /health,
-# which answers without a login, over the plain http this port serves.
-HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+# /health answers without a password, on the event loop (never a worker
+# thread a busy copy has used up). Python, since the slim image has no curl.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
   CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/health' % os.environ.get('TESSELLATE_PORT', '8000'), timeout=4)"]
 CMD ["python", "-m", "tessellate"]

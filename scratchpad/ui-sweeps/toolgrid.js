@@ -26,7 +26,11 @@ const WIDTHS = (process.env.WIDTHS || '1440').split(',').map(Number);
       await page.waitForTimeout(1200);
       const r = await page.evaluate(() => {
         const list = document.getElementById('tool-list');
-        const lis = [...list.children].filter((li) => li.getClientRects().length);
+        //: A group's head spans the grid and starts a new run of rows: cells pair within their group (the tools are grouped now).
+        const all = [...list.children].filter((li) => li.getClientRects().length);
+        let group = 0;
+        const groupOf = new Map(all.map((li) => [li, li.classList.contains('tool-group-head') ? ++group : group]));
+        const lis = all.filter((li) => !li.classList.contains('tool-group-head'));
         const lines = (el) => {
           const out = [];
           for (const pseudo of [null, '::before', '::after']) {
@@ -47,7 +51,7 @@ const WIDTHS = (process.env.WIDTHS || '1440').split(',').map(Number);
           const cell = { col: Math.round(b.left), top: +b.top.toFixed(2), bottom: +b.bottom.toFixed(2), ltop: +lb.top.toFixed(2), lbottom: +lb.bottom.toFixed(2), lines: [...lines(li), ...lines(label).map((x) => `label ${x}`)] };
           // Group by the grid row the li is placed in, not by its top, so
           // two cells that sit at different heights still pair up.
-          const rowIndex = lis.filter((o) => o !== li && o.getBoundingClientRect().top < b.top - 1 && o.getBoundingClientRect().left === b.left).length;
+          const rowIndex = `${groupOf.get(li)}:${lis.filter((o) => o !== li && groupOf.get(o) === groupOf.get(li) && o.getBoundingClientRect().top < b.top - 1 && o.getBoundingClientRect().left === b.left).length}`;
           if (!rows.has(rowIndex)) rows.set(rowIndex, []);
           rows.get(rowIndex).push(cell);
           void key;

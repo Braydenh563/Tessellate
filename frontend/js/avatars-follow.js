@@ -51,6 +51,15 @@
         }
       }
     }
+    //: The panel's speed on the frame clock, for the next frame's lead (`nameMarkBuddyFollowFrame.lead`): a read
+    //: in the loop's task sees the panel as the frame stamped `turnAt` drew it; any other read is stamped now.
+    if (box) {
+      const ft = nmbFollow.turnAt || at;
+      const L = g.lead;
+      const gap = L ? ft - L.t : 0;
+      const [vx, vy] = L && gap >= 4 && gap < 100 ? [(box.left - L.x) / gap, (box.top - L.y) / gap] : L && gap < 4 ? [L.vx, L.vy] : [0, 0];
+      if (!L || gap >= 4) g.lead = { t: ft, x: box.left, y: box.top, vx, vy };
+    }
     if (box && g.fx !== undefined && box.width) g.dx = g.fx * box.width - NMB_W / 2;
     if (box && g.ty !== undefined && box.width) g.dy = g.dy0 + (g.ty * box.width) / g.w0;
     if (!box || (!box.width && !box.height)) {
@@ -180,7 +189,7 @@
     nmbFollow.until = Math.max(nmbFollow.until, performance.now() + ms);
     if (!nmbFollow.frame && !nmbFollow.timer) nameMarkBuddyFollowFrame.ask();
   }
-  //: **The follow loop looks in a task after a drawn frame, never in a frame callback** (INBOX 1766, the owner's lag
+  //: **At rest, the follow loop looks in a task after a drawn frame, not in a frame callback** (INBOX 1766, the owner's lag
   //: log on a documents page: `nameMarkBuddyKeepUp 110ms (forced layout 109ms)`). A frame callback runs after every
   //: writer since the last draw and its first box read paid for all of it. The turn asks for a frame (`stage` "raf"),
   //: and that frame's callback only hands over to a timer (`stage` "task"), which runs once the frame has drawn: the
@@ -188,12 +197,38 @@
   //: both, so a loop in either stage counts as asked for; `cancel` ends whichever it is in.
   nameMarkBuddyFollowFrame.ask = function nameMarkBuddyFollowAsk() {
     nmbFollow.stage = "raf";
-    nmbFollow.frame = requestAnimationFrame(function nameMarkBuddyFollowTurn() {
+    nmbFollow.frame = requestAnimationFrame(function nameMarkBuddyFollowTurn(t) {
+      //: **While its panel moves, the look is in the frame** (L-general-37, companionscroll.js): a card moved by a
+      //: transform animation is drawn with that frame's value, and a look in the task after it paints the
+      //: companion one frame behind (7.6px at the end of a 0.6s return against a 2px budget). Every read
+      //: (`nameMarkBuddyFollowFrame`'s animation question, the box) comes before its first write.
+      if (nmbFollow.moving) {
+        nameMarkBuddyFollowFrame(performance.now());
+        return;
+      }
       nmbFollow.stage = "task";
+      nmbFollow.turnAt = t;
+      nameMarkBuddyFollowFrame.lead(t);
       nmbFollow.frame = setTimeout(function nameMarkBuddyFollowTask() {
         nameMarkBuddyFollowFrame(performance.now());
       }, 0);
     });
+  };
+  //: **On a moving panel it leads by the panel's speed, not a frame behind it** (L-ui-modernisation-94, INBOX
+  //: 1830). The read is a task after the draw, so what it puts is where the panel was a frame ago: 7.6px behind on
+  //: a 0.6s slide. This frame's turn writes, and reads nothing: the last read (`g.lead`, on the frame clock) plus
+  //: the speed between the last two reads times the time since. An ease-in slide stops at full speed, so the lead
+  //: goes no further than the panel's animation's end (`nmbFollow.pm.end`, taken with `getAnimations`); without
+  //: that, the last frame overshot by the same 7px and came back.
+  nameMarkBuddyFollowFrame.lead = function nameMarkBuddyFollowLead(t) {
+    const g = nmb.glue;
+    const L = g && g.lead;
+    if (!nmbFollow.moving || !L || (!L.vx && !L.vy) || g.held || g.lost || nmb.visit || nmb.flight) return;
+    const dt = Math.min(t, nmbFollow.pm.end ?? Infinity) - L.t;
+    if (!(dt > 0 && dt < 100)) return;
+    const buddy = document.getElementById("nm-buddy");
+    if (!buddy || buddy.classList.contains("nm-buddy-dragging")) return;
+    buddy.style.transform = `translate(${nmb.lx + L.vx * dt}px, ${nmb.ly + L.vy * dt}px)`;
   };
   nameMarkBuddyFollowFrame.cancel = function nameMarkBuddyFollowCancel() {
     if (nmbFollow.stage === "raf") cancelAnimationFrame(nmbFollow.frame);
@@ -235,12 +270,15 @@
       //: transition starts with an event (`nmbFollow.animAt`), so with none in the last 2.5 s and
       //: the panel not already moving, there is nothing for it to find. **Before the frame writes**
       //: (INBOX 1591): the follow below moves the buddy, and a read after that settled style twice.
-      if (now - nmbFollow.movingAt > 120) {
+      //: **Just after a start event it asks at every look** (L-general-37): a transform transition is
+      //: `pending` for its first frame or two, so one answer of "no" (cached 120ms) let the loop nap while the card moved.
+      if (now - nmbFollow.movingAt > 120 || (!nmbFollow.moving && now - nmbFollow.animAt < NMB_START_MS)) {
         nmbFollow.movingAt = now;
         nmbFollow.moving = !!nmb.glue && (nmbFollow.moving || now - nmbFollow.animAt < 2500) && nameMarkBuddyPanelMoving(nmb.glue.el);
       }
       const [x, y] = [nmb.x, nmb.y];
       nameMarkBuddyFollow();
+      nmbFollow.turnAt = 0;
       nmbFollow.rest = nmb.x === x && nmb.y === y ? nmbFollow.rest + 1 : 0;
       nmbFollow.nap = nmbFollow.rest >= 3 && !nmbFollow.moving ? now + nameMarkBuddyNapMs(nmbFollow.rest, nmb.ride) : 0;
     }
@@ -286,6 +324,7 @@
   //: every panel beside it). An endless one on an ancestor is followed while
   //: it runs, since the panel really does move every frame; an endless one
   //: elsewhere (a spinner, a shimmer) is not, so an idle page stays idle.
+  const NMB_START_MS = 300;
   const NMB_PLACES = /^(transform|translate|scale|rotate|offset|inset|top|left|right|bottom|margin|padding|width|height|min-|max-|flex|grid|gap|border-width|font-size|all)/;
   const NMB_LAYOUT = /^(inset|top|left|right|bottom|margin|padding|width|height|min-|max-|flex|grid|gap|border-width|font-size|all)/;
   function nameMarkBuddyAnimProps(anim) {
@@ -310,10 +349,11 @@
     if (!el?.isConnected || typeof document.getAnimations !== "function") return false;
     const at = performance.now();
     const pm = nmbFollow.pm;
-    if (pm.el === el && at - pm.at < 120 && pm.at >= nmbFollow.animAt) return pm.val;
+    if (pm.el === el && at - pm.at < 120 && pm.at >= nmbFollow.animAt && (pm.val || at - nmbFollow.animAt >= NMB_START_MS)) return pm.val;
     pm.el = el;
     pm.at = at;
     pm.val = false;
+    pm.end = undefined;
     const buddy = document.getElementById("nm-buddy");
     for (const anim of document.getAnimations()) {
       if (anim.playState !== "running") continue;
@@ -322,6 +362,9 @@
       const props = nameMarkBuddyAnimProps(anim);
       if (target.contains(el) ? props.some((p) => NMB_PLACES.test(p)) : props.some((p) => NMB_LAYOUT.test(p)) && Number.isFinite(anim.effect.getComputedTiming?.().endTime)) {
         pm.val = true;
+        //: When it stops, on the frame clock, for the lead (`nameMarkBuddyFollowFrame.lead`); none for one that repeats.
+        const end = anim.effect.getComputedTiming?.().endTime;
+        pm.end = Number.isFinite(end) && anim.startTime !== null ? anim.startTime + end / (anim.playbackRate || 1) : undefined;
         break;
       }
     }
@@ -381,10 +424,15 @@
     }
     return g || 1;
   };
-  function nameMarkBuddyPropGaps(anims) {
+  //: **A layer's 10Hz step is a gap of 2** (L-ui-modernisation-95): what steps every other beat (`slow`) lets the beat
+  //: sleep through the one between, so the sitting Atlas (two head lags and the coil) wakes 10 times a second, not 20.
+  function nameMarkBuddyPropGaps(anims, slow) {
     const gaps = new WeakMap();
     for (const anim of anims) {
-      if (anim.id !== "atl-prop") continue;
+      if (anim.id !== "atl-prop") {
+        if (slow?.has(anim)) gaps.set(anim, 2);
+        continue;
+      }
       const ticks = Math.round(anim.effect.getTiming().duration / NMB_PROP_STEPS / NMB_TEMPO_MS);
       gaps.set(anim, Math.max(1, Math.min(NMB_PROP_GAP_MAX, ticks)));
     }
@@ -484,8 +532,8 @@
       //: which stepped at 10Hz juddered; it is over before it costs much),
       //: nor a move let go (`nameMarkBuddyBlend`, 480ms), for the same reason.
       //: Nor Atlas's blink (atlas.js, `atlasBlink`, 320ms): stepped at
-      //: 10Hz its lid jumped in three steps.
-      nmbTempo.anims = buddy.getAnimations({ subtree: true }).filter((a) => a.effect?.target instanceof SVGElement && !(a.effect.target instanceof SVGSVGElement) && !(typeof CSSTransition === "function" && a instanceof CSSTransition) && a.id !== "nmb-blend" && a.id !== "atl-blink" && a.playState !== "finished");
+      //: 10Hz its lid jumped in three steps. Nor the chest's breath (L-ui-modernisation-201: free on the compositor).
+      nmbTempo.anims = buddy.getAnimations({ subtree: true }).filter((a) => a.effect?.target instanceof SVGElement && !(a.effect.target instanceof SVGSVGElement) && !(typeof CSSTransition === "function" && a instanceof CSSTransition) && a.id !== "nmb-blend" && a.id !== "atl-blink" && a.id !== "atl-breath" && a.playState !== "finished");
       nameMarkBuddyHideHands(buddy);
       //: **What animates inside one of Atlas's layers goes at half that**
       //: (libtl-0926, from the Atlas agent's report): a mood's small effects
@@ -500,7 +548,7 @@
       //: whatever animates inside a layer next.)
       //: Not a limb's gesture in a move (`nameMarkBuddyLimbs`): 20Hz, not 10.
       nmbTempo.slow = new WeakSet(nmbTempo.anims.filter((a) => a.id !== "nmb-limb" && a.effect.target.closest("svg.atl-layer")));
-      nmbTempo.gap = nameMarkBuddyPropGaps(nmbTempo.anims);
+      nmbTempo.gap = nameMarkBuddyPropGaps(nmbTempo.anims, nmbTempo.slow);
     }
     //: On the next multiple of the stride, so a gap's beat is the one that runs.
     const stride = nmbTempo.stride;
@@ -558,6 +606,7 @@
     //: per animation (measured: 354 layouts a second, interleaved).
     const states = nmbTempo.anims.map((anim) => anim.playState);
     nmbTempo.held = !busy || states.includes("paused");
+    let wrote = 0;
     nmbTempo.anims.forEach((anim, i) => {
       //: **A move that has ended stays ended** (INBOX 669, the owner: "when I
       //: click atlas, it often starts tilting to the left then just snaps
@@ -573,21 +622,30 @@
         return;
       }
       if (busy) {
-        if (states[i] === "paused") anim.play();
+        if (states[i] === "paused") {
+          anim.play();
+          wrote += 1;
+        }
         nmbTempo.clock.delete(anim);
       } else if (states[i] !== "paused") {
         anim.pause();
+        wrote += 1;
         nmbTempo.clock.set(anim, anim.currentTime || 0);
       } else if (!still && step > 0) {
         //: At the animation's own rate (a stride's, a manner's).
         const t = (nmbTempo.clock.get(anim) ?? 0) + step * (anim.playbackRate || 1);
         nmbTempo.clock.set(anim, t);
-        if (nameMarkBuddyDue(anim, beat)) anim.currentTime = t;
+        if (nameMarkBuddyDue(anim, beat)) {
+          anim.currentTime = t;
+          wrote += 1;
+        }
       }
     });
     nmbTempo.at = now;
-    //: Drawn once a frame has run and a task after it (the frame's style is resolved by then).
-    if (nmbTempo.anims.length) {
+    //: Drawn once a frame has run and a task after it (the frame's style is resolved by then). Only a beat that wrote
+    //: asks (L-ui-modernisation-95): on an empty beat the look's rAF was a frame of its own, a restyle of every
+    //: running animation of the figure.
+    if (wrote) {
       nmbTempo.wrote = true;
       nmbTempo.drawn = false;
       afterFrames(() => setTimeout(() => (nmbTempo.drawn = true), 0), 1);

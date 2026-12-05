@@ -35,7 +35,7 @@ with its owner named in the entry.
 
 ## Open items
 
-- 2026-12-05 (wc-lane-f, L-ui-modernisation-40): a `--control-h-hit: 1.5rem` token would take the count to 418 against the budget of 417 (tests/test_style_scale.py), and no token is retirable: the only single-read CSS-only tokens are `--motion-exit`/`--motion-step` (test_motion_tokens pins the `--ui-*` pairing), `--glide-w`/`--glide-h` (written by the glide script) and `--wb-map-lift` (a drop shadow must be an elevation token). Recommendation: raise the budget by one to 418 for `--control-h-hit` (three rules read it, so it passes the "used twice" bar; eight literals go: notif read toggle and dismiss, link-connection menu button twice, map edge plus, lock mark) and lower it again when a single-use token goes. 36px (`.wb-tool-group button`) is done on the existing `--control-h-body`; the rest stays in L-ui-modernisation-40.
+- 2026-12-05 (wc-lane-f, L-ui-modernisation-282): a `--control-h-hit: 1.5rem` token would take the count to 418 against the budget of 417 (tests/test_style_scale.py), and no token is retirable: the only single-read CSS-only tokens are `--motion-exit`/`--motion-step` (test_motion_tokens pins the `--ui-*` pairing), `--glide-w`/`--glide-h` (written by the glide script) and `--wb-map-lift` (a drop shadow must be an elevation token). Recommendation: raise the budget by one to 418 for `--control-h-hit` (three rules read it, so it passes the "used twice" bar; eight literals go: notif read toggle and dismiss, link-connection menu button twice, map edge plus, lock mark) and lower it again when a single-use token goes. 36px (`.wb-tool-group button`) is done on the existing `--control-h-body`; the rest stays in L-ui-modernisation-282.
 
 ## Placed (last 20, newest first)
 - 2026-11-05: 1685 (the shape bar, Filled keeps its colour, the app's own colour popover with hex and opacity) to WHITEBOARD_PLAN "Placed from INBOX, 2026-11-04"; 1686 (Atlas perches on every mind map node) to MINDMAP_PLAN "Placed from INBOX, 2026-11-04".
@@ -50,7 +50,7 @@ with its owner named in the entry.
 - 2026-11-03: 1562 (code editor indent guides) DOCUMENTS_PLAN, 1563 (frame margins in the alignment guides) WHITEBOARD_PLAN, 1565 (app-wide quiet motion) UI_MODERNISATION_PLAN, each under "Placed from INBOX, 2026-11-03".
 - 1430, 1431 (2026-10-28, deep audit agents and the diagnostics report): PLAN "Placed from INBOX, 2026-10-28".
 - 1416 (companion biological motion), 1417 (spaces as AI context), 1338 (Use AI switch disabled without a model), 1339 (relative times in Ask theme summaries): BACKLOG "Placed from INBOX, 2026-10-27 (next PR)".
-- 1415 (2026-10-27, speed and smoothness, with a lag log): closed 2026-12-05, HISTORY "Lag 1415 closed"; Windows-only lines L-ui-modernisation-31.
+- 1415 (2026-10-27, speed and smoothness, with a lag log): closed 2026-12-05, HISTORY "Lag 1415 closed"; Windows-only lines L-ui-modernisation-273.
 - 2026-10-27: 1411 (the Ask box's AI pill is tight) fixed in the sketch round, recorded in HISTORY. 1412 (a confirmed plan line that never closes), 1414 (the guide's answers) placed in BACKLOG's "Placed from INBOX, 2026-10-27" (CHAT_PLAN is at its cap); 1413 (drag a graph popup, or have it follow its node) in GRAPH_PLAN's.
 
 - 2026-10-27: 1410 (the AI and composer make and edit Mermaid diagrams, in every main feature, easy to build) placed in BACKLOG's mermaid section as 12d; step 8 is with one agent now.
