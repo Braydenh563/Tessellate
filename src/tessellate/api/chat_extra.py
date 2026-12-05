@@ -153,7 +153,8 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
     failure is logged and leaves the question to the older readers."""
     if (early := _early_events(session, asked or question, history, now, note_open=bool(open_ids), voice=voice)) is not None:
         return early
-    if _names_something_to_open(session, asked or question):
+    opened = _to_open(session, asked or question)
+    if any(item["kind"] != "note" for item in opened):
         return None  # the open act's own (ai/open_acts.py): a button per thing, not the composer's note links
     if _summary_goes_elsewhere(session, question):
         return None
@@ -161,15 +162,20 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
         return read
     ctx = Ctx(question=question, notes=_notes(session), now=now, history=history, seed=seed, open_ids=open_ids,
               follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), goals=_goals(session), voice=voice)
-    return _extra_events(ctx)
+    said = _extra_events(ctx)
+    if said and opened:
+        #: Only notes matched: the composer's own answer and link stay (the ranker's defining note, the follow-ons
+        #: that read it), and the open act's buttons ride under it (reply-kit.js `replyOpenPanel`).
+        said = [*said, {"type": "panel", "panel": "open_items", "items": opened}]
+    return said
 
 
-def _names_something_to_open(session: Session, typed: str) -> bool:
-    """"Open Test Document" names a document, board or map (or a note by its exact title): the open act answers it."""
+def _to_open(session: Session, typed: str) -> list[dict]:
+    """The things "open Test Document" names (a document, board, map or a note by its title), for the open act."""
     from tessellate.ai import open_acts
 
     parsed = open_acts.read(typed)
-    return bool(parsed and open_acts.plan(session, parsed).get("open"))
+    return (open_acts.plan(session, parsed).get("open") or []) if parsed else []
 
 
 def _summary_goes_elsewhere(session: Session, question: str) -> bool:

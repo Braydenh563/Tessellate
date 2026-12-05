@@ -35,7 +35,8 @@ _QUOTES = " '\"“”‘’"
 _TOPIC = re.compile(
     r"^(?:(?:my |the |all |every |any |some )?(?:notes?|entries|documents|docs|boards|maps)\b(?: (?:about|on|from|with|that|in|of|for|tagged)\b.*)?$"
     r"|(?:about|everything|anything|something|all|every|any|what|where|how|who|when|why|which|me|my|more|less|it|this|that|these|those|similar)\b"
-    r"|(?:notes?|entries) (?:about|on)\b)",
+    r"|(?:notes?|entries) (?:about|on)\b"
+    r"|checklist items?\b)",  # "open checklist items": the unticked ones (composer_lists), not a note called that
     re.I,
 )
 
@@ -59,10 +60,12 @@ def _unarticled(text: str) -> str:
     return re.sub(r"^(?:the|my|a|an)\s+", "", text, flags=re.I)
 
 
-def _is_a_topic(verb: str, rest: str, kind: str | None, quoted: bool) -> bool:
+def _is_a_topic(verb: str, rest: str, kind: str | None, quoted: bool, raw: str = "") -> bool:
     """A bare phrase that is a topic or a question, not a title: "find passport", "open everything about X"."""
     if kind == "note" and re.match(r"about\b", rest, re.I):
         return True  # "open the note about the boiler": the note search's
+    if kind == "note" and (rest.isdigit() or re.search(r"\snote$", raw, re.I)):
+        return True  # "open note 12", "open my passport note": the note act's, with its number and its follow-ons
     if kind is not None or quoted:
         return not rest
     return not rest or verb in ("find", "show me") or bool(_TOPIC.match(rest))
@@ -83,7 +86,7 @@ def read(text: str) -> dict | None:
     if not rest or rest.lower().removesuffix(" tab").removesuffix(" page").removesuffix(" view") in _surfaces():
         return None
     kind, name = _split_kind(rest)
-    if _is_a_topic(verb, name, kind, quoted):
+    if _is_a_topic(verb, name, kind, quoted, rest):
         return None
     return {"intent": "open_object", "verb": verb, "name": _unarticled(name), "kind": kind, "full": _unarticled(rest)}
 
@@ -92,12 +95,6 @@ def _words(text: str) -> list[str]:
     return re.findall(r"\w+", text.casefold())
 
 
-def _title(content: str) -> str:
-    for line in (content or "").splitlines():
-        line = line.strip().lstrip("#").strip()
-        if line:
-            return line[:120]
-    return ""
 
 
 def _matches(rows: list[dict], name: str) -> list[dict]:
@@ -134,10 +131,11 @@ def _board_rows(session: Session) -> list[dict]:
 
 
 def _note_rows(session: Session, board_ids: set[int]) -> list[dict]:
+    from tessellate.ai import study  # the one reader of a note's name (composer_frame.note_title's own)
     from tessellate.core.database import Entry
 
     entries = session.scalars(select(Entry).where(Entry.is_private.is_(False), Entry.is_deleted.is_(False)).order_by(Entry.id.desc()).limit(2000))
-    return [{"kind": "note", "id": e.id, "title": _title(e.content)} for e in entries if e.id not in board_ids and not getattr(e, "board_settings", None)]
+    return [{"kind": "note", "id": e.id, "title": study.title_of(e.content or "", size=120)} for e in entries if e.id not in board_ids and not getattr(e, "board_settings", None)]
 
 
 def _candidates(session: Session, kind: str | None) -> list[dict]:

@@ -62,7 +62,7 @@ def test_goal_days_join_the_dashboard_due_count():
 
 
 def test_the_dashboard_glance_counts_a_goal_day():
-    """`dashGlanceFacts` folds the open goals' target days into the due count, as `goal_agenda` does."""
+    """`dashGlanceFacts` folds the open goals' target days into the due count, as `composer_plan.open_goal_days` does."""
     import json, subprocess  # noqa: E401
     from pathlib import Path
     root = Path(__file__).resolve().parent.parent
