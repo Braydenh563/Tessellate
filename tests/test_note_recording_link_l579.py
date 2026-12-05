@@ -1,4 +1,6 @@
-"""A note can embed and link a recording by its name (L579).
+"""Source text: embedding a recording is frontend JS in meetings.js that pytest cannot run, so the test holds the code that handles the link.
+
+A note can embed and link a recording by its name (L579).
 
 `![[Sync call]]` in a note played nothing unless the documents bundle had
 happened to load ("Nothing called ... yet", measured on :8798), and

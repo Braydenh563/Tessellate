@@ -1,4 +1,7 @@
-"""L-world-class-8: the Library's Contents groups notes by their note type (Meeting, Book, your own)."""
+"""Source text: the Library's group-by option, grouping code and glyph are frontend JS and index.html that pytest cannot run.
+
+L-world-class-8: the Library's Contents groups notes by their note type (Meeting, Book, your own).
+"""
 from __future__ import annotations
 
 import re

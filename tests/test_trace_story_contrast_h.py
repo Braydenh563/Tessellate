@@ -1,4 +1,6 @@
-"""Generate from path is the filled button recipe (owner bug H).
+"""Source text: the cascade outcome for the button is a CSS fact, and pytest has no browser to compute it.
+
+Generate from path is the filled button recipe (owner bug H).
 
 Reads source text because the cascade outcome is a CSS fact.
 

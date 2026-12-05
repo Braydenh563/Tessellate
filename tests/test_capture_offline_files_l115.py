@@ -1,4 +1,6 @@
-"""L-world-class-115: Capture holds staged pictures and files while the server is gone.
+"""Source text: the outbox keeps blobs in IndexedDB from frontend JS; pytest has no browser or IndexedDB.
+
+L-world-class-115: Capture holds staged pictures and files while the server is gone.
 
 Before, a save with a staged picture or file while offline kept the words in
 the box and said the server was not answering. Now the bytes go into IndexedDB

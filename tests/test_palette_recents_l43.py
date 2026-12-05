@@ -1,4 +1,6 @@
-"""L-ui-modernisation-285: with nothing typed, the palette offers the last few
+"""Source text: the Recent group is built in app-palette.js and no runtime runs it in pytest, so the test holds the functions and the ledger call.
+
+L-ui-modernisation-285: with nothing typed, the palette offers the last few
 commands run first, as a "Recent" group (app-palette.js `paletteRecent*`)."""
 
 from __future__ import annotations

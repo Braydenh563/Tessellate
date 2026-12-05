@@ -1,4 +1,6 @@
-"""The Web panel says SearXNG is stopped when it opens, not after a search
+"""Source text: the Web panel's notice and the left edge of its ways out are frontend JS and CSS, and pytest has no browser or layout engine.
+
+The Web panel says SearXNG is stopped when it opens, not after a search
 fails, and a failed search's ways out share the field's left edge (the owner
 2026-11-22: "nothing tells the user that SearXNG isn't running until a search
 fails"; Try again and Start SearXNG "start at different x positions").

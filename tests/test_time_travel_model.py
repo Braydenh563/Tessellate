@@ -1,4 +1,6 @@
-"""Time travel's open half (WORLD_CLASS_PLAN I5 and H8, LEDGER
+"""Source text: only the app JS that draws the time-travel view is read as text; the model judgement and its routes are run in Python.
+
+Time travel's open half (WORLD_CLASS_PLAN I5 and H8, LEDGER
 L-world-class-26): the model's judgement over then-and-now claim pairs, with
 today's word rule as the fallback when no model is on or its reply is
 unusable; as-of retrieval by the meaning of past versions; an as-of answer's

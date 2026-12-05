@@ -1,4 +1,6 @@
-"""L-chat-279: a goal and its steps link to notes. "link the Harbor report note to the Learn
+"""Source text: the goal view's link controls are frontend JS in goals-view.js that pytest cannot run; the link card and its confirmation are run in Python.
+
+L-chat-279: a goal and its steps link to notes. "link the Harbor report note to the Learn
 Spanish goal" (or to a step of it) is a card that waits for Confirm, with Undo; the goal's
 card lists its notes; "what notes are on the Learn Spanish goal" answers with no model.
 Private and binned notes are never listed."""

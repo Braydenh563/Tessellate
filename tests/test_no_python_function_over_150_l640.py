@@ -1,4 +1,6 @@
-"""LEDGER L640 (K25): no function in src/ runs over 150 lines. The ten long
+"""Source text: the rule is a function's length in lines, which is a property of the source (an AST walk) and not of any behaviour.
+
+LEDGER L640 (K25): no function in src/ runs over 150 lines. The ten long
 functions were split in K24/K25 (HISTORY, 2026-11-11); this keeps it so."""
 
 from __future__ import annotations

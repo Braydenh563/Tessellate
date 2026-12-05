@@ -1,4 +1,6 @@
-"""Every control `renderAutonomousSettings` fills that sits outside
+"""Source text: which controls each pane fills when shown is decided in frontend JS and index.html, which pytest cannot run.
+
+Every control `renderAutonomousSettings` fills that sits outside
 Background tasks is filled when its own pane opens (L523): Tools opened first
 showed "Let MCP clients write" unchecked over a preference that was on, as
 Models once did for smart routing."""

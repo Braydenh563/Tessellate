@@ -1,4 +1,6 @@
-"""L-world-class-95: in the Notes list's card view the link row shares the
+"""Source text: the card's wrapping is a CSS and JS layout rule and pytest has no layout engine (a sweep measures it).
+
+L-world-class-95: in the Notes list's card view the link row shares the
 details line when both fit, and shows two pills before "+N more links".
 
 Measured by `scratchpad/ui-sweeps/foldfit.js` at 1093x614@1.25 on the

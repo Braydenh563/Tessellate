@@ -1,4 +1,6 @@
-"""One suggestions inbox that learns (GRAPH_PLAN KG9 part two, INBOX 528).
+"""Source text: only the settings JS that draws the inbox is read as text; the recognisers and routes are run in Python.
+
+One suggestions inbox that learns (GRAPH_PLAN KG9 part two, INBOX 528).
 
 The two new recognisers (`ai/inbox.merge_candidates`, `type_candidates`) are
 tested on plain data; the routes (`/suggestions`) on a real notebook: a

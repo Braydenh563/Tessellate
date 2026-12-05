@@ -1,4 +1,7 @@
-"""L693: palette rows that had no command (Library Boards, Recordings, Notifications unread, note rows)."""
+"""Source text: the palette's rows and their commands are wired in frontend JS that pytest cannot run, so the test holds that each row has a command.
+
+L693: palette rows that had no command (Library Boards, Recordings, Notifications unread, note rows).
+"""
 
 from pathlib import Path
 

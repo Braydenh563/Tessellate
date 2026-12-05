@@ -1,4 +1,6 @@
-"""The OCR workspace's markup is a fetched surface (`frontend/surfaces/ocr.html`), as Settings' body is.
+"""Source text: the rule is where the OCR markup lives (a fetched surface file, not index.html) and how big index.html is, which are facts about files.
+
+The OCR workspace's markup is a fetched surface (`frontend/surfaces/ocr.html`), as Settings' body is.
 
 index.html had passed its 900 KB cap (tests/test_settings_surface_760.py) with the board panels; the
 workspace opens rarely, so its 27 KB is read on its first open instead of shipped with every boot.

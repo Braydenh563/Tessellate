@@ -1,4 +1,6 @@
-"""The Settings head's 56px face is cut up while the page is idle, so the
+"""Source text: the face being cut up while the page is idle is frontend JS timing, and the 56px face is markup in index.html; pytest has no browser.
+
+The Settings head's 56px face is cut up while the page is idle, so the
 first Settings open does not force its window's layout to measure it (25-33ms
 in the perf probe, L-world-class-37; 0 forced reads over 5ms after)."""
 

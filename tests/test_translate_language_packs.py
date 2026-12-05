@@ -1,4 +1,6 @@
-"""The translator's other languages (L-world-class-41).
+"""Source text: the translate worker's language handling is frontend JS that pytest cannot run; the packages are run in Python.
+
+The translator's other languages (L-world-class-41).
 
 French, German, Italian and Portuguese are packages of their own beside the
 engine's (which carries English to Spanish), each with both directions, and

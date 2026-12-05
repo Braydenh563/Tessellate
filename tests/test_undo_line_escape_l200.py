@@ -1,4 +1,6 @@
-"""L-world-class-200: Escape puts the Undo notices away, and the bar reads the board's own stack.
+"""Source text: Escape on the Undo notices is a key handler in frontend JS that pytest cannot run.
+
+L-world-class-200: Escape puts the Undo notices away, and the bar reads the board's own stack.
 
 Driven at 1440 on :8870 (2026-11-14): a chat rename raised "Renamed to ..." with
 Undo; Escape (body focus and chat box focus) set `is-leaving` on it and the

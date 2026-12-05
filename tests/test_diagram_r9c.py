@@ -122,4 +122,5 @@ def test_the_chip_is_a_diagram_card_that_opens_its_page():
     assert 'attachDocumentToChat(ref.id, ref.title, "diagram")' in (JS / "obj-ref.js").read_text(encoding="utf-8")
     attach = (JS / "chat-attach.js").read_text(encoding="utf-8")
     assert "kind: document_.kind || \"document\"" in attach and "function attachDocumentToChat(id, name, kind)" in attach
-    assert 'item.kind === "diagram"' in (JS / "attachment-peek.js").read_text(encoding="utf-8")
+    # L-chat-285 widened the peek's document branch to the kinds stored as documents.
+    assert '["document", "diagram", "quiz", "deck"].includes(item.kind)' in (JS / "attachment-peek.js").read_text(encoding="utf-8")

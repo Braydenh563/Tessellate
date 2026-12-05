@@ -1,4 +1,6 @@
-"""settings-controls.js replaces `showSettingsSection` with a wrapper; the
+"""Source text: the wrapper copying helpers from the original function is a property of frontend JS globals, which pytest cannot run.
+
+settings-controls.js replaces `showSettingsSection` with a wrapper; the
 helpers settings.js hangs on the original (`.loadCurrencyRates`) must be
 copied over, or opening Search and index throws "is not a function" (touch.js
 at 390, L606)."""

@@ -1,4 +1,6 @@
-"""Accepting a date makes a reminder; accepting a duplicate runs Tidy's merge (L-world-class-27).
+"""Source text: only the morning card's wiring of the two accepts and the help wording are read from JS source; the accepts themselves are run in the other tests.
+
+Accepting a date makes a reminder; accepting a duplicate runs Tidy's merge (L-world-class-27).
 Fixed clock, no model: the night pass reads both by rule."""
 
 from __future__ import annotations

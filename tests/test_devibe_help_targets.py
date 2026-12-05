@@ -1,4 +1,6 @@
-"""Devibecode programme, Help pass (L-world-class-106 and 396, 22.4): the credits links are targets.
+"""Source text: the credits links' size floor is a CSS rule, and no layout engine runs in pytest.
+
+Devibecode programme, Help pass (L-world-class-106 and 396, 22.4): the credits links are targets.
 
 Settings > Help > Credits lists each library as a block link. Measured at
 1366x768 (dv/B audit.js, 19 of 20 runs): 13 links, each 22px tall, under the

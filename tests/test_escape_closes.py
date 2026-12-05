@@ -1,4 +1,6 @@
-"""Every dialog, popover and sheet closes on Escape (WORLD_CLASS_PLAN, the
+"""Source text: which overlays handle Escape is a property of the JS and HTML as written (a lint over every file), and no browser runs in pytest.
+
+Every dialog, popover and sheet closes on Escape (WORLD_CLASS_PLAN, the
 Escape lint). Three kinds of surface, three static checks:
 
 - an overlay a script builds and gives `wireBackdropClose` has an Escape

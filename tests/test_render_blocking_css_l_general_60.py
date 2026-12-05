@@ -1,4 +1,6 @@
-"""L-general-60: the first frame waits only for the boot splash's CSS.
+"""Source text: which sheets block the first frame is a fact about index.html and how the JS appends stylesheets, and pytest has no browser to time it.
+
+L-general-60: the first frame waits only for the boot splash's CSS.
 
 FCP median was 400 ms with every sheet in <head> and 208 ms with none: the
 2.5 MB of shell CSS blocked the splash. 00-tokens-shell.css styles the splash,
