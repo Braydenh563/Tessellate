@@ -397,7 +397,7 @@
       group: "Answer",
       label: `ph:calculator ${got.answer}`,
       about: `Read as ${got.read_as}. Enter copies it.`,
-      run: () => copyToClipboard(got.answer.replace(/\.$/, "")).then((ok) => ok && toast("Copied the answer.")),
+      run: () => copyToClipboard(got.answer.replace(/\.$/, "")).then((ok) => ok && toast(voiceLine("done", "Copied the answer"))),
     };
   }
 
