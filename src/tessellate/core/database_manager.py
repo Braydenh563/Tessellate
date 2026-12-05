@@ -12,6 +12,7 @@ import logging
 import os
 import sys
 import zlib
+from functools import partial
 from pathlib import Path
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
@@ -42,6 +43,49 @@ def _migrations_root() -> Path:
 _SET_ASIDE = "alembic_version_set_aside"
 
 
+def _revision_known(script, rev: str) -> bool:  # noqa: ANN001
+    """Whether this build's migration scripts hold `rev`."""
+    try:
+        return script.get_revision(rev) is not None
+    except Exception:  # noqa: BLE001  # alembic raises for an unknown id
+        return False
+
+
+def _ancestors_of(script, revs: list[str]) -> set[str]:  # noqa: ANN001
+    """Every revision below one of `revs` (already applied when it is a row)."""
+    below: set[str] = set()
+    for rev in revs:
+        below.update(r.revision for r in script.iterate_revisions(rev, "base") if r.revision != rev)
+    return below
+
+
+def _write_version_rows(conn, keep: tuple[str, ...], foreign: list[str], returned: list[str]) -> None:  # noqa: ANN001
+    """One transaction: the kept rows, unknown rows set aside, known ones taken back."""
+    with conn:
+        conn.execute("DELETE FROM alembic_version")
+        conn.executemany("INSERT INTO alembic_version (version_num) VALUES (?)", [(r,) for r in keep])
+        if foreign:
+            conn.execute(f"CREATE TABLE IF NOT EXISTS {_SET_ASIDE} (version_num VARCHAR(32) PRIMARY KEY)")
+            conn.executemany(f"INSERT OR IGNORE INTO {_SET_ASIDE} (version_num) VALUES (?)", [(r,) for r in foreign])
+        if returned:
+            conn.executemany(f"DELETE FROM {_SET_ASIDE} WHERE version_num = ?", [(r,) for r in returned])
+
+
+def _version_plan(script, current: tuple[str, ...], aside: list[str]):  # noqa: ANN001, ANN202
+    """What the version rows become: (kept, set aside, already applied, taken back),
+    or None when no row is this build's (a newer build owns the notebook)."""
+    known = partial(_revision_known, script)
+    rows = list(dict.fromkeys([*current, *(r for r in aside if known(r))]))
+    foreign = [r for r in rows if not known(r)]
+    mine = [r for r in rows if known(r)]
+    if not mine:
+        _logger.info("Notebook stamped by a newer or other build (%s); its migrations are left as they are", ", ".join(foreign))
+        return None
+    below = _ancestors_of(script, mine)
+    keep = tuple(r for r in mine if r not in below)
+    return keep, foreign, sorted(below & set(rows)), [r for r in aside if r in mine]
+
+
 def _settle_version_rows(script, db_path: Path, current: tuple[str, ...]) -> tuple[str, ...]:  # noqa: ANN001
     """Bring `alembic_version` to rows an upgrade can start from, and return them.
 
@@ -62,35 +106,15 @@ def _settle_version_rows(script, db_path: Path, current: tuple[str, ...]) -> tup
         has_aside = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (_SET_ASIDE,)).fetchone()
         aside = [r[0] for r in conn.execute(f"SELECT version_num FROM {_SET_ASIDE}")] if has_aside else []
 
-        def known(rev: str) -> bool:
-            try:
-                return script.get_revision(rev) is not None
-            except Exception:  # noqa: BLE001  # alembic raises for an unknown id
-                return False
-
-        rows = list(dict.fromkeys([*current, *(r for r in aside if known(r))]))
-        foreign = [r for r in rows if not known(r)]
-        mine = [r for r in rows if known(r)]
-        if not mine:
-            _logger.info("Notebook stamped by a newer or other build (%s); its migrations are left as they are", ", ".join(foreign))
+        plan = _version_plan(script, current, aside)
+        if plan is None:
             return ()
-        below = set()
-        for rev in mine:
-            below.update(r.revision for r in script.iterate_revisions(rev, "base") if r.revision != rev)
-        keep = tuple(r for r in mine if r not in below)
-        returned = [r for r in aside if r in mine]
+        keep, foreign, applied, returned = plan
         if set(keep) == set(current) and not returned:
             return keep
         _logger.info("Alembic version rows settled: %s kept, %s set aside, %s already applied",
-                     ", ".join(keep) or "none", ", ".join(foreign) or "none", ", ".join(sorted(below & set(rows))) or "none")
-        with conn:
-            conn.execute("DELETE FROM alembic_version")
-            conn.executemany("INSERT INTO alembic_version (version_num) VALUES (?)", [(r,) for r in keep])
-            if foreign:
-                conn.execute(f"CREATE TABLE IF NOT EXISTS {_SET_ASIDE} (version_num VARCHAR(32) PRIMARY KEY)")
-                conn.executemany(f"INSERT OR IGNORE INTO {_SET_ASIDE} (version_num) VALUES (?)", [(r,) for r in foreign])
-            if returned:
-                conn.executemany(f"DELETE FROM {_SET_ASIDE} WHERE version_num = ?", [(r,) for r in returned])
+                     ", ".join(keep) or "none", ", ".join(foreign) or "none", ", ".join(applied) or "none")
+        _write_version_rows(conn, keep, foreign, returned)
         return keep
     finally:
         conn.close()

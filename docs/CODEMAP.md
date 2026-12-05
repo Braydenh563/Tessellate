@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9290, frontend ids 2884, CSS sections 549, backend routes 743, backend modules 11786, test files 3346, tests 25099, plan headings 699, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9290, frontend ids 2884, CSS sections 549, backend routes 743, backend modules 11790, test files 3346, tests 25099, plan headings 699, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9290)
 
@@ -15644,7 +15644,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (11786)
+## Backend modules (11790)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26841,15 +26841,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `IndexesMixin` | src/tessellate/core/database_indexes.py:15 |
 
-### src/tessellate/core/database_manager.py (5)
+### src/tessellate/core/database_manager.py (9)
 
 | Name | File:line |
 |---|---|
-| `DatabaseManager` | src/tessellate/core/database_manager.py:230 |
-| `_ensure_alembic_baseline` | src/tessellate/core/database_manager.py:119 |
-| `_migrations_root` | src/tessellate/core/database_manager.py:26 |
-| `_safety_copy_before_migrating` | src/tessellate/core/database_manager.py:99 |
-| `_settle_version_rows` | src/tessellate/core/database_manager.py:45 |
+| `DatabaseManager` | src/tessellate/core/database_manager.py:254 |
+| `_ancestors_of` | src/tessellate/core/database_manager.py:54 |
+| `_ensure_alembic_baseline` | src/tessellate/core/database_manager.py:143 |
+| `_migrations_root` | src/tessellate/core/database_manager.py:27 |
+| `_revision_known` | src/tessellate/core/database_manager.py:46 |
+| `_safety_copy_before_migrating` | src/tessellate/core/database_manager.py:123 |
+| `_settle_version_rows` | src/tessellate/core/database_manager.py:89 |
+| `_version_plan` | src/tessellate/core/database_manager.py:74 |
+| `_write_version_rows` | src/tessellate/core/database_manager.py:62 |
 
 ### src/tessellate/core/deadline.py (4)
 
