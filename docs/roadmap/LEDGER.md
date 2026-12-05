@@ -10,20 +10,22 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 0 | 1 | 0 | 0 | 1 |
-| whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
+| whiteboard | 0 | 2 | 0 | 0 | 0 | 2 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 12 | 2 | 2 | 3 | 14 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 2 | 1 | 0 | 0 | 3 |
 | general | 0 | 3 | 1 | 0 | 4 | 4 |
-| all | 0 | 17 | 5 | 2 | 7 | 22 |
+| all | 0 | 19 | 5 | 2 | 7 | 24 |
 
 ## graph
 
 ## chat
 
 ## whiteboard
+- [ ] **L-whiteboard-81** `whiteboard` open, S: Map branch pickup test harness: load the files the L624 map drag split now needs. From wc-lane-s3 (L624 leftover from S1). Evidence: tests/test_lag_map_branch_pickup.py: harness needs whiteboard-map-link.js, then wbMapCache (whiteboard-map-drag.js:260); also red on base
+- [ ] **L-whiteboard-82** `whiteboard` open, S: Lazy order 1530: whiteboard.js reads wbGroupSelection before its bundle loads. From wc-lane-s3 (L624 leftover from S1). Evidence: tests/test_lazy_order_1530.py: whiteboard.js reads wbGroupSelection (whiteboard-groups.js) in a soon callback without ensureModule("boards"); also red on base
 
 ## documents
 
