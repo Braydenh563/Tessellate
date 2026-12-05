@@ -49,7 +49,10 @@ def test_the_flag_mark_is_added_once_per_row_and_follows_every_redraw():
 
 
 def test_the_copy_is_house_style():
-    block = CONTROLS[CONTROLS.index("// ---- Check what it learned") :]
+    """Reads the section's script because copy lives in string literals (no em-dashes, no exclamation marks), which only the source shows."""
+    # The section's own file: the joined pieces carry the next file (About's facts) after it.
+    learned = (ROOT / "frontend" / "js" / "settings-controls-learned.js").read_text(encoding="utf-8")
+    block = learned[learned.index("// ---- Check what it learned") :]
     strings = re.findall(r'`([^`]*)`|"([^"\n]{12,})"', block)
     for first, second in strings:
         text = first or second
