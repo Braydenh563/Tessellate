@@ -871,7 +871,9 @@ header#top-bar select,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  /* The note line's gaps (08-consistency.css, `.entry-meta.note-meta`): 16px
+     between facts, a quiet row gap (L456). */
+  gap: var(--space-1) var(--space-6);
   margin-top: var(--space-2);
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;

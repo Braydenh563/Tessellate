@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 31 | 2 | 1 | 17 | 129 |
+| ui-modernisation | 96 | 30 | 2 | 1 | 17 | 128 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 35 | 5 | 1 | 25 | 136 |
+| all | 96 | 34 | 5 | 1 | 25 | 135 |
 
 ## graph
 
@@ -108,7 +108,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-28** `ui-modernisation` open, S: Notes: the panel tops break alignment because #notes-subtabs sits above #browse only. From wc-lane-d-2026-12-05. Evidence: ux-auditor 2026-12-05: #browse top 97.6 vs #sidebar/#notes-rail 52 at 1440 (109.6 vs 64 at 1024); #notes-subtabs (52 to 88) sits above #browse only. Pre-existing.
 - [ ] **L-ui-modernisation-29** `ui-modernisation` open, S: Dashboard .digest-day-open buttons are 18px tall. From wc-lane-d-2026-12-05. Evidence: ux-auditor 2026-12-05: three buttons 168x18, 113x18, 101x18 at 1440, under the 24px WCAG 2.2 target minimum.
 - [ ] **L451** `ui-modernisation` open, M: Reduce the first-run queue (welcome, recovery key, updates) from 3 acts before dashboard. From OPEN.md:1805; OPEN.md:2600. Evidence: No change found to the first-run queue; row stands Stays (lane A, 2026-12-05): recommendation: fold welcome and recovery key into one first-run card, updates deferred to the dashboard; not started. Measured 2026-12-05 on a fresh data dir at 1440 (scratch sweep): after the password, welcome overlay at 7.0s, then on Skip the recovery-key dialog at once, then nothing: 2 acts, not 3 (the update question already waits out a fresh run, update-dialogs.js `firstRun.fresh`). Remaining work: fold the recovery offer into the welcome card; not started.
-- [ ] **L456** `ui-modernisation` open, M: Density decision 7: chat bubble metadata and library cards. From OPEN.md:3805. Evidence: Only note cards changed Stays (lane A, 2026-12-05): recommendation: chat bubble metadata and library cards take the note-card density; not started.
 - [ ] **L459** `ui-modernisation` open, M: Move 381 Library-only CSS rules out of the base bundle. From OPEN.md:675. Evidence: Optional follow-up not done; tie on specificity noted Stays (lane A, 2026-12-05): optional: moving 381 Library-only rules needs a specificity audit first; not started.
 - [ ] **L461** `ui-modernisation` open, M: Draw the Atlas feminine right arm in front of the hair. From agent-remaining/libtl-0926.md. Evidence: Atlas: the feminine right arm (held out, sowing seeds) sits behind the Stays (lane A, 2026-12-05): art change in the Atlas avatar (arm layer order); needs a pixel check; not started. Measured 2026-12-05: hair layer is under the body layer in the DOM (atlas.js:608) so the arm is already in front; overlap seen is likely skin translucency; pixel diff inconclusive while animating.
 - [ ] **L462** `ui-modernisation` open, L: Fade rows added or removed after first render (needs keyed rendering). From OPEN.md:1941; OPEN.md:3467. Evidence: Needs keyed rendering first; lists redraw whole Stays (lane A, 2026-12-05): needs keyed rendering first (L size); not started.

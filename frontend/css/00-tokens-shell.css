@@ -2276,7 +2276,8 @@ button.scroll-row-arrow[hidden] {
 .library-card-meta {
   display: flex;
   justify-content: space-between;
-  gap: var(--space-3);
+  /* The note line's gaps (L456). */
+  gap: var(--space-1) var(--space-6);
   /* Pinned to the bottom of the card, so the metadata line agrees across a row
      whose previews are different lengths. */
   margin-top: auto;

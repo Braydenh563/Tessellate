@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Chat bubble metadata and Library card metadata take the note line gaps (4px row, 16px column; L456).
 - Doc AI panel measured at 320 to 1440, light and dark (L455): no control off the edge, no horizontal overflow.
 - Density decision 1 re-measured (L450): Notes dock stays one row at 1440 (46px, light and dark); panel padding 12.8px and gutter 8px hold.
 - Help audit closed (68 popovers, 0 dead). Settings, Extras help ring no longer clipped at the top of the modal (4px room). The ring sweep now ignores a clipper edge that is the window edge, and the chat input ring (held on its wrapper) and the 390 end-of-scroll findings are closed as sweep readings, not defects.
