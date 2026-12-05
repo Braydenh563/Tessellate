@@ -1319,6 +1319,9 @@ async function loadConversationList() {
   if (!loaded) return list.replaceChildren();
   if (view && !$("chat-sidebar-view").firstChild) ChatOrder.mount();
   const conversations = view ? ChatOrder.rows(loaded, view, ChatOrder.limit(term)) : loaded.slice(0, RECENT_CHATS_SHOWN);
+  //: Rows keyed by id (L462): an unchanged chat is the node already drawn; one that arrives or goes after the first paint fades.
+  list.dataset.group = "chats";
+  convRows.begin(term, list);
   list.replaceChildren();
   const empty = $("conv-empty");
   empty.classList.toggle("hidden", conversations.length > 0);
@@ -1340,78 +1343,87 @@ async function loadConversationList() {
     }
     if (!conversation.pinned) sawUnpinned = true;
 
-    const li = document.createElement("li");
-    if (conversation.id === chatConv.id) li.classList.add("active-conv");
-    if (conversation.pinned) li.classList.add("pinned-conv");
-    Object.assign(li.dataset, { at: conversation.last_at, turns: conversation.turns });
-
-    //: **The whole row opens the chat, not just the words in it.** Reported:
-    //: "I clicked on other chat conversations in the chat sidebar but the
-    //: conversations didnt visibly select in the sidebar." Measured: the
-    //: `<li>` is 268x48 and `.conv-title`, which carried the only click
-    //: handler: is 211x35. The 6.4px/9.6px padding ring and the gutter kept
-    //: clear for the ⋯ are dead: `elementFromPoint` returns the `<li>` at the
-    //: row's top edge, bottom edge, left edge and right-hand side alike. So
-    //: roughly a third of every row did nothing when clicked, which reads
-    //: exactly like a selection that failed rather than a click that missed.
-    //:
-    //: On the `<li>`, with the actions cluster excluded: a click on the ⋯ (or
-    //: on anything inside the menu it opens) is not a request to switch
-    //: conversations. `aria-current` says which row is the open one to a
-    //: screen reader, which the accent fill says to everyone else.
-    li.addEventListener("click", (event) => {
-      if (event.target instanceof Element && event.target.closest(".entry-actions")) return;
-      openConversation(conversation.id);
-    });
-    li.setAttribute("aria-current", conversation.id === chatConv.id ? "true" : "false");
-
-    const title = document.createElement("span");
-    title.className = "conv-title";
-    title.title = "Open this chat";
-    //: The row opened on a click only (audit 1028 E36): the title is the
-    //: keyboard's way in, Enter or Space, beside the row's own ⋯ button.
-    title.tabIndex = 0;
-    title.setAttribute("role", "button");
-    title.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      openConversation(conversation.id);
-    });
-
-    const name = document.createElement("span");
-    name.className = "conv-name";
-    setLabel(name, `${conversation.pinned ? "ph:push-pin " : ""}${conversation.title}`);
-    const meta = document.createElement("span");
-    meta.className = "conv-meta muted";
-    const bits = [relativeTime(conversation.last_at)];
-    if (conversation.turns) {
-      bits.push(`${conversation.turns} ${conversation.turns === 1 ? "turn" : "turns"}`);
-    }
-    // "tok" rather than "tokens": the row is one line by design, and the
-    // number is the useful part, spelling out the unit is what pushed it
-    // into an ellipsis at the default sidebar width.
-    if (conversation.tokens) bits.push(`${formatTokens(conversation.tokens)} tok`);
-    meta.textContent = bits.join(" · ");
-    //: The hover holds the exact time (OPEN #593); the row reads relative.
-    meta.title = [parseServerTime(conversation.last_at)?.toLocaleString(undefined, { dateStyle: "full", timeStyle: "short", ...clockOptions() }), ...bits.slice(1)].filter(Boolean).join(" · ");
-    title.append(name, meta);
-    // The title often isn't the subject: show what was actually asked.
-    if (conversation.preview && conversation.preview !== conversation.title) {
-      title.title = conversation.preview;
-    }
-    // One ⋯ instead of three buttons. In a sidebar this narrow they were
-    // taking most of the row, leaving a few characters of the chat's name.
-    const actions = document.createElement("span");
-    actions.className = "entry-actions";
-    const items = conversationMenuItems(conversation);
-    //: Six rows is past the ceiling (DESIGN.md): what you do to it, its address, and the two that put it away.
-    const group = (item) => (/Copy app link/.test(item.label) ? "copy" : /Archive|Delete/.test(item.label) ? "end" : "act");
-    actions.appendChild(kebabMenu(items.map((item) => ({ ...item, group: group(item) })), `Actions for ${conversation.title}`, { vertical: true }));
-    li.append(title, actions);
-    list.appendChild(li);
+    const sig = `${conversation.id === chatConv.id}|${relativeTime(conversation.last_at)}|${JSON.stringify(conversation)}`;
+    list.appendChild(convRows.row(conversation.id, sig, () => conversationRow(conversation)));
   }
+  convRows.end(list);
   //: The Group by control and the section headings (lazy, chat-groups.js).
   lazyScript("/js/chat-groups.js").then((ok) => ok && chatGroups(list));
+}
+
+const convRows = windowRows.keyed();
+
+//: One saved chat's row (`loadConversationList`).
+function conversationRow(conversation) {
+  const li = document.createElement("li");
+  if (conversation.id === chatConv.id) li.classList.add("active-conv");
+  if (conversation.pinned) li.classList.add("pinned-conv");
+  Object.assign(li.dataset, { at: conversation.last_at, turns: conversation.turns });
+
+  //: **The whole row opens the chat, not just the words in it.** Reported:
+  //: "I clicked on other chat conversations in the chat sidebar but the
+  //: conversations didnt visibly select in the sidebar." Measured: the
+  //: `<li>` is 268x48 and `.conv-title`, which carried the only click
+  //: handler: is 211x35. The 6.4px/9.6px padding ring and the gutter kept
+  //: clear for the ⋯ are dead: `elementFromPoint` returns the `<li>` at the
+  //: row's top edge, bottom edge, left edge and right-hand side alike. So
+  //: roughly a third of every row did nothing when clicked, which reads
+  //: exactly like a selection that failed rather than a click that missed.
+  //:
+  //: On the `<li>`, with the actions cluster excluded: a click on the ⋯ (or
+  //: on anything inside the menu it opens) is not a request to switch
+  //: conversations. `aria-current` says which row is the open one to a
+  //: screen reader, which the accent fill says to everyone else.
+  li.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest(".entry-actions")) return;
+    openConversation(conversation.id);
+  });
+  li.setAttribute("aria-current", conversation.id === chatConv.id ? "true" : "false");
+
+  const title = document.createElement("span");
+  title.className = "conv-title";
+  title.title = "Open this chat";
+  //: The row opened on a click only (audit 1028 E36): the title is the
+  //: keyboard's way in, Enter or Space, beside the row's own ⋯ button.
+  title.tabIndex = 0;
+  title.setAttribute("role", "button");
+  title.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    openConversation(conversation.id);
+  });
+
+  const name = document.createElement("span");
+  name.className = "conv-name";
+  setLabel(name, `${conversation.pinned ? "ph:push-pin " : ""}${conversation.title}`);
+  const meta = document.createElement("span");
+  meta.className = "conv-meta muted";
+  const bits = [relativeTime(conversation.last_at)];
+  if (conversation.turns) {
+    bits.push(`${conversation.turns} ${conversation.turns === 1 ? "turn" : "turns"}`);
+  }
+  // "tok" rather than "tokens": the row is one line by design, and the
+  // number is the useful part, spelling out the unit is what pushed it
+  // into an ellipsis at the default sidebar width.
+  if (conversation.tokens) bits.push(`${formatTokens(conversation.tokens)} tok`);
+  meta.textContent = bits.join(" · ");
+  //: The hover holds the exact time (OPEN #593); the row reads relative.
+  meta.title = [parseServerTime(conversation.last_at)?.toLocaleString(undefined, { dateStyle: "full", timeStyle: "short", ...clockOptions() }), ...bits.slice(1)].filter(Boolean).join(" · ");
+  title.append(name, meta);
+  // The title often isn't the subject: show what was actually asked.
+  if (conversation.preview && conversation.preview !== conversation.title) {
+    title.title = conversation.preview;
+  }
+  // One ⋯ instead of three buttons. In a sidebar this narrow they were
+  // taking most of the row, leaving a few characters of the chat's name.
+  const actions = document.createElement("span");
+  actions.className = "entry-actions";
+  const items = conversationMenuItems(conversation);
+  //: Six rows is past the ceiling (DESIGN.md): what you do to it, its address, and the two that put it away.
+  const group = (item) => (/Copy app link/.test(item.label) ? "copy" : /Archive|Delete/.test(item.label) ? "end" : "act");
+  actions.appendChild(kebabMenu(items.map((item) => ({ ...item, group: group(item) })), `Actions for ${conversation.title}`, { vertical: true }));
+  li.append(title, actions);
+  return li;
 }
 
 // An edited answer is labelled, always. A transcript that silently presents

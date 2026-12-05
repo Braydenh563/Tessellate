@@ -2,9 +2,9 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9363, frontend ids 2900, CSS sections 532, backend routes 786, backend modules 12724, test files 3479, tests 26023, plan headings 697, app scripts 41, boot scripts 57, script files 590.
+Counts: frontend functions 9364, frontend ids 2900, CSS sections 532, backend routes 786, backend modules 12724, test files 3479, tests 26023, plan headings 697, app scripts 41, boot scripts 57, script files 590.
 
-## Frontend functions (9363)
+## Frontend functions (9364)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -608,44 +608,45 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `webPanelMaxWidth` | frontend/js/sidebar-resize.js:522 |
 | `wireInPlaceSheetDismissal` | frontend/js/sidebar-resize.js:264 |
 
-### frontend/js/sheets-selects.js (35)
+### frontend/js/sheets-selects.js (36)
 
 | Name | File:line |
 |---|---|
-| `aiNameNow` | frontend/js/sheets-selects.js:1722 |
+| `aiNameNow` | frontend/js/sheets-selects.js:1734 |
 | `annotateSliders` | frontend/js/sheets-selects.js:464 |
-| `builtinPersonas` | frontend/js/sheets-selects.js:1821 |
-| `builtinThinkingWords` | frontend/js/sheets-selects.js:1771 |
+| `builtinPersonas` | frontend/js/sheets-selects.js:1833 |
+| `builtinThinkingWords` | frontend/js/sheets-selects.js:1783 |
 | `chatListEmptyState` | frontend/js/sheets-selects.js:1202 |
 | `clampToolbarMenu` | frontend/js/sheets-selects.js:922 |
 | `conversationMenuItems` | frontend/js/sheets-selects.js:1224 |
+| `conversationRow` | frontend/js/sheets-selects.js:1357 |
 | `dateFieldFace` | frontend/js/sheets-selects.js:494 |
-| `editedMarker` | frontend/js/sheets-selects.js:1419 |
+| `editedMarker` | frontend/js/sheets-selects.js:1431 |
 | `enhanceAllSelects` | frontend/js/sheets-selects.js:475 |
 | `enhanceDateField` | frontend/js/sheets-selects.js:504 |
 | `enhanceSelect` | frontend/js/sheets-selects.js:126 |
-| `focusBackTo` | frontend/js/sheets-selects.js:1847 |
+| `focusBackTo` | frontend/js/sheets-selects.js:1859 |
 | `focusSelect` | frontend/js/sheets-selects.js:567 |
 | `formatTokens` | frontend/js/sheets-selects.js:1150 |
 | `kebabMenu` | frontend/js/sheets-selects.js:826 |
 | `labelledMenu` | frontend/js/sheets-selects.js:31 |
 | `lightboxReadingsFor` | frontend/js/sheets-selects.js:1121 |
 | `listFilter` | frontend/js/sheets-selects.js:664 |
-| `loadChatSuggestions` | frontend/js/sheets-selects.js:1649 |
+| `loadChatSuggestions` | frontend/js/sheets-selects.js:1661 |
 | `loadConversationList` | frontend/js/sheets-selects.js:1303 |
 | `makeMenuItem` | frontend/js/sheets-selects.js:11 |
 | `menuRowFits` | frontend/js/sheets-selects.js:731 |
-| `openConversation` | frontend/js/sheets-selects.js:1550 |
+| `openConversation` | frontend/js/sheets-selects.js:1562 |
 | `parseServerTime` | frontend/js/sheets-selects.js:1159 |
-| `personaDisplayName` | frontend/js/sheets-selects.js:1728 |
+| `personaDisplayName` | frontend/js/sheets-selects.js:1740 |
 | `relativeTime` | frontend/js/sheets-selects.js:1169 |
 | `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:1030 |
-| `replaySavedAssistantMessage` | frontend/js/sheets-selects.js:1428 |
+| `replaySavedAssistantMessage` | frontend/js/sheets-selects.js:1440 |
 | `rowActions` | frontend/js/sheets-selects.js:639 |
 | `selectFaceText` | frontend/js/sheets-selects.js:115 |
 | `shortModelName` | frontend/js/sheets-selects.js:1076 |
-| `thinkingWordsFor` | frontend/js/sheets-selects.js:1787 |
-| `wantsThinkingWords` | frontend/js/sheets-selects.js:1808 |
+| `thinkingWordsFor` | frontend/js/sheets-selects.js:1799 |
+| `wantsThinkingWords` | frontend/js/sheets-selects.js:1820 |
 | `watchForSelects` | frontend/js/sheets-selects.js:579 |
 
 ### frontend/js/skills.js (49)

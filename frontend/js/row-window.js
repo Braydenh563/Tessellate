@@ -410,7 +410,7 @@
         for (const [id, e] of [...seen]) {
           if (used.has(id)) continue;
           seen.delete(id);
-          const ul = live && e.at && box.querySelector(`ul[data-group="${e.at.group}"]`);
+          const ul = live && e.at && (box.dataset.group === e.at.group ? box : box.querySelector(`ul[data-group="${e.at.group}"]`));
           if (!ul) continue;
           e.node.classList.remove("row-enter");
           e.node.classList.add("row-leave");
