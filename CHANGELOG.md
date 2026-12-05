@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Quiz sources (L-chat-284): a Chat quiz draws from a topic, a note, a category ("quiz me on my Uni notes"), a tag ("#exam") or several notes named together, keeps its place across turns, and the bare ask offers a chip per kind of source.
 - Quiz in Chat (L-chat-283): "quiz", "quiz me", "test me", "quiz me on X" and "make flashcards" start the quiz flow with a model or none (a model once answered "Counted your notes"); with no topic Chat asks which topic, category, tag or note, and the Ask box points a quiz to Chat with a button that sends it there.
 - Chat answers "what goals do I have" and "what's left on <goal>" from the Goals tab, with a model or without; the Dashboard has an opt-in Goals widget.
 - A Timeline feed row that arrives after the first paint fades in (L462, `windowRows.keyed(true)`): 0 of 61 rows fade on first paint, an unchanged refresh, a scale flip or a next page; 1 when a note is added.
