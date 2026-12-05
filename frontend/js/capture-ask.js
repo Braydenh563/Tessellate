@@ -855,6 +855,9 @@ const SEARCH_MODE_LABELS = {
   //: The question named a category ("notes in Health"): its notes, newest
   //: first (search_manager._named_category).
   category: "that category",
+  //: The notes written in the asked time ("what did I write this week"): it
+  //: rendered raw, "Sources: 6 notes · window" (L-chat-299).
+  window: "written then",
 };
 
 // Say something to a screen reader without putting anything on screen. Used

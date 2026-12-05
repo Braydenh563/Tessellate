@@ -95,12 +95,71 @@ def _category_named(notes: list[dict], filed: str) -> str:
     return next((str(n["category"]) for n in notes if str(n.get("category") or "").lower() == filed.lower()), filed)
 
 
+def _written_rows(notes: list[dict]) -> str:
+    """Rows that end with the day each note was written ("· written 3 October")."""
+    return "\n".join(_note_row(n, f" · written {n['written']}" if n.get("written") else "") for n in notes)
+
+
+def _span_lead(count: int, shown: int, what: str, tagged: str, span: str) -> str:
+    """ "You wrote two notes this week, newest first." or, with none, "You have
+    written no notes this week."."""
+    if not count:
+        return f"You have written no {what}s{tagged} {span}."
+    lead = f"You wrote {count_noun(count, what)}{tagged} {span}" + (", newest first." if count > 1 else ".")
+    if count > shown:
+        lead += f" Here are the newest {count_noun(shown, 'note').split(' ', 1)[0]}."
+    return lead
+
+
+def _span_parts(span: str, written: list[dict], earlier: list[dict], newest: list[dict]) -> list[str]:
+    """The sections under the lead: the notes written, the ones only edited,
+    and, when neither, the most recent with the day each was written."""
+    parts = [_written_rows(written)] if written else []
+    if earlier:
+        parts.append(f"Written earlier and edited {span}:\n{_written_rows(earlier)}")
+    if newest:
+        parts.append(("Your most recent notes:" if len(newest) > 1 else "Your most recent note:") + "\n" + _written_rows(newest))
+    return parts
+
+
+def _span_split(notes: list[dict]) -> tuple[list[dict], list[dict]]:
+    """The notes written in the window, and those written before it and edited in it."""
+    written = [n for n in notes if not n.get("written_earlier")][:8]
+    return written, [n for n in notes if n.get("written_earlier")][:8]
+
+
+def _span_chips(shown: list[dict]) -> str:
+    """Open the first note listed, then the notes page."""
+    first = (shown or [{}])[0]
+    chips = [("Open the first one", note_at(first["id"]))] if first.get("id") else []
+    return _chips(*chips, ("Open your notes", NOTES))
+
+
+def _span_list(result: dict, notes: list[dict], filed: str, tag: str) -> Said:
+    """A listing over a window (L-chat-299): what was written in it, said as
+    that; a note only edited in it is listed apart with the day it was
+    written; none written is said plainly, with the newest notes and their
+    real dates. "Your seven this week notes" was the span read as a category."""
+    span = str(result["span"])
+    what = f"{filed} note" if filed else "note"
+    written, earlier = _span_split(notes)
+    count = int(result.get("written_matching") or len(written))
+    lead = _span_lead(count, len(written), what, f" tagged #{tag}" if tag else "", span)
+    newest = [] if count or earlier else [n for n in result.get("newest_before") or [] if isinstance(n, dict)]
+    parts = _span_parts(span, written if count else [], earlier, newest)
+    return lead, "\n\n".join(parts), _span_chips(written or earlier or newest)
+
+
 def _list_notes(result: dict, args: dict) -> Said:
     notes = [n for n in result.get("notes") or [] if isinstance(n, dict)]
     total = int(result.get("total_matching") or result.get("total") or len(notes))
     shown = count_noun(min(len(notes), 8), "note").split(" ", 1)[0]
-    filed = _category_named(notes, str(args.get("category") or result.get("category") or "").strip())
+    #: The tool's own `category` when it says one: a span the model put there ("this week") is not one.
+    asked = result["category"] if "category" in result else args.get("category")
+    filed = _category_named(notes, str(asked or "").strip())
     tag = str(args.get("tag") or "").strip().lstrip("#")
+    if result.get("span"):
+        return _span_list(result, notes, filed, tag)
     if filed or tag:
         lead = _filed_lead(notes, shown, filed, tag)
     else:
