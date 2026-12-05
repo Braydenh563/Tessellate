@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Docs: removed 11 empty "Odysseus, fourth read" bullets from the UI plan and BACKLOG (L-ui-modernisation-9).
 - A new Library no longer shows an Activity count beside "Everything 0": the chip's count is hidden while nothing has been made (Activity 3 before, none after; it returns once a note exists) (L-ui-modernisation-6).
 - Closed as already met (L-ui-modernisation-5): the welcome footer is one row at 390 on all three slides (button tops equal). It still wraps at 360 and 320 on the last slide, now its own row (L-ui-modernisation-33).
 - Lock screen setup: the note under the password field is 25 words (was 54), 54px tall at 1440 and 390 (was 90 and 108), and the button reads "Set password" (was "Set password & start") (L-ui-modernisation-4).
