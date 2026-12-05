@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Notifications: the three channels of decision 21 written down and pinned: a plain toast lives six seconds from one constant (was 5.5, measured 6,153 ms to removal with its leave), the undo bar acts, the bell's panel keeps the history; the server-down banner is a kept toast (L-ui-modernisation-300, `tests/test_notification_channels.py`).
 - Chat: the empty chat's one muted line names the mode in use (Ask, Agent, Agent with app tools only) and changes with the segment; the bubble keeps its one facts line (L-ui-modernisation-299, `tests/test_chat_mode_line.py`).
 - Design: the six reference reads of decision 23 (a notes app, a task app, a browser, a code editor, a whiteboard, HIG and Material 3) in DESIGN.md, each with the numbers it sets; every 13.2 row of UI_MODERNISATION cites one (L-ui-modernisation-302, `tests/test_design_references.py`).
 - Fixed: three scripts read a name at load that a later script declares, so Atlas sweeps threw `NMB_COVERS_MAX_MS is not defined` and the graph threw `GRAPH_MINIMAP_FOLD_KEY is not defined` on every open; each name is now declared where it is first read, and two tests pin the order (`tests/test_avatar_free_names.py`).
