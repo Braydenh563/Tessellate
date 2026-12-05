@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import cards, context, fence, librarian, memory, tools
+from tessellate.ai import context, fence, librarian, memory, tools
 from tessellate.ai.agent_policy import (
     SETTLE_NUDGE,
     TURN_ROW_WRAP_UP,
@@ -33,14 +33,11 @@ from tessellate.ai.agent_policy import (
     claims_a_write,
     _bare_host,
     _page_key,
-    _result_summary,
-    _seen_ids,
-    _tool_sources,
-    _touched_items,
     size_tier,
     unsupported_claims,
     tools_guide,
 )
+from tessellate.ai.agent_events import _tool_event, _tool_events  # noqa: F401  # re-exported: agent.py and skill_scan import them from here
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError, ToolsUnsupportedError
 
@@ -1045,96 +1042,6 @@ def _round_stream(ollama, model, messages, offered, mode, required):
         except TypeError:
             pass  # a fake or provider without tool_choice: the plain call below
     return ollama.chat_tools_stream(model, messages, offered, mode=mode)
-
-
-def _tool_event(name: str, arguments: dict, result: dict) -> dict:
-    """The `tool` event for one finished call: what the chat's chip, the
-    Sources panel, the live action line and `skill_runner` read. Lifted
-    from `_run_and_record` (ARCH-22)."""
-    return {
-        "type": "tool",
-        #: **The tool's own name.** The front end has always tried
-        #: to read it (`SOURCE_TOOLS[event.tool || event.name]`,
-        #: app.js) and it was never sent, so every web page and
-        #: every file this app read was silently missing from the
-        #: answer's Sources panel: a feature that could not have
-        #: worked once.
-        "tool": name,
-        "label": result.get("label") or name,
-        "ok": "error" not in result,
-        #: A write that went through: the chat asks before Regenerate or
-        #: Edit re-runs a turn that made a change (INBOX audit E2).
-        "wrote": name in _WRITE_TOOLS and "error" not in result,
-        "error": result.get("error"),
-        #: Why it failed, when a front end acts on the cause (`searxng_down`).
-        **({"reason": result["reason"]} if result.get("reason") else {}),
-        #: The page a browser tool put in front of the model: the chat opens it in the web panel.
-        **({"panel_url": result["panel_url"]} if name.startswith("browser_") and result.get("panel_url") else {}),
-        "arguments": arguments,
-        #: Titles, addresses and one line each of what was read,
-        #: see `_tool_sources`. This is what the Sources panel
-        #: draws its cards, previews and links from.
-        "sources": _tool_sources(name, result),
-        # UI display only: the version fed back to the model as
-        # conversation context is `payload` below, with its own
-        # separate, real token budget (`result_cap`). This is just
-        # what the chat transcript's tool-call disclosure shows,
-        # and that box already scrolls (.tool-chip-result, 12rem
-        # max-height): 300 chars cut it down to a couple of
-        # lines for no reason tied to cost. Reported live: "make
-        # the tool call output view a scrollable text box rather
-        # than it being truncated", the box already was one;
-        # this is what was starving it. 4000 is generous enough
-        # that raw JSON from a typical note/search/fetch result
-        # reads in full, while still bounding a pathological
-        # single result (a huge page fetch) from bloating the
-        # SSE event.
-        "result_summary": _result_summary(result),
-        # What this call actually touched, for the chat's live
-        # action line: see `_touched_items`.
-        "touched": _touched_items(result),
-        #: **The ids this read returned, and whether there are
-        #: more pages of them** (Brief 13; CHAT_PLAN decision 10).
-        #: A paging read already tells the *model* there is more
-        #: (`note_to_model`, `next_offset`); nothing told the
-        #: *app*, so `skill_runner` could only see that a tool had
-        #: been called once and ticked the step off with four
-        #: fifths of the notebook unread. Read off the result here
-        #: rather than parsed back out of `result_summary` in the
-        #: runner: the shape is this module's to know, and a
-        #: regex over a truncated JSON blob is the version of this
-        #: that breaks silently.
-        "seen": _seen_ids(result),
-        "more": bool(result.get("has_more")),
-        "next_offset": result.get("next_offset"),
-        #: **The same call, as things with actions** (PLAN.md §4
-        #: A1). `touched` is notes and documents; this is all five
-        #: kinds: a file, a board and a reminder are equally
-        #: openable and had no representation at all. Kept beside
-        #: `touched` rather than replacing it because a saved
-        #: transcript from before this existed has only `touched`,
-        #: and `skill_runner._absorb` reads it to carry ids across
-        #: a run's steps.
-        "cards": cards.result_cards(name, result),
-    }
-
-
-def _tool_events(event: dict, result: dict) -> Iterator[dict]:
-    """The tool's chip, then the card it asks the chat to draw beside it."""
-    if result.get("proposal"):
-        # `save_user_preference` no longer saves anything: it asks.
-        # The row exists but is inactive and flagged `proposed`, and
-        # it stays out of every system prompt until somebody says
-        # yes. Carrying the id and the text on the event is what
-        # lets the chat draw the accept/decline card next to the
-        # tool chip, so the answer is given where the suggestion was
-        # made rather than three clicks away in Settings.
-        event["proposal"] = result["proposal"]
-    yield event
-    if result.get("act_card"):
-        #: A model's act (`propose_act`, decision 53): the registry's own card,
-        #: drawn as a typed act's is, waiting for Confirm; nothing ran.
-        yield result["act_card"]
 
 
 def from_outside(notes: list[dict]) -> bool:
