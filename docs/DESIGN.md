@@ -146,7 +146,7 @@ and keyboard focus, light and dark, 1440 and 390).
 ### The page shell: `--page-gutter`, `--page-top`, `--page-bottom`
 
 ```
---page-gutter: clamp(var(--space-3), 1.2vw, var(--space-6))   /* 16px at 1440 */
+--page-gutter: var(--space-3)   /* 8px at every desktop width (Phase 12 decision 1); 12.8 on a phone */
 --page-top:    var(--page-gutter)
 --page-bottom: var(--page-gutter)
 ```

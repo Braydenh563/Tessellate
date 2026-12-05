@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Density: panels pad 12px instead of 16 by 20, and the gutter around the floating sidebar and between panels is 8px instead of 16 at desktop widths (Phase 12 decision 1, the VS Code reference).
 - Spaces: New space and Edit space choose the icon from the one icon picker (all 1,530 Phosphor glyphs, searchable) instead of an 18-icon grid (VC9).
 - Faster: the first board after an update opens in about 0.5 s instead of 1.4 s here; the server strips and compresses every script and stylesheet at start, behind the lock screen, instead of on the first fetch of each of the board code's 186 files (PR 333).
 - Internal: settings-wiring.js drops from 2,302 to 1,989 lines, the last script over 2,000; what a shortcut does (`runShortcut`, Reset, the status line) moved to the lazy shortcut-run.js and the composer's file drop, paste and upload code to the lazy capture-upload.js, both with stand-ins so a first chord, drop or Save loads them. Boot gzip total 248,668 bytes; globals unchanged at 5,834.

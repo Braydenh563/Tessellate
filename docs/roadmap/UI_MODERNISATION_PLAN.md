@@ -771,9 +771,7 @@ and some are rounded squares."
 6. Metadata rows (7); the editor's active line (8).
 7. DESIGN.md, help, CHANGELOG; the Built block to HISTORY.
 
-Steps 1 to 4 and 6, and step 5's pickers, built 2026-10-10 (Brief 41): moved to HISTORY.md ("Moved from the plans, 2026-10-10 (UI_MODERNISATION Phase 12)"). Open:
-- 5b, the calendar mode (decision 6): TIMELINE_PLAN section 9, Brief 55.
-- 7 on chat bubbles and library cards; 1's panel padding 12 and sidebar gutter 8, not yet measured.
+Steps 1 to 4 and 6, and step 5's pickers, built 2026-10-10 (Brief 41): moved to HISTORY.md ("Moved from the plans, 2026-10-10 (UI_MODERNISATION Phase 12)"). The three left open (5b, 7 on bubbles and cards, 1's padding and gutter) are closed: HISTORY.md, "Moved from the plans, 2026-12-05 (wc-lane-d: UI_MODERNISATION)".
 
 ## Placed from INBOX, built (pointers)
 
