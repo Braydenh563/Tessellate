@@ -1,0 +1,23 @@
+"""The code output panel's grip reaches the touch floor (L430).
+
+Reads source text because the rule is a media-query override of a pseudo-element
+hit area; a unit test cannot compute layout, and the 390 px sweep that measured
+the 24 px hit area is a browser run. The test pins that the coarse/phone band
+sizes the hit area from `--target-min` (44 px there), not a literal 24px.
+"""
+
+import re
+from pathlib import Path
+
+CSS = Path(__file__).resolve().parents[1] / "frontend" / "css" / "library-lazy.css"
+
+
+def test_run_panel_grip_hit_area_steps_up_under_touch():
+    text = CSS.read_text(encoding="utf-8")
+    m = re.search(
+        r"@media \(max-width: 819\.98px\), \(pointer: coarse\) \{\s*"
+        r"\.cm-run-panel > \.doc-run-resize\.sidebar-resize::before \{\s*"
+        r"inset: calc\(\(var\(--space-2\) - var\(--target-min\)\) / 2\) 0;",
+        text,
+    )
+    assert m, "the grip's hit area must use --target-min under touch"
