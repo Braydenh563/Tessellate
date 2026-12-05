@@ -96,6 +96,7 @@
         //: And the palette's learned order, which is the same habit kept per
         //: browser (app-palette.js `palettePick`, Brief 90).
         prefs.remove("palette-picks");
+        prefs.remove("palette-recent");
         toast("Every count is cleared.");
       } catch (error) {
         toast(error.message || voiceLine("failed", "clear the counts"), true);
