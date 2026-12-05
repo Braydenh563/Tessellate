@@ -416,10 +416,9 @@
           e.node.classList.add("row-leave");
           e.node.setAttribute("aria-hidden", "true");
           ul.insertBefore(e.node, ul.children[e.at.index] || null);
-          //: A timer, not `animationend`: under reduced motion the animation is `none` and never ends.
-          const gone = () => e.node.remove();
-          if (getComputedStyle(e.node).animationName === "none") gone();
-          else setTimeout(gone, 200);
+          //: A timer, not `animationend` (under reduced motion the animation is `none` and never ends), and no
+          //: computed-style read here: a read after a class write is a layout per row (test_css_invalidation).
+          setTimeout(() => e.node.remove(), 200);
         }
         painted = true;
       },

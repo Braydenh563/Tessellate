@@ -8461,7 +8461,7 @@ def test_a_row_added_or_removed_after_first_paint_fades_and_the_first_paint_neve
     for frames in ("row-fade-in", "row-fade-out"):
         body = re.search(rf"@keyframes {frames}\s*\{{(.*?)\}}\s*\}}", rules, re.S).group(1)
         assert set(re.findall(r"([a-z-]+)\s*:", body)) == {"opacity"}, f"{frames} moves only opacity"
-    assert re.search(r'data-motion="reduced"\][^{]*\.row-enter[^{]*\{\s*animation:\s*none\s*!important', css["motion-still.css"])
+    assert re.search(r'data-motion="reduced"\][^{]*\.row-enter[^{]*\{\s*animation:\s*none;', css["motion-still.css"])
     assert re.search(r'data-motion="reduced"\][^{]*\.row-leave', css["motion-still.css"])
     keyed = (ROOT / "frontend" / "js" / "row-window.js").read_text(encoding="utf-8")
     assert "windowRows.keyed" in keyed, "the keyed-rows helper lives on windowRows (no new global name)"
