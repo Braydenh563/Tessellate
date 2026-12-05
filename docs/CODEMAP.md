@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9418, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12928, test files 3712, tests 26938, plan headings 700, app scripts 41, boot scripts 57, script files 595.
+Counts: frontend functions 9418, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12928, test files 3713, tests 26941, plan headings 700, app scripts 41, boot scripts 57, script files 596.
 
 ## Frontend functions (9418)
 
@@ -47,18 +47,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearApiCache` | frontend/js/app.js:479 |
 | `confirmDialog` | frontend/js/app.js:1173 |
 | `confirmVerb` | frontend/js/app.js:1161 |
-| `ensureModule` | frontend/js/app.js:1682 |
+| `ensureModule` | frontend/js/app.js:1680 |
 | `enterWithoutPassword` | frontend/js/app.js:558 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:765 |
 | `initAuth` | frontend/js/app.js:778 |
-| `installStandIns` | frontend/js/app.js:1868 |
-| `lazyAssetStamp` | frontend/js/app.js:1639 |
-| `lazyScript` | frontend/js/app.js:1657 |
+| `installStandIns` | frontend/js/app.js:1866 |
+| `lazyAssetStamp` | frontend/js/app.js:1637 |
+| `lazyScript` | frontend/js/app.js:1655 |
 | `lockFieldForPin` | frontend/js/app.js:674 |
 | `lockNow` | frontend/js/app.js:737 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1714 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1712 |
 | `promptDialog` | frontend/js/app.js:1276 |
 | `purgeLockedContent` | frontend/js/app.js:716 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
@@ -77,7 +77,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:827 |
 | `startWithoutPassword` | frontend/js/app.js:543 |
-| `whenScriptsLoaded` | frontend/js/app.js:1620 |
+| `whenScriptsLoaded` | frontend/js/app.js:1618 |
 | `wireBackdropClose` | frontend/js/app.js:1392 |
 
 ### frontend/js/prefs.js (8)
@@ -106,18 +106,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:370 |
-| `charactersLost` | frontend/js/lazy-entries.js:379 |
-| `emblemHead` | frontend/js/lazy-entries.js:387 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:416 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:449 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:410 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:437 |
-| `onDomReady` | frontend/js/lazy-entries.js:460 |
-| `plainHead` | frontend/js/lazy-entries.js:393 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:401 |
-| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:472 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:501 |
+| `afterCharacters` | frontend/js/lazy-entries.js:373 |
+| `charactersLost` | frontend/js/lazy-entries.js:382 |
+| `emblemHead` | frontend/js/lazy-entries.js:390 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:419 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:452 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:413 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:440 |
+| `onDomReady` | frontend/js/lazy-entries.js:463 |
+| `plainHead` | frontend/js/lazy-entries.js:396 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:404 |
+| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:475 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:504 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -2241,7 +2241,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasMicroStart` | frontend/js/atlas-micro.js:323 |
 | `atlasMicroTick` | frontend/js/atlas-micro.js:304 |
 
-### frontend/js/atlas-motion.js (19)
+### frontend/js/atlas-motion.js (14)
 
 | Name | File:line |
 |---|---|
@@ -2253,17 +2253,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasMotionOK` | frontend/js/atlas-motion.js:246 |
 | `atlasProbeWatch` | frontend/js/atlas-motion.js:296 |
 | `atlasRigAttach` | frontend/js/atlas-motion.js:254 |
-| `atlasRigFrame` | frontend/js/atlas-motion.js:709 |
+| `atlasRigFrame` | frontend/js/atlas-motion.js:580 |
 | `atlasRigGesture` | frontend/js/atlas-motion.js:347 |
-| `atlasRigHead` | frontend/js/atlas-motion.js:668 |
+| `atlasRigHead` | frontend/js/atlas-motion.js:539 |
 | `atlasRigRead` | frontend/js/atlas-motion.js:312 |
 | `atlasRigSpring` | frontend/js/atlas-motion.js:377 |
 | `atlasRigWake` | frontend/js/atlas-motion.js:400 |
-| `atlasStarsFade` | frontend/js/atlas-motion.js:577 |
-| `atlasTossAt` | frontend/js/atlas-motion.js:469 |
-| `atlasTossBob` | frontend/js/atlas-motion.js:483 |
-| `atlasTossDraw` | frontend/js/atlas-motion.js:546 |
-| `atlasTossState` | frontend/js/atlas-motion.js:491 |
 
 ### frontend/js/atlas-parts.js (25)
 
@@ -2294,6 +2289,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasSpark` | frontend/js/atlas-parts.js:156 |
 | `atlasStarsProp` | frontend/js/atlas-parts.js:602 |
 | `atlasTail` | frontend/js/atlas-parts.js:489 |
+
+### frontend/js/atlas-toss.js (5)
+
+| Name | File:line |
+|---|---|
+| `atlasStarsFade` | frontend/js/atlas-toss.js:124 |
+| `atlasTossAt` | frontend/js/atlas-toss.js:16 |
+| `atlasTossBob` | frontend/js/atlas-toss.js:30 |
+| `atlasTossDraw` | frontend/js/atlas-toss.js:93 |
+| `atlasTossState` | frontend/js/atlas-toss.js:38 |
 
 ### frontend/js/atlas.js (36)
 
@@ -33677,7 +33682,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26938)
+## Tests (26941)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35731,6 +35736,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_live_widget_edge_dx5.py | 1 |
 | tests/test_live_widget_hold_1547.py | 2 |
 | tests/test_load_failed_1028b.py | 3 |
+| tests/test_load_order_guard.py | 3 |
 | tests/test_local_service_h4.py | 9 |
 | tests/test_lock_boundary.py | 9 |
 | tests/test_lock_device_wait.py | 3 |

@@ -7,11 +7,13 @@ style pass, and settled whatever the figure's own writes had dirtied. They run i
 from __future__ import annotations
 
 from pathlib import Path
+
 from tests._app_js import frontend_text
+from tests._js_scope import raw_whole
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 AVATARS = frontend_text("avatars.js")
-MOTION = (JS / "atlas-motion.js").read_text(encoding="utf-8")
+MOTION = raw_whole(JS / "atlas-motion.js")
 DASH = frontend_text("dashboard.js")
 
 

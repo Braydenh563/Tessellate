@@ -221,7 +221,7 @@ def _without_sc_kit(body: list[str]) -> list[str]:
 
 #: A script carved into sibling files that load right after it and attach to its names (LEDGER L624, the 800-line bar):
 #: a test that means "the file's code" reads the parent and its siblings joined, as it read the one file before the carve.
-SPLIT_SIBLINGS = {"atlas-life.js": ("atlas-flat.js", "atlas-morph.js")}
+SPLIT_SIBLINGS = {"atlas-life.js": ("atlas-flat.js", "atlas-morph.js"), "atlas-motion.js": ("atlas-toss.js",)}
 
 
 def unwrapped_whole(path) -> str:
