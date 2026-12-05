@@ -11,12 +11,13 @@ from datetime import date
 import pytest
 
 from tessellate.ai import utilities
+from tessellate.ai import currency_rates
 
 
 @pytest.fixture(autouse=True)
 def _built_in_after():
     yield
-    utilities.configure_rates(None)
+    currency_rates.configure_rates(None)
 
 
 def _said(question: str) -> str:
@@ -28,20 +29,20 @@ def test_the_built_in_table_is_dated_and_said():
 
 
 def test_a_saved_table_changes_the_answer_and_its_date():
-    utilities.configure_rates({"date": "2026-10-01", "rates": {"EUR": 0.5}})
+    currency_rates.configure_rates({"date": "2026-10-01", "rates": {"EUR": 0.5}})
     said = _said("100 usd in eur")
     assert "about 50 EUR" in said and "1 October 2026" in said, said
 
 
 def test_a_saved_table_keeps_the_codes_it_does_not_name():
-    utilities.configure_rates({"date": "2026-10-01", "rates": {"EUR": 0.5}})
-    assert utilities.current_rates()[0]["GBP"] == utilities.RATES["GBP"]
+    currency_rates.configure_rates({"date": "2026-10-01", "rates": {"EUR": 0.5}})
+    assert utilities.current_rates()[0]["GBP"] == currency_rates.RATES["GBP"]
 
 
 def test_nothing_saved_is_the_built_in_table():
-    utilities.configure_rates({"date": "2026-10-01", "rates": {"EUR": 0.5}})
-    utilities.configure_rates(None)
-    assert utilities.current_rates() == (utilities.RATES, utilities.RATES_DATE)
+    currency_rates.configure_rates({"date": "2026-10-01", "rates": {"EUR": 0.5}})
+    currency_rates.configure_rates(None)
+    assert utilities.current_rates() == (currency_rates.RATES, currency_rates.RATES_DATE)
 
 
 def test_the_preference_round_trips_and_applies(client):
@@ -63,7 +64,7 @@ def test_reset_puts_the_built_in_table_back(client):
     client.put("/preferences", json={"currency_rates": {"date": "2026-10-01", "rates": {"EUR": 0.5}}})
     client.put("/preferences", json={"unset": ["currency_rates"]})
     assert client.get("/preferences").json()["currency_rates"] == {}
-    assert utilities.current_rates()[1] == utilities.RATES_DATE
+    assert utilities.current_rates()[1] == currency_rates.RATES_DATE
 
 
 def test_the_rates_come_back_in_the_editor_text(client):

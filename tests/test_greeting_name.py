@@ -21,9 +21,9 @@ import pytest
 
 from tessellate.api.routes_insights import (
     _greets_a_stranger,
-    _name_like_words,
     _repair_misspelt_name,
 )
+from tessellate.ai.greeting_names import _name_like_words
 
 
 @pytest.mark.parametrize(

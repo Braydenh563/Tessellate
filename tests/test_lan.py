@@ -30,6 +30,7 @@ import uvicorn
 from tessellate.api import routes_auth
 from tessellate.api.this_computer import REFUSAL
 from tessellate.core import egress, lancert, lanlive, lanserve, lantrust, netbind, netid, origin, vault
+from tessellate.core import lantrust_names
 from tests._app_js import app_js_text, frontend_text
 from tests._clock import SUITE_NOW, pin_clock
 
@@ -2199,8 +2200,8 @@ def test_a_device_that_keeps_asking_cannot_fill_the_screen():
 
 def test_device_names_say_what_is_asking():
     iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1"
-    assert lantrust.device_name(iphone) == "iPhone, Safari"
-    assert lantrust.device_name(None) == "A device"
+    assert lantrust_names.device_name(iphone) == "iPhone, Safari"
+    assert lantrust_names.device_name(None) == "A device"
 
 
 # --- the routes --------------------------------------------------------------------

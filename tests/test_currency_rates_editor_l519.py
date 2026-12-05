@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.ai import utilities
+from tessellate.ai import currency_rates
 
 pytestmark = pytest.mark.usefixtures("app_state")
 
@@ -20,12 +21,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_saved_rates_lay_over_the_built_in_table():
-    rates, when = utilities.saved_rates({"date": "2026-10-01", "rates": {"EUR": 0.5, "USD": 9, "XXX": 3, "GBP": -1}})
+    rates, when = currency_rates.saved_rates({"date": "2026-10-01", "rates": {"EUR": 0.5, "USD": 9, "XXX": 3, "GBP": -1}})
     assert when == date(2026, 10, 1)
     assert rates["EUR"] == 0.5 and rates["USD"] == 1.0 and "XXX" not in rates
-    assert rates["GBP"] == utilities.RATES["GBP"]
-    assert utilities.saved_rates(None) == (utilities.RATES, utilities.RATES_DATE)
-    assert utilities.saved_rates({"date": "soon"}) == (utilities.RATES, utilities.RATES_DATE)
+    assert rates["GBP"] == currency_rates.RATES["GBP"]
+    assert currency_rates.saved_rates(None) == (currency_rates.RATES, currency_rates.RATES_DATE)
+    assert currency_rates.saved_rates({"date": "soon"}) == (currency_rates.RATES, currency_rates.RATES_DATE)
 
 
 def test_the_route_saves_answers_with_and_resets_the_table(client):

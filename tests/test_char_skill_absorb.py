@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 
 from tessellate.ai import skill_runner as sr
+from tessellate.ai import skill_state
 
 
 def _fold(event, state=None):
@@ -26,7 +27,7 @@ def test_touched_ids_split_into_notes_and_documents_and_junk_is_skipped():
 
 
 def test_tags_come_from_the_tag_arguments_strings_and_lists_stripped():
-    keys = sr._tag_arguments({"tool": "add_tags"})
+    keys = skill_state._tag_arguments({"tool": "add_tags"})
     first = next(k for k in keys if k != "new")
     state = _fold({"type": "tool", "tool": "x", "arguments": {first: [" a ", "", 3, "b", "a"]}})
     # A tag named again moves to the end: `_remember` keeps newest last (owner's eval, 2026-11-29).
@@ -53,12 +54,12 @@ def test_seen_ids_are_a_deduplicated_list_capped_and_json_safe():
     assert state["seen_ids"] == [7, 8, 9]
     json.dumps(state)
     state = {}
-    sr._absorb(state, {"type": "tool", "ok": True, "seen": list(range(sr.MAX_SEEN_TRACKED + 10))})
-    assert len(state["seen_ids"]) == sr.MAX_SEEN_TRACKED
+    sr._absorb(state, {"type": "tool", "ok": True, "seen": list(range(skill_state.MAX_SEEN_TRACKED + 10))})
+    assert len(state["seen_ids"]) == skill_state.MAX_SEEN_TRACKED
 
 
 def test_last_tool_and_a_clipped_summary():
-    state = _fold({"type": "tool", "ok": True, "tool": "list_notes", "result_summary": "s" * (sr.STATE_RESULT_CHARS + 20)})
-    assert state["last_tool"] == "list_notes" and state["last_tool_result"] == "s" * sr.STATE_RESULT_CHARS
+    state = _fold({"type": "tool", "ok": True, "tool": "list_notes", "result_summary": "s" * (skill_state.STATE_RESULT_CHARS + 20)})
+    assert state["last_tool"] == "list_notes" and state["last_tool_result"] == "s" * skill_state.STATE_RESULT_CHARS
     state = _fold({"type": "tool", "ok": True, "result_summary": "   "})
     assert state == {"seen_ids": []}

@@ -21,6 +21,7 @@ from types import SimpleNamespace
 import pytest
 
 from tessellate.core import desk_companion as dc
+from tessellate.core import desk_companion_screen
 from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -515,9 +516,9 @@ def test_a_window_dragged_to_the_second_monitor_stays_there(made, prefs, monkeyp
 
 
 def test_the_window_is_a_tool_window_that_never_takes_focus():
-    style = dc.companion_ex_style(dc.WS_EX_APPWINDOW | 0x100)
-    assert style & dc.WS_EX_TOOLWINDOW and style & dc.WS_EX_NOACTIVATE
-    assert not style & dc.WS_EX_APPWINDOW  # an app window would bring the taskbar button back
+    style = dc.companion_ex_style(desk_companion_screen.WS_EX_APPWINDOW | 0x100)
+    assert style & desk_companion_screen.WS_EX_TOOLWINDOW and style & desk_companion_screen.WS_EX_NOACTIVATE
+    assert not style & desk_companion_screen.WS_EX_APPWINDOW  # an app window would bring the taskbar button back
     assert style & 0x100  # what was there is kept
 
 
