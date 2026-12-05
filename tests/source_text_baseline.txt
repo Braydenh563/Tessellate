@@ -38,7 +38,6 @@ test_atlas_composite_1101.py
 test_atlas_cover_1587.py
 test_atlas_daylife_1719.py
 test_atlas_desk_acts_1696.py
-test_atlas_e3_1111.py
 test_atlas_fade_1107.py
 test_atlas_fem_1696.py
 test_atlas_frame_reads.py
@@ -48,7 +47,6 @@ test_atlas_lite_mood_1565.py
 test_atlas_masc_1607.py
 test_atlas_masculine_1607.py
 test_atlas_micro.py
-test_atlas_morph_1709.py
 test_atlas_rest_1402.py
 test_atlas_rest_faces.py
 test_atlas_rest_motion.py
@@ -58,7 +56,6 @@ test_atlas_shape.py
 test_atlas_sleep_z.py
 test_atlas_stars.py
 test_atlas_suggest_shape.py
-test_atlas_tail_lower_c_1108.py
 test_atlas_vitals_1719.py
 test_atlas_wake_stays.py
 test_atlas_wisps_pose.py
