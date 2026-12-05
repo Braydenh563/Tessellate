@@ -1334,7 +1334,9 @@ function setAtlasMood(mood, forMs = 0, { quiet = false, easeMs = 0, backEaseMs =
   //: opacity 0, its hand-over is never seen, and its read settled the open
   //: overlay's whole restyle (251 to 300ms at 4x CPU with Settings open).
   const hidden = nameMarkBuddyBehindCover() ? document.getElementById("nm-buddy") : null;
-  const boxes = [...document.querySelectorAll(".atl-figure-box:not(.atl-off)")].filter((box) => !hidden?.contains(box));
+  //: Nor while it waits hidden for its first perch (`nmb-away`, INBOX 1657): the boot mood's hand-over read 80 to
+  //: 107ms of the page's layout at 4x CPU for an ease nobody saw.
+  const boxes = [...document.querySelectorAll(".atl-figure-box:not(.atl-off)")].filter((box) => !hidden?.contains(box) && !box.closest("#nm-buddy.nmb-away"));
   //: **And never the first to read an arriving page** (a30v's found list):
   //: the blend's read of every part, inside `uiSettlingUntil`, paid the new
   //: tab's whole restyle; the change waits the few hundred ms to its end.

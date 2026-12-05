@@ -100,7 +100,7 @@ def test_the_pacer_keeps_its_list_behind_a_cover() -> None:
 def test_a_mood_change_does_not_hand_over_a_covered_figure() -> None:
     mood = _fn(ATLAS, "setAtlasMood")
     hidden = mood.index('nameMarkBuddyBehindCover()')
-    boxes = mood.index('const boxes = [...document.querySelectorAll(".atl-figure-box:not(.atl-off)")].filter((box) => !hidden?.contains(box));')
+    boxes = mood.index('const boxes = [...document.querySelectorAll(".atl-figure-box:not(.atl-off)")].filter((box) => !hidden?.contains(box)')
     assert hidden < boxes < mood.index("nameMarkBuddyBlend(boxes")
 
 

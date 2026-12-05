@@ -22,6 +22,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Confirm and prompt dialogs opened from a native dialog (the recovery key) now appear above it instead of beneath.
 - Chat composer: the attach-image button keeps the control corner radius at phone width (was a full pill beside the square attach-note button).
 - Closed three ui-modernisation rows already built (L422 settings find lands on the control, L424 chosen chat mode keeps its focus ring, L452 worded small buttons keep their own names) and guarded the last with a test.
+- A pattern you confirm or mark not right in Tidy keeps an Undo on its row.
+- The app starts about 200 ms lighter on a slow machine: the companion picks its first perch after the page has drawn.
 - Back off the manual or Statistics no longer redraws the page under it.
 - The palette works out an answer once you stop typing, keeps it steady meanwhile, and reads it out.
 - Fix: opening Settings after using the palette no longer logs an error from the Ask answerer choice.
