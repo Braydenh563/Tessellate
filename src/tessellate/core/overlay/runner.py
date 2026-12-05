@@ -383,6 +383,10 @@ class OverlayRunner:
         return ask
 
     def _on_event_inner(self, kind: str, x: int, y: int) -> int | None:
+        #: A window thread given up on (`start` timed out, `stop` ran) may still come up and fire its events: they are
+        #: dropped, never run against a runner that has been torn down (L-general-114: `_ready` then `_apply` asserted).
+        if self._stopped:
+            return None
         if kind == "ready":
             self._ready()
             return None
@@ -799,7 +803,8 @@ class OverlayRunner:
 
     def _apply(self, out: eng.Output) -> int | None:
         engine, spr, host = self.engine, self.sprites, self.host
-        assert engine is not None and spr is not None and host is not None
+        if engine is None or spr is None or host is None:
+            return None  # torn down under a late event: nothing to draw on
         dpi = engine.current_monitor().dpi
         if dpi != self.dpi:
             if self._sizing is not None:
