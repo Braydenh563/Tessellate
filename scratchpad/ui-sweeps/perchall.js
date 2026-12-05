@@ -45,7 +45,18 @@ async function settle(page) {
   });
 }
 
+//: A read that finds the figure off its perch is taken again if it MOVED since (a walk that began after the stillness
+//: check: library/Contents once read "hang on the top bar" with the figure at the bottom, gap 747, mid-walk). A figure
+//: that is off its perch and stays where it is fails as before: the limit (gap over 4px) is not touched.
 async function measure(page) {
+  const first = await measureOnce(page);
+  if (first.err || !(first.gap > 4 || !first.paint)) return first;
+  await page.waitForTimeout(1500);
+  const second = await measureOnce(page);
+  return String(second.at) !== String(first.at) ? second : first;
+}
+
+async function measureOnce(page) {
   await settle(page);
   return page.evaluate(() => {
     const buddy = document.getElementById("nm-buddy");
