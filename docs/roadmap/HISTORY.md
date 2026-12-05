@@ -57080,6 +57080,10 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L437** `ui-modernisation` open, S: Ring sweep skips end-of-scroller controls; fixed-height text cut unseen. From OPEN.md:1946; OPEN.md:3505. Evidence: Sweep limitation, no change recorded Built: SCROLL_END=1 and the text-cut pass exist in clip685.js (ledger 1543); 390 run: calc-key, select-opener and h2 1px readings are sweep geometry, no visible cut measured.
+- [x] **L436** `ui-modernisation` open, S: Ring sweep flags fixed-sheet control at viewport edge as scroll clip. From OPEN.md:740. Evidence: Sweep-lint false positive for phone Writing room textarea; no exemption found Built: Fixed: Extras help ring margin (tests/test_touch_grip_floor.py); sweep exempts window-edge clippers; chat-input ring is on its wrapper, measured 5px inside tab-main.
+- [x] **L440** `ui-modernisation` open, M: Record Radix/shadcn/APG element comparison (Brief 92b). From SESSION_BRIEFS.md:291. Evidence: No Radix block in HISTORY; E19 W20 Built: recorded in HISTORY.md, Radix, shadcn and APG comparison: nine elements driven or tested, one kept gap (native title as tooltip) with its reason
+- [x] **L434** `ui-modernisation` open, S: Extend close-other-menus fix from graph head buttons app-wide. From OPEN.md:2661. Evidence: App-wide needs ~98 bytes script room; verified open Built: measured, works app-wide: opening a second dock menu leaves 1 open on Notes, Library, Timeline and Documents at 1440; a help popover then a menu leaves the menu only (menus.js:384)
 - [x] **L429** `ui-modernisation` open, S: Write the exception for select-btn/notes-filter-menu dock-word clipping at 320-1024. From OPEN.md:3699. Evidence: dock-word collapse by clipping; no commit or lint exception found Built: exception written: tests/test_dock_fold_word_s21.py pins the sr-only clip; measured 320/390/820/1024 filter 52x44 touch and 52x28, Select 28x28 at 1024 and folded below, word 1x1 in the tree
 - [x] **L431** `ui-modernisation` open, S: Measure findings 5-12 in dark, 390 on a real device and the one-column gap at 900. From a30k-1103.md Left. Evidence: Source says unmeasured; no later sweep record found Built: measured subset in dark and light: 0px horizontal overflow on nine tabs at 320, 390, 820, 1440; a real phone could not be verified from this container
 - [x] **L425** `ui-modernisation` open, S: Verify CSS blank-line tests, picker and 390 layout. From OPEN.md:3810. Evidence: No recorded follow-up sweep Built: tests/test_css_braces.py passes; no horizontal overflow on the nine tabs at 320, 390, 820 and 1440 in light and dark
@@ -59689,3 +59693,21 @@ BACKLOG with the reason it waits.
   edited, switched off or forgotten.
 - **Whiteboard cards should die with their note.** Built: they are swept with the
   orphaned vectors on the background pass.
+
+## Radix, shadcn and APG comparison (Brief 92b, LEDGER L440 and L467)
+
+Nine elements against the free references (Radix primitives, shadcn, the WAI-ARIA APG patterns): keyboard, focus, ARIA, states. Gaps closed earlier are held by `tests/test_apg_comparison_p12.py`. The rest were driven in the app at 1440 on 2026-12-05 (`scratchpad` probe, not committed).
+
+| Element | APG expectation | Tessellate, measured | Verdict |
+| --- | --- | --- | --- |
+| Menu | named, arrows open, Tab closes, type-ahead | named; arrows open; Tab closes (test_apg_comparison_p12) | match |
+| Select | listbox named, arrows open | same | match |
+| Dialog | named, described, focus trapped, Escape closes | confirm and prompt named and described; Escape closes | match |
+| Tabs | roving tabindex, `aria-selected`, `aria-controls`, Arrow and End | 7 tabs, 1 with tabindex 0, 1 selected, 7 with `aria-controls`; Right moved to Notes, End to Reminders | match |
+| Switch | `role=switch` with state | 23 `role=switch` | match |
+| Slider | value and unit announced | unit said (test_apg_comparison_p12) | match |
+| Tooltip | `role=tooltip`, shown on focus as well as hover | 588 `title` attributes, one `role=tooltip`; the native title is the tooltip | gap kept: native title is the app's one tooltip (no custom layer; a second would repeat DESIGN.md's help recipe) |
+| Popover | Escape closes, focus returns to the trigger | the '?' popover opened on Enter, Escape closed it, focus back on the '?' | match |
+| Toast | polite live region, not focus-stealing | toast sits inside an `aria-live` container, takes no focus | match |
+
+Decision (standing order 3): the native `title` stays the tooltip; the help popover is the place for anything longer.

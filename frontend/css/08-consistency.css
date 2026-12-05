@@ -3583,6 +3583,13 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   right: 0;
   z-index: 1;
 }
+/* A '?' on the first fold of a Settings section sits on the scroller's top
+   edge, which clips the top of its focus ring (4px: 2px ring, 2px offset;
+   clip685.js at 1440 dark and 390, Settings, Extras). The fold starts one
+   space lower so the whole ring is painted (L436). */
+#settings-modal .settings-section > .fold-help-wrap:first-child {
+  margin-top: var(--space-1);
+}
 .fold-help-slot {
   flex: 0 0 auto;
   width: 2rem;

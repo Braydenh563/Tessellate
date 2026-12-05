@@ -32,3 +32,16 @@ def test_phone_tab_badge_anchors_on_the_glyph_corner():
         r"@media \(max-width: 599\.98px\) \{\s*#tab-bar \.tab-badge \{\s*right: auto;\s*left: calc\(50% \+ var\(--space-1\)\);",
         css,
     )
+
+
+def test_settings_extras_help_ring_has_room_above_it():
+    """L436: the Extras '?' ring was clipped 4px by the modal's overflow.
+
+    Reads source text because the margin is one CSS rule and the clip was
+    measured in the browser (ring top 4px outside modal-content).
+    """
+    css = (CSS.parent / "08-consistency.css").read_text(encoding="utf-8")
+    assert re.search(
+        r"#settings-modal \.settings-section > \.fold-help-wrap:first-child \{\s*margin-top: var\(--space-1\);",
+        css,
+    )
