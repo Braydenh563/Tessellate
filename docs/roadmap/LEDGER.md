@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 113 | 4 | 1 | 17 | 213 |
+| ui-modernisation | 96 | 113 | 4 | 3 | 19 | 213 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 6 | 0 | 0 | 0 | 6 |
 | general | 0 | 4 | 3 | 0 | 8 | 7 |
-| all | 96 | 123 | 7 | 1 | 25 | 226 |
+| all | 96 | 123 | 7 | 3 | 27 | 226 |
 
 ## graph
 
@@ -175,6 +175,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 Rows only the owner can decide. A recommendation is taken per standing order 3 unless the row says it remakes a decision.
 - [ ] **L-ui-modernisation-26** `ui-modernisation` owner-call, M: 13a decision 12 layer scale: eight --layer-* tokens need the token budget raised from 417 to 424, or 7 retirements. From wc-lane-d-2026-12-05. Evidence: Patch built, at scratchpad/patches/layers-13a.patch (all 129 CSS literals plus 5 JS inline layers mapped to calc(var(--layer-*) + n), order kept exactly; the Z ratchet goes to 0). It needs +7 on TOKEN_BUDGET (417), which is a cap widening, so it was refused. Recommendation: allow 424, since each layer token is read 3+ times, per the budget's own new-token rule.
+- [ ] **L-ui-modernisation-34** `ui-modernisation` owner-call, S: A pat over the companion's head in the viewer lifts it about 30 px (1606). From UI_MODERNISATION_PLAN 1606 (INBOX). Evidence: A fast pat over Atlas's head in the enlarged viewer lifts it about 30 px. Not reproduced in about 8 variations (fast, slow, jitter, 1440 and 2560 wide, float and stand): the figure's top moved at most 9.7 px, the buddy box 0. Recommendation: ask the owner for the window size and pose, or a recording. Text in HISTORY.md ("What 1698 left, placed as rows, 2026-12-05").
+- [ ] **L-ui-modernisation-35** `ui-modernisation` owner-call, S: Some numbered rows under a chat answer run 300 px wider than the rest (1712). From UI_MODERNISATION_PLAN 1712 (INBOX). Evidence: Numbered answer rows with a picture ran about 300 px wider. Not reproduced 1100 to 1920 px: the Chat Sources grid, the popup agent's cmdSourceRow list and the Ask records all draw equal widths, and none puts a picture in a numbered row. Recommendation: ask the owner for the window width and whether it was the popup agent, the Chat tab or the Ask tab. Text in HISTORY.md ("What 1698 left, placed as rows, 2026-12-05").
 
 ## Needs hardware
 
@@ -205,6 +207,8 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-76** `general` blocked-hardware, S: Build docker/Dockerfile and run docker/compose.yaml on a machine with a daemon: image offline, /mcp and the OAuth metadata answer the host through the published loopback port (TESSELLATE_PUBLISHED_ON_LOOPBACK). From L-world-class-560 leftover (d1b586e89, was L-general-63). Evidence: Needs the owner's machine with a Docker daemon; the agent's container had a CLI and no daemon. Owner decided 2026-11-29: the owner runs it; steps in docs/DOCKER.md, Check a build on your machine
 - [ ] **L-general-77** `general` blocked-hardware, S: Sign in from a real remote client such as claude.ai through a tunnel and approve in Settings. From L-world-class-560 leftover (d1b586e89, was L-general-64). Evidence: Needs the owner's machine and a real remote client; only TestClient tests and scratchpad/ui-sweeps/mcp-scope-560.js (light, 1440) ran. Owner decided 2026-11-29: the owner runs it; steps in docs/MCP.md, Check a remote sign-in
 - [ ] **L-ui-modernisation-31** `ui-modernisation` blocked-hardware, M: Owner's 2026-10-27 Windows lag lines not reproduced: Timeline first load 1180 ms, tab button onclick 85 to 135 ms, boot status.js build 1295 ms. From INBOX 1415. Evidence: Needs the owner's Windows lag log; at 4x CPU here the lag budget sweep holds every tab under 100 ms input and 50 ms blocked frame (lagbudget.js, 2026-12-05). Reproduced and explained 2026-12-05 at 1,500 notes, 4x: the Timeline "Response.json.then layout" is the tab's one first layout (43 ms), read by timelineScrollToToday (L705), not an extra one; the Notes press after a stale list runs renderEntries after paint (117 ms, INBOX 1516 by design)
+- [ ] **L-ui-modernisation-32** `ui-modernisation` blocked-hardware, M: Owner's graph redraw, Notes frame and drag forced-layout lag lines (1643, 1698-lag) need a trace from the owner's notebook. From UI_MODERNISATION_PLAN 1643, 1698-lag (INBOX). Evidence: Not reproduced at 1,500 notes and 4x CPU (2026-12-05): Library, Dashboard and Graph presses force no layout of 20 ms or more; graph idle 0 draws/s; the Notes press forces 47 ms in the deferred renderEntries (23 ms fitNoteMetas checkVisibility). Needs a lag log from the owner's own notebook and an hour of real use counting elements per minute. Text in HISTORY.md ("What 1698 left, placed as rows, 2026-12-05").
+- [ ] **L-ui-modernisation-33** `ui-modernisation` blocked-hardware, S: Windows Snap (Win+Left or Right) sometimes reverts the app window (1671). From UI_MODERNISATION_PLAN 1671 (INBOX). Evidence: Windows Snap reverts the maximised window; not reproducible off Windows. min_size is below any half screen and only _bring_forward calls restore(); lead is a busy UI thread. Recommendation: recheck after 1667's layout fix; if it recurs, log WM_SIZE handling time in the desktop log. Text in HISTORY.md ("What 1698 left, placed as rows, 2026-12-05").
 
 ## Plan session briefs
 
