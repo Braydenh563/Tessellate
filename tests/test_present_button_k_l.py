@@ -32,7 +32,8 @@ def test_the_map_has_its_own_palette_row():
 
 
 def test_the_page_control_sizes_to_its_words_and_reads_in_body_colour():
-    slot = CSS[CSS.index(".wb-present-count.wb-present-pick-slot {") :].split("}")[0]
+    #: The top-level rule (a phone band's own rule for the same selector sits earlier, indented in its @media).
+    slot = CSS[CSS.index("\n.wb-present-count.wb-present-pick-slot {") :].split("}")[0]
     assert "width: auto;" in slot and "max-width: min(20rem, 50vw);" in slot
     pick = CSS[CSS.index(".wb-present-bar .wb-present-pick {") :].split("}")[0]
     assert "color: var(--text);" in pick
