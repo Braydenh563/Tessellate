@@ -9,7 +9,10 @@ from __future__ import annotations
 import re
 
 from tessellate.ai import study
-from tests.test_chat_quiz_route_l283 import DATABASES, LECTURE, chat  # noqa: F401  (the fixture)
+from tests import test_chat_quiz_route_l283 as route
+from tests.test_chat_quiz_route_l283 import DATABASES, LECTURE
+
+chat = route.chat  #: the fixture, model or none
 
 ANSWERS = {c.q: c.a for c in study.cards(LECTURE) + study.cards(DATABASES)}
 

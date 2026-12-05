@@ -65,7 +65,7 @@ def test_flashcards_made_in_chat_are_a_deck(client, session, monkeypatch):
     assert len(decks) == 1, decks
     assert decks[0]["title"] == "Flashcards: Lecture 5: Operating systems"
     assert re.match(r"\d+ cards", decks[0]["detail"]), decks[0]
-    assert decks[0]["retake"] == "Make flashcards from lecture 5"
+    assert decks[0]["retake"] == "Study flashcards from lecture 5"  # a card at a time in Chat (L-chat-287)
     assert not _library(client, "document"), "a deck is not also a document"
 
 

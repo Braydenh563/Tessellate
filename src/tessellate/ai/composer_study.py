@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from itertools import zip_longest
 
-from tessellate.ai import composer_tables
+from tessellate.ai import composer_cards, composer_tables
 from tessellate.ai import composer_compose as compose
 from tessellate.ai import composer_frame, filed_name, note_rank, realise, recognise, study
 from tessellate.core.lazyre import lazy_compile
@@ -308,7 +308,7 @@ def owns(question: str, history: list[dict]) -> bool:
     question still running. Ahead of a count, a list and a note search: the
     owner's "quiz me" was once answered "Counted your notes"."""
     found = match(question)
-    if found is not None and found[0] in ("quiz", "flash"):
+    if (found is not None and found[0] in ("quiz", "flash")) or composer_cards.owns(question, history):
         return True
     last = str((history or [{}])[-1].get("answer") or "") if history else ""
     if "Quiz finished" in last:
@@ -317,6 +317,11 @@ def owns(question: str, history: list[dict]) -> bool:
 
 
 def answer(ctx: Ctx) -> Reply | None:
+    """A flashcard run's turn (composer_cards), else a study reader's."""
+    return composer_cards.answer(ctx) or _answer(ctx)
+
+
+def _answer(ctx: Ctx) -> Reply | None:
     question, brief, detail = _length_ask(ctx)
     found = None if _retrying(ctx, question) else match(question)
     if found:
@@ -547,7 +552,8 @@ def _category_flashcards(ctx: Ctx, topic: str, group: list[dict]) -> Reply | Non
         lines += [f"**Q:** {card.q}", f"**A:** {card.a}", ""]
     lines += [f"From: {sources}.", "", label]
     return Reply("\n".join(lines), offer={"kind": "note", "label": label, "text": deck_text_titled(name, deck), "items": []},
-                 asks=[f"Quiz me on {composer_frame.note_title(group[0])}"], study=_kept("deck", f"{name} notes", f"Make flashcards from {topic}", deck))
+                 asks=[f"Study flashcards from {topic}", f"Quiz me on {composer_frame.note_title(group[0])}"],
+                 study=_kept("deck", f"{name} notes", f"Study flashcards from {topic}", deck))
 
 
 def _flashcards(ctx: Ctx, topic: str) -> Reply:
@@ -578,7 +584,11 @@ def _flashcards(ctx: Ctx, topic: str) -> Reply:
         lines += [f"**Q:** {card.q}", f"**A:** {card.a}", ""]
     lines += ["Save them as a note and I can quiz you from them any time.", "", label]
     return Reply("\n".join(lines), offer={"kind": "note", "label": label, "text": deck_text(note, deck), "items": []},
-                 asks=[f"Quiz me on {composer_frame.note_title(note)}"], study=_kept("deck", composer_frame.note_title(note), f"Make flashcards from {topic}", deck))
+                 asks=[f"Study flashcards from {topic}", f"Quiz me on {composer_frame.note_title(note)}"],
+                 study=_kept("deck", composer_frame.note_title(note), f"Study flashcards from {topic}", deck))
+
+
+flashcards = _flashcards  #: the deck a cards run in Chat steps through (composer_cards, L-chat-287)
 
 
 # --- the quiz ----------------------------------------------------------------------
