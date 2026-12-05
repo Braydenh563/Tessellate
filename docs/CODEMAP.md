@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9419, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12900, test files 3707, tests 26906, plan headings 700, app scripts 41, boot scripts 57, script files 594.
+Counts: frontend functions 9419, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12900, test files 3707, tests 26906, plan headings 700, app scripts 41, boot scripts 57, script files 595.
 
 ## Frontend functions (9419)
 
@@ -106,18 +106,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:369 |
-| `charactersLost` | frontend/js/lazy-entries.js:378 |
-| `emblemHead` | frontend/js/lazy-entries.js:386 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:415 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:448 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:409 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:436 |
-| `onDomReady` | frontend/js/lazy-entries.js:459 |
-| `plainHead` | frontend/js/lazy-entries.js:392 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:400 |
-| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:471 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:500 |
+| `afterCharacters` | frontend/js/lazy-entries.js:370 |
+| `charactersLost` | frontend/js/lazy-entries.js:379 |
+| `emblemHead` | frontend/js/lazy-entries.js:387 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:416 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:449 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:410 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:437 |
+| `onDomReady` | frontend/js/lazy-entries.js:460 |
+| `plainHead` | frontend/js/lazy-entries.js:393 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:401 |
+| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:472 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:501 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -11157,6 +11157,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbSyncMapTemplates` | frontend/js/whiteboard-map-dialogs.js:418 |
 | `wbSyncMapViews` | frontend/js/whiteboard-map-dialogs.js:386 |
 
+### frontend/js/whiteboard-map-drag.js (7)
+
+| Name | File:line |
+|---|---|
+| `wbMapBranchDragOrigin` | frontend/js/whiteboard-map-drag.js:11 |
+| `wbMapClearDropTarget` | frontend/js/whiteboard-map-drag.js:431 |
+| `wbMapDropAmongSiblings` | frontend/js/whiteboard-map-drag.js:405 |
+| `wbMapDropTargetAt` | frontend/js/whiteboard-map-drag.js:318 |
+| `wbMapShowDropTarget` | frontend/js/whiteboard-map-drag.js:423 |
+| `wbMapShowSlotCue` | frontend/js/whiteboard-map-drag.js:386 |
+| `wbMapSiblingSlotAt` | frontend/js/whiteboard-map-drag.js:347 |
+
 ### frontend/js/whiteboard-map-edges.js (25)
 
 | Name | File:line |
@@ -11328,7 +11340,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbTemplatePick` | frontend/js/whiteboard-map-more.js:580 |
 | `wbTopicImageFromLink` | frontend/js/whiteboard-map-more.js:605 |
 
-### frontend/js/whiteboard-map-node.js (20)
+### frontend/js/whiteboard-map-node.js (13)
 
 | Name | File:line |
 |---|---|
@@ -11336,18 +11348,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbColourChannels` | frontend/js/whiteboard-map-node.js:276 |
 | `wbCoreInkFor` | frontend/js/whiteboard-map-node.js:323 |
 | `wbMapAccentInk` | frontend/js/whiteboard-map-node.js:312 |
-| `wbMapBranchDragOrigin` | frontend/js/whiteboard-map-node.js:580 |
-| `wbMapClearDropTarget` | frontend/js/whiteboard-map-node.js:1000 |
-| `wbMapDropAmongSiblings` | frontend/js/whiteboard-map-node.js:974 |
-| `wbMapDropTargetAt` | frontend/js/whiteboard-map-node.js:887 |
 | `wbMapInlineText` | frontend/js/whiteboard-map-node.js:4 |
 | `wbMapLiveDatum` | frontend/js/whiteboard-map-node.js:71 |
 | `wbMapNumberOf` | frontend/js/whiteboard-map-node.js:512 |
 | `wbMapNumbers` | frontend/js/whiteboard-map-node.js:490 |
 | `wbMapOpenNote` | frontend/js/whiteboard-map-node.js:517 |
-| `wbMapShowDropTarget` | frontend/js/whiteboard-map-node.js:992 |
-| `wbMapShowSlotCue` | frontend/js/whiteboard-map-node.js:955 |
-| `wbMapSiblingSlotAt` | frontend/js/whiteboard-map-node.js:916 |
 | `wbMapTaskTally` | frontend/js/whiteboard-map-node.js:452 |
 | `wbPaintMapNode` | frontend/js/whiteboard-map-node.js:344 |
 | `wbReadableInk` | frontend/js/whiteboard-map-node.js:333 |

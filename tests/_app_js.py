@@ -135,7 +135,7 @@ MOVED_OUT = {
     "whiteboard-pointer.js": ("whiteboard-pointer-more.js",),
     "whiteboard-items.js": ("whiteboard-items-drag.js",),
     "whiteboard-menus.js": ("whiteboard-menus-keys.js",),
-    "whiteboard-map.js": ("whiteboard-map-theme.js", "whiteboard-map-dialogs.js", "whiteboard-map-node.js", "whiteboard-map-link.js", "whiteboard-map-edit.js", "whiteboard-map-tidy.js", "whiteboard-map-radial.js", "whiteboard-map-strip.js", "whiteboard-map-waypoints.js", "whiteboard-map-marks.js", "whiteboard-map-edges.js", "whiteboard-map-notes.js", "whiteboard-map-look.js", "whiteboard-map-record.js"),
+    "whiteboard-map.js": ("whiteboard-map-theme.js", "whiteboard-map-dialogs.js", "whiteboard-map-node.js", "whiteboard-map-drag.js", "whiteboard-map-link.js", "whiteboard-map-edit.js", "whiteboard-map-tidy.js", "whiteboard-map-radial.js", "whiteboard-map-strip.js", "whiteboard-map-waypoints.js", "whiteboard-map-marks.js", "whiteboard-map-edges.js", "whiteboard-map-notes.js", "whiteboard-map-look.js", "whiteboard-map-record.js"),
 }
 
 #: Pieces a big file's text ran before its own (library.js: the part above its largest function), so text order is load order.

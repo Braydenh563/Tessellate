@@ -34,6 +34,7 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-map-theme.js", //: After whiteboard-map.js: the recorded-command registry, topic kinds and icons, spacing, themes, the render cache, levels, focus, stats and the th
     "/js/whiteboard-map-dialogs.js", //: After whiteboard-map-theme.js: the theme dialog rows, the stats list, map views, templates and first hint, the topic index, order keys, colours, fills 
     "/js/whiteboard-map-node.js", //: After whiteboard-map-dialogs.js: a topic's inline text, its node build and paint, task tallies, numbers and branch drop targets.
+    "/js/whiteboard-map-drag.js", //: After whiteboard-map-node.js: a topic's branch drag, its drop targets and sibling slots.
     "/js/whiteboard-map-link.js", //: After whiteboard-map-node.js: topic transplant and link joins, node sizes, edge plus buttons, new topics and typeahead.
     "/js/whiteboard-map-edit.js", //: After whiteboard-map-link.js: map paste, outline export, palette commands, and adding, moving, revealing, editing and deleting topics.
     "/js/whiteboard-map-tidy.js", //: After whiteboard-map-edit.js: restoring deleted rows, the tidy tree walk, column layouts and the layout positions.
