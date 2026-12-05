@@ -154,6 +154,13 @@ async function guideLand(link) {
   closeOverlaysForChord();
   if (link.section) await openSettingsModal(link.section, link.target || null);
   else await switchTab(link.tab);
+  //: "Start a link" on the Graph starts its link gesture, not the tab's top (hub, 2026-12-01):
+  //: the next note clicked is one end (`beginOrCompleteLink`), the one after it the other.
+  if (link.start === "link") {
+    linkSource = "pick";
+    toast("Now click the first note, then the note to link it to (Esc cancels).");
+    return;
+  }
   const ids = (link.target || (link.section ? "" : GUIDE_TAB_LANDING[link.tab])).split(" ").filter(Boolean);
   //: Notes opens on its list; the topics are about writing one, unless the control is in the list (L51).
   if (link.tab === "notes") showNotesSection($(ids[0])?.closest("#browse") ? "browse" : "capture");
