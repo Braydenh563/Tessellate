@@ -59665,3 +59665,16 @@ BACKLOG with the reason it waits.
   edited, switched off or forgotten.
 - **Whiteboard cards should die with their note.** Built: they are swept with the
   orphaned vectors on the background pass.
+
+## Moved from the plans, 2026-12-05 (wc-lane-d: UI_MODERNISATION)
+
+- **VC9, one icon picker** (S, rank 9). `pickIconOrEmoji` (all 1,530 Phosphor glyphs and the emoji groups) has 3 call sites (`editor.js`, `whiteboard-library.js`, `whiteboard-map.js`); Spaces choose their icon through their own `spaceIconPicker` (`spaces-find.js` lines 424 and 434). Measure: Spaces create and edit open the shared picker, `spaceIconPicker` is deleted, and the Space icon still validates server-side (`_validate_icon`).
+
+Built 2026-12-05 (wc-lane-d): `spaceIconChoice` (spaces-find.js) is one button into `pickIconOrEmoji` with `modes: ["icon"]`; `spaceIconPicker` and `SPACE_ICONS` are deleted. Measured at 1440: New space shows 1 button (151x32, inside the 544px sheet), the picker opens with 432 tiles in its first slice and no tabs, a pick stores `ph-check-square` and `/spaces` answers 200; a non-`ph-` icon is still refused (`tests/test_space_icon_one_picker.py`).
+
+Open: the selection ticks on Library cards and reminder
+    rows draw a 44px box at rest, where a smaller drawn box in a 44px target
+    would read lighter; Settings scrolls sideways in two sections at 768.
+    The list, with ids, is `phone.md` (git history).
+
+Closed 2026-12-05 (wc-lane-d), measured, no change needed: both were built since (08-consistency.css "A 44px target, a lighter box"). A coarse-pointer `.library-card-tick` at 768 is a 44px target with a transparent frame and a 22px drawn `::before`; a reminder row's tick at 390 the same (44 and 22). Settings at 768 with touch: 21 sections opened, 0 scrollers wider than their box, page overflow 0 (probe `p11.js`, not committed).
