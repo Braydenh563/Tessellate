@@ -388,9 +388,13 @@ class CommandsMixin:
         if abs(gx - self.x) >= 12 * self._scale():
             self._go((gx, self.ground_y(m)), str(carried.get("then") or "home"), now)
 
+    def can_sit_on_window(self) -> bool:
+        """Whether "Sit on a window" would do anything now (the menu greys the row when not)."""
+        return bool(self.roam_windows and self.roam and self.perch is None and self._candidates())
+
     def _sit_on_window(self, now: float) -> bool:
         """Climb to a window's top edge the last scan found. False when there is none to sit on."""
-        if not (self.roam_windows and self.roam) or self.perch is not None or not self._candidates():
+        if not self.can_sit_on_window():
             return False
         self._wake_for(now)
         self.climb_ready = 0.0

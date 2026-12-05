@@ -372,6 +372,9 @@
     loadEntries().catch(() => {});
     loadReminders().catch(() => {});
     loadMostUsed();
+    //: A Chat act may have changed a preference the page reads live (the
+    //: template picker reads prefsCache.custom_templates, L-chat-289).
+    apiJson("/preferences").then((prefs) => { prefsCache = prefs; }).catch(() => {});
   }
 
   //: Turn every control inside a rendered fragment into inert markup, keeping

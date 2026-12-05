@@ -39,6 +39,7 @@ from tessellate.entry import highlights as note_highlights
 from tessellate.entry.manager import shown_tags
 from tessellate.entry.manager_text import extract_title, join_blocks, readable_embeds, remove_title, strip_inline_markdown
 from tessellate.entry.properties import strip as strip_properties
+from tessellate.api import study_sets
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import library as library_repo
@@ -230,15 +231,20 @@ def _documents(session: Session, q: str = "") -> list[dict]:
     items = []
     for doc in rows:
         words = cjk.word_count(doc.content)
+        studied = study_sets.marked(doc)
         items.append(
             {
-                #: A diagram is a document of the `mmd` type (1546 D5), listed and counted apart.
-                "kind": "diagram" if doc.file_type == DIAGRAM_FILE_TYPE else "document",
+                #: A diagram is a document of the `mmd` type (1546 D5), and a quiz or deck one Chat
+                #: keeps (L-chat-285), each listed and counted apart.
+                "kind": studied["kind"] if studied else "diagram" if doc.file_type == DIAGRAM_FILE_TYPE else "document",
                 "id": doc.id,
                 "title": doc.title or "Untitled",
-                "preview": _clip(doc.content),
+                #: A quiz's card shows its questions, never the answers.
+                "preview": _clip(study_sets.questions(doc.content) if studied else doc.content),
                 "updated_at": doc.updated_at.isoformat(),
-                "detail": f"{words:,} word{'' if words == 1 else 's'}",
+                "detail": study_sets.detail(studied) if studied else f"{words:,} word{'' if words == 1 else 's'}",
+                #: The words that take the quiz or deck again in Chat.
+                "retake": studied.get("retake", "") if studied else None,
                 # What "biggest" means for this kind. Deliberately not
                 # normalised across kinds: comparing a document's words with
                 # an image's bytes would be a number that sorts and means
@@ -908,7 +914,7 @@ def _totals(session: Session) -> dict[str, int]:
     diagrams = documents_repo.count(session, DIAGRAM_FILE_TYPE)
     return {
         "note": library_repo.live_note_count(session),
-        "document": documents_repo.count(session) - diagrams,
+        "document": documents_repo.count(session) - diagrams - study_sets.count(session),
         "diagram": diagrams,
         "chat": library_repo.chat_count(session),
     }

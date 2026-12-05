@@ -22,7 +22,7 @@
     "Tidy finds clean-up jobs by rule, with no AI.",
     "Open a review, tick rows, press its button.",
     "One Undo reverses a batch; the cross hides a row.",
-    "Confirm keeps a pattern; Not right hides it; Undo on its row takes either back.",
+    "Confirm keeps a pattern; Not right hides it.",
   ];
 
   //: The open sheet's state, and the count's last fetch and its pending

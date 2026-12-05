@@ -854,8 +854,8 @@ button.reply-by {
 button.answer-grounding-thumb {
   display: inline-grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: var(--control-h-lg);
+  height: var(--control-h-lg);
   min-height: 0;
   padding: 0;
   overflow: hidden;

@@ -194,8 +194,10 @@ def _extra_events(ctx: Ctx) -> list[dict] | None:
     out: list[dict] = [{"type": "answer", "delta": reply.text}]
     if reply.offer:
         out.append({"type": "offer", "offer": reply.offer})
-    elif reply.asks:
+    if reply.asks:  # a deck saves as a note and offers its study run (L-chat-287)
         out.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": reply.asks}})
+    if getattr(reply, "study", None):
+        out.append({"type": "study", "study": reply.study})
     return out
 
 

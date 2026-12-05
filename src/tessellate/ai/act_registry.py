@@ -76,6 +76,7 @@ CONFIRM_INTENTS = frozenset({
     "delete_document", "delete_skill", "board_card", "make_map", "set_theme", "remember", "counter",
     "board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "map_node", "map_link", "make_diagram", "make_document", "make_skill", "check_learned",
     "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder",
+    "make_template", "template_section", "delete_template",
 })
 
 
@@ -225,6 +226,13 @@ _ACTS = (
         "pin the chat about Paris", ("chat",), "edit_chats"),
     Act("chat_folder", "move", "move a chat into a folder", "Names a saved chat and a folder; it is filed there after you confirm (a new name makes the folder), and Undo moves it back.",
         "move the chat about Paris to the folder Trips", ("chat", "folder"), "edit_chats"),
+    Act("make_template", "create", "make a template", "Say its name and its sections; it is saved after you confirm, new notes can start from it, and Undo removes it.",
+        "make a template called Lab report with sections Aim, Method and Results", ("name",), "drop_template"),
+    Act("template_section", "change", "change a template", "Names a saved template and a section to add or remove; it changes after you confirm, and Undo puts the template back.",
+        "add a section called Discussion to the Lab report template", ("name", "section"), "save_template"),
+    Act("delete_template", "delete", "delete a template", "Names a saved template; it goes after you confirm, and Undo saves it again.",
+        "delete the Lab report template", ("name",), "save_template"),
+    Act("show_template", "open", "show a template", "Shows a saved template's text, to read before you change it.", "show the Lab report template", (), writes=False),
     Act("find", "find", "find a note", "Lists the notes that match.", "find my note about the passport", (), writes=False),
     Act("similar", "find", "find similar notes", "Lists the notes closest in meaning to the one named, from the notes.", "find notes similar to the boiler note", (), writes=False),
     Act("open", "open", "open a note", "Opens the one note named.", "open the note about the boiler", (), writes=False),
@@ -236,6 +244,32 @@ _ACTS = (
         "summarise my gym notes", (), writes=False),
 )
 ACTS: dict[str, Act] = {a.intent: a for a in _ACTS}
+
+#: Every agent tool that writes, and the acts that say the same thing in
+#: words, with or without a model (L-chat-288, CHAT_PLAN decision 75): the
+#: audit of what Chat can do to the notebook, kept true by
+#: `tests/test_act_parity_l288.py`. A string is the LEDGER row that builds
+#: the missing act; "agent" marks upkeep a person never asks for in words.
+TOOL_ACTS: dict[str, tuple[str, ...] | str] = {
+    "add_board_shape": ("board_shape",), "add_map_node": ("map_node",), "add_whiteboard_card": ("board_card",),
+    "add_whiteboard_link": ("board_link",), "archive_note": ("archive", "unarchive"), "audit_link_reasons": "agent",
+    "check_learned": ("check_learned",), "complete_reminder": ("complete", "uncomplete", "cancel"),
+    "create_category": ("create_category",), "create_document": ("make_document",), "create_mindmap": ("make_map",),
+    "create_note": ("new_note", "meeting"), "delete_board_item": ("board_remove",), "delete_category": ("delete_category",),
+    "delete_document": ("delete_document",), "delete_note": ("delete",), "delete_skill": ("delete_skill",),
+    "delete_tag": ("delete_tag",), "edit_board_item": ("board_words",),
+    "edit_chats": ("chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder"),
+    "edit_document": "L-chat-296", "edit_goals": "L-chat-290", "edit_note": ("edit_text", "append", "rename", "to_reminders"),
+    "generate_diagram": ("make_diagram",), "link_map_nodes": ("map_link",), "link_notes": ("link",),
+    "map_from_note": ("make_map",), "merge_categories": ("merge_categories",), "move_board_item": ("board_move",),
+    "move_notes": ("move",), "pin_note": ("pin", "unpin"), "place_library_item": ("board_library",),
+    "rename_category": ("rename_category",), "rename_tag": ("rename_tag",), "restore_board_item": "L-chat-297",
+    "restore_link_reasons": "agent", "restore_note": ("restore",), "save_skill": ("make_skill",),
+    "set_reminder": ("reminder", "snooze", "reschedule"), "tag_note": ("tag", "tag_many", "untag"), "unlink_notes": ("unlink",),
+}
+#: Notebook features with neither a tool nor an act yet, each with its row
+#: (templates were one until `template_acts`, L-chat-289).
+FEATURE_GAPS: dict[str, str] = {}
 
 
 # --- what the surfaces say, generated -------------------------------------------------------
@@ -318,10 +352,14 @@ _BOARD_INTENTS = frozenset({
 })
 
 
+_TEMPLATE_INTENTS = frozenset({"make_template", "template_section", "delete_template", "show_template"})
+
+
 def guide_topic() -> dict:
     """The Guide's topic on acts, generated from the registry."""
     #: The examples alone: each says what it does, and the labelled list outgrew the Guide's reply budget.
-    lines = [f"\"{a.example}\"" for a in _ACTS if a.intent not in _BOARD_INTENTS and not a.intent.startswith("chat_")]
+    #: Template acts are named in the Guide's templates topic instead (L-chat-289).
+    lines = [f"\"{a.example}\"" for a in _ACTS if a.intent not in _BOARD_INTENTS | _TEMPLATE_INTENTS and not a.intent.startswith("chat_")]
     return {
         "id": "chat-acts",
         "title": "Things Chat does for you",
@@ -496,6 +534,7 @@ ACT_HELP_TOPICS: dict[str, tuple[str, ...]] = {
     "unlink": ("links",), "tag": ("tags-categories", "tag-manager", "suggested-tags"),
     "untag": ("tags-categories", "tag-manager"), "move": ("tags-categories",), "delete": ("undo-bin",), "restore": ("undo-bin",),
     "rename_tag": ("tags-categories", "tag-manager"), "rename_category": ("tags-categories",), "create_category": ("tags-categories",), "delete_category": ("tags-categories",), "merge_categories": ("tags-categories",), "delete_tag": ("tags-categories", "tag-manager"), "edit_text": ("undo-bin",), "to_reminders": ("reminders",),
+    "make_template": ("templates",), "template_section": ("templates",), "delete_template": ("templates",), "show_template": ("templates",),
     "delete_document": ("documents",), "delete_skill": ("skills",), "board_card": ("whiteboard",), "make_map": ("mind-maps",), "board_shape": ("whiteboard",), "board_library": ("whiteboard",), "board_link": ("whiteboard",), "board_move": ("whiteboard",), "board_words": ("whiteboard",), "board_remove": ("whiteboard",), "map_node": ("mind-maps",), "map_link": ("mind-maps",), "make_diagram": ("whiteboard",), "make_document": ("documents",), "make_skill": ("skills",), "check_learned": ("memory",), "set_theme": ("appearance",), "remember": ("memory",), "counter": ("capture",),
     #: Not pin: Favourites says what a pinned note is, not how to pin one, so
     #: the act's line leads "how do I pin a note" and Favourites follows.

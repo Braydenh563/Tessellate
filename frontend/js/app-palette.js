@@ -621,7 +621,7 @@
       keywords: `${row.keys} ${row.find || ""} ${(row.synonyms || []).join(" ")}`,
       body: row.haystack,
       run: paletteLater(async () => {
-        await openSettingsModal(row.section);
+        if (!row.el?.closest("#appearance-panel")) await openSettingsModal(row.section);
         openSettingRow(row);
       }),
     }));
