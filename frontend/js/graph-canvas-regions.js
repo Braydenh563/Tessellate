@@ -698,6 +698,6 @@
     return s.topicColour ? s.topicColour(String(topic.id)) : GC.s.gcTokens.muted;
   }
 
-  Object.assign(GC, { gcCat, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcHideTopic, gcOpenTopic, gcPlateAtWorld, gcPlateTitle, gcRenameTopicInline, gcResetTopicEdits, gcShowTopic, gcTopicCore, gcTopicMembers, gcTopicSummaries, gcTreeFrameNodes });
+  Object.assign(GC, { gcSaveTopicName, gcCat, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcHideTopic, gcOpenTopic, gcPlateAtWorld, gcPlateTitle, gcRenameTopicInline, gcResetTopicEdits, gcShowTopic, gcTopicCore, gcTopicMembers, gcTopicSummaries, gcTreeFrameNodes });
   Object.assign(window, { gcCat, gcOpenTopic, gcRenameTopicInline, gcTopicMembers, gcTopicSummaries, gcTreeFrameNodes });
 })();

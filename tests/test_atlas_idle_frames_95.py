@@ -24,6 +24,7 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
+from tests._js_scope import unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
 AV = frontend_text("avatars.js")
@@ -186,7 +187,7 @@ process.stdout.write(JSON.stringify(out));
     assert _node(src) == {"none": 0, "head": 156, "shared": 0, "loop": 0}
 
 
-LIFE = unwrapped((ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8"))
+LIFE = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-life.js")
 
 
 @needs_node

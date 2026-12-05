@@ -263,7 +263,7 @@ function spaceMenuOption({ id, name, icon, deletable, hiddenFromAll, isPrivate }
   row.appendChild(option);
 
   //: Every space exports itself (WORLD_CLASS_PLAN 27.1, Spaces), the default one too.
-  const tools = [["ph-export", `Export ${name} as a notebook folder`, () => exportSpace(id, name)]];
+  const tools = [["ph-export", `Export ${name} as a zip`, () => privateSpaces("export", id)]];
   if (deletable) {
     //: Hide from All spaces (the glyph carries the state, the title says what
     //: pressing does), rename, delete, each naming its space (audit 1030 Y4).

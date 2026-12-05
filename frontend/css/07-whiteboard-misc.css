@@ -9521,8 +9521,8 @@ summary > .ph-lead,
 }
 
 #entry-list .link-connection > .menu-wrap > button {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
   min-height: 0;
   padding: 0;
   margin-inline-end: var(--space-1);
@@ -9579,8 +9579,8 @@ summary > .ph-lead,
     align-self: center;
   }
   #entry-list .link-connection > .menu-wrap > button {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: var(--control-h-hit);
+    height: var(--control-h-hit);
     min-width: 0;
     min-height: 0;
     margin-inline-end: 0;

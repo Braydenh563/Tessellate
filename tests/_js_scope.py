@@ -219,6 +219,31 @@ def _without_sc_kit(body: list[str]) -> list[str]:
     return text.split("\n")
 
 
+#: A script carved into sibling files that load right after it and attach to its names (LEDGER L624, the 800-line bar):
+#: a test that means "the file's code" reads the parent and its siblings joined, as it read the one file before the carve.
+SPLIT_SIBLINGS = {"atlas-life.js": ("atlas-flat.js", "atlas-morph.js")}
+
+
+def unwrapped_whole(path) -> str:
+    """`unwrapped` of a script, then of each sibling carved out of it (`SPLIT_SIBLINGS`)."""
+    from pathlib import Path
+
+    path = Path(path)
+    parts = [unwrapped(path.read_text(encoding="utf-8"))]
+    parts += [unwrapped((path.parent / name).read_text(encoding="utf-8")) for name in SPLIT_SIBLINGS.get(path.name, ())]
+    return "\n".join(parts)
+
+
+def raw_whole(path) -> str:
+    """The script as written, then each sibling carved out of it as written."""
+    from pathlib import Path
+
+    path = Path(path)
+    parts = [path.read_text(encoding="utf-8")]
+    parts += [(path.parent / name).read_text(encoding="utf-8") for name in SPLIT_SIBLINGS.get(path.name, ())]
+    return "\n".join(parts)
+
+
 _COPIES: dict = {}
 
 
@@ -233,7 +258,7 @@ def unwrapped_copy(path):
     if path not in _COPIES:
         folder = _COPIES.setdefault("dir", Path(tempfile.mkdtemp(prefix="unwrapped-")))
         copy = folder / path.name
-        copy.write_text(unwrapped(path.read_text(encoding="utf-8")), encoding="utf-8")
+        copy.write_text(unwrapped_whole(path), encoding="utf-8")
         _COPIES[path] = copy
     return _COPIES[path]
 

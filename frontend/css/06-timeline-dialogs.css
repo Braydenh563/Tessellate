@@ -2044,8 +2044,8 @@
 /* The read toggle is a small circle, not a full toolbar button: it marks
    state, it is not the row's main action. */
 #notif-panel .notif-row .notif-read-toggle {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
   min-width: 0;
   padding: 0;
   border-color: transparent;
@@ -2069,8 +2069,8 @@
   grid-row: 1;
 }
 #notif-panel .notif-row .notif-dismiss {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
   min-width: 0;
   padding: 0;
   border-color: transparent;

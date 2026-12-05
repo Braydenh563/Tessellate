@@ -25,12 +25,13 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
+from tests._js_scope import unwrapped_whole
 from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 MOTION = unwrapped((JS / "atlas-motion.js").read_text(encoding="utf-8"))
-LIFE = unwrapped((JS / "atlas-life.js").read_text(encoding="utf-8"))
+LIFE = unwrapped_whole(JS / "atlas-life.js")
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 

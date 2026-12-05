@@ -10,10 +10,11 @@ breath's Web Animation froze at any moment (torso 1.0132 vs 1.0141) and the poin
 from __future__ import annotations
 
 from pathlib import Path
+from tests._js_scope import raw_whole
 
 ROOT = Path(__file__).resolve().parent.parent
 RENDER = (ROOT / "scripts" / "render_desk_frames.js").read_text(encoding="utf-8")
-LIFE = (ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8")
+LIFE = raw_whole(ROOT / "frontend" / "js" / "atlas-life.js")
 
 
 def test_source_text_the_tail_is_held_by_the_figure_s_own_hook() -> None:
