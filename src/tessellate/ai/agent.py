@@ -137,15 +137,6 @@ def _plans():  # noqa: ANN202
     return act_registry.plans
 
 
-def _change_diff(name: str, arguments: dict, undo: dict | None) -> dict | None:
-    """An edit's lines out and in, drawn under its step (row 3's diff after)."""
-    if name != "edit_note" or not isinstance(undo, dict) or "content" not in (arguments or {}):
-        return None
-    return _plans().edit_diff(
-        str((undo.get("arguments") or {}).get("content") or ""), str(arguments["content"])
-    )
-
-
 def _count_call() -> None:
     """Charge one tool call to the run this turn belongs to, if any (Phase E)."""
     spend = run_budget.current()
@@ -212,7 +203,7 @@ def _record_call(
         change = {
             "tool": name,
             "label": result.get("label") or name,
-            "diff": _change_diff(name, arguments, undo),
+            "diff": _plans().change_diff(name, arguments, undo),
             "note_id": _change_note_id(name, result),
             "document_id": _change_document_id(name, result),
             "reminder_id": _change_reminder_id(name, result),
