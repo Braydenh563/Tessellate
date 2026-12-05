@@ -50,6 +50,8 @@ const afterFrames = (fn, n) => {{ calls.push("frames " + n); fn(); }};
 const nameMarkBuddyTab = () => "notes";
 const nameMarkBuddyControlBoxes = (tab) => calls.push("boxes " + tab);
 const nmb = {{}};
+//: The covers are fresh here (wc-lane-cp: a warm read in flight drops covers only once they are near their age limit).
+nmb.coversCool = () => false;
 {fn.group(0)}
 nmb.warmCovers();
 carried = false;
