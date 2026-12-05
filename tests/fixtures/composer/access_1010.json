@@ -155,6 +155,7 @@
     "chat_pin": "pin the chat about Paris",
     "chat_folder": "move the chat about Paris to the folder Trips",
     "make_template": "make a template from Weekly review",
+    "board_restore": "put the Launch shape back on the whiteboard",
     "make_goal": "make a goal called Learn Spanish with steps vocab and verbs",
     "goal_step": "add grammar to the Learn Spanish goal",
     "goal_tick": "tick vocab on the Learn Spanish goal",

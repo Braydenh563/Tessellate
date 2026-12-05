@@ -107,6 +107,7 @@ _BEFORE = {
     #: Board acts (L-chat-60): an item to move, reword, take off or connect, and the map's nodes.
     "board_move": ("draw a rectangle that says Launch on the whiteboard",), "board_words": ("draw a rectangle that says Launch on the whiteboard",),
     "board_remove": ("draw a rectangle that says Launch on the whiteboard",),
+    "board_restore": ("draw a rectangle that says Launch on the whiteboard", "take the Launch shape off the whiteboard"),
     "board_link": ("put the boiler note on the whiteboard", "put the gym log note on the whiteboard"),
     #: Template acts (L-chat-289): a saved template to change or delete.
     "template_section": ("make a template called Lab report with sections Aim, Method and Results",),

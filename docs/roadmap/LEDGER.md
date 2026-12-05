@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 13 | 0 | 0 | 0 | 13 |
+| chat | 0 | 12 | 0 | 0 | 0 | 12 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 0 | 2 |
 | general | 0 | 2 | 1 | 0 | 8 | 3 |
-| all | 96 | 30 | 2 | 5 | 27 | 128 |
+| all | 96 | 29 | 2 | 5 | 27 | 127 |
 
 ## graph
 
@@ -27,7 +27,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-281** `chat` open, M: Goal target days join the agenda: composer_plan 'what's due this week', the Timeline and the Dashboard due count. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
 - [ ] **L-chat-292** `chat` open, M: A goal step with a day becomes a reminder ('remind me about <step> friday'); ticking the reminder ticks the step. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
 - [ ] **L-chat-296** `chat` open, M: Chat act for editing a document's text with no model (the agent's edit_document has no registry act). From L-chat-288 act audit 2026-12-05. Evidence: act_registry.TOOL_ACTS: edit_document maps to no act
-- [ ] **L-chat-297** `chat` open, S: Chat act to restore a removed board item with no model (the agent's restore_board_item has no registry act). From L-chat-288 act audit 2026-12-05. Evidence: act_registry.TOOL_ACTS: restore_board_item maps to no act
 
 ## whiteboard
 

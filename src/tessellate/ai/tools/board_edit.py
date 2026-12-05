@@ -297,7 +297,10 @@ def _restore_board_item(session: Session, args: dict) -> dict:
     _restore_links(session, row, keep, end_kind)
     events.record(session, "created", _entity(kind), row.id, f"{kind} put back by the assistant", payload={"after": _state(kind, row)})
     session.commit()
-    return {"kind": kind, "item_id": row.id, "label": f"ph:arrow-counter-clockwise Put the {kind} back on the board"}
+    return {
+        "kind": kind, "item_id": row.id, "label": f"ph:arrow-counter-clockwise Put the {kind} back on the board",
+        "undo": {"tool": "delete_board_item", "arguments": {"kind": kind, "item_id": row.id}},
+    }
 
 
 def _shape_path(shape: str, x: float, y: float, w: float, h: float) -> str:
