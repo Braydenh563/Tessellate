@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9419, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12900, test files 3707, tests 26906, plan headings 700, app scripts 41, boot scripts 57, script files 592.
+Counts: frontend functions 9419, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12900, test files 3708, tests 26907, plan headings 700, app scripts 41, boot scripts 57, script files 592.
 
 ## Frontend functions (9419)
 
@@ -890,27 +890,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `autoGrowLimit` | frontend/js/settings-panes.js:32 |
 | `autoGrowStillFits` | frontend/js/settings-panes.js:170 |
 | `autoGrowVisible` | frontend/js/settings-panes.js:203 |
-| `catalogueRun` | frontend/js/settings-panes.js:943 |
+| `catalogueRun` | frontend/js/settings-panes.js:945 |
 | `chatDockReleaseRing` | frontend/js/settings-panes.js:353 |
 | `chatDockSuppressRing` | frontend/js/settings-panes.js:334 |
-| `checkForSourceUpdateNotice` | frontend/js/settings-panes.js:627 |
-| `currentZoom` | frontend/js/settings-panes.js:844 |
-| `downloadExport` | frontend/js/settings-panes.js:818 |
+| `checkForSourceUpdateNotice` | frontend/js/settings-panes.js:629 |
+| `currentZoom` | frontend/js/settings-panes.js:846 |
+| `downloadExport` | frontend/js/settings-panes.js:820 |
 | `fitChatEmpty` | frontend/js/settings-panes.js:292 |
 | `fitComposerToDock` | frontend/js/settings-panes.js:246 |
-| `hud` | frontend/js/settings-panes.js:890 |
+| `hud` | frontend/js/settings-panes.js:892 |
 | `initAutoGrow` | frontend/js/settings-panes.js:455 |
 | `initComposerResize` | frontend/js/settings-panes.js:369 |
-| `loadPreferences` | frontend/js/settings-panes.js:602 |
-| `markPrefsDirty` | frontend/js/settings-panes.js:793 |
-| `markPrefsSaved` | frontend/js/settings-panes.js:809 |
-| `nudgeZoom` | frontend/js/settings-panes.js:911 |
-| `paletteCaughtNow` | frontend/js/settings-panes.js:1009 |
+| `loadPreferences` | frontend/js/settings-panes.js:604 |
+| `markPrefsDirty` | frontend/js/settings-panes.js:795 |
+| `markPrefsSaved` | frontend/js/settings-panes.js:811 |
+| `nudgeZoom` | frontend/js/settings-panes.js:913 |
+| `paletteCaughtNow` | frontend/js/settings-panes.js:1011 |
 | `refitComposer` | frontend/js/settings-panes.js:271 |
 | `reportTimezone` | frontend/js/settings-panes.js:546 |
-| `savePrefs` | frontend/js/settings-panes.js:686 |
-| `setPreference` | frontend/js/settings-panes.js:650 |
-| `setZoom` | frontend/js/settings-panes.js:848 |
+| `savePrefs` | frontend/js/settings-panes.js:688 |
+| `setPreference` | frontend/js/settings-panes.js:652 |
+| `setZoom` | frontend/js/settings-panes.js:850 |
 | `watchOverlays` | frontend/js/settings-panes.js:467 |
 
 ### frontend/js/media.js (10)
@@ -33595,7 +33595,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26906)
+## Tests (26907)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35141,6 +35141,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_first_open_fetch.py | 10 |
 | tests/test_first_run_472.py | 15 |
 | tests/test_first_run_done.py | 3 |
+| tests/test_first_run_no_corner_toast_l_ui_288.py | 1 |
 | tests/test_first_run_prefs_q25.py | 3 |
 | tests/test_first_run_recovery_slide_l451.py | 3 |
 | tests/test_first_run_update_on_welcome_l451.py | 3 |
@@ -37918,7 +37919,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:90 |
+| Plan session briefs | docs/roadmap/LEDGER.md:88 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -37980,25 +37981,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:106 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:190 |
+| chat | docs/roadmap/LEDGER.md:104 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:188 |
 | documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:130 |
+| documents | docs/roadmap/LEDGER.md:128 |
 | general | docs/roadmap/LEDGER.md:42 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:94 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:202 |
+| graph | docs/roadmap/LEDGER.md:92 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:200 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:31 |
-| mindmap | docs/roadmap/LEDGER.md:142 |
+| mindmap | docs/roadmap/LEDGER.md:140 |
 | timeline | docs/roadmap/LEDGER.md:36 |
-| timeline | docs/roadmap/LEDGER.md:166 |
+| timeline | docs/roadmap/LEDGER.md:164 |
 | ui-modernisation | docs/roadmap/LEDGER.md:33 |
-| ui-modernisation | docs/roadmap/LEDGER.md:154 |
+| ui-modernisation | docs/roadmap/LEDGER.md:152 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:118 |
+| whiteboard | docs/roadmap/LEDGER.md:116 |
 | world-class | docs/roadmap/LEDGER.md:38 |
-| world-class | docs/roadmap/LEDGER.md:178 |
+| world-class | docs/roadmap/LEDGER.md:176 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

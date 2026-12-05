@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Fixed: on first run an Undo toast ("Season locale: empty to en-US and 1 more") came and went in the corner though nobody changed a setting; the app's own locale report no longer counts as a Settings change (L-ui-modernisation-288).
 - Dashboard: one category pie. The opt-in Notes by category donut duplicated Category mix and is gone; a dashboard that showed it shows Category mix (L-ui-modernisation-267).
 - Plans: UI_MODERNISATION Phase 12 to 12z checked against the code and the running app; built items moved to HISTORY, what is left is rows L-ui-modernisation-287 to 292.
 - Fixed: a menu opened by a touch hold (the companion's, the graph's, any pointer menu) no longer runs the row under your finger when you lift it; a pointer click counts only after a press that began on the menu.
