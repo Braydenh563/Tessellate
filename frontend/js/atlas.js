@@ -345,9 +345,10 @@ function atlasBuildDefs(svg, id) {
   const sower = id.endsWith("feminine") || !!lookSpec.cloak;
   fade("waist", sower ? 52 : 54, sower ? 58 : 63);
   fade("lowerin", sower ? 53 : 60, sower ? 50 : 52);
-  //: The band (the body's layer) holds the dress down to 56.5 and gives it to the lower body by 66 (`bend`, atlas-life.js).
-  fade("bandin", 56.5, 66);
-  fade("lowerrest", 66, 56.5);
+  //: The band (the body's layer) holds the dress down to 56.5 and gives it to the lower body by 59 (L-world-class-880):
+  //: the lower box turns about 31 55.5, so its offset from the band grows row by row; by 66 the two drew 4 to 6px apart.
+  fade("bandin", 56.5, 59);
+  fade("lowerrest", 59, 56.5);
   //: **The lower body's stipple of stars** (L742, the owner 2026-11-12: "the lower body gets texture"): a tile of uneven
   //: specks that her dress and his trail take over their nebula, so the wisps under `.atl-lw-lower` read as starry cloth in
   //: both looks. A pattern, not more specks: one tile of seven dots, and it moves with the lower body's own morph.

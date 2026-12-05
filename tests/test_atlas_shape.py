@@ -869,13 +869,14 @@ def test_the_lower_body_bends_from_the_join_and_does_not_shear_there():
     (and a timer that trailed the spring by a frame, 1.3 px worst) to the
     drawing split at the join: the dress's top is drawn again in the body's
     layer (`.atl-lower-band`), which takes the torso's transform on the
-    torso's own timeline, and fades out over 56.5 to 66 as the lower body's
-    drawing (`lowerrest`) fades in. The intent, no shear at the join, stands."""
+    torso's own timeline, and fades out over 56.5 to 59 as the lower body's
+    drawing (`lowerrest`) fades in. The intent, no shear at the join, stands; the fade
+    was 56.5 to 66 until L-world-class-880 measured a 6.45px double edge in its rows."""
     life = raw_whole(ROOT / "frontend" / "js" / "atlas-life.js")
     for gone in ("morph.unbend", "morph.bend", "MutationObserver", "transitionrun", "setTimeout(frame"):
         assert gone not in life, f"{gone}: the follow is the browser's own timeline now"
     assert "atl-lower-band" in ATLAS and "-bandin" in ATLAS and "-lowerrest" in ATLAS
-    assert 'fade("bandin", 56.5, 66);' in ATLAS and 'fade("lowerrest", 66, 56.5);' in ATLAS
+    assert 'fade("bandin", 56.5, 59);' in ATLAS and 'fade("lowerrest", 59, 56.5);' in ATLAS
     assert ".atl-lw-torso { transform-origin: 31px 60px;" in CSS, "the band swells and turns about the torso's own origin"
     # The band is drawn before the torso, in the torso's layer (its box takes every pose, loop and swell), so it sits under it.
     #: The band's drawing is its own function since the merge's size cap (`atlasLowerBand`), called on the torso's layer first.
