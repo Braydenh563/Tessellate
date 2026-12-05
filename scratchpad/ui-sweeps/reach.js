@@ -8,6 +8,9 @@
 // destinations no palette command names.
 //
 //   BASE=http://127.0.0.1:8791 [THEME=dark] [MAXD=4] [WORKERS=3] [SHARD=0/3] [SHARD2=0/8] node reach.js
+// Under the 600 s cap (L-general-89, 2026-12-05, quiet machine): SHARD=0/4, 2/4 and 3/4 whole
+// (337 s for 0/4), and 1/4 in thirds, SHARD=1/4 SHARD2=0/3, 1/3, 2/3 (512, 409, 505 s): its
+// depth-2 frontier is 42 nodes (Settings), the others 9 to 20. Six runs in all.
 // **What it does not see:** right-click menus, keyboard-only routes, controls
 // that appear only while something is selected, and anything behind a label
 // the allow-list below does not call navigation. A destination missing here is
@@ -154,13 +157,43 @@ async function home(page) {
 // Back to a node's state. A press that landed on an already-seen destination used
 // to cost a full replay from the dashboard; closing overlays and reading the page
 // is one round trip, and when it already is the node's state nothing is replayed.
-let replays = 0, restores = 0;
+let replays = 0, restores = 0, stepBacks = 0;
+// The same state: signature, and the presses on offer read without live labels
+// (a bell's unread count, the theme switch's wording), which changed under a
+// restore and sent 21 of 40 depth-1 restores to a full replay (L-general-89).
+const live = (k) => k.split(':')[0].replace(/Switch to (light|dark) mode/, 'Switch theme');
+const sameState = (now, node) => now.sig === node.sig
+  && JSON.stringify(now.candidates.map(live)) === JSON.stringify(node.candidates.map(live));
+// A press that moved to a sibling (a sub-tab, a Settings section) is undone by
+// the node's own last press, not a replay from the dashboard: on the same page
+// part and the same dialog only, so it can never pass for a different place.
+const onOf = (sig) => sig.split(' | ')[2] || '';
+const partOf = (sig) => sig.split(' | ')[0].split('~')[0];
+async function stepBack(page, node, now) {
+  const last = node.path[node.path.length - 1];
+  if (!last || onOf(now.sig) !== onOf(node.sig) || partOf(now.sig) !== partOf(node.sig)) return false;
+  if (!(await clickKey(page, last))) return false;
+  await standsAs(page, node);
+  if (!sameState(await look(page), node)) return false;
+  stepBacks++;
+  return true;
+}
+// Back to a node's state one layer at a time: three Escapes at once also shut
+// the dialog a node stands in (every Settings section), so each press there
+// cost a replay from the dashboard; one Escape, a look, and a step back first.
 async function restore(page, node) {
-  await L.closeOverlays(page);
-  const now = await look(page);
-  if (now.sig === node.sig && JSON.stringify(now.candidates) === JSON.stringify(node.candidates)) { restores++; return true; }
+  let now = await look(page);
+  for (let i = 0; ; i++) {
+    if (sameState(now, node)) { restores++; return true; }
+    if (await stepBack(page, node, now)) return true;
+    if (i === 3) break;
+    await page.keyboard.press('Escape').catch(() => {});
+    await page.waitForTimeout(100);
+    now = await look(page);
+  }
+  if (process.env.WHY) { const w = now.sig !== node.sig ? 'sig' : 'cands'; T[w] = (T[w] || 0) + 1; if (Math.random() < 0.05) console.log('  WHY ' + w + ': ' + (w === 'sig' ? now.sig + ' <> ' + node.sig : JSON.stringify(now.candidates.filter((k) => !node.candidates.includes(k)).concat(['--'], node.candidates.filter((k) => !now.candidates.includes(k)))))); }
   replays++;
-  return replay(page, node.path);
+  return replay(page, node);
 }
 // L-general-89: the first step of a path that landed on a tab page is a direct
 // route (switchTab, the call the tab button makes), not home plus a click: the
@@ -281,24 +314,27 @@ const clickKey = timed('click', 'nClick', clickKey0);
         { const t = Date.now(); await pg.waitForTimeout(waitMs); T.wait += Date.now() - t; }
         const now = await look(pg);
         // Nothing opened: the page is as it was, no replay needed for the next press.
-        inPlace = now.sig === node.sig && JSON.stringify(now.candidates) === JSON.stringify(node.candidates);
+        inPlace = sameState(now, node);
         if (seen.has(now.sig)) continue;
         const path = [...node.path, key];
-        const pg = now.sig.split(' | ')[0].split('~')[0];
-        if (depth === 1 && /^tab-/.test(pg) && !/ \| ON:/.test(now.sig)) tabOf.set(key, pg);
+        const pageId = now.sig.split(' | ')[0].split('~')[0];
+        if (depth === 1 && /^tab-/.test(pageId) && !/ \| ON:/.test(now.sig)) tabOf.set(key, pageId);
         seen.set(now.sig, { depth, path, name: path.map((k) => k.split('|').slice(1).join('|')).join(' > ') });
         if (depth < MAXD) next.push({ path, sig: now.sig, candidates: now.candidates, page: now.sig.split(' | ')[0] });
       }
       if (process.env.DEBUG) console.log(`  depth ${depth} node ${n}/${frontier.length} done, ${seen.size} destinations, ${Math.round((Date.now() - T0) / 1000)}s`);
     };
     await Promise.all(pages.map(async (pg) => { for (let node; (node = queue.shift());) await processNode(pg, node); }));
-    console.log(`depth ${depth} (${Math.round((Date.now() - T0) / 1000)}s, ${NW} browsers): replays ${replays}, cheap restores ${restores}, ${[...seen.values()].filter((s) => s.depth === depth).length} new destinations (frontier ${next.length})`);
+    console.log(`depth ${depth} (${Math.round((Date.now() - T0) / 1000)}s, ${NW} browsers): replays ${replays}, cheap restores ${restores}, step-backs ${stepBacks}, ${[...seen.values()].filter((s) => s.depth === depth).length} new destinations (frontier ${next.length})`);
     // SHARD=i/n: the depth-1 frontier is split so each run fits the 600 s cap;
     // a destination's depth and palette check are the same in any shard.
     // SHARD2=i/n splits the depth-2 frontier the same way (L-general-77): one
     // depth-1 shard's depth 3 is about 58 nodes of 45 presses, past the cap.
     const [si, sn] = (process.env.SHARD || '0/1').split('/').map(Number);
     const [ti, tn] = (process.env.SHARD2 || '0/1').split('/').map(Number);
+    // By path, not by finish order: three browsers push in whatever order they finish, so an
+    // unsorted shard took a different set each run (13 depth-2 nodes in one run, 37 in the next).
+    next.sort((a, b) => (a.path.join('>') < b.path.join('>') ? -1 : 1));
     frontier = depth === 1 ? next.filter((_, i) => i % sn === si) : depth === 2 ? next.filter((_, i) => i % tn === ti) : next;
     await report(depth);
     console.log('TIMERS ms ' + JSON.stringify(T));
