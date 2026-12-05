@@ -1,6 +1,9 @@
-"""L-ui-modernisation-20: aurora and microbes ask for 15 frames a second and
+"""Source text: the frame rate and per-frame scaling live in canvas scripts that need a browser animation loop; the text pins the constants a sweep measured.
+
+L-ui-modernisation-20: aurora and microbes ask for 15 frames a second and
 scale their per-frame motion by how many old frames a draw stands for, so
-they look the same and draw half as often on a machine that runs 30."""
+they look the same and draw half as often on a machine that runs 30.
+"""
 
 from __future__ import annotations
 

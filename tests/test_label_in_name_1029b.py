@@ -62,7 +62,9 @@ def test_the_tidy_button_names_the_count_it_draws() -> None:
 
 def test_the_welcome_skip_button_is_named_by_its_own_words() -> None:
     text = _body(_read("onboarding.js"), 'const skip = $("onboarding-skip");')
-    assert "aria-label" not in text, "its title is the tooltip; the words name the button"
+    # L-ui-modernisation-33 folds " the tour" away on phones, so the name is set to the full words, which still
+    # contain what is drawn ("Skip"): the label stays in the name (WCAG 2.5.3); any other aria-label would not.
+    assert text.count("aria-label") == 2 and 'skip.setAttribute("aria-label", "Skip the tour")' in text, "the words name the button"
     assert "skip.title = last" in text
 
 

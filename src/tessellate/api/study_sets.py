@@ -12,11 +12,11 @@ from __future__ import annotations
 
 import json
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database_base import stamp
 from tessellate.core.database_models_more import Document
+from tessellate.repo import study as repo
 
 KINDS = {"quiz": "Quiz", "deck": "Flashcards"}
 
@@ -38,7 +38,7 @@ def _text(kind: str, name: str, cards: list) -> str:
 
 
 def _find(session: Session, title: str, kind: str) -> Document | None:
-    rows = session.scalars(select(Document).where(Document.deleted_at.is_(None), Document.properties.like("%study%")))
+    rows = repo.marked_rows(session)
     return next((d for d in rows if d.title == title and (marked(d) or {}).get("kind") == kind), None)
 
 
@@ -48,8 +48,7 @@ def _save(session: Session, record: dict) -> None:
     doc = _find(session, title, kind)
     if record.get("cards"):
         if doc is None:
-            doc = Document(title=title, file_type="md")
-            session.add(doc)
+            doc = repo.add(session, title)
         doc.content = _text(kind, name, record["cards"])
         kept = {**(marked(doc) or {}), "kind": kind, "retake": record.get("retake", ""), "cards": len(record["cards"])}
     elif doc is not None and record.get("answered"):
@@ -80,7 +79,7 @@ def questions(content: str) -> str:
 def count(session: Session) -> int:
     """How many documents are quizzes or decks, counted apart from documents
     as `routes_library._totals` counts its documents."""
-    rows = session.scalars(select(Document).where(Document.properties.like("%study%")))
+    rows = repo.marked_rows(session, live_only=False)
     return sum(1 for d in rows if marked(d))
 
 

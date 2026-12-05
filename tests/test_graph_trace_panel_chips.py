@@ -1,5 +1,5 @@
 """The graph Trace panel: a route reads as chip, arrow, chip, and its
-"Generate from path" opener is an enabled secondary button with a split-menu
+"Generate from path" opener is an enabled filled button (L-graph-22) with a split-menu
 chevron (owner's bugs, three of them)."""
 
 from __future__ import annotations
@@ -29,12 +29,14 @@ def test_the_route_arrow_is_visible_and_the_reason_is_not_a_line_of_text():
     assert 'how.className = "graph-trace-connector-label visually-hidden"' in js
 
 
-def test_the_story_opener_rests_as_the_secondary_button_with_token_gaps():
+def test_the_story_opener_rests_as_the_filled_button_with_token_gaps():
+    """Reads CSS because a resting recipe (fill, gap tokens) is a stylesheet fact; the contrast is measured in test_trace_story_contrast_h."""
+    # Intent moved with L-graph-22 (owner bug H, tests/test_trace_story_contrast_h.py): it is the trace card's one
+    # action, so it is the filled recipe, not the secondary ghost; it stays enabled-looking and keeps the token gap.
     css = (CSS / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
     opener = _rule(css, ".story-mode-btn")
-    assert "var(--on-accent)" not in opener  # white on a pale glass read as disabled
-    assert "var(--btn-quiet-bg)" in opener
-    assert "var(--ghost-btn-border)" in opener
+    assert "var(--on-accent)" in opener and "var(--accent-surface)" in opener
+    assert "var(--btn-quiet-bg)" not in opener and "var(--ghost-btn-border)" not in opener
     assert "display: inline-flex" in opener
     assert "gap: var(--space-2)" in opener
 
