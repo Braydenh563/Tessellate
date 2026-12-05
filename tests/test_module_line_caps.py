@@ -46,7 +46,7 @@ CAPS = {
     "ai/tools/tool_web.py": 157,
     "ai/tools/tool_write.py": 539,
     #: The overlay engine's constants and its method groups moved out whole to engine_*.py (audit K24): 4,845 lines before. `Engine` inherits the four mixins.
-    "core/overlay/engine.py": 1793,
+    "core/overlay/engine.py": 1694,
     "core/overlay/engine_consts.py": 600,
     "core/overlay/engine_flight.py": 490,
     "core/overlay/engine_frames.py": 308,
