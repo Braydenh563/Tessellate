@@ -5,7 +5,7 @@ to the list and the bar with it."""
 
 from pathlib import Path
 
-CSS = Path(__file__).resolve().parent.parent / "frontend" / "css" / "10-responsive.css"
+CSS = Path(__file__).resolve().parent.parent / "frontend" / "css" / "library-lazy.css"
 SELECTOR = (
     "#tab-library > #library-subtabs:has(~ #library-view-whiteboard:not(.hidden) "
     "> #wb-canvas-view:not(.hidden)) {"
