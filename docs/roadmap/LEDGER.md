@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 106 | 4 | 0 | 16 | 206 |
+| ui-modernisation | 96 | 104 | 4 | 0 | 16 | 204 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 6 | 0 | 0 | 0 | 6 |
 | general | 0 | 4 | 3 | 0 | 8 | 7 |
-| all | 96 | 116 | 7 | 0 | 24 | 219 |
+| all | 96 | 114 | 7 | 0 | 24 | 217 |
 
 ## graph
 
@@ -90,7 +90,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L438** `ui-modernisation` open, S: Measure dark theme axe target-size/scrollable-region and 1024 width. From OPEN.md:3611. Evidence: Sweep gap; needs THEME=dark axe run
 - [ ] **L439** `ui-modernisation` open, M: Finish help audit: press-drawn menus, JS popovers, Find/dock at 1440, list/outline/find at 390 and 1024, dark. From OPEN.md:975; OPEN.md:3205; OPEN.md:3889. Evidence: Source-level checks exist; a driven browser audit of '/' menu, message menu, board menus not done (needs sweep)
 - [ ] **L440** `ui-modernisation` open, M: Record Radix/shadcn/APG element comparison (Brief 92b). From SESSION_BRIEFS.md:291. Evidence: No Radix block in HISTORY; E19 W20
-- [ ] **L441** `ui-modernisation` open, M: Unify #attach-image 999px radius with #attach-note at 390 px. From OPEN.md:803; OPEN.md:2236. Evidence: 07-whiteboard-misc.css:3634 comment on spread; 04-chat-dock-appearance.css:2852 only has-attachments; radius equality unverified
 - [ ] **L442** `ui-modernisation` open, M: Decide and build a non-modal Guide sheet so the scrim stops dimming the app. From OPEN.md:973; OPEN.md:3016. Evidence: Only appearance-panel is non-modal (appearance-panel-own-lazy.css:3); Guide sheet scrim unchanged, no commit found
 - [ ] **L443** `ui-modernisation` open, M: Decide and fix the Notes dock wrapping to two rows at 1280-1500 with the rail open. From OPEN.md:1486; OPEN.md:1830. Evidence: Row calls it a judgement vs DESIGN.md seven-at-most; needs owner decision
 - [ ] **L444** `ui-modernisation` open, M: Align opened row first line with the chevron (2.6px offset, use 1lh line box). From OPEN.md:1951; OPEN.md:3546. Evidence: 2.6px offset, no fix recorded
@@ -101,7 +100,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L449** `ui-modernisation` open, M: Give the 110 controls with no keyboard focus change a visible focus state (a11yname.js, status-item, ghost.small). From OPEN.md:1815; OPEN.md:1833; OPEN.md:2917. Evidence: No HISTORY/test closing it found by grep; repeats row 1833 (1430). Not re-run
 - [ ] **L450** `ui-modernisation` open, M: Density decision 1: apply panel padding 12 and gutter 8 and fix Notes dock wrap at 1440. From OPEN.md:1845; OPEN.md:3806. Evidence: Design decision pending; Notes dock wrap tied to row 1830
 - [ ] **L451** `ui-modernisation` open, M: Reduce the first-run queue (welcome, recovery key, updates) from 3 acts before dashboard. From OPEN.md:1805; OPEN.md:2600. Evidence: No change found to the first-run queue; row stands
-- [ ] **L453** `ui-modernisation` open, M: Mount confirmDialog/promptDialog above modals instead of beneath. From OPEN.md:2758. Evidence: Verified open; app.js at gzip ratchet
 - [ ] **L454** `ui-modernisation` open, M: Make the eight dialogs bottom sheets at 390 (Brief 59). From OPEN.md:2918. Evidence: Brief 59; no bottom-sheet rule found for those dialogs in 10-responsive.css
 - [ ] **L455** `ui-modernisation` open, M: Brief 56 measures: 1024/820, dark counts, chat, doc AI panel. From OPEN.md:2920. Evidence: Measures not taken; sweep work
 - [ ] **L456** `ui-modernisation` open, M: Density decision 7: chat bubble metadata and library cards. From OPEN.md:3805. Evidence: Only note cards changed
