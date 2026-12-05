@@ -184,7 +184,7 @@ def test_a_help_popover_is_never_laid_over_its_own_trigger():
     answer (below, above, else the roomier side capped and scrolling) and the
     cap is cleared when it closes. `scratchpad/ui-sweeps/tidyflows.js PART=718` measures
     it in a 360px-high window."""
-    menus = _read("menus.js")
+    menus = _read("menus-help.js")
     place = menus[menus.index("function placeHelpPopover") : menus.index("const openHelpPopovers")]
     assert "menuSidePlan(box.height, anchor, 10, margin)" in place
     assert "innerHeight - margin - box.height" not in place.replace("window.", "")

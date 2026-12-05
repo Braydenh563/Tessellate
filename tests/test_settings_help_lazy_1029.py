@@ -10,6 +10,7 @@ Playwright run; these are source pins for where the call sits.
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import with_pieces
 
 _JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 JS = (_JS / "settings.js").read_text(encoding="utf-8") + (_JS / "settings-pane-tools.js").read_text(encoding="utf-8")
@@ -63,7 +64,7 @@ def test_leaving_help_and_closing_the_sheet_release_their_nodes() -> None:
     wiring = (root / "settings-wiring.js").read_text(encoding="utf-8")
     close = wiring[wiring.index("function closeShortcuts()") :]
     assert 'document.dispatchEvent(new Event("sheet-closed"));' in close[: close.index("\n}\n")]
-    reveal = (root / "reveal-targets.js").read_text(encoding="utf-8")
+    reveal = with_pieces("reveal-targets.js")
     assert 'document.addEventListener("sheet-closed"' in reveal
     assert 'overlay.querySelectorAll(".shortcut-list")' in reveal and "list.replaceChildren()" in reveal
     html = (root.parent / "index.html").read_text(encoding="utf-8")

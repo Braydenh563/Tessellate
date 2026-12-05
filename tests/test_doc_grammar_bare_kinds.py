@@ -63,7 +63,7 @@ def test_every_reader_of_the_asked_lints_goes_through_findings_or_the_span_only_
         name for name, text in readers.items() if re.search(r"(?<!function )docGrammarAsk\(", text)
     }
     # composer-lint.js (the chat box underlines, L-chat-227) reads the lints through `docGrammarFindings` too.
-    assert callers == {"composer-lint.js", "documents-prose-grammar.js", "whiteboard-map-more.js"}, callers
+    assert callers == {"composer-lint.js", "documents-prose-grammar.js", "whiteboard-map-grammar.js"}, callers
     merge = readers["documents-languagetool.js"]
     body = merge[
         merge.index("async function merge(") : merge.index("window.docSpell.languageTool = merge;")

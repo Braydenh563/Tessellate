@@ -49,13 +49,15 @@ function fakeTray({ open = false } = {}) {
 """
 
 MENUS = (JS / "menus.js").read_text(encoding="utf-8")
+#: The help popovers and their closers moved to menus-help.js (L624).
+HELP = (JS / "menus-help.js").read_text(encoding="utf-8")
 
 
 def _menus_closers() -> str:
     """The drag flag and the page-wide popover closers, cut out of menus.js so a
     stub page can drive them without the other fifteen hundred lines."""
     flag = MENUS[MENUS.index("const dragFlag = (() => {"):MENUS.index("function closeActionMenusOnScroll")]
-    closers = MENUS[MENUS.index("const openHelpPopovers = new Set();"):MENUS.index("function wireHelpPopover")]
+    closers = HELP[HELP.index("const openHelpPopovers = new Set();"):HELP.index("function wireHelpPopover")]
     return flag + closers
 
 
@@ -294,8 +296,8 @@ def test_the_chat_source_card_carries_its_reference_and_the_drag_lists_it() -> N
 
 
 def test_the_drag_state_is_read_by_the_closers_and_nothing_else_keeps_its_own_flag() -> None:
-    assert MENUS.count("dragFlag.active()") >= 3, "outside click, popover scroll and menu scroll all ask"
-    other = [p.name for p in JS.glob("*.js") if p.name != "menus.js" and re.search(r"\bconst dragFlag\b|new Set\(\);\s*let endedAt", p.read_text(encoding="utf-8"))]
+    assert (MENUS + HELP).count("dragFlag.active()") >= 3, "outside click, popover scroll and menu scroll all ask"
+    other = [p.name for p in JS.glob("*.js") if p.name not in ("menus.js", "menus-help.js") and re.search(r"\bconst dragFlag\b|new Set\(\);\s*let endedAt", p.read_text(encoding="utf-8"))]
     assert other == []
 
 

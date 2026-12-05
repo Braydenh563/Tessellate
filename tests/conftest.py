@@ -576,9 +576,9 @@ def _forget_asked_image_readers():
 
 @pytest.fixture(autouse=True)
 def _forget_span_reviews():
-    """`routes_timeline` keeps a span's model review per process; a test's
+    """`timeline_span` keeps a span's model review per process; a test's
     note ids repeat in the next test's notebook."""
-    module = sys.modules.get("tessellate.api.routes_timeline")
+    module = sys.modules.get("tessellate.api.timeline_span")
     if module is not None:
         module._SPAN_SAID.clear()
         module._SPAN_FLIGHTS.clear()

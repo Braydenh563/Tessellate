@@ -156,7 +156,7 @@ UTILITIES = {
     "desktop shortcut": ("settings-controls.js", 'apiJson("/system/desktop-shortcut"', "Settings, About, Maintenance, Make a desktop shortcut", "maintenance"),
     "uninstall steps": ("settings-controls.js", "function openUninstallSteps()", "Settings, About, Maintenance, Uninstall", "maintenance"),
     "private chat": ("chat-private.js", "function chatPrivateToggle()", "Chat, the gear under the message box, Private chat", "chat-private"),
-    "insert template": ("app-palette.js", "label: `ph:note-blank Insert template: ${template.name}`,", "the palette's insert template", "insert-template"),
+    "insert template": ("palette-utility.js", "label: `ph:note-blank Insert template: ${template.name}`,", "the palette's insert template", "insert-template"),
 }
 
 
@@ -293,7 +293,7 @@ def test_the_board_zoom_keys_are_in_the_keys_sheet_and_the_guide() -> None:
     Guide's keys topic all say the same keys."""
     from tessellate.ai.help_chat import HELP_TOPICS
 
-    commands = (FRONTEND / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+    commands = with_pieces("whiteboard-commands.js")
     assert 'label: "Zoom to 100%", keys: "Ctrl+1"' in commands
     assert 'label: "Fit everything", keys: "Ctrl+0"' in commands
     assert '{ cmd: "zoom-fit", also: ["Shift+1"] }' in commands
@@ -747,7 +747,7 @@ def test_map_build_up_and_level_stepping_are_in_the_keys_sheet_the_menus_and_the
     """INBOX 1774: Alt+= and Alt+- step the levels (the Keys sheet, the palette and
     the map menus), and Build up branch by branch presents the map from the
     centre out; the Guide says both in the controls' words."""
-    commands = (FRONTEND / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+    commands = with_pieces("whiteboard-commands.js")
     assert 'keys: ["Alt+=", "Alt+-"]' in commands
     html = index_html_text()
     assert "<span>Build up branch by branch</span>" in html

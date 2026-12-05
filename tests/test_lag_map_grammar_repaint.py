@@ -18,8 +18,10 @@ from pathlib import Path
 
 import pytest
 
+from tests._app_js import with_pieces
+
 ROOT = Path(__file__).resolve().parents[1]
-MORE = (ROOT / "frontend" / "js" / "whiteboard-map-more.js").read_text(encoding="utf-8")
+MORE = with_pieces("whiteboard-map-more.js")
 
 
 def _fn(src: str, head: str) -> str:

@@ -4141,6 +4141,7 @@ def test_one_builder_draws_a_thinking_fold() -> None:
     one builder; a second one, a fold in the markup, or a stylesheet giving
     one surface's body its own look fails here."""
     js = {path.name: path.read_text(encoding="utf-8") for path in JS}
+    js["help-chat.js"] = with_pieces("help-chat.js")  # the streamed turn is help-chat-stream.js (L624)
     fold_classes = [
         (name, m.group(0))
         for name, text in js.items()
@@ -4203,6 +4204,7 @@ def test_an_assistant_head_asks_one_function_for_its_face() -> None:
     setting changes them all and a new surface cannot draw a face of its own
     that ignores it."""
     js = {path.name: path.read_text(encoding="utf-8") for path in JS}
+    js["help-chat.js"] = with_pieces("help-chat.js")  # the streamed turn is help-chat-stream.js (L624)
     #: Atlas's drawing calls belong to the decider, atlas.js and avatars.js
     #: (their own files), the welcome card's large greeting, Settings' find
     #: row (a result's icon, not a reply head) and the palette row's face (`paletteRowParts`, app-features.js).
@@ -5934,7 +5936,7 @@ def test_a_rows_repeated_action_is_quiet_and_three_fold_into_its_menu() -> None:
 
 def test_a_shortcuts_keys_are_its_rebind_button() -> None:
     """The key chip is the button (title "Change"); no column of Change."""
-    body = _function_body((ROOT / "frontend" / "js" / "reveal-targets.js").read_text(encoding="utf-8"), "buildShortcutList")
+    body = _function_body((ROOT / "frontend" / "js" / "shortcut-sheet.js").read_text(encoding="utf-8"), "buildShortcutList")
     assert '"ghost small quiet shortcut-key"' in body and "change.append(combo, pen)" in body
     assert 'change.title = capturing ? "Cancel" : "Change"' in body
     assert "textContent = capturingShortcut === id ? \"Cancel\" : \"Change\"" not in body
@@ -6214,7 +6216,7 @@ def test_a_long_list_is_typed_to_through_the_one_recipe() -> None:
     body = selects.split("function listFilter(", 1)[1][:3000]
     assert 'field.className = "search-field list-filter hidden"' in body
     assert 'event.key === "Escape"' in body and "list-filter-empty" in body
-    wiring = (ROOT / "frontend" / "js" / "reveal-targets.js").read_text(encoding="utf-8")
+    wiring = frontend_text("reveal-targets.js")
     assert "listFilter(list, { label: \"Filter shortcuts\" })" in wiring.split("function buildShortcutList", 1)[1][:4000]
     spaces = (ROOT / "frontend" / "js" / "spaces-find.js").read_text(encoding="utf-8")
     assert "listFilter(menu," in spaces.split("function renderSpaceMenu", 1)[1][:3000]
@@ -6639,6 +6641,7 @@ PANEL_FIXED_JS = {
     "tag-suggest.js": "an anchored suggestion panel",
     "update-dialogs.js": "update prompts: small, blocking",
     "whiteboard-export.js": "the export dialog, moved from whiteboard.js with its anchored panel",
+    "whiteboard-map-propose.js": "the map proposal's review dialog, moved from whiteboard-export.js with it (L624)",
     "whiteboard-map-marks.js": "the marker and filter popovers, moved from whiteboard-map.js",
     "whiteboard-format-colour.js": "the colour popover, an anchored panel moved from whiteboard-format.js",
     "whiteboard-map-dialogs.js": "anchored map panels",

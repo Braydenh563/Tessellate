@@ -657,7 +657,7 @@ EXEMPT: dict[str, str] = {
     "first-run.js:firstStepsSample": "job: starts or stops work or a model; deletes no user data",
     "graph-canvas-regions.js:gcShowTopic": "read: reads a topic summary",
     "graph-popup.js:openGraphLinkPanel": "read: reads or asks the model; shows a result, writes nothing",
-    "help-chat.js:helpChatStreamTurn": "read: reads or asks the model; shows a result, writes nothing",
+    "help-chat-stream.js:helpChatStreamTurn": "read: reads or asks the model; shows a result, writes nothing",
     "library-ocr-edit.js:analyseMediaRow": "read: asks the model to read a picture",
     "library-render.js:libraryActions": "purge: Delete for good in the bin is permanent by design, behind a confirm that says so",
     "library-ocr-readers.js:ocrReadRange": "read: reads or asks the model; shows a result, writes nothing",

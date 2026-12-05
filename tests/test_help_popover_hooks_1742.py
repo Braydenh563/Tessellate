@@ -22,7 +22,7 @@ def _file(name: str) -> str:
 
 
 def test_the_shared_listener_calls_the_hooks():
-    menus = _file("menus.js")
+    menus = _file("menus-help.js")
     assert "if (!entry.panel._instead?.()) entry.toggle();" in menus
     open_body = menus[menus.index("  const open = () => {") : menus.index("  entry.toggle = () => {")]
     assert open_body.index("panel._beforeOpen?.();") < open_body.index("placeHelpPopover(panel, trigger);") < open_body.index("panel._afterOpen?.();")

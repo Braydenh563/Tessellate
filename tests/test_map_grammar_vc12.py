@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-MORE = (JS / "whiteboard-map-more.js").read_text(encoding="utf-8")
+MORE = frontend_text("whiteboard-map-more.js")
 MAP = frontend_text("whiteboard-map.js")
 BOARD = frontend_text("whiteboard.js")
 CSS = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")

@@ -183,7 +183,7 @@ def test_a_slow_model_is_not_waited_for(book, ai_client, fake_ollama, monkeypatc
     SPAN_MODEL_TIMEOUT the composed review is served instead."""
     import threading
 
-    from tessellate.api import routes_timeline
+    from tessellate.api import timeline_span
 
     release = threading.Event()
 
@@ -191,7 +191,7 @@ def test_a_slow_model_is_not_waited_for(book, ai_client, fake_ollama, monkeypatc
         release.wait(5)
         return {"content": "Too late.", "thinking": ""}
 
-    monkeypatch.setattr(routes_timeline, "SPAN_MODEL_TIMEOUT", 0.05)
+    monkeypatch.setattr(timeline_span, "SPAN_MODEL_TIMEOUT", 0.05)
     monkeypatch.setattr(fake_ollama, "chat", slow)
     try:
         body = ai_client.get("/timeline/digest", params={"start": "2026-10-01", "end": "2026-10-31"}).json()
@@ -231,7 +231,7 @@ def test_reopening_the_sheet_never_starts_a_second_model_call(book, ai_client, f
     once it lands, its review is served and kept."""
     import threading
 
-    from tessellate.api import routes_timeline
+    from tessellate.api import timeline_span
 
     release = threading.Event()
     calls = []
@@ -241,7 +241,7 @@ def test_reopening_the_sheet_never_starts_a_second_model_call(book, ai_client, f
         release.wait(5)
         return {"content": "October was the Harbor launch.", "thinking": ""}
 
-    monkeypatch.setattr(routes_timeline, "SPAN_MODEL_TIMEOUT", 0.05)
+    monkeypatch.setattr(timeline_span, "SPAN_MODEL_TIMEOUT", 0.05)
     monkeypatch.setattr(fake_ollama, "chat", slow)
     span = {"start": "2026-10-01", "end": "2026-10-31"}
     try:
@@ -251,7 +251,7 @@ def test_reopening_the_sheet_never_starts_a_second_model_call(book, ai_client, f
         release.set()
     assert first["composed"] is True and again["composed"] is True
     assert len(calls) == 1
-    monkeypatch.setattr(routes_timeline, "SPAN_MODEL_TIMEOUT", 2.0)
+    monkeypatch.setattr(timeline_span, "SPAN_MODEL_TIMEOUT", 2.0)
     landed = ai_client.get("/timeline/digest", params=span).json()
     kept = ai_client.get("/timeline/digest", params=span).json()
     assert landed["text"] == kept["text"] == "October was the Harbor launch."
@@ -301,16 +301,16 @@ def test_a_call_that_lands_unread_leaves_the_flights_and_is_kept(book, ai_client
     No clock: the call is a Future the test settles."""
     from concurrent.futures import Future
 
-    from tessellate.api import routes_timeline
+    from tessellate.api import timeline_span
     from tessellate.core import jobs
 
     held: Future = Future()
     monkeypatch.setattr(jobs, "future", lambda *_a: held)
-    monkeypatch.setattr(routes_timeline, "SPAN_MODEL_TIMEOUT", 0)
+    monkeypatch.setattr(timeline_span, "SPAN_MODEL_TIMEOUT", 0)
     span = {"start": "2026-10-01", "end": "2026-10-31"}
     assert ai_client.get("/timeline/digest", params=span).json()["composed"] is True
-    assert len(routes_timeline._SPAN_FLIGHTS) == 1  # noqa: SLF001
+    assert len(timeline_span._SPAN_FLIGHTS) == 1  # noqa: SLF001
     held.set_result("Landed late.")
-    assert routes_timeline._SPAN_FLIGHTS == {}  # noqa: SLF001
-    assert list(routes_timeline._SPAN_SAID.values()) == ["Landed late."]  # noqa: SLF001
+    assert timeline_span._SPAN_FLIGHTS == {}  # noqa: SLF001
+    assert list(timeline_span._SPAN_SAID.values()) == ["Landed late."]  # noqa: SLF001
     assert ai_client.get("/timeline/digest", params=span).json()["text"] == "Landed late."

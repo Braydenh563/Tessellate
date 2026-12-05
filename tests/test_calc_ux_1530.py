@@ -54,7 +54,7 @@ def test_only_the_palette_and_its_reader_name_the_caught_const() -> None:
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             code = line.split("//", 1)[0]
             if re.search(r"\bpaletteCaught\b(?!Now)", code):
-                assert path.name in {"app-palette.js", "settings-panes.js"}, f"{path.name}:{number} reads paletteCaught"
+                assert path.name in {"app-palette.js", "palette-utility.js", "settings-panes.js"}, f"{path.name}:{number} reads paletteCaught"
 
 
 # --- one action row (H2, M1, L2, L6) and a still strip (M2) -------------------------

@@ -18,7 +18,7 @@ def _src(name: str) -> str:
 
 
 def test_help_triggers_share_one_capture_listener():
-    menus = _src("menus.js")
+    menus = _src("menus-help.js")
     wire = menus[menus.index("function wireHelpPopover(") : menus.index("wireHelpPopover.triggers = ")]
     assert 'trigger.addEventListener("click"' not in wire
     assert "wireHelpPopover.triggers.set(trigger, entry)" in wire

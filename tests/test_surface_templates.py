@@ -156,7 +156,7 @@ SURFACES = {
     ),
     "shortcuts": (
         "shortcuts-overlay",
-        ("reveal-targets.js", "settings-wiring.js"),
+        ("reveal-targets.js", "shortcut-sheet.js", "settings-wiring.js"),
         ("openShortcuts",),
         ("shortcuts-card", "shortcuts-close", "shortcut-list", "shortcut-list-whiteboard"),
     ),

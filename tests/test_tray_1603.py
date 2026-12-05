@@ -59,7 +59,7 @@ def test_the_grip_stays_off_a_popup_over_the_card():
 
 
 def test_an_upward_popover_that_fits_has_no_caret_scrollbar():
-    menus = frontend_text("js/menus.js")
+    menus = frontend_text("js/menus-help.js")
     place = menus[menus.index("function placeHelpPopover"):menus.index("const openHelpPopovers")]
     assert "if (!trigger.isConnected)" in place[:400]
     assert 'panel.style.overflow = above && panel.scrollHeight <= panel.clientHeight' in place
