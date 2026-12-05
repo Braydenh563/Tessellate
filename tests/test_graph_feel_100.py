@@ -236,8 +236,11 @@ def test_a_fit_centres_on_the_canvas_not_round_the_corner_widgets():
     # INBOX 802: "why's the graph so positioned to the right and not in the
     # middle??" Measured (scratchpad/g100 fitc.js): the minimap's corner box
     # reserved a 190px left column, margins 418 against 286; now 352 and 352.
+    # Intent moved (the owner, 2026-11-30: the minimap hid nodes): the fit now reserves the minimap's
+    # box, which folds to one button (`wireMinimapFold`), so the off-centre cost is a button wide when
+    # folded. The zoom strip stays corner furniture the fit centres past.
     overlays = _const_block("GC_FIT_OVERLAYS")
-    assert '"#graph-minimap"' not in overlays and '"#graph-zoom"' not in overlays
+    assert '"#graph-minimap"' in overlays and '"#graph-zoom"' not in overlays
     assert '"#graph-options"' in overlays
 
 

@@ -314,6 +314,11 @@ filterLibraryImagesGallery.liftOpened = (details) => {
   if (r && (r.bottom > innerHeight - 80 || r.top < 0)) tile.scrollIntoView({ block: "start" });
 };
 
+//: **The gallery, split along its seams** (Brief 45, UI_MODERNISATION 13.2): one
+//: tile was 1,500 lines inside one function. Each step below builds one part of
+//: a tile and leaves on `t` what a later step reads. The steps hang off the
+//: function as `.steps`, so they add no names to the shared scope, and none of
+//: them is longer than the size ratchet allows (tests/test_js_function_size.py).
 function filterLibraryImagesGallery() {
   const grid = $("library-images-grid");
   const empty = $("library-images-empty");
@@ -352,7 +357,12 @@ function filterLibraryImagesGallery() {
   }
   empty?.classList.add("hidden");
   noMatch?.classList.toggle("hidden", images.length > 0);
-  for (const image of images) {
+  for (const image of images) filterLibraryImagesGallery.steps.tile(image, images, grid);
+}
+
+filterLibraryImagesGallery.steps = {
+  thumbMedia(t) {
+    const { image } = t;
     const fig = document.createElement("figure");
     fig.className = "library-image-tile";
     //: A picture is staged by its media row, a note's attachment as `file`, an upload that is no picture (a PDF) as `upload`: the two tables number their rows apart (obj-ref.js).
@@ -376,10 +386,301 @@ function filterLibraryImagesGallery() {
     // PDF a "file" with no icon or label. `mediaFileIcon`/`mediaFileKind`
     // below read `original_name` for the same reason: it carries the real
     // extension on both kinds of row, where the url only does for one.
-    const { img, openThisRow } = filterLibraryImagesGallery.thumb(image, images, fig);
-    fig.appendChild(filterLibraryImagesGallery.tick(image));
-    const del = filterLibraryImagesGallery.deleter(image);
-    const { rename, cap } = filterLibraryImagesGallery.renamer(image, img, del, openThisRow);
+    const isImage = image._isImage;
+    const img = document.createElement(isImage ? "img" : "div");
+    if (isImage) {
+      img.src = mediaSrc(image.url);
+      img.alt = image.original_name;
+      img.loading = "lazy";
+    } else {
+      img.className = "library-file-thumb";
+      // **A PDF shows its first page.** Reported: "in the files tab, there
+      // is no preview", every non-image tile was a glyph and an extension,
+      // which tells you nothing you could not read from the filename. The
+      // page renderer already exists for the viewer (`/files/{id}/pdf-page`,
+      // `/media/pdf-page/{name}`); this is the same call at thumbnail size.
+      // The glyph stays underneath as the fallback for everything without
+      // pages, and for a PDF whose render fails.
+      // Only when the server says it can draw one (`has_pages`): a name
+      // ending in .pdf on an install without the render extra was four 404s
+      // per render of the Files sub-tab, one per document row.
+      if (image.has_pages) {
+        const page = document.createElement("img");
+        page.className = "library-file-page";
+        page.loading = "lazy";
+        page.alt = "";
+        page.src = mediaSrc(
+          image._isAttachment
+            ? `/files/${image.id}/pdf-page/0`
+            : `/media/pdf-page/${encodeURIComponent((image.url || "").split("/").pop())}/0`
+        );
+        page.addEventListener("error", () => page.remove());
+        img.appendChild(page);
+      }
+      const glyph = document.createElement("i");
+      glyph.className = `ph ${mediaFileIcon(image.original_name)}`;
+      glyph.setAttribute("aria-hidden", "true");
+      const kind = document.createElement("span");
+      kind.className = "library-file-thumb-kind";
+      kind.textContent = mediaFileKind(image.original_name);
+      img.append(glyph, kind);
+      img.setAttribute("role", "img");
+      img.setAttribute("aria-label", `${mediaFileKind(image.original_name)}: ${image.original_name}`);
+    }
+    Object.assign(t, { fig, img });
+  },
+
+  thumbOpen(t) {
+    const { fig, image, images, img } = t;
+    img.addEventListener("error", () => {
+      fig.remove();
+      // Every tile's click handler closes over this same `images` array by
+      // reference and re-reads it at click time, not a snapshot taken here
+      //, so removing the broken entry from it is what every *other* tile's
+      // "N of M" and prev/next actually see. Without this, a gallery whose
+      // underlying file was deleted from disk (but not from the DB) would
+      // hide the broken tile yet still count it: reported live as "it says
+      // 1 of 2 when I only have one image" on a gallery with exactly one
+      // real tile and one 404ing one.
+      const idx = images.indexOf(image);
+      if (idx !== -1) images.splice(idx, 1);
+    });
+    //: **What a click on a row opens**, asked for on 2026-09-09: "I want the
+    //: file to be opened in the ocr workspace if I click on the main top part
+    //: of the panel and not an element and when I click the file title".
+    //:
+    //: A picture opens in the lightbox, which is the view that answers "what
+    //: is this": a document opens in the OCR workspace, which is the view
+    //: that answers the same question about a document, page beside text. A
+    //: PDF in a lightbox was always the compromise, and the workspace
+    //: rasterises its pages server-side (`_pdf_regions_for`), so there is no
+    //: longer a reason to send a document to the image viewer.
+    const openThisRow = () => {
+      if (image._isImage) openLightbox(libraryLightboxItems(images), images.indexOf(image));
+      else openOcrWorkspace(image, images);
+    };
+    img.addEventListener("click", openThisRow);
+    //: **The card's own action was pointer-only** (INBOX 164, the fourth report
+    //: on these cards: "the image cards in the library images subtab need a
+    //: massive improvement in ui and ux"). Opening the picture is the whole
+    //: point of a gallery, and it was a click handler on an `<img>` and another
+    //: on the filename: neither focusable, neither announced, no key binding.
+    //: Measured with `scratchpad/ui-sweeps/imagecard4.js`: the two controls a
+    //: keyboard could reach on a resting card were the selection tick and the
+    //: Rename button, so a keyboard could select a picture and rename it but
+    //: could not open one, and a screen reader was read the file's `alt` with
+    //: nothing to say it did anything.
+    //:
+    //: So the thumbnail becomes the control it already behaved like. `role` and
+    //: `tabindex` on the picture rather than a `<button>` wrapped round it: the
+    //: frame positions the image absolutely at `inset: 0` (00-tokens-shell.css)
+    //: and a wrapper would need that geometry copied onto it, and the filename
+    //: inside the same frame is its own click target, which may not be nested
+    //: inside a button. The name is the file's, with the verb in front, because
+    //: "card4-full.png" announced on a control says what it is about and not
+    //: what pressing it does.
+    img.setAttribute("role", "button");
+    img.setAttribute("tabindex", "0");
+    img.setAttribute(
+      "aria-label",
+      image._isImage ? `Open ${image.original_name}` : `Read ${image.original_name}`
+    );
+    //: Enter *and* Space, because a `role="button"` element gets neither for
+    //: free: a real `<button>` is what turns those keys into a click, and the
+    //: whole reason this is an attribute is that it is not one. Space is
+    //: prevented from scrolling the gallery out from under the card.
+    img.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      openThisRow();
+    });
+    // The tick. Same control the Documents list already uses, so selecting
+    // works the same way wherever you are in the Library.
+    const tick = document.createElement("input");
+    tick.type = "checkbox";
+    tick.className = "library-tile-tick";
+    tick.checked = libraryMediaSelection.has(mediaRowKey(image));
+    tick.setAttribute("aria-label", `Select ${image.original_name}`);
+    tick.addEventListener("click", (event) => event.stopPropagation());
+    tick.addEventListener("change", () => {
+      if (tick.checked) libraryMediaSelection.set(mediaRowKey(image), image);
+      else libraryMediaSelection.delete(mediaRowKey(image));
+      syncLibraryMediaSelectbar();
+    });
+    fig.appendChild(tick);
+    Object.assign(t, { openThisRow });
+  },
+
+  thumbDelete(t) {
+    const { image, images } = t;
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "ghost small icon-button library-image-delete";
+    del.title = `Delete “${image.original_name}”`;
+    setLabel(del, "ph:trash");
+    del.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      //: **The second question, asked once, in the same dialog.** Reported:
+      //: "notes still mention removed images", deleting the file left every
+      //: `![](…)` behind, so those notes rendered a "this image was removed"
+      //: placeholder for the rest of their lives. Ticked by default because
+      //: a reference to a file that no longer exists is not something anyone
+      //: keeps on purpose; unticking it keeps the old behaviour exactly.
+      const answer = await confirmDialog(
+        `Delete "${image.original_name}"?\n\nAny note or board still showing it will show a "deleted" placeholder instead.`,
+        {
+          checkbox: {
+            label: "Also remove it from the notes that show it",
+            title: "Takes the ![image](…) out of every note that embeds this file. Links to it are left alone.",
+            checked: true,
+          },
+        },
+      );
+      if (!answer.ok) return;
+      // An Attachment row (image._isAttachment) lives at a completely
+      // different id space from MediaUpload, `DELETE /media/{id}` here
+      // would either 404 or, worse, delete an unrelated MediaUpload row
+      // that happened to share the same numeric id.
+      const endpoint = `${mediaRowDeleteEndpoint(image)}${answer.checked ? "?strip_references=true" : ""}`;
+      const gone = await apiJson(endpoint, { method: "DELETE" }).catch((err) =>
+        toast(err.message, true)
+      );
+      if (gone) pushTokenUndo(`Deleted “${image.original_name}”`, [libraryMediaBinItem(image, endpoint, gone)], libraryMediaRepaint(answer.checked));
+      //: The notes on screen are now out of date by exactly the edit the
+      //: server just made, so they are refetched rather than left showing a
+      //: picture that is gone from both the disk and the note.
+      if (answer.checked) loadEntries().catch(() => {});
+      libraryMediaSelection.delete(mediaRowKey(image));
+      syncLibraryMediaSelectbar();
+      const idx = libraryImagesCache.indexOf(image);
+      if (idx !== -1) libraryImagesCache.splice(idx, 1);
+      filterLibraryImagesGallery();
+    });
+    Object.assign(t, { del });
+  },
+
+  thumbRename(t) {
+    const { del, image, img, openThisRow } = t;
+    // Rename. Reported as simply missing: there was no way to rename an image
+    // in the Library at all. The stylesheet already had `.library-image-edit`
+    // from an earlier attempt, the CSS shipped and the button that would have
+    // used it never did, so the rule sat there styling nothing.
+    //
+    // Renamed in place rather than through a dialog: a gallery is a wall of
+    // captions and the one you are changing should stay where it is, next to
+    // the picture it names.
+    const rename = document.createElement("button");
+    rename.type = "button";
+    rename.className = "ghost small icon-button library-image-edit";
+    rename.title = `Rename “${image.original_name}”`;
+    rename.setAttribute("aria-label", `Rename ${image.original_name}`);
+    setLabel(rename, "ph:pencil-simple");
+
+    const cap = document.createElement("figcaption");
+    cap.textContent = image.original_name;
+    cap.title = image._isImage
+      ? image.original_name
+      : `${image.original_name}\n\nClick to open it page by page, beside the text.`;
+    //: The title is the row's name, so it opens the row, the same click the
+    //: thumbnail takes. Not while it is being renamed: `rename` replaces the
+    //: caption's contents with an `<input>`, and a click into a text field
+    //: you are typing in must never navigate away from it.
+    cap.addEventListener("click", (event) => {
+      if (cap.querySelector("input")) return;
+      event.stopPropagation();
+      openThisRow();
+    });
+
+    rename.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (cap.querySelector("input")) return; // already editing
+      const box = document.createElement("input");
+      box.type = "text";
+      box.className = "library-image-rename-input";
+      box.value = image.original_name;
+      box.setAttribute("aria-label", "New name for this image");
+      box.maxLength = 255;
+      cap.replaceChildren(box);
+      box.focus();
+      box.select();
+
+      let settled = false;
+      const finish = (text) => {
+        if (settled) return;
+        settled = true;
+        cap.replaceChildren(document.createTextNode(text));
+      };
+      const cancel = () => finish(image.original_name);
+      const save = async () => {
+        const next = box.value.trim();
+        if (!next || next === image.original_name) return cancel();
+        // Optimistic, then corrected: the server is the authority on what a
+        // name may contain, and it rejects with a reason worth showing.
+        finish(next);
+        try {
+          //: **An attachment renames too, through its own route.** Reported:
+          //: "i cant rename or delete files via a kebab button in the files
+          //: subtab." The kebab was there and Delete worked; Rename was
+          //: withheld from `Attachment` rows on the reasoning that "an
+          //: attachment's name is the note's own file list's business". That
+          //: was a judgement about where the name belongs, and the report
+          //: overrules it: a file shown in the Library is a file you expect to
+          //: manage in the Library.
+          //:
+          //: Two tables, two routes, and they take different field names, 
+          //: `PUT /files/{id}` wants `filename`, `PUT /media/{id}` wants
+          //: `original_name`. Both already existed and both already enforce
+          //: the workspace and private-note checks; nothing new was needed on
+          //: the server.
+          const saved = await apiJson(
+            image._isAttachment ? `/files/${image.id}` : `/media/${image.id}`,
+            {
+              method: "PUT",
+              body: JSON.stringify(
+                image._isAttachment ? { filename: next } : { original_name: next }
+              ),
+            }
+          );
+          //: `PUT /files/{id}` answers with the whole note (`EntryOut`), not
+          //: the attachment, so the new name is read back from the row rather
+          //: than from a field the response does not have.
+          const savedName = image._isAttachment
+            ? (saved.attachments || []).find((a) => a.id === image.id)?.filename || next
+            : saved.original_name;
+          const wasName = image.original_name;
+          if (savedName !== wasName) {
+            pushRequestUndo(
+              "Renamed a file",
+              image._isAttachment ? `/files/${image.id}` : `/media/${image.id}`,
+              "PUT",
+              image._isAttachment ? { filename: wasName } : { original_name: wasName },
+              image._isAttachment ? { filename: savedName } : { original_name: savedName },
+              () => renderLibraryImagesGallery()
+            );
+          }
+          image.original_name = savedName;
+          cap.replaceChildren(document.createTextNode(savedName));
+          img.alt = savedName;
+          rename.title = `Rename “${savedName}”`;
+          del.title = `Delete “${savedName}”`;
+        } catch (error) {
+          cap.replaceChildren(document.createTextNode(image.original_name));
+          toast(error.message, true);
+        }
+      };
+      box.addEventListener("keydown", (keyEvent) => {
+        if (keyEvent.key === "Enter") {
+          keyEvent.preventDefault();
+          save();
+        } else if (keyEvent.key === "Escape") {
+          keyEvent.preventDefault();
+          cancel();
+        }
+      });
+      // Clicking away commits, which is what every other inline rename in this
+      // app does; Escape is the way out.
+      box.addEventListener("blur", save);
+    });
 
     // A vision model's own description of the image, distinct from `cap`
     // above (that's the filename: HTML's own <figcaption> naming just
@@ -387,6 +688,18 @@ function filterLibraryImagesGallery() {
     // written automatically in the background when a vision model is
     // available (routes_files.py's upload trigger), regenerated here only
     // on an explicit click, never silently overwritten.
+    Object.assign(t, { cap, rename });
+  },
+
+  thumb(t) {
+    this.thumbMedia(t);
+    this.thumbOpen(t);
+    this.thumbDelete(t);
+    this.thumbRename(t);
+  },
+
+  captionStage(t) {
+    const { image } = t;
     const captionBtn = document.createElement("button");
     captionBtn.type = "button";
     captionBtn.className = "ghost small icon-button library-image-caption-btn";
@@ -437,6 +750,11 @@ function filterLibraryImagesGallery() {
         !captionText.querySelector("textarea"),
       );
     };
+    Object.assign(t, { captionBtn, captionText, syncCaptionClamp });
+  },
+
+  captionProvenance(t) {
+    const { captionBtn, captionText, fig, image, syncCaptionClamp } = t;
     //: **Provenance is one muted line at the foot of the card, not chips.**
     //: Reported (INBOX 56): "chips for provenance that read as actions". Who
     //: described the picture and who read the text out of it were two pills
@@ -488,10 +806,10 @@ function filterLibraryImagesGallery() {
     //: build site: `setCaptionState` runs long before that point and has to
     //: be able to ask whether there is a section to hide yet, and reading a
     //: `const` before its own line throws rather than answering `undefined`.
-    let captionField = null;
+    t.captionField = null;
     function syncCaptionVisibility() {
-      if (!captionField) return;
-      captionField.classList.toggle(
+      if (!t.captionField) return;
+      t.captionField.classList.toggle(
         "hidden",
         !(image.caption || "") && !captionText.querySelector("textarea"),
       );
@@ -523,12 +841,17 @@ function filterLibraryImagesGallery() {
       syncProvenance();
     };
     setCaptionState(image.caption);
+    Object.assign(t, { provenance, setCaptionState, syncCaptionVisibility, syncProvenance });
+  },
+
+  captionEdit(t) {
+    const { captionText, image, setCaptionState } = t;
     const startEditingCaption = () => {
       if (captionText.querySelector("textarea")) return; // already editing
       //: Reached from the menu on a card whose description is empty, where
       //: the field is not rendered at all: showing it has to come before
       //: focusing it, or the caret lands in a `display: none` box.
-      captionField?.classList.remove("hidden");
+      t.captionField?.classList.remove("hidden");
       // Reported: the caption visibly collapsed the moment you clicked to
       // edit it. The clamp (-webkit-line-clamp, still on captionText from
       // whatever it was displaying a moment ago) treats its child as flowed
@@ -585,6 +908,11 @@ function filterLibraryImagesGallery() {
       });
       box.addEventListener("blur", save);
     };
+    Object.assign(t, { startEditingCaption });
+  },
+
+  captionWire(t) {
+    const { captionBtn, captionText, image, setCaptionState, startEditingCaption, syncProvenance } = t;
     captionText.addEventListener("click", startEditingCaption);
     captionText.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
@@ -649,6 +977,17 @@ function filterLibraryImagesGallery() {
     // text." Same always-visible, click-to-edit shape as captionText above
     //, `POST /media/{id}/ocr` has no write-once guard, so the retry
     // button always re-reads rather than needing a force flag.
+  },
+
+  caption(t) {
+    this.captionStage(t);
+    this.captionProvenance(t);
+    this.captionEdit(t);
+    this.captionWire(t);
+  },
+
+  ocrField(t) {
+    const { image } = t;
     const ocrBtn = document.createElement("button");
     ocrBtn.type = "button";
     ocrBtn.className = "ghost small icon-button library-image-ocr-btn";
@@ -694,7 +1033,11 @@ function filterLibraryImagesGallery() {
       ocrText.dispatchEvent(new CustomEvent("mm:changed"));
     };
     setOcrState(image.ocr_text);
+    Object.assign(t, { ocrBtn, ocrText, ocrToggle, setOcrState });
+  },
 
+  ocrEdit(t) {
+    const { image, images, ocrBtn, ocrText, setOcrState } = t;
     const startEditingOcr = () => {
       if (ocrText.querySelector("textarea")) return; // already editing
       // Same reasoning as captionText's own clamp removal above: a <textarea>
@@ -808,6 +1151,16 @@ function filterLibraryImagesGallery() {
     // this button is the manual re-read. Unlike the caption there is
     // nothing to prompt someone to type by hand here, so it stays hidden
     // until a read has actually happened (automatic or manual).
+    Object.assign(t, { ocrOpenBtn });
+  },
+
+  ocr(t) {
+    this.ocrField(t);
+    this.ocrEdit(t);
+  },
+
+  visionOcrField(t) {
+    const { image, syncProvenance } = t;
     const visionOcrBtn = document.createElement("button");
     visionOcrBtn.type = "button";
     visionOcrBtn.className = "ghost small icon-button library-image-vision-ocr-btn";
@@ -882,7 +1235,11 @@ function filterLibraryImagesGallery() {
       visionOcrText.dispatchEvent(new CustomEvent("mm:changed"));
     };
     setVisionOcrState(image.vision_ocr_text, image.vision_ocr_model);
+    Object.assign(t, { setVisionOcrState, visionOcrBtn, visionOcrText, visionOcrToggle });
+  },
 
+  visionOcrEdit(t) {
+    const { image, setVisionOcrState, visionOcrText } = t;
     // Click-to-edit, mirroring `startEditingOcr` above. Clearing the box is
     // the case that matters most and is why the empty string is sent rather
     // than skipped: an empty save clears the model badge too, server-side, so
@@ -947,11 +1304,15 @@ function filterLibraryImagesGallery() {
         startEditingVisionOcr();
       }
     });
+    Object.assign(t, { startEditingVisionOcr });
+  },
 
+  visionOcrRun(t) {
+    const { image, setVisionOcrState, visionOcrBtn, visionOcrText } = t;
     visionOcrBtn.addEventListener("click", async (event) => {
       event.stopPropagation();
       //: Same reason as `ocrBtn`'s: the spinner has to be somewhere visible.
-      revealReading();
+      t.revealReading();
       visionOcrBtn.disabled = true;
       setLabel(visionOcrText, "ph:spin Reading text…");
       try {
@@ -1003,6 +1364,16 @@ function filterLibraryImagesGallery() {
     //: authorised. `download` is what makes a `/media/{name}` row (served
     //: `inline`) save rather than open, and it is same-origin, so it is
     //: honoured.
+  },
+
+  visionOcr(t) {
+    this.visionOcrField(t);
+    this.visionOcrEdit(t);
+    this.visionOcrRun(t);
+  },
+
+  actionsButtons(t) {
+    const { image, openThisRow, startEditingCaption, startEditingVisionOcr } = t;
     const save = document.createElement("button");
     save.type = "button";
     save.className = "ghost small icon-button library-image-download";
@@ -1082,8 +1453,8 @@ function filterLibraryImagesGallery() {
     //: needed. A function declaration, so the click handlers registered above
     //: `fields` can call it once the card is built.
     function revealReading() {
-      if (!visionField.isConnected) fields.append(visionField);
-      visionField.open = true;
+      if (!t.visionField.isConnected) t.fields.append(t.visionField);
+      t.visionField.open = true;
     }
 
     //: Typing a reading by hand on a picture no reader has touched. The
@@ -1108,13 +1479,89 @@ function filterLibraryImagesGallery() {
       event.stopPropagation();
       startEditingCaption();
     });
+    Object.assign(t, { copyRef, openBtn, openUse, revealReading, save, useIcon, writeCaption, writeReading });
+  },
 
-    const actions = filterLibraryImagesGallery.actionMenu(
-      image,
-      { openBtn, copyRef, rename, save, writeCaption, writeReading, captionBtn, visionOcrBtn, ocrBtn, ocrOpenBtn, del },
-      openUse,
-      useIcon,
-    );
+  actionsMenu(t) {
+    const { captionBtn, copyRef, del, image, ocrBtn, ocrOpenBtn, openBtn, openUse, rename, save, useIcon, visionOcrBtn, writeCaption, writeReading } = t;
+    const menuActions = [
+      {
+        button: openBtn,
+        label: image._isImage ? "ph:arrows-out Open full size" : "ph:book-open-text Open reader",
+      },
+      ...(image._isAttachment
+        ? []
+        : [{ button: copyRef, label: "ph:code Copy markdown reference" }]),
+      { button: rename, label: "ph:pencil-simple Rename" },
+      { button: save, label: "ph:download-simple Save a copy" },
+      { button: writeCaption, label: "ph:pencil-line Write a description", text: true },
+      ...(image._isImage
+        ? [{ button: writeReading, label: "ph:keyboard Type the text in this picture", text: true }]
+        : []),
+      { button: captionBtn, label: "ph:sparkle Describe with AI", text: true },
+      { button: visionOcrBtn, label: "ph:sparkle Read text with AI", text: true },
+      //: Left out entirely, not greyed, when the binary is missing, the
+      //: lightbox menu (app.js) does the same, for the same report: "make
+      //: sure all the fila and document ocr worfs with ai ocr models, I dont
+      //: use tesseract." This app never installs that binary (by
+      //: instruction), so a disabled row here can never become enabled.
+      ...(modelStatus && modelStatus.tesseract_available === false
+        ? []
+        : [{ button: ocrBtn, label: `ph:scan Read text (${modelStatus?.ocr_engine || "Tesseract"} OCR)`, text: true }]),
+      //: Images and PDFs. Tesseract cannot open a PDF, but the workspace no
+      //: longer needs it to: `_pdf_regions_for` (routes_files.py) rasterises
+      //: the page first and the workspace reads it with the vision model,
+      //: which is what *"is the document ocr even working??"* was about.
+      ...(image._isImage || ocrIsPdf(image)
+        ? [{ button: ocrOpenBtn, label: "ph:selection-all See text on the page", text: true }]
+        : []),
+      //: **Every place this picture is used, by name.** Reported as the gap
+      //: in INBOX 115 ("no way to see which notes use it beyond one chip")
+      //: and sharpened by 118: where a file is used is a count you read at a
+      //: glance, not a row of chips the card pays for. The count stays on the
+      //: card as one line of plain text; the places themselves are rows of
+      //: the menu the card already has, which costs the card nothing at rest
+      //: and lifts the old four-chip cap at the same time.
+      ...(Array.isArray(image.used_by) ? image.used_by : []).slice(0, 6).map((use) => {
+        const go = document.createElement("button");
+        go.type = "button";
+        go.className = "ghost small library-image-goto";
+        go.title = `Open the ${use.kind} this file is used in`;
+        go.addEventListener("click", (event) => {
+          event.stopPropagation();
+          openUse(use);
+        });
+        return { button: go, label: `${useIcon(use)} Go to “${use.label}”` };
+      }),
+      { button: del, label: "ph:trash Delete", danger: true },
+    ];
+    //: The row of controls the kebab lives in. Declared here because the
+    //: `<details>` version this replaced created it a few lines further down,
+    //: and taking that block out took the declaration with it.
+    const actions = document.createElement("div");
+    actions.className = "library-image-actions";
+    //: **Fifteen rows became ten** (INBOX 1469): the six that write or read a
+    //: picture's words sit behind one row, at the place the first of them was.
+    const menuRows = menuActions.map(({ button, label, danger, text }) => ({
+        label,
+        text,
+        title: button.title,
+        //: The button's own disabled state carries through as the menu row's
+        //: muted state: `ocrBtn` is disabled when Tesseract is missing, and a
+        //: row that looks live and does nothing is worse than one that says so.
+        disabled: button.disabled,
+        danger,
+        //: `run` clicks the original button, so its handler, rename's inline
+        //: field, the two readers' spinners, delete's confirm: is still the
+        //: one thing that decides what happens.
+        run: () => button.click(),
+      }));
+    const rows = menuRows.filter((row) => !row.text);
+    rows.splice(menuRows.findIndex((row) => row.text), 0, { label: "ph:text-aa Text and description", items: menuRows.filter((row) => row.text) });
+    //: The picture itself on the clipboard (INBOX 1775); the right-click on a tile opens this same menu (obj-ref.js).
+    if (image._isImage) rows.unshift({ label: "ph:image Copy image", title: `Copy “${image.original_name}” as a picture`, run: () => attachmentAction("copy-image", { url: image.url, name: image.original_name }) });
+    const menu = kebabMenu(rows, `More actions for “${image.original_name}”`);
+    actions.append(menu);
 
     // **Labelled, and separated.** Reported directly: "I feel the image
     // captions and ocr extractions should be separated and labeled, for the
@@ -1128,6 +1575,16 @@ function filterLibraryImagesGallery() {
     // and are now named as such. `library-image-field` is one block per
     // claim: a small label, the (editable) value, and the byline saying who
     // produced it.
+    Object.assign(t, { actions });
+  },
+
+  actions(t) {
+    this.actionsButtons(t);
+    this.actionsMenu(t);
+  },
+
+  fields(t) {
+    const { image, images, captionText, syncCaptionVisibility, ocrBtn, ocrText, ocrToggle, visionOcrText, visionOcrToggle, revealReading } = t;
     const field = (labelText, ...children) => {
       const section = document.createElement("section");
       section.className = "library-image-field";
@@ -1143,9 +1600,9 @@ function filterLibraryImagesGallery() {
     //: toggle belong together) and loses the "Description" heading: with the
     //: filename now on the picture and the readings folded away, this is the
     //: only prose left on the card and nothing else could be mistaken for it.
-    captionField = document.createElement("section");
-    captionField.className = "library-image-field library-image-describe";
-    captionField.append(captionText);
+    t.captionField = document.createElement("section");
+    t.captionField.className = "library-image-field library-image-describe";
+    t.captionField.append(captionText);
     syncCaptionVisibility();
     //: A PDF is not an image, and the heading said so anyway. Reported: "in
     //: the files tab, the ocr heading still says 'text in this image' when it
@@ -1243,7 +1700,7 @@ function filterLibraryImagesGallery() {
     readingBody.appendChild(ocrField);
     const fields = document.createElement("div");
     fields.className = "library-image-fields";
-    fields.append(captionField, visionField);
+    fields.append(t.captionField, visionField);
 
     // **Where this file is actually used.** Asked for as the Files tab being
     // "properly integrated" rather than just redesigned, and it was the one
@@ -1257,6 +1714,11 @@ function filterLibraryImagesGallery() {
     // (`media_gc.usage_map`), built from the same `referenced_names` the
     // orphan collector uses: if the two disagreed, a file this called "used"
     // could be one the collector deletes.
+    Object.assign(t, { fields, visionField });
+  },
+
+  usage(t) {
+    const { image, grid, fig, img, cap, provenance, actions, fields } = t;
     const usage = document.createElement("div");
     usage.className = "library-image-usage";
     const links = Array.isArray(image.used_by) ? image.used_by : [];
@@ -1386,7 +1848,7 @@ function filterLibraryImagesGallery() {
       facts.append(fileMetaLine(image), strip, usage);
       fig.append(img, actions, cap, facts, fields, provenance);
       grid.appendChild(fig);
-      continue;
+      return true;
     }
     //: **The filename sits on the picture, not under it.** An image card is
     //: a picture and what is known about it; the name is what the picture is
@@ -1394,6 +1856,11 @@ function filterLibraryImagesGallery() {
     //: keeps it legible over a light photograph without a second surface.
     //: Files (the rows layout above) keep the name as a sibling: that layout
     //: puts the thumbnail out of flow and lays the text out beside it.
+    Object.assign(t, { links, usageFact });
+  },
+
+  frame(t) {
+    const { image, images, grid, fig, img, cap, revealReading, actions, fields, links, usageFact } = t;
     const frame = document.createElement("div");
     frame.className = "library-image-frame";
     frame.append(img, cap);
@@ -1477,7 +1944,7 @@ function filterLibraryImagesGallery() {
     //:
     //: `fields` was built above for the Files rows, which stack the same two
     //: blocks unconditionally; an image card composes its own.
-    fields.replaceChildren(captionField);
+    fields.replaceChildren(t.captionField);
     const metaRow = document.createElement("div");
     //: The shared class plus a handle of its own, which is how all three of
     //: the Library's facts lines are built (`metaLine` above does the same for
@@ -1529,392 +1996,21 @@ function filterLibraryImagesGallery() {
 
     fig.append(frame, actions, fields);
     grid.appendChild(fig);
-  }
-}
-// The tile's kebab: the rows for what the card's own buttons do (`run` clicks the original button, so
-// each handler stays the one thing that decides what happens), and the row that holds them
-// (L-ui-modernisation-42). `b` is the card's buttons; `openUse` and `useIcon` read one `used_by` row.
-filterLibraryImagesGallery.actionMenu = (image, b, openUse, useIcon) => {
-  const { openBtn, copyRef, rename, save, writeCaption, writeReading, captionBtn, visionOcrBtn, ocrBtn, ocrOpenBtn, del } = b;
-  const menuActions = [
-    {
-      button: openBtn,
-      label: image._isImage ? "ph:arrows-out Open full size" : "ph:book-open-text Open reader",
-    },
-    ...(image._isAttachment
-      ? []
-      : [{ button: copyRef, label: "ph:code Copy markdown reference" }]),
-    { button: rename, label: "ph:pencil-simple Rename" },
-    { button: save, label: "ph:download-simple Save a copy" },
-    { button: writeCaption, label: "ph:pencil-line Write a description", text: true },
-    ...(image._isImage
-      ? [{ button: writeReading, label: "ph:keyboard Type the text in this picture", text: true }]
-      : []),
-    { button: captionBtn, label: "ph:sparkle Describe with AI", text: true },
-    { button: visionOcrBtn, label: "ph:sparkle Read text with AI", text: true },
-    //: Left out entirely, not greyed, when the binary is missing, the
-    //: lightbox menu (app.js) does the same, for the same report: "make
-    //: sure all the fila and document ocr worfs with ai ocr models, I dont
-    //: use tesseract." This app never installs that binary (by
-    //: instruction), so a disabled row here can never become enabled.
-    ...(modelStatus && modelStatus.tesseract_available === false
-      ? []
-      : [{ button: ocrBtn, label: `ph:scan Read text (${modelStatus?.ocr_engine || "Tesseract"} OCR)`, text: true }]),
-    //: Images and PDFs. Tesseract cannot open a PDF, but the workspace no
-    //: longer needs it to: `_pdf_regions_for` (routes_files.py) rasterises
-    //: the page first and the workspace reads it with the vision model,
-    //: which is what *"is the document ocr even working??"* was about.
-    ...(image._isImage || ocrIsPdf(image)
-      ? [{ button: ocrOpenBtn, label: "ph:selection-all See text on the page", text: true }]
-      : []),
-    //: **Every place this picture is used, by name.** Reported as the gap
-    //: in INBOX 115 ("no way to see which notes use it beyond one chip")
-    //: and sharpened by 118: where a file is used is a count you read at a
-    //: glance, not a row of chips the card pays for. The count stays on the
-    //: card as one line of plain text; the places themselves are rows of
-    //: the menu the card already has, which costs the card nothing at rest
-    //: and lifts the old four-chip cap at the same time.
-    ...(Array.isArray(image.used_by) ? image.used_by : []).slice(0, 6).map((use) => {
-      const go = document.createElement("button");
-      go.type = "button";
-      go.className = "ghost small library-image-goto";
-      go.title = `Open the ${use.kind} this file is used in`;
-      go.addEventListener("click", (event) => {
-        event.stopPropagation();
-        openUse(use);
-      });
-      return { button: go, label: `${useIcon(use)} Go to “${use.label}”` };
-    }),
-    { button: del, label: "ph:trash Delete", danger: true },
-  ];
-  //: The row of controls the kebab lives in. Declared here because the
-  //: `<details>` version this replaced created it a few lines further down,
-  //: and taking that block out took the declaration with it.
-  const actions = document.createElement("div");
-  actions.className = "library-image-actions";
-  //: **Fifteen rows became ten** (INBOX 1469): the six that write or read a
-  //: picture's words sit behind one row, at the place the first of them was.
-  const menuRows = menuActions.map(({ button, label, danger, text }) => ({
-      label,
-      text,
-      title: button.title,
-      //: The button's own disabled state carries through as the menu row's
-      //: muted state: `ocrBtn` is disabled when Tesseract is missing, and a
-      //: row that looks live and does nothing is worse than one that says so.
-      disabled: button.disabled,
-      danger,
-      //: `run` clicks the original button, so its handler, rename's inline
-      //: field, the two readers' spinners, delete's confirm: is still the
-      //: one thing that decides what happens.
-      run: () => button.click(),
-    }));
-  const rows = menuRows.filter((row) => !row.text);
-  rows.splice(menuRows.findIndex((row) => row.text), 0, { label: "ph:text-aa Text and description", items: menuRows.filter((row) => row.text) });
-  //: The picture itself on the clipboard (INBOX 1775); the right-click on a tile opens this same menu (obj-ref.js).
-  if (image._isImage) rows.unshift({ label: "ph:image Copy image", title: `Copy “${image.original_name}” as a picture`, run: () => attachmentAction("copy-image", { url: image.url, name: image.original_name }) });
-  const menu = kebabMenu(rows, `More actions for “${image.original_name}”`);
-  actions.append(menu);
-  return actions;
+  },
+
+  tile(image, images, grid) {
+    const t = { image, images, grid };
+    this.thumb(t);
+    this.caption(t);
+    this.ocr(t);
+    this.visionOcr(t);
+    this.actions(t);
+    this.fields(t);
+    if (this.usage(t)) return; // a file row is complete without the picture frame
+    this.frame(t);
+  },
 };
 
-// The tile's tick, delete and rename builders (L-ui-modernisation-42): each takes the row and
-// returns what the loop in `filterLibraryImagesGallery` appends or wires.
-filterLibraryImagesGallery.tick = (image) => {
-  // The tick. Same control the Documents list already uses, so selecting
-  // works the same way wherever you are in the Library.
-  const tick = document.createElement("input");
-  tick.type = "checkbox";
-  tick.className = "library-tile-tick";
-  tick.checked = libraryMediaSelection.has(mediaRowKey(image));
-  tick.setAttribute("aria-label", `Select ${image.original_name}`);
-  tick.addEventListener("click", (event) => event.stopPropagation());
-  tick.addEventListener("change", () => {
-    if (tick.checked) libraryMediaSelection.set(mediaRowKey(image), image);
-    else libraryMediaSelection.delete(mediaRowKey(image));
-    syncLibraryMediaSelectbar();
-  });
-  return tick;
-};
-
-filterLibraryImagesGallery.deleter = (image) => {
-  const del = document.createElement("button");
-  del.type = "button";
-  del.className = "ghost small icon-button library-image-delete";
-  del.title = `Delete “${image.original_name}”`;
-  setLabel(del, "ph:trash");
-  del.addEventListener("click", async (e) => {
-    e.stopPropagation();
-    //: **The second question, asked once, in the same dialog.** Reported:
-    //: "notes still mention removed images", deleting the file left every
-    //: `![](…)` behind, so those notes rendered a "this image was removed"
-    //: placeholder for the rest of their lives. Ticked by default because
-    //: a reference to a file that no longer exists is not something anyone
-    //: keeps on purpose; unticking it keeps the old behaviour exactly.
-    const answer = await confirmDialog(
-      `Delete "${image.original_name}"?\n\nAny note or board still showing it will show a "deleted" placeholder instead.`,
-      {
-        checkbox: {
-          label: "Also remove it from the notes that show it",
-          title: "Takes the ![image](…) out of every note that embeds this file. Links to it are left alone.",
-          checked: true,
-        },
-      },
-    );
-    if (!answer.ok) return;
-    // An Attachment row (image._isAttachment) lives at a completely
-    // different id space from MediaUpload, `DELETE /media/{id}` here
-    // would either 404 or, worse, delete an unrelated MediaUpload row
-    // that happened to share the same numeric id.
-    const endpoint = `${mediaRowDeleteEndpoint(image)}${answer.checked ? "?strip_references=true" : ""}`;
-    const gone = await apiJson(endpoint, { method: "DELETE" }).catch((err) =>
-      toast(err.message, true)
-    );
-    if (gone) pushTokenUndo(`Deleted “${image.original_name}”`, [libraryMediaBinItem(image, endpoint, gone)], libraryMediaRepaint(answer.checked));
-    //: The notes on screen are now out of date by exactly the edit the
-    //: server just made, so they are refetched rather than left showing a
-    //: picture that is gone from both the disk and the note.
-    if (answer.checked) loadEntries().catch(() => {});
-    libraryMediaSelection.delete(mediaRowKey(image));
-    syncLibraryMediaSelectbar();
-    const idx = libraryImagesCache.indexOf(image);
-    if (idx !== -1) libraryImagesCache.splice(idx, 1);
-    filterLibraryImagesGallery();
-  });
-  return del;
-};
-
-filterLibraryImagesGallery.renamer = (image, img, del, openThisRow) => {
-  // Rename. Reported as simply missing: there was no way to rename an image
-  // in the Library at all. The stylesheet already had `.library-image-edit`
-  // from an earlier attempt, the CSS shipped and the button that would have
-  // used it never did, so the rule sat there styling nothing.
-  //
-  // Renamed in place rather than through a dialog: a gallery is a wall of
-  // captions and the one you are changing should stay where it is, next to
-  // the picture it names.
-  const rename = document.createElement("button");
-  rename.type = "button";
-  rename.className = "ghost small icon-button library-image-edit";
-  rename.title = `Rename “${image.original_name}”`;
-  rename.setAttribute("aria-label", `Rename ${image.original_name}`);
-  setLabel(rename, "ph:pencil-simple");
-
-  const cap = document.createElement("figcaption");
-  cap.textContent = image.original_name;
-  cap.title = image._isImage
-    ? image.original_name
-    : `${image.original_name}\n\nClick to open it page by page, beside the text.`;
-  //: The title is the row's name, so it opens the row, the same click the
-  //: thumbnail takes. Not while it is being renamed: `rename` replaces the
-  //: caption's contents with an `<input>`, and a click into a text field
-  //: you are typing in must never navigate away from it.
-  cap.addEventListener("click", (event) => {
-    if (cap.querySelector("input")) return;
-    event.stopPropagation();
-    openThisRow();
-  });
-
-  rename.addEventListener("click", (event) => {
-    event.stopPropagation();
-    if (cap.querySelector("input")) return; // already editing
-    const box = document.createElement("input");
-    box.type = "text";
-    box.className = "library-image-rename-input";
-    box.value = image.original_name;
-    box.setAttribute("aria-label", "New name for this image");
-    box.maxLength = 255;
-    cap.replaceChildren(box);
-    box.focus();
-    box.select();
-
-    let settled = false;
-    const finish = (text) => {
-      if (settled) return;
-      settled = true;
-      cap.replaceChildren(document.createTextNode(text));
-    };
-    const cancel = () => finish(image.original_name);
-    const save = async () => {
-      const next = box.value.trim();
-      if (!next || next === image.original_name) return cancel();
-      // Optimistic, then corrected: the server is the authority on what a
-      // name may contain, and it rejects with a reason worth showing.
-      finish(next);
-      try {
-        //: **An attachment renames too, through its own route.** Reported:
-        //: "i cant rename or delete files via a kebab button in the files
-        //: subtab." The kebab was there and Delete worked; Rename was
-        //: withheld from `Attachment` rows on the reasoning that "an
-        //: attachment's name is the note's own file list's business". That
-        //: was a judgement about where the name belongs, and the report
-        //: overrules it: a file shown in the Library is a file you expect to
-        //: manage in the Library.
-        //:
-        //: Two tables, two routes, and they take different field names, 
-        //: `PUT /files/{id}` wants `filename`, `PUT /media/{id}` wants
-        //: `original_name`. Both already existed and both already enforce
-        //: the workspace and private-note checks; nothing new was needed on
-        //: the server.
-        const saved = await apiJson(
-          image._isAttachment ? `/files/${image.id}` : `/media/${image.id}`,
-          {
-            method: "PUT",
-            body: JSON.stringify(
-              image._isAttachment ? { filename: next } : { original_name: next }
-            ),
-          }
-        );
-        //: `PUT /files/{id}` answers with the whole note (`EntryOut`), not
-        //: the attachment, so the new name is read back from the row rather
-        //: than from a field the response does not have.
-        const savedName = image._isAttachment
-          ? (saved.attachments || []).find((a) => a.id === image.id)?.filename || next
-          : saved.original_name;
-        const wasName = image.original_name;
-        if (savedName !== wasName) {
-          pushRequestUndo(
-            "Renamed a file",
-            image._isAttachment ? `/files/${image.id}` : `/media/${image.id}`,
-            "PUT",
-            image._isAttachment ? { filename: wasName } : { original_name: wasName },
-            image._isAttachment ? { filename: savedName } : { original_name: savedName },
-            () => renderLibraryImagesGallery()
-          );
-        }
-        image.original_name = savedName;
-        cap.replaceChildren(document.createTextNode(savedName));
-        img.alt = savedName;
-        rename.title = `Rename “${savedName}”`;
-        del.title = `Delete “${savedName}”`;
-      } catch (error) {
-        cap.replaceChildren(document.createTextNode(image.original_name));
-        toast(error.message, true);
-      }
-    };
-    box.addEventListener("keydown", (keyEvent) => {
-      if (keyEvent.key === "Enter") {
-        keyEvent.preventDefault();
-        save();
-      } else if (keyEvent.key === "Escape") {
-        keyEvent.preventDefault();
-        cancel();
-      }
-    });
-    // Clicking away commits, which is what every other inline rename in this
-    // app does; Escape is the way out.
-    box.addEventListener("blur", save);
-  });
-  return { rename, cap };
-};
-
-//: The tile's thumbnail and what a click, or Enter and Space, on it opens. Split from the loop in `filterLibraryImagesGallery` (L-ui-modernisation-17):
-//: it reads only the row and the `images` array it removes a broken entry from, and hands back the control and its opener.
-filterLibraryImagesGallery.thumb = (image, images, fig) => {
-  const isImage = image._isImage;
-  const img = document.createElement(isImage ? "img" : "div");
-  if (isImage) {
-    img.src = mediaSrc(image.url);
-    img.alt = image.original_name;
-    img.loading = "lazy";
-  } else {
-    img.className = "library-file-thumb";
-    // **A PDF shows its first page.** Reported: "in the files tab, there
-    // is no preview", every non-image tile was a glyph and an extension,
-    // which tells you nothing you could not read from the filename. The
-    // page renderer already exists for the viewer (`/files/{id}/pdf-page`,
-    // `/media/pdf-page/{name}`); this is the same call at thumbnail size.
-    // The glyph stays underneath as the fallback for everything without
-    // pages, and for a PDF whose render fails.
-    // Only when the server says it can draw one (`has_pages`): a name
-    // ending in .pdf on an install without the render extra was four 404s
-    // per render of the Files sub-tab, one per document row.
-    if (image.has_pages) {
-      const page = document.createElement("img");
-      page.className = "library-file-page";
-      page.loading = "lazy";
-      page.alt = "";
-      page.src = mediaSrc(
-        image._isAttachment
-          ? `/files/${image.id}/pdf-page/0`
-          : `/media/pdf-page/${encodeURIComponent((image.url || "").split("/").pop())}/0`
-      );
-      page.addEventListener("error", () => page.remove());
-      img.appendChild(page);
-    }
-    const glyph = document.createElement("i");
-    glyph.className = `ph ${mediaFileIcon(image.original_name)}`;
-    glyph.setAttribute("aria-hidden", "true");
-    const kind = document.createElement("span");
-    kind.className = "library-file-thumb-kind";
-    kind.textContent = mediaFileKind(image.original_name);
-    img.append(glyph, kind);
-    img.setAttribute("role", "img");
-    img.setAttribute("aria-label", `${mediaFileKind(image.original_name)}: ${image.original_name}`);
-  }
-  img.addEventListener("error", () => {
-    fig.remove();
-    // Every tile's click handler closes over this same `images` array by
-    // reference and re-reads it at click time, not a snapshot taken here
-    //, so removing the broken entry from it is what every *other* tile's
-    // "N of M" and prev/next actually see. Without this, a gallery whose
-    // underlying file was deleted from disk (but not from the DB) would
-    // hide the broken tile yet still count it: reported live as "it says
-    // 1 of 2 when I only have one image" on a gallery with exactly one
-    // real tile and one 404ing one.
-    const idx = images.indexOf(image);
-    if (idx !== -1) images.splice(idx, 1);
-  });
-  //: **What a click on a row opens**, asked for on 2026-09-09: "I want the
-  //: file to be opened in the ocr workspace if I click on the main top part
-  //: of the panel and not an element and when I click the file title".
-  //:
-  //: A picture opens in the lightbox, which is the view that answers "what
-  //: is this": a document opens in the OCR workspace, which is the view
-  //: that answers the same question about a document, page beside text. A
-  //: PDF in a lightbox was always the compromise, and the workspace
-  //: rasterises its pages server-side (`_pdf_regions_for`), so there is no
-  //: longer a reason to send a document to the image viewer.
-  const openThisRow = () => {
-    if (image._isImage) openLightbox(libraryLightboxItems(images), images.indexOf(image));
-    else openOcrWorkspace(image, images);
-  };
-  img.addEventListener("click", openThisRow);
-  //: **The card's own action was pointer-only** (INBOX 164, the fourth report
-  //: on these cards: "the image cards in the library images subtab need a
-  //: massive improvement in ui and ux"). Opening the picture is the whole
-  //: point of a gallery, and it was a click handler on an `<img>` and another
-  //: on the filename: neither focusable, neither announced, no key binding.
-  //: Measured with `scratchpad/ui-sweeps/imagecard4.js`: the two controls a
-  //: keyboard could reach on a resting card were the selection tick and the
-  //: Rename button, so a keyboard could select a picture and rename it but
-  //: could not open one, and a screen reader was read the file's `alt` with
-  //: nothing to say it did anything.
-  //:
-  //: So the thumbnail becomes the control it already behaved like. `role` and
-  //: `tabindex` on the picture rather than a `<button>` wrapped round it: the
-  //: frame positions the image absolutely at `inset: 0` (00-tokens-shell.css)
-  //: and a wrapper would need that geometry copied onto it, and the filename
-  //: inside the same frame is its own click target, which may not be nested
-  //: inside a button. The name is the file's, with the verb in front, because
-  //: "card4-full.png" announced on a control says what it is about and not
-  //: what pressing it does.
-  img.setAttribute("role", "button");
-  img.setAttribute("tabindex", "0");
-  img.setAttribute(
-    "aria-label",
-    image._isImage ? `Open ${image.original_name}` : `Read ${image.original_name}`
-  );
-  //: Enter *and* Space, because a `role="button"` element gets neither for
-  //: free: a real `<button>` is what turns those keys into a click, and the
-  //: whole reason this is an attribute is that it is not one. Space is
-  //: prevented from scrolling the gallery out from under the card.
-  img.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    openThisRow();
-  });
-  return { img, openThisRow };
-};
 //: The files or images this sub-tab shows, before the search box; split from `filterLibraryImagesGallery`.
 filterLibraryImagesGallery.ofKind = () => {
   const readState = libraryMediaKind === "files" ? $("library-media-read")?.value || "all" : "all";

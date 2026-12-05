@@ -8,7 +8,9 @@
 const { boot } = require("./lib.js");
 (async () => {
   let failed = 0;
-  for (const width of [1440, 1280, 1024, 900, 700]) {
+  // 820 is the narrowest width that keeps every caption. From 600 to 819 only the chosen tab keeps its
+  // caption (10-responsive.css, the 1717 zoom pass), so its width changes with the selection on purpose.
+  for (const width of [1440, 1280, 1024, 900, 820]) {
     const { browser, page } = await boot({ viewport: { width, height: 900 } });
     const tabs = await page.$$eval("#tab-bar [data-tab]", (els) => els.map((e) => e.dataset.tab));
     const snaps = [];

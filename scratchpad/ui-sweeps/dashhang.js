@@ -7,6 +7,8 @@ const { boot } = require('./lib.js');
     window.fetch = (u, o) => String(u).includes('/insights/stats')
       ? new Promise((_, rej) => o?.signal?.addEventListener('abort', () => rej(new DOMException('aborted', 'AbortError'))))
       : window.__realFetch(u, o);
+    //: Stats and Streak left the default dashboard (dashboard.js DASH_DEFAULT_SHOWN): show them.
+    prefsCache.dashboard_layout = { order: [...DASH_DEFAULT_SHOWN, 'stats', 'streak'], hidden: [] };
     switchTab('dashboard'); renderDashboard();
   });
   await page.waitForTimeout(17000);

@@ -110,11 +110,12 @@ const ATLAS_LOOKS = {
     //: no join shows. Specks are placed along each centreline as [t, r].
     lowerTaper: "wisp",
     //: **His cloak** (INBOX 564): the main wisp worn as a cloak, [width at
-    //: the hips, at its fullest, at the hem], in her dress's material
+    //: its fullest, at the hem] (at the hips it is the torso's own width,
+    //: `atlasTorsoFlank`, L-world-class-873), in her dress's material
     //: (atlasBuild), the sub-wisps its tatters. Its dust is [t, across, r]
     //: along the cloak, its glints [t, across, size], its motes [dx, dy, r,
     //: glint] about the hem's end.
-    cloak: [9.4, 12, 2],
+    cloak: [12, 2],
     cloakDust: {
       dust: [[0.34, 0.2, 0.18], [0.4, -0.28, 0.14], [0.47, 0.05, 0.26], [0.53, 0.33, 0.12], [0.58, -0.14, 0.2], [0.64, 0.24, 0.13], [0.7, -0.3, 0.17], [0.77, 0.1, 0.22], [0.83, -0.2, 0.12], [0.9, 0.16, 0.15]],
       glints: [[0.49, -0.16, 0.8], [0.72, 0.2, 0.6]],
@@ -560,14 +561,24 @@ atlasBuild.lowers = (spec) => {
     //: third of the way down as cloth falls away from the hips, then
     //: tapering along the same S to a soft lobe (`hemTip`); the
     //: sub-wisps are its trailing tatters, in the same material.
-    const cloak = spec.cloak ? (([hip, peak, tip]) => (t) => {
-      const u = Math.max(0, (t - 0.25) / 0.75);
-      return u < 0.32 ? hip + (peak - hip) * Math.sin((Math.PI / 2) * (u / 0.32)) : tip + (peak - tip) * ((1 - u) / 0.68) ** 1.2;
-    })(spec.cloak) : null;
+    //: Its root (the run's first quarter, straight up inside the torso)
+    //: is the torso's own width at each height (L-world-class-873: a
+    //: fixed 9.4 stood half a unit inside the flank at the join), and
+    //: it falls away from the torso's width where it leaves it.
+    const flank = atlasTorsoFlank(spec.torsoNow);
+    const cloak = spec.cloak ? (seg) => {
+      const [peak, tip] = spec.cloak;
+      const hip = flank.width(atlasSegsAt(seg, 0.25)[1]);
+      return (t) => {
+        if (t < 0.25) return flank.width(atlasSegsAt(seg, t)[1]);
+        const u = (t - 0.25) / 0.75;
+        return u < 0.32 ? hip + (peak - hip) * Math.sin((Math.PI / 2) * (u / 0.32)) : tip + (peak - tip) * ((1 - u) / 0.68) ** 1.2;
+      };
+    } : null;
     const sub = (w) => (t) => 0.9 + (w - 0.9) * (1 - t) ** 0.95;
     const parts = spec.lowers.map(({ main: isMain, side, seg: drawn, w, hip, specks }) => {
       const seg = drawn[0][1] < 62 ? rooted(drawn) : drawn;
-      const width = isMain ? cloak || main(w, hip) : sub(w);
+      const width = isMain ? (cloak ? cloak(seg) : main(w, hip)) : sub(w);
       return {
         side: side || 0,
         seg,
@@ -634,28 +645,8 @@ atlasBuild.sower = (spec) => {
   //: width where it leaves them, eased (no pinch) to a long taper and
   //: a soft lobe `tip` across.
   const [{ seg, tip, dust, glints, motes }] = spec.lowers;
-  //: The torso's left flank below the waist (its second curve), as
-  //: the half-width at each height, down to the hips' widest.
-  const torso = spec.torsoNow.match(/-?[0-9.]+/g).map(Number);
-  const flank = [torso.slice(6, 8), torso.slice(8, 10), torso.slice(10, 12), torso.slice(12, 14)];
-  const half = [];
-  for (let i = 0; i <= 120; i += 1) {
-    const u = i / 120;
-    const v = 1 - u;
-    const k = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u];
-    half.push([k.reduce((a, c, j) => a + c * flank[j][1], 0), 31 - k.reduce((a, c, j) => a + c * flank[j][0], 0)]);
-  }
-  const widest = half.reduce((a, b) => (b[1] > a[1] ? b : a));
-  const hipAt = (y) => {
-    for (let i = 1; i < half.length; i += 1) {
-      if (half[i][0] >= y) {
-        const [y0, h0] = half[i - 1];
-        const [y1, h1] = half[i];
-        return 2 * (h0 + ((h1 - h0) * (y - y0)) / Math.max(1e-6, y1 - y0));
-      }
-    }
-    return 2 * widest[1];
-  };
+  //: The torso's own taper (`atlasTorsoFlank`), down to the hips' widest.
+  const { width: hipAt, widest } = atlasTorsoFlank(spec.torsoNow);
   let tHip = 0;
   for (let i = 0; i <= 400; i += 1) {
     if (atlasSegsAt(seg, i / 400)[1] >= widest[0]) {

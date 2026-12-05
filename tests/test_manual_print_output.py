@@ -1,4 +1,6 @@
-"""The printed manual, as a PDF Chromium makes from it (LEDGER L915).
+"""Source text: the print rules are a CSS block whose effect shows only in a Chromium PDF, so the test reads the stylesheet for the rules that the print output depends on.
+
+The printed manual, as a PDF Chromium makes from it (LEDGER L915).
 
 The manual's `@media print` block (`manual-lazy.css`) exists because the app
 shell is a viewport-high box with its overflow hidden, so the printer once got

@@ -2,7 +2,7 @@
 
 Mermaid out and in, a free board's outline, and the board inside its own SVG.
 The pure parts run in node against the source; the browser half is
-`scratchpad/ui-sweeps/wb1005-interchange.js`.
+`scratchpad/ui-sweeps/wb1005.js PART=interchange`.
 """
 
 from tests._app_js import frontend_text

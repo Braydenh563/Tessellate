@@ -1,4 +1,6 @@
-"""L737 (owner, 2026-11-12): Settings, Models picks who answers plain Ask; default the model; the Guide says so."""
+"""Source text: the Settings row and the Guide sentence are page markup and help text that only a rendered page shows, so the test pins their words.
+
+L737 (owner, 2026-11-12): Settings, Models picks who answers plain Ask; default the model; the Guide says so."""
 
 from tests._app_js import frontend_text
 from tests._help_text import help_more_text

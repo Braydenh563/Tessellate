@@ -1,9 +1,9 @@
-"""L529, the lock screen driven: an empty Unlock said "Use at least 4
+"""Source text: the lock screen's copy and branch live in app.js, which no Python test can execute; the sweep drives it.
+
+L529, the lock screen driven: an empty Unlock said "Use at least 4
 characters.", a rule for choosing a password, on a screen that only asks for
 one. An unlock with nothing typed asks for the password; a short one is
 wrong without a round trip; only setup states the length rule.
-
-Reads source text because the lock screen's copy and branch live in app.js, which no Python test can execute; the sweep drives it.
 """
 
 from __future__ import annotations

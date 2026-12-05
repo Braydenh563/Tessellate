@@ -62,24 +62,24 @@ process.stdout.write(JSON.stringify({ here: atlasMotionOK(box(buddy(false))), aw
     assert out == {"here": True, "away": False, "figure": True}
 
 
-def _budget(frame_ms: float, hidden: bool = False) -> dict:
+def _budget(frame_ms: float, hidden: bool = False, moving: bool = True) -> dict:
     return _node(
         r"""
 const attrs = new Set();
 const root = { setAttribute(k) { attrs.add(k); }, hasAttribute(k) { return attrs.has(k); } };
 let t = 1000;
 let queue = [];
-globalThis.document = { documentElement: root, hidden: %s, querySelector: () => null };
+globalThis.document = { documentElement: root, hidden: %s, querySelector: (sel) => (sel.includes("dragging") || !%s ? null : {}) };
 globalThis.setTimeout = (fn) => fn();
 globalThis.requestAnimationFrame = (fn) => queue.push(fn);
 """
-        % json.dumps(hidden)
+        % (json.dumps(hidden), json.dumps(moving))
         + re.search(r"^const atlasBudget = .*;$", LIFE, re.M).group(0)
         + _fn(LIFE, "atlasFrameBudget")
         + r"""
 atlasFrameBudget(t);
 for (let i = 0; i < 400 && queue.length; i += 1) { t += %s; queue.shift()(t); }
-process.stdout.write(JSON.stringify({ lite: attrs.has("data-atlas-lite") }));
+process.stdout.write(JSON.stringify({ lite: attrs.has("data-atlas-lite"), at: atlasBudget.at }));
 """
         % frame_ms
     )
@@ -87,14 +87,23 @@ process.stdout.write(JSON.stringify({ lite: attrs.has("data-atlas-lite") }));
 
 @needs_node
 def test_slow_frames_set_the_lite_flag_and_good_ones_do_not() -> None:
-    assert _budget(16.7) == {"lite": False}
-    assert _budget(28) == {"lite": True}
-    assert _budget(40) == {"lite": True}
+    assert _budget(16.7)["lite"] is False
+    assert _budget(28)["lite"] is True
+    assert _budget(40)["lite"] is True
+
+
+@needs_node
+def test_a_figure_at_rest_is_not_timed_and_looks_again_at_once() -> None:
+    # L-world-class-771: a rest sample read 60 fps and held the next look back a minute, so a walk that began after it ran
+    # unmeasured (49.7 fps at 4x, lite not engaged). Slow frames at rest prove nothing about the walk; no verdict, no wait.
+    out = _budget(40, moving=False)
+    assert out["lite"] is False
+    assert out["at"] == 0
 
 
 @needs_node
 def test_a_hidden_tab_is_not_timed() -> None:
-    assert _budget(60, hidden=True) == {"lite": False}
+    assert _budget(60, hidden=True)["lite"] is False
 
 
 def test_the_lite_and_away_sets_pause_by_one_rule() -> None:

@@ -12,19 +12,25 @@ const { boot } = require('./lib.js');
   await page.waitForTimeout(500);
   await page.fill('#question', 'What have I saved about courses & study?');
   await page.evaluate(() => askQuestion());
-  await page.waitForFunction(() => document.querySelector('#ask-why .why-fold'), null, { timeout: 15000 });
+  await page.waitForFunction(() => {
+    const fold = document.querySelector('#ask-why .why-fold');
+    return fold && fold.id && document.querySelector(`.answer-foot-chip[aria-controls~="${fold.id}"]`);
+  }, null, { timeout: 15000 });
   const shut = await page.evaluate(() => {
     const fold = document.querySelector('#ask-why .why-fold');
-    return { open: fold.open, summary: fold.querySelector('summary').innerText.trim(), height: Math.round(fold.getBoundingClientRect().height) };
+    const chip = document.querySelector(`.answer-foot-chip[aria-controls~="${fold.id}"]`);
+    return { open: fold.open && !fold.hidden, chip: chip?.innerText.trim(), height: Math.round(fold.getBoundingClientRect().height) };
   });
-  await page.click('#ask-why .why-fold > summary');
+  //: The fold's own summary is hidden while the foot row's chip stands for it
+  //: (answer-kit.js answerFootGather, CHAT_PLAN B2), so the chip opens it.
+  await page.evaluate(() => document.querySelector(`.answer-foot-chip[aria-controls~="${document.querySelector('#ask-why .why-fold').id}"]`).click());
   await page.waitForTimeout(300);
   const open = await page.evaluate(() => {
     const fold = document.querySelector('#ask-why .why-fold');
     const rows = [...fold.querySelectorAll('.why-lines > li')];
     const style = getComputedStyle(fold);
     return {
-      open: fold.open,
+      open: fold.open && !fold.hidden,
       lines: rows.map((r) => r.innerText.replace(/\s+/g, ' ').trim()),
       atLefts: [...new Set(rows.map((r) => Math.round(r.children[1].getBoundingClientRect().left)))],
       ground: style.backgroundColor,

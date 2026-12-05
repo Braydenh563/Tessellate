@@ -3,6 +3,7 @@ entry" answered with an older note. A recency question lists the newest
 notes, and every note in the prompt carries the day it was written (and
 edited)."""
 
+from tests._clock import cpu_seconds
 import time
 from pathlib import Path
 
@@ -63,16 +64,15 @@ def test_the_newest_is_marked_in_the_prompt():
 
 def test_the_recency_pattern_stays_linear_on_long_whitespace():
     # CodeQL 443: `\s*[?.!]?\s*$` backtracked polynomially on a run of tabs.
-    import time
 
     from tessellate.ai.note_recency import _RECENCY_ASK, is_recency_ask
 
     # CodeQL 445: the same after "what did I add lately" and a run of tabs.
     for hostile in ("wrote last" + "\t" * 20000 + "x", "what\tdid\ti\tadd\tlately" + "\t" * 20000 + "x"):
-        started = time.thread_time()
+        started = cpu_seconds()
         is_recency_ask(hostile)  # its 300-character slice drops the "x"
         assert not _RECENCY_ASK.search(hostile)
-        assert time.thread_time() - started < 0.5
+        assert cpu_seconds() - started < 0.5
     assert is_recency_ask("what did I write last  ?  ")
     assert is_recency_ask("What have I saved recently?!")
 

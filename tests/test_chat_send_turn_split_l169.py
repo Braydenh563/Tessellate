@@ -1,4 +1,6 @@
-"""L169 (E44): `chatSendTurn` is a short driver over named stages, not one 1,190-line function.
+"""Source text: the claim is about the shape of a JS function (its length and its named stages), which is a fact about source text and not about what it does.
+
+L169 (E44): `chatSendTurn` is a short driver over named stages, not one 1,190-line function.
 
 Measured 2026-11-14: 29 lines, its stages on `chatSendTurn.stage`."""
 

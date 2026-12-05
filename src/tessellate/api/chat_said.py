@@ -878,6 +878,11 @@ def _name_documents(session: Session, rows: list[dict]) -> None:
             row["title"] = (doc_title or "Untitled") if doc_title is not None else ""
 
 
+def _linked_unless_walk(req, result) -> list:
+    """The related row, except under a walk along a traced path: it names only the path's notes."""
+    return [] if req.body.path_steps is not None else _linked_notes(req.session, result)
+
+
 def _linked_notes(session: Session, result: dict) -> list[dict]:
     """The notes linked to the ones an answer cited, not cited themselves
     (INBOX 1466): the related row under a composed answer, which a model's

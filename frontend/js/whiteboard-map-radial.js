@@ -67,10 +67,9 @@ const WB_CONNECT_WORDS = {
 };
 
 function wbMapCrossLinkLook(parsed) {
-  if (!wbIsMap() || !parsed?.type?.startsWith("link-")) return null;
-  const source = wbLinkItem(parsed.sourceKind || "node", parsed.sourceId);
-  const target = wbLinkItem(parsed.targetKind || "node", parsed.targetId);
-  if (!source || !target || !WB_MAP_KINDS.has(source.kind) || !WB_MAP_KINDS.has(target.kind)) return null;
+  const ends = wbMapCrossLinkLook.ends(parsed);
+  if (!ends) return null;
+  const { source, target } = ends;
   if (!wbMapCrossLinkMemo) {
     const index = wbMapIndex();
     wbMapCrossLinkMemo = { index, colors: wbMapNodeColors(index), layout: wbMapLayout(), looks: new Map() };
@@ -94,6 +93,14 @@ function wbMapCrossLinkLook(parsed) {
   if (stamp) wbMapCrossLinkMemo.looks.set(stamp, found);
   return found;
 }
+
+//: Whether a link is drawn by the map (both ends topics on a map), without drawing it.
+wbMapCrossLinkLook.ends = function (parsed) {
+  if (!wbIsMap() || !parsed?.type?.startsWith("link-")) return null;
+  const source = wbLinkItem(parsed.sourceKind || "node", parsed.sourceId);
+  const target = wbLinkItem(parsed.targetKind || "node", parsed.targetId);
+  return source && target && WB_MAP_KINDS.has(source.kind) && WB_MAP_KINDS.has(target.kind) ? { source, target } : null;
+};
 
 wbMapCrossLinkLook.built = function (parsed, source, target, index, colors, layout) {
   //: A leaf has no colour of its own (null in the map): it wears its
@@ -577,7 +584,7 @@ function wbSyncMapEdgeHandles() {
     for (const [key, held] of cache) {
       const cut = key.indexOf(":");
       if (key.slice(0, cut) !== id && key.slice(cut + 1) !== id) continue;
-      const handle = held.wrap.querySelector(".wb-map-edge-handle");
+      const handle = held.wrap.querySelector(".wb-map-edge-handle") || wbRenderMapEdges.grips(held.wrap);
       if (handle) want.add(handle);
     }
   }
@@ -761,11 +768,22 @@ async function wbMapSetBranchLayout(node, value) {
 //: alone or the gesture is pointless. Called from the object drag's own end
 //: handler, and only for a real move on a map, a click that happened to
 //: register as a zero-length drag must not silently pin anything.
-async function wbMapPinOnDrag(d) {
+//:
+//: **The pin is drawn on the one topic, not by a render** (L-mindmap-26). The
+//: render it used to schedule redrew every line the drop had moved: at 500
+//: topics 93ms, landing in the next gesture's first frame (mapperf.js, the
+//: branch pick-up after a first node drag, 162.6ms). The pin is one class (a
+//: dashed border, no size change), and the only other thing that render
+//: placed was the moved topics' mid-line `+` buttons, placed here for those
+//: topics alone. `origin` is the drag's bulk origin, the branch it carried.
+async function wbMapPinOnDrag(d, origin = null) {
   if (!wbIsMap() || !WB_MAP_KINDS.has(d.kind) || d.data?.pinned) return;
   d.data = { ...d.data, pinned: true };
   await wbSaveObject(d);
-  wbScheduleRender();
+  wbItemElement("object", d.id)?.classList.add("wb-map-pinned");
+  const moved = new Set([d.id]);
+  for (const entry of origin?.values?.() || []) if (entry.kind === "object") moved.add(entry.item.id);
+  wbRenderMapEdges({ only: moved, plusesOnly: true });
 }
 
 const WB_MAP_BOUNDARY_PAD = 12;

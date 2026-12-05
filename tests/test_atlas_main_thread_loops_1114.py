@@ -1,4 +1,6 @@
-"""Two more animations the compositor refused, and what that cost (L138, L176, L231).
+"""Source text: whether an animation runs on the compositor is a browser trace result, so the test pins the animation source that was changed to stay off the main thread.
+
+Two more animations the compositor refused, and what that cost (L138, L176, L231).
 
 `test_atlas_composite_1101.py` records the rule: one animation off the compositor makes
 the page restyle every animated element every frame. Found 2026-11-14 with a trace
@@ -19,10 +21,11 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._css_paths import FORMER_08, sheets
 
 ROOT = Path(__file__).resolve().parents[1]
 LAZY = (ROOT / "frontend" / "css" / "atlas-lazy.css").read_text(encoding="utf-8")
-CONS = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
+CONS = sheets(*FORMER_08)
 ATLAS = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
 
 

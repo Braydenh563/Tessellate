@@ -170,7 +170,7 @@
   //: idle span and shortens only for input or a toast; none in a hidden window.
   const NMB_IDLE_MARK_MS = 120000;
   const nmbClock = { timer: 0, inputAt: Date.now() };
-  //: UX3: 20 s without input and Atlas's endless loops hold still (`.is-calm`, 08-consistency.css).
+  //: UX3: 20 s without input and Atlas's endless loops hold still (`.is-calm`, 07-whiteboard-misc.css).
   //: **On each figure, not on `<html>`** (L-world-class-126, the at-rest long
   //: task): the class on the root restyled the whole page to pause 73 loops,
   //: 26 to 41 ms at 1x and 130 to 250 ms at 4x CPU, once every calm; on the
@@ -181,7 +181,7 @@
   //: CPU; four tasks of a quarter each stay under 50. Web Animations' pause()
   //: costs nothing but takes the loops from CSS for good (atl-off and
   //: data-atlas-hidden would stop holding them), so it is not used.
-  const NMB_CALM_LOOPS = '.atl-orbits *, .atl-lw-hair, .atl-lw-tail, .atl-lw-lower, .atl-lw-body, .atl-lw-breathe, .atl-lw-neb, .atl-lw-neb-front, .atl-lw-wisps, .atl-lw-wisps-back, .atl-lw-glint-a, .atl-lw-glint-b, .atl-layer-front, .atl-layer-lower, .atl-layer-neb, .atl-layer-neb-front, [class*="atl-lw-pose-"], [class*="atl-lw-pose-"] > svg';
+  const NMB_CALM_LOOPS = '.atl-orbits *, .atl-lw-hair, .atl-lw-tail, .atl-lw-lower, .atl-lw-body, .atl-lw-breathe, .atl-lw-neb, .atl-lw-neb-front, .atl-lw-root, .atl-lw-drift-box, .atl-lw-wisps, .atl-lw-wisps-back, .atl-lw-glint-a, .atl-lw-glint-b, .atl-layer-front, .atl-layer-lower, .atl-layer-neb, .atl-layer-neb-front, .atl-lw-pose, .atl-lw-pose > svg, [class*="atl-lw-pose-"], [class*="atl-lw-pose-"] > svg';
   const nmbCalmLoops = (on) => {
     const run = (nmbClock.calmRun = (nmbClock.calmRun || 0) + 1);
     const loops = [];
@@ -279,11 +279,17 @@
   //: next beat (`nameMarkBuddyQueuePlace`).
   function nameMarkBuddyCheck() {
     const buddy = document.getElementById("nm-buddy");
+    //: Not under a board pan or zoom (`nameMarkBuddyCanvasZoom`): the sweep reads a box per control, a 500-topic map's
+    //: worth, inside the gesture's frames (mapperf: 44ms of its worst pan step). It asks again once the board is still.
+    if (buddy?.hasAttribute("data-board-moving")) {
+      setTimeout(queueNameMarkBuddyCheck, 400);
+      return;
+    }
     //: Nor in flight (`nmb.flight`, a toss): the look found its perch gone while it flew and `nameMarkBuddyMoveTo` ends a
-    //: flight where it is, so a toss ended mid-air with no landing and no kept spot (L-general-83: companioninteract, 2 of 3 runs).
+    //: flight where it is, so a toss ended mid-air with no landing and no kept spot (L-general-106: companioninteract, 2 of 3 runs).
     //: Its landing places it; the look runs again after.
     //: Not while the size grip is held either (`nmb-sizing`): stepping aside moves the figure out from under the pointer
-    //: mid-pull, so the pull sized against a moving origin (L-general-83: companionlife read 1.24 against 1.3).
+    //: mid-pull, so the pull sized against a moving origin (L-general-106: companionlife read 1.24 against 1.3).
     if (!buddy || nmb.pinned || nmb.away || nmb.visit || nameMarkBuddyBehindCover() || buddy.classList.contains("nm-buddy-dragging") || buddy.classList.contains("nmb-walking") || buddy.classList.contains("nmb-sizing") || nmb.flight) return;
     //: Not while an answer is being written: its transcript dirties the layout
     //: every frame and the sweep reads every control (the lag log: 94 to 160ms).
@@ -450,7 +456,8 @@
     nmb.placeTimer = 0;
     const buddy = document.getElementById("nm-buddy");
     if (!buddy || nmb.pinned || nmb.away || nmb.visit) return;
-    const busy = buddy.classList.contains("nm-buddy-dragging") || buddy.classList.contains("nmb-walking")
+    //: A board pan or zoom under it is busy too: a placement reads the page, inside the gesture's frames (mapperf).
+    const busy = buddy.classList.contains("nm-buddy-dragging") || buddy.classList.contains("nmb-walking") || buddy.hasAttribute("data-board-moving")
       || nameMarkBuddyMenuOpen() || buddy.classList.contains("nmb-think") || nameMarkBuddyBehindCover();
     if (busy || document.hidden) {
       nameMarkBuddyQueuePlace();

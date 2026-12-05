@@ -104,3 +104,17 @@ def test_a_submenu_row_is_walked_past_not_opened() -> None:
         "a submenu row is an opener to the delegated walker again: the first "
         "ArrowDown on it opens the flyout and the focus stays put"
     )
+
+
+def test_a_menus_wrappers_are_role_none_and_the_arrows_walk_through_them() -> None:
+    """wbtopbar.js (L-general-20): the Arrange and Board menus had five and one
+    `.menu-group` divs, the View menu two `.wb-menu-col` divs, as direct children
+    of a `role="menu"` with no role of their own (not an allowed child), and
+    ArrowDown in the View menu moved nowhere because its rows sit one column
+    wrapper deeper than the walker looked."""
+    group = _function(APP, "function buildMenuGroupButton(")
+    assert 'groupWrap.setAttribute("role", "none")' in group
+    walker = _function(APP, "function wireMenuKeyboard(")
+    assert ':scope > .wb-menu-col > [role="group"] > [role="menuitem"]' in walker
+    stamp = _function(BOARD, "function wbStampMenuRoles(")
+    assert ".wb-menu-col" in stamp and '"none"' in stamp

@@ -163,7 +163,7 @@
       const glyphOf = new Map(specs.map((t) => [t.data.tile || t.name, t.glyph]));
       const lead = (t) => () => {
         const id = t.data.tile || t.name;
-        const slot = make("span", "dgm-menu-glyph");
+        const slot = make("span", "dgm-menu-glyph swatch");
         slot.dataset.tile = id;
         slot.append(glyphOf.get(id).cloneNode(true));
         return slot;
@@ -207,27 +207,31 @@
   function lazyKebab(items, label, opts) {
     const stub = kebabMenu([], label, opts);
     stub.classList.add("dgm-menu");
+    const opener = stub.querySelector(".kebab-opener");
     let busy = false;
-    const swap = (rows) => {
+    let built = false;
+    //: The rows go into the menu the stub already has, so the opener stays the same element: a swap for a second kebab dropped the focus the press had put on it (Escape then returned focus to a node the caller had never held, L-general-85).
+    const fill = (rows) => {
       busy = false;
-      if (!rows) return;
-      const real = kebabMenu(rows, label, opts);
-      real.classList.add("dgm-menu");
-      const [old, again] = [stub, real].map((wrap) => wrap.querySelector(".kebab-opener"));
-      const tab = old.getAttribute("tabindex");
-      if (tab != null) again.setAttribute("tabindex", tab);
-      const focused = document.activeElement === old;
-      stub.replaceWith(real);
-      if (focused) again.focus({ preventScroll: true });
-      again.click();
+      if (!rows) return false;
+      built = true;
+      kebabMenu.rows(stub.querySelector(".action-menu"), rows);
+      stub.rowMenu.items = rows;
+      return true;
     };
     stub.addEventListener("click", (event) => {
-      event.stopPropagation();
-      if (busy) return;
+      if (built || busy) {
+        if (busy) event.stopPropagation();
+        return;
+      }
       const rows = items();
       busy = Boolean(rows?.then);
-      if (busy) rows.then(swap);
-      else swap(rows);
+      if (busy) {
+        event.stopPropagation();
+        rows.then((got) => fill(got) && opener.click());
+        return;
+      }
+      if (!fill(rows)) event.stopPropagation();
     }, true);
     return stub;
   }

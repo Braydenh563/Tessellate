@@ -29,6 +29,9 @@ def test_every_gap_has_an_open_row():
     """Reads the LEDGER because a gap is only owned while its row exists."""
     text = LEDGER.read_text(encoding="utf-8") + (LEDGER.parent / "HISTORY.md").read_text(encoding="utf-8")
     gaps = [v for v in [*act_registry.TOOL_ACTS.values(), *act_registry.FEATURE_GAPS.values()] if isinstance(v, str) and v != "agent"]
-    assert gaps, "the audit names its gaps"
+    # The audit's last gaps (L-chat-298, L-chat-290) are built: no gap is left to name, so the guard
+    # against a vacuous pass is that every write tool then maps to acts or the agent, nothing else.
+    if not gaps:
+        assert all(isinstance(v, tuple) or v == "agent" for v in act_registry.TOOL_ACTS.values())
     for row in gaps:
         assert re.search(rf"\*\*{re.escape(row)}\*\*", text), row

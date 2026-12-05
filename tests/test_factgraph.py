@@ -10,12 +10,12 @@ shape.
 from __future__ import annotations
 
 import json
-import time
 from pathlib import Path
 
 import pytest
 
 from tessellate.ai import factgraph
+from tests._clock import cpu_time
 
 SEED = json.loads((Path(__file__).parent / "fixtures" / "composer" / "phase6_seed.json").read_text(encoding="utf-8"))
 NOTES = {n["id"]: n for n in SEED["notes"]}
@@ -181,7 +181,7 @@ def test_twenty_notes_are_read_in_under_fifty_milliseconds():
     #: That is start-up, not reading, so it is paid before the clock starts.
     factgraph.facts(SEED["notes"][0])
     factgraph._CACHE.clear()
-    started = time.thread_time()
-    for note in SEED["notes"]:
-        factgraph.facts(note)
-    assert time.thread_time() - started < 0.05
+    with cpu_time() as cpu:
+        for note in SEED["notes"]:
+            factgraph.facts(note)
+    assert cpu.took < 0.05

@@ -1,4 +1,4 @@
-"""L-ui-modernisation-43: with nothing typed, the palette offers the last few
+"""L-ui-modernisation-285: with nothing typed, the palette offers the last few
 commands run first, as a "Recent" group (app-palette.js `paletteRecent*`)."""
 
 from __future__ import annotations

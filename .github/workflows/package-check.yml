@@ -75,7 +75,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install fastapi "uvicorn[standard]" SQLAlchemy alembic python-dotenv \
-            requests "certifi>=2026.10.23" numpy "fsspec[http]" bcrypt cryptography \
+            requests "certifi>=2026.11.20" numpy "fsspec[http]" bcrypt cryptography \
             python-multipart defusedxml tzdata pywebview pystray Pillow pyinstaller \
             holidays inflect rapidfuzz
           pip install -e . --no-deps

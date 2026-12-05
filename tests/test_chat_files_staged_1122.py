@@ -1,4 +1,6 @@
-"""A file chosen in the chat is staged until the message is sent (the owner, 2026-11-22).
+"""Source text: the staging chip and the send-time upload are page JS that needs a browser and a real file picker, so the test pins the source that defers the upload.
+
+A file chosen in the chat is staged until the message is sent (the owner, 2026-11-22).
 
 Source text: "Uploading a file (a .py) in chat adds it to the Documents library immediately, before
 the message is sent. It must be staged: it shows as a removable chip in the composer, and it's

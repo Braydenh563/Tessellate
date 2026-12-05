@@ -63,12 +63,15 @@ def _mcp() -> dict:
         log.warning("the MCP token could not be read or stored; /capabilities leaves it empty", exc_info=True)
         token = ""
     env = {"TESSELLATE_DATA_DIR": str(resolved_data_dir()), mcp_server.TOKEN_ENV: token}
+    data_dir = env["TESSELLATE_DATA_DIR"]
+    #: The same notebook from a shell (`tessellate tool`, L-general-8), as a
+    #: SKILL.md an agent that runs commands can keep.
     if getattr(sys, "frozen", False):
         return {
             "installed": True,
             "command": "Tessellate --mcp",
             "config": {"command": sys.executable, "args": ["--mcp"], "env": env},
-            "skill_md": mcp_server.skill_markdown("Tessellate tool"),
+            "skill": mcp_server.skill_md([sys.executable], data_dir),
         }
     return {
         "installed": True,
@@ -78,7 +81,7 @@ def _mcp() -> dict:
             "args": ["-m", "tessellate.mcp_server"],
             "env": env,
         },
-        "skill_md": mcp_server.skill_markdown("python -m tessellate tool"),
+        "skill": mcp_server.skill_md([sys.executable, "-m", "tessellate"], data_dir),
     }
 
 

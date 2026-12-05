@@ -98,9 +98,12 @@ def test_stop_ends_a_pass_at_its_next_step(client, monkeypatch):
 
 def test_a_pass_with_no_step_to_stop_at_says_so(client, monkeypatch):
     gate = threading.Event()
-    monkeypatch.setitem(passes.RUNNERS, "learned-audit", lambda: gate.wait(10))
+    entered = threading.Event()
+    monkeypatch.setitem(passes.RUNNERS, "learned-audit", lambda: (entered.set(), gate.wait(10)))
     client.post("/jobs/passes/learned-audit/run")
-    _wait(lambda: passes.running("learned-audit"))
+    #: Entered, not `passes.running`: `run_now` marks the pass running before the pool has started it, and a
+    #: row read in that gap is the queued pool row, which is cancellable (CI: "assert True is False").
+    assert entered.wait(5)
     # The learned audit's own row: another test's pass can still be listed in this worker (CI 31bac2a took a stoppable one).
     # The running row, not a queued one a scheduled run left in this worker (a queued row is cancellable; CI 2a263b28c).
     row = next(t for t in client.get("/tasks").json()["tasks"] if t["kind"] == "job-pass" and not t.get("queued") and passes.kind_for_label(t["name"]) == "learned-audit")

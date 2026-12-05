@@ -1,11 +1,10 @@
-"""The Library's kind chips hide an empty kind with `classList.toggle(name, force)`.
+"""Source text: the chips are drawn by library-doc-types.js in a browser and the suite has no DOM; deepflows.js's note flow checks the chips live.
+
+The Library's kind chips hide an empty kind with `classList.toggle(name, force)`.
 
 `force` must be a real boolean: `undefined` makes toggle flip the class on, and
 `kind.subtab` is undefined on a plain kind, so every chip that had items was
 hidden (found by deepflows.js, the note flow's Bin chip).
-
-Reads source text because: the chips are drawn by library-doc-types.js in a browser and
-the suite has no DOM; deepflows.js's note flow checks the chips live.
 """
 from pathlib import Path
 

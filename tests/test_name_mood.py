@@ -25,7 +25,6 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import app_js_text, with_pieces
-from tests._css_paths import css08_text
 from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -398,12 +397,14 @@ def test_atlas_has_a_face_of_its_own() -> None:
     assert 'endState === "done" ? "happy"' in app
     moods = ("calm", "happy", "delighted", "laughing", "thinking", "curious", "surprised",
              "confused", "sleepy", "sad", "proud", "shy", "determined", "love", "worried")
-    css = css08_text()
+    css = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
     for mood in moods:
         assert f"  {mood}: {{ words:" in atlas, mood
         if mood != "calm":
             assert f'[data-atlas-mood="{mood}"]' in css, mood
-    assert "oklch(from var(--accent)" in css, "Atlas's colours follow the accent"
+    themes = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
+    # The relative-colour set is a colour, so it lives in the themes file (L-ui-modernisation-258).
+    assert "oklch(from var(--accent)" in themes, "Atlas's colours follow the accent"
     assert "watchNameMark(svg)" in atlas
 
 

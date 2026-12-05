@@ -1,6 +1,6 @@
 // avatars.js: the generated faces. `nameMood` reads a name for what the
 // face should be (mood, creature, costume, hands, limbs, hair, style) and
-// `nameMark` draws it as an SVG; the CSS motion is in 08-consistency.css.
+// `nameMark` draws it as an SVG; the CSS motion is in characters-lazy.css.
 //
 // Split out of app.js on 2026-09-24, when the faces themselves took the
 // gzipped app.js over tests/test_static_compression.py's bound (762,903

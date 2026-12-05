@@ -1,4 +1,6 @@
-"""L-chat-13: the Activity panel moves by its header and the agent may not act unasked."""
+"""Source text: the drag handle, the header wiring and the agent's ask-first rule are JS and CSS in the page that only a real pointer in a browser exercises, so the test pins their words.
+
+L-chat-13: the Activity panel moves by its header and the agent may not act unasked."""
 
 from __future__ import annotations
 

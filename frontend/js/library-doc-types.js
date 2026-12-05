@@ -559,26 +559,22 @@ function renderLibraryFilters() {
   const box = $("library-filters");
   if (!box) return;
   box.replaceChildren();
-  //: "Everything" comes first in the list; Activity reads it below.
-  let everything = 0;
+  // Not `libraryItems.length`: activity is unconditionally excluded from
+  // the "Everything" view itself (see renderLibrary()'s own comment on
+  // why: it would be 93%+ log on a real notebook), so a count that
+  // included it disagreed with what pressing the chip actually shows.
+  const everything = Object.entries(libraryCounts).reduce(
+    (sum, [key, n]) => sum + (key === "activity" || key === "draft" || key === "highlight" ? 0 : n),
+    0,
+  );
   for (const kind of LIBRARY_KINDS) {
-    // Not `libraryItems.length`: activity is unconditionally excluded from
-    // the "Everything" view itself (see renderLibrary()'s own comment on
-    // why: it would be 93%+ log on a real notebook), so a count that
-    // included it disagreed with what pressing the chip actually shows.
     const count =
       kind.key === "all"
-        ? Object.entries(libraryCounts).reduce(
-            (sum, [key, n]) => sum + (key === "activity" || key === "draft" || key === "highlight" ? 0 : n),
-            0,
-          )
+        ? everything
         : kind.key === "meeting"
           ? libraryItems.filter((i) => i.kind === "note" && (i.tags || []).includes("meeting")).length
           : libraryCounts[kind.key] || 0;
-    if (kind.key === "all") {
-      nounCount.dock("library", count, "item");
-      everything = count;
-    }
+    if (kind.key === "all") nounCount.dock("library", count, "item");
     const button = document.createElement("button");
     button.type = "button";
     button.className =
@@ -624,11 +620,13 @@ function renderLibraryFilters() {
     //: the row (a class, not a removal) so the active chip, and a kind that
     //: fills while the tab is open, need no second code path; "Everything"
     //: and whichever chip is selected always show.
+    //: Nor is a record of what was done beside nothing made: "Activity 2"
+    //: by "Everything 0" on a new notebook (L-ui-modernisation-6).
+    //: A real boolean: `classList.toggle(name, undefined)` flips instead of forcing, and
+    //: `kind.subtab` is undefined on a plain kind, so every chip with items was hidden.
     button.classList.toggle(
       "is-empty",
-      //: A real boolean: `classList.toggle(name, undefined)` flips instead of forcing, and
-      //: `kind.subtab` is undefined on a plain kind, so every chip with items was hidden.
-      Boolean((count === 0 || kind.subtab) && kind.key !== "all" && libraryKind !== kind.key),
+      Boolean(((count === 0 || kind.subtab) || (kind.key === "activity" && !everything)) && kind.key !== "all" && libraryKind !== kind.key),
     );
     button.addEventListener("click", () => {
       libraryKind = kind.key;

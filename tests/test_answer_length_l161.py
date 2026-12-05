@@ -1,4 +1,6 @@
-"""L161 (a), INBOX 1841: one answer-length preference (Short, Normal, Detailed;
+"""Source text: the Settings control, the chat dock and the composer follow the preference in page JS and CSS that cannot run without a browser, so the test pins the words that wire them.
+
+L161 (a), INBOX 1841: one answer-length preference (Short, Normal, Detailed;
 the stored `response_mode`) that Settings, the chat dock, the model prompt and
 the composer all follow. Short is one or two sentences; Detailed adds a
 supporting sentence per source."""

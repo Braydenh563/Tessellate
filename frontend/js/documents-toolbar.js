@@ -443,6 +443,10 @@
     //: tab drawn at 4x. The width observer sees a hidden strip go from 0 to its width and fits it then.
     //: Read before any write, so it costs nothing when the page is clean.
     if (!bar.getClientRects().length) return;
+    //: The group goes last before anything is measured: a note strip mounts it before the extras (pairs, menu), so
+    //: measured mid-row it fit (right edge 1053 of 1222) and the trim moved it to the end afterwards, 185px past the
+    //: column (L-world-class-871, 1280x720). The trim below no longer moves it back.
+    if (bar.lastElementChild !== tools) bar.appendChild(tools);
     const items = [...bar.children].filter((el) => el !== tools);
     const open = bar.classList.contains("is-more-open");
     //: Measured as the closed row, whatever the reader has open: what fits is
@@ -518,7 +522,6 @@
     const tools = bar.querySelector(":scope > .doc-toolbar-tools");
     if (!tools) return;
     bar.classList.remove("is-group-trimmed");
-    if (bar.lastElementChild !== tools) bar.appendChild(tools);
     if (bar.id !== "doc-toolbar" || style.flexWrap === "nowrap") return;
     if (!bar.getClientRects().length || bar.classList.contains("is-collapsed")) return;
     const shown = () => [...bar.children].filter((el) => el !== tools && el.getClientRects().length);
@@ -684,6 +687,8 @@
   document.fonts?.addEventListener?.("loadingdone", fitDocToolbars);
 
   //: The file's surface: what other files call.
+  //: Sweeps set the gutter as the button does (scratchpad/ui-sweeps/gutter.js); no other file calls it.
+  docGutterPref.sweep = { setDocGutter };
   Object.assign(window, { docGutterPref, docGutterWanted, applyDocGutter, docToolbarCollapsed, applyDocToolbarCollapsed, setDocToolbarCollapsed, docSyncFormatShow, toggleDocToolbar, mountDocToolbarControlsFor, applyDocToolbarLayoutButtons });
 
   //: Applied on load as well as on click: the toolbar exists before a document

@@ -4,7 +4,8 @@ from pathlib import Path
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 FEATURES = (JS / "app-features.js").read_text(encoding="utf-8")
-PALETTE = (JS / "app-palette.js").read_text(encoding="utf-8")
+# The note rows moved to palette-notes.js (the palette split).
+PALETTE = "".join((JS / f).read_text(encoding="utf-8") for f in ("app-palette.js", "palette-notes.js"))
 REVEAL = (JS / "reveal-targets.js").read_text(encoding="utf-8")
 
 

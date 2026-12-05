@@ -1,4 +1,6 @@
-"""L184: laughing's end hands back with "What it does" set to off too.
+"""Source text: the 3 px drift was measured in a real browser animation, which pytest cannot run, so the test pins the animation code that hands back cleanly.
+
+L184: laughing's end hands back with "What it does" set to off too.
 
 Left from 2026-10-05 (atlas-1005.md): laughing's end moved the whole figure about 3 px in a frame. Measured
 2026-11-21 in real time (`blendprobe.js`, port 8803, 1440 wide, feminine, every animation frame, the figure box,

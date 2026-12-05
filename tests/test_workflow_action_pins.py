@@ -1,4 +1,6 @@
-"""Every action in every workflow is pinned to a commit (dependabot #275,
+"""Source text: a workflow runs only on GitHub's runners, so its pins are read from the YAML.
+
+Every action in every workflow is pinned to a commit (dependabot #275,
 L-general-2): a tag can be moved to other code; a SHA cannot. The tag stays in
 a comment so dependabot keeps the pin current."""
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._css_paths import css08_text
 
 CSS_DIR = Path("frontend/css")
 
@@ -23,7 +24,8 @@ def _rule(text: str, selector: str) -> str:
 
 def test_view_seg_buttons_are_a_finger_wide_and_tall_on_a_phone_370():
     """Edit and Read measured 37.1x36 in a 44px seg beside 44x44 neighbours."""
-    css = _css("10-responsive.css")
+    # The phone document rules moved from 10-responsive.css to 07 on the other branch (merge of PR 227).
+    css = _css("07-whiteboard-misc.css")
     start = css.rindex("  #tab-documents #doc-view-seg > button {")
     rule = css[start : css.index("}", start)]
     assert "(max-width: 599.98px)" in css[css.rindex("@media", 0, start) :][:40]
@@ -34,9 +36,12 @@ def test_view_seg_buttons_are_a_finger_wide_and_tall_on_a_phone_370():
 def test_doc_dock_keeps_the_dock_recipe_padding_on_a_phone_371():
     """The 4px phone override left the doc dock at 4px, the writing room's
     dock at 8px 9.6px; both now take the recipe's tokens."""
-    css = _css("10-responsive.css")
-    assert not re.search(r"#tab-documents \.dock\.doc-dock \{[^}]*padding", css)
-    assert "padding: var(--space-3) var(--space-4);" in _rule(_css("08-consistency.css"), ".dock")
+    for name in ("10-responsive.css", "07-whiteboard-misc.css"):
+        assert not re.search(r"#tab-documents \.dock\.doc-dock \{[^}]*padding", _css(name)), name
+    # `.dock {` opens more than one rule (the recipe, the surface, the sticky one); the surface rule holds the padding.
+    sheet = css08_text()
+    rules = [sheet[m.start() : sheet.index("}", m.start())] for m in re.finditer(r"(?m)^\.dock \{", sheet)]
+    assert any("padding: var(--space-3) var(--space-4);" in rule for rule in rules)
 
 
 def test_collapsed_doc_dock_icons_are_as_wide_as_the_row_is_tall_372():

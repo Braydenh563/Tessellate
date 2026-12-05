@@ -1,4 +1,4 @@
-# UI modernisation: the dev plan for the next session
+# UI modernisation: the dev plan
 
 > Companions: [ROADMAP.md](../ROADMAP.md) (live list: this plan is its top
 > priority) · [HANDOVER.md](HANDOVER.md) (what the last session measured and
@@ -135,7 +135,7 @@ survive its archiving; the numbering is that file's.
 
 2. **The Tesseract OCR per-package caveat (Packages settings) stays
    inline, decided now.** It is a different shape from every other item
-   on this list, and was left open deliberately in an earlier pass rather
+   on this list, and was kept back deliberately in an earlier pass rather
    than converted blind: the caveat text is built by `renderExtras()` in
    `frontend/js/app.js`, one row at a time from server data (`caveat=` on the
    extra's own definition), not static markup in `index.html`, so
@@ -211,6 +211,25 @@ survive its archiving; the numbering is that file's.
    ever called once, at load, against the whole document today; no
    dynamic render anywhere in the app calls it a second time yet), which
    is a real behaviour change worth its own render-path regression check
+   rather than a same-session, same-commit add. Left inline. Both strings are gone from the JS (grep, 2026-11-29),
+   so `countjs.py` has nothing left to report and no future pass is owed.
+
+7. **The desk frames bake one arrangement per pose, the app's first
+   authored row (L-ui-modernisation-57, judge rung, 2026-11-14):** each
+   frame carries its pose's lower body, wisps, tail box, hair and nebula
+   as the app draws them under reduced motion (`atlasRigLower` not live:
+   row 0 of the state, no drift path), the streams' redraw held at its
+   drawn shapes and `--nmb-scale` held at 1, so two runs of a frame agree
+   on all 51 lower, wisp, nebula and hair elements. No frame per variant:
+   the asset budget has about 39 KB left against 11 to 13 KB a frame, and
+   six rows a pose would need 300 or more frames. No lower-layer variant
+   files: the engine (outside this row) would have to pick and cross-fade
+   them, and per-frame streams blinked (INBOX 1670). The variation inside
+   a pose stays live on `behaviour.Flow` (5 to 9 s holds eased over 2.4 s,
+   FLOW_POSE and FLOW_LOWER, within 4 degrees of the torso, row 103).
+   Measured numbers are on the row; shipping the frames is
+   L-ui-modernisation-152 (a full render fails 39 tests). The frames are per
+   look, not themed: one capture per look serves both themes.
    rather than a same-session, same-commit add. Left inline then; the
    later pass is built (briefs-1011, 2026-10-11: countjs 1+1 to 0, HISTORY).
 
@@ -227,7 +246,7 @@ Moved whole to HISTORY.md ("Moved from the plans, 2026-10-05 (docs hygiene befor
 - The four traps in CLAUDE.md still apply: stale server, stale `app.js`, a
   screenshot is not a measurement, "already exists" is where triage starts.
 
-## Phase 7: the reports from the v0.2.2 round that are still open
+## Phase 7: the reports from the v0.2.2 round
 
 Items 1 to 5 are built (below). Item 6, the agent activity panel, is owned by the retired agent-skills plan Phase C.
 
@@ -525,7 +544,7 @@ top bar mode and the glass recipe)"). Rule 10's receding tab bar (104)
 is phone work and moves to Phase 11 with the rest of it. Deliberately not taken: refraction and lensing (measured too costly),
 title-case headers.
 
-## Phase 11: the phone, done properly (1 to 2 sessions, next session or later)
+## Phase 11: the phone, done properly
 
 The owner, 2026-09-09: "the mobile view still needs quite a lot of work but
 that isn't for this PR, scope and plan it for later sessions." Phase 9's
@@ -554,7 +573,7 @@ desktop has; it is reached through a sheet or a ⋯ menu instead.
 Phase 11 item 2 (Notes on a phone) is built, 2026-09-20: the rail gone below 600, filters as the fold, the floating +, swipe actions, the note page. Decision kept: the Capture sub-tab is the sheet (a sheet over it would be a second capture surface). Moved to HISTORY.md, "Moved from the plans, 2026-11-09 (book5-1109: UI_MODERNISATION_PLAN)".
 3. **Chat: built** (2026-09-20). Moved to HISTORY.md ("Moved from the plans, 2026-10-10 (Brief 72b)").
 4. **Graph: built** (2026-09-20). Moved to HISTORY.md, the same section.
-Phase 11 item 5 (Library and Files on a phone) is built, 2026-09-20: the share sheet and the reader full screen with a bottom bar. Decision kept: two-up cards were decided the other way, one full-width column at 600 stands. Open, checked 2026-11-09: sharing a file (an image from the camera roll) needs the POST form and a service worker. Moved to HISTORY.md, "Moved from the plans, 2026-11-09 (book5-1109: UI_MODERNISATION_PLAN)".
+Phase 11 item 5 (Library and Files on a phone) is built, 2026-09-20: the share sheet and the reader full screen with a bottom bar. Decision kept: two-up cards were decided the other way, one full-width column at 600 stands. Sharing a file (an image from the camera roll) is built 2026-11-12 (L-ui-modernisation-7, HISTORY). Moved to HISTORY.md, "Moved from the plans, 2026-11-09 (book5-1109: UI_MODERNISATION_PLAN)".
 Phase 11 item 6 (Documents on a phone) is built, 2026-09-20. Decision kept: Edit is the page, not a sheet over it. Moved to HISTORY.md, "Moved from the plans, 2026-11-09 (book5-1109: UI_MODERNISATION_PLAN)".
 Phase 11 item 7 (Whiteboard and maps on a phone) is built, 2026-09-20. Decision kept: the board's top bar is not reduced to a kebab (a menu bar is the dock grammar's exception; a phone-shaped board bar is WHITEBOARD_PLAN's). Moved to HISTORY.md, "Moved from the plans, 2026-11-09 (book5-1109: UI_MODERNISATION_PLAN)".
 Phase 11 item 8 (Settings, dashboard, timeline, reminders) is built or decided, 2026-09-20: Settings keeps its phone shape. Moved to HISTORY.md, "Moved from the plans, 2026-11-09 (book5-1109: UI_MODERNISATION_PLAN)".
@@ -857,36 +876,13 @@ inside a 4,000px section.
 
 ## Placed from INBOX, 2026-11-11 (tray at its cap)
 
-- **Partly built (compalive-1109, 1 commit each).** In-app: hour chime, idle return, battery low, window maximised and restored; desk: eleven acts; desk-only left: window opened, closed, dragged (no browser meaning); app-only left 35 (see `compalive-1109.md` (git history)). **Owner, 2026-11-09:** "also does the in-app companion have the same life and complex mechanics and actions and things it can do as the desktop companion?? they need to be just as good as each other". Measured (tests/test_companion_catalogue_1108.py): 8 entries are desk-only (battery low, hour chime, idle return, five window events) and 49 are app-only (juggle, meditate, lounge, hangs, sloth, the note and search reactions and their transitions); acts an hour, app 39.1 against desk 35.7 (test_companion_weights). **desklane-1109:** (a) desk reactions window_opened, window_closed and window_dragged built 9c989e9 (tests/test_overlay_react_1700.py); (b) the in-app-only acts that need frames before the desk can draw them, none rendered: dangle, kick_legs (legs-over frames on a window top), hang_one_hand, hang_by_feet, sloth (arm and inverted hang frames), chair (a chair prop), the positions lean, lounge, cross_legged, edge_dangle, back_float (a frame each) and lower.drift, move.afield; the note and search reactions (graph_laid, long_note, note_binned, private_note, remark, reminder_bell, search_found, search_nothing) need an events feed from the app's server to the overlay, not frames. Window events stay desk-only (no browser meaning).
+- compalive-1109: built but for three desk acts, now L-ui-modernisation-287; text moved to HISTORY.md ("UI plan task 17 recount, 2026-12-05").
 
 ## Placed from INBOX, 2026-10-05 (ledger triage)
 
-460. **The owner, 2026-10-03 night, verbatim.** "I keep experiencing scroll
-     jump when scrolling with two fingers on my trackpad?? idk". Placed: the
-     orchestrator (reproduce with synthetic wheel streams; suspects: a
-     scroll listener that writes scrollTop, scroll snapping, smooth
-     scroll-behaviour on a wheel-driven scroller, anchoring).
-     **Measured 2026-10-03, not reproduced**: 300 seeded notes, 250 wheel
-     steps of 40px down and 250 up in headless Chromium (`.tab-main`
-     scroller): no step moved more than 6px off its delta; 4 steps moved 0
-     where the list paused to load its next page. Suspects left: the
-     Notes rows' `content-visibility: auto` with a 132px guess (rows now
-     70 to 160px) meeting a precision trackpad's momentum, which headless
-     does not emulate, and the windowed list's page load at the end. Next:
-     the owner's tab and window size, then a real-device trace.
-     **Measured again 2026-10-05, not reproduced** (the smoothness agent,
-     `scratchpad/ui-sweeps/smooth1005-wheel.js`): trackpad-shaped streams
-     through CDP (140 wheel events of 6 to 10px, eased, every 8ms) down and
-     up the notes list, the notes list entered 60% deep and scrolled up
-     first (its rows between never drawn), a Settings pane, a 60-message
-     chat thread and a 160-paragraph document: on all 10 streams no frame
-     stepped back and none moved more than 1.5 times what was sent in it,
-     and the distance moved equalled the distance sent. No listener writes
-     a scrollTop under a wheel, no scroller snaps or smooth-scrolls. Left:
-     a real precision touchpad's momentum phase, which CDP cannot send.
+460: closed with L904 (HISTORY.md, "UI plan task 17 recount, 2026-12-05").
 
 ## Placed from the owner's list, 2026-10-10
-
 
 Entries are the owner's words, then the recommendation. Bugs come first, then design requests.
 
@@ -894,27 +890,19 @@ Entries are the owner's words, then the recommendation. Bugs come first, then de
 
 - Twelve owner-list items verified built 2026-12-05 (Done starts the tour, Settings tabs do not overlap, Done removes the first-steps card, package progress, PDF install button, custom metadata, metadata rows, help-button shape, density, topbar and WCAG, background logs, OCR in quick access): HISTORY.md, "Moved from the plans, 2026-12-05 (wc-lane-d: UI_MODERNISATION)".
 - The first-run popups bullet is built (uiset): HISTORY.md, "Moved from the plans, 2026-10-11 (uiset, the first-run queue)".
-- "that's the box in the corner I was telling you temporarily appeared"
-  Recommendation: reproduce on a fresh profile and name the box in the owner's terms before fixing it; the first-run queue in Brief 37 is the likely owner. Also carried by Brief 37.
+- Box in the corner: L-ui-modernisation-288.
 
 ### Design requests
 
 - "very messy"
-  Recommendation: the owner has not named the surface; ask for the screen when the next session starts, and meanwhile run the Brief 41 density census to find the worst surface. No brief carries it by name.
-- "this panel looks like a demo and not professional"
-  Recommendation: name the panel, then give it the designed empty, error and first-run states that ROADMAP Direction (reliability gate) asks for. Also carried by Brief 41.
-- "No vertical gap"
-  Recommendation: the owner has not named the surface; find the gap by the density census and fix it under the spacing tokens. Also carried by Brief 41 (gaps).
-- "Ive been screenhotting parts of the perplexity interface and others but there are soo many more modern examples and ways to structure stuff. I think that all the controls and docks on each page and dropdown menus and popup menus and stuff just need a major polish and refinement and they all need to be consistent across the app. think maximum learnability, minimalist and instinctive to use. refined"
-  Recommendation: one control recipe for every dock, dropdown and popup (kebabMenu, .dock, the tokens in DESIGN.md), checked by the ratchets in test_ui_recipes.py. Also carried by Brief 41 (UI density and refinement).
-- "feel like there should be a subtle like meatball icon in the top right on the same line as the quick access title on aligned to the right above the quick access menu to allow for easier and more intuitive access to these buttons?? maybe not idk"
-  Recommendation: build it only if the density census shows the quick access buttons are hard to find; use the kebabMenu recipe. No brief carries it; Brief 41 is the nearest.
-- "The whole begin the app for the first time workflow is a mess, popups and notifications  clash with each other, the tour gets cancelled, to much goes on, and on the tour it is hard to see the other features  around the things highlighted."
-  Recommendation: one first-run flow with a single queue, a tour that can be finished, and spotlight steps that leave the neighbouring features visible; measured on a fresh profile. Also carried by Brief 37 (first-run queue and tour handoff).
-- "The packages install progress bars and stuff are very messy and need refinement and better information architecture and ux needs to be done for when features aren’t accessible because of an uninstalled package"
-  Recommendation: one install panel with per-package progress and a link from any locked feature to it. Also carried by Brief 37 (packages progress).
-- "There needs to be more utility on all features app wide and more ui/ux cleansing"
-  Recommendation: this is the Brief 41 refinement pass plus the Brief 38 topic and note-property work applied on every surface. Also carried by Brief 41 and Brief 38.
+  Done 2026-11-14 (L-ui-modernisation-53): the census's alignment column found Home worst (the first-steps card 3px off the widget column); fixed.
+- The panel like a demo: L-ui-modernisation-289.
+- No vertical gap: L-ui-modernisation-290.
+- Controls polish: built by Phase 12 (Brief 41) and Phase 8; moved to HISTORY.md ("UI plan task 17 recount, 2026-12-05").
+- Quick access meatball: L-ui-modernisation-291.
+- First-run workflow: queue built; the spotlight is L-ui-modernisation-292.
+- Packages progress: built (the twelve verified 2026-12-05); moved to HISTORY.md ("UI plan task 17 recount, 2026-12-05").
+- More utility: the utilities, statistics and palette tables below are built; moved to HISTORY.md ("UI plan task 17 recount, 2026-12-05").
 
 ### 12z Learnability, 2026-10-10 (INBOX 749)
 
@@ -1015,6 +1003,27 @@ the order a person meets them, with what the code says today.
 16. **`!important` budget 171 to 0 by 0.8,** by specificity, with a ratchet.
 17. **Circles are avatars, the companion and the colour swatches;** 59 to
     that count, the rest `--radius-pill` or the button radius.
+**Measured, 2026-11-22 (13.0 gate, L533):** the counts in decisions 9 to 17
+are the plan's stylesheet counts of 2026-10-10; this is the recount from the
+running app (`scratchpad/ui-sweeps/gate13.js`, run at 1440 and 390 over a
+38-note notebook: the browser parses all 80 served `/css` files, and computed
+styles are read over every visible element of seven tabs and Settings).
+Plan count, then measured: 9 tokens 412, 417 (ratchet 417; the decision's
+under 200 stays open); 10 colour literals outside the two colour files 200,
+153 declaration values (the test's text count is 189); 11 the four off-ramp
+rem sizes 133 uses, 0 (live sizes 12, 12.8, 13.6, 14.72, 16 and 24 px, each a
+token's value); 12 literal z-index above 2 115 ratcheted, 115 (live values 1,
+2, 3, 5, 6, 19, 20, 40, 100 and 1010 at 1440, 35, 44 and 45 more at 390: the
+1010 set is not folded in); 13 shadows 75 distinct, 89 declared values, 6
+hand-written outer drops, 10 distinct computed (9 at 390); 14 literal
+transition durations 0 (animation timings 184, of them 113 `0s` switches);
+15 hover rules with no focus twin 282, 2 of 523 (both false reads: the twin
+sits in the next `:is()` group, `08-consistency.css` 4939 and 8105); 16
+`!important` 171, 86 (ratchet 87); 17 `50%` circles 59, 33 rules, 29 on the
+allowed faces and drawn shapes and 4 (6 selectors) in `CIRCLES_LEFT`. No new
+offence: every count is at or under its ratchet. What stays open is 13a's
+list (tokens, z-index scale, colour literals, `!important`, shadows, circles).
+
 18. **`08-consistency.css` dissolves into the component files** by 0.8: each
     rule moves beside the component it corrects, or becomes the recipe; a
     ratchet caps its line count downwards and no new rule may be added to it.
@@ -1028,7 +1037,7 @@ the order a person meets them, with what the code says today.
 22. **The Ask answer is answer, then one foot** (sources), everything else
     behind one "Evidence" toggle.
 23. **The bar is a professionally designed product, and the references are named** (the owner, 2026-10-10, INBOX 755: "make the design on par and better than a modern professionaly designed web and app interface. research for inspiration and guidance if needed"). 13.R, before 13c: a reference read of six products the owner's users already know (a notes app, a task app, a browser, a code editor, a whiteboard, and the platform guidelines, Apple HIG and Material 3), one paragraph each in the retired analysis doc naming the pattern taken and the measurement it sets (rest density, primary count, dialog shape, motion length, type ramp), never a screenshot copied. Every 13.2 row then cites the reference its target comes from. The vendored design skill is consulted and overruled where the references disagree (HANDOVER "Skills").
-24. **The lockup is "Tessellate" alone, centred over its tagline (the owner, 2026-10-27).** Verbatim: "im wondering if we should remove the "notes" from Tessellate notes" on the splash as it makes it look not symmetrical and off, sme in the readme file." The word "notes" beside or after the name is gone from the Windows splash (`scripts/splash.ps1`), the README header, the About group, the page and window titles and the website title; the desktop loading window and the boot splash stack the mark over the name, so the name's centre sits on the mark's and the tagline's. Measured (a Playwright sweep of getBoundingClientRect centres, light and dark): boot splash mark 671.8, name 743.2 before, 720 and 720 after; loading window 600 and 600 with the tagline at 600; About 840.8 and 840.8, lock 720 and 720. A lockup that adds a word again needs the owner.
+24. **The lockup is "Tessellate" alone, centred over its tagline (the owner, 2026-10-27).** Verbatim: "im wondering if we should remove the "notes" from Tessellate notes" on the splash as it makes it look not symmetrical and off, sme in the readme file." The word "notes" beside or after the name is gone from the Windows splash (`scripts/splash.ps1`), the README header, the About group, the page and window titles and the website title; the desktop loading window and the boot splash stack the mark over the name, so the name's centre sits on the mark's and the tagline's. Measured (a Playwright sweep of getBoundingClientRect centres, light and dark): boot splash mark 671.8, name 743.2 before, 720 and 720 after; loading window 600 and 600 with the tagline at 600; About 840.8 and 840.8, lock 720 and 720. A lockup that adds a word again is the owner's choice.
 25. **Search by meaning downloads only after a yes (the owner, 2026-10-27).** Nothing is fetched, neither the package nor the model, until the one-time question is answered yes. The first save that needs it sets `awaiting_consent`, `/models/status` carries `semantic_offer`, and a notice in the toast recipe says "about 2 GB from huggingface.co and pypi.org" with Download and No thanks (closing is a no); the answer is `semantic_auto_install` (default off) with `semantic_choice_made`, both written by one PUT. Search runs on keywords meanwhile and shows no error. Settings, Search and index, Download search by meaning turns it on later and starts the download at once. `TESSELLATE_NO_AUTO_INSTALL` stays the hard off-switch; `tests/test_outbound_inventory.py` passes without it.
 
 ### 13.4 Phases with gates
@@ -1036,10 +1045,10 @@ the order a person meets them, with what the code says today.
 | Phase | Builds | Gate | Brief |
 | --- | --- | --- | --- |
 | 13.0 Measure | visible controls and primaries per page at rest at 1440 and 390, the dialogs classified, the 13 unlabelled buttons plus the JS-built ones, `axe.js` and `contrast.js` per surface, the confirms counted, `hierarchy.js` written | 13.1 and 13.2 re-written with numbers; a list of every offence per decision | 56 (Sonnet, medium); measured 2026-10-10, numbers in 13.1 and 13.2, sweep `hierarchy.js` |
-| 13a The stylesheet's grammar | open: decision 12's eight-step layer scale (115 literals ratcheted), 13's shadows to tokens (7 ratcheted left of 19; the 7 are one-offs: three role-colour glows, two scroll-edge fades, the lightbox, one reversed hairline; `ui13a-1018.md` (git history)), 16's `!important` (87 ratcheted left of 128: the full-screen states are done; the rest are motion switches, print, the companion and overrides of script-set inline styles), the six `CIRCLES_LEFT` and 156 colour literals (recounted 2026-11-22 by the ratchets' own counters in `tests/test_style_scale.py`, L533: 115 layers, 7 shadows, 87 `!important`, 156 colours; each failure lists its offences); 9, 10, 11, 14, 15 and 17 are built (HISTORY.md, "Moved from the plans, 2026-10-11 (UI_MODERNISATION 13a, Brief 57, the stylesheet's grammar)"; remaining list `grammar57-1011.md` (git history)) | every ratchet green; `contrast.js` and `errors.js` unchanged; no visual change except the hover and focus twins (measured by `getComputedStyle` on ten controls) | 57 (Opus, high) |
-| 13b The stylesheet's structure | decisions 18 and 19: dissolve the consistency and responsive files into the components; remove the 236 unused selectors | the two ratchets; the sweeps unchanged; file count and line count recorded before and after | 58 (Opus, high) |
+| 13a The stylesheet's grammar | open (stage A built, HISTORY.md "Moved from the plans, 2026-11-29 (UI_MODERNISATION 13a, stage A"): decision 12's layer scale (stage B1 built, HISTORY.md "Moved from the plans, 2026-11-30 (UI_MODERNISATION 13a, stage B1"; 53 literals ratcheted; stage B2 and the local families are LEDGER rows), 13's shadows (3 left: the lightbox and two drawn glows), 16's `!important` (87 ratcheted left of 128: the full-screen states are done; the rest are motion switches, print, the companion and overrides of script-set inline styles), the one `CIRCLES_LEFT` (board tool buttons, 13c) and 134 colour literals; 9, 10, 11, 14, 15 and 17 are built (HISTORY.md, "Moved from the plans, 2026-10-11 (UI_MODERNISATION 13a, Brief 57, the stylesheet's grammar)"; remaining list `grammar57-1011.md` (git history)) | every ratchet green; `contrast.js` and `errors.js` unchanged; no visual change except the hover and focus twins (measured by `getComputedStyle` on ten controls) | 57 (Opus, high) |
+| 13b The stylesheet's structure | built 2026-11-12 (HISTORY.md, "Moved from the plans, 2026-11-12 (UI plan 13b, the stylesheet's structure)"); left: LEDGER L-ui-modernisation-51 (231 cascade-blocked Library-only rules); -30 and -31 are in HISTORY.md | the two ratchets; the sweeps unchanged; file count and line count recorded before and after | 58 (Opus, high) |
 | 13.R The references | decision 23: six references read, the pattern and the number each sets, written into the retired analysis doc and cited from 13.2 | every 13.2 row names its reference; no target without a number | 57 (Opus, high), first step |
-| 13c The surfaces | the 13.2 rows not owned elsewhere: the shell's weights and the status bar's three states, the sidebar's hierarchy and rail, the capture form's order, the Ask answer's foot (decision 22), the chat bubble recipe, the notification channels (decision 21), the dialogs that become sheets | each row's before and after numbers from Brief 56's sweep; `docks.js`, `contrast.js`, `touch.js`, `axe.js` green on every surface | 59 (Opus, high) |
+| 13c The surfaces | L-ui-modernisation-293: the 13.2 rows not owned elsewhere: the shell's weights and the status bar's three states, the sidebar's hierarchy and rail, the capture form's order, the Ask answer's foot (decision 22), the chat bubble recipe, the notification channels (decision 21), the dialogs that become sheets | each row's before and after numbers from Brief 56's sweep; `docks.js`, `contrast.js`, `touch.js`, `axe.js` green on every surface | 59 (Opus, high) |
 
 Phase 12 (Brief 41) runs first; 13a and 13b are mechanical enough to run
 beside it; 13c follows 13a.
@@ -1163,11 +1172,11 @@ Built: moved to HISTORY.md ("830 closed, 2026-12-05").
 
 ## Placed from INBOX, 2026-10-19 (mobile1314)
 
-1314: built; the real-phone check is L-ui-modernisation-38; moved to HISTORY.md ("1314 and 1351 closed, 2026-12-05").
+1314: built; the real-phone check is L-ui-modernisation-280; moved to HISTORY.md ("1314 and 1351 closed, 2026-12-05").
 
 ## Placed from INBOX, 2026-10-27 (speed and smoothness, 1415)
 
-Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the Windows-only lines are L-ui-modernisation-31.
+Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the Windows-only lines are L-ui-modernisation-273.
 
 ## Placed from INBOX, 2026-10-29 (1435 Appearance panel, 1436 sketch and noise art)
 
@@ -1178,9 +1187,6 @@ Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the W
 ## Placed from INBOX, 2026-10-31
 
 1351: the standing bar, not an item; moved to HISTORY.md ("1314 and 1351 closed, 2026-12-05").
-
-## Placed from INBOX, 2026-11-03
-
 
 ## Placed from INBOX, 2026-11-04 (1657, what the two lag rounds left)
 
@@ -1196,7 +1202,7 @@ Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the W
 
 ## Placed from INBOX, 2026-11-09 (the tray at its cap)
 
-1671: Windows only; placed as L-ui-modernisation-33, text moved to HISTORY.md ("What 1698 left, placed as rows, 2026-12-05"). 1645: Desk companion items: 67 sub-items built and the rest placed as L-ui-modernisation-36 (Windows check) and 37 (composer examples); text moved to HISTORY.md ("Desk companion items, placed as rows, 2026-12-05").
+1671: Windows only; placed as L-ui-modernisation-33, text moved to HISTORY.md ("What 1698 left, placed as rows, 2026-12-05"). 1645: Desk companion items: 67 sub-items built and the rest placed as L-ui-modernisation-279 (Windows check) and 276 (composer examples); text moved to HISTORY.md ("Desk companion items, placed as rows, 2026-12-05").
 
 ## Placed from W34, 2026-11-11 (gap5: open perf and tooling rows, sized)
 
@@ -1211,8 +1217,7 @@ Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the W
 
 ## Placed from INBOX, 2026-11-11 (the tray at its cap: companion motion items and the chat Sources rows)
 
-1606 and 1712: not reproduced, owner calls L-ui-modernisation-34 and 35; text moved to HISTORY.md ("What 1698 left, placed as rows, 2026-12-05"). 1670, 1683, 1696, 1719 and 1721: Desk companion items: 67 sub-items built and the rest placed as L-ui-modernisation-36 (Windows check) and 37 (composer examples); text moved to HISTORY.md ("Desk companion items, placed as rows, 2026-12-05").
-
+1606 and 1712: not reproduced, owner calls L-ui-modernisation-274 and 275; text moved to HISTORY.md ("What 1698 left, placed as rows, 2026-12-05"). 1670, 1683, 1696, 1719 and 1721: Desk companion items: 67 sub-items built and the rest placed as L-ui-modernisation-279 (Windows check) and 276 (composer examples); text moved to HISTORY.md ("Desk companion items, placed as rows, 2026-12-05").
 
 ### Decisions made: Q34, the desktop pet outside the window (owner go, LEDGER.md:24, 2026-11-11)
 

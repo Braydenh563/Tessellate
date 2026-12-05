@@ -26,7 +26,8 @@ const { check, summary } = checker();
   //: Each step is its own moment: the log's clock for what came before is
   //: moved back (the data dir is the sweep's own, DATA=...; a moment is a
   //: run of at most two minutes), rather than waiting minutes between steps.
-  const DB = `${process.env.DATA || "/tmp/claude-0/-home-user-MemoryMap-AI/eac0a178-6a5f-55a9-b7c8-87cedc9b90ca/scratchpad/mmdata"}/memorymap.db`;
+  //: The database is tessellate.db since the rename (config.py DB_NAME); memorymap.db is only read to migrate.
+  const DB = process.env.DB || `${process.env.DATA || "."}/tessellate.db`;
   const age = async (minutes) => {
     const last = await page.evaluate(async () => (await apiJson("/audit?limit=1"))[0].id);
     require("child_process").execFileSync("python3", ["-c",

@@ -5,7 +5,7 @@ bend each; draw.io's orthogonal edge, the one every flowchart uses, was
 missing, and so were its waypoints, its sliding label and its ER line ends.
 `wbElbowRoute` is the pure part: the two ends with the direction they leave
 their shapes, the two boxes, and any waypoints, to a polyline. Run in node
-against the source; the browser half is `scratchpad/ui-sweeps/wb1005-elbow.js`.
+against the source; the browser half is `scratchpad/ui-sweeps/wb1005.js PART=elbow`.
 """
 
 from tests._app_js import frontend_text

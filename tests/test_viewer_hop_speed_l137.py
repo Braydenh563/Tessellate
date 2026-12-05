@@ -1,4 +1,6 @@
-"""L137: in the large view the visiting companion is drawn at 2.2x, so a body
+"""Source text: the hop durations are CSS and JS values that only a browser animates, so the test pins the viewer rule that scales them.
+
+L137: in the large view the visiting companion is drawn at 2.2x, so a body
 move written in px (nmb-hop's 14px lift) travels 2.2x as far in the same time,
 the head moving 2.2x faster than at rest. The viewer scope lengthens each
 hop-family duration by the scale, so the speed matches the resting figure."""

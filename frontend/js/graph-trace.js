@@ -8,11 +8,27 @@ function renderTraceState() {
   if (!holder) return;
   holder.replaceChildren();
 
-  const chip = (node, role) => {
+  const chip = (node, role, which) => {
     const span = document.createElement("span");
     span.className = "trace-chip" + (node ? " is-set" : " is-empty");
-    span.textContent = node ? traceLabel(node) : role;
-    if (node) span.title = node.preview || "";
+    span.dataset.end = which;
+    const label = document.createElement("span");
+    label.className = "trace-chip-label";
+    label.textContent = node ? traceLabel(node) : role;
+    span.append(label);
+    if (node) {
+      span.title = node.preview || "";
+      //: The chip clears itself: the att-chip remove recipe (att-chip.js), a
+      //: quiet X that reddens on hover, named for the note it takes back.
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "att-chip-x";
+      setLabel(remove, "ph:x");
+      remove.title = `Unpick “${traceLabel(node)}”`;
+      remove.setAttribute("aria-label", remove.title);
+      remove.addEventListener("click", () => unpickTraceEnd(which));
+      span.append(remove);
+    }
     return span;
   };
 
@@ -22,8 +38,8 @@ function renderTraceState() {
   const arrow = document.createElement("i");
   arrow.className = "ph ph-arrow-right graph-trace-arrow";
   arrow.setAttribute("aria-hidden", "true");
-  holder.append(chip(traceFromNode, "click a note to start"), arrow,
-                chip(traceToNode, "then click where to end"));
+  holder.append(chip(traceFromNode, "click a note to start", "from"), arrow,
+                chip(traceToNode, "then click where to end", "to"));
 
   if (traceFromNode && traceToNode) {
     const swap = document.createElement("button");
@@ -47,13 +63,7 @@ function renderTraceState() {
     back.addEventListener("click", () => {
       // One step back, not a reset. Mis-clicking the second note should not
       // cost you the first one.
-      if (traceToNode) traceToNode = null;
-      else traceFromNode = null;
-      graphTrace = null;
-      renderTraceState();
-      drawTrace();
-      applyGraphHighlight();
-      showTraceMessage(traceFromNode ? "Click where to end." : "Click a note to start.");
+      unpickTraceEnd(traceToNode ? "to" : "from");
     });
     holder.appendChild(back);
   }
@@ -70,7 +80,9 @@ function setTraceEnd(which, noteId) {
   if (which === "from") traceFromNode = node;
   else traceToNode = node;
   renderTraceState();
+  drawTrace();
   if (traceFromNode && traceToNode) runTrace();
+  else showTraceMessage(traceHint());
 }
 
 function showTraceMessage(text) {
@@ -163,8 +175,17 @@ async function runTrace() {
   selectTraceRoute(0, { redraw: false });
   drawTrace();
   applyGraphHighlight();
-  //: The camera goes to every route's notes, not only the chosen one: the alternates
-  //: are drawn and a person picks between them, so one pushed off the edge is no choice.
+  fitTraceToView();
+}
+
+//: **The view frames the route** (the owner, 2026-11-30: after a trace the
+//: path could sit off screen or under the panel that names it). Every route's
+//: notes are framed, not only the chosen one's: the alternates are drawn and a
+//: person picks between them, so one pushed off the edge is no choice. Clear of
+//: the open panels: `fitGraphToView` reads their rectangles (`gcFitInsets`). A
+//: glide, and none when motion is reduced (`graphGlideMs`). Run after the
+//: readout is drawn, so the panel it measures is the one the person sees.
+function fitTraceToView() {
   const s = typeof gcTab !== "undefined" ? gcTab : null;
   if (!s?.svg || !s.zoom || !s.byId || !s.dims) return;
   const seen = new Set(graphTraceRoutes.flatMap((route) => (route.nodes || []).map((n) => n.id)));
@@ -206,6 +227,7 @@ function selectTraceRoute(index, { redraw = true } = {}) {
   if (redraw) {
     drawTrace();
     applyGraphHighlight();
+    fitTraceToView();
   }
 }
 
@@ -425,6 +447,8 @@ function renderTraceReadout(result) {
       sendChatMessage(storyPrompt(shape, route), {
         noteIds: graphTrace.ids,
         attachedNotesOnly: true,
+        //: What the person wrote on each link, "" for one the app only inferred: the composer's walk quotes the first and leaves the second out.
+        pathSteps: route.steps.map((step) => /^linked to \((.*)\)$/.exec(step.how || "")?.[1] || ""),
       });
     });
     list.appendChild(item);

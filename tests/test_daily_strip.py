@@ -180,3 +180,42 @@ console.log(JSON.stringify({ walked, loaded, day, saved: asked.length }));
     assert "tessellate:note-saved" not in frontend_text("capture-ask.js")
     assert "if (journal === null) timelineRenders.streak = null;" in body
     assert "renderTimelineDayStrip({ fresh: true })" in _function(TIMELINE, "async function renderTimeline(")
+
+
+def test_the_month_picker_is_built_by_the_popover_shell_not_a_click_listener() -> None:
+    # The owner 2026-11-22: "November 2026" opened an empty picker (no title, no days). menus.js's
+    # shared capture listener stops the press before a listener on the trigger runs, so the grid is
+    # built from `_beforeOpen` (measured: title "November 2026", 7 weekday names, 30 days; sweep
+    # scratchpad/ui-sweeps/monthpop.js).
+    wiring = TIMELINE[TIMELINE.index('const button = $("timeline-month-btn");') :][:1200]
+    assert "pop._beforeOpen = () => renderTimelineMonthPop(" in wiring
+    assert "pop._afterOpen = " in wiring
+    assert "button.addEventListener(" not in wiring
+    menus = frontend_text("menus.js")
+    assert "panel._beforeOpen?.();" in menus
+
+
+def test_on_a_phone_the_month_gives_up_its_caret_so_the_year_menu_stays_in_the_run():
+    """Measured at 390 (phonechrome.js): arrow 44 + "November 2026" with its caret 156 +
+    arrow 44 + "Any year" 102 + three 4px gaps is 358px in a 330px strip, so the year menu wrapped
+    to a row of its own and the list began at y=385 of 844, past the 40% first-screen rule (338).
+    Under 600 the label drops its caret and its fixed minimum, and keeps a small pad, which is
+    130px for the longest month name; the month still opens its calendar and says so by
+    `aria-haspopup`."""
+    css = (ROOT / "frontend" / "css" / "06-timeline-dialogs.css").read_text(encoding="utf-8")
+    at = css.index("@media (max-width: 599.98px) {\n  .timeline-daystrip {")
+    block = css[at : css.index("\n}\n", at)]
+    label = re.search(r"\.timeline-daystrip-label\.ghost\.small\s*\{([^}]*)\}", block)
+    assert label and "min-width: 0" in label.group(1) and "padding-inline: var(--space-2)" in label.group(1)
+    caret = re.search(r"\.timeline-daystrip-label \.ph\s*\{([^}]*)\}", block)
+    assert caret and "display: none" in caret.group(1)
+
+
+def test_a_written_day_reads_its_note_into_the_list_before_it_flashes_it():
+    """The dot says the server has the note; the list is the page's last read (daystrip.js, a fresh notebook: the card was
+    not among the rendered rows, `flashEntry` found none and said "No such note." for a note that exists, 1440)."""
+    body = _function(TIMELINE, "async function openDayPage(key)")
+    flash = body.index("flashEntry(note.id)")
+    refresh = body.find("refreshEntries([note.id])")
+    assert 0 <= refresh < flash, "openDayPage must read a note the list does not hold before it flashes it"
+    assert "allEntries.some" in body[:flash]

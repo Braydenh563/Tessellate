@@ -1,4 +1,6 @@
-"""L-chat-58 (INBOX 1743): the Ask tab as a smart browser. Slice 1: thread chips
+"""Source text: the thread chips are page JS and CSS whose behaviour is measured in a browser sweep (askbrowser58.js), so this test only pins the shape of the source.
+
+L-chat-58 (INBOX 1743): the Ask tab as a smart browser. Slice 1: thread chips
 filter Matching records. The behaviour is measured by
 scratchpad/ui-sweeps/askbrowser58.js; these hold the shape."""
 
@@ -44,6 +46,13 @@ def test_a_press_filters_with_a_class_and_the_heading_says_n_of_m():
 
 def test_the_chip_row_has_its_own_rules_and_no_hairline_box():
     assert ".ask-threads" in CSS
+
+
+def test_wrapped_thread_chips_keep_a_finger_apart():
+    # L-chat-277, measured at 360 touch: chips with a 4px row gap lost their tap overhang to the next
+    # row (35px reach for a 24px chip); the coarse row gap lets each reach 44 (45 measured).
+    block = re.search(r"@media \(pointer: coarse\) \{\s*\.ask-threads \{([^}]*)\}", CSS)
+    assert block and "row-gap: calc(var(--target-min) - 1.5rem)" in block.group(1)
 
 
 # --- slice 2: Around this note ----------------------------------------------------------

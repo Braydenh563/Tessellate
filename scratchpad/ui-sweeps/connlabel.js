@@ -21,6 +21,13 @@ const { boot, openBoardsTab } = require("./lib.js");
       return { board: b.id, link: made.id };
     });
     const vis = await page.evaluate(() => { const b = document.getElementById("wb-prop-label"); const r = b.getBoundingClientRect(); return { shown: !b.classList.contains("hidden") && r.width > 0, text: b.textContent.trim(), title: b.title, w: Math.round(r.width), h: Math.round(r.height) }; });
+    //: A phone's context bar folds what does not fit into "More, for this
+    //: selection" (the Label button moves with it); the intent is that it stays
+    //: one press away, so open that menu first when the bar has folded it.
+    if (!vis.shown) {
+      await page.click('.wb-context [aria-label="More, for this selection"]'); await page.waitForTimeout(300);
+      Object.assign(vis, await page.evaluate(() => { const b = document.getElementById("wb-prop-label"); const r = b.getBoundingClientRect(); return { shown: !b.classList.contains("hidden") && r.width > 0, w: Math.round(r.width), h: Math.round(r.height), text: b.textContent.trim(), folded: true }; }));
+    }
     console.log(W, "button", JSON.stringify(vis));
     if (!vis.shown || vis.text !== "Label") bad("button not shown");
     await page.click("#wb-prop-label"); await page.waitForTimeout(400);

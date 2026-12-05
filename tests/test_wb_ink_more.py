@@ -1,4 +1,6 @@
-"""Ink beyond the plain pen (WHITEBOARD_PLAN section 3). `whiteboard-ink-more.js` is run in node for its pure parts;
+"""Source text: reads the board's script files to lift functions into node, because the page code needs a browser; the asserts are on what that lifted code returns.
+
+Ink beyond the plain pen (WHITEBOARD_PLAN section 3). `whiteboard-ink-more.js` is run in node for its pure parts;
 the browser half is `scratchpad/ui-sweeps/wbink3.js`."""
 
 from __future__ import annotations
@@ -62,7 +64,7 @@ def test_a_short_line_keeps_a_stub_and_a_curve_is_left_alone():
 def test_the_board_trims_the_drawn_path_and_keeps_the_hit_band_whole():
     wb = frontend_text("whiteboard.js")
     assert "wbFmtState.inkMore?.trimShaft(parsed.d" in wb
-    assert "hitboxData = parsed.d; wbRenderPassState.pathData = trimmed;" in wb
+    assert "hitboxData = parsed.d; pathData = trimmed;" in wb
     assert "wbFmtState.inkMore?.trimShaft(liveD" in wb
     assert "/js/whiteboard-ink-more.js" in frontend_text("lazy-entries.js")
 

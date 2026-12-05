@@ -316,3 +316,32 @@ def test_every_target_is_used():
     used |= set(re.findall(r'reveal:\s*"([^"]+)"', _strip_comments(frontend_text("dashboard.js"))))
     unused = sorted(set(_targets()) - used)
     assert not unused, f"REVEAL_TARGETS entries no row reveals: {unused}"
+
+
+def test_new_board_waits_for_the_dialog_new_board_opens():
+    """New board opens the template gallery (`wbOpenTemplateGallery`, decision 25), not a
+    name prompt: a target still waiting for `.prompt-card` found nothing, so "New whiteboard
+    board" in Find anything landed on no control (deeplinks, 2026-11-29: "not in the page")."""
+    target = _targets()["board-create"]
+    gallery = (FRONTEND / "js" / "whiteboard-templates.js").read_text(encoding="utf-8")
+    assert 'el: "wb-template-dialog"' in target
+    assert 'getElementById("wb-template-dialog")' in gallery
+
+
+def test_a_target_in_a_closed_dock_menu_opens_the_menu_first():
+    """Below its width the dock folds its arrange zone into the More menu (`foldDockArrange`),
+    so "Forgotten first" sorted the list and ringed `#note-sort` inside a closed menu: nothing
+    on screen (deeplinks, 2026-11-29 at 1440: "not visible"). The fold lands in a ResizeObserver
+    report after the tab shows, so the reveal settles the dock (`fitDock`), then opens the menu
+    round its target, before it waits for the target to show."""
+    from tests._app_js import frontend_text
+
+    js = frontend_text("reveal-targets.js")  # unwrapped: the file is one closure now
+    helper = js[js.index("function revealUnfold") :]
+    helper = helper[: helper.index("\n}\n")]
+    assert helper.index("fitDock(dock)") < helper.index('closest("details.dock-menu:not([open])")')
+    body = js[js.index("async function revealFeature") :]
+    body = body[: body.index("\n}\n")]
+    assert body.index("revealUnfold(find())") < body.index("await revealWait(find)")
+    #: And again after landing: a late count that widens the dock folds it a moment later.
+    assert "if (revealUnfold(current)) land(current);" in body

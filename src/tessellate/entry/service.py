@@ -663,6 +663,8 @@ def commit_extraction(
         if document is not None:
             for entry in created:
                 manager.link_document(session, document.id, entry.id)
+                entry.origin_document_id = document.id
+            session.commit()
 
     links_created = 0
     for source_ref, target_ref, reason in links:

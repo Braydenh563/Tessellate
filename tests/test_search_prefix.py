@@ -11,11 +11,10 @@ prefix stage ever sees it. These tests hold both halves, so neither the
 threshold nor the premise can quietly move back.
 """
 
-import time
-
 from tessellate.search import query as query_understanding
 from tessellate.search import search_manager
 from tessellate.search.engine import _match_expression
+from tests._clock import cpu_time
 
 
 def test_a_three_letter_word_is_tried_as_a_prefix():
@@ -63,8 +62,8 @@ def test_building_a_prefix_expression_is_not_slow():
     """Cheap, but it runs on every keystroke in the finder, so it is measured
     rather than assumed."""
     terms = [f"term{n}" for n in range(20)]
-    started = time.thread_time()
-    for _ in range(1000):
-        _match_expression(terms, [], [], "prefix")
-    elapsed = time.thread_time() - started
+    with cpu_time() as cpu:
+        for _ in range(1000):
+            _match_expression(terms, [], [], "prefix")
+    elapsed = cpu.took
     assert elapsed < 1.0, f"1000 expressions took {elapsed:.3f}s"

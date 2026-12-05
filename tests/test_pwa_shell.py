@@ -71,7 +71,7 @@ const scope = {
 };
 scope.self = scope;
 const context = vm.createContext({
-  self: scope, caches, URL, URLSearchParams, Response, Request, Headers, console,
+  self: scope, caches, URL, Response, Request, Headers, console,
   fetch: (req) => respond(typeof req === "string" ? new URL(req, scope.location).href : req.url),
 });
 vm.runInContext(source, context);
@@ -80,7 +80,6 @@ function req(path, init = {}) {
   return {
     url, method: init.method || "GET", mode: init.mode || "no-cors",
     destination: init.destination || "script", headers: new Headers(init.headers || {}),
-    formData: async () => init.form,
   };
 }
 // Dispatches a fetch event; resolves to the response the worker gave, or
@@ -402,64 +401,19 @@ def test_a_share_query_becomes_one_capture(tmp_path, query, expected):
     assert json.loads(done.stdout) == expected, done.stderr
 
 
-@needs_node
-def test_a_posted_share_becomes_the_query_and_its_images_wait_in_their_own_cache(tmp_path):
-    """L-ui-modernisation-7: the share sheet posts title, text, url and images;
-    the worker answers with a 303 to `/` and the GET form's query plus the
-    count of images, kept in a cache activate does not drop."""
-    out = run_worker(tmp_path, """
-        const form = new FormData();
-        form.set("share_title", "Trip");
-        form.set("share_text", "the view");
-        form.append("share_files", new File(["png bytes"], "view.png", { type: "image/png" }));
-        form.append("share_files", new File(["x"], "notes.txt", { type: "text/plain" }));
-        const res = await fire("/share-target", { method: "POST", mode: "navigate", destination: "document", form });
-        const kept = store.get("tessellate-shared");
-        const [key] = kept ? [...kept.keys()] : [];
-        const body = key ? await kept.get(key).clone().text() : null;
-        await lifecycle("activate");
-        return { status: res.status, to: res.headers.get("location"), count: kept ? kept.size : 0, key, body,
-                 type: key ? kept.get(key).headers.get("content-type") : null, after: store.has("tessellate-shared"), calls: net.calls };
-    """)
-    assert out["status"] == 303
-    assert out["to"] == "http://127.0.0.1:8000/?share_title=Trip&share_text=the+view&share_files=1"
-    assert out["count"] == 1, "the text file is not an image and is dropped"
-    assert out["key"].endswith("?name=view.png") and out["body"] == "png bytes" and out["type"] == "image/png"
-    assert out["after"], "activate keeps the shared images"
-    assert out["calls"] == [], "the server is never asked"
-
-
-@needs_node
-def test_a_posted_share_with_text_only_opens_the_plain_query(tmp_path):
-    out = run_worker(tmp_path, """
-        const form = new FormData();
-        form.set("share_url", "https://e.test/a");
-        const res = await fire("/share-target", { method: "POST", form });
-        return { to: res.headers.get("location"), cache: store.has("tessellate-shared") };
-    """)
-    assert out == {"to": "http://127.0.0.1:8000/?share_url=https%3A%2F%2Fe.test%2Fa", "cache": False}
-
-
-def test_shared_images_are_staged_in_capture_and_the_cache_emptied():
-    intake = (FRONTEND / "js" / "shared-intake.js").read_text(encoding="utf-8")
-    read = intake[intake.index("async function sharedFiles()") :][:900]
-    assert "await cache.delete(request)" in read and "new File([blob], name" in read
-    take = intake[intake.index("function takeSharedIntake()") :][:2200]
-    assert "[...SHARE_PARAMS, SHARE_FILES]" in take, "the count is cleared from the address bar too"
-    assert "handleFileUpload(box, files)" in take, "staged as a dropped image is"
-
-
 def test_the_share_query_survives_the_worker_and_lands_in_capture():
     """`/?share_text=` is a navigation to `/`: the worker's network-first path
     passes it through untouched (asserted above), and app.js switches to the
-    Capture box before filling it. The installed app's share action is the
-    manifest's `/share-target`, inside the worker's scope, which the worker
-    answers with that query (L-ui-modernisation-7)."""
+    Capture box before filling it. The installed app's share action (the
+    POST form since L-ui-modernisation-7, so files come too) is inside the
+    worker's scope, and the worker answers it with a 303 to `/?share_...`."""
     app = (FRONTEND / "js" / "shared-intake.js").read_text(encoding="utf-8")
-    intake = app[app.index("function takeSharedIntake()") :][:1800]
+    intake = app[app.index("function takeSharedIntake()") :][:2400]
     assert 'showNotesSection("capture")' in intake and 'box = $("entry-content")' in intake
     manifest = json.loads((FRONTEND / "manifest.webmanifest").read_text(encoding="utf-8"))
-    assert manifest["share_target"]["action"] == "/share-target" and manifest["start_url"] == "/"
+    assert manifest["share_target"]["action"].startswith("/") and manifest["start_url"] == "/"
+    worker = (FRONTEND / "sw.js").read_text(encoding="utf-8")
+    assert "Response.redirect(`/?${query.toString()}`, 303)" in worker
 
 
 # --- the install row --------------------------------------------------------

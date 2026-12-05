@@ -59,16 +59,21 @@
   transition-duration: 0s !important;
   transition-delay: 0s !important;
 }
+
 /* The vocabulary's extras stand still with the resolved Motion value (INBOX
    1506 B): a menu keeps its fade and settles on `--ease-out` with no
    overshoot, its rows arrive together, and a plus is a minus with no turn. */
 :root[data-motion="reduced"] .row-enter {
   animation: none;
 }
+
 :root[data-motion="reduced"] .row-leave {
   animation: none;
   display: none;
 }
+/* The vocabulary's extras stand still with the resolved Motion value (INBOX
+   1506 B): a menu keeps its fade and settles on `--ease-out` with no
+   overshoot, its rows arrive together, and a plus is a minus with no turn. */
 :root[data-motion="reduced"] .action-menu > * {
   animation: none !important;
 }

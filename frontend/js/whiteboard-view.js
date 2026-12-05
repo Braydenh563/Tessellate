@@ -378,7 +378,18 @@ function wbZoomFrameWork() {
   if (typeof nameMarkBuddyCanvasZoom === "function") nameMarkBuddyCanvasZoom(t.k);
   //: In the same frame as the transform it answers, so a topic panned into
   //: view is drawn on the frame it arrives in rather than one later.
-  wbCullNow(t, size);
+  //:
+  //: **A zoom step culls only when the window has left what was drawn**
+  //: (L-mindmap-17). The cull draws half a window past every side, and a
+  //: pinch step is about 1.18x, so most steps of a zoom show nothing the last
+  //: cull did not already draw; culling each one anyway hid and showed edges
+  //: at the margin every step (8 to 16ms a step at 500 topics). The full
+  //: cull runs once when the zoom settles (`wbZoomSettle`). A pan culls every
+  //: frame as before: it is what brings new ground into view.
+  const scaling = t.k !== wbZoomSettle.k;
+  wbZoomSettle.k = t.k;
+  wbCullNow(t, size, scaling);
+  if (scaling) wbZoomSettle();
   clearTimeout(wbAddGate.panBarTimer);
   wbAddGate.panBarTimer = 0;
   wbUpdateSelectionBar(true);
@@ -474,7 +485,18 @@ function wbScheduleCull() {
   });
 }
 
-function wbCullNow(transform, size) {
+//: Run once a zoom has had no scale change for `wbZoomSettle.ms`: the
+//: one full redraw a zoom gets (the cull here; the grips' true size in
+//: `wbSyncGridToTransform`, which shares the wait).
+function wbZoomSettle() {
+  clearTimeout(wbZoomSettle.timer);
+  wbZoomSettle.timer = setTimeout(() => wbCullNow(), wbZoomSettle.ms);
+}
+wbZoomSettle.ms = 250;
+
+//: `unlessDrawn`: nothing to do when the window, at this transform, is inside
+//: the ground the last cull drew (`wbCullNow.drawn`, board units).
+function wbCullNow(transform, size, unlessDrawn = false) {
   if (wbCullHeld) return;
   const container = wbInstances.container();
   const layer = wbInstances.layer("wb-html-layer");
@@ -488,20 +510,20 @@ function wbCullNow(transform, size) {
   if (!w || !h) return;
   const t = transform || d3.zoomTransform(container);
   const k = t.k || 1;
+  const drawn = wbCullNow.drawn;
+  if (unlessDrawn && drawn && -t.x / k >= drawn.x0 && (w - t.x) / k <= drawn.x1 && -t.y / k >= drawn.y0 && (h - t.y) / k <= drawn.y1) return;
   const mx = w * WB_CULL_MARGIN;
   const my = h * WB_CULL_MARGIN;
   const x0 = (-mx - t.x) / k;
   const x1 = (w + mx - t.x) / k;
   const y0 = (-my - t.y) / k;
   const y1 = (h + my - t.y) / k;
+  wbCullNow.drawn = { x0, x1, y0, y1 };
   //: A box from what the datum says rather than from the element: reading
   //: a box would flush layout on every pan frame. Padded by half its larger
   //: side, so a rotated item's corners and a card taller than its stored
   //: height are both inside it.
-  const outside = (x, y, bw, bh) => {
-    const pad = Math.max(bw, bh) / 2;
-    return x + bw + pad < x0 || x - pad > x1 || y + bh + pad < y0 || y - pad > y1;
-  };
+  const outside = (x, y, bw, bh) => wbCullNow.outside(wbCullNow.drawn, x, y, bw, bh);
   const focused = document.activeElement;
   //: **Too small on screen for its grips, it drags** (L-whiteboard-15). The
   //: resize grips keep ten screen pixels at every zoom, so on a 500-box board
@@ -511,11 +533,18 @@ function wbCullNow(transform, size) {
   //: the Format panel's size fields, to resize it.
   const WB_TINY_SCREEN_W = 40;
   const WB_TINY_SCREEN_H = 28;
-  for (const el of layer.children) {
+  //: A dragged branch's topics sit in its layer for the gesture (`wbMapDragLayer.open`).
+  const dragLayer = wbMapDragLayer.live?.layer?.el;
+  for (const el of dragLayer ? [...layer.children, ...dragLayer.children] : layer.children) {
     const d = el.__data__;
     if (!d || typeof d.x !== "number") continue;
-    const tiny = (d.width || WB_CARD_DEFAULT_SIZE.w) * k < WB_TINY_SCREEN_W || (d.height || WB_CARD_DEFAULT_SIZE.h) * k < WB_TINY_SCREEN_H;
-    if (el.classList.contains("wb-tiny") !== tiny) el.classList.toggle("wb-tiny", tiny);
+    //: Never on a map topic: it has no resize grips (`wbBuildObjectHandles` skips
+    //: WB_MAP_KINDS), and a zoom past the size flipped the class on all 500
+    //: topics of a map in one frame, 110 to 122ms of restyle at 4x (mapcpu).
+    const tiny = !WB_MAP_KINDS.has(d.kind) && ((d.width || WB_CARD_DEFAULT_SIZE.w) * k < WB_TINY_SCREEN_W || (d.height || WB_CARD_DEFAULT_SIZE.h) * k < WB_TINY_SCREEN_H);
+    //: Mid-zoom the marks wait for the settle's full cull: crossing the size flips hundreds of
+    //: topics' grips on one step (mapperf 500, worst zoom 29 to 96ms).
+    if (!unlessDrawn && el.classList.contains("wb-tiny") !== tiny) el.classList.toggle("wb-tiny", tiny);
     const keep =
       el.classList.contains("wb-selected") ||
       el.classList.contains("dragging") ||
@@ -523,7 +552,13 @@ function wbCullNow(transform, size) {
     const bw = d.width || WB_CARD_DEFAULT_SIZE.w;
     const bh = d.height || WB_CARD_DEFAULT_SIZE.h;
     const cull = !keep && outside(d.x, d.y, bw, bh);
-    if (el.classList.contains("wb-culled") !== cull) el.classList.toggle("wb-culled", cull);
+    if (el.classList.contains("wb-culled") === cull) continue;
+    //: A topic a drop left where it was, off screen (`wbMapDragLayer.close`), is placed as it comes on.
+    if (!cull && el._wbPlaceLater) {
+      el._wbPlaceLater = false;
+      el.style.transform = wbItemTransform(d);
+    }
+    el.classList.toggle("wb-culled", cull);
   }
   //: A map's tree lines, by the box of their two ends: a line with one end on
   //: screen is on screen. `display: none` is right for these: nothing ever
@@ -542,10 +577,23 @@ function wbCullNow(transform, size) {
       const right = Math.max(a.x + (a.width || 0), b.x + (b.width || 0));
       const bottom = Math.max(a.y + (a.height || 0), b.y + (b.height || 0));
       const cull = outside(left, top, right - left, bottom - top);
-      if (held.wrap.classList.contains("wb-culled") !== cull) held.wrap.classList.toggle("wb-culled", cull);
+      if (held.wrap.classList.contains("wb-culled") === cull) continue;
+      //: A line a drop left undrawn off screen is drawn as it comes on (`wbUpdateMapEdges`, `onScreen`).
+      if (!cull && held.path._wbMoved) wbUpdateMapEdges.drawHeld([held.path]);
+      held.wrap.classList.toggle("wb-culled", cull);
     }
   }
 }
+
+//: Whether a box lies outside the ground a cull drew (`wbCullNow.drawn`, board
+//: units), padded by half its larger side, so a rotated item's corners and a
+//: card taller than its stored height are both inside it. No ground: inside.
+//: A property rather than a name of its own (the global-scope ratchet).
+wbCullNow.outside = (drawn, x, y, bw, bh) => {
+  if (!drawn) return false;
+  const pad = Math.max(bw, bh) / 2;
+  return x + bw + pad < drawn.x0 || x - pad > drawn.x1 || y + bh + pad < drawn.y0 || y - pad > drawn.y1;
+};
 
 window.addEventListener("resize", wbScheduleCull);
 
@@ -588,7 +636,12 @@ function wbSyncGridToTransform(transform) {
   const inv = String(1 / (t.k || 1));
   clearTimeout(inst.invTimer);
   if (inst.invZoom === inv) return;
-  inst.invTimer = setTimeout(() => wbPublishInvZoom(el, inv, inst), 120);
+  //: **"Stops" is the zoom's settle, not a 120ms gap** (L-mindmap-17). One
+  //: publish re-styles every grip on the board (2,000 at 500 topics, 70 to
+  //: 180ms), and a slow pinch on a big map has steps more than 120ms apart,
+  //: so the publish landed inside the gesture: mapperf's worst zoom step at
+  //: 500 topics, 320ms, was one. It waits for the same quiet as the cull.
+  inst.invTimer = setTimeout(() => wbPublishInvZoom(el, inv, inst), wbZoomSettle.ms);
 }
 
 //: **Written onto the grips, not inherited down the whole board** (INBOX
@@ -671,7 +724,17 @@ function wbPublishInvZoom(el, inv, inst = wbInstances.page) {
 //: its most specific argument's weight (an id), so an embed's own scale wins
 //: over the page's inside it (L-whiteboard-56).
 function wbInvZoomRules() {
-  const grips = WB_INV_ZOOM_GRIPS.join(", ");
+  //: **A topic's action row takes it only while it shows** (mapcpu 500 at 4x):
+  //: every topic has one, `visibility: hidden` until the topic is pointed at,
+  //: selected or focused (library-lazy.css), and naming the bare row re-styled
+  //: all 500 rows and their buttons on each publish, the zoom's 60 to 80ms task.
+  //: Named by those states, a publish re-styles the row on screen; a hidden row
+  //: keeps the root's 1, which nothing sees.
+  const WB_INV_ZOOM_SHOWN = [
+    ".wb-map-node:is(:hover, .wb-selected, :focus-visible) .wb-map-actions",
+    ".wb-map-actions:focus-within",
+  ];
+  const grips = [...WB_INV_ZOOM_GRIPS.filter((sel) => !sel.endsWith(".wb-map-actions")), ...WB_INV_ZOOM_SHOWN].join(", ");
   return wbInstances.list.map((inst) => (inst.container
     ? `[data-wb-embed="${inst.key}"] :is(${grips}) { --wb-inv-zoom: ${inst.invZoom}; }`
     : `${grips} { --wb-inv-zoom: ${inst.invZoom}; }`)).join("\n");

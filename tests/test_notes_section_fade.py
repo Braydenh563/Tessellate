@@ -1,11 +1,11 @@
-"""A Notes sub-tab's panel fades in when you switch to it (L414).
+"""Source text: the fade is a browser animation that no unit route can observe.
+
+A Notes sub-tab's panel fades in when you switch to it (L414).
 
 `@starting-style` cannot tell a section switch from its page arriving (the
 note above `.tab-page:not(.hidden)`, 08-consistency.css), so the panel was
 left unfaded. `showNotesSection` names the switch with a class instead, and
 only when the Notes page is already on screen, so an arrival never fades twice.
-
-Reads source text because the fade is a browser animation that no unit route can observe.
 """
 
 from __future__ import annotations

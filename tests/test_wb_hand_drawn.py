@@ -32,8 +32,8 @@ def test_the_board_look_stores_only_on_and_a_patch_turns_it_off(ai_client):
 
 
 def test_only_the_drawn_line_is_roughened_and_seeded_by_the_item():
-    render = WB[WB.index('d3.select(thisArg).select(".sketch-hitbox").attr("d", hitboxData ?? wbRenderPassState.pathData);') :][:2400]
-    assert render.index(".sketch-hitbox") < render.index("wbRoughD(wbRenderPassState.pathData, d.id)")
+    render = WB[WB.index('d3.select(node).select(".sketch-hitbox").attr("d", hitboxData ?? pathData);') :][:1600]
+    assert render.index(".sketch-hitbox") < render.index("wbRoughD(pathData, d.id)")
     rough = _body(FMT, "function wbRoughD(")
     assert "wbRoughRandom(" in rough and "WB_ROUGH_CACHE.set(key, out)" in rough
     assert "Math.random" not in rough, "the look must be the same on every render"

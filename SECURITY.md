@@ -154,9 +154,19 @@ tamper with a download.
 | T24 | Secrets leak into a backup or a log | all | No key file or API key in a backup (`test_the_full_backup_zip_carries_no_key_file_and_no_api_key`); the OS store or an owner-only file (`test_without_a_keyring_the_key_is_an_owner_only_file`); a password in a model address is never logged, and a value cannot forge a log line (`test_a_model_address_typed_with_a_password_is_logged_without_it`, `test_a_logged_value_cannot_forge_a_second_line`) | Mitigated |
 | T25 | Another account or process on this computer | 1 | The data folder is its owner's only (`test_the_notebook_folder_is_private_to_its_owner`). The loopback port answers every local account, and with sign-in off a loopback caller gets a session (`test_a_loopback_caller_gets_a_session_without_a_password`) | Accepted: sign-in off is for a computer only you use |
 | T26 | Someone with the disk reads ordinary notes | 3 | The app does not encrypt the database; full-disk encryption is the answer (above) | Accepted, by decision |
-| T27 | A tampered build in CI | 8 | Not yet: the workflows' actions are not pinned to a commit | **Gap**: L-general-2 |
+| T27 | A tampered build in CI | 8 | Every action is pinned to a commit and no checkout keeps its token (`test_every_action_is_pinned_to_a_commit_sha`, `test_every_checkout_drops_its_token`); workflow-lint.yml runs zizmor | Mitigated (L-general-2) |
 | T28 | A background job keeps reading a private space after its session ends, or leaves its key behind | 3 | The job borrows the grant of the session that started it, never the key: it holds that session's token in memory only, and each read asks `vault.key()` again (`core/vault.py:160`, `acting_for`); `sealed_files.for_background` (`core/sealed_files.py:526`) checks between steps, between the transcriber's lines and immediately before each commit that the session still has the private space open, so a lock, the idle timeout or a sign-out stops the job (and the idle timeout drops handed tokens as a lock does, `test_the_idle_timeout_drops_the_tokens_a_read_was_handed`), keeps nothing and removes its plain copy; during one long step a watcher looks every `WATCH_SECONDS` (2 s) and, once the door shuts, removes the plain copy at once and fails the run closed. A step cannot be stopped part-way, so the bound is stated: a lock or a sign-out does not answer until every step that has the plain copy open has ended (`sealed_files.end_readers`, owner 2026-11-29, `test_a_lock_waits_for_a_step_holding_the_plain_copy_then_removes_it`), then removes the copy, so no open handle outlives it; the idle timeout, found inside any request, never waits: the watcher removes the copy's name within 2 seconds and the step ends at its next check (`test_the_idle_timeout_never_waits_inside_a_request`); a step already running (a long whisper segment, `diarize.spans`, `diarize.label_audio`) runs to its end on what it had read before its result is dropped (`test_the_watcher_removes_the_plain_copy_during_a_long_step`, `test_the_per_segment_check_stops_the_transcriber_at_the_next_line`, `test_signing_out_mid_run_fails_it_closed`, `test_the_idle_timeout_mid_run_fails_it_closed`, `test_locking_the_space_mid_run_stops_it_keeps_nothing_and_removes_the_copy`, `test_the_borrowed_grant_ends_with_the_session`, `test_a_closed_space_stops_the_read`); the persisted job queue carries an id, never a token, so a restart reads nothing (`test_a_sealed_attachment_waits_when_no_session_handed_it_over`), and the token is in no log line, table row or queued job's arguments (`test_the_token_is_in_no_log_line_event_or_stored_job`); a token handed to a queued document read is bound to the space its file was in then, goes when the read ends however it ends, and goes when that session locks its spaces or signs out (`docreader.forget_sessions`, `test_a_job_handed_for_space_a_does_not_read_a_file_now_in_space_b`, `test_a_handed_token_is_dropped_when_the_read_fails_and_on_lock_and_sign_out`); a sealed recording in a space that is no longer private is refused with 409 before any run starts (`test_a_sealed_recording_outside_a_private_space_is_refused_up_front`), and a write the vault refused mid-run fails with the module's own locked line, never the database's words (`test_a_sealed_write_refused_is_the_modules_own_sentence`), and any other RuntimeError (a model's or library's) is a fixed sentence with its text in the log only (`test_any_other_runtime_error_is_a_fixed_sentence_and_only_logged`); a private file is never described by the AI in the background, and a private transcript is never named by the utility model there: a run that acts for a session skips the naming step and never reads its meeting note (`_keep_segments`, `test_a_private_run_is_never_named_by_the_model_nor_reads_the_meeting_note`) (T10); the door is asked again immediately before each commit (`test_a_lock_at_the_last_step_before_the_write_keeps_nothing`, `test_a_lock_between_the_voices_and_the_commit_writes_no_labels`, `test_a_door_shut_during_the_refresh_keeps_no_text`), and an error a step raises after the watcher removed its copy is the locked line (`test_a_step_that_fails_after_the_watcher_removed_the_copy_shows_the_locked_line`). Whisper and the PDF readers need a path, so a plain copy sits in the 0700 `data/tmp` while the job runs and is swept at boot | Mitigated; the plain copy while a job runs is the same accepted trade as the viewer's |
 | T29 | A remote MCP client signs in with OAuth and takes more than the person gave | 7 | Everything is on the app's own port, nothing called out; public clients with PKCE S256 only, redirects https or loopback http, exact match (`test_registration_takes_only_safe_redirects_and_public_clients`, `test_authorize_refuses_a_bad_request_without_redirecting`); the grant is approved behind the lock on this computer only, LAN mode or not (`test_approval_is_on_this_computer_only_and_behind_the_lock`); codes single use, five minutes, verifier checked (`test_a_code_is_single_use_and_needs_its_verifier`); refresh rotates and dies with a revoke (`test_deny_sends_access_denied_back_and_a_refresh_rotates`, `test_a_revoked_grant_stops_and_cannot_refresh`); only hashes stored; the Docker bridge counts as this computer only with compose's switch and RFC 1918 addresses (`test_the_docker_bridge_counts_as_this_computer_only_when_compose_says_so`). A reverse proxy on this computer makes its callers look local | Mitigated; a proxy in front is the owner's choice |
+
+## Known gaps
+
+What Tessellate does not protect, stated so you can plan around it:
+
+- **The database is a plain SQLite file.** Only private notes are encrypted by the app; use full-disk encryption for the rest.
+- **A snapshot or an unsealed backup is as sensitive as the database.** Seal a full backup with a password, and keep snapshots somewhere you trust.
+- **A signed-in phone that is lost** stays signed in until its timeout; Remove the device or Lock everywhere on this computer.
+- **A device with the password reads everything it is shown**, spaces included, because a space is not a security boundary.
+- **Every test runs against a fake transport**, so the model and tool paths are not audited against a real provider.
 
 ## Supported versions
 
@@ -179,6 +189,22 @@ When you report, please include:
 
 You will get an acknowledgement, and we will work with you on a fix and a
 disclosure timeline. Thank you for helping keep Tessellate safe.
+
+## Known gaps
+
+What is not covered, so nobody has to find out the hard way:
+
+- The database and an unsealed backup are plain files; only private notes are
+  encrypted by the app. Use full-disk encryption (above).
+- A space is not a security boundary. Anyone who can reach the app can read
+  every space.
+- Every test of a model or provider runs against a fake transport, so how a
+  real model resists a hostile note or web page (prompt injection) is
+  unmeasured beyond the opt-in `evals` run.
+- The Docker image is checked as text and by hadolint in CI, but CI does not
+  build or scan it.
+- The self-signed LAN certificate protects against eavesdroppers, not against a
+  device that never checked the fingerprint it was shown.
 
 ## Scope notes
 

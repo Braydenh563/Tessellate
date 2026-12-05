@@ -1,38 +1,57 @@
-"""frontend/vendor/PROVENANCE.json records every vendored file's sha256 and size
-(L-general-4), so a bundle edited by hand, swapped, or added without a record is
-caught here. Regenerate with `python scripts/vendor_provenance.py`."""
+"""L-general-4: frontend/vendor/PROVENANCE.json names every vendored file with
+its hash, size, library, version, upstream, licence and notice, and the bytes
+in the repository are the bytes it names. The hashes are recomputed here, so a
+vendored file edited by hand (or swapped for a different build) fails until the
+manifest is regenerated with `python scripts/vendor_provenance.py` and the
+change is reviewed."""
 
 from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
+import sys
 from pathlib import Path
 
-VENDOR = Path(__file__).resolve().parent.parent / "frontend" / "vendor"
-RECORD = json.loads((VENDOR / "PROVENANCE.json").read_text(encoding="utf-8"))
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+VENDOR = ROOT / "frontend" / "vendor"
+_DATA = json.loads((VENDOR / "PROVENANCE.json").read_text(encoding="utf-8"))
+ENTRIES = _DATA["files"] if isinstance(_DATA, dict) else _DATA
 
 
-def _files() -> dict[str, Path]:
-    return {p.relative_to(VENDOR).as_posix(): p for p in VENDOR.rglob("*") if p.is_file() and p.name != "PROVENANCE.json"}
+def _rel(path: str) -> str:
+    """A manifest path as it sits under frontend/vendor/."""
+    return path.removeprefix("frontend/vendor/")
 
 
-def test_every_vendored_file_is_recorded_and_no_record_is_stale() -> None:
-    on_disk, recorded = set(_files()), set(RECORD["files"])
-    assert on_disk == recorded, {"unrecorded": sorted(on_disk - recorded), "missing": sorted(recorded - on_disk)}
+def test_every_vendored_file_is_listed_once_and_nothing_else():
+    on_disk = {
+        p.relative_to(VENDOR).as_posix()
+        for p in VENDOR.rglob("*")
+        if p.is_file() and p.name != "PROVENANCE.json" and "__pycache__" not in p.parts
+    }
+    listed = [_rel(e["path"]) for e in ENTRIES]
+    assert sorted(listed) == sorted(on_disk) and len(set(listed)) == len(listed)
 
 
-def test_each_recorded_hash_and_size_match_the_file() -> None:
-    wrong = []
-    for rel, path in _files().items():
-        entry = RECORD["files"].get(rel)
-        if entry and (entry["sha256"] != hashlib.sha256(path.read_bytes()).hexdigest() or entry["size"] != path.stat().st_size):
-            wrong.append(rel)
-    assert not wrong, f"changed since PROVENANCE.json: {wrong} (run python scripts/vendor_provenance.py)"
+@pytest.mark.parametrize("entry", ENTRIES, ids=lambda e: e["path"])
+def test_the_hash_and_size_match_the_file(entry):
+    """The check is of bytes on disk against the manifest, so it reads both."""
+    data = (VENDOR / _rel(entry["path"])).read_bytes()
+    assert hashlib.sha256(data).hexdigest() == entry["sha256"], f"{entry['path']} changed: rerun scripts/vendor_provenance.py"
+    assert len(data) == entry["size"], entry["path"]
 
 
-def test_each_file_names_a_library_with_a_version_upstream_and_licence() -> None:
-    libs = {lib["library"]: lib for lib in RECORD["libraries"]}
-    for rel, entry in RECORD["files"].items():
-        lib = libs.get(entry["library"])
-        assert lib, f"{rel} names no library in docs/THIRD_PARTY.md"
-        assert lib["version"] and lib["upstream"].startswith("http") and lib["licence"], lib["library"]
+def test_every_entry_names_its_library_licence_upstream_version_and_notice():
+    for entry in ENTRIES:
+        assert entry["library"] and entry["licence"] and entry["version"], entry["path"]
+        assert entry["upstream"].startswith("https://"), entry["path"]
+        assert (VENDOR / _rel(entry["notice"])).is_file(), entry["path"]
+
+
+def test_the_manifest_is_what_the_script_writes_now():
+    """A credits row edited without rerunning the script is caught here."""
+    done = subprocess.run([sys.executable, "scripts/vendor_provenance.py", "--check"], cwd=ROOT, capture_output=True, text=True)
+    assert done.returncode == 0, done.stdout

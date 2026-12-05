@@ -356,6 +356,49 @@
   for (let i = 0; i <= BG_ALPHA_STEPS; i++) BG_ALPHAS[i] = i / BG_ALPHA_STEPS;
   const bgAlpha = (a) => BG_ALPHAS[(a <= 0 ? 0 : a >= 1 ? BG_ALPHA_STEPS : a * BG_ALPHA_STEPS + 0.5) | 0];
 
+  // One mycelium colony's traits, read off its strain's genome (`ink` is the stroke lightness, `forms` the growth forms).
+  function bgMyceliumColony(strain, index, ctx, ink, forms) {
+    const gene = bgArtGenome(strain);
+    const form = gene.pick(forms, 7, 31);
+    const hue = ctx.baseHue + gene.span(5, 61, -55, 55);
+    return {
+      index, strain, form, hue,
+      branch: gene.span(19, 101, 0.025, 0.055) * (form === "rhizome" ? 0.6 : 1),
+      angle: gene.span(29, 97, 0.35, 0.95),
+      curl: gene.span(31, 83, 0.03, 0.12),
+      step: gene.span(11, 71, 0.8, 1.4),
+      weight: gene.span(13, 59, 0.8, 1.5) * (form === "rhizome" ? 1.35 : 1),
+      seed: (gene.sum % 997) / 10,
+      stroke: bgHsla(hue, 58, ink, ctx.dark ? 0.55 : 0.5),
+      node: bgHsla(hue, 65, ink, ctx.dark ? 0.6 : 0.55),
+    };
+  }
+
+  // The aurora ray's profile: transparent at the
+  // top, a faint cool veil, the band's colour, a bright lower edge, then a
+  // quick fade below it. Premultiplied, so bands add or layer directly.
+  function bgAuroraProfile(hue, steps, light, sat, dark) {
+    const stops = [
+      [0, hue + 46, light, 0],
+      [0.4, hue + 30, light, 0.3],
+      [0.78, hue + 8, light + 4, 0.8],
+      [0.9, hue, light + (dark ? 14 : 2), 1],
+      [1, hue - 6, light, 0],
+    ];
+    const lut = new Float32Array(steps * 4);
+    for (let k = 0; k < steps; k++) {
+      const u = k / (steps - 1);
+      let s = 0;
+      while (s < stops.length - 2 && u > stops[s + 1][0]) s++;
+      const [u0, h0, l0, a0] = stops[s], [u1, h1, l1, a1] = stops[s + 1];
+      const f = (u - u0) / (u1 - u0);
+      const [r, g, b] = bgHslToRgb(h0 + (h1 - h0) * f, sat, l0 + (l1 - l0) * f);
+      const a = a0 + (a1 - a0) * f;
+      lut[k * 4] = r * a; lut[k * 4 + 1] = g * a; lut[k * 4 + 2] = b * a; lut[k * 4 + 3] = a;
+    }
+    return lut;
+  }
+
   // --- genomes: species traits from the letters of a name ----------------------------
   //
   // Adapted from helixlabs (Braydenh563, MIT licence; `generateDNAProfile` in
@@ -461,12 +504,10 @@
     // cleared, converted and put back. The first version drew each ray as a scaled sprite:
     // about 400 `drawImage` calls a frame, 7.7ms in the dark theme, most of it
     // per-call overhead. Each ray's colour profile is a lookup table built once.
-    // PDY is half that again: a ray changes slowly along its length, so
-    // ninety rows carry the same curtain as a hundred and eighty, and the
-    // per-pixel loop is the whole cost of this style. It draws 15 frames a
-    // second, which show the same drift (L-ui-modernisation-20): `k` is how
-    // many of the old 30 one draw stands for, so folds and motes keep speed.
     aurora(p, ctx) {
+      // Half that again vertically: a ray changes slowly along its length,
+      // so ninety rows carry the same curtain as a hundred and eighty, and
+      // the per-pixel loop below is the whole cost of this style.
       const PD = 0.2, PDY = 0.1;
       const OFFSETS = [-26, 18, 52];
       const LUT = 96; // steps in a ray's colour profile, top to bottom
@@ -478,36 +519,17 @@
       const moteFill = [];
       const light = ctx.dark ? 68 : 50;
       const sat = ctx.dark ? 85 : 72;
-      // The ray's profile: transparent at the
-      // top, a faint cool veil, the band's colour, a bright lower edge, then a
-      // quick fade below it. Premultiplied, so bands add or layer directly.
-      const profile = (hue) => {
-        const stops = [
-          [0, hue + 46, light, 0],
-          [0.4, hue + 30, light, 0.3],
-          [0.78, hue + 8, light + 4, 0.8],
-          [0.9, hue, light + (ctx.dark ? 14 : 2), 1],
-          [1, hue - 6, light, 0],
-        ];
-        const lut = new Float32Array(LUT * 4);
-        for (let k = 0; k < LUT; k++) {
-          const u = k / (LUT - 1);
-          let s = 0;
-          while (s < stops.length - 2 && u > stops[s + 1][0]) s++;
-          const [u0, h0, l0, a0] = stops[s], [u1, h1, l1, a1] = stops[s + 1];
-          const f = (u - u0) / (u1 - u0);
-          const [r, g, b] = bgHslToRgb(h0 + (h1 - h0) * f, sat, l0 + (l1 - l0) * f);
-          const a = a0 + (a1 - a0) * f;
-          lut[k * 4] = r * a; lut[k * 4 + 1] = g * a; lut[k * 4 + 2] = b * a; lut[k * 4 + 3] = a;
-        }
-        return lut;
-      };
+      const profile = (hue) => bgAuroraProfile(hue, LUT, light, sat, ctx.dark);
       return {
         background: "clear",
         pixelDensity: PD,
         pixelDensityY: PDY,
         darkCap: 0.1,
         lightFloor: 0.35,
+        // The curtain's noise and the motes (0.12 to 0.37 px a frame) move
+        // slowly: 15 frames a second show the same sky at half the per-pixel
+        // loops (L-ui-modernisation-20). `k` is how many of the old frames one
+        // draw stands for, so the clock and the motes keep their speed.
         fps: 15,
         init() {
           W = p.width; H = p.height;
@@ -537,9 +559,10 @@
             mph[i] = p.random(Math.PI * 2); mhue[i] = i % OFFSETS.length;
           }
         },
-        frame(t0) {
+        frame(t) {
           const g = p.drawingContext;
-          const k = Math.min(30, bgArtFrameRate()) / Math.min(15, bgArtFrameRate()), t = t0 * k;
+          const k = Math.min(30, bgArtFrameRate()) / Math.min(15, bgArtFrameRate());
+          t *= k;
           // Only the rows written last frame hold anything to clear.
           if (prevBottom >= prevTop) acc.fill(0, prevTop * bw * 4, (prevBottom + 1) * bw * 4);
           let rowTop = bh, rowBottom = -1;

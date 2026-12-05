@@ -436,11 +436,47 @@ def _rapidocr_lines(image_path: Path) -> list[tuple[list, str, float]] | None:
     object with `boxes`, `txts` and `scores`. Both are read."""
     try:
         reader = _rapidocr_reader()
-        picture, scale = _rapidocr_input(image_path)
-        out = reader(picture)
     except Exception:
         logger.warning("RapidOCR failed for %s", image_path.name, exc_info=True)
         return None
+    prepared = _rapidocr_prepared(image_path)
+    if prepared is not None:
+        array, scale = prepared
+        try:
+            lines = _rapidocr_read(reader(array))
+        except Exception:  # noqa: BLE001  # the plain read below is the old behaviour
+            logger.info("RapidOCR prepared read failed for %s", image_path.name, exc_info=True)
+            lines = []
+        if lines:
+            return [([[x / scale, y / scale] for x, y in box], text, score) for box, text, score in lines]
+    try:
+        return _rapidocr_read(reader(str(image_path)))
+    except Exception:
+        logger.warning("RapidOCR failed for %s", image_path.name, exc_info=True)
+        return None
+
+
+def _rapidocr_prepared(image_path: Path):
+    """`(grey array, scale)` for RapidOCR (L703: a dark ground inverted, small
+    text enlarged, as Tesseract's read gets), or None to read the file as it
+    is: the picture needs neither, or Pillow or numpy is missing or fails.
+    A preparation fault costs the improvement, never the read."""
+    try:
+        import numpy  # noqa: PLC0415  # RapidOCR's own dependency, imported where it is used
+        from PIL import Image  # noqa: PLC0415
+
+        with Image.open(image_path) as img:
+            prepared = ocr_prep.prepare_for_detector(img)
+        if prepared is None:
+            return None
+        return numpy.asarray(prepared.image), prepared.scale
+    except Exception:  # noqa: BLE001
+        logger.info("RapidOCR preparation skipped for %s", image_path.name, exc_info=True)
+        return None
+
+
+def _rapidocr_read(out) -> list[tuple[list, str, float]]:
+    """One RapidOCR call's result as `(box, text, score)` lines."""
     if isinstance(out, tuple):
         out = out[0]
     if out is None:
@@ -458,37 +494,11 @@ def _rapidocr_lines(image_path: Path) -> list[tuple[list, str, float]] | None:
         if not text:
             continue
         try:
-            corners = [[float(x) / scale, float(y) / scale] for x, y in box]
+            corners = [[float(x), float(y)] for x, y in box]
         except (TypeError, ValueError):
             continue
         lines.append((corners, text, float(score)))
     return lines
-
-
-def _rapidocr_input(image_path: Path) -> tuple[object, float]:
-    """What RapidOCR reads, and how much bigger than the file it is (L703).
-
-    Small text is enlarged to `ocr_prep`'s target height, and nothing else:
-    RapidOCR has its own detector, and Tesseract's full preparation (grey,
-    inverted ground, stretched tones) read worse through it, mean similarity
-    0.853 to 0.805 over nine rendered pages (a 1.2px blur 0.994 to 0.626).
-    Enlarging alone took the mean to 0.876 (7px text 0.816 to 0.936, a dark
-    ground 0.942 to 1.000) with no page more than 0.003 worse. The path is
-    read as it was when the text is big enough or Pillow cannot open it."""
-    try:
-        import numpy as np
-        from PIL import Image
-
-        with Image.open(image_path) as img:
-            img.load()
-            scale = ocr_prep.scale_factor(ocr_prep.estimate_text_height(ocr_prep.to_grey(img)), *img.size)
-            if scale <= 1.0:
-                return str(image_path), 1.0
-            size = (max(1, round(img.width * scale)), max(1, round(img.height * scale)))
-            return np.asarray(img.convert("RGB").resize(size, resample=Image.Resampling.LANCZOS)), scale
-    except Exception:  # noqa: BLE001  # the enlargement is an improvement, never a reason the read fails
-        logger.info("RapidOCR enlargement skipped for %s", image_path.name, exc_info=True)
-        return str(image_path), 1.0
 
 
 def _rapidocr_text(image_path: Path) -> str:
@@ -1185,16 +1195,22 @@ def extract_and_store(upload_id: int, image_path: Path, queued_at: int | None = 
     # ai.embeddings`, and this is its wrong-direction edge: `deps` is the
     # container that builds the embedding service, so nothing it builds
     # should name it back. Runtime behaviour is identical.
+    #: One conditional UPDATE, not a read then a write: a reading asked for
+    #: or typed by hand while this pass ran stands ("Read with RapidOCR" came
+    #: back with this pass's Tesseract text, PR 211 CI, and again on a loaded
+    #: runner 2026-12-05 when that check and this write were two statements).
+    #: A deleted upload matches no row.
+    from sqlalchemy import or_, update
+
     with deps.get_db().session() as session:
-        upload = session.get(MediaUpload, upload_id)
-        if upload is None:
-            return  # deleted (or its upload never committed) before OCR finished
-        if upload.ocr_text or (queued_at is not None and _hand_set_count(upload_id) != queued_at):
-            #: Read again or typed by hand while this pass ran: that reading
-            #: stands ("Read with RapidOCR" came back with this pass's
-            #: Tesseract text, PR 211 CI), and so does a clear.
-            return
-        upload.ocr_text = text
+        if queued_at is not None and _hand_set_count(upload_id) != queued_at:
+            return  # typed or cleared by hand while this pass ran: that stands too
+        session.execute(
+            update(MediaUpload)
+            .where(MediaUpload.id == upload_id)
+            .where(or_(MediaUpload.ocr_text.is_(None), MediaUpload.ocr_text == ""))
+            .values(ocr_text=text)
+        )
         session.commit()
 
 

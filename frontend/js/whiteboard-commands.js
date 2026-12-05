@@ -271,7 +271,7 @@
     { id: "reset-ports", group: "Arrange", icon: "ph:arrow-counter-clockwise", label: "Connection points back to the standard ones", menu: "Reset connection points", keys: "", surface: "board", needs: "swappable", run: () => wbFmtState.drawMore.resetPorts() },
     { id: "replace-library", group: "Arrange", icon: "ph:swap", label: "Replace the shape with one from the library, keeping its words and connectors", menu: "Replace with a library shape…", keys: "", surface: "board", needs: "swappable", run: () => wbFmtState.libraryMore.open({ mode: "replace" }) },
     { id: "change-shape", group: "Arrange", icon: "ph:shapes", label: "Change the shape to another kind…", menu: "Change the shape…", keys: "", surface: "board", needs: "swappable", run: () => wbOpenShapeSwapMenu() },
-    { id: "text-fit", group: "Edit", icon: "ph:arrows-in-simple", label: "Shrink the text to fit the shape (on or off)", keys: "", surface: "board", needs: "swappable", run: () => wbToggleLabelFit() },
+    { id: "text-fit", group: "Edit", icon: "ph:arrows-in-simple", label: "Shrink the text to fit the shape (on or off)", menu: "Shrink text to fit", keys: "", surface: "board", needs: "swappable", run: () => wbToggleLabelFit() },
     { id: "vote", group: "Edit", icon: "ph:circle", label: "Add a vote dot to the selected items", menu: "Add a vote dot", keys: "", surface: "board", needs: "voteable", run: () => wbVoteSelection(1) },
     { id: "unvote", group: "Edit", icon: "ph:circle-dashed", label: "Take a vote dot off the selected items", menu: "Take a vote dot off", keys: "", surface: "board", needs: "voteable", run: () => wbVoteSelection(-1) },
     { id: "sticker-match", group: "Edit", icon: "ph:copy-simple", label: "Make every copy of this icon or emoji look like it", menu: "Match all copies", keys: "", surface: "board", needs: "stickered", run: () => wbMapLazy.stickerMatch() },
@@ -345,7 +345,7 @@
     { id: "overview", group: "View", icon: "ph:map-trifold", label: "Board overview", keys: "Shift+N", surface: "both", run: () => wbToggleNavigator() },
     //: The View menu's background, grid and colour rows (row 9), each pressing
     //: or setting the menu's own control, so the two cannot disagree.
-    { id: "bg-reset", group: "View", icon: "ph:arrow-counter-clockwise", label: "Reset the background colour to the theme default", keys: "", surface: "both", run: wbClickId("wb-bg-color-reset") },
+    { id: "bg-reset", group: "View", icon: "ph:arrow-counter-clockwise", label: "Reset the background colour to the theme default", menu: "Reset the background colour", keys: "", surface: "both", run: wbClickId("wb-bg-color-reset") },
     { id: "bg-image", group: "View", icon: "ph:image", label: "Set a background image", keys: "", surface: "both", run: wbClickId("wb-bg-image") },
     ...[["none", "None"], ["lines", "Lines"], ["dots", "Dots"], ["iso", "Isometric"]].map(([value, name]) => (
       { id: `grid-${value}`, group: "View", icon: "ph:grid-four", label: `Grid: ${name.toLowerCase()}`, keys: "", surface: "both", run: () => wbSetSelectValue("wb-grid-select", value) })),
@@ -365,23 +365,23 @@
     { id: "back-to-boards", group: "Board", icon: "ph:arrow-left", label: "Back to the board list", keys: "", surface: "both", run: wbClickId("wb-back-to-boards") },
     { id: "switch-board", group: "Board", icon: "ph:swap", label: "Which board or map to show", menu: "Open another board or map…", keys: "", surface: "both", run: () => document.getElementById("wb-board-select")?.closest(".select-shell")?.querySelector(".select-opener")?.click() },
     //: And the Board menu's rows that had none (row 9).
-    { id: "add-to-note", group: "Board", icon: "ph:note-pencil", label: "Put this board in a note as an object", keys: "", surface: "both", run: wbClickId("wb-add-to-note") },
+    { id: "add-to-note", group: "Board", icon: "ph:note-pencil", label: "Put this board in a note as an object", menu: "Add to a note…", keys: "", surface: "both", run: wbClickId("wb-add-to-note") },
     { id: "copy-link", group: "Board", icon: "ph:link", label: "Copy this board's or mind map's address to open it in the app", menu: "Copy app link", keys: "", surface: "both", run: wbClickId("wb-copy-link") },
-    { id: "delete-board", group: "Board", icon: "ph:trash", label: "Delete this board and everything on it", keys: "", surface: "both", run: wbClickId("wb-delete-board") },
+    { id: "delete-board", group: "Board", icon: "ph:trash", label: "Delete this board and everything on it", menu: "Delete this board", keys: "", surface: "both", run: wbClickId("wb-delete-board") },
     { id: "keys", group: "Board", icon: "ph:keyboard", label: "Every key and gesture on a board", menu: "Keys and controls", keys: "?", surface: "both", run: wbClickId("wb-help-btn") },
     { id: "show-hints", group: "Board", icon: "ph:lightbulb", label: "Show the card of first steps on this board again", menu: "Show hints", keys: "", surface: "board", run: wbClickId("wb-show-hints") },
     { id: "export-board-config", group: "Board", icon: "ph:sliders-horizontal", label: "Export the board configuration", menu: "Export board configuration", keys: "", surface: "board", run: () => wbFmtState.config.export() },
     { id: "import-board-config", group: "Board", icon: "ph:sliders-horizontal", label: "Import a board configuration", menu: "Import board configuration", keys: "", surface: "board", run: () => wbFmtState.config.import() },
     { id: "export-plantuml", group: "Insert", icon: "ph:file-code", label: "Export the board as PlantUML", menu: "Export as PlantUML", keys: "", surface: "board", run: () => wbFmtState.plantuml.export() },
-    { id: "export", group: "Board", icon: "ph:download-simple", label: "Export this board", keys: "", surface: "both", run: wbClickId("wb-export") },
+    { id: "export", group: "Board", icon: "ph:download-simple", label: "Export this board", menu: "Export…", keys: "", surface: "both", run: wbClickId("wb-export") },
     { id: "copy-image", group: "Board", icon: "ph:copy", label: "Copy as an image", keys: "Ctrl+Alt+X", surface: "both", run: () => wbCopyAsImage() },
     { id: "copy-svg", group: "Board", icon: "ph:code", label: "Copy as SVG", keys: "Ctrl+Alt+Shift+X", surface: "both", run: () => wbCopyAsSvg() },
     { id: "rename", group: "Board", icon: "ph:pencil-simple", label: "Rename this board", keys: "", surface: "both", run: wbClickId("wb-rename-board") },
-    { id: "suggest-name", group: "Board", icon: "ph:sparkle", label: "Suggest a name for this board from what is on it", keys: "", surface: "both", run: wbClickId("wb-suggest-board-name") },
+    { id: "suggest-name", group: "Board", icon: "ph:sparkle", label: "Suggest a name for this board from what is on it", menu: "Suggest a name", keys: "", surface: "both", run: wbClickId("wb-suggest-board-name") },
     { id: "board-to-doc", group: "Board", icon: "ph:file-text", label: "Write this board as a document: a heading for each frame", menu: "Write as a document", keys: "", surface: "board", run: wbClickId("wb-board-to-doc") },
     { id: "new-board", group: "Board", icon: "ph:plus", label: "New board", keys: "", surface: "both", run: wbClickId("wb-new-board") },
     { id: "switch-kind", group: "Board", icon: "ph:tree-structure", label: "Switch between a whiteboard and a mind map", keys: "", surface: "both", run: wbClickId("wb-board-kind") },
-    { id: "clear", group: "Board", icon: "ph:eraser", label: "Clear this board", keys: "", surface: "both", run: wbClickId("wb-clear-board") },
+    { id: "clear", group: "Board", icon: "ph:eraser", label: "Clear this board", menu: "Clear everything on it", keys: "", surface: "both", run: wbClickId("wb-clear-board") },
     { id: "snapshots", group: "Board", icon: "ph:camera", label: "Snapshots: named versions of this board", menu: "Snapshots…", keys: "", surface: "both", run: () => wbOpenSnapshots() },
     { id: "history", group: "Board", icon: "ph:clock-counter-clockwise", label: "History: see the board as it was, and put it back", menu: "History…", keys: "", surface: "both", run: () => wbOpenHistory() },
   ];
@@ -482,7 +482,7 @@
     const later = (fn) => () => setTimeout(fn);
     return WB_COMMANDS.filter((command) => wbCommandApplies(command)).map((command) => ({
       group: wbIsMap() ? "This map" : "This board",
-      label: `${command.icon} ${command.label}`,
+      label: `${command.icon} ${command.menu || command.label}`,
       keys: command.keys,
       run: later(() => command.run()),
     }));
@@ -727,7 +727,7 @@
       { label: "ph:align-left Align", ids: ["align-left", "align-hcenter", "align-right", "align-top", "align-vcenter", "align-bottom", "key-object"] },
       { label: "ph:columns Distribute, size and flip", ids: ["distribute-h", "distribute-v", "same-width", "same-height", "flip-h", "flip-v", "flip-layout-h", "flip-layout-v", "turn-90"] },
       { label: "ph:graph Layout", ids: ["layout-flow-h", "layout-flow-v", "layout-radial", "layout-org", "layout-organic", "layout-circle", "layout-rack"] },
-      { label: "ph:tree-structure Tidy and connect", ids: ["tidy-down", "tidy-right", "join-chain", "join-fan", "measure", "parallel-edges"] },
+      { label: "ph:tree-structure Tidy and connect", ids: ["tidy-down", "tidy-right", "join-chain", "join-fan", "measure", "parallel-edges", "loop"] },
       { label: "ph:link Group and lock", ids: ["group", "ungroup", "remove-from-group", "lock", "unlock-all"] },
     ];
 
@@ -751,7 +751,9 @@
     if (!bar || document.getElementById("wb-more-toggle") || typeof kebabMenu !== "function") return;
     const wrap = kebabMenu(
       WB_COMMANDS.map((command) => ({
-        label: `${command.icon} ${command.label}`,
+        //: The row shows the short `menu` name; the long sentence is its tooltip.
+        //: A sentence in the row clips at 390 (L-general-84).
+        label: `${command.icon} ${command.menu || command.label}`,
         title: command.keys ? `${command.label} (${command.keys})` : command.label,
         group: command.group,
         run: () => wbRunCommand(command.id),
@@ -889,7 +891,8 @@
       { icon: "ph:text-aa", label: "Label a line", keys: ["select it, Enter"] },
     ] },
     { title: "View", surface: "both", rows: [
-      { icon: "ph:presentation", label: "Present frames (View menu): next, end, page list in the bar", keys: ["arrows", "Esc"] },
+      { icon: "ph:presentation", label: "Present frames (View menu): next, end, page list in the bar", keys: ["arrows", "Space", "Esc"] },
+      { icon: "ph:caret-down", label: "Presenting: hide or show the bar", keys: ["H"] },
       { icon: "ph:keyboard", label: "This sheet", keys: ["?"] },
       { icon: "ph:command", label: "Find any action by name", keys: ["Ctrl+K"] },
     ] },

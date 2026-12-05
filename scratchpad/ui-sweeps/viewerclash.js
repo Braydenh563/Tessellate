@@ -4,6 +4,9 @@
 // generated faces, and measures the drawing's real box (every drawn
 // descendant of the figure, as it is drawn, sampled over 1.5s so a mood's
 // loop is caught at its lowest) against the name and the caption below it.
+// The name is the dialog's title now (`dialog-head`, companion-menu.js), above
+// the stage, so the text under the art is the caption: `gap` is caption top
+// less art bottom and `headGap` art top less the name's bottom.
 // Reports per face: art bottom, name top, the gap (negative = overlap), the
 // art's top against the card's (clipped), and the caption text.
 // Env: VW, VH, SEEDS (comma list; "Atlas:masculine" picks a look).
@@ -57,7 +60,7 @@ const SEEDS = (process.env.SEEDS || 'Atlas:masculine,Atlas:feminine,You,Brayden,
       const f = fig.getBoundingClientRect();
       return {
         artTop: Math.round(top), artBottom: Math.round(bottom), figTop: Math.round(f.top), figBottom: Math.round(f.bottom),
-        nameTop: Math.round(name.top), gap: Math.round(name.top - bottom), cardTop: Math.round(cbox.top), clippedTop: Math.round(Math.max(0, cbox.top - top)),
+        nameTop: Math.round(name.top), gap: Math.round(reading.getBoundingClientRect().top - bottom), headGap: Math.round(top - name.bottom), cardTop: Math.round(cbox.top), clippedTop: Math.round(Math.max(0, cbox.top - top)),
         artW: Math.round(right - left), cardH: Math.round(cbox.height), caption: reading.textContent, idleActs, hintBelowCaption: hintBox ? Math.round(hintBox.top - reading.getBoundingClientRect().bottom) : null,
       };
     });
@@ -67,6 +70,6 @@ const SEEDS = (process.env.SEEDS || 'Atlas:masculine,Atlas:feminine,You,Brayden,
   console.log(JSON.stringify({ vw: VW, vh: VH, rows }, null, 0));
   await browser.close();
   // One line the lane runners count (they read FAIL, not the exit code alone).
-  console.log((rows.some((r) => r.gap < 4 || r.clippedTop > 0)) ? 'FAIL viewerclash: a measure above is out of bounds' : 'PASS viewerclash');
-  process.exit(rows.some((r) => r.gap < 4 || r.clippedTop > 0) ? 1 : 0);
+  console.log((rows.some((r) => r.gap < 4 || r.headGap < 0 || r.clippedTop > 0)) ? 'FAIL viewerclash: a measure above is out of bounds' : 'PASS viewerclash');
+  process.exit(rows.some((r) => r.gap < 4 || r.headGap < 0 || r.clippedTop > 0) ? 1 : 0);
 })();

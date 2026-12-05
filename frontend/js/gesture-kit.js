@@ -371,7 +371,11 @@ function showAskAsOf(on) {
   const box = $("ask-as-of");
   if (!row || !box) return;
   row.classList.toggle("hidden", !on);
-  $("ask-time-travel")?.setAttribute("aria-pressed", on ? "true" : "false");
+  const travel = $("ask-time-travel");
+  travel?.setAttribute("aria-pressed", on ? "true" : "false");
+  //: The glyph says the state too (L457): a calendar while a day is picked.
+  const glyph = travel?.querySelector("i");
+  if (glyph) glyph.className = on ? "ph ph-calendar-check" : "ph ph-clock-counter-clockwise";
   if (on) {
     const slider = $("ask-as-of-slider");
     box.max = new Date().toLocaleDateString("sv");
@@ -468,6 +472,11 @@ async function toggleDictation(button, targetInput) {
 //: From sheets-selects.js (2026-11-22, the gzip budget): a phone ⋯ tap is its only caller.
 function openKebabSheet(menu, opener, label) {
   closeActionMenus();
+  //: A scroll already on its way (the list settling after a note opened) would
+  //: reach `closeActionMenusOnScroll` and empty this sheet 100ms after it opened
+  //: (traced in deepflows' Find at 390): stamped like `openActionMenu`, which
+  //: gives a menu 200ms of grace from such a scroll.
+  window._menuOpenedAt = performance.now();
   const home = menu.parentElement;
   let closeSheet = null;
   let sheetCard = null;

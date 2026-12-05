@@ -19,6 +19,7 @@ import threading
 import time
 
 from tessellate.core import jobs
+from tests._clock import cpu_time
 
 
 def _wait_for(predicate, timeout: float = 5.0) -> None:
@@ -36,12 +37,12 @@ def test_a_long_queue_is_reported_in_bounded_rows_with_the_true_count() -> None:
     try:
         pool.enqueue("caption", release.wait, 10, name="first.png")
         _wait_for(lambda: pool.running_count() == 1)
-        started = time.thread_time()
-        for i in range(2000):
-            pool.enqueue("caption", lambda: None, name=f"pic{i}.png")
-        for i in range(30):
-            pool.enqueue("vision", lambda: None, name=f"scan{i}.png")
-        per_job_us = (time.thread_time() - started) / 2030 * 1e6
+        with cpu_time() as cpu:  # enqueueing is compute-bound (a lock and a list append)
+            for i in range(2000):
+                pool.enqueue("caption", lambda: None, name=f"pic{i}.png")
+            for i in range(30):
+                pool.enqueue("vision", lambda: None, name=f"scan{i}.png")
+        per_job_us = cpu.took / 2030 * 1e6
         # Never blocks: a whole folder is queued in well under a second.
         assert per_job_us < 2000, per_job_us
         rows = pool.pending()

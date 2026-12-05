@@ -69,18 +69,22 @@
     // The model-size choice only means anything once faster-whisper is
     // actually there to load one.
     const voiceExtra = body.extras.find((e) => e.id === "voice");
+    //: A fresh read, not the cached one: other surfaces leave `prefsCache` holding a few keys
+    //: (desk-companion.js). The three option rows are on screen whether or not faster-whisper
+    //: is installed (only the size picker waits for it), so they read the saved values either
+    //: way: unfilled, the skip switch showed off over a saved on (L-ui-modernisation-82).
+    prefsCache = (await apiJson("/preferences").catch(() => null)) || prefsCache;
+    $("voice-skip-silence").checked = prefsCache?.voice_skip_silence ?? true;
+    $("voice-language-select").value = prefsCache?.voice_language || "";
+    $("voice-vocabulary").value = prefsCache?.voice_vocabulary || "";
     const wrap = $("voice-model-wrap");
     if (wrap) {
       wrap.classList.toggle("hidden", !voiceExtra?.installed);
       $("voice-model-state")?.classList.toggle("hidden", !voiceExtra?.installed);
       if (voiceExtra?.installed) {
-        if (!prefsCache) prefsCache = await apiJson("/preferences").catch(() => null);
         $("voice-model-select").value = prefsCache?.voice_model || "base";
         voiceModelsWire();
         voiceModelsPaint();
-        $("voice-skip-silence").checked = prefsCache?.voice_skip_silence ?? true;
-        $("voice-language-select").value = prefsCache?.voice_language || "";
-        $("voice-vocabulary").value = prefsCache?.voice_vocabulary || "";
       }
     }
   }

@@ -334,15 +334,25 @@ def stray_match(terms: list[str], views: list[NoteView]) -> list[str]:
     if len({s for s, _ in asked}) < 2:
         return []
     held = [v.words | v.title_words | v.filed_words for v in views]
-    # The cheap set tests first; the one-edit reading (`_seen`) runs once per
-    # word and note, and only for a question that got this far.
-    found = [(s, t) for s, t in asked if any(_holds(s, words) for words in held)]
-    if not found or len(found) == len(asked):
+    found = _met(asked, held)
+    if not found or len(found) == len(asked) or not all(_everyday(s) for s, _ in found):
         return []
-    heads = [v.title_words | v.filed_words | _leads(v) for v in views]
-    if not all(_in_passing(s, t, heads) for s, t in found):
+    if not _met_by_chance(found, held, views):
         return []
     return _unsaid(asked, held)
+
+
+def _met(asked: list[tuple[str, str]], held: list[set[str]]) -> list[tuple[str, str]]:
+    """The asked words some note holds. The cheap set tests first; the one-edit reading (`_seen`) runs
+    once per word and note, and only for a question that got this far."""
+    return [(s, t) for s, t in asked if any(_holds(s, words) for words in held)]
+
+
+def _met_by_chance(found: list[tuple[str, str]], held: list[set[str]], views: list[NoteView]) -> bool:
+    """Words met in different notes, no note holding two, are met by coincidence: a note's name
+    that holds one of them is no more about the question than the others are."""
+    heads = [v.title_words | v.filed_words | _leads(v) for v in views]
+    return _scattered(found, held) or all(_in_passing(s, t, heads) for s, t in found)
 
 
 def _unsaid(asked: list[tuple[str, str]], held: list[set[str]]) -> list[str]:
@@ -358,6 +368,20 @@ def _leads(view) -> set[str]:
     """The names of a note's ledger rows: "Phone 30." in a budget is about the phone.
     Only a name and an amount; "Day trip to Nara" opening on "day" is not about days off."""
     return {_stem(s.words[0]) for s in view.sentences if 2 <= len(s.words) <= 3 and s.words[-1][:1].isdigit()}
+
+
+def _scattered(found: list[tuple[str, str]], held: list[set[str]]) -> bool:
+    """Two or more of the question's words are met, and no note holds two of them
+    ("what day does the bin lorry come": "day" is the garden's, "come" the plumber's)."""
+    if len(found) < 2:
+        return False
+    return all(sum(_holds(s, words) for s, _ in found) <= 1 for words in held)
+
+
+def _everyday(stem: str) -> bool:
+    from tessellate.ai.common_words import WORDS
+
+    return stem in WORDS
 
 
 def _in_passing(stem: str, term: str, heads: list[set[str]]) -> bool:
@@ -488,8 +512,20 @@ def _meets(row: list[bool], head: set[str], asked: list[tuple[str, str]]) -> boo
     return bool(mine) and len(mine) / len(asked) >= NOTE_COVERAGE and any(_says(s, t, head) for s, t in mine)
 
 
+def _unmet_source(plan: Plan | None, question: str, views: list[NoteView]) -> list[str]:
+    """The kind of source the question names ("the board") when the notebook holds none of that kind:
+    the plan takes the word out of the terms, so it is put back as a word the notes do not say."""
+    kind = plan.source_kind if plan else None
+    if not kind or kind == "picture" or any(v.kind == kind for v in views):
+        return []
+    from tessellate.ai.composer_intent import _SOURCE_WORDS
+
+    found = next((pattern.search(question or "") for k, pattern in _SOURCE_WORDS if k == kind), None)
+    return [found.group(0).lower()] if found else []
+
+
 def stray_reply(out: _Answer, question: str, shape: str, terms: list[str], views: list[NoteView], unsure: list[dict], voice: str,
-                *, chosen: list, said: str) -> dict | None:
+                *, chosen: list, said: str, plan: Plan | None = None) -> dict | None:
     """The notes meet the question only on an everyday word (`stray_match`):
     said to be missing, never answered with the nearest note (CHAT_PLAN,
     placed 2026-10-30, item 3). None otherwise. An act's own verb no note
@@ -504,8 +540,10 @@ def stray_reply(out: _Answer, question: str, shape: str, terms: list[str], views
         return None
     if (everyday := everyday_only(out, question, shape, terms, views, chosen)) is not None:
         return _nothing(shape, unsure, voice, [_as_typed(w, question) for w in _named(everyday)], out)
-    stray = [w for w in stray_match(terms, views) if topic_word(w) and w.lower() not in _RECALL_VERBS and not _act_verb(w)]
-    if not stray or (len(stray) == 1 and _modifies(stray[0], question, terms)):
+    unmet = stray_match(terms + _unmet_source(plan, question, views), views)
+    stray = [w for w in unmet if topic_word(w) and w.lower() not in _RECALL_VERBS and not _act_verb(w)]
+    #: One missing word before a held one is a half answer; two missing together ("bin lorry") name a thing no note has.
+    if not stray or (len(unmet) == 1 and _modifies(stray[0], question, terms)):
         return None
     #: Each word quoted on its own ("boss", never "boss scheduled"), and no feature's help: the question is about the person's own things.
     return _nothing(shape, unsure, voice, [_as_typed(w, question) for w in _named(stray)], out)

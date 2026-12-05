@@ -162,7 +162,8 @@
     };
     event.t = now;
     if (cause) {
-      recordBrowserLog("WARN", [`Lag: ${kind} ${event.ms}ms on ${event.view}: ${event.cause}`]);
+      //: An input's split (L264).
+      recordBrowserLog("WARN", [`Lag: ${kind} ${event.ms}ms on ${event.view}: ${event.cause}${event.run_ms >= 0 ? ` (wait/run/paint ${event.wait_ms}/${event.run_ms}/${event.paint_ms}ms)` : ""}`]);
       LAG.byCause.set(`${kind}|${cause}`, event);
       if (LAG.byCause.size > 40) LAG.byCause.delete(LAG.byCause.keys().next().value);
     } else {
@@ -228,7 +229,12 @@
     //: The long-lived streams (chat, logs, events) and the long-poll the
     //: server holds open (`/auth/lan-watch`, 25 s a turn) are slow by design.
     if (!fetched || e.duration < LAG_REQUEST_MS || /\/stream\b|\/events\b|\/lan-watch\b/.test(e.name)) return;
-    lagNote("request", e.duration, new URL(e.name, location.href).pathname);
+    //: The parameter names, never their values (a query can be note text):
+    //: `/insights/day?refine` is the model's rewording, asked after the page
+    //: painted the plain `/insights/day` (INBOX 1848 c read one as the other).
+    const url = new URL(e.name, location.href);
+    const names = [...new Set(url.searchParams.keys())].join("&");
+    lagNote("request", e.duration, names ? `${url.pathname}?${names}` : url.pathname);
   }
 
   function lagObserve(type, handle, options = {}) {
@@ -338,11 +344,113 @@
     //: **The second closes on a 1 s timer** (owner decision Q10), not on the first callback after it: the wrapper then
     //: does its counting and nothing else, and a second with no frame at all is closed too. Idle when the sampler is off.
     const tick = () => {
+      LAG_IDLE.second(LAG_RAF.bucket);
       if (LAG_RAF.on) lagRafClose();
-      setTimeout(tick, 1000);
+      (LAG_IDLE.timers?.st || setTimeout)(tick, 1000);
     };
     setTimeout(tick, 1000);
   }
+
+  //: **Idle cost, named** (L-ui-modernisation-240: Atlas's idle main thread sat at about 310 ms a second in some runs and
+  //: 100 to 150 in others, and no quiet run, nor 4x CPU with every core busy, showed what flips it). A page cannot read
+  //: its own CPU, but it can read what is left: one idle callback per idle period sums the time the browser offered
+  //: (`timeRemaining`), and a second's busy time is what is missing from 1000. It runs only after `LAG_IDLE.quiet` ms
+  //: with no input and while the page is shown. Over `LAG_IDLE.budget` ms a second for `LAG_IDLE.seconds` seconds it
+  //: reports what ran in that spell: the frame loops by owner (the sampler), the timers by owner (wrapped only while a
+  //: spell lasts, so a quiet page pays nothing for them), and the animations running, by the element that holds them.
+  const LAG_IDLE = { quiet: 10000, budget: 100, seconds: 10, inputAt: Date.now(), on: false, free: 0, busy: [], raf: new Map(), timers: null };
+  LAG_IDLE.loop = (deadline) => {
+    if (!LAG_IDLE.on) return;
+    LAG_IDLE.free += Math.min(50, deadline.timeRemaining());
+    requestIdleCallback(LAG_IDLE.loop);
+  };
+  //: **A second cross-check** (L463 report: 986 to 1000 ms a second every time, while the same page measured 4 to 30 ms of
+  //: real task time under DevTools): idle callbacks that a browser withholds (an occluded or unfocused window, a throttled
+  //: renderer) read as a saturated main thread. A 50 ms timer chain tells the two apart, because a thread that is really
+  //: busy runs it late: its summed lateness is the blocked time it could see. A second counts as busy only when both agree.
+  LAG_IDLE.late = 0;
+  LAG_IDLE.beat = (due) => {
+    const I = LAG_IDLE;
+    if (!I.on) return;
+    const now = performance.now();
+    if (due) I.late += Math.max(0, now - due);
+    const next = now + 50;
+    (I.timers?.st || setTimeout)(() => I.beat(next), 50);
+  };
+  //: Each second, from the sampler's tick: start or stop the idle loop, and count the seconds over budget.
+  LAG_IDLE.second = (bucket) => {
+    const I = LAG_IDLE;
+    const idle = !document.hidden && Date.now() - I.inputAt >= I.quiet && "requestIdleCallback" in globalThis;
+    if (!idle || !I.on) {
+      I.end();
+      if (idle) (I.on = true), (I.free = 0), (I.late = 0), requestIdleCallback(I.loop), I.beat(0);
+      return;
+    }
+    let busy = Math.max(0, 1000 - I.free);
+    const late = I.late;
+    I.free = 0;
+    I.late = 0;
+    // The timers ran on time, so the thread was free and the missing idle callbacks were withheld, not spent.
+    if (busy >= 5 * I.budget && late < I.budget) busy = 0;
+    if (busy < I.budget) return void I.end(true);
+    I.busy.push(busy);
+    for (const [owner, s] of bucket) I.raf.set(owner, (I.raf.get(owner) || 0) + s.ms);
+    I.wrap(true);
+    if (I.busy.length < I.seconds) return;
+    const ms = I.busy.reduce((a, b) => a + b, 0) / I.busy.length;
+    lagNote("idle", ms, `main thread ${Math.round(ms)} ms/s for ${I.busy.length} s with no input; frame loops: ${I.top(I.raf)}; timers: ${I.top(I.timers?.by)}; animations: ${I.anims()}`);
+    I.end(true);
+  };
+  //: The spell ends: its counts go, the timers are handed back. `keep` leaves the idle loop running.
+  LAG_IDLE.end = (keep) => {
+    const I = LAG_IDLE;
+    I.busy = [];
+    I.raf.clear();
+    I.wrap(false);
+    if (!keep) I.on = false;
+  };
+  LAG_IDLE.top = (by) => [...(by || [])].sort((a, b) => b[1].ms - a[1].ms || 0).slice(0, 3).map(([o, s]) => `${o} ${Math.round(s.ms ?? s)}ms${s.n ? ` x${s.n}` : ""}`).join(", ") || "none";
+  //: The running animations by their element's nearest id (the companion's are under `#nm-buddy`), most first.
+  LAG_IDLE.anims = () => {
+    const by = new Map();
+    for (const a of document.getAnimations?.() || []) {
+      if (a.playState !== "running") continue;
+      const el = a.effect?.target;
+      const home = el?.closest?.("[id]");
+      const key = home ? `#${home.id}` : el?.tagName?.toLowerCase() || "document";
+      by.set(key, (by.get(key) || 0) + 1);
+    }
+    return [...by].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${k} ${n}`).join(", ") || "none";
+  };
+  //: Timers by owner while a spell lasts: a chain of timeouts asks again on each run, so it is caught on its next one.
+  LAG_IDLE.wrap = (on) => {
+    const I = LAG_IDLE;
+    if (on && !I.timers) {
+      I.timers = { st: window.setTimeout, si: window.setInterval, by: new Map() };
+      const by = I.timers.by;
+      const wrap = (native) => (fn, ms, ...rest) => {
+        if (typeof fn !== "function") return native(fn, ms, ...rest);
+        const owner = lagRafOwner(fn);
+        return native((...args) => {
+          const t0 = performance.now();
+          try {
+            return fn(...args);
+          } finally {
+            const s = by.get(owner) || { n: 0, ms: 0 };
+            s.n += 1;
+            s.ms += performance.now() - t0;
+            by.set(owner, s);
+          }
+        }, ms, ...rest);
+      };
+      window.setTimeout = wrap(I.timers.st);
+      window.setInterval = wrap(I.timers.si);
+    } else if (!on && I.timers) {
+      window.setTimeout = I.timers.st;
+      window.setInterval = I.timers.si;
+      I.timers = null;
+    }
+  };
 
   //: Errors by message and first frame, counted: a loop that throws sixty times
   //: a second is one line with a count, and the table stops growing at 60.
@@ -425,6 +533,10 @@
     onSurface("settings", lagWireSettings);
     for (const type of ["pointerdown", "keydown"]) {
       document.addEventListener(type, (e) => { LAG.lastInput = `${type} ${lagTarget(e.target)}`; LAG.lastInputAt = Date.now(); }, { capture: true, passive: true });
+    }
+    //: Any input ends an idle spell (`LAG_IDLE`): a pointer move or a wheel too, which wake the companion.
+    for (const type of ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"]) {
+      document.addEventListener(type, () => (LAG_IDLE.inputAt = Date.now()), { capture: true, passive: true });
     }
     //: A report waiting for its batch is sent when the page is hidden or closed.
     document.addEventListener("visibilitychange", () => document.hidden && lagFlush());

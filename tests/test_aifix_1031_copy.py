@@ -11,7 +11,6 @@ from pathlib import Path
 import pytest
 from tests._app_js import with_pieces
 from tests._js_scope import unwrapped
-from tests._css_paths import css08_text
 from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -106,7 +105,8 @@ def test_ai3_a_faded_companion_is_not_a_tab_stop():
     # A visit (the enlarged preview) takes the dodge off, so it takes the inert off too.
     assert 'buddy.removeAttribute("inert");' in _text("companion-menu.js")
     # The tab-away state hides it outright, which also leaves the tab order.
-    css = css08_text()
+    # The companion rules moved from 07 to characters-lazy.css (L-world-class-350).
+    css = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
     assert re.search(r"#nm-buddy\.nmb-away \{[^}]*visibility: hidden", css)
 
 

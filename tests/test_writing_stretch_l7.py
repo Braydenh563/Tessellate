@@ -1,4 +1,6 @@
-"""A long writing run that ends is a stretch, on both companions (L-chat-7, Brief 88 N9).
+"""Source text: the stretch is a companion act built in JS and Python beside the catalogue, so the test pins the source on both sides.
+
+A long writing run that ends is a stretch, on both companions (L-chat-7, Brief 88 N9).
 
 Brief 88 N9 asked for a stretch when a long writing run ends; what shipped was
 `typing_burst`, a nod after 30 s. A run of a minute or more is now

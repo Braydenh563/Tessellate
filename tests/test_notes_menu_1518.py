@@ -24,6 +24,8 @@ def _labels(source: str) -> set[str]:
 
 def test_ai_actions_hold_every_act_atlas_does():
     ai = _labels(_group("aiItems"))
+    #: L763, the owner 2026-11-12 (newer than INBOX 1518): Similar, Add context
+    #: and Continue thought are acts the AI does, so they moved here.
     assert {"Explain this note", "Make a mind map", "Ask Atlas about this note", "Translate", "Remove title", "Similar notes", "Add context", "Continue thought"} <= ai
     assert not ai & (_labels(_group("connectItems")) | _labels(_group("addItems")))
 

@@ -580,6 +580,8 @@
 
   //: The file's whole surface: what documents-cm.js, markdown.js and navigation.js call.
   Object.assign(window, { docMathLooksLikeMath, docMathRender });
+  //: Read by scratchpad/ui-sweeps/docpaste.js; a property, not a name in the shared scope.
+  docMathRender.sweep = { docMathTree };
   //: The page's equation numbers ride on the renderer rather than take two more names in the shared scope.
   docMathRender.labels = {
     index: docMathIndex,

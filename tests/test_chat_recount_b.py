@@ -1,4 +1,6 @@
-"""Chat recount rows L-chat-155 to 175, second batch: no-model paths on fake data."""
+"""Source text: some recount gates are page JS or CSS facts that a browser would show, so the test pins their source next to the no-model paths it runs.
+
+Chat recount rows L-chat-155 to 175, second batch: no-model paths on fake data."""
 
 from __future__ import annotations
 

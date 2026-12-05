@@ -84,6 +84,8 @@ const DASH_WIDGETS = {
   "tag-cloud": { title: "ph:cloud Tag cloud", description: "All your tags sized by how often they're used.", render: (...args) => renderTagCloudWidget(...args) },
   categories: { title: "ph:folders Categories", description: "Every category with its note count, click to filter.", render: (...args) => renderCategoriesWidget(...args) },
   mix: { title: "ph:chart-pie Category mix", description: "What share of your notes each category holds, as a pie; a slice opens its notes.", render: (body) => renderCategoriesWidget(body, true) },
+  //: L-ui-modernisation-68: the share of each category as a donut, beside the Categories widget's counts.
+  pie: { title: "ph:chart-pie Notes by category", description: "A donut of your notes by category, the five biggest and the rest.", render: (body) => renderCategoriesWidget.pie(body) },
   //: The key stays `random`, it is a stored widget id and renaming it would
   //: drop the widget off every dashboard that has it turned on. What it does
   //: changed (WORLD_CLASS_PLAN 15, I4): over ten notes it shows the three
@@ -164,7 +166,7 @@ const DASH_DEFAULT_SHOWN = [
 //: offered in the picker rather than appended to every existing dashboard.
 //: Applied only while a saved layout has never seen the widget: once anybody
 //: adds it, or saves a layout with it hidden, the saved layout decides.
-const DASH_OPT_IN = ["activity", "night", "week", "backups", "goals"];
+const DASH_OPT_IN = ["activity", "night", "week", "pie", "backups", "goals"];
 
 //: **The popup tools as widgets** (INBOX 1558, the owner: "cant add the timer,
 //: calculator, converter, stopwatch etc"). A widget draws the tool itself, not
@@ -992,8 +994,10 @@ const QUICK_START = [
     icon: "ph:alarm",
     label: "Remind me",
     hint: "Say when, in plain words",
-    run: () => {
-      switchTab("reminders");
+    //: Awaited: `switchTab` finishes drawing the tab first, and a same-turn
+    //: `focus()` landed on a page not yet shown (the caret stayed on the body).
+    run: async () => {
+      await switchTab("reminders");
       $("reminder-magic").focus();
     },
   },
@@ -1498,12 +1502,21 @@ function dashMoreItems(entries) {
   if (last) {
     // Cut at a word with an ellipsis: a bare slice ended on "responds to the
     // blu", which reads as a typo rather than as more text.
-    const preview = clipText(notePreviewText(last.content || ""), 36) || "your last note";
+    const preview = clipText(notePreviewText(last.content || "").replace(/\s+/g, " ").trim(), 30) || "your last note";
     items.push({
       label: `ph:arrow-u-up-left Continue: ${preview}`,
       title: "Opens the note you opened or edited most recently",
       group: "resume",
       run: () => flashEntry(last.id),
+    });
+  }
+  const drafts = (entries || []).filter((entry) => entry && entry.is_draft && !entry.is_deleted);
+  if (drafts.length) {
+    items.push({
+      label: `ph:pencil-simple-line Drafts: ${drafts.length} waiting`,
+      title: "Notes you saved as drafts, newest first, to finish later",
+      group: "resume",
+      run: () => openDrafts(),
     });
   }
   for (const link of recentSkillLinks()) {

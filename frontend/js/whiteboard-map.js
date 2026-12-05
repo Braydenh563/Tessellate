@@ -1433,8 +1433,9 @@ async function wbMapExpandFromNote(node) {
 //: taken ones (the one in focus when none is taken), Escape drops them all;
 //: a click takes or lets go. Resolves with the taken rows as `{text, note_id}`,
 //: or null when dropped, so `wbMapAddChosenBranches` is still the one add and
-//: one Undo step takes them back. A layer on `document.body`, fixed at the
-//: topic's screen box, so the canvas never clips it; it closes when the board
+//: one Undo step takes them back. A fixed layer at the topic's screen box,
+//: in the board view (its one stacking context, where the strip's level is 2)
+//: rather than the canvas, so the canvas never clips it; it closes when the board
 //: is moved, zoomed or clicked, since it would no longer sit under its topic.
 function wbMapBranchPicker(rows, { title, about, meta, node }) {
   return new Promise((resolve) => {
@@ -1443,7 +1444,7 @@ function wbMapBranchPicker(rows, { title, about, meta, node }) {
     const layer = document.createElement("div");
     layer.className = "wb-ghosts";
     layer.setAttribute("role", "group");
-    layer.style.zIndex = "22";
+    layer.style.zIndex = "2";
     layer.setAttribute("aria-label", title);
     const taken = new Set();
     const buttons = rows.map((row) => {
@@ -1504,7 +1505,7 @@ function wbMapBranchPicker(rows, { title, about, meta, node }) {
         buttons[(at + { ArrowDown: 1, ArrowUp: -1 }[event.key] + buttons.length) % buttons.length].focus();
       }
     });
-    document.body.append(layer);
+    (document.getElementById("library-view-whiteboard") || document.body).append(layer);
     const room = layer.getBoundingClientRect();
     const left = anchor ? Math.min(Math.max(anchor.left, 8), window.innerWidth - room.width - 8) : 8;
     const top = anchor ? Math.min(anchor.bottom + 8, window.innerHeight - room.height - 8) : 8;

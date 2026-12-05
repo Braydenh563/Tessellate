@@ -551,7 +551,8 @@ Tessellate/
 │   ├── task-steps.js · gesture-kit.js · lag-watch.js · screen-context.js # task steps,
 │   │                        #   shared pointer gestures, the slow-frame log, what the Guide sees
 │   ├── sw.js · manifest.webmanifest # PWA
-│   ├── css/                 # eleven files, 00-tokens-shell to 10-responsive;
+│   ├── css/                 # ten boot files, 00-tokens-shell to 10-responsive (no 08;
+│   │                        #   10 holds only the shell bands, UI plan 13b);
 │   │                        #   index.html's <link> order is load-bearing; and
 │   │                        #   about 65 lazy sheets (`*-lazy.css` and a few
 │   │                        #   others: icon-picker, sketch-pad, value-field)
@@ -1076,9 +1077,9 @@ SQLite via SQLAlchemy 2.0 (`core/database.py`). Main tables:
   fails. **Anything derived from a note's text and stored in the clear has to
   be cleared when the note is made private**, exactly like its embedding:
   "the appointment is tomorrow" plus a date is most of the note.
-- **entry_revisions**: edit history for notes. Documents keep theirs in
-  `document_revisions` (`DocumentRevision`, `repo/documents.record_revision`),
-  written before a save changes the text, so the newest revision is the version replaced.
+- **entry_revisions**: edit history for notes. Documents have the same in
+  `document_revisions` (`DocumentRevision`, `repo/documents.record_revision`,
+  at most 40 snapshots kept), written before each edit and each accepted AI edit.
 - **documents**: long-form markdown, separate from notes.
 - **document_links**: which notes a document draws on. Its own table because
   the relationship is many-to-many and neither side owns the other: detaching
@@ -1622,7 +1623,7 @@ there moves out on the next start (`core/secrets_store.py`).
 
 ## 12. Testing & CI
 
-- **Run locally:** `PYTHONPATH=src pytest -n auto` (about 2,600 files, 26,000+ tests,
+- **Run locally:** `PYTHONPATH=src pytest -n auto` (about 2,900 files, 26,000+ tests,
   under nine minutes on four cores and about 25 serially). Uses a throwaway database and fakes every AI call
   (`tests/fakes.py` + `tests/conftest.py`), so it is fully offline. The
   routine local gate is `bash scripts/gate.sh --changed` (the lint set,
@@ -1659,7 +1660,7 @@ there moves out on the next start (`core/secrets_store.py`).
 - **CodeQL** (`.github/workflows/codeql.yml`): static security analysis on push,
   PR, and weekly.
 - **Dependabot** (`.github/dependabot.yml`): weekly dependency + Action bumps.
-- **Workflow audit** (`.github/workflows/workflow-audit.yml`): zizmor on any workflow change; every
+- **Workflow lint** (`.github/workflows/workflow-lint.yml`): actionlint, zizmor and hadolint on any workflow change; every
   `uses:` is pinned to a commit with its tag in a comment (`tests/test_workflow_action_pins.py`).
 
 ## 13. Running it
@@ -1744,7 +1745,9 @@ deliberate animation, and turning it down is a design choice rather than a
 bug fix. **Since answered without turning it down:** the emblem is drawn
 once and turned by a CSS rotation (`canvas.emblem-spin`), at the same
 speed, so the compositor does the turning and no p5 loop runs for it at
-all. Not re-measured with `top` since.
+all. Re-measured 2026-11-12 (`scratchpad/ui-sweeps/idlecpu.js`, 90 s after a
+20 s settle, dashboard open): the tab 0.33% of one core, the server 0.32%,
+0.65% together, under ROADMAP 0.5's 1% line.
 
 What was deliberately *not* cut: the 60-second reminder check, because a
 reminder that waits for you to look at the tab is not a reminder, and the
@@ -1840,9 +1843,9 @@ ANALYSIS, AUDIT, MODERNISATION_AUDIT, REDESIGN, PLAN, AGENT_SKILLS_REFORM and FA
 - A tool argument is either intent (the model's) or a fact the app can compute (never asked of the model): reminder arithmetic, dates, offsets are computed by the harness. (was AGENT_SKILLS_REFORM.md:134; topic: ARCHITECTURE.md agent harness section)
 - Real-model reach for tests is two env vars, TESSELLATE_EVALS_URL and TESSELLATE_EVALS_MODEL, read at import by the eval module; no pytest option or conftest hook, so 'every eval skipped' is the default. (was AGENT_SKILLS_REFORM.md:143; topic: CLAUDE.md section 4 / WORKING.md evals)
 - Measured on Qwen2.5-3B-Instruct Q4_K_M (llama-server --jinja): right first tool 9/10, finished 10/10; forced first call fires on 20/20 imperatives and 0/10 questions, right tool 14/20; two calls in one reply 2/20; picture placement 5/5 after fix. At 1.5B the stall on step 1 of 'Auto-tag my notes' is the model, not the scaffolding. 4B and Ollama's native dialect on a real Ollama are unmeasured. (was AGENT_SKILLS_REFORM.md:285; topic: CHAT_PLAN.md harness evals section)
-- MCP server measured: 56 of 67 registry tools offered over stdio (9 destructive withheld by design); initialize+tools/list+two calls in 1.6 s with embedder cached; the packaged app runs it as `Tessellate --mcp` (`__main__._run_mcp`), since its exe is the interpreter. (was AGENT_SKILLS_REFORM.md:345; topic: ARCHITECTURE.md MCP section)
-- Windows ships the unsigned .exe; the WiX .msi steps in release.yml are `if: false` since 2026-09-21 (WiX v7 refuses to build without the OSMF EULA); an unsigned MSI or .exe raises the same SmartScreen prompt, only an Authenticode certificate removes it; idle memory work is lazy imports, not idle suspend (decided 2026-09-20). ANALYSIS later suggested finishing one installer format and dropping MSI until asked; not resolved. (was AGENT_SKILLS_REFORM.md:195; topic: ARCHITECTURE.md packaging section)
-- `filing_similar_id` on Entry is deliberately not a ForeignKey (see its docstring); a hard delete clears pointers to the purged ids and a launch sweep (`manager_purge.clear_dangling_filing_similar`) clears any left dangling, since ids are reused.
+- MCP server measured: 56 of 67 registry tools offered over stdio (9 destructive withheld by design); initialize+tools/list+two calls in 1.6 s with embedder cached; the packaged app serves the same stdio server as `Tessellate --mcp` (`__main__._run_mcp`), so installer users have it too. (was AGENT_SKILLS_REFORM.md:345; topic: ARCHITECTURE.md MCP section)
+- Windows ships an unsigned Inno Setup .exe (the WiX .msi steps are switched off with `if: false` in release.yml since 2026-09-21, after WiX 7 required an EULA); an unsigned MSI or .exe raises the same SmartScreen prompt, only an Authenticode certificate removes it; idle memory work is lazy imports, not idle suspend (decided 2026-09-20). The MSI stays off until the owner decides on the WiX licence. (was AGENT_SKILLS_REFORM.md:195; topic: ARCHITECTURE.md packaging section)
+- `filing_similar_id` on Entry is deliberately not a ForeignKey (see its docstring); a hard delete clears pointers to the purged ids and a launch sweep (`manager_purge.clear_dangling_filing_similar`) clears any left dangling, since ids are reused; Housekeeping also clears one at each start and on Run now (`core/passes.py` `clear_dangling_similar`, L-general-21). (was REDESIGN.md:651; topic: ARCHITECTURE.md data model)
 - Bookmark groups are a name on a bookmark (group_name), not a table row; an empty group lives only in a localStorage placeholder in library.js, a deliberate patch not to copy. (was FABLE_BRIEF.md:158; topic: ARCHITECTURE.md data model / LINKS notes in BACKLOG)
 - Tessellate's notification history lives in localStorage while reminders are rows, so a reminder notification's Done cannot complete the reminder (AUDIT A15/B13, MODERNISATION H2c); W7-3 is the fix. (was MODERNISATION_AUDIT.md:803; topic: WORLD_CLASS_PLAN.md reminders section)
 - OpenAPI/docs/redoc are disabled (docs_url, redoc_url, openapi_url None in create_app) so the route surface is not served; do not re-raise. (was MODERNISATION_AUDIT.md:611; topic: ARCHITECTURE.md security section)

@@ -1,4 +1,6 @@
-"""L170: one NDJSON reader (`api.ndjson`, ndjson-read.js, loaded on first use) for Ask, Chat, the Guide, the digest and the writing desk.
+"""Source text: the reader is one JS helper used by several scripts, so the test pins that each call site uses it and no copy remains, and runs it in node.
+
+L170: one NDJSON reader (`api.ndjson`, ndjson-read.js, loaded on first use) for Ask, Chat, the Guide, the digest and the writing desk.
 
 The real helper runs in node against a stream that splits a line across two
 chunks, carries a bad line and ends without a newline, and against one that

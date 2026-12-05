@@ -1,4 +1,6 @@
-"""L225: Not right stores (question, note id) on this device only; the first
+"""Source text: the storage is browser localStorage written by page JS, so the test pins the source of the write, the one-line notice and the Settings row.
+
+L225: Not right stores (question, note id) on this device only; the first
 mark says so in one line, and Settings has a row that clears every one."""
 
 from __future__ import annotations

@@ -847,6 +847,19 @@
     renderAutonomousReview();
   });
 
+  //: Discard the whole pass (L-ui-modernisation-73): every row's own Undo, last change
+  //: first, so an edit made twice goes back through its middle state.
+  $("autonomous-review-undo-all")?.addEventListener("click", async () => {
+    const undos = [...document.querySelectorAll("#autonomous-review-list [data-change-undo]")].reverse();
+    if (!undos.length) return toast("Nothing left to undo from the last run.");
+    if (!(await confirmDialog(`Undo all ${nounCount(undos.length, "change")} the last run made?`, { confirmLabel: "Undo all" }))) return;
+    for (const button of undos) {
+      button.click();
+      //: Each Undo is a request; the next waits for this one to settle (the row drops its button).
+      for (let i = 0; i < 50 && button.isConnected; i++) await new Promise((r) => setTimeout(r, 100));
+    }
+  });
+
   wire("autonomous-trigger").addEventListener("click", () => {
     api("/tasks/trigger-autonomous", { method: "POST" })
       .then(async (response) => {
@@ -1309,13 +1322,18 @@
   // the pane's `refreshSearxngHost().catch(...)` is one call either way.
 
   // Managed SearXNG: show what's there, and start/stop it on request.
-  async function refreshSearxngHost() {
+  async function refreshSearxngHost(tries = 0) {
     const badge = $("searxng-host-state");
     const start = $("searxng-start");
     const stop = $("searxng-stop");
     const info = await apiJson("/websearch/searxng/status", { silent: true }).catch(() => null);
     if (!info) {
-      badge.textContent = "Unknown";
+      //: The first look at Docker can outlast the route's 0.25 s budget, which answers 503 "still
+      //: checking" (routes_websearch.py STATUS_BUDGET): it is asked again while the pane is open
+      //: rather than left at "Unknown" for good.
+      const asking = tries < 4 && badge.isConnected && badge.checkVisibility?.() !== false;
+      badge.textContent = asking ? "Checking" : "Unknown";
+      if (asking) setTimeout(() => refreshSearxngHost(tries + 1).catch(() => {}), 1000);
       return;
     }
     // No usable backend: nothing we can drive, so say so plainly. "Docker is

@@ -24,7 +24,6 @@ from sqlalchemy import (
     Boolean,
     or_,
     true,
-    DateTime as SaDateTime,
     ForeignKey,
     Integer,
     JSON,
@@ -637,7 +636,7 @@ class Entry(Base, WorkspaceMixin):
     #: is the right answer rather than a missing one: an entry nobody has
     #: opened *since the app learned to remember* has no opening to report,
     #: and every reader below falls back to `updated_at` for it.
-    last_opened_at: Mapped[datetime | None] = mapped_column(SaDateTime, default=None)
+    last_opened_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
     #: **When a person last changed what the note says**: its text (and so
     #: its title), its tags or its category. Not `updated_at`, which has
     #: `onupdate=stamp` and so moves when the note is merely opened (the
@@ -797,6 +796,12 @@ class Entry(Base, WorkspaceMixin):
     #: with no upside. A scalar `""` default so the additive auto-migrator
     #: backfills existing rows: "written here", which is what they all are.
     source_path: Mapped[str] = mapped_column(String(500), default="")
+    #: The document a note was extracted from (`/extract/commit`), for the
+    #: provenance chip (L-general-42). Not `source_path`: that marks the text as
+    #: outside for the injection guard, and the person's own document is not.
+    #: Nullable and additive, a plain integer so a deleted document leaves the
+    #: note intact (the chip then says "a document").
+    origin_document_id: Mapped[int | None] = mapped_column(default=None)
     # ROADMAP §87.1's own audit: "double-click pin exists but is never
     # persisted", a node held in place with a double-click on the Graph
     # tab (`d.fx`/`d.fy` in graph.js) only ever lived on the in-memory D3

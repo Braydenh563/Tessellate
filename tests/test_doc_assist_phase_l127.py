@@ -1,4 +1,6 @@
-"""L127: the document assistant says what it is doing while it waits, from the shared phase table."""
+"""Source text: the phase words are shown by page JS while a request waits, which needs a browser, so the test pins the source that reads the shared phase table.
+
+L127: the document assistant says what it is doing while it waits, from the shared phase table."""
 
 from __future__ import annotations
 

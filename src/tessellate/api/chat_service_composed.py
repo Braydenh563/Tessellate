@@ -19,7 +19,7 @@ from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.api.chat_request import _StreamRequest, _resolve_mode
 from tessellate.api.chat_web import _can_start_searxng, _offer_events, _search_service, _web_allowed, _web_chip, _web_pref_on
-from tessellate.api.chat_said import _says_cannot, _ROWS_KEPT, _asked_before, _awareness, _cited_titles, _cited_bodies, _current_notes, _older_dates, _first_cited_has_list, _linked_notes, _name_documents, _newest_titles, _open_note_answer, _remember_rows, _reply_seed, _row_source, _rows_key, _search_footer, _suggest_events, _with_words_only
+from tessellate.api.chat_said import _says_cannot, _ROWS_KEPT, _asked_before, _awareness, _cited_titles, _cited_bodies, _current_notes, _older_dates, _first_cited_has_list, _linked_unless_walk, _name_documents, _newest_titles, _open_note_answer, _remember_rows, _reply_seed, _row_source, _rows_key, _search_footer, _suggest_events, _with_words_only
 from tessellate.api.chat_turn import _composed_support, _frame_events, _not_again, _with_frame, _insight_level, _insight_memory, _may_digest, _verdicts
 
 from tessellate.api.chat_service_assist import _composer_embed, _composer_style, _composer_voice, _web_answer, _web_events
@@ -123,6 +123,20 @@ def _compose_over(req: _StreamRequest, prepared: dict, follow, current: list, to
     )
 
 
+def _path_walk(req: _StreamRequest, current: list, today) -> dict | None:  # noqa: ANN001
+    """Trace's "Generate from path" with no model: the path's notes read in the
+    order the route visits them (`note_ids`), not the order the instruction's
+    words rank them (`ai/composer_walk.py`). Only for a request that says so."""
+    steps = req.body.path_steps
+    if steps is None or not req.body.note_ids:
+        return None
+    from tessellate.ai import composer_extra  # its front door (tests/test_composer_boundary.py)
+
+    by_id = {n.get("id"): n for n in current}
+    ordered = [by_id[i] for i in req.body.note_ids if i in by_id]
+    return composer_extra.composer_walk.walk(ordered, steps, today=today)
+
+
 def _composed_result(req: _StreamRequest, prepared: dict) -> tuple:
     """The composer's result with the follow-on it answered, the notes it read
     and the older ones those replaced."""
@@ -132,7 +146,7 @@ def _composed_result(req: _StreamRequest, prepared: dict) -> tuple:
     today = user_now(deps.get_config()).date()
     #: O11: a newer note on the same thing is the current one.
     current, older = _current_notes(req, prepared["notes"])
-    answer = lambda f, r: _open_note_answer(req, f, current, today) or _digest_for(req, prepared, f, current, r, today) or _compose_for(req, prepared, f, current, today)  # noqa: E731
+    answer = lambda f, r: _path_walk(req, current, today) or _open_note_answer(req, f, current, today) or _digest_for(req, prepared, f, current, r, today) or _compose_for(req, prepared, f, current, today)  # noqa: E731
     result, follow = _not_again(answer, follow, restated, req)
     _with_frame(result, follow, req, current, today)
     if follow is not None and follow.kind == "more" and not result.get("grounding"):
@@ -236,7 +250,7 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
         _name_documents(req.session, result["grounding"])
         events.append(_composed_grounding_event(req, result, [*asks, *suggested]))
         #: The notes linked to the ones it cited: the related row (INBOX 1466).
-        related = _linked_notes(req.session, result)
+        related = _linked_unless_walk(req, result)
         if related:
             events.append({"type": "related", "items": related})
     elif suggested or asks:

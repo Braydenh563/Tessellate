@@ -1,4 +1,6 @@
-"""L-chat-59: the composer's draft (`composed_preview`) is drawn before the model's
+"""Source text: the draft is painted by page JS that nothing else exercises, so the test pins the call site that reads the event the server sends.
+
+L-chat-59: the composer's draft (`composed_preview`) is drawn before the model's
 first token and replaced by it. The server sent the event; no page read it."""
 
 from pathlib import Path

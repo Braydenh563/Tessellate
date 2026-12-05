@@ -150,7 +150,7 @@
         menu.style.top = `${toggleRect.top}px`;
         menu.style.bottom = "auto";
         menu.style.transform = "none";
-        menu.style.zIndex = "200";
+        menu.style.zIndex = "calc(var(--layer-sheet) - 1)";
         // The menu can be bigger than the toggle it opened from, the shape
         // menu's fill/stroke/guide-colour rows run well past the toolbar's
         // own height, and a toggle near the bottom of a tall docked column

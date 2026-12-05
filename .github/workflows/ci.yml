@@ -213,8 +213,12 @@ jobs:
 
       # The budgets time the app, so they run alone, one worker, nothing else
       # on the runner's cores.
+      # Its own report folder: in one folder the budgets' report replaced the flows', so a
+      # flow that failed once and passed on retry left no trace to read (#224, boards.spec.js:34).
       - name: Run the budgets alone
         working-directory: tests-e2e
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-budgets
         run: npx playwright test specs/budgets.spec.js --project=notebook --workers=1
 
       # H9 (WORLD_CLASS_PLAN): what the app costs to start, from a real
@@ -238,5 +242,116 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report
+          path: |
+            tests-e2e/playwright-report/
+            tests-e2e/playwright-report-budgets/
+          retention-days: 7
+
+  e2e-budgets:
+    # The CPU-time budgets (tab lag, the mind map at 50, 200 and 500 topics)
+    # take about 8 minutes alone, one worker; after the flows they outran the
+    # e2e job's 15 (2026-11-22), so they have a runner of their own.
+    name: E2E budgets (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests-e2e/package-lock.json
+
+      - name: Install Playwright + browser
+        working-directory: tests-e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run the CPU budgets alone
+        working-directory: tests-e2e
+        run: npx playwright test specs/tab-budgets.spec.js specs/map-budgets.spec.js --project=notebook --workers=1
+
+      - name: Upload the report on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-budgets-report
           path: tests-e2e/playwright-report/
+          retention-days: 7
+
+  ui-sweeps:
+    # The stable ui sweeps against a real server (L-general-20):
+    # before this they ran only through a local `gate.sh --sweeps`. The list is
+    # scratchpad/ui-sweeps/stable.txt; scripts/ci_sweeps.sh says how a sweep
+    # gets on it and comes off it.
+    # Over an hour of runs in all, so four jobs each run a share balanced by
+    # the list's seconds (SLICE in scripts/ci_sweeps.sh).
+    name: UI sweeps (stable list, ${{ matrix.slice }} of 4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        slice: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests-e2e/package-lock.json
+
+      # The sweeps require Playwright from the dev container's path
+      # (scratchpad/ui-sweeps/lib.js), so the lockfile's copy is linked there.
+      - name: Install Playwright + browser
+        working-directory: tests-e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          sudo mkdir -p /opt/node22/lib/node_modules
+          sudo ln -sfn "$PWD/node_modules/playwright" /opt/node22/lib/node_modules/playwright
+
+      - name: Run the sweeps
+        env:
+          SWEEP_LOGS: ${{ runner.temp }}/sweeps
+          # lib.js and errors.js require('playwright') by name; this is where it is linked above.
+          NODE_PATH: /opt/node22/lib/node_modules
+          SLICE: ${{ matrix.slice }}/4
+        run: VENV="$pythonLocation" bash scripts/ci_sweeps.sh
+
+      - name: Upload the sweep logs on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-sweep-logs-${{ matrix.slice }}
+          path: ${{ runner.temp }}/sweeps/
           retention-days: 7

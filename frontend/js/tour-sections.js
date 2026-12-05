@@ -240,6 +240,8 @@
           library: "library-view-documents",
           title: "Make something new",
           text: "Create starts a new note, document, board or mind map.",
+          or: "#library-empty-create",
+          orText: "With nothing here yet, Create starts your first note, document, board or mind map.",
         },
         {
           target: "#library-subtab-docs",
@@ -282,6 +284,10 @@
           tab: "library",
           library: "library-view-whiteboard",
           wb: "board",
+          // The phone's top bar hides this button (07-whiteboard-misc.css,
+          // max-width 599.98px), so the step left the run only when reached
+          // and the count went from 4 to 3 (tour.js sweep at 390).
+          media: "(min-width: 600px)",
           title: "Notes on a board",
           //: The button reads Sidebar now (shapes, icons, frames, notes, layers).
           text: "Sidebar opens your notes beside the board, so you can drag any note on as a card.",

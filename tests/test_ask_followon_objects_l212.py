@@ -1,4 +1,6 @@
-"""L212 (C12): an Ask turn keeps the notes it cited (and the frame) in its history record, as Chat's
+"""Source text: the history record is built by page JS in the Ask box that cannot run without a browser, so the test pins the lines that keep the cited notes and frame.
+
+L212 (C12): an Ask turn keeps the notes it cited (and the frame) in its history record, as Chat's
 does, so "tell me more about it" after an Ask answer keeps the subject. The server half is pinned by
 `test_composer_w9b_1111.py` (B21) and `test_frame_roundtrip_l125.py`."""
 

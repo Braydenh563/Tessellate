@@ -1,4 +1,6 @@
-"""Find anything row 2 (UI_MODERNISATION): under 150 ms from the last keystroke
+"""Source text: the wait is a constant in search.js's input handler.
+
+Find anything row 2 (UI_MODERNISATION): under 150 ms from the last keystroke
 to the results at 96 notes, under 300 ms at 5,000.
 
 Measured 2026-12-05 (`scratchpad/ui-sweeps` probe, data1, 1440): the route
@@ -8,14 +10,12 @@ cost. At 5,000 notes the route takes 13 to 31 ms (`/search`, the test client,
 below). The wait is 90 ms: a typist's keys land about 150 ms apart, so a query
 still goes out per pause, not per letter, and `finderState.run` drops a stale
 answer.
-
-Reads source text because: the wait is a constant in search.js's input handler.
 """
 
 from __future__ import annotations
 
 import re
-import time
+from tests._clock import cpu_seconds
 
 import pytest
 
@@ -43,9 +43,9 @@ def test_the_route_answers_well_inside_the_budget_at_five_thousand(client, five_
     slowest = 0.0
     for q in ["topic7", "topic7 thing3", "note about", "thing", "topcz"]:
         client.get("/search", params={"q": q, "limit": 30})
-        started = time.process_time()
+        #: Process CPU (the route runs on the test client's worker thread): the work done, not a loaded runner's wait.
+        started = cpu_seconds()
         assert client.get("/search", params={"q": q, "limit": 30}).status_code == 200
-        slowest = max(slowest, time.process_time() - started)
-    #: 300 ms less the 90 ms wait and a frame to draw; measured 31 ms. CPU time, not wall
-    #: time, so a busy runner cannot fail it (L-general-70).
+        slowest = max(slowest, cpu_seconds() - started)
+    #: 300 ms less the 90 ms wait and a frame to draw; measured 31 ms.
     assert slowest < 0.15, f"{slowest * 1000:.0f} ms"
