@@ -1,4 +1,6 @@
-"""The Glass opacity slider must reach the solid palettes (owner, 2026-12-01).
+"""Source text: this test reads the palette CSS as text, because the rule it keeps is which selectors mix each solid colour by --glass-opacity, measured elsewhere in a browser.
+
+The Glass opacity slider must reach the solid palettes (owner, 2026-12-01).
 
 Quiet utilitarian, Paper and Mono set `--card`, `--inner` and `--input-bg` to solid colours, so the slider's
 `--glass-opacity` was read by nothing: every panel's alpha was 1 at 5% and at 100% (measured, glassnum.js). Each solid
