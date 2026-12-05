@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 24 | 2 | 4 | 19 | 122 |
+| ui-modernisation | 96 | 23 | 2 | 4 | 19 | 121 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 41 | 5 | 4 | 27 | 142 |
+| all | 96 | 40 | 5 | 4 | 27 | 141 |
 
 ## graph
 
@@ -40,7 +40,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-7** `ui-modernisation` open, M: Add a POST share target so a phone can share an image file in. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:556. Evidence: Open line in the plan's prose a session could miss. An 'Open' sentence inside a 'built, moved to HISTORY' pointer line. It is not in the brief or LEDGER.
 - [ ] **L-ui-modernisation-10** `ui-modernisation` open, M: Draw the missing desk frames: hang by feet, sloth, chair, lean, tail-curl pot. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:873. Evidence: Open line in the plan's prose a session could miss. compalive-1109.md (git history) still lists missing desk frames with no LEDGER row: hang_by_feet, sloth, chair, lean, back_float, the pot in the tail curl, and a card box for the card nap. dangle and kick were built in W31.
 - [ ] **L-ui-modernisation-11** `ui-modernisation` open, S: Bring desk note and search reactions to app parity: glasses, shy hands, bubble. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:873. Evidence: Open line in the plan's prose a session could miss. The events feed is built, but compalive-1109 says the desk reactions fall short of the app: no reading glasses, no hands over the eyes, no remark bubble. There is no row.
-- [ ] **L-ui-modernisation-14** `ui-modernisation` open, M: Bring hidden key handlers into the shortcut table and palette. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1008. Evidence: Open line in the plan's prose a session could miss. A 13.1 recognition-over-recall finding with no decision or row.
 - [ ] **L-ui-modernisation-16** `ui-modernisation` open, M: Show query help in the notes search box and fold editor bars into two. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1025. Evidence: Open line in the plan's prose a session could miss. 13c lists only some 13.2 rows. The Notes list query help and the editor's four-surfaces-to-two are not in it.
 - [ ] **L-ui-modernisation-17** `ui-modernisation` open, L: Split filterLibraryImagesGallery along its seams. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1033. Evidence: Open line in the plan's prose a session could miss. A 13.2 Library row not in 13c, with no LEDGER row.
 - [ ] **L-ui-modernisation-19** `ui-modernisation` open, M: Finish the Appearance panel leftovers: deep links, door, search, peek. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1262. Evidence: Open line in the plan's prose a session could miss. The deleted list holds six untracked leftovers: deep links while popped out, a visible theme-button door, Settings search while popped out, peek dimming, panel height, a committed sweep.
@@ -48,6 +47,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-22** `ui-modernisation` open, S: Give the desk companion menu feedback, greyed rows, a snooze countdown and a resize cursor. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1308. Evidence: Open line in the plan's prose a session could miss. The g3-size-1107 leftovers it points to have no row: figure_do refusal has no feedback, 'Sit on a window' is not greyed, the snooze has no countdown, and the resize cursor is missing.
 - [ ] **L-ui-modernisation-24** `ui-modernisation` open, S: Move stale UI plan pointers and empty headings to HISTORY. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:778. Evidence: Open line in the plan's prose a session could miss. Stale 'Open' pointers will mislead the session into rebuilding: - 5b is built (HISTORY, TIMELINE Brief 55). - The selection ticks (line 684) were built 2026-09-23. - 1695 (line 1285) is fully built. - Decision 6's countjs 'future pass' (line 213) is done. - Empty headings sit at lines 781, 1251, 1253 and 1270.
 - [ ] **L-ui-modernisation-25** `ui-modernisation` open, M: Verify the 28 remaining 1028 shell rows against the running app. From L623 audit-1028-shell S3 S23 S24 S25 S30 S31 S33 S35 S37 S39 S41 S45 S46 S48 S51 S57 S64 S65 S70 S76 S77 S78 S79 S80 S81 S82 S89 S93. Evidence: Siblings S27 S28 S29 S32 S34 S36 S49 S59 S60 S71 S73 S74 S75 were found built in L623, so most of these likely are too, but no pointer found for these; check each against the app (palette recents, cheat sheet on ?, lock throttle hint, pin to top, bulk tag, saved searches, first-run sample, go back after jump, tag rename, manual sort, precache trim, flashEntry test) and close or fix.
+- [ ] **L-ui-modernisation-39** `ui-modernisation` open, S: Capture a thought: caret reported 3 lines tall on an empty body. From owner bug, hub 2026-12-05. Evidence: Not reproduced at head: caret in the empty #entry-content measured 20px tall (line-height 23.2px) at 1440, 800 and 390, on first focus, refocus, programmatic clear and Esc. Needs the owner's browser and build.
 
 ## timeline
 

@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Keyboard shortcuts sheet (L-ui-modernisation-14): Always available now lists F2 rename, the arrow, Home and End keys between cards, Shift+click range ticking, and Ctrl+A, Esc and Delete in a selection.
 - Board and mind map: a Present button in the top bar (L-whiteboard-79; a Present branches row in the palette for a map); the presentation bar's page number and picker are one compact control reading "1 of 4 · title" in body colour (L-whiteboard-80; 603px to 381px at 1440).
 - Graph, Trace (L-graph-22, L-graph-23; L-graph-24 theme switch not reproduced): Generate from path is a filled accent button (contrast 7.69 light, 8.01 dark; it read as disabled under the generic summary rules); a trace frames every route's notes, a click on a dashed route reads it, and an arrowhead on each step shows the way, in its route's colour. Guide topic and help updated.
 - Chat answers "what goals do I have" and "what's left on <goal>" from the Goals tab, with a model or without; the Dashboard has an opt-in Goals widget.
