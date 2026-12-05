@@ -2090,48 +2090,7 @@ button.scroll-row-arrow[hidden] {
 .library-chip.active .library-chip-count {
   color: inherit;
 }
-.library-grid {
-  /* Masonry layout (columns) so cards pack tightly regardless of their height.
-     This replaces the rigid CSS Grid which forced ragged rows. */
-  column-width: 17rem;
-  column-gap: var(--space-6);
-}
-/* `.menu-wrap.library-card-menu`, matching the rule above rather than the
-   short name, and that is the whole reason this comment exists: written as
-   `.library-card-menu` alone this override is one class against the compound
-   selector two rules up, so it lost every time and the ⋯ stayed at opacity 0
-   on every touch screen. Measured with `scratchpad/ui-sweeps/hoveronly.js`
-   at 390 with `hover: none` emulated: a 44x44 button at opacity 0 on a
-   Library card, still 0 after a real tap. A `hover: none` override has to be
-   written at the specificity of whatever set the value it is overriding. */
-/* --- the spine ---------------------------------------------------------------
-   Asked for directly: *"I want the library to have a library bookshelf kinda
-   theme."* This is that idea taken literally and kept useful, every card wears
-   a coloured **spine** down its left edge, the way a book on a shelf shows you
-   its spine and nothing else. The colour is the kind, so a shelf of mixed
-   things is scannable by edge alone before you read a single title.
-   It is `inset box-shadow` rather than `border-left` because a border changes
-   the box and would shift every title by 4px relative to a card that has no
-   spine. And it is a shape *plus* a colour, the icon beside the title carries
-   the same meaning: because colour alone is never the signal (DESIGN.md). */
-.library-note {
-  box-shadow: inset 4px 0 0 var(--accent);
-}
-.library-document {
-  box-shadow: inset 4px 0 0 var(--ok);
-}
-.library-chat {
-  box-shadow: inset 4px 0 0 var(--warn);
-}
-.library-file {
-  box-shadow: inset 4px 0 0 var(--error);
-}
-.library-tag {
-  box-shadow: inset 4px 0 0 var(--muted);
-}
-.library-archived {
-  box-shadow: inset 4px 0 0 var(--border);
-}
+/* `.library-grid` and the kind spines: library-lazy.css (L459). */
 /* Rows instead of cards (`.library-list`): library-lazy.css (L767, room under the boot cap). */
 
 /* And the card keeps those layers to itself, so an overlay at 1 and a tick
