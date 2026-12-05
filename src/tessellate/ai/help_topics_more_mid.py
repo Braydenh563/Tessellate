@@ -681,7 +681,7 @@ MID_TOPICS.extend(
             "body": (
                 (
                     "Ask on the Notes tab has an AI switch beside its answer-length picker. On, your model writes the "
-                    "answer, marked Atlas and the model's name; off, it is marked Atlas's assistant, from your notes, with no AI. It opens with the answer, or for"
+                    "answer, marked Atlas and the model's name; off, it is marked Composer, from your notes, with no AI. It opens with the answer, or for"
                     " a topic with how many notes and over which months (You have eleven notes about uni, and they follow one"
                     " semester, July to early November). Three or more dated notes then read as a few short paragraphs, notes that go together in one sentence, and one"
                     " closing insight (your slang is quoted, a finish congratulated). One source mark lights its note. "
@@ -697,7 +697,7 @@ MID_TOPICS.extend(
                     "mode is greyed unless the Needle extra can run it (the app's own tools go first). Every "
                     "sentence cites a note; the app adds only joining words and what it measured, and says "
                     "which of your words no note held. The badge by the name says who "
-                    "wrote it (Atlas's assistant, Atlas, or Composer); hover or click it for what "
+                    "wrote it (Composer, from your notes; Atlas with the model's name; or Composer alone); hover or click it for what "
                     "that means. The No model connected line above the Chat box "
                     "and the Ask box has a close button: it hides that line until "
                     "the next time you start the app, a new session, and connecting a model in Settings, "
@@ -716,7 +716,7 @@ MID_TOPICS.extend(
             "body": (
                 "Settings, Models, Who answers plain Ask: Your model (the default) or Quoted from your notes. With your model, "
                 "Ask writes the answer and cites your notes. With Quoted from your notes, a plain question is answered by "
-                "Atlas's assistant, quoting your notes with no AI; a small model (3B and under) answers best this way. It is "
+                "the composer, quoting your notes with no AI; a small model (3B and under) answers best this way. It is "
                 "the Ask box's own switch beside the answer length, and this computer keeps its own choice. "
                 "With no model running the answer is always from your notes."
             ),

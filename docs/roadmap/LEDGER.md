@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 24 | 2 | 4 | 20 | 122 |
+| ui-modernisation | 96 | 25 | 2 | 4 | 19 | 123 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 37 | 5 | 4 | 28 | 138 |
+| all | 96 | 38 | 5 | 4 | 27 | 139 |
 
 ## graph
 
@@ -113,8 +113,8 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-37** `ui-modernisation` owner-call, S: Examples of the composer's remaining response issues (1719 c). From UI_MODERNISATION_PLAN 1719(c) (INBOX). Evidence: The composer deep-audit rounds are built (CHANGELOG). The owner was to give examples of the remaining response issues and has not yet. Recommendation: ask for two or three questions with the answers they got. Text in HISTORY.md ("Desk companion items, placed as rows, 2026-12-05").
 - [ ] **L-ui-modernisation-32** `ui-modernisation` open, M: Note list icon-only small buttons stay 32px tall at 390 (min-height 0 overrides the phone floor). From A6 row 15 measure 2026-12-05. Evidence: 390 touch: 7 .ghost.small.icon-only buttons in #entry-list measure 32px tall, computed min-height 0px, under the 44px phone floor
 - [ ] **L-ui-modernisation-33** `ui-modernisation` open, M: Welcome footer wraps to two rows at 360 and 320 on the last slide (Skip the tour alone on the first). From A6 row 5 measure 2026-12-05. Evidence: welcome last slide, #onboarding-skip 111 + back 60 + next 112 + gaps 302px in a 278px footer at 360 (card 310): Skip tops 633.8 vs 687.4; at 320 657.9 vs 711.5
-- [ ] **L-ui-modernisation-36** `ui-modernisation` blocked-hardware, M: Owner's real-Windows check of the desk companion items 1645, 1670, 1683, 1696, 1719 and 1721. From UI_MODERNISATION_PLAN 1645, 1670, 1683, 1696, 1719, 1721 (INBOX). Evidence: Every lettered sub-item was classified 2026-12-05 (wc-lane-d): 67 built with tests or CHANGELOG lines, (q) of 1696 met (the editor bundle loads in 78 to 86 ms at 4x with no forced layout; the graph is not drawn on a hidden tab), 1696(aa) is L-ui-modernisation-10, 1696(kk) is BACKLOG L255. Left for the owner's real Windows desktop: 1645 O5, the 1670 taskbar perch gap and idle feel, the 1683 check of everything built, 1696(j) screen-event reactions, and the 1721(c) corner vanish loop (B66, logged by test_desk_away_log_1721). Text in HISTORY.md ("Desk companion items, placed as rows, 2026-12-05").
-- [ ] **L-chat-279** `chat` open, M: A goal step with a day becomes a reminder ('remind me about <step> friday'); ticking the reminder ticks the step. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
+- [ ] **L-ui-modernisation-36** `ui-modernisation` open, M: Settings About card as a lead paragraph and a facts grid with Copy details. From owner bug via hub 2026-12-05. Evidence: About card is six plain paragraphs; hub decision: lead paragraph plus facts grid
+- [ ] **L-chat-279** `chat` open, S: Skills tab disables model-needing skills with the chat picker's predicate. From owner bug via hub 2026-12-05. Evidence: Skills tab keeps every skill enabled with no model; chat picker disables them
 - [ ] **L-chat-280** `chat` open, M: Goal target days join the agenda: composer_plan 'what's due this week', the Timeline and the Dashboard due count. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
 - [ ] **L-chat-281** `chat` open, M: No-model goal acts: 'add <step> to <goal>', 'tick <step>', 'make a goal called X' in Chat with Undo (decision 38), parity with edit_goals. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
 - [ ] **L-chat-282** `chat` open, M: Quiz act moves from Ask to Chat: 'quiz me' in Chat starts it, Ask points to Chat; model-on and model-off parity (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; in Chat "quiz me" and "quiz" were answered "Counted your notes" (42 notes and a category table) plus a "quiz" checklist step, though the owner meant the quiz feature. The Chat intent router sends "quiz", "quiz me", "quiz me on X", "make flashcards" and "test me" to the quiz flow, ahead of count and list and before note search; with no topic it asks which topic, category, tags or notes

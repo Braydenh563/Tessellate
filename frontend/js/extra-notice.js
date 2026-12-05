@@ -126,7 +126,7 @@
     const asked = id === "speakers" ? apiJson("/extras/bulk", { method: "POST", body: JSON.stringify({ action: "install", bundle: "speakers" }) }) : apiJson(`/extras/${id}/install`, { method: "POST" });
     const result = await asked.catch((error) => ({ started: false, message: error.message }));
     if (!result.started) {
-      toast(result.message || "The install could not start.", "info", { action: ["Open Packages", () => openSettingsModal("extras")] });
+      toast(result.message || "The install could not start.", "info", { action: ["Open packages", () => openSettingsModal("extras")] });
       return false;
     }
     toast("Installing. Undo on the notice stops it.", "info");
@@ -147,7 +147,7 @@
     }
     const asked = id === "speakers" ? apiJson("/extras/bulk", { method: "POST", body: JSON.stringify({ action: "uninstall", bundle: "speakers" }) }) : apiJson(`/extras/${id}/uninstall`, { method: "POST" });
     const result = await asked.catch((error) => ({ started: false, message: error.message }));
-    if (!result.started) return toast(result.message || "It could not be removed.", "info", { action: ["Open Packages", () => openSettingsModal("extras")] });
+    if (!result.started) return toast(result.message || "It could not be removed.", "info", { action: ["Open packages", () => openSettingsModal("extras")] });
     await extraNoticeWaitIdle();
   }
 
@@ -183,7 +183,7 @@
       install.dataset.extraUndo = phase;
       install.title = phase === "installing" ? "Stops the download and removes what it fetched." : id === "searxng" ? "Stops SearXNG." : "Removes the package again.";
     } else {
-      install.textContent = manual ? "Open Packages" : "Install";
+      install.textContent = manual ? "Open packages" : "Install";
       install.title = manual ? row.unavailable : `Installs it from Settings, Packages.${row ? ` ${row.enables}` : ""}`;
     }
     install.addEventListener("click", async () => {

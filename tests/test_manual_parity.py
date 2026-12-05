@@ -141,7 +141,7 @@ UTILITIES = {
     "open the clock": ("utility-tools.js", '$("status-timer").addEventListener("click", () => openClockPanel(utilityShown()?.kind', "the status bar's timer chip", "timer"),
     "clock panel": ("utility-tools.js", 'function openClockPanel(tab = "timer")', "the palette's Start a timer, Start a stopwatch and Set an alarm", "timer"),
     "alarm": ("settings-panes.js", 'id: "alarm", name: "Set an alarm"', "the palette's Set an alarm", "timer"),
-    "no-model badge": ("reply-kit.js", "function replyByHelpPanel(kind)", "the Atlas's assistant, from your notes badge", "ask-chat"),
+    "no-model badge": ("reply-kit.js", "function replyByHelpPanel(kind)", "the Composer, from your notes badge", "ask-chat"),
     "calculator": ("reply-kit.js", 'function openCalculator(input = "", mode = "work", { target = null } = {})', "the palette's Calculator and equations, or /calc", "calculator"),
     "convert units": ("settings-panes.js", 'id: "convert", name: "Convert units"', "the palette's Convert units", "calculator"),
     "equation": ("math-editor.js", "function mathEditorMount({", "Calculator and equations, Equation tab, Alt+=, or /equation", "equation-editor"),
@@ -246,13 +246,13 @@ def test_the_manual_is_the_guides_topics_with_a_door_from_help_and_the_guide():
 
 
 def test_the_open_packages_button_and_the_transcript_and_strip_controls_are_in_the_help():
-    """Standing order 13: the Open Packages button on package notices (fixes1),
+    """Standing order 13: the Open packages button on package notices (fixes1),
     the transcript's copy controls (C40) and the strip's dates switch (C36) are
     named in the Guide and in Settings or the Timeline's own help."""
 
     text = help_chat_text() + help_more_text()
     html = index_html_text()
-    assert "Open Packages button" in text and "Open Packages button" in html
+    assert "Open packages button" in text and "Open packages button" in html
     assert "Shift-click picks a run of" in text
     assert "Dates beside the strip" in text and "Dates beside the strip" in html
     # L587: the install bar's percentage and that closing the notice keeps the install going.

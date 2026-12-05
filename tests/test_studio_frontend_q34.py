@@ -42,7 +42,7 @@ def test_the_settings_voice_choice_names_the_way_to_the_package_when_it_is_missi
     html = (FRONTEND / "index.html").read_text(encoding="utf-8")
     assert 'id="pref-read-aloud-voice"' in html and 'value="natural"' in html
     controls = _js("settings-controls.js")
-    assert "speak?.available" in controls and "Open Packages" in controls
+    assert "speak?.available" in controls and "Open packages" in controls
 
 
 def test_the_studio_sheet_can_be_stopped_and_the_sync_sheet_never_keeps_the_passphrase():

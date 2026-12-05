@@ -3307,6 +3307,16 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 #settings-modal .status.ok {
   color: var(--muted);
 }
+/* **The dot hangs, wrapped words stay clear of it** (owner, 2026-12-05: "the
+   ring icon is on line 1 and the wrapped text flows under it"). The dot is an
+   inline box in the first line, so a second line began under it. The line takes
+   a start padding the dot's width (0.5em plus its gap) and pulls the first line
+   back by the same: the dot sits at the edge, every line of words starts after
+   it, and inline children (a link in the line) keep flowing as text. */
+#settings-modal .status:is(.ok, .off, .is-checking) {
+  padding-inline-start: calc(0.5em + var(--space-2));
+  text-indent: calc(-0.5em - var(--space-2));
+}
 #settings-modal .status.off::before {
   content: "";
   display: inline-block;
