@@ -1,4 +1,6 @@
-"""One 12 or 24 hour setting for every clock the app shows (WORLD_CLASS_PLAN
+"""Source text: the clocks are drawn by frontend JS and the setting is declared in routes_settings.py and index.html; pytest cannot run the JS, so the test holds that each clock uses the setting.
+
+One 12 or 24 hour setting for every clock the app shows (WORLD_CLASS_PLAN
 22.2). `time_format` is a preference ("auto" follows the browser's region);
 prefs.js turns it into `clockOptions()` and `clockOptions.formatter()`, and every
 frontend time formatter takes one of them. The lint is the second test: a new

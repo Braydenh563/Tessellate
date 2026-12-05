@@ -1,4 +1,6 @@
-"""L-world-class-70: the boot icon font is a subset, the full font is its fallback.
+"""Source text: a glyph missing from an icon font draws nothing and logs nothing, so the check is the font's CSS and the icon names used in the page.
+
+L-world-class-70: the boot icon font is a subset, the full font is its fallback.
 
 A glyph missing from an icon font draws nothing and logs nothing, so the two
 things that must hold are checked from the files: the `.ph` font stack names

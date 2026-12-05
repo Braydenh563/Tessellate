@@ -1,4 +1,6 @@
-"""L-world-class-6: while the built-in search model loads, the first note's
+"""Source text: the card and activity wording come from app JS that pytest cannot run.
+
+L-world-class-6: while the built-in search model loads, the first note's
 card and its activity row say so, not "Filing", which read as an AI filing a
 note no AI could file yet (scratchpad/first-run-472.md row 12)."""
 

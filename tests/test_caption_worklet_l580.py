@@ -1,4 +1,6 @@
-"""Live captions tap the microphone in an AudioWorklet (L580).
+"""Source text: an AudioWorklet tap, its module origin and the CSP are browser behaviour (no microphone or worklet in pytest), so the check is the code and the policy text.
+
+Live captions tap the microphone in an AudioWorklet (L580).
 
 ScriptProcessorNode is deprecated and ran on the page's main thread. The tap
 is now a module served from the app's own origin, which `script-src 'self'`

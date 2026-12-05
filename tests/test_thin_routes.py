@@ -1,4 +1,6 @@
-"""Routes are thin (decision 55, LEDGER L-world-class-123).
+"""Source text: the rule is how long and how branched each route function is, which is a property of the source (an AST walk) and not of a request.
+
+Routes are thin (decision 55, LEDGER L-world-class-123).
 
 A converted route parses the request, calls its service, and shapes the
 answer. This holds the line for the routes moved so far: their bodies run

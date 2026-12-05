@@ -1,4 +1,6 @@
-"""Trace routes (owner bug I): the camera frames every route, a dashed route is clickable, arrows show the way.
+"""Source text: the camera, click and arrows are canvas JS in the graph files that pytest cannot run.
+
+Trace routes (owner bug I): the camera frames every route, a dashed route is clickable, arrows show the way.
 
 Reads source text because the camera, click and arrowhead wiring is canvas code with no DOM to assert on. `gcTraceRouteAt` is run for real under node with stubbed globals; the camera, click and arrowhead wiring are read from
 source (the pixels were measured in the running app: head 12 x 9.6px selected, 9 x 7.2px alternate, constant under zoom).

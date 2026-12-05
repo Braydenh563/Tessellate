@@ -1,4 +1,6 @@
-"""L519, decision 43: the dated currency table is edited in Settings, Search
+"""Source text: the Settings editor's markup and wiring are index.html and frontend JS that pytest cannot run; the rates and the route are run for behaviour in the other tests.
+
+L519, decision 43: the dated currency table is edited in Settings, Search
 and index, and currency answers use what was saved, with its date."""
 
 from __future__ import annotations

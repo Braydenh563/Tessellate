@@ -1,4 +1,6 @@
-"""Devibecode owner calls, 2026-11-29 (L-world-class-896, 897, 902, 903): the
+"""Source text: each rule is a CSS or markup rule that exists only in the stylesheets and the page; no layout engine runs in pytest (the ledger holds the measured numbers).
+
+Devibecode owner calls, 2026-11-29 (L-world-class-896, 897, 902, 903): the
 rules that carry each, pinned where they live. The measured numbers are in the
 LEDGER close notes; these keep the shape from being undone."""
 

@@ -1,4 +1,6 @@
-"""L595: the usage list's unused features feed the weekly offer (UI_MODERNISATION
+"""Source text: the weekly offer is statistics.js code that no runtime runs in pytest, so the test holds the functions in its source.
+
+L595: the usage list's unused features feed the weekly offer (UI_MODERNISATION
 statistics row 4): the dashboard's This week card offers one a week."""
 
 from __future__ import annotations

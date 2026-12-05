@@ -1,4 +1,6 @@
-"""OAuth 2.1 for a remote MCP client (L-world-class-560, B52; core/mcp_oauth.py).
+"""Source text: the preferences file is read as text to show no token or secret was written to disk in the clear; every other check runs the OAuth flow.
+
+OAuth 2.1 for a remote MCP client (L-world-class-560, B52; core/mcp_oauth.py).
 
 The MCP authorization spec's flow end to end, on the app's own port: the
 metadata, dynamic registration, the authorize page that waits for the person,

@@ -1,4 +1,6 @@
-"""A board mid-drag is unsaved work (L-world-class-97, WORLD_CLASS_PLAN 22.1.4).
+"""Source text: the leave-page guard is whiteboard.js code and no browser runs in pytest, so the test holds the guard's conditions.
+
+A board mid-drag is unsaved work (L-world-class-97, WORLD_CLASS_PLAN 22.1.4).
 
 A card, box or shape held in the pointer is only written when it is released, so
 a reload or a closed window in that moment loses the move. The board asks the

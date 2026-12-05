@@ -1,4 +1,6 @@
-"""I9 (WORLD_CLASS_PLAN): every invention's own surface carries a small
+"""Source text: the Learned: manage link sits in each surface's frontend JS, which pytest cannot run.
+
+I9 (WORLD_CLASS_PLAN): every invention's own surface carries a small
 "Learned: manage" link into Settings, What it learned, so a wrong fact is
 fixed where it is met. One helper builds the link; the surfaces call it."""
 

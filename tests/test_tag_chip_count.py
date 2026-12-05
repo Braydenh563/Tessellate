@@ -1,4 +1,6 @@
-"""A tag chip on a note card says how many notes carry the tag (L-world-class-47).
+"""Source text: the chip's count is drawn by entry-card.js in the browser, which pytest cannot run; the guide text is read from its Python source.
+
+A tag chip on a note card says how many notes carry the tag (L-world-class-47).
 
 The count comes from the notes the client already holds (`allEntries`), so there is no new
 route; it is the chip's hover title, not visible text, to keep cards quiet. `tagUseCount`

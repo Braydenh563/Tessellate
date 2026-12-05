@@ -1,4 +1,6 @@
-"""First run asks once where to keep a second copy of the backups (WORLD_CLASS_PLAN 22.1 item 8, LEDGER L-world-class-101).
+"""Source text: the first-run question's order, wording and help text live in frontend JS and index.html, which no browser runs in pytest.
+
+First run asks once where to keep a second copy of the backups (WORLD_CLASS_PLAN 22.1 item 8, LEDGER L-world-class-101).
 
 Backups existed and so did the second-folder setting (`backup_copy_dir`, Settings,
 Data), but nothing told a new person either was there. The desktop app now asks

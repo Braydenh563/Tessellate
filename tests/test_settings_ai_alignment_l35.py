@@ -1,4 +1,6 @@
-"""Settings, Models alignment (L-ui-modernisation-35, owner 2026-12-05).
+"""Source text: the hang is a CSS fact (a negative indent and its padding) and the notice is built in extra-notice.js; pytest has no layout engine.
+
+Settings, Models alignment (L-ui-modernisation-35, owner 2026-12-05).
 
 Reads source text because the hang is a CSS fact (a negative indent and its padding);
 the numbers are in the CHANGELOG line. Measured at 1440 and 390

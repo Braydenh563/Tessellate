@@ -1,4 +1,6 @@
-"""WORLD_CLASS_PLAN holds no open work (owner, 2026-11-14).
+"""Source text: the rule is what the plan and ledger documents contain (no open work in the plan), which are text files.
+
+WORLD_CLASS_PLAN holds no open work (owner, 2026-11-14).
 
 Every item became a LEDGER row, a dated decision, or a block moved to HISTORY
 (recount 2026-11-14). The plan cell of the counts table stays 0, and
