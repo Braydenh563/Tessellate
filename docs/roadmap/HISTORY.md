@@ -60074,3 +60074,7 @@ Owners: grammar57 (button families), the ownerfix agent (Sonnet) for the rest.
 Measured from the code: live captions exist (captions.js, Brief 82) but are reached only from the command palette, so the owner could not find them; the voice note has no device, noise or gain control; transcription runs inside the dialog's request.
 
 V1 to V8 (voice notes, live captions, the focus timer) are built (70f2622cc, 72fc97ee8, 1a27526f8); the decisions moved to HISTORY.md, "Moved from the plans, 2026-11-10 (s10b-1110)".
+## INBOX resolved, 2026-12-05
+
+1867. **Perf targets, 2026-11-29 (TAKEN 2026-11-29 on the hub's order 3: the recommendations below are the decisions, to be built under L-world-class-844; UX3 stays with the Atlas worker; L-world-class-844):** the row and the audit give no figure to meet for PF10, N4 and PF4 (PF4's audit figure 1,557 KB boot is met: 1,194 KB). Recommendations, to be taken as LEDGER rows when the owner or hub agrees: PF10 at most 50 ms a draw at 4x with 1,100 notes (now 194) and the settle done within 3 s of the first draw (now 4.2 s); N4 p95 frame at most 50 ms at 4x on a 199-note flick (now 150 down, 333 up) by building at most 2 cards a frame (`ROW_WINDOW_BATCH` is 6) and learning each row's real height; SH7 closed as not reproduced (10 to 11 built cards for a 2-card first screen); PF4 at most 1,000 KB decoded of lazy scripts in the first 8 s on a Dashboard boot (now 1,095; the 540 KB characters bundle is the big item left and Atlas is another worker's).
+
