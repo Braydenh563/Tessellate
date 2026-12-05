@@ -361,6 +361,5 @@
     }, { passive: true, capture: true });
   }
   Object.assign(K, { NMB_COVERS_MAX_MS, nameMarkBuddyAfterWarm, nameMarkBuddyLedges, nameMarkBuddyMeasureOnce, nameMarkBuddyNear, nameMarkBuddyObstacles, nameMarkBuddyPerchShown, nameMarkBuddyShown, nameMarkBuddyTab });
-  nmb.measure.obstacles = nameMarkBuddyObstacles;
   Object.assign(window, { nameMarkBuddyLedges, nameMarkBuddyMeasureOnce, nameMarkBuddyTab, nameMarkBuddyTakeSurfaces });
 })();
