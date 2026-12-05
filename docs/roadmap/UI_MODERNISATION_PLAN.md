@@ -1171,18 +1171,11 @@ Owners: grammar57 (button families), the ownerfix agent (Sonnet) for the rest.
 
 ## Placed from INBOX, 2026-10-11 (bars, notifications and tours; grammar57)
 
-- 809, the owner, verbatim: "is there a way to redesign areas in the app like these??" (Help, "Welcome and tours": fourteen bordered tinted buttons and one filled "Start the tour"). Target: one primary, each tour a row with its line and length, the recipe wherever a button wall is found.
-- 811, the owner, verbatim: "something about the design or smth of those buttons in the notifications and buttons in notifications in the noficiations panel is bugging me, can you try redesigning them or fixing it somehow?? I cant quite place it". Target: Undo a quiet text button on the meta line beside the time; read and dismiss on hover and focus in every row, never replacing the time; "Undo expired" as meta text; stale "Started:" rows are the transparency agent's.
-- 813, the owner, verbatim: "also idk but I feel like it looks awkward when some things have borders and other things dont in a header but idk im not an expert. and some dropdowns have different ui styles?? all ui styles and elements needs to be consistent across the app." Target: one bar select (the dock's filled, borderless one), one filter trigger, one view switch order (list, grid), only the primary filled in a bar; a lint counts each.
+All met, moved to HISTORY.md ("Bars, notifications, tours and voiceup closed, 2026-12-05").
 
 ## Placed from INBOX, 2026-10-11 (voice notes, live captions, the focus timer; voiceup)
 
-- INBOX 828, the owner 2026-10-11, verbatim (the Voice note dialog: transcribing, then "couldn't be transcribed"): "also if I record a meeting or audio thing for a transcription and it is loading, if I close it, can I leave it in running in the background, and access it when it is done or open up the panel again to check on it?? can I get a notification when it is done?? also can I stop it from transcribing or even as a bg process?? the voice note feature and ui needs a massive redeisgn and upgrade, things like noise supression, voice enhancement, audio input devices and ports etc need to be managable, and idk if the line animation even works. also where is the live transcription?? where is the live captions?? are they features yet?? hwo do I use and access them. ..." The failure in the screenshot was PyAV 14 refusing faster-whisper's `metadata_errors` argument: fixed 2026-10-11 (`voice._decode_samples`, tests in `test_voice_api.py`).
-- INBOX 829, the owner 2026-10-11, verbatim (the Focus timer widget): "can you redesign the focus timer as well??" (board and map previews are in WHITEBOARD_PLAN; the toast's buttons went to grammar57 with 811).
-
-Measured from the code: live captions exist (captions.js, Brief 82) but are reached only from the command palette, so the owner could not find them; the voice note has no device, noise or gain control; transcription runs inside the dialog's request.
-
-V1 to V8 (voice notes, live captions, the focus timer) are built (70f2622cc, 72fc97ee8, 1a27526f8); the decisions moved to HISTORY.md, "Moved from the plans, 2026-11-10 (s10b-1110)".
+Built (V1 to V8), moved to HISTORY.md ("Bars, notifications, tours and voiceup closed, 2026-12-05").
 
 ## Placed from INBOX, 2026-10-11 (Tidy, undoing a pattern, menu gaps)
 
@@ -1232,7 +1225,7 @@ Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the W
 
 ## Placed from INBOX, 2026-11-08
 
-1695. **Owner, 2026-11-08, verbatim:** "should there be an option to make all the user's notes private or to have like a private space?? and have new notes automatically be toggles private?? can the user select a toggle to make a note private before it is filed??" Found: a note is made private only after it exists (the note menu's "Make private", `entry-menu.js:77`, `routes_entries.py` `set_private`); `EntryCreate` has no private field, so a new note is saved, indexed and may be filed by the AI before it can be locked. There is no "new notes start private" setting, no bulk "make all private" and no private view beyond the `is:private` filter. **(b) built s10-1110 (HISTORY.md, "Moved from the plans, 2026-11-10 (s10-1110)").** Recommendation (taken): (a) a lock toggle in the new-note and quick-note composers, sent with the create so the note is sealed from the first write and never filed, indexed or embedded (test: a note created private never reaches the filer, the index or the embeddings); (b) Settings, Privacy, "New notes start private", which presets that toggle; (c) a "Private" view in the sidebar over `is:private`, not a second vault; (d) "Make all notes private" as a bulk action with a confirm that says private notes are out of Ask, chat, filing and meaning search. Help, Settings and the Guide move with it (standing order 13). **Then, 14:10Z, verbatim:** "private spaces as well?" Recommendation (taken): yes, a space can be marked private: its notes are private (locked with the vault, hidden from search, chat and the graph until unlocked), a note moved in becomes private, and moving one out asks first; one flag on the space, no second vault.
+1695: all built, moved to HISTORY.md ("1695 closed, 2026-12-05").
 
 ## Placed from INBOX, 2026-11-09 (the tray at its cap)
 
