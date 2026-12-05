@@ -210,6 +210,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Interaction budgets (budgets.spec.js): the runner's trace is off for the file, as in tab-budgets and map-budgets; with it on the Atlas idle spec read +140, +192, +174 ms/s over off here and about +105 (median of 12) without. The cap stays 120; the cost itself is L-ui-modernisation-201.
 - Tab CPU budget: the runner's trace snapshot added a 60 to 70 ms task to each repeat visit at 2.5x throttle (library 54 to 61 ms with it, 34 without); the spec reads with the trace off, as the map budgets do. No cap moved.
 ## [Unreleased]
+- The idle lag detector counts a busy second only when timers also ran late, so a hidden or unfocused window no longer logs idle CPU it did not use.
 - Capture's formatting strip folds back from the caret at its end (remembered), and folded it is a quiet row, not a filled bar with one word.
 - Companion: right-clicking it while it walks or poofs opens its menu again; the far-mouse rule read the drawn figure as far from where it was going and let the click through to the page behind (companionmenu.js: 4 fails at 1440x900@1.25 and 1280x800@1.5, now 0 of 70 menus).
 - Atlas: the dress's top is drawn again in the torso's layer and turns with the torso on its own timeline, the lower body swells about the join with the chest, and the hem's sway starts below the join (join step at most 0.15px feminine, 0.04 masculine at MAX 0.5; was 0.8-1.3px). Rebuilt on the layered routing after #224 (map pan unchanged against base, mapperf THROTTLE=4: 59-74 ms).
