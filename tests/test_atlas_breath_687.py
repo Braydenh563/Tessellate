@@ -78,7 +78,8 @@ const made = (look, rise) => {
   const torsos = [0].map(() => ({ animated: [], animate(frames, opts) { const a = { frames, opts, started: null, cancelled: false, cancel() { this.cancelled = true; } }; this.animated.push(a); return a; } }));
   return {
     dataset: { atlasLook: look },
-    querySelectorAll: () => torsos,
+    // The torso boxes only: the lower body's own box (`.atl-lw-join`) swells with them, a second list (L-world-class-873).
+    querySelectorAll: (sel) => (sel.includes("atl-lw-torso") ? torsos : []),
     querySelector: () => (rise ? { getAnimations: () => [rise] } : null),
   };
 };

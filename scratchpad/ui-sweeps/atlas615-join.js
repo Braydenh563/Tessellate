@@ -21,6 +21,8 @@ const { boot } = require('./lib.js');
     const { browser, page } = await boot({ viewport: { width: 1280, height: 800 } });
     await page.evaluate((look) => {
       localStorage.setItem('atlas-look', look);
+      // The app reads its prefs, not localStorage (a stale pref drew the other look).
+      if (typeof prefs !== 'undefined') prefs.set('atlas-look', look);
       document.documentElement.dataset.avatarMotion = 'always';
       localStorage.removeItem('nm-buddy-spots');
       const b = $('avatar-buddy');
@@ -28,6 +30,23 @@ const { boot } = require('./lib.js');
       b.dispatchEvent(new Event('change', { bubbles: true }));
     }, look);
     await page.waitForTimeout(3500);
+    // The look drawn, by the torso's first point: a pref restored after boot
+    // drew the other look for both runs (L-world-class-873), so set it again
+    // and redraw until the torso is the look's.
+    const want = { masculine: 'M26.2', feminine: 'M26.4' }[look];
+    for (let k = 0; k < 4; k += 1) {
+      const drawn = await page.evaluate(() => document.querySelector('#nm-buddy .atl-layer-torso .nmb-torso > path.atl-skin')?.getAttribute('d').slice(0, 5));
+      if (!want || drawn === want) break;
+      await page.evaluate((look) => {
+        prefs.set('atlas-look', look);
+        const b = $('avatar-buddy');
+        b.value = 'off';
+        b.dispatchEvent(new Event('change', { bubbles: true }));
+        b.value = 'atlas';
+        b.dispatchEvent(new Event('change', { bubbles: true }));
+      }, look);
+      await page.waitForTimeout(2500);
+    }
     await page.evaluate(() => document.querySelector('#nm-buddy .nm-buddy-face').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })));
     await page.waitForTimeout(1000);
     await page.evaluate(() => {
@@ -40,9 +59,14 @@ const { boot } = require('./lib.js');
         c.remove();
         return [r.left + r.width / 2, r.top + r.height / 2];
       };
+      // The element's screen matrix (every CSS transform on the way; it
+      // matched the probe circles to 1e-5 px, L-world-class-873), not six
+      // probe layouts a frame: those made a frame 80 ms and held the rig's
+      // own 100 ms tick back to 240 ms, so the sweep read its own lag.
       const affine = (g) => {
-        const o = screen(g, 0, 0); const ex = screen(g, 10, 0); const ey = screen(g, 0, 10);
-        return (x, y) => [o[0] + ((ex[0] - o[0]) * x + (ey[0] - o[0]) * y) / 10, o[1] + ((ex[1] - o[1]) * x + (ey[1] - o[1]) * y) / 10];
+        const m = g.getScreenCTM();
+        if (!m) { const o = screen(g, 0, 0); const ex = screen(g, 10, 0); const ey = screen(g, 0, 10); return (x, y) => [o[0] + ((ex[0] - o[0]) * x + (ey[0] - o[0]) * y) / 10, o[1] + ((ex[1] - o[1]) * x + (ey[1] - o[1]) * y) / 10]; }
+        return (x, y) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f];
       };
       const outline = (path) => {
         const map = affine(path.parentNode);
@@ -51,16 +75,23 @@ const { boot } = require('./lib.js');
       };
       const sides = (pts, y) => {
         const xs = [];
+        // A fill of several subpaths (his cloak and its tatters) is sampled
+        // by length straight across each moveTo; that chord is no edge
+        // (L-world-class-873: it crossed the join rows at 25.4 to 25.7), so
+        // a step far longer than the typical one is skipped.
+        const gaps = pts.slice(1).map((b, i) => Math.hypot(b[0] - pts[i][0], b[1] - pts[i][1])).sort((p, q) => p - q);
+        const far = 4 * gaps[gaps.length >> 1];
         for (let i = 1; i < pts.length; i += 1) {
           const [a, b] = [pts[i - 1], pts[i]];
+          if (Math.hypot(b[0] - a[0], b[1] - a[1]) > far) continue;
           if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) xs.push(a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0]));
         }
         return xs.length >= 2 ? [Math.min(...xs), Math.max(...xs)] : null;
       };
       window.__join = () => {
         const box = document.querySelector('.nm-viewer .atl-figure-box');
-        const torso = box.querySelector('.atl-layer-body .atl-fills .nmb-torso > path.atl-skin');
-        const lower = box.querySelector('.atl-layer-lower .atl-fills :is(.atl-sower-fill, .atl-ribbon-veil)');
+        const torso = box.querySelector('.atl-layer-torso .atl-fills .nmb-torso > path.atl-skin');
+        const lower = box.querySelector('.atl-layer-torso .atl-fills .atl-lower-band :is(.atl-sower-fill, .atl-ribbon-veil)');
         if (!torso || !lower) return null;
         // Both outlines in the torso's own frame (so a figure lying down is
         // measured along its own rows), the step then in screen px.
@@ -89,6 +120,7 @@ const { boot } = require('./lib.js');
       await browser.close();
       continue;
     }
+    if (process.env.TRACE) await page.evaluate(() => { window.__trace = []; });
     let worst = { step: 0 };
     const idle = await page.evaluate(async () => {
       const out = [];
@@ -105,7 +137,8 @@ const { boot } = require('./lib.js');
     for (const [name, how] of [
       ['sit', { pose: 'sit' }], ['float', { pose: 'float' }], ['hang', { pose: 'hang' }], ['lie', { act: 'lie' }], ['walk', { walk: true }],
       ['happy', { mood: 'happy' }], ['sad', { mood: 'sad' }], ['think', { mood: 'thinking' }], ['startled', { mood: 'surprised' }],
-    ]) {
+    ].filter(([n]) => !process.env.ONLY || process.env.ONLY.split(',').includes(n)).flatMap((x) => Array(Number(process.env.REPEAT || 1)).fill(x))) {
+      // ONLY=happy REPEAT=12: one state, many times (an intermittent frame).
       const rows = await page.evaluate(async (how) => {
         const buddy = document.getElementById('nm-buddy');
         nameMarkBuddyAct('');
@@ -119,16 +152,22 @@ const { boot } = require('./lib.js');
         const t0 = performance.now();
         while (performance.now() - t0 < 1800) {
           await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-          out.push(window.__join());
+          const v = window.__join();
+          out.push(v);
+          // TRACE=1: the frame, its rows and the buddy's classes for any step near the bar.
+          if (window.__trace && v > 0.45) window.__trace.push([Math.round(performance.now() - t0), v, JSON.stringify(window.__lastRows), buddy.className.replace(/nm-buddy\S*|\s+/g, ' ').trim(), document.getAnimations().filter((x) => buddy.contains(x.effect?.target) && x.currentTime < 900).map((x) => `${(x.effect.target.getAttribute('class') || '').split(' ')[0]}:${x.animationName || x.transitionProperty}@${Math.round(x.currentTime)}`).join(' ')]);
         }
         buddy.classList.remove('nmb-walking');
         buddy.dataset.pose = 'stand';
         return out;
       }, how);
-      poses[name] = Math.max(...rows.filter((v) => v !== null));
+      poses[name] = Math.max(poses[name] || 0, ...rows.filter((v) => v !== null));
       if (poses[name] > worst.step) worst = { step: poses[name], what: name };
     }
-    console.log(look, JSON.stringify({ idleMax, poses, worst }));
+    // The look drawn, by the torso's first point (a stale pref once drew the other one).
+    const drawn = await page.evaluate(() => document.querySelector('.nm-viewer .atl-figure-box .atl-layer-torso .nmb-torso > path.atl-skin').getAttribute('d').slice(0, 9));
+    console.log(look, drawn, JSON.stringify({ idleMax, poses, worst }));
+    if (process.env.TRACE) for (const row of await page.evaluate(() => window.__trace)) console.log('  trace', look, JSON.stringify(row));
     if (worst.step > MAX) fails.push(`${look}: the torso and the lower body step ${worst.step}px apart (${worst.what})`);
     await browser.close();
   }
