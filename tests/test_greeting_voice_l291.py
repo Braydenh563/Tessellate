@@ -117,7 +117,7 @@ def test_every_line_is_short_plain_and_sentence_case_copy():
     every += [t for frames in tables.FACTS.values() for _n, t, _m in frames]
     for line in every:
         assert len(line) <= 56 and len(line.split()) <= 9, line
-        assert "!" not in line and "—" not in line and "oops" not in line.lower(), line
+        assert "!" not in line and "\u2014" not in line and "oops" not in line.lower(), line
         assert line[0].isupper() or line[0] == "{", line
 
 

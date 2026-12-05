@@ -369,13 +369,13 @@ _BOARD_INTENTS = frozenset({
 })
 
 
-_OWN_TOPIC_INTENTS = frozenset({"make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete"})
+_OWN_TOPIC_INTENTS = frozenset({"make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "doc_append", "doc_replace"})
 
 
 def guide_topic() -> dict:
     """The Guide's topic on acts, generated from the registry."""
     #: The examples alone: each says what it does, and the labelled list outgrew the Guide's reply budget.
-    #: Template and goal acts are named in the Guide's templates and goals topics instead (L-chat-289, L-chat-290).
+    #: Template, goal and document-edit acts are named in the Guide's templates, goals and documents topics instead (L-chat-289, 290, 296).
     lines = [f"\"{a.example}\"" for a in _ACTS if a.intent not in _BOARD_INTENTS | _OWN_TOPIC_INTENTS and not a.intent.startswith("chat_")]
     return {
         "id": "chat-acts",

@@ -88,8 +88,10 @@ def test_words_the_document_lacks_are_said_not_guessed(client, docs):
 
 
 def test_an_unknown_private_or_ambiguous_document_is_refused(client, docs):
-    assert "found no document called “Ledger”" in stream(client, "add one line to the Ledger document")["text"]
-    assert "found no document called “Diary”" in stream(client, "add one line to the Diary document")["text"]
+    unknown = stream(client, "add one line to the Ledger document")
+    private = stream(client, "add one line to the Diary document")
     ambiguous = stream(client, "add one line to the Harbor document")
+    assert "found no document called “Ledger”" in unknown["text"]
+    assert "found no document called “Diary”" in private["text"]
     assert "Which one" in ambiguous["text"] and not ambiguous.get("act")
     assert _text(docs, "Harbor plan") == "Plan the harbor visit."

@@ -1322,8 +1322,9 @@ TAIL_TOPICS.extend(
                 "last decision saves the changes you accepted, as Allow on the card "
                 "does; rejecting every change declines it and nothing is saved. Undo "
                 "puts the text back. Without a model, Chat edits a document too: say "
-                "\"add <text> to the <Title> document\" or \"replace <old> with <new> in "
-                "the <Title> document\" and a card waits for Confirm."
+                "\"add Check the tide tables to the Harbor report document\" or "
+                "\"replace 400 euros with 450 euros in the Harbor report document\" and a "
+                "card waits for Confirm."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

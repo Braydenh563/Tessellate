@@ -60,7 +60,7 @@ def test_every_flavoured_line_is_a_real_key_with_the_original_shape_and_clean_co
             for text in texts:
                 assert text[-1:].isspace() == canonical[-1:].isspace(), (flavor, key, text)
                 assert text[:1].isspace() == canonical[:1].isspace(), (flavor, key, text)
-                assert "!" not in text and "—" not in text and "–" not in text and "oops" not in text.lower(), text
+                assert "!" not in text and "\u2014" not in text and "\u2013" not in text and "oops" not in text.lower(), text
                 assert re.match(r"^\s*[A-Z]", text), (flavor, key, text)
                 assert "  " not in text
                 assert not re.search(r"\d", text), "a phrase says nothing measured"
