@@ -1712,7 +1712,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `applyZoomVar` | frontend/js/settings.js:1323 |
 | `bgArtOn` | frontend/js/settings.js:1607 |
 | `bgArtRefreshSeed` | frontend/js/settings.js:1601 |
-| `bgArtStyle` | frontend/js/settings.js:1623 |
+| `bgArtStyle` | frontend/js/settings.js:1620 |
 | `bgLuma` | frontend/js/settings.js:1081 |
 | `bumpLogErrorBadge` | frontend/js/settings.js:443 |
 | `closeSettingsModal` | frontend/js/settings.js:348 |
@@ -1725,17 +1725,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `hexToHsl` | frontend/js/settings.js:1023 |
 | `hexToRgbParts` | frontend/js/settings.js:1063 |
 | `hslToHex` | frontend/js/settings.js:1044 |
-| `jobDurationWords` | frontend/js/settings.js:1905 |
-| `jobRunLine` | frontend/js/settings.js:1916 |
+| `jobDurationWords` | frontend/js/settings.js:1895 |
+| `jobRunLine` | frontend/js/settings.js:1906 |
 | `lessTransparencyWanted` | frontend/js/settings.js:1214 |
 | `logLevelRank` | frontend/js/settings.js:405 |
 | `measureLabelOptics` | frontend/js/settings.js:1279 |
-| `noticePerfMode` | frontend/js/settings.js:1848 |
+| `noticePerfMode` | frontend/js/settings.js:1838 |
 | `openSettingsModal` | frontend/js/settings.js:209 |
-| `paintJobLine` | frontend/js/settings.js:1948 |
+| `paintJobLine` | frontend/js/settings.js:1938 |
 | `perfModeOn` | frontend/js/settings.js:1220 |
 | `perfModeReason` | frontend/js/settings.js:1229 |
-| `refreshJobRuns` | frontend/js/settings.js:1964 |
+| `refreshJobRuns` | frontend/js/settings.js:1954 |
 | `renderActiveLogView` | frontend/js/settings.js:436 |
 | `renderLogErrorBadge` | frontend/js/settings.js:449 |
 | `renderThemeToggle` | frontend/js/settings.js:1418 |
@@ -1747,9 +1747,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `showSettingsSection` | frontend/js/settings.js:121 |
 | `smallMachine` | frontend/js/settings.js:1207 |
 | `sortLogRecords` | frontend/js/settings.js:411 |
-| `startBgArt` | frontend/js/settings.js:1628 |
+| `startBgArt` | frontend/js/settings.js:1625 |
 | `stopBgArt` | frontend/js/settings.js:1611 |
-| `taskLogButton` | frontend/js/settings.js:1825 |
+| `taskLogButton` | frontend/js/settings.js:1815 |
 | `themeSwatch` | frontend/js/settings.js:920 |
 | `themeValue` | frontend/js/settings.js:945 |
 | `toggleTheme` | frontend/js/settings.js:532 |
@@ -6733,32 +6733,32 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `askAtlas` | frontend/js/help-chat.js:799 |
-| `assistantHeadRow` | frontend/js/help-chat.js:961 |
-| `atlasStartersFor` | frontend/js/help-chat.js:946 |
-| `fillAskBox` | frontend/js/help-chat.js:777 |
+| `askAtlas` | frontend/js/help-chat.js:798 |
+| `assistantHeadRow` | frontend/js/help-chat.js:960 |
+| `atlasStartersFor` | frontend/js/help-chat.js:945 |
+| `fillAskBox` | frontend/js/help-chat.js:776 |
 | `guideFirstControl` | frontend/js/help-chat.js:148 |
 | `guideLand` | frontend/js/help-chat.js:153 |
 | `guideOnScreen` | frontend/js/help-chat.js:143 |
 | `guideShown` | frontend/js/help-chat.js:130 |
 | `helpChatAppendRow` | frontend/js/help-chat.js:83 |
-| `helpChatChips` | frontend/js/help-chat.js:753 |
+| `helpChatChips` | frontend/js/help-chat.js:752 |
 | `helpChatIsNearBottom` | frontend/js/help-chat.js:77 |
-| `helpChatNewChat` | frontend/js/help-chat.js:660 |
-| `helpChatOnScreenHelp` | frontend/js/help-chat.js:310 |
+| `helpChatNewChat` | frontend/js/help-chat.js:659 |
+| `helpChatOnScreenHelp` | frontend/js/help-chat.js:309 |
 | `helpChatOpenButton` | frontend/js/help-chat.js:102 |
-| `helpChatReveal` | frontend/js/help-chat.js:606 |
-| `helpChatSetBusy` | frontend/js/help-chat.js:348 |
-| `helpChatStop` | frontend/js/help-chat.js:369 |
-| `helpChatStreamTurn` | frontend/js/help-chat.js:503 |
-| `openHelpChat` | frontend/js/help-chat.js:838 |
-| `renderAtlasStarters` | frontend/js/help-chat.js:716 |
-| `renderHelpChatAsks` | frontend/js/help-chat.js:770 |
-| `renderHelpChatGreeting` | frontend/js/help-chat.js:749 |
-| `renderHelpChatMenu` | frontend/js/help-chat.js:677 |
-| `renderHelpChatMessage` | frontend/js/help-chat.js:187 |
-| `submitHelpChatQuestion` | frontend/js/help-chat.js:385 |
-| `toggleHelpChat` | frontend/js/help-chat.js:833 |
+| `helpChatReveal` | frontend/js/help-chat.js:605 |
+| `helpChatSetBusy` | frontend/js/help-chat.js:347 |
+| `helpChatStop` | frontend/js/help-chat.js:368 |
+| `helpChatStreamTurn` | frontend/js/help-chat.js:502 |
+| `openHelpChat` | frontend/js/help-chat.js:837 |
+| `renderAtlasStarters` | frontend/js/help-chat.js:715 |
+| `renderHelpChatAsks` | frontend/js/help-chat.js:769 |
+| `renderHelpChatGreeting` | frontend/js/help-chat.js:748 |
+| `renderHelpChatMenu` | frontend/js/help-chat.js:676 |
+| `renderHelpChatMessage` | frontend/js/help-chat.js:186 |
+| `submitHelpChatQuestion` | frontend/js/help-chat.js:384 |
+| `toggleHelpChat` | frontend/js/help-chat.js:832 |
 
 ### frontend/js/icon-picker-icons.js (2)
 
@@ -7381,17 +7381,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `mapPreviewCrop` | frontend/js/map-preview.js:361 |
-| `mapPreviewDraw` | frontend/js/map-preview.js:383 |
-| `mapPreviewEdge` | frontend/js/map-preview.js:238 |
-| `mapPreviewFitText` | frontend/js/map-preview.js:140 |
-| `mapPreviewMeasurer` | frontend/js/map-preview.js:96 |
-| `mapPreviewOnColour` | frontend/js/map-preview.js:183 |
-| `mapPreviewOnPaper` | frontend/js/map-preview.js:158 |
-| `mapPreviewOverlaps` | frontend/js/map-preview.js:165 |
-| `mapPreviewSketch` | frontend/js/map-preview.js:277 |
-| `mapPreviewTextWidth` | frontend/js/map-preview.js:120 |
-| `round2` | frontend/js/map-preview.js:218 |
+| `mapPreviewCrop` | frontend/js/map-preview.js:354 |
+| `mapPreviewDraw` | frontend/js/map-preview.js:373 |
+| `mapPreviewEdge` | frontend/js/map-preview.js:231 |
+| `mapPreviewFitText` | frontend/js/map-preview.js:133 |
+| `mapPreviewMeasurer` | frontend/js/map-preview.js:89 |
+| `mapPreviewOnColour` | frontend/js/map-preview.js:176 |
+| `mapPreviewOnPaper` | frontend/js/map-preview.js:151 |
+| `mapPreviewOverlaps` | frontend/js/map-preview.js:158 |
+| `mapPreviewSketch` | frontend/js/map-preview.js:270 |
+| `mapPreviewTextWidth` | frontend/js/map-preview.js:113 |
+| `round2` | frontend/js/map-preview.js:211 |
 
 ### frontend/js/margin-reader.js (13)
 
