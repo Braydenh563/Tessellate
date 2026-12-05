@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_ages, composer_amounts, composer_calc, composer_follow, composer_notes, composer_plan, composer_reminders, composer_quick, composer_study, composer_switch, composer_web
+from tessellate.ai import composer_ages, composer_amounts, composer_calc, composer_follow, composer_goals, composer_notes, composer_plan, composer_reminders, composer_quick, composer_study, composer_switch, composer_web
 from tessellate.ai.composer_study import Ctx, Reply
 
 _OPEN_IT = re.compile(
@@ -62,9 +62,9 @@ def start_it(ctx: Ctx) -> Reply | None:
 
 
 def answer(ctx: Ctx) -> Reply | None:
-    opened = open_it(ctx) or start_it(ctx) or composer_switch.answer(ctx) or composer_study.open_named(ctx)
-    if opened:
-        return opened
+    for first in (open_it, start_it, composer_switch.answer, composer_study.open_named, composer_goals.answer):
+        if opened := first(ctx):
+            return opened
     if composer_study.match(_plain(ctx)) is not None and not composer_plan.asks_schedule(_plain(ctx)):
         return composer_study.answer(ctx)
     return composer_ages.answer(ctx) or composer_amounts.answer(ctx) or composer_follow.answer(ctx) or composer_notes.answer(ctx) or composer_reminders.answer(ctx) or composer_plan.answer(ctx) or composer_quick.answer(ctx) or composer_calc.answer(ctx) or composer_study.answer(ctx)

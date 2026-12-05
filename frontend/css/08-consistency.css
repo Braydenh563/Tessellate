@@ -4391,6 +4391,20 @@ body .chip.item-label,
 .dash-reminder-when {
   font-size: var(--text-sm);
 }
+/* The Goals widget: each goal a full-width button (title, "X of Y done", the bar). */
+.dash-goal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  gap: var(--space-1);
+  width: 100%;
+  text-align: start;
+}
+.dash-goal-bar {
+  width: 100%;
+  height: var(--space-2);
+  accent-color: var(--accent);
+}
 /* **A 44px target, a lighter box** (the phone pass's first open item). On a
    coarse pointer `--target-min` is the 44px floor, and the tick recipe in
    07-whiteboard-misc.css draws its box at the full target size: a bordered,
