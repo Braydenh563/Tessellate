@@ -455,7 +455,7 @@ function atlasDrawWisps(spec, route, layers, back, id, glintRoots) {
 }
 
 //: **The band** (L-world-class-873): the dress's top, drawn again in the body's own layer under the torso, so every
-//: pose, loop and spring that turns the torso turns it, one timeline, no follow. It fades out over `bend` (56.5 to 66)
+//: pose, loop and spring that turns the torso turns it, one timeline, no follow. It fades out over 56.5 to 59 (`bandin`, atlas.js)
 //: as the lower body's own drawing (`lowerrest`) fades in, so the join takes the torso's transform and the hem the box's.
 function atlasLowerBand(spec, parent, id) {
   const band = atlasGroup(parent, "atl-lower-band");
