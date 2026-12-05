@@ -2,9 +2,9 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9363, frontend ids 2900, CSS sections 532, backend routes 786, backend modules 12724, test files 3479, tests 26023, plan headings 697, app scripts 41, boot scripts 57, script files 590.
+Counts: frontend functions 9364, frontend ids 2900, CSS sections 532, backend routes 786, backend modules 12724, test files 3480, tests 26026, plan headings 697, app scripts 41, boot scripts 57, script files 590.
 
-## Frontend functions (9363)
+## Frontend functions (9364)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1949,58 +1949,59 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `importReportSection` | frontend/js/app-import.js:214 |
 | `openImportReport` | frontend/js/app-import.js:248 |
 
-### frontend/js/app-palette.js (49)
+### frontend/js/app-palette.js (50)
 
 | Name | File:line |
 |---|---|
-| `chatPaletteRows` | frontend/js/app-palette.js:967 |
+| `chatPaletteRows` | frontend/js/app-palette.js:987 |
 | `closePalette` | frontend/js/app-palette.js:168 |
-| `notesPaletteCommands` | frontend/js/app-palette.js:978 |
+| `notesPaletteCommands` | frontend/js/app-palette.js:998 |
 | `openPalette` | frontend/js/app-palette.js:121 |
-| `paletteActRows` | frontend/js/app-palette.js:499 |
-| `paletteArrow` | frontend/js/app-palette.js:920 |
+| `paletteActRows` | frontend/js/app-palette.js:517 |
+| `paletteAnswerRow` | frontend/js/app-palette.js:409 |
+| `paletteArrow` | frontend/js/app-palette.js:940 |
 | `paletteAskNotes` | frontend/js/app-palette.js:61 |
-| `paletteBase` | frontend/js/app-palette.js:451 |
-| `paletteDistance` | frontend/js/app-palette.js:762 |
-| `paletteDrawRows` | frontend/js/app-palette.js:833 |
+| `paletteBase` | frontend/js/app-palette.js:469 |
+| `paletteDistance` | frontend/js/app-palette.js:780 |
+| `paletteDrawRows` | frontend/js/app-palette.js:851 |
 | `paletteEditorMatches` | frontend/js/app-palette.js:214 |
 | `paletteFeature` | frontend/js/app-palette.js:97 |
-| `paletteFeatureRows` | frontend/js/app-palette.js:482 |
-| `paletteFind` | frontend/js/app-palette.js:808 |
+| `paletteFeatureRows` | frontend/js/app-palette.js:500 |
+| `paletteFind` | frontend/js/app-palette.js:826 |
 | `paletteFuzzyScore` | frontend/js/app-palette.js:194 |
-| `paletteGoToCategory` | frontend/js/app-palette.js:1085 |
-| `paletteKeydown` | frontend/js/app-palette.js:929 |
-| `paletteLight` | frontend/js/app-palette.js:894 |
+| `paletteGoToCategory` | frontend/js/app-palette.js:1105 |
+| `paletteKeydown` | frontend/js/app-palette.js:949 |
+| `paletteLight` | frontend/js/app-palette.js:914 |
 | `paletteMatches` | frontend/js/app-palette.js:228 |
-| `paletteName` | frontend/js/app-palette.js:624 |
-| `paletteNearRows` | frontend/js/app-palette.js:788 |
-| `paletteNearest` | frontend/js/app-palette.js:739 |
-| `paletteNearestCommand` | frontend/js/app-palette.js:813 |
-| `paletteNearestRows` | frontend/js/app-palette.js:777 |
+| `paletteName` | frontend/js/app-palette.js:642 |
+| `paletteNearRows` | frontend/js/app-palette.js:806 |
+| `paletteNearest` | frontend/js/app-palette.js:757 |
+| `paletteNearestCommand` | frontend/js/app-palette.js:831 |
+| `paletteNearestRows` | frontend/js/app-palette.js:795 |
 | `paletteNoteAbout` | frontend/js/app-palette.js:39 |
 | `paletteNoteRows` | frontend/js/app-palette.js:46 |
-| `paletteNotesInHand` | frontend/js/app-palette.js:1075 |
-| `palettePick` | frontend/js/app-palette.js:714 |
-| `palettePicks` | frontend/js/app-palette.js:695 |
-| `palettePool` | frontend/js/app-palette.js:457 |
-| `palettePrefixPicks` | frontend/js/app-palette.js:703 |
-| `paletteRanked` | frontend/js/app-palette.js:668 |
-| `paletteRefresh` | frontend/js/app-palette.js:474 |
+| `paletteNotesInHand` | frontend/js/app-palette.js:1095 |
+| `palettePick` | frontend/js/app-palette.js:732 |
+| `palettePicks` | frontend/js/app-palette.js:713 |
+| `palettePool` | frontend/js/app-palette.js:475 |
+| `palettePrefixPicks` | frontend/js/app-palette.js:721 |
+| `paletteRanked` | frontend/js/app-palette.js:686 |
+| `paletteRefresh` | frontend/js/app-palette.js:492 |
 | `paletteRun` | frontend/js/app-palette.js:104 |
-| `paletteScore` | frontend/js/app-palette.js:628 |
-| `paletteSettingRows` | frontend/js/app-palette.js:579 |
-| `paletteShown` | frontend/js/app-palette.js:915 |
-| `paletteStartAct` | frontend/js/app-palette.js:566 |
-| `paletteTarget` | frontend/js/app-palette.js:462 |
+| `paletteScore` | frontend/js/app-palette.js:646 |
+| `paletteSettingRows` | frontend/js/app-palette.js:597 |
+| `paletteShown` | frontend/js/app-palette.js:935 |
+| `paletteStartAct` | frontend/js/app-palette.js:584 |
+| `paletteTarget` | frontend/js/app-palette.js:480 |
 | `paletteText` | frontend/js/app-palette.js:185 |
-| `paletteTier` | frontend/js/app-palette.js:659 |
-| `paletteTypedActRows` | frontend/js/app-palette.js:524 |
-| `paletteUtilityAnswer` | frontend/js/app-palette.js:381 |
-| `paletteVocab` | frontend/js/app-palette.js:644 |
-| `paletteWhy` | frontend/js/app-palette.js:728 |
-| `paletteWords` | frontend/js/app-palette.js:610 |
-| `renderPalette` | frontend/js/app-palette.js:859 |
-| `scrollPaletteToActive` | frontend/js/app-palette.js:950 |
+| `paletteTier` | frontend/js/app-palette.js:677 |
+| `paletteTypedActRows` | frontend/js/app-palette.js:542 |
+| `paletteUtilityAnswer` | frontend/js/app-palette.js:385 |
+| `paletteVocab` | frontend/js/app-palette.js:662 |
+| `paletteWhy` | frontend/js/app-palette.js:746 |
+| `paletteWords` | frontend/js/app-palette.js:628 |
+| `renderPalette` | frontend/js/app-palette.js:877 |
+| `scrollPaletteToActive` | frontend/js/app-palette.js:970 |
 | `utilityPaletteRows` | frontend/js/app-palette.js:320 |
 
 ### frontend/js/app-reset.js (4)
@@ -33231,7 +33232,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26023)
+## Tests (26026)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36190,6 +36191,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_suggestions_reads_ids.py | 1 |
 | tests/test_supersede_links_l163.py | 2 |
 | tests/test_support_email.py | 5 |
+| tests/test_surface_fill_nested.py | 1 |
 | tests/test_surface_scripts.py | 12 |
 | tests/test_surface_templates.py | 11 |
 | tests/test_svg_paint_attributes.py | 2 |
@@ -36399,7 +36401,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_user_profile_context.py | 8 |
 | tests/test_utilities_gaps_1114.py | 12 |
 | tests/test_utilities_gate_60_l135.py | 2 |
-| tests/test_utilities_inline_40.py | 5 |
+| tests/test_utilities_inline_40.py | 7 |
 | tests/test_utilities_zones.py | 4 |
 | tests/test_utility_leads_1550.py | 5 |
 | tests/test_utility_timers_1029.py | 10 |
@@ -37086,7 +37088,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Decisions made, 2026-10-05: draw.io phase 2 (wb-phase2) | docs/roadmap/WHITEBOARD_PLAN.md:368 |
 | Decisions made, 2026-10-05: the draw.io pass (INBOX 557, 558) | docs/roadmap/WHITEBOARD_PLAN.md:297 |
 | Decisions made, 2026-11-12 (graph-plan session) | docs/roadmap/GRAPH_PLAN.md:589 |
-| Decisions made: Q34, the desktop pet outside the window (owner go, LEDGER.md:24, 2026-11-11) | docs/roadmap/UI_MODERNISATION_PLAN.md:1276 |
+| Decisions made: Q34, the desktop pet outside the window (owner go, LEDGER.md:24, 2026-11-11) | docs/roadmap/UI_MODERNISATION_PLAN.md:1275 |
 | Decisions, 2026-10-10 | docs/roadmap/WHITEBOARD_PLAN.md:1106 |
 | Decisions, 2026-10-10 (do not re-decide) | docs/roadmap/UI_MODERNISATION_PLAN.md:713 |
 | Decisions, 2026-10-10 (do not re-decide) | docs/roadmap/WORLD_CLASS_PLAN.md:1413 |
@@ -37274,32 +37276,32 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from INBOX, 2026-10-27 | docs/roadmap/WHITEBOARD_PLAN.md:1372 |
 | Placed from INBOX, 2026-10-27 (next PR) | docs/roadmap/BACKLOG.md:4152 |
 | Placed from INBOX, 2026-10-27 (speed and smoothness, 1415) | docs/roadmap/UI_MODERNISATION_PLAN.md:1208 |
-| Placed from INBOX, 2026-10-29 (1435 Appearance panel, 1436 sketch and noise art) | docs/roadmap/UI_MODERNISATION_PLAN.md:1213 |
+| Placed from INBOX, 2026-10-29 (1435 Appearance panel, 1436 sketch and noise art) | docs/roadmap/UI_MODERNISATION_PLAN.md:1212 |
 | Placed from INBOX, 2026-10-30 | docs/roadmap/WHITEBOARD_PLAN.md:1378 |
 | Placed from INBOX, 2026-10-31 | docs/roadmap/GRAPH_PLAN.md:617 |
-| Placed from INBOX, 2026-10-31 | docs/roadmap/UI_MODERNISATION_PLAN.md:1219 |
+| Placed from INBOX, 2026-10-31 | docs/roadmap/UI_MODERNISATION_PLAN.md:1218 |
 | Placed from INBOX, 2026-10-31 | docs/roadmap/WHITEBOARD_PLAN.md:1382 |
 | Placed from INBOX, 2026-11-01 (1510(a), the draw.io Format panel gap list; board-1101) | docs/roadmap/WHITEBOARD_PLAN.md:1386 |
 | Placed from INBOX, 2026-11-02 (the owner: the calculator, equations, insert panels and a diagram builder) | docs/roadmap/DOCUMENTS_PLAN.md:295 |
-| Placed from INBOX, 2026-11-03 | docs/roadmap/UI_MODERNISATION_PLAN.md:1223 |
+| Placed from INBOX, 2026-11-03 | docs/roadmap/UI_MODERNISATION_PLAN.md:1222 |
 | Placed from INBOX, 2026-11-03 (chat; CHAT_PLAN is at its cap) | docs/roadmap/BACKLOG.md:4161 |
 | Placed from INBOX, 2026-11-03b | docs/roadmap/BACKLOG.md:4171 |
 | Placed from INBOX, 2026-11-04 | docs/roadmap/BACKLOG.md:4199 |
 | Placed from INBOX, 2026-11-04 | docs/roadmap/DOCUMENTS_PLAN.md:1424 |
 | Placed from INBOX, 2026-11-04 | docs/roadmap/MINDMAP_PLAN.md:1793 |
 | Placed from INBOX, 2026-11-04 | docs/roadmap/WHITEBOARD_PLAN.md:1402 |
-| Placed from INBOX, 2026-11-04 (1657, what the two lag rounds left) | docs/roadmap/UI_MODERNISATION_PLAN.md:1226 |
+| Placed from INBOX, 2026-11-04 (1657, what the two lag rounds left) | docs/roadmap/UI_MODERNISATION_PLAN.md:1225 |
 | Placed from INBOX, 2026-11-04 (audit Rank 36, hover decision) | docs/roadmap/GRAPH_PLAN.md:621 |
 | Placed from INBOX, 2026-11-05 (the Ask columns and folds) | docs/roadmap/CHAT_PLAN.md:1858 |
 | Placed from INBOX, 2026-11-07 (room for 1694) | docs/roadmap/CHAT_PLAN.md:1869 |
-| Placed from INBOX, 2026-11-08 | docs/roadmap/UI_MODERNISATION_PLAN.md:1236 |
+| Placed from INBOX, 2026-11-08 | docs/roadmap/UI_MODERNISATION_PLAN.md:1235 |
 | Placed from INBOX, 2026-11-09 (the tray at its cap) | docs/roadmap/CHAT_PLAN.md:1873 |
-| Placed from INBOX, 2026-11-09 (the tray at its cap) | docs/roadmap/UI_MODERNISATION_PLAN.md:1240 |
-| Placed from INBOX, 2026-11-09 (what 1698 left) | docs/roadmap/UI_MODERNISATION_PLAN.md:1230 |
+| Placed from INBOX, 2026-11-09 (the tray at its cap) | docs/roadmap/UI_MODERNISATION_PLAN.md:1239 |
+| Placed from INBOX, 2026-11-09 (what 1698 left) | docs/roadmap/UI_MODERNISATION_PLAN.md:1229 |
 | Placed from INBOX, 2026-11-10 (libraries for the composer) | docs/roadmap/CHAT_PLAN.md:561 |
 | Placed from INBOX, 2026-11-10 (selection to a note) | docs/roadmap/DOCUMENTS_PLAN.md:287 |
 | Placed from INBOX, 2026-11-11 (1743: the Ask sub-tab as a smart browser; design; the build is LEDGER L-chat-58) | docs/roadmap/CHAT_PLAN.md:566 |
-| Placed from INBOX, 2026-11-11 (the tray at its cap: companion motion items and the chat Sources rows) | docs/roadmap/UI_MODERNISATION_PLAN.md:1257 |
+| Placed from INBOX, 2026-11-11 (the tray at its cap: companion motion items and the chat Sources rows) | docs/roadmap/UI_MODERNISATION_PLAN.md:1256 |
 | Placed from INBOX, 2026-11-11 (tray at its cap) | docs/roadmap/UI_MODERNISATION_PLAN.md:860 |
 | Placed from INBOX, built (pointers) | docs/roadmap/UI_MODERNISATION_PLAN.md:776 |
 | Placed from INBOX: 107d, the segmented mini bars | docs/roadmap/DOCUMENTS_PLAN.md:336 |
@@ -37307,7 +37309,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from L746, 2026-11-14: Atlas-only and generated-only acts, for the owner's review | docs/roadmap/WORLD_CLASS_PLAN.md:3168 |
 | Placed from W34, 2026-11-11 (gap5: model-facts rows, sized) | docs/roadmap/CHAT_PLAN.md:1879 |
 | Placed from W34, 2026-11-11 (gap5: open board rows, sized) | docs/roadmap/WHITEBOARD_PLAN.md:1408 |
-| Placed from W34, 2026-11-11 (gap5: open perf and tooling rows, sized) | docs/roadmap/UI_MODERNISATION_PLAN.md:1246 |
+| Placed from W34, 2026-11-11 (gap5: open perf and tooling rows, sized) | docs/roadmap/UI_MODERNISATION_PLAN.md:1245 |
 | Placed from W34, 2026-11-11 (gap5: the open graph rows, sized) | docs/roadmap/GRAPH_PLAN.md:626 |
 | Placed from review, 2026-10-27 (counted answers, `fact_check.keeps`) | docs/roadmap/BACKLOG.md:4137 |
 | Placed from the guide round, 2026-10-27 (INBOX 1414 follow-ups) | docs/roadmap/BACKLOG.md:4143 |
@@ -37323,7 +37325,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1850 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:119 |
+| Plan session briefs | docs/roadmap/LEDGER.md:120 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:655 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2591 |
@@ -37385,25 +37387,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:135 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:219 |
+| chat | docs/roadmap/LEDGER.md:136 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:220 |
 | documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:159 |
+| documents | docs/roadmap/LEDGER.md:160 |
 | general | docs/roadmap/LEDGER.md:66 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:123 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:231 |
+| graph | docs/roadmap/LEDGER.md:124 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:232 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4241 |
 | mindmap | docs/roadmap/LEDGER.md:31 |
-| mindmap | docs/roadmap/LEDGER.md:171 |
+| mindmap | docs/roadmap/LEDGER.md:172 |
 | timeline | docs/roadmap/LEDGER.md:58 |
-| timeline | docs/roadmap/LEDGER.md:195 |
+| timeline | docs/roadmap/LEDGER.md:196 |
 | ui-modernisation | docs/roadmap/LEDGER.md:33 |
-| ui-modernisation | docs/roadmap/LEDGER.md:183 |
+| ui-modernisation | docs/roadmap/LEDGER.md:184 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:147 |
+| whiteboard | docs/roadmap/LEDGER.md:148 |
 | world-class | docs/roadmap/LEDGER.md:60 |
-| world-class | docs/roadmap/LEDGER.md:207 |
+| world-class | docs/roadmap/LEDGER.md:208 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2759 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2810 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2917 |

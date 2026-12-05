@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 31 | 2 | 1 | 17 | 129 |
+| ui-modernisation | 96 | 31 | 2 | 1 | 18 | 129 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 35 | 5 | 1 | 25 | 136 |
+| all | 96 | 35 | 5 | 1 | 26 | 136 |
 
 ## graph
 
@@ -115,6 +115,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L466** `ui-modernisation` partly, M: C4 Connect words on sideways phone (no 480 step) and door dialog repeat (design); Versions 'Named only' filter. From ledger-1112 O19. Stays (lane A, 2026-12-05): design items (Connect words at sideways phone, Versions Named only filter) not started. Verified 2026-12-05: Versions "Named" filter exists (index.html:1283); Connect words hidden under container 600px (diagram-lazy.css:1338); sideways-phone case not measured.
 - [ ] **L469** `ui-modernisation` partly, L: Finish the uipolish-0924 surface-by-surface pass (item D). From OPEN.md:1914; OPEN.md:2314. Evidence: Icon-only floor done (iconfloor.js); the per-surface pass not recorded done Not closed 2026-12-05: the per-surface pass is open-ended and every defect it finds is its own row (L380 to L437, other lanes); no single reproducible item is left to build here.
 - [ ] **L-ui-modernisation-30** `ui-modernisation` open, S: Quick-add sweep: the quick note sheet scores 1 of 10 (no chips, empty save); find whether the sheet or the sweep moved and fix the one that is wrong. From wc-lane-d quickadd.js sweep 2026-12-05. Evidence: SCORE 51/60: note surface 1/10 (save payload {} and no chips on #quick-note-text); reminder 24/24, meeting 10/10, timeline 8/8, palette 8/8; latency max 71 ms
+- [ ] **L-ui-modernisation-31** `ui-modernisation` blocked-hardware, M: Owner's 2026-10-27 Windows lag lines not reproduced: Timeline first load 1180 ms, tab button onclick 85 to 135 ms, boot status.js build 1295 ms. From INBOX 1415. Evidence: Needs the owner's Windows lag log; at 4x CPU here the lag budget sweep holds every tab under 100 ms input and 50 ms blocked frame (lagbudget.js, 2026-12-05). Reproduced and explained 2026-12-05 at 1,500 notes, 4x: the Timeline "Response.json.then layout" is the tab's one first layout (43 ms), read by timelineScrollToToday (L705), not an extra one; the Notes press after a stale list runs renderEntries after paint (117 ms, INBOX 1516 by design)
 
 ## Plan session briefs
 
