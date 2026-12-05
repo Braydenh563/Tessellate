@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9422, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12930, test files 3722, tests 26973, plan headings 700, app scripts 41, boot scripts 57, script files 596.
+Counts: frontend functions 9422, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12930, test files 3722, tests 26975, plan headings 700, app scripts 41, boot scripts 57, script files 596.
 
 ## Frontend functions (9422)
 
@@ -15291,7 +15291,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:17318 |
 | A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:17174 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2809 |
-| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4082 |
+| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4085 |
 | Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:14774 |
 | Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5537 |
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/07-whiteboard-misc.css:6371 |
@@ -15467,11 +15467,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a chosen radio option is outlined, not only tinted (INBOX 464) | frontend/css/07-whiteboard-misc.css:13560 |
 | a disclosure arrow that matches the app's own carets | frontend/css/07-whiteboard-misc.css:3484 |
 | a disclosure is a control, so it answers the pointer | frontend/css/07-whiteboard-misc.css:3047 |
-| a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/characters-lazy.css:1466 |
+| a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/characters-lazy.css:1469 |
 | a file tile shows what it has, not what it lacks | frontend/css/07-whiteboard-misc.css:3015 |
 | a file tile shows what it has, not what it lacks | frontend/css/library-lazy.css:749 |
 | a fold head's '?', beside its <summary> (INBOX 433) | frontend/css/07-whiteboard-misc.css:15316 |
-| a generated face that moves (the owner: "can they be animated as a | frontend/css/characters-lazy.css:1359 |
+| a generated face that moves (the owner: "can they be animated as a | frontend/css/characters-lazy.css:1362 |
 | a help popover opens over the surface that asked for it (INBOX 205) | frontend/css/07-whiteboard-misc.css:15209 |
 | a label that lost its capitals keeps its rank | frontend/css/07-whiteboard-misc.css:11362 |
 | a list of rows reads as a list | frontend/css/07-whiteboard-misc.css:4367 |
@@ -15843,11 +15843,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/appearance-panel-lazy.css | 364 |
 | frontend/css/appearance-panel-own-lazy.css | 86 |
 | frontend/css/ask-compose-lazy.css | 392 |
-| frontend/css/atlas-lazy.css | 1421 |
+| frontend/css/atlas-lazy.css | 1422 |
 | frontend/css/board-lazy.css | 89 |
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 204 |
-| frontend/css/characters-lazy.css | 4509 |
+| frontend/css/characters-lazy.css | 4512 |
 | frontend/css/chat-groups-lazy.css | 21 |
 | frontend/css/chat-order-lazy.css | 20 |
 | frontend/css/chat-private-lazy.css | 18 |
@@ -33693,7 +33693,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26973)
+## Tests (26975)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37134,7 +37134,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_vendor_utilisation.py | 4 |
 | tests/test_verdicts_b31.py | 5 |
 | tests/test_version_agreement.py | 5 |
-| tests/test_viewer_hop_speed_l137.py | 1 |
+| tests/test_viewer_hop_speed_l137.py | 3 |
 | tests/test_vision_ocr.py | 27 |
 | tests/test_vision_rows_row11.py | 10 |
 | tests/test_vocatives.py | 12 |
