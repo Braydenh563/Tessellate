@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 0 | 1 | 0 | 0 | 1 |
+| chat | 0 | 0 | 0 | 0 | 0 | 0 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 1 | 1 | 2 | 3 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 0 | 1 |
-| general | 0 | 1 | 1 | 0 | 6 | 2 |
-| all | 0 | 3 | 3 | 2 | 9 | 6 |
+| general | 0 | 1 | 1 | 0 | 5 | 2 |
+| all | 0 | 3 | 2 | 2 | 8 | 5 |
 
 ## graph
 
@@ -50,7 +50,6 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 
 Rows that cannot close on this machine's fake transport or headless Chromium.
 
-- [ ] **L-general-62** `general` blocked-hardware, S: Measure ocrScheduleFitDock with real Tesseract reading a page. From L708 (INBOX 1716). Evidence: library.js:7787 ocrScheduleFitDock is one rAF per frame already; no Tesseract binary in the cloud box, so the real-reader cost is unmeasured
 - [ ] **L-general-77** `general` blocked-hardware, S: Sign in from a real remote client such as claude.ai through a tunnel and approve in Settings. From L-world-class-560 leftover (d1b586e89, was L-general-64). Evidence: Needs the owner's machine and a real remote client; only TestClient tests and scratchpad/ui-sweeps/mcp-scope-560.js (light, 1440) ran. Owner decided 2026-11-29: the owner runs it; steps in docs/MCP.md, Check a remote sign-in
 - [ ] **L-ui-modernisation-290** `ui-modernisation` owner-call, S: Find the surface with no vertical gap by the density census and fix it with tokens. From docs/roadmap/UI_MODERNISATION_PLAN.md:924 (owner list 2026-10-10). Evidence: Owner: 'No vertical gap'. Surface unnamed; find it with the density census (scratchpad/ui-sweeps/space.js) and fix under the spacing tokens. Census 2026-12-05 (wc-lane-h1, scratch vgap probe: stacked sibling boxes with their own fill, visible border or shadow and a rounded edge, under 2px apart; it catches a planted pair): 0 pairs on 9 tabs (dashboard, notes, library, chat, graph, timeline, reminders, documents, boards) and 11 Settings panes at 1440x900 and 390x844, 14 notes. Recommendation (standing order 3): ask the owner for the screen; nothing to fix until it is named.
 - [ ] **L-general-104** `general` blocked-hardware, M: Desktop companion in-place warps: confirm on Windows the corner loop is gone and that the hang to a new title bar does not loop. From owner-2026-12-05. Evidence: src/tessellate/core/overlay/engine.py _step_aside; owner log: hang spots 1, frames 366x448 vs 285x316
@@ -62,7 +61,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-101** `general` blocked-hardware, M: Desktop companion frames: time a real draw on Windows (owner saw 48 frames in 70.2 s before the batching). From owner-2026-12-05. Evidence: frontend/js/desk-frames.js deskFramesNext; Chromium 250 ms a round trip: 35.3 s to 5.5 s
 - [ ] **L-ui-modernisation-280** `ui-modernisation` blocked-hardware, S: Phone bar and More sheet on a real phone: safe-area insets and the smooth scroll-to-top under reduced motion. From UI_MODERNISATION_PLAN, INBOX 1314. Evidence: headless Chromium resolves safe-area insets to 0; built 2026-10-19 (phone-more.js, the five-column bar)
 - [ ] **L-ui-modernisation-281** `ui-modernisation` open, S: Capture a thought: caret reported 3 lines tall on an empty body. From owner bug, hub 2026-12-05. Evidence: Not reproduced at head: caret in the empty #entry-content measured 20px tall (line-height 23.2px) at 1440, 800 and 390, on first focus, refocus, programmatic clear and Esc. Re-measured 2026-12-05 (wc-lane-h1) on the mounted CodeMirror surface by pixel diff (caret shown against hidden): 24px at 1440, 23px at 390, one .cm-line (24px); the placeholder is absolute, 71px and 118px tall, and takes no line height in Chromium. Only Chromium is installed here; a WebKit or Firefox caret sized from the placeholder widget is the one untested case. Needs the owner's browser and build.
-- [ ] **L-chat-280** `chat` partly, M: Choose the model by task complexity, not only by caller. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: routing is by caller. Verify in code first.
 - [ ] **L-ui-modernisation-294** `ui-modernisation` owner-call, S: Decision 24 against INBOX 904: the About heading reads Tessellate Notes. From docs/roadmap/UI_MODERNISATION_PLAN.md:1081. Evidence: Decision 24 (2026-10-27) says the word notes is gone from the About group; frontend/surfaces/settings.html:5365 still has <h3>Tessellate Notes</h3> and tests/test_about_name_904.py pins it (INBOX 904 B15: 'Tessellate Notes, Tessellate for short'). Two owner calls disagree; the newer date wins, and neither is dated against the other here. Either drop the word and that test's heading, or amend decision 24.
 - [ ] **L-general-108** `general` blocked-hardware, S: Build docker/Dockerfile and run docker/compose.yaml on a machine with a daemon: image offline, /mcp and the OAuth metadata answer the host through the published loopback port (TESSELLATE_PUBLISHED_ON_LOOPBACK). From L-world-class-560 leftover (d1b586e89, was L-general-63). Evidence: Needs the owner's machine with a Docker daemon; the agent's container had a CLI and no daemon. Owner decided 2026-11-29: the owner runs it; steps in docs/DOCKER.md, Check a build on your machine
 - [ ] **L-general-107** `general` blocked-hardware, S: Re-measure RapidOCR box positions on a real scan after the merged input preparation. From merge of sharp-hypatia into world-class-plan, 2026-12-05. Evidence: src/tessellate/core/ocr.py: theirs' _rapidocr_prepared kept, ours' _rapidocr_input removed; corners no longer divided by scale
