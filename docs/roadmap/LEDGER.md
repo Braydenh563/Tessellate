@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 4 | 1 | 2 | 3 | 5 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 3 | 0 | 0 | 5 | 3 |
-| all | 0 | 12 | 1 | 2 | 8 | 13 |
+| general | 0 | 4 | 0 | 0 | 5 | 4 |
+| all | 0 | 13 | 1 | 2 | 8 | 14 |
 
 ## graph
 
@@ -47,6 +47,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## general
 - [ ] **L-general-113** `general` open, M: In-app companion jitters and rescales in the chat corner; avatars-state.js timers burn 665 ms/s idle. From owner 2026-12-05 screenshot + log. Evidence: Owner: in-app companion is stuck moving a little left to right in the bottom corner getting larger and then smaller and looks like it is jumping. Screenshot: it sits on the chat dock over the Ask/Agent pill. Log: idle 665ms on chat: main thread 665 ms/s for 10 s with no input; timers: avatars-state.js 1759ms x53, avatars-follow.js nameMarkBuddyTempo 7ms x8, avatars-place.js nameMarkBuddyCheck 3ms x26; animations: #nm-buddy 11.
 - [ ] **L-general-114** `general` open, M: Desk companion overlay ready after a start timeout trips an assertion; the desk companion falls back to Atlas instead of the owner look. From owner 2026-12-05 log. Evidence: Log: overlay: the window thread did not start within 10.0 s; overlay: setup failed; runner.py _apply line 802 assert engine is not None and spr is not None and host is not None AssertionError (from _ready on the ready event); fell back to the card window. Also: the app window gave no look, keeping an Atlas look (the owner earlier: the desktop companion cant be my custom one, it goes to atlas).
+- [ ] **L-general-115** `general` open, S: SearXNG: an enabled engine still answers 403 and suspends for 180 s; full traceback in the app log. From owner 2026-12-05 log. Evidence: Owner's log: SearXNG traceback ending searx.exceptions.SearxEngineAccessDeniedException: HTTP error 403 (suspended_time=180) from searx/network/raise_for_httperror.py. searxng_settings.py already drops google, bing and brave for exactly this; another enabled engine still 403s on a home IP (engine name is on the log line above the traceback). Find which default engines 403 without a key or from home IPs (startpage, qwant, duckduckgo candidates), drop them in searxng_settings.py with the reason, and log an engine suspension as one line, not a traceback.
 
 ## Owner calls
 
