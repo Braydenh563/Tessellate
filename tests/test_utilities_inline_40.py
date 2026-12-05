@@ -78,7 +78,7 @@ def test_the_palette_reads_the_same_route_and_puts_the_answer_first():
     answer = _block("paletteUtilityAnswer")
     assert "/utilities/work?q=" in answer
     #: Enter copies: the row's run copies the answer, said once.
-    assert "copyToClipboard(" in answer and 'toast("Copied' in answer
+    assert "copyToClipboard(" in answer and 'toast(voiceLine("done", "Copied the answer"))' in answer
     #: The answer arrives after the keystroke: the palette redraws only while the words are the same.
     assert 'renderPalette($("palette-input").value)' in answer
 
