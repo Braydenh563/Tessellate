@@ -1,4 +1,6 @@
-"""Back after closing Settings never reopens it (L-world-class-356, wc-109, 421 j).
+"""Source text: history entries for Settings panes are browser history behaviour set up in router-overlays.js, which pytest cannot run.
+
+Back after closing Settings never reopens it (L-world-class-356, wc-109, 421 j).
 
 Each pane visited inside Settings is a history entry of its own. The close
 stepped back off one, so with panes changed Back landed on another Settings

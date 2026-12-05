@@ -1,4 +1,6 @@
-"""A tab press reads no layout it has just dirtied (INBOX 1534, second pass).
+"""Source text: a tab press reading no layout is a property of CSS and frontend JS, which a Chromium sweep measures; pytest has no browser.
+
+A tab press reads no layout it has just dirtied (INBOX 1534, second pass).
 
 Measured at 4x CPU with `scratchpad/ui-sweeps/tabstyle1102.js` (the stack of
 every forced style or layout pass in a press): the Dashboard press paid 21ms
