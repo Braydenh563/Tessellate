@@ -71,7 +71,8 @@ def test_ticking_the_reminder_ticks_the_step(client, session):
     acts.run(session, _plan(session, "remind me about Fix the graph friday")["card"]["steps"])
     session.commit()
     reminder = session.query(Reminder).one()
-    assert client.post(f"/reminders/{reminder.id}/complete").status_code == 200
+    done = client.post(f"/reminders/{reminder.id}/complete")
+    assert done.status_code == 200
     session.expire_all()
     assert _step(session, goal, "Fix the graph").done_at is not None
     assert _step(session, goal, "Record the demo").done_at is None
