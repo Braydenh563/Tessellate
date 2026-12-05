@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Background art: ripples read better (ring alpha 0.5 to 1, stroke 1.5 to 2.5px, darker light-theme ink, dark cap 0.1 to 0.22); ring-only peak step 18 to 37 of 255 (light), 24 to 41 (dark).
 - Owner bugs: the lightbox picture button wears the copy glyph (the read-text button moves to text-aa); glass opacity now moves the solid palettes too (71 surfaces, alpha 1 to 0.53 to 0.05, was 0); Appearance sliders only restyle (background rebuilds per 11-step drag 11 to 0; bg intensity rebuilds once on release); glass labels say the direction.
 - Lag (mapperf, links do not double a branch drag): a rigid link inside a dragged branch is the drag layer's alone, so the drop's save no longer compiles and rewrites its path in the drop frame (300 links: the save's 57ms of script gone from the drop; CI drop 25.2ms without links, 57.8 with)
 - Companion: the rig's observer reaches the flat picture through `globalThis`, so a class change before atlas-life.js loads no longer throws "atlasTailCalm is not defined" (companionmenu, six menus that did not open)

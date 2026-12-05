@@ -13,6 +13,7 @@ const { boot } = require('./lib.js');
     applyAppearance(); startBgArt();
   });
   await page.evaluate(() => { for (const el of document.body.children) if (!el.matches('#bg-art-canvas, .bg-art-canvas, .bg-art-layer')) el.style.visibility = 'hidden'; });
+  await page.evaluate(() => document.querySelectorAll('[class*=companion],[id*=companion],[class*=buddy]').forEach((el) => (el.style.display = 'none')));
   const th = process.env.THEME || 'light';
   for (let i = 0; i < Number(process.env.SNAPS || 6); i++) { await page.waitForTimeout(1500); await page.screenshot({ path: `${out}/${th}-${i}.png` }); }
   console.log(await page.evaluate(() => JSON.stringify({ style: prefs.get('bg-style'), op: getComputedStyle(document.documentElement).getPropertyValue('--bg-art-opacity'), canvas: !!document.querySelector('.bg-art-canvas'), opacity: document.querySelector('.bg-art-canvas') && getComputedStyle(document.querySelector('.bg-art-canvas')).opacity })));
