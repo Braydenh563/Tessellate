@@ -31,15 +31,21 @@
   //: still renders, under its own name, rather than vanishing: a switch the
   //: person cannot see is a switch they cannot turn off, which is the one
   //: thing this section exists to prevent.
+  //: The third word is what a model changes, read from the code (L-chat-279): "works" runs by rule with none
+  //: (`margin.read` without `judge`, `resurface`, the grounding check, the correction memory); "better" has a rule
+  //: pass and asks a model for more (`facts.run_pass` claims, the open-question pairing); "needs" cannot run
+  //: without one (the bench compares installed models).
   const LEARNED_SWITCH_COPY = {
-    night_shift: ["Night shift", "Reads notes you have added or changed and works out what they claim."],
-    margin_reader: ["Margin reader", "Adds notes in the margin of a note as you read it."],
-    open_questions: ["Open questions", "Collects the questions your notes leave unanswered."],
-    resurfacing: ["Resurfacing", "Brings notes you have not looked at in a while back to the dashboard."],
-    evidence_checks: ["Evidence checks", "Shows each sentence of an answer beside the passage in your notes it came from."],
-    corrections: ["Learning from corrections", "Remembers when you refile a note or dismiss a suggestion, and stops repeating it."],
-    model_bench: ["Model bench", "Compares your installed models on your own notes."],
+    night_shift: ["Night shift", "Reads notes you have added or changed and works out what they claim.", "better"],
+    margin_reader: ["Margin reader", "Adds notes in the margin of a note as you read it.", "works"],
+    open_questions: ["Open questions", "Collects the questions your notes leave unanswered.", "better"],
+    resurfacing: ["Resurfacing", "Brings notes you have not looked at in a while back to the dashboard.", "works"],
+    evidence_checks: ["Evidence checks", "Shows each sentence of an answer beside the passage in your notes it came from.", "works"],
+    corrections: ["Learning from corrections", "Remembers when you refile a note or dismiss a suggestion, and stops repeating it.", "works"],
+    model_bench: ["Model bench", "Compares your installed models on your own notes.", "needs"],
   };
+  const LEARNED_MODEL_LINE = { works: "Works without a model.", better: "Better with a model.", needs: "Needs a model." };
+
 
   //: The master, which is not one of the seven: `facts.switches()` reports it
   //: alongside them and, when it is on, reports every other one as off.
@@ -149,16 +155,23 @@
 
     for (const [name, value] of Object.entries(switches)) {
       if (name === LEARNED_MASTER) continue;
-      const [title, hint] = LEARNED_SWITCH_COPY[name] || [name.replace(/_/g, " "), ""];
-      const { row, box } = learnedRow(title, hint);
+      const [title, hint, needs] = LEARNED_SWITCH_COPY[name] || [name.replace(/_/g, " "), "", ""];
+      //: A switch that needs a model says so, and with none connected it is greyed with the reason, as the chat picker does.
+      const noModel = needs === "needs" && aiIsOff();
+      const { row, box } = learnedRow(title, [hint, LEARNED_MODEL_LINE[needs], noModel ? "No model is connected, so it cannot run." : ""].filter(Boolean).join(" "));
       box.checked = Boolean(value);
+      if (noModel) {
+        box.disabled = true;
+        row.classList.add("disabled-row");
+        row.dataset.needsModelOff = "1";
+      }
       //: Disabled rather than hidden while paused: the master says these are
       //: off, and a row that disappeared would leave no way to see what the
       //: master is holding down. `.disabled-row` is the app's own class for
       //: exactly this ("a row whose parent control is switched off"), so the
       //: seven dim together rather than each switch greying on its own.
-      box.disabled = paused;
-      row.classList.toggle("disabled-row", paused);
+      box.disabled = paused || noModel;
+      row.classList.toggle("disabled-row", paused || noModel);
       box.addEventListener("change", async () => {
         await learnedSetSwitch(name, box.checked);
       });
@@ -172,6 +185,11 @@
         : "";
     }
   }
+
+  //: A model connecting or going away changes which row is greyed (the Model bench), so the list is read again.
+  document.addEventListener("mm-model-gate", () => {
+    if ($("learned-switches")?.childElementCount) renderLearnedSwitches();
+  });
 
   async function learnedSetSwitch(name, value) {
     try {

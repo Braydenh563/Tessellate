@@ -845,7 +845,7 @@
             <ul id="persona-list" class="entry-list"></ul>
             <div class="settings-group">
             <h3>Answer style</h3>
-            <p class="muted">How Atlas words its answers, whichever persona is active.</p>
+            <p class="muted">How Atlas words its answers, whichever persona is active. With no model, Concise answers with the first note and Detailed names more notes.</p>
               <!-- A labelled row like every other field in this pane: the
                    select sat alone under its heading, off the pane's
                    label-left, field-right grid. -->
@@ -5335,23 +5335,26 @@
             <div class="settings-group about-hero">
               <div id="about-emblem" class="emblem" aria-hidden="true"></div>
               <h3>Tessellate Notes</h3>
-              <p class="muted">
+              <p class="muted about-lead">
                 A 100% offline, local-first notebook where a local AI files your
                 thoughts and answers questions about them. Your data never leaves
-                this computer.
+                this computer. Tessellate for short, formerly MemoryMap AI.
               </p>
-              <p class="muted">Tessellate for short. Formerly MemoryMap AI.</p>
-              <p class="muted" id="about-version"></p>
-              <p class="muted">Free software, licensed under the GNU Affero General Public License v3.
-                <a id="about-github" href="https://github.com/Braydenh563/Tessellate" target="_blank" rel="noopener">Source and releases on GitHub</a>.</p>              <!-- How much the companion moves and why (`nameMarkBuddyMotion`):
-                   checkable here when it seems not to move. -->
-              <p class="muted" id="about-motion"></p>
-              <!-- ROADMAP item C: several extras only take effect on restart
-                   and the app said so without ever offering one. Hidden by
-                   default (not-restart-capable builds: the browser tab, or
-                   desktop on a non-Windows box, have no way to act on this
-                   at all) and shown once app.js's own /system/console-mode-
-                   style probe confirms it can actually do something. -->
+              <!-- The facts as tiles (L-ui-modernisation-36): one value each, read on every open by
+                   `refreshAboutPane`; "Copy details" puts the same lines on the clipboard for a bug report. -->
+              <dl class="about-facts" id="about-facts">
+                <div class="about-fact"><dt>Version</dt><dd id="about-version">&mdash;</dd></div>
+                <div class="about-fact"><dt>Address</dt><dd id="about-address">&mdash;</dd></div>
+                <div class="about-fact"><dt>Build</dt><dd id="about-build">&mdash;</dd></div>
+                <div class="about-fact"><dt>Running since</dt><dd id="about-started">&mdash;</dd></div>
+                <div class="about-fact"><dt>Data folder</dt><dd id="about-data">&mdash;</dd></div>
+                <div class="about-fact"><dt>Companion motion</dt><dd id="about-motion">&mdash;</dd></div>
+                <div class="about-fact"><dt>Licence</dt><dd>GNU Affero General Public License v3.
+                  <a id="about-github" href="https://github.com/Braydenh563/Tessellate" target="_blank" rel="noopener">Source and releases on GitHub</a></dd></div>
+              </dl>
+              <div class="row about-facts-actions">
+                <button id="about-copy-details" class="ghost small" type="button"><i class="ph ph-copy ph-lead" aria-hidden="true"></i> Copy details</button>
+              </div>
               <div class="row hidden" id="about-restart-row">
                 <button id="about-restart" class="ghost small" type="button">Restart Tessellate</button>
                 <button id="about-force-reload" data-shortcut="forceReload" class="ghost small" type="button"

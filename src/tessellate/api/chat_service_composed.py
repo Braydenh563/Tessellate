@@ -22,7 +22,7 @@ from tessellate.api.chat_web import _can_start_searxng, _offer_events, _search_s
 from tessellate.api.chat_said import _says_cannot, _ROWS_KEPT, _asked_before, _awareness, _cited_titles, _cited_bodies, _current_notes, _older_dates, _first_cited_has_list, _linked_notes, _name_documents, _newest_titles, _open_note_answer, _remember_rows, _reply_seed, _row_source, _rows_key, _search_footer, _suggest_events, _with_words_only
 from tessellate.api.chat_turn import _composed_support, _frame_events, _not_again, _with_frame, _insight_level, _insight_memory, _may_digest, _verdicts
 
-from tessellate.api.chat_service_assist import _composer_embed, _composer_voice, _web_answer, _web_events
+from tessellate.api.chat_service_assist import _composer_embed, _composer_style, _composer_voice, _web_answer, _web_events
 from tessellate.api.chat_service_offline import _changed_line, _unplaced_events, _with_lapsed, _with_older
 
 
@@ -80,7 +80,7 @@ def _earlier_rows(question: str, current: list, today) -> list:  # noqa: ANN001
         return _ROWS_KEPT[key]
     try:
         result = composer_digest.answer(question, current, today=today, voice=_cs()._answer_voice()) or composer.compose(
-            question, current, today=today, voice=_composer_voice(), now=user_now(deps.get_config()).replace(tzinfo=None)
+            question, current, today=today, voice=_composer_voice(), style=_composer_style(), now=user_now(deps.get_config()).replace(tzinfo=None)
         )
     except Exception:  # noqa: BLE001  # the words of the earlier answers still stand
         logging.getLogger("tessellate.chat").exception("chat: an earlier question could not be answered again for its sources")
@@ -108,6 +108,7 @@ def _compose_over(req: _StreamRequest, prepared: dict, follow, current: list, to
         said="\n".join([follow.said, _told_sources(req, current, today)]) if follow and follow.kind == "more" else follow.said if follow else "",
         voice=_composer_voice(),
         register=_cs()._chat_voice(req),
+        style=_composer_style(),
         #: The turn before's answer, so this one opens differently (INBOX 741).
         previous=str(req.history[-1].get("answer") or "") if req.history else "",
         now=user_now(deps.get_config()).replace(tzinfo=None),

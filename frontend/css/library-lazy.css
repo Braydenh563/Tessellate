@@ -859,7 +859,8 @@
    could see. The footer keeps its own hairline and the space above it. */
 .skill-card .skill-card-header > .skill-card-title,
 .skill-card > .skill-card-desc,
-.skill-card > .skill-card-when {
+.skill-card > .skill-card-when,
+.skill-card > .skill-card-gate {
   margin: 0;
 }
 
