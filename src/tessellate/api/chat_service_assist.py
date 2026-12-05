@@ -253,10 +253,10 @@ def _notes_answer_due(req: _StreamRequest, tool: str, result: object, notes: lis
 
 def _goal_days_wait(session) -> bool:  # noqa: ANN001
     """An open goal with a target day is on the agenda too (L-chat-281), so the composer answers."""
-    from tessellate.ai import goal_agenda
+    from tessellate.ai import composer_plan
     from tessellate.repo import goals as goals_repo
 
-    return bool(goal_agenda.open_days(goals_repo.page(session, state="open")["goals"]))
+    return bool(composer_plan.open_goal_days(goals_repo.page(session, state="open")["goals"]))
 
 
 def _reminder_window_args(tool: str, asked: str, now, drawn):  # noqa: ANN001

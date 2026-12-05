@@ -26,6 +26,8 @@ def _lab_modules() -> dict[str, list[str]]:
 
 def _app_modules() -> dict[str, list[str]]:
     app = (JS / "app.js").read_text(encoding="utf-8").split("const LAZY_MODULES = {", 1)[1].split("\n};", 1)[0]
+    #: The map grew a sibling file: lazy-entries.js adds its own rows with `Object.assign(LAZY_MODULES, {...})`.
+    app += (JS / "lazy-entries.js").read_text(encoding="utf-8").split("Object.assign(LAZY_MODULES, {", 1)[1].split("\n});", 1)[0]
     return {m.group(1): re.findall(r'"([^"]+)"', m.group(2)) for m in re.finditer(r"^\s+(\w+):\s*\[([^\]]*)\],", app, re.M)}
 
 

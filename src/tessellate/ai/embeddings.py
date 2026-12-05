@@ -369,11 +369,12 @@ def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa
         #: model chosen earlier that now reads as the default) is filled here
         #: like a note with none.
         current = service.backend_id()
-        #: A malformed blob (empty, or not a whole number of float32s) is
+        #: A malformed blob (empty, or neither whole float32s nor the half-width
+        #: form, `core/packed_vector.py`: a 0x01 marker and an odd length) is
         #: skipped by search and so is missing too; `_write_vector` replaces it.
-        malformed = (func.length(EmbeddingRecord.embedding) == 0) | (
-            func.length(EmbeddingRecord.embedding) % 4 != 0
-        )
+        size = func.length(EmbeddingRecord.embedding)
+        packed = (size % 2 == 1) & (size >= 3) & (func.hex(func.substr(EmbeddingRecord.embedding, 1, 1)) == "01")
+        malformed = (size == 0) | ((size % 4 != 0) & ~packed)
         missing = session.scalars(
             select(Entry)
             .outerjoin(

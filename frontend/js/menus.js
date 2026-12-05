@@ -1677,5 +1677,5 @@
       icon.classList.add(pressed ? on : off);
     }
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["aria-pressed"], subtree: true });
-  Object.assign(window, { HISTORY_ACTION_WORDS, buildMenuGroupButton, buildMenuItemButton, cardOpener, closeActionMenus, closeHelpPopovers, docBacklinkContext, dragFlag, escapeAndCapMenu, escapeMenuToBody, focusMenuItem, historyActorLabel, isEditConflict, menuSidePlan, nearestScrollParent, openActionMenu, openHelpPopovers, placeEscapedMenu, placeHelpPopover, restoreEscapedMenu, wireEscapedActionMenu, wireHelpPopover, wireMenuKeyboard });
+  Object.assign(window, { HISTORY_ACTION_WORDS, buildMenuGroupButton, buildMenuItemButton, cardOpener, closeActionMenus, closeHelpPopovers, docBacklinkContext, dragFlag, escapeAndCapMenu, escapeMenuToBody, focusMenuItem, historyActorLabel, isEditConflict, menuSidePlan, nearestScrollParent, openActionMenu, openHelpPopovers, placeEscapedMenu, placeHelpPopover, refitOpenMenu, restoreEscapedMenu, wireEscapedActionMenu, wireHelpPopover, wireMenuKeyboard });
 })();

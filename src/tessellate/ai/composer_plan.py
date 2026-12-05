@@ -18,7 +18,7 @@ import re
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
-from tessellate.ai import composer_done, composer_event_verdict, composer_frame, goal_agenda, question_noise, realise, recognise, study
+from tessellate.ai import composer_done, composer_event_verdict, composer_frame, question_noise, realise, recognise, study
 from tessellate.ai import recognise_questions
 from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
@@ -446,10 +446,21 @@ def _merge(reminders: list[Event], notes: list[Event]) -> list[Event]:
     return sorted(kept, key=lambda e: (e.day, e.kind != "reminder", e.at, e.text.lower()))
 
 
+def open_goal_days(goals: list[dict]) -> list[tuple[date, str]]:
+    """`(target day, title)` for each open goal (not a list, not achieved) with a target day, soonest first:
+    the agenda says the goal's own title, the words the Goals tab does (L-chat-281)."""
+    days = [(d, str(g.get("title") or "").strip()) for g in goals or [] if g.get("kind") == "goal" and not g.get("done_at") and (d := _iso_day(g.get("target_date")))]
+    return sorted(f for f in days if f[1])
+
+
+def _iso_day(text: object) -> date | None:
+    return date.fromisoformat(str(text)[:10]) if re.fullmatch(r"\d{4}-\d\d-\d\d", str(text or "")) else None
+
+
 def _goal_events(ctx: Ctx, start: date, end: date) -> tuple[list[Event], list[Event]]:
-    """The open goals' target days as agenda events (L-chat-281)."""
-    coming, overdue = goal_agenda.days(ctx.goals, ctx.now.date(), start, end)
-    return [Event(d, t, "goal") for d, t in coming], [Event(d, t, "goal") for d, t in overdue]
+    """The open goals' target days as agenda events: those in [start, end] from today on, and those overdue."""
+    found, today = open_goal_days(ctx.goals), ctx.now.date()
+    return [Event(d, t, "goal") for d, t in found if d >= today and start <= d <= end], [Event(d, t, "goal") for d, t in found if d < today]
 
 
 def events(ctx: Ctx, start: date, end: date) -> tuple[list[Event], list[Event]]:
