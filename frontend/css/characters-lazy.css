@@ -1211,26 +1211,24 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 @media all {
   :root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"]) #nm-buddy {
     /* `.nm-live .nm-atlas` in each: the idle drift below is written in an
-           `:is()` whose most specific branch names #nm-buddy, (1,6,0), and it
-           out-ranked every one of these (1,5,0) rules, so the skirt never swung
-           in a walk, a carry or a kick (atlasdepth2.js atlasgait: the lower layer ran
-           atl-skirt-idle while walking). */
-        &.nmb-walking .nm-live .nm-atlas.atl-layer-lower { animation: atl-lower-sway 0.68s ease-in-out infinite alternate; }
-
-    &.nm-buddy-dragging .nm-live .nm-atlas.atl-layer-lower { animation: atl-lower-flick 0.42s ease-in-out infinite alternate; }
-
-    &.nmb-act-kick .nm-live .nm-atlas.atl-layer-lower { animation: atl-lower-flick 0.6s ease-in-out 4 alternate; }
-
-    &:is(.nmb-act-swing, [data-pose="hang"].nmb-act-cheer) .nm-live .nm-atlas.atl-layer-lower { animation: atl-lower-flick 0.65s ease-in-out 4 alternate; }
-
-    &.nmb-act-dangle .nm-live .nm-atlas.atl-layer-lower { animation: atl-lower-sway 1.5s ease-in-out 4 alternate; }
-
+       `:is()` whose most specific branch names #nm-buddy, (1,6,0), and it
+       out-ranked every one of these (1,5,0) rules, so the skirt never swung
+       in a walk, a carry or a kick (atlasdepth2.js atlasgait: the lower layer ran
+       atl-skirt-idle while walking). */
+    &.nmb-walking .nm-live .atl-lw-root-lower { animation: atl-lower-sway 0.68s ease-in-out infinite alternate; }
+    &.nm-buddy-dragging .nm-live .atl-lw-root-lower { animation: atl-lower-flick 0.42s ease-in-out infinite alternate; }
+    &.nmb-act-kick .nm-live .atl-lw-root-lower { animation: atl-lower-flick 0.6s ease-in-out 4 alternate; }
+    &:is(.nmb-act-swing, [data-pose="hang"].nmb-act-cheer) .nm-live .atl-lw-root-lower { animation: atl-lower-flick 0.65s ease-in-out 4 alternate; }
+    &.nmb-act-dangle .nm-live .atl-lw-root-lower { animation: atl-lower-sway 1.5s ease-in-out 4 alternate; }
     /* His streams are heavier: a smaller swing at about half the pace
-           (atlas.js, the masculine `lowers`). */
-        &.nmb-walking .nm-live .nm-atlas.atl-layer-lower[data-atlas-look="masculine"] { animation: atl-lower-trail 1.25s ease-in-out infinite alternate; }
+       (atlas.js, the masculine `lowers`). */
+    &.nmb-walking .nm-live .atl-lw-root-lower[data-atlas-look="masculine"] { animation: atl-lower-trail 1.25s ease-in-out infinite alternate; }
+    &.nmb-act-dangle .nm-live .atl-lw-root-lower[data-atlas-look="masculine"] { animation: atl-lower-sway-heavy 2.4s ease-in-out 3 alternate; }
+  }
+}
 
-    &.nmb-act-dangle .nm-live .nm-atlas.atl-layer-lower[data-atlas-look="masculine"] { animation: atl-lower-sway-heavy 2.4s ease-in-out 3 alternate; }
-
+@media all {
+  :root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"]) #nm-buddy {
     /* **Atlas glides; it has no legs to step with** (the wrap-up ledger:
            idle, walk, float and wave per look). The companion's walk is a hop
            per step (`nmb-bob`, 0.3 to 0.4s), which on a legless figure read as
@@ -1301,28 +1299,6 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 .nm-atlas:not(.atl-figure) .nmp { opacity: 0; }
 
 .nm-atlas .nmp-bubble { opacity: 0; transition: opacity var(--motion-base) var(--ease-out); }
-
-@media all {
-  :is( :root[data-avatar-motion="always"]:not([data-motion="reduced"]) .nm-atlas[data-nm-on], :root:not([data-avatar-motion="off"]):not([data-motion="reduced"]) .nm-live .nm-atlas, :root[data-buddy-motion="full"]:not([data-avatar-motion="off"]) #nm-buddy .nm-live .nm-atlas, :root[data-avatar-motion="hover"]:not([data-motion="reduced"]) :is(li, .msg, .persona-picker, button, label, [role="option"]):hover .nm-atlas, :root[data-avatar-motion="hover"]:not([data-motion="reduced"]) .nm-atlas:hover ), :is( :root[data-avatar-motion="always"]:not([data-motion="reduced"]) .nm-atlas[data-nm-on], :root:not([data-avatar-motion="off"]):not([data-motion="reduced"]) .nm-live .nm-atlas, :root[data-buddy-motion="full"]:not([data-avatar-motion="off"]) #nm-buddy .nm-live .nm-atlas, :root[data-avatar-motion="hover"]:not([data-motion="reduced"]) :is(li, .msg, .persona-picker, button, label, [role="option"]):is(:focus-visible, :has(:focus-visible)) .nm-atlas, :root[data-avatar-motion="hover"]:not([data-motion="reduced"]) .nm-atlas:is(:focus-visible, :has(:focus-visible)) ) {
-    &.atl-layer-front { animation: atl-shimmer 5.6s ease-in-out infinite; }
-
-    /* Round 6: the feminine skirt's slow drift and the nebula's, wherever
-           the layered figure is drawn (the companion and the large view); the
-           companion's walk, carry and kick out-rank the skirt's with their own
-           rules (they name #nm-buddy). */
-        &.atl-layer-lower { animation: atl-skirt-idle 5.6s ease-in-out infinite alternate; }
-
-    &:is(.atl-layer-neb, .atl-layer-neb-front) { animation: atl-neb-drift 13s ease-in-out infinite alternate; }
-
-    /* INBOX 577: the stream's drift starts at its middle (the rest pose),
-           the near half a beat behind the far one. */
-        &:is(.atl-layer-neb, .atl-layer-neb-front) { animation-delay: -6.5s; }
-
-    &.atl-layer-neb-front { animation-delay: -5.4s; }
-
-    &.atl-layer-lower { animation-delay: -2.8s; }
-  }
-}
 
 @keyframes atl-buddy-wave {
   16%, 48%, 80% { transform: rotate(-78deg); }

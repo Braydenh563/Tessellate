@@ -15,7 +15,9 @@ AVATARS = Path(__file__).resolve().parent.parent / "frontend" / "js" / "avatars.
 
 def test_bar_shortcut_yields_to_a_kept_spot() -> None:
     """Source text: the branch order inside nameMarkBuddyTabChanged needs a booted companion, a reload and a tab switch; the throwsettle1402 sweep (scratchpad/ui-sweeps) measures where it lands in a browser."""
-    js = AVATARS.read_text(encoding="utf-8")
+    from tests._app_js import raw_with_pieces
+
+    js = raw_with_pieces("avatars.js")  # avatars.js split into avatars-*.js
     start = js.index('if ((nmb.perch === "bar" || nmb.perch === "hang") && !nmb.away) {')
     body = js[start : start + 900]
     kept = body.index("nameMarkBuddySpots()[tab]")

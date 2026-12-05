@@ -11,9 +11,9 @@ from __future__ import annotations
 
 import re
 
-from tests._app_js import script_file_text
+from tests._app_js import raw_with_pieces
 
-JS = script_file_text("library.js")
+JS = raw_with_pieces("library.js")  # Contents is library-contents.js now
 
 
 def test_contents_rows_with_headings_open_the_outline():

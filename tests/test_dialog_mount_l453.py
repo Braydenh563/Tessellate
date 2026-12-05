@@ -13,10 +13,13 @@ from __future__ import annotations
 from tests._app_js import app_js_text
 
 JS = app_js_text()
-MOUNT = '(document.querySelector("dialog[open]") || document.body).appendChild(overlay)'
+#: The other branch's host is the topmost open modal (`confirmDialog.host`), which a stacked pair of dialogs needs.
+MOUNT = "confirmDialog.host().appendChild(overlay)"
+HOST = 'confirmDialog.host = () => [...document.querySelectorAll("dialog:modal")].pop() || document.body;'
 
 
 def test_confirm_and_prompt_mount_in_the_open_dialog():
+    assert HOST in JS
     assert JS.count(MOUNT) >= 2
     for name in ("function confirmDialog(", "function promptDialog("):
         at = JS.index(name)

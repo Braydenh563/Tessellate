@@ -81,7 +81,8 @@ def test_b34_an_empty_board_keeps_one_line_after_its_card_is_put_away():
     html = (JS_DIR.parent / "index.html").read_text(encoding="utf-8")
     assert 'id="wb-empty-cue" class="muted empty-line wb-empty-cue hidden"' in html
     source = _js("whiteboard.js")
-    render = _between(source, "const wbBoardHolds = ", "// Render Sketches (SVG)")
+    # The hint sync is its own part now (`wbSyncEmptyHint`, whiteboard-render-more.js, L624).
+    render = _between(source, "const wbBoardHolds = ", "\n};")
     assert '"wb-empty-cue"' in render and "!(wbHintHidden && !wbIsMap() && wbBoardHolds === 0)" in render
     for button in ("wb-empty-hint-close", "wb-empty-hint-dismiss"):
         handler = _between(source, f'$("{button}")?.addEventListener', "});")

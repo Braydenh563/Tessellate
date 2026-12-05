@@ -1,4 +1,7 @@
-const { chromium } = require('playwright');
+// The pre-installed Playwright first; CI's e2e job has only `@playwright/test` (boottime step, test_boottime_ci.py).
+let chromium;
+try { ({ chromium } = require('playwright')); }
+catch (e) { ({ chromium } = require('@playwright/test')); }
 // The two questions a fresh data dir asks after unlock, answered the moment they
 // are drawn, on every document the context loads (an init script, so it is there
 // before the app is). `boot` calls it; a sweep that makes its own context calls

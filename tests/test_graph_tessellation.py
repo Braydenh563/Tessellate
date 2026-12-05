@@ -24,7 +24,6 @@ GRAPH = with_pieces("graph.js")
 CANVAS = canvas_text()
 TESS = (JS / "graph-tessellate.js").read_text(encoding="utf-8") if (JS / "graph-tessellate.js").exists() else ""
 HTML = index_html_text()
-APP = (JS / "app.js").read_text(encoding="utf-8")
 D3 = ROOT / "frontend" / "vendor" / "d3.v7.min.js"
 
 NODE = shutil.which("node")
@@ -445,5 +444,6 @@ def test_tessellate_is_defined_before_the_canvas_can_draw() -> None:
     graph-tessellate.js last, a draw graph-canvas.js had scheduled ran first
     and threw "gcTess is not defined" in gcDraw (undo.js, 30 page errors).
     """
-    bundle = APP[APP.index("graph: [") : APP.index("]", APP.index("graph: ["))]
+    entries = (JS / "lazy-entries.js").read_text(encoding="utf-8")  # the bundle table left app.js
+    bundle = entries[entries.index("graph: [") : entries.index("]", entries.index("graph: ["))]
     assert bundle.index("/js/graph-tessellate.js") < bundle.index("/js/graph-canvas.js")

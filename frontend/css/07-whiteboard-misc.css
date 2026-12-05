@@ -15597,10 +15597,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    on transforms only. Off and Reduce motion keep it still (avatars.js does
    not even run the timer then). `@media all` for the same reason as the
    faces above. */
-@media all {
-  :root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"]) #nm-buddy {
-  }
-}
 
 /* A nod: the head dips twice and comes back (avatars.js, the "nod" act). */
 
@@ -15686,24 +15682,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   overflow: visible;
 }
 
-@media all {
-  :root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"]) #nm-buddy {
-    /* `.nm-live .nm-atlas` in each: the idle drift below is written in an
-       `:is()` whose most specific branch names #nm-buddy, (1,6,0), and it
-       out-ranked every one of these (1,5,0) rules, so the skirt never swung
-       in a walk, a carry or a kick (atlasdepth2.js atlasgait: the lower layer ran
-       atl-skirt-idle while walking). */
-    &.nmb-walking .nm-live .atl-lw-root-lower { animation: atl-lower-sway 0.68s ease-in-out infinite alternate; }
-    &.nm-buddy-dragging .nm-live .atl-lw-root-lower { animation: atl-lower-flick 0.42s ease-in-out infinite alternate; }
-    &.nmb-act-kick .nm-live .atl-lw-root-lower { animation: atl-lower-flick 0.6s ease-in-out 4 alternate; }
-    &:is(.nmb-act-swing, [data-pose="hang"].nmb-act-cheer) .nm-live .atl-lw-root-lower { animation: atl-lower-flick 0.65s ease-in-out 4 alternate; }
-    &.nmb-act-dangle .nm-live .atl-lw-root-lower { animation: atl-lower-sway 1.5s ease-in-out 4 alternate; }
-    /* His streams are heavier: a smaller swing at about half the pace
-       (atlas.js, the masculine `lowers`). */
-    &.nmb-walking .nm-live .atl-lw-root-lower[data-atlas-look="masculine"] { animation: atl-lower-trail 1.25s ease-in-out infinite alternate; }
-    &.nmb-act-dangle .nm-live .atl-lw-root-lower[data-atlas-look="masculine"] { animation: atl-lower-sway-heavy 2.4s ease-in-out 3 alternate; }
-  }
-}
+/* The lower layer's gait rules: characters-lazy.css (L-world-class-350). */
 
 /* **Limbs in motion** (INBOX 469, the owner: "have the arms and legs be
    used a bit for various position, action etc changes and transitions").
@@ -15714,10 +15693,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    adds to the pose's own transform. The one-shot gestures (a leap, a
    glide, a float, a new act) are avatars.js's `NMB_LIMB_MOVES`. Still
    under Off and Reduce motion. */
-@media all {
-  :root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"]) #nm-buddy {
-  }
-}
 
 /* INBOX 568: her right arm hangs at rest, so the wave rises from there to
    the old wave's angles less a right angle, and settles back. */

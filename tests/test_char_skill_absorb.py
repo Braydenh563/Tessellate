@@ -29,7 +29,8 @@ def test_tags_come_from_the_tag_arguments_strings_and_lists_stripped():
     keys = sr._tag_arguments({"tool": "add_tags"})
     first = next(k for k in keys if k != "new")
     state = _fold({"type": "tool", "tool": "x", "arguments": {first: [" a ", "", 3, "b", "a"]}})
-    assert state["tags"] == ["a", "b"]
+    # A tag named again moves to the end: `_remember` keeps newest last (owner's eval, 2026-11-29).
+    assert state["tags"] == ["b", "a"]
     assert _fold({"type": "tool", "arguments": {first: "solo", "other": "no"}})["tags"] == ["solo"]
     assert "tags" not in _fold({"type": "tool", "arguments": {first: None}})
     assert "tags" not in _fold({"type": "tool", "arguments": "not a dict"})

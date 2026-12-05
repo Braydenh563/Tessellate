@@ -109,6 +109,7 @@ def test_the_group_control_is_lazy_and_persisted():
     assert lazy.lstrip().split("\n", 2)[-1].lstrip().startswith("(() => {") or "(() => {" in lazy
     assert "Object.assign(window, { chatGroups })" in lazy
     assert 'prefs.set("chatSidebarGroup"' in lazy and "kebabMenu(" in lazy
-    boot = (root / "js" / "sheets-selects.js").read_text(encoding="utf-8")
+    # The chat list itself is lazy now (chat-list.js, the boot gzip margin); it loads chat-groups.js in turn.
+    boot = (root / "js" / "chat-list.js").read_text(encoding="utf-8")
     assert 'lazyScript("/js/chat-groups.js")' in boot
     assert "chat-groups.js" not in (root / "index.html").read_text(encoding="utf-8")
