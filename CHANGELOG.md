@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Cascade layers: the order (tokens, base, components, surfaces, overrides) is declared and the token-only :root blocks sit in @layer tokens; no computed style moved across 36,000 elements (L-ui-modernisation-1, first seam).
 - The whiteboard's round tools read `--control-h-body` instead of a 36px literal; the 1.5rem hit-square token waits on the token budget (L-ui-modernisation-40).
 - Gallery tiles build their tick, delete, rename and action menu outside the loop: `filterLibraryImagesGallery` 1,568 to 1,217 lines (L-ui-modernisation-42).
 - The command palette opens with a Recent group, the last four commands run, ahead of the fixed groups; clearing the usage counts clears it too (L-ui-modernisation-43).
