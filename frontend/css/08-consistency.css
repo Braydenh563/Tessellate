@@ -6401,6 +6401,17 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 .tab-page:not(.hidden) {
   transition: opacity var(--ui-base) var(--ease-out), translate var(--ui-base) var(--ease-out);
 }
+/* A sub-tab's panel fades in on a switch (L414): `showNotesSection` sets the
+   class only on a Notes page already shown, so an arrival never fades twice.
+   Opacity only, from 0.4 like the page, over `--ui-base` (0s when motion is off). */
+.section-arriving {
+  animation: section-in var(--ui-base) var(--ease-out);
+}
+@keyframes section-in {
+  from {
+    opacity: 0.4;
+  }
+}
 @starting-style {
   .tab-page:not(.hidden) {
     opacity: 0.4;

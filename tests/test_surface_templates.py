@@ -418,3 +418,29 @@ def test_a_documents_open_does_not_build_the_notes_or_library_pages():
     assert '$("entry-list")?.dataset.lastCard' not in nav
     focus = _src("documents-focus.js")
     assert 'onSurface("notes", () => {' in focus and "#tab-notes .doc-toolbar" in focus
+
+
+@needs_node
+def test_a_fill_for_a_control_of_a_nested_surface_waits_for_that_surface_not_its_parent():
+    """The Ask answerer select (settings-models.js) is filled while Settings is unparsed, so only the parent
+    can name the id; building the parent left it in a nested surface not yet drawn, and the fill ran on a
+    null element ("Cannot set properties of null (setting 'value')")."""
+    result = _run(
+        """
+        const seen = [];
+        SURFACES.set('outer', { tpl: { dataset: {}, text: ' id="x"' }, after: [], done: false });
+        SURFACES.fill('x', (el) => seen.push(el && el.id));
+        const outer = SURFACES.get('outer');
+        outer.done = true;
+        SURFACES.set('inner', { tpl: { dataset: {}, text: ' id="x"' }, after: [], parent: 'outer', done: false });
+        let thrown = null;
+        try { outer.after.splice(0).forEach((run) => run()); } catch (error) { thrown = error.message; }
+        const before = seen.slice();
+        live.add('x');
+        const inner = SURFACES.get('inner');
+        inner.done = true;
+        inner.after.splice(0).forEach((run) => run());
+        console.log(JSON.stringify({ thrown, before, seen }));
+        """
+    )
+    assert result == {"thrown": None, "before": [], "seen": ["x"]}, result

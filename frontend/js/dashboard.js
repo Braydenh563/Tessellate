@@ -1730,7 +1730,7 @@ function renderFeatures(query) {
     : `${shown} things Tessellate can do`;
   if (!shown) {
     const none = document.createElement("p");
-    none.className = "muted";
+    none.className = "muted empty-line";
     none.textContent = "Nothing matches that: try another word.";
     list.appendChild(none);
   }

@@ -151,7 +151,7 @@
       returnFocus?.focus?.();
     };
     const blurb = document.createElement("p");
-    blurb.className = "muted";
+    blurb.className = "muted empty-line";
     blurb.textContent = "Nothing is removed from here. These are the steps for this computer.";
     const steps = document.createElement("ol");
     steps.className = "uninstall-steps";

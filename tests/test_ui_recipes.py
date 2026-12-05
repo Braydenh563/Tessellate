@@ -4889,11 +4889,15 @@ def test_the_note_edit_forms_attach_a_link_opens_the_picker() -> None:
     assert "note-edit-related-toggle" in related and "list.hidden = true" in related
 
 
-def test_a_notes_strip_is_one_icon_row_that_never_folds() -> None:
+def test_a_notes_strip_is_one_icon_row_and_only_capture_folds() -> None:
     """INBOX 616: the folded strip was an empty band with three icons and a
     caret, and B, I, S were typed letters beside Phosphor icons. The note
-    strip (Capture's and the edit form's clone) is icons only, at every width,
-    and `applyDocToolbarCollapsed` leaves it out of the fold."""
+    strip (Capture's and the edit form's clone) is icons only, at every width.
+    **Intent moved 2026-12-01 (the owner: once open it could not be folded
+    again, and folded it was an empty grey bar):** Capture's strip
+    (`#note-toolbar`) now folds from a visible caret, remembered, and folds to
+    a quiet row with no fill; only the edit form's clone (no id) is left out of
+    the fold, which is what INBOX 616 protected."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     strip = html[html.index('id="note-toolbar"'):]
     strip = strip[: strip.index("</div>")]
@@ -4901,7 +4905,8 @@ def test_a_notes_strip_is_one_icon_row_that_never_folds() -> None:
     for icon in ("ph-text-b", "ph-text-italic", "ph-text-strikethrough", "ph-code-simple"):
         assert icon in strip
     docs = _function_body(documents_text(), "applyDocToolbarCollapsed")
-    assert 'collapsed && !bar.classList.contains("note-toolbar")' in docs
+    assert 'bar.classList.contains("note-toolbar") && bar.id !== "note-toolbar"' in docs
+    assert 'collapsed && !keepsOpen' in docs
     css = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
     rule = css.index(".note-toolbar .toolbar-word {")
     assert "@media" not in css[css.rfind("}", 0, rule) : rule]
@@ -8412,7 +8417,6 @@ def test_the_map_of_meaning_names_groups_and_draws_ties_with_one_recipe() -> Non
 
 def test_a_glyph_swapping_toggle_is_complete() -> None:
     """L457: `data-glyph-on` needs its `-off`, `aria-pressed` and a glyph that is one of the two."""
-    import re
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1] / "frontend"
@@ -8429,3 +8433,18 @@ def test_a_glyph_swapping_toggle_is_complete() -> None:
             icon = re.search(r'<i class="ph ([^" ]+)', html)
             assert icon and icon.group(1) in (on, off.group(1)), f"{path.name}: glyph is neither state"
     assert found >= 2
+
+
+def test_a_muted_empty_line_built_in_js_is_the_recipe():
+    """L765 (owner 2026-11-12: align to the recipe): an element a script gives `muted` and then fills
+    with "No ..." or "Nothing ..." is `.empty-line`, as the static `<p id="...-empty">` lines are."""
+    off = []
+    for path in sorted((ROOT / "frontend" / "js").glob("*.js")):
+        lines = path.read_text(encoding="utf-8").split("\n")
+        for i, line in enumerate(lines):
+            made = re.match(r'\s*(\w+)\.className = "(muted[^"]*)";', line)
+            if not made or "empty-line" in made.group(2):
+                continue
+            if re.search(rf'\b{made.group(1)}\.textContent = [`"\'](No |Nothing )', "\n".join(lines[i + 1 : i + 5])):
+                off.append(f"{path.name}:{i + 1}")
+    assert not off, f"an empty line off the recipe: {off}"

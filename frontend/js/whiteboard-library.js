@@ -1702,7 +1702,7 @@
     const frames = wbFramesInOrder();
     if (!frames.length) {
       const li = document.createElement("li");
-      li.className = "muted wb-lib-note";
+      li.className = "muted wb-lib-note empty-line";
       li.setAttribute("role", "none");
       li.textContent = "No frames yet. Add one (F) and it becomes a page.";
       list.append(li);

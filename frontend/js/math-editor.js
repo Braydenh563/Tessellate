@@ -347,7 +347,7 @@
     }
     if (!parts.length) {
       const none = document.createElement("p");
-      none.className = "muted math-editor-empty";
+      none.className = "muted math-editor-empty empty-line";
       none.textContent = "No symbol by that name. Try a shorter word.";
       parts.push(none);
     }
