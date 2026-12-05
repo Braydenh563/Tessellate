@@ -121,7 +121,7 @@ MOVED_OUT = {
     "chat.js": ("chat-model-panel.js", "chat-progress.js", "model-spec.js", "chat-turn.js", "answer-kit.js", "web-panel.js"),
     "capture-ask.js": ("ask-compose.js", "answer-kit.js", "citation-peek.js"),
     "agent-activity.js": ("answer-kit.js",),
-    "status.js": ("status-panels.js", "answer-kit.js", "status-tasks.js", "status-settings.js", "status-quick.js", "status-embedding.js", "status-ai-pill.js", "status-privacy.js", "status-bar.js"),
+    "status.js": ("status-panels.js", "answer-kit.js", "status-tasks.js", "status-settings.js", "status-quick.js", "status-embedding.js", "status-ai-pill.js", "status-privacy.js", "status-server-down.js", "status-offline-notice.js", "status-bar.js"),
     "wiring.js": ("answer-kit.js",),
     "skills.js": ("answer-kit.js", "settings-controls.js", "settings-controls-data.js", "settings-controls-lan.js", "settings-controls-maintenance.js", "settings-controls-panes.js", "settings-pane-tools.js", "settings-sections.js", "settings-looks.js", "settings-appearance.js", "settings-controls-appearance.js", "settings-controls-learned.js", "settings-controls-about.js"),
     #: settings-controls.js hands its sections to wrapped `settings-controls-<topic>.js` pieces sharing `SettingsControlsKit` (L-world-class-914).
@@ -145,6 +145,7 @@ MOVED_OUT = {
     "whiteboard-library.js": ("whiteboard-library-layers.js",),
     "whiteboard-interchange.js": ("whiteboard-interchange-drawio.js",),
     "bg-art.js": ("bg-art-microbes.js", "bg-art-webs.js"),
+    "dash-art.js": ("dash-art-still.js",),
     "meetings.js": ("meetings-recordings.js", "meetings-recordings-more.js"),
     "whiteboard-format.js": ("whiteboard-format-table.js", "whiteboard-format-colour.js", "whiteboard-format-colour-menu.js", "whiteboard-format-panels.js"),
     "whiteboard-pan.js": ("whiteboard-pan-more.js",),

@@ -37,7 +37,7 @@ ALLOWED = {
     "boot-guard.js": 1,
     # The server-down banner's own "is anything listening" probes: going
     # through `api()` would raise the banner they exist to lower.
-    "status.js": 1,
+    "status-server-down.js": 1,  # moved out of status.js, L624
     "status-bar.js": 1,
     # A staged picture's `blob:` address in this tab, not a request.
     "attachment-actions.js": 1,
