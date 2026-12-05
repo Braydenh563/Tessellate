@@ -674,8 +674,10 @@
       if (!live) {
         for (const [k, v] of [["sh", sh], ["el", elT], ["wr", wrT], ["sy", syT]]) Object.assign(j[k], { x: v, v: 0, t: v });
       } else {
+        const was = [j.sh.x, j.el.x];
         atlasRigSpring(j.sh, sh, dt, ATLAS_RIG_ZETA.sh);
         atlasRigSpring(j.el, elT, dt, ATLAS_RIG_ZETA.el);
+        if (buddy && atlasRigFrame.halfStep(j.sh, was[0], dt) + atlasRigFrame.halfStep(j.el, was[1], dt)) fast = true;
         atlasRigSpring(j.wr, wrT, dt, ATLAS_RIG_ZETA.wr);
         atlasRigSpring(j.sy, syT, dt, ATLAS_RIG_ZETA.sy);
         j.el.x = Math.max(ATLAS_EL_UP, Math.min(135, j.el.x));
@@ -688,7 +690,7 @@
       for (const k of ["sh", "el", "wr"]) if (Math.abs(j[k].x - j[k].t) > 0.15 || Math.abs(j[k].v) > 3) moving = true;
       if (!moving && live) for (const k of ["sh", "el", "wr", "sy"]) Object.assign(j[k], { x: j[k].t, v: 0 });
       if (moving) busy = true;
-      if (live && Math.abs(j.sh.v) > atlasRigFrame.fastDegS) fast = true;
+      if (live && (atlasRigFrame.stepBig(j.sh, ATLAS_RIG_ZETA.sh) || atlasRigFrame.stepBig(j.el, ATLAS_RIG_ZETA.el))) fast = true;
       if (live && (got.anim || (arm.antic && now < arm.antic.until))) busy = true;
       const t = `rotate(${atlasFix(j.sh.x)}deg)${Math.abs(j.sy.x - 1) > 0.002 ? ` scale(1, ${j.sy.x.toFixed(3)})` : ""}`;
       if (t !== arm.shown) {
@@ -731,9 +733,28 @@
   //: zoom (mapperf step 0: 44 to 60ms with Atlas, 22 to 25 without). The springs take the capped step once it stops.
   atlasRigFrame.boardHeld = (buddy) => buddy.hasAttribute?.("data-board-moving") && !buddy.classList.contains("nmb-walking");
   atlasRigFrame.gapMs = 24;
-  //: The shoulder speed (degrees a second) past which the corner rig draws every frame: above it a
-  //: 30-a-second step is over 4 degrees, the frame limit atlas669-clicks holds the arms to.
-  atlasRigFrame.fastDegS = 120;
+  //: **The corner rig draws every frame when its next half-rate step would be big** (L-world-class-925,
+  //: atlas669-clicks acts-float-f/m: the shoulder's own turn stepped 4.7 to 6.1 degrees a drawn frame). The check
+  //: was the shoulder's speed (over 120 a second), read after the step: a joint speeding up from rest crossed it
+  //: inside one 33ms step, so that step was already two frames' worth (6.1 at 184 a second). It is now the next
+  //: step itself, run on a copy of the spring for `gapMs * 1.4` (a skipped frame's 33ms): past `fastDeg` (degrees,
+  //: under the one-frame cap's 3.3) the gap is not waited for. Shoulder and elbow, both of which move the hand.
+  atlasRigFrame.fastDeg = 3;
+  //: The prediction runs on the target as it stands, and the targets move (a probe's animation, the joint delays): a
+  //: step it passed still came to 4.2 to 4.7 degrees. So a half-rate step (one over `gapMs`) is also held to one
+  //: frame's travel at the cap, 3.3 degrees, the speed kept, and the rig draws every frame from the next one on.
+  atlasRigFrame.halfStep = (j, was, dt) => {
+    const most = ATLAS_RIG_MAX_SPEED / 60;
+    if (dt * 1000 < atlasRigFrame.gapMs || Math.abs(j.x - was) <= most) return 0;
+    j.x = was + Math.sign(j.x - was) * most;
+    return 1;
+  };
+  atlasRigFrame.stepBig = (j, zeta) => {
+    if (j.t === null) return false;
+    const c = { ...j };
+    atlasRigSpring(c, c.t, (atlasRigFrame.gapMs * 1.4) / 1000, zeta);
+    return Math.abs(c.x - j.x) > atlasRigFrame.fastDeg;
+  };
   //: The same loop's next frame, for a frame skipped under the gap (the frame's end asks for the next one itself).
   atlasRigFrame.again = (rig) => {
     rig.raf = atlasRigWake.after((t) => atlasRigFrame(rig, t), 1);

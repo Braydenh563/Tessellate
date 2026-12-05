@@ -84,13 +84,17 @@ def test_the_corner_rig_draws_at_most_every_24_ms_unless_it_is_carried() -> None
 def test_the_corner_rig_draws_every_frame_while_a_shoulder_turns_fast() -> None:
     """L-general-89 (atlas669-clicks, corner companion): at 30 a second an arm
     lowering at 200 degrees a second moved 6.7 degrees a drawn step, over the
-    4-degree frame limit. Past `fastDegS` (a 30-a-second step over 4 degrees)
-    the gap is not waited for; at rest the rig keeps its 30 a second."""
+    4-degree frame limit. When the next half-rate step (`stepBig`, the spring
+    run on a copy) would be over `fastDeg`, the gap is not waited for; at rest
+    the rig keeps its 30 a second. L-world-class-925 moved the check from the
+    shoulder's speed after the step to the next step itself: a joint speeding
+    up from rest crossed the speed inside one step (6.1 degrees, acts-float-m);
+    the elbow, which also moves the hand, is checked too."""
     frame = _fn(MOTION, "atlasRigFrame")
     gate = frame.index("now - rig.at < atlasRigFrame.gapMs")
     assert "!rig.fast" in frame[gate : gate + 200], "a fast turn is drawn every frame"
-    assert "atlasRigFrame.fastDegS = 120;" in MOTION
-    assert re.search(r"Math\.abs\(j\.sh\.v\) > atlasRigFrame\.fastDegS", frame), "measured on the shoulder spring's own speed"
+    assert "atlasRigFrame.fastDeg = 3;" in MOTION
+    assert "atlasRigFrame.stepBig(j.sh, ATLAS_RIG_ZETA.sh) || atlasRigFrame.stepBig(j.el, ATLAS_RIG_ZETA.el)" in frame
     assert "rig.fast = fast;" in frame and frame.index("rig.fast = fast;") > frame.index("for (const [i, arm] of rig.arms.entries())")
 
 
