@@ -123,6 +123,7 @@
     "append": "add buy chalk to the gym note",
     "delete": "delete the boiler note",
     "find": "find my note about the passport",
+    "open_object": "open the document Test Document",
     "open": "open the note about the boiler",
     "navigate": "open settings",
     "summarise": "summarise my gym notes",

@@ -1219,6 +1219,9 @@ HELP_TOPICS: list[dict] = [
             "every note in that category. With a note open, \"what's left to "
             'do?", "when is the deadline?" and "who is involved?" are '
             "answered from that note alone. "
+            'Naming a thing opens it: "open Test Document", "go to the budget board", "find the mind map Roadmap" '
+            "answers with a button that opens the note, document, board or mind map (several matches get one button each), "
+            "in Ask and in Chat, with no model. Private notes and documents are never offered. "
             'A request with no direction ("do something cool", "open a note") '
             "gets a question back with choices you can press; an instruction "
             "the app does not understand is matched to the closest things it can do. "
