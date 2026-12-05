@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 1 | 2 | 2 | 3 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 2 | 0 | 0 | 0 | 2 |
+| world-class | 0 | 1 | 0 | 0 | 0 | 1 |
 | general | 0 | 3 | 1 | 0 | 6 | 4 |
-| all | 0 | 6 | 4 | 2 | 9 | 10 |
+| all | 0 | 5 | 4 | 2 | 9 | 9 |
 
 ## graph
 
@@ -69,7 +69,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-110** `general` open, M: Name mark hair strands in the band over the eyes: check none reads as a brow (curls, longcurls, quiff, slick, buzzline). From owner-2026-12-05. Evidence: frontend/js/avatars.js NM_HAIR_STYLES curls, longcurls, quiff, slick, buzzline; stroke sweep: 2 to 3 marks over an eye
 - [ ] **L-general-108** `general` blocked-hardware, S: Build docker/Dockerfile and run docker/compose.yaml on a machine with a daemon: image offline, /mcp and the OAuth metadata answer the host through the published loopback port (TESSELLATE_PUBLISHED_ON_LOOPBACK). From L-world-class-560 leftover (d1b586e89, was L-general-63). Evidence: Needs the owner's machine with a Docker daemon; the agent's container had a CLI and no daemon. Owner decided 2026-11-29: the owner runs it; steps in docs/DOCKER.md, Check a build on your machine
 - [ ] **L-general-107** `general` blocked-hardware, S: Re-measure RapidOCR box positions on a real scan after the merged input preparation. From merge of sharp-hypatia into world-class-plan, 2026-12-05. Evidence: src/tessellate/core/ocr.py: theirs' _rapidocr_prepared kept, ours' _rapidocr_input removed; corners no longer divided by scale
-- [ ] **L-world-class-925** `world-class` open, S: Atlas float acts: the rigged arms turn about 5 degrees in a frame on their own springs. From L-world-class-924 worker, 2026-12-05. Evidence: atlas669-clicks.js acts-float-f/m after the 924 fix: armROwn/armLOwn turn 4.7 to 6.1deg in a frame (limit 4) at 3.9, 4.6, 8.1, 8.3 and 36.2s, the report's cause 'no change in 150ms' (no class or animation change): the rigged arms' own springs (atlas-motion.js), arm ends 3.2 to 3.65px. 65 to 77 frames over the limit per case, all arms.
 
 ## Plan session briefs
 
