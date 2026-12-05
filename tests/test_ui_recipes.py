@@ -8417,7 +8417,6 @@ def test_the_map_of_meaning_names_groups_and_draws_ties_with_one_recipe() -> Non
 
 def test_a_glyph_swapping_toggle_is_complete() -> None:
     """L457: `data-glyph-on` needs its `-off`, `aria-pressed` and a glyph that is one of the two."""
-    import re
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1] / "frontend"
