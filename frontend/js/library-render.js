@@ -264,6 +264,12 @@ withLibraryCopyActions.copies = function libraryCopyActions(kind, title, id) {
   return out;
 };
 
+//: A quiz or deck's first row (L-chat-285): take it again in Chat, from the notes as they are now.
+libraryActions.retake = (item) =>
+  item.kind === "quiz" || item.kind === "deck"
+    ? [makeMenuItem(item.kind === "quiz" ? "ph:exam Retake in Chat" : "ph:cards Study in Chat", "Take it again in Chat, from the notes as they are now", () => openLibraryItem(item))]
+    : [];
+
 //: Before the first destructive row, so Delete stays the last thing in the
 //: menu, where every menu in the app keeps it.
 function withLibraryCopyActions(items, kind, title, id) {
@@ -294,10 +300,7 @@ function libraryActions(item) {
     return libraryActions.chat(item, reload);
   }
   if (libraryIsDoc(item.kind)) {
-    return [
-      ...(item.kind === "quiz" || item.kind === "deck"
-        ? [makeMenuItem(item.kind === "quiz" ? "ph:exam Retake in Chat" : "ph:cards Study in Chat", "Take it again in Chat, from the notes as they are now", () => openLibraryItem(item))]
-        : []),
+    return [...libraryActions.retake(item),
       makeMenuItem("ph:pencil-simple Rename", "Rename this document", async () => {
         const next = await promptDialog("Rename this document", item.title);
         if (!next) return;
