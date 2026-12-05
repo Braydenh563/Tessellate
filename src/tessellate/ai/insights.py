@@ -538,8 +538,9 @@ def dismiss(session, body: dict) -> dict:  # noqa: ANN001
     if not insight.rule:
         raise ValueError("That is not an insight the notes measured.")
     the_key = key(insight)
-    learning.record(session, kind="dismiss_insight", subject={"key": the_key}, from_value=insight.text, excerpt=insight.text)
-    return {"key": the_key}
+    made = learning.record(session, kind="dismiss_insight", subject={"key": the_key}, from_value=insight.text, excerpt=insight.text)
+    #: The id is what Tidy's Undo deletes to bring exactly this one back (INBOX 830, T3).
+    return {"key": the_key, "correction_ids": [made.id]}
 
 
 def _retire(session, keys: set[str]) -> int:  # noqa: ANN001

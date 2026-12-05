@@ -1866,26 +1866,7 @@ math .math-xcancel {
   min-height: 0;
   overflow: hidden;
 }
-/* Third report of the same thing ("still doesn't float and stay 100% the
-   height of the screen"), and the sticking was never the part that was
-   broken: measured, not guessed: with the log list open, scrolling the
-   container left the sidebar pinned at y=197 exactly, so `position: sticky`
-   was doing its job. The height was wrong. `--page-sticky-h` is
-   viewport-minus-app-chrome (655px here), which is the right figure only for
-   a sidebar whose scrolling ancestor IS the page, `.doc-sidebar`'s case,
-   which is where that pattern was copied from. This sidebar's scrolling
-   ancestor is `#library-view-skills`, a *nested* scroller only 534px tall,
-   so the cap overshot by 121px and the card ran 52px past the bottom of an
-   800px screen: its end was below the fold, which is what "not the height of
-   the screen" was describing. `cqh` resolves against that real scroller
-   instead of the page. `container-type: size` is safe on it specifically
-   because its height is already externally determined (a flex child with a
-   definite height), so declaring it changes no layout, it only makes the
-   height nameable. The `--page-sticky-h` line above stays as the fallback
-   for anything without container-query support. */
-#library-view-skills {
-  container-type: size;
-}
+
 #skills-sidebar {
   max-height: 100cqh;
 }
@@ -4539,18 +4520,7 @@ html[data-chrome="native"] #top-bar #brand-logo {
   font-size: var(--text-display);
   cursor: pointer;
 }
-.library-file-thumb-kind {
-  color: var(--muted);
-  font-size: var(--text-sm);
-  letter-spacing: 0.06em;
-}
-/* A Files row already names the kind first on its facts line, beside a
-   glyph that spells it (PDF, CSV, DOC): the label under the glyph made it
-   three times on one row (INBOX 437 (4)). The grid tile, which has no facts
-   line, keeps it. */
-.library-file-rows .library-file-thumb-kind {
-  display: none;
-}
+
 /* Direction on a link chip. Colour is deliberately *not* the only signal, 
    the arrow glyph carries it, and DESIGN.md's contrast rule (and WCAG's
    "don't convey information by colour alone") both say so. The tint is a

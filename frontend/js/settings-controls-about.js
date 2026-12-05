@@ -324,7 +324,7 @@
   wire("about-copy-details").addEventListener("click", async (event) => {
     const lines = ["Tessellate", ...aboutFactsNow.map(([name, value]) => `${name}: ${value}`), "Licence: GNU Affero General Public License v3"];
     if (await copyToClipboard(lines.join("\n"), event.currentTarget)) toast(voiceLine("done", "Copied the details"));
-    else toast("Could not copy the details. Select the tiles and copy them by hand.", "info");
+    else toast(voiceLine("failed", "copy the details", "select the tiles and copy them by hand"), "info");
   });
 
   const OPEN_REFRESH = [

@@ -31,7 +31,7 @@
   //: still renders, under its own name, rather than vanishing: a switch the
   //: person cannot see is a switch they cannot turn off, which is the one
   //: thing this section exists to prevent.
-  //: The third word is what a model changes, read from the code (L-chat-279): "works" runs by rule with none
+  //: The third word is what a model changes, read from the code (L-chat-294): "works" runs by rule with none
   //: (`margin.read` without `judge`, `resurface`, the grounding check, the correction memory); "better" has a rule
   //: pass and asks a model for more (`facts.run_pass` claims, the open-question pairing); "needs" cannot run
   //: without one (the bench compares installed models).

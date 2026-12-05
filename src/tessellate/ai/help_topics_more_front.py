@@ -472,8 +472,10 @@ FRONT_TOPICS: list[dict] = [
             "it. A card's menu renames it, sets the target day, finishes or reopens it, or "
             "deletes it with Undo. The bar picks All, Goals, Lists or Finished, with a count "
             "on each. Chat does the same in words: make a goal called Learn Spanish, add "
-            "milk to the shopping list, tick milk, how far am I on my goals. Asking what "
-            "your goals are also reads notes tagged or titled goal."
+            "milk to the shopping list, tick milk, how far am I on my goals. With no model, "
+            "what goals do I have lists each with X of Y done, and what's left on a goal "
+            "names its open steps; with no goals here, notes tagged or titled goal answer. "
+            "The Dashboard's Goals widget, added under Widgets, shows each open goal's progress."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },

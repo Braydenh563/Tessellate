@@ -9,6 +9,12 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph, Trace (L-graph-22, L-graph-23; L-graph-24 theme switch not reproduced): Generate from path is a filled accent button (contrast 7.69 light, 8.01 dark; it read as disabled under the generic summary rules); a trace frames every route's notes, a click on a dashed route reads it, and an arrowhead on each step shows the way, in its route's colour. Guide topic and help updated.
 - Answer style with no model (L-chat-280): Settings, Personas, How Atlas writes its answers now steers the built-in composer too. Concise answers with the first note alone, Detailed names more notes (eight of a broad answer, not five), Friendly is as before; a "briefly" or "in detail" in the question still wins. The setting's line and the Answer style Guide topic say so.
 - Library, Skills: with no model a skill that writes in its own words has its Run greyed and says why on the card, the chat picker's rule (19 of 28 cards on a no-model server, 0 with one); Settings, What it learned, What may run says per row whether it works without a model, is better with one, or needs one, and the Model bench is greyed with none (L-chat-279).
+- Chat answers "what goals do I have" and "what's left on <goal>" from the Goals tab, with a model or without; the Dashboard has an opt-in Goals widget.
+- A pattern you confirm or mark not right in Tidy keeps an Undo on its row.
+- The app starts about 200 ms lighter on a slow machine: the companion picks its first perch after the page has drawn.
+- A Timeline feed row that arrives after the first paint fades in (L462, `windowRows.keyed(true)`): 0 of 61 rows fade on first paint, an unchanged refresh, a scale flip or a next page; 1 when a note is added.
+- Answer style with no model (L-chat-295): Settings, Personas, How Atlas writes its answers now steers the built-in composer too. Concise answers with the first note alone, Detailed names more notes (eight of a broad answer, not five), Friendly is as before; a "briefly" or "in detail" in the question still wins. The setting's line and the Answer style Guide topic say so.
+- Library, Skills: with no model a skill that writes in its own words has its Run greyed and says why on the card, the chat picker's rule (19 of 28 cards on a no-model server, 0 with one); Settings, What it learned, What may run says per row whether it works without a model, is better with one, or needs one, and the Model bench is greyed with none (L-chat-294).
 - Settings, About: one lead paragraph (the old name folded in) and a grid of fact tiles (Version, Address, Build, Running since, Data folder, Companion motion, Licence), two columns at 1440 and one at 390, with one Copy details action for a bug report (L-ui-modernisation-36).
 - Settings, Models: the model status line's dot now hangs (wrapped words start 13.2px in, after it, at 390 where the Ollama line wraps to 3 lines; it flowed under the dot before); the package notice button reads "Open packages". Measured and left as is: the package and Ollama notices already share one centre line at 1440 (icon, words, buttons: spread 0) and the Memory pane's "Confirmed patterns" group sits 16px under the list, the same as its sibling groups (L-ui-modernisation-35).
 - Answer chip: a composed answer now reads "Composer, from your notes" in Ask, Chat and the Why trail (it said Atlas's assistant); the model chip stays "Atlas, <model>". Guide topics, the Ask help and CHAT_PLAN decision 76 say so (L-chat-278).
@@ -28,6 +34,7 @@ below). Versioning is `0.x` while the app stabilises.
 - A Library card that arrives after the first paint fades in (L462, `windowRows.keyed(true)`: ids only, cards are still rebuilt); never on first render, a search, a kind chip or a page change.
 - The saved chats list keys its rows by id (L462): a refresh re-creates 0 of 8 rows (was 8); a chat that arrives or goes after first paint fades, never on first render or a search.
 - Reminders key their rows by id (L462, `windowRows.keyed`): a refresh re-creates 0 of 120 rows (was 120); a row added after first paint fades in and one removed fades out on `--ui-fast` (opacity only, off under reduced motion), never on first render or a filter flip.
+- Library-only CSS (155 rules from 00, 05, 06, 07, 08 and 10) moved to library-lazy.css (L459): computed styles identical at 320, 390, 820 and 1440, light and dark (256,762 element-states compared); boot CSS 152,557 to 150,276 bytes gzipped, cap now 150,800.
 - Chat bubble metadata and Library card metadata take the note line gaps (4px row, 16px column; L456).
 - Doc AI panel measured at 320 to 1440, light and dark (L455): no control off the edge, no horizontal overflow.
 - Density decision 1 re-measured (L450): Notes dock stays one row at 1440 (46px, light and dark); panel padding 12.8px and gutter 8px hold.
@@ -41,6 +48,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Confirm and prompt dialogs opened from a native dialog (the recovery key) now appear above it instead of beneath.
 - Chat composer: the attach-image button keeps the control corner radius at phone width (was a full pill beside the square attach-note button).
 - Closed three ui-modernisation rows already built (L422 settings find lands on the control, L424 chosen chat mode keeps its focus ring, L452 worded small buttons keep their own names) and guarded the last with a test.
+- A pattern you confirm or mark not right in Tidy keeps an Undo on its row.
+- The app starts about 200 ms lighter on a slow machine: the companion picks its first perch after the page has drawn.
 - Back off the manual or Statistics no longer redraws the page under it.
 - The palette works out an answer once you stop typing, keeps it steady meanwhile, and reads it out.
 - Fix: opening Settings after using the palette no longer logs an error from the Ask answerer choice.

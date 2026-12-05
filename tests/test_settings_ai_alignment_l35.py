@@ -1,6 +1,7 @@
 """Settings, Models alignment (L-ui-modernisation-35, owner 2026-12-05).
 
-Source-text test; the numbers are in the CHANGELOG line. Measured at 1440 and 390
+Reads source text because the hang is a CSS fact (a negative indent and its padding);
+the numbers are in the CHANGELOG line. Measured at 1440 and 390
 (`scratchpad/ui-sweeps/settings-status-hang.js`): the model status line's dot is at
 the box edge and every wrapped line starts 13.2px in, after it.
 """

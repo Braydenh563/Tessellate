@@ -22,7 +22,7 @@ def test_card_children_are_header_title_picture_footer_in_order():
 
 
 def test_picture_spans_the_grid_whatever_element_it_is():
-    css = (CSS / "08-consistency.css").read_text(encoding="utf-8")
+    css = (CSS / "library-lazy.css").read_text(encoding="utf-8")
     sel = ".library-grid:not(.library-list) .library-board-card > :is(.board-minimap, .library-card-meta)"
     assert "grid-column: 1 / -1" in _rule(css, sel)
     # The old `svg`-only selector let the <img> into the title's track.
@@ -30,7 +30,7 @@ def test_picture_spans_the_grid_whatever_element_it_is():
 
 
 def test_title_truncates_and_footer_is_one_line():
-    css = (CSS / "08-consistency.css").read_text(encoding="utf-8")
+    css = (CSS / "library-lazy.css").read_text(encoding="utf-8")
     base = ".library-grid:not(.library-list) .library-board-card > "
     title = _rule(css, base + ".library-card-title")
     for need in ("text-overflow: ellipsis", "white-space: nowrap", "min-width: 0"):
