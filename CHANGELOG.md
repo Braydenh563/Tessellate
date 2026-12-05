@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- The Guide answers "how do I write my first note", "import my notes from another app", "attach a picture to a note" and "keep a note private" with the right topic first (twenty first-week tasks, 20 of 20).
 - Ask and Statistics charts write axis numbers with a thousands separator (1,500, not 1500).
 - The selected tab's icon draws filled on phone and narrow tab bars (Phosphor's fill weight, a 1.5 KB subset of seven icons).
 - UI modernisation: twelve items from the owner's 2026-10-10 list verified built and moved to HISTORY; the layer scale (13a decision 12) parked as a patch pending a token-budget call (L-ui-modernisation-26).

@@ -126,6 +126,7 @@ MID_TOPICS.extend(
                 "paste a picture", "paste an image", "paste image", "paste a screenshot",
                 "drag and drop", "drop a file", "attach a file", "attached file",
                 "attachment card", "file card", "rename a file", "annotate", "describe with ai",
+                "picture to a note", "image to a note", "file to a note",
             ),
             "body": (
                 "Paste a picture into Capture or a note being edited, or drop a "

@@ -59707,3 +59707,30 @@ Closed 2026-12-05 (wc-lane-d). 5b: the calendar is built (TIMELINE_PLAN Phase 5,
 ### VC3: chart axis numbers
 
 - **VC3, D3 scales, axes and number formats for the Ask and statistics charts** (M, rank 3). `ask-chart.js` `askChartTicks` returns at most five integer ticks and the charts are hand-built SVG; D3 ships scale 32, shape 63, axis 4 and format 24 exports with 1, 0, 0 and 0 called. Measure: a chart with a 0 to 1,240 range gets round ticks (`scaleLinear().nice().ticks(5)`) and thousands separators; `contrast.js` and `docks.js` stay green; the chart's PNG export (`askChartPng`) still renders. **Design call 2026-12-05 (wc-lane-d), recommendation taken (standing order 3):** keep `askChartTicks`, not D3. `scaleLinear().nice().ticks(5)` on 0 to 1,240 gives eight ticks by 200 (0 to 1,400), against the five-tick cap that `test_chart_ticks_are_sound_for_every_top_from_0_to_1240_l80` holds over all 1,241 tops, and it would put `d3.v7.min.js` (279,706 bytes) in the Ask bundle for ticks the hand code already rounds (0, 500, 1,000, 1,500). **Built:** thousands separators on the axis (`toLocaleString`, as the chips and total already did), the axis widened from 36 to 40 units so "9,999" (32.8 at 12px) fits. Measured at 320 and 1440 in both themes: labels 2,000 to 8,000 start at x 0.8 to 1.1 inside the viewBox; Save as PNG downloads (18,720 and 37,759 bytes). Tests: `tests/test_code_documents.py` (tick labels).
+
+### 12z Learnability, 2026-10-10 (INBOX 749)
+
+The owner asked for "learnability" by name; no plan measured it. Five
+numbers, each a Playwright run on a fresh profile, kept in
+`scratchpad/ui-sweeps/learn.js` and reported in Brief 41's five lines:
+
+| Measure | Today | Bar |
+| --- | --- | --- |
+| Time from first paint to a saved note, with no help opened | unmeasured | under 60 s |
+| Tour steps whose target is visible and non-empty (INBOX 745) | unmeasured | all |
+| Controls with a `data-help-for` popover, per surface | unmeasured | every control not self-describing |
+| Guide questions answered from `help_chat.py` for the twenty first-week tasks | unmeasured | 20 of 20 |
+| Keyboard shortcuts discoverable from the surface (a sheet or a tooltip) | unmeasured | all |
+
+Decision: learnability work is a row here, measured by these five, never a
+new plan; the first-run queue (Brief 37) and the Guide's topics carry it.
+
+**Measured 2026-12-05 (wc-lane-d), every bar met:**
+
+| Measure | Measured | Bar |
+| --- | --- | --- |
+| First paint to a saved note, no help opened | 4.6 s and 7 actions on a fresh data dir at 1440 (set the password, close the welcome with Escape, the "Add a note" line, type, Save) | under 60 s |
+| Tour steps visible and non-empty | 78 of 78 at 1440 and 390, 0 faults (`toursteps.js`) | all |
+| Icon-only controls with no tooltip, description or `data-help-for` | 0 on each of the seven tabs (43 to 62 visible controls each) | 0 |
+| Guide first-time right on twenty first-week tasks | 12 of 20 before, 20 of 20 after four keywords (`capture` "first note", `import-apps` "from another app", `attachments` "picture to a note", `security` "note private"); `tests/test_learnability_12z.py` | 20 of 20 |
+| Shortcuts on the ? sheet | 32 of 32 registry entries | all |

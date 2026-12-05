@@ -1282,6 +1282,7 @@ _KEYWORDS_ADD: dict[str, tuple[str, ...]] = {
         "create a note",
         "create a new note",
         "add a note",
+        "first note",
     ),
     "ask-chat": (
         "talk to",
