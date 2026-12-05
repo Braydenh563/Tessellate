@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9373, frontend ids 2907, CSS sections 538, backend routes 786, backend modules 12807, test files 3509, tests 26160, plan headings 694, app scripts 41, boot scripts 57, script files 591.
+Counts: frontend functions 9373, frontend ids 2907, CSS sections 538, backend routes 786, backend modules 12807, test files 3510, tests 26161, plan headings 694, app scripts 41, boot scripts 57, script files 591.
 
 ## Frontend functions (9373)
 
@@ -1131,22 +1131,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `emblemHsl` | frontend/js/phone-shell.js:36 |
 | `emblemPalette` | frontend/js/phone-shell.js:57 |
 | `emblemSetBusy` | frontend/js/phone-shell.js:132 |
-| `floatPrimaryActions` | frontend/js/phone-shell.js:1660 |
+| `floatPrimaryActions` | frontend/js/phone-shell.js:1664 |
 | `focusTabPage` | frontend/js/phone-shell.js:383 |
 | `initBottomTabBar` | frontend/js/phone-shell.js:688 |
 | `initHeaderHeightToken` | frontend/js/phone-shell.js:552 |
-| `initKeyboardInset` | frontend/js/phone-shell.js:1575 |
+| `initKeyboardInset` | frontend/js/phone-shell.js:1579 |
 | `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:587 |
 | `initOcrPhonePage` | frontend/js/phone-shell.js:1024 |
 | `initPhoneChatRow` | frontend/js/phone-shell.js:1177 |
 | `initPhoneHeaderMore` | frontend/js/phone-shell.js:732 |
 | `initPhoneStatus` | frontend/js/phone-shell.js:854 |
-| `initPrimaryFab` | frontend/js/phone-shell.js:1686 |
+| `initPrimaryFab` | frontend/js/phone-shell.js:1690 |
 | `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:888 |
 | `ocrPhonePage` | frontend/js/phone-shell.js:988 |
 | `openSheet` | frontend/js/phone-shell.js:1217 |
-| `phoneMoreDueCount` | frontend/js/phone-shell.js:1528 |
-| `phoneMoreRunCount` | frontend/js/phone-shell.js:1493 |
+| `phoneMoreDueCount` | frontend/js/phone-shell.js:1532 |
+| `phoneMoreRunCount` | frontend/js/phone-shell.js:1497 |
 | `phoneSheetDialogs` | frontend/js/phone-shell.js:1043 |
 | `refreshNotePage` | frontend/js/phone-shell.js:950 |
 | `releaseDetachedEmblems` | frontend/js/phone-shell.js:168 |
@@ -1156,8 +1156,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderEmblemWhenShown` | frontend/js/phone-shell.js:255 |
 | `sheetRow` | frontend/js/phone-shell.js:1427 |
 | `syncEmblemBusy` | frontend/js/phone-shell.js:122 |
-| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1537 |
-| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1502 |
+| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1541 |
+| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1506 |
 | `tabFromTop` | frontend/js/phone-shell.js:484 |
 | `tabPageScroller` | frontend/js/phone-shell.js:399 |
 | `watchEmblemVisibility` | frontend/js/phone-shell.js:16 |
@@ -33382,7 +33382,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26160)
+## Tests (26161)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36234,6 +36234,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_share_target.py | 3 |
 | tests/test_sheet_head_buttons_right_1122.py | 2 |
 | tests/test_sheet_host_open_529.py | 1 |
+| tests/test_sheet_host_reopen.py | 1 |
 | tests/test_sheet_modeless_resize.py | 2 |
 | tests/test_sheet_rows_1661.py | 1 |
 | tests/test_shell_fixes.py | 8 |
@@ -37501,7 +37502,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:117 |
+| Plan session briefs | docs/roadmap/LEDGER.md:112 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:648 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2581 |
@@ -37563,25 +37564,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:133 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:217 |
+| chat | docs/roadmap/LEDGER.md:128 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:212 |
 | documents | docs/roadmap/LEDGER.md:30 |
-| documents | docs/roadmap/LEDGER.md:157 |
+| documents | docs/roadmap/LEDGER.md:152 |
 | general | docs/roadmap/LEDGER.md:50 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:121 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:229 |
+| graph | docs/roadmap/LEDGER.md:116 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:224 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4231 |
 | mindmap | docs/roadmap/LEDGER.md:33 |
-| mindmap | docs/roadmap/LEDGER.md:169 |
+| mindmap | docs/roadmap/LEDGER.md:164 |
 | timeline | docs/roadmap/LEDGER.md:43 |
-| timeline | docs/roadmap/LEDGER.md:193 |
+| timeline | docs/roadmap/LEDGER.md:188 |
 | ui-modernisation | docs/roadmap/LEDGER.md:35 |
-| ui-modernisation | docs/roadmap/LEDGER.md:181 |
+| ui-modernisation | docs/roadmap/LEDGER.md:176 |
 | whiteboard | docs/roadmap/LEDGER.md:28 |
-| whiteboard | docs/roadmap/LEDGER.md:145 |
+| whiteboard | docs/roadmap/LEDGER.md:140 |
 | world-class | docs/roadmap/LEDGER.md:45 |
-| world-class | docs/roadmap/LEDGER.md:205 |
+| world-class | docs/roadmap/LEDGER.md:200 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2749 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2800 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2907 |
