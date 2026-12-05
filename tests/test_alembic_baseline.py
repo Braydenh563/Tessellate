@@ -233,3 +233,100 @@ def test_the_upgrade_creates_the_audit_log_history_index(tmp_path):
     finally:
         conn.close()
     assert after == ["ix_audit_log_entity"], "the migration did not create the index"
+
+
+# The owner's launch, 2026-12-05: "Version table 'alembic_version' has more than
+# one head present", so Alembic stayed off. A notebook opened by builds from
+# different branches can hold extra rows; startup settles them itself.
+def _script():
+    from pathlib import Path
+
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+
+    root = Path(__file__).resolve().parents[1]
+    cfg = Config(str(root / "alembic.ini"))
+    cfg.set_main_option("script_location", str(root / "migrations"))
+    return ScriptDirectory.from_config(cfg)
+
+
+def _set_rows(db_path, rows, aside=()):
+    conn = sqlite3.connect(str(db_path))
+    with conn:
+        conn.execute("DELETE FROM alembic_version")
+        conn.executemany("INSERT INTO alembic_version (version_num) VALUES (?)", [(r,) for r in rows])
+        if aside:
+            conn.execute("CREATE TABLE IF NOT EXISTS alembic_version_set_aside (version_num VARCHAR(32) PRIMARY KEY)")
+            conn.executemany("INSERT INTO alembic_version_set_aside VALUES (?)", [(r,) for r in aside])
+    conn.close()
+
+
+def _set_aside(db_path):
+    conn = sqlite3.connect(str(db_path))
+    try:
+        if not conn.execute("SELECT 1 FROM sqlite_master WHERE name='alembic_version_set_aside'").fetchone():
+            return None
+        return [r[0] for r in conn.execute("SELECT version_num FROM alembic_version_set_aside")]
+    finally:
+        conn.close()
+
+
+def _stamped(tmp_path, name):
+    db_path = tmp_path / name
+    DatabaseManager(db_path)
+    _ensure_alembic_baseline(db_path)
+    return db_path
+
+
+def test_two_rows_one_already_below_the_other_settle_to_head_without_a_warning(tmp_path, caplog):
+    script = _script()
+    head = script.get_current_head()
+    parent = script.get_revision(head).down_revision
+    parent = parent[0] if isinstance(parent, tuple) else parent
+    db_path = _stamped(tmp_path, "two.db")
+    _set_rows(db_path, [parent, head])
+    with caplog.at_level(logging.WARNING):
+        _ensure_alembic_baseline(db_path)
+    assert _alembic_version(db_path) == [head]
+    assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
+
+
+def test_a_row_from_another_build_is_set_aside_and_the_notebook_stays_on_head(tmp_path, caplog):
+    head = _script().get_current_head()
+    db_path = _stamped(tmp_path, "foreign.db")
+    _set_rows(db_path, [head, "f0f0f0f0f0f0"])
+    with caplog.at_level(logging.WARNING):
+        _ensure_alembic_baseline(db_path)
+    assert _alembic_version(db_path) == [head]
+    assert _set_aside(db_path) == ["f0f0f0f0f0f0"]
+    assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
+    # A second launch changes nothing.
+    _ensure_alembic_baseline(db_path)
+    assert _alembic_version(db_path) == [head]
+    assert _set_aside(db_path) == ["f0f0f0f0f0f0"]
+
+
+def test_a_set_aside_row_this_build_now_knows_returns_as_applied_and_never_reruns(tmp_path):
+    script = _script()
+    head = script.get_current_head()
+    parent = script.get_revision(head).down_revision
+    parent = parent[0] if isinstance(parent, tuple) else parent
+    db_path = _stamped(tmp_path, "back.db")
+    _set_rows(db_path, [head], aside=[parent])
+    _ensure_alembic_baseline(db_path)
+    assert _alembic_version(db_path) == [head]
+    assert _set_aside(db_path) == []
+
+
+def test_only_rows_from_a_newer_build_are_left_alone(tmp_path):
+    db_path = _stamped(tmp_path, "newer.db")
+    _set_rows(db_path, ["f0f0f0f0f0f0", "e1e1e1e1e1e1"])
+    _ensure_alembic_baseline(db_path)
+    assert sorted(_alembic_version(db_path)) == ["e1e1e1e1e1e1", "f0f0f0f0f0f0"]
+    assert _set_aside(db_path) is None
+
+
+def test_an_ordinary_launch_adds_no_table(tmp_path):
+    db_path = _stamped(tmp_path, "plain.db")
+    _ensure_alembic_baseline(db_path)
+    assert _set_aside(db_path) is None

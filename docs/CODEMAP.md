@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9290, frontend ids 2883, CSS sections 549, backend routes 743, backend modules 11785, test files 3344, tests 25090, plan headings 699, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9290, frontend ids 2883, CSS sections 549, backend routes 743, backend modules 11786, test files 3344, tests 25095, plan headings 699, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9290)
 
@@ -15643,7 +15643,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (11785)
+## Backend modules (11786)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26840,14 +26840,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `IndexesMixin` | src/tessellate/core/database_indexes.py:15 |
 
-### src/tessellate/core/database_manager.py (4)
+### src/tessellate/core/database_manager.py (5)
 
 | Name | File:line |
 |---|---|
-| `DatabaseManager` | src/tessellate/core/database_manager.py:166 |
-| `_ensure_alembic_baseline` | src/tessellate/core/database_manager.py:61 |
+| `DatabaseManager` | src/tessellate/core/database_manager.py:230 |
+| `_ensure_alembic_baseline` | src/tessellate/core/database_manager.py:119 |
 | `_migrations_root` | src/tessellate/core/database_manager.py:26 |
-| `_safety_copy_before_migrating` | src/tessellate/core/database_manager.py:41 |
+| `_safety_copy_before_migrating` | src/tessellate/core/database_manager.py:99 |
+| `_settle_version_rows` | src/tessellate/core/database_manager.py:45 |
 
 ### src/tessellate/core/deadline.py (4)
 
@@ -30807,7 +30808,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25090)
+## Tests (25095)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -30863,7 +30864,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_ai_whiteboard_tools.py | 27 |
 | tests/test_aifix_1031_copy.py | 19 |
 | tests/test_aifix_1031_routes.py | 15 |
-| tests/test_alembic_baseline.py | 7 |
+| tests/test_alembic_baseline.py | 12 |
 | tests/test_alembic_full_chain.py | 3 |
 | tests/test_all_spaces_indexes.py | 2 |
 | tests/test_anim_recalc_1108.py | 2 |
