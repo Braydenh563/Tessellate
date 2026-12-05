@@ -1,4 +1,6 @@
-"""L-world-class-874: boot fetched /categories twice, once at the notes list's
+"""Source text: the number of /categories fetches per load is a call-site count in app JS, which pytest cannot run.
+
+L-world-class-874: boot fetched /categories twice, once at the notes list's
 first page and again at its last. The list is the server's whole list, not the
 loaded pages', so one read a load is enough: at the first page."""
 

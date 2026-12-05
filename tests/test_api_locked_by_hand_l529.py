@@ -1,4 +1,6 @@
-"""After Lock, `api()` sends nothing until a key is back (L529).
+"""Source text: api() is frontend JS and no JS runtime runs in pytest, so the test holds the guard that refuses before fetch.
+
+After Lock, `api()` sends nothing until a key is back (L529).
 
 The 2026-11-21 sweep locked the app on the dashboard and six loaders that
 woke afterwards (/chat/recent, /chat/suggestions, /ask-history/stats,

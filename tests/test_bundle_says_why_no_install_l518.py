@@ -1,4 +1,6 @@
-"""L518 (audit 1029 W24): a bundle short of whole with nothing installable
+"""Source text: the bundle message is built in frontend JS that no runtime runs in pytest.
+
+L518 (audit 1029 W24): a bundle short of whole with nothing installable
 says the package's own reason instead of a bare count. The Live captions
 bundle is two packages and offers Install where they can be installed
 (measured 2026-11-12: "0 of 2 installed" with Install); W27's doubled "No
