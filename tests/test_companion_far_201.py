@@ -107,7 +107,8 @@ def test_the_pointer_listeners_and_the_companions_place_look_again() -> None:
     move = _block(AV, 'document.addEventListener("pointermove", (event) => {\n    nmb.pointer = ', "}, { passive: true });")
     assert 'nmb.mouse = event.pointerType === "mouse"' in move and "nameMarkBuddyPointer.mark()" in move
     put = _block(AV, "function nameMarkBuddyPut(", "\n  }\n")
-    assert "nameMarkBuddyPointer.mark()" in put, "a companion that moves under a still mouse must be hit-testable again"
+    # avatars-notice.js loads after avatars-ride.js, so the call goes through the kit.
+    assert "K.nameMarkBuddyPointer?.mark()" in put, "a companion that moves under a still mouse must be hit-testable again"
     far = _block(AV, "nameMarkBuddyPointer.farPx = ", "//: End of the far hit test.")
     assert '"pointerdown"' in far and 'pointerType !== "mouse"' in far
     assert "getBoundingClientRect" not in far and "elementFromPoint" not in far

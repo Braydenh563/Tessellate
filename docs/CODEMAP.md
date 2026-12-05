@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9419, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12900, test files 3708, tests 26907, plan headings 700, app scripts 41, boot scripts 57, script files 592.
+Counts: frontend functions 9419, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12900, test files 3708, tests 26909, plan headings 700, app scripts 41, boot scripts 57, script files 592.
 
 ## Frontend functions (9419)
 
@@ -15278,7 +15278,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:17320 |
 | A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:17176 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2805 |
-| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4064 |
+| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4082 |
 | Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:14776 |
 | Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5537 |
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/07-whiteboard-misc.css:6371 |
@@ -15834,7 +15834,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/board-lazy.css | 89 |
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 207 |
-| frontend/css/characters-lazy.css | 4491 |
+| frontend/css/characters-lazy.css | 4509 |
 | frontend/css/chat-groups-lazy.css | 21 |
 | frontend/css/chat-order-lazy.css | 20 |
 | frontend/css/chat-private-lazy.css | 18 |
@@ -33595,7 +33595,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26907)
+## Tests (26909)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -33812,7 +33812,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_autocorrect.py | 13 |
 | tests/test_autonomous.py | 28 |
 | tests/test_autonomous_state_isolation.py | 4 |
-| tests/test_avatar_kit_names.py | 1 |
+| tests/test_avatar_kit_names.py | 3 |
 | tests/test_avatars_forced_layout_1716.py | 3 |
 | tests/test_ba1_1111.py | 3 |
 | tests/test_backend_streamline_185.py | 1 |

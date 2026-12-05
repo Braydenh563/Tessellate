@@ -58,3 +58,27 @@ def test_every_kit_name_used_is_taken_or_declared():
         used = {n for n in kit if re.search(rf"(?<![\w$.]){re.escape(n)}(?![\w$])", body)}
         missing += [f"{p.name}: {n}" for n in sorted(used - have) if not re.search(rf"K\.{re.escape(n)}\b", src)]
     assert not missing, missing
+
+
+def test_no_file_writes_into_an_nmb_hook_at_load():
+    """`nmb.measure.obstacles = ...` at avatars-world.js's foot ran before
+    avatars-shape.js (later in the characters bundle) made `nmb.measure`, so
+    the TypeError stopped the foot and `nameMarkBuddyTab` never reached
+    `window`: the companion's menu threw on every open (companionmenu sweep,
+    70 failures, 2026-12-05). A load-time write merges into the hook instead."""
+    bad = []
+    for p in FILES:
+        for n, line in enumerate(p.read_text(encoding="utf-8").split("\n"), 1):
+            if re.match(r"^  nmb\.\w+\.\w+ = ", line):
+                bad.append(f"{p.name}:{n}")
+    assert not bad, bad
+
+
+def test_the_companion_face_takes_the_pointer_back():
+    """`#nm-buddy` is `pointer-events: none`; a merge dropped the face's own
+    base rule, so the face inherited none and the companion could not be
+    clicked, dragged or right-clicked in float and hang poses (companionmenu
+    sweep FAIL 36 and 37, 2026-12-05)."""
+    css = (JS.parent / "css" / "characters-lazy.css").read_text(encoding="utf-8")
+    m = re.search(r"\n#nm-buddy \.nm-buddy-face \{([^}]*)\}", css)
+    assert m and "pointer-events: auto" in m.group(1)
