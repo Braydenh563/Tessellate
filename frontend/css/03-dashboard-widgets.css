@@ -3739,7 +3739,7 @@ button.answer-figure-open {
      everywhere it appears, not the locally-scoped control height, so a
      literal is the honest fix, not a workaround. */
   width: 2rem;
-  height: 2rem;
+  height: var(--control-h-lg);
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -3766,7 +3766,7 @@ button.answer-figure-open {
 .setting-hint-toggle,
 #wb-help-btn {
   width: 2rem;
-  height: 2rem;
+  height: var(--control-h-lg);
   padding: 0;
   display: inline-flex;
   align-items: center;
