@@ -126,3 +126,15 @@ def plan(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     if intent == "goal_delete":
         return _card(c, f"Delete the goal “{title}”", {"action": "delete", "goal": str(goal.id)})
     return _plan_tick(session, goal, parsed, c)
+
+
+def reminder_step(session, text: str, due_iso: str, label: str) -> tuple[str, list[dict]] | None:  # noqa: ANN001
+    """`remind me about <step> friday` when the words are exactly one open goal step: the label and the
+    `edit_goals` step that makes the reminder and links it (L-chat-292), or None for an ordinary reminder."""
+    from tessellate.repo import goal_reminders
+
+    found = goal_reminders.open_step(session, text)
+    if found is None:
+        return None
+    goal, item = found
+    return f"{label} (a step of the goal “{goal.title[:40]}”)", [{"name": "edit_goals", "arguments": {"action": "remind", "goal": str(goal.id), "item": item.text, "due_at": due_iso}}]

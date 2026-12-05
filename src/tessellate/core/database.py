@@ -1409,6 +1409,9 @@ class GoalItem(Base):
     goal_id: Mapped[int] = mapped_column(ForeignKey("goals.id", ondelete="CASCADE"), index=True)
     text: Mapped[str] = mapped_column(String(300))
     done_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
+    #: The reminder this step is (L-chat-292); ticking that reminder ticks the step (`repo/goal_reminders.py`).
+    #: Additive: `_add_missing_columns` puts it on an existing database.
+    reminder_id: Mapped[int | None] = mapped_column(Integer, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 

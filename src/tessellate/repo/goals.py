@@ -15,7 +15,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Goal, GoalItem, utcnow
-from tessellate.repo import Invalid, NotFound
+from tessellate.repo import Invalid, NotFound, goal_reminders  # noqa: F401  # its Reminder.done listener
 
 KINDS = ("goal", "list")
 MISSING = "That goal or list could not be found."

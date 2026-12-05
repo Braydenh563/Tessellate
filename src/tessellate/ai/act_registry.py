@@ -276,7 +276,7 @@ TOOL_ACTS: dict[str, tuple[str, ...] | str] = {
     "delete_document": ("delete_document",), "delete_note": ("delete",), "delete_skill": ("delete_skill",),
     "delete_tag": ("delete_tag",), "edit_board_item": ("board_words",),
     "edit_chats": ("chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder"),
-    "edit_document": ("doc_append", "doc_replace"), "edit_goals": ("make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete"), "edit_note": ("edit_text", "append", "rename", "to_reminders"),
+    "edit_document": ("doc_append", "doc_replace"), "edit_goals": ("make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "reminder"), "edit_note": ("edit_text", "append", "rename", "to_reminders"),
     "generate_diagram": ("make_diagram",), "link_map_nodes": ("map_link",), "link_notes": ("link",),
     "map_from_note": ("make_map",), "merge_categories": ("merge_categories",), "move_board_item": ("board_move",),
     "move_notes": ("move",), "pin_note": ("pin", "unpin"), "place_library_item": ("board_library",),

@@ -10,7 +10,7 @@ from tessellate.ai.tools._common import ToolError, ToolSpec
 from tessellate.repo import goals
 from tessellate.repo.goals import Invalid
 
-ACTIONS = ("make_goal", "make_list", "add", "tick", "untick", "remove", "finish", "reopen", "delete")
+ACTIONS = ("make_goal", "make_list", "add", "tick", "untick", "remove", "finish", "reopen", "delete", "remind", "unremind")
 
 
 def _list_goals(session: Session, args: dict) -> dict:
@@ -48,6 +48,23 @@ def _create(session: Session, action: str, args: dict) -> dict:
     return {"id": made.id, "label": f"ph:target Made the {kind} “{made.title[:50]}”", "undo": _undo(action="delete", goal=str(made.id))}
 
 
+def _remind(session: Session, goal, item, action: str, args: dict) -> dict:  # noqa: ANN001
+    """A step with a day is a reminder (L-chat-292): the step keeps its id, so ticking the reminder ticks the step."""
+    from tessellate.ai.tools.tool_write import _set_reminder
+    from tessellate.core.database import Reminder
+
+    if action == "unremind":
+        if item.reminder_id and (row := session.get(Reminder, item.reminder_id)) is not None:
+            session.delete(row)
+        item.reminder_id = None
+        session.commit()
+        return {"id": goal.id, "label": f"ph:bell-slash Took the reminder off “{item.text[:50]}”"}
+    made = _set_reminder(session, {"text": item.text, "due_at": args.get("due_at"), "when": args.get("when")})
+    item.reminder_id = made["id"]
+    session.commit()
+    return {**made, "goal": goal.id, "label": f"ph:bell Set a reminder for “{item.text[:50]}” on “{goal.title[:50]}”: {made['due']}", "undo": _undo(action="unremind", goal=str(goal.id), item=item.text)}
+
+
 def _item_change(session: Session, goal, action: str, args: dict) -> dict:
     if action == "add":
         text = str(args.get("item") or "").strip()
@@ -55,6 +72,8 @@ def _item_change(session: Session, goal, action: str, args: dict) -> dict:
         session.commit()
         return {"id": goal.id, "label": f"ph:plus Added “{added.text[:50]}” to “{goal.title[:50]}”", "undo": _undo(action="remove", goal=str(goal.id), item=added.text)}
     item = _item_by_words(session, goal, args.get("item"))
+    if action in ("remind", "unremind"):
+        return _remind(session, goal, item, action, args)
     if action == "remove":
         goals.delete_item(session, goal.id, item.id)
         session.commit()
@@ -104,6 +123,7 @@ EDIT_GOALS = ToolSpec(
             "goal": {"type": "string"},
             "item": {"type": "string"},
             "items": {"type": "array", "items": {"type": "string"}},
+            "when": {"type": "string"},
         },
         "required": ["action", "goal"],
     },

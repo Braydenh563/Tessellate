@@ -792,6 +792,9 @@ def _plan_reminder(session: Session, parsed: dict, note_ids: list[int] | None) -
     if note is not None:
         arguments["note_id"] = note.id
     steps = [{"name": "set_reminder", "arguments": arguments}]
+    #: A goal's step said with a day is that step's reminder (L-chat-292), so ticking it ticks the step.
+    if not again and (linked := goal_acts.reminder_step(session, parsed["text"], due.isoformat(), label)):
+        label, steps = linked
     card = _card(label, steps, items=[_item(note)] if note is not None else None)
     if _open_reminder_at(session, parsed["text"], due):
         #: The same words at the same time exist: said, with nothing to confirm (audit 1028 E29).
