@@ -19479,3 +19479,67 @@ input[type="color"].wb-mixed {
 .wb-map-radial-caption:empty {
   display: none;
 }
+
+/* Presenting the frames (WHITEBOARD_PLAN decision 16): every control but
+   the presentation's own bar steps aside, and the board is a view. A
+   board's History (decision 33) is this mode with its own `.wb-present-bar`. */
+#library-view-whiteboard.wb-presenting .wb-topbar,
+#library-view-whiteboard.wb-presenting .whiteboard-floating-panel:not(.wb-present-bar),
+#library-view-whiteboard.wb-presenting .wb-context,
+#library-view-whiteboard.wb-presenting .wb-map-strip,
+#library-view-whiteboard.wb-presenting .wb-navigator,
+#library-view-whiteboard.wb-presenting .wb-tools-opener {
+  display: none;
+}
+/* The cursor while presenting (the owner, 2026-11-22): over the slide the plain
+   arrow, never an item's hover cursor, and none once the mouse rests or the
+   laser is on (whiteboard-present.js, which lifts the tool's inline cursor for
+   the length of it). The bar sits outside the canvas, so it keeps its own.
+   The container alone is enough: presenting stops pointer events on both
+   layers, so no item is ever under the pointer to show its own. */
+#library-view-whiteboard.wb-presenting .whiteboard-container {
+  cursor: default;
+}
+#library-view-whiteboard.wb-presenting.wb-cursor-rest .whiteboard-container,
+#library-view-whiteboard.wb-presenting .whiteboard-container.wb-laser-on {
+  cursor: none;
+}
+/* The folded bar's handle: one small caret where the bar was. */
+.wb-present-handle {
+  padding: var(--space-1);
+}
+.wb-present-bar {
+  left: 50%;
+  bottom: var(--space-5);
+  transform: translateX(-50%);
+  max-width: calc(100% - 2 * var(--space-4));
+}
+.wb-present-count {
+  /* Fixed, so the arrows beside it never move between pages (INBOX K32). */
+  flex: none;
+  width: min(20rem, 50vw);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+/* The page picker (INBOX 1425): the count cell holds a kebabMenu whose opener
+   fills it, text centred between the arrows, the caret pinned right so it
+   does not pull the words off centre. The cell keeps its fixed width, so the
+   arrows keep their x; the menu escapes to the body and opens upward. */
+.wb-present-count.wb-present-pick-slot {
+  /* One compact control, "1 of 4 · title" (the owner, "this looks awkward"): it sizes to its words, up to the old cell's width. */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: auto;
+  max-width: min(20rem, 50vw);
+  overflow: visible;
+}
+.wb-present-pick-slot > .menu-wrap {
+  display: block;
+  min-width: 0;
+}

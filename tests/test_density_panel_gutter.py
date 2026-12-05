@@ -18,6 +18,8 @@ def test_the_gutter_is_eight():
 
 
 def test_a_panel_pads_twelve_on_all_sides():
-    assert "--card-pad-y: var(--space-5);\n  --card-pad-x: var(--space-5);" in TOKENS
-    # One size: the compact override it replaces would now repeat it.
-    assert ".card.compact,\n.sidebar-panel,\n.dash-widget {" not in TOKENS
+    # One size, the density-scaled 12px token (the merge kept the other branch's `--panel-pad` for L450; its compact
+    # override names the panels that are not `.card`, tests/test_density_decision1_l450.py).
+    assert "--panel-pad: calc(0.75rem * var(--density));" in TOKENS
+    assert "--card-pad-y: var(--panel-pad);\n  --card-pad-x: var(--panel-pad);" in TOKENS
+    assert "--card-pad-y: var(--space-" not in TOKENS
