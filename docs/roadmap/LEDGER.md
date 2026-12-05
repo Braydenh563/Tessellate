@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 1 | 1 | 2 | 3 | 2 |
+| ui-modernisation | 0 | 3 | 1 | 2 | 3 | 4 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 1 | 0 | 0 | 5 | 1 |
-| all | 0 | 4 | 1 | 2 | 8 | 5 |
+| general | 0 | 3 | 0 | 0 | 5 | 3 |
+| all | 0 | 8 | 1 | 2 | 8 | 9 |
 
 ## graph
 
@@ -33,13 +33,16 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-
+- [ ] **L-ui-modernisation-304** `ui-modernisation` open, S: Dashboard layout menu: Unpin all and Reshuffle layout back on one line. From owner 2026-12-05 screenshot. Evidence: Owner: the reshuffle and unpin buttons used to be on the same line I thought? (dashboard layout menu: Unpin all and Reshuffle layout stacked on two rows).
+- [ ] **L-ui-modernisation-305** `ui-modernisation` open, S: Capture format bar: right-hand More, line numbers and collapse buttons start invisible until the box is focused; bar position question. From owner 2026-12-05 screenshot. Evidence: Owner: on the capture a thought page, should the formatting bar be at the top? also the three buttons on the right for the line numbers collapsing and more button only appeared and became visible after I clicked in the textbox but they started invisible.
 
 ## timeline
 
 ## world-class
 
 ## general
+- [ ] **L-general-113** `general` open, M: In-app companion jitters and rescales in the chat corner; avatars-state.js timers burn 665 ms/s idle. From owner 2026-12-05 screenshot + log. Evidence: Owner: in-app companion is stuck moving a little left to right in the bottom corner getting larger and then smaller and looks like it is jumping. Screenshot: it sits on the chat dock over the Ask/Agent pill. Log: idle 665ms on chat: main thread 665 ms/s for 10 s with no input; timers: avatars-state.js 1759ms x53, avatars-follow.js nameMarkBuddyTempo 7ms x8, avatars-place.js nameMarkBuddyCheck 3ms x26; animations: #nm-buddy 11.
+- [ ] **L-general-114** `general` open, M: Desk companion overlay ready after a start timeout trips an assertion; the desk companion falls back to Atlas instead of the owner look. From owner 2026-12-05 log. Evidence: Log: overlay: the window thread did not start within 10.0 s; overlay: setup failed; runner.py _apply line 802 assert engine is not None and spr is not None and host is not None AssertionError (from _ready on the ready event); fell back to the card window. Also: the app window gave no look, keeping an Atlas look (the owner earlier: the desktop companion cant be my custom one, it goes to atlas).
 
 ## Owner calls
 
