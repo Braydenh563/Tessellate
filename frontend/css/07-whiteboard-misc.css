@@ -16394,7 +16394,10 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 
 /* And while the board under it pans or zooms (`nameMarkBuddyCanvasZoom`), so its idle loop does not restyle
    each frame of the gesture. Two ids: the motion rules' :is() carries #nm-buddy and five more, and outranked one. */
-#nm-buddy#nm-buddy:is(.nm-buddy-dragging, .nm-buddy-canvas-moving) .name-mark * {
+/* A board gesture's hold sits on the face itself: a mark on #nm-buddy under a `*` subject restyled the whole
+   figure each time (Atlas: 1,570 elements, 29ms in a pan's first frame). One selector for both, the list in
+   the middle: each `X *` is a rule Blink tries on every element (tests/test_css_rule_buckets.py). */
+#nm-buddy#nm-buddy :is(.nm-buddy-dragging .name-mark, .name-mark.nm-board-held) * {
   animation-play-state: paused;
 }
 

@@ -79,7 +79,9 @@ def test_every_pose_has_six_or_more_arrangements_inside_the_authored_turn() -> N
 def test_each_part_drifts_on_its_own_closed_path_under_the_rest() -> None:
     out = subprocess.run(["node", "-e", SCRIPT, str(_life())], capture_output=True, text=True, timeout=30, check=True, cwd=ROOT)
     got = json.loads(out.stdout)
-    assert got["paths"] == 7 and got["loops"] == [7, 7], "one path per element, replaced not stacked"
+    # Six, not seven: the lower body's own box has no drift (it slid the torso's join, L-world-class-873); the intent, one
+    # path per element replaced not stacked, stands.
+    assert got["paths"] == 6 and got["loops"] == [6, 6], "one path per element, replaced not stacked"
     assert got["closed"], "a path ends where it began, so it loops without a cut"
     assert got["durations"] >= 5, "the parts keep different periods"
     # Intent moved (2026-11-07, the Atlas idle restyle): the path was added (`composite: "add"`) over the CSS
