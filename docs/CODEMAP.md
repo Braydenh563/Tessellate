@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9425, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12934, test files 3729, tests 26991, plan headings 700, app scripts 43, boot scripts 59, script files 616.
+Counts: frontend functions 9425, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12934, test files 3730, tests 26997, plan headings 700, app scripts 43, boot scripts 59, script files 616.
 
 ## Frontend functions (9425)
 
@@ -121,8 +121,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `onDomReady` | frontend/js/lazy-entries.js:462 |
 | `plainHead` | frontend/js/lazy-entries.js:395 |
 | `runCharacterJob` | frontend/js/lazy-entries.js:403 |
-| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:474 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:503 |
+| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:480 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:516 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -2495,11 +2495,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `drawCharacter` | frontend/js/avatars-draw.js:260 |
-| `nmHex` | frontend/js/avatars-draw.js:236 |
-| `nmLineFor` | frontend/js/avatars-draw.js:249 |
-| `nmLuma` | frontend/js/avatars-draw.js:253 |
-| `nmMix` | frontend/js/avatars-draw.js:240 |
+| `drawCharacter` | frontend/js/avatars-draw.js:261 |
+| `nmHex` | frontend/js/avatars-draw.js:237 |
+| `nmLineFor` | frontend/js/avatars-draw.js:250 |
+| `nmLuma` | frontend/js/avatars-draw.js:254 |
+| `nmMix` | frontend/js/avatars-draw.js:241 |
 
 ### frontend/js/avatars-follow.js (12)
 
@@ -33810,7 +33810,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26991)
+## Tests (26997)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36075,7 +36075,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_motion_resolved.py | 8 |
 | tests/test_motion_tokens.py | 15 |
 | tests/test_move_notes_tool.py | 7 |
-| tests/test_name_mark_one_brow_pair_1205.py | 2 |
+| tests/test_name_mark_one_brow_pair_1205.py | 3 |
 | tests/test_name_mood.py | 40 |
 | tests/test_name_use_20_turns_l241.py | 2 |
 | tests/test_namemark_follow_cost.py | 2 |
@@ -37274,6 +37274,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wait_helper_772.py | 3 |
 | tests/test_waiting_cards.py | 4 |
 | tests/test_warm12_1101.py | 10 |
+| tests/test_warm_no_bundle_pull.py | 5 |
 | tests/test_watched_run_after_reload_l514.py | 2 |
 | tests/test_wb2_1025.py | 14 |
 | tests/test_wb3_format_1026.py | 2 |
@@ -38155,7 +38156,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:74 |
+| Plan session briefs | docs/roadmap/LEDGER.md:72 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38217,25 +38218,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:90 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:174 |
+| chat | docs/roadmap/LEDGER.md:88 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:172 |
 | documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:114 |
+| documents | docs/roadmap/LEDGER.md:112 |
 | general | docs/roadmap/LEDGER.md:42 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:78 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:186 |
+| graph | docs/roadmap/LEDGER.md:76 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:184 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:31 |
-| mindmap | docs/roadmap/LEDGER.md:126 |
+| mindmap | docs/roadmap/LEDGER.md:124 |
 | timeline | docs/roadmap/LEDGER.md:36 |
-| timeline | docs/roadmap/LEDGER.md:150 |
+| timeline | docs/roadmap/LEDGER.md:148 |
 | ui-modernisation | docs/roadmap/LEDGER.md:33 |
-| ui-modernisation | docs/roadmap/LEDGER.md:138 |
+| ui-modernisation | docs/roadmap/LEDGER.md:136 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:102 |
+| whiteboard | docs/roadmap/LEDGER.md:100 |
 | world-class | docs/roadmap/LEDGER.md:38 |
-| world-class | docs/roadmap/LEDGER.md:162 |
+| world-class | docs/roadmap/LEDGER.md:160 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

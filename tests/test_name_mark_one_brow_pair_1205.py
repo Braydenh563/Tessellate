@@ -9,6 +9,7 @@ outline at 1.0 and no wider than the eye, and the fringe's teeth stop at y 17.5.
 
 from __future__ import annotations
 
+import json
 import re
 
 from tests._app_js import JS_DIR
@@ -41,3 +42,53 @@ def test_the_spiky_fringe_stops_short_of_the_brows() -> None:
     points = [(float(x), float(y)) for x, y in re.findall(r"L(-?[\d.]+) (-?[\d.]+)", fringe)]
     teeth = [y for x, y in points if 12 <= x <= 52]
     assert max(teeth) <= 17.5  # was 19.5, 2 over the brows at about 21.3
+
+
+def _style(name: str) -> str:
+    start = SOURCE.index(f"\n    {name}: {{")
+    return SOURCE[start : SOURCE.index("\n    },", start)]
+
+
+def _path_points(d: str) -> list[tuple[float, float]]:
+    """Points along an M/L/Q/C path, 20 per segment: the drawn outline, not just its corners."""
+    tokens, out, cur, cmd, i = re.findall(r"[MLCQZ]|-?[\d.]+", d), [], (0.0, 0.0), "M", 0
+    sizes = {"M": 2, "L": 2, "Q": 4, "C": 6}
+    while i < len(tokens):
+        if tokens[i] in "MLCQZ":
+            cmd, i = tokens[i], i + 1
+            if cmd == "Z":
+                continue
+        n = sizes[cmd]
+        v = [float(t) for t in tokens[i : i + n]]
+        i += n
+        p = [cur] + [(v[k], v[k + 1]) for k in range(0, n, 2)]
+        for s in range(21):
+            u = s / 20
+            if cmd in "ML":
+                out.append(p[-1])
+            elif cmd == "Q":
+                out.append(tuple((1 - u) ** 2 * p[0][k] + 2 * (1 - u) * u * p[1][k] + u * u * p[2][k] for k in (0, 1)))
+            else:
+                out.append(tuple((1 - u) ** 3 * p[0][k] + 3 * (1 - u) ** 2 * u * p[1][k] + 3 * (1 - u) * u * u * p[2][k] + u**3 * p[3][k] for k in (0, 1)))
+        cur = p[-1]
+    return out
+
+
+def test_no_hair_style_draws_a_line_in_the_brow_band() -> None:
+    """L-general-110: the curls' hairline sat flat at y 19 from x 16 to 48 (its shadow at 21, on the brows at
+    21.5) and the inner row of curls reached 18.2 to 19.7 (outlined to 19.8 to 21.3): a second, curly brow.
+    Over the brows (x 16 to 48; they span 18.4 to 45.6) a style's edge stops at 17.5, as the spiky fringe's teeth do."""
+    for name in ("curls", "longcurls", "quiff", "slick", "buzzline", "spiky"):
+        body = _style(name)
+        for key in ("front", "sides", "line"):
+            d = re.search(key + r': "([^"]+)"', body)
+            if d:
+                low = max(y for x, y in _path_points(d.group(1)) if 16 <= x <= 48)
+                assert low <= 17.5, (name, key, round(low, 2))
+        strands = re.search(r"strands: \[([^\]]*)\]", body)
+        for d in re.findall(r'"([^"]+)"', strands.group(1)) if strands else []:
+            assert max([y for x, y in _path_points(d) if 16 <= x <= 48] or [0]) <= 17.5, (name, d)
+        curls = re.search(r"\n      curls: (\[\[.*?\]\]),", body)
+        for cx, cy, r in json.loads(curls.group(1)) if curls else []:
+            if 16 - r <= cx <= 48 + r:
+                assert cy + r <= 17.5, (name, cx, cy, r)

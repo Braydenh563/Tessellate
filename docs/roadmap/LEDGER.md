@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 1 | 2 | 3 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 0 | 1 |
-| general | 0 | 3 | 1 | 0 | 6 | 4 |
-| all | 0 | 7 | 3 | 2 | 9 | 10 |
+| general | 0 | 1 | 1 | 0 | 6 | 2 |
+| all | 0 | 5 | 3 | 2 | 9 | 8 |
 
 ## graph
 
@@ -64,8 +64,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-281** `ui-modernisation` open, S: Capture a thought: caret reported 3 lines tall on an empty body. From owner bug, hub 2026-12-05. Evidence: Not reproduced at head: caret in the empty #entry-content measured 20px tall (line-height 23.2px) at 1440, 800 and 390, on first focus, refocus, programmatic clear and Esc. Re-measured 2026-12-05 (wc-lane-h1) on the mounted CodeMirror surface by pixel diff (caret shown against hidden): 24px at 1440, 23px at 390, one .cm-line (24px); the placeholder is absolute, 71px and 118px tall, and takes no line height in Chromium. Only Chromium is installed here; a WebKit or Firefox caret sized from the placeholder widget is the one untested case. Needs the owner's browser and build.
 - [ ] **L-chat-280** `chat` partly, M: Choose the model by task complexity, not only by caller. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: routing is by caller. Verify in code first.
 - [ ] **L-ui-modernisation-294** `ui-modernisation` owner-call, S: Decision 24 against INBOX 904: the About heading reads Tessellate Notes. From docs/roadmap/UI_MODERNISATION_PLAN.md:1081. Evidence: Decision 24 (2026-10-27) says the word notes is gone from the About group; frontend/surfaces/settings.html:5365 still has <h3>Tessellate Notes</h3> and tests/test_about_name_904.py pins it (INBOX 904 B15: 'Tessellate Notes, Tessellate for short'). Two owner calls disagree; the newer date wins, and neither is dated against the other here. Either drop the word and that test's heading, or amend decision 24.
-- [ ] **L-general-109** `general` open, M: Dashboard idle main-thread busy: nameMarkBuddyTempo timers and pointerover lag on the status bar (not started). From owner-2026-12-05. Evidence: frontend/js/avatars.js nameMarkBuddyTempo; owner report
-- [ ] **L-general-110** `general` open, M: Name mark hair strands in the band over the eyes: check none reads as a brow (curls, longcurls, quiff, slick, buzzline). From owner-2026-12-05. Evidence: frontend/js/avatars.js NM_HAIR_STYLES curls, longcurls, quiff, slick, buzzline; stroke sweep: 2 to 3 marks over an eye
 - [ ] **L-general-108** `general` blocked-hardware, S: Build docker/Dockerfile and run docker/compose.yaml on a machine with a daemon: image offline, /mcp and the OAuth metadata answer the host through the published loopback port (TESSELLATE_PUBLISHED_ON_LOOPBACK). From L-world-class-560 leftover (d1b586e89, was L-general-63). Evidence: Needs the owner's machine with a Docker daemon; the agent's container had a CLI and no daemon. Owner decided 2026-11-29: the owner runs it; steps in docs/DOCKER.md, Check a build on your machine
 - [ ] **L-general-107** `general` blocked-hardware, S: Re-measure RapidOCR box positions on a real scan after the merged input preparation. From merge of sharp-hypatia into world-class-plan, 2026-12-05. Evidence: src/tessellate/core/ocr.py: theirs' _rapidocr_prepared kept, ours' _rapidocr_input removed; corners no longer divided by scale
 - [ ] **L-whiteboard-81** `whiteboard` open, S: Map branch pickup test harness: load the files the L624 map drag split now needs. From wc-lane-s3 (L624 leftover from S1). Evidence: tests/test_lag_map_branch_pickup.py: harness needs whiteboard-map-link.js, then wbMapCache (whiteboard-map-drag.js:260); also red on base
